@@ -16,10 +16,9 @@ import { inBattleId, laBeteEnJeu } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { entrerEnCarriere } from './partyFlow';
 import { seedBattleRng, battleRng } from './battleRng';
-import { d10 } from '../engine/dice';
+import { d10, d100 } from '../engine/dice';
 import { effectiveChar } from '../engine/characteristics';
 import { applyExposureFailure } from '../engine/exposure';
-import { calmeDAcquisition } from '../engine/psychology';
 import { entreeEnRencontre, carryOverState, isPersistentCondition, REPORT_DE_COMBATTANT } from '../engine/persistence';
 import { bourseInstanceOf, bourseOf } from '../engine/bourse';
 import type { Combatant } from '../engine/types';
@@ -36,7 +35,7 @@ import { learnableSpells } from '../engine/grimoire';
 import { itemFromTrappingById } from '../engine/items';
 import { careers } from '../data';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
-import { desDuTest } from '../engine/dice.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import type { Possession } from '../engine/possession';
 
@@ -113,10 +112,10 @@ describe('coutures du héros en combat (#2312)', () => {
 
     for (const graine of [1, 2, 3, 5, 8]) {
       id = combat(); seedBattleRng(graine); jouer({ type: 'ambitionLost', heroId: id });
+      draineEtapes(banc.getState);
       const nouvA = tirages();
-      id = combat(); seedBattleRng(graine);
-      expect(calmeDAcquisition(grp(id), 'accessible', battleRng(), cat)).not.toBeNull();
-      expect(nouvA).toEqual(tirages());
+      combat(); seedBattleRng(graine); d100(battleRng());
+      expect(nouvA, 'le seul d100 du Calme d’acquisition').toEqual(tirages());
     }
   });
 
@@ -294,7 +293,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     const cat = banc.getState().catalogue;
     const fiche = collectionDuCatalogue('creatures', cat).find((c) => c.especeDeNaissance && c.specialisationDeDressage)!;
     const nue: Possession & { nature: 'bete' } = { uid: FAMILIER, nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: fiche.id } };
-    const nee = naitreEnPersonnage(nue, choixParDefaut(entreeDe('species', fiche.especeDeNaissance!.id, cat)!, cat), desDuTest, cat);
+    const nee = naitreEnPersonnage(nue, choixParDefaut(entreeDe('species', fiche.especeDeNaissance!.id, cat)!, cat), sourceDeLaGraine, cat);
     return { ...nee, corps: { ...nee.corps, xp: 5000 } };
   };
 
@@ -348,6 +347,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
   const ECRITURES_XP: Record<string, 'depense' | 'moteur' | 'gain' | 'creation' | 'fixture' | 'type' | 'lecture'> = {
     'src/data/schemas/defs/spells.ts | xp: z.number(),': 'type',
     'src/noyau/monde/advancement.ts | xp: number;': 'type',
+    'src/noyau/monde/advancement.ts | xp: () => xp,': 'lecture',
     'src/noyau/pendings.ts | xp: Readonly<Record<string, number>>;': 'type',
     'src/engine/persistence.ts | xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE, choixDeDotation: PERSISTE,': 'type',
     'src/noyau/combatFlow.ts | xp: Object.fromEntries(herosPlaces(get()).flatMap((h) => {': 'lecture',
@@ -359,9 +359,9 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     "src/data/schemas/defs/pregens.ts | xp: { label: 'Expérience actuelle' },": 'type',
     'src/engine/heroDeFiche.ts | xp: fiche.xp ?? 0,': 'creation',
     'src/engine/naissanceDuFamilier.ts | xp: 0,': 'creation',
-    'src/scenes/test-scenarios/_heros.ts | xp: 0,': 'fixture',
     'src/scenes/test-scenarios/magie.ts | sorc.xp = 300;': 'fixture',
     'src/scenes/test-scenarios/voyage.ts | aldric.xp = 300;': 'fixture',
+    'src/scenes/test-scenarios/familiers.ts | h.xp = 2000;': 'fixture',
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - cost;': 'moteur',
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - v.cost;': 'moteur',
     'src/noyau/monde/planDuNiveau.ts | const credite: Combatant = { ...porte, xp: xp + cout };': 'lecture',

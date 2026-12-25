@@ -1680,7 +1680,10 @@
                         }
                       },
                       "ignoreTB": false,
-                      "ignoreAP": true
+                      "ignoreAP": true,
+                      "typeDeDegats": {
+                        "id": "feu"
+                      }
                     },
                     {
                       "op": "condition",
@@ -1712,7 +1715,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "L'Égide d'Aqshy : Vous êtes complètement immunisé aux Dégâts de feu non magiques, y compris les attaques de souffle des monstres et ignorez tout État En flammes que vous subissez. Vous recevez le Trait de créature Protection (9+) (voir page 341) contre les attaques de feu magiques, y compris les Sorts du Domaine du Feu."
+                  "text": "L'Égide d'Aqshy : Vous êtes complètement immunisé aux Dégâts de feu non magiques, y compris les attaques de souffle des monstres et ignorez tous les États Enflammé que vous subissez. Vous recevez le Trait de créature Protection (9+) (voir page 341) contre les attaques de feu magiques, y compris les Sorts du Domaine du Feu."
                 }
               ]
             }
@@ -1896,21 +1899,7 @@
     "apres": {
       "effects": {
         "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Broyeur d'os : De plus, si votre attaque inflige une Blessure Critique, ajoutez +20 au lancer sur le Tableau des Blessures Critiques approprié, pour en déterminer la gravité."
-                }
-              ]
-            }
-          }
-        ]
+        "etapes": []
       }
     }
   },
@@ -2685,7 +2674,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Plume de plomb : Pour la durée du Sort, choisissez l'un des effets suivants pour quiconque se trouve dans la Zone d'Effet :\n\n• Considéré comme Surchargé de deux paliers supplémentaires\n\n• N'est pas considéré comme Surchargé"
+                  "text": "Plume de plomb : Pour la durée du Sort, choisissez l'un des effets suivants pour quiconque se trouve dans la Zone d'Effet :\n\n- Considéré comme Surchargé de deux paliers supplémentaires\n- N'est pas considéré comme Surchargé"
                 }
               ]
             }
@@ -6292,6 +6281,9 @@
                     "perSL": {
                       "every": 1,
                       "amount": 1
+                    },
+                    "typeDeDegats": {
+                      "id": "feu"
                     }
                   },
                   {
@@ -6345,6 +6337,9 @@
                       "n": 1,
                       "sides": 10
                     }
+                  },
+                  "typeDeDegats": {
+                    "id": "feu"
                   }
                 },
                 {
@@ -6380,7 +6375,10 @@
                     "chaos"
                   ],
                   "ignoreTB": true,
-                  "ignoreAP": true
+                  "ignoreAP": true,
+                  "typeDeDegats": {
+                    "id": "feu"
+                  }
                 }
               ]
             }
@@ -12025,7 +12023,10 @@
                     "amount": 1
                   },
                   "ignoreTB": false,
-                  "ignoreAP": false
+                  "ignoreAP": false,
+                  "typeDeDegats": {
+                    "id": "feu"
+                  }
                 }
               ]
             }
@@ -12073,7 +12074,10 @@
                         "de": "incantation"
                       },
                       "ignoreTB": false,
-                      "ignoreAP": false
+                      "ignoreAP": false,
+                      "typeDeDegats": {
+                        "id": "feu"
+                      }
                     }
                   ]
                 }
@@ -12151,7 +12155,10 @@
                   "op": "wounds",
                   "amount": 6,
                   "ignoreTB": false,
-                  "ignoreAP": true
+                  "ignoreAP": true,
+                  "typeDeDegats": {
+                    "id": "feu"
+                  }
                 }
               ]
             }
@@ -12522,7 +12529,10 @@
                               "de": "incantation"
                             },
                             "ignoreTB": false,
-                            "ignoreAP": true
+                            "ignoreAP": true,
+                            "typeDeDegats": {
+                              "id": "feu"
+                            }
                           }
                         ]
                       },
@@ -14130,7 +14140,9 @@
               },
               "opposed": {
                 "attacker": "initiative",
-                "attackerSkill": "intuition"
+                "attackerSkill": {
+                  "id": "intuition"
+                }
               },
               "menace": "magie"
             },

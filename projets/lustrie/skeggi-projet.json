@@ -47766,6 +47766,10 @@
       "note": "Lignes 9 à 17"
      }
     },
+    "etendue": "grande-province",
+    "provenanceDeLEtendue": {
+     "maison": "tout un continent"
+    },
     "contour": [
      {
       "x": 0,
@@ -47848,6 +47852,10 @@
       "page": 46,
       "note": "Lustria 21 l.9, l.49, l.79 ; Lustria 18 l.13"
      }
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "une ville"
     },
     "contour": [
      {
@@ -56342,6 +56350,10 @@
     "presences": [
      "reseau-skink-d-hexoatl"
     ],
+    "etendue": "province",
+    "provenanceDeLEtendue": {
+     "maison": "les terres d’une cité-temple, valeur d’adaptation"
+    },
     "contour": [
      {
       "x": 36,

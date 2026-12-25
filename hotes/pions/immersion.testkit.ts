@@ -41,8 +41,8 @@ export function poserLaPageDeLImmersion() {
     document.body.replaceChildren();
   });
   return {
-    servir(fichiers: Record<string, string>) {
-      const servis: Record<string, string> = { 'textures/provenance.json': '{}', 'modeles/listage.json': '{"manifestes":{}}', ...fichiers };
+    servir(fichiers: Record<string, string | Uint8Array<ArrayBuffer>>) {
+      const servis: Record<string, string | Uint8Array<ArrayBuffer>> = { 'textures/provenance.json': '{}', 'modeles/listage.json': '{"manifestes":{}}', ...fichiers };
       vi.stubGlobal('fetch', async (demande: string | { url: string }) => {
         const chemin = typeof demande === 'string' ? demande : demande.url;
         return new Response(servis[chemin], { status: chemin in servis ? 200 : 404 });

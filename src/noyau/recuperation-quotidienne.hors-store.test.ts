@@ -15,6 +15,7 @@ import { draineEtapes } from './cascade.testkit';
 import { applyEffects } from './combatEffects';
 import { openCombatEndCascade } from './combatFlow';
 import { openRestNight, sleepParty, type PendingRest } from './restFlow';
+import { jetsDeCompetence } from '../engine/journal.testkit';
 
 const cat = catalogueDuJeu5e();
 const { regles: _regles, ...livre } = livreDe(cat);
@@ -91,8 +92,8 @@ describe('Résistance en fin de journée', () => {
 
   it('le sommeil d’office entre minuit et l’aube ne donne rien de plus', () => {
     const { get, set } = banc(1);
-    const bilan = sleepParty(get, set, 1, { fedDaily: 'offert' });
-    expect(bilan.filter((e) => e.reKind === 'recuperation')).toHaveLength(0);
+    sleepParty(get, set, 1, { fedDaily: 'offert' });
+    expect(jetsDeCompetence('resistance', get().journal)).toHaveLength(0);
     expect(get().party[0].wounds.current).toBe(1);
     expect(get().gameTime).toBe(aube);
   });
@@ -121,18 +122,18 @@ describe('Résistance en fin de journée', () => {
     const { get, set } = banc(aube);
     get().party[0].wounds.current = get().party[0].wounds.max - 1;
     lesDesA(5, 1, () => {
-      const bilan = sleepParty(get, set, 2, { fedDaily: 'offert' });
-      expect(bilan.filter((e) => e.reKind === 'recuperation')).toHaveLength(1);
+      sleepParty(get, set, 2, { fedDaily: 'offert' });
+      expect(draineEtapes(get, 40).map((e) => e.kind)).toEqual(['recuperation']);
     });
     expect(get().party[0].wounds.current).toBe(get().party[0].wounds.max);
     expect(get().gameTime).toBe(2 * minuit + aube);
   });
 
-  it('nuit d’office en deux jours, le bilan suit les seules clôtures utiles', () => {
+  it('nuit d’office en deux jours, le Test suit les seules clôtures utiles', () => {
     const { get, set } = banc(aube);
     lesDesA(5, 100, () => {
-      const bilan = sleepParty(get, set, 2, { fedDaily: 'offert' });
-      expect(bilan.filter((e) => e.reKind === 'recuperation')).toHaveLength(2);
+      sleepParty(get, set, 2, { fedDaily: 'offert' });
+      expect(draineEtapes(get, 40).filter((e) => e.kind === 'recuperation')).toHaveLength(2);
     });
     expect(get().gameTime).toBe(2 * minuit + aube);
     expect(get().party[0].wounds.current).toBe(7);
@@ -153,7 +154,7 @@ describe('Résistance en fin de journée', () => {
 
   it('distingue la journée travaillée du repos malgré le couvert d’interlude', () => {
     const { get, set } = banc(aube);
-    lesDesA(5, 100, () => { sleepParty(get, set, 1, { fedDaily: 'offert', travail: true }); });
+    lesDesA(5, 100, () => { sleepParty(get, set, 1, { fedDaily: 'offert', travail: true }); draineEtapes(get, 40); });
     expect(get().party[0].wounds.current).toBe(1);
     expect(get().gameTime).toBe(minuit + aube);
   });
@@ -203,7 +204,7 @@ describe('Résistance en fin de journée', () => {
 
   it('le PNJ hébergé et le réserviste nourri conservent chacun leur solde, le réserviste affamé ne récupère pas', () => {
     const catalogue = composer(livre, { coeur: '5e', regles: { 'voyage-privation-de-sommeil': false } });
-    const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true, etat: { tientUneReserve: true } });
+    const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
     const h = blesse();
     h.wounds.current = h.wounds.max;
     feedFromMeal(h);
@@ -258,8 +259,9 @@ describe('Résistance en fin de journée', () => {
     expect(get().party[0].conditions).toContainEqual(expect.objectContaining({ id: 'extenue', value: 1 }));
   });
 
-  it('une bête hors de la file de combat ne perd pas le soin au report', () => {
+  it('une bête hors de la file de combat, soignée par son maître engagé (AA 09 l.15), ne perd pas le soin au report', () => {
     const { get, set } = banc(minuit - 1, composer(livre, { coeur: '5e', regles: { 'voyage-privation-de-sommeil': false } }));
+    get().party[0].skills = [{ id: 'soin-aux-animaux', characteristic: 'intelligence', advances: 10 }];
     const combattant = structuredClone(get().party[0]);
     set({ possessions: [{ uid: 'pos-bete', nature: 'bete', ownerId: combattant.id, label: 'Marguerite', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'mule' }, blessures: 1 }],
       battle: { combatants: [combattant], order: ['h'], turn: 0, round: 1, log: [], over: null } as never });

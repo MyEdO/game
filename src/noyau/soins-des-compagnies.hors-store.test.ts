@@ -126,7 +126,7 @@ describe('Les soins du soir d’une compagnie que personne ne tient (MyEdO/game#
     const saigne = () => { const h = heros('a', { aiControlled: true }); poserLEtat(h, 'hemorragique', 1, cat, { auteur: null }); return h; };
     const stocks = (compagnon: number) => {
       banc.setState({ party: [heros('j', { bandages: 2 }), saigne(), heros('b', { aiControlled: true, bandages: compagnon })] });
-      soignerDOffice(banc.getState, banc.setState, lu('a'), []);
+      soignerDOffice(banc.getState, banc.setState, lu('a'), () => []);
       return [unitesDuTrapping([lu('j')], BANDAGES), unitesDuTrapping([lu('b')], BANDAGES), stacks(lu('a'), 'hemorragique', cat)];
     };
     expect([stocks(2), stocks(0)]).toEqual([[2, 1, 0], [2, 0, 1]]);

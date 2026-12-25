@@ -260,7 +260,7 @@ const recrutementDuGroupe = (s: EtatDuDepart): IdDeLieu | undefined => {
 
 /** Le poste `poste` se pourvoit-il au lieu du groupe : on y recrute (`recrutementDuGroupe`), et un métier le tient. */
 const seRecrute = (s: EtatDuDepart, poste: IdDActivite): boolean =>
-  recrutementDuGroupe(s) !== undefined && gagesOffertsAuPoste(poste, s.catalogue).length > 0;
+  recrutementDuGroupe(s) !== undefined && gagesOffertsAuPoste({ activite: poste }, s.catalogue).length > 0;
 
 /** Les postes que nul ne tient et qui se pourvoient au lieu du groupe. */
 export const postesARecruter = (s: EtatDuDepart): { id: string; nom: string }[] =>
@@ -270,7 +270,7 @@ export const postesARecruter = (s: EtatDuDepart): { id: string; nom: string }[] 
 export function candidatsDuDepart(s: EtatDuDepart): CandidatEnVue[] {
   const ici = recrutementDuGroupe(s);
   const poste = s.preparation?.poste;
-  return ici !== undefined && poste !== undefined ? candidatsAuPoste(s, s.compagnieDuGroupe, ici, poste).map((c) => candidatEnVue(s, s.compagnieDuGroupe, c)) : [];
+  return ici !== undefined && poste !== undefined ? candidatsAuPoste(s, s.compagnieDuGroupe, ici, { activite: poste }).map((c) => candidatEnVue(s, s.compagnieDuGroupe, c)) : [];
 }
 
 /** L'affiche du poste cherché : ses gages, ceux qu'elle tient, sinon ceux que le groupe a choisis, sinon les moindres, et si
@@ -279,8 +279,8 @@ export function afficheDuDepart(s: EtatDuDepart): { gages: number; offres: numbe
   const ici = recrutementDuGroupe(s);
   const { poste, gages } = s.preparation ?? {};
   if (ici === undefined || poste === undefined) return null;
-  const offres = gagesOffertsAuPoste(poste, s.catalogue);
-  const posee = afficheDe(s, s.compagnieDuGroupe, ici, poste);
+  const offres = gagesOffertsAuPoste({ activite: poste }, s.catalogue);
+  const posee = afficheDe(s, s.compagnieDuGroupe, ici, { activite: poste });
   return offres.length ? { gages: posee?.gages ?? gages ?? offres[0], offres, posee: posee !== undefined } : null;
 }
 
@@ -297,7 +297,7 @@ function recrutementEnVue(s: EtatDuDepart, vers: IdDeLieu): RecrutementEnVue | n
       id, nom: heros.label, metier, competence: competence ? refLabel('skills', competence, undefined, cat) : '', valeur, gages, refus, geste: choix('engager', id),
     })),
     affiche: affiche && {
-      ...afficheEnVue(s, { compagnie: s.compagnieDuGroupe, poste, vers, gages: affiche.gages }), posee: affiche.posee,
+      ...afficheEnVue(s, { compagnie: s.compagnieDuGroupe, poste: { activite: poste }, vers, gages: affiche.gages }), posee: affiche.posee,
       autresGages: affiche.posee || suivants === null || suivants === affiche.gages ? null : choix('paie', suivants), geste: choix('epingler', !affiche.posee),
     },
     retour: choix('poste', null),
@@ -405,7 +405,7 @@ export function choixDesPreparatifs(get: Get, set: Set) {
         set({ preparation });
       },
       poste: (poste) => {
-        if (poste !== null) sonderLeLieu(get, set, garanti(recrutementDuGroupe(get()), 'preparatifs', 'lieu de recrutement'), poste);
+        if (poste !== null) sonderLeLieu(get, set, garanti(recrutementDuGroupe(get()), 'preparatifs', 'lieu de recrutement'), { activite: poste });
         set((s: Jeu) => ({ preparation: s.preparation && { ...s.preparation, poste: poste ?? undefined, gages: undefined } }));
       },
       engager: (id) => {
@@ -418,8 +418,8 @@ export function choixDesPreparatifs(get: Get, set: Set) {
       epingler: (epingler) => {
         const s = get();
         const { vers } = garanti(departLu(s), 'preparatifs', 'départ en préparation');
-        const affiche = { compagnie: s.compagnieDuGroupe, lieu: garanti(recrutementDuGroupe(s), 'preparatifs', 'lieu de recrutement'), poste: garanti(s.preparation?.poste, 'preparatifs', 'poste cherché') };
-        if (epingler) poserLAffiche(set, { ...affiche, vers, gages: garanti(afficheDuDepart(s), affiche.poste, 'affiche du poste').gages });
+        const affiche = { compagnie: s.compagnieDuGroupe, lieu: garanti(recrutementDuGroupe(s), 'preparatifs', 'lieu de recrutement'), poste: { activite: garanti(s.preparation?.poste, 'preparatifs', 'poste cherché') } };
+        if (epingler) poserLAffiche(set, { ...affiche, vers, gages: garanti(afficheDuDepart(s), affiche.poste.activite, 'affiche du poste').gages });
         else retirerLAffiche(set, affiche);
       },
       epargne: (epargne) => set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, s.compagnieDuGroupe, (c) => ({ ...c, epargne })) })),

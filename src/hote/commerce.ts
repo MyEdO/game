@@ -15,6 +15,7 @@ import {
   partsDuGroupe,
   type CompositionAQuai,
   type Catalogue,
+  type GesteFermable,
   type IconId,
   type Jeu,
   type MarcheEnVue,
@@ -24,8 +25,25 @@ import { avecSigne } from '../lib/avecSigne';
 import { deElide, t } from '../i18n';
 import { pucesDeContrebande, type ZonesDeLEcran } from './ecran';
 import {
-  bouton, boutonDeGeste, boutonDuNoyau, choix, entite, formulaireDuNoyau, jauge, ligne, puce, puceDeBourse, saisieDeValeurs,
-  type Bouton, type Curseur, type Element, type Entite, type Jauge, type Jeu as JeuDeLElement, type Puce,
+  bouton,
+  boutonDeGeste,
+  boutonDuNoyau,
+  choix,
+  entite,
+  formulaireDuNoyau,
+  jauge,
+  ligne,
+  puce,
+  puceDeBourse,
+  saisieDeValeurs,
+  type Bouton,
+  type Curseur,
+  type Element,
+  type Entite,
+  type Jauge,
+  type Jeu as JeuDeLElement,
+  type Puce,
+  type Choix,
 } from './elements';
 import { fenetreDuCombat } from './fenetreDeCombat';
 import type { FenetreADessiner } from './gestes';
@@ -40,8 +58,14 @@ type Lot = MarcheEnVue['cargaison'][number]['lots'][number];
 type Porteur = MarcheEnVue['porteurs'][number];
 
 /** Ce que la page du commerce tient hors de la partie : le service ouvert, la chose montrée, la voie prise, ce qui se prépare à
- *  quai ou au lieu tenu (`./lieuTenu`), le choix retenu avant de se jouer. */
-export interface TenueAuCommerce extends Omit<CompositionAQuai, 'embauche'> { service?: string; choisi?: string; voie?: string; recrues?: number; hommes?: number; retenue?: string }
+ *  quai ou au lieu tenu (`./lieuTenu`), le choix retenu avant de se jouer, ce que les autres services du conseil reprennent (`sujet`). */
+export interface TenueAuCommerce extends Omit<CompositionAQuai, 'embauche'> { service?: string; choisi?: string; voie?: string; recrues?: number; hommes?: number; retenue?: string; sujet?: { choisi?: string | undefined; voie?: string | undefined } }
+
+/** La tenue `tenue` à l'ouverture du service `service` : l'affaire que l'on quitte et sa décision restent le `sujet` des autres (`./villeGouvernee`). */
+export const auService = ({ service: avant, choisi, voie, sujet }: TenueAuCommerce, service: string): TenueAuCommerce => {
+  const reste = avant === undefined || avant === 'affaires' ? { choisi, voie } : sujet;
+  return { service, ...(service === 'affaires' ? reste : {}), ...(reste ? { sujet: reste } : {}) };
+};
 
 /** Le verbe d'un réglage que la page tient (`TenueAuCommerce`) : `recrues`, `hommes`, `tonneaux`, ou les rations du vivre, l'Enc du carburant nommé. */
 export const PREPARER = 'preparerAQuai';
@@ -60,6 +84,17 @@ export const page = (nom: string, titre: string, sous: string, elements: Element
   entite('page', nom, [ligne('titre', titre), ligne('sous', sous), ...(note ? [ligne('note', note)] : []), ...elements]);
 /** `e` au dessin `icone`, s'il en a un. */
 export const avecIcone = <E extends Entite | Bouton | Puce>(e: E, icone: IconId | undefined): E => (icone ? { ...e, icone } : e);
+/** Une voie : ce que l'on fait, son dessin, ce qu'elle demande, sa `condition` dite même quand elle se ferme, ce qu'elle rapporte ou coûte, et ce qui la ferme s'il se dit autrement que son refus ;
+ *  `grave` : on ne la met jamais en avant. */
+export interface Voie { id: string; nom: string; dessin: IconId; geste: GesteFermable; exige: string; condition?: string; prix: string; aide?: string; ferme?: string; grave?: true }
+/** Les voies `voies`, la première que rien ne ferme mise en avant, hors des voies `grave` ; à défaut, la première s'il en est une. */
+export function voiesDuNoyau(libelle: string, voies: readonly Voie[], cat: Catalogue): Choix {
+  const premiere = voies.find((v) => !v.grave && v.geste.refus === null && v.ferme === undefined) ?? (voies.some((v) => v.grave) ? voies[0] : undefined);
+  return choix('voies', libelle, voies.map((v): Bouton => {
+    const refus = v.ferme ?? (v.geste.refus && humanizeRefus(v.geste.refus, cat));
+    return { ...boutonDuNoyau(v.id, { ...v.geste, libelle: v.nom }, cat), refus, presse: v === premiere, dessin: v.dessin, exige: v.condition ?? refus ?? v.exige, prix: v.prix, detail: v.aide ?? v.exige };
+  }));
+}
 /** Un nombre à régler, de `min` à `max` ; `jeu`, le geste qui le retient. */
 export const curseur = (id: string, libelle: string, [valeur, min, max]: [number, number, number], jeu: { type: string; args: unknown[] }, plus: Partial<Curseur> = {}): Curseur =>
   ({ type: 'curseur', id, ton: 'neutre', libelle, valeur, min, max, pas: 1, verbe: jeu.type, arguments: jeu.args, refus: null, ...plus });

@@ -143,6 +143,7 @@ export {
   membres,
   page,
   polices,
+  presserSilEst,
   poserLaBourse,
   poserLesNiveaux,
   poserLesTrophees,

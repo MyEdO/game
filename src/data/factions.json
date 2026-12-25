@@ -97,7 +97,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "patrouille-fluviale-imperiale",
@@ -124,7 +125,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "armee-reguliere-du-reikland",
@@ -170,7 +172,8 @@
     "justice": {
       "id": "pris-par-la-patrouille"
     },
-    "couleur": "#a8322a"
+    "couleur": "#a8322a",
+    "captifs": "rancon"
   },
   {
     "id": "repurgateurs",
@@ -283,6 +286,12 @@
     ],
     "delits": {
       "id": "delits-de-bandits"
+    },
+    "captifs": "enrolement",
+    "traite": "accords",
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
     }
   },
   {
@@ -304,6 +313,12 @@
     ],
     "delits": {
       "id": "delits-de-bandits"
+    },
+    "captifs": "enrolement",
+    "traite": "accords",
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
     }
   },
   {
@@ -363,7 +378,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "guilde-des-marchands-d-ubersreik",
@@ -410,6 +426,12 @@
     ],
     "delits": {
       "id": "delits-de-gang"
+    },
+    "captifs": "rancon",
+    "traite": "accords",
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
     }
   },
   {
@@ -438,6 +460,12 @@
     ],
     "delits": {
       "id": "delits-de-gang"
+    },
+    "captifs": "rancon",
+    "traite": "accords",
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
     }
   },
   {
@@ -452,6 +480,12 @@
     },
     "delits": {
       "id": "delits-de-gang"
+    },
+    "captifs": "rancon",
+    "traite": "accords",
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
     }
   },
   {
@@ -499,6 +533,11 @@
     ],
     "delits": {
       "id": "delits-de-gang"
+    },
+    "captifs": "enrolement",
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
     }
   },
   {
@@ -582,6 +621,11 @@
     ],
     "delits": {
       "id": "delits-de-bandits"
+    },
+    "captifs": "enrolement",
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
     }
   },
   {
@@ -628,7 +672,9 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon",
+    "traite": "mariages"
   },
   {
     "id": "maison-aschaffenberg",
@@ -662,7 +708,9 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon",
+    "traite": "mariages"
   },
   {
     "id": "maison-bruner",
@@ -696,7 +744,9 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon",
+    "traite": "mariages"
   },
   {
     "id": "maison-schluessel",
@@ -730,7 +780,9 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon",
+    "traite": "mariages"
   },
   {
     "id": "maison-schadelfaust",
@@ -764,7 +816,9 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon",
+    "traite": "mariages"
   },
   {
     "id": "maison-hardenburg",
@@ -804,7 +858,9 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon",
+    "traite": "mariages"
   },
   {
     "id": "conseil-de-kemperbad",
@@ -844,7 +900,9 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon",
+    "traite": "accords"
   },
   {
     "id": "maison-saponatheim",
@@ -884,7 +942,9 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon",
+    "traite": "mariages"
   },
   {
     "id": "maison-wallenstein",
@@ -924,7 +984,9 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon",
+    "traite": "mariages"
   },
   {
     "id": "dodvakt",
@@ -946,7 +1008,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "veslvakt",
@@ -968,7 +1031,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "jarlvakt",
@@ -990,7 +1054,9 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon",
+    "traite": "accords"
   },
   {
     "id": "reseau-skink-d-hexoatl",
@@ -1033,7 +1099,9 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "captifs": "enrolement",
+    "traite": "accords"
   },
   {
     "id": "maisonnee-du-negociant",
@@ -1052,7 +1120,9 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "captifs": "rancon",
+    "traite": "accords"
   },
   {
     "id": "defricheurs-du-cap",
@@ -1063,7 +1133,9 @@
       "page": 200,
       "note": "Lustria 82 l.386"
     },
-    "maison": "L’une des deux compagnies de Défricheurs débarquées à Skeggi, nommée du cap de la ville (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7011."
+    "maison": "L’une des deux compagnies de Défricheurs débarquées à Skeggi, nommée du cap de la ville (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7011.",
+    "captifs": "rancon",
+    "traite": "accords"
   },
   {
     "id": "defricheurs-de-la-baie",
@@ -1074,7 +1146,9 @@
       "page": 200,
       "note": "Lustria 82 l.386"
     },
-    "maison": "L’une des deux compagnies de Défricheurs débarquées à Skeggi, nommée de la baie de la ville (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7011."
+    "maison": "L’une des deux compagnies de Défricheurs débarquées à Skeggi, nommée de la baie de la ville (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7011.",
+    "captifs": "rancon",
+    "traite": "accords"
   },
   {
     "id": "poissons",
@@ -1095,6 +1169,12 @@
     ],
     "delits": {
       "id": "delits-de-gang"
+    },
+    "captifs": "rancon",
+    "traite": "accords",
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
     }
   },
   {
@@ -1116,6 +1196,12 @@
     ],
     "delits": {
       "id": "delits-de-gang"
+    },
+    "captifs": "rancon",
+    "traite": "accords",
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
     }
   },
   {
@@ -1149,7 +1235,9 @@
         ]
       },
       "maison": "Dwarf Hospitality (LSS 40 l.7-11) : les exceptions que le livre donne en exemple s’ouvrent toutes ensemble, sous leur règle optionnelle, sauf « certain kinds of Income », dont le livre ne dit pas lesquels. L’accueil plus large de Barak Varr, de Karak Kadrin, de Karak aux Huit Pics et des amis des Nains n’est pas distingué."
-    }
+    },
+    "captifs": "rancon",
+    "traite": "accords"
   },
   {
     "id": "chasseurs-de-primes",
@@ -1160,7 +1248,8 @@
       "book": "deft-steps-light-fingers",
       "page": 108,
       "note": "DSLF 104 l.43-65"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "brunner",
@@ -1171,7 +1260,8 @@
       "book": "deft-steps-light-fingers",
       "page": 110,
       "note": "DSLF 105"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "recherches",
@@ -1182,7 +1272,8 @@
       "book": "deft-steps-light-fingers",
       "page": 109,
       "note": "DSLF 104 l.67-90"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "deserteurs",
@@ -1193,6 +1284,460 @@
       "page": 51,
       "note": "Lustria 22 l.17"
     },
-    "maison": "Les déserteurs d’une expédition, réfugiés au Cast Away ; valeur d’adaptation MyEdO/game#7467."
+    "maison": "Les déserteurs d’une expédition, réfugiés au Cast Away ; valeur d’adaptation MyEdO/game#7467.",
+    "captifs": "enrolement"
+  },
+  {
+    "id": "maison-wittgenstein",
+    "type": "factions",
+    "label": "La maison von Wittgenstein",
+    "couleur": "#6e1f2e",
+    "source": {
+      "book": "mort-sur-le-reik",
+      "page": 84,
+      "note": "MSR 09 l.14, l.18, l.896 ; hors-la-loi : MSR 08 l.120-122, l.602"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "morts-sans-repos",
+    "type": "factions",
+    "label": "Les Morts sans repos",
+    "couleur": "#a9b39a",
+    "source": {
+      "book": "livre-de-base",
+      "page": 287,
+      "note": "LDB 56 l.24 ; BI, « Le Comté du Val de la Veuve » ; EW 05 l.31"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "parade-nocturne"
+        },
+        "attitude": "allie"
+      },
+      {
+        "faction": {
+          "id": "main-pourpre"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "couronne-rouge"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "service-imperial-des-patrouilleurs-routiers"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "patrouille-fluviale-imperiale"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "armee-reguliere-du-reikland"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "repurgateurs"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "hommes-betes"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "mutants-hors-la-loi"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "pirates-des-rivieres"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gobelins-des-forets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "guet-d-ubersreik"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "clan-havrebas"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gangs-du-baron"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "doigts-crochus"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gangs-des-aventuriers"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "bandes-des-aventuriers"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-jungfreud"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-aschaffenberg"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-bruner"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-schluessel"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-schadelfaust"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-hardenburg"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "conseil-de-kemperbad"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-saponatheim"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-wallenstein"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "poissons"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "crochets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "royaumes-nains"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "chasseurs-de-primes"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "brunner"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "recherches"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-wittgenstein"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "parade-nocturne",
+    "type": "factions",
+    "label": "La Parade nocturne",
+    "couleur": "#3f2f63",
+    "source": {
+      "book": "night-parade",
+      "page": 3,
+      "note": "TNP 03 ; TNP 04 l.43 ; TNP 16 ; TNP 22"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "morts-sans-repos"
+        },
+        "attitude": "allie"
+      },
+      {
+        "faction": {
+          "id": "main-pourpre"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "couronne-rouge"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "service-imperial-des-patrouilleurs-routiers"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "patrouille-fluviale-imperiale"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "armee-reguliere-du-reikland"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "repurgateurs"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "hommes-betes"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "mutants-hors-la-loi"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "pirates-des-rivieres"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gobelins-des-forets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "guet-d-ubersreik"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "clan-havrebas"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gangs-du-baron"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "doigts-crochus"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gangs-des-aventuriers"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "bandes-des-aventuriers"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-jungfreud"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-aschaffenberg"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-bruner"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-schluessel"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-schadelfaust"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-hardenburg"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "conseil-de-kemperbad"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-saponatheim"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-wallenstein"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "poissons"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "crochets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "royaumes-nains"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "chasseurs-de-primes"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "brunner"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "recherches"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-wittgenstein"
+        },
+        "attitude": "hostile"
+      }
+    ]
   }
 ]

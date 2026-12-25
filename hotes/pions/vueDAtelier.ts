@@ -89,7 +89,11 @@ function saisieDAtelier(v: OngletDAtelier): string {
 
 const petite = { taille: 'petite' } as const;
 interface Personnage { nom: string; sousTitre: string; valeur: string }
+/** Ce qu'une création pas à pas crée : un PNJ, un Personnage Joueur, ou le personnage affiché, repris. */
+export type SorteDeCreation = 'pnj' | 'pj' | 'reprise';
 export interface PersonnagesDAtelier {
+  /** Les créations laissées en route, à reprendre. */
+  laissees: readonly SorteDeCreation[];
   /** Les PNJ que « Quel PNJ ? » offre de prendre. MyEdO/game#6554 */
   offre: ListeDAtelier;
   total: number;
@@ -101,11 +105,17 @@ export interface PersonnagesDAtelier {
   filtre?: { recherche: string; tris: readonly (readonly [string, string])[]; tri: string };
 }
 
-const nouveauPersonnage = (offre: ListeDAtelier) => bloc('Nouveau personnage', [
+/** Les gestes de la création pas à pas de `nom` : l'ouvrir ; laissée en route, la reprendre ou recommencer. */
+const pasAPas = (sorte: SorteDeCreation, nom: string, titre: string, laissee: boolean) => (laissee
+  ? plaque(`Reprendre le ${nom} en cours`, `data-a="creer" data-k="${sorte}"`, { ...petite, armee: true, titre: 'Rouvre sa création où vous l’avez laissée' })
+    + plaque(`Autre ${nom} pas à pas`, `data-a="recreer" data-k="${sorte}"`, { ...petite, titre })
+  : plaque(`${nom} pas à pas`, `data-a="creer" data-k="${sorte}"`, { ...petite, titre }));
+
+const nouveauPersonnage = ({ offre, laissees }: PersonnagesDAtelier) => bloc('Nouveau personnage', [
   choix('', 'data-a="quelPnj" data-codex="pnj"', offre, undefined, 'Un garde, un prêtre, un gobelin…'),
   `<div class="barre">${plaque('Au hasard', 'data-a="auHasard"', { ...petite, titre: 'Tire l’espèce, la carrière, le Niveau et le nom' })}${
-    plaque('PNJ pas à pas', 'data-a="creer" data-k="pnj"', { ...petite, titre: 'Espèce, carrière, caractéristiques… une étape après l’autre' })}${
-    plaque('PJ pas à pas', 'data-a="creer" data-k="pj"', { ...petite, titre: 'Comme à la table, avec Destin et Résilience' })}${
+    pasAPas('pnj', 'PNJ', 'Espèce, carrière, caractéristiques… une étape après l’autre', laissees.includes('pnj'))}${
+    pasAPas('pj', 'PJ', 'Comme à la table, avec Destin et Résilience', laissees.includes('pj'))}${
     plaque('Partir de rien', 'data-a="partirDeRien"', { ...petite, titre: 'Une fiche vierge, à remplir à la main' })}</div>`,
 ]);
 
@@ -140,7 +150,7 @@ function personnagesDAtelier(v: PersonnagesDAtelier): string {
     : plaque('Choisir', 'data-a="choisirPlusieurs"', { ...petite, titre: 'Pour en imprimer, exporter ou supprimer plusieurs' });
   const filtre = v.filtre ? `<div class="barre">${champ('', 'data-a="recherche" aria-label="Filtrer mes personnages"', { valeur: v.filtre.recherche, attente: 'Nom, carrière, note…' })}${
     segments(v.filtre.tris.map(([k, t]) => [k, esc(t)] as const), v.filtre.tri, 'data-a="tri"')}</div>` : '';
-  return `${nouveauPersonnage(v.offre)}<section class="bloc">${filet()}${rubrique({ texte: `Mes personnages (${v.total})`, fin })}${filtre}${
+  return `${nouveauPersonnage(v)}<section class="bloc">${filet()}${rubrique({ texte: `Mes personnages (${v.total})`, fin })}${filtre}${
     enSelection ? selection(v) : ''}<div class="mes-personnages">${lignesDesPersonnages(v)}</div></section>`;
 }
 

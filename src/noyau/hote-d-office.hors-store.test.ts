@@ -24,6 +24,7 @@ import { cleDeFixture } from './noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
 import type { PendingKey } from './stateFields';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => {
@@ -122,7 +123,7 @@ describe('Étape hôte en bataille : le héros IA qui incante (#3892)', () => {
     c.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 } as never];
     c.spells = [findSpellById('flechette')!.id]; c.pos = { x: 5, y: 5 }; poserLElan(c, 0);
     const ennemi = (id: string, x: number): Combatant => {
-      const e = spawnEnemy({ ref: 'humain' }, id, { x, y: 5 });
+      const e = spawnEnemy({ ref: 'humain' }, id, { x, y: 5 }, sourceDeLaGraine);
       e.kind = 'ennemi'; e.skills = []; e.spells = []; e.talents = []; e.wounds = blessuresDeBase(30, 30, e);
       return e;
     };

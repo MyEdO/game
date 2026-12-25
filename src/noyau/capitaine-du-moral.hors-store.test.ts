@@ -11,7 +11,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { patchDeLaMiseEnReserve } from './partyFlow';
 import { shipDefaultRoles } from './shipCrew';
-import { rollCrewRole } from './shipManeuver';
+import { rollCrewRole } from '../engine/crewMorale';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { condCtx } from './bourseFlow';
@@ -77,7 +77,7 @@ describe('le palier de Moral et les Tests de Commandement du capitaine', () => {
   it('ne joue ni loin du navire à quai, ni en réserve ; revient avec le navire', () => {
     const { compagnies, compagnieDuGroupe } = banc.getState();
     const aLieu = (lieu: IdDeLieu) => banc.setState({ compagnies: compagnies.map((c) => (c.id === compagnieDuGroupe ? { ...c, position: { lieu } as never } : c)) });
-    banc.setState({ vessel: navire(101, LIEU), tientUneReserve: true });
+    banc.setState({ vessel: navire(101, LIEU) });
     expect(dr('cap')).toBe(0);
     aLieu(LIEU);
     expect(dr('cap')).toBe(2);

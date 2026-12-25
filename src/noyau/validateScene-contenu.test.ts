@@ -16,6 +16,7 @@ import { catalogueDuBanc } from './banc.testkit';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import type { MapPlace, WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 /** La coque sans ponts que la suite déclare (`vehiculeDuLivreDeTest`). */
 const COQUE = 'coque-du-livre-de-test';
@@ -109,12 +110,12 @@ describe('un CORPS que le spawn ne résout pas est une erreur, pas une surprise 
       const s = scene();
       s.entities.push({ id: 'e-1', kind: 'personnage', pos: { x: 2, y: 2 }, ...entite });
       expect(validateScene([s], undefined, undefined, CAT).filter((w) => w.level === 'error'), JSON.stringify(entite)).toEqual([]);
-      expect(spawnEnemy(porteur, 'e-1', { x: 2, y: 2 }, undefined, CAT).porteurDeFiche, JSON.stringify(entite)).toEqual(porteur);
+      expect(spawnEnemy(porteur, 'e-1', { x: 2, y: 2 }, sourceDeLaGraine, undefined, CAT).porteurDeFiche, JSON.stringify(entite)).toEqual(porteur);
     }
     const faux = scene();
     faux.entities.push({ id: 'e-1', kind: 'personnage', pos: { x: 2, y: 2 }, creature: { id: 'ref-qui-nexiste-nulle-part' } });
     expect(validateScene([faux], undefined, undefined, CAT).filter((w) => w.level === 'error')).toHaveLength(1);
-    expect(() => spawnEnemy({ ref: 'ref-qui-nexiste-nulle-part' }, 'e-1', { x: 2, y: 2 }, undefined, CAT)).toThrow(RefIrresoluble);
+    expect(() => spawnEnemy({ ref: 'ref-qui-nexiste-nulle-part' }, 'e-1', { x: 2, y: 2 }, sourceDeLaGraine, undefined, CAT)).toThrow(RefIrresoluble);
   });
 
   it('une réf du bestiaire passe ; une réf MORTE est dite même quand un statbloc la côtoie (#1882)', () => {

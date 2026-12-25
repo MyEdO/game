@@ -27,12 +27,13 @@ import {
 import { catalogueDu } from './catalogueDu';
 import { demandesDeDes, type DemandeDe } from './faitsDOp';
 import { poserEnjeu, type FlowTestNode } from './flowCore';
-import { idsDesEtatsDuLivre } from '../data/schemas/catalogue/libelles';
+import { idsDesEtatsDuLivre, refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { drDuTypeDeTest, hullNavalTraits, shipHasNavalTrait } from './navalTraits';
-import type { Combatant, ConditionInstance, NavalTraitRef } from './types';
+import type { Combatant, ConditionInstance, LigneDeDR, NavalTraitRef } from './types';
+import { passiveMods } from './trauma';
 import { propulsionsDuNavire, type PropulsionDuNavire } from './shipBuild';
 import { postesDeLaFamille } from './coque';
 import {
@@ -174,6 +175,17 @@ export function avarieDeLaPropulsion(
 
 /** Le Mouvement `m` après l'avarie de sa propulsion. MDG 13 l.710-718, l.751-756. PUR. */
 export const mApresAvarie = (m: number, { mMod, facteur }: AvarieDePropulsion): number => Math.max(0, m + mMod) * facteur;
+
+/** Ce que les États de la coque `c` lui font porter en navigation : le Mouvement et, au Test de Navigation, leurs DR nommés.
+ *  MDG 13 l.392 ; SYL 09 l.137 */
+export function navigationSousSesEtats(c: Combatant, cat: Catalogue): { mMod: number; surLeDR: LigneDeDR[] } {
+  const passifs = passiveMods(c, cat).filter((m) => m.kind === 'etat');
+  return {
+    mMod: passifs.reduce((n, { op }) => (op.op === 'moveMod' ? n + op.mod : n), 0),
+    surLeDR: passifs.flatMap(({ op, src }) => (op.op === 'testMod' && op.unite === 'dr' && src
+      ? [{ label: refLabel(src.category, { id: src.id }, undefined, cat), famille: 'jet' as const, dr: op.amount, ref: src }] : [])),
+  };
+}
 
 /** Une propulsion et ce que les Critiques du navire lui retirent. */
 export type PropulsionEnVigueur = PropulsionDuNavire & { avarie: AvarieDePropulsion };

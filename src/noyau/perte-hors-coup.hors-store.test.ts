@@ -14,7 +14,7 @@ import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, naitreDOffice } from './cascade.testkit';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { applyEffects, applyLeafOps } from './combatEffects';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
@@ -138,6 +138,7 @@ describe('la séquence qu’ouvre la Blessure critique hors combat (LDB 18 l.17)
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: true });
     banc.setState({ party: [heroDuDuel(), { ...blesseDeTest(0, { id: 'h', kind: 'heros', fate: 0 }), aiControlled }] });
     banc.getState().lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     imposerLesD100(SOUFFLE_COUPE, 99);
     crochetsDeBlessure(banc.getState, banc.setState).onPerteHorsCoup(soi(banc), { blessures: 1, lieu: 'corps', auteur: null, mitigation: 'sans' }, []);
     expect([soi(banc).critEntriesSuffered?.map((id) => findCritEntrySuffered(id)?.entry.id), !!banc.getState().pendingCascade]).toEqual([['souffle-coupe'], !aiControlled]);

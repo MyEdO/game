@@ -22,6 +22,11 @@ describe('#5892 — un document de race ajouté par un livre', () => {
     expect(collectionDuCatalogue('races', cat).map((r) => r.id)).toContain(RACE);
   });
 
+  it('refuse un dé en plus sur une face que son dé n’a pas (LDB 05 l.724)', () => {
+    const avec = (face: number) => validateDataset('races.json', livre['races.json'].map((r) => (r.id === RACE ? { ...r, taille: { ...r.taille, deEnPlus: { gatedByRule: { id: 'creation-taille-au-de-en-plus' }, face } } } : r)), cat);
+    expect([avec(10), avec(11)]).toEqual([null, expect.stringContaining('la face 11')]);
+  });
+
   it('est une race qu’une espèce désigne : `refChar` le juge au catalogue des races', () => {
     const especes = [...base['species.json']!, { ...base['species.json']![0], id: 'espece-du-livre-de-test', refChar: RACE }];
     expect(validateDataset('species.json', especes, cat)).toBeNull();

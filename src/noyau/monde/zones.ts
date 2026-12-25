@@ -386,9 +386,10 @@ export function prisesDuRound(z: BattleZone, combatants: Combatant[], scene: Sce
   const caster = z.casterId ? combatants.find((c) => c.id === z.casterId) : undefined;
   const occupants = combatants.filter((c) =>
     c.pos && !c.dead && !isOutOfAction(c, cat) && zoneCovers(z, c.pos, scene, cat) && zoneTargets(z, c, cat) && !zoneSansEffetSur(z, c, cat));
-  const zoneTalentMod = zoneTalentSpellDRMod(occupants, cat);
+  const subi = { domainId: z.domainId, family: z.source?.kind === 'sort' ? entreeDe('spells', z.source.id, cat)?.family : undefined };
+  const zoneTalentMod = zoneTalentSpellDRMod(occupants, cat, subi);
   return occupants.map((cible) => ({
-    zone: z, cible, caster, ops, ...(z.drDIncantation === undefined ? {} : { drDIncantation: spellSLFor(z.drDIncantation, cible, zoneTalentMod, cat) }),
+    zone: z, cible, caster, ops, ...(z.drDIncantation === undefined ? {} : { drDIncantation: spellSLFor(z.drDIncantation, cible, zoneTalentMod, cat, subi) }),
   }));
 }
 

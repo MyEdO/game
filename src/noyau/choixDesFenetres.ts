@@ -27,8 +27,9 @@ import type {
   IdDePlaieDeLOperation,
   IdDeQualiteDArtisanat,
   IdDeReponseDeDialogue,
+  IdDeChantier,
   IdDEntrainement,
-  IdDeTalent,
+  IdDOptionDOuvrage,
   IdDeTalentAApprendre,
   IdDeSort,
   IdDeSortAApprendre,
@@ -63,6 +64,7 @@ import type {
   IdDePreparatif,
   IdDeSorteDeContact,
   IdDeGroupe,
+  IdDeTalent,
 } from './designations';
 import type { SensDuStatut } from '../engine/social';
 import type { RefusDeLaDette } from './entreprises';
@@ -203,6 +205,13 @@ export interface ChoixDesFenetres {
     ajouterLaQualite: IdDeQualiteDArtisanat;
     /** LDB 23 l.95 */
     retirerLaQualite: IdDeQualiteDArtisanat;
+    /** LDB 23 l.102 ; CRB 048 l.127 : l'ouvrage à poursuivre, ou un nouveau. */
+    chantier: IdDeChantier;
+    /** LDB 23 l.102 : l'ouvrage que le héros abandonne. */
+    abandonner: IdDeChantier;
+    /** LSS 42 l.17-41, l.55-73 : une option de l'ouvrage à commencer. */
+    ajouterLOption: IdDOptionDOuvrage;
+    retirerLOption: IdDOptionDOuvrage;
     /** L'arme à maîtriser ou l'artefact à étudier. */
     objet: IdDObjet | IdDeTravail;
     /** Le sort à mémoriser. */
@@ -294,6 +303,10 @@ export interface ChoixDesFenetres {
     rejoindre: IdDeCompagnie;
     /** L'affiche d'une compagnie à laquelle le groupe répond (`repondreALAffiche`). MyEdO/game#5602 */
     engager: IdDAffiche;
+    /** L'affiche que propose une compagnie au groupe, déclinée (`declinerLaProposition`). MyEdO/game#7781 */
+    refuser: IdDAffiche;
+    /** Le groupe se dit prêt à partir à gages, ou ne l'est plus (`seDirePret`). MyEdO/game#7781 */
+    offrir: boolean;
     /** La compagnie du lieu à qui le groupe achète la rumeur qu'elle lui vend (`acheterLaRumeur`). MyEdO/game#7128 */
     acheterLaRumeur: IdDeCompagnie;
     /** La compagnie du lieu à qui un héros la paie d'une Faveur mineure (`payerDUneFaveur`). MyEdO/game#7128 */
@@ -393,6 +406,7 @@ export const CHOIX_DES_FENETRES = {
   // Chaque héros compose son Activité et la pratique, à son siège.
   interlude: {
     activite: duHeros, talent: duHeros, entrainement: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
+    chantier: duHeros, abandonner: duHeros, ajouterLOption: duHeros, retirerLOption: duHeros,
     objet: duHeros, sort: duHeros, groupe: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, contact: duHeros, vise: duHeros, sens: duHeros, identite: duHeros, parTalent: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, possession: duHeros, montant: duHeros,
     associe: duHeros, ingredient: duHeros, apport: duHeros, creancier: duHeros, competence: duHeros, refus: duHeros, source: duHeros, pratiquer: figeDuHeros,
   },
@@ -401,7 +415,7 @@ export const CHOIX_DES_FENETRES = {
   port: marche,
   marcheDeTerre: marche,
   preparatifs: { acheter: figeParLeMonde, epargne: reprenableParLeMonde, poste: reprenableParLeMonde, engager: figeParLeMonde, paie: reprenableParLeMonde, epingler: reprenableParLeMonde },
-  ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, engager: reprenableParLeMonde, quitter: reprenableParLeMonde, acheterLaRumeur: figeParLeMonde, payerDUneFaveur: figeDuHeros, cederLaRumeur: figeParLeMonde },
+  ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, engager: reprenableParLeMonde, refuser: reprenableParLeMonde, offrir: reprenableParLeMonde, quitter: reprenableParLeMonde, acheterLaRumeur: figeParLeMonde, payerDUneFaveur: figeDuHeros, cederLaRumeur: figeParLeMonde },
   creation: { jouer: reprenable, renommer: reprenable },
 } as const satisfies { [F in FenetreAChoix]: { [A in AxeDe<F>]: DeclarationDuChoix } };
 

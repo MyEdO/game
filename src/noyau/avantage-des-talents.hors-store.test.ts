@@ -25,7 +25,7 @@ import { testFlow } from './monde/flow';
 import { designeGaranti } from './ligneDeJet';
 import { frequenceDuDe } from './frequenceDuDe.testkit';
 import { monoStep } from './rollSeam';
-import { rollCrewRole } from './shipManeuver';
+import { rollCrewRole } from '../engine/crewMorale';
 import { chancesDuJet, conditionsTenues, seuilDuJet } from './soldeDuJet';
 import { sourcesDAvantage } from '../engine/conditions';
 import { difficulteDEntreeEnFrenesie } from '../engine/psychology';

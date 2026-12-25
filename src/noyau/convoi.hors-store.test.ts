@@ -52,7 +52,7 @@ const g = () => banc.getState();
 
 /** Le groupe au Pauvre ; la compagnie des marchands `m1`, `m2` à la Halle, à `or` couronnes, un chariot lourd à `m1`. */
 function ouvrir(or = 100): IdDeCompagnie {
-  banc = ouvrirLeBanc({ etat: { tientUneReserve: true } });
+  banc = ouvrirLeBanc();
   g().chargerLeProjet({ scenes: LIEUX.map((l) => scene(`scene-${l === HALLE ? 'halle' : l === FLORISSANT ? 'florissant' : 'pauvre'}`)), entryId: 'scene-pauvre', worldMap: carte, projet: null });
   g().recruterLeHeros(engage('a1'));
   g().creerLaCompagnie('Marchands');

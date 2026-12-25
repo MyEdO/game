@@ -163,6 +163,12 @@ export function compterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: Facte
   return duGroupe.length && !apres.delta ? { etat: apres.etat, sansObjet: 'depasse' } : apres;
 }
 
+/** Retire de `etat` l'effet obtenu du `facteur` compté d'une jauge `uneFois`, qui peut de nouveau compter. SWC 03 l.418 */
+export function decompterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge): { etat: EtatDeJauge; delta: number } {
+  const { [facteur.id]: obtenu = 0, ...reste } = etat.appliques ?? {};
+  return varier({ ...etat, appliques: reste }, jauge, -obtenu);
+}
+
 /** Le recalcul ouvert d'une jauge à `cadence` : son état, notes vidées ; ses facteurs sans dé, chacun son effet et le score
  *  arrêté qu'atteint leur somme ; puis `acquis`, cette somme, et les facteurs dont l'effet se tire encore, dans l'ordre. */
 export interface Recalcul {
@@ -217,4 +223,23 @@ export function reglerLesJauges(
     });
   });
   return { portees: courantes, recalculs };
+}
+
+/** Un facteur compté sur une jauge, et ce qu'il lui a fait. */
+export interface FacteurCompte { readonly facteur: string; readonly effet: number }
+
+/** Compte la jauge `jauge` d'état `avant` à chacune de ses échéances échues à `now`, aux dés que rend `lancer` : à chacune, les facteurs (ids) que `suscites` ajoute aux facteurs notés, puis
+ *  `arreter` sur le score atteint. L'état d'après, et les facteurs comptés, du plus récent au plus ancien. PUR. */
+export function compterAuxEcheances(
+  jauge: Jauge, avant: EtatDeJauge, now: number, suscites: (etat: EtatDeJauge) => readonly string[], lancer: (de: DiceSpec) => number, cat: Catalogue,
+  arreter: (score: number, etat: EtatDeJauge) => number = (score) => score,
+): { etat: EtatDeJauge; comptes: FacteurCompte[] } {
+  return echeancesDeLaJauge(avant, jauge, now, cat).reduce<{ etat: EtatDeJauge; comptes: FacteurCompte[] }>(({ etat, comptes }, quand) => {
+    const recalcul = recalculer(etat, jauge, suscites(etat), quand);
+    if (!recalcul.dus.length) return { etat: recalcul.etat, comptes };
+    const effets = recalcul.dus.map((f) => ({ facteur: f.id, effet: totalSigne(f.effect, lancer) }));
+    const somme = effets.reduce((n, e) => n + e.effet, recalcul.acquis);
+    const tombe = tomberAuRecalcul(recalcul.etat, jauge, somme, true).etat;
+    return { etat: { ...tombe, score: arreter(tombe.score, etat) }, comptes: [...effets, ...comptes] };
+  }, { etat: avant, comptes: [] });
 }

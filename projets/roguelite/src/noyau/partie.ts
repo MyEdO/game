@@ -79,7 +79,7 @@ const MODIFICATIONS_DU_ROGUELITE = {
  *  CRB 048 l.45, l.72. MyEdO/game#5277. Son livre (`LIVRE_DU_ROGUELITE`) : les sortes des établissements du hameau,
  *  MyEdO/game#5479. */
 export const JEU_DU_ROGUELITE = {
-  id: 'grisefosse', tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: FORMAT_DES_CONTENUS_DE_PROJET.roguelite, successionDuPatron: null, offreLesPretires: true, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null,
+  id: 'grisefosse', tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: FORMAT_DES_CONTENUS_DE_PROJET.roguelite, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null,
   composition: {
     coeur: '5e',
     regles: {

@@ -1,8 +1,9 @@
 /**
  * LA DÉLÉGATION DU PLAN (MyEdO/game#5214 D2, #5601) : le canal d'achat du noyau (`canalDuNoyau`), qui achète par les seuls
  * verbes du joueur, et le verbe qui fait suivre au héros son plan conseillé par ce canal (`suivreLePlanDuHeros`), geste du
- * joueur qui délègue comme du pilote IA (`jouerPourLIA`). Module feuille sous `fabriquesDuNoyau` : il compose le plan
- * (`monde/planDuNiveau`) et l'étal (`merchantFlow`, `achatsALEtal`) sans qu'aucun d'eux ne le lise.
+ * joueur qui délègue comme du pilote IA (`jouerPourLIA`) ; les dés dont un achat du plan dépend tombent à la porte juste
+ * avant lui, un par étape de monde, la face de la graine d'avance (`leverLeDeDuPlan`, #7589). Module feuille sous `fabriquesDuNoyau` : il compose le plan
+ * (`monde/planDuNiveau`), l'étal (`merchantFlow`, `achatsALEtal`) et les gestes de l'objet sans qu'aucun d'eux ne le lise.
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -10,16 +11,30 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { IdDeMembre } from './designations';
-import { offreDAchat, suivreLePlan, type AchatDObjet, type CanalDAchat } from './monde/planDuNiveau';
+import { offreDAchat, suivreLePlan, type AchatDObjet, type CanalDAchat, type RepriseDuPlan, type SelectionDuJeu } from './monde/planDuNiveau';
+import type { Cloture } from './pendings';
+import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { jouerPourLIA, runCascadeImmediate } from './cascade';
+import { confierLaSuite } from './combatEffects';
+import { dieStep, idDansLaSequence, stepDetail, type JetDeSource } from './rollSeam';
+import { metaDesVoyageurs } from './voyageursDuTrajet';
 import { selectionDuLieu } from './merchantFlow';
 import { auxEtalsDuLieu, enStock, fermerLEtal, payerALEtal } from './achatsALEtal';
 import { compagnieDeLaPlace, membreParId, placeDuHeros } from './compagnies';
+import {
+  piloteIAAgit,
+  withActingSeat,
+} from './netOwnership';
+import { siegeDe } from './sieges';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { bourseOf } from '../engine/bourse';
 import { nomDe } from '../engine/nom';
 import { refKey } from '../engine/careerSlots';
 import { garanti } from '../lib/garanti';
+import { memoByDeps } from '../lib/memoParIdentite';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { t } from '../i18n';
 
 /** Ce qu'un achat change au héros `heroId` de l'état `s` : ses PX, ses sorts, ses objets et sa bourse. */
 function empreinteDAchat(s: Jeu, heroId: string): string {
@@ -70,17 +85,78 @@ export function refusDeSuivreLePlan(s: Jeu, membreId: string): RaisonDuRefus | n
   return surfaceTientLaMain(s) ? { motif: 'mainTenue' } : null;
 }
 
-/** Le verbe de la délégation : le membre `membreId` suit son plan (`suivreLePlan`) par le canal du noyau, sous la
- *  sélection du lieu relue à chaque achat (`selectionDuLieu`). Le refus de l'objet (`refusDObjet`) se dit
- *  (`refuserGeste`) ; rien d'acheté, celui qui arrête le plan aussi. MyEdO/game#5601 ; MyEdO/game#5214 */
+type SuiteDuPlan = Extract<Cloture, { verbe: 'suivreLePlan' }>;
+
+const DE_DU_PLAN = 'planDeCarriereDe';
+
+/** Jette à la porte le dé `jet` du plan du héros `heroId`, étape de monde à la face de la graine ; `suite` : la reprise du
+ *  plan, si le siège du monde fixe ses dés (`attendUnVraiChoix`), le dé rendant alors `null` ; sans elle, il tombe sur
+ *  place. #7589 */
+function leverLeDeDuPlan(get: Get, set: Set, heroId: string, { cle, spec: { n, sides }, libelle, graine }: JetDeSource, suite?: SuiteDuPlan): number | null {
+  const place = garanti(placeDuHeros(get(), heroId), heroId, 'héros placé');
+  const compagnie = compagnieDeLaPlace(get(), place);
+  const etape = garanti(dieStep({
+    id: idDansLaSequence(get, `${DE_DU_PLAN}-${cle}`), kind: DE_DU_PLAN, label: stepDetail(dataLabel(nomDe(place.heros)), libelle), icon: 'navigation/des', worldOwner: true,
+    spec: { n, sides }, forcedRoll: graine,
+    meta: { opsDeCle: cle, ...metaDesVoyageurs(compagnie === get().compagnieDuGroupe ? 'groupe' : { compagnie }), ...(suite && { planSuivi: [suite] }) },
+  }), cle, 'dé du plan');
+  const jouees = runCascadeImmediate(get, set, [etape], { title: t('plan.titre'), purpose: 'sequence', ...(suite && { arret: 'vraisChoix' as const }) });
+  return jouees ? garanti(jouees[0].de?.result, cle, 'dé tombé').roll : null;
+}
+
+/** Le héros `heros` suit son plan (`suivreLePlan`) depuis `reprise` par le canal du noyau, sous la sélection du lieu relue à
+ *  chaque état (`selectionDuLieu`), ses dés à la porte (`leverLeDeDuPlan`). Le refus de l'objet (`refusDObjet`) se dit
+ *  (`refuserGeste`) ; rien d'acheté, celui qui arrête le plan aussi. MyEdO/game#5601 ; MyEdO/game#5214 ; #7589 */
+function suivre(get: Get, set: Set, { heros, reprise }: Pick<SuiteDuPlan, 'heros' | 'reprise'>): void {
+  const lancer = (jet: JetDeSource, enCours: RepriseDuPlan<RaisonDuRefus>) =>
+    leverLeDeDuPlan(get, set, heros, jet, { verbe: 'suivreLePlan', heros, reprise: enCours, ...(piloteIAAgit() ? { ia: true as const } : {}) });
+  const selection = memoByDeps<SelectionDuJeu>();
+  const r = suivreLePlan(canalDuNoyau(get(), get, heros), heros, lancer, (a) => selection([get()], () => selectionDuLieu(get(), heros))(a), reprise);
+  if (r.enAttente) return;
+  const refus = r.achats.length ? r.refusDObjet : r.refus ?? r.refusDObjet;
+  if (refus) refuserGeste(get, set, refus);
+}
+
+/** Le verbe de la délégation : le membre `membreId` suit son plan (`suivre`) ; le pilote IA le confie au plan d'un autre
+ *  dont le dé attend. `leverLeDeDuPlan` : le dé d'un plan que suit le canal d'un projet (`MachinerieDuNoyau`). */
 export function creerActionsDuPlan(get: Get, set: Set) {
   return {
     suivreLePlanDuHeros: (membreId: IdDeMembre) => {
+      const reprise: RepriseDuPlan<RaisonDuRefus> = { faces: {}, refusDObjet: null };
+      if (piloteIAAgit() && get().pendingCascade?.participants.some((x) => x.meta?.planSuivi)) {
+        return confierLaSuite(set, [{ verbe: 'suivreLePlan', heros: membreId, reprise, ia: true }]);
+      }
       const refusDuVerbe = refusDeSuivreLePlan(get(), membreId);
       if (refusDuVerbe) return void refuserGeste(get, set, refusDuVerbe);
-      const r = suivreLePlan(canalDuNoyau(get(), get, membreId), membreId, (a) => selectionDuLieu(get(), membreId)(a));
-      const refus = r.achats.length ? r.refusDObjet : r.refus ?? r.refusDObjet;
-      if (refus) refuserGeste(get, set, refus);
+      suivre(get, set, { heros: membreId, reprise });
     },
+    leverLeDeDuPlan: (heroId, jet) => garanti(leverLeDeDuPlan(get, set, heroId, jet), jet.cle, 'dé tombé d’office'),
   } satisfies FabriqueDuNoyau;
 }
+
+/** Les genres d'étape que ce module déclare (table `appliers`). */
+export const GENRES_D_ETAPE = [DE_DU_PLAN] as const;
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  appliers: {
+    /** APPLIER d'un dé du plan : tombé d'une fenêtre, il confie à la clôture de sa séquence le plan repris à sa face ; sur
+     *  place, l'appelant lit sa face. */
+    [DE_DU_PLAN]: (get, set, step) => {
+      const [suite] = step.meta?.planSuivi ?? [];
+      if (!suite || !get().pendingCascade?.participants.some((x) => x.id === step.id)) return;
+      const cle = String(garanti(step.meta?.opsDeCle, step.id, 'clé du dé'));
+      const { roll } = garanti(step.de?.result, step.id, 'dé tombé');
+      confierLaSuite(set, [{ ...suite, reprise: { ...suite.reprise, faces: { ...suite.reprise.faces, [cle]: roll } } }]);
+    },
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  clotures: {
+    /** Le plan repris au siège qui tient le héros, ou par le pilote IA — verbe de CLÔTURE (#1508) : tant qu'une séquence tient
+     *  le slot, il s'y confie. #7589 */
+    suivreLePlan: (get, set, c) => {
+      if (get().pendingCascade) return confierLaSuite(set, [c]);
+      if (c.ia) jouerPourLIA(get, c.heros, () => suivre(get, set, c));
+      else withActingSeat(siegeDe(get(), c.heros), () => suivre(get, set, c));
+    },
+  },
+} satisfies FragmentDeTables;

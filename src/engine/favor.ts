@@ -43,26 +43,26 @@ export function favorRequiredActivities(level: FavorLevel): number | null {
   return null; // l.151
 }
 
-/** Une Faveur due telle que la lit une Condition (`MondeEnLecture.faveursDues`) : son id, son héros, son niveau et le
+/** Une Faveur telle que la lit une Condition (`MondeEnLecture.faveurs`) : son id, son héros, son sens, son niveau et le
  *  lieu où elle a été contractée. */
-export type FaveurDueEnLecture = Pick<Favor, 'id' | 'heroId' | 'level' | 'lieu'>;
+export type FaveurEnLecture = Pick<Favor, 'id' | 'heroId' | 'sens' | 'level' | 'lieu'>;
 
-/** Ce que lit la recherche des Faveurs dues : les Faveurs dues de la partie, dans l'ordre où elles ont été contractées, le
+/** Ce que lit la recherche des Faveurs : les Faveurs de la partie, dans l'ordre où elles ont été contractées, le
  *  lieu évalué et le continent d'un lieu (sa région racine). */
 export interface VueDesFaveurs {
-  readonly faveursDues: readonly FaveurDueEnLecture[];
+  readonly faveurs: readonly FaveurEnLecture[];
   readonly lieuEvalue?: IdDeLieu;
   readonly continentDe: (lieu: IdDeLieu) => string | undefined;
 }
 
-/** Les Faveurs que doivent les héros `heroIds`, aux niveaux `niveaux`, de la plus haute à la moindre, ex aequo la plus
+/** Les Faveurs de sens `sens` des héros `heroIds`, aux niveaux `niveaux`, de la plus haute à la moindre, ex aequo la plus
  *  ancienne d'abord (tri stable) ; sous `continent`, celles contractées sur le continent du lieu évalué : la région racine de leur
  *  lieu est la sienne, définie des deux côtés. Une Faveur sans lieu, ou un lieu sans région, n'est sur aucun continent.
  *  Lustria 87 l.83 */
-export function faveursDuesDe(vue: VueDesFaveurs, heroIds: readonly string[], niveaux: readonly FavorLevel[], continent?: true): FaveurDueEnLecture[] {
+export function faveursDe(vue: VueDesFaveurs, sens: SensDeFaveur, heroIds: readonly string[], niveaux: readonly FavorLevel[], continent?: true): FaveurEnLecture[] {
   const ici = continent && vue.lieuEvalue !== undefined ? vue.continentDe(vue.lieuEvalue) : undefined;
-  const surLeContinent = (f: FaveurDueEnLecture) => ici !== undefined && f.lieu !== undefined && vue.continentDe(f.lieu) === ici;
-  return vue.faveursDues
-    .filter((f) => heroIds.includes(f.heroId) && niveaux.includes(f.level) && (!continent || surLeContinent(f)))
+  const surLeContinent = (f: FaveurEnLecture) => ici !== undefined && f.lieu !== undefined && vue.continentDe(f.lieu) === ici;
+  return vue.faveurs
+    .filter((f) => f.sens === sens && heroIds.includes(f.heroId) && niveaux.includes(f.level) && (!continent || surLeContinent(f)))
     .sort((a, b) => NIVEAUX_DE_FAVEUR.indexOf(b.level) - NIVEAUX_DE_FAVEUR.indexOf(a.level));
 }

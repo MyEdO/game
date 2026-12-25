@@ -48,6 +48,11 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'maladresse': return { kind: 'maladresse' };
     case 'location': return { kind: 'location', is: cond.kind === 'location' ? cond.is : hitLocationSchema.options[0] };
     case 'attackKind': return { kind: 'attackKind', is: cond.kind === 'attackKind' ? cond.is : 'morsure' };
+    case 'typeDesDegats': {
+      if (cond.kind === 'typeDesDegats') return cond;
+      const type = cat['damage-types.json']?.[0];
+      return type && { kind: 'typeDesDegats', is: { id: type.id } };
+    }
     case 'armeAdverse': return { kind: 'armeAdverse', is: cond.kind === 'armeAdverse' ? cond.is : armeAdverseSchema.options[0] };
     case 'armeDuGroupe': return { kind: 'armeDuGroupe', marqueur: cond.kind === 'armeDuGroupe' ? cond.marqueur : marqueurDeGroupeSchema.options[0] };
     case 'startleCause': return { kind: 'startleCause', is: cond.kind === 'startleCause' ? cond.is : startleCauseSchema.options[0] };
@@ -177,6 +182,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'devoirDIntermede':
     case 'intrigue': return { kind };
     case 'blocus': return cond.kind === kind ? cond : { kind };
+    case 'terreTenue': return cond.kind === kind ? cond : { kind };
     case 'jungle': return cond.kind === kind ? cond : { kind };
     case 'presenceDuGuet': return cond.kind === kind ? cond : { kind };
     case 'lotsIllicites': return cond.kind === kind ? cond : { kind };

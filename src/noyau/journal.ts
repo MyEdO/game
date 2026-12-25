@@ -18,12 +18,11 @@ function placePourLeGroupe(s: Jeu, id: string): 'loin' | 'aupres' | undefined {
   return tenante === s.compagnieDuGroupe || herosDuGroupeEmployes(s, tenante).length ? 'aupres' : 'loin';
 }
 
-/** L'entrée `entree` que porte `porteur` (un héros ou une compagnie) arrive-t-elle loin du groupe de `s` : un tirage de la
- *  levée (`Jeu.levee`), ou ce que porte ou subit qui se tient loin, sans personne auprès de lui (`placePourLeGroupe`) ;
+/** L'entrée `entree` que porte `porteur` (un héros ou une compagnie, celle que rejoint une recrue levée) arrive-t-elle loin
+ *  du groupe de `s` : ce que porte ou subit qui se tient loin, sans personne auprès de lui (`placePourLeGroupe`) ;
  *  des nouvelles du monde, seul un secret (`estUnSecret`). MyEdO/game#7574 */
 function arriveAilleurs(s: Jeu, entree: EntreeDuJournal, porteur: string | undefined): boolean {
   if (estUneNouvelle(entree)) return entree.sorte === 'tour' && estUnSecret(s, entree.fait);
-  if (s.levee) return true;
   const places = [porteur, entree.sorte === 'fait' ? entree.fait.cible : undefined].map((id) => id === undefined ? undefined : placePourLeGroupe(s, id));
   return places.includes('loin') && !places.includes('aupres');
 }
@@ -58,12 +57,17 @@ export function creerActionsDuJournal(get: Get, set: SetDesClesReservees) {
     // PUITS UNIQUE du journal : c'est ici — et nulle part ailleurs — qu'un jet dont le joueur a SAISI la
     // valeur laisse sa provenance (arbitrage #939 : marqué PARTOUT, rangée ET journal), et qu'un fait du tour entre à
     // l'archive (`faitsDuTour`) au rang de son entrée (MyEdO/game#7008), et que ce qui arrive loin du groupe se marque
-    // (`arriveAilleurs`).
+    // (`arriveAilleurs`). Une entrée écrite pendant une levée se range à elle (`Jeu.levee`), qui en écrit une seule à sa
+    // clôture (`sousLaLevee`). MyEdO/game#7529
     ecrireAuJournal: (msg, porteur) => {
       const deFixe = fixedJetOpen(get());
       const entrees = (Array.isArray(msg) ? msg : [msg])
         .map((entree) => ({ ...entree, ...(deFixe ? { deFixe } : {}), ...(arriveAilleurs(get(), entree, porteur) ? { ailleurs: true as const } : {}) }));
-      const rang = get().lignesAuJournal;
+      const { lignesAuJournal: rang, levee } = get();
+      if (levee) {
+        set({ levee: { ...levee, entrees: [...levee.entrees, ...entrees] } });
+        return rang;
+      }
       const faits = entrees.flatMap((e, i) => (e.sorte === 'tour' ? [{ rang: rang + i, fait: e.fait }] : []));
       const anciennes = anciennesLisibles(get().journal);
       set((s) => ({

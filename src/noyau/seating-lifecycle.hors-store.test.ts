@@ -15,13 +15,17 @@ import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { buildEncounter } from './monde/encounterAuthoring';
 import { PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { CONVIVE, LIVRE_DES_ASSISES, LIVRE_DU_CONVIVE } from './monde/seatingCatalogue.testkit';
+import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 const CAT = catalogueDeTest({
+  'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],
   ...LIVRE_DES_ASSISES,
   ...LIVRE_DU_CONVIVE,
   'regles.json': REGLES_DE_GUERISON,
+  'stakes.json': ['initiative-test-dr', 'initiative-test-agilite'].map((id) => (
+    { id, type: 'stakes', label: id, cascade: 'combat', template: 'L’ordre du combat.', form: 'descripteur', source: { book: 'livre-de-base', page: 156 } })),
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
     { id: 'combat-methode-initiative', type: 'reglesOptionnelles', label: 'Initiative', ref: 'LDB 13 l.29',

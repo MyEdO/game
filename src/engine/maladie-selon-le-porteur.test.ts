@@ -6,7 +6,8 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import { desDuTest } from './dice.testkit';
 import { applyDiseasePersist, contractDisease, difficulteDeContraction } from './disease';
 import { idsDeTest } from './idsDeTest.testkit';
-import { auxDes } from './maladie.testkit';
+import { issueDeMarge } from './issueDeTest';
+import { auxDes, enJours, persistanceDeTest } from './maladie.testkit';
 import { applyOps, opSansObjet, type GameOp, type OpsCtx } from './ops';
 import { diseasePassiveOps } from './passifsDeMaladie';
 import { tickDurations } from './conditions';
@@ -17,22 +18,26 @@ const jours = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unit: 'days' 
 const aveugle = (value: number) => [{ op: 'condition', id: { id: 'aveugle' }, value }];
 const est = (id: string) => ({ kind: 'has', who: 'target', what: 'group', ref: { id } });
 const LARMES = 'larmes-fx';
+const TENACE = 'tenace-fx';
+const larmesTenaces = [{ symptomId: LARMES, severity: 'moderee' }, { symptomId: TENACE, difficulty: 'accessible' }];
 const maladie = (id: string, champs: object) => ({ id, type: 'maladies', label: id, desc: 'Maladie du banc.', source, contractDifficulty: 'accessible', incubation: jours(0), duration: jours(3), symptoms: [{ symptomId: LARMES, severity: 'moderee' }], ...champs });
 const cat = catalogueAvec({
   'groups.json': [{ id: 'trapus-fx', type: 'groups', label: 'Trapus' }, { id: 'sveltes-fx', type: 'groups', label: 'Sveltes' }] as never,
   'symptoms.json': [
     { id: LARMES, type: 'symptoms', label: 'Larmes', desc: 'Symptôme du banc.', source, passive: aveugle(1), passiveBySeverity: { moderee: aveugle(2), grave: aveugle(3) } },
     { id: 'rancune-fx', type: 'symptoms', label: 'Rancune', desc: 'Symptôme du banc.', source },
+    { id: TENACE, type: 'symptoms', label: 'Tenace', desc: 'Symptôme du banc.', source, persistance: persistanceDeTest('bilieuse-fx' as never, 'bilieuse-fx' as never) },
   ] as never,
   'maladies.json': [
     maladie('larmoyante-fx', {
+      symptoms: larmesTenaces,
       selonLePorteur: [
         { porteur: est('trapus-fx'), contractDifficulty: 'intermediaire', symptoms: [{ symptomId: LARMES, severity: 'grave' }, { symptomId: 'rancune-fx' }] },
         { porteur: est('sveltes-fx'), contractDifficulty: 'facile', symptoms: [{ symptomId: LARMES }] },
       ],
       prolongations: [{ fois: 2, evitable: true, ops: [{ op: 'charDamage', characteristic: 'endurance', amount: 5 }] }],
     }),
-    maladie('bilieuse-fx', { symptoms: [{ symptomId: LARMES, severity: 'moderee' }, { symptomId: 'rancune-fx' }],
+    maladie('bilieuse-fx', { endTestDifficulty: 'accessible', symptoms: [{ symptomId: LARMES, severity: 'moderee' }, { symptomId: 'rancune-fx' }],
       prolongations: [{ fois: 1, ops: [{ op: 'aggravateSymptom', symptom: { id: 'rancune-fx' }, severity: 'moderee' }] },
         { fois: 2, evitable: true, ops: [{ op: 'charDamage', characteristic: 'endurance', amount: 5 }] },
         { fois: 2, ops: [{ op: 'aggravateSymptom', symptom: { id: 'rancune-fx' }, severity: 'grave' }] }] }),
@@ -42,11 +47,11 @@ const cat = catalogueAvec({
 const PEUPLES = [['ordinaire', []], ['trapu', ['trapus-fx']], ['svelte', ['sveltes-fx']]] as const;
 function malade(groups: readonly string[] = [], id = 'larmoyante-fx'): Combatant {
   const c = combattantDeTest({ groups: [...groups] });
-  c.diseases = [contractDisease(id, { incubation: 0, duration: 3, porteur: c }, cat)!];
+  c.diseases = [contractDisease(id, { incubation: 'instant', duration: enJours(3), porteur: c }, cat)!];
   return c;
 }
 const jouer = (c: Combatant, ops: GameOp[], ctx: Partial<OpsCtx> = {}) => applyOps(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Remède du banc', ...ctx });
-const prolonger = (c: Combatant) => { c.diseases![0].endTestPending = true; applyDiseasePersist(c, c.diseases![0].id, false, -1, auxDes(desDuTest, cat), cat); };
+const prolonger = (c: Combatant, marge = -1) => { c.diseases![0].endTestPending = true; applyDiseasePersist(c, c.diseases![0].id, issueDeMarge(marge), auxDes(desDuTest, cat), cat); };
 const rancune = (c: Combatant) => c.diseases![0].symptoms.find((s) => s.symptomId === 'rancune-fx')?.severity;
 const cecite = (c: Combatant): number => diseasePassiveOps(c, cat).reduce((n, { op }) => (op.op === 'condition' ? Math.max(n, Number(op.value)) : n), 0);
 
@@ -62,6 +67,13 @@ describe('les prolongations (l.17)', () => {
     const depart = c.characteristics.endurance;
     const pertes = [1, 2, 3].map(() => { prolonger(c); return depart - c.characteristics.endurance; });
     expect(pertes).toEqual([0, 5, 5]);
+  });
+  it('un échec qui change la maladie en une autre n’est pas une prolongation', () => {
+    const c = malade();
+    const depart = c.characteristics.endurance;
+    prolonger(c);
+    prolonger(c, -3);
+    expect([depart - c.characteristics.endurance, c.diseases]).toEqual([0, []]);
   });
   it('le remède aux suites évite la perte, sans abréger la maladie (l.29)', () => {
     const c = malade();

@@ -6,7 +6,7 @@
  */
 import {
   cleDuGeste, findCritEntrySuffered, fenetreDuJeu, formatMoney, herosPlaces, libelleDeSequelle, maxEncumbrance, nomEnVue, totalEncumbrance,
-  traumaFicheById, VERBE_DE_CHOIX, VERBE_DE_SORTIE, type GesteDuJeu, type Jeu, type Trauma,
+  traumaFicheById, VERBE_DE_CHOIX, VERBE_DE_SORTIE, type GesteDuJeu, type Jeu,
 } from '../noyau/index';
 import { garanti } from '../lib/garanti';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
@@ -57,21 +57,14 @@ function gainsDeLaVictoire(etat: Jeu, v: Victoire): string[] {
   return [...px, ...argent];
 }
 
-/** Le nom d'une séquelle portée : celui de sa fiche (`traumas.json`) par son id stable, sinon son libellé (séquelle
- *  synthétique sans fiche). */
-const nomDeSequelle = (s: Trauma): string => (s.traumaId ? libelleDeSequelle(traumaFicheById(s.traumaId)) : s.label);
-
-/** La ligne de la perte `p` du héros `heroId`, au rang `i`. */
-function ligneDeLaPerte(etat: Jeu, heroId: string, p: Perte, i: number): Ligne {
+/** La ligne de la perte `p`, au rang `i`. */
+function ligneDeLaPerte(p: Perte, i: number): Ligne {
   switch (p.genre) {
     case 'mort': return ligne(`mort/${i}`, t('ecran.issue.mort'), 'echec');
     case 'sortie': return ligne(`sortie/${i}`, t(`ecran.issue.sortie.${p.raison}`), 'echec');
     case 'horsDeCombat': return ligne(`horsDeCombat/${i}`, t('ecran.issue.horsDeCombat'), 'echec');
     case 'critique': return ligne(`critique/${i}`, garanti(findCritEntrySuffered(p.critId), p.critId, 'Blessure critique subie').entry.label, 'echec');
-    case 'sequelle': {
-      const heros = garanti(herosPlaces(etat).find((h) => h.id === heroId), heroId, 'membre de la perte');
-      return ligne(`sequelle/${p.traumaUid}`, nomDeSequelle(garanti(heros.traumas?.find((s) => s.uid === p.traumaUid), p.traumaUid, 'séquelle de la perte')), 'echec');
-    }
+    case 'sequelle': return ligne(`sequelle/${i}`, libelleDeSequelle(traumaFicheById(p.traumaId)), 'echec');
   }
 }
 
@@ -118,7 +111,7 @@ function suiteDeLaPerte(etat: Jeu, cle: 'defaite' | 'fuite'): string {
   const touches = (genre: Perte['genre']) => pertes.filter((m) => m.pertes.some((p) => p.genre === genre));
   const tues = touches('mort'), horsDeCombat = touches('horsDeCombat');
   const atteintes = pertes.filter((m) => !tues.includes(m)).flatMap((m) => {
-    const maux = m.pertes.flatMap((p, i) => (p.genre === 'critique' || p.genre === 'sequelle' ? [ligneDeLaPerte(etat, m.heroId, p, i).texte] : []));
+    const maux = m.pertes.flatMap((p, i) => (p.genre === 'critique' || p.genre === 'sequelle' ? [ligneDeLaPerte(p, i).texte] : []));
     return maux.length ? [`${nom(m)} (${listeEt(maux)})`] : [];
   });
   return [
@@ -144,7 +137,7 @@ export function recitDeLaFenetre(etat: Jeu): ZonesDuRecit | null {
     'recit.titre': titre(t('fenetre.victoire'), 'reussite', gainsDeLaVictoire(etat, v)),
     'recit.pertes': v.pertes.map((m): Entite => ({
       type: 'entite', id: `perte/${m.heroId}`, ton: 'echec', nom: garanti(nomEnVue(etat, m.heroId), m.heroId, 'membre de la perte'),
-      elements: m.pertes.map((p, i) => ligneDeLaPerte(etat, m.heroId, p, i)),
+      elements: m.pertes.map((p, i) => ligneDeLaPerte(p, i)),
     })),
     'recit.vaincus': vaincus(v, depecer && elementsDesGestes([depecer])[0]),
     'recit.butin': butin(etat, v, ouvert({ verbe: VERBE_DE_CHOIX, fenetre: cle, axe: 'ligne' })),

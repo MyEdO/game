@@ -294,13 +294,13 @@ Vous touchez le sol et de l'eau en jaillit au rythme de 1 demi-litre par Round, 
 
 **Portée :** (Force Mentale) mètres
 
-vous teniez juste à côté d'elles.
+
 
 **Cible :** 1
 
 **Durée :** (Bonus d'Initiative) minutes
 
-Vous pouvez entendre ce que vos cibles disent comme si vous
+Vous pouvez entendre ce que vos cibles disent comme si vous vous teniez juste à côté d'elles.
 
 # **Sorts d'Arcane**
 

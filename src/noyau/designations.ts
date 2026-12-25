@@ -41,7 +41,8 @@ import {
 import { capacitesMagiques, matieresDOuvrage, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { estNeeEnPersonnage } from '../engine/possession';
-import { locationLabel, type Combatant } from '../engine/types';
+import { nomDeLOption, nomDeLOuvrage, ouvrageFixeDe } from '../engine/ouvrages';
+import { locationLabel, type Combatant, type OuvrageEnCours } from '../engine/types';
 import { cleDuTravail } from '../engine/repair';
 import { competencesDeLAtelier } from './entreprises';
 import { testeDeLaCle } from '../engine/skills';
@@ -60,7 +61,7 @@ import { fenetreDAttaque, lieuxVisables, LOCALISATIONS_A_L_ECRAN } from './fenet
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
-import { articlesACommander, traitsPsyChoisissables } from './verdictsDInterlude';
+import { NOUVEAU_CHANTIER, articlesACommander, cleDeLOption, traitsPsyChoisissables } from './verdictsDInterlude';
 import { disciplinesDeDressage } from './dressageDInterlude';
 import {
   avecLaBataille,
@@ -90,10 +91,33 @@ import { jaugeDuMoral } from '../engine/crewMorale';
 import { findCargoById } from '../engine/cargo';
 import { ambitionsDeLaPartie } from './monde/resolveursDuNarratif';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
+import { SEIGNEUR } from '../data/schemas/grammaire/gouvernement';
+import { leChef, lesChefs } from './viesDesChefs';
+import { captifsEnJeu } from './captifs';
 import { battleSceneById, postesDeBataille } from './massBattleFlow';
+import { deliberationDe, deliberationsOuvertes, gouvernementEnPlace, villeDe } from './villes';
+import { garanti } from '../lib/garanti';
 
 /** Un combattant : la file de combat et le groupe (`porteurParId`, `monde/combatants.ts`). */
 export type IdDeCombattant = string;
+/** Une délibération ouverte au conseil d'une ville : une affaire, ou une élection (`deliberationsOuvertes`). MyEdO/game#7769 */
+export type IdDeDeliberation = string;
+/** Une voix d'un conseil de ville : un de ses sièges, ou son seigneur. MyEdO/game#7769 */
+export type IdDeVoix = string;
+/** Une issue d'une délibération ouverte, ou d'une affaire que l'on propose. MyEdO/game#7769 */
+export type IdDIssue = string;
+/** Un captif de guerre, en fiche ou en nombre (`captifsEnJeu`), ou un détenu. MyEdO/game#7707 */
+export type IdDeCaptif = string;
+/** Un chef que nul joueur ne mène, là où se tient qui le nomme : un poste du lieu, ou l'id de la compagnie qu'il commande (`chefEnVue`). MyEdO/game#7711 */
+export type IdDeChef = string;
+/** Un siège du conseil d'une ville. MyEdO/game#7769 */
+export type IdDeSiege = string;
+/** Une affaire du catalogue que son conseil tranche. MyEdO/game#7769 */
+export type IdDAffaireDeVille = string;
+/** Un accord que passent les factions (`accords.json`). MyEdO/game#7712 */
+export type IdDAccord = string;
+/** Une faction du catalogue. MyEdO/game#7712 */
+export type IdDeFaction = string;
 /** Un héros du groupe (`party`). */
 export type IdDeHeros = string;
 /** Un membre de la compagnie du groupe : un héros engagé, de sa réserve ou détenu (`membresEtDetenusDuGroupe`),
@@ -230,6 +254,8 @@ export type CleDEtablissement = string;
 export type IdDePossessionDuCatalogue = string;
 /** Une Motivation du catalogue (`motivations.json`). LDB 05 l.431-443 */
 export type IdDeMotivation = string;
+/** Un générateur composé (`generateurs.json`). MyEdO/game#7489 */
+export type IdDeGenerateur = string;
 /** Un dieu du catalogue (`gods.json`). */
 export type IdDeDieu = string;
 /** Un Groupe du catalogue (`groups.json`). */
@@ -242,6 +268,11 @@ export type IdDeCompetenceDAtelier = string;
 export type IdDeSourceDeRevenu = string;
 /** Un Atout, un Défaut (`qualitesDArtisanat`) une capacité magique (`capacitesMagiques`) ou une matière (`matieresDOuvrage`) qu'un ouvrage d'Artisanat peut viser. */
 export type IdDeQualiteDArtisanat = string;
+/** Un ouvrage en cours d'un héros (`Combatant.ouvrages`), par son uid, ou un nouveau (`NOUVEAU_CHANTIER`). LDB 23 l.102 */
+export type IdDeChantier = string;
+/** Une option d'un ouvrage à DR fixe du catalogue (`activities.json › ouvrage.options`), par son groupe et son id
+ *  (`cleDeLOption`). LSS 42 l.17-41, l.50-73 */
+export type IdDOptionDOuvrage = string;
 /** AA 08 l.69-77 */
 export type IdDAtoutOptionnel = string;
 /** Un lieu que l'attaque en attente peut viser sur sa cible, Localisation d'un corps ou emplacement d'une coque
@@ -366,7 +397,7 @@ const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.c
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
 const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'traits' | 'careers' | 'careerLevels' | 'plansDeCarriere' | 'skills' |
-  'tavernGames' | 'stations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'groups'): Pick<Designation, 'lire' | 'nom'> => ({
+  'tavernGames' | 'stations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'generateurs' | 'groups' | 'affairesDeVille' | 'accords' | 'factions'): Pick<Designation, 'lire' | 'nom'> => ({
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
 });
@@ -418,6 +449,16 @@ const lesEntrainements = (s: JeuDesDesignations) => {
   const cat = catalogueDu(s);
   return porteursDAvancement(s).flatMap((h) => entrainementOptions(h, cat));
 };
+/** Les ouvrages en cours des membres et des détenus du groupe. LDB 23 l.102 */
+const lesChantiers = (s: JeuDesDesignations): OuvrageEnCours[] => membresEtDetenusDuGroupe(s).flatMap((h) => h.ouvrages ?? []);
+/** Les options des ouvrages à DR fixe du catalogue, nommées. LSS 42 l.17-41, l.50-73 */
+const lesOptionsDOuvrage = (s: JeuDesDesignations): { cle: string; nom: string }[] => {
+  const cat = catalogueDu(s);
+  return collectionDuCatalogue('activities', cat).flatMap((def) => {
+    const o = ouvrageFixeDe(def);
+    return o ? (o.options ?? []).flatMap((g) => g.valeurs.map((v) => ({ cle: cleDeLOption(g, v), nom: nomDeLOption(o, v, cat) }))) : [];
+  });
+};
 /** Les créanciers que suggèrent les sortes d'établissement du catalogue. ADE3 07 l.7 */
 const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => sorte.creanciers ?? []));
 /** Les Compétences que peuvent servir les ateliers qu'ouvrent les niveaux des sortes d'établissement du catalogue.
@@ -458,6 +499,18 @@ const lesOptionsDEtape = (s: Jeu) => (s.pendingCascade?.participants ?? []).flat
 const lesGestesDeCreation = (s: JeuDesDesignations) => (s.creation ? gestesOfferts(s.creation.brouillon, catalogueDu(s)) : []);
 const FLUX_A_RANGEES = (Object.keys(FLOW_VERBS) as FlowKey[]).filter((flux) => FLOW_VERBS[flux].kind === 'multi');
 
+/** Les villes de la carte qu'administre un gouvernement, et leurs délibérations ouvertes. MyEdO/game#7769 */
+const lesVilles = (s: JeuDesDesignations) => (s.worldMap?.places ?? []).flatMap((place) => {
+  const g = gouvernementEnPlace(s, place);
+  return g ? [{ lieu: place.id, g }] : [];
+});
+const lesDeliberations = (s: JeuDesDesignations) => lesVilles(s).flatMap(({ lieu, g }) => deliberationsOuvertes(villeDe(s, lieu, g)).map((id) => ({ ...garanti(deliberationDe(s, lieu, g, id), id, 'délibération ouverte'), id })));
+const lesIssues = (s: JeuDesDesignations) => [...collectionDuCatalogue('affairesDeVille', catalogueDu(s)), ...lesDeliberations(s)].flatMap((d): readonly { id: string; label: string }[] => d.issues);
+const lesCaptifs = (s: JeuDesDesignations) => [...s.detenus.map((d) => d.heros), ...captifsEnJeu(s).flatMap((c) => (c.lot ? [{ id: c.id, label: c.nom ?? t('tour.journal.prisonniers.hommes', { n: c.nombre }) }] : []))];
+const lesChefsEnJeu = (s: JeuDesDesignations) => lesChefs(s).map((ref) => ({ id: 'poste' in ref ? ref.poste : ref.compagnie, label: leChef(s, ref)!.nom }));
+const lesSieges = (s: JeuDesDesignations) => lesVilles(s).flatMap(({ g }) => g.sieges);
+const lesVoix = (s: JeuDesDesignations) => [...lesVilles(s).flatMap(({ g }) => (g.seigneur ? [{ id: SEIGNEUR, label: g.seigneur.label }] : [])), ...lesSieges(s)];
+
 /** Les désignations, par NOM d'alias. `mot` est un littéral : le générateur des
  *  verbes le lit au source. */
 export const DESIGNATIONS = {
@@ -469,6 +522,15 @@ export const DESIGNATIONS = {
   IdDeCibleDeSort: { mot: 'id de cible de sort', lire: (s) => ids(lesCiblesDeSort(s)), nom: (s) => parLabel(lesCiblesDeSort(s)) },
   IdDeHerosPlace: { mot: 'id de héros placé', lire: (s) => ids(herosPlaces(s)), nom: (s) => parLabel(herosPlaces(s)) },
   IdDeCompagnie: { mot: 'id de compagnie', lire: (s) => ids(s.compagnies), nom: (s) => parLabel(s.compagnies) },
+  IdDeDeliberation: { mot: 'id de délibération', lire: (s) => sansDoublon(ids(lesDeliberations(s))), nom: (s) => parLabel(lesDeliberations(s)) },
+  IdDeVoix: { mot: 'id de voix', lire: (s) => sansDoublon(ids(lesVoix(s))), nom: (s) => parLabel(lesVoix(s)) },
+  IdDIssue: { mot: 'id d’issue', lire: (s) => sansDoublon(ids(lesIssues(s))), nom: (s) => parLabel(lesIssues(s)) },
+  IdDeCaptif: { mot: 'id de captif', lire: (s) => ids(lesCaptifs(s)), nom: (s) => parLabel(lesCaptifs(s)) },
+  IdDeChef: { mot: 'id de chef', lire: (s) => sansDoublon(ids(lesChefsEnJeu(s))), nom: (s) => parLabel(lesChefsEnJeu(s)) },
+  IdDeSiege: { mot: 'id de siège', lire: (s) => sansDoublon(ids(lesSieges(s))), nom: (s) => parLabel(lesSieges(s)) },
+  IdDAffaireDeVille: { mot: 'id d’affaire de ville', ...designationDeCollection('affairesDeVille') },
+  IdDAccord: { mot: 'id d’accord', ...designationDeCollection('accords') },
+  IdDeFaction: { mot: 'id de faction', ...designationDeCollection('factions') },
   IdDeProfil: { mot: 'id de profil', lire: (s) => Object.keys(s.profilsDeCompagnie), nom: (_s) => sansNom },
   IdDeLieu: { mot: 'id de lieu', lire: (s) => ids(s.worldMap?.places ?? []), nom: (s) => parLabel(s.worldMap?.places ?? []) },
   IdDeRegion: { mot: 'id de région', lire: (s) => ids(s.worldMap?.regions ?? []), nom: (s) => parLabel(s.worldMap?.regions ?? []) },
@@ -639,6 +701,7 @@ export const DESIGNATIONS = {
     nom: (s) => { const cat = catalogueDu(s); return (id) => (entreeDe('creatures', id, cat) ?? entreeDe('vehicles', id, cat))?.label ?? null; },
   },
   IdDeMotivation: { mot: 'id de Motivation', ...designationDeCollection('motivations') },
+  IdDeGenerateur: { mot: 'id de générateur', ...designationDeCollection('generateurs') },
   IdDeDieu: { mot: 'id de dieu', ...designationDeCollection('gods') },
   IdDeGroupe: { mot: 'id de groupe', ...designationDeCollection('groups') },
   IdDeCreancier: { mot: 'nom de créancier', lire: lesCreanciers, nom: (s) => { const creanciers = lesCreanciers(s); return (id) => (creanciers.includes(id) ? id : null); } },
@@ -663,6 +726,20 @@ export const DESIGNATIONS = {
       return [...atouts, ...defauts, ...capacitesMagiques(catalogueDu(s)), ...matieresDOuvrage(catalogueDu(s))];
     },
     nom: (_s) => sansNom,
+  },
+  IdDeChantier: {
+    mot: 'id d’ouvrage en cours',
+    lire: (s) => [NOUVEAU_CHANTIER, ...lesChantiers(s).map((o) => o.uid)],
+    nom: (s) => {
+      const cat = catalogueDu(s);
+      const ouvrage = indexe(lesChantiers(s), (o) => o.uid, (o) => nomDeLOuvrage(o, cat));
+      return (uid) => (uid === NOUVEAU_CHANTIER ? t('valeur.chantier.nouveau') : ouvrage(uid));
+    },
+  },
+  IdDOptionDOuvrage: {
+    mot: 'option d’ouvrage',
+    lire: (s) => sansDoublon(lesOptionsDOuvrage(s).map((x) => x.cle)),
+    nom: (s) => indexe(lesOptionsDOuvrage(s), (x) => x.cle, (x) => x.nom),
   },
   IdDAtoutOptionnel: { mot: 'id d’Atout au choix', lire: (s) => ids(atoutsDeLattaque(s)), nom: (s) => parLabel(atoutsDeLattaque(s)) },
   IdDeLieuVisable: { mot: 'id de lieu visable', lire: (s) => ids(lieuxDeLattaque(s)), nom: (s) => parLabel(lieuxDeLattaque(s)) },

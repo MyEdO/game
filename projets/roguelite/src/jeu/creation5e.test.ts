@@ -6,7 +6,7 @@ import {
   type Heros,
   type Profil,
 } from './index';
-import { JEU_DU_ROGUELITE, planDuNiveau, porterAuNiveau, porterParLeBudget } from '../noyau';
+import { especeDeLaRecrue, JEU_DU_ROGUELITE, planDuNiveau, porterAuNiveau, porterParLeBudget } from '../noyau';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 import {
   brouillonDeLaPartie,
@@ -19,6 +19,7 @@ import {
 } from '../../../../src/noyau';
 import { casesDuNiveau, modeleDe, type Combatant } from '../../../../src/noyau';
 import { detenteur } from '../../../../src/lib/detenteur.testkit';
+import { sourceDeLaGraine } from '../noyau';
 
 /** Le jeu du roguelite, sous son cœur par défaut. */
 const JEU = composerLeJeu(JEU_DU_ROGUELITE.composition);
@@ -33,14 +34,19 @@ function poids(profil: string): Record<string, number> {
 /** Les espèces que le tirage peut donner à la recrue de `p`. */
 const especesDe = (p: Profil) => Object.keys(poids(p.id));
 
-/** Les recrues de `p` que le relais d'une partie tire jusqu'à en avoir une de chaque espèce de `especesDe(p)`. */
+/** Les recrues de `p` que le relais d'une partie tire, une de chaque espèce de `especesDe(p)` : chaque graine tire d'abord
+ *  l'espèce seule, et n'engendre sa recrue que si l'espèce est neuve. */
 function recruesDe(p: Profil): Heros[] {
   const voulues = especesDe(p);
   const e = nouvellePartie(p.id.length * 97);
+  const ensemencer = (graine: number) => e.etat.ensemencerLeTirage(graine);
   const parEspece = new Map<string, Heros>();
-  for (let n = 0; n < 1000 && parEspece.size < voulues.length; n++) {
+  for (let n = 0; n < 5000 && parEspece.size < voulues.length; n++) {
+    ensemencer(n);
+    if (parEspece.has(especeDeLaRecrue(e.session.partie, e.contenu.graine, p.id))) continue;
+    ensemencer(n);
     const h = recrue(e, p);
-    if (h.c.species && !parEspece.has(h.c.species)) parEspece.set(h.c.species, h);
+    parEspece.set(h.c.species!, h);
   }
   expect([...parEspece.keys()].sort(), p.id).toEqual([...voulues].sort());
   return [...parEspece.values()];
@@ -95,14 +101,14 @@ describe('recrues : la création 5e du noyau', () => {
       casesAuSeuil(c, p.niveau - 1, 'recrue');
       ecarts.push(...horsDuPas(c).map((x) => `${cle} : ${x}`));
 
-      const porte = porterAuNiveau({ ...c, xp: 0 }, p.niveau + 1, fabriqueLocale('b'));
+      const porte = porterAuNiveau({ ...c, xp: 0 }, p.niveau + 1, fabriqueLocale('b'), sourceDeLaGraine);
       if (porte.careerLevel !== p.niveau + 1 || (porte.xp ?? 0) !== 0) ecarts.push(`${cle} : porté au niveau ${porte.careerLevel}, ${porte.xp} PX restants`);
       casesAuSeuil(porte, p.niveau, 'porté');
       ecarts.push(...horsDuPas(porte).map((x) => `${cle} porté : ${x}`));
 
-      const budget = porterParLeBudget({ ...c, xp: 0 }, { px: BUDGET, argent: { gold: 0, silver: 0, brass: 0 } }, fabriqueLocale('b'));
+      const budget = porterParLeBudget({ ...c, xp: 0 }, { px: BUDGET, argent: { gold: 0, silver: 0, brass: 0 } }, fabriqueLocale('b'), sourceDeLaGraine);
       const reliquat = budget.xp ?? 0;
-      const suivante = planDuNiveau(budget)[0];
+      const suivante = planDuNiveau(budget, sourceDeLaGraine)[0];
       if (reliquat < 0 || (suivante && reliquat >= suivante.cout)) ecarts.push(`${cle} : budget de ${BUDGET} PX, reliquat ${reliquat} pour une étape suivante à ${suivante?.cout}`);
       for (let n = 1; n <= (budget.careerLevel ?? 1); n++) {
         const cases = casesDuNiveau(budget, budget.career!, n);
@@ -112,7 +118,7 @@ describe('recrues : la création 5e du noyau', () => {
     expect(ecarts).toEqual([]);
   }, 60_000);
 
-  it('le nom d’une recrue se tire au sexe tiré de la recrue : son prénom, et le suffixe de son patronyme nain, dans la banque de son sexe. LDB 05 l.621-633', () => {
+  it('le nom d’une recrue se tire au sexe tiré de la recrue : son prénom, et le suffixe de son patronyme nain, dans la banque de son sexe ; le nom de clan suit. LDB 05 l.621-645', () => {
     const ecarts: string[] = [];
     const sexes = new Set<string>();
     for (const [p, recrues] of recruesDesProfils()) {
@@ -125,7 +131,7 @@ describe('recrues : la création 5e du noyau', () => {
         if (!sexe) { ecarts.push(`${p.id} × ${h.c.species} : sans sexe`); continue; }
         sexes.add(sexe);
         if (!prenoms.includes(prenom)) ecarts.push(`${p.id} × ${h.c.species} (${sexe}) : prénom ${prenom}`);
-        if (suffixes && !suffixes.some((s) => reste.join(' ').endsWith(s))) ecarts.push(`${p.id} × ${h.c.species} (${sexe}) : patronyme ${reste.join(' ')}`);
+        if (suffixes && !suffixes.some((s) => banque.clanNames!.some((clan) => reste.join(' ').endsWith(`${s} ${clan}`)))) ecarts.push(`${p.id} × ${h.c.species} (${sexe}) : patronyme ${reste.join(' ')}`);
       }
     }
     expect(ecarts).toEqual([]);

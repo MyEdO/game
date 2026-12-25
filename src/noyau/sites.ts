@@ -32,7 +32,16 @@ import { cloturer, comptePorteursDeSuite, confierLaSuite, MAIN_RENDUE } from './
 import type { EtatDeJeu, Jeu } from './etat';
 import type { IdDeCompagnie } from './designations';
 import type { CascadeStepMeta } from './pendings';
-import { avecLaCompagnie, compagnieDeLaPlace, membresDebout, placeDuHeros, porteurDuFlow, type VoyageursDuTrajet } from './compagnies';
+import {
+  avecLaCompagnie,
+  compagnieDeLaPlace,
+  compagnieTenante,
+  membresDebout,
+  placeDuHeros,
+  porteurDuFlow,
+  refusDeLaTenue,
+  type VoyageursDuTrajet,
+} from './compagnies';
 import { griefsDuMonde, leseDuSite, type GriefDetenu } from './griefs';
 import { rumeurSurLeSite } from './rumeurs';
 import { ecrireLesPorteurs, patchDesGriefs } from './monde/carrier';
@@ -639,7 +648,7 @@ function actionEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, def: ActivityDef, ra
   return {
     activite: def.id, nom: def.label, jours: def.jours ?? 0, repetable: !!rangee?.repetable, surPiste: !!rangee?.surPiste,
     close: !!s.site?.closes.includes(def.id),
-    gestes: s.party.map((h) => ({ heros: h.id, geste: { verbe: 'fouillerLeSite', args: [h.id, def.id] }, refus: refusDeFouillerLeSite(s, h.id, def.id) })),
+    gestes: s.party.map((h) => ({ heros: h.id, geste: { verbe: 'fouillerLeSite', args: [h.id, def.id] }, refus: refusDeLaTenue(compagnieTenante(s, h.id)) ?? refusDeFouillerLeSite(s, h.id, def.id) })),
     combat: def.adversaires && placeDeLaGarde(sceneDuLieu(s)) ? {
       engages: engagesDuGroupe(s).length,
       adversaires: def.adversaires.map(({ id, nombre }) => ({ creature: id, nom: refLabel('creatures', { id }, undefined, catalogueDu(s)), nombre })),

@@ -70,7 +70,7 @@ const DETTE: Ambition = {
 function ouvrir(coeur5e = false): Banc {
   resetSceneRegistry();
   const catalogue = coeur5e ? catalogueDuJeu5e() : catalogueDuBanc();
-  const banc = ouvrirLeBanc({ etat: { tientUneReserve: true }, catalogue });
+  const banc = ouvrirLeBanc({ catalogue });
   const g = banc.getState;
   const scene = emptyScene('scene-bourg', 6, 6);
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });

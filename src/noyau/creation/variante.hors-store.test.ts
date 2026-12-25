@@ -6,7 +6,7 @@
  * ses dés, rechargement compris. LDB 76 l.45 ; LDB 85 l.245
  */
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { tenuParUnHumain } from '../sieges';
@@ -145,11 +145,13 @@ describe('la variante d’espèce par la porte des jets (#6048)', () => {
 
   it('la ligne du Tableau à sous-table ouvre la sous-table ; la ligne qui y tombe est la mutation de la variante', () => {
     const banc = creationAuSiege(INVITE);
+    const journal = capterLesEntrees(banc);
     jouer(banc, INVITE, (g) => g.geste === 'variante' && g.args[0] === cle({ id: MUTATION }));
     poser(banc, INVITE, 95);
     expect([variante(banc), etape(banc).kind, etape(banc).table?.tableId]).toEqual([{ facultatif: cle({ id: MUTATION }) }, 'mutationDeCreation', SOUS_TABLE]);
     poser(banc, INVITE, 4);
     expect([variante(banc), banc.getState().pendingCascade]).toEqual([{ facultatif: cle({ id: MUTATION }), mutation: MUTATION_DE_LA_SOUS_TABLE }, null]);
+    expect(journal.flatMap((e) => (e.sorte === 'donnee' && e.detail?.nature === 'mutationTiree' ? [e.detail.jet] : [])), 'chaque ligne tirée s’écrit (MyEdO/game#7574)').toEqual([95, 4]);
   });
 
   it('une variante ordinaire tombée au 1dN se pose sans autre étape', () => {

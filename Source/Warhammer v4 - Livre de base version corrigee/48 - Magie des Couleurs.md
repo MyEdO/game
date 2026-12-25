@@ -6,9 +6,9 @@ Vous trouverez ci-après huit listes de huit Sorts, chacune appartenant à une C
 
 # **Le Domaine de la Bête**
 
-Le Vent ambre, *Ghur*, reflète une férocité primitive et glaciale, qui trouble autant les bêtes que les créatures conscientes. Chaque fois que
+Le Vent ambre, *Ghur*, reflète une férocité primitive et glaciale, qui trouble autant les bêtes que les créatures conscientes. Chaque fois que vous lancez avec succès un Sort du Domaine de la Bête, vous pouvez aussi gagner le Trait de créature Peur 1 (voir page 341) pour les 1d10 prochains Rounds.
 
-vous lancez avec succès un Sort du Domaine de la Bête, vous pouvez aussi gagner le Trait de créature Peur 1 (voir page 341) pour les 1d10 prochains Rounds.
+
 
 **Composants :** les Chamanes utilisent de la fourrure animale, de la peau et des os, enroulés à l'aide de tendons et barbouillés de runes de sang pour concentrer le Vent ambre. Ils utilisent aussi souvent des griffes sculptées, des organes desséchés et des plumes trempées dans des humeurs rares. Il est assez courant que des excréments, de l'urine, et autres sécrétions, soient également utilisés.
 
@@ -101,9 +101,9 @@ La volée attaque farouchement quiconque se trouve dans la Zone d'Effet et qui n
 
 # **Le Domaine des Cieux**
 
-Les Sorts d'Arcane issus du Domaine des Cieux s'accompagnent du craquement de la foudre et d'une odeur d'ozone. Les Sorts infligeant des
 
-Dégâts ignorent les PA des armures en métal, et se dirigent vers toutes les autres cibles dans les 2 mètres, à l'exception de ceux possédant le Talent Magie des Arcanes (Cieux), infligeant un nombre de Dégâts égal à votre Bonus de Force Mentale, traités comme un *Projectile magique*.
+
+Les Sorts d'Arcane issus du Domaine des Cieux s'accompagnent du craquement de la foudre et d'une odeur d'ozone. Les Sorts infligeant des Dégâts ignorent les PA des armures en métal, et se dirigent vers toutes les autres cibles dans les 2 mètres, à l'exception de ceux possédant le Talent Magie des Arcanes (Cieux), infligeant un nombre de Dégâts égal à votre Bonus de Force Mentale, traités comme un *Projectile magique*.
 
 **Composants :** les instruments, cartes, lentilles et symboles astronomiques prédominent dans la magie des Cieux, de même que les composants associés à l'augure, telles que les viscères des animaux, les miroirs, les boules de cristal et les langues d'oiseau. Certains Sorts basés sur le vent utilisent des ailes et des plumes, et ceux impliquant l'électricité préfèrent des éclats de métal sculpté.
 
@@ -198,9 +198,9 @@ Tant que le Sort est actif, vous pouvez dépenser des Points de Chance pour forc
 
 # **Le Domaine du Feu**
 
-Le Domaine du Feu, et le Vent flamboyant d'*Aqshy*, est tout sauf subtil. Ses Sorts sont hurlés avec ferveur et se manifestent de façon
 
-grandiloquente, avec des flammes vives et une chaleur intense. Vous pouvez infliger +1 État *Enflammé* à quiconque ciblé par des Sorts du Domaine du Feu, à moins qu'il ne possède également le Talent Magie des Arcanes (Feu). Chaque État *Enflammé* situé à une distance en mètres égale à votre Bonus de Force Mentale ajoute +10 aux tentatives de Focalisation ou d'Incantation avec *Aqshy*.
+
+Le Domaine du Feu, et le Vent flamboyant d'*Aqshy*, est tout sauf subtil. Ses Sorts sont hurlés avec ferveur et se manifestent de façon grandiloquente, avec des flammes vives et une chaleur intense. Vous pouvez infliger +1 État *Enflammé* à quiconque ciblé par des Sorts du Domaine du Feu, à moins qu'il ne possède également le Talent Magie des Arcanes (Feu). Chaque État *Enflammé* situé à une distance en mètres égale à votre Bonus de Force Mentale ajoute +10 aux tentatives de Focalisation ou d'Incantation avec *Aqshy*.
 
 **Composants :** les Pyromanciens utilisent une large sélection de matériaux inflammables comme composants, souvent immolés au moment où le Sort est lancé, notamment le charbon, les huiles, les graisses et les bois rouges. Les Possessions immunisées au feu sont aussi courantes, telles que les clefs en fer, les parties sculptées des grilles de foyers et de petits fours de pierre.
 
@@ -297,9 +297,9 @@ Vous concentrez d'intenses flammes pour consumer le vice et la corruption dans u
 
 # **Le Domaine de la Lumière**
 
-Les Sorts d'Arcane issus du Domaine de la Lumière ont tendance à émettre des rayons éclatants d'une lumière blanche aveuglante, ou à
 
-entourer le lanceur de Sorts de vagues chatoyantes de radieuse pureté. Vous pouvez infliger un État *Aveuglé* aux cibles des Sorts du Domaine de la Lumière, à moins qu'ils ne possèdent le Talent Magie des Arcanes (Lumière).
+
+Les Sorts d'Arcane issus du Domaine de la Lumière ont tendance à émettre des rayons éclatants d'une lumière blanche aveuglante, ou à entourer le lanceur de Sorts de vagues chatoyantes de radieuse pureté. Vous pouvez infliger un État *Aveuglé* aux cibles des Sorts du Domaine de la Lumière, à moins qu'ils ne possèdent le Talent Magie des Arcanes (Lumière).
 
 Si une cible possède les Traits de créature Démoniaque ou Mort-vivant, les Sorts infligent une frappe supplémentaire avec un nombre de Dégâts égal à votre Bonus d'Intelligence qui ignore le Bonus d'Endurance et les PA.
 
@@ -394,9 +394,9 @@ Vous invoquez une aura protectrice de pure lumière sacrée. Les créatures prof
 
 # **Le Domaine du Métal**
 
-Le vent de *Chamon* est très dense, et s'attache rapidement aux substances métalliques. Les Sorts issus de ce Domaine s'accompagnent de
 
-lumière dorée et de chaleur, et sont particulièrement efficaces contre les ennemis suffisamment insensés pour s'envelopper dans du métal. Les Sorts infligeant des Dégâts ignorent les PA des armures métalliques, et infligent un bonus de Dégâts égal au nombre de PA de l'armure métallique portée à n'importe quelle Localisation frappée. Donc, si votre Sort frappe un Bras protégé par 2 PA d'une armure métallique, il inflige +2 Dégâts supplémentaires et ignore les PA.
+
+Le vent de *Chamon* est très dense, et s'attache rapidement aux substances métalliques. Les Sorts issus de ce Domaine s'accompagnent de lumière dorée et de chaleur, et sont particulièrement efficaces contre les ennemis suffisamment insensés pour s'envelopper dans du métal. Les Sorts infligeant des Dégâts ignorent les PA des armures métalliques, et infligent un bonus de Dégâts égal au nombre de PA de l'armure métallique portée à n'importe quelle Localisation frappée. Donc, si votre Sort frappe un Bras protégé par 2 PA d'une armure métallique, il inflige +2 Dégâts supplémentaires et ignore les PA.
 
 **Composants :** les métaux épais et lourds de tous types, incrustés ou sculptés, constituent la majorité des composants Dorés, bien que beaucoup de Sorts utilisent aussi des possessions associées à la forge, y compris des sections de soufflets marqués de formules mathématiques, des morceaux gravés d'une enclume ou des fragments de fourneaux.
 
@@ -496,9 +496,9 @@ Vous arrachez *Chamon* des métaux portés par vos ennemis, et de la terre elle-
 
 # **Le Domaine de la Mort**
 
-Le Vent améthyste de *Shyish* transporte la poussière et le bruissement incessant du sable glissant dans le sablier du Temps. Les cibles
 
-affectées par des Sorts du Domaine de la Mort sont drainées de leur force vitale, et demeurent affaiblies et léthargiques. Vous pouvez assigner +1 État *Exténué* à chaque cible vivante affectée par un Sort de ce Domaine. Une cible peut n'avoir qu'un seul État *Exténué* gagné de cette façon à la fois.
+
+Le Vent améthyste de *Shyish* transporte la poussière et le bruissement incessant du sable glissant dans le sablier du Temps. Les cibles affectées par des Sorts du Domaine de la Mort sont drainées de leur force vitale, et demeurent affaiblies et léthargiques. Vous pouvez assigner +1 État *Exténué* à chaque cible vivante affectée par un Sort de ce Domaine. Une cible peut n'avoir qu'un seul État *Exténué* gagné de cette façon à la fois.
 
 
 <span id="page-252-0" data-folio="251"></span>**Composants :** les os des créatures conscientes sont très répandus dans la magie d'Améthyste, ainsi que les symboles de mort, y compris le bois ou les clous provenant d'un cercueil, les fluides d'embaumement, les sabliers, les pièces en argent et la poussière de cimetière, le tout soigneusement présenté ou gravé. Les pierres précieuses, matériaux et fleurs de couleur violette (en particulier les roses) sont aussi fréquents.
@@ -583,9 +583,9 @@ Vous projetez une balle chatoyante de Shyish qui explose en un tourbillon de fla
 
 # **Le Domaine des Ombres**
 
-Les Sorts lancés depuis le Domaine des Ombres le sont de manière furtive, tout comme sont prononcés les mots du *lingua praestantia*, en
 
-toute discrétion. N'importe lequel des Sorts de protection que vous lancerez vous enveloppera dans les ombres et dans des volutes de fumée, vous rendant immatériel, permettant même parfois que les lames vous traversent sans vous blesser. De plus, les Sorts lancés depuis le Domaine des Ombres ignorent tous les PA non magiques.
+
+Les Sorts lancés depuis le Domaine des Ombres le sont de manière furtive, tout comme sont prononcés les mots du *lingua praestantia*, en toute discrétion. N'importe lequel des Sorts de protection que vous lancerez vous enveloppera dans les ombres et dans des volutes de fumée, vous rendant immatériel, permettant même parfois que les lames vous traversent sans vous blesser. De plus, les Sorts lancés depuis le Domaine des Ombres ignorent tous les PA non magiques.
 
 
 <span id="page-253-0" data-folio="252"></span>**Composants :** tout objet utilisé pour se cacher ou se dissimuler peut être un composant gris ; cela comprend entre autres le maquillage, les parfums, les foulards, les lunettes, les miroirs et les perruques. Les objets utilisés par des professions versées dans les intrigues, comme les artefacts diplomatiques, les symboles de rang et, l'expression ultime du pouvoir – l'épée – sont utilisés très fréquemment.
@@ -683,9 +683,9 @@ Vous créez un Portail d'Ombre d'*Ulgu* à travers l'Aethyr. Vous disparaissez d
 
 # **Le Domaine de la Vie**
 
-Les Sorts lancés avec *Ghyran*, le Vent de Jade, sont imprégnés de vie et se manifestent généralement sous forme de lumière verte,
 
-s'accompagnent souvent de phénomènes naturels dotés de qualités surnaturelles. Les vignes grimpantes, les sous-bois, les arbres et les rivières se plient tous à la volonté des Druides.
+
+Les Sorts lancés avec *Ghyran*, le Vent de Jade, sont imprégnés de vie et se manifestent généralement sous forme de lumière verte, s'accompagnent souvent de phénomènes naturels dotés de qualités surnaturelles. Les vignes grimpantes, les sous-bois, les arbres et les rivières se plient tous à la volonté des Druides.
 
 Recevez un bonus de +10 aux lancers pour Incanter ou Focaliser dans un environnement rural ou sauvage. Les créatures vivantes – par exemple, les créatures ne possédant pas les Traits Démoniaque ou Mort-vivant – ciblées par des Sorts d'Arcane issus du Domaine de la Vie se voient retirer tous les États *Exténué* et *Hémorragique*, après que tous les autres effets ont été appliqués, alors que des flots magiques de vie les traversent. Les créatures avec le Trait de créature Mort-vivant, à l'inverse, subissent un nombre de Dégâts supplémentaires égal à votre Bonus de Force Mentale, ignorant le Bonus d'Endurance et les PA, si elles sont affectées par un Sort issu du Domaine de la Vie.
 

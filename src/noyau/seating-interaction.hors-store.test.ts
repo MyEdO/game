@@ -17,8 +17,9 @@ import { catalogueDeTest, REGLES_DE_GUERISON } from '../data/schemas/catalogue/c
 import { PERSONNAGE_DE_SCENE, TABLE_DU_BANC } from './monde/sceneCatalogue.testkit';
 import { LIVRE_D_INTERACTION } from './monde/seatingCatalogue.testkit';
 import { intentionDuClicDExploration, offresDExploration } from './interactionsDExploration';
+import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 
-const LIVRE = { ...LIVRE_D_INTERACTION, 'regles.json': REGLES_DE_GUERISON };
+const LIVRE = { ...LIVRE_D_INTERACTION, 'regles.json': REGLES_DE_GUERISON, 'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'] };
 const CAT = catalogueDeTest(LIVRE);
 
 let banc: Banc;

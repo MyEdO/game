@@ -42,7 +42,7 @@
  *       • décor↔trapping : un DÉCOR homonyme d'une POSSESSION ordinaire (le sac PORTE l'objet, la scène
  *           POSE le décor — deux entités, même mot) — rocher, tonneau, marmite, tente, hamac, brasero, coffre, etendard, bourse (la
  *           Bourse de sac, LDB folio 301, vs la bourse POSÉE au sol — #1680 ligne 14), grappin (le Grappin de sac, LDB folio 308, vs
- *           celui qu'une ligne d'abordage plante, #6616).
+ *           celui qu'une ligne d'abordage plante, #6616), alambic (l'Alambic d'apothicaire vs celui de cuivre des boutiques).
  *       • décor↔sort : girouette — le Sort du Domaine des Cieux (ISS 12 l.23, folio 9) vs la girouette
  *           posée en décor (`props.json`) : même mot, deux entités.
  *       • décor↔qualité : siege — la qualité d'arme « Siège » (ADE II folio 89) vs le FAUTEUIL d'opéra
@@ -55,16 +55,20 @@
  *           fuite (la procédure de Fuite, LDB 15 l.59 folio 165, vs le Talent « Fuite ! », LDB 10 l.508
  *           folio 138, qui la RENVOIE), chute (les Dégâts de chute, LDB 15 l.78 folio 166, vs le Sort
  *           d'Arcane « Chute », LDB 47 l.380 folio 243), mouvement (le Mouvement au cours d'un combat,
- *           LDB 15 l.14 folio 165, vs l'Attribut « Mouvement (M) », LDB 05 l.447 folio 35).
+ *           LDB 15 l.14 folio 165, vs l'Attribut « Mouvement (M) », LDB 05 l.447 folio 35), aeskhaine (l'état conté,
+ *           HEPG 49 l.19-23 folio 113, vs le Trait qui en porte l'effet, HEPG 49 l.23).
  *       • règle↔sort : mal-de-mer — la maladie de bord (MDG 14 l.211-222 folio 125), que la fiche de RÈGLE adresse,
  *           vs le Miracle homonyme (MDG folio 91), qui y renvoie.
  *       • cargaison↔trapping : pieces-detachees-de-navire — la possession de bord (MDG 14 l.255, l.281)
  *           vs la cargaison en vrac du tableau des cargaisons (MDG 15 l.418, l.434).
- *       • créature↔décor : epouvantail — la créature animée (FOB 15 l.9) vs l'épouvantail des champs.
+ *       • créature↔décor : epouvantail — la créature animée (FOB 15 l.9) vs l'épouvantail des champs ; chien — la bête
+ *           du bestiaire vs le chien de compagnie d'une rue, sans fiche.
  *       • créature↔sort : rebouteux — le PNJ rebouteux vs le Sort *Bonesetter* de la Magie naturelle (RM 48 l.23).
  *       • sort↔trapping : malveillance — le Sort *Badwill* (RM 48 l.9) vs l'arme nommée du ZI (folio 109).
  *       • caractéristique↔trait : corruption — le compteur de Points de Corruption (LDB 19 l.7 folio
  *           182) vs le Trait de créature « Corruption (Degré) » (LDB 85 l.85 folio 338).
+ *       • talent↔trait↔manœuvre : les techniques de la danse de l'épée (HEPG 30) et les Dons de Khaine (TOS 29) — le
+ *           Talent acheté, le Trait qu'il octroie et la manœuvre que ce Trait porte.
  */
 import { describe, it, expect } from 'vitest';
 import { traits, talents, qualities, maneuvers, spells, trappings, skills, creatures, props, vehicles, structures, regles, characteristics } from './index';
@@ -77,7 +81,7 @@ const CATEGORIES: Record<string, { id: string }[]> = {
 
 /** Ensemble VOULU des ids partagés entre ≥ 2 catalogues (cf. familles documentées ci-dessus). */
 const KNOWN_CROSS = [
-  'arme', 'beni', 'bouclier-magique', 'bourse', 'brasero', 'broyeur-d-os', 'carreau', 'chaise', 'charrette', 'chute', 'coffre',
+  'aeskhaine', 'alambic', 'arme', 'beni', 'bouclier-magique', 'bourse', 'brasero', 'broyeur-d-os', 'carreau', 'chaise', 'charrette', 'chien', 'chute', 'coffre',
   'cornes', 'corruption', 'effrayant', 'epouvantail', 'etendard', 'etreinte-glaciale',
   'filet', 'flechette', 'frenesie', 'frisson-paralysant', 'fuite', 'girouette', 'grappin', 'haine', 'hamac', 'hurlement-de-la-bete-indomptable',
   'hurlement-fantomatique', 'infecte', 'langue-prehensile', 'magique', 'mal-de-mer', 'malveillance', 'marmite', 'maudit', 'mauvais-oeil',
@@ -85,6 +89,8 @@ const KNOWN_CROSS = [
   'protection', 'rapide', 'rebouteux', 'regard-petrifiant', 'regeneration', 'resistance', 'resistance-a-la-magie',
   'rocher', 'sang-corrosif', 'siege', 'silence', 'souffle', 'taille', 'telepathie', 'tente', 'tentacules', 'toile', 'tonneau', 'vers',
   'vision-nocturne', 'vomi-bileux', 'vomissement',
+  'coup-final-du-maitre', 'envol-du-phenix', 'ombres-de-loec', 'voie-de-la-pluie', 'voie-de-la-tempete', 'voie-des-eaux-vives', 'voie-du-faucon', 'voie-du-givre', 'voie-du-soleil',
+  'cri-de-guerre-de-khaine', 'dague-de-khaine', 'danse-funeste-de-khaine', 'dard-de-khaine', 'lame-cachee-de-khaine', 'main-de-khaine', 'toucher-de-khaine', 'tourment-eternel-de-khaine',
 ].sort();
 
 describe('intégrité des ids de données', () => {

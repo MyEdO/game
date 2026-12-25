@@ -32,7 +32,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { COND, hasCondition, poserLEtat, releaseConditionLocks } from '../engine/conditions';
 import { guerisonEnPlus } from '../engine/combatFeatures/dispatch';
 import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
-import { avecLesTemps } from './maladiesALaPorte';
+import { avecLesDus } from './maladiesALaPorte';
 import { inciserLeSymptome, traiterLaMaladie } from '../engine/disease';
 import { dayIndex } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -103,7 +103,7 @@ import { estMembreHorsGroupe, porteurParId, porteursDuGroupe } from './monde/com
 import { ecrireLesPorteurs, porteurDeLObjet } from './monde/carrier';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { consignerLaDose, runConsumable } from './consumableFlow';
-import { usageConsommeLObjet } from '../engine/consumables';
+import { epuiserUneDose, usageConsommeLObjet } from '../engine/consumables';
 import { objetTenu, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { aupresDe, reserveSoumiseALEntretien } from './compagnies';
 import { porteursDuSoin } from './remede';
@@ -238,7 +238,7 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, de?: nu
     // CRB 038 l.19+142+192
     if (!ps.success) {
       const { catalogue, gameTime } = get();
-      log.push(...avecLesTemps(get, set, (ouvrir) => resolveSoinDEtat(patient, 'reeducation', sl, false, { test: ps.test ?? 'guerison', bandages: false, roll }, catalogue, ps.intBonus, ouvrir, dayIndex(gameTime), de, crochetsDeBlessure(get, set).onPerteHorsCoup))); // LDB 09 l.263
+      log.push(...avecLesDus(get, set, (ouvrir) => resolveSoinDEtat(patient, 'reeducation', sl, false, { test: ps.test ?? 'guerison', bandages: false, roll }, catalogue, ps.intBonus, ouvrir, dayIndex(gameTime), de, crochetsDeBlessure(get, set).onPerteHorsCoup))); // LDB 09 l.263
     }
   } else { // LDB 10 l.184
     const avantLaPasse = instantaneAvantLeCoup(patient);
@@ -299,13 +299,13 @@ function poursuivreLOperation(get: Get, set: Set): void {
   const log: EntreeDuJournal[] = [];
   set({ medic: { ...m, surgery: undefined } });
   if (sg.kind === 'reeducation') {
-    const { critiqueId, penalty, log: recLog } = recoverDisabledLimb(patient, garanti(sg.traumaUid, patient.id, 'membre de la rééducation'));
+    const { critiqueId, regenerable, penalty, log: recLog } = recoverDisabledLimb(patient, garanti(sg.traumaUid, patient.id, 'membre de la rééducation'));
     log.push(...recLog);
     if (!penalty.length) log.push(...solderLesCritiques(patient, get().catalogue));
     finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
     if (!penalty.length) return;
     const peine = lierLaSuite(get, set, {
-      verbe: 'poserLaPeineDeReeducation', heroId: patient.id, ops: penalty, ...(critiqueId ? { critiqueId } : {}), label: t('medic.peineDeReeducation'),
+      verbe: 'poserLaPeineDeReeducation', heroId: patient.id, ops: penalty, ...(critiqueId ? { critiqueId } : {}), ...(regenerable ? { regenerable } : {}), label: t('medic.peineDeReeducation'),
       duree: { tire: 'duree-de-la-peine', de: { times: { of: { dice: { n: 1, sides: 10 } }, factor: 24 * 60 } } },
     });
     if (peine !== MAIN_RENDUE) poserLaPeineDeReeducation(get, set, peine);
@@ -319,11 +319,11 @@ function poursuivreLOperation(get: Get, set: Set): void {
 
 /** Pose la peine `c` du membre rééduqué, la même échéance à toutes ses ops, puis solde la Blessure critique qui la laisse.
  *  LDB 18 l.120, l.179 ; CRB 038 l.76 */
-function poserLaPeineDeReeducation(get: Get, set: Set, { heroId, ops, critiqueId, duree }: Extract<Cloture, { verbe: 'poserLaPeineDeReeducation' }>): void {
+function poserLaPeineDeReeducation(get: Get, set: Set, { heroId, ops, critiqueId, regenerable, duree }: Extract<Cloture, { verbe: 'poserLaPeineDeReeducation' }>): void {
   const patient = garanti(porteurParId(get(), heroId), heroId, 'membre rééduqué');
   const { gameTime: now, forgerUnId: idNeuf, catalogue } = get();
   const log = applyOps(patient, ops, {
-    idNeuf, auteurId: null, critiqueId, now, defaultUntilTime: now + valeurLiee(duree, patient), catalogue,
+    idNeuf, auteurId: null, critiqueId, regenerable, now, defaultUntilTime: now + valeurLiee(duree, patient), catalogue,
     effectId: MARQUE_DE_CONVALESCENCE.luxation, source: { kind: 'regle', id: 'blessures-critiques' }, ...crochetsDeBlessure(get, set),
   });
   log.push(...solderLesCritiques(patient, catalogue));
@@ -473,12 +473,12 @@ export function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladress
   const params = { test: ph.test, bandages: panse, roll: ph.roll };
   const dr = ph.sl;
   const perdre = crochetsDeBlessure(get, set).onPerteHorsCoup;
-  const suitesDuTest = (acte: HealMode) => avecLesTemps(get, set, (ouvrir) =>
+  const suitesDuTest = (acte: HealMode) => avecLesDus(get, set, (ouvrir) =>
     resolveSoinDEtat(target, acte, dr, ph.success, params, st.catalogue, ph.intBonus, ouvrir, dayIndex(st.gameTime), deMaladresse, perdre));
   switch (ph.mode) {
     case 'blessures': {
       const enPlus = ph.healerId === ph.targetId ? guerisonEnPlus(target, st.catalogue) : 0;
-      const r = avecLesTemps(get, set, (ouvrir) => resolveWoundsHeal(target, ph.intBonus, dr, ph.success, ouvrir, dayIndex(st.gameTime), { ...params, enPlus }, st.catalogue, deMaladresse, perdre));
+      const r = avecLesDus(get, set, (ouvrir) => resolveWoundsHeal(target, ph.intBonus, dr, ph.success, ouvrir, dayIndex(st.gameTime), { ...params, enPlus }, st.catalogue, deMaladresse, perdre));
       log.push(...r.log);
       if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
       break;
@@ -491,7 +491,7 @@ export function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladress
     case 'maladie':
     case 'incision':
       if (ph.mode === 'maladie') log.push(...traiterLaMaladie(target, ph.success, st.catalogue));
-      else if (ph.mode === 'incision') log.push(...avecLesTemps(get, set, (ouvrir) => inciserLeSymptome(target, ph.success, ouvrir, st.catalogue)));
+      else if (ph.mode === 'incision') log.push(...avecLesDus(get, set, (ouvrir) => inciserLeSymptome(target, ph.success, ouvrir, st.catalogue)));
       else if (ph.success) log.push(...traiterUneInfectionDePlaie(target));
       else log.push({ sorte: 'plaie', issue: 'persiste', nom: nomDe(target) });
       if (deMaladresse !== undefined) maladresseDeSoin(target, deMaladresse, log, st.catalogue);
@@ -510,12 +510,13 @@ export function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladress
   finirLeSoin(get, set, ph, log);
 }
 
-/** Une unité de l'objet d'uid `uid` sort de l'inventaire de son porteur, dite dans `log` : l'inventaire qui lui reste, à écrire
+/** Une dose de l'objet d'uid `uid` se prend, et l'unité épuisée (`epuiserUneDose`) sort de l'inventaire de son porteur, dite dans `log` : l'inventaire qui lui reste, à écrire
  *  par `ecrireLesPorteurs` ; `null` sans cet objet. */
 function userLaFourniture(s: JeuDuNoyau, uid: string | null, log: EntreeDuJournal[]): Parameters<typeof ecrireLesPorteurs>[1] | null {
   const porteur = uid === null ? undefined : structuredClone(porteurParId(s, porteurDeLObjet(s, uid) ?? ''));
   if (!porteur || uid === null) return null;
-  retirerLesUnites(porteur, { [uid]: 1 }, log, { entite: entiteDAction('soins')! }, s.catalogue);
+  const item = porteur.items?.find((i) => i.uid === uid);
+  if (item && epuiserUneDose(item, objetDuNarratif(s.campaignNarratif, s.catalogue))) retirerLesUnites(porteur, { [uid]: 1 }, log, { entite: entiteDAction('soins')! }, s.catalogue);
   return { [porteur.id]: () => porteur.items ?? [] };
 }
 
@@ -553,7 +554,7 @@ function administrerLeRemede(get: Get, set: Set, ph: PendingHeal, target: Combat
     const etat = etatDuRemede(flow, st.catalogue);
     const recu = garanti(patientDuSoin(get(), ph.targetId), ph.targetId, 'patient du remède');
     const acte = etat && !etat.tout ? etat.id : ph.success ? null : ph.mode;
-    if (acte) log.push(...avecLesTemps(get, set, (ouvrir) => resolveSoinDEtat(recu, acte, ph.sl, ph.success, { test: ph.test, bandages: false, roll: ph.roll }, st.catalogue, ph.intBonus, ouvrir, dayIndex(st.gameTime), deMaladresse, crochetsDeBlessure(get, set).onPerteHorsCoup)));
+    if (acte) log.push(...avecLesDus(get, set, (ouvrir) => resolveSoinDEtat(recu, acte, ph.sl, ph.success, { test: ph.test, bandages: false, roll: ph.roll }, st.catalogue, ph.intBonus, ouvrir, dayIndex(st.gameTime), deMaladresse, crochetsDeBlessure(get, set).onPerteHorsCoup)));
     if (ph.success && ph.test !== 'metier-empoisonneur') log.push(...receiveMedicalAid(recu), ...releaseConditionLocks(recu, 'medicalAid', st.catalogue)); // LDB 18 l.308-311
     consignerLaDose(get(), recu, item, preparation);
   }
@@ -572,11 +573,14 @@ function administrerLeRemede(get: Get, set: Set, ph: PendingHeal, target: Combat
 
 /** Le soin d'un Round écoulé hors combat à un porteur que personne ne tient, joué d'office : le premier acte qui
  *  retire un État qu'il porte, par le meilleur soigneur auprès de lui que le Round laisse libre et que personne ne tient non
- *  plus (`surfaceOf`). Rend ce soigneur ; `undefined` : aucun soin ne s'offre. MyEdO/game#7415 ; LDB 16 l.76 ; CRB 042 l.105 */
-export function soignerDOffice(get: Get, set: Set, patient: Combatant, soigneursDuRound: readonly string[]): string | undefined {
+ *  plus (`surfaceOf`) ; `prisAuRound` : les soigneurs que le Round a pris, lus d'un patient à soigner. Rend ce soigneur ; `undefined` : aucun soin ne s'offre. MyEdO/game#7415 ; LDB 16 l.76 ; CRB 042 l.105 */
+export function soignerDOffice(get: Get, set: Set, patient: Combatant, prisAuRound: () => readonly string[]): string | undefined {
   const { catalogue } = get();
-  const acte = actesDeSoin(catalogue).find((a) => retraitParSoins(a, catalogue) && acteDOfficeOuvert(get, patient, a, soigneursDuRound));
-  return acte && jouerLActeDOffice(get, set, patient, acte, soigneursDuRound)?.soigneur;
+  const aRetirer = actesDeSoin(catalogue).filter((a) => retraitParSoins(a, catalogue) && hasCondition(patient, a, catalogue));
+  if (!aRetirer.length) return undefined;
+  const pris = prisAuRound();
+  const acte = aRetirer.find((a) => acteDOfficeOuvert(get, patient, a, pris));
+  return acte && jouerLActeDOffice(get, set, patient, acte, pris)?.soigneur;
 }
 
 /** Les soins du soir du groupe, hors des héros que tient un joueur (`tenuParUnHumain`) à la compagnie du groupe, et de la
