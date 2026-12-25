@@ -272,7 +272,7 @@ describe('la traversée d’une zone par un combattant (`applyZoneCrossings`) : 
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, zones: [...(b.zones ?? []), flaque] } });
     const avant = banc.getState().battle!.log.length;
-    applyZoneCrossings(banc.getState, banc.setState, c, [{ ...c.pos! }]);
+    applyZoneCrossings(banc.getState, banc.setState, c, c.pos!, [{ ...c.pos! }]);
     return banc.getState().battle!.log.slice(avant).flatMap((l) => (l.entree.sorte === 'fait' ? [l.entree.nom] : []));
   }
 

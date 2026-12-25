@@ -44,7 +44,7 @@ export default {
       regler('defense', 'armeDeParade', 'Parer avec', [['Rapière', null, { presse: true }], ['Bouclier (2nde)', 'objet-2']]),
       regler('defense', 'riposte', 'Riposte', [['Oui', true, { presse: true }], ['Non', false]]),
     ]),
-    avant('defense-sociale', 'Intimidation', 38, [reaction([...REACTIONS, ['Intimidation', 'social', { detail: '≤ 38' }]], 2)], [puce('sociale', 'À la place de Corps à corps', 'Orc a peur de Berta')]),
+    avant('defense-sociale', 'Intimidation', 38, [reaction([...REACTIONS, ['Intimidation', 'social:intimidation', { detail: '≤ 38' }]], 2)], [puce('sociale', 'À la place de Corps à corps', 'Orc a peur de Berta')]),
     {
       nom: 'jet-de-defense', gabarit: 'fenetreDeCombat', cour: { etat: 'jet-de-defense' }, combattants: COMBATTANTS,
       kit: 'fenetreDeCombat',

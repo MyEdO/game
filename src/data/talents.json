@@ -4513,7 +4513,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4598,7 +4599,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4675,7 +4677,8 @@
     ],
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4753,7 +4756,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4837,7 +4841,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4939,7 +4944,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -5035,7 +5041,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -5097,7 +5104,8 @@
     },
     "aura": {
       "rangeChar": "force-mentale",
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -5155,7 +5163,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -5215,7 +5224,7 @@
       "page": 79
     },
     "codexOnly": true,
-    "maison": "DETTE de vocabulaire (#3001) : l'aura de ce Talent s'écrit (portée `rangeChar: 'force-mentale'`, `chacun`, `sourceUnique`), mais pas son bonus : `skillDRBonus` sans Domaine vaudrait aussi pour la dissipation et pour tout Test de Langue (Magick), quand le livre ne nomme que « Tous les Sorts lancés » (EDOC 13, folio 79). Rien ne l'octroie en jeu. Le libellé imprimé par la source est « Empreint de Magie »."
+    "maison": "DETTE de vocabulaire (#3001) : l'aura de ce Talent s'écrit (portée `rangeChar: 'force-mentale'`, `porteurCompris`, `sourceUnique`), mais pas son bonus : `skillDRBonus` sans Domaine vaudrait aussi pour la dissipation et pour tout Test de Langue (Magick), quand le livre ne nomme que « Tous les Sorts lancés » (EDOC 13, folio 79). Rien ne l'octroie en jeu. Le libellé imprimé par la source est « Empreint de Magie »."
   },
   {
     "id": "ergoteur",
@@ -6979,8 +6988,12 @@
     "type": "talents",
     "label": "Identité secrète",
     "max": {
-      "bonusOf": "intelligence",
-      "parSpecialisation": 1
+      "parSpecialisation": 1,
+      "sum": [
+        {
+          "bonusOf": "intelligence"
+        }
+      ]
     },
     "test": {
       "raw": "Tests de Divertissement (Interprétation) pour appuyer vos identités secrètes",
@@ -9157,13 +9170,13 @@
           "skill": {
             "id": "corps-a-corps"
           },
-          "manual": true
+          "contexte": "desDeuxArmes"
         },
         {
           "skill": {
             "id": "projectiles"
           },
-          "manual": true
+          "contexte": "desDeuxArmes"
         }
       ]
     },
@@ -11527,8 +11540,12 @@
     "type": "talents",
     "label": "Rancune ancestrale",
     "max": {
-      "bonusOf": "force-mentale",
-      "parSpecialisation": 1
+      "parSpecialisation": 1,
+      "sum": [
+        {
+          "bonusOf": "force-mentale"
+        }
+      ]
     },
     "test": null,
     "descRef": {
@@ -11553,7 +11570,10 @@
       "book": "guide-des-nains",
       "page": 80,
       "note": "DPG 21 l.39-49"
-    }
+    },
+    "races": [
+      "nain"
+    ]
   },
   {
     "id": "rat-d-egout",
@@ -12079,7 +12099,8 @@
     "variants": [
       {
         "when": {
-          "coeur": "5e"
+          "coeur": "5e",
+          "rule": "resistance-a-la-magie-dissipe"
         },
         "descRef": {
           "book": "core-rulebook-5e",
@@ -12105,7 +12126,10 @@
           {
             "op": "incomingSpellDRMod",
             "amount": -3,
-            "auTest": true
+            "auTest": "plusForte"
+          },
+          {
+            "op": "dissipeParForceMentale"
           }
         ],
         "incompatible": [
@@ -12136,6 +12160,85 @@
           {
             "id": "sorcier",
             "type": "talent"
+          }
+        ]
+      },
+      {
+        "when": {
+          "coeur": "5e",
+          "rule": "resistance-a-la-magie-dissipe",
+          "equals": false
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "magic-resistance",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ccce9e6ee7ed0ceb"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 122,
+          "note": "CRB 021 l.394"
+        },
+        "max": 1,
+        "passive": [
+          {
+            "op": "incomingSpellDRMod",
+            "amount": -3,
+            "auTest": "plusForte"
+          }
+        ],
+        "incompatible": [
+          {
+            "id": "focalisation",
+            "type": "skill"
+          },
+          {
+            "id": "magie-des-arcanes",
+            "type": "talent"
+          },
+          {
+            "id": "beni",
+            "type": "talent"
+          },
+          {
+            "id": "magie-du-chaos",
+            "type": "talent"
+          },
+          {
+            "id": "invocation",
+            "type": "talent"
+          },
+          {
+            "id": "magie-mineure",
+            "type": "talent"
+          },
+          {
+            "id": "sorcier",
+            "type": "talent"
+          }
+        ]
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "resistance-a-la-magie-dissipe"
+        },
+        "passive": [
+          {
+            "op": "incomingSpellDRMod",
+            "amount": -2
+          },
+          {
+            "op": "dissipeParForceMentale"
           }
         ]
       }
@@ -15779,7 +15882,12 @@
     "type": "talents",
     "label": "Chanson de marin",
     "max": {
-      "bonusOf": "intelligence"
+      "parSpecialisation": 1,
+      "sum": [
+        {
+          "bonusOf": "intelligence"
+        }
+      ]
     },
     "test": {
       "raw": "Divertissement (Chant)",
@@ -16361,6 +16469,207 @@
         "mutation"
       ]
     }
+  },
+  {
+    "id": "magie-des-runes",
+    "type": "talents",
+    "label": "Magie des runes",
+    "max": {
+      "parSpecialisation": 1,
+      "sum": [
+        {
+          "bonusOf": "intelligence"
+        },
+        {
+          "bonusOf": "force-mentale"
+        }
+      ]
+    },
+    "test": {
+      "raw": "Forgeage de runes",
+      "matches": [
+        {
+          "skill": {
+            "id": "forgeage-de-runes"
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tests-runesmithing",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 2,
+          "sum": "25bc119f1d085e66"
+        }
+      ]
+    },
+    "specsSource": "runes",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 82,
+      "note": "DPG 21 l.163"
+    },
+    "races": [
+      "nain"
+    ],
+    "secretDuMetier": true
+  },
+  {
+    "id": "magie-des-runes-maitresses",
+    "type": "talents",
+    "label": "Magie des runes maîtresses",
+    "max": {
+      "parSpecialisation": 1,
+      "sum": [
+        {
+          "bonusOf": "force-mentale"
+        }
+      ]
+    },
+    "test": {
+      "raw": "Forgeage de runes",
+      "matches": [
+        {
+          "skill": {
+            "id": "forgeage-de-runes"
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tests-runesmithing",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "92f1a522ac5cde59"
+        }
+      ]
+    },
+    "specsSource": "runesMajeures",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 82,
+      "note": "DPG 21 l.147"
+    },
+    "races": [
+      "nain"
+    ],
+    "secretDuMetier": true
+  },
+  {
+    "id": "feu-de-la-forge",
+    "type": "talents",
+    "label": "Feu de la forge",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-1",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "275a96391b65001c"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 81,
+      "note": "DPG 21 l.87"
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rangeChar": "force-mentale",
+        "affects": "allies",
+        "porteurCompris": true,
+        "siEngage": true,
+        "passive": [
+          {
+            "op": "confereDesQualites",
+            "qualites": [
+              {
+                "id": "perforante"
+              }
+            ],
+            "genre": "melee",
+            "armureSiDeja": {
+              "nonMetal": 1
+            }
+          }
+        ]
+      }
+    ],
+    "races": [
+      "nain"
+    ]
+  },
+  {
+    "id": "defi-a-la-magie",
+    "type": "talents",
+    "label": "Défi à la magie",
+    "max": {
+      "bonusOf": "force-mentale"
+    },
+    "test": {
+      "raw": "Force Mentale pour dissiper un Sort par la Résistance à la Magie",
+      "matches": [
+        {
+          "characteristic": "force-mentale",
+          "contexte": "dissipation"
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "core-rulebook",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c494ec5bbec5333e"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 82,
+      "note": "DPG 21 l.139"
+    },
+    "passive": [
+      {
+        "op": "grantReverseToken",
+        "menace": "magie"
+      },
+      {
+        "op": "grantReverseToken",
+        "characteristic": "force-mentale",
+        "contexte": "dissipation"
+      }
+    ],
+    "races": [
+      "nain"
+    ]
   },
   {
     "id": "danse-de-l-epee",
@@ -17870,7 +18179,10 @@
       "book": "guide-des-nains",
       "page": 81,
       "note": "DPG 21 l.51-55"
-    }
+    },
+    "races": [
+      "nain"
+    ]
   },
   {
     "id": "demolisseur",
@@ -17912,6 +18224,9 @@
       "page": 81,
       "note": "DPG 21 l.63-71"
     },
+    "races": [
+      "nain"
+    ],
     "combat": {
       "cransDeCouvert": [
         {
@@ -17956,7 +18271,10 @@
       "book": "guide-des-nains",
       "page": 81,
       "note": "DPG 21 l.73-79"
-    }
+    },
+    "races": [
+      "nain"
+    ]
   },
   {
     "id": "retranchement",
@@ -17996,6 +18314,9 @@
       "page": 81,
       "note": "DPG 21 l.81-85"
     },
+    "races": [
+      "nain"
+    ],
     "combat": {
       "cransDeCouvert": [
         {
@@ -18035,6 +18356,9 @@
       "page": 81,
       "note": "DPG 21 l.93-101"
     },
+    "races": [
+      "nain"
+    ],
     "effects": [
       {
         "trigger": "onGainCondition",
@@ -18138,6 +18462,9 @@
       "page": 81,
       "note": "DPG 21 l.103-109"
     },
+    "races": [
+      "nain"
+    ],
     "combat": {
       "severiteEnPlus": {
         "groupe": {
@@ -18173,6 +18500,9 @@
       "page": 82,
       "note": "DPG 21 l.111-117"
     },
+    "races": [
+      "nain"
+    ],
     "aura": {
       "rangeMeters": 2,
       "affects": "allies",
@@ -18224,6 +18554,9 @@
       "page": 82,
       "note": "DPG 21 l.119-127"
     },
+    "races": [
+      "nain"
+    ],
     "effects": [
       {
         "trigger": "onBoisson",
@@ -18290,7 +18623,10 @@
       "book": "guide-des-nains",
       "page": 82,
       "note": "DPG 21 l.129-137"
-    }
+    },
+    "races": [
+      "nain"
+    ]
   },
   {
     "id": "meche-courte",
@@ -18320,6 +18656,9 @@
       "page": 83,
       "note": "DPG 21 l.175-179"
     },
+    "races": [
+      "nain"
+    ],
     "combat": {
       "indiceDAtoutEnPlus": {
         "atout": {
@@ -18359,6 +18698,9 @@
       "page": 83,
       "note": "DPG 21 l.181-187"
     },
+    "races": [
+      "nain"
+    ],
     "combat": {
       "pionsIgnores": [
         {
@@ -18399,6 +18741,9 @@
       "page": 83,
       "note": "DPG 21 l.189-195"
     },
+    "races": [
+      "nain"
+    ],
     "combat": {
       "reglesIgnorees": [
         "cible-en-contrebas"
@@ -18441,6 +18786,9 @@
       "page": 83,
       "note": "DPG 21 l.197-205"
     },
+    "races": [
+      "nain"
+    ],
     "combat": {
       "tourbillon": 1
     },
@@ -18485,6 +18833,9 @@
       "page": 82,
       "note": "DPG 21 l.157-161"
     },
+    "races": [
+      "nain"
+    ],
     "combat": {
       "reglesIgnorees": [
         "tir-en-vol"
@@ -18535,8 +18886,12 @@
     "type": "talents",
     "label": "Arts martiaux",
     "max": {
-      "bonusOf": "capacite-de-combat",
-      "parSpecialisation": 1
+      "parSpecialisation": 1,
+      "sum": [
+        {
+          "bonusOf": "capacite-de-combat"
+        }
+      ]
     },
     "test": null,
     "descRef": {

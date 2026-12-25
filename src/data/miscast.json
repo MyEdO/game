@@ -6034,7 +6034,8 @@
           {
             "op": "aura",
             "rangeChar": "force-mentale",
-            "affects": "chacun",
+            "affects": "tous",
+            "porteurCompris": true,
             "cibleVivante": true,
             "passive": [
               {

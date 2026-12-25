@@ -1,5 +1,6 @@
 /** La compagnie au hameau ou en voyage, ses destinations, ses services et les choix de sa quête. MyEdO/game#5236 */
 import { avecSigne } from '../../../../src/lib/avecSigne';
+import { tableTotale } from '../../../../src/lib/tableTotale';
 import * as J from '../jeu';
 import {
   apercuDuRenvoyable,
@@ -27,7 +28,7 @@ import {
 } from '../../../../hotes/pions/compositionDAventure';
 import type { Vignette } from '../../../../hotes/pions/compositionDAventure';
 import { VIGNETTE_DE_SALLE } from '../vignettes';
-import { lieuDAventure, type Socle } from './ecran';
+import { lieuDAventure, lieuSansPartie, type Socle } from './ecran';
 import { busteDuHeros, casesDuSac, herosEnLigne } from './pieces';
 import type { PanneauDeService } from './services';
 
@@ -91,6 +92,17 @@ export function ecranDuHameau(e: J.PartieDuRoguelite, fiche: Piece | '', service
       enseignes: J.ETABLISSEMENTS.map((b) => enseigne(e, b)),
       victoire: J.victoireFinale(e) ? VICTOIRE : undefined,
     },
+  });
+}
+
+/** Le hameau du premier lancement, que montre le `carton` des règles avant que la partie s'ouvre : aucun
+ *  bâtiment relevé, sans compagnie. #7810 */
+export function ecranDuPremierLancement(carte: Piece): Piece {
+  const niveaux = tableTotale(J.ETABLISSEMENTS.map((b) => b.id), () => 0);
+  return lieuSansPartie({
+    type: 'hameau', nom: 'Grisefosse', sous: 'Hameau du Reikland', fiche: '', carte, service: null, vide: '',
+    socle: { heros: [], geste: 'heros', choisi: () => false },
+    panorama: { nom: 'Le hameau de Grisefosse', niveaux, enseignes: J.ETABLISSEMENTS.map((b) => ({ ...b, ruine: J.enRuine(niveaux, b.id), peutBatir: false, soins: false })) },
   });
 }
 

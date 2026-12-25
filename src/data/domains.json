@@ -2413,7 +2413,7 @@
         },
         "effects": [
           {
-            "trigger": "onSortDissipe",
+            "trigger": "onSonSortDissipe",
             "on": "soi",
             "flow": {
               "kind": "effet",

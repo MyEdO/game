@@ -38,7 +38,7 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
       }) : [];
       if (essai) {
         for (const s of auteur ? vises : []) {
-          const etape = etapeDeDissipation(get, garanti(auteur, s.spellId, 'auteur de la dissipation'), s, true);
+          const etape = etapeDeDissipation(get, garanti(auteur, s.spellId, 'auteur de la dissipation'), s, { gratuite: true });
           if (etape) pushStep(set, etape, revealPurpose('sequence', false));
         }
         return;

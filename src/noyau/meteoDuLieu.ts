@@ -8,6 +8,8 @@ import type { BattleState, Jeu } from './etat';
 import type { TravelRecapDay } from './travelFlow';
 import { tempsPenalise, weatherVisibiliteM, type Weather } from '../engine/travelStages';
 import { abriTrouve } from '../engine/activities';
+import type { Combatant } from '../engine/types';
+import { vapeursPercees } from '../engine/vapeurs';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { VoileDeVue } from './monde/lineOfSight';
@@ -87,10 +89,14 @@ export function tempsSubiPar(etat: EtatDeLaMeteo & EtatDesPlaces & Pick<Jeu, 'co
   return meteoDuLieu(etat, place && compagnieDeLaPlace(etat, place)).subi;
 }
 
-/** Le voile de la vue au lieu : les cases opaques des zones du combat en cours et la portée où le temps la borne. SOURCE
- *  UNIQUE de l'exploration et du combat. EDOC 08 l.76, l.82 ; Lustria 83 l.48, l.56 */
-export const voileDuLieu = (etat: EtatDeLaMeteo & { battle: Pick<BattleState, 'zones'> | null }): VoileDeVue =>
-  ({ fumee: losBlockingTiles(etat.battle?.zones), porteeM: meteoDuLieu(etat).visibiliteM });
+/** Le voile de la vue de `regard` au lieu : ce que lui bloquent les zones du combat en cours, hors les vapeurs qu'il perce (de
+ *  personne, toutes), et la portée où le temps la borne. SOURCE UNIQUE de l'exploration et du combat. EDOC 08 l.76, l.82 ;
+ *  Lustria 83 l.48, l.56 ; MDG 06 l.259 ; DPG 34 l.183 */
+export function voileDuLieu(etat: EtatDeLaMeteo & { battle: Pick<BattleState, 'zones'> | null }, regard: Combatant | null): VoileDeVue {
+  const zones = etat.battle?.zones;
+  const percees = regard && zones?.some((z) => z.vapeur) ? vapeursPercees(regard, catalogueDu(etat)) : null;
+  return { fumee: losBlockingTiles(zones, percees), porteeM: meteoDuLieu(etat).visibiliteM };
+}
 
 /** L'heure, et si le groupe est en plein air : en voyage hors d'un combat, ou là où aucune scène n'est un intérieur. ADE II 04 l.167 */
 export const circonstancesDuGroupe = (s: Pick<Jeu, 'gameTime' | 'travelPlan' | 'battle' | 'scene'>): CirconstancesDeLaMagie =>

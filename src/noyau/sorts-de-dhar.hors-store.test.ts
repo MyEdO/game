@@ -121,13 +121,13 @@ describe('Le tour sous le joug (TOS 28 l.89)', () => {
 
 describe('Ce que le Sort prend à sa cible', () => {
   poserLesSorts(...SORTS);
-  it('l’armure sans magie est détruite, la magique reste (TOS 28 l.57)', () => {
+  it('l’armure sans magie est détruite, la magique et l’Incassable restent (TOS 28 l.57 ; LDB 62 l.262)', () => {
     const jouer = (...qualities: object[]) => {
       const { banc, acteur } = ouvrir({ items: [{ uid: 'plastron', label: 'Plastron', kind: 'armor', equipped: true, pa: 2, locs: ['corps'], enc: 0, qualities } as never] });
       incanterEnCombat(banc, RONGE);
       return acteur('cible').items![0]!.usure !== undefined;
     };
-    expect([jouer(), jouer({ id: 'magique' })]).toEqual([true, false]);
+    expect([jouer(), jouer({ id: 'magique' }), jouer({ id: 'incassable' })]).toEqual([true, false, false]);
   });
 
   it('par deux Blessures, un point de maximum passe au lanceur avec la Blessure (TOS 28 l.172)', () => {

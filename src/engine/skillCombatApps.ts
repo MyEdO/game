@@ -8,7 +8,7 @@
  *     Avantage, jusqu'à un maximum = Bonus de la Caractéristique `cap` — Intuition/Savoir/Survie en
  *     extérieur (Int, l.308/493/556), Prière (Soc, l.419). `skillAdvantageCap` renvoie ce plafond.
  *
- *  B) SUBSTITUER une Compétence sociale à la Compétence de COMBAT (l.207, l.287), selon son `combatSubstitute`.
+ *  B) SUBSTITUER une Compétence sociale à la Compétence de COMBAT (l.103-108, l.207, l.287), selon son `combatSubstitute`.
  *
  * PUR : lit la Compétence dans le catalogue + `bonusDe` ; ne mute rien. La couche combat/UI consomme
  * ces primitives (surface d'attaque/défense) — cette FEUILLE ne connaît ni le store ni le rendu.
@@ -17,10 +17,9 @@ import type { Combatant } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { bonusDe } from './characteristics';
-import { competencesTenues } from './competencesTenues';
-import { skillBaseValue, possesses, remplacementsOuverts, sujetEmploye } from './skills';
+import { influenceOuverte, sensibleAuCharme } from './influence';
+import { possesses } from './skills';
 import { sousPeur } from './psychology';
-
 
 // ── A) Cumuler l'Avantage ────────────────────────────────────────────────────
 
@@ -48,19 +47,14 @@ export function fearsBy(foe: Combatant, self: Combatant, cause?: string): boolea
   return (foe.psychState ?? []).some((p) => p.sourceId === self.id && sousPeur(p) && (cause === undefined || p.cause === cause));
 }
 
-/** Compétence sociale que `self` peut SUBSTITUER à sa Compétence de combat contre `foe`, pour un `role`
- *  (défense/attaque), avec sa valeur de Test — ou `null` si aucune (pas la Compétence, ou gate non rempli).
- *  LDB 09 l.204-207, l.287 */
-export function combatSubstitute(self: Combatant, foe: Combatant, role: 'defense' | 'attaque', cat: Catalogue = catalogueDuProcessus()): { skillId: string; value: number } | null {
-  let best: { skillId: string; value: number } | null = null;
-  const remplacees = remplacementsOuverts(self, foe, cat).flatMap(({ op }) => op.tests.flatMap((x) => x.skill ?? [])); // VDM 13 l.481
-  for (const inst of [...competencesTenues(self), ...remplacees]) {
-    const sub = entreeDe('skills', inst.id, cat)?.combatSubstitute;
-    if (!sub || (sub.role !== 'lesDeux' && sub.role !== role)) continue;
-    if (!possesses(self, { id: inst.id }, cat, undefined, foe)) continue;
-    if (!fearsBy(foe, self, sub.peurDeLAction?.id)) continue;
-    const value = skillBaseValue(self, sujetEmploye(self, { skill: inst, adversaire: foe }, cat), cat); // même valeur que la défense sociale résolue
-    if (!best || value > best.value) best = { skillId: inst.id, value };
-  }
-  return best;
+/** Les Compétences sociales que `self` peut SUBSTITUER à sa Compétence de combat contre `foe`, pour un `role`
+ *  (défense/attaque), chacune avec la condition qui l'ouvre : toute Compétence du catalogue qui en déclare l'application et
+ *  qu'il possède (`possesses`, Compétence de base comprise). LDB 09 l.25, l.103-108, l.204-207, l.287 ; VDM 13 l.481 */
+export function combatSubstitute(self: Combatant, foe: Combatant, role: 'defense' | 'attaque', cat: Catalogue = catalogueDuProcessus()): { skillId: string; gate: 'peur' | 'sensible' }[] {
+  return collectionDuCatalogue('skills', cat).flatMap(({ id, combatSubstitute: sub }) => {
+    if (!sub || (sub.role !== 'lesDeux' && sub.role !== role) || !possesses(self, { id }, cat, undefined, foe)) return [];
+    if (sub.joueLAction && !influenceOuverte(self, sub.joueLAction.id)) return [];
+    const ouverte = sub.gate === 'peur' ? fearsBy(foe, self, sub.peurDeLAction?.id) : sensibleAuCharme(self, foe, cat);
+    return ouverte ? [{ skillId: id, gate: sub.gate }] : [];
+  });
 }

@@ -29,7 +29,7 @@ const offre = (id: string, ecran: 'repos' | 'boutique') => ({
 const etablissements = [
   { id: RELAIS_DU_COMPTOIR, label: 'Relais', icon: 'repos/chope', hebergement: true, couchages: [couchage('chambre'), couchage('repas')], offres: [offre('dormir', 'repos'), offre('entrer', 'boutique')], merchantArchetype: { id: 'avitailleur' }, bois: 20 },
   { id: 'hospice-du-comptoir', label: 'Hospice', icon: 'journal/soin', hebergement: true, couchages: [couchage('commune'), couchage('repas')], offres: [offre('dormir', 'repos'), offre('entrer', 'boutique')], merchantArchetype: { id: 'medecin' }, bois: 40 },
-  { id: 'forge-du-comptoir', label: 'Forge', icon: 'navigation/atelier', offres: [offre('entrer', 'boutique')], merchantArchetype: { id: 'armurier' }, bois: 40 },
+  { id: 'forge-du-comptoir', label: 'Forge', icon: 'navigation/atelier', offres: [offre('entrer', 'boutique')], merchantArchetype: { id: 'armurier' }, ateliers: ['atelier-forgeron'], bois: 40 },
   { id: SALLE_DU_COMPTOIR, label: 'Salle d’armes', icon: 'objet/arme', bois: 30 },
 ] as const;
 export const LIVRE_DE_LUSTRIE = {

@@ -7,22 +7,61 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { momentDuDestinSchema } from '../data/schemas/grammaire/mecanique';
 import type { z } from 'zod';
 import type { CauseDuDeces, Combatant, EffectSource } from './types';
+import { passifsDesObjetsPortes } from './passifsDObjet';
+import { valeurSansTirage } from './formule';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
 import { campOf } from './relations';
 import { basculerHorsDeCombat, COND, poserInconscientSiAbsent, purgerLesEtats, rentrerDansLaRencontre, sortirDeLaRencontre } from './conditions';
 import { applyHealWounds } from './healing';
+import { garanti } from '../lib/garanti';
 
+/** Les Points de Chance que chaque objet porté donne à `c` (`attrMod` de Chance passif), par uid. DPG 34 l.207 ; EERC 075 l.15 */
+function chanceDesObjets(c: Combatant, cat: Catalogue): Map<string, number> {
+  const points = new Map<string, number>();
+  for (const { objet, ops } of passifsDesObjetsPortes(c, cat)) for (const op of ops) {
+    if (op.op === 'attrMod' && op.attr === 'fortune') points.set(objet.uid, (points.get(objet.uid) ?? 0) + valeurSansTirage(op.mod, c, cat));
+  }
+  return points;
+}
+
+/** La Chance de `c` suit le port de ses objets : celui qu'il met lui donne ses points (`chancePretee`), une fois par séance
+ *  (`ItemInstance.chanceDonnee`), et les reprend quand il l'ôte, plancher 0. Écrit EN PLACE ; vrai s'il a changé.
+ *  DPG 34 l.207 */
+export function synchroniserLaChanceDesObjets(c: Combatant, cat: Catalogue): boolean {
+  if (c.kind !== 'heros' || c.fate == null) return false;
+  const portes = chanceDesObjets(c, cat);
+  const prets = c.chancePretee ?? {};
+  const mis = [...portes].filter(([uid]) => prets[uid] === undefined);
+  const otes = Object.keys(prets).filter((uid) => !portes.has(uid));
+  if (!mis.length && !otes.length) return false;
+  const restent = Object.fromEntries(Object.entries(prets).filter(([uid]) => portes.has(uid)));
+  for (const uid of otes) varierLaReserve(c, 'fortune', -prets[uid]);
+  for (const [uid, points] of mis) {
+    const objet = garanti(c.items?.find((it) => it.uid === uid), uid, 'objet porté');
+    restent[uid] = objet.chanceDonnee ? 0 : points;
+    objet.chanceDonnee = true;
+    varierLaReserve(c, 'fortune', restent[uid]);
+  }
+  if (Object.keys(restent).length) c.chancePretee = restent;
+  else delete c.chancePretee;
+  return true;
+}
 
 /**
  * COUTURE UNIQUE de « début de séance de jeu » : la Chance de `h` regagnée jusqu'à `fortuneMax` (LDB 17 l.41 ;
- * Chanceux, LDB 10 l.160), et ses usages par séance remis (`usagesDeSeance`, LDB 10 l.1016-1020 ; CRB 021 l.514). PUR : rend la
- * copie et le fait de la variation RÉELLE, `null` pour un héros sans Destin ou déjà au maximum ; un non-héros rendu tel
+ * Chanceux, LDB 10 l.160), celle de ses objets portés comprise, et ses usages par séance remis (`usagesDeSeance`,
+ * LDB 10 l.1016-1020 ; CRB 021 l.514 ; `ItemInstance.chanceDonnee`, DPG 34 l.207). PUR : rend la copie et le fait de la variation RÉELLE, `null` pour un héros sans Destin ou déjà au maximum ; un non-héros rendu tel
  * quel. SOURCE UNIQUE de l'Effet de scène `restoreFortune` (combatEffects), que l'action
  * `restaurerLaFortune()` (LDB 17 l.47) et la fin de séance (`terminerLaSeance`, paieDesAmbitions) jouent.
  *  Un regain plafonné (`ActiveEffect.regainDeFortune` au `prochainRegain`) ne rend que son plafond et s'y consomme. CRB 065 l.67
  */
 export function restoreFortune(h: Combatant, cat: Catalogue = catalogueDuProcessus()): { heros: Combatant; fait: FaitDeReserve | null } {
-  const heros: Combatant = { ...h, usagesDeSeance: undefined };
+  const portes = h.kind === 'heros' ? chanceDesObjets(h, cat) : new Map<string, number>();
+  const heros: Combatant = {
+    ...h, usagesDeSeance: undefined,
+    ...(h.items?.some((it) => it.chanceDonnee) || portes.size
+      ? { items: h.items?.map((it) => ({ ...it, chanceDonnee: portes.has(it.uid) || undefined })), chancePretee: portes.size ? Object.fromEntries(portes) : undefined } : {}),
+  };
   if (h.kind !== 'heros' || h.fate == null) return { heros, fait: null };
   const manque = fortuneMax(h, cat) - (h.fortune ?? 0);
   const plafonds = manque <= 0 ? [] : effetsAgissants(h).flatMap((e) => (e.regainDeFortune?.jusqua === 'prochainRegain' ? [e.regainDeFortune.plafond] : []));

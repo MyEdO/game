@@ -23,6 +23,7 @@ import { commandeLePoste, gardeDuLieu, hommesDuLieuEntier, tenantEnPersonne } fr
 import { seBattent } from './hostilites';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { forceLEnceinte, machinesDe } from './monde/machinesDeSiege';
+import { nombreDeRefugies } from './refugies';
 import { placeById } from './worldMap';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
@@ -109,12 +110,12 @@ export function rapportAuxMurs(s: EnJeu, camp: readonly Compagnie[], defenseurs:
   return debout / (defenseurs * (forceLEnceinteDe(s, camp.map((c) => c.id), debout) ? 1 : ASSAILLANTS_PAR_DEFENSEUR));
 }
 
-/** Les hommes que le lieu `lieu` nourrit, tous postes et travaux compris (`hommesDuLieuEntier`). PUR. */
-export const hommesANourrir = (s: Pick<Jeu, 'worldMap' | 'postesDesLieux'>, lieu: IdDeLieu): number => nombreDHommes(hommesDuLieuEntier(s, lieu));
+/** Les hommes pour qui le lieu `lieu` a des vivres, tous postes et travaux compris (`hommesDuLieuEntier`), hors des réfugiés qu'il abrite. PUR. */
+export const hommesANourrir = (s: Pick<Jeu, 'worldMap' | 'postesDesLieux'>, lieu: IdDeLieu): number => nombreDHommes(hommesDuLieuEntier(s, lieu)) - nombreDeRefugies(s, lieu);
 
-/** Les bouches du lieu `lieu` que défendent les compagnies `defenseurs` : ses hommes, elles et ses captifs. PUR. */
+/** Les bouches du lieu `lieu` que défendent les compagnies `defenseurs` : ses hommes, ses réfugiés, elles et ses captifs. PUR. */
 export const bouchesDuLieu = (s: EnJeu, lieu: IdDeLieu, defenseurs: readonly Compagnie[]): number =>
-  hommesANourrir(s, lieu) + hommesDuCamp(s, defenseurs) + captifsEnJeu(s).reduce((n, c) => n + (c.lieu === lieu && c.gardien === undefined ? c.nombre : 0), 0);
+  hommesANourrir(s, lieu) + nombreDeRefugies(s, lieu) + hommesDuCamp(s, defenseurs) + captifsEnJeu(s).reduce((n, c) => n + (c.lieu === lieu && c.gardien === undefined ? c.nombre : 0), 0);
 
 /** Ce que tient encore la place `p` devant le camp `camp`, en jours (`resistanceDe`). PUR. */
 export function resistanceDeLaPlace(s: EnJeu, p: PlaceAssiegee, camp: readonly Compagnie[]): number {
@@ -140,7 +141,7 @@ export function pourraitAffamer(s: EnJeu, c: Compagnie, lieu: IdDeLieu, defenseu
   const battent = seBattent(s);
   const allies = placeAssiegee(s, lieu)?.camps.find((camp) => !camp.some((d) => battent(c, d, { lieu }))) ?? [];
   const nourris = hommesANourrir(s, lieu);
-  const jours = Math.floor(rationsDe(s.postesDesLieux[lieu]?.vivres, nourris) / Math.max(nourris, defenseurs));
+  const jours = Math.floor(rationsDe(s.postesDesLieux[lieu]?.vivres, nourris) / Math.max(nourris + nombreDeRefugies(s, lieu), defenseurs));
   return tiendraJusquALaFaim({
     assiegeants: hommesDuCamp(s, [...allies.filter((d) => d.id !== c.id), c]), defenseurs, jours, hiver: currentSeason(s.gameTime, cat) === 'hiver', parSemaine: joursParSemaine(cat),
   });

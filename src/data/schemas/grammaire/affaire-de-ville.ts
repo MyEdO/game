@@ -41,12 +41,14 @@ export const naissanceDAffaireSchema = structureDuDomaine(nommerChamps(z.strictO
   caisseAuMoins: z.number().min(0).optional(),
   impot: z.array(niveauDImpotSchema).min(1).optional(),
   menace: z.literal(true).optional(),
+  refugies: z.literal(true).optional(),
 }).refine((q) => Object.keys(q).length > 0, { error: 'Une affaire naît de quelque chose : écrivez au moins une condition.' }), {
   humeur: { label: 'Humeur des habitants' },
   caisseAuPlus: { label: 'Caisse au plus', hint: 'En semaines de recettes de la ville' },
   caisseAuMoins: { label: 'Caisse au moins', hint: 'En semaines de recettes de la ville' },
   impot: { label: 'Impôt' },
   menace: { label: 'L’ennemi approche', hint: 'Et la milice n’est pas encore aux travaux' },
+  refugies: { label: 'Des réfugiés engorgent la ville' },
 }), D_UNE_AFFAIRE);
 
 /** Les hommes en armes qu'une décision demande pour être tenue, et ce que les habitants en pensent sans eux. EERC 108 l.39 */
@@ -64,6 +66,7 @@ export const effetsDIssueSchema = structureDuDomaine(nommerChamps(z.strictObject
   corvee: z.literal(true).optional(),
   portes: portesDeLaVilleSchema.optional(),
   rues: soinDesRuesSchema.optional(),
+  renvoi: z.literal(true).optional(),
 }), {
   humeur: { label: 'Sur l’humeur des habitants' },
   tenue: { label: 'Demande des hommes', hint: 'Trop peu d’hommes : son effet sur l’humeur change' },
@@ -72,6 +75,7 @@ export const effetsDIssueSchema = structureDuDomaine(nommerChamps(z.strictObject
   corvee: { label: 'Met la milice aux travaux', hint: 'Tant que l’ennemi menace' },
   portes: { label: 'Aux portes' },
   rues: { label: 'Les rues' },
+  renvoi: { label: 'Renvoie les réfugiés', hint: 'Et n’en accueille pas d’une semaine' },
 }), D_UNE_AFFAIRE);
 
 /** Une issue proposée au vote. */

@@ -180,5 +180,251 @@
     },
     "semaines": 8,
     "availability": "rare"
+  },
+  {
+    "id": "rune-d-arme",
+    "type": "artefacts",
+    "label": "Rune d'arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "weapon-runes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5c9adc05b7e18040"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 127,
+      "note": "DPG 34 l.7, 33 l.29-33"
+    },
+    "maison": "Le livre laisse le malus d’un support voisin au meneur (DPG 33 l.33) : −20. Il nomme la lance : ses voisins sont les armes d’hast et de cavalerie en métal.",
+    "runique": {
+      "eveil": "attaque",
+      "supports": {
+        "groupes": [
+          "bagarre",
+          "base",
+          "deux-mains",
+          "escrime",
+          "fleau",
+          "parade"
+        ],
+        "matiere": "metal",
+        "objets": [
+          "hache-d-armes",
+          "marteau-a-bec-de-corbin",
+          "sabre"
+        ]
+      },
+      "voisins": {
+        "groupes": [
+          "armes-d-hast",
+          "cavalerie"
+        ],
+        "matiere": "metal"
+      },
+      "malusDesVoisins": -20,
+      "dotes": [
+        "bouclier",
+        "hache-a-engrenages"
+      ]
+    }
+  },
+  {
+    "id": "rune-d-armure",
+    "type": "artefacts",
+    "label": "Rune d'armure",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armour-runes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "77fc2868004e230d"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 128,
+      "note": "DPG 34 l.119, 33 l.29-33"
+    },
+    "runique": {
+      "eveil": "coup",
+      "supports": {
+        "objets": [
+          "plastron-en-gromril",
+          "brassards-en-gromril",
+          "jambieres-en-gromril",
+          "plate-forme-de-pavois"
+        ]
+      },
+      "etendueA": [
+        "heaume-ouvert-en-gromril",
+        "heaume-en-gromril"
+      ]
+    }
+  },
+  {
+    "id": "talisman-runique",
+    "type": "artefacts",
+    "label": "Talisman runique",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "runic-talismans",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c7bf9f94bd4079bf"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 129,
+      "note": "DPG 34 l.177, 33 l.29-33"
+    },
+    "maison": "Le livre laisse le malus d’un support voisin au meneur (DPG 33 l.33) : −20. Il nomme la cape : le manteau la suit.",
+    "runique": {
+      "eveil": "combat",
+      "supports": {
+        "objets": [
+          "amulette",
+          "bijoux",
+          "chevaliere",
+          "joyau",
+          "epingle",
+          "chope-en-etain",
+          "robes",
+          "robe-de-sorcier-fonctionnelle",
+          "robe-de-sorcier-ordinaire",
+          "robe-de-sorcier-elaboree",
+          "plate-forme-de-pavois",
+          "pierre-de-serment"
+        ]
+      },
+      "voisins": {
+        "objets": [
+          "cape",
+          "cape-de-velours",
+          "manteau"
+        ]
+      },
+      "malusDesVoisins": -20
+    }
+  },
+  {
+    "id": "rune-de-protection",
+    "type": "artefacts",
+    "label": "Rune de protection",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protection-runes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1844c09443594d63"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 130,
+      "note": "DPG 34 l.265, 33 l.29-33, 25 l.114"
+    },
+    "runique": {
+      "eveil": "combat",
+      "supports": {
+        "objets": [
+          "etendard",
+          "banniere-de-carroburg",
+          "tonneau",
+          "baril",
+          "biere-tonnelet",
+          "symbole-religieux",
+          "relique",
+          "plate-forme-de-pavois",
+          "pierre-de-serment"
+        ]
+      },
+      "rayonMeters": 6,
+      "supportsAuRayonDouble": [
+        "etendard"
+      ]
+    }
+  },
+  {
+    "id": "rune-d-ingenierie",
+    "type": "artefacts",
+    "label": "Rune d'ingénierie",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "engineering-runes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bac59af0e6113e6d"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 131,
+      "note": "DPG 34 l.365, 33 l.29-33"
+    },
+    "maison": "Le livre laisse le malus d’un support voisin au meneur (DPG 33 l.33) : −20.",
+    "runique": {
+      "eveil": "attaque",
+      "supports": {
+        "engins": [
+          "baliste",
+          "baliste-ade2",
+          "catapulte-petite",
+          "catapulte-moyenne",
+          "catapulte-grande",
+          "canon-petit",
+          "canon-moyen",
+          "canon-grand",
+          "canon-ade2",
+          "canon-petit-eer",
+          "canon-de-campagne-nain",
+          "catapulte-a-rancunes",
+          "baliste-naine",
+          "canon-briseur",
+          "canon-tempete",
+          "canon-tonnerre"
+        ]
+      },
+      "voisins": {
+        "engins": [
+          "canon-a-flammes-nain-ade2",
+          "canon-a-flammes-nain-dpg"
+        ]
+      },
+      "malusDesVoisins": -20
+    }
   }
 ]

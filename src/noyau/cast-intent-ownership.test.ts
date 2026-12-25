@@ -59,7 +59,7 @@ const INVENTORY: Record<string, readonly RollVerb[]> = {
   desengagement:  ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   soins:       ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'annuler', 'valider'],
   chirurgie:    ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
-  corruption: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'deciderLIssue', 'valider'],
+  corruption: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'deciderLIssue', 'inverser', 'valider'],
   test:       ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'deciderLIssue', 'annuler', 'inverser', 'valider'],
   activite:   ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'inverser', 'valider'],
   chansonDeMarin:     ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'],

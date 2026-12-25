@@ -98,10 +98,11 @@ export function cransDOption(spell: OvercastSpell, surplus: number, cat: Catalog
  * Axes de Surincantation PERMIS pour CE sort — prédicat UNIQUE, lu par la modale, par
  * les réglages `incantation.surincantation…` et par le plan de l'IA. `LDB 47 l.15`, `l.27`, `l.28` ; `LDB 42 l.9-11` ;
  * `LDB 41 l.21-27` ; `VDM 02 l.198-199` ; `CRB 070 l.77-79` ; `CRB 071 l.63`. Un Sort lu au grimoire : `castOvercastAxes`. Sous option, un axe que la valeur initiale ferme reste
- * fermé (LDB 47 l.15), sauf sous une table (`VDM 02 l.203`).
+ * fermé (LDB 47 l.15), sauf sous une table (`VDM 02 l.203`). Aucun pour une rune frappée (`DPG 34 l.443`).
  */
 export function overcastAxesFor(spell: OvercastSpell & AuxValeursInitiales, missile: boolean, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
   if (spell.family === 'mineure' && politiqueDIncantation('magieMineureSimple', cat)) return [];
+  if (spell.family === 'runique') return [];
   const source = overcastSourceOf(spell);
   // Un mur dont le sort dit le prix de la longueur l'allonge par son option. LDB 48 l.286
   const mur = murDuSort(spell);

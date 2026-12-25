@@ -14,6 +14,7 @@
  * modélisable reste une op `narrative`, sa phrase recopiée VERBATIM de la prose (règle 5 d'`AGENTS.md`).
  */
 import type { z } from 'zod';
+import { revelerLeDefaut } from './defautDeRune';
 import type { IssueDeTest } from './issueDeTest';
 import type { RegleOptionnelleId } from './policy';
 import type { FabriqueDId } from './fabriqueDId';
@@ -26,9 +27,11 @@ import {
 import { getTestPolicy } from './testPolicy';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
 import { hitLocationByShape } from './localisationDuCoup';
+import { armourPhysiqueAt } from './armourBypass';
 import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
 import { contexteTenu, DIFFICULTY_LADDER } from './tests';
-import { hasTrait } from './traits/dispatch';
+import { D10_AU_MOINS, hasTrait, seuilAtteint } from './traits/dispatch';
+import { sauvegardeImperdable, solideSaveThreshold } from './weaponDamage';
 import {
   type PoseDEtat,
   lierMainAuSaignement,
@@ -76,7 +79,7 @@ import {
   suspendSymptom,
 } from './disease';
 import { occurrenceARegenerer, regenererLesCritiques } from './regeneration';
-import { attenuationsSubies, blessuresInfligeesPar } from './mitigation';
+import { attenuationsSubies, blessuresInfligeesPar, degatsReduits, vientDUnSort } from './mitigation';
 import { isStructure } from './structures';
 import { postesDeLaFamille } from './coque';
 import { applyFall, SOURCE_DE_CHUTE } from './movement';
@@ -88,6 +91,7 @@ import {
   type Main,
   type CastPenalty,
   type QualityInstance,
+  type GravureDeRune,
 } from './types';
 import type { CeQueTeste, TestResult } from './tests';
 import type { TermeDeBareme } from './modeleDeProgression';
@@ -228,7 +232,8 @@ import {
   weaponItem,
   activeLoadout,
   recevoirLObjet,
-  lacherLArme,
+  detruireLArmeTenue,
+  retirerLePoste,
   lacherLaTenue,
   lierLaRetenue,
   recevoirEnMainLibre,
@@ -348,6 +353,7 @@ import type { ChaosAlign, ExposureLevel, SuiteDeCorruption } from './corruption'
 import { t } from '../i18n';
 import { applyActiveEffect, EFFET_DU_RABAIS_D_INTERMEDE } from './effetsActifs';
 import {
+  armeADetruire,
   JAMBES,
   brasVise,
   ciblesTombees,
@@ -364,6 +370,7 @@ import {
 } from './faitsDOp';
 import { nomDe } from './nom';
 import { ecrireLaReserve, POINTS_ACCORDES, varierLaReserve } from './talentEffects';
+import { vapeursPercees } from './vapeurs';
 import { DIR8_ORDER } from '../geometry/dir8';
 import type { Echelle } from '../geometry/grid';
 
@@ -660,7 +667,7 @@ export const drDesEffetsDansLaCible = (cat: Catalogue): boolean => getTestPolicy
  *  mutations, Talents, Traits reçus). LDB 18 l.61, l.72 ; CRB 039 l.153-197 */
 function passifsADR(c: Combatant, cat: Catalogue): PassiveMod[] {
   if (!drDesEffetsDansLaCible(cat)) return [...traumaPassiveMods(c, cat), ...passifsDesJaugesDuPersonnage(c, cat)];
-  return passiveMods(c, cat).filter((m) => m.src?.category !== 'trappings' && !(m.src?.category === 'traits' && c.traits?.some((t) => t.id === m.src?.id)));
+  return passiveMods(c, cat).filter((m) => !c.passifsProjetes?.includes(m) && m.src?.category !== 'trappings' && !(m.src?.category === 'traits' && c.traits?.some((t) => t.id === m.src?.id)));
 }
 
 /** Les DR que `drDe` lit sur les ops de `c`, chacun au nom de ce qui l'octroie : ses Traits propres, ses autres passifs
@@ -801,21 +808,22 @@ export function incomingAttackLines(
   type Apport = Extract<GameOp, { op: 'incomingAttackMod' }>;
   // La rangée `couvert` est celle de la règle `cible-sous-couverture`, que l'attaquant peut ignorer (`sansCouvert`).
   // CRB 036 l.159 ; CRB 021 l.588
-  const couvert = opts.sansCouvert || opts.deja?.some((l) => memeSource(l.ref, { category: 'regles', id: 'cible-sous-couverture' }));
-  const rangees = new Set<string>(couvert ? ['couvert'] : []);
+  const tenue = opts.deja?.find((l) => memeSource(l.ref, { category: 'regles', id: 'cible-sous-couverture' }));
+  const couvert = tenue && ('dr' in tenue ? 10 * tenue.dr : 'value' in tenue ? tenue.value : undefined); // CRB 024 l.60
+  const rangees = new Set<string>(opts.sansCouvert || (tenue && couvert === undefined) ? ['couvert'] : []);
   const retenu = (op: Apport): boolean => {
     if (!op.amount && op.unite !== 'avantage') return false;
     if (op.mode !== mode && op.mode !== 'all') return false;
     if (opts.milieu ? !op.environments?.includes(opts.milieu) : op.environments) return false;
     if (op.saufAttaquant && opts.attaquant && hasCondition(opts.attaquant, op.saufAttaquant.id, cat)) return false;
     if (!op.rangee) return true;
-    if (rangees.has(op.rangee)) return false;
+    if (rangees.has(op.rangee) || (couvert !== undefined && (op.unite || op.amount >= couvert))) return false;
     rangees.add(op.rangee);
     return true;
   };
   const ligne = (op: Apport, label: string, ref: CodexTarget | undefined, montant: number): LigneDeModificateur =>
     op.unite === 'dr' ? { label, famille: 'circonstance', ref, dr: montant }
-      : op.unite === 'avantage' ? { label, famille: 'circonstance', ref, sens: 'avantage', cause: ref ? `${ref.category}/${ref.id}` : label }
+      : op.unite === 'avantage' || op.unite === 'desavantage' ? { label, famille: 'circonstance', ref, sens: op.unite, cause: ref ? `${ref.category}/${ref.id}` : label }
         : { label, famille: 'circonstance', ref, value: montant };
   const etats: LigneDeModificateur[] = [];
   const effets: LigneDeModificateur[] = [];
@@ -828,16 +836,11 @@ export function incomingAttackLines(
     if (m.op.amount > 0 && m.kind === 'etat' && m.src && sansEffet.has(m.src.id)) continue;
     if (m.op.vs === 'source' && (!opts.attaquant || m.sourceId !== opts.attaquant.id)) continue;
     const l = { ...passivePartLine(m, m.op.amount, cat), famille: 'circonstance' as const };
-    if (m.kind !== 'etat') effets.push(ligne(m.op, l.label, l.ref, m.op.amount));
+    if (m.kind !== 'etat') effets.push(ligne(m.op, l.label, l.ref, m.op.amount - (m.op.rangee ? couvert ?? 0 : 0))); // DPG 34 l.419
     else if (m.op.unite === 'dr') etats.push(ligne(m.op, l.label, l.ref, m.op.amount));
-    else if (m.op.unite === 'avantage') { if (!etats.some((x) => 'sens' in x)) etats.push(ligne(m.op, l.label, l.ref, m.op.amount)); }
+    else if (m.op.unite) { const sens = m.op.unite; if (!etats.some((x) => 'sens' in x && x.sens === sens)) etats.push(ligne(m.op, l.label, l.ref, m.op.amount)); }
     else if (m.op.flankRear) { if (opts.flankRear && l.value > (flanc?.value ?? 0)) flanc = l; }
     else if (l.value > (meilleur?.value ?? 0)) meilleur = l;
-  }
-  for (const m of cible.passifsProjetes ?? []) {
-    if (m.op.op !== 'incomingAttackMod' || !retenu(m.op)) continue;
-    const { label, ref } = passivePartLine(m, m.op.amount, cat);
-    effets.push(ligne(m.op, label, ref, m.op.amount));
   }
   for (const t of cible.traits ?? []) {
     const trait = entreeDe('traits', t.id, cat);
@@ -847,13 +850,13 @@ export function incomingAttackLines(
       const deja = parUnite.get(op.unite);
       parUnite.set(op.unite, deja ? { ...deja, amount: deja.amount + op.amount } : op);
     }
-    for (const op of parUnite.values()) if (op.amount || op.unite === 'avantage') traits.push(ligne(op, trait!.label, { category: 'traits', id: t.id }, op.amount));
+    for (const op of parUnite.values()) if (op.amount || op.unite === 'avantage' || op.unite === 'desavantage') traits.push(ligne(op, trait!.label, { category: 'traits', id: t.id }, op.amount));
   }
-  // Une aura ne compte qu'une fois par source, au montant le plus fort. LDB 85 l.262 ; DPG 21 l.117
+  // Une aura ne compte qu'une fois par source, au montant le plus fort ; celle qui a un `kind` est déjà dans `passiveMods`. LDB 85 l.262 ; DPG 21 l.117
   const auras = new Map<string, LigneDeModificateur>();
   const force = (l: LigneDeModificateur | undefined): number => Math.abs((l && 'value' in l ? l.value : l && 'dr' in l ? l.dr : 0) ?? 0);
   for (const m of cible.passifsProjetes ?? []) {
-    if (m.op.op !== 'incomingAttackMod' || !retenu(m.op)) continue;
+    if (m.kind || m.op.op !== 'incomingAttackMod' || !retenu(m.op)) continue;
     const { label, ref } = passivePartLine(m, m.op.amount, cat);
     const cle = `${m.op.unite ?? ''} ${ref ? `${ref.category}/${ref.id}` : label}`;
     const l = ligne(m.op, label, ref, m.op.amount);
@@ -982,6 +985,8 @@ export interface PassiveMod {
   de?: string;
   /** Un employé de l'Entreprise du porteur émet le passif (`passifsDuPersonnel`) : aucun combattant de l'état ne porte `de`. ADE3 11 l.21 */
   horsJeu?: true;
+  /** La gravure de la rune qui émet l'aura projetée (`aurasDuCombat`). DPG 34 l.271 */
+  gravure?: GravureDeRune;
   /** Nom PROPRE de l'émetteur, pour une entité HORS CATALOGUE (armure forgée à la main, mutation
    *  maison) : il n'y a aucune fiche à ouvrir, mais la composante doit rester NOMMÉE — jamais repliée
    *  sur sa famille (« Passif »). Lu par `passivePartLine` quand `src` manque ou ne résout pas. */
@@ -1080,6 +1085,8 @@ export interface OpsCtx {
    *  (`ActiveEffect.sourceSpellId`), Prières COMPRISES (≠ `sourceSpell`, arcane-only dissipation). Sert
    *  l'IDENTITÉ du sort. Posé par `applyCast` à CHAQUE lancement. */
   sourceSpellId?: string;
+  /** Le sort que le porteur vient de dissiper (`onSortDissipe`), que vise un `castPenalty` `dissipe`. DPG 34 l.225 */
+  sortDissipe?: string;
   /** Identité du LANCER en cours, sous option de Surincantation : ce que ses ops posent plusieurs fois se somme
    *  (`parLancement`). LDB 47 l.17 */
   lancement?: string;
@@ -1110,6 +1117,8 @@ export interface OpsCtx {
    *  et `taillerLObjet` ; dans une même liste d'ops, ceux que des `giveTrapping` qui se suivent viennent de donner, d'une
    *  rangée tirée comprise (`onDon`). ADE II 04 l.23-36, l.150-183, l.308-337, l.434-438 */
   objet?: string | readonly string[];
+  /** Le graveur de la rune que pose `poserDesQualites`, et sa phrase. DPG 34 l.271 */
+  gravure?: GravureDeRune;
   /** Reçoit le lot que donne une liste d'ops imbriquée. ADE II 04 l.23-36 */
   onDon?: (uids: readonly string[]) => void;
   /** Le tirage en cours ne donne que des objets non identifiés, et n'en dit rien d'autre. ADE II 04 l.41, l.154 */
@@ -1355,6 +1364,8 @@ export interface OpsCtx {
   /** L'arme TENUE que vise le coup courant (l'arme de parade du désarmé, CRB 021 l.195) : l'op `disarm` la fait perdre au
    *  lieu de résoudre la main depuis `location`. */
   armeVisee?: Weapon;
+  /** Uid de l'objet que `caster` vient d'utiliser (`onObjetUtilise`), porté par la cible ou pièce d'un de ses postes. DPG 34 l.431 */
+  objetUtilise?: string;
 }
 
 /**
@@ -1585,11 +1596,11 @@ function rayonDeGarde(ctx: OpsCtx, op: string): number {
 // ne compile pas — aucune liste à la main ne peut dériver en silence.
 /** GELÉS : primitifs/données pures, portés VERBATIM par le `meta` de l'étape (sérialisables, coop). */
 export const OPS_CTX_GELES = [
-  'sourceSpell', 'sourceSpellId', 'lancement', 'divinite', 'sortDuContrecoup', 'aire', 'formeChoisie', 'label', 'source', 'objet', 'sansMunitions', 'nonIdentifie', 'causeDeLEvenement', 'effectId', 'blessuresAuTotal', 'auteurId',
+  'sourceSpell', 'sourceSpellId', 'sortDissipe', 'lancement', 'divinite', 'sortDuContrecoup', 'aire', 'formeChoisie', 'label', 'source', 'objet', 'gravure', 'sansMunitions', 'nonIdentifie', 'causeDeLEvenement', 'effectId', 'blessuresAuTotal', 'auteurId',
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'issue', 'drDIncantation', 'jetDeLAuteur', 'drDOption', 'overcastDurationSteps', 'chosenTableRolls',
   'issueTue', 'woundsDealt', 'degatsDuCoup', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'membreAleatoire', 'causeDeRetenue', 'attackKind', 'origineDuCoup', 'magique', 'typesDesDegats', 'critiqueId', 'regenerable', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
-  'hiddenFromFoes', 'enPleineLumiere', 'terrain', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'maladresse', 'alliesAuContact', 'weapon', 'jet', 'centreDeZone', 'ciblesDesignables', 'tourDeLAuteur', 'tourQuiSOuvre', 'armeVisee', 'trajet', 'pertesDeFinDeRound',
+  'hiddenFromFoes', 'enPleineLumiere', 'terrain', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'maladresse', 'alliesAuContact', 'weapon', 'jet', 'centreDeZone', 'ciblesDesignables', 'tourDeLAuteur', 'tourQuiSOuvre', 'armeVisee', 'objetUtilise', 'trajet', 'pertesDeFinDeRound',
 ] as const;
 /** PAR RÉFÉRENCE : des Combattants — leur ID voyage, l'état les redonne (`actorIn`/`coqueParId`). */
 export const OPS_CTX_PAR_REFERENCE = ['caster', 'victime', 'hull', 'crew'] as const;
@@ -1736,6 +1747,8 @@ export type RaisonSansObjet =
   | { op: 'entrerEnCarriere' }
   /** `fixee` : l'arme fixée à la main tirée, que rien ne désarme (ADE II 02 l.738) ; absente, la main était vide. */
   | { op: 'disarm'; fixee?: ObjetTenu }
+  /** Aucune armure portée où ajouter des PA (`surLArmure`). */
+  | { op: 'ap' }
   /** Aucune divinité à qui rattacher l'interdit (#6733). LDB 40 l.64 ; Lustria 86 l.82 */
   | { op: 'deityBan' }
   /** Aucun lanceur pour recevoir les Dégâts. */
@@ -1774,6 +1787,8 @@ export type RaisonSansObjet =
   | { motif: 'critiqueEcartee'; cause: 'armure'; localisation: HitLocation; forme?: BodyShape }
   /** L'État `etat` qu'écarte l'armure de la `localisation` (`attenue`). ADE II 04 l.366 */
   | { motif: 'etatEcarte'; etat: string; localisation: HitLocation; forme?: BodyShape }
+  /** L'État `etat` d'une vapeur magique que perce le regard (`vapeursPercees`). MDG 06 l.259 ; DPG 34 l.183 */
+  | { motif: 'vapeurPercee'; etat: string }
   /** Le composant (`par` absent, LDB 46 l.111) ou la capacité `par` (LDB 10 l.344, l.556) absorbe l'Incantation Imparfaite. */
   | { motif: 'imparfaiteAbsorbee'; par?: EffectSource }
   /** Le soin sans magie d'un porteur que seule la magie soigne (Trait `soinMagiqueSeul`). VDM 13 l.548 */
@@ -1810,7 +1825,9 @@ export type RaisonSansObjet =
   /** Aucune personne à désigner. */
   | { motif: 'sansPersonneADesigner' }
   /** Personne n'est pris par surprise : l'objet `objet` a donné l'alerte. ADE II 04 l.500 */
-  | { motif: 'surpriseDejouee'; objet: PlayerText }
+  | { motif: 'surpriseDejouee'; objet: PlayerText; phrase?: PlayerText }
+  /** L'objet `objet` signale qui entre dans son aura, ou le dit au loin à qui l'a gravé, sous la phrase qu'il retient. DPG 34 l.271, l.295 */
+  | { motif: 'intrusSignale' | 'graveurPrevenu'; objet: PlayerText; phrase?: PlayerText }
   /** La Cible retenue pour un Trait psychologique acquis n'est pas l'une de celles offertes. ADE II 09 l.9, l.15 */
   | { motif: 'cibleAcquiseAbsente' }
   /** Aucun marin ne tient le rôle `role`. */
@@ -2191,11 +2208,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const restants = o.ignoreAP === false ? Math.max(0, totalAP - bypass) : 0;
         const types = [...(o.typeDeDegats ? [o.typeDeDegats.id] : []), ...typesDuSort(ctx.sourceSpellId, undefined, cat)];
         const ap = paContreLesTypes(target, locDesPA, { bruts: totalAP, restants }, types, cat) + (o.extraAP ?? 0); // HEPG 09 l.82-85
-        const degats = degatsAttenues(target, locDesPA, types, raw, cat);
+        const { degats, sansBlessure } = degatsReduits(target, degatsAttenues(target, locDesPA, types, raw, cat), { types, distanceOuSort: vientDUnSort(ctx.sourceSpellId, cat) }, cat, true);
         // LDB 13 l.159 ; EDO 11 l.95
         const plancher = ctx.attackKind != null && isStructure(target) ? 0 : o.min ?? 0;
         // CRB 042 l.53
-        const brut = Math.min(o.jusquAZero ? target.wounds.current : Infinity, blessuresInfligeesPar(ctx.caster, target, Math.max(plancher, degats - tb - ap), cat, ctx.sourceSpellId));
+        const brut = Math.min(o.jusquAZero ? target.wounds.current : Infinity, sansBlessure ? 0 : blessuresInfligeesPar(ctx.caster, target, Math.max(plancher, degats - tb - ap), cat, ctx.sourceSpellId));
         const subie = ctx.pertesDeFinDeRound ? target.perteDeFinDeRound ?? 0 : 0;
         const n = Math.max(0, brut - subie);
         if (ctx.pertesDeFinDeRound) target.perteDeFinDeRound = Math.max(subie, brut);
@@ -2243,6 +2260,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         else gagnerLElan(target, n, 'contenu', cat);
         const gagne = elanDe(target) - avant;
         if (gagne > 0) emettre(target, faitDElan(target, gagne, elanDe(target), cat));
+        if (o.tantQuAuPoste && gagne > 0) target.elanDePoste = (target.elanDePoste ?? 0) + gagne;
         break;
       }
       case 'gainFocus': {
@@ -2268,6 +2286,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'condition': {
         const id = o.id.id;
         if (!viseLeGroupe(o, target, cat)) break;
+        if (o.vapeur && vapeursPercees(target, cat) === 'toutes') {
+          lines.push(entreeSansObjet(target, { motif: 'vapeurPercee', etat: id }));
+          break;
+        }
         if (o.grapple && !peutEtreEmpoigne(target)) break; // #1595 c.6230022636
         // Une attaque sans Localisation touche au Corps, comme ses Dégâts (`wounds`). ADE II 04 l.366
         const lieu = ctx.location ?? (ctx.attackKind != null || ctx.sourceSpellId != null ? 'corps' : undefined);
@@ -2473,7 +2495,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const n = bouclier?.pa ?? formuleDuCtx(o.amount, sujets, ctx);
         const { loc } = o;
         if (loc && bouclier?.localisations && !bouclier.localisations.includes(loc)) break;
-        const lieux = loc ? [loc] : bouclier?.localisations;
+        const lieux = o.surLArmure ? LOCALISATIONS_DE_COUP.filter((l) => armourPhysiqueAt(target, l, cat) > 0) : loc ? [loc] : bouclier?.localisations;
+        if (lieux && !lieux.length) { lines.push(entreeSansObjet(target, { op: 'ap' })); break; }
         const dur = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
@@ -2586,7 +2609,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.blocked ? { blocked: true } : {}),
           ...(o.maxZeroDR ? { maxZeroDR: true } : {}),
           ...(o.dissipation ? { dissipation: true } : {}),
-          ...(o.sort ? { sort: o.sort } : {}),
+          ...(o.sort === 'dissipe' ? { sort: { id: garanti(ctx.sortDissipe, o.op, 'sort dissipé') } } : o.sort ? { sort: o.sort } : {}),
+          ...(o.sorts ? { sorts: o.sorts } : {}),
           ...(o.doublesImparfaits ? { doublesImparfaits: o.doublesImparfaits } : {}),
           ...(o.doublesRates ? { doublesRates: o.doublesRates } : {}),
           ...(o.domaine ? { domaine: o.domaine.id } : {}),
@@ -2634,7 +2658,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const jusquA = o.jours === undefined ? ctx.defaultUntilTime : garanti(ctx.now, o.op, 'heure de jeu') + formuleDuCtx(o.jours, sujets, ctx) * MINUTES_PER_DAY;
         for (const objet of munitions ? [munitions] : enJeu) {
           const posees = tirees.filter((q) => {
-            const instance: QualityInstance = Object.assign(qualityInstance(q), jusquA === undefined ? {} : { jusquA });
+            const gravee = ctx.now !== undefined && entreeDe('qualities', q.id, cat)?.rune !== undefined;
+            const instance: QualityInstance = Object.assign(qualityInstance(q), jusquA === undefined ? {} : { jusquA }, gravee ? { rune: { le: ctx.now, ...(o.defaut ? { defaut: o.defaut } : {}), ...ctx.gravure } } : {});
             if (qualiteSuperflue(objet, instance, cat)) return false;
             objet.qualities = avecLaQualite(objet.qualities, instance, cat);
             return true;
@@ -2646,6 +2671,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           } else recomputeLoadout(target, cat);
           appliquer({ op: o.op, qualites: objet.identified === false ? [] : posees }, undefined, objetTenu(objet)); // ADE II 04 l.154
         }
+        break;
+      }
+      case 'revelerLeDefaut': {
+        const [objet] = auMoinsUnObjetEnJeu(o.op);
+        lines.push(...revelerLeDefaut(target.items ?? [], objet, ctx.source?.id, o.issue, garanti(ctx.now, o.op, 'heure de jeu'), ctx.rolled, cat));
         break;
       }
       case 'taillerLObjet': {
@@ -2711,12 +2741,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects = target.activeEffects ?? [];
         // CRB 038 l.179+181+185. Le Tour est celui de la victime, même pendant son propre Tour.
         const duree: Duration = o.jusquALaFinDuTourDuPorteur ? jusquALaFinDuTourDe(target.id)
-          : o.durationRounds != null || aUneHorloge(o) ? durationFromOp(o, ctx, sujets) : ajouteAuTest(o) ? durationFromCtx(ctx) : { scale: 'adventure' };
+          : o.durationRounds != null || aUneHorloge(o) || o.comptePour !== undefined ? durationFromOp(o, ctx, sujets) : ajouteAuTest(o) ? durationFromCtx(ctx) : { scale: 'adventure' };
         if (ajouteAuTest(o)) removeActiveEffects(target, (e) => !!e.reverseToken && ajouteAuTest(e.reverseToken) && e.source?.kind === source?.kind && e.source?.id === source?.id, lines, cat); // VDM 07
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, reverseToken: {
           ...(o.movementOnly ? { movementOnly: true } : {}),
           skill: o.skill ? structuredClone(o.skill) : undefined, ...(o.characteristic ? { characteristic: o.characteristic } : {}),
-          ...(o.contexte ? { contexte: o.contexte } : {}), ...(o.illimite ? { illimite: true } : {}), ...(o.sens ? { sens: o.sens } : {}),
+          ...(o.contexte ? { contexte: o.contexte } : {}), ...(o.illimite ? { illimite: true } : {}), ...(o.sens ? { sens: o.sens } : {}), ...(o.comptePour !== undefined ? { comptePour: o.comptePour } : {}),
           ...(o.activite ? { activite: o.activite.id } : {}), ...(o.entreDeuxAventures ? { entreDeuxAventures: true } : {}),
           ...(o.sort ? { sort: o.sort.id } : {}), ...(o.competenceDeGain ? { competenceDeGain: true } : {}),
           ...(o.competences ? { competences: [...o.competences] } : {}), ...(o.domaines ? { domaines: [...o.domaines] } : {}), ...(o.dr !== undefined ? { dr: o.dr } : {}), ...(o.de !== undefined ? { de: o.de } : {}),
@@ -3024,13 +3054,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const candidats = postesDeLaFamille(target, o.familles, cat);
         if (candidats.length) {
           const lost = candidats[candidats.length > 1 ? lecteurDe(iOp, desDeclaresDe(o, target, ctx))('poste') - 1 : 0];
-          target.postes = target.postes?.filter((p) => p !== lost);
-          const chef = lost.crewIds?.[0] ? ctx.crew?.find((c) => c.id === lost.crewIds![0]) : undefined;
-          if (chef?.mannedPoste === lost) { // il ne sert plus rien
-            chef.mannedPoste = undefined;
-            const piece = (chef.weapons ?? []).find((w) => w.uid === lost.item.uid);
-            if (piece) lacherLArme(chef, piece, cat);
-          }
+          retirerLePoste(target, lost, ctx.crew ?? [], cat);
           emettre(target, faitDObjet(target, objetTenu(lost.item), 'perdue'));
         }
         break;
@@ -3314,7 +3338,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
           duration: duree,
-          weatherImmune: true,
+          ...(o.volet ? { passive: [o] } : { weatherImmune: true }),
         });
         appliquer(o, duree);
         break;
@@ -3749,6 +3773,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'financerUneExpedition':
       case 'retarderLOuvrage':
       case 'recommencerLOuvrage':
+      case 'avancerLOuvrage':
       case 'commanderUnOuvrage':
       case 'rembourser':
       case 'interetMajore':
@@ -3834,6 +3859,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'sansDefense':
       case 'conditionWard':
+      case 'percerLesVapeurs': // VDM 04 l.434
       case 'assiseFerme':
       case 'severiteSubie':
       case 'paliersDeCharge':
@@ -4185,6 +4211,27 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(sansDuree(o), duree);
         break;
       }
+      case 'detruireLObjet': {
+        if (o.vise === 'armeVisee') {
+          const arme = ctx.armeVisee;
+          if (!arme || !armeADetruire(o, arme, cat)) break;
+          const seuil = solideSaveThreshold(arme, cat); // LDB 60 l.30
+          const issue = seuil === null ? 'brisee' : sauvegardeImperdable(seuil) ? 'imperdable'
+            : seuilAtteint({ ...D10_AU_MOINS, indice: seuil }, lecteurDe(iOp, desDeclaresDe(o, target, ctx))('sauvegarde')) ? 'sauvee' : 'brisee';
+          if (issue === 'brisee') detruireLArmeTenue(target, arme, cat);
+          emettre(target, faitDObjet(target, objetTenu(arme), issue));
+          break;
+        }
+        const objet = target.items?.find((i) => i.uid === ctx.objetUtilise);
+        const poste = target.postes?.find((p) => p.item.uid === ctx.objetUtilise);
+        const detruit = objet ?? poste?.item;
+        if (!detruit) break;
+        detruit.destroyed = true;
+        if (poste) retirerLePoste(target, poste, ctx.crew ?? [], cat);
+        else recomputeLoadout(target, cat);
+        emettre(target, faitDObjet(target, objetTenu(detruit), 'brisee'));
+        break;
+      }
       case 'disarm': {
         // L'arme que vise le coup (`armeVisee`), sinon la main RÉSOLUE depuis la localisation du coup courant (convention
         // DROITIER, `handAmputated`) ; `corps`/absente : AA 07 l.144.
@@ -4244,6 +4291,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'armourPierce':
       case 'critOnRoll':
       case 'multiplieLesBlessures':
+      case 'confereDesQualites':
       case 'parerLesTirs':
       case 'offTerrainMod':
       case 'etatTenace':
@@ -4260,6 +4308,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'refusDeServir':
       case 'visionNocturne':
       case 'assistance':
+      case 'visionLointaine':
+      case 'traverserLesObstacles':
+      case 'ralentitLAssaut':
+      case 'invisibleJusquAuTir':
+      case 'testInterdit':
+      case 'demasquerLeFaux':
+      case 'chatieLesProfanateurs':
       case 'echecDuSortHostile':
       case 'briseALaPlaceDeLArmure':
       case 'immunitePsy':
@@ -4281,8 +4336,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `traitSuspendu` : lu par `traitSuspendu` (`engine/suspension.ts`).
         // `desertionALaRelache` : passif de palier de jauge, lu à la relâche accordée (`seuilDeDesertion`, `noyau/shipCrew.ts`).
         // `refusDeServir` : passif de palier de jauge de lieu, lu par la garde du lieu (`postesRefuses`, `noyau/garde.ts`).
-        // `visionNocturne` : passif de Talent, lu par `spectateurDe` (`noyau/visionState.ts`).
         // `assistance` : passif d'aura, lu par `assistantsDe` (`engine/skills.ts`).
+        // `visionNocturne`, `visionLointaine` : lus par `spectateurDe` (`noyau/visionState.ts`) ; `traverserLesObstacles` : par `moveEnv` ;
+        // `ralentitLAssaut` : par `budgetDeCharge` ; `invisibleJusquAuTir` : par `pieceInvisible` ; `testInterdit` : par `peutTenter` ;
+        // `demasquerLeFaux` : par `demasqueLeFaux` (`engine/fauxEtMorts.ts`) ; `chatieLesProfanateurs` : par `chatierLeProfanateur`.
         // `echecDuSortHostile` : lu par `seuilsContreLeSort` (`noyau/combat/hitModifiers.ts`).
         // `briseALaPlaceDeLArmure` : lu par `subirLeDommage` (`engine/items.ts`).
         // `peurInspiree` : lu par `fearSourceFor` ; `tailleEnForceOpposee` : par `issuesSelonLaTaille` ; `initiativeContre` : par `initiativeEnCombat`.

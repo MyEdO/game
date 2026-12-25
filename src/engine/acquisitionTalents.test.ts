@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { acquerirTalent, talentMaxById, type PorteurDeTalents } from './acquisitionTalents';
+import { acquerirTalent, interditALEspece, talentMaxById, type PorteurDeTalents } from './acquisitionTalents';
 import { profilDeTest } from './combattantDeTest.testkit';
 
 describe('acquisition de Talent sous le catalogue passé', () => {
@@ -25,4 +25,11 @@ describe('acquisition de Talent sous le catalogue passé', () => {
     expect(acquerirTalent(porteur, { id: limite }, cat)).toBe(false);
     expect(porteur.talents).toContainEqual({ talentId: limite, times: 2 });
   });
+});
+
+it.each([
+  ['psychometrie', 'humains-reiklander', 'nains'],
+  ['forgeage-de-runes', 'nains', 'humains-reiklander'],
+])('%s s’ouvre à %s, jamais à %s (VDM 03 l.611 ; DPG 21 l.19)', (id, ouverte, fermee) => {
+  expect([ouverte, fermee].map((species) => interditALEspece({ species }, 'skill', { id }))).toEqual([false, true]);
 });

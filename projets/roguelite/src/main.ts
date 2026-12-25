@@ -2,6 +2,7 @@
 import * as J from './jeu';
 import {
   coeurDeLaPartie,
+  JEU_DU_ROGUELITE,
   humanizeRefus,
   voiesTentables,
   type SujetDuJet,
@@ -11,12 +12,13 @@ import {
 import { charger, effacer, sauver, stockage } from './sauvegarde';
 import type { Vignette } from '../../../hotes/pions/compositionDAventure';
 import { VIGNETTE_DE_SALLE } from './vignettes';
-import { monterLAventure, toast } from '../../../hotes/pions/pageDAventure';
+import { apresLaPeinture, monterLAventure, toast } from '../../../hotes/pions/pageDAventure';
 import { taille } from './ui/ecran';
 import { EMPLACEMENTS, panneauDeService, type Emplacement } from './ui/services';
 import {
   ecranDeLExpedition,
   ecranDuHameau,
+  ecranDuPremierLancement,
   NOM_DE_SALLE,
   recitEnCarton,
   recommencerEnCarton,
@@ -28,6 +30,8 @@ import { ouvrirLeCombatDeSalle, revoirLeCombat } from './ui/combat';
 
 type Panneau = { type: 'batiment'; id: J.IdEtablissement } | { type: 'heros'; id: string; onglet: Onglet | null } | { type: 'depart'; dest: string; choix: Set<string> } | { type: 'chronique' };
 let etat: J.PartieDuRoguelite;
+/** Le premier lancement montre le carton des règles, puis ouvre derrière lui la partie `etat`. #7810 */
+let avantLaPartie = false;
 let panneau: Panneau | null = null;
 type Recit = { type: 'recit'; recit: J.RecitDeSalle; ruban: string; vignette: Vignette; surTitre: string; destination: string };
 let ouvert: Recit | { type: 'reset'; coeur: J.Coeur; aGarder: boolean } | null = null;
@@ -101,7 +105,9 @@ function serviceOuvert() {
 const vueDuCarton = () => (!ouvert ? '' : ouvert.type === 'reset' ? recommencerEnCarton(ouvert.coeur, ouvert.aGarder) : recitEnCarton(ouvert.recit, ouvert, J.herosDuGroupe(etat)));
 
 function vue() {
-  return etat.expedition ? ecranDeLExpedition(etat, ficheOuverte(), serviceOuvert(), vueDuCarton(), choixDAction, !!derniereSalle) : ecranDuHameau(etat, ficheOuverte(), serviceOuvert(), vueDuCarton());
+  const carton = vueDuCarton();
+  if (avantLaPartie && carton) return ecranDuPremierLancement(carton);
+  return etat.expedition ? ecranDeLExpedition(etat, ficheOuverte(), serviceOuvert(), carton, choixDAction, !!derniereSalle) : ecranDuHameau(etat, ficheOuverte(), serviceOuvert(), carton);
 }
 
 // ─── Gestes ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -120,14 +126,23 @@ const basculer = (p: Panneau) => {
   rendre();
 };
 
-/** Rouvre la partie sauvegardée, ou ouvre une partie neuve sous le cœur de règles du jeu et pose sur elle le carton de
- *  « Recommencer » sans partie à garder, où le joueur choisit le cœur de sa partie avant d'y jouer, rien n'étant
- *  sauvegardé avant (MyEdO/game#7000) ; puis branche les gestes de l’hôte ; une partie rouverte en plein combat rouvre
+/** La partie neuve, sous le `coeur` choisi, à défaut celui du jeu. */
+function ouvrirUnePartie(coeur?: J.Coeur) {
+  etat = J.nouvellePartie(Date.now() % 100000, coeur);
+  avantLaPartie = false;
+}
+
+/** Rouvre la partie sauvegardée, ou montre le carton de « Recommencer » sans partie à garder, où le joueur choisit le
+ *  cœur de sa partie avant d'y jouer, rien n'étant sauvegardé avant (MyEdO/game#7000) ; la partie neuve s'ouvre derrière
+ *  lui, sous le cœur de règles du jeu. Branche les gestes de l’hôte ; une partie rouverte en plein combat rouvre
  *  l'écran de ce combat (`J.combatRepris`). */
-export function demarrer(): void {
+export async function demarrer(): Promise<void> {
   const sauvee = charger();
-  etat = sauvee ?? J.nouvellePartie(Date.now() % 100000);
-  if (!sauvee) ouvert = { type: 'reset', coeur: coeurDeLaPartie(etat.etat.catalogue), aGarder: false };
+  if (sauvee) etat = sauvee;
+  else {
+    avantLaPartie = true;
+    ouvert = { type: 'reset', coeur: JEU_DU_ROGUELITE.composition.coeur, aGarder: false };
+  }
   rendre = monterLAventure({
     taille, partie: () => etat.session.partie, tutorielEnCours: () => J.tutorielEnCours(etat), vue, cartonOuvert: () => !!ouvert,
     catalogue: {
@@ -277,17 +292,25 @@ export function demarrer(): void {
       'passer-tutoriel'() { J.passerLeTutoriel(etat); ouvert = null; sauver(etat); return rendre(); },
       'reset-ok'() {
         const coeur = ouvert?.type === 'reset' ? ouvert.coeur : undefined;
-        etat.session.partie.fermer(); effacer(); etat = J.nouvellePartie(Date.now() % 100000, coeur); ouvert = null; panneau = null; congediement = null; return agir(() => null);
+        if (!avantLaPartie) etat.session.partie.fermer();
+        effacer(); ouvrirUnePartie(coeur); ouvert = null; panneau = null; congediement = null; return agir(() => null);
       },
     },
   });
+  if (!sauvee) {
+    rendre();
+    return apresLaPeinture(() => {
+      if (avantLaPartie) ouvrirUnePartie();
+      rendre();
+    });
+  }
   const repris = J.combatRepris(etat);
   if (repris) {
     rendre();
     return combattreDansLaSalle(repris, salleCourante());
   }
-  if (sauvee) sauver(etat);
+  sauver(etat);
   rendre();
 }
 
-if (import.meta.main) demarrer();
+if (import.meta.main) await demarrer();

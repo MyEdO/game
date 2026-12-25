@@ -24,7 +24,7 @@ const COMPLICATION = { op: 'incantationImparfaite', gravite: 'complication' };
 const auSoi = (trigger: string, flow: object = ops('target', COMPLICATION)) => ({ trigger, on: 'soi', flow });
 const DOMAINE = {
   ...DOMAINE_A,
-  effects: [auSoi('onSortDissipe'), auSoi('onRituelRompu'), auSoi('onCastResolved', { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 5 }, alors: ops('target', COMPLICATION) })],
+  effects: [auSoi('onSonSortDissipe'), auSoi('onRituelRompu'), auSoi('onCastResolved', { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 5 }, alors: ops('target', COMPLICATION) })],
   contrecoup: { chiffres: [{ quand: { unites: 8 }, ops: [{ op: 'corruption', amount: 1 }], imparfaite: 'majeure' }] },
 };
 /** Un Projectile de NI 3, sans effet propre, du Domaine de fixture. */
