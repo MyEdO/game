@@ -346,6 +346,22 @@ describe.each([['5e', COMETE_AUX_DES], ['4e', COMETE_FIXE]] as const)('`impactDi
     finDeRound(banc, (e) => (e.kind === 'guidageDeLImpact' ? 30 : null));
     expect([zones(banc).length, perdues(banc, 'a') > 0]).toEqual([0, touche]);
   });
+  it('repêché sous son NI par la Puissance totale, il se pose contre qui résiste, puis tombe à l’heure : LDB 46 l.31 ; CRB 070 l.16 ; CRB 071 l.237-239', () => {
+    const banc = posee(20, {}, { traits: [{ id: 'resistance-a-la-magie', value: 1 }] }, { result: jet({ cast: false, isCritical: true, roll: 11, niRequired: 4, sl: drFixe(1) }) as never, critChoice: 'puissance' });
+    expect([zones(banc).length, perdues(banc, 'a')]).toEqual([1, 0]);
+    finDeRound(banc);
+    expect([zones(banc).length, perdues(banc, 'a')]).toEqual([1, 0]);
+    finDeRound(banc, (e) => (e.kind === 'guidageDeLImpact' ? 30 : null));
+    expect([zones(banc).length, perdues(banc, 'a') > 0]).toEqual([0, true]);
+  });
+  it('repêché par la Puissance totale sur un allié, il lève ce qui tenait jusqu’à la trahison de son lanceur : CRB 070 l.206', () => {
+    const tenu = (critChoice: PendingCast['critChoice']) => {
+      const mage = { activeEffects: [{ label: 'Tenu', bonus: 0, duration: { scale: 'adventure' }, regainDeFortune: { plafond: 1, jusqua: 'intermedeOuTrahison' } }] } as Partial<Combatant>;
+      const banc = posee(20, mage, { kind: 'heros' }, { result: jet({ cast: false, isCritical: true, roll: 11, niRequired: 4, sl: drFixe(1) }) as never, critChoice });
+      return relu(banc, 'mage').activeEffects!.some((e) => e.regainDeFortune);
+    };
+    expect([tenu('puissance'), tenu('ineluctable')]).toEqual([false, true]);
+  });
   it('l’attente survit à la sauvegarde', () => {
     const banc = posee();
     const zone = zones(banc)[0];

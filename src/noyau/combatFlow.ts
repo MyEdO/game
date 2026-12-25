@@ -365,13 +365,12 @@ import {
   spellSLFor,
   sousLeNi,
   talentSpellDRMod,
-  zoneTalentSpellDRMod,
   lignesDeResistance,
   sousLaResistance,
   type MagieDuTest,
   modDeZoneContre,
   drDuSortContre,
-  type PorteeDuSort,
+  porteeDuLancement,
   applyFullPower,
   entreeDIncantation,
   issueDuJetDIncantation,
@@ -10170,7 +10169,11 @@ export function applyCast(
   const degatsDOption = slBonus({ drDOption: extras?.drDOption ?? 0 }, sort.damagePerSL); // LDB 51 l.17
   const spell = degatsDOption ? { ...sort, damage: (sort.damage ?? 0) + degatsDOption } : sort;
   const battle = get().battle; // null = incantation HORS COMBAT (couture D) : même applyCast, sortie journal
-  if (res.cast && spellIsOffensive(spell, get().catalogue)) for (const cible of ciblesDuLancer) leverParLaTrahison(get, set, caster, cible);
+  // LDB 46 l.28-32, l.156 ; VDM 02 l.52-56
+  const critique = incantationCritique(res, spell, get().catalogue);
+  const effetCritique = critique && !res.dispelled ? critChoice : undefined;
+  const part = res.cast || effetCritique === 'puissance'; // LDB 46 l.31 ; VDM 02 l.55 ; CRB 070 l.16
+  if (part && spellIsOffensive(spell, get().catalogue)) for (const cible of ciblesDuLancer) leverParLaTrahison(get, set, caster, cible);
   const reserveServie = reserveDeFocalisation(caster, spell, magieDuLieu(get()), get().catalogue, rituel?.niMods) > 0;
   const composantEngage = reserveServie && caster.focus?.spell === spell.id && !!caster.focus.composant; // LDB 46 l.111-113
   // La réserve est consommée au lancement, avant toute touche ; celle d'un Rituel finit avec lui. LDB 46 l.132 ; VDM 02 l.133 ; CRB 070 l.59
@@ -10225,7 +10228,7 @@ export function applyCast(
   // trace orientée du Round posée par le MÊME helper que les armes (`markAttacked`, LDB 85 l.383). Les
   // autres Sorts passent ici aussi bien pour soigner que pour nuire : rien ne s'y marque.
   if (missile) for (const t of targets) markAttacked(caster, t);
-  const impactPose = !!spell.impactDiffere && res.cast && !!extras?.pose?.cases; // CRB 071 l.237-239 ; LDB 48 l.147-149
+  const impactPose = !!spell.impactDiffere && part && !!extras?.pose?.cases; // CRB 071 l.237-239 ; LDB 48 l.147-149
   const centreDirect = centreDirectDeLaZone(spell, caster, ancre);
   // Un impact différé n'affecte personne avant sa chute (`faireTomberLImpact`). CRB 115 l.174 ; CRB 021 l.394
   const voisins = missile && spell.voisins ? voisinsDeLaZone(get, caster, spell, centreDirect, targets, extras?.overcastZoneSteps ?? 0) : [];
@@ -10234,16 +10237,13 @@ export function applyCast(
 
   const isSort = !castInfoIsPrayer(spell) && !estUneRune(spell);
   const sourceSpell = sourceDissipableDe(get(), spell, caster, get().catalogue);
-  // LDB 46 l.28-32, l.156 ; VDM 02 l.52-56
-  const critique = incantationCritique(res, spell, get().catalogue);
-  const effetCritique = critique && !res.dispelled ? critChoice : undefined;
   // Axe Dégâts de la Surincantation (`VDM 02 l.198`) : le résultat FIGÉ au jet (`pc.result`) ignorait
   // l'allocation (encore à venir) — on la reverse ici, avant tout autre recalcul de Projectile.
   if (premiere && res.cast && (overcastDamageSteps > 0 || degatsDOption > 0 || lieuDe(premiere) || premiere !== ancre || spell.initiales)) res = evaluer(premiere, res);
   // LDB 46 l.31 ; VDM 02 l.55 ; CRB 070 l.16
   const puissanceTotale = effetCritique === 'puissance' && !res.cast;
   if (effetCritique === 'puissance') { const full = applyFullPower(res); res = premiere ? evaluer(premiere, full) : full; }
-  const portee: PorteeDuSort = { sl: res.sl, niRequired: res.niRequired, resistance: res.resistance, zoneTalentMod: zoneTalentSpellDRMod(targets, get().catalogue), cibles: targets.map((t) => t.id) };
+  const portee = porteeDuLancement(res, targets, get().catalogue);
   const zoneMod = (t: Combatant): number => modDeZoneContre(portee, t, get().catalogue);
   /** DR du Sort tel que le subit `t` — lu par les Flows, les zones, l'invocation, le NI. */
   const slFor = (t: Combatant): number => drDuSortContre(portee, t, get().catalogue);
@@ -10566,7 +10566,7 @@ function faireTomberLImpact(get: Get, set: SetFn, zoneId: string, point: Pt): vo
   bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...point }, tiles: clampZoneTiles(cases, scene?.dimensions), sort: spell.id, ...domaineDe(spell) });
   const cibles = occupants(get, cases);
   const { res, lignes: resistance } = sousLaResistance(lancee, cibles, spell, cat);
-  const portee: PorteeDuSort = { sl: res.sl, niRequired: res.niRequired, resistance: res.resistance, zoneTalentMod: zoneTalentSpellDRMod(cibles, cat), cibles: cibles.map((t) => t.id) };
+  const portee = porteeDuLancement(res, cibles, cat);
   const lignes: EntreeDuJournal[] = cibles.length ? resistance : [entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansCible' })];
   for (const t of cibles) {
     markAttacked(caster, t);

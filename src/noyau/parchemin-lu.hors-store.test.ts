@@ -2,8 +2,8 @@
  *  LDB 09 l.312 ; LDB 10 l.650 ; MyEdO/game#741 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { DOMAINE_B, SORT_COMMUN } from '../engine/ventsDeTest.testkit';
@@ -37,13 +37,17 @@ const DU_TOUCHER = 'sort-du-toucher-de-test';
 const SORT_NOIR = 'sort-noir-de-test';
 const PROJECTILE = 'projectile-de-test';
 const NUEE = 'nuee-de-test';
+const SOUFFLE = 'souffle-lu-de-test';
 const AJOUTS: Parameters<typeof catalogueAvec>[0] = {
   'domains.json': [NOIR],
   'talents.json': [{ id: LIT, type: 'talents', label: 'Lecture de test', max: 1, desc: 'Talent de test.', source: LIVRE }] as never,
   'spells.json': [sort(SORT, 'self'), sort(DU_TOUCHER, 'touch'), sort(SORT_NOIR, 'self', NOIR.id), { ...SORT_COMMUN, id: PROJECTILE, label: 'Projectile de test', cn: 4 }, {
     ...SORT_COMMUN, id: NUEE, label: 'Nuée de test', cn: 4, range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'area', span: 'radius', meters: 2 },
     effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' }, value: 1 }] } },
-  }],
+  }, {
+    ...SORT_COMMUN, id: SOUFFLE, label: 'Souffle de test', cn: 4, missile: true, range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'count', n: 1 },
+    effects: { kind: 'sequence', etapes: [] }, breathAttack: { indice: 12, portee: 40, rayon: 6, sansOpposition: true },
+  }] as never,
   'trappings.json': [{
     id: PARCHEMIN, type: 'trappings', accord: 'masculin', availability: null, price: null, label: 'Parchemin de test', categorie: 'trapping', subType: null,
     specsSource: 'sorts', qualities: [], source: LIVRE,
@@ -206,30 +210,37 @@ describe('le geste « lire »', () => {
 });
 
 describe('la Résistance à la Magie contre un parchemin de Zone, en 5e (CRB 115 l.174 ; CRB 070 l.16)', () => {
-  /** Le lecteur lit la Nuée au dé `de`, l’effet `critique` choisi, et la pose sur `e` ; rend si le Sort l’a touché. */
-  const poser = (cible: Partial<Combatant>, de: number, critique?: CritChoice) => {
-    banc = ouvrirLeBanc({ catalogue: catalogueAvec(AJOUTS, catalogueDuJeu5e().composition) });
-    const p = parchemin(NUEE);
+  /** Le lecteur lit le Sort `spec` sur `vise` au dé `de`, face à `ennemis`, l’effet `critique` choisi. */
+  const lireAuCombat = (spec: string, vise: string, ennemis: Combatant[], de: number, critique?: CritChoice, catalogue = catalogueAvec(AJOUTS, catalogueDuJeu5e().composition)) => {
+    banc = ouvrirLeBanc({ catalogue });
+    const p = parchemin(spec);
     const h: Combatant = { ...lecteur(p), pos: { x: 5, y: 5 } };
-    const e = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 12, y: 5 }, ...cible });
-    recomputeLoadout(e);
-    const order = [h.id, e.id];
+    for (const e of ennemis) recomputeLoadout(e);
+    const order = [h.id, ...ennemis.map((e) => e.id)];
     const battle: BattleState = {
-      combatants: [h, e], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
+      combatants: [h, ...ennemis], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, zones: [],
     };
     banc.setState({ mode: 'battle', scene: emptyScene('s', 20, 20) as never, battle, party: [h] });
     const g = banc.getState;
-    g().incanterLeSort(h.id, NUEE, h.id, p.uid);
+    g().incanterLeSort(h.id, spec, vise, p.uid);
+    if (!g().pendingCast) g().cliquerLeCombattant(vise);
     g().jetLancer('incantation');
     g().jetImposerLeResultat('incantation', de);
-    expect(g().pendingCast!.result).toMatchObject({ cast: true, sl: critique ? 5 : 1, isCritical: critique !== undefined });
+    expect(g().pendingCast!.result).toMatchObject({ cast: true, isCritical: critique !== undefined });
     if (critique) g().jetRegler('incantation', 'effetCritique', critique);
+    return g;
+  };
+  const ennemi = (id: string, x: number, over: Partial<Combatant> = {}) => combattantDeTest({ id, kind: 'ennemi', pos: { x, y: 5 }, ...over });
+  /** La Nuée posée sur `e` ; rend si le Sort l’a touché. */
+  const poser = (cible: Partial<Combatant>, de: number, critique?: CritChoice) => {
+    const g = lireAuCombat(NUEE, 'lecteur', [ennemi('e', 12, cible)], de, critique);
+    expect(g().pendingCast!.result!.sl).toBe(critique ? 5 : 1);
     g().jetRegler('incantation', 'carte', 'zone');
     g().cliquerLaCaseDuCombat({ x: 12, y: 5 });
     draineCascade(g, 30, () => 50);
     expect(g().pendingCast, 'le lancement est clos').toBeNull();
-    return g().battle!.combatants.find((c) => c.id === e.id)!.conditions.some((c) => c.id === 'a-terre');
+    return g().battle!.combatants.find((c) => c.id === 'e')!.conditions.some((c) => c.id === 'a-terre');
   };
   const RESISTANT: Partial<Combatant> = { traits: [{ id: 'resistance-a-la-magie' }] };
   /** Le même, à l'épée gravée de deux Brise-Sort : 7 DR de moins. EER 084 l.453 */
@@ -245,6 +256,28 @@ describe('la Résistance à la Magie contre un parchemin de Zone, en 5e (CRB 115
   });
   it('critique, il part contre elle en Puissance totale seule', () => {
     expect([poser(PROTEGE(), 88, 'puissance'), poser(PROTEGE(), 88, 'ineluctable')]).toEqual([true, false]);
+  });
+
+  /** Le Souffle lu sur `e`, `r` dans le cône seul ; rend qui perd des Blessures, et si l’échec se dit. */
+  const souffler = (cone: Partial<Combatant>, de: number, critique?: CritChoice, catalogue?: Catalogue) => {
+    const g = lireAuCombat(SOUFFLE, 'e', [ennemi('e', 10, { wounds: blessuresDeBase(60) }), ennemi('r', 12, { wounds: blessuresDeBase(60), ...cone })], de, critique, catalogue);
+    g().jetValider('incantation');
+    draineCascade(g, 30, () => 50);
+    expect(g().pendingCast, 'le lancement est clos').toBeNull();
+    const { combatants, log } = g().battle!;
+    return [
+      combatants.filter((c) => c.wounds.current < c.wounds.max && c.kind === 'ennemi').map((c) => c.id),
+      log.some(({ entree }) => entree.sorte === 'incantation' && entree.issue.id === 'echec'),
+    ];
+  };
+  it('un Souffle lu ne touche personne quand un résistant n’est que dans son cône, et le dit (CRB 070 l.443)', () => {
+    expect([souffler({}, 85), souffler(RESISTANT, 85)]).toEqual([[['e', 'r'], false], [[], true]]);
+  });
+  it('un Souffle lu en Puissance totale touche aussi le résistant du cône', () => {
+    expect([souffler(PROTEGE(), 88, 'puissance'), souffler(PROTEGE(), 88, 'ineluctable')]).toEqual([[['e', 'r'], false], [[], true]]);
+  });
+  it('en 4e, le résistant ne fait pas retomber le Souffle lu (LDB 85 l.302)', () => {
+    expect(souffler({ traits: [{ id: 'resistance-a-la-magie', value: 2 }] }, 85, undefined, CAT)).toEqual([['e', 'r'], false]);
   });
 });
 

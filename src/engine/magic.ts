@@ -1435,16 +1435,16 @@ export function sousLeNi(cr: Pick<CastResult, 'sl' | 'niRequired' | 'resistance'
   return dr >= cr.niRequired ? null : { dr, ni: cr.niRequired };
 }
 
-/** Un Sort lancé sur ses `cibles` : son DR, son NI, et le modificateur de Résistance à la Magie du Talent dans leur zone
- *  (`zoneTalentSpellDRMod`). LDB 46 l.24 ; LDB 85 l.302 ; LDB 10 l.1026 */
-export interface PorteeDuSort {
-  sl: DR;
-  niRequired?: number;
-  /** Ce que la Résistance à la Magie des cibles a déjà mis dans `sl` (`CastResult.resistance`). */
-  resistance?: number;
+/** Un Sort lancé sur ses `cibles` : de son résultat, ce que `sousLaResistance` et `sousLeNi` en jugent, et le modificateur de
+ *  Résistance à la Magie du Talent dans leur zone (`zoneTalentSpellDRMod`). LDB 46 l.24 ; LDB 85 l.302 ; LDB 10 l.1026 */
+export interface PorteeDuSort extends Pick<CastResult, 'cast' | 'sl' | 'niRequired' | 'resistance' | 'sansTest' | 'puissanceTotale'> {
   zoneTalentMod: number;
   cibles: readonly string[];
 }
+
+/** La portée du lancement `res` sur `cibles`. LDB 10 l.1026 */
+export const porteeDuLancement = ({ cast, sl, niRequired, resistance, sansTest, puissanceTotale }: CastResult, cibles: readonly Combatant[], cat: Catalogue): PorteeDuSort =>
+  ({ cast, sl, niRequired, resistance, sansTest, puissanceTotale, zoneTalentMod: zoneTalentSpellDRMod(cibles, cat), cibles: cibles.map((t) => t.id) });
 
 /** Le modificateur de Résistance à la Magie du Talent que `target` oppose au Sort `p` : celui de la zone pour une cible du
  *  lancement, le sien sinon. LDB 10 l.1026 */
