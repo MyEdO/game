@@ -27,4 +27,8 @@ Il est à l’aise sur un bateau, et il sait passer sans se faire voir.` },
     desc: `Elle a juré de mourir au combat, face à un adversaire assez grand. On lui a parlé de lézards hauts comme des maisons.
 
 Elle frappe plus fort que tout le monde, et elle ne recule pas.` },
+  { id: 'irmgard', nom: 'Irmgard Thoss', sexe: 'F', espece: 'humains-reiklander', carriere: 'pretre-5e',
+    desc: `Elle a passé dix ans dans un temple du Reikland, à balayer et à prier. Le jour où l’on a demandé qui voulait partir en Lustrie, elle a levé la main la première.
+
+Son dieu l’écoute, parfois. Elle sait parler aux gens, et surtout les écouter.` },
 ];

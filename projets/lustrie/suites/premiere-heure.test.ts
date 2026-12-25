@@ -10,6 +10,8 @@ import type { Jeu } from '../../../src/hote/elements';
 import { entreeDe, flowFromEffects, intentionDuClicDExploration, paquetDuJeu, porteursEnVue } from '../../../src/noyau';
 import { echoppesDuLieu, servicesDuLieu } from '../../../src/noyau/lieuFlow';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
+import { bourseOf } from '../../../src/engine/bourse';
+import { toBrass } from '../../../src/engine/money';
 import { poserLesDes, rendreLesDes } from '../../../src/engine/desDesTests.testkit';
 import { validateScene } from '../../../src/noyau/validateScene';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
@@ -371,6 +373,41 @@ describe('la première heure à Skeggi', () => {
   });
 
   type Pas = readonly [scene: string, dialogue: string, ...reponses: string[]];
+
+  /** « La mission » : ce que Klara obtient, comment Gudda rend la chapelle, puis ce qui en reste : l'argent de Klara en couronnes, les cochons. */
+  const [QUARTIER, GUTTER, CHAPELLE] = ['skeggi-quartier-des-etrangers', 'skeggi-blood-gutter', 'la-chapelle'];
+  it.each([
+    ['dite morte, un hangar payé', {}, [[GUTTER, 'klara', 'r1', 'r1', 'r1'], [CHAPELLE, 'gudda', 'r1', 'r1']], 8 - 2, false],
+    ['de retour un jour par semaine, une prière pour Bolli', { charme: 1 }, [[GUTTER, 'klara', 'r1', 'r3', 'r1'], [CHAPELLE, 'gudda', 'r2', 'r1', 'r1']], 8, false],
+    ['qui refuse puis dénoncée, les cochons gardés', { charme: 100 }, [[GUTTER, 'klara', 'r1', 'r3', 'r1'], [GUTTER, 'klara', 'r2', 'r1'], [CHAPELLE, 'gudda', 'r2', 'r1'], [CHAPELLE, 'gudda', 'r4', 'r1']], 0, true],
+    ['dite morte, la bagarre gagnée', {}, [[GUTTER, 'klara', 'r1', 'r1', 'r1'], ['duel_de_la_chapelle'], ['gudda_battue'], [CHAPELLE, 'gudda', 'r1']], 8, false],
+    ['dite morte, la bagarre perdue', {}, [[GUTTER, 'klara', 'r1', 'r1', 'r1'], ['duel_de_la_chapelle'], [CHAPELLE, 'gudda', 'r1']], 8, true],
+  ] as const)('« La mission », Klara %s : la chapelle rouvre, et Silemon répond à qui vient de la part de Gudda', (_, des, pas, couronnes, cochons) => {
+    avec(PRETS.find((p) => p.carriere.startsWith('pretre'))!.id, (j, s) => {
+      const { flow, parler, repondre } = conteur(j, s, 'envie_riche', 'la-mission');
+      const buts = () => s().objectives.map((o) => o.id);
+      const bourse = () => toBrass(bourseOf(s().party[0]));
+      const avant = bourse();
+      expect(buts()).toContain('klara');
+      parler(QUARTIER, 'porteuse', 'r1', 'r1');
+      poserLesDes(des);
+      try {
+        for (const [ici, ...reste] of pas) {
+          if (reste.length) parler(ici, reste[0], ...reste.slice(1));
+          else flow({ type: 'setFlag', flag: ici });
+        }
+      } finally {
+        rendreLesDes();
+      }
+      repondre('r1');
+      expect(buts()).toContain('la-tour');
+      expect(buts()).not.toContain('la-chapelle');
+      expect(bourse() - avant).toBe(couronnes * 240);
+      expect(s().scene!.entities.some((e) => e.id === 'cochon-1'), 'les cochons').toBe(cochons);
+      parler('skeggi-kings-hill', 'silemon', 'r2', 'r1', 'r1');
+    });
+  });
+
   const CULTE: readonly Pas[] = [
     ['skeggi-tour-d-eriksson', 'sigrun', 'r1', 'r1', 'r1'],
     ['skeggi-kings-hill', 'silemon', 'r2', 'r1', 'r1'],

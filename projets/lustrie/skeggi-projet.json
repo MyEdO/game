@@ -887,6 +887,7 @@
        "kind": "effet",
        "effet": {
         "type": "ops",
+        "label": "Le capitaine",
         "on": "groupe",
         "ops": [
          {
@@ -980,6 +981,220 @@
            }
           ]
          }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "la-mission",
+    "titre": "La mission",
+    "sousTitre": {
+     "texte": "Votre temple vous envoie tenir sa chapelle"
+    },
+    "desc": "Votre temple a une chapelle à Skeggi, de l’autre côté du monde. Sœur Klara s’en occupe depuis deux ans. Elle écrivait tous les mois, et puis elle a arrêté. On vous envoie voir pourquoi, et prendre sa place s’il le faut.\n\nVous avez trouvé la chapelle. Il y a des cochons dedans.",
+    "when": {
+     "kind": "any",
+     "of": [
+      {
+       "kind": "career",
+       "id": "pretre"
+      },
+      {
+       "kind": "career",
+       "id": "pretre-5e"
+      },
+      {
+       "kind": "career",
+       "id": "pretre-guerrier"
+      },
+      {
+       "kind": "career",
+       "id": "pretre-guerrier-5e"
+      },
+      {
+       "kind": "career",
+       "id": "nonne"
+      },
+      {
+       "kind": "career",
+       "id": "nonne-5e"
+      },
+      {
+       "kind": "career",
+       "id": "repurgateur"
+      },
+      {
+       "kind": "career",
+       "id": "repurgateur-5e"
+      },
+      {
+       "kind": "career",
+       "id": "flagellant"
+      },
+      {
+       "kind": "career",
+       "id": "flagellant-5e"
+      },
+      {
+       "kind": "career",
+       "id": "frere-loup"
+      },
+      {
+       "kind": "career",
+       "id": "pretre-de-myrmidia"
+      },
+      {
+       "kind": "career",
+       "id": "pretre-marin-de-manann"
+      },
+      {
+       "kind": "career",
+       "id": "pretre-voleur"
+      },
+      {
+       "kind": "career",
+       "id": "pretre-joueur"
+      },
+      {
+       "kind": "career",
+       "id": "pretre-farceur"
+      },
+      {
+       "kind": "career",
+       "id": "pretre-liberateur"
+      },
+      {
+       "kind": "career",
+       "id": "pretre-rodeur"
+      },
+      {
+       "kind": "career",
+       "id": "pretre-de-handrich"
+      },
+      {
+       "kind": "career",
+       "id": "pretre-de-solkan"
+      },
+      {
+       "kind": "career",
+       "id": "pretre-de-rhya"
+      },
+      {
+       "kind": "career",
+       "id": "pretre-du-destin"
+      },
+      {
+       "kind": "career",
+       "id": "pretre-de-la-forge"
+      },
+      {
+       "kind": "career",
+       "id": "pretre-du-foyer"
+      }
+     ]
+    },
+    "refus": {
+     "texte": "Réservé aux gens d’un temple."
+    },
+    "lieu": {
+     "id": "quartier-des-etrangers"
+    },
+    "selonLePersonnage": [
+     {
+      "when": {
+       "kind": "any",
+       "of": [
+        {
+         "kind": "career",
+         "id": "repurgateur"
+        },
+        {
+         "kind": "career",
+         "id": "repurgateur-5e"
+        }
+       ]
+      },
+      "desc": "On vous a aussi donné une corde, au cas où Klara aurait changé de dieu."
+     },
+     {
+      "when": {
+       "kind": "any",
+       "of": [
+        {
+         "kind": "career",
+         "id": "pretre-guerrier"
+        },
+        {
+         "kind": "career",
+         "id": "pretre-guerrier-5e"
+        }
+       ]
+      },
+      "desc": "Vous savez vous battre. C’est pour ça qu’on vous envoie, vous."
+     },
+     {
+      "when": {
+       "kind": "any",
+       "of": [
+        {
+         "kind": "career",
+         "id": "nonne"
+        },
+        {
+         "kind": "career",
+         "id": "nonne-5e"
+        }
+       ]
+      },
+      "desc": "Vous avez connu Klara au couvent. Elle riait pendant les prières."
+     },
+     {
+      "when": {
+       "kind": "any",
+       "of": [
+        {
+         "kind": "career",
+         "id": "flagellant"
+        },
+        {
+         "kind": "career",
+         "id": "flagellant-5e"
+        }
+       ]
+      },
+      "desc": "Vous avez passé la traversée à genoux sur le pont. Les marins marchaient autour."
+     },
+     {
+      "when": {
+       "kind": "always"
+      },
+      "desc": "Vous n’avez jamais vu Klara, mais vous avez lu toutes ses lettres."
+     }
+    ],
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "setFlag",
+        "flag": "mission"
+       }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "setObjective",
+        "id": "klara",
+        "titre": "Retrouver sœur Klara",
+        "desc": "Elle s’occupait de la chapelle de votre temple. La porteuse d’eau travaille dans le quartier tous les jours : lui demander.",
+        "vers": {
+         "lieu": {
+          "id": "quartier-des-etrangers"
+         },
+         "qui": "porteuse"
         }
        }
       }
@@ -43816,6 +44031,21 @@
      }
     },
     {
+     "id": "enseigne-4",
+     "kind": "prop",
+     "decor": {
+      "id": "enseigne"
+     },
+     "pos": {
+      "x": 8,
+      "y": 14
+     },
+     "label": "La chapelle",
+     "etablissement": {
+      "id": "la-chapelle"
+     }
+    },
+    {
      "id": "cabane-sur-pilotis-1",
      "kind": "prop",
      "decor": {
@@ -44472,6 +44702,71 @@
          "label": "S’éloigner."
         }
        ]
+      },
+      {
+       "id": "mission",
+       "desc": "*Elle regarde votre tenue, et elle éclate de rire.*\n\n« Encore ! On en a déjà eu une, des comme vous. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Sœur Klara ? Où est-elle ? »",
+         "next": {
+          "id": "klara"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "klara",
+       "desc": "« Au Blood Gutter, chez Gríma, la bouchère. Elle porte un tablier, maintenant. Dites-lui qu’elle me doit six sous. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Merci. J’y vais. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "klara_localisee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "klara",
+             "titre": "Retrouver sœur Klara",
+             "desc": "Elle travaille au Blood Gutter, chez Gríma, la bouchère.",
+             "vers": {
+              "lieu": {
+               "id": "blood-gutter"
+              },
+              "qui": "klara"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "mission,!klara_localisee,!klara_decidee"
+       },
+       "noeud": {
+        "id": "mission"
+       }
       }
      ]
     },
@@ -44507,6 +44802,58 @@
          "label": "« Merci. »"
         }
        ]
+      },
+      {
+       "id": "mission",
+       "desc": "*Il vous prend par le bras et vous emmène un peu plus loin.*\n\n« Vous venez d’un temple. Alors je vous préviens. Ici, les Norses prient des dieux pour lesquels on brûle les gens, chez vous. Priez le vôtre, personne ne dira rien. Mais si vous leur dites qu’ils ont tort, ils voudront se battre. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Et si je gagne ? »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "interprete_averti"
+          }
+         },
+         "next": {
+          "id": "gagne"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Merci de me prévenir. »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "interprete_averti"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "gagne",
+       "desc": "« Alors ils vous écouteront. Ils aiment bien ceux qui gagnent. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Bon à savoir. »"
+        }
+       ]
+      }
+     ],
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "mission,!interprete_averti"
+       },
+       "noeud": {
+        "id": "mission"
+       }
       }
      ]
     }
@@ -45815,6 +46162,1348 @@
     {
      "x": 0,
      "y": 6,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "id": "la-chapelle",
+   "label": "La chapelle",
+   "dimensions": {
+    "w": 11,
+    "h": 9
+   },
+   "ambiance": "interieur",
+   "metresPerTile": 1,
+   "ambientLight": "auto",
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "vide",
+      "vide",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "vide",
+      "vide",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "vide",
+      "vide",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "vide",
+      "vide",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "vide",
+      "vide",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "vide",
+      "vide",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "autel-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-pierre"
+     },
+     "pos": {
+      "x": 5,
+      "y": 1
+     }
+    },
+    {
+     "id": "chandelier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 3,
+      "y": 1
+     }
+    },
+    {
+     "id": "chandelier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 7,
+      "y": 1
+     }
+    },
+    {
+     "id": "banc-d-eglise-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-d-eglise"
+     },
+     "pos": {
+      "x": 3,
+      "y": 5
+     }
+    },
+    {
+     "id": "banc-d-eglise-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-d-eglise"
+     },
+     "pos": {
+      "x": 7,
+      "y": 4
+     }
+    },
+    {
+     "id": "banc-d-eglise-3",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-d-eglise"
+     },
+     "pos": {
+      "x": 3,
+      "y": 7
+     }
+    },
+    {
+     "id": "tas-foin-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-foin"
+     },
+     "pos": {
+      "x": 1,
+      "y": 1
+     }
+    },
+    {
+     "id": "auge-1",
+     "kind": "prop",
+     "decor": {
+      "id": "auge"
+     },
+     "pos": {
+      "x": 9,
+      "y": 4
+     }
+    },
+    {
+     "id": "cochon-1",
+     "kind": "personnage",
+     "pos": {
+      "x": 4,
+      "y": 4
+     },
+     "label": "Cochon",
+     "facing": "N",
+     "creature": {
+      "id": "cochon"
+     }
+    },
+    {
+     "id": "cochon-2",
+     "kind": "personnage",
+     "pos": {
+      "x": 6,
+      "y": 5
+     },
+     "label": "Cochon",
+     "facing": "E",
+     "creature": {
+      "id": "cochon"
+     }
+    },
+    {
+     "id": "cochon-3",
+     "kind": "personnage",
+     "pos": {
+      "x": 2,
+      "y": 6
+     },
+     "label": "Cochon",
+     "facing": "S",
+     "creature": {
+      "id": "cochon"
+     }
+    },
+    {
+     "id": "cochon-4",
+     "kind": "personnage",
+     "pos": {
+      "x": 8,
+      "y": 3
+     },
+     "label": "Cochon",
+     "facing": "O",
+     "creature": {
+      "id": "cochon"
+     }
+    },
+    {
+     "id": "cochon-5",
+     "kind": "personnage",
+     "pos": {
+      "x": 9,
+      "y": 6
+     },
+     "label": "Cochon",
+     "facing": "N",
+     "creature": {
+      "id": "cochon"
+     }
+    },
+    {
+     "id": "cochon-6",
+     "kind": "personnage",
+     "pos": {
+      "x": 2,
+      "y": 3
+     },
+     "label": "Cochon",
+     "facing": "E",
+     "creature": {
+      "id": "cochon"
+     }
+    },
+    {
+     "id": "cochon-7",
+     "kind": "personnage",
+     "pos": {
+      "x": 5,
+      "y": 6
+     },
+     "label": "Cochon",
+     "facing": "S",
+     "creature": {
+      "id": "cochon"
+     }
+    },
+    {
+     "id": "cochon-8",
+     "kind": "personnage",
+     "pos": {
+      "x": 7,
+      "y": 7
+     },
+     "label": "Cochon",
+     "facing": "O",
+     "creature": {
+      "id": "cochon"
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 6,
+      "y": 7
+     }
+    },
+    {
+     "id": "gudda",
+     "kind": "personnage",
+     "pos": {
+      "x": 5,
+      "y": 3
+     },
+     "label": "Gudda, porchère",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "serviteur-5e": 2
+     },
+     "appearance": {
+      "species": "humains-skaeling-norse",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ocre"
+       },
+       "vet2": {
+        "id": "tissu-brun"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "gudda"
+     }
+    }
+   ],
+   "dialogues": [
+    {
+     "id": "gudda",
+     "start": {
+      "id": "accueil"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "chapelle_rouverte"
+       },
+       "noeud": {
+        "id": "office"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "gudda_battue"
+       },
+       "noeud": {
+        "id": "battue"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "duel_de_la_chapelle"
+       },
+       "noeud": {
+        "id": "perdu"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "mission,klara_decidee"
+       },
+       "noeud": {
+        "id": "rendre"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "mission"
+       },
+       "noeud": {
+        "id": "mission"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "*Des cochons dorment entre les bancs d’une chapelle. Une grande femme leur donne à manger.*\n\n« C’est à moi, les bêtes. On touche pas. »",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "mission",
+       "desc": "*Une grande femme donne à manger à ses cochons, entre les bancs. Elle regarde votre tenue.*\n\n« Tu viens d’un temple, toi. Comme Klara. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Où est-elle ? »",
+         "when": {
+          "kind": "flag",
+          "expr": "!klara_localisee"
+         },
+         "next": {
+          "id": "ou"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "ou",
+       "desc": "« Au Blood Gutter, chez Gríma, la bouchère. La maison était vide, alors j’ai mis mes bêtes. Au moins, ici, il pleut pas. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Merci. J’y vais. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "klara_localisee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "klara",
+             "titre": "Retrouver sœur Klara",
+             "desc": "Elle travaille au Blood Gutter, chez Gríma, la bouchère.",
+             "vers": {
+              "lieu": {
+               "id": "blood-gutter"
+              },
+              "qui": "klara"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "id": "rendre",
+       "desc": "*Gudda est assise sur un banc, un petit cochon sur les genoux.*\n\n« Klara m’a dit que t’allais venir. La maison est à ton temple, je sais. Mais j’ai huit bêtes, et dehors on me les vole. Alors, on fait comment ? »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Je vous paie un hangar. »",
+         "note": "Les cochons s’en vont",
+         "prix": {
+          "montant": {
+           "brass": 480
+          },
+          "payeur": "groupe"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-1"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-2"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-3"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-4"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-5"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-6"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-7"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-8"
+             },
+             "remove": true
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "payee"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Laissez-moi vous dire à quoi sert cet endroit. »",
+         "note": "Raté : elle ne vous écoutera plus",
+         "when": {
+          "kind": "flag",
+          "expr": "!gudda_sourde"
+         },
+         "flow": {
+          "kind": "test",
+          "test": {
+           "skill": {
+            "id": "charme"
+           },
+           "difficulty": "intermediaire",
+           "stake": {
+            "authored": "Donner envie à Gudda de rendre la chapelle ; raté, elle ne vous écoutera plus."
+           }
+          },
+          "reussite": {
+           "kind": "effet",
+           "effet": {
+            "type": "startDialogue",
+            "dialogue": {
+             "id": "gudda-ecoute"
+            },
+            "speakerId": {
+             "id": "gudda"
+            }
+           }
+          },
+          "echec": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "gudda_sourde"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "gudda-rit"
+              },
+              "speakerId": {
+               "id": "gudda"
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "id": "r3",
+         "label": "« On se bat. Si je gagne, vos bêtes sortent. »",
+         "note": "Une bagarre jusqu’au premier sang",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "duel_de_la_chapelle"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "startCombat",
+             "encounter": {
+              "id": "duel-de-la-chapelle"
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "r4",
+         "label": "« Restez. Et les cochons aussi. »",
+         "note": "Les cochons restent dans la chapelle",
+         "next": {
+          "id": "restent"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "« Je reviens. »"
+        }
+       ]
+      },
+      {
+       "id": "payee",
+       "desc": "*Elle compte les pièces, puis elle siffle. Les huit cochons sortent derrière elle. Elle revient toute seule.*\n\n« C’est vide, sans eux. »\n\n*Elle regarde l’autel.*\n\n« Il fait quoi, ton dieu ? »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Asseyez-vous. »",
+         "next": {
+          "id": "question"
+         }
+        }
+       ]
+      },
+      {
+       "id": "battue",
+       "desc": "*Elle est assise par terre et elle se tient le nez. Elle a l’air contente.*\n\n« Tu pries et tu cognes. Ça, je comprends. »\n\n*Elle siffle, et les cochons sortent.*",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "L’aider à se relever.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-1"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-2"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-3"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-4"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-5"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-6"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-7"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-8"
+             },
+             "remove": true
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "question"
+         }
+        }
+       ]
+      },
+      {
+       "id": "perdu",
+       "desc": "*Elle vous relève d’une seule main.*\n\n« Tu te bats mal. Mais tu l’as fait pour ton dieu, et ça, ça me plaît. Les bêtes restent. Je reste aussi, et je t’écoute. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Asseyez-vous. »",
+         "next": {
+          "id": "question"
+         }
+        }
+       ]
+      },
+      {
+       "id": "restent",
+       "desc": "*Elle vous regarde longtemps.*\n\n« Avec les cochons ? »\n\n*Elle réfléchit encore.*\n\n« D’accord. Mais je chante pas. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Asseyez-vous. »",
+         "next": {
+          "id": "question"
+         }
+        }
+       ]
+      },
+      {
+       "id": "question",
+       "desc": "« J’ai une question. La nuit, je ramène des bêtes par King’s Hill. Je vois des gens avec des capuches qui montent au palais. Ils vont prier, et ils se cachent. Ici, tout le monde prie dans la rue. Pourquoi eux, ils se cachent ? »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Je vais essayer de le savoir. »",
+         "note": "La chapelle est ouverte. Silemon dort au bas de King’s Hill : il a peut-être vu ces gens",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "capuches_dites"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "chapelle_rouverte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "la-chapelle"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "la-tour",
+             "titre": "Aller à la tour d’Eriksson",
+             "desc": "C’est là que s’affichent les offres de travail. La coutume veut aussi que chaque nouveau venu pose une pierre sur le tas.",
+             "vers": {
+              "lieu": {
+               "id": "tour-d-eriksson"
+              },
+              "qui": "sigrun"
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Ça les regarde. »",
+         "note": "La chapelle est ouverte",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "chapelle_rouverte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "la-chapelle"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "la-tour",
+             "titre": "Aller à la tour d’Eriksson",
+             "desc": "C’est là que s’affichent les offres de travail. La coutume veut aussi que chaque nouveau venu pose une pierre sur le tas.",
+             "vers": {
+              "lieu": {
+               "id": "tour-d-eriksson"
+              },
+              "qui": "sigrun"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "id": "office",
+       "desc": "*Gudda est assise au premier rang.*\n\n« J’ai amené ma cousine, l’autre jour. Elle a ronflé. Mais elle veut revenir. »",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "gudda-ecoute",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Vous parlez longtemps. Elle ne vous coupe pas. Un cochon s’endort sur votre pied.*\n\n« Mon mari est mort dans la jungle, l’an dernier. Personne n’a rien dit pour lui. Toi, tu dirais quelque chose ? »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Oui. Comment s’appelait-il ? »",
+         "next": {
+          "id": "nom"
+         }
+        }
+       ]
+      },
+      {
+       "id": "nom",
+       "desc": "« Bolli. »\n\n*Elle se lève et elle siffle. Les cochons sortent.*\n\n« Vas-y. J’écoute. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "Dire une prière pour Bolli.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-1"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-2"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-3"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-4"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-5"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-6"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-7"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "cochon-8"
+             },
+             "remove": true
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "question"
+         }
+        }
+       ]
+      },
+      {
+       "id": "question",
+       "desc": "« J’ai une question. La nuit, je ramène des bêtes par King’s Hill. Je vois des gens avec des capuches qui montent au palais. Ils vont prier, et ils se cachent. Ici, tout le monde prie dans la rue. Pourquoi eux, ils se cachent ? »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Je vais essayer de le savoir. »",
+         "note": "La chapelle est ouverte. Silemon dort au bas de King’s Hill : il a peut-être vu ces gens",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "capuches_dites"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "chapelle_rouverte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "la-chapelle"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "la-tour",
+             "titre": "Aller à la tour d’Eriksson",
+             "desc": "C’est là que s’affichent les offres de travail. La coutume veut aussi que chaque nouveau venu pose une pierre sur le tas.",
+             "vers": {
+              "lieu": {
+               "id": "tour-d-eriksson"
+              },
+              "qui": "sigrun"
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Ça les regarde. »",
+         "note": "La chapelle est ouverte",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "chapelle_rouverte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "la-chapelle"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "la-tour",
+             "titre": "Aller à la tour d’Eriksson",
+             "desc": "C’est là que s’affichent les offres de travail. La coutume veut aussi que chaque nouveau venu pose une pierre sur le tas.",
+             "vers": {
+              "lieu": {
+               "id": "tour-d-eriksson"
+              },
+              "qui": "sigrun"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "gudda-rit",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« C’est joli. Mais mes bêtes, elles dorment où ? »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Laissez-moi réfléchir. »"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "duel-de-la-chapelle",
+     "members": [
+      {
+       "entityId": {
+        "id": "gudda"
+       }
+      }
+     ],
+     "victoryCondition": {
+      "type": "firstBlood"
+     },
+     "onVictory": {
+      "kind": "effet",
+      "effet": {
+       "type": "setFlag",
+       "flag": "gudda_battue"
+      }
+     }
+    }
+   ],
+   "flags": {},
+   "reliefDefaults": {
+    "cliff": {
+     "id": "pieux"
+    },
+    "ramp": {
+     "id": "pieux"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "desc": "La chapelle que le temple entretient à Skeggi. Des cochons y dorment.",
+   "walls": [
+    {
+     "x": 1,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 2,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois",
+     "window": true
+    },
+    {
+     "x": 3,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 4,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 5,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 7,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 8,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois",
+     "window": true
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-en-bois",
+     "window": true
+    },
+    {
+     "x": 0,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-bois",
+     "window": true
+    },
+    {
+     "x": 0,
+     "y": 7,
      "side": "E",
      "appearance": "mur-en-bois"
     }
@@ -55157,6 +56846,10 @@
            {
             "kind": "flag",
             "expr": "projet_choisi,envie_nom"
+           },
+           {
+            "kind": "flag",
+            "expr": "capuches_dites"
            }
           ]
          },
@@ -55523,6 +57216,10 @@
            {
             "kind": "flag",
             "expr": "projet_choisi,envie_nom"
+           },
+           {
+            "kind": "flag",
+            "expr": "capuches_dites"
            }
           ]
          },
@@ -62435,6 +64132,37 @@
      "dialogueId": {
       "id": "gamin-aux-seaux"
      }
+    },
+    {
+     "id": "klara",
+     "kind": "personnage",
+     "pos": {
+      "x": 13,
+      "y": 11
+     },
+     "label": "Klara",
+     "facing": "E",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "serviteur-5e": 1
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ecru"
+       },
+       "vet2": {
+        "id": "tissu-vieux-rose"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "klara"
+     }
     }
    ],
    "dialogues": [
@@ -62561,6 +64289,17 @@
          }
         },
         {
+         "id": "r4",
+         "label": "« Klara travaille pour vous ? »",
+         "when": {
+          "kind": "flag",
+          "expr": "mission"
+         },
+         "next": {
+          "id": "klara"
+         }
+        },
+        {
          "id": "r9",
          "label": "S’éloigner."
         }
@@ -62635,6 +64374,16 @@
       {
        "id": "autre",
        "desc": "*Elle s’arrête de frotter.*\n\n« Pourquoi vous me demandez ça ? »\n\n*Elle hésite.*\n\n« Un homme bien habillé est venu, le mois dernier. Il voulait me faire livrer des corps, la nuit. Je l’ai mis dehors. Mais je crois que quelqu’un d’autre, dans la rue, a dit oui. »",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "klara",
+       "desc": "« Avec moi. »\n\n*Elle pose la main sur son hachoir.*\n\n« Vous n’êtes pas là pour me la reprendre, au moins ? »",
        "choices": [
         {
          "id": "r9",
@@ -62751,6 +64500,533 @@
            "flag": "balance_soupconnee"
           }
          }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "klara",
+     "start": {
+      "id": "accueil"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "klara_revient"
+       },
+       "noeud": {
+        "id": "revient"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "klara_morte"
+       },
+       "noeud": {
+        "id": "morte-apres"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "klara_denoncee"
+       },
+       "noeud": {
+        "id": "denoncee"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "mission,klara_refuse"
+       },
+       "noeud": {
+        "id": "refuse"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "mission"
+       },
+       "noeud": {
+        "id": "mission"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "*Une femme en tablier frotte un jambon avec du sel.*\n\n« Il ne sera bon que dans un mois. Revenez dans un mois. »",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "mission",
+       "desc": "*Une femme en tablier frotte un jambon avec du sel. Elle vous voit, et elle s’arrête.*\n\n« C’est le temple qui vous envoie. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Vous n’écrivez plus, sœur Klara. »",
+         "next": {
+          "id": "pourquoi"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "pourquoi",
+       "desc": "« J’ai ouvert la chapelle tous les jours pendant deux ans. Il venait un vieux marin, pour le vin. Et puis j’ai eu la fièvre. J’ai failli mourir. Gríma m’a soignée, et je suis restée chez elle. »\n\n*Elle s’essuie les mains.*\n\n« Je suis bien ici. Je ne veux pas rentrer. Écrivez-leur que je suis morte, s’il vous plaît. Il me reste l’argent de la chapelle. Prenez-le. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« D’accord. Je leur écrirai que vous êtes morte. »",
+         "note": "Vous recevez l’argent de la chapelle, huit couronnes",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "klara_morte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 1920
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "klara_decidee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "klara"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "la-chapelle",
+             "titre": "Rouvrir la chapelle",
+             "desc": "Une porchère y a mis ses cochons. Entrer dans la chapelle, au quartier des Étrangers, et s’arranger avec elle.",
+             "vers": {
+              "lieu": {
+               "id": "quartier-des-etrangers"
+              },
+              "qui": "gudda"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "morte"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Je leur dirai la vérité. »",
+         "note": "Elle gardera l’argent, pour partir si on vient la chercher",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "klara_denoncee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "klara_decidee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "klara"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "la-chapelle",
+             "titre": "Rouvrir la chapelle",
+             "desc": "Une porchère y a mis ses cochons. Entrer dans la chapelle, au quartier des Étrangers, et s’arranger avec elle.",
+             "vers": {
+              "lieu": {
+               "id": "quartier-des-etrangers"
+              },
+              "qui": "gudda"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "verite"
+         }
+        },
+        {
+         "id": "r3",
+         "label": "« Venez m’aider, un jour par semaine. »",
+         "note": "Raté : elle ne vous aidera pas",
+         "flow": {
+          "kind": "test",
+          "test": {
+           "skill": {
+            "id": "charme"
+           },
+           "difficulty": "intermediaire",
+           "stake": {
+            "authored": "Convaincre Klara de revenir un jour par semaine ; raté, elle ne vous aidera pas."
+           }
+          },
+          "reussite": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "klara_revient"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "klara_decidee"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "clearObjective",
+              "id": "klara"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setObjective",
+              "id": "la-chapelle",
+              "titre": "Rouvrir la chapelle",
+              "desc": "Une porchère y a mis ses cochons. Entrer dans la chapelle, au quartier des Étrangers, et s’arranger avec elle.",
+              "vers": {
+               "lieu": {
+                "id": "quartier-des-etrangers"
+               },
+               "qui": "gudda"
+              }
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "klara-oui"
+              },
+              "speakerId": {
+               "id": "klara"
+              }
+             }
+            }
+           ]
+          },
+          "echec": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "klara_refuse"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "klara-non"
+              },
+              "speakerId": {
+               "id": "klara"
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "id": "r9",
+         "label": "« Je vais réfléchir. »"
+        }
+       ]
+      },
+      {
+       "id": "refuse",
+       "desc": "« Alors, qu’est-ce que vous allez leur écrire ? »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Que vous êtes morte. »",
+         "note": "Vous recevez l’argent de la chapelle, huit couronnes",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "klara_morte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 1920
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "klara_decidee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "klara"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "la-chapelle",
+             "titre": "Rouvrir la chapelle",
+             "desc": "Une porchère y a mis ses cochons. Entrer dans la chapelle, au quartier des Étrangers, et s’arranger avec elle.",
+             "vers": {
+              "lieu": {
+               "id": "quartier-des-etrangers"
+              },
+              "qui": "gudda"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "morte"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« La vérité. »",
+         "note": "Elle gardera l’argent, pour partir si on vient la chercher",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "klara_denoncee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "klara_decidee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "klara"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "la-chapelle",
+             "titre": "Rouvrir la chapelle",
+             "desc": "Une porchère y a mis ses cochons. Entrer dans la chapelle, au quartier des Étrangers, et s’arranger avec elle.",
+             "vers": {
+              "lieu": {
+               "id": "quartier-des-etrangers"
+              },
+              "qui": "gudda"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "verite"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "« Je ne sais pas encore. »"
+        }
+       ]
+      },
+      {
+       "id": "morte",
+       "desc": "*Elle vous serre dans ses bras. Vous avez du sel partout.*\n\n« Merci. Voilà l’argent. Et pour la chapelle, il faudra voir Gudda. Elle y a mis ses cochons. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Portez-vous bien, Klara. »"
+        }
+       ]
+      },
+      {
+       "id": "verite",
+       "desc": "*Elle reprend son jambon.*\n\n« Alors je garde l’argent. S’ils envoient quelqu’un, il faudra que je parte. Pour la chapelle, voyez avec Gudda. Elle y a mis ses cochons. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "revient",
+       "desc": "« Je viens au prochain Festag, promis. Gríma dit qu’elle viendra voir, elle aussi. »",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "morte-apres",
+       "desc": "« Ne criez pas mon nom dans la rue. Je suis morte, vous vous rappelez ? »",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "denoncee",
+       "desc": "*Elle frotte son jambon et ne lève pas les yeux.*",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "klara-oui",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Elle regarde Gríma. Gríma hausse les épaules.*\n\n« Un jour par semaine, alors. Mais je garde mon tablier. Tenez, voilà l’argent de la chapelle. Et allez voir Gudda : elle y a mis ses cochons. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Merci, Klara. »",
+         "note": "Vous recevez huit couronnes",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "money",
+             "montant": {
+              "brass": 1920
+             },
+             "groupe": true
+            }
+           ]
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "klara-non",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« Non. Si je viens un jour, vous m’en demanderez deux. »\n\n*Elle reprend son jambon.*\n\n« Alors, qu’est-ce que vous allez leur écrire ? »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Laissez-moi y penser. »"
         }
        ]
       }
@@ -89077,6 +91353,16 @@
       "label": "Chez Doña Remedios",
       "scene": {
        "id": "chez-remedios"
+      }
+     },
+     {
+      "id": "la-chapelle",
+      "kind": {
+       "id": "demeure"
+      },
+      "label": "La chapelle",
+      "scene": {
+       "id": "la-chapelle"
       }
      }
     ],
