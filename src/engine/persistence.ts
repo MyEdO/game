@@ -149,6 +149,7 @@ export const REPORT_DE_COMBATTANT = {
   progression: PERSISTE, casesDeCarriere: PERSISTE,
   pos: rencontre(POSITION), initiative: rencontre('Initiative de la rencontre'),
   gainedAdvThisRound: rencontre(TOUR), perteDeFinDeRound: rencontre(TOUR), usedShieldReactionRound: rencontre(TOUR), chefDeGuerreRound: rencontre(TOUR), ripostesThisRound: rencontre(TOUR),
+  influencesDeRencontre: rencontre(REGLE, {}), // LDB 09 l.108, l.219
   defensiveStance: rencontre(TOUR), dualStrikeDefensePenalty: rencontre(TOUR), bouclierAFrappe: rencontre(TOUR), aiming: rencontre(TOUR), pointage: rencontre(TOUR),
   envWeather: rencontre(REGLE), // EDOC 8 l.82
   envPrecipitation: rencontre(REGLE), // MDG 13 l.185

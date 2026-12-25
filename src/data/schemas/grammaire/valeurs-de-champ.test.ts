@@ -86,6 +86,8 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 const NOMMES = [
+  // `combatSubstitute.gate` : ce qui ouvre une Compétence sociale à la place de la Compétence de combat. LDB 09 l.103, l.287
+  'peur|sensible',
   // `directionDePousseeSchema` : le cap que l'op `push` ne fixe pas. LDB 47 l.479 ; VDM 11 l.273-274 ; TOS 19 l.60
   'auChoix|auHasard|versLePlusProche|lanceur',
   // `gateDeZoneSchema` : ceux qu'une zone concerne. LDB 48 l.387-393 ; EDOC 13 l.325

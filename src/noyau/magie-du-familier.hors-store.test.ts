@@ -217,7 +217,7 @@ describe('la Compétence à la place d’une autre (VDM 13 l.469-485)', () => {
   it('Empreint de Shyish : la Focalisation sert d’Intimidation en défense contre qui il effraie (LDB 09 l.287)', () => {
     const c = porteur('empreint-de-shyish', 'mort');
     const effraye = { ...porteur('empreint-de-hysh', 'lumiere'), id: 'effraye', psychState: [{ type: 'peur', sourceId: c.id, cause: 'intimider' }] } as unknown as Combatant;
-    expect(combatSubstitute(c, effraye, 'defense', cat())).toEqual({ skillId: 'intimidation', value: 50 });
+    expect(combatSubstitute(c, effraye, 'defense', cat())).toContainEqual({ skillId: 'intimidation', gate: 'peur' });
     expect(substitutionJetee(c, 'intimidation', cat())).toMatchObject({ base: 50, label: 'Focalisation (Shyish)' });
   });
 

@@ -51,14 +51,16 @@ const doc = document(
     }).optional(),
     combatAdvantage: nommerChamps(z.strictObject({ cap: charKeySchema }), { cap: { label: 'Plafond' } }).nullable().optional(),
     /** `gate` : l'adversaire a Peur du porteur, celle que l'action `peurDeLAction` du porteur a causée quand elle est
-     *  nommée ; `leveSurEchec` : la défense perdue dans la Compétence lève, chez tous, la Peur que cette action du porteur
-     *  a causée. LDB 09 l.204-207, l.287 */
+     *  nommée, ou il est sensible à ses paroles (`sensibleAuCharme`) ; `joueLAction` : la défense dans la
+     *  Compétence joue cette action sur l'attaquant, du verdict du Test ; `leveSurEchec` : la défense perdue lève, chez tous,
+     *  la Peur que cette action du porteur a causée. LDB 09 l.103-108, l.204-207, l.287 */
     combatSubstitute: nommerChamps(z.strictObject({
       role: z.enum(['defense', 'attaque', 'lesDeux']),
-      gate: z.literal('peur'),
+      gate: enumNomme({ peur: 'A peur du porteur', sensible: 'Sensible à ses paroles' }),
       peurDeLAction: ref('action').optional(),
+      joueLAction: ref('action').optional(),
       leveSurEchec: ref('action').optional(),
-    }), { role: { label: 'Rôle' }, gate: { label: 'Condition d’accès' }, peurDeLAction: { label: 'Peur causée par l’action' }, leveSurEchec: { label: 'Peur levée sur un échec' } }).nullable().optional(),
+    }), { role: { label: 'Rôle' }, gate: { label: 'Condition d’accès' }, peurDeLAction: { label: 'Peur causée par l’action' }, joueLAction: { label: 'Action que joue la défense' }, leveSurEchec: { label: 'Peur levée sur un échec' } }).nullable().optional(),
     /** `capability` = une clé des capacités d'objet (`capabilities`, `schemas/defs/trappings.ts`). */
     tool: nommerChamps(z.strictObject({ capability: capaciteDObjetSchema, withoutMod: z.number() }), { capability: { label: 'Capacité' }, withoutMod: { label: 'Modificateur sans outil' } }).optional(),
     /** Compétence que compte la valeur d'un combattant (`valeurDuCombattant`). MyEdO/game#6609 */
@@ -95,7 +97,7 @@ const doc = document(
     },
     combatSubstitute: {
       label: 'Substitution sociale en combat',
-      hint: 'Compétence sociale substituable à une Compétence de combat contre une cible qui craint le porteur',
+      hint: 'Compétence sociale substituable à une Compétence de combat contre une cible qui craint le porteur, ou sensible à ses paroles',
     },
     tool: { label: 'Outil requis', hint: 'Capacité d’objet requise, avec pénalité si absente' },
     compteALaValeur: { label: 'Comptée dans la valeur', hint: 'Les Augmentations de la Compétence pèsent sur la valeur d’un combattant' },

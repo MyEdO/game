@@ -42,6 +42,7 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { t } from '../i18n';
 import { gameOpSchema, mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
 import { coupApplique, type AttackResult } from '../engine/combat';
+import { combatSubstitute } from '../engine/skillCombatApps';
 import type { Combatant } from '../engine/types';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { garanti } from '../lib/garanti';
@@ -98,6 +99,13 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(etape.meta).toMatchObject({ differeLaSuite: true, attaquesSubies: [op] });
     expect(banc.getState().serieSubie).toBeNull();
     expect(banc.getState().party[0]).toBe(H);
+  });
+
+  it('hors bataille, le Charme ne remplace pas la Parade (LDB 09 l.103-105)', () => {
+    const { banc, H } = serieOuverte();
+    const s = banc.getState();
+    expect(combatSubstitute(porteurParId(s, H.id)!, s.serieSubie!.assaillant, 'defense', s.catalogue), 'prémisse : l’assaillant y est sensible').toContainEqual({ skillId: 'charme', gate: 'sensible' });
+    expect(fenetreDeDefense(s)!.sociales).toEqual([]);
   });
 
   it('pose `serieSubie` au dé tombé : l’assaillant né du statbloc, `restantes` = le d10 posé, le héros sous sa forme de rencontre', () => {
