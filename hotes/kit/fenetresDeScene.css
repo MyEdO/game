@@ -66,7 +66,7 @@
     [data-theme-du-kit] .en-scene .preparer-le-depart .postes { gap: 12px; }
     /* ce que les étals d'ici n'ont pas : une ligne basse, sans dessin ni compte */
     [data-theme-du-kit] .en-scene .preparatif:has(.achat > :disabled) { grid-template-columns: minmax(0, 1fr) auto; padding: 3px 2px 3px 50px; border: 0; opacity: .6; }
-    [data-theme-du-kit] .en-scene .preparatif:has(.achat > :disabled) > :is(:first-child, .compte), [data-theme-du-kit] .en-scene .preparatif:has(.achat > :disabled) .sous-titre { display: none; }
+    [data-theme-du-kit] .en-scene .preparatif:has(.achat > :disabled) > :is([data-primitive="medaillon"], .compte), [data-theme-du-kit] .en-scene .preparatif:has(.achat > :disabled) .sous-titre { display: none; }
     [data-theme-du-kit] .en-scene .preparatif .achat > :disabled { min-height: 0; height: auto; padding: 0; background: none; box-shadow: none; border: 0; }
     /* le journal : ses fils à gauche, le récit de celui qui est choisi à droite, sans feuille */
     [data-theme-du-kit] .en-scene :is(#rail, #affaire) { background: none; box-shadow: none; }
