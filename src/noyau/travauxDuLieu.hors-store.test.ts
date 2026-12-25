@@ -37,6 +37,7 @@ import {
   tour,
 } from '../bancDeLaGarde.testkit';
 import { A, B, C, D, REGLAGE, jeu, jouerLesOps, ordonnerAuSiege, poserSous } from './tourDeCampagne.testkit';
+import { resoudreAuSiege } from '../tourAuSiege.testkit';
 
 sousLesFactionsDeTest();
 
@@ -172,7 +173,7 @@ describe('l’humeur des habitants (EERC 108)', () => {
       const vus = new Set<string>();
       for (let i = 0; i < 9; i++) {
         expect(ordonnerAuSiege(o, groupeDe(o), { verbe: 'tenir' }).issue).toBe('appliquee');
-        auSiege(o, 'resoudreLeTour');
+        resoudreAuSiege(o);
         draineCascade(() => {
           const s = o.partie.etat();
           for (const e of s.pendingCascade?.participants ?? []) if (e.kind === 'echeance-de-jauge') vus.add(`${e.meta?.lieu} ${e.meta?.facteurDeJauge}`);
@@ -189,7 +190,7 @@ describe('l’humeur des habitants (EERC 108)', () => {
     const o = enSaison(partie({ [D]: milice(20, garnison(30)) }, { sous, enceintes: [D] }), 'ete', sous,
       (depuis) => ({ [D]: { travaux: { [FAUBOURGS]: { journees: 0, equipe: { milice: [{ id: SOLDAT, nombre: 10 }] } } }, jauges: { [POPULARITE]: { score: 27, notes, depuis } } } }));
     fermer(o, () => {
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       expect(o.partie.etat().pendingCascade, 'aucun joueur ne commande le lieu : ses dés se jouent d’office').toBeNull();
       expect(popularite(o, D)!.score).toBeLessThan(26);
       expect([equipe(o, D, FAUBOURGS), auLieu(o, D, 'milice')]).toEqual([0, 30]);
