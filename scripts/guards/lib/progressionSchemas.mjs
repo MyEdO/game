@@ -17,8 +17,9 @@
 //
 // JOINTURE : par TITRE imprimé, dans le livre des NIVEAUX de la Carrière (celui qui imprime son Schéma),
 // sous son `label`, son `labelF`, la `quote` de son emplacement `alsoIn` dans ce livre, ou, si aucun schéma du
-// livre n'imprime ces noms, le titre de la section qu'adresse son `descRef` dans ce livre (`sectionDe`, le titre
-// imprimé d'une Carrière d'un livre VO au label FR). Les titres d'une table sont sa bannière, sa section, les sections du même chapitre au folio de la table, et la Carrière
+// livre n'imprime ces noms, le titre de la section qu'adresse son `descRef` dans ce livre, ou de la première qui
+// l'englobe, qu'un seul schéma imprime (`titreDeLaProse`, le titre imprimé d'une Carrière d'un livre VO au label FR ;
+// HEPG glisse un sous-titre d'espèce entre le nom de la Carrière et sa prose). Les titres d'une table sont sa bannière, sa section, les sections du même chapitre au folio de la table, et la Carrière
 // que nomme sa légende imprimée (`titresDeTable`), comparés à l'égalité après `normTitle` ; une table dont le folio
 // titre plusieurs Carrières revient à la seule que nomme sa légende (VDM `13` l.565, l.597) ; deux tables
 // qui réclament la même Carrière sont départagées par le titre imprimé, qui prime la légende. Le folio
@@ -178,13 +179,20 @@ export function schemasDuSource(lecteur = LECTEUR_DU_DISQUE) {
   return lu
 }
 
-/** Le titre de la section qu'adresse le `descRef` d'une Carrière dans le livre `book`, lu au `lecteur`, ou `undefined`.
- *  @param {any} career @param {string} book @param {Parameters<typeof chapitresDuLecteur>[1]} lecteur @returns {string | undefined} */
-function titreDeLaProse(career, book, lecteur) {
+/** Le titre qui nomme la prose du `descRef` d'une Carrière dans le livre `book`, lu au `lecteur` : de sa section vers
+ *  celles qui l'englobent, le premier que `schemasAuTitre` compte une seule fois ; à défaut celui de sa section, ou `undefined`.
+ *  @param {any} career @param {string} book @param {Parameters<typeof chapitresDuLecteur>[1]} lecteur
+ *  @param {(titre: string) => number} schemasAuTitre @returns {string | undefined} */
+function titreDeLaProse(career, book, lecteur, schemasAuTitre) {
   const ref = career.descRef
   if (ref?.book !== book) return undefined
   const chapitre = lecteur.lire(ref.book, ref.ch)
-  return chapitre ? sectionDe(chapitre, ref.parts[0])?.title : undefined
+  const section = chapitre && sectionDe(chapitre, ref.parts[0])
+  if (!chapitre || !section) return undefined
+  const lignee = [section]
+  for (let i = chapitre.sections.indexOf(section) - 1; i >= 0; i--)
+    if (chapitre.sections[i].level < /** @type {typeof section} */ (lignee.at(-1)).level) lignee.push(chapitre.sections[i])
+  return (lignee.find((s) => schemasAuTitre(s.title) === 1) ?? section).title
 }
 
 /**
@@ -208,8 +216,10 @@ export function auditProgressionSchemas(sources = {}) {
   const livreDesNiveaux = new Map()
   for (const l of levels) if (l.source?.book) livreDesNiveaux.set(l.career.id, l.source.book)
 
-  /** Les titres et légendes que les schémas impriment, par livre. */
-  const titresImprimes = new Set(schemas.flatMap((s) => [...s.titres, ...s.legendes].map((t) => `${s.book}::${normTitle(t)}`)))
+  /** @type {Map<string, number>} schémas qui impriment chaque titre ou légende, par livre */
+  const titresImprimes = new Map()
+  for (const s of schemas)
+    for (const k of new Set([...s.titres, ...s.legendes].map((t) => `${s.book}::${normTitle(t)}`))) titresImprimes.set(k, (titresImprimes.get(k) ?? 0) + 1)
 
   /** @type {Map<string, any[]>} carrières par livre, indexées par titre normalisé */
   const byBookTitle = new Map()
@@ -230,7 +240,7 @@ export function auditProgressionSchemas(sources = {}) {
     // La prose peut suivre le titre d'un NIVEAU, que d'autres Carrières impriment aussi (AA `03` l.187) : sa section
     // ne nomme la Carrière que si aucun schéma du livre n'imprime ses noms.
     const imprimee = labels.some((l) => titresImprimes.has(`${book}::${normTitle(l)}`))
-    const prose = imprimee ? undefined : titreDeLaProse(c, book, lecteur)
+    const prose = imprimee ? undefined : titreDeLaProse(c, book, lecteur, (t) => titresImprimes.get(`${book}::${normTitle(t)}`) ?? 0)
     for (const label of prose === undefined ? labels : [...labels, prose]) {
       const key = `${book}::${normTitle(label)}`
       const bucket = byBookTitle.get(key) ?? []

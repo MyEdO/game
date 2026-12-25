@@ -49,6 +49,7 @@ import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
 import { hasSkillAdvance, meilleurTestDe, membreAuTest, testValue, possesses, peutTenter, type TestDesigne } from '../engine/skills';
 import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend, effetActif } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
+import { tetesDe } from '../engine/tetesMultiples';
 import { isBestial, maneuverPaidByMovement } from '../engine/traits/dispatch';
 import { sourceCombattant, vise } from '../engine/psychology';
 import { PSY } from '../engine/psych/registry';
@@ -82,7 +83,7 @@ import type { BuiltCascadeStep } from './stepBrand';
 import { garanti } from '../lib/garanti';
 import { designeGaranti } from './ligneDeJet';
 import { defenseSurfaced } from './netOwnership';
-import { inBattleId } from './monde/combatants';
+import { corpsDuCouple, inBattleId } from './monde/combatants';
 import { sourcesEnVue } from './monde/porteurs';
 import { chefDe, membresDe } from './deroute';
 import { touchActors } from './combatOrParty';
@@ -208,7 +209,7 @@ function applyManeuverEffects(get: Get, set: SetFn, attacker: Combatant, touche:
   const empetre = stacks(tgt, COND.empetre, cat);
   const avant = { pb: tgt.wounds.current, empetre };
   const porteurs = comptePorteursDeSuite(get());
-  const lines = applyTriggeredEffects(get, attacker, effetsDeLaTouche(def, cat), 'onHit', { victim: tgt, margin, indice, set, attackKind: def.kind, location: def.localisationDuCritique });
+  const lines = applyTriggeredEffects(get, attacker, effetsDeLaTouche(def, cat), 'onHit', { victim: tgt, margin, indice, set, attackKind: def.kind, location: def.localisationDuCritique ?? 'corps' });
   if (comptePorteursDeSuite(get()) > porteurs) {
     confierLaSuite(set, [{ verbe: 'acheverLaManoeuvre', touche, avant }]);
     return lines;
@@ -236,7 +237,7 @@ function acheverLaManoeuvre(
   const accordent = effetsDeLaTouche(def, cat).filter((e) => flowHasFreeAttack(e.flow));
   if (!accordent.length) return lines;
   enfilerAuJournal(get, set, lines, tgt.id);
-  return applyTriggeredEffects(get, attacker, accordent, 'onHit', { victim: tgt, margin, indice, set, attackKind: def.kind, frappes });
+  return applyTriggeredEffects(get, attacker, accordent, 'onHit', { victim: tgt, margin, indice, set, location: 'corps', attackKind: def.kind, frappes });
 }
 
 /** La clé d'imputation (`freeAttacksThisRound`) des frappes qu'accorde la manœuvre `def`. */
@@ -274,10 +275,21 @@ export function cibleDEcartDeTaille(scene: Scene | null, battle: BattleState, c:
   );
 }
 
+/** Les manœuvres qui se partagent les Attaques gratuites des têtes de `c`, quand `def` en est une. TOS 15 l.251 ; CRB 115 l.154 */
+function manoeuvresDesTetes(c: Combatant, def: Pick<ManeuverDef, 'id'>, cat: Catalogue): string[] | undefined {
+  const ids = tetesDe({ traits: traitsPortes(c, cat) }, cat)?.regle.manoeuvres;
+  return ids?.includes(def.id) ? ids : undefined;
+}
+
+/** Les Attaques gratuites que `c` a jouées ce tour par les manœuvres `ids`. */
+const gratuitesJouees = (c: Combatant, ids: readonly string[]): number => ids.reduce((n, id) => n + (c.freeAttacksThisTurn?.[id] ?? 0), 0);
+
 /** PRIX de l'attaque `def` pour `c`, en Avantage et en Mouvement — SOURCE UNIQUE lue par `availableAttacks` (option du
  *  héros, débitée au commit) et par l'IA (`aiCreatureFreeAttacks`). LDB 85 l.387 ; LDB 85 l.314 ; CRB 115 l.374 */
 export function freeAttackCost(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): { advantage: number; movement: boolean } {
-  return maneuverPaidByMovement(traitsPortes(c, cat), def.id, cat) && battle.movementUsed === 0 ? { advantage: 0, movement: true } : { advantage: def.coutEnAvantage, movement: !!def.mouvement };
+  if (maneuverPaidByMovement(traitsPortes(c, cat), def.id, cat) && battle.movementUsed === 0) return { advantage: 0, movement: true };
+  const freres = manoeuvresDesTetes(c, def, cat);
+  return { advantage: freres && gratuitesJouees(c, freres) > 0 ? 0 : def.coutEnAvantage, movement: !!def.mouvement };
 }
 
 /** L'Avantage que débite `def` jouée par `c` dans `battle` : tout l'Avantage dépensable en mode `tout`, son prix sinon ;
@@ -305,6 +317,7 @@ export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: 
     return { motif: 'manoeuvreFermee', manoeuvre: dataLabel(def.label), condition: def.ouverte };
   const delai = suspensionDe(c, sourceDeLaManoeuvre(def))?.duration;
   if (delai?.scale === 'clock') return { motif: 'manoeuvreEnDelai', manoeuvre: dataLabel(def.label), minute: delai.until };
+  if (def.ciblage === 'surLeTrajet' && !battle.trajetDuTour?.length) return { motif: 'sansCandidatDuContexte' };
   return def.mouvement ? refusSansMouvementIntact(scene, battle, c, cat) : null;
 }
 
@@ -317,7 +330,7 @@ const toutesLesBranches = (n: NoeudABranches): BrancheOuverte[] =>
  *  avec objet, ou l'une vise des adversaires (`pourChaque`) : aucune sans objet (`opSansObjet`), la Cible de chaque pose psychologique ayant un membre en action. Prédicat UNIQUE de l'offre, du verbe et, par l'offre, de l'IA. LDB 21 l.39 ; LDB 85 l.282 */
 export function manoeuvreSurSoiJouable(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (avantageDebite(battle, c, def) == null) return false;
-  if (def.activation === 'free' && def.coutEnAvantage === 0 && gratuitesRestantes(c, { def }) === 0) return false; // LDB 85 l.237
+  if (def.activation === 'free' && def.coutEnAvantage === 0 && gratuitesRestantes(c, { def }, cat) === 0) return false; // LDB 85 l.237
   const aObjet = (o: GameOp): boolean => !opSansObjet(c, o, { catalogue: cat })
     && (o.op !== 'beginPsych' || o.cible === undefined || battle.combatants.some((f) => !isOutOfAction(f, cat) && vise(cibleDeRef(o.cible!), sourceCombattant(f), 'appartenance', c, cat)));
   const flow: Flow = { kind: 'sequence', etapes: maneuverEffects(def).map((e) => e.flow) };
@@ -333,16 +346,20 @@ export function manoeuvreSurSoiJouable(battle: BattleState, c: Combatant, def: M
 export const plafondParTour = (a: Pick<CreatureAttack, 'perTentacle' | 'count'>): number => (a.perTentacle ? (a.count ?? 1) : 1);
 
 /** Gratuites de la manœuvre d'`a` qu'il RESTE à `c` ce tour : `plafondParTour(a)` moins le compteur partagé
- *  `freeAttacksThisTurn`, à l'id de la manœuvre. */
-export const gratuitesRestantes = (c: Combatant, a: Pick<CreatureAttack, 'def' | 'perTentacle' | 'count'>): number =>
-  Math.max(0, plafondParTour(a) - (c.freeAttacksThisTurn?.[a.def.id] ?? 0));
+ *  `freeAttacksThisTurn`, à l'id de la manœuvre ; celles des têtes se partagent leur nombre. TOS 15 l.251 ; CRB 115 l.154 */
+export const gratuitesRestantes = (c: Combatant, a: Pick<CreatureAttack, 'def' | 'perTentacle' | 'count'>, cat: Catalogue = catalogueDuProcessus()): number => {
+  const freres = manoeuvresDesTetes(c, a.def, cat);
+  return freres
+    ? Math.max(0, tetesDe({ traits: traitsPortes(c, cat) }, cat)!.tetes - gratuitesJouees(c, freres))
+    : Math.max(0, plafondParTour(a) - gratuitesJouees(c, [a.def.id]));
+};
 
 /** L'attaque de Tentacule par laquelle `c` tient `foe` en Empoignade, quand il lui en reste une gratuite et son prix :
  *  elle résout l'Empoignade au lieu de l'Action. LDB 85 l.405 */
 export function gratuiteDeLaPrise(scene: Scene | null, battle: BattleState, c: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): CreatureAttack | undefined {
   if (membreDeLaPrise(c, foe) !== 'tentacules') return undefined;
   const a = attaquesNaturelles(traitsPortes(c, cat), cat).find((x) => x.kind === 'tentacules');
-  if (!a || refusDeLaManoeuvre(scene, battle, c, a.def, cat) || gratuitesRestantes(c, a) === 0) return undefined;
+  if (!a || refusDeLaManoeuvre(scene, battle, c, a.def, cat) || gratuitesRestantes(c, a, cat) === 0) return undefined;
   const prix = freeAttackCost(battle, c, a.def, cat).advantage;
   return attaquePayable(battle, c, prix, cat) ? a : undefined;
 }
@@ -483,7 +500,7 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
     const minAdv = a.modeDAvantage === 'variable' ? 1 : prix;
     if (a.trigger === 'free' ? !attaquePayable(battle, active, minAdv, cat) : spendableAdvantage(battle, active) < minAdv) continue; // CRB 037 l.21
     if (a.trigger === 'action' && !actionDispo) continue;
-    if (a.trigger !== 'action' && gratuitesRestantes(active, a) === 0) continue; // LDB 85 l.237 ; LDB 85 l.405 ; LDB 85 l.83
+    if (a.trigger !== 'action' && gratuitesRestantes(active, a, cat) === 0) continue; // LDB 85 l.237 ; LDB 85 l.405 ; LDB 85 l.83
     const melee = MELEE_MANEUVER_KINDS.includes(a.kind);
     // LDB 85 l.405 ; #1765
     const repliTentacule = a.kind === 'tentacules' && !a.bfInclus;
@@ -530,10 +547,10 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
 }
 
 
-/** L'attaque se lance-t-elle sans cible ni placement ? Sa manœuvre vise tous ceux d'alentour ou tous les ennemis
+/** L'attaque se lance-t-elle sans cible ni placement ? Sa manœuvre vise tous ceux d'alentour, de son trajet ou tous les ennemis
  *  (`ManeuverDef.ciblage`, le Hurlement, LDB 85 l.170) ; toute autre se désigne (une cible, un point). */
 export function attaqueImmediate(a: AttackOption): boolean {
-  return a.def?.ciblage === 'toutAutour' || a.def?.ciblage === 'adversairesAutour';
+  return a.def?.ciblage === 'toutAutour' || a.def?.ciblage === 'adversairesAutour' || a.def?.ciblage === 'surLeTrajet';
 }
 
 /** Résout l'`AttackOption` à exécuter/prévisualiser : l'attaque ARMÉE (`selectedAttack`, défaut 'arme',
@@ -638,6 +655,10 @@ function emitAoe(get: Get, de: string, center: Pt, radius: number, rendu: string
   bus.emit(EVT.ANIM_AOE, { de, centre: { ...center }, tiles, ...(rendu ? { rendu } : {}) });
 }
 
+/** Les cases que l'empreinte d'`attacker` a survolées ou traversées par ses Mouvements de ce Tour. SWC 06 l.83 */
+const casesDuTrajet = (battle: BattleState, attacker: Combatant, cat: Catalogue): Map<string, Pt> =>
+  new Map((battle.trajetDuTour ?? []).flatMap((p) => footprintTiles(p, footprintN(attacker, cat))).map((c) => [tileKey(c.x, c.y), c]));
+
 /** Ce que la GÉOMÉTRIE d'une manœuvre résout (cibles affectées, centre de zone ou cible unique, rayon
  *  d'impact ou de population) — pure, lue par la résolution (`resolveManeuver`). `chosenTarget` = clic joueur ; absent ou écarté → le plus proche. */
 interface CiblesDeManoeuvre { affected: Combatant[]; center: Combatant | null; blast?: number; radius?: number }
@@ -667,6 +688,13 @@ export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, atta
     const affected = combatantsWithinRadius(scene, attacker.pos!, radius, battle.combatants, (c) => pop(c) && !refusDeCibleDeManoeuvre(scene, battle, attacker, def, c, cat),
       (_ancre, c) => distanceDeCombat(scene, attacker, c, cat));
     return { affected, center: null, radius };
+  }
+  if (def.ciblage === 'surLeTrajet') {
+    const cases = casesDuTrajet(battle, attacker, cat);
+    const corps = new Set(corpsDuCouple(battle, attacker).map((c) => c.id));
+    const affected = battle.combatants.filter((c) => !corps.has(c.id) && inPlay(c) && !refusDeCibleDeManoeuvre(scene, battle, attacker, def, c, cat)
+      && footprintTiles(c.pos!, footprintN(c, cat)).some((p) => cases.has(tileKey(p.x, p.y))));
+    return { affected, center: null };
   }
   // melee / ranged : cible unique (clic joueur, ou la plus proche pour l'IA/auto) que la manœuvre atteint.
   const atteinte = (c: Combatant) => alive(c) && !refusDeCibleDeManoeuvre(scene, battle, attacker, def, c, cat);
@@ -816,6 +844,9 @@ export function resolveManeuver(
     }
   } else if (def.ciblage === 'adversairesAutour' || def.ciblage === 'toutAutour') {
     emitAoe(get, attacker.id, attacker.pos, radius!, def.rendu?.id, footprintN(attacker, cat));
+  } else if (def.ciblage === 'surLeTrajet') {
+    const tiles = clampZoneTiles([...casesDuTrajet(battle, attacker, cat).values()], get().scene?.dimensions);
+    bus.emit(EVT.ANIM_AOE, { de: attacker.id, centre: { ...attacker.pos }, tiles, ...(def.rendu ? { rendu: def.rendu.id } : {}) });
   } else {
     faceTarget(center);
   }

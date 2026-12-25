@@ -66,7 +66,7 @@ describe('la malelame à deux mains porte l’Atout Zzap ! (LRCC 21 l.73 ; ZI 13
   });
 
   it('s’additionne à l’ignorance de PA d’un enchantement, sans être écrasée', () => {
-    expect(qualityArmourBypasses(applyEnchants(malelameADeuxMains(), [{ id: 'e', bypass: 2 }]))).toEqual(['metal']);
+    expect(qualityArmourBypasses(applyEnchants(malelameADeuxMains(), [{ bypass: 2 }]))).toEqual(['metal']);
   });
 
   it('usée jusqu’à l’Arme improvisée, elle perd sa décharge et ses effets à la touche (LDB 62 l.135)', () => {

@@ -383,7 +383,7 @@ function suiteDEntretien(step: CascadeStep): SuiteDEntretien | undefined {
 }
 
 function refusDesTestsDEntretien(hero: Combatant, def: ActivityDef, cat: Catalogue): RaisonDuRefus | undefined {
-  const spec = travelActivitySpec(hero, def);
+  const spec = travelActivitySpec(hero, def, { contexte: 'reparation' }, cat);
   return spec?.refus ?? (spec?.target == null || !texteDeLEnjeu({ dataset: 'activite', kind: def.id }, cat) ? { motif: 'entretienIndisponible' } : undefined);
 }
 
@@ -458,13 +458,13 @@ function testDEntretien(
   get: Get, hero: Combatant, def: ActivityDef, kind: 'merEntretienUsure' | 'merEntretienCritique',
   etat: EtatDEntretien, meta: CascadeStep['meta'],
 ): BuiltCascadeStep | undefined {
-  const spec = travelActivitySpec(hero, def, { mods: etat.mod.mods }, get().catalogue);
+  const spec = travelActivitySpec(hero, def, { mods: etat.mod.mods, contexte: 'reparation' }, get().catalogue);
   const modificateurDR = sommeDesModificateursDR(etat.mod.modsDR);
   if (!spec || spec.target == null || spec.refus) return undefined;
   const label = kind === 'merEntretienUsure'
     ? t('sact.entretienUsure') : t('sact.entretienCritique', { note: noteDuCritiqueDeNavire(String(meta?.cibleCritique), get().catalogue) });
   return monoStep({
-    id: idDansLaSequence(get, kind, 'seaActivities'), kind, actor: hero, icon: ICONE_ENTRETIEN,
+    id: idDansLaSequence(get, kind, 'seaActivities'), kind, actor: hero, icon: ICONE_ENTRETIEN, contexte: 'reparation',
     label: composeRollLabel(hero, label, spec.test, get().catalogue),
     difficulty: kind === 'merEntretienCritique' ? 'difficile' : spec.difficulty,
     ligne: { test: spec.test, surLaCible: spec.mods },
@@ -678,7 +678,7 @@ function appliquerEntretien(get: Get, set: Set, step: CascadeStep, hero: Combata
   }
   if (!step.result?.success) return repriseDEntretien(get, set, hero, def, suite, { motif: 'testDeReparationManque' });
   const skill = step.teste?.skill;
-  if (skill && !peutTenter(hero, { skill }, get().catalogue)) {
+  if (skill && !peutTenter(hero, { skill, contexte: 'reparation' }, get().catalogue)) {
     return repriseDEntretien(get, set, hero, def, suite, refusNePeutTenter(hero, { skill }));
   }
   if (step.kind === 'merEntretienUsure') {

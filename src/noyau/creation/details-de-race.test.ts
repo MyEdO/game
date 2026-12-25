@@ -58,9 +58,9 @@ describe('détails physiques au document de la race', () => {
     }
   });
 
-  it('les deux procédures jouent à elles deux chaque race de la base', () => {
+  it('les deux procédures jouent à elles deux chaque race qu’une espèce de la création prend', () => {
     const jouees = new Set(PROCEDURES.flatMap(([, cat]) => especesJouees(cat).map(({ race }) => race)));
-    expect([...jouees].sort()).toEqual([...races].sort());
+    expect([...jouees].sort()).toEqual([...new Set(fixture['species.json']!.filter((e) => !e.horsDeLaCreation).map((e) => e.refChar))].sort());
   });
 
   it('le Codex d’une espèce affiche l’Âge, la Taille et les couleurs du document de sa race', () => {

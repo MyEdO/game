@@ -19,6 +19,8 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { drFixe } from './tests.testkit';
+import { itemFromTrappingById } from './items';
+import { idsDeTest } from './idsDeTest.testkit';
 
 const VDM = 'magie-vdm-incantation';
 
@@ -170,5 +172,35 @@ describe('#1007 — sonde du juge : les 6 divergences mesurées (BFM 4 / BE 3 / 
     expect(r.woundsLost).toBe(6);
     const horsZone = evaluateMissile(caster, sansTalent, projectile as never, cast(3), undefined, undefined, CATALOGUE); // témoin : la même cible seule
     expect(horsZone.damage).toBe(11);
+  });
+});
+
+describe('Bâton de nightelm (HEPG 09 l.184)', () => {
+  const porteur = (over: Partial<Combatant> = {}) => mk({ id: 't', items: [itemFromTrappingById('baton-de-nightelm', idsDeTest)!], ...over });
+  const contre = (c: Combatant, sort: Parameters<typeof spellDRModFor>[3]) => spellDRModFor(c, undefined, undefined, sort);
+
+  it('vaut Résistance à la Magie 3 contre la Sorcellerie, la Démonologie, la Nécromancie, Dhar et le Chaos, jamais contre un autre Domaine', () => {
+    for (const id of ['sorcellerie', 'demonologie', 'necromancie', 'dhar']) expect(contre(porteur(), { domainId: { id }, family: 'arcane' }), id).toBe(-3);
+    expect(contre(porteur(), { family: 'chaos' })).toBe(-3);
+    expect(contre(porteur(), { domainId: { id: 'feu' }, family: 'arcane' })).toBe(0);
+  });
+
+  it('un Talent porte le même filtre : hors des sorts qu’il nomme, il ne réduit rien', () => {
+    const cat = catalogueDeTest({
+      ...LIVRE_D_INCANTATION,
+      'talents.json': [{
+        id: 'resistance-au-chaos-de-test', label: 'Résistance au Chaos', type: 'talents', max: 1, test: null,
+        source: { book: 'livre-de-base', page: 144 },
+        passive: [{ op: 'incomingSpellDRMod', amount: -2, familles: ['chaos'] }],
+      }],
+    });
+    const c = mk({ id: 't', talents: [{ talentId: 'resistance-au-chaos-de-test', times: 1 }] });
+    expect(spellDRModFor(c, undefined, cat, { family: 'chaos' })).toBe(-2);
+    expect(spellDRModFor(c, undefined, cat, { family: 'arcane' })).toBe(0);
+    expect(zoneTalentSpellDRMod([c], cat, { family: 'arcane' })).toBe(0);
+  });
+
+  it('se compare au Trait du porteur sans s’y ajouter (LDB 10 l.1026)', () => {
+    expect(contre(porteur({ traits: [{ id: 'resistance-a-la-magie', value: 2 }] }), { family: 'chaos' })).toBe(-3);
   });
 });

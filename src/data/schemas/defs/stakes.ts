@@ -36,7 +36,7 @@ const LIBELLES_DE_CASCADE = {
 
 /** Par cascade : les clés de CHARGE admises (`espace.chargeParDiscriminant`). */
 const chargeParDiscriminant = {
-  nuit: ['template', 'form', 'rule'],
+  nuit: ['template', 'form', 'rule', 'entryCategory'],
   voyage: ['template', 'form', 'rule'],
   flux: ['template', 'form', 'rule', 'entryCategory'],
   combat: ['template', 'form', 'rule', 'entryCategory', 'entryFromSource'],

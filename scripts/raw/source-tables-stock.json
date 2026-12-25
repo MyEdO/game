@@ -1433,14 +1433,6 @@
     },
     {
       "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/11 - Le culte de Stromfels.md",
-      "ref": "faire-fi-de-l-humeur-de-manann#2 :: résultat du d10|effet",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/12 - Navires et construction navale.md",
       "ref": "arme-d-equipe-indice#1 :: équipage présent|arme d'équipe 2|arme d'équipe 3|arme d'équipe 4",
       "occurrence": 1,
@@ -2175,14 +2167,6 @@
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/08 - CHAPITRE 5 - Voyager.md",
       "ref": "rencontres-positives#1 :: 1d100|rencontre|||||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/13 - CHAPITRE 9 - La Main pourpre - Guide du Meneur.md",
-      "ref": "lancer-des-sorts-avec-dhar#1 :: |tableau des effets de l'allure démoniaque nurgle|slaanesh|tzeentch|indivisible",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -3647,14 +3631,6 @@
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Les Vents de Magie/06 - Ghyran - Domaine de la Vie.md",
       "ref": "le-vent-de-jade#1 :: 1d10|marque",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/08 - Ulgu - Domaine des Ombres.md",
-      "ref": "desorientation#1 :: lancer|effet||||",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -11995,38 +11971,6 @@
       "fichier": "Source/Warhammer v4 - Les Vents de Magie/07 - Azyr - Domaine des Cieux.md",
       "ref": "raphael-julevno-grand-astromancien-or-1#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b||",
       "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/08 - Ulgu - Domaine des Ombres.md",
-      "ref": "desorientation#1 :: lancer|effet||||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/08 - Ulgu - Domaine des Ombres.md",
-      "ref": "desorientation#1 :: lancer|effet||||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/08 - Ulgu - Domaine des Ombres.md",
-      "ref": "desorientation#1 :: lancer|effet||||",
-      "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/08 - Ulgu - Domaine des Ombres.md",
-      "ref": "desorientation#1 :: lancer|effet||||",
-      "occurrence": 4,
       "lot": "#1820 T1",
       "date": "2026-11-30"
     },

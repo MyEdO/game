@@ -6121,5 +6121,1500 @@
         "id": "vehicule-hors-d-usage"
       }
     }
+  },
+  {
+    "id": "barque-a-fond-plat",
+    "type": "vehicles",
+    "label": "Barque à fond plat",
+    "icon": "voyage/barque",
+    "source": {
+      "book": "sylvania",
+      "page": 21,
+      "note": "SYL 09 l.104"
+    },
+    "descRef": {
+      "book": "sylvania",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "sylvanian-riverboats",
+          "secOcc": 1,
+          "row": "4 GC",
+          "col": "Boat",
+          "sum": "b3ac992f65c227d0"
+        }
+      ]
+    },
+    "enc": 25,
+    "voies": [
+      {
+        "voie": {
+          "id": "fluvial"
+        },
+        "m": 4,
+        "lengthM": 6
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "avirons"
+        },
+        "m": 3,
+        "crew": 1
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 30,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "couvertPenalty": "intermediaire"
+    },
+    "ship": {
+      "crew": 2,
+      "manoeuvre": 0,
+      "lengthM": 12,
+      "capacity": 40,
+      "traits": []
+    },
+    "purchase": {
+      "price": {
+        "gold": 4,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "limitee"
+    },
+    "maison": "Disponibilité, longueur, Encombrement et Mouvement à l’échelle fluviale non imprimés : ceux de la Barque (LDB 70), la longueur au prorata."
+  },
+  {
+    "id": "peniche-strigani",
+    "type": "vehicles",
+    "label": "Péniche strigani",
+    "icon": "voyage/barge",
+    "source": {
+      "book": "sylvania",
+      "page": 21,
+      "note": "SYL 09 l.106"
+    },
+    "descRef": {
+      "book": "sylvania",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "sylvanian-riverboats",
+          "secOcc": 1,
+          "row": "825 GC",
+          "col": "Boat",
+          "sum": "64514c1eca1d26f7"
+        }
+      ]
+    },
+    "enc": 180,
+    "voies": [
+      {
+        "voie": {
+          "id": "fluvial"
+        },
+        "m": 8,
+        "lengthM": 25
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 4,
+        "crew": 3,
+        "spec": "chaland"
+      },
+      {
+        "propulsion": {
+          "id": "avirons"
+        },
+        "m": 4,
+        "crew": 4
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 45,
+        "B": 90
+      },
+      "bodyShape": "vehicule",
+      "footprint": 3,
+      "couvertPenalty": "complexe"
+    },
+    "ship": {
+      "crew": 4,
+      "manoeuvre": 2,
+      "lengthM": 30,
+      "capacity": 500,
+      "traits": [
+        {
+          "id": "lissage"
+        }
+      ]
+    },
+    "purchase": {
+      "price": {
+        "gold": 825,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "rare"
+    },
+    "maison": "Disponibilité, longueur, Encombrement et Mouvement à l’échelle fluviale non imprimés : ceux de la Grande barge (MSRC 07), le Mouvement un cran au-dessus."
+  },
+  {
+    "id": "navire-dragon",
+    "type": "vehicles",
+    "label": "Navire-dragon",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 40,
+      "note": "HEPG 11 l.39, l.56"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dragonship",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "b860e15a9b3ba7c1"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas ; le Blindage, de matière non dite, est de bronze (1 PA). Une batterie de Serre d’Aigle, dont le livre tait le nombre, compte une pièce (Lustria 38 l.48) ; douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 12,
+        "crew": 30,
+        "spec": "navire-dragon"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 75,
+        "B": 260
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 80,
+      "manoeuvre": 2,
+      "lengthM": 55,
+      "capacity": 600,
+      "traits": [
+        {
+          "id": "blindage-bronze"
+        },
+        {
+          "id": "clinfoc"
+        },
+        {
+          "id": "eperon-lame-dragon"
+        }
+      ]
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "proue",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "babord",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "tribord",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "navire-aigle",
+    "type": "vehicles",
+    "label": "Navire-aigle",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 40,
+      "note": "HEPG 11 l.40, l.66"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "eagleship",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0678261703c39842"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas ; le Blindage, de matière non dite, est de bronze (1 PA). Une batterie de Serre d’Aigle, dont le livre tait le nombre, compte une pièce (Lustria 38 l.48) ; douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 12,
+        "crew": 15,
+        "spec": "navire-aigle"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 75,
+        "B": 175
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 45,
+      "manoeuvre": 2,
+      "lengthM": 45,
+      "capacity": 350,
+      "traits": [
+        {
+          "id": "blindage-bronze"
+        },
+        {
+          "id": "clinfoc"
+        }
+      ]
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "babord",
+        "nombre": 3,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "tribord",
+        "nombre": 3,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "navire-epervier",
+    "type": "vehicles",
+    "label": "Navire-épervier",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 40,
+      "note": "HEPG 11 l.41, l.70"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hawkship",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4d0a9bb993a5bef2"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas ; le Blindage, de matière non dite, est de bronze (1 PA). Une batterie de Serre d’Aigle, dont le livre tait le nombre, compte une pièce (Lustria 38 l.48) ; douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 10,
+        "crew": 10,
+        "spec": "navire-epervier"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 65,
+        "B": 110
+      },
+      "bodyShape": "vehicule",
+      "footprint": 3
+    },
+    "ship": {
+      "crew": 20,
+      "manoeuvre": 3,
+      "lengthM": 35,
+      "capacity": 100,
+      "traits": [
+        {
+          "id": "blindage-bronze"
+        },
+        {
+          "id": "clinfoc"
+        }
+      ]
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "proue",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "faucon-sanglant",
+    "type": "vehicles",
+    "label": "Faucon sanglant",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 40,
+      "note": "HEPG 11 l.42, l.72"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hawkship",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "3a85b70fd682ac54"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas. Ses pièces, dont le livre tait le nombre : deux Serres d’Aigle en proue, comme le navire-épervier ; douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 11,
+        "crew": 8,
+        "spec": "faucon-sanglant"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 60,
+        "B": 90
+      },
+      "bodyShape": "vehicule",
+      "footprint": 3
+    },
+    "ship": {
+      "crew": 18,
+      "manoeuvre": 3,
+      "lengthM": 30,
+      "capacity": 75,
+      "traits": [
+        {
+          "id": "clinfoc"
+        }
+      ]
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "proue",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "navire-faucon",
+    "type": "vehicles",
+    "label": "Navire-faucon",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 40,
+      "note": "HEPG 11 l.43, l.76"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "falconship",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "18ae88bb9b856742"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas. Une batterie de Serre d’Aigle, dont le livre tait le nombre, compte une pièce (Lustria 38 l.48) ; douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 9,
+        "crew": 8,
+        "spec": "navire-faucon"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 55,
+        "B": 80
+      },
+      "bodyShape": "vehicule",
+      "footprint": 3
+    },
+    "ship": {
+      "crew": 15,
+      "manoeuvre": 2,
+      "lengthM": 25,
+      "capacity": 50,
+      "traits": [
+        {
+          "id": "clinfoc"
+        }
+      ]
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "proue",
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "albatros",
+    "type": "vehicles",
+    "label": "Albatros",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 42,
+      "note": "HEPG 13 l.7, l.13"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "albatross",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c6b27efd70f30b60"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas. Une batterie de Serre d’Aigle, dont le livre tait le nombre, compte une pièce (Lustria 38 l.48) ; douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 10,
+        "crew": 30,
+        "spec": "albatros"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 65,
+        "B": 200
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 75,
+      "manoeuvre": 1,
+      "lengthM": 50,
+      "capacity": 700,
+      "traits": []
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "proue",
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "babord",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "tribord",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "aigle-royal",
+    "type": "vehicles",
+    "label": "Aigle royal",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 42,
+      "note": "HEPG 13 l.8, l.17"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "golden-eagle",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "25271c30fbf77133"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas. Une batterie de Serre d’Aigle, dont le livre tait le nombre, compte une pièce (Lustria 38 l.48) ; douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 8,
+        "crew": 10,
+        "spec": "aigle-royal"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 65,
+        "B": 150
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 20,
+      "manoeuvre": 1,
+      "lengthM": 40,
+      "capacity": 450,
+      "traits": []
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "babord",
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "tribord",
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "torda",
+    "type": "vehicles",
+    "label": "Torda",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 42,
+      "note": "HEPG 13 l.9, l.21"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "razorbill",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "41d5dbbaa1ac6049"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 6,
+        "crew": 2,
+        "spec": "torda"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 40,
+        "B": 65
+      },
+      "bodyShape": "vehicule",
+      "footprint": 3
+    },
+    "ship": {
+      "crew": 4,
+      "manoeuvre": 1,
+      "lengthM": 20,
+      "capacity": 50,
+      "traits": []
+    }
+  },
+  {
+    "id": "navire-corbeau",
+    "type": "vehicles",
+    "label": "Navire corbeau",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 59,
+      "note": "TOS 23 l.7-9 ; TOS 24 l.36"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ravenship",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "13b8f97ff480c212"
+        }
+      ]
+    },
+    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Le Blindage, de matière non dite, est de bronze (1 PA). Le livre n’imprime aucun plan : deux mâts et un château arrière (CCF 16 l.7), 25 cases pour ses 50 m, la cale et le pont de la Galère de guerre. Douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 10,
+        "crew": 18,
+        "spec": "navire-corbeau"
+      },
+      {
+        "propulsion": {
+          "id": "avirons"
+        },
+        "m": 4,
+        "crew": 30
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 75,
+        "B": 180
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 65,
+      "manoeuvre": 1,
+      "lengthM": 50,
+      "capacity": 350,
+      "traits": [
+        {
+          "id": "blindage-bronze"
+        },
+        {
+          "id": "clinfoc"
+        }
+      ]
+    },
+    "alsoIn": [
+      {
+        "book": "corsairs-of-captain-flariel",
+        "page": 10,
+        "quote": "ravenship"
+      }
+    ],
+    "ponts": [
+      [
+        "+ + + + + + + + + + + + + + + + + + + + + + + + + +\n\n+ + +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+ + + + +\n    |c c c c c c c c c c c c c c c c c c c|\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n    |c c c cHe c c c c c c c c c c c c c c|\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n    |c c c c c c c c c c c c c c c c c c c|\n+ + +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+ + + + +\n\n+ + + + + + + + + + + + + + + + + + + + + + + + + +",
+        "+ + + + + + + + + + + + + + + + + + + + + + + + + +\n       e e e e e e e e e e e e e e e e e e e e\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n   e e e e e e e e e e e e e e e e e e e e e e e\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n e e e e e e   e e e e e e e e e e e eHa e e e e e\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n   e e e e e e e e e e e e e e e e e e e e e e e\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n       e e e e e e e e e e e e e e e e e e e e\n+ + + + + + + + + + + + + + + + + + + + + + + + + +",
+        "+ + + + + + + + + + + + + + + + + + + + + + + + + +\n                                         a a a\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n                                         a a a a\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n                                         a a a a a\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n                                         a a a a\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n                                         a a a\n+ + + + + + + + + + + + + + + + + + + + + + + + + +"
+      ],
+      {
+        "c": -2,
+        "e": 0.3,
+        "a": 2.85
+      }
+    ],
+    "amenagement": {
+      "decors": [
+        {
+          "id": "mat-de-navire-1",
+          "kind": "prop",
+          "decor": {
+            "id": "mat-de-navire"
+          },
+          "pos": {
+            "x": 8,
+            "y": 2
+          },
+          "z": 1,
+          "facing": "E"
+        },
+        {
+          "id": "mat-de-navire-2",
+          "kind": "prop",
+          "decor": {
+            "id": "mat-de-navire"
+          },
+          "pos": {
+            "x": 14,
+            "y": 2
+          },
+          "z": 1,
+          "facing": "E"
+        },
+        {
+          "id": "coffre-1",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 4,
+            "y": 0
+          },
+          "z": 1,
+          "facing": "S"
+        },
+        {
+          "id": "coffre-2",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 4,
+            "y": 4
+          },
+          "z": 1,
+          "facing": "N"
+        },
+        {
+          "id": "coffre-3",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 10,
+            "y": 0
+          },
+          "z": 1,
+          "facing": "S"
+        },
+        {
+          "id": "coffre-4",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 10,
+            "y": 4
+          },
+          "z": 1,
+          "facing": "N"
+        },
+        {
+          "id": "coffre-5",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 12,
+            "y": 0
+          },
+          "z": 1,
+          "facing": "S"
+        },
+        {
+          "id": "coffre-6",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 12,
+            "y": 4
+          },
+          "z": 1,
+          "facing": "N"
+        },
+        {
+          "id": "coffre-7",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 16,
+            "y": 0
+          },
+          "z": 1,
+          "facing": "S"
+        },
+        {
+          "id": "coffre-8",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 16,
+            "y": 4
+          },
+          "z": 1,
+          "facing": "N"
+        },
+        {
+          "id": "ancre-de-navire-1",
+          "kind": "prop",
+          "decor": {
+            "id": "ancre-de-navire"
+          },
+          "pos": {
+            "x": 1,
+            "y": 1
+          },
+          "z": 1,
+          "facing": "S"
+        },
+        {
+          "id": "barre-de-navire-1",
+          "kind": "prop",
+          "decor": {
+            "id": "barre-de-navire"
+          },
+          "pos": {
+            "x": 23,
+            "y": 1
+          },
+          "z": 2,
+          "facing": "E"
+        }
+      ]
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "baliste-faucheuse"
+        },
+        "side": "babord",
+        "nombre": 6,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "baliste-faucheuse"
+        },
+        "side": "tribord",
+        "nombre": 6,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "barque-tempete",
+    "type": "vehicles",
+    "label": "Barque-tempête",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 59,
+      "note": "TOS 23 l.11-13 ; TOS 24 l.37"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "storm-barque",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fe59b24d417d9948"
+        }
+      ]
+    },
+    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Le Blindage, de matière non dite, est de bronze (1 PA). Douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 11,
+        "crew": 35,
+        "spec": "barque-tempete"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 75,
+        "B": 210
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 80,
+      "manoeuvre": 0,
+      "lengthM": 60,
+      "capacity": 450,
+      "traits": [
+        {
+          "id": "blindage-bronze"
+        },
+        {
+          "id": "clinfoc"
+        }
+      ]
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "baliste-faucheuse"
+        },
+        "side": "babord",
+        "nombre": 9,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "baliste-faucheuse"
+        },
+        "side": "tribord",
+        "nombre": 9,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "soute-epave",
+    "type": "vehicles",
+    "label": "Soute-épave",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 60,
+      "note": "TOS 23 l.15-17 ; TOS 24 l.38"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wrackhold",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "53804a8c235dff07"
+        }
+      ]
+    },
+    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 8,
+        "crew": 20,
+        "spec": "soute-epave"
+      },
+      {
+        "propulsion": {
+          "id": "avirons"
+        },
+        "m": 4,
+        "crew": 20
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 65,
+        "B": 150
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 35,
+      "manoeuvre": 0,
+      "lengthM": 40,
+      "capacity": 450,
+      "traits": []
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "baliste-faucheuse"
+        },
+        "side": "proue",
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "baliste-faucheuse"
+        },
+        "side": "poupe",
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "fleau-des-marees",
+    "type": "vehicles",
+    "label": "Fléau des marées",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 60,
+      "note": "TOS 23 l.19-21 ; TOS 24 l.39"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tidescourge",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d57027199ef72d56"
+        }
+      ]
+    },
+    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Son faible tirant d’eau lui ouvre les rivières (TOS 23 l.21).",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      },
+      {
+        "voie": {
+          "id": "fluvial"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 4,
+        "crew": 2,
+        "spec": "fleau-des-marees"
+      },
+      {
+        "propulsion": {
+          "id": "avirons"
+        },
+        "m": 3,
+        "crew": 2
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 35,
+        "B": 25
+      },
+      "bodyShape": "vehicule",
+      "footprint": 2
+    },
+    "ship": {
+      "crew": 3,
+      "manoeuvre": 1,
+      "lengthM": 15,
+      "capacity": 120,
+      "traits": []
+    }
   }
 ]

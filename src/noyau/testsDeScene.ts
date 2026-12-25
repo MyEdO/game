@@ -32,6 +32,7 @@ import { reprendreTestSubi } from './combat/triggeredTest';
 import { avecLesParticipants, EMPTY_FLOW } from '../engine/flowCore';
 import { contexteDuJet, type JetDeTest } from '../engine/tests';
 import { garanti } from '../lib/garanti';
+import { diviseurDeReparation } from '../engine/repair';
 import { designeGaranti } from './ligneDeJet';
 import type { Cloture, PendingExtendedTest } from './pendings';
 import type { Get, Set } from './flowTypes';
@@ -99,7 +100,8 @@ const entreeDuTestEtendu = (p: PendingExtendedTest, total: number) =>
   ({ sorte: 'etendu', test: 'scene', objet: dataLabel(p.label), cumul: total, cible: p.drCible }) as const;
 
 /** Clôt le Test étendu `p` à son cumul `total` : son journal, le drapeau de sa réussite, son issue de domaine, puis le
- *  temps de ses `rounds` Rounds joués (`minutesParRound`). LDB 12 l.170-185 */
+ *  temps de ses `rounds` Rounds joués (`minutesParRound`), celui d'une réparation à l'allure du meneur
+ *  (`diviseurDeReparation`). LDB 12 l.170-185 ; CRB 021 l.688 */
 function fermerLeTestEtendu(get: Get, set: Set, p: PendingExtendedTest, { total, done, rounds, echoue }: { total: number; done: boolean; rounds: number; echoue: boolean }): void {
   sortirDeLHote(get, set, { pendingExtendedTest: null }, () => {
     const avant = comptePorteursDeSuite(get());
@@ -111,7 +113,7 @@ function fermerLeTestEtendu(get: Get, set: Set, p: PendingExtendedTest, { total,
       const out = applier?.(get, set, p, total, done);
       for (const l of out?.applique ? recapDe(out.applique) : []) get().ecrireAuJournal(l.entree);
     }
-    if (p.minutesParRound) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: rounds * p.minutesParRound }]);
+    if (p.minutesParRound) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: rounds * p.minutesParRound / (p.contexte === 'reparation' ? diviseurDeReparation(garanti(porteurParId(get(), p.actorId), p.actorId, 'meneur du Test étendu'), p.skill, get().catalogue) : 1) }]);
   });
 }
 

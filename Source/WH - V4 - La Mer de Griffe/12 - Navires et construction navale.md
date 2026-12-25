@@ -423,7 +423,7 @@ Un pierrier est l'équivalent d'un tromblon en plus grand. En raison de son poid
 | Balles et poudre<br>pour 1 tir            | 2/2  | 0   | Commune       | Comme l'arme                       | +1       | Empaleuse, Perforante, Tir de zone 3 |
 | Petites munitions et<br>poudre pour 1 tir | 2/2  | 0   | Commune       | Comme l'arme                       | –        | Tir de zone 6                        |
 
-#### \* Une bombe incendiaire fait subir à toutes les cibles affectées 1 +DR États En flammes.
+\* Une bombe incendiaire fait subir à toutes les cibles affectées 1 +DR États En flammes.
 
 # **Placement des canons sur le pont**
 

@@ -107,7 +107,7 @@ describe('les gros bras au repaire', () => {
   }, 60_000);
 
   it('perdus, ils manquent au prochain appel, si loin qu’il soit, puis tous répondent', () => {
-    const banc = chef(2); // aucun Événement ne menace le gang à l’interlude suivant
+    const banc = chef(1); // aucun Événement ne menace le gang à l’interlude suivant
     defendreSonTerritoire(banc);
     organiser(banc, 'non');
     clore(banc);

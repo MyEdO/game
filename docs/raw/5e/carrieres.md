@@ -14,6 +14,7 @@ Cette fiche couvre l'**anatomie d'une carrière** en 5e (niveaux, *Advance Schem
 - [Index des carrières du livre de base](#index-des-carrières-du-livre-de-base)
 - [Dotations des carrières absentes de la v4](#dotations-des-carrières-absentes-de-la-v4)
 - [Statut et Tests sociaux](#statut-et-tests-sociaux)
+- [Tests sociaux courants](#tests-sociaux-courants)
 
 ---
 
@@ -146,6 +147,44 @@ Cinq dotations des listes du CRB n'ont pas de jumelle dans la donnée v4 :
 
 ## Statut et Tests sociaux
 
+### Règle
+
+#### Ton Statut › Échelon et Standing
+
+**Un Échelon et un chiffre.** Argent 3, par exemple : Échelon Argent, Standing 3. Il vient de ton niveau de Carrière. (CRB 028 l.19, CRB 028 l.25)
+
+| Échelon | Qui |
+|---|---|
+| Or | Dirigeants, leurs conseillers, gens riches |
+| Argent | Artisans, marchands, métiers qualifiés |
+| Bronze | Paysans, métiers modestes, criminels |
+
+(CRB 028 l.21-23)
+
+**À Échelon égal**, on s'incline devant le meilleur Standing. Il a rarement un effet sur les Tests. (CRB 028 l.84)
+
+**Il change** avec ta Carrière, quand tu perds les Possessions qui vont avec, ou quand le MJ le décide après un événement. (CRB 028 l.70)
+
+#### Ton Statut › Sur les Tests
+
+| Test | Effet |
+|---|---|
+| Charme, Ragot et la plupart des Tests de Sociabilité | −1 DR par Échelon d'écart, vers le haut comme vers le bas |
+| Intimidation | Un Avantage pour l'Échelon Or face à un Statut plus bas. Pas en pleine nature, ni une fois que l'on se bat |
+| Commandement | Un Avantage face à un Statut plus bas |
+
+(CRB 028 l.78-82)
+
+#### Train de vie › Tenir ton rang
+
+**Garde au moins une Possession de ton niveau de Carrière.** Sinon, on te traite selon le plus haut niveau dont tu as encore les Possessions. (CRB 018 l.81, CRB 028 l.66)
+
+#### Train de vie › Gagner de l'argent
+
+**Avec l'Activité *Revenus***, entre deux aventures. (CRB 028 l.76)
+
+### Preuves
+
 | Compétence | Effet | Source |
 |---|---|---|
 | *Charm*, *Gossip* et la plupart des autres Tests de *Fellowship* | −1 SL par Échelon d'écart, dans un sens comme dans l'autre | `CRB 028 l.78` |
@@ -176,3 +215,25 @@ Lectures maison, révisables à la revue du module :
 **Preuve d’implémentation :** CRB 028 l.78
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecarrieresstatut-et-tests-sociaux)
+
+---
+
+## Tests sociaux courants
+
+Table **COMMON SOCIAL TESTS** (`CRB 028 l.27-41`), ce qu'elle dit de qui pèse sur un conseil :
+
+| Action | Test | Source |
+|---|---|---|
+| *Convince someone to do what you want* | *Charm* opposé au *Cool* de la cible ; *Intimidate* obtient à court terme, et laisse un problème à long terme | `CRB 028 l.34` |
+| *Inspire a crowd* | *Charm* opposé au plus bas *Cool* de ceux qui écoutent | `CRB 028 l.36` |
+| *Lying* | *Cool*, *Charm* ou *Entertain (Acting)* opposé à l'*Intuition* de qui écoute | `CRB 028 l.38` |
+
+Talents : *Cat-tongued* a l'*Advantage* au *Charm* pour mentir (`CRB 021 l.113`), *Public Speaker* au *Charm* devant un groupe (`CRB 021 l.490`).
+
+Le Talent *Briber* dit, sans Test, qui s'achète et à quel prix (`CRB 021 l.93`).
+
+Lectures maison, révisables à la revue du module : au conseil, la Difficulté Accessible (+20) que la campagne pose à ce Test (`EERC 100 l.63`) tient lieu du *Cool* opposé au *Charm* ; le mensonge se joue au Charme ; un notable vaut 45 en Intuition et en Calme ; le livre ne dit pas combien écoutent, et le discours gagne le nombre de personnes du livre de base 4e.
+
+**Preuve d’implémentation :** CRB 028 l.36
+
+**Implémente :** [État calculé](../implemente.generated.md#5ecarrierestests-sociaux-courants)

@@ -1371,6 +1371,34 @@
     "hint": "Part de ses hommes au complet qu’un poste de garnison ou de Guet retrouve par semaine après des morts. À 0, les morts ne sont jamais remplacés. Par défaut : 5 %."
   },
   {
+    "id": "aguerrissement-pct",
+    "type": "reglesOptionnelles",
+    "label": "Survivants aguerris par combat (%)",
+    "ref": "ADE II 08 l.41-42",
+    "maison": "Le livre compte les Unités Vétérans et Élites d’une armée sans dire comment elle le devient. Après un combat gagné ou perdu, cette part de chaque troupe en nombre, un homme au moins et un au plus par adversaire, monte d’un niveau de sa carrière. Un poste ne compte qu’un gradé, de niveau 3, pour dix hommes.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 5,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "hint": "Part de chaque troupe qui gagne un niveau de métier après un combat. À 0, une troupe n’apprend rien au combat. Par défaut : 5 %."
+  },
+  {
+    "id": "entrainement-pct",
+    "type": "reglesOptionnelles",
+    "label": "Recrues formées par semaine (%)",
+    "ref": "MSRC 13 l.278",
+    "maison": "Le livre distingue des troupes peu, moyennement et correctement entraînées, sans dire en combien de temps. Chaque semaine, une garnison ou un Guet dont le chef est là forme cette part de ses hommes, un au moins, parmi ses recrues. Une milice ne s’aguerrit qu’au combat.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 5,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "hint": "Part de ses hommes qu’une garnison ou un Guet forme chaque semaine parmi ses recrues. À 0, une recrue n’apprend qu’au combat. Par défaut : 5 %."
+  },
+  {
     "id": "indemnite-des-habitants-pistoles",
     "type": "reglesOptionnelles",
     "label": "Indemnité des habitants (pistoles par homme)",
@@ -2023,6 +2051,35 @@
     "hint": "Activée, quand le personnage d’un joueur meurt au combat, son joueur dit si sa mort est héroïque. Les compagnons qui l’ont vue gagnent alors +20 à leurs Tests de Psychologie face aux mêmes Groupes d’ennemis, pour toujours. Plusieurs souvenirs face au même ennemi ne s’ajoutent pas. Désactivée, la mort d’un compagnon ne laisse rien."
   },
   {
+    "id": "motivations-ruineuses",
+    "type": "reglesOptionnelles",
+    "label": "Motivations ruineuses",
+    "ref": "GMB 30 l.129-131",
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 14
+    },
+    "group": "Corruption",
+    "coeur": "4e",
+    "kind": "flag",
+    "default": false,
+    "hint": "Activée, quand un héros suit une Motivation que le livre dit ruineuse (Changement, Débauche, Trouver l’espoir, Un bon combat), son joueur peut prendre un Point de Détermination de plus contre un Point de Corruption. Désactivée, ces Motivations rendent la même Détermination que les autres."
+  },
+  {
+    "id": "tables-de-personnage",
+    "type": "reglesOptionnelles",
+    "label": "Caractères et liens tirés au sort",
+    "ref": "GMB 36 l.154-209 ; GMI 01 l.38-64",
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 23
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Activée, la fiche d’un héros du groupe propose de tirer son trait de caractère et sa manie, puis un lien avec un compagnon. Rien n’y change les règles. Désactivée, la fiche ne le propose pas ; ce qui est déjà tiré y reste."
+  },
+  {
     "id": "yenlui",
     "type": "reglesOptionnelles",
     "label": "Yenlui",
@@ -2035,6 +2092,104 @@
     "kind": "flag",
     "default": false,
     "hint": "Chaque elfe tient son équilibre entre l’ombre et la lumière ; hors d’équilibre, des Tests et des Incantations perdent des DR. En 5e, l’elfe ne doit plus d’Activité à son équilibre pendant l’interlude. Il peut faire de son Ambition à long terme une Obsession, et un haut-elfe suivre un rêve prémonitoire."
+  },
+  {
+    "id": "priere-a-khaine",
+    "type": "reglesOptionnelles",
+    "label": "Prière à Khaine",
+    "ref": "HEPG 49 l.45",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 114
+    },
+    "group": "Psychologie",
+    "kind": "flag",
+    "default": false,
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "soi",
+        "optional": true,
+        "flow": {
+          "kind": "test",
+          "test": {
+            "label": "Invoquer Khaine",
+            "skill": {
+              "id": "priere"
+            },
+            "difficulty": "intermediaire",
+            "onlyGroups": [
+              "elfe"
+            ],
+            "gate": {
+              "kind": "has",
+              "who": "target",
+              "what": "skill",
+              "ref": {
+                "id": "priere"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "gainResource",
+                      "resource": "determination",
+                      "amount": 1,
+                      "finDeRencontre": true
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "accessible"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantPsychTrait",
+                        "psychType": {
+                          "id": "animosite"
+                        },
+                        "groupeAdverse": true,
+                        "remplacant": {
+                          "id": "haine"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "hint": "Activée, un elfe qui connaît la Prière peut invoquer Khaine au début d’un combat : une Détermination de plus pour ce combat, au risque d’une Animosité envers les adversaires, puis d’une Haine. Désactivée, personne ne l’invoque."
   },
   {
     "id": "chirurgie-dr-cible",
@@ -2074,6 +2229,20 @@
       "off": "Aucune"
     },
     "hint": "« Toutes » (défaut) applique toutes les expositions du Livre de base. « Situationnelles » écarte les Infections Mineures après une Blessure critique et conserve les effets Infecté et Maladie, par exemple pour les Skavens et Nurgle. « Aucune » désactive la contraction, la progression et la contagion des maladies."
+  },
+  {
+    "id": "maladie-contact-heures",
+    "type": "reglesOptionnelles",
+    "label": "Contagion par contact : heures de vie commune par Test",
+    "ref": "MSR 08 l.72",
+    "maison": "Les livres font tester « après un contact rapproché » (MSR 08 l.72), « contact is made » (Lustria 79 l.13, l.134 ; CRB 039 l.85) ou « lors d’un contact physique avec un individu infecté (à raison de 1 Test par heure d’exposition) » (EDO 11 l.113), sans dire combien de contacts fait une vie commune. Valeur maison, révisable : un jour de vie commune vaut un contact rapproché, donc un Test, et une heure de contact physique pour la Fièvre Cérébrale Pourpre.",
+    "group": "Maladies",
+    "kind": "param",
+    "default": 24,
+    "min": 1,
+    "max": 168,
+    "step": 1,
+    "hint": "Heures passées au même lieu qu’un porteur de Poux, de Fièvre Cérébrale Pourpre ou d’une autre maladie qui passe par contact, pour chaque Test de Contraction."
   },
   {
     "id": "maladie-conscience-determination-minutes",
@@ -3082,6 +3251,20 @@
     "hint": "Les Nains tirent leur carrière au tableau de leur forteresse d’origine, et le Brise-fer et le Patrouilleur des karak prennent les niveaux du Dwarf Player’s Guide, qui remplacent ceux du Compagnon du Rat Cornu et des Archives de l’Empire I. Un Nain peut aussi échanger les armes, la munition et la monture de ses dotations, et les Compétences d’armes de sa carrière, contre celles du livre. Désactivé, les Nains tirent au tableau du Livre de base et ces deux carrières gardent leurs premiers niveaux. Activé par défaut, comme le demande le livre."
   },
   {
+    "id": "carrieres-d-ulthuan-hepg",
+    "type": "reglesOptionnelles",
+    "label": "Carrières d’Ulthuan du High Elf Player’s Guide",
+    "ref": "HEPG 26 l.5",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 60
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un Haut elfe né dans l’un des royaumes d’Ulthuan exerce onze Carrières du Livre de base et le Cavalier léger d’Aux Armes comme on les exerce chez lui : des Compétences, des Talents et des possessions en remplacent d’autres, et le Standing du Saltimbanque, comme celui de l’Intendant des royaumes extérieurs, monte d’un point. Désactivé, il les exerce comme un Elfe du Vieux Monde. Activé par défaut, comme le demande le livre."
+  },
+  {
     "id": "possessions-requises",
     "type": "reglesOptionnelles",
     "label": "Possessions requises par la carrière",
@@ -3116,5 +3299,19 @@
     "default": true,
     "hint": "Qui a prononcé le Serment de Tueur ne porte plus ni armure ni bouclier, même passé à une autre carrière. Il peut encore en transporter, pour les vendre ou les donner. Désactivé, un Tueur s’équipe comme il l’entend.",
     "maison": "Le livre interdit de les porter ou de les emporter au combat (« wear or carry protective wargear ») : le jeu refuse de les mettre et de les tenir, pas de les transporter."
+  },
+  {
+    "id": "betes-d-ulthuan-swc",
+    "type": "reglesOptionnelles",
+    "label": "Profils des bêtes d’Ulthuan (Sea Wardens of Cothique)",
+    "ref": "SWC 06 l.13-37 ; SWC 03 l.849-857",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 81
+    },
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Donne au Lion de Guerre de Chrace, au Grand Aigle et au Roc vifplume les profils de Sea Wardens of Cothique. Désactivé, garde ceux du Zoo impérial et de Lustria."
   }
 ]

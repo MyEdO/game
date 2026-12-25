@@ -596,5 +596,24 @@
     "corps": {
       "id": "zombie-corps"
     }
+  },
+  {
+    "id": "elfe-noir",
+    "type": "raceAppearance",
+    "label": "Elfe noir",
+    "gabarit": {
+      "id": "elance"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-pale"
+      },
+      "cheveux": {
+        "id": "cheveux-noirs"
+      },
+      "yeux": {
+        "id": "yeux-violets"
+      }
+    }
   }
 ]

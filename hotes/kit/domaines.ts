@@ -3,7 +3,7 @@ import type { DomaineEnVue } from '../../src/hote/domaines';
 import { panoramaDeLaColonie } from './cote';
 import { esc, plaque } from './kit';
 import { ligneDeListe, puce } from './listes';
-import { champ, pourLeFiltre } from './saisies';
+import { champ, motsDuFiltre, pourLeFiltre } from './saisies';
 import { glose, ligne, rubrique } from './textes';
 
 export type Registre = { domaines: readonly DomaineEnVue[]; entree: 'lieux' | 'etablissements'; carte?: boolean; joueur?: boolean; lieuxAExplorer?: Pick<ReadonlySet<string>, 'has'> };
@@ -67,7 +67,7 @@ export function registreDesDomaines({ domaines, entree, joueur, lieuxAExplorer, 
 export function filtrerLesDomaines(racine: HTMLElement, filtre: string): void {
   const registre = racine.querySelector<HTMLElement>('[data-registre-domaines]');
   if (!registre) return;
-  const mots = pourLeFiltre(filtre).trim().split(/\s+/);
+  const mots = motsDuFiltre(filtre);
   let visible = false;
   for (const rang of Array.from(registre.querySelectorAll<HTMLElement>('[data-resultats] > *'))) {
     const texte = pourLeFiltre(rang.querySelector('.n')!.textContent ?? '');

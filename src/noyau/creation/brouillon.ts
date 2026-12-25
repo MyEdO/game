@@ -80,7 +80,7 @@ import {
 import { adresseDeCreation, deFamille, tirageSous, type AdresseDeCreation } from '../../engine/adresseDeCreation';
 import {
   dotationsDeLaClasse,
-  dotationsDuPnj,
+  dotationsDesNiveaux,
   emplacementsDeDotation,
   emplacementTranche,
   estEmplacementRacine,
@@ -1232,7 +1232,7 @@ export function dotationsParSource(d: CreatorDraft, cat: Catalogue = catalogueDu
   const echangeables = (refs: readonly TrappingRef[]) => dotationsEchangeables(refs, { species: d.speciesId }, cat);
   return [
     { source: 'classe', refs: echangeables(dotationsDeLaClasse(d.careerId, cat)) },
-    { source: 'niveau', refs: echangeables(dotationsDuPnj(d.careerId, 1, cat)) },
+    { source: 'niveau', refs: echangeables(dotationsDesNiveaux(ligneDuBrouillon(d, cat), 1)) },
     { source: 'niveauSuivant', refs: echangeables(d.dotationsDuNiveauSuivant.flatMap((i) => offertes[i] ?? [])) },
   ];
 }

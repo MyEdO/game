@@ -45,6 +45,16 @@ describe('#1231 — NEUTRES jugés au comportement (LDB 85 l.383)', () => {
   });
 });
 
+describe('MyEdO/game#7798 — Effrayant ne vise pas son propre camp (LDB 10 l.398 ; CRB 021 l.290)', () => {
+  const effrayant = (kind: Combatant['kind'], over: Partial<Combatant> = {}) => mk('e', kind, { talents: [{ talentId: 'effrayant', times: 2 }], ...over });
+  it('un compagnon ne le craint pas, un adversaire oui, un compagnon qu’il combat aussi', () => {
+    const hero = mk('h', 'heros');
+    expect(fearSourceFor(hero, sourceCombattant(effrayant('heros')))).toBeNull();
+    expect(fearSourceFor(hero, sourceCombattant(effrayant('ennemi')))).toEqual({ kind: 'peur', indice: 2 });
+    expect(fearSourceFor(hero, sourceCombattant(effrayant('heros', { engagedWith: ['h'] })))).toEqual({ kind: 'peur', indice: 2 });
+  });
+});
+
 describe('#1231 — trace d’attaque du Round, ORIENTÉE', () => {
   it('un tir marque l’attaquant seul : la victime n’est pas rendue agressive en retour', () => {
     const tireur = mk('t', 'pnj', { size: 'moyenne' });

@@ -4916,6 +4916,19 @@
         "quote": "Mystic"
       }
     ],
+    "talentBorne": {
+      "talent": {
+        "id": "magie-des-arcanes",
+        "spec": "cieux"
+      },
+      "sorts": [
+        "ironie-du-destin",
+        "maudit",
+        "le-premier-signe-d-amul",
+        "le-second-signe-d-amul",
+        "le-troisieme-signe-d-amul"
+      ]
+    },
     "coeur": "5e"
   },
   {
@@ -7525,6 +7538,213 @@
       "book": "guide-des-nains",
       "page": 78,
       "note": "DPG 20 l.783"
+    }
+  },
+  {
+    "id": "contrebandier-terrestre",
+    "type": "careers",
+    "label": "Contrebandier terrestre",
+    "labelF": "Contrebandière terrestre",
+    "class": {
+      "id": "riverains"
+    },
+    "races": [
+      "nain",
+      "halfling",
+      "haut-elfe",
+      "humain"
+    ],
+    "aLaPlaceDe": {
+      "id": "contrebandier"
+    },
+    "descRef": {
+      "book": "salzenmund",
+      "ch": "72",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarf-halfling-high-elf-human",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "604fc1ad1ac80ece"
+        }
+      ]
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 141,
+      "note": "Salzenmund 72 l.7-9"
+    },
+    "avantLesRevenus": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "tirageCommun",
+            "table": {
+              "id": "evenements-de-contrebande"
+            },
+            "cible": "heros"
+          }
+        ]
+      }
+    },
+    "enGeole": true
+  },
+  {
+    "id": "garde-maritime",
+    "type": "careers",
+    "label": "Garde maritime",
+    "class": {
+      "id": "guerriers"
+    },
+    "races": [
+      "haut-elfe"
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a90837a06b05284b"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 64,
+      "note": "HEPG 27 l.3"
+    }
+  },
+  {
+    "id": "maitre-des-epees",
+    "type": "careers",
+    "label": "Maître des épées",
+    "labelF": "Maîtresse des épées",
+    "class": {
+      "id": "guerriers"
+    },
+    "races": [
+      "haut-elfe"
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f2557447cbf2cf8e"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 66,
+      "note": "HEPG 28 l.3"
+    }
+  },
+  {
+    "id": "guerrier-fantome",
+    "type": "careers",
+    "label": "Guerrier fantôme",
+    "labelF": "Guerrière fantôme",
+    "class": {
+      "id": "itinerants"
+    },
+    "races": [
+      "haut-elfe"
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "31",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "b893969ddb6951cc"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 70,
+      "note": "HEPG 31 l.3"
+    }
+  },
+  {
+    "id": "marchand-aventurier",
+    "type": "careers",
+    "label": "Marchand aventurier",
+    "labelF": "Marchande aventurière",
+    "class": {
+      "id": "citadins"
+    },
+    "races": [
+      "haut-elfe"
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "32",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2f8781187fa8be0d"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 72,
+      "note": "HEPG 32 l.3"
+    }
+  },
+  {
+    "id": "esthete",
+    "type": "careers",
+    "label": "Esthète",
+    "class": {
+      "id": "courtisans"
+    },
+    "races": [
+      "haut-elfe"
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "33",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f9b6e116b0674531"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 74,
+      "note": "HEPG 33 l.3"
     }
   }
 ]

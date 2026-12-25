@@ -81,7 +81,7 @@ function balayer(N: number, destination: string | undefined, auPalier: boolean):
         });
         const { victoires, impasses, parCamp } = bilanDesCombats(issues);
         const courts = issues.filter((r) => r.pas.length < 5).length;
-        console.log(`${d.id} ${genre} ${ennemis.map(nomDeCreature).join('+')} : ${victoires}/${N} victoires, ${impasses} impasses, ${courts} courts, ${parCamp.heros?.morts ?? 0} morts, ${((Date.now() - t0) / N).toFixed(0)} ms`);
+        console.log(`${d.id} ${genre} ${ennemis.map((id) => nomDeCreature(id, composerLeJeu(JEU_DU_ROGUELITE.composition))).join('+')} : ${victoires}/${N} victoires, ${impasses} impasses, ${courts} courts, ${parCamp.heros?.morts ?? 0} morts, ${((Date.now() - t0) / N).toFixed(0)} ms`);
       }
     }
   }

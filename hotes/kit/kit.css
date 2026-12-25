@@ -23,6 +23,11 @@
 @import url(pieces.css);
 @import url(bandeau.css);
 
+/* une surface qui se glisse (`reconnaitreLesGestes`, `gestes.ts`), son curseur au repos en `--repos` : ce qu'elle porte garde le
+   sien pendant qu'elle le change, sans que le navigateur en recalcule le style */
+.a-glisser,.a-glisser>*{cursor:var(--repos,auto)}
+.a-glisser.glisse{cursor:grabbing}
+
 /* les noms des marques des États au-dessus d'un porteur (`poserLesMarques`, `etats.ts`), cernés d'encre, par-dessus leur calque (`calqueDEffets`) */
 .marques-d-etat{position:absolute;z-index:3001;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:none;white-space:nowrap}
 :not(:hover,.actif)>.marques-d-etat:is(.serree,.coupee){visibility:hidden}
