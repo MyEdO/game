@@ -15,4 +15,4 @@ metadata:
 **Verbatim (2026-12-25)** : « Les ambitions à long terme vont plus loin qu une simple vengeance », « C est comme l objectif de fin de campagne », « Une ambition à long terme peut commencer flou et se préciser au fur et à mesure »
 **Verbatim (2026-12-25)** : « Genre la bande du négociateur a t elle du sens ? On a un système d effectif maintenant »
 
-Porteur : `docs/campagne-authoring.md` (§ 10ter), `.claude/skills/creer-une-campagne/SKILL.md` — #7827
+Porteur : `docs/campagne-authoring.md`, `.claude/skills/creer-une-campagne/SKILL.md`
