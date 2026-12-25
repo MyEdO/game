@@ -349,6 +349,11 @@ interface ChampsDOp {
   jauge: 'jauge';
 }
 
+/** La Localisation du Projectile de `o` se tire-t-elle : l'op le dit, ou ni elle, ni la touche, ni le Test d'Incantation ne la donnent.
+ *  LDB 46 l.101 ; LDB 13 l.137-145 */
+export const tireSaLocalisation = (o: Extract<GameOp, { op: 'wounds' }>, ctx: Pick<OpsCtx, 'location' | 'jet'>): boolean =>
+  !!o.localisationAuHasard || (o.localisation === undefined && ctx.location === undefined && ctx.jet === undefined);
+
 /** Les jambes entre lesquelles tire une op `wounds` à `apFrom: 'jambe'`. DSLF 030 l.38 */
 export const JAMBES = ['jambeG', 'jambeD'] as const satisfies readonly HitLocation[];
 
@@ -677,7 +682,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     return dejaDit ? [] : de(deDuFacteur(etatDeLaJauge(target.jauges, jauge), jauge, facteurDeLaJauge(jauge, id)));
   },
   // LDB 13 l.137-145 ; DSLF 030 l.38
-  wounds: (o): DeDeclare<ChampsDOp['wounds']>[] => (o.localisationAuHasard ? [{ champ: 'localisation' as const, spec: { n: 1, sides: 100 }, libelle: t('op.blessures.deLocalisation') }]
+  wounds: (o, _target, ctx): DeDeclare<ChampsDOp['wounds']>[] => (o.localisationAuHasard || (o.projectile && tireSaLocalisation(o, ctx)) ? [{ champ: 'localisation' as const, spec: { n: 1, sides: 100 }, libelle: t('op.blessures.deLocalisation') }]
     : o.apFrom === 'jambe' ? [{ champ: 'jambe' as const, spec: { n: 1, sides: JAMBES.length }, libelle: t('op.blessures.deJambe') }] : []),
   // LDB 09 l.475 ; CRB 028 l.212
   intoxicate: (o, target, ctx, avant): DeDeclare<ChampsDOp['intoxicate']>[] => {
@@ -870,7 +875,7 @@ export function demandesDeDes(ops: readonly GameOp[], target: Combatant, ctx: Op
  *  chemin avant d'avoir de quoi l'annoncer ; sous `cat`, le grimoire que donne `giveTrapping` compte. #1508 ; VDM 12 l.645-653 */
 export function opDemandeUnDe(op: GameOp, cat?: Catalogue): boolean {
   switch (op.op) {
-    case 'wounds': return op.localisationAuHasard !== undefined || op.apFrom === 'jambe' || desDesFormules(op).length > 0;
+    case 'wounds': return !!op.projectile || op.localisationAuHasard !== undefined || op.apFrom === 'jambe' || desDesFormules(op).length > 0;
     case 'reduceDiseaseDays': return op.dice !== undefined;
     case 'objetPerdu': return op.tirage === 'auHasard';
     case 'push': return op.direction === 'auHasard' || desDesFormules(op).length > 0;

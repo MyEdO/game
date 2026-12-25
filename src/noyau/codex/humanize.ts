@@ -104,6 +104,7 @@ import type { TraitPose } from '../../data/schemas/grammaire/reference';
 import { giveTrappingLabel } from '../../engine/items';
 import { SIZE_LABEL } from '../../engine/size';
 import { retraitsDits } from '../../engine/weaponDamage';
+import { libelleDesPAIgnores } from '../../engine/armourBypass';
 import { cibleDeRef, libelleDeCible, libelleDePsy } from '../../engine/psych/ciblage';
 import { libelleDuTraitOctroye } from '../../engine/psych/opsPsy';
 import { formatMoney, fromBrass, libelleDEchelon, libelleDuStatut, toMoney } from '../../engine/money';
@@ -883,7 +884,11 @@ function revelation(o: Extract<GameOp, { op: 'reveler' }>, cat: Catalogue): stri
 /** Rendu joueur des opérations. Chaque branche produit le texte de sa propre opération. */
 export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDuProcessus()): string {
   switch (o.op) {
-    case 'wounds': return `${t('codex.op.blessures', { n: humanizeFormula(o.amount, cat), s: plural(o.amount, '', 's') })}${o.localisationAuHasard ? t('codex.op.blessures.localisationAuHasard') : o.apFrom === 'jambe' ? t('codex.op.blessures.uneJambe') : ''}${o.ignoreAP === false ? '' : t('codex.op.blessures.ignorerLesPA')}${o.bypassArmour === 'metal' ? t('codex.op.blessures.metal') : o.bypassArmour === 'nonMagic' ? t('codex.op.blessures.nonMagique') : ''}`;
+    case 'wounds': if (o.projectile) {
+      const pa = o.ignoreAP ? t('codex.fiche.ignorePa') : o.bypassArmour === undefined ? '' : t('codex.fiche.ignorePaDe', { pa: libelleDesPAIgnores(o.bypassArmour) });
+      return t('codex.op.blessures.projectile', { n: humanizeFormula(o.amount, cat), pa, be: o.ignoreTB ? t('codex.fiche.ignoreBe') : '', lieu: o.localisation ? t('codex.op.blessures.aLaLocalisation', { loc: HIT_LOCATION_LABELS[o.localisation] }) : o.localisationAuHasard ? t('codex.op.blessures.localisationAuHasard') : '' });
+    }
+      return `${t('codex.op.blessures', { n: humanizeFormula(o.amount, cat), s: plural(o.amount, '', 's') })}${o.localisationAuHasard ? t('codex.op.blessures.localisationAuHasard') : o.apFrom === 'jambe' ? t('codex.op.blessures.uneJambe') : ''}${o.ignoreAP === false ? '' : t('codex.op.blessures.ignorerLesPA')}${o.bypassArmour === 'metal' ? t('codex.op.blessures.metal') : o.bypassArmour === 'nonMagic' ? t('codex.op.blessures.nonMagique') : ''}`;
     case 'heal': {
       const n = humanizeFormula(o.amount, cat);
       return o.perdues ? t('codex.op.soin.exposition', { n, volet: t(`step.${o.perdues}`) }) : t('codex.op.soin', { n });
@@ -1013,7 +1018,10 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'nourrir': return t(o.enCas ? 'codex.op.enCas' : 'codex.op.repas');
     case 'exposeDisease': return t('codex.op.expositionAUneMaladie', { nom: refLabel('maladies', { id: o.disease.id }, undefined, cat) });
     case 'contractDisease': return t(o.contraction === false ? 'codex.op.maladieProlonge' : 'codex.op.maladieContractee', { nom: refLabel('maladies', { id: o.disease.id }, undefined, cat) });
-    case 'kill': return t('codex.op.mort');
+    case 'kill': return o.survie
+      ? t('codex.op.mort.survie', { carac: CHAR_LABELS[o.survie.caracteristique], valeur: o.survie.valeur, blessures: o.survie.blessures })
+      : t('codex.op.mort');
+    case 'ranimer': return t('codex.op.ranimer', { minutes: o.depuis.minutes, n: humanizeFormula(o.blessures, cat) });
     case 'blessureCritique': {
       if (o.entree) return t('codex.op.blessureCritique.nommee', { blessure: libelleDeValeur(blessureNommeeSchema, o.entree) });
       const blessure = t(`codex.op.blessureCritique.${o.lieu}`) + (o.illusoire ? t('codex.op.blessureCritique.illusoire') : '');
@@ -1055,7 +1063,9 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       const difficulte = libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat));
       return o.trait ? t('codex.op.protectionParFM.trait', { difficulte, trait: refLabel('traits', o.trait, undefined, cat) }) : t('codex.op.protectionParFM', { difficulte });
     }
-    case 'actionSupplementaire': return o.round === undefined ? t('codex.op.actionSupplementaire.auProchainTour') : t('codex.op.actionSupplementaire', { n: o.round });
+    case 'actionSupplementaire':
+      if (o.metres !== undefined) return t(o.round === undefined ? 'codex.op.actionSupplementaire.mouvementAuProchainTour' : 'codex.op.actionSupplementaire.mouvement', { metres: o.metres, n: o.round ?? 0 });
+      return o.round === undefined ? t('codex.op.actionSupplementaire.auProchainTour') : t('codex.op.actionSupplementaire', { n: o.round });
     case 'paliersDeCharge': return o.mod === undefined ? t('codex.op.paliersDeCharge.aucun') : t('codex.op.paliersDeCharge', { n: o.mod, s: plural(o.mod, '', 's') });
     case 'multiplieLesBlessures': return o.envers.id === ARG_TEMPLATE
       ? t('codex.op.multiplieLesBlessures.cible', { n: o.facteur })
@@ -1206,6 +1216,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       + (o.surLOccupant ? t('codex.op.teleportation.place', { n: o.surLOccupant.recul, etats: etatsNommes(o.surLOccupant.etats, cat) }) : '')
       + (o.surLesEngages ? t(`codex.op.teleportation.engages${o.surLesEngages.depart && o.surLesEngages.arrivee ? '' : o.surLesEngages.depart ? '.depart' : '.entree'}`, { etats: etatsNommes(o.surLesEngages.etats, cat) }) : '');
     case 'chain': return t('codex.op.chaine', { n: humanizeFormula(o.maxBounces, cat), s: plural(o.maxBounces, '', 's'), m: humanizeFormula(o.hopMeters, cat), si: humanizeCondition(o.si, [], false, cat) })
+      + (o.enLigne ? t('codex.op.chaine.enLigne') : '')
       + (o.dansLaPortee ? t('codex.op.chaine.dansLaPortee') : '')
       + (o.degatsParSaut ? t('codex.op.chaine.degats', { n: avecSigne(o.degatsParSaut) }) : '')
       + (o.ciblesParDR ? t('codex.op.chaine.parDR', { v: humanizePerSL(o.ciblesParDR) }) : '');
@@ -1832,6 +1843,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'sinMod': return t('op.sansPecheARetirer', { name });
     case 'retirerLIvresse': return t('op.sansIvresseARetirer', { name });
     case 'consacrerLeCorps': return t('op.corpsDejaConsacre', { name });
+    case 'ranimer': return t('op.sansMortARanimer', { name });
     case 'cureDisease': return t('op.sansMaladieAGuerir', { name });
     case 'cureCriticalWound': return t('op.sansCritiqueAGuerir', { name });
     case 'abregerLaFracture': return t('op.sansFractureAAbreger', { name });

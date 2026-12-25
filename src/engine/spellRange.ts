@@ -64,3 +64,6 @@ export function ancreDeLaZdE({ range, target, effects }: { range?: SpellRange | 
   if (target.span === 'ligne-largeur' || target.span === 'ligne-longueur') return 'point';
   return target.anchor ?? (range?.kind === 'self' ? 'caster' : 'point');
 }
+
+/** Le sort peut-il viser un cadavre. LDB 42 l.110 ; CRB 067 l.93 ; VDM 06 l.268-270 */
+export const viseLesMorts = (spell: Pick<SpellData, 'target'>): boolean => (spell.target?.kind === 'count' || spell.target?.kind === 'area') && spell.target.morts === true;

@@ -75,6 +75,8 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     largeur: formuleSansTirageSchema.optional(),
     anchor: z.literal('target').optional(),
     excludesCaster: z.boolean().optional(),
+    /** VDM 06 l.268-270 */
+    morts: z.literal(true).optional(),
     affects: conditionSchema.optional(),
     /** Cibles que désigne le lanceur : un camp, ou tous avec ou sans lui. VDM 09 l.346-354 ; RM 48 l.19 */
     choixDeCibles: enumNomme({ camp: 'le camp visé', lanceur: 'le lanceur s’épargne ou non' }).optional(),
@@ -97,6 +99,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     largeur: { label: 'Largeur en mètres' },
     anchor: { label: 'Ancre sur la cible' },
     excludesCaster: { label: 'Lanceur exclu' },
+    morts: { label: 'Vise aussi un cadavre' },
     affects: { label: 'Cibles affectées' },
     choixDeCibles: { label: 'Choix des cibles' },
     structures: { label: 'Effets sur les structures franchies' },

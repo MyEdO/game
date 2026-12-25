@@ -359,6 +359,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
    *  liste d'ids en dur. VDM 05 *Défaut* : « Tous les Atouts de l'arme disparaissent ».
    *  La charge `augmentWeapon` porte l'énumération de polarité dans `removeType`. */
   removedTypes?: ('atout' | 'defaut')[];
+  /** Les Défauts de cette arme empirent (altération `augmentWeapon.empirerLesDefauts`). VDM 05 l.326 */
+  defautsEmpires?: true;
   /** `id` de munition REPRÉSENTATIVE de l'arme (la première de `TrappingData.munitions`), là où `subType` seul ne
    *  la nomme pas. Lu par `ammoFamilyLabel` pour le hint joueur. */
   defaultAmmo?: string;
@@ -473,6 +475,8 @@ export interface WeaponEnchant {
   removeQualities?: string[];
   /** Retire toutes les qualités de ce TYPE, lu dans le registre (VDM 05 Défaut « Tous les Atouts […] disparaissent »). */
   removeType?: 'atout' | 'defaut';
+  /** VDM 05 l.326 */
+  empirerLesDefauts?: true;
   /** Neutralise les AUTRES enchantements de l'arme (VDM 05 Défaut, clause gatée à +4 DR). */
   suppressEnchants?: boolean;
   /** Son premier Dégât détruit l'objet. VDM 05 l.411 */
@@ -1621,6 +1625,9 @@ export type CauseDuDeces =
   /** LDB 85 l.199 */
   | { genre: 'dissolution' };
 
+/** Une mort constatée : sa cause, et la minute de jeu où le balayage l'a notifiée (`constaterLesMisesHorsDeCombat`). VDM 06 l.270 */
+export type Deces = CauseDuDeces & { a?: number };
+
 /** La raison d'une sortie vivante de la rencontre (`sortirDeLaRencontre`). LDB 17 l.31 ; #215 ; #237 */
 export type RaisonDuRetrait =
   /** #215 */
@@ -2140,7 +2147,7 @@ export interface Combatant {
   /** Hors de combat définitif. */
   dead?: boolean;
   /** CRB 021 l.203 */
-  deces?: CauseDuDeces;
+  deces?: Deces;
   /** Le déclencheur `onSlain` a déjà été émis pour ce combattant (mise hors de combat) — garde-fou
    *  d'unicité : `onSlain` peut être atteint par plusieurs chemins de mort, on ne le tire qu'UNE fois. */
   slainNotified?: boolean;
