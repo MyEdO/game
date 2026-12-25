@@ -24,7 +24,7 @@ import type { EtatDeJeu, Jeu } from './etat';
 import { combatGeomOfList } from './mount';
 import { inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
 import { pointsDuCorps } from './monde/footprint';
-import { abordsDeLaPart, discTiles, type PartDeZone } from './monde/zones';
+import { abordsDeLaPart, discTiles, zonesEnJeu, type PartDeZone } from './monde/zones';
 import { dansLaZoneJouable, wallOnSight, type Scene, type SceneEntity } from './monde/scene';
 import { memoByRefDeps } from './monde/sceneMemo';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -130,7 +130,7 @@ export function caseDeZoneEnVue(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissa
   if (scene?.deplacement === 'libre') return (c) => abordsDeLaPart(c, RAYON_DE_L_OEIL_M).some((p) => caseEnVue(etat, p));
   const cat = etat.catalogue ?? catalogueDuProcessus();
   const bordVu = (t: { x: number; y: number; z?: number }) => !!scene && discTiles(t, 1, t.z).some((v) => caseEnVue(etat, v) && !wallOnSight(scene, v, t, t.z ?? 0, undefined, cat));
-  const montrees = new Set((etat.battle?.zones ?? []).filter((z) => z.blocksLoS && z.tiles.some(bordVu)).flatMap((z) => z.tiles.map((t) => `${t.x},${t.y}`)));
+  const montrees = new Set(zonesEnJeu(etat).filter((z) => z.blocksLoS && z.tiles.some(bordVu)).flatMap((z) => z.tiles.map((t) => `${t.x},${t.y}`)));
   return (c) => caseEnVue(etat, c) || montrees.has(`${c.x},${c.y}`);
 }
 

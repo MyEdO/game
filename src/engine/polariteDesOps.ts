@@ -141,7 +141,7 @@ export function spellIsOffensive(spell: SpellData, cat: Catalogue = catalogueDuP
 /** Le sort tel que le vit qui se tient dans sa zone : ses passifs et les ops qu'elle joue à sa traversée ou à chaque Round comptent comme des
  *  effets à la cible. Une zone qui trie qui elle gêne (`barriere`, `qui`) n'y ajoute rien. LDB 48 l.252, l.286 ; CRB 071 l.177 */
 export function sortDansSaZone<S extends Pick<SpellData, 'effects'>>(spell: S): S {
-  const ops = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' && !o.barriere && !o.qui ? [...spellOps(o.onCross, 'target'), ...(o.passive ?? []), ...spellOps(o.perRound, 'target')] : []));
+  const ops = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' && !o.barriere && !o.qui ? [...spellOps(o.onCross, 'target'), ...(o.passive ?? []), ...(o.passiveDesPris ?? []), ...spellOps(o.perRound, 'target')] : []));
   if (!ops.length || !spell.effects) return spell;
   return { ...spell, effects: { kind: 'sequence', etapes: [spell.effects, { kind: 'effet', effet: { type: 'ops', on: 'target', ops } }] } };
 }

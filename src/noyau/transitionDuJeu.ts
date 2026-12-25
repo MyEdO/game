@@ -13,12 +13,17 @@ import { synchroniserLesTraitsConferes } from '../engine/traitsConferes';
 import { circonstancesDuGroupe } from './meteoDuLieu';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { releaseRecomposedRanks } from './monde/seating';
 import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
 import type { EtatDeJeu, PorteurDObjectif } from './etat';
 import { brouillonTenu } from './acteDeSoin';
 import { aurasDuCombat, passifsDesZones } from './monde/auras';
+import { avecLesZonesPosees, sansLesSortis, sceneApresLeCombat, zonesEnJeu } from './monde/zones';
+import { altitudeDe, positionPosee } from './monde/spawn';
+import { porteParLaScene } from './monde/footprint';
+import { isStructure } from '../engine/structures';
 import { passifsDesPassages } from './monde/passages';
 import { passifsDuSeulPorteur } from './tenebres';
 import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
@@ -41,7 +46,7 @@ import type { Combatant } from '../engine/types';
  * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose dix
  * observations de la même écriture : l'état des objets portés (`objetsSuivis`), les Blessures des combattants touchés
  * (`blessuresSuivies`),
- * l'occupation des sièges (`chaisesLevees`), les sols d'un combat fini (`solsRendus`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
+ * l'occupation des sièges (`chaisesLevees`), les zones d'un combat fini (`zonesDuCombatRendues`) et les sols qu'elles tiennent (`solsRendus`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
  * Blessures réconciliées), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent,
  * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les huit premières rendent : la vision qu'elles changent est celle que le
@@ -49,13 +54,33 @@ import type { Combatant } from '../engine/types';
  */
 export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
   const objets = objetsSuivis(prev, s);
-  const scene = solsRendus({ ...s, scene: chaisesLevees(prev, s) ?? s.scene });
+  const scene = solsRendus({ ...s, scene: zonesDuCombatRendues(prev, chaisesLevees(prev, s), s) ?? s.scene });
   const ecriture = { ...objets, ...blessuresSuivies(prev, { ...s, ...objets }), ...(scene !== s.scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s), ...prisesSansPorteur(prev, s) };
   Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, passifsProjetesSuivis(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, brouillonTenu({ ...s, ...ecriture }));
   return Object.keys(ecriture).length ? ecriture : null;
+}
+
+/** LES ZONES POSÉES PASSENT AU COMBAT QUI S'ENGAGE (`BattleState.zones`), CELLES D'UN COMBAT FINI RESTENT EN SCÈNE (`sceneApresLeCombat`), quelle que soit l'écriture qui le finit ; `scene`, déjà réécrite par la
+ *  même transition, sinon. #6255 */
+function zonesDuCombatRendues(prev: EtatDeJeu, scene: EtatDeJeu['scene'], s: EtatDeJeu): EtatDeJeu['scene'] {
+  const enJeu = scene ?? s.scene;
+  if (s.battle?.zones && enJeu?.zonesPosees) return avecLesZonesPosees(enJeu, []);
+  if (!prev.battle?.zones || s.battle || !enJeu || enJeu.id !== prev.scene?.id) return scene;
+  const rendue = sceneApresLeCombat(enJeu, prev.battle.zones, s.gameTime);
+  return rendue === enJeu ? scene : rendue;
+}
+
+/** Porte le corps posé `c` à la hauteur que ses passifs lui donnent, ou l'en redescend ; rend s'il a bougé. VDM 06 l.391 */
+function suivreSonAltitude(scene: EtatDeJeu['scene'], c: Combatant, cat: Catalogue): boolean {
+  const { pos } = c, altitude = altitudeDe(c, cat);
+  if (!pos || isStructure(c) || porteParLaScene(c, cat) || (altitude === 0 && !pos.h)) return false;
+  const voulue = positionPosee(scene, pos, cat, altitude);
+  if (Math.abs((voulue.h ?? 0) - (pos.h ?? 0)) < 1e-9) return false;
+  c.pos = voulue;
+  return true;
 }
 
 /** Les entrées de la vision du groupe (`VisionInput`, `visionState.ts`). */
@@ -116,7 +141,10 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
   const lieu = faitsDuLieu(() => s);
   const tenu = (c: Combatant, { op, de }: PassiveMod): boolean => op.op === 'tantQue'
     && evalCondition(op.si, combatConditionCtx(c, { caster: inBattleId(battle, de) ?? c, now: s.gameTime, catalogue: cat }, lieu), cat);
-  const desZones = passifsDesZones(s.scene, battle?.combatants ?? [], battle?.zones);
+  const surPlace = battle?.combatants ?? s.party.map((h) => ({ ...h, pos: s.partyPos }));
+  const enJeu = zonesEnJeu(s), zones = sansLesSortis(enJeu, surPlace, s.scene, cat);
+  const suivies = zones === enJeu ? {} : battle ? { battle: { ...battle, zones } } : s.scene ? { scene: avecLesZonesPosees(s.scene, zones) } : {};
+  const desZones = passifsDesZones(s.scene, surPlace, zones, cat);
   const voulusPour = (c: Combatant, ...places: readonly ReadonlyMap<string, PassiveMod[]>[]): Combatant['passifsProjetes'] => {
     const recus = [...places, ...portes].flatMap((x) => x.get(c.id) ?? []);
     const projetes = [
@@ -136,8 +164,9 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
     for (const c of battle.combatants) {
       const voulus = voulusPour(c, auras, desPassages);
       const inchange = memes(c, voulus);
-      if (inchange && sansPret(c)) continue;
       c.passifsProjetes = voulus;
+      change = suivreSonAltitude(s.scene, c, cat) || change;
+      if (inchange && sansPret(c)) continue;
       if (!synchroniserLesTraitsConferes(c, cat) && inchange) continue;
       etats.push(...syncDerivedConditions(c, cat, s.gameTime).map((entree) => ({ entree, cid: c.id })));
       change = true;
@@ -173,7 +202,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
     const rapproche = { ...c, passifsProjetes: voulus };
     return synchroniserLesTraitsConferes(rapproche, cat) || !inchange ? rapproche : c;
   }, !battle && !s.vessel && memeAide && ENTREES_DES_PASSIFS.every((k) => k === 'party' || k === 'compagnies' || s[k] === prev[k]) ? prev : undefined);
-  return { ...ecriture, ...(change ? { battle: { ...battle! } } : {}), ...(etats.length ? { pendingLogQueue: [...s.pendingLogQueue, ...etats] } : {}) };
+  return { ...ecriture, ...suivies, ...(change ? { battle: { ...battle!, ...suivies.battle } } : {}), ...(etats.length ? { pendingLogQueue: [...s.pendingLogQueue, ...etats] } : {}) };
 }
 
 /**
@@ -217,9 +246,9 @@ function chaisesLevees(prev: EtatDeJeu, s: EtatDeJeu): EtatDeJeu['scene'] {
   return debout === scene ? null : debout;
 }
 
-/** LE SOL D'UNE ZONE DE COMBAT PART AVEC LE COMBAT : hors de lui, la scène ne garde que les sols d'aucune zone
+/** LE SOL D'UNE ZONE PART AVEC ELLE : hors combat, la scène ne garde que les sols de ses zones posées et ceux d'aucune zone
  *  (`solsDesZones`). VDM 04 l.329 */
-const solsRendus = ({ scene, battle }: Pick<EtatDeJeu, 'scene' | 'battle'>): EtatDeJeu['scene'] => (scene?.solsPoses && !battle ? solsDesZones(scene, undefined) : scene);
+const solsRendus = ({ scene, battle }: Pick<EtatDeJeu, 'scene' | 'battle'>): EtatDeJeu['scene'] => (scene && (scene.solsPoses || scene.zonesPosees) && !battle ? solsDesZones(scene, scene.zonesPosees) : scene);
 
 /**
  * LE MENEUR DÉSIGNÉ QUI QUITTE LE GROUPE N'EN EST PLUS LE MENEUR (#4530), par la même observation de transition que

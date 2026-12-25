@@ -321,15 +321,15 @@ export const surincantationSchema = listeSansCle(z.array(groupeDeSurincantationS
   }
 }));
 
-/** Refuse, sous `chemin`, plus d'une zone ou plus d'un rebond joués par les effets `deBase` et les `options` prises
- *  ensemble. */
+/** Refuse, sous `chemin`, plus d'un rebond joué par les effets `deBase` et les `options` prises ensemble, et une zone que
+ *  poserait une option prise plusieurs fois. */
 export function refuserLesPosesEnTrop(ctx: z.RefinementCtx, chemin: (string | number)[], deBase: unknown, options: readonly { chaque?: true; remplace?: true; effects?: unknown }[]): void {
-  for (const [op, nom] of [['zone', 'une zone'], ['chain', 'un rebond']] as const) {
-    const porte = (effets: unknown): boolean => !opsRetenues(effets, (n) => n.op === op).next().done;
-    const porteuses = options.filter((o) => porte(o.effects));
-    if (porteuses.length > 1 || porteuses.some((o) => o.chaque) || (porte(deBase) && porteuses.some((o) => !o.remplace)))
-      ctx.addIssue({ code: 'custom', path: chemin, message: `le sort et ses options jouent au plus ${nom} : une seule option en pose, une fois, avec « remplace » si le sort en pose déjà.` });
-  }
+  const porte = (op: 'zone' | 'chain', effets: unknown): boolean => !opsRetenues(effets, (n) => n.op === op).next().done;
+  if (options.some((o) => o.chaque && porte('zone', o.effects)))
+    ctx.addIssue({ code: 'custom', path: chemin, message: 'une option prise plusieurs fois ne pose pas de zone.' });
+  const rebonds = options.filter((o) => porte('chain', o.effects));
+  if (rebonds.length > 1 || rebonds.some((o) => o.chaque) || (porte('chain', deBase) && rebonds.some((o) => !o.remplace)))
+    ctx.addIssue({ code: 'custom', path: chemin, message: 'le sort et ses options jouent au plus un rebond : une seule option en pose, une fois, avec « remplace » si le sort en pose déjà.' });
 }
 
 /** Les options qu'un Talent ouvre aux Sorts d'un Domaine que lance son porteur. */
@@ -339,8 +339,8 @@ export const surincantationDuDomaineSchema = structureDuDomaine(nommerChamps(z.s
 }).superRefine((v, ctx) => {
   if (v.groupes.some((g) => g.echelle)) ctx.addIssue({ code: 'custom', path: ['groupes'], message: '« echelle » gouverne l’échelle d’un sort : elle s’écrit au sort, jamais au Talent.' });
   if (v.groupes.some((g) => g.options?.some((o) => o.sort || o.ajoute))) ctx.addIssue({ code: 'custom', path: ['groupes'], message: '« sort » et « ajoute » changent les valeurs d’un sort : les écrire au sort, jamais au Talent, qui ignore le sort lancé.' });
-  // Le Talent ignore ce que pose le sort lancé : une zone ou un rebond y exige toujours « remplace ».
-  refuserLesPosesEnTrop(ctx, ['groupes'], [{ op: 'zone' }, { op: 'chain' }], v.groupes.flatMap((g) => g.options ?? []));
+  // Le Talent ignore ce que pose le sort lancé : un rebond y exige toujours « remplace ».
+  refuserLesPosesEnTrop(ctx, ['groupes'], [{ op: 'chain' }], v.groupes.flatMap((g) => g.options ?? []));
 }), {
   domaine: { label: 'Domaine', hint: 'Les sorts lancés dans ce Domaine offrent ces options au porteur' },
   groupes: { label: 'Groupes d’options' },

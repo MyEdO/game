@@ -83,19 +83,20 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
   return out;
 }
 
-/** Les passifs que les `zones` donnent à ceux qu'elles couvrent et concernent (`zoneTargets`), par id : une seule fois chaque passif d'un même
+/** Les passifs que les `zones` donnent à ceux qu'elles couvrent et concernent (`zoneTargets`), et à ceux d'entre eux qu'elles ont pris
+ *  (`BattleZone.pris`, LDB 49 l.31), par id : une seule fois chaque passif d'un même
  *  Sort, sans cumul. VDM 02 l.349-351 ; LDB 46 l.119 */
 export function passifsDesZones(scene: Scene | null, combatants: readonly Combatant[], zones: readonly BattleZone[] = [], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> {
   const out = new Map<string, PassiveMod[]>();
   for (const zone of zones) {
-    if (!zone.passive) continue;
+    if (!zone.passive && !zone.passiveDesPris) continue;
     const src = zone.source && effectRef({ source: zone.source });
     const caster = poseurDeLaZone(zone, combatants);
     for (const c of combatants) {
       if (isOutOfAction(c, cat) || !zoneCovers(zone, c, scene, cat) || !zoneTargets(zone, c, caster, cat) || zoneSansEffetSur(zone, c, cat)) continue;
       const recus = out.get(c.id) ?? [];
-      const neufs = zone.passive.filter((op) => !recus.some((m) => memeSource(m.src, src) && JSON.stringify(m.op) === JSON.stringify(op)));
-      out.set(c.id, [...recus, ...structuredClone(neufs).map((op) => ({ op, ...(src ? { src } : {}), ...(zone.casterId ? { de: zone.casterId } : {}) }))]);
+      const neufs = [...(zone.passive ?? []), ...(zone.pris?.includes(c.id) ? zone.passiveDesPris ?? [] : [])].filter((op) => !recus.some((m) => memeSource(m.src, src) && JSON.stringify(m.op) === JSON.stringify(op)));
+      out.set(c.id, [...recus, ...structuredClone(neufs).map((op) => ({ op, kind: 'magique' as const, ...(src ? { src } : {}), ...(zone.casterId ? { de: zone.casterId } : {}) }))]);
     }
   }
   return out;

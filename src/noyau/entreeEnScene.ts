@@ -22,6 +22,7 @@ import { emmenerLesInvocations } from './summonFlow';
 import * as partyFlow from './partyFlow';
 import { premierJeuDuGroupe } from './succession';
 import { mutationDeLaScene } from './monde/sceneInstance';
+import { sceneApresLeCombat } from './monde/zones';
 import { resetFields } from './stateFields';
 import { TIME_COST } from '../engine/timeCost';
 import { campaignStart, dayIndex, MINUTES_PER_DAY, minutesUntilNext } from '../engine/clock';
@@ -141,7 +142,8 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // garde pas un héros absent). Libéré AVANT la capture, sinon l'instance persistée rappellerait le
     // meneur à sa chaise au revisit — et l'assise des PNJ authorés, elle, s'y capture normalement.
     const poserLesInvocations = emmenerLesInvocations(get, set);
-    const leaving = partyFlow.releaseHeroSeats(get().scene);
+    const quittee = get().scene;
+    const leaving = partyFlow.releaseHeroSeats(quittee && get().battle ? sceneApresLeCombat(quittee, get().battle?.zones, get().gameTime) : quittee);
     const sceneInstances = { ...get().sceneInstances };
     if (leaving) {
       const leavingAuthored = sceneAuteurDuRegistre(leaving.id);

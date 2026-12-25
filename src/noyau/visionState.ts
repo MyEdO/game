@@ -30,7 +30,6 @@ import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { versionDesDatasets } from '../data/versionDataset';
 import { corpsDuCouple, meneurDuMonde } from './monde/combatants';
 import { pointDeVueDe, type PointVu, type VoileDeVue } from './monde/lineOfSight';
-import type { PartDeZone } from './monde/zones';
 import { voileDuLieu } from './meteoDuLieu';
 import { isOutOfAction } from '../engine/conditions';
 import { campOf } from '../engine/relations';
@@ -39,6 +38,7 @@ import { opsDuPorteur } from '../engine/trauma';
 import { isStructure } from '../engine/structures';
 import { combatGeomOfList } from './mount';
 import { pointsDuCorps } from './monde/footprint';
+import { zonesEnJeu, type PartDeZone } from './monde/zones';
 import type { Combatant } from '../engine/types';
 import type { BattleState, EtatDeJeu } from './etat';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -64,13 +64,13 @@ export interface VisionInput extends Pick<EtatDeJeu, 'travelPlan' | 'tourDeCampa
 export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'meneurChoisi' | 'partyPos' | 'catalogue'>, cat: Catalogue = s.catalogue ?? catalogueDuProcessus()): LightSource[] {
   const mpt = sceneMetresPerTile(s.scene!);
   const sources = [...mapLights(s.scene!, cat)];
+  for (const { lumiere, vortex } of zonesEnJeu(s)) {
+    if (!lumiere || lumiere === 'tenebres') continue;
+    const pos = vortex?.centre ?? lumiere.centre;
+    sources.push({ pos, z: pos.z, radiusTiles: rayonEnCases(lumiere.radiusM, mpt), ...(vortex ? { carried: true } : {}), ...(lumiere.tone ? { tone: lumiere.tone } : {}) });
+  }
   if (s.battle) {
     for (const c of s.battle.combatants) sources.push(...combatantLights(c, mpt));
-    for (const { lumiere, vortex } of s.battle.zones ?? []) {
-      if (!lumiere || lumiere === 'tenebres') continue;
-      const pos = vortex?.centre ?? lumiere.centre;
-      sources.push({ pos, z: pos.z, radiusTiles: rayonEnCases(lumiere.radiusM, mpt), ...(vortex ? { carried: true } : {}), ...(lumiere.tone ? { tone: lumiere.tone } : {}) });
-    }
     return sources;
   }
   // Combattant SYNTHÉTIQUE du groupe : items + armes tenues + effets actifs agrégés → `combatantLights`
@@ -102,7 +102,7 @@ function champDeLumiere(scene: Scene, entrees: EntreesDeLaVue, cat: Catalogue, e
   const champs = champsDeLaScene(scene, [JSON.stringify([ambient, sources, fumee, tenebres]), cat], () => new Map());
   const connu = champs.get(extensionTiles);
   if (connu) return connu;
-  const champ = sousLesTenebres(scene, computeLightField(scene, ambient, sources, fumee, undefined, cat, extensionTiles), tenebres, cat);
+  const champ = sousLesTenebres(scene, computeLightField(scene, ambient, sources, fumee, undefined, cat, extensionTiles), tenebres, sources, cat);
   champs.set(extensionTiles, champ);
   return champ;
 }
@@ -114,13 +114,13 @@ export function sceneLightField(s: VisionInput, cat: Catalogue = s.catalogue ?? 
 }
 
 /** Les entrées de la vue de `s` : plancher ambiant, `sceneLightSources`, voile du lieu (`voileDuLieu`) et cases
- *  noires des zones du combat. VDM 08 l.365-374 */
+ *  noires des zones en jeu. VDM 08 l.365-374 */
 export function entreesDeLaVue(s: VisionInput, cat: Catalogue): EntreesDeLaVue {
   return {
     ambient: ambientScalar(s.scene!, s.gameTime, s.lightLevel, cat),
     sources: sceneLightSources(s, cat),
     voile: voileDuLieu({ ...s, catalogue: cat }),
-    tenebres: (s.battle?.zones ?? []).flatMap((z) => (z.lumiere === 'tenebres' ? z.tiles : [])),
+    tenebres: zonesEnJeu(s).flatMap((z) => (z.lumiere === 'tenebres' ? z.tiles : [])),
   };
 }
 
@@ -183,6 +183,9 @@ export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly 
 export function caseDuRegard(s: Pick<VisionInput, 'battle' | 'partyPos'>, c: Pick<Combatant, 'pos' | 'size' | 'footprint'>): PointVu | undefined {
   return s.battle ? c.pos && pointDeVueDe(c, c.pos) : s.partyPos;
 }
+
+/** La case où se tient `c` : la sienne en combat, celle du groupe hors combat. */
+export const caseOuSeTient = (s: Pick<VisionInput, 'battle' | 'partyPos'>, c: Pick<Combatant, 'pos'>): Pt | undefined => (s.battle ? c.pos : s.partyPos);
 
 /** L'éclairage de la case `vise` pour `porteur` qui regarde depuis `depuis` (`spectateurDe`), sous le champ de lumière de
  *  `s` étendu par sa Vision nocturne (`sceneLightField`, `eclairageDeLaCase`). SOURCE UNIQUE de l'éclairage d'une case pour

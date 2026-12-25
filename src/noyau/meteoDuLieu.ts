@@ -13,7 +13,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { VoileDeVue } from './monde/lineOfSight';
 import type { CirconstancesDeLaMagie } from '../engine/magieDesObjets';
 import { isIndoor } from './monde/scene';
-import { losBlockingTiles } from './monde/zones';
+import { losBlockingTiles, zonesEnJeu } from './monde/zones';
 import type { IdDeCompagnie } from './designations';
 import { compagnieDeLaPlace, placeDuPorteur, type EtatDesPlaces } from './compagnies';
 
@@ -69,10 +69,10 @@ export function tempsSubiPar(etat: EtatDeLaMeteo & EtatDesPlaces & Pick<Jeu, 'co
   return meteoDuLieu(etat, place && compagnieDeLaPlace(etat, place)).subi;
 }
 
-/** Le voile de la vue au lieu : les cases opaques des zones du combat en cours et la portée où le temps la borne. SOURCE
+/** Le voile de la vue au lieu : les cases opaques des zones en jeu (`zonesEnJeu`) et la portée où le temps la borne. SOURCE
  *  UNIQUE de l'exploration et du combat. EDOC 08 l.76, l.82 ; Lustria 83 l.48, l.56 */
 export const voileDuLieu = (etat: EtatDeLaMeteo & { battle: Pick<BattleState, 'zones'> | null }): VoileDeVue =>
-  ({ fumee: losBlockingTiles(etat.battle?.zones), porteeM: meteoDuLieu(etat).visibiliteM });
+  ({ fumee: losBlockingTiles(zonesEnJeu(etat)), porteeM: meteoDuLieu(etat).visibiliteM });
 
 /** L'heure, et si le groupe est en plein air : en voyage hors d'un combat, ou là où aucune scène n'est un intérieur. ADE II 04 l.167 */
 export const circonstancesDuGroupe = (s: Pick<Jeu, 'gameTime' | 'travelPlan' | 'battle' | 'scene'>): CirconstancesDeLaMagie =>

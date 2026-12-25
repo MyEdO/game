@@ -20,7 +20,12 @@ import {
   croiseeOuverte,
   type WallSeg,
 } from './scene';
-import { echelleDe, type Echelle, estContinue, sceneMetresPerTile } from '../../geometry/grid';
+import {
+  echelleDe,
+  type Echelle,
+  estContinue,
+  sceneMetresPerTile,
+} from '../../geometry/grid';
 import { aretesA } from './wallIndex';
 import { terrainHorsGrille, terrainOpaque } from './terrain';
 import { caseDansGrille, grilleDesMasses, grilleDesPlanchers, regardSurLaGrille, type Occ } from './opacite';
@@ -41,7 +46,7 @@ import {
   footprintChebyshev,
 } from './footprint';
 import { coteDuPied, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
-import { ancreDePart, voilesDe, type PartDeZone } from './zones';
+import { ancreDePart, partsOpaquesA, voilesDe, type PartDeZone } from './zones';
 import { pointDeCase, type Pt } from './path';
 import { RAYON_DE_L_OEIL_M, verticalTiles } from './relief';
 import type { Combatant, CoverClass } from '../../engine/types';
@@ -305,17 +310,18 @@ export function lineOfSightCover(
   cat: Catalogue = catalogueDuProcessus(),
 ): { blocked: boolean; cover: CoverClass } {
   if (voile.porteeM !== undefined && distanceDeVue(scene, from, to, cat) > porteeDuVoile(voile, echelleDe(scene))) return { blocked: true, cover: 'totale' };
+  const fumee = voile.fumee.length ? partsOpaquesA(voile.fumee, distanceDeVue(scene, from, to, cat) * sceneMetresPerTile(scene)) : voile.fumee;
   if (scene.deplacement === 'libre') {
     return espaceDeLaScene(scene, cat).regard({ ...from, h: coteDuPied(scene, from, cat) + oeilDeLaCase(scene, from, cat) }, { ...to, rayonM: rayonDuPoint(scene, to, cat), cotes: hauteursVisees(scene, to, cat) }, {
-      corps: occupants.map((p) => ({ p, rayonM: rayonDuPoint(scene, p, cat) ?? RAYON_DE_L_OEIL_M })), voiles: voilesDe(scene, voile.fumee, cat),
+      corps: occupants.map((p) => ({ p, rayonM: rayonDuPoint(scene, p, cat) ?? RAYON_DE_L_OEIL_M })), voiles: voilesDe(scene, fumee, cat),
     });
   }
   // Fumée : bloque la vue sur tout le segment, extrémités INCLUSES (être DANS la fumée aveugle aussi).
   // Z-AWARE (#805). Les tiles de zone portent leur étage depuis `smokeZone` (`s.z`) ; une tile
   // héritée sans `z` (appelant tiers) retombe sur le SOL (`0`) — une fumée au sol n'aveugle QUE le sol.
-  if (voile.fumee.length) {
+  if (fumee.length) {
     const shotZ = from.z ?? 0;
-    const smoky = (p: Pt) => voile.fumee.some((s) => s.x === p.x && s.y === p.y && (s.z ?? 0) === shotZ);
+    const smoky = (p: Pt) => fumee.some((s) => s.x === p.x && s.y === p.y && (s.z ?? 0) === shotZ);
     if (smoky(from) || smoky(to) || tilesBetween(from, to).some(smoky)) return { blocked: true, cover: 'totale' };
   }
   // Angle mort VERTICAL (dead ground) : le parapet masque la vue trop plongeante sur ce qui est COLLÉ

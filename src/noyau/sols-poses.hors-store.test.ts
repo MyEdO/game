@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
+import { TIME_COST } from '../engine/timeCost';
 import { advanceTurn, applyCast, etatDeTourNeuf } from './combatFlow';
 import { emptyScene, heightAt, isWalkable, poserLesSols, tileAt, type Scene } from './monde/scene';
 import { mutationDeLaScene, sceneDeLaMutation } from './monde/sceneInstance';
@@ -98,10 +99,12 @@ describe('`zone.sol`', () => {
     finDuRound(f);
     expect([sol(f), pv(f)]).toEqual([0, 40]);
   });
-  it('le combat fini, le sol d’une zone part avec elle', () => {
-    const b = lancer(TERTRE.id);
+  it('le combat fini, le sol d’une zone tient en scène tant qu’elle dure, et part avec elle', () => {
+    const b = lancer(TERTRE.id), { left } = b.getState().battle!.zones![0].duration as { left: number };
     b.setState({ battle: null });
-    expect([sol(b), b.getState().scene!.solsPoses]).toEqual([0, undefined]);
+    expect([sol(b), b.getState().scene!.zonesPosees?.length]).toEqual([5, 1]);
+    b.getState().avancerLHorloge(left * TIME_COST.combatRound);
+    expect([sol(b), b.getState().scene!.zonesPosees, b.getState().scene!.solsPoses]).toEqual([0, undefined, undefined]);
   });
   it('une mare posée ferme ses cases au chemin, qui la contourne', () => {
     const b = lancer(MARE.id), { scene, battle } = b.getState();

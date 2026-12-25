@@ -22,6 +22,8 @@ import { portalsForParty, portesBatiesAuContact, type PorteBatie, type RoomPorta
 import { espaceDeLaScene, type CorpsEnPlace } from './monde/espaceDeLaScene';
 import { corpsEnPlace } from './monde/combatGeometry';
 import { rayonDeLEntite, rayonDuCorps } from './monde/footprint';
+import { applyZoneCrossings } from './combatPlacement';
+import { barrierePassee, zonesEnJeu } from './monde/zones';
 import { activeCombatant, actifDuTour, refusDuTour } from './combatFlow';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { IdDePorte } from './designations';
@@ -47,6 +49,9 @@ export function poserLeGroupe(get: Get, set: Set, pt: Pt, marche = false): boole
   // touche pas au regard ; `facingToward` y rendrait son défaut sud et claquerait la vue.
   if (from.x !== pt.x || from.y !== pt.y) set((s) => ({ facing: poserCapDuGroupe(s.facing, facingToward(from, pt, echelleDe(scene))) }));
   bus.emit(EVT.SCENE_DIRTY);
+  const meneur = marche ? meneurDuMonde(get()) : undefined;
+  if (meneur) applyZoneCrossings(get, set, meneur, [pt], from);
+  if (get().partyPos !== pt) return true; // le Test d'une barrière l'a ramené, ou l'y tient. VDM 04 l.373-380
   checkTriggers(get, set, marche ? from : undefined);
   // Déplacement-puis-interaction : l'interaction s'ouvre à la case D'ARRIVÉE du plan qui l'a
   // armée (`pendingInteract.at`), jamais à une adjacence croisée en chemin — le chemin vers l'abord
@@ -172,6 +177,8 @@ export function creerActionsDeMarche(get: Get, set: Set) {
         const etage = pasAutour(etat.scene, etat.partyPos, etat.catalogue).find((n) => n.x === pt.x && n.y === pt.y);
         return void refuserGeste(get, set, etage ? { motif: 'autreEtage', etage: etage.z ?? 0 } : { motif: 'horsDePas' });
       }
+      if (etat.party.some((h) => !h.dead && barrierePassee(zonesEnJeu(etat), { ...h, pos: etat.partyPos }, pt, etat.party, etat.scene, etat.catalogue)))
+        return void refuserGeste(get, set, { motif: 'horsDePas' });
       poserLeGroupe(get, set, pt, true);
     },
     affecterAuRang: (heroId, rang) => {

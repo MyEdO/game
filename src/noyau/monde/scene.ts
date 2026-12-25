@@ -69,6 +69,7 @@ import type { CustomStatblock } from '../../engine/statblock';
 import { chebyshev, pasDuTrajet } from '../../engine/grid';
 import type { PorteDuBati } from './bati/portesDuBati';
 import type { SeatAssignments } from './seating';
+import type { BattleZone } from './zones';
 
 /**
  * Une ACTION AUTHORÉE sur une instance de décor (#1687) — le vocabulaire OUVERT des gestes qu'un
@@ -304,7 +305,9 @@ export interface SceneEffectZone {
   perRound?: z.output<typeof sceneEffectZoneSchema.shape.perRound>;
   /** Le Test de traversée, dont l'échec joue `onCross` (`sceneZonesToBattle`). */
   crossTest?: z.output<typeof sceneEffectZoneSchema.shape.crossTest>;
-  /** Son bord arrête qui veut entrer, et sortir sous `deuxSens` (cf. `BattleZone.barriere`). */
+  /** Le seul sens où `onCross` prend (cf. `BattleZone.franchit`). LDB 49 l.31 */
+  franchit?: z.output<typeof sceneEffectZoneSchema.shape.franchit>;
+  /** Son bord arrête qui veut entrer, et sortir sous `deuxSens` ; sous `test`, le Test franchit (cf. `BattleZone.barriere`). */
   barriere?: z.output<typeof sceneEffectZoneSchema.shape.barriere>;
   /** Les seuls que la zone concerne (cf. `BattleZone.qui`). */
   qui?: z.output<typeof sceneEffectZoneSchema.shape.qui>;
@@ -441,6 +444,8 @@ export interface Scene {
    *  n'est assis ; `{}` explicite dit la même chose, et se distingue de l'absence à la CAPTURE de
    *  mutation (un effacement complet ne doit pas ressusciter l'assise authorée). */
   seatAssignments?: SeatAssignments;
+  /** Les zones que le jeu y a posées hors combat ou qu'un combat y a laissées (`zonesEnJeu`) ; jamais un document. #6255 */
+  zonesPosees?: BattleZone[];
   /** Corps architecturaux authorés : volumes, façades et toitures intentionnels. */
   architecture?: ArchitectureBody[];
   /** Emprises bâties : volumes clos et polygonaux, voisins des corps de l'architecture, qu'on ne parcourt pas. */

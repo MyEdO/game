@@ -108,13 +108,13 @@ describe('schéma des options d’un Sort', () => {
     refuse([{ options: [option('a')] }, { options: [option('a')] }], 'déjà dans un autre groupe');
   });
 
-  it('refuse une seconde zone, sauf celle d’une option qui remplace les effets du sort', () => {
+  it('admet plusieurs zones, et refuse celle d’une option prise plusieurs fois', () => {
     const pose = (remplace?: true) => option('a', { effects: ops('caster', ZONE), ...(remplace ? { remplace } : {}) });
     expect(lire([{ options: [pose()] }])).toEqual([]);
-    refuse([{ options: [pose()] }], 'au plus une zone', { effects: ops('caster', ZONE) });
+    expect(lire([{ options: [pose()] }], { effects: ops('caster', ZONE) })).toEqual([]);
     expect(lire([{ options: [pose(true)] }], { effects: ops('caster', ZONE) })).toEqual([]);
-    refuse([{ options: [pose(true), { ...pose(true), id: 'b' }] }], 'au plus une zone');
-    refuse([{ options: [{ ...pose(true), chaque: true }] }], 'au plus une zone');
+    expect(lire([{ options: [pose(true), { ...pose(true), id: 'b' }] }])).toEqual([]);
+    refuse([{ options: [{ ...pose(true), chaque: true }] }], 'ne pose pas de zone');
   });
 
   it('juge les effets d’une option à la durée qu’elle pose, et son rebond au Projectile', () => {
@@ -170,10 +170,10 @@ describe('schéma des options d’un Talent', () => {
     id: 't', type: 'talents', label: 'T', max: null, test: null, source, surincantation,
   }], CAT).error?.issues.map((i) => i.message) ?? [];
   const pose = option('a', { effects: ops('caster', ZONE) });
-  it('nomme un Domaine et ses groupes, sans échelle ; une zone y remplace les effets du sort', () => {
+  it('nomme un Domaine et ses groupes, sans échelle ; une zone s’y ajoute aux effets du sort ou les remplace', () => {
     expect(lire({ domaine: { id: 'feu' }, groupes: [{ options: [option('a')] }] })).toEqual([]);
     expect(lire({ domaine: { id: 'feu' }, groupes: [{ echelle: true }] })).toEqual([expect.stringContaining('jamais au Talent')]);
-    expect(lire({ domaine: { id: 'feu' }, groupes: [{ options: [pose] }] })).toEqual([expect.stringContaining('au plus une zone')]);
+    expect(lire({ domaine: { id: 'feu' }, groupes: [{ options: [pose] }] })).toEqual([]);
     expect(lire({ domaine: { id: 'feu' }, groupes: [{ options: [{ ...pose, remplace: true }] }] })).toEqual([]);
   });
 
