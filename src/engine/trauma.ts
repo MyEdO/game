@@ -1119,12 +1119,6 @@ function isAmputationTrauma(t: SequelleNeuve, cat: Catalogue): boolean {
   return entreeDe('traumas', t.traumaId, cat)?.amputation === true;
 }
 
-/** Insensible à la douleur (LDB 85 l.195) : les pénalités de Blessures Critiques NE DÉCOULANT PAS
- *  d'amputations sont ignorées (les États restent subis). Pur — lit les Traits portés (`traitsPortes`). CRB 021 l.274 */
-function painlessIgnores(c: Combatant, t: Trauma, cat: Catalogue): boolean {
-  return isPainless(traitsPortes(c, cat), cat) && !isAmputationTrauma(t, cat);
-}
-
 /** Quels « annulateurs » neutralisent chaque `kind` d'effet passif — TABLE de la fondation unifiée
  *  (LDB 17 Détermination / 85 Insensible / 73 prothèse). Le `kind` (flag de typage) → ses annulateurs. */
 const PASSIVE_CANCELLERS: Record<PassiveKind, ('determination' | 'painless' | 'prosthesis-all' | 'prosthesis-move')[]> = {
@@ -1163,14 +1157,15 @@ function traumaOpKind(op: GameOp): PassiveKind {
 }
 
 /** Un effet passif SURVIT-il à l'état du combattant (Détermination/Insensible/prothèse), selon son `kind` ?
- *  `t` (la séquelle porteuse) n'est requis que pour les annulateurs liés au porteur (Insensible/prothèse) ;
+ *  `sequelle` (la séquelle porteuse `t`, et si son porteur est Insensible à la douleur, qui ne garde que les pénalités
+ *  d'amputation : LDB 85 l.195 ; CRB 021 l.274) n'est requise que pour les annulateurs liés au porteur (Insensible/prothèse) ;
  *  les sources SANS séquelle (maladie/faim — gating par Détermination seule) l'omettent. */
-function modSurvives(c: Combatant, kind: PassiveKind, cat: Catalogue, t?: Trauma): boolean {
+function modSurvives(c: Combatant, kind: PassiveKind, cat: Catalogue, sequelle?: { t: Trauma; insensible: () => boolean }): boolean {
   for (const canc of PASSIVE_CANCELLERS[kind]) {
     if (canc === 'determination' && effetsAgissants(c).some((e) => e.ignoreCritMods)) return false;
-    if (canc === 'painless' && t && painlessIgnores(c, t, cat)) return false;
-    if (canc === 'prosthesis-all' && t && prosthesisCancels(c, t, 'all')) return false;
-    if (canc === 'prosthesis-move' && t && prosthesisCancels(c, t, 'movement')) return false;
+    if (canc === 'painless' && sequelle && !isAmputationTrauma(sequelle.t, cat) && sequelle.insensible()) return false;
+    if (canc === 'prosthesis-all' && sequelle && prosthesisCancels(c, sequelle.t, 'all')) return false;
+    if (canc === 'prosthesis-move' && sequelle && prosthesisCancels(c, sequelle.t, 'movement')) return false;
   }
   return true;
 }
@@ -1189,11 +1184,13 @@ function scaleEtatOp(op: OpPassive, mult: number): OpPassive {
  *  et n'a pas de recouvrement avec celle-ci. */
 export function traumaPassiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const out: PassiveMod[] = pertesDesPieds(c);
+  let lu: boolean | undefined;
+  const insensible = (): boolean => (lu ??= isPainless(traitsPortes(c, cat), cat));
   for (const t of c.traumas ?? []) {
     // `label` = LA séquelle porteuse (« Fracture à la jambe ») : elle porte son nom sur le Combattant,
     // donc une composante de jet issue d'elle n'a jamais à se replier sur sa famille. Aucun `src` : les
     // séquelles ne sont pas une catégorie du Codex — le NOM tient, le LIEN n'existe pas.
-    for (const o of traumaOps(t)) { const kind = t.passiveKind ?? traumaOpKind(o); if (modSurvives(c, kind, cat, t)) out.push({ op: o, kind, label: t.label }); }
+    for (const o of traumaOps(t)) { const kind = t.passiveKind ?? traumaOpKind(o); if (modSurvives(c, kind, cat, { t, insensible })) out.push({ op: o, kind, label: t.label }); }
   }
   return out;
 }

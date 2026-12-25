@@ -1143,7 +1143,7 @@ function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
     const membres = marcheursDe(get(), { compagnie: id });
     if (heures >= base - 1e-9) {
       const fatigue = membres.flatMap((h) => applyTravelFatigue(h, catalogue));
-      set(touchActors(get()));
+      set(touchActors(get(), membres.map((h) => h.id)));
       if (fatigue.length) get().ecrireAuJournal(fatigue);
     }
     if (heures <= base + 1e-9 || !entreeOfferteDe('regles', 'temps-de-voyage', catalogue)) continue;

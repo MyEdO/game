@@ -555,12 +555,12 @@ function administrerLeRemede(get: Get, set: Set, ph: PendingHeal, target: Combat
 
 /** Le soin d'un Round écoulé hors combat à un membre du groupe que personne ne tient, joué d'office : le premier acte qui
  *  retire un État qu'il porte, par le meilleur soigneur que le Round laisse libre et que personne ne tient non plus
- *  (`surfaceOf`). Rend ce soigneur ; `undefined` : aucun soin ne s'offre. MyEdO/game#7415 ; LDB 16 l.76 ; CRB 042 l.105 */
-export function soignerDOffice(get: Get, set: Set, patient: Combatant, soigneursDuRound: readonly string[]): string | undefined {
+ *  (`surfaceOf`) ; `prisAuRound` : les soigneurs que le Round a pris. Rend ce soigneur ; `undefined` : aucun soin ne s'offre. MyEdO/game#7415 ; LDB 16 l.76 ; CRB 042 l.105 */
+export function soignerDOffice(get: Get, set: Set, patient: Combatant, prisAuRound: () => readonly string[]): string | undefined {
   if (!porteursDuGroupe(get()).some((h) => h.id === patient.id)) return undefined;
   const { catalogue, party } = get();
   const tenus = party.flatMap((h) => (surfaceOf(get, h.id) ? [h.id] : []));
-  const s = { ...get(), medic: { patientId: patient.id, soigneursDuRound: [...soigneursDuRound, ...tenus] }, pendingSurgery: null };
+  const s = { ...get(), medic: { patientId: patient.id, soigneursDuRound: [...prisAuRound(), ...tenus] }, pendingSurgery: null };
   const acte = actesDeSoin(catalogue).find((a) => retraitParSoins(a, catalogue) && refusDeLActeALInfirmerie(s, a) === null);
   if (!acte) return undefined;
   const soin = soinDeLActe(s, acte);

@@ -30,13 +30,17 @@ import type {
 /** Le Test que juge la ligne « Tests » d'un Talent. LDB 10 l.19 ; CRB 021 l.105, l.612 */
 export type SujetDeLaLigneTests = SujetDuJet & { contexte?: ContexteDeTest; menace?: MenaceId };
 
-/** Le `t.times` d'une instance de Talent, borné au Maxi numérique ou par spécialisation de son entrée ; un Maxi lu d'un
- *  Bonus ou d'un Domaine borne l'achat (`talentMaxReached`). CRB 021 l.5, l.13 */
-function niveauBorne(t: Pick<TalentInstance, 'talentId' | 'times'>, cat: Catalogue): number {
-  const max = entreeDe('talents', t.talentId, cat)?.max;
-  if (typeof max === 'number') return Math.min(t.times, max);
-  return max != null && typeof max === 'object' && 'parSpecialisation' in max ? Math.min(t.times, max.parSpecialisation) : t.times;
-}
+/** Le Maxi numérique ou par spécialisation de chaque Talent qui en a un, par id ; un Maxi lu d'un Bonus ou d'un Domaine
+ *  borne l'achat (`talentMaxReached`). CRB 021 l.5, l.13 */
+const maxisDesTalents = memoParIdentite((cat: Catalogue): ReadonlyMap<string, number> =>
+  new Map(collectionDuCatalogue('talents', cat).flatMap(({ id, max }): [string, number][] => {
+    if (typeof max === 'number') return [[id, max]];
+    return max != null && typeof max === 'object' && 'parSpecialisation' in max ? [[id, max.parSpecialisation]] : [];
+  })));
+
+/** Le `t.times` d'une instance de Talent, borné au Maxi de son entrée (`maxisDesTalents`). CRB 021 l.5, l.13 */
+const niveauBorne = (t: Pick<TalentInstance, 'talentId' | 'times'>, cat: Catalogue): number =>
+  Math.min(t.times, maxisDesTalents(cat).get(t.talentId) ?? Infinity);
 
 /** Un Talent octroyé ; `enPlus`, les niveaux ajoutés à celui que le porteur possède, sans l'octroyer. LSS 50 l.47 */
 type Octroi = RefDesignee & { enPlus?: number };
@@ -73,10 +77,13 @@ export interface PorteurDeTalents<T extends Pick<TalentInstance, 'talentId' | 's
   passifsProjetes?: readonly PassiveMod[];
 }
 
+const AUCUN_TALENT: ReadonlySet<string> = new Set();
+
 /** Talents qu'un symptôme déclaré suspend tant qu'il dure (`diseasePassiveOps`), ou qu'un des passifs `desObjets` portés ou
  *  tenus suspend, par `suppressTalents` passif : lecture ciblée d'un passif STRUCTUREL, comme
  *  `talentsOctroyes`. CRB 039 l.187 ; ZI 13 l.907 */
-function talentsSuspendusParUnPassif(c: Pick<PorteurDeTalents, 'diseases' | 'activeEffects'>, desObjets: readonly PassifsDObjet[], cat: Catalogue): Set<string> {
+function talentsSuspendusParUnPassif(c: Pick<PorteurDeTalents, 'diseases' | 'activeEffects'>, desObjets: readonly PassifsDObjet[], cat: Catalogue): ReadonlySet<string> {
+  if (!desObjets.length && !c.diseases?.length && !c.activeEffects?.length) return AUCUN_TALENT;
   const suspendus = new Set<string>();
   const lire = (op: OpPassive): void => { if (op.op === 'suppressTalents') for (const t of op.talents) suspendus.add(t.id); };
   for (const { op } of diseasePassiveOps(c, cat)) lire(op);
@@ -148,13 +155,16 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
   const octrois = [
     ...talentsOctroyes(c, cat, desObjets), ...effectGrantedTalents(c),
     ...(c.passifsProjetes ?? []).flatMap(({ op }): Octroi[] => (op.op === 'grantTalent' ? [{ ...op.talent, ...(op.enPlus ? { enPlus: op.enPlus } : {}) }] : [])),
-    ...own.flatMap((t) => { const octroyes = desTalents.get(t.talentId); return octroyes && !suspendu(t.talentId) ? octroyes : []; }),
+    ...own.filter((t) => desTalents.has(t.talentId) && !suspendu(t.talentId)).flatMap((t) => desTalents.get(t.talentId)!),
   ];
   const portes: (T | TalentInstance)[] = [...own];
   for (const { id, spec, enPlus } of octrois) {
     if (!enPlus && !portes.some((t) => t.talentId === id && memeSpecialisation(t.spec, spec))) portes.push({ talentId: id, spec, times: 1 });
   }
   const plus = octrois.filter((o) => o.enPlus);
+  if (!plus.length && !parUnEffet && !parUnPassif.size) {
+    return portes.map((t) => ('times' in t && niveauBorne(t, cat) < t.times ? { ...t, times: niveauBorne(t, cat) } : t));
+  }
   return portes.flatMap((t): (T | TalentInstance)[] => {
     if (suspendu(t.talentId)) return [];
     const n = plus.reduce((max, o) => (o.id === t.talentId && memeSpecialisation(t.spec, o.spec) ? Math.max(max, o.enPlus!) : max), 0);
