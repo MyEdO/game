@@ -30,7 +30,7 @@ import { Money, fromBrass } from './money';
 import { bargainPct, NEGOTIATOR_PCT, type BargainOutcome } from './bargain';
 import { findTierEntry } from './tables';
 import {
-  type Allure, ALLURE_KMH_PER_M, mountedSpeedKmh, partyMounts, mountProfileById, lameLedCapKmh,
+  type Allure, type BeteDeTrait, mountedSpeedKmh, partyMounts, lameLedCapKmh, vitesseDeLAttelage,
 } from './mountTravel';
 import { VehicleData } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -112,12 +112,12 @@ export function partyWalkSpeed(party: Combatant[]): number {
 }
 
 /** Vitesse de voyage (km/h) selon le mode. `movementOverride` = modèle rapide/lent (M ±1, LDB 51 l.178).
- *  `allure` (règle `voyage-allures`, EDOC 07 l.140) : en selle, M de la plus lente × 1,5/2,5/3 ; en
- *  attelage forcé au galop, M de l'attelage × 3 ; à pied, une bête Boiteuse MENÉE plafonne le groupe
+ *  `allure` (règle `voyage-allures`, EDOC 07 l.140) : en selle, M de la plus lente × 1,5/2,5/3 ; un `attelage`
+ *  va de même à la sienne (`vitesseDeLAttelage`), et sans allure à celle du passage ; à pied, une bête Boiteuse MENÉE plafonne le groupe
  *  à la moitié de sa vitesse de marche (EDOC 07 l.157). */
 export function travelSpeed(
   party: Combatant[], possessions: Possession[], mode: TravelMode, movementOverride: number | undefined = undefined,
-  allure: Allure | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+  allure: Allure | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), attelage: readonly BeteDeTrait[] = [],
 ): number {
   // Traversée MARITIME : la vitesse est en MILLES/JOUR (vents, Tests d'équipage — MDG 13/15),
   // résolue par `seaVoyageFlow`, pas en km/h terrestre. 0 = « pas de km/h » (l'UI affiche l'estimation navale).
@@ -128,14 +128,8 @@ export function travelSpeed(
     return cap == null ? walk : Math.min(walk, cap);
   }
   if (mode === 'monture') return movementOverride ?? mountedSpeedKmh(partyMounts(party, possessions, cat), allure ?? 'pas', cat);
-  const t = vehicleTravel(mode, cat);
-  if (!t) return movementOverride ?? 0; // véhicule sans facette `travel` (coque de descente jouée, MSRC 7) : pas de km/h
-  if (allure === 'galop' && t.draft) {
-    // Allure forcée d'un attelage (EDOC 07 l.229) : vitesse au pas de course = M de l'attelage × 3 (l.140).
-    const p = mountProfileById(t.draft.montureId, cat);
-    if (p) return p.m * ALLURE_KMH_PER_M.galop;
-  }
-  return movementOverride ?? t.movement;
+  if (allure && attelage.length) return vitesseDeLAttelage(attelage, allure, cat);
+  return movementOverride ?? vehicleTravel(mode, cat)?.movement ?? 0; // sans facette `travel` (coque de descente jouée, MSRC 7) : pas de km/h
 }
 
 export interface TravelPlanCalc {

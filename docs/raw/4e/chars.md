@@ -29,7 +29,7 @@
 
 - Les règles des chars adaptent celles des véhicules d’EDOC et valent aussi pour charrettes, chariots et diligences ; le livre invite alors le MJ à les modérer ou à les pénaliser (l.9).
 - **Charge utile** (*Carries*, l.11) : en points d’Encombrement ; un corps de Taille *Très petite* (*Little*) y compte 2, *Petite* (*Small*) 5, *Moyenne* 10, *Grande* 30. Ce que porte un Personnage n’y compte pas, sauf objet très volumineux.
-- **Traction** (*Motive Power*, l.13) : le nombre de bêtes. L’Encombrement du véhicule, de ses occupants et de sa cargaison se réduit au dixième, réparti sur l’attelage.
+- **Traction** (*Motive Power*, l.13) : le nombre de bêtes. L’Encombrement du véhicule, de ses occupants et de sa cargaison se réduit au dixième, réparti sur l’attelage. Chaque bête ajoute sa part à ce qu’elle porte et n’a qu’un palier de Surcharge.
 
 | Véhicule | Prix | Enc | Charge | Disponibilité | Traction | E | B | Choc |
 |---|---|---|---|---|---|---|---|---|

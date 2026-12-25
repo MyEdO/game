@@ -16,6 +16,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { vehicleCombatant } from '../engine/vehicle';
 import { garanti } from '../lib/garanti';
+import { naitreLAttelageLoue } from './attelage';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, deAuDR, draineEtapes, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
@@ -405,7 +406,7 @@ describe('en selle (AA 10 l.328, l.383 ; EDOC 07 l.176-182, l.253)', () => {
 describe('à l’attelage (AA 10 l.328 ; EDOC 07 l.253-286)', () => {
   const cocher = (vehicule = true) => {
     const diligence = garanti(entreeDe('vehicles', 'diligence', catalogue), 'diligence', 'véhicule');
-    banc.setState({ travelPlan: { routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'diligence', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, ...(vehicule ? { vehicle: { ...vehicleCombatant(diligence)!, kind: 'heros' } } : {}) } } as never);
+    banc.setState({ travelPlan: { routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'diligence', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, attelage: naitreLAttelageLoue('diligence', catalogue), ...(vehicule ? { vehicle: { ...vehicleCombatant(diligence)!, kind: 'heros' } } : {}) } } as never);
     const party = [heros('a', { skills: [{ id: 'conduite-d-attelage', advances: 1 }] as never }), heros('b')];
     banc.setState({ party } as never);
     ouvrirLaPoursuite(banc.getState, banc.setState, {
@@ -417,7 +418,7 @@ describe('à l’attelage (AA 10 l.328 ; EDOC 07 l.253-286)', () => {
 
   it('le cocher court pour tous, au Mouvement du véhicule ; rejoint, chacun de ses passagers l’est', () => {
     cocher();
-    expect(course()).toMatchObject({ fuyards: [{ id: 'a' }], attelage: { cocher: 'a', passagers: ['b'] } });
+    expect(course()).toMatchObject({ fuyards: [{ id: 'a' }], attelage: { cocher: 'a', betes: ['attelage-1', 'attelage-2'], passagers: ['b'] } });
     ecrire({ positions: { a: 1, x: 0 } });
     round({ dr: () => -3, adverse: () => 0 });
     expect(verdicts).toMatchObject([{ rejoints: true, fuyards: ['a', 'b'] }]);
@@ -449,6 +450,14 @@ describe('à l’attelage (AA 10 l.328 ; EDOC 07 l.253-286)', () => {
     banc.setState({ sequence: null, pendingCascade: null } as never);
     ouvrirLaPoursuite(banc.getState, banc.setState, { fuyards: [{ id: 'a' }, { id: 'b' }], poursuivants: [{ id: 'x' }], fiches: [adversaireDeCourse('x', 'x')], distance: 5, skill: 'conduite-d-attelage' });
     expect(course().auPas).toEqual(['a']);
+  });
+
+  it('chaque bête de l’attelage passe son Test de Résistance, et porte son Exténué au trajet (AA 10 l.381-383)', () => {
+    cocher();
+    ecrire({ foulees: { a: 30 }, positions: { a: 5, x: 0 }, evasion: 13 });
+    const vues = round({ dr: (e) => (e.kind === 'courseEpuisement' ? -1 : 0), adverse: () => -3 });
+    expect(vues.filter((e) => e.kind === 'courseEpuisement').map((e) => e.actorId)).toEqual(['attelage-1', 'attelage-2']);
+    expect(banc.getState().travelPlan!.attelage!.map((b) => hasCondition(b, COND.extenue, catalogue))).toEqual([true, true]);
   });
 
   it('le poursuivant à pied court et s’épuise à pied', () => {
