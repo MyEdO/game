@@ -43,12 +43,6 @@ concurrency:
   group: ci-${{ toJSON(github.event.merge_group.head_commit.message || github.ref) }}
   cancel-in-progress: true
 
-# Un `git fetch` qui reçoit moins de 1 000 octets par seconde pendant deux minutes se coupe, et `actions/checkout` le
-# relance (trois essais) : figé, il gardait la machine jusqu'au plafond du job sans jouer un test (#5041).
-env:
-  GIT_HTTP_LOW_SPEED_LIMIT: 1000
-  GIT_HTTP_LOW_SPEED_TIME: 120
-
 # UN JOB VÉRIFIANT = UN GROUPE de gates qui tourne en PARALLÈLE des autres (#2178) ; le rejeu local
 # `npm run gates` en DÉRIVE ses lanes (`lanesDeCi`, scripts/gates/toutes.mjs) : un job par lane, sauf
 # ceux que `LANE_LOCALE_DE_JOB` (scripts/gates/gatesDeCi.mjs) rattache à la lane d'un autre, et la
@@ -87,6 +81,10 @@ env:
 # rouge SKIPPE les suivants et un run ne rend qu'un verdict (runs 33717131460 et 33719038837). Le job
 # reste rouge dès qu'un step l'est — jamais de `continue-on-error`, qui rendrait le step VERT. Seul
 # l'échec du prologue coupe la suite (`steps.prologue.outcome`) : rien ne s'y jouerait.
+#
+# LE CHECKOUT SE COUPE À 5 MINUTES ET SE REJOUE UNE FOIS (`steps.depot`, #5041) : son `git fetch`, qui prend une minute,
+# reste parfois muet jusqu'au plafond du job, sans que `GIT_HTTP_LOW_SPEED_LIMIT` le coupe (job 160270316553). Il porte
+# le seul `continue-on-error` du fichier : le second checkout rend le verdict du job.
 jobs:
   # La course de BRANCHE (`JOB_DE_BRANCHE`, scripts/gates/gatesDeCi.mjs ; en tête de ce fichier), hors du
   # rejeu local (`JOBS_HORS_REJEU_LOCAL`). `test:perimetre` lit les durées par fichier de la dernière course
@@ -103,7 +101,15 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -142,7 +148,15 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -183,7 +197,15 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -212,7 +234,15 @@ jobs:
       contents: read
       issues: read
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -255,7 +285,15 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -287,7 +325,15 @@ jobs:
       # Deux fils de rastérisation Mesa par recette, deux recettes de front sur quatre vCPU.
       LP_NUM_THREADS: '2'
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -312,7 +358,15 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -336,7 +390,15 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -366,7 +428,15 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -420,7 +490,15 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -452,7 +530,15 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -479,7 +565,15 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -510,7 +604,15 @@ jobs:
     env:
       WFRP_TEST_PARTIE: ${{ matrix.partie }}/${{ strategy.job-total }}
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
@@ -546,7 +648,15 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
       - id: prologue
