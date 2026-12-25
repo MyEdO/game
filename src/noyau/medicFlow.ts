@@ -103,7 +103,7 @@ import { estMembreHorsGroupe, porteurParId, porteursDuGroupe } from './monde/com
 import { ecrireLesPorteurs, porteurDeLObjet } from './monde/carrier';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { consignerLaDose, runConsumable } from './consumableFlow';
-import { epuiserUneDose, usageConsommeLObjet } from '../engine/consumables';
+import { prendreDesDoses, usageConsommeLObjet } from '../engine/consumables';
 import { objetTenu, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { aupresDe, reserveSoumiseALEntretien } from './compagnies';
 import { porteursDuSoin } from './remede';
@@ -509,13 +509,13 @@ export function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladress
   finirLeSoin(get, set, ph, log);
 }
 
-/** Une dose de l'objet d'uid `uid` se prend, et l'unité épuisée (`epuiserUneDose`) sort de l'inventaire de son porteur, dite dans `log` : l'inventaire qui lui reste, à écrire
+/** Une dose de l'objet d'uid `uid` se prend, et l'unité épuisée (`prendreDesDoses`) sort de l'inventaire de son porteur, dite dans `log` : l'inventaire qui lui reste, à écrire
  *  par `ecrireLesPorteurs` ; `null` sans cet objet. */
 function userLaFourniture(s: JeuDuNoyau, uid: string | null, log: EntreeDuJournal[]): Parameters<typeof ecrireLesPorteurs>[1] | null {
   const porteur = uid === null ? undefined : structuredClone(porteurParId(s, porteurDeLObjet(s, uid) ?? ''));
   if (!porteur || uid === null) return null;
   const item = porteur.items?.find((i) => i.uid === uid);
-  if (item && epuiserUneDose(item, objetDuNarratif(s.campaignNarratif, s.catalogue))) retirerLesUnites(porteur, { [uid]: 1 }, log, { entite: entiteDAction('soins')! }, s.catalogue);
+  if (item && prendreDesDoses(item, objetDuNarratif(s.campaignNarratif, s.catalogue))) retirerLesUnites(porteur, { [uid]: 1 }, log, { entite: entiteDAction('soins')! }, s.catalogue);
   return { [porteur.id]: () => porteur.items ?? [] };
 }
 

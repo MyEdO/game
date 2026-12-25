@@ -7,7 +7,7 @@ import {
   perdreLElan,
   regleDElanJoue,
 } from './elan';
-import { degatsDeLEtatIgnores, retraitsDifferes, traitCapability } from './traits/dispatch';
+import { degatsDeLEtatIgnores, traitCapability } from './traits/dispatch';
 import { etatEcarteParLArmure } from './typesDeDegats';
 import { suffocationTick } from './suffocation';
 import { plaiesOuvertesActives } from './plaiesOuvertes';
@@ -512,7 +512,7 @@ function poserLesPions(
       ...(derivedFrom ? { derivedFrom } : {}),
       ...(auteur != null ? { sourceId: auteur } : {}),
       ...(entreeDe('etats', id, cat)?.effects?.some((e) => e.trigger === 'onRoundEnd' && e.tousLes != null) ? { roundsDepuisLaPose: 0 } : {}),
-      ...(!derivedFrom && retraitsDifferes(c, cat).includes(id) ? { retraitDiffere: true as const } : {}),
+      ...(!derivedFrom && opsDuPorteur(c, 'retraitDiffere', cat).some((o) => o.etat.id === id) ? { retraitDiffere: true as const } : {}),
     });
     if (id === COND.inconscient && pose.causeDInconscience && !isInanimate(c) && regimeDesBlessures(cat).regime === 'crb') {
       if (pose.causeDInconscience === 'hemorragie') etats[etats.length - 1].reveilALArretDuSaignement = true;

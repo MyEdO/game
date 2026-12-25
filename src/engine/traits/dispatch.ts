@@ -413,11 +413,6 @@ export function isColdBlooded(traits: TraitList | undefined, cat: Catalogue = ca
   return traitCapability(traits, 'coldBlooded', cat);
 }
 
-/** Les États dont un Trait du porteur diffère le premier retrait après chaque gain (`premierRetraitDiffere`). CRB 115 l.62 */
-export function retraitsDifferes(c: Pick<Combatant, 'traits'>, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return (c.traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.premierRetraitDiffere ?? []);
-}
-
 /** Stupide (LDB 85 l.335). */
 export function isStupid(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitCapability(traits, 'stupid', cat);

@@ -2547,10 +2547,13 @@ const DECLARATIONS_D_OPS = {
     { op: { label: 'opération' }, reserve: { label: 'réserve fermée' } }),
   /** `detourneDeLAuteur` — passif : le porteur n'attaque plus l'auteur de l'op (`detourneDe`, `engine/engagement.ts`) ;
    *  `jusquALaChute` : l'auteur redevient sa cible quand tombe l'adversaire sur qui il s'est reporté. LDB 09 l.219 ;
-   *  RM 48 l.257-259 */
-  detourneDeLAuteur: nommerChamps(z.strictObject({ op: z.literal('detourneDeLAuteur'), jusquALaChute: z.literal(true).optional() }), {
-    op: { label: 'opération' }, jusquALaChute: { label: 'prend fin quand tombe sa nouvelle cible' },
+   *  RM 48 l.257-259 ; `manoeuvre` : il ne le vise plus de cette manœuvre, les autres lui restent. ZI 13 l.663 */
+  detourneDeLAuteur: nommerChamps(z.strictObject({ op: z.literal('detourneDeLAuteur'), jusquALaChute: z.literal(true).optional(), manoeuvre: ref('maneuver').optional(), finDeRencontre: z.literal(true).optional() }), {
+    op: { label: 'opération' }, jusquALaChute: { label: 'prend fin quand tombe sa nouvelle cible' }, manoeuvre: { label: 'par cette seule manœuvre' }, finDeRencontre: { label: 'prend fin avec la rencontre' },
   }),
+  /** `retraitDiffere` — passif : le porteur garde l'État `etat` la première fois qu'il devrait le perdre après chaque gain
+   *  (`retirerLEtat`). CRB 115 l.62 ; ZI 13 l.606 */
+  retraitDiffere: nommerChamps(z.strictObject({ op: z.literal('retraitDiffere'), etat: ref('etat') }), { op: { label: 'opération' }, etat: { label: 'État' } }),
   /** `statutDouble` — passif : la ligne de Statut de ses Tests, bonus ou pénalité, compte double (`modificateursDeStatut`,
    *  `engine/skills.ts`). ADE3 17 l.19 */
   statutDouble: nommerChamps(z.strictObject({ op: z.literal('statutDouble') }), { op: { label: "opération" } }),
@@ -2626,8 +2629,8 @@ const DECLARATIONS_D_OPS = {
   /** Ce que l'aura fait du son : aucun ne s'en échappe, aucun n'y entre, aucun n'y naît ; lu par `sonParvient` (`engine/voix.ts`).
    *  VDM 08 l.301-303 */
   sonEtouffe: nommerChamps(z.strictObject({ op: z.literal('sonEtouffe'), sens: enumNomme({ sortie: 'aucun son ne s’en échappe', entree: 'aucun son n’y entre', interieur: 'aucun son n’y est produit' }) }), { op: { label: "opération" }, sens: { label: "sens" } }),
-  /** Aucun pion de l'État `etat` ne se retire du porteur tant que l'effet dure (`raisonVerrouEtat`). ZI 13 l.972 */
-  etatRetenu: nommerChamps(z.strictObject({ op: z.literal('etatRetenu'), etat: ref('etat') }), { op: { label: "opération" }, etat: { label: "État" } }),
+  /** Aucun pion de l'État `etat` ne se retire du porteur tant que l'effet dure (`raisonVerrouEtat`). ZI 13 l.630, l.972 */
+  etatRetenu: nommerChamps(z.strictObject({ op: z.literal('etatRetenu'), etat: ref('etat'), durationRounds: formulaSchema.optional() }), { op: { label: "opération" }, etat: { label: "État" }, durationRounds: META_D_ECHEANCE.durationRounds }),
   /** Des pièces de créature du porteur, `enc` unités au plus, restent à jamais à leur état Conservé (`maintenirLesPieces`,
    *  `engine/items.ts`). ZI 13 l.407 */
   piecesMaintenues: nommerChamps(z.strictObject({ op: z.literal('piecesMaintenues'), enc: z.number().int().positive() }), { op: { label: "opération" }, enc: { label: 'points d’Encombrement', hint: 'Le plus que le porteur garde ainsi, les pièces les plus précieuses d’abord' } }),
@@ -2664,6 +2667,9 @@ const DECLARATIONS_D_OPS = {
       return [v.effet, v.origine, v.sort].filter((x) => x !== undefined).length === 1 ? undefined : 'La levée vise un effet durable (« effet »), tout effet d’un objet (« origine ») OU tout effet d’un Sort (« sort ») — exactement un des trois.';
     },
   }),
+  /** Les effets que l'objet `origine` a posés au porteur finissent tous ensemble, `heures` après l'échéance du premier posé.
+   *  ZI 13 l.641 */
+  prolongerLEffet: nommerChamps(z.strictObject({ op: z.literal('prolongerLEffet'), origine: ref(idDe('trapping', undefined, { nue: true })), heures: formulaSchema }), { op: { label: "opération" }, origine: { label: "objet d’origine", texte: { regime: "technique" } }, heures: { label: "heures ajoutées", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   /** Le champ Chance du porteur ne remonte pas au-dessus de `plafond`, jusqu'à l'événement `jusqua`. CRB 070 l.206 ; CRB 065 l.67 */
   regainDeFortune: nommerChamps(z.strictObject({
     op: z.literal('regainDeFortune'),
@@ -2776,6 +2782,8 @@ const DECLARATIONS_D_OPS = {
     deLaBenediction: z.literal(true).optional(),
     competenceDeGain: z.literal(true).optional(),
     cessible: z.literal(true).optional(),
+    /** Les points de Chance que coûte l'inversion d'un Test raté, et de lui seul. ZI 13 l.655 */
+    coutEnChance: z.number().int().min(1).optional(),
     ...champsDuModExecute,
   }).refine((o) => !(o.jusquALaFinDuTourDuPorteur && o.durationRounds != null)
     && (!(o.jusquALaFinDuTourDuPorteur || o.durationRounds != null) || (!o.entreDeuxAventures && !o.pourLaProchaineAventure && (!!o.sens || o.dr !== undefined || o.de !== undefined))), {
@@ -2784,8 +2792,9 @@ const DECLARATIONS_D_OPS = {
     path: ['durationHours'], message: 'Un jeton à durée en heures ne porte pas d’autre échéance.',
   }).refine((o) => (o.dr === undefined && o.de === undefined) || !(o.sens || o.illimite || o.pourLaProchaineAventure), { path: ['dr'], message: '`dr` et `de` valent au prochain Test : ni `sens`, ni `illimite`, ni aventure.' }).refine((o) => !(o.sort && o.deLaBenediction), { path: ['deLaBenediction'], message: 'Le jeton vise un sort nommé ou la Bénédiction de l’établissement choisi, pas les deux.' })
     .refine((o) => !(o.skill && o.competenceDeGain), { path: ['competenceDeGain'], message: 'Le jeton vise une Compétence nommée ou la Compétence de gain, pas les deux.' })
-    .refine((o) => !(o.cessible && o.sens), { path: ['cessible'], message: 'Seule une inversion se cède à un allié.' }), { op: { label: "opération"  }, skill: { label: "Compétence" }, characteristic: { label: "Caractéristique du Test" }, contexte: { label: "contexte du Test" }, competences: { label: "Compétences visées", texte: { regime: "technique" } }, domaines: { label: "Domaines du sort", texte: { regime: "technique" } }, dr: { label: "DR ajoutés" }, de: { label: "points ajoutés au d100" }, illimite: { label: "jamais consommé" }, sens: { label: "Avantage ou Désavantage" }, movementOnly: { label: "Déplacement uniquement" },
-    durationRounds: META_D_ECHEANCE.durationRounds, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, jusquALaFinDuTourDuPorteur: { label: "Jusqu’à la fin du Tour du porteur" }, activite: { label: "Activité dont les Tests sont visés" }, entreDeuxAventures: { label: "entre deux aventures seulement" }, sort: { label: "sort dont le Test de lancement est visé" }, deLaBenediction: { label: "Bénédiction de l’établissement choisi" }, competenceDeGain: { label: "Compétence de gain du porteur" }, cessible: { label: "sert aussi le Test d’un allié" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+    .refine((o) => !(o.cessible && o.sens), { path: ['cessible'], message: 'Seule une inversion se cède à un allié.' })
+    .refine((o) => o.coutEnChance === undefined || !(o.sens || o.dr !== undefined || o.de !== undefined), { path: ['coutEnChance'], message: 'Seule une inversion se paie de Chance.' }), { op: { label: "opération"  }, skill: { label: "Compétence" }, characteristic: { label: "Caractéristique du Test" }, contexte: { label: "contexte du Test" }, competences: { label: "Compétences visées", texte: { regime: "technique" } }, domaines: { label: "Domaines du sort", texte: { regime: "technique" } }, dr: { label: "DR ajoutés" }, de: { label: "points ajoutés au d100" }, illimite: { label: "jamais consommé" }, sens: { label: "Avantage ou Désavantage" }, movementOnly: { label: "Déplacement uniquement" },
+    durationRounds: META_D_ECHEANCE.durationRounds, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, jusquALaFinDuTourDuPorteur: { label: "Jusqu’à la fin du Tour du porteur" }, activite: { label: "Activité dont les Tests sont visés" }, entreDeuxAventures: { label: "entre deux aventures seulement" }, sort: { label: "sort dont le Test de lancement est visé" }, deLaBenediction: { label: "Bénédiction de l’établissement choisi" }, competenceDeGain: { label: "Compétence de gain du porteur" }, cessible: { label: "sert aussi le Test d’un allié" }, coutEnChance: { label: "points de Chance par Test raté inversé" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   exposeDisease: nommerChamps(z.strictObject({
     op: z.literal('exposeDisease'),
     disease: ref(ouReserve(idDe('maladie', undefined, { nue: true }), ARG_TEMPLATE)),
@@ -3235,13 +3244,16 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
    *  pose dure `minutes`, sans survivre à l'effet, et résolu il ne se rejoue pas pendant elles ; `effet` : l'effet durable que
    *  `leverLEffetDurable` lève. MSRC 04 l.211 */
   rachat: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('rachat'), flow: liens.flow().refine((f: unknown) => (f as { kind: string }).kind === 'test', 'le rachat s’ouvre par un Test'), minutes: z.number().int().positive().optional(), sansEcheance: z.literal(true).optional(), durationRounds: formulaSchema.optional(), effet: effetDurableSchema.optional() }).refine((o) => !(o.sansEcheance && o.durationRounds !== undefined), { path: ['durationRounds'], message: 'Un rachat a une seule échéance.' }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, durationRounds: META_D_ECHEANCE.durationRounds, effet: { label: "effet durable" }, flow: { label: "pour s’en remettre" }, minutes: { label: "durée en minutes" }, sansEcheance: { label: "à volonté", hint: "Ouvert tant que dure l’effet, et rejoué aussitôt" } }), 'declarationsDOpsRecursives', 'rachat'),
+  /** Le porteur joue une fois la manœuvre `manoeuvre` sans dépenser d'Avantage (`freeAttackCost`) ; l'effet s'achève avec
+   *  elle, puis le Flow se joue sur lui (`jouerLaManoeuvre`). ZI 13 l.620 */
+  manoeuvreOfferte: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('manoeuvreOfferte'), manoeuvre: ref('maneuver'), flow: liens.flow() }), { op: { label: "opération" }, manoeuvre: { label: "manœuvre" }, flow: { label: "après la manœuvre" } }), 'declarationsDOpsRecursives', 'manoeuvreOfferte'),
   /** Le Flow joué sur le cavalier de la monture visée ; sans effet sans lui. VDM 11 l.263 */
   auCavalier: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('auCavalier'), flow: liens.flowDuWalker() }), { op: { label: "opération" }, flow: { label: "sur son cavalier" } }), 'declarationsDOpsRecursives', 'auCavalier'),
   /** Les effets déclenchés que le porteur porte pour la durée du contexte, ou jusqu'à l'échéance que l'op dit (VDM 10 l.518 ;
    *  VDM 11 l.280) ; `effet` : l'effet durable qui les porte, que
    *  `leverLEffetDurable` lève, une seule pose à la fois. LRCC 23 l.245 ; DSLF 059 l.29 */
-  effetsDeclenches: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(liens.declenche()).min(1), effet: effetDurableSchema.optional(), jusquALaFinDuTourDuPorteur: z.literal(true).optional(), sansEcheance: z.literal(true).optional(), ...champsDuModExecute })
-    .refine((o) => [o.jusquALaFinDuTourDuPorteur, o.sansEcheance, o.pourLaProchaineAventure].filter((e) => e !== undefined).length <= 1, { path: ['sansEcheance'], message: 'Des effets déclenchés portent une seule échéance.' }), { op: { label: "opération" }, effects: { label: "effets déclenchés" }, effet: { label: "effet durable" }, jusquALaFinDuTourDuPorteur: { label: "Jusqu’à la fin du Tour du porteur" }, sansEcheance: { label: "jusqu’à ce qu’on les lève" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }), 'declarationsDOpsRecursives', 'effetsDeclenches'),
+  effetsDeclenches: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(liens.declenche()).min(1), effet: effetDurableSchema.optional(), durationRounds: formulaSchema.optional(), jusquALaFinDuTourDuPorteur: z.literal(true).optional(), sansEcheance: z.literal(true).optional(), ...champsDuModExecute })
+    .refine((o) => [o.durationRounds, o.jusquALaFinDuTourDuPorteur, o.sansEcheance, o.pourLaProchaineAventure].filter((e) => e !== undefined).length <= 1, { path: ['sansEcheance'], message: 'Des effets déclenchés portent une seule échéance.' }), { op: { label: "opération" }, effects: { label: "effets déclenchés" }, effet: { label: "effet durable" }, durationRounds: META_D_ECHEANCE.durationRounds, jusquALaFinDuTourDuPorteur: { label: "Jusqu’à la fin du Tour du porteur" }, sansEcheance: { label: "jusqu’à ce qu’on les lève" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }), 'declarationsDOpsRecursives', 'effetsDeclenches'),
   /** LRCC 23 l.411 */
   aura: marquerProduit(champsDAura(liens.passifs(), { op: z.literal('aura') }, { op: { label: "opération" } }), 'declarationsDOpsRecursives', 'aura'),
   /** `tirageDeDivinite` — op du MONDE : un dieu tiré UNE fois parmi `dieux` (dé demandé à la porte, `DES_DUNE_OP_DU_MONDE`,
@@ -5107,6 +5119,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   modificateurDuMarche: 'Modifier les achats pour la prochaine aventure',
   effetDurable: 'Effet durable (jusqu’à ce qu’il soit levé)',
   leverLEffetDurable: 'Lever un effet durable',
+  prolongerLEffet: 'Prolonger les effets d’un objet',
   suspendreLObjet: 'Suspendre les effets d’un objet',
   expertTrouve: 'Connaître un expert',
   offTerrainMod: 'Hors de son terrain (M imposé, ±DR)',
@@ -5126,6 +5139,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   gainMultiplie: 'Pions d’un État multipliés à chaque gain',
   reserveFermee: 'Réserve qui ne se regagne pas',
   detourneDeLAuteur: 'Détourné de l’auteur',
+  retraitDiffere: 'État gardé à son premier retrait',
   desertionALaRelache: 'Désertion de l’équipage à la relâche',
   refusDeServir: 'Des hommes d’un lieu refusent de servir',
   crewTestMod: 'Modif. aux Tests individuels d’un Test d’équipage',
@@ -5377,6 +5391,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   effetsDeclenches: 'Effets déclenchés pendant la durée',
   rachat: 'Test pour s’en remettre',
   fermerLeRachat: 'Fermer le Test pour s’en remettre',
+  manoeuvreOfferte: 'Une manœuvre sans dépenser d’Avantage',
   summon: 'Invoquer une créature',
   scheduleRespawn: 'Reconstitution différée (à la mort)', // marqueur de DONNÉE (op onSlain, non author-pickable)
   zone: 'Zone persistante (mur / disque)',
@@ -6250,20 +6265,24 @@ export const perteLocaliseeSchema = structureDuDomaine(nommerChamps(z.strictObje
   symptomesDeLaLocalisation: { label: 'Symptômes de la Localisation', hint: 'Rejoignent la maladie quand la Localisation tombe ; « jusqu’à la perte » survit à la guérison' },
 }), { raison: 'la perte d’une Localisation par la Gangrène d’une maladie : seul le def des symptômes la compose', ticket: 7310 });
 /** Le Flow d'un consommable, joué par `runConsumable` (`noyau/consumableFlow.ts`) : l'op différée s'y programme à sa
- *  feuille et les ops des héros visés s'y jouent sur son buveur (`applyLeafOps`), en combat comme en scène, et son Test
+ *  feuille, les ops des héros visés s'y jouent sur son buveur et celles du walker par ses crochets (`applyLeafOps`), en
+ *  combat comme en scène, et son Test
  *  porte des voies au choix. #2967 #5676 */
-export const flowDeConsommableSchema: z.ZodType<FlowDeConsommableAuteur> = mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, opsDifferees: 'admis', voiesDuTest: 'admis', dureeDeLaSource: 'admis' }).flow;
+export const flowDeConsommableSchema: z.ZodType<FlowDeConsommableAuteur> = mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, opsDuWalkerDeCombat: 'admis', opsDifferees: 'admis', voiesDuTest: 'admis', dureeDeLaSource: 'admis' }).flow;
 /** MSRC 04 l.77-93 ; ZI 13 l.451 */
 export const preparationDObjetSchema = nommerChamps(z.strictObject({
   id: preparationSchema,
   consumable: flowDeConsommableSchema.optional(),
   consumableDuration: consumableDurationSchema.optional(),
   dose: periodeDeDoseSchema.optional(),
+  /** ZI 13 l.587 */
+  dosesParUsage: z.number().int().min(1).optional(),
 }), {
   id: { label: 'Préparation' },
   consumable: { label: 'Effets à la consommation', hint: 'Vide : ceux de l’usage par défaut' },
   consumableDuration: { label: 'Durée de l’effet consommé' },
   dose: { label: 'Dose', hint: 'Période au cours de laquelle un même buveur ne prend qu’une dose de cette préparation' },
+  dosesParUsage: { label: 'Doses par usage', hint: 'Les doses de l’unité que prend cet usage ; une par défaut' },
 });
 const effetsDeLaLectureSchema = flowDeConsommableSchema.optional();
 const metaDesEffetsDeLaLecture = { effets: { label: 'Effets à l’usage réussi' } };

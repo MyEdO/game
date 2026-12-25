@@ -349,6 +349,8 @@ const doc = document(
     reutilisable: z.literal(true).optional(),
     /** HEPG 09 l.152 */
     doses: z.number().int().min(2).optional(),
+    /** ZI 13 l.587 */
+    dosesParUsage: z.number().int().min(2).optional(),
     /** TOS 21 l.23 */
     permanentAuNiemeUsage: z.number().int().min(1).optional(),
     /** DPG 26 l.31 */
@@ -484,6 +486,7 @@ const doc = document(
     payeDuMouvement: { label: 'Payé du Mouvement', hint: 'L’usage prend tout le Mouvement du Tour : en combat seulement, avant d’avoir bougé' },
     reutilisable: { label: 'Réutilisable', hint: 'L’usage ne consomme pas l’objet : il reste à son porteur (outil, nécessaire)' },
     doses: { label: 'Doses', hint: 'Les usages que contient une unité : elle s’épuise à la dernière' },
+    dosesParUsage: { label: 'Doses par usage', hint: 'Les doses que prend l’usage par défaut ; une par défaut' },
     permanentAuNiemeUsage: { label: 'Permanent au n-ième usage', hint: 'À partir de cet usage par le même personnage, les effets de l’usage par défaut ne passent plus' },
     enMainPrincipale: { label: 'Tenu en main principale', hint: 'L’objet n’agit que tenu en main principale' },
     recharge: { label: 'Recharge', hint: 'Usages de l’objet par période, comptés sur chaque exemplaire : l’usage ne le consomme pas' },

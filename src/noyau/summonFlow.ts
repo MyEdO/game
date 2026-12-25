@@ -20,13 +20,13 @@ import { pointDeCase, type Pt, tileKey } from './monde/path';
 import { Scene } from './monde/scene';
 import { corpsEnPlace, occupied, placesEnCercles, tientDebout } from './monde/combatGeometry';
 import { footprintN, footprintTiles, rayonDuCorps } from './monde/footprint';
-import { inBattleId } from './monde/combatants';
+import { inBattleId, porteurParId } from './monde/combatants';
 import { sortirDeLOrdre } from './combatFlow';
-import { spawnEnemy, traitsDeLIndividu } from './monde/spawn';
+import { deDuFigurant, naitreAuxTraits } from './monde/spawn';
 import { grantTrait } from '../engine/grantedTraits';
 import { resolveFormula, type GameOp } from '../engine/ops';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
-import { indiceSurLeProfil, slBonus, valeurSansTirage, type DrsDuCtx } from '../engine/formule';
+import { slBonus, valeurSansTirage, type DrsDuCtx } from '../engine/formule';
 import { suspendSource } from '../engine/suspension';
 import { isOutOfAction, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
 import { chebyshev, distanceEntre, enUnites } from '../engine/grid';
@@ -35,7 +35,13 @@ import { mirrorPools } from '../engine/advantagePool';
 import { nomDe } from '../engine/nom';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { sourceSansDe } from './rollSeam';
+import { sourceAuxFaces, sourceSansDe } from './rollSeam';
+import { ouvrirLesNaissancesPuis } from './naissances';
+import { sceneAuxAdversaires } from './bandeDeRencontre';
+import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures, sequenceEnAttente } from './combatEffects';
+import type { FragmentDeTables } from './tablesPosees';
+import type { SourceDeDes } from '../engine/dice';
+
 import { bienDuHeros } from './bourseFlow';
 import { aguerrirLesRecrues } from './marques';
 import { sourdsALAppel } from './personnel';
@@ -108,43 +114,77 @@ export interface SummonOpts extends DrsDuCtx {
 export const kindDeLInvoque = (caster: Pick<Combatant, 'kind'>, camp: Invocation['camp']): Combatant['kind'] =>
   camp === 'neutre' ? 'pnj' : camp === 'adverse' ? (caster.kind === 'heros' ? 'ennemi' : 'heros') : caster.kind;
 
+const porteurDeLInvocation = (summon: Invocation): PorteurDeFiche => ('porteur' in summon ? summon.porteur : { ref: summon.creature.id });
+const nomDeLInvoque = (caster: Combatant, summon: Invocation, cat: Catalogue): string => ('porteur' in summon ? nomDe(caster) : refLabel('creatures', summon.creature, undefined, cat));
+
 /**
  * Invoque la/les créature(s) de `summon` près du lanceur : mute la bataille (combattants et ordre) et rend l'entrée en
  * rencontre de chacune, sous le sort qui l'invoque ; les gens d'un poste de l'établissement du héros viennent moins nombreux
- * de tous ceux qui n'y répondent pas (`sourdsALAppel`), et ses recrues répondront au suivant (`aguerrirLesRecrues`). Hors rencontre, ou sans case libre, rien n'est posé et l'entrée le dit. DSLF 060 l.49
+ * de tous ceux qui n'y répondent pas (`sourdsALAppel`), et ses recrues répondront au suivant (`aguerrirLesRecrues`). Les
+ * dés que demande une fiche du bestiaire tombent d'abord (`ouvrirLesNaissancesPuis`, puis la clôture `poserLesInvoques`).
+ * Hors rencontre, une créature hostile en ouvre une (`ouvrirLaRencontreDeLInvoque`) ; toute autre, ou sans case libre, n'est
+ * pas posée et l'entrée le dit. DSLF 060 l.49 ; ZI 13 l.595 ; #7589
  */
 export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts): EntreeDuJournal[] {
-  const porteur: PorteurDeFiche = 'porteur' in summon ? summon.porteur : { ref: summon.creature.id };
-  const { battle, scene, catalogue: cat } = get();
-  const invoque = 'porteur' in summon ? nomDe(caster) : refLabel('creatures', summon.creature, undefined, cat);
+  const porteur = porteurDeLInvocation(summon);
+  const { battle, catalogue: cat } = get();
   const poste = 'poste' in summon ? summon.poste : undefined;
   const bien = poste && bienDuHeros(get(), caster.id, poste.sorte.id);
   const manque = poste ? (bien ? sourdsALAppel(get(), bien, poste.id) : Infinity) : 0;
   const count = Math.max(0, resolveFormula(summon.count, caster, undefined, undefined, undefined, undefined, undefined, opts, cat) + slBonus(opts, summon.countPerSL) - manque);
   if (poste && bien && battle) aguerrirLesRecrues(get, set, bien, poste.id);
-  if (count === 0) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque })];
+  if (count === 0) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque: nomDeLInvoque(caster, summon, cat) })];
+  if (!battle && summon.camp === 'adverse' && 'creature' in summon && ouvrirLaRencontreDeLInvoque(get, set, summon, count)) return [];
+  if (!battle) return poserLesInvoques(get, set, caster, summon, opts, [], sourceSansDe);
+  const ids = Array.from({ length: count }, (_, i) => `summon-${caster.id}-${battle.round}-${battle.combatants.length + i}-${i}`);
+  if (!('creature' in summon) || deDuFigurant(porteur, summon.addTraits, cat) === null) return poserLesInvoques(get, set, caster, summon, opts, ids, sourceSansDe);
+  ouvrirLesNaissancesPuis(get, set, { individus: ids.map((id) => ({ id, porteur, ajoutes: summon.addTraits })) }, { verbe: 'poserLesInvoques', invocateur: caster.id, invocation: summon, opts, ids });
+  return [];
+}
+
+/** Ouvre la rencontre des `nombre` créatures hostiles de `summon`, nées près du groupe dans sa scène (`sceneAuxAdversaires`), une fois
+ *  jouée la séquence ouverte ; `false` sans scène où les poser. ZI 13 l.595 */
+function ouvrirLaRencontreDeLInvoque(get: Get, set: SetFn, summon: Summon, nombre: number): boolean {
+  const { scene, partyPos, forgerUnId, catalogue } = get();
+  if (!scene) return false;
+  const id = forgerUnId('rencontre');
+  const peuplee = sceneAuxAdversaires(scene, partyPos, [{ id, adversaires: [{ id: summon.creature.id, nombre }] }], catalogue);
+  if (peuplee.entities.length === scene.entities.length) return false;
+  set({ scene: { ...peuplee, encounters: [...scene.encounters, ...peuplee.encounters] } });
+  const combat = [{ verbe: 'lancerLeCombat' as const, rencontre: id }];
+  if (comptePorteursDeSuite(get()) || sequenceEnAttente(get())) confierLaSuite(set, combat);
+  else jouerLesClotures(get, set, combat);
+  return true;
+}
+
+/** Pose en rencontre les invoqués `ids` de `summon`, nés aux dés de `des`, et rend leurs entrées. */
+function poserLesInvoques(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, ids: readonly string[], des: SourceDeDes): EntreeDuJournal[] {
+  const porteur = porteurDeLInvocation(summon);
+  const { battle, scene, catalogue: cat } = get();
+  const invoque = nomDeLInvoque(caster, summon, cat);
+  const poste = 'poste' in summon ? summon.poste : undefined;
+  const bien = poste && bienDuHeros(get(), caster.id, poste.sorte.id);
   const centre = opts.autourDe ?? caster.pos;
   if (!battle || !scene || !centre) {
     return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
   }
   const kind = kindDeLInvoque(caster, summon.camp);
-  const base = battle.combatants.length;
   // SWC 06 l.89
   const defunt = 'porteur' in summon ? inBattleId(battle, caster.id) : undefined;
   const invoquer = (i: number): Combatant => {
     const revient = i === 0 ? defunt : undefined;
-    const id = revient?.id ?? `summon-${caster.id}-${battle.round}-${base + i}-${i}`;
-    const c = spawnEnemy(porteur, id, undefined, sourceSansDe, undefined, cat);
+    const id = revient?.id ?? ids[i];
+    const { c, traits } = naitreAuxTraits(porteur, summon.addTraits ?? [], id, des, undefined, cat);
     if (revient) c.label = revient.label;
     c.kind = kind;
     if (summon.aiControlled) c.aiControlled = true;
     if (summon.size) c.size = summon.size;
-    for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, sourceSansDe, { dejaPortes: c.traits }, cat)) grantTrait(c, t, undefined, cat);
+    for (const t of traits) grantTrait(c, t, undefined, cat);
     if ('blessures' in summon && summon.blessures !== undefined) c.wounds.current = Math.min(c.wounds.max, summon.blessures);
     return c;
   };
   const premier = invoquer(0);
-  const tiles = freeTilesNear(scene, battle, centre, count, premier, cat);
+  const tiles = freeTilesNear(scene, battle, centre, ids.length, premier, cat);
   const venues: EntreeDuJournal[] = [];
   const source = sourceDuLot({ ...(opts.spellId ? { source: { kind: 'sort', id: opts.spellId } } : {}), ...(opts.label ? { label: opts.label } : {}) });
   const entrer = (c: Combatant): EntreeDuJournal[] =>
@@ -213,3 +253,14 @@ export function retirerLesInvocations(get: Get, set: SetFn, battle: BattleState,
   sortirDeLOrdre(get, set, battle, goneIds);
   return a;
 }
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  clotures: {
+    /** Pose les invoqués, leurs dés tombés ; l'invocateur sorti de la partie entre-temps n'amène personne. #7589 */
+    poserLesInvoques: (get, set, { invocateur, invocation, opts, ids, faces }) => {
+      const caster = porteurParId(get(), invocateur);
+      if (caster) get().ecrireAuJournal(poserLesInvoques(get, set, caster, invocation, opts, ids, sourceAuxFaces(new Map(Object.entries(faces))).des));
+    },
+  },
+} satisfies FragmentDeTables;

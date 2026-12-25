@@ -14,7 +14,7 @@ import { traitsPortes } from '../engine/talentsPossedes';
 import { campOf, type Camp } from '../engine/relations';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
-import { Combatant, DIFFICULTE_PAR_DEFAUT, type CharKey, type Difficulty, type Weapon, CHAR_LABELS } from '../engine/types';
+import { Combatant, DIFFICULTE_PAR_DEFAUT, type ActiveEffect, type CharKey, type Difficulty, type Weapon, CHAR_LABELS } from '../engine/types';
 import { elanDe, poserLElan, regleDElanJoue } from '../engine/elan';
 import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
@@ -92,7 +92,7 @@ import { destinAvantLesDegats, issueNiee, ouvrirLaFenetreDuDestin } from './comb
 import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated';
 import { effectiveSize, sizeGap } from '../engine/size';
 import { EFFET_BATTU } from '../engine/effetsActifs';
-import { suspendSource, suspensionDe } from '../engine/suspension';
+import { effetsAgissants, suspendSource, suspensionDe } from '../engine/suspension';
 import { prendreToutLeMouvement } from './mount';
 import { armeLeModeDeTouche, distraireDe, feinteDe, transmetLElanAuRang } from '../engine/combatFeatures/dispatch';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -290,12 +290,17 @@ function manoeuvresDesTetes(c: Combatant, def: Pick<ManeuverDef, 'id'>, cat: Cat
 const gratuitesJouees = (c: Combatant, ids: readonly string[]): number => ids.reduce((n, id) => n + (c.freeAttacksThisTurn?.[id] ?? 0), 0);
 
 /** PRIX de l'attaque `def` pour `c`, en Avantage et en Mouvement — SOURCE UNIQUE lue par `availableAttacks` (option du
- *  héros, débitée au commit) et par l'IA (`aiCreatureFreeAttacks`). LDB 85 l.387 ; LDB 85 l.314 ; CRB 115 l.374 */
+ *  héros, débitée au commit) et par l'IA (`aiCreatureFreeAttacks`) ; une manœuvre offerte (`offreDeManoeuvre`) n'en coûte
+ *  aucun. LDB 85 l.387 ; LDB 85 l.314 ; CRB 115 l.374 ; ZI 13 l.620 */
 export function freeAttackCost(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): { advantage: number; movement: boolean } {
   if (maneuverPaidByMovement(traitsPortes(c, cat), def.id, cat) && battle.movementUsed === 0) return { advantage: 0, movement: true };
   const freres = manoeuvresDesTetes(c, def, cat);
-  return { advantage: freres && gratuitesJouees(c, freres) > 0 ? 0 : def.coutEnAvantage, movement: !!def.mouvement };
+  return { advantage: offreDeManoeuvre(c, def) || (freres && gratuitesJouees(c, freres) > 0) ? 0 : def.coutEnAvantage, movement: !!def.mouvement };
 }
+
+/** L'effet de `c` qui lui offre la manœuvre `def` sans dépenser d'Avantage (`ActiveEffect.manoeuvreOfferte`). ZI 13 l.620 */
+export const offreDeManoeuvre = (c: Combatant, def: Pick<ManeuverDef, 'id'>): ActiveEffect | undefined =>
+  effetsAgissants(c).find((e) => e.manoeuvreOfferte?.manoeuvre === def.id);
 
 /** L'Avantage que débite `def` jouée par `c` dans `battle` : tout l'Avantage dépensable en mode `tout`, son prix sinon ;
  *  `null` sous son prix (`coutEnAvantage`, le minimum du mode `tout`). Lecteur UNIQUE du débit d'une manœuvre sans
@@ -399,8 +404,9 @@ export function payerLaGratuiteDeLaPrise(get: Get, set: SetFn, c: Combatant, a: 
 /** `target` est-elle une cible VALIDE de l'attaque gratuite `maneuverId` de `c` ? SOURCE UNIQUE du survol, du
  *  clic et de l'IA. LDB 85 l.387 ; LDB 09 l.219 */
 export function freeAttackTargetOk(scene: Scene | null, battle: BattleState, c: Combatant, maneuverId: string, target: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (detourneDe(c, target, battle.combatants, cat)) return false;
-  const ecart = attaqueNaturelle(traitsPortes(c, cat), maneuverId, cat)?.def.ecartDeTailleMin;
+  const def = attaqueNaturelle(traitsPortes(c, cat), maneuverId, cat)?.def;
+  if (detourneDe(c, target, battle.combatants, cat, def?.id)) return false;
+  const ecart = def?.ecartDeTailleMin;
   return ecart == null || !!cibleDEcartDeTaille(scene, battle, c, ecart, target.id, cat);
 }
 
@@ -631,7 +637,7 @@ function measureMeters(spec: ManeuverMeasure | null | undefined, ref: Combatant,
  *  dégagée, `voile` compris.
  *  LDB 09 l.219 ; LDB 85 l.138 ; LDB 85 l.170 ; LDB 85 l.213 ; CRB 115 l.198 ; CRB 115 l.328 */
 export function refusDeCibleDeManoeuvre(scene: Scene | null, battle: Pick<BattleState, 'combatants'>, voile: VoileDeVue, attacker: Combatant, def: ManeuverDef, c: Combatant, cat: Catalogue): 'interdite' | 'range' | 'los' | null {
-  if (detourneDe(attacker, c, battle.combatants, cat)) return 'interdite';
+  if (detourneDe(attacker, c, battle.combatants, cat, def.id)) return 'interdite';
   if (def.cibleVivante && !vivante(c, cat)) return 'interdite';
   if (def.ciblage === 'melee') return auContact(scene, attacker, c, cat) ? null : 'range';
   if (def.ciblage !== 'distance' || !attacker.pos || !c.pos) return null;
@@ -677,7 +683,7 @@ export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voil
   if (def.ciblage === 'soi') return { affected: [], center: null };
   if (def.ciblage === 'zone') {
     const rangeTiles = porteeEnCases(measureMeters(def.range, attacker, cat) ?? bonus(effectiveChar(attacker, 'endurance', cat)), echelle);
-    const visable = (c: Combatant) => alive(c) && !detourneDe(attacker, c, battle.combatants, cat);
+    const visable = (c: Combatant) => alive(c) && !detourneDe(attacker, c, battle.combatants, cat, def.id);
     const foes = combatantsWithinRadius(scene, attacker.pos!, rangeTiles, battle.combatants, visable);
     const center = chosenTarget && visable(chosenTarget) && distanceEntre(echelle, attacker.pos!, chosenTarget.pos!) <= rangeTiles
       ? chosenTarget : foes[0] ?? null; // `foes` est trié par distance (combatantsWithinRadius) → le plus proche d'abord

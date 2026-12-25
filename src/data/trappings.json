@@ -4190,6 +4190,33 @@
         "damage": {
           "plusBF": false,
           "flat": 8
+        },
+        "onHitEffects": []
+      }
+    ],
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 0,
+                "valuePerSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
         }
       }
     ]
@@ -23932,6 +23959,32 @@
         "page": 102,
         "quote": "Bombe incendiaire"
       }
+    ],
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1,
+                "valuePerSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      }
     ]
   },
   {
@@ -26519,6 +26572,23 @@
     "shape": {
       "id": "fiole"
     },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "testMod",
+            "amount": 40,
+            "menace": "poison"
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    },
+    "maison": "ZI 13 l.527 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 13 l.641, l.679, l.708).",
     "preparation": "potion",
     "preparations": [
       {
@@ -26572,6 +26642,37 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "retirerLIvresse"
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1,
+            "durationHours": {
+              "sum": [
+                10,
+                {
+                  "times": {
+                    "of": {
+                      "bonusOf": "endurance"
+                    },
+                    "factor": -1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -26700,10 +26801,47 @@
     "type": "trappings",
     "label": "Acide de troll",
     "accord": "masculin",
-    "categorie": "trapping",
+    "categorie": "distance",
     "subType": {
-      "id": "herbes-et-potions"
+      "id": "lancer"
     },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "range": {
+      "bf": 3
+    },
+    "damage": {
+      "plusBF": false,
+      "flat": 9
+    },
+    "qualities": [
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "dangereuse"
+      }
+    ],
+    "capabilities": {
+      "detruitAuLancer": true
+    },
+    "shape": {
+      "id": "fiole"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Une seule flasque suffit pour traverser 8 points d'Encombrement d'Équipement"
+          }
+        ]
+      }
+    },
+    "maison": "ZI 13 l.562 ne donne ni Groupe ni Portée à la flasque lancée ; valeurs maison révisables : armes de jet, BF × 3 mètres, comme les autres fioles du jeu.",
     "enc": 0,
     "availability": "rare",
     "price": {
@@ -26729,7 +26867,6 @@
         }
       ]
     },
-    "qualities": [],
     "preparation": "potion",
     "preparations": [
       {
@@ -26856,6 +26993,54 @@
       ]
     },
     "qualities": [],
+    "doses": 4,
+    "dosesParUsage": 4,
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "testMod",
+            "amount": 40,
+            "skills": [
+              {
+                "id": "discretion"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    },
+    "preparations": [
+      {
+        "id": "onguent-partiel",
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": 10,
+                "skills": [
+                  {
+                    "id": "discretion"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "consumableDuration": {
+          "hours": 1
+        }
+      }
+    ],
+    "maison": "ZI 13 l.587 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 13 l.641, l.679, l.708). Le livre borne le bonus aux Tests de Discrétion basés sur la vue : aucun Test de Discrétion du jeu ne se joue contre un autre sens.",
     "preparation": "onguent",
     "fabrication": {
       "composant": {
@@ -26901,6 +27086,58 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "choix",
+      "invite": "Combien de questions poser au cadavre ?",
+      "options": [
+        {
+          "id": "trois",
+          "label": "Trois questions",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Il est alors possible de lui poser trois questions. La personne ranimée n'est pas obligée de répondre, mais elle ne peut pas mentir, comme avec le sort *Dernières paroles*."
+                },
+                {
+                  "op": "narrative",
+                  "text": "Si on ne pose que trois questions à la créature, elle retrouve le repos éternel après quelques minutes."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "quatre",
+          "label": "Une quatrième question",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Il est alors possible de lui poser trois questions. La personne ranimée n'est pas obligée de répondre, mais elle ne peut pas mentir, comme avec le sort *Dernières paroles*."
+                },
+                {
+                  "op": "summon",
+                  "creature": {
+                    "id": "choses-du-bois-mort"
+                  },
+                  "count": 1,
+                  "camp": "adverse",
+                  "surLaCible": true,
+                  "aiControlled": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -26946,6 +27183,30 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "a-sang-froid"
+            }
+          },
+          {
+            "op": "retraitDiffere",
+            "etat": {
+              "id": "surpris"
+            }
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    },
+    "maison": "ZI 13 l.604-606 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 13 l.641, l.679, l.708).",
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -26991,6 +27252,83 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "souffle",
+              "arg": "feu",
+              "value": 10
+            }
+          },
+          {
+            "op": "manoeuvreOfferte",
+            "manoeuvre": {
+              "id": "souffle"
+            },
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "leverLEffetDurable",
+                        "origine": {
+                          "id": "feu-de-carroburg"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "endurance",
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "difficile",
+                    "label": "Feu de Carroburg"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "en-flammes"
+                          },
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    },
+    "maison": "ZI 13 l.620 fait durer l’effet « un court instant » (l.618), jusqu’au premier souffle ; valeur maison révisable : sans souffle, une heure.",
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -27006,9 +27344,92 @@
     "type": "trappings",
     "label": "Feu liquide",
     "accord": "masculin",
-    "categorie": "trapping",
+    "categorie": "distance",
     "subType": {
-      "id": "herbes-et-potions"
+      "id": "explosifs"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "range": {
+      "bf": 1
+    },
+    "damage": {
+      "literal": "Spécial"
+    },
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 4
+      },
+      {
+        "id": "dangereuse"
+      }
+    ],
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "en-flammes"
+                    },
+                    "value": 0,
+                    "valuePerSL": {
+                      "every": 1,
+                      "amount": 1
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "condition": "en-flammes"
+                },
+                "op": ">",
+                "value": 0
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "etatRetenu",
+                      "etat": {
+                        "id": "en-flammes"
+                      },
+                      "durationRounds": 3
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "capabilities": {
+      "detruitAuLancer": true
+    },
+    "shape": {
+      "id": "fiole"
     },
     "enc": 0,
     "availability": "rare",
@@ -27035,7 +27456,6 @@
         }
       ]
     },
-    "qualities": [],
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -27044,7 +27464,69 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.186, l.196"
+        },
+        "qualities": [
+          {
+            "id": "a-explosion",
+            "value": 4
+          },
+          {
+            "id": "inflige-en-flammes"
+          },
+          {
+            "id": "dangereuse"
+          }
+        ],
+        "damage": {
+          "plusBF": false,
+          "flat": 8
+        },
+        "onHitEffects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "condition": "en-flammes"
+                },
+                "op": ">",
+                "value": 0
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "etatRetenu",
+                      "etat": {
+                        "id": "en-flammes"
+                      },
+                      "durationRounds": 3
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "fleau-de-la-sorciere",
@@ -27081,6 +27563,154 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "has",
+        "who": "target",
+        "what": "objet",
+        "ref": {
+          "id": "fleau-de-la-sorciere"
+        }
+      },
+      "alors": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "test",
+            "test": {
+              "characteristic": "endurance",
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "intermediaire",
+              "label": "Fléau de la sorcière"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "empoisonne"
+                    },
+                    "value": 1,
+                    "perRound": true,
+                    "durationRounds": 10
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "durationRounds": 10,
+                    "effects": [
+                      {
+                        "trigger": "onHitTaken",
+                        "on": "victime",
+                        "attackType": "melee",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "armeAdverse",
+                            "is": "corps"
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "empoisonne"
+                                  },
+                                  "value": 1
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "atExpiry",
+                    "durationRounds": 10,
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "origine": {
+                              "id": "fleau-de-la-sorciere"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "indiceMod",
+                  "trait": {
+                    "id": "resistance-a-la-magie"
+                  },
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "prolongerLEffet",
+                  "origine": {
+                    "id": "fleau-de-la-sorciere"
+                  },
+                  "heures": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "sinon": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "grantTrait",
+              "trait": {
+                "id": "resistance-a-la-magie",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    },
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -27126,6 +27756,50 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "beginPsych",
+            "type": {
+              "id": "frenesie"
+            }
+          },
+          {
+            "op": "atExpiry",
+            "effet": "frenesie-tenace",
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "endPsych",
+                    "type": {
+                      "id": "frenesie"
+                    }
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
     "preparation": "potion",
     "preparations": [
       {
@@ -27142,7 +27816,88 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 184,
+          "note": "CRB 041 l.27-33"
+        },
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "beginPsych",
+                "type": {
+                  "id": "frenesie"
+                }
+              },
+              {
+                "op": "atExpiry",
+                "effet": "frenesie-tenace",
+                "durationRounds": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "endPsych",
+                            "type": {
+                              "id": "frenesie"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "capability",
+                          "who": "target",
+                          "id": "frenesieMaitrisee"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "durationMinutes": 5
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "liqueur-de-serpent-du-prophete",
@@ -27179,6 +27934,53 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "L'utilisateur n'a plus aucun contrôle sur ce qu'il perçoit, si tant est qu'il perçoive quoi que ce soit."
+              }
+            ]
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "characteristic": "endurance",
+            "skill": {
+              "id": "resistance-a-l-alcool"
+            },
+            "difficulty": "intermediaire",
+            "label": "Liqueur de serpent du prophète"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "grantReverseToken",
+                  "illimite": true,
+                  "coutEnChance": 1,
+                  "durationHours": 1
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      ]
+    },
+    "maison": "ZI 13 l.655 ne chiffre pas la Difficulté du Test ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. « n’importe quel Test échoué » de l’heure : chacun, au prix d’un point de Chance ; lecture maison révisable.",
     "preparation": "potion",
     "preparations": [
       {
@@ -27232,6 +28034,113 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "characteristic": "endurance",
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "complexe",
+        "label": "Malveillance"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "grantTrait",
+              "trait": {
+                "id": "sang-corrosif"
+              },
+              "durationRounds": {
+                "sum": [
+                  3,
+                  {
+                    "sl": true
+                  }
+                ]
+              }
+            },
+            {
+              "op": "effetsDeclenches",
+              "durationRounds": {
+                "sum": [
+                  3,
+                  {
+                    "sl": true
+                  }
+                ]
+              },
+              "effects": [
+                {
+                  "trigger": "onHitTaken",
+                  "on": "victime",
+                  "attackType": "melee",
+                  "flow": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "all",
+                      "of": [
+                        {
+                          "kind": "attackKind",
+                          "is": "morsure"
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "bestial"
+                          }
+                        },
+                        {
+                          "kind": "woundsDealt",
+                          "op": ">",
+                          "value": 0
+                        }
+                      ]
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "detourneDeLAuteur",
+                            "manoeuvre": {
+                              "id": "morsure"
+                            },
+                            "finDeRencontre": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "empoisonne"
+              },
+              "value": 2
+            }
+          ]
+        }
+      }
+    },
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -27563,12 +28472,72 @@
       ]
     },
     "qualities": [],
-    "preparation": "potion",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "augmentWeapon",
+            "arme": {
+              "id": "bombe-incendiaire"
+            },
+            "addQualities": [
+              "magique"
+            ]
+          }
+        ]
+      }
+    },
+    "maison": "ZI 13 l.698 ne dit pas combien de bombes une potion charge ; valeur maison révisable : celles que l’utilisateur tient prêtes.",
     "preparations": [
       {
-        "id": "onguent"
+        "id": "onguent",
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "augmentWeapon",
+                "addQualities": [
+                  "magique"
+                ],
+                "durationRounds": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "onHitEffects": [
+                  {
+                    "trigger": "onHit",
+                    "on": "victime",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "en-flammes"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
       }
     ],
+    "preparation": "potion",
     "fabrication": {
       "composant": {
         "creatures": [
@@ -27613,6 +28582,23 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "insensible-a-la-douleur"
+            }
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    },
     "preparation": "potion",
     "preparations": [
       {
@@ -27663,6 +28649,104 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "empoisonne"
+            },
+            "value": 3
+          },
+          {
+            "op": "heal",
+            "amount": {
+              "bonusOf": "endurance"
+            }
+          },
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "regeneration"
+            }
+          },
+          {
+            "op": "effetsDeclenches",
+            "sansEcheance": true,
+            "effects": [
+              {
+                "trigger": "onRoundEnd",
+                "on": "soi",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "empoisonne"
+                    },
+                    "op": "==",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "origine": {
+                            "id": "sang-de-la-mer"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "trigger": "onHorloge",
+                "tousLes": {
+                  "minutes": 1
+                },
+                "on": "soi",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "empoisonne"
+                    },
+                    "op": "==",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "origine": {
+                            "id": "sang-de-la-mer"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -28900,7 +29984,33 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 101
-    }
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1,
+                "valuePerSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "balles-et-poudre-pierrier",

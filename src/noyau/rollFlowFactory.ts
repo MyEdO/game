@@ -86,6 +86,7 @@ import {
 } from '../engine/tests';
 import {
   applyReverse,
+  inversePayante,
   reverseAvailable as engineReverseAvailable,
   reversePreview as engineReversePreview,
   type EvaluationDeRangee,
@@ -937,11 +938,12 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   const voieDInversion = (s: Jeu & Partial<CatalogueDeLaPartie>, get: Get<Jeu>, p: P, slot: Slot):
     { actor: Combatant; cur: { roll: number; cible: Cible }; q: ReverseQuery; evaluer: EvaluationDeRangee; evaluerLaRangee: (tr: TestResult) => { patch: Partial<Slot>; issue: IssueDuDe } | null; policy: TestPolicy | undefined } | FermetureDuJet => {
     const rev = spec.reverse;
-    if (!rev || POLITIQUES_DU_COEUR[coeurDeLaPartie(catalogueDu(s))].inversion !== 'verbe') return 'nonOffert';
+    const acteur = rev && spec.actor(s, slot, p);
+    if (!rev || (POLITIQUES_DU_COEUR[coeurDeLaPartie(catalogueDu(s))].inversion !== 'verbe' && !(acteur && inversePayante(acteur)))) return 'nonOffert';
     if (impose(slot, s)) return 'jetImpose';
     if (passive(slot, s, get, p)) return 'rangeeTemoin';
     if (!spec.rolled(slot, s)) return 'jetNonLance';
-    const actor = spec.actor(s, slot, p); if (!actor) return 'sansActeur';
+    const actor = acteur; if (!actor) return 'sansActeur';
     const pose = rev.current(slot, p, s);
     const teste = pose && rev.skillOf(s, slot, actor, get, p);
     const q = teste && { ...teste, ...requeteDuTesteur(s, actor.id, teste.contexte) };

@@ -18,7 +18,7 @@ import {
 } from './flowCore';
 import type { Formula, GameOp } from './ops';
 import { type OpPassive } from './ops';
-import { ficheDObjetPorte, isWearable, type TrappingResolver } from './items';
+import { ficheDObjetPorte, isWearable, unitesDeLObjet, type TrappingResolver } from './items';
 import { nomDe } from './nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -46,16 +46,17 @@ export interface ConsumableDuration {
   days?: Formula;
 }
 
-/** Un usage de consommable d'un objet : sa préparation, son Flow, sa durée et sa Dose ; sans `preparation`, l'usage par
- *  défaut. MSRC 04 l.77-93 */
+/** Un usage de consommable d'un objet : sa préparation, son Flow, sa durée, sa Dose et les doses de l'unité qu'il prend ; sans
+ *  `preparation`, l'usage par défaut. MSRC 04 l.77-93 ; ZI 13 l.587 */
 export interface UsageDeConsommable {
   preparation?: PreparationId;
   consumable: Flow;
   consumableDuration?: ConsumableDuration;
   dose?: RegimeDeDose;
+  dosesParUsage?: number;
 }
 
-type FicheDeConsommable = Pick<TrappingData, 'gibier' | 'consumable' | 'consumableDuration' | 'dose' | 'preparation' | 'preparations'>;
+type FicheDeConsommable = Pick<TrappingData, 'gibier' | 'consumable' | 'consumableDuration' | 'dose' | 'dosesParUsage' | 'preparation' | 'preparations'>;
 
 /** La ration d'un jour que rend chaque jour de nourriture d'un gibier dépecé. DSLF 124 l.7-22 */
 export const VIANDE_DE_GIBIER = 'viande-de-gibier';
@@ -74,9 +75,9 @@ const depecageDe = ({ jours, depouille }: NonNullable<TrappingData['gibier']>): 
 export function usagesDe(t: FicheDeConsommable | undefined): UsageDeConsommable[] {
   if (t?.gibier) return [{ consumable: depecageDe(t.gibier) }];
   if (!t?.consumable) return [];
-  const { consumable, consumableDuration, dose } = t;
+  const { consumable, consumableDuration, dose, dosesParUsage } = t;
   return [
-    { consumable, ...(consumableDuration ? { consumableDuration } : {}), ...(dose ? { dose } : {}) },
+    { consumable, ...(consumableDuration ? { consumableDuration } : {}), ...(dose ? { dose } : {}), ...(dosesParUsage ? { dosesParUsage } : {}) },
     ...(t.preparations ?? []).map(({ id, ...usage }) => ({ ...(usage.consumable ? { ...usage, consumable: usage.consumable } : { consumable, consumableDuration, dose }), preparation: id })),
   ];
 }
@@ -207,14 +208,18 @@ export function compterLUsage(c: Pick<Combatant, 'usagesComptes'>, cle: string, 
 export const usagePermanent = (c: Pick<Combatant, 'usagesComptes'>, cle: string, t: Pick<TrappingData, 'permanentAuNiemeUsage'> | undefined): boolean =>
   t?.permanentAuNiemeUsage !== undefined && (c.usagesComptes?.[cle] ?? 0) >= t.permanentAuNiemeUsage;
 
-/** Prend une dose de `item` : son unité est-elle épuisée ? Sans `doses`, un usage l'épuise. HEPG 09 l.152 */
-export function epuiserUneDose(item: Pick<ItemInstance, 'trappingId' | 'dosesPrises'>, resolveTrapping: TrappingResolver): boolean {
+/** Prend `n` doses de `item` : une unité en est-elle épuisée ? Sans `doses`, un usage l'épuise. HEPG 09 l.152 ; ZI 13 l.587 */
+export function prendreDesDoses(item: Pick<ItemInstance, 'trappingId' | 'dosesPrises'>, resolveTrapping: TrappingResolver, n = 1): boolean {
   const doses = ficheDObjetPorte(item, resolveTrapping)?.doses ?? 1;
-  const prises = (item.dosesPrises ?? 0) + 1;
-  if (prises < doses) item.dosesPrises = prises;
+  const prises = (item.dosesPrises ?? 0) + n;
+  if (prises % doses) item.dosesPrises = prises % doses;
   else delete item.dosesPrises;
   return prises >= doses;
 }
+
+/** Les doses qui restent au lot `item`, son unité entamée comprise. HEPG 09 l.152 */
+export const dosesRestantes = (item: Pick<ItemInstance, 'trappingId' | 'dosesPrises' | 'qty'>, resolveTrapping: TrappingResolver): number =>
+  unitesDeLObjet(item) * (ficheDObjetPorte(item, resolveTrapping)?.doses ?? 1) - (item.dosesPrises ?? 0);
 
 /** Compte sur `c` une dose de plus de l'objet `id` ce jour. MSRC 04 l.148, l.171, l.241 */
 export function compterLaDose(c: PorteurDeDoses, id: string): void {

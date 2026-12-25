@@ -75,6 +75,7 @@ import {
   avecDR,
   type AireDEffet,
   type CharKey,
+  type ActiveEffect,
 } from '../engine/types';
 import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { brasDeLaMain } from '../engine/localisations';
@@ -1293,6 +1294,7 @@ import {
   resolveManeuver,
   appliquerLaManoeuvreSurCible,
   avantageDebite,
+  offreDeManoeuvre,
   availableAttacks,
   attaqueImmediate,
   ciblesDeManoeuvre,
@@ -7740,14 +7742,26 @@ function lacherLaCible(get: Get, set: SetFn, porteur: Combatant, cible: Combatan
 
 /** Joue et paie la manœuvre `def` d'`attaquant` : sa gratuite comptée à son id, `avantage` dépensé, son Mouvement donné
  *  (`mouvement`), son délai posé (`poserLeDelai`), l'Action prise si elle est la sienne, avant ce qu'elle accorde. `atk` : son Test jeté, `null` sans
- *  Test. Clôt par `checkBattleOver`, que la fermeture d'une fenêtre ouverte porte. LDB 85 l.237, l.290, l.318 ; CRB 115 l.374 */
+ *  Test. Une manœuvre offerte (`offreDeManoeuvre`) consume son offre, puis joue le Flow qui la suit. Clôt par `checkBattleOver`, que
+ *  la fermeture d'une fenêtre ouverte porte. LDB 85 l.237, l.290, l.318 ; CRB 115 l.374 ; ZI 13 l.620 */
 export function jouerLaManoeuvre(get: Get, set: SetFn, attaquant: Combatant, { def, indice }: Pick<CreatureAttack, 'def' | 'indice'>, atk: TestResult | null, avantage: number, cible?: Combatant): void {
   if (def.activation !== 'action') attaquant.freeAttacksThisTurn = { ...attaquant.freeAttacksThisTurn, [def.id]: (attaquant.freeAttacksThisTurn?.[def.id] ?? 0) + 1 };
   if (def.mouvement) set({ battle: { ...get().battle!, ...prendreToutLeMouvement(get().battle!, attaquant, echelleDe(get().scene), get().catalogue) } });
   poserLeDelai(get, attaquant, def);
   if (def.activation === 'action') set({ battle: markActed(get, set) });
+  const offre = offreDeManoeuvre(attaquant, def);
   const suspendue = resolveManeuver(get, set, attaquant, def, indice, atk, avantage, cible);
+  if (offre) suivreLaManoeuvreOfferte(get, set, attaquant, offre);
   if (!suspendue) checkBattleOver(get, set);
+}
+
+/** Achève l'`offre` de manœuvre que `attaquant` vient de jouer, et joue sur lui le Flow qui la suit. ZI 13 l.620 */
+function suivreLaManoeuvreOfferte(get: Get, set: SetFn, attaquant: Combatant, offre: ActiveEffect): void {
+  const lignes: Applique = [];
+  removeActiveEffects(attaquant, (e) => e === offre, lignes, get().catalogue);
+  journaliser(get, set, lignes, 'information', { actorId: attaquant.id });
+  const { label, source } = offre;
+  runCombatFlow({ get, set, target: attaquant, caster: attaquant, label, opsCtx: { label, ...(source ? { source } : {}) } }, garanti(offre.manoeuvreOfferte, label, 'manœuvre offerte').flow);
 }
 
 /** L'attaque de clé `cle` (`attaqueDeCle`) dont la manœuvre ne porte aucun Test d'attaquant (`stat`), sur `cible` ou, sans

@@ -131,8 +131,6 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   freeTrample: ref('maneuver').optional(),
   bestial: z.boolean().optional(),
   coldBlooded: z.boolean().optional(),
-  /** Les États que le porteur ne perd pas la première fois qu'il devrait les perdre, après chaque gain. CRB 115 l.62 */
-  premierRetraitDiffere: refs('etat').optional(),
   stupid: z.boolean().optional(),
   territorial: z.boolean().optional(),
   /** LDB 14 l.182 */
@@ -221,7 +219,6 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   freeTrample: { label: 'Manœuvre pour une Action de Mouvement', hint: 'Manœuvre que le porteur peut payer de son Action de Mouvement plutôt que de son Avantage' },
   bestial: { label: 'Bestial' },
   coldBlooded: { label: 'À sang-froid' },
-  premierRetraitDiffere: { label: 'Premier retrait différé', hint: 'États que le porteur garde la première fois qu’il devrait les perdre' },
   stupid: { label: 'Stupide' },
   territorial: { label: 'Territorial' },
   skittishMount: { label: 'Monture craintive' },

@@ -97,6 +97,7 @@ import { TABLES as testsDeScene } from './testsDeScene';
 import { TABLES as medicFlow } from './medicFlow';
 import { TABLES as consumableFlow } from './consumableFlow';
 import { TABLES as sites } from './sites';
+import { TABLES as summonFlow } from './summonFlow';
 import { TABLES as naissances } from './naissances';
 import { TABLES as delegationDuPlan } from './delegationDuPlan';
 import { TABLES as entreeEnScene } from './entreeEnScene';
@@ -241,6 +242,7 @@ function assembler() {
     seaVoyageFlow.clotures,
     sites.clotures,
     sortDesCaptifs.clotures,
+    summonFlow.clotures,
     testsDeScene.clotures,
     tourDeCampagne.clotures,
     travailDesCompagnies.clotures,

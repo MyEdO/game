@@ -1120,6 +1120,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'progression'
   | 'prolongation'
   | 'prolonge'
+  | 'prolonger'
   | 'promouvoir'
   | 'propulsion'
   | 'protecteur'
