@@ -39,7 +39,6 @@ const nombres = (id: string, fragment: string, r?: Reglages) => lancer(id, r).di
 
 describe('Le journal dit la quantité obtenue', () => {
   it.each<[string, string, number, number, number, string?]>([
-    ['deplacement-d-objet', "jusqu'à une distance", 3, 4, 9],
     ['odieux-messager', 'un court message', 25, 4, 75],
     ['invitation', 'systèmes de verrouillage', 1, 4, 3],
     ['crevasse-lumiere', 'augmenter la longueur et la profondeur', 3, 4, 5],
@@ -99,10 +98,11 @@ describe('Un palier remplace le précédent', () => {
 });
 
 describe('Une alternative se prend option par option', () => {
-  it('Pont : la longueur ou la largeur, (Bonus de Force Mentale) mètres par prise', () => {
-    verifierLOffre('pont', [['longueur', 2], ['largeur', 2]]);
-    const mesures = (...prises: string[]) => { const { dits } = lancer('pont', { prises }); return ['maximales', 'augmenter la longueur', "la largeur d'un"].map((f) => dits.filter((d) => d.texte.includes(f)).map((d) => d.nombre)); };
-    expect([mesures(), mesures('longueur', 'longueur', 'largeur')]).toEqual([[[3], [], []], [[3], [3, 3], [3]]]);
+  it('Pont : (Bonus de Force Mentale) mètres de longueur et de largeur de plus par prise', () => {
+    verifierLOffre('pont', [['longueur-et-largeur', 4]]);
+    const rayon = (...prises: string[]) => (lancer('pont', { prises }).banc.getState().battle!.zones![0].forme as { rayon: number }).rayon;
+    // Bonus de Force Mentale 3 : 3 m de diamètre, puis 6, en cases de 2 m.
+    expect([rayon(), rayon('longueur-et-largeur')]).toEqual([0, 1]);
   });
 
   it('Shyish à découvert : les mois et les questions se paient sur le même surplus', () => {

@@ -66,7 +66,7 @@ const creature = (id: string, champs: object = {}) => ({
   traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], ...champs,
 });
 const EPEE: Weapon = { type: 'melee', uid: 'epee', label: 'Épée', damage: { plusBF: true, flat: 4 }, qualities: [], reach: 'Moyenne' };
-const modele = findSpellById('alerte')!;
+const { cibleObjet: _, ...modele } = findSpellById('alerte')!;
 const sort = (id: string, on: 'caster' | 'target', op: GameOp, champs: object = {}): SpellData =>
   ({ ...modele, id, label: id, duration: { kind: 'rounds', value: 5 }, effects: { kind: 'effet', effet: { type: 'ops', on, ops: [op] } } as Flow, ...champs }) as never;
 const SORT_DE_ZONE = sort('zone-du-banc', 'caster', { op: 'summon', creature: { id: CREATURE }, count: 3 }, {
