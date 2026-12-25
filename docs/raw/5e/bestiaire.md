@@ -710,48 +710,6 @@ Les profils des chapitres 104 à 112 que cette fiche ne recopie pas : la donnée
 
 **Un gabarit fait d'une créature ordinaire un adversaire de rang.** Ajoute ses bonus au profil, puis refais le total des Blessures. (CRB 113 l.5, CRB 113 l.25)
 
-#### Gabarits › Soldat
-
-- **+10** en Capacité de Combat, Force, Endurance, Force Mentale. (CRB 113 l.55)
-- **Compétences** : +10 en Calme, Esquive, Corps à corps (Base ou Armes d'hast). (CRB 113 l.59)
-
-#### Gabarits › Tirailleur
-
-- **+10** en Capacité de Tir, Initiative, Agilité, Force Mentale. (CRB 113 l.71)
-- **Compétences** : +10 en Esquive, Projectiles (Arc, Fronde ou Lancer), Discrétion (Rurale ou Souterraine). (CRB 113 l.75)
-
-#### Gabarits › Élite
-
-- **+15** en Capacité de Combat, Force, Endurance, Initiative, Force Mentale. (CRB 113 l.87)
-- **Compétences** : +15 en Calme, Esquive, Corps à corps (deux au choix), Perception. +10 en Intimidation, +5 en Commandement. (CRB 113 l.91)
-- **Talents** : *Vigilance, Combat instinctif, Déterminé*. (CRB 113 l.95)
-
-#### Gabarits › Meneur
-
-- **+15** en Capacité de Combat, Capacité de Tir, Force, Endurance, Initiative, Agilité, Force Mentale. **+5** en Sociabilité. (CRB 113 l.15)
-- **Compétences** : +15 en Calme, Esquive, Intimidation, Commandement, Corps à corps (deux au choix), Perception. +10 en Savoir (Guerre). (CRB 113 l.19)
-- **Talents** : *Vigilance, Combat instinctif, Assaut féroce, Exaltant, Déterminé, Seigneur de guerre*. (CRB 113 l.23)
-
-#### Gabarits › Commandant
-
-- **+20** en Capacité de Combat, Capacité de Tir, Force, Initiative, Force Mentale. **+10** en Endurance et en Agilité. **+15** en Sociabilité. (CRB 113 l.35)
-- **Compétences** : +20 en Calme, Esquive, Intimidation, Savoir (Guerre), Corps à corps (deux au choix), Perception. +30 en Commandement. (CRB 113 l.39)
-- **Talents** : ceux du meneur, avec *Chanceux* et *Inébranlable*. (CRB 113 l.43)
-
-#### Gabarits › Lanceur de sorts
-
-- **+10** en Initiative, Intelligence, Force Mentale. (CRB 113 l.107)
-- **Compétences** : +10 en Focalisation, Calme, Esquive, Intuition, Corps à corps (Base ou Armes d'hast), Perception. +15 en Langue (Magick). (CRB 113 l.111)
-- **Talents** : *Harmonisation aethyrique* ou *Diction instinctive*, *Magie des Arcanes* ou *Magie du Chaos*, *Magie mineure, Seconde vue*. (CRB 113 l.115)
-- **Sorts** : 3 mineurs et 3 de son Domaine au plus. (CRB 113 l.119)
-
-#### Gabarits › Seigneur lanceur de sorts
-
-- **+20** en Initiative, Intelligence, Force Mentale. **+15** en Agilité. **+10** en Capacité de Combat et en Sociabilité. (CRB 113 l.131)
-- **Compétences** : +20 en Focalisation, Calme, Esquive, Intuition, Langue (Magick), Perception. +10 en Commandement, Corps à corps (Base ou Armes d'hast). (CRB 113 l.135)
-- **Talents** : ceux du lanceur de sorts, avec *Diction instinctive 2, Chanceux, Perception de la magie, Menaçant, Sixième sens*. (CRB 113 l.139)
-- **Sorts** : 6 mineurs et 9 de son Domaine au plus. (CRB 113 l.143)
-
 ### Preuves
 
 Un gabarit ajoute à une créature de base des bonus de Caractéristiques, des Compétences à un bonus, des Talents, des dotations et des quotas de sorts ; les Blessures se recalculent (`CRB 113 l.5`, `TT 03 l.342`). Gabarits du cœur 5e : *Leader*, *Commander*, *Soldier*, *Skirmisher*, *Elite*, *Spellcaster*, *Spellcaster Lord* (`CRB 113 l.11-145`). Gabarits de *Tribes and Tribulations*, supplément sans cœur : *Soldier*, *Skirmisher*, *Elite*, *Chief*, *Shaman*, *Warlord*, *Shaman Lord* (`TT 03 l.365-483`). Le *Shaman* et le *Shaman Lord* retirent le Trait *Armour* (`TT 03 l.485-487`). Exclusions d'espèce : `TT 03 l.110`, `TT 03 l.220`, `TT 03 l.276`, `TT 03 l.324`.

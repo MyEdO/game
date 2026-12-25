@@ -21,7 +21,7 @@ const flatScene = (w: number, h: number): Scene =>
 // combattant, SAUF ceux de Taille strictement inférieure (« dégagés du chemin », LDB 85 l.373-374).
 const mk = (id: string, x: number, y: number, size?: SizeCategory): Combatant =>
   ({ id, name: id, pos: { x, y }, size, wounds: { current: 10, max: 10 }, conditions: [] }) as unknown as Combatant;
-const battle = (cs: Combatant[]): BattleState => ({ combatants: cs }) as unknown as BattleState;
+const battle = (cs: Combatant[]): BattleState => ({ combatants: cs, order: [], turn: 0 }) as unknown as BattleState;
 
 describe('occupied — empreinte + relativité de Taille au déplacement', () => {
   it('un mover plus GRAND ignore les combattants plus petits (dégagés du chemin, 85 l.373-374)', () => {
@@ -58,7 +58,7 @@ describe('displaceSmaller — un grand dégage les plus petits de son empreinte 
     const big = mk('big', 5, 5, 'grande'); // occupe 5..6 × 5..6
     const small = mk('small', 6, 6, 'moyenne'); // SOUS l’empreinte du grand
     const b = battle([big, small]);
-    const get = (() => ({ battle: b, scene: flatScene(12, 12) })) as unknown as () => GameStateLike;
+    const get = (() => ({ battle: b, scene: flatScene(12, 12), possessions: [] })) as unknown as () => GameStateLike;
     expect(displaceSmaller(get as never, (() => {}) as never, big)).toBe(true);
     expect(occupiesTile(big.pos!, footprintN(big, CAT), small.pos!.x, small.pos!.y)).toBe(false); // plus sous le grand
   });
@@ -66,7 +66,7 @@ describe('displaceSmaller — un grand dégage les plus petits de son empreinte 
     const big = mk('big', 5, 5, 'grande');
     const peer = mk('peer', 6, 6, 'grande');
     const b = battle([big, peer]);
-    const get = (() => ({ battle: b, scene: flatScene(12, 12) })) as unknown as () => GameStateLike;
+    const get = (() => ({ battle: b, scene: flatScene(12, 12), possessions: [] })) as unknown as () => GameStateLike;
     displaceSmaller(get as never, (() => {}) as never, big);
     expect(peer.pos).toEqual({ x: 6, y: 6 }); // inchangé
   });

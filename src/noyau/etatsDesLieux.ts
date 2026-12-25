@@ -20,6 +20,12 @@ import { entreeDeDonnee, type EntreeDuJournal, type EtatDuLieuJournalise, type R
 import { positionDuGroupe } from './compagnies';
 import { nomDuLieu } from './worldMap';
 
+/** Le siège ferme-t-il les routes du lieu `lieu` (`EtatDesPostes.vivres`). PUR. MyEdO/game#7708 */
+export const estEnferme = (s: Pick<Jeu, 'postesDesLieux'>, lieu: IdDeLieu): boolean => s.postesDesLieux[lieu]?.vivres?.enfermee === true;
+
+/** Le lieu `lieu` n'a-t-il plus de vivres (`EtatDesPostes.vivres`). PUR. ADE II 08 l.56 ; MyEdO/game#7708 */
+export const lieuAffame = (s: Pick<Jeu, 'postesDesLieux'>, lieu: IdDeLieu): boolean => s.postesDesLieux[lieu]?.vivres?.faim !== undefined;
+
 /** Ce que lit le fret : le fret des lieux, la position du groupe et le catalogue de la partie. */
 export type EtatDuFret = Pick<Jeu, 'fretDesLieux' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>;
 
@@ -55,7 +61,7 @@ const sommeDesLignes = (lignes: readonly FretDuPrix[]): Map<string, number> => {
 };
 
 /** Les états de l'état de jeu tenus par lieu de la carte, par id de lieu. */
-type EtatParLieu = 'fretDesLieux' | 'ravitaillementEchange' | 'mecenes' | 'ruinesAnnoncees' | 'blocus' | 'guetRenforce' | 'postesDesLieux' | 'jungle' | 'recherchesDuMilieu' | 'villes' | 'terre';
+type EtatParLieu = 'fretDesLieux' | 'ravitaillementEchange' | 'mecenes' | 'ruinesAnnoncees' | 'blocus' | 'guetRenforce' | 'postesDesLieux' | 'jungle' | 'recherchesDuMilieu' | 'villes' | 'terresDesLieux';
 
 /** Écrit au lieu `lieu` l'état `champ` par `ecrire`, depuis sa valeur (absente : `undefined`) ; `undefined` rendu l'efface.
  *  SEUL écrivain des états tenus par lieu. */

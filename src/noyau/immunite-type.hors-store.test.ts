@@ -271,7 +271,7 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
     const case_ = { x: 12, y: 10 };
     banc.getState().battle!.zones = [gardee({ characteristic: 'agilite', difficulty: 'difficile', label: MUR_DU_FEU.label }, zoneDuSort(MUR_DU_FEU, [case_]))];
     const avant = E.wounds.current;
-    applyZoneCrossings(banc.getState, banc.setState, vivant(E.id), [case_]);
+    applyZoneCrossings(banc.getState, banc.setState, vivant(E.id), vivant(E.id).pos!, [case_]);
     draineCascade(banc.getState);
     expect(vivant(E.id).wounds.current).toBe(avant);
     expect(hasCondition(vivant(E.id), COND.enFlammes)).toBe(false);
@@ -283,7 +283,7 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
     E.traits = immunites('poison');
     const case_ = { x: 12, y: 10 };
     banc.getState().battle!.zones = [gardee({ characteristic: 'agilite', difficulty: 'difficile', label: MUR_DU_FEU.label }, zoneDuSort(MUR_DU_FEU, [case_]))];
-    applyZoneCrossings(banc.getState, banc.setState, vivant(E.id), [case_]);
+    applyZoneCrossings(banc.getState, banc.setState, vivant(E.id), vivant(E.id).pos!, [case_]);
     draineCascade(banc.getState);
     expect(hasCondition(vivant(E.id), COND.enFlammes)).toBe(true);
   });

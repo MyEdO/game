@@ -15,7 +15,7 @@ import { isWeaponActive } from '../../engine/weaponLoad';
 import { sourceCombattant, type SourceEnVue } from '../../engine/psychology';
 import type { BattleState } from '../etat';
 import type { Scene } from './scene';
-import { cibleDegagee, makeLosMemo, pointDeVueDe, voilePour, type VoileDeVue } from './lineOfSight';
+import { cibleDegagee, makeLosMemo, pointDeVueDe, type VoileDeVue } from './lineOfSight';
 import { inBattleId } from './combatants';
 
 /** Les combattants en Ligne de Vue de `porteur` (lui exclu), qu'il aperçoit (`apercoit`), que `retenu` garde, jugé AVANT la Ligne de Vue :
@@ -28,7 +28,7 @@ export function* sourcesEnVue(
 ): Generator<Combatant, void, undefined> {
   if (!porteur.pos) return;
   const depuis = pointDeVueDe(porteur, porteur.pos);
-  const voit = makeLosMemo(scene, voilePour(voile, porteur, cat), cat).clear;
+  const voit = makeLosMemo(scene, voile, cat).clear;
   for (const s of battle.combatants) if (s.id !== porteur.id && s.pos && retenu(s) && apercoit(porteur, s, cat) && cibleDegagee(scene, depuis, s, voit, cat)) yield s;
 }
 

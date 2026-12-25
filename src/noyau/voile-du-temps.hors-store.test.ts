@@ -117,7 +117,7 @@ describe('un temps qui réduit la visibilité borne la vue du combat', () => {
       petit.pos = { x, y: 0 };
       const etat = banc.getState();
       expect([x, footprintChebyshev(petit.pos, 1, corps.pos, cote) <= 3]).toEqual([x, vu]);
-      const enVue = (de: typeof petit) => [...sourcesEnVue(etat.battle!, etat.scene!, voileDuLieu(etat), de, () => true, etat.catalogue)].map(({ id }) => id);
+      const enVue = (de: typeof petit) => [...sourcesEnVue(etat.battle!, etat.scene!, voileDuLieu(etat, de), de, () => true, etat.catalogue)].map(({ id }) => id);
       expect([x, castTargetSightBlocked(banc.getState, petit, corps), previewAttack(banc.getState, petit, corps).blocked, enVue(petit), enVue(corps), perceivedTiles(etat, corps).has(`${x},0,0`)])
         .toEqual(vu ? [x, false, null, ['geant'], ['tireur'], true] : [x, true, 'ligneDeVue', [], [], false]);
     }

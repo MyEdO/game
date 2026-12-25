@@ -268,7 +268,7 @@ describe('losBlockingTiles — seules les zones opaques bloquent la vue', () => 
     const tiles = losBlockingTiles([
       { label: 'Fumée', tiles: [{ x: 1, y: 1 }], duration: { scale: 'rounds', left: 2 }, blocksLoS: true },
       { label: 'Mur de feu', tiles: [{ x: 2, y: 2 }], duration: { scale: 'rounds', left: 2 } },
-    ]);
+    ], null);
     expect(tiles).toEqual([{ x: 1, y: 1 }]);
   });
 });

@@ -196,9 +196,9 @@ describe('Emprise sur les animaux en combat', () => {
       expect([H, A].map((c) => !!resolveAttack(banc.getState, vif(bete), vif(c), arme))).toEqual([false, true]);
       expect([H, A].map((c) => freeAttackTargetOk(scene, b, vif(bete), MORSURE, vif(c), cat))).toEqual([false, true]);
       const morsure = (cat['maneuvers.json'] as readonly { id: string }[]).find((m) => m.id === MORSURE)!;
-      expect([H, A].map((c) => refusDeCibleDeManoeuvre(scene, b, voileDuLieu(banc.getState()), vif(bete), morsure as never, vif(c), cat))).toEqual(['interdite', null]);
+      expect([H, A].map((c) => refusDeCibleDeManoeuvre(scene, b, voileDuLieu(banc.getState(), vif(bete)), vif(bete), morsure as never, vif(c), cat))).toEqual(['interdite', null]);
       const zone = { ...morsure, ciblage: 'zone', range: { plus: 20 }, blast: { plus: 1 } } as never;
-      expect(ciblesDeManoeuvre(scene, b, voileDuLieu(banc.getState()), vif(bete), zone, vif(H), cat).center?.id).toBe(A.id);
+      expect(ciblesDeManoeuvre(scene, b, voileDuLieu(banc.getState(), vif(bete)), vif(bete), zone, vif(H), cat).center?.id).toBe(A.id);
       expect(cleaveTargets(objetDuNarratif(campaignNarratif, cat), scene, b, vif(bete), [], cat).map((c) => c.id)).toEqual([A.id]);
       expect(ciblesDeLaMonture(scene, b, vif(bete), cat).map((c) => c.id)).toEqual([A.id]);
     });
@@ -214,10 +214,10 @@ describe('Emprise sur les animaux en combat', () => {
       const { H, A, bete } = detourne();
       vif(A).pos = { x: 14, y: 10 };
       vif(bete).psychState = [{ type: 'frenesie' }] as never;
-      expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState()), vif(bete), banc.getState().catalogue)?.id).toBe(A.id);
+      expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState(), vif(bete)), vif(bete), banc.getState().catalogue)?.id).toBe(A.id);
       vif(A).dead = true;
       vif(A).wounds.current = 0;
-      expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState()), vif(bete), banc.getState().catalogue)).toBeNull();
+      expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState(), vif(bete)), vif(bete), banc.getState().catalogue)).toBeNull();
       expect(tourDeLIA(bete)).toEqual([]);
       void H;
     });

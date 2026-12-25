@@ -225,6 +225,8 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
       { id: 'beni', type: 'talents', label: 'Béni', max: 1, test: null, source },
       { id: 'invocation', type: 'talents', label: 'Invocation', max: 1, test: null, source },
     ],
+    'groups.json': [['nain', 'Nain'], ['peau-verte', 'Peau-Verte'], ['demon', 'Démon']].map(([id, label]) => ({ id, type: 'groups', label })) as never,
+    'qualities.json': [['perforante', 'Perforante'], ['percutante', 'Percutante']].map(([id, label]) => ({ id, type: 'qualities', label, polarite: 'atout', source })) as never,
     'crew-test-types.json': { id: 'crew-test-types', type: 'crew-test-types', label: 'Tests d’équipage', types: [{ id: 'affaler', label: 'Affaler les voiles', roles: ['mousse'], essential: { id: 'mousse' }, source }] },
   });
   const dit = (o: GameOp) => humanizeOp(o, CAT_DES_OPS);
@@ -325,14 +327,33 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
       .toBe('projette une aura de rayon égal à son Bonus de Force Mentale en mètres sur les alliés : gagne +10 aux Tests');
     expect(dit({ op: 'aura', rangeMeters: 4, affects: 'maitre', passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura à 4 mètres à la ronde sur son maître : gagne +10 aux Tests');
-    expect(dit({ op: 'aura', rangeMeters: 8, affects: 'chacun', sourceUnique: true, passive: [{ op: 'testMod', amount: 10 }] }))
-      .toBe('projette une aura à 8 mètres à la ronde sur chacun, lui compris, une seule fois quel que soit le nombre de sources : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rangeMeters: 8, affects: 'tous', porteurCompris: true, sourceUnique: true, passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura à 8 mètres à la ronde sur les autres et lui-même, une seule fois quel que soit le nombre de sources : gagne +10 aux Tests');
     expect(dit({ op: 'aura', rangeMeters: 1, passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura à 1 mètre à la ronde sur les autres : gagne +10 aux Tests');
     expect(dit({ op: 'aura', rangeMeters: 2, affects: 'allies', horsDesEtats: true, passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura à 2 mètres à la ronde sur les alliés : gagne +10 aux Tests ; aucun effet tant que son porteur subit un État');
     expect(dit({ op: 'aura', rangeMeters: 8, groupes: ['mort-vivant'], passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura à 8 mètres à la ronde sur les autres (Groupes : mort-vivant) : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rayonRunique: 2, affects: 'allies', groupes: ['nain'], porteurCompris: true, passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura de rayon égal à 2 fois celui de sa rune sur les alliés (Groupes : Nain) et lui-même : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rangeChar: 'force-mentale', siEngage: true, passive: [{ op: 'confereDesQualites', qualites: [{ id: 'perforante' }], genre: 'melee' }] }))
+      .toBe('projette, quand il est Engagé, une aura de rayon égal à son Bonus de Force Mentale en mètres sur les autres : donne Perforante à l’arme de corps à corps');
+    expect(dit({ op: 'confereDesQualites', qualites: [{ id: 'percutante' }], envers: { id: 'peau-verte' } })).toBe('donne Percutante à l’arme contre une cible du Groupe Peau-Verte');
+    expect(dit({ op: 'multiplieLesBlessures', facteur: 2, plus: 4 })).toBe('inflige 2 fois les Blessures, plus 4');
+    expect(dit({ op: 'avantageCompte', amount: 2, envers: { id: 'demon' } })).toBe('compte 2 Avantage de plus face à une créature Instable, contre une cible du Groupe Démon');
+    expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 4, coupNulSansBlessure: true })).toBe('réduit de 4 les Dégâts de toute attaque subie ; un coup à 0 Dégât ne blesse pas');
+    expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 2, coupNulSansBlessure: true, contre: 'distanceOuSort' })).toBe('réduit de 2 les Dégâts des attaques à distance et des Sorts subis ; un coup à 0 Dégât ne blesse pas');
+    expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 4, typeDeDegats: { id: 'feu' } })).toBe('réduit de 4 les Dégâts subis de ce Type : feu');
+    expect(dit({ op: 'mitigateIncoming', mode: 'plafond', blessures: 10 })).toBe('ne perd jamais plus de 10 Blessures à la fois');
+    expect(dit({ op: 'premierEvite', quoi: 'etat', etat: { id: 'en-flammes' }, periode: 'toujours' })).toBe('ne gagne jamais : en-flammes');
+    expect(dit({ op: 'weatherWard', volet: 'chaleur' })).toBe('est immunisé à la chaleur');
+    expect(dit({ op: 'weaponRollMod', phase: 'testRate', reussiteANul: true })).toBe('un Test de Corps à corps raté avec l’arme compte comme réussi à 0 DR');
+    expect(dit({ op: 'weaponRollMod', phase: 'paradeAdverse', flatMod: -30 })).toBe('−30 aux parades contre l’arme');
+    expect(dit({ op: 'weaponDamageMod', plusPA: 'melee', chargeGated: true })).toBe('en Charge, ajoute à ses Dégâts (Corps à corps) les PA de sa Localisation la mieux protégée');
+    expect(dit({ op: 'aura', affects: 'servants', groupes: ['nain'], passive: [{ op: 'testMod', amount: 10 }] })).toBe('donne à qui sert la pièce (Groupes : Nain) : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rayonRunique: 1, affects: 'ennemis', groupes: ['$arg'], passive: [{ op: 'sentinelle', tailleMin: 'minuscule' }] }))
+      .toBe('projette une aura de rayon égal à celui de sa rune sur les ennemis (Groupes : le type gravé) : est signalé dès la Taille Minuscule, sans surprise possible');
     expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie », jusqu’à ce qu’il soit levé');
     expect(dit({ op: 'freeReroll', competences: ['calme', 'athletisme'], pourLaProchaineAventure: 'pendant' })).toBe('peut relancer un Test (Calme, Athlétisme) pour la prochaine aventure');
     expect(dit({ op: 'freeReroll', surEchecSeulement: true })).toBe('peut relancer son prochain Test raté');

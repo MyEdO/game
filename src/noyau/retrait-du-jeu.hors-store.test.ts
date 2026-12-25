@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { findSpellById, type SpellData } from '../data';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { chebyshev } from '../engine/grid';
 import { absentDuMonde, COND, hasCondition, isOutOfAction } from '../engine/conditions';
 import type { Flow } from '../engine/flowCore';
 import type { CastResult } from '../engine/magic';
@@ -106,8 +107,7 @@ describe('le combat attend qui revient en Rounds (VDM 09 l.385-391)', () => {
     advanceTurn(g, banc.setState);
     lancerLeRoundDu(banc);
     expect(absentDuMonde(lu('brute'))).toBe(false);
-    const { x, y } = lu('brute').pos!;
-    expect(Math.max(Math.abs(x - 6), Math.abs(y - 1))).toBe(1);
+    expect(chebyshev(lu('brute').pos!, { x: 6, y: 1 })).toBe(1);
     expect(lu('brute').wounds.current).toBe(17);
   });
 });

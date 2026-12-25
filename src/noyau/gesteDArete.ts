@@ -181,7 +181,7 @@ function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: read
     const departs = chutes.map(({ c }) => ({ c, depart: { ...garanti(c.pos, c.id, 'case du sauteur') } }));
     for (const { c } of departs) placeCombatant(c, scene, chute.to, catalogue);
     set(touchActors(get()));
-    for (const { c, depart } of departs) applyZoneCrossings(get, set, c, [{ ...chute.to }], depart);
+    for (const { c, depart } of departs) applyZoneCrossings(get, set, c, depart, [{ ...chute.to }]);
   } else poserLeGroupe(get, set, { ...chute.to });
   // Les 1d10 de TOUS les tombants s'ouvrent ENSEMBLE (`ouvrirLesDegatsDeChute`, patron de l'Effet `fall` à plusieurs
   // cibles et de `collapseStructure`) : la séquence compte d'emblée chaque dé de la chute.
@@ -323,7 +323,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
         : battle.log;
       set({ battle: { ...battle, ...depenserLeMouvement(battle, mover, cost, cat, fuit), log, acted: plan.kind === 'test' || battle.acted, action: null, reachable: new Map(), preview: null } });
       bus.emit(EVT.SCENE_DIRTY);
-      if (plan.kind === 'free') applyZoneCrossings(get, set, mover, [to], from);
+      if (plan.kind === 'free') applyZoneCrossings(get, set, mover, from, [to]);
     } else if (plan.kind === 'free') {
       poserLeGroupe(get, set, to);
     }
@@ -394,7 +394,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     const log = prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'rebord' })]);
     set({ battle: { ...battle, ...depenserLeMouvement(battle, mover, cout, cat, fuit), log, action: null, reachable: new Map(), preview: null } });
     bus.emit(EVT.SCENE_DIRTY);
-    applyZoneCrossings(get, set, mover, [plan.to], from);
+    applyZoneCrossings(get, set, mover, from, [plan.to]);
   },
 };
 

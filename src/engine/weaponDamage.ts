@@ -167,6 +167,10 @@ export interface WeaponContext {
   atoutsDesImprovisees?: readonly QualityRef['id'][];
   /** Les Défauts de l'arme que le porteur ignore. CRB 021 l.302 */
   defautsIgnores?: readonly string[];
+  /** Les Qualités que l'arme gagne sur ce coup (`confereDesQualites`). EER 010 l.539 ; DPG 21 l.91 */
+  qualitesConferees?: readonly QualityRef[];
+  /** Les passifs que l'arme reçoit (`armureIgnoreeEnPlus`). DPG 21 l.91 */
+  passifsConferes?: readonly OpPassive[];
   /** Les Atouts de l'arme dont le porteur relève l'Indice. DPG 21 l.179 */
   atoutsReleves?: readonly QualityRef[];
 }
@@ -227,10 +231,12 @@ function sEmploieImprovisee(w: Weapon, ctx: WeaponContext | undefined, cat: Cata
 export function effectiveWeapon(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const employee = armeEmployee(arme, ctx, cat);
   const improvisee = !!ctx?.atoutsDesImprovisees?.length && (employee.improvisee || !!entreeDe('trappings', arme.trappingId, cat)?.improvised);
-  return armeSousLaConsequence(employee.arme, {
-    qualites: [...(improvisee ? ctx.atoutsDesImprovisees!.map((id) => ({ id })) : []), ...(ctx?.atoutsReleves ?? [])],
+  const gagnees = [...(ctx?.qualitesConferees ?? []), ...(improvisee ? ctx.atoutsDesImprovisees!.map((id) => ({ id })) : []), ...(ctx?.atoutsReleves ?? [])];
+  const w = armeSousLaConsequence(employee.arme, {
+    ...(gagnees.length ? { qualites: gagnees } : {}),
     ...(ctx?.defautsIgnores?.length ? { removeQualities: [...ctx.defautsIgnores] } : {}),
   });
+  return ctx?.passifsConferes?.length ? { ...w, passive: [...(w.passive ?? []), ...ctx.passifsConferes] } : w;
 }
 
 function armeEmployee(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalogue): { arme: Weapon; improvisee: boolean } {

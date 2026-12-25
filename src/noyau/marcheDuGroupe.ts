@@ -55,7 +55,7 @@ export function poserLeGroupe(get: Get, set: Set, pt: Pt, marche = false): boole
   if (from.x !== pt.x || from.y !== pt.y) set((s) => ({ facing: poserCapDuGroupe(s.facing, facingToward(from, pt, echelleDe(scene))) }));
   bus.emit(EVT.SCENE_DIRTY);
   const meneur = meneurDuMonde(get());
-  if (meneur && !memeCase(from, pt)) applyZoneCrossings(get, set, meneur, [pt], from);
+  if (meneur && !memeCase(from, pt)) applyZoneCrossings(get, set, meneur, from, [pt]);
   if (get().partyPos !== pt) return true; // le Test d'une barrière l'a ramené, ou l'y tient. VDM 04 l.373-380
   checkTriggers(get, set, marche ? from : undefined);
   // Déplacement-puis-interaction : l'interaction s'ouvre à la case D'ARRIVÉE du plan qui l'a

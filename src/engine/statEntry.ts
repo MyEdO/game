@@ -159,6 +159,8 @@ export interface TraitInstance extends SansFourchette {
   /** Qui confère le Trait tant qu'il le confère : l'objet porté ou tenu (`ItemInstance.uid`), ou le combattant dont un
    *  passif le projette (`synchroniserLesTraitsConferes`). ADE II 04 l.482 ; LDB 48 l.595-603 */
   donneur?: string;
+  /** L'Indice s'ajoute à celui que le porteur inspire déjà (`grantTrait.sAjoute`). DPG 34 l.33 */
+  sAjoute?: true;
   /** Identité de l'instance qui porte un état d'équipement. #3693 */
   uid?: string;
   /** État du Trait qui tient lieu d'arme. LDB 62 l.135, l.280, l.335 */

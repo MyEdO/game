@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { drDesEffets, drPassifs, stacks, testStatePenaltyParts, COND } from '../engine/conditions';
-import { perceLaFumee } from '../engine/perception';
+import { vapeursPercees } from '../engine/perception';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { passiveMods } from '../engine/trauma';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -115,7 +115,7 @@ describe('Hysh, le Domaine de la Lumière', () => {
   it.each([['une bougie', 'bougie', 10], ['une lanterne', 'lanterne', 20], ['un brasero', 'brasero', 40]] as const)('Halo purificateur : %s, et qui est dans sa lumière résiste aux maladies (VDM 04 l.416)', (_, choix, m) => {
     const c = lancer(auCombat(E('dedans', 4, {}, 'heros'), E('dehors', 3 + m / 2 + 3, {}, 'heros')), 'halo-purificateur', { choix, cible: 'l' });
     const resiste = (id: string) => hasTalent(c.qui(id), 'resistance', CAT);
-    expect([resiste('l'), resiste('dedans'), resiste('dehors')]).toEqual([true, true, false]);
+    expect([resiste('l'), resiste('dedans'), resiste('dehors')]).toEqual([true, 'naturelles', null]);
   });
 
   it('Mains de Karkora : qui n’esquive pas est tenu, à la Force Mentale du lanceur (VDM 04 l.481)', () => {
@@ -129,7 +129,7 @@ describe('Hysh, le Domaine de la Lumière', () => {
 
   it('Lever le voile : il voit dans le noir et à travers la fumée (VDM 04 l.434)', () => {
     const { qui } = lancer(auCombat(E('i', 5)), 'lever-le-voile');
-    expect([hasCapability(qui('l'), 'seesInDark', CAT), perceLaFumee(qui('l'), CAT), perceLaFumee(qui('i'), CAT)]).toEqual([true, true, false]);
+    expect([hasCapability(qui('l'), 'seesInDark', CAT), vapeursPercees(qui('l'), CAT), vapeursPercees(qui('i'), CAT)]).toEqual([true, 'naturelles', null]);
   });
 
   it('Manteau miroitant : tant qu’il est actif, son porteur ne se cache pas (VDM 04 l.495)', () => {

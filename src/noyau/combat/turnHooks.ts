@@ -27,7 +27,7 @@ import { combatGeomOf, mouvementDonne } from '../mount';
 import { auContact } from '../monde/footprint';
 import { inBattleId, tientLeTour } from '../monde/combatants';
 import { voileDuLieu } from '../meteoDuLieu';
-import { cibleDegagee, makeLosMemo, pointDeVueDe, voilePour } from '../monde/lineOfSight';
+import { cibleDegagee, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
 import { reperagesOuverts, reperer } from '../../engine/perception';
 import { rangeeDeRegle } from '../../engine/reglesChiffrees';
 import { applyOps, incomingTestLines } from '../../engine/ops';
@@ -280,7 +280,7 @@ function etapeDeReperage(get: Get, c: Combatant, cible: Combatant): BuiltCascade
   const cat = catalogueDu(etat);
   const ouverts = reperagesOuverts(c, cible, cat);
   if (!battle || !ouverts.length) return undefined;
-  const enVue = !!scene && !!c.pos && !!cible.pos && cibleDegagee(scene, pointDeVueDe(c, c.pos), cible, makeLosMemo(scene, voilePour(voileDuLieu(get()), c, cat), cat).clear, cat);
+  const enVue = !!scene && !!c.pos && !!cible.pos && cibleDegagee(scene, pointDeVueDe(c, c.pos), cible, makeLosMemo(scene, voileDuLieu(get(), c), cat).clear, cat);
   const souvenir = c.activeEffects?.find((e) => e.effectId?.startsWith(memoireDeLInvisible(cible.id)));
   const duSouvenir = souvenir && souvenir.effectId !== `${memoireDeLInvisible(cible.id)}${battle.round}` ? rangeeDeRegle('adversaire-invisible', 'reperer', cat)?.palier : undefined;
   const voies: { test: { skill?: TestDesigne['skill']; characteristic?: TestDesigne['characteristic'] }; difficulty: Difficulty; contre?: 'incantation' | 'lanceur'; effet?: ActiveEffect; surprend?: true }[] = [

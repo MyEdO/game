@@ -23,6 +23,6 @@ describe('Frénésie sur le pont d’embuscade-fluviale (#4106)', () => {
     placeCombatant(T!, scene, { x: 5, y: 9, z: 1 });
     (H.psychState ??= []).push({ type: 'frenesie' });
     expect(distanceDeCombat(scene, H, E)).toBeLessThan(distanceDeCombat(scene, H, T!));
-    expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState()), H, banc.getState().catalogue)?.id).toBe(T!.id);
+    expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState(), H), H, banc.getState().catalogue)?.id).toBe(T!.id);
   });
 });

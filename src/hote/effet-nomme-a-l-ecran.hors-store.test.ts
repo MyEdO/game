@@ -29,7 +29,8 @@ describe('l’op posée se rédige par le Codex', () => {
     for (const e of effetsDu(cas)) {
       if (e.sorte !== 'fait' || e.fait.genre !== 'effet' || !('op' in e.fait)) throw new Error('fait `effet` d’une op attendu');
       const phrase = redigerLEntree(e);
-      if (e.fait.valeur > 0) expect(phrase).toContain(humanizeOp(e.fait.op));
+      const redaction = humanizeOp(e.fait.op);
+      if (e.fait.valeur > 0) expect(phrase).toContain(e.fait.op.op === 'poserDesQualites' && e.fait.arme ? redaction.replace('l’objet', e.fait.arme.nom) : redaction);
       expect(phrase).toContain('Aldric');
       expect(phrase).toContain(e.source?.libelle);
     }

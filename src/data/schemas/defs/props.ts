@@ -7,8 +7,9 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { cell2Schema, deckCoverSchema, dir8Schema } from '../grammaire/valeurs';
-import { idDe } from '../grammaire/ref';
+import { affinerAvecCatalogues, idDe, ref } from '../grammaire/ref';
 import { document } from '../grammaire/document';
+import { entreeDe } from '../catalogue/catalogue';
 import { REPERES, refusDeSvg, type Repere } from '../grammaire/svg';
 
 /** Les repères où se dessine un décor : celui d'une case, celui d'un décor à emprise de plusieurs cases. */
@@ -111,6 +112,8 @@ const doc = document(
     // `tone` (#1245, L4) = APPARENCE seule (`lightTones.json` : couleur/intensité/vacillement),
     // résolue au bord du rendu ; le RAYON reste la seule chose que le moteur lise d'une source.
     light: nommerChamps(z.strictObject({ radiusM: z.number(), tone: idDe('lightTone').optional(), feu: z.literal(true).optional() }), { radiusM: { label: 'Rayon en mètres' }, tone: { label: 'Ton' }, feu: { label: 'Feu nu', hint: 'Un sort l’allume ou l’éteint' } }).optional(),
+    /** DPG 26 l.41-47 */
+    objet: ref('trapping').optional(),
     volume: propVolumeRecipeSchema,
     seatSlots: z.array(propSeatSlotSchema).optional(),
     svg: z.string().optional(),
@@ -122,6 +125,7 @@ const doc = document(
     opaque: { label: 'Bloque la vue', hint: 'Coupe la ligne de vue (LdV)' },
     cover: { label: 'Couvert', hint: 'Degré de couvert offert (imparfaite/moyenne/totale)' },
     light: { label: 'Source lumineuse', hint: 'Rayon éclairé (en mètres) et ton optionnel de la source' },
+    objet: { label: 'Objet montré', hint: 'L’objet que ce décor est, posé dans la scène : son aura et ses runes s’y jouent' },
     volume: { label: 'Recette volumique', hint: 'Primitives (caisse/cylindre/prisme) composant le rendu volumique du décor — cotes en mètres' },
     seatSlots: { label: 'Places assises', hint: 'Ancres, orientation et case d’abord des places offertes par le décor' },
     svg: {
@@ -144,7 +148,7 @@ const doc = document(
     espace: { marqueurs: ['volume'] },
     /** LDB 74 l.43/56/58 ; LDB 14 l.72/81/86 */
     affinerEntree: (entree) =>
-      entree.superRefine((v, ctx) => {
+      affinerAvecCatalogues(entree.superRefine((v, ctx) => {
         const e = v as { id: string; light?: unknown; cover?: unknown; opaque?: unknown; source?: unknown; maison?: unknown; svg?: string };
         const refus = e.svg === undefined || REPERES_D_UN_DECOR.some((r) => refusDeSvg(e.svg!, r) === null) ? null : `${refusDeSvg(e.svg, 'decor')}, ou « ${Object.values(REPERES['decor-grand']).join(' ')} » pour un grand décor`;
         if (refus) ctx.addIssue({ code: 'custom', path: ['svg'], message: `${e.id} : le dessin ${refus}` });
@@ -155,6 +159,14 @@ const doc = document(
             path: ['maison'],
             message: `${e.id} : ${regles.join('/')} sans provenance — un champ de RÈGLE porte \`source\` (le folio) ou \`maison\` (l’étalon dont il est extrapolé)`,
           });
+      }), (lire) => {
+        const cat = lire.catalogueLu('trapping');
+        return (v, ctx) => {
+          const { id, objet } = v as { id: string; objet?: { id: string } };
+          const fiche = entreeDe('trappings', objet?.id, cat());
+          if (objet && !(fiche?.lecture && 'famille' in fiche.lecture) && !fiche?.passive?.some((o) => o.op === 'aura'))
+            ctx.addIssue({ code: 'custom', path: ['objet'], message: `${id} : l’objet posé « ${objet.id} » ne joue rien, ni aura ni rune à frapper` });
+        };
       }),
   },
 );

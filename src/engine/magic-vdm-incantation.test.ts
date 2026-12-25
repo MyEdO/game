@@ -65,12 +65,11 @@ describe('Incantation Critique — « Puissance totale » (`VDM 02 l.55`, folio 
   const ARCANE = { family: 'arcane' };
 
   it('le Sort est lancé, le DR est INCHANGÉ, le NI tombe (`LDB 46 l.31` ; `VDM 02 l.55`)', () => {
-    expect(applyFullPower({ ...crit(false, 1), niRequired: 4 })).toEqual({ ...crit(false, 1), cast: true, niRequired: undefined });
+    expect(applyFullPower({ ...crit(false, 1), niRequired: 4 })).toEqual({ ...crit(false, 1), cast: true, puissanceTotale: true, niRequired: undefined });
   });
 
-  it('Sort déjà lancé : le résultat est rendu À L’IDENTIQUE (aucun repêchage)', () => {
-    const base = { ...crit(true, 5), niRequired: 4 };
-    expect(applyFullPower(base)).toBe(base);
+  it('Sort déjà lancé : le même DR, et son NI tombe aussi (`LDB 46 l.31`)', () => {
+    expect(applyFullPower({ ...crit(true, 5), niRequired: 4 })).toEqual({ ...crit(true, 5), puissanceTotale: true, niRequired: undefined });
   });
 
   it('CÂBLAGE : les dizaines du dé grossissent le budget de Surincantation sous l’option, pas sous le LDB', () => {

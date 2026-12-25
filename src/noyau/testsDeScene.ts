@@ -226,7 +226,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
               placeCombatant(grimpeur, etat.scene, pt.escalade.arrivee);
               set(touchActors(get()));
               bus.emit(EVT.SCENE_DIRTY);
-              applyZoneCrossings(get, set, grimpeur, [pt.escalade.arrivee], depart);
+              applyZoneCrossings(get, set, grimpeur, depart, [pt.escalade.arrivee]);
             }
           } else {
             const chute = chuteSurEchecDEscalade(pt.escalade, pt.sl, lance, grimpeur, etat.catalogue);

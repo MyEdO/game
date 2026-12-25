@@ -82,7 +82,7 @@ describe('traversée d’une zone par un couple monté = empreinte de la monture
     const { hero, mount } = setup();
     for (const c of [hero, mount]) c.wounds = blessuresDeBase(30, 30, c);
     banc.getState().battle!.zones = [{ label: 'Mur de feu', tiles: [{ x: 13, y: rangee }], duration: { scale: 'rounds', left: 3 }, source: { kind: 'sort', id: 'mur-de-feu' }, onCross: surLOccupant(blesse), ...zone }];
-    applyZoneCrossings(banc.getState, banc.setState, hero, [{ x: 12, y: 9 }]);
+    applyZoneCrossings(banc.getState, banc.setState, hero, { x: 11, y: 9 }, [{ x: 12, y: 9 }]);
     return [hero, mount].map((c) => c.wounds.max - c.wounds.current);
   }
 

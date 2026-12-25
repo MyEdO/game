@@ -42,7 +42,8 @@
  *       • décor↔trapping : un DÉCOR homonyme d'une POSSESSION ordinaire (le sac PORTE l'objet, la scène
  *           POSE le décor — deux entités, même mot) — rocher, tonneau, marmite, tente, hamac, brasero, coffre, etendard, bourse (la
  *           Bourse de sac, LDB folio 301, vs la bourse POSÉE au sol — #1680 ligne 14), grappin (le Grappin de sac, LDB folio 308, vs
- *           celui qu'une ligne d'abordage plante, #6616), alambic (l'Alambic d'apothicaire vs celui de cuivre des boutiques).
+ *           celui qu'une ligne d'abordage plante, #6616), alambic (l'Alambic d'apothicaire vs celui de cuivre des boutiques),
+ *           enclume-du-destin (le décor montre l'objet, `props.json:objet`, DPG folio 97).
  *       • décor↔sort : girouette — le Sort du Domaine des Cieux (ISS 12 l.23, folio 9) vs la girouette
  *           posée en décor (`props.json`) : même mot, deux entités.
  *       • décor↔qualité : siege — la qualité d'arme « Siège » (ADE II folio 89) vs le FAUTEUIL d'opéra
@@ -83,7 +84,7 @@ const CATEGORIES: Record<string, { id: string }[]> = {
 /** Ensemble VOULU des ids partagés entre ≥ 2 catalogues (cf. familles documentées ci-dessus). */
 const KNOWN_CROSS = [
   'aeskhaine', 'alambic', 'arme', 'beni', 'boeuf', 'bouclier-magique', 'bourse', 'brasero', 'broyeur-d-os', 'carreau', 'chaise', 'charrette', 'cheval', 'chien', 'chute', 'cochon', 'coffre',
-  'cornes', 'corruption', 'effrayant', 'epouvantail', 'etendard', 'etreinte-glaciale',
+  'cornes', 'corruption', 'effrayant', 'enclume-du-destin', 'epouvantail', 'etendard', 'etreinte-glaciale',
   'filet', 'flechette', 'frenesie', 'frisson-paralysant', 'fuite', 'girouette', 'grappin', 'haine', 'hamac', 'hurlement-de-la-bete-indomptable',
   'hurlement-fantomatique', 'infecte', 'langue-prehensile', 'magique', 'mal-de-mer', 'malveillance', 'marmite', 'maudit', 'mauvais-oeil',
   'morsure', 'mouton', 'mouvement', 'obsession', 'ogre', 'ombre-errante', 'ours', 'perturbant', 'pieces-detachees-de-navire', 'pistolet', 'poudre-impregnee-d-aqshy',

@@ -32,7 +32,6 @@ import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { faitsDuLieu } from './faitsDuLieu';
 import { adversairesDe, decisionNotee } from './monde/ai';
 import { voileDuLieu } from './meteoDuLieu';
-import { voilePour } from './monde/lineOfSight';
 import { sourcesEnVue } from './monde/porteurs';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { mountUp } from './mount';
@@ -82,9 +81,9 @@ describe('viser l’inaperçu', () => {
   it('un leurre reste vu, sans être visé', () => {
     poserSur('h1', LEURRE);
     expect(adversairesDe(buildAiInput(lu(e1), banc.getState)).map((c) => c.id)).toEqual(['h2']);
-    expect([...sourcesEnVue(s().battle!, s().scene!, voileDuLieu(s()), lu(e1))].map((c) => c.id)).toContain('h1');
+    expect([...sourcesEnVue(s().battle!, s().scene!, voileDuLieu(s(), lu(e1)), lu(e1))].map((c) => c.id)).toContain('h1');
     poserSur('h1', INVISIBLE);
-    expect([...sourcesEnVue(s().battle!, s().scene!, voileDuLieu(s()), lu(e1))].map((c) => c.id)).not.toContain('h1');
+    expect([...sourcesEnVue(s().battle!, s().scene!, voileDuLieu(s(), lu(e1)), lu(e1))].map((c) => c.id)).not.toContain('h1');
   });
   it('une attaque et un sort hostile sont refusés sans nommer la cible', () => {
     poserSur(e1, INVISIBLE);
@@ -250,22 +249,22 @@ describe('la fumée percée', () => {
     const zone = { id: 'z', label: 'Fumée', area: { kind: 'rect', x: 13, y: 7, w: 1, h: 7 }, tiles: cases, blocksLoS: true, roundsLeft: 5 };
     lu(e1).pos = { x: 15, y: 10 };
     banc.setState({ battle: { ...s().battle!, zones: [zone] as never } });
-    const enVue = () => [...sourcesEnVue(s().battle!, scene!, voileDuLieu(s()), lu('h1'))].some((c) => c.id === e1);
+    const enVue = () => [...sourcesEnVue(s().battle!, scene!, voileDuLieu(s(), lu('h1')), lu('h1'))].some((c) => c.id === e1);
     const vueDuGroupe = () => computeStateVisible(s()).has('15,10,0');
-    expect([enVue(), vueDuGroupe(), voilePour(voileDuLieu(s()), lu('h1'), s().catalogue).fumee.length]).toEqual([false, false, 7]);
+    expect([enVue(), vueDuGroupe(), voileDuLieu(s(), lu('h1')).fumee.length]).toEqual([false, false, 7]);
     poserSur('h1', { op: 'percer', quoi: ['fumee'] });
-    expect([enVue(), vueDuGroupe(), voilePour(voileDuLieu(s()), lu('h1'), s().catalogue).fumee.length]).toEqual([true, true, 0]);
+    expect([enVue(), vueDuGroupe(), voileDuLieu(s(), lu('h1')).fumee.length]).toEqual([true, true, 0]);
   });
   it('se perce aussi par une aura, pour la Ligne de Vue, l’écran et le Contre-sort', () => {
     const { scene } = s();
     lu(e1).pos = { x: 15, y: 10 };
     lu('h2').pos = { x: 15, y: 12 };
     lu('h1').skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 15 }];
-    const contre = () => counterspellCandidates(s().battle!, scene!, voileDuLieu(s()), lu(e1), lu('h2'), s().catalogue).some((c) => c.id === 'h1');
+    const contre = () => counterspellCandidates(s().battle!, scene!, (c) => voileDuLieu(s(), c), lu(e1), lu('h2'), s().catalogue).some((c) => c.id === 'h1');
     expect(contre()).toBe(true);
     const zone = { label: 'Fumée', tiles: Array.from({ length: 7 }, (_, i) => ({ x: 13, y: 7 + i })), blocksLoS: true, duration: { scale: 'rounds', left: 5 } };
     banc.setState({ battle: { ...s().battle!, zones: [zone] as never } });
-    const percee = () => [contre(), voilePour(voileDuLieu(s()), lu('h1'), s().catalogue).fumee.length];
+    const percee = () => [contre(), voileDuLieu(s(), lu('h1')).fumee.length];
     expect(percee()).toEqual([false, 7]);
     poserSur('h2', { op: 'aura', rangeMeters: 40, affects: 'allies', passive: [{ op: 'percer', quoi: ['fumee'] }] } as GameOp);
     expect(percee()).toEqual([true, 0]);

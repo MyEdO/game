@@ -193,6 +193,17 @@ describe('ce que fait chaque technique', () => {
     expect(offertes()).toEqual([['Envol du Phénix', expect.stringContaining('n’est pas Engagé')]]);
   });
 
+  it('Envol du Phénix : derrière une fumée, seul l’auteur qui la perce désigne (HEPG 30 l.31 ; DPG 34 l.183)', () => {
+    const coups = (perce: boolean) => {
+      const [H, E] = [de('H', 'heros', 1, 5), de('E', 'ennemi', 5, 5)];
+      if (perce) H.items![0].qualities.push({ id: 'rune-de-clairvoyance' });
+      combattre([H, E]);
+      banc.setState({ battle: { ...g().battle!, zones: [{ label: 'Fumée' as never, tiles: [{ x: 3, y: 5 }], duration: { rounds: 9 }, blocksLoS: true, vapeur: true }] } });
+      return frappes(() => tenter(H, 'envol-du-phenix', 45));
+    };
+    expect([coups(true), coups(false)]).toEqual([[['H', 'E']], []]);
+  });
+
   it('Voie du Soleil : le joueur partage ses DR entre niveaux et Rounds ; les niveaux prêtés s’éteignent, l’acquis reste', () => {
     const partager = (acquis: number, plus: number) => {
       const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];

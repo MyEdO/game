@@ -87,6 +87,6 @@ describe('les Groupes `myrmidien` et `vegetal`', () => {
     expect([porteurs(gods as never, 'myrmidien'), porteurs(careers as never, 'myrmidien')]).toEqual([['myrmidia'], ['chevalier-du-soleil-flamboyant', 'pretre-de-myrmidia']]);
   });
   it('Végétal : les plantes du bestiaire, jamais un champignon ni un mort-vivant : VDM 09 l.451', () => {
-    expect(porteurs(creatures as never, 'vegetal')).toEqual(['dryades', 'homme-arbre', 'liane-etrangleuse', 'liane-vipere', 'ronce-de-sang']);
+    expect(porteurs(creatures as never, 'vegetal')).toEqual(['chene', 'dryades', 'homme-arbre', 'liane-etrangleuse', 'liane-vipere', 'ronce-de-sang']);
   });
 });

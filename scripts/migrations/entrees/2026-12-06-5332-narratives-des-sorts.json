@@ -4400,7 +4400,8 @@
                     "id": {
                       "id": "aveugle"
                     },
-                    "carried": true
+                    "carried": true,
+                    "vapeur": true
                   },
                   {
                     "op": "condition",
@@ -13823,7 +13824,8 @@
                   "factor": 0.5
                 }
               },
-              "affects": "chacun",
+              "affects": "tous",
+              "porteurCompris": true,
               "passive": [
                 {
                   "op": "revele"
@@ -14795,7 +14797,8 @@
                           "factor": 0.5
                         }
                       },
-                      "affects": "chacun",
+                      "affects": "tous",
+                      "porteurCompris": true,
                       "passive": [
                         {
                           "op": "sonEtouffe",
@@ -14837,7 +14840,8 @@
                           "factor": 0.5
                         }
                       },
-                      "affects": "chacun",
+                      "affects": "tous",
+                      "porteurCompris": true,
                       "passive": [
                         {
                           "op": "sonEtouffe",
@@ -14879,7 +14883,8 @@
                           "factor": 0.5
                         }
                       },
-                      "affects": "chacun",
+                      "affects": "tous",
+                      "porteurCompris": true,
                       "passive": [
                         {
                           "op": "sansVoix"
@@ -18556,7 +18561,7 @@
                       {
                         "op": "testMod",
                         "amount": 10,
-                        "contexte": "entrave"
+                        "contexte": "empetre"
                       }
                     ]
                   }
@@ -19072,7 +19077,8 @@
                     "id": {
                       "id": "aveugle"
                     },
-                    "carried": true
+                    "carried": true,
+                    "vapeur": true
                   },
                   {
                     "op": "condition",

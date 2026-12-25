@@ -68,7 +68,7 @@ export function ouvrirLaChargeDeChoc(
   const heurt = premierHeurt(scene, monture, pas, renversables(battle, chargeur, monture, [cible.id], cat), cat);
   if (!heurt) return false;
   const { freeManeuverId, weaponUid, reach, forceMelee, coutPaye } = option;
-  const portee = budgetDeCharge(battle, chargeur, echelleDe(scene), cat);
+  const portee = budgetDeCharge(battle, chargeur, null, echelleDe(scene), cat);
   const charge: ChargeDeChoc = {
     chargeurId: chargeur.id, cibleId: cible.id, depart: { ...chargeur.pos }, chemin: pas, portee, budget: portee, passees: [cible.id],
     offre: { ...(freeManeuverId ? { freeManeuverId } : {}), ...(weaponUid ? { weaponUid } : {}), ...(reach != null ? { reach } : {}), ...(forceMelee ? { forceMelee } : {}), ...(coutPaye ? { coutPaye } : {}) },

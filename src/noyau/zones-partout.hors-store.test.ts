@@ -319,7 +319,7 @@ describe('la fin d’une altitude (VDM 04 l.316)', () => {
 describe('une brume qui laisse voir de près', () => {
   it('la vue la perce jusqu’à `vueMaxM`, pas au-delà', () => {
     const banc = combat([zone({ vueMaxM: 4 }, discTiles({ x: 8, y: 5 }, 3))], pion('h', 'heros', 6));
-    const s = banc.getState(), voit = (x: number) => losClear(s.scene!, { x: 6, y: 5 }, { x, y: 5 }, voileDuLieu(s), s.catalogue);
+    const s = banc.getState(), voit = (x: number) => losClear(s.scene!, { x: 6, y: 5 }, { x, y: 5 }, voileDuLieu(s, null), s.catalogue);
     expect([voit(8), voit(10), voit(12)]).toEqual([true, true, false]);
   });
 });

@@ -27,6 +27,7 @@ import {
   emplacementDArmure,
   emplacementDeCape,
   enTeteDuPorteur,
+  etatDeLaBarre,
   estEquipee,
   favorRequiredActivities,
   ficheDuPorteur,
@@ -34,6 +35,7 @@ import {
   gestesDeLObjet,
   offresDesGestesOfferts,
   itemLabel,
+  jourImperial,
   loadoutLabel,
   LOCALISATIONS_DE_COUP,
   locationLabel,
@@ -65,6 +67,7 @@ import {
   formatImperial,
   ligneDuHeros,
   setADeuxMains,
+  toDate,
   weaponStatParts,
   wornArmourPoints,
   type Catalogue,
@@ -97,6 +100,7 @@ import { parLibelle } from '../lib/ordre.mjs';
 import { listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { RESERVES } from './journal';
+import { raccourcisDeLaFiche } from './rapides';
 import {
   avecCout,
   boutonDeGeste,
@@ -203,9 +207,17 @@ export interface ZonesDeLaFiche {
    * nom nu, son contenant (`sous`). Ou la Faveur choisie (`faveur/<id>`) : le geste qui la rompt, sa `page` son
    * dessin, à qui elle est due (`sous`), sa nature et son solde. Ou le Contact choisi (`contact/<clé>`) : le bouton
    * « Compendium » de sa sorte (`renvoi`), sa `page` son dessin, son service, sa relation et son absence. Ou l'expert (`expert`) : le
-   * bouton « Compendium » de sa carrière (`renvoi`), sa `page` son dessin et son métier.
+   * bouton « Compendium » de sa carrière (`renvoi`), sa `page` son dessin et son métier. Ou
+   * l'emplacement rapide choisi (`raccourci/<rang>`) : le geste qui le vide, sa `page` son dessin, ce qu'il porte
+   * (`sous`) et les listes de ce qu'il peut porter, chaque valeur le geste qui l'y range.
    */
   'fiche.objet': Entite[];
+  /**
+   * les six emplacements rapides du héros, rang par rang (`raccourci/<rang>`), chacun le bouton qui l'ouvre au volet,
+   * pressé quand il l'est : le plein au nom et au dessin de ce qu'il porte, le libre sans dessin ; en combat, ceux de
+   * l'actif seul ; vide pour tout autre porteur.
+   */
+  'fiche.rapides': Bouton[];
 }
 
 /** Le bouton d'un geste de la fiche : il montre `fiche` (`null` : la ferme), pressé quand il la montre déjà. */
@@ -992,7 +1004,7 @@ const pageDuPorteur = (etat: Jeu & Partial<CatalogueDeLaPartie>, id: string, nom
 const GREEMENT = { avirons: 'ecran.bien.navire.rames', voile: 'ecran.bien.navire.voile', mixte: 'ecran.bien.navire.voileEtRames' } as const satisfies Record<string, MsgKey>;
 
 /**
- * Le dossier d'une bête, d'un véhicule ou d'un navire (#4411). La section et la confirmation
+ * Le dossier d'une bête, d'un véhicule, d'un engin ou d'un navire (#4411). La section et la confirmation
  * d'abandon restent dans le choix de fiche de l'hôte. Chaque ouverture relit la possession.
  */
 function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, objet: string): Entite[] {
@@ -1050,10 +1062,11 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   if (n) infos.push(puce('longueur', t('ecran.bien.longueur', { n: n.lengthM }), null));
   if (b.place !== undefined && !n) infos.push(puce('place', t('ecran.bien.place'), String(b.place)));
   const etatDuBien: Element[] = v?.desc ? [ligne('livre', v.desc)] : [];
+  if (b.degatsSubis !== undefined) etatDuBien.push(puce('degatsSubis', t('ecran.bien.degatsSubis'), String(b.degatsSubis)));
   const decrire = (xs: readonly { libelle: string; desc?: string | null; icone?: string }[]) => xs.map((x, i) => ({
     ...entite('trait/' + i, x.libelle, x.desc ? [ligne('texte', x.desc)] : []), icone: x.icone ?? ICONE_DE_REGLE,
   }));
-  if (b.traits.length) etatDuBien.push(entite('traits', t('ecran.bien.traits'), decrire(b.traits)));
+  if (b.traits.length) etatDuBien.push(entite('traits', t(forme === 'engin' ? 'codex.fiche.qualites' : 'ecran.bien.traits'), decrire(b.traits)));
   if (n) {
     const compte = (id: 'salissures' | 'avaries', x: number): Puce => ({ ...puce(id, t(`ecran.bien.${id}`), String(x)), ...(x === 0 ? { couple: { rubrique: t(`ecran.bien.${id}`), valeur: t('ecran.bien.sans') } } : {}) });
     if (b.eau !== undefined) etatDuBien.push({ ...puce('eau', t('ecran.bien.eau'), String(b.eau)), couple: { rubrique: t('ecran.bord.eau'), valeur: t('ecran.bord.litres', { n: b.eau.toLocaleString('fr') }) } });
@@ -1134,7 +1147,11 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
     p.argent === null ? null : puce('argent', formatMoney(p.argent), null),
     p.contenant === null ? null : puce('contenant', t('ecran.objet.contenant', { contenant: p.contenant.nom }), null),
     ...(p.etat?.sorte !== 'grimoire' ? [] : p.etat.sorts.length ? p.etat.sorts.map((x, i) => terme(puce(`sort/${i}`, x.libelle, null), x, cat)) : [puce('sorts', t('ecran.fiche.grimoireVierge'), null)]),
-    p.dort && puce('dort', t('ecran.objet.dort'), p.dort.particularite),
+    p.dort && puce('dort', t('ecran.objet.dort'), p.dort.cause),
+    ...p.runes.flatMap((r, i) => [
+      { ...puce(`rune/${i}`, r.libelle, r.le === null ? t('ecran.objet.runeAncienne') : jourImperial(toDate(r.le, cat))), apercu: apercuDuRenvoyable(r, cat) },
+      r.defaut && ligne(`rune/${i}/defaut`, t('ecran.objet.defautDeRune', { rune: r.libelle, issue: t(`rune.defaut.${r.defaut}`) })),
+    ]),
     ...boutonDuRenvoi(p),
     g.emporte.length ? ligne('emporte', t('ecran.objet.emporte', { armures: listeEt(g.emporte.map((i) => itemLabel(i, cat))) })) : null,
     essai === 'bien' ? null : ligne('mesures', t(`ecran.objet.mesures.${essai}`)),
@@ -1145,6 +1162,7 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
     ] : []),
     simple('porter', t(g.porter?.porte ? 'ecran.fiche.oter' : 'ecran.objet.porter')),
     g.visiere && boutonDeGeste('visiere', t(g.visiere.ouverte ? 'ecran.objet.visiere.fermer' : 'ecran.objet.visiere.ouvrir'), g.visiere.geste, humanizeRefus(g.visiere.refus, cat)),
+    g.reveiller && listeDObjet('reveiller', t('ecran.objet.reveiller'), g.reveiller, cat),
     ...(g.mains ? (['main', 'secondaire'] as const).map((m) => boutonDeGeste(m, t(`ecran.objet.${m}`), g.mains![m].geste, humanizeRefus(g.mains![m].refus, cat), g.mains![m].tenue)) : []),
     g.utiliser && ('choix' in g.utiliser
       ? listeDObjet('utiliser', t('ecran.objet.utiliser'), g.utiliser, cat)
@@ -1175,12 +1193,20 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
   }];
 }
 
+/** Le héros `id` dont les emplacements rapides se garnissent (`garnirLEmplacement`) : en combat, l'actif d'une barre
+ *  ouverte ; hors combat, tout héros placé (`placeDuHeros`). */
+function herosQuiSeGarnit(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): Combatant | undefined {
+  if (!etat.battle) return placeDuHeros(etat, id)?.heros;
+  const barre = etatDeLaBarre(etat);
+  return barre.forme === 'ouverte' && barre.active.id === id && placeDuHeros(etat, id) ? barre.active : undefined;
+}
+
 /** Les zones de la fiche `ouverte`, le statbloc de son porteur : sa tête, sa fermeture, son profil, chaque section
  *  non vide en entité (son bandeau pour nom), la source de son profil, la possession choisie ; vides sans fiche, sans
  *  son porteur, ou son porteur hors de vue (`porteurEnVue`). */
 export function zonesDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, ouverte: FicheOuverte | null): ZonesDeLaFiche {
   const f = ouverte && porteurEnVue(etat, ouverte.porteur) && ficheDuPorteur(etat, ouverte.porteur);
-  if (!ouverte || !f) return { 'fiche.porteur': [], 'fiche.gestes': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.source': [], 'fiche.objet': [] };
+  if (!ouverte || !f) return { 'fiche.porteur': [], 'fiche.gestes': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.source': [], 'fiche.objet': [], 'fiche.rapides': [] };
   const cat = catalogueDu(etat);
   const achats = achatsDuHeros(etat, f.id);
   const { ouvrir, volets } = ouverture(ouverte);
@@ -1189,6 +1215,9 @@ export function zonesDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, ouverte
   const porteur = teteDeLaFiche(etat, f, achats, ouvrir);
   const profil = profilOuvrable(f, achats, cat, ouvrir);
   const sections = sectionsDeLaFiche(etat, f, ouverte, achats, ouvrir);
+  const garni = herosQuiSeGarnit(etat, f.id);
+  const raccourcis = garni && raccourcisDeLaFiche(etat, garni, ouverte);
+  raccourcis?.volets.forEach((volet, id) => volets.set(id, volet));
   const pages: { [K in keyof typeof SECTIONS_DU_STATBLOC]?: Entite } = {
     attaques: pageDesAttaques(f, cat, ouvrir),
     possessions: pageDesPossessions(etat, f, sections.possessions.filter((e): e is Bouton => e.type === 'bouton' && e.id.startsWith('possession/')), ouverte, ouvrir),
@@ -1201,5 +1230,6 @@ export function zonesDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, ouverte
       sections[k].length ? [{ ...entite(`section/${k}`, t(SECTIONS_DU_STATBLOC[k]), sections[k]), ...(pages[k] ? { page: pages[k] } : {}) }] : []),
     'fiche.source': f.source === null ? [] : [terme(puce('source', t('ecran.statbloc.source', { source: f.source.libelle }), null), f.source, cat)],
     'fiche.objet': objetDeLaFiche(etat, f, ouverte, volets),
+    'fiche.rapides': raccourcis?.cases ?? [],
   };
 }

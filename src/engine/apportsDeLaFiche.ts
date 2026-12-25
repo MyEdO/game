@@ -4,8 +4,12 @@ import { drDeForceOpposee } from './combatFeatures/talents';
 import { activeDRDuBras, drDesEtats, drDesTestsBruts, drPassifs, issuesDuTest, sourcesDAvantage } from './conditions';
 import { plafondDeDR } from './magic';
 import { charDRBonusOf, drDesEffetsDansLaCible, offTerrainTestDRLines, skillDRBonusLines } from './ops';
-import { soldeDuTest } from './reverseToken';
+import {
+  soldeDuTest,
+  inversionsPassives,
+} from './reverseToken';
 import { sequellesDuTest } from './sequellesDuTest';
+import { getTestPolicy } from './testPolicy';
 import { effectiveSkillCharKey, type TestDesigne } from './skills';
 import { effetsAgissants } from './suspension';
 import { niveauxAuDR, type JugeDesConditions } from './talentsPossedes';
@@ -15,10 +19,12 @@ import type { Combatant, LigneDeDR, LigneDeSource, ReverseQuery } from './types'
 /** Un jet de Test de porteur désigné (`JetDeTest`), hors de la Puissance d'une armée. */
 export type JetDUneFiche = Omit<JetDeTest, 'teste' | 'porteur'> & { readonly teste: TestDesigne };
 
-/** Ce que la partie seule dit du porteur : les sources que sa monture lui donne, les Conditions de ses Talents, les
+/** Ce que la partie seule dit du porteur : les sources que sa monture lui donne, celles que ses
+ *  ennemis posent sur son incantation, les Conditions de ses Talents, les
  *  milieux où il fait le Test, les DR qu'elle n'ajoute qu'à sa réussite, et ce que ses jetons d'inversion lisent d'elle. */
 export interface PartieDuPorteur {
   readonly monture?: readonly LigneDeSource[];
+  readonly incantationAdverse?: readonly LigneDeSource[];
   readonly whenHolds?: JugeDesConditions;
   readonly milieux?: () => readonly string[];
   readonly aLaReussite?: readonly LigneDeDR[];
@@ -26,8 +32,8 @@ export interface PartieDuPorteur {
 }
 
 /** Le Test que lisent les jetons du porteur du jet `jet`. */
-const testDesJetons = ({ teste, contexte, psych, domaine, elanEngage }: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'elanEngage'>, requete: PartieDuPorteur['requete']): ReverseQuery =>
-  ({ ...teste, ...(contexte ? { contexte } : {}), ...(psych ? { psych } : {}), ...(domaine ? { domaine } : {}), ...requete, ...(elanEngage ? { elanEngage } : {}) });
+const testDesJetons = ({ teste, contexte, psych, domaine, menace, vsGroups, elanEngage }: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'menace' | 'vsGroups' | 'elanEngage'>, requete: PartieDuPorteur['requete']): ReverseQuery =>
+  ({ ...teste, ...(contexte ? { contexte } : {}), ...(psych ? { psych } : {}), ...(domaine ? { domaine } : {}), ...(menace ? { menace } : {}), ...(vsGroups ? { vsGroups } : {}), ...requete, ...(elanEngage ? { elanEngage } : {}) });
 
 /** Le jet de `c` tel que sa fiche le lit : la Caractéristique testée, et ce que ses séquelles y font (`sequellesDuTest`). */
 function lectureDuJet(c: Combatant, { teste }: Pick<JetDUneFiche, 'teste'>, combat: boolean, cat: Catalogue) {
@@ -46,7 +52,7 @@ export interface PartsDeDR { readonly toute: LigneDeDR[]; readonly reussite: Lig
  *  aucun jet ne les compose. Seule lecture du dé (`apportsDeLaFiche`) et de son annonce. LDB 10 l.19 ; MDG 16 l.17 ;
  *  MDG 09 l.236 ; CRB 024 l.58-63 ; CRB 042 l.13 ; CRB 087 l.85 */
 export function drDuPorteur(
-  c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'menace' | 'composeSonDR'>, combat: boolean,
+  c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'menace' | 'vsGroups' | 'composeSonDR'>, combat: boolean,
   { whenHolds = () => false, milieux = () => [], aLaReussite = [] }: Omit<PartieDuPorteur, 'monture'>, cat: Catalogue,
   { carac, sequelles } = lectureDuJet(c, jet, combat, cat),
 ): PartsDeDR {
@@ -71,17 +77,18 @@ export function drDuPorteur(
 export interface ApportsDuPorteur { readonly cible: Cible; readonly q: ReverseQuery; readonly dr: number; readonly malus: number; readonly reussite: number; readonly echec: boolean }
 
 /** Ce que le porteur `c` ajoute à la cible `cible` de son jet neuf `jet` : ses sources d'Avantage et de Désavantage hors
- *  jetons, États et privations (sa monture ; ses séquelles ; ses Traits et ses Talents, `sourcesDAvantage`), les issues que ses passifs donnent (`issuesDuTest`), le Test que
- *  lisent ses jetons (`q`), et les DR que sa composition ne range pas (`drDuPorteur`) ; `malus` : la part négative de ces DR, que la levée ôte
+ *  jetons, États et privations (sa monture ; son incantation que l'ennemi gêne ; ses séquelles ; ses Traits et ses Talents, `sourcesDAvantage`), les issues que ses passifs donnent (`issuesDuTest`), le Test que
+ *  lisent ses jetons (`q`), dont l'inversion passive compte en Avantage au cœur 5e (`PolitiqueDuCoeur.inversion`), et les DR que sa composition ne range pas (`drDuPorteur`) ; `malus` : la part négative de ces DR, que la levée ôte
  *  (`drCompte`) ; la cible prend aussi son plafond de DR (`plafondDeDR`).
  *  CRB 024 l.50-63, l.140 ; CRB 032 l.55 ; CRB 042 l.13 ; CRB 087 l.85 ; CRB 021 l.5, l.652 ; LDB 40 l.57 ; VDM 07 */
 export function apportsDeLaFiche(c: Combatant, jet: JetDUneFiche, cible: Cible, cat: Catalogue, partie: PartieDuPorteur = {}): ApportsDuPorteur {
   const { teste, contexte, psych, menace } = jet;
-  const { monture = [], whenHolds = () => false, requete } = partie;
+  const { monture = [], incantationAdverse = [], whenHolds = () => false, requete } = partie;
   const lecture = lectureDuJet(c, jet, cible.combat, cat);
   const { sequelles } = lecture;
-  const sources = [...monture, ...(sequelles?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, whenHolds, cat), ...issuesDuTest(c, jet, cat)];
   const q = testDesJetons(jet, requete);
+  const sources = [...monture, ...incantationAdverse, ...(sequelles?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, whenHolds, cat), ...issuesDuTest(c, jet, cat),
+    ...(getTestPolicy(cat).inversion === 'avantage' ? inversionsPassives(c, q, cat) : [])];
   const { toute, reussite } = drDuPorteur(c, jet, cible.combat, partie, cat, lecture);
   const plafond = plafondDeDR(c, teste.skill, cat);
   const sourcee = sources.reduce(avecSource, cible);

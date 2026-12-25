@@ -25,7 +25,7 @@ const sommeil = (sursaute: boolean): Partial<Combatant> => ({
 const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 's', name: 'Dormeur', kind: 'heros', conditions: [{ id: 'inconscient', value: 1, roundsLeft: 3 }],
   wounds: blessuresDeBase(12), traits: [], weapons: [], armour: { corps: 0 }, advantage: elanFixe(0),
-  characteristics: {} as never, skills: [], talents: [], ...sommeil(true),
+  characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, skills: [], talents: [], ...sommeil(true),
   ...over,
 }) as unknown as Combatant);
 

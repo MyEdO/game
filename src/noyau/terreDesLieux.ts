@@ -1,5 +1,5 @@
 /**
- * LA TERRE DES LIEUX (`EtatDeJeu.terre`) : une récolte garantie, perdue ou stérile, que pose l'op `poserLaTerre` au lieu du groupe, et
+ * LA TERRE DES LIEUX (`EtatDeJeu.terresDesLieux`) : une récolte garantie, perdue ou stérile, que pose l'op `poserLaTerre` au lieu du groupe, et
  * que lisent le prix des aliments (`modificateursDuMarche`) et les Revenus (`blocageDeRevenus`) de ce lieu.
  * RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21 ; LDB 22 l.64
  */
@@ -30,14 +30,14 @@ export const recoltePerdue = (cat: Catalogue): RangeeDEvenement =>
   garanti(rangeesNommees(cat).map(({ rangee }) => rangee).find(recolteManquee), 'récolte manquée', 'rangée des Événements');
 
 /** Les états en cours de la terre du lieu `lieu`, nommés, et la minute où finit chacun. RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21 */
-export const terreDuLieu = ({ terre, gameTime }: Pick<Jeu, 'terre' | 'gameTime'>, lieu: IdDeLieu): { etat: EtatDeLaTerre; nom: string; jusqua: number }[] =>
+export const terreDuLieu = ({ terresDesLieux, gameTime }: Pick<Jeu, 'terresDesLieux' | 'gameTime'>, lieu: IdDeLieu): { etat: EtatDeLaTerre; nom: string; jusqua: number }[] =>
   etatDeLaTerreSchema.options.flatMap((etat) => {
-    const jusqua = terre[lieu]?.[etat] ?? 0;
+    const jusqua = terresDesLieux[lieu]?.[etat] ?? 0;
     return jusqua > gameTime ? [{ etat, nom: LIBELLES_DE_LA_TERRE[etat], jusqua }] : [];
   });
 
 /** Ce que la terre du lieu `lieu` fait de sa récolte : garantie, quoi que la terre ait subi, ou perdue ; `undefined`, rien. RM 48 l.67 */
-export function recolteDuLieu(s: Pick<Jeu, 'terre' | 'gameTime'>, lieu: IdDeLieu): 'garantie' | 'perdue' | undefined {
+export function recolteDuLieu(s: Pick<Jeu, 'terresDesLieux' | 'gameTime'>, lieu: IdDeLieu): 'garantie' | 'perdue' | undefined {
   const etats = terreDuLieu(s, lieu);
   if (!etats.length) return undefined;
   return etats.some((e) => e.etat === 'garantie') ? 'garantie' : 'perdue';
@@ -52,7 +52,7 @@ export function crochetDeLaTerre(get: Get, set: Set): Required<Pick<OpsCtx, 'onT
       const lieu = lieuDuFret(get());
       if (refus || lieu === undefined) return refus ? [entreeDeRefus(refus)] : [];
       const jusqua = unite === 'saisons' ? finDeSaison(gameTime, n, catalogue) : gameTime + minutesDeCalendrier(gameTime, 'years', n, catalogue);
-      ecrireAuLieu(get, set, 'terre', lieu, (terre) => ({ ...terre, [posee]: Math.max(terre?.[posee] ?? 0, jusqua) }));
+      ecrireAuLieu(get, set, 'terresDesLieux', lieu, (terre) => ({ ...terre, [posee]: Math.max(terre?.[posee] ?? 0, jusqua) }));
       return [entreeDeLEtat(get(), `terre.${posee}`, lieu)];
     },
   };

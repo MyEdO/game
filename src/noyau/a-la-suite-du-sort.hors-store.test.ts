@@ -280,7 +280,7 @@ describe('Ce que le lancer laisse', () => {
     const [mur] = banc.getState().battle!.zones!;
     for (const _ of [1, 2]) {
       const avant = vivant(banc, 'voisin').wounds.current;
-      applyZoneCrossings(banc.getState, banc.setState, vivant(banc, 'voisin'), mur.tiles);
+      applyZoneCrossings(banc.getState, banc.setState, vivant(banc, 'voisin'), vivant(banc, 'voisin').pos!, mur.tiles);
       expect(avant - vivant(banc, 'voisin').wounds.current).toBe(10 - BE - PA_DU_BRAS);
     }
   });

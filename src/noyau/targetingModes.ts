@@ -104,6 +104,7 @@ import {
   commitPlacedZone,
   overcastTargetCandidates,
   ciblesDuBalayage,
+  apercuDeLaSeconde,
   ciblesDeLaDoubleFrappe,
   etapeDeProtection,
   castZoneSpell,
@@ -466,14 +467,14 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   if (tempsSuspendu(target)) return { reason: 'cibleInattaquable', raison: { motif: 'cibleInattaquable', qui: nomDe(target) } };
   const detourne = option.targeting === 'grapple' ? null : refusDuDetourne(get, active, target);
   if (detourne) return { reason: detourne.motif, raison: detourne };
-  const ft = cibleImposee(s, () => voileDuLieu(s), active, cat);
+  const ft = cibleImposee(s, () => voileDuLieu(s, active), active, cat);
   if (ft && ft.id !== target.id) return { reason: 'cible-imposee', raison: refusHorsDeLaCibleImposee(active, ft, 'frenzyMustAttack', cat) };
   const auContactInterdit = option.targeting === 'aucontact' ? refusDAttaquer(active, 'all', cat) : null;
   if (auContactInterdit) return { reason: 'attaqueInterdite', raison: auContactInterdit };
   if (option.freeManeuverId && !freeAttackTargetOk(s.scene, battle, active, option.freeManeuverId, target, cat)) {
     return { reason: 'cible-gratuite', raison: { motif: 'cibleGratuiteInterdite', qui: nomDe(target), attaque: dataLabel(option.label) } };
   }
-  const horsDAtteinte = option.targeting === 'zone' && option.def && refusDeCibleDeManoeuvre(s.scene, battle, voileDuLieu(s), active, option.def, target, cat);
+  const horsDAtteinte = option.targeting === 'zone' && option.def && refusDeCibleDeManoeuvre(s.scene, battle, voileDuLieu(s, active), active, option.def, target, cat);
   if (horsDAtteinte) {
     return { reason: horsDAtteinte, raison: horsDAtteinte === 'interdite' ? { motif: 'cibleNonVivante', qui: nomDe(target), attaque: dataLabel(option.label) } : { motif: horsDAtteinte === 'range' ? 'cibleHorsDePortee' : 'ligneDeVueMasquee' } };
   }
@@ -650,7 +651,7 @@ function dualAffordance(get: Get, _active: Combatant, target: Combatant): HoverT
   if (!atk || !off || !ciblesDeLaDoubleFrappe(s).some((c) => c.id === target.id)) return { kind: 'none' };
   // 2ᵉ frappe = une frappe : le réticule porte la valeur et la Difficulté de SON jet — celui de la main
   // SECONDAIRE (`LDB 14 l.181`, pénalité comprise), pas celui de l'arme principale déjà résolue.
-  const p = previewAttack(get, atk, target, undefined, { weaponUid: off.uid });
+  const p = apercuDeLaSeconde(get, atk, target, off);
   return { kind: 'ok', line: 'solid', title: 'Deux armes', skill: attackTestLabel(atk, off, p.kind, catalogueDu(s)), base: p.base, mod: p.target - p.base, dmg: p.dmg, ...(difficultyOf(p) ? { difficulty: difficultyOf(p)! } : {}) };
 }
 

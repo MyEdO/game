@@ -32,8 +32,9 @@ describe('emitCombatEvent — bus unique (machinerie PUIS données)', () => {
   it('diffuse à `audience` ; une entité SANS effet ne produit AUCUNE ligne (inerte)', () => {
     const log: string[] = [];
     const c = bare();
+    const ouvert = ouvrirLeBanc();
     emitCombatEvent('onCombatStart', { triggerCtx: {},
-      get: (() => ({ battle: { combatants: [c] } })) as never, set: (() => {}) as never,
+      get: (() => ({ ...ouvert.getState(), battle: { combatants: [c] } })) as never, set: (() => {}) as never,
       battle: { combatants: [c] } as never, sink: (e) => log.push(texteRedige(e)), audience: [c],
     });
     expect(log).toEqual([]); // crochet onCombatStart inerte hors rencontre dangereuse + pas d'effet de données → no-op

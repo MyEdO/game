@@ -4,7 +4,7 @@
  * (`garnirLaPanoplie`), le ranger dans un contenant ou l'en sortir (`rangerLObjet`), y verser une dose de poison (`verserLaDose`), lier un objet de sorcier à un Domaine ou un composant à un Sort (`designerLObjet`), le nourrir chaque matin (`nourrirLObjet`), libérer son occupant (`libererLOccupant`), le donner à un porteur à ses côtés
  * (`transmettreLObjet`), le poser au sol (`poserLObjet`), l'utiliser (`utiliserLObjet`), lancer le Sort qu'on y lit (`incanterLeSort`), y écrire un Sort (`ecrireLeParchemin`, puis `incanterLeSort` sur l'écrit à achever), l'évaluer ou le détecter (`evaluerLObjet`), le réparer
  * soi-même ou l'ajuster à son porteur (`reparerParLeMetier`), en réparer ou en forcer le mécanisme bloqué (`reparerLeMecanisme`,
- * `forcerLeMecanisme`), en ouvrir ou fermer la visière (`basculerLaVisiere`). Chaque refus est le verdict
+ * `forcerLeMecanisme`), en ouvrir ou fermer la visière (`basculerLaVisiere`), en réveiller une rune capricieuse (`reveillerLaRune`). Chaque refus est le verdict
  * que le verbe applique. Lecteur PUR, lu par la fiche de personnage et par les
  * hôtes du noyau (`hote/ecran.ts`). Prendre un set d'armes (`prendreLaPanoplie`) s'offre par `gesteDeLaPanoplie`.
  */
@@ -56,6 +56,7 @@ import {
   refusEmplacementDeMain,
   refusDeRetirerDuHorsDuMonde,
 } from './partyFlow';
+import { runesAReveiller } from '../engine/defautDeRune';
 import { entretienDeLObjet, occupantDeLObjet } from '../engine/magieDesObjets';
 import { libelleDeLUsage, refusDeConsommer } from './verdictDeConsommation';
 import { refusDEvaluation } from './merchantFlow';
@@ -68,6 +69,7 @@ import { herosHorsScene } from './compagnies';
 import {
   refusDeBasculerLaVisiere,
   refusDePrendreLaPanoplie,
+  refusDeReveillerLaRune,
   gesteDIncantation,
 } from './combatSlice';
 import { refusHorsDEtatDAgir } from './refusDuTour';
@@ -124,6 +126,8 @@ export interface GestesDeLObjet {
   mecanisme: { reparer: GesteFermable; forcer: GesteFermable } | null;
   /** Un casque à visière : si elle est ouverte (`visiereEstOuverte`). ADE3 25 l.34 */
   visiere: (GesteFermable & { ouverte: boolean }) | null;
+  /** En combat, un objet d'un héros dont une rune capricieuse dort (`runesAReveiller`) : chacune. DPG 33 l.60 */
+  reveiller: GesteAChoix<EntreeDuDataset<'qualities'>> | null;
   /** Les armures portées qui s'ôtent avec cet objet quand il sort du port (`armuresSansLeurDoublure`). ADE3 25 l.46 */
   emporte: ItemInstance[];
 }
@@ -131,7 +135,7 @@ export interface GestesDeLObjet {
 /** Aucun geste : l'objet hors du monde n'offre que d'en être retiré (`refusHorsDuMonde`). VDM 08 l.482 */
 const SANS_GESTE: Omit<GestesDeLObjet, 'poser'> = {
   porter: null, mains: null, ranger: null, verser: null, nourrir: null, liberer: null, sortir: null, donner: null, utiliser: null, lire: null, lier: null,
-  ecrire: null, evaluer: null, detecter: null, reparer: null, ajuster: null, mecanisme: null, visiere: null, emporte: [],
+  ecrire: null, evaluer: null, detecter: null, reparer: null, ajuster: null, mecanisme: null, visiere: null, reveiller: null, emporte: [],
 };
 
 /** Les gestes de l'objet `uid` du porteur `porteurId` (`resolveCarrier` : un membre de la compagnie du groupe ou une possession),
@@ -181,6 +185,7 @@ export function gestesDeLObjet(
       return { cible: id, libelle: libelleDeLUsage(id, cat), ...sur('utiliserLObjet', [uid, id], refusDeConsommer(s, h, it, garanti(consommableDe(it, resoudre, cat, vise), id, 'usage de l’objet'), vise)) };
     }) };
   };
+  const dormeuses = hero && s.battle && it.identified !== false ? [...new Set(runesAReveiller(it))].map((id) => garanti(entreeDe('qualities', id, cat), id, 'rune')) : [];
   const liens = !hero ? null : estLieAUnDomaine(it, cat)
     ? { collection: 'domains' as const, ids: domainesPratiques(hero, cat).filter((d) => d !== it.spec) }
     : { collection: 'spells' as const, ids: hero.spells ?? [] };
@@ -218,6 +223,7 @@ export function gestesDeLObjet(
       forcer: { geste: { verbe: 'forcerLeMecanisme', args: [uid] }, refus: refusDeForcerLeMecanisme(s, uid) },
     } : null,
     visiere: qualiteACapacite(it, 'visiere', cat) ? { geste: { verbe: 'basculerLaVisiere', args: [uid] }, refus: refusDeBasculerLaVisiere(s, uid), ouverte: visiereEstOuverte(it, cat) } : null,
+    reveiller: dormeuses.length ? { refus: null, choix: dormeuses.map((r) => ({ cible: r, libelle: dataLabel(r.label), geste: { verbe: 'reveillerLaRune', args: [porteurId, uid, r.id] }, refus: refusDeReveillerLaRune(s, porteurId, uid, r.id) })) } : null,
     emporte: it.equipped ? armuresSansLeurDoublure(items, items.filter((i) => i !== it), cat) : [],
   };
 }

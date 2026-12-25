@@ -66,7 +66,7 @@ const FAMILLES: Famille[] = [
     jouer: (b) => {
       const pos = soi(b).pos!;
       b.setState({ battle: { ...b.getState().battle!, zones: [{ label: 'Zone de test', tiles: [pos], duration: { scale: 'rounds', left: 3 }, onCross: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [BLESSE] } } }] } });
-      applyZoneCrossings(b.getState, b.setState, soi(b), [pos]);
+      applyZoneCrossings(b.getState, b.setState, soi(b), pos, [pos]);
     },
   },
   {

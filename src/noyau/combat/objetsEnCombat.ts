@@ -1,11 +1,18 @@
 /**
  * L'USAGE d'une arme et d'une protection EN COMBAT (MyEdO/game#738) : la première attaque portée avec l'arme, le premier
  * coup encaissé sous l'armure ou le bouclier, une fois par combat et par exemplaire (`BattleState.objetsUtilises`) ;
- * chaque munition tirée est un exemplaire. ADE II 04 l.212
+ * chaque munition tirée est un exemplaire. L'ouverture du combat, la première attaque et le premier coup encaissé révèlent
+ * aussi le défaut des runes de l'objet (`revelerLesDefauts`). ADE II 04 l.212 ; DPG 33 l.51
  */
 import type { Combatant, ItemInstance } from '../../engine/types';
-import { piecesPorteesA } from '../../engine/pieceDArmure';
+import { isOutOfAction } from '../../engine/conditions';
+import { piecesPorteesA, qualitesQuiServent } from '../../engine/pieceDArmure';
+import { garanti } from '../../lib/garanti';
 import { isHeld } from '../../engine/weaponLoad';
+import { revelerLesDefauts, reveillerDOffice } from '../defautsDeRune';
+import { aiDriven } from '../netOwnership';
+import { objetsPoses } from '../monde/auras';
+import { inBattleId } from '../monde/combatants';
 import type { CombatHook, CombatHookCtx } from '../combatHooks';
 import type { FragmentDeTables } from '../tablesPosees';
 import { utiliserLObjetPorte } from '../triggeredEffects';
@@ -26,7 +33,10 @@ const lArmeAttaque: CombatHook = {
   run: (ctx) => {
     const { self, objet, munition, get, set, sink } = ctx;
     if (!self) return;
-    if (objet) utiliserEnCombat(ctx, self, [objet]);
+    if (objet) {
+      utiliserEnCombat(ctx, self, [objet]);
+      for (const entree of revelerLesDefauts(get, set, self, objet, 'attaque')) sink(entree, self);
+    }
     if (munition) for (const entree of utiliserLObjetPorte(get, set, self, munition)) sink(entree, self);
   },
 };
@@ -35,15 +45,47 @@ const laProtectionEncaisse: CombatHook = {
   id: 'usage-de-la-protection',
   phase: 'onHitTaken',
   run: (ctx) => {
-    const { self, location, get } = ctx;
+    const { self, location, get, set, sink } = ctx;
     if (!self) return;
     const cat = get().catalogue;
-    utiliserEnCombat(ctx, self, [
+    const encaissent = [
       ...(location ? piecesPorteesA(self, location, cat) : []),
       ...(self.items ?? []).filter((it) => it.shield && isHeld(self, it)),
-    ]);
+    ];
+    utiliserEnCombat(ctx, self, encaissent);
+    for (const it of encaissent) for (const entree of revelerLesDefauts(get, set, self, it, 'coup')) sink(entree, self);
+  },
+};
+
+/** Ceux que l'IA mène réveillent leurs runes capricieuses dès l'ouverture du combat, hors les héros d'un joueur. DPG 33 l.60 */
+const lesRunesSeReveillent: CombatHook = {
+  id: 'reveil-des-runes-capricieuses',
+  phase: 'onCombatStart',
+  run: ({ get, set, battle }) => {
+    for (const { id, kind, aiControlled } of battle.combatants) {
+      const c = garanti(inBattleId(get().battle, id), id, 'combattant');
+      if ((kind === 'ennemi' || aiControlled) && aiDriven(get(), c) && !isOutOfAction(c, get().catalogue)) reveillerDOffice(get, set, c);
+    }
+  },
+};
+
+/** Les objets portés, tenus ou posés dans la scène agissent dès l'ouverture du combat. DPG 33 l.51 */
+const lesRunesVeillent: CombatHook = {
+  id: 'defauts-a-l-ouverture',
+  phase: 'onCombatStart',
+  run: ({ get, set, battle, sink }) => {
+    const { catalogue: cat, scene, objetsAuSol } = get();
+    const enEtat = battle.combatants.filter((c) => !isOutOfAction(c, cat));
+    for (const c of enEtat) for (const it of c.items ?? []) {
+      if (qualitesQuiServent(c, it, cat).length) for (const entree of revelerLesDefauts(get, set, c, it, 'combat')) sink(entree, c);
+    }
+    // DPG 34 l.265
+    const temoin = enEtat.find((c) => c.kind === 'heros');
+    const dites = temoin ? objetsPoses(scene, objetsAuSol, cat).flatMap(({ objet }) => revelerLesDefauts(get, set, temoin, objet, 'combat')) : [];
+    for (const entree of dites) sink(entree);
+    if (dites.length) set({ objetsAuSol: { ...objetsAuSol } });
   },
 };
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
-export const TABLES = { crochetsDeCombat: [lArmeAttaque, laProtectionEncaisse] } satisfies FragmentDeTables;
+export const TABLES = { crochetsDeCombat: [lArmeAttaque, laProtectionEncaisse, lesRunesSeReveillent, lesRunesVeillent] } satisfies FragmentDeTables;

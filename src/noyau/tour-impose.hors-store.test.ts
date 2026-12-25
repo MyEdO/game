@@ -108,7 +108,7 @@ describe('l’attaque imposée (`attaquer`)', () => {
     places({ [e1]: [12, 10], [e2]: [12, 11], h1: [14, 10] });
     lancer('rage-aveugle', e1);
     donnerUnTourNeuf(banc, e1);
-    expect(cibleImposee(s(), () => voileDuLieu(s()), lu(e1), CAT)?.id).toBe(e2);
+    expect(cibleImposee(s(), () => voileDuLieu(s(), lu(e1)), lu(e1), CAT)?.id).toBe(e2);
     expect(chooseEnemyAction(buildAiInput(lu(e1), banc.getState))).toMatchObject({ kind: 'melee', targetId: e2 });
     maybeRunEnemyTurn(banc.getState, banc.setState);
     banc.jusquA((x) => !!x.pendingAttack || !!x.pendingDefense || x.battle!.order[x.battle!.turn] !== e1 || x.battle!.acted, 60);
@@ -119,7 +119,7 @@ describe('l’attaque imposée (`attaquer`)', () => {
   it('parmi les adversaires : l’allié n’est pas visé, le plus proche ennemi l’est', () => {
     lancer('provocation', 'h1', e1);
     donnerUnTourNeuf(banc, 'h1');
-    expect(cibleImposee(s(), () => voileDuLieu(s()), lu('h1'), CAT)?.id).toBe(e1);
+    expect(cibleImposee(s(), () => voileDuLieu(s(), lu('h1')), lu('h1'), CAT)?.id).toBe(e1);
     expect(refusDuClic(e2)).toMatchObject({ motif: 'attaqueImposee', cible: nomDe(lu(e1)), source: 'provocation' });
   });
 
@@ -139,14 +139,14 @@ describe('l’attaque imposée (`attaquer`)', () => {
   it('la Frénésie garde ses mots et ses seuls adversaires', () => {
     (lu('h1').psychState ??= []).push({ type: 'frenesie' });
     donnerUnTourNeuf(banc, 'h1');
-    expect(cibleImposee(s(), () => voileDuLieu(s()), lu('h1'), CAT)?.id).toBe(e1);
+    expect(cibleImposee(s(), () => voileDuLieu(s(), lu('h1')), lu('h1'), CAT)?.id).toBe(e1);
     expect(refusDuClic(e2)).toEqual({ motif: 'frenzyMustAttack', qui: nomDe(lu('h1')), cible: nomDe(lu(e1)) });
   });
 
   it('Brisé : la fuite passe avant l’effet (LDB 16 l.52)', () => {
     lancer('provocation', 'h1', e1);
     projeterLesEtats(lu('h1'), [{ id: 'brise', value: 1 }]);
-    expect(cibleImposee(s(), () => voileDuLieu(s()), lu('h1'), CAT)).toBeNull();
+    expect(cibleImposee(s(), () => voileDuLieu(s(), lu('h1')), lu('h1'), CAT)).toBeNull();
   });
 });
 

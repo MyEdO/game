@@ -184,7 +184,7 @@ describe('`poserLaTerre` (RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21)', () => {
     banc.setState({ screen: 'interlude' });
     banc.actions.ouvrirLInterlude(1);
     tirerSansEffet(banc.getState);
-    if (tiree) for (const op of CAT['tables.json']!.flatMap((x) => ('entries' in x ? (x.entries as { id: string; ops: GameOp[] }[]) : [])).find((r) => r.id === 'mauvaise-recolte')!.ops) jouerLOpDIntermede(banc.getState, banc.setState, op as never, ['paysan'], 'mauvaise-recolte');
+    if (tiree) for (const op of CAT['tables.json']!.flatMap((x) => ('entries' in x ? (x.entries as { id: string; ops: GameOp[] }[]) : [])).find((r) => r.id === 'mauvaise-recolte')!.ops) jouerLOpDIntermede(banc.getState, banc.setState, op as never, ['paysan'], { source: 'mauvaise-recolte' as never });
     return banc;
   };
   const jours = (n: number) => n * MINUTES_PER_DAY;
@@ -210,7 +210,7 @@ describe('`poserLaTerre` (RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21)', () => {
     const depart = banc.getState().gameTime;
     lancer(banc, STERILISER, 'paysan');
     draineCascade(banc.getState, 10, poseSurDeNonTombe(3));
-    const jusqua = banc.getState().terre[lieuDeTest('bourg')]?.sterile ?? 0;
+    const jusqua = banc.getState().terresDesLieux[lieuDeTest('bourg')]?.sterile ?? 0;
     expect([toDate(jusqua).year - toDate(depart).year, prix(banc)]).toEqual([3, 2]);
     lancer(banc, FERTILISER, 'paysan');
     expect(prix(banc)).toBe(1);
@@ -219,7 +219,7 @@ describe('`poserLaTerre` (RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21)', () => {
     expect(prix(banc)).toBe(2);
     const relu = auBourg();
     chargerSurLeBanc(relu, sauverLeBanc(banc));
-    expect(relu.getState().terre).toEqual(banc.getState().terre);
+    expect(relu.getState().terresDesLieux).toEqual(banc.getState().terresDesLieux);
   });
 
   it('la fin de saison : au début du calendrier de la suivante', () => {
@@ -232,7 +232,7 @@ describe('`poserLaTerre` (RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21)', () => {
   it('hors de tout lieu, rien ne se pose', () => {
     const banc = groupe();
     lancer(banc, FERTILISER, 'mage');
-    expect(banc.getState().terre).toEqual({});
+    expect(banc.getState().terresDesLieux).toEqual({});
   });
 });
 

@@ -267,7 +267,7 @@ function absorptionDeLaCible(etat: LectureDeTouche['etat'], cible: Combatant, ca
   const resoudre = objetDuNarratif(etat.campaignNarratif, cat);
   for (const { op, objet } of attenuationsSubies(cible, 'blessures', cat)) {
     if (!objet) continue;
-    const pouvoir = pouvoirDeLObjet(objet, resoudre);
+    const pouvoir = pouvoirDeLObjet(objet, resoudre, cat);
     if (!pouvoir || estCharge(objet, pouvoir, etat.gameTime)) return { objet, dice: op.dice };
   }
   return undefined;

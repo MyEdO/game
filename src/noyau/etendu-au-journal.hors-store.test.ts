@@ -1,9 +1,9 @@
 /**
  * Le Round d'un Test étendu au journal (#6921, lots L1 à L3 de #4574) : la recharge, la Peur, la passe de soin, la
- * dissipation, la Focalisation, l'ouvrage, le Rituel, le Test de scène, l'évasion du tourbillon, l'Extermination, le
+ * dissipation, la Focalisation, l'ouvrage, le Test de scène, l'évasion du tourbillon, l'Extermination, le
  * dégagement, le bilan de carte et la voile improvisée disent leur cumul, leur achèvement ou leur rupture par l'entrée
  * `etendu`, à la place de la ligne qu'elle remplace. LDB 12 l.174 ; CRB 076 l.111-113 ; LDB 62 l.335 ;
- * LDB 21 l.25 ; LDB 10 l.184 ; CRB 038 l.142, l.192 ; LDB 46 l.128-136, l.160 ; VDM 02 l.145, l.777 ; LDB 23 l.78, l.102 ;
+ * LDB 21 l.25 ; LDB 10 l.184 ; CRB 038 l.142, l.192 ; LDB 46 l.128-136, l.160 ; VDM 02 l.145 ; LDB 23 l.78, l.102 ;
  * MDG 15 l.274-286 ; MDG 13 l.491, l.528, l.533-537, l.718 ; MDG 14 l.100 ; EDOC 08 l.161
  */
 import { describe, it, expect, afterEach } from 'vitest';
@@ -274,14 +274,14 @@ describe('C1-g, C1-j — la Focalisation dit son cumul, et son critique par son 
 });
 
 /** Un banc d'interlude ouvert sous `regles` et `coeur`, la donnée de fixture `fixtures` posée au catalogue, et son héros
- *  nain artisan, du modèle de progression du cœur, Métier (forgeron) et Focalisation appris, 10 CO en bourse et trois
+ *  nain artisan, du modèle de progression du cœur, Métier (forgeron) appris, 10 CO en bourse et trois
  *  Activités. */
-function interlude(fixtures: Partial<Record<'trappings.json' | 'spells.json', readonly unknown[]>>, coeur?: '5e'): Combatant {
+function interlude(fixtures: Partial<Record<'trappings.json', readonly unknown[]>>, coeur?: '5e'): Combatant {
   const bib = bibliothequeDe(catalogueDuBanc());
   const livre = Object.fromEntries(Object.entries(fixtures).map(([f, entrees]) => [f, [...(bib[f as keyof typeof bib] as readonly unknown[]), ...entrees]]));
   const cat = composer({ ...bib, ...livre } as never, { regles: {}, ...(coeur ? { coeur } : {}) });
   const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'nains', careerId: 'artisan', label: 'Forgeron', seed: 1602, ...(coeur ? { progression: coeur } : {}) }), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
-  h.skills.push({ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 10 }, { id: 'focalisation', characteristic: 'force-mentale', advances: 10 });
+  h.skills.push({ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 10 });
   banc = ouvrirLeBanc({ catalogue: cat, graine: 7, desFixes: false, etat: { party: [outiller(h)], screen: 'interlude' } });
   g().ouvrirLInterlude(1);
   tirerSansEffet(g);

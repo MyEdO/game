@@ -1,0 +1,66 @@
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2f1,#101716);--card:light-dark(#fff,#18211f);--ink:light-dark(#15211f,#e4ebe9);
+--soft:light-dark(#4d5d5a,#a3b2ae);--line:light-dark(#cdd8d5,#2d3a37);
+--acc:light-dark(#0b6658,#6fd0bd);--tint:light-dark(#d5ebe6,#1c3a34);--ombre:light-dark(#0b66585c,#6fd0bd70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:12px 16px 64px}
+h1{font-size:26px;font-weight:800;line-height:1.1;margin:0 0 10px}
+h2{font-size:20px;font-weight:800;line-height:1.15;margin:18px 0 6px;color:var(--acc)}
+h3{font-size:18px;font-weight:700;line-height:1.2;margin:0}
+h4{font-size:17px;line-height:1.2;margin:14px 0 4px;color:var(--acc)}
+p{margin:7px 0}small{font-size:15px;color:var(--soft)}
+ul,ol{margin:7px 0;padding-left:22px}li{margin:0 0 6px}li::marker{color:var(--acc);font-weight:700}
+.note{font-size:15px;color:var(--soft)}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+.carte{display:block;background:var(--card);border:1px solid var(--line);margin:0;overflow-wrap:anywhere}
+.carte+.carte{border-top:0}.carte:first-child,:not(.carte)+.carte{border-radius:10px 10px 0 0}.carte:last-child,.carte:has(+:not(.carte)){border-radius:0 0 10px 10px}:not(.carte)+.carte:has(+:not(.carte)),:not(.carte)+.carte:last-child,.carte:only-child{border-radius:10px}
+.carte>summary,a.carte{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;padding:6px 14px;color:inherit;text-decoration:none;font-size:18px;font-weight:700;line-height:1.2;border-radius:inherit}
+.carte>summary span,a.carte span{margin-left:auto;font-weight:400;font-size:15px;color:var(--soft);text-align:right}
+.carte>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--acc);border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg)}
+.carte[open]>summary::after{transform:translateY(3px) rotate(225deg)}
+.carte[open]>summary{position:sticky;top:0;z-index:1;background:var(--tint);border-radius:0}
+.dans{padding:8px 14px 6px}.dans>:first-child{margin-top:0}
+section>a.carte::after{content:"";flex:none;width:9px;height:9px;border:solid var(--acc);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg)}
+.liste a.carte{border:0;border-top:1px solid var(--line);border-radius:0;font-weight:500;font-size:17px;padding-left:22px}.liste>a.carte:first-child{border-top:0}
+.livres{display:flex;flex-wrap:wrap;gap:8px}
+.livre{min-height:44px;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:6px 14px;font-size:16px;line-height:1.15}
+.livre[aria-pressed=true]{background:var(--tint);border-color:var(--acc);font-weight:700}
+.livre[aria-pressed=true]::before{content:"✓ "}
+.choix{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px}.choix[open]{padding-bottom:14px}
+.choix>summary,.source>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:6px 0;font-size:17px;line-height:1.25}
+.choix p{font-size:15px;color:var(--soft);margin:8px 0 6px}
+.choix+section{margin-top:14px}
+u{flex:none;color:var(--acc);font-weight:700;white-space:nowrap;text-underline-offset:3px}
+#recherche,.tirage{display:block;width:100%;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:500 18px "Alegreya Sans",system-ui,sans-serif;padding:0 14px;margin:10px 0}
+.tirage{border-color:var(--acc);margin:4px 0 8px}.tirage+.tw td:first-child,.de td:first-child{white-space:nowrap}
+.retour,.tous{min-height:44px;border:0;background:none;color:var(--acc);font-weight:700;padding:0;font-size:17px}
+.titre{display:flex;justify-content:space-between;align-items:baseline;gap:16px}.titre a{flex:none;color:var(--acc);font-weight:700;padding:10px 0;text-underline-offset:3px}
+#annonce{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px max(16px,50% - 344px) 0;padding:4px 14px;min-height:54px;border:1px solid var(--acc);border-radius:10px;background:var(--card)}#annonce[hidden]{display:none}#annonce a,#annonce button{flex:none;min-height:44px;display:flex;align-items:center;border:0;background:none;padding:0;color:var(--acc);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.tous{display:block;margin:6px 4px 0 auto;font-size:16px;text-decoration:underline;text-underline-offset:3px}.tous+section>h2{margin-top:2px}
+.suite>summary{min-height:46px;display:flex;align-items:center;justify-content:center;color:var(--acc);font-weight:700}
+.source,.pages{font-size:15px;color:var(--soft);margin:6px 0 0}.source>summary{min-height:44px;font-size:15px;line-height:1.2}.source u{font-weight:500}
+.compare{background:var(--bg);color:var(--ink);border-radius:8px;padding:2px 12px 8px;margin:0 -4px 8px;font-size:16px}
+.compare h4{display:flex;justify-content:space-between;gap:12px;font-size:16px;margin:12px 0 2px}.compare h4 span{font-weight:400;font-size:15px;color:var(--soft);white-space:nowrap}
+.bloc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:10px;overflow-wrap:anywhere}
+.fiche{font-size:18px}.fiche h4{margin:12px 0 2px;font-size:17px}.fiche p{margin:4px 0}.fiche a,.dans a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+.faits{display:flex;flex-wrap:wrap;gap:4px 16px}.faits span{color:var(--soft);font-size:16px}.faits b{color:var(--ink);font-size:18px}
+.li{margin:6px 0;padding-left:18px;position:relative}
+.li::before{content:"";position:absolute;left:3px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.tw{overflow-x:auto;margin:8px 0;--fond:var(--card);background:linear-gradient(90deg,var(--fond) 35%,transparent) 0 0/36px 100% no-repeat local,linear-gradient(270deg,var(--fond) 35%,transparent) 100% 0/36px 100% no-repeat local,linear-gradient(90deg,var(--ombre),transparent) 0 0/14px 100% no-repeat,linear-gradient(270deg,var(--ombre),transparent) 100% 0/14px 100% no-repeat}.compare .tw{--fond:var(--bg)}@media(max-width:480px){.tw table{font-size:15px}}
+table{border-collapse:collapse;font-size:16px;line-height:1.35;width:100%}
+th,td{text-align:left;padding:5px 6px 5px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top;min-width:44px;overflow-wrap:normal}
+.empilee table,.empilee tbody,.empilee tr:not([hidden]){display:block}.empilee tr.titres,.empilee td.vide{display:none}.empilee tr{border-bottom:1px solid var(--line);padding:6px 0}
+.empilee td{display:inline-block;max-width:100%;border:0;padding:0 16px 0 0;min-width:0}.empilee td:first-child{display:block;font-weight:700;font-size:17px;white-space:normal}.empilee td+td::before,.empilee .compte::before{content:attr(data-titre) " ";color:var(--soft)}
+.profil{table-layout:fixed;margin:8px 0}.profil th,.profil td{min-width:0;padding:5px 0;text-align:center}.profil th{font-size:13px}.profil td{font-weight:700;font-size:15px;white-space:nowrap}
+.option{border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:8px;padding:0 12px;margin:10px 0}.option[open]{padding-bottom:10px}
+.option>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;line-height:1.2}.option>summary span{margin-left:auto;font-size:15px;color:var(--soft);text-align:right}
+.option>.livre,.dans>.livre{margin-top:6px}
+.pli{border-top:1px solid var(--line)}
+.pli>summary{min-height:46px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;font-size:17px;line-height:1.2}
+.pli>summary::after,.option>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--acc);border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg)}
+.pli[open]>summary::after,.option[open]>summary::after{transform:translateY(3px) rotate(225deg)}
+.pli[open]{padding-bottom:10px}

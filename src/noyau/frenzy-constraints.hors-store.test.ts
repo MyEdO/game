@@ -41,7 +41,7 @@ describe('Frénésie héros — cible imposée et déplacement contraint', () =>
   it('cibleImposee = l’ennemi le plus proche en Ligne de Vue', () => {
     const { H, E1 } = setup();
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState()), h, banc.getState().catalogue)?.id).toBe(E1.id);
+    expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState(), h), h, banc.getState().catalogue)?.id).toBe(E1.id);
   });
 
   it('le plus proche caché par une fumée opaque n’est pas la cible : l’ennemi vu le plus proche l’est (LDB 21 l.33)', () => {
@@ -50,7 +50,7 @@ describe('Frénésie héros — cible imposée et déplacement contraint', () =>
     b.combatants.find((c) => c.id === E2.id)!.pos = { x: 6, y: 13 };
     banc.setState({ battle: { ...b, zones: [{ label: 'Fumée', tiles: [{ x: 7, y: 10 }], duration: { scale: 'rounds', left: 2 }, blocksLoS: true } as never] } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState()), h, banc.getState().catalogue)?.id).toBe(E2.id);
+    expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState(), h), h, banc.getState().catalogue)?.id).toBe(E2.id);
   });
 
   it('attaquer un AUTRE ennemi que le plus proche est refusé ; le plus proche passe', () => {

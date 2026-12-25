@@ -90,15 +90,15 @@ describe('le contexte d’un Test', () => {
   const contexte = (echec: unknown) => avecLeContexteDEtat({ test: {} as { contexte?: ContexteDeTest }, reussite: rien, echec }, cat).test.contexte;
 
   it('un échec qui pose un État dont on se libère contre sa source est une entrave (VDM 11 l.475), un autre un État', () => {
-    expect([contexte(pose('empetre')), contexte(pose('extenue'))]).toEqual(['entrave', 'etat']);
+    expect([contexte(pose('empetre')), contexte(pose('extenue'))]).toEqual(['empetre', 'etat']);
   });
 
   it('une entrave est aussi un État, une influence un Test opposé, jamais l’inverse', () => {
     const tenu = (vise: ContexteDeTest, contexte: ContexteDeTest) => contexteTenu(vise, { contexte }, cat);
-    expect([tenu('etat', 'entrave'), tenu('oppose', 'influence'), tenu('entrave', 'etat'), tenu('influence', 'oppose')]).toEqual([true, true, false, false]);
+    expect([tenu('etat', 'empetre'), tenu('oppose', 'influence'), tenu('empetre', 'etat'), tenu('influence', 'oppose')]).toEqual([true, true, false, false]);
   });
 
-  it.each(['influence', 'localiser', 'entrave', 'frenesie', 'secondeVue', 'magieLocalisee', 'pisteDeBlesse', 'veracite'] as const)('un bonus borné à `%s` ne pèse que là', (vise) => {
+  it.each(['influence', 'localiser', 'empetre', 'frenesie', 'secondeVue', 'magieLocalisee', 'pisteDeBlesse', 'veracite'] as const)('un bonus borné à `%s` ne pèse que là', (vise) => {
     const c = poser(hero(), { op: 'testMod', amount: 10, contexte: vise });
     expect([{ contexte: vise }, {}].map((q) => combatTestPenalty(c, { skill: 'perception', ...q }, cat))).toEqual([10, 0]);
   });

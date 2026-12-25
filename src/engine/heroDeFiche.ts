@@ -104,6 +104,12 @@ function inventaireDeLaFiche(fiche: FicheDeHeros, porteur: Parameters<typeof con
  *  assemble : la fiche ne porte pas le sien. #6003 */
 export const especeDeLaFiche = (fiche: Pick<FicheDeHeros, 'speciesId'>, cat: Catalogue) => especeDuModele(cleDeProgression({}), fiche.speciesId, cat);
 
+const FAUTE_DE_LA_PRISE = {
+  interditALEspece: 'ficheTalentInterditALEspece',
+  talentMax: 'ficheTalentAuDelaDuMaxi',
+  incompatible: 'ficheTalentIncompatible',
+} as const satisfies Record<NonNullable<ReturnType<typeof refusDeLaPrise>>['motif'], FauteDeDonnee['motif']>;
+
 /** Ce que `heroDeFiche` juge de la fiche : son espèce, sa variante offerte (`poseDeLaVariante`), son parcours
  *  (`refusDuParcours`) et ses options offertes (`priseDeLOption`), puis ses Talents, chacun jugé par `refusDeLaPrise`. */
 type FicheJugee = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'talents' | 'variante' | 'options'>;
@@ -131,13 +137,13 @@ function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: 
   for (const k of CHAR_KEYS) characteristics[k] += fiche.charAdvances[k] ?? 0;
   const { caracteristiques: apports } = apportsDesTalents(fiche.talents.map((t) => ({ talentId: t.id, times: t.times })), cat);
   for (const k of CHAR_KEYS) characteristics[k] -= apports[k] ?? 0;
-  const porteur: PorteurDeTalents = { characteristics, talents: [] };
+  const porteur: PorteurDeTalents = { characteristics, species: fiche.speciesId, talents: [] };
   const charModEnTete = [...fiche.talents].sort((a, b) => Number(talentCharBonusById(b.id, cat) !== null) - Number(talentCharBonusById(a.id, cat) !== null));
   const rang = (id: string, spec?: string): number => fiche.talents.findIndex((t) => refKey(t.id, t.spec) === refKey(id, spec));
   for (const t of charModEnTete) {
     for (let i = 0; i < t.times; i++) {
       const refus = refusDeLaPrise(porteur, t, cat);
-      if (refus) return { refus: { motif: refus.motif === 'talentMax' ? 'ficheTalentAuDelaDuMaxi' : 'ficheTalentIncompatible', ref: refKey(t.id, t.spec) } }; // LDB 10 l.18 ; CRB 021 l.394
+      if (refus) return { refus: { motif: FAUTE_DE_LA_PRISE[refus.motif], ref: refKey(t.id, t.spec) } }; // LDB 10 l.18 ; CRB 021 l.394
       acquerirTalent(porteur, t, cat);
     }
   }

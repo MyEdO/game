@@ -120,7 +120,7 @@ describe('`qui` : les seuls que la zone concerne', () => {
     const banc = combat([z], pion('h', 'heros', 6, profane), pion('e', 'ennemi', 6, TRAITS('demoniaque')), pion('pur', 'ennemi', 7));
     banc.setState((s) => ({ battle: { ...s.battle! } }));
     expect(['h', 'e', 'pur'].map((id) => manqueDAir(qui(banc, id), banc.getState().catalogue))).toEqual([true, true, false]);
-    for (const id of ['h', 'e', 'pur']) applyZoneCrossings(banc.getState, banc.setState, qui(banc, id), [{ x: 6, y: 5 }], { x: 4, y: 5 });
+    for (const id of ['h', 'e', 'pur']) applyZoneCrossings(banc.getState, banc.setState, qui(banc, id), { x: 4, y: 5 }, [{ x: 6, y: 5 }]);
     expect(['h', 'e', 'pur'].map((id) => 40 - pv(banc, id))).toEqual([3, 3, 0]);
   });
 });

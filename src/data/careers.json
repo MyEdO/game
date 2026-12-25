@@ -7246,6 +7246,150 @@
     "maison": "Classe non imprimée (MSRC 17 l.309-320) : Guerriers, d’après le nom de la Carrière et LRCC 70 l.9 ; valeur d’adaptation du ticket MyEdO/game#6002"
   },
   {
+    "id": "forgeron-des-runes",
+    "type": "careers",
+    "label": "Forgeron des runes",
+    "labelF": "Forgeronne des runes",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "nain"
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "runelord-gold-4",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "7b67a94a306a69f7"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 76,
+      "note": "DPG 20 l.741"
+    }
+  },
+  {
+    "id": "pretre-du-destin",
+    "type": "careers",
+    "label": "Prêtre du Destin",
+    "labelF": "Prêtresse du Destin",
+    "class": {
+      "id": "guerriers"
+    },
+    "races": [
+      "nain"
+    ],
+    "grantGroups": [
+      "figures-symboles-religieux",
+      "religion"
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 64,
+      "note": "DPG 20 l.371"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "doom-priest",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b60b413f88901b26"
+        },
+        {
+          "kind": "blocs",
+          "sec": "gate-sealer-silver-4",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 7,
+          "sum": "b42bfc4a6caebd95"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pretre-de-la-forge",
+    "type": "careers",
+    "label": "Prêtre de la Forge",
+    "labelF": "Prêtresse de la Forge",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "nain"
+    ],
+    "grantGroups": [
+      "figures-symboles-religieux",
+      "religion"
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 66,
+      "note": "DPG 20 l.426"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "forge-priest",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "ca72ef21e3d030aa"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pretre-du-foyer",
+    "type": "careers",
+    "label": "Prêtre du Foyer",
+    "labelF": "Prêtresse du Foyer",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "nain"
+    ],
+    "grantGroups": [
+      "figures-symboles-religieux",
+      "religion"
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 67,
+      "note": "DPG 20 l.478"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hearth-priest",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "35ca1ac0b6130b8f"
+        }
+      ]
+    }
+  },
+  {
     "id": "familier-de-pouvoir",
     "type": "careers",
     "label": "Familier de pouvoir",

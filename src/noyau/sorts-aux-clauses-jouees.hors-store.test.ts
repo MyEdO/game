@@ -320,8 +320,8 @@ describe('Les contextes de Test nommés', () => {
 
   it('Traversée rapide : +10 pour éviter Empêtré, porté par les Tests dont l’échec le pose (VDM 11 l.475)', () => {
     const { qui } = choisir(auCombat({ id: 'c', x: 3 }), 'traversee-rapide', 'l');
-    const lignes = (contexte?: 'entrave') => testStatePenaltyParts(qui('l'), 'esquive', contexte ? { contexte } : {}, CAT).reduce((n, l) => n + l.value, 0);
-    expect([lignes(), lignes('entrave')]).toEqual([0, 10]);
+    const lignes = (contexte?: 'empetre') => testStatePenaltyParts(qui('l'), 'esquive', contexte ? { contexte } : {}, CAT).reduce((n, l) => n + l.value, 0);
+    expect([lignes(), lignes('empetre')]).toEqual([0, 10]);
   });
 });
 

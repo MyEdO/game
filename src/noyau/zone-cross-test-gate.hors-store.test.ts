@@ -62,7 +62,7 @@ describe('#500 — BattleZone.onCross à Test : Forêt d’épines (LDB 48 l.749
 
   it('héros manuel SANS le Talent : la traversée pousse une étape de cascade `testDeclenche` (Agilité, Difficile)', () => {
     const { hero } = setup();
-    applyZoneCrossings(banc.getState, banc.setState, hero, [{ x: 5, y: 10 }, { x: 6, y: 10 }]);
+    applyZoneCrossings(banc.getState, banc.setState, hero, { x: 5, y: 10 }, [{ x: 5, y: 10 }, { x: 6, y: 10 }]);
     const step = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'testDeclenche');
     expect(step).toBeTruthy();
     expect(step!.rollLabel).toBe('Agilité');
@@ -72,7 +72,7 @@ describe('#500 — BattleZone.onCross à Test : Forêt d’épines (LDB 48 l.749
 
   it('héros manuel, Test ÉCHOUÉ : gagne Hémorragique + Empêtré, escapeStrength = FM du LANCEUR (figée)', () => {
     const { hero, caster } = setup();
-    applyZoneCrossings(banc.getState, banc.setState, hero, [{ x: 5, y: 10 }, { x: 6, y: 10 }]);
+    applyZoneCrossings(banc.getState, banc.setState, hero, { x: 5, y: 10 }, [{ x: 5, y: 10 }, { x: 6, y: 10 }]);
     const p = banc.getState().pendingCascade!;
     const step = p.participants.find((s) => s.kind === 'testDeclenche')! as CascadeStep;
     // Force le jet ÉCHOUÉ (pattern forcé du repo — `gesundheit-sl-scene.hors-store.test.ts` — bypass le d100).
@@ -92,7 +92,7 @@ describe('#500 — BattleZone.onCross à Test : Forêt d’épines (LDB 48 l.749
 
   it('héros manuel, Test RÉUSSI : aucun État (onCross sauté)', () => {
     const { hero } = setup();
-    applyZoneCrossings(banc.getState, banc.setState, hero, [{ x: 5, y: 10 }, { x: 6, y: 10 }]);
+    applyZoneCrossings(banc.getState, banc.setState, hero, { x: 5, y: 10 }, [{ x: 5, y: 10 }, { x: 6, y: 10 }]);
     const p = banc.getState().pendingCascade!;
     const step = p.participants.find((s) => s.kind === 'testDeclenche')!;
     banc.setState({
@@ -109,7 +109,7 @@ describe('#500 — BattleZone.onCross à Test : Forêt d’épines (LDB 48 l.749
 
   it('héros manuel avec le Talent Magie des Arcanes (Vie) : EXEMPTÉ — aucun jet, aucun État', () => {
     const { hero } = setup([{ talentId: 'magie-des-arcanes', spec: 'vie', times: 1 }]);
-    applyZoneCrossings(banc.getState, banc.setState, hero, [{ x: 5, y: 10 }, { x: 6, y: 10 }]);
+    applyZoneCrossings(banc.getState, banc.setState, hero, { x: 5, y: 10 }, [{ x: 5, y: 10 }, { x: 6, y: 10 }]);
     expect(banc.getState().pendingCascade?.participants.some((s) => s.kind === 'testDeclenche')).toBeFalsy();
     expect(hasCondition(hero, COND.empetre)).toBe(false);
   });
@@ -119,7 +119,7 @@ describe('#500 — BattleZone.onCross à Test : Forêt d’épines (LDB 48 l.749
     void hero;
     enemy.characteristics = { ...enemy.characteristics, agilite: 1 }; // Agilité quasi-nulle → échec quasi-certain
     const before = banc.getState().battle!.log.length;
-    applyZoneCrossings(banc.getState, banc.setState, enemy, [{ x: 5, y: 11 }, { x: 6, y: 10 }]);
+    applyZoneCrossings(banc.getState, banc.setState, enemy, { x: 5, y: 11 }, [{ x: 5, y: 11 }, { x: 6, y: 10 }]);
     const b = banc.getState().battle!;
     expect(b.log.length).toBeGreaterThan(before); // le jet + son issue sont journalisés — pas de jet silencieux
     const E = b.combatants.find((c) => c.id === enemy.id)!;
@@ -132,7 +132,7 @@ describe('#500 — BattleZone.onCross à Test : Forêt d’épines (LDB 48 l.749
     const b = banc.getState().battle!;
     caster.dead = true; // le lanceur tombe APRÈS avoir posé la zone — reste dans `battle.combatants` (résolvable)
     banc.setState({ battle: { ...b } });
-    applyZoneCrossings(banc.getState, banc.setState, hero, [{ x: 5, y: 10 }, { x: 6, y: 10 }]);
+    applyZoneCrossings(banc.getState, banc.setState, hero, { x: 5, y: 10 }, [{ x: 5, y: 10 }, { x: 6, y: 10 }]);
     const p = banc.getState().pendingCascade!;
     const step = p.participants.find((s) => s.kind === 'testDeclenche')!;
     banc.setState({

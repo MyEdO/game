@@ -34,6 +34,7 @@ import { memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { isOutOfAction } from '../../engine/conditions';
 import { immuniseAuSort } from '../../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { VapeursPercees } from '../../engine/perception';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { sourceDuLot } from '../../engine/faits';
@@ -43,6 +44,9 @@ import { TIME_COST } from '../../engine/timeCost';
 /** Une part de zone : une case, ou la forme exacte qu'une échelle continue donne à la zone, ancrée au centre de son disque
  *  ou au départ de sa ligne, qui va `vers` un point ; `vueMaxM`, d'une brume : la vue la perce jusqu'à cette distance (m). */
 export type PartDeZone = PiedPose & { forme?: Exclude<FormeDeZdE, { kind: 'mur' }>; vers?: Pt; vueMaxM?: number };
+
+/** Ce que ses cases font du sol : son terrain, son élévation. VDM 04 l.262, l.329 */
+export interface SolDeZone { terrain?: { id: string }; hauteurM?: number }
 
 export interface BattleZone {
   /** id STABLE de la zone authoree (`SceneEffectZone.id`), propage par `sceneZonesToBattle` — identite
@@ -56,6 +60,8 @@ export interface BattleZone {
   /** Ce qu'elle dure, comme un effet actif : permanente si elle est authorée dans la scène. LDB 47 l.15 */
   duration: Duration;
   blocksLoS?: boolean;
+  /** Une vapeur, qu'un regard peut percer (`vapeursPercees`) ; magique si un Sort l'a posée. MDG 06 l.259 ; DPG 34 l.183 */
+  vapeur?: boolean;
   /** `onCross` : Flow joué sur qui passe dans la zone, ou n'en franchit le bord que dans le sens `franchit` ; `perRound` : Flow
    *  joué sur chaque occupant à chaque fin de Round (cf. `op:'zone'`). LDB 48 l.286, l.749 ; VDM 10 l.278 */
   onCross?: Flow;
@@ -81,7 +87,7 @@ export interface BattleZone {
   /** Ce que la zone projette sur ceux qu'elle couvre (`aurasDuCombat`). VDM 02 l.349-351 */
   passive?: OpPassive[];
   /** Le sol qu'elle pose sous ses cases, élévation résolue (m) (`solsDesZones`). VDM 04 l.262, l.329 */
-  sol?: { terrain?: { id: string }; hauteurM?: number };
+  sol?: SolDeZone;
   /** Les ids de ceux qui ont raté son Test d'entrée et ne l'ont pas quittée, et ce qu'elle projette sur eux seuls. LDB 49 l.31 */
   pris?: string[];
   passiveDesPris?: OpPassive[];
@@ -292,9 +298,15 @@ export const voilesDe = (scene: Scene, parts: readonly PartDeZone[], cat: Catalo
   return { cordes: cordesDeLaPart(t), bas, haut: bas + METRES_PER_LEVEL };
 });
 
-/** Cases bloquant la Ligne de Vue (toutes zones opaques confondues), celles d'une brume à sa distance (`vueMaxM`). */
-export const losBlockingTiles = (zones: BattleZone[] | undefined): PartDeZone[] =>
-  (zones ?? []).flatMap((z) => (z.blocksLoS ? z.tiles : z.vueMaxM === undefined ? [] : z.tiles.map((t) => ({ ...t, vueMaxM: z.vueMaxM }))));
+/** Le regard qui perce les vapeurs `percees` voit-il au travers de la zone `z` ? MDG 06 l.259 ; DPG 34 l.183 */
+const percee = (z: BattleZone, percees: VapeursPercees | null): boolean =>
+  !!z.vapeur && (percees === 'toutes' || (percees === 'naturelles' && z.source?.kind !== 'sort'));
+
+/** Ce qui bloque la Ligne de Vue d'un regard qui perce les vapeurs `percees` : les cases des zones opaques, et celles d'une brume
+ *  à sa distance (`vueMaxM`). */
+export const losBlockingTiles = (zones: readonly BattleZone[] | undefined, percees: VapeursPercees | null): PartDeZone[] =>
+  (zones ?? []).filter((z) => !percee(z, percees))
+    .flatMap((z) => (z.blocksLoS ? z.tiles : z.vueMaxM === undefined ? [] : z.tiles.map((t) => ({ ...t, vueMaxM: z.vueMaxM }))));
 
 /** Celles des `parts` qui arrêtent un regard long de `metres`. Lustria 35 l.127-135 */
 export const partsOpaquesA = (parts: readonly PartDeZone[], metres: number): readonly PartDeZone[] =>
@@ -596,7 +608,7 @@ export const entreeDeZone = (z: BattleZone, ...[issue, now]: ['dissipee' | 'tomb
 };
 
 /** La pose de sol de l'élévation et du terrain `sol` sous les cases `tiles`, tenue par la zone `zone`. VDM 04 l.262, l.329 */
-export const solPose = ({ terrain, hauteurM }: NonNullable<BattleZone['sol']>, tiles: readonly PartDeZone[], zone?: string): SolPose => ({
+export const solPose = ({ terrain, hauteurM }: SolDeZone, tiles: readonly PartDeZone[], zone?: string): SolPose => ({
   cases: tiles.map(({ x, y, z }) => ({ x, y, ...(z ? { z } : {}) })), ...(terrain ? { terrain: terrain.id } : {}), ...(hauteurM ? { hauteurM } : {}), ...(zone ? { zone } : {}),
 });
 

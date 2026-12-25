@@ -51,6 +51,7 @@ import { pruneSeatAssignments } from './monde/seating';
 import { combatantsWithinRadius, moveEnv, occupied, premiereCaseEnAnneaux, corpsEnPlace, placesEnCercles, seChevauchent } from './monde/combatGeometry';
 import { trajetSubi } from './monde/lineOfSight';
 import { jouerLaPriseDeZone } from './combat/triggeredTest';
+import { franchirLesAuras } from './combat/entreeDansLAura';
 import { toucherQuiEntre } from './combat/vortex';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
 import { placerLeCouple, terrainSousLeCorps } from './monde/spawn';
@@ -99,7 +100,7 @@ export function displaceSmaller(get: Get, set: SetFn, mover: Combatant): boolean
     if (!free) continue;
     const depart = { ...c.pos };
     placerLeCouple(battle, scene, c, free);
-    applyZoneCrossings(get, set, c, trajetSubi(scene, depart, free), depart);
+    applyZoneCrossings(get, set, c, depart, trajetSubi(scene, depart, free));
     moved = true;
   }
   return moved;
@@ -284,8 +285,9 @@ function passePlusDeLaMoitie({ battle, scene, catalogue }: Jeu & { catalogue: Ca
  *  (`toucherQuiEntre`) ; la Téléportation, qui est une apparition, n'en traverse aucune. Le lanceur se résout par `actorIn`
  *  (combat ou groupe) : mort ou inconscient, il reste le référent des formules. Parti de `depart`, il éprouve d'abord les barrières à
  *  Test de son trajet, une par une dans l'ordre où il les atteint, hors des `eprouvees` : le reste attend l'issue
- *  (`poursuivreLeFranchissement`). Rend si l'une d'elles l'attend ou l'a jugé. LDB 47 ; LDB 48 l.749 ; VDM 04 l.373-380 ; #211 */
-export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path: Pt[], depart: Pt = path[0], eprouvees: readonly string[] = []): boolean {
+ *  (`poursuivreLeFranchissement`). Les auras où il fait entrer se jouent ensuite (`franchirLesAuras`).
+ *  Rend si une barrière l'attend ou l'a jugé. LDB 47 ; LDB 48 l.749 ; VDM 04 l.373-380 ; DPG 34 l.277 ; #211 */
+export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, depart: Pt, path: Pt[], eprouvees: readonly string[] = []): boolean {
   const { battle, scene, catalogue: cat } = get();
   const couple = enMarche(get(), mover), trajet = [depart, ...path];
   const corpsDe = (c: Combatant): Pick<Combatant, 'pos' | 'size' | 'footprint'> => (battle ? combatGeomOf(battle, c) : { ...c, pos: get().partyPos });
@@ -300,6 +302,7 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path:
     journaliser(get, set, [], 'information', { extra: jouerLaPriseDeZone(get, set, { ...prise, ctx: { ...prise.ctx, franchissement } }) });
     return true;
   }
+  franchirLesAuras(get, set, mover, depart, path);
   if (battle) for (const c of couple) quitterLesAires(get, set, c);
   const presse = passePlusDeLaMoitie(get(), mover, trajet);
   const traverser = (gardees: boolean): void => {
@@ -384,5 +387,5 @@ export function poursuivreLeFranchissement(get: Get, set: SetFn, franchissement:
     for (const { id } of corpsEntraines(battle, mover)) bus.emit(EVT.ANIM_MOVE, { id, path: [trajet[trajet.length - 1], trajet[arret]] });
     bus.emit(EVT.SCENE_DIRTY);
   }
-  applyZoneCrossings(get, set, mover, chemin, depart, eprouvees);
+  applyZoneCrossings(get, set, mover, depart, chemin, eprouvees);
 }

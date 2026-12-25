@@ -40,7 +40,7 @@ import { Pt } from './path';
 import { chebyshev, distanceEntre } from '../../engine/grid';
 import { eventail, resteSansConvexes, type Sommet } from '../../geometry/contour';
 import { isHeld } from '../../engine/weaponLoad';
-import { passifsDeLaFiche } from '../../engine/qualities/dispatch';
+import { passifsDeLaFiche, resolveQualities, type QualityCarrier } from '../../engine/qualities/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rotatePropLocal, type PropData } from '../../data/schemas/props.types';
@@ -58,8 +58,8 @@ export interface Viewer {
   darkTiles: number;
   extensionTiles?: number;
   seesInDark?: boolean;
-  /** La fumée ne lui cache rien (op `percer`). VDM 04 l.434 */
-  percerFumee?: true;
+  /** Le voile de sa vue (`voileDuLieu`), aucun absent. */
+  voile?: VoileDeVue;
 }
 
 /** Une source de lumière ponctuelle (torche portée, brasero posé…). */
@@ -145,7 +145,6 @@ function casesDeFumee(scene: Scene, fumees: readonly PartDeZone[]): (d: number) 
     return vues;
   };
 }
-const SANS_FUMEE = new Set<string>();
 
 const ECHANTILLONS_PAR_CASE = 4;
 
@@ -263,10 +262,10 @@ export function hauteurDeLaFlamme(scene: Scene, s: Pick<LightSource, 'pos' | 'z'
 export function combatantLights(c: {
   id?: string;
   pos?: Pt;
-  items?: ({ uid?: string; trappingId?: string; equipped?: boolean } & Parameters<typeof passifsDeLaFiche>[0])[];
+  items?: ({ uid?: string; trappingId?: string; equipped?: boolean } & Partial<QualityCarrier> & Parameters<typeof passifsDeLaFiche>[0])[];
   weapons?: { uid?: string }[];
   activeEffects?: readonly (EffetSuspendable & { light?: ActiveEffect['light'] })[];
-}, mpt: number): LightSource[] {
+}, mpt: number, cat: Catalogue = catalogueDuProcessus()): LightSource[] {
   if (!c.pos) return [];
   // Le TON suit l'émetteur RETENU, jamais le dernier vu : c'est le plus grand rayon qui fait la source,
    // donc c'est SON apparence qu'elle porte — une bougie au sac ne déteindrait pas sur la lanterne en main.
@@ -276,7 +275,7 @@ export function combatantLights(c: {
   let perceM = 0;
   for (const it of c.items ?? []) {
     if (!isHeld(c, it)) continue;
-    for (const op of passifsDeLaFiche(it)) {
+    for (const op of [...passifsDeLaFiche(it), ...(it.qualities?.length ? resolveQualities({ ...it, qualities: it.qualities }, cat).flatMap((q) => q.passive) : [])]) { // DPG 34 l.39
       if (op.op === 'light' && op.perceLesTenebres) perceM = Math.max(perceM, op.radiusM);
       if (op.op === 'light' && op.radiusM > rM) { rM = op.radiusM; tone = op.tone?.id; dirigee = op.dirigee; }
     }
@@ -393,18 +392,15 @@ export function sousLesTenebres(scene: Scene, light: LightField, tenebres: reado
   };
 }
 
-/** `voile` aux yeux du spectateur `v`. VDM 04 l.434 */
-const voilePerce = (voile: VoileDeVue, v: Viewer): VoileDeVue => (v.percerFumee ? { ...voile, fumee: [] } : voile);
-
 /** Ce que voient les `viewers` d'une scène sans cases : un point qu'ils regardent, éclairé pour l'un d'eux. */
-function vueAuPoint(scene: Scene, viewers: readonly Viewer[], light: LightField, voile: VoileDeVue, cat: Catalogue): Set<string> {
+function vueAuPoint(scene: Scene, viewers: readonly Viewer[], light: LightField, cat: Catalogue): Set<string> {
   const echelle = echelleDe(scene), seuilDeVue = regle('eclairage-seuil-de-vue', cat);
   return new PointsJuges((p, cle) => viewers.some((v) => {
     const ici: PointVu = { ...v.pos, z: v.z }, d = distanceEntre(echelle, v.pos, p);
     if (!d && (v.z ?? 0) === p.z) return true;
     const aPortee = d <= Math.max(v.radiusTiles, v.darkTiles);
     const eclaire = () => (aPortee && ((d <= v.radiusTiles && light.at(p.x, p.y, p.z) >= seuilDeVue) || eclairageDeLaCase(p, light, v, cat, scene) === 'plein')) || !!light.sourceLit?.has(cle);
-    return losClear(scene, ici, p, voilePerce(voile, v), cat) && eclaire();
+    return losClear(scene, ici, p, v.voile, cat) && eclaire();
   }));
 }
 
@@ -424,7 +420,7 @@ function perceDe(part: Sommet[], trous: readonly (readonly Sommet[])[]): Sommet[
 /** Le sol que voient les `viewers` d'une scène au déplacement libre (`vueAuPoint`), à l'étage `z` et sous lui là où il n'a
  *  pas de sol, part après part, percé des parts `tenebres` que chacun n'y voit pas (`sousLesTenebres`). VDM 08 l.365-374 */
 export function* solEnVue(
-  scene: Scene, viewers: readonly Viewer[], { ambient, sources, tenebres }: { ambient: number; sources: readonly LightSource[]; tenebres: readonly PartDeZone[] }, voile: VoileDeVue, z: number, cat: Catalogue,
+  scene: Scene, viewers: readonly Viewer[], { ambient, sources, tenebres }: { ambient: number; sources: readonly LightSource[]; tenebres: readonly PartDeZone[] }, fumee: readonly PartDeZone[], z: number, cat: Catalogue,
 ): Generator<PartVue, void> {
   const espace = espaceDeLaScene(scene, cat), pleine = ambient >= regle('eclairage-seuil-pleine-lumiere', cat), assez = ambient >= regle('eclairage-seuil-de-vue', cat);
   const auSol = (p: Sommet): Required<Pt> => ({ ...p, z: espace.coteDe({ ...p, z }) === null ? 0 : z });
@@ -443,14 +439,14 @@ export function* solEnVue(
   for (const v of viewers) {
     const { x, y } = v.pos, extension = v.extensionTiles ?? 0;
     const rayon = pleine || v.seesInDark ? Math.max(v.radiusTiles, v.darkTiles) : Math.max(assez ? v.radiusTiles : 0, ambient > 0 ? v.darkTiles : 0);
-    const voit = (p: Required<Pt>) => losClear(scene, { ...v.pos, z: v.z }, p, voilePerce(voile, v), cat);
+    const voit = (p: Required<Pt>) => losClear(scene, { ...v.pos, z: v.z }, p, v.voile, cat);
     for (const part of tour({ x, y }, () => rayon, voit)) for (const contour of perceDe(part, v.seesInDark ? [] : noires)) yield { contour };
     const auLoin = sources.filter((s) => Math.hypot(s.pos.x - x, s.pos.y - y) + s.radiusTiles + extension > rayon);
     if (!auLoin.length) continue;
     if (!eclaires.has(extension)) {
       const flaques: Sommet[][] = [];
       for (const s of sources) {
-        const { sourceLit } = computeLightField(scene, 0, [s], voile.fumee, undefined, cat, extension);
+        const { sourceLit } = computeLightField(scene, 0, [s], fumee, undefined, cat, extension);
         for (const flaque of tour({ x: s.pos.x, y: s.pos.y }, () => s.radiusTiles + extension, (p) => sourceLit!.has(`${p.x},${p.y},${p.z}`))) {
           flaques.push(flaque);
           yield { contour: [] };
@@ -511,25 +507,24 @@ export function computeLightField(
  * déplacement libre, `vueAuPoint`. PUR.
  */
 export function computeVisible(
-  scene: Scene, viewers: Viewer[], light: LightField, voile: VoileDeVue = SANS_VOILE,
+  scene: Scene, viewers: Viewer[], light: LightField,
   occ?: Occ, cat: Catalogue = catalogueDuProcessus(),
 ): Set<string> {
-  if (scene.deplacement === 'libre') return vueAuPoint(scene, viewers, light, voile, cat);
+  if (scene.deplacement === 'libre') return vueAuPoint(scene, viewers, light, cat);
   const opacite = occ ?? buildOpaque(scene, cat);
   const { w, h } = scene.dimensions;
-  const plafond = porteeDuVoile(voile, echelleDe(scene));
+  const plafonds = new Map(viewers.map((v) => [v, porteeDuVoile(v.voile ?? SANS_VOILE, echelleDe(scene))]));
   const cotes = new Map(viewers.map((v) => [v, footprintN(v.pos, cat)]));
-  const fumee = casesDeFumee(scene, voile.fumee);
   const maxZ = scene.layers.reduce((m, l) => Math.max(m, l.z), 0);
   const vis = new Set<string>();
   const seuilDeVue = regle('eclairage-seuil-de-vue', cat);
   /** Les cases vues au pied d'une masse (`piedDeMasse`), chacune avec le premier spectateur (son rang dans `viewers`) dont le
    *  regard l'a prouvée. */
   const pieds: (PiedDeMasse & { rang: number })[] = [];
-  const cachees = viewers.map((v) => regardDepuis(scene, cat, opacite, v.percerFumee ? () => SANS_FUMEE : fumee, { ...v.pos, z: v.z ?? 0 }));
+  const cachees = viewers.map((v) => regardDepuis(scene, cat, opacite, casesDeFumee(scene, (v.voile ?? SANS_VOILE).fumee), { ...v.pos, z: v.z ?? 0 }));
   for (const [rang, v] of viewers.entries()) {
     const z = v.z ?? 0;
-    const R = Math.min(plafond, Math.max(v.radiusTiles, v.darkTiles));
+    const R = Math.min(plafonds.get(v)!, Math.max(v.radiusTiles, v.darkTiles));
     const debord = cotes.get(v)! - 1;
     const [x0, x1] = bornes(v.pos.x, R + debord, w - 1);
     const [y0, y1] = bornes(v.pos.y, R + debord, h - 1);
@@ -558,7 +553,7 @@ export function computeVisible(
       if (vis.has(k) || estAbsent(tileAt(scene, x, y, z, cat), cat)) continue;
       for (const [rang, v] of viewers.entries()) {
         const d = footprintChebyshev(v.pos, cotes.get(v)!, { x, y }, 1);
-        if (d > plafond) continue;
+        if (d > plafonds.get(v)!) continue;
         if ((d === 0 && (v.z ?? 0) === z) || !cachees[rang]({ x, y, z })) {
           vis.add(k);
           const pied = piedDeMasse(scene, opacite, x, y, z);
@@ -569,7 +564,7 @@ export function computeVisible(
     }
   for (const [rang, v] of viewers.entries()) {
     const z = v.z ?? 0;
-    const R = Math.min(plafond, Math.max(v.radiusTiles, v.darkTiles));
+    const R = Math.min(plafonds.get(v)!, Math.max(v.radiusTiles, v.darkTiles));
     for (const pied of pieds) {
       const d = footprintChebyshev(v.pos, cotes.get(v)!, pied, 1);
       if (d > R) continue;
