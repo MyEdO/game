@@ -151,7 +151,7 @@ export const authoredShipPosteSchema = nommerChamps(z.strictObject({
   loaded: z.boolean().optional(),
   /** LDB 62 l.335 */
   reloadProgress: z.number().optional(),
-  /** L'une des munitions du coffre. MDG 12 l.410-424 */
+  /** L'une des munitions du coffre. MDG 12 l.412-426 */
   selectedAmmo: ref('trapping', undefined, 'ammunition').optional(),
   anchor: ptSchema.optional(),
 }), { ...metaDesChamps(pieceMonteeSchema, { exigees: true }), cover: { label: "couvert" }, crewIds: { label: "servants", texte: { regime: "technique" } }, chambered: { label: "munitions chambrées" }, loaded: { label: "chargée" }, reloadProgress: { label: "progression de la recharge" }, selectedAmmo: { label: "munition choisie" }, anchor: { label: "ancre" } });
@@ -325,9 +325,9 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
       optionals: listeSansCle(z.array(optionalDeSceneSchema)).optional(),
       /** Sorts choisis par l'auteur (`sortsDuPnj`, `engine/sortsDuPnj.ts`). #3715 */
       spells: refs('spell').optional(),
-      /** Caractéristiques aléatoires au spawn (`LDB 77 l.108`). */
+      /** Caractéristiques aléatoires au spawn (`LDB 77 l.109`). */
       randomChars: z.boolean().optional(),
-      /** Graine du tirage de `randomChars` (LDB 77 l.108). MyEdO/game#5815 */
+      /** Graine du tirage de `randomChars` (LDB 77 l.109). MyEdO/game#5815 */
       graineDuTirage: z.number().int().optional(),
       skills: listeSansCle(z.array(competenceChiffreeSchema)).optional(),
       /** Talents d'auteur posés par-dessus ceux du profil, à leur rang (LDB 10 l.9). MyEdO/game#5815 */

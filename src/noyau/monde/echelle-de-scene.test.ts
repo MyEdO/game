@@ -50,7 +50,7 @@ const SITES: readonly { fichier: string; texte: string; role: string }[] = [
   { fichier: 'noyau/monde/combatGeometry.ts', texte: 'const echelle = echelleDe(scene), pas = PAS_CONTINU_M / sceneMetresPerTile(scene);', role: 'PAS d’un chemin au déplacement libre (m) → longueur en cases de ses segments' },
 
   // ── LE MONDE NAVAL (portées de coque, en mètres au RAW)
-  { fichier: 'noyau/combatSlice.ts', texte: 'const gap = Math.max(1, Math.round(75 / mpt));', role: 'ÉCART de départ d’un combat naval (75 m, MDG 12 l.401) → cases' },
+  { fichier: 'noyau/combatSlice.ts', texte: 'const gap = Math.max(1, Math.round(75 / mpt));', role: 'ÉCART de départ d’un combat naval (75 m, MDG 12 l.403) → cases' },
 
   // ── L'ARCHITECTURE et le RENDU
   { fichier: 'noyau/sceneEdit.ts', texte: 'return Math.max(1, Math.floor(ROOF_GABLE_SPAN_MAX_M / sceneMetresPerTile(scene)));', role: 'PORTÉE maximale d’un pignon (m) → cases' },

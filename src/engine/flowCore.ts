@@ -232,7 +232,7 @@ export interface ActorView {
   immunities?: string[];
   /** Armes tenues, par leur identité (`weaponIdentity`), lues par `has what:'arme'`. */
   armes?: string[];
-  /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 13 l.675 */
+  /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 13 l.676 */
   objetsAgissants?: string[];
   conditions: Record<string, number>;
   /** États PSYCHOLOGIQUES actifs portés (`psychState` — types dont l'affliction n'est pas résistée) —

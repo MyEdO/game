@@ -211,9 +211,9 @@ function termesDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, enc: number, 
 }
 
 /** Devis d'achat d'une cargaison à l'escale, AVANT Marchandage (après, au Marchandage consigné de l'offre) : Enc retenu (défaut : l'offre dans la place
- *  libre nominale, au moins 1) et sa borne `max` (l'offre ∩ le plafond dur, MDG 12 l.75), estimation, PLANCHER
+ *  libre nominale, au moins 1) et sa borne `max` (l'offre ∩ le plafond dur, MDG 12 l.77), estimation, PLANCHER
  *  au meilleur Marchandage possible du groupe (`remiseMaximaleDeMarchandage`), entrée en surcharge
- *  (MDG 12 l.70-75), refus (`null` : le geste passe au Marchandage). Une bourse sous le plancher refuse avant
+ *  (MDG 12 l.72-77), refus (`null` : le geste passe au Marchandage). Une bourse sous le plancher refuse avant
  *  le jet ; entre le plancher et le prix, elle se juge après le jet (`decisionDAchatAuPort`). SOURCE UNIQUE de
  *  `acheterAuPort` et de l'écran du port. PUR. */
 export type DevisDAchatEnPort = { enc: number; max: number; estimationGold: number; plancherGold: number; surcharge: boolean } & (
@@ -317,8 +317,8 @@ const achatDeLEtape = (step: CascadeStep): AchatAuPort => ({
 });
 
 /** Le dénouement de l'ACHAT au Marchandage `issue`, lu sur l'état : l'offre et la cale relues, l'Enc re-plafonné au
- *  plafond DUR de surcharge (MDG 12 l.75), le prix (MDG 15 l.319-349), le refus (offre disparue, cale pleine, bourse
- *  insuffisante), la surcharge (MDG 12 l.70-75). SOURCE UNIQUE de l'annonce, de l'applier
+ *  plafond DUR de surcharge (MDG 12 l.77), le prix (MDG 15 l.319-349), le refus (offre disparue, cale pleine, bourse
+ *  insuffisante), la surcharge (MDG 12 l.72-77). SOURCE UNIQUE de l'annonce, de l'applier
  *  `PORT_BUY_BARGAIN_KIND` et du chemin sans marchandeur. PUR. */
 function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuPort, issue: IssueDuNegoce): DecisionDuNegoce<{ port: PortState; vessel: CampaignVessel; offre: PortOffer; enc: number; prix: Money }> {
   const port = s.port;
@@ -760,7 +760,7 @@ function carburantsAchetables(s: Jeu, vessel: CampaignVessel, cat: Catalogue): {
 }
 
 /** Le matériel de bord entamé (`materielDeBord`), les pièces d'artillerie perdues et les munitions qui manquent aux coffres
- *  (`regarnirLesPieces`), qui se remplacent, au prix du catalogue, `max` unités au plus. EER 014 l.79 ; MDG 12 l.410-424 */
+ *  (`regarnirLesPieces`), qui se remplacent, au prix du catalogue, `max` unités au plus. EER 014 l.79 ; MDG 12 l.412-426 */
 const materielARemplacer = (vessel: CampaignVessel, quantites: QuantitesDeVivres, cat: Catalogue): MaterielARemplacer[] => {
   const { perdues, munitions } = regarnirLesPieces(vessel, quantites, cat);
   const objets = (id: Id<'trapping'>, max: number): MaterielARemplacer[] =>
@@ -773,7 +773,7 @@ const materielARemplacer = (vessel: CampaignVessel, quantites: QuantitesDeVivres
   ];
 };
 
-/** Un article que le quai remplace, dans son catalogue. EER 014 l.79 ; MDG 12 l.410-424 */
+/** Un article que le quai remplace, dans son catalogue. EER 014 l.79 ; MDG 12 l.412-426 */
 export type MaterielARemplacer = { prix: Money; max: number } & ({ categorie: 'trappings'; id: Id<'trapping'> } | { categorie: 'siegeEngines'; id: Id<'engin'> });
 
 /** Devis d'AVITAILLEMENT de la cale à quai : `quantites` rations-jour par vivre (`vivresAchetables`), `tonneaux`
@@ -821,7 +821,7 @@ export function devisDAvitaillement(s: Jeu & Partial<CatalogueDeLaPartie>, quant
   return { vivres, tonneau, materiel, carburants: enVente, total, refus, refusDuCarburant };
 }
 
-/** Chaque article acheté rend ses usages au matériel de bord, ou sa place à l'armement. EER 014 l.79 ; MDG 12 l.410-424 */
+/** Chaque article acheté rend ses usages au matériel de bord, ou sa place à l'armement. EER 014 l.79 ; MDG 12 l.412-426 */
 function remplacerLeMateriel(get: Get, set: Set, quantites: QuantitesDeVivres): void {
   const { vessel, catalogue } = get();
   if (!vessel) return;

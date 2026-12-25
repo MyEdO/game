@@ -1,6 +1,6 @@
 /**
  * LA FABRICATION D'UN OUVRAGE (MyEdO/game#738) : ce que demande une Possession (`trappings.json`) à qui la fait, et les
- * Métiers de chaque forme de préparation (`regles.json`). ZI 13 l.437-468, l.761, l.864-884
+ * Métiers de chaque forme de préparation (`regles.json`). ZI 13 l.438-469, l.762, l.865-885
  */
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
@@ -8,7 +8,7 @@ import { nommerChamps } from './meta';
 import { ref, refs, specDe } from './ref';
 import { conservationSchema, enumNomme, genreDArmeSchema, matiereDArmureSchema, moneySchema, preparationSchema } from './valeurs';
 
-/** Le composant essentiel : des unités de pièces d'une des créatures, ou d'une créature de leur genre. ZI 13 l.761 */
+/** Le composant essentiel : des unités de pièces d'une des créatures, ou d'une créature de leur genre. ZI 13 l.762 */
 const composantSchema = nommerChamps(z.strictObject({
   creatures: refs('creature', { min: 1 }),
   unites: z.number().int().positive(),
@@ -20,7 +20,7 @@ const composantSchema = nommerChamps(z.strictObject({
 });
 
 /** L'objet que vise une matière d'ouvrage ou un genre runique : ses Groupes et sa matière, lus par `repondAuFiltreDObjet`
- *  (`catalogue/objets.ts`). ZI 13 l.763-773 ; DPG 33 l.31, 34 l.7 */
+ *  (`catalogue/objets.ts`). ZI 13 l.764-774 ; DPG 33 l.31, 34 l.7 */
 const CHAMPS_DE_L_OBJET_VISE = {
   groupes: refs('weaponGroup', { min: 1 }).optional(),
   matiere: matiereDArmureSchema.optional(),
@@ -29,7 +29,7 @@ const LIBELLES_DE_L_OBJET_VISE = { groupes: { label: 'Groupes de l’objet' }, m
 
 /** Une matière que l'artisan emploie à l'ouvrage : elle se paie en pièces d'une des créatures, une unité par point
  *  d'Encombrement de l'objet à créer, ou d'un exemplaire de l'objet dont elle se tire ; `dr` pèse sur chaque Test de
- *  l'ouvrage. ZI 13 l.763-773, l.808-818, l.855 ; HEPG 09 l.186 */
+ *  l'ouvrage. ZI 13 l.764-774, l.809-819, l.856 ; HEPG 09 l.186 */
 export const matiereDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
   type: genreDArmeSchema.optional(),
   ...CHAMPS_DE_L_OBJET_VISE,
@@ -148,7 +148,7 @@ export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject
 
 export const fabricationSchema = nommerChamps(z.strictObject({
   composant: composantSchema.optional(),
-  /** ZI 13 l.884 */
+  /** ZI 13 l.885 */
   dr: z.number().int().positive().optional(),
   modele: ref('trapping').optional(),
   /** ADE II 04 l.497 */
@@ -160,7 +160,7 @@ export const fabricationSchema = nommerChamps(z.strictObject({
   unites: { label: 'Unités', hint: 'Les unités que produit une création ; absent, celles de son genre' },
 });
 
-/** Un Métier qui prépare une forme, et le modificateur de son Test. ZI 13 l.447, l.457, l.468 */
+/** Un Métier qui prépare une forme, et le modificateur de son Test. ZI 13 l.448, l.458, l.469 */
 const voieDePreparationSchema = structureDuDomaine(nommerChamps(z.strictObject({
   metier: specDe('skill', 'metier'),
   mod: z.number().int().multipleOf(10).optional(),
@@ -171,7 +171,7 @@ const voieDePreparationSchema = structureDuDomaine(nommerChamps(z.strictObject({
   subType: { label: 'Sous-type', hint: 'Seulement pour une préparation de ce sous-type' },
 }), { raison: 'un Métier d’une forme de préparation : seule sa fiche de `regles.json` les déclare', ticket: 738 });
 
-/** Qui prépare une forme, et combien de jours elle se garde selon l'état de son composant. ZI 13 l.447-468 */
+/** Qui prépare une forme, et combien de jours elle se garde selon l'état de son composant. ZI 13 l.448-469 */
 const formeDePreparationSchema = structureDuDomaine(nommerChamps(z.strictObject({
   voies: z.array(voieDePreparationSchema).min(1).optional(),
   jours: z.partialRecord(conservationSchema, z.number().int().positive()),
@@ -180,5 +180,5 @@ const formeDePreparationSchema = structureDuDomaine(nommerChamps(z.strictObject(
   jours: { label: 'Conservation (jours)', hint: 'Par état du composant ; un état absent ne donne pas cette forme' },
 }), { raison: 'une forme de préparation : seule la fiche `preparation-alchimique` de `regles.json` les déclare', ticket: 738 });
 
-/** Les formes de préparation. ZI 13 l.443-468 */
+/** Les formes de préparation. ZI 13 l.444-469 */
 export const preparationsSchema = z.partialRecord(preparationSchema, formeDePreparationSchema);

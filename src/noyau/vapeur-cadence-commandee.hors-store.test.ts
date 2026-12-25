@@ -1,7 +1,7 @@
 /**
  * FUITE DE VAPEUR EN CADENCE COMMANDÉE (#1595, #6586) — aucun ordre ne commande le Test d'Initiative de la personne au
  * moteur (`KINDS_HORS_ORDRES`) : le pilote du jour rend la main à son étape au lieu de la jeter d'office, AVANT le reste
- * du jour (MDG 12 l.326-328) ; la journée se clôt UNE fois, après elle.
+ * du jour (MDG 12 l.328-330) ; la journée se clôt UNE fois, après elle.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect, vi } from 'vitest';
@@ -30,7 +30,7 @@ const seaMap: WorldMap = {
   routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
 };
 
-/** Graine dont la journée commandée lance une « Fuite de vapeur » (MDG 12 l.313-328) aux dés réels. */
+/** Graine dont la journée commandée lance une « Fuite de vapeur » (MDG 12 l.315-330) aux dés réels. */
 const GRAINE = 7;
 
 describe('#1595 — Fuite de vapeur sous ordres : un seul dénouement de la journée', () => {

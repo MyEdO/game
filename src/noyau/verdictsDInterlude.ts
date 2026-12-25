@@ -1094,7 +1094,7 @@ function refusDuSortALier(s: EtatDInterlude, h: Combatant, spellId: IdDeSort | u
   return sortsALier(h, associe, catalogueDu(s)).some((x) => x.id === spellId) ? null : { motif: 'spellUnknown', qui: nomDe(h), sort: { id: spellId } };
 }
 
-/** Refus de tenir le Savoir (Magie) d'un artefact : la Compétence, puis le Talent de la fiche. ADE II 04 l.92, l.98 ; ZI 13 l.878 */
+/** Refus de tenir le Savoir (Magie) d'un artefact : la Compétence, puis le Talent de la fiche. ADE II 04 l.92, l.98 ; ZI 13 l.879 */
 function refusDuSavoir(h: Combatant, cat: Catalogue): RaisonDuRefus | null {
   if (!savoirDeLaMagie(h, cat)) return { motif: 'noSavoirMagie', qui: nomDe(h) };
   const { talent } = creationDArtefact(cat);
@@ -1102,7 +1102,7 @@ function refusDuSavoir(h: Combatant, cat: Catalogue): RaisonDuRefus | null {
 }
 
 /** Des voies de Test `voies`, la première au plus haut `testValue` de `h`, ses modificateurs et celui de l'atelier de son
- *  Entreprise comptés (`modDeLAtelier`), et ces modificateurs ; `undefined` sans voie. ADE3 11 l.19 ; ZI 13 l.447, l.457 */
+ *  Entreprise comptés (`modDeLAtelier`), et ces modificateurs ; `undefined` sans voie. ADE3 11 l.19 ; ZI 13 l.448, l.458 */
 function meilleureVoie<V extends TestDesigne & { mods?: readonly ModLine[] }>(s: EtatDeLAtelier, h: Combatant, voies: readonly V[]): { test: V; mods: ModLine[] } | undefined {
   const lues = voies.map((test) => { const mod = modDeLAtelier(s, h.id, test); return { test, mods: [...(test.mods ?? []), ...(mod ? [mod] : [])] }; });
   return maxBy(lues, ({ test, mods }) => mods.reduce((n, m) => n + m.value, testValue(h, test, undefined, catalogueDu(s))))?.item;
@@ -1142,7 +1142,7 @@ const concoctionEnCours = (s: Pick<Jeu, 'interlude'>, h: Combatant, activiteId: 
  *  (`meilleureVoie`) dont il a les outils, siens ou d'un atelier de son Entreprise (`ateliersDuHeros`), et un atelier
  *  (celui-là, ou `atelierAccessible`), aucun par le Talent `parTalent`, au seul Métier et au seul ouvrage qu'il vise, ou ceux du Métier que nomme l'Activité (`outilsDe`) ; sinon le refus, qui nomme le meilleur Métier que l'atelier, puis les outils, lui
  *  ferment. SEULE lecture de l'outillage et du Métier d'un ouvrage. LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 048 l.98-104 ;
- *  CRB 093 l.5-34 ; ADE3 11 l.19 ; ZI 13 l.447, l.457, l.468 ; CRB 021 l.149 ; DPG 33 l.7 */
+ *  CRB 093 l.5-34 ; ADE3 11 l.19 ; ZI 13 l.448, l.458, l.469 ; CRB 021 l.149 ; DPG 33 l.7 */
 export function metierDeLOuvrage(
   s: EtatDInterlude, h: Combatant, def: DefDeLOuvrage, ouvrage: string | undefined, parTalent?: string,
 ): MetierDeLOuvrage | { refus: RaisonDuRefus } {
@@ -1175,7 +1175,7 @@ export function metierDeLOuvrage(
     : { motif: 'craftNoSkill', qui: nomDe(h) } };
 }
 
-/** Le modificateur `value` du Métier qui prépare une forme sans être le sien, sous sa règle. ZI 13 l.447, l.457 */
+/** Le modificateur `value` du Métier qui prépare une forme sans être le sien, sous sa règle. ZI 13 l.448, l.458 */
 const modDeLaPreparation = (value: number, cat: Catalogue): ModLine =>
   ({ label: refLabel('regles', { id: 'preparation-alchimique' }, undefined, cat), value, famille: 'circonstance', ref: { category: 'regles', id: 'preparation-alchimique' } });
 
@@ -1243,7 +1243,7 @@ function refusDesRoles(s: EtatDInterlude, h: Combatant, def: DefDeLOuvrage, ouvr
 /** Refus d'engager un Artisanat : tirage, Talent choisi (`parTalent`) déjà pris cette séance ou d'un artefact, Métier, outils ou atelier absents (`refusDuMetier`), que nul Talent encore à choisir ne lève (composition non conclue), ou, d'un artefact (`creeUnArtefact`), ses rôles
  *  (`refusDesRoles`), puis l'ouvrage composé (inconnu, hors commerce, Sort qu'il porte, composant absent de son sac, matériaux hors de la bourse). Sans ouvrage choisi,
  *  seul le héros est jugé ; brouillon en cours, qui tient le Savoir (Magie) d'un artefact compose sans Métier.
- *  Verdict UNIQUE de l'ouvrage composé (`refusDeLaComposition`) et du volet. LDB 23 l.74-78 ; ADE II 04 l.92-98 ; ZI 13 l.761 ;
+ *  Verdict UNIQUE de l'ouvrage composé (`refusDeLaComposition`) et du volet. LDB 23 l.74-78 ; ADE II 04 l.92-98 ; ZI 13 l.762 ;
  *  CRB 021 l.149 */
 export function refusDArtisanat(
   s: EtatDInterlude & EtatDuMarche, heroId: string, def: DefDeLOuvrage, c: Pick<CompositionDActivite, 'ouvrage' | 'cibles' | 'atouts' | 'defauts' | 'associe'>, conclue = true,
@@ -1325,7 +1325,7 @@ function refusDeLObjetGrave(s: EtatDInterlude, { rune }: OuvrageEnCours): Raison
   return objet.destroyed ? { motif: 'objetBrise' } : qualiteSuperflue(objet, { id: rune.id }, catalogueDu(s));
 }
 
-/** Refus des `composants` de l'ouvrage `ouvrage` que `h` ne porte pas (`prisesDesComposants`). ZI 13 l.761 */
+/** Refus des `composants` de l'ouvrage `ouvrage` que `h` ne porte pas (`prisesDesComposants`). ZI 13 l.762 */
 const refusDesComposants = (h: Combatant, ouvrage: string, composants: readonly ComposantEssentiel[], cat: Catalogue): RaisonDuRefus | null => {
   const lu = prisesDesComposants(h, composants, cat);
   if (!('manque' in lu)) return null;
@@ -1485,7 +1485,7 @@ export function refusDEntrainement(s: EtatDInterlude, heroId: string, activiteId
 /** Refus de Passer commande de l'article `articleId` : Activité (celle de l'édition du héros, `activiteDeLEdition`), expert, puis le
  *  prix de la Construction de l'invention planifiée (`prixDeLaCommande`) hors de la bourse, ou un article inconnu, hors
  *  commerce ou tenu en boutique (`articleACommander`, `orderBlockOf`), un composant absent du sac (`composantsACommander`), puis un prix hors de la bourse.
- *  Verdict UNIQUE de `orderItem` et du volet. LDB 23 l.178-184 ; CRB 048 l.80-84, l.170 ; ZI 13 l.761 */
+ *  Verdict UNIQUE de `orderItem` et du volet. LDB 23 l.178-184 ; CRB 048 l.80-84, l.170 ; ZI 13 l.762 */
 export function refusDeCommande(s: EtatDInterlude, heroId: string, articleId: IdDArticle): RaisonDuRefus | null {
   const h = herosDe(s, heroId);
   if (!h) return refusDActivite(s, heroId);
@@ -1878,7 +1878,7 @@ const refusDuSortCommande = (spellId: IdDeSort | undefined, conclue: boolean, ca
 
 /** Refus de l'artefact que commande la composition `c` de `def` : ouvrage à choisir, inconnu, d'un genre sans prix ni temps
  *  de création, Sort ou Groupe, puis capacité à choisir, hors commerce, composant absent du sac, puis un prix hors de la bourse. ADE II 04 l.71, l.79-85 ;
- *  ZI 13 l.761 */
+ *  ZI 13 l.762 */
 function refusDeCommanderUnArtefact(s: EtatDInterlude, heroId: string, def: ActivityDef, c: CompositionDActivite, conclue: boolean): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   if (c.ouvrage === undefined) return conclue ? { motif: 'choixAFaire', choix: 'ouvrage' } : null;

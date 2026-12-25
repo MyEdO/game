@@ -400,7 +400,7 @@ describe('valeurs chiffrées des entités — la donnée porte le nombre du livr
     expect(findTraitById('nuee')?.passive).toContainEqual({ op: 'incomingAttackMod', mode: 'distance', amount: 40 });
     expect(findTraitById('parasite')?.passive).toContainEqual({ op: 'incomingAttackMod', mode: 'melee', amount: -10 });
   });
-  it('Salve : −10 par tir suivant (AA 10 l.262) ; Arme d’équipe : −10 par Défaut redoublé (MDG 12 l.460)', () => {
+  it('Salve : −10 par tir suivant (AA 10 l.262) ; Arme d’équipe : −10 par Défaut redoublé (MDG 12 l.462)', () => {
     expect(findQualityById('salve')?.capabilities?.salvo).toEqual({ parTirSuivant: -10 });
     expect(findQualityById('arme-d-equipe')?.capabilities?.crewedTeam).toBe(-10);
   });

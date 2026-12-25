@@ -21,7 +21,7 @@ const bande = (id: 'minuscule' | 'moyenne' | 'enorme', min: number, max: number 
   ({ id, size: id, lengthM: { min, max }, crew: 1, costGold: 10, e: 30, b: 10, capacity: 10, propulsions: [{ propulsion: { id: 'avirons' as const }, m: 2, crew: 1 }], source });
 
 const neutre = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
-/** Trois navires de longueurs déclarées, et la colonne « Taille » qui les classe (MDG 12 l.123-129) ; `appareil-temoin`,
+/** Trois navires de longueurs déclarées, et la colonne « Taille » qui les classe (MDG 12 l.125-131) ; `appareil-temoin`,
  *  long comme `navire-temoin`, sur une voie sans table de coque. */
 const cat = catalogueDeTest({
   ...NAVIGATION_DE_TEST,
@@ -50,12 +50,12 @@ const cat = catalogueDeTest({
 
 /**
  * #25 — COQUE EN COMBAT PERSONNEL (MDG 13 « Infliger des Dégâts aux navires ») :
- *  - Taille du navire dérivée de la longueur (MDG 12 l.123-129) ;
+ *  - Taille du navire dérivée de la longueur (MDG 12 l.125-131) ;
  *  - corps à corps : TABLEAU DE COMPARAISON DES TAILLES (ch.13 l.618-637) — BE ajusté, « – » = aucun Dégât ;
  *  - « les tirs de petites armes […] n'infligent pas assez de Dégâts pour avoir un effet sur un vaisseau » (l.605).
  */
 describe('hullShipSize — la Taille de la coque, DÉRIVÉE du véhicule ciblé', () => {
-  it('la Taille vient de la longueur du véhicule, par la table en donnée (MDG 12 l.123-129)', () => {
+  it('la Taille vient de la longueur du véhicule, par la table en donnée (MDG 12 l.125-131)', () => {
     expect(hullShipSize(hull('barque-temoin'), cat)).toBe('minuscule'); // 3 m
     expect(hullShipSize(hull('navire-temoin'), cat)).toBe('moyenne'); // 25 m
     expect(hullShipSize(hull('galion-temoin'), cat)).toBe('enorme'); // 60 m
@@ -137,7 +137,7 @@ describe('applyHit contre un véhicule sans `comparaisonDesTailles` (DPG 28 l.23
     expect([res.damage, res.woundsLost, res.sansPrise]).toEqual([11, 7, undefined]);
     expect(res.issue).not.toHaveProperty('coque');
   });
-  it('ses PA de coque se déduisent en plus (MDG 12 l.232)', () => {
+  it('ses PA de coque se déduisent en plus (MDG 12 l.234)', () => {
     const blinde = { ...hull('appareil-temoin', 40), armour: { ...bruiser().armour, corps: 2 } };
     expect(coup(arc, blinde, 4).woundsLost).toBe(5);
   });

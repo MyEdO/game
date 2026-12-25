@@ -133,7 +133,7 @@ describe('Effet `giveTrapping` — la feuille sous portée juge un id PRÉSENT',
   });
 });
 
-describe('arme au choix — aucune arme magique (ZI 13 l.862 ; VDM 12 l.3)', () => {
+describe('arme au choix — aucune arme magique (ZI 13 l.863 ; VDM 12 l.3)', () => {
   const qualitesMagiques = (id: string): string[] =>
     (findTrappingById(id)?.qualities ?? []).filter((r) => findQualityById(r.id)?.capabilities?.objetMagique).map((r) => r.id);
   const jokers = careers

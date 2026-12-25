@@ -6337,7 +6337,7 @@ export const fr = {
   'plan.titre': 'Le plan de carrière',
 
   // ── #1318 V8c₄ — PORT : négoce de cargaison et recrutement à quai (`noyau/portFlow.ts`, `port.*`,
-  // MDG 12 l.70-75 / MDG 15 l.319-399, MDG 14 l.293-302). « Ragot » vient de `skills.json`.
+  // MDG 12 l.72-77 / MDG 15 l.319-399, MDG 14 l.293-302). « Ragot » vient de `skills.json`.
   'lieu.carte': 'Ouvrir la carte',
   'lieu.prendre': 'Prendre',
   'lieu.but.conquerir': 'Conquiert des places',
@@ -7001,7 +7001,7 @@ export const fr = {
   'drunk.soberUp': '{name} dessoûle : l’ivresse se dissipera dans {duree}.',
 
   // ── #1318 V8c₅ — MUNITION attendue par une arme à distance (`engine/items.ts`, `ammo.*`, hint
-  // d'achat/chargement quand carquois et coffre sont vides ; LDB 62 l.110-123, MDG 12 l.410-424).
+  // d'achat/chargement quand carquois et coffre sont vides ; LDB 62 l.110-123, MDG 12 l.412-426).
   'ammo.artillerie': 'Boulet et poudre',
   'ammo.poudreIngenierie': 'Balles et poudre',
   'ammo.arc': 'Flèches',

@@ -125,7 +125,7 @@ export function coqueReprise(get: Get, set: Set, id: string): ReturnType<typeof 
   return { coque: vehicule, persister: () => { const plan = get().travelPlan; if (plan) set({ travelPlan: { ...plan } }); } };
 }
 
-/** Le RÉFÉRENT des formules du navire de campagne : sa coque, sa Taille (longueur, MDG 12 l.54) et la valeur de
+/** Le RÉFÉRENT des formules du navire de campagne : sa coque, sa Taille (longueur, MDG 12 l.56) et la valeur de
  *  sa cargaison (MDG 15 l.247) ; `null` sans navire de campagne à coque. PUR. */
 export function referentDuNavire(s: Jeu & Partial<CatalogueDeLaPartie>): Referent | null {
   const visee = navireVise(s);

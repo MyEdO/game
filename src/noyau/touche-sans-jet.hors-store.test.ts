@@ -1,7 +1,7 @@
 /**
  * Une touche sans jet propre est une attaque : elle compte ses Blessures critiques comme telle, sa victime peut les dévier,
  * et son auteur est crédité. LDB 13 l.161 ; LDB 18 l.17, l.46 ; LDB 63 l.30 ; LDB 62 l.254 ; LDB 14 l.30, l.34, l.163 ;
- * AA 07 l.25, l.36, l.42 ; AA 08 l.91-93 ; MDG 12 l.349-352, l.470 ; CRB 038 l.9 ; CRB 086 l.212
+ * AA 07 l.25, l.36, l.42 ; AA 08 l.91-93 ; MDG 12 l.351-354, l.472 ; CRB 038 l.9 ; CRB 086 l.212
  */
 import { describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -171,7 +171,7 @@ describe('le figurant et l’auteur', () => {
     expect(critiques(relu(b, 'v'))).toBe(1);
   });
 
-  it.each([['subir', 1], ['devier', 0]] as const)('sans auteur (chaudière, MDG 12 l.349-352) : %s → %i Critique', (voie, attendu) => {
+  it.each([['subir', 1], ['devier', 0]] as const)('sans auteur (chaudière, MDG 12 l.351-354) : %s → %i Critique', (voie, attendu) => {
     const cat = catalogueDuBanc();
     const v = aPlat({ id: 'v', wounds: blessuresDeBase(40, 2), items: [{ ...itemFromTrappingById('chemise-de-mailles', idsDeTest, undefined, undefined, cat)!, equipped: true }] });
     recomputeLoadout(v, cat);
@@ -183,7 +183,7 @@ describe('le figurant et l’auteur', () => {
   });
 });
 
-describe('Tir de zone : la bande du tir ajuste les Dégâts de l’arme (AA 08 l.91, l.95 ; MDG 12 l.470)', () => {
+describe('Tir de zone : la bande du tir ajuste les Dégâts de l’arme (AA 08 l.91, l.95 ; MDG 12 l.472)', () => {
   const TROMBLON = { ...ARC, label: 'Tromblon', uid: 'tromblon', qualities: [{ id: 'tir-de-zone', value: 3 }] } as Weapon;
   const face = (x: number, regles: Parameters<typeof catalogueDuBanc>[0] = {}): Banc => {
     const tireur = aPlat({ id: 'auteur', label: 'auteur', pos: { x: 5, y: 5 }, weapons: [TROMBLON] });

@@ -296,7 +296,7 @@ describe('mener un appareil au combat', () => {
     expect(combatOrder(combatants, false, g().catalogue)).not.toContain(COQUE);
   });
 
-  it('les pièces d’un seul bord déséquilibrent un bateau, non un appareil. MDG 12 l.432-433 ; DPG 29 l.34-40', () => {
+  it('les pièces d’un seul bord déséquilibrent un bateau, non un appareil. MDG 12 l.434-435 ; DPG 29 l.34-40', () => {
     const mouvement = (vehicule: string) => {
       const coque = spawnEnemy({ vehicule }, 'coque', { x: 5, y: 5 }, sourceDeLaGraine);
       const lire = () => { const p = shipManeuverParams(coque, premiereVoie(vehicule), g().catalogue); return [p.baseM, p.manoeuvre, p.extraDR]; };
@@ -364,7 +364,7 @@ describe('les distances d’une grande coque se prennent de bord à bord', () =>
     expect(g().facing[soi.id]).toBe('O');
   });
 
-  it('l’embuscade en mer arrête l’assaillant à 75 m du bord de sa cible (MDG 12 l.401)', () => {
+  it('l’embuscade en mer arrête l’assaillant à 75 m du bord de sa cible (MDG 12 l.403)', () => {
     const coque = (x: number, side: AuthoredEnemy['side']) => ({ vehicule: { id: 'dirigeable-grand' }, label: 'Coque', pos: { x, y: 8 }, facing: 'N', side });
     const scene = avecRencontres(arena({ id: 'mer', label: 'Mer', w: 60, h: 20, heroStart: { x: 50, y: 18 } }), [{ id: 'e', surprise: 'groupe', enemies: [coque(40, 'ennemi'), coque(5, 'allie')] as never }]);
     scene.metresPerTile = 10;

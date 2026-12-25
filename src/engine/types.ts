@@ -185,7 +185,7 @@ export interface OuvrageEnCours {
   fait: number;
   cible: number;
   /** `spec`, le Sort ou le Groupe qu'il portera ; `composant`, l'état des pièces versées et si l'une fut prise sur une
-   *  dépouille (ZI 13 l.447-466, l.804) ; une invention y vit aussi, son Plan réussi : `aConstruire` jusqu'à
+   *  dépouille (ZI 13 l.448-467, l.805) ; une invention y vit aussi, son Plan réussi : `aConstruire` jusqu'à
    *  l'engagement de sa Construction, `drDuPlan` les DR du Plan ajoutés à chacun de ses Tests (CRB 048 l.163-170) ;
    *  `concoction`, le Talent qui le mène sans atelier (`ItemInstance.concoction`). CRB 021 l.149 */
   objet?: { id: Id<'trapping'>; spec?: string; atouts: string[]; defauts: string[]; difficulty: Difficulty; composant?: { etat: Conservation; prisDeForce?: true }; aConstruire?: true; drDuPlan?: number; concoction?: string };
@@ -481,7 +481,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
    *  cap → restreint l'arc de tir (lu par la validation de visée via `inFireArc`). Absent = arme non montée. */
   mountSide?: FireArc;
   /** Pénalité PLATE au Test de tir bakée par le sous-effectif d'une Arme d'équipe quand le Défaut ajouté
-   *  était DÉJÀ porté (MDG 12 l.460), lue sur la qualité `crewedTeam`. Posée par `crewedFireWeapon`, ajoutée
+   *  était DÉJÀ porté (MDG 12 l.462), lue sur la qualité `crewedTeam`. Posée par `crewedFireWeapon`, ajoutée
    *  aux modificateurs de touche par `attackModifiers` (comme Précise, mais négative). Absent = aucune. */
   crewedTohitPenalty?: number;
   /** Caractéristique de résolution ALTERNATIVE du Test d'attaque, à la place de CC (mêlée)/CT (distance)
@@ -935,7 +935,7 @@ export interface ActiveEffect {
   flowAtExpiry?: import('./flowCore').Flow;
   /** Ce que le porteur joue à son gré pour se remettre de la source de CET effet (op `rachat`), et la durée en minutes de
    *  ce que ce Flow pose (`seRemettre`), absente quand il se rejoue aussitôt ; `rouvre` : la minute de jeu avant laquelle
-   *  son Test résolu ne se rejoue pas. MSRC 04 l.211 ; ZI 13 l.972 */
+   *  son Test résolu ne se rejoue pas. MSRC 04 l.211 ; ZI 13 l.973 */
   rachat?: { flow: import('./flowCore').Flow; minutes?: number; rouvre?: number };
   /** Le Test que le porteur passe avant tout geste qui trahit un commandement de `dieu` (op `gardeDesCommandements`), lu par
    *  `gardesDesCommandements`. LDB 41 l.76 ; CRB 066 l.77 */
@@ -1089,9 +1089,9 @@ export interface ActiveEffect {
   /** État (id) dont une dépense de Détermination retire tous les pions (op `retraitParDetermination`), lu par
    *  `retireEtatParDetermination` (noyau/combatSlice). Lustria 86 l.90 */
   retraitParDetermination?: string;
-  /** Le porteur ne prononce aucun mot (op `sansVoix`), lu par `sansVoix` (engine/voix). ZI 13 l.905 */
+  /** Le porteur ne prononce aucun mot (op `sansVoix`), lu par `sansVoix` (engine/voix). ZI 13 l.906 */
   sansVoix?: true;
-  /** État (id) dont aucun pion ne se retire tant que CET effet dure (op `etatRetenu`), lu par `raisonVerrouEtat`. ZI 13 l.972 */
+  /** État (id) dont aucun pion ne se retire tant que CET effet dure (op `etatRetenu`), lu par `raisonVerrouEtat`. ZI 13 l.973 */
   etatRetenu?: string;
   /** Instance NATIVE d'un État qu'une dépense de réserve a retirée (`EtatData.revientSiSaCauseTient`), reposée telle
    *  quelle à l'échéance de l'effet si son verrou tient encore (`raisonVerrouEtat`, `removeActiveEffects`) ; un acte de
@@ -1598,9 +1598,9 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
    *  tête de `c.weapons` par recomputeLoadout) et retiré à l'expiration du Sort. */
   conjured?: boolean;
   /** Une pièce récoltée sur une dépouille : la minute de sa récolte, si elle fut conservée ou se maintient à jamais (`maintenirLesPieces`), et son état, écrit par le seul
-   *  `synchroniserLesPiecesRecoltees`. ZI 13 l.388-400 */
+   *  `synchroniserLesPiecesRecoltees`. ZI 13 l.389-401 */
   recolte?: { le: number; conservee?: true; maintenue?: true; etat: EtatDeRecolte };
-  /** Une préparation faite d'un composant : la minute de sa préparation et l'état qu'il avait. ZI 13 l.447-466 */
+  /** Une préparation faite d'un composant : la minute de sa préparation et l'état qu'il avait. ZI 13 l.448-467 */
   preparee?: { le: number; etat: Conservation };
   /** Valeur de marché PRÉ-CALCULÉE (butin récolté : pièces de monstre, Précieuses Entrailles ZI) —
    *  rareté × dangerosité × Taille, que l'état de la pièce module à la lecture (`valeurDInstance`). Revendu en DIRECT (sans le taux de
@@ -1641,10 +1641,10 @@ export interface ShipPoste extends Omit<AuthoredShipPoste, 'engin' | 'ammo' | 's
    *  depuis la réf, cf. `hydratePoste`. */
   item: ItemInstance;
   /** Le coffre MATÉRIALISÉ de la pièce : des `ItemInstance` `kind:'ammo'` avec leur `qty`, fondues au pool du chef
-   *  par `compatibleAmmo` (source unique), consommées au tir (individuel comme bordée). MDG 12 l.410-424 */
+   *  par `compatibleAmmo` (source unique), consommées au tir (individuel comme bordée). MDG 12 l.412-426 */
   ammo?: ItemInstance[];
   /** Munition SÉLECTIONNÉE du poste (uid dans `ammo`) : le choix PERSISTANT de la pièce, sous le choix ponctuel du
-   *  héros-chef (`Combatant.ammoUid`, hotbar). MDG 12 l.410-424 */
+   *  héros-chef (`Combatant.ammoUid`, hotbar). MDG 12 l.412-426 */
   ammoUid?: string;
   /** Munition CAPTURÉE dans le coup chargé de la pièce (uid dans `ammo`) : posée à l'achèvement du Test étendu de
    *  recharge, consommée au tir. La munition se fixe AU CHARGEMENT : changer la sélection d'une pièce chargée la
@@ -1836,7 +1836,7 @@ export interface Combatant {
    *  d'équipage de VOYAGE (Progression, Orientation… `seaVoyageFlow.buildVoyageCrewStep`, #214) — en
    *  voyage, la valeur vient de `CampaignVessel.saboteurDR`, recopiée sur la coque de trajet (`voyageShip`). */
   saboteurDR?: number;
-  /** Coque/navire : Encombrement de la CARGAISON en cale (MDG 12 l.68-75) — recopié de `CampaignVessel.cargo`
+  /** Coque/navire : Encombrement de la CARGAISON en cale (MDG 12 l.70-77) — recopié de `CampaignVessel.cargo`
    *  sur la coque de trajet/combat, source de la SURCHARGE (−M/−DR Manœuvre par palier, `cargoOverload`).
    *  Absent = cale vide (aucune surcharge). #243. */
   cargoEnc?: number;

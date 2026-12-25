@@ -4,7 +4,7 @@
  * n'importe RIEN de combatFlow.
  *
  * Lit GÉNÉRIQUEMENT les capacités d'arme (`resolveQualities` → `caps`) — aucun id d'arme ni chemin naval bespoke :
- *  - Tir de zone (`areaFire`), par bande de portée : AA 08 l.89-95 ; MDG 12 l.466-472 ;
+ *  - Tir de zone (`areaFire`), par bande de portée : AA 08 l.89-95 ; MDG 12 l.468-474 ;
  *  - Explosion (`explosion`), les Dégâts de la touche primaire et les États de l'arme par le chemin générique
  *    `onHit` : LDB 62 l.254 ; CRB 086 l.212.
  *
@@ -12,7 +12,7 @@
  *  - cible qui n'est pas un navire : le disque de l'aire (`blastRadiusTiles`) autour du centre, à l'échelle de la scène.
  *    EDOC 07 l.332 ;
  *  - cible = navire (`estNavire`) : son ÉQUIPAGE EXPOSÉ (`exposedCrew`, même précédent que les Éclats d'un Critique de
- *    coque), car à l'échelle Mer (10 m/case) le disque n'attraperait personne. MDG 13 l.584 ; MDG 12 l.466-472.
+ *    coque), car à l'échelle Mer (10 m/case) le disque n'attraperait personne. MDG 13 l.584 ; MDG 12 l.468-474.
  *
  * La coque dont la table dit le souffle (`tables-de-coque.json › souffle`) y expose une station, qui Teste pour l'éviter :
  * une bande à la porte transporte la touche. EER 014 l.85-93
@@ -98,7 +98,7 @@ export interface AreaHit extends TirEnAire {
   passe: LaissezPasser;
   /** Dégâts BRUTS du tir (`qualityDamageStep` compris) déjà subis par la cible primaire. */
   damage: number;
-  /** Le jet pour toucher, commun à toutes les cibles de l'aire. LDB 62 l.254 ; AA 08 l.93 ; MDG 12 l.471 */
+  /** Le jet pour toucher, commun à toutes les cibles de l'aire. LDB 62 l.254 ; AA 08 l.93 ; MDG 12 l.473 */
   jet: JetPourToucher;
   /** Localisation de la touche primaire (re-jouée sur les cibles secondaires faute de jet par cible). */
   location: HitLocation;
@@ -241,7 +241,7 @@ function souffler(
 }
 
 /** Le Tir de zone de l'arme du tir : son Indice, sa bande de portée, et ceux qu'il prend, la cible primaire à part : aucun à
- *  Bout portant d'une cible, sinon les Indice plus proches VISIBLES du tireur. AA 08 l.89-95 ; MDG 12 l.466-472 */
+ *  Bout portant d'une cible, sinon les Indice plus proches VISIBLES du tireur. AA 08 l.89-95 ; MDG 12 l.468-474 */
 function aireDuTirDeZone(get: Get<JeuAvecCatalogue>, tir: TirEnAire, targetsFor: (qualite: ResolvedQuality) => AreaTargets): { id: string; indice: number; bande: ReturnType<typeof rangeBandId>; victimes: Combatant[] } | undefined {
   const s = get();
   const { campaignNarratif, scene } = s;
@@ -291,7 +291,7 @@ export function resolveWeaponArea(
   const agresser = (victimes: readonly Combatant[]): EntreeDuJournal[] =>
     victimes.filter((v) => v.id !== hit.attacker.id).flatMap((v) => jouerLAgression(get, set, hit.passe, hit.attacker, v));
 
-  // Sur une cible, l'arme porte déjà sa bande (`armeALaBandeDuTir`). AA 08 l.93-95 ; MDG 12 l.471-472
+  // Sur une cible, l'arme porte déjà sa bande (`armeALaBandeDuTir`). AA 08 l.93-95 ; MDG 12 l.473-474
   const tz = aireDuTirDeZone(get, hit, targetsFor);
   if (tz) {
     const dmg = tz.bande === 'extreme' && !target ? hit.damage - tz.indice : hit.damage;

@@ -743,7 +743,7 @@ const APPARENCE_DU_PNJ_DE_CARRIERE: CheminsOfferts = champsDeclares(entityAppear
 /** Les sorts que l'auteur choisit pour un personnage. */
 const SORTS_CHOISIS = ['combat', 'spells'] as const;
 
-/** Les Caractéristiques aléatoires d'un personnage (LDB 77 l.108). */
+/** Les Caractéristiques aléatoires d'un personnage (LDB 77 l.109). */
 const CARACTERISTIQUES_ALEATOIRES = ['combat', 'randomChars'] as const;
 
 /** Les choix que le contexte du personnage `ent` pose à ses Caractéristiques aléatoires : sur la fiche d'un individu
@@ -993,7 +993,7 @@ export function choixDesApparencesDObjets(
 }
 
 /** Les munitions du coffre d'une pièce `trappingId` : chaque munition du catalogue qu'elle charge (`chargeLArme`).
- *  MDG 12 l.410-424 */
+ *  MDG 12 l.412-426 */
 function munitionsDeLaPiece(trappingId: string, cat: Catalogue): ChoixDuContexte[] {
   const piece = { trappingId, subType: entreeDe('siegeEngines', trappingId, cat)?.subType?.id };
   const objetDe = (id: string) => entreeDe('trappings', id, cat);

@@ -115,7 +115,7 @@ describe('le brouillon complété par les défauts s’engage, pour chaque carri
   });
 });
 
-describe('les sorts de Magie mineure du brouillon complété (LDB 10 l.714)', () => {
+describe('les sorts de Magie mineure du brouillon complété (LDB 10 l.715)', () => {
   it('un sort choisi hors des premiers ouverts se garde, le quota se complète des premiers ouverts', () => {
     const sorcier = withCareerTalent(withCareer(withSpecies(newDraft(4242, cat), 'humains-reiklander'), 'sorcier'), { id: 'magie-mineure' });
     const ouverts = choixDeSortsDuBrouillon(sorcier, cat)[0].offerts;

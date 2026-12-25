@@ -53,7 +53,7 @@ export function vehicleCombatant(
 export const postesDeSerie = (v: Pick<VehicleData, 'postes'>): PieceMontee[] | undefined =>
   v.postes?.flatMap(({ nombre, ...poste }) => Array.from({ length: nombre }, () => poste));
 
-/** Les postes d'une coque : ceux que sa scène pose, sinon ceux de sa fiche `v`. MDG 12 l.410-424 */
+/** Les postes d'une coque : ceux que sa scène pose, sinon ceux de sa fiche `v`. MDG 12 l.412-426 */
 export const postesDeLaCoque = (poses: readonly AuthoredShipPoste[] | undefined, v: Pick<VehicleData, 'postes'> | undefined): readonly AuthoredShipPoste[] | undefined =>
   poses ?? (v && postesDeSerie(v));
 

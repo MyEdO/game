@@ -1,6 +1,6 @@
 /**
  * L'immunité à un État nommé (op `conditionWard`), jugée à la porte de pose (`poserLEtat`) et par `opSansObjet` : un
- * objet qu'on possède, une potion à durée. L'État déjà porté reste. EERC 008 l.41 ; ZI 13 l.572, l.686 ; VDM 12 l.624
+ * objet qu'on possède, une potion à durée. L'État déjà porté reste. EERC 008 l.41 ; ZI 13 l.573, l.687 ; VDM 12 l.624
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
@@ -141,7 +141,7 @@ describe('tout porteur de passifs porte l’immunité, à tout État du catalogu
   });
 });
 
-describe('l’immunité ne vaut que pour l’État à venir (ZI 13 l.686)', () => {
+describe('l’immunité ne vaut que pour l’État à venir (ZI 13 l.687)', () => {
   it('l’État déjà porté reste, et ne grossit plus', () => {
     const c = porteur();
     poserLEtat(c, 'en-flammes', 2, CAT, { auteur: null });
@@ -175,7 +175,7 @@ describe('l’immunité ne vaut que pour l’État à venir (ZI 13 l.686)', () =
   });
 });
 
-describe('une potion immunise pour sa durée (ZI 13 l.572, l.686 ; VDM 12 l.624)', () => {
+describe('une potion immunise pour sa durée (ZI 13 l.573, l.687 ; VDM 12 l.624)', () => {
   it('bue par le geste du jeu : Exténué refusé pendant l’heure, et posé par son propre terme', () => {
     const buveur = combattantDeTest({ id: 'b', kind: 'heros', wounds: blessuresDeBase(20), items: [porte(TONIQUE.id)] });
     const banc = ouvrirLeBanc({ catalogue: CAT, etat: { party: [buveur] } });

@@ -24,7 +24,7 @@ const doc = document(
     subType: ref('weaponGroup'),
     weaponGroup: ref('weaponGroup').optional(),
     siegeFootprint: z.number().optional(),
-    /** La famille qu'une règle lit (`removeShipPoste`). MDG 12 l.385, l.393 */
+    /** La famille qu'une règle lit (`removeShipPoste`). MDG 12 l.387, l.395 */
     famille: familleDEnginSchema.optional(),
     /** DPG 27 l.7 */
     malusParServant: z.literal(true).optional(),

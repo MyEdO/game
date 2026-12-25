@@ -67,7 +67,7 @@ export type Possession = PossessionCommon &
     | {
         nature: 'bete';
         ref: LivingRef;
-        faces?: FacesDeNaissance; // LDB 77 l.108 ; #7589
+        faces?: FacesDeNaissance; // LDB 77 l.109 ; #7589
         charsRolled?: Characteristics; // née en Personnage (`naitreEnPersonnage`), ADE3 68 l.14-31
         appearanceSeed?: string;
         blessures?: number; // Blessures courantes, absentes = au maximum du profil (`projeterLaBete`) ; #4804
@@ -375,7 +375,7 @@ function chargePortee(p: Possession, all: Possession[], visited: Set<string>, ca
  *  l'hôte pour chaque embarquée (§5 de la spec). `visited` = garde-fou ANTI-CYCLE (un registre bien
  *  formé n'en a pas — l'embarquement le valide via `canEmbark`+capacité — mais la sommation ne doit
  *  jamais boucler sur un registre corrompu) : un uid déjà visité n'est pas re-descendu, sa part n'est
- *  pas recomptée. MDG 12 l.35 · #2311 */
+ *  pas recomptée. MDG 12 l.37 · #2311 */
 export function possessionTotalEnc(p: Possession, all: Possession[], cat: Catalogue = catalogueDuProcessus()): number {
   return encTotal(p, all, new Set(), cat);
 }

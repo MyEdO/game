@@ -1651,7 +1651,7 @@ export function armeDeLaGratuite(attacker: Combatant, maneuverId: string, weapon
 /** Arme effectivement tirée : mêlée au contact, distance sinon (Atout Pistolet pour tirer en Combat
  *  rapproché — LDB Armes l.297-298), AUGMENTÉE de la munition pour un héros (Dégâts + Atouts combinés).
  *  Centralisé pour que résolution / Chance / application voient la MÊME arme (munition, Empaleuse, reload), à la bande de
- *  son tir (`armeALaBandeDuTir`), sauf `versUneCase`. AA 08 l.91, l.95 ; MDG 12 l.470 ; AA 10 l.169, l.171 */
+ *  son tir (`armeALaBandeDuTir`), sauf `versUneCase`. AA 08 l.91, l.95 ; MDG 12 l.472 ; AA 10 l.169, l.171 */
 export function firedWeapon(
   resolveTrapping: TrappingResolver, scene: Scene | null, attacker: Combatant, target: Combatant,
   weaponUid: string | undefined = undefined,
@@ -1669,7 +1669,7 @@ export function firedWeapon(
   const base = appliquerAtoutOptionnel(arme, loadRegister(attacker, arme).atoutEntame ?? (atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined), cat);
   const ammo = base.type === 'distance' && tireSesMunitions(attacker) ? loadedAmmo(resolveTrapping, attacker, base, cat) : undefined;
   let w = ammo ? weaponWithAmmo(base, ammo, cat, atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined) : base;
-  // MDG 12 l.448-460 ; ADE II 08 l.233 ; DPG 27 l.7
+  // MDG 12 l.450-462 ; ADE II 08 l.233 ; DPG 27 l.7
   if (combatants && attacker.mannedPoste) w = armeServie(w, serviceDeLaPiece(attacker.mannedPoste, attacker, combatants, cat), cat);
   // Règles d'arme CONTEXTUELLES de Groupe (LDB 62) repliées sur le profil : Lance de cavalerie hors Charge
   // → improvisée (l.59) ; Fléau sans la Spécialisation → Dangereuse + aucun Atout (l.146-147). Liées ICI —
@@ -2254,7 +2254,7 @@ export function attackEnv(
     // Couvert de PONT du défenseur (#248) : le servant d'un poste (`crewPosteOf`, chef ET support) ou qui se tient sur
     // une case des ponts d'une coque posée (`provenanceDesNavires`), ou à bord d'un véhicule sans ponts (`vehiculeDeBord`), reçoit le couvert de la coque (`couvertDuPoste`),
     // le plus protecteur avec celui du terrain et celui de sa station (`stationTenue`). Une cible au statut `sansCouvertDeStructure` perd le couvert de Structure
-    // (arêtes et coque), une cible inanimée celui de la coque. MDG 12 l.364 ; MSRC 12 l.85 ; AA 10 l.23 ; MSRC 12 l.111.
+    // (arêtes et coque), une cible inanimée celui de la coque. MDG 12 l.366 ; MSRC 12 l.85 ; AA 10 l.23 ; MSRC 12 l.111.
     const exposee = sansCouvertDeStructure(target, cat);
     const abord = vehiculeDeBord(battle.combatants, target, cat);
     const servi = crewPosteOf(target.id, battle.combatants);
@@ -5560,7 +5560,7 @@ function appliquerLaTouche(
   const { compte, lieu, coupCritique } = coupCompte;
   const { relance, blessures } = compte;
   if (res.hit && (blessures || compte.critiques.length || compte.mortSubite || coupCritique || plaieSurDegats(target, lieu, res))) {
-    // LDB 13 l.161, l.183 ; LDB 18 l.53, l.55 ; AA 07 l.25 ; AA 10 l.105, l.114 ; MDG 13 l.656 ; MDG 12 l.232.
+    // LDB 13 l.161, l.183 ; LDB 18 l.53, l.55 ; AA 07 l.25 ; AA 10 l.105, l.114 ; MDG 13 l.656 ; MDG 12 l.234.
     if (relance) res.location = lieu;
     res.woundsLost = blessures;
     const { lancerDuTableau, infligees } = encaisserLeCoup({
@@ -6632,7 +6632,7 @@ function usureDeLOups(c: Combatant, weapon: Weapon, r: OupsResolved, des: Map<st
 }
 
 /** Les combattants que l'Oups `r` de `c` expose : les alliés à portée d'un `hitAlly` (LDB 14 l.30), l'équipage d'une
- *  arme d'équipe hors porteur pour un Incident de tir (MDG 12 l.464) ; aucun pour un autre Oups. Lu par l'application
+ *  arme d'équipe hors porteur pour un Incident de tir (MDG 12 l.466) ; aucun pour un autre Oups. Lu par l'application
  *  (`applyOups`) et la prévision (`faitsPrevusDeLOups`). */
 function exposesDeLOups(s: Jeu, c: Combatant, weapon: Weapon, r: OupsResolved, cat: Catalogue): Combatant[] {
   if (r.kind === 'hitAlly') return alliesAtRange(objetDuNarratif(s.campaignNarratif, cat), s.scene, s.battle, c, weapon, cat);
@@ -6689,7 +6689,7 @@ const genreDeLaDemande = ({ cle, lecture }: DemandeDeCasse): keyof typeof GENRE_
 
 /** Ce que l'Oups `r` de `c` fait sans dé, à lui et à ses `exposes` (`exposesDeLOups`) : la Blessure qu'il s'inflige
  *  (LDB 14 l.24) ; Sonné faute d'allié à portée (LDB 14 l.30) ; les Blessures de son Incident de tir au Bras principal
- *  (LDB 14 l.34 ; LDB 13 l.159), puis celles de chaque servant exposé (MDG 12 l.464). Partagé par l'application
+ *  (LDB 14 l.34 ; LDB 13 l.159), puis celles de chaque servant exposé (MDG 12 l.466). Partagé par l'application
  *  (`applyOups`) et la prévision (`faitsPrevusDeLOups`). */
 function oupsSansDe(c: Combatant, weapon: Weapon, r: OupsResolved, exposes: readonly Combatant[], cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>): Applique {
   const a: Applique = [];
@@ -6717,7 +6717,7 @@ function oupsSansDe(c: Combatant, weapon: Weapon, r: OupsResolved, exposes: read
 const jetDeLOups = (r: OupsResolved, numeroDeLocalisation?: number | null): JetPourToucher => ({ roll: jetDuTest(r), critical: false, numeroDeLocalisation });
 
 /** Une touche qu'inflige l'Oups de `c` à `cible` : son coup, rattaché à la rangée, puis ce que ses Blessures font, par
- *  `perdre`. LDB 14 l.30, l.34 ; MDG 12 l.464 ; AA 10 l.264 */
+ *  `perdre`. LDB 14 l.30, l.34 ; MDG 12 l.466 ; AA 10 l.264 */
 function toucherDeLOups(
   c: Combatant, weapon: Weapon, cible: Combatant, lieu: HitLocation, degats: number, jet: JetPourToucher, cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
 ): Applique {
@@ -7569,7 +7569,7 @@ export function fermerLaSerieSubie(get: Get, set: SetFn): void {
   jouerLesClotures(get, set, serie.apresSuite ?? []);
 }
 
-/** Ce que dépense la pièce de `tir`, que son tireur sert (`changerDePiece`). MDG 14 l.128 ; MDG 12 l.410-424 */
+/** Ce que dépense la pièce de `tir`, que son tireur sert (`changerDePiece`). MDG 14 l.128 ; MDG 12 l.412-426 */
 function depenserLeTirDeBordee(get: Get, set: SetFn, passe: LaissezPasser, battle: BattleState, targetId: string, tir: TirsDeBordee['tirs'][number]): DepenseDuTir {
   const tireur = inBattleId(battle, tir.tireurId);
   const cible = inBattleId(battle, targetId);
@@ -14582,7 +14582,7 @@ export function payerLesActions(get: Get, set: SetFn, aPayer: readonly string[],
 }
 
 /** L'étape du Test de la recharge de `arme` par `porteur` (`armeDeLaRecharge`), tentée par le porteur et l'équipage de la
- *  pièce qui a encore son Action, un seul aidant adjacent au jeteur. LDB 62 l.335 ; MDG 12 l.448-462 ; LDB 12 l.187-200 */
+ *  pièce qui a encore son Action, un seul aidant adjacent au jeteur. LDB 62 l.335 ; MDG 12 l.450-464 ; LDB 12 l.187-200 */
 function etapeDeRecharge(get: Get, porteur: Combatant, arme: Weapon, { chargee, piece, present }: ReturnType<typeof armeDeLaRecharge>, indice: number): BuiltCascadeStep | undefined {
   const s = get();
   const cat = s.catalogue;
@@ -14627,7 +14627,7 @@ export function ouvrirLaRecharge(get: Get, set: SetFn, porteur: Combatant, arme:
 /** La recharge de `arme` par `porteur` portée à `avance` : l'arme chargée (`loadWeapon`) ou son cumul
  *  écrit (`setReloadProgress`), l'Action de chacun de `payeurs` (`payerLesActions`) et l'équipage sans tour propre de la
  *  pièce engagé sur sa coque (`crewActed`) ; rend l'entrée `etendu` de la recharge et les faits du paiement.
- *  MDG 12 l.442-458 ; MDG 14 l.39, l.53 */
+ *  MDG 12 l.444-460 ; MDG 14 l.39, l.53 */
 function finirLaRecharge(
   get: Get, set: SetFn, porteur: Combatant, arme: Weapon,
   avance: { cumul: number; indice: number; chargee: boolean; unite?: 'actions' }, payeurs: readonly string[], source: EffectSource | undefined,
@@ -14658,7 +14658,7 @@ function rechargerSansTest(get: Get, set: SetFn, porteur: Combatant, arme: Weapo
 
 /** Applique la recharge jetée `step` : cumul du Test étendu (`progresDeRecharge`), Avantage d'Évaluer du jeteur, et
  *  l'Action du porteur et des participants, l'aidant exempté hors `recharge-aidant-depense-son-action`
- *  (`finirLaRecharge`). LDB 62 l.335 ; LDB 13 l.106 (arbitrage #3595) ; AA 13 l.9, l.90 ; MDG 12 l.462 */
+ *  (`finirLaRecharge`). LDB 62 l.335 ; LDB 13 l.106 (arbitrage #3595) ; AA 13 l.9, l.90 ; MDG 12 l.464 */
 function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const battle = garanti(get().battle, step.id, 'combat de la recharge');

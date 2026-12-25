@@ -1,7 +1,7 @@
 /**
  * PESER ET SIÉGER DANS UNE VILLE (MyEdO/game#7769, MyEdO/game#7791) : un héros gagne une voix par le Charme, l'Intimidation, un
  * pot-de-vin ou un mensonge, ou plusieurs d'un discours ; il brigue un siège de son conseil, y vote et y propose une affaire ; il perd son siège quand il meurt, quitte la partie, ou que la rue se soulève. Le seigneur du
- * lieu, s'il est de la partie, tranche seul. EERC 100 l.63 ; LDB 09 l.91-93, l.541 ; CRB 028 l.36-38 ; EERC 102 l.17 ; EDO 10 l.27-34 ; MSR 04 l.323
+ * lieu, s'il est de la partie, tranche seul. EERC 100 l.63 ; LDB 09 l.91-93, l.541 ; CRB 028 l.36-38 ; EERC 102 l.17 ; EDO 10 l.27-34 ; MSR 04 l.327
  */
 import type { EtatDeVille } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -75,7 +75,7 @@ const VALEURS_D_UN_NOTABLE = { caracteristique: 35, competence: 45 } as const;
 /** Les tentatives au bout desquelles une voix est hostile, et n'écoute plus. Valeur maison. EERC 100 l.63 */
 export const TENTATIVES_AVANT_L_HOSTILITE = 4;
 /** Le délai de l'élection d'un siège et celui entre deux propositions d'un même élu, en jours. Valeurs maison.
- *  EDO 10 l.27 ; MSR 04 l.323 */
+ *  EDO 10 l.27 ; MSR 04 l.327 */
 const DELAI_D_UNE_ELECTION = 16;
 const DELAI_ENTRE_PROPOSITIONS = 32;
 /** L'humeur des habitants au-dessous de laquelle un élu de la partie remet son siège en jeu. Valeur maison. EERC 108 l.17-23 */
@@ -155,11 +155,11 @@ export function refusDeVoter(s: VilleEnJeu, id: IdDeCompagnie, herosId: string, 
   return siege === undefined || d.candidat === herosId ? { motif: 'sansVoixAuConseil' } : null;
 }
 
-/** Les places du siège `siege` que des héros peuvent encore prendre : il se pourvoit par un choix, et vote. PUR. MSR 04 l.323 */
+/** Les places du siège `siege` que des héros peuvent encore prendre : il se pourvoit par un choix, et vote. PUR. MSR 04 l.327 */
 export const placesLibres = (s: VilleEnJeu, lieu: IdDeLieu, siege: Siege): number =>
   (siege.sansVote || siege.pourvu === 'fonction' || siege.pourvu === undefined ? 0 : (siege.poids ?? 1) - siegesTenus(s, lieu, siege.id).length);
 
-/** Ce qui refuse au héros `herosId` de briguer le siège `siege` ; `null` : l'élection s'ouvre. PUR. MSR 04 l.323 ; EDO 10 l.27-31 */
+/** Ce qui refuse au héros `herosId` de briguer le siège `siege` ; `null` : l'élection s'ouvre. PUR. MSR 04 l.327 ; EDO 10 l.27-31 */
 export function refusDeBriguer(s: VilleEnJeu, id: IdDeCompagnie, herosId: string, siege: string): RaisonDuRefus | null {
   const la = auConseil(s, id, herosId);
   if ('refus' in la) return la.refus;

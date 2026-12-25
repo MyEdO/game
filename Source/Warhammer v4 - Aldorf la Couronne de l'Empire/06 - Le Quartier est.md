@@ -606,6 +606,8 @@ Le bâtiment principal est une ancienne caserne, réquisitionnée comme zone de 
 
 La directrice actuelle du sanatorium est la Mère Berga Hirkeit, une figure distante qu'on voit rarement hors de l'enceinte du bâtiment. Herr Doktor Kahler est son bras droit : c'est un médecin séculaire qui a des liens avec l'université. Il semblerait qu'ils soient mariés.
 
+### REMÈDE MIRACLE EN CAGE
+
 - Hirkeit et Kahler ont un remède miracle. En extrayant des tissus vivants d'un Jumeau maléfique en pleine transformation, ils peuvent guérir le patient imité par la créature. Ils avaient deux Jumeaux maléfiques enfermés au sous-sol, mais l'un d'eux vient de s'échapper. Les guérisseurs savent qu'il est dangereux de jouer avec des créatures du Chaos. S'ils veulent garder les Répurgateurs à distance, ils doivent retrouver la créature le plus vite possible.
 
 # **La Pomme de bronze**

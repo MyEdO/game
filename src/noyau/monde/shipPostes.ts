@@ -1,5 +1,5 @@
 /**
- * POSTES D'ARTILLERIE d'un navire, leur placement et leur répartition (MDG 12 l.356-364, l.428-435), et la
+ * POSTES D'ARTILLERIE d'un navire, leur placement et leur répartition (MDG 12 l.358-366, l.430-437), et la
  * translation de la formation à bord (`translaterFormation`, #6523), et la recharge d'une arme, pièce servie comprise
  * (`rechargeDuTour`, `armeDeLaRecharge`, `dechargerApresUsage`). Le côté de montage est un `FireArc` (`fireArc.ts`).
  */
@@ -64,7 +64,7 @@ export interface PlacementPenalty {
 }
 
 /**
- * Pénalité de PLACEMENT des pièces (MDG 12 l.432-433 / VO l.315-317). Si le poids (Enc) des pièces sur
+ * Pénalité de PLACEMENT des pièces (MDG 12 l.434-435 / VO l.315-317). Si le poids (Enc) des pièces sur
  * UN seul « facing » (proue/poupe/bâbord/tribord) dépasse 25 % de la Contenance → −1 M / −1 Man / −1 DR aux
  * Tests de Navigation ; >50 % → −2. Seuil STRICT ; la pénalité est le PIRE palier atteint par un seul bord
  * (non cumulatif entre les bords). PUR — `capacity` = `ship.capacity` (Contenance, déjà en donnée). */
@@ -499,7 +499,7 @@ export function objetsUtilisables(c: Combatant, combatants: Combatant[]): ItemIn
 
 /** L'arme que recharge `porteur` : `arme` fusionnée avec la munition que la recharge charge (`selectedAmmo`), la pièce
  *  qu'elle est (`mannedPoste`) et l'effectif de `combatants` qui la sert (`servingCrewPresent`). Lue par l'étape du Test,
- *  le geste sans Test et `dechargerApresUsage`. LDB 62 l.335 ; AA 08 l.497 ; MDG 12 l.448-460 */
+ *  le geste sans Test et `dechargerApresUsage`. LDB 62 l.335 ; AA 08 l.497 ; MDG 12 l.450-462 */
 export function armeDeLaRecharge(
   resolveTrapping: TrappingResolver, porteur: Combatant, arme: Weapon, combatants: Combatant[] | undefined, cat: Catalogue,
 ): { chargee: Weapon; piece: ShipPoste | undefined; present: number | undefined } {

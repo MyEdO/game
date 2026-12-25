@@ -42,7 +42,7 @@ describe('acheterLeSort', () => {
     // Prémisse CONTRÔLÉE (indépendante du BFM réel du pré-tiré, #421 — les pré-tirés suivent
     // les règles de création, leur quota de sorts mineurs varie avec leur seed) : BFM 2,
     // et 2 sorts mineurs déjà connus (Fléchette, Choc) = ses BFM inclus au Talent. Le suivant est
-    // PAYANT : « Jusqu'à BFM ×1 » (bande inclusive) = 50 PX (LDB 10 l.718).
+    // PAYANT : « Jusqu'à BFM ×1 » (bande inclusive) = 50 PX (LDB 10 l.719).
     w.spells = ['flechette', 'choc'];
     w.characteristics['force-mentale'] = 25;
     w.xp = 60;
@@ -88,7 +88,7 @@ describe('acheterLeSort', () => {
     expect(etat()).toEqual([0, prieres.slice(0, 7)]);
   });
 
-  it('Magie du Chaos : le Sort de la prise est inclus, le suivant coûte 100 PX et une prise de plus, +1 Corruption chacun (LDB 10 l.704-708)', () => {
+  it('Magie du Chaos : le Sort de la prise est inclus, le suivant coûte 100 PX et une prise de plus, +1 Corruption chacun (LDB 10 l.705-709)', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 });
     w.xp = 200;
@@ -103,7 +103,7 @@ describe('acheterLeSort', () => {
     expect([after.xp, prises(), after.corruption]).toEqual([100, 2, 2]);
   });
 
-  it('Magie du Chaos : Maxi = les Sorts du Domaine choisi (LDB 10 l.704)', () => {
+  it('Magie du Chaos : Maxi = les Sorts du Domaine choisi (LDB 10 l.705)', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     const cat = banc.getState().catalogue;
     expect(talentMaxById(w, 'magie-du-chaos', 'tzeentch', cat)).toBe(entreeDe('gods', 'tzeentch', cat)!.chaosSpells!.length);

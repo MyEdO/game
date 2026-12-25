@@ -758,7 +758,7 @@ export function charRollPairs(d: CreatorDraft): [number, number][] {
   return CHAR_KEYS.map((_k, i) => [d.charFaces[2 * i]!, d.charFaces[2 * i + 1]!]);
 }
 /** Le jet `paire` lu par la Caractéristique de base d'espèce `base` sous la procédure du brouillon (`variationDEspece`,
- *  ses d10 dans l'ordre de la paire) : le résultat de dé qu'elle en lit et la part fixe qui s'y ajoute. LDB 77 l.108 ;
+ *  ses d10 dans l'ordre de la paire) : le résultat de dé qu'elle en lit et la part fixe qui s'y ajoute. LDB 77 l.109 ;
  *  CRB 102 l.19 */
 export function jetLu(d: CreatorDraft, base: number, paire: readonly [number, number]): TirageDeCaracteristique {
   const { des, fixe } = variationDEspece(base, d.procedure);
@@ -767,7 +767,7 @@ export function jetLu(d: CreatorDraft, base: number, paire: readonly [number, nu
 /** Caractéristiques AVANT Augmentations gratuites et talents (base d'espèce incluse). Un jet, gardé ou réassigné, se
  *  lit sous la procédure du brouillon (`jetLu`). Une Caractéristique inexistante vaut 0 sans jet ni Point, son jet
  *  réassigné écarté ; un total négatif est ramené à 0 sous la règle `creation-plancher-des-caracteristiques`.
- *  LDB 05 l.337-341 ; LDB 77 l.108 ; CRB 014 l.5, l.15, l.17 ; CRB 102 l.19 */
+ *  LDB 05 l.337-341 ; LDB 77 l.109 ; CRB 014 l.5, l.15, l.17 ; CRB 102 l.19 */
 export function draftChars(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): Characteristics {
   const sp = draftSpecies(d, cat);
   const paires = charRollPairs(d);
@@ -1080,7 +1080,7 @@ export function withSpeciesSkillSpec(d: CreatorDraft, ref: RefASpecialisation, s
 export const attendSaSpec = (r: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean => r.spec == null && estSpecialisable('skill', r.id, cat);
 
 /** Les listes de sorts et de Prières où le brouillon choisit, une par Talent qui en donne au choix (`choixDeSorts`), sur le
- *  probe aux Augmentations gratuites et aux Talents résolus. LDB 10 l.625, l.714 ; ADE3 53 l.13 */
+ *  probe aux Augmentations gratuites et aux Talents résolus. LDB 10 l.625, l.715 ; ADE3 53 l.13 */
 export const choixDeSortsDuBrouillon = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): ChoixDeSorts[] =>
   choixDeSorts(probeHero(d, true, true, cat), d.sortsChoisis, cat);
 

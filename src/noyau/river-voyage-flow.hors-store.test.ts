@@ -592,7 +592,7 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     expect(cur.result ?? null).toBeNull();
   });
 
-  // MSRC 07 l.11-17 ; MDG 12 l.87, l.89
+  // MSRC 07 l.11-17 ; MDG 12 l.89, l.91
   it.each([
     ['barge-fluviale', { id: 'voile', spec: 'chaland' }, 48],
     ['barque-fluviale', { id: 'ramer' }, 24],
@@ -1110,7 +1110,7 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
     expect(nav.candidats?.map((c) => [c.id, c.eligibles.map((a) => a.id)])).toEqual([['r-otto', ['r-gunnar']]]);
   });
 
-  // MSRC 12 l.255 ; MDG 12 l.311
+  // MSRC 12 l.255 ; MDG 12 l.313
   it('à la vapeur, le vent ne pèse sur rien : ni pourcentage, ni dérive, ni Test qu’il impose ; la barre est à l’Ingénieur', () => {
     const VAPEUR = [{ id: 'propulsion-a-vapeur' as const }];
     const journee = (upgrades: typeof VAPEUR | undefined, windForce: string, windDir: string) => {

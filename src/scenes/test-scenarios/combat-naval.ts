@@ -31,7 +31,7 @@ function makeNavalParty(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   for (const id of GUNNERS) {
     const g = party.find((h) => h.id === id);
     if (!g) continue;
-    // Valeur d'adaptation (#6968) : la Spé du servant, sans Augmentation. MDG 12 l.442
+    // Valeur d'adaptation (#6968) : la Spé du servant, sans Augmentation. MDG 12 l.444
     if (!g.skills.some((k) => k.id === 'projectiles' && k.spec === 'poudre-noire'))
       g.skills = [...g.skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }];
     // Chargé d'emblée → tir dès le 1er Round. L'état de charge vit sur CHAQUE arme (arbitrage 2026-08-16).
@@ -67,7 +67,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
     'la voie d’eau ou y mettre le feu. Le reste, apprêtez les grappins, on aborde ! » Sur le pont adverse, les ' +
     'pirates restent exposés au feu et à l’abordage.' },
   entities: [
-    // Amélioration d'INSTANCE « Blindage (fer) » (MDG 12 l.236) → +2 PA de coque.
+    // Amélioration d'INSTANCE « Blindage (fer) » (MDG 12 l.238) → +2 PA de coque.
     { id: COGUE, kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 13, y: 6 }, label: 'Cogue pirate', upgrades: [{ id: 'blindage-fer' }], crewIds: [...EQUIPAGE] },
     // Cap NORD : la cogue, plein EST, tombe dans l'arc de la bordée TRIBORD ; virer le cap l'en sort.
     { id: 'barge-du-groupe', kind: 'personnage', vehicule: { id: 'bateau-de-patrouille' }, pos: { x: 3, y: 6 }, facing: 'N', label: 'Barge des aventuriers',

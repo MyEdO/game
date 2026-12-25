@@ -554,7 +554,7 @@ const cargaisonsRefusees = (data: DonneesDeSave, cat: Catalogue): boolean =>
   [data.vessel?.cargo, ...(data.possessions ?? []).map((p) => p.cargo)].some((lots) => lots !== undefined && !lotsAdmis(lots, cat));
 
 /** Une pièce du navire de campagne de `data` est-elle d'un engin, ou son coffre d'une munition, que le catalogue ne porte
- *  pas, ou en quantité qui n'est pas un entier positif ? MDG 12 l.410-424 */
+ *  pas, ou en quantité qui n'est pas un entier positif ? MDG 12 l.412-426 */
 const piecesRefusees = ({ vessel }: DonneesDeSave, cat: Catalogue): boolean => (vessel?.pieces ?? []).some(({ item, ammo }) =>
   !entreeDe('siegeEngines', item.trappingId, cat) || (ammo ?? []).some((m) => !entreeDe('trappings', m.trappingId, cat) || !z.int().positive().safeParse(m.qty).success));
 

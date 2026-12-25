@@ -19,7 +19,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * LA RECHARGE D'UNE PIÈCE, TEST DE GROUPE (C4 de #6586) : le servant qui recharge et l'équipage de la pièce qui a encore
- * son Action en sont les candidats ; un seul membre de l'équipage peut l'aider (MDG 12 l.462) ; le plus fort des
+ * son Action en sont les candidats ; un seul membre de l'équipage peut l'aider (MDG 12 l.464) ; le plus fort des
  * participants jette (LDB 12 l.189) ; chaque participant dépense son Action, l'actif aussi quand il est écarté
  * (LDB 13 l.23, l.106 ; arbitrage du 2026-12-09 au ticket #6561).
  */
@@ -57,7 +57,7 @@ const retenir = (...ids: string[]) => retenirLesParticipants(banc.getState, ids)
 const candidats = () => (etapeCourante(banc.getState).candidats ?? []).map((c) => c.id);
 const jeter = (de: number) => avanceEtapeCascade(banc.getState, () => de);
 
-describe('C4 — la recharge d’une pièce, un Test de groupe borné à un aidant (MDG 12 l.462 ; LDB 12 l.187-200)', () => {
+describe('C4 — la recharge d’une pièce, un Test de groupe borné à un aidant (MDG 12 l.464 ; LDB 12 l.187-200)', () => {
   it('le servant et l’équipage en sont les candidats ; un troisième participant est refusé par le plafond', () => {
     const poste = setup();
     ouvrir(poste);

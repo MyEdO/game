@@ -393,7 +393,7 @@ describe('le point de reprise — l’arrivée dans une autre scène d’une cam
   });
 });
 
-it('un engin, une munition ou un nombre inconnus aux pièces du navire refusent la save (MDG 12 l.410-424)', () => {
+it('un engin, une munition ou un nombre inconnus aux pièces du navire refusent la save (MDG 12 l.412-426)', () => {
   const lue = (trappingId: string, munition: object = {}) => {
     const vessel = { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() };
     const { item, ammo } = hydratePoste({ engin: { id: 'canon-moyen' }, ammo: { 'boulet-et-poudre': 3 } }, 'navire-1-canon-moyen-0');
