@@ -7718,6 +7718,28 @@ Le siège de Diesdorf (*L'Empire en Ruine — Compagnon*) fait décider un conse
 
 ## AA, EER et EERC : affamer une place assiégée
 
+### Règle
+
+#### Affamer la place › Attendre ou donner l'assaut
+
+**L'assiégeant choisit : attendre ou donner l'assaut.** Aucun livre ne chiffre la durée d'un blocus, le MJ la fixe. (AA 04 l.318, AA 04 l.320)
+
+- **Attendre** que la ville ait faim ou se rende expose l'assiégeant à une armée de secours, qui le surprend en terrain découvert, et aux épidémies. (AA 04 l.318)
+- **Donner l'assaut** lui coûte presque toujours de lourdes pertes. (AA 04 l.320)
+
+#### Affamer la place › Faire durer les réserves
+
+**Compte les réserves de la ville en jours.** Des silos mal entretenus peuvent n'en laisser que deux. (EERC 103 l.29)
+
+**Quand elles baissent**, la ville peut vider les celliers des guildes, abattre les chevaux de trait ou racheter le bétail à ses propriétaires. (EERC 107 l.9, EERC 107 l.17, EERC 107 l.61)
+
+#### Affamer la place › Se rendre
+
+- **L'assiégeant envoie un héraut** poser ses conditions. Le conseil de la ville vote, et les Personnages peuvent en négocier de meilleures. (EERC 102 l.45)
+- **Les habitants** peuvent réclamer eux-mêmes la reddition. (EERC 103 l.7)
+
+### Preuves
+
 Aucun livre ne chiffre la durée d'un blocus. Ils disent ce que l'assiégeant risque à attendre, ce que l'assaut lui coûte, comment une ville vit sur ses réserves, et qu'elle peut traiter.
 
 **Attendre ou donner l'assaut** [AA 04 l.318-320] :
