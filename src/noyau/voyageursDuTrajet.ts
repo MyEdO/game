@@ -31,7 +31,7 @@ export const marcheursDe = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: Vo
 
 /** L'état des Étapes d'un trajet, porté par `travelPlan` hors tour et par son `TrajetDuTour` au tour. EDOC 08 l.9, l.90 ;
  *  EDOC 09 l.21 */
-export type EtatDEtape = Pick<NonNullable<Jeu['travelPlan']>, 'etapes' | 'etapesOuvertes' | 'postes' | 'stage' | 'extendedProgress' | 'diseasesAtStart' | 'vivresGates' | 'montureEnFuite'>;
+export type EtatDEtape = Pick<NonNullable<Jeu['travelPlan']>, 'etapes' | 'etapesOuvertes' | 'postes' | 'stage' | 'extendedProgress' | 'diseasesAtStart' | 'vivresGates' | 'etapeDesBetes' | 'montureEnFuite'>;
 
 /** Le trajet d'Étapes des voyageurs : l'état de ses Étapes, sa route (`routeId`) et sa longueur (`km`), celles du plan hors
  *  tour, dérivées de la route du `TrajetDuTour` au tour. */

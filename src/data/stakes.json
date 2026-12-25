@@ -1767,6 +1767,24 @@
     }
   },
   {
+    "id": "route-monture-forcee",
+    "type": "stakes",
+    "label": "Bête forcée malgré sa patte",
+    "cascade": "voyage",
+    "template": "Sur un jet de 8+, l'animal doit réussir un Test de **Résistance Intermédiaire (+0)** ou subir une Blessure Critique aux pattes.",
+    "form": "verbatim",
+    "rule": {
+      "id": "resistance",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 26,
+      "note": "EDOC 07 l.159"
+    },
+    "entryCategory": "incidentsMonture"
+  },
+  {
     "id": "route-incident-de-monte",
     "type": "stakes",
     "label": "Incident de monte",

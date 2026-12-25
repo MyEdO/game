@@ -174,6 +174,10 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     expect(porteuses((m) => m.preventsMount)).toEqual(['boiteux', 'patte-brisee']);       // l.159 / l.161
     expect(porteuses((m) => m.notHealedByCare)).toEqual(['patte-brisee']);
     expect(porteuses((m) => m.halfWalkPace)).toEqual(['boiteux']);                        // l.159
+    expect(porteuses((m) => m.preventsLoad)).toEqual(['boiteux']);                        // l.159
+    expect(porteuses((m) => m.etapeDePlus)).toEqual(['boiteux']);                         // l.159
+    expect(porteuses((m) => m.siForcee?.prix)).toEqual(['boiteux']);                      // l.159
+    expect(porteuses((m) => m.siForcee?.devient)).toEqual(['perte-d-un-fer']);            // l.167
     // Toute entrée de la table porte une suite (aucun incident muet), et les valeurs sont celles du RAW.
     expect(incidents.filter((e) => !e.mount)).toEqual([]);
     const sangle = incidents.find((e) => e.id === 'sangle-cassee')!.mount!;

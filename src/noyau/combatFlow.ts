@@ -16227,14 +16227,14 @@ export const TABLES = {
     reprendreFlowDeCombat: (get, set, c) => {
       const { label } = c;
       // Cible ou coque disparue : CE maillon est perdu et se DIT (applier `operationsDe`) ; les suivants jouent.
-      const cible = actorIn(get(), c.cibleId);
+      const cible = porteurParId(get(), c.cibleId);
       if (!cible) { journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(label) }, 'cible')], 'information'); return; }
       const opsCtx = ctxRepris(get, set, c.ctx);
       if (!opsCtx) { journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(label) }, 'navire')], 'information'); return; }
       runCombatFlow({ get, set, target: cible, caster: opsCtx.caster ?? cible, label, opsCtx, ...(c.freeAttack ? { freeAttack: c.freeAttack } : {}) }, c.flow);
     },
     cloreLeCritique: (get, set, c) => {
-      const cible = actorIn(get(), c.cibleId);
+      const cible = porteurParId(get(), c.cibleId);
       if (!cible) { journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(c.label) }, 'cible')], 'information'); return; }
       const log: EntreeDuJournal[] = [];
       finirLeCritique(get, set, cible, c, log);

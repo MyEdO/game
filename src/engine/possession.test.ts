@@ -133,12 +133,17 @@ describe('possessionRideable — EDOC 07 l.157-161 (Incidents de monte)', () => 
     expect(possessionRideable(bete({ destroyed: true }), cat)).toBe(false);
   });
 
+  it('bête Inconsciente : non montable (LDB 16 l.113)', () => {
+    expect(possessionRideable(bete({ corps: { conditions: [{ id: 'inconscient', value: 1 }] } }), cat)).toBe(false);
+    expect(possessionRideable(bete({ corps: { conditions: [{ id: 'extenue', value: 1 }] } }), cat)).toBe(true);
+  });
+
   it('un incident déclaré `preventsMount` rend la bête non montable', () => {
-    expect(possessionRideable(bete({ mountInjury: 'incident-bloquant' as never }), cat)).toBe(false);
+    expect(possessionRideable(bete({ mountInjuries: ['incident-benin', 'incident-bloquant'] as never[] }), cat)).toBe(false);
   });
 
   it('un incident sans `preventsMount` la laisse montable', () => {
-    expect(possessionRideable(bete({ mountInjury: 'incident-benin' as never }), cat)).toBe(true);
+    expect(possessionRideable(bete({ mountInjuries: ['incident-benin'] as never[] }), cat)).toBe(true);
   });
 
   it('un véhicule ne se « monte » pas (se conduit)', () => {

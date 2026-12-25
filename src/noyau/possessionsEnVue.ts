@@ -7,6 +7,7 @@ import { nomDe } from '../engine/nom';
 import { scoreDuMoral } from '../engine/crewMorale';
 import { rigDuNavire } from '../engine/shipBuild';
 import { ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc, type Possession } from '../engine/possession';
+import { sequellesDeLaBete } from '../engine/travelTables';
 import { itemLabel } from '../engine/items';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { resolveQualities } from '../engine/qualities/dispatch';
@@ -138,6 +139,8 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
       : emplacement === 'au-lieu' ? faire('recupererLaPossession', { kind: 'reprendre' }) : faire('remiserLaPossession', { kind: 'laisser' }),
     selle: p?.nature !== 'bete' ? null : refusGestePossession(s, uid, { kind: 'descendre' }) === null
       ? faire('quitterLaSelle', { kind: 'descendre' }) : faire('monterLaBete', { kind: 'monter' }),
+    forcage: p?.nature !== 'bete' || !sequellesDeLaBete(p, cat).some((i) => i.mount?.siForcee) ? null : p.forcage?.ordre
+      ? faire('menagerLaBete', { kind: 'menager' }) : faire('forcerLaBete', { kind: 'forcer' }),
     embarquer: embarquer && { refus: embarquer.refus, choix: embarquer.cibles.map((x) => ({
       nom: possessionLabel(x, cat), ...faire('embarquer', { kind: 'embarquer', hostUid: x.uid }), ...ouvert(x),
     })) },

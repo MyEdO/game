@@ -156,7 +156,7 @@ describe('les bandes de la table des suites (AA 09 l.15)', () => {
     const b = banc([monture('mule', 'h1')]);
     nuit(b);
     nuit(b, RIEN);
-    expect([maladiesDeLaBete(b, 'mule'), possession(b, 'mule').mountInjury, possession(b, 'mule').destroyed]).toEqual([[], undefined, undefined]);
+    expect([maladiesDeLaBete(b, 'mule'), possession(b, 'mule').mountInjuries, possession(b, 'mule').destroyed]).toEqual([[], undefined, undefined]);
   });
 
   it.each([
@@ -175,14 +175,14 @@ describe('les bandes de la table des suites (AA 09 l.15)', () => {
   });
 
   it.each([
-    ['monture sans séquelle', monture('mule', 'h1'), 'perte-d-un-fer'],
+    ['monture sans séquelle', monture('mule', 'h1'), ['perte-d-un-fer']],
     ['bête sans profil de monture', beteDeStatbloc('mule', 'h1'), undefined],
-    ['monture déjà blessée', monture('mule', 'h1', { mountInjury: 'boiteux' }), 'boiteux'],
+    ['monture déjà blessée', monture('mule', 'h1', { mountInjuries: ['boiteux'] }), ['boiteux', 'perte-d-un-fer']],
   ] as const)('fer perdu, %s', (_cas, bete, sequelle) => {
     const b = banc([bete]);
     nuit(b);
     nuit(b, FER);
-    expect(possession(b, 'mule').mountInjury).toBe(sequelle);
+    expect(possession(b, 'mule').mountInjuries).toEqual(sequelle);
   });
 
   it('fuite : le propriétaire tente son Test sur la bête liée seule, et la perd sur un Échec (LDB 22 l.24)', () => {
