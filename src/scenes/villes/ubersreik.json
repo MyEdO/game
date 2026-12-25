@@ -865928,7 +865928,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -865961,7 +865961,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -865994,7 +865994,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -866027,7 +866027,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -866060,7 +866060,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -866093,7 +866093,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -866258,7 +866258,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -866291,7 +866291,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -866324,7 +866324,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -866489,7 +866489,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -866522,7 +866522,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -866555,7 +866555,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -866588,7 +866588,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -866621,7 +866621,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -866654,7 +866654,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -866687,7 +866687,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -866720,7 +866720,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -866753,7 +866753,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -866786,7 +866786,7 @@
      "batisseur": {
       "type": "cloture",
       "nature": "mur",
-      "h": 1.35,
+      "h": 0.9,
       "pierre": "#8d8172",
       "bois": "#7a5c40"
      },
@@ -868005,6 +868005,160 @@
      "kind": "prop",
      "decor": {
       "id": "etal-nappe"
+     }
+    },
+    {
+     "id": "marche-aux-bestiaux-tente-4",
+     "pos": {
+      "x": 88.5,
+      "y": -311.8
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "biaisDeg": 8
+    },
+    {
+     "id": "marche-aux-bestiaux-tente-5",
+     "pos": {
+      "x": 92.5,
+      "y": -312.2
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "biaisDeg": -10
+    },
+    {
+     "id": "marche-aux-bestiaux-tente-6",
+     "pos": {
+      "x": 103,
+      "y": -329.7
+     },
+     "facing": "N",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "biaisDeg": -5
+    },
+    {
+     "id": "marche-aux-bestiaux-charrette-chargee-3",
+     "pos": {
+      "x": 86.3,
+      "y": -315
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "charrette-chargee"
+     },
+     "biaisDeg": 40
+    },
+    {
+     "id": "marche-aux-bestiaux-charrette-3",
+     "pos": {
+      "x": 95.2,
+      "y": -315.7
+     },
+     "facing": "O",
+     "kind": "prop",
+     "decor": {
+      "id": "charrette"
+     },
+     "biaisDeg": 10
+    },
+    {
+     "id": "marche-aux-bestiaux-charrette-chargee-4",
+     "pos": {
+      "x": 84,
+      "y": -324.2
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "charrette-chargee"
+     },
+     "biaisDeg": -10
+    },
+    {
+     "id": "marche-aux-bestiaux-etal-marche-2",
+     "pos": {
+      "x": 88,
+      "y": -330
+     },
+     "facing": "N",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "biaisDeg": -4
+    },
+    {
+     "id": "marche-aux-bestiaux-etal-marche-3",
+     "pos": {
+      "x": 90.8,
+      "y": -330.3
+     },
+     "facing": "N",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "biaisDeg": -4
+    },
+    {
+     "id": "marche-aux-bestiaux-etal-marche-4",
+     "pos": {
+      "x": 93.6,
+      "y": -330.6
+     },
+     "facing": "N",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "biaisDeg": -4
+    },
+    {
+     "id": "marche-aux-bestiaux-etal-de-charcutier-2",
+     "pos": {
+      "x": 101,
+      "y": -318.7
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-de-charcutier"
+     }
+    },
+    {
+     "id": "marche-aux-bestiaux-tonneaux-pile-1",
+     "pos": {
+      "x": 89.5,
+      "y": -314.3
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "biaisDeg": 20
+    },
+    {
+     "id": "marche-aux-bestiaux-brasero-1",
+     "pos": {
+      "x": 90.5,
+      "y": -313.5
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "brasero"
      }
     },
     {
