@@ -2,6 +2,7 @@
  *  le parcours de la recette, joué au pilote, y arrive (`premierePartie`).
  *  MyEdO/game#6509, MyEdO/game#7188 */
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
+import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { COLONIE } from '../cote';
 import { cycle } from '../cycle';
 import { pilote, premierePartie } from '../pilote.testkit';
@@ -9,7 +10,7 @@ import { pilote, premierePartie } from '../pilote.testkit';
 /** La compagnie pille les pyramides, passe au marché de Swamp Town et rentre assez valide pour ouvrir l'interlude. */
 function expedition(o: PartieDeLHote): boolean {
   const { passer, choisir } = pilote(o);
-  for (const id of ['pyramides-des-lianes', 'entrerAuSite', 'fouille/', 'quitterLeSite', 'swamp-town', 'ouvrirLeMarche', COLONIE]) choisir(id);
+  for (const id of ['pyramides-des-lianes', NOM_DE_VERBE.entrerAuSite, 'fouille/', NOM_DE_VERBE.quitterLeSite, 'swamp-town', NOM_DE_VERBE.ouvrirLeMarche, COLONIE]) choisir(id);
   passer(() => !!o.partie.etat().interlude);
   return !!o.partie.etat().interlude;
 }
