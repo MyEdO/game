@@ -128,7 +128,6 @@ export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
 export { strandingPenalty } from '../engine/seaPerils';
 export {
-  effectiveTarget,
   libelleDuTeste,
   opposedAttackerLabel,
   stepDetail,

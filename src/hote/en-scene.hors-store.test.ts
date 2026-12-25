@@ -15,6 +15,8 @@ import { applyEffects, relireLesConditionsDEtat } from '../noyau/combatEffects';
 import { originesDuGroupe } from '../noyau/origines';
 import { porteursEnVue } from '../noyau/interactionsDExploration';
 import { departVers } from '../noyau/tourDeCampagne';
+import { jetsEnVue } from '../noyau/jetsEnVue';
+import type { CatalogueDeLaPartie } from '../noyau/machinerieDuNoyau';
 import { avecLaPosition } from '../noyau/compagnies';
 import { ecrireActeur } from '../noyau/monde/combatants';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -22,6 +24,7 @@ import { chebyshev } from '../engine/grid';
 import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { plateauEnVue } from './projection';
+import { composerLeJeu } from './catalogue';
 import { enScene } from './enScene';
 import type { Ambition, Origine } from '../data/schemas/defs-scenes/narratif';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
@@ -68,9 +71,9 @@ const ORIGINES = [
 ] as unknown as Origine[];
 
 /** Le groupe de `heros` au port, face à Ada ; la scène sans mur ni autre porteur. */
-function auPort(heros: readonly string[] = ['h1'], changer: (scene: Scene) => void = () => {}): Banc {
+function auPort(heros: readonly string[] = ['h1'], changer: (scene: Scene) => void = () => {}, etat: Partial<CatalogueDeLaPartie> = {}): Banc {
   resetSceneRegistry();
-  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4 } });
+  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4, ...etat } });
   const port = emptyScene('port', 8, 8);
   port.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 2, y: 2 } }, PERSONNE);
   port.dialogues = [DIALOGUE] as unknown as Scene['dialogues'];
@@ -179,6 +182,16 @@ describe('la conversation', () => {
     repondre(banc, 'payer');
     expect(toBrass(bourseOf(banc.getState().party[0]))).toBe(2400 - 24);
     expect(enScene(partie(banc))!.conversation!.replique).toBe('Encore vous.');
+  });
+
+  it.each(['4e', '5e'] as const)('annonce le seuil du dé qui tombera, sa Difficulté comptée (%s)', (coeur) => {
+    const facile = structuredClone(DIALOGUE);
+    Object.assign(facile.nodes[0].choices[1].flow!, { test: { skill: { id: 'charme' }, difficulty: 'accessible', label: 'Mentir' } });
+    const banc = enConversation(auPort(['h1'], (scene) => { scene.dialogues = [facile] as unknown as Scene['dialogues']; }, { catalogue: composerLeJeu({ regles: {}, coeur }) }));
+    const annonce = enScene(partie(banc))!.conversation!.reponses[1].marques[0].texte;
+    repondre(banc, 'mentir');
+    const [ligne] = jetsEnVue(banc.getState())[0].lignes;
+    expect(annonce).toContain(t('ecran.enScene.chances', { chances: ligne.genre === 'test' ? ligne.cible! : -1 }));
   });
 
   it('se reprend au nœud de la première reprise vraie', () => {

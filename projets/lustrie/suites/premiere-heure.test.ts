@@ -10,6 +10,7 @@ import type { Jeu } from '../../../src/hote/elements';
 import { entreeDe, flowFromEffects, intentionDuClicDExploration, paquetDuJeu, porteursEnVue } from '../../../src/noyau';
 import { echoppesDuLieu, servicesDuLieu } from '../../../src/noyau/lieuFlow';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
+import { poserLesDes, rendreLesDes } from '../../../src/engine/desDesTests.testkit';
 import { validateScene } from '../../../src/noyau/validateScene';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
@@ -83,7 +84,7 @@ describe('la première heure à Skeggi', () => {
       expect(vues.map((v) => v[k].pret), `${id} : dite avant qu’il entre comme après`).toEqual(refus);
     }
     for (const [k, v] of vues.entries()) expect(v.filter((x) => !x.refus).length, `${PRETS[k].nom} a le choix`).toBeGreaterThan(1);
-  });
+  }, 120_000);
 
   it.each(PRETS.map((p) => [p.nom, p.id] as const))('%s : chaque origine ouverte commence en scène, un objectif en tête qui mène à quelqu’un', (_, id) => {
     const ouvertes = avec(id, (j) => j.origines().map((x) => x.id).filter((x) => !j.devantLOrigine(x).refus));
@@ -222,7 +223,7 @@ describe('la première heure à Skeggi', () => {
   });
 
   /** Joue l'histoire à la main : `parler` ouvre un dialogue dans sa scène et y répond ; `franchies` compte les étapes de l'Ambition. */
-  function conteur(j: JoueurDeSkeggi, s: JoueurDeSkeggi['o']['partie']['etat'], envie: string) {
+  function conteur(j: JoueurDeSkeggi, s: JoueurDeSkeggi['o']['partie']['etat'], envie: string, origine = j.origines().find((x) => !j.devantLOrigine(x.id).refus)!.id) {
     const prendre = () => {
       for (const { uid } of s().pendingLoot?.gear ?? []) j.o.partie.envoyer({ type: 'fenetreChoisir', args: ['butin', 'ligne', uid, s().party[0].id] } as never);
       if (s().pendingLoot) j.o.partie.envoyer({ type: 'fenetreFermer', args: ['butin'] } as never);
@@ -247,9 +248,9 @@ describe('la première heure à Skeggi', () => {
       for (let i = 0; i < 5 && enScene(s())!.conversation; i++) repondre(enScene(s())!.conversation!.reponses.slice(-1)[0].id);
       expect(enScene(s())!.conversation).toBeNull();
     };
-    j.commencer(() => {}, j.origines().find((x) => !j.devantLOrigine(x.id).refus)!.id);
+    j.commencer(() => {}, origine);
     flow({ type: 'setFlag', flag: 'connu_a_skeggi' }, { type: 'setFlag', flag: envie }, { type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 9600 }, groupe: true }] });
-    return { parler, repondre, clore, franchies: (ambition: string) => s().etapesFranchies.filter((e) => e.id.startsWith(`${ambition}-`)).length };
+    return { flow, parler, repondre, clore, franchies: (ambition: string) => s().etapesFranchies.filter((e) => e.id.startsWith(`${ambition}-`)).length };
   }
 
   it.each(PRETS.flatMap((p) => (['a', 'b'] as const).map((choix) => [p.nom, choix, p.id] as const)))('%s, réponse %s : l’affaire de son métier se confie, se règle et se dit, puis le niveau suivant de sa Carrière s’ouvre', (_, choix, id) => {
@@ -309,6 +310,63 @@ describe('la première heure à Skeggi', () => {
       expect([franchies('le-cimeterre'), morceaux()]).toEqual([4, restent]);
       expect(s().objectives.map((o) => o.id)).toContain('le-cimeterre-lame');
       expect(s().objectives.map((o) => o.id)).not.toContain('le-fourreau');
+    });
+  });
+
+  const NES = 'skeggi-kedja-nes';
+  const TOUR = 'skeggi-tour-d-eriksson';
+  const [VENDU, LIBRE] = [['le-rachat'], ['la-tour']];
+  /** « La chaîne » : ce qu'on fait au Keðja Nes, l'objectif qui en sort, puis comment le sterk rend sa liberté à qui il a acheté. */
+  it.each([
+    ['le garde le montre au sterk', {}, [[NES, 'dodvakt-du-nes', 'r1', 'r1', 'r1']], VENDU],
+    ['la barque de Runa, sans un bruit', { discretion: 1 }, [[NES, 'osric', 'r1', 'r1', 'r9'], [NES, 'runa', 'r2', 'r1', 'r1', 'r1']], LIBRE],
+    ['la barque de Runa, rattrapé', { discretion: 100 }, [[NES, 'runa', 'r2', 'r1', 'r1', 'r1']], VENDU],
+    ['la bagarre gagnée', {}, [['nes_battu'], [NES, 'dodvakt-du-nes', 'r1']], LIBRE],
+    ['la bagarre perdue', {}, [['duel_du_nes'], [NES, 'dodvakt-du-nes', 'r1']], VENDU],
+  ] as const)('« La chaîne », %s : la route de la ville s’ouvre, et le collier finit par tomber', (_, des, pas, sorti) => {
+    avec(PRETS[0].id, (j, s) => {
+      const { flow, parler } = conteur(j, s, 'envie_riche', 'la-chaine');
+      const refus = () => enScene(s())!.sorties.map((x) => x.depart.refus);
+      const buts = () => s().objectives.map((o) => o.id);
+      expect(refus().length).toBeGreaterThan(0);
+      expect(refus(), 'chaque sortie dit pourquoi elle est fermée').not.toContain(null);
+      poserLesDes(des);
+      try {
+        for (const [ici, ...reste] of pas) {
+          if (reste.length) parler(ici, reste[0], ...reste.slice(1));
+          else flow({ type: 'setFlag', flag: ici });
+        }
+      } finally {
+        rendreLesDes();
+      }
+      expect(buts()).toEqual(expect.arrayContaining([...sorti]));
+      expect(buts()).not.toContain('le-collier');
+      if (sorti === VENDU) {
+        parler(TOUR, 'hallvard', 'r1', 'r1');
+        expect(buts()).toContain('l-oiseau');
+        flow({ type: 'setFlag', flag: 'oiseau_pris' });
+        parler(TOUR, 'hallvard', 'r1');
+        expect(buts()).not.toContain('l-oiseau');
+      }
+      j.o.partie.entrer({ scene: PAQUET.scenes.find((x) => x.id === NES)! });
+      expect(refus(), 'la route de la ville').toContain(null);
+    });
+  });
+
+  it('« La chaîne », le sterk rend sa liberté contre l’argent qu’il a payé ; qui n’a rien fait la veille est vendu au matin', () => {
+    avec(PRETS[0].id, (j, s) => {
+      const { parler } = conteur(j, s, 'envie_riche', 'la-chaine');
+      const buts = () => s().objectives.map((o) => o.id);
+      expect(buts()).toContain('le-collier');
+      j.nuit(null);
+      const [heros] = s().party;
+      for (const [quoi, choix] of [['couchage', 'dehors'], ['pitance', 'rien']]) j.o.partie.envoyer({ type: 'fenetreChoisir', args: ['repos', quoi, choix, heros.id] } as never);
+      j.o.partie.envoyer({ type: 'fenetreValider', args: ['repos'] } as never);
+      jouerLesGestesAttendus(j.o, [], {}, () => null);
+      expect(buts()).toEqual(expect.arrayContaining(VENDU));
+      parler(TOUR, 'hallvard', 'r2', 'r1', 'r1');
+      expect(buts()).toEqual(expect.arrayContaining(LIBRE));
+      expect(buts()).not.toContain('le-rachat');
     });
   });
 

@@ -16,7 +16,6 @@ import {
   departVers,
   detenusDuGroupe,
   effetsDeLAppel,
-  effectiveTarget,
   effectifDeLaCompagnie,
   employeurDuGroupe,
   enVille,
@@ -35,10 +34,10 @@ import {
   MINUTES_PER_DAY,
   nomEnVue,
   objectifsDeLaPartie,
-  peutTenter,
   pnjDeSceneEnVue,
   porteursEnVue,
   poursuitesEnVue,
+  previsualiserLeTest,
   siteDuLieuEnVue,
   siteEnVue,
   sortiesDeLaScene,
@@ -133,16 +132,16 @@ export function precisionsDuDepart(d: Pick<DepartEnScene, 'jours' | 'prix' | 'su
 
 /** Les chances du plus apte des héros debout au Test `test`, en pour cent ; `null` quand nul Test ne s'annonce, que
  *  l'interlocuteur le jette ou que nul héros ne peut le tenter. */
-function chancesDe(s: Partie, test: TestAnnonce | undefined, cat: Catalogue): number | null {
+function chancesDe(s: Partie, test: TestAnnonce | undefined): number | null {
   if (!test || test.interlocuteur) return null;
   if (test.chances !== undefined) return test.chances;
-  const chances = membresDebout(s, s.compagnieDuGroupe).filter((h) => peutTenter(h, test, cat)).map((h) => effectiveTarget(h, test, test.difficulty, undefined, cat).target);
-  return chances.length ? Math.max(...chances) : null;
+  const chances = membresDebout(s, s.compagnieDuGroupe).flatMap((h) => previsualiserLeTest(s, [h.id], { test })?.chances ?? []);
+  return chances.length ? Math.round(Math.max(...chances) * 100) : null;
 }
 
 /** Le prix et le Test d'une réponse, à sa droite. */
-function marquesDuCout(s: Partie, { prix, test }: Pick<GesteDuService, 'prix' | 'test'>, cat: Catalogue): MarqueDeReponse[] {
-  const chances = chancesDe(s, test, cat);
+function marquesDuCout(s: Partie, { prix, test }: Pick<GesteDuService, 'prix' | 'test'>): MarqueDeReponse[] {
+  const chances = chancesDe(s, test);
   return [
     ...(prix ? [{ genre: 'prix' as const, texte: formatMoney(prix) }] : []),
     ...(test ? [{ genre: 'test' as const, texte: [testSkillLabel(test), chances === null ? null : t('ecran.enScene.chances', { chances })].filter(Boolean).join(' ') }] : []),
@@ -155,7 +154,7 @@ function reponseEnScene(s: Partie, r: ReponseDuNoyau, cat: Catalogue): ReponseEn
     texte: r.label,
     marques: [
       ...(r.titre ? [{ genre: 'titre' as const, texte: r.titre }] : []),
-      ...marquesDuCout(s, r, cat),
+      ...marquesDuCout(s, r),
       ...(r.combat ? [{ genre: 'combat' as const, texte: t('ecran.enScene.combat') }] : []),
     ],
     note: r.note ?? null,
@@ -196,7 +195,7 @@ function reponsesDuService(s: Partie, g: GesteDuService, cat: Catalogue): Repons
   const reponse = (id: string, texte: string, geste: GesteDuService['geste'], reste: Partial<ReponseEnScene> = {}): ReponseEnScene =>
     ({ id, texte, marques: [], note: null, refus: null, jeu: { type: geste.verbe, args: geste.args }, ...reste });
   return [
-    reponse(g.id, affiche ? titreDeLAffiche(affiche) : g.libelle, g.geste, { marques: marquesDuCout(s, g, cat), note, refus: humanizeRefus(g.refus, cat), sujet: sujetDe(g) }),
+    reponse(g.id, affiche ? titreDeLAffiche(affiche) : g.libelle, g.geste, { marques: marquesDuCout(s, g), note, refus: humanizeRefus(g.refus, cat), sujet: sujetDe(g) }),
     ...(decliner ? [reponse(`${g.id}/decliner`, decliner.libelle, decliner.geste)] : []),
   ];
 }
@@ -289,7 +288,7 @@ function gestesDeLaFouille(s: Partie, f: FouilleEnVue, cat: Catalogue): ReponseE
       : f.gestes.map((g): ReponseEnScene => ({
         id: `${f.activite}/${g.heros}`,
         texte: t('ecran.enScene.fouille', { heros: s.party.find((h) => h.id === g.heros)?.label ?? g.heros, nom: f.nom }),
-        marques: [...duree, ...(g.test ? [{ genre: 'test' as const, texte: `${g.test.libelle} ${t('ecran.enScene.chances', { chances: g.test.cible })}` }] : [])],
+        marques: [...duree, ...(g.test ? [{ genre: 'test' as const, texte: `${g.test.libelle} ${t('ecran.enScene.chances', { chances: g.test.chances })}` }] : [])],
         note: null, refus: humanizeRefus(g.refus, cat), jeu: { type: g.geste.verbe, args: g.geste.args },
       }))),
     ...(f.combat ? [{

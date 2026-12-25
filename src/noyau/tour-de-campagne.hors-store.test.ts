@@ -31,6 +31,7 @@ import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { buildScene } from './mapSpec';
 import { lancementDuProjet } from './lancementDeScenario';
+import { flowFromEffects } from './monde/flow';
 import { engage } from './creation/engagement.testkit';
 import { heros } from './herosDeRencontre.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -70,11 +71,13 @@ import { profilDeVoyageDeLaRoute, saisonDeLaRoute, type CompagnieDeDepart, type 
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { Scene } from './monde/scene';
 import {
+  departVers,
   ordreDeLIA,
   ordresDuSiege,
   partieDeLaRencontre,
   plateauDeLaRencontre,
   rapportDeLaRencontre,
+  refusDOrdonner,
   refusDuReglageDuTour,
   rencontresDuMonde,
   siegesEnAttente,
@@ -540,6 +543,24 @@ const lancerSur = (carte: WorldMap, jeuOuvert: JeuOuvert = JEU, regles: Record<s
   const scenes = [...carte.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
   return ouvrirLeLancement({ ...ENTREES, regles: { ...REGLES, ...regles } } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
 };
+
+describe('la route fermée d’un voisin (MyEdO/game#7888)', () => {
+  it('le départ se montre avec ce qui la ferme, et l’ordre de la prendre reçoit le même refus ; ouverte, elle se prend', () => {
+    const chemin = carteDuChemin(6);
+    const o = lancerSur({ ...chemin, routes: chemin.routes.map((r) => ({ ...r, when: { kind: 'flag', expr: 'libre' }, refus: { texte: dataLabel('Un garde barre la piste.') } })) });
+    try {
+      o.partie.etat().recruterLeHeros(engage('h'));
+      const s = () => o.partie.etat();
+      const depart = garanti(departVers(s(), Y), Y, 'départ');
+      expect([humanizeRefus(depart.refus), depart.par, depart.jours]).toEqual(['Un garde barre la piste.', Y, 0]);
+      expect(refusDOrdonner(s(), s().compagnieDuGroupe, parXY(Y))).toEqual(depart.refus);
+      o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'setFlag', flag: 'libre' }]) });
+      expect(departVers(s(), Y)).toMatchObject({ refus: null, par: Y });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+});
 
 /** La partie `o` du jeu `jeuOuvert` rouverte par sa sauvegarde, le Mouvement de chaque membre nommé par `mouvements`
  *  posé, un lest de l'Encombrement que nomme `lests` porté par chaque membre qu'il nomme, et trois rations sans

@@ -818,6 +818,175 @@
     }
    },
    {
+    "id": "la-chaine",
+    "titre": "La chaîne",
+    "sousTitre": {
+     "texte": "Un collier de fer au cou, et la vente demain"
+    },
+    "desc": "Vous n’aviez pas de quoi payer la traversée. Le capitaine a dit que ça s’arrangerait à l’arrivée. À l’arrivée, il a pris votre bourse, et comme ça ne suffisait pas, il s’est payé en vous vendant aux gardes de Skeggi.\n\nVous êtes au Keðja Nes, une langue de sable où les prisonniers attendent qu’on les achète. Vous avez un collier de fer au cou. La vente est demain.",
+    "lieu": {
+     "id": "kedja-nes"
+    },
+    "selonLePersonnage": [
+     {
+      "when": {
+       "kind": "classeDeCarriere",
+       "classes": [
+        "guerriers"
+       ]
+      },
+      "desc": "Deux marins ont essayé de vous mettre le collier. Le troisième a réussi."
+     },
+     {
+      "when": {
+       "kind": "classeDeCarriere",
+       "classes": [
+        "roublards"
+       ]
+      },
+      "desc": "Vous avez déjà regardé la serrure du collier. Elle est vieille et pleine de rouille."
+     },
+     {
+      "when": {
+       "kind": "classeDeCarriere",
+       "classes": [
+        "riverains",
+        "cotiers"
+       ]
+      },
+      "desc": "Il y a une barque sur le sable, et les rames sont dedans."
+     },
+     {
+      "when": {
+       "kind": "classeDeCarriere",
+       "classes": [
+        "lettres",
+        "courtisans"
+       ]
+      },
+      "desc": "Vous aviez signé un papier avant de partir. Vous auriez dû le relire."
+     },
+     {
+      "when": {
+       "kind": "always"
+      },
+      "desc": "Les autres prisonniers ne se parlent pas. Un seul vous regarde."
+     }
+    ],
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "setFlag",
+        "flag": "au_collier"
+       }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": -24000
+          }
+         }
+        ]
+       }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "setObjective",
+        "id": "le-collier",
+        "titre": "Quitter le Keðja Nes",
+        "desc": "On vous vend demain. Osric, un autre prisonnier, est ici depuis longtemps : il sait peut-être comment en sortir.",
+        "vers": {
+         "lieu": {
+          "id": "kedja-nes"
+         },
+         "qui": "osric"
+        }
+       }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "delayedEffect",
+        "afterDays": 1,
+        "flow": {
+         "kind": "si",
+         "condition": {
+          "kind": "flag",
+          "expr": "au_collier"
+         },
+         "alors": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "au_collier",
+             "value": false
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "nes_quitte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "le-collier"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "thrall_de_hallvard"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "le-rachat",
+             "titre": "Voir Hallvard",
+             "desc": "Hallvard vous a acheté dix couronnes. Il attend à la tour d’Eriksson pour vous dire ce qu’il veut.",
+             "vers": {
+              "lieu": {
+               "id": "tour-d-eriksson"
+              },
+              "qui": "hallvard"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "journal",
+             "desc": "Le matin de la vente, un homme massif s’est arrêté devant vous et a payé dix couronnes sans discuter. Il s’appelle Hallvard, et il vous attend à la tour d’Eriksson."
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
     "id": "l-appel",
     "titre": "L’appel",
     "sousTitre": {
@@ -18275,6 +18444,24 @@
       {
        "when": {
         "kind": "flag",
+        "expr": "thrall_de_hallvard,oiseau_pris,!oiseau_rapporte"
+       },
+       "noeud": {
+        "id": "rachat-oiseau"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "thrall_de_hallvard"
+       },
+       "noeud": {
+        "id": "collier"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
         "expr": "oiseau_vivant,!oiseau_rapporte"
        },
        "noeud": {
@@ -19773,6 +19960,602 @@
         {
          "id": "r1",
          "label": "« Merci. »"
+        }
+       ]
+      },
+      {
+       "id": "collier",
+       "desc": "*Hallvard tire sur votre collier pour voir s’il tient.*\n\n« Dix couronnes, tu m’as coûté. Tu vois la falaise, là-bas ? Le Scarp. Il y a des nids de razorbeaks tout en haut. Tu me ramènes un oiseau vivant, ou au moins un nid, et j’enlève ce truc. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« J’y vais. »",
+         "when": {
+          "kind": "flag",
+          "expr": "!epreuve_acceptee"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "epreuve_acceptee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "le-rachat"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "l-oiseau",
+             "titre": "Un oiseau contre votre liberté",
+             "desc": "Hallvard vous enlèvera le collier si vous lui rapportez un razorbeak vivant du Scarp, ou au moins un nid.",
+             "vers": {
+              "lieu": {
+               "id": "scarp"
+              },
+              "qui": "ylva"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "va"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Et si je vous rends vos dix couronnes ? »",
+         "next": {
+          "id": "rachat"
+         }
+        },
+        {
+         "id": "r3",
+         "label": "« Et si je m’en vais ? »",
+         "next": {
+          "id": "fuite"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "fuite",
+       "desc": "« Où ça ? D’un côté, y a la mer. De l’autre, y a la jungle. Tout le monde ici connaît mes colliers. »\n\n*Il se rassoit.*\n\n« Va chercher l’oiseau, ça ira plus vite. »",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "rachat",
+       "desc": "« Alors t’es libre, et on est amis. Mais montre-les d’abord. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "Payer dix couronnes.",
+         "note": "Vous serez libre",
+         "prix": {
+          "montant": {
+           "brass": 2400
+          },
+          "payeur": "groupe"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "thrall_de_hallvard",
+             "value": false
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "le-rachat"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "l-oiseau"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "la-tour",
+             "titre": "Aller à la tour d’Eriksson",
+             "desc": "C’est là que s’affichent les offres de travail. La coutume veut aussi que chaque nouveau venu pose une pierre sur le tas.",
+             "vers": {
+              "lieu": {
+               "id": "tour-d-eriksson"
+              },
+              "qui": "sigrun"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "libre"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "« Je reviendrai avec l’argent. »"
+        }
+       ]
+      },
+      {
+       "id": "libre",
+       "desc": "*Il sort une clé de sa botte et ouvre le collier.*\n\n« Tu veux le garder ? Y en a qui l’accrochent chez eux. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Non merci. »"
+        }
+       ]
+      },
+      {
+       "id": "rachat-oiseau",
+       "desc": "*Hallvard sort une clé de sa botte et ouvre le collier.*\n\n« Voilà. Dix couronnes pour un oiseau. Raconte ça à personne, je dois faire peur aux gens, moi. Et tiens, pour manger ce soir. »\n\n*Il se penche vers vous.*\n\n« Une chose. Des gens m’ont payé pour que je regarde pas ce qui se passe la nuit à King’s Hill. J’ai pris l’argent, mais ça me plaît pas. Si tu apprends quelque chose, viens me le dire. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« D’accord. »",
+         "note": "Vous êtes libre, avec trois pistoles, et plus personne ne vous embête dans la rue",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "thrall_de_hallvard",
+             "value": false
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "le-rachat"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "oiseau_rapporte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "ami_du_sterk"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "l-oiseau"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 36
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "sequence",
+            "etapes": [
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "clearObjective",
+               "id": "une-place"
+              }
+             },
+             {
+              "kind": "si",
+              "condition": {
+               "kind": "flag",
+               "expr": "!connu_a_skeggi"
+              },
+              "alors": {
+               "kind": "sequence",
+               "etapes": [
+                {
+                 "kind": "effet",
+                 "effet": {
+                  "type": "setFlag",
+                  "flag": "connu_a_skeggi"
+                 }
+                },
+                {
+                 "kind": "si",
+                 "condition": {
+                  "kind": "classeDeCarriere",
+                  "classes": [
+                   "guerriers"
+                  ]
+                 },
+                 "alors": {
+                  "kind": "effet",
+                  "effet": {
+                   "type": "setObjective",
+                   "id": "le-metier-guerriers",
+                   "titre": "Votre métier : voir Karl",
+                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "vers": {
+                    "lieu": {
+                     "id": "quartier-des-explorateurs"
+                    },
+                    "qui": "karl"
+                   }
+                  }
+                 }
+                },
+                {
+                 "kind": "si",
+                 "condition": {
+                  "kind": "classeDeCarriere",
+                  "classes": [
+                   "roublards"
+                  ]
+                 },
+                 "alors": {
+                  "kind": "effet",
+                  "effet": {
+                   "type": "setObjective",
+                   "id": "le-metier-roublards",
+                   "titre": "Votre métier : voir Hallvard",
+                   "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "vers": {
+                    "lieu": {
+                     "id": "tour-d-eriksson"
+                    },
+                    "qui": "hallvard"
+                   }
+                  }
+                 }
+                },
+                {
+                 "kind": "si",
+                 "condition": {
+                  "kind": "classeDeCarriere",
+                  "classes": [
+                   "lettres"
+                  ]
+                 },
+                 "alors": {
+                  "kind": "effet",
+                  "effet": {
+                   "type": "setObjective",
+                   "id": "le-metier-lettres",
+                   "titre": "Votre métier : voir Anselm Vogelsang",
+                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "vers": {
+                    "lieu": {
+                     "id": "quartier-des-etrangers"
+                    },
+                    "qui": "anselm"
+                   }
+                  }
+                 }
+                },
+                {
+                 "kind": "si",
+                 "condition": {
+                  "kind": "classeDeCarriere",
+                  "classes": [
+                   "riverains"
+                  ]
+                 },
+                 "alors": {
+                  "kind": "effet",
+                  "effet": {
+                   "type": "setObjective",
+                   "id": "le-metier-riverains",
+                   "titre": "Votre métier : voir Willsen",
+                   "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "vers": {
+                    "lieu": {
+                     "id": "cast-away"
+                    },
+                    "qui": "willsen"
+                   }
+                  }
+                 }
+                },
+                {
+                 "kind": "si",
+                 "condition": {
+                  "kind": "classeDeCarriere",
+                  "classes": [
+                   "cotiers"
+                  ]
+                 },
+                 "alors": {
+                  "kind": "effet",
+                  "effet": {
+                   "type": "setObjective",
+                   "id": "le-metier-cotiers",
+                   "titre": "Votre métier : voir Ragnhild",
+                   "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "vers": {
+                    "lieu": {
+                     "id": "corpse-reef"
+                    },
+                    "qui": "ragnhild"
+                   }
+                  }
+                 }
+                },
+                {
+                 "kind": "si",
+                 "condition": {
+                  "kind": "classeDeCarriere",
+                  "classes": [
+                   "ruraux",
+                   "itinerants"
+                  ]
+                 },
+                 "alors": {
+                  "kind": "effet",
+                  "effet": {
+                   "type": "setObjective",
+                   "id": "le-metier-ruraux",
+                   "titre": "Votre métier : voir Elsabeth Vogt",
+                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "vers": {
+                    "lieu": {
+                     "id": "tour-d-eriksson"
+                    },
+                    "qui": "elsabeth"
+                   }
+                  }
+                 }
+                },
+                {
+                 "kind": "si",
+                 "condition": {
+                  "kind": "classeDeCarriere",
+                  "classes": [
+                   "citadins"
+                  ]
+                 },
+                 "alors": {
+                  "kind": "effet",
+                  "effet": {
+                   "type": "setObjective",
+                   "id": "le-metier-citadins",
+                   "titre": "Votre métier : voir Aldegonde Brask",
+                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "vers": {
+                    "lieu": {
+                     "id": "playa"
+                    },
+                    "qui": "aldegonde"
+                   }
+                  }
+                 }
+                },
+                {
+                 "kind": "si",
+                 "condition": {
+                  "kind": "classeDeCarriere",
+                  "classes": [
+                   "courtisans"
+                  ]
+                 },
+                 "alors": {
+                  "kind": "effet",
+                  "effet": {
+                   "type": "setObjective",
+                   "id": "le-metier-courtisans",
+                   "titre": "Votre métier : voir Silemon",
+                   "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "vers": {
+                    "lieu": {
+                     "id": "kings-hill"
+                    },
+                    "qui": "silemon"
+                   }
+                  }
+                 }
+                },
+                {
+                 "kind": "effet",
+                 "effet": {
+                  "type": "setObjective",
+                  "id": "le-lac",
+                  "titre": "Partir pour Pahuax",
+                  "desc": "Une cité abandonnée, de l’autre côté du lac, où l’on trouve encore de l’or. Hilda Trois-Cordes, au quartier des Explorateurs, vend de quoi s’équiper.",
+                  "vers": {
+                   "lieu": {
+                    "id": "quartier-des-explorateurs"
+                   },
+                   "qui": "hilda"
+                  }
+                 }
+                },
+                {
+                 "kind": "si",
+                 "condition": {
+                  "kind": "flag",
+                  "expr": "pierre_posee"
+                 },
+                 "alors": {
+                  "kind": "sequence",
+                  "etapes": [
+                   {
+                    "kind": "si",
+                    "condition": {
+                     "kind": "flag",
+                     "expr": "envie_riche,!projet_choisi"
+                    },
+                    "alors": {
+                     "kind": "effet",
+                     "effet": {
+                      "type": "setObjective",
+                      "id": "la-piste",
+                      "titre": "Quelqu’un veut vous parler",
+                      "desc": "On commence à vous connaître à Skeggi. Aldegonde Brask, à la Playa, a une affaire pour vous : de quoi devenir riche.",
+                      "vers": {
+                       "lieu": {
+                        "id": "playa"
+                       },
+                       "qui": "aldegonde"
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "kind": "si",
+                    "condition": {
+                     "kind": "flag",
+                     "expr": "envie_nom,!projet_choisi"
+                    },
+                    "alors": {
+                     "kind": "effet",
+                     "effet": {
+                      "type": "setObjective",
+                      "id": "la-piste",
+                      "titre": "Quelqu’un veut vous parler",
+                      "desc": "On commence à vous connaître à Skeggi. Sigrun a un nom à vous donner, et elle veut le faire en privé.",
+                      "vers": {
+                       "lieu": {
+                        "id": "tour-d-eriksson"
+                       },
+                       "qui": "sigrun"
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "kind": "si",
+                    "condition": {
+                     "kind": "flag",
+                     "expr": "envie_secret,!projet_choisi"
+                    },
+                    "alors": {
+                     "kind": "effet",
+                     "effet": {
+                      "type": "setObjective",
+                      "id": "la-piste",
+                      "titre": "Quelqu’un veut vous parler",
+                      "desc": "On commence à vous connaître à Skeggi. Doña Remedios dit qu’elle a compris votre rêve.",
+                      "vers": {
+                       "lieu": {
+                        "id": "quartier-des-etrangers"
+                       },
+                       "qui": "remedios"
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "kind": "si",
+                    "condition": {
+                     "kind": "flag",
+                     "expr": "envie_rentrer,!projet_choisi"
+                    },
+                    "alors": {
+                     "kind": "effet",
+                     "effet": {
+                      "type": "setObjective",
+                      "id": "la-piste",
+                      "titre": "Quelqu’un veut vous parler",
+                      "desc": "On commence à vous connaître à Skeggi. Ragnhild sait pourquoi vous n’arrivez pas à rentrer chez vous.",
+                      "vers": {
+                       "lieu": {
+                        "id": "corpse-reef"
+                       },
+                       "qui": "ragnhild"
+                      }
+                     }
+                    }
+                   }
+                  ]
+                 },
+                 "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                   "type": "setObjective",
+                   "id": "la-tour",
+                   "titre": "Aller à la tour d’Eriksson",
+                   "desc": "C’est là que s’affichent les offres de travail. La coutume veut aussi que chaque nouveau venu pose une pierre sur le tas.",
+                   "vers": {
+                    "lieu": {
+                     "id": "tour-d-eriksson"
+                    },
+                    "qui": "sigrun"
+                   }
+                  }
+                 }
+                },
+                {
+                 "kind": "effet",
+                 "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                   {
+                    "op": "px",
+                    "amount": 75
+                   }
+                  ]
+                 }
+                }
+               ]
+              }
+             },
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "sessionEnd"
+              }
+             }
+            ]
+           }
+          ]
+         }
         }
        ]
       }
@@ -39612,8 +40395,8 @@
      "id": "runa",
      "kind": "personnage",
      "pos": {
-      "x": 22,
-      "y": 8
+      "x": 12,
+      "y": 15
      },
      "label": "Runa, pêcheuse",
      "facing": "O",
@@ -39665,6 +40448,15 @@
       {
        "when": {
         "kind": "flag",
+        "expr": "au_collier"
+       },
+       "noeud": {
+        "id": "chaine"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
         "expr": "ragna_libre,!osric_quitte"
        },
        "noeud": {
@@ -39696,6 +40488,15 @@
        },
        "noeud": {
         "id": "attente"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "nes_quitte"
+       },
+       "noeud": {
+        "id": "sorti"
        }
       }
      ],
@@ -40266,6 +41067,143 @@
          "label": "« Je vais d’abord chercher autre chose. »"
         }
        ]
+      },
+      {
+       "id": "chaine",
+       "desc": "*Un homme maigre, le même collier que vous autour du cou, s’assoit à côté de vous.*\n\n« Première nuit ici ? Je m’appelle Osric. Moi, ça fait un mois. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Comment on sort d’ici ? »",
+         "next": {
+          "id": "chaine-sortir"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Un mois ? Personne ne vous a acheté ? »",
+         "next": {
+          "id": "chaine-tousse"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "chaine-tousse",
+       "desc": "« Je tousse. Alors ils passent au suivant. »\n\n*Il tousse.*\n\n« Vous voyez. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Comment on sort d’ici ? »",
+         "next": {
+          "id": "chaine-sortir"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "chaine-sortir",
+       "desc": "« J’en connais trois qui sont partis.\n\nLe premier s’est fait acheter par Hallvard, un sterk de la ville. Avec lui, on travaille, mais on peut racheter sa liberté. Il faut demander au garde.\n\nLa deuxième a pris la barque de Runa, la pêcheuse, en pleine nuit.\n\nLe dernier s’est battu contre le garde, devant tout le monde. Il a gagné. Les Norses aiment bien ça, alors ils l’ont laissé partir. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Et vous, pourquoi vous n’essayez pas ? »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setObjective",
+           "id": "le-collier",
+           "titre": "Quitter le Keðja Nes",
+           "desc": "Trois façons de partir : convaincre le garde de vous montrer à Hallvard, qui laisse ses gens racheter leur liberté ; prendre la nuit la barque de Runa, la pêcheuse ; ou battre le garde devant les autres.",
+           "vers": {
+            "lieu": {
+             "id": "kedja-nes"
+            },
+            "qui": "dodvakt-du-nes"
+           }
+          }
+         },
+         "next": {
+          "id": "chaine-lui"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "« Merci, Osric. »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setObjective",
+           "id": "le-collier",
+           "titre": "Quitter le Keðja Nes",
+           "desc": "Trois façons de partir : convaincre le garde de vous montrer à Hallvard, qui laisse ses gens racheter leur liberté ; prendre la nuit la barque de Runa, la pêcheuse ; ou battre le garde devant les autres.",
+           "vers": {
+            "lieu": {
+             "id": "kedja-nes"
+            },
+            "qui": "dodvakt-du-nes"
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "chaine-lui",
+       "desc": "« Hallvard ne veut pas de moi, je tousse. Dans une barque, le garde m’entendrait tousser. Et vous avez vu mes bras. »\n\n*Il hausse les épaules.*\n\n« Vous, vous pouvez. Allez-y. »",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "sorti",
+       "desc": "*Osric se lève en vous voyant.*\n\n« Alors, ça a marché ! Vous allez en ville, maintenant ? J’ai besoin de quelqu’un pour porter un message. Je ne peux pas vous payer. »",
+       "choices": [
+        {
+         "id": "r-regret",
+         "label": "« Qui vend des prisonniers au navire noir ? »",
+         "when": {
+          "kind": "flag",
+          "expr": "regret_temoin,!regret_vendeur"
+         },
+         "next": {
+          "id": "regret"
+         }
+        },
+        {
+         "id": "r-place",
+         "label": "« Et si je prenais la place de quelqu’un sur la liste ? »",
+         "when": {
+          "kind": "flag",
+          "expr": "regret_vendeur,!approche_trouvee,!regret_choisi"
+         },
+         "next": {
+          "id": "place"
+         }
+        },
+        {
+         "id": "r1",
+         "label": "« Quel message ? »",
+         "next": {
+          "id": "service"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
       }
      ]
     },
@@ -40278,10 +41216,37 @@
       {
        "when": {
         "kind": "flag",
+        "expr": "au_collier,runa_croit"
+       },
+       "noeud": {
+        "id": "crue"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "au_collier"
+       },
+       "noeud": {
+        "id": "chaine"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
         "expr": "hublot_vu"
        },
        "noeud": {
         "id": "su"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "runa_croit"
+       },
+       "noeud": {
+        "id": "amie"
        }
       }
      ],
@@ -40520,6 +41485,398 @@
          "label": "S’éloigner."
         }
        ]
+      },
+      {
+       "id": "chaine",
+       "desc": "*Une pêcheuse surveille l’eau. Elle voit votre collier et jette un coup d’œil au garde.*\n\n« Ne restez pas là. Il va croire qu’on prépare quelque chose. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Votre barque reste ici, la nuit ? »",
+         "next": {
+          "id": "chaine-barque"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Qu’est-ce que vous regardez, dans l’eau ? »",
+         "next": {
+          "id": "chaine-eau"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "chaine-barque",
+       "desc": "« Non. Enfin, si. Mais non. Le jour où il manque quelqu’un et où ma barque est mouillée, c’est à moi qu’on met un collier. »",
+       "choices": [
+        {
+         "id": "r2",
+         "label": "« Et qu’est-ce que vous regardez, dans l’eau ? »",
+         "next": {
+          "id": "chaine-eau"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "chaine-eau",
+       "desc": "« Vous n’allez pas me croire. »\n\n*Elle le dit quand même.*\n\n« Une bête. Un cou comme un cygne, un dos comme une baleine. Je l’ai vue trois fois. Mon mari dit que je bois. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Je vous crois. »",
+         "note": "Runa vous aidera",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "runa_croit"
+          }
+         },
+         "next": {
+          "id": "crue"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Et vous buvez ? »",
+         "next": {
+          "id": "chaine-boit"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "chaine-boit",
+       "desc": "« Bien sûr que je bois. Mais pas ces jours-là. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Alors je vous crois. »",
+         "note": "Runa vous aidera",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "runa_croit"
+          }
+         },
+         "next": {
+          "id": "crue"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "crue",
+       "desc": "*Elle arrête de regarder l’eau.*\n\n« Bon. Ce soir, j’oublierai les rames dans la barque. Vous la laisserez de l’autre côté, près du chemin. Et si on vous prend, je dirai que vous me l’avez volée. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "Partir cette nuit.",
+         "note": "Raté : le garde vous rattrape, et Hallvard vous achète",
+         "flow": {
+          "kind": "test",
+          "test": {
+           "skill": {
+            "id": "discretion"
+           },
+           "difficulty": "accessible",
+           "stake": {
+            "authored": "Pousser la barque à l’eau sans réveiller le garde ; raté, il vous rattrape."
+           }
+          },
+          "reussite": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "au_collier",
+              "value": false
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "nes_quitte"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "clearObjective",
+              "id": "le-collier"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "mal_vu_du_guet"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setTime",
+              "phase": "nuit"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "runa-nuit"
+              },
+              "speakerId": {
+               "id": "runa"
+              }
+             }
+            }
+           ]
+          },
+          "echec": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "au_collier",
+              "value": false
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "nes_quitte"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "clearObjective",
+              "id": "le-collier"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "thrall_de_hallvard"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setObjective",
+              "id": "le-rachat",
+              "titre": "Voir Hallvard",
+              "desc": "Hallvard vous a acheté dix couronnes. Il attend à la tour d’Eriksson pour vous dire ce qu’il veut.",
+              "vers": {
+               "lieu": {
+                "id": "tour-d-eriksson"
+               },
+               "qui": "hallvard"
+              }
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setTime",
+              "phase": "nuit"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "runa-rattrape"
+              },
+              "speakerId": {
+               "id": "dodvakt-du-nes"
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "id": "r9",
+         "label": "« Pas encore. »"
+        }
+       ]
+      },
+      {
+       "id": "amie",
+       "desc": "*Runa vous fait une place à côté d’elle.*\n\n« Elle est repassée cette nuit. Restez un peu, vous verrez bien. »",
+       "choices": [
+        {
+         "id": "r-barque",
+         "label": "« Votre barque, pour une nuit. »",
+         "when": {
+          "kind": "flag",
+          "expr": "regret_vendeur,!approche_trouvee,!regret_choisi"
+         },
+         "prix": {
+          "montant": {
+           "brass": 480
+          },
+          "payeur": "groupe"
+         },
+         "note": "On pourrait vous voir arriver",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "approche_trouvee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "approche_barque"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "le-regret",
+             "titre": "La nuit du Regret",
+             "desc": "Tout est prêt. Ragnhild attend au Corpse Reef pour surveiller la mer avec vous.",
+             "vers": {
+              "lieu": {
+               "id": "corpse-reef"
+              },
+              "qui": "ragnhild"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "barque"
+         }
+        },
+        {
+         "id": "r1",
+         "label": "Regarder l’eau avec elle.",
+         "when": {
+          "kind": "flag",
+          "expr": "!hublot_vu,!hublot_manque"
+         },
+         "note": "Raté : la bête plonge avant que vous l’ayez bien vue",
+         "flow": {
+          "kind": "test",
+          "test": {
+           "skill": {
+            "id": "perception"
+           },
+           "difficulty": "accessible",
+           "stake": {
+            "authored": "Voir ce qui passe sous l’eau, au large du cap ; raté, un reflet, et c’est fini."
+           }
+          },
+          "reussite": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "hublot_vu"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setObjective",
+              "id": "le-monstre-du-cap",
+              "titre": "Le monstre du cap",
+              "desc": "Le monstre du Keðja Nes est une machine : elle a un hublot, avec quelqu’un derrière. Au quartier des Marchands, quelqu’un doit savoir qui l’a construite.",
+              "vers": {
+               "lieu": {
+                "id": "quartier-des-marchands"
+               },
+               "qui": "thrund"
+              }
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "runa-hublot"
+              },
+              "speakerId": {
+               "id": "runa"
+              }
+             }
+            }
+           ]
+          },
+          "echec": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "hublot_manque"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "runa-rien"
+              },
+              "speakerId": {
+               "id": "runa"
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
       }
      ]
     },
@@ -40717,6 +42074,406 @@
          "label": "S’éloigner."
         }
        ]
+      },
+      {
+       "id": "chaine",
+       "desc": "*Le garde compte les prisonniers. Il s’arrête à vous et perd le compte.*\n\n« Quoi ? »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Qui achète, demain ? »",
+         "next": {
+          "id": "acheteurs"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Je me bats contre vous. Si je gagne, je pars. »",
+         "next": {
+          "id": "pari"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "acheteurs",
+       "desc": "« Des colons, pour les champs. Un capitaine, pour ramer. Ceux-là, on ne les revoit jamais. Et Hallvard, un sterk de la ville. Avec lui, ça va. Ses gens travaillent dehors, et ils rachètent leur liberté, s’ils sont malins. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Alors montrez-moi à Hallvard. »",
+         "note": "Vous travaillerez pour lui jusqu’à racheter votre liberté",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "au_collier",
+             "value": false
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "nes_quitte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "le-collier"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "thrall_de_hallvard"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "le-rachat",
+             "titre": "Voir Hallvard",
+             "desc": "Hallvard vous a acheté dix couronnes. Il attend à la tour d’Eriksson pour vous dire ce qu’il veut.",
+             "vers": {
+              "lieu": {
+               "id": "tour-d-eriksson"
+              },
+              "qui": "hallvard"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setTime",
+             "phase": "soir"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "achete"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "« Je vais réfléchir. »"
+        }
+       ]
+      },
+      {
+       "id": "achete",
+       "desc": "*Le soir, un homme massif fait le tour des prisonniers. Il regarde vos mains, puis il compte dix couronnes dans celle du garde.*\n\n« Je m’appelle Hallvard. Demain, viens me voir à la tour d’Eriksson. Et cours pas, j’ai horreur de courir. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« D’accord. »"
+        }
+       ]
+      },
+      {
+       "id": "pari",
+       "desc": "*Il rit, puis il appelle deux autres gardes.*\n\n« Trois semaines que je compte des gens assis. D’accord ! Eux, ils parient sur moi. Si tu gagnes, je t’enlève ça. Si tu perds, Hallvard t’achète et il fait ce qu’il veut de toi. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Allons-y. »",
+         "note": "Une bagarre jusqu’au premier sang",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "duel_du_nes"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "le-collier",
+             "titre": "Quitter le Keðja Nes",
+             "desc": "Le garde a parié votre liberté qu’il gagnerait la bagarre. Lui parler quand c’est fini.",
+             "vers": {
+              "lieu": {
+               "id": "kedja-nes"
+              },
+              "qui": "dodvakt-du-nes"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "startCombat",
+             "encounter": {
+              "id": "duel-du-nes"
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "r9",
+         "label": "« Finalement, non. »"
+        }
+       ]
+      },
+      {
+       "id": "battu",
+       "desc": "*Il crache une dent dans le sable. Derrière lui, les deux autres se disputent pour savoir qui paie.*\n\n« Donne ton cou. »\n\n*Il ouvre le collier et vous rend votre bourse, presque vide.*\n\n« C’est ce que le capitaine a laissé. Et en ville, si on te demande, tu dis que j’étais malade. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Vous étiez très malade. »",
+         "note": "Vous êtes libre, avec trois couronnes",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "au_collier",
+             "value": false
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "nes_quitte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "le-collier"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 720
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "la-tour",
+             "titre": "Aller à la tour d’Eriksson",
+             "desc": "C’est là que s’affichent les offres de travail. La coutume veut aussi que chaque nouveau venu pose une pierre sur le tas.",
+             "vers": {
+              "lieu": {
+               "id": "tour-d-eriksson"
+              },
+              "qui": "sigrun"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "id": "gagnant",
+       "desc": "*Le garde vous aide à vous asseoir. À côté de lui, un homme massif compte dix couronnes.*\n\n« C’est ça que t’as mis une heure à battre ? Bon. Je le prends. »\n\n*Il se tourne vers vous.*\n\n« Je m’appelle Hallvard. Viens me voir à la tour d’Eriksson. Et cours pas, j’ai horreur de courir. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« D’accord. »",
+         "note": "Hallvard vous a acheté",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "au_collier",
+             "value": false
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "nes_quitte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "le-collier"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "thrall_de_hallvard"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "le-rachat",
+             "titre": "Voir Hallvard",
+             "desc": "Hallvard vous a acheté dix couronnes. Il attend à la tour d’Eriksson pour vous dire ce qu’il veut.",
+             "vers": {
+              "lieu": {
+               "id": "tour-d-eriksson"
+              },
+              "qui": "hallvard"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "au_collier,nes_battu"
+       },
+       "noeud": {
+        "id": "battu"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "au_collier,duel_du_nes"
+       },
+       "noeud": {
+        "id": "gagnant"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "au_collier"
+       },
+       "noeud": {
+        "id": "chaine"
+       }
+      }
+     ]
+    },
+    {
+     "id": "runa-nuit",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Vous poussez la barque. Le garde tousse, se retourne, et se rendort. Vous ramez derrière le récif et vous laissez la barque près du chemin, comme promis.*\n\n*La serrure du collier est rouillée. Trois coups de pierre, et il tombe. Sous les filets, Runa a laissé un pain et quelques pièces.*",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "Prendre le chemin de la ville.",
+         "note": "Vous êtes libre, avec 12 pistoles, mais le garde se souviendra de votre visage",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "ration"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 144
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "la-tour",
+             "titre": "Aller à la tour d’Eriksson",
+             "desc": "C’est là que s’affichent les offres de travail. La coutume veut aussi que chaque nouveau venu pose une pierre sur le tas.",
+             "vers": {
+              "lieu": {
+               "id": "tour-d-eriksson"
+              },
+              "qui": "sigrun"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "runa-rattrape",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*La barque racle un rocher. Le garde vous sort de l’eau par le collier.*\n\n« Je dors mal, moi. Fallait choisir quelqu’un qui dort bien. »\n\n*On réveille un homme massif, qui compte dix couronnes dans la main du garde, puis se tourne vers vous.*\n\n« Il paraît que t’as essayé de filer. Moi, ça me plaît, les gens qui essaient. Demain, viens me voir à la tour d’Eriksson. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« D’accord. »",
+         "note": "Hallvard vous a acheté"
+        }
+       ]
       }
      ]
     }
@@ -40728,6 +42485,26 @@
      "members": [],
      "adversaire": {
       "id": "adverse"
+     }
+    },
+    {
+     "id": "duel-du-nes",
+     "members": [
+      {
+       "entityId": {
+        "id": "dodvakt-du-nes"
+       }
+      }
+     ],
+     "victoryCondition": {
+      "type": "firstBlood"
+     },
+     "onVictory": {
+      "kind": "effet",
+      "effet": {
+       "type": "setFlag",
+       "flag": "nes_battu"
+      }
      }
     }
    ],
@@ -88189,6 +89966,13 @@
     },
     "region": {
      "id": "skeggi"
+    },
+    "when": {
+     "kind": "flag",
+     "expr": "!au_collier"
+    },
+    "refus": {
+     "texte": "Vous avez un collier de fer au cou, et le garde surveille le chemin."
     }
    },
    {
