@@ -6561,11 +6561,11 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Aspect sublimé : Les cicatrices, les difformités et, surtout, les Mutations sont indétectables, sauf par des moyens divins."
+                  "text": "Les cicatrices, les difformités et, surtout, les Mutations sont indétectables, sauf par des moyens divins."
                 },
                 {
                   "op": "narrative",
-                  "text": "Aspect sublimé : La réussite d'un Test de Perception Difficile (-20) révèle que quelque chose ne va pas, mais sans révéler quoi."
+                  "text": "La réussite d'un Test de Perception Difficile (-20) révèle que quelque chose ne va pas, mais sans révéler quoi."
                 }
               ]
             }
@@ -6774,24 +6774,70 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Esclave des Ténèbres : Faites un Test opposé de Force Mentale, que vous devez gagner d’au moins +2 DR."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Esclave des Ténèbres : Si vous y parvenez, l’âme de la victime est envoyée dans les Royaumes du Chaos et le corps est possédé par un démon."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Esclave des Ténèbres : Si vous ne réussissez pas le Test, votre arrogance est punie par votre dieu. Votre âme est arrachée à son corps, pour ne jamais revenir, à moins que vous ne dépensiez un Point de Destin pour y résister."
+            "kind": "test",
+            "test": {
+              "characteristic": "force-mentale",
+              "opposed": {
+                "attacker": "force-mentale"
+              },
+              "menace": "magie"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "kill"
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": "<=",
+                "value": -2
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "grantTrait",
+                      "trait": {
+                        "id": "demoniaque",
+                        "value": 8
+                      }
+                    },
+                    {
+                      "op": "allegeance",
+                      "conduite": "soi"
+                    },
+                    {
+                      "op": "narrative",
+                      "text": "À moins que la Cible ne dépense un Point de Destin, le contrôle du Personnage passe au MJ."
+                    }
+                  ]
                 }
-              ]
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "incantationImparfaite",
+                      "gravite": "majeure"
+                    }
+                  ]
+                }
+              }
             }
           }
         ]
@@ -6812,20 +6858,116 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Obsession : Vous devez posséder un objet chéri ou précieux appartenant à la Cible."
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onHorloge",
+                      "tousLes": {
+                        "minutes": 60
+                      },
+                      "on": "soi",
+                      "flow": {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "accessible",
+                          "menace": "magie"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "maladresse"
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "effetDurable",
+                                  "effet": "distrait",
+                                  "durationHours": {
+                                    "minimum": 1,
+                                    "of": {
+                                      "sum": [
+                                        {
+                                          "dice": {
+                                            "n": 1,
+                                            "sides": 10
+                                          }
+                                        },
+                                        {
+                                          "times": {
+                                            "of": {
+                                              "bonusOf": "force-mentale"
+                                            },
+                                            "factor": -1
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "passive": [
+                                    {
+                                      "op": "restriction",
+                                      "gating": {
+                                        "action": "none"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "intermediaire",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "corruption",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    }
+                  }
                 },
                 {
                   "op": "narrative",
-                  "text": "Obsession : La Cible doit réussir un Test de Résistance Accessible (+20) toutes les heures, ou succomber à son obsession."
+                  "text": "En cas d’échec, les Tests suivants deviennent **Intermédiaire (+0),** puis si les échecs s’enchaînent, les Tests sont de plus en plus difficiles"
                 },
                 {
                   "op": "narrative",
-                  "text": "Obsession : À la fin de la durée du Sort, en plus de toutes les autres implications physiques, sociales ou financières, la Cible doit réussir un Test de Résistance Intermédiaire (+0) ou gagner +1 Point de Corruption."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Obsession : Une Cible ne peut être affectée par ce Sort qu’une seule fois pour chaque Domaine avec lequel il est lancé."
+                  "text": "Vous devez posséder un objet chéri ou précieux appartenant à la Cible."
                 }
               ]
             }
@@ -6849,7 +6991,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Odieux messager : Les démons porteront un court message (environ vingt-cinq mots) à votre Cible",
+                  "text": "Les démons porteront un court message (environ vingt-cinq mots) à votre Cible",
                   "nombre": 25,
                   "perSL": {
                     "every": 2,
@@ -6878,16 +7020,54 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Pouvoir du Chaos : Tous les Sorts lancés dans un rayon de quelques mètres du point ciblé par le Sort voient leur NI réduit de moitié."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Pouvoir du Chaos : Toute personne se trouvant dans la Zone d’Effet doit réussir un Test de Résistance Accessible (+20) à la fin de chaque Round ou gagner +1 Point de Corruption."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Pouvoir du Chaos : Quiconque lance un Sort dans la Zone d’Effet fait son Test avec une Difficulté Accessible (+20)."
+                  "op": "zone",
+                  "shape": "disc",
+                  "passive": [
+                    {
+                      "op": "castingNumberMod",
+                      "modificateur": {
+                        "divide": 2,
+                        "round": "superieur",
+                        "source": {
+                          "book": "ennemi-dans-l-ombre-compagnon",
+                          "page": 81,
+                          "note": "EDOC 13 l.392"
+                        }
+                      }
+                    },
+                    {
+                      "op": "testMod",
+                      "amount": 20,
+                      "contexte": "incantation"
+                    }
+                  ],
+                  "perRound": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "corruption",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    }
+                  }
                 }
               ]
             }
@@ -6993,11 +7173,11 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Avantage de Tzeentch : Pendant que l'Avantage de Tzeentch est en vigueur, vous pouvez lancer votre nouveau Sort comme si vous l'aviez mémorisé, sans pouvoir le transcrire dans un grimoire, un parchemin ou autre."
+                  "text": "vous pouvez lancer votre nouveau Sort comme si vous l'aviez mémorisé, sans pouvoir le transcrire dans un grimoire, un parchemin ou autre."
                 },
                 {
                   "op": "narrative",
-                  "text": "Avantage de Tzeentch : Si vous faites une erreur en canalisant ou en lançant ce nouveau Sort, le Sort Avantage de Tzeentch quitte votre esprit avec dégoût, et s'efface également de votre grimoire avait permis lui-même d'y être transcrit."
+                  "text": "Si vous faites une erreur en canalisant ou en lançant ce nouveau Sort, le Sort Avantage de Tzeentch quitte votre esprit avec dégoût"
                 }
               ]
             }
@@ -7028,34 +7208,79 @@
               "etapes": []
             },
             "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
+              "kind": "si",
+              "condition": {
+                "kind": "maladresse"
+              },
+              "alors": {
+                "kind": "sequence",
+                "etapes": [
                   {
-                    "op": "corruption",
-                    "amount": 1
+                    "kind": "choix",
+                    "par": "cible",
+                    "invite": "Résister à la Mutation ?",
+                    "options": [
+                      {
+                        "id": "resister",
+                        "label": "Dépenser un Point de Détermination",
+                        "cout": {
+                          "en": "determination",
+                          "points": 1
+                        }
+                      },
+                      {
+                        "id": "muter",
+                        "label": "Muter",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "rollMutation"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "corruption",
+                          "amount": 1
+                        },
+                        {
+                          "op": "grantTalent",
+                          "talent": {
+                            "id": "magie-du-chaos",
+                            "spec": "tzeentch"
+                          }
+                        }
+                      ]
+                    }
                   }
                 ]
-              }
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Éclair du changement : En cas de Maladresse, la Cible effectue immédiatement un jet de Mutation, et gagne le Talent Magie du Chaos (Tzeentch)."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Éclair du changement : Un Personnage affecté par ce sort peut résister à une Mutation en dépensant un Point de Détermination."
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "corruption",
+                      "amount": 1
+                    }
+                  ]
                 }
-              ]
+              }
             }
           }
         ]
@@ -7172,19 +7397,52 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "caster",
+              "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Flammes vacillantes du capricieux destin : Toutes les créatures vivantes et les démons qui peuvent le percevoir peuvent choisir de relancer chaque Test une fois, comme s’ils avaient dépensé un Point de Chance, même s’ils ont réussi le Test."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Flammes vacillantes du capricieux destin : Chaque fois, ils doivent réussir un Test de Résistance Intermédiaire (+0) ou gagner +1 Point de Corruption."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Flammes vacillantes du capricieux destin : Les Personnages portant la marque de Tzeentch sont immunisés à cette Corruption."
+                  "op": "freeReroll",
+                  "cadence": "illimitee",
+                  "cout": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "marque-de-tzeentch"
+                        }
+                      }
+                    },
+                    "alors": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "intermediaire",
+                        "menace": "magie"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "corruption",
+                              "amount": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               ]
             }
@@ -7208,7 +7466,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "La Main Pourpre : Si cet objet est obtenu et que le Sort est lancé avec succès, la paumes des mains de la Cible deviennent d’un profond violet."
+                  "text": "le sorcier doit d'abord obtenir un petit morceau de sa Cible : un cheveu perdu ou une rognure d'ongle d'orteil suffisent."
                 }
               ]
             }
@@ -7245,12 +7503,19 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Malédiction de Tzeentch : Si le Lanceur gagne, la Cible perd l'accès à un Sort pris au hasard."
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Malédiction de Tzeentch : Les effets de la Malédiction durent un jour pour chaque DR obtenu par le Lanceur lors du Test opposé."
+                    "op": "oublierLeSort",
+                    "tire": true,
+                    "durationDays": {
+                      "minimum": 1,
+                      "of": {
+                        "times": {
+                          "of": {
+                            "sl": true
+                          },
+                          "factor": -1
+                        }
+                      }
+                    }
                   }
                 ]
               }
@@ -7282,14 +7547,6 @@
                     "amount": 1
                   },
                   "temporary": true
-                },
-                {
-                  "op": "narrative",
-                  "text": "Maître du Destin : Cependant, si le Sort échoue, pour chaque DR négatif, le Lanceur reçoit un Point de Corruption pour avoir examiné un éventail vertigineux d’inquiétants échos futurs."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Maître du Destin : Une fois que le Sort est lancé, il ne peut plus l'être à nouveau, jusqu’à ce que sa durée soit écoulée."
                 }
               ]
             }
@@ -7306,42 +7563,267 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
+            "kind": "test",
+            "test": {
+              "characteristic": "intelligence",
+              "opposed": {
+                "attacker": "intelligence"
+              },
+              "menace": "magie"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": [
                 {
-                  "op": "condition",
-                  "id": {
-                    "id": "sonne"
-                  },
-                  "value": 1,
-                  "valuePerSL": {
-                    "every": 1,
-                    "amount": 1
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "sonne"
+                        },
+                        "value": {
+                          "sum": [
+                            1,
+                            {
+                              "times": {
+                                "of": {
+                                  "sl": true
+                                },
+                                "factor": -1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
                   }
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Parole de Tzeentch : En cas de Maladresse, elle gagne l’État Inconscient, et +1 Point de Corruption."
                 },
                 {
-                  "op": "narrative",
-                  "text": "Parole de Tzeentch : Une fois que tous les États ont été retirés, les Cibles affectées doivent réussir un Test de Résistance Accessible (+20), ou gagner +1 Corruption."
+                  "kind": "si",
+                  "condition": {
+                    "kind": "maladresse"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "inconscient"
+                          }
+                        },
+                        {
+                          "op": "corruption",
+                          "amount": 1
+                        }
+                      ]
+                    }
+                  }
                 },
                 {
-                  "op": "narrative",
-                  "text": "Parole de Tzeentch : Si elles obtiennent une Maladresse, elles gagnent immédiatement 1 Mutation mentale, et ne peuvent pas prendre d’Ambition à court terme pendant les 1d10 semaines suivantes."
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetsDeclenches",
+                        "effects": [
+                          {
+                            "trigger": "onRoundEnd",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "si",
+                              "condition": {
+                                "kind": "compare",
+                                "subject": {
+                                  "who": "target",
+                                  "condition": []
+                                },
+                                "op": "==",
+                                "value": 0
+                              },
+                              "alors": {
+                                "kind": "sequence",
+                                "etapes": [
+                                  {
+                                    "kind": "test",
+                                    "test": {
+                                      "skill": {
+                                        "id": "resistance"
+                                      },
+                                      "difficulty": "accessible",
+                                      "menace": "magie"
+                                    },
+                                    "reussite": {
+                                      "kind": "sequence",
+                                      "etapes": []
+                                    },
+                                    "echec": {
+                                      "kind": "si",
+                                      "condition": {
+                                        "kind": "maladresse"
+                                      },
+                                      "alors": {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "target",
+                                          "ops": [
+                                            {
+                                              "op": "rollMutation",
+                                              "table": {
+                                                "id": "edoc-mental-tzeentch"
+                                              }
+                                            },
+                                            {
+                                              "op": "narrative",
+                                              "text": "ne peuvent pas prendre d'Ambition à court terme pendant les 1d10 semaines suivantes."
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "sinon": {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "target",
+                                          "ops": [
+                                            {
+                                              "op": "corruption",
+                                              "amount": 1
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "sort": {
+                                            "id": "parole-de-tzeentch"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "trigger": "onHorloge",
+                            "tousLes": {
+                              "minutes": 1
+                            },
+                            "on": "soi",
+                            "flow": {
+                              "kind": "si",
+                              "condition": {
+                                "kind": "compare",
+                                "subject": {
+                                  "who": "target",
+                                  "condition": []
+                                },
+                                "op": "==",
+                                "value": 0
+                              },
+                              "alors": {
+                                "kind": "sequence",
+                                "etapes": [
+                                  {
+                                    "kind": "test",
+                                    "test": {
+                                      "skill": {
+                                        "id": "resistance"
+                                      },
+                                      "difficulty": "accessible",
+                                      "menace": "magie"
+                                    },
+                                    "reussite": {
+                                      "kind": "sequence",
+                                      "etapes": []
+                                    },
+                                    "echec": {
+                                      "kind": "si",
+                                      "condition": {
+                                        "kind": "maladresse"
+                                      },
+                                      "alors": {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "target",
+                                          "ops": [
+                                            {
+                                              "op": "rollMutation",
+                                              "table": {
+                                                "id": "edoc-mental-tzeentch"
+                                              }
+                                            },
+                                            {
+                                              "op": "narrative",
+                                              "text": "ne peuvent pas prendre d'Ambition à court terme pendant les 1d10 semaines suivantes."
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "sinon": {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "target",
+                                          "ops": [
+                                            {
+                                              "op": "corruption",
+                                              "amount": 1
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "sort": {
+                                            "id": "parole-de-tzeentch"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ],
+                        "sansEcheance": true
+                      }
+                    ]
+                  }
                 }
               ]
             }
@@ -7361,11 +7843,19 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "caster",
+              "on": "target",
               "ops": [
                 {
+                  "op": "reveler",
+                  "quoi": "personne",
+                  "champs": [
+                    "motivation",
+                    "intention"
+                  ]
+                },
+                {
                   "op": "narrative",
-                  "text": "Percevoir l'écheveau : Vous pouvez choisir une Cible que vous pouvez voir, et le MJ doit révéler la Motivation, l'Ambition à court terme et l’Ambition à long terme de cette Cible."
+                  "text": "l'Ambition à court terme et l’Ambition à long terme de cette Cible."
                 }
               ]
             }
@@ -20550,51 +21040,73 @@
               "etapes": []
             },
             "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "aveugle"
-                    },
-                    "value": {
-                      "minimum": 1,
-                      "of": {
-                        "times": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "aveugle"
+                        },
+                        "value": {
+                          "minimum": 1,
                           "of": {
-                            "sl": true
-                          },
-                          "factor": -1
+                            "times": {
+                              "of": {
+                                "sl": true
+                              },
+                              "factor": -1
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "sonne"
+                        },
+                        "value": {
+                          "minimum": 1,
+                          "of": {
+                            "times": {
+                              "of": {
+                                "sl": true
+                              },
+                              "factor": -1
+                            }
+                          }
                         }
                       }
-                    }
-                  },
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "sonne"
-                    },
-                    "value": {
-                      "minimum": 1,
-                      "of": {
-                        "times": {
-                          "of": {
-                            "sl": true
-                          },
-                          "factor": -1
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "En cas de Maladresse, la victime gagne un État *Sonné* supplémentaire."
+                    ]
                   }
-                ]
-              }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "maladresse"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "sonne"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
             }
           }
         ]

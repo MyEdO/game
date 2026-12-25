@@ -21843,11 +21843,11 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Aspect sublimé : Les cicatrices, les difformités et, surtout, les Mutations sont indétectables, sauf par des moyens divins."
+                "text": "Les cicatrices, les difformités et, surtout, les Mutations sont indétectables, sauf par des moyens divins."
               },
               {
                 "op": "narrative",
-                "text": "Aspect sublimé : La réussite d'un Test de Perception Difficile (-20) révèle que quelque chose ne va pas, mais sans révéler quoi."
+                "text": "La réussite d'un Test de Perception Difficile (-20) révèle que quelque chose ne va pas, mais sans révéler quoi."
               }
             ]
           }
@@ -22378,24 +22378,70 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Esclave des Ténèbres : Faites un Test opposé de Force Mentale, que vous devez gagner d’au moins +2 DR."
-              },
-              {
-                "op": "narrative",
-                "text": "Esclave des Ténèbres : Si vous y parvenez, l’âme de la victime est envoyée dans les Royaumes du Chaos et le corps est possédé par un démon."
-              },
-              {
-                "op": "narrative",
-                "text": "Esclave des Ténèbres : Si vous ne réussissez pas le Test, votre arrogance est punie par votre dieu. Votre âme est arrachée à son corps, pour ne jamais revenir, à moins que vous ne dépensiez un Point de Destin pour y résister."
+          "kind": "test",
+          "test": {
+            "characteristic": "force-mentale",
+            "opposed": {
+              "attacker": "force-mentale"
+            },
+            "menace": "magie"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "kill"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": -2
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "demoniaque",
+                      "value": 8
+                    }
+                  },
+                  {
+                    "op": "allegeance",
+                    "conduite": "soi"
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "À moins que la Cible ne dépense un Point de Destin, le contrôle du Personnage passe au MJ."
+                  }
+                ]
               }
-            ]
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "incantationImparfaite",
+                    "gravite": "majeure"
+                  }
+                ]
+              }
+            }
           }
         }
       ]
@@ -22404,7 +22450,8 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 80
     },
-    "family": "chaos"
+    "family": "chaos",
+    "maison": "Valeur maison : le démon qui habite le corps lui donne le Trait Démoniaque 8+, que le livre ne chiffre pas, et combat du côté du lanceur (EDOC 13 l.339), #6255."
   },
   {
     "id": "explosion-de-corruption",
@@ -22499,12 +22546,18 @@
       "unit": "km"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "count",
+      "n": 1
     },
     "duration": {
-      "kind": "special",
-      "text": "(DR) jours"
+      "kind": "clock",
+      "value": {
+        "minimum": 1,
+        "of": {
+          "sl": true
+        }
+      },
+      "unit": "days"
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -22530,20 +22583,116 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Obsession : Vous devez posséder un objet chéri ou précieux appartenant à la Cible."
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onHorloge",
+                    "tousLes": {
+                      "minutes": 60
+                    },
+                    "on": "soi",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "accessible",
+                        "menace": "magie"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "maladresse"
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "effetDurable",
+                                "effet": "distrait",
+                                "durationHours": {
+                                  "minimum": 1,
+                                  "of": {
+                                    "sum": [
+                                      {
+                                        "dice": {
+                                          "n": 1,
+                                          "sides": 10
+                                        }
+                                      },
+                                      {
+                                        "times": {
+                                          "of": {
+                                            "bonusOf": "force-mentale"
+                                          },
+                                          "factor": -1
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "passive": [
+                                  {
+                                    "op": "restriction",
+                                    "gating": {
+                                      "action": "none"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "atExpiry",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "intermediaire",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "corruption",
+                          "amount": 1
+                        }
+                      ]
+                    }
+                  }
+                }
               },
               {
                 "op": "narrative",
-                "text": "Obsession : La Cible doit réussir un Test de Résistance Accessible (+20) toutes les heures, ou succomber à son obsession."
+                "text": "En cas d’échec, les Tests suivants deviennent **Intermédiaire (+0),** puis si les échecs s’enchaînent, les Tests sont de plus en plus difficiles"
               },
               {
                 "op": "narrative",
-                "text": "Obsession : À la fin de la durée du Sort, en plus de toutes les autres implications physiques, sociales ou financières, la Cible doit réussir un Test de Résistance Intermédiaire (+0) ou gagner +1 Point de Corruption."
-              },
-              {
-                "op": "narrative",
-                "text": "Obsession : Une Cible ne peut être affectée par ce Sort qu’une seule fois pour chaque Domaine avec lequel il est lancé."
+                "text": "Vous devez posséder un objet chéri ou précieux appartenant à la Cible."
               }
             ]
           }
@@ -22554,7 +22703,9 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 80
     },
-    "family": "chaos"
+    "family": "chaos",
+    "uneFois": "parDomaine",
+    "maison": "Valeur maison : tout à son obsession, la cible ne fait aucune Action (EDOC 13 l.368), #6255."
   },
   {
     "id": "odieux-messager",
@@ -22602,7 +22753,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Odieux messager : Les démons porteront un court message (environ vingt-cinq mots) à votre Cible",
+                "text": "Les démons porteront un court message (environ vingt-cinq mots) à votre Cible",
                 "nombre": 25,
                 "perSL": {
                   "every": 2,
@@ -22673,16 +22824,54 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Pouvoir du Chaos : Tous les Sorts lancés dans un rayon de quelques mètres du point ciblé par le Sort voient leur NI réduit de moitié."
-              },
-              {
-                "op": "narrative",
-                "text": "Pouvoir du Chaos : Toute personne se trouvant dans la Zone d’Effet doit réussir un Test de Résistance Accessible (+20) à la fin de chaque Round ou gagner +1 Point de Corruption."
-              },
-              {
-                "op": "narrative",
-                "text": "Pouvoir du Chaos : Quiconque lance un Sort dans la Zone d’Effet fait son Test avec une Difficulté Accessible (+20)."
+                "op": "zone",
+                "shape": "disc",
+                "passive": [
+                  {
+                    "op": "castingNumberMod",
+                    "modificateur": {
+                      "divide": 2,
+                      "round": "superieur",
+                      "source": {
+                        "book": "ennemi-dans-l-ombre-compagnon",
+                        "page": 81,
+                        "note": "EDOC 13 l.392"
+                      }
+                    }
+                  },
+                  {
+                    "op": "testMod",
+                    "amount": 20,
+                    "contexte": "incantation"
+                  }
+                ],
+                "perRound": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "accessible",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "corruption",
+                          "amount": 1
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             ]
           }
@@ -23143,11 +23332,11 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Avantage de Tzeentch : Pendant que l'Avantage de Tzeentch est en vigueur, vous pouvez lancer votre nouveau Sort comme si vous l'aviez mémorisé, sans pouvoir le transcrire dans un grimoire, un parchemin ou autre."
+                "text": "vous pouvez lancer votre nouveau Sort comme si vous l'aviez mémorisé, sans pouvoir le transcrire dans un grimoire, un parchemin ou autre."
               },
               {
                 "op": "narrative",
-                "text": "Avantage de Tzeentch : Si vous faites une erreur en canalisant ou en lançant ce nouveau Sort, le Sort Avantage de Tzeentch quitte votre esprit avec dégoût, et s'efface également de votre grimoire avait permis lui-même d'y être transcrit."
+                "text": "Si vous faites une erreur en canalisant ou en lançant ce nouveau Sort, le Sort Avantage de Tzeentch quitte votre esprit avec dégoût"
               }
             ]
           }
@@ -23212,34 +23401,79 @@
             "etapes": []
           },
           "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
+            "kind": "si",
+            "condition": {
+              "kind": "maladresse"
+            },
+            "alors": {
+              "kind": "sequence",
+              "etapes": [
                 {
-                  "op": "corruption",
-                  "amount": 1
+                  "kind": "choix",
+                  "par": "cible",
+                  "invite": "Résister à la Mutation ?",
+                  "options": [
+                    {
+                      "id": "resister",
+                      "label": "Dépenser un Point de Détermination",
+                      "cout": {
+                        "en": "determination",
+                        "points": 1
+                      }
+                    },
+                    {
+                      "id": "muter",
+                      "label": "Muter",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "rollMutation"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "corruption",
+                        "amount": 1
+                      },
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "magie-du-chaos",
+                          "spec": "tzeentch"
+                        }
+                      }
+                    ]
+                  }
                 }
               ]
-            }
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Éclair du changement : En cas de Maladresse, la Cible effectue immédiatement un jet de Mutation, et gagne le Talent Magie du Chaos (Tzeentch)."
-              },
-              {
-                "op": "narrative",
-                "text": "Éclair du changement : Un Personnage affecté par ce sort peut résister à une Mutation en dépensant un Point de Détermination."
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "corruption",
+                    "amount": 1
+                  }
+                ]
               }
-            ]
+            }
           }
         }
       ]
@@ -23660,8 +23894,32 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "charOf": "intelligence"
+      },
+      "affects": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "vivant"
+            }
+          },
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "demon"
+            }
+          }
+        ]
+      }
     },
     "duration": {
       "kind": "rounds",
@@ -23691,19 +23949,52 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "caster",
+            "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Flammes vacillantes du capricieux destin : Toutes les créatures vivantes et les démons qui peuvent le percevoir peuvent choisir de relancer chaque Test une fois, comme s’ils avaient dépensé un Point de Chance, même s’ils ont réussi le Test."
-              },
-              {
-                "op": "narrative",
-                "text": "Flammes vacillantes du capricieux destin : Chaque fois, ils doivent réussir un Test de Résistance Intermédiaire (+0) ou gagner +1 Point de Corruption."
-              },
-              {
-                "op": "narrative",
-                "text": "Flammes vacillantes du capricieux destin : Les Personnages portant la marque de Tzeentch sont immunisés à cette Corruption."
+                "op": "freeReroll",
+                "cadence": "illimitee",
+                "cout": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "marque-de-tzeentch"
+                      }
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "intermediaire",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "corruption",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
               }
             ]
           }
@@ -23714,7 +24005,8 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 82
     },
-    "family": "chaos"
+    "family": "chaos",
+    "maison": "Valeur maison : le feu se perçoit à la portée du Sort, un rayon d’Intelligence en mètres, par ceux qui s’y trouvent quand il jaillit (EDOC 13 l.481), #6255."
   },
   {
     "id": "la-main-pourpre",
@@ -23735,8 +24027,14 @@
       "n": 1
     },
     "duration": {
-      "kind": "special",
-      "text": "Variable"
+      "kind": "clock",
+      "value": {
+        "minimum": 1,
+        "of": {
+          "sl": true
+        }
+      },
+      "unit": "hours"
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -23763,7 +24061,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "La Main Pourpre : Si cet objet est obtenu et que le Sort est lancé avec succès, la paumes des mains de la Cible deviennent d’un profond violet."
+                "text": "le sorcier doit d'abord obtenir un petit morceau de sa Cible : un cheveu perdu ou une rognure d'ongle d'orteil suffisent."
               }
             ]
           }
@@ -23795,8 +24093,7 @@
       "n": 1
     },
     "duration": {
-      "kind": "special",
-      "text": "Variable"
+      "kind": "instant"
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -23836,12 +24133,19 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Malédiction de Tzeentch : Si le Lanceur gagne, la Cible perd l'accès à un Sort pris au hasard."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Malédiction de Tzeentch : Les effets de la Malédiction durent un jour pour chaque DR obtenu par le Lanceur lors du Test opposé."
+                  "op": "oublierLeSort",
+                  "tire": true,
+                  "durationDays": {
+                    "minimum": 1,
+                    "of": {
+                      "times": {
+                        "of": {
+                          "sl": true
+                        },
+                        "factor": -1
+                      }
+                    }
+                  }
                 }
               ]
             }
@@ -23907,14 +24211,6 @@
                   "amount": 1
                 },
                 "temporary": true
-              },
-              {
-                "op": "narrative",
-                "text": "Maître du Destin : Cependant, si le Sort échoue, pour chaque DR négatif, le Lanceur reçoit un Point de Corruption pour avoir examiné un éventail vertigineux d’inquiétants échos futurs."
-              },
-              {
-                "op": "narrative",
-                "text": "Maître du Destin : Une fois que le Sort est lancé, il ne peut plus l'être à nouveau, jusqu’à ce que sa durée soit écoulée."
               }
             ]
           }
@@ -23925,7 +24221,30 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 82
     },
-    "family": "chaos"
+    "family": "chaos",
+    "echec": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "corruption",
+            "amount": {
+              "minimum": 0,
+              "of": {
+                "times": {
+                  "of": {
+                    "sl": true
+                  },
+                  "factor": -1
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
   },
   {
     "id": "parole-de-tzeentch",
@@ -23969,42 +24288,267 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+          "kind": "test",
+          "test": {
+            "characteristic": "intelligence",
+            "opposed": {
+              "attacker": "intelligence"
+            },
+            "menace": "magie"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
               {
-                "op": "condition",
-                "id": {
-                  "id": "sonne"
-                },
-                "value": 1,
-                "valuePerSL": {
-                  "every": 1,
-                  "amount": 1
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "sonne"
+                      },
+                      "value": {
+                        "sum": [
+                          1,
+                          {
+                            "times": {
+                              "of": {
+                                "sl": true
+                              },
+                              "factor": -1
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
                 }
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Parole de Tzeentch : En cas de Maladresse, elle gagne l’État Inconscient, et +1 Point de Corruption."
               },
               {
-                "op": "narrative",
-                "text": "Parole de Tzeentch : Une fois que tous les États ont été retirés, les Cibles affectées doivent réussir un Test de Résistance Accessible (+20), ou gagner +1 Corruption."
+                "kind": "si",
+                "condition": {
+                  "kind": "maladresse"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "inconscient"
+                        }
+                      },
+                      {
+                        "op": "corruption",
+                        "amount": 1
+                      }
+                    ]
+                  }
+                }
               },
               {
-                "op": "narrative",
-                "text": "Parole de Tzeentch : Si elles obtiennent une Maladresse, elles gagnent immédiatement 1 Mutation mentale, et ne peuvent pas prendre d’Ambition à court terme pendant les 1d10 semaines suivantes."
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "effetsDeclenches",
+                      "effects": [
+                        {
+                          "trigger": "onRoundEnd",
+                          "on": "soi",
+                          "flow": {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "compare",
+                              "subject": {
+                                "who": "target",
+                                "condition": []
+                              },
+                              "op": "==",
+                              "value": 0
+                            },
+                            "alors": {
+                              "kind": "sequence",
+                              "etapes": [
+                                {
+                                  "kind": "test",
+                                  "test": {
+                                    "skill": {
+                                      "id": "resistance"
+                                    },
+                                    "difficulty": "accessible",
+                                    "menace": "magie"
+                                  },
+                                  "reussite": {
+                                    "kind": "sequence",
+                                    "etapes": []
+                                  },
+                                  "echec": {
+                                    "kind": "si",
+                                    "condition": {
+                                      "kind": "maladresse"
+                                    },
+                                    "alors": {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "target",
+                                        "ops": [
+                                          {
+                                            "op": "rollMutation",
+                                            "table": {
+                                              "id": "edoc-mental-tzeentch"
+                                            }
+                                          },
+                                          {
+                                            "op": "narrative",
+                                            "text": "ne peuvent pas prendre d'Ambition à court terme pendant les 1d10 semaines suivantes."
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "sinon": {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "target",
+                                        "ops": [
+                                          {
+                                            "op": "corruption",
+                                            "amount": 1
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "sort": {
+                                          "id": "parole-de-tzeentch"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "trigger": "onHorloge",
+                          "tousLes": {
+                            "minutes": 1
+                          },
+                          "on": "soi",
+                          "flow": {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "compare",
+                              "subject": {
+                                "who": "target",
+                                "condition": []
+                              },
+                              "op": "==",
+                              "value": 0
+                            },
+                            "alors": {
+                              "kind": "sequence",
+                              "etapes": [
+                                {
+                                  "kind": "test",
+                                  "test": {
+                                    "skill": {
+                                      "id": "resistance"
+                                    },
+                                    "difficulty": "accessible",
+                                    "menace": "magie"
+                                  },
+                                  "reussite": {
+                                    "kind": "sequence",
+                                    "etapes": []
+                                  },
+                                  "echec": {
+                                    "kind": "si",
+                                    "condition": {
+                                      "kind": "maladresse"
+                                    },
+                                    "alors": {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "target",
+                                        "ops": [
+                                          {
+                                            "op": "rollMutation",
+                                            "table": {
+                                              "id": "edoc-mental-tzeentch"
+                                            }
+                                          },
+                                          {
+                                            "op": "narrative",
+                                            "text": "ne peuvent pas prendre d'Ambition à court terme pendant les 1d10 semaines suivantes."
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "sinon": {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "target",
+                                        "ops": [
+                                          {
+                                            "op": "corruption",
+                                            "amount": 1
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "sort": {
+                                          "id": "parole-de-tzeentch"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ],
+                      "sansEcheance": true
+                    }
+                  ]
+                }
               }
             ]
           }
@@ -24016,8 +24560,13 @@
       "page": 83
     },
     "family": "chaos",
-    "opposed": {
-      "characteristic": "intelligence"
+    "conditionDeLancement": {
+      "kind": "has",
+      "who": "target",
+      "what": "group",
+      "ref": {
+        "id": "vivant"
+      }
     }
   },
   {
@@ -24028,10 +24577,12 @@
     "subType": "Tzeentch",
     "cn": 3,
     "range": {
-      "kind": "self"
+      "kind": "special",
+      "text": "Ligne de vue"
     },
     "target": {
-      "kind": "self"
+      "kind": "count",
+      "n": 1
     },
     "duration": {
       "kind": "rounds",
@@ -24058,11 +24609,19 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "caster",
+            "on": "target",
             "ops": [
               {
+                "op": "reveler",
+                "quoi": "personne",
+                "champs": [
+                  "motivation",
+                  "intention"
+                ]
+              },
+              {
                 "op": "narrative",
-                "text": "Percevoir l'écheveau : Vous pouvez choisir une Cible que vous pouvez voir, et le MJ doit révéler la Motivation, l'Ambition à court terme et l’Ambition à long terme de cette Cible."
+                "text": "l'Ambition à court terme et l’Ambition à long terme de cette Cible."
               }
             ]
           }
@@ -24286,8 +24845,53 @@
                 "op": "sansDefense"
               },
               {
-                "op": "narrative",
-                "text": "Transformation de Tzeentch : Lorsque la Transformation de Tzeentch prend fin, la Cible doit faire un Test de **Résistance Intermédiaire (+0),** auquel vous opposez votre Compétence Langue (Magick). Si elle perd, elle gagne +1 Point de Corruption, +1 Point supplémentaire pour chaque DR d'écart."
+                "op": "atExpiry",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "intermediaire",
+                    "menace": "magie",
+                    "opposed": {
+                      "attacker": "intelligence",
+                      "attackerSkill": {
+                        "id": "langue",
+                        "spec": "magick"
+                      }
+                    }
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "corruption",
+                          "amount": {
+                            "sum": [
+                              1,
+                              {
+                                "times": {
+                                  "of": {
+                                    "sl": true
+                                  },
+                                  "factor": -1
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             ]
           }
@@ -53785,8 +54389,26 @@
                 "amount": 1
               },
               {
-                "op": "narrative",
-                "text": "un bonus de +20 à tous les Tests de Discrétion que vous effectuez dans la pénombre."
+                "op": "tantQue",
+                "si": {
+                  "kind": "eclairage",
+                  "who": "target",
+                  "est": [
+                    "penombre",
+                    "noir"
+                  ]
+                },
+                "passive": [
+                  {
+                    "op": "testMod",
+                    "amount": 20,
+                    "skills": [
+                      {
+                        "id": "discretion"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -54565,18 +55187,49 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "skillMod",
-                "skill": {
-                  "id": "projectiles"
+                "op": "zone",
+                "shape": "disc",
+                "qui": {
+                  "kind": "relation",
+                  "who": "target",
+                  "is": "adversaire"
                 },
-                "mod": -10
+                "passive": [
+                  {
+                    "op": "testMod",
+                    "amount": -10,
+                    "attaque": "distance"
+                  },
+                  {
+                    "op": "restriction",
+                    "gating": {
+                      "vol": "interdit"
+                    }
+                  }
+                ]
               },
               {
-                "op": "narrative",
-                "text": "Les ennemis ne peuvent pas voler dans cette tempête hurlante."
+                "op": "zone",
+                "shape": "disc",
+                "qui": {
+                  "kind": "not",
+                  "of": {
+                    "kind": "relation",
+                    "who": "target",
+                    "is": "adversaire"
+                  }
+                },
+                "passive": [
+                  {
+                    "op": "incomingAttackMod",
+                    "mode": "distance",
+                    "amount": -10,
+                    "vs": "adverseDuDehors"
+                  }
+                ]
               }
             ]
           }
@@ -55015,10 +55668,6 @@
                 "resource": "fortune",
                 "amount": 1,
                 "temporary": true
-              },
-              {
-                "op": "narrative",
-                "text": "Vous ne pouvez bénéficier de ce sort qu'une fois par période de 13 heures."
               }
             ]
           }
@@ -55538,20 +56187,24 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Si la partie du corps touchée est recouverte d'une armure métallique, ignorez les PA de l'armure et ajoutez-les aux Dégâts infligés."
-              },
-              {
-                "op": "narrative",
-                "text": "En cas de Succès Critique au Test d'Incantation, l'énergie de malepierre vous submerge brièvement. En plus de tous les autres effets d'Incantation Critique, vous subissez +1 Dégât."
-              }
-            ]
+          "kind": "si",
+          "condition": {
+            "kind": "incantationCritique"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 1,
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                }
+              ]
+            }
           }
         }
       ]
@@ -55560,7 +56213,9 @@
       "book": "rat-cornu-compagnon",
       "page": 46,
       "note": "LRCC 23 l.257"
-    }
+    },
+    "bypass": "metal",
+    "bonusFromBypass": true
   },
   {
     "id": "maletempete",
@@ -55630,15 +56285,28 @@
                         "amount": 10,
                         "ignoreTB": false,
                         "ignoreAP": false,
-                        "bypassArmour": "metal"
+                        "bypassArmour": "metal",
+                        "localisation": "tete"
                       }
                     ]
                   }
                 }
               },
               {
-                "op": "narrative",
-                "text": "Si le lanceur du sort le souhaite, il peut utiliser son Action pour déplacer la tempête en cours vers n'importe quel emplacement situé dans un rayon de (Force Mentale) mètres."
+                "op": "gesteOffert",
+                "sansEcheance": true,
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "deplacerLaZone"
+                      }
+                    ]
+                  }
+                }
               }
             ]
           }
@@ -55707,28 +56375,67 @@
             "etapes": []
           },
           "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "charDamage",
-                  "characteristic": "endurance",
-                  "amount": {
-                    "sl": "incantation"
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Les créatures dont l'Endurance est réduite à 0 sont tuées. Les Personnages peuvent dépenser un point de Destin pour être réduits à 1 point d'Endurance et 0 Blessure à la place."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Les victimes qui survivent regagnent 1 point d'Endurance par jour de repos complet. S'il est soigné avec une forme de guérison capable de supprimer une Blessure Critique, le Personnage récupère 1d10 points d'Endurance supplémentaires perdue."
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "charDamage",
+                      "characteristic": "endurance",
+                      "amount": {
+                        "sl": "incantation"
+                      }
+                    }
+                  ]
                 }
-              ]
-            }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "characteristic": "endurance"
+                  },
+                  "op": "<=",
+                  "value": 0
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "kill",
+                        "survie": {
+                          "caracteristique": "endurance",
+                          "valeur": 1,
+                          "blessures": 0
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "narrative",
+                      "text": "Les victimes qui survivent regagnent 1 point d'Endurance par jour de repos complet. S'il est soigné avec une forme de guérison capable de supprimer une Blessure Critique, le Personnage récupère 1d10 points d'Endurance supplémentaires perdue."
+                    }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]
@@ -55896,54 +56603,95 @@
             "on": "caster",
             "ops": [
               {
-                "op": "wounds",
-                "amount": 1,
-                "ignoreTB": true,
-                "ignoreAP": true
-              },
-              {
-                "op": "augmentWeapon",
-                "onHitEffects": [
-                  {
-                    "trigger": "onHit",
-                    "on": "victime",
-                    "flow": {
-                      "kind": "test",
-                      "test": {
-                        "skill": {
-                          "id": "resistance"
-                        },
-                        "difficulty": "difficile",
-                        "menace": "magie"
-                      },
-                      "reussite": {
-                        "kind": "sequence",
-                        "etapes": []
-                      },
-                      "echec": {
-                        "kind": "effet",
-                        "effet": {
-                          "type": "ops",
-                          "on": "target",
-                          "ops": [
-                            {
-                              "op": "wounds",
-                              "amount": {
-                                "bonusOf": "force-mentale"
-                              },
-                              "ignoreTB": true,
-                              "ignoreAP": true
-                            }
-                          ]
+                "op": "gesteOffert",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "leverLEffetDurable",
+                        "sort": {
+                          "id": "pustule-toxique"
                         }
+                      },
+                      {
+                        "op": "wounds",
+                        "amount": 1,
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      },
+                      {
+                        "op": "augmentWeapon",
+                        "onHitEffects": [
+                          {
+                            "trigger": "onHit",
+                            "on": "victime",
+                            "flow": {
+                              "kind": "si",
+                              "condition": {
+                                "kind": "woundsDealt",
+                                "op": "==",
+                                "value": 0
+                              },
+                              "alors": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "wounds",
+                                      "amount": 1,
+                                      "ignoreTB": true,
+                                      "ignoreAP": true
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "trigger": "onHit",
+                            "on": "victime",
+                            "flow": {
+                              "kind": "test",
+                              "test": {
+                                "skill": {
+                                  "id": "resistance"
+                                },
+                                "difficulty": "difficile",
+                                "menace": "magie"
+                              },
+                              "reussite": {
+                                "kind": "sequence",
+                                "etapes": []
+                              },
+                              "echec": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "wounds",
+                                      "amount": {
+                                        "bonusOf": "force-mentale"
+                                      },
+                                      "ignoreTB": true,
+                                      "ignoreAP": true
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        ]
                       }
-                    }
+                    ]
                   }
-                ]
-              },
-              {
-                "op": "narrative",
-                "text": "Toute arme enduite de cette sécrétion toxique inflige au moins 1 Blessure."
+                }
               },
               {
                 "op": "narrative",
@@ -56035,51 +56783,73 @@
             "etapes": []
           },
           "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "aveugle"
-                  },
-                  "value": {
-                    "minimum": 1,
-                    "of": {
-                      "times": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "aveugle"
+                      },
+                      "value": {
+                        "minimum": 1,
                         "of": {
-                          "sl": true
-                        },
-                        "factor": -1
+                          "times": {
+                            "of": {
+                              "sl": true
+                            },
+                            "factor": -1
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "sonne"
+                      },
+                      "value": {
+                        "minimum": 1,
+                        "of": {
+                          "times": {
+                            "of": {
+                              "sl": true
+                            },
+                            "factor": -1
+                          }
+                        }
                       }
                     }
-                  }
-                },
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "sonne"
-                  },
-                  "value": {
-                    "minimum": 1,
-                    "of": {
-                      "times": {
-                        "of": {
-                          "sl": true
-                        },
-                        "factor": -1
-                      }
-                    }
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "En cas de Maladresse, la victime gagne un État *Sonné* supplémentaire."
+                  ]
                 }
-              ]
-            }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "maladresse"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "sonne"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         }
       ]
@@ -74172,8 +74942,51 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "The user must make an extended **Difficult (–10) Navigate** Test to follow the dowsing instrument's subtle instructions, with each Test requiring an hour, and a total of between 5 and 15 SL being required to succeed."
+                "op": "gesteOffert",
+                "minutes": 60,
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "orientation"
+                    },
+                    "difficulty": "complexe"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                },
+                "cumul": {
+                  "cible": {
+                    "sum": [
+                      3,
+                      {
+                        "dice": {
+                          "n": 2,
+                          "sides": 6
+                        }
+                      }
+                    ]
+                  },
+                  "atteint": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "reveler",
+                          "quoi": "indice"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             ]
           }
@@ -74184,7 +74997,8 @@
       "book": "reikland-miscellanea",
       "page": 120,
       "note": "RM 48 l.71"
-    }
+    },
+    "maison": "Valeur maison : les 5 à 15 DR à réunir se tirent à 3 + 2d6 (RM 48 l.83), et l’entrave trouvée donne un indice, #6255."
   },
   {
     "id": "fleau-des-esprits",
@@ -74226,81 +75040,114 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "Où étaler la mixture ?",
+      "options": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "augmentWeapon",
-                "addQualities": [
-                  "huile-contre-les-corps-morts"
-                ],
-                "onHitEffects": [
-                  {
-                    "trigger": "onHit",
-                    "on": "victime",
-                    "flow": {
-                      "kind": "si",
-                      "condition": {
-                        "kind": "all",
-                        "of": [
-                          {
-                            "kind": "woundsDealt",
-                            "op": ">",
-                            "value": 0
-                          },
-                          {
-                            "kind": "has",
-                            "who": "target",
-                            "what": "group",
-                            "ref": {
-                              "id": "vivant"
-                            }
-                          }
-                        ]
-                      },
-                      "alors": {
-                        "kind": "effet",
-                        "effet": {
-                          "type": "ops",
-                          "on": "caster",
-                          "ops": [
+          "id": "arme",
+          "label": "Sur une arme",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "augmentWeapon",
+                  "addQualities": [
+                    "huile-contre-les-corps-morts"
+                  ],
+                  "onHitEffects": [
+                    {
+                      "trigger": "onHit",
+                      "on": "victime",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "all",
+                          "of": [
                             {
-                              "op": "leverLEffetDurable",
-                              "sort": {
-                                "id": "fleau-des-esprits"
+                              "kind": "woundsDealt",
+                              "op": ">",
+                              "value": 0
+                            },
+                            {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "group",
+                              "ref": {
+                                "id": "vivant"
                               }
                             }
                           ]
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "sort": {
+                                  "id": "fleau-des-esprits"
+                                }
+                              }
+                            ]
+                          }
                         }
                       }
                     }
+                  ]
+                },
+                {
+                  "op": "augmentWeapon",
+                  "magie": "absente",
+                  "addQualities": [
+                    "huile-contre-les-spectres"
+                  ]
+                },
+                {
+                  "op": "augmentWeapon",
+                  "magie": "requise",
+                  "addQualities": [
+                    "huile-sur-arme-magique"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "seuil",
+          "label": "Sur l’entrée d’une demeure",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "radiusMeters": 1,
+                  "qui": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "ethere"
+                    }
+                  },
+                  "barriere": {
+                    "test": {
+                      "characteristic": "force-mentale",
+                      "difficulty": "difficile"
+                    }
                   }
-                ]
-              },
-              {
-                "op": "augmentWeapon",
-                "magie": "absente",
-                "addQualities": [
-                  "huile-contre-les-spectres"
-                ]
-              },
-              {
-                "op": "augmentWeapon",
-                "magie": "requise",
-                "addQualities": [
-                  "huile-sur-arme-magique"
-                ]
-              },
-              {
-                "op": "narrative",
-                "text": "Smearing it on the entrances to a home can bar a spirit from entering it, and any such beings must make a **Hard (–20) Willpower** Test to enter a dwelling protected in this way."
-              }
-            ]
+                }
+              ]
+            }
           }
         }
       ]
@@ -74309,7 +75156,8 @@
       "book": "reikland-miscellanea",
       "page": 121,
       "note": "RM 48 l.91"
-    }
+    },
+    "maison": "Valeur maison : l’entrée protégée se tient à un mètre de qui l’enduit, et les esprits sont les êtres au Trait Éthéré (RM 48 l.103), #6255."
   },
   {
     "id": "flambee",
@@ -74367,14 +75215,29 @@
                 "amount": 20,
                 "characteristic": "endurance",
                 "contexte": "froid"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "lumiere": {
+                  "radiusMeters": 10,
+                  "tone": {
+                    "id": "flamme"
+                  }
+                }
               },
               {
                 "op": "narrative",
-                "text": "you strike a fire that cannot be extinguished by normal means while the spell endures, so long as sufficient fuel is available."
-              },
-              {
-                "op": "narrative",
-                "text": "even rancid or poisoned ingredients cooked over such a blaze will be rendered safe, if not entirely appetising."
+                "text": "even rancid or poisoned ingredients cooked over such a blaze will be rendered safe"
               }
             ]
           }
@@ -74386,7 +75249,7 @@
       "page": 121,
       "note": "RM 48 l.109"
     },
-    "maison": "Le feu réchauffe ceux qui l’entourent, dans un diamètre du Bonus de Force Mentale en mètres, que le livre ne chiffre pas."
+    "maison": "Le feu réchauffe ceux qui l’entourent, dans un diamètre du Bonus de Force Mentale en mètres, que le livre ne chiffre pas. Il éclaire à 10 mètres."
   },
   {
     "id": "onirion",
@@ -74430,19 +75293,6 @@
     "effects": {
       "kind": "sequence",
       "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "When casting this spell, you may specify the type of dream you would like the subject to have the next time they sleep."
-              }
-            ]
-          }
-        },
         {
           "kind": "choix",
           "invite": "Rêve envoyé : un cauchemar, qui laisse un État Exténué au réveil ?",
@@ -74760,8 +75610,45 @@
                 "amount": 20
               },
               {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onHorloge",
+                    "tousLes": {
+                      "jours": 1
+                    },
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "money",
+                            "montant": {
+                              "brass": {
+                                "times": {
+                                  "of": {
+                                    "dice": {
+                                      "n": 1,
+                                      "sides": 10
+                                    }
+                                  },
+                                  "factor": -1
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
                 "op": "narrative",
-                "text": "Their food spoils quickly, their coin purse develops holes, they lose more frequently at games of chance, and other minor inconveniences assail them daily."
+                "text": "Their food spoils quickly"
               }
             ]
           }
@@ -74772,7 +75659,8 @@
       "book": "reikland-miscellanea",
       "page": 123,
       "note": "RM 48 l.169"
-    }
+    },
+    "maison": "Valeur maison : la bourse trouée perd 1d10 sous par jour, que le livre ne chiffre pas (RM 48 l.181), #6255."
   },
   {
     "id": "pacte-des-dieux",
@@ -74814,14 +75702,123 @@
       "kind": "sequence",
       "etapes": [
         {
+          "kind": "choix",
+          "invite": "Quel esprit appeler ?",
+          "options": [
+            {
+              "id": "pie-grieche",
+              "label": "La Pie-grièche d’Unterdell : qu’elle épie, au prix de votre sang",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 1,
+                      "ignoreTB": true,
+                      "ignoreAP": true
+                    },
+                    {
+                      "op": "reveler",
+                      "quoi": "indice"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "bruck",
+              "label": "Brück la Babillarde : qu’elle parle aux eaux, au prix d’une pistole d’argent",
+              "quand": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "terrain",
+                    "who": "caster",
+                    "est": [
+                      "eau"
+                    ]
+                  },
+                  {
+                    "kind": "milieu",
+                    "est": [
+                      "mer",
+                      "lac",
+                      "riviere"
+                    ]
+                  }
+                ]
+              },
+              "prix": {
+                "montant": {
+                  "brass": 12
+                },
+                "payeur": "heros"
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "reveler",
+                      "quoi": "indice"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "morock",
+              "label": "Morock le Preneur d’Os : qu’il interroge les morts alentour",
+              "quand": {
+                "kind": "milieu",
+                "est": [
+                  "cimetiere",
+                  "ruines"
+                ]
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "reveler",
+                      "quoi": "mort",
+                      "radiusMeters": {
+                        "charOf": "force-mentale"
+                      },
+                      "nombre": 12,
+                      "champs": [
+                        "cause",
+                        "date",
+                        "espece"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "aucun",
+              "label": "N’en appeler aucun"
+            }
+          ]
+        },
+        {
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
                 "op": "narrative",
-                "text": "If the spell is successful, the spirit will perform the requested task, though most will demand something in return — as is their right under the pacts of old."
+                "text": "for more formidable tasks a greater boon is always required"
               }
             ]
           }
@@ -74832,7 +75829,8 @@
       "book": "reikland-miscellanea",
       "page": 123,
       "note": "RM 48 l.187"
-    }
+    },
+    "maison": "Valeur maison : la tâche et l’offrande de chaque esprit, que le livre laisse au meneur (RM 48 l.199), #6255."
   },
   {
     "id": "bannissement-de-bol",
@@ -75732,8 +76730,8 @@
       "kind": "touch"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "count",
+      "n": 1
     },
     "duration": {
       "kind": "clock",
@@ -75766,8 +76764,37 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "For the duration, this spell's target will always point towards the original owner of the blood, so long as they are still alive. It gives no indication of distance, only direction."
+                "op": "reveler",
+                "quoi": "direction",
+                "vers": "cible"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "gesteOffert",
+                "cout": "gratuit",
+                "sansEcheance": true,
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "ciblesDuSort",
+                    "ops": [
+                      {
+                        "op": "reveler",
+                        "quoi": "direction",
+                        "vers": "cible"
+                      }
+                    ]
+                  }
+                }
               }
             ]
           }
@@ -75778,7 +76805,20 @@
       "book": "reikland-miscellanea",
       "page": 126,
       "note": "RM 48 l.315"
-    }
+    },
+    "conditionDeLancement": {
+      "kind": "compare",
+      "subject": {
+        "who": "target",
+        "field": "woundsCurrent"
+      },
+      "op": "<",
+      "value": {
+        "who": "target",
+        "field": "woundsMax"
+      }
+    },
+    "maison": "Valeur maison : le sang frais se prend sur une cible blessée, au toucher (RM 48 l.325), #6255."
   },
   {
     "id": "abime-du-miroir",
@@ -75795,8 +76835,11 @@
       "kind": "touch"
     },
     "target": {
-      "kind": "count",
-      "n": 1
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
     },
     "duration": {
       "kind": "rounds",
@@ -75825,12 +76868,87 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Anyone who passes through this portal immediately becomes trapped there, and for each day they remain in that place they must make a **Challenging (+0) Endurance** Test or vanish forever"
-              },
+                "op": "zone",
+                "shape": "disc",
+                "onCross": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "retirerDuJeu",
+                        "jusqua": "prochaineIncantation",
+                        "retour": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "sort": {
+                                  "id": "abime-du-miroir"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "op": "effetsDeclenches",
+                        "effects": [
+                          {
+                            "trigger": "onHorloge",
+                            "tousLes": {
+                              "jours": 1
+                            },
+                            "on": "soi",
+                            "flow": {
+                              "kind": "test",
+                              "test": {
+                                "skill": {
+                                  "id": "resistance"
+                                },
+                                "difficulty": "intermediaire"
+                              },
+                              "reussite": {
+                                "kind": "sequence",
+                                "etapes": []
+                              },
+                              "echec": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "kill"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        ],
+                        "sansEcheance": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
               {
                 "op": "narrative",
                 "text": "While in this realm and still alive, victims may attempt a **Challenging (+0) Cool** Test to appear in reflective surfaces nearby."
@@ -75942,10 +77060,11 @@
     },
     "cn": 5,
     "range": {
-      "kind": "self"
+      "kind": "touch"
     },
     "target": {
-      "kind": "self"
+      "kind": "count",
+      "n": 1
     },
     "duration": {
       "kind": "special",
@@ -75969,6 +77088,144 @@
       "kind": "sequence",
       "etapes": [
         {
+          "kind": "choix",
+          "par": "cible",
+          "invite": "Se lier par ce pacte : ne jamais lever la main l’un sur l’autre ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Prendre la lame et serrer la main",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetsDeclenches",
+                          "sansEcheance": true,
+                          "effects": [
+                            {
+                              "trigger": "onAttacked",
+                              "on": "victime",
+                              "flow": {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "all",
+                                  "of": [
+                                    {
+                                      "kind": "effetDurable",
+                                      "sort": {
+                                        "id": "lien-du-pacte"
+                                      }
+                                    },
+                                    {
+                                      "kind": "not",
+                                      "of": {
+                                        "kind": "has",
+                                        "who": "target",
+                                        "what": "trait",
+                                        "ref": {
+                                          "id": "pacte-rompu"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "grantTrait",
+                                        "trait": {
+                                          "id": "pacte-rompu"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "effetsDeclenches",
+                          "sansEcheance": true,
+                          "effects": [
+                            {
+                              "trigger": "onAttacked",
+                              "on": "victime",
+                              "flow": {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "all",
+                                  "of": [
+                                    {
+                                      "kind": "effetDurable",
+                                      "sort": {
+                                        "id": "lien-du-pacte"
+                                      }
+                                    },
+                                    {
+                                      "kind": "not",
+                                      "of": {
+                                        "kind": "has",
+                                        "who": "target",
+                                        "what": "trait",
+                                        "ref": {
+                                          "id": "pacte-rompu"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "grantTrait",
+                                        "trait": {
+                                          "id": "pacte-rompu"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Refuser"
+            }
+          ]
+        },
+        {
           "kind": "effet",
           "effet": {
             "type": "ops",
@@ -75976,11 +77233,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Another living creature must then willingly take up the implement, cut their own hand, and grasp yours."
-              },
-              {
-                "op": "narrative",
-                "text": "If the subject breaks the terms of the agreement anyway, they are afflicted with a curse of frailty"
+                "text": "If the subject is about to undertake an action which would break their agreement, they receive one warning."
               }
             ]
           }
@@ -75992,7 +77245,28 @@
       "page": 128,
       "note": "RM 48 l.361"
     },
-    "maison": "Rompre le pacte donne le Trait Pacte rompu, que la scène pose (`grantTrait`) et retire à l’amende honorable."
+    "maison": "Valeur maison : les termes que le jeu sait juger sont la paix entre les deux liés (RM 48 l.371) ; d’autres termes, une scène les pose et donne le Trait Pacte rompu (`grantTrait`), qu’elle retire à l’amende honorable, #6255.",
+    "conditionDeLancement": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "vivant"
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "relation",
+            "who": "target",
+            "is": "soi"
+          }
+        }
+      ]
+    }
   },
   {
     "id": "jarre-a-douleur",
@@ -76100,8 +77374,11 @@
       "kind": "self"
     },
     "target": {
-      "kind": "count",
-      "n": 1
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
     },
     "duration": {
       "kind": "clock",
@@ -76131,11 +77408,25 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "For the duration of the spell, the path becomes incomprehensible to any who would attempt to walk it, whether or not they are following you."
+                "op": "zone",
+                "shape": "disc",
+                "qui": {
+                  "kind": "not",
+                  "of": {
+                    "kind": "relation",
+                    "who": "target",
+                    "is": "soi"
+                  }
+                },
+                "passive": [
+                  {
+                    "op": "tourImpose",
+                    "geste": "errer"
+                  }
+                ]
               }
             ]
           }
@@ -76146,7 +77437,8 @@
       "book": "reikland-miscellanea",
       "page": 129,
       "note": "RM 48 l.407"
-    }
+    },
+    "maison": "Valeur maison : le chemin embrouillé tient dans un rayon du Bonus de Force Mentale en mètres autour du lanceur (RM 48 l.417), #6255."
   },
   {
     "id": "invocation-sans-nom",
@@ -76286,22 +77578,38 @@
         {
           "kind": "si",
           "condition": {
-            "kind": "any",
+            "kind": "all",
             "of": [
               {
-                "kind": "has",
-                "who": "target",
-                "what": "trait",
-                "ref": {
-                  "id": "ethere"
-                }
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "ethere"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "demoniaque"
+                    }
+                  }
+                ]
               },
               {
-                "kind": "has",
-                "who": "target",
-                "what": "trait",
-                "ref": {
-                  "id": "demoniaque"
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "terreur"
+                  }
                 }
               }
             ]
@@ -76334,19 +77642,6 @@
               }
             }
           }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "This spell does not affect powerful entities such as Wraiths or Greater Daemons."
-              }
-            ]
-          }
         }
       ]
     },
@@ -76354,7 +77649,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 81,
       "note": "HEPG 37 l.31"
-    }
+    },
+    "maison": "Valeur maison : les entités puissantes, Spectres et démons majeurs, sont celles au Trait Terreur (HEPG 37 l.43), #6255."
   },
   {
     "id": "alarme-magique",
