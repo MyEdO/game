@@ -164,9 +164,9 @@ describe('le Vol porte le Déplacement, pas la Course ni la Charge (LDB 85 l.433
   it('Vol 20, M 4 : les budgets de Course et de Charge sont ceux de M 4 ; le Déplacement, celui du Vol', () => {
     const marcheur = heroAuTour(null);
     const mpt = sceneMetresPerTile(g().scene);
-    const aPied = { charge: budgetDeCharge(g().battle!, marcheur, mpt), course: budgetDeCourse(g().battle!, marcheur, mpt) };
+    const aPied = { charge: budgetDeCharge(g().battle!, marcheur, null, mpt), course: budgetDeCourse(g().battle!, marcheur, mpt) };
     const volant = heroAuTour(20);
-    expect({ charge: budgetDeCharge(g().battle!, volant, mpt), course: budgetDeCourse(g().battle!, volant, mpt) }).toEqual(aPied);
+    expect({ charge: budgetDeCharge(g().battle!, volant, null, mpt), course: budgetDeCourse(g().battle!, volant, mpt) }).toEqual(aPied);
     expect(mountMovement(g().battle!, volant, mpt), 'Vol 20 m : 10 cases de Déplacement').toBe(20 / mpt);
   });
 

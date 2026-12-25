@@ -20,7 +20,8 @@ import {
 } from '../noyau/index';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { PanneauDeLHote } from './elements';
-import { jouerLeJeu, jouerLeResultat, lignesSuivantes, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
+import { jouerLAppel } from './geste';
+import { jouerLeResultat, lignesSuivantes, resultatParReprise, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
 import type { PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, type RencontreClose } from './rencontre';
 import { sauvegardable } from './sauvegardes';
@@ -54,7 +55,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
    *  (`rencontreParReprise`), puis rend le coup du monde. MyEdO/game#7689 */
   function* rencontreSansJoueur(panneau: PanneauDeLHote): Generator<void, CoupJoue> {
     const { resultat } = yield* rencontreDuMonde(o, campagne.contenu, (derivee, recus) => rencontreParReprise(derivee, recus, { choisir: choisirSansJoueur }));
-    return jouerLeResultat(o, resultat, panneau);
+    return yield* resultatParReprise(o, resultat, panneau);
   }
   return {
     o,
@@ -81,11 +82,12 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
       poser(jouer([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: origine.id } } }] }], entree.panneau));
     },
     semaine: (panneau: PanneauDeLHote) => jouer([{ type: 'interlude', weeks: 1 }], panneau),
-    /** Résout le tour de campagne (`gesteDeResoudreLeTour`), ses fenêtres laissées au joueur ; lève son refus. MyEdO/game#7024 */
-    tourSuivant(panneau: PanneauDeLHote): CoupJoue {
+    /** Résout le tour de campagne (`gesteDeResoudreLeTour`), ses fenêtres laissées au joueur, et cède à chaque
+     *  reprise de l'horloge (`resultatParReprise`) ; lève son refus. MyEdO/game#7024 ; MyEdO/game#5982 */
+    *tourSuivant(panneau: PanneauDeLHote): Generator<void, CoupJoue> {
       const { geste, refus } = gesteDeResoudreLeTour(etat());
       if (refus) throw new Error(humanizeRefus(refus, etat().catalogue));
-      return jouerLeJeu(o, { type: geste.verbe, args: [...geste.args] }, panneau);
+      return yield* resultatParReprise(o, jouerLAppel(o.partie, { type: geste.verbe, args: [...geste.args] }), panneau);
     },
     /** Joue les fenêtres de cascade qu'aucun siège humain ne tient à la table `t`, le monde ou une visite (`surfaceDesEtapes` :
      *  l'étape au curseur, au bilan toutes), jusqu'à la première autre fenêtre ou au repos, jamais en combat ; un coup vide

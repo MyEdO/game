@@ -15539,7 +15539,7 @@
           "characteristic": "force-mentale",
           "difficulty": "tresDifficile",
           "label": "Fleur de lune",
-          "contexte": "endormissement"
+          "contexte": "toxineSoporifique"
         },
         "reussite": {
           "kind": "effet",
@@ -21389,19 +21389,29 @@
       "id": "possessions-diverses"
     },
     "enc": 3,
-    "availability": null,
+    "availability": "limitee",
     "reach": null,
     "loc": null,
     "pa": null,
     "damage": null,
     "qualities": [],
-    "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (AA 04 l.222) : Encombrement posé sur le repère Perche (3 mètres), Enc 3 (LDB 67 l.48).",
+    "price": {
+      "gold": 8,
+      "silver": 0,
+      "brass": 0
+    },
     "source": {
-      "book": "aux-armes",
-      "page": 46,
-      "note": "AA 04 l.222"
-    }
+      "book": "guide-des-nains",
+      "page": 96,
+      "note": "DPG 25 l.107"
+    },
+    "alsoIn": [
+      {
+        "book": "aux-armes",
+        "page": 46,
+        "note": "AA 04 l.222"
+      }
+    ]
   },
   {
     "id": "trophee",
@@ -25424,7 +25434,8 @@
                 },
                 "rendu": {
                   "id": "souffle-de-fumee"
-                }
+                },
+                "vapeur": true
               }
             ]
           }
@@ -38137,6 +38148,26 @@
         }
       ]
     },
+    "passive": [
+      {
+        "op": "peurInspiree",
+        "indice": 1,
+        "creatures": [
+          "gobelin",
+          "jeune-gobelin",
+          "gobelin-hcvm",
+          "eclaireur-gobelin",
+          "archer-gobelin",
+          "guerrier-gobelin",
+          "quadrilleur-gobelin",
+          "fanatique-gobelin",
+          "chef-de-clan-gobelin",
+          "chef-de-guerre-gobelin",
+          "shaman-gobelin",
+          "grand-shaman-gobelin"
+        ]
+      }
+    ],
     "effects": [
       {
         "trigger": "onRoundEnd",
@@ -38256,13 +38287,21 @@
     },
     "passive": [
       {
-        "op": "testMod",
-        "amount": 2,
-        "unite": "dr",
-        "contexte": "psych",
-        "psych": [
-          "peur",
-          "terreur"
+        "op": "peurInspiree",
+        "indice": 1,
+        "creatures": [
+          "gobelin",
+          "jeune-gobelin",
+          "gobelin-hcvm",
+          "eclaireur-gobelin",
+          "archer-gobelin",
+          "guerrier-gobelin",
+          "quadrilleur-gobelin",
+          "fanatique-gobelin",
+          "chef-de-clan-gobelin",
+          "chef-de-guerre-gobelin",
+          "shaman-gobelin",
+          "grand-shaman-gobelin"
         ]
       }
     ],
@@ -43759,6 +43798,252 @@
     ]
   },
   {
+    "id": "plastron-en-gromril",
+    "type": "trappings",
+    "label": "Plastron en gromril",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "reach": null,
+    "loc": "Corps",
+    "damage": null,
+    "shape": {
+      "id": "plastron"
+    },
+    "availability": null,
+    "pa": 3,
+    "qualities": [
+      {
+        "id": "solide",
+        "value": 4
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      }
+    ],
+    "price": {
+      "gold": 40,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Le livre ne donne le prix qu’en repère, l’objet n’étant jamais à vendre (DPG 25 l.68) : 1280 CO tout compris. Solide 4 et Raffiné doublent chacun le prix par prise (LDB 60 l.9-32) : le prix de base est de 40 CO.",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.73"
+    }
+  },
+  {
+    "id": "heaume-ouvert-en-gromril",
+    "type": "trappings",
+    "label": "Heaume ouvert en gromril",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 1,
+    "reach": null,
+    "loc": "Tête",
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -10
+      }
+    ],
+    "damage": null,
+    "shape": {
+      "id": "heaume-ouvert"
+    },
+    "availability": null,
+    "pa": 3,
+    "qualities": [
+      {
+        "id": "solide",
+        "value": 4
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "partielle"
+      }
+    ],
+    "price": {
+      "gold": 8,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Le livre ne donne le prix qu’en repère, l’objet n’étant jamais à vendre (DPG 25 l.68) : 256 CO tout compris. Solide 4 et Raffiné doublent chacun le prix par prise (LDB 60 l.9-32) : le prix de base est de 8 CO.",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.74"
+    }
+  },
+  {
+    "id": "brassards-en-gromril",
+    "type": "trappings",
+    "label": "Brassards en gromril",
+    "accord": "masculinPluriel",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "reach": null,
+    "loc": "Bras",
+    "damage": null,
+    "shape": {
+      "id": "brassards"
+    },
+    "availability": null,
+    "pa": 3,
+    "qualities": [
+      {
+        "id": "solide",
+        "value": 4
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      }
+    ],
+    "price": {
+      "gold": 32,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Le livre ne donne le prix qu’en repère, l’objet n’étant jamais à vendre (DPG 25 l.68) : 1024 CO tout compris. Solide 4 et Raffiné doublent chacun le prix par prise (LDB 60 l.9-32) : le prix de base est de 32 CO.",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.75"
+    }
+  },
+  {
+    "id": "jambieres-en-gromril",
+    "type": "trappings",
+    "label": "Jambières en gromril",
+    "accord": "femininPluriel",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "reach": null,
+    "loc": "Jambes",
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "discretion"
+        },
+        "valeur": -10
+      }
+    ],
+    "damage": null,
+    "shape": {
+      "id": "jambieres"
+    },
+    "availability": null,
+    "pa": 3,
+    "qualities": [
+      {
+        "id": "solide",
+        "value": 4
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      }
+    ],
+    "price": {
+      "gold": 40,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Le livre ne donne le prix qu’en repère, l’objet n’étant jamais à vendre (DPG 25 l.68) : 1280 CO tout compris. Solide 4 et Raffiné doublent chacun le prix par prise (LDB 60 l.9-32) : le prix de base est de 40 CO.",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.76"
+    }
+  },
+  {
+    "id": "heaume-en-gromril",
+    "type": "trappings",
+    "label": "Heaume en gromril",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 2,
+    "reach": null,
+    "loc": "Tête",
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      }
+    ],
+    "damage": null,
+    "shape": {
+      "id": "heaume"
+    },
+    "availability": null,
+    "pa": 3,
+    "qualities": [
+      {
+        "id": "solide",
+        "value": 4
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      }
+    ],
+    "price": {
+      "gold": 12,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Le livre ne donne le prix qu’en repère, l’objet n’étant jamais à vendre (DPG 25 l.68) : 384 CO tout compris. Solide 4 et Raffiné doublent chacun le prix par prise (LDB 60 l.9-32) : le prix de base est de 12 CO.",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.77"
+    }
+  },
+  {
     "id": "eclat-de-pierre-gardienne",
     "type": "trappings",
     "label": "Éclat de pierre gardienne",
@@ -45500,6 +45785,94 @@
     "shape": {
       "id": "jambieres"
     }
+  },
+  {
+    "id": "enclume-du-destin",
+    "type": "trappings",
+    "label": "Enclume du Destin",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 20,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "incassable"
+      }
+    ],
+    "price": {
+      "gold": 1000,
+      "silver": 0,
+      "brass": 0
+    },
+    "modsDOuvrage": [
+      {
+        "competence": {
+          "id": "forgeage-de-runes"
+        },
+        "valeur": 20
+      }
+    ],
+    "lecture": {
+      "famille": "runique",
+      "talent": {
+        "id": "magie-des-runes-maitresses"
+      },
+      "skill": {
+        "id": "forgeage-de-runes"
+      },
+      "difficulte": "difficile",
+      "outillage": {
+        "role": "outils",
+        "metiers": [
+          "forgeron"
+        ]
+      }
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rangeMeters": 2,
+        "affects": "tous",
+        "groupes": [
+          "nain"
+        ],
+        "passive": [
+          {
+            "op": "testMod",
+            "characteristic": "force-mentale",
+            "amount": 20,
+            "contexte": "dissipation"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "26",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "anvil-of-doom",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b8166e1380f0a142"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 97,
+      "note": "DPG 26 l.41-47"
+    },
+    "maison": "Le livre ne donne le prix que pour mémoire, l’Enclume n’étant jamais à vendre (DPG 26 l.13). Une rune se frappe depuis une case voisine de l’Enclume."
   },
   {
     "id": "heaume-de-mineur",

@@ -95,7 +95,7 @@ describe('la Résistance à la Magie au Test d’Incantation (CRB 115 l.174 ; CR
 
   it('le Test la compte sur la cible désignée, et l’IA la prévoit sur l’occupant d’une Zone', () => {
     const [w, r, o] = auCombat(mage({ kind: 'ennemi', spells: ['carreau', 'explosion'] } as Fiche), pion('r', { ...RESISTANTS, kind: 'heros' } as Fiche), pion('o', { kind: 'heros', pos: { x: 14, y: 10 } } as Fiche));
-    const jet = (c: Combatant) => jetNaturelDIncantation(g(), { missile: true }, w, c, sort('carreau'), g().catalogue).env.resistance?.dr;
+    const jet = (c: Combatant) => jetNaturelDIncantation(g(), { missile: true }, w, c, sort('carreau'), g().catalogue).env.resistance?.reduce((n, l) => n + l.dr, 0);
     expect([jet(r), jet(o)]).toEqual([-3, undefined]);
     const vues = buildAiInput(w, banc.getState).spells;
     const carreau = garanti(vues.find((s) => s.id === 'carreau'), 'carreau', 'sort vu'), explosion = garanti(vues.find((s) => s.id === 'explosion'), 'explosion', 'sort vu');

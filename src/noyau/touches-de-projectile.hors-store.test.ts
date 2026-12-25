@@ -293,10 +293,10 @@ describe('`gainFocus` et maximum de Blessures : CRB 071 l.87', () => {
 
 describe.each([['5e', COMETE_AUX_DES], ['4e', COMETE_FIXE]] as const)('`impactDiffere`, cœur %s', (coeur, comete) => {
   /** La comète posée en (20,5), puis `rounds` fins de Round. */
-  function posee(x = 20, over: Partial<Combatant> = {}): Banc {
-    const banc = combat(coeur, [pion('mage', 'heros', 5, over), pion('a', 'ennemi', x), pion('loin', 'ennemi', 35)]);
+  function posee(x = 20, over: Partial<Combatant> = {}, cible: Partial<Combatant> = {}, lance: Partial<PendingCast> = {}): Banc {
+    const banc = combat(coeur, [pion('mage', 'heros', 5, over), pion('a', 'ennemi', x, cible), pion('loin', 'ennemi', 35)]);
     const s = sort(banc, comete);
-    banc.setState({ pendingCast: { casterId: 'mage', targetId: 'mage', spellId: s.id, missile: true, result: jet() as never, zone: { center: null, placing: true } } });
+    banc.setState({ pendingCast: { casterId: 'mage', targetId: 'mage', spellId: s.id, missile: true, result: jet() as never, zone: { center: null, placing: true }, ...lance } });
     castCommitZone(banc.getState, banc.setState, { x: 20, y: 5 });
     draineCascade(banc.getState);
     return banc;
@@ -336,6 +336,36 @@ describe.each([['5e', COMETE_AUX_DES], ['4e', COMETE_FIXE]] as const)('`impactDi
     poserLEtat(relu(banc, 'mage'), 'inconscient', 1, banc.getState().catalogue, { auteur: null });
     expect(finDeRound(banc)).not.toContain('guidageDeLImpact');
     expect(perdues(banc, 'a')).toBeGreaterThan(0);
+  });
+  it.each<[string, Partial<CastResult>, PendingCast['critChoice'], boolean]>([
+    ['lu, il tombe sous 0 DR au CRB seul', {}, undefined, coeur === '4e'],
+    ['en Puissance totale, il ne tombe pas', { isCritical: true, roll: 11 }, 'puissance', true],
+    ['sans Test, il ne tombe pas', { sansTest: true, target: 0 }, undefined, true],
+  ])('un Sort sans NI contre qui résiste à la Magie dans l’aire : %s (CRB 115 l.174 ; LDB 46 l.31 ; ADE II 04 l.465)', (_cas, over, critChoice, touche) => {
+    const banc = posee(20, {}, { traits: [{ id: 'resistance-a-la-magie', value: 1 }] }, { result: jet({ niRequired: undefined, sl: drFixe(1), ...over }) as never, critChoice });
+    finDeRound(banc);
+    finDeRound(banc, (e) => (e.kind === 'guidageDeLImpact' ? 30 : null));
+    expect([zones(banc).length, perdues(banc, 'a') > 0]).toEqual([0, touche]);
+  });
+  it('repêché sous son NI par la Puissance totale, il se pose contre qui résiste, puis tombe à l’heure : LDB 46 l.31 ; CRB 070 l.16 ; CRB 071 l.237-239', () => {
+    const banc = posee(20, {}, { traits: [{ id: 'resistance-a-la-magie', value: 1 }] }, { result: jet({ cast: false, isCritical: true, roll: 11, niRequired: 4, sl: drFixe(1) }) as never, critChoice: 'puissance' });
+    expect([zones(banc).length, perdues(banc, 'a')]).toEqual([1, 0]);
+    finDeRound(banc);
+    expect([zones(banc).length, perdues(banc, 'a')]).toEqual([1, 0]);
+    finDeRound(banc, (e) => (e.kind === 'guidageDeLImpact' ? 30 : null));
+    expect([zones(banc).length, perdues(banc, 'a') > 0]).toEqual([0, true]);
+  });
+  it('repêché par la Puissance totale sur un allié, il lève à sa chute ce qui tenait jusqu’à la trahison de son lanceur : CRB 070 l.206', () => {
+    const tenu = (critChoice: PendingCast['critChoice']) => {
+      const mage = { activeEffects: [{ label: 'Tenu', bonus: 0, duration: { scale: 'adventure' }, regainDeFortune: { plafond: 1, jusqua: 'intermedeOuTrahison' } }] } as Partial<Combatant>;
+      const banc = posee(20, mage, { kind: 'heros' }, { result: jet({ cast: false, isCritical: true, roll: 11, niRequired: 4, sl: drFixe(1) }) as never, critChoice });
+      const releve = () => relu(banc, 'mage').activeEffects!.some((e) => e.regainDeFortune);
+      const aLaPose = releve();
+      finDeRound(banc);
+      finDeRound(banc, (e) => (e.kind === 'guidageDeLImpact' ? 30 : null));
+      return [aLaPose, releve()];
+    };
+    expect([tenu('puissance'), tenu('ineluctable')]).toEqual([[true, false], [true, true]]);
   });
   it('l’attente survit à la sauvegarde', () => {
     const banc = posee();

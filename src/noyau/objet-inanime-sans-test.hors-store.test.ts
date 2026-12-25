@@ -103,7 +103,7 @@ describe('un objet inanimé ne lance que le Test de sa Caractéristique d’obje
 
   it('Intimider (Intimidation/Calme, LDB 09 l.273) : la coque n’est ni une cible ni dans la bande', () => {
     const { h, e, e2 } = terrain();
-    expect(ids(adversairesAIntimider(banc.getState().battle!, banc.getState().scene, voileDuLieu(banc.getState()), h, banc.getState().catalogue))).toEqual([e.id, e2.id]);
+    expect(ids(adversairesAIntimider(banc.getState().battle!, banc.getState().scene, voileDuLieu(banc.getState(), h), h, banc.getState().catalogue))).toEqual([e.id, e2.id]);
   });
 
   it('Commandement (LDB 09 l.124-126) : la coque du groupe n’est pas un allié à portée de voix', () => {

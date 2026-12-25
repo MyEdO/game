@@ -331,6 +331,8 @@ export interface ConditionCtx {
   /** Les participants de l'intermède ouvert qui y doivent un devoir, par id de héros — lu par la Condition
    *  `devoirDIntermede`. Absent hors intermède. LDB 23 l.54-56 */
   devoirs?: Readonly<Record<string, true>>;
+  /** La gravure inachevée du Flow, lue par la Condition `ouvrageSansDefaut`. DPG 33 l.49 */
+  ouvrage?: { defaut?: true };
   /** La compagnie pour les Conditions qui la déclarent. MyEdO/game#5251 */
   compagnie?: { porteurs: NonNullable<ConditionCtx['party']>; bourse: Purse };
   /** ÉTATS DE CAMPAGNE posés (`GameState.etats` : id d'état → id de héros ou de valeur) — lus par la
@@ -634,6 +636,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'penitenceAFaire': return matchParty(ctx, 'any', (m) => penitenceAFaire(m, ctx.gameTime, cat));
     case 'intrigue': return !!ctx.monde && intrigueRepond(ctx.monde.intrigues, cond, { maintenant: ctx.gameTime, contexte: ctx.monde.enInterlude ? 'interlude' : 'jeu' }, ctx.monde.cat);
     case 'devoirDIntermede': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.devoirs?.[m.id] === true);
+    case 'ouvrageSansDefaut': return ctx.ouvrage !== undefined && !ctx.ouvrage.defaut;
     case 'blocus': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
       return !!lieu && ctx.monde!.blocus[lieu.id] === true;
@@ -1481,7 +1484,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'exposeDisease' && 'id' in op.disease && designeLArgument(op.disease)) {
     return arg === undefined ? null : { ...op, disease: { id: arg } };
   }
-  if (op.op === 'multiplieLesBlessures' && designeLArgument(op.envers)) {
+  if ((op.op === 'multiplieLesBlessures' || op.op === 'confereDesQualites' || op.op === 'avantageCompte' || op.op === 'weaponDamageMod' || op.op === 'weaponRollMod') && typeof op.envers === 'object' && designeLArgument(op.envers)) {
     return arg === undefined ? null : { ...op, envers: { id: arg } };
   }
   if (op.op === 'suppressSymptom' && designeLArgument(op.symptom)) {
@@ -1496,6 +1499,9 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'castingNumberMod' && op.modificateur.scope?.domains?.includes(ARG_TEMPLATE)) {
     if (arg === undefined) return null;
     return { ...op, modificateur: { ...op.modificateur, scope: { ...op.modificateur.scope, domains: op.modificateur.scope.domains.map((d) => (d === ARG_TEMPLATE ? arg : d)) } } };
+  }
+  if (op.op === 'aura' && op.groupes?.includes(ARG_TEMPLATE)) {
+    return arg === undefined ? null : { ...op, groupes: op.groupes.map((g) => (g === ARG_TEMPLATE ? arg as Id<'groupe'> : g)) };
   }
   if (op.op === 'freeReroll' && op.competences?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, competences: remplir(op.competences) };
   if (op.op === 'objetPerdu' && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg };

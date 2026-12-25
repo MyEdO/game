@@ -47,7 +47,7 @@ import { mutationById } from '../data/schemas/catalogue/mutations';
 import type { TraitPose } from '../data/schemas/grammaire/reference';
 import { mutationsAtSpawn } from './traits/dispatch';
 import { tableDeTalents } from '../data/schemas/catalogue/creation';
-import { poolDeSpecs, refLueSous } from '../data/schemas/catalogue/ids';
+import { poolDeSpecs, refLueSous, specsBornees, type RefBornee } from '../data/schemas/catalogue/ids';
 import type { AdvancementRef } from '../data/schemas/catalogue/libelles';
 import { dotationsEchangeables } from '../data/schemas/catalogue/echanges';
 import type { TirageDeTalents } from '../data/schemas/grammaire/avancement';
@@ -70,6 +70,7 @@ import {
   wildcardSpecs,
   prisParLesAutres,
   acquerirTalent,
+  interditALEspece,
   type PorteurDeTalents,
 } from './careerSlots';
 import { dotationsDuHeros, resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices';
@@ -220,8 +221,8 @@ export function cleDeCompetence(r: RefDesignee): string {
 }
 
 /** Pool de spécialisations (ids) d'un emplacement joker. */
-export function poolDuJoker(kind: 'skill' | 'talent', ref: RefASpecialisation, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return wildcardSpecs({ optionId: ref.id, ...(Array.isArray(ref.choix) ? { specOptions: ref.choix } : {}) }, kind, cat);
+export function poolDuJoker(kind: 'skill' | 'talent', ref: RefBornee, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return wildcardSpecs({ optionId: ref.id, specOptions: specsBornees(kind === 'skill' ? 'skills' : 'talents', ref, cat) }, kind, cat);
 }
 
 /** Rang retenu parmi `n` candidats : `proposition` (le 1er, que le créateur propose au joueur) ou `auDe` (tiré). */
@@ -260,7 +261,7 @@ export interface CompetenceDeCarriere {
   libre: (spec: string) => boolean;
 }
 
-/** Les Compétences de carrière de départ (LDB 05 l.535) : un emplacement par entrée du Niveau 1, puis les
+/** Les Compétences de carrière de départ (LDB 05 l.535) : un emplacement par entrée du Niveau 1 ouverte à l'espèce de `hero` (`interditALEspece`), puis les
  *  ajouts des Talents (LDB 10 l.70, l.745, l.891 ; LDB 11 l.206) qu'aucune entrée ne tient déjà (`cle`). */
 export function competencesDeCarriere(level: NiveauDeCarriere | undefined, hero: Combatant, specChoices: Record<AdresseDeCreation, string> = {}, cat: Catalogue = catalogueDuProcessus()): CompetenceDeCarriere[] {
   const out: CompetenceDeCarriere[] = [];
@@ -273,10 +274,10 @@ export function competencesDeCarriere(level: NiveauDeCarriere | undefined, hero:
   const designerA = (adresse: AdresseDeCreation, ref: RefASpecialisation, ajout: boolean, libre: (spec: string) => boolean): CompetenceDeCarriere => {
     const choisie = specChoices[adresse];
     const designee = ref.choix == null || choisie ? designer('skill', ref, choisie, undefined, undefined, cat) : null;
-    return { adresse, ref, designee, cle: designee ? cleDeCompetence(designee) : ref.id, ajout, libre };
+    return { adresse, ref, designee, cle: designee ? cleDeCompetence(designee) : ref.id, ajout, libre: (spec) => libre(spec) && !interditALEspece(hero, 'skill', { id: ref.id, spec }, cat) };
   };
   refs.forEach((ref, i) => {
-    if (!('id' in ref)) return;
+    if (!('id' in ref) || interditALEspece(hero, 'skill', ref, cat)) return;
     const pris = prisParLesAutres(slots[i], slots, designations);
     out.push(designerA(adresseDeCreation.carriereCompetence(i), ref, false, (spec) => !pris.has(refKey(ref.id, spec))));
   });
@@ -288,11 +289,11 @@ export function competencesDeCarriere(level: NiveauDeCarriere | undefined, hero:
 }
 
 /** Spécialisation libre pour le joker `ref` de la liste d'espèce (LDB 05 l.484) : ni une entrée fixe de
- *  la liste, ni l'une des `autres` Compétences retenues (celle du joker lui-même exclue par l'appelant). */
-export function libreDEspece(sp: SpeciesData, ref: RefASpecialisation, autres: RefDesignee[] = []): (spec: string) => boolean {
+ *  la liste, ni interdite à l'espèce (`interditALEspece`), ni l'une des `autres` Compétences retenues (celle du joker lui-même exclue par l'appelant). */
+export function libreDEspece(sp: SpeciesData, ref: RefASpecialisation, autres: RefDesignee[] = [], cat: Catalogue = catalogueDuProcessus()): (spec: string) => boolean {
   const pris = new Set(sp.skills.flatMap((a) => ('id' in a && a.choix == null ? [refKey(a.id, a.spec)] : [])));
   for (const r of autres) if (r.spec != null) pris.add(refKey(r.id, r.spec));
-  return (spec) => !pris.has(refKey(ref.id, spec));
+  return (spec) => !pris.has(refKey(ref.id, spec)) && !interditALEspece({ species: sp.id }, 'skill', { id: ref.id, spec }, cat);
 }
 
 /** Barème des Augmentations de carrière de la création : points à répartir, plafond par Compétence, pas d'une
@@ -330,7 +331,7 @@ export function speciesSkillDefaults(sp: SpeciesData, prendre: Prendre = proposi
   const designees: RefDesignee[] = [];
   while (designees.length < quotas.plus5 + quotas.plus3 && reste.length) {
     const [a] = reste.splice(prendre(reste.length), 1);
-    designees.push(designer('skill', a, undefined, libreDEspece(sp, a, designees), prendre, cat));
+    designees.push(designer('skill', a, undefined, libreDEspece(sp, a, designees, cat), prendre, cat));
   }
   return { plus5: designees.slice(0, quotas.plus5), plus3: designees.slice(quotas.plus5) };
 }
@@ -496,7 +497,7 @@ function completerCompetenceDEspece(sp: SpeciesData, r: RefDesignee, autres: Ref
   if (r.spec != null) return r;
   const slot = sp.skills.find((a): a is Extract<typeof a, { id: string }> => 'id' in a && a.id === r.id && a.choix != null);
   if (!slot) return r;
-  return prendre ? designer('skill', slot, undefined, libreDEspece(sp, slot, autres), prendre, cat) : null;
+  return prendre ? designer('skill', slot, undefined, libreDEspece(sp, slot, autres, cat), prendre, cat) : null;
 }
 
 /** Le flux du tirage `quoi` du Niveau `niveau` d'une recrue sans choix. */
@@ -681,7 +682,7 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
   }
 
   // 4a) Talents : Talents d'espèce + 1 Talent de carrière (LDB 05 l.535, LDB 10 l.9, Maxi respecté).
-  const acquis: PorteurDeTalents = { characteristics: chars, talents: [] };
+  const acquis: PorteurDeTalents = { characteristics: chars, species: sp.id, talents: [] };
   const addTalentRef = (ref: RefDesignee) => {
     acquerirTalent(acquis, ref, cat);
   };
@@ -704,7 +705,7 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
   // 4b) Compétences de carrière : 40 Augmentations (`repartitionDeCarriere` par défaut), UNE part par
   // Compétence (LDB 05 l.535) ; un ajout de Talent est acquis sans Augmentation.
   const skills: SkillInstance[] = [];
-  const heroSoFar: Combatant = { characteristics: chars, charAdvances, talents, skills } as Combatant;
+  const heroSoFar: Combatant = { characteristics: chars, charAdvances, species: sp.id, talents, skills } as Combatant;
   const addSkill = (ref: RefDesignee, adv: number) => augmenterLaCompetence(skills, ref, adv, cat, sp.id);
   const carriere = competencesDeCarriere(level, heroSoFar, specChoices, cat);
   const allouees: { adresse: AdresseDeCreation; designee: RefDesignee }[] = [];
@@ -855,7 +856,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   // ajoutés du spawn (`liveTraits`). #6003
   const taille = r.variante && talentDeLaTaille(r.variante, cat);
   const variante = r.variante && !taille ? traitsDuPorteur([r.variante], porteurDeTraits, refusDuDe, speciesTraits) : [];
-  const acquis: PorteurDeTalents = { characteristics: r.characteristics, talents: r.talents };
+  const acquis: PorteurDeTalents = { characteristics: r.characteristics, species: sp.id, talents: r.talents };
   if (taille && !acquerirTalent(acquis, { id: taille }, cat)) throw new Error(`Variante « ${taille} » : Talent au-delà de son Maxi (LDB 10 l.18).`);
   const talents = acquis.talents ?? [];
   const traits = [...speciesTraits, ...variante];

@@ -58,6 +58,7 @@ export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } fr
 export { avecLeMontant, enCo, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, spellMoney, toBrass, type Money } from '../engine/money';
 export { rationCount } from '../engine/provisions';
 export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
+export { nomDeLObjetOuvre } from '../engine/ouvrages';
 export { uniteDeScore } from '../engine/tavernGame';
 export { texteDeLIssueDuPot } from './sequenceCore';
 export { activiteDeMecenat } from './verdictsDInterlude';
@@ -92,6 +93,7 @@ export {
   jusquAuxPenitences,
   libelleDeLEntite,
   libelleDeLEvenement,
+  humanizeSommeil,
 } from './codex/humanize';
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
@@ -969,7 +971,7 @@ export {
   libelleDeLaFenetre,
   libelleDuJet,
 } from './libelles';
-export { argumentsPosesDuGeste, fermeturesDeLaFenetre } from './verbesOuverts';
+export { argumentsPosesDuGeste, deCompteParLeGeste, fermeturesDeLaFenetre } from './verbesOuverts';
 export { cleDuGeste, type GesteDuJeu } from './modalArbiter';
 export { verbeDeJetDe, viseUneRangee, type FlowKey, type RollVerb } from './flowVerbs';
 export { FERMETURES_DITES } from './rollFlowFactory';

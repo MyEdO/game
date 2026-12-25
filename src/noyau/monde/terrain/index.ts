@@ -62,6 +62,10 @@ export function terrainPriority(id: string, cat: Catalogue = catalogueDuProcessu
 export function terrainOpaque(id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   return terrainEntree(id, cat)?.opaque === true;
 }
+/** Le terrain est un plein de matière, roche, mur ou futaie, que seul traverse qui passe les obstacles (`obstacleSolide`). */
+export function terrainSolide(id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return terrainEntree(id, cat)?.solide === true;
+}
 /** Surface BÂTIE : construction qui PORTE l'étage posé dessus. */
 export function terrainBuilt(id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   return terrainEntree(id, cat)?.built === true;

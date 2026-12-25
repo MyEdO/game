@@ -496,7 +496,7 @@ describe('#7465 — après le report, la bête possédée se lit et s’écrit p
 
   it('au chaud avec le groupe, la bête comme le héros quitte le péril de l’Exposition (CRB 037 l.57-59)', () => {
     const { H } = rencontre({ auSeuil: 0, resilience: 0, corrupteur: false, bete: (maitre) => naitre(maitre, SITUATIONS.engagée, 0, false) });
-    const peril = () => ({ label: 'Froid', bonus: 0, duration: { scale: 'clock' as const, until: g().gameTime + 60 }, perilDExposition: true as const });
+    const peril = () => ({ label: 'Froid', bonus: 0, duration: { scale: 'clock' as const, until: g().gameTime + 60 }, perilDExposition: 'froid' as const });
     for (const id of [H[0].id, 'pos-a']) inBattleId(g().battle, id)!.activeEffects = [peril()];
     checkBattleOver(g, banc.setState);
     g().fenetreFermer('victoire');

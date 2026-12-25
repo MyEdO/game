@@ -57,7 +57,7 @@ export function parcheminDuModele(modele: string): { trappingId: string; sort: s
 
 /** Ce que le porteur POSSÈDE de quoi garnir ses emplacements rapides, dans l'ordre : ses sorts (`Combatant.spells`),
  *  puis un modèle de consommable par `trappingId`, puis un modèle de parchemin, dans l'ordre de ses `items`. */
-function entreesPossedees(c: Combatant, resolveTrapping: TrappingResolver): EntreeBarre[] {
+export function entreesPossedees(c: Combatant, resolveTrapping: TrappingResolver): EntreeBarre[] {
   const sorts = (c.spells ?? []).map((id): EntreeBarre => ({ actionId: 'incantation', cle: `${CLE_DE_SORT}${id}` }));
   const modeles = [...new Set((c.items ?? []).filter((item) => isConsumable(item, resolveTrapping)).flatMap((i) => (i.trappingId ? [i.trappingId] : [])))];
   const parchemins = [...new Set(parcheminsDe(c, resolveTrapping).flatMap(({ item, sort }) => (item.trappingId ? [modeleDeParchemin(item.trappingId, sort)] : [])))];

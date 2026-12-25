@@ -329,7 +329,7 @@ describe('ce qui ferme l’Activité du familier', () => {
   it.each([COMBAT, SORTS, POUVOIR] as const)('%s : ses interdits, au Talent et à la Compétence (VDM 02 l.788 ; VDM 13 l.440, l.532)', (fiche) => {
     const { uid } = offrir(fiche);
     const { interdits } = entreeDe('species', betes()[0].corps!.species, cat())!;
-    for (const { id } of interdits!.talents) expect([id, refus(uid, { talentId: id })]).toEqual([id, expect.objectContaining({ motif: 'talentNonApprenable' })]);
+    for (const { id } of interdits!.talents) expect([id, refus(uid, { talentId: id })]).toEqual([id, expect.objectContaining({ motif: 'progressionRefusee', raison: { motif: 'interditALEspece' } })]);
     const offertes = entrainementOptions(familier(), cat());
     for (const { id, ...r } of interdits!.skills) expect(offertes.filter((o) => o.id === id && (!('spec' in r) || o.spec === r.spec))).toEqual([]);
   });

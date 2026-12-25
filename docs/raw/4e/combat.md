@@ -7716,6 +7716,134 @@ Le siège de Diesdorf (*L'Empire en Ruine — Compagnon*) fait décider un conse
 
 ---
 
+## AA, EER et EERC : affamer une place assiégée
+
+### Règle
+
+#### Affamer la place › Attendre ou donner l'assaut
+
+**L'assiégeant choisit : attendre ou donner l'assaut.** Aucun livre ne chiffre la durée d'un blocus, le MJ la fixe. (AA 04 l.318, AA 04 l.320)
+
+- **Attendre** que la ville ait faim ou se rende expose l'assiégeant à une armée de secours, qui le surprend en terrain découvert, et aux épidémies. (AA 04 l.318)
+- **Donner l'assaut** lui coûte presque toujours de lourdes pertes. (AA 04 l.320)
+
+#### Affamer la place › Faire durer les réserves
+
+**Compte les réserves de la ville en jours.** Des silos mal entretenus peuvent n'en laisser que deux. (EERC 103 l.29)
+
+**Quand elles baissent**, la ville peut vider les celliers des guildes, abattre les chevaux de trait ou racheter le bétail à ses propriétaires. (EERC 107 l.9, EERC 107 l.17, EERC 107 l.61)
+
+#### Affamer la place › Se rendre
+
+- **L'assiégeant envoie un héraut** poser ses conditions. Le conseil de la ville vote, et les Personnages peuvent en négocier de meilleures. (EERC 102 l.45)
+- **Les habitants** peuvent réclamer eux-mêmes la reddition. (EERC 103 l.7)
+
+### Preuves
+
+Aucun livre ne chiffre la durée d'un blocus. Ils disent ce que l'assiégeant risque à attendre, ce que l'assaut lui coûte, comment une ville vit sur ses réserves, et qu'elle peut traiter.
+
+**Attendre ou donner l'assaut** [AA 04 l.318-320] :
+
+- Camper dehors jusqu'à ce que les défenseurs meurent de faim ou se rendent expose à une force de secours, en terrain découvert, et aux épidémies [AA 04 l.318].
+- L'assaut « implique presque toujours de lourdes pertes parmi les assiégeants » [AA 04 l.320].
+- Une armée de secours peut surprendre l'assiégeante pendant qu'elle creuse ses tranchées [EER 071 l.13-19].
+
+**Les réserves d'une ville** se comptent en jours, et se prolongent :
+
+- Des silos mal entretenus : sans réapprovisionnement, deux jours [EERC 103 l.29].
+- Réserves presque vides : on ouvre les celliers des guildes [EERC 107 l.9], on abat les chevaux de trait [EERC 107 l.17], on rachète le bétail à ses propriétaires [EERC 107 l.61].
+
+**Se rendre** :
+
+- Un héraut de l'assiégeant propose un accord, au prix d'un habitant sur trois, sous menace de raser la ville ; le conseil en décide au vote, et des termes plus favorables se négocient [EERC 102 l.45].
+- Des citoyens demandent la capitulation au conseil [EERC 103 l.7].
+- Une ville affaiblie par la famine cède ses libertés à sa suzeraine contre du secours [EER 071 l.33].
+
+**L'armée qu'on ne nourrit plus** : le Coût de la Guerre d'ADE II, combat de masse [ADE II 08 l.56].
+
+> « Si les attaquants se contentaient de camper à l'extérieur jusqu'à ce que les défenseurs meurent de faim ou se rendent, ils risquaient d'être surpris en terrain découvert par une force de secours ou de voir leur armée décimée par les épidémies. » — `AA 04 l.318`
+
+> « Sans réapprovisionnement, les stocks ne vont durer que deux jours. » — `EERC 103 l.29`
+
+**Sources RAW** :
+- `AA 04 l.318-320` — le blocus, ses risques, le coût de l'assaut.
+- `EER 071 l.13-19, l.33` — l'armée de secours devant Streissen ; la ville que la famine fait céder.
+- `EERC 102 l.45` — le héraut et ses conditions.
+- `EERC 103 l.7, l.29` — la demande de capitulation, les silos.
+- `EERC 107 l.9, l.17, l.61` — prolonger les réserves.
+
+**Voir aussi** : ADE II, combat de masse (Coût de la Guerre, structures de siège) ; EERC, préparer une ville à un siège.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombataa-eer-et-eerc-affamer-une-place-assiegee)
+
+---
+
+## AA, EER et EERC : un pays qui souffre de la guerre
+
+### Règle
+
+#### Un pays en guerre
+
+Des pillards passent la frontière, rasent un village et emportent ce qu'ils peuvent. (EER 068 l.51)
+
+Les prix montent à mesure que l'armée ennemie approche. Les gens accusent les commerçants de profiter de la guerre : sans hommes en armes dans les rues, la colère peut tourner à la violence, et se retourner contre le conseil s'il ne règle pas les tarifs aux yeux de tous. (EERC 107 l.13)
+
+#### Les réfugiés
+
+Les habitants des villages alentour se ruent derrière les murs de la ville la plus sûre. (EERC 100 l.73)
+
+Bien des villages refusent ceux qui passent : personne ne veut d'une bande de réfugiés sur son seuil. (EER 068 l.11)
+
+Fermer les portes trop tôt fâche les citoyens, qui jugent de leur devoir d'accueillir. Une fois la ville engorgée, ils changent d'avis, et la tension monte entre eux et les déplacés. (EERC 107 l.21)
+
+Refoulés, les réfugiés se rassemblent sous des tentes devant les murs, et n'en partent que lorsque l'ennemi n'est plus qu'à un jour de marche. (EERC 107 l.27)
+
+À l'abri, ils font volontiers tout le travail nécessaire. (EERC 102 l.15)
+
+#### Les déserteurs
+
+Des soldats désertent. Certains s'installent dans un coin tranquille ; d'autres deviennent des hors-la-loi, des criminels, ou rejoignent une compagnie de mercenaires. (AA 02 l.103)
+
+### Preuves
+
+Aucun livre ne chiffre ce qu'une guerre coûte à un lieu, ni le temps qu'il met à s'en relever. Ils disent ce qui le ruine et ce qu'il devient.
+
+**Le lieu frappé** :
+
+- Schertal, sur la frontière du Wissenland, est rasé par des pillards qui emportent ce qu'ils peuvent [EER 068 l.51].
+- Les prix montent à mesure que l'ennemi approche ; les gens accusent les commerçants, puis le conseil s'il ne régule pas les tarifs [EERC 107 l.13].
+
+**Les réfugiés** :
+
+- Ceux des villages alentour se ruent dans les murs d'une ville menacée [EERC 100 l.73].
+- Des villages refusent les leurs [EER 068 l.11].
+- Fermer les portes trop tôt fâche les habitants, qui jugent devoir accueillir ; une fois la ville engorgée, le peuple change d'avis et la tension monte [EERC 107 l.21].
+- Refoulés, ils campent devant les murs et n'en partent qu'à l'approche de l'ennemi [EERC 107 l.27].
+- Ils font volontiers tout travail nécessaire [EERC 102 l.15].
+
+**Les déserteurs** : certains deviennent des hors-la-loi ou des criminels, d'autres rejoignent des compagnies de mercenaires [AA 02 l.103] ; l'armée qu'on ne paie plus se disperse [ADE II 08 l.56].
+
+> « Les prix montent de plus en plus au fur et à mesure que l'armée ennemie se rapproche. » — `EERC 107 l.13`
+
+> « Des réfugiés venant des villages des alentours se ruent à l'intérieur des murailles de la ville pour y être en sécurité. » — `EERC 100 l.73`
+
+> « Il a été rasé par des pillards du Wissenland qui ont traversé la frontière et emporté ce qu'ils pouvaient. » — `EER 068 l.51`
+
+> « Certains regrettent leur décision, deviennent des hors-la-loi ou des criminels, ou rejoignent des compagnies de mercenaires » — `AA 02 l.103`
+
+**Sources RAW** :
+- `AA 02 l.103` — ce que deviennent les déserteurs.
+- `EER 068 l.7-11, l.51` — la flottille des réfugiés de Schertal, le village rasé.
+- `EERC 100 l.73` — les réfugiés aux murs.
+- `EERC 102 l.15` — les bras des réfugiés.
+- `EERC 107 l.11-13, l.19-27` — les prix, les portes, les réfugiés.
+
+**Voir aussi** : EERC, préparer une ville à un siège ; affamer une place assiégée ; ADE II, combat de masse (Coût de la Guerre) ; [commerce de cargaison](economie.md), pour la Richesse d'un lieu.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombataa-eer-et-eerc-un-pays-qui-souffre-de-la-guerre)
+
+---
+
 ## Armes et armures des ogres (ADE II)
 
 Les ogres forgent et utilisent leurs **propres armes et armures**, distinctes des versions « taille ogre » des possessions ordinaires. Ces créations — immenses massues, lance-harpons, canons crache-plomb, pansières — sont **réservées aux ogres** ([ADE II 02 l.651]). Trois conséquences mécaniques majeures les distinguent de l'équipement standard de cette entrée du domaine Combat :

@@ -18,11 +18,10 @@ import { crewFormationSlots, equipeDeLaPiece } from './shipPostes';
 
 export type MachineDeSiege = Extract<Possession, { nature: 'engin' }>;
 
-const ficheDe = (machine: MachineDeSiege, cat: Catalogue) => garanti(entreeDe('siegeEngines', machine.trappingId, cat), machine.trappingId, 'engin de siège');
-const qualitesDe = (machine: MachineDeSiege, cat: Catalogue) => ({ qualities: ficheDe(machine, cat).qualities });
+const ficheDe = (machine: MachineDeSiege, cat: Catalogue) => garanti(entreeDe('siegeEngines', machine.exemplaire.trappingId, cat), machine.uid, 'engin de siège');
 
 const coteDe = (machine: MachineDeSiege, cat: Catalogue): number => ficheDe(machine, cat).siegeFootprint ?? 1;
-const equipeDe = (machine: MachineDeSiege, cat: Catalogue): number => equipeDeLaPiece(qualitesDe(machine, cat), cat);
+const equipeDe = (machine: MachineDeSiege, cat: Catalogue): number => equipeDeLaPiece(machine.exemplaire, cat);
 
 /** `servants` hommes servent-ils `machine` ? ADE II 08 l.233 */
 const serviePar = (machine: MachineDeSiege, servants: number, cat: Catalogue): boolean =>
@@ -36,7 +35,7 @@ export function machinesDe(possessions: readonly Possession[], effectif: readonl
 /** `servants` hommes ont-ils parmi `machines` de quoi forcer une enceinte : une machine à l'Atout Siège qu'ils servent ?
  *  PUR. ADE II 08 l.296 */
 export const forceLEnceinte = (machines: readonly MachineDeSiege[], servants: number, cat: Catalogue): boolean =>
-  machines.some((m) => weaponHasCap(qualitesDe(m, cat), 'siege', cat) && serviePar(m, servants, cat));
+  machines.some((m) => weaponHasCap(m.exemplaire, 'siege', cat) && serviePar(m, servants, cat));
 
 /** Ce que les machines de guerre `machines`, servies par `servants` hommes, ajoutent à la Puissance de leur camp : à
  *  l'assaut d'un `siege`, 10 pour celle à l'Atout Siège, 5 sinon ; la moitié, arrondie à l'inférieur, sans son Équipe entière, chacune prenant la
@@ -44,7 +43,7 @@ export const forceLEnceinte = (machines: readonly MachineDeSiege[], servants: nu
 export function puissanceDesMachines(machines: readonly MachineDeSiege[], servants: number, siege: boolean, cat: Catalogue): number {
   let libres = servants;
   return machines.reduce((puissance, m) => {
-    const apport = siege && weaponHasCap(qualitesDe(m, cat), 'siege', cat) ? 10 : 5;
+    const apport = siege && weaponHasCap(m.exemplaire, 'siege', cat) ? 10 : 5;
     const complete = !warMachineCrewPenalty(libres, equipeDe(m, cat)).incomplete;
     libres = Math.max(0, libres - equipeDe(m, cat));
     return puissance + (complete ? apport : Math.floor(apport / 2));
@@ -71,7 +70,7 @@ export function mettreEnBatterie(scene: Scene, depart: Pt, hommes: readonly Comb
   const rayon = Math.max(scene.dimensions.w, scene.dimensions.h);
   const mises = machines.flatMap((machine): MiseEnBatterie[] => {
     const equipe = equipeDe(machine, cat);
-    const reprouve = new Set(hommes.filter((h) => leDieuReprouveLePort(h, { trappingId: machine.trappingId, subType: ficheDe(machine, cat).subType?.id }, cat)).map((h) => h.id));
+    const reprouve = new Set(hommes.filter((h) => leDieuReprouveLePort(h, { trappingId: machine.exemplaire.trappingId, subType: ficheDe(machine, cat).subType?.id }, cat)).map((h) => h.id));
     const servants = [...libres].filter((id) => !reprouve.has(id)).sort((a, b) => Number(b === machine.ownerId) - Number(a === machine.ownerId)).slice(0, equipe);
     if (!serviePar(machine, servants.length, cat)) return [];
     const cote = coteDe(machine, cat);

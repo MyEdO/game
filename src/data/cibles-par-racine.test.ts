@@ -17,7 +17,7 @@ const DATA = __dirname;
 
 /** Le champ porteur → sa racine. L'ordre compte : le plus spécifique d'abord. */
 const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fichier?: string }[] = [
-  { racine: 'declenche', champ: /\.ops\[\d+\]\.effects\[\d+\]\.flow[.[]/ },
+  { racine: 'declenche', champ: /\.(ops|passive)\[\d+\]\.effects\[\d+\]\.flow[.[]/ },
   { racine: 'critiqueDeCoque', champ: /\.crewHit\.test[.[]/ },
   { racine: 'maladie', champ: /\.((onTick|dailyTest)\.test|aLaFin|persistance|perteLocalisee\.(aLaPerte|aLaLocalisation))[.[]/ },
   { racine: 'consommable', champ: /^(\.variants\[\d+\])?(\.preparations\[\d+\])?\.consumable[.[]/ },
@@ -25,7 +25,8 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'consommable', champ: /^\.lecture\.effets[.[]/, fichier: 'trappings.json' },
   { racine: 'sort', champ: /^(\.variants\[\d+\])?(\.surincantation\[\d+\]\.options\[\d+\])?\.((voisins\.)?effects|echec|(sort\.)?target\.structures|ritual\.(sacrifice|echec))[.[]/, fichier: 'spells.json' },
   { racine: 'critique', champ: /^\.entries\[\d+\]\.(test|amputation\.flow|escalation\.(onNextCritWhileCondition\.test|perRound\.testAuCumul))[.[]/, fichier: 'criticals.json' },
-  { racine: 'declenche', champ: /^(\.variants\[\d+\]|\.faveurDuPacte)?\.(effects|declenches|onHitEffects)\[\d+\]\.flow[.[]/ },
+  { racine: 'declenche', champ: /^(\.(variants|selonLObjet)\[\d+\]|\.faveurDuPacte)?\.(effects|declenches|onHitEffects)\[\d+\]\.flow[.[]/ },
+  { racine: 'declenche', champ: /^\.selonLObjet\[\d+\]\.capabilities\.projection\.effects[.[]/, fichier: 'qualities.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(effets|testDesDegats)[.[]/, fichier: 'breath-types.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(gueuleDeBois|entries\[\d+\]\.ops\[\d+\]\.flow)[.[]/, fichier: 'drunkenness.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.entries\[\d+\]\.ops\[\d+\]\.flow[.[]/, fichier: 'miscast.json' },

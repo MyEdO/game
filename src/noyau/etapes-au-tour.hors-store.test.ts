@@ -35,11 +35,11 @@ import { etapesDuJour } from './travelFlow';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { epreuvesDeFaimDeLEtape } from './travelPostes';
 import { rationCount } from '../engine/provisions';
-import { auSiege } from '../hote/geste.testkit';
 import { jetSurfaced } from './sieges';
 import { lireSave, snapshotSave, type SaveGame } from './persistance/save';
 import { COMPTOIR, RANGEES, ROUTE, RUINES, carteAuSite } from './sites.testkit';
 import { REGLAGE, poserSous } from './tourDeCampagne.testkit';
+import { avecSesReprises, resoudreAuSiege } from '../tourAuSiege.testkit';
 import type { WorldMap } from './worldMap';
 import type { PartieAuGroupe } from '../hote/partie';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
@@ -189,11 +189,11 @@ const revenir = (o: PartieAuGroupe) => o.partie.etat().poserLeReseau({ ...o.part
  *  fenêtre s'est-elle montrée pour l'Étape, hors le camp du groupe à l'aube ? Les genres montrés vont à `montrees`. */
 function ecranDuTour(o: PartieAuGroupe, montrees: string[] = []): boolean {
   const avant = fenetreDuJeu(o.partie.etat() as Jeu)?.cle ?? null;
-  auSiege(o, 'resoudreLeTour');
+  resoudreAuSiege(o);
   const apres = fenetreDuJeu(o.partie.etat() as Jeu)?.cle ?? null;
   expect([avant, 'cascade'], 'le tour n’ouvre pas d’autre fenêtre qu’une séquence').toContain(apres);
   const vues = draineCascade(() => new Proxy(o.partie.etat() as Jeu, {
-    get: (etat, cle: keyof Jeu) => (typeof etat[cle] === 'function' ? (...args: unknown[]) => [0, 1].some((siege) => !o.partie.envoyer({ type: cle, args, siege } as never).refus) : etat[cle]),
+    get: (etat, cle: keyof Jeu) => (typeof etat[cle] === 'function' ? (...args: unknown[]) => [0, 1].some((siege) => !avecSesReprises(o, o.partie.envoyer({ type: cle, args, siege } as never)).refus) : etat[cle]),
   }));
   montrees.push(...vues);
   return vues.some((kind) => !kind.startsWith('campement'));
@@ -515,7 +515,7 @@ describe('le camp d’une compagnie de l’IA seule (MyEdO/game#7138)', () => {
     const blessures = (x: Jeu) => effectifDeLaCompagnie(x, c)[0].wounds.current;
     const relevees = espionnerLesEtapes(r, blessures);
     const avant = r.partie.etat().journal.length;
-    auSiege(r, 'resoudreLeTour');
+    resoudreAuSiege(r);
     const s = r.partie.etat() as Jeu;
     expect({ sequence: s.pendingCascade, tour: s.tourDeCampagne?.numero }, 'aucune étape parquée, le tour suivant ouvert').toEqual({ sequence: null, tour: 2 });
     const camp = relevees.filter((x) => x.kind === 'etapePosteCamp');

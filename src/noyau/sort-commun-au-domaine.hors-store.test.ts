@@ -30,6 +30,7 @@ import { effetsDeLAppel, zonesQuiDurentEnVue } from './effetsDeLAppel';
 import type { Jeu } from './etat';
 import { zoneSansEffetSur } from './monde/zones';
 import type { Evenement } from './partie';
+import { roundsDeFocalisationAttendus } from './progresEtendu';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
@@ -135,6 +136,13 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
       return resolveFocus(mage, sort('carreau'), desEnSuite([20]), undefined, true, undefined, undefined, {}).isCritical;
     };
     expect([critique('bete'), critique('feu')]).toEqual([true, false]);
+  });
+
+  it('en mer, Bête : la mer raccourcit la Focalisation estimée d’un sort commun (MDG 02 l.180)', () => {
+    const { mage } = duel('bete');
+    mage.skills = [{ id: 'focalisation', spec: 'bete', characteristic: 'force-mentale', advances: 10 }];
+    const rounds = (atSea: boolean) => roundsDeFocalisationAttendus(mage, sort('carreau'), { sea: { atSea }, env: {} }, catalogueDuBanc())!;
+    expect(rounds(true)).toBeLessThan(rounds(false));
   });
 
   it('un DR lié à un Domaine vaut pour le sort commun de ce Domaine', () => {

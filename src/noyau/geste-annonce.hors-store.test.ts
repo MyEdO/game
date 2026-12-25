@@ -404,7 +404,7 @@ describe('la traversée d’une zone se dit par les faits de ses ops, sourcés p
     poser(banc, [h], 'h');
     banc.setState({ battle: { ...g().battle!, zones: [{ label: 'Zone (fixture)', tiles: [{ x: 3, y: 4 }], rounds: 3, onCross: [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }] }] } });
     const n = g().battle!.log.length;
-    applyZoneCrossings(g, banc.setState, g().battle!.combatants[0]!, [{ x: 3, y: 4 }]);
+    applyZoneCrossings(g, banc.setState, g().battle!.combatants[0]!, { x: 2, y: 4 }, [{ x: 3, y: 4 }]);
     expect(g().battle!.log.slice(n).map((l) => l.entree)).toEqual([
       { sorte: 'fait', fait: { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -1, mitigation: 'sans' }, nom: 'Hans', source: { libelle: 'Zone (fixture)' } },
     ]);

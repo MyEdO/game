@@ -31,13 +31,14 @@ import {
   humanizeOp,
   humanizeCondition,
   dureeDeLaFeuille,
+  humanizeInversionPassive,
+  libelleDuCout,
+  precisionsDuJet,
+  adversairesAuChoixDits,
   optionsDites,
   repartitionDite,
   formuleSignee,
   humanizeFormula,
-  libelleDuCout,
-  precisionsDuJet,
-  adversairesAuChoixDits,
 } from './humanize';
 
 /** Octrois de carrière (`grantCareerSkill`/`grantCareerTalent`) — affichés à part (cross-réf cliquable),
@@ -49,7 +50,7 @@ const CAREER_GRANT_OPS = new Set<GameOp['op']>(['grantCareerSkill', 'grantCareer
 export function passiveSection(ops: GameOp[] | undefined, title: string = t('codex.describe.modificateursPassifs'), cat: Catalogue = catalogueDuProcessus()): CodexSection | null {
   const mods = (ops ?? []).filter((o) => !CAREER_GRANT_OPS.has(o.op));
   if (!mods.length) return null;
-  return { title, layout: 'list', rows: opRows(mods, undefined, cat) };
+  return { title, layout: 'list', rows: mods.flatMap((o): CodexRow[] => (o.op === 'grantReverseToken' ? [{ t: 'text', text: humanizeInversionPassive(o, cat) }] : opRows([o], undefined, cat))) };
 }
 
 /** Références du Codex aux Compétences et Talents octroyés. LDB 10 l.467, l.745 */

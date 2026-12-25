@@ -84,11 +84,13 @@ import type * as shipwreck from './shipwreck';
 import type * as siegerEnVille from './siegerEnVille';
 import type * as chefs from './chefs';
 import type * as accords from './accords';
+import type * as siegesDuTour from './siegesDuTour';
 import type * as sortDesCaptifs from './sortDesCaptifs';
 import type * as tourDeCampagne from './tourDeCampagne';
 import type * as tavernFlow from './tavernFlow';
 import type * as trainDeVie from './trainDeVie';
 import type * as conscience from './conscience';
+import type * as defautsDeRune from './defautsDeRune';
 import type * as amenagements from './amenagements';
 import type * as surmenage from './surmenage';
 import type * as personnel from './personnel';
@@ -189,11 +191,13 @@ export type GenreDEtape =
   | (typeof siegerEnVille.GENRES_D_ETAPE)[number]
   | (typeof chefs.GENRES_D_ETAPE)[number]
   | (typeof accords.GENRES_D_ETAPE)[number]
+  | (typeof siegesDuTour.GENRES_D_ETAPE)[number]
   | (typeof sortDesCaptifs.GENRES_D_ETAPE)[number]
   | (typeof tourDeCampagne.GENRES_D_ETAPE)[number]
   | (typeof tavernFlow.GENRES_D_ETAPE)[number]
   | (typeof trainDeVie.GENRES_D_ETAPE)[number]
   | (typeof conscience.GENRES_D_ETAPE)[number]
+  | (typeof defautsDeRune.GENRES_D_ETAPE)[number]
   | (typeof surmenage.GENRES_D_ETAPE)[number]
   | (typeof gages.GENRES_D_ETAPE)[number]
   | (typeof gainDesRevenus.GENRES_D_ETAPE)[number]

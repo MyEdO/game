@@ -50,6 +50,7 @@ const doc = document(
     milieux: refs('milieu', { min: 1 }).optional(),
     priority: z.number().int().min(0),
     opaque: z.literal(true).optional(),
+    solide: z.literal(true).optional(),
     built: z.literal(true).optional(),
     absence: z.literal(true).optional(),
     bordDuMonde: z.literal(true).optional(),
@@ -93,6 +94,7 @@ const doc = document(
       hint: 'Un terrain de priorité plus haute déborde sur ses voisins de priorité plus basse',
     },
     opaque: { label: 'Bloque la vue', hint: 'Coupe la Ligne de Vue (couvert total, brouillard de vision)' },
+    solide: { label: 'Plein de matière', hint: 'Roche, mur ou futaie : seul le traverse, sans s’y arrêter, qui passe les obstacles solides' },
     built: {
       label: 'Surface bâtie',
       hint: 'Ouvrage construit qui PORTE l’étage posé dessus — absent : sol nu, un étage posé dessus est signalé par `map:check`',

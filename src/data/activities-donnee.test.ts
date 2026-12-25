@@ -2,7 +2,7 @@
  * Gardes GÉNÉRIQUES du catalogue d'Activités livré (`activities.json`), jouées sur toutes ses entrées.
  *
  * Une Activité consomme un créneau du budget d'Activités (LDB 23 l.5). Une entrée sans issue mécanique — ni
- * `resolver`, ni `onSuccess`, ni bande d'`outcomes`, ni effet d'Étape/de Scène, ni effet dans le Flow d'une entrée
+ * `resolver`, ni ouvrage à faire, ni `onSuccess`, ni bande d'`outcomes`, ni effet d'Étape/de Scène, ni effet dans le Flow d'une entrée
  * d'offre — dépense donc ce créneau contre rien : ou l'entrée porte son issue, ou elle porte sa dette `blocked`, que
  * `activitiesFor` retire de tous les catalogues jouables (#735).
  */

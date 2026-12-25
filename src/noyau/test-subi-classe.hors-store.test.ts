@@ -78,7 +78,7 @@ function decor(): Combatant {
  *  l'instantané se prend AVANT la porte, qui peut jouer INLINE — le comparé doit donc ignorer ses
  *  ajouts, pas l'inverse. */
 const lesAutres = (exclus: readonly string[] = []): string =>
-  JSON.stringify(get().party.filter((c) => c.id !== 'h3' && !exclus.includes(c.id))).replace(/\b(it|lo)-\d+\b/g, '$1-#');
+  JSON.stringify(get().party.filter((c) => c.id !== 'h3' && !exclus.includes(c.id)).map(({ passifsProjetes: _aura, ...c }) => c)).replace(/\b(it|lo)-\d+\b/g, '$1-#');
 
 /** Ce qu'une branche a pu PRODUIRE sur le sujet : sa fiche, plus les dépôts qu'une op peut faire
  *  ailleurs dans l'état (effet programmé, drapeau, intermède, fenêtre ouverte). Le JOURNAL en est exclu : la

@@ -193,6 +193,13 @@ cartouche de la ligne pressée. Les gestes sont ceux de `src/noyau/gestesDeLObje
   `refus.loadoutLast`, que le refus de la maquette ne recopie plus) ; figure générique pour les deux héros ; noms,
   objets et prix d'exemple ; l'échoppe (troc, réparation) revient à la famille `commerce`.
 
+## fiche-raccourcis
+Validé par Clément le 2026-12-25 (https://github.com/MyEdO/game/issues/7779#issuecomment-8058524288).
+- Les six emplacements rapides du héros (`fiche.rapides`) tiennent au pied de la colonne de gauche de tout onglet : les
+  cases de la barre du combat, le numéro au coin, le nom dessous, rien sous une libre.
+- Presser une case l'ouvre au volet (« Raccourci N », ce qu'elle porte) avec ce qu'elle peut porter, l'occupant coché, ce
+  qu'une autre case porte déjà dit au bout de sa ligne, et « Vider la case » en bas. État `fiche-raccourci-ouvert`.
+
 ## fiche-augmentations
 Proposition du 2026-12-16 (#7066), à valider sur carte : les Augmentations dans la fiche et le détail de toute chose
 ouvert à droite, sans que la page bouge. Elle change la disposition validée le 2026-12-14.

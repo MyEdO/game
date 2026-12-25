@@ -203,7 +203,7 @@ function aireDuTirDeZone(get: Get<JeuAvecCatalogue>, tir: TirEnAire, targetsFor:
   const bande = rangeM != null ? rangeBandId(tir.distanceTiles, rangeM, sceneMetresPerTile(scene), cat, reglesIgnorees(attacker, weapon, cat)) : 'bout-portant';
   if (bande === 'bout-portant' && tir.primaryTarget) return { id: tz.id, indice, bande, victimes: [] };
   const depuis = attacker.pos && pointDeVueDe(attacker, attacker.pos);
-  const voit = scene && depuis ? makeLosMemo(scene, voileDuLieu(s), cat).clear : undefined;
+  const voit = scene && depuis ? makeLosMemo(scene, voileDuLieu(s, attacker), cat).clear : undefined;
   return { id: tz.id, indice, bande, victimes: targetsFor(tz)(tir, cat).filter((c) => !voit || !scene || !depuis || cibleDegagee(scene, depuis, c, voit, cat)).slice(0, indice) };
 }
 
