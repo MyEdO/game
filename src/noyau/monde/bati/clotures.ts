@@ -10,6 +10,8 @@ import { vantailDeGrille, vantailDuPortail } from './portail';
 import type { PorteDuBati } from './portesDuBati';
 
 type Point = Emprise['contour'][number];
+/** Les merlons d'un mur crénelé, sur chacun de ses deux nus. */
+const MERLON = { pasM: 1.7, hauteurM: 0.85, epaisseurM: 0.32 };
 const cle = (p: Point, q: Point) => `${p.x},${p.y}/${q.x},${q.y}`;
 const longueur = (p: Point, q: Point) => Math.hypot(q.x - p.x, q.y - p.y);
 const entre = (p: Point, q: Point, t: number) => ({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t });
@@ -250,6 +252,14 @@ export function poserClotures(atelier: AtelierDeBati, scene: Scene, emprises: Em
       rang(chaperon, b.h - biseau, 'stone', 0xc3b49f);
       if (biseau) rang(b.h - biseau, b.h, 'stone', 0xd1c4ae, dessus[i], dessus[j]);
     });
+    if (b.creneaux) points.forEach((p, i) => {
+      const q = points[(i + 1) % n], l = Math.hypot(q.x - p.x, q.y - p.y), voisine = hauteurs.get(cle(contour[(i + 1) % n], contour[i])) ?? 0;
+      if (l < MERLON.pasM || voisine >= b.h) return;
+      atelier.base(origine.x + o.x * m + p.x, origine.z + o.y * m + p.y, Math.atan2(q.y - p.y, q.x - p.x));
+      for (let k = 0, merlons = Math.round(l / MERLON.pasM); k < merlons; k++)
+        atelier.box((k + 0.5) * l / merlons, b.h + MERLON.hauteurM / 2, MERLON.epaisseurM / 2, 0.56 * l / merlons, MERLON.hauteurM, MERLON.epaisseurM, appareil, pierre);
+    });
+    atelier.base(origine.x + o.x * m, origine.z + o.y * m);
     const indices = earcut(dessus.flatMap((p) => [p.x, p.y]));
     for (let i = 0; i < indices.length; i += 3) {
       const triangle = indices.slice(i, i + 3).reverse().map((j) => dessus[j]);

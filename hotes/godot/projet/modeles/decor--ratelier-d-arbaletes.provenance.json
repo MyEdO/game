@@ -1,0 +1,13 @@
+{
+  "model": "decor--ratelier-d-arbaletes.glb",
+  "model_sha256": "6f8ef82589e0a041dfc28661e586d20808a9549226b6e5b8280c289568da8f52",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

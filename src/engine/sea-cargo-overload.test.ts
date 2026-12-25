@@ -61,3 +61,19 @@ describe('cargoOverload — paliers d’assiette (MDG 12 l.72-77)', () => {
     expect(cargoOverload(100, 0, 'mer')).toMatchObject({ palierId: null, mMod: 0, canSail: true });
   });
 });
+
+/** MSRC 07 l.182 */
+describe('cargoOverload — bateau de rivière (MSRC 07 l.182)', () => {
+  const CAP = 300;
+
+  it('−1 DR par tranche pleine de 10 % au-dessus de la capacité, sans perte de Mouvement', () => {
+    const drA = (pct: number) => {
+      const { drDeManoeuvre, mMod, canSail } = cargoOverload(CAP * pct / 100, CAP, 'fleuve');
+      return [drDeManoeuvre, mMod, canSail];
+    };
+    expect([100, 109, 110, 119, 120, 130, 140, 150].map(drA)).toEqual(
+      [0, 0, -1, -1, -2, -3, -4, -5].map((dr) => [dr, 0, true]),
+    );
+    expect(drA(151)[2]).toBe(false);
+  });
+});

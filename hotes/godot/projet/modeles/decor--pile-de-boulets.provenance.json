@@ -1,0 +1,13 @@
+{
+  "model": "decor--pile-de-boulets.glb",
+  "model_sha256": "4515aa29a801d60efb0f5160e2f752ebe710477c80c4716a9456ecfff474b920",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

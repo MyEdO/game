@@ -299,7 +299,7 @@ function livingSize(ref: LivingRef, cat: Catalogue): SizeCategory {
 
 /** Poids PROPRE d'une possession (hors items/cargo/embarquées) — véhicule/navire : `enc` du catalogue
  *  (`vehicles.json`, LDB 70/MDG 12) ; bête/serviteur : Enc qu'occupe un ÊTRE selon sa Taille à bord
- *  (`sizeShipboardEnc`, MDG 12 l.25-33) ; engin : celui de son exemplaire (AA 10 l.175-193). */
+ *  (`sizeShipboardEnc`, MDG 12 l.27-35) ; engin : celui de son exemplaire (AA 10 l.175-193). */
 export function ownEnc(p: Possession, cat: Catalogue): number {
   switch (p.nature) {
     case 'vehicule':

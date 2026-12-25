@@ -11,7 +11,6 @@ import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { ptSchema } from '../data/schemas/defs-scenes/communs';
 import { setDoorSchema } from '../data/schemas/defs-scenes/effets';
 import { ajoutDEmpriseSchema, tourelleDeToitSchema } from '../data/schemas/grammaire/bati';
-import { volumeSchema } from '../data/schemas/grammaire/monument';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { cell2Schema, pointDuPlanSchema, rectDeCasesSchema } from '../data/schemas/grammaire/valeurs';
 import { casesDeLArete, coteVers, type CellSide, type Scene } from './monde/scene';
@@ -41,7 +40,6 @@ export const POSITIONS_DE_CASE: ReadonlyMap<unknown, readonly PaireDeCase[]> = n
 export const HORS_GRILLE: ReadonlyMap<unknown, string> = new Map<unknown, string>([
   [pointDuPlanSchema, 'calage d’un décor dans sa case, de -1 à +1'],
   ...ajoutDEmpriseSchema.options.filter(({ shape }) => 'x' in shape && 'y' in shape).map((o) => [o, 'ajout d’une emprise, en mètres au repère de son côté'] as const),
-  ...volumeSchema.options.map((o) => [o, 'volume d’un monument, en mètres au repère de son emprise'] as const),
 ]);
 
 /** Une application de cases : la case où va chaque case. */

@@ -7685,7 +7685,7 @@
       "bonusOf": "intelligence"
     },
     "test": {
-      "raw": "Recherche et Langue si la vitesse de lecture est importante Vous lisez les livres à une cadence effrénée.",
+      "raw": "Recherche et Langue si la vitesse de lecture est importante",
       "matches": []
     },
     "descRef": {
@@ -7696,9 +7696,9 @@
           "kind": "blocs",
           "sec": "lecture-rapide",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 2,
-          "sum": "07c3076b390b96ca"
+          "b0": 2,
+          "b1": 3,
+          "sum": "c8b86dd861bce47d"
         }
       ]
     },
