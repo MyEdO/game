@@ -31,7 +31,7 @@ import {
   troupesDe,
   type PosteDuLieu,
 } from '../engine/effectifs';
-import { cranEntre } from '../engine/factions';
+import { cranEntre, relationsDe, type Partie } from '../engine/factions';
 import { fromBrass, statusBudgetBrass, toBrass, type Money } from '../engine/money';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { testValue } from '../engine/skills';
@@ -39,7 +39,7 @@ import { actorStatus } from '../engine/social';
 import { estimeDuChef, estRival, loyauteDuChef, suivants } from '../engine/vieDeChef';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
-import { payerLesGages, conditionCtxDe, refusDuMontant } from './bourseFlow';
+import { payerLesGages, refusDuMontant } from './bourseFlow';
 import { conduiteEnvers } from './captifs';
 import { monterEnGrade } from './chefsDePoste';
 import { aDesCaptifs, avecLaCompagnie, compagnieParId, designeLaCompagnie, membresDebout } from './compagnies';
@@ -82,6 +82,7 @@ import {
   type ChefDuLieu,
   type RefDeChef,
 } from './viesDesChefs';
+import { noterLEntente, partiesDe } from './ententes';
 import { designeLeLieu, lieuxParDistance, placeById } from './worldMap';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
@@ -116,11 +117,8 @@ function sesHommes(s: EnJeu, ref: RefDeChef): EffectifDuLieu {
 const lieuDuChef = (s: EnJeu, ref: RefDeChef): IdDeLieu | undefined =>
   ('lieu' in ref ? ref.lieu : compagnieParId(s, ref.compagnie)?.position?.lieu ?? s.tourDeCampagne?.trajets[ref.compagnie]?.vers.lieu);
 
-/** Le cran entre la faction que sert le chef `ref` et la faction `f` (`cranEntre`) ; sans faction servie, `neutre`. PUR. */
-function cranDuChef(s: EnJeu, ref: RefDeChef, f: Id<'faction'>): Attitude {
-  const servie = factionDuChef(s, ref);
-  return servie === undefined ? 'neutre' : cranEntre(garanti(conditionCtxDe(s).monde, f, 'monde des factions'), servie, f);
-}
+/** Le cran entre la faction que sert le chef `ref` et la partie `p` (`cranEntre`). PUR. */
+const cranDuChef = (s: EnJeu, ref: RefDeChef, p: Partie): Attitude => cranEntre(relationsDe(s), { faction: factionDuChef(s, ref) }, p);
 
 /** Le camp que rejoint de lui-même le chef `ref` : la faction ennemie ou rivale de la sienne qui prend des captifs (`conduiteEnvers`) et compte des hommes au plus proche ; à défaut une
  *  neutre ; `undefined` : aucune. PUR. AA 04 l.32 */
@@ -132,7 +130,7 @@ export function campDAccueil(s: EnJeu, ref: RefDeChef): Camp | undefined {
     const f = factionDuPoste(s, lieu, poste);
     return f !== undefined && f !== servie && conduiteEnvers(s, f) !== undefined && postesDeLaFaction(s, f, lieu).includes(poste) ? [f] : [];
   }));
-  const faction = factions.find((f) => ENNEMIS.includes(cranDuChef(s, ref, f))) ?? factions.find((f) => cranDuChef(s, ref, f) === 'neutre');
+  const faction = factions.find((f) => ENNEMIS.includes(cranDuChef(s, ref, { faction: f }))) ?? factions.find((f) => cranDuChef(s, ref, { faction: f }) === 'neutre');
   return faction === undefined ? undefined : { faction };
 }
 
@@ -156,13 +154,14 @@ function changerDeCamp(get: Get, set: Set, ref: RefDeChef, camp: Camp | undefine
     ...(camp?.compagnie === undefined ? {} : { pour: designeLaCompagnie(s, camp.compagnie) }),
     ...(refuge === undefined ? {} : { refuge: designeLeLieu(s.worldMap, refuge) }),
   } });
+  noterLEntente(get, set, [servie], camp?.compagnie !== undefined ? partiesDe(s, [camp.compagnie]) : camp?.faction !== undefined ? [{ faction: camp.faction }] : [], 'chefPerdu');
   if ('compagnie' in ref) return passerAuCamp(get, set, ref.compagnie, garanti(camp?.faction, ref.compagnie, 'faction rejointe'), { fideles, partis, servie, depuis: lieuDuChef(s, ref), dire });
   const { lieu, poste } = ref;
   const chef = chefDuPoste(s, lieu, poste)!;
   const neuf = chef.vie && { caractere: chef.vie.caractere, ...(chef.vie.avis ? { avis: chef.vie.avis } : {}) };
   const partir = () => nommerLeChef(get, set, lieu, poste, { id: chef.id, vacantDepuis: s.gameTime });
   ecrireLEffectif(get, set, lieu, (e) => manquantsEntre(e, partis));
-  if (livrer && camp?.faction !== undefined && ENNEMIS.includes(cranDuChef(s, ref, camp.faction)) && nombreDHommes(partis, 'garnison') * 2 > nombre
+  if (livrer && camp?.faction !== undefined && ENNEMIS.includes(cranDuChef(s, ref, { faction: camp.faction })) && nombreDHommes(partis, 'garnison') * 2 > nombre
     && !s.compagnies.some((c) => c.position?.lieu === lieu && (tenantEnPersonne(s, lieu, c) || (servie !== undefined && c.faction === servie)))) {
     ecrireLEffectif(get, set, lieu, (e) => manquantsEntre(e, fideles));
     partir();
@@ -283,7 +282,7 @@ export function refusDeTraiter(s: EnJeu, id: IdDeCompagnie, chef: IdDeChef, gest
     case 'present': return recent(vie?.gestes?.[id]?.present) ? { motif: 'dejaOffert' } : refusDuMontant(s, presentPour(s, ref), { compagnie: id });
     case 'appel':
       if (estimeDuChef(vie, id, cat).palier.conduite !== 'donneDesHommes') return { motif: 'estimeTropBasse' };
-      if (c.faction !== undefined && ENNEMIS.includes(cranDuChef(s, ref, c.faction))) return { motif: 'campHostile' };
+      if (ENNEMIS.includes(cranDuChef(s, ref, c))) return { motif: 'campHostile' };
       if ('poste' in ref && postesRefuses(s, ref.lieu).includes(ref.poste)) return { motif: 'posteRefuseDeServir', poste: ref.poste };
       return hommesDeLAppel(s, ref) > 0 ? null : { motif: 'sansHommesADonner' };
     case 'debaucher':

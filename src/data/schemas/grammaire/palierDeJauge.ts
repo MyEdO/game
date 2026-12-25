@@ -1,5 +1,6 @@
 /** Le palier d'une jauge (`jauges.json`, `palierDeLaJauge` de `src/engine/jauges.ts`) et ses effets passifs. MDG 14 l.187-202 */
 import { z } from 'zod';
+import { attitudeSchema } from './faction';
 import { structureDuDomaine } from './interne/domaine';
 import { listeSansCle } from './liste-sans-cle';
 import { passifsDe } from './mecanique';
@@ -38,6 +39,7 @@ export const palierDeJaugeSchema = structureDuDomaine(nommerChamps(proseAdressab
   parRole: listeSansCle(z.array(passifsDuRoleSchema).min(1)).optional(),
   parAge: listeSansCle(z.array(passifsDeLAgeSchema).min(2)).optional(),
   conduite: conduiteDeChefSchema.optional(),
+  attitude: attitudeSchema.optional(),
   source: sourceRefSchema,
 }), { type: 'jauges', exigeProse: true }), {
   ...metaDesChamps(plageOuverteSchema, { exigees: true }),
@@ -48,5 +50,6 @@ export const palierDeJaugeSchema = structureDuDomaine(nommerChamps(proseAdressab
   parRole: { label: 'Effets passifs du titulaire d’un rôle' },
   parAge: { label: 'Effets passifs selon l’âge' },
   conduite: { label: 'Conduite du chef' },
+  attitude: { label: 'Attitude entre factions' },
   source: { label: 'Source' },
 }), { raison: 'l’effet passif d’une jauge selon son score : seul le catalogue des jauges (`jauges.json`) déclare des paliers', ticket: 7488 });

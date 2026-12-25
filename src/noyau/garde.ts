@@ -109,16 +109,18 @@ export const postesRefuses = (s: Pick<Jeu, 'postesDesLieux'> & Partial<Catalogue
 
 /** La garde du lieu `lieu`, telle qu'elle se mettrait sur pied : une compagnie de ses hommes en armes à cette saison (`effectifEnArmes`), ceux de ses
  *  travaux compris, hors d'un Guet d'une autre faction et d'un poste qui refuse de servir (`postesRefuses`), sous la faction de son tenant (`factionDuTenant`) ; `undefined` : il n'a personne en armes, ou
- *  nulle faction ne les commande. PUR. */
+ *  ni faction ni compagnie ne les commande. PUR. */
 export function gardeDuLieu(s: EtatDesGardes, lieu: IdDeLieu): Compagnie | undefined {
   const place = s.worldMap ? placeById(s.worldMap, lieu) : undefined;
   const hommes = hommesDuLieuEntier(s, lieu);
   if (!place || !hommes || nombreDHommes(hommes) === 0) return undefined;
   const faction = factionDuTenant(s, lieu);
+  const sert = s.compagnies.find((c) => tenantEnPersonne(s, lieu, c))?.id;
+  const siens: PosteDuLieu[] = faction === undefined && sert !== undefined ? ['garnison', ...(place.guet?.faction ? [] : ['guet' as const])] : postesDeLaFaction(s, faction, lieu);
   const refusent = postesRefuses(s, lieu);
-  const effectif = auxPostes(effectifEnArmes(hommes, currentSeason(s.gameTime, catalogueDu(s))), [...postesDeLaFaction(s, faction, lieu), 'milice' as const].filter((p) => !refusent.includes(p)));
-  return faction === undefined || nombreDHommes(effectif) === 0 ? undefined
-    : { id: `garde-${lieu}`, label: t('tour.garde', { lieu: place.label }), reserve: [], position: { lieu }, richesseVersee: true, garde: true, faction, effectif };
+  const effectif = auxPostes(effectifEnArmes(hommes, currentSeason(s.gameTime, catalogueDu(s))), [...siens, 'milice' as const].filter((p) => !refusent.includes(p)));
+  return (faction === undefined && sert === undefined) || nombreDHommes(effectif) === 0 ? undefined
+    : { id: `garde-${lieu}`, label: t('tour.garde', { lieu: place.label }), reserve: [], position: { lieu }, richesseVersee: true, garde: true, ...(sert === undefined ? {} : { sert }), ...(faction === undefined ? {} : { faction }), effectif };
 }
 
 /** Écrit les hommes que compte le lieu `lieu` : SEUL écrivain de `MapPlace.effectif`. */

@@ -285,10 +285,10 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Pick<Jeu, '
     const binome = combatants ? bouclierDuBinomeEnDefense(scene, combatants, target, cat) : undefined;
     return weapon.type === 'distance'
       ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, deFace }, p.distanceTiles, p.location ?? undefined, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, p.withhold, binome, cat)
-      : finishMelee(attacker, target, weapon, atk2, def, mode, { fige: r.critLocation }, p.location ?? undefined, [], p.defenseEnv, dmgProxy, r.parryWeapon, p.withhold, sub, compo, binome, cat);
+      : finishMelee(attacker, target, weapon, atk2, def, mode, { fige: r.critLocation }, p.location ?? undefined, [], p.defenseEnv, dmgProxy, r.parryWeapon, p.withhold || s.battle?.coupsRetenus, sub, compo, binome, cat);
   }
   return rederivePassiveAttack(attacker, target, weapon, atk2, weapon.type === 'distance' ? 'distance' : 'melee',
-    { fige: r.critLocation, deFace, catalogue: cat }, p.location ?? undefined, p.withhold, compo, dmgProxy);
+    { fige: r.critLocation, deFace, catalogue: cat }, p.location ?? undefined, p.withhold || s.battle?.coupsRetenus, compo, dmgProxy);
 }
 
 /** Arme avec laquelle cette Défense pare : la DÉCLARÉE (réglage `defense.armeDeParade`), sinon la main principale (`defaultParryWeapon`). Lue par le jet et par sa fenêtre,
@@ -314,7 +314,7 @@ function finishDefenseResult(s: Pick<Jeu, 'scene' | 'battle' | 'facing' | 'campa
   // antérieur, et son contexte (flanc/dos notamment) ne voyage pas jusqu'ici.
   return p.weapon.type === 'distance'
     ? finishRanged(objetDuNarratif(s.campaignNarratif, cat), attacker, defender, p.weapon, atk, def, p.mode, tirage, p.distanceTiles, p.location ?? undefined, p.env ?? [], parry, p.defenseEnv, metresPerTile, p.atkCompo, !!p.withhold, binome, cat)
-    : finishMelee(attacker, defender, p.weapon, atk, def, p.mode, tirage, p.location ?? undefined, p.env ?? [], p.defenseEnv, p.dmgProxy, parry, !!p.withhold, sub, p.atkCompo, binome, cat);
+    : finishMelee(attacker, defender, p.weapon, atk, def, p.mode, tirage, p.location ?? undefined, p.env ?? [], p.defenseEnv, p.dmgProxy, parry, !!(p.withhold || s.battle?.coupsRetenus), sub, p.atkCompo, binome, cat);
 }
 
 /**

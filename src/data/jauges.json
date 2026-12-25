@@ -2718,5 +2718,359 @@
       "page": 52,
       "note": "DSLF 052"
     }
+  },
+  {
+    "id": "entente",
+    "type": "jauges",
+    "label": "Entente",
+    "porteur": "relation",
+    "base": 60,
+    "gatedByRule": {
+      "id": "diplomatie"
+    },
+    "cadence": {
+      "semaines": 1
+    },
+    "facteurs": [
+      {
+        "id": "hommes-combattus",
+        "label": "Vous avez combattu ses hommes",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "lieu-pris",
+        "label": "Vous lui avez pris un lieu",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 3,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "a-cede",
+        "label": "Vous l’avez fait céder en ville",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 142,
+          "note": "CRB 028 l.158"
+        }
+      },
+      {
+        "id": "combat-commun",
+        "label": "Une victoire commune",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "captifs-rendus",
+        "label": "Des prisonniers rendus sans rançon",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "chef-perdu",
+        "label": "Vous lui avez pris un chef",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "cadeau",
+        "label": "Un présent",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "du-regle",
+        "label": "Un dû versé à temps",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "du-manque",
+        "label": "Un dû qui n’est pas venu",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "parjure",
+        "label": "Vous avez trahi un accord avec une autre",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "rancune-oubliee",
+        "label": "Une rancune s’oublie",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "amitie-refroidie",
+        "label": "Une amitié se refroidit",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      }
+    ],
+    "circonstances": [
+      {
+        "fait": "hommesCombattus",
+        "facteur": {
+          "id": "hommes-combattus"
+        }
+      },
+      {
+        "fait": "lieuPris",
+        "facteur": {
+          "id": "lieu-pris"
+        }
+      },
+      {
+        "fait": "aCede",
+        "facteur": {
+          "id": "a-cede"
+        }
+      },
+      {
+        "fait": "combatCommun",
+        "facteur": {
+          "id": "combat-commun"
+        }
+      },
+      {
+        "fait": "captifsRendus",
+        "facteur": {
+          "id": "captifs-rendus"
+        }
+      },
+      {
+        "fait": "chefPerdu",
+        "facteur": {
+          "id": "chef-perdu"
+        }
+      },
+      {
+        "fait": "cadeau",
+        "facteur": {
+          "id": "cadeau"
+        }
+      },
+      {
+        "fait": "duRegle",
+        "facteur": {
+          "id": "du-regle"
+        }
+      },
+      {
+        "fait": "duManque",
+        "facteur": {
+          "id": "du-manque"
+        }
+      },
+      {
+        "fait": "parjure",
+        "facteur": {
+          "id": "parjure"
+        }
+      },
+      {
+        "fait": "rancuneOubliee",
+        "facteur": {
+          "id": "rancune-oubliee"
+        }
+      },
+      {
+        "fait": "amitieRefroidie",
+        "facteur": {
+          "id": "amitie-refroidie"
+        }
+      }
+    ],
+    "paliers": [
+      {
+        "min": 76,
+        "max": 100,
+        "id": "alliee",
+        "label": "Alliée",
+        "desc": "Ses hommes combattent aux côtés des vôtres, et ses lieux leur sont ouverts.",
+        "attitude": "allie",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "min": 46,
+        "max": 75,
+        "id": "neutre",
+        "label": "Neutre",
+        "desc": "Elle vous laisse en paix.",
+        "attitude": "neutre",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "min": 31,
+        "max": 45,
+        "id": "rival",
+        "label": "Rivale",
+        "desc": "Ses hommes toisent les vôtres en ville, sans se battre.",
+        "attitude": "rival",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "min": 11,
+        "max": 30,
+        "id": "hostile",
+        "label": "Hostile",
+        "desc": "Ses hommes attaquent les vôtres hors des villes ; en ville, ils les toisent.",
+        "attitude": "hostile",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "min": 0,
+        "max": 10,
+        "id": "guerre",
+        "label": "En guerre",
+        "desc": "Ses hommes attaquent les vôtres partout, même en ville.",
+        "attitude": "guerre",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      }
+    ],
+    "maison": "Ce qu’une faction pense d’une autre. Les livres disent des factions alliées, rivales ou en guerre, sans chiffrer ce qui les fait changer d’avis : un score de même forme que l’Estime d’un chef le dit ici. Une relation du catalogue vaut le milieu de son palier, et une semaine sans rien de neuf l’y ramène. La compagnie d’un joueur est jugée pour elle-même, à partir de ce que vaut sa faction. Entre deux qui partagent une ville, leurs actes ne mènent jamais à la guerre. Valeurs maison révisables.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 102,
+      "note": "DSLF 100 l.9-11"
+    }
   }
 ]

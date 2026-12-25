@@ -252,7 +252,7 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 
 /** Ce que lit le `ConditionCtx` de scène. */
 export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>
-  & Partial<Pick<Jeu, 'battle' | 'abattus' | 'combatsRapportes' | 'scene' | 'interlude' | 'worldMap' | 'tenants' | 'attitudes' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan'>> & Partial<CatalogueDeLaPartie>;
+  & Partial<Pick<Jeu, 'battle' | 'abattus' | 'combatsRapportes' | 'scene' | 'interlude' | 'worldMap' | 'tenants' | 'ententes' | 'reputations' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan'>> & Partial<CatalogueDeLaPartie>;
 
 /** `condCtx` d'un état lu, du point de vue de la compagnie `compagnie` qui agit, par défaut celle du groupe : ses
  *  drapeaux (`Compagnie.flags`, ceux de la partie pour la compagnie du groupe), ses porteurs
@@ -288,7 +288,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   const lieuEvalue = (compagnie === s.compagnieDuGroupe ? s.interlude?.bienEnJeu?.lieu : undefined) ?? position?.lieu;
   const tranche = { ...s, worldMap: s.worldMap ?? null, vessel: s.vessel ?? null, possessions: s.possessions ?? [] };
   const monde: MondeEnLecture = {
-    worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat, compagnieDuGroupe: compagnie,
+    worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, ententes: s.ententes ?? {}, reputations: s.reputations ?? {}, cat, compagnieDuGroupe: compagnie,
     positionDuGroupe: position, ...(lieuEvalue === undefined ? {} : { lieuEvalue }), ...(environnement === undefined ? {} : { environnement }), ...(echelonDuLieu === undefined ? {} : { echelonDuLieu }),
     ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, blocus: s.blocus ?? {}, jungle: s.jungle ?? {}, enInterlude: !!s.interlude,
     rangeesTirees: Object.values(s.interlude?.perHero ?? {}).flatMap(({ evenement: e }) => (e ? [evenementDuJet(e.tableId, e.roll, cat).id] : [])),

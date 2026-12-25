@@ -103,6 +103,8 @@ export type RuleId =
   | 'lieu-de-l-entretien-du-navire'
   /** ADE II 08 l.55-56 */
   | 'cout-de-la-guerre'
+  /** DSLF 060 l.49-51 */
+  | 'bras-de-fer-en-ville'
   | 'statut'
   /** Métier (Charpentier) au lieu de Métier (Constructeur de navires) pour réparer un navire (`MDG 13 l.641`). */
   | 'reparer-les-navires'
@@ -158,6 +160,7 @@ export const RANGEES_DE_REGLE = {
   'allure-forcee-attelage': ['par-km'],
   'lieu-de-l-entretien-du-navire': ['en-mer', 'chantier-specialise'],
   'cout-de-la-guerre': ['demi-solde', 'solde-impayee'],
+  'bras-de-fer-en-ville': ['plus-nombreux', 'deux-fois-plus-nombreux'],
   statut: [
     'mendicite', 'charme-au-dessus', 'charme-au-dessous', 'standing-au-dessus', 'standing-au-dessous', 'intimidation-au-dessus', 'ragot-autre-echelon',
     'commandement-deux-echelons', 'commandement-un-echelon', 'commandement-au-dessus', 'intimidation-or', 'deux-echelons', 'un-echelon',

@@ -275,6 +275,8 @@ export interface BattleState {
   /** Restriction d'armes à distance de la rencontre (#471, `EncounterDef.banRanged`) — copiée au
    *  démarrage du combat, lue par `resolveAttack`/`firedAttackBlock`. Absent/false = autorisées. */
   banRanged?: boolean;
+  /** Une rixe du tour (`RencontreDuTour.rixe`) : chacun y retient ses coups, à l'arme qui le permet. LDB 18 l.30 ; MyEdO/game#7194 */
+  coupsRetenus?: true;
   /** Rencontre de SIÈGE (`EncounterDef.siege`) — copiée au démarrage du combat, résolue par
    *  `assiege` et lue par `buildAiInput` (vivier de structures offert à l'IA du camp assaillant).
    *  Absent = pas de siège. */
@@ -710,6 +712,8 @@ export interface Compagnie {
   /** Absent : une bande. Les hommes d'un lieu, mis sur pied le temps d'une rencontre (`mettreSurPied`), que son issue lui rend
    *  (`rendreLaGarde`). MyEdO/game#7672 */
   readonly garde?: true;
+  /** La compagnie de la partie qui tient en personne le lieu de cette garde (`gardeDuLieu`). MyEdO/game#7712 */
+  readonly sert?: string;
   /** Absent : la solde des hommes en nombre est payée entière. `demie` : la compagnie n'en paie que la moitié
    *  (`fixerLaSolde`) ; `impayee` : les jours qu'elle ne leur a pas payés, et le dernier jour où leur commandant les retient
    *  (`solderLesTroupes`, `noyau/soldeDesTroupes.ts`). ADE II 08 l.55-56 ; MyEdO/game#7672 */
@@ -1178,9 +1182,12 @@ export interface EtatDeJeu {
   /** Les Entreprises des établissements de la carte, par `cleDuNoeud` : ce que chaque héros y a investi et la dette qui
    *  court (`noyau/entreprises.ts`). ADE3 06 l.22-24 ; ADE3 07 l.13 */
   entreprises: Record<string, import('./entreprises').Entreprise>;
-  /** Les attitudes entre factions que les ops `poserAttitude` ont posées (`noyau/tenueFlow.ts`) ; le reste se lit au
-   *  catalogue de la partie (`attitudeEnvers`). #5473 */
-  attitudes: import('../engine/factions').AttitudesPosees;
+  /** L'entente des factions que leurs actes (`noyau/ententes.ts`) et l'op `poserAttitude` (`noyau/tenueFlow.ts`) ont fait bouger ; le
+   *  reste se lit au catalogue de la partie (`attitudeEnvers`). MyEdO/game#5473 ; MyEdO/game#7194 */
+  ententes: import('../engine/factions').EntentesPosees;
+  /** Ce que les factions pensent des compagnies de la partie que leurs actes ont fait bouger, par id de compagnie (`noyau/ententes.ts`) ; le
+   *  reste vaut leur faction (`attitudeEntre`). MyEdO/game#7712 */
+  reputations: import('../engine/factions').ReputationsPosees;
   /** Le fret des lieux de la carte, par id de lieu : les lots que l'op `apporterDuFret` y a posés et que les prix en fret y
    *  prennent (`noyau/etatsDesLieux.ts`). Lustria 86 l.40 ; MyEdO/game#5480 */
   fretDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, import('../engine/cargo').CargoLot[]>;
@@ -1309,7 +1316,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     worldMap: null,
     tenants: {},
     entreprises: {},
-    attitudes: {},
+    ententes: {}, reputations: {},
     fretDesLieux: {},
     ravitaillementEchange: {},
     mecenes: {},

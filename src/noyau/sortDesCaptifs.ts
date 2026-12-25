@@ -53,6 +53,7 @@ import { monoStep, openSequence } from './rollSeam';
 import { jetSansPorteur } from './testSansFenetre';
 import { evadeursPossibles } from './verdictsDInterlude';
 import { juger } from './viesDesChefs';
+import { noterLEntente, partiesDe } from './ententes';
 import { placeById } from './worldMap';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
@@ -234,6 +235,7 @@ export function creerActionsDesCaptifs(get: Get, set: SetFn) {
         case 'enrolement': return tenterDEnroler(get, set, compagnie, c);
         case 'liberation': {
           rendreLaLiberte(get, set, c, 'relaches');
+          noterLEntente(get, set, [c.faction], partiesDe(get(), [compagnie]), 'captifsRendus');
           const ref = chefRendu(get(), c);
           return ref && juger(get, set, ref, compagnie, 'relache');
         }

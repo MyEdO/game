@@ -9,7 +9,8 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { effectifDeLaCompagnie } from './compagnies';
-import { viderLePoste } from './garde';
+import { factionDuTenant, viderLePoste } from './garde';
+import { noterLEntente, partiesDe } from './ententes';
 import { poserLOffrande } from './partyFlow';
 import { jouerLOpDeLaTenue } from './tenueFlow';
 import { changerDeMaitre } from './viesDesChefs';
@@ -20,6 +21,7 @@ import { designeLeLieu } from './worldMap';
  *  (`changerDeMaitre`). MSRC 17 l.303 */
 export function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id<'faction'>, preneuses: readonly IdDeCompagnie[]): void {
   const lieu = { lieu: { id: ref.lieu }, ...(ref.etablissement ? { etablissement: { id: ref.etablissement } } : {}) };
+  if (!ref.etablissement) noterLEntente(get, set, [factionDuTenant(get(), ref.lieu)], preneuses.length ? partiesDe(get(), preneuses) : [{ faction }], 'lieuPris');
   jouerLOpDeLaTenue(get, set, { op: 'changerDeTenant', lieu, tenant: { faction: { id: faction } } });
   const nom = entreeDe('factions', faction, catalogueDu(get()))?.label ?? faction;
   get().ecrireAuJournal({ sorte: 'tour', fait: { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get().worldMap, ref.lieu), tenant: { id: faction, nom } } });

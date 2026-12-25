@@ -48,15 +48,31 @@ export const constatDeJaugeSchema = enumNomme({
   vaincuEnsemble: 'La compagnie a vaincu à ses côtés',
   combattu: 'La compagnie l’a combattu',
   relache: 'La compagnie l’a relâché sans rançon',
+  hommesCombattus: 'Elle a combattu ses hommes',
+  lieuPris: 'Elle lui a pris un lieu',
+  aCede: 'Elle l’a fait céder en ville',
+  combatCommun: 'Elles ont vaincu ensemble',
+  captifsRendus: 'Elle lui a rendu des prisonniers sans rançon',
+  chefPerdu: 'Elle lui a pris un chef',
+  cadeau: 'Elle lui a fait un présent',
+  duRegle: 'Elle lui a versé son dû',
+  duManque: 'Elle ne lui a pas versé son dû',
+  parjure: 'Elle a trahi un accord avec une autre',
+  rancuneOubliee: 'Rien ne ravive un grief',
+  amitieRefroidie: 'Rien n’entretient une amitié',
 });
 export type ConstatDeJauge = z.output<typeof constatDeJaugeSchema>;
 
-/** Les constats faits à un lieu ; les autres se font d'un chef. */
+/** Les constats faits à un lieu. */
 const DU_LIEU = ['corvee', 'sansCorvee', 'guetAuComplet', 'guetDegarni', 'indemnise', 'impotHaut', 'impotBas', 'ruesLaissees'] as const satisfies readonly ConstatDeJauge[];
 export type ConstatDuLieu = (typeof DU_LIEU)[number];
-export type ConstatDuChef = Exclude<ConstatDeJauge, ConstatDuLieu>;
-/** Le constat `fait` est-il de ceux d'un lieu. */
-export const estConstatDuLieu = (fait: ConstatDeJauge): fait is ConstatDuLieu => (DU_LIEU as readonly ConstatDeJauge[]).includes(fait);
+/** Les constats qu'une faction fait d'une autre (`noyau/ententes.ts`). MyEdO/game#7194 */
+const DE_RELATION = ['hommesCombattus', 'lieuPris', 'aCede', 'combatCommun', 'captifsRendus', 'chefPerdu', 'cadeau', 'duRegle', 'duManque', 'parjure', 'rancuneOubliee', 'amitieRefroidie'] as const satisfies readonly ConstatDeJauge[];
+export type ConstatDeRelation = (typeof DE_RELATION)[number];
+export type ConstatDuChef = Exclude<ConstatDeJauge, ConstatDuLieu | ConstatDeRelation>;
+/** De qui se fait le constat `fait` : d'un lieu, d'une relation entre factions, ou d'un chef. */
+export const sujetDuConstat = (fait: ConstatDeJauge): 'lieu' | 'relation' | 'chef' =>
+  ((DU_LIEU as readonly ConstatDeJauge[]).includes(fait) ? 'lieu' : (DE_RELATION as readonly ConstatDeJauge[]).includes(fait) ? 'relation' : 'chef');
 
 /** Le caractère d'un chef : ce qui l'attache à qui il sert (`noyau/chefs.ts`). DSLF 100 l.9-11 ; MyEdO/game#7711 */
 export const caractereDeChefSchema = enumNomme({ devoir: 'Par devoir', ambition: 'Par ambition', interet: 'Par intérêt', orgueil: 'Par orgueil' });

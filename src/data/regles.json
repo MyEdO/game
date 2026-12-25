@@ -3253,7 +3253,21 @@
       "page": 123,
       "note": "LDB 09 « Intimidation »"
     },
-    "maison": "En ville, deux compagnies de factions rivales ou hostiles qui se tiennent au même lieu ne s’y battent pas : quand l’une y arrive, elles s’opposent en un bras de fer, une fois les combats du lieu réglés. Le camp qui arrive l’initie ; quand les deux arrivent, le plus nombreux debout. L’initiateur jette Intimidation, l’autre Calme, en Test opposé Intermédiaire (+0), chaque camp par son Test de groupe. Le camp perdant cède la place et quitte le lieu, sans mort ni blessure ; sans vainqueur, rien ne change (décision utilisateur du 2026-12-18, MyEdO/game#7191 ; DSLF 060 l.49).",
+    "maison": "En ville, deux compagnies de factions rivales ou hostiles qui se tiennent au même lieu ne s’y battent pas : quand l’une y arrive, elles s’opposent en un bras de fer, une fois les combats du lieu réglés. Le camp qui arrive l’initie ; quand les deux arrivent, le plus nombreux debout. L’initiateur jette Intimidation, l’autre Calme, en Test opposé Intermédiaire (+0), chaque camp par son Test de groupe. Le camp perdant cède la place et quitte le lieu, sans mort ni blessure ; à égalité, rien ne change. À DR égal, quand la compagnie d’un joueur en est, nul ne cède : une rixe s’ensuit, à coups retenus, où nul ne laisse la vie et dont le perdant cède la place (décision utilisateur du 2026-12-18, MyEdO/game#7191 ; DSLF 060 l.49 ; LDB 18 l.30). Le camp le plus nombreux debout a +1 DR, +2 au double de l’autre, comme un gang de plus haut niveau (DSLF 060 l.51 ; Lustria 18 l.17). L’initiateur vise un seul homme, qui parle pour son camp, dont le Statut compte (MyEdO/game#7194). Dans une ville qu’une faction du dehors attaque, celles qui y ont une place s’unissent contre elle : aucun bras de fer ne les oppose tant qu’elle y est (Lustria 17 l.35 ; Lustria 18 l.25).",
+    "rangees": [
+      {
+        "id": "plus-nombreux",
+        "label": "Le camp le plus nombreux",
+        "dr": 1,
+        "famille": "circonstance"
+      },
+      {
+        "id": "deux-fois-plus-nombreux",
+        "label": "Deux fois plus nombreux",
+        "dr": 2,
+        "famille": "circonstance"
+      }
+    ],
     "tests": [
       {
         "id": "initier",
@@ -11704,6 +11718,31 @@
         }
       }
     ]
+  },
+  {
+    "id": "diplomatie",
+    "type": "regles",
+    "label": "La diplomatie entre factions",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "54",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-domaines-du-reikland",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f5dd9c84ceb4800f"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 277,
+      "note": "LDB 54 l.84-86"
+    },
+    "maison": "Au tour de campagne, une Entente chiffrée dit ce que chaque faction pense de chaque autre. Elle part de la relation du catalogue et bouge avec leurs actes, une fois par semaine."
   },
   {
     "id": "boyau",

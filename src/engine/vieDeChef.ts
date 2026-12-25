@@ -6,24 +6,23 @@
 import type { CaractereDeChef, ConstatDuChef } from '../data/schemas/grammaire/jauge';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { totalSigne, type DiceSpec } from './dice';
+import type { DiceSpec } from './dice';
 import {
-  echeancesDeLaJauge,
+  compterAuxEcheances,
   etatDeLaJauge,
   facteurDeLaJauge,
   jaugeDuCatalogue,
   jaugesDuPorteur,
   noterLeFacteur,
   palierDeLaJauge,
-  recalculer,
-  tomberAuRecalcul,
   type EtatDeJauge,
+  type FacteurCompte,
   type Jauge,
   type JaugesPortees,
 } from './jauges';
 
-/** Un facteur compté chez un chef, et ce qu'il lui a fait. */
-interface Souvenir { readonly jauge: string; readonly facteur: string; readonly effet: number }
+/** Un facteur compté chez un chef, sur sa jauge. */
+interface Souvenir extends FacteurCompte { readonly jauge: string }
 
 /** Ce que vit un chef : ses jauges envers qui il sert, et envers chaque compagnie de la partie, par id, une jauge absente étant à sa base ; les derniers
  *  facteurs comptés, du plus récent au plus ancien ; la minute de la dernière parole et du dernier présent de chacune. */
@@ -77,17 +76,13 @@ export const avecLAvis = (vie: VieDeChef, compagnie: string, fait: ConstatDuChef
 export const estimeAFaire = (vie: VieDeChef, compagnie: string, score: number | undefined, now: number, cat: Catalogue): VieDeChef =>
   ({ ...vie, avis: { ...vie.avis, [compagnie]: { ...vie.avis?.[compagnie], [ESTIME]: { score: score ?? jaugeDuCatalogue(ESTIME, cat).base, depuis: now } } } });
 
-/** Compte la jauge `jauge` à chacune de ses échéances échues à `now`, aux dés que rend `lancer` : l'état d'après, et ce que chaque facteur lui a fait. Une semaine
- *  que rien n'assombrit suscite le constat `sansGrief` sous la base. */
+/** Compte la jauge `jauge` à chacune de ses échéances échues à `now` (`compterAuxEcheances`) : une semaine que rien n'assombrit suscite le constat `sansGrief` sous la base. */
 function compter(jauge: Jauge, avant: EtatDeJauge, caractere: CaractereDeChef, now: number, lancer: (de: DiceSpec) => number, cat: Catalogue): { etat: EtatDeJauge; souvenirs: Souvenir[] } {
-  return echeancesDeLaJauge(avant, jauge, now, cat).reduce<{ etat: EtatDeJauge; souvenirs: Souvenir[] }>(({ etat, souvenirs }, quand) => {
-    const calme = etat.score < jauge.base && !etat.notes?.some((id) => facteurDeLaJauge(jauge, id).effect.sign < 0);
-    const recalcul = recalculer(etat, jauge, calme ? facteursDuConstat(jauge, caractere, 'sansGrief') : [], quand);
-    if (!recalcul.dus.length) return { etat: recalcul.etat, souvenirs };
-    const effets = recalcul.dus.map((f): Souvenir => ({ jauge: jauge.id, facteur: f.id, effet: totalSigne(f.effect, lancer) }));
-    const somme = effets.reduce((n, e) => n + e.effet, recalcul.acquis);
-    return { etat: tomberAuRecalcul(recalcul.etat, jauge, somme, true).etat, souvenirs: [...effets, ...souvenirs] };
-  }, { etat: avant, souvenirs: [] });
+  const { etat, comptes } = compterAuxEcheances(jauge, avant, now, (e) => {
+    const calme = e.score < jauge.base && !e.notes?.some((id) => facteurDeLaJauge(jauge, id).effect.sign < 0);
+    return calme ? facteursDuConstat(jauge, caractere, 'sansGrief') : [];
+  }, lancer, cat);
+  return { etat, souvenirs: comptes.map((c) => ({ jauge: jauge.id, ...c })) };
 }
 
 /** La vie `vie` après le compte de toutes ses jauges échues à `now` (`compter`), ses avis sur les seules compagnies que `connait` retient. */

@@ -5748,6 +5748,7 @@ export const fr = {
   'tour.journal.objectifEchoue': '{porteur} échoue à l’objectif « {objectif} ».',
   // Le pluriel du verbe d'un camp est porté par l'appelant (`{nt}`, `{ntDuPerdant}`), comme `{s}` de `op.corruptionAjoutee`.
   'tour.journal.rencontre': 'À {lieu}, {camp} rencontre{nt} {adverse}.',
+  'tour.journal.rixe': 'À {lieu}, nul ne cède : {camp} en vien{nt} aux mains avec {adverse}, sans vouloir tuer.',
   'tour.journal.victoire': 'À {lieu}, {camp} l’emporte{nt}.',
   'tour.journal.impasse': 'À {lieu}, la rencontre reste sans issue.',
   'tour.journal.rencontreEnRoute': 'Sur la route {de} à {a}, {le}{date}, {camp} rencontre{nt} {adverse}.',
@@ -5804,6 +5805,7 @@ export const fr = {
   'tour.journal.humeurDuLieu': 'L’humeur des habitants de {lieu} change : {palier}.',
   'tour.journal.chef.aLieu': '{chef}, qui commande {poste} de {lieu}',
   'tour.journal.chef.deCompagnie': '{chef}, à la tête de {compagnie}',
+  'tour.journal.entente': '{faction} envers {envers} : {palier}.',
   'tour.journal.loyauteDUnChef': '{qui}. Loyauté : {palier}.',
   'tour.journal.defection.livre': '{qui}, livre la place à {faction}. Le suivent : {n}.',
   'tour.journal.defection.passe': '{qui}, passe à {faction}. Le suivent : {n}.',

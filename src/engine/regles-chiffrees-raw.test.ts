@@ -28,6 +28,10 @@ const LIVRE: Required<TableDuCoeur> = {
     'demi-solde': { mod: -10, ref: 'ADE II 08 l.56' },
     'solde-impayee': { mod: -20, ref: 'ADE II 08 l.56' },
   },
+  'bras-de-fer-en-ville': {
+    'plus-nombreux': { mod: 1, echelle: 'dr', ref: 'DSLF 060 l.51' },
+    'deux-fois-plus-nombreux': { mod: 2, echelle: 'dr', ref: 'DSLF 060 l.51' },
+  },
   viser: { viser: { mod: 20, ref: 'LDB 14 l.52-86' } },
   'viser-une-localisation': { localisation: { mod: -20, ref: 'LDB 14 l.52-86' } },
   'superiorite-numerique': {
