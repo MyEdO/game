@@ -50,7 +50,7 @@ describe('le but au sol de l’IA (MyEdO/game#5215)', () => {
     const marche = chooseEnemyAction(e);
     expect(marche).toMatchObject({ kind: 'deplacement', to: { y: 14 }, versLeBut: true });
     expect(chooseEnemyAction({ ...e, perceived: new Set(['10,10,0']) }), 'adversaire non perçu').toMatchObject({ to: { y: 14 }, versLeBut: true });
-    expect(aiApproachPlan(e, marche, { charge: 8, course: 8 })).toMatchObject({ plan: { to: LOIN, versLeBut: true }, allure: 'course' });
+    expect(aiApproachPlan(e, marche, { charge: 8, course: 8 }, () => 8)).toMatchObject({ plan: { to: LOIN, versLeBut: true }, allure: 'course' });
   });
 
   it('refuse le but dont le danger dépasse ses Blessures, et le prend avec assez de Blessures', () => {

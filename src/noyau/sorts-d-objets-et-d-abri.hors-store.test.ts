@@ -138,7 +138,7 @@ describe('Abri de Rhya (LDB 43 l.9)', () => {
       }
       valider(banc);
       expect(qui('l').activeEffects?.find((e) => e.weatherImmune)?.duration).toMatchObject({ scale: 'clock' });
-      return ['l', 'a', 'b'].filter((id) => isWeatherWarded(qui(id)));
+      return ['l', 'a', 'b'].filter((id) => isWeatherWarded(qui(id), 'froid', banc.getState().catalogue));
     };
     expect([abrites(), abrites('a'), abrites('a', 'b')]).toEqual([['l'], ['l', 'a'], ['l', 'a', 'b']]);
   });

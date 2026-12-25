@@ -1,31 +1,42 @@
 /**
- * La RECHARGE d'un pouvoir d'objet : tant d'usages par période glissante, déclarée sur la fiche de l'objet (`recharge`),
- * et comptée sur l'exemplaire (`ItemInstance.usagesDePouvoir`). ADE II 04 l.465-468, l.481
+ * La RECHARGE d'un pouvoir d'objet : tant d'usages par période glissante ou par aventure, déclarée sur la fiche de l'objet
+ * ou sur sa Qualité (`recharge`), et comptée sur l'exemplaire (`ItemInstance.usagesDePouvoir`). ADE II 04 l.465-468, l.481 ;
+ * DPG 34 l.219, l.383, l.437
  */
 import type { EffectSource, ItemInstance } from './types';
 
 /** Tant d'`usages` (un par défaut) par période glissante de `heures`. */
-export interface Recharge {
+export interface RechargeHoraire {
   usages?: number;
   heures: number;
 }
 
+/** Un usage par aventure, rendu par `rechargerPourLAventure`. DPG 34 l.219 */
+export interface RechargeDAventure {
+  usages?: number;
+  aventure: true;
+}
+
+export type Recharge = RechargeHoraire | RechargeDAventure;
+
 /** Le pouvoir d'un exemplaire : la source qui le déclare, et sa recharge. */
 export interface PouvoirRechargeable {
-  src: EffectSource & { kind: 'objet' };
+  src: EffectSource & { kind: 'objet' | 'qualite' };
   recharge: Recharge;
 }
 
 type Exemplaire = Pick<ItemInstance, 'usagesDePouvoir'>;
 
-const cleDuPouvoir = ({ src }: PouvoirRechargeable): string => `${src.kind}:${src.id}`;
-const enMinutes = ({ recharge }: PouvoirRechargeable): number => recharge.heures * 60;
+const PAR_AVENTURE = 'aventure:';
+const cleDuPouvoir = ({ src, recharge }: PouvoirRechargeable): string => `${'aventure' in recharge ? PAR_AVENTURE : ''}${src.kind}:${src.id}`;
+const enMinutes = ({ recharge }: PouvoirRechargeable): number => ('aventure' in recharge ? Infinity : recharge.heures * 60);
 
 /** Les usages de `pouvoir` dont la période court à l'heure `maintenant`, du plus ancien au plus récent. */
-const usagesEnCours = (it: Exemplaire, pouvoir: PouvoirRechargeable, maintenant: number): number[] =>
+export const usagesEnCours = (it: Exemplaire, pouvoir: PouvoirRechargeable, maintenant: number): number[] =>
   (it.usagesDePouvoir?.[cleDuPouvoir(pouvoir)] ?? []).filter((debut) => debut + enMinutes(pouvoir) > maintenant).sort((a, b) => a - b);
 
-/** L'heure de jeu où l'exemplaire pourra de nouveau user de `pouvoir`, `null` s'il est chargé. */
+/** L'heure de jeu où l'exemplaire pourra de nouveau user de `pouvoir`, `Infinity` avant la prochaine aventure, `null` s'il est
+ *  chargé. */
 export function rechargeA(it: Exemplaire, pouvoir: PouvoirRechargeable, maintenant: number): number | null {
   const enCours = usagesEnCours(it, pouvoir, maintenant);
   const trop = enCours.length - (pouvoir.recharge.usages ?? 1);
@@ -39,4 +50,11 @@ export const estCharge = (it: Exemplaire, pouvoir: PouvoirRechargeable, maintena
 export function decharger(it: Exemplaire, pouvoir: PouvoirRechargeable, maintenant: number): void {
   if (!estCharge(it, pouvoir, maintenant)) throw new Error(`« ${pouvoir.src.id} » n'est pas rechargé.`);
   it.usagesDePouvoir = { ...it.usagesDePouvoir, [cleDuPouvoir(pouvoir)]: [...usagesEnCours(it, pouvoir, maintenant), maintenant] };
+}
+
+/** Rend à l'exemplaire ses usages par aventure. Mute `it`. DPG 34 l.219 */
+export function rechargerPourLAventure(it: Exemplaire): void {
+  const restent = Object.entries(it.usagesDePouvoir ?? {}).filter(([cle]) => !cle.startsWith(PAR_AVENTURE));
+  if (restent.length) it.usagesDePouvoir = Object.fromEntries(restent);
+  else delete it.usagesDePouvoir;
 }

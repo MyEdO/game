@@ -48,8 +48,8 @@ import {
   cleDElection,
   gouvernementEnPlace,
   gouvernementJoue,
+  impotLeve,
   ouvriersDe,
-  recettes,
   siegeDuHeros,
   siegesTenus,
   tenueParLaPartie,
@@ -169,7 +169,7 @@ function laVille(conseil: AuConseil, compose: CompositionAuConseil) {
   const deliberation = vue && deliberationDe(s, place.id, g, vue.id, { echeance: s.gameTime });
   const qui = electeurs.find((h) => refusDeProposer(s, s.compagnieDuGroupe, h.id, vue?.id ?? '', vue ? deliberation!.sinon : '') === null) ?? electeurs[0] ?? miens[0];
   return {
-    caisse, impot, corvee: corvee === true, fouille: place.controle !== undefined, recettes: recettes(s, g, impot), gages: gagesDeLaVille(s, place, g) * joursParSemaine(cat), rues: { soin: rues, ouvriers: ouvriersDe(s, g, rues) },
+    caisse, impot, corvee: corvee === true, fouille: place.controle !== undefined, recettes: impotLeve(s, place.id, g, impot), gages: gagesDeLaVille(s, place, g) * joursParSemaine(cat), rues: { soin: rues, ouvriers: ouvriersDe(s, g, rues) },
     guet: { hommes: nombreDHommes(place.effectif, 'guet'), complet: place.guet?.complet ?? null },
     humeurs: jaugesDuPorteur('lieu', cat).map((j) => {
       const { score } = etatDeLaJauge(s.postesDesLieux[place.id]?.jauges, j);

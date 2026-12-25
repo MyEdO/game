@@ -14,7 +14,6 @@ import { contratDe, francTireur } from '../../../src/engine/gages';
 import { actorStatus } from '../../../src/engine/social';
 import { refusDeLaRecrue } from '../../../src/noyau/profilsDeCompagnie';
 import { battleRng } from '../../../src/noyau/battleRng';
-import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { compagnieParId, effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -25,6 +24,7 @@ import { malepierre, PROFILS } from '../contenu';
 import { IDS_DES_BANDES, type Bande } from '../livre';
 import { JEU, leverLaBande } from '../partie';
 import { ouvrirLaCampagne, ouvrirLaSession, recharger, sauver } from './bandes.testkit';
+import { draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const CATALOGUE = composerLeJeu(JEU.composition);
 /** Chaque franc-tireur, sa prime en semaines de ses gages et les bandes qui l'engagent. */
@@ -74,7 +74,7 @@ const enrichir = (h: Combatant, couronnes: number) => Object.assign(h, withBours
 /** Passe `minutes` minutes, l'entretien de chaque nuit joué. */
 const avancer = (o: PartieDeLHote, minutes: number) => {
   o.partie.etat().avancerLeTemps(minutes);
-  draineCascade(o.partie.etat);
+  draineLeTour(o);
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
 };
 const refusDeLaRecherche = (o: PartieDeLHote) => Object.fromEntries(lieuEnVue(o.partie.etat())!.services.find((s) => s.id === 'recherche')!.gestes.map((g) => [g.geste.args[1], g.refus && humanizeRefus(g.refus, catalogueDu(o.partie.etat()))]));
@@ -171,7 +171,7 @@ describe('la recherche d’un personnage célèbre', () => {
     });
     expect(candidatsOfferts(o.partie.etat())[0]!.refus).toMatchObject({ motif: 'bourseInsuffisante' });
     auSiege(o, 'ordonner', [o.partie.etat().compagnieDuGroupe, { verbe: 'tenir' }]);
-    auSiege(o, 'resoudreLeTour', []);
+    resoudreAuSiege(o);
     jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
     uneSemaine(o);
     expect([candidatsOfferts(o.partie.etat()), refusDeLaRecherche(o)['chercher-aenur']]).toEqual([[], null]);

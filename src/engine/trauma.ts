@@ -1313,6 +1313,7 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
     if (!effetEnPlace(c, e)) continue;
     for (const op of e.passive ?? []) out.push({ op, kind: 'magique', src: effectRef(e), label: e.label, duration: e.duration });
   }
+  out.push(...(c.passifsProjetes ?? []).filter((m) => m.kind)); // DPG 21 l.91 ; DPG 34 l.265
   // SUSPENSION d'une source (`engine/suspension.ts`) : tout ce qu'une source suspendue émet est écarté
   // ICI, au collecteur unique — aucun consommateur n'a à connaître le mécanisme. Les émetteurs SANS
   // `src` (séquelles) ne sont pas suspendables : rien ne les nomme.
@@ -1362,7 +1363,7 @@ export function echelleDeMouvement(c: Combatant, cat: Catalogue = catalogueDuPro
 
 
 /** Σ des `attrMod` de l'attribut `attr` parmi `mods`, évalués sur `ref` avant tout jet (#3060). */
-export function sommeAttrMods(mods: readonly PassiveMod[], attr: 'wounds' | 'fortune' | 'resolve', ref: Combatant | LectureDeCarac | Referent, cat: Catalogue = catalogueDuProcessus()): number {
+export function sommeAttrMods(mods: readonly PassiveMod[], attr: Extract<OpPassive, { op: 'attrMod' }>['attr'], ref: Combatant | LectureDeCarac | Referent, cat: Catalogue = catalogueDuProcessus()): number {
   return mods.reduce((s, m) => s + (m.op.op === 'attrMod' && m.op.attr === attr ? valeurSansTirage(m.op.mod, ref, cat) : 0), 0);
 }
 
@@ -1403,7 +1404,7 @@ export function passiveMoveMod(c: Combatant, cat: Catalogue = catalogueDuProcess
  *  (LDB 14 l.95). Hors les pools États (LDB 16 l.13) et Sorts (LDB 46 l.119). Lus par `testValue` et
  *  `combatValueModParts`. */
 export function passiveTestModParts(c: Combatant, charKey: CharKey, ctx: PorteeDuTest = {}, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
-  return passiveMods(c, cat).filter((m) => m.op.op === 'testMod' && !m.op.unite && m.op.characteristic === charKey && m.kind !== 'etat' && m.kind !== 'magique' && porteeDuTestMod(m.op, ctx, cat));
+  return passiveMods(c, cat).filter((m) => m.op.op === 'testMod' && !m.op.unite && m.op.contexte == null && m.op.characteristic === charKey && m.kind !== 'etat' && m.kind !== 'magique' && porteeDuTestMod(m.op, ctx, cat));
 }
 
 /** Σ de `passiveTestModParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
@@ -1411,7 +1412,7 @@ export function passiveTestMod(c: Combatant, charKey: CharKey, ctx: PorteeDuTest
   return passiveTestModParts(c, charKey, ctx, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'testMod' }>).amount, 0);
 }
 
-/** Les `testMod` GLOBAUX (sans `characteristic`) portés par les MALADIES actives (kind `maladie`), UN PAR
+/** Les `testMod` GLOBAUX (sans `characteristic`, ou bornés à un `contexte`) portés par les MALADIES actives (kind `maladie`), UN PAR
  *  symptôme émetteur — pénalité « −N à TOUS les Tests » (Crampes abdominales −20, MSRC 16 l.152) —, et par le corps ou
  *  l'équipement (kind `intrinseque` : pièce portée hors de sa Taille, ADE II 02 l.753), leur portée au Test restant à
  *  juger (`etatScopeApplies`, conditions.ts). NON
@@ -1421,7 +1422,7 @@ export function passiveTestMod(c: Combatant, charKey: CharKey, ctx: PorteeDuTest
  *  porte le symptôme. */
 export function passiveGlobalTestParts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   return passiveMods(c, cat)
-    .filter((m) => (m.kind === 'maladie' || m.kind === 'intrinseque') && m.op.op === 'testMod' && !m.op.unite && m.op.characteristic == null);
+    .filter((m) => (m.kind === 'maladie' || m.kind === 'intrinseque') && m.op.op === 'testMod' && !m.op.unite && (m.op.characteristic == null || m.op.contexte != null));
 }
 
 /**
@@ -1491,7 +1492,7 @@ function senseMatches(opSense: PairedSense | undefined, testSense: PairedSense |
  *  meilleur bonus et sa pire pénalité (`retenirParPool`). LDB 14 l.95 ; LDB 85 l.262 ; LDB 18 l.202, l.285 ; LDB 40 l.19 ; LDB 46 l.119 ; LDB 71 l.29 */
 export function skillModParts(c: Combatant, skill: RefDesignee | undefined, testSense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof passivePartLine>[] {
   if (!skill) return [];
-  const auras = (c.passifsProjetes ?? []).map((m) => (m.src ? m : { ...m, label: tr('cond.natureAura') }));
+  const auras = (c.passifsProjetes ?? []).filter((m) => !m.kind).map((m) => (m.src ? m : { ...m, label: tr('cond.natureAura') }));
   const duTest = (mods: readonly PassiveMod[], pool: (m: PassiveMod) => string | undefined) => mods.flatMap((m) =>
     (m.op.op === 'skillMod' && refCouvre(m.op.skill, skill) && senseMatches(m.op.sense, testSense) ? [{ ...passivePartLine(m, m.op.mod, cat), pool: pool(m) }] : []));
   return retenirParPool([...duTest(passiveMods(c, cat), (m) => poolDeNonCumul(m.src, cat)), ...duTest(auras, () => 'aura')])

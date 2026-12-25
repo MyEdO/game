@@ -26,7 +26,7 @@ import { chebyshev } from '../../../src/engine/grid';
 import type { Pt } from '../../../src/engine/scatter';
 import { bus, EVT } from '../../../src/noyau/bus';
 import { runFlow } from '../../../src/noyau/combatEffects';
-import { avanceEtapeCascade, draineCascade } from '../../../src/noyau/cascade.testkit';
+import { avanceEtapeCascade } from '../../../src/noyau/cascade.testkit';
 import { initialNet, type EtatDeJeu, type Jeu, type NetState } from '../../../src/noyau/etat';
 import { aiDriven, controlsCombatant, humanControlled, quiTientLaMain, siegesRequis, withActingSeat } from '../../../src/noyau/netOwnership';
 import { fermerLeSiege, jetSurfaced, siegeDe, siegeDuCombattant, worldSeat } from '../../../src/noyau/sieges';
@@ -75,6 +75,7 @@ import { reglerLaPartie } from '../../../src/noyau/reglesDeLaPartie.testkit';
 import { COMPOSITION } from '../livre';
 import { JEU } from '../partie';
 import { attabler, compagnieDe, secretDe, troisBandesFondees, TROIS_FACTIONS } from './bandes.testkit';
+import { draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const CATALOGUE = composerLeJeu(COMPOSITION);
@@ -92,7 +93,7 @@ const rouvrir = (save: SaveGame, jeu: typeof JEU = JEU): PartieDeLHote => {
   return o;
 };
 const auRepos = (o: PartieAuGroupe) => {
-  draineCascade(o.partie.etat);
+  draineLeTour(o);
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
 };
 
@@ -154,7 +155,7 @@ function auCombat(id: string, sieges: readonly number[], monde: SaveGame = fonde
     const ordre = !enChemin ? { verbe: 'tenir' } : c.id === second ? marcher(ici) : c.id === premier ? marcher(la) : { verbe: 'tenir' };
     etat(o).ordonner(c.id, ordre as OrdreDeCampagne);
   }
-  auSiege(o, 'resoudreLeTour');
+  resoudreAuSiege(o);
   auRepos(o);
   const [rencontre] = etat(o).tourDeCampagne!.rencontres;
   expect('camps' in rencontre && rencontre.camps.map((l) => [...l].sort()), 'prémisse : les bandes se battent').toEqual([premier, second].map((c, i) => [c, ...allies.slice(i, i + 1)].sort()));

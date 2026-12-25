@@ -126,6 +126,8 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   metiers: 'specSrc.metier',
   lieuxDeLaCarte: 'specSrc.lieu',
   creatures: 'specSrc.creature',
+  runes: 'specSrc.rune',
+  runesMajeures: 'specSrc.runeMajeure',
 };
 
 /** Le nom de ce que désigne la source de spécialisations `src` (« Potion »). */

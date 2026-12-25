@@ -252,8 +252,9 @@ export function recompenserLaCompagnie(get: Get, set: Set, compagnie: IdDeCompag
  *  (`mobiliser`), puis le plan suivi par chaque membre vivant, à son siège, par les seuls verbes du joueur ; chaque
  *  recrue que le tour engage loge au lieu de sa compagnie (`logerLaCompagnieASonLieu`). Le tour ne
  *  se joue que s'il est jouable (`tourJouable`), relu avant chaque tour : sinon ce tour et les suivants, de toutes les
- *  compagnies, attendent l'entretien suivant, leur date gardée. */
-export function jouerLesToursDesCompagnies(get: Get, set: Set): void {
+ *  compagnies, attendent l'entretien suivant, leur date gardée. Cède après chaque tour joué.
+ *  MyEdO/game#5982 */
+export function* toursDesCompagnies(get: Get, set: Set): Generator<void, void> {
   for (const { id } of get().compagnies) {
     for (;;) {
       const s = get();
@@ -276,6 +277,7 @@ export function jouerLesToursDesCompagnies(get: Get, set: Set): void {
       for (const h of vivantsDe(get(), id)) jouer(h.id, (actions) => actions.suivreLePlanDuHeros(h.id));
       const recrues = membres().filter((m) => !avant.has(m));
       logerLaCompagnieASonLieu(get, set, id, recrues);
+      yield;
     }
   }
 }

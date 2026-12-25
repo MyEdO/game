@@ -54,13 +54,15 @@ describe('genreDArtefactDe — le genre d’artefact d’un objet du catalogue (
 const objet = (...qualities: QualityInstance[]) => ({ qualities });
 
 describe('avecLaQualite — une Qualité de plus sur un objet (LDB 60 l.30-32)', () => {
-  it('monte l’Indice de celle qui se répète, au même argument et sans échéance', () => {
+  it('monte l’Indice de celle qui se répète, au même argument, sans échéance ni majoration', () => {
     expect(avecLaQualite([{ id: 'raffine' }, { id: 'solide', value: 2 }], { id: 'solide' }, cat)).toEqual([{ id: 'raffine' }, { id: 'solide', value: 3 }]);
   });
   it.each<[string, QualityInstance, QualityInstance]>([
     ['sans Indice', { id: 'raffine' }, { id: 'raffine' }],
     ['d’un autre argument', { id: 'solide', arg: 'a', value: 1 }, { id: 'solide', arg: 'b', value: 1 }],
     ['à échéance', { id: 'solide', value: 1 }, { id: 'solide', value: 1, jusquA: 60 }],
+    ['majorée', { id: 'solide', value: 1 }, { id: 'solide', majoration: 1 }],
+    ['auprès d’une majorée', { id: 'solide', majoration: 1 }, { id: 'solide', value: 1 }],
   ])('%s, elle s’ajoute', (_cas, portee, neuve) => {
     expect(avecLaQualite([portee], neuve, cat)).toEqual([portee, neuve]);
   });

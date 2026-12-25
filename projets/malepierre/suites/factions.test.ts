@@ -12,7 +12,6 @@ import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catal
 import { attitudeDuScore } from '../../../src/engine/entente';
 import { refusDeLaBande } from '../../../src/engine/factions';
 import { francTireur } from '../../../src/engine/gages';
-import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { termeDUneBande } from '../../../src/noyau/chapitreRecap';
 import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
 import { bandesDesJoueurs } from '../../../src/noyau/sieges';
@@ -27,6 +26,7 @@ import { PROFILS, REGLAGE_DU_TOUR, sceneDuPaquet } from '../contenu';
 import { COMPOSITION, IDS_DES_BANDES, type Bande } from '../livre';
 import { brouillonLeve, JEU, leverLaBande } from '../partie';
 import { ouvrirLaCampagne, ouvrirLaSession, sauver } from './bandes.testkit';
+import { draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const BANDES: readonly Bande[] = ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes', 'clan-eshin', 'morts-vivants', 'peaux-vertes'];
 /** Le héros que `partie` bâtirait de la recrue `r` de la faction `id`, sous la graine `graine`. */
@@ -129,14 +129,14 @@ const refusDesOffres = (o: PartieDeLHote, id: string) =>
 const jusqua = (o: PartieDeLHote, cle: string) => jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, (s) => (fenetreDuJeu(s)?.cle === cle ? true : null));
 /** Joue les séquences et les fenêtres du monde jusqu'au repos. */
 const auRepos = (o: PartieDeLHote) => {
-  draineCascade(o.partie.etat);
+  draineLeTour(o);
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
 };
 /** Résout le tour du siège qui mène la bande, ses séquences jouées, chaque rencontre à son combat. */
 const jouerLeTour = (o: PartieDeLHote) => {
   const s = () => o.partie.etat();
   if (!s().lieuOuvert) auSiege(o, 'ouvrirLeLieu');
-  auSiege(o, 'resoudreLeTour');
+  resoudreAuSiege(o);
   auRepos(o);
   for (let n = s().tourDeCampagne!.rencontres.length; n > 0; n--) {
     const [r] = s().tourDeCampagne!.rencontres;

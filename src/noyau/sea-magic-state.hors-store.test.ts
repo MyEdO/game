@@ -212,7 +212,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     });
 
     it('en mer avec malepierre, le dé saisi rend le DR et la réserve du dé naturel (MDG 02 l.186 ; LDB 46 l.173 ; VDM 02 l.165)', () => {
-      const pierre = [{ uid: 'pierre-de-la-fixture', label: 'Pierre de la fixture', niPerGram: 30 }] as never;
+      const pierre = [{ uid: 'pierre-de-la-fixture', label: 'Pierre de la fixture', qualities: [], niPerGram: 30 }] as never;
       for (const de of [1, 10, 20]) {
         const naturel = roundAuDe(de, 'naturel', { mode: 'mer' }, pierre, CAT_VDM);
         expect(naturel.reserve, `dé ${de} : la malepierre est entamée`).toBeLessThan(30);

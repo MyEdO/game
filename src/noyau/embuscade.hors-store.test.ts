@@ -7,7 +7,6 @@
  * est posée par le modulateur des jets, qui fixe le d100 de chacun.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { auSiege } from '../hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { ouvrirLeLancement, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
 import { rouverteChangee } from '../hote/sauvegardes.testkit';
@@ -44,6 +43,7 @@ import {
   poserSous,
   sceneDu,
 } from './tourDeCampagne.testkit';
+import { avecSesReprises, draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
 import type { GameOp } from '../engine/ops';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
@@ -81,12 +81,12 @@ const sachant = (competence: string) => (h: Combatant): Combatant =>
   ({ ...h, skills: [...h.skills.filter((x) => x.id !== competence), { id: competence, characteristic: skillCharacteristicById(competence), advances: 5 } as SkillInstance] });
 
 /** La partie du jeu `jeuOuvert` sur la carte `worldMap`, une compagnie par ligne de `troupes` : de l'IA sous son profil, sinon celle du groupe,
- *  que tient un siège ; chaque membre au Mouvement 4, sans un sou ni un objet, changé par `changer`. */
-function ouvrir(troupes: readonly Troupe[], changer: Record<string, (h: Combatant) => Combatant> = {}, worldMap = carte(), jeuOuvert = jeuDesBandes()): Banc {
+ *  que tient un siège ; chaque membre au Mouvement 4, sans un sou ni un objet, changé par `changer` ; à la cadence `cadence`. */
+function ouvrir(troupes: readonly Troupe[], changer: Record<string, (h: Combatant) => Combatant> = {}, worldMap = carte(), jeuOuvert = jeuDesBandes(), cadence: 'auto' | 'manuel' = 'auto'): Banc {
   const scenes = [X, Y, Z, 'route'].map((l) => sceneDu(l));
   const groupe = troupes.find((x) => x.profil === undefined);
   const party = (groupe?.membres ?? []).map((id) => heros(id, 40, []));
-  const o = ouvrirLeLancement(ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap, narratif: emptyNarratif() }, party, scenes[0].id, null), () => {});
+  const o = ouvrirLeLancement({ ...ENTREES, cadence }, jeuOuvert, () => lancementDuProjet({ scenes, worldMap, narratif: emptyNarratif() }, party, scenes[0].id, null), () => {});
   const ids = troupes.map(({ lieu, faction, membres, profil }) => (profil === undefined ? o.partie.etat().compagnieDuGroupe : poserSous(o, membres[0], membres, lieu, faction, profil)));
   if (groupe) jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: o.partie.etat().compagnieDuGroupe }, vers: { lieu: { id: groupe.lieu } } } as GameOp);
   const poseDe = (h: Combatant) => (changer[h.id] ?? ((x: Combatant) => x))({ ...avecLaBourse(0)({ ...h, items: (h.items ?? []).filter((i) => i.money !== undefined) }), movement: 4 });
@@ -107,7 +107,7 @@ const embuscades = (b: Banc) => faitsDuTour(b.r).flatMap((f) => (f.genre === 'em
 /** Résout le tour, le groupe, s'il en est un, à l'écran de son lieu. */
 function finirLeTour(b: Banc): void {
   if (b.r.partie.etat().party.length) b.r.partie.etat().ouvrirLeLieu();
-  auSiege(b.r, 'resoudreLeTour');
+  resoudreAuSiege(b.r);
 }
 type Des = Parameters<typeof poserLesDes>[0];
 /** Les ordres `ordres` donnés aux compagnies tels quels, puis le tour résolu sous les dés `des` jusqu'à sa première fenêtre ; rend les jets. */
@@ -121,7 +121,7 @@ function resoudre(b: Banc, ordres: Readonly<Record<string, OrdreDeCampagne>>, de
 /** Le tour résolu (`resoudre`), `choix` répondu à chaque fenêtre de choix ; rend les jets. */
 function jouerLeTour(b: Banc, ordres: Readonly<Record<string, OrdreDeCampagne>>, des: Des, choix = 'refuser'): string[] {
   const jets = resoudre(b, ordres, des);
-  draineCascade(b.r.partie.etat, 100, undefined, () => choix);
+  draineLeTour(b.r, 100, undefined, () => choix);
   return jets;
 }
 /** `f` jouée sur le banc `b`, fermé ensuite. */
@@ -238,7 +238,7 @@ describe('la bourse ou la vie', () => {
         jouerLeTour(b, { [b.ids[0]]: guet, [b.ids[1]]: versX() }, { ...NON_REPEREE, intimidation: 99, calme: 1 });
         const [rencontre] = b.r.partie.etat().tourDeCampagne!.rencontres;
         expect(rencontre).toMatchObject({ route: XY, camps: [[b.ids[0]], [b.ids[1]]] });
-        expect(b.r.partie.rendreLaRencontre(rapport(b, issue)).issue).toBe('appliquee');
+        expect(avecSesReprises(b.r, b.r.partie.rendreLaRencontre(rapport(b, issue))).issue).toBe('appliquee');
         rendu = { faits: embuscades(b).map((f) => f[2]), bourse: sous(b, 'p1'), arme: objets(b, 'p1').includes('epee-batarde'), vaincue: compagnieParId(b.r.partie.etat(), b.ids[0])?.vaincue, vers: b.r.partie.etat().tourDeCampagne!.trajets[b.ids[1]]?.vers.lieu };
       });
       return rendu;
@@ -255,7 +255,7 @@ describe('une compagnie tenue par un siège', () => {
   it('arrêtée, cède sa bourse sans un jet de plus, ou refuse et se bat', () => {
     const arretee = (choix: string) => {
       let rendu: unknown;
-      sur(ouvrir([BANDE, { ...PROIE, ...SIEGE }], { p1: avecLaBourse(100) }, carte(), JOUEES), (b) => {
+      sur(ouvrir([BANDE, { ...PROIE, ...SIEGE }], { p1: avecLaBourse(100) }, carte(), JOUEES, 'manuel'), (b) => {
         const jets = jouerLeTour(b, { [b.ids[0]]: guet, [b.ids[1]]: versX() }, { ...NON_REPEREE, intimidation: 99, calme: 1 }, choix);
         rendu = [jets.length, embuscades(b).map((f) => f[2]), sous(b, 'p1'), b.r.partie.etat().tourDeCampagne!.rencontres.map((x) => 'camps' in x && x.camps.map(([id]) => b.ids.indexOf(id)))];
       });
@@ -276,7 +276,7 @@ describe('une compagnie tenue par un siège', () => {
         expect(['b1', 'b2']).toContain(peurDe('p1')[0][1]);
         expect(derivee.partie.etat().battle!.combatants.find((c) => c.id === 'p1')!.activeEffects ?? [], 'l’effet se lève en posant la Peur').toEqual([]);
       } finally { derivee.partie.fermer(); }
-      expect(b.r.partie.rendreLaRencontre(rapport(b, 'defaite')).issue).toBe('appliquee');
+      expect(avecSesReprises(b.r, b.r.partie.rendreLaRencontre(rapport(b, 'defaite'))).issue).toBe('appliquee');
       expect(sous(b, 'p1')).toBe(100);
     });
   });
@@ -294,13 +294,13 @@ describe('une compagnie tenue par un siège', () => {
   });
 
   it('la sommation ouverte se reprend à la sauvegarde', () => {
-    sur(ouvrir([BANDE, { ...PROIE, ...SIEGE }], { p1: avecLaBourse(100) }, carte(), JOUEES), (b) => {
+    sur(ouvrir([BANDE, { ...PROIE, ...SIEGE }], { p1: avecLaBourse(100) }, carte(), JOUEES, 'manuel'), (b) => {
       resoudre(b, { [b.ids[0]]: guet, [b.ids[1]]: versX() }, NON_REPEREE);
       const acte = () => b.r.partie.etat().pendingCascade?.participants.map((e) => e.meta?.embuscade?.acte);
       while (acte()?.every((a) => a !== 'sommation')) avanceEtapeCascade(b.r.partie.etat);
       expect(acte()).toContain('sommation');
       b.r = rouverteChangee(b.r, (data) => data, JOUEES);
-      draineCascade(b.r.partie.etat, 100, undefined, () => 'ceder');
+      draineLeTour(b.r, 100, undefined, () => 'ceder');
       expect([embuscades(b).map((f) => f[2]), sous(b, 'b1')]).toEqual([['detroussement'], 100]);
     });
   });

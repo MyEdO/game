@@ -45,6 +45,8 @@ export interface MilieuDesBatiments {
   tablier?: (p: Point, y: number) => number | undefined;
   /** Ce qui, hors des plans, laisse passer un corps au rez : la rue, ses décors, ses maisons sans plan. */
   passeAuRez?: (de: Point, vers: Point, y: number) => boolean;
+  /** Le corps passe-t-il au travers de tout plein ? Son sol seul l'arrête. DPG 34 l.255 */
+  traversant?: boolean;
   /** Le rayon (m) du corps. */
   rayonM?: number;
 }
@@ -75,7 +77,7 @@ export function pleinDe({ a, b, epaisseur, baies, bas }: Paroi, y: number, ouver
   return pleins;
 }
 
-export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacles = [], comble, dehors, tablier, passeAuRez, rayonM = RAYON_DE_L_OEIL_M }: MilieuDesBatiments) {
+export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacles = [], comble, dehors, tablier, passeAuRez, traversant, rayonM = RAYON_DE_L_OEIL_M }: MilieuDesBatiments) {
   const lieux = plans.map((plan) => {
     const troncons = plan.volees.flatMap((v) => v.troncons), contourDe = (c: PlancherDuPlan) => [c.contour, ...(c.tourelles ?? [])].flat();
     const indexer = () => ({
@@ -120,6 +122,7 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
 
   /** Le corps au pied `y` va-t-il de `de` à `vers` sans toucher un mur, un garde-corps ni une volée ? */
   function passe(de: Point, vers: Point, y: number): boolean {
+    if (traversant) return true;
     const tete = y + EYE_H, r2 = rayonM ** 2;
     if (unPlein(de, vers, (o) => o.bas < tete && o.haut > y + ENJAMBEE_M && toucheLeBati(o.contour, r2, de, vers))) return false;
     if (passeAuRez && (Math.abs(y) < ENJAMBEE_M || !touche(de, vers)) && !passeAuRez(de, vers, y)) return false;

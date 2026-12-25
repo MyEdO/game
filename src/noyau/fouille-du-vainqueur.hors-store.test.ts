@@ -24,7 +24,6 @@ import type { GameOp } from '../engine/ops';
 import { auSiege } from '../hote/geste.testkit';
 import type { JeuOuvert, PartieAuGroupe } from '../hote/partie';
 import { ouvrirLaRencontre, rendreLaRencontreJouee } from '../hote/tour';
-import { draineCascade } from './cascade.testkit';
 import { humanizeRefus } from './codex/refus';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import type { Compagnie } from './etat';
@@ -33,6 +32,7 @@ import { COMPTOIR, FOUILLES, OBJETS, RANGEES, ROUTE, RUINES, carteAuSite } from 
 import { siteDuLieuEnVue } from './sites';
 import { REGLAGE, jeu, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 import { rapportDeLaRencontre, type OrdreDeCampagne, type ReglageDuTour } from './tourDeCampagne';
+import { avecSesReprises, draineLeTour } from '../tourAuSiege.testkit';
 
 /** La belligérante, en guerre avec la guilde et la ligue. */
 const TIERCE = { ...FACTIONS_DES_CRANS[1], relations: [GUILDE, LIGUE].map((id) => ({ faction: { id }, attitude: 'guerre' })) };
@@ -65,7 +65,7 @@ const refusDEntrer = (o: PartieAuGroupe) => siteDuLieuEnVue(etat(o))?.refus ?? n
 /** Le refus que le siège de l'hôte reçoit du verbe `type`, dit à l'écran ; `null` : le verbe ne refuse rien. */
 function geste(o: PartieAuGroupe, type: string, args: unknown[] = []): RaisonDuRefus | null {
   const { refus } = etat(o);
-  auSiege(o, type, args);
+  avecSesReprises(o, auSiege(o, type, args));
   return etat(o).refus === refus ? null : etat(o).refus!.raison;
 }
 const ordonner = (o: PartieAuGroupe, id: string, ordre: OrdreDeCampagne) => expect(geste(o, 'ordonner', [id, ordre]), JSON.stringify(ordre)).toBeNull();
@@ -74,8 +74,8 @@ const ordonner = (o: PartieAuGroupe, id: string, ordre: OrdreDeCampagne) => expe
  *  ouverte drainée. */
 function rendreLIssue(o: PartieAuGroupe, issue: 'victoire' | 'defaite' | 'impasse', changer: (c: Compagnie) => Compagnie = (c) => c): void {
   const rapport = rapportDeLaRencontre(etat(o), issue);
-  expect(o.partie.rendreLaRencontre({ ...rapport, journal: [], compagnies: rapport.compagnies.map(changer) })).toMatchObject({ issue: 'appliquee' });
-  draineCascade(() => etat(o));
+  expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapport, journal: [], compagnies: rapport.compagnies.map(changer) }))).toMatchObject({ issue: 'appliquee' });
+  draineLeTour(o);
 }
 
 /** Rend la première rencontre du tour à la victoire de la compagnie `id`. */
@@ -263,7 +263,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
         const derivee = ouvrirLaRencontre(relue, jeuATenir);
         expect([geste(derivee, 'entrerAuSite'), geste(derivee, 'fouillerLeSite', ['r1', FOUILLES.sansTest])], 'en scène, le détaché fouille').toEqual([null, null]);
         rendreLaRencontreJouee(relue, derivee);
-        draineCascade(() => etat(relue));
+        draineLeTour(relue);
         expect([affaires(relue), etat(relue).tourDeCampagne!.numero, leFait(relue, 'rencontre').length, etat(relue).sitesVisites, or(relue, c), or(relue, ligue)]).toEqual([[], numero + 1, 2, {}, 1, 1]);
       });
     }
@@ -377,7 +377,7 @@ describe('la compagnie du groupe fouille après sa bataille (MyEdO/game#5274)', 
         expect(refusDEntrer(relue)).toBeNull();
         etat(relue).entrerAuSite();
         etat(relue).fouillerLeSite(heros, FOUILLES.sansTest);
-        draineCascade(() => etat(relue));
+        draineLeTour(relue);
       };
       fouiller();
       expect([or(relue, g), etat(relue).site?.closes]).toEqual([1, [FOUILLES.sansTest]]);
@@ -408,7 +408,7 @@ describe('la compagnie du groupe fouille après sa bataille (MyEdO/game#5274)', 
         tourTenu(o, g);
         gagner(o, g);
         expect([geste(o, 'entrerAuSite'), geste(o, 'fouillerLeSite', [etat(o).party[0].id, FOUILLES.sansTest])]).toEqual([null, null]);
-        draineCascade(() => etat(o));
+        draineLeTour(o);
         expect([etat(o).site?.lieu, recap(o)], 'prémisse : au site, sans fin due').toEqual([RUINES, null]);
         etat(o).fenetreFermer('ecranDuLieu');
         finir(o);
@@ -438,7 +438,7 @@ describe('la compagnie du groupe fouille après sa bataille (MyEdO/game#5274)', 
         expect(refusDEntrer(o)).toBeNull();
         etat(o).entrerAuSite(undefined, issue === 'victoire' ? 0 : 100);
         const mod = etat(o).pendingCascade?.participants.find((x) => x.table)?.table?.mod;
-        draineCascade(() => etat(o));
+        draineLeTour(o);
         lue = etat(o).site!.rangee;
         expect([tirees().length, mod], issue).toEqual([2, issue === 'victoire' ? 100 : undefined]);
         etat(o).quitterLeSite();
@@ -462,8 +462,8 @@ describe('la compagnie du groupe fouille après sa bataille (MyEdO/game#5274)', 
         const vises = new Set(effectifDeLaCompagnie(etat(o), perdant).map((h) => h.id));
         const rapport = structuredClone(rapportDeLaRencontre(etat(o), 'camps' in r && r.camps[0].includes(perdant) ? 'defaite' : 'victoire'));
         for (const h of [...rapport.party, ...rapport.compagnies.flatMap((c) => c.reserve.map((m) => m.heros))]) if (vises.has(h.id)) Object.assign(h, { wounds: { ...h.wounds, current: 0 }, conditions: [{ id: 'inconscient', value: 1 }] });
-        expect(o.partie.rendreLaRencontre({ ...rapport, journal: [] })).toMatchObject({ issue: 'appliquee' });
-        draineCascade(() => etat(o));
+        expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapport, journal: [] }))).toMatchObject({ issue: 'appliquee' });
+        draineLeTour(o);
         for (const h of effectifDeLaCompagnie(etat(o), perdant)) Object.assign(h, { wounds: { ...h.wounds, current: h.wounds.max }, conditions: [] });
         expect([or(o, perdant), refusDEntrer(o)], qui).toEqual([0, qui === 'groupe' ? { motif: 'siteSansBataille' } : null]);
       });

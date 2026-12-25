@@ -62,7 +62,7 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
     return figurine(apparenceDuCombattant(c), versLaGauche ?? campEnVue(etat(), c) !== 'heros' ? 'ennemi' : 'heros');
   },
   pnj: figurant,
-  motifs: motifsDesPlans(),
+  get motifs() { return motifsDesPlans(); },
   decor: { largeur: 100, hauteur: 64 },
   table: tableDuLivre,
 });
@@ -120,5 +120,26 @@ export function installerLaPage(theme: ThemeDuKit = 'bois', vie = VIE_DE_LA_PAGE
     defilerAuBesoin(racine);
     montrerLesCochees(racine);
     defilerAuPied(racine);
+  };
+}
+
+/** Joue `calcul` une fois peint ce que la page montre, ou aussitôt d'une page cachée, que le navigateur ne peint pas ; sans `Worker` (jsdom), sur-le-champ. Son échec rejette la promesse,
+ *  qu'une page attend à son démarrage pour dire qu'elle n'a pas pu ouvrir. MyEdO/game#7392, #7810 */
+export async function apresLaPeinture(calcul: () => void): Promise<void> {
+  if (typeof Worker !== 'undefined') await new Promise<void>((peinte) => {
+    if (document.visibilityState === 'hidden') setTimeout(peinte);
+    else requestAnimationFrame(() => setTimeout(peinte));
+  });
+  calcul();
+}
+
+/** Joue `faire` au premier appel, puis plus rien ; un échec laisse l'appel suivant le rejouer. La partie neuve s'ouvre
+ *  ainsi derrière l'écran titre une fois peint (`apresLaPeinture`), ou au premier geste s'il le devance. #7810 */
+export function uneFois(faire: () => void): () => void {
+  let fait = false;
+  return () => {
+    if (fait) return;
+    faire();
+    fait = true;
   };
 }

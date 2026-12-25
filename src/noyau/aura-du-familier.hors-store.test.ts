@@ -81,7 +81,7 @@ describe('en scène', () => {
     expect(talents(maitre.id)).toEqual(RESILIENCE);
     expect(lu(maitre.id).talents).toEqual([]);
     expect(g().party[1].passifsProjetes).toBeUndefined();
-    expect(maitre.passifsProjetes, 'le héros est copié, jamais muté').toBeUndefined();
+    expect(lu(maitre.id), 'un flux qui tient le héros le garde').toBe(maitre);
   });
 
   it.each([

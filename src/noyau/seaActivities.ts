@@ -1,6 +1,6 @@
 /** MDG 15 l.266-272 */
 import { activityById, activitiesFor, travelActivitySpec, type ActivityDef } from '../engine/activities';
-import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIssue';
+import { appliquerIssueActivite, applyOpsDeLActivite } from './activityIssue';
 import { issueDeTest } from '../engine/issueDeTest';
 import { pushStep } from './cascade';
 import { peutTenter, refusNePeutTenter } from '../engine/skills';
@@ -713,7 +713,7 @@ export const TABLES = {
       if (step.result.success) {
         const def = garanti(typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined, String(step.meta?.activityId), 'Activité de cartographie en mer');
         const valeur = Math.max(0, step.result.sl);
-        applique.push(...appliquerLesOpsDeLActivite(get, set, hero, def, [{ op: 'giveTrapping', objet: { id: 'carte-marine' }, price: { gold: valeur, silver: 0, brass: 0 } }], issueDeTest(step.result, { requis: 0 }, get().catalogue)));
+        applique.push(...applyOpsDeLActivite(get, set, hero, def, [{ op: 'giveTrapping', objet: { id: 'carte-marine' }, price: { gold: valeur, silver: 0, brass: 0 } }], issueDeTest(step.result, { requis: 0 }, get().catalogue)));
         if (stashGold > 0) {
           const stashBrass = stashGold * PA_PER_CO;
           const debits = soloPayer(hero.id, fromBrass(stashBrass));

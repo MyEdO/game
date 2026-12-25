@@ -8647,6 +8647,83 @@
     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><path d=\"M-15.8651,-27 L-15.8651,0 A15.87,7.93 0 0 0 15.8651,0 L15.8651,-27 Z\" fill=\"#523a24\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M3.96627,-19.3054 L3.96627,7.69456 A15.87,7.93 0 0 0 15.3651,0 L15.3651,-27 Z\" fill=\"#2f2114\"/><ellipse cx=\"0\" cy=\"-27\" rx=\"15.87\" ry=\"7.93\" fill=\"#6e5236\" stroke=\"#15131a\" stroke-width=\"1\"/><polyline points=\"-9.51905,6.2 -8.51905,-19.8\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.5\"/><polyline points=\"-3.96627,7.25 -2.96627,-18.75\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.5\"/><polyline points=\"2.37976,7.55 3.37976,-18.45\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.5\"/><ellipse cx=\"0\" cy=\"-27\" rx=\"15.87\" ry=\"7.93\" fill=\"#8a6a44\" stroke=\"#15131a\" stroke-width=\"1\"/><ellipse cx=\"0\" cy=\"-27\" rx=\"9.33\" ry=\"4.67\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.7\" opacity=\"0.5\"/><ellipse cx=\"0\" cy=\"-27\" rx=\"4.20\" ry=\"2.10\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.7\" opacity=\"0.5\"/><polygon points=\"-14.19,-25.84 -2.31,-19.91 -2.31,-24.23 -14.19,-30.17\" fill=\"#36353c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"14.19,-28.16 -2.31,-19.91 -2.31,-24.23 14.19,-32.48\" fill=\"#1c1b20\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"2.31,-38.42 14.19,-32.48 -2.31,-24.23 -14.19,-30.17\" fill=\"#55545c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-8.25,-30.49 -1.65,-27.19 -1.65,-32.6 -8.25,-35.9\" fill=\"#36353c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"8.25,-32.14 -1.65,-27.19 -1.65,-32.6 8.25,-37.55\" fill=\"#1c1b20\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"1.65,-40.85 8.25,-37.55 -1.65,-32.6 -8.25,-35.9\" fill=\"#55545c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-14.19,-34.91 -3.63,-29.62 -3.63,-37.19 -14.19,-42.47\" fill=\"#36353c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"16.83,-39.85 -3.63,-29.62 -3.63,-37.19 16.83,-47.41\" fill=\"#1c1b20\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"6.27,-52.7 16.83,-47.41 -3.63,-37.19 -14.19,-42.47\" fill=\"#55545c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-3.63,-37.18 -3.63,-30.7 -21.12,-32.64\" fill=\"#36353c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-14.19,-42.46 -3.63,-37.18 -21.12,-32.64\" fill=\"#55545c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polyline points=\"5.94,-51.21 -11.22,-42.63\" fill=\"none\" stroke=\"#8a8a92\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.8\"/><polygon points=\"9.57,-47.41 11.55,-46.42 11.55,-47.51 9.57,-48.49\" fill=\"#1c1b20\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"13.53,-47.41 11.55,-46.42 11.55,-47.51 13.53,-48.49\" fill=\"#1c1b20\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"11.55,-49.48 13.53,-48.49 11.55,-47.51 9.57,-48.49\" fill=\"#1c1b20\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polyline points=\"3.3,-49.2 5.28,-39.3\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"3.3,-49.2 5.28,-39.3\" fill=\"none\" stroke=\"#8a6a44\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"-2.31,-47.95 1.65,-45.98 1.65,-51.38 -2.31,-53.36\" fill=\"#8c8e93\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"8.91,-49.61 1.65,-45.98 1.65,-51.38 8.91,-55.01\" fill=\"#5c5e64\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"4.95,-56.99 8.91,-55.01 1.65,-51.38 -2.31,-53.36\" fill=\"#b4b5b8\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polyline points=\"8.58,7.59 9.24,-22.8\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"8.58,7.59 9.24,-22.8\" fill=\"none\" stroke=\"#36353c\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"4.62,7.59 9.9,-21.81\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"4.62,7.59 9.9,-21.81\" fill=\"none\" stroke=\"#36353c\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
   },
   {
+    "id": "enclume-du-destin",
+    "type": "props",
+    "label": "Enclume du Destin",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.25
+          },
+          "axis": "h",
+          "radiusM": 0.32,
+          "longueurM": 0.5,
+          "sides": 8,
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.57
+          },
+          "size": {
+            "xM": 0.22,
+            "yM": 0.4,
+            "hM": 0.14
+          },
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.7
+          },
+          "size": {
+            "xM": 0.3,
+            "yM": 0.6,
+            "hM": 0.12
+          },
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "prism",
+          "center": {
+            "xM": 0,
+            "yM": 0.42,
+            "hM": 0.7
+          },
+          "size": {
+            "xM": 0.2,
+            "yM": 0.24,
+            "hM": 0.12
+          },
+          "slope": "y+",
+          "material": "fer-noirci"
+        }
+      ]
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><path d=\"M-15.8651,-27 L-15.8651,0 A15.87,7.93 0 0 0 15.8651,0 L15.8651,-27 Z\" fill=\"#523a24\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M3.96627,-19.3054 L3.96627,7.69456 A15.87,7.93 0 0 0 15.3651,0 L15.3651,-27 Z\" fill=\"#2f2114\"/><ellipse cx=\"0\" cy=\"-27\" rx=\"15.87\" ry=\"7.93\" fill=\"#6e5236\" stroke=\"#15131a\" stroke-width=\"1\"/><polyline points=\"-9.51905,6.2 -8.51905,-19.8\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.5\"/><polyline points=\"-3.96627,7.25 -2.96627,-18.75\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.5\"/><polyline points=\"2.37976,7.55 3.37976,-18.45\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.5\"/><ellipse cx=\"0\" cy=\"-27\" rx=\"15.87\" ry=\"7.93\" fill=\"#8a6a44\" stroke=\"#15131a\" stroke-width=\"1\"/><ellipse cx=\"0\" cy=\"-27\" rx=\"9.33\" ry=\"4.67\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.7\" opacity=\"0.5\"/><ellipse cx=\"0\" cy=\"-27\" rx=\"4.20\" ry=\"2.10\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.7\" opacity=\"0.5\"/><polygon points=\"-14.19,-25.84 -2.31,-19.91 -2.31,-24.23 -14.19,-30.17\" fill=\"#36353c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"14.19,-28.16 -2.31,-19.91 -2.31,-24.23 14.19,-32.48\" fill=\"#1c1b20\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"2.31,-38.42 14.19,-32.48 -2.31,-24.23 -14.19,-30.17\" fill=\"#55545c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-8.25,-30.49 -1.65,-27.19 -1.65,-32.6 -8.25,-35.9\" fill=\"#36353c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"8.25,-32.14 -1.65,-27.19 -1.65,-32.6 8.25,-37.55\" fill=\"#1c1b20\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"1.65,-40.85 8.25,-37.55 -1.65,-32.6 -8.25,-35.9\" fill=\"#55545c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-14.19,-34.91 -3.63,-29.62 -3.63,-37.19 -14.19,-42.47\" fill=\"#36353c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"16.83,-39.85 -3.63,-29.62 -3.63,-37.19 16.83,-47.41\" fill=\"#1c1b20\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"6.27,-52.7 16.83,-47.41 -3.63,-37.19 -14.19,-42.47\" fill=\"#55545c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-3.63,-37.18 -3.63,-30.7 -21.12,-32.64\" fill=\"#36353c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-14.19,-42.46 -3.63,-37.18 -21.12,-32.64\" fill=\"#55545c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polyline points=\"5.94,-51.21 -11.22,-42.63\" fill=\"none\" stroke=\"#8a8a92\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.8\"/><polygon points=\"9.57,-47.41 11.55,-46.42 11.55,-47.51 9.57,-48.49\" fill=\"#1c1b20\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"13.53,-47.41 11.55,-46.42 11.55,-47.51 13.53,-48.49\" fill=\"#1c1b20\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"11.55,-49.48 13.53,-48.49 11.55,-47.51 9.57,-48.49\" fill=\"#1c1b20\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polyline points=\"3.3,-49.2 5.28,-39.3\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"3.3,-49.2 5.28,-39.3\" fill=\"none\" stroke=\"#8a6a44\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"-2.31,-47.95 1.65,-45.98 1.65,-51.38 -2.31,-53.36\" fill=\"#8c8e93\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"8.91,-49.61 1.65,-45.98 1.65,-51.38 8.91,-55.01\" fill=\"#5c5e64\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"4.95,-56.99 8.91,-55.01 1.65,-51.38 -2.31,-53.36\" fill=\"#b4b5b8\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polyline points=\"8.58,7.59 9.24,-22.8\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"8.58,7.59 9.24,-22.8\" fill=\"none\" stroke=\"#36353c\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"4.62,7.59 9.9,-21.81\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"4.62,7.59 9.9,-21.81\" fill=\"none\" stroke=\"#36353c\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+    "cover": "totale",
+    "objet": {
+      "id": "enclume-du-destin"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 97,
+      "note": "DPG 26 l.45"
+    }
+  },
+  {
     "id": "escalier-bois",
     "type": "props",
     "label": "Escalier en bois",

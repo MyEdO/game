@@ -234,7 +234,8 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "sac": true
   },
   {
     "id": "mutants-hors-la-loi",
@@ -264,7 +265,8 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "sac": true
   },
   {
     "id": "bandits",
@@ -289,6 +291,7 @@
     },
     "captifs": "enrolement",
     "traite": "accords",
+    "sac": true,
     "signes": {
       "id": "signes-secrets",
       "spec": "voleur"
@@ -316,6 +319,7 @@
     },
     "captifs": "enrolement",
     "traite": "accords",
+    "sac": true,
     "signes": {
       "id": "signes-secrets",
       "spec": "voleur"
@@ -350,7 +354,8 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "sac": true
   },
   {
     "id": "guet-d-ubersreik",

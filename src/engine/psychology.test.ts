@@ -40,6 +40,7 @@ describe('Psychologie (pur)', () => {
   it('parsePsychTraits : « Peur N » / « Terreur N » / Immunité', () => {
     expect(parsePsychTraits([{ id: 'peur', value: 4 }, { id: 'arme', value: 7 }], cat)).toEqual({ causesPeur: 4 });
     expect(parsePsychTraits([{ id: 'terreur', value: 3 }], cat)).toEqual({ causesTerreur: 3 });
+    expect(parsePsychTraits([{ id: 'peur', value: 4 }, { id: 'peur', value: 2 }, { id: 'peur', value: 1, sAjoute: true }], cat)).toEqual({ causesPeur: 4 });
     expect(parsePsychTraits([{ id: 'immunite-psychologique' }], cat)).toEqual({ psychImmune: true });
     expect(parsePsychTraits([{ id: 'arme', value: 7 }], cat)).toEqual({});
   });

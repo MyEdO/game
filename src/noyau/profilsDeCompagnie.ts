@@ -77,11 +77,11 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
    *  pour lesquels elle engage qui les tient (`postes`, absents : aucun), ce qu'elle garde en bourse au départ en plus de ses frais de route, en sous
    *  de cuivre (`reserve`, absente : rien), le solde, en sous de cuivre, sous lequel elle laisse un contrat (`contratMin`,
    *  absent : elle les prend tous), et le rapport de forces sous lequel elle ne chasse ni ne conquiert un lieu
-   *  (`rapportMin`, absent : jamais elle ne renonce). MyEdO/game#5695, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5959,
+   *  (`rapportMin`, absent : jamais elle ne renonce) ; `conquetesDeGuerre` : elle ne conquiert que les lieux d'une faction en guerre avec la sienne (MyEdO/game#7708). MyEdO/game#5695, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5959,
    *  MyEdO/game#5602, MyEdO/game#7467, MyEdO/game#7566 */
   ordres?: {
     buts: Partial<Record<Exclude<ButDeCampagne, 'replier'>, number>>; portee: number; heuresParJour?: number; seuilDeRepli?: number;
-    preparation?: readonly SorteDePreparatif[]; postes?: readonly PosteDuProfil[]; reserve?: number; contratMin?: number; rapportMin?: number;
+    preparation?: readonly SorteDePreparatif[]; postes?: readonly PosteDuProfil[]; reserve?: number; contratMin?: number; rapportMin?: number; conquetesDeGuerre?: true;
   };
 }
 

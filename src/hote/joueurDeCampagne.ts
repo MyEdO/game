@@ -56,7 +56,8 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { bouton, type Jeu, type PanneauDeLHote } from './elements';
 import { chefPretALaTete, zonesDeLaFondation, type ZonesDeLaFondation } from './fondation';
-import { jouerLeJeu, jouerLeResultat, lignesSuivantes, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
+import { jouerLAppel } from './geste';
+import { jouerLeJeu, jouerLeResultat, lignesSuivantes, resultatParReprise, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
 import type { OffreDuRepaire, PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, type IssueDeRencontre, type RencontreClose } from './rencontre';
 import { sauvegardable } from './sauvegardes';
@@ -179,7 +180,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
    *  (`rencontreParReprise`), puis rend le coup du monde. MyEdO/game#7689 */
   function* rencontreSansJoueur(panneau: PanneauDeLHote): Generator<void, CoupJoue> {
     const { resultat } = yield* rencontreDuMonde(o, campagne.contenu, (derivee, recus) => rencontreParReprise(derivee, recus, { choisir: choisirSansJoueur }));
-    return jouerLeResultat(o, resultat, panneau);
+    return yield* resultatParReprise(o, resultat, panneau);
   }
   return {
     o,
@@ -263,11 +264,12 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
       .filter((x) => !x.ordre && x.offre.length && compagnieParId(etat(), x.compagnie)!.participant === undefined)
       .map(({ compagnie }) => jouerLeJeu(o, { type: NOM_DE_VERBE.ordonner, args: [compagnie, { verbe: 'tenir' }] }, panneau)),
     semaine: (panneau: PanneauDeLHote) => jouer([{ type: 'interlude', weeks: 1 }], panneau),
-    /** Résout le tour de campagne (`gesteDeResoudreLeTour`), ses fenêtres laissées au joueur ; lève son refus. MyEdO/game#7024 */
-    tourSuivant(panneau: PanneauDeLHote): CoupJoue {
+    /** Résout le tour de campagne (`gesteDeResoudreLeTour`), ses fenêtres laissées au joueur, et cède à chaque
+     *  reprise de l'horloge (`resultatParReprise`) ; lève son refus. MyEdO/game#7024 ; MyEdO/game#5982 */
+    *tourSuivant(panneau: PanneauDeLHote): Generator<void, CoupJoue> {
       const { geste, refus } = gesteDeResoudreLeTour(etat());
       if (refus) throw new Error(humanizeRefus(refus, etat().catalogue));
-      return jouerLeJeu(o, { type: geste.verbe, args: [...geste.args] }, panneau);
+      return yield* resultatParReprise(o, jouerLAppel(o.partie, { type: geste.verbe, args: [...geste.args] }), panneau);
     },
     /** Pourquoi les ordres de la semaine ne se donnent pas encore, hors l'attente des autres sièges et la fin de la campagne,
      *  que le monde dit à cette bande ; `null` : ils se donnent. */

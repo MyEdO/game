@@ -28,7 +28,7 @@ describe('offTerrainMod — Créature marine (MDG 16 l.17) / Aquatique (MSRC 15 
     expect(offTerrainMoveCap(c)).toBe(1);
     const trait = { category: 'traits', id: 'creature-marine' };
     expect(offTerrainTestDRLines(c)).toEqual([{ label: refLabel('traits', trait), dr: -2, famille: 'circonstance', ref: trait }]);
-    expect(castTestTalentDR(c, { id: 'langue', spec: 'magick' }, 'porteur')).toEqual(offTerrainTestDRLines(c));
+    expect(castTestTalentDR(c, { skill: { id: 'langue', spec: 'magick' } }, 'porteur')).toEqual(offTerrainTestDRLines(c));
     expect(effectiveMovement(c)).toBe(1);
   });
 

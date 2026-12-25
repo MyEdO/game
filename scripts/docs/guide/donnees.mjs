@@ -6,12 +6,14 @@ import CATALOGUE from './catalogue.json' with { type: 'json' }
 
 /** Un titre de colonne court, pour le fait qu'il abrège. */
 const EN_LONG = {
-  "1 Enc": 'Valeur (1 Enc, conservé)', 'Atout': 'Atouts', 'Atouts et Défauts': 'Qualités', 'B': 'Blessures', 'Bless.': 'Blessures', "Celle de l'ennemi": 'Puissance ennemie',
-  'CO': 'Prix', 'Compétence': 'Compétences', 'Cont.': 'Capacité', 'Dispo.': 'Disponibilité', 'E': 'Endurance', 'Enc.': 'Enc', 'End.': 'Endurance', 'Éq.': 'Équipage',
-  'Long.': 'Longueur', 'Mouv.': 'Mouvement', 'Où': 'Emplacement', 'Produits': 'Production', 'PX': 'PX d’apprentissage', 'R': 'Richesse', 'Rich.': 'Richesse', 'Sa Puissance': 'Puissance alliée', 'T/R': 'Taille/Richesse', 'Soldats': 'Garnison ; Milice', 'T': 'Taille', 'Une dose': 'Prix',
+  "1 Enc": 'Valeur (1 Enc, conservé)', 'Atout': 'Atouts', 'Avir.': 'Avirons', 'Atouts et Défauts': 'Qualités', 'B': 'Blessures', 'Bless.': 'Blessures', "Celle de l'ennemi": 'Puissance ennemie',
+  'CO': 'Prix', 'Compétence': 'Compétences', 'Charge': 'Capacité', 'Chg': 'Capacité', 'Cont.': 'Capacité', 'Dispo.': 'Disponibilité', 'E': 'Endurance', 'Enc.': 'Enc', 'End.': 'Endurance', 'Éq.': 'Équipage',
+  'Équip.': 'Équipage', 'Long.': 'Longueur', 'Man': 'Manœuvrabilité', 'Man.': 'Manœuvrabilité', 'Mouv.': 'Mouvement', 'Mvt': 'Propulsions', 'Où': 'Emplacement', 'Porte': 'Capacité', 'Produits': 'Production', 'PX': 'PX d’apprentissage', 'R': 'Richesse', 'Rames': 'Avirons', 'Rich.': 'Richesse', 'Sa Puissance': 'Puissance alliée', 'T/R': 'Taille/Richesse', 'Soldats': 'Garnison ; Milice', 'T': 'Taille', 'Une dose': 'Prix', 'Voiles': 'Voile',
 }
 /** Les lettres du livre pour la valeur d'une troupe (LSS 15 l.140-144). */
 const TROUPES = [['soldats entraînés et équipés', 'a'], ['troupes moyennes', 'b'], ['troupes mal entraînées', 'c']]
+/** L'allure d'un navire, comme ses tables l'abrègent : « 4 (30) », son Mouvement et son équipage. */
+const enAllure = (texte) => texte.replace(/\bM(\d+) \(équipage (\d+)\)/g, '$1 ($2)')
 /** Le nom d'une rangée ou d'une entrée, sans mise en forme ni sigle de livre. */
 const nomNu = (nom) => plat(nu(nom).replaceAll('*', '')).replace(/’/g, "'").trim()
 
@@ -27,8 +29,8 @@ function valeurDe(e, colonne) {
   const rangees = (e.sections ?? []).flatMap((s) => s.rows)
   const fait = e.meta?.find((m) => dit(m.label))?.value ?? rangees.find((r) => r.t === 'kv' && dit(r.k))?.v
     ?? [...(e.desc ?? '').matchAll(/^\*\*([^*:]+):\*\* (.+)$/gm)].find(([, titre]) => dit(titre))?.[2]
-  if (fait) return TROUPES.reduce((v, [troupe, lettre]) => v.replaceAll(` (${troupe})`, ` ${lettre}`), faitEnClair(long, fait))
-  return e.sections?.find((s) => dit(s.title))?.rows.map((r) => nu(r.show ?? r.label ?? '').replace(/ \((?:plaque tournante|structure)\)$/, '')).filter(Boolean).join(', ') ?? ''
+  if (fait) return TROUPES.reduce((v, [troupe, lettre]) => v.replaceAll(` (${troupe})`, ` ${lettre}`), enAllure(faitEnClair(long, fait)))
+  return e.sections?.find((s) => dit(s.title))?.rows.map((r) => nu(r.t === 'kv' ? `${r.k} ${enAllure(r.v)}` : r.show ?? r.label ?? '').replace(/ \((?:plaque tournante|structure)\)$/, '')).filter(Boolean).join(', ') ?? ''
 }
 
 const estDuCoeur = (sigle) => Boolean(livreDuSigle(sigle)?.coeur)

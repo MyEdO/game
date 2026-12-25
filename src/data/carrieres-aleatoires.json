@@ -855,9 +855,8 @@
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 87,
-      "note": "Tableau des Classes et Carrières aléatoires, NADJ 14 l.81-125 (couvre 01-96, sans Villageois) ; Villageois 97-100 maison : place déduite du trou de la VF, largeur prise à la VO, qui imprime Villager sur 4 valeurs dans une autre numérotation (Rough Nights 08 l.98, « 59–62 »)"
+      "note": "Tableau des Classes et Carrières aléatoires, NADJ 14 l.81-126"
     },
-    "maison": "Villageois 97-100 : la VF s’arrête à Mineur 89-96 (NADJ 14 l.125) ; rangée déduite, proposée au ticket #3578 (https://github.com/MyEdO/game/issues/3578#issuecomment-6783883265)",
     "entries": [
       {
         "id": "agitateur",
@@ -3710,6 +3709,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 5
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 6,
+        "max": 7
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 8,
         "max": 9
       },
       {
@@ -3725,6 +3734,11 @@
       {
         "id": "scribe-des-runes",
         "min": 14,
+        "max": 16
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 17,
         "max": 18
       },
       {
@@ -3920,6 +3934,11 @@
       {
         "id": "voleur",
         "min": 81,
+        "max": 81
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 82,
         "max": 83
       },
       {
@@ -4021,6 +4040,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 5
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 6,
+        "max": 7
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 8,
         "max": 9
       },
       {
@@ -4036,6 +4065,11 @@
       {
         "id": "scribe-des-runes",
         "min": 13,
+        "max": 14
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 15,
         "max": 15
       },
       {
@@ -4231,6 +4265,11 @@
       {
         "id": "voleur",
         "min": 83,
+        "max": 83
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 84,
         "max": 85
       },
       {
@@ -4332,6 +4371,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 5
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 6,
+        "max": 8
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 9,
         "max": 10
       },
       {
@@ -4347,6 +4396,11 @@
       {
         "id": "scribe-des-runes",
         "min": 14,
+        "max": 15
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 16,
         "max": 17
       },
       {
@@ -4542,6 +4596,11 @@
       {
         "id": "voleur",
         "min": 82,
+        "max": 82
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 83,
         "max": 84
       },
       {
@@ -4643,6 +4702,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 5
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 6,
+        "max": 7
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 8,
         "max": 9
       },
       {
@@ -4658,6 +4727,11 @@
       {
         "id": "scribe-des-runes",
         "min": 12,
+        "max": 13
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 14,
         "max": 14
       },
       {
@@ -4853,6 +4927,11 @@
       {
         "id": "voleur",
         "min": 77,
+        "max": 77
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 78,
         "max": 79
       },
       {
@@ -4954,6 +5033,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 5
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 6,
+        "max": 7
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 8,
         "max": 9
       },
       {
@@ -4969,6 +5058,11 @@
       {
         "id": "scribe-des-runes",
         "min": 13,
+        "max": 14
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 15,
         "max": 15
       },
       {
@@ -5164,6 +5258,11 @@
       {
         "id": "voleur",
         "min": 78,
+        "max": 78
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 79,
         "max": 82
       },
       {
@@ -5265,6 +5364,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 7
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 8,
+        "max": 10
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 11,
         "max": 12
       },
       {
@@ -5280,6 +5389,11 @@
       {
         "id": "scribe-des-runes",
         "min": 16,
+        "max": 17
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 18,
         "max": 19
       },
       {
@@ -5475,6 +5589,11 @@
       {
         "id": "voleur",
         "min": 83,
+        "max": 83
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 84,
         "max": 85
       },
       {
@@ -5576,6 +5695,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 5
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 6,
+        "max": 7
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 8,
         "max": 9
       },
       {
@@ -5591,6 +5720,11 @@
       {
         "id": "scribe-des-runes",
         "min": 13,
+        "max": 14
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 15,
         "max": 15
       },
       {
@@ -5786,6 +5920,11 @@
       {
         "id": "voleur",
         "min": 83,
+        "max": 83
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 84,
         "max": 85
       },
       {
@@ -5887,6 +6026,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 5
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 6,
+        "max": 7
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 8,
         "max": 9
       },
       {
@@ -5902,6 +6051,11 @@
       {
         "id": "scribe-des-runes",
         "min": 13,
+        "max": 14
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 15,
         "max": 15
       },
       {
@@ -6097,6 +6251,11 @@
       {
         "id": "voleur",
         "min": 83,
+        "max": 83
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 84,
         "max": 85
       },
       {
@@ -6198,6 +6357,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 5
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 6,
+        "max": 7
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 8,
         "max": 9
       },
       {
@@ -6213,6 +6382,11 @@
       {
         "id": "scribe-des-runes",
         "min": 13,
+        "max": 14
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 15,
         "max": 15
       },
       {
@@ -6408,6 +6582,11 @@
       {
         "id": "voleur",
         "min": 82,
+        "max": 82
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 83,
         "max": 84
       },
       {
@@ -6509,6 +6688,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 3
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 4,
+        "max": 5
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 6,
         "max": 7
       },
       {
@@ -6524,6 +6713,11 @@
       {
         "id": "scribe-des-runes",
         "min": 10,
+        "max": 10
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 11,
         "max": 11
       },
       {
@@ -6719,6 +6913,11 @@
       {
         "id": "voleur",
         "min": 80,
+        "max": 80
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 81,
         "max": 82
       },
       {
@@ -6820,6 +7019,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 4
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 5,
+        "max": 5
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 6,
         "max": 6
       },
       {
@@ -6835,6 +7044,11 @@
       {
         "id": "scribe-des-runes",
         "min": 10,
+        "max": 11
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 12,
         "max": 12
       },
       {
@@ -7030,6 +7244,11 @@
       {
         "id": "voleur",
         "min": 84,
+        "max": 84
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 85,
         "max": 85
       },
       {

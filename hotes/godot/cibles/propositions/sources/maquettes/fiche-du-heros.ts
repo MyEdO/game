@@ -116,10 +116,18 @@ const POSER = geste('poser', 'Poser au sol');
 /** Les deux héros du groupe, celui dont la fiche est lue pressé. */
 const HEROS: [id: string, nom: string, carriere: string, blessures: number][] = [['ilyanwe', 'Ilyanwe la Voilée', 'Sorcière', 17], ['berta', 'Berta', 'Soldate', 12]];
 const groupe = (lu: string): Entite[] => HEROS.map(([id, nom, carriere, blessures]) => herosDuBandeau(id, nom, carriere, [blessures, blessures], id === lu));
-/** Les zones de la fiche : le porteur, son profil, ses sections, la possession ouverte, la croix, le groupe. */
+/** L'emplacement rapide de rang `k` : ce qu'il porte et son dessin, rien pour un libre, pressé quand il est ouvert. */
+const rapide = (k: number, ouvert: string | undefined, [nom, dessin]: readonly [string, string] | readonly [] = []) =>
+  ({ ...geste(`raccourci/${k}`, nom ?? String(k + 1), null, ouvert === `raccourci/${k}`), detail: nom ?? null, ...(dessin ? { icone: dessin } : {}) });
+const SORT = 'action/incanter';
+const RAPIDES: Record<string, (readonly [string, string])[]> = {
+  ilyanwe: [['Carreau', SORT], ['Mur de feu', SORT], ['Dague', 'objet/dague'], ['Dôme', SORT]],
+  berta: [['Charger', 'melee/au-contact'], ['Arbalète', 'objet/arbalete'], ['Bandage', 'objet/consommable']],
+};
+/** Les zones de la fiche : le porteur, son profil, ses sections, la possession ouverte, la croix, le groupe, ses emplacements rapides. */
 const zones = (lu: Entite, valeurs: { carac: Carac; valeur: number }[] | Puce[], ouvertes: Entite[], objetOuvert: Entite | null): ZonesDuKit<'fiche'> => ({
   'fiche.porteur': [lu], 'fiche.profil': valeurs.map((c) => ('carac' in c ? puce(`carac/${c.carac}`, c.carac, String(c.valeur)) : c)),
-  'fiche.sections': ouvertes, 'fiche.objet': objetOuvert ? [objetOuvert] : [], 'fiche.gestes': [geste('fermer', 'Fermer')], 'fiche.source': [], 'groupe.heros': groupe(lu.id),
+  'fiche.sections': ouvertes, 'fiche.objet': objetOuvert ? [objetOuvert] : [], 'fiche.gestes': [geste('fermer', 'Fermer')], 'fiche.source': [], 'groupe.heros': groupe(lu.id), 'fiche.rapides': [0, 1, 2, 3, 4, 5].map((k) => rapide(k, objetOuvert?.id, RAPIDES[lu.id][k])),
 });
 
 /** Les possessions d'Ilyanwe, la ligne `pressee` de son vrac ouverte. */
@@ -284,7 +292,7 @@ export const BERTA_AU_TOUR: ZonesDuKit<'fiche'> = { ...zones(porteur('berta', 'B
     arme(0, 'objet/arme', 'Épée', 41, ['+BF+4', 7], ['allonge', 'Moyenne']),
     arme(1, 'objet/bouclier', 'Bouclier', 41, ['+BF+2', 5], ['allonge', 'Très courte'], ['Bouclier 2', 'Défensive', 'Assommante']),
   ]),
-}), null), 'groupe.heros': [] };
+}), null), 'groupe.heros': [], 'fiche.rapides': [] };
 
 /** Les niveaux du Soldat, chacun à son Statut ; celui de Berta, pressé. */
 const PARCOURS_DU_SOLDAT = choix('parcours', 'Les niveaux de la carrière', [['Recrue', 'Argent 1'], ['Soldate', 'Argent 3'], ['Sergente', 'Argent 5'], ['Officière', 'Or 1']]
@@ -297,6 +305,10 @@ const carriereDeBerta = (nom: string, volet: Entite) => ({
 
 export default {
   etats: [
+    augmentations('fiche-raccourci-ouvert', 'sorts', { sorts: sortsOuvrables() }, ouverte('raccourci/4', SORT, 'Raccourci 5', 'Emplacement libre', [], [
+      choix('sorts', 'Lancer un sort', [{ ...geste('g/1', 'Carreau'), detail: 'déjà en 1' }, geste('g/2', 'Cautériser'), { ...geste('g/3', 'Dôme'), detail: 'déjà en 4' }, { ...geste('g/4', 'Mur de feu'), detail: 'déjà en 2' }]),
+      choix('actions', 'Actions', [geste('g/5', 'Attaque'), geste('g/6', 'Défensive'), geste('g/7', 'Focaliser')]),
+    ])),
     ilyanwe('fiche-possessions', 'dague', ouverte('dague', 'objet/dague', 'Dague', 'Arme de mêlée · Base', [
       geste('main', 'Main principale'), geste('secondaire', 'Main secondaire', 'Arme à deux mains — pas de seconde main.'), RANGER, vers('donner', 'Donner à', 'Berta'), POSER,
     ], [puce('fait/degats', 'Dégâts', '+BF+2'), puce('fait/allonge', 'Allonge', 'Très courte'), puce('fait/enc', 'Enc.', '0')]), 'secondaire'),

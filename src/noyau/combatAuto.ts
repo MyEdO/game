@@ -55,6 +55,7 @@ import { porteurParId } from './monde/combatants';
 import { cadence, cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
 import { beatHold } from './combatDirector';
 import { programmer, enAttente, type Jeton } from './plateforme';
+import { travailEnCours } from './reprises';
 import { fateSaveOptions } from '../engine/fortune';
 import { recompteurDuCoup } from './combat/compteDuCoupSuspendu';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -596,9 +597,11 @@ function gesteDeReprise(s: Jeu): ((get: Get) => void) | null {
 /**
  * TICK du pilote d'auto-cadence. L'autorité joue en Rapide ou en Auto les fenêtres que
  * `siegeDeLaCadence` lui confie. Le Sauvetage par Destin fait partie des choix automatiques en Auto, et celui d'un
- * combattant que l'IA conduit en toute cadence (`destinDeLIA`).
+ * combattant que l'IA conduit en toute cadence (`destinDeLIA`). Rien pendant un travail cédé (`travailEnCours`), dont la
+ * suite écrit, donc replanifie. MyEdO/game#5982
  */
 export function tickCombatAuto(get: Get, set: Set): void {
+  if (travailEnCours(get)) return;
   const s = get();
   const siege = siegeDeLaCadence(s);
   if (siege === null) return;

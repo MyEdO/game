@@ -1,8 +1,13 @@
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { apportsDeLaFiche, type ApportsDuPorteur, type JetDUneFiche, type PartieDuPorteur } from '../engine/apportsDeLaFiche';
+import { isOutOfAction } from '../engine/conditions';
 import { isEngaged } from '../engine/engagement';
 import { evalCondition } from '../engine/flowCore';
-import { soldeDuTest } from '../engine/reverseToken';
+import { castInfo, castInfoIsPrayer } from '../engine/magic';
+import { effectivelyHostile } from '../engine/relations';
+import { soldeDuTest, sourceDuPassif } from '../engine/reverseToken';
+import type { TestDesigne } from '../engine/skills';
 import { possesses } from '../engine/skills';
 import type { JugeDesConditions } from '../engine/talentsPossedes';
 import {
@@ -14,7 +19,8 @@ import {
   type LectureDuPorteur,
   type ModulationDuJet,
 } from '../engine/tests';
-import type { Combatant } from '../engine/types';
+import { passiveMods } from '../engine/trauma';
+import type { Combatant, LigneDeSource } from '../engine/types';
 import { accueilDuGroupe } from './accueil';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
@@ -22,14 +28,15 @@ import { voileDuLieu } from './meteoDuLieu';
 import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { milieuxDuTest } from './milieuxDeLaCarte';
 import { porteurParId } from './monde/combatants';
+import { cibleDegagee, makeLosMemo, pointDeVueDe } from './monde/lineOfSight';
 import { requeteDuTesteur } from './voyageursDuTrajet';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { estUnEspaceClos } from './monde/path';
 import { sourcesDeMonture } from './mount';
+import { zoneNonPosee } from './targetingHolder';
 import { savoirsDuLieu } from './worldMap';
 import { shipOfCrew } from './monde/shipPostes';
 import { estVoieTerrestre, voieEnVigueur } from '../engine/coque';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 export type PartieLue = EtatDeJeu & Partial<CatalogueDeLaPartie>;
 
@@ -74,6 +81,19 @@ export const porteurDuJet = (s: PartieLue, { porteur }: Pick<JetDeTest, 'porteur
 const activiteJetee = (s: EtatDeJeu, heroId: string): string | undefined =>
   [{ heroId: s.pendingActivity?.heroId, activite: s.pendingActivity?.activityId }, s.pendingTest?.porteur].find((p) => p?.heroId === heroId)?.activite;
 
+/** Les sources de Désavantage que les ennemis de `c` posent sur son incantation en cours : celui qu'elle vise, et ceux qui le
+ *  voient (`incantationAdverse`), hors ceux qui y `renoncent`. DPG 34 l.237, l.349 */
+export function inversionsDeLIncantation(s: PartieLue, c: Combatant, teste: TestDesigne, cat: Catalogue, renoncent: readonly string[] = []): LigneDeSource[] {
+  const { pendingCast: pc, battle, scene } = s;
+  const spell = pc?.casterId === c.id ? entreeDe('spells', pc.spellId, cat) : undefined;
+  if (!pc || !spell || castInfoIsPrayer(spell) || teste.skill?.id !== castInfo(spell).skill.id) return [];
+  const voit = (e: Combatant) => !!scene && !!e.pos && !!c.pos && cibleDegagee(scene, pointDeVueDe(e, e.pos), c, makeLosMemo(scene, voileDuLieu(s, e), cat).clear, cat);
+  return (battle?.combatants ?? []).filter((e) => effectivelyHostile(e, c) && !isOutOfAction(e, cat) && !renoncent.includes(e.id)).flatMap((e) => passiveMods(e, cat).flatMap((m) => {
+    const visee = m.op.op === 'grantReverseToken' ? m.op.incantationAdverse : undefined;
+    return (visee === 'contreLePorteur' && e.id === pc.targetId && !zoneNonPosee(pc)) || (visee === 'enVue' && voit(e)) ? [sourceDuPassif(m, 'desavantage', cat)] : [];
+  }));
+}
+
 /** Le cadre du jet `jet` de `c` : le sien, l'Activité dont le Test de scène ouvert est celui à défaut. LDB 10 l.306 */
 const cadreDuJet = (s: EtatDeJeu, jet: Pick<JetDeTest, 'cadre'>, c: Combatant): CadreDuTest => ({
   ...(s.pendingTest?.actorId === c.id && s.pendingTest.porteur?.activiteDuTest ? { activite: s.pendingTest.porteur.activiteDuTest } : {}), ...jet.cadre,
@@ -86,9 +106,9 @@ export function partieDuPorteur(s: PartieLue, c: Combatant, jet: Pick<JetDUneFic
   const cat = catalogueDu(s);
   const activite = activiteJetee(s, c.id);
   const cadre = cadreDuJet(s, jet, c);
-  const chef = s.battle && drDuChefDeGuerreEnVue(s.battle, s.scene, voileDuLieu(s), c, jet.teste, cat);
+  const chef = s.battle && drDuChefDeGuerreEnVue(s.battle, s.scene, voileDuLieu(s, c), c, jet.teste, cat);
   return {
-    monture: sourcesDeMonture(s.battle?.combatants, c, cat), whenHolds: conditionsTenues(s, cadre),
+    monture: sourcesDeMonture(s.battle?.combatants, c, cat), incantationAdverse: inversionsDeLIncantation(s, c, jet.teste, cat), whenHolds: conditionsTenues(s, cadre),
     milieux: () => milieuxDuTest(s, c.id, jet.teste, cadre.activite), ...(chef ? { aLaReussite: [chef] } : {}),
     requete: { ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}), ...requeteDuTesteur(s, c.id, jet.contexte) }, entame,
   };

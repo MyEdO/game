@@ -3,6 +3,7 @@
  * à l'appelant, sans combat ; `ouvrirLaRencontre` l'entre à la scène de son lieu, sans combat ; `rendreLaRencontreJouee`
  * la rend sans issue. Carte et scènes CONSTRUITES, banc de l'expédition (`bancDeLExpedition.testkit.ts`).
  */
+import { jusquAuBout } from '../lib/jusquAuBout';
 import { describe, expect, it } from 'vitest';
 import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from '../noyau/sites.testkit';
 import { defricheurs, jeuAccompagne, lancer, objets, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
@@ -55,7 +56,7 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
     const joueur = ouvrirLaPartieJoueur(campagne, { depart: COMPTOIR, reprise: save });
     const etat = () => joueur.o.partie.etat();
     try {
-      joueur.tourSuivant(null);
+      jusquAuBout(joueur.tourSuivant(null));
       draineCascade(etat);
       const visite = joueur.affaire(null);
       if (!visite || 'siege' in visite || 'sansJoueur' in visite || visite.visite === null) throw new Error('la visite des employeurs du groupe s’ouvre à l’écran');
@@ -80,7 +81,7 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
     const etat = () => hote.o.partie.etat();
     try {
       etat().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Marc', 1: 'Anna' }, presence: { 1: 'present' }, ownership: { r1: 1 } });
-      hote.tourSuivant(null);
+      jusquAuBout(hote.tourSuivant(null));
       draineCascade(etat);
       expect(hote.affaire(null)).toEqual({ siege: 1 });
       const chez = ouvrirLaPartieJoueur(campagne, { depart: COMPTOIR, reprise: JSON.parse(JSON.stringify(partieDeLaBande(hote.o.partie, { compagnie: etat().compagnieDuGroupe, participant: 1 }, 'affaire'))) as typeof save });

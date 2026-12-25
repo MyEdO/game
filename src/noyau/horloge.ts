@@ -21,7 +21,7 @@ import { tenirLExpositionDesEtapes } from './voyageursDuTrajet';
 import { groupeEnJeu, porteurParId } from './monde/combatants';
 import type { Cloture } from './pendings';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { compteurDeSequence, ouvrirAuSlotLibre } from './cascade';
+import { compteurDeSequence, ouvertureAuSlotLibre } from './cascade';
 import { TIME_COST } from '../engine/timeCost';
 import { jouerLEntretienDesRoundsEcoules, reprendreEntretienDesRounds } from './outOfCombatUpkeep';
 import { releaseSeatsOfDowned } from './combatFlow';
@@ -35,10 +35,12 @@ import type { BuiltCascadeStep } from './stepBrand';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { attendSonDestin } from './combat/hitModifiers';
 import { checkPartyWiped } from './partyWipe';
-import { jouerLesToursDesCompagnies } from './piloteDesCompagnies';
+import { toursDesCompagnies } from './piloteDesCompagnies';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
+import { jusquAuBout } from '../lib/jusquAuBout';
 import { t } from '../i18n';
+import { arreterLesDefautsEchus } from './defautsDeRune';
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
@@ -52,6 +54,7 @@ export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees)
     avancerLHorloge: (minutes) => {
       const echeances = echeancesDuPas(get, minutes);
       const depuis = get().gameTime;
+      arreterLesDefautsEchus(get, set, depuis + minutes);
       tenirLExpositionDesEtapes(get(), depuis + minutes);
       set({ gameTime: depuis + minutes });
       vieillirAuNouvelAn(get, set, depuis);
@@ -111,13 +114,14 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number,
 /** CRB 038 l.13+31, CRB 039 l.173-175. Une avance directe (chantier naval, par
  *  exemple) ne doit pas préparer deux clôtures sur la même fiche. Les Rounds,
  *  puis les effets programmés, peuvent rendre la main avant l'entretien du jour.
- *  La reprise distingue les minutes déjà avancées de celles encore à jouer.
- *  La séquence qu'un pas ouvre et qu'aucun siège ne tient se joue d'office (`ouvrirAuSlotLibre`) ; son terme reprend l'avance. */
-function avancerAvecEntretien(get: Get, set: Set, restantes: number, reprise?: Extract<Cloture, { verbe: 'reprendreEntretienDeLHorloge' }>): void {
-  ouvrirAuSlotLibre(get, set, () => jouerLesPasDHorloge(get, set, restantes, reprise));
+ *  La reprise distingue les minutes déjà avancées de celles encore à jouer. La séquence qu'un pas ouvre et qu'aucun
+ *  siège ne tient se joue d'office (`ouvertureAuSlotLibre`) ; son terme reprend l'avance. Cède après chaque tour de
+ *  compagnie (`avancerAvecEntretien` avance d'une traite). MyEdO/game#5982 */
+export function* avanceAvecEntretien(get: Get, set: Set, restantes: number, reprise?: Extract<Cloture, { verbe: 'reprendreEntretienDeLHorloge' }>): Generator<void, void> {
+  yield* ouvertureAuSlotLibre(get, set, pasDHorloge(get, set, restantes, reprise));
 }
 
-function jouerLesPasDHorloge(get: Get, set: Set, restantes: number, reprise?: Extract<Cloture, { verbe: 'reprendreEntretienDeLHorloge' }>): void {
+function* pasDHorloge(get: Get, set: Set, restantes: number, reprise?: Extract<Cloture, { verbe: 'reprendreEntretienDeLHorloge' }>): Generator<void, void> {
   while (reprise || restantes > 0) {
     const s = get();
     const avant = comptePorteursDeSuite(s);
@@ -150,12 +154,15 @@ function jouerLesPasDHorloge(get: Get, set: Set, restantes: number, reprise?: Ex
     }
     reprise = undefined;
     terminerLePasDHorloge(get, set, minutes, contagion);
+    yield* toursDesCompagnies(get, set);
     if (restantes > 0 && (comptePorteursDeSuite(get()) > avant || compteurDeSequence(get(), 'upkeep') > entretien)) {
       confierLaSuite(set, [{ verbe: 'avancerHorloge', minutes: restantes }]);
       return;
     }
   }
 }
+
+const avancerAvecEntretien = (...args: Parameters<typeof avanceAvecEntretien>): void => jusquAuBout(avanceAvecEntretien(...args));
 
 function terminerLePasDHorloge(get: Get, set: Set, minutes: number, contagion: readonly ContagionSpec[]): void {
   const { steps, log } = preparerLEntretienQuotidien(get, set, minutes, contagion);
@@ -171,7 +178,6 @@ function terminerLePasDHorloge(get: Get, set: Set, minutes: number, contagion: r
     }
   }
   checkPartyWiped(get, set);
-  jouerLesToursDesCompagnies(get, set);
 }
 
 /** Refus du verbe `laisserPasserLeTemps` : en combat (le temps s'y compte en Rounds), sous un tour de campagne (le temps
@@ -210,7 +216,7 @@ function pasDeLAttente(get: Get, minutes: number): { duree: number; echeance?: E
   // L'entretien du jour précède le prochain Test d'Exposition, même à heure égale.
   let fin = borne;
   for (const h of groupe) {
-    if (isWeatherWarded(h)) {
+    if (isWeatherWarded(h, def.exposure, s.catalogue)) {
       delete h.attenteExposee;
       for (const e of h.activeEffects ?? []) {
         if (e.weatherImmune && e.duration.scale === 'clock' && e.duration.until > s.gameTime) fin = Math.min(fin, e.duration.until);

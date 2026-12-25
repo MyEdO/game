@@ -6,7 +6,7 @@
  */
 import { hoteDe, membreParId, possessionLaOuEstLeGroupe, positionDuGroupe } from './compagnies';
 import { dotationsEchangeables } from '../data/schemas/catalogue/echanges';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
@@ -23,6 +23,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { cleDeDe, type DemandeDe } from '../engine/ops';
 import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
+import { hydratePoste } from '../engine/items';
 import { garanti } from '../lib/garanti';
 import { actorIn, ecrireActeur, rencontreEngagee } from './monde/combatants';
 import { cocherLaDotation } from '../engine/casesDeCarriere';
@@ -56,6 +57,13 @@ function genererLesDotations({ party, possessions, gameTime, catalogue }: EtatDe
   return { poser: (get, set) => { for (const p of dotees) ajouterLaPossession(get, set, p); } };
 }
 
+/** La possession `p` née sous `uid` : un engin y reçoit son exemplaire (`hydratePoste`). MyEdO/game#7464 */
+function naitreAuRegistre(p: PossessionInput, uid: string, cat: Catalogue): Possession {
+  if (p.nature !== 'engin') return { ...p, uid };
+  const { trappingId, ...commun } = p;
+  return { ...commun, uid, exemplaire: hydratePoste({ engin: { id: trappingId } }, `${uid}-piece`, cat).item };
+}
+
 /** Ajoute `p` au registre (`inscrireLaPossession`) ; une bête naît (`ouvrirLaNaissanceDeLaBete`). Renvoie l'uid. #7589 */
 export function ajouterLaPossession(get: Get, set: Set, p: PossessionInput): string {
   const uid = inscrireLaPossession(get, set, p);
@@ -68,11 +76,11 @@ export function ajouterLaPossession(get: Get, set: Set, p: PossessionInput): str
 export function inscrireLaPossession(get: Get, set: Set, p: PossessionInput): string {
   const etat = get();
   const uid = etat.forgerUnId('pos');
-  const full = { ...p, uid } as Possession;
+  const full = naitreAuRegistre(p, uid, etat.catalogue);
   set((s) => {
     const proprietaire = actorIn(s, p.ownerId);
     const coche = proprietaire && structuredClone(proprietaire);
-    const acteurs = coche && cocherLaDotation(coche, idDuCatalogue(p), etat.catalogue) ? ecrireActeur(s, p.ownerId, () => coche) : {};
+    const acteurs = coche && cocherLaDotation(coche, idDuCatalogue(full), etat.catalogue) ? ecrireActeur(s, p.ownerId, () => coche) : {};
     return { possessions: [...s.possessions, full], ...acteurs };
   });
   return uid;

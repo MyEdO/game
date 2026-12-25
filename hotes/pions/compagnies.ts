@@ -43,9 +43,9 @@ export interface MarquesDesCompagnies {
   rencontres: readonly RencontreAMarquer[];
 }
 
-/** Une rencontre à marquer : à un lieu, ou sur sa route entre deux lieux du plan ; son aperçu et les attributs de son
- *  bouton (le geste du projet qui la revoit). */
-export interface RencontreAMarquer { ou: Parameters<typeof pointDeLEndroit>[1]; apercu: Apercu; attrs: string }
+/** Une rencontre à marquer : à un lieu, ou sur sa route entre deux lieux du plan ; son aperçu, et les attributs et le
+ *  libellé de son bouton quand un geste du projet la revoit. */
+export interface RencontreAMarquer { ou: Parameters<typeof pointDeLEndroit>[1]; apercu: Apercu; revoir?: { attrs: string; geste: string } }
 
 /** Le groupe des compagnies du plan `monde` au niveau d'indice `niveau`, ses noms à l'échelle `echelle`, au repère du
  *  cadre : les marques des rencontres, puis le trajet qui reste à chaque compagnie en marche (pointillés à sa teinte le
@@ -59,7 +59,7 @@ export function dessinerLesCompagnies(monde: MondeAMontrer, niveau: number, eche
     const p = pointDeLEndroit(monde, r.ou);
     const rayon = cote * 0.22;
     const [x, y] = [p.x * L, p.y * H];
-    return `<g class="rencontre" role="button" tabindex="-1" ${r.attrs}${apercuDe(r.apercu)}><circle cx="${x}" cy="${y}" r="${rayon}"/><circle class="lueur" cx="${x}" cy="${y}" r="${rayon}"/>`
+    return `<g class="rencontre"${r.revoir ? ` role="button" tabindex="-1" ${r.revoir.attrs}` : ''}${apercuDe(r.apercu)}><circle cx="${x}" cy="${y}" r="${rayon}"/><circle class="lueur" cx="${x}" cy="${y}" r="${rayon}"/>`
       + `<path d="M${x - rayon * 0.55} ${y - rayon * 0.55}L${x + rayon * 0.55} ${y + rayon * 0.55}M${x + rayon * 0.55} ${y - rayon * 0.55}L${x - rayon * 0.55} ${y + rayon * 0.55}"/></g>`;
   });
   const trajets = monde.compagnies.flatMap((c) => {

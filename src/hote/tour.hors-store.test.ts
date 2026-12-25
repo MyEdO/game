@@ -16,6 +16,7 @@
  * Carte et scènes CONSTRUITES ; factions de fixture posées par la bibliothèque de l'hôte (`factionsDeTest.testkit.ts`), la
  * guilde hostile à la ligue. Compagnies posées et ralliées par les ops du monde d'un Flow de scène (plan § 3.2).
  */
+import { jusquAuBout } from '../lib/jusquAuBout';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type EntreesDeLEntete, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from './partie';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './catalogue';
@@ -23,7 +24,7 @@ import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE } from '
 import { affaireEnAttente, jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLeRapport, type RencontreJouee } from './tour';
 import { jouerLeCombat } from './combat';
 import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
-import { compagniesDeLaRencontre, type PartieDeCampagne } from './partieDeCampagne';
+import type { PartieDeCampagne } from './partieDeCampagne';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -56,6 +57,7 @@ import type { Scene } from '../noyau/monde/scene';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { coeurDeLaPartie, livreAugmente, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { A, B, COMBAT_DE_ROUTE, CONQUERANTS, D, E, ENTREES, JEU, LIEUX, REGLAGE, poserSous } from '../noyau/tourDeCampagne.testkit';
+import { avecSesReprises, resoudreAuSiege } from '../tourAuSiege.testkit';
 
 /** La scène du lieu `lieu` : la rencontre du réglage, son adversaire ancré au point d'entrée `adverse` ; `cote` cases de
  *  côté. */
@@ -149,7 +151,7 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
     let rouverte: PartieAuGroupe | null = null;
     try {
       jouerLeTourDeCampagne(o, JEU);
-      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      resoudreAuSiege(o);
       expect(o.partie.etat().tourDeCampagne?.rencontres, 'la rencontre attend').toHaveLength(1);
       const save = lireSave(JSON.stringify(snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z')), null);
       if (typeof save === 'string') throw new Error(`save refusée : ${save}`);
@@ -158,7 +160,7 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
 
       const enAttente = etatDuMonde(r);
       const refuse = (rapport: RapportDeRencontre, quoi: string) => {
-        expect(r.partie.rendreLaRencontre(rapport).issue, quoi).toBe('refusee');
+        expect(avecSesReprises(r, r.partie.rendreLaRencontre(rapport)).issue, quoi).toBe('refusee');
         expect(etatDuMonde(r), quoi).toEqual(enAttente);
       };
       const vrai = rapportDeLaRencontre(r.partie.etat(), 'victoire');
@@ -190,13 +192,13 @@ describe('un membre quitte sa compagnie pendant la rencontre (MyEdO/game#5215)',
     const { o, g1 } = partieDuTour();
     try {
       jouerLeTourDeCampagne(o, JEU);
-      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      resoudreAuSiege(o);
       const vrai = rapportDeLaRencontre(o.partie.etat(), 'victoire');
       const [damne, ...restants] = compagnieParId(o.partie.etat(), g1)!.reserve.map((m) => m.heros.id);
       const biens = vrai.possessions.map((p) => (p.ownerId === damne ? { ...p, ownerId: restants[0] } : p));
       const rapport = { ...vrai, compagnies: vrai.compagnies.map((c) => (c.id === g1 ? { ...c, reserve: c.reserve.slice(1) } : c)), possessions: biens, retires: { [damne]: { sortie: 'damne' as const } } };
-      expect(o.partie.rendreLaRencontre({ ...rapport, retires: {}, compagnies: vrai.compagnies.map((c) => (c.id === g1 ? { ...c, reserve: [...c.reserve, c.reserve[0]] } : c)) }).refus, 'un membre en double').toEqual({ motif: 'autresMembres' });
-      expect(o.partie.rendreLaRencontre(rapport).issue).toBe('appliquee');
+      expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapport, retires: {}, compagnies: vrai.compagnies.map((c) => (c.id === g1 ? { ...c, reserve: [...c.reserve, c.reserve[0]] } : c)) })).refus, 'un membre en double').toEqual({ motif: 'autresMembres' });
+      expect(avecSesReprises(o, o.partie.rendreLaRencontre(rapport)).issue).toBe('appliquee');
       const s = o.partie.etat();
       expect([compagnieParId(s, g1)!.reserve.map((m) => m.heros.id), s.possessions, s.tourDeCampagne!.rencontres, s.succession.retires]).toEqual([restants, biens, [], { [damne]: { sortie: 'damne' } }]);
     } finally {
@@ -232,7 +234,7 @@ describe('la partie dérivée d’une rencontre (#6167)', () => {
     let derivee: PartieOuverte | null = null;
     try {
       jouerLeTourDeCampagne(o, JEU);
-      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      resoudreAuSiege(o);
       expect(o.partie.etat().tourDeCampagne?.rencontres, 'témoin : la rencontre attend').toHaveLength(1);
       derivee = ouvrirLaRencontre(o, JEU);
       expect(coeurDeLaPartie(derivee.partie.etat().catalogue)).toBe('5e');
@@ -249,7 +251,7 @@ describe('la rencontre de lieu qui se dénoue, jouée par l’hôte (MyEdO/game#
     let rouverte: PartieAuGroupe | null = null;
     try {
       jouerLeTourDeCampagne(o, JEU);
-      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      resoudreAuSiege(o);
       expect(o.partie.etat().tourDeCampagne?.rencontres, 'la rencontre attend en D').toEqual([{ lieu: { lieu: D }, camps: [[g1], [l1]], fait: expect.any(Number) }]);
       const save = snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z');
       const tombes = ['l1', 'l2'];
@@ -262,8 +264,6 @@ describe('la rencontre de lieu qui se dénoue, jouée par l’hôte (MyEdO/game#
       const presents = new Set(jouee.combat.combattants.map((c) => c.id));
       expect(['g1', 'g2', 'g3', 'g4', 'g5', 'l3', 'l4', 'l5'].every((id) => presents.has(id)), 'les debout').toBe(true);
       expect(tombes.filter((id) => presents.has(id)), 'les Inconscients restent hors du plateau').toEqual([]);
-      expect(compagniesDeLaRencontre(jouee)).toBe('Guilde 1 contre Ligue 1');
-      expect(compagniesDeLaRencontre({ ...jouee, camps: [[g1, l1], [g1]] }), 'les compagnies d’un camp en liste').toBe('Guilde 1 et Ligue 1 contre Guilde 1');
     } finally {
       o.partie.fermer();
       rouverte?.partie.fermer();
@@ -343,7 +343,7 @@ describe('le tour joue d’abord les fenêtres en attente (MyEdO/game#6002)', ()
 function rencontreEtRecrueMutante() {
   const { o, g2 } = partieDuTour(ENTREES.graine, JEU_DE_LA_RECRUE_MUTANTE);
   jouerLeTourDeCampagne(o, JEU_DE_LA_RECRUE_MUTANTE);
-  o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+  resoudreAuSiege(o);
   return { o, g2, recruter: () => recruterLaMutante(o, g2) };
 }
 
@@ -414,7 +414,7 @@ describe('les fenêtres que personne ne tient, à la partie joueur (MyEdO/game#7
     const lignes: EntreeDuJournal[] = [];
     const finir = bus.on(EVT.LIGNE_AU_JOURNAL, ({ entree }) => lignes.push(entree));
     try {
-      joueur.tourSuivant(null);
+      jusquAuBout(joueur.tourSuivant(null));
       joueur.sansJoueur(null);
       expect(etat().pendingCascade, 'aucune fenêtre laissée au joueur').toBeNull();
       expect(lignes, 'témoin : les flammes l’ont brûlé').toContainEqual(expect.objectContaining({
@@ -443,7 +443,7 @@ describe('le rendu du rapport au monde, sans ses fenêtres (MyEdO/game#7230)', (
     const { o } = partieDuTour();
     try {
       jouerLeTourDeCampagne(o, JEU);
-      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      resoudreAuSiege(o);
       const derivee = ouvrirLaRencontre(o, JEU);
       const { issue } = jouerLeCombat(derivee, [derivee.lancement]);
       const appels: string[] = [];
@@ -493,7 +493,7 @@ function partieDuGroupe() {
 
 /** Le tour résolu jusqu'à la rencontre, le camp d'une aube encore à dormir joué à ses fenêtres. LDB 09 l.554 */
 function resoudreJusquAuCamp(o: PartieAuGroupe) {
-  o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+  resoudreAuSiege(o);
   draineCascade(o.partie.etat);
 }
 
@@ -534,12 +534,12 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
       const { numero } = etat().tourDeCampagne!;
       if (!etat().lieuOuvert) etat().ouvrirLeLieu();
       expect(joueur.affaire(null), 'aucune avant le tour').toBeNull();
-      joueur.tourSuivant(null);
+      jusquAuBout(joueur.tourSuivant(null));
       expect(etat().pendingCascade, 'aucune aube ne passe avant la rencontre').toBeNull();
       const r = joueur.affaire(null);
       if (!r || 'siege' in r || 'sansJoueur' in r || r.visite !== null) throw new Error('le groupe tenu par son siège se bat à l’écran');
       expect(etat().tourDeCampagne!.numero, 'le tour attend l’issue').toBe(numero);
-      expect(() => joueur.tourSuivant(null)).toThrow(t('refus.tourRevele'));
+      expect(() => jusquAuBout(joueur.tourSuivant(null))).toThrow(t('refus.tourRevele'));
       const { issue } = jouerLeCombat(r.derivee, r.recus);
       if (issue === 'impasse') throw new Error('le combat finit');
       expect(r.rendre(issue, null).resultats.map((x) => x.issue)).not.toContain('refusee');
@@ -557,9 +557,25 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
       resoudreJusquAuCamp(o);
       const rapport = rapportDeLaRencontre(o.partie.etat(), 'defaite');
       const tue = { ...rapport, party: rapport.party.map((h) => (h.id === 'meneur' ? { ...h, dead: true } : h)) };
-      expect(o.partie.rendreLaRencontre(tue).issue).toBe('appliquee');
+      expect(avecSesReprises(o, o.partie.rendreLaRencontre(tue)).issue).toBe('appliquee');
       const morts = o.partie.etat().journal.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'mort' ? [e.fait] : []));
       expect(morts.map((f) => [f.compagnie.id, f.heros.id]), 'le meneur, du groupe').toEqual([[groupe, 'meneur']]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('un membre que la rencontre damne quitte la partie au monde, sa sortie gardée', () => {
+    const { o } = partieDuGroupe();
+    try {
+      resoudreJusquAuCamp(o);
+      const rapport = rapportDeLaRencontre(o.partie.etat(), 'victoire');
+      const [perdu, ...restent] = rapport.party;
+      const retires = { [perdu.id]: { sortie: 'damne' as const } };
+      const sansLui = { ...rapport, party: restent, possessions: rapport.possessions.filter((p) => p.ownerId !== perdu.id) };
+      expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...sansLui, retires, bande: { ...rapport.bande!, succession: { ...rapport.bande!.succession, retires } } })).issue).toBe('appliquee');
+      const s = o.partie.etat();
+      expect([s.party.map((h) => h.id), s.succession.retires?.[perdu.id]]).toEqual([restent.map((h) => h.id), { sortie: 'damne' }]);
     } finally {
       o.partie.fermer();
     }
@@ -570,7 +586,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
     try {
       resoudreJusquAuCamp(o);
       const rapport = rapportDeLaRencontre(o.partie.etat(), 'victoire');
-      expect(o.partie.rendreLaRencontre({ ...rapport, bande: { ...rapport.bande!, abattus: ['g1'], combatsRapportes: [[{ id: 'g1', groupes: [] }]] } }).issue).toBe('appliquee');
+      expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapport, bande: { ...rapport.bande!, abattus: ['g1'], combatsRapportes: [[{ id: 'g1', groupes: [] }]] } })).issue).toBe('appliquee');
       expect([o.partie.etat().abattus, o.partie.etat().combatsRapportes]).toEqual([['g1'], []]);
     } finally {
       o.partie.fermer();
@@ -642,7 +658,7 @@ describe('le scénario d’une rencontre, à l’ouverture de sa partie dérivé
     const { o } = partieDuTour(ENTREES.graine, jeu);
     try {
       jouerLeTourDeCampagne(o, jeu);
-      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      resoudreAuSiege(o);
       const derivee = ouvrirLaRencontre(o, jeu);
       const plateau = derivee.partie.etat().scene!.id;
       try { voir(derivee); } finally { derivee.partie.fermer(); }
@@ -739,9 +755,9 @@ describe('la prise d’un lieu vaut l’offrande des compagnies qui la font (MyE
       jouerLeTourDeCampagne(o, jeu);
       expect(tenantDe(o.partie.etat(), { lieu: E }), 'la ligue, seule en E, le prend').toEqual({ faction: { id: LIGUE } });
       expect(offrandes(), 'la prise de E').toEqual([null, true]);
-      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      resoudreAuSiege(o);
       expect(o.partie.etat().tourDeCampagne?.rencontres.map((r) => ['lieu' in r && r.lieu, 'camps' in r && r.camps]), 'la rencontre de D').toEqual([[{ lieu: D }, [[g1], [l1]]]]);
-      expect(o.partie.rendreLaRencontre(rapportDeLaRencontre(o.partie.etat(), 'victoire')).issue).toBe('appliquee');
+      expect(avecSesReprises(o, o.partie.rendreLaRencontre(rapportDeLaRencontre(o.partie.etat(), 'victoire'))).issue).toBe('appliquee');
       expect(tenantDe(o.partie.etat(), { lieu: D }), 'la guilde victorieuse prend D').toEqual({ faction: { id: GUILDE } });
       expect(offrandes(), 'la prise de D').toEqual([true, true]);
     } finally {

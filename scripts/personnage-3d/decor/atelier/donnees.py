@@ -4,9 +4,10 @@ des primitives de sa recette (`gabarit.py`). Aucune illustration au corpus : pro
 fraction de la primitive qui la porte (son rang dans la recette), dans le repère de `gabarit.py` (x à l'est, le front
 de la recette vers -y, z vers le haut) ; un azimut est un angle en degrés dans le plan du sol, de +x vers +y.
 
-- `enclume` : le billot de la recette, un rondin debout à l'écorce frettée de fer ; le pied de l'enclume, à semelle,
-  taille et épaulement, tenu par quatre crampons ; la table, amincie par dessous à son talon ; la bigorne, un cône
-  couché dans le prisme de la recette, dont il suit la pente ; un marteau posé sur le billot.
+- `enclume`, publiée aussi sous `enclume-du-destin` (`DECORS_DU_GLB`), dont la recette a les mêmes primitives : le
+  billot de la recette, un rondin debout à l'écorce frettée de fer ; le pied de l'enclume, à semelle, taille et
+  épaulement, tenu par quatre crampons ; la table, amincie par dessous à son talon ; la bigorne, un cône couché dans le
+  prisme de la recette, dont il suit la pente ; un marteau posé sur le billot.
 - `foyer-de-forge` : le massif, le contrecœur, le linteau de la hotte et la souche de la cheminée en assises de
   pierres taillées, harpées aux angles, sur leur blocage ; la hotte en tronc de pyramide du linteau à la souche ; les
   deux piliers de la recette, à chanfreins arrêtés ; le lit de braises et ses charbons ; un soufflet couché sur le
@@ -75,6 +76,9 @@ MATERIAUX = {
     "rack-lances": {**BOIS, **FER, **ACIER},
     "wagonnet-de-mine": {**BOIS, **FER, "charbon": ("corps", "ombre")},
 }
+
+DECORS_DU_GLB = {"enclume": ("enclume", "enclume-du-destin")}
+"""Les décors de `src/data/props.json` que porte un même GLB ; un GLB absent d'ici porte le seul décor de son nom."""
 
 BUDGET_TRIANGLES = {"enclume": 700, "foyer-de-forge": 5400, "forge-froide": 5200, "cuve-brasserie": 2400, "marmite": 2500,
                     "roue-dentee": 2600, "scie-chevalet": 900, "rack-armes": 1100, "rack-lances": 1700, "wagonnet-de-mine": 3400}
