@@ -41,8 +41,10 @@ import type {
   IdDeStation,
   IdDAffliction,
   IdDUsage,
+  IdDeRuneDormante,
 } from './designations';
 import { refuserGesteDuSiege } from './refusVisible';
+import { fermetureDuReveil, runesDormantesDe } from './defautsDeRune';
 import { entityPickables } from './combatEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { currentTargetingMode, teleporteDe } from './targetingModes';
@@ -458,6 +460,12 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** Un adversaire en vue, quand la visée retient sa cible (`ciblesDeLaVisee`). CRB 036 l.175 */
   'cible-a-viser': (ctx) => (ciblesDeLaVisee(ctx.battle, ctx.scene, ctx.active, catalogueDu(ctx))?.length === 0 ? no({ motif: 'noAimTarget' }) : ok),
   'set-de-melee': (ctx) => et(fantassin, ({ active }) => (setDeMelee(active) ? ok : no({ motif: 'noMeleeSet' })))(ctx),
+  /** Une rune capricieuse dort sur ce que l'actif porte ou sert, et il a la Chance de la réveiller. DPG 33 l.60 */
+  'rune-a-reveiller': (ctx) => {
+    if (!runesDormantesDe(ctx.active).length) return no({ motif: 'runeEveillee' });
+    const fermeture = fermetureDuReveil(ctx.active, catalogueDu(ctx));
+    return fermeture ? no({ motif: 'jetFerme', fermeture }) : ok;
+  },
   'casque-a-visiere': (ctx) => (casqueAVisiere(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noVisor' })),
   tireur: ({ active }) => (armesADistance(active).length > 0 ? ok : no({ motif: 'noRangedWeapon' })),
   /** Une arme Perturbante, ou la réaction de Porte-Bouclier payable après un Test opposé de Corps à corps gagné contre
@@ -548,7 +556,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
 /** Les gates de PERTINENCE (#2911) : une entrée dont l'un refuse n'a pas lieu d'être pour ce porteur, et
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
-  'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
+  'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'rune-a-reveiller', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
   'dressage-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
 ]);
 
@@ -684,6 +692,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'armes-a-recharge': ({ active }) => armesADistance(active).filter((w) => (w.reload ?? 0) > 0),
   /** Les armes de l'actif qui tiennent un pion (`armeTientUnPion`) : celles dont `mettreFinALEntrave` lève l'entrave. */
   'armes-qui-entravent': ({ active, battle }) => active.weapons.filter((w) => !!w.uid && armeTientUnPion(battle.combatants, w.uid)),
+  /** Les runes capricieuses qui dorment sur ce que l'actif porte ou sert (`reveillerLaRune`). DPG 33 l.60 */
+  'runes-a-reveiller': ({ active }) => runesDormantesDe(active),
   /** Les munitions compatibles de l'arme visée, ou de chaque arme à distance quand aucune n'est visée : la paire de
    *  l'arme et de sa munition, que `approvisionnerLArme` reçoit. */
   'munitions-compatibles': (ctx) => {
@@ -801,6 +811,11 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
   'armes-a-distance': porteurDArme,
   'armes-a-recharge': porteurDArme,
   'armes-qui-entravent': porteurDArme,
+  /** Une rune endormie et l'objet qui la porte (`reveillerLaRune`). DPG 33 l.60 */
+  'runes-a-reveiller': declarerPorteur(['itemUid', 'qualityId'], (c, cat) => {
+    const { item, rune } = c as ReturnType<typeof runesDormantesDe>[number];
+    return { porteurId: `${item.uid}/${rune}`, args: { itemUid: item.uid, qualityId: rune }, label: garanti(entreeDe('qualities', rune, cat), rune, 'rune').label };
+  }),
   /** Une ATTAQUE de trait : son id porte le candidat, et c'est lui que `armerLAttaque` arme. */
   'attaques-de-trait': declarerPorteur(['attackId'], (c) => {
     const a = c as AttackOption;
@@ -905,6 +920,7 @@ export interface ContexteDOffre {
   casterId?: IdDeCombattant;
   skillId?: IdDeCompetence;
   itemUid?: IdDObjet;
+  qualityId?: IdDeRuneDormante;
   usage?: IdDUsage;
   loadoutId?: IdDePanoplie;
   conditionId?: IdDeCondition;
@@ -1111,6 +1127,7 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
   dissiperLeSort: duTour((o) => (o.args.spellId && o.args.casterId ? geste('dissiperLeSort', idDeLActif(o), o.args.spellId, o.args.casterId) : null)),
   prendreLaPanoplie: duTour((o) => avec(o.args.loadoutId, (id) => geste('prendreLaPanoplie', idDeLActif(o), id))),
   basculerLaVisiere: duTour((o) => avec(o.active && casqueAVisiere(o.active, catalogueDu(o.etat))?.uid, (uid) => geste('basculerLaVisiere', uid))),
+  reveillerLaRune: duTour((o) => (o.args.itemUid && o.args.qualityId ? geste('reveillerLaRune', idDeLActif(o), o.args.itemUid, o.args.qualityId) : null)),
   immuniserALaPsychologie: duTour((o) => geste('depenserLaDetermination', idDeLActif(o), 'immuniserALaPsychologie')),
   ignorerLesCritiques: duTour((o) => geste('depenserLaDetermination', idDeLActif(o), 'ignorerLesCritiques')),
   ignorerLIvresse: duTour((o) => geste('depenserLaDetermination', idDeLActif(o), 'ignorerLIvresse')),

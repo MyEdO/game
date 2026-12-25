@@ -193,7 +193,7 @@ import { reachTiles } from '../../engine/engagement';
 import { valeurSansTirage } from '../../engine/formule';
 import { t } from '../../i18n';
 import { libelleDuCout } from '../codex/humanize';
-import { depenserLaChance } from '../rollFlowFactory';
+import { depenserLaChance } from '../corruptionFlow';
 import { valeurDeLaReserve } from '../../engine/talentEffects';
 import { conditionCtxDe, metaDuPrix, payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix } from '../bourseFlow';
 import { formatMoney } from '../../engine/money';

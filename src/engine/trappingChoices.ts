@@ -9,7 +9,7 @@
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { refLabel, trappingRefLabel } from '../data/schemas/catalogue/libelles';
-import { poolDeSpecs } from '../data/schemas/catalogue/ids';
+import { poolDeSpecs, runesDeDotation } from '../data/schemas/catalogue/ids';
 import {
   armesChoisissables,
   DEFAULT_FABRICATION_ATOUT,
@@ -22,7 +22,7 @@ import {
 import { dotationsEchangeables, type DotationAuChoix, type PorteurDEchange } from '../data/schemas/catalogue/echanges';
 import { levelsForCareer, speciesSize, tailleDuProfil } from '../data/schemas/catalogue/porteurs';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { QualityRef, TrappingRef } from '../data/schemas/grammaire/reference';
+import { estClasseDeRune, type QualityRef, type TrappingRef } from '../data/schemas/grammaire/reference';
 import { adresseDeCreation, type AdresseDeCreation } from './adresseDeCreation';
 import { atoutsMinimaux } from './qualities/craftEconomy';
 import { groupsFor } from './groups';
@@ -35,16 +35,18 @@ import { t } from '../i18n';
  *  d'un `{id, qualityChoice}` ou d'un `{wildcard, qualityChoice}` (`valeursDeLEmplacement`). */
 export type ChoixDeDotation = Record<AdresseDeCreation, number | string>;
 
+/** Un lot dont chaque objet porte la même rune au choix. DPG 34 l.119 */
+type LotGrave = Extract<TrappingRef, { lot: unknown }>;
 type Situe<T> = { adresse: AdresseDeCreation; chemin: readonly number[] } & T;
 /** Un emplacement que porte une dotation elle-même (`emplacement`). */
 type EmplacementPorte = Situe<
   | { sorte: 'branches'; ref: DotationAuChoix }
   | { sorte: 'joker'; ref: JokerDArme }
-  | { sorte: 'atout'; ref: Extract<TrappingRef, { id: string; type?: never }> }
+  | { sorte: 'atout'; ref: Extract<TrappingRef, { id: string; type?: never }> | LotGrave }
   | { sorte: 'specialisation'; ref: Extract<TrappingRef, { id: string; type?: never }> }
 >;
 /** Un emplacement de dotation, à son adresse. `chemin` : cf. `adresseDeCreation.dotation`. L'emplacement `atout` porte
- *  la dotation à `qualityChoice` qui le demande : un objet du catalogue, ou un joker (son sous-emplacement). */
+ *  la dotation à `qualityChoice` qui le demande : un objet du catalogue, un lot gravé, ou un joker (son sous-emplacement). */
 export type EmplacementDeDotation = EmplacementPorte | Situe<{ sorte: 'atout'; ref: JokerDArme }>;
 type EmplacementABranches = Extract<EmplacementDeDotation, { sorte: 'branches' }>;
 type EmplacementJoker = Extract<EmplacementDeDotation, { sorte: 'joker' }>;
@@ -69,6 +71,7 @@ export function dotationsDuPnj(careerId: string, niveau: number, cat: Catalogue 
 function emplacement(ref: BrancheDeDotation, chemin: readonly number[]): EmplacementPorte | undefined {
   const adresse = adresseDeCreation.dotation(chemin);
   if ('pick' in ref) return { adresse, chemin, sorte: 'branches', ref };
+  if ('lot' in ref) return 'qualityChoice' in ref ? { adresse, chemin, sorte: 'atout', ref } : undefined;
   if ('wildcard' in ref) return { adresse, chemin, sorte: 'joker', ref };
   if ('qualityChoice' in ref && ref.qualityChoice) return { adresse, chemin, sorte: 'atout', ref };
   if ('choix' in ref && ref.choix) return { adresse, chemin, sorte: 'specialisation', ref };
@@ -169,11 +172,19 @@ export function emplacementTranche(e: EmplacementDeDotation, choices: ChoixDeDot
  *  `+`), ses ids et les `qualities` qu'elle pose (`qualitesALaNaissance`). */
 type CombinaisonDAtouts = { cle: string; ids: string[]; qualities: QualityRef[] };
 
+/** Les runes que propose l'emplacement `atout` `e`, `undefined` s'il propose des Atouts de Fabrication. */
+function runesProposees({ ref }: EmplacementAtout, cat: Catalogue): string[] | undefined {
+  const classe = ref.qualityChoice!;
+  if ('wildcard' in ref || !estClasseDeRune(classe)) return undefined;
+  return runesDeDotation(classe, 'lot' in ref ? ref.lot.map(({ id }) => id) : [ref.id], cat);
+}
+
 /** Le nombre d'Atouts de l'emplacement `atout` `e` (`atoutsMinimaux`), sur l'Encombrement de l'objet doté. */
-function nombreDAtouts(e: EmplacementAtout, cat: Catalogue): number {
-  if ('wildcard' in e.ref) return atoutsMinimaux(e.ref.qualityChoice!);
-  const enc = entreeDe('trappings', e.ref.id, cat)?.enc;
-  return atoutsMinimaux(e.ref.qualityChoice!, typeof enc === 'number' ? enc : 0);
+function nombreDAtouts({ ref }: EmplacementAtout, cat: Catalogue): number {
+  const classe = ref.qualityChoice!;
+  if (!('id' in ref) || estClasseDeRune(classe)) return 1;
+  const enc = entreeDe('trappings', ref.id, cat)?.enc;
+  return atoutsMinimaux(classe, typeof enc === 'number' ? enc : 0);
 }
 
 /** Les multi-ensembles de `n` Atouts de `atouts` pris à partir du rang `depuis`, dans leur ordre.
@@ -186,18 +197,18 @@ function multiEnsembles(atouts: readonly string[], n: number, depuis: number, ca
   });
 }
 
-/** Les combinaisons d'Atouts de Fabrication (`fabricationAtouts`) qu'offre l'emplacement `atout` `e`. */
+/** Les combinaisons d'Atouts de Fabrication (`fabricationAtouts`), ou les runes, qu'offre l'emplacement `atout` `e`. */
 function combinaisonsDAtouts(e: EmplacementAtout, cat: Catalogue): CombinaisonDAtouts[] {
-  return multiEnsembles(fabricationAtouts(cat), nombreDAtouts(e, cat), 0, cat).map((ids) => ({
+  return (runesProposees(e, cat)?.map((id) => [id]) ?? multiEnsembles(fabricationAtouts(cat), nombreDAtouts(e, cat), 0, cat)).map((ids) => ({
     cle: [...ids].sort().join('+'),
     ids,
     qualities: qualitesALaNaissance(ids, cat),
   }));
 }
 
-/** La valeur de l'emplacement `atout` `e` sans choix : sa combinaison de `DEFAULT_FABRICATION_ATOUT` seul. */
+/** La valeur de l'emplacement `atout` `e` sans choix : sa première rune, ou sa combinaison de `DEFAULT_FABRICATION_ATOUT` seul. */
 export function valeurParDefaut(e: EmplacementAtout, cat: Catalogue = catalogueDuProcessus()): string {
-  return Array.from({ length: nombreDAtouts(e, cat) }, () => DEFAULT_FABRICATION_ATOUT).join('+');
+  return runesProposees(e, cat)?.[0] ?? Array.from({ length: nombreDAtouts(e, cat) }, () => DEFAULT_FABRICATION_ATOUT).join('+');
 }
 
 /** La combinaison que `choices` pose sur l'emplacement `atout` `e` : celle dont la clé est la valeur choisie, sinon
@@ -263,14 +274,14 @@ export function libelleDeLaValeur(e: EmplacementDeDotation, v: number | string, 
 
 /** La liste `dotations` aux emplacements résolus par `choices`. Un emplacement non tranché (`{pick, of}`
  *  sans branche, `{wildcard}` sans objet) reste tel quel, ignoré par le matérialiseur ; un emplacement `atout` reçoit
- *  les Atouts de sa combinaison choisie (`atoutChoisi`). Un lot choisi rend ses membres, à sa place. Chaque dotation
+ *  les Atouts de sa combinaison choisie (`atoutChoisi`). Un lot rend ses membres, à sa place, chacun à la rune choisie d'un lot gravé. Chaque dotation
  *  résolue porte son `adresse` : la position de sa liste, puis la branche retenue et le rang dans un lot. */
 export function resolveTrappingChoices(dotations: readonly TrappingRef[], choices: ChoixDeDotation, cat: Catalogue = catalogueDuProcessus()): { adresse: AdresseDeCreation; ref: TrappingRef }[] {
   return dotations.flatMap((ref, i) => resoudre(ref, [i], choices, cat));
 }
 
 function resoudre(ref: BrancheDeDotation, chemin: readonly number[], choices: ChoixDeDotation, cat: Catalogue): { adresse: AdresseDeCreation; ref: TrappingRef }[] {
-  if ('lot' in ref) return ref.lot.map((membre, k) => ({ adresse: adresseDeCreation.dotation([...chemin, k]), ref: membre }));
+  if ('lot' in ref && !('qualityChoice' in ref)) return ref.lot.map((membre, k) => ({ adresse: adresseDeCreation.dotation([...chemin, k]), ref: membre }));
   const e = emplacement(ref, chemin);
   const adresse = adresseDeCreation.dotation(chemin);
   if (!e) return [{ adresse, ref }];
@@ -288,5 +299,7 @@ function resoudre(ref: BrancheDeDotation, chemin: readonly number[], choices: Ch
     const atout = sousEmplacementActif(e, choices);
     return [{ adresse, ref: id ? { id, ...(atout?.sorte === 'atout' ? { qualities: combinaisonChoisie(atout, choices, cat).qualities } : {}) } : ref }];
   }
-  return [{ adresse, ref: { id: e.ref.id, spec: e.ref.spec, count: e.ref.count, ...(e.ref.valeur ? { valeur: e.ref.valeur } : {}), ...(e.ref.apparence ? { apparence: e.ref.apparence } : {}), qualities: combinaisonChoisie(e, choices, cat).qualities } }];
+  const { qualities } = combinaisonChoisie(e, choices, cat);
+  if ('lot' in e.ref) return e.ref.lot.map((membre, k) => ({ adresse: adresseDeCreation.dotation([...chemin, k]), ref: { ...membre, qualities } }));
+  return [{ adresse, ref: { id: e.ref.id, spec: e.ref.spec, count: e.ref.count, ...(e.ref.valeur ? { valeur: e.ref.valeur } : {}), ...(e.ref.apparence ? { apparence: e.ref.apparence } : {}), qualities } }];
 }

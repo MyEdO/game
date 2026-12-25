@@ -230,7 +230,11 @@
         ],
         "matiere": "metal"
       },
-      "malusDesVoisins": -20
+      "malusDesVoisins": -20,
+      "dotes": [
+        "bouclier",
+        "hache-a-engrenages"
+      ]
     }
   },
   {
@@ -262,7 +266,8 @@
         "objets": [
           "plastron-en-gromril",
           "brassards-en-gromril",
-          "jambieres-en-gromril"
+          "jambieres-en-gromril",
+          "plate-forme-de-pavois"
         ]
       },
       "etendueA": [
@@ -308,7 +313,9 @@
           "robes",
           "robe-de-sorcier-fonctionnelle",
           "robe-de-sorcier-ordinaire",
-          "robe-de-sorcier-elaboree"
+          "robe-de-sorcier-elaboree",
+          "plate-forme-de-pavois",
+          "pierre-de-serment"
         ]
       },
       "voisins": {
@@ -354,7 +361,9 @@
           "baril",
           "biere-tonnelet",
           "symbole-religieux",
-          "relique"
+          "relique",
+          "plate-forme-de-pavois",
+          "pierre-de-serment"
         ]
       },
       "rayonMeters": 6,

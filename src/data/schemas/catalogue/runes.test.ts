@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { genreDArtefactDe } from '../../../engine/qualities/craftEconomy';
-import { runesDuGenre } from './ids';
+import { runesDeDotation, runesDuGenre } from './ids';
 import { catalogueDeTest } from './catalogueDeTest.testkit';
 import { capacitesMagiques, supportRunique } from './objets';
 import { parserSousCatalogue } from './references';
@@ -25,7 +25,7 @@ const cat = catalogueDeTest({
   'artefacts.json': [
     genre('arme', { cout: { base: 'prix', facteur: 50 }, semaines: 8, categories: ['melee', 'distance'] }),
     genre('rune-de-lame', {
-      runique: { supports: { groupes: ['base'], ...enMetal, objets: ['hache-longue'] }, voisins: { groupes: ['armes-d-hast'], ...enMetal }, malusDesVoisins: -20 },
+      runique: { supports: { groupes: ['base'], ...enMetal, objets: ['hache-longue'] }, voisins: { groupes: ['armes-d-hast'], ...enMetal }, malusDesVoisins: -20, dotes: ['massue'] },
     }),
     genre('rune-de-plates', { runique: { eveil: 'attaque', supports: { objets: ['plastron-nain'] } } }),
     genre('rune-de-peuple', { runique: { eveil: 'attaque', supports: { objets: ['banniere'] }, rayonMeters: 6, supportsAuRayonDouble: ['banniere'] } }),
@@ -38,6 +38,7 @@ const cat = catalogueDeTest({
   ],
   'qualities.json': [
     capacite('flamboyante', ['arme']), capacite('rune-simple', ['rune-de-lame'], { dr: 10 }), capacite('rune-double', ['rune-de-lame', 'rune-de-plates'], { dr: 12 }),
+    { ...capacite('rune-a-cible', ['rune-de-peuple'], { dr: 10 }), specsSource: 'ciblesPsy' },
     capacite('rune-perdue', ['rune-de-lame'], {}), capacite('rune-reine', ['rune-de-lame'], { dr: 30, majeure: true }),
     capacite('rune-reine-perdue', ['rune-de-lame'], { majeure: true }), capacite('rune-reine-de-plates', ['rune-de-plates'], { dr: 24, majeure: true }),
   ],
@@ -60,10 +61,19 @@ describe('supportRunique — la Règle de Forme (DPG 33 l.29-33)', () => {
 
 describe('les deux univers de runes (DPG 33 l.19, l.43)', () => {
   it.each([
-    ['runes', 'rune-de-lame', ['rune-simple', 'rune-double']], ['runes', 'rune-de-plates', ['rune-double']], ['runes', 'rune-de-peuple', []],
+    ['runes', 'rune-de-lame', ['rune-simple', 'rune-double']], ['runes', 'rune-de-plates', ['rune-double']], ['runes', 'rune-de-peuple', ['rune-a-cible']],
     ['runesMajeures', 'rune-de-lame', ['rune-reine']], ['runesMajeures', 'rune-de-plates', ['rune-reine-de-plates']],
   ] as const)('%s de la forme %s : %j, une rune sans DR n’y est jamais', (univers, g, attendu) => {
     expect(runesDuGenre(univers, g as never, cat)).toEqual(attendu);
+  });
+});
+
+describe('runesDeDotation — la rune d’un objet doté gravé (DPG 34 l.9, l.53, l.119)', () => {
+  it.each([
+    ['rune', ['hache'], ['rune-simple', 'rune-double']], ['runeMaitresse', ['hache'], ['rune-reine']], ['rune', ['massue'], ['rune-simple', 'rune-double']],
+    ['rune', ['lance'], []], ['rune', ['banniere'], []], ['rune', ['plastron'], []], ['rune', ['hache', 'massue'], ['rune-simple', 'rune-double']], ['rune', ['hache', 'plastron-nain'], []],
+  ] as const)('%s sur %j : %j, aucune pour un support voisin, un lot sans forme commune ou une rune à cible', (classe, ids, attendu) => {
+    expect(runesDeDotation(classe, ids, cat)).toEqual(attendu);
   });
 });
 

@@ -814,6 +814,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['utiliserLObjet', PAR_UTILISATEUR_DE_L_OBJET],
     ['poserLObjet', PAR_PORTEUR_DE_L_OBJET],
     ['basculerLaVisiere', PAR_PORTEUR_DE_L_OBJET],
+    ['reveillerLaRune', PAR_ARG0],
     // Ce que possède un héros (#5287) : sa progression, son historique, ses faveurs et ses panoplies (le héros, 1ᵉʳ
     // argument), ses objets (leur porteur ; le donneur transmet) et ses possessions (leur propriétaire, `siegeDe` ;
     // l'embarquée décide de son embarquement, dont l'hôte, 2ᵉ argument, est aussi le sujet), au siège de son propriétaire.

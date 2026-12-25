@@ -6,7 +6,7 @@
  */
 import { carriereOfferte } from './carrieresAleatoires';
 import { collectionDuCatalogue, entreeDe, fichierDuDataset, type Catalogue } from './catalogue';
-import { groupeLuSous } from './objets';
+import { groupeLuSous, supportRunique } from './objets';
 import { lecteurDe } from './references';
 import {
   lecturesDesIds,
@@ -70,6 +70,26 @@ export function poolDeSpecs(def: { readonly specsSource?: SpecsSource; readonly 
 /** Les runes de la source `source` qui se gravent sur la forme `genre`. DPG 33 l.27-29 */
 export const runesDuGenre = (source: 'runes' | 'runesMajeures', genre: Id<'artefact'>, cat: Catalogue): string[] =>
   poolDeSpecs({ specsSource: source }, cat).filter((id) => entreeDe('qualities', id, cat)?.artefacts?.some((a) => a === genre));
+
+/** Une référence d'avancement, et les formes de rune où elle se borne. DPG 21 l.147-173 */
+export type RefBornee = RefASpecialisation & { readonly formes?: readonly Id<'artefact'>[] };
+
+/** Les spécialisations où se borne le choix de l'emplacement `ref` lu sous `cat` : les siennes (`choix`), les runes de ses
+ *  `formes`, `undefined` s'il ouvre tout le pool. DPG 21 l.147-173 */
+export function specsBornees(dataset: 'skills' | 'talents', ref: RefBornee, cat: Catalogue): string[] | undefined {
+  const source = entreeDe(dataset, ref.id, cat)?.specsSource;
+  if (ref.formes && (source === 'runes' || source === 'runesMajeures')) return ref.formes.flatMap((f) => runesDuGenre(source, f, cat));
+  const { choix } = refLueSous(dataset, ref, cat);
+  return Array.isArray(choix) ? choix : undefined;
+}
+
+/** Les runes, maîtresses ou non selon `classe`, dont chacun des objets `ids` peut naître gravé : celles des formes dont il
+ *  est un support, ou que le livre lui donne (`runique.dotes`), sans celles qui demandent une cible. DPG 34 l.9, l.53, l.119 */
+export function runesDeDotation(classe: 'rune' | 'runeMaitresse', ids: readonly string[], cat: Catalogue): string[] {
+  const formes = collectionDuCatalogue('artefacts', cat).filter(({ id, runique }) => runique
+    && ids.every((objet) => supportRunique(id, { type: 'trapping', id: objet }, cat) === 'support' || runique.dotes?.some((d) => d === objet)));
+  return formes.flatMap(({ id }) => runesDuGenre(classe === 'rune' ? 'runes' : 'runesMajeures', id, cat)).filter((id) => !entreeDe('qualities', id, cat)?.specsSource);
+}
 
 /** Les spécialisations `specs` de l'entrée `def` désignées sous `cat`, sans doublon : pour une source de Groupes
  *  d'armes, chacune sous le Groupe où elle se lit (`groupeLuSous`), les autres telles quelles. Q8 (#6163, 2026-12-07) ;

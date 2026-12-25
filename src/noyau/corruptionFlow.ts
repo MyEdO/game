@@ -85,7 +85,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import type { CorpsDesReglages } from './reglagesDuJet';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
-import { perdreUnPointDeResilience, valeurDeLaReserve } from '../engine/talentEffects';
+import { perdreUnPointDeResilience, valeurDeLaReserve, varierLaReserve } from '../engine/talentEffects';
 import { campDuJet, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 
 /** Le Test d'EXPOSITION de nature `nature` : la fiche `influences-corruptrices` (LDB 19 l.29), à la Difficulté
@@ -259,6 +259,15 @@ export function faitDuGainDeCorruption(s: Pick<Jeu, 'battle' | 'scene'>, hero: C
 export function corrompreParLaChance(get: Get, set: Set, hero: Combatant, depense: FaitDeReserve | null): void {
   if (!depense || depense.champ !== 'fortune' || depense.valeur >= 0 || !effetsAgissants(hero).some((e) => e.fortuneCorruptrice)) return;
   journaliser(get, set, gainCorruption(get, set, hero, -depense.valeur), 'information', { actorId: hero.id });
+}
+
+/** `points` de Chance de `actor` dépensés par le geste `commettre`, qui reçoit la dépense à jouer s'il est commis ; leur
+ *  fait se journalise sur le canal du moment. LDB 17 l.23-25 */
+export function depenserLaChance(actor: Combatant, get: Get, set: Set, commettre: (depense: () => void) => void, points = 1): void {
+  let fait: FaitDeReserve | null = null;
+  commettre(() => { fait = varierLaReserve(actor, 'fortune', -points); });
+  if (fait) journaliser(get, set, [entreeDeFait(actor, fait)], 'information', { actorId: actor.id });
+  corrompreParLaChance(get, set, actor, fait);
 }
 
 /**

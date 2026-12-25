@@ -23,6 +23,8 @@ const doc = document(
     acces: enumNomme({ base: 'Base', avancee: 'Avancée' }),
     /** DPG 21 l.5 */
     races: refs('race').optional(),
+    /** DPG 32 l.17 */
+    secretDuMetier: z.literal(true).optional(),
     specs: specsSchema.optional(),
     specsSource: specsSourceSchema.optional(),
     specsOpen: z.boolean().optional(),
@@ -74,6 +76,7 @@ const doc = document(
       hint: 'De base (testable sans formation) ou Avancée : sans Augmentation, aucun Test n’est possible',
     },
     races: { label: 'Races', hint: 'Seules ces races l’apprennent ; vide : toutes' },
+    secretDuMetier: { label: 'Secret du métier', hint: 'Un tuteur ne l’enseigne qu’à qui porte ou a porté une Carrière qui l’ouvre' },
     specs: { label: 'Spécialisations', hint: 'Liste fermée de spécialisations proposées' },
     specsSource: { label: 'Registre de spécialisations' },
     specsOpen: { label: 'Spécialisation ouverte' },

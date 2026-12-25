@@ -3013,6 +3013,15 @@
           "note": "EER 098 l.57"
         },
         "pool": false
+      },
+      {
+        "id": "confrerie-de-grimnir",
+        "label": "Confrérie de Grimnir",
+        "source": {
+          "book": "guide-des-nains",
+          "page": 60,
+          "note": "DPG 20 l.247"
+        }
       }
     ],
     "descRef": {
@@ -3433,6 +3442,7 @@
     },
     "races": [
       "nain"
-    ]
+    ],
+    "secretDuMetier": true
   }
 ]

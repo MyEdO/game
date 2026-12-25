@@ -2129,14 +2129,15 @@ function refusDeRendreLaRencontre(s: Jeu, rapport: RapportDeRencontre): RaisonDu
 }
 
 /** Le lieu `ref`, pris par les compagnies `preneuses`, passe à la faction `faction` (op `changerDeTenant`), fait `prise`
- *  au journal, et leur vaut l'offrande (`poserLOffrande`) : la prise après une rencontre (`prendreLeLieu`) et sans combat
+ *  au journal, le chef de sa garnison mort ou parti (`viderLePoste`), et leur vaut l'offrande (`poserLOffrande`) : la prise après une rencontre (`prendreLeLieu`) et sans combat
  *  (`prendreLesLieuxSansCombat`). MSRC 17 l.303 */
 function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id<'faction'>, preneuses: readonly IdDeCompagnie[]): void {
   const lieu = { lieu: { id: ref.lieu }, ...(ref.etablissement ? { etablissement: { id: ref.etablissement } } : {}) };
   jouerAuMonde(get, set, [{ op: 'changerDeTenant', lieu, tenant: { faction: { id: faction } } }]);
   const nom = entreeDe('factions', faction, catalogueDu(get()))?.label ?? faction;
   journaliser(get, { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get().worldMap, ref.lieu), tenant: { id: faction, nom } });
-  if (!ref.etablissement) viderLePoste(get, set, ref.lieu, 'garnison');
+  const garde = get().compagnies.find((c) => c.garde && c.position?.lieu === ref.lieu);
+  if (!ref.etablissement) viderLePoste(get, set, ref.lieu, 'garnison', garde?.reserve.some((m) => m.chef === 'garnison' && m.heros.dead) === true);
   poserLOffrande(get, set, preneuses.flatMap((id) => effectifDeLaCompagnie(get(), id)));
 }
 
