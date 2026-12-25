@@ -2160,7 +2160,7 @@ export function resolveAttack(
 /** Le tir manqué par la seule ligne du tir dans la mêlée dévie et frappe l'un des engagés `inMelee` de la cible autre que
  *  le tireur, touche acquise et dégâts recalculés sur lui ; une source d'Avantage n'a jamais fait manquer un tir.
  *  LDB 14 l.116 ; CRB 036 l.203 */
-function tirDevieDansLaMelee(
+export function tirDevieDansLaMelee(
   s: JeuAvecCatalogue, attacker: Combatant, weapon: Weapon, res: AttackResult,
   inMelee: readonly Combatant[], withhold: boolean | undefined,
 ): { res: AttackResult; victim?: Combatant } {
@@ -2174,6 +2174,7 @@ function tirDevieDansLaMelee(
   const atk = rejeuSansLaLigne(hydrateAttackTR(ad, cat), penalite, getTestPolicy(cat));
   const stray = resolveStrayRangedHit(attacker, ally, weapon, atk, { deFace: vientDeFace(s, attacker, ally), catalogue: cat }, ad, withhold);
   stray.incidents = [{ id: 'tirDevieDansLaMelee' }];
+  stray.echangeVise = res;
   return { res: stray, victim: ally };
 }
 
@@ -5658,10 +5659,10 @@ function maladresseDeLAttaquant(get: Get, set: SetFn, attacker: Combatant, targe
 }
 
 /** Maladresse du DÉFENSEUR (Test opposé, LDB 14 l.13) : sa Parade/Esquive ratée sur un double, sur
- *  l'arme qui a PARÉ ; son jet ne tire pas, aucun Incident de Tir (LDB 14 l.34). Substitution sociale :
+ *  l'arme qui a PARÉ, à l'Esquive celle de la main principale ; son jet ne tire pas, aucun Incident de Tir (LDB 14 l.34). Substitution sociale :
  *  pas un Test d'arme, aucune Maladresse. */
 function maladresseDuDefenseur(get: Get, set: SetFn, target: Combatant, res: AttackResult, suivant: QueueDuCoup): boolean {
-  const arme = res.parryWeapon ?? defaultParryWeapon(target, get().catalogue);
+  const arme = res.parryWeapon ?? target.weapons[0];
   if (!arme || !res.defenderDetail || res.defenderDetail.mode === 'social' || isOutOfAction(target, get().catalogue)) return false;
   if (!defenderFumbled(res, target, get().catalogue)) return false;
   return ecrireLaMaladresse(get, set, target, arme, { tableau: 'oups', jetDuTest: res.defenderDetail.roll }, suivant);

@@ -54,9 +54,9 @@ export interface FenetreDeDefense {
   jete: boolean;
   /** La substitution sociale de la réaction (`combatSubstitute`), offerte en mêlée : sa Compétence. */
   social: { skillId: string; libelle: string } | null;
-  /** Les armes qui parent (hors Mains nues) et celle du jet (`parryWeaponOf`). */
+  /** Les armes de mêlée qui parent (hors Mains nues) et celle du jet (`parryWeaponOf`). */
   armesDeParade: Weapon[];
-  parade: Weapon | undefined;
+  parade: Weapon;
   /** La réaction et l'arme de parade se règlent avant le jet ; `null` une fois jeté. */
   reaction: ChoixDeReaction | null;
   armeDeParade: ChoixNomme | null;
@@ -89,7 +89,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   // LDB 09 l.207, l.287 ; CRB 021 l.262
   const substitut = pd.feinte && pd.substituteSkillId ? { skillId: pd.substituteSkillId } : pd.weapon.type === 'melee' ? combatSubstitute(defenseur, attaquant, 'defense', cat) : null;
   const social = substitut ? { skillId: substitut.skillId, libelle: refLabel('skills', { id: substitut.skillId }, undefined, cat) } : null;
-  const armesDeParade = defenseur.weapons.filter((w) => !isUnarmed(w) && !!w.uid);
+  const armesDeParade = defenseur.weapons.filter((w) => w.type === 'melee' && !isUnarmed(w) && !!w.uid);
   const parade = parryWeaponOf(defenseur, pd, cat);
   const ouvert = (m: 'parade' | 'esquive') => !pd.feinte && (!pd.modes || pd.modes.includes(m));
   // Le jet du mode `mode`, sa Compétence sociale posée comme le réglage `defense.reaction` la pose.
@@ -137,7 +137,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
     parade,
     reaction: res ? null : { geste: gesteDuReglage('defense', 'reaction'), libelle: libelleDuReglage('defense', 'reaction', cat), choisie: pd.renonce ? 'renoncement' : pd.mode, options: reactions },
     armeDeParade: !res && !pd.renonce && pd.mode === 'parade' && armesDeParade.length >= 2
-      ? choix('armeDeParade', pd.parryWeaponUid ?? parade?.uid ?? null, armesDeParade.map((w) => ({ valeur: w.uid!, libelle: libelleDeParade(w) })))
+      ? choix('armeDeParade', pd.parryWeaponUid ?? parade.uid ?? null, armesDeParade.map((w) => ({ valeur: w.uid!, libelle: libelleDeParade(w) })))
       : null,
     porteBouclier: coutDuBouclier > 0 && !pd.renonce
       ? choix('porteBouclier', pd.shieldReaction ?? null, [
