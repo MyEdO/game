@@ -90,6 +90,7 @@ import {
   isEffectOp,
   isFlowNode,
   opsRetenues,
+  PASSAGES_AU_PLUS,
   participantsHorsDeLeurTest,
   walkFlow,
   type CheminDeFlow,
@@ -6109,8 +6110,6 @@ const auChoixDeLAuteurSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), { raison: 'les adversaires que l’auteur d’une manœuvre désigne après son Test', ticket: 7492 });
 export type AuChoixDeLAuteur = z.output<typeof auChoixDeLAuteurSchema>;
 
-/** Les passages qu'un nœud `repeter` écrit en nombre, au plus. */
-const PASSAGES_AU_PLUS = 20;
 /** Les nœuds qu'un régime réserve : `pourChaque` à une manœuvre, `repeter` et `repartition` à un Sort. #7491 #6231 ; VDM 06 l.427 */
 type NoeudReserve = 'pourChaque' | 'repeter' | 'repartition';
 /** Ce qu'un régime ouvre à un Flow : des nœuds réservés, le choix que tranche la cible. */
@@ -6189,10 +6188,10 @@ export type FormesDeFlow = z.output<ReturnType<
   typeof branchesDeFlow<typeof FEUILLE_DE_FLOW, typeof TEST_DE_FLOW, typeof COUT_DU_FLOW, typeof CONDITION_DU_FLOW, LienRecursif>
 >>;
 
-/** Les nœuds que tout Flow admet, hors de ceux qu'un régime réserve. #7491 */
-export type NoeudsCommuns = Exclude<FormesDeFlow, { kind: NoeudReserve }>;
+/** Les nœuds que tout Flow admet, hors de ceux qu'un régime réserve et du décideur d'un choix. #7491 */
+export type NoeudsCommuns = Exclude<FormesDeFlow, { kind: NoeudReserve | 'choix' }> | Omit<Extract<FormesDeFlow, { kind: 'choix' }>, 'par'>;
 /** Les nœuds qu'admettent les régimes `R`. */
-type NoeudsDe<R> = NoeudsCommuns
+type NoeudsDe<R> = (R extends { [CHOIX_DE_LA_CIBLE]: 'admis' } ? Exclude<FormesDeFlow, { kind: NoeudReserve }> : NoeudsCommuns)
   | (R extends { [PAR_ADVERSAIRE_ENGAGE]: 'admis' } ? Extract<FormesDeFlow, { kind: 'pourChaque' }> : never)
   | (R extends { [REPETITIONS]: 'admis' } ? Extract<FormesDeFlow, { kind: 'repeter' }> : never)
   | (R extends { [REPARTITIONS]: 'admis' } ? Extract<FormesDeFlow, { kind: 'repartition' }> : never);
@@ -6496,7 +6495,8 @@ const DE_SCENE = mecaniqueDe(REGIMES_DE_SCENE);
 /** Le Flow d'une op que joue le walker de combat. */
 const DU_WALKER = mecaniqueDe({ opsDuWalkerDeCombat: 'admis' });
 export const OP_DEFS: Readonly<Record<string, z.ZodType<unknown>>> = FERMEE.opDefs;
-export const gameOpSchema: z.ZodType<GameOpAuteur> = FERMEE.gameOp;
+/** L'op qu'admet la famille fermée, à la sortie comme au parse : hors des classes à chemin restreint (`OPS_A_CHEMIN_RESTREINT`). */
+export const gameOpSchema: z.ZodType<Exclude<GameOpAuteur, { op: OpsRefusees<Record<never, never>> }>> = FERMEE.gameOp;
 
 type ContexteDEffetDArme = { genre?: z.output<typeof genreDArmeSchema>; refus?: string };
 

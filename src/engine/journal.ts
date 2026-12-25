@@ -734,7 +734,8 @@ export type RaisonDuRefus =
   | { motif: 'sorteDAmbitionFermee'; sorte: { id: string } }
   | { motif: 'marqueQuiInterdit'; marque: NomDeDonnee }
   | { motif: 'adversaireTropNombreux'; engages: number; max: number }
-  | { motif: 'corpsConsacre' | 'cibleInattaquable'; qui: NomDeDonnee; sort: { id: string } }
+  | { motif: 'corpsConsacre'; qui: NomDeDonnee; sort: { id: string } }
+  | { motif: 'cibleInattaquable'; qui: NomDeDonnee; sort?: { id: string } }
   | { motif: 'sortDejaActif'; qui: NomDeDonnee; sort: { id: string }; uneFois?: 'parCible' | 'parDomaine' }
   | { motif: 'conditionDeLancement'; sort: { id: string }; condition: Condition }
   | { motif: 'projectileSansCible' | 'sansLigneDeVue' | 'sansObjetVise' | 'cibleHorsDesBetes'; sort: { id: string } }

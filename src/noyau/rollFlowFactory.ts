@@ -53,7 +53,7 @@ import { tenuParUnHumain } from './sieges';
 import { payerLaRelance } from './combat/triggeredTest';
 import { corrompreParLaChance, gainCorruption } from './corruptionFlow';
 import { recoitLaCorruption } from '../engine/corruption';
-import { estUnHeros } from '../engine/relations';
+import { effectivelyHostile, estUnHeros } from '../engine/relations';
 
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { PORTEURS_D_ETAPE, hoteHorsDuCurseur } from './slotsDeJet';
@@ -509,14 +509,18 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   /** L’acte déclaré se valide sans jet. Il reste réglable et annulable selon les règles de la fenêtre. */
   sansJet?: (p: P, s: Jeu & Partial<CatalogueDeLaPartie>) => boolean;
   /** Le jet FIGÉ qui fait face au slot : son porteur, ce qui ferme déjà sa relance (`null` : rien), et le patch du slot, ce jet
-   *  rejeté. `null` : aucun. Absent : le flux n'en porte pas. LDB 48 l.197 */
-  jetEnFace?: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, p: P) => { porteur: string; fermeture: FermetureDuJet | null; rejeter: () => Partial<Slot> | null } | null;
+   *  rejeté (`rejeter`), ou celui de la fenêtre quand ce jet fait face à tous ses slots, son `payeur` posé
+   *  (`rejeterPourTous`). `null` : aucun. Absent : le flux n'en porte pas. LDB 48 l.197 */
+  jetEnFace?: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, p: P, get: Get) => ({ porteur: string; fermeture: FermetureDuJet | null } & JetARejeter<P, Slot>) | null;
   /** Test OPPOSÉ : le slot PERD l'opposition, jet propre réussi compris (`RollInfluenceView.lost`, LDB 17 l.68). */
   perdu?: (slot: Slot) => boolean;
   /** Les slots dont l'issue du Test (`jouerLIssueDuTest`) se joue ailleurs qu'à la clôture de la fenêtre : au corps de
    *  cette clôture, ou à une clôture passée. Absent : aucun. */
   issueDejaJouee?: (slot: Slot, p: P) => boolean;
 }
+
+/** Ce que le jet d'en face rejeté change : le slot qu'il affronte, ou la fenêtre dont il affronte tous les slots. */
+type JetARejeter<P, Slot> = { rejeter: () => Partial<Slot> | null } | { rejeterPourTous: (payeur: string) => Partial<P> | null };
 
 export interface RollFlowHandlers {
   /** `pid` : id du slot ciblé (MULTI). Absent ⇒ MONO (le pending est le slot unique). */
@@ -671,11 +675,12 @@ export function depenserLaChance(actor: Combatant, get: Get, set: Set, commettre
 }
 
 /** Le dé de la relance qu'un lanceur sans siège humain, ou sous une cadence déférée à un automate, impose au Test réussi `jet` du
- *  porteur de son Sort, son Point de Chance dépensé ; `undefined` : aucune. Politique maison. LDB 48 l.197 */
+ *  porteur de son Sort, son adversaire (`effectivelyHostile`), son Point de Chance dépensé ; `undefined` : aucune. Politique maison. LDB 48 l.197 */
 export function relanceDeLIA(get: Get, set: Set, jet: JetDeTest): number | undefined {
   const s = get();
   const c = payeurDeLaRelance(s, jet.porteur);
-  if (!c || (tenuParUnHumain(s, c.id) && !cadenceAuto())) return undefined;
+  const porteur = jet.porteur === null ? undefined : porteurParId(s, jet.porteur);
+  if (!c || !porteur || !effectivelyHostile(c, porteur) || (tenuParUnHumain(s, c.id) && !cadenceAuto())) return undefined;
   depenserLaChance(c, get, set, (depense) => depense());
   return d100(battleRng());
 }
@@ -1005,9 +1010,9 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   };
   /** Fenêtre UNIQUE de `imposerLaRelance`, lue par le verbe et par `fermetures` : ce qui la ferme, ou son payeur et le jet qu'elle
    *  rejette. LDB 48 l.197 ; LDB 12 l.40 */
-  const relanceDuTiers = (s: Jeu & Partial<CatalogueDeLaPartie>, get: Get, p: P, slot: Slot): FermetureDuJet | { payeur: Combatant; enFace: boolean; rejeter: () => Partial<Slot> | null } => {
+  const relanceDuTiers = (s: Jeu & Partial<CatalogueDeLaPartie>, get: Get, p: P, slot: Slot): FermetureDuJet | { payeur: Combatant; enFace: boolean; jet: JetARejeter<P, Slot> } => {
     const cat = catalogueDu(s);
-    const face = spec.jetEnFace?.(s, slot, p) ?? null;
+    const face = spec.jetEnFace?.(s, slot, p, get) ?? null;
     const actor = spec.actor(s, slot, p);
     const enFace = !!face && lanceursDeLaRelance(s, face.porteur).length > 0;
     const vise = enFace ? face.porteur : actor?.id;
@@ -1017,10 +1022,10 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     if (!enFace && !jetDuDe(s, slot, actor, p)) return 'nonOffert';
     if (enFace ? face.fermeture : !spec.rolled(slot, s)) return enFace ? face.fermeture! : 'jetNonLance';
     if (!enFace && slot.rerolled) return 'dejaRelance';
-    if (!enFace && (slot.forcee || spec.jetImpose?.(slot))) return 'jetImpose';
+    if (!enFace && slot.forcee) return 'jetImpose';
     const payeur = payeurDeLaRelance(s, vise);
     if (!payeur) return lanceurs.some((c) => chanceInterdite(c, undefined, cat)) ? 'chanceInterdite' : 'sansChance';
-    return { payeur, enFace, rejeter: enFace ? face.rejeter : () => reresolveOf(s, slot, actor!, get, p) };
+    return { payeur, enFace, jet: enFace ? face : { rejeter: () => reresolveOf(s, slot, actor!, get, p) } };
   };
   /** Fenêtre UNIQUE de `gagnerUnAvantage`, lue par le verbe et par `fermetures`. CRB 025 l.9 */
   const fermetureDeLAchat = (s: Jeu & Partial<CatalogueDeLaPartie>, p: P, slot: Slot, actor: Combatant | undefined): FermetureDuJet | null => {
@@ -1270,7 +1275,12 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const loc = locate(set, get, p, pid); if (!loc) return;
       const tiers = spec.jetFige?.(p) ? 'jetFige' : relanceDuTiers(s, get, p, loc.slot);
       if (typeof tiers === 'string') { refuserGesteDuSiege(get, set, { motif: 'jetFerme', fermeture: tiers }); return; }
-      const patch = tiers.rejeter();
+      if ('rejeterPourTous' in tiers.jet) {
+        const fenetre = tiers.jet.rejeterPourTous(tiers.payeur.id);
+        if (fenetre) depenserLaChance(tiers.payeur, get, set, (depense) => { depense(); set({ [spec.key]: { ...p, ...fenetre }, ...touch(get()) } as PatchDeFlux); });
+        return;
+      }
+      const patch = tiers.jet.rejeter();
       if (!patch) return;
       depenserLaChance(tiers.payeur, get, set, (depense) => loc.commit({ ...patch, relanceImposee: tiers.payeur.id }, { touch: true, depense, ...(tiers.enFace ? {} : { rerolled: true }) }));
     },

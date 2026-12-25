@@ -1712,10 +1712,13 @@ export function lierLesTirages<F>(flow: F, valeurDe: (de: Formula, nom: string) 
   return lier(flow) as F;
 }
 
+/** Les passages d'un nœud `repeter`, au plus : ceux qu'il écrit en nombre comme ceux que sa formule rend. #6231 */
+export const PASSAGES_AU_PLUS = 20;
+
 /** Les `fois` passages du nœud `repeter`, en Flows ordinaires joués l'un après l'autre : chacun tire ses valeurs liées sous
  *  un nom à lui, et l'invite de ses choix dit son rang. PURE. #6231 */
 export function passagesDuFlow<E, T, C, D, N extends FormesDeFlow>({ faire }: { faire: ArbreDeFlow<E, T, C, D, N> }, fois: number): ArbreDeFlow<E, T, C, D, N>[] {
-  const total = Math.max(0, Math.trunc(fois));
+  const total = Math.min(PASSAGES_AU_PLUS, Math.max(0, Math.trunc(fois)));
   const { definitions } = tiragesDuFlow(faire);
   return Array.from({ length: total }, (_, i) => {
     const renommer = (v: unknown): unknown => {

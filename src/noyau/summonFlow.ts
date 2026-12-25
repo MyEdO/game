@@ -35,6 +35,7 @@ import { engage } from '../engine/engagement';
 import { grantTrait } from '../engine/grantedTraits';
 import { applyOps, resolveFormula, type GameOp } from '../engine/ops';
 import { TIME_COST } from '../engine/timeCost';
+import { compteursDeRencontreRemis } from '../engine/persistence';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
 import { indiceSurLeProfil, slBonus, valeurAuDR, valeurSansTirage, type DrsDuCtx } from '../engine/formule';
 import { suspendSource } from '../engine/suspension';
@@ -158,7 +159,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     return c;
   };
   const premier = invoquer(0);
-  const enPlace = battle ?? { combatants: scene.entities.flatMap((e) => ficheDuPnjDeScene(get(), e.id, null) ?? []) };
+  const enPlace = battle ?? pnjsEnPlace(get());
   const tiles = proie?.pos ? freeTilesNear(scene, enPlace, proie.pos, count, premier, cat)
     : freeTilesNear(scene, enPlace, centre, count, premier, cat, undefined, opts.centre ? 0 : undefined);
   const fin = opts.jusqua ?? (!battle && opts.rounds != null ? gameTime + opts.rounds * TIME_COST.combatRound : undefined);
@@ -229,10 +230,28 @@ export function invocationsEnScene(s: Pick<Jeu, 'battle' | 'scene' | 'fichesDesP
 /** La rencontre en cours tient-elle l'invocation `id` ? Elle seule y met alors fin (`purgeExpiredSummons`). LDB 46 l.93 */
 const enRencontre = ({ battle }: Pick<Jeu, 'battle'>, id: string): boolean => !!battle && !battle.over && !!inBattleId(battle, id);
 
-/** L'invocation `c`, au sortir de la rencontre, reste-t-elle dans la scène : sa durée court à l'horloge, et ni sursis ni prise ne la
- *  tenait ? LDB 46 l.93 ; VDM 11 l.511 */
+/** L'invocation `c`, au sortir de la rencontre, reste-t-elle dans la scène : née d'un Sort ou bornée à l'horloge, sans échéance de
+ *  Rounds ni prise qui la tienne ? LDB 46 l.93 ; VDM 02 l.428 ; EDOC 13 l.431 ; VDM 11 l.511 */
 export const survitALaRencontre = ({ summon }: Pick<Combatant, 'summon'>): boolean =>
-  summon?.expiresAtTime !== undefined && summon.expiresAtRound === undefined && !summon.empoigne;
+  !!summon && summon.expiresAtRound === undefined && !summon.empoigne && (summon.expiresAtTime !== undefined || summon.spellId !== undefined);
+
+/** Les PNJ de la scène courante, hors rencontre, comme la recherche de cases libres les lit (`freeTilesNear`). */
+const pnjsEnPlace = (s: Jeu): Pick<BattleState, 'combatants'> => ({ combatants: s.scene!.entities.flatMap((e) => ficheDuPnjDeScene(s, e.id, null) ?? []) });
+
+/** Retire de la scène que le groupe quitte les invocations de son camp, hors celle que son `cercle` tient au lieu, et rend le geste
+ *  qui les pose près de lui dans la scène d'arrivée, à sa place même sans case libre. RM 48 l.435 */
+export function emmenerLesInvocations(get: Get, set: SetFn): () => void {
+  const { scene: quittee, catalogue: cat } = get();
+  const suivantes = invocationsEnScene({ ...get(), battle: null }).filter((c) => campOf(c) === 'groupe' && !c.summon!.cercle);
+  if (quittee) retirerDeSaScene(get, set, quittee.id, suivantes.map((c) => c.id));
+  return () => {
+    for (const c of suivantes) {
+      const { scene, partyPos } = get();
+      const [libre = partyPos] = freeTilesNear(scene!, pnjsEnPlace(get()), partyPos, 1, c, cat);
+      poserEnScene(get, set, { ...compteursDeRencontreRemis(c, cat), pos: { ...libre } });
+    }
+  };
+}
 
 /** L'invocation `c` posée hors rencontre dans la scène courante : son entité, et sa fiche gardée, qui porte son lien au Sort. */
 export function poserEnScene(get: Get, set: SetFn, c: Combatant): void {

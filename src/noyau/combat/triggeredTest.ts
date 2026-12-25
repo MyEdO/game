@@ -69,6 +69,7 @@ import {
   type FormuleAuDR,
   type GameOp,
   type OpsCtx,
+  sourceDuCtx,
   incomingTestLines,
 } from '../../engine/ops';
 import { entreeDeFait, nomDeSource, sourceDuLot, type Applique } from '../../engine/faits';
@@ -77,6 +78,7 @@ import { campOf } from '../../engine/relations';
 import { clearEngagementOf } from '../../engine/engagement';
 import { mirrorPools } from '../../engine/advantagePool';
 import {
+  CATEGORY_BY_SOURCE_KIND,
   estLigneDeDR,
   sommeDesModificateursDR,
   type ActiveEffect,
@@ -93,7 +95,7 @@ import { prendreEpreuvesDuCumul } from '../../engine/trauma';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { PlayerText } from '../../i18n/playerText';
-import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
+import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
@@ -557,11 +559,13 @@ export function rollFrozenOpposedAttacker(
   return figerLeJet(attacker, oppose, rollLine({ ...ligne, actor: attacker, test: oppose, difficulty, whenHolds }, cat), cat);
 }
 
-/** Les DR que la donnée accorde à l'attaquant d'un Test opposé (`FlowTest.opposed.attackerSL`), en ligne nommée par la source du
- *  Flow. LDB 49 l.72 */
+/** Les DR que la donnée accorde à l'attaquant d'un Test opposé (`FlowTest.opposed.attackerSL`), en ligne nommée par l'entité
+ *  source du Flow. LDB 49 l.72 */
 function surLeDRDeLAttaquant(opp: NonNullable<FlowTest['opposed']>, attaquant: Combatant, oc: ContexteDOps, cat: Catalogue): LigneDeDR[] {
   const dr = opp.attackerSL === undefined ? 0 : valeurAuDR(opp.attackerSL, attaquant, oc, cat);
-  return dr ? [{ label: nomDeSource(oc), famille: 'jet', dr }] : [];
+  const source = sourceDuCtx(oc);
+  const ref = source && { category: CATEGORY_BY_SOURCE_KIND[source.kind], id: source.id };
+  return dr ? [{ label: ref ? refLabel(ref.category, ref, undefined, cat) : nomDeSource(oc), famille: 'jet', dr, ref }] : [];
 }
 
 /** Jette, pour le GEL d'un Test opposé, le jet de `jeteur` à la ligne montée `line` : sa cible, ses DR et ses malus nommés

@@ -18,6 +18,7 @@ import { garanti } from '../lib/garanti';
 import { refuserGeste } from './refusVisible';
 import { reprendreLePilote, suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences, resumeSuspendedCascade } from './cascade';
 import { cloreLeCombatQuitte } from './combatFlow';
+import { emmenerLesInvocations } from './summonFlow';
 import * as partyFlow from './partyFlow';
 import { premierJeuDuGroupe } from './succession';
 import { mutationDeLaScene } from './monde/sceneInstance';
@@ -139,6 +140,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // Le GROUPE quitte la scène : plus personne du groupe n'y tient de place (une scène quittée ne
     // garde pas un héros absent). Libéré AVANT la capture, sinon l'instance persistée rappellerait le
     // meneur à sa chaise au revisit — et l'assise des PNJ authorés, elle, s'y capture normalement.
+    const poserLesInvocations = emmenerLesInvocations(get, set);
     const leaving = partyFlow.releaseHeroSeats(get().scene);
     const sceneInstances = { ...get().sceneInstances };
     if (leaving) {
@@ -172,6 +174,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       campaignSceneId: target.id,
       enSceneDepuis: s.travelPlan ? null : s.gameTime,
     }));
+    poserLesInvocations();
     if (target.startMessage) get().ecrireAuJournal(entreeDeNarration(dataLabel(target.startMessage.texte)));
     get().avancerLeTemps(TIME_COST.sceneTransition); // seam « tout est horodaté » : 0 en intérieur (paramétrable, #T2 extérieur/voyage)
     bus.emit(EVT.SCENE_DIRTY);

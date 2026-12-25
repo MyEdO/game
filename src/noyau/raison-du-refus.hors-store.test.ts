@@ -273,7 +273,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   sortDejaActif: [{ qui: HILDA, sort: { id: 'drain' } }, { qui: HILDA, sort: { id: 'drain' }, uneFois: 'parCible' }, { qui: HILDA, sort: { id: 'drain' }, uneFois: 'parDomaine' }],
   conditionDeLancement: [{ sort: { id: 'drain' }, condition: { kind: 'pleinAir' } }],
   corpsConsacre: [{ qui: HILDA, sort: { id: 'drain' } }],
-  cibleInattaquable: [{ qui: HILDA, sort: { id: 'drain' } }],
+  cibleInattaquable: [{ qui: HILDA }, { qui: HILDA, sort: { id: 'drain' } }],
   componentAlreadyBound: [{ objet: DAGUE, sort: { id: 'drain' } }],
   quota: [{ sort: { id: 'drain' }, liste: MULE, n: 3 }],
   sortDejaConnu: [{ qui: HILDA, sort: { id: 'drain' } }],

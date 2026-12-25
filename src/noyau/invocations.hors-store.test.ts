@@ -29,7 +29,19 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { Applique } from '../engine/faits';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { applyCast, buildAiInput, castTargetBlock, checkBattleOver, ciblesDuBalayage, cleaveTargets, leverLeSort, sortsDissipables } from './combatFlow';
+import {
+  applyCast,
+  buildAiInput,
+  previewAttack,
+  refusDeLApercu,
+  castTargetBlock,
+  checkBattleOver,
+  ciblesDuBalayage,
+  cleaveTargets,
+  leverLeSort,
+  sortsDissipables,
+} from './combatFlow';
+import { ATTACK_MODE } from './targetingModes';
 import { runCombatHooks } from './combatHooks';
 import { combatantClickActs, touchActors } from './combatOrParty';
 import { humanizeOp } from './codex/humanize';
@@ -368,6 +380,58 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)',
     expect(g().fichesDesPnj.filter((f) => f.fiche.summon).map((f) => [f.fiche.wounds.current, f.fiche.summon!.expiresAtTime])).toEqual([[7, jusqua]]);
   });
 
+  it('sans durée, celle qu’un Sort a fait naître reste en scène ; celle que rien ne tient au-delà du combat s’en va (VDM 02 l.428 ; EDOC 13 l.431)', () => {
+    enExploration();
+    g().lancerLeCombat('enc');
+    applySummon(g, banc.setState, lu('lanceur'), { creature: { id: CREATURE }, count: 1 }, { spellId: HEURE.id, label: 'sans durée' });
+    applySummon(g, banc.setState, lu('lanceur'), { creature: { id: CREATURE }, count: 1 }, { label: 'sans Sort' });
+    const [duSort] = invoques();
+    finir();
+    expect(posees().map((e) => e.id)).toEqual([duSort.id]);
+    expect(g().fichesDesPnj.filter((f) => f.fiche.summon).map((f) => f.fiche.summon!.expiresAtTime)).toEqual([undefined]);
+  });
+
+  describe('le groupe change de scène', () => {
+    const ailleurs = () => ({ ...emptyScene('ailleurs', 24, 16), entities: [{ id: 'arrivee', kind: 'heroStart', pos: { x: 9, y: 9 } }] });
+    const partir = (id: string): void => { g().quitterLaScene(id); draineCascade(g, 20); };
+    const ouvrirLaCampagne = (): void => {
+      enExploration();
+      const { party, scene } = g();
+      g().chargerLeProjet({ scenes: [{ ...scene!, entities: [...scene!.entities, { id: 'depart', kind: 'heroStart', pos: { x: 5, y: 5 } }] } as never, ailleurs() as never], entryId: scene!.id, projet: null });
+      banc.setState({ party });
+    };
+
+    it('celle du camp du lanceur le suit, à côté de lui, quitte l’ancienne scène et le suit au retour', () => {
+      ouvrirLaCampagne();
+      const depart = g().scene!.id;
+      lancerEnScene(HEURE, { count: 2 });
+      const ids = posees().map((e) => e.id);
+      partir('ailleurs');
+      expect([g().scene!.id, posees().map((e) => e.id)]).toEqual(['ailleurs', ids]);
+      expect(posees().map((e) => chebyshev(e.pos, g().partyPos))).toEqual([1, 1]);
+      expect(new Set(posees().map((e) => `${e.pos.x},${e.pos.y}`)).size).toBe(2);
+      const texte = sauverLeBanc(banc);
+      chargerSurLeBanc(banc, texte);
+      banc.setState({ catalogue: CAT });
+      partir(depart);
+      expect([g().scene!.id, posees().map((e) => e.id)]).toEqual([depart, ids]);
+      expect(g().fichesDesPnj.filter((f) => f.fiche.summon).map((f) => f.fiche.id)).toEqual(ids);
+    });
+
+    it('celle d’un cercle et celle du camp adverse restent où elles sont (RM 48 l.435)', () => {
+      ouvrirLaCampagne();
+      lancerEnScene(HEURE, { camp: 'adverse' });
+      lancerEnScene(HEURE, { cercle: { diametre: 4, sursis: 1 } });
+      const depart = g().scene!.id;
+      const restent = posees().map((e) => e.id);
+      partir('ailleurs');
+      expect(posees()).toEqual([]);
+      partir(depart);
+      expect(posees().map((e) => e.id)).toEqual(restent);
+      expect(restent).toHaveLength(2);
+    });
+  });
+
   it('morte, hors de combat ou tenant sa proie, elle ne reste pas', () => {
     enExploration();
     g().lancerLeCombat('enc');
@@ -424,6 +488,11 @@ describe('les capacités de la créature (VDM 09 l.434)', () => {
     cible.traits = [{ id: 'hors-d-atteinte-du-banc' }] as never;
     expect(vu()).toEqual([0, 0, 'cible-invalide', false]);
     expect(castTargetBlock(g, heros, offensif, cible)?.refus).toEqual({ motif: 'cibleInattaquable', qui: nomDe(cible), sort: { id: offensif.id } });
+    cible.traits = [];
+    applyOps(cible, [{ op: 'tempsSuspendu' }], { idNeuf: g().forgerUnId, auteurId: null, catalogue: CAT, defaultDurationRounds: 2 });
+    expect(combatantClickActs(g, cible), 'le clic passe, pour que le refus se dise').toBe(true);
+    expect(ATTACK_MODE.affordance(g, heros, cible)).toEqual({ kind: 'invalid', reason: 'cibleInattaquable' });
+    expect(refusDeLApercu(previewAttack(g, heros, cible), cible), 'le refus dit sa raison, non la Ligne de Vue').toEqual({ motif: 'cibleInattaquable', qui: nomDe(cible) });
     expect(ciblesDuBalayage({ ...g(), pendingCleave: { attackerId: 'lanceur', hitIds: [], count: 0 } } as never)).toEqual([]);
   });
 });

@@ -39,6 +39,9 @@ function montantSigne(op: { amount: Formula; perSL?: { amount: number } }, cat: 
 /** L'issue que donne `o` sert-elle son porteur : une réussite plus haute, l'échec empirât-il avec elle. DSLF 019 l.53 */
 const issueFavorable = (o: Extract<GameOp, { op: 'issueDuTest' }>): boolean => o.plancher !== undefined || o.reussite !== undefined;
 
+/** Une op `augmentWeapon` ôte-t-elle à l'arme ses Atouts, ou aggrave-t-elle ses Défauts ? VDM 05 l.326, l.411 */
+const degradeLArme = (o: Extract<GameOp, { op: 'augmentWeapon' }>): boolean => o.removeType === 'atout' || o.empirerLesDefauts === true;
+
 /** Une op est-elle de DÉGÂTS directs ? */
 export function opIsDamage(op: GameOp): boolean {
   return op.op === 'wounds' || op.op === 'reduceToZero' || op.op === 'banish';
@@ -52,7 +55,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'dissiperLesMalefices': return op.portee === undefined;
     case 'heal': case 'healCaster': case 'cureCriticalWound': case 'cureDisease': case 'remedeDeMaladie': case 'abregerLaFracture':
     case 'reduceDiseaseDays': case 'suppressSymptom': case 'suspendreLObjet': case 'gesteOffert': case 'fermerLeGesteOffert': case 'deplacerLaZone': case 'preventInfection': case 'convalescenceAbregee': case 'guerisonDuJour': case 'aideMedicale': case 'nourrir': case 'removeCondition': case 'endPsych':
-    case 'grantTalent': case 'grantTrait': case 'augmentWeapon': case 'grantWeapon':
+    case 'grantTalent': case 'grantTrait': case 'grantWeapon':
     case 'grantNaturalWeapon': case 'gainAdvantage': case 'topUpAdvantage': case 'gainFocus':
     case 'freeReroll': case 'reserveDeChance': case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
     case 'noBreath': case 'noHunger': case 'subsisterAvecPeu': case 'competenceALaPlace': case 'nourriParLeFourrage': case 'nourrirLesSiens': case 'weatherWard': case 'assiseFerme': case 'deathWard': case 'ranimer': case 'retirerLIvresse': case 'consacrerLeCorps': case 'conditionWard': case 'castWard': case 'arrowWard':
@@ -62,6 +65,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'grantCareerSkill': case 'grantCareerTalent': case 'fuiteSansRiposte': case 'reportDesBlessures': case 'disponibiliteAuTroc': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'blessuresContreDR': case 'statutAuxTests': case 'statutDouble': case 'disponibilite': case 'reussiteDOffice': case 'ouvrirDesTalents': case 'remiseEnPx': case 'premierCoupAmorti': case 'issueDeSeance':
       return true;
     case 'issueDuTest': return issueFavorable(op);
+    case 'augmentWeapon': return !degradeLArme(op);
     case 'tantQue': return op.passive.length > 0 && op.passive.every((o) => opIsBeneficial(o, cat));
     case 'poserDesQualites': return op.auChoix === 'atout' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');
     case 'castingNumberMod': return (op.modificateur.delta ?? 0) < 0 || (op.modificateur.divide ?? 1) > 1;
@@ -96,7 +100,7 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'kill': case 'sansDefense':
     case 'suffocate': case 'exposeDisease': case 'contractDisease':
     case 'blessureCritique': case 'fracturer': case 'damageArmour': case 'damageWornGear': case 'objetPerdu': case 'deityBan': case 'prayerForAction': case 'push':
-    case 'auCavalier': case 'retirerDuJeu': case 'critiqueFatal': case 'soulever': case 'interruptFocus':
+    case 'fall': case 'auCavalier': case 'retirerDuJeu': case 'critiqueFatal': case 'soulever': case 'interruptFocus':
     case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'desarconner': case 'quitterLaRencontre': case 'armourPierce': case 'suppressTalents': case 'frappeEnDernier':
     case 'regainDeFortune': case 'fortuneCorruptrice': case 'oublierLeSort':
     case 'incantationImparfaite': case 'oups': case 'empriseDeLOccupant': case 'sortDeLOccupant':
@@ -107,6 +111,7 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');
     case 'severiteSubie': return op.amount > 0;
     case 'issueDuTest': return !issueFavorable(op);
+    case 'augmentWeapon': return degradeLArme(op);
     case 'vent': return op.force !== undefined;
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) < 0;
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) < 0;

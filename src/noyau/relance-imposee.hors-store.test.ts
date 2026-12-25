@@ -7,6 +7,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { makeRNG } from '../engine/dice';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
+import { reverseRoll } from '../engine/tests';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps, type GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
@@ -14,15 +15,17 @@ import { fixtureText } from '../i18n/fixtureText';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
-import { runCombatFlow } from './combat/triggeredTest';
+import { frozenOpposedBatchStep, rollFrozenOpposedAttacker, runCombatFlow } from './combat/triggeredTest';
+import { draineCascade } from './cascade.testkit';
 import { runFlow } from './combatEffects';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
-import { doAttack, maybeOpenDefense, startDisengage } from './combatFlow';
+import { applyAttackResult, doAttack, maybeOpenDefense, resolveAttack, startDisengage } from './combatFlow';
 import { modalOwnerOf } from './modalArbiter';
 import { testFlow } from './monde/flow';
 import { intentAllowedFor } from './netOwnership';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
-import { openBand } from './rollSeam';
+import { relanceDeLIA } from './rollFlowFactory';
+import { openBand, openSequence } from './rollSeam';
 import { fermeturesDuFlux } from './verbesOuverts';
 
 let banc: Banc;
@@ -34,14 +37,14 @@ const maudire = (id: string, lanceur: string): void => {
   applyOps(lu(id), [{ op: 'relanceImposee' } as GameOp], { idNeuf: idsDeTest, auteurId: lanceur, caster: lu(lanceur), catalogue: s().catalogue, label: 'sort de fixture', source: { kind: 'sort', id: 'alerte' }, sourceSpell: { spellId: 'alerte', casterId: lanceur }, defaultDurationRounds: 5 } as never);
 };
 
-const enCombat = (chance = 2): void => {
+const enCombat = (chance = 2, ennemis = 1): void => {
   banc = ouvrirLeBanc({ cadence: 'manuel' });
   const heros = (id: string, fortune: number) => ({ ...heroDuDuel(), id, label: id, fortune, wounds: { ...blessuresDeBase(200), current: 200 } }) as Combatant;
-  const [e] = combatReduit(banc, testScene(), [heros('h1', chance), heros('h2', 0)], 1).E;
-  Object.assign(lu(e.id), { id: 'e1', label: 'e1', fortune: 0, weapons: [MELEE], wounds: { ...blessuresDeBase(200), current: 200 } });
+  const ids = new Map(combatReduit(banc, testScene(), [heros('h1', chance), heros('h2', 0)], ennemis).E.map((e, i) => [e.id, `e${i + 1}`]));
+  for (const [id, neuf] of ids) Object.assign(lu(id), { id: neuf, label: neuf, fortune: 0, weapons: [MELEE], wounds: { ...blessuresDeBase(200), current: 200 } });
   Object.assign(lu('h2'), { pos: { x: 11, y: 10 } });
   const { battle } = s();
-  banc.setState({ battle: { ...battle!, order: battle!.order.map((id) => (id === e.id ? 'e1' : id)), bandes: {} } } as never);
+  banc.setState({ battle: { ...battle!, order: battle!.order.map((id) => ids.get(id) ?? id), bandes: {} } } as never);
 };
 const defense = () => fermeturesDuFlux(s(), 'defense').imposerLaRelance;
 const attaquer = (de: number): void => { des(de); maybeOpenDefense(banc.getState, banc.setState, lu('e1'), lu('h2'), MELEE); };
@@ -206,7 +209,95 @@ describe('le Test adverse sans fenêtre', () => {
   });
 });
 
+describe('les autres coups et l’opposition d’une bande', () => {
+  const ARC = { type: 'distance', uid: 'arc', label: 'Arc', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [], loaded: true } as never;
+  /** Le tirage de la victime parmi les engagés : le premier rang. */
+  const SEUL_ENGAGE = 0;
+  /** L’archer maudit e1 tire sur h2, que son allié e2 tient au contact : `de` ne manque que par le tir dans la mêlée. LDB 14 l.116 */
+  const tirer = (de: number): void => {
+    enCombat(2, 2);
+    Object.assign(lu('e1'), { pos: { x: 17, y: 10 }, weapons: [ARC], characteristics: { ...lu('e1').characteristics, 'capacite-de-tir': 60 }, skills: [] });
+    Object.assign(lu('e2'), { pos: { x: 12, y: 10 }, engagedWith: ['h2'] });
+    Object.assign(lu('h2'), { engagedWith: ['e2'], weapons: [] });
+    maudire('e1', 'h1');
+    des(de, SEUL_ENGAGE);
+    doAttack(banc.getState, banc.setState, lu('e1'), lu('h2'));
+  };
+  const cible = () => attaqueDuTir().target;
+  const attaqueDuTir = () => s().pendingDefense!.result!.attackerDetail!;
+
+  it('un tir dévié se montre sur sa victime ; relancé, il manque, touche celle qu’il visait, ou dévie de nouveau', () => {
+    tirer(1);
+    const seuil = cible();
+    const issue = (de: number) => {
+      tirer(seuil + 5);
+      expect([s().pendingDefense!.defenderId, s().pendingDefense!.result!.hit], 'dévié').toEqual(['e2', true]);
+      des(de, SEUL_ENGAGE);
+      s().jetImposerLaRelance('defense');
+      const pd = s().pendingDefense!;
+      return [pd.defenderId, pd.result!.hit, lu('h1').fortune, defense()];
+    };
+    expect([issue(97), issue(2), issue(seuil + 6)]).toEqual([['h2', false, 1, 'dejaRelance'], ['h2', true, 1, 'dejaRelance'], ['e2', true, 1, 'dejaRelance']]);
+    const avant = lu('e2').wounds.current;
+    s().jetValider('defense');
+    expect(s().pendingDefense ?? null).toBeNull();
+    expect(lu('e2').wounds.current).toBeLessThan(avant);
+  });
+
+  it('le jet figé d’une bande se relance d’une rangée, et toutes ses rangées se relisent (LDB 13 l.67)', () => {
+    enCombat();
+    maudire('e1', 'h1');
+    des(5);
+    const epreuve = { skill: { id: 'calme' as never }, difficulty: 'intermediaire', opposed: { attacker: 'force-mentale' }, stake: { key: { dataset: 'regles', id: 'adversaire-invisible' } } } as never;
+    const aT = rollFrozenOpposedAttacker(lu('e1'), { characteristic: 'force-mentale' }, 'intermediaire', () => false, s().catalogue);
+    const bande = frozenOpposedBatchStep([lu('h1'), lu('h2')], epreuve, { onSuccess: EMPTY_FLOW, onFail: EMPTY_FLOW }, EMPTY_FLOW, lu('e1'), aT, () => false, s().catalogue)!;
+    openSequence(banc.getState, banc.setState, { title: fixtureText('Bande'), purpose: 'combat', steps: [bande] });
+    const etape = () => s().pendingCascade!.participants[0];
+    const rangees = () => etape().participants!.map((r) => [r.result?.roll, r.result?.success]);
+    des(60, 60);
+    s().jetLancer('cascadeEnBande', 'h1');
+    s().jetLancer('cascadeEnBande', 'h2');
+    expect(rangees()).toEqual([[60, false], [60, false]]);
+    expect([modalOwnerOf(s()), fermeturesDuFlux(s(), 'cascadeEnBande', 'h2').imposerLaRelance]).toEqual(['*', null]);
+    des(99);
+    s().jetImposerLaRelance('cascadeEnBande', 'h2');
+    expect([etape().meta!.opposed!.aT.roll, rangees(), lu('h1').fortune]).toEqual([99, [[60, true], [60, true]], 1]);
+    expect(['h1', 'h2'].map((id) => fermeturesDuFlux(s(), 'cascadeEnBande', id).imposerLaRelance)).toEqual(['dejaRelance', 'dejaRelance']);
+    s().jetValider('cascade');
+    expect(s().pendingCascade ?? null).toBeNull();
+  });
+
+  it('la seconde frappe de deux armes se montre et se relance (LDB 10 l.773)', () => {
+    enCombat();
+    maudire('e1', 'h1');
+    lu('h2').aiControlled = true;
+    Object.assign(lu('e1'), { weapons: [{ ...MELEE, uid: 'm', hand: 'main' }, { ...MELEE, uid: 'o', hand: 'secondaire' }] });
+    des(5, 97);
+    const attaque = resolveAttack(banc.getState, lu('e1'), lu('h2'), lu('e1').weapons[0])!;
+    applyAttackResult(banc.getState, banc.setState, lu('e1'), lu('h2'), attaque.weapon, attaque.res, { suite: { dualMain: { offWeaponUid: 'o', par: 'machine' } } } as never);
+    draineCascade(banc.getState, 5);
+    const pd = s().pendingDefense!;
+    expect(pd.suite).toMatchObject({ mode: 'machine', coup: { secondeFrappe: true } });
+    expect(pd.atk.roll).toBe(reverseRoll(attaque.res.attackerRoll));
+    des(98);
+    s().jetImposerLaRelance('defense');
+    expect([s().pendingDefense!.atk.roll, s().pendingDefense!.atk.success, lu('h1').fortune]).toEqual([98, false, 1]);
+  });
+});
+
 describe('le lanceur que joue l’IA', () => {
+  it('ne dépense rien contre la réussite d’un des siens', () => {
+    const chance = (porteur: string) => {
+      enCombat(0, 2);
+      lu('e1').fortune = 2;
+      maudire(porteur, 'e1');
+      des(5, 95);
+      relanceDeLIA(banc.getState, banc.setState, { porteur, teste: { characteristic: 'force' } } as never);
+      return lu('e1').fortune;
+    };
+    expect([chance('h2'), chance('e2')]).toEqual([1, 2]);
+  });
+
   const tester = (chance: number, ...faces: number[]) => {
     enCombat(0);
     lu('e1').fortune = chance;

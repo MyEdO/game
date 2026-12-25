@@ -21,6 +21,7 @@ import {
   conditionSchema,
 } from '../../src/data/schemas/grammaire/mecanique.ts'
 import { effetsDeSortSchema } from '../../src/data/schemas/grammaire/sort.ts'
+import { effetDeclencheDeManoeuvreSchema } from '../../src/data/schemas/grammaire/mecanique.ts'
 import {
   estNomDAttaqueGratuite, estNomDAttaquesSubies, estNomDeMarqueurDeCombat, estNomDeZone, estNomDOpDesHerosVises, estNomDOpDifferee,
   estNomDOpDuGroupe, estNomDOpDuNavire,
@@ -243,8 +244,9 @@ function rendu() {
   if (!opRows.length) throw new Error(`${TOOL} — charges de GameOp introuvables dans ${MECA_SRC}`)
   const opRawCount = opRows.reduce((compte, r) => compte + r.fieldGroups.length, 0)
   const conditions = lireBranches(conditionSchema, 'kind')
-  // Les effets d'un sort : la seule famille qui admet chaque forme.
-  const flows = lireBranches(effetsDeSortSchema, 'kind')
+  // Les effets d'un sort et ceux d'une manœuvre : à eux deux, les familles qui admettent chaque forme.
+  const flowDeManoeuvre = enfantsDe(effetDeclencheDeManoeuvreSchema).find((e) => e.cle === 'flow')?.noeud
+  const flows = [...new Map([flowDeManoeuvre, effetsDeSortSchema].flatMap((s) => lireBranches(s, 'kind')).map((b) => [b.name, b])).values()]
   const ops = loadSource(OPS_SRC)
   const meca = loadSource(MECA_SRC)
 
