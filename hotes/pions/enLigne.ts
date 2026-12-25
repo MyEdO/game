@@ -2,22 +2,35 @@
  * LA PARTIE EN LIGNE D'UNE CAMPAGNE À BANDES (MyEdO/game#5325), chaque joueur sur son propre écran : le salon, la faction de
  * chacun, la fondation des bandes, la semaine et son attente. L'hôte ouvre le monde, seul à le tenir, quand chacun a sa
  * faction ; il joue sa bande dessus, envoie à chaque siège la partie de la sienne et résout le tour quand tous ont donné
- * leurs ordres. L'invité joue la partie qu'il reçoit, gardée au stockage de sa session, et la rend. Les écrans de la table
- * se lisent à une partie neutre, sans joueur : aucun ne sait rien de la bande d'un autre.
+ * leurs ordres ; une affaire ou une fenêtre du tour qui est à la bande d'un invité se joue chez lui. L'invité joue la partie
+ * qu'il reçoit, gardée au stockage de sa session, et la rend. Les écrans de la table se lisent à une partie neutre, sans
+ * joueur : aucun ne sait rien de la bande d'un autre. Au début de chaque semaine, chacun garde le monde, qu'il peut rouvrir
+ * en hôte un autre soir.
  */
 import { t } from '../../src/i18n';
-import { bandeAuMonde, coeurDuMonde, donnerLaBande, partieDeLaBande, refusDeRendre, siegesAttendus, type BandeDuMonde } from '../../src/hote/bandesEnLigne';
+import {
+  bandeAuMonde,
+  bandesReprises,
+  coeurDuMonde,
+  mondeDuParticipant,
+  donnerLaBande,
+  partieDeLaBande,
+  mondeAuRepos,
+  refusDeRendre,
+  siegesAttendus,
+  type BandeDuMonde,
+} from '../../src/hote/bandesEnLigne';
 import type { Jeu } from '../../src/hote/elements';
-import type { EtatDeLaTable, PartieEnvoyee, SorteDePartie } from '../../src/hote/coop/protocol';
+import type { EtatDeLaTable, MondeGarde, PartieEnvoyee, PartieRendue, SorteDePartie } from '../../src/hote/coop/protocol';
 import { creerLeSalon, type PortsDuSalon } from '../../src/hote/coop/salon';
-import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { refusDesResultats, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { lireUnGesteDuSalon, zonesDuSalon, type GesteDuSalon, type OuvertureDuSalon } from '../../src/hote/salon';
-import { relireLaPartie, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
+import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde, relireLaPartie, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import { factionsEnLigne, zonesDeLaTable, type TableVue } from '../../src/hote/table';
 import { enListe } from '../../src/lib/enListe';
 import { garanti } from '../../src/lib/garanti';
-import { ecrireLeTexte, lireDictionnaire } from '../../src/lib/stockage';
+import { ecrireLeTexte, lireDictionnaire, type Stockage } from '../../src/lib/stockage';
 import type { joueurDeCampagne, TableDeLaSession } from './joueurDeCampagne';
 import { dessinsDeLaPage, type installerLaPage } from './page';
 import { monterLaGestion } from './pageDeGestion';
@@ -27,10 +40,32 @@ export type ReseauDeLaPage = Omit<PortsDuSalon, 'abonner' | 'bandes'>;
 
 type Sauvegarde = PartieEnvoyee['save'];
 type Session = ReturnType<ReturnType<typeof joueurDeCampagne>['enLigne']>;
+
+/** L'emplacement de la campagne en ligne du jeu `jeu`, distinct de celui de la partie seule. */
+const enLigneDe = (jeu: JeuQuiRelitSesSauvegardes): JeuQuiRelitSesSauvegardes => ({ ...jeu, id: jeu.id + '-en-ligne' });
+/** La clé du participant que ce joueur est dans la campagne en ligne gardée, à la date de sa sauvegarde. */
+const cleDuParticipant = (jeu: JeuQuiRelitSesSauvegardes): string => `wfrp4.en-ligne.${jeu.id}.participant`;
+/** Garde le monde `monde` de la campagne en ligne du jeu `jeu`, à la place du précédent. */
+function garderLaCampagne(stockage: Stockage, jeu: JeuQuiRelitSesSauvegardes, { save, participant }: MondeGarde): void {
+  ecrireLaSauvegarde(stockage, enLigneDe(jeu), AUTO_SLOT, save);
+  ecrireLeTexte(stockage, cleDuParticipant(jeu), JSON.stringify({ date: save.savedAt, participant }));
+}
+/** Le monde de la dernière campagne en ligne du jeu `jeu`, que son joueur peut rouvrir en hôte, et ce que l'écran titre en
+ *  dit : ses joueurs, le sien d'abord, et sa semaine ; `null` : aucun. MyEdO/game#5325 */
+export function campagneAReprendre(stockage: Stockage, jeu: JeuQuiRelitSesSauvegardes): { monde: MondeGarde; noms: string; semaine: number } | null {
+  const save = lireLaSauvegarde(stockage, enLigneDe(jeu), AUTO_SLOT);
+  const { date, participant } = lireDictionnaire(stockage, cleDuParticipant(jeu)) ?? {};
+  if (!save || date !== save.savedAt || typeof participant !== 'number') return null;
+  const { joueurLocal, participantsDeCampagne, tourDeCampagne } = save.data;
+  const joueurs = [{ id: 0, nom: joueurLocal ?? t('coop.participant.local') }, ...participantsDeCampagne];
+  return { monde: { save, participant }, noms: enListe([...joueurs.filter((p) => p.id === participant), ...joueurs.filter((p) => p.id !== participant)].map((p) => p.nom)), semaine: garanti(tourDeCampagne, 'tourDeCampagne', 'tour de la campagne gardée').numero };
+}
+
 /** La partie en ligne de la campagne `campagne`, sous `salle`, l'élément de la page qui la montre ; `duGroupe` y ouvre la
- *  session de chaque joueur, sous une section que `nouvelleSection` ajoute. Rend l'écran titre par `retour`. */
-export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, decor, salle, nouvelleSection, retour }: {
-  campagne: PartieDeCampagne; jeu: JeuQuiRelitSesSauvegardes; duGroupe: ReturnType<typeof joueurDeCampagne>; reseau: ReseauDeLaPage;
+ *  session de chaque joueur, sous une section que `nouvelleSection` ajoute. L'hôte y rouvre le monde `reprise`, s'il en
+ *  reprend un. Rend l'écran titre par `retour`. */
+export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, decor, salle, nouvelleSection, reprise, retour }: {
+  campagne: PartieDeCampagne; reprise: MondeGarde | null; jeu: JeuQuiRelitSesSauvegardes; duGroupe: ReturnType<typeof joueurDeCampagne>; reseau: ReseauDeLaPage;
   poser: ReturnType<typeof installerLaPage>; graine: () => number; decor: readonly string[]; salle: HTMLElement; nouvelleSection: () => HTMLElement; retour: () => void;
 }): void {
   const neutre = campagne.ouvrir(graine(), undefined, []).partie;
@@ -53,7 +88,9 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
   let desabonner: (() => void) | null = null;
   // Ce que joue ce joueur : chez l'hôte, sa bande au monde ; chez un invité, la partie reçue, `rendue` une fois rendue.
   let monde: Session | null = null;
-  let sienne: { id: string; session: Session; rendue: Sauvegarde | null } | null = null;
+  // Un geste d'un invité est parti au monde, dont il attend la suite : aucun autre ne part.
+  let gesteParti = false;
+  let sienne: { id: string; sorte: SorteDePartie; session: Session; rendue: Omit<PartieRendue, 'id'> | null } | null = null;
   // Ce que l'hôte tient du monde : ses règles, ses bandes de joueurs par faction, celles que leur joueur dit prêtes, la
   // cité ouverte, les semaines où il a donné ses ordres et demandé la résolution, les parties trop grosses.
   let coeur = coeurDuMonde(neutre);
@@ -64,6 +101,12 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
   let ordonnee = 0;
   let resolue = 0;
   let enService = false;
+  // L'affaire ou la fenêtre du monde que joue un autre siège, partie chez lui ou non encore ; les participants d'une
+  // campagne reprise que l'hôte attend encore, ni revenus ni confiés ; le monde gardé cette semaine, et qui l'a reçu.
+  let chez: { siege: number; sorte: 'affaire' | 'jet'; envoyee: boolean } | null = null;
+  const attendusEncore = new Set<number>();
+  let mondeDeLaSemaine: { semaine: number; save: Sauvegarde } | null = null;
+  const gardiens = new Set<string>();
 
   const net = () => courante.etat().net;
   const semaineDuMonde = () => garanti(courante.etat().tourDeCampagne, 'tourDeCampagne', 'tour du monde').numero;
@@ -72,6 +115,7 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
   /** Ce que le monde attend du siège `siege`, qui tient la faction `faction`. */
   const attendu = (siege: number, faction: string): SorteDePartie | null => {
     if (!monde) return null;
+    if (chez?.siege === siege) return chez.sorte;
     if (!enCite) return pretes.has(faction) ? null : 'fondation';
     return (siege === 0 ? ordonnee !== semaineDuMonde() : siegesAttendus(courante).includes(siege)) ? 'semaine' : null;
   };
@@ -93,8 +137,9 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
       },
       attendu,
       dit: () => ({ coeur, moment: !monde ? 'factions' : enCite ? semaineDuMonde() : 'fondation' }),
-      envoyer: (siege) => partieDeLaBande(courante, bandeDuSiege(siege)),
-      rendre(siege, sorte, { save }) {
+      envoyer: (siege, sorte) => partieDeLaBande(courante, bandeDuSiege(siege), sorte),
+      rendre(siege, sorte, { save, issue }) {
+        if (sorte === 'affaire') return rendreLAffaire(save, issue);
         const refus = refusDeRendre(courante, save);
         if (refus !== null) return refus;
         tropGrosses.delete(siege);
@@ -119,9 +164,14 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
       },
       recevoirLaPartie,
       cloreLaPartie(id) {
-        if (sienne?.id === id) sienne.rendue = null;
-        rendre();
+        if (sienne?.id !== id) return;
+        sienne.rendue = null;
+        if (sienne.sorte !== 'jet') return rendre();
+        sienne.session.fermer();
+        sienne = null;
+        montrerLaTable();
       },
+      garderLeMonde: (recu) => garderLaCampagne(duGroupe.garde, jeu, recu),
     },
   });
 
@@ -133,10 +183,13 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
   const tableVue = (): TableVue => {
     const { places, coeur: regles, moment } = garanti(table, 'table', 'table du salon');
     const { mySeat, roomCode, hoteAbsent, connection, mode } = net();
+    // Un joueur que l'hôte attend encore n'a pas de siège : sa place porte l'opposé de son participant.
+    const aRevenir = [...bandes].flatMap(([faction, { participant }]): EtatDeLaTable['places'] =>
+      (attendusEncore.has(participant) ? [{ siege: -participant, nom: courante.etat().participantsDeCampagne.find((p) => p.id === participant)!.nom, faction, etat: 'absent' }] : []));
     return {
-      places: places.map((p) => (p.siege === mySeat && sienne?.rendue ? { ...p, etat: 'pret' } : p)), coeur: regles, moment, siege: mySeat, code: roomCode ?? '',
-      chezLui: monde !== null || sienne !== null,
-      aConfier: mode === 'hote' ? places.filter((p) => p.siege !== 0 && p.etat !== 'parti' && (p.etat === 'absent' || tropGrosses.has(p.siege))).map((p) => p.siege) : [],
+      places: [...places, ...aRevenir].map((p) => (p.siege === mySeat && sienne?.rendue ? { ...p, etat: 'pret' } : p)), coeur: regles, moment, siege: mySeat, code: roomCode ?? '',
+      chezLui: monde !== null ? chez?.sorte !== 'jet' : sienne !== null,
+      aConfier: mode === 'hote' ? [...places, ...aRevenir].filter((p) => p.siege !== 0 && p.etat !== 'parti' && (p.etat === 'absent' || tropGrosses.has(p.siege))).map((p) => p.siege) : [],
       lien: mode !== 'invite' ? null : hoteAbsent ? t('coop.invite.attente.hoteAbsent') : connection === 'reconnexion' ? t('coop.invite.attente.reconnexion') : null,
     };
   };
@@ -196,18 +249,33 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
     });
   };
 
+  /** Garde, au début de chaque semaine, le monde au repos (`mondeAuRepos`), et dit à chacun le garder à son tour. */
+  const garderLeMonde = (): void => {
+    if (!enCite || !monde || mondeDeLaSemaine?.semaine === semaineDuMonde() || !mondeAuRepos(courante)) return;
+    mondeDeLaSemaine = { semaine: semaineDuMonde(), save: campagne.sauver(monde.partie, new Date().toISOString()) };
+    gardiens.clear();
+    garderLaCampagne(duGroupe.garde, jeu, { save: mondeDeLaSemaine.save, participant: 0 });
+  };
   /** Rend à son participant chaque siège assis et lui envoie la partie que le monde attend de lui, puis redit la table ;
    *  une partie que le monde refuse se redemande au geste suivant. */
   const servir = (): void => {
     if (!monde || enService || !table) return;
     enService = true;
     try {
+      garderLeMonde();
       for (const { siege, faction, etat } of table.places) {
         const bande = faction === undefined ? undefined : bandes.get(faction);
         if (siege === 0 || etat === 'absent' || etat === 'parti' || !bande || !bandeAuMonde(courante, bande)) continue;
         if (net().participantParSiege[siege] !== bande.participant) courante.envoyer({ type: 'affecterLeParticipantAuSiege', args: [bande.participant, siege] });
+        attendusEncore.delete(bande.participant);
+        const cle = `${siege}/${bande.participant}`;
+        if (mondeDeLaSemaine && !gardiens.has(cle)) {
+          gardiens.add(cle);
+          salon.donnerLeMonde(siege, { save: mondeDeLaSemaine.save, participant: bande.participant });
+        }
         const sorte = attendu(siege, faction!);
-        if (sorte) salon.envoyerLaPartie(siege, sorte);
+        if (chez?.siege === siege) chez.envoyee ||= salon.envoyerLaPartie(siege, chez.sorte) === null;
+        else if (sorte) salon.envoyerLaPartie(siege, sorte);
       }
       salon.direLaTable();
     } finally {
@@ -217,9 +285,10 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
   /** Sert les sièges, puis résout le tour quand chacun a donné ses ordres. */
   const suivreLeMonde = (): void => {
     if (!monde || enService) return;
+    if (chez && net().participantParSiege[chez.siege] === undefined) return suivre();
     servir();
     const semaine = semaineDuMonde();
-    if (enCite && ordonnee === semaine && resolue !== semaine && !siegesAttendus(courante).length) {
+    if (enCite && ordonnee === semaine && resolue !== semaine && !siegesAttendus(courante).length && !attendusEncore.size) {
       resolue = semaine;
       montrerLaSession();
       monde.resoudre();
@@ -229,7 +298,7 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
 
   /** La table vue de la session de l'hôte. */
   const tableDeLHote: TableDeLaSession = {
-    semaine: false,
+    sorte: null,
     montrer: montrerLaTable,
     fondee() {
       pretes.add(factionDuSiege(0));
@@ -243,6 +312,61 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
       suivreLeMonde();
     },
     jouee: servir,
+    ailleurs(siege, sorte) {
+      chez = { siege, sorte, envoyee: false };
+      servir();
+      montrerLaTable();
+    },
+  };
+  /** Reprend le tour que l'affaire ou la fenêtre d'un autre siège retenait, après le coup `coup` qu'il y a joué. */
+  const suivre = (coup?: CoupJoue): void => {
+    if (!monde || !chez) return;
+    const { siege } = chez;
+    chez = null;
+    montrerLaSession();
+    monde.poursuivre(coup);
+    const suite = chez as { siege: number; sorte: SorteDePartie } | null;
+    if (suite?.siege !== siege || suite.sorte !== 'jet') salon.cloreLaFenetre(siege);
+    servir();
+  };
+  /** Rend au monde l'affaire `save` d'un invité, sur l'`issue` de sa rencontre, puis reprend le tour ; ou dit le refus. */
+  const rendreLAffaire = (save: Sauvegarde, issue: PartieRendue['issue']): string | null => {
+    const lue = relireLaPartie(save, jeu);
+    if (!lue) return t('refus.partieIllisible');
+    try {
+      const coup = garanti(monde, 'monde', 'monde de l’hôte').rendreLAffaire(lue, issue);
+      queueMicrotask(() => suivre(coup));
+      return null;
+    } catch (e) {
+      return e instanceof Error ? e.message : String(e);
+    }
+  };
+  /** Joue au monde le geste d'un invité dans la fenêtre qu'il tient, puis reprend le tour ; ou dit le refus. */
+  const jouerAuSiege = (action: string, args: unknown[], siege: number): string | void => {
+    if (!monde || chez?.siege !== siege) return;
+    const coup = monde.auSiege(siege, action, args);
+    const refus = refusDesResultats(monde.partie, coup.resultats);
+    if (refus !== null) return refus;
+    queueMicrotask(() => suivre(coup));
+  };
+  /** Rouvre en hôte le monde `reprise`, ce joueur au participant local (`mondeOuvertPar`), chaque autre joueur attendu à sa
+   *  bande. */
+  const rouvrirLeMonde = ({ save, participant }: MondeGarde): void => {
+    const reseauDuSalon = net();
+    const session = duGroupe.enLigne(nouvelleSection(), { reprise: mondeDuParticipant(campagne, save, participant) }, tableDeLHote);
+    const { partie } = session.partie;
+    partie.etat().poserLeReseau(reseauDuSalon);
+    coeur = coeurDuMonde(partie);
+    enCite = true;
+    monde = session;
+    suivreLeReseau(partie);
+    for (const [faction, bande] of bandesReprises(partie)) {
+      bandes.set(faction, bande);
+      if (bande.participant === 0) salon.choisirLaFaction(faction);
+      else attendusEncore.add(bande.participant);
+    }
+    montrerLaTable();
+    suivreLeMonde();
   };
   /** Ouvre le monde, chaque bande des factions choisies à son joueur, la sienne à l'hôte. */
   const ouvrirLeMonde = (): void => {
@@ -261,8 +385,9 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
   /** INVITÉ : ouvre la partie reçue, à la copie gardée si c'est la même ; celle déjà ouverte se poursuit, ou se rend de
    *  nouveau si l'hôte ne l'a pas reçue. */
   function recevoirLaPartie({ id, sorte, save }: PartieEnvoyee): void {
+    gesteParti = false;
     if (sienne?.id === id) {
-      if (sienne.rendue) salon.rendreLaPartie({ id, save: sienne.rendue });
+      if (sienne.rendue) salon.rendreLaPartie({ id, ...sienne.rendue });
       return;
     }
     const copie = garde.id === id && garde.save ? relireLaPartie(garde.save, jeu) : null;
@@ -273,21 +398,33 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
     }
     sienne?.session.fermer();
     sienne = null;
-    const rendreLaMienne = (): void => {
+    const rendreLaMienne = (o?: PartieDeLHote, issue?: PartieRendue['issue']): void => {
       const { session } = garanti(sienne, 'sienne', 'partie de l’invité');
-      const jouee = campagne.sauver(session.partie, new Date().toISOString());
-      sienne = { id, session, rendue: jouee };
+      const rendue = { save: campagne.sauver(o ?? session.partie, new Date().toISOString()), issue };
+      o?.partie.fermer();
+      sienne = { id, sorte, session, rendue };
       montrerLaTable();
-      salon.rendreLaPartie({ id, save: jouee });
+      salon.rendreLaPartie({ id, ...rendue });
     };
     const session = duGroupe.enLigne(nouvelleSection(), { reprise }, {
-      semaine: sorte === 'semaine',
+      sorte,
       montrer: montrerLaTable,
-      fondee: rendreLaMienne,
-      ordonnee: rendreLaMienne,
+      fondee: () => rendreLaMienne(),
+      ordonnee: () => rendreLaMienne(),
+      rendue: rendreLaMienne,
       jouee: (o: PartieDeLHote) => garder({ id, save: campagne.sauver(o, new Date().toISOString()) }),
     });
-    sienne = { id, session, rendue: null };
+    if (sorte === 'jet') {
+      // Le reflet du monde : rien ne s'y joue tout seul, ses gestes partent à l'hôte.
+      const { etat } = session.partie.partie;
+      etat().poserLeReseau({ ...etat().net, mode: 'invite' });
+      etat().transmettreLesIntentions((action, args) => {
+        if (gesteParti) return;
+        gesteParti = true;
+        salon.jouerAuMonde(action, args);
+      });
+    }
+    sienne = { id, sorte, session, rendue: null };
     montrerLaSession();
   }
 
@@ -297,7 +434,9 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
     desabonner = null;
     salon.quitter(courante.etat);
     (monde ?? sienne?.session)?.fermer();
-    [monde, sienne, table, courante, avis, enCite, ordonnee, resolue, coeur, regardee] = [null, null, null, neutre, null, false, 0, 0, coeurDuMonde(neutre), undefined];
+    [monde, sienne, table, courante, avis, enCite, ordonnee, resolue, coeur, regardee, chez, mondeDeLaSemaine] = [null, null, null, neutre, null, false, 0, 0, coeurDuMonde(neutre), undefined, null, null];
+    attendusEncore.clear();
+    gardiens.clear();
     bandes.clear();
     pretes.clear();
     tropGrosses.clear();
@@ -330,15 +469,21 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
     suivreLeReseau(neutre);
     rendre();
     const get = () => courante.etat();
-    void (geste.sorte === 'heberger' ? salon.heberger(get, () => {}, geste.nom, aviser)
+    void (geste.sorte === 'heberger' ? salon.heberger(get, jouerAuSiege, geste.nom, aviser)
       : salon.rejoindre(get, () => {}, geste.code, geste.nom, aviser, (texte) => {
-        if (!sienne?.rendue) return aviser(texte);
+        if (!sienne || (!sienne.rendue && sienne.sorte !== 'jet')) return aviser(texte);
+        gesteParti = false;
         sienne.rendue = null;
+        // Une affaire refusée se rejoue du début, au geste du joueur (`reprendre`) : son refus se lit à la table.
+        if (sienne.sorte === 'affaire') return aviser(texte);
         montrerLaSession(null, texte);
       })).then((issue) => {
       if (ouverture !== enCours) return;
       if (issue !== null) ouverture = { echec: issue };
-      else garder({ code: net().roomCode ?? '' });
+      else {
+        garder({ code: net().roomCode ?? '' });
+        if (reprise && geste.sorte === 'heberger') return rouvrirLeMonde(reprise);
+      }
       rendre();
     });
   };
@@ -347,7 +492,10 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
     switch (geste) {
       case 'factions': ecran = 'factions'; return rendre();
       case 'fonder': return ouvrirLeMonde();
-      case 'reprendre': return montrerLaSession();
+      case 'reprendre':
+        montrerLaSession();
+        if (sienne?.sorte === 'affaire') sienne.session.poursuivre();
+        return;
       case 'retoucher':
         if (!monde) return void salon.choisirLaFaction(factionDuSiege(net().mySeat));
         pretes.delete(factionDuSiege(0));
@@ -359,6 +507,7 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
         return garanti(monde, 'monde', 'monde de l’hôte').entrer();
       case 'carte': case 'bande': return montrerLaSession(geste);
       case 'confier':
+        if (attendusEncore.delete(-siege!)) return suivreLeMonde();
         tropGrosses.delete(garanti(siege, 'siege', 'siège confié'));
         return salon.fermerLeSiege(siege!);
     }

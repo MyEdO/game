@@ -74,15 +74,18 @@ function objectifsPortes(s: Jeu, changer: (porteur: Objective['porteur']) => Obj
   return { objectives: s.objectives.map(porte), objectifsSoldes: s.objectifsSoldes.map(porte), etapesFranchies: s.etapesFranchies.map(porte), ambitionsPrises: s.ambitionsPrises.map(porte), placesDAmbition: s.placesDAmbition.map(porte) };
 }
 
-/** `s`, le groupe engagé rentré à la réserve de sa compagnie, qui reprend les drapeaux, la mémoire
+/** `s`, le groupe engagé rentré en tête de la réserve de sa compagnie, qui reprend les drapeaux, la mémoire
  *  (`Compagnie.memoire`) et les objectifs de la partie. PUR. */
 function groupeRentre(s: Jeu): Jeu {
   const sortante = s.compagnieDuGroupe;
   const { net, party, compagnies } = patchDeLaMiseEnReserve(s, s.party.map((h) => h.id));
+  const engages = new Set(s.party.map((h) => h.id));
   return {
     ...s, net, party,
     ...objectifsPortes(s, (porteur) => porteur ?? { compagnie: sortante }),
-    compagnies: avecLaCompagnie(compagnies, sortante, (c) => ({ ...c, flags: s.flags, memoire: memoireDuGroupe(s) })),
+    compagnies: avecLaCompagnie(compagnies, sortante, (c) => ({
+      ...c, reserve: [...c.reserve.filter((m) => engages.has(m.heros.id)), ...c.reserve.filter((m) => !engages.has(m.heros.id))], flags: s.flags, memoire: memoireDuGroupe(s),
+    })),
   };
 }
 

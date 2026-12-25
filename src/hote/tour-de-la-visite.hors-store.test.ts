@@ -4,11 +4,14 @@
  * la rend sans issue. Carte et scènes CONSTRUITES, banc de l'expédition (`bancDeLExpedition.testkit.ts`).
  */
 import { describe, expect, it } from 'vitest';
-import { COMPTOIR, RANGEES, RUINES, carteAuSite } from '../noyau/sites.testkit';
-import { defricheurs, jeuAccompagne, lancer, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
+import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from '../noyau/sites.testkit';
+import { defricheurs, jeuAccompagne, lancer, objets, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
 import { flowFromEffects } from '../noyau';
 import { draineCascade } from '../noyau/cascade.testkit';
 import { snapshotSave } from '../noyau/persistance/save';
+import { effectifDeLaCompagnie } from '../noyau/compagnies';
+import { initialNet } from '../noyau/etat';
+import { partieDeLaBande } from './bandesEnLigne';
 import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
 import { rouvrirLaSauvegarde } from './partie';
 import type { PartieDeCampagne } from './partieDeCampagne';
@@ -52,7 +55,7 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
       joueur.tourSuivant(null);
       draineCascade(etat);
       const visite = joueur.affaire(null);
-      if (!visite || 'sansJoueur' in visite || visite.visite === null) throw new Error('la visite des employeurs du groupe s’ouvre à l’écran');
+      if (!visite || 'siege' in visite || 'sansJoueur' in visite || visite.visite === null) throw new Error('la visite des employeurs du groupe s’ouvre à l’écran');
       const derivee = visite.derivee.partie.etat;
       expect([visite.visite, derivee().compagnieDuGroupe, derivee().battle]).toEqual([RUINES, c, null]);
       derivee().entrerAuSite();
@@ -61,6 +64,42 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
       expect([etat().tourDeCampagne!.rencontres, joueur.affaire(null)]).toEqual([[], null]);
     } finally {
       joueur.o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('la visite où marche le héros d’un autre joueur se fouille chez lui, et son butin revient au monde (MyEdO/game#6359)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    const c = defricheurs(o);
+    const save = snapshotSave(o.partie.etat(), '2026-12-22T00:00:00.000Z');
+    o.partie.fermer();
+    const campagne = { contenu: JEU, recharger: (x) => rouvrirLaSauvegarde(x, JEU, () => {}) } satisfies Partial<PartieDeCampagne> as Partial<PartieDeCampagne> as PartieDeCampagne;
+    const hote = ouvrirLaPartieJoueur(campagne, { depart: COMPTOIR, reprise: save });
+    const etat = () => hote.o.partie.etat();
+    try {
+      etat().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Marc', 1: 'Anna' }, presence: { 1: 'present' }, ownership: { r1: 1 } });
+      hote.tourSuivant(null);
+      draineCascade(etat);
+      expect(hote.affaire(null)).toEqual({ siege: 1 });
+      const chez = ouvrirLaPartieJoueur(campagne, { depart: COMPTOIR, reprise: JSON.parse(JSON.stringify(partieDeLaBande(hote.o.partie, { compagnie: etat().compagnieDuGroupe, participant: 1 }, 'affaire'))) as typeof save });
+      try {
+        const visite = chez.affaire(null);
+        if (!visite || 'siege' in visite || 'sansJoueur' in visite || visite.visite === null) throw new Error('la visite s’ouvre à l’écran d’Anna');
+        const derivee = visite.derivee.partie.etat;
+        expect([visite.visite, derivee().compagnieDuGroupe]).toEqual([RUINES, c]);
+        derivee().entrerAuSite();
+        derivee().fouillerLeSite('r1' as never, FOUILLES.sansTest as never);
+        draineCascade(derivee);
+        derivee().quitterLeSite();
+        const sacs = effectifDeLaCompagnie(derivee(), c).map((h) => [h.id, objets(h)]);
+        expect(sacs.flatMap(([, sac]) => sac), 'prémisse : un butin').toContain(OBJETS.or);
+        hote.rendreLAffaire(JSON.parse(JSON.stringify(snapshotSave(derivee(), '2026-12-22T00:00:00.000Z'))) as typeof save, undefined, null);
+        visite.derivee.partie.fermer();
+        expect([effectifDeLaCompagnie(etat(), c).map((h) => [h.id, objets(h)]), etat().tourDeCampagne!.rencontres]).toEqual([sacs, []]);
+      } finally {
+        chez.o.partie.fermer();
+      }
+    } finally {
+      hote.o.partie.fermer();
     }
   }, 120_000);
 

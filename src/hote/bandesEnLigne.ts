@@ -1,8 +1,22 @@
 /** LES BANDES DES JOUEURS AU MONDE D'UNE PARTIE EN LIGNE (MyEdO/game#5325) : celle de chaque faction, à son siège, la partie
  *  que le monde lui envoie et celle qu'il en reçoit, la semaine qu'il attend encore, les refus en texte. */
-import { coeurDeLaPartie, compagnieParId, humanizeRefus, siegesEnAttente, type Coeur, type SaveGame } from '../noyau/index';
+import {
+  bandesDesJoueurs,
+  coeurDeLaPartie,
+  compagnieParId,
+  fenetreDeLaBande,
+  humanizeRefus,
+  mondeOuvertPar,
+  partieDeLAffaire,
+  siegesEnAttente,
+  type Coeur,
+  type SaveGame,
+} from '../noyau/index';
+import type { SorteDePartie } from './coop/protocol';
 import { garanti } from '../lib/garanti';
 import type { PartieAuGroupe } from './partie';
+import type { PartieDeCampagne } from './partieDeCampagne';
+import { sauvegardable } from './sauvegardes';
 
 type Monde = PartieAuGroupe['partie'];
 
@@ -22,8 +36,31 @@ export const coeurDuMonde = (monde: Monde): Coeur => coeurDeLaPartie(monde.etat(
 /** La bande `bande` est-elle encore au monde ? */
 export const bandeAuMonde = (monde: Monde, bande: BandeDuMonde): boolean => compagnieParId(monde.etat(), bande.compagnie) !== undefined;
 
-/** La partie de la bande `bande`, ou le refus du monde. */
-export function partieDeLaBande(monde: Monde, bande: BandeDuMonde): SaveGame | { refus: string } {
+/** Les bandes des joueurs d'un monde repris, par faction. */
+export const bandesReprises = (monde: Monde): Map<string, BandeDuMonde> => new Map(bandesDesJoueurs(monde.etat())
+  .flatMap(({ compagnie, participant }) => { const { faction } = compagnieParId(monde.etat(), compagnie)!; return faction === undefined ? [] : [[faction, { compagnie, participant }]]; }));
+
+/** Le monde au repos, entre deux semaines : rien ne s'y joue, et il se sauve. */
+export function mondeAuRepos(monde: Monde): boolean {
+  const s = monde.etat();
+  return sauvegardable(s) && !s.pendingCascade && !s.suspendedCascades.length && !s.tourDeCampagne?.rencontres.length && !Object.keys(s.tourDeCampagne?.ordres ?? {}).length;
+}
+
+/** La sauvegarde `save` d'un monde de la campagne `campagne`, rouverte par son participant `participant` (`mondeOuvertPar`). */
+export function mondeDuParticipant(campagne: PartieDeCampagne, save: SaveGame, participant: number): SaveGame {
+  if (participant === 0) return save;
+  const { partie } = campagne.recharger(save);
+  try {
+    return mondeOuvertPar(partie.etat(), participant, save.savedAt);
+  } finally {
+    partie.fermer();
+  }
+}
+
+/** La partie `sorte` de la bande `bande`, ou le refus du monde. */
+export function partieDeLaBande(monde: Monde, bande: BandeDuMonde, sorte: SorteDePartie): SaveGame | { refus: string } {
+  if (sorte === 'affaire') return partieDeLAffaire(monde.etat(), bande.compagnie);
+  if (sorte === 'jet') return fenetreDeLaBande(monde.etat(), bande.compagnie);
   const r = monde.envoyerLaBande(bande.compagnie);
   return r.partie ?? { refus: humanizeRefus(garanti(r.refus, 'refus', 'bande non envoyée'), monde.etat().catalogue) };
 }

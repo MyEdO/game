@@ -20,7 +20,7 @@ import { bandesDesJoueurs } from '../../noyau/sieges';
 import { B, C, CONQUERANTS, D, E, ENTREES, JEU, LIEUX, carte, jouerLesOps, poserSous, sceneDu } from '../../noyau/tourDeCampagne.testkit';
 import { bibliothequeDeLHote, composerLeJeu, remplacerLaBibliotheque } from '../catalogue';
 import { ouvrirAuGroupe, ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe } from '../partie';
-import { parseMessage, serializeMessage, type NetMessage, type PartieEnvoyee, type PlaceDeLaTable, type SorteDePartie } from './protocol';
+import { parseMessage, serializeMessage, type MondeGarde, type NetMessage, type PartieEnvoyee, type PlaceDeLaTable, type SorteDePartie } from './protocol';
 import { compressionFactice, portsDuTest, relaisFactice, roomOuverte, stockageEnMap } from './relay.testkit';
 import { GRACE_MS, creerLeSalon, type PortsDuSalon, type RappelsDesBandes, type Salon } from './salon';
 
@@ -105,6 +105,7 @@ async function heberger(comprimer = compressionFactice.comprimer) {
       recevoirLaTable: ({ places }) => { table = places; },
       recevoirLaPartie: () => { throw new Error('l’hôte ne reçoit pas de partie'); },
       cloreLaPartie: () => { throw new Error('l’hôte ne rend pas de partie'); },
+      garderLeMonde: () => { throw new Error('l’hôte garde le sien'); },
     }),
     compression: { ...compressionFactice, comprimer },
   });
@@ -116,12 +117,13 @@ async function heberger(comprimer = compressionFactice.comprimer) {
   /** `nom` rejoint au siège `siege` : son salon et ce que l'hôte lui a dit. */
   const inviter = async (nom: string, siege: number) => {
     const neutre = tenue(ouvrirAuGroupe(ENTREES, JEU_A_BANDES, () => {}));
-    const dit = { parties: [] as PartieEnvoyee[], closes: [] as string[], refus: [] as string[], avis: [] as string[], table: [] as PlaceDeLaTable[], instantanes: 0 };
+    const dit = { parties: [] as PartieEnvoyee[], closes: [] as string[], refus: [] as string[], avis: [] as string[], table: [] as PlaceDeLaTable[], mondes: [] as MondeGarde[], instantanes: 0 };
     const sien: Salon = creerLeSalon(commun(relais.socketDuSiege(siege), () => () => {}, {
       ...HORS_MONDE,
       recevoirLaTable: ({ places }) => { dit.table = places; },
       recevoirLaPartie: (partie) => { dit.parties.push(partie); },
       cloreLaPartie: (id) => { dit.closes.push(id); },
+      garderLeMonde: (garde) => { dit.mondes.push(garde); },
     }));
     const jonction = sien.rejoindre(neutre.partie.etat, () => { dit.instantanes++; }, 'ABC234', nom, (texte) => { dit.avis.push(texte); }, (texte) => { dit.refus.push(texte); });
     relais.asseoir(siege, nom);
@@ -210,6 +212,49 @@ describe('une campagne à bandes en ligne', () => {
     anna.neutre.partie.etat().resoudreLeTour();
     await livrer();
     expect([intentions.mock.calls, anna.dit.refus]).toEqual([[], []]);
+  });
+
+  it('le siège à qui le monde donne sa fenêtre y joue ses gestes, la revoit après chacun, et la perd close ; elle ne se rend pas', async () => {
+    const { intentions, salon, joueurs: { anna, carl }, table } = await aTrois();
+    expect(salon.envoyerLaPartie(1, 'jet')).toBeNull();
+    await livrer();
+    const [{ id, save }] = anna.dit.parties;
+    expect([anna.dit.parties[0].sorte, etats(table())[1]]).toEqual(['jet', ['Anna', 'joue']]);
+    carl.salon.jouerAuMonde('resoudreLeTour', []);
+    anna.salon.jouerAuMonde('resoudreLeTour', []);
+    anna.salon.jouerAuMonde('affecterLaCompagnieAuSiege', ['x', 1]);
+    await livrer();
+    expect(intentions.mock.calls.map(([action, args, siege]) => [action, args, siege])).toEqual([['resoudreLeTour', [], 1]]);
+
+    expect(salon.envoyerLaPartie(1, 'jet'), 'la fenêtre se redonne telle que le geste la laisse').toBeNull();
+    anna.salon.rendreLaPartie({ id, save });
+    await livrer();
+    expect([anna.dit.parties.length, anna.dit.refus]).toEqual([2, [t('refus.partieNonAttendue')]]);
+    expect(salon.envoyerLaPartie(1, 'semaine'), 'une autre partie attend qu’elle soit close').toBe(t('coop.table.partieEnCours', { nom: 'Anna' }));
+    salon.cloreLaFenetre(1);
+    salon.cloreLaFenetre(2);
+    anna.salon.jouerAuMonde('resoudreLeTour', []);
+    await livrer();
+    expect([anna.dit.closes, carl.dit.closes, intentions.mock.calls.length]).toEqual([[anna.dit.parties[1].id], [], 1]);
+  });
+
+  it('l’affaire d’un joueur parti est caduque : le monde ne la reçoit plus de lui', async () => {
+    const { salon, rendre, joueurs: { anna } } = await aTrois();
+    salon.envoyerLaPartie(1, 'affaire');
+    await livrer();
+    const [{ id, save }] = anna.dit.parties;
+    salon.fermerLeSiege(1);
+    anna.salon.rendreLaPartie({ id, save, issue: 'victoire' });
+    await livrer();
+    expect([rendre.mock.calls, anna.dit.closes]).toEqual([[], []]);
+  });
+
+  it('le monde se donne à garder à son joueur, à lui seul', async () => {
+    const { salon, o, joueurs: { anna, carl } } = await aTrois();
+    const garde: MondeGarde = { save: snapshotSave(o.partie.etat(), QUAND), participant: 1 };
+    salon.donnerLeMonde(1, garde);
+    await livrer();
+    expect([anna.dit.mondes, carl.dit.mondes]).toEqual([[JSON.parse(JSON.stringify(garde))], []]);
   });
 
   it('refuse un second rendu, et le rendu de la partie d’un autre', async () => {
@@ -394,7 +439,9 @@ describe('les messages de la table sur le fil', () => {
     { kind: 'choix', faction: 'f' },
     { kind: 'partie', id: 'R/1', sorte: 'affaire', save },
     { kind: 'rendue', id: 'R/1', save },
-    { kind: 'rendue', id: 'R/1', save, issue: 'impasse' },
+    { kind: 'rendue', id: 'R/1', save, issue: 'fuite' },
+    { kind: 'partie', id: 'R/1', sorte: 'jet', save },
+    { kind: 'monde', save, participant: 2 },
     { kind: 'partie-close', id: 'R/1' },
     { kind: 'table', coeur: '4e', moment: 'factions', places: [{ siege: 0, nom: 'Marc', etat: 'choisit' }, { siege: 1, nom: 'Anna', faction: 'f', etat: 'absent' }] },
     { kind: 'table', coeur: '5e', moment: 6, places: [] },
@@ -403,7 +450,8 @@ describe('les messages de la table sur le fil', () => {
   it.each([
     { kind: 'choix' }, { kind: 'choix', faction: 1 },
     { kind: 'partie', id: 'R/1', sorte: 'bataille', save }, { kind: 'partie', id: 1, sorte: 'semaine', save }, { kind: 'partie', id: 'R/1', sorte: 'semaine', save: 'x' },
-    { kind: 'rendue', id: 'R/1' }, { kind: 'rendue', save }, { kind: 'rendue', id: 'R/1', save, issue: 'nulle' },
+    { kind: 'rendue', id: 'R/1' }, { kind: 'rendue', save }, { kind: 'rendue', id: 'R/1', save, issue: 'nulle' }, { kind: 'rendue', id: 'R/1', save, issue: 'impasse' },
+    { kind: 'monde', save }, { kind: 'monde', participant: 1 }, { kind: 'monde', save, participant: '1' },
     { kind: 'partie-close' },
     { kind: 'table', coeur: '5e', moment: 1 }, { kind: 'table', moment: 1, places: [] }, { kind: 'table', coeur: '6e', moment: 1, places: [] }, { kind: 'table', coeur: '5e', moment: '6', places: [] }, { kind: 'table', coeur: '5e', moment: 1, places: [null] }, { kind: 'table', coeur: '5e', moment: 1, places: [{ siege: 0, nom: 'Marc', etat: 'dort' }] },
     { kind: 'table', coeur: '5e', moment: 1, places: [{ siege: '0', nom: 'Marc', etat: 'pret' }] }, { kind: 'table', coeur: '5e', moment: 1, places: [{ siege: 0, nom: 'Marc', etat: 'pret', faction: 3 }] },

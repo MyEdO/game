@@ -1429,12 +1429,19 @@ function renvoyerLesCandidats(get: Get, set: Set): void {
   set((s: Jeu) => ({ compagnies: s.compagnies.filter((c) => !c.candidats) }));
 }
 
+/** Le profil que l'IA prête, le temps d'un ordre, à la bande `c` d'un joueur absent de la table (`net.roomCode`,
+ *  `estTenueParUnSiege`) : celui de la compagnie de départ de sa faction (`departsDe`) ; `undefined` : elle ne se prête pas.
+ *  PUR. Valeur maison MyEdO/game#5325 */
+const profilPrete = (s: Jeu, c: Compagnie): IdDeProfil | undefined =>
+  (s.net.roomCode === null || c.pilotage || c.participant === undefined || c.candidats || estTenueParUnSiege(s, c.id) ? undefined
+    : departsDe(garanti(s.worldMap, 'worldMap', 'carte du tour')).find((d) => d.compagnie.faction.id === c.faction)?.compagnie.profil);
+
 /** Étape 1 : chaque compagnie pilotée sans ordre que l'offre admet, celles dont le profil pèse `detrousser` après les autres, dont elles lisent la marche (`marchesAnnoncees`) : son motif (`ordreDeLIA`) devient le motif gardé de
  *  son pilotage (`Compagnie.pilotage.motif`), retiré sans motif, et elle donne son ordre par `jouerPourLIA` et le verbe
  *  `ordonner`, au siège du monde (`WORLD_STEP_OWNER`) ; son expédition non visitée dont le motif quitte le site
  *  (`Compagnie.pilotage.expedition`) est retirée, sans fait ; le grief qui l'a levée (`Compagnie.pilotage.grief`) reste.
  *  Une marche dans sa ville faite sur-le-champ (`traverserLaVille`), elle donne le suivant, tenir plutôt que revenir
- *  à un lieu quitté.
+ *  à un lieu quitté. La bande d'un joueur absent donne le sien sous un profil prêté (`profilPrete`), sans que rien ne s'en écrive à la compagnie.
  *  MyEdO/game#7024, MyEdO/game#7013, MyEdO/game#7014, MyEdO/game#6501, MyEdO/game#7224 */
 function donnerLesOrdresDeLIA(get: Get, set: Set): void {
   const { compagnies, profilsDeCompagnie } = get();
@@ -1450,11 +1457,13 @@ function donnerLesOrdresDeLIA(get: Get, set: Set): void {
 function donnerLOrdreDeLIA(get: Get, set: Set, id: IdDeCompagnie, quittes: IdDeLieu[]): boolean {
   const s = get();
   const compagnie = compagnieParId(s, id);
-  if (!compagnie?.pilotage || s.tourDeCampagne!.ordres[id]) return false;
-  const { ordre: voulu, motif } = ordreDeLIA(s, id);
+  if (!compagnie || s.tourDeCampagne!.ordres[id]) return false;
+  const prete = profilPrete(s, compagnie);
+  if (!compagnie.pilotage && !prete) return false;
+  const { ordre: voulu, motif } = ordreDeLIA(prete ? { ...s, compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, pilotage: { profil: prete, dernierTour: 0 } })) } : s, id);
   const ordre = voulu.verbe === 'deplacer' && quittes.includes(voulu.vers.lieu) ? TENIR : voulu;
   if (refusDOrdonner(s, id, ordre) !== null) return false;
-  set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => {
+  if (!prete) set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => {
     const { motif: _garde, expedition, ...pilotage } = c.pilotage!;
     const gardee = expedition && (expedition.visitee || motif?.cible.lieu === expedition.site) ? { expedition } : {};
     return { ...c, pilotage: { ...pilotage, ...gardee, ...(motif ? { motif } : {}) } };
@@ -2277,6 +2286,8 @@ function refusDeRendreLaRencontre(s: Jeu, rapport: RapportDeRencontre): RaisonDu
   const rencontre = s.tourDeCampagne!.rencontres[0];
   if (!rencontre) return { motif: 'sansRencontre' };
   if (rapport.numero !== s.tourDeCampagne!.numero || !memeEndroit(rapport, rencontre)) return { motif: 'autreRencontre' };
+  const ids = compagniesDe(rencontre);
+  if (rapport.bande && !ids.includes(rapport.bande.compagnieDuGroupe)) return { motif: 'autresCompagnies' };
   if ('visite' in rencontre) {
     if (!('site' in rapport) || rapport.site.lieu !== rencontre.lieu.lieu) return { motif: 'autreRencontre' };
     const vivants = effectifDeLaCompagnie(s, rencontre.visite).filter((h) => !h.dead).map((h) => h.id);
@@ -2284,7 +2295,6 @@ function refusDeRendreLaRencontre(s: Jeu, rapport: RapportDeRencontre): RaisonDu
     return rapport.possessions.every((p) => vivants.includes(p.ownerId)) ? null : { motif: 'autrePossession' };
   }
   if ('site' in rapport) return { motif: 'autreRencontre' };
-  const ids = compagniesDe(rencontre);
   if (!memesIds(rapport.compagnies.map((c) => c.id), ids)) return { motif: 'autresCompagnies' };
   if (rapport.compagnies.some((c) => !memesIds(idsDesMembres(c), idsDesMembres(compagnieParId(s, c.id)!)))) return { motif: 'autresMembres' };
   const party = ids.includes(s.compagnieDuGroupe) ? s.party : [];

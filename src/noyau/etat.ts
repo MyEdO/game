@@ -806,6 +806,8 @@ export interface EtatDeJeu {
   party: Combatant[];
   /** CRB 021 l.203 */
   participantsDeCampagne: ParticipantDeCampagne[];
+  /** Le nom à la table du participant local ; `null` : la campagne n'a inscrit aucun autre joueur. MyEdO/game#5325 */
+  joueurLocal: string | null;
   /** Le nombre de héros que le groupe engage, que le jeu déclare et que l'hôte pose à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; 0 tant qu'aucun jeu ne l'a posé. MyEdO/game#5250 */
   tailleDuGroupe: number;
@@ -1380,6 +1382,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     travelRecap: null,
     party: [],
     participantsDeCampagne: [],
+    joueurLocal: null,
     tailleDuGroupe: 0,
     formatDuContenu: null,
     successionDuPatron: null,

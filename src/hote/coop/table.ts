@@ -36,6 +36,10 @@ export interface Table {
   choisir(siege: number, faction: string): string | null;
   envoyer(siege: number, sorte: SorteDePartie): string | null;
   rendre(siege: number, rendue: PartieRendue): string | null;
+  /** La sorte de la partie que joue le siège `siege` ; `null` : aucune, ou il est absent. */
+  joue(siege: number): SorteDePartie | null;
+  /** Clôt la fenêtre du monde que tenait le siège `siege` (sorte `jet`). */
+  clore(siege: number): void;
   /** Redit la table à tous quand le monde l'a changée. */
   redire(): void;
 }
@@ -112,7 +116,7 @@ export function tenirLaTable(room: string, monde: MondeDeLaTable, dire: (m: Mess
     envoyer: (siege, sorte) => {
       const place = assise(siege);
       if (!place) return t('coop.table.siegeFerme');
-      if (place.partie) return t('coop.table.partieEnCours', { nom: place.nom });
+      if (place.partie && !(place.partie.sorte === 'jet' && sorte === 'jet')) return t('coop.table.partieEnCours', { nom: place.nom });
       const save = monde.envoyer(siege, sorte);
       if ('refus' in save) return save.refus;
       const partie: PartieEnvoyee = { id: `${room}/${++envoyees}`, sorte, save };
@@ -120,9 +124,16 @@ export function tenirLaTable(room: string, monde: MondeDeLaTable, dire: (m: Mess
       poser(siege, { ...place, partie });
       return null;
     },
+    joue: (siege) => assise(siege)?.partie?.sorte ?? null,
+    clore: (siege) => {
+      const place = places.get(siege);
+      if (place?.partie?.sorte !== 'jet') return;
+      dire({ kind: 'partie-close', id: place.partie.id }, siege);
+      poser(siege, { ...place, partie: null });
+    },
     rendre: (siege, { id, save, issue }) => {
       const place = assise(siege);
-      if (!place?.partie || place.partie.id !== id) return t('refus.partieNonAttendue');
+      if (!place?.partie || place.partie.id !== id || place.partie.sorte === 'jet') return t('refus.partieNonAttendue');
       const refus = monde.rendre(siege, place.partie.sorte, { save, issue });
       if (refus !== null) return refus;
       dire({ kind: 'partie-close', id }, siege);

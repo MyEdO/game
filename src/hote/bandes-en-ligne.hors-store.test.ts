@@ -8,9 +8,15 @@ import { afterAll, afterEach, beforeEach, beforeAll, describe, expect, it, onTes
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe } from './partie';
 import { bibliothequeDeLHote, composerLeJeu, remplacerLaBibliotheque } from './catalogue';
 import { jouerLeCombat } from './combat';
+import { partieDeLaBande } from './bandesEnLigne';
+import { combattantEnVue } from '../noyau/visionDuGroupe';
+import { duCampDuGroupe } from '../noyau/visionState';
+import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
+import type { PartieDeCampagne } from './partieDeCampagne';
 import { ouvrirLaRencontre, rendreLaRencontreJouee } from './tour';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { dawnMinute, dayIndex, MINUTES_PER_DAY, semainesCompletes } from '../engine/clock';
+import { dawnMinute, dayIndex, joursParSemaine, MINUTES_PER_DAY, semainesCompletes } from '../engine/clock';
+import { semaineCourante } from '../engine/gages';
 import { bourseBrass } from '../engine/bourse';
 import { tenantDe } from '../engine/factions';
 import { FACTIONS_DES_CRANS, GUILDE, JALOUSE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
@@ -19,7 +25,7 @@ import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import type { ClotureBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { RaisonDuRefus } from '../engine/journal';
-import { initialNet, type EtatDeJeu, type Jeu } from '../noyau/etat';
+import { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from '../noyau/etat';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../noyau/coop';
 import { FakeTransport } from './coop/transport.testkit';
 import { GuestSession, HostSession } from './coop/session';
@@ -50,13 +56,14 @@ import {
 } from '../noyau/compagnies';
 import { checkPartyWiped } from '../noyau/partyWipe';
 import { ecrireActeur } from '../noyau/monde/combatants';
-import { bandesDesJoueurs, emplacementsDuGroupe, siegeDe, siegeDeLaCompagnie } from '../noyau/sieges';
+import { bandesDesJoueurs, emplacementsDuGroupe, fermerLeSiege, siegeDe, siegeDeLaCompagnie } from '../noyau/sieges';
 import { lireSave, snapshotSave, type SaveGame } from '../noyau/persistance/save';
 import { sceneAuteurDuRegistre } from '../noyau/monde/registreDesScenes';
 import { PLAGE_D_IDS } from '../noyau/idsDuMonde';
 import { quitterLaPartie, vuDeLaBande } from '../noyau/bandesDeJoueurs';
 import { PARTICIPANT_LOCAL } from '../noyau/participantsDeCampagne';
-import { partieDeLAffaire } from '../noyau/partieDeLaBande';
+import { memoireDuGroupe, partDeLaCle } from '../noyau/partDesCles';
+import { fenetreDeLaBande, mondeOuvertPar, partieDeLAffaire } from '../noyau/partieDeLaBande';
 import { ordresDuSiege, rapportDeLaRencontre, refusDeLaRencontreDistante, siegesEnAttente } from '../noyau/tourDeCampagne';
 import {
   A,
@@ -88,6 +95,7 @@ const TENEURS = { ...CONQUERANTS, ordres: { buts: {}, portee: 10 } };
 const JEU_A_RESERVE = { ...JEU, tientUneReserve: true, profilsDeCompagnie: { teneurs: TENEURS } };
 const TENIR = { verbe: 'tenir' } as const;
 const QUAND = '2026-12-23T00:00:00.000Z';
+const CAMPAGNE = { contenu: JEU_A_RESERVE, recharger: (x) => rouvrirLaSauvegarde(x, JEU_A_RESERVE, () => {}) } satisfies Partial<PartieDeCampagne> as Partial<PartieDeCampagne> as PartieDeCampagne;
 
 /** Les parties ouvertes par le test, fermées à sa fin. */
 let ouvertes: PartieAuGroupe[] = [];
@@ -360,7 +368,148 @@ describe('la rencontre d’une bande', () => {
   });
 });
 
+/** Marc à l'écran de sa partie au monde `save`, Anna au siège 1. */
+function chezMarc(save: SaveGame) {
+  const joueur = ouvrirLaPartieJoueur(CAMPAGNE, { depart: B, reprise: save });
+  tenue(joueur.o);
+  ouvrirLaSession(joueur.o, 'Marc', 'Anna');
+  expect(geste(joueur.o, 'affecterLeParticipantAuSiege', 1, 1)).toBeNull();
+  return joueur;
+}
+
+describe('l’affaire d’Anna contre une compagnie de l’IA, jouée chez elle (MyEdO/game#6359)', () => {
+  /** Le tour où l'IA attaque la bande d'Anna, sa bataille en attente chez Marc. */
+  const attaquee = () => {
+    const { o: avant, bande, groupe } = session(C);
+    const marc = chezMarc(snapshotSave(avant.partie.etat(), QUAND));
+    for (const siege of [0, 1]) tenirAuSiege(marc.o, siege);
+    marc.tourSuivant(null);
+    draineCascade(() => marc.o.partie.etat());
+    expect(marc.affaire(null), 'l’hôte ne la joue pas').toEqual({ siege: 1 });
+    return { marc, bande, groupe };
+  };
+  /** La bataille ouverte chez Anna, de la partie que l'hôte lui envoie. */
+  const chezAnna = (marc: ReturnType<typeof chezMarc>, bande: string) => {
+    const envoyee = JSON.parse(JSON.stringify(partieDeLaBande(marc.o.partie, { compagnie: bande, participant: 1 }, 'affaire'))) as SaveGame;
+    for (const sien of ['"meneur"', '"second"']) expect(JSON.stringify(envoyee), sien).not.toContain(sien);
+    const anna = ouvrirLaPartieJoueur(CAMPAGNE, { depart: C, reprise: envoyee });
+    tenue(anna.o);
+    const affaire = anna.affaire(null);
+    if (!affaire || 'siege' in affaire || 'sansJoueur' in affaire) throw new Error('la bataille s’ouvre à l’écran d’Anna');
+    return tenue(affaire.derivee) && affaire;
+  };
+
+  it('elle la joue, le monde en reçoit le rapport : corps à sa bande, groupe de Marc intact, et le tour finit', () => {
+    const { marc, bande, groupe } = attaquee();
+    const etat = () => marc.o.partie.etat();
+    const { numero } = etat().tourDeCampagne!;
+    const deMarc = [corps(marc.o, groupe), engages(marc.o)];
+    const { derivee, recus } = chezAnna(marc, bande);
+    const { issue } = jouerLeCombat(derivee, recus);
+    if (issue === 'impasse') throw new Error('le combat finit');
+    const siens = corps(derivee, bande).map((h) => [h.id, h.wounds.current]).sort();
+    const rendue = renvoyee(derivee);
+    expect(lireSave(JSON.stringify(rendue), null, composerLeJeu({ regles: {} })), 'l’hôte la lit').toBeTypeOf('object');
+    marc.rendreLAffaire(rendue, issue, null);
+    expect(corps(marc.o, bande).map((h) => [h.id, h.wounds.current]).sort()).toEqual(siens);
+    expect([corps(marc.o, groupe), engages(marc.o)]).toEqual(deMarc);
+    draineCascade(etat);
+    expect([marc.affaire(null), etat().tourDeCampagne!.numero]).toEqual([null, numero + 1]);
+  }, 120_000);
+
+  it('un adversaire hors de sa vue ne se montre pas chez elle ; sans héros au groupe, tout se montre (MyEdO/game#6357)', () => {
+    const { marc, bande } = attaquee();
+    const s = chezAnna(marc, bande).derivee.partie.etat();
+    const nuit = { ...s, scene: { ...s.scene!, ambientLight: 'tenebres' as const } };
+    const [adversaire] = s.battle!.combatants.filter((c) => !duCampDuGroupe(s, c));
+    expect([s.party.map((h) => h.id).sort(), combattantEnVue(s, adversaire), combattantEnVue(nuit, adversaire), combattantEnVue({ ...nuit, party: [] }, adversaire)])
+      .toEqual([['anna', 'garde'], true, false, true]);
+  }, 120_000);
+
+  it('un rapport d’Anna qui touche la bande de Marc, ou rendu deux fois, se refuse sans rien écrire', () => {
+    const { marc, bande, groupe } = attaquee();
+    const { derivee } = chezAnna(marc, bande);
+    const rapport = rapportDeLaRencontre(derivee.partie.etat(), 'defaite');
+    const avant = monde(marc.o);
+    const meneur = membreParId(marc.o.partie.etat(), 'meneur')!;
+    expect([
+      marc.o.partie.rendreLaRencontre({ ...rapport, bande: { ...rapport.bande!, compagnieDuGroupe: groupe } }).refus,
+      marc.o.partie.rendreLaRencontre({ ...rapport, party: [...rapport.party, meneur] }).refus,
+      marc.o.partie.rendreLaRencontre({ ...rapport, compagnies: [...rapport.compagnies, compagnieParId(marc.o.partie.etat(), groupe)!] }).refus,
+    ]).toEqual([{ motif: 'autresCompagnies' }, { motif: 'autresMembres' }, { motif: 'autresCompagnies' }]);
+    expect({ ...monde(marc.o), refus: null }).toEqual({ ...avant, refus: null });
+    const save = renvoyee(derivee);
+    marc.rendreLAffaire(save, 'defaite', null);
+    expect(() => marc.rendreLAffaire(save, 'defaite', null)).toThrow();
+  }, 120_000);
+
+  it('Anna partie pendant sa bataille, le monde la joue à ses dés, et refuse son rendu tardif', () => {
+    const { marc, bande } = attaquee();
+    const { derivee } = chezAnna(marc, bande);
+    const tardive = renvoyee(derivee);
+    const etat = () => marc.o.partie.etat();
+    etat().poserLeReseau(fermerLeSiege(etat().net, 1));
+    const affaire = marc.affaire(null);
+    if (!affaire || !('sansJoueur' in affaire)) throw new Error('la bataille se joue aux dés du monde');
+    for (let pas = affaire.sansJoueur.next(); !pas.done; pas = affaire.sansJoueur.next());
+    draineCascade(etat);
+    expect(marc.affaire(null)).toBeNull();
+    expect(() => marc.rendreLAffaire(tardive, 'victoire', null)).toThrow();
+  }, 120_000);
+});
+
 describe('le Test d’un réserviste d’un autre siège (MyEdO/game#6356)', () => {
+  /** Le tour où les membres hantés d'Anna doivent un Test, sa fenêtre ouverte au monde de Marc. */
+  const auTestDAnna = () => {
+    const { o: avant, bande } = session();
+    preferenceDef('combat-cadence')!.set('manuel');
+    onTestFinished(() => preferenceDef('combat-cadence')!.set('auto'));
+    const { set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+    set((s: Jeu) => ({ compagnies: s.compagnies.map((c) => (c.id === bande ? { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, nightmares: true, fortune: 3 } })) } : c)) }));
+    const reprise = snapshotSave(avant.partie.etat(), QUAND);
+    const joueur = chezMarc(reprise), { o } = joueur;
+    expect(joueur.siegeDeLaFenetre()).toBeNull();
+    const etat = () => o.partie.etat();
+    const { numero } = etat().tourDeCampagne!;
+    const suivre = () => {
+      for (let n = 0; n < 40 && etat().pendingCascade && joueur.siegeDeLaFenetre() === null; n++) {
+        joueur.sansJoueur(null);
+        if (etat().pendingCascade && joueur.siegeDeLaFenetre() === null) jouerLesGestesAttendus(o, [], {}, () => (joueur.siegeDeLaFenetre() === null ? null : true));
+      }
+    };
+    for (let n = 0; n < 4 && joueur.siegeDeLaFenetre() === null; n++) {
+      for (const siege of [0, 1]) tenirAuSiege(o, siege);
+      joueur.tourSuivant(null);
+      suivre();
+    }
+    expect(joueur.siegeDeLaFenetre(), 'le siège d’Anna la tient').toBe(1);
+    return { joueur, bande, etat, numero };
+  };
+
+  it('sa fenêtre part chez lui, sans rien de la bande de Marc ; il y relance et y ajoute 1 DR au monde, puis le tour reprend', () => {
+    const { joueur, bande, etat, numero } = auTestDAnna();
+    const save = fenetreDeLaBande(etat(), bande);
+    for (const sien of ['"meneur"', '"second"']) expect(JSON.stringify(save), sien).not.toContain(sien);
+    const chez = relire(JSON.parse(JSON.stringify(save)) as SaveGame);
+    const { pendingCascade } = chez.partie.etat();
+    const ids = pendingCascade!.participants.flatMap((e) => e.participants?.map((r) => r.id) ?? [e.actorId]);
+    expect([...new Set(ids)].filter((id) => !['anna', 'garde'].includes(id!))).toEqual([]);
+    const id = ids[0]!;
+    expect(siegeDe(chez.partie.etat(), id), 'il la tient chez lui').toBe(0);
+    const rangee = () => etat().pendingCascade!.participants.flatMap((e) => e.participants ?? []).find((r) => r.id === id)!;
+    expect(rangee().result, 'prémisse : à lancer').toBeNull();
+    imposerLesD100(99, 98);
+    joueur.auSiege(1, 'jetLancer', ['cascadeEnBande', id], null);
+    const chance = membreParId(etat(), id)!.fortune!;
+    joueur.auSiege(1, 'jetRelancer', ['cascadeEnBande', id], null);
+    const { sl } = rangee().result!;
+    joueur.auSiege(1, 'jetAjouterUnDR', ['cascadeEnBande', id], null);
+    expect([membreParId(etat(), id)!.fortune, rangee().result!.sl]).toEqual([chance - 2, sl + 1]);
+    joueur.auSiege(1, 'fenetreValider', ['cascade'], null);
+    draineCascade(etat);
+    expect([etat().pendingCascade, etat().tourDeCampagne!.numero > numero], 'le tour finit').toEqual([null, true]);
+  }, 60_000);
+
   it('sa Chance se dépense par la session du siège 1, relance et +1 DR ; l’hôte ne joue pas à sa place', () => {
     const { o, bande, anna } = session();
     preferenceDef('combat-cadence')!.set('manuel');
@@ -392,6 +541,43 @@ describe('le Test d’un réserviste d’un autre siège (MyEdO/game#6356)', () 
     expect(anna.envoyer('jetAjouterUnDR', 'cascadeEnBande', id)).toBeNull();
     expect([heros().fortune, rangee().result!.sl], 'le +1 DR').toEqual([chance - 2, dr + 1]);
     expect([siegeDe(o.partie.etat(), id), engages(o)]).toEqual([1, ['meneur']]);
+  });
+
+  it('« Tout résoudre » la mène au bilan, qu’elle lit chez elle et clôt ; le tour reprend sans que Marc y touche', () => {
+    const { joueur, bande, etat } = auTestDAnna();
+    const coups = [joueur.auSiege(1, 'jetLancer', ['cascade'], null)];
+    const { cursor, participants } = etat().pendingCascade!;
+    expect([cursor, joueur.siegeDeLaFenetre()], 'au bilan').toEqual([participants.length, 1]);
+    const chez = relire(fenetreDeLaBande(etat(), bande)).partie.etat().pendingCascade!;
+    expect([chez.cursor, chez.participants.map((e) => e.actorId)]).toEqual([2, ['anna', 'garde']]);
+    coups.push(joueur.auSiege(1, 'fenetreFermer', ['cascade'], null));
+    expect([coups.flatMap((c) => c.resultats.map((r) => r.issue)), etat().pendingCascade?.participants[0].id === participants[0].id]).toEqual([['appliquee', 'appliquee'], false]);
+  });
+
+  it('d’une fenêtre qu’elle partage avec la bande de Carl, elle ne lit que ses rangées', () => {
+    const { o, bande, carl } = sessionDeTrois();
+    expect(geste(o, 'affecterLaCompagnieAuSiege', carl, 2)).toBeNull();
+    const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+    set((s: Jeu) => ecrireActeur(s, ['anna', 'garde', 'carl'], (h) => ({ ...h, nightmares: true })));
+    get().avancerLHorloge(MINUTES_PER_DAY);
+    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
+    const rangees = (c: Jeu['pendingCascade']) => c!.participants.flatMap((e) => e.participants?.map((r) => r.id) ?? [e.actorId]).sort();
+    expect([rangees(get().pendingCascade), rangees(fenetreDeLaBande(get(), bande).data.pendingCascade), rangees(fenetreDeLaBande(get(), carl).data.pendingCascade)])
+      .toEqual([['anna', 'carl', 'garde'], ['anna', 'garde'], ['carl']]);
+  });
+
+  it('le même Test à un membre de la bande d’Anna attend à son siège, à un membre de l’IA se joue d’office', () => {
+    const { o: avant } = session();
+    preferenceDef('combat-cadence')!.set('manuel');
+    onTestFinished(() => preferenceDef('combat-cadence')!.set('auto'));
+    const flow = { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire' }, reussite: lever('joue'), echec: lever('joue') } as never;
+    const save = snapshotSave(avant.partie.etat(), QUAND);
+    expect(['anna', 'g1'].map((heroId) => {
+      const joueur = chezMarc(save), etat = () => joueur.o.partie.etat();
+      const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+      runFlow(get, set, flow, 'Test', { heroId });
+      return [joueur.siegeDeLaFenetre(), etat().pendingTest !== null];
+    })).toEqual([[1, true], [null, false]]);
   });
 });
 
@@ -781,6 +967,52 @@ const monde = (o: PartieAuGroupe) => snapshotSave(o.partie.etat(), QUAND).data;
 /** Une ligne de journal qui nomme `nom`, de rang `ligne`. */
 const chronique = (nom: string, ligne: number) => ({ sorte: 'texte', texte: `${nom}-${ligne}` }) as never;
 
+describe('le monde rouvert par un autre de ses joueurs (MyEdO/game#5325)', () => {
+  /** Le monde de Marc, Anna et Carl après un tour, chacun son drapeau et sa minuterie, Anna sa fin tenue et son personnage. */
+  const troisBandes = () => {
+    const t = sessionDeTrois();
+    geste(t.o, 'affecterLaCompagnieAuSiege', t.carl, 2);
+    t.o.partie.etat().engagerLeHeros('second');
+    for (const [flag, heros] of [['secret-de-Marc'], ['secret-d-Anna', 'anna'], ['secret-de-Carl', 'carl']]) {
+      poser(flag, heros);
+      effet({ type: 'delayedEffect', afterDays: 40, flow: lever(flag) } as unknown as Effect, heros);
+    }
+    const { set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+    set((s: Jeu) => ({ succession: { ...s.succession, titulaireParHeros: { ...s.succession.titulaireParHeros, anna: 1, carl: 2 } }, finsTenues: { 0: {}, 1: { gloire: s.gameTime } }, victoiresLues: [1] }));
+    tourDeTenue(t.o);
+    return t;
+  };
+  const brute = (o: PartieAuGroupe) => JSON.parse(JSON.stringify(snapshotSave(o.partie.etat(), QUAND))) as SaveGame;
+
+  it('Anna y est la joueuse locale, sa bande au groupe ; Marc et Carl retrouvent leurs bandes au nouveau salon, et le tour se joue', () => {
+    const { o, bande, carl, groupe } = troisBandes();
+    const s = o.partie.etat();
+    const a = relire(mondeOuvertPar(s, 1, QUAND));
+    const etat = () => a.partie.etat();
+    expect(bandesDesJoueurs(etat()).map((b) => [b.participant, b.compagnie])).toEqual([[0, bande], [1, groupe], [2, carl]]);
+    expect([etat().joueurLocal, etat().participantsDeCampagne]).toEqual(['Anna', [{ id: 1, nom: 'Marc' }, { id: 2, nom: 'Carl' }]]);
+    expect([engages(a), etat().flags, drapeaux(a, groupe), drapeaux(a, carl)]).toEqual([['anna', 'garde'], { 'secret-d-Anna': true }, { 'secret-de-Marc': true }, { 'secret-de-Carl': true }]);
+    expect([etat().succession.titulaireParHeros, etat().finsTenues[0], etat().victoiresLues, etat().scheduledEffects.map((e) => e.participant)])
+      .toEqual([{ ...s.succession.titulaireParHeros, meneur: 1, second: 1, anna: 0, carl: 2 }, s.finsTenues[1], [0], [1, 0, 2]]);
+    ouvrirLaSession(a, 'Anna', 'Marc', 'Carl');
+    expect([geste(a, 'affecterLeParticipantAuSiege', 1, 1), geste(a, 'affecterLeParticipantAuSiege', 2, 2)]).toEqual([null, null]);
+    if (!etat().lieuOuvert) etat().ouvrirLeLieu();
+    const { numero } = etat().tourDeCampagne!;
+    tourDeTenue(a);
+    expect(etat().tourDeCampagne!.numero).toBe(numero + 1);
+  });
+
+  it('rouvert par elle puis rendu à Marc, le monde d’origine, clé par clé, hors la scène où il se tenait', () => {
+    const { o } = troisBandes();
+    const avant = brute(o);
+    const chezAnna = relire(mondeOuvertPar(o.partie.etat(), 1, QUAND));
+    const apres = mondeOuvertPar(chezAnna.partie.etat(), 1, QUAND);
+    const vide = memoireDuGroupe(etatInitialDuJeu(avant.gameTime));
+    const garde = ({ data: { compagnies, ...data }, tirage, rules }: SaveGame) => ({ tirage, rules, compagnies: compagnies.map((c) => (c.participant === undefined ? c : { ...c, memoire: c.memoire ?? vide })), data: Object.fromEntries(Object.entries(data).filter(([cle]) => partDeLaCle(cle as keyof SaveGame['data']) !== 'partie')) });
+    expect(garde(apres)).toEqual(garde(avant));
+  });
+});
+
 describe('la partie d’une bande chez son joueur', () => {
   it('elle y tient le groupe au participant local ; rien de la bande de l’hôte n’y est que son nom, sa faction et sa place', () => {
     const { o, bande, groupe } = session();
@@ -844,6 +1076,26 @@ describe('la partie d’une bande chez son joueur', () => {
     expect(new Set(graines).size).toBe(3);
     expect(o.partie.rendreLaBande(renvoyee(chez)).refus).toBeUndefined();
     expect([dIci, dAilleurs].map((id) => effectifDeLaCompagnie(o.partie.etat(), id).map((h) => h.id))).toEqual([['recrue-d-ici'], ['recrue-d-ailleurs']]);
+  });
+
+  it('la fenêtre d’entretien ne dit que les gages de la bande de son joueur : chez elle, et au monde une fois sa partie rendue (MyEdO/game#5325)', () => {
+    const { o, bande } = session();
+    const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+    const payeeJusqua = semaineCourante(get());
+    set((s: Jeu) => ecrireActeur(s, ['garde', 'second'], (h) => ({ ...h, gages: { payeeJusqua } })));
+    /** Les membres dont la fenêtre d'entretien dit les gages, une semaine plus tard. */
+    const vus = () => {
+      const jeu = garanti(jeuBranche(), 'jeu', 'partie branchée');
+      jeu.get().avancerLHorloge(joursParSemaine() * MINUTES_PER_DAY);
+      return runDailyUpkeep(jeu.get, jeu.set, { onDeferTest: () => {}, onContagion: () => {} })
+        .flatMap(({ entree }) => (entree.sorte === 'fait' && entree.fait.genre === 'gages' ? [entree.fait.cible] : []));
+    };
+    const { chez } = chezElle(o, bande);
+    const rendue = renvoyee(chez);
+    chez.partie.etat();
+    expect(vus(), 'chez elle').toEqual(['garde']);
+    expect(o.partie.rendreLaBande(rendue).issue).toBe('appliquee');
+    expect(vus(), 'au monde de Marc').toEqual(['second']);
   });
 
   it('une compagnie qu’elle y a créée est à elle au retour', () => {

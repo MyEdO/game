@@ -15,7 +15,8 @@ import { bourseDeLaCompagnie } from '../../../src/noyau/bourseFlow';
 import { initialNet, type EtatDeJeu } from '../../../src/noyau/etat';
 import { PLAGE_D_IDS, plusGrandRangPorte } from '../../../src/noyau/idsDuMonde';
 import { reglageDuChoixDeFenetre } from '../../../src/noyau/choixDeFenetre';
-import { PART_DES_CLES } from '../../../src/noyau/partDesCles';
+import { partDeLaCle, PART_DES_CLES } from '../../../src/noyau/partDesCles';
+import { fermerLeSiege } from '../../../src/noyau/sieges';
 import { ordresDuSiege, siegesEnAttente, type OrdreDeCampagne } from '../../../src/noyau/tourDeCampagne';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -25,7 +26,7 @@ import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { lierAuChef } from '../../../src/hote/joueurDeCampagne';
 import { rouvrirLaSauvegarde, type PartieAuGroupe } from '../../../src/hote/partie';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
-import { ouvrirLaRencontre, rendreLeRapport } from '../../../src/hote/tour';
+import { jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLeRapport } from '../../../src/hote/tour';
 import { REGLAGE_DU_TOUR } from '../contenu';
 import { COMPOSITION, type Bande } from '../livre';
 import { brouillonLeve, JEU, leverLaBande, leverLeMembre } from '../partie';
@@ -73,6 +74,8 @@ describe('une bande de Malepierre chez son joueur', () => {
   };
   const envoyer = (o: PartieDeLHote, bande: string): PartieDeLHote => rouvrir(o.partie.envoyerLaBande(bande).partie!);
 
+  const tenirLeGroupe = (o: PartieDeLHote) => auSiege(o, 'ordonner', [etat(o).compagnieDuGroupe, { verbe: 'tenir' }]);
+
   it('fonde en même temps que l’hôte : ses membres, sa bourse et le reste de ses candidats au monde, aucun id en double', () => {
     const { o, bande } = aDeux();
     const chez = envoyer(o, bande);
@@ -107,7 +110,7 @@ describe('une bande de Malepierre chez son joueur', () => {
     const marche = offre.find((x) => x.verbe === 'deplacer')!;
     auSiege(chez, 'ordonner', [compagnie, marche]);
     const apres = sauver(chez, QUAND).data;
-    const changees = (Object.keys(PART_DES_CLES) as (keyof typeof apres)[]).filter((k) => PART_DES_CLES[k] === 'partie' && JSON.stringify(apres[k]) !== JSON.stringify(avant[k]));
+    const changees = (Object.keys(PART_DES_CLES) as (keyof typeof apres)[]).filter((k) => partDeLaCle(k) === 'partie' && JSON.stringify(apres[k]) !== JSON.stringify(avant[k]));
     expect(changees.filter((k) => k !== 'net')).toEqual([]);
     if (!etat(o).lieuOuvert) auSiege(o, 'ouvrirLeLieu');
     expect(gesteDeResoudreLeTour(etat(o)).refus).toEqual({ motif: 'ordresAttendus', sieges: ['Anna'] });
@@ -116,6 +119,27 @@ describe('une bande de Malepierre chez son joueur', () => {
     auSiege(o, 'resoudreLeTour');
     auRepos(o);
     expect(compagnieParId(etat(o), bande)!.position?.lieu).not.toBe(avant.compagnies.find((c) => c.id === bande)!.position!.lieu);
+  }, 120_000);
+
+  it('Anna partie, l’IA ordonne sa bande au profil de départ de sa faction, le temps du tour ; sa compagnie n’en garde rien, et Anna revenue l’ordonne', () => {
+    const { o, bande } = aDeux();
+    fonder(o);
+    const chez = envoyer(o, bande);
+    fonder(chez);
+    expect(o.partie.rendreLaBande(sauver(chez, QUAND)).refus).toBeUndefined();
+    const ordresDAnna = () => etat(o).faitsDuTour.flatMap(({ fait }) => (fait.genre === 'ordre' && fait.compagnie.id === bande ? [fait.numero] : []));
+    if (!etat(o).lieuOuvert) auSiege(o, 'ouvrirLeLieu');
+    const { net, tourDeCampagne } = etat(o);
+    expect([gesteDeResoudreLeTour(etat(o)).refus, ordresDAnna()], 'présente, le tour l’attend').toEqual([{ motif: 'ordresAttendus', sieges: ['Anna'] }, []]);
+    etat(o).poserLeReseau(fermerLeSiege(net, 1));
+    tenirLeGroupe(o);
+    jouerLeTourDeCampagne(o, JEU);
+    expect([ordresDAnna(), etat(o).tourDeCampagne!.numero]).toEqual([[tourDeCampagne!.numero], tourDeCampagne!.numero + 1]);
+    expect([compagnieParId(etat(o), bande)!.pilotage, compagnieParId(etat(o), bande)!.participant]).toEqual([undefined, 1]);
+
+    etat(o).poserLeReseau({ ...etat(o).net, seatNames: { 0: 'Marc', 1: 'Anna' }, presence: { 1: 'present' } });
+    o.partie.envoyer({ type: 'affecterLeParticipantAuSiege', args: [1, 1] } as never);
+    expect(siegesEnAttente(etat(o)), 'le tour l’attend de nouveau').toContain(1);
   }, 120_000);
 
   /** Le monde des deux bandes fondées, toutes deux riches au lieu `lieu`, l'hôte devant son écran. */
@@ -137,7 +161,6 @@ describe('une bande de Malepierre chez son joueur', () => {
     if (!etat(o).lieuOuvert) auSiege(o, 'ouvrirLeLieu');
     return { o, bande };
   };
-  const tenirLeGroupe = (o: PartieDeLHote) => auSiege(o, 'ordonner', [etat(o).compagnieDuGroupe, { verbe: 'tenir' }]);
   /** Les gestes de l'écran du lieu de `o`, ouverts et fermés : ses services, son site et ses points d'intérêt. */
   const gestesDuLieu = (o: PartieDeLHote) => {
     const vue = lieuEnVue(etat(o))!;
@@ -315,7 +338,7 @@ describe('ce qu’une bande invitée fait en semaine ne change aucune clé qu’
 
   /** Les clés de part `monde` que `apres` ne tient plus comme `avant`. */
   const clesDuMonde = (avant: SaveGame['data'], apres: SaveGame['data']) =>
-    (Object.keys(PART_DES_CLES) as (keyof typeof PART_DES_CLES)[]).filter((k) => PART_DES_CLES[k] === 'monde' && JSON.stringify(apres[k]) !== JSON.stringify(avant[k]));
+    (Object.keys(PART_DES_CLES) as (keyof typeof PART_DES_CLES)[]).filter((k) => partDeLaCle(k) === 'monde' && JSON.stringify(apres[k]) !== JSON.stringify(avant[k]));
 
   it('chaque offre, service et site de ses lieux, joués', () => {
     const joues = new Set<string>();

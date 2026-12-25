@@ -6,8 +6,9 @@
  * Un `intent-refused` porte le verdict de l'hôte au seul transport qui a émis l'intent.
  *
  * Une campagne à bandes ne diffuse pas d'instantané : l'hôte envoie à un siège sa partie (`partie`), le siège la rend
- * (`rendue`) et l'hôte la clôt (`partie-close`) ou dit son refus (`intent-refused`) ; `choix` demande une faction,
- * `table` dit à tous les places, les règles et le moment. Le contenu d'une `save` se juge chez qui l'ouvre (`lireSave`). MyEdO/game#5325
+ * (`rendue`) et l'hôte la clôt (`partie-close`) ou dit son refus (`intent-refused`) ; d'une fenêtre du monde (sorte `jet`), le
+ * siège ne rend rien : ses gestes partent en intentions. `choix` demande une faction, `table` dit à tous les places, les
+ * règles et le moment, `monde` donne à un joueur la campagne qu'il peut rouvrir un autre soir. Le contenu d'une `save` se juge chez qui l'ouvre (`lireSave`). MyEdO/game#5325
  *
  * `hello.build` : le format de l'état et l'empreinte des registres que nomme un snapshot
  * (`buildDeLaCoop`, `noyau/coop.ts`), comparée par l'hôte au hello.
@@ -16,15 +17,15 @@
  * pour distinguer une fermeture VOLONTAIRE d'une coupure réseau banale côté invité, qui en affiche
  * le motif précis.
  */
-import type { Coeur, SaveGame } from '../../noyau/index';
+import type { Coeur, IssueDuGroupe, SaveGame } from '../../noyau/index';
 import { coeurSchema } from '../../data/schemas/grammaire/valeurs';
-import type { IssueDuCombat } from '../combat';
 import { estObjet } from '../../lib/objet.mjs';
 
-export const PROTOCOL_VERSION = 5;
+export const PROTOCOL_VERSION = 6;
 
-const SORTES_DE_PARTIE = ['fondation', 'semaine', 'affaire'] as const;
-/** Ce que joue un siège dans la partie qu'il reçoit : la fondation de sa bande, sa semaine, ou une affaire du tour. */
+const SORTES_DE_PARTIE = ['fondation', 'semaine', 'affaire', 'jet'] as const;
+/** Ce que joue un siège dans la partie qu'il reçoit : la fondation de sa bande, sa semaine, une affaire du tour, ou une
+ *  fenêtre du monde que sa bande tient. MyEdO/game#6356 */
 export type SorteDePartie = (typeof SORTES_DE_PARTIE)[number];
 
 const ETATS_DE_PLACE = ['choisit', 'fonde', 'joue', 'pret', 'absent', 'parti'] as const;
@@ -49,10 +50,13 @@ export interface PartieEnvoyee {
 export interface PartieRendue {
   id: string;
   save: SaveGame;
-  issue?: IssueDuCombat['issue'];
+  issue?: IssueDuGroupe;
 }
 
-const ISSUES = Object.keys({ victoire: true, defaite: true, fuite: true, impasse: true } satisfies Record<IssueDuCombat['issue'], true>) as IssueDuCombat['issue'][];
+const ISSUES = Object.keys({ victoire: true, defaite: true, fuite: true } satisfies Record<IssueDuGroupe, true>) as IssueDuGroupe[];
+
+/** Le monde au début d'une semaine, et le participant qu'y est le joueur qui le reçoit. MyEdO/game#5325 */
+export interface MondeGarde { save: SaveGame; participant: number }
 
 /** Où en est la table : ses joueurs choisissent leur faction, fondent leur bande, ou jouent la semaine de ce numéro. */
 export type MomentDeLaTable = 'factions' | 'fondation' | number;
@@ -62,7 +66,7 @@ export interface EtatDeLaTable { places: PlaceDeLaTable[]; coeur: Coeur; moment:
 /** Ce qu'un siège dit à la table. */
 export type MessageDUnSiege = { kind: 'choix'; faction: string } | ({ kind: 'rendue' } & PartieRendue);
 /** Ce que la table dit à un siège. */
-export type MessageDeLaTable = ({ kind: 'partie' } & PartieEnvoyee) | { kind: 'partie-close'; id: string } | ({ kind: 'table' } & EtatDeLaTable);
+export type MessageDeLaTable = ({ kind: 'partie' } & PartieEnvoyee) | { kind: 'partie-close'; id: string } | ({ kind: 'monde' } & MondeGarde) | ({ kind: 'table' } & EtatDeLaTable);
 
 export type NetMessage =
   | { kind: 'hello'; protocol: number; build: string; label: string }
@@ -130,6 +134,8 @@ export function parseMessage(raw: string): NetMessage | null {
     }
     case 'partie-close':
       return typeof m.id === 'string' ? { kind: 'partie-close', id: m.id } : null;
+    case 'monde':
+      return typeof m.participant === 'number' && estObjet(m.save) ? { kind: 'monde', save: m.save as unknown as SaveGame, participant: m.participant } : null;
     case 'table': {
       if (!Array.isArray(m.places)) return null;
       const places = m.places.map(lirePlace);

@@ -12,6 +12,8 @@ import { gainsDuGroupe } from '../../src/hote/ecran';
 import { coeurARouvrir, factionARouvrir } from '../../src/hote/groupe';
 import { groupeALaTable, ouvrirLaPartieJoueur, type AffaireOuverte, type DebutDePartie } from '../../src/hote/joueurDeCampagne';
 import { recitDeLaFenetre } from '../../src/hote/recit';
+import type { PartieEnvoyee, SorteDePartie } from '../../src/hote/coop/protocol';
+import type { RencontreClose } from '../../src/hote/rencontre';
 import { affaireEnAttente, refusDeRendreLaVisite, visiteFinie } from '../../src/hote/tour';
 import { AUTO_SLOT, avisDesRetraits, ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
@@ -56,8 +58,8 @@ interface Promenade {
 
 /** La table d'une partie en ligne, vue de la session d'un de ses joueurs : ce que sa session lui dit. MyEdO/game#5325 */
 export interface TableDeLaSession {
-  /** Sa partie est-elle celle d'une semaine, sa bande déjà fondée ? */
-  semaine: boolean;
+  /** Ce que joue sa partie ; `null` : c'est le monde de l'hôte. */
+  sorte: SorteDePartie | null;
   /** Montre la table. */
   montrer(): void;
   /** Le joueur dit sa bande prête. */
@@ -66,6 +68,10 @@ export interface TableDeLaSession {
   ordonnee(): void;
   /** Un geste vient de se jouer dans la partie `o`. */
   jouee(o: PartieDeLHote): void;
+  /** HÔTE : l'affaire du tour, ou la fenêtre ouverte au monde, est au joueur du siège `siege`. */
+  ailleurs?(siege: number, sorte: 'affaire' | 'jet'): void;
+  /** INVITÉ : l'affaire reçue est jouée dans `derivee`, sur l'`issue` de sa rencontre, d'une visite sans issue. */
+  rendue?(derivee: PartieDeLHote, issue?: RencontreClose['issue']): void;
 }
 
 /** La partie du groupe d'un jeu de campagne : son jeu (`jeu`) et sa garde, que lit l'écran titre ; `lancer`, qui l'ouvre
@@ -111,7 +117,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     let recus: CoupJoue['resultats'] = [];
     let recusDits = false;
     /** La partie est-elle entrée dans sa campagne, son groupe fondé. */
-    const commencee = () => joueur.avancement() === 'enCampagne';
+    const commencee = () => joueur.avancement() === 'enCampagne' || (!!tableEnLigne && !!reprise && tableEnLigne.sorte !== 'fondation');
     // La partie se garde dès son départ ; sous une faction, dès la création de son chef commencée ou son premier membre.
     let engagee = !!reprise;
     /** Le groupe de la partie est-il entamé : un membre, ou une création commencée. */
@@ -130,6 +136,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     let balade: { controle: ReturnType<Promenade['ouvrir']>; lieu: string; marchand: boolean } | undefined;
     // Un calcul du tour attend que la page ait peint : aucun geste ne part. MyEdO/game#7392
     let calculDu = false;
+    // En ligne, un autre joueur tient l'affaire ou la fenêtre du monde : la suite l'attend (`poursuivre`).
+    let ailleurs = false;
     /** Le tour en cours sur la carte du monde `monde`, sur la compagnie `suivie` : en route, ou le lieu qu'elle tient, les
      *  héros `heros` au socle, le journal, le geste `quitter` de l'employeur qu'elle est, et le tour suivant, fermé tant
      *  que la `sequence` du tour se joue. */
@@ -250,6 +258,10 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       const close = visite!;
       visite = null;
       enVisite.length = 0;
+      if (tableEnLigne?.rendue) {
+        ailleurs = true;
+        return tableEnLigne.rendue(close.derivee);
+      }
       poserLeCoup(close.rendre(panneau));
     };
     /** Rouvre l'écran du lieu où se tient le groupe quand rien ne tient la main. */
@@ -269,13 +281,23 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
      *  de combat, qui en rend l'issue au monde ; ou la visite de site que la page ouvre. MyEdO/game#7024 */
     const jouerLAffaire = function* (): Generator<void, void> {
       const r = joueur.affaire(panneau)!;
+      if ('siege' in r) return laisserA(r.siege, 'affaire');
       if ('sansJoueur' in r) return poserLeCoup(yield* r.sansJoueur);
       if (r.visite !== null) {
         visite = r;
         return recevoir(r.recus);
       }
       const { derivee, recus, rendre: clore } = r;
-      ouvrirLeCombat(combat, { partie: derivee, dessins: dessinsDeLaPage(() => derivee.partie.etat()), stockage, recus, fin: ({ issue }) => tenter(() => poserLeCoup(clore(issue, panneau))) });
+      ouvrirLeCombat(combat, { partie: derivee, dessins: dessinsDeLaPage(() => derivee.partie.etat()), stockage, recus, fin: ({ issue }) => tenter(() => {
+        if (!tableEnLigne?.rendue) return poserLeCoup(clore(issue, panneau));
+        ailleurs = true;
+        tableEnLigne.rendue(derivee, issue);
+      }) });
+    };
+    /** L'affaire ou la fenêtre du monde se joue chez le joueur du siège `siege`. */
+    const laisserA = (siege: number, sorte: 'affaire' | 'jet') => {
+      ailleurs = true;
+      tableEnLigne!.ailleurs!(siege, sorte);
     };
     /** Ferme la partie joueur et rend la page à l'observation. */
     const quitter = () => {
@@ -293,6 +315,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const jouer = (agir: () => void) => {
       try {
         agir();
+        if (ailleurs) return;
+        if (tableEnLigne?.sorte === 'jet') return rendre();
         if (visite && visiteFinie(etat())) return jouer(repartir);
         if (commencee() && etat().screen === 'menu') return quitter();
         poserLeCoup(joueur.sansJoueur(panneau, table()));
@@ -301,6 +325,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
           ouvrirLeCombat(combat, { partie: table(), dessins, stockage, recus: [], fin: (f) => tenter(() => dire(lignesSuivantes(table(), f.journal))) });
         }
         if (combatOuvert()) return;
+        const siege = tableEnLigne?.ailleurs && !visite ? joueur.siegeDeLaFenetre() : null;
+        if (siege !== null) return laisserA(siege, 'jet');
         if (!visite && affaireEnAttente(etat())) return calculer(jouerLAffaire);
         seTenirAuLieu();
         tableEnLigne?.jouee(o);
@@ -442,7 +468,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         poserLeCoup(joueur.semaine(panneau));
       });
     });
-    tenter(() => { if (tableEnLigne?.semaine && !commencee()) joueur.entrer(poserLeCoup); });
+    tenter(() => { if (tableEnLigne && reprise && (tableEnLigne.sorte ?? 'semaine') === 'semaine' && joueur.avancement() !== 'enCampagne' && joueur.lieu()) joueur.entrer(poserLeCoup); });
     return {
       partie: o,
       /** Montre la session, ouverte à `quoi` une fois ses ordres donnés, et ce que la table lui refuse. */
@@ -450,7 +476,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         lecture = quoi;
         refus = refusDeLaTable;
         section.hidden = false;
-        rendre();
+        if (!combatOuvert()) rendre();
       },
       /** Laisse l'écran à la table. */
       cacher() {
@@ -459,6 +485,15 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       },
       entrer: () => tenter(() => joueur.commencer(poserLeCoup)),
       resoudre,
+      /** Joue au monde le geste `type` du siège `siege` ; ce qu'il a joué, que `poursuivre` suit. */
+      auSiege: (siege: number, type: string, args: readonly unknown[]): CoupJoue => joueur.auSiege(siege, type, args, panneau),
+      /** Rend au monde l'affaire que porte la partie `save`, jouée par un autre joueur ; ce qu'elle y a joué. */
+      rendreLAffaire: (save: PartieEnvoyee['save'], issue?: RencontreClose['issue']): CoupJoue => joueur.rendreLAffaire(save, issue, panneau),
+      /** Joue la suite, que rien ne retient plus ailleurs, après le coup `coup`. */
+      poursuivre(coup?: CoupJoue) {
+        ailleurs = false;
+        tenter(() => { if (coup) poserLeCoup(coup); });
+      },
       fermer() {
         fermer();
         section.remove();

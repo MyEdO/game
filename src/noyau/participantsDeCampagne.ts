@@ -41,7 +41,7 @@ export function sansParticipantDuSiege(net: NetState, siege: number): NetState {
 export function inscrireLeNouveauParticipant(
   s: CampagneAssise,
   siege: number,
-): { participantId: IdParticipantDeCampagne; patch: CampagneAssise } | undefined {
+): { participantId: IdParticipantDeCampagne; patch: CampagneAssise & Pick<Jeu, 'joueurLocal'> } | undefined {
   const { net } = s;
   if (net.mode !== 'hote' || siege === 0 || net.presence[siege] === 'absent' || participantDuSiege(s, siege) !== undefined) return undefined;
   const nom = net.seatNames[siege];
@@ -51,6 +51,7 @@ export function inscrireLeNouveauParticipant(
     participantId: id,
     patch: {
       participantsDeCampagne: [...s.participantsDeCampagne, { id, nom }],
+      joueurLocal: net.seatNames[0] ?? null,
       net: { ...net, participantParSiege: { ...net.participantParSiege, [siege]: id } },
     },
   };

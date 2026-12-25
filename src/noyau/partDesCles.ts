@@ -12,26 +12,57 @@ import { avecLaCompagnie, compagnieDeLaPlace, compagnieParId, participantDeLaCom
 import { bandesDesJoueurs } from './sieges';
 import { joueurDe } from './succession';
 import { marquesDuMonde } from './monde/usable';
+import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 
 /** La part d'une clé : `monde`, elle va chez le joueur et ne revient pas ; `bande`, ses entrées à la bande y vont et en
  *  reviennent ; `partie`, elle y repart de l'état initial (`etatInitialDuJeu`) et ne revient pas. */
 type PartDUneCle = 'monde' | 'bande' | 'partie';
 
-/** La part de chaque clé d'une save. */
+/** L'échange du participant `de` et du participant local : le participant que devient chacun (`devient`). */
+interface EchangeDeParticipant { de: IdParticipantDeCampagne; devient(participant: IdParticipantDeCampagne): IdParticipantDeCampagne }
+/** Une clé où un participant est écrit : sa part, et sa valeur dans `s` une fois l'échange fait. */
+type CleDeParticipant<K extends keyof DonneesDeSave> = { part: PartDUneCle; echange: (s: EtatDeJeu, e: EchangeDeParticipant) => EtatDeJeu[K] };
+
+const tableEchangee = <V>(par: Record<IdParticipantDeCampagne, V>, { devient }: EchangeDeParticipant): Record<IdParticipantDeCampagne, V> =>
+  Object.fromEntries(Object.entries(par).map(([id, v]) => [devient(Number(id)), v]));
+
+/** La part de chaque clé d'une save, et l'échange de participant de celles où un participant est écrit. */
 export const PART_DES_CLES = {
-  party: 'bande', compagnies: 'bande', possessions: 'bande', detenus: 'bande', tourDeCampagne: 'bande',
+  compagnies: {
+    part: 'bande', echange: (s, { devient }) => s.compagnies.map(({ participant, ...c }) => {
+      const tenant = c.pilotage || c.candidats ? undefined : devient(participant ?? PARTICIPANT_LOCAL);
+      return tenant ? { ...c, participant: tenant } : c;
+    }),
+  },
+  scheduledEffects: { part: 'bande', echange: (s, { devient }) => s.scheduledEffects.map((x) => (x.participant === undefined ? x : { ...x, participant: devient(x.participant) })) },
+  succession: {
+    part: 'bande', echange: ({ succession: s }, { devient }) => ({
+      ...s, titulaireParHeros: Object.fromEntries(Object.entries(s.titulaireParHeros).map(([id, p]) => [id, devient(p)])),
+      droits: s.droits.map((d) => ({ ...d, participantId: devient(d.participantId) })),
+    }),
+  },
+  dossiersDeDestinee: {
+    part: 'bande', echange: (s, { devient }) => Object.fromEntries(Object.entries(s.dossiersDeDestinee)
+      .map(([id, d]) => [id, d.participantId === undefined ? d : { ...d, participantId: devient(d.participantId) }])),
+  },
+  finsTenues: { part: 'monde', echange: (s, e) => tableEchangee(s.finsTenues, e) },
+  finsAtteintes: { part: 'monde', echange: (s, e) => tableEchangee(s.finsAtteintes, e) },
+  victoiresLues: { part: 'monde', echange: (s, { devient }) => s.victoiresLues.map(devient) },
+  participantsDeCampagne: { part: 'monde', echange: (s, { de }) => s.participantsDeCampagne.map((p) => (p.id === de && s.joueurLocal !== null ? { ...p, nom: s.joueurLocal } : p)) },
+  joueurLocal: { part: 'monde', echange: (s, { de }) => garanti(s.participantsDeCampagne.find((p) => p.id === de), String(de), 'participant de la campagne').nom },
+
+  party: 'bande', possessions: 'bande', detenus: 'bande', tourDeCampagne: 'bande',
   flags: 'bande', explored: 'bande', personnesVues: 'bande', meneurChoisi: 'bande', journal: 'bande', reperesDuJournal: 'bande', clues: 'bande', dialogueHistory: 'bande',
   abattus: 'bande', combatsRapportes: 'bande', ambitionsSoldees: 'bande',
   objectives: 'bande', objectifsSoldes: 'bande', etapesFranchies: 'bande', ambitionsPrises: 'bande', placesDAmbition: 'bande',
-  bank: 'bande', favors: 'bande', pendingOrders: 'bande', tradeRumours: 'bande', scheduledEffects: 'bande',
-  succession: 'bande', dossiersDeDestinee: 'bande', etatDeContagion: 'bande',
+  bank: 'bande', favors: 'bande', pendingOrders: 'bande', tradeRumours: 'bande',
+  etatDeContagion: 'bande',
   lastUpkeepDay: 'bande', derniereAubeDeLaReserve: 'bande', lastNightDay: 'bande',
   merchantStocks: 'bande', etalsDuJour: 'bande', recherchesDuMilieu: 'bande', sitesVisites: 'bande', sceneInstances: 'bande', fichesDesPnj: 'bande', objetsAuSol: 'bande', worldMap: 'bande',
 
   gameTime: 'monde', prochainId: 'monde', suiteDesBrouillons: 'monde', lignesAuJournal: 'monde', faitsDuTour: 'monde', combatsOuverts: 'monde',
   campaignDoc: 'monde', campaignSceneId: 'monde', contenuDuProjet: 'monde', chapitreDepuis: 'monde', clotureConsommee: 'monde',
-  finsTenues: 'monde', finsAtteintes: 'monde', victoiresLues: 'monde', participantsDeCampagne: 'monde',
   compagnieDuGroupe: 'monde', contratsOffertsAuGroupe: 'monde', exclusifsTenus: 'monde', personnagesTenus: 'monde', travelDayHours: 'monde', lieuOuvert: 'monde',
   etats: 'monde', identitesFigees: 'monde', tenants: 'monde', postesDesLieux: 'monde', attitudes: 'monde', entreprises: 'monde', fretDesLieux: 'monde',
   ravitaillementEchange: 'monde', mecenes: 'monde', ruinesAnnoncees: 'monde', blocus: 'monde', guetRenforce: 'monde', jungle: 'monde',
@@ -54,7 +85,21 @@ export const PART_DES_CLES = {
   pendingShipBattery: 'partie', pendingShanty: 'partie', pendingRoundStart: 'partie', pendingFateSave: 'partie', pendingVictory: 'partie',
   pendingLoot: 'partie', pendingCampaign: 'partie', pendingActivity: 'partie', pendingMountTarget: 'partie', pendingDeparture: 'partie',
   pendingSeaActivities: 'partie', pendingShoreLeave: 'partie',
-} as const satisfies Record<keyof DonneesDeSave, PartDUneCle>;
+} as const satisfies { [K in keyof DonneesDeSave]: PartDUneCle | CleDeParticipant<K> };
+
+/** La part de la clé `cle` d'une save (`PART_DES_CLES`). */
+export function partDeLaCle(cle: keyof DonneesDeSave): PartDUneCle {
+  const part = PART_DES_CLES[cle];
+  return typeof part === 'string' ? part : part.part;
+}
+
+/** `s` où le participant `de` et le participant local ont échangé leur place, partout où l'un des deux est écrit
+ *  (`PART_DES_CLES`) : son propre inverse. PUR. MyEdO/game#5325 */
+export function participantEchange(s: Jeu, de: IdParticipantDeCampagne): Jeu {
+  if (de === PARTICIPANT_LOCAL) return s;
+  const e: EchangeDeParticipant = { de, devient: (p) => (p === de ? PARTICIPANT_LOCAL : p === PARTICIPANT_LOCAL ? de : p) };
+  return { ...s, ...Object.fromEntries(Object.entries(PART_DES_CLES).flatMap(([cle, part]) => (typeof part === 'string' ? [] : [[cle, part.echange(s, e)]]))) };
+}
 
 /** Le porteur d'une entrée de chaque liste de part `bande` : sa compagnie ou son héros ; absent, la compagnie du groupe. */
 const PORTEUR_DE_L_ENTREE = {

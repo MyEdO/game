@@ -140,7 +140,7 @@ export class GuestSession {
         return;
       }
       if (m.kind === 'intent-refused' && this.joined) this.opts.onIntentRefused?.(m.texte);
-      if ((m.kind === 'partie' || m.kind === 'partie-close' || m.kind === 'table') && this.joined) this.opts.onTable?.(m);
+      if ((m.kind === 'partie' || m.kind === 'partie-close' || m.kind === 'monde' || m.kind === 'table') && this.joined) this.opts.onTable?.(m);
       if (m.kind === 'error' && m.reason === 'protocol-mismatch') this.opts.onProtocolMismatch?.(m.expected, m.got);
       if (m.kind === 'error' && m.reason === 'format-mismatch') this.opts.onFormatMismatch?.();
     });

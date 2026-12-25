@@ -7,7 +7,8 @@
  *  - INVITÉ : rejoint par code ; ses actions de l'allowlist partent en intention vers l'hôte
  *    (`transmettreLesIntentions`, `noyau/reseau.ts`), l'état local n'est que le reflet des instantanés reçus.
  *  - CAMPAGNE À BANDES (`EtatDeJeu.reglageDuTour`, déclaré par le jeu) : l'hôte tient seul le monde. Aucun siège n'en
- *    reçoit l'instantané ni n'y joue d'intention ; chacun reçoit de la table (`table.ts`) sa partie, et la rend.
+ *    reçoit l'instantané ; chacun reçoit de la table (`table.ts`) sa partie, et la rend. Il n'y joue d'intention que dans
+ *    la fenêtre du monde que la table lui a donnée (sorte `jet`).
  *    MyEdO/game#5325
  * Reconnexion (spec v2 §6) : coupure d'un invité → son siège est réservé `GRACE_MS` (présence `absent` chez l'hôte), il
  * reprend par token (persisté par room, `cleDuJeton`) ; passé la grâce, ses héros reviennent à l'hôte (`fermerLeSiege`).
@@ -29,7 +30,7 @@ import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { gesteDuVerbe, SANS_PISTE, type Geste } from '../geste';
 import { ErreurDeGeste } from '../partie';
-import type { EtatDeLaTable, MessageDeLaTable, PartieEnvoyee, PartieRendue, SorteDePartie } from './protocol';
+import type { EtatDeLaTable, MessageDeLaTable, MondeGarde, PartieEnvoyee, PartieRendue, SorteDePartie } from './protocol';
 import { MessageTropVolumineux, RoomGuest, RoomHost, type PortsDuRelais } from './relay';
 import { GuestSession, HostSession } from './session';
 import { tenirLaTable, type MondeDeLaTable, type Table } from './table';
@@ -65,8 +66,10 @@ export interface RappelsDesBandes extends MondeDeLaTable {
   recevoirLaTable(table: EtatDeLaTable): void;
   /** INVITÉ : sa partie à jouer ; la même, au même id, à chaque reprise du lien. */
   recevoirLaPartie(partie: PartieEnvoyee): void;
-  /** INVITÉ : la partie `id` qu'il a rendue est au monde. Un refus va à `refuserLIntention`. */
+  /** INVITÉ : la partie `id` qu'il a rendue est au monde, ou la fenêtre du monde qu'il tenait est close. Un refus va à `refuserLIntention`. */
   cloreLaPartie(id: string): void;
+  /** INVITÉ : le monde au début d'une semaine, à garder pour un autre soir. */
+  garderLeMonde(monde: MondeGarde): void;
   /** HÔTE : la partie du siège `siege`, trop grosse pour le relay, n'est pas partie. */
   partieTropGrosse(siege: number): void;
 }
@@ -122,10 +125,16 @@ export interface Salon {
   choisirLaFaction(faction: string): string | null;
   /** HÔTE : envoie au siège `siege` sa partie `sorte` (`MondeDeLaTable.envoyer`) ; rend le refus de la table ou du monde. */
   envoyerLaPartie(siege: number, sorte: SorteDePartie): string | null;
+  /** HÔTE : clôt la fenêtre du monde que tenait le siège `siege` ; rien s'il n'en tient pas. */
+  cloreLaFenetre(siege: number): void;
+  /** HÔTE : donne au siège `siege` le monde à garder. */
+  donnerLeMonde(siege: number, monde: MondeGarde): void;
   /** HÔTE : redit la table à tous quand le monde l'a changée. */
   direLaTable(): void;
   /** HÔTE : ferme le siège `siege` sans attendre la fin de son délai de reprise ; un joueur encore assis se lit absent. */
   fermerLeSiege(siege: number): void;
+  /** INVITÉ : joue au monde de l'hôte le geste `action` ; son refus revient à `refuserLIntention`. */
+  jouerAuMonde(action: string, args: unknown[]): void;
   /** INVITÉ : rend à l'hôte la partie reçue, jouée. */
   rendreLaPartie(rendue: PartieRendue): void;
 }
@@ -262,7 +271,7 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
     host = new HostSession({
       build: buildDeLaCoop(),
       applyIntent: (action, args, siege) => {
-        if (aBandes() || !GUEST_INTENTS.has(action)) return;
+        if ((aBandes() && table?.joue(siege) !== 'jet') || !GUEST_INTENTS.has(action)) return;
         let geste: Geste;
         try {
           geste = withActingSeat(siege, () => gesteDuVerbe(get(), { type: action, args }, SANS_PISTE));
@@ -325,6 +334,7 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
   function recevoirDeLaTable(m: MessageDeLaTable): void {
     if (m.kind === 'table') ports.bandes?.recevoirLaTable(m);
     else if (m.kind === 'partie') ports.bandes?.recevoirLaPartie({ id: m.id, sorte: m.sorte, save: m.save });
+    else if (m.kind === 'monde') ports.bandes?.garderLeMonde({ save: m.save, participant: m.participant });
     else ports.bandes?.cloreLaPartie(m.id);
   }
 
@@ -394,6 +404,8 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
       return null;
     },
     envoyerLaPartie: (siege, sorte) => garanti(table, 'table', 'table du salon hôte').envoyer(siege, sorte),
+    cloreLaFenetre: (siege) => table?.clore(siege),
+    donnerLeMonde: (siege, monde) => host?.envoyer({ kind: 'monde', ...monde }, siege),
     direLaTable: () => table?.redire(),
     fermerLeSiege: (siege) => {
       graces.get(siege)?.();
@@ -401,6 +413,7 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
       table?.fermer(siege);
       roomHost?.closeSeat(siege);
     },
+    jouerAuMonde: (action, args) => guest?.sendIntent(action, args),
     rendreLaPartie: (rendue) => guest?.envoyer({ kind: 'rendue', ...rendue }),
   };
 }

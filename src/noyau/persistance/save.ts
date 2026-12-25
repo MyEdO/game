@@ -40,7 +40,7 @@ import {
   type Region,
   type PlaceService,
 } from '../worldMap';
-import { allureRefusee, type OrdreDeCampagne } from '../tourDeCampagne';
+import { allureRefusee, type OrdreDeCampagne, type RencontreDuTour } from '../tourDeCampagne';
 import { z } from 'zod';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
@@ -274,6 +274,7 @@ function isValidSave(s: unknown): s is SaveGame {
     && coeurSchema.safeParse(coeur).success
     && !!data && typeof data === 'object'
     && participantsDeCampagneSchema.safeParse(data.participantsDeCampagne).success
+    && (data.joueurLocal === null || (typeof data.joueurLocal === 'string' && data.joueurLocal.trim() !== ''))
     && successionValide(data.succession, data.participantsDeCampagne.length)
     && dossiersDeDestineeValides(data)
     && Array.isArray(data.compagnies) && data.compagnies.some((c) => c?.id === data.compagnieDuGroupe)
@@ -683,6 +684,14 @@ const ORDRES_DU_TOUR = {
   deplacer: z.strictObject({ verbe: z.literal('deplacer'), route: z.string(), vers: refDeLieuEtatSchema, mode: z.string(), heuresParJour: z.int().positive().optional() }),
 } satisfies { [V in OrdreDeCampagne['verbe']]: z.ZodType<{ verbe: V }> };
 
+/** Un schéma par champ de `T`, les optionnels compris : un champ neuf du type s'écrit aussi à la frontière de la save. */
+type ChampsDe<T> = { [K in keyof T]-?: z.ZodType };
+
+const champsDeLaRencontre = {
+  camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative(),
+  enfuis: z.array(z.string()).optional(), introductions: z.tuple([z.string(), z.string()]).optional(),
+};
+
 /** Le tour de campagne (`EtatDeJeu.tourDeCampagne`) à la frontière de la save. MyEdO/game#5753 */
 const tourDeCampagneSchema = z.strictObject({
   numero: z.int().positive(),
@@ -694,9 +703,9 @@ const tourDeCampagneSchema = z.strictObject({
     aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(), faitDuDepart: z.int().nonnegative(), ...champsDeLEtatDEtape,
   }).refine(({ depart, arrivee, aConfronterDepuis }) => depart < arrivee && depart <= aConfronterDepuis)),
   rencontres: z.array(z.union([
-    z.strictObject({ lieu: refDeLieuEtatSchema, camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative() }),
-    z.strictObject({ route: z.string(), minute: z.number(), camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative() }),
-    z.strictObject({ visite: z.string(), lieu: refDeLieuEtatSchema, fait: z.int().nonnegative() }),
+    z.strictObject({ lieu: refDeLieuEtatSchema, ...champsDeLaRencontre } satisfies ChampsDe<Extract<RencontreDuTour, { camps: unknown; lieu: unknown }>>),
+    z.strictObject({ route: z.string(), minute: z.number(), ...champsDeLaRencontre } satisfies ChampsDe<Extract<RencontreDuTour, { route: unknown }>>),
+    z.strictObject({ visite: z.string(), lieu: refDeLieuEtatSchema, fait: z.int().nonnegative() } satisfies ChampsDe<Extract<RencontreDuTour, { visite: unknown }>>),
   ])),
 }).nullable();
 

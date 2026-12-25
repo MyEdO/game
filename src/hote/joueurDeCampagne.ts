@@ -30,14 +30,17 @@ import {
   type FxDuLieu,
   type HerosEngage,
   type Jeu as Partie,
+  type SaveGame,
   type MeteoDuLieu,
   fenetreDuJeu,
   gesteDeResoudreLeTour,
   rencontreAuxDesDuMonde,
   ordresDuSiege,
   siegeDe,
+  siegesDeLaRencontre,
+  compagniesDe,
+  refusDeLaRencontreDistante,
   surfaceDesEtapes,
-  withActingSeat,
   employeurDuGroupe,
   humanizeRefus,
 } from '../noyau/index';
@@ -119,6 +122,17 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
   if (!debut.reprise) jouerLesGestesAttendus(o, [], {}, () => null);
   const etat = o.partie.etat;
   const { depart } = debut;
+  /** Le siège présent d'un autre joueur qui tient seul la fenêtre ouverte au monde, hors combat : celui de son porteur, de
+   *  chaque rangée d'une étape à rangées, au bilan de chaque étape qui a un porteur ; `null` sinon. MyEdO/game#6356 */
+  const siegeDeLaFenetre = (): number | null => {
+    const s = etat(), f = s.battle ? null : fenetreDuJeu(s);
+    if (!f) return null;
+    const porteurs = (f.etape ? [f.etape] : f.cle === 'cascade' ? s.pendingCascade!.participants : [])
+      .flatMap((etape) => etape.participants?.map((r) => r.id) ?? (etape.actorId === undefined && !f.etape ? [] : [etape.actorId]));
+    const sieges = new Set((porteurs.length ? porteurs : [f.proprietaire]).map((id) => siegeDe(s, id)));
+    const [siege] = sieges;
+    return sieges.has(s.net.mySeat) || s.net.presence[siege] === 'absent' ? null : siege;
+  };
   /** Entre dans la scène du lieu de départ ; rend l'entrée. */
   const entrer = (poser: (coup: CoupJoue) => void): CoupJoue => {
     const { scene: { id: entreeDuLieu } } = origine();
@@ -215,8 +229,10 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
       campagne.jouerLOuverture(o);
       if (depart !== undefined) poser(jouer([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: origine().id } } }] }], entree.panneau));
     },
-    /** Donne l'ordre de tenir à chaque compagnie de ce joueur qui en attend un. MyEdO/game#5325 */
-    tenirLesAutres: (panneau: PanneauDeLHote): CoupJoue[] => ordresDuSiege(etat(), etat().net.mySeat).filter((x) => !x.ordre && x.offre.length)
+    /** Donne l'ordre de tenir à chaque compagnie de ce joueur qui en attend un, hors de celles d'un joueur absent, que l'IA
+     *  mène. MyEdO/game#5325 */
+    tenirLesAutres: (panneau: PanneauDeLHote): CoupJoue[] => ordresDuSiege(etat(), etat().net.mySeat)
+      .filter((x) => !x.ordre && x.offre.length && compagnieParId(etat(), x.compagnie)!.participant === undefined)
       .map(({ compagnie }) => jouerLeJeu(o, { type: NOM_DE_VERBE.ordonner, args: [compagnie, { verbe: 'tenir' }] }, panneau)),
     semaine: (panneau: PanneauDeLHote) => jouer([{ type: 'interlude', weeks: 1 }], panneau),
     /** Résout le tour de campagne (`gesteDeResoudreLeTour`), ses fenêtres laissées au joueur ; lève son refus. MyEdO/game#7024 */
@@ -230,38 +246,35 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
       const { refus } = gesteDeResoudreLeTour(etat());
       return refus?.motif === 'ordresAttendus' ? null : humanizeRefus(refus, etat().catalogue);
     },
-    /** Joue les fenêtres de cascade qu'aucun joueur ne tient devant cet écran à la table `t`, le monde ou une visite : celles
-     *  d'aucun siège humain (`surfaceDesEtapes` : l'étape au curseur, au bilan toutes), et celles d'un autre siège, dont le
-     *  joueur est à sa propre partie, chacune au nom de son siège ; jusqu'à la première autre fenêtre ou au repos, jamais en
-     *  combat ; un coup vide quand aucune n'attend. MyEdO/game#7392 ; MyEdO/game#5325 */
+    /** Joue les fenêtres de cascade qu'aucun joueur ne tient à la table `t`, le monde ou une visite (`surfaceDesEtapes` :
+     *  l'étape au curseur, au bilan toutes) ; jusqu'à la première autre fenêtre ou au repos, jamais en combat ; un coup vide
+     *  quand aucune n'attend. MyEdO/game#7392 */
     sansJoueur(panneau: PanneauDeLHote, t = o): CoupJoue {
       const resultats: CoupJoue['resultats'] = [];
       const ecouter = (r: CoupJoue['resultats'][number]) => { resultats.push(r); };
-      /** Le siège autre que celui de cet écran qui tient la fenêtre de cascade ouverte, `null` sinon. */
-      const autreSiege = (s: Partie): number | null => {
+      jouerLesGestesAttendus(t, [], { ecouter, choisir: choisirSansJoueur }, (s) => {
         const f = s.battle ? null : fenetreDuJeu(s);
-        const siege = f?.cle === 'cascade' ? siegeDe(s, f.proprietaire) : s.net.mySeat;
-        return siege === s.net.mySeat ? null : siege;
-      };
-      for (;;) {
-        jouerLesGestesAttendus(t, [], { ecouter, choisir: choisirSansJoueur }, (s) => {
-          const f = s.battle ? null : fenetreDuJeu(s);
-          if (f?.cle !== 'cascade') return true;
-          return surfaceDesEtapes(t.partie.etat, f.etape ? [f.etape] : s.pendingCascade!.participants) === 'I' ? null : true;
-        });
-        const siege = autreSiege(t.partie.etat());
-        if (siege === null) break;
-        if (!('fin' in withActingSeat(siege, () => jouerLesGestesAttendus(t, [], { ecouter, choisir: choisirSansJoueur, siege }, (s) => (autreSiege(s) === siege ? null : true))))) break;
-      }
+        if (f?.cle !== 'cascade') return true;
+        return surfaceDesEtapes(t.partie.etat, f.etape ? [f.etape] : s.pendingCascade!.participants) === 'I' ? null : true;
+      });
       return { panneau, journal: lignesSuivantes(t, resultats.flatMap((r) => r.journal)), resultats };
+    },
+    siegeDeLaFenetre,
+    /** Joue au monde le geste `type` du siège `siege`, sous l'autorité de ce siège ; le bilan qu'il tient, dont les étapes
+     *  sans porteur sont au monde, se clôt sous celle du monde. MyEdO/game#6356 */
+    auSiege(siege: number, type: string, args: readonly unknown[], panneau: PanneauDeLHote): CoupJoue {
+      const bilan = type === NOM_DE_VERBE.fenetreFermer && siegeDeLaFenetre() === siege && !fenetreDuJeu(etat())!.etape;
+      return jouerLeResultat(o, o.partie.envoyer({ type, args, ...(bilan ? {} : { siege }) } as Parameters<typeof o.partie.envoyer>[0]), panneau);
     },
     /** Joue la première affaire du tour en attente (`affaireEnAttente`) : une rencontre aux dés du monde
      *  (`rencontreAuxDesDuMonde`), le travail qui la joue sans joueur et rend le coup du monde ; sinon ouverte dans sa partie dérivée, que
-     *  `rendre` clôt : une rencontre, sur l'issue de son combat, la visite d'un site, sans issue. `null` : aucune n'attend.
-     *  MyEdO/game#7024 */
-    affaire(panneau: PanneauDeLHote): { sansJoueur: Generator<void, CoupJoue> } | AffaireOuverte | null {
+     *  `rendre` clôt : une rencontre, sur l'issue de son combat, la visite d'un site, sans issue. Celle d'un autre joueur
+     *  (`refusDeLaRencontreDistante`) se joue chez lui : son `siege`. `null` : aucune n'attend. MyEdO/game#7024 ;
+     *  MyEdO/game#6359 */
+    affaire(panneau: PanneauDeLHote): { siege: number } | { sansJoueur: Generator<void, CoupJoue> } | AffaireOuverte | null {
       const affaire = affaireEnAttente(etat());
       if (!affaire) return null;
+      if (refusDeLaRencontreDistante(etat())) return { siege: siegesDeLaRencontre(etat(), compagniesDe(affaire)).find((siege) => siege !== 0)! };
       if ('visite' in affaire) {
         const { lancement, ...derivee } = ouvrirLaRencontre(o, campagne.contenu);
         return { visite: affaire.lieu.lieu, derivee: { ...derivee, lignes: 0, jour: null }, recus: [lancement], rendre: (alors) => jouerLeResultat(o, rendreLeRapport(o, derivee).resultat, alors) };
@@ -272,6 +285,12 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
         visite: null, derivee: { ...derivee, lignes: 0, jour: null }, recus: [lancement],
         rendre: (issue, alors) => jouerLeResultat(o, rendreLeRapport(o, derivee, issue).resultat, alors),
       };
+    },
+    /** Rend au monde l'affaire que porte la partie `save`, jouée par un autre joueur, sur l'`issue` de sa rencontre, d'une
+     *  visite sans issue ; lève le refus du monde. MyEdO/game#6359 */
+    rendreLAffaire(save: SaveGame, issue: RencontreClose['issue'] | undefined, panneau: PanneauDeLHote): CoupJoue {
+      const derivee = campagne.recharger(save);
+      return jouerLeResultat(o, (issue === undefined ? rendreLeRapport(o, derivee) : rendreLeRapport(o, derivee, issue)).resultat, panneau);
     },
   };
 }

@@ -10,8 +10,9 @@ import { domainesDeLaPartie } from '../../src/hote/domaines';
 import { ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert, type RencontreDeLaCarte } from './ecranDeLaCarte';
 import { ouvrirLeCombat } from './ecranDeCombat';
 import type { Visite } from './immersion';
-import { partieEnLigne, type ReseauDeLaPage } from './enLigne';
+import { campagneAReprendre, partieEnLigne, type ReseauDeLaPage } from './enLigne';
 import { joueurDeCampagne } from './joueurDeCampagne';
+import type { MondeGarde } from '../../src/hote/coop/protocol';
 import { portsDeLaPage } from '../../src/hote/coop/page';
 import { AUTO_SLOT, avisDeRemplacement, ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import { jouerUnReglage } from '../../src/hote/reglages';
@@ -317,11 +318,12 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     quitterLeTitre();
     duGroupe.lancer(section, depart, reprise, () => { fermer(); titrer(); });
   };
-  /** La partie en ligne depuis l'écran titre, chaque écran de ce joueur sous sa section. MyEdO/game#5325 */
-  const menerEnLigne = () => {
+  /** La partie en ligne depuis l'écran titre, chaque écran de ce joueur sous sa section, le monde `reprise` rouvert s'il
+   *  l'héberge. MyEdO/game#5325 */
+  const menerEnLigne = (reprise: MondeGarde | null) => {
     const { section, fermer } = sectionDuGroupe(seuil);
     quitterLeTitre();
-    partieEnLigne({ campagne: partie, jeu: duGroupe.jeu, duGroupe, reseau, poser, graine, decor, salle: section, nouvelleSection: () => sectionDuGroupe(section).section, retour: () => { fermer(); titrer(); } });
+    partieEnLigne({ campagne: partie, jeu: duGroupe.jeu, duGroupe, reseau, poser, graine, decor, salle: section, nouvelleSection: () => sectionDuGroupe(section).section, reprise, retour: () => { fermer(); titrer(); } });
   };
   /** Le monde observé, repris de sa sauvegarde `save`. */
   const reprendreLObservation = (save: Sauvegarde) => ouvrir({ ouvrir: titre, reprise: { save, suivi: lireLeSuivi(stockage, joueur, save.savedAt) } });
@@ -332,7 +334,12 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
           { nom: t('ecran.accueil.observer.reprendre'), attrs: 'data-observation="reprendre"' }, { nom: t('ecran.accueil.observer.nouvelle'), attrs: 'data-observation="nouvelle"' },
         ]) : ouvrir({ ouvrir: titre });
       }
-      if (jeu.accueil === 'salon') return menerEnLigne();
+      if (jeu.accueil === 'salon') {
+        const gardee = campagneAReprendre(duGroupe.garde, duGroupe.jeu);
+        return gardee ? demanderAuTitre(t('ecran.table.reprise', { noms: gardee.noms, n: gardee.semaine }), [
+          { nom: t('ecran.table.reprise.heberger'), attrs: 'data-en-ligne="reprendre"' }, { nom: t('ecran.table.reprise.salon'), attrs: 'data-en-ligne="salon"' },
+        ]) : menerEnLigne(null);
+      }
       const avis = avisDeRemplacement(duGroupe.garde, duGroupe.jeu);
       return avis ? demanderAuTitre(avis.texte, [{ nom: avis.remplacer, attrs: 'data-remplacer' }]) : mener(null);
     }
@@ -361,6 +368,8 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
       const save = observation === 'reprendre' && lireLaSauvegarde(stockage, joueur, AUTO_SLOT);
       return save ? reprendreLObservation(save) : ouvrir({ ouvrir: titre });
     }
+    const table = cible.closest<HTMLElement>('[data-en-ligne]')?.dataset.enLigne;
+    if (table) return menerEnLigne(table === 'reprendre' ? campagneAReprendre(duGroupe.garde, duGroupe.jeu)?.monde ?? null : null);
     // La partie ouverte rend la main avec son fil : la page repart de son titre.
     if (cible.closest('[data-accueil]:enabled')) return ecran ? location.reload() : titrer();
   });

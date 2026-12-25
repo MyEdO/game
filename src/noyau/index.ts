@@ -456,7 +456,9 @@ export { quiTientLaMain, withActingSeat } from './netOwnership';
 export {
   fermerLeSiege,
   offreDuRoleDeMJ,
+  bandesDesJoueurs,
   siegeDe,
+  siegesDeLaRencontre,
   siegeDuHeros,
   siegesDeLaTable,
   siegesOfferts,
@@ -1065,12 +1067,18 @@ export {
   refusDesCompagniesDeDepart,
   refusDuReglageDuTour,
   rencontreAuxDesDuMonde,
+  compagniesDe,
   type OuDeLaRencontre,
   type RencontreDuTour,
   type RapportDeRencontre,
   type ReglageDuTour,
 } from './tourDeCampagne';
-export { partieDeLAffaire, partieVueDuSiege } from './partieDeLaBande';
+export {
+  partieDeLAffaire,
+  partieVueDuSiege,
+  fenetreDeLaBande,
+  mondeOuvertPar,
+} from './partieDeLaBande';
 export { lotDeLObjet } from './monde/carrier';
 export { butsAuSol, lieuxTenus, objetsDuScenarioPortes, type ButAuSol } from './objectifDeBataille';
 export { poseDuScenario, scenarioDeLaRencontre, sceneDuScenario } from './scenariosDeBataille';
