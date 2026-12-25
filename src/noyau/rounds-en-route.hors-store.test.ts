@@ -16,7 +16,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
 import { creditBourse } from './bourseFlow';
 import { carteDeMer } from './carteDeMer.testkit';
-import { draineEtapes } from './cascade.testkit';
+import { draineEtapes, naitreDOffice } from './cascade.testkit';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { avecRencontres } from './monde/encounterAuthoring';
 import { emptyScene, type Scene } from './monde/scene';
@@ -50,6 +50,7 @@ function auDepart(h: Combatant, trace: Partial<MapRouteTrace>, programme: Progra
     scenes: [scene('port-a'), scene('port-b')], entryId: 'port-a', projet: null,
     worldMap: { ...carteDeMer, routes: [{ ...route, perilDie: 0, ...trace }] },
   });
+  naitreDOffice(banc.getState);
   const jour = Math.floor(DEPART / MINUTES_PER_DAY);
   banc.setState({ gameTime: DEPART, lastUpkeepDay: jour, lastNightDay: jour, scheduledEffects: programme });
   return banc;

@@ -101,6 +101,7 @@ export type RuleId =
   | 'exposition-hydrique'
   /** Précipitations de la Mer des Griffes, qui modulent les Tests en mer (`MDG 13`). */
   | 'meteo-maritime'
+  | 'navigation-maritime'
   | 'echouer-en-mer'
   | 'navigation-echouage'
   | 'lieu-de-l-entretien-du-navire'
@@ -215,8 +216,10 @@ export const TESTS_DE_REGLE = {
   'temps-de-voyage': ['marche-forcee'],
   'bras-de-fer-en-ville': ['initier', 'tenir-tete'],
   'cout-de-la-guerre': ['retenir'],
-  'peser-sur-un-conseil': ['charme', 'intimidation'],
+  'peser-sur-un-conseil': ['charme', 'intimidation', 'subornation', 'mensonge'],
+  'parler-en-public': ['conseil'],
   'chasse-a-l-homme': ['sommer', 'sommer-sous-termes-favorables', 'refuser-de-se-rendre', 'poursuivre', 'fuir'],
+  'prisonniers-de-guerre': ['enroler', 'refuser'],
   'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
   detroussement: ['menacer', 'tenir-bon'],
   poursuite: ['a-pied', 'en-selle', 'a-l-attelage'],
@@ -255,6 +258,7 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   'apprentissage-particulier': { category: 'activities', id: 'learn' },
   'exposition-hydrique': { category: 'regles', id: 'exposition-hydrique' },
   'meteo-maritime': { category: 'seaWeather', id: 'seaWeather' },
+  'navigation-maritime': { category: 'seaNavigation', id: 'seaNavigation' },
   'echouer-en-mer': { category: 'seaPerils', id: 'seaPerils' },
   'navigation-echouage': { category: 'regles', id: 'navigation-echouage' },
   'reparer-les-navires': { category: 'regles', id: 'reparer-les-navires' },

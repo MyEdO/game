@@ -23,7 +23,7 @@ import { sexeDuPorteur } from '../data/schemas/catalogue/libelles';
 import { bourseOf } from '../engine/bourse';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { createHero } from '../engine/character';
-import { semaineCourante } from '../engine/gages';
+import { CONSCIENCE_PROFESSIONNELLE, semaineCourante } from '../engine/gages';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import { nomDe } from '../engine/nom';
@@ -86,6 +86,8 @@ const LIVRE = {
   'planDeBestiaire.json': [{ id: idDeFixtureSousCatalogue('planDeBestiaire', RACE, undefined, VIDE), type: 'planDeBestiaire' as const, label: 'Plan des clients', race: { id: RACE }, echelle: 1, localisations: 'humanoide' as const, maison: 'fixture' }],
 };
 const CAT = catalogueAvec(LIVRE);
+/** Sans la Conscience professionnelle, qui change la paie de l'engagé. AA 09 l.450-471 */
+const CAT_SANS_CONSCIENCE = catalogueAvec(LIVRE, { regles: { [CONSCIENCE_PROFESSIONNELLE]: false } });
 const CAT_5E = catalogueAvec(LIVRE, { regles: {}, coeur: '5e' });
 /** Le premier groupe est le conteur, le second une famille, l'hôte le géant ; le lit est commun. */
 const DES = { nom: 1, lit: 3, hote: 1, premiers: 1, seconds: 2 };
@@ -108,13 +110,18 @@ function ouvrir({ cat = CAT, des = DES, brass = 10_000, taille = 4 }: { cat?: Ca
   const offres = () => (taverne().offres ?? []).map((o) => o.id);
   const enVue = (id: string) => lieuEnVue(s())!.services[0].gestes.find((g) => g.id === id);
   const prendre = (id: string) => s().prendreLOffre(taverne().id, id);
+  /** Prend l'offre `id`, puis joue les dés de l'engagé qu'elle ouvre. */
+  const engagerPar = (id: string) => {
+    prendre(id);
+    draineEtapes(banc.getState);
+  };
   const recrue = () => s().party.find((h) => h.id !== 'chef')!;
   /** Attend, les dés des étapes ouvertes posés à `poses` ; rend l'étape de chacune. */
   const attendre = (poses: Readonly<Record<string, number>>) => {
     prendre('attendre');
     return draineEtapes(banc.getState, 10, (e) => poses[e.meta?.opsDeCle as string]).map((e) => e.meta?.opsDeCle);
   };
-  return { banc, s, taverne, offres, enVue, prendre, recrue, attendre };
+  return { banc, s, taverne, offres, enVue, prendre, engagerPar, recrue, attendre };
 }
 const bourse = (h: Combatant) => toBrass(bourseOf(h));
 const chef = (banc: Banc) => banc.getState().party.find((h) => h.id === 'chef')!;
@@ -132,11 +139,11 @@ describe('l’engagé est un membre du groupe', () => {
   });
 
   it('les gages montrés sur l’offre sont ceux de l’avance, puis de chaque semaine', () => {
-    const { banc, s, enVue, prendre, recrue } = ouvrir();
+    const { banc, s, enVue, engagerPar, recrue } = ouvrir({ cat: CAT_SANS_CONSCIENCE });
     expect(enVue('engager-geant')).toMatchObject({ refus: null, engage: { gages: GAGES_DU_GEANT } });
     expect(enVue('engager-conteur')?.engage).toEqual({ gages: GAGES_DU_CONTEUR });
     const avant = bourse(chef(banc));
-    prendre('engager-geant');
+    engagerPar('engager-geant');
     expect(avant - bourse(chef(banc))).toBe(GAGES_DU_GEANT);
     expect(s().pendingLoot, 'sa bourse n’est pas un butin').toBeNull();
     expect(recrue().gages).toEqual({ payeeJusqua: semaineCourante(s()) });
@@ -192,10 +199,10 @@ describe('le client engagé quitte la taverne', () => {
   });
 
   it('le second groupe de la même rangée reste, et s’engage à son tour', () => {
-    const { s, prendre, offres, taverne } = ouvrir({ des: { ...DES, seconds: 1 } });
-    prendre('engager-conteur');
+    const { s, engagerPar, offres, taverne } = ouvrir({ des: { ...DES, seconds: 1 } });
+    engagerPar('engager-conteur');
     expect(offres()).toContain('engager-conteur');
-    prendre('engager-conteur');
+    engagerPar('engager-conteur');
     expect(offres()).toEqual(['attendre', 'parler-geant', 'engager-geant']);
     expect([taverne().tirage?.parties, s().party.length]).toEqual([['premiers', 'seconds'], 3]);
   });
@@ -221,9 +228,9 @@ describe('attendre d’autres clients', () => {
   });
 
   it('un nouveau client prend la place du parti ; l’hôte engagé ne revient pas', () => {
-    const { prendre, attendre, taverne, offres } = ouvrir();
-    prendre('engager-conteur');
-    prendre('engager-geant');
+    const { engagerPar, attendre, taverne, offres } = ouvrir();
+    engagerPar('engager-conteur');
+    engagerPar('engager-geant');
     expect(taverne().tirage?.parties).toEqual(['premiers', 'hote']);
     attendre({ premiers: 1, seconds: 2 });
     expect(taverne().tirage?.parties).toEqual(['hote']);

@@ -145,25 +145,8 @@ export const ENGINE_DELEGATED_ROLL_STOCK = new Map([
  * @type {Map<string, StockEntry>}
  */
 export const DES_HORS_PORTE_STOCK = new Map([
-  ['src/data/pregens.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['buildInventory', 'rollDice'] } }],
   ['src/noyau/combatFlow.ts', { n: 18, kind: 'dette', porteurs: { '#1474': ['lancerDeLaSecondeMain', 'resolveCasting', 'resolveCritique', 'resolveMagicMissile', 'resolveMelee', 'resolveRanged', 'rng.int', 'rollDisengageAttack', 'rollGrappleForce', 'rollMeleeAttacker', 'rollMeleeDefender', 'rollRangedAttacker'] } }],
   ['src/noyau/combatSlice.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['resolveCrewTestByRoles', 'resolveVolley'] } }],
-  ['src/noyau/lienDeLaBete.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['naitreEnPersonnage'] } }],
-  ['src/noyau/monde/spawn.ts', { n: 10, kind: 'dette', porteurs: { '#7589': ['argentDuPnj', 'porterAuParcours', 'randomizeChars', 'rng.int', 'rollDice', 'sortsDuPnj', 'tirerLaFourchette'] } }],
-  ['src/noyau/monde/planDuNiveau.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['sortsDuPnj', 'tirerUn'] } }],
-  ['src/noyau/monde/sceneNpc.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['generateName', 'tirerLesDetails'] } }],
-  ['src/noyau/creation/engagement.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['rollInitialWealth'] } }],
-  ['src/scenes/test-scenarios/14-voyage-maritime.ts', { n: 4, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
-  ['src/scenes/test-scenarios/15-commerce-fluvial.ts', { n: 4, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
-  ['src/scenes/test-scenarios/21-chute-du-greement.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
-  ['src/scenes/test-scenarios/embleme-au-combat.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
-  ['src/scenes/test-scenarios/entrainement.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
-  ['src/scenes/test-scenarios/familiers.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
-  ['src/scenes/test-scenarios/marche-equipement.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
-  ['src/scenes/test-scenarios/teinte-au-combat.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
-  ['src/scenes/test-scenarios/voyage.ts', { n: 4, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
-  ['src/noyau/tourDeCampagne.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['tirerUn'] } }],
-  ['src/noyau/bandeDeRencontre.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['tirerUn'] } }],
 ]);
 
 /**

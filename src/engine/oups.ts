@@ -182,7 +182,7 @@ export function desDOups(c: Combatant, weapon: Weapon, m: Maladresse, des: Reado
   const out: DemandeDeCasse[] = [];
   const indice = casseSurMaladresse(weapon, r, cat) ? seuilSolide(c, weapon, cat) : null;
   if (indice != null) out.push(deSolide(CLE_SOLIDE, indice, weapon.label));
-  if (r.kind === 'misfire' && hasQuality(weapon, 'salve', cat) && !exploseDeSaSalve(weapon, cat)) out.push({ cle: CLE_DE_LA_TABLE_DE_SALVE, libelle: t('step.salveMisfire', { weapon: weapon.label }), lecture: { kind: 'table', tableId: TABLE_SALVE_MISFIRE } });
+  if (r.kind === 'misfire' && qualiteACapacite(weapon, 'salvo', cat) && !exploseDeSaSalve(weapon, cat)) out.push({ cle: CLE_DE_LA_TABLE_DE_SALVE, libelle: t('step.salveMisfire', { weapon: weapon.label }), lecture: { kind: 'table', tableId: TABLE_SALVE_MISFIRE } });
   if (r.longFeu) out.push({ cle: CLE_LONG_FEU, spec: { n: 1, sides: 100 }, libelle: t('step.longFeu', { weapon: weapon.label, chance: r.longFeu }), lecture: { kind: 'rang' } });
   if (r.degagement && !(r.longFeu && (des.get(CLE_LONG_FEU) ?? 0) <= r.longFeu)) out.push({ cle: CLE_DEGAGEMENT, spec: r.degagement, libelle: t('step.degagement', { weapon: weapon.label }), lecture: { kind: 'rang' } });
   return out.filter((d) => !des.has(d.cle));

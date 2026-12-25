@@ -7,7 +7,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isPrayerFamily } from './combatFeatures/types';
-import { talentDamageReduction } from './combatFeatures/dispatch';
+import { featuresOf, talentDamageReduction } from './combatFeatures/dispatch';
 import { groupesDe, groupMatch } from './groups';
 import type { OpPassive } from './ops';
 import { passifsDesObjetsPortes } from './passifsDObjet';
@@ -55,10 +55,13 @@ export function degatsReduits(c: Combatant, degats: number, source: SourceDeDega
 }
 
 /** Les `blessures` que `auteur` inflige à `c`, divisées par la plus forte de ses atténuations qui visent un Groupe de
- *  l'auteur, arrondies au supérieur, puis bornées à son plafond. ADE II 04 l.468 ; DPG 34 l.173 */
-export function blessuresInfligeesPar(auteur: Combatant | undefined, c: Combatant, blessures: number, cat: Catalogue = catalogueDuProcessus()): number {
-  const plafond = Math.min(blessures, ...attenuationsSubies(c, 'plafond', cat).map(({ op }) => op.blessures));
-  if (!auteur || auteur.id === c.id) return plafond;
+ *  l'auteur, arrondies au supérieur, puis bornées à son plafond ; un Miracle `sort` qui blesse en inflige
+ *  `blessuresDeMiracle` de plus. ADE II 04 l.468 ; DPG 34 l.173 ; CRB 021 l.316 */
+export function blessuresInfligeesPar(auteur: Combatant | undefined, c: Combatant, nues: number, cat: Catalogue = catalogueDuProcessus(), sort?: string): number {
+  const plafond = Math.min(...attenuationsSubies(c, 'plafond', cat).map(({ op }) => op.blessures));
+  if (!auteur || auteur.id === c.id) return Math.min(plafond, nues);
+  const deMiracle = nues > 0 && entreeDe('spells', sort, cat)?.family === 'invocation';
+  const blessures = deMiracle ? featuresOf(auteur, cat).reduce((n, { def, ctx }) => n + (def.blessuresDeMiracle ?? 0) * ctx.level, nues) : nues;
   const par = attenuationsSubies(c, 'diviser', cat)
     .reduce((max, { op }) => (op.par > max && groupMatch(op.groupe.id, groupesDe(auteur, cat), cat) ? op.par : max), 1);
   return Math.min(plafond, Math.ceil(blessures / par));

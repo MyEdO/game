@@ -788,9 +788,9 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
   const horsAtteinte = spell ? castTargetBlock(get, active, spell, target) : null;
   if (horsAtteinte) return void refuserGeste(get, set, horsAtteinte.refus);
   // Sort de ZONE : un token n'est pas une cible (la zone se pose après le jet) → modale.
-  if (castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid)) return;
+  if (castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid, battle.sortLibre)) return;
   // L'incantation peut viser un allié, un ennemi ou soi-même.
-  castSpell(get, set, active, target, battle.selectedSpellId, battle.selectedSupportUid);
+  castSpell(get, set, active, target, battle.selectedSpellId, battle.selectedSupportUid, undefined, battle.sortLibre);
 }
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -809,8 +809,8 @@ function pushCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
  *  Sort non-zone : clic-sol sans effet en mode cast. */
 function castCommitTile(get: Get, set: Set, active: Combatant, _pt: Pt): void {
   const battle = get().battle;
-  if (battle && battle.action === 'incantation' && battle.selectedSpellId && !battle.acted && !get().pendingCast) {
-    castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid);
+  if (battle && battle.action === 'incantation' && battle.selectedSpellId && (battle.sortLibre || !battle.acted) && !get().pendingCast) {
+    castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid, battle.sortLibre);
   }
 }
 

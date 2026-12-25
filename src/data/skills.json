@@ -62,6 +62,15 @@
           "page": 34,
           "note": "EDOC 08 l.161"
         }
+      },
+      {
+        "id": "poesie",
+        "label": "Poésie",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 66,
+          "note": "HEPG 28 l.29"
+        }
       }
     ],
     "descRef": {
@@ -269,6 +278,25 @@
           "note": "TNP 12 l.5"
         },
         "pool": false
+      },
+      {
+        "id": "manticore",
+        "label": "Manticore",
+        "source": {
+          "book": "salzenmund",
+          "page": 111,
+          "note": "Salzenmund 56 l.61"
+        },
+        "pool": false
+      },
+      {
+        "id": "sang-froid",
+        "label": "Sang-froid",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 53,
+          "note": "TOS 17 l.107"
+        }
       }
     ],
     "descRef": {
@@ -1264,6 +1292,26 @@
             "quote": "Langue (Langue obscure)"
           }
         ]
+      },
+      {
+        "id": "sylvanien",
+        "label": "Sylvanien",
+        "source": {
+          "book": "sylvania",
+          "page": 15,
+          "note": "SYL 07 l.147"
+        },
+        "pool": false
+      },
+      {
+        "id": "hattennaff",
+        "label": "Hattennaff",
+        "source": {
+          "book": "sylvania",
+          "page": 80,
+          "note": "SYL 40 l.31"
+        },
+        "pool": false
       }
     ],
     "descRef": {
@@ -2793,6 +2841,76 @@
         "races": [
           "nain"
         ]
+      },
+      {
+        "id": "sylvanie",
+        "label": "Sylvanie",
+        "source": {
+          "book": "sylvania",
+          "page": 15,
+          "note": "SYL 07 l.147"
+        },
+        "pool": false
+      },
+      {
+        "id": "bylorak",
+        "label": "Bylorak",
+        "source": {
+          "book": "sylvania",
+          "page": 88,
+          "note": "SYL 46 l.33"
+        },
+        "pool": false
+      },
+      {
+        "id": "drakenhof",
+        "label": "Drakenhof",
+        "source": {
+          "book": "sylvania",
+          "page": 84,
+          "note": "SYL 44 l.25"
+        },
+        "pool": false
+      },
+      {
+        "id": "marais",
+        "label": "Marais",
+        "source": {
+          "book": "sylvania",
+          "page": 82,
+          "note": "SYL 42 l.27"
+        },
+        "pool": false
+      },
+      {
+        "id": "stirland",
+        "label": "Stirland",
+        "source": {
+          "book": "sylvania",
+          "page": 13,
+          "note": "SYL 07 l.73"
+        },
+        "pool": false
+      },
+      {
+        "id": "vampires",
+        "label": "Vampires",
+        "source": {
+          "book": "sylvania",
+          "page": 14,
+          "note": "SYL 07 l.109"
+        },
+        "pool": false
+      },
+      {
+        "id": "khaine",
+        "label": "Khaine",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 55,
+          "note": "TOS 17 l.319"
+        },
+        "pool": false
       }
     ],
     "descRef": {
@@ -3011,6 +3129,25 @@
           "book": "empire-en-ruine",
           "page": 180,
           "note": "EER 098 l.57"
+        },
+        "pool": false
+      },
+      {
+        "id": "guerriers-fantomes",
+        "label": "Guerriers fantômes",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 70,
+          "note": "HEPG 31 l.27"
+        }
+      },
+      {
+        "id": "autarii",
+        "label": "Autarii",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 54,
+          "note": "TOS 17 l.185"
         },
         "pool": false
       },
@@ -3338,6 +3475,116 @@
           "book": "guide-des-nains",
           "page": 112,
           "note": "DPG 30 l.37"
+        },
+        "pool": false
+      },
+      {
+        "id": "faucon-sanglant",
+        "label": "Faucon sanglant",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 64,
+          "note": "HEPG 27 l.21"
+        },
+        "pool": false
+      },
+      {
+        "id": "navire-faucon",
+        "label": "Navire-faucon",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 64,
+          "note": "HEPG 27 l.21"
+        },
+        "pool": false
+      },
+      {
+        "id": "navire-epervier",
+        "label": "Navire-épervier",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 64,
+          "note": "HEPG 27 l.21"
+        },
+        "pool": false
+      },
+      {
+        "id": "navire-aigle",
+        "label": "Navire-aigle",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 40,
+          "note": "HEPG 11 l.40"
+        },
+        "pool": false
+      },
+      {
+        "id": "albatros",
+        "label": "Albatros",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 42,
+          "note": "HEPG 13 l.7"
+        },
+        "pool": false
+      },
+      {
+        "id": "aigle-royal",
+        "label": "Aigle royal",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 42,
+          "note": "HEPG 13 l.8"
+        },
+        "pool": false
+      },
+      {
+        "id": "torda",
+        "label": "Torda",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 42,
+          "note": "HEPG 13 l.9"
+        },
+        "pool": false
+      },
+      {
+        "id": "navire-corbeau",
+        "label": "Navire corbeau",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 59,
+          "note": "TOS 23 l.7-9 ; TOS 24 l.36"
+        },
+        "pool": false
+      },
+      {
+        "id": "barque-tempete",
+        "label": "Barque-tempête",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 59,
+          "note": "TOS 23 l.11-13 ; TOS 24 l.37"
+        },
+        "pool": false
+      },
+      {
+        "id": "soute-epave",
+        "label": "Soute-épave",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 60,
+          "note": "TOS 23 l.15-17 ; TOS 24 l.38"
+        },
+        "pool": false
+      },
+      {
+        "id": "fleau-des-marees",
+        "label": "Fléau des marées",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 60,
+          "note": "TOS 23 l.19-21 ; TOS 24 l.39"
         },
         "pool": false
       }

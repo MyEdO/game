@@ -1,5 +1,5 @@
 import type { Camp } from '../engine/relations';
-import type { BrouillonTire, CreationEnCours } from './creation/creationEnCours';
+import type { CreationEnCours, LeveeEnCours } from './creation/creationEnCours';
 import type { DocumentRemis } from './campagne';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -123,9 +123,9 @@ export type GesteDeSuite =
   | { kind: 'chargeDeChoc'; charge: ChargeDeChoc; reprise?: GesteDeSuite }
   | { kind: 'frappe'; cibleId: string; weaponUid?: string; deuxArmes?: true; charge?: true }
   | { kind: 'poursuivre' }
-  | { kind: 'sort'; spellId: string; cibleId: string; supportUid?: string }
-  | { kind: 'zone'; spellId: string; centre: Pt; supportUid?: string }
-  | { kind: 'deplacer'; vers: Pt; thenTargetId: string; allure: Exclude<AllureDeLIA, 'charge'>; mouvementAvant: number };
+  | { kind: 'sort'; spellId: string; cibleId: string; supportUid?: string; libre?: true }
+  | { kind: 'zone'; spellId: string; centre: Pt; supportUid?: string; libre?: true }
+  | { kind: 'deplacer'; vers: Pt; thenTargetId?: string; allure: Exclude<AllureDeLIA, 'charge'>; mouvementAvant: number };
 
 /** L'allure que la décision de l'IA porte à son approche (`aiApproachPlan`) : la Marche ou la Course, jouées par le
  *  geste de déplacement du joueur, ou la Charge, jouée par son geste d'attaque (`frappe.charge`). LDB 15 l.35-41 */
@@ -233,6 +233,8 @@ export interface BattleState {
   selectedSpellId: string | null;
   /** L'objet porté où se lit le sort élu (`supportDuSort`), posé et retiré avec `selectedSpellId`. */
   selectedSupportUid?: string;
+  /** Le sort élu s'incante en Action gratuite (`incanterEnActionGratuite`). CRB 021 l.728 */
+  sortLibre?: true;
   /** Attaque ARMÉE pour le clic-ennemi (id d'`AttackOption` : 'arme' | 'morsure' | … — cf. `availableAttacks`).
    *  Défaut 'arme' ; vivante seulement quand `action===null`. Source UNIQUE qui remplace l'attaque d'arme
    *  implicite + le mode manœuvre/tentacule armé. */
@@ -240,7 +242,7 @@ export interface BattleState {
   reachable: Map<string, number>;
   /** La file des téléportations à poser (`crochetDeTeleportation`), chacune son combattant, sa portée en cases et l'op
    *  qui la joue : la tête tient le mode `teleportation` et ses cases (`reachable`), jusqu'à ce qu'elle arrive
-   *  (`teleportationEnTete`). */
+   *  (`teleportationEnTete`). HEPG 30 */
   teleportes?: (Teleportation & { cases: number })[];
   /** Cases de Mouvement déjà parcourues ce Tour. Le Mouvement est DÉCOMPOSABLE (règle maison : on peut
    *  fractionner son déplacement tant que le total ≤ Marche) MAIS non entrelacé avec l'Action : séquences
@@ -250,10 +252,17 @@ export interface BattleState {
   /** Du Mouvement a-t-il été parcouru AVANT l'Action ce Tour ? Si oui, une fois l'Action prise, plus aucun
    *  Mouvement (pas de « Mouvement → Action → Mouvement », règle maison). Cf. `refusDuMouvement`. */
   movedPreAction: boolean;
+  /** Les cases que l'actif a traversées par ses Mouvements de ce Tour. SWC 06 l.83 */
+  trajetDuTour?: Pt[];
   acted: boolean;
+  /** Le Test de magie que l'actif a déjà fait ce Tour, Prières exclues : par son Action, ou en Action gratuite
+   *  (`refusDeMagieDuTour`, `refusDIncantationLibre`). CRB 021 l.728 */
+  magieDuTour?: 'action' | 'libre';
   /** Les attaquants dont une chaîne de Frappe Mortelle s'est ouverte ce Tour : il ne leur en naît pas d'autre avant
    *  le Tour suivant. LDB 14 l.9 ; LDB 85 l.362 ; arbitrage #5031 du 2026-11-25. */
   balayagesDuTour?: string[];
+  /** Les combattants dont l'attaque de fin de rencontre est jouée (`jouerLesAttaquesDeFin`). TOS 21 l.25 */
+  attaquesDeFin?: string[];
   /** Le combattant de ce Tour, quand il l'a ouvert Engagé (`ouvrirLeTour`). CRB 115 l.374 */
   engageAuDebutDuTour?: string;
   /** L'Action de ce Tour ne rompt pas la Focalisation de l'actif : un Test de Focalisation, ou l'Action perdue. VDM 02 l.139 */
@@ -321,6 +330,9 @@ export interface BattleState {
    *  Mur de feu (onCross), Grands feux d'U'Zhul (perRound)… TTL décrémenté à chaque frontière
    *  de Round (noyau/monde/zones.ts). */
   zones?: BattleZone[];
+  /** Les reconstitutions en Rounds à venir (`scheduleRespawn`), échues à l'horloge (`fireScheduledEffects`) : elles
+   *  tiennent la rencontre ouverte à leur camp (`checkBattleOver`), et échoient à sa clôture (`finalizeBattle`). SWC 06 l.85-89 */
+  reconstitutions?: ScheduledEffect[];
   /** « Avantages et Magie » (LDB 46 l.123-125) : cibles déjà visées par un Sort d'un Domaine CE Round —
    *  re-viser la même cible avec le même Vent donne +1 Avantage au lanceur. Purgé chaque Round. */
   domainCasts?: { targetId: string; domain: string }[];
@@ -496,6 +508,8 @@ export interface CampaignVessel {
   fouling?: { level: number; lastTestDay?: number };
   /** Coque tenue par une réparation temporaire, jusqu'à la réparation au port (`reparerAuPort`). MDG 13 l.651 */
   reparationTemporaire?: true;
+  /** États que la coque garde jusqu'à son nettoyage à un lieu où elle s'amarre (`MapPlace.amarrage`). SYL 09 l.137 */
+  etatsJusquAuNettoyage?: string[];
   /** Les jauges que le navire tient (`jauges.json`), nées avec lui (`jaugesNeuves`) ; absente, une jauge vaut sa base.
    *  MDG 14 l.141-143 ; MDG 15 l.85 */
   jauges: import('../engine/jauges').JaugesPortees;
@@ -629,14 +643,28 @@ export type ChefDePoste = Readonly<NonNullable<ChefsDuLieu['garnison']>> & { rea
  *  son effectif tant qu'ils y sont. EERC 103 l.11-41 */
 export interface ChantierDuLieu { readonly journees: number; readonly equipe?: EffectifDuLieu }
 
+/** Des prisonniers de guerre gardés en nombre à un lieu (`noyau/prisonniers.ts`) : leur faction, la minute de leur prise, leurs hommes au
+ *  poste qu'ils tenaient ; `chef` : l'homme seul du lot commandait ce poste (`ChefDePoste`) ; `rancon` : le prix de tous, en sous de cuivre ;
+ *  `essai` : la minute où l'on a tenté de les enrôler. MyEdO/game#7707 */
+export interface LotDePrisonniers {
+  readonly id: string;
+  readonly faction: { readonly id: Id<'faction'> };
+  readonly depuis: number;
+  readonly hommes: EffectifDuLieu;
+  readonly chef?: { readonly lieu: IdDeLieu; readonly poste: PosteDuLieu; readonly nom: string };
+  readonly rancon?: number;
+  readonly essai?: number;
+}
+
 /** Les postes d'un lieu tels que la partie les a changés : leurs chefs (absent à un poste : celui de la carte), les hommes morts
- *  au service du lieu, encore à remplacer (`remplacerLesMorts`), ses travaux de défense par id (`mass-battle.json`), et les jauges
- *  que tiennent ses habitants mécontents (`noyau/humeurDesLieux.ts`). MyEdO/game#7672 */
+ *  au service du lieu, encore à remplacer (`remplacerLesMorts`), ses travaux de défense par id (`mass-battle.json`), les jauges
+ *  que tiennent ses habitants mécontents (`noyau/humeurDesLieux.ts`), et ses prisonniers en nombre. MyEdO/game#7672 */
 export interface EtatDesPostes {
   readonly chefs?: Readonly<Partial<Record<PosteDuLieu, ChefDePoste>>>;
   readonly manquants?: EffectifDuLieu;
   readonly travaux?: Readonly<Record<string, ChantierDuLieu>>;
   readonly jauges?: import('../engine/jauges').JaugesPortees;
+  readonly prisonniers?: readonly LotDePrisonniers[];
 }
 
 /** Une délibération ouverte à une ville : la minute où elle se tranche, et l'issue que chaque voix dit soutenir, par id de siège ou de héros,
@@ -645,8 +673,8 @@ export interface DeliberationEnCours { readonly echeance: number; readonly dites
 
 /** Une ville gouvernée telle que la partie l'a changée (`noyau/villes.ts`) : sa caisse, en sous de cuivre ; son impôt, absent :
  *  ordinaire ; `rues`, absent : tenues ; `corvee` : son conseil a mis la milice aux travaux ; ses affaires en cours, par id, et la minute où chacune a été
- *  tranchée ; ses élections, par siège, et leur candidat ; les héros qui y siègent, par siège ; les tentatives faites sur chaque voix ; la
- *  minute de la dernière proposition d'un élu. MyEdO/game#7769 */
+ *  tranchée ; ses élections, par siège, et leur candidat ; les héros qui y siègent, par siège ; les tentatives faites sur chaque voix ;
+ *  les voix qu'un corrupteur a percées, leur rangée d'intégrité et leur revenu tiré, en sous de cuivre ; la minute de la dernière proposition d'un élu. MyEdO/game#7769 */
 export interface EtatDeVille {
   readonly caisse: number;
   readonly impot?: import('../engine/gouvernement').NiveauDImpot;
@@ -657,6 +685,7 @@ export interface EtatDeVille {
   readonly scrutins?: Readonly<Record<string, DeliberationEnCours & { readonly candidat: { readonly id: string } }>>;
   readonly tenus?: Readonly<Record<string, readonly { readonly id: string }[]>>;
   readonly tentatives?: Readonly<Record<string, number>>;
+  readonly percees?: Readonly<Record<string, { readonly integrite: string; readonly revenu?: number }>>;
   readonly proposition?: number;
 }
 
@@ -738,7 +767,9 @@ export interface Compagnie {
 
 /** Un héros détenu, ni engagé au groupe ni en réserve : la compagnie d'où il vient, le lieu et la geôle qui le gardent, la
  *  gravité du délit qui l'y a mené, la minute de son entrée, et ce qui l'en sort : son `terme` (minute de jeu) ou le paiement de son `amende` (sous de cuivre) ; sans l'un ni
- *  l'autre, rien ; `ensuite` : les peines qu'il purge après elle. Posé et retiré par `noyau/justiceFlow.ts`. DSLF 085 l.11 ; DSLF 090 ; MyEdO/game#7420 */
+ *  l'autre, rien ; `ensuite` : les peines qu'il purge après elle ; `homme` : sa place dans l'effectif d'un lieu (`MembreDeLaReserve.homme`). `captif` : c'est un
+ *  prisonnier de guerre, que tient la compagnie `gardien`, absente : le lieu ; son `amende` est sa rançon ; `essai` : la minute où il a tenté l'évasion, ou où
+ *  on a tenté de l'enrôler. Posé et retiré par `noyau/justiceFlow.ts`. DSLF 085 l.11 ; DSLF 090 ; MyEdO/game#7420 ; MyEdO/game#7707 */
 export interface Detenu {
   readonly heros: Combatant;
   readonly compagnie: IdDeCompagnie;
@@ -749,6 +780,9 @@ export interface Detenu {
   readonly terme?: number;
   readonly amende?: number;
   readonly ensuite?: readonly Peine[];
+  readonly homme?: HommeDuLieu;
+  readonly captif?: { readonly gardien?: IdDeCompagnie };
+  readonly essai?: number;
 }
 
 /** Une peine de détention : sa geôle, et ses `jours`, au bout desquels se jouent les ops `puis`, ou son `amende` (sous de
@@ -855,9 +889,10 @@ export interface EtatDeJeu {
   /** La création en cours (`creationEnCours.ts`) : son brouillon, son porteur, que `net.ownership` attribue au siège qui la
    *  crée, et l'entrée de son engagement ; `null` sans. #6048 */
   creation: CreationEnCours | null;
-  /** La levée en cours d'un générateur (`leverLeBrouillon`, `creationEnCours.ts`) : son brouillon et son porteur, qu'aucun
-   *  siège ne tient ; posée et retirée dans le même appel, jamais sauvée. `null` sans. #6118 */
-  levee: BrouillonTire | null;
+  /** La levée en cours d'un générateur (`leverLeBrouillon`, `creationEnCours.ts`) : le brouillon qu'elle mène et son
+   *  porteur, qu'aucun siège ne tient, et les entrées écrites pendant elle ; posée et retirée dans le même appel, jamais
+   *  sauvée. `null` sans. #6118 */
+  levee: LeveeEnCours | null;
   partyPos: Pt;
   /** Niveau de lumière de scène (mise en scène) : 0 = noir, 1 = plein jour ; null = auto
    *  (horloge/ambiance). Posé par l'Effet `setLight`, lu par le rendu (overlay d'assombrissement). */
@@ -1007,10 +1042,13 @@ export interface EtatDeJeu {
    *  par `ficheDuPnjDeScene`, écrites par `garderLesFichesDesPnj`, par la purge d'horloge (`purgeClockEffects`), par les
    *  Rounds écoulés (`jouerLEntretienDesRoundsEcoules`), par l'entretien du jour (`runDailyUpkeep`) et à la sortie de
    *  scène (`quitterLaScene`), élaguées au retrait de l'entité (`removeEntities`).
-   *  Un PNJ absent du registre garde sa fiche dérivée de l'entité. Une scène reconstruite sous le même `scene.id` dans
-   *  une même partie (roguelite `hameau`) partage ses fiches par id d'entité. Survit aux transitions, part en save,
+   *  Un PNJ absent du registre garde sa fiche dérivée de l'entité. Une scène construite entre sans fiche gardée
+   *  (`entrerDansLaScene`). Survit aux transitions, part en save,
    *  vidé en nouvelle partie (`lancerLaScene`). */
   fichesDesPnj: FicheDePnjGardee[];
+  /** Les scènes où le groupe est entré, par `scene.id`, leurs PNJ nés (`ouvrirLesNaissances`) ; une scène construite en
+   *  sort à chaque entrée (`entrerDansLaScene`). Même portée que `sceneInstances`. #7589 */
+  scenesNees: string[];
   pendingTest: PendingTest | null;
   /** Exposition à une Influence corruptrice en cours (LDB 19) — Test différé par modale. */
   pendingCorruption: PendingCorruption | null;
@@ -1241,9 +1279,9 @@ export interface EtatDeJeu {
   travelRecap: import('./travelFlow').TravelRecap | null;
   /** Dernier jour (index d'horloge) traité par l'entretien quotidien (rations/faim) — anti-double-comptage. */
   lastUpkeepDay: number;
-  /** Jour de la dernière aube traitée pour la réserve. */
+  /** Jour de la dernière aube traitée pour la réserve et les bêtes hors du groupe. */
   derniereAubeDeLaReserve: number;
-  /** Fenêtres ouvertes et repères de phase observés chez leurs sources. LDB 20 l.12-13, l.206 */
+  /** Fenêtres d'exposition ouvertes. LDB 20 l.206 */
   etatDeContagion: EtatDeContagion;
   /** Budget d'heures de voyage CONSOMMÉ le jour calendaire courant (#340) — SOURCE UNIQUE keyée sur
    *  `dayIndex(gameTime)`, remise à zéro au franchissement de jour. `foot`/`mount` = heures à pied / en
@@ -1302,7 +1340,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     gameTime: debut,
     lastUpkeepDay: jour,
     derniereAubeDeLaReserve: jour - 1,
-    etatDeContagion: { fenetres: [], sources: [] },
+    etatDeContagion: { fenetres: [] },
     travelDayHours: { day: jour, foot: 0, mount: 0, marched: false },
     lastNightDay: jour,
     vessel: null,

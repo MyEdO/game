@@ -9,6 +9,7 @@ import { avecLaPosition } from '../../../src/noyau/compagnies';
 import { outiller, pratiquer, tirerSansEffet } from '../../../src/noyau/interlude.testkit';
 import { offresDInterlude, refusDePrendreLOffre } from '../../../src/noyau/lieuFlow';
 import { spawnEnemy } from '../../../src/noyau/monde/spawn';
+import { sourceSansDe } from '../../../src/noyau/rollSeam';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { paquetDuJeu } from '../../../src/noyau';
 import { cleDuTalentAApprendre } from '../../../src/engine/activities';
@@ -114,7 +115,7 @@ describe('les runes aux karaks de Chroniques (MyEdO/game#7464)', () => {
   it('dans les garnisons des karaks, le chef seul porte une arme à runes, en main', () => {
     const { places } = paquetDuJeu(chroniques).worldMap!;
     const { catalogue } = ouvrirLeBanc({}).getState();
-    const runes = (id: string) => spawnEnemy({ ref: id } as never, id, undefined, undefined, catalogue).weapons.flatMap((w) => w.qualities ?? []).map((q) => q.id).filter((q) => q.startsWith('rune-'));
+    const runes = (id: string) => spawnEnemy({ ref: id } as never, id, undefined, sourceSansDe, undefined, catalogue).weapons.flatMap((w) => w.qualities ?? []).map((q) => q.id).filter((q) => q.startsWith('rune-'));
     for (const [lieu] of KARAKS) {
       const { chefs, effectif } = places.find((p) => p.id === lieu)!;
       expect(runes(chefs!.garnison!.id), lieu).toEqual([DECOUPE, TRANCHANT]);

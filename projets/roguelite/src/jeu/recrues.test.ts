@@ -23,6 +23,7 @@ import { equipementManquant, porterAuNiveau, progression } from '../noyau';
 import { carriereSousLEdition, coeurDeLaPartie, pasDuPlan, planDe } from '../../../../src/noyau';
 import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 import { duProfil } from './groupe.testkit';
+import { sourceDeLaGraine } from '../noyau';
 
 const profilDe = (id: string) => PROFILS.find((p) => p.id === id)!;
 /** Une partie au relais `palier`, bâti par le jeu (`ameliorer`), sous le cœur `coeur` (absent : celui du jeu). */
@@ -47,6 +48,17 @@ describe('recrues du relais', () => {
     } finally { e.session.partie.fermer(); }
   });
 
+  it('les dés d’une recrue, espèce et bourse comprises, tiennent en une entrée du journal, à son nom (MyEdO/game#7529)', () => {
+    const e = nouvellePartie(3);
+    const tirages = () => e.etat.journal.flatMap((x) => (x.sorte === 'tirages' ? [x] : []));
+    const avant = tirages();
+    const h = recrue(e, profilDe('repurgateur'));
+    const neuves = tirages().filter((x) => !avant.includes(x));
+    expect(neuves.map((x) => [x.qui, x.ailleurs])).toEqual([[h.c.label, undefined]]);
+    expect(neuves[0].entrees.length).toBeGreaterThan(20);
+    expect(e.etat.journal.filter((x) => x.sorte === 'de')).toEqual([]);
+  });
+
   it('une recrue de niveau 2 sort du noyau au niveau 2, son niveau 1 complété, sans PX restant', () => {
     const e = nouvellePartie(3);
     const h = recrue(e, profilDe('repurgateur'));
@@ -55,7 +67,7 @@ describe('recrues du relais', () => {
     expect(h.c.xp ?? 0).toBe(0);
     expect(o.niveau).toBe(2);
     expect(o.suivant?.niveau).toBe(3);
-    expect(progression({ ...h.c, careerLevel: 1 }).complet).toBe(true);
+    expect(progression({ ...h.c, careerLevel: 1 }, e.etat.catalogue).complet).toBe(true);
     for (const k of ['capacite-de-combat', 'initiative', 'force-mentale'] as const) expect(h.c.charAdvances?.[k] ?? 0).toBeGreaterThanOrEqual(5);
   });
 
@@ -183,7 +195,7 @@ describe('forge : l’armure qui gêne l’Incantation', () => {
     expect(ameliorer(e, 'salle')).toBeNull();
     expect(ameliorer(e, 'forge')).toBeNull();
     const h = recrue(e, profilDe(id));
-    Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId));
+    Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId, sourceDeLaGraine));
     h.c.xp = 1000;
     const voie = voieDe(h.c.career, h.c, e.etat.catalogue)!;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: voie.talent, spec: voie.spec } })).toBeNull();

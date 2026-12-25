@@ -8,6 +8,7 @@ import { heroDeLaFiche } from '../../data/pregens';
 import { estUnHeros } from '../../engine/relations';
 import { catalogueDuBanc } from '../../noyau/banc.testkit';
 import type { Combatant } from '../../engine/types';
+import { sourceDeLaGraine } from '../../noyau/rollSeam';
 
 const CAT = catalogueDuBanc();
 const { scene } = scenario.construire(idsDeTest, CAT);
@@ -23,7 +24,7 @@ describe('scénario « PNJ façon PJ et mutations choisies » (#5704)', () => {
 
   it('le sorcier montre par la porte la fiche de son prétiré : Caractéristiques, Compétences, Talents, sorts et carrière', () => {
     const ent = entite('sorciere-facon-pj');
-    const c = ficheDEntite(ent, sansPreset, undefined, CAT);
+    const c = ficheDEntite(ent, sansPreset, sourceDeLaGraine, undefined, CAT);
     let n = 0;
     const temoin = heroDeLaFiche(ent.heros!, { id: c.id, label: c.label, xp: 0 }, () => `temoin-${n++}`);
     const vue = fiche(c);
@@ -39,7 +40,7 @@ describe('scénario « PNJ façon PJ et mutations choisies » (#5704)', () => {
 
   it('le chien sans objet montre ses mutations choisies telles quelles, et l’arme naturelle qu’elles accordent', () => {
     const ent = entite('chien-mutant');
-    const c = ficheDEntite(ent, sansPreset, undefined, CAT);
+    const c = ficheDEntite(ent, sansPreset, sourceDeLaGraine, undefined, CAT);
     expect(c.items ?? []).toEqual([]);
     expect(fiche(c).mutations.map((m) => m.renvoi?.id)).toEqual(ent.mutations);
     expect(c.weapons.flatMap((w) => (w.source?.kind === 'mutation' ? [w.source.id] : []))).toEqual(ent.mutations);

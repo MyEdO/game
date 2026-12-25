@@ -1,6 +1,6 @@
 /** L'image d'une emprise seule, sans moteur 3D : ce que l'Atelier des villes montre de chaque valeur offerte. MyEdO/game#7264 */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { encombrementDHabillage, estHabillageDeMur } from '../../data/schemas/grammaire/bati';
+import { encombrementDHabillage, estHabillageDeMur } from '../../data/schemas/grammaire/encombrementDesAjouts';
 import type { LotDeBati } from '../monde/bati/atelier';
 import { atelierDuMonde } from '../monde/bati/atelierDuMonde';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';

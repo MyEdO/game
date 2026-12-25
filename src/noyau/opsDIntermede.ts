@@ -59,8 +59,10 @@ import { ecrireLExemplaire, ecrireLesPorteurs, exemplairesDuHeros, porteurDeLObj
 import { ecrireActeur } from './monde/combatants';
 import { herosDeLInterlude, herosPlaces, membreParId } from './compagnies';
 import { pushStep, type CascadeApplier } from './cascade';
-import type { CascadeStep, CommandeDOuvrage, ObjetEnJeu, PorteurDuFlow } from './pendings';
+import type { CascadeStep, Cloture, CommandeDOuvrage, ObjetEnJeu, PorteurDuFlow } from './pendings';
 import { choiceStep } from './rollSeam';
+import { ouvrirLesNaissancesPuis } from './naissances';
+import { porteurDeLExecutant } from './creation/engagement';
 import { dansLaRegion, lieuDuGroupe, ouSeTient, regionDe, type Region } from './worldMap';
 import {
   avecLEntreprise, ecrireLesEntreprises, entrepriseAvecEffet, entrepriseDe, entrepriseDuHeros, entrepriseRemboursee, sorteDeLEntreprise, sourceLaPlusPrise,
@@ -226,8 +228,12 @@ function financerUneExpedition(get: Get, set: Set, o: Extract<OpDIntermede, { op
   set({ pendingOrders: [...get().pendingOrders, ...heroIds.map((heroId) => ({ genre: 'expedition' as const, heroId, table: o.table.id, mise }))] });
 }
 
+/** L'id de l'artisan au rôle `role` de la commande de l'ouvrage `objet`. */
+export const idDeLArtisan = (objet: ItemInstance, role: keyof CommandeDOuvrage['artisans']): string => `${objet.uid}-${role}`;
+
 /** Chaque héros `heroIds` commande l'ouvrage que la composition de l'Activité a figé : né à ses Qualités, il attend
- *  (`pendingOrders`) `facteurDeDelai` fois le temps de création de son genre. ADE II 04 l.79, l.83 */
+ *  (`pendingOrders`) `facteurDeDelai` fois le temps de création de son genre ; les dés de ses artisans tombent à la
+ *  commande (`ouvrirLesNaissancesPuis`), qui en garde les faces. ADE II 04 l.79, l.83 ; #7589 */
 function commanderUnOuvrage(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'commanderUnOuvrage' }>, heroIds: readonly string[]): EntreeDuJournal[] {
   const { catalogue, forgerUnId } = get();
   const { id: vise, spec, qualites } = garanti(o.ouvrage, o.op, 'ouvrage posé par la composition (`flowDeLActivite`)');
@@ -236,7 +242,9 @@ function commanderUnOuvrage(get: Get, set: Set, o: Extract<OpDIntermede, { op: '
   return heroIds.map((heroId) => {
     const h = garanti(membreParId(get(), heroId), heroId, 'héros qui commande');
     const objet = garanti(objetDeLOuvrage({ id, ...(spec === undefined ? {} : { spec }), qualities: qualites }, h, forgerUnId, catalogue), id, 'ouvrage commandé');
-    mettreAuTravail(get, set, heroId, objet, semaines, { semaines, artisans: o.artisans });
+    mettreAuTravail(get, set, heroId, objet, semaines, { semaines, artisans: o.artisans, faces: {} });
+    const individus = (['savant', 'artisan'] as const).map((role) => ({ id: idDeLArtisan(objet, role), porteur: porteurDeLExecutant(o.artisans[role], catalogue), sansBourse: true as const }));
+    ouvrirLesNaissancesPuis(get, set, { individus }, { verbe: 'garderLesArtisans', objet: objet.uid });
     return entreeDeDonnee({ category: 'trappings', id }, { nature: 'ouvrageAuTravail', etat: 'commande', nom: nomDe(h), semaines });
   });
 }
@@ -249,6 +257,11 @@ const semainesDeCreation = (trappingId: string | undefined, cat: Catalogue): num
 function mettreAuTravail(get: Get, set: Set, heroId: string, objet: ItemInstance, semaines: number, commande?: CommandeDOuvrage): void {
   const pretLe = dayIndex(get().gameTime) + semaines * joursParSemaine(get().catalogue);
   set({ pendingOrders: [...get().pendingOrders, { genre: 'ouvrage', heroId, objet, pretLe, ...(commande ? { commande } : {}) }] });
+}
+
+/** Garde sur la commande de l'ouvrage `objet` les faces `faces` de ses artisans (`Cloture`). ADE II 04 l.83 ; #7589 */
+export function garderLesArtisans(_get: Get, set: Set, { objet, faces }: Extract<Cloture, { verbe: 'garderLesArtisans' }>): void {
+  set((s) => ({ pendingOrders: s.pendingOrders.map((o) => (o.genre === 'ouvrage' && o.commande && o.objet.uid === objet ? { ...o, commande: { ...o.commande, faces } } : o)) }));
 }
 
 /** Reprend au héros `heroId` l'objet en jeu : perdu, remis au travail par l'artisan de sa commande, ou en retard, attendu (`pendingOrders`) le pourcentage de l'op `o` du

@@ -9,6 +9,7 @@ import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Id } from '../../data/schemas/grammaire/ref';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const SERPENTINE = 'espece-serpentine-de-fixture' as Id<'planDeBestiaire'>;
 const JOUABLE = 'espece-jouable-de-fixture';
@@ -26,7 +27,7 @@ const cat = catalogueDeTest({
   'species.json': [...(livre['species.json'] ?? []), { ...entreeDe('species', 'humains-reiklander', banc)!, id: JOUABLE, refChar: RACE }],
 });
 const donneur = entreeDe('creatures', 'humain', banc)!;
-const ne = (species: string) => creatureToCombatant({ ...donneur, appearance: { species } } as typeof donneur, `${species}-1`, { x: 0, y: 0 }, undefined, cat);
+const ne = (species: string) => creatureToCombatant({ ...donneur, appearance: { species } } as typeof donneur, `${species}-1`, sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat);
 
 describe('la table de Localisation de l’espèce (#5414)', () => {
   it('une créature naît à la table que déclare le plan de son espèce', () => {

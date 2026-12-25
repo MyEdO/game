@@ -6,7 +6,8 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { type CascadeApplier, denouerLaRangee } from './cascade';
 import type { Get, Set } from './flowTypes';
-import { buildBand, stepPrecision, worldStep } from './rollSeam';
+import { estMembreHorsGroupe } from './monde/combatants';
+import { buildBand, openSequence, stepPrecision, worldStep } from './rollSeam';
 import { contracterABord, porteursDeMaladies, type PorteurABord } from './shipCrew';
 import type { BuiltCascadeStep } from './stepBrand';
 
@@ -47,7 +48,7 @@ function bandeDeContagion(
     kind: 'contagion',
     icon: 'medical/infection',
     label: stepPrecision(t('step.contagion'), refLabel('maladies', { id: diseaseName }, undefined, catalogue)),
-    stake: stakeRef('nuit', 'contagion', undefined, catalogue),
+    stake: stakeRef('nuit', 'contagion', { entryId: diseaseName }, catalogue),
     meta: { diseaseName, vagueContagion: vague },
     difficulty: rangees[0].difficulty,
     porteurs: rangees,
@@ -61,16 +62,22 @@ const etapeDuRisque = (get: Get, due: ContagionSpec, rang: number): BuiltCascade
   return worldStep({
     id: `risque-de-contagion-${porteurId}-${diseaseName}-j${jour}-${gameTime}-${rang}`, kind: 'risque-de-contagion', actorId: porteurId, icon: 'medical/infection',
     label: stepPrecision(t('step.risqueDeContagion', { pourcent: String(pourcent) }), refLabel('maladies', { id: diseaseName }, undefined, catalogue)),
-    cible: garanti(pourcent, porteurId, 'pourcentage du risque'), verdict: { reussite: t('seuil.expose'), echec: t('seuil.nonExpose') }, stake: stakeRef('nuit', 'contagion', undefined, catalogue), meta: { expositionDue: due },
+    cible: garanti(pourcent, porteurId, 'pourcentage du risque'), verdict: { reussite: t('seuil.expose'), echec: t('seuil.nonExpose') }, meta: { expositionDue: due },
   });
 };
 
-/** Les étapes des expositions `dues` : le d100 de chacune qui n'est qu'un risque, puis une bande de Tests par maladie et par jour. */
+/** Les étapes des expositions `dues` : le d100 de chacune qui n'est qu'un risque, puis une bande de Tests par maladie et par
+ *  jour. Celles d'un membre hors du groupe (`estMembreHorsGroupe`) ne sont pas rendues : elles s'ouvrent ici par la porte des
+ *  jets. MyEdO/game#5803 */
 export function etapesDeContagion(get: Get, set: Set, dues: readonly ContagionSpec[]): BuiltCascadeStep[] {
-  return [
-    ...dues.flatMap((due, i) => (due.pourcent === undefined ? [] : etapeDuRisque(get, due, i))),
-    ...bandesDeContagion(get, set, dues.filter((due) => due.pourcent === undefined)),
+  const etapesDe = (parties: readonly ContagionSpec[]) => [
+    ...parties.flatMap((due, i) => (due.pourcent === undefined ? [] : etapeDuRisque(get, due, i))),
+    ...bandesDeContagion(get, set, parties.filter((due) => due.pourcent === undefined)),
   ];
+  const s = get();
+  const dOffice = dues.filter(({ porteurId }) => estMembreHorsGroupe(s, porteurId));
+  if (dOffice.length) openSequence(get, set, { title: t('step.contagion'), purpose: 'upkeep', steps: etapesDe(dOffice) });
+  return etapesDe(dues.filter((due) => !dOffice.includes(due)));
 }
 
 function bandesDeContagion(get: Get, set: Set, dues: readonly ContagionSpec[]): BuiltCascadeStep[] {

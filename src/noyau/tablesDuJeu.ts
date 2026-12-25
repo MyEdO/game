@@ -56,6 +56,7 @@ import { TABLES as critiqueDeNavire } from './critiqueDeNavire';
 import { TABLES as ventVariable } from './ventVariable';
 import { TABLES as jaugesALaPorte } from './jaugesALaPorte';
 import { TABLES as maladiesALaPorte } from './maladiesALaPorte';
+import { TABLES as noyade } from './noyade';
 import { TABLES as evasionFlow } from './evasionFlow';
 import { TABLES as seaActivities } from './seaActivities';
 import { TABLES as interludeFlow } from './interludeFlow';
@@ -82,6 +83,7 @@ import { TABLES as sequenceCore } from './sequenceCore';
 import { TABLES as conversation } from './conversation';
 import { TABLES as horloge } from './horloge';
 import { TABLES as siegerEnVille } from './siegerEnVille';
+import { TABLES as sortDesCaptifs } from './sortDesCaptifs';
 import { TABLES as tourDeCampagne } from './tourDeCampagne';
 import { TABLES as interactionsDExploration } from './interactionsDExploration';
 import { TABLES as lienDeLaBete } from './lienDeLaBete';
@@ -93,6 +95,9 @@ import { TABLES as testsDeScene } from './testsDeScene';
 import { TABLES as medicFlow } from './medicFlow';
 import { TABLES as consumableFlow } from './consumableFlow';
 import { TABLES as sites } from './sites';
+import { TABLES as naissances } from './naissances';
+import { TABLES as delegationDuPlan } from './delegationDuPlan';
+import { TABLES as entreeEnScene } from './entreeEnScene';
 import { TABLES as chargeDeChoc } from './combat/chargeDeChoc';
 import { TABLES as contactDuSort } from './contactDuSort';
 import { TABLES as engendrer } from './engendrer';
@@ -146,6 +151,7 @@ function assembler() {
     creationEnCours.appliers,
     critiqueDeNavire.appliers,
     defautsDeRune.appliers,
+    delegationDuPlan.appliers,
     deroute.appliers,
     encounterPsychFlow.appliers,
     engendrer.appliers,
@@ -163,9 +169,11 @@ function assembler() {
     lienDeLaBete.appliers,
     lieuFlow.appliers,
     maladiesALaPorte.appliers,
+    noyade.appliers,
     massBattleFlow.appliers,
     medicFlow.appliers,
     merchantFlow.appliers,
+    naissances.appliers,
     paieDesAmbitions.appliers,
     partyFlow.appliers,
     amenagements.appliers,
@@ -189,6 +197,7 @@ function assembler() {
     sites.appliers,
     tavernFlow.appliers,
     siegerEnVille.appliers,
+    sortDesCaptifs.appliers,
     tourDeCampagne.appliers,
     trainDeVie.appliers,
     gainDesRevenus.appliers,
@@ -209,12 +218,17 @@ function assembler() {
     consumableFlow.clotures,
     controleDeCargaison.clotures,
     conversation.clotures,
+    delegationDuPlan.clotures,
+    entreeEnScene.clotures,
     horloge.clotures,
     interactionsDExploration.clotures,
     interludeFlow.clotures,
+    intrigueFlow.clotures,
     issueDeCombat.clotures,
     landMarketFlow.clotures,
+    lienDeLaBete.clotures,
     medicFlow.clotures,
+    partyFlow.clotures,
     poursuiteComplexe.clotures,
     poursuiteDuCombat.clotures,
     pursuitFlow.clotures,
@@ -222,6 +236,7 @@ function assembler() {
     rituelFlow.clotures,
     seaVoyageFlow.clotures,
     sites.clotures,
+    sortDesCaptifs.clotures,
     testsDeScene.clotures,
     tourDeCampagne.clotures,
     travailDesCompagnies.clotures,
@@ -233,7 +248,7 @@ function assembler() {
     annonces: disjointes('annonces', combatFlow.annonces, interludeFlow.annonces, merchantFlow.annonces, portFlow.annonces, landMarketFlow.annonces, lieuFlow.annonces),
     plis: disjointes('plis', combatFlow.plis),
     critiques: disjointes('critiques', combatFlow.critiques),
-    politiquesDeGarde: disjointes('politiquesDeGarde', corruptionFlow.politiquesDeGarde),
+    politiquesDeGarde: disjointes('politiquesDeGarde', combatFlow.politiquesDeGarde, corruptionFlow.politiquesDeGarde),
     reglesDeSucces: disjointes('reglesDeSucces', seaVoyageFlow.reglesDeSucces),
     issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', combatFlow.tablesTirables),

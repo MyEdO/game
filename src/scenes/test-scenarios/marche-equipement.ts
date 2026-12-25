@@ -1,12 +1,12 @@
 /**
  * « Marché & équipement » : tout le cycle objets en une échoppe. Réunit le Marchand (Acheter/Vendre/
- * Marchander/Évaluer/Réparer), les Trois marchands (armurier en direct + herboriste ouverte DEPUIS un
- * dialogue + maquignon en direct, trois archétypes) et l'Équipement (écran d'EMPLACEMENTS : couches d'armure, sets d'armes, cape).
+ * Marchander/Évaluer/Réparer), les Quatre marchands (armurier en direct + herboriste ouverte DEPUIS un
+ * dialogue + maquignon et marchand elfe en direct, quatre archétypes) et l'Équipement (écran d'EMPLACEMENTS : couches d'armure, sets d'armes, cape).
  * Le groupe = un Négociant (épée magique non identifiée + maille endommagée + dague à vendre) et un
  * Maître d'armes (sac garni à équiper).
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { createHero } from '../../engine/character';
+import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
 import { contexteDeNaissanceDObjet, itemFromTrappingById, itemFromGive, recomputeLoadout } from '../../engine/items';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { Combatant } from '../../engine/types';
@@ -17,10 +17,41 @@ import { t } from '../../i18n';
 import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
+const FICHES = {
+  negociant: {
+    speciesId: 'humains-reiklander',
+    parcours: { carrieres: { soldat: 1 } },
+    id: 'test-negociant',
+    label: 'Négociant (test)',
+    initiales: { 'capacite-de-combat': 35, 'capacite-de-tir': 37, force: 29, endurance: 36, initiative: 36, agilite: 39, dexterite: 39, intelligence: 37, 'force-mentale': 30, sociabilite: 32 },
+    charAdvances: { 'capacite-de-combat': 2, endurance: 2, 'force-mentale': 1 },
+    skills: [{ id: 'athletisme', advances: 5 }, { id: 'calme', advances: 8 }, { id: 'corps-a-corps', spec: 'base', advances: 5 }, { id: 'escalade', advances: 5 }, { id: 'esquive', advances: 5 }, { id: 'langue', spec: 'bataille', advances: 5 }, { id: 'musicien', spec: 'tambour', advances: 5 }, { id: 'resistance', advances: 5 }, { id: 'langue', spec: 'wastelander', advances: 5 }, { id: 'ragot', advances: 5 }, { id: 'langue', spec: 'bretonnien', advances: 5 }, { id: 'commandement', advances: 3 }, { id: 'evaluation', advances: 3 }],
+    talents: [{ id: 'perspicace', times: 1 }, { id: 'destinee', times: 1 }, { id: 'doigts-de-fee', times: 1 }, { id: 'lire-ecrire', times: 1 }, { id: 'maitrise-des-des', times: 1 }],
+    trappings: [{ id: 'vetements', qte: 1 }, { id: 'arme-simple', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'plastron-de-cuir', qte: 1 }, { id: 'uniforme', qte: 1 }],
+    spells: [],
+    fate: 4,
+    resilience: 2,
+  },
+  maitreArmes: {
+    speciesId: 'humains-reiklander',
+    parcours: { carrieres: { soldat: 1 } },
+    id: 'test-equipement',
+    label: "Maître d'armes (test)",
+    initiales: { 'capacite-de-combat': 28, 'capacite-de-tir': 32, force: 24, endurance: 32, initiative: 26, agilite: 34, dexterite: 37, intelligence: 39, 'force-mentale': 33, sociabilite: 32 },
+    charAdvances: { 'capacite-de-combat': 2, endurance: 2, 'force-mentale': 1 },
+    skills: [{ id: 'athletisme', advances: 5 }, { id: 'calme', advances: 5 }, { id: 'corps-a-corps', spec: 'base', advances: 8 }, { id: 'escalade', advances: 5 }, { id: 'esquive', advances: 5 }, { id: 'langue', spec: 'bataille', advances: 5 }, { id: 'musicien', spec: 'fifre', advances: 5 }, { id: 'resistance', advances: 5 }, { id: 'ragot', advances: 5 }, { id: 'charme', advances: 5 }, { id: 'savoir', spec: 'reikland', advances: 5 }, { id: 'langue', spec: 'wastelander', advances: 3 }, { id: 'langue', spec: 'bretonnien', advances: 3 }],
+    talents: [{ id: 'perspicace', times: 1 }, { id: 'destinee', times: 1 }, { id: 'imperturbable', times: 1 }, { id: 'doigts-de-fee', times: 1 }, { id: 'bonnes-jambes', times: 1 }, { id: 'tireur-de-precision', times: 1 }],
+    trappings: [{ id: 'vetements', qte: 1 }, { id: 'arme-simple', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'plastron-de-cuir', qte: 1 }, { id: 'uniforme', qte: 1 }],
+    spells: [],
+    fate: 4,
+    resilience: 2,
+  },
+} satisfies Record<string, FicheDeHeros>;
+
 /** Négociant : épée magique non identifiée (qualité d'ADE II + teinte), maille endommagée, dague à vendre,
  *  selle et harnais (charger une monture/déplacer vers la mule, DoD Possessions testable). */
 function negociant(idNeuf: FabriqueDId): Combatant {
-  const h = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Négociant (test)', seed: 2510, id: 'test-negociant' });
+  const h = heroDeFiche(FICHES.negociant, idNeuf);
   // Épée bâtarde à qualité magique (« De plaies atroces », ADE II) et teinte bleutée, non identifiée.
   const epee = itemFromGive({ trappingId: 'epee-batarde', teinte: { id: 'aethyrique' }, qualities: ['de-plaies-atroces'] }, idNeuf, undefined, undefined, contexteDeNaissanceDObjet(h));
   epee.identified = false;
@@ -39,7 +70,7 @@ function negociant(idNeuf: FabriqueDId): Combatant {
 
 /** Maître d'armes : sac garni pour l'écran d'EMPLACEMENTS (couches d'armure LDB 63 + 2 sets d'armes + cape). */
 function maitreArmes(idNeuf: FabriqueDId): Combatant {
-  const h = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: "Maître d'armes (test)", seed: 2606, id: 'test-equipement' });
+  const h = heroDeFiche(FICHES.maitreArmes, idNeuf);
   const take = (id: string, equipped = false) => {
     const it = itemFromTrappingById(id, idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
     it.equipped = equipped;
@@ -74,7 +105,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
   terrain: 'herbe',
   heroStart: [2, 4],
   startMessage:
-    { texte: 'Trois échoppes : un armurier (parlez-lui directement), une herboriste (engagez la conversation puis demandez ' +
+    { texte: 'Quatre échoppes : un armurier (parlez-lui directement), un marchand elfe (de même : ithilmar et denrées d’Ulthuan), une herboriste (engagez la conversation puis demandez ' +
     'à voir ses marchandises) et un maquignon (parlez-lui directement, il vend montures et véhicules). Faites ' +
     'évaluer l’épée mystérieuse du Négociant, marchandez, réparez sa maille, vendez sa dague. Ouvrez la fiche du ' +
     `Maître d’armes (onglet ${t('sheet.tab.possessions')}) pour l’écran d’emplacements (couches d’armure, cape, bascule Set I/Set II).` },
@@ -85,6 +116,8 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
     { id: 'herboriste', kind: 'personnage', creature: { id: 'humain' }, label: 'Herboriste', pos: { x: 12, y: 6 }, appearance: { species: 'humains-reiklander' }, dialogueId: { id: 'dlg-herbo' }, merchant: { archetype: { id: 'herboriste' }, settlement: 'village', buyMarkup: 1.25 } },
     // Maquignon : interaction directe — vend montures/véhicules (stock DÉRIVÉ de merchants.json + unitKinds).
     { id: 'maquignon', kind: 'personnage', creature: { id: 'humain' }, label: 'Maquignon', pos: { x: 13, y: 2 }, appearance: { species: 'humains-reiklander' }, merchant: { archetype: { id: 'maquignon' }, settlement: 'ville' } },
+    // Marchand elfe : le marché d'Ulthuan, armures d'ithilmar comprises. HEPG 09
+    { id: 'marchand-elfe', kind: 'personnage', creature: { id: 'elfe-haut-et-sylvain' }, label: 'Marchand elfe', pos: { x: 8, y: 7 }, appearance: { species: 'hauts-elfes' }, merchant: { archetype: { id: 'marche-elfique' }, settlement: 'ville' } },
     // Aubergiste : DIALOGUE d'abord, puis un choix ouvre les jeux de taverne via l'Effet openTavernGames.
     { id: 'aubergiste', kind: 'personnage', creature: { id: 'humain' }, label: 'Aubergiste', pos: { x: 3, y: 7 }, appearance: { species: 'humains-reiklander' }, dialogueId: { id: 'dlg-taverne' } },
   ],
@@ -132,8 +165,8 @@ export const scenario: TestScenario = {
   title: 'Marché & équipement',
   tests:
     'Acheter/Vendre + Marchander (Test opposé −10/−20/−30 %) + Évaluer (révèle la qualité cachée) + Réparer (10 %/PA) ; ' +
-    'trois archétypes (armurier direct + herboriste via dialogue, Effet openMerchant + maquignon direct, montures/' +
-    'véhicules) ; écran d’EMPLACEMENTS (couches ' +
+    'quatre archétypes (armurier direct + herboriste via dialogue, Effet openMerchant + maquignon direct, montures/' +
+    'véhicules + marchand elfe, armures d’ithilmar) ; écran d’EMPLACEMENTS (couches ' +
     // LDB 63
     'd’armure souple/Flexible/rigide avec échange auto, cape cosmétique, 2 sets d’armes) ; Troc (onglet du ' +
     'panneau marchand : ratio de Disponibilité, échange objet↔objet sans argent) ; Aubergiste → jeux de taverne ' +

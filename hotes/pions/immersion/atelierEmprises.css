@@ -117,6 +117,9 @@
 .atelier-emprises .ae-volee.ae-calculee { fill: #a7baff2e; stroke: #a7baff; }
 .atelier-emprises .ae-volee.ae-arrivee { fill: none; stroke-dasharray: 3 3; }
 .atelier-emprises .ae-montee { stroke: #fffaca; stroke-width: 1.5px; }
+.atelier-emprises .ae-meuble { fill: #d9b36c8c; stroke: #fff0cf; stroke-width: 1.2px; }
+.atelier-emprises .ae-meuble.ae-genant { fill: #d2452e99; stroke: #ff9d7a; stroke-width: 2px; }
+.atelier-emprises .ae-meuble.ae-ouverte { stroke: white; stroke-width: 2px; }
 .atelier-emprises .ae-signalements { margin: 0; padding-left: 16px; display: grid; gap: 4px; font-size: 13px; color: #ffc9a3; }
 .atelier-emprises .ae-signalements:empty { display: none; }
 .atelier-emprises .ae-calcul { font-size: 13px; color: #a7baff; }

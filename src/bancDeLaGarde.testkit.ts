@@ -34,12 +34,12 @@ const VILLE = regionDeTest('ville-gardee');
 const ENCEINTE = 'scene-enceinte';
 type JeuDuBanc = ReturnType<typeof jeu>;
 
-/** Pose, pour toute la suite, la bibliothèque aux factions de fixture. */
-export function sousLesFactionsDeTest(): void {
+/** Pose, pour toute la suite, la bibliothèque aux factions de fixture, sinon celles de `factions`. */
+export function sousLesFactionsDeTest(factions: readonly unknown[] = LIVRE_DES_FACTIONS['factions.json']): void {
   let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
   beforeAll(() => {
     bibliotheque = bibliothequeDeLHote();
-    remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': LIVRE_DES_FACTIONS['factions.json'] } as never);
+    remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': factions } as never);
   });
   afterAll(() => remplacerLaBibliotheque(bibliotheque));
 }

@@ -121,7 +121,7 @@ import { avancerLaPiste } from './chasse';
 import { jouerLaRangee } from './rangeesDeTable';
 import { amenager } from './amenagements';
 import { jouerSurUnBien, livrerLeBien, modelesAAcquerir, nomDuModele } from './biensDEntreprise';
-import { choiceStep } from './rollSeam';
+import { choiceStep, sourceAuxFaces } from './rollSeam';
 import { pushStep } from './cascade';
 import type {
   CascadeStep,
@@ -141,6 +141,8 @@ import { t } from '../i18n';
 import { gaterLesVivres, ouvrirLActiviteSupplementaire, ouvrirLeTestDExposition } from './travelPostes';
 import { rangeeDeRencontreDuJour } from './rencontresDeVoyage';
 import { changerLesEtapes, trajetDEtape, voyageursDuHeros, type TrajetDEtape } from './voyageursDuTrajet';
+import { seNoyer } from './noyade';
+import { aCoule, subirLePeril } from './riverVoyageFlow';
 import { prendreUnJourDeRetard, tomberDansLEmbuscade } from './travelFlow';
 import { garanti } from '../lib/garanti';
 
@@ -188,8 +190,8 @@ const reecrireLeTrajet = (get: Get, set: Set, op: NomDOpDuTrajet, f: (plan: NonN
 const sansLaBeteEnFuite = (get: Get, set: Set, op: NomDOpDuTrajet): void =>
   reecrireLeTrajet(get, set, op, ({ montureEnFuite: _effacee, ...plan }) => plan);
 
-/** Les ops du trajet terrestre en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 08 l.27, l.195, l.227, l.230,
- *  l.233 ; LDB 51 l.215 ; Lustria 83 l.119 */
+/** Les ops du trajet en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 08 l.27, l.195, l.227, l.230,
+ *  l.233 ; LDB 51 l.215 ; Lustria 83 l.119 ; SYL 09 l.137-139 */
 const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
   meteoDuProchainJet: {
     refus: (s) => (trajetTerrestre(s) ? null : { motif: 'horsDuTrajet' }),
@@ -247,6 +249,10 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
       return [];
     },
   },
+  perilDuBateau: {
+    refus: (s) => (s.travelPlan?.river && !aCoule(s) ? null : { motif: 'horsDeLaDescente' }),
+    jouer: (get, set, o) => subirLePeril(get, set, o.peril.id),
+  },
   jourDeRetard: {
     refus: (s) => (trajetTerrestre(s)?.land ? null : { motif: 'horsDeLaJournee' }),
     jouer: (get, set) => prendreUnJourDeRetard(get, set),
@@ -286,6 +292,10 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
   testDExposition: {
     refus: (s) => (trajetTerrestre(s)?.stage ? null : { motif: 'horsDEtape' }),
     jouer: (get, set, _o, ctx) => ouvrirLeTestDExposition(get, set, ctx.heros()),
+  },
+  noyade: {
+    refus: (s) => (s.battle ? { motif: 'batailleEnCours' } : null),
+    jouer: (get, set, o, ctx) => seNoyer(get, set, ctx.heros(), o.etat.id),
   },
 };
 
@@ -377,7 +387,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     return [];
   }
   if (estOpDesContacts(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, ctx, jouerLOpDesContacts(get, set, o, id, ctx)));
-  if (estOpDeLExpert(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, ctx, connaitreUnExpert(get, set, o, id, ctx)));
+  if (estOpDeLExpert(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, { ...ctx, heros: () => [id] }, connaitreUnExpert(get, set, o, id, ctx)));
   if (estOpDesAmbitions(o)) return jouerLOpDesAmbitions(get, set, o, ctx.heros());
   if (estOpDeRangeeDeTable(o)) {
     const rangee = findTableEntry(findEffectTableById(o.table.id, catalogueDu(get())).entries, o.valeur);
@@ -782,22 +792,23 @@ function tirageAuLieu(get: Get, tableId: string, heroId: string, des: ContexteDu
 /** La table des experts d'un lieu. LDB 23 l.118-122 ; CRB 048 l.88-94 */
 const TABLE_DES_EXPERTS = 'experts' satisfies IdsParEspace['tables.json'];
 
-/** Le héros `heroId` connaît l'expert de l'op `o`, à la place du précédent : sa `personne`, nommée
- *  sur l'id du héros, la date de jeu et le nom du précédent (`expertNomme`), ou, sans
- *  elle, celui de la rangée tirée sur `TABLE_DES_EXPERTS` ; beau parleur sous `trompeur`. Rend les entrées du journal, ou le dé qui manque. LDB 23 l.118-126 ;
- *  CRB 048 l.88-90 ; LSS 41 l.85 */
+/** Le héros `heroId` connaît l'expert de l'op `o`, à la place du précédent : sa `personne`, nommée aux dés tombés
+ *  (`expertNomme`), ou, sans elle, celui de la rangée tirée sur `TABLE_DES_EXPERTS` ; beau parleur sous `trompeur`.
+ *  Rend les entrées du journal, ou le dé qui manque. LDB 23 l.118-126 ; CRB 048 l.88-90 ; LSS 41 l.85 ; #7589 */
 function connaitreUnExpert(get: Get, set: Set, o: Extract<GameOp, { op: 'expertTrouve' }>, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] | DemandeDe {
   const hero = membreParId(get(), heroId);
   if (!hero || hero.dead) return [];
   if (!o.personne) {
     const tirage = tirageAuLieu(get, TABLE_DES_EXPERTS, heroId, ctx.des, () => t('op.expertTrouve.de'));
     if ('cle' in tirage) return tirage;
-    const lignes = [...jouerLaRangee(get, set, tirage.rangee, [hero], 'chaqueHeros')];
-    if (o.trompeur) set(ecrireActeur(get(), heroId, (h) => (h.expertConnu && h.expertConnu !== hero.expertConnu ? { ...h, expertConnu: { ...h.expertConnu, trompeur: true } } : h)));
-    return lignes;
+    const ops = tirage.rangee.ops.map((x) => (o.trompeur && estOpDeLExpert(x) ? { ...x, trompeur: o.trompeur } : x));
+    return [...jouerLaRangee(get, set, { ...tirage.rangee, ops }, [hero], 'chaqueHeros')];
   }
   const cat = catalogueDu(get());
-  const expert = expertNomme(o.personne, `${heroId}:${get().gameTime}:${hero.expertConnu?.nom ?? ''}`, cat);
+  const { des, jets } = sourceAuxFaces(ctx.des ?? new Map());
+  const expert = expertNomme(o.personne, heroId, des, cat);
+  const du = jets().find((j) => !j.tombe);
+  if (du) return { cle: du.cle, spec: du.spec, libelle: du.libelle };
   set(ecrireActeur(get(), heroId, (h) => ({ ...h, expertConnu: { ...expert, ...(o.trompeur && { trompeur: o.trompeur }) } })));
   return [entreeDeDonnee({ category: 'careers', id: expert.carriere.id }, { nature: 'expert', nom: nomDe(hero), expert: expert.nom, metier: metierDeLaPersonne(expert, expert.sexe, cat) })];
 }

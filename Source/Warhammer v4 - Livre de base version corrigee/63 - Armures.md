@@ -57,7 +57,7 @@ Vous subissez toujours les Blessures normales (et étant donné que vos PA sont 
 | Jambières d'acier   | 10CO | 3   | Rare          | -10 en Discrétion   | Jambes       | 2  | Impénétrable, Points faibles |
 | Plastron            | 10CO | 3   | Limitée       | –                   | Corps        | 2  | Impénétrable, Points faibles |
 
-<sup>\*</sup> Le cuir souple peut être porté sans pénalité sous n'importe quelle autre Armure.
+\* Le cuir souple peut être porté sans pénalité sous n'importe quelle autre Armure.
 
 #### **Réparer une Armure**
 
@@ -89,7 +89,7 @@ L'armure ne couvre pas entièrement la Localisation. Un adversaire qui obtient u
 
 L'armure possèdent de petits Points faibles où une lame peut facilement se glisser si votre adversaire est suffisamment habile ou chanceux. Si votre adversaire possède une arme avec l'Atout Empaleuse et obtient un Critique, les PA de votre armure sont ignorés.
 
-<sup>\*\*</sup> Porter n'importe quelle maille ou plate confère chaque fois une pénalité de -10 en Discrétion.
+\*\* Porter n'importe quelle maille ou plate confère chaque fois une pénalité de -10 en Discrétion.
 
 
 # OPTION : ARMURE, RÈGLES RAPIDES

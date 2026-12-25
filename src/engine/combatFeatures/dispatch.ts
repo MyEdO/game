@@ -50,7 +50,7 @@ export function castingKindOf(talentId: string, cat: Catalogue = catalogueDuProc
  *  Arcanes — Métal, Bêtes…), ou le Domaine qu'il fixe (`combat.domaine`), ou undefined. Source DONNÉE (`combat.castingKind`), consommée pour les
  *  exemptions d'armure, le domaine d'incantation, le Souffle de breathType. */
 export function arcaneDomainOf(c: PorteurDeTalents, cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  for (const t of effectiveTalents(c, cat)) if (castingKindOf(t.talentId, cat) === 'arcane') return entreeDe('talents', t.talentId, cat)?.combat?.domaine?.id ?? t.spec;
+  for (const t of effectiveTalents(c, cat)) if (t.spec && castingKindOf(t.talentId, cat) === 'arcane') return entreeDe('talents', t.talentId, cat)?.combat?.domaine?.id ?? t.spec;
   return undefined;
 }
 
@@ -93,6 +93,11 @@ export function dualStrikeDefensePenalty(c: Combatant, cat: Catalogue = catalogu
   return featuresOf(c, cat).find(({ def }) => def.dualStrikeDefense !== undefined)?.def.dualStrikeDefense ?? 0;
 }
 
+/** Le NI le plus haut d'un Sort que `c` incante en Action gratuite, contre 1 Momentum ; 0 sans la capacité. CRB 021 l.728 */
+export function niDIncantationLibre(c: Combatant, cat: Catalogue): number {
+  return featuresOf(c, cat).reduce((ni, { def }) => Math.max(ni, def.incantationLibre?.niMax ?? 0), 0);
+}
+
 /** Le porteur attaque de sa seconde arme sans dépenser le Momentum. CRB 021 l.232 */
 export function secondeArmeSansMomentum(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.secondeArmeSansMomentum);
@@ -115,12 +120,14 @@ export function attackModesFor(c: Combatant, cat: Catalogue = catalogueDuProcess
 export type CirconstancesDuCoup = Partial<Record<'charge' | 'visee' | 'avantage', boolean>>;
 
 /** Les Dégâts que les capacités de `c` ajoutent à cette attaque de `weapon`, chacun par niveau, à son canal, à son Groupe
- *  et dans sa circonstance (`degatsEnPlus`). LDB 10 l.168, l.208, l.285, l.342 ; CRB 021 l.9, l.71, l.632, l.676 */
-export function talentDamageBonus(c: Combatant, weapon: Weapon, du: CirconstancesDuCoup, cat: Catalogue = catalogueDuProcessus()): number {
+ *  et dans sa circonstance (`degatsEnPlus`), moins ceux que son Indice compte déjà (`talentsInclus`). LDB 10 l.168, l.208,
+ *  l.285, l.342 ; CRB 021 l.9, l.71, l.632, l.676 ; MyEdO/game#7793 */
+export function talentDamageBonus(c: Parameters<typeof featuresOf>[0], weapon: Weapon, du: CirconstancesDuCoup, cat: Catalogue = catalogueDuProcessus()): number {
   const groupe = groupeDeLArme(weapon, cat);
+  const inclus = ('talentsInclus' in weapon.damage && weapon.damage.talentsInclus) || 0;
   return featuresOf(c, cat).reduce((total, { def, ctx }) => (def.degatsEnPlus ?? []).reduce((n, d) => (
     d.canal === weapon.type && (!d.groupe || d.groupe.id === groupe) && (!d.quand || du[d.quand]) ? n + d.degats * ctx.level : n
-  ), total), 0);
+  ), total), 0) - inclus;
 }
 
 /** Tueur (LDB 10) : Bonus de Force = Bonus d'Endurance de la cible s'il est plus élevé. */
@@ -577,6 +584,14 @@ export const brasDeLEquipage = (equipage: readonly Combatant[], voie: string | u
 export function hasBargainBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.bargainBonus);
 }
+
+/** Orateur : ce que multiplie du nombre de ses auditeurs qui parle en public. LDB 10 l.866-884 */
+export const multiplicateurDAuditoire = (c: Combatant, cat: Catalogue): number =>
+  Math.max(1, ...featuresOf(c, cat).flatMap(({ def, ctx }) => (def.auditoire ? [def.auditoire[ctx.level - 1] ?? Infinity] : [])));
+
+/** Suborneur : la part d'un pot-de-vin que paie `c`, en pour cent. LDB 11 l.63 */
+export const partDuPotDeVin = (c: Combatant, cat: Catalogue): number =>
+  Math.min(100, ...featuresOf(c, cat).flatMap(({ def: { partDuPotDeVin: p }, ctx }) => (p ? [p[Math.min(ctx.level, p.length) - 1]] : [])));
 
 /** Inversion d'un Test RATÉ de la Compétence `q.skill` (Sociable → Ragot, Pharmacologie →
  *  Métier (Apothicaire)…), dans le contexte que le Talent déclare (Pilote, Pansement de fortune) : renvoie le plafond de DR éventuel (`capDR`), `null` si aucun talent ne

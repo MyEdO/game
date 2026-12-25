@@ -1,4 +1,5 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
+import { withBourseMoney } from '../../engine/bourse';
 import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
 import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
 import type { Combatant, QualityInstance } from '../../engine/types';
@@ -66,7 +67,8 @@ const HEROS = {
  * MyEdO/game#7464
  */
 function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
-  const [durin, hilde, snorri] = [HEROS.durin, HEROS.hilde, HEROS.snorri].map((fiche) => heroDeFiche(fiche, idNeuf, cat));
+  const [durin, snorri] = [HEROS.durin, HEROS.snorri].map((fiche) => heroDeFiche(fiche, idNeuf, cat));
+  const hilde = withBourseMoney(heroDeFiche(HEROS.hilde, idNeuf, cat), { gold: 0, silver: 8, brass: 0 }, idNeuf, cat);
   const donner = (h: Combatant, id: string, ...runes: QualityInstance[]): void => {
     const objet = garanti(itemFromTrappingById(id, idNeuf, undefined, contexteDeNaissanceDObjet(h, cat), cat), id, 'objet du scénario');
     h.items = [...(h.items ?? []), { ...objet, qualities: [...objet.qualities, ...runes] }];

@@ -20,6 +20,7 @@ import { drainPendingLog } from '../combatEffects';
 import { seedBattleRng } from '../battleRng';
 import { chebyshev } from '../../engine/grid';
 import { draineCascade } from '../cascade.testkit';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]];
 
@@ -36,17 +37,17 @@ describe.each(COEURS)('Tomber de sa monture, au cœur %s', (coeur, catalogue) =>
   function couple({ kind = 'ennemi', nerveux = false, taille = 'grande', agilite = 200, perception = 200 }: {
     kind?: 'heros' | 'ennemi'; nerveux?: boolean; taille?: SizeCategory; agilite?: number; perception?: number;
   } = {}) {
-    const cavalier = kind === 'heros' ? tousLesHerosDeScenario(idsDeTest)[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', { x: 5, y: 5 }, undefined, cat);
+    const cavalier = kind === 'heros' ? tousLesHerosDeScenario(idsDeTest)[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', { x: 5, y: 5 }, sourceDeLaGraine, undefined, cat);
     cavalier.pos = { x: 5, y: 5 };
     cavalier.initiative = 50;
     cavalier.characteristics.agilite = agilite;
-    const monture = spawnEnemy({ ref: 'cheval' }, 'monture', { x: 6, y: 5 }, undefined, cat);
+    const monture = spawnEnemy({ ref: 'cheval' }, 'monture', { x: 6, y: 5 }, sourceDeLaGraine, undefined, cat);
     monture.traits = [{ id: 'taille', arg: taille }, { id: 'dresse-monture' }, ...(nerveux ? [{ id: 'nerveux' }] : [])];
     monture.size = taille;
     monture.kind = cavalier.kind;
     monture.initiative = 30;
     monture.characteristics.initiative = perception;
-    const adverse = spawnEnemy({ ref: 'humain' }, 'adverse', { x: 1, y: 1 }, undefined, cat);
+    const adverse = spawnEnemy({ ref: 'humain' }, 'adverse', { x: 1, y: 1 }, sourceDeLaGraine, undefined, cat);
     adverse.kind = kind === 'heros' ? 'ennemi' : 'heros';
     adverse.initiative = 40;
     const monteSansTour = nerveux && coeur === '4e';

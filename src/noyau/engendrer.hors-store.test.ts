@@ -126,6 +126,17 @@ describe('la sortie « PNJ »', () => {
   });
 });
 
+describe('les dés de la fiche du personnage tiré (#7589)', () => {
+  it.each([[true, 'naissance'], [false, undefined]] as const)('dés fixés à %s : ils tombent à sa réécriture', (fixes, attendue) => {
+    banc = ouvrirLeBanc({ catalogue: CAT, desFixes: fixes });
+    partie({ ...TIRER_LE_PNJ, des: DES_DU_PNJ });
+    while (s().pendingCascade) avanceEtapeCascade(banc.getState);
+    applyEffects(banc.getState, banc.setState, [{ ...TIRER_LE_PNJ, des: DES_DU_PNJ }]);
+    expect(voyageur()).toMatchObject(TIRE);
+    expect(s().pendingCascade?.participants[0].kind).toBe(attendue);
+  });
+});
+
 describe('le personnage qui ne se réécrit pas', () => {
   const CAS = [
     ['en bataille', { motif: 'batailleEnCours' }, () => {

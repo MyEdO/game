@@ -15,8 +15,9 @@ import { emplacementsDeDotation, porteurDuProfil, valeursDeLEmplacement } from '
 import type { Combatant, QualityInstance, ReachValue, Weapon } from '../../engine/types';
 import { effectiveWeaponRange } from '../../engine/weaponDamage';
 import { spawnEnemy } from './spawn';
+import { sourceDeLaGraine } from '../rollSeam';
 
-const porteur = (ref: string): Combatant => spawnEnemy({ ref }, ref, undefined);
+const porteur = (ref: string): Combatant => spawnEnemy({ ref }, ref, undefined, sourceDeLaGraine);
 
 const armesSansDegatsDeCatalogue = [
   ['gobelin-des-forets', 'lance-de-fortune', 6],
@@ -71,7 +72,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
   ] as const)('%s garde son score de Mêlée pour chaque spécialisation tirée', (id, score) => {
     const specialisations = new Set<string | undefined>();
     for (const suffixe of [0, 1, 2, 3]) {
-      const c = spawnEnemy({ ref: id }, `${id}-${suffixe}`, undefined);
+      const c = spawnEnemy({ ref: id }, `${id}-${suffixe}`, undefined, sourceDeLaGraine);
       const arme = armeDuCatalogue(c, 'arme-simple');
       specialisations.add(c.skills.find((s) => s.id === 'corps-a-corps')?.spec);
       expect(arme.subType).toBe('base');
@@ -219,7 +220,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
   });
 
   it('une dague reçue par un grand porteur naît à sa Taille ; une dague faite pour un humain lui inflige le malus (ADE II 02 l.751, l.753 ; #4091)', () => {
-    const c = spawnEnemy({ ref: 'troll-des-rivieres' }, 'troll-dague', undefined, { inventaire: { dague: true } });
+    const c = spawnEnemy({ ref: 'troll-des-rivieres' }, 'troll-dague', undefined, sourceDeLaGraine, { inventaire: { dague: true } });
     const dague = armeDuCatalogue(c, 'dague');
     expect(dague.sizeFor).toBe(c.size);
     expect(modDeTaille(c, dague)).toBeUndefined();
@@ -261,7 +262,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
 
   it('la possession des Griffes de rat ajoute +10 aux Tests d’Escalade (LRCC 21 l.109)', () => {
     const sans = porteur('coureur-nocturne');
-    const avec = spawnEnemy({ ref: 'coureur-nocturne' }, 'porteur-griffes', undefined, {
+    const avec = spawnEnemy({ ref: 'coureur-nocturne' }, 'porteur-griffes', undefined, sourceDeLaGraine, {
       inventaire: { 'griffes-de-poing': true },
     });
     const escalade = { skill: { id: 'escalade' } };

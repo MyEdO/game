@@ -1,7 +1,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Disease } from './disease';
 import { usagesDeSeancePris } from './usagesDeSeance';
 import type { PassiveMod } from './ops';
@@ -182,7 +182,7 @@ export function viseLeTest(m: TestVise, q: SujetDeLaLigneTests, cat: Catalogue, 
 /** Le `match` de la ligne « Tests » d'un Talent porté à la spécialisation `spec` vise-t-il le Test `q` ? Seul juge :
  *  `niveauxAuDR`, `sourcesDAvantage` et `talentQuiDispense` le lisent. `whenHolds` évalue la Condition `when` pour le porteur `c`, que le moteur
  *  ne résout pas (règle 3 d'AGENTS.md). `c` porte le Talent `t`, dont il compte l'usage de séance (`apresLUsage`).
- *  LDB 10 l.19 ; CRB 021 l.105, l.366, l.514, l.612 */
+ *  LDB 10 l.19 ; CRB 021 l.105, l.366, l.514, l.612, l.688 */
 export function matchApplies(
   m: NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number], c: Combatant, t: Pick<TalentInstance, 'talentId' | 'spec'>,
   q: SujetDeLaLigneTests, whenHolds: JugeDesConditions, cat: Catalogue,
@@ -190,19 +190,39 @@ export function matchApplies(
   if (m.manual) return false;
   if (m.apresLUsage && usagesDeSeancePris(c, { id: t.talentId, spec: t.spec }) === 0) return false;
   if (m.menaceDeLInstance && (q.menace === undefined || t.spec !== q.menace)) return false;
+  if (m.siAugmentee && !c.skills.some((s) => s.advances > 0 && q.skill !== undefined && refCouvre(q.skill, s))) return false;
   if (!viseLeTest(m, q, cat, m.specFromInstance ? t.spec : m.skill?.spec)) return false;
   return m.when ? whenHolds(m.when, c) : true;
 }
 
-/** Les Niveaux des Talents possédés de `c` dont un match à DR (sans `donne`) de la ligne « Tests » vise `q`, chacun au nom
- *  de son Talent ; un Talent acquis (`c.talents`) qu'une aura octroie aussi vaut un Niveau de plus. LDB 10 l.19 ; ADE3 71 l.15 */
+/** Le DR qu'un Niveau de Talent donne au Test réussi que vise sa ligne « Tests ». LDB 10 l.19 ; CRB 021 l.5 */
+const drParNiveauDeTalent = (cat: Catalogue): number => entreeDe('regles', 'niveaux-de-talent', cat)?.drParNiveau ?? 0;
+
+/** La ligne « Tests » du Talent `def` à montrer sous `cat` ; `null` quand rien n'y joue : aucun match n'y donne quoi que ce
+ *  soit, et le Niveau n'y vaut aucun DR. LDB 10 l.19 ; CRB 021 l.5 */
+export function ligneTestsEnVigueur(def: EntreeDuDataset<'talents'>, cat: Catalogue): EntreeDuDataset<'talents'>['test'] {
+  const matches = def.test?.matches ?? [];
+  const joue = matches.length === 0 || matches.some((m) => m.manual || m.donne) || drParNiveauDeTalent(cat) > 0;
+  return joue ? def.test : null;
+}
+
+/** Le DR que les Niveaux des Talents possédés de `c` donnent au Test `q`, chacun au nom de son Talent : par Niveau, celui de
+ *  la règle `niveaux-de-talent` pour un match sans `donne`, +1 pour un match dont le texte du Talent l'imprime
+ *  (`donne: 'drParNiveau'`). Un Talent acquis (`c.talents`) qu'une aura octroie aussi vaut un Niveau de plus.
+ *  LDB 10 l.19 ; CRB 021 l.5 ; MDG 09 l.54 ; ADE3 71 l.15 */
 export function niveauxAuDR(c: Combatant, q: SujetDeLaLigneTests, whenHolds: JugeDesConditions, cat: Catalogue): LigneDeDR[] {
+  const parNiveau = drParNiveauDeTalent(cat);
   const acquis = (t: TalentInstance): boolean => (c.talents ?? []).some((a) => a.talentId === t.talentId && memeSpecialisation(a.spec, t.spec));
   const octroyeParUneAura = (t: TalentInstance): boolean =>
     !!c.passifsProjetes?.some(({ op }) => op.op === 'grantTalent' && op.talent.id === t.talentId && memeSpecialisation(op.talent.spec, t.spec));
-  return effectiveTalents(c, cat)
-    .filter((t) => entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => !m.donne && matchApplies(m, c, t, q, whenHolds, cat)))
-    .map((t) => ({ label: refLabel('talents', { id: t.talentId, spec: t.spec }, undefined, cat), dr: t.times + (acquis(t) && octroyeParUneAura(t) ? 1 : 0), famille: 'jet', ref: { category: 'talents', id: t.talentId } }));
+  return effectiveTalents(c, cat).flatMap((t) => {
+    const drDuNiveau = Math.max(0, ...(entreeDe('talents', t.talentId, cat)?.test?.matches ?? [])
+      .filter((m) => (!m.donne || m.donne === 'drParNiveau') && matchApplies(m, c, t, q, whenHolds, cat))
+      .map((m) => (m.donne ? 1 : parNiveau)));
+    if (drDuNiveau === 0) return [];
+    const niveaux = t.times + (acquis(t) && octroyeParUneAura(t) ? 1 : 0);
+    return [{ label: refLabel('talents', { id: t.talentId, spec: t.spec }, undefined, cat), dr: niveaux * drDuNiveau, famille: 'jet', ref: { category: 'talents', id: t.talentId } }];
+  });
 }
 
 /** Le Talent de `c` qui le dispense du Test `q` de Difficulté `difficulty` (`donne: 'dispense'`, jusqu'à `jusqua`
@@ -214,6 +234,10 @@ export function talentQuiDispense(
     && (!m.jusqua || DIFFICULTY_LADDER.indexOf(difficulty) <= DIFFICULTY_LADDER.indexOf(m.jusqua))
     && matchApplies(m, c, t, q, whenHolds, cat)))?.talentId;
 }
+
+/** Un Talent de `c` ôte-t-il à qui l'écoute de s'opposer à son Test `q` (`donne: 'sansOpposition'`) ? LDB 10 l.796 */
+export const testSansOpposition = (c: Combatant, q: SujetDeLaLigneTests, whenHolds: JugeDesConditions, cat: Catalogue): boolean =>
+  effectiveTalents(c, cat).some((t) => entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => m.donne === 'sansOpposition' && matchApplies(m, c, t, q, whenHolds, cat)));
 
 /** Traits de créature que confèrent les Talents possédés de `c` (`TalentData.confereTrait`), la
  *  spécialisation de l'instance en argument : dérivés à la lecture, jamais posés. LDB 10 l.506, l.548 */

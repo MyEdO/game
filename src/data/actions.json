@@ -565,6 +565,7 @@
     "surface": "gestes",
     "gate": [
       "action-libre-hors-frenesie",
+      "magie-du-tour-ouverte",
       "mains-pour-le-grimoire"
     ],
     "run": "incanterLeSort",
@@ -575,12 +576,41 @@
     "rendu": null
   },
   {
+    "id": "incantation-gratuite",
+    "type": "actions",
+    "label": "Lancer ce sort en Action gratuite",
+    "icon": "action/incanter",
+    "surface": "gestes",
+    "gate": [
+      "incantation-libre-ouverte",
+      "mains-pour-le-grimoire"
+    ],
+    "run": "incanterEnActionGratuite",
+    "armed": true,
+    "mode": "incantation",
+    "candidates": "sorts-en-action-gratuite",
+    "coutAction": "gratuit",
+    "rule": {
+      "id": "mage-de-guerre",
+      "type": "talent"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 128,
+      "note": "CRB 021 l.728"
+    },
+    "rendu": null
+  },
+  {
     "id": "lecture-de-parchemin",
     "type": "actions",
     "label": "Lire un parchemin",
     "icon": "action/incanter",
     "surface": "gestes",
-    "gate": "action-libre-hors-frenesie",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "magie-du-tour-ouverte"
+    ],
     "run": "incanterLeSort",
     "armed": true,
     "mode": "incantation",
@@ -623,6 +653,7 @@
     },
     "gate": [
       "action-libre-hors-frenesie",
+      "magie-du-tour-ouverte",
       "sort-focalisable",
       "mains-pour-le-grimoire"
     ],
@@ -666,7 +697,10 @@
     "label": "Dissiper",
     "icon": "action/dissiper",
     "surface": "gestes",
-    "gate": "action-libre-hors-frenesie",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "magie-du-tour-ouverte"
+    ],
     "run": "armerLeMode",
     "armed": true,
     "mode": "dissipation",
@@ -689,7 +723,10 @@
     "label": "Dissiper ce sort",
     "icon": "action/dissiper",
     "surface": "gestes",
-    "gate": "action-libre-hors-frenesie",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "magie-du-tour-ouverte"
+    ],
     "run": "dissiperLeSort",
     "candidates": "sorts-a-dissiper",
     "coutAction": "action",

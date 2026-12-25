@@ -39,6 +39,7 @@ import { runeSchema } from '../grammaire/fabrication';
 import { particulariteDeBoissonSchema } from '../grammaire/boisson';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { visiereSchema } from '../grammaire/casque';
+import { salveSchema } from '../grammaire/salve';
 import { entreeDe } from '../catalogue/catalogue';
 
 
@@ -96,8 +97,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   baisseDIndice: baisseDIndiceSchema.optional(),
   /** À Répétition : chargeur (Indice). */
   magazine: z.boolean().optional(),
-  /** Salve : chargeur (Indice), pénalité de chaque tir suivant du Round. */
-  salvo: z.number().optional(),
+  /** Salve : chargeur (Indice). AA 10 l.260-264 ; Lustria 38 l.31 */
+  salvo: salveSchema.optional(),
   /** Tir de zone : nuage de projectiles (Indice). */
   areaFire: z.boolean().optional(),
   /** À Explosion : l'Indice chiffre le rayon ou le diamètre de l'aire autour du point visé. LDB 62 l.254 ; CRB 086 l.212 */
@@ -148,6 +149,12 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   vuParLeTalent: ref('talent').optional(),
   /** LDB 60 l.62 ; CRB 084 l.39 */
   encPorteeUn: z.boolean().optional(),
+  /** HEPG 09 l.74 */
+  encTransporteMin: z.number().int().min(0).optional(),
+  /** HEPG 09 l.76, l.89 */
+  facteurDePrix: z.number().positive().optional(),
+  /** HEPG 09 l.80-85 */
+  resisteAuxDegats: refs('damageType', { min: 1 }).optional(),
   /** LDB 60 l.62 ; LDB 61 l.38-39 */
   fatigueDuVoyageDoublee: z.boolean().optional(),
   /** Flexible : superposition sous une couche non Flexible. LDB 63 */
@@ -215,7 +222,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   projection: { label: 'Tir sans Dégâts', hint: 'L’arme tenue offre aussi ce tir' },
   baisseDIndice: { label: 'Baisse d’un Indice', hint: 'Chaque exemplaire baisse l’Indice d’une autre Qualité de l’objet' },
   magazine: { label: 'Chargeur' },
-  salvo: { label: 'Salve', hint: 'Pénalité de chaque tir suivant du Round' },
+  salvo: { label: 'Salve', hint: 'L’arme tire Indice fois avant de se recharger, plusieurs fois dans la même Action' },
   areaFire: { label: 'Tir de zone' },
   explosion: { label: 'Explosion', hint: 'Ce que l’Indice chiffre de l’aire : son rayon ou son diamètre' },
   jet: { label: 'Jet', hint: 'L’aire prend aussi ce qui se tient entre le tireur et la cible, et chacun l’esquive' },
@@ -241,6 +248,9 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   consumptionFactor: { label: 'Facteur de consommation', hint: 'Se multiplie à celui des Traits du porteur ; la part manquante retombe à celle de ses Traits' },
   vuParLeTalent: { label: 'Vu par le Talent', hint: 'Qui a ce Talent voit le porteur : ni sa Discrétion contre lui, ni surprise de sa part' },
   encPorteeUn: { label: 'Encombrement 1 même portée' },
+  encTransporteMin: { label: 'Encombrement transporté minimal', hint: 'Encombrement au moins compté quand la pièce n’est pas portée' },
+  facteurDePrix: { label: 'Facteur de prix', hint: 'Multiplie le prix de l’objet, en plus de ses Atouts et Défauts de Fabrication' },
+  resisteAuxDegats: { label: 'Résiste aux Dégâts de type', hint: 'Contre ces Types, la pièce n’est jamais ignorée, ses PA sont doublés et l’État de ce Type n’est pas infligé à la Localisation couverte' },
   fatigueDuVoyageDoublee: { label: 'Fatigue du voyage doublée', hint: 'Portée, la pièce double les États Exténué de la Fatigue du voyage due à l’Encombrement' },
   layerable: { label: 'Superposable' },
   pardessus: { label: 'Se porte par-dessus', hint: 'La pièce se porte sur toute couche inférieure, malgré les couches admises de son type' },

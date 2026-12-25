@@ -21,6 +21,7 @@ import {
   ACTIONS,
   cleDuGeste,
   lieuDuGroupe,
+  placeById,
   trajetsDepuis,
   libelleDeDistance,
   CADENCES_AU_CHOIX,
@@ -30,8 +31,6 @@ import {
   fenetreDIncantation,
   fenetreDuJeu,
   tenueDuLieu,
-  placeServices,
-  visiteursEnVue,
   type ConsequenceEnVue,
   type TenantEnVue,
   type GesteDExploration,
@@ -50,14 +49,16 @@ import {
   montantAffiche,
   uniteDElan,
   carnetEnVue,
-  lieuEnVue,
-  type EngagementDeLOffre,
-  type IntrigueEnVue,
   formatMoney,
   fromBrass,
   humanizeRefus,
+  type EntreeDuJournal,
   type RaisonDuRefus,
-  placeById,
+  placeServices,
+  visiteursEnVue,
+  lieuEnVue,
+  type EngagementDeLOffre,
+  type IntrigueEnVue,
   ficheDuPorteur,
 } from '../../src/noyau/index';
 import { refLabel } from '../../src/data/schemas/catalogue/libelles';
@@ -66,7 +67,7 @@ import { t } from '../../src/i18n';
 import { formeEcrite, signature, type ParametreDeVerbe } from '../../src/hote/formes';
 import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
-import { libelleDuStupefiant, texteAuJournal } from '../../src/hote/journal';
+import { detailDeLEntree, libelleDuStupefiant, texteAuJournal } from '../../src/hote/journal';
 import { detailDeLAccueil, libelleDuMode } from '../../src/hote/ecran';
 import { avecCout } from '../../src/hote/elements';
 import {
@@ -372,8 +373,11 @@ function lignesDuSite(v: SiteEnVue): string[] {
   return [`site ${v.rangee.id} « ${v.rangee.nom} »${v.surPiste ? ' · sur la piste' : ''}${v.regles.length ? ` · règles ${v.regles.join(', ')}` : ''}`, ...fouilles];
 }
 
+/** L'entrée que porte une ligne de journal. */
+const entreeDeLaLigne = (l: LigneNumerotee): EntreeDuJournal => (l.ligne.de === 'journal' ? l.ligne.entree : l.ligne.evenement.entree);
+
 /** Le texte d'une ligne de journal pour le siège local de `s` ; `null` pour une entrée muette. */
-const texteDe = (s: Pick<Jeu, 'net'>, l: LigneNumerotee): string | null => texteAuJournal(l.ligne.de === 'journal' ? l.ligne.entree : l.ligne.evenement.entree, s);
+const texteDe = (s: Pick<Jeu, 'net'>, l: LigneNumerotee): string | null => texteAuJournal(entreeDeLaLigne(l), s);
 
 /** Une page d'une liste : `BORNES.page` éléments depuis `depuis` (par défaut la fin, ou le début), et la suite. */
 function page<T>(liste: readonly T[], depuis: number | undefined, defaut: 'debut' | 'fin', suite: (k: number) => string): { elements: T[]; suite: string[] } {
@@ -391,10 +395,14 @@ export function rendreLesChoix(p: ProjectionTexte, depuis?: number): string[] {
   return borner([...elements, ...suite], 'choix');
 }
 
-/** Le journal : une page de ce qu'il donne à lire, les dernières lignes, ou celles depuis le rang `depuis`. */
+/** Le journal : une page de ce qu'il donne à lire, les dernières lignes, ou celles depuis le rang `depuis`, chaque tirage
+ *  d'une entrée à sa ligne (`detailDeLEntree`). */
 export function rendreLeJournal(s: Pick<Jeu, 'net'>, journal: readonly LigneNumerotee[], depuis?: number, ligne = 0): string[] {
   const lisibles = journal.filter((l) => depuis === undefined || l.n >= depuis)
-    .flatMap((l) => { const redige = texteDe(s, l); return redige === null ? [] : [{ n: l.n, pas: l.pas, redige }]; });
+    .flatMap((l) => {
+      const redige = texteDe(s, l);
+      return redige === null ? [] : [{ n: l.n, pas: l.pas, redige: [redige, detailDeLEntree(entreeDeLaLigne(l)) ?? []].flat().join('\n') }];
+    });
   const debut = depuis === undefined ? Math.max(0, lisibles.length - BORNES.page) : 0;
   const place = BORNES.lignes.journal - 1;
   // Une entrée à saut de ligne prend plusieurs lignes : la page s'arrête avant de déborder, la suite comprise. Une entrée

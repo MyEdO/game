@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { acquerirTalent, refusDeLaPrise } from './acquisitionTalents';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -14,6 +14,7 @@ import { drDuPorteur } from './apportsDeLaFiche';
 import { caracDeProfil } from './characteristics';
 import {
   effectiveTalents,
+  ligneTestsEnVigueur,
 } from './talentsPossedes';
 import { avecSource, cibleDuTest, jeterLeDe, probabiliteDeReussite } from './tests';
 import { sommeDesModificateursDR, type Combatant, type LigneDeSource } from './types';
@@ -71,18 +72,26 @@ describe('le match d’un Talent qui donne l’Avantage (CRB 021)', () => {
     expect(talentTestSLBonus(c, sujet, () => false, cat)).toBe(0);
   });
 
-  it('un match à Condition sans `donne` : son DR, la Condition tenue seulement (CRB 024 l.61)', () => {
-    const cat = catalogue(talent('au-dr', [{ skill: { id: 'chevaucher' }, when: { kind: 'engaged' } }]));
+  it('un match à Condition au DR par Niveau : son DR, la Condition tenue seulement (CRB 024 l.61)', () => {
+    const cat = catalogue(talent('au-dr', [{ skill: { id: 'chevaucher' }, when: { kind: 'engaged' }, donne: 'drParNiveau' }]));
     const dr = (tenue: boolean) => sommeDesModificateursDR(drDuPorteur(porteur('au-dr'), { teste: { skill: { id: 'chevaucher' } } }, false, { whenHolds: () => tenue }, cat).toute);
     expect([dr(true), dr(false)]).toEqual([1, 0]);
   });
 
-  it('un match sans `donne` : un DR par Niveau, aucune source (LDB 10 l.19 ; CRB 024 l.58-63)', () => {
-    const cat = catalogue(talent('au-dr', [{ skill: { id: 'charme' } }], { max: { bonusOf: 'sociabilite' } }));
+  it.each<[string, '4e' | '5e', Match['donne'], number]>([
+    ['un match sans `donne`, au cœur 4e : un DR par Niveau (LDB 10 l.19)', '4e', undefined, 2],
+    ['un match sans `donne`, au cœur 5e : aucun (CRB 021 l.5)', '5e', undefined, 0],
+    ['le DR que le texte du Talent imprime, au cœur 4e (MDG 09 l.54)', '4e', 'drParNiveau', 2],
+    ['le même, au cœur 5e (MDG 09 l.54)', '5e', 'drParNiveau', 2],
+  ])('%s, et aucune source', (_cas, coeur, donne, dr) => {
+    const def = talent('au-dr', [{ skill: { id: 'charme' }, ...(donne ? { donne } : {}) }], { max: { bonusOf: 'sociabilite' } });
+    const cat = catalogueAvec({ 'talents.json': [def] }, { regles: {}, coeur });
     const c = porteur('au-dr', undefined, 2);
-    expect(sourcesDAvantage(c, { skill: { id: 'charme' } }, () => false, cat)).toEqual([]);
     const sujet = { skill: { id: 'charme' as const } };
-    expect([talentTestSLBonus(c, sujet, () => false, cat), sommeDesModificateursDR(drDuPorteur(c, { teste: sujet }, false, {}, cat).toute)]).toEqual([2, 2]);
+    expect(sourcesDAvantage(c, sujet, () => false, cat)).toEqual([]);
+    const { toute, reussite } = drDuPorteur(c, { teste: sujet }, false, {}, cat);
+    expect([talentTestSLBonus(c, sujet, () => false, cat), sommeDesModificateursDR([...toute, ...reussite])]).toEqual([dr, dr]);
+    expect(ligneTestsEnVigueur(entreeDe('talents', 'au-dr', cat)!, cat)).toEqual(dr ? def.test : null);
   });
 });
 

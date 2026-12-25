@@ -19,6 +19,7 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { file as fichierDesSorts } from '../data/schemas/defs/spells';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Combatant } from '../engine/types';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -45,8 +46,8 @@ function setup() {
   w.pos = { x: 2, y: 0 };
   w.characteristics['force-mentale'] = 40; // Carreau (FM mètres) → 20 cases : tout le plateau est À PORTÉE
   const cat = banc.getState().catalogue;
-  const seen = spawnEnemy({ ref: 'humain' }, 'e-vu', { x: 16, y: 0 }, undefined, cat);
-  const hidden = spawnEnemy({ ref: 'humain' }, 'e-cache', { x: 16, y: 4 }, undefined, cat);
+  const seen = spawnEnemy({ ref: 'humain' }, 'e-vu', { x: 16, y: 0 }, sourceDeLaGraine, undefined, cat);
+  const hidden = spawnEnemy({ ref: 'humain' }, 'e-cache', { x: 16, y: 4 }, sourceDeLaGraine, undefined, cat);
   const battle = {
     combatants: [w, seen, hidden], order: [w.id, 'e-vu', 'e-cache'], baseOrder: [w.id, 'e-vu', 'e-cache'],
     turn: 0, round: 1, action: 'incantation', selectedSpellId: 'carreau', reachable: new Map(),

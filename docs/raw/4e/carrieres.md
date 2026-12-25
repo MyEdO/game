@@ -40,6 +40,7 @@ Ce fichier couvre le **système de Classes et Carrières** (structure, avancemen
 - [Carrière Bedeau (VDM)](#carrière-bedeau-vdm) — `VDM 03 l.144-197`
 - [Carrière Devin (VDM)](#carrière-devin-vdm) — `VDM 03 l.236-287`
 - [Carrière Magister Vigilant (VDM)](#carrière-magister-vigilant-vdm) — `VDM 03 l.349-374`
+- [Changer de Statut peu à peu — GMB 33](#changer-de-statut-peu-à-peu--gmb-33)
 
 ---
 
@@ -185,6 +186,67 @@ Entre deux aventures, l'Activité **Changement de Carrière** (LDB p. 197) perme
 ---
 
 ## Statut
+
+### Règle
+
+#### Ton Statut › Échelon et Standing
+
+**Un Échelon et un chiffre.** Argent 3, par exemple : Échelon Argent, Standing 3. Il vient de ton niveau de Carrière. (LDB 08 l.9, LDB 08 l.26)
+
+| Échelon | Qui |
+|---|---|
+| Or | Dirigeants, leurs conseillers, gens riches |
+| Argent | Artisans, marchands, métiers qualifiés |
+| Bronze | Paysans, métiers modestes, criminels |
+
+(LDB 08 l.15-22)
+
+**Qui est au-dessus ?** Celui qui a le meilleur Échelon, puis le meilleur Standing. (LDB 08 l.11)
+
+**Il change** avec ta Carrière, avec certains Talents, ou quand le MJ le décide après un événement. (LDB 08 l.32-34)
+
+#### Ton Statut › Sur les Tests
+
+| Test | Effet |
+|---|---|
+| Charme | +10 face à un Échelon plus bas, −10 face à un Échelon plus haut |
+| Intimidation | +10 face à un Statut plus bas |
+| Ragot | −10 entre Échelons différents |
+| Commandement | +10 face à un Échelon plus bas, +20 à deux Échelons d'écart |
+| Divertissement | Rien, mais le MJ peut tenir compte du public |
+
+(LDB 08 l.57, LDB 08 l.67-69, LDB 08 l.73, LDB 08 l.77, LDB 08 l.83)
+
+**Mendier** : +10 auprès de l'Échelon juste au-dessus du tien, au lieu de −10. (LDB 08 l.63) <!-- option: Mendicité et Statut -->
+
+**Un Nain Longue-barbe** compte comme Or 1 devant les autres Nains, ou gagne 1 Standing s'il est déjà Or. Cela ne change pas ses revenus. (DPG 19 l.101)
+
+#### Ton Statut › Un PNJ qui s'en moque
+
+Pour varier, lance 1d10 : (LDB 08 l.40)
+
+| 1d10 | Ce PNJ… |
+|---|---|
+| 1–2 | ignore les Statuts : aucun effet |
+| 3–8 | réagit comme tout le monde |
+| 9–10 | a un avis extrême : 10 de plus ou de moins, selon le cas. Pour le Charme, les effets s'inversent |
+
+(LDB 08 l.42-46, LDB 08 l.59)
+
+#### Train de vie › Tenir ton rang
+
+- **Sois à ta place.** Un noble en guenilles qui se cache compte comme Bronze 3. (LDB 08 l.87, LDB 08 l.89)
+- **Paie ton train de vie.** Sinon, tu perds 1 Standing par semaine. Dès que tu paies de nouveau, tu en regagnes 1 par semaine. (LDB 08 l.97, LDB 08 l.99)
+- **À 0**, tu descends d'un Échelon, au Standing 5. Au Bronze, tu restes à 0. (LDB 08 l.101)
+
+#### Train de vie › Gagner de l'argent
+
+**Une semaine de travail**, là où ton métier peut s'exercer, avec l'accord du MJ. Fais un Test Accessible (+20) de la Compétence en italique au premier niveau de ta Carrière. (LDB 08 l.107, LDB 08 l.110)
+
+- **Tu gagnes** ce que donne l'Activité *Revenus*. (LDB 08 l.110, LDB 23 l.191)
+- **C'est ce qui te reste**, tes dépenses de la semaine déjà payées. (LDB 08 l.112)
+
+### Preuves
 
 > « Le Vieux Monde est particulièrement hiérarchisé. »
 > — LDB 08 l.5
@@ -471,6 +533,14 @@ Middenheim introduit aussi 3 origines humaines supplémentaires (Middenheimer, M
 
 ## Classe Côtier (MDG)
 
+### Règle
+
+#### 2. Carrière › Riverain en mer
+
+**Une Carrière de Riverain** peut prendre Savoir (Océans) au lieu de Savoir (Voies fluviales). (MDG 09 l.11)
+
+### Preuves
+
 > « La Classe Côtier est une nouvelle Classe à utiliser dans **Warhammer Fantasy le Jeu de Rôle**, qui représente les Carrières suivies par les gens vivant près des littoraux du Vieux Monde. »
 > — `MDG 09 l.7`
 
@@ -535,6 +605,32 @@ Une chanson de marin affecte un équipage entier. Le Personnage doit trouver un 
 ---
 
 ## Chansons de marins (MDG)
+
+### Règle
+
+#### Chansons de marin › Chanter
+
+**Avec le Talent *Chanson de marin***, une chanson par niveau du Talent. Une seule par quart. (MDG 09 l.36, MDG 09 l.40)
+
+1. **Place-toi** où l'équipage t'entend, et chante 30 secondes. (MDG 09 l.36, MDG 09 l.38)
+2. **Test de Divertissement (Chant)** : l'effet dure 3 minutes, et 1 de plus par DR. (MDG 09 l.36, MDG 09 l.38)
+3. **En chantant**, tu ne peux qu'esquiver. Des Dégâts ou un Test opposé raté arrêtent la chanson. (MDG 09 l.38)
+
+#### Chansons de marin › Les chansons
+
+| Chanson | Pour l'équipage |
+|---|---|
+| **Naviguons tous ensemble** | +10 à chaque jet d'un Test d'équipage |
+| **Jacques Bret a rencontré notre acier** | +1 DR aux Tests de Corps à corps réussis |
+| **De toutes les terreurs sur les mers** | +1 DR aux Tests de Calme |
+| **Camarades d'équipage, rassemblez-vous** | +1 DR en Sociabilité pour fraterniser ou apaiser |
+| **Tous à la vigie** | +20 pour rester éveillé, +10 en Perception |
+| **Les dames de L'Anguille** | Qui chante aussi ignore un État |
+| **Suivez le capitaine** | +20 en Sociabilité au capitaine et à ses officiers, face à l'équipage |
+
+(MDG 09 l.224, MDG 09 l.228, MDG 09 l.232, MDG 09 l.236, MDG 09 l.240, MDG 09 l.244, MDG 09 l.248)
+
+### Preuves
 
 La liste des chansons utilisables via le Talent **Chanson de marin** (`MDG 09 l.218-248`).
 > « Les Chansons de marins ne sont pas des actes de vénération en tant que tels et aucun pouvoir divin ne se manifeste quand quelqu'un les entonne. Elles sont subtiles et nécessitent la participation de l'équipage du navire […] pour fonctionner. »
@@ -615,6 +711,83 @@ Ces Carrières sont les Carrières **existantes** (LDB + Côtiers), réinterpré
 ---
 
 ## Origines norses et Personnages norses (MDG)
+
+### Règle
+
+#### Norses › Norse
+
+- **Projectiles (Poudre noire, Ingénierie ou Arbalète)** : prends Projectiles (Lancer) à la place. (MDG 07 l.309)
+- **Corps à corps (Escrime)** : Corps à corps (Deux-mains) à la place. (MDG 07 l.309)
+- **Une armure de plates** : des mailles à la place. (MDG 07 l.309)
+
+**Un norse qui refait sa vie ailleurs** peut ignorer tout ça. (MDG 07 l.311)
+
+**Un nom** : un prénom (Asbjorn, Erik, Ragnar, Astrid, Solveig, Sigrid) et un nom de famille formé comme celui des nains, ou un surnom de bravoure. (MDG 07 l.256, MDG 07 l.258, MDG 07 l.260)
+
+#### Norses › Carrière à tirer, chez les Norses
+
+Table : carrieresAleatoires/norse
+
+Un norse compte comme un humain pour changer de Carrière plus tard. (MDG 07 l.265)
+
+#### Norses › Carrière en Lustrie, chez les Norses
+
+**Pour qui vit en Lustrie depuis un moment.** Un nouveau venu peut garder la table habituelle. (Lustria 82 l.41)
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Interprète |
+| 02 | Nonne |
+| 03–04 | Érudit |
+| 05–06 | Agitateur |
+| 07–09 | Artisan |
+| 10–11 | Mendiant |
+| 12–13 | Marchand |
+| 14 | Ratier |
+| 15–16 | Conseiller |
+| 17 | Artiste |
+| 18 | Noble |
+| 19–24 | Serviteur |
+| 25–27 | Herboriste |
+| 28–31 | Chasseur |
+| 32 | Oracle |
+| 33–35 | Éclaireur |
+| 36–40 | Villageois |
+| 41–42 | Saltimbanque |
+| 43 | Messager |
+| 44 | Colporteur |
+| 45–47 | Survivaliste |
+| 48–51 | Défricheur |
+| 52–53 | Ratisseur de plages |
+| 54–56 | Nautonier côtier |
+| 57–64 | Marin côtier |
+| 65–69 | Naufrageur |
+| 70 | Charlatan |
+| 71–73 | Hors-la-loi |
+| 74–77 | Voleur |
+| 78–82 | Sorcier dissident |
+| 83–85 | Cavalier |
+| 86–89 | Gladiateur |
+| 90–92 | Spadassin |
+| 93–00 | Soldat |
+
+(Lustria 82 l.47-110)
+
+#### Norses › Norse bjornling
+
+Table : especes/humains-bjornling-norse
+
+#### Norses › Norse sarl
+
+Table : especes/humains-sarl-norse
+
+#### Norses › Norse skaeling
+
+Table : especes/humains-skaeling-norse
+
+**Un skaeling qui tire le Talent *Âme pure*** peut prendre à la place le Trait *Marque de Khorne*. (MDG 07 l.246)
+
+### Preuves
 
 Règles de création d'un Personnage norse, **en remplacement** des règles Reiklander (LDB p. 36) (`MDG 07 l.222-260`).
 
@@ -726,6 +899,22 @@ Pour compléter le niveau et progresser, il faut en augmenter **au moins 8** (2 
 ---
 
 ## Carrière Alchimiste ordinaire (VDM)
+
+### Règle
+
+#### L'atelier › Un alchimiste qui lance des sorts
+
+**Avec *Magie mineure* et *Magie des Arcanes (Métal)***, il n'apprend que ces sorts : (VDM 03 l.131)
+
+- **Mineurs** : *Alerte, Choc, Repères, Serrure ouverte*. (VDM 03 l.133)
+- **D'Arcane** : *Aura ordinaire, Protection*. (VDM 03 l.135)
+- **Du Métal** : *Arme enchantée, Forge de Chamon, Métal changeant, L'Or des fous*. (VDM 03 l.137)
+
+**Pour en apprendre d'autres** et avoir le droit de lancer des sorts, il lui faut une Carrière de Sorcier. (VDM 03 l.139)
+
+**Un alchimiste nain ou halfling** ne lance pas de sorts. (VDM 03 l.141)
+
+### Preuves
 
 - **Classe** : Lettrés (dérive d'Apothicaire au tableau d'obtention, VDM 03 l.26).
 - **Races** : Nain, Halfling, Humain (VDM 03 l.42).
@@ -853,3 +1042,21 @@ Le Devin lit le passé au contact d'une personne, d'un objet ou d'un lieu (capac
 - **Refs code couvertes** : `src/engine/careerSlots.ts` — accumulation de compétences (`skillSlots` l.153-156), talents du niveau courant uniquement (`talentSlots` l.158-162), emplacements Au choix (`slotOptionsFromRef`, `wildcardSpecs`), maxi talent (`talentMaxById`).
 - **Détails par niveau des carrières (compétences/talents/possessions) = catalogue volumineux à transcrire séparément (présent dans `src/data/careerLevels.json`).**
 - **Anomalies données** : typo « Agent 1 » pour Nautonier N2 dans `careerLevels.json` (ligne 15499) ; Receleur N4 et Patrouilleur Fluvial N4 avec Argent 1 semblent inattendus — à vérifier contre la source LDB p. 101+.
+
+---
+
+## Changer de Statut peu à peu — GMB 33
+
+**Source :** GMB 33 l.31-33
+
+### Règle
+
+#### Ton Statut › Un nouveau Statut, peu à peu <!-- option: Un nouveau Statut, peu à peu -->
+
+**En changeant de Carrière, tu gardes ton Échelon et ton Standing.** Ceux de la nouvelle Carrière ne sont que ton maximum. Tu y montes en vivant selon ton rang, jour après jour. (GMB 33 l.31, GMB 33 l.33)
+
+### Preuves
+
+> « Changing Status and Standing in the Old World is more difficult than merely finding a new job. To reflect this, you might have achieving new Status and Standing be a gradual process, counting a Career**'**s stated Status and Standing as its upper limit, rather than its new default. » — GMB 33 l.31
+
+> « When a Character changes Careers, the Status and Standing of their new Career is their upper limit, rather than their new default, with their current Status and Standing remaining where it was. Characters must act according to the rules laid out in **Keeping Up Appearances** on page 51 of **Warhammer Fantasy Roleplay** to raise their Status to its new maximum. » — GMB 33 l.33

@@ -1,7 +1,7 @@
 /**
  * LES CHEFS DE POSTE (MyEdO/game#7672) : qui commande la garnison, le Guet et la milice d'un lieu (`chefDuPoste`). Un héros
  * prend la place d'un chef mort ; faute de lui, un homme sorti du rang la prend une semaine plus tard. Et le lieu remplace, de
- * semaine en semaine, ses hommes morts (`EtatDesPostes.manquants`).
+ * semaine en semaine, ses hommes morts (`EtatDesPostes.manquants`), et entraîne ses recrues.
  */
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -12,11 +12,12 @@ import type { RaisonDuRefus } from '../engine/journal';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { MapPlace } from './worldMap';
 import { designeLeLieu, placeById } from './worldMap';
-import { avecLesHommes, nombreDHommes, POSTES_DU_LIEU, troupesDe, type PosteDuLieu } from '../engine/effectifs';
+import { auxPostes, avecLesHommes, nombreDHommes, POSTES_DU_LIEU, troupesDe, type PosteDuLieu } from '../engine/effectifs';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, minutesParSemaine, semainesCompletes } from '../engine/clock';
+import { apresLesMontees, montees, NIVEAU_DE_RECRUE, niveauDuProfil, recrueDe } from '../engine/metierDesHommes';
 import { nomDe } from '../engine/nom';
-import { regle } from '../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { compagnieDeLaPlace, compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
@@ -87,7 +88,7 @@ export function creerActionsDesChefsDePoste(get: Get, set: Set) {
   } satisfies FabriqueDuNoyau;
 }
 
-/** La succession des chefs, à la clôture du tour. Le héros mort, sorti de la partie, ou dont la compagnie ne sert plus la
+/** La succession des chefs, à la clôture du tour. Le héros mort, détenu, sorti de la partie, ou dont la compagnie ne sert plus la
  *  faction du poste ni ne tient le lieu, perd sa place (`viderLePoste`). Un poste sans chef depuis une semaine, où il reste un
  *  homme, est pris par lui, un homme de moins au rang et un de plus à remplacer. Valeur maison. MyEdO/game#7672 */
 export function pourvoirLesPostes(get: Get, set: Set): void {
@@ -100,7 +101,7 @@ export function pourvoirLesPostes(get: Get, set: Set): void {
       if (!chef) continue;
       if (chef.heros) {
         const ou = placeDuHeros(s, chef.heros.id);
-        const c = ou && !ou.heros.dead ? compagnieParId(s, compagnieDeLaPlace(s, ou)) : undefined;
+        const c = ou && !ou.heros.dead && ou.ou !== 'geole' ? compagnieParId(s, compagnieDeLaPlace(s, ou)) : undefined;
         if (!c || !(tenantEnPersonne(s, lieu, c) || (c.faction !== undefined && c.faction === factionDuPoste(s, place, poste)))) viderLePoste(get, set, lieu, poste, ou?.heros.dead === true);
         continue;
       }
@@ -115,14 +116,47 @@ export function pourvoirLesPostes(get: Get, set: Set): void {
   }
 }
 
+/** Les semaines qu'un tour parti à la minute `debut` a franchies. PUR. */
+const semainesFranchies = (s: Pick<Jeu, 'gameTime'>, debut: number, cat: Catalogue): number =>
+  semainesCompletes(dayIndex(s.gameTime), cat) - semainesCompletes(dayIndex(debut), cat);
+
+/** Le poste `poste` du lieu `lieu` a-t-il son chef pour l'entraîner : ni mort ni parti, et, s'il est un héros, là. PUR. */
+function sousSonChef(s: Jeu, lieu: IdDeLieu, poste: PosteDuLieu): boolean {
+  const chef = chefDuPoste(s, lieu, poste);
+  if (!chef?.heros) return chef?.vacantDepuis === undefined;
+  const ou = placeDuHeros(s, chef.heros.id);
+  return !!ou && compagnieParId(s, compagnieDeLaPlace(s, ou))?.position?.lieu === lieu;
+}
+
+/** La garnison et le Guet d'un lieu entraînent leurs recrues, à la clôture d'un tour parti à la minute `debut` : chaque semaine franchie, une part
+ *  `entrainement-pct` des hommes d'un poste sous son chef (`sousSonChef`), un au moins, monte du niveau de recrue au suivant (`montees`) ; la milice n'en forme pas (LDB 08 l.1332) ; fait
+ *  `recrues-formees` quand le poste n'en a plus. Valeur maison. MyEdO/game#7709 */
+export function entrainerLesPostes(get: Get, set: Set, debut: number): void {
+  const cat = catalogueDu(get());
+  const part = regle('entrainement-pct', cat);
+  const semaines = semainesFranchies(get(), debut, cat);
+  if (part === 0 || semaines <= 0) return;
+  for (const { id: lieu, effectif } of get().worldMap?.places ?? []) {
+    for (const poste of ['garnison', 'guet'] as const) {
+      if (!effectif?.[poste] || !sousSonChef(get(), lieu, poste)) continue;
+      const deSemaine = Math.max(1, Math.ceil((nombreDHommes(effectif, poste) * part) / 100));
+      const forment = montees(auxPostes(effectif, [poste]), ({ niveau }) => (niveau === NIVEAU_DE_RECRUE ? semaines * deSemaine : 0), cat);
+      if (!forment.length) continue;
+      ecrireLEffectif(get, set, lieu, (e) => apresLesMontees(e, forment));
+      if (placeById(get().worldMap!, lieu)!.effectif![poste]!.some((t) => niveauDuProfil(t.id, cat) === NIVEAU_DE_RECRUE)) continue;
+      get().ecrireAuJournal({ sorte: 'tour', fait: { genre: 'recrues-formees', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get().worldMap, lieu), poste } });
+    }
+  }
+}
+
 /** Les morts qu'un lieu remplace, à la clôture d'un tour parti à la minute `debut` : chaque semaine qu'il a franchie, chaque
  *  poste reçoit la part `remplacement-des-morts-pct` de ses hommes au complet, un au moins, au plus ceux qui lui manquent, et
- *  au plus ce que sa milice, si elle est comptée, a encore d'hommes à lui donner ; fait `releve` au journal du tour. Un lieu
+ *  au plus ce que sa milice, si elle est comptée, a encore d'hommes à lui donner, en recrues (`recrueDe`) ; fait `releve` au journal du tour. Un lieu
  *  dont la milice s'épuise ne remplace plus personne. Valeur maison. MSRC 13 l.276 ; MyEdO/game#7672 */
 export function remplacerLesMorts(get: Get, set: Set, debut: number): void {
   const cat = catalogueDu(get());
   const part = regle('remplacement-des-morts-pct', cat);
-  const semaines = semainesCompletes(dayIndex(get().gameTime), cat) - semainesCompletes(dayIndex(debut), cat);
+  const semaines = semainesFranchies(get(), debut, cat);
   if (part === 0 || semaines <= 0) return;
   for (const { id: lieu } of get().worldMap?.places ?? []) {
     let releves = 0;
@@ -138,7 +172,7 @@ export function remplacerLesMorts(get: Get, set: Set, debut: number): void {
         reste -= pris;
         return avecLesHommes(e, { poste: 'milice', id }, -pris);
       }, effectif);
-      ecrireLEffectif(get, set, lieu, () => avecLesHommes(sansEux, homme, recrues));
+      ecrireLEffectif(get, set, lieu, () => avecLesHommes(sansEux, { ...homme, id: recrueDe(homme.id, cat) }, recrues));
       ecrireLesManquants(get, set, lieu, (morts) => avecLesHommes(morts, homme, -recrues));
       releves += recrues;
     }

@@ -2968,7 +2968,8 @@
                 "entryId": "controle-a-quai",
                 "entryCategory": "seaPortEvents"
               }
-            }
+            },
+            "contexte": "potDeVin"
           },
           "reussite": {
             "kind": "choix",
@@ -2990,7 +2991,8 @@
                   }
                 }
               },
-              "payeur": "groupe"
+              "payeur": "groupe",
+              "potDeVin": true
             },
             "oui": {
               "kind": "sequence",

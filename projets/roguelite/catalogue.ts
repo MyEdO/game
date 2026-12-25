@@ -46,13 +46,13 @@ const objet = (id: string): string => nomEtId(articleDuCatalogue(id).label, id);
 /** Le prix d'un acte de l'hospice à un palier : en CO, gratuit, ou un tiret s'il n'y est pas pratiqué. */
 const prixALHospice = (co: number | null): string => (co == null ? '–' : co ? formatMoney(enCouronnes(co)) : 'gratuit');
 const sort = (id: string): string => nomEtId(refLabel('spells', { id }), id);
-const competence = (cle: string): string => { const [id, spec] = cle.split(':'); return nomEtId(nomDeCompetence(spec ? { id, spec } : { id }), cle); };
-const talent = (ref: { id: string; spec?: string }): string => nomEtId(nomDeTalent(ref), ref.spec ? `${ref.id}:${ref.spec}` : ref.id);
-const creatures = (ids: readonly string[]): string => ids.map((id) => nomEtId(nomDeCreature(id), id)).join(' + ');
 
 /** Le contenu de `CATALOGUE.md`, produit des tables du jeu. */
 export function catalogue(): string {
   const cat = composerLeJeu(JEU_DU_ROGUELITE.composition);
+  const competence = (cle: string): string => { const [id, spec] = cle.split(':'); return nomEtId(nomDeCompetence(spec ? { id, spec } : { id }, cat), cle); };
+  const talent = (ref: { id: string; spec?: string }): string => nomEtId(nomDeTalent(ref, cat), ref.spec ? `${ref.id}:${ref.spec}` : ref.id);
+  const creatures = (ids: readonly string[]): string => ids.map((id) => nomEtId(nomDeCreature(id, cat), id)).join(' + ');
   const carriereDe = (id: string): string => carriereSousLEdition(id, cat) ?? id;
   const carrieres = tableauMarkdown(['Carrière', 'Relais', 'Niveau', 'Rôle', 'Identité', 'Possessions de carrière', 'Désignations', 'Voie'], PROFILS.map((p) => {
     const { identite } = identiteDuProfil(p, cat);
@@ -60,7 +60,7 @@ export function catalogue(): string {
       nomEtId(nomDeCarriere({ career: carriereDe(p.id) }), carriereDe(p.id)), String(p.relais), String(p.niveau), ROLES[p.role].nom, talent(identite.talent),
       (p.possessionsDeCarriere ?? []).map((niveau) => `niv. ${niveau}`).join(', '),
       (identite.designations ?? []).map((d) => `niv. ${d.niveau} : ${competence(`${d.id}:${d.spec}`)}`).join(', '),
-      p.voie ? nomDeTalent({ id: p.voie.talent, spec: p.voie.spec }) : p.dieux ? `Invocation, dieu tiré : ${p.dieux.join(', ')}` : '',
+      p.voie ? nomDeTalent({ id: p.voie.talent, spec: p.voie.spec }, cat) : p.dieux ? `Invocation, dieu tiré : ${p.dieux.join(', ')}` : '',
     ];
   }));
   const voies = tableauMarkdown(['Carrière', 'Voie', 'Sorts du plan de carrière, par niveau'], PROFILS.flatMap((p) =>

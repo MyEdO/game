@@ -223,6 +223,7 @@ export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
     localisations: pc.localisations,
     objetsVises: pc.objetsVises,
     rituel: pc.rituel,
+    libre: pc.libre,
     aidants: pc.soutien?.ids,
     drDeSurincantation: drDeSurincantation(lanceur, pc, spell, cat),
   }), true);

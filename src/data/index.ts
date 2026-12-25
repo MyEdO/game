@@ -514,8 +514,8 @@ function poolDeLaCategorie(categorie: string): PoolDEntrees | undefined {
 }
 
 /** Catégorie de l'ENTRÉE d'un `kind` — TABLE DES PORTES vers le foyer de la règle (`categorieDeLEntreeDeLEnjeu`).
- *  (a) DÉCLARATIVE : l'enjeu `kind` de `stakes.json` déclare `entryCategory`, ou le `kind` est de la famille
- *      maladie ; sa catégorie est la même à chaque tirage — porte par défaut, elle PRIME sur les suivantes.
+ *  (a) DÉCLARATIVE : l'enjeu `kind` de `stakes.json` déclare `entryCategory`, la même à chaque tirage — porte par
+ *      défaut, elle PRIME sur les suivantes.
  *  (b) DYNAMIQUE BORNÉE : le producteur fournit `key.entryCategory`, valide seulement si la catégorie
  *      a un pool (`categorieAPool`) — pour un `kind` jouant sur N catégories connues au tirage
  *      (les Critiques par localisation).
@@ -1549,7 +1549,7 @@ export function chaosSpellsOf(god: string): string[] {
  *  Une ref `{id}` peut aussi porter des Atouts d'objet ATTACHÉS (`qualities`, ex. Fabrication LDB
  *  ch.60 « Solide »/« Raffiné »/« Léger »/« Pratique ») ou un EMPLACEMENT « Atouts au choix »
  *  (`qualityChoice`, sa classe de qualité, LDB 60 l.7 ; LDB 60 l.11) — résolu par `resolveTrappingChoices` en `qualities`
- *  (#657 Lot 1, moteur fondation — matérialisé par `buildInventory`, `src/engine/items.ts`). Annotation de
+ *  (#657 Lot 1, moteur fondation — matérialisé par `inventaireDesDotations`, `src/engine/items.ts`). Annotation de
  *  `trappingRefSchema` (`schemas/grammaire/reference.ts`). */
 export type { Somme, TrappingRef };
 export { estMention } from './schemas/catalogue/objets';

@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import {
   enumNomme,
+  castingKindSchema,
   castingNumberModSchema,
 } from '../grammaire/valeurs';
 import {
@@ -121,7 +122,7 @@ const champs = {
   /** VDM 02 l.377-393 */
   ritual: ritualSchema.optional(),
   /** `runique` : DPG 34 l.441-443 */
-  family: enumNomme({ mineure: 'Magie mineure', arcane: 'Magie des Arcanes', invocation: 'Miracle', beni: 'Bénédiction', chaos: 'Magie du Chaos', runique: 'Rune' }),
+  family: castingKindSchema,
   cn: z.number().nullable(),
   range: spellRangeSchema.nullable(),
   target: spellTargetSchema.nullable(),

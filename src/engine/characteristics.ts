@@ -8,7 +8,7 @@ import { penalitesDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods,
 import type { PassiveMod } from './ops';
 import { traitCharMods, traitCapability, isSwarm } from './traits/dispatch';
 import { apportsDesTalents } from './talentsPossedes';
-import { BLESSURES_PAR_TAILLE, SizeCategory, woundsForSize, tailleCourante } from './size';
+import { blessuresDeTaille, SizeCategory, woundsForSize, tailleCourante } from './size';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
@@ -202,7 +202,7 @@ export function effectiveArmourAt(
   return Math.max(0, ap);
 }
 
-/** Points de Blessure d'un profil (`woundsForSize`) : LDB 05 l.365, LDB 85 l.393-401 ; `traits` : LDB 85 l.142
+/** Points de Blessure d'un profil (`woundsForSize`) : LDB 05 l.365, LDB 85 l.391-401, CRB 115 l.262-272 ; `traits` : LDB 85 l.142
  *  (Fabriqué), LDB 85 l.130 (Endurant), ADE3 68 l.9, l.35, l.37 (`bonusWoundsBFM`). */
 export function maxWounds(
   chars: Characteristics, size: SizeCategory = 'moyenne', traits: TraitList | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
@@ -212,12 +212,12 @@ export function maxWounds(
 
 /** Points de Blessure d'après les Bonus `b` du porteur (`maxWounds`). */
 function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits: TraitList | undefined, cat: Catalogue): number {
-  const be = b('endurance');
-  const bfm = traitCapability(traits, 'woundsUseForce', cat) ? b('force') : b('force-mentale');
-  const { termes } = BLESSURES_PAR_TAILLE[size];
+  const parLaForce = traitCapability(traits, 'woundsUseForce', cat);
+  const bonusDe = (k: CharKey): number => b(parLaForce && k === 'force-mentale' ? 'force' : k);
+  const { termes } = blessuresDeTaille(size, cat);
   const sansBfm = termes.some((t) => t.bonus) && !termes.some((t) => t.bonus === 'force-mentale');
-  const avantTaille = (traitCapability(traits, 'bonusWoundsBE', cat) ? be : 0) + (sansBfm && traitCapability(traits, 'bonusWoundsBFM', cat) ? bfm : 0);
-  return woundsForSize(b('force'), be, bfm, size, avantTaille);
+  const avantTaille = (traitCapability(traits, 'bonusWoundsBE', cat) ? bonusDe('endurance') : 0) + (sansBfm && traitCapability(traits, 'bonusWoundsBFM', cat) ? bonusDe('force-mentale') : 0);
+  return woundsForSize(bonusDe, size, cat, avantTaille);
 }
 
 /** Parts du maximum des Blessures (LDB 05 l.1001, LDB 10 l.384, LDB 48 l.23, LDB 71 l.20, LDB 85 l.253) :
@@ -238,10 +238,11 @@ function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; fact
 /** Facteur des Blessures que les Traits `traits` donnent : celui d'une Nuée, 1 sinon. LDB 85 l.253 */
 export const facteurDesBlessures = (traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): number => (isSwarm(traits, cat) ? 5 : 1);
 
-/** Maximum des Blessures (#1463) : `(derive + wounds.ecart) × facteur + plats` (`partsDesBlessures`). */
+/** Maximum des Blessures (#1463) : `(derive + wounds.ecart) × facteur + plats` (`partsDesBlessures`), entier : l'écart d'une
+ *  Nuée est une fraction de son facteur. */
 export function effectiveMaxWounds(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const { derive, facteur, plats } = partsDesBlessures(c, cat);
-  return (derive + c.wounds.ecart) * facteur + plats;
+  return Math.round((derive + c.wounds.ecart) * facteur) + plats;
 }
 
 /** Blessures d'une créature type de la Nuée `c` : son maximum hors du facteur de Nuée (`partsDesBlessures`). LDB 85 l.253 */
@@ -265,7 +266,20 @@ export function blessuresReconciliees(c: Combatant, cat: Catalogue = catalogueDu
   const sousZero = w.current > 0 ? 0 : w.perduesSousZero ?? 0;
   if (Object.is(max, w.max) && sousZero === (w.perduesSousZero ?? 0)) return w;
   const perdues = w.max - w.current + sousZero;
-  return pose(max, Math.max(0, max - perdues), w.ecart, Math.max(0, perdues - max));
+  return pose(max, Math.max(0, max - perdues), w.ecart, Math.max(0, perdues - max), w.deFeu);
+}
+
+/** Les Blessures perdues de `c` que le feu lui a prises (`Combatant.wounds.deFeu`), bornées à celles qui lui manquent.
+ *  LDB 85 l.298 ; CRB 115 l.202 */
+export const blessuresDeFeu = (c: Pick<Combatant, 'wounds'>): number => Math.min(c.wounds.deFeu ?? 0, Math.max(0, c.wounds.max - c.wounds.current));
+
+/** Rabat le relevé des Blessures de feu de `c` sur celles qui lui manquent encore : un soin ordinaire rend d'abord les
+ *  autres (valeur maison). */
+export function bornerLesBlessuresDeFeu(c: Combatant): void {
+  if (c.wounds.deFeu === undefined) return;
+  const { deFeu: _, ...reste } = c.wounds;
+  const n = blessuresDeFeu(c);
+  c.wounds = n ? { ...reste, deFeu: n } : reste;
 }
 
 /** Blessures d'un porteur NÉ, son profil en main : au maximum dérivé (`ecart` 0), ou à `maximum` imprimé
@@ -281,8 +295,8 @@ export function blessuresPosees(
   return pose(max, restantes ?? max, (max - plats) / facteur - derive, 0);
 }
 
-const pose = (max: number, current: number, ecart: number, perduesSousZero: number): Combatant['wounds'] =>
-  ({ current, max: maximumDe(max), ecart, ...(perduesSousZero ? { perduesSousZero } : {}) });
+const pose = (max: number, current: number, ecart: number, perduesSousZero: number, deFeu = 0): Combatant['wounds'] =>
+  ({ current, max: maximumDe(max), ecart, ...(perduesSousZero ? { perduesSousZero } : {}), ...(deFeu ? { deFeu } : {}) });
 
 const maximumDe = (n: number): MaximumDesBlessures =>
   // eslint-disable-next-line murs/marques -- #1463 : l'unique cast de ce module — forger la marque EST le corps de métier de `blessuresPosees` et `blessuresReconciliees`.

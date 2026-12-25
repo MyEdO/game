@@ -50,7 +50,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { effetDurableSchema } from '../data/schemas/grammaire/valeurs';
-import { careers, regles, refLabel, species, talents } from '../data';
+import { careers, mutations, regles, refLabel, species, talents } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { humanizeRefus, jourImperial, libelleDeLEntite, riverForceLabel, seaWeatherLabel, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
@@ -135,6 +135,19 @@ describe('le journal rédige la possession et la donnée désignée', () => {
       const entree = entreeDeDonnee({ category: 'careers', id: c.id }, { nature: 'carriereTiree', jet: 47 });
       expect(redigerLEntree(entree), c.id).toBe(t('crea.journal.carriereTiree', { jet: 47, carriere: refLabel('careers', { id: c.id }) }));
     }
+  });
+
+  it('un signe, un ascendant, une demeure céleste et une mutation tirés se disent par leur jet (ADE II 03 l.36-63, l.496, l.514 ; LDB 85 l.245)', () => {
+    const signe = { category: 'stars', id: 'le-danseur' } as const;
+    expect([
+      redigerLEntree(entreeDeDonnee(signe, { nature: 'signeTire', jet: 51 })),
+      redigerLEntree(entreeDeDonnee(signe, { nature: 'astreTire', jet: 52 })),
+      redigerLEntree(entreeDeDonnee(signe, { nature: 'astreTire', jet: 53, demeure: 'demeure-du-sens' })),
+      redigerLEntree(entreeDeDonnee({ category: 'mutations', id: mutations[0]!.id }, { nature: 'mutationTiree', jet: 54 })),
+    ]).toEqual([
+      'Signe astral tiré (51) : Le Danseur', 'Ascendant tiré (52) : Le Danseur', 'Demeure du Sens, signe tiré (53) : Le Danseur',
+      `Mutation tirée (54) : ${refLabel('mutations', { id: mutations[0]!.id })}`,
+    ]);
   });
 
   it('un Talent tiré se dit par son jet et le libellé du Talent qu’il désigne (LDB 05 l.484)', () => {
@@ -1202,7 +1215,9 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     suppressSymptom: [[{ op: 'suppressSymptom' }, t('op.sansInfectionATraiter', { name: 'Cobaye' })]],
     augmentWeapon: [[{ op: 'augmentWeapon' }, t('op.sansArmeAEnchanter', { name: 'Cobaye' })]],
     grantTalent: [[{ op: 'grantTalent', talent: { id: 'affable' } }, t('op.talentAccorde.maximum', { name: 'Cobaye', talent: refLabel('talents', { id: 'affable' }) })]],
-    damageArmour: [[{ op: 'damageArmour' }, t('op.sansCuirAPourrir', { name: 'Cobaye' })]],
+    effetDurable: [[{ op: 'effetDurable', objet: 'epee' }, t('op.sansObjetAEnduire', { name: 'Cobaye', objet: refLabel('trappings', { id: 'epee' }) })]],
+    echecDExposition: [[{ op: 'echecDExposition', volet: 'froid' }, t('op.sansEchecDExposition', { name: 'Cobaye', volet: t('step.froid') })]],
+    damageArmour: [[{ op: 'damageArmour' }, t('op.sansArmureAUser', { name: 'Cobaye' })]],
     taillerLObjet: [[{ op: 'taillerLObjet' }, 'Cobaye n’a aucune armure à rajuster.']],
     suppressPsych: [[{ op: 'suppressPsych' }, t('op.sansPsychologieASuspendre', { name: 'Cobaye' })]],
     deitySkillMod: [[{ op: 'deitySkillMod' }, t('op.modificateurDeCompetenceDivine.sansListe', { name: 'Cobaye' })]],
@@ -1302,6 +1317,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     sansRumeurNeuve: [[{ motif: 'sansRumeurNeuve' }, 'Cobaye n’apprend aucune rumeur neuve sur un marché connu.']],
     marinSansFiche: [[{ motif: 'marinSansFiche' }, 'Cobaye tombe sur un marin de l’équipage, qui n’a pas de fiche : sans effet.']],
     chuteSansDegat: [[{ motif: 'chuteSansDegat' }, t('fall.jumpSafe', { name: 'Cobaye' })]],
+    guerisonReservee: [[{ motif: 'guerisonReservee' }, 'Cobaye ne se soigne pas ainsi : sa nature le lui interdit.']],
     soinMagiqueSeul: [[{ motif: 'soinMagiqueSeul' }, 'Seule la magie peut soigner Cobaye.']],
     evenementDePortEcarte: [
       [{ motif: 'evenementDePortEcarte', cause: 'relacheRefusee' }, t('sv.relacheRefusee', { label: 'Cobaye' })],

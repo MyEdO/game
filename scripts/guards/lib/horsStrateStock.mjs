@@ -15,6 +15,7 @@
 export const STRUCTURES_LOCALES = [
   { fichier: 'src/data#activities', ref: '[].classGate', occurrence: 1 },
   { fichier: 'src/data#activities', ref: '[].difficultyFrom', occurrence: 1 },
+  { fichier: 'src/data#activities', ref: '[].extended', occurrence: 1 },
   { fichier: 'src/data#activities', ref: '[].hold', occurrence: 1 },
   { fichier: 'src/data#activities', ref: '[].outcomes[]', occurrence: 1 },
   { fichier: 'src/data#activities', ref: '[].outcomes[].battle[]', occurrence: 1 },

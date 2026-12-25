@@ -188,6 +188,7 @@ import { validateDocument, type Faute } from '../data/schemas/validate';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { estUnNavireAPonts, rectangleDesPonts, refusDePoseDesPonts } from '../data/schemas/catalogue/poseDesPonts';
 import { apportDuNiveau, litLaBenediction } from '../engine/croissances';
+import { sourceDeLaGraine } from './rollSeam';
 
 /** Outil actif (rail de la Palette). `ref` permet la pose DIRECTE d'un décor ou d'une fiche précise.
  *  L'outil d'ENTITÉ est SCINDÉ par `kind` (#877, #1882) : un décor NOMME son type au catalogue, un
@@ -529,7 +530,7 @@ export function fautesDeLEntite(ent: unknown, cat: Catalogue): readonly Faute[] 
 export const ficheEditee = (ent: SceneEntity, narratif: NarratifBlock, cat: Catalogue): Combatant | undefined =>
   fautesDeLEntite(ent, cat).length
     ? undefined
-    : ficheDuPersonnage(ent, presetDuNarratif(narratif), objetInstanciableDuNarratif(narratif, cat), cat);
+    : ficheDuPersonnage(ent, presetDuNarratif(narratif), sourceDeLaGraine, objetInstanciableDuNarratif(narratif, cat), cat);
 
 /** Le cap de l'entité `ent` : le sien, sinon le cap d'identité (`CAP_IDENTITE_PROP`). */
 const capDeLEntite = (ent: SceneEntity): Dir8 => ent.facing ?? CAP_IDENTITE_PROP;
@@ -712,9 +713,9 @@ interface FormulaireDuPorteur<D> {
 const HORS_DU_FORMULAIRE_DU_HEROS: CheminsOfferts = HORS_DE_LA_FICHE_DE_HEROS.map((k) => ['combat', k]);
 
 /** Les champs que le formulaire d'un personnage offre : de son rôle au combat, ceux que seul le profil d'un corps ou d'un
- *  statbloc lit (`HORS_DU_FORMULAIRE_DU_HEROS`) et son embuscade ; son profil personnalisé, sa fiche de héros ; ses mutations choisies ; ses objets hors catalogue ; sa contrepartie d'amateur
+ *  statbloc lit (`HORS_DU_FORMULAIRE_DU_HEROS`), ses emplacements rapides et son embuscade ; son profil personnalisé, sa fiche de héros ; ses mutations choisies ; ses objets hors catalogue ; sa contrepartie d'amateur
  *  des arts, son marchand, son jeu de taverne, sa veille des malades, sa faction, son importance, son apparence, son animation. */
-const CHAMPS_DU_PERSONNAGE: CheminsOfferts = [...HORS_DU_FORMULAIRE_DU_HEROS, ['combat', 'hiddenUntilCombat'], ['statblock'], ['heros'], ['mutations'], ['objetsLibres'], ['amateur'], ['merchant'], ['tavernGame'], ['veilleLesMalades'], ['faction'], ['important'], ['appearance'], ['anim']];
+const CHAMPS_DU_PERSONNAGE: CheminsOfferts = [...HORS_DU_FORMULAIRE_DU_HEROS, ['combat', 'barre'], ['combat', 'hiddenUntilCombat'], ['statblock'], ['heros'], ['mutations'], ['objetsLibres'], ['amateur'], ['merchant'], ['tavernGame'], ['veilleLesMalades'], ['faction'], ['important'], ['appearance'], ['anim']];
 
 /** Ce qu'exclut la fiche de héros écrite d'un personnage : ses corps (`CLES_DU_CORPS`), ses autres profils d'auteur
  *  (`PROFILS_D_AUTEUR`) et ce que son formulaire n'offre plus (`HORS_DU_FORMULAIRE_DU_HEROS`), refusés à côté d'elle
@@ -893,10 +894,10 @@ function choixDesGabarits(ent: SceneEntity, chemin: readonly Segment[], cat: Cat
  *  schéma (`customStatblockSchema`) qu'elle viole. */
 function choixDuProfil(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Catalogue): readonly ChoixDuContexte[] {
   const creature = entreeDe('creatures', ent.creature?.id, cat);
-  const copie = creature && statblockDeLaCreature(creature, ent.id, cat);
+  const copie = creature && statblockDeLaCreature(creature, ent.id, sourceDeLaGraine, cat);
   const lue = copie && parserSousCatalogue(customStatblockSchema, copie, cat);
   return [
-    { valeur: emptyStatblock(nomDEntite(ent, presetDe, cat), cat), libelle: t('ecran.editeur.profil.neuf'), refus: null },
+    { valeur: emptyStatblock(nomDEntite(ent, presetDe, sourceDeLaGraine, cat), cat), libelle: t('ecran.editeur.profil.neuf'), refus: null },
     ...(creature && lue ? [{ valeur: copie, libelle: t('ecran.editeur.profil.copie', { fiche: creature.label }), refus: lue.success ? null : lue.error.issues[0].message }] : []),
   ];
 }
@@ -1022,7 +1023,7 @@ function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, pr
   const courant = poste.crewIds?.[element];
   return scene.entities
     .filter((e) => e.kind === 'personnage' && !e.vehicule && (e.id === courant || !servants.includes(e.id)))
-    .map((e) => ({ valeur: e.id, libelle: nomDEntite(e, presetDuNarratif(narratif), catalogue) ?? t('ecran.editeur.entite.personnage'), refus: null }));
+    .map((e) => ({ valeur: e.id, libelle: nomDEntite(e, presetDuNarratif(narratif), sourceDeLaGraine, catalogue) ?? t('ecran.editeur.entite.personnage'), refus: null }));
 }
 
 /** Les stations que le personnage `ent` peut tenir : celles qu'ouvre la coque de `cadre` dont il est membre d'équipage

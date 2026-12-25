@@ -17,6 +17,7 @@ import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { combatReduit } from './combatDeTest.testkit';
 import { humanizeOp } from './codex/humanize';
+import { sourceDeLaGraine } from './rollSeam';
 import { buildAdvancementView } from './monde/advancement';
 import { HORS_COMBAT, planDuNiveau } from './monde/planDuNiveau';
 
@@ -84,7 +85,7 @@ describe.each(['4e', '5e'] as const)('au modèle %s', (progression) => {
   });
 
   it('le plan du niveau n’achète pas une danse pour avancer la Carrière', () => {
-    const plan = planDuNiveau(soldat(progression), (a) => a.genre !== 'talent' || DANSES.includes(a.ref.id), cat());
+    const plan = planDuNiveau(soldat(progression), sourceDeLaGraine, (a) => a.genre !== 'talent' || DANSES.includes(a.ref.id), cat());
     expect(plan.flatMap((e) => (e.genre === 'talent' && DANSES.includes(e.ref.id) ? [e.ref.id] : []))).toEqual([]);
   });
 });

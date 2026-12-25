@@ -64,7 +64,7 @@ const cat = catalogueDeTest({
       capabilities: { crewedTeam: -10 },
     },
     { ...defaut, id: 'recharge', label: 'Recharge', source: { ...sourceLdb, page: 299 } },
-    { ...arme, id: 'salve', label: 'Salve', source: { ...sourceAA, page: 126 }, capabilities: { salvo: -10 } },
+    { ...arme, id: 'salve', label: 'Salve', source: { ...sourceAA, page: 126 }, capabilities: { salvo: { parTirSuivant: -10 } } },
     {
       ...defaut, id: 'dangereuse', label: 'Dangereuse', source: { ...sourceLdb, page: 299 },
       capabilities: { fumbleOn9: true },

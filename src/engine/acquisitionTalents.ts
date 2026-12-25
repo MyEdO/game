@@ -3,7 +3,13 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import { fermeeALaRace } from '../data/schemas/catalogue/carrieresAleatoires';
 import { memeSpecialisation, refCouvre, type RefDesignee, type RefTypee } from '../data/schemas/grammaire/ref';
 import { bonus, caracDeProfil } from './characteristics';
-import type { CharKey, Combatant, TalentInstance } from './types';
+import { sortDeLEdition } from './grimoire';
+import type {
+  CharKey,
+  Combatant,
+  TalentInstance,
+  Destinee,
+} from './types';
 
 const sommeDesBonus = (hero: PorteurDeTalents, termes: readonly { bonusOf: CharKey }[], cat: Catalogue): number =>
   termes.reduce((n, { bonusOf }) => n + bonus(caracDeProfil(hero, bonusOf, cat)), 0);
@@ -20,7 +26,13 @@ export function talentMaxById(
   const max = entreeDe('talents', talentId, cat)?.max;
   if (max == null) return null;
   if (typeof max === 'number') return max;
-  if (max === 'sortsDuDomaine') return spec ? (entreeDe('gods', spec, cat)?.chaosSpells?.length ?? 0) : null;
+  if (max === 'sortsDuDomaine') {
+    if (!spec) return null;
+    return (entreeDe('gods', spec, cat)?.chaosSpells ?? []).filter((id) => {
+      const sort = entreeDe('spells', id, cat);
+      return sort !== undefined && sortDeLEdition(sort, cat);
+    }).length;
+  }
   if (!('parSpecialisation' in max)) return sommeDesBonus(hero, [max], cat);
   if (!max.sum) return max.parSpecialisation;
   const somme = sommeDesBonus(hero, max.sum, cat);
@@ -57,6 +69,21 @@ export function interditALEspece(porteur: Pick<Combatant, 'species'>, quoi: 'ski
   const entree = entreeDe(dataset, ref.id, cat);
   return fermeeALaRace(entree, porteur.species, cat) || fermeeALaRace(entree?.specs?.find((s) => s.id === ref.spec), porteur.species, cat)
     || (entreeDe('species', porteur.species, cat)?.interdits?.[dataset].some((r) => refCouvre(r, ref)) ?? false);
+}
+
+/** Le Talent de `hero` qui prédit sa mort, et ce qu'il en fait ; `undefined` sans lui. LDB 10 l.315 ; CRB 021 l.203 */
+export function talentDeDestinee(hero: Pick<PorteurDeTalents, 'talents'>, cat: Catalogue = catalogueDuProcessus()) {
+  for (const { talentId, times, spec } of hero.talents ?? []) {
+    const destinee = entreeDe('talents', talentId, cat)?.destinee;
+    if (destinee && times > 0) return { ...destinee, talentId, spec };
+  }
+  return undefined;
+}
+
+/** La prédiction de la mort de `hero` : la sienne, sinon celle que nomme son Talent. LDB 10 l.315 ; CRB 021 l.203 */
+export function destineeDe(hero: Pick<Combatant, 'talents' | 'destinee'>, cat: Catalogue = catalogueDuProcessus()): Destinee | undefined {
+  const spec = hero.destinee ? undefined : talentDeDestinee(hero, cat)?.spec;
+  return spec ? { nature: 'convenue', texte: spec } : hero.destinee;
 }
 
 /** Le porteur a-t-il atteint le Maxi du Talent, ou celui de sa spécialisation `spec` (`talentMaxById`) ? LDB 10 l.18, l.570 ; DPG 21 l.49 */

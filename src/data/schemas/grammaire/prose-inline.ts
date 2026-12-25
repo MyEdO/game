@@ -21,7 +21,7 @@
  * TOUT NŒUD AUTRE que l'entrée d'enveloppe est COMPTÉ ici sans être refusable au parse, et le
  * deviendra quand SON schéma composera `proseAdressable` (Lot C) : les RANGÉES (`[].entries[]`,
  * `hazards[]`…) et les nœuds à source HÉRITÉE (4). Répartition mesurée le 2026-12-24 :
- * 127 nœuds d'enveloppe-racine / 23 profonds. C'est le contrat
+ * 58 nœuds d’enveloppe-racine / 23 profonds. C'est le contrat
  * `src/data/prose-inline-contrat.test.ts` qui est la garantie ; le refine est la commodité.
  *
  * COMMENT UNE LIGNE SE SOLDE — jamais en la retirant seule : par le commit qui MIGRE la famille
@@ -51,8 +51,6 @@ const DATE = '2026-09-05';
  * l'imprime au run) : un total écrit à la main se périme au premier commit de migration.
  */
 export const PROSE_INLINE_TOLEREE: Readonly<Record<string, LigneProseInline>> = {
-  spells: { entrees: 23, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
-  trappings: { entrees: 33, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   talents: { entrees: 3, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   criticals: { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`[].entries[]`) — refus au parse à la migration de la famille, Lot C' },
   traits: { entrees: 9, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
@@ -62,7 +60,6 @@ export const PROSE_INLINE_TOLEREE: Readonly<Record<string, LigneProseInline>> = 
   qualities: { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   locations: { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   skills: { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
-  domains: { entrees: 9, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   'naval-ports': { entrees: 3, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   traumas: { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   species: { entrees: 3, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },

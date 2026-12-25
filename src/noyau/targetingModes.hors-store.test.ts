@@ -4,6 +4,7 @@
  * overcastTargetCandidates ; attaque = ennemis via l'affordance par défaut).
  */
 import { etapeDuGenre } from './cargaison.testkit';
+import { BLESSURES_DU_BANC } from '../engine/tailles.testkit';
 import { poserLElan } from '../engine/elan';
 import { CORPS_A_CORPS, ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
 import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
@@ -33,7 +34,7 @@ const CAT = catalogueDeTest({
   'lightLevels.json': LIVRE_D_AMBIANCE['lightLevels.json'].filter((niveau) => niveau.id === 'jour'),
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
   'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles de la fixture', valeur: {},
-    provenanceDeLaValeur: { maison: 'Fixture de ciblage.' }, cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, footprintSide: TAILLES },
+    provenanceDeLaValeur: { maison: 'Fixture de ciblage.' }, blessures: BLESSURES_DU_BANC, cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, footprintSide: TAILLES },
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
     { id: 'combat-croisee-melee-difficulte', type: 'reglesOptionnelles', label: 'Couvert de test', ref: 'LDB 14 l.86',
       group: 'Combat', kind: 'mode', default: 'tresDifficile', options: ['intermediaire', 'tresDifficile'] },

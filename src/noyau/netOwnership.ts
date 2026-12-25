@@ -774,7 +774,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // Le lien d'un Homme de main à son patron : le siège qui tient l'Homme de main (1ᵉʳ argument), le verdict du geste
     // refusant un patron d'un autre siège (`refusDAffecterAuPatron`, `partyFlow.ts`).
     ['affecterAuPatron', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
-    // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande, leur solde, l'indemnité qu'elle paie, et le poste que prend un des siens : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
+    // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande, leur solde, l'indemnité qu'elle paie, ses captifs et les siens, et le poste que prend un des siens : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
     // (MyEdO/game#5221).
     ['ordonner', PAR_LA_COMPAGNIE_ARG0],
     ['affecterDesHommes', PAR_LA_COMPAGNIE_ARG0],
@@ -782,8 +782,13 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['indemniserLesHabitants', PAR_LA_COMPAGNIE_ARG0],
     ['prendreLePoste', PAR_LA_COMPAGNIE_ARG0],
     ['quitterLeCommandement', PAR_LA_COMPAGNIE_ARG0],
+    ['deciderDuCaptif', PAR_LA_COMPAGNIE_ARG0],
+    ['echangerDesCaptifs', PAR_LA_COMPAGNIE_ARG0],
+    ['racheterLeSien', PAR_LA_COMPAGNIE_ARG0],
+    ['tenterLEvasion', PAR_LA_COMPAGNIE_ARG0],
     // Un héros au conseil d'une ville : le siège qui le tient. EERC 102 l.17
     ['peserSurUneVoix', PAR_LE_HEROS_ARG1],
+    ['parlerAuConseil', PAR_LE_HEROS_ARG1],
     ['voterAuConseil', PAR_LE_HEROS_ARG1],
     ['briguerUnSiege', PAR_LE_HEROS_ARG1],
     ['proposerUneAffaire', PAR_LE_HEROS_ARG1],
@@ -809,6 +814,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     }],
     // Les gestes d'un LANCEUR, en combat comme hors combat : le siège du lanceur (1ᵉʳ argument).
     ['incanterLeSort', PAR_ARG0],
+    ['incanterEnActionGratuite', PAR_ARG0],
     ['focaliserLeSort', PAR_ARG0],
     ['quitterLaFocalisation', PAR_ARG0],
     // Celui qui se remet d'un État ou d'un effet (1ᵉʳ argument).
@@ -828,7 +834,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['embarquer', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
     ...([
       'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'quitterLeTalent', 'acheterLeTrait', 'donnerDesPx', 'acheterLeSort', 'entrainerLaMainSecondaire', 'acheterLaComposante', 'prendreDansSesPoches',
-      'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'rompreLaFaveur', 'creerLaPanoplie',
+      'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'tirerLaDestinee', 'tirerSurLaFiche', 'rompreLaFaveur', 'creerLaPanoplie',
       'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'garnirLEmplacement', 'renommerLaPossession', 'remiserLaPossession',
       'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'cederLaPossession',
       'suivreLePlanDuHeros',

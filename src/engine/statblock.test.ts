@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../hote/catalogue';
 import { randomizeChars } from './statblock';
 import type { Characteristics } from './types';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 const PROFIL: Characteristics = {
   'capacite-de-combat': 1, 'capacite-de-tir': 2, force: 3, endurance: 4, initiative: 5,
@@ -13,7 +14,7 @@ const PLANCHER = 'creation-plancher-des-caracteristiques';
 /** Les extrêmes que chaque Caractéristique du profil atteint sur 4 000 individus de la partie `composition`. */
 function extremes(composition: Parameters<typeof composerLeJeu>[0]) {
   const cat = composerLeJeu(composition);
-  const tirages = Array.from({ length: 4000 }, (_, i) => randomizeChars(PROFIL, `individu-de-la-fixture-${i}`, cat));
+  const tirages = Array.from({ length: 4000 }, (_, i) => randomizeChars(PROFIL, `individu-de-la-fixture-${i}`, sourceDeLaGraine, cat));
   return (k: keyof Characteristics) => [Math.min(...tirages.map((t) => t[k])), Math.max(...tirages.map((t) => t[k]))];
 }
 
@@ -52,7 +53,7 @@ describe('randomizeChars au cœur 5e, sans clause du 5 (CRB 102 l.19, MyEdO/game
 
 it('l’individu garde son tirage, un autre a le sien', () => {
   const cat = composerLeJeu({ regles: {} });
-  const de = (id: string) => randomizeChars(PROFIL, id, cat);
+  const de = (id: string) => randomizeChars(PROFIL, id, sourceDeLaGraine, cat);
   expect(de('mule-1')).toEqual(de('mule-1'));
   expect(de('mule-1')).not.toEqual(de('mule-2'));
 });

@@ -17,6 +17,7 @@ describe('la ligne « Tests » qui donne', () => {
       'Charme : l’Avantage ; Ragot : le DR ou le dé des unités, au mieux'],
     ['la menace de l’instance, après son usage', [{ menaceDeLInstance: true, apresLUsage: true, donne: 'avantage' }],
       'Test contre la menace de la spécialisation, une fois son usage de la séance pris : l’Avantage'],
+    ['le DR par Niveau que le texte imprime', [{ skill: { id: 'ragot' }, donne: 'drParNiveau' }], 'Ragot : +1 DR par Niveau'],
     ['rien d’autre que son DR', [{ skill: { id: 'ragot' } }], null],
   ])('%s', (_cas, matches, phrase) => {
     expect(dite(matches)).toBe(phrase);

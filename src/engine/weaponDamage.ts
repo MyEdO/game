@@ -12,7 +12,7 @@ import type { TriggeredEffect } from './flowCore';
 import type { GameOp, OpPassive } from './ops';
 import { valeurSansTirage } from './formule';
 import { groupesDe, groupMatch, type PorteurDeGroupes } from './groups';
-import { isUnbreakable, qualityIndice, resolveQualities } from './qualities/dispatch';
+import { isUnbreakable, qualiteACapacite, qualityIndice, resolveQualities } from './qualities/dispatch';
 import { groupeDeLArme, qualityInstance } from '../data/schemas/catalogue/objets';
 import { longerThanShort } from './engagement';
 
@@ -21,7 +21,7 @@ function effectiveDamageTaken(w: Pick<Weapon, 'damageTaken' | 'qualities'>, cat:
   return Math.max(0, (w.damageTaken ?? 0) - (qualityIndice(w, 'solide', cat) ?? 0));
 }
 
-/** LDB 62 l.135 ; LDB 85 l.35 ; LDB 21 l.33 */
+/** LDB 62 l.135 ; LDB 85 l.35 ; LDB 21 l.33 ; Lustria 38 l.31 */
 export function effectiveWeaponDamage(
   w: Weapon,
   force: { bf: number; passif: number },
@@ -33,7 +33,8 @@ export function effectiveWeaponDamage(
   const flat = 'flat' in d ? d.flat : 0;
   const dt = effectiveDamageTaken(w, cat);
   const reduced = flat >= 0 ? Math.max(0, flat - dt) : flat;
-  return Math.max(0, (usesBF ? force.bf : 0) + passif + reduced);
+  const salve = qualiteACapacite(appliquerAtoutOptionnel(w, undefined, cat), 'salvo', cat)?.qualite.caps?.salvo?.degats ?? 0;
+  return Math.max(0, (usesBF ? force.bf : 0) + passif + reduced + salve);
 }
 
 /** Portée d'arme EFFECTIVE en mètres (MIROIR de `effectiveWeaponDamage` pour les Dégâts) : résout une
@@ -71,7 +72,7 @@ export function effectiveWeaponRange(weapon: { range?: WeaponRangeSpec | null },
  * Appelé par `recomputeLoadout` → l'arme dérivée `c.weapons` est DÉJÀ altérée, donc visible partout
  * (récap, popover, preview) ET appliquée à la résolution. Sans altération : arme inchangée.
  */
-export function applyEnchants(w: Weapon, enchants: WeaponEnchant[]): Weapon {
+export function applyEnchants(w: Weapon, enchants: Omit<WeaponEnchant, 'id'>[]): Weapon {
   if (!enchants.length) return w;
   // VDM 05
   const live = enchants.some((e) => e.suppressEnchants) ? enchants.filter((e) => e.suppressEnchants) : enchants;
@@ -206,7 +207,7 @@ export function armeSousLaConsequence(w: Weapon, c: ConsequenceDeManiement | und
 }
 
 /** Ce que l'attaque gratuite `op` d'`auteur` ajoute à son arme (`armeSousLaConsequence`) : ses Dégâts et ses Qualités. TOS 29 ;
- *  HEP 30 ; HEPG 30 l.33 */
+ *  HEPG 30 l.33 */
 export const supplementDeLaFrappe = ({ bonusDegats, qualites }: Pick<Extract<GameOp, { op: 'grantFreeAttack' }>, 'bonusDegats' | 'qualites'>, auteur: Combatant, cat: Catalogue): ConsequenceDeManiement => ({
   ...(bonusDegats === undefined ? {} : { damageBonus: valeurSansTirage(bonusDegats, auteur, cat) }),
   ...(qualites ? { qualites: qualites.map((id) => ({ id })) } : {}),

@@ -12,7 +12,7 @@ import { reductionDArmure, qualityArmourBypasses, weaponPassiveOps } from './qua
 import type { GameOp } from './ops';
 import type { MitigationDesBlessures } from './faits';
 import { blessuresInfligeesPar, degatsReduits } from './mitigation';
-import { degatsAttenues, typesDeLArme } from './typesDeDegats';
+import { degatsAttenues, paContreLesTypes, typesDeLArme } from './typesDeDegats';
 import { isStructure, structureImmune, siegeMultiplier, structureEnduranceMult } from './structures';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -58,7 +58,7 @@ export function woundsFromHit(
   const dommages = passifs.filter((op): op is Extract<GameOp, { op: 'weaponDamageMod' }> => op.op === 'weaponDamageMod');
   if (dommages.some((op) => op.sansMinimumDeBlessure)) minWounds = 0;
   const types = weapon ? typesDeLArme(weapon, cat) : [];
-  if (location && weapon) totalDamage = degatsAttenues(target, location, types, totalDamage, cat);
+  if (location) totalDamage = degatsAttenues(target, location, types, totalDamage, cat);
   const { degats, sansBlessure } = degatsReduits(target, totalDamage, { types, distanceOuSort: weapon?.type === 'distance' }, cat);
   if (sansBlessure) return 0;
   totalDamage = degats;
@@ -81,6 +81,7 @@ export function woundsFromHit(
     for (const b of ignorees) if (!sansNonMetal || typeof b !== 'object') ap = reduits(ignoreLArmure(b) ? 0 : ap, ap - bypassedAP(target, location, b, ap, cat, weapon.type, paMagiquesDuCoup));
   }
   if (weapon) ap = reduits(ap, ap - reductionDArmure(weapon, cat));
+  if (location) ap = paContreLesTypes(target, location, { bruts: rawAP, restants: ap }, types, cat); // HEPG 09 l.82-85
   const effAP = dommages.some((op) => op.armureDoublee) ? ap * 2 : ap; // LDB 62 l.327 ; CRB 086 l.304
   const blessures = passifs.reduce((n, op) => (op.op === 'multiplieLesBlessures' && n > 0 ? n * op.facteur + (op.plus ?? 0) : n),
     Math.max(minWounds, totalDamage - (tb + effAP))); // ADE II 04 l.245 ; LSS 09 l.45

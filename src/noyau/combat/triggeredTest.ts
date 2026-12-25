@@ -67,6 +67,7 @@ import {
 import { entreeDeFait, nomDeSource, sourceDuLot, type Applique } from '../../engine/faits';
 import { areGrappling } from '../../engine/grapple';
 import { campOf } from '../../engine/relations';
+import { drDExposition, exposureCoatMods, voletDuContexte } from '../../engine/exposure';
 import {
   estLigneDeDR,
   sommeDesModificateursDR,
@@ -403,6 +404,16 @@ export function surLeDRDuJeteur(ft: FlowTest, cc: ConditionCtx, cat: Catalogue):
   return bonus.length ? { surLeDR: bonus.map(({ label = t('roll.bonusDeDR'), dr }) => ({ label, famille: 'jet', dr, ref: ft.stake && regleDeLEnjeu(ft.stake) })) } : {};
 }
 
+/** Ce que le jeteur `c` d'un Test déclenché `ft` apporte à son jet, hors Avantage : le bonus de DR du Test (`surLeDRDuJeteur`), et,
+ *  au Test d'Exposition, son équipement (`exposureCoatMods`, `drDExposition`). LDB 18 l.334 ; LDB 65 l.44 ; MDG 14 l.279 ; SWC 06 l.79 */
+export function lignesDuJeteur(ft: FlowTest, c: Combatant, cc: ConditionCtx, cat: Catalogue): { surLaCible: ModLine[]; surLeDR: LigneDeDR[] } {
+  const volet = voletDuContexte(ft.contexte);
+  return {
+    surLaCible: volet ? exposureCoatMods(c, volet, cat) : [],
+    surLeDR: [...(surLeDRDuJeteur(ft, cc, cat).surLeDR ?? []), ...(volet ? drDExposition(c, volet, cat) : [])],
+  };
+}
+
 /** Le bonus de DR que le jeteur d'un Test OPPOSÉ ajoute à son DR contre celui de l'attaquant figé (`drAccordes`). LDB 62 l.280 ;
  *  DSLF 060 */
 export function drAccordesALOpposition(ft: FlowTest, cc: ConditionCtx, cat: Catalogue): { bonusSL?: number } {
@@ -420,13 +431,15 @@ const dansSonContexte = (ft: FlowTest, echec: Flow): FlowTest => {
   return !ft.contexte && ops.some((op) => op.op === 'push') ? { ...ft, contexte: 'tenirSaPlace' } : ft;
 };
 
-/** Les crans de Difficulté des passifs de `c` (`cransPassifs`) à son Test `ft` jeté sans ligne, leur part à la cible et au
- *  DR, les DR de ses effets actifs (`drDesEffets`), et son Avantage à un Test de combat non opposé (`elanDuTestDeCombat`).
+/** Les crans de Difficulté des passifs de `c` (`cransPassifs`), les DR de ses effets actifs (`drDesEffets`), ses lignes de
+ *  jeteur (`lignesDuJeteur`), et son Avantage à un Test de combat non opposé (`elanDuTestDeCombat`), à son Test `ft` jeté sans
+ *  ligne : leur part à la cible et au DR.
  *  ADE II 04 l.160 ; CRB 024 l.58-63 ; LDB 14 l.215 */
-export function cransDuJetBrut(c: Combatant, ft: FlowTest, difficulty: Difficulty, cat: Catalogue): { value: number; dr: number } {
+export function apportsAuJetBrut(c: Combatant, ft: FlowTest, difficulty: Difficulty, cc: ConditionCtx, cat: Catalogue): { value: number; dr: number } {
   const crans = cransPassifs(c, { skill: ft.skill?.id, characteristic: ft.characteristic, sense: ft.sense, contexte: ft.contexte }, difficulty, cat);
-  const lignes = [...crans.filter((l): l is ModLine => !estLigneDeDR(l)), ...(ft.opposed ? [] : elanDuTestDeCombat(c, ft, cat))];
-  return { value: lignes.reduce((s, l) => s + l.value, 0), dr: sommeDesModificateursDR([...crans.filter(estLigneDeDR), ...drDesEffets(c, { ...ft, skill: ft.skill?.id }, cat)]) };
+  const { surLaCible, surLeDR } = lignesDuJeteur(ft, c, cc, cat);
+  const lignes = [...crans.filter((l): l is ModLine => !estLigneDeDR(l)), ...(ft.opposed ? [] : elanDuTestDeCombat(c, ft, cat)), ...surLaCible];
+  return { value: lignes.reduce((s, l) => s + l.value, 0), dr: sommeDesModificateursDR([...crans.filter(estLigneDeDR), ...drDesEffets(c, { ...ft, skill: ft.skill?.id }, cat), ...surLeDR]) };
 }
 /** Les Conditions des lignes « Tests » de Talent (`conditionsTenues`), exigées de qui monte une ligne déclenchée. CRB 021 l.340 */
 type WhenHolds = NonNullable<RollLineSpec['whenHolds']>;
@@ -434,14 +447,13 @@ type WhenHolds = NonNullable<RollLineSpec['whenHolds']>;
 /** Le jet en combat du seul `c` sur les voies au choix du Test `ft` (`ou`), chacune à sa décision : ce que la porte du Test
  *  de groupe compose (`candidatsDuTest`). CRB 040 l.5 */
 function jetAuxVoies(c: Combatant, ft: FlowTest, cc: ConditionCtx, whenHolds: WhenHolds, cat: Catalogue) {
-  const surLeDR = surLeDRDuJeteur(ft, cc, cat).surLeDR;
   return {
     groupe: { membres: [c], impose: c, sansSoutien: true as const },
     test: voiesDuTestDeFlux(ft, []).map((voie) => {
       const test = { ...ft, ...voie };
       return { test, difficulty: () => resoudreFlowTest(test, { cc, sujet: c, catalogue: cat }).difficulty, surLaCible: elanDuTestDeCombat(c, test, cat) };
     }),
-    ligne: { combat: { kind: 'test' as const }, sense: ft.sense, modificateurs: ft.modificateurs, vsGroups: ft.vsGroups, vsStatus: ft.vsStatus, ...contexteDuJet(ft), whenHolds, ...(surLeDR ? { surLeDR: () => surLeDR } : {}) },
+    ligne: { combat: { kind: 'test' as const }, sense: ft.sense, modificateurs: ft.modificateurs, vsGroups: ft.vsGroups, vsStatus: ft.vsStatus, ...contexteDuJet(ft), whenHolds, surLeDR: (acteur: Combatant) => lignesDuJeteur(ft, acteur, cc, cat).surLeDR },
   };
 }
 
@@ -480,9 +492,10 @@ export function simpleTriggeredTestStep(
   if (!decision.joue) return undefined;
   const { difficulty } = decision;
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
+  const auJet = lignesDuJeteur(ft, c, cc, cat);
   const jet = ft.ou
     ? jetAuxVoies(c, ft, cc, whenHolds, cat)
-    : { rollLabel: skillLabel, actor: c, ligne: { test: decision.sujet, whenHolds, combat: { kind: 'test' as const }, surLaCible: elanDuTestDeCombat(c, decision.sujet, cat), ...surLeDRDuJeteur(ft, cc, cat) } };
+    : { rollLabel: skillLabel, actor: c, ligne: { test: decision.sujet, whenHolds, combat: { kind: 'test' as const }, ...auJet, surLaCible: [...elanDuTestDeCombat(c, decision.sujet, cat), ...auJet.surLaCible] } };
   return monoStep({
     id: triggeredTestStepId(c, ft.label, skillLabel),
     kind: 'testDeclenche', icon: 'navigation/des', ...jet,
@@ -633,9 +646,10 @@ export function simpleBatchTestStep(
     const decision = resoudreFlowTest(ft, { cc, sujet: c, catalogue: cat });
     if (!decision.joue) continue;
     const { difficulty } = decision;
+    const auJet = lignesDuJeteur(ft, c, cc, cat);
     participants.push({
       id: c.id, interactive: true, result: null, difficulty, label: skillLabel,
-      ...rollStep({ actor: c, test: decision.sujet, difficulty, whenHolds, combat: { kind: 'test' }, surLaCible: elanDuTestDeCombat(c, decision.sujet, cat), ...surLeDRDuJeteur(ft, cc, cat) }, cat),
+      ...rollStep({ actor: c, test: decision.sujet, difficulty, whenHolds, combat: { kind: 'test' }, ...auJet, surLaCible: [...elanDuTestDeCombat(c, decision.sujet, cat), ...auJet.surLaCible] }, cat),
       ...(ft.menace ? { menace: ft.menace } : {}),
       teste: designeGaranti(decision.sujet, ft.label ?? skillLabel),
     });
@@ -759,7 +773,7 @@ function bordDe(combatants: readonly Combatant[], c: Combatant, cat: Catalogue):
  * LES FRAPPES QU'ACCORDE UNE MANŒUVRE, mises en file (`poursuivreLesFrappes`), ce qui suit la feuille devenant la suite de la
  * file. L'unité du `on` de la feuille frappe l'autre pôle, ou, `frappeurs`, ceux du bord de l'auteur frappent la cible,
  * `sansAction` écartant ceux qui ont eu leur Action ce Round ; `contre` offre à la riposte les corps du bord de l'auteur. Une feuille
- * à plusieurs ops se scinde, pour que chacune se joue à son rang. SWC 05 ; HEP 30 ; TOS 29 ; #7491
+ * à plusieurs ops se scinde, pour que chacune se joue à son rang. SWC 05 ; HEPG 30 ; TOS 29 ; #7491
  */
 function mettreLesFrappesEnFile(ctx: ExecCtx, { key: cle, designee }: FrappesDeManoeuvre, unit: Combatant, effet: EffectOp, oc: OpsCtx, reste: Flow[]): PasDeFlow<Effect, void> {
   const { battle, catalogue: cat } = ctx.get();
@@ -792,7 +806,7 @@ function mettreLesFrappesEnFile(ctx: ExecCtx, { key: cle, designee }: FrappesDeM
   return FIN_DU_FLOW;
 }
 
-/** `foe` est-il à portée d'une arme de mêlée que `c` tient ? HEP 30 */
+/** `foe` est-il à portée d'une arme de mêlée que `c` tient ? HEPG 30 */
 function aPorteeDeSonArme(ctx: ExecCtx, c: Combatant, foe: Combatant): boolean {
   const { scene, catalogue: cat } = ctx.get();
   return c.weapons.some((w) => w.type === 'melee' && distanceDeContact(scene, c, foe, cat) <= reachTiles(w, sceneMetresPerTile(scene)));
@@ -886,7 +900,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       resolveFlowChoice(vivant, node, reste());
       return FIN_DU_FLOW;
     },
-    // Un sous-Flow par adversaire Engagé avec l'auteur, ou que l'auteur désigne, l'un après l'autre, puis la suite. HEP 30
+    // Un sous-Flow par adversaire Engagé avec l'auteur, ou que l'auteur désigne, l'un après l'autre, puis la suite. HEPG 30
     pourChaque: (node, reste) => {
       const { battle } = ctx.get();
       const auteur = ctx.caster;
@@ -1038,11 +1052,12 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // (inchangé). `freeAttack`/`piegeALame` ne sont joints que s'ils existent.
   const exec = { get: ctx.get, set: ctx.set, opsCtx: oc, ...(ctx.freeAttack ? { freeAttack: ctx.freeAttack } : {}), ...(ctx.piegeALame ? { piegeALame: ctx.piegeALame } : {}) };
   // Ennemi OU héros rapide/auto : jet INLINE + branche + continuation ; ligne de parité.
+  const touches = [c, cible, ...(ctx.caster ? [ctx.caster] : [])].map((x) => x.id); // MyEdO/game#7689
   // `skillLabel` = la Compétence/Caractéristique RÉELLE (cadre de jet), distincte du `label` de situation.
   const teste = designeGaranti(ft, label);
-  const crans = cransDuJetBrut(c, ft, difficulty, cat);
+  const apports = apportsAuJetBrut(c, ft, difficulty, cc, cat);
   const jet: JetDeTest = { porteur: c.id, teste, ...contexteDuJet(decision.sujet) };
-  const t = rollTest(jet, base, difficulty, battleRng(), penalty + crans.value, getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft, cc, cat).surLeDR) + crans.dr);
+  const t = rollTest(jet, base, difficulty, battleRng(), penalty + apports.value, getTestPolicy(cat), cat, [], apports.dr);
   if (opp && aT && attacker) {
     // Test OPPOSÉ inline : l'attaquant figé (1ʳᵉ position) vs le jet du défenseur. `t.success`/`t.sl` du
     // jet simple sont REMPLACÉS par l'issue opposée ; la BRANCHE se lit au socle (`opposedBranchSuccess`
@@ -1065,7 +1080,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     const rendue = main();
     // L'issue du Test OPPOSÉ du porteur (combat, jet inline ennemi/auto) ; l'égalité parfaite, statu quo, n'en a pas.
     if (o.winner !== 'egalite' && !oc.issueTue) lines.push(...jouerLIssueDuTest(ctx.get, c, { reussi: o.winner === 'defenseur', sl: t.sl, jet }));
-    ctx.set(touchActors(ctx.get()));
+    ctx.set(touchActors(ctx.get(), touches));
     enfilerAuJournal(ctx.get, ctx.set, lines, c.id);
     playAfter(ctx.get, ctx.set, cible, after, ctx.label, oc, ctx.freeAttack, rendue);
     return;
@@ -1078,7 +1093,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const rendue = main();
   // L'issue du Test SIMPLE du porteur (combat, jet inline ennemi/auto).
   if (!oc.issueTue) lines.push(...jouerLIssueDuTest(ctx.get, c, { reussi: t.success, sl: t.sl, jet }));
-  ctx.set(touchActors(ctx.get())); // les combattants ont muté (États retirés)
+  ctx.set(touchActors(ctx.get(), touches)); // les combattants ont muté (États retirés)
   enfilerAuJournal(ctx.get, ctx.set, lines, c.id);
   playAfter(ctx.get, ctx.set, cible, after, ctx.label, oc, ctx.freeAttack, rendue); // continuation APRÈS la branche (ordre du journal)
 }
@@ -1123,7 +1138,8 @@ const entameUneEmpoignadeTenue = ({ caster, target }: ExecCtx, oui: Flow): boole
  *    aucun siège ne le tient : elle attend la fin du coup en cours. DPG 21 l.97
  *  - sinon (ennemi / cadence auto) → décision AUTO inline : oui si la Chance que le choix coûte le mérite (`vautSaChance`), le coût et le prix payables, le prix débité
  *    avant la branche (`payerLePrix`) (l'IA saisit la
- *    réaction quand elle le peut ; un sort prend son plus haut palier, #3045), sinon non. La branche choisie
+ *    réaction quand elle le peut ; un sort prend son plus haut palier, #3045), sinon non, comme d'un nœud qui n'est
+ *    qu'au joueur (`auJoueur`, GMB 30 l.131). La branche choisie
  *    est jouée par `runCombatFlow`, suivie de la continuation `after`.
  */
 export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'choix' }>, after: Flow): void {
@@ -1138,9 +1154,9 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
     runCombatFlow({ ...ctx }, { kind: 'sequence', etapes: [node.non ?? EMPTY_FLOW, after] });
     return;
   }
-  const { battle, scene } = ctx.get();
-  const merite = chiffre?.en !== 'fortune' || (!!decider && vautSaChance(node as Parameters<typeof vautSaChance>[0], chiffre.points, decider, ctx.target ?? decider, spendableAdvantage(battle, decider), { combatants: battle?.combatants, scene }, cat));
   const surface = !!decider && surfaceOf(ctx.get, decider.id);
+  const { battle, scene } = ctx.get();
+  const merite = chiffre?.en !== 'fortune' || (!!decider && !surface && vautSaChance(node as Parameters<typeof vautSaChance>[0], chiffre.points, decider, ctx.target ?? decider, spendableAdvantage(battle, decider), { combatants: battle?.combatants, scene }, cat));
   if (decider && (surface || (ctx.freeAttack && 'auGain' in ctx.freeAttack && ctx.freeAttack.auGain))) {
     // Décideur surfacé : étape de CHOIX influençable (rendue par le chemin CHOIX générique de CascadeModal),
     // routée au siège qui tient le décideur — l'hôte ne tranche ni ne dépense l'Avantage d'autrui.
@@ -1180,8 +1196,9 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
     if (after !== EMPTY_FLOW) runCombatFlow({ ...ctx }, after);
     return;
   }
-  // Ennemi / héros rapide-auto : décision INLINE (oui si payable). Dépense le coût puis joue la branche.
-  const yes = (!chiffre || (!!decider && merite && !refusDuCout(ctx.get, decider, chiffre))) && !(prix && payerLePrix(ctx.get, ctx.set, prix, sourceDuLot(ctx.opsCtx ?? {})));
+  // Ennemi / héros rapide-auto : décision INLINE (oui si payable, `non` quand elle n’est qu’au joueur, `auJoueur`).
+  // Dépense le coût puis joue la branche.
+  const yes = !node.auJoueur && (!chiffre || (!!decider && merite && !refusDuCout(ctx.get, decider, chiffre))) && !(prix && payerLePrix(ctx.get, ctx.set, prix, sourceDuLot(ctx.opsCtx ?? {})));
   if (yes && chiffre && decider) payerLeCout(ctx.get, ctx.set, decider, chiffre);
   runCombatFlow({ ...ctx }, { kind: 'sequence', etapes: [yes ? node.oui : (node.non ?? EMPTY_FLOW), after] });
 }
@@ -1260,6 +1277,7 @@ export function routeTriggeredTest(
       ...(opsCtx?.drDIncantation !== undefined ? { drDIncantation: opsCtx.drDIncantation } : {}),
       ...(opsCtx?.drDOption !== undefined ? { drDOption: opsCtx.drDOption } : {}),
       ...(opsCtx?.critiqueId ? { critiqueId: opsCtx.critiqueId, origineDuCoup: opsCtx.origineDuCoup, location: opsCtx.location } : {}),
+      ...(opsCtx?.regenerable ? { regenerable: opsCtx.regenerable } : {}),
     };
     openSkillTest(get, set, ft, cc, flow.reussite, flow.echec, { actorId: target.id, issueTue: opsCtx?.issueTue, subi });
     return;
@@ -1368,6 +1386,16 @@ export function eprouverUneFois(id: string): boolean {
 
 const etatsEnNotification = new WeakMap<Combatant, Set<string>>();
 
+/** ÉMETTEUR UNIQUE du trigger `onEtatPsychologique` : l'état psychologique `type` vient d'emporter `c`, tel que l'état le tient (jamais
+ *  une copie de prévision). HEPG 49 l.45 */
+export function jouerLEtatPsychologique(get: Get, set: SetFn, c: Combatant, type: string): void {
+  const s = get();
+  if (porteurParId(s, c.id) !== c) return;
+  const lines: EntreeDuJournal[] = [];
+  emitCombatEvent('onEtatPsychologique', { get, set, battle: inBattleId(s.battle, c.id) ? s.battle : null, self: c, sink: (entree) => lines.push(entree), triggerCtx: { etatPsychologique: type } });
+  enfilerAuJournal(get, set, lines, c.id);
+}
+
 export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: string, faits: FaitsDeLaPose): void {
   const s = get();
   if (porteurParId(s, c.id) !== c) return;
@@ -1389,20 +1417,20 @@ export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: 
   }
 }
 
-/** Joue les effets `onWoundLoss` de `c`, qui vient de perdre `woundsDealt` Blessures, et rend leurs lignes : à la perte hors d'un
- *  coup (`setWoundsLostHook`), et au coup encaissé, après ses Blessures critiques (`encaisserLeCoup`, Projectile magique).
- *  LDB 85 l.310 ; CRB 021 l.274 ; CRB 074 l.11 ; CRB 115 l.74 */
-export function reactionsALaPerte(get: Get, set: SetFn, c: Combatant, woundsDealt: number): EntreeDuJournal[] {
+/** Joue les effets `onWoundLoss` de `c`, qui vient de perdre `woundsDealt` Blessures de ces Types de Dégâts, et rend leurs lignes :
+ *  à la perte hors d'un coup (`setWoundsLostHook`), et au coup encaissé, après ses Blessures critiques (`encaisserLeCoup`,
+ *  Projectile magique). LDB 85 l.59, l.310 ; CRB 021 l.274 ; CRB 074 l.11 ; CRB 115 l.23, l.74 */
+export function reactionsALaPerte(get: Get, set: SetFn, c: Combatant, woundsDealt: number, typesDesDegats: readonly string[]): EntreeDuJournal[] {
   const { battle } = get();
   if (porteurParId(get(), c.id) !== c) return [];
   const lines: EntreeDuJournal[] = [];
-  emitCombatEvent('onWoundLoss', { get, set, battle: inBattleId(battle, c.id) ? battle : null, self: c, sink: (entree) => lines.push(entree), triggerCtx: { woundsDealt } });
+  emitCombatEvent('onWoundLoss', { get, set, battle: inBattleId(battle, c.id) ? battle : null, self: c, sink: (entree) => lines.push(entree), triggerCtx: { woundsDealt, typesDesDegats } });
   return lines;
 }
 
 /** `reactionsALaPerte` de `c`, au journal. */
-export function handleWoundsLost(get: Get, set: SetFn, c: Combatant, woundsDealt: number): void {
-  enfilerAuJournal(get, set, reactionsALaPerte(get, set, c, woundsDealt), c.id);
+export function handleWoundsLost(get: Get, set: SetFn, c: Combatant, woundsDealt: number, types: readonly string[]): void {
+  enfilerAuJournal(get, set, reactionsALaPerte(get, set, c, woundsDealt, types), c.id);
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

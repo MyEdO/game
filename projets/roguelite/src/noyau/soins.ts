@@ -3,7 +3,10 @@
  * noyau.
  */
 import {
+  clockLabel,
   diseaseLabel,
+  formatDiseaseTime,
+  sansEcheance,
   skills,
   symptomLabel,
   type QualiteDeRepos,
@@ -20,7 +23,6 @@ import {
   type Jeu,
   peutTenter,
   viseeDuSoinDeclare,
-  MINUTES_PER_DAY,
   corruptionThreshold,
   HEAL_SKILL,
   type HealMode,
@@ -46,11 +48,11 @@ export type { QualiteDeRepos };
 /** Le nom d'une maladie de `maladies.json`. */
 export const nomDeMaladie = (id: string): string => diseaseLabel(id);
 
-/** Les maladies portées : libellé, phase, jours restants dans la phase (aucun pour une séquelle, qui dure jusqu'à la perte de
- *  sa Localisation, ni pour un temps que la porte n'a pas tiré), symptômes. LDB 20 ; LDB 20 l.176 */
-export const maladies = (c: Combatant): { id: string; label: string; phase: NonNullable<Combatant['diseases']>[number]['phase']; jours?: number; symptomes: string[] }[] =>
+/** Les maladies portées : libellé, phase, reste de la phase, ou jusqu'au traitement (aucun pour une séquelle, qui dure jusqu'à la perte de
+ *  sa Localisation, ni pour un temps que la porte n'a pas tiré), symptômes. LDB 20 l.13, l.176 ; MSR 08 l.74 */
+export const maladies = (c: Combatant): { id: string; label: string; phase: NonNullable<Combatant['diseases']>[number]['phase']; reste?: string; symptomes: string[] }[] =>
   (c.diseases ?? []).map((d) => ({
-    id: d.id, label: diseaseLabel(d.id), phase: d.phase, ...(d.phase === 'sequelle' || d.tempsDus ? {} : { jours: Math.ceil(d.minutesLeft / MINUTES_PER_DAY) }),
+    id: d.id, label: diseaseLabel(d.id), phase: d.phase, ...(d.phase === 'sequelle' || d.tempsDus ? {} : { reste: d.phase === 'active' && sansEcheance(d) ? formatDiseaseTime('jusquAuTraitement') : clockLabel(d.minutesLeft) }),
     symptomes: d.symptoms.map((s) => symptomLabel(s.symptomId)),
   }));
 

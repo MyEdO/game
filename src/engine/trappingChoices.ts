@@ -20,7 +20,7 @@ import {
   type JokerDArme,
 } from '../data/schemas/catalogue/objets';
 import { dotationsEchangeables, type DotationAuChoix, type PorteurDEchange } from '../data/schemas/catalogue/echanges';
-import { levelsForCareer, speciesSize, tailleDuProfil } from '../data/schemas/catalogue/porteurs';
+import { levelsForCareer, ligneDuHeros, speciesSize, tailleDuProfil, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { estClasseDeRune, type QualityRef, type TrappingRef } from '../data/schemas/grammaire/reference';
 import { adresseDeCreation, type AdresseDeCreation } from './adresseDeCreation';
@@ -60,13 +60,16 @@ export function dotationsDeLaClasse(careerId: string, cat: Catalogue = catalogue
 
 /** Les dotations de Classe et de Carrière du héros `p`, échangeables selon sa race. LDB 05 l.552, l.572 ; EDO 11 l.19 ; DPG 20 l.31-43 */
 export function dotationsDuHeros(p: PorteurDEchange, careerId: string, careerLevel: number = 1, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
-  return dotationsEchangeables([...dotationsDeLaClasse(careerId, cat), ...dotationsDuPnj(careerId, careerLevel, cat)], p, cat);
+  return dotationsEchangeables([...dotationsDeLaClasse(careerId, cat), ...dotationsDesNiveaux(ligneDuHeros(p, careerId, cat), careerLevel)], p, cat);
 }
 
+/** Les dotations des Niveaux `levels` jusqu'au rang `niveau`. LDB 05 l.572 */
+export const dotationsDesNiveaux = (levels: readonly NiveauDeCarriere[], niveau: number): TrappingRef[] =>
+  levels.filter((l) => l.level <= niveau).flatMap((l) => l.trappings);
+
 /** EDO 11 l.19 */
-export function dotationsDuPnj(careerId: string, niveau: number, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
-  return levelsForCareer(careerId, cat).filter((l) => l.level <= niveau).flatMap((l) => l.trappings);
-}
+export const dotationsDuPnj = (careerId: string, niveau: number, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] =>
+  dotationsDesNiveaux(levelsForCareer(careerId, cat), niveau);
 
 function emplacement(ref: BrancheDeDotation, chemin: readonly number[]): EmplacementPorte | undefined {
   const adresse = adresseDeCreation.dotation(chemin);

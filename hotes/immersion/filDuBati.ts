@@ -1,5 +1,7 @@
-/** Un fil de fond de `batiEnFond.ts` : sa construction ne garde du noyau que l'atelier du bâti (`construire-une-page.mjs`). #7374 */
-import { atelierDuMorceau, ebaucheDuMorceau, type LotDeBati } from '../../src/noyau/index';
+/** Un fil de fond de `batiEnFond.ts` : il ne charge du noyau que l'atelier du bâti, par sa propre porte (`COUCHES`), sans
+ *  les données de règles. MyEdO/game#7374 */
+import { atelierDuMorceau, ebaucheDuMorceau } from '../../src/noyau/monde/bati/atelierDuMonde';
+import type { LotDeBati } from '../../src/noyau/index';
 import type { ReponseDeBati, TravailDuBati } from './batiEnFond';
 
 const tampons = (lots: readonly LotDeBati[]) => lots.flatMap((l) => [l.positions, l.normales, l.couleurs, l.uv, l.indices, ...(l.usures ? [l.usures] : [])].map((t) => t.buffer as ArrayBuffer));

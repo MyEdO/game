@@ -27,9 +27,9 @@ export const ENJAMBEE_M = 0.45;
 const PAS_M = 0.1;
 /** L'écart (m) sous lequel un pied est au plancher, et non sur une marche. */
 export const PIED_A_PLAT_M = 0.05;
-/** Le côté (m) d'une cellule où se rangent les bâtiments et leurs pleins. */
+/** Le côté (m) d'une cellule où se rangent les bâtiments. */
 const CELLULE_M = 16;
-/** Le côté (m) d'une maille où se rangent les parois, les planchers et les montées d'un bâtiment. */
+/** Le côté (m) d'une maille où se rangent les pleins, et les parois, les planchers et les montées d'un bâtiment. */
 const MAILLE_M = 1;
 
 export interface MilieuDesBatiments {
@@ -89,7 +89,7 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
     return [boiteDe([...plan.planchers.flatMap(contourDe), ...troncons.flatMap((t) => t.contour)], 2 * rayonM), { ...plan, troncons, pres: () => index ??= indexer() }] as const;
   });
   const unLieu = indexDeBoites(lieux, CELLULE_M);
-  const unPlein = indexDeBoites(obstacles.map((o) => [boiteDe(o.contour, rayonM), o] as const), CELLULE_M);
+  const unPlein = indexDeBoites(obstacles.map((o) => [boiteDe(o.contour, rayonM), o] as const), MAILLE_M);
   const autour = (de: Point, vers = de) => {
     const pres: typeof lieux[number][1][] = [];
     unLieu(de, vers, (l) => { pres.push(l); return false; });

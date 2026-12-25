@@ -14,7 +14,7 @@ import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { initialNet } from './etat';
 import { corruptionThreshold, limitesDeMutation } from '../engine/corruption';
-import { deMax } from '../engine/dice.testkit';
+import { neAuxFaces } from './naissances.testkit';
 import { attacherLaMutation } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
@@ -376,9 +376,9 @@ describe('#7465 — après le report, la bête possédée se lit et s’écrit p
   const naitre = (maitre: Combatant, location: Possession['location'], resilience: number, auxLimites: boolean): Bete => {
     const cat = g().catalogue;
     const fiche = collectionDuCatalogue('creatures', cat).find((c) => c.especeDeNaissance && c.specialisationDeDressage)!;
-    const nee = naitreEnPersonnage(
+    const nee = neAuxFaces((sides) => sides, (des) => naitreEnPersonnage(
       { uid: 'pos-a', nature: 'bete', ownerId: maitre.id, items: [], ref: { id: fiche.id }, learnedTraits: ['dresse-dompte', 'dresse-magie', lienDeCorruption()], location },
-      choixParDefaut(entreeDe('species', fiche.especeDeNaissance!.id, cat)!, cat), deMax, cat);
+      choixParDefaut(entreeDe('species', fiche.especeDeNaissance!.id, cat)!, cat), des, cat));
     const c = projeterLaBete(nee, undefined, cat);
     if (auxLimites) for (const [table, porte, limite] of [['physique', 'phys', 'limitePhys'], ['mentale', 'ment', 'limiteMent']] as const) {
       const sansPassif = mutationTableRows(table, cat).map((r) => mutationById(r.id, cat)!).filter((m) => !m.passive?.length);

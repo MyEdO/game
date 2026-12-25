@@ -16,7 +16,20 @@ import { z } from 'zod';
 import { nommerChamps, nommerNoeud } from './meta';
 import { structureDuDomaine } from './interne/domaine';
 import { chaosAlignSchema, mutationKindSchema } from './valeurs';
-import { idDe, memeSpecialisation, pick, ref, refOuSpec, refs, tirageSurTable, unionDeFormes, type Id, type RefASpecialisation, type TypeEntite } from './ref';
+import {
+  idDe,
+  memeSpecialisation,
+  pick,
+  ref,
+  refOuSpec,
+  refs,
+  tirageSurTable,
+  unionDeFormes,
+  type Id,
+  type RefASpecialisation,
+  type TypeEntite,
+  specRef,
+} from './ref';
 
 /** LDB 05 l.484, l.514-531 */
 const tirage = tirageSurTable(ref(idDe('talentsAleatoires', undefined, { nue: true })));
@@ -55,3 +68,12 @@ export const mutationALEntreeDeNiveauSchema = structureDuDomaine(nommerChamps(
   z.strictObject({ chance: z.number().int().min(1).max(100), colonnes: z.partialRecord(mutationKindSchema, chaosAlignSchema).optional() }),
   { chance: { label: 'Chance (%)' }, colonnes: { label: 'Colonne du Tableau des mutations, par nature' } },
 ), { raison: 'le risque de mutation d’une carrière à l’entrée de ses Niveaux, que seule la carrière déclare', ticket: 6002 });
+
+/** Les seuls Sorts qu'une carrière laisse apprendre d'un Talent. CRB 071 l.289 */
+export const talentBorneSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  talent: specRef('talent'),
+  sorts: refs('spell', { min: 1 }),
+}), {
+  talent: { label: 'Talent' },
+  sorts: { label: 'Sorts', hint: 'Les seuls Sorts que le Talent ouvre' },
+}), { raison: 'les Sorts dont une carrière borne un Talent, que seule la carrière déclare', ticket: 7376 });

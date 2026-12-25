@@ -377,7 +377,7 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   // CRB 024 l.58-63 ; CRB 028 l.220
   const surLeDR = [...(spec.surLeDR ?? []), ...(spec.actor ? drDesEffets(spec.actor, { ...t, skill: t.skill?.id }, cat) : []), ...crans.filter(estLigneDeDR)];
   const cible = cibleDuTest(value, spec.difficulty, combine, policy, sommeDesModificateursDR(surLeDR));
-  const sens = spec.actor && t.sense ? atteinteDuSens(spec.actor, entreeDe('skills', t.skill?.id, cat), t.sense) : [];
+  const sens = spec.actor && t.sense ? atteinteDuSens(spec.actor, entreeDe('skills', t.skill?.id, cat), t.sense, cat) : [];
   const siennes = spec.actor && (t.skill || t.characteristic) ? sourcesDAvantage(spec.actor, t, spec.whenHolds ?? (() => false), cat) : [];
   return {
     base: split.base - fusedSum,

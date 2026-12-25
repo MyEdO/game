@@ -193,7 +193,7 @@ describe('statusIncome — « Gagner de l’argent grâce au Statut » (LDB 08 l
 describe('craftSpecOf — dérivation partagée flux/catalogue', () => {
   it('prix de la fiche, gamme par pièce dominante', () => {
     const spec = craftSpecOf({ price: { gold: 0, silver: 16, brass: 0 }, availability: 'commune' })!;
-    expect(spec).toEqual({ tier: 'argent', avail: 'commune', priceBrass: 16 * 12, materialsBrass: 4 * 12 });
+    expect(spec).toEqual({ tier: 'argent', avail: 'commune', priceBrass: 16 * 12, materialsBrass: 4 * 12, atouts: 0 });
   });
   it('les 4 classes RAW (LDB 59 l.15) donnent une spec ; la Disponibilité est reportée telle quelle', () => {
     for (const av of AVAILABILITIES) {

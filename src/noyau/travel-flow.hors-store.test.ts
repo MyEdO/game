@@ -25,6 +25,7 @@ import { bonus } from '../engine/characteristics';
 import type { BatchParticipant } from './pendings';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
+import { enJours } from '../engine/maladie.testkit';
 import { findTableEntry, tableOuverte } from '../engine/tables';
 import { stageWeatherRows } from './travelFlow';
 import { voyageEnVue } from './voyageEnVue';
@@ -641,7 +642,7 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
   it.each([true, false])('pendant la halte, l’incubation acquise en route attend l’arrivée seulement par Étapes (%s)', (etapes) => {
     banc.recomposer(avecLesProfils(catalogueDuBanc({ 'voyage-etapes': etapes })));
     seedBattleRng(1);
-    const rhume = () => contractDisease('rhume-commun', { incubation: 1, duration: 5 })!;
+    const rhume = (incubation = 1) => contractDisease('rhume-commun', { incubation: enJours(incubation), duration: enJours(5) })!;
     const auDepart = hero({ id: 'ancien', diseases: [rhume()], items: [ration('ancien')] });
     const enRoute = hero({ id: 'nouveau', items: [ration('nouveau')] });
     // 60 km : le lendemain de la halte est encore en route.
@@ -650,9 +651,11 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
     drainCascade();
     expect(get().pendingRest).toBeTruthy();
 
-    set({ party: get().party.map((h) => h.id === enRoute.id ? { ...h, diseases: [rhume()] } : h) });
+    set({ party: get().party.map((h) => h.id === enRoute.id ? { ...h, diseases: [rhume(0.25)] } : h) });
     const phase = (id: string) => get().party.find((h) => h.id === id)?.diseases?.[0]?.phase;
     get().fenetreValider('repos');
+    // LDB 09 l.554
+    for (let i = 0; i < 6 && get().pendingCascade?.participants[0]?.kind === 'campement'; i++) avanceEtapeCascade(get);
     expect(phase(auDepart.id)).toBe('active');
     expect(phase(enRoute.id)).toBe(etapes ? 'incubation' : 'active');
     runToEnd();
@@ -2386,28 +2389,45 @@ describe('Embuscade à adversaire : une bande tirée des dangers de la route (#7
     get().partirEnVoyage('r1', 'pied', { cadence: 'commande' });
     for (let i = 0; i < 60 && get().pendingCascade; i++) avanceEtapeCascade(get, undefined, () => 'oui');
   };
-  const bande = () => { const then = get().travelRecap?.then; return then?.kind === 'ambush' ? then.bande : undefined; };
+  /** Les profils que le combat de l'embuscade oppose au groupe, un par ennemi. */
+  const ennemis = () => garanti(get().battle, 'r1', 'combat de l’embuscade').combatants.filter((c) => c.kind !== 'heros').map((c) => garanti(c.creatureId, c.id, 'profil de l’ennemi')).sort();
   const candidats = () => garanti(dangersDeLaRoute(get().worldMap!, { id: 'r1' }, get().catalogue), 'r1', 'dangers').candidats;
+  const candidat = (profil: string) => garanti(candidats().find((c) => c.profil === profil), profil, 'agresseur de la route');
 
   for (const rangee of ['Territoire hostile', 'Attaqués !'] as const) {
     it(`« ${rangee} » : la bande tient sous la valeur de la région, et le combat l’oppose au groupe`, () => {
       voyager(rangee, maladroits(4));
-      const tiree = garanti(bande(), rangee, 'bande tirée');
-      expect(tiree.length).toBeGreaterThan(0);
-      const valeur = tiree.reduce((s, b) => s + b.effectif * garanti(candidats().find((c) => c.profil === b.profil), b.profil, 'agresseur de la route').valeur, 0);
-      expect(valeur).toBeLessThanOrEqual(VALEUR);
       get().fenetreFermer('recitDeVoyage');
-      const ennemis = get().battle!.combatants.filter((c) => c.kind !== 'heros').map((c) => c.creatureId).sort();
-      expect(ennemis).toEqual(tiree.flatMap((b) => Array<string>(b.effectif).fill(b.profil)).sort());
+      expect(ennemis().length).toBeGreaterThan(0);
+      expect(ennemis().reduce((s, profil) => s + candidat(profil).valeur, 0)).toBeLessThanOrEqual(VALEUR);
       expect(get().scene?.id, 'une copie : la scène d’auteur reste vierge').not.toBe('plateau');
+      expect(get().cargoRaid, 'la cargaison du convoi est en jeu').toBe(true);
     });
   }
 
   it('la force du groupe ne change pas la bande', () => {
-    const tirage = (party: Combatant[]) => { voyager('Attaqués !', party); return bande(); };
+    const tirage = (party: Combatant[]) => { voyager('Attaqués !', party); get().fenetreFermer('recitDeVoyage'); return ennemis(); };
     const faible = tirage(maladroits(1));
-    expect(faible).toBeDefined();
     expect(tirage(maladroits(1, { characteristics: { ...hero().characteristics, 'capacite-de-combat': 90, force: 90, endurance: 90 }, xp: 20000 }))).toEqual(faible);
+  });
+
+  it('dés fixés : chaque membre de la bande attend son dé, et la face posée choisit son profil (#7589)', () => {
+    voyager('Attaqués !', maladroits(1));
+    setDesFixes(true);
+    try {
+      get().fenetreFermer('recitDeVoyage');
+      const enAttente = () => { const c = get().pendingCascade; return c?.participants[c.cursor]; };
+      expect(get().battle, 'le combat attend les dés').toBeNull();
+      const premier = garanti(enAttente(), 'r1', 'dé de la bande');
+      expect(premier.de?.spec).toEqual({ n: 1, sides: candidats().length });
+      const seulSuffit = candidats().map((c, i) => ({ valeur: c.valeur, face: i + 1 })).filter((c) => c.valeur >= VALEUR * 0.8 && c.face !== premier.de!.forcedRoll);
+      const { face } = garanti(seulSuffit[0], 'r1', 'agresseur qui tient la bande à lui seul');
+      const choisi = candidats()[face - 1];
+      avanceEtapeCascade(get, () => face);
+      for (let i = 0; i < 200 && enAttente()?.kind === 'naissance'; i++) avanceEtapeCascade(get);
+      expect(ennemis()).toContain(choisi.profil);
+      expect(new Set(ennemis().map((profil) => candidat(profil).peuple))).toEqual(new Set([choisi.peuple]));
+    } finally { resetDesFixes(); }
   });
 
   it('région sans valeur : l’embuscade reste sans objet, le jour continue', () => {

@@ -10,7 +10,7 @@ import { abscisseSurLeSegment, carreDeLaDistanceAuSegment, dansLeContour, seCoup
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { boiteDe, indexDeBoites, type BoiteDuPlan } from '../../geometry/indexDeBoites';
 import { altitudeDeLaScene } from './altitude';
-import { atelierDuMonde, decorsDuBati } from './bati/atelierDuMonde';
+import { atelierDuMonde } from './bati/atelierDuMonde';
 import { battantDePorte, distanceAuDebattement, vantauxDePorte } from './bati/charniere';
 import { combleHabitable, MARGE_SOUS_TOIT_M } from './bati/combleHabitable';
 import { coteDuPalier, type EscalierDuBati, HAUTEUR_RAMPE, longueurDeLaVis, sortieDe } from './bati/escaliersDuBati';
@@ -35,15 +35,8 @@ import { reperesDuReleve } from './reperesDuReleve';
 import { hauteurDe, heightAt, porteBatieOuverte, surfaceDAtterrissage, type Scene } from './scene';
 import { memoByRefDeps } from './sceneMemo';
 import { aUnCorpsSolide } from './sceneRules';
-import {
-  contourAuRez,
-  contoursDesDecors,
-  FROLEMENT_DE_LA_VIS_M,
-  type HorsDuTrajet,
-  obstaclesDesDecors,
-  passagesDuCorps,
-  toucheLeBati,
-} from './volume/partsDesCases';
+import { contourAuRez, FROLEMENT_DE_LA_VIS_M, toucheLeBati } from './volume/partsDesCases';
+import { contoursDesDecors, decorsDuBati, type HorsDuTrajet, obstaclesDesDecors, passagesDuCorps } from './volume/passagesDuCorps';
 
 type Point = { x: number; y: number };
 export type BatiDeLaScene = ReturnType<typeof atelierDuMonde>;

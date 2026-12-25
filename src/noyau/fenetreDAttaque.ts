@@ -255,6 +255,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const tasSansObjet = !pa.dansLeTas && tasALaConsole && !!raisonTas;
   // ADE II 02 l.720
   const objetSource = objetSourceDeLArme(attaquant, arme);
+  const atouts = atoutsAChoisir(attaquant, arme, cat);
   const corde = !res && tir && heros && !!objetSource && itemCapability(objetSource, 'ropeMode');
   // LDB 18 l.30 ; AA 07 l.59, l.61
   const retenir = !res && heros && peutRetenirSesCoups(arme, cat);
@@ -295,8 +296,8 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
           return { valeur: w.uid!, libelle: penalite ? t('attaque.armeSecondaire', { arme: w.label, penalite: montantAffiche(penalite) }) : w.label };
         }))
       : null,
-    choixDAtout: !res && !pa.weapon && arme.uid && arme.atoutOptionnel !== undefined
-      ? choix('atoutOptionnel', arme.atoutOptionnel, atoutsAChoisir(arme, cat).map(({ id, qualite, payant }) => ({
+    choixDAtout: !res && !pa.weapon && arme.uid && arme.atoutOptionnel !== undefined && atouts.length > 1
+      ? choix('atoutOptionnel', arme.atoutOptionnel, atouts.map(({ id, qualite, payant }) => ({
           valeur: id,
           libelle: !qualite ? t('attaque.sansAtoutPayant') : payant ? t('attaque.atoutPayant', { atout: qualityRefLabel(qualite, cat) }) : qualityRefLabel(qualite, cat),
         })))

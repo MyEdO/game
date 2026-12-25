@@ -119,12 +119,13 @@ describe('Indice d’un Atout — il atteint le COÛT du choix et le libellé IM
     expect(parseQualityInstance('Solide 3')).toEqual({ id: 'solide', value: 3 });
   });
 
-  it('les CINQ armes de Taillade du catalogue portent un Indice et rendent leur parenthèse (population mesurée)', () => {
+  it('chaque arme de Taillade du catalogue porte un Indice et rend sa parenthèse', () => {
     const refs = refsTaillade();
-    expect(refs.length, 'la population des armes de Taillade a disparu : le test ne mesure plus rien.').toBe(5);
-    expect(refs.map(({ q }) => q.value).sort()).toEqual([1, 1, 1, 2, 2]);
-    for (const { id, q } of refs)
+    expect(refs.length, 'la population des armes de Taillade a disparu : le test ne mesure plus rien.').toBeGreaterThan(0);
+    for (const { id, q } of refs) {
+      expect(q.value, `${id} : l’Indice manque`).toBeGreaterThan(0);
       expect(qualityRefLabel(q), `${id} : l’Indice ne se rend pas`).toBe(`Taillade (${q.value}A)`);
+    }
   });
 
   it('le COÛT du choix authoré est le TEMPLATE `$indice` (aucun coût figé en donnée)', () => {

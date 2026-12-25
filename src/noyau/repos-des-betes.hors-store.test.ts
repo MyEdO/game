@@ -8,6 +8,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { betesHorsRencontre } from './monde/combatants';
+import { lesDesA } from './battleRng.testkit';
 import { sleepParty, buildNightCascade } from './restFlow';
 import { runCascadeImmediate } from './cascade';
 import { createHero } from '../engine/character';
@@ -68,13 +69,13 @@ describe('repos des bêtes possédées (#4804, LDB 18 l.296)', () => {
   });
 
   it.each([
-    ['laissée au lieu', { location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } } }],
-    ['détruite', { destroyed: true }],
-  ] as const)('une bête %s ne se repose pas avec le groupe', (_cas, extra) => {
+    ['laissée au lieu, dort là-bas à l’aube, pas avec le groupe (LDB 18 l.296)', { location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } }, convalescente: 'rangee-de-test' }, 2],
+    ['détruite, ne se repose nulle part', { destroyed: true }, 0],
+  ] as const)('une bête %s', (_cas, extra, nuits) => {
     const h = heros();
     const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [mule(h.id, extra as Partial<Possession & { nature: 'bete' }>)] } });
-    expect(recuperationsDeLaMule(banc, 2)).toBe(0);
-    expect(blessuresDe(banc.getState().possessions, 99)).toBe(1);
+    lesDesA(5, 1, () => { expect(recuperationsDeLaMule(banc, 2)).toBe(nuits); });
+    expect(blessuresDe(banc.getState().possessions, 99) > 1).toBe(nuits > 0);
   });
 });
 
@@ -115,8 +116,8 @@ describe('la bête qui passe la nuit là où est le groupe (#6144, LDB 18 l.296)
     expect(recupere({ kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } }, { lieu: lieuDeTest('ubersreik') })).toBe(1);
   });
 
-  it('à bord d’un hôte laissé ailleurs, elle ne se repose pas avec le groupe', () => {
-    expect(recupere({ kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } })).toBe(0);
+  it('à bord d’un hôte laissé ailleurs, elle dort là-bas à l’aube, une seule fois (#7726)', () => {
+    expect(recupere({ kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } })).toBe(1);
   });
 });
 

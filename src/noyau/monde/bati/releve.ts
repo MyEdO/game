@@ -24,11 +24,13 @@ export const ecrireLeReleve = (morceau: MorceauDeBati): string => JSON.stringify
   return Number.isFinite(v) ? Math.round(v * FINESSE) / FINESSE : infini(v);
 });
 
-/** L'empreinte de ce dont dépend le bâti de `scene`. */
+/** Les parts d'un mètre que compte une empreinte : deux moteurs JavaScript ne rendent pas le même dernier bit d'un cosinus. */
+const GRAIN = 1e8;
+/** L'empreinte de ce dont dépend le bâti de `scene`, la même pour qui le relève et pour qui le lit. */
 export const empreinteDuBati = (scene: Scene, decors: DecorsDuBati): number => hash32(JSON.stringify([
   scene.emprises, scene.batiments, scene.quais, scene.pontons, scene.fleuve, scene.courbesDeNiveau, scene.terrasses, scene.montees,
   scene.origineDuReleve, scene.metresPerTile, decors,
-]));
+], (_, v: unknown) => (typeof v === 'number' ? Math.round(v * GRAIN) / GRAIN : v)));
 
 /** Le bâti que porte le relevé `servi`, sans un lot. */
 export const lireLeReleve = (servi: ReleveServi): BatiDUnMorceau =>

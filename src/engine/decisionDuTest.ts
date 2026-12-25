@@ -15,6 +15,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { JetDecidable } from '../data/schemas/grammaire/mecanique';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from './catalogueDu';
+import { isWeatherWarded, voletDuContexte } from './exposure';
 import { peutLancerLeTest } from './structures';
 import { dosageDe, dosesALaTaille } from './size';
 import { garanti } from '../lib/garanti';
@@ -97,8 +98,9 @@ export function resoudreFlowTest(ft: TestAResoudre, ctx: ContexteDuTest): Decisi
   const parLigne = !ligne ? declaree : 'crans' in ligne ? easeDifficulty(declaree, ligne.crans) : ligne.difficulty;
   const dynamique = doses > 1 ? easeDifficulty(parLigne, 1 - doses) : parLigne;
   const allegePar = causeDAllegement(ft, ctx, cat);
+  const volet = voletDuContexte(ft.contexte);
   return {
-    joue: doses >= 1 && (ft.gate == null || evalCondition(ft.gate, ctx.cc, cat)) && groupesOuvrent(ft, ctx.sujet, cat) && (!ctx.sujet || (peutLancerLeTest(ctx.sujet, ft) && !testInterdit(ctx.sujet, ft.skill, cat))),
+    joue: doses >= 1 && !(ctx.sujet && volet && isWeatherWarded(ctx.sujet, volet, cat)) && (ft.gate == null || evalCondition(ft.gate, ctx.cc, cat)) && groupesOuvrent(ft, ctx.sujet, cat) && (!ctx.sujet || (peutLancerLeTest(ctx.sujet, ft) && !testInterdit(ctx.sujet, ft.skill, cat))),
     difficulty: allegePar ? easeDifficulty(dynamique, ft.easierIf?.steps ?? 1) : dynamique,
     declaree,
     ...(allegePar ? { allegePar } : {}),

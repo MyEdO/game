@@ -23,6 +23,9 @@ import {
   flowDUsage,
   dureeDeLUsage,
   bakeConsumableFlow,
+  cleDeDose,
+  compterLUsage,
+  epuiserUneDose,
   pouvoirDeLObjet,
   compterLaDose,
   prendreLaDose,
@@ -31,6 +34,7 @@ import {
   usageDeLObjet,
   type OpChargee,
   type UsageVise,
+  usagePermanent,
 } from '../engine/consumables';
 import type { OpPassive } from '../engine/ops';
 import { decharger } from '../engine/recharge';
@@ -39,7 +43,8 @@ import { entiteDAction } from './combatLog';
 import { catalogueDu } from '../engine/catalogueDu';
 import { testDeSoinDe } from '../engine/healing';
 import type { RachatPorte } from '../engine/rachat';
-import { retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { ficheDObjetPorte, retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import type { TrappingData } from '../data/schemas/trappings.types';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { executerFlow, spellEffectOps, type ArretDeFlow, type Flow as FlowDuMoteur } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -116,7 +121,7 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
       const ft = { ...withDerivedStake(node.test, source), noSupport: true };
       // Modale RESTREINTE au buveur. Elle tient la main : le reste de la pile est sa suite ; impossible (mort) ou
       // résolue aussitôt → continuation directe.
-      if (!ouvrirEtConfier(get, set, () => openSkillTest(get, set, ft, cc, node.reussite, node.echec, { actorId: hero.id }), after, label, porteur, issue)) {
+      if (!ouvrirEtConfier(get, set, () => openSkillTest(get, set, ft, cc, node.reussite, node.echec, { actorId: hero.id, porteur }), after, label, porteur, issue)) {
         jouerFlowEntier(runFlow(get, set, after, label, porteur, issue));
       }
       return fini;
@@ -133,12 +138,23 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
   });
 }
 
-/** Consigne sur `hero` la dose de `item` qu'il prend dans son usage `vise`, quand cet usage en porte une. LDB 72 l.22-30 ;
- *  MSRC 04 l.148, l.171, l.241 */
+/** Consigne sur `hero` la dose de `item` qu'il prend dans son usage `vise`, quand cet usage en porte une, et compte l'usage
+ *  par défaut d'un objet aux effets un jour permanents. LDB 72 l.22-30 ; MSRC 04 l.148, l.171, l.241 ; TOS 21 l.23 */
 export function consignerLaDose(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, vise?: UsageVise): void {
   const dose = doseDe(s, item, vise);
   if (dose) prendreLaDose(hero, dose.cle, dose.periode, dose.jour);
   else if (item.trappingId && usageDeLObjet(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s)), catalogueDu(s), vise)?.usage.dose === 'comptee') compterLaDose(hero, item.trappingId);
+  const compte = usageCompteDe(s, item, vise);
+  if (compte) compterLUsage(hero, compte.cle, compte.fiche);
+}
+
+/** La clé et la fiche de l'usage par défaut de `item`, seul compté vers des effets permanents ; `undefined` d'un autre usage. TOS 21 l.23 */
+function usageCompteDe(s: EtatDeConsommation, item: ItemInstance, vise: UsageVise | undefined): { cle: string; fiche: TrappingData } | undefined {
+  const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
+  const fiche = ficheDObjetPorte(item, resoudre);
+  const { trappingId } = item;
+  if (!fiche?.permanentAuNiemeUsage || trappingId === undefined || usageDeLObjet(item, resoudre, catalogueDu(s), vise)?.usage.preparation) return undefined;
+  return { cle: cleDeDose({ ...item, trappingId }), fiche };
 }
 
 /** Prend à `porteur` le point de Chance d'un usage capricieux (`usageCapricieux`), une fois l'usage joué. DPG 33 l.60 */
@@ -153,8 +169,9 @@ export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemIns
   const s = get();
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
   const perdu: Applique = [];
-  if (usageConsommeLObjet(item, resoudre, catalogueDu(s))) {
-    retirerLesUnites(hero, { [item.uid]: usageBrutDe(item, catalogueDu(s), vise)?.unites ?? unitesDeLObjet(item) }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
+  if (usageConsommeLObjet(item, resoudre, catalogueDu(s)) && epuiserUneDose(item, resoudre)) {
+    const unites = ficheDObjetPorte(item, resoudre)?.doses ? 1 : usageBrutDe(item, catalogueDu(s), vise)?.unites ?? unitesDeLObjet(item);
+    retirerLesUnites(hero, { [item.uid]: unites }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
   }
   const pouvoir = pouvoirDeLObjet(item, resoudre, catalogueDu(s));
   const capricieux = !!pouvoir && usageCapricieux(item, pouvoir, s.gameTime);
@@ -190,7 +207,8 @@ export function runConsumable(
   // DPG 21 l.127
   if (estUnVerre(spellEffectOps(flow))) for (const l of fireBoisson(get, hero)) get().ecrireAuJournal(l);
   const vu = usageDeLObjet(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue, vise);
-  const duree = dureeDeLUsage(vu?.usage ?? item);
+  const compte = usageCompteDe(get(), item, vise);
+  const duree = compte && usagePermanent(hero, compte.cle, compte.fiche) ? undefined : dureeDeLUsage(vu?.usage ?? item);
   const source = sourceDeLUsage(item, vise, get().catalogue);
   const lie = lierLaSuite(get, set, {
     verbe: 'jouerLUsage', heroId: hero.id, flow, ...(duree === undefined ? {} : { duree: { tire: DUREE_DE_L_USAGE, de: duree } }), label: item.label,

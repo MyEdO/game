@@ -18,7 +18,7 @@ import { emitCombatEvent } from '../combatEvents';
 import { ev, prolonger } from '../combatLog';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { aurasDuCombat, objetsPoses } from '../monde/auras';
-import { inBattleId, porteurOuQuIlSoit } from '../monde/combatants';
+import { inBattleId, porteurParId } from '../monde/combatants';
 import type { Pt } from '../monde/path';
 import { applyTriggeredEffects, effetsDuPassif } from '../triggeredEffects';
 
@@ -64,7 +64,7 @@ export function signalDUnRodeur(rodeurs: readonly Combatant[], cat: Catalogue): 
 /** L'alerte atteint chaque graveur vivant de ses runes, où qu'il soit : une entrée du journal à son nom. DPG 34 l.271 */
 export function prevenirLesGraveurs(get: Get, { objet, phrase, graveurs }: Alerte): void {
   for (const id of graveurs) {
-    const graveur = porteurOuQuIlSoit(get(), id);
+    const graveur = porteurParId(get(), id);
     if (graveur && !graveur.dead) get().ecrireAuJournal(entreeDeSansObjet(nomDe(graveur), { motif: 'graveurPrevenu', objet, ...(phrase === undefined ? {} : { phrase }) }), id);
   }
 }

@@ -16,7 +16,8 @@ import { t } from '../i18n';
 import { conditionCtxDe } from './bourseFlow';
 import { pushStep, type TableStepDef } from './cascade';
 import { cloreLaReprise, recompterLeCoupDevie, reprendreLeCritiqueSuspendu, suspendreLeCritique, type CoupDevie } from './combatFlow';
-import { cloturer, comptePorteursDeSuite, MAIN_RENDUE, revealPurpose } from './combatEffects';
+import { cloturer, MAIN_RENDUE, revealPurpose } from './combatEffects';
+import { diviseurDeReparation } from '../engine/repair';
 import { touchActors } from './combatOrParty';
 import type { IdDObjet } from './designations';
 import type { Jeu } from './etat';
@@ -61,7 +62,7 @@ export function refusDeReparerLeMecanisme(s: EtatDuMecanisme, uid: string): Rais
   if ('refus' in porte) return porte.refus;
   if (!refusDuMecanisme(porte.item, cat)) return mecanismeLibre(porte.item, cat);
   const { metier, difficulte, ...acces } = deblocageDe(porte.item, cat);
-  if (!candidatsDuTest({ membres: s.party }, { skill: metier }, { difficulty: difficulte }, cat)) return refusPersonneNePeutTenter({ skill: metier });
+  if (!candidatsDuTest({ membres: s.party }, { skill: metier }, { difficulty: difficulte, contexte: 'reparation' }, cat)) return refusPersonneNePeutTenter({ skill: metier });
   return refusDAcces(acces, conditionCtxDe(s));
 }
 
@@ -99,12 +100,10 @@ export function creerActionsDuMecanisme(get: Get, set: Set) {
       const cat = s.catalogue;
       const { item } = garanti(objetPorte(s, uid), uid, 'pièce bloquée');
       const { metier, difficulte } = deblocageDe(item, cat);
-      const avant = comptePorteursDeSuite(s);
       openPartyTest(get, set, {
-        skill: metier, actionLabel: t('mecanisme.titre', { objet: itemLabel(item, cat) }), difficulty: difficulte,
+        skill: metier, actionLabel: t('mecanisme.titre', { objet: itemLabel(item, cat) }), difficulty: difficulte, contexte: 'reparation',
         stake: stakeRef('flux', 'deblocage-du-mecanisme', undefined, cat),
       }, 'deblocageDuMecanisme', { itemUid: uid, differeLaSuite: true });
-      cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: MINUTES_PAR_TEST }]);
     },
     forcerLeMecanisme: (uid: IdDObjet) => {
       const s = get();
@@ -149,10 +148,11 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique, dejaDites: true };
     },
-    /** ADE3 27 l.28 */
+    /** L'heure de travail, à l'allure de l'artisan, passe quel que soit le résultat. ADE3 27 l.28 ; CRB 021 l.688 */
     deblocageDuMecanisme: (get, set, step, hero) => {
       const uid = String(step.meta?.itemUid);
       const porte = objetPorte(get(), uid);
+      if (hero) cloturer(get, set, MAIN_RENDUE, [{ verbe: 'avancerHorloge', minutes: MINUTES_PAR_TEST / diviseurDeReparation(hero, step.teste?.skill, get().catalogue) }]);
       if (!step.result?.success || !hero || !porte) return;
       ecrireLaPiece(get, set, porte.porteurId, uid, (it) => { delete it.mecanismeBloque; });
       return { applique: [entreeDeFait(hero, faitDObjet(hero, objetTenu(porte.item), 'debloquee'))] };
