@@ -686,6 +686,8 @@ function texteDuTour(f: FaitDuTour): string {
       return f.heros ? t('tour.journal.postePrisPar', { ...ou, heros: f.heros.nom }) : t('tour.journal.postePris', ou);
     }
     case 'releve': return t('tour.journal.releve', { lieu: f.lieu.nom, n: f.hommes });
+    case 'aguerris': return t('tour.journal.aguerris', { compagnie: f.compagnie.nom, n: f.hommes });
+    case 'recrues-formees': return t('tour.journal.recruesFormees', { lieu: f.lieu.nom, poste: t(`tour.poste.${f.poste}`) });
     case 'travail-fini': return t('tour.journal.travailFini', { lieu: f.lieu.nom, travail: f.travail.nom });
     case 'affaire-tranchee': return t(`tour.journal.affaireTranchee.${f.par}`, { lieu: f.lieu.nom, affaire: f.affaire.nom, issue: f.issue.nom });
     case 'siege-de-ville': return t(f.elu ? 'tour.journal.siegeGagne' : 'tour.journal.siegePerdu', { lieu: f.lieu.nom, heros: f.heros.nom, siege: f.siege.nom });
@@ -694,6 +696,11 @@ function texteDuTour(f: FaitDuTour): string {
     case 'troupe-partie':
       return f.refuge ? t('tour.journal.troupePartieA', { compagnie: f.compagnie.nom, n: f.hommes, refuge: f.refuge.nom })
         : t('tour.journal.troupePartie', { compagnie: f.compagnie.nom, n: f.hommes });
+    case 'prisonniers': {
+      const sujet = { lieu: f.lieu.nom, qui: f.nom ?? t('tour.journal.prisonniers.hommes', { n: f.hommes }) };
+      if (f.montant !== undefined && (f.sort === 'rancon' || f.sort === 'rachetes')) return t(`tour.journal.prisonniers.${f.sort}`, { ...sujet, montant: formatMoney(fromBrass(f.montant)) });
+      return t(`tour.journal.prisonniers.${f.sort}`, sujet);
+    }
     case 'rapport': return t('tour.journal.rapport', { lieu: f.lieu.nom, compagnie: f.compagnie.nom });
     case 'bras-de-fer': {
       const sujet = { lieu: f.lieu.nom, camp: noms(f.camps[0]), nt: nt(f.camps[0]), adverse: noms(f.camps[1]), dr: f.dr[0], drAdverse: f.dr[1] };

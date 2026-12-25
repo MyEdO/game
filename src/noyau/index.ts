@@ -443,7 +443,6 @@ export type {
   LigneDeSource,
   Main,
   ModLine,
-  Trauma,
 } from '../engine/types';
 export {
   attackTestOf,
@@ -927,6 +926,7 @@ export { domainesEnVue } from './domainesEnVue';
 export { tientSonPoste, type EmploiEnArmes } from './gardeEnVue';
 export { villeEnVue } from './villeEnVue';
 export { lieuTenuEnVue } from './lieuTenuEnVue';
+export { captifsEnVue } from './captifsEnVue';
 export {
   forcesAPreparer,
   interludeEnVue,

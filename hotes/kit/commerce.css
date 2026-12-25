@@ -93,11 +93,11 @@
   #scene-du-commerce .hote.enseigne:has(.nom-propre>.etiquette)>.fond{padding-bottom:4px}
 }
 
-/* à cinq voies ou plus, chacune tient sur une ligne : la page les montre toutes */
+/* des voies trop nombreuses tiennent chacune sur une ligne : la page les montre toutes */
 @media (min-width:900px){
-  .commerce .voies:has(>:nth-child(5)){gap:0}
-  .commerce .voies:has(>:nth-child(5)) .ligne-de-liste.a-precision{height:27px;min-height:0}
-  .commerce .voies:has(>:nth-child(5)) .ligne-de-liste.a-precision>.n{flex-direction:row;align-items:baseline;gap:8px}
+  .commerce .voies.serrees{gap:0}
+  .commerce .voies.serrees .ligne-de-liste.a-precision{height:27px;min-height:0}
+  .commerce .voies.serrees .ligne-de-liste.a-precision>.n{flex-direction:row;align-items:baseline;gap:8px}
 }
 
 /* sur une colonne, la scène puis la page s'empilent, chacune à sa hauteur */

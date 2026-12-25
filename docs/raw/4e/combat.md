@@ -7674,6 +7674,14 @@ Le siège de Diesdorf (*L'Empire en Ruine — Compagnon*) fait décider un conse
 | Réfugiés | 40 de plus par jour | font tout ce qui est nécessaire |
 | Citoyens | 600 | à bien superviser ; querelleurs s'ils croient que d'autres ne font pas leur part |
 
+**L'encadrement des troupes** [EERC 128 l.11-25] :
+
+- Les 180 cadets du collège vont par compagnies de 60 sous un major, et par unités de 20 sous un capitaine, avec deux sergents, un caporal et 10 officiers de rang junior [EERC 128 l.11].
+- Les gardes du collège obéissent au commandant de la garde ; ceux des portes et de la muraille, au commandant du Guet [EERC 128 l.13-15].
+- La milice s'entraîne quatre jours par an, et n'a d'équipement en bon état que pour 40 hommes [EERC 128 l.25].
+
+> « Ces unités sont soutenues par deux sergents et un caporal accompagné de 10 officiers de rang junior. » — `EERC 128 l.11`
+
 **Les travaux** se comptent en travailleurs-jours :
 
 | Travail | Travailleurs-jours | Ce qu'il en coûte | Points de Victoire |
@@ -7700,6 +7708,7 @@ Le siège de Diesdorf (*L'Empire en Ruine — Compagnon*) fait décider un conse
 - `EERC 104 l.5-9, l.23-27` — la milice qui refuse, le barrage et les douves.
 - `EERC 108 l.5-39` — l'humeur des habitants, l'indemnisation, le confinement.
 - `EERC 109 l.13-64` — les Points de Victoire des deux camps et le résultat du siège.
+- `EERC 128 l.9-27` — les troupes mobilisées et leur encadrement.
 
 **Voir aussi** : ADE II, combat de masse (Puissance de Bataille, structures de siège).
 

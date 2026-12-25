@@ -1,6 +1,6 @@
 """Les boutiques (#7260) : un GLB par décor de `MATERIAUX`, bâti dans l'enveloppe convexe des primitives de sa recette
 (`gabarit.py`), dont il lit les cotes (`geometrie.pave`, `geometrie.rond`) et où `Gabarit.rentrer` ramène le sommet qui en
-sortirait. Chaque matériau est un nœud à son nom, les braises à celui de ce qui luit."""
+sortirait. Chaque matériau est un nœud à son nom."""
 import math
 
 from mathutils import Vector
@@ -35,7 +35,7 @@ def alambic(D, G, pieces, a):
     bas = f - HAUT * (long / 2)
     tournee(pieces["brique"], bas, bas + HAUT * long, X, Y, r, A["fourneau_profil"], 18, "brique")
     gueule = Vector((f.x, f.y, f.z)) + FRONT * (r * 0.9)
-    decoupee(pieces["emet"], [gueule + X * (0.07 * math.cos(math.pi * i / 8)) + HAUT * (0.075 * math.sin(math.pi * i / 8) - 0.03) for i in range(9)], Y, (-0.022, 0.0), 0.003, "braise")
+    decoupee(pieces["braise"], [gueule + X * (0.07 * math.cos(math.pi * i / 8)) + HAUT * (0.075 * math.sin(math.pi * i / 8) - 0.03) for i in range(9)], Y, (-0.022, 0.0), 0.003, "braise")
     c1, r1, l1 = rond(P[A["cucurbite"]])
     tournee(cuivre, c1 - HAUT * (l1 / 2), c1 + HAUT * (l1 / 2), X, Y, r1, A["cucurbite_profil"], 20, "cuivre")
     c2, r2, l2 = rond(P[A["chapiteau"]])
@@ -215,7 +215,7 @@ BATIR = {"poteau-de-halle": poteau, "alambic": alambic, "etagere-a-fioles": fiol
 
 
 def construire(D, id_):
-    return geometrie.par_noeuds(D, id_, geometrie.par_materiau(D["MATERIAUX"][id_], "braise"), BATIR[id_])
+    return geometrie.par_noeuds(D, id_, geometrie.par_materiau(D["MATERIAUX"][id_]), BATIR[id_])
 
 
 def elements(D):

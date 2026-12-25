@@ -300,6 +300,10 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
     mensonge: { skill: 'charme', difficulty: 'intermediaire', ref: 'CRB 028 l.38 ; LDB 12 l.166' },
   },
   'parler-en-public': { conseil: { skill: 'charme', difficulty: 'accessible', ref: 'LDB 09 l.91-93 ; EERC 100 l.63' } },
+  'prisonniers-de-guerre': {
+    enroler: { skill: 'commandement', difficulty: 'intermediaire', ref: 'LDB 09 l.124 ; LDB 12 l.166 (maison)' },
+    refuser: { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 09 l.124 ; LDB 12 l.166 (maison)' },
+  },
   'chasse-a-l-homme': {
     sommer: { skill: 'intimidation', difficulty: 'tresDifficile', ref: 'DSLF 104 l.19' },
     'sommer-sous-termes-favorables': { skill: 'intimidation', difficulty: 'intermediaire', ref: 'DSLF 104 l.19' },

@@ -79,6 +79,7 @@ import { creerActionsDuTourDeCampagne } from './tourDeCampagne';
 import { creerActionsDeLaGarde } from './garde';
 import { creerActionsDesChefsDePoste } from './chefsDePoste';
 import { creerActionsDuConseil } from './siegerEnVille';
+import { creerActionsDesCaptifs } from './sortDesCaptifs';
 import { creerActionsDeLaSolde } from './soldeDesTroupes';
 import { creerActionsDeLHumeur } from './humeurDesLieux';
 import { creerActionsDesSites } from './sites';
@@ -155,13 +156,13 @@ import type { sequenceCumulsDeLaManche } from './sequenceCore';
 /** Les actions du lexique des verbes (#3371 §3.1) : un verbe manuscrit se nomme `<action>` ou `<action><Complément>`, ou
  *  à la forme pronominale (`seRelever`). */
 type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'affronter' | 'aider' | 'annuler' | 'approvisionner'
-  | 'armer' | 'asperger' | 'avancer' | 'avitailler' | 'basculer' | 'briguer' | 'calmer' | 'carener' | 'ceder' | 'changer' | 'chanter' | 'chercher'
-  | 'cliquer' | 'commander' | 'creer' | 'debarquer' | 'declarer' | 'depenser' | 'deplacer' | 'deposer' | 'desarmer' | 'designer'
-  | 'diriger' | 'dissiper' | 'donner' | 'ecrire' | 'effacer' | 'embarquer' | 'encourager' | 'engager' | 'entrainer' | 'entrer' | 'epingler' | 'equiper'
+  | 'armer' | 'asperger' | 'avancer' | 'avitailler' | 'basculer' | 'briguer' | 'calmer' | 'carener' | 'ceder' | 'changer' | 'chanter' | 'chercher' | 'cliquer'
+  | 'commander' | 'creer' | 'debarquer' | 'decider' | 'declarer' | 'depenser' | 'deplacer' | 'deposer' | 'desarmer' | 'designer' | 'diriger' | 'dissiper' | 'donner'
+  | 'echanger' | 'ecrire' | 'effacer' | 'embarquer' | 'encourager' | 'engager' | 'entrainer' | 'entrer' | 'epingler' | 'equiper'
   | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'forcer' | 'fouiller' | 'franchir' | 'gagner' | 'garnir'
   | 'incanter' | 'indemniser' | 'installer' | 'intimider' | 'jouer' | 'juger' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'liberer' | 'manoeuvrer' | 'marchander' | 'marquer'
   | 'mener' | 'mettre' | 'monter' | 'nourrir' | 'ordonner' | 'ouvrir' | 'parler' | 'partir' | 'peser' | 'pivoter' | 'poser' | 'pousser'
-  | 'prendre' | 'proposer' | 'quitter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
+  | 'prendre' | 'proposer' | 'quitter' | 'racheter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
   | 'rejoindre' | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renforcer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
   | 'resoudre' | 'restaurer' | 'retirer' | 'rompre' | 'servir' | 'solder' | 'suivre' | 'supprimer' | 'tenter' | 'terminer' | 'tirer'
   | 'transmettre' | 'utiliser' | 'verser' | 'voter';
@@ -617,6 +618,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'enjamber'
   | 'ennemi'
   | 'ennemis'
+  | 'enrolement'
   | 'ensanglantee'
   | 'entier'
   | 'entite'
@@ -1124,6 +1126,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'ralentir'
   | 'rallier'
   | 'ramassage'
+  | 'rancon'
   | 'rang'
   | 'rangee'
   | 'rangees'
@@ -1672,6 +1675,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDeLaGarde(get, set),
     ...creerActionsDesChefsDePoste(get, set),
     ...creerActionsDuConseil(get, set),
+    ...creerActionsDesCaptifs(get, set),
     ...creerActionsDeLaSolde(get, set),
     ...creerActionsDeLHumeur(get, set),
     ...creerActionsDesSites(get, set),

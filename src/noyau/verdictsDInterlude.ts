@@ -4,6 +4,8 @@
  * Le geste applique le verdict en tête (`refuseSi`) ; l'écran le lit sans le recalculer.
  */
 import {
+  compagnieParId,
+  membresDebout,
   placeDuHeros,
   positionDuGroupe,
   estDetenu,
@@ -788,9 +790,13 @@ export function tarifDeLEvasion(s: Pick<Jeu, 'detenus'>, heroId: string, def: Ac
 }
 
 /** Ceux qui peuvent jeter ou soutenir l'évasion `def` du détenu `heroId`, chacun une Activité à y donner : lui, et ceux du
- *  groupe engagé debout au lieu de sa geôle. DSLF 095 l.5 */
+ *  groupe engagé debout au lieu de sa geôle ; hors d'un interlude, lui, s'il tient debout, et les membres debout de sa compagnie à ce lieu. DSLF 095 l.5 */
 export function evadeursPossibles(s: EtatDInterlude, heroId: string, def: ActivityDef): Combatant[] {
   const detenu = s.detenus.find((d) => d.heros.id === heroId);
+  if (detenu && !s.interlude) {
+    const auLieu = compagnieParId(s, detenu.compagnie)?.position?.lieu === detenu.lieu.lieu;
+    return [...(isOutOfAction(detenu.heros, catalogueDu(s)) ? [] : [detenu.heros]), ...(auLieu ? membresDebout(s, detenu.compagnie) : [])];
+  }
   const surPlace = detenu && positionDuGroupe(s)?.lieu === detenu.lieu.lieu ? s.party.filter((h) => !h.dead && s.interlude?.perHero[h.id]) : [];
   return [...(detenu ? [detenu.heros] : []), ...surPlace].filter((h) => refusDActivite(s, h.id, def.id, coutDeLActivite(s, h.id, def)) === null);
 }

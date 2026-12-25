@@ -149,12 +149,15 @@ export function leveeAuPlafond(s: Jeu, faction: Id<'faction'>): boolean {
 export const membresARefaire = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
   effectifDeLaCompagnie(s, id).filter((h) => !h.dead && isOutOfAction(h, catalogueDu(s)) && refusDeRecuperation(h, catalogueDu(s)) === 'prive');
 
+/** La compagnie `id` a-t-elle un des siens prisonnier de guerre : elle l'attend. PUR. MyEdO/game#7707 */
+export const aDesCaptifs = (s: Pick<Jeu, 'detenus'>, id: IdDeCompagnie): boolean => s.detenus.some((d) => d.captif !== undefined && d.compagnie === id && !d.heros.dead);
+
 /** La compagnie `id` est-elle vidée par la mort : des membres (`effectifDeLaCompagnie`), tous morts, et nul détenu vivant qui
- *  lui reviendra au terme de sa détention ou son amende payée ; une compagnie vide qui vient de naître ne l'est pas. Lu par le recrutement du pilote et la dissolution du tour. MyEdO/game#5959 */
+ *  lui reviendra au terme de sa détention ou son amende payée, ni prisonnier de guerre ; une compagnie vide qui vient de naître ne l'est pas. Lu par le recrutement du pilote et la dissolution du tour. MyEdO/game#5959 */
 export function videeParLaMort(s: EtatDesCompagnies & Pick<Jeu, 'detenus'>, id: IdDeCompagnie): boolean {
   const membres = effectifDeLaCompagnie(s, id);
   return membres.length > 0 && membres.every((h) => h.dead)
-    && !s.detenus.some((d) => d.compagnie === id && !d.heros.dead && (d.terme !== undefined || d.amende !== undefined));
+    && !s.detenus.some((d) => d.compagnie === id && !d.heros.dead && (d.terme !== undefined || d.amende !== undefined || d.captif !== undefined));
 }
 
 /** MyEdO/game#5302 */
@@ -194,12 +197,12 @@ export const equipesDe = (s: Pick<Jeu, 'compagnies'>, ref: RefDeLieu): Compagnie
 export const enEquipe = (s: Pick<Jeu, 'compagnies'>, ref: RefDeLieu, poste: string): number =>
   equipesDe(s, ref).filter((c) => c.pilotage?.equipe?.poste === poste).reduce((n, c) => n + c.reserve.filter((m) => !m.heros.dead).length, 0);
 
-/** Le nombre d'hommes du poste `poste` du repaire `ref` qu'une geôle rendra à leur équipe : un terme ou une amende les en
- *  sort (`Detenu`). PUR. DSLF 090 */
+/** Le nombre d'hommes du poste `poste` du repaire `ref` qu'une geôle rendra à leur équipe : un terme, une amende ou
+ *  la fin de la guerre les en sort (`Detenu`). PUR. DSLF 090 */
 export const enGeole = (s: Pick<Jeu, 'compagnies' | 'detenus'>, ref: RefDeLieu, poste: string): number =>
-  s.detenus.filter(({ heros, compagnie, terme, amende }) => {
+  s.detenus.filter(({ heros, compagnie, terme, amende, captif }) => {
     const equipe = compagnieParId(s, compagnie)?.pilotage?.equipe;
-    return equipe?.poste === poste && cleDuNoeud(equipe) === cleDuNoeud(ref) && !heros.dead && (terme !== undefined || amende !== undefined);
+    return equipe?.poste === poste && cleDuNoeud(equipe) === cleDuNoeud(ref) && !heros.dead && (terme !== undefined || amende !== undefined || captif !== undefined);
   }).length;
 
 /** Les compagnies de `compagnies`, la réserve de `id` passée par `changer`. */

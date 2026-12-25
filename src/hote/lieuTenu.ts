@@ -29,7 +29,7 @@ export const quitteLeLieuTenu = (jeu: object): boolean => 'type' in jeu && jeu.t
 const nombre = (n: number) => n.toLocaleString('fr');
 const compte = (cle: 'hommes' | 'jours' | 'compte' | 'aFaire', n: number) => t(`ecran.lieuTenu.${cle}`, { n: nombre(n), s: pluriel(n) });
 /** Le nom d'une faction en tête d'une fiche, sans son article. */
-const sansArticle = (nom: string) => enTete(nom.replace(/^(?:L['’]|Les? |La )/u, ''));
+export const sansArticle = (nom: string) => enTete(nom.replace(/^(?:L['’]|Les? |La )/u, ''));
 
 /** Les hommes du poste `p` dans la scène ; `ecart` : ceux qui iraient aux travaux. */
 function postee(p: Poste, ecart = 0): Entite {
