@@ -447963,16 +447963,7 @@
        "h": 1.388,
        "graine": 791125
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       1
-      ],
-      "baie": [
-       0,
-       2
-      ]
-     }
+     ]
     },
     {
      "id": "fontainiers-n-bas",
@@ -451518,17 +451509,7 @@
        "h": 0.978,
        "graine": 203707
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       1,
-       2,
-       3
-      ],
-      "baie": [
-       0
-      ]
-     }
+     ]
     }
    ],
    "decors": []
@@ -632398,13 +632379,7 @@
        "h": 1.327,
        "graine": 405997
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       3
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "libraires-e",
