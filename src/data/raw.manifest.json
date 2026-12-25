@@ -322,14 +322,14 @@
     "type": "raw.manifest",
     "label": "Forger une rune (Crafting Runes)",
     "ticket": "#7464",
-    "bloque": "L’Activité `graver-une-rune` se joue. L’atelier y est le sien ou celui, bâti, de la ville : ni mentor ni échange d’une Faveur mineure contre un atelier (DPG 33 l.7) n’existent au jeu. Un engin (forme `rune-d-ingenierie`) possédé (`Possession.exemplaire`) ne s’offre pas encore à la gravure (#7788)."
+    "bloque": "Non joués : graver dans la forge de son mentor, et obtenir l’atelier d’un pair contre une Faveur mineure (DPG 33 l.7)."
   },
   {
     "id": "4e/runes-naines#carriere-de-maitre-des-runes-runesmith",
     "type": "raw.manifest",
     "label": "Carrière de maître des runes (Runesmith)",
     "ticket": "#7464",
-    "bloque": "La Carrière se choisit sans se tirer : sa ligne (DPG 19 l.118) appartient au tableau nain par karak (l.109-174), dont les autres Carrières neuves manquent. Son appartenance à un clan de maîtres des runes (DPG 10 l.15) n’est pas demandée. Ses Possessions runiques (l.759, l.763, l.769) attendent une dotation d’Objet runique."
+    "bloque": "Non demandée : l’appartenance à un clan de maîtres des runes (DPG 10 l.15)."
   },
   {
     "id": "4e/runes-naines#maitres-des-runes-propriete-des-objets-et-runes-temporaires",
@@ -352,24 +352,11 @@
     "bloque": "Sans effet dans `qualities.json` : `rune-de-decouverte` (rien ne déclare le métal ni la gemme qu’elle cherche : `matiere` ne vaut que `metal` dans `trappings.json`, sur des armes ; `cargoes.json` n’a que `metal` et `metaux` ; un gisement ou une veine de `lieux-services.json` ne nomme pas ce qu’il donne). En partie : `rune-de-verrouillage` s’arrête à deux runes, aucune serrure n’ayant de clé à refuser ; le message de trois `rune-d-alarme` n’atteint que le graveur, non son plus proche descendant, faute de parenté suivie."
   },
   {
-    "id": "4e/runes-naines#runes-de-lords-of-stone-and-steel",
-    "type": "raw.manifest",
-    "label": "Runes de Lords of Stone and Steel",
-    "ticket": "#7464"
-  },
-  {
     "id": "4e/runes-naines#runes-nommees-par-les-livres-vf",
     "type": "raw.manifest",
     "label": "Runes nommées par les livres VF",
     "ticket": "#7464",
     "bloque": "Sans effet dans `qualities.json` : `rune-de-distance` (aucune parole ne passe entre des compagnies séparées). La Rune de Lumière n’est pas au catalogue : ses seuls porteurs sont les cristaux qui éclairent un lieu (ADE I 05 l.347, ACE 08 l.30)."
-  },
-  {
-    "id": "4e/runes-naines#lectures-maison",
-    "type": "raw.manifest",
-    "label": "Lectures maison",
-    "ticket": "#7464",
-    "bloque": "Dissiper par la Résistance à la Magie se joue (règle maison `resistance-a-la-magie-dissipe`), comme le support voisin à -20 et la quatrième rune refusée ; le code crédité est celui du livre de base que la section cite."
   },
   {
     "id": "4e/aeronefs#s-ecraser",

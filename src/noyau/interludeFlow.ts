@@ -2873,7 +2873,9 @@ export function choixDInterlude(get: Get, set: Set) {
       retirerLaQualite: (q, pid) => {
         const c = composee(pid);
         const sansUne = (ids: IdDeQualiteDArtisanat[]) => ids.filter((_, i) => i !== ids.lastIndexOf(q));
-        composer(pid, { ...c, atouts: sansUne(c.atouts), defauts: sansUne(c.defauts) });
+        const cibles = { ...c.cibles };
+        if (entreeDe('qualities', q, get().catalogue)?.specsSource) delete cibles.groupId; // DPG 34 l.53
+        composer(pid, { ...c, cibles, atouts: sansUne(c.atouts), defauts: sansUne(c.defauts) });
       },
       chantier: poser('chantier'),
       abandonner: (uid, pid) => abandonnerLOuvrage(get, set, pid, uid),

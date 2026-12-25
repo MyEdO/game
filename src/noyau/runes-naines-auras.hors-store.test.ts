@@ -6,7 +6,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { attackModifiers } from '../engine/combat';
+import { itemFromTrappingById, recomputeLoadout, weaponFromItem } from '../engine/items';
 import { hasQuality } from '../engine/qualities/dispatch';
 import { combatTestPenalty, COND, hasCondition } from '../engine/conditions';
 import { testValue, type SujetContextualise } from '../engine/skills';
@@ -107,6 +108,16 @@ describe('ce que l’aura prête (DPG 34 l.283-337)', () => {
   it('Sanctuaire : +10 par rune au Test de Force Mentale pour dissiper, et à lui seul (l.319)', () => {
     expect([gains('rune-de-sanctuaire', 1, DISSIPER), gains('rune-de-sanctuaire', 2, DISSIPER), gains('rune-de-sanctuaire', 2, { characteristic: 'force-mentale' }), gains('rune-de-sanctuaire', 2, { skill: { id: 'langue', spec: 'magick' }, contexte: 'dissipation' })])
       .toEqual([[10, 10, 0], [20, 20, 0], [0, 0, 0], [0, 0, 0]]);
+  });
+  it('Grimnir : le tir contre un nain de l’aura prend un seul Désavantage, d’un porteur comme de deux ; ni sa mêlée, ni le tir sur un humain (l.343)', () => {
+    const grimnir = () => ({ items: [grave('relique', 'rune-maitresse-de-grimnir')] });
+    const subis = (porteurs: number, armeId: 'arc' | 'epee', group = 'nain') => {
+      const [n, e] = lus(auCombat([corps('n', 0, group), adverse('e', 9, 'peau-verte'), ...[1, 2].slice(0, porteurs).map((x) => corps(`p${x}`, x, 'nain', grimnir()))]));
+      const { sources } = attackModifiers(e, n, weaponFromItem(itemFromTrappingById(armeId, idsDeTest)!, 'main'), { kind: armeId === 'arc' ? 'distance' : 'melee' }, cat);
+      return sources.map((l) => [l.sens, l.ref?.id]);
+    };
+    const UN = [['desavantage', 'rune-maitresse-de-grimnir']];
+    expect([subis(0, 'arc'), subis(1, 'arc'), subis(2, 'arc'), subis(1, 'epee'), subis(1, 'arc', 'humain')]).toEqual([[], UN, UN, [], []]);
   });
   it('Bannissement du Chaos : l’allié Engagé avec un démon Instable y compte 2 Avantages de plus, avec un mort-vivant non (l.337)', () => {
     const ecart = (group: string, ...runes: string[]) => {

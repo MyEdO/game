@@ -792,11 +792,6 @@ export function incomingAttackLines(
     else if (m.op.flankRear) { if (opts.flankRear && l.value > (flanc?.value ?? 0)) flanc = l; }
     else if (l.value > (meilleur?.value ?? 0)) meilleur = l;
   }
-  for (const m of cible.passifsProjetes ?? []) {
-    if (m.kind || m.op.op !== 'incomingAttackMod' || !retenu(m.op)) continue;
-    const { label, ref } = passivePartLine(m, m.op.amount, cat);
-    effets.push(ligne(m.op, label, ref, m.op.amount));
-  }
   for (const t of cible.traits ?? []) {
     const trait = entreeDe('traits', t.id, cat);
     const parUnite = new Map<Apport['unite'], Apport>();
@@ -807,11 +802,11 @@ export function incomingAttackLines(
     }
     for (const op of parUnite.values()) if (op.amount || op.unite === 'avantage' || op.unite === 'desavantage') traits.push(ligne(op, trait!.label, { category: 'traits', id: t.id }, op.amount));
   }
-  // Une aura ne compte qu'une fois par source, au montant le plus fort. LDB 85 l.262 ; DPG 21 l.117
+  // Une aura ne compte qu'une fois par source, au montant le plus fort ; celle qui a un `kind` est déjà dans `passiveMods`. LDB 85 l.262 ; DPG 21 l.117
   const auras = new Map<string, LigneDeModificateur>();
   const force = (l: LigneDeModificateur | undefined): number => Math.abs((l && 'value' in l ? l.value : l && 'dr' in l ? l.dr : 0) ?? 0);
   for (const m of cible.passifsProjetes ?? []) {
-    if (m.op.op !== 'incomingAttackMod' || !retenu(m.op)) continue;
+    if (m.kind || m.op.op !== 'incomingAttackMod' || !retenu(m.op)) continue;
     const { label, ref } = passivePartLine(m, m.op.amount, cat);
     const cle = `${m.op.unite ?? ''} ${ref ? `${ref.category}/${ref.id}` : label}`;
     const l = ligne(m.op, label, ref, m.op.amount);

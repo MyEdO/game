@@ -34,6 +34,7 @@ const GRAVURE = 'forgeage-de-runes';
 const [ORDINAIRE, MAITRESSE] = ['magie-des-runes', 'magie-des-runes-maitresses'];
 const [DECOUPE, TRANCHANT, RANCUNE, FER] = ['rune-de-decoupe', 'rune-de-tranchant', 'rune-de-rancune', 'rune-de-fer'];
 const TUEUR = 'rune-maitresse-du-tueur';
+const FEU = 'rune-de-feu';
 const [ALARME, BRAVOURE] = ['rune-d-alarme', 'rune-de-bravoure'];
 const [BRIS, VOL] = ['rune-maitresse-de-bris', 'rune-maitresse-de-vol'];
 const TIR = 'rune-de-precision';
@@ -282,6 +283,21 @@ describe('ce que l’instance garde', () => {
     engager(banc, epee.uid, RANCUNE, { groupId: 'peau-verte' as Composee['groupId'] });
     seance(banc, 10);
     expect(runes(banc, epee.uid)).toEqual([{ id: RANCUNE, arg: 'peau-verte', rune: { le: banc.getState().gameTime, par: A } }]);
+  });
+
+  it('la cible choisie s’en va avec la rune retirée qui la demandait : la Rune de Feu gravée ensuite n’en porte pas (DPG 34 l.39, l.53)', () => {
+    const epee = objet('epee');
+    const banc = intermede([rancunier(connait(forgeron(A, [epee]), FEU, RANCUNE), 'peau-verte')]);
+    const offertes = () => reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'ajouterLaQualite', A).valeurs!.map((v) => v.valeur);
+    composer(banc, epee.uid);
+    banc.actions.fenetreChoisir('interlude', 'ajouterLaQualite', RANCUNE, A);
+    expect(offertes(), 'une seule rune au brouillon').toEqual([]);
+    banc.actions.fenetreChoisir('interlude', 'groupe', 'peau-verte', A);
+    banc.actions.fenetreChoisir('interlude', 'retirerLaQualite', RANCUNE, A);
+    banc.actions.fenetreChoisir('interlude', 'ajouterLaQualite', FEU, A);
+    banc.actions.fenetreChoisir('interlude', 'pratiquer', true, A);
+    seance(banc, 40);
+    expect(runes(banc, epee.uid)).toEqual([{ id: FEU, rune: { le: banc.getState().gameTime, par: A } }]);
   });
 
   it('sans Rancune de sang, Rancune se refuse avec sa raison ; la Rune du Tueur vise tout Groupe (DPG 34 l.53, l.103)', () => {

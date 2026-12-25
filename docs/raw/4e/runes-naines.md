@@ -572,7 +572,7 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 
 **13. Le tir de feu** (*maison*). L'attaque à distance de la *Rune of Fire* se joue à la Capacité de Tir seule, sans Compétence de Projectiles, et ne se recharge pas. Un coup au Corps à corps ne pose qu'un État *En flammes*, quel que soit le nombre de runes (DPG 34 l.39).
 
-**14. Une arme qui en vaut deux** (*maison*). La vraie paire d'un porteur passe avant l'arme de la *Rune of Fury*. Seule, cette arme donne les deux frappes, la seconde avec la pénalité de main secondaire. Elle n'ouvre que le Talent, et sa ligne « Tests » compte à ces deux frappes (DPG 34 l.45-47, LDB 10 l.765).
+**14. Une arme qui en vaut deux** (*maison*). La vraie paire d'un porteur passe avant l'arme de la *Rune of Fury*. Seule, cette arme donne les deux frappes, la seconde avec la pénalité de main secondaire. Elle n'ouvre que le Talent, et sa ligne « Tests » compte à ces deux frappes (DPG 34 l.45-47, LDB 10 l.765). Au cœur 5e, la frappe que le Talent offre : [`../5e/combat.md`](../5e/combat.md#two-weapon-fighting--le-combat-à-deux-armes).
 
 **15. Le Sort gêné** (*maison*). La *Rune of Warding* pèse sur l'incantation d'un Sort nuisible qui vise le porteur, ni sur une Prière ni sur une Zone d'Effet : le livre nomme la magie qui le prend pour cible (DPG 34 l.231). La Rune de Brise-Sort compte aussi les Zones d'Effet qui l'incluent (EER 084 l.453) : son malus s'applique à la pose, quand on sait qui s'y trouve, et ceux de plusieurs porteurs s'ajoutent.
 
