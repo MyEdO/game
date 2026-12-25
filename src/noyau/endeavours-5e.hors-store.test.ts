@@ -17,9 +17,11 @@ import { prixDeLaFiche } from '../engine/qualities/craftEconomy';
 import { actorStatus } from '../engine/social';
 import { entrainementOptions, cleDEntrainement, orderCatalog, type ActivityDef } from '../engine/activities';
 import { ACTIVITIES, careers, findTrappingById, offertASonEdition } from '../data';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { freeRerollOf } from '../engine/activeFlags';
 import type { Combatant } from '../engine/types';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, poseSansEffet, jetSansEffet, draineCascade } from './cascade.testkit';
 import { fabriqueDuCatalogue } from '../engine/ouvrages';
 import {
@@ -33,7 +35,7 @@ import {
 } from './interlude.testkit';
 import { DESIGNATIONS } from './designations';
 import { walkFlow } from '../engine/flowCore';
-import { opsDeReussite, refusDeCommande, refusDEntrainement, tableDIntermede, evenementDuJet } from './verdictsDInterlude';
+import { inventionsPlanifiees, opsDeReussite, refusDeCommande, refusDEntrainement, tableDIntermede, evenementDuJet } from './verdictsDInterlude';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { cibleDe, evaluateTest } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
@@ -46,8 +48,8 @@ const heros = (careerId: string, progression?: '5e', speciesId = 'humains-reikla
   withBourseMoney({ ...createHero({ idNeuf: idsDeTest, speciesId, careerId, label: 'H', seed: 5277 }), progression, xp: 1000 }, DIX_CO, idsDeTest);
 
 /** Un banc sur `h`, hors intermède, sous les règles `reglesMaison`, les carrières du CRB ouvertes (`carrieres-crb`). */
-const bancDe = (h: Combatant, reglesMaison: Parameters<typeof catalogueDuBanc>[0] = {}): Banc =>
-  ouvrirLeBanc({ graine: 7, desFixes: true, catalogue: catalogueDuBanc({ 'carrieres-crb': true, ...reglesMaison }), etat: { party: [h], screen: 'interlude', bank: [] } });
+const bancDe = (h: Combatant, reglesMaison: Parameters<typeof catalogueDuBanc>[0] = {}, catalogue = catalogueDuBanc({ 'carrieres-crb': true, ...reglesMaison })): Banc =>
+  ouvrirLeBanc({ graine: 7, desFixes: true, catalogue, etat: { party: [h], screen: 'interlude', bank: [] } });
 
 /** L'intermède ouvert sur le banc, chaque dé de table posé par `pose` (sinon sur sa rangée sans effet). */
 function ouvrir(banc: Banc, pose: (tableId: string) => number | undefined = () => undefined, semaines = 1): void {
@@ -293,21 +295,27 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
   const ARTISANAT = entree5e(fabriqueDuCatalogue);
   const composants = COMPOSANTS!.reduce((n, c) => n + toBrass(prixDeLaFiche(findTrappingById(c)!)!), 0);
 
-  /** Un héros 5e Métier (Ingénieur), 200 CO, qui connaît un expert, l'intermède ouvert sur deux semaines. */
-  function inventeur(): Banc {
+  /** Un héros 5e Métier (Ingénieur), 200 CO, qui connaît un expert, l'intermède ouvert sur `semaines` semaines. */
+  function inventeur(semaines = 2, catalogue?: Catalogue): Banc {
     const h = withBourseMoney({ ...heros('soldat-5e', '5e'), expertConnu: expertDeTest() }, { gold: 200, silver: 0, brass: 0 }, idsDeTest);
     h.skills.push({ id: 'metier', spec: 'ingenieur', characteristic: 'dexterite', advances: 10 });
-    const banc = bancDe(outiller(h));
-    ouvrir(banc, () => undefined, 2);
+    const banc = bancDe(outiller(h), {}, catalogue);
+    ouvrir(banc, () => undefined, semaines);
     return banc;
   }
 
-  /** Le Plan de la recette, jet posé à `success` et `sl`. */
-  function planifier(banc: Banc, success: boolean, sl: number): void {
-    pratiquer(banc.getState, lui(banc).id, INVENTER.id, { ouvrage: RESULTAT });
+  const AUTRE = 'pistolet';
+  /** Joue le Test d'Activité en attente, posé au DR `sl`. */
+  const jouer = (banc: Banc, sl: number) => {
     banc.actions.jetLancer('activite');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(sl) } }));
+    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: sl < 0 ? 99 : 10, success: verdictFixe(sl >= 0), sl: drFixe(sl) } }));
     banc.actions.jetValider('activite');
+  };
+
+  /** Le Plan de l'invention `ouvrage`, au DR `sl`. */
+  function planifier(banc: Banc, sl: number, ouvrage = RESULTAT): void {
+    pratiquer(banc.getState, lui(banc).id, INVENTER.id, { ouvrage });
+    jouer(banc, sl);
   }
 
   it('le Plan se tente à la Difficulté de son Test, et réussi, le plan est prêt : chaque DR vaut +1 DR, un Endeavour', () => {
@@ -322,7 +330,7 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
   });
 
   it.each<[string, (banc: Banc) => void]>([
-    ['raté', (banc) => planifier(banc, false, -1)],
+    ['raté', (banc) => planifier(banc, -1)],
     ['annulé', (banc) => { pratiquer(banc.getState, lui(banc).id, INVENTER.id, { ouvrage: RESULTAT }); banc.actions.jetAnnuler('activite'); }],
   ])('le Plan %s ne laisse aucun ouvrage', (_cas, jouer) => {
     const banc = inventeur();
@@ -335,7 +343,7 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
     ['fixé', (banc) => { setDesFixes(true); imposerLesD100(90); banc.actions.jetLancer('activite'); banc.actions.jetImposerLeResultat('activite', 10); }],
   ])('le DR du Plan compte au dé %s de la Construction', (_voie, jouer) => {
     const banc = inventeur();
-    planifier(banc, true, 2);
+    planifier(banc, 2);
     pratiquer(banc.getState, lui(banc).id, ARTISANAT.id);
     const { ligne } = banc.getState().pendingActivity!;
     jouer(banc);
@@ -344,7 +352,7 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
 
   it('le dé 8 sur 8 choisi à la Construction par la Résilience : son DR 0 et les 2 du Plan (LDB 17 l.68)', () => {
     const banc = inventeur();
-    planifier(banc, true, 2);
+    planifier(banc, 2);
     pratiquer(banc.getState, lui(banc).id, ARTISANAT.id);
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, fortuneDeBase: 1 })) }));
     banc.actions.jetForcerLaReussite('activite');
@@ -355,7 +363,7 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
 
   it('Construction par l’Artisanat : matériaux au multiple du prix des composants, Difficulté imposée, DR du Plan au Test', () => {
     const banc = inventeur();
-    planifier(banc, true, 2);
+    planifier(banc, 2);
     const avant = toBrass(bourseOf(lui(banc)));
     pratiquer(banc.getState, lui(banc).id, ARTISANAT.id);
     const pa = banc.getState().pendingActivity!;
@@ -364,11 +372,72 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
 
   it('Construction par la Commission : l’invention commandée au multiple du prix des composants, le plan consommé', () => {
     const banc = inventeur();
-    planifier(banc, true, 1);
+    planifier(banc, 1);
     const avant = toBrass(bourseOf(lui(banc)));
     expect(DESIGNATIONS.IdDArticle.lire(banc.getState()), 'la clé que l’hôte admet').toContain(RESULTAT);
     banc.actions.commanderLObjet(lui(banc).id, RESULTAT);
     expect([avant - toBrass(bourseOf(lui(banc))), banc.getState().pendingOrders, ouvrageDe(lui(banc))])
       .toEqual([INVENTER.commandeDeConstruction! * composants, [{ genre: 'commande', heroId: lui(banc).id, articleId: RESULTAT }], undefined]);
+  });
+
+  describe('deux inventions menées à la fois', () => {
+    const deuxRecettes = () => {
+      const livre = livreDe(catalogueDuBanc({ 'carrieres-crb': true }));
+      return catalogueDeTest({ ...livre, 'activities.json': livre['activities.json']!.map((a) => (a.id === INVENTER.id ? { ...a, recettes: { ...a.recettes, [AUTRE]: ['corde', 'corde'] } } : a)) });
+    };
+    const ouvrages = (banc: Banc) => lui(banc).ouvrages ?? [];
+    /** Les deux plans prêts, `RESULTAT` à 1 DR puis `AUTRE` à 2. */
+    const deuxPlans = (): Banc => {
+      const banc = inventeur(3, deuxRecettes());
+      planifier(banc, 1, RESULTAT);
+      planifier(banc, 2, AUTRE);
+      return banc;
+    };
+
+    it('chacune garde son plan et ses DR, et s’offre à la Commission', () => {
+      const banc = deuxPlans();
+      const [a, b] = ouvrages(banc);
+      expect(a.uid).not.toBe(b.uid);
+      expect(ouvrages(banc)).toMatchObject([{ objet: { id: RESULTAT, aConstruire: true, drDuPlan: 1 } }, { objet: { id: AUTRE, aConstruire: true, drDuPlan: 2 } }]);
+      expect(inventionsPlanifiees(lui(banc), banc.getState().catalogue).map((p) => [p.uid, p.resultat])).toEqual([[a.uid, RESULTAT], [b.uid, AUTRE]]);
+    });
+
+    it('un Plan raté laisse l’autre tel quel', () => {
+      const banc = inventeur(3, deuxRecettes());
+      planifier(banc, 1, RESULTAT);
+      const avant = ouvrages(banc);
+      planifier(banc, -1, AUTRE);
+      expect(ouvrages(banc)).toEqual(avant);
+    });
+
+    it('en construire une, puis l’achever, laisse l’autre en plan', () => {
+      const banc = deuxPlans();
+      const [a, b] = structuredClone(ouvrages(banc));
+      const nes = () => lui(banc).items!.filter((i) => i.trappingId === AUTRE).length;
+      const avant = nes();
+      pratiquer(banc.getState, lui(banc).id, ARTISANAT.id, { chantier: b.uid });
+      expect(banc.getState().pendingActivity).toMatchObject({ chantier: { uid: b.uid }, dr: 2 });
+      jouer(banc, 1);
+      expect(ouvrages(banc)).toMatchObject([a, { uid: b.uid, fait: 1 }]);
+      clore(banc);
+      ouvrir(banc);
+      pratiquer(banc.getState, lui(banc).id, ARTISANAT.id, { chantier: b.uid });
+      jouer(banc, b.cible);
+      expect([ouvrages(banc), nes() - avant]).toEqual([[a], 1]);
+    });
+
+    it('commander l’une ne retire que son plan', () => {
+      const banc = deuxPlans();
+      const [, b] = ouvrages(banc);
+      banc.actions.commanderLObjet(lui(banc).id, RESULTAT);
+      expect([ouvrages(banc), banc.getState().pendingOrders]).toEqual([[b], [{ genre: 'commande', heroId: lui(banc).id, articleId: RESULTAT }]]);
+    });
+  });
+
+  it('au cœur 5e, un ouvrage dont le total passe sous 0 repart de 0 (CRB 076 l.113)', () => {
+    const banc = inventeur(3, catalogueDuJeu5e());
+    pratiquer(banc.getState, lui(banc).id, ARTISANAT.id, { ouvrage: AUTRE });
+    const cumuls = [2, -5].map((sl) => { pratiquer(banc.getState, lui(banc).id, ARTISANAT.id); jouer(banc, sl); return ouvrageDe(lui(banc))!.fait; });
+    expect(cumuls).toEqual([2, 0]);
   });
 });

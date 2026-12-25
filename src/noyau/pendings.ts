@@ -226,9 +226,9 @@ export type DialogueTransition = EtatDialogue | { close: number };
  *  monde de ses branches s'écrivent (`jouerLesOpsDuMonde`) ; l'Activité d'interlude qu'il pratique (`activite`), que ses
  *  Tests jettent (`modulerLeJet`) ; l'Activité dont son Test est celui et son gibier (`activiteDuTest`) ; `pourSaCompagnie` : le Flow est celui de toute la compagnie du héros, qui en est le
  *  référent : ses Conditions se jugent sur elle, ses Tests se proposent à chacun de ses membres ; `objet` : l'objet
- *  en jeu, parmi ceux du héros, que lisent ses ops. LDB 22 l.5 ; LDB 23 l.197 ; CRB 024 l.50-54 ;
- *  CRB 046 l.5 ; CRB 047 l.5 ; Lustria 83 l.108 ; ADE II 04 l.104-115 */
-export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite; activiteDuTest?: ActiviteDuTest; pourSaCompagnie?: true; objet?: ObjetEnJeu }
+ *  en jeu, parmi ceux du héros, que lisent ses ops ; `ouvrage` : l'uid de la gravure du héros qu'elles avancent. LDB 22 l.5 ; LDB 23 l.197 ; CRB 024 l.50-54 ;
+ *  CRB 046 l.5 ; CRB 047 l.5 ; Lustria 83 l.108 ; ADE II 04 l.104-115 ; DPG 33 l.49 */
+export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite; activiteDuTest?: ActiviteDuTest; pourSaCompagnie?: true; objet?: ObjetEnJeu; ouvrage?: string }
 
 /** L'objet en jeu d'un Flow, par son uid, et les termes de la commande qui l'a fait naître (op `commanderUnOuvrage`), s'il
  *  en vient. ADE II 04 l.104-115 */
@@ -316,6 +316,8 @@ export interface PendingTest extends CibleMesuree, Pick<PendingBase, 'decidee'> 
   contexte?: ContexteDeTest;
   /** Menace à laquelle le Test résiste (`FlowTest.menace`). CRB 021 l.105 */
   menace?: MenaceId;
+  /** Groupes de l'interlocuteur (`FlowTest.vsGroups`). DPG 34 l.249 */
+  vsGroups?: readonly string[];
   /** Jet de la table Capricieux tiré par l'interlocuteur (MSRC 15 l.149-159), UNE fois par Test, seedé —
    *  porté pour l'affichage (la table est celle de la créature, pas un mod de l'acteur). */
   capriciousRoll?: number;
@@ -463,6 +465,8 @@ export type PendingAttack = {
   withhold?: boolean;
   /** La feinte, déclarée AVANT le jet (`feinteDuCoupEnAttente`). CRB 021 l.262 */
   feinte?: boolean;
+  /** Le dé que l'arme impose au tir, déclaré AVANT le jet (`tirImposeEnAttente`, `PendingBase.deImpose`). DPG 34 l.437 */
+  deImpose?: number;
   /** « Empoignade » (LDB 14 l.159) : déclarée AVANT le lancer pour toucher — sur une touche, « au lieu
    *  d'infliger des Dégâts », pose l'Empoignade (les deux) + l'État *Empêtré* (cible), sans Dégâts. MAINS
    *  NUES seulement (cf. `SuiteDeCoup.grapple`). */
@@ -1147,6 +1151,8 @@ export interface QueueDuCoup {
   elanAvantLaTouche?: true;
   /** Ceux de l'échange qui l'ont évité par le Destin : leur Maladresse ne se joue pas. LDB 17 l.32 */
   evitePar?: readonly string[];
+  /** Le choix d'annuler la Maladresse du temps `depuis` est fait (`maladresseAAnnuler`). DPG 34 l.383 */
+  maladresseDecidee?: true;
 }
 
 /** CE QUE LE DÉ D'UNE CASSE D'ARME RE-JOUE (#1508 T3b-4) — union par SITE DE REPRISE, patron
@@ -1533,8 +1539,10 @@ export interface NaissanceEnCours {
   recus?: ChoixDeNaissance['recus'];
 }
 
-/** DÉCLARATION d'un candidat au Contre-sort : contrer SEUL, s'UNIR au Test Soutenu, ou PASSER. LDB 46 l.162 */
-export type CounterDeclaration = 'solo' | 'soutenu' | 'passer';
+/** DÉCLARATION d'un candidat au Contre-sort : contrer SEUL, seul au dé que son objet impose (`imposeLeDe`), seul
+ *  en inversant son Test au lieu de celui du lanceur (`incantationAdverse`), s'UNIR au Test Soutenu, ou PASSER. LDB 46 l.162 ;
+ *  DPG 34 l.219, l.237 */
+export type CounterDeclaration = 'solo' | 'imposer' | 'inverser' | 'soutenu' | 'passer';
 
 /** Un candidat au Contre-sort d'une incantation et sa déclaration, absente tant qu'il n'a pas déclaré ; `soutient` : le
  *  jeteur que cet aidant assiste (`assiste`), sans pouvoir contrer lui-même. LDB 46 l.156, l.162 ; ADE3 71 l.11 */
@@ -2093,6 +2101,8 @@ export interface DesarmementEnSuspens {
   distance?: number;
 }
 
+/** La Qualité `id` de l'objet `uid`, de Cible `arg`. DPG 34 l.53 */
+export interface CibleARenommer { uid: string; id: string; arg: string }
 /** Les individus qu'un flux fait naître hors de toute scène, chacun à l'id que sa fiche portera, un PNJ (`porteur`), celui
  *  d'un preset du narratif (`preset`, `pnjAuPreset`) ou un engagé (`engage`, `ficheDeLEngage`), la compagnie `compagnie`
  *  qui tient leurs dés (absente : le monde), et la suite `suite` du flux, qui reçoit leurs faces tombées quand leur
@@ -2138,6 +2148,7 @@ export interface CascadeStepMeta {
     | ChargeDeChoc
     | import('./recolte').Chasse
     | ChuteVolontaire
+    | CibleARenommer
     | CiblesAcquises
     | import('../engine/types').TransmetteurDeMaladie | import('./verdictsDInterlude').CibleDeDressage
     | Cloture[]
@@ -2263,6 +2274,8 @@ export interface CascadeStepMeta {
   vortex?: EtapeDeVortex;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
+  /** La Qualité dont l'étape renomme la Cible. DPG 34 l.53 */
+  cibleARenommer?: CibleARenommer;
   /** La zone dont l'étape guide l'impact (`BattleZone.id`). CRB 071 l.237-239 */
   zoneDImpact?: string;
   /** La queue du coup dont l'étape tire le nombre de projectiles de la volée, ou choisit la cible du suivant. ADE II 04 l.287 */

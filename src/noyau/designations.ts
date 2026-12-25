@@ -33,15 +33,15 @@ import { t } from '../i18n';
 import { file as fichierActions } from '../data/schemas/defs/actions';
 import {
   cleDEntrainement,
-  cleDuTalentAApprendre,
   entrainementOptions,
   libelleDEntrainement,
+  cleDuTalentAApprendre,
   specsAApprendre,
 } from '../engine/activities';
 import { capacitesMagiques, matieresDOuvrage, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
-import { estNeeEnPersonnage } from '../engine/possession';
-import { nomDeLOption, nomDeLOuvrage, ouvrageFixeDe } from '../engine/ouvrages';
+import { estNeeEnPersonnage, exemplairesDeLaPossession } from '../engine/possession';
+import { nomDeLOption, nomDeLOuvrage, ouvrageFixeDe, runesGravables } from '../engine/ouvrages';
 import { locationLabel, type Combatant, type OuvrageEnCours } from '../engine/types';
 import { cleDuTravail } from '../engine/repair';
 import { competencesDeLAtelier } from './entreprises';
@@ -102,6 +102,7 @@ import { SEIGNEUR } from '../data/schemas/grammaire/gouvernement';
 import { leChef, lesChefs } from './viesDesChefs';
 import { captifsEnJeu } from './captifs';
 import { battleSceneById, postesDeBataille } from './massBattleFlow';
+import { runesDormantesDe } from './defautsDeRune';
 import { deliberationDe, deliberationsOuvertes, gouvernementEnPlace, villeDe } from './villes';
 import { garanti } from '../lib/garanti';
 
@@ -231,6 +232,8 @@ export type IdDUsage = UsageVise;
 export type IdDePanoplie = string;
 /** Un État du catalogue (`etats.json`). */
 export type IdDeCondition = string;
+/** Une rune capricieuse qui dort sur ce que porte ou sert un combattant (`runesDormantesDe`), par sa Qualité. DPG 33 l.60 */
+export type IdDeRuneDormante = string;
 /** Ce dont un combattant se remet (`seRemettre`) : un État du catalogue, ou la source d'un effet qu'il porte (`rachatsPortes`). */
 export type IdDAffliction = string;
 /** Un acte de soin de l'infirmerie : un acte du corps, ou l'État que l'acte retire (`actesDeSoin`). */
@@ -277,7 +280,7 @@ export type IdDeCreancier = string;
 export type IdDeCompetenceDAtelier = string;
 /** Une Source de revenu d'une sorte d'établissement (`apporte.sources`, `lieux-services.json`). ADE3 06 l.40 */
 export type IdDeSourceDeRevenu = string;
-/** Un Atout, un Défaut (`qualitesDArtisanat`) une capacité magique (`capacitesMagiques`) ou une matière (`matieresDOuvrage`) qu'un ouvrage d'Artisanat peut viser. */
+/** Un Atout, un Défaut (`qualitesDArtisanat`), une capacité magique (`capacitesMagiques`), une matière (`matieresDOuvrage`) ou une rune (`runesGravables`) qu'un ouvrage peut viser. */
 export type IdDeQualiteDArtisanat = string;
 /** Un ouvrage en cours d'un héros (`Combatant.ouvrages`), par son uid, ou un nouveau (`NOUVEAU_CHANTIER`). LDB 23 l.102 */
 export type IdDeChantier = string;
@@ -412,7 +415,7 @@ const designationDeCollection = (cle: 'pregens' | 'spells' | 'domains' | 'etats'
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
 });
-const nomDeLEntree = (cle: 'trappings' | 'seaShanties' | 'creatures'): Designation['nom'] => (s) => {
+const nomDeLEntree = (cle: 'trappings' | 'seaShanties' | 'creatures' | 'qualities'): Designation['nom'] => (s) => {
   const cat = catalogueDu(s);
   return (id) => entreeDe(cle, id, cat)?.label ?? null;
 };
@@ -446,7 +449,7 @@ const nomDuVaincu = (s: Jeu): Nommer => {
 };
 const lesObjets = (s: Jeu) => [
   ...lesPorteurs(s).flatMap((c) => [...(c.items ?? []), ...(c.postes ?? []).flatMap((p) => p.ammo ?? [])]),
-  ...s.possessions.flatMap((p) => p.items),
+  ...s.possessions.flatMap(exemplairesDeLaPossession),
 ];
 const lesPostes = (s: Jeu) => lesCombattants(s).flatMap((c) => c.postes ?? []);
 const lesPanoplies = (s: Jeu) => lesPorteurs(s).flatMap((c) => c.loadouts ?? []);
@@ -670,6 +673,11 @@ export const DESIGNATIONS = {
   },
   IdDePanoplie: { mot: 'id de panoplie', lire: (s) => sansDoublon(ids(lesPanoplies(s))), nom: (s) => parLabel(lesPanoplies(s)) },
   IdDeCondition: { mot: 'id d’État', ...designationDeCollection('etats') },
+  IdDeRuneDormante: {
+    mot: 'id de rune à réveiller',
+    lire: (s) => sansDoublon(lesCombattants(s).flatMap((c) => runesDormantesDe(c).map((r) => r.rune))),
+    nom: nomDeLEntree('qualities'),
+  },
   IdDAffliction: {
     mot: 'id d’État ou d’effet porté',
     lire: (s) => [...ids(collectionDuCatalogue('etats', catalogueDu(s))), ...sansDoublon(lesCombattants(s).flatMap((c) => ids(rachatsPortes(c))))],
@@ -741,7 +749,7 @@ export const DESIGNATIONS = {
     mot: 'id de qualité d’Artisanat',
     lire: (s) => {
       const { atouts, defauts } = qualitesDArtisanat(catalogueDu(s));
-      return [...atouts, ...defauts, ...capacitesMagiques(catalogueDu(s)), ...matieresDOuvrage(catalogueDu(s))];
+      return [...atouts, ...defauts, ...capacitesMagiques(catalogueDu(s)), ...matieresDOuvrage(catalogueDu(s)), ...runesGravables(catalogueDu(s))];
     },
     nom: (_s) => sansNom,
   },

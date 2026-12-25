@@ -34,7 +34,7 @@ import { entendreUneRumeurDePrix } from './rumeursDeCommerce';
 import { draineCascade } from './cascade.testkit';
 import { autrePortAuHasard } from './portFlow';
 import { rumeursDePrix } from './rumeurs';
-import { appliquerLesOpsDeLActivite } from './activityIssue';
+import { applyOpsDeLActivite } from './activityIssue';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -141,7 +141,7 @@ describe('la carte porte le jour de sa naissance (MyEdO/game#7023)', () => {
     const jour = 12;
     banc.setState({ gameTime: jour * MINUTES_PER_DAY + 600, travelPlan: { routeId: DU_CONNU_AU_CACHE } as TravelPlan });
     const def = { id: 'etablir-une-carte-de-fixture', label: 'Établir une carte' } as ActivityDef;
-    appliquerLesOpsDeLActivite(banc.getState, banc.setState, banc.getState().party[0], def, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }], undefined);
+    applyOpsDeLActivite(banc.getState, banc.setState, banc.getState().party[0], def, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }], undefined);
     const carteDuSac = (s: Pick<Banc, 'getState'>) => effectifDeLaCompagnie(s.getState(), s.getState().compagnieDuGroupe).flatMap((h) => h.items ?? []).find((i) => i.trappingId === CARTE_DE_FIXTURE);
     expect([carteDuSac(banc)?.spec, carteDuSac(banc)?.jourDuSujet], 'à la naissance').toEqual([DU_CONNU_AU_CACHE, dayIndex(banc.getState().gameTime)]);
     const save = snapshotSave({ ...banc.getState(), travelPlan: null }, '2026-12-16');

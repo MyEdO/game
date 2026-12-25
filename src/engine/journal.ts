@@ -18,6 +18,8 @@ import type {
   EffectSource,
   FireArc,
   HitLocation,
+  SommeilDeRune,
+  IssueDeDefaut,
 } from './types';
 import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
@@ -70,6 +72,10 @@ export type RecapTone = 'reussite' | 'echec' | 'neutre';
  *  `auMJ`, seul le siège MJ la lit (MyEdO/game#7472). */
 type HabitCommun = { deFixe?: true; rattache?: true; ailleurs?: true; auMJ?: true };
 
+/** Un défaut de rune se révèle, au dé `jet`, use l'objet, qu'il `brise` parfois, finit avec sa rune, ou la rend à son porteur
+ *  contre sa Chance (`reveil`). DPG 33 l.51-60 */
+export type MomentDuDefaut = { moment: 'revele'; jet?: number } | { moment: 'usure'; brise?: true } | { moment: 'fin' | 'reveil' };
+
 type DetailDeDonnee =
   | { nature: 'prose' }
   | { nature: 'evenementRegional' | 'rangeeCommune'; jet: number; libelle: PlayerText }
@@ -88,6 +94,8 @@ type DetailDeDonnee =
   | { nature: 'talentTire'; jet: number; spec?: string }
   | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }
   | { nature: 'destinee'; nom: PlayerText }
+  /** Le défaut d'une rune (`cible`) de `objet`, d'issue `issue`. DPG 33 l.51-60 */
+  | ({ nature: 'defautDeRune'; objet: PlayerText; issue: IssueDeDefaut } & MomentDuDefaut)
   | { nature: 'prophetieDeDestinee'; prediction: string }
   | { nature: 'causeDeDestinee'; genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }
   | { nature: 'disciplineApprise' | 'disciplinePerdue'; animal: PlayerText }
@@ -418,6 +426,12 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'travail-fini'; lieu: Designe; travail: Designe }
   /** Les habitants du lieu `lieu` passent au palier `palier` d'une jauge du lieu (`compterLHumeur`). EERC 108 l.5-29 */
   | { genre: 'humeur-du-lieu'; lieu: Designe; palier: Designe }
+  /** Le pays du lieu `lieu` atteint le palier `palier`. MyEdO/game#7713 */
+  | { genre: 'pays-du-lieu'; lieu: Designe; palier: Designe }
+  /** `hommes` réfugiés du lieu `lieu` passent de `depuis` à `vers`, leur lieu quand ils rentrent. MyEdO/game#7713 */
+  | { genre: 'refugies'; lieu: Designe; depuis: Designe; vers: Designe; hommes: number }
+  /** `hommes` soldats dispersés au lieu `lieu` rejoignent la bande `compagnie`, qu'ils forment quand elle est `neuve`. AA 02 l.103 ; MyEdO/game#7713 */
+  | { genre: 'deserteurs'; lieu: Designe; hommes: number; compagnie: Designe; neuve?: true }
   /** La faction `faction` passe au palier `palier` de son entente envers la faction `envers` (`noyau/ententes.ts`). MyEdO/game#7194 */
   | { genre: 'entente'; faction: Designe; envers: Designe; palier: Designe }
   /** Ce que `par` fait de l'accord `accord` avec `envers` : `suite` ; un `fief` est le lieu `lieu`, que `par` remet (`noyau/accords.ts`). MyEdO/game#7712 */
@@ -542,7 +556,7 @@ export type RaisonDuRefus =
   | { motif: 'incompatible'; avec: RefTypee<'talent' | 'trait' | 'skill'> }
   | { motif: 'carriereAProlonger'; carriere: { id: string }; niveau: number }
   | { motif: 'parcoursSansTalent'; talent: { id: string } }
-  | { motif: 'interditALEspece' | 'notCovered' | 'alreadyDesignated' | 'takenByOther' | 'darkOnlyOne' | 'darkNeedsNormal' }
+  | { motif: 'interditALEspece' | 'secretDuMetier' | 'notCovered' | 'alreadyDesignated' | 'takenByOther' | 'darkOnlyOne' | 'darkNeedsNormal' }
   | { motif: 'domainCap'; cap: number }
   | { motif: 'prevDomain'; domain: { id: string }; advances: number; known: number; sorts: number; augmentations: number }
   | { motif: 'protectionInterdite'; qui: NomDeDonnee; carriere: { id: string } }
@@ -566,7 +580,7 @@ export type RaisonDuRefus =
   | { motif: 'horsListes' | 'horsImprimes'; sort: { id: string } }
   | { motif: 'quota'; sort: { id: string }; liste: NomDeDonnee; n: number }
   | { motif: 'inventoryLocked' | 'backgroundInCombat' | 'xpInCombat' | 'breakInCombat' }
-  | { motif: 'objetSansPorteur' | 'giveNotFound' | 'loadoutNotFound' | 'loadoutConjured' | 'loadoutLast' | 'loadoutItemNotFound'
+  | { motif: 'objetSansPorteur' | 'objetBrise' | 'giveNotFound' | 'loadoutNotFound' | 'loadoutConjured' | 'loadoutLast' | 'loadoutItemNotFound'
       | 'loadoutWorn' | 'mainInutilisable' | 'offHandIneligible' | 'offHandTwoHanded' | 'sangleIncompatible' | 'ramasserInconnu'
       | 'ramasserSansHeros' }
   | { motif: 'possessionIntrouvable' | 'dejaAbandonnee' | 'possessionHorsDuGroupe' | 'dejaAvecLeGroupe' | 'reprendreEmbarquee' | 'pasEmbarquee' | 'beteConvalescente'
@@ -618,17 +632,21 @@ export type RaisonDuRefus =
       | 'craftNoSkill' | 'craftNone' | 'inventionNonPlanifiee' | 'entrainementUnknown' | 'rituelNoSelection' | 'rituelEntame' | 'noSavoirMagie'
       | 'noPsychTrait' | 'psychTraitNotTarget' | 'sansArme' | 'noWeaponToMaster' | 'weaponNotTarget' | 'noArtefact' | 'artefactNotTarget'
       | 'noArmourToRepair' | 'armourNotTarget'
-      | 'noSpellToMemorize' | 'spellNotTarget' | 'aucunAnimalADresser' | 'aucunFamilierAAmeliorer' | 'aucunObjetAEcouler' | 'depotRestreint' | 'depositPurseKo' | 'bankTierKo'
+      | 'noSpellToMemorize' | 'spellNotTarget' | 'aucunAnimalADresser' | 'aucunFamilierAAmeliorer' | 'aucunObjetAEcouler' | 'aucunObjetAGraver' | 'depotRestreint' | 'depositPurseKo' | 'bankTierKo'
       | 'mecenatDepotKo' | 'faveurNonDue' | 'fermeAuxDetenus' | 'repondDUnDelit' | 'tuteurAbsentDeLaGeole' | 'carriereHorsDeLaGeole' | 'passageFerme' | 'sansAmende'; qui: NomDeDonnee }
   | { motif: 'possessionRequiseManquante'; qui: NomDeDonnee; objets: readonly { id: string }[] }
   | { motif: 'sansOutils' | 'sansAtelier'; qui: NomDeDonnee; metier: RefDesignee }
   | { motif: 'ouvrageHorsDuTalent'; qui: NomDeDonnee; talent: { id: string } }
   | { motif: 'metierHorsDeLOuvrage'; qui: NomDeDonnee; objet: { id: string }; metiers: RefDesignee[] }
   | { motif: 'composantManquant'; qui: NomDeDonnee; objet: { id: string }; creatures: string[]; unites: number }
+  | { motif: 'qualiteInadmise' | 'qualiteDejaLa' | 'runeHorsForme'; qualite: { id: string } }
+  | { motif: 'capacitesAuMaximum' | 'runesAuMaximum' | 'runesMajeuresAuMaximum'; max: number }
+  | { motif: 'dejaMagique' }
+  | { motif: 'sansRancuneDeSang'; qui: NomDeDonnee; qualite: { id: string } }
   /** L'objet `matiere` dont se tire une matière de l'ouvrage `objet`. HEPG 09 l.186 */
   | { motif: 'matiereManquante'; qui: NomDeDonnee; objet: { id: string }; matiere: { id: string } }
   | { motif: 'choixAFaire'; choix: 'ouvrage' | 'capacite' | 'batiment' | 'contact' | 'dieu' | 'benediction' | 'etablissement' | 'possession' | 'creancier'
-      | 'competence' | 'sourceARelever' | 'depot' | 'sort' | 'groupe' | 'talent' | 'entrainement' | 'animal' | 'familier' | 'discipline' | 'ingredient' | 'objet' | 'vise' | 'sens' | 'identite' | 'arme' }
+      | 'competence' | 'sourceARelever' | 'depot' | 'sort' | 'groupe' | 'talent' | 'entrainement' | 'animal' | 'familier' | 'discipline' | 'ingredient' | 'objet' | 'rune' | 'vise' | 'sens' | 'identite' | 'arme' }
   | { motif: 'montantAChoisir'; min: number; max: number }
   | { motif: 'specialisationDOuvrageAChoisir'; source: NomDeDonnee }
   | { motif: 'activiteHorsDuFamilier'; qui: NomDeDonnee; activite: NomDeDonnee }
@@ -687,7 +705,7 @@ export type RaisonDuRefus =
   | { motif: 'budgetDeLaRecrue'; carriere: { id: string }; raison: RaisonDuRefus }
   | { motif: 'modeNonDesservi' | 'groupeNonMonte' | 'passageSansTarif' | 'groupeTropCharge' | 'sansMembreDebout' | 'prixDesAlimentsRegionInconnue' }
   | { motif: 'adversairesPlusGrands' | 'alreadyAiming' | 'aucuneArmeADesarmer' | 'frenzyOnly' | 'localGame' | 'noBattement'
-      | 'noBattementTarget' | 'noCoupBas' | 'noDesarmement' | 'noDistraireTarget' | 'noEntanglingWeapon' | 'noFreeWeaponAttack' | 'noLoadedPostes'
+      | 'noBattementTarget' | 'noCoupBas' | 'noDesarmement' | 'noDistraireTarget' | 'noEntanglingWeapon' | 'runeEveillee' | 'noFreeWeaponAttack' | 'noLoadedPostes'
       | 'pasAMainsNues' | 'noMeleeSet' | 'noVisor' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
       | 'pushUndercrew' | 'shantyQuartSung' | 'singleLoadout' | 'sousLEtat' | 'spellNotFocusable' | 'stateNoRecoverTest'
       | 'unableToAct' | 'actionSpent' | 'noExtraAction' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noEmpriseTarget' | 'noFrenzy'
@@ -823,7 +841,9 @@ export type RaisonDuRefus =
   | { motif: 'doseDejaPrise'; qui: NomDeDonnee; objet: NomDeDonnee; periode: PeriodeDeDose }
   | { motif: 'objetNonPorte'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'objetHorsDeLaMainPrincipale'; qui: NomDeDonnee; objet: NomDeDonnee }
+  | { motif: 'objetReserveAuxGroupes'; objet: NomDeDonnee; groupes: readonly string[] }
   | { motif: 'objetEnRecharge'; objet: NomDeDonnee; heures: number }
+  | { motif: 'objetDepensePourLAventure'; objet: NomDeDonnee }
   | { motif: 'objetSansEntretien' | 'objetSansOccupant'; objet: NomDeDonnee }
   | { motif: 'magieEndormie'; objet: NomDeDonnee; raison: { id: string } | null }
   | { motif: 'consommableSansObjet'; qui: NomDeDonnee; objet: NomDeDonnee; sansObjet: RaisonSansObjet | FaitDeDureeDeMaladie }
@@ -1010,6 +1030,8 @@ export type EntreeDuJournal = HabitCommun & (
    *  Middenheim 04 p.115 ; SWC 06 l.85 */
   | { sorte: 'differe'; echeance: EcheanceDuFait; fait: FaitApplique; nom: PlayerText }
   | { sorte: 'refus'; raison: RaisonDuRefus }
+  /** Les runes de `objet` s'endorment, ou se réveillent (`null`). DPG 33 l.37, l.43 */
+  | { sorte: 'sommeilDeRune'; objet: PlayerText; sommeil: SommeilDeRune | null }
   | { sorte: 'consequencePerdue'; source: SourceDuFait; absent: 'cible' | 'navire' }
   | { sorte: 'narration'; texte: PlayerText; nombre?: number }
   /** La pose d'une zone de bataille pour `rounds` Rounds, ou sa dissipation ; `zone`, son entité et son libellé (`sourceDuLot`) ;

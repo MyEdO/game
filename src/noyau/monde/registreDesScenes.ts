@@ -12,6 +12,7 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { MapPlace } from '../worldMap';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 
 /** Une scène auteur du registre et le catalogue qui la fait entrer en jeu. */
@@ -45,6 +46,11 @@ export function sceneOuLOnEntre(s: Pick<Jeu, 'sceneInstances' | 'party'> & Parti
   const auteur = sceneAuteurDuRegistre(id);
   return auteur && sceneDeLaMutation(auteur, s.sceneInstances[id], s.party.length, catalogueDu(s));
 }
+
+/** La scène du lieu `lieu` (`MapPlace.scene`) : la scène jouée `jouee` si c'est elle, sinon sa scène AUTEUR ; hors de tout
+ *  lieu, la scène jouée. MyEdO/game#7442, MyEdO/game#7464 */
+export const sceneDuLieu = (jouee: Scene | null, lieu: Pick<MapPlace, 'scene'> | undefined): Scene | null | undefined =>
+  (!lieu || jouee?.id === lieu.scene.id ? jouee : sceneAuteurDuRegistre(lieu.scene.id));
 
 /** Vide le `sceneRegistry` : le retrait d'une partie suspendue (`retirerLeRegistre`) ; en test (#777), un « registre
  *  reparti de zéro » (reload) SANS `vi.resetModules()`, incompatible avec la suite sous `isolate:false` (fuite de

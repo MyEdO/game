@@ -518,6 +518,22 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
     }
   });
 
+  it('un membre que la rencontre damne quitte la partie au monde ; absent sans être sorti, le rapport est refusé', () => {
+    const { o } = partieDuGroupe();
+    try {
+      resoudreJusquAuCamp(o);
+      const rapport = rapportDeLaRencontre(o.partie.etat(), 'victoire');
+      const [perdu, ...restent] = rapport.party;
+      const sansLui = { ...rapport, party: restent, possessions: rapport.possessions.filter((p) => p.ownerId !== perdu.id) };
+      expect(o.partie.rendreLaRencontre(sansLui).refus).toEqual({ motif: 'autresMembres' });
+      expect(o.partie.rendreLaRencontre({ ...sansLui, sortis: { [perdu.id]: { sortie: 'damne' } } }).issue).toBe('appliquee');
+      const s = o.partie.etat();
+      expect([s.party.map((h) => h.id), s.succession.retires?.[perdu.id]]).toEqual([restent.map((h) => h.id), { sortie: 'damne' }]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
   it('les adversaires abattus à la rencontre du groupe entrent aux abattus du monde, dont le combat est lu puis oublié', () => {
     const { o } = partieDuGroupe();
     try {

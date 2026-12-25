@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import type { Possession } from '../engine/possession';
 import { garanti } from '../lib/garanti';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -9,8 +8,6 @@ import { buildScene } from './mapSpec';
 import { unitIdsOfKind, catalogEntryOf } from '../engine/articles';
 import { livrerLUnite } from './merchantFlow';
 import { inBattleId } from './monde/combatants';
-
-const MACHINE = 'pos-belier';
 
 /** Le groupe de quatre héros devant une porte, son premier propriétaire d'un bélier, dans une rencontre où `siege` donne l'assaut. */
 function devantLaPorte(siege: 'groupe' | 'ennemis' | undefined) {
@@ -22,11 +19,11 @@ function devantLaPorte(siege: 'groupe' | 'ennemis' | undefined) {
     walls: [{ x: 6, y: 5, side: 'N', structure: 'porte-de-ville' }],
     encounters: [{ id: 'assaut', ...(siege ? { siege } : {}), enemies: [{ creature: { id: 'gobelin' }, pos: { x: 6, y: 2 } }] }],
   }));
-  const belier: Possession = { uid: MACHINE, nature: 'engin', trappingId: 'belier-ade2', ownerId: party[0].id, location: { kind: 'avec-son-proprietaire' }, items: [] };
-  banc.setState({ possessions: [belier] });
+  banc.setState({ possessions: [] });
+  const uid = banc.actions.ajouterLaPossession({ nature: 'engin', trappingId: 'belier-ade2', ownerId: party[0].id, location: { kind: 'avec-son-proprietaire' }, items: [] });
   banc.actions.lancerLeCombat('assaut');
   const battle = garanti(banc.getState().battle, 'assaut', 'bataille');
-  return { banc, party, battle, machine: inBattleId(battle, MACHINE) };
+  return { banc, party, battle, uid, machine: inBattleId(battle, uid) };
 }
 
 describe('une machine de siège possédée entre en bataille (MyEdO/game#7632)', () => {
@@ -45,10 +42,10 @@ describe('une machine de siège possédée entre en bataille (MyEdO/game#7632)',
 
   it('la bataille finie, la possession revient intacte ; détruite, elle l’est au registre', () => {
     for (const detruite of [false, true]) {
-      const { banc, machine } = devantLaPorte('groupe');
+      const { banc, uid, machine } = devantLaPorte('groupe');
       if (detruite) machine!.dead = true;
       finalizeBattle(banc.getState, banc.setState);
-      expect(!!banc.getState().possessions.find((p) => p.uid === MACHINE)!.destroyed).toBe(detruite);
+      expect(!!banc.getState().possessions.find((p) => p.uid === uid)!.destroyed).toBe(detruite);
     }
   });
 });
@@ -63,6 +60,6 @@ describe('un engin de siège s’achète (MyEdO/game#7632)', () => {
     const article = garanti(catalogEntryOf('belier-ade2', catalogue), 'belier-ade2', 'article');
     expect(article).toMatchObject({ price: { gold: 10, silver: 0, brass: 0 }, availability: 'limitee', unit: { kind: 'engin', id: 'belier-ade2' } });
     livrerLUnite(banc.getState, banc.setState, article.unit!, hero.id, 'test');
-    expect(banc.getState().possessions).toMatchObject([{ nature: 'engin', trappingId: 'belier-ade2', ownerId: hero.id, location: { kind: 'avec-son-proprietaire' } }]);
+    expect(banc.getState().possessions).toMatchObject([{ nature: 'engin', exemplaire: { trappingId: 'belier-ade2' }, ownerId: hero.id, location: { kind: 'avec-son-proprietaire' } }]);
   });
 });

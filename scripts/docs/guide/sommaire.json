@@ -1403,13 +1403,20 @@
         "titre": "Runes naines",
         "sections": [
           "4e/forteresses-naines#savoir-runes",
-          "4e/objets-magiques#forger-une-rune--dpg-21-dpg-32-dpg-33-dpg-26",
-          "4e/objets-magiques#runes-darme--dpg-34",
-          "4e/objets-magiques#runes-darmure--dpg-34",
-          "4e/objets-magiques#talismans-runiques--dpg-34",
-          "4e/objets-magiques#runes-de-protection--dpg-34",
-          "4e/objets-magiques#runes-dingénierie--dpg-34",
-          "4e/objets-magiques#runes-du-destin--dpg-34-dpg-26"
+          "4e/runes-naines#compétences-et-talents-du-graveur-de-runes",
+          "4e/runes-naines#carrière-de-maître-des-runes-runesmith",
+          "4e/runes-naines#maîtres-des-runes-propriété-des-objets-et-runes-temporaires",
+          "4e/runes-naines#forger-une-rune-crafting-runes",
+          "4e/runes-naines#défauts-runiques-flawed-creations",
+          "4e/runes-naines#règles-des-runes--trois-forme-orgueil-jalousie-rules-of-the-runes",
+          "4e/runes-naines#runes-darmes-weapon-runes",
+          "4e/runes-naines#runes-darmures-armour-runes",
+          "4e/runes-naines#talismans-runiques-runic-talismans",
+          "4e/runes-naines#runes-de-protection-protection-runes",
+          "4e/runes-naines#runes-dingénierie-engineering-runes",
+          "4e/runes-naines#enclume-du-destin-et-ses-trois-runes-anvil-of-doom",
+          "4e/runes-naines#runes-nommées-par-les-livres-vf",
+          "4e/runes-naines#runes-de-lords-of-stone-and-steel"
         ]
       }
     ]
@@ -2090,7 +2097,8 @@
         "titre": "Les sièges",
         "sections": [
           "4e/combat#aa--structures-et-armes-de-siège",
-          "4e/combat#aa-eer-et-eerc--affamer-une-place-assiégée"
+          "4e/combat#aa-eer-et-eerc--affamer-une-place-assiégée",
+          "4e/combat#aa-eer-et-eerc--un-pays-qui-souffre-de-la-guerre"
         ],
         "dites": [
           "4e/combat#eerc--préparer-une-ville-à-un-siège"

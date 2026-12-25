@@ -6,7 +6,10 @@ import { adresseDeCreation, campagneDuPaquet, type BuiltinCampaign, type Profils
 import chroniquesProjet from './chroniques-projet.json';
 
 /** Le paquet du projet : la carte du Reikland, ses compagnies de départ et un plateau de rencontre par nature de lieu et
- *  de paysage, que désignent chacun de ses lieux et chacune de ses routes. MyEdO/game#5631, MyEdO/game#6460 */
+ *  de paysage, que désignent chacun de ses lieux et chacune de ses routes. MyEdO/game#5631, MyEdO/game#6460. Les deux karaks :
+ *  une Enclume du Destin à leur scène commune, un maître des runes à leur forge, qui instruit sans salaire et y accueille les graveurs, et des runes au seul chef de leur
+ *  garnison, deux porteurs de la même combinaison s'éteignant l'un l'autre. DPG 26 l.41 ; DPG 32 l.77 ; DPG 33 l.7, l.37 ;
+ *  ADE I 05 l.189 ; valeur d'adaptation MyEdO/game#7464 */
 export const chroniques: BuiltinCampaign = campagneDuPaquet(chroniquesProjet, 'chroniques-projet.json');
 
 /** Les vivres d'une recrue, en tête de son équipement de niveau 1. LDB 18 l.342 ; valeur d'adaptation MyEdO/game#5906 */
@@ -207,6 +210,13 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   },
 };
 
+/** Les soldats de l'Empire et des maisons du Reikland se font brigands quand nul ne les reprend, ni les morts ni le culte. AA 02 l.103 ; valeur
+ *  d'adaptation MyEdO/game#7713 */
+const DESERTEURS: NonNullable<ReglageDuTour['deserteurs']> = {
+  faction: 'bandits', profil: 'brigands', label: 'Bande de déserteurs',
+  de: ['armee-reguliere-du-reikland', 'maison-hardenburg', 'maison-wallenstein', 'maison-saponatheim', 'conseil-de-kemperbad'],
+};
+
 /** L'équipe qu'envoie chaque repaire d'un héros. Valeur d'adaptation MyEdO/game#7728 */
 const EQUIPES: NonNullable<ReglageDuTour['equipes']> = {
   gang: { poste: 'gros-bras', profil: 'equipe-de-gang', label: 'Gros bras du gang', faction: 'gangs-des-aventuriers', enVille: true },
@@ -219,7 +229,7 @@ const EQUIPES: NonNullable<ReglageDuTour['equipes']> = {
  *  (`MapRoute.ambush` : route, campagne, forêt, collines, fleuve), celle qu'aucun joueur ne tient se résume
  *  (choix de Clem, 2026-12-25, MyEdO/game#5982). Valeur d'adaptation MyEdO/game#5585, MyEdO/game#5959,
  *  MyEdO/game#6082, MyEdO/game#6460 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, equipes: EQUIPES, rencontres: 'resumees' };
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, equipes: EQUIPES, deserteurs: DESERTEURS, rencontres: 'resumees' };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
  *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition où la guerre coûte (ADE II 08 l.55-56), le plan du

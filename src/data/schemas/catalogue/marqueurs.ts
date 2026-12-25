@@ -11,7 +11,7 @@ import { espaceDe, type TYPES, type TypeEntite } from '../grammaire/ref';
 
 /** Un marqueur que le def de `T` déclare : une clé `<espace>?<marqueur>` de l'index généré (`IdsParEspace`). */
 export type MarqueurDe<T extends TypeEntite> = keyof IdsParEspace extends infer K
-  ? K extends `${(typeof TYPES)[T]['espace']}?${infer M}` ? (M extends `${string}=${string}` | `!${string}` ? never : M) : never
+  ? K extends `${(typeof TYPES)[T]['espace']}?${infer M}` ? (M extends `${string}=${string}` | `!${string}` | `${string}&${string}` ? never : M) : never
   : never;
 
 /** L'entrée `id` de `type` dans `cat` ; `undefined` quand l'espace de `type` n'a aucun dataset (`DATASET_DE_L_ESPACE`)

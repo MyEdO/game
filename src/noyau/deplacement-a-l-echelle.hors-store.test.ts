@@ -75,7 +75,7 @@ describe('à 10 m par case, chaque distance de déplacement se compte en mètres
 
   it('Charge : portée 16 m (une case), Avantage dès 4 m (une case), au-delà hors de portée', () => {
     const { H, E } = auTour(10);
-    expect(budgetDeCharge(g().battle!, H, 10)).toBe(1);
+    expect(budgetDeCharge(g().battle!, H, null, 10)).toBe(1);
     expect(portee(computeChargeReach(g))).toBe(1);
     E.pos = { x: 12, y: 10 };
     expect(attackPlan(g, H, E)).toMatchObject({ kind: 'charge', adv: 1 });
@@ -100,7 +100,7 @@ describe('à 2 m par case, les budgets restent ceux de la grille du livre', () =
   it('Marche M cases, Charge 2M, Fuite 2M, saut libre 0 et tenté 1', () => {
     const { H, E } = auTour(2);
     expect(mountMovement(g().battle!, H, 2)).toBe(4);
-    expect(budgetDeCharge(g().battle!, H, 2)).toBe(8);
+    expect(budgetDeCharge(g().battle!, H, null, 2)).toBe(8);
     expect(porteesDuSaut(4, 2, g().catalogue)).toEqual({ libre: 0, reussi: 1, max: 1 });
     E.pos = { x: 9, y: 10 };
     setEngaged(H, E);

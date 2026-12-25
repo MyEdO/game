@@ -69,6 +69,7 @@ import { TABLES as innFlow } from './innFlow';
 import { TABLES as rumeursFlow } from './rumeursFlow';
 import { TABLES as trainDeVie } from './trainDeVie';
 import { TABLES as conscience } from './conscience';
+import { TABLES as defautsDeRune } from './defautsDeRune';
 import { TABLES as amenagements } from './amenagements';
 import { TABLES as surmenage } from './surmenage';
 import { TABLES as personnel } from './personnel';
@@ -154,6 +155,7 @@ function assembler() {
     corruptionFlow.appliers,
     creationEnCours.appliers,
     critiqueDeNavire.appliers,
+    defautsDeRune.appliers,
     delegationDuPlan.appliers,
     deroute.appliers,
     encounterPsychFlow.appliers,

@@ -9,6 +9,7 @@ const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.
 /** Les exports du kit qui ne sont pas une primitive de la planche : outils DOM, interprètes du type de l'hôte, gabarits et
  *  pièces de gabarit. Un par ligne, triés. #5041 */
 const OUTILS = new Set([
+  'aDessiner',
   'aLaPlace',
   'ajusterLaScene',
   'ancrerLeCadre',
@@ -74,6 +75,7 @@ const OUTILS = new Set([
   'densiteDeLEcran',
   'designe',
   'dessinDuTrajet',
+  'dessinerALApproche',
   'dessinerLesElements',
   'ditDuHeros',
   'dossier',
@@ -117,6 +119,7 @@ const OUTILS = new Set([
   'frise',
   'friseDesEtapes',
   'friseDuTrajet',
+  'garderLeFocus',
   'genreDe',
   'gesteDeLaPuce',
   'gesteDeScene',
