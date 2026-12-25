@@ -69,6 +69,24 @@ describe('lieuOuvert', () => {
     expect([lus('bavarde', '.rang'), lus('bavarde', '.gestes')]).toEqual([['rejoindre'], ['acheter', 'vendre']]);
   });
 
+  it('qui parle au lieu dit pour qui, puis ce qu’il offre, et chaque geste ce qu’il engage', () => {
+    const page = poser([entite('porteParole/capitaine', 'Officier', [ligne('role', 'Garnison'), ligne('parole', 'Que voulez-vous ?'), bouton('sommer', 'Sommer', 'fenetreChoisir'), ligne('sommer/note', 'Ses hommes partent.')])]);
+    const lui = page.querySelector('[data-id="porteParole/capitaine"]')!;
+    expect([lui.querySelector('.rang')!.textContent!.trim(), lui.querySelector('.rang button')]).toEqual([expect.stringMatching(/Officier\s*Garnison$/), null]);
+    expect(lui.textContent!.indexOf('Que voulez-vous')).toBeLessThan(lui.textContent!.indexOf('Sommer'));
+    expect(lui.querySelector('.gestes')!.textContent).toContain('Ses hommes partent.');
+  });
+
+  it('qui attend une réponse passe avant tout le reste, sinon après les services', () => {
+    const capitaine = entite('porteParole/capitaine', 'Officier', [ligne('role', 'Garnison'), ligne('parole', 'Que voulez-vous ?'), bouton('sommer', 'Sommer', 'fenetreChoisir')]);
+    const places = (ton: Entite['ton']) => {
+      const texte = poser([service, { ...capitaine, ton }], { gestes: '<button>Tenir le lieu</button>' }).querySelector('.sur-place')!.textContent!;
+      return ['Officier', 'Tenir le lieu', 'La halle'].sort((a, b) => texte.indexOf(a) - texte.indexOf(b));
+    };
+    expect([places('alerte'), places('neutre')]).toEqual([['Officier', 'Tenir le lieu', 'La halle'], ['Tenir le lieu', 'La halle', 'Officier']]);
+    expect(poser([capitaine]).textContent, 'il y a quelqu’un').not.toContain('Aucun service');
+  });
+
   it('la carte s’ouvre d’un rond, sauf quand la page pose sa sortie', () => {
     const carte = bouton('lieu/carte', 'Ouvrir la carte', 'ouvrirLaCarte');
     const ouvre = (o?: PagesDuLieu) => poser([carte], o).querySelectorAll('[data-jeu*="ouvrirLaCarte"]').length;

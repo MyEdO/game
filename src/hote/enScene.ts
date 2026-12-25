@@ -8,7 +8,6 @@ import {
   ambitionsDuPorteur,
   bourseDeLaCompagnie,
   careerLabelFor,
-  compagniesEnScene,
   conditionLabel,
   catalogueDu,
   CLIC_DU_CHAMP,
@@ -25,6 +24,7 @@ import {
   fromBrass,
   humanizeRefus,
   intentionDuClicDExploration,
+  interlocuteursEnScene,
   fenetreDuJeu,
   joursALaTable,
   lieuDuGroupe,
@@ -50,13 +50,14 @@ import {
   type ConversationEnVue,
   type FouilleEnVue,
   type GesteDuService,
+  type InterlocuteurEnScene,
   type Jeu,
   type MarcheurEnVue,
   type Pt,
   type TestAnnonce,
 } from '../noyau/index';
 import { nomEtNombre, pluriel, t } from '../i18n';
-import { annonceDeLAffiche, titreDeLAffiche } from './ecran';
+import { annonceDeLAffiche, repliqueDuPorteParole, titreDeLAffiche } from './ecran';
 import type { Jeu as JeuDeLHote } from './elements';
 import type { CoupJoue } from './jouerLeJeu';
 import { quandDuMonde, texteDeLaGeole } from './projection';
@@ -75,10 +76,13 @@ export function sansChemin(s: Partie, cible: Pt, id?: string): boolean {
  *  (`prix`), ses chances (`test`), ou le combat qu'elle ouvre (`combat`). */
 export interface MarqueDeReponse { genre: 'titre' | 'prix' | 'test' | 'combat'; texte: string }
 
-export interface ReponseEnScene { id: string; texte: string; marques: MarqueDeReponse[]; note: string | null; refus: string | null; jeu: JeuDeLHote }
+export interface ReponseEnScene { id: string; texte: string; marques: MarqueDeReponse[]; note: string | null; refus: string | null; jeu: JeuDeLHote | { sujet: SujetDeConversation | null }; sujet?: SujetDeConversation }
+
+/** De quoi le groupe parle avec qui traite : de la place qu'il assiège, de celle qu'il rend, ou de tout autre accord. */
+export type SujetDeConversation = 'place' | 'reddition' | 'autre';
 
 /** Quelqu'un ou quelque chose que le groupe peut aborder ; `cle` : c'est là que mène son objectif ; `devant` : la case d'où
- *  il parle au meneur d'une compagnie de passage (`compagniesEnScene`), que son `jeu` aborde une fois là. */
+ *  il parle à qui s'y tient (`interlocuteursEnScene`), que son `jeu` aborde une fois là. */
 export interface PorteurEnScene { id: string; nom: string; role: string | null; personne: boolean; cle: boolean; pos: { x: number; y: number; z: number }; devant?: { x: number; y: number; z: number }; jeu: JeuDeLHote }
 
 export interface EnScene {
@@ -116,6 +120,7 @@ export interface DepartEnScene { lieu: string; par: string; geste: string; jours
  *  l'interlocuteur le jette ou que nul héros ne peut le tenter. */
 function chancesDe(s: Partie, test: TestAnnonce | undefined, cat: Catalogue): number | null {
   if (!test || test.interlocuteur) return null;
+  if (test.chances !== undefined) return test.chances;
   const chances = membresDebout(s, s.compagnieDuGroupe).filter((h) => peutTenter(h, test, cat)).map((h) => effectiveTarget(h, test, test.difficulty, undefined, cat).target);
   return chances.length ? Math.max(...chances) : null;
 }
@@ -144,35 +149,61 @@ function reponseEnScene(s: Partie, r: ReponseDuNoyau, cat: Catalogue): ReponseEn
   };
 }
 
+/** Les gestes de chaque sujet, au début de leur id ; `test` : ceux seulement qu'un Test décide. */
+const SUJETS: readonly { sujet: SujetDeConversation; de: readonly string[]; test?: true }[] = [
+  { sujet: 'place', de: ['sommer/'], test: true }, { sujet: 'reddition', de: ['rendre/'] }, { sujet: 'autre', de: ['proposer', 'present', 'denoncer', 'trahir'] },
+];
+
+const sujetDe = (g: GesteDuService): SujetDeConversation | undefined => SUJETS.find((x) => x.de.some((debut) => g.id.startsWith(debut)) && (!x.test || g.test))?.sujet;
+
+/** La conversation `c` telle qu'elle s'ouvre : d'abord ce qui presse et chaque sujet à aborder ; `ouvert`, les réponses de ce sujet seul, puis de quoi en
+ *  revenir. Un sujet à une réponse la donne tout de suite. PUR. MyEdO/game#7712 */
+export function conversationParSujet(c: NonNullable<EnScene['conversation']>, ouvert: SujetDeConversation | null): NonNullable<EnScene['conversation']> {
+  const ranges = SUJETS.filter(({ sujet }) => c.reponses.filter((r) => r.sujet === sujet).length > 1).map((x) => x.sujet);
+  const aborder = (sujet: SujetDeConversation | null, texte: string): ReponseEnScene => ({ id: `sujet/${sujet ?? 'revenir'}`, texte, marques: [], note: null, refus: null, jeu: { sujet } });
+  if (ouvert && ranges.includes(ouvert)) return {
+    ...c, replique: t(`ecran.enScene.sujet.${ouvert}.replique`), reponses: [...c.reponses.filter((r) => r.sujet === ouvert), aborder(null, t('ecran.enScene.sujet.revenir'))],
+  };
+  const [laisser, ...presse] = c.reponses.filter((r) => !r.sujet || !ranges.includes(r.sujet)).reverse();
+  return { ...c, reponses: [...presse.reverse(), ...ranges.map((x) => aborder(x, t(`ecran.enScene.sujet.${x}`))), laisser] };
+}
+
 /** Le geste `g` d'un établissement ou d'une compagnie, en réponses : ce qu'il engage sous son nom, et le refus d'une affiche
  *  qu'on propose au groupe. */
 function reponsesDuService(s: Partie, g: GesteDuService, cat: Catalogue): ReponseEnScene[] {
   const { affiche, engage, decliner } = g;
   const gain = engage?.montantAuSolde ?? engage?.gages;
-  const note = affiche ? annonceDeLAffiche(affiche) : engage ? [
+  const note = affiche ? annonceDeLAffiche(affiche) : !engage ? g.note ?? null : [
     engage.recit,
     engage.montantAuSolde === undefined || gain === undefined ? null : t('ecran.enScene.auSolde', { montant: formatMoney(fromBrass(gain)) }),
     engage.delaiJours === undefined ? null : t('ecran.enScene.delai', { jours: engage.delaiJours, s: pluriel(engage.delaiJours) }),
-  ].filter(Boolean).join(' ') : null;
+  ].filter(Boolean).join(' ');
   const reponse = (id: string, texte: string, geste: GesteDuService['geste'], reste: Partial<ReponseEnScene> = {}): ReponseEnScene =>
     ({ id, texte, marques: [], note: null, refus: null, jeu: { type: geste.verbe, args: geste.args }, ...reste });
   return [
-    reponse(g.id, affiche ? titreDeLAffiche(affiche) : g.libelle, g.geste, { marques: marquesDuCout(s, g, cat), note, refus: humanizeRefus(g.refus, cat) }),
+    reponse(g.id, affiche ? titreDeLAffiche(affiche) : g.libelle, g.geste, { marques: marquesDuCout(s, g, cat), note, refus: humanizeRefus(g.refus, cat), sujet: sujetDe(g) }),
     ...(decliner ? [reponse(`${g.id}/decliner`, decliner.libelle, decliner.geste)] : []),
   ];
 }
 
-/** Ce que proposent la compagnie de passage ou l'établissement que tient l'entité `aborde`, l'écran du lieu ouvert ; `null`
- *  sans l'un ni l'autre. MyEdO/game#7827 */
+/** Ce que dit `x` à qui l'aborde : le meneur d'une compagnie, combien des siens l'attendent et ce qu'il fait, ou, s'il emploie le groupe (`employeur`), qu'il l'attend ; un porte-parole, sa parole (`repliqueDuPorteParole`). */
+function repliqueDe({ nom, parole }: InterlocuteurEnScene, employeur: boolean): string {
+  if (parole.de !== 'compagnie') return repliqueDuPorteParole(parole);
+  const autres = parole.effectif - 1;
+  return [`*${t('ecran.enScene.compagnie', { nom, suite: t(autres ? 'ecran.enScene.suite' : 'ecran.enScene.seul', { n: autres, s: pluriel(autres) }) })}*`,
+    t(employeur ? 'ecran.enScene.rejointe' : parole.but === null ? 'ecran.enScene.passage' : `ecran.enScene.but.${parole.but}`)].join('\n\n');
+}
+
+/** Ce que propose qui se tient dans la scène (`interlocuteursEnScene`) ou l'établissement que tient l'entité `aborde`, l'écran du lieu ouvert ; `null`
+ *  sans l'un ni l'autre. MyEdO/game#7827 ; MyEdO/game#7712 */
 function abordeEnScene(s: Partie, aborde: string | null, cat: Catalogue): EnScene['conversation'] {
   if (aborde === null || fenetreDuJeu(s)?.cle !== 'ecranDuLieu') return null;
   const laisser: ReponseEnScene = { id: 'laisser', texte: t('ecran.enScene.laisser'), marques: [], note: null, refus: null, jeu: { type: NOM_DE_VERBE.fenetreFermer, args: ['ecranDuLieu'] } };
-  const compagnie = compagniesEnScene(s).find((c) => c.meneur.id === aborde);
-  if (compagnie) return {
-    orateur: { id: aborde, nom: nomEnVue(s, aborde) ?? compagnie.nom },
-    replique: [`*${t('ecran.enScene.compagnie', { nom: compagnie.nom, suite: t(compagnie.effectif > 1 ? 'ecran.enScene.suite' : 'ecran.enScene.seul', { n: compagnie.effectif - 1, s: pluriel(compagnie.effectif - 1) }) })}*`,
-      t(employeurDuGroupe(s)?.id === compagnie.id ? 'ecran.enScene.rejointe' : compagnie.but === null ? 'ecran.enScene.passage' : `ecran.enScene.but.${compagnie.but}`)].join('\n\n'),
-    reponses: [...compagnie.gestes.flatMap((g) => reponsesDuService(s, g, cat)), laisser],
+  const face = interlocuteursEnScene(s).find((x) => x.heros.id === aborde);
+  if (face) return {
+    orateur: { id: aborde, nom: nomEnVue(s, aborde) ?? face.nom },
+    replique: repliqueDe(face, employeurDuGroupe(s)?.id === face.id),
+    reponses: [...face.gestes.flatMap((g) => reponsesDuService(s, g, cat)), laisser],
   };
   const tenancier = s.scene?.entities.find((e) => e.id === aborde);
   if (!tenancier?.etablissement) return null;
@@ -312,8 +343,8 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
     cle: vers !== null && vers !== 'sortir' && vers.entite === id,
     jeu: { type: CLIC_DU_CHAMP, args: [pos, id] },
   }]));
-  const passage = geole ? [] : compagniesEnScene(s).map(({ meneur: chef, nom, pos, devant }): PorteurEnScene => ({
-    id: chef.id, nom: nomEnVue(s, chef.id) ?? nom, role: nom, pos: { ...pos, z: pos.z ?? 0 }, devant: { ...devant, z: devant.z ?? 0 }, personne: true, cle: false,
+  const passage = geole ? [] : interlocuteursEnScene(s).map(({ heros: chef, nom, role, pos, devant }): PorteurEnScene => ({
+    id: chef.id, nom: nomEnVue(s, chef.id) ?? nom, role, pos: { ...pos, z: pos.z ?? 0 }, devant: { ...devant, z: devant.z ?? 0 }, personne: true, cle: false,
     jeu: { type: NOM_DE_VERBE.ouvrirLeLieu, args: [] },
   }));
   const cle = porteurs.find((p) => p.cle);

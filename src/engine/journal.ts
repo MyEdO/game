@@ -343,7 +343,7 @@ export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
 export type SuiteDUnSiege = { suite: 'liberee' | 'affamee' } | { suite: 'enfermee' | 'dispersee'; par: Designe } | { suite: 'retenue'; jours: number } | { suite: 'consent'; condition: ConditionDeReddition }
   | { suite: 'rendue' | 'refus'; condition: ConditionDeReddition; par: Designe } | { suite: 'maladie'; par: Designe; hommes: number };
 /** Ce qu'il advient d'un accord, ou de sa proposition. MyEdO/game#7712 */
-export type SuiteDUnAccord = { suite: 'propose' | 'refuse' | 'conclu' | 'verse' | 'manque' | 'echu' | 'denonce' | 'trahi' } | { suite: 'fief'; lieu: Designe };
+export type SuiteDUnAccord = { suite: 'propose' | 'refuse' | 'conclu' | 'verse' | 'manque' | 'sansService' | 'echu' | 'denonce' | 'trahi' } | { suite: 'fief'; lieu: Designe };
 
 /** Où commande un chef : un poste d'un lieu, ou sa compagnie. MyEdO/game#7711 */
 type OuCommande = { lieu: Designe; poste: PosteDuLieu } | { compagnie: Designe };
@@ -904,7 +904,7 @@ export type RaisonDuRefus =
   | { motif: 'sansInterlocuteur' | 'dejaParle' | 'dejaOffert' | 'estimeTropBasse' | 'campHostile' | 'sansHommesADonner' | 'sonPropreCamp' | 'chefLoyal' | 'chefRival' | 'sansCamp' | 'posteSuperieurTenu' }
   /** Ce qui ferme un accord entre factions (`noyau/accords.ts`). MyEdO/game#7712 */
   | { motif: 'neTraitePas' | 'horsLaLoi' | 'dejaLies' | 'sertUnAutre' | 'tropFaible' | 'nulAMarier' | 'dejaEnPaix' | 'refusRecent' | 'dejaPropose' | 'sansProposition' | 'dejaBienVu' | 'sansAccord' | 'rienADevoir'
-      | 'dejaVerse' | 'pasSonVassal' | 'tientDejaUnLieu' | 'vassalTropNeuf' | 'sansFiefARemettre' | 'mariageIndissoluble' | 'accordTropNeuf' | 'duEnRetard' | 'cadeauRecent' | 'ententeTropBasse' | 'dejaDesSiens' }
+      | 'dejaVerse' | 'neSeDemandePas' | 'sansEnnemi' | 'tientDejaUnLieu' | 'sansFiefARemettre' | 'mariageIndissoluble' | 'accordATerme' | 'accordTropNeuf' | 'duEnRetard' | 'cadeauRecent' | 'sansRefus' | 'serviceDejaDu' | 'dejaDesSiens' }
   /** Ce qui ferme un geste du siège d'une place (`noyau/siegesDuTour.ts`). MyEdO/game#7708 */
   | { motif: 'sansFactionQuiPrenne' | 'garnisonCommandee' | 'neFaitPasDePrisonniers' | 'sommationRecente' | 'placeLibre' | 'conditionRefusee' | 'placeAffamee' }
   | { motif: 'placeFermee'; lieu: NomDeDonnee }

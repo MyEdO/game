@@ -9,7 +9,16 @@ import { jouerLeJeu, journalRelu, lignesSuivantes, refusDesResultats, type CoupJ
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { gainsDuGroupe } from '../../src/hote/ecran';
 import { coeurARouvrir } from '../../src/hote/groupe';
-import { departEnScene, enScene, groupeEnScene, jourDeRoute, marcheEnScene, sansChemin } from '../../src/hote/enScene';
+import {
+  conversationParSujet,
+  departEnScene,
+  enScene,
+  groupeEnScene,
+  jourDeRoute,
+  marcheEnScene,
+  sansChemin,
+  type SujetDeConversation,
+} from '../../src/hote/enScene';
 import { groupeALaTable, ouvrirLaPartieJoueur, type AffaireOuverte } from '../../src/hote/joueurDeCampagne';
 import { recitDeLaFenetre } from '../../src/hote/recit';
 import { affaireEnAttente, refusDeRendreLaVisite, visiteFinie } from '../../src/hote/tour';
@@ -110,6 +119,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     // À qui le groupe parle quand s'ouvre l'écran de son lieu : le meneur d'une compagnie de passage, ou ce qui tient un
     // établissement.
     let aborde: string | null = null;
+    // Le sujet qu'il aborde avec qui traite ; tout geste joué en revient.
+    let sujet: SujetDeConversation | null = null;
     /** Le groupe est-il arrivé à la case `pos`, sans que rien ne l'ait retenu en chemin ? */
     const arrive = (pos: { x: number; y: number }): boolean => {
       const s = etat();
@@ -361,7 +372,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       else posee({ type: 'panneau', refus, disposition, duJet, monde: null, zones: { ...vue, 'journal.lignes': [] }, surLaCarte: true });
       const { depart, aborder } = v.but ?? {};
       grandeScene.montrer(s, {
-        scene: v,
+        scene: { ...v, conversation: v.conversation && conversationParSujet(v.conversation, sujet) },
         outils: [
           ...(v.captif ? [] : [{ ...COMMANDES.carte, attrs: 'data-ouvrir="carte"' }]),
           { ...COMMANDES.journal, attrs: 'data-ouvrir="carnet"', fermee: vue['carnet.titre'].length ? null : 'Rien au journal pour le moment.' },
@@ -429,6 +440,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     };
     const poserLeCoup = (c: CoupJoue) => {
       panneau = c.panneau;
+      sujet = null;
       dire(c.journal);
       if (recusDits) { recus = []; recusDits = false; }
       recus.push(...c.resultats);
@@ -645,6 +657,11 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       if (cible.closest('[data-geste="scene"]')) {
         ouvert = null;
         return tenter(() => { if (fermerLeLieu) poserLeCoup(jouerLeJeu(o, fermerLeLieu, panneau)); });
+      }
+      const dit = cible.closest<HTMLElement>('[data-sujet]');
+      if (dit) {
+        sujet = (dit.dataset.sujet || null) as SujetDeConversation | null;
+        return rendre();
       }
       const aOuvrir = cible.closest<HTMLElement>('[data-ouvrir]')?.dataset.ouvrir;
       const choisi = cible.closest<HTMLElement>('[data-membre-en-scene]')?.dataset.membreEnScene;

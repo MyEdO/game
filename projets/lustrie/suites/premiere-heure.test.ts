@@ -236,7 +236,7 @@ describe('la première heure à Skeggi', () => {
       for (const r of reponses) repondre(r);
     };
     const repondre = (r: string) => {
-      expect(enScene(s())!.conversation?.reponses.map((x) => x.id), `${s().dialogue?.dialogueId} : on peut y répondre ${r}`).toContain(r);
+      expect(enScene(s())!.conversation?.reponses.map((x) => x.id), `${s().dialogue?.dialogue.id} : on peut y répondre ${r}`).toContain(r);
       j.o.partie.envoyer({ type: 'fenetreChoisir', args: ['dialogue', 'reponse', r] } as never);
       prendre();
       jouerLesGestesAttendus(j.o, [], {}, (e) => (e.pendingCascade ? null : true));

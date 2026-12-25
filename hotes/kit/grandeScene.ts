@@ -57,7 +57,7 @@ const marque = ({ genre, texte }: MarqueDeReponse): string => `<em class="gs-mar
 
 const reponse = (r: ReponseEnScene, k: number): string => {
   const sous = r.refus ?? r.note;
-  return `<button type="button" class="gs-reponse" data-reponse="${esc(r.id)}" data-touche="${k + 1}" ${r.refus === null ? joue(r.jeu) : 'aria-disabled="true"'}>${touche(String(k + 1))}<span>${esc(r.texte)}</span><span class="gs-marques">${r.marques.map(marque).join('')}</span>${sous ? `<small>${esc(sous)}</small>` : ''}</button>`;
+  return `<button type="button" class="gs-reponse" data-reponse="${esc(r.id)}" data-touche="${k + 1}" ${r.refus !== null ? 'aria-disabled="true"' : 'sujet' in r.jeu ? `data-sujet="${esc(r.jeu.sujet ?? '')}"` : joue(r.jeu)}>${touche(String(k + 1))}<span>${esc(r.texte)}</span><span class="gs-marques">${r.marques.map(marque).join('')}</span>${sous ? `<small>${esc(sous)}</small>` : ''}</button>`;
 };
 
 /** Les alinéas d'une réplique : l'italique du Markdown (`*…*`) dit ce qui se voit, non ce qui se dit. */

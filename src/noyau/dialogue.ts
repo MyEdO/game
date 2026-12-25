@@ -91,6 +91,8 @@ export interface TestAnnonce {
   characteristic?: CharKey;
   difficulty: Difficulty;
   drCible?: number;
+  /** Les chances du plus apte d'obtenir ce qu'il demande, en pour cent, quand réussir n'y suffit pas ou n'y est pas nécessaire. */
+  chances?: number;
   /** L'interlocuteur le jette (`FlowTest.interlocuteur`). ADE II 04 l.498 */
   interlocuteur?: true;
   /** Nul du groupe ne peut le tenter (`refusHorsDePortee`). */

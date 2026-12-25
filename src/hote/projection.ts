@@ -30,6 +30,7 @@ import {
   CLIC_DU_CHAMP,
   coupe,
   enTeteDuPorteur,
+  interlocuteursEnScene,
   isEngagedWith,
   offreArmee,
   mouvementDuTour,
@@ -71,6 +72,7 @@ import {
   nomEnVue,
   porteurEnVue,
   pnjDeSceneEnVue,
+  porteParoleAuLieu,
   porteurParId,
   voyageEnVue,
   carteEnVue,
@@ -197,7 +199,6 @@ import {
   type RaisonDuRefus,
   lanceurDeLaCorde,
   couperLeTrajet,
-  compagniesEnScene,
   type EndroitDeLaCarte,
 } from '../noyau/index';
 
@@ -715,12 +716,12 @@ const pretireDuCatalogue = (cat: Catalogue, id: string): Combatant | undefined =
 };
 
 /** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), un candidat
- *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`), sinon, à l'id de son aperçu
+ *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`) ou un porte-parole du lieu (`porteParoleAuLieu`), sinon, à l'id de son aperçu
  *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon un pré-tiré du catalogue
  *  de la partie (`pretireDuCatalogue`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
 export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
-  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
+  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
     ?? pretireDuCatalogue(catalogueDu(etat), id);
 };
 
@@ -767,15 +768,15 @@ export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDu
 }
 
 /** Le combattant `c` de la file, projeté : sa place et ses engagements y sont lus, son corps (Blessures, États, apparence) sur
- *  l'acteur que rend l'état (`actorIn`), qui n'est plus sa copie après le report de fin de rencontre. #4860 ; #7465 */
-function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant | undefined): CombattantProjete {
+ *  l'acteur que rend l'état (`actorIn`), qui n'est plus sa copie après le report de fin de rencontre ; `nom` : celui que le groupe lui connaît. #4860 ; #7465 */
+function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant | undefined, nom: string = garanti(nomEnVue(etat, c.id), c.id, 'nom du combattant projeté')): CombattantProjete {
   const cat = catalogueDu(etat);
   const d = actif ? distanceDeCombat(etat.scene, actif, c, cat) : Infinity;
   const corps = etat.battle ? garanti(actorIn(etat, c.id), c.id, 'corps du combattant projeté') : c;
   const vehicule = vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat);
   return {
     id: c.id,
-    nom: garanti(nomEnVue(etat, c.id), c.id, 'nom du combattant projeté'),
+    nom,
     camp: c.kind,
     pb: [corps.wounds.current, corps.wounds.max],
     avantage: elanDe(c),
@@ -816,7 +817,7 @@ export function combattantsTries(etat: EtatPourLaProjection): CombattantProjete[
 
 /** Le plateau, projeté sans actif (ni distance ni engagement) : en combat, les combattants en vue (`combattantEnVue`) dans
  *  l'ordre de la bataille ; en exploration, le meneur (`meneurDuMonde`) à la case du groupe, puis chaque personnage connu
- *  de la scène (`entitesConnues`) à la sienne, les compagnies de passage (`compagniesEnScene`), puis le reste du groupe
+ *  de la scène (`entitesConnues`) à la sienne, ceux à qui il y parle (`interlocuteursEnScene`), puis le reste du groupe
  *  autour de lui (`compagnonsEnVue`). MyEdO/game#7827 */
 export function plateauEnVue(etat: EtatPourLaProjection): CombattantProjete[] {
   if (etat.battle) return etat.battle.combatants.filter((c) => combattantEnVue(etat, c)).map((c) => combattant(etat, c, undefined));
@@ -826,7 +827,7 @@ export function plateauEnVue(etat: EtatPourLaProjection): CombattantProjete[] {
     return c ? [{ ...combattant(etat, c, undefined), pos }] : [];
   });
   const { x, y, z = 0 } = etat.partyPos;
-  const passants = compagniesEnScene(etat).map(({ meneur: chef, pos }): CombattantProjete => ({ ...combattant(etat, chef, undefined), pos: [pos.x, pos.y, pos.z ?? 0] }));
+  const passants = interlocuteursEnScene(etat).map(({ heros: chef, nom, pos }): CombattantProjete => ({ ...combattant(etat, chef, undefined, nomEnVue(etat, chef.id) ?? nom), pos: [pos.x, pos.y, pos.z ?? 0] }));
   return [...(meneur ? [{ ...combattant(etat, meneur, undefined), pos: [x, y, z] as [number, number, number] }] : []), ...gens, ...passants, ...(meneur ? compagnonsEnVue(etat, meneur) : [])];
 }
 

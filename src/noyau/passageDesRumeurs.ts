@@ -182,7 +182,7 @@ export function acheterLaRumeur(get: Get, set: Set, compagnie: IdDeCompagnie): v
 export function payerDUneFaveur(get: Get, set: Set, compagnie: IdDeCompagnie, heros: IdDeHeros): void {
   const { rumeur } = gesteJoue(get, 'payerDUneFaveur', compagnie);
   const nom = garanti(compagnieParId(get(), compagnie), compagnie, 'compagnie qui vend').label;
-  grantFavor(get, set, heros, 'mineure', nom, t('favor.rumeur.desc', { compagnie: nom }), 'due', compagnie);
+  grantFavor(get, set, heros, 'mineure', nom, t('favor.rumeur.desc', { compagnie: nom }), 'due', { creancier: compagnie });
   apprendre(get, set, rumeur, compagnie, 'faveur');
 }
 
