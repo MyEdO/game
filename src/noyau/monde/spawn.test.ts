@@ -441,7 +441,7 @@ describe('creatureToCombatant — fidélité du profil du bestiaire (LDB 76/78)'
     expect(big.wounds.max).toBe((bf + 2 * be + bfm) * 2); // Grande = ×2 (LDB 85)
   });
 
-  describe('Caractéristiques aléatoires (LDB 77 l.108 : « soustrayez -10 et ajoutez 2d10 »)', () => {
+  describe('Caractéristiques aléatoires (LDB 77 l.109 : « soustrayez -10 et ajoutez 2d10 »)', () => {
     const mutant = entreeDe('creatures', 'mutant', cat)!;
     it('chaque caractéristique tirée reste dans [v−8, v+10] ; déterministe par id ; ids ≠ → profils ≠', () => {
       const a = creatureToCombatant(mutant, 'enemy-0', sourceDeLaGraine, at, { randomChars: true }, cat);
@@ -749,7 +749,7 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
     expect([admis({ talents: [{ id: PLAFONNE, times: 2 }] }), admis({ talents: [{ id: PLAFONNE }] }), admis({ talents: [{ id: A_RANGS, times: 4 }] })]).toEqual([false, true, true]);
   });
 
-  it('la graine du tirage (`combat.graineDuTirage`) refait les Caractéristiques aléatoires du même id ; absente, l’id seul les tire (LDB 77 l.108, MyEdO/game#5815)', () => {
+  it('la graine du tirage (`combat.graineDuTirage`) refait les Caractéristiques aléatoires du même id ; absente, l’id seul les tire (LDB 77 l.109, MyEdO/game#5815)', () => {
     const sb: CustomStatblock = { type: 'statblock', label: 'Garde', char: tableTotale(CHAR_KEYS, () => 40) };
     const tirage = (graineDuTirage?: number) => CHAR_KEYS.map((k) => statblockToCombatant(sb, 'e1', sourceDeLaGraine, at, undefined, { randomChars: true, ...(graineDuTirage === undefined ? {} : { graineDuTirage }) }).characteristics[k]);
     expect(tirage(1)).toEqual(tirage(1));
@@ -1053,7 +1053,7 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
     const copies = posee.entities.filter((e) => ids.includes(e.id));
     expect(new Set([garde, ...copies].map((e) => nomDEntite(e, sansPreset, sourceDeLaGraine, cat))).size).toBe(6);
     expect(new Set([garde, ...copies].map((e) => JSON.stringify(ficheDEntite(e, sansPreset, sourceDeLaGraine, undefined, cat).details))).size).toBeGreaterThan(1);
-    expect(copies.every((e) => e.combat?.randomChars === true), 'chaque copie anonyme est variée (LDB 77 l.108)').toBe(true);
+    expect(copies.every((e) => e.combat?.randomChars === true), 'chaque copie anonyme est variée (LDB 77 l.109)').toBe(true);
   });
 
   it('la troupe d’un individu nommé ne coche pas la variation de ses copies (LDB 77 l.85, MyEdO/game#5883)', () => {

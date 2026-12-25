@@ -661,7 +661,7 @@ Une petite bâtisse décrépite en bois se dresse dans le coin nord-est du potag
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | - | 50 | -  | 50 | 30 | 30 | -  | -   | 5   | -  | -   | 44 |
 
-**Traits :** Arme +5, Bestial, Immunité psychologique, Insensible à la douleur, Morsure +5, Taille (Énorme) La gueule est grande ouverte, révélant des rangées de dents couvertes d'un pus sanguinolent et verdâtre. Les Personnages qui se sont fait tirer sur 6 m sont à portée de morsure : faites un jet d'attaque normal. Tout Personnage
+**Traits :** Arme +5, Bestial, Immunité psychologique, Insensible à la douleur, Morsure +5, Taille (Énorme) La gueule est grande ouverte, révélant des rangées de dents couvertes d'un pus sanguinolent et verdâtre. Les Personnages qui se sont fait tirer sur 6 m sont à portée de morsure : faites un jet d'attaque normal. Tout Personnage réduit à 0 Point de Blessure est avalé au Round suivant.
 
 <span id="page-101-0" data-folio="102"></span>
 ### ET ÇA BOUGE EN PLUS !

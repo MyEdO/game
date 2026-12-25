@@ -1163,7 +1163,7 @@ describe('le journal rédige l’eau et la cargaison d’un porteur, le reste d�
   });
 });
 
-describe('le journal rédige l’Amélioration installée, une réussite, et la commission livrée (MDG 12 l.197 ; MDG 15 l.260 ; #6869)', () => {
+describe('le journal rédige l’Amélioration installée, une réussite, et la commission livrée (MDG 12 l.199 ; MDG 15 l.260 ; #6869)', () => {
   const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
   const chantier = { libelle: fixtureText('Chantier') };
   it.each<[string, FaitApplique, string, string]>([
@@ -1628,7 +1628,7 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
     ['repères au signal (MDG 13 l.335, l.351)', { nature: 'reperes', dr: 3, phare: { signal: 'clocher', dr: 2 }, repere: fixtureText('Le cap tient.') }, navigation,
       'Orientation (DR +3, Clocher +2) : Le cap tient.'],
     ['repères sans signal (MDG 13 l.307-331)', { nature: 'reperes', dr: 2, repere: fixtureText('Le cap tient.') }, navigation, 'Orientation (DR +2) : Le cap tient.'],
-    ['cale surchargée (MDG 12 l.70-75)', { nature: 'caleSurchargee', palier: fixtureText('Lourde'), pct: 130, m: -1, dr: -2 }, { category: 'vehicles', id: 'cogue' },
+    ['cale surchargée (MDG 12 l.72-77)', { nature: 'caleSurchargee', palier: fixtureText('Lourde'), pct: 130, m: -1, dr: -2 }, { category: 'vehicles', id: 'cogue' },
       'Cale SURCHARGÉE (130 % de la Contenance) : Lourde — -1 M, -2 DR Manœuvre.'],
     ['changement de cap (MDG 13 l.322)', { nature: 'changementDeCap', cote: 'babord', rangee: fixtureText('Le navire pique.') }, navigation,
       'Changement de cap (dérive bâbord) : Le navire pique.'],

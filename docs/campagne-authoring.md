@@ -154,7 +154,7 @@ persistance — chaque combat spawn une coque fraîche.
   améliorations d'INSTANCE (ex. `proue-idole-de-stromfels`). `upgrades: NavalTraitRef[]` sur l'entité-coque
   accepte l'id de l'un OU l'autre kind : `findNavalTrait()`/`navalPassiveOps()` sont KIND-AGNOSTIQUES (ils
   résolvent tout id du catalogue et lisent son `passive` — un Trait intrinsèque posé en amélioration
-  d'instance est licite, ex. `renforce` — MDG 12 l.177 — sur la coque pirate de la Barge du Sel).
+  d'instance est licite, ex. `renforce` — MDG 12 l.179 — sur la coque pirate de la Barge du Sel).
 - `src/data/naval-ports.json` — Index des ports (Taille/Richesse/Production/Surplus/Demande RAW).
 - `src/data/crew-roles.json` — rôles d'équipage salarié (`wage` hebdomadaire) ; `src/data/crew-test-types.json`
   — types de Tests d'équipage (`progression`, `manoeuvre`, `perception`, `orientation`…).
@@ -674,7 +674,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   partagé par plusieurs PNJ = UN preset ; un statbloc complet porte `optionals: []` ; sa prose est une
   ADRESSE (`profil.descRef`, dérivée par `judge`, `scripts/source/derive-decoupes.mjs`) dans le livre de
   `source`, jamais le texte recopié.
-- **Tirer les Caractéristiques d'un personnage à la pose (LDB 77 l.108, #3710).** Dans l'inspecteur
+- **Tirer les Caractéristiques d'un personnage à la pose (LDB 77 l.109, #3710).** Dans l'inspecteur
   Godot, ouvre l'onglet Combat et ajoute au besoin le rôle au combat. Le réglage « Caractéristiques aléatoires »
   écrit `combat.randomChars` sur la pose, qu'elle porte une carrière, un préréglage ou un statbloc.
   Pour convertir les réglages de pose d'un ancien export avant de le réimporter, joue

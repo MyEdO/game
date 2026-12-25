@@ -4,7 +4,7 @@
  * n'importe RIEN de combatFlow.
  *
  * Lit GÉNÉRIQUEMENT les capacités d'arme (`resolveQualities` → `caps`) — aucun id d'arme ni chemin naval bespoke :
- *  - Tir de zone (`areaFire`), par bande de portée : AA 08 l.89-95 ; MDG 12 l.466-472 ;
+ *  - Tir de zone (`areaFire`), par bande de portée : AA 08 l.89-95 ; MDG 12 l.468-474 ;
  *  - Explosion (`explosion`), les Dégâts de la touche primaire et les États de l'arme par le chemin générique
  *    `onHit` : LDB 62 l.254 ; CRB 086 l.212.
  *
@@ -12,7 +12,7 @@
  *  - cible qui n'est pas un navire : le disque de l'aire (`blastRadiusTiles`) autour du centre, à l'échelle de la scène.
  *    EDOC 07 l.332 ;
  *  - cible = navire (`estNavire`) : son ÉQUIPAGE EXPOSÉ (`exposedCrew`, même précédent que les Éclats d'un Critique de
- *    coque), car à l'échelle Mer (10 m/case) le disque n'attraperait personne. MDG 13 l.584 ; MDG 12 l.466-472.
+ *    coque), car à l'échelle Mer (10 m/case) le disque n'attraperait personne. MDG 13 l.584 ; MDG 12 l.468-474.
  *
  * APPLIQUE chaque touche secondaire par la porte des Blessures (`crochetsDeBlessure`) et renvoie les lignes de journal.
  */
@@ -68,7 +68,7 @@ export interface AreaHit {
   weapon: Weapon;
   /** Dégâts BRUTS du tir (`qualityDamageStep` compris) déjà subis par la cible primaire. */
   damage: number;
-  /** Le jet pour toucher, commun à toutes les cibles de l'aire. LDB 62 l.254 ; AA 08 l.93 ; MDG 12 l.471 */
+  /** Le jet pour toucher, commun à toutes les cibles de l'aire. LDB 62 l.254 ; AA 08 l.93 ; MDG 12 l.473 */
   jet: JetPourToucher;
   /** Localisation de la touche primaire (re-jouée sur les cibles secondaires faute de jet par cible). */
   location: HitLocation;
@@ -196,9 +196,9 @@ export function resolveWeaponArea(
     const indice = tz.indice ?? 1;
     const rangeM = porteeDeTir(objetDuNarratif(campaignNarratif, cat), hit.attacker, weapon, cat); // Portée résolue (BF) + modificateur de munition
     const band = rangeM != null ? rangeBandId(hit.distanceTiles, rangeM, sceneMetresPerTile(scene), cat, reglesIgnorees(hit.attacker, weapon, cat)) : 'bout-portant';
-    // Bout portant : la cible seule. AA 08 l.91 ; MDG 12 l.470
+    // Bout portant : la cible seule. AA 08 l.91 ; MDG 12 l.472
     if (band !== 'bout-portant' || !target) {
-      // Les Indice plus proches VISIBLES du tireur ; sur une cible, l'arme porte déjà sa bande (`armeALaBandeDuTir`). AA 08 l.93-95 ; MDG 12 l.471-472
+      // Les Indice plus proches VISIBLES du tireur ; sur une cible, l'arme porte déjà sa bande (`armeALaBandeDuTir`). AA 08 l.93-95 ; MDG 12 l.473-474
       const dmg = band === 'extreme' && !target ? hit.damage - indice : hit.damage;
       const depuis = hit.attacker.pos && pointDeVueDe(hit.attacker, hit.attacker.pos);
       const voit = scene && depuis ? makeLosMemo(scene, voileDuLieu(get(), hit.attacker), cat).clear : undefined;

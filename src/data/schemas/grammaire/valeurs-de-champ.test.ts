@@ -150,7 +150,7 @@ const NOMMES = [
   'devoir|ambition|interet|orgueil',
   // `jauges.json › paliers[].conduite` (#7711) : ce que fait un chef à ce palier. AA 04 l.32
   'rentreDansLeRang|seVend|changeDeCamp|donneDesHommes|nObeitPlus',
-  // Le gouvernement d'un lieu et les affaires d'une ville (#7769). EERC 100 l.63 ; EDOC 05 l.238-240 ; MSR 04 l.323 ; MCLB 02 l.2304
+  // Le gouvernement d'un lieu et les affaires d'une ville (#7769). EERC 100 l.63 ; EDOC 05 l.238-240 ; MSR 04 l.327 ; MCLB 02 l.2304
   'bas|ordinaire|haut',
   'tenues|laissees',
   'commerce|foi|humbles|ordre|defense|impot|etrangers',
@@ -276,7 +276,7 @@ const NOMMES = [
   // `modificateur` (`reglesOptionnelles.ts`) : la lecture signée d'une règle chiffrée, bonus tel quel, malus en négatif.
   'bonus|malus',
   'boule|griffon',
-  // `familleDEnginSchema` (#4574) : la famille d'un engin que lit `removeShipPoste`. MDG 12 l.385, l.393
+  // `familleDEnginSchema` (#4574) : la famille d'un engin que lit `removeShipPoste`. MDG 12 l.387, l.395
   'camp|lanceur',
   'canon|pierrier',
   'capacite-de-combat|capacite-de-tir',
@@ -309,7 +309,7 @@ const NOMMES = [
   // `couchageDAubergeSchema` (#4277) : les couchages d'auberge d'un hébergement (LDB 66 l.12-16, l.28).
   'commune|chambre|grande|belle|repas',
   // `availabilitySchema`, `dispoPctAvailabilitySchema`, `harvestRaritySchema`, `harvestDangerSchema` (#3691),
-  // `harvestSizeSchema`, `conservationSchema`, `etatDeRecolteSchema` (#738) : Disponibilité (LDB 59) et récolte (ZI 13 l.286-310, l.388-405), en ids nommés.
+  // `harvestSizeSchema`, `conservationSchema`, `etatDeRecolteSchema` (#738) : Disponibilité (LDB 59) et récolte (ZI 13 l.286-310, l.389-406), en ids nommés.
   'commune|limitee|rare|exotique',
   'limitee|rare',
   'commune|limitee|rare|exotique|unique',
@@ -317,7 +317,7 @@ const NOMMES = [
   'inf-moyenne|moyenne|grande|enorme|monstrueuse',
   'frais|conserve|faisande|pourri',
   'frais|conserve|faisande|pourri|perdu',
-  // `giveTrappingSchema.recolte` (#738) : la pièce donnée vient d'une dépouille. ZI 13 l.388-394
+  // `giveTrappingSchema.recolte` (#738) : la pièce donnée vient d'une dépouille. ZI 13 l.389-395
   'fraiche|conservee',
   // `settlementSchema` (LDB 59 l.25-34) et `marketModeSchema` (#3606) : la taille d'agglomération d'un
   // marché et le mode de marché d'un marchand de scène.

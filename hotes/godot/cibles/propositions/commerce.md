@@ -149,7 +149,7 @@ bandeau de jet opposé est celui du combat.
   voie choisie armée, les parts (2 CO chacun), « Réparer la coque ».
 - Verbes : `reparerLeNavire()`, `reparerParLeGroupe()`, `carenerLeNavire()`, `installerLAmelioration(traitId, units?)`.
 - RAW : réparation 1 CO par Blessure, 1d10 heures MDG 13 l.643 ; par le groupe, Charpentier −10 MDG 13 l.641,
-  pièces détachées MDG 15 l.306 ; Salissures MDG 13 l.144-159 ; Améliorations MDG 12 l.195-364 ; pose MDG 15 l.254.
+  pièces détachées MDG 15 l.306 ; Salissures MDG 13 l.144-159 ; Améliorations MDG 12 l.197-366 ; pose MDG 15 l.254.
   Code : `src/noyau/seaVoyageFlow.ts` (`devisDeChantier`, `reparerAuPort`, `reparerParLeGroupe`,
   `portCareenVessel`, `installerLAmelioration`).
 - À valider : une voie à la fois, pas de devis cumulé ; la durée de pose (1d10 jours) et le Métier 50 du constructeur
@@ -165,7 +165,7 @@ bandeau de jet opposé est celui du combat.
   `src/hote/escale.ts`) ; au pied de la page, l'alerte « Aucun Capitaine à bord. ».
 - `port-recrutement-surcharge` (#2853) : la même page sous une cale au-delà de sa Contenance, 27 recrues embarquables,
   7 sans surcharge, et l'alerte du palier de `port.overloaded` (110 %, « Surchargé », –1 M, –1 DR Manœuvre ;
-  MDG 12 l.68-77).
+  MDG 12 l.70-79).
 - Verbes : `recruterLEquipage(roleId, count?)`, `renvoyerLEquipage(roleId, count?)`.
 - RAW : soldes MDG 14 l.293-302. Code : `src/noyau/portFlow.ts` (`rolesRecrutables`, `recruterLEquipage`, `renvoyerLEquipage`).
 - À valider : seuls Mousse et Chirurgien sont des lignes du livre, les sept autres soldes sont une correspondance
@@ -198,7 +198,7 @@ bandeau de jet opposé est celui du combat.
 - Le décor `salle` est celui des soins entre héros, la salle qui recule derrière eux.
 - Zones : `src/hote/villeGouvernee.ts`, sur `src/noyau/villeEnVue.ts`. Verbes : `src/noyau/siegerEnVille.ts`.
 - « Écarter la rivale » attend l'intrigue (#7489).
-- RAW : EERC 100 l.63 ; LDB 09 l.91-93 ; MCLB 02 l.2304 ; MSR 04 l.323-327 ; EDOC 05 l.238-240 ; EDO 10 l.23-39.
+- RAW : EERC 100 l.63 ; LDB 09 l.91-93 ; MCLB 02 l.2304 ; MSR 04 l.327-331 ; EDOC 05 l.238-240 ; EDO 10 l.23-39.
 
 ## prisonniers (2026-12-24, #7707)
 - Les captifs que garde le groupe et les siens aux mains d'un autre, au gabarit `commerce` : `sources/maquettes/prisonniers.ts`, trois

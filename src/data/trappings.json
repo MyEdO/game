@@ -9875,11 +9875,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3785-3787) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3786-3788) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
     "source": {
       "book": "livre-de-base",
       "page": 115,
-      "note": "LDB 08 l.3785-3787"
+      "note": "LDB 08 l.3786-3788"
     }
   },
   {
@@ -12563,11 +12563,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3282) : Encombrement posé sur le repère Bésicles, Enc 0 (LDB 67 l.22).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3283) : Encombrement posé sur le repère Bésicles, Enc 0 (LDB 67 l.22).",
     "source": {
       "book": "livre-de-base",
       "page": 106,
-      "note": "LDB 08 l.3282"
+      "note": "LDB 08 l.3283"
     }
   },
   {
@@ -20923,11 +20923,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3757) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3758) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
     "source": {
       "book": "livre-de-base",
       "page": 115,
-      "note": "LDB 08 l.3757"
+      "note": "LDB 08 l.3758"
     }
   },
   {
@@ -21348,11 +21348,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3274) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la besace (l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3275) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la besace (l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 106,
-      "note": "LDB 08 l.3274"
+      "note": "LDB 08 l.3275"
     }
   },
   {
@@ -21372,11 +21372,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (AA 03 l.414) : Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23).",
+    "maison": "Aucune table d'équipement ne liste cet objet (AA 03 l.416) : Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23).",
     "source": {
       "book": "aux-armes",
       "page": 36,
-      "note": "AA 03 l.414"
+      "note": "AA 03 l.416"
     }
   },
   {
@@ -21409,7 +21409,7 @@
       {
         "book": "aux-armes",
         "page": 46,
-        "note": "AA 04 l.222"
+        "note": "AA 04 l.223"
       }
     ]
   },
@@ -25784,7 +25784,7 @@
         ]
       }
     },
-    "maison": "ZI 13 l.474 demande un dard de vouivre ; une pièce de créature ne dit pas de quel organe elle vient : toute pièce de vouivre en tient lieu. ZI 13 l.476 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "maison": "ZI 13 l.475 demande un dard de vouivre ; une pièce de créature ne dit pas de quel organe elle vient : toute pièce de vouivre en tient lieu. ZI 13 l.477 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 13 l.722-729 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
     "preparation": "onguent",
     "fabrication": {
       "composant": {
@@ -25869,7 +25869,7 @@
         }
       }
     },
-    "maison": "ZI 13 l.488 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.480 nomme aussi une préparation crue, que la table ne vend pas (l.726) : elle n’est pas offerte. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "maison": "ZI 13 l.489 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.481 nomme aussi une préparation crue, que la table ne vend pas (l.727) : elle n’est pas offerte. ZI 13 l.722-729 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
     "preparation": "potion",
     "preparations": [
       {
@@ -26063,7 +26063,7 @@
     "consumableDuration": {
       "hours": 8
     },
-    "maison": "ZI 13 l.496-505 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "maison": "ZI 13 l.497-506 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 13 l.722-729 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -26481,7 +26481,7 @@
         }
       }
     },
-    "maison": "ZI 13 l.513-515 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "maison": "ZI 13 l.514-516 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 13 l.722-729 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -26613,7 +26613,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 106,
-      "note": "ZI 13 l.548-550"
+      "note": "ZI 13 l.549-551"
     },
     "qualities": [],
     "specsSource": "poisons",
@@ -26631,7 +26631,7 @@
         ]
       }
     },
-    "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication.",
+    "maison": "ZI 13 l.549 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication.",
     "variants": [
       {
         "when": {
@@ -26687,7 +26687,7 @@
             "etapes": []
           }
         },
-        "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication. CRB 040 l.5 : le Test « correctly identifies the poison and the antidote required » ; lecture maison révisable : il se joue quand l’antidote est administré, et son échec le gâche. CRB 042 l.95 : l’Exténué « ingesting poison requires a night's sleep » ; l’antidote le laisse au repos."
+        "maison": "ZI 13 l.549 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication. CRB 040 l.5 : le Test « correctly identifies the poison and the antidote required » ; lecture maison révisable : il se joue quand l’antidote est administré, et son échec le gâche. CRB 042 l.95 : l’Exténué « ingesting poison requires a night's sleep » ; l’antidote le laisse au repos."
       }
     ],
     "descRef": {
@@ -27272,7 +27272,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 109,
-      "note": "ZI 13 l.665"
+      "note": "ZI 13 l.666"
     },
     "qualities": [],
     "consumable": {
@@ -27808,7 +27808,7 @@
         ]
       }
     },
-    "maison": "ZI 13 l.802 : la lame ne se brise jamais tant qu’on la manie ; hors du combat, sa rouille et ses chutes ne se jouent pas."
+    "maison": "ZI 13 l.803 : la lame ne se brise jamais tant qu’on la manie ; hors du combat, sa rouille et ses chutes ne se jouent pas."
   },
   {
     "id": "surin-de-l-aigle",
@@ -28279,7 +28279,7 @@
         "id": "arme-simple"
       }
     },
-    "maison": "ZI 13 l.897 : une épée ou une dague ; la fiche est une épée. ZI 13 l.905 : le livre ne donne pas la durée chez le blessé ; elle court jusqu’à la fin de la rencontre."
+    "maison": "ZI 13 l.898 : une épée ou une dague ; la fiche est une épée. ZI 13 l.906 : le livre ne donne pas la durée chez le blessé ; elle court jusqu’à la fin de la rencontre."
   },
   {
     "id": "vision-de-vie",
@@ -28366,7 +28366,7 @@
         "id": "bouclier"
       }
     },
-    "maison": "ZI 13 l.915 : la Peur qu’un mort-vivant inspirait déjà de son vivant n’est pas distinguée ; le bouclier neutralise toute Peur de mort-vivant."
+    "maison": "ZI 13 l.916 : la Peur qu’un mort-vivant inspirait déjà de son vivant n’est pas distinguée ; le bouclier neutralise toute Peur de mort-vivant."
   },
   {
     "id": "cape-du-loup",
@@ -28426,7 +28426,7 @@
         "id": "cape"
       }
     },
-    "maison": "ZI 13 l.933 : le bestiaire n’a aucune fiche de chèvre ; les loups monstrueux y comptent parmi les loups."
+    "maison": "ZI 13 l.934 : le bestiaire n’a aucune fiche de chèvre ; les loups monstrueux y comptent parmi les loups."
   },
   {
     "id": "gants-de-l-etrangleur",
@@ -28680,7 +28680,7 @@
         "id": "amulette"
       }
     },
-    "maison": "ZI 13 l.972 : le livre ne chiffre pas le sang versé ; il coûte 1 Blessure. Le Test de Force se retente à chaque Action."
+    "maison": "ZI 13 l.973 : le livre ne chiffre pas le sang versé ; il coûte 1 Blessure. Le Test de Force se retente à chaque Action."
   },
   {
     "id": "carreau-de-baliste",
@@ -30883,7 +30883,7 @@
         }
       }
     },
-    "maison": "VDM 12 l.61 : un parchemin de la Sorcellerie est source d’Exposition Mineure, quand ADE II 04 l.418 la dit modérée ; lecture maison révisable : le livre le plus récent, celui dont vient la fiche. VDM 12 l.61 ne dit rien de la Magie naturelle : l’Exposition Mineure vient d’ADE II 04 l.418. LDB 10 l.650 : lire demande le Talent Lire/Écrire.",
+    "maison": "VDM 12 l.61 : un parchemin de la Sorcellerie est source d’Exposition Mineure, quand ADE II 04 l.418 la dit modérée ; lecture maison révisable : le livre le plus récent, celui dont vient la fiche. VDM 12 l.61 ne dit rien de la Magie naturelle : l’Exposition Mineure vient d’ADE II 04 l.418. LDB 10 l.651 : lire demande le Talent Lire/Écrire.",
     "artefact": {
       "id": "parchemin"
     },

@@ -1,7 +1,7 @@
 /**
  * LES SORTS D'UN PNJ (#3715) : ceux que l'auteur choisit (`SceneEntity.combat.spells`), puis ce que les Talents de
  * lanceur donnent d'office au nombre que le livre chiffre (`apprentissage.offerts`), tiré sur le flux de l'id du
- * porteur : LDB 10 l.625, l.704-708, l.714 ; EDOC 13 l.262 ; CRB 021 l.31, l.117, l.348, l.468, l.744. Un Talent qui n'en
+ * porteur : LDB 10 l.625, l.705-709, l.715 ; EDOC 13 l.262 ; CRB 021 l.31, l.117, l.348, l.468, l.744. Un Talent qui n'en
  * offre aucun et les Traits Lanceur de Sorts et Miracles (LDB 85 l.207, l.233) n'en chiffrent pas : arbitrage du
  * 2026-11-08 au ticket #3715. Une liste imprimée au profil fait foi.
  */
@@ -63,7 +63,7 @@ export function sortsImprimes(p: PorteurDeFiche | undefined, cat: Catalogue = ca
 
 /** Le nombre de Sorts qu'un Talent de lanceur de `c` donne d'office : ceux qu'il offre (`apprentissage.offerts`), à chaque
  *  prise s'ils en valent une ; ceux des `quotas` d'un gabarit pour Magie mineure, un Domaine nommé et un Domaine.
- *  LDB 10 l.625, l.704-708, l.714 ; CRB 021 l.31, l.117, l.348, l.468, l.744 */
+ *  LDB 10 l.625, l.705-709, l.715 ; CRB 021 l.31, l.117, l.348, l.468, l.744 */
 function quotaDuTalent(c: Combatant, { kind, niveau, spec, apprentissage }: CasterTalent, cat: Catalogue, quotas: QuotasDeSorts | undefined): number | undefined {
   if (quotas && kind === 'mineure') return quotas.mineure;
   const nomme = kind === 'arcane' ? quotas?.parDomaine?.find((q) => q.domaine.id === spec) : undefined;

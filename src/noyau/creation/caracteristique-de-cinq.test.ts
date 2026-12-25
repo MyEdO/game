@@ -1,7 +1,7 @@
 /**
  * Une Caractéristique d'espèce tirée d'un profil à 5 (base −5) : sous la création 4e, un seul d10, aux deux sites de
  * tirage, le brouillon (`draftChars`, `buildHero`) et le moteur (`createHero`) ; sous `creation-5e`, base plus 2d10,
- * plancher 0. LDB 05 l.337-339 ; LDB 77 l.108, l.110 ; CRB 102 l.19 (MyEdO/game#5216)
+ * plancher 0. LDB 05 l.337-339 ; LDB 77 l.109, l.111 ; CRB 102 l.19 (MyEdO/game#5216)
  */
 import { describe, it, expect } from 'vitest';
 import { composerLeJeu } from '../../hote/catalogue';
@@ -43,7 +43,7 @@ function tire(f: readonly number[], cat: Catalogue) {
 }
 const valeurs = (xs: number[]) => [...new Set(xs)].sort((a, b) => a - b);
 
-describe('sous la création 4e, la Caractéristique à base −5 ne lance qu’un d10 (LDB 77 l.108)', () => {
+describe('sous la création 4e, la Caractéristique à base −5 ne lance qu’un d10 (LDB 77 l.109)', () => {
   it('tirée : la première face de sa paire, de 1 à 10 ; les autres gardent base plus 2d10', () => {
     const socs = UN_D10.map((a) => {
       const d = tire(faces(a), cat4e);
@@ -55,7 +55,7 @@ describe('sous la création 4e, la Caractéristique à base −5 ne lance qu’u
     expect(valeurs(socs)).toEqual(UN_D10);
   });
 
-  it('réassignée : la première face de la paire qu’elle tient (maison révisable #5216, LDB 77 l.110 ; LDB 05 l.339)', () => {
+  it('réassignée : la première face de la paire qu’elle tient (maison révisable #5216, LDB 77 l.111 ; LDB 05 l.339)', () => {
     const d = withCharMode(tire(VARIEES, cat4e), 'reassigne');
     const paires = charRollPairs(d);
     expect(CHAR_KEYS.map((_, j) => draftChars(withAssignment(d, SOC, j), cat4e)[SOC])).toEqual(paires.map(([a]) => a));

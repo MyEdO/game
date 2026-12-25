@@ -47,7 +47,7 @@ import { garanti } from '../lib/garanti';
 export type VariationDeLAchat = { genre: 'region' | 'partage' | 'remise' | 'consigne'; pourcent: number };
 
 /** Le devis d'achat d'une offre, avant Marchandage : l'Enc retenu et sa borne, l'estimation en CO et ce qui la fait varier du
- *  prix de base, dans leur ordre, l'entrée en surcharge (MDG 12 l.70-75), le refus, les DR que le vendeur ajoute à son
+ *  prix de base, dans leur ordre, l'entrée en surcharge (MDG 12 l.72-77), le refus, les DR que le vendeur ajoute à son
  *  Marchandage (MDG 15 l.335-341). */
 export interface DevisDeCargaison { enc: number; max: number; estimationGold: number; variations: VariationDeLAchat[]; surcharge: boolean; refus: RaisonDuRefus | null; drDuVendeur?: number }
 

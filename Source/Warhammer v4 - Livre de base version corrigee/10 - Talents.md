@@ -630,6 +630,7 @@ Vous êtes béni par l'un des dieux, et pouvez donc effectuer l'un des Miracles 
 
 **Tests :** Recherche et Langue si la vitesse de lecture est importante
 
+Vous lisez les livres à une cadence effrénée.
 
 <span id="page-141-0" data-folio="140"></span>Vous pouvez inverser un Test de Recherche raté si cela permet de le réussir. Si la vitesse à laquelle vous lisez est importante pendant un combat, un Test de Langue réussi vous permet de lire et de bien comprendre un nombre de pages par Round égal à votre DR plus votre niveau de Lecture rapide (minimum 1, même si vous avez raté le Test).
 
@@ -720,7 +721,6 @@ Vous portez en vous l'étincelle de la magie et maîtrisez les techniques pour l
 | Jusqu'à Bonus FM x 3              | 150 PX                                            |
 | Jusqu'à Bonus FM x 4              | 200 PX                                            |
 | … et ainsi de suite.              |                                                   |
-
 
 <span id="page-142-0" data-folio="141"></span>Donc, si votre Bonus de Force Mentale est de 3 et que vous disposez déjà de 3 Sorts mineurs, il vous en coûtera 50 PX pour le premier, puis 100 PX pour les 3 suivants, et ainsi de suite. Les règles complètes pour l'apprentissage de nouveaux Sorts se trouvent au **Chapitre 8 : Magie**.
 

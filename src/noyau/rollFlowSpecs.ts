@@ -1487,7 +1487,7 @@ export const FLOWS = paresseux({
       derive: (_s, r) => (estJete(r.result) ? { result: bumpSL(r.result) } : null),
     },
     // Inversion (LDB 12 l.42) du Round : le Test du Test étendu (Studieux LDB 11 l.55, Lecture rapide
-    // LDB 10 l.634 sur Recherche ; jetons).
+    // LDB 10 l.635 sur Recherche ; jetons).
     reverse: {
       skillOf: (_s, _r, _a, _g, p) => ({ skill: p.skill, characteristic: p.characteristic }),
       current: (r) => r.result ?? null,
@@ -1984,7 +1984,7 @@ export const FLOWS = paresseux({
         return { sl: b.sl, ...(b.drComptes !== p.drComptes ? { drComptes: b.drComptes } : {}) };
       },
     },
-    // Inversion (LDB 12 l.42) : la Compétence du Test (Studieux LDB 11 l.55 et Lecture rapide LDB 10 l.634
+    // Inversion (LDB 12 l.42) : la Compétence du Test (Studieux LDB 11 l.55 et Lecture rapide LDB 10 l.635
     // sur Recherche, Sociable LDB 11 l.25 sur Ragot). Une Activité se joue « Entre deux aventures » (LDB 23 l.5) :
     // aucun jeton « pour votre prochaine aventure » n'y vaut (LDB 23 l.209/218).
     reverse: {

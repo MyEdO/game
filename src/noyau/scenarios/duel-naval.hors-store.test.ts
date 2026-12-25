@@ -98,7 +98,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     for (const h of heroesAboard) expect(b.order).not.toContain(h.id);
   });
 
-  it('APPROCHE : les coques s’ouvrent à ~150 m (portée LONGUE, MDG 12 l.401) — plusieurs Rounds avant contact', () => {
+  it('APPROCHE : les coques s’ouvrent à ~150 m (portée LONGUE, MDG 12 l.403) — plusieurs Rounds avant contact', () => {
     const mpt = sceneMetresPerTile(banc.getState().scene);
     const dist0 = chebyshev(ship('grimm-duel').pos!, ship('cogue-duel').pos!) * mpt;
     expect(dist0).toBeGreaterThanOrEqual(140); // ~150 m
@@ -152,7 +152,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     expect(ship('grimm-duel').wounds.current < before).toBe(test.sorte === 'testDEquipage' && test.reussi);
   });
 
-  it('IA DE COQUE sans barreur apte : échec sans jet, refus nommé au journal, la coque avance de 2·M mètres à l’échelle de la scène sans virer, Man ignoré (LDB 09 l.30 ; MDG 12 l.50 ; MDG 13 l.49, l.68-75, l.119)', () => {
+  it('IA DE COQUE sans barreur apte : échec sans jet, refus nommé au journal, la coque avance de 2·M mètres à l’échelle de la scène sans virer, Man ignoré (LDB 09 l.30 ; MDG 12 l.52 ; MDG 13 l.49, l.68-75, l.119)', () => {
     const b = banc.getState().battle!;
     const cogue = ship('cogue-duel');
     const ko = new Set(cogue.crewIds ?? []);

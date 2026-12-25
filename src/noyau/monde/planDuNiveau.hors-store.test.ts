@@ -237,7 +237,7 @@ describe('plans de carrière livrés', () => {
     },
   );
 
-  describe.each(plansDeCarriere.filter((plan) => prenantMagieMineure(plan)).map((plan) => [plan.id, plan] as const))('%s : Magie mineure au plan du niveau 1 (LDB 10 l.714)', (_id, plan) => {
+  describe.each(plansDeCarriere.filter((plan) => prenantMagieMineure(plan)).map((plan) => [plan.id, plan] as const))('%s : Magie mineure au plan du niveau 1 (LDB 10 l.715)', (_id, plan) => {
     const magie = prenantMagieMineure(plan)!;
     const sortsMineursGratuits = (etapes: ReturnType<typeof planDuNiveau>) =>
       etapes.filter((x) => x.genre === 'sort' && x.cout === 0 && entreeDe('spells', x.id, catalogueDuProcessus())?.family === 'mineure');
@@ -526,7 +526,7 @@ describe('les sorts d’un plan de carrière (MyEdO/game#6002)', () => {
     expect(porte.xp).toBe(c.xp);
   });
 
-  it('un sort du Chaos ajoute 1 Point de Corruption, par la simulation comme par le verbe (LDB 10 l.708)', () => {
+  it('un sort du Chaos ajoute 1 Point de Corruption, par la simulation comme par le verbe (LDB 10 l.709)', () => {
     const cat = catalogueAuxSorts([CHAOS]);
     brancherLeCatalogue(() => cat);
     const c = { ...lanceur('magie-du-chaos'), xp: 500 };

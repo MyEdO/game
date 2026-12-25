@@ -145,7 +145,7 @@ function chargerLaPiece(gunner: string, piece: Weapon): number {
   return tours;
 }
 
-/** La scène du scénario dont chaque pièce de la barge est une baliste à carreaux. MDG 12 l.377, l.381 ; MDG 13 l.584 */
+/** La scène du scénario dont chaque pièce de la barge est une baliste à carreaux. MDG 12 l.379, l.383 ; MDG 13 l.584 */
 function aLaBaliste(scene: Scene): Scene {
   return {
     ...scene,
