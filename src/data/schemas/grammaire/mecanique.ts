@@ -2083,9 +2083,9 @@ const DECLARATIONS_D_OPS = {
   /** L'état de la terre au lieu du groupe (`EtatDeJeu.terre`), que lisent les récoltes (`noyau/terreDesLieux.ts`), jusqu'à la fin de
    *  la `n`-ième saison qui suit celle du jour, ou `n` années plus loin. RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21 */
   poserLaTerre: nommerChamps(z.strictObject({
-    op: z.literal('poserLaTerre'), etat: etatDeLaTerreSchema,
+    op: z.literal('poserLaTerre'), terre: etatDeLaTerreSchema,
     duree: nommerChamps(z.strictObject({ n: formulaSchema, unite: enumNomme({ saisons: 'saisons', annees: 'années' }) }), { n: { label: "nombre", hint: "En saisons, 0 : jusqu’à la fin de la saison en cours", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, unite: { label: "unité" } }),
-  }), { op: { label: "opération" }, etat: { label: "terre" }, duree: { label: "durée" } }),
+  }), { op: { label: "opération" }, terre: { label: "terre" }, duree: { label: "durée" } }),
   /** L'objet en jeu (`OpsCtx.objet`), à défaut un objet que choisit le héros visé à l'intermède (`choixDUnObjet`,
    *  `noyau/opsDIntermede.ts`) : endommagé ou détruit, il est remis en état ; sinon il gagne `qualite`, ou l'Indice
    *  qu'elle nomme. LSS 41 l.113 ; VDM 05 l.488 ; ISS 09 l.47 */
@@ -3865,8 +3865,8 @@ type GameOpDeSceneAuteur = Exclude<GameOpDeToutesLesCharges, { op: keyof Declara
 /** L'op d'auteur des listes jouées une fois par héros visé (`REGIMES_DES_HEROS_VISES`) : ni charge de scène, ni op du
  *  groupe, ni différée, qu'aucune liste d'auteur hors d'elles ne joue (la différée d'un consommable :
  *  `FlowDeConsommableAuteur`), ni téléportation ni rebond, que seul le sort joue (sa famille, `mecaniqueDe`), ni `oups`, que
- *  seule la manœuvre joue (`REGIMES_DE_MANOEUVRE`). #5663 #5676 #5698 */
-type GameOpDesHerosVisesAuteur = Exclude<GameOpDeToutesLesCharges, ChargesDeScene | { op: NomsDesClasses['opsDuGroupe' | 'opsDifferees' | 'teleportations' | 'rebonds' | 'oupsDeLAuteur'] }>;
+ *  seule la manœuvre joue (`REGIMES_DE_MANOEUVRE`), ni l'altération d'un objet, que seul le Sort qui le vise joue. #5663 #5676 #5698 #6255 */
+type GameOpDesHerosVisesAuteur = Exclude<GameOpDeToutesLesCharges, ChargesDeScene | { op: NomsDesClasses['opsDuGroupe' | 'opsDifferees' | 'teleportations' | 'rebonds' | 'oupsDeLAuteur' | 'alterations'] }>;
 /** L'op d'auteur de toute autre liste hors des familles de scène : aucune op du monde. #5676 */
 type GameOpAuteur = Exclude<GameOpDesHerosVisesAuteur, { op: NomsDesClasses['opsDesHerosVises' | 'reparations'] }>;
 /** La liste passive de la famille fermée (`passifsDe()`) : aucune classe à chemin restreint. */

@@ -327,7 +327,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'assiseFerme': return { op: 'assiseFerme' };
     case 'deathWard': return { op: 'deathWard' };
     case 'disponibiliteAuTroc': return { op: 'disponibiliteAuTroc', crans: -1 };
-    case 'poserLaTerre': return { op: 'poserLaTerre', etat: 'garantie', duree: { n: 1, unite: 'saisons' } };
+    case 'poserLaTerre': return { op: 'poserLaTerre', terre: 'garantie', duree: { n: 1, unite: 'saisons' } };
     case 'concevoir': return { op: 'concevoir' };
     case 'reportDesBlessures': return { op: 'reportDesBlessures' };
     case 'auCavalier': return { op: 'auCavalier', flow: { kind: 'sequence', etapes: [] } };

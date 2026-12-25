@@ -1719,7 +1719,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'feuDuDecor': return t(`codex.op.feuDuDecor.${o.geste}`) + (o.max ? t('codex.op.feuDuDecor.max', { n: o.max }) : '') + (o.portes ? t('codex.op.feuDuDecor.portes') : '');
     case 'reveler': return revelation(o, cat);
     case 'concevoir': return t('codex.op.concevoir');
-    case 'poserLaTerre': return t(`codex.op.poserLaTerre.${o.etat}`, { duree: t(`codex.op.poserLaTerre.${o.duree.unite}`, { n: humanizeFormula(o.duree.n, cat) }) });
+    case 'poserLaTerre': return t(`codex.op.poserLaTerre.${o.terre}`, { duree: t(`codex.op.poserLaTerre.${o.duree.unite}`, { n: humanizeFormula(o.duree.n, cat) }) });
     case 'reparerUnObjet': return o.qualite ? t('codex.op.reparerUnObjet', { qualite: refLabel('qualities', o.qualite, undefined, cat) }) : t('codex.op.reparerUnObjet.etat');
     case 'argentParEchelon': return t('codex.op.argentParEchelon', { sommes: o.parEchelon.map((p) => t('codex.op.argentParEchelon.echelon', { montant: formatMoney(toMoney(p.montant)), echelon: libelleDEchelon(p.echelon) })).join(t('codex.op.argentParEchelon.choix')) }) + (o.aLaCloture ? t('codex.op.auDebutDeLAventure') : '');
     case 'px': return t('codex.op.px', { n: humanizeFormula(o.amount, cat) });

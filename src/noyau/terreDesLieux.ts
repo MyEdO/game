@@ -46,14 +46,14 @@ export function recolteDuLieu(s: Pick<Jeu, 'terre' | 'gameTime'>, lieu: IdDeLieu
 /** Le crochet d'`applyOps` qui JOUE l'op `poserLaTerre` (`OpsCtx.onTerre`) : la plus longue des échéances d'un même état tient. */
 export function crochetDeLaTerre(get: Get, set: Set): Required<Pick<OpsCtx, 'onTerre'>> {
   return {
-    onTerre: ({ etat, duree: { unite } }, n) => {
+    onTerre: ({ terre: posee, duree: { unite } }, n) => {
       const { gameTime, catalogue } = get();
       const refus = refusDeLEtatDuLieu(get());
       const lieu = lieuDuFret(get());
       if (refus || lieu === undefined) return refus ? [entreeDeRefus(refus)] : [];
       const jusqua = unite === 'saisons' ? finDeSaison(gameTime, n, catalogue) : gameTime + minutesDeCalendrier(gameTime, 'years', n, catalogue);
-      ecrireAuLieu(get, set, 'terre', lieu, (terre) => ({ ...terre, [etat]: Math.max(terre?.[etat] ?? 0, jusqua) }));
-      return [entreeDeLEtat(get(), `terre.${etat}`, lieu)];
+      ecrireAuLieu(get, set, 'terre', lieu, (terre) => ({ ...terre, [posee]: Math.max(terre?.[posee] ?? 0, jusqua) }));
+      return [entreeDeLEtat(get(), `terre.${posee}`, lieu)];
     },
   };
 }

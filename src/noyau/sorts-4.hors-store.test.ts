@@ -121,7 +121,7 @@ describe('la Magie mineure', () => {
     expect(b.getState().battle!.combatants).toHaveLength(1);
     lancer(b, 'creer-un-petit-animal', { choix: 'lapin' });
     const [, ...venus] = b.getState().battle!.combatants;
-    expect(venus.map((x) => [x.refId ?? x.creatureId, campOf(x)])).toEqual([['lapin', 'neutre']]);
+    expect(venus.map((x) => [x.creatureId, campOf(x)])).toEqual([['lapin', 'neutre']]);
   });
 
   it.each([['lampes', 20], ['torches', 10]] as const)('Feux follets : des %s éclairent à %i mètres et suivent un Test de Focalisation', (choix, rayon) => {
