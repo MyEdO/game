@@ -127,16 +127,18 @@ import {
   siegeBlastRadiusTiles,
   startleOnStormAtCombatStart,
   stampEnvWeatherAtCombatStart,
+  gaterLaPoudreAuDebutDuCombat,
   releaseSeatsOfCombatants,
   payerLeTirRapide,
   defenseEnv,
-  coupDeFrenesie,
-  coupPrincipal,
+  piecesQuiTirent,
   tenirLaPanoplie,
   refusDuSupport,
   reprendreLaRelance,
   caseDeLaMontureEmportee,
   startVisee,
+  coupDeFrenesie,
+  coupPrincipal,
 } from './combatFlow';
 import {
   auContactEligible,
@@ -162,13 +164,14 @@ import { hasBattement, hasDesarmer, dualStrikeDefensePenalty, attackModesFor } f
 import {
   cibleDegagee,
   makeLosMemo,
-  tilesBetween,
+  pointDeVueDe,
   distanceDeCombat,
+  tilesBetween,
 } from './monde/lineOfSight';
+import { voileDuLieu } from './meteoDuLieu';
 import { passageARamper, prendreLesPostures, seMettreATerreAuPassage } from './monde/passages';
 import type { SautDuTour } from './saut';
 import {
-  smokeOf,
   captureMoveSnapshot,
   capDeLaFormation,
   formationDeCombat,
@@ -398,7 +401,7 @@ import { idDeLaStructure, isInanimate, structureCombatant } from '../engine/stru
 import { targetArc, headingToBear } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
 import { facingToward, type Dir8 } from '../geometry/dir8';
-import { bearingPostes, mostArmedSide } from './monde/shipBattery';
+import { mostArmedSide } from './monde/shipBattery';
 import { resolveVolley } from '../engine/volley';
 import type { ShipManeuverParticipant } from './pendings';
 import { estNavire, isVehicle, voieEnVigueur } from '../engine/coque';
@@ -426,7 +429,14 @@ import { ecrireLesPorteurs, objetsDuPorteur, porteurDeLObjet, resolveCarrier } f
 import { garanti } from '../lib/garanti';
 import { aPorteeDe } from './monde/exploreNav';
 import { aiDriven, controlsCombatant, decidingSeat } from './netOwnership';
-import { batteryBlock, currentTargetingMode, lancerLaManoeuvre, type BattleClickOpts, type OptionsDuClic } from './targetingModes';
+import {
+  batteryBlock,
+  piecesQuiVoient,
+  currentTargetingMode,
+  type BattleClickOpts,
+  type OptionsDuClic,
+  lancerLaManoeuvre,
+} from './targetingModes';
 import { etapeDeLiberation } from './combat/recover';
 import { fireRoundStartTriggers, tirerLesVents } from './combat/roundHooks';
 import type { CorpsDesReglages } from './reglagesDuJet';
@@ -624,7 +634,7 @@ function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Comba
   if (horsDuTour) return horsDuTour;
   const entree = collectionDuCatalogue('actions', cat).find((a) => a.run === 'seRemettre' && (etat ? a.rule?.id === affliction : a.candidates !== undefined));
   if (!entree) return { motif: 'sansEntree' };
-  const verdict = actionGate(entree.id, { active: porteur, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, catalogue: cat, campaignNarratif: s.campaignNarratif, args: etat ? {} : { afflictionId: affliction } });
+  const verdict = actionGate(entree.id, { active: porteur, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s, catalogue: cat, campaignNarratif: s.campaignNarratif, args: etat ? {} : { afflictionId: affliction } });
   return verdict.ok ? null : garanti(verdict.reason, entree.id, 'raison du refus de se remettre');
 }
 
@@ -646,7 +656,7 @@ function ouvrirLaRecuperation(get: Get, set: Set, active: Combatant, etat: strin
  *  Quand l'acteur est piloté (`controlsCombatant`), `refuserGesteDuSiege` dit le refus au siège qui a agi.
  *  `true` = refusé. */
 function refuseParSonEntree(get: Get, set: Set, entree: string, active: Combatant, battle: BattleState, args?: ContexteDOffre): boolean {
-  const verdict = actionGate(entree, { active, battle, scene: get().scene, netMode: get().net.mode, gameTime: get().gameTime, catalogue: get().catalogue, campaignNarratif: get().campaignNarratif, args });
+  const verdict = actionGate(entree, { active, battle, scene: get().scene, netMode: get().net.mode, gameTime: get().gameTime, state: get(), catalogue: get().catalogue, campaignNarratif: get().campaignNarratif, args });
   if (verdict.ok) return false;
   if (controlsCombatant(get(), active)) refuserGesteDuSiege(get, set, verdict.reason!);
   return true;
@@ -731,7 +741,7 @@ function chefDeBatterie(get: Get, ship: Combatant, battle: BattleState): Combata
 
 /**
  * APPLIQUE une bordée (MDG 14 l.128) — corps PARTAGÉ par le confirm JOUEUR (`jetValider('tirDeBatterie')`) ET l'auto-pilote
- * NAVIRE (`tirerLaBordee`). Chaque pièce du bord qui porte a fait feu : elle se décharge (LDB 62 l.335) ; chaque
+ * NAVIRE (`tirerLaBordee`). Chaque pièce du bord qui porte et voit la cible (`piecesQuiVoient`) a fait feu : elle se décharge (LDB 62 l.335) ; chaque
  * coup, touché ou raté, passe ensuite par la couture du coup (`jouerLesTirsDeBordee` → `applyAttackResult`), qui
  * le résout selon sa cible et consomme la munition. NE touche PAS au pending ni à `crewActed`. Rend `true` quand
  * un coup a suspendu la résolution (ses suivants reprennent à la fermeture de sa fenêtre).
@@ -740,7 +750,7 @@ function applyBatteryVolley(get: Get, set: Set, ship: Combatant, target: Combata
   const battle = get().battle;
   if (!battle) return false;
   const crew = (ship.crewIds ?? []).map((id) => inBattleId(battle, id)).filter((c): c is Combatant => !!c);
-  const shots = resolveVolley(ship, bearingPostes(ship, side), dr, success, crew, battleRng(), { merScale: isMerScene(get().scene) }, get().catalogue);
+  const shots = resolveVolley(ship, piecesQuiVoient(get, ship, side, target), dr, success, crew, battleRng(), { merScale: isMerScene(get().scene) }, get().catalogue);
   for (const s of shots) { // la PIÈCE a fait feu (l.128), touchée ou non
     const poste = ship.postes?.find((pp) => pp.item.uid === s.posteUid);
     if (poste) unloadWeapon(undefined, undefined, poste);
@@ -779,7 +789,7 @@ function applyNavalSurprisePosition(get: Get, set: Set, surprisedSide: 'groupe' 
       && dansLaZoneJouable(scene, nx + dx, ny + dy)) { nx += dx; ny += dy; }
     if (nx !== amb.pos!.x || ny !== amb.pos!.y) placeCombatant(amb, scene, { x: nx, y: ny }, get().catalogue);
     // Bord le plus armé DÉJÀ aligné en batterie sur la victime (l'assaillant a choisi son bord d'attaque).
-    const primary = mostArmedSide(amb);
+    const primary = mostArmedSide(piecesQuiTirent(get, amb));
     if (primary) facing[amb.id] = headingToBear(primary, facingToward(amb.pos!, victim.pos!));
     battle.log = prolonger(get(), battle.log, [evDuGeste('detail', { id: amb.id, nom: nomDe(amb) }, { verbe: 'surgir', cible: { id: victim.id, nom: nomDe(victim) } })]);
   }
@@ -973,6 +983,7 @@ function poursuivreLOuverture(get: Get, set: Set, { surprise }: NonNullable<Pend
     audience: battle.combatants.filter((c) => !isOutOfAction(c, get().catalogue)),
   });
   stampEnvWeatherAtCombatStart(get, set);
+  gaterLaPoudreAuDebutDuCombat(get, set);
   if ((regleActive('vents-tourbillonnants', get().catalogue) ?? 'off') !== 'off') tirerLesVents(get, set);
   startleOnStormAtCombatStart(get, set);
   if (surprise) { if (isMerScene(get().scene)) applyNavalSurprisePosition(get, set, surprise); else applySurprise(get, set, surprise); }
@@ -1644,7 +1655,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const target = inBattleId(battle, targetId);
       if (!ship || !target || !ship.pos || !target.pos) return;
       if (!estNavire(ship, get().catalogue)) return void refuserGeste(get, set, { motif: 'bordeeSansNavire', navire: nomDe(ship) }); // MDG 14 l.128
-      // ARC et PORTÉE jugés AU COMMIT, par la MÊME mesure que le survol (`batteryBlock`) : sans elle, le
+      // ARC, temps, PORTÉE et vue jugés AU COMMIT, par la MÊME mesure que le survol (`batteryBlock`) : sans elle, le
       // clic tirait hors de portée, et l'arc ne se disait qu'au journal — invisible en combat.
       const block = batteryBlock(get, ship, target);
       if (block) return void refuserGeste(get, set, block.refus);
@@ -1670,8 +1681,8 @@ export function createCombatSlice(get: Get, set: Set) {
       const ship = inBattleId(battle, shipId);
       const target = inBattleId(battle, targetId);
       if (!ship || !target || !ship.pos || !target.pos || !estNavire(ship, get().catalogue)) return false; // MDG 14 l.128
+      if (batteryBlock(get, ship, target)) return false;
       const side = targetArc(capEnCombat(get(), ship.id) ?? 'N', ship.pos, target.pos); // bord qui porte (auto-dérivé de la cible)
-      if (!bearingPostes(ship, side).length) return false; // aucune pièce chargée sur ce bord → rien à lâcher
       const navigation = navigationDuNavire(get, ship);
       const assignments = shipCrewAssignments(ship, battle.combatants, 'batterie', navigation, get().catalogue); // équipage abstrait → rôles tenus (Artilleur ★)
       const undercrew = shipUndercrew(get, ship, battle.combatants);
@@ -1968,7 +1979,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // (`refusVisible`) : le survol, lui, ne montre plus rien sur une cible invalide (arbitrage 2026-08-24).
       const scene = get().scene;
       const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, undefined, battle.combatants, undefined, undefined, get().catalogue);
-      const blocked = !!(hero.pos && target.pos && scene) && !cibleDegagee(scene, hero.pos, target, makeLosMemo(scene, smokeOf(battle), get().catalogue).clear, get().catalogue);
+      const blocked = !!(hero.pos && target.pos && scene) && !cibleDegagee(scene, pointDeVueDe(hero, hero.pos), target, makeLosMemo(scene, voileDuLieu(get()), get().catalogue).clear, get().catalogue);
       // Chaque cause dit LA SIENNE : une cible hors de portée n'annonce pas un mur qui n'existe pas.
       if (weapon.type !== 'distance') return void refuserGeste(get, set, { motif: 'tirArmeDeMelee', arme: dataLabel(weapon.label) });
       if (!inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, weapon, get().catalogue)) return void refuserGeste(get, set, { motif: 'cibleHorsDePortee' });

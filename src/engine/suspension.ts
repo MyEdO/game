@@ -83,6 +83,11 @@ export function suspendSource(c: Combatant, src: CodexTarget, duration: Duration
   c.activeEffects = [...garde, effet];
 }
 
+/** Lève la suspension que `suspendSource` a posée sous l'identité `effectId`. */
+export function leverLaSuspension(c: Combatant, effectId: string): void {
+  c.activeEffects = c.activeEffects?.filter((e) => e.effectId !== effectId);
+}
+
 /** Les ops passives que posent sur `c` les effets qu'il porte (`ActiveEffect.passive`) et d'autres porteurs
  *  (`passifsProjetes`). Salzenmund 65 l.90 ; ADE3 17 l.19 */
 export const passifsPosesSur = (c: Pick<Combatant, 'activeEffects' | 'passifsProjetes'>): GameOp[] =>

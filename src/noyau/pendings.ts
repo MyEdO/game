@@ -2706,11 +2706,13 @@ export type CascadeTableDecl = CascadeDeTirage & {
    *  critiques, LDB 18 l.17 : « avec un résultat minimum de 01 »), `'plage'` à la première ou à la dernière (le jet de
    *  météo d'étape décalé par la région, MyEdO/game#5490). Sans borne, un dé effectif hors de la table est un fail-fast. */
   clamp?: 'minimum' | 'plage';
+  /** Les dizaines et les unités du dé NATUREL s'échangent avant le lookup. Lustria 83 l.80 */
+  inverse?: true;
   result?: CascadeTableResult | null;
 };
 
 /** Issue d'un tirage sur table (posée par `rollTableStep`) : le dé NATUREL, le dé EFFECTIF qui a servi
- *  au lookup (`roll + mod`), l'id STABLE de la ligne trouvée (toute logique s'y attache — jamais le
+ *  au lookup (`roll + mod`, le dé inversé sous `inverse`), l'id STABLE de la ligne trouvée (toute logique s'y attache — jamais le
  *  libellé) et les lignes de l'entrée (la 1ʳᵉ va sur la rangée `TableRollLine`). */
 export interface CascadeTableResult {
   roll: number;

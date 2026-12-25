@@ -7,7 +7,7 @@ import type { JeuOuvert, PartieOuverte } from '../../src/hote/partie';
 import { nouvelEntete, ouvrirLaPartie, scenarioDeTest, type Entete } from '../../src/hote/partieDeTest';
 
 const CATALOGUE = catalogueDeLaPartie([]);
-const JEU: JeuOuvert = { tailleDuGroupe: 2, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
+const JEU: JeuOuvert = { tailleDuGroupe: 2, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
 
 /** Un scénario du catalogue. */
 type Scenario = (typeof CATALOGUE)[number];

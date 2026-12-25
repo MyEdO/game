@@ -467,7 +467,7 @@ type RefusPourLAuteur =
       | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue' | 'etablissementInconnu'
       | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement' | 'regleOptionnelleInconnue' | 'ficheInconnue'
       | 'pretireInconnu' | 'jeuInconnu' | 'rangeeInconnue' | 'indiceInconnu'
-      | 'carriereInconnue' | 'especeInconnue' | 'enginInconnu'; id: string }
+      | 'carriereInconnue' | 'especeInconnue' | 'enginInconnu' | 'vehiculeInconnu'; id: string }
   | { motif: 'valeurNonConforme'; id: string; valeur: string }
   | { motif: 'gabaritsRefuses'; id: string; fautes: readonly string[] }
   | { motif: 'membreHorsReserve'; id: string; compagnie: string }
@@ -495,6 +495,7 @@ type RefusPourLAuteur =
   | { motif: 'profilTroupe'; troupe: number }
   | { motif: 'profilPeriode'; periode: number }
   | { motif: 'ordresPortee'; portee: number }
+  | { motif: 'ordresReserve'; reserve: number }
   | { motif: 'ordresSeuilDeRepli'; seuil: number }
   | { motif: 'ordresRapportMin'; rapport: number }
   | { motif: 'ordresContratMin'; montant: number }
@@ -540,7 +541,7 @@ export type RaisonDuRefus =
   | { motif: 'reserveInsuffisante'; qui: NomDeDonnee; reserve: ReserveVariee; n: number; stock: number }
   | { motif: 'blessuresInsuffisantes'; qui: NomDeDonnee; n: number; max: number }
   | { motif: 'sansMise' | 'priantBeni' | 'sansCompetenceDeSoin' | 'sansActeDeSoin' | 'indiceSansNouveau' | 'testFerme'
-      | 'compagnieAilleurs' | 'meceneDejaPose' | 'etablissementVacant' | 'tenantAbsent' | 'sansPlace' | 'echoppeFermee' | 'sansCommerce'
+      | 'compagnieAilleurs' | 'compagnieEnnemie' | 'compagnieSansBesoin' | 'compagnieSansPlace' | 'meceneDejaPose' | 'etablissementVacant' | 'tenantAbsent' | 'sansPlace' | 'echoppeFermee' | 'sansCommerce'
       | 'etablissementAcheve' | 'compagnieEnDouble' | 'compagnieTenueParUnSiege' | 'compagnieSansMembre' | 'membreEnDouble'
       | 'membreMort' | 'rienASoigner' | 'soigneurSansActe' | 'acteNonPropose' | 'poserHorsDuTour' | 'mainsGantelees' | 'armureHorsDeSaTaille'; qui: NomDeDonnee }
   | RefusPourLAuteur
@@ -578,7 +579,7 @@ export type RaisonDuRefus =
   | { motif: 'progressionRefusee'; qui: NomDeDonnee; quoi: CibleDAugmentation | { talent: RefDesignee }; raison: RaisonDuRefus }
   | { motif: 'careerRefused' | 'designateRefused'; qui: NomDeDonnee; raison: RaisonDuRefus }
   | { motif: 'hoteSeul' | 'siegeHoteSeul' | 'rienAREpartir' | 'cotiersAvantLeJet' | 'groupeVide' | 'guestPending' | 'lancementParLHote' | 'niveauEtBudget'
-      | 'sansFormat' | 'partyInCombat' | 'seatSlotsSpent' | 'herosDecede' | 'herosDamne' | 'herosALaRetraite' | 'horsDeLaReserve' | 'horsDUneReserve' | 'sansReserve'
+      | 'sansFormat' | 'partyInCombat' | 'seatSlotsSpent' | 'herosDecede' | 'herosDamne' | 'herosALaRetraite' | 'horsDeLaReserve' | 'horsDUneReserve'
       | 'dejaDeLaCompagnie' | 'lienDePatronage' | 'retourAGages' }
   | { motif: 'horsDesPlaces' | 'sansPatron' | 'soiMeme' | 'dejaCePatron' | 'patronMort' | 'patronLie' | 'aDesHommesDeMain'
       | 'autreCompagnie' | 'autreSiege' | 'hommeDeMainMort' }
@@ -650,7 +651,7 @@ export type RaisonDuRefus =
   | { motif: 'objetHorsDesHeros' | 'rienATransferer' | 'aucunPorteurColocalise' | 'quantiteNulle' | 'transfertNonRetenu' }
   | { motif: 'ciblePleine'; porteur: NomDeDonnee }
   | { motif: 'paiementEnObjetsRefuse'; objet: NomDeDonnee; n: number; stock: number }
-  | { motif: 'horsDesAchatsDInterlude' | 'panierVide' | 'panierFige' | 'rienAVendre' | 'repartitionSansMembre' | 'trocSansPrix'
+  | { motif: 'horsDesAchatsDInterlude' | 'absentDesEtals' | 'panierVide' | 'panierFige' | 'rienAVendre' | 'repartitionSansMembre' | 'trocSansPrix'
       | 'trocSansStock' | 'rechercheSansDisponibilite' | 'rechercheHorsDuGroupe' | 'aucunMarcheARefuser' | 'marchandageOte'
       | 'marchandMefiant' | 'marchandageVerrouille' | 'dejaMarchande' | 'sansNegociateur' }
   | { motif: 'stockEpuise' | 'sansPrix' | 'irreparable' | 'bourseInsuffisantePourLaReparation' | 'bourseInsuffisantePourLAjustement' | 'detectionDejaTentee'; objet: NomDeDonnee }
@@ -737,6 +738,8 @@ export type RaisonDuRefus =
   | { motif: 'maladieDejaPortee'; qui: NomDeDonnee; maladie: { id: string } }
   | { motif: 'sansNiveau' | 'autreSorte'; sorte: { id: string } }
   | { motif: 'contactDejaSolide'; contact: NomDeDonnee }
+  /** EDO 11 l.95 */
+  | { motif: 'belierSansEffet'; degats: number; bonusDEndurance: number }
   | { motif: 'accesReserve'; texte: NomDeDonnee }
   | { motif: 'conditionsManquantes'; texte: NomDeDonnee; manque: Condition[] }
   | { motif: 'plafondDeFocalisation'; domaine: { id: string }; augmentations: number }
@@ -848,7 +851,7 @@ export type RaisonDuRefus =
   | { motif: 'refuseDInteragir'; qui: NomDeDonnee; psychologie: { id: string } }
   | { motif: 'propInerte' | 'toutTrouve'; objet: NomDeDonnee | null }
   | { motif: 'modificateurDuSite' | 'poursuivantsASemer' | 'fouilleEnCours' | 'horsSite' | 'autreSite' | 'autreRangee' | 'horsPiste'
-      | 'fouilleClose' | 'defensesAFranchir' | 'sansGarde' | 'aucunCombattant' | 'siteDejaOuvert' }
+      | 'fouilleClose' | 'semaineDeVisitePassee' | 'defensesAFranchir' | 'personneAuPoste' | 'sansGarde' | 'aucunCombattant' | 'siteDejaOuvert' }
   | { motif: 'fouilleAbsente'; rangee: NomDeDonnee }
   | { motif: 'horsDEtat'; qui: NomDeDonnee }
   | { motif: 'ecranDuLieuFerme' | 'chambrePleine' | 'piecesDejaRecoltees' | 'equipageComplet' | 'vivresSansSuivi' }

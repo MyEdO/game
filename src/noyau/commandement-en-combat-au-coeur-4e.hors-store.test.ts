@@ -253,7 +253,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
     /** L'offre de Dresser de l'actif `c`, et son verdict contre `cible` ; rien quand elle n'est pas offerte. */
     const offre = (c: Combatant, cible: Combatant) => {
       const s = banc.getState();
-      const ctx = { scene: s.scene, active: vif(c), battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, catalogue: s.catalogue };
+      const ctx = { scene: s.scene, active: vif(c), battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, catalogue: s.catalogue, state: s };
       return offresDeLActif({ ...ctx, state: s }).some((o) => o.actionId === 'dresser') ? { gate: actionGate('dresser', { ...ctx, args: { targetId: cible.id } }) } : undefined;
     };
     /** Le Turn courant finit ; la pause de début de Round, s'il en ouvre une, se valide. */

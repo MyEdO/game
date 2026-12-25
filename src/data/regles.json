@@ -2781,6 +2781,71 @@
     ]
   },
   {
+    "id": "attaquer-sous-les-averses",
+    "type": "regles",
+    "label": "Attaquer sous les averses (Lustrie)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rain-showers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c372cd00e5628905"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 203,
+      "note": "Lustria 83 l.52"
+    },
+    "rangees": [
+      {
+        "id": "averses",
+        "label": "Météo : Averses",
+        "valeur": -10,
+        "famille": "circonstance"
+      }
+    ]
+  },
+  {
+    "id": "tirer-dans-les-vapeurs",
+    "type": "regles",
+    "label": "Tirer dans les vapeurs persistantes (Lustrie)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lingering-vapours",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ce71e0c2e52758f5"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 203,
+      "note": "Lustria 83 l.48"
+    },
+    "rangees": [
+      {
+        "id": "vapeurs-persistantes",
+        "label": "Météo : Vapeurs persistantes",
+        "valeur": -20,
+        "famille": "circonstance",
+        "canal": "distance"
+      }
+    ]
+  },
+  {
     "id": "neige-eau-terrain-difficile",
     "type": "regles",
     "label": "Attaquer ou esquiver dans la neige profonde, l’eau ou un terrain difficile",
@@ -4370,6 +4435,32 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
       "note": "MSRC 7 l.99"
+    }
+  },
+  {
+    "id": "navigation-ecluse",
+    "type": "regles",
+    "label": "Navigation — Négocier les écluses",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "negocier-les-ecluses",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "ecluses-et-tableau-des-echecs",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "939405d539728eda"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 25,
+      "note": "MSRC 06 l.69-85"
     }
   },
   {
@@ -14228,6 +14319,30 @@
       "book": "core-rulebook-5e",
       "page": 196,
       "note": "CRB 048 l.33-37"
+    }
+  },
+  {
+    "id": "mercenaires",
+    "type": "regles",
+    "label": "Mercenaires",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "75",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mercenaires",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bc3c1c95155e4270"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 309,
+      "note": "LDB 75 l.5-7"
     }
   },
   {

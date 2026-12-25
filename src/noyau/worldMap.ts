@@ -58,19 +58,21 @@ import type { RestPlaces } from './restFlow';
 import { catalogueDu } from '../engine/catalogueDu';
 import { evalCondition, objetsQuiCouvrent, refusDAcces, type ConditionCtx } from '../engine/flowCore';
 import { trouveDans } from '../engine/milieux';
+import { saisonDuProfil, type SaisonDeMeteo } from '../engine/travelStages';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { colonneDeLaTaille } from '../engine/disponibilite';
 import {
   apportsActifs,
   croissanceDuLieu,
-  marqueDeLaSorte,
-  marquesActives,
-  tenuALOeuvre,
+  estUneAgglomeration,
   niveauEnVue,
   richesseEcrite,
   tailleEcrite,
   type VueDuRavitaillement,
+  marqueDeLaSorte,
+  marquesActives,
+  tenuALOeuvre,
 } from '../engine/croissances';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
@@ -120,6 +122,8 @@ export interface MapPlace extends ChampsDAmarrage {
    *  offre des opportunités de commerce de cargaison (achat/vente/rumeurs). Colonne Produits,
    *  éditable par l'auteur ; la Taille et la Richesse sont celles du lieu en jeu (`marcheDuLieu`). */
   market?: MarcheDAuteur;
+  /** Le droit que la ville lève à ses portes (`peagesDuTrajet`). EDOC 05 l.240 */
+  octroi?: z.output<typeof mapPlaceSchema>['octroi'];
   /** SERVICES EXTENSIBLES du lieu au-delà du port et du marché (#343) — auberge/temple/forgeron/guilde…,
    *  `kind` désigne une entrée du catalogue `lieux-services.json`. Port et marché NE sont PAS dupliqués ici : ils
    *  gardent leur propre champ riche (`port`/`market`) et `placeServices` les compose avec ceux-ci en
@@ -612,14 +616,43 @@ export function auNouveauMonde(carte: Pick<WorldMap, 'regions'> | null | undefin
   return lignee(carte, region).some((r) => r.nouveauMonde);
 }
 
-/** Le profil de voyage de la route `route` : celui de sa région la plus interne qui en déclare un, le profil `parDefaut`
+/** Le profil de voyage où se tient `ou` : celui de sa région la plus interne qui en déclare un, le profil `parDefaut`
  *  sans (`profils-de-voyage.json`, qui en garantit exactement un). EDOC 08 l.25 ; MyEdO/game#6498 */
-export function profilDeVoyageDeLaRoute(carte: WorldMap | null | undefined, route: string, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'profilsDeVoyage'> {
-  const id = lignee(carte, regionDe(carte, { route })).find((r) => r.profilDeVoyage !== undefined)?.profilDeVoyage?.id;
+function profilDeVoyageOu(carte: WorldMap | null | undefined, ou: OuSurLaCarte, cat: Catalogue): EntreeDuDataset<'profilsDeVoyage'> {
+  const id = lignee(carte, regionDe(carte, ou)).find((r) => r.profilDeVoyage !== undefined)?.profilDeVoyage?.id;
   return id === undefined
-    ? garanti(collectionDuCatalogue('profilsDeVoyage', cat).find((p) => p.parDefaut), route, 'profil de voyage par défaut')
+    ? garanti(collectionDuCatalogue('profilsDeVoyage', cat).find((p) => p.parDefaut), 'parDefaut', 'profil de voyage par défaut')
     : garanti(entreeDe('profilsDeVoyage', id, cat), id, 'profil de voyage');
 }
+
+/** Le profil de voyage de la route `route` (`profilDeVoyageOu`). */
+export const profilDeVoyageDeLaRoute = (carte: WorldMap | null | undefined, route: string, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'profilsDeVoyage'> =>
+  profilDeVoyageOu(carte, { route }, cat);
+
+/** La saison d'Étape de la route `route` à l'horloge du jeu : celle de son profil de voyage, aux milieux de sa région
+ *  (`saisonDuProfil`, `milieuxDe`). EDOC 08 l.50 ; Lustria 83 l.21 ; LSS 35 l.13 */
+export function saisonDeLaRoute({ worldMap, gameTime }: Pick<EtatDeJeu, 'worldMap' | 'gameTime'>, route: string, cat: Catalogue): SaisonDeMeteo {
+  const milieux = milieuxDe(worldMap, regionDe(worldMap, { route }));
+  return saisonDuProfil(gameTime, profilDeVoyageDeLaRoute(worldMap, route, cat), (m) => trouveDans(milieux, [m], cat), cat);
+}
+
+/** Le profil de voyage où se tient la compagnie `compagnie` : en route, ou à un lieu à explorer (`MapPlace.site`) ; aucun
+ *  ailleurs. Lustria 83 l.66 ; LSS 36 l.9 */
+export function profilDeVoyageIci(
+  s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'travelPlan' | 'tourDeCampagne' | 'worldMap'>, cat: Catalogue, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
+): EntreeDuDataset<'profilsDeVoyage'> | undefined {
+  const ou = ouSeTient(s, compagnie);
+  if (!ou || ('lieu' in ou && !(s.worldMap && placeById(s.worldMap, ou.lieu)?.site))) return undefined;
+  return profilDeVoyageOu(s.worldMap, ou, cat);
+}
+
+/** La route `route` se marche-t-elle sans Étape (`MapRoute.etapes` à 0) : ni Météo, ni Activité, ni Rencontre d'Étape. */
+export const routeSansEtape = (carte: WorldMap | null | undefined, route: string): boolean =>
+  carte?.routes.find((r) => r.id === route)?.etapes === 0;
+
+/** L'Étape du trajet sur la route `route` résume-t-elle ses journées (`journeesResumees`) ? Lustria 83 l.17 */
+export const etapeResumee = (carte: WorldMap | null | undefined, route: string, cat: Catalogue): boolean =>
+  !routeSansEtape(carte, route) && !!profilDeVoyageDeLaRoute(carte, route, cat).journeesResumees;
 
 /** La route maritime `route` traverse-t-elle une mer plus chaude : l'une de ses régions la déclare. MDG 13 l.166 */
 export function merChaudeSurLaRoute(carte: WorldMap | null | undefined, route: string): boolean {
@@ -644,6 +677,11 @@ export function enVille(carte: WorldMap | null | undefined, ou: OuSurLaCarte | u
   const milieux = milieuxDe(carte, regionDe(carte, ou));
   return milieux.length > 0 && milieux.every((m) => trouveDans([m], ['ville'], cat));
 }
+
+/** Le lieu `lieu` de la carte `carte` est-il habité : une agglomération (`estUneAgglomeration`), ou un quartier de ville
+ *  (`enVille`). LDB 57 l.36 ; MyEdO/game#6083, MyEdO/game#7616 */
+export const estHabite = (carte: WorldMap | null | undefined, lieu: MapPlace, cat: Catalogue): boolean =>
+  estUneAgglomeration(lieu) || enVille(carte, { lieu: lieu.id }, cat);
 
 /** MSRC 7 l.109-111 */
 export function caleSecheDuLieu(lieu: MapPlace | undefined): CaleSecheFluviale | undefined {

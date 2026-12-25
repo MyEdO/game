@@ -193,6 +193,7 @@ export const contexteDeTestSchema = enumNomme({
   etat: 'pour éviter ou retirer un État',
   froid: 'pour résister au froid',
   chaleur: 'pour résister à la chaleur',
+  rencontreDExpedition: 'face à une Rencontre d’expédition',
   oppose: 'dans un Test opposé',
   mendicite: 'en mendiant',
   mensonge: 'pour mentir',

@@ -448,12 +448,12 @@ export interface PointAuNiveau { echelle: number; etiquette: Etiquette | null }
  *  couleur `#rrggbb` ou un jeton `carte-*` du kit, `teintesDesFactions`), son effectif, l'id de l'emblème de sa faction (absent sans lui), la largeur
  *  de son écu au premier niveau en fraction de la largeur du cadre (`LARGEUR_DU_PION` symboles ; au niveau de zoom `z`,
  *  divisée par `z` comme un symbole), où se plante la pointe de son écu à chaque niveau de `Plan.niveaux`
- *  (`piedsDesPions`, en fractions du cadre), et le lieu qu'elle vise en marche (`vers`, son point en fractions du
- *  cadre ; `null` : elle se tient à un lieu). MyEdO/game#5985 */
+ *  (`piedsDesPions`, en fractions du cadre), et les sommets du tracé qui lui reste jusqu'au lieu qu'elle vise en marche
+ *  (`resteDuTrajet`, en fractions du cadre ; aucun : elle se tient à un lieu). MyEdO/game#5985 ; MyEdO/game#7308 */
 export interface PionDuPlan {
   id: string; nom: string; teinte: string; effectif: number; embleme?: string; largeur: number;
   auNiveau: { x: number; y: number }[];
-  vers: { x: number; y: number } | null;
+  reste: { x: number; y: number }[];
 }
 
 /** Un trait du plan, d'un point à l'autre (leurs ids), tracé par la ligne brisée `trace`, ses sommets de `de` à `vers`

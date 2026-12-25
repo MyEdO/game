@@ -193,13 +193,13 @@ function acheverLaPeine(get: Get, set: SetFn, detenu: Detenu): EntreeDuJournal[]
   return suivante ? detenir(get, set, { ou: 'geole', heros: detenu.heros, compagnie: detenu.compagnie }, detenu.lieu, suivante, reste) : liberer(get, set, detenu);
 }
 
-/** Rend le détenu `detenu` à sa compagnie : au groupe engagé quand il en vient et qu'il y a place ou nulle réserve, sinon à
+/** Rend le détenu `detenu` à sa compagnie : au groupe engagé quand il en vient et qu'il y a place, sinon à
  *  la réserve de sa compagnie, sans logement ni place à l'interlude ouvert. DSLF 095 l.15 */
 export function liberer(get: Get, set: SetFn, detenu: Detenu): EntreeDuJournal[] {
   const s = get();
   const { heros, compagnie, homme } = detenu;
   const sans = sansSaPlace(s, heros.id);
-  const auGroupe = compagnie === s.compagnieDuGroupe && (!s.tientUneReserve || s.party.length < s.tailleDuGroupe);
+  const auGroupe = compagnie === s.compagnieDuGroupe && s.party.length < s.tailleDuGroupe;
   const { [heros.id]: _sien, ...perHero } = s.interlude?.perHero ?? {};
   set({ ...sans, ...(s.interlude && !auGroupe ? { interlude: { ...s.interlude, perHero } } : {}), ...(auGroupe ? { party: [...sans.party, heros] } : { compagnies: avecLaReserve(sans.compagnies, compagnie, (r) => [...r, { heros, lieu: null, ...(homme ? { homme } : {}) }]) }) });
   return heros.dead ? [] : [entree({ nature: 'liberation', nom: nomDe(heros), lieu: designeLeLieu(s.worldMap, detenu.lieu.lieu).nom })];

@@ -54,7 +54,6 @@ describe('la carte de Huatl', () => {
       expect(prendre(x, 'cartographe', 'acheter-la-carte')).toBeNull();
       const [ligne] = x.partie.etat().pendingLoot!.gear;
       x.partie.envoyer({ type: 'fenetreChoisir', args: ['butin', 'ligne', ligne!.uid, x.partie.etat().party[0]!.id] } as never);
-      x.partie.envoyer({ type: 'fenetreFermer', args: ['butin'] } as never);
       expect(x.partie.etat().party[0]!.items?.some((i) => i.trappingId === CARTE)).toBe(true);
       expect(destin()).toBe(avant + 1);
       expect(vente(x)).toEqual([]);

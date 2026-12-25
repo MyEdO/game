@@ -100,7 +100,7 @@ const NOMMES = [
   'dense|ouvert',
   // `graviteDeFractureSchema`. LDB 18 l.192-224 ; RM 48 l.273
   'mineur|majeur',
-  'navigation|obstacle|perception|certain',
+  'navigation|obstacle|perception|certain|ecluse',
   // `rollTable.drAjoute`. RM 48 l.437
   'negatif|signe',
   // `magieDeLArmeSchema`. RM 48 l.105
@@ -292,7 +292,7 @@ const NOMMES = [
   'gable|stone-entry|sign|window-band|belfry|faitage',
   'flag|param|mode',
   'fleche|carreau|balle|boulet|pierre|objet-lance|trait-magique|jet-de-flammes|jet-de-souffle|eclair|rayon',
-  'interlude|voyage|mer|bataille|bataille-round|auberge',
+  'interlude|voyage|mer|bataille|bataille-round|auberge|convoi',
   'melee|distance|zone|adversairesAutour|toutAutour|surLeTrajet|soi',
   'peau|cheveux|yeux|vet1|vet2|cuir|metal|metal2|corps|accent|bois|corne|fourrure|plume|vegetal|planche|joint|gravats|barreau|traverse|vitre',
   'physique|mentale',
@@ -394,6 +394,7 @@ const NOMMES = [
   // CRB 036 l.203.
   'allie|quiconque',
   'bravoure|ami|staggering|belligerent|blackout',
+  'excedent|vehicules|equipage|valeur',
   'execrable|mediocre|correct|superieur|excellent',
   'fixed|perDR|perHit|perKill',
   'froide|incertaine|moyenne|bonne|solide',
@@ -415,7 +416,7 @@ const NOMMES = [
   'presenceDuGuet|taille',
   // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
   'saisis|enRegle',
-  'psych|tenirSaPlace|etatBrise|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|equipage|incantation|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|poison|contraction|document|intrigue|contact|etat|froid|chaleur|oppose|mendicite|mensonge|foule|potDeVin|reparation',
+  'psych|tenirSaPlace|etatBrise|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|equipage|incantation|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|poison|contraction|document|intrigue|contact|etat|froid|chaleur|rencontreDExpedition|oppose|mendicite|mensonge|foule|potDeVin|reparation',
   // `methodes-d-intrigue` (#7489) : la précision d'un levier, la réponse devinée, les contextes d'un acte. HEPG 51 l.151-160, l.212-219
   'indice|raison|degre',
   'humeur|tout',
@@ -584,6 +585,7 @@ const NOMMES = [
   // #6164. Régime de la variante et offre du réglage associé dans le livre de la partie.
   'coeur|aa',
   'supplement|crb',
+  'suppressExposure|gatherInfo|noSurprise|mapMade|reverseToken|countsAsRest|campCare|abri|rencontreInversee',
   // `tableTirableSchema` (`grammaire/generateur.ts`, MyEdO/game#7489) : ce que tire une étape de générateur.
   'table|especesAleatoires',
   // `refDEtatSchema` (`grammaire/mecanique.ts`, #3606 M2a2) : les marqueurs narratifs, réserve de la référence d'État.
@@ -777,7 +779,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'sort|rituel',
   'source|group|any',
   'success|stupefying',
-  'suppressExposure|gatherInfo|noSurprise|mapMade|reverseToken|countsAsRest|campCare',
   'team|thrower|pot|volley',
   'tete|brasG|brasD|corps|jambeG|jambeD',
   'trait|amelioration',

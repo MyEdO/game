@@ -12,6 +12,7 @@ import { t } from '../../../src/i18n';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { entreeDe, flowFromEffects, PA_PER_CO, paquetDuJeu } from '../../../src/noyau';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { PAGES } from '../../../scripts/web/accueil/accueil';
 import { contenu, partie } from '../skeggi';
 import { demarrer } from '../skeggi-page';
 import { leGroupeALaTour, leGroupeEnSceneALaTour, sauver } from './skeggi.testkit';
@@ -36,7 +37,7 @@ function aLaTour(jouer: (o: { page: HTMLElement; $: (sel: string) => HTMLElement
     const { catalogue, gameTime } = x.partie.etat();
     ecrireLaSauvegarde(stockage, { ...contenu, id: contenu.id + '-joueur' }, AUTO_SLOT, sauver(x));
     x.partie.fermer();
-    demarrer(page, stockage);
+    demarrer(page, stockage, () => 1);
     clic('[data-id="continuer"]');
     jouer({ page, $, clic, catalogue, gameTime });
   } finally {
@@ -113,7 +114,7 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     depart(nomDuLieu('playa')).click();
     clic('.joueur-de-campagne [data-tour]');
     expect($('.carte-du-tour')!.hidden, 'le tour se joue, le groupe hors du plan montré').toBe(false);
-    expect($('.carte-du-tour .de-titre')!.textContent).toContain('En route');
+    expect($('.carte-du-tour .de-titre')!.textContent, 'une journée de marche tient dans le tour').toContain(nomDuLieu('playa'));
   }), 120000);
 
   it('« Partir avec eux » : la carte suit la compagnie rejointe, qui se quitte à son lieu ; les héros reviennent au groupe (MyEdO/game#7024)', () => aLaTour(({ $, clic }) => {
@@ -145,4 +146,12 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
       expect(['Évasion', 'Servir le sterk', 'Racheter sa liberté'].map(ouvert), 'sans bourse, le rachat est fermé').toEqual([false, false, true]);
     }, x);
   }, 120000);
+});
+
+describe('l’accueil du site', () => {
+  it('mène à la page de Skeggi, que construit le script de Lustrie', () => {
+    const sansScript = PAGES.filter((p) => !p.construire).map((p) => p.dossier);
+    expect(sansScript).toContain('lustrie/skeggi');
+    expect(sansScript.filter((dossier) => !PAGES.some((p) => p.construire && dossier.startsWith(`${p.dossier}/`)))).toEqual([]);
+  });
 });

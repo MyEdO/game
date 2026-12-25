@@ -100,8 +100,13 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, isEngaged, resteEngageAuRoundSuivant } from '../engine/engagement';
 import { cranDeTaille } from '../engine/size';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
-import { distanceDeCombat, tileSeenByFoe } from './monde/lineOfSight';
-import { smokeOf, combatantsWithinRadius } from './monde/combatGeometry';
+import {
+  pointDeVueDe,
+  tileSeenByFoe,
+  distanceDeCombat,
+} from './monde/lineOfSight';
+import { combatantsWithinRadius } from './monde/combatGeometry';
+import { voileDuLieu } from './meteoDuLieu';
 import { echelleDe } from '../geometry/grid';
 import { isHeld } from '../engine/capabilities';
 import { activeSymptoms } from '../engine/disease';
@@ -383,7 +388,7 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
   if (on === 'temoins') {
     const { scene } = get();
     return { cibles: scene ? battle.combatants.filter((f) => campOf(f) !== campOf(actor) && !isOutOfAction(f, cat)
-      && !sourcesEnVue(battle, scene, f, (c) => c.id === actor.id, cat).next().done) : [] };
+      && !sourcesEnVue(battle, scene, voileDuLieu(get()), f, (c) => c.id === actor.id, cat).next().done) : [] };
   }
   if (typeof on === 'object') {
     if ('pick' in on) {
@@ -645,7 +650,7 @@ export function hasFoeInLoS(get: Get, actor: Combatant): boolean {
   const { battle, scene } = get();
   if (!battle || !scene || !actor.pos) return false;
   const cat = catalogueDu(get());
-  return !sourcesEnVue(battle, scene, actor, (f) => campOf(f) !== campOf(actor) && !isOutOfAction(f, cat), cat).next().done;
+  return !sourcesEnVue(battle, scene, voileDuLieu(get()), actor, (f) => campOf(f) !== campOf(actor) && !isOutOfAction(f, cat), cat).next().done;
 }
 
 /** Les déclencheurs où le dispatcher pose le relevé d'arène du Round (`releveDeRound`) : `onRoundStart` (Condition
@@ -665,7 +670,7 @@ export function geometrieDuBrise(get: Get, actor: Combatant): { hiddenFromFoes: 
   if (!battle || !actor.pos) return { hiddenFromFoes: false, engaged: false, nearestFoeDist: Infinity };
   const cat = catalogueDu(get());
   const foes = battle.combatants.filter((e) => campOf(e) !== campOf(actor) && !isOutOfAction(e, cat) && e.pos);
-  const hiddenFromFoes = !!scene && foes.length > 0 && !tileSeenByFoe(scene, foes, actor.pos, smokeOf(battle), cat);
+  const hiddenFromFoes = !!scene && foes.length > 0 && !tileSeenByFoe(scene, foes, pointDeVueDe(actor, actor.pos), voileDuLieu(get()), cat);
   const nearestFoeDist = foes.length ? Math.min(...foes.map((e) => distanceEntre(echelleDe(scene), actor.pos!, e.pos!))) : Infinity;
   return { hiddenFromFoes, engaged: isEngaged(actor, battle.combatants, cat), nearestFoeDist };
 }
@@ -691,7 +696,7 @@ export function releveDeRound(get: Get, actor: Combatant): ReturnType<typeof geo
 function mesurerCibleEnVue(get: Get, actor: Combatant, affliction: PsychAffliction | undefined): CibleEnVue | undefined {
   const { battle, scene, campaignNarratif, catalogue: cat } = get();
   if (!battle || !scene || affliction?.cible === undefined) return undefined;
-  return cibleEnVue(actor, affliction, sourcesPsyEnVue(battle, scene, actor, (s) => !s.dead, objetDuNarratif(campaignNarratif, cat), cat), cat);
+  return cibleEnVue(actor, affliction, sourcesPsyEnVue(battle, scene, voileDuLieu(get()), actor, (s) => !s.dead, objetDuNarratif(campaignNarratif, cat), cat), cat);
 }
 
 /** ENVELOPPE d'un effet déclenché : les combattants où `eff` s'exerce pour `trigger` dans `ctx` — vide
@@ -752,10 +757,11 @@ function lierLesValeurs(porteur: Combatant, eff: TriggeredEffect, cibles: Combat
 
 /** Les personnages joueurs du camp de `porteur`, conscients, qui l'ont en Ligne de Vue : les témoins de ce qui lui arrive.
  *  GMB 23 l.23 */
-function temoinsDe({ battle, scene, catalogue: cat }: ReturnType<Get>, porteur: Combatant): Combatant[] {
+function temoinsDe(s: ReturnType<Get>, porteur: Combatant): Combatant[] {
+  const { battle, scene, catalogue: cat } = s;
   if (!battle || !scene) return [];
   return battle.combatants.filter((c) => c.id !== porteur.id && estPersonnageJoueur(c) && campOf(c) === campOf(porteur) && !isOutOfAction(c, cat)
-    && !sourcesEnVue(battle, scene, c, (s) => s.id === porteur.id, cat).next().done);
+    && !sourcesEnVue(battle, scene, voileDuLieu(s), c, (vu) => vu.id === porteur.id, cat).next().done);
 }
 
 /** Le Groupe que portent, tel que perçu, le plus d'adversaires debout de `porteur` ; à égalité, le premier du catalogue ;

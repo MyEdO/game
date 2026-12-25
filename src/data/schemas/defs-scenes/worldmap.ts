@@ -271,6 +271,8 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   when: conditionCondCtxSchema.optional(),
   couvre: couvreSchema.optional(),
   tenant: tenantDeFactionSchema.optional(),
+  /** Le droit que la ville lève à ses portes, à l'entrée comme à la sortie (`peagesDuTrajet`). EDOC 05 l.240 */
+  octroi: ref('reseauRoutier').optional(),
   presences: refs('faction').optional(),
   compagnies: z.array(compagnieDeDepartSchema).optional(),
   /** Les hommes en armes du lieu, qui le défendent au nom de son tenant (`noyau/garde.ts`) ; absent : ils ne sont pas
@@ -300,7 +302,7 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
     const cat = lire.catalogueLu('trait', 'groupe');
     return (flow, ctx) => refuserLesIndividus(flow, ctx, 'ce que rapporte un lieu', cat());
   }), PORTEES_DE_LA_SCENE, 'vide').optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, assaut: { label: "scène de l’assaut" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" }, effectif: { label: "hommes en armes" }, region: { label: "région" , texte: { regime: "technique"} }, croissance: { label: "croissance" , texte: { regime: "technique"} }, site: { label: "Site à fouiller" }, presenceDuGuet: { label: "présence du Guet" }, chefs: { label: "chefs de poste" }, gouvernement: { label: "gouvernement" }, guet: { label: "Guet compté" }, controle: { label: "contrôle des cargaisons" , texte: { regime: "technique"} }, rapporte: { label: "ce que le lieu rapporte" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, assaut: { label: "scène de l’assaut" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, octroi: { label: "octroi" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" }, effectif: { label: "hommes en armes" }, region: { label: "région" , texte: { regime: "technique"} }, croissance: { label: "croissance" , texte: { regime: "technique"} }, site: { label: "Site à fouiller" }, presenceDuGuet: { label: "présence du Guet" }, chefs: { label: "chefs de poste" }, gouvernement: { label: "gouvernement" }, guet: { label: "Guet compté" }, controle: { label: "contrôle des cargaisons" , texte: { regime: "technique"} }, rapporte: { label: "ce que le lieu rapporte" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
   const { guet: hommesDuGuet, ...duTenant } = lieu.effectif ?? {};
   if (lieu.tenant === undefined && (Object.keys(duTenant).length > 0 || (lieu.guet && lieu.guet.faction === undefined)))
     ctx.addIssue({ code: 'custom', path: ['effectif'], message: 'des hommes en armes servent le tenant du lieu : posez « tenant », ou la faction du Guet.' });
@@ -374,8 +376,9 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   from: ref(LIEUX_DE_LA_CARTE).optional(),
   /** Distance en kilomètres (`LDB 51 l.178`) — en MILLES sur une voie de procédure `mer`. */
   km: z.number(),
-  /** Nombre d'Étapes de base du trajet (`EDOC 8 l.23`, `l.40`), valeur de scénario ; absent, la règle `voyage-etapes-km-par-etape`. */
-  etapes: z.number().int().min(1).optional(),
+  /** Nombre d'Étapes de base du trajet (`EDOC 8 l.23`, `l.40`), valeur de scénario, 0 pour une route qui se
+   *  marche sans Étape ; absent, la règle `voyage-etapes-km-par-etape`. */
+  etapes: z.number().int().min(0).optional(),
   modes: z.array(travelModeSchema),
   /** Billet d'auteur par véhicule (`EDO 01 l.142`), posé sur la première route du trajet couvert. */
   billets: marquerCollection(recordDIds('vehicle', routeBilletSchema), marqueDeRecord()).optional(),
@@ -395,6 +398,10 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   /** La voie de la route ; sans elle, la route se voyage à la procédure `route`. MSRC 07 l.11-17 ; MDG 13 l.9 */
   voie: ref('voieDeDeplacement').optional(),
   seaHeading: windDirectionSchema.optional(),
+  /** La sorte de ses postes de péage (`reseau-routier.json`), que lit `peagesDuTrajet` ; absente : elle est libre. EDOC 10 l.30 ; MSRC 06 l.48 */
+  peage: ref('reseauRoutier').optional(),
+  /** Le nombre d'écluses de la route fluviale, chacune un poste de péage. MSRC 06 l.42-44 */
+  ecluses: z.number().int().min(1).optional(),
   /** Route HORS-PISTE : à travers champs, plus lente (`WorldMapParams.offRoadSpeedFactor`), jamais tracée sur la carte mais
    *  offerte parmi les trajets. Décision de l'utilisateur, 2026-12-03, MyEdO/game#5702 (commentaire 7374605946) : « Chaque lieu
    *  est relié au plus proche à travers champs, plus lentement ; la carte ne dessine rien, le trajet apparaît quand on choisit
@@ -427,7 +434,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
     for (const [mode, billet] of Object.entries(route.billets ?? {}))
       for (const message of fautesDuBillet(route, mode, billet, cat())) ctx.addIssue({ code: 'custom', path: ['billets', mode], message });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, a: { label: "extrémité de départ" , texte: { regime: "technique"} }, b: { label: "extrémité d’arrivée" , texte: { regime: "technique"} }, from: { label: "provenance" , texte: { regime: "technique"} }, km: { label: "kilomètres" }, etapes: { label: "étapes" }, modes: { label: "modes" , texte: { regime: "technique"} }, billets: { label: "billets" , texte: { regime: "technique"} }, speed: { label: "vitesse" , texte: { regime: "technique"} }, perilDie: { label: "dé de péril" }, perils: { label: "périls" }, ambush: { label: "embuscade" }, inns: { label: "auberges" }, region: { label: "région", texte: { regime: "technique" } }, voie: { label: "voie" }, seaHeading: { label: "cap en mer"  }, horsPiste: { label: "hors-piste" }, riverPerils: { label: "périls fluviaux" }, ...META_DE_L_ACCES, riverExposure: { label: "exposition fluviale" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, provenances: { label: "provenances" } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, a: { label: "extrémité de départ" , texte: { regime: "technique"} }, b: { label: "extrémité d’arrivée" , texte: { regime: "technique"} }, from: { label: "provenance" , texte: { regime: "technique"} }, km: { label: "kilomètres" }, etapes: { label: "étapes" }, modes: { label: "modes" , texte: { regime: "technique"} }, billets: { label: "billets" , texte: { regime: "technique"} }, speed: { label: "vitesse" , texte: { regime: "technique"} }, perilDie: { label: "dé de péril" }, perils: { label: "périls" }, ambush: { label: "embuscade" }, inns: { label: "auberges" }, region: { label: "région", texte: { regime: "technique" } }, voie: { label: "voie" }, seaHeading: { label: "cap en mer"  }, peage: { label: "péage", texte: { regime: "technique" } }, ecluses: { label: "écluses" }, horsPiste: { label: "hors-piste" }, riverPerils: { label: "périls fluviaux" }, ...META_DE_L_ACCES, riverExposure: { label: "exposition fluviale" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, provenances: { label: "provenances" } });
 
 /** `WorldMapParams` — réglages RAW de voyage au niveau CARTE, tous paramétrables. */
 export const worldMapParamsSchema = nommerChamps(z.strictObject({

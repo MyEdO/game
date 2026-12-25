@@ -3,6 +3,7 @@
  *  DSLF 061 l.9-13 ; DSLF 084 l.13-33 */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
+import { lesDesA } from '../../../src/noyau/battleRng.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade, poseSansEffet, poseSurDeNonTombe } from '../../../src/noyau/cascade.testkit';
@@ -19,6 +20,8 @@ import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
 import { contenu, ubersreik } from '../contenu';
 
 const VOLEUR = 'voleur';
+/** La face de « Promené avec une pancarte », peine Modérée sans geôle. */
+const PANCARTE = 9;
 
 /** Le banc sans ses autres compagnies, dés fixés : un voleur, Escamotage et Crochetage appris, en interlude au lieu `ici`, ses Événements tirés sans effet. */
 function voleurA(ici: string): Banc {
@@ -71,8 +74,10 @@ describe('un membre de gang à Ubersreik (MyEdO/game#7651)', () => {
     draineCascade(banc.getState, 50, poseSansEffet);
     const { avancerLHorloge } = banc.getState();
     const apres = (jours: number) => {
-      avancerLHorloge(jours * MINUTES_PER_DAY);
-      draineCascade(banc.getState, 50, poseSansEffet);
+      lesDesA(PANCARTE, 1, () => {
+        avancerLHorloge(jours * MINUTES_PER_DAY);
+        draineCascade(banc.getState, 50, poseSansEffet);
+      });
       const s = banc.getState();
       return [s.party.map((h) => h.id), s.detenus.map((d) => [d.heros.id, d.geole]), s.partyWiped ?? false];
     };

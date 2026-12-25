@@ -288,7 +288,11 @@
       "id": "delits-de-bandits"
     },
     "captifs": "enrolement",
-    "traite": "accords"
+    "traite": "accords",
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
+    }
   },
   {
     "id": "pirates-des-rivieres",
@@ -311,7 +315,11 @@
       "id": "delits-de-bandits"
     },
     "captifs": "enrolement",
-    "traite": "accords"
+    "traite": "accords",
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
+    }
   },
   {
     "id": "gobelins-des-forets",
@@ -374,6 +382,25 @@
     "captifs": "rancon"
   },
   {
+    "id": "guilde-des-marchands-d-ubersreik",
+    "type": "factions",
+    "label": "La Guilde des Marchands d’Ubersreik",
+    "couleur": "#7a5c1e",
+    "source": {
+      "book": "boite-d-initiation",
+      "page": 35,
+      "note": "livre d’Ubersreik, « Quartier des Marchands », « La Guilde des Marchands »"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
     "id": "clan-havrebas",
     "type": "factions",
     "label": "Le clan Havrebas",
@@ -401,7 +428,11 @@
       "id": "delits-de-gang"
     },
     "captifs": "rancon",
-    "traite": "accords"
+    "traite": "accords",
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
+    }
   },
   {
     "id": "gangs-du-baron",
@@ -431,7 +462,11 @@
       "id": "delits-de-gang"
     },
     "captifs": "rancon",
-    "traite": "accords"
+    "traite": "accords",
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
+    }
   },
   {
     "id": "doigts-crochus",
@@ -447,7 +482,11 @@
       "id": "delits-de-gang"
     },
     "captifs": "rancon",
-    "traite": "accords"
+    "traite": "accords",
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
+    }
   },
   {
     "id": "gangs-des-aventuriers",
@@ -495,7 +534,11 @@
     "delits": {
       "id": "delits-de-gang"
     },
-    "captifs": "enrolement"
+    "captifs": "enrolement",
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
+    }
   },
   {
     "id": "bandes-des-aventuriers",
@@ -579,7 +622,11 @@
     "delits": {
       "id": "delits-de-bandits"
     },
-    "captifs": "enrolement"
+    "captifs": "enrolement",
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
+    }
   },
   {
     "id": "maison-jungfreud",
@@ -1124,7 +1171,11 @@
       "id": "delits-de-gang"
     },
     "captifs": "rancon",
-    "traite": "accords"
+    "traite": "accords",
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
+    }
   },
   {
     "id": "crochets",
@@ -1147,7 +1198,11 @@
       "id": "delits-de-gang"
     },
     "captifs": "rancon",
-    "traite": "accords"
+    "traite": "accords",
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
+    }
   },
   {
     "id": "royaumes-nains",

@@ -276,4 +276,9 @@ export const icons: IconFamily = [
     label: 'Chevron gauche',
     trace: '<path d="M15 6l-6 6 6 6"/>',
   },
+  {
+    id: 'interface/signaler',
+    label: 'Signaler',
+    trace: '<path d="M5 21V4m0 1c4-2.400 8 2.400 13 0v8c-5 2.400-9-2.400-13 0"/>',
+  },
 ];

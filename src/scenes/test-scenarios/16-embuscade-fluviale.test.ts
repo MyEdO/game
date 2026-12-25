@@ -36,7 +36,7 @@ describe('Embuscade fluviale', () => {
     const cordes = battle!.combatants.filter(isObjet);
     expect(cordes.map((c) => [bordDe(c.id), c.wounds.max, c.characteristics.endurance, c.kind])).toEqual(cordes.map(() => ['barge-du-groupe', 8, 30, 'pnj']));
     const posDe = (id: string) => battle!.combatants.find((c) => c.id === id)!.pos!;
-    expect(battle!.amarrages!.flatMap((a) => a.cordes).map(({ corde, lanceur }) => [plafondDe(scene!, posDe(corde), cat), lineOfSightCover(scene!, posDe(lanceur), posDe(corde), [], [], cat).blocked]),
+    expect(battle!.amarrages!.flatMap((a) => a.cordes).map(({ corde, lanceur }) => [plafondDe(scene!, posDe(corde), cat), lineOfSightCover(scene!, posDe(lanceur), posDe(corde), [], undefined, cat).blocked]),
       'chaque corde à ciel ouvert, en vue de son lanceur').toEqual([[Infinity, false], [Infinity, false], [Infinity, false]]);
     expect(['barge-pirate', 'barge-du-groupe'].map((id) => combattantEnVue(banc.getState(), battle!.combatants.find((c) => c.id === id)!)), 'les barges, le plateau, en vue')
       .toEqual([true, true]);

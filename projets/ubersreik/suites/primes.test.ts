@@ -105,7 +105,7 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
     try {
       jouerLeTour(o);
       marcher(o, chasseurs, 'marktplatz');
-      expect(contratsOuverts(o.partie.etat(), 'marktplatz' as never, chasseurs).length, 'l’avis au tableau').toBe(1);
+      expect(contratsOuverts(o.partie.etat(), 'marktplatz' as never, chasseurs).filter((c) => c.offre.id === `mandat-marktplatz-${cible}`).length, 'l’avis au tableau').toBe(1);
       o.partie.envoyer({ type: 'prendreLOffre', args: [TABLEAU, `mandat-marktplatz-${cible}`, chasseurs] } as never);
       expect(o.partie.etat().objectives.filter((x) => x.mandat)).toMatchObject([{ mandat: { cible, lieu: 'marktplatz' } }]);
       poserLesDes(LA_SOMMATION_REUSSIT);
@@ -157,7 +157,6 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       expect(refusDeLOffreDuService(o.partie.etat(), TRIBUNAL, 'trainer-au-tribunal', chasseurs as never), 'une prise par tour').toMatchObject({ motif: 'compagnieOccupee' });
       jouerLeTour(o);
       o = sansNoble(o);
-      poserLesDes(LA_TRAQUE_REUSSIT);
       const [recherche] = recherchesDe(o);
       expect(recherche).toMatchObject({ cachee: true });
       const cible = recherche.reserve[0].heros.id;
@@ -201,7 +200,7 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
         soldes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'objectif-rempli' && fait.porteur?.id === chasseurs && fait.paye > 0 && pris.has(fait.objectif.id) ? [fait.paye] : [])));
       }
       expect(actes.filter((a) => a !== 'refus'), 'sommé, il se rend ou se bat').toEqual(['piste', 'debusque', 'pris']);
-      expect(soldes).toHaveLength(1);
+      expect(soldes, 'la prime du pris, une seule fois').toHaveLength(1);
       expect(recherchesDe(o).length).toBeLessThanOrEqual(4);
     } finally {
       o.partie.fermer();

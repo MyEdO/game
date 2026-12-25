@@ -26,6 +26,7 @@ import { drFixe, issue } from '../engine/tests.testkit';
 import type { TestResult } from '../engine/tests';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { voileDuLieu } from './meteoDuLieu';
 
 /** Une coque de véhicule (E 45, B 60), par le builder des objets inanimés que `vehicleCombatant` paramètre. */
 const coque = (id: string, kind: Combatant['kind'], pos: Combatant['pos']): Combatant =>
@@ -104,7 +105,7 @@ describe('un objet inanimé ne lance que le Test de sa Caractéristique d’obje
 
   it('Intimider (Intimidation/Calme, LDB 09 l.273) : la coque n’est ni une cible ni dans la bande', () => {
     const { h, e, e2 } = terrain();
-    expect(ids(adversairesAIntimider(banc.getState().battle!, banc.getState().scene, h, banc.getState().catalogue))).toEqual([e.id, e2.id]);
+    expect(ids(adversairesAIntimider(banc.getState().battle!, banc.getState().scene, voileDuLieu(banc.getState()), h, banc.getState().catalogue))).toEqual([e.id, e2.id]);
   });
 
   it('Commandement (LDB 09 l.124-126) : la coque du groupe n’est pas un allié à portée de voix', () => {

@@ -16,13 +16,13 @@ import type { Combatant, LigneDeDR, LigneDeSource, ReverseQuery } from './types'
 export type JetDUneFiche = Omit<JetDeTest, 'teste' | 'porteur'> & { readonly teste: TestDesigne };
 
 /** Ce que la partie seule dit du porteur : les sources que sa monture lui donne, les Conditions de ses Talents, les
- *  milieux où il fait le Test, les DR qu'elle n'ajoute qu'à sa réussite, et où il en est entre deux aventures. */
+ *  milieux où il fait le Test, les DR qu'elle n'ajoute qu'à sa réussite, et ce que ses jetons d'inversion lisent d'elle. */
 export interface PartieDuPorteur {
   readonly monture?: readonly LigneDeSource[];
   readonly whenHolds?: JugeDesConditions;
   readonly milieux?: () => readonly string[];
   readonly aLaReussite?: readonly LigneDeDR[];
-  readonly interlude?: Pick<ReverseQuery, 'horsAventure' | 'activite'>;
+  readonly requete?: Pick<ReverseQuery, 'horsAventure' | 'activite' | 'allies' | 'suiteDeRencontre'>;
 }
 
 /** Le jet de `c` tel que sa fiche le lit : la Caractéristique testée, et ce que ses séquelles y font (`sequellesDuTest`). */
@@ -43,7 +43,7 @@ export interface PartsDeDR { readonly toute: LigneDeDR[]; readonly reussite: Lig
  *  MDG 09 l.236 ; CRB 024 l.58-63 ; CRB 042 l.13 ; CRB 087 l.85 */
 export function drDuPorteur(
   c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'menace' | 'composeSonDR'>, combat: boolean,
-  { whenHolds = () => false, milieux = () => [], aLaReussite = [] }: Omit<PartieDuPorteur, 'monture' | 'interlude'>, cat: Catalogue,
+  { whenHolds = () => false, milieux = () => [], aLaReussite = [] }: Omit<PartieDuPorteur, 'monture' | 'requete'>, cat: Catalogue,
   { carac, sequelles } = lectureDuJet(c, jet, combat, cat),
 ): PartsDeDR {
   const { teste, contexte, psych, domaine, menace } = jet;
@@ -73,11 +73,11 @@ export interface ApportsDuPorteur { readonly cible: Cible; readonly q: ReverseQu
  *  CRB 024 l.50-63, l.140 ; CRB 032 l.55 ; CRB 042 l.13 ; CRB 087 l.85 ; CRB 021 l.5, l.652 ; LDB 40 l.57 */
 export function apportsDeLaFiche(c: Combatant, jet: JetDUneFiche, cible: Cible, cat: Catalogue, partie: PartieDuPorteur = {}): ApportsDuPorteur {
   const { teste, contexte, psych, menace, elanEngage } = jet;
-  const { monture = [], whenHolds = () => false, interlude } = partie;
+  const { monture = [], whenHolds = () => false, requete } = partie;
   const lecture = lectureDuJet(c, jet, cible.combat, cat);
   const { sequelles } = lecture;
   const sources = [...monture, ...(sequelles?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, whenHolds, cat)];
-  const q: ReverseQuery = { ...teste, ...interlude, ...(elanEngage ? { elanEngage } : {}) };
+  const q: ReverseQuery = { ...teste, ...(contexte ? { contexte } : {}), ...requete, ...(elanEngage ? { elanEngage } : {}) };
   const { toute, reussite } = drDuPorteur(c, jet, cible.combat, partie, cat, lecture);
   const plafond = plafondDeDR(c, teste.skill, cat);
   const sourcee = sources.reduce(avecSource, cible);

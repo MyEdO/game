@@ -239,7 +239,7 @@ export const differe = (flow: FlowDeScene, cancelFlag?: string): FlowDeScene =>
 /** `a`, puis `b`, meneur désigné, riches, d'édition `coeur`, devant le mercenaire qui vend `flow` au prix de `PRIX` sous. */
 export function auMercenaire(flow: FlowDeScene, coeur: '4e' | '5e' = '4e'): Banc {
   const catalogue = coeur === '5e' ? catalogueDuJeu5e() : undefined;
-  const banc = ouvrirLeBanc({ graine: 7489, desFixes: false, ...(catalogue ? { catalogue } : {}), etat: { tailleDuGroupe: 2, tientUneReserve: true } });
+  const banc = ouvrirLeBanc({ graine: 7489, desFixes: false, ...(catalogue ? { catalogue } : {}), etat: { tailleDuGroupe: 2 } });
   const g = banc.getState;
   g().creerLaCompagnie('Candidats');
   g().recruterLeHeros(engage('a', undefined, catalogue));

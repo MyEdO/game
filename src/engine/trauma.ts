@@ -1244,8 +1244,13 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
     const ignores = pionsIgnores(c, cond.id, 'penalites', cat); // DPG 21 l.187
     const pions = Math.max(1, cond.value ?? 1) - ignores;
     if (pions <= 0) continue;
-    const mult = ed.perStack ? pions : 1; // Exténué −10/pion (LDB 16 l.90)
-    for (const op of ed.passive) out.push({ op: scaleEtatOp(op, mult), kind: 'etat', src: { category: 'etats', id: cond.id } });
+    const tus = (cond.pionsLies ?? []).filter((p) => p.source && sourceSuspended(c, effectRef(p))).length; // Lustria 83 l.72
+    for (const op of ed.passive) {
+      const portants = op.op === 'testMod' ? pions - tus : pions;
+      if (portants <= 0) continue;
+      const mult = ed.perStack ? portants : 1; // Exténué −10/pion (LDB 16 l.90)
+      out.push({ op: scaleEtatOp(op, mult), kind: 'etat', src: { category: 'etats', id: cond.id } });
+    }
   }
   // États PSYCHOLOGIQUES ACTIFS (LDB 21, `psychology.json`) : leur `passive` émis dans le MÊME pool `etat` que les
   // États, avec la source de l'affliction. LDB 21 l.33 ; CRB 041 l.25
