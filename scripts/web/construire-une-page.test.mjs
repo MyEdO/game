@@ -155,3 +155,8 @@ test('le fil de fond du bâti se charge sans aucune donnée de règles : chaque 
   assert.ok(modules.includes('src/noyau/monde/bati/maison.ts'))
   assert.deepEqual(modules.filter((m) => m.endsWith('.json') || m === 'src/data/catalogueDuProcessus.ts' || m === 'src/data/index.ts'), [])
 })
+
+test('le fil des dessins servis ne charge du noyau que leur lecture (#7374)', () => {
+  const modules = [...clotureDImports(['hotes/immersion/filDesDessins.ts'], { racine: fileURLToPath(new URL('../..', import.meta.url)), typesEffaces: true })]
+  assert.deepEqual(modules.filter((m) => !m.startsWith('hotes/immersion/')), ['src/noyau/monde/bati/dessinsServis.ts'])
+})

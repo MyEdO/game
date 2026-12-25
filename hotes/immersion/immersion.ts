@@ -59,8 +59,9 @@ import {
 import { adressesDevantLesSeuils, devantLeSeuil, type AdresseDeVille } from './adresses';
 import { noeudDeLaPiece, poseDeLaPiece, uvDeLaPiece } from './aretes';
 import { atmosphere, type InstantDuCiel } from './atmosphere';
-import { batiEnFond, filsDuBati } from './batiEnFond';
+import { batiEnFond } from './batiEnFond';
 import { dessinerAutour } from './autourDeLOeil';
+import { lecteurDeDessins } from './dessins';
 import { fumees } from './fumees';
 import type { EauDuReleve } from './eau';
 import { piloterLePanorama, type Panorama } from './panorama';
@@ -153,6 +154,9 @@ const TRANCHE = 0xb9a888;
 /** Ce que la tranche des murs cède (m) à la coupe pour rester en vue. */
 const SOUS_LA_COUPE_M = 0.01;
 
+/** Les quartiers dont le dessin se lit à la fois : le réseau de l'un pendant que l'autre se déplie. */
+const LECTURES = 6;
+
 /** Le champ de vision vertical de l'œil, en degrés (`Monde.tscn`, nœud `Oeil`), sous une vue qui n'en porte pas. */
 const CHAMP_DE_L_OEIL = 75;
 
@@ -207,11 +211,11 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   const lire = texturesServies(chargeur, servis.textures);
   const releve = ville?.base ?? servis.releve;
   const decorsDuSol = decorsDuBati(scene3d, cat), morceaux = morceauxDuBati(scene3d, decorsDuSol);
-  /** Le bâti de la scène : relevé, il est tout entier là sans son dessin, qui se fait autour de l'œil ; sinon il se calcule. */
+  /** Le bâti de la scène : relevé, il est tout entier là sans ses `dessins`, qui se lisent autour de l'œil ; sinon il se calcule. */
   async function lireLeBati() {
     const servi = releve && !reglages.apercu ? await lireAuReleve<ReleveServi>(`${releve}/bati.json`, ville?.signal) : undefined;
-    if (servi?.empreinte === empreinteDuBati(scene3d, decorsDuSol)) return { batiment: lireLeReleve(servi), autour: true };
-    return { batiment: await batiEnFond(morceaux, (part) => avancer(0.7 * part), ville?.signal), autour: false };
+    if (servi?.empreinte === empreinteDuBati(scene3d, decorsDuSol)) return { batiment: lireLeReleve(servi), dessins: servi.dessins };
+    return { batiment: await batiEnFond(morceaux, (part) => avancer(0.7 * part), ville?.signal), dessins: undefined };
   }
   const rez = (scene3d.emprises ?? []).map(({ contour, batisseur: b }) =>
     b?.type === 'maisonMarchande' && b.retraitsDeNiveau?.length ? contourDuNiveau(contour, b.retraitsDeNiveau, 0, mpc) : contour);
@@ -231,7 +235,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   const matieres = new Map<string, Promise<Material>>();
   const matiere = (nom: string) => matieres.get(nom) ?? matieres.set(nom, matiereDuVolume(nom, imagesDuVolume(nom, servis.fichiers), lire, milieu)).get(nom)!;
   const monde = new Group();
-  const [{ batiment, autour }, aretes, { decors, decorsServis }, eauDuReleve, flotte, panorama] = await Promise.all([
+  const [{ batiment, dessins }, aretes, { decors, decorsServis }, eauDuReleve, flotte, panorama] = await Promise.all([
     lireLeBati(),
     aretesPosees(aretesDeLaScene(sceneDuVolume, cat), mpc, servis),
     decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), currentSeason(etat.gameTime, cat), mpc, servis, (p) => rez.some((c) => dansLeContour(p, c))),
@@ -307,7 +311,8 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     ensemble.add(maillageDesTouffes(touffesAuPiedDesMurs(milieu.contours.map(auReleve), champ, portes.filter((p) => p.baseM === undefined)), (x, z) => altitude?.rue(x, z) ?? 0, origine));
   }
   await respirer();
-  const volume = volumeDuMonde(sceneDuVolume, decorsServis, cat);
+  // Un décor servi se dessine par son modèle : le volume n'en modèle pas les faces.
+  const volume = volumeDuMonde({ ...sceneDuVolume, entities: sceneDuVolume.entities.filter((e) => e.kind !== 'prop' || !e.decor || !decorsServis.has(e.decor.id)) }, decorsServis, cat);
   await respirer();
   await Promise.all([...volume.morceaux, ...toitsDuMonde(sceneDuVolume, decorsServis, cat), ...couronnesDuMonde(sceneDuVolume, cat)].map(async (g) => {
     const { geometrie, matieres: noms } = geometrieDuMaillage(g);
@@ -336,11 +341,17 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     ensemble.add(groupe);
     const montrer = (oui: boolean) => {
       groupe.visible = oui;
-      if (oui) return void portees.add(accorder);
-      portees.delete(accorder);
-      groupe.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose(); });
+      if (oui) portees.add(accorder);
+      else portees.delete(accorder);
     };
-    return { groupe, montrer, oublier() { montrer(false); ensemble.remove(groupe); } };
+    return {
+      groupe, montrer,
+      oublier() {
+        montrer(false);
+        ensemble.remove(groupe);
+        groupe.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose(); });
+      },
+    };
   }
   (await dessinerLesLots(altitude ? [...lots, ...lotsDuTerrain(altitude, origine)] : lots)).montrer(true);
   const fumer = fumees(scene, altitude ? cheminees.map(([x, y, z]) => [x, y + altitude.a(x, z), z]) : cheminees, origine);
@@ -440,21 +451,22 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     ville?.signal.throwIfAborted();
     ville?.signal.addEventListener('abort', demonter, { once: true });
     racine.append(toile, indications);
-    if (autour) {
-      const fils = filsDuBati(vie.signal), portesDe = new Map<string, PorteDuBati[]>();
-      vie.signal.addEventListener('abort', () => fils.fermer());
+    if (dessins) {
+      const lire = lecteurDeDessins(vie.signal), portesDe = new Map<string, PorteDuBati[]>();
       for (const p of portes) {
         const siennes = portesDe.get(p.emprise);
         if (siennes) siennes.push(p);
         else portesDe.set(p.emprise, [p]);
       }
+      const siennesDe = morceaux.map(([{ emprises = [] }, , , voisines]) => emprises.filter((e) => !voisines?.has(e.id)));
+      const lireLe = (rang: number, vue: 'ebauche' | 'detail') => lire(`${releve}/dessins/${dessins[rang][vue]}`);
       quartiers = dessinerAutour('y' in reglages.depart ? enReleve(reglages.depart) : { x: reglages.depart.x, y: reglages.depart.z }, {
-        boites: morceaux.map(([{ emprises = [] }, , , voisines]) => boiteDe(emprises.filter((e) => !voisines?.has(e.id)).flatMap((e) => e.contour.map(enReleve)))),
-        travaux: fils.nombre,
-        ebaucher: async (i) => dessinerLesLots(await fils.ebaucher(morceaux[i], (morceaux[i][0].emprises ?? []).flatMap((e) => portesDe.get(e.id) ?? []))),
+        boites: siennesDe.map((siennes) => boiteDe(siennes.flatMap((e) => e.contour.map(enReleve)))),
+        travaux: LECTURES,
+        ebaucher: async (i) => dessinerLesLots((await lireLe(i, 'ebauche')).lots),
         async detailler(i) {
-          const bati = await fils.batir(morceaux[i]), dessin = await dessinerLesLots(bati.lots);
-          const effacer = await battants?.monter(bati.portes, dessin.groupe);
+          const { lots, vantaux } = await lireLe(i, 'detail'), ouvrages = new Map(vantaux), dessin = await dessinerLesLots(lots);
+          const effacer = await battants?.monter(siennesDe[i].flatMap((e) => portesDe.get(e.id) ?? []).map((p) => ({ ...p, vantail: ouvrages.get(p.id) })), dessin.groupe);
           return { ...dessin, oublier() { effacer?.(); dessin.oublier(); } };
         },
         changer() {

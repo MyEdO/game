@@ -365,7 +365,8 @@ scripts/web/                Construction de la page web d'un projet (`construire
                             page de `PAGES` nomme le script qui la construit, projet, planche du kit, galerie des pions ou planche avant/après, #5971 ;
                             les sons d'effet du registre une fois sous `sons/`, tirés par la voie des fichiers
                             épinglés, #5792 ; l'image de chaque plateau de combat une fois sous `images-des-plateaux/` ;
-                            le bâti d'Ubersreik relevé d'avance, `releves-du-bati.mjs`, #7374), publié sur GitHub Pages
+                            le bâti d'Ubersreik relevé et dessiné d'avance, un fichier par quartier et par vue,
+                            `releves-du-bati.mjs`, #7374), publié sur GitHub Pages
                             par `pages.yml` à chaque push sur `main`
 scripts/hooks/               Répartiteur des hooks d'appel d'outil (`repartiteur.mjs`, `repartition.mjs`) : gardes de
                             `registre.mjs` par événement. `regles-projection-guard.mjs` projette les
