@@ -436,7 +436,7 @@ type PasSimule = { heros: Combatant; etapes: EtapeDeProgression[] };
 /** Les sorts que le Talent de lanceur `talent`, que `heros` vient d'acheter, lui donne d'office : ceux que `sortsDuPnj`
  *  tire de `des` au quota de sa liste, ses sorts connus pris pour choisis, que `talent` ouvre (`talentOuvre`) et que `selection` retient,
  *  achetés un à un (`acheterLeSort`) ; aucun si `talent` n'est pas un Talent de lanceur. LDB 10 l.625 ;
- *  LDB 10 l.706 ; LDB 10 l.714 */
+ *  LDB 10 l.707 ; LDB 10 l.715 */
 function sortsInclus(heros: Combatant, talent: RefDesignee, des: SourceDeDes, selection: SelectionDuJeu, cat: Catalogue): PasSimule {
   const lanceur = casterTalents(heros, cat).find((t) => t.talentId === talent.id && memeSpecialisation(t.spec, talent.spec));
   if (!lanceur) return { heros, etapes: [] };

@@ -541,6 +541,15 @@ const idRefRow = (category: string, id: string, spec: string | undefined, show: 
   return { t: 'ref', category, id, label, show: show ?? label };
 };
 
+/** Le barème de surcharge d'une cale : ses paliers, puis son plafond. MDG 12 l.72-77 ; MSRC 07 l.182 ; EER 014 l.37 */
+const sectionDeSurcharge = ({ paliers, seuilInclus, pctPlafond }: Catalogue['sea-cargo.json']['surcharge']): CodexSection => ({
+  title: tr('codex.fiche.surchargeDeLaCale'), layout: 'list',
+  rows: [
+    ...paliers.map((p): CodexRow => ({ t: 'kv', k: `${seuilInclus ? '≥' : '>'} ${p.pctDepuis} %`, v: tr('codex.fiche.palierDeSurcharge', { label: p.label, mMod: avecSigne(p.mMod), drDeManoeuvre: avecSigne(p.drDeManoeuvre) }) })),
+    { t: 'kv', k: tr('codex.fiche.limiteAbsolue'), v: `${pctPlafond} %` },
+  ],
+});
+
 type QualiteAuCodex = Parameters<typeof qualityRefLabel>[0];
 /** Rangées de référence des Qualités `qualites`, valeur d’Indice comprise. */
 const rangeesDeQualites = (qualites: readonly QualiteAuCodex[] | undefined, cat: Catalogue): CodexRow[] =>
@@ -832,7 +841,7 @@ function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): 
 // restent en en-tête (méta), pas ici ; le tirage aléatoire (création) est ajouté PAR le créateur.
 
 /** Base d'espèce d'une Caractéristique (`null` : inexistante) et son écart à la colonne Humain, signé (`undefined` sans
- *  écart, ou pour la variation propre d'une espèce hors de la création). Lue par `raceCharSection` et l'étape Race du créateur. LDB 05 l.351-369 ; LDB 77 l.108 */
+ *  écart, ou pour la variation propre d'une espèce hors de la création). Lue par `raceCharSection` et l'étape Race du créateur. LDB 05 l.351-369 ; LDB 77 l.109 */
 export function caracteristiqueDEspece(s: Pick<EntreeDuDataset<'species'>, 'baseChar'>, k: CharKey): { base: number | null; ecart: string | undefined } {
   const base = baseDEspece(s, k);
   const diff = base === null || typeof s.baseChar[k] === 'object' ? 0 : base - BASE_HUMAINE;
@@ -1257,7 +1266,7 @@ const competenceDuMarchand = (c: { d10: number; plus: number }): string => `${c.
 const signedFact = (label: string, v: number | undefined, suffix = ''): CodexFact | null =>
   v == null ? null : fact(label, `${avecSigne(v)}${suffix}`);
 
-/** Section « Propulsion & Manœuvrabilité » (MDG 12 l.131-144, `ship-construction.json::propulsion`/
+/** Section « Propulsion & Manœuvrabilité » (MDG 12 l.133-146, `ship-construction.json::propulsion`/
  *  `::manoeuvrability`) — règle GLOBALE de construction (pas une entité par gabarit) : répétée telle
  *  quelle sur chaque fiche de coque (patron « note de règle partagée », comme `Ligne CE` sur un profil
  *  de créature). Lecture seule — les 2 sous-tables restent hors des 3 catégories-tableau (aucun id
@@ -1791,6 +1800,7 @@ const CODEX_SPECS = {
               t: 'kv', k: `${f.label} · ${d.label}`, v: effectText(f.effet[d.id]),
             } as CodexRow))),
           },
+          sectionDeSurcharge(n.surcharge),
           {
             title: tr('codex.fiche.chavirageTresFortDeCote'), layout: 'list',
             rows: [
@@ -1838,10 +1848,7 @@ const CODEX_SPECS = {
               t: 'kv', k: `${f.label} · ${d.label}`, v: effet(n.effets[f.id]?.[d.id] ?? {}),
             } as CodexRow))),
           },
-          {
-            title: tr('codex.fiche.surchargeDeLaCale'), layout: 'list',
-            rows: n.surcharge.paliers.map((p) => ({ t: 'kv', k: `≥ ${p.pctDepuis} %`, v: tr('codex.fiche.palierDeSurcharge', { label: p.label, mMod: avecSigne(p.mMod), drDeManoeuvre: avecSigne(p.drDeManoeuvre) }) } as CodexRow)),
-          },
+          sectionDeSurcharge(n.surcharge),
         ),
       }];
     },
@@ -3423,7 +3430,7 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.cout2'), formatMoney(priceToMoney({ gold: s.costGold, silver: 0, brass: 0 }))),
         fact(tr('codex.fiche.equipage'), s.crew),
         ...s.propulsions.map((p) => fact(refLabelAuCatalogue('propulsions', p.propulsion, undefined, cat), tr('codex.fiche.mEquipage', { m: p.m, crew: p.crew }))),
-        fact(tr('codex.fiche.longueur'), `${fourchette(s.lengthM.min, s.lengthM.max)} m`), // MDG 12 l.129
+        fact(tr('codex.fiche.longueur'), `${fourchette(s.lengthM.min, s.lengthM.max)} m`), // MDG 12 l.131
         fact(tr('codex.fiche.endurance'), s.e), fact(tr('codex.fiche.blessures'), s.b), fact(tr('codex.fiche.capacite'), s.capacity),
       ),
       sections: sections(shipConstructionRulesSection(cat)),
@@ -3634,13 +3641,7 @@ const CODEX_SPECS = {
               { t: 'kv', k: tr('codex.fiche.prixDeLiquidation'), v: tr('codex.fiche.pctDuPrixDeBase', { pct: vente.pctDeBradage }) },
             ],
           },
-          {
-            title: tr('codex.fiche.surchargeDeLaCale'), layout: 'list',
-            rows: [
-              ...surcharge.paliers.map((p) => ({ t: 'kv', k: `> ${p.pctDepuis} %`, v: tr('codex.fiche.palierDeSurcharge', { label: p.label, mMod: avecSigne(p.mMod), drDeManoeuvre: avecSigne(p.drDeManoeuvre) }) } as CodexRow)),
-              { t: 'kv', k: tr('codex.fiche.limiteAbsolue'), v: `${surcharge.pctPlafond} %` },
-            ],
-          },
+          sectionDeSurcharge(surcharge),
           {
             title: tr('codex.fiche.commerceDOpportunite'), layout: 'list',
             rows: [

@@ -48,7 +48,7 @@ describe('#248 — couvert de pont raccordé au calcul de touche', () => {
   it('tir contre servant à poste `moyenne` → −20 (Plat-bord, « couverture moyenne » = Difficile)', () => {
     expect(cover(envFor(bow, hullServing('moyenne')))).toMatchObject({ value: -20 });
   });
-  it('tir contre servant d’un poste à découvert sur une coque à Sabord → −30 (MDG 12 l.364)', () => {
+  it('tir contre servant d’un poste à découvert sur une coque à Sabord → −30 (MDG 12 l.366)', () => {
     expect(cover(envFor(bow, hullServing(undefined, [{ id: 'sabord' }])))).toMatchObject({ value: -30 });
   });
   it('tir contre cible SANS couvert (aucun poste) → aucune ligne de couvert', () => {

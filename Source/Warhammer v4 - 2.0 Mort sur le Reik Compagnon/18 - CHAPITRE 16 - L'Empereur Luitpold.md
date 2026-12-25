@@ -337,7 +337,7 @@ Les riches marchands sont des passagers que l'on retrouve fréquemment à bord d
 
 **Traits :** Arme (Épée) +7, Préjugé (Pauvres)
 
-**Possessions :** épée, 2d10 Couronnes d'or vêtements
+**Possessions :** épée, 2d10 Couronnes d'or, vêtements ostentatoires
 
 <span id="page-108-0" data-folio="109"></span>
 #### **Négociateur vif d'esprit**

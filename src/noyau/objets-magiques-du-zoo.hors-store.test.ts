@@ -1,4 +1,4 @@
-/** Les sept objets magiques du Zoo impérial, joués par le noyau. ZI 13 l.886-972 */
+/** Les sept objets magiques du Zoo impérial, joués par le noyau. ZI 13 l.887-973 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { issuesSelonLaTaille } from '../engine/combat';

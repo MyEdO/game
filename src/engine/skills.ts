@@ -752,7 +752,7 @@ export interface OptionsDuGroupe {
   /** Les aidants que la règle du Test tient pour formés, par id, comptés avant les autres : ni Augmentation, ni valeur, ni
    *  géométrie ne les écartent. Qui les fournit juge leur état (`betesDeChasse`). DSLF 126 l.61 */
   dresses?: readonly string[];
-  /** Le nombre d'aidants au plus, que la règle du Test borne en deçà du plafond du jeteur, à toute édition. MDG 12 l.462 */
+  /** Le nombre d'aidants au plus, que la règle du Test borne en deçà du plafond du jeteur, à toute édition. MDG 12 l.464 */
   aidantsMax?: number;
   /** Qui peut mener ou jeter seul le Test au lieu de qui possède sa Compétence (`possesses`), la mise hors d'action
    *  restant exclue ; les aidants n'en dépendent pas (`aidantsEligibles`). LDB 46 l.156 ; LDB 85 l.205-207 */

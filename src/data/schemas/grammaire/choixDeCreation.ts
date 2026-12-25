@@ -33,6 +33,6 @@ export const champsDeChoix = {
   speciesSkillAdvances: z.strictObject({ plus5: z.array(refOuSpec('skill')), plus3: z.array(refOuSpec('skill')) }).optional(),
   /** Branche retenue d'un `{pick, of}` (son index), objet ou Atout sinon (id), par adresse (`emplacementsDeDotation`). */
   trappingChoices: parAdresse(z.union([z.number().int().nonnegative(), z.string()])),
-  /** Sorts de Magie mineure (`idDe('spell', 'mineure')`), complétés au quota BFM exact (LDB 10 l.714). */
+  /** Sorts de Magie mineure (`idDe('spell', 'mineure')`), complétés au quota BFM exact (LDB 10 l.715). */
   pettySpells: z.array(idDe('spell', 'mineure')).optional(),
 } satisfies { [K in keyof ChoixDeCreation]-?: z.ZodType };

@@ -201,7 +201,7 @@ export interface SceneEntity {
     /** Sorts choisis par l'auteur (ids de spells.json), bornés par `refusDesSortsChoisis` et complétés au spawn
      *  (`sortsDuPnj`, `engine/sortsDuPnj.ts`) ; un profil qui imprime ses sorts n'en prend aucun. #3715 */
     spells?: string[];
-    /** Caractéristiques aléatoires au spawn. LDB 77 l.108 */
+    /** Caractéristiques aléatoires au spawn. LDB 77 l.109 */
     randomChars?: boolean;
     /** Graine du tirage de `randomChars`, qui le refait sans changer d'id ; absente, l'id seul. MyEdO/game#5815 */
     graineDuTirage?: number;

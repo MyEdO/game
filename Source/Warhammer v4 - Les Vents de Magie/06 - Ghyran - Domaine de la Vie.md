@@ -138,6 +138,8 @@ Mais la mort se trouve également là où il y a de la vie. À l'instant même d
 
 Au plus fort, *Ghyran* souffle durant le printemps et l'été, alors que la vie elle-même atteint son apogée, et diminue à l'approche de l'hiver. C'est pourquoi l'énergie des sorciers de Jade déborde au début de ce cycle et décline au fur et à mesure de l'année.
 
+#### MARQUES ARCANIQUES DE *GHYRAN*
+
 | 1d10 | Marque                                                                                                                                                                                                                                                                                                                                                                |
 |------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 1    | Croissance rapide : Vos cheveux et vos ongles poussent à une vitesse alarmante. Chaque jour, vous devez passer<br>un moment à les couper. D'autres manifestations provoquent la formation d'une flore, comme des plantes<br>grimpantes qui poussent dans les cheveux ou des moisissures sous les ongles. Elles réapparaissent le lendemain si<br>elles sont retirées. |
@@ -150,7 +152,6 @@ Au plus fort, *Ghyran* souffle durant le printemps et l'été, alors que la vie 
 | 8    | Aura de croissance : Vous émettez une aura de croissance et de vigueur. En restant à un endroit pendant un certain<br>temps, peu importe où, vous stimulez la vie et les couleurs de la flore environnante. Tous les Tests de Survie en<br>extérieur que vous effectuez pour trouver de la nourriture ont un bonus de +1 DR.                                          |
 | 9    | Ami des arbres : Vous obtenez le Trait Arboricole (WFJDR, page 338).                                                                                                                                                                                                                                                                                                  |
 | 10   | Marque de Ghyran : La rune de Ghyran apparaît quelque part sur votre corps. Vous gagnez le Talent Empreint de<br>Ghyran (voir page 186)                                                                                                                                                                                                                               |
-
 
 <span id="page-86-0" data-folio="83"></span># **Le Collège de Jade**
 
@@ -181,7 +182,6 @@ Le Collège s'intéresse parfois aux elfes de Laurelorn. Au fil du temps, le Dom
 #### **Le Culte de Rhya**
 
 Étonnement, il existe une certaine tension entre le Collège de Jade et le culte de Rhya. Bien que ces deux institutions soient souvent perçues comme les deux faces d'une même pièce, nombre des membres du culte sont indignés par les pouvoirs du collège. Ils considèrent que la magie de Jade est un raccourci malhonnête pour servir leurs propres intérêts : le pouvoir conféré par la divinité est pur et bon, tandis que celui que les sorciers manient doit certainement être entaché de Chaos. Leurs craintes sont confirmées par les sorciers de Jade qui ont recours au *Dhar*.
-
 
 # TOCHTER GRUNFELD
 
@@ -243,7 +243,7 @@ Les Personnages devront alors se présenter à la place de Grunfeld au rendez-vo
 
 # **LE DOMAINE DE LA VIE**
 
-<span id="page-89-0" data-folio="86"></span>naturels dotés de qualités surnaturelles. Les plantes grimpantes, les sous-bois, les arbres et les rivières se plient tous à la volonté des druides.
+<span id="page-89-0" data-folio="86"></span>Les Sorts lancés avec *Ghyran*, le Vent de Jade, sont imprégnés de vie et se manifestent généralement sous forme de lumière verte. Ils s'accompagnent souvent de phénomènes naturels dotés de qualités surnaturelles. Les plantes grimpantes, les sous-bois, les arbres et les rivières se plient tous à la volonté des druides.
 
 Recevez un bonus de +10 aux lancers pour Incanter ou Focaliser dans un environnement rural ou sauvage. Les créatures vivantes, celles dépourvues des Traits Fabriqué, Démoniaque ou Mort-vivant, ciblées par des Sorts issus du Domaine de la Vie retirent tout État *Exténué* et *Hémorragique*, une fois les autres effets appliqués et à mesure que des flots de magie de la vie les traversent. En revanche, les créatures avec le Trait de créature Mort-vivant subissent un nombre de Dégâts supplémentaires égal à votre Bonus de Force Mentale qui ignore leur Bonus d'Endurance et Points d'Armure.
 

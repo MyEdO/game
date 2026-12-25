@@ -279,11 +279,13 @@ Il n'a pas d'objectif purement personnel (à part garder son travail, qu'il aime
 
 <span id="page-122-0" data-folio="120"></span>
 
-| LA «<br>PRINCESSE   | » | : |
-|---------------------|---|---|
-| KATARINA TODBRINGER |   |   |
+## LA « PRINCESSE » : KATARINA TODBRINGER
+
+
 
 **La fille du Graf est surnommée « la Princesse », bien qu'elle n'ait aucune prétention officielle au titre.** Elle a 19 ans, une silhouette menue, des cheveux blond vénitien, des yeux bleu ciel et une petite fossette au menton. Ses mains et ses pieds sont fins et délicats. Katarina est une âme douce et charitable, au sens de l'esthétique raffiné et aux manières absolument délicieuses ; cependant, elle est naïve et mal informée sur bien des sujets politiques. Elle adore la musique, la sculpture, les jardins, les fleurs, et toutes sortes de jolies choses, mais trouve les Affaires d'État terriblement ennuyeuses. Elle est malgré tout dotée d'un sens aigu de l'équité et de la justice, et ne manque pas de courage. Elle s'intéresse beaucoup aux bonnes œuvres et elle est, par l'intermédiaire de ses Dames d'Honneur, une des marraines les plus importantes de l'orphelinat du Temple de Shallya. Ses goûts en termes de mode sont tout à fait exquis, et le peu de maquillage et de bijoux qu'elle porte sont d'une qualité exceptionnelle. Katarina préfère les parfums floraux, avec une touche d'astringence qui neutralise leur caractère écœurant.
+
+#### KATARINA TODBRINGER - NOBLE (OR 3)
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -312,7 +314,6 @@ Katarina est difficile à approcher. Elle vit dans le Palais avec son chaperon (
 ### **Connaissances**
 
 Bien que Katarina ne dispose d'aucune information pertinente en soi, elle est le PNJ exerçant le plus d'influence sur le Graf que les Personnages pourront rallier à leur cause. Elle peut permettre aux Personnages d'accéder au Palais intérieur et elle peut, en théorie, convoquer presque n'importe quel PNJ dans des délais 
-
 
 <span id="page-123-0" data-folio="121"></span>assez courts ; cependant, elle ne laissera pas les Personnages abuser de son autorité. Pour la persuader de les aider, les Joueurs devront se montrer astucieux dans leur jeu de rôle : une Princesse n'a aucun intérêt à être surprise en train de conspirer avec des étrangers pour influer sur la politique de Middenheim !
 
@@ -363,7 +364,6 @@ Même si aucun des Personnages ne constitue un prétendant convenable, il est po
 La plupart de ces PNJ ne possèdent pas de Traits de combat dans leurs profils. Ceci est intentionnel : ils ne voudront pas s'engager dans un combat, et la violence n'occupe pas une place prépondérante dans la majorité des évènements du *Pouvoir derrière le Trône* : pour suivre la route menant à la victoire, mieux vaut une langue affûtée qu'une lame acérée.
 
 Vous pouvez cependant, si vous le souhaitez, ajouter aux profils des PNJ toute arme ou armure, ou tout Trait que vous jugez approprié. La plupart des PNJ possèdent des Compétences de combat ; ainsi, si vous souhaitez voir des personnages de la cour tailler en pièces une bande de cultistes ou une horde de skavens, cela est parfaitement faisable.
-
 
 <span id="page-124-0" data-folio="122"></span>
 

@@ -140,7 +140,7 @@ describe('resolveWeaponArea — Tir de zone (bandes RAW)', () => {
     expect(50 - sec.wounds.current).toBe(attendu);
   });
 
-  it('Courte-Longue → seules les créatures VISIBLES du tireur sont prises (AA 08 l.93 ; MDG 12 l.471)', () => {
+  it('Courte-Longue → seules les créatures VISIBLES du tireur sont prises (AA 08 l.93 ; MDG 12 l.473)', () => {
     const atk = shooter('tireur', 0, 10);
     const tgt = foe('cible', 10, 10);
     const vu = foe('vu', 10, 8); // 2 cases de la cible, ligne dégagée

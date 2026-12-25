@@ -36,7 +36,7 @@ import { makeRNG } from './dice';
 //     MÊME épreuve ; l'échec fait tomber de 2d10 m et de 25 m (l.686-688), Dégâts 3/m + 1d10 réduits
 //     par le seul BE et État À Terre si la perte dépasse le BE (LDB 15 l.80, l.84) ;
 //  3. le nid-de-pie tombe TOUJOURS de plus haut que le gréement (l.680), sur les trois bandes ;
-//  4. la table couvre les SEPT Tailles du tableau standard (MDG 12 l.122-129) — aucune coque n'a de
+//  4. la table couvre les SEPT Tailles du tableau standard (MDG 12 l.124-131) — aucune coque n'a de
 //     hauteur muette ;
 //  5. hors contexte de coque, l'op NOMME son anomalie : jamais une chute de 0 m en silence ;
 //  6. la formule de chute (LDB 15 l.80) n'a qu'UN foyer dans tout `src/**`.
@@ -52,7 +52,7 @@ const marin = (id: string, over: Partial<Combatant> = {}): Combatant =>
     armour: { corps: 0 }, wounds: blessuresDeBase(200), advantage: elanFixe(0), ...over,
   })) as unknown as Combatant;
 
-/** Coque d'un véhicule RÉEL. `upgrades` = Améliorations d'INSTANCE (le nid-de-pie s'achète, MDG 12 l.299). */
+/** Coque d'un véhicule RÉEL. `upgrades` = Améliorations d'INSTANCE (le nid-de-pie s'achète, MDG 12 l.301). */
 const coque = (vehicleId: string, upgrades: { id: string }[] = []): Combatant =>
   ({ id: 'hull', bodyShape: 'vehicule', creatureId: vehicleId, upgrades } as unknown as Combatant);
 
@@ -65,7 +65,7 @@ const opsDEchec = (min: number): GameOp[] => {
   return fail.effet.ops;
 };
 
-/** Le patrouilleur : 25 m → Taille MOYENNE (MDG 12 l.126 : 21-35) ; sa Taille est LUE, pas supposée. */
+/** Le patrouilleur : 25 m → Taille MOYENNE (MDG 12 l.128 : 21-35) ; sa Taille est LUE, pas supposée. */
 const MOYENNE = coque('bateau-de-patrouille', [{ id: 'nid-de-pie' }]);
 
 describe('les CINQ rangées du gréement jouent leur Test (MDG 13, règle 7 : plus rien en prose seule)', () => {
@@ -111,11 +111,11 @@ describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA
 
     const out = applyCrewHit(MOYENNE, [gabier, vigie, pontier], rangee(10).crewHit!, undefined);
     expect(out.victims, 'une épreuve, deux présences — le pont est épargné').toEqual(['gabier', 'vigie']);
-    expect(out.stationsFermees, 'le nid-de-pie est OUVERT : la coque porte l’Amélioration (MDG 12 l.299)').toEqual([]);
+    expect(out.stationsFermees, 'le nid-de-pie est OUVERT : la coque porte l’Amélioration (MDG 12 l.301)').toEqual([]);
     expect(out.testFlow, 'le nœud part par la porte, il n’est pas roulé ici').toBeTruthy();
   });
 
-  it('sans l’Amélioration « nid-de-pie », la station est FERMÉE et nommée (MDG 12 l.299)', () => {
+  it('sans l’Amélioration « nid-de-pie », la station est FERMÉE et nommée (MDG 12 l.301)', () => {
     const vigie = marin('vigie', { station: 'nid-de-pie' } as Partial<Combatant>);
     const gabier = marin('gabier', { station: 'greement' } as Partial<Combatant>);
     const out = applyCrewHit(coque('bateau-de-patrouille'), [gabier, vigie], rangee(10).crewHit!, undefined);
@@ -157,7 +157,7 @@ describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA
 describe('la TABLE de hauteur (MDG 13 l.684-688) est en donnée, et elle est TOTALE', () => {
   const table = findFallTable('tomberDuGreement', catalogueDuProcessus())!;
 
-  it('les SEPT Tailles du tableau standard sont couvertes (MDG 12 l.122-129) — aucune coque muette', () => {
+  it('les SEPT Tailles du tableau standard sont couvertes (MDG 12 l.124-131) — aucune coque muette', () => {
     const couvertes = table.bandes.flatMap((b) => b.tailles).sort();
     const toutes = shipConstruction.standard.map((r) => r.size).sort();
     expect(couvertes).toEqual(toutes);
@@ -182,7 +182,7 @@ describe('la TABLE de hauteur (MDG 13 l.684-688) est en donnée, et elle est TOT
 /**
  * LE SCHÉMA REFUSE ce que le moteur ne saurait lire (sonde du juge de diff promue en test, #1657) :
  * la colonne d'une bande est keyée par un ID DE STATION (`stations.json`) et sa bande par une
- * TAILLE de bateau (MDG 12 l.122-129). Une coquille d'authoring (« nid-de-pi ») rendrait la station
+ * TAILLE de bateau (MDG 12 l.124-131). Une coquille d'authoring (« nid-de-pi ») rendrait la station
  * MUETTE au runtime — l'op nommerait bien son anomalie, mais au moment de la chute : le parse la
  * refuse AVANT, nominativement.
  */
@@ -204,7 +204,7 @@ describe('la table de chute est FERMÉE au parse (stations et Tailles du catalog
     expect(dit, 'le refus doit dire QUE LA CLÉ est invalide').toContain('invalid_key');
   });
 
-  it('Taille de bateau INCONNUE (« gigantesque ») → refus, le tableau standard est fermé (MDG 12 l.122-129)', () => {
+  it('Taille de bateau INCONNUE (« gigantesque ») → refus, le tableau standard est fermé (MDG 12 l.124-131)', () => {
     const d = doc();
     Object.assign(bande0(d), { tailles: ['gigantesque'] });
     expect(parserSousCatalogue(tablesDeCoqueSchema, d, catalogueDuProcessus()).success).toBe(false);

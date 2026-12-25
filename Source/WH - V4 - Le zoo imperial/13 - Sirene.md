@@ -383,6 +383,7 @@ Ainsi, un Test de **Savoir (Bêtes ou Remèdes)** permet de reconnaître les par
 |                                       |              | Énorme                                       | Menaçante                  | 10 CO        | 19       |                                                                                                                 |
 | Vieux Dos-de-pus                      |              |                                              |                            |              |          | Frénésie                                                                                                        |
 | Vouivre                               | Rare         | Énorme                                       | Menaçante                  | 2 CO         | 32       | Le venin de sa queue serait capable de tuer n'importe<br>quelle créature                                        |
+| Wyrm des mers                         | Exotique     | Énorme                                       | Menaçante                  | 6 CO         | 88       | Toucher un wyrm des mers permet de dissiper toute illusion                                                      |
 
 <span id="page-103-0" data-folio="101"></span>
 ### **Degré de conservation**

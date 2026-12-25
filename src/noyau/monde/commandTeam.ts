@@ -58,7 +58,7 @@ export function servesTeamWeapon(c: Combatant): boolean {
  *  action, À PORTÉE de voix. SOURCE UNIQUE de l'éligibilité d'un commandement en combat. AA 13 l.29-35 ; CRB 037 l.29 ;
  *  LDB 09 l.124-126 ; #6163 (Q5). PURE. */
 export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[]): Combatant[] {
-  if (!chef.pos || sansVoix(chef, catalogueDuProcessus())) return []; // ZI 13 l.905
+  if (!chef.pos || sansVoix(chef, catalogueDuProcessus())) return []; // ZI 13 l.906
   return combatants.filter((c) => c.id !== chef.id && campOf(c) === campOf(chef) && !isInanimate(c) && !isOutOfAction(c) && withinVoice(scene, chef, c));
 }
 

@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { cargoOverload, overloadMaxEnc, overloadHardCapPct } from './seaVoyage';
 
 /**
- * SURCHARGE de la cale (MDG 12 l.70-75, Contenance) : paliers d'assiette au-delà de la Contenance —
+ * SURCHARGE de la cale (MDG 12 l.72-77, Contenance) : paliers d'assiette au-delà de la Contenance —
  * >100 % : −1 M / −1 DR Manœuvre ; >120 % : −2 ; >140 % : −3 ; >150 % : « Impossible de prendre la mer ».
  */
-describe('cargoOverload — paliers d’assiette (MDG 12 l.70-75)', () => {
+describe('cargoOverload — paliers d’assiette (MDG 12 l.72-77)', () => {
   const CAP = 300;
 
   it('charge ≤ Contenance : aucun palier, aucun effet, navigable', () => {
@@ -59,5 +59,21 @@ describe('cargoOverload — paliers d’assiette (MDG 12 l.70-75)', () => {
 
   it('Contenance nulle → aucun effet (pas de division par zéro)', () => {
     expect(cargoOverload(100, 0, 'mer')).toMatchObject({ palierId: null, mMod: 0, canSail: true });
+  });
+});
+
+/** MSRC 07 l.182 */
+describe('cargoOverload — bateau de rivière (MSRC 07 l.182)', () => {
+  const CAP = 300;
+
+  it('−1 DR par tranche pleine de 10 % au-dessus de la capacité, sans perte de Mouvement', () => {
+    const drA = (pct: number) => {
+      const { drDeManoeuvre, mMod, canSail } = cargoOverload(CAP * pct / 100, CAP, 'fleuve');
+      return [drDeManoeuvre, mMod, canSail];
+    };
+    expect([100, 109, 110, 119, 120, 130, 140, 150].map(drA)).toEqual(
+      [0, 0, -1, -1, -2, -3, -4, -5].map((dr) => [dr, 0, true]),
+    );
+    expect(drA(151)[2]).toBe(false);
   });
 });

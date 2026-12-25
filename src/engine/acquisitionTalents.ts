@@ -15,7 +15,7 @@ const sommeDesBonus = (hero: PorteurDeTalents, termes: readonly { bonusOf: CharK
   termes.reduce((n, { bonusOf }) => n + bonus(caracDeProfil(hero, bonusOf, cat)), 0);
 
 /** Le nombre de prises que permet le Maxi : du Talent, ou de sa spécialisation `spec` quand il se prend une fois par
- *  spécialisation, celles des autres déduites de la somme qui les borne. LDB 05 l.406 ; LDB 07 l.47 ; LDB 10 l.17-18, l.704 ; AA 13 l.55, l.72 ;
+ *  spécialisation, celles des autres déduites de la somme qui les borne. LDB 05 l.406 ; LDB 07 l.47 ; LDB 10 l.17-18, l.705 ; AA 13 l.55, l.72 ;
  *  CRB 021 l.13 ; DPG 21 l.165-173. */
 export function talentMaxById(
   hero: PorteurDeTalents,

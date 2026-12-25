@@ -4078,7 +4078,7 @@
     "source": {
       "book": "aux-armes",
       "page": 49,
-      "note": "AA 04 l.318-320"
+      "note": "AA 04 l.319-321"
     },
     "maison": "Au tour de campagne, une compagnie qui arrive devant une enceinte gardée campe au lieu d’attaquer ; elle donne l’assaut quand elle le veut. Un camp aussi nombreux que les défenseurs ferme les routes : nul des leurs ne sort sans assaillir, seul un ennemi de l’un des camps entre, et le lieu vit sur vingt-huit jours de vivres, une ration par bouche et par jour. Vides, la garde subit –10 à ses Tests de Puissance ; après deux jours, le chef de la garnison la retient au Test, à –20, autant de jours que son DR, ou elle cède, comme la troupe impayée du livre (ADE II 08 l.56). Des secours, ou une sortie, se battent en rase campagne ; la garde s’y joint si son camp vaut l’assiégeant. Chaque semaine au camp, la maladie prend un homme sur vingt, un sur dix en hiver. La garnison se rend en libre sortie à sept jours de vivres, prisonnière quand ils manquent, au pillage après quatre jours de faim ; des secours en marche valent quatorze jours de plus, un assiégeant qui peut l’emporter d’assaut, sept de moins. Une fois par semaine, une sommation peut l’y presser, chaque DR valant un jour.",
     "rangees": [
@@ -4927,7 +4927,7 @@
           "secOcc": 1,
           "b0": 1,
           "b1": 3,
-          "sum": "87b2d871a948da80"
+          "sum": "960dfbffdd7fbb08"
         }
       ]
     },
@@ -6868,7 +6868,7 @@
               "secOcc": 1,
               "b0": 0,
               "b1": 12,
-              "sum": "3708e8d77d3bd9c4"
+              "sum": "f723ee7d9ae4cfb4"
             },
             {
               "kind": "blocs",
@@ -13135,7 +13135,7 @@
       {
         "book": "zoo-imperial",
         "page": 115,
-        "note": "ZI 13 l.878",
+        "note": "ZI 13 l.879",
         "quote": "Pour créer un objet magique, un Personnage doit posséder la Compétence Savoir (Magick) et le Talent Magie des Arcanes (Domaine)."
       }
     ],
@@ -13246,7 +13246,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 103,
-      "note": "ZI 13 l.447-468"
+      "note": "ZI 13 l.448-469"
     },
     "maison": "Le Métier (Poisons) du Maître Herboriste (LDB 08 l.3610) est celui que le Zoo impérial nomme Métier (Empoisonneur). Une préparation à plusieurs formes se fait par la meilleure voie de son préparateur. Les durées se comptent au calendrier impérial : une année de 400 jours, un mois de 33, une semaine de 8. Une préparation crue se garde deux jours, le plus long que donne le livre. Un objet acheté tout fait ne porte pas de date.",
     "preparations": {

@@ -1,4 +1,4 @@
-/** MDG 12 l.440-460 */
+/** MDG 12 l.442-462 */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Weapon, QualityInstance } from './types';
@@ -12,7 +12,7 @@ export interface CrewedPenalty {
   addFlaws: ('imprecise' | 'dangereuse')[];
 }
 
-/** MDG 12 l.448-460 */
+/** MDG 12 l.450-462 */
 export function crewedPenalty(present: number, indice: number): CrewedPenalty {
   const deficit = Math.max(0, indice - Math.max(0, present));
   const addFlaws: ('imprecise' | 'dangereuse')[] = [];
@@ -21,7 +21,7 @@ export function crewedPenalty(present: number, indice: number): CrewedPenalty {
   return { reloadFactor: deficit >= 1 ? 2 : 1, addFlaws };
 }
 
-/** MDG 12 l.448-460 */
+/** MDG 12 l.450-462 */
 export function crewedFireWeapon(weapon: Weapon, present: number, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const indice = crewedTeamIndice(weapon, cat);
   if (indice <= 0) return weapon;
@@ -39,7 +39,7 @@ export function crewedFireWeapon(weapon: Weapon, present: number, cat: Catalogue
 }
 
 /** L'indice de recharge de `arme` servie par `present` membres d'équipage (`crewedFireWeapon`), `reloadDRTarget`.
- *  LDB 62 l.335 ; CRB 086 l.296 ; MDG 12 l.448-460 ; AA 10 l.236-241 */
+ *  LDB 62 l.335 ; CRB 086 l.296 ; MDG 12 l.450-462 ; AA 10 l.236-241 */
 export function indiceDeRecharge(arme: Weapon, present: number | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return reloadDRTarget(present != null ? crewedFireWeapon(arme, present, cat) : arme, cat);
 }
