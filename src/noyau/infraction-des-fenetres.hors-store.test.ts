@@ -37,7 +37,9 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { drFixe } from '../engine/tests.testkit';
+import { catalogueDesVents, DOMAINE_A, SORT_A } from '../engine/ventsDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { focaliserJusquA } from './sortDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };
@@ -719,6 +721,41 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       const avant = tirer();
       applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, gratuitesALaTouche: true } });
       expect([avant, terme(95, { choixDeclenche: 'oui' }), tirer()]).toEqual([false, 1, true]);
+    });
+
+    describe('l’Action prise rompt la Focalisation, la seule perte non (VDM 02 l.139)', () => {
+      const AU_CONTACT = { conditions: [{ id: 'surpris', value: 1 }] as never };
+      const batterie = { ...ARC, uid: 'batterie', chambered: 3, qualities: [{ id: 'salve', value: 9 }] } as never as Weapon;
+      const frapper = (id: string, suite: object) => applyAttackResult(banc.getState, banc.setState, vif(), vif(id), vif().weapons[0], TOUCHE, { suite: { passe: PASSE, enchainement: { mode: 'aucun' }, ...suite } });
+      const gratuite = (suite: object) => { frapper('nain', { ...suite, gratuitesALaTouche: true }); return terme(95, { choixDeclenche: 'oui' }); };
+      const balayer = (prevActed: boolean) => {
+        applyAttackResult(banc.getState, banc.setState, vif(), vif('touche'), vif().weapons[0], { ...TOUCHE, cleave: true } as never, { suite: { passe: PASSE, restitution: { prevActed }, enchainement: { mode: 'heros', wasChain: false } } });
+        g().frapperEnBalayage('nain');
+        const tests = terme(95);
+        g().fenetreFermer('frappeMortelle');
+        return tests;
+      };
+      const salve = () => { applyAttackResult(banc.getState, banc.setState, vif(), vif('touche'), batterie, { ...TOUCHE, hit: false } as AttackResult, { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } }); };
+
+      it.each<[string, () => number, number]>([
+        ['rien de fait, puis une gratuite ratée : elle tient', () => gratuite({ restitution: { prevActed: false } }), 0],
+        ['une attaque, puis sa gratuite ratée : rompue', () => gratuite({}), 1],
+        ['une attaque, sa gratuite ratée, puis un tir à Salve : rompue', () => { const tests = gratuite({}); salve(); return tests; }, 1],
+        ['un Test de Focalisation, puis une gratuite ratée : elle tient', () => { focaliserJusquA(g, 'h', SORT_A.id, 3); return gratuite({ restitution: { prevActed: true } }); }, 0],
+        ['l’échec au milieu d’une chaîne gratuite : elle tient', () => balayer(false), 0],
+        ['une attaque, puis l’échec au milieu d’une chaîne gratuite : rompue', () => { frapper('touche', {}); return balayer(true); }, 1],
+      ])('%s', (_nom, jouer, interruptions) => {
+        banc = ouvrirLeBanc({ catalogue: catalogueDesVents(catalogueAvec({} as never, { regles: SANS_DEROUTE }), { 'magie-vdm-incantation': true }) });
+        champ(false, 95, {
+          talents: [talent('assaut-feroce')] as never, advantage: elanFixe(3), spells: [SORT_A.id], focus: { spell: SORT_A.id, dr: 2 }, weapons: [arme('epee'), batterie],
+          skills: [{ id: 'focalisation', spec: DOMAINE_A.id, characteristic: 'force-mentale', advances: 8 }] as never,
+        }, cible(false, true, AU_CONTACT), combattant({ id: 'touche', kind: 'ennemi', pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90) }));
+        for (const id of ['nain', 'touche']) engage(vif(), vif(id));
+        aSonTour();
+        expect([jouer(), g().battle!.acted, !!vif().focus]).toEqual([1, true, true]);
+        advanceTurn(banc.getState, banc.setState);
+        expect((g().pendingCascade?.participants ?? []).filter((e) => e.kind === 'testDeclenche' && e.actorId === 'h')).toHaveLength(interruptions);
+      });
     });
 
     it('le servant sans tour propre perd celle de son Round sur sa coque, rien de plus (MDG 14 l.53)', () => {

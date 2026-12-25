@@ -243,7 +243,7 @@ import {
   refusRampe,
   refusSetDejaChange,
 } from './refusDuTour';
-import { actionDePlusOfferte, rendreLAction } from './endTurnGuard';
+import { actionDePlusOfferte, perdreLAction, rendreLAction } from './endTurnGuard';
 import {
   acrobatiesMeilleures,
   acrobatiesOffertes,
@@ -1530,7 +1530,7 @@ function conclureLaConscience(get: Get, set: SetFn, auteur: Combatant, { consent
     const coque = battle && coqueDuSansTour(battle, auteur.id);
     const aSonTour = tientLeTour(battle, auteur.id);
     if (!perdue || aSonTour || coque) auteur.loseNextAction = due;
-    if (perdue && aSonTour) set({ battle: { ...battle, acted: true, actionPerdue: true } });
+    if (perdue && aSonTour) set({ battle: perdreLAction(battle) });
     else if (perdue && coque) set({ battle: { ...battle, crewActed: withCrewActed(battle.crewActed, coque.id, [auteur.id]) } });
   }
   set(touchActors(get()));
@@ -4353,7 +4353,7 @@ function delierLeHorsDeCombat(get: Get, cible: Combatant): void {
 /** Le journal d'un coup appliqué : sous bataille, son `battle.log`, Action scellée selon `acted` ;
  *  hors bataille, `journaliser` puis `touchActors` (le groupe muté en place). */
 function journaliserLeCoup(get: Get, set: SetFn, battle: BattleState | null, lignes: CombatEvent[], acted: boolean): void {
-  if (battle) set({ battle: { ...rendreLAction(battle, acted), action: null, log: prolonger(get(), battle.log, lignes) } });
+  if (battle) set({ battle: { ...battle, acted: acted || !!battle.actionPerdue, action: null, log: prolonger(get(), battle.log, lignes) } });
   else {
     journaliser(get, set, lignes.map((l) => l.entree));
     set(touchActors(get()));
@@ -5274,13 +5274,13 @@ function reprendreLesTirsRapides(get: Get, set: SetFn): boolean {
  *  compteur ou le budget du Tour et s'applique à la bataille courante après les effets. */
 function publierLaTransition(set: SetFn, suite:
   | { kind: 'round'; round: number }
-  | ({ kind: 'tour' } & Pick<BattleState, 'turn' | 'movementUsed' | 'acted' | 'actionPerdue'>),
+  | ({ kind: 'tour' } & Pick<BattleState, 'turn' | 'movementUsed' | 'acted' | 'actionPerdue' | 'reserveTenue'>),
 ): void {
   set(({ battle }) => {
     if (!battle) return {};
     if (suite.kind === 'round') return { battle: { ...battle, turn: 0, round: suite.round } };
-    const { turn, movementUsed, acted, actionPerdue } = suite;
-    return { battle: { ...battle, ...etatDeTourNeuf(), turn, movementUsed, acted, actionPerdue } };
+    const { turn, movementUsed, acted, actionPerdue, reserveTenue } = suite;
+    return { battle: { ...battle, ...etatDeTourNeuf(), turn, movementUsed, acted, actionPerdue, reserveTenue } };
   });
 }
 
@@ -5312,7 +5312,7 @@ function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
     courant.log = prolonger(get(), courant.log, gate.lines.map((line) => ev('detail', line, actif.id)));
     if (gate.loseMovement && movementUsed === 0) movementUsed = mountMovement(courant, actif, echelleDe(get().scene));
   }
-  publierLaTransition(set, { kind: 'tour', turn, movementUsed, acted, actionPerdue });
+  publierLaTransition(set, { kind: 'tour', turn, movementUsed, acted, actionPerdue, reserveTenue: actionPerdue });
   if (checkBattleOver(get, set)) return false;
   bus.emit(EVT.SCENE_DIRTY);
   if (actif) fuiteDeLaMontureNonDressee(get, set, actif);

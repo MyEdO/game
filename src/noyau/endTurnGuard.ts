@@ -30,8 +30,14 @@ export function actionPrise(battle: BattleState, pendingCleave: PendingCleave | 
 }
 
 /** `battle`, l'Action du Tour remise à ce qu'elle était avant un coup qui ne la prend pas (`avant`) ; perdue entre-temps
- *  (`actionPerdue`), elle le reste. LDB 85 l.43 ; LDB 21 l.33 ; LDB 41 l.76 */
-export const rendreLAction = (battle: BattleState, avant: boolean): BattleState => ({ ...battle, acted: avant || !!battle.actionPerdue });
+ *  (`actionPerdue`), elle le reste, sans avoir été prise. LDB 85 l.43 ; LDB 21 l.33 ; LDB 41 l.76 */
+export const rendreLAction = (battle: BattleState, avant: boolean): BattleState =>
+  (battle.actionPerdue && !avant ? { ...battle, acted: true, reserveTenue: true } : { ...battle, acted: avant });
+
+/** `battle`, l'Action du Tour perdue : prise avant pour autre chose, elle rompt encore la Focalisation, sauf quand un coup qui
+ *  ne la prend pas la rend (`rendreLAction`). LDB 41 l.76 ; VDM 02 l.139 */
+export const perdreLAction = (battle: BattleState): BattleState =>
+  ({ ...battle, acted: true, actionPerdue: true, reserveTenue: battle.acted ? battle.reserveTenue : true });
 
 /** L'Action de `active` prise, et non perdue, un passif lui en offre-t-il une de plus à ce Round ? ADE II 04 l.238 ; LDB 41 l.76 */
 export function actionDePlusOfferte(active: Combatant, battle: BattleState, cat: Catalogue): boolean {

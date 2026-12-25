@@ -236,10 +236,11 @@ export interface BattleState {
   /** Les attaquants dont une chaîne de Frappe Mortelle s'est ouverte ce Tour : il ne leur en naît pas d'autre avant
    *  le Tour suivant. LDB 14 l.9 ; LDB 85 l.362 ; arbitrage #5031 du 2026-11-25. */
   balayagesDuTour?: string[];
-  /** L'Action de ce Tour est un Test de Focalisation : elle ne rompt pas celle de l'actif. VDM 02 l.139 */
+  /** L'Action de ce Tour ne rompt pas la Focalisation de l'actif : un Test de Focalisation, ou l'Action perdue sans avoir été
+   *  prise (`perdreLAction`). VDM 02 l.139 */
   reserveTenue?: true;
   /** L'Action de ce Tour est PERDUE (`loseTurn`, cause `perdue`) : rien ne la rend avant le Tour suivant (`rendreLAction`).
-   *  LDB 41 l.76 ; VDM 02 l.139 */
+   *  LDB 41 l.76 */
   actionPerdue?: true;
   /** Le TOUR EN COURS de la clé `round:turn:id` (#1852, #3058, #3059) : la décision de l'IA s'il l'a décidé
    *  (`decide`, posé par `runEnemyAI` seul) et le geste différé de ce tour, de l'IA ou du joueur. Une clé différente de

@@ -35,6 +35,7 @@ import { drainPendingLog } from '../combatEffects';
 import { fireTriggers } from '../triggeredEffects';
 import { checkFocusInterruption } from '../combatFlow';
 import { focalisationRompueParLeTour } from '../../engine/magic';
+import { perdreLAction } from '../endTurnGuard';
 import { t } from '../../i18n';
 import type { Combatant } from '../../engine/types';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -78,7 +79,7 @@ function rompreLaFocalisationEnFinDeTour(get: Get, set: SetFn, c: Combatant): vo
   const etat = get();
   const { battle } = etat;
   const cat = catalogueDu(etat);
-  if (!battle || isOutOfAction(c, cat) || !focalisationRompueParLeTour(c, battle.acted, battle.reserveTenue || battle.actionPerdue, cat)) return;
+  if (!battle || isOutOfAction(c, cat) || !focalisationRompueParLeTour(c, battle.acted, battle.reserveTenue, cat)) return;
   checkFocusInterruption(get, set, c);
   const extra = drainPendingLog(get, set);
   const b = get().battle;
@@ -277,7 +278,7 @@ export const TABLES = {
       const battle = get().battle;
       if (!tientLeTour(battle, hero.id)) return; // plus son tour → sans objet
       if (step.chosen === 'mouvement') {
-        set({ battle: { ...battle, acted: true, actionPerdue: true } });
+        set({ battle: perdreLAction(battle) });
         return { applique: [entreeDeFait(hero, { genre: 'effet', cible: hero.id, camp: campOf(hero), op: { op: 'loseTurn', what: 'action' }, valeur: 1 })] };
       }
       set({ battle: { ...battle, movementUsed: mountMovement(battle, hero, echelleDe(get().scene)) } });
