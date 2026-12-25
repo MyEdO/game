@@ -1271,6 +1271,11 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     if (!image || image.alt !== nom || !image.complete) return 'Vérification de l’illustration en cours…';
     if (!image.naturalWidth) return imageAbsente(nom);
   }
+  function proportionnerLIllustration() {
+    const image = miniature.querySelector('img'), largeur = entree('largeur-enseigne').valueAsNumber;
+    if (typeEnseigne.value === 'enseigneSuspendue' && image?.naturalWidth && largeur > 0)
+      entree('hauteur-enseigne').valueAsNumber = Math.round((1e3 * largeur * image.naturalHeight) / image.naturalWidth) / 1e3;
+  }
   function montrerIllustration() {
     miniature.replaceChildren();
     etatEnseigne.textContent = '';
@@ -1282,6 +1287,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       image.onload = image.onerror = () => {
         if (!miniature.contains(image)) return;
         image.hidden = !image.naturalWidth;
+        proportionnerLIllustration();
         etatEnseigne.textContent = erreurIllustration(nom) ?? '';
         if (mode === 'enseigne') dessiner();
       };
@@ -1294,6 +1300,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     const peinte = typeEnseigne.value === 'enseignePeinte';
     chercher('[data-peinte]').hidden = !peinte;
     chercher('[data-suspendue]').hidden = peinte;
+    entree('hauteur-enseigne').readOnly = !peinte;
     chercher('[data-legende-enseigne]').textContent = (peinte ? 'Centre' : 'Bas') + ' au-dessus du sol du niveau (m)';
   }
   function basculer(suite: Outil) {
@@ -2044,6 +2051,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   });
   imageEnseigne.oninput = montrerIllustration;
   typeEnseigne.onchange = afficherTypeEnseigne;
+  entree('largeur-enseigne').oninput = proportionnerLIllustration;
   panneauAcces.oninput = () => {
     entree('sans-auvent').closest('label')!.hidden = facade.value !== 'devanture';
     dessiner();

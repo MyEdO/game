@@ -6021,13 +6021,12 @@
        "type": "enseignePeinte",
        "cote": 2,
        "x": 0,
-       "y": 3.1,
+       "y": 2.95,
        "z": 0.18,
        "w": 3.8,
        "h": 0.44,
        "texte": "AUX DEUX SŒURS",
-       "couleur": "#692c23",
-       "cadre": "fronton"
+       "couleur": "#692c23"
       },
       {
        "type": "applique",
@@ -8606,7 +8605,7 @@
        "x": 6.14,
        "y": 2.87,
        "z": 0.24,
-       "w": 1.64,
+       "w": 1.567,
        "h": 1.567,
        "image": "enseigne56.webp",
        "montage": "potence"
@@ -10052,10 +10051,10 @@
        "type": "enseigneSuspendue",
        "cote": 4,
        "x": -1.18,
-       "y": 2.7,
+       "y": 2.785,
        "z": 0.228,
        "w": 1.52,
-       "h": 1.605,
+       "h": 1.52,
        "image": "enseigne58.webp",
        "montage": "potence"
       },
@@ -30957,7 +30956,7 @@
        "x": 0,
        "y": 2.925,
        "z": 0.2,
-       "w": 0.622,
+       "w": 0.615,
        "h": 0.615,
        "image": "enseigne46.webp",
        "montage": "applique"
@@ -36315,10 +36314,10 @@
        "type": "enseigneSuspendue",
        "cote": 3,
        "x": 0,
-       "y": 2.98,
+       "y": 3.001,
        "z": 0.28,
        "w": 1.41,
-       "h": 1.31,
+       "h": 1.289,
        "image": "enseigne25.webp",
        "montage": "applique"
       },
@@ -36326,10 +36325,10 @@
        "type": "enseigneSuspendue",
        "cote": 8,
        "x": 2.05,
-       "y": 2.75,
+       "y": 2.771,
        "z": 0.24,
        "w": 1.41,
-       "h": 1.31,
+       "h": 1.289,
        "image": "enseigne25.webp",
        "montage": "potence"
       },
@@ -44575,7 +44574,7 @@
        "x": 2.45,
        "y": 2.66,
        "z": 0.24,
-       "w": 1.2,
+       "w": 1.188,
        "h": 1.188,
        "image": "enseigne53.webp",
        "montage": "potence"
@@ -55541,14 +55540,14 @@
      "ajouts": [
       {
        "type": "porteDeFacade",
-       "modele": "cloutee",
+       "modele": "cintree",
        "cote": 0,
        "x": 0,
        "z": 0.1,
-       "largeur": 1.24,
-       "hauteur": 2.1,
+       "largeur": 1.36,
+       "hauteur": 2.36,
        "couleur": "#afa08a",
-       "teinte": "#3f4a42"
+       "teinte": "#59432c"
       },
       {
        "type": "fenetre",
@@ -56279,12 +56278,12 @@
      "ajouts": [
       {
        "type": "porteDeFacade",
-       "modele": "cloutee",
+       "modele": "cintree",
        "cote": 0,
        "x": 0,
        "z": 0.1,
-       "largeur": 1.24,
-       "hauteur": 2.1,
+       "largeur": 1.36,
+       "hauteur": 2.36,
        "couleur": "#afa08a",
        "teinte": "#59432c"
       },
@@ -56632,14 +56631,14 @@
      "ajouts": [
       {
        "type": "porteDeFacade",
-       "modele": "panneaux",
+       "modele": "cintree",
        "cote": 2,
        "x": 0,
        "z": 0.1,
        "largeur": 1.36,
-       "hauteur": 2.2,
+       "hauteur": 2.36,
        "couleur": "#afa08a",
-       "teinte": "#3f4a42"
+       "teinte": "#59432c"
       },
       {
        "type": "fenetre",
@@ -128570,7 +128569,7 @@
        "x": 0,
        "y": 2.92,
        "z": 0.28,
-       "w": 1.27,
+       "w": 1.246,
        "h": 1.2,
        "image": "enseigne64.webp",
        "montage": "applique"
@@ -152980,10 +152979,10 @@
        "type": "enseigneSuspendue",
        "cote": 0,
        "x": 3.43,
-       "y": 2.72,
+       "y": 2.82,
        "z": 0.3,
        "w": 1.22,
-       "h": 1.32,
+       "h": 1.22,
        "image": "enseigne40.webp",
        "montage": "potence"
       },
@@ -158239,10 +158238,10 @@
        "type": "enseigneSuspendue",
        "cote": 2,
        "x": 3.13,
-       "y": 2.86,
+       "y": 2.976,
        "z": 0.19,
        "w": 1.41,
-       "h": 1.526,
+       "h": 1.41,
        "image": "enseigne39.webp",
        "montage": "potence"
       },
@@ -160531,7 +160530,7 @@
        "x": 0,
        "y": 2.94,
        "z": 0.28,
-       "w": 1.23,
+       "w": 1.171,
        "h": 1.132,
        "image": "enseigne45.webp",
        "montage": "applique"
@@ -166192,10 +166191,10 @@
        "type": "enseigneSuspendue",
        "cote": 6,
        "x": 2.97,
-       "y": 1.01,
+       "y": 1.097,
        "z": 0.18,
        "w": 1.06,
-       "h": 1.147,
+       "h": 1.06,
        "image": "enseigne37.webp",
        "montage": "applique"
       }
@@ -257668,10 +257667,10 @@
        "type": "enseigneSuspendue",
        "cote": 0,
        "x": -2.84,
-       "y": 2.61,
+       "y": 2.785,
        "z": 0.3,
        "w": 1.165,
-       "h": 1.34,
+       "h": 1.165,
        "image": "enseigne41.webp",
        "montage": "applique"
       },
@@ -262978,10 +262977,10 @@
        "type": "enseigneSuspendue",
        "cote": 0,
        "x": 3.54,
-       "y": 2.935,
+       "y": 2.98,
        "z": 0.25,
        "w": 1.049,
-       "h": 1.094,
+       "h": 1.049,
        "image": "enseigne70.webp",
        "montage": "applique"
       }
@@ -433038,10 +433037,10 @@
        "type": "enseigneSuspendue",
        "cote": 0,
        "x": -2.55,
-       "y": 3.15,
+       "y": 3.3,
        "z": 0.12,
        "w": 0.9,
-       "h": 1.05,
+       "h": 0.9,
        "image": "maison-ecu.svg",
        "montage": "potence"
       },
