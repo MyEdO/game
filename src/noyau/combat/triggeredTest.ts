@@ -242,6 +242,7 @@ import { chanceDisponible, partagerLaChance } from '../reserveCommune';
 import { adversairesADesigner, smokeOf } from '../monde/combatGeometry';
 import { parValeurAttendue, vautSaChance } from '../monde/aiSpellValue';
 import { CIBLE_CHOISIE_KIND } from '../targetingHolder';
+import { revenirEnJeu } from '../retraitDuJeu';
 import { distanceDeContact } from '../monde/footprint';
 import { vehiculeDeBord } from '../monde/shipPostes';
 import { sceneMetresPerTile } from '../../geometry/grid';
@@ -768,7 +769,7 @@ export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: re
     if (battle.advantagePools) mirrorPools(battle.advantagePools, [c]);
   }
   const fins = echus.flatMap((e) => (e.flowAtExpiry && (dissipe || !e.surDissipation) ? [{ e, flow: e.flowAtExpiry }] : []));
-  const partage = partagerLaChance(ensemble, acteursEnJeu(get()), get().catalogue); // LDB 48 l.157
+  const partage = [...revenirEnJeu(get, set, c, echus), ...partagerLaChance(ensemble, acteursEnJeu(get()), get().catalogue)]; // LDB 48 l.157
   if (!fins.length) return partage;
   const { scene, catalogue } = get();
   for (const { e, flow } of fins) {

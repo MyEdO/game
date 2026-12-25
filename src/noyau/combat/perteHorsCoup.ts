@@ -5,17 +5,24 @@
  * son porteur rattrape. LDB 18 l.17 ; CRB 038 l.9 ; CRB 037 l.45 ; ADE3 27 l.21 ; CRB 021 l.109
  */
 import type { OpsCtx } from '../../engine/ops';
-import { dispellableSpellsOn, dissipateSpell } from '../../engine/dispel';
+import { dispellableSpellsOn } from '../../engine/dispel';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../lib/garanti';
 import { ouvrirAuSlotLibre } from '../cascade';
 import type { Get, Set } from '../flowTypes';
-import { crochetDuProjectile, instantaneAvantLeCoup, perdreDesBlessures, porterUneTouche, subirUneBlessureCritique } from '../combatFlow';
+import {
+  crochetDuProjectile,
+  instantaneAvantLeCoup,
+  perdreDesBlessures,
+  porterUneTouche,
+  subirUneBlessureCritique,
+  leverLeSort,
+} from '../combatFlow';
 import { ouvrirLUsure } from '../usureDArmure';
 import { rattraperLaChute } from '../combatEffects';
 import { crochetDeMaladie } from '../maladiesALaPorte';
-import { jouerLesFinsDEffet, routeTriggeredTest } from './triggeredTest';
+import { routeTriggeredTest } from './triggeredTest';
 
 /** La perte hors coup est `perdreDesBlessures` sur le porteur tel qu'avant elle ; celle d'une touche, `porterUneTouche` ;
  *  la séquence qu'elle ouvre hors combat et qu'aucun siège ne tient se joue d'office (`ouvrirAuSlotLibre`). LDB 18 l.17 ; CRB 038 l.9 ; AA 07 l.36 */
@@ -33,10 +40,7 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
         const sort = garanti(entreeDe('spells', spellId, cat), spellId, 'Sort dissipé');
         return !(sort.target?.kind === 'special' && sort.target.surUnObjet) && spellIsOffensive(sort, cat); // RM 48 l.45
       });
-      for (const { spellId, casterId } of vises) {
-        const retraits = dissipateSpell([cible], spellId, casterId, sortie, cat);
-        for (const { porteur, echus } of retraits) sortie.push(...jouerLesFinsDEffet(get, set, porteur, echus, true, retraits));
-      }
+      for (const sort of vises) sortie.push(...leverLeSort(get, set, [cible], sort, true));
     },
     onTestImpose: (cible, epreuve, source) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, auteurId: null, source }),
     onPieceMenacee: (cible, fait) => ouvrirLUsure(get, set, cible, fait),

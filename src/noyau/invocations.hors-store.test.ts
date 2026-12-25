@@ -10,7 +10,7 @@ import type { Flow } from '../engine/flowCore';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { coupSansJet } from '../engine/combat';
-import { COND, drPassifs, hasCondition, peutPrendrePourCible, stacks } from '../engine/conditions';
+import { COND, drPassifs, hasCondition, inattaquable, loseWounds, peutPrendrePourCible, stacks } from '../engine/conditions';
 import { elanDe, poserLElan } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { effectiveMovement } from '../engine/encumbrance';
@@ -26,7 +26,10 @@ import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { applyCast, buildAiInput, castTargetBlock, ciblesDuBalayage, cleaveTargets } from './combatFlow';
+import type { Applique } from '../engine/faits';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
+import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { applyCast, buildAiInput, castTargetBlock, checkBattleOver, ciblesDuBalayage, cleaveTargets, leverLeSort, sortsDissipables } from './combatFlow';
 import { runCombatHooks } from './combatHooks';
 import { combatantClickActs, touchActors } from './combatOrParty';
 import { humanizeOp } from './codex/humanize';
@@ -34,7 +37,10 @@ import type { BattleState } from './etat';
 import { adversairesDe, chooseEnemyAction } from './monde/ai';
 import { opValue } from './monde/aiSpellValue';
 import { emptyScene } from './monde/scene';
+import { discTiles } from './monde/zones';
 import { applySummon, purgeExpiredSummons, type SummonOpts } from './summonFlow';
+import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
 type OpDInvocation = Extract<GameOp, { op: 'summon' }>;
@@ -57,13 +63,21 @@ const SORT_DE_ZONE = sort('zone-du-banc', 'caster', { op: 'summon', creature: { 
 const SORT_DE_PRISE = sort('prise-du-banc', 'target', { op: 'summon', creature: { id: VER }, count: 1, empoigne: true, caracteristiques: { force: 50 } }, {
   target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 60, unit: 'm' },
 });
+/** Un Sort qui pose à la fois un effet sur sa cible, une zone et une invocation. */
+const SORT_COMPLET = sort('complet-du-banc', 'caster', { op: 'summon', creature: { id: CREATURE }, count: 1 }, {
+  target: { kind: 'area', span: 'radius', meters: 2 }, range: { kind: 'distance', value: 60, unit: 'm' },
+  effects: { kind: 'sequence', etapes: [
+    { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: CREATURE }, count: 1 }, { op: 'zone', shape: 'disc' }] } },
+    { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'testMod', amount: -10 }] } },
+  ] },
+});
 const CAT = catalogueAvec({
-  'spells.json': [SORT_DE_ZONE, SORT_DE_PRISE],
+  'spells.json': [SORT_DE_ZONE, SORT_DE_PRISE, SORT_COMPLET, { ...SORT_DE_ZONE, id: 'heure-du-banc', target: { kind: 'self' }, duration: { kind: 'clock', value: 1, unit: 'hours' } }],
   'traits.json': [
     trait('indestructible-du-banc', { passive: [{ op: 'mitigateIncoming', mode: 'nullify' }] }),
     trait('hors-d-atteinte-du-banc', { capabilities: { inattaquable: true } }),
     trait('sans-elan-du-banc', { capabilities: { pasDeGainDElan: true } }),
-    trait('prise-du-banc', { capabilities: { issuesDEmpoignade: ['empetrer', 'etrangler'] } }),
+    trait('prise-du-banc', { capabilities: { issuesDEmpoignade: ['empetrer', 'etrangler', 'dissoudre'] } }),
     trait('crainte-du-banc', { indice: { label: 'Indice' }, passive: [{ op: 'testMod', amount: 0 }] }),
   ],
   'creatures.json': [creature(CREATURE), creature(VER, { traits: [{ id: 'prise-du-banc' }, { id: 'indestructible-du-banc' }] })],
@@ -205,7 +219,190 @@ describe('les Blessures nullifiées', () => {
   });
 });
 
+describe('la perte de Blessures hors coup', () => {
+  const porteur = (...ids: string[]) => combattantDeTest({ id: 'porteur', kind: 'ennemi', wounds: blessuresDeBase(20), traits: ids.map((id) => ({ id })) as never });
+
+  it('l’indestructible n’en perd aucune, l’Éthéré, qu’un Sort blesse, la subit', () => {
+    const perte = (...ids: string[]): number[] => { const c = porteur(...ids); return [loseWounds(c, 5, null, [], null, CAT), c.wounds.current]; };
+    expect([perte('indestructible-du-banc'), perte('ethere'), perte()]).toEqual([[0, 20], [5, 15], [5, 15]]);
+  });
+});
+
+describe('ce qu’un Sort garde cesse ensemble (LDB 46 l.160 ; LRCC 23 l.69)', () => {
+  const lancerTout = (qui: string, sur: string): void => {
+    const centre = lu(sur).pos!;
+    applyCast(g, banc.setState, lu(qui), [lu(sur)], SORT_COMPLET, incantation(), false, undefined, { pose: { centre, cases: discTiles(centre, 1), forme: { kind: 'disque', rayon: 1 } } });
+  };
+  const tenu = () => [lu('cible').activeEffects?.filter((e) => e.sourceSpellId === SORT_COMPLET.id).length ?? 0, g().battle!.zones?.length ?? 0, invoques().length];
+
+  it('les maléfices dissipés de la cible emportent la zone et l’invocation du même lancer', () => {
+    lancerTout('lanceur', 'cible');
+    expect(tenu()).toEqual([1, 1, 1]);
+    const lignes: Applique = [];
+    crochetsDeBlessure(g, banc.setState).onDissiperLesMalefices(lu('cible'), 'tous', lignes);
+    expect(tenu()).toEqual([0, 0, 0]);
+    expect(lignes.some((l) => l.sorte === 'zone' && l.issue === 'dissipee')).toBe(true);
+  });
+
+  it('le même Sort d’un autre lanceur garde les siens', () => {
+    lancerTout('cible', 'lanceur');
+    lancerTout('lanceur', 'cible');
+    leverLeSort(g, banc.setState, g().battle!.combatants, { spellId: SORT_COMPLET.id, casterId: 'lanceur' }, true);
+    expect([g().battle!.zones!.map((z) => z.casterId), invoques().map((c) => c.summon!.byId)]).toEqual([['cible'], ['cible']]);
+  });
+});
+
+describe('l’invocation hors combat (LDB 46 l.93, l.160)', () => {
+  const enScene = () => g().scene!.entities.filter((e) => e.creature?.id === CREATURE);
+  const lancerHorsCombat = (): number => {
+    const lanceur = structuredClone(lu('lanceur')) as Combatant;
+    banc.setState({ battle: null, mode: 'exploration', party: [lanceur], partyPos: { x: 5, y: 5 } } as never);
+    applyCast(g, banc.setState, g().party[0], [], { ...SORT_DE_ZONE, target: { kind: 'self' } } as never, incantation(), false, undefined, {});
+    return g().gameTime;
+  };
+
+  it('se pose près du groupe, survit à une sauvegarde et s’en va à l’échéance du Sort', () => {
+    lancerHorsCombat();
+    expect(enScene().map((e) => chebyshev(e.pos, { x: 5, y: 5 }))).toEqual([1, 1, 1]);
+    const texte = sauverLeBanc(banc);
+    banc = ouvrirLeBanc({ catalogue: CAT });
+    chargerSurLeBanc(banc, texte);
+    g().avancerLeTemps(4);
+    expect(enScene()).toHaveLength(3);
+    g().avancerLeTemps(1);
+    expect([enScene(), g().fichesDesPnj]).toEqual([[], []]);
+  });
+
+  it('le Sort levé l’emporte ; celui d’un autre lanceur la laisse', () => {
+    lancerHorsCombat();
+    const lever = (casterId: string) => { leverLeSort(g, banc.setState, g().party, { spellId: SORT_DE_ZONE.id, casterId }, true); return enScene().length; };
+    expect([lever('un-autre'), lever('lanceur')]).toEqual([3, 0]);
+  });
+
+  it('dans une scène quittée, elle s’en va aussi', () => {
+    lancerHorsCombat();
+    const { scene } = g();
+    banc.setState({ scene: emptyScene('scene-suivante', 12, 12) });
+    g().avancerLeTemps(5);
+    expect([g().fichesDesPnj, g().sceneInstances[scene!.id]?.removedEntityIds?.length]).toEqual([[], 3]);
+  });
+});
+
+describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)', () => {
+  const HEURE = { ...SORT_DE_ZONE, id: 'heure-du-banc', target: { kind: 'self' }, duration: { kind: 'clock', value: 1, unit: 'hours' } } as never as SpellData;
+  const posees = () => g().scene!.entities.filter((e) => e.creature?.id === CREATURE);
+  const finDe = () => g().journal.filter((e) => JSON.stringify(e).includes('"finDInvocation"')).length + (g().battle?.log.filter((l) => JSON.stringify(l).includes('"finDInvocation"')).length ?? 0);
+  /** Le mage hors combat, une brute de scène, membre de la seule rencontre. */
+  const enExploration = (): void => {
+    const lanceur = structuredClone(lu('lanceur')) as Combatant;
+    const scene = { ...emptyScene('scene-des-invocations', 24, 16), entities: [{ id: 'brute', kind: 'personnage', creature: { id: VER }, pos: { x: 14, y: 5 } }], encounters: [{ id: 'enc', members: [{ entityId: { id: 'brute' } }] }] };
+    banc.setState({ battle: null, mode: 'exploration', party: [lanceur], partyPos: { x: 5, y: 5 }, scene } as never);
+  };
+  const lancerEnScene = (sort: SpellData, op: Partial<OpDInvocation> = {}): void => {
+    const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: CREATURE }, count: 1, ...op }] } };
+    applyCast(g, banc.setState, g().party[0], [], { ...sort, target: { kind: 'self' }, effects } as never, incantation(), false, undefined, {});
+  };
+  const finir = (): void => { draineCascade(g, 20); lu('brute').dead = true; checkBattleOver(g, banc.setState); draineCascade(g, 20); expect(g().battle!.over).toBe('victoire'); };
+
+  it.each([['lanceur', 'heros', undefined], ['adverse', 'ennemi', undefined], ['lanceur', 'heros', 'soi']] as const)('rejoint le combat de sa scène au camp « %s », sous son lien et sa seule échéance', (camp, kind, conduite) => {
+    enExploration();
+    lancerEnScene(HEURE, { camp, ...(conduite ? { conduite } : {}) });
+    const [{ id, pos }] = posees();
+    const jusqua = g().gameTime + 60;
+    g().lancerLeCombat('enc');
+    const c = lu(id);
+    expect([c.kind, !!c.aiControlled, c.pos?.x, c.pos?.y]).toEqual([kind, conduite === 'soi', pos.x, pos.y]);
+    expect(c.summon).toEqual({ byId: 'lanceur', label: 'zone-du-banc', spellId: HEURE.id, expiresAtTime: jusqua });
+    expect(g().battle!.combatants.filter((x) => x.id === id)).toHaveLength(1);
+  });
+
+  it('celle d’une autre scène n’y vient pas', () => {
+    enExploration();
+    const { scene } = g();
+    banc.setState({ scene: { ...emptyScene('ailleurs', 24, 16) } });
+    lancerEnScene(HEURE);
+    banc.setState({ scene });
+    g().lancerLeCombat('enc');
+    expect(invoques()).toEqual([]);
+  });
+
+  it('échoit pendant le combat une seule fois, et quitte aussi sa scène', () => {
+    enExploration();
+    lancerEnScene(SORT_DE_ZONE);
+    g().lancerLeCombat('enc');
+    g().avancerLeTemps(5);
+    expect([invoques().length, posees().length, finDe()]).toEqual([1, 1, 0]);
+    g().ecrireAuJournal(purgeExpiredSummons(g, banc.setState, g().battle!, 2));
+    expect([invoques().length, posees().length, g().fichesDesPnj.length, finDe()]).toEqual([0, 0, 0, 1]);
+    g().avancerLeTemps(5);
+    expect(finDe()).toBe(1);
+  });
+
+  it('le combat fini, elle reste en scène sous son lien jusqu’à son terme, à travers une sauvegarde', () => {
+    enExploration();
+    lancerEnScene(HEURE);
+    const jusqua = g().gameTime + 60;
+    g().lancerLeCombat('enc');
+    finir();
+    expect(g().fichesDesPnj.map((f) => f.fiche.summon)).toMatchObject([{ byId: 'lanceur', spellId: HEURE.id, expiresAtTime: jusqua }]);
+    banc.setState({ battle: null, mode: 'exploration' } as never);
+    const texte = sauverLeBanc(banc);
+    banc = ouvrirLeBanc({ catalogue: CAT });
+    chargerSurLeBanc(banc, texte);
+    g().avancerLeTemps(jusqua - g().gameTime - 1);
+    expect(posees()).toHaveLength(1);
+    g().avancerLeTemps(1);
+    expect([posees(), g().fichesDesPnj]).toEqual([[], []]);
+  });
+
+  it('née au combat, elle reste en scène si sa durée court à l’horloge, s’en va avec lui si elle court en Rounds', () => {
+    enExploration();
+    g().lancerLeCombat('enc');
+    const jusqua = g().gameTime + 60;
+    applySummon(g, banc.setState, lu('lanceur'), { creature: { id: CREATURE }, count: 1 }, { jusqua, spellId: HEURE.id, label: 'heure' });
+    applySummon(g, banc.setState, lu('lanceur'), { creature: { id: CREATURE }, count: 1 }, { rounds: 9, spellId: SORT_DE_ZONE.id, label: 'rounds' });
+    const [horloge] = invoques();
+    horloge.wounds.current = 7;
+    finir();
+    expect(posees().map((e) => e.id)).toEqual([horloge.id]);
+    expect(g().fichesDesPnj.filter((f) => f.fiche.summon).map((f) => [f.fiche.wounds.current, f.fiche.summon!.expiresAtTime])).toEqual([[7, jusqua]]);
+  });
+
+  it('morte, hors de combat ou tenant sa proie, elle ne reste pas', () => {
+    enExploration();
+    g().lancerLeCombat('enc');
+    const jusqua = g().gameTime + 60;
+    applySummon(g, banc.setState, lu('lanceur'), { creature: { id: CREATURE }, count: 3 }, { jusqua, spellId: HEURE.id, label: 'heure' });
+    const [morte, inconsciente, preneuse] = invoques();
+    morte.dead = true;
+    applyOps(inconsciente, [{ op: 'condition', id: { id: COND.inconscient }, value: 1 }] as never, { catalogue: CAT, auteurId: 'lanceur', idNeuf: idsDeTest });
+    preneuse.summon!.empoigne = 'brute';
+    finir();
+    expect([posees(), g().fichesDesPnj.filter((f) => f.fiche.summon)]).toEqual([[], []]);
+  });
+
+  it('hors combat, son Sort se propose à la dissipation tant qu’elle est là', () => {
+    enExploration();
+    expect(sortsDissipables(g())).toEqual([]);
+    lancerEnScene(HEURE);
+    const [{ id }] = posees();
+    expect(sortsDissipables(g())).toMatchObject([{ spellId: HEURE.id, casterId: 'lanceur', carriers: [id] }]);
+    leverLeSort(g, banc.setState, g().party, { spellId: HEURE.id, casterId: 'lanceur' }, true);
+    expect(sortsDissipables(g())).toEqual([]);
+  });
+});
+
 describe('les capacités de la créature (VDM 09 l.434)', () => {
+  it('l’inattaquable l’est par son Trait ou par le temps suspendu, par rien d’autre', () => {
+    const c = combattantDeTest({ id: 'c', kind: 'ennemi' });
+    expect(inattaquable(c, CAT)).toBe(false);
+    expect(inattaquable({ ...c, traits: [{ id: 'hors-d-atteinte-du-banc' }] as never }, CAT)).toBe(true);
+    expect(inattaquable({ ...c, traits: [{ id: 'sans-elan-du-banc' }] as never }, CAT)).toBe(false);
+    applyOps(c, [{ op: 'tempsSuspendu' }], { idNeuf: g().forgerUnId, auteurId: null, catalogue: CAT, defaultDurationRounds: 2 });
+    expect(inattaquable(c, CAT)).toBe(true);
+  });
+
+
   it('sans gain d’Avantage, l’élan ne monte pas', () => {
     const gain = (ids: string[]) => {
       const c = combattantDeTest({ id: 'c', kind: 'ennemi', advantage: elanFixe(0), traits: ids.map((id) => ({ id })) as never });
@@ -299,7 +496,7 @@ describe('la prise à l’arrivée (VDM 11 l.504-512 ; VDM 04 l.481-483)', () =>
 
   it('sa prise n’ouvre que les issues que son Trait nomme, jamais les Dégâts ; la proie garde celles de toute Empoignade', () => {
     const ver = lancer();
-    expect(gagner(ver.id, 'cible')).toEqual(['empetrer', 'etrangler']);
+    expect(gagner(ver.id, 'cible')).toEqual(['empetrer', 'etrangler', 'dissoudre']);
     banc.setState({ pendingCascade: null });
     lu('cible').kind = 'heros'; ver.kind = 'ennemi';
     expect(gagner('cible', ver.id)).toEqual(['degats', 'empetrer', 'liberer']);
@@ -313,6 +510,26 @@ describe('la prise à l’arrivée (VDM 11 l.504-512 ; VDM 04 l.481-483)', () =>
     expect(lu('cible').wounds.current).toBe(avant);
     runCombatHooks('onRoundEnd', { get: g, set: banc.setState, battle: g().battle!, sink: () => {} });
     expect([avant - lu('cible').wounds.current, lu('cible').activeEffects?.some((e) => e.suffocates)]).toEqual([1, false]);
+  });
+
+  it('dissoudre : 1 PA de cuir à chaque Localisation, le métal intact ; bourse et sac dissous, leur contenu à terre (VDM 11 l.510)', () => {
+    const ver = lancer(), cible = lu('cible');
+    const objet = (id: string, over: object = {}) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, uid: id, ...over });
+    cible.items = [
+      objet('justaucorps-de-cuir', { equipped: true }), objet('jambieres-en-cuir', { equipped: true }), objet('heaume', { equipped: true }),
+      objet('sac-a-dos'), objet('bourse'), objet('grand-sac'), objet('corde', { inside: 'sac-a-dos' }), objet('pelle', { inside: 'grand-sac' }),
+    ];
+    recomputeLoadout(cible, CAT);
+    const avant = { ...cible.armour };
+    expect([avant.corps, avant.jambeG, avant.jambeD, avant.tete > 0]).toEqual([1, 1, 1, true]);
+    gagner(ver.id, 'cible');
+    draineCascade(g, 5, undefined, () => 'dissoudre');
+    const apres = lu('cible');
+    expect(apres.armour).toEqual({ ...avant, corps: 0, jambeG: 0, jambeD: 0 });
+    const detruit = (uid: string) => apres.items!.find((i) => i.uid === uid)?.destroyed ?? false;
+    expect(['sac-a-dos', 'bourse', 'grand-sac', 'heaume', 'justaucorps-de-cuir', 'jambieres-en-cuir'].map(detruit)).toEqual([true, true, false, false, false, false]);
+    expect(apres.items!.filter((i) => i.inside || i.uid === 'corde').map((i) => [i.uid, i.inside])).toEqual([['pelle', 'grand-sac']]);
+    expect(Object.values(g().objetsAuSol).map((lot) => lot.map((i) => [i.uid, i.inside]))).toEqual([[['corde', undefined]]]);
   });
 
   it('tant que la prise tient, elle reste ; la cible libérée, elle disparaît', () => {

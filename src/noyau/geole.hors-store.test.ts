@@ -22,7 +22,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { garanti } from '../lib/garanti';
 import { engage } from './creation/engagement.testkit';
 import { applyEffects } from './combatEffects';
-import { avecLaPosition, placeDuHeros } from './compagnies';
+import { avecLaPosition, estDetention, placeDuHeros } from './compagnies';
 import { refusDuChoix } from './choixDeFenetre';
 import { jugerLeTour } from './justiceDuTour';
 import { rangeeEnGeole } from './verdictsDInterlude';
@@ -168,7 +168,7 @@ describe('l’évasion', () => {
   });
 
   it('manquée, le détenu reste ; ses complices sont pris d’un Échec impressionnant, ou de tout échec dans une prison notoire', () => {
-    const jours = (banc: Banc) => banc.getState().detenus.map((d) => [d.heros.id, d.geole]);
+    const jours = (banc: Banc) => banc.getState().detenus.filter(estDetention).map((d) => [d.heros.id, d.geole]);
     const manquer = (m: Montage, pire: number) => {
       const banc = monter(m, detenuG1());
       pratiquer(banc.getState, 'g1', EVASION);

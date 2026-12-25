@@ -34919,12 +34919,26 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Êtres du dessous : Les cibles attirées sous terre sont torturées dans un « espace entre les mondes » pendant 1d10 heures."
-                },
-                {
-                  "op": "corruptionExposure",
-                  "level": "moderee"
+                  "op": "retirerDuJeu",
+                  "durationHours": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "retour": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "corruptionExposure",
+                          "level": "moderee"
+                        }
+                      ]
+                    }
+                  }
                 }
               ]
             }
@@ -39926,83 +39940,32 @@
             "is": "adversaire"
           },
           "alors": {
-            "kind": "sequence",
-            "etapes": [
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Le Labyrinthe de Cristal : Les cibles disparaissent et ne peuvent en aucun cas être blessées ou affectées."
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "rollTable",
-                      "die": {
-                        "n": 1,
-                        "sides": 10
-                      },
-                      "entries": [
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "retirerDuJeu",
+                  "jusqua": "finDuTour",
+                  "retour": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
                         {
-                          "min": 1,
-                          "max": 3,
-                          "ops": [
-                            {
-                              "op": "narrative",
-                              "text": "Le Labyrinthe de Cristal : Échappée : La cible revient là où elle a disparu dans le royaume matériel."
-                            }
-                          ]
-                        },
-                        {
-                          "min": 4,
-                          "max": 6,
-                          "ops": [
-                            {
-                              "op": "narrative",
-                              "text": "Le Labyrinthe de Cristal : Désorientée : La cible effectue un nouveau lancer au prochain Round."
-                            }
-                          ]
-                        },
-                        {
-                          "min": 7,
-                          "max": 9,
-                          "ops": [
-                            {
-                              "op": "corruptionExposure",
-                              "level": "moderee"
-                            },
-                            {
-                              "op": "narrative",
-                              "text": "Le Labyrinthe de Cristal : Perdue : La cible est perdue pendant 1d10 heures et effectue un lancer pour résister à l'Exposition Modérée à la Corruption (WFJDR, page 182) lorsqu'elle revient."
-                            }
-                          ]
-                        },
-                        {
-                          "min": 10,
-                          "max": 10,
-                          "ops": [
-                            {
-                              "op": "banish"
-                            }
-                          ]
+                          "op": "rollTable",
+                          "table": {
+                            "id": "sortie-du-labyrinthe-de-cristal"
+                          }
                         }
                       ]
                     }
-                  ]
+                  }
                 }
-              }
-            ]
+              ]
+            }
           }
         }
       ]

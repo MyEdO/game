@@ -712,11 +712,13 @@ const tourDeCampagneSchema = z.strictObject({
 }).nullable();
 
 /** Les détenus (`EtatDeJeu.detenus`) à la frontière de la save. MyEdO/game#7420 */
-const detenusSchema = z.array(z.strictObject({
+const detenusSchema = z.array(z.union([z.strictObject({
+  heros: z.looseObject({ id: z.string() }), compagnie: z.string(), depuis: z.number(), terme: z.number().optional(), horsDuMonde: z.literal(true),
+}), z.strictObject({
   heros: z.looseObject({ id: z.string() }), compagnie: z.string(), lieu: refDeLieuEtatSchema, geole: geoleSchema, gravite: graviteSchema, depuis: z.number(),
   terme: z.number().optional(), amende: z.int().positive().optional(),
   ensuite: z.array(z.strictObject({ geole: geoleSchema, jours: z.int().positive().optional(), amende: z.int().positive().optional(), puis: z.array(z.looseObject({ op: z.string() })).optional() })).optional(),
-}).refine((d) => d.terme === undefined || d.amende === undefined));
+}).refine((d) => d.terme === undefined || d.amende === undefined)]));
 
 /** Le casier d'un héros (`Combatant.casier`) à la frontière de la save. MyEdO/game#7420 */
 const casierSchema = z.strictObject({
@@ -827,10 +829,10 @@ function detenusRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean
   const compagnies = new Set((data.compagnies ?? []).map((c) => c.id));
   const places = herosPlaces({ party: data.party ?? [], compagnies: data.compagnies ?? [], detenus: data.detenus });
   const termes = new Set((data.scheduledEffects ?? []).flatMap((e) => e.detenu ?? []));
-  return lus.data.some((d) => d.depuis > data.gameTime || !resolu(d.lieu) || !compagnies.has(d.compagnie) || (d.terme !== undefined && d.terme > data.gameTime && !termes.has(d.heros.id)))
+  return lus.data.some((d) => d.depuis > data.gameTime || !compagnies.has(d.compagnie) || ('geole' in d && (!resolu(d.lieu) || (d.terme !== undefined && d.terme > data.gameTime && !termes.has(d.heros.id)))))
     || new Set(places.map((h) => h.id)).size !== places.length
     || !places.every((h) => casierSchema.optional().safeParse(h.casier).success && enfantsSchema.optional().safeParse(h.enfants).success && z.array(idDeLieuSchema).optional().safeParse(h.revenusInterditsAux).success)
-    || !(data.scheduledEffects ?? []).every((e) => e.detenu === undefined || lus.data.some((d) => d.heros.id === e.detenu && d.terme !== undefined));
+    || !(data.scheduledEffects ?? []).every((e) => e.detenu === undefined || lus.data.some((d) => 'geole' in d && d.heros.id === e.detenu && d.terme !== undefined));
 }
 
 /** Une scène de `data` (la courante, celles du paquet de campagne) est-elle refusée par la porte des scènes

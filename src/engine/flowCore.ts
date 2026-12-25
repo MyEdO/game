@@ -144,12 +144,13 @@ export interface TemporalCondition {
  *  la feuille générique `Flow<E>` ; la couche `state` élargit `E` à son union `Effect` (transition/
  *  dialogue/combat…). `on` = qui : `party`/`hero`/`navire` (scène, défaut `party` ; `navire` = le navire de
  *  campagne, `noyau/navireOps.ts`), `participants` (scène, branche d'un Test : cuit par `avecLesParticipants`),
- *  `compagnonsTemoins` (effet déclenché : cuit par `figerLEvenement`) ou `caster`/`target` (contexte d'incantation, résolu par le
+ *  `compagnonsTemoins` (effet déclenché : cuit par `figerLEvenement`), `ciblesDuSort` (geste offert par un Sort : la cible du Sort
+ *  contre qui il se joue, `ciblesDuGesteOffert`) ou `caster`/`target` (contexte d'incantation, résolu par le
  *  flux de sort). */
 export interface EffectOp {
   type: 'ops';
   ops: GameOp[];
-  on?: 'groupe' | 'porteurs' | 'heros' | 'navire' | 'membreAuHasard' | 'participants' | 'compagnonsTemoins' | 'caster' | 'target' | CibleDeRole | CibleDeVolontaires;
+  on?: 'groupe' | 'porteurs' | 'heros' | 'navire' | 'membreAuHasard' | 'participants' | 'compagnonsTemoins' | 'ciblesDuSort' | 'caster' | 'target' | CibleDeRole | CibleDeVolontaires;
   heroId?: string;
   /** Cible de scène explicite portant sur les membres hors scène. */
   portee?: 'compagnie';

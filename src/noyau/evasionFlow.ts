@@ -17,12 +17,13 @@ import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { depenserDesActivites } from './opsDIntermede';
+import { detentionDe } from './compagnies';
 import { jugerLeTour, type GesteDeJustice } from './justiceDuTour';
 import { candidatsDuTest, participantsDuJet } from './rollSeam';
 import { activiteALaPeriode, evadeursPossibles, ligneDeLaPeriode, tarifDeLEvasion } from './verdictsDInterlude';
 import { placeById } from './worldMap';
 
-const detenuDe = (s: Jeu, heroId: string) => garanti(s.detenus.find((d) => d.heros.id === heroId), heroId, 'détenu qui s’évade');
+const detenuDe = (s: Jeu, heroId: string) => garanti(detentionDe(s, heroId), heroId, 'détenu qui s’évade');
 
 /** Ouvre le Test étendu de l'évasion du détenu `heroId` par l'Activité `def`, entre ceux qui peuvent la jeter
  *  (`evadeursPossibles`) : le plus sûr proposé seul, les autres au réglage des participants. DSLF 095 l.5-15 */

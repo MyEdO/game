@@ -101,7 +101,7 @@ const NOMMES = [
   // Portée des cotisations et de la répartition d’un marchand. MyEdO/game#5251
   'compagnie',
   // `issueDEmpoignadeSchema` (LDB 14 l.161 ; VDM 04 l.483) : ce que fait le vainqueur d'une Empoignade.
-  'degats|empetrer|liberer|etrangler',
+  'degats|empetrer|liberer|etrangler|dissoudre',
   // `testMod.unite` et `incomingAttackMod.unite`, `incomingAttackMod.rangee` (#6165) : l'unité d'une pénalité d'État ou d'un apport à l'attaquant, la rangée de table qu'il partage. CRB 036 l.159 ; CRB 042 l.13 ; CRB 115 l.62
   'dense|ouvert',
   // `graviteDeFractureSchema`. LDB 18 l.192-224 ; RM 48 l.273
@@ -167,6 +167,7 @@ const NOMMES = [
   'feu|flammeche|lueur',
   // `visuelDeMarqueSchema` (#5808, #5876) : la marque d'une entité qui dure, visuels de lumière compris (`grammaire/marque.ts`).
   'feu|flammeche|lueur|etoiles|sommeil|effroi|sursaut|voile|bourdonnement|liens|souffle-court|saignement|bulles|rage|mire|garde|concentration',
+  'finDuTour|prochaineIncantation',
   // `windModifiers[].tests` (#3614) : les Tests qu'un modificateur de Vent porte (VDM 04-11).
   'incantation|focalisation|seconde-vue',
   // `perSLSchema.de` : `drLuSchema`, et le DR du Test de l'auteur. #7491
@@ -266,6 +267,7 @@ const NOMMES = [
   'vue|ouie|odorat',
   'tournante|vis',
   'toutCoup|depassement',
+  'toutes',
   'toute|khorne|nurgle|slaanesh|tzeentch',
   'vue|ouie',
   'action|free|charge',
@@ -642,7 +644,7 @@ const NOMMES = [
   'cavalier-surpris|cavalier-sonne|monture-surprise|monture-empetree',
   'cavalier|monture',
   // `cibleDeFeuilleSchema` (#3606 M2e) : la cible d'une feuille `ops` nommée par une chaîne ; `porteurs`, Lustria 87 l.51.
-  'groupe|porteurs|heros|navire|membreAuHasard|participants|compagnonsTemoins|target|caster',
+  'groupe|porteurs|heros|navire|membreAuHasard|participants|compagnonsTemoins|ciblesDuSort|target|caster',
   // `payeurSchema` (`grammaire/mecanique.ts`, #5468) : qui paie un prix.
   'groupe|heros|compagnie',
   // `capaciteDeTraitSchema` (#4056) : une capacité de Trait, nommée par le libellé de son champ (`traits.suppressesCapabilities`).

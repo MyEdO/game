@@ -6,6 +6,7 @@ import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade, poseSansEffet, poseSurDeNonTombe } from '../../../src/noyau/cascade.testkit';
+import { estDetention } from '../../../src/noyau/compagnies';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
 import { MINUTES_PER_DAY } from '../../../src/engine/clock';
@@ -74,7 +75,7 @@ describe('un membre de gang à Ubersreik (MyEdO/game#7651)', () => {
       avancerLHorloge(jours * MINUTES_PER_DAY);
       draineCascade(banc.getState, 50, poseSansEffet);
       const s = banc.getState();
-      return [s.party.map((h) => h.id), s.detenus.map((d) => [d.heros.id, d.geole]), s.partyWiped ?? false];
+      return [s.party.map((h) => h.id), s.detenus.filter(estDetention).map((d) => [d.heros.id, d.geole]), s.partyWiped ?? false];
     };
     expect([apres(0), apres(1), apres(6)]).toEqual([[[], [[id, 'poste']], false], [[], [[id, 'prison']], false], [[id], [], false]]);
     expect(lui(banc).casier?.gravite).toBeUndefined();

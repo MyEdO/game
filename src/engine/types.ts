@@ -880,7 +880,10 @@ export interface ActiveEffect {
    *  minute de jeu avant laquelle, résolu, il ne se rejoue pas ; `joueAuRound` : le Round où il s'est joué gratuitement ;
    *  `cumul` : son Test étendu, sa cible tirée et le DR déjà cumulé. MSRC 04 l.211 ; ZI 13 l.972 ; LDB 13 l.106 ; RM 48 l.83 */
   gesteOffert?: Omit<Extract<import('./ops').GameOp, { op: 'gesteOffert' }>, 'op' | 'sansEcheance' | 'cumul'>
-    & { rouvre?: number; joueAuRound?: number; cumul?: { cible: number; total: number; atteint: import('./flowCore').Flow } };
+    & { rouvre?: number; joueAuRound?: number; cibles?: readonly string[]; cumul?: { cible: number; total: number; atteint: import('./flowCore').Flow } };
+  /** CET effet tient son porteur hors du jeu tant qu'il dure (op `retirerDuJeu`), jusqu'à l'incantation suivante du même Sort
+   *  (`prochaineIncantation`), la mort du lanceur jouant alors `siLanceurMort`. VDM 07 l.260 ; VDM 09 l.385-391 */
+  retireDuJeu?: { prochaineIncantation?: true; siLanceurMort?: import('./flowCore').Flow };
   /** Effets déclenchés que le porteur porte tant que CET effet dure (op `effetsDeclenches`), énumérés par `effectSourcesOf`
    *  comme ceux d'un Trait. LRCC 23 l.245 */
   effects?: import('./flowCore').TriggeredEffect[];
@@ -1696,7 +1699,9 @@ export type RaisonDuRetrait =
   /** MDG 15 l.145 */
   | 'retourABord'
   /** LDB 15 l.94 */
-  | 'poursuite';
+  | 'poursuite'
+  /** VDM 07 l.260 ; VDM 09 l.385-391 */
+  | 'horsDuMonde';
 
 /** La raison d'une entrée dans une rencontre ouverte (`entreeEnPresence`). */
 export type RaisonDeLEntree =
@@ -1709,7 +1714,9 @@ export type RaisonDeLEntree =
   /** MDG 15 l.145 */
   | 'assailli'
   /** LDB 15 l.94 */
-  | 'rejoint';
+  | 'rejoint'
+  /** VDM 07 l.260 ; VDM 09 l.390 */
+  | 'retour';
 
 /** L'Entreprise de départ d'un héros, choisie à l'Étape 5 de sa création : la sorte d'établissement qu'elle fonde, l'apport
  *  payé sur sa richesse de départ, en sous de cuivre, le créancier qui prête le reste du coût, et la Compétence que sert son
@@ -2230,11 +2237,11 @@ export interface Combatant {
   exitReason?: RaisonDuRetrait;
   /** Combattant INVOQUÉ par un Sort (champ `SpellSpec.summon` — Nécromancie, Hurlement du loup,
    *  Manifestation de démon…) : `byId` = le lanceur ; `expiresAtRound` = la créature se dissipe au
-   *  franchissement de Round une fois ce numéro dépassé ; `despawnIfSummonerDown` = elle s'effondre
+   *  franchissement de Round une fois ce numéro dépassé ; `expiresAtTime` = sa fin à l'horloge ; `despawnIfSummonerDown` = elle s'effondre
    *  si le lanceur est hors de combat (minions de Nécromancie liés au sorcier) ; `cercle` = la place qu'elle ne quitte que
    *  pour repartir, `sursis` Rounds après (RM 48 l.435) ; `poste` = l'établissement
    *  et le poste d'où il vient, qu'il quitte s'il meurt ; `empoigne` = la cible de sa prise, dont la fin le dissipe (VDM 11 l.511). Géré par noyau/summonFlow. */
-  summon?: { byId: string; expiresAtRound?: number; cercle?: { centre: { x: number; y: number }; rayonM: number; sursis: number }; despawnIfSummonerDown?: boolean; label?: string; spellId?: string; poste?: { bien: RefDeLieu; id: string }; empoigne?: string };
+  summon?: { byId: string; expiresAtRound?: number; expiresAtTime?: number; cercle?: { centre: { x: number; y: number }; rayonM: number; sursis: number }; despawnIfSummonerDown?: boolean; label?: string; spellId?: string; poste?: { bien: RefDeLieu; id: string }; empoigne?: string };
   // L'ÉTAT DE CHARGE (munition choisie/capturée, `loaded`, progression, chargeur) vit sur l'INSTANCE
   // D'ARME (`Weapon`) : chaque arme à distance possédée gère son propre rechargement et sa propre
   // munition (arbitrage utilisateur 2026-08-16 : « si j ai 2 armes à distance elles gèrent chacune leur

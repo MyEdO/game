@@ -916,7 +916,7 @@ export { refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
 export { offresDuLot } from './etalLotFlow';
 export { refusDuMarche } from './landMarketFlow';
-export { compagnieTenante, detenusDuGroupe, employeurDuGroupe, herosDuGroupeEmployes } from './compagnies';
+export { compagnieTenante, employeurDuGroupe, estDetention, herosDuGroupeEmployes, retenusDuGroupe } from './compagnies';
 export { poursuitesEnVue, siteEnVue, siteDuLieuEnVue, type SiteEnVue } from './sites';
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
 export { CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet } from './voyageCadence';

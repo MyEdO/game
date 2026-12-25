@@ -14,13 +14,17 @@
 import type { Combatant } from '../engine/types';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { PorteurDeFiche } from '../engine/statblock';
-import type { BattleState } from './etat';
+import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import { pointDeCase, type Pt, tileKey } from './monde/path';
-import { Scene } from './monde/scene';
+import type { Scene, SceneEntity } from './monde/scene';
 import { corpsEnPlace, occupied, placesEnCercles, tientDebout } from './monde/combatGeometry';
 import { footprintN, footprintTiles, rayonDuCorps } from './monde/footprint';
-import { inBattleId } from './monde/combatants';
+import { actorIn, inBattleId } from './monde/combatants';
+import { ficheDuPnjDeScene } from './monde/sceneNpc';
+import { bus, EVT } from './bus';
+import { garderLesFichesDesPnj, retirerDeSaScene } from './combatPlacement';
+import { addEntity } from './sceneEdit';
 import { GRAPPLE_SOURCE, sortirDeLOrdre } from './combatFlow';
 import { spawnEnemy, traitsDeLIndividu } from './monde/spawn';
 import { posesOctroyees } from '../engine/traitOctroye';
@@ -30,6 +34,7 @@ import { reglesDEmpoignade } from '../data/schemas/catalogue/documentsDeCombat';
 import { engage } from '../engine/engagement';
 import { grantTrait } from '../engine/grantedTraits';
 import { applyOps, resolveFormula, type GameOp } from '../engine/ops';
+import { TIME_COST } from '../engine/timeCost';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
 import { indiceSurLeProfil, slBonus, valeurAuDR, valeurSansTirage, type DrsDuCtx } from '../engine/formule';
 import { suspendSource } from '../engine/suspension';
@@ -102,6 +107,8 @@ export function inscrireEnBataille(battle: BattleState, c: Combatant, apresId?: 
 export interface SummonOpts extends DrsDuCtx {
   /** Durée du Sort en Rounds (null = pas d'expiration par Round — « Jusqu'à l'aube », etc.). */
   rounds?: number | null;
+  /** Sa fin à l'horloge (`gameTime`). */
+  jusqua?: number;
   /** Libellé du Sort (journal de dissipation). */
   label?: string;
   /** Id du sort source (absent pour un death-spawn de trait). */
@@ -115,11 +122,12 @@ export interface SummonOpts extends DrsDuCtx {
 /**
  * Invoque la/les créature(s) de `summon` dans la zone visée, au contact de la cible qu'elles empoignent, ou près du lanceur : mute la bataille (combattants et ordre) et rend l'entrée en
  * rencontre de chacune, sous le sort qui l'invoque ; les gens d'un poste de l'établissement du héros viennent moins nombreux
- * de tous ceux qui n'y répondent pas (`sourdsALAppel`), et ses recrues répondront au suivant (`aguerrirLesRecrues`). Hors rencontre, ou sans case libre, rien n'est posé et l'entrée le dit. DSLF 060 l.49
+ * de tous ceux qui n'y répondent pas (`sourdsALAppel`), et ses recrues répondront au suivant (`aguerrirLesRecrues`). Hors rencontre, chacune se pose dans la scène, près du
+ * groupe (`poserEnScene`) ; sans scène ni case libre, rien n'est posé et l'entrée le dit. DSLF 060 l.49
  */
 export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts): EntreeDuJournal[] {
   const porteur: PorteurDeFiche = 'porteur' in summon ? summon.porteur : { ref: summon.creature.id };
-  const { battle, scene, catalogue: cat, forgerUnId } = get();
+  const { battle, scene, catalogue: cat, forgerUnId, gameTime } = get();
   const invoque = 'porteur' in summon ? nomDe(caster) : refLabel('creatures', summon.creature, undefined, cat);
   const poste = 'poste' in summon ? summon.poste : undefined;
   const bien = poste && bienDuHeros(get(), caster.id, poste.sorte.id);
@@ -128,18 +136,18 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   const count = Math.max(0, resolveFormula(summon.count, caster, undefined, undefined, undefined, undefined, undefined, opts, cat) + slBonus(opts, parDR) - manque);
   if (poste && bien && battle) aguerrirLesRecrues(get, set, bien, poste.id);
   if (count === 0) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque })];
-  const centre = opts.centre ?? caster.pos;
-  if (!battle || !scene || !centre) {
+  const centre = opts.centre ?? (battle ? caster.pos : get().partyPos);
+  if (!scene || !centre || (!battle && 'porteur' in summon)) {
     return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
   }
   const camp = campOf(caster);
   const adverse = summon.camp === 'adverse';
   const kind: Combatant['kind'] = summon.camp === 'neutre' || (camp === 'neutre' && !adverse) ? 'pnj' : (camp === 'groupe') === adverse ? 'ennemi' : 'heros';
-  const base = battle.combatants.length;
-  const proie = summon.empoigne && opts.cible?.pos && opts.cible.id !== caster.id && peutEtreEmpoigne(opts.cible) ? opts.cible : undefined;
+  const base = battle?.combatants.length;
+  const proie = battle && summon.empoigne && opts.cible?.pos && opts.cible.id !== caster.id && peutEtreEmpoigne(opts.cible) ? opts.cible : undefined;
   const caracteristiquesFixees = Object.fromEntries(Object.entries(summon.caracteristiques ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
   const invoquer = (i: number): Combatant => {
-    const id = `summon-${caster.id}-${battle.round}-${base + i}-${i}`;
+    const id = battle ? `summon-${caster.id}-${battle.round}-${base! + i}-${i}` : forgerUnId('invocation');
     const c = spawnEnemy(porteur, id, undefined, sourceSansDe, { caracteristiquesFixees }, cat);
     c.kind = kind;
     if (summon.conduite === 'soi') c.aiControlled = true;
@@ -150,8 +158,10 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     return c;
   };
   const premier = invoquer(0);
-  const tiles = proie?.pos ? freeTilesNear(scene, battle, proie.pos, count, premier, cat)
-    : freeTilesNear(scene, battle, centre, count, premier, cat, undefined, opts.centre ? 0 : undefined);
+  const enPlace = battle ?? { combatants: scene.entities.flatMap((e) => ficheDuPnjDeScene(get(), e.id, null) ?? []) };
+  const tiles = proie?.pos ? freeTilesNear(scene, enPlace, proie.pos, count, premier, cat)
+    : freeTilesNear(scene, enPlace, centre, count, premier, cat, undefined, opts.centre ? 0 : undefined);
+  const fin = opts.jusqua ?? (!battle && opts.rounds != null ? gameTime + opts.rounds * TIME_COST.combatRound : undefined);
   const venues: EntreeDuJournal[] = [];
   const source = sourceDuLot({ ...(opts.spellId ? { source: { kind: 'sort', id: opts.spellId } } : {}), ...(opts.label ? { label: opts.label } : {}) });
   tiles.forEach((pos, i) => {
@@ -163,19 +173,21 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     c.summon = {
       byId: caster.id,
       ...(opts.label ? { label: opts.label } : {}),
-      ...(cercle ? { cercle } : opts.rounds != null && !summon.traitsSuspendus ? { expiresAtRound: battle.round + opts.rounds } : {}),
+      ...(cercle ? { cercle } : battle && opts.rounds != null && !summon.traitsSuspendus ? { expiresAtRound: battle.round + opts.rounds } : {}),
+      ...(fin !== undefined && !summon.traitsSuspendus ? { expiresAtTime: fin } : {}),
       ...(summon.despawnIfCasterDown ? { despawnIfSummonerDown: true } : {}),
       ...(opts.spellId ? { spellId: opts.spellId } : {}),
       ...(poste && bien ? { poste: { bien, id: poste.id } } : {}),
       ...(proie ? { empoigne: proie.id } : {}),
     };
     for (const id of summon.traitsSuspendus ?? []) suspendSource(c, { category: 'traits', id }, opts.rounds != null ? { scale: 'rounds', left: opts.rounds } : { scale: 'permanent' }, opts.label ?? invoque);
-    inscrireEnBataille(battle, c, caster.id);
+    if (battle) inscrireEnBataille(battle, c, caster.id);
+    else poserEnScene(get, set, c);
     if (proie) engage(c, proie);
     venues.push(entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source), ...(summon.etats ?? []).flatMap((etat) => poserLEtat(c, etat, 1, cat, { auteur: caster.id, source })));
     if (proie) venues.push(...applyOps(proie, reglesDEmpoignade(cat).init, { idNeuf: forgerUnId, caster: c, auteurId: c.id, source: GRAPPLE_SOURCE, catalogue: cat })); // LDB 14 l.159
   });
-  set({ battle: { ...battle } });
+  if (battle) set({ battle: { ...battle } });
   return venues.length ? venues : [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) })];
 }
 
@@ -186,7 +198,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
  * rend leurs faits. Une créature sortie de son `cercle` y gagne d'abord son sursis. LDB 46 l.93 ; LDB 47 l.29 ; LDB 50 l.43, l.94, l.106 ; LDB 43 l.234 ; RM 48 l.435
  */
 export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, round: number): EntreeDuJournal[] {
-  const { catalogue: cat, scene } = get();
+  const { catalogue: cat, scene, gameTime } = get();
   const echelle = echelleDe(scene);
   if (round > battle.round) for (const c of battle.combatants) {
     const { cercle, expiresAtRound } = c.summon ?? {};
@@ -196,6 +208,7 @@ export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, r
   return retirerLesInvocations(get, set, battle, (c) => {
     if (!c.summon) return false;
     if (c.summon.expiresAtRound != null && round >= c.summon.expiresAtRound) return true;
+    if (c.summon.expiresAtTime !== undefined && gameTime >= c.summon.expiresAtTime) return true;
     if (c.summon.empoigne) {
       const proie = inBattleId(battle, c.summon.empoigne);
       if (!proie || !areGrappling(c, proie)) return true;
@@ -208,7 +221,51 @@ export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, r
   });
 }
 
-/** Retire de `battle` les invocations que `partie` désigne et rend leurs sorties. LDB 46 l.93, l.160 */
+/** Les invocations posées dans la scène courante, hors celles que tient la rencontre en cours. LDB 46 l.93 */
+export function invocationsEnScene(s: Pick<Jeu, 'battle' | 'scene' | 'fichesDesPnj'>): Combatant[] {
+  return s.fichesDesPnj.flatMap(({ sceneId, fiche }) => (fiche.summon && sceneId === s.scene?.id && !enRencontre(s, fiche.id) ? [fiche] : []));
+}
+
+/** La rencontre en cours tient-elle l'invocation `id` ? Elle seule y met alors fin (`purgeExpiredSummons`). LDB 46 l.93 */
+const enRencontre = ({ battle }: Pick<Jeu, 'battle'>, id: string): boolean => !!battle && !battle.over && !!inBattleId(battle, id);
+
+/** L'invocation `c`, au sortir de la rencontre, reste-t-elle dans la scène : sa durée court à l'horloge, et ni sursis ni prise ne la
+ *  tenait ? LDB 46 l.93 ; VDM 11 l.511 */
+export const survitALaRencontre = ({ summon }: Pick<Combatant, 'summon'>): boolean =>
+  summon?.expiresAtTime !== undefined && summon.expiresAtRound === undefined && !summon.empoigne;
+
+/** L'invocation `c` posée hors rencontre dans la scène courante : son entité, et sa fiche gardée, qui porte son lien au Sort. */
+export function poserEnScene(get: Get, set: SetFn, c: Combatant): void {
+  const { scene, catalogue } = get();
+  const { x, y, z } = c.pos!;
+  set({ scene: addEntity(scene!, { id: c.id, kind: 'personnage', creature: { id: c.creatureId! }, pos: { x, y } } as SceneEntity, z, catalogue) });
+  garderLesFichesDesPnj(get, set, [c]);
+  bus.emit(EVT.SCENE_DIRTY);
+}
+
+/** Retire de leurs scènes, courante ou quittées, les invocations que `partie` désigne et rend leurs sorties. LDB 46 l.93, l.160 */
+export function retirerLesInvocationsEnScene(get: Get, set: SetFn, partie: (c: Readonly<Combatant>) => boolean): EntreeDuJournal[] {
+  const a: Applique = [];
+  for (const { sceneId, fiche } of get().fichesDesPnj.filter((g) => partie(g.fiche) && !enRencontre(get(), g.fiche.id))) {
+    sortirDeLaRencontre(structuredClone(fiche) as Combatant, 'finDInvocation', null, a, get().catalogue);
+    retirerDeSaScene(get, set, sceneId, [fiche.id]);
+  }
+  return a;
+}
+
+/** Dissipe les invocations posées en scène à leur échéance (`expiresAtTime`), ou quand tombe le lanceur qui les tient
+ *  (`despawnIfSummonerDown`). LDB 46 l.93 ; LDB 50 l.43 */
+export function purgerLesInvocationsEnScene(get: Get, set: SetFn): void {
+  const { gameTime, catalogue } = get();
+  get().ecrireAuJournal(retirerLesInvocationsEnScene(get, set, ({ summon }) => {
+    if (!summon) return false;
+    if (summon.expiresAtTime !== undefined && gameTime >= summon.expiresAtTime) return true;
+    const lanceur = summon.despawnIfSummonerDown ? actorIn(get(), summon.byId) : undefined;
+    return !!lanceur && isOutOfAction(lanceur, catalogue);
+  }));
+}
+
+/** Retire de `battle`, et de la scène où elles étaient posées, les invocations que `partie` désigne et rend leurs sorties. LDB 46 l.93, l.160 */
 export function retirerLesInvocations(get: Get, set: SetFn, battle: BattleState, partie: (c: Combatant) => boolean): EntreeDuJournal[] {
   const cat = get().catalogue;
   const gone = battle.combatants.filter(partie);
@@ -218,5 +275,6 @@ export function retirerLesInvocations(get: Get, set: SetFn, battle: BattleState,
   const goneIds = new Set(gone.map((c) => c.id));
   battle.combatants = battle.combatants.filter((c) => !goneIds.has(c.id));
   sortirDeLOrdre(get, set, battle, goneIds);
+  retirerDeSaScene(get, set, get().scene?.id ?? '', [...goneIds]);
   return a;
 }

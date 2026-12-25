@@ -6,11 +6,9 @@ import { z } from 'zod';
 import { nommerChamps } from './meta';
 import {
   enumNomme,
-  formuleAuDRSchema,
   formuleSansTirageSchema,
   maisonSchema,
   spellDurationSchema,
-  matiereViseeSchema,
 } from './valeurs';
 import {
   conditionSchema,
@@ -38,23 +36,6 @@ import {
   walkFlow,
   type Flow,
 } from '../../../engine/flowCore';
-
-/** Les objets d'une cible qu'un sort peut viser. LDB 48 l.423 ; VDM 05 l.314, l.409 ; VDM 08 l.482 ; CRB 071 l.444 */
-export const cibleObjetSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  dans: enumNomme({ tenus: 'tenu ou porté', possessions: 'parmi ses possessions' }),
-  matiere: matiereViseeSchema.optional(),
-  magique: z.literal(false).optional(),
-  encMax: formuleAuDRSchema.optional(),
-  unePartie: z.literal(true).optional(),
-  sol: z.literal(true).optional(),
-}), {
-  dans: { label: 'Où' },
-  matiere: { label: 'Matière' },
-  magique: { label: 'Magique', hint: 'Non : jamais un objet magique' },
-  encMax: { label: 'Encombrement maximal' },
-  unePartie: { label: 'Une seule partie du corps', hint: 'Une armure visée ne couvre qu’une partie du corps' },
-  sol: { label: 'Au sol aussi', hint: 'Le lanceur qui se prend pour cible vise aussi un objet posé au sol, à portée' },
-}), { raison: 'le filtre des objets qu’un Sort vise chez sa cible : seul le def des Sorts le compose', ticket: 6255 });
 
 /** Portée d'un Sort (`SpellRange` en dérive, `engine/spellRange.ts`). */
 export const spellRangeSchema = z.discriminatedUnion('kind', [
@@ -212,6 +193,7 @@ export const effetsDeSortSchema = mecaniqueDe({
   teleportations: 'admis',
   rebonds: 'admis',
   jeteurDuTest: 'admis',
+  ciblesDuSort: 'admis',
   repetitions: 'admis',
   choixDeLaCible: 'admis',
   dureeDeLaSource: 'admis',

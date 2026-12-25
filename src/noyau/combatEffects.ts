@@ -232,6 +232,7 @@ import {
   crochetDePoussee,
   crochetDuCavalier,
   crochetDeTeleportation,
+  crochetDeZoneDeplacee,
   crochetDeZone,
   crochetsDInvocation,
   crochetDImparfaite,
@@ -450,6 +451,7 @@ import { crochetDuFeu } from './feuDuDecor';
 import { crochetDeRevelation } from './revelation';
 import { crochetDeLaTerre } from './terreDesLieux';
 import { crochetDeLaConception, naissanceAuTerme } from './enfants';
+import { crochetDuRetraitDuJeu } from './retraitDuJeu';
 import { ajouterLaPossession } from './possessionsFlow';
 import { ouvrirLesNaissancesPuis } from './naissances';
 import { possessionNeuve } from '../engine/possessionGrants';
@@ -497,6 +499,7 @@ import {
   refusEnRoute,
   type CampsDeLaRencontre,
   type PlaceDuHeros,
+  detentionDe,
 } from './compagnies';
 import {
   entreeDeConsequencePerdue,
@@ -1042,7 +1045,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   const ctx = leafOpsCtx({
     ...base, ...(lanceur ? { caster: lanceur } : {}), now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...crochetDeZone(get, set), ...crochetsDInvocation(get, set), ...crochetDImparfaite(get, set), ...crochetDeLOups(get, set), ...crochetDeLaTerreur(get, set), ...crochetDeLOccupant(get, set), ...crochetDePoussee(get, set),
-    ...crochetDeTeleportation(get, set), ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set), ...crochetDeLaTerre(get, set), ...crochetDeLaConception(get, set), ...crochetDuFeu(get, set),
+    ...crochetDeTeleportation(get, set), ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set), ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set), ...crochetDeLaTerre(get, set), ...crochetDeLaConception(get, set), ...crochetDuFeu(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
   }, e);
   const maintenant = reporterALaProchaineAventure(get, set, visee.id, e.ops, ctx);
@@ -1371,6 +1374,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     ...crochetDeLOccupant(get, set),
     ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
+    ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set),
     ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set), ...crochetDeLaTerre(get, set), ...crochetDeLaConception(get, set), ...crochetDuFeu(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
     ...(porte.creditAdverse && caster ? { onOpposingAdvantage: (n: number) => creditOpposingAdvantage(get, caster, n) } : {}),
@@ -1727,7 +1731,7 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  */
 export const CIBLES_PAR_RACINE = {
   scene: CIBLES_D_EFFET_DE_SCENE,
-  sort: [{ on: 'target', label: 'La cible' }, { on: 'caster', label: 'Le lanceur' }],
+  sort: [{ on: 'target', label: 'La cible' }, { on: 'caster', label: 'Le lanceur' }, { on: 'ciblesDuSort', label: libelleDeValeur(cibleDeFeuilleSchema, 'ciblesDuSort') }],
   declenche: [{ on: 'target', label: 'La cible du déclencheur' }, { on: 'caster', label: 'Le porteur' }, { on: 'compagnonsTemoins', label: libelleDeValeur(cibleDeFeuilleSchema, 'compagnonsTemoins') }],
   critique: [{ on: 'target', label: 'La victime' }],
   maladie: [{ on: 'target', label: 'Le malade' }],
@@ -2645,7 +2649,7 @@ function testeursAdmis(heros: readonly Combatant[], test: FlowTest, cc: Conditio
  *  prend ; un détenu y est au lieu de sa geôle, hors de l'Événement d'un établissement. MyEdO/game#7012 ; MyEdO/game#7019 ; MyEdO/game#7105 */
 export function ccDuHeros(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, place: PlaceDuHeros): ConditionCtx {
   const cc = ccDuTesteur(conditionCtxDe(s, compagnieDeLaPlace(s, place)), place.heros, catalogueDu(s));
-  const geole = s.interlude?.bienEnJeu ? undefined : s.detenus.find((d) => d.heros.id === place.heros.id)?.lieu.lieu;
+  const geole = s.interlude?.bienEnJeu ? undefined : detentionDe(s, place.heros.id)?.lieu.lieu;
   return geole === undefined || !cc.monde ? cc : { ...cc, monde: { ...cc.monde, lieuEvalue: geole } };
 }
 

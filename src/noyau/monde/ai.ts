@@ -83,6 +83,7 @@ import { elanDe } from '../../engine/elan';
 import { opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/polariteDesOps';
 import { selfManeuversOf } from '../../engine/creatureAttacks';
 import {
+  type Flow,
   spellOps,
   spellOpsVisees,
 } from '../../engine/flowCore';
@@ -295,8 +296,8 @@ export interface EnemyTurnInput {
    *  l'appelant : seules celles-là sont candidates. */
   manoeuvresSurSoiOffertes: readonly string[];
   /** Les gestes que ses effets offrent au porteur (`gestesDesEffets`) et que la barre du joueur OFFRE ouverts, chacun sur sa
-   *  cible (`offresDeLActif`). ABSENT = aucun. */
-  gestesOfferts?: readonly { gesteId: string; cibleId?: string }[];
+   *  cible (`offresDeLActif`) ; `zone` : les adversaires que couvrirait la zone qu'il déplace, et ce qu'elle joue par Round. ABSENT = aucun. */
+  gestesOfferts?: readonly { gesteId: string; cibleId?: string; zone?: { couverts: readonly string[]; flow?: Flow } }[];
   /** Structures destructibles encore debout (porte/mur, `isStructure`), surfacées par l'appelant impur.
    *  Une arme de SIÈGE les cible (`AA 10 l.138`) — l'Atout Siège (×2 aux structures, `woundsFromHit`) fait
    *  que la valeur d'une telle attaque est NATURELLEMENT élevée → une pièce de siège PRIORISE la porte.
@@ -788,7 +789,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // sa pièce) → on ne passe pas la main s'il y en a une à portée.
   const hasAnyMagic = spells.length > 0;
   const canServePoste = (input.servablePostes?.length ?? 0) > 0;
-  if (!hasAnyMagic && enemy.weapons.length === 0 && !canServePoste) return forced({ kind: 'fin' });
+  if (!hasAnyMagic && enemy.weapons.length === 0 && !canServePoste && !input.gestesOfferts?.length) return forced({ kind: 'fin' });
 
   // Adversaires au Combat rapproché (au contact). Avec une arme de mêlée, on les frappe plutôt que
   // de tirer : une arme à distance sans Atout Pistolet ne tire pas en mêlée (LDB Armes l.297-298).
@@ -1284,14 +1285,17 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // que l'ennemi y gagne ; sur soi, chaque issue à sa chance (`valeurDeLaManoeuvre`). Celui qui lui prend l'Action sans gain
   // mesuré ne se joue que faute de mieux. MSRC 04 l.211 ; VDM 05 l.397
   let fauteDeMieux: EnemyAction | undefined;
-  for (const { gesteId, cibleId } of input.gestesOfferts ?? []) {
+  for (const { gesteId, cibleId, zone } of input.gestesOfferts ?? []) {
+    if (zone && !zone.couverts.length) continue;
     const { flow, cout } = garanti(gestesDesEffets(enemy).find((g) => g.id === gesteId), gesteId, 'geste offert à l’ennemi').effet.gesteOffert;
     const cible = cibleId === undefined ? undefined : adversaires.find((c) => c.id === cibleId);
     if (cibleId !== undefined && !cible) continue;
     const mal = cible ? harmOfOps(enemy, cible, spellOpsVisees(flow, 'target'), cat) : 0;
     const gain = cible ? gainSurSoi(spellOps(flow, 'caster'))
       : valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, lieu: input.lieu });
-    const v = gain + (cible && mal > 0 ? attackUtility(cible, { kind: 'spell', value: mal }) : 0);
+    const parLaZone = zone ? adversaires.filter((c) => zone.couverts.includes(c.id)).reduce((somme, c) =>
+      somme + attackUtility(c, { kind: 'spell', value: Math.max(1, zone.flow ? harmOfOps(enemy, c, spellOpsVisees(zone.flow, 'target'), cat) : 0) }), 0) : 0;
+    const v = gain + parLaZone + (cible && mal > 0 ? attackUtility(cible, { kind: 'spell', value: mal }) : 0);
     if (v > 0) candidates.push({ action: { kind: 'gesteOffert', gesteId, ...(cible ? { cibleId: cible.id } : {}) }, kind: 'gesteOffert', utility: v, targetId: (cible ?? enemy).id, coord: pos });
     else if (v === 0 && !cible && !cout) fauteDeMieux ??= { kind: 'gesteOffert', gesteId };
   }

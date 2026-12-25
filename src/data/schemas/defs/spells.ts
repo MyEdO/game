@@ -25,6 +25,7 @@ import {
   REGIMES_DES_EFFETS_DECLENCHES,
   conditionAuxKinds,
   conditionSurLaVue,
+  cibleObjetSchema,
 } from '../grammaire/mecanique';
 import { impactDiffereSchema, souffleDuSortSchema, voisinsDuProjectileSchema } from '../grammaire/projectile';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
@@ -37,7 +38,6 @@ import {
   spellRangeSchema,
   spellTargetSchema,
   surincantationSchema,
-  cibleObjetSchema,
 } from '../grammaire/sort';
 import { spellDurationSchema } from '../grammaire/valeurs';
 import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';

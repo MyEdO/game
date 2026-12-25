@@ -49,6 +49,8 @@ export interface BattleZone {
   id?: string;
   label: string;
   tiles: PartDeZone[];
+  /** Le gabarit que ses cases prennent où qu'on la pose, d'une zone posée au combat. LDB 47 l.28 */
+  forme?: FormeDeZdE;
   /** Ce qu'elle dure, comme un effet actif : permanente si elle est authorée dans la scène. LDB 47 l.15 */
   duration: Duration;
   blocksLoS?: boolean;

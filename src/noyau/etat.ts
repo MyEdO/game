@@ -57,6 +57,7 @@ import type {
   PendingTest,
   PendingAttack,
   PendingSiegeAim,
+  PendingZoneADeplacer,
   PendingCleave,
   PendingDualStrike,
   PendingShipManeuver,
@@ -730,17 +731,28 @@ export interface Compagnie {
   readonly routesFinies?: readonly { readonly route: string; readonly jour: number; readonly heures?: number }[];
 }
 
-/** Un héros détenu, ni engagé au groupe ni en réserve : la compagnie d'où il vient, le lieu et la geôle qui le gardent, la
- *  gravité du délit qui l'y a mené, la minute de son entrée, et ce qui l'en sort : son `terme` (minute de jeu) ou le paiement de son `amende` (sous de cuivre) ; sans l'un ni
- *  l'autre, rien ; `ensuite` : les peines qu'il purge après elle. Posé et retiré par `noyau/justiceFlow.ts`. DSLF 085 l.11 ; DSLF 090 ; MyEdO/game#7420 */
-export interface Detenu {
+/** Un héros retenu loin des siens, ni engagé au groupe ni en réserve : la compagnie d'où il vient, la minute où il l'a quittée, et le
+ *  `terme` (minute de jeu) qui le rend, s'il en a un. */
+interface HerosRetenu {
   readonly heros: Combatant;
   readonly compagnie: IdDeCompagnie;
+  readonly depuis: number;
+  readonly terme?: number;
+}
+
+/** Un héros hors du jeu, que rend la fin de l'effet qui l'en tient (`ActiveEffect.retireDuJeu`), au `terme` qu'elle a. Posé et retiré par
+ *  `noyau/retraitDuJeu.ts`. VDM 06 l.405 ; VDM 09 l.390 */
+export interface HorsDuMonde extends HerosRetenu {
+  readonly horsDuMonde: true;
+}
+
+/** Un héros détenu : le lieu et la geôle qui le gardent, la
+ *  gravité du délit qui l'y a mené, et ce qui l'en sort : son `terme` ou le paiement de son `amende` (sous de cuivre) ; sans l'un ni
+ *  l'autre, rien ; `ensuite` : les peines qu'il purge après elle. Posé et retiré par `noyau/justiceFlow.ts`. DSLF 085 l.11 ; DSLF 090 ; MyEdO/game#7420 */
+export interface Detenu extends HerosRetenu {
   readonly lieu: RefDeLieu;
   readonly geole: Geole;
   readonly gravite: Gravite;
-  readonly depuis: number;
-  readonly terme?: number;
   readonly amende?: number;
   readonly ensuite?: readonly Peine[];
 }
@@ -787,7 +799,7 @@ export interface EtatDeJeu {
    *  qu'une place, `party`, une réserve ou une geôle (`placeDuHeros`). MyEdO/game#5251 */
   compagnies: Compagnie[];
   /** Les héros détenus, hors du groupe et de toute réserve (`placeDuHeros`). MyEdO/game#7420 */
-  detenus: Detenu[];
+  detenus: (Detenu | HorsDuMonde)[];
   /** La compagnie dont le groupe engagé (`party`) fait partie, née avec l'état (`ID_DE_LA_COMPAGNIE_DU_GROUPE`) ; sa
    *  `position` est celle du groupe (`positionDuGroupe`). MyEdO/game#5251 ; MyEdO/game#5474 */
   compagnieDuGroupe: IdDeCompagnie;
@@ -1024,6 +1036,7 @@ export interface EtatDeJeu {
   /** Pilonnage INDIRECT en cours (« viser une case », AA 10 l.169-171) : pièce indirecte servie en attente du
    *  point d'impact (placeur de zone source 'siege'). Clic-case → `poserLePointDImpact`. */
   pendingSiegeAim: PendingSiegeAim | null;
+  pendingZoneADeplacer: PendingZoneADeplacer | null;
   pendingDefense: PendingDefense | null;
   /** « Je te renie ! » (LDB 17 l.67) : choix subir la mutation / la refuser (1 Résilience). */
   pendingRenounce: PendingRenounce | null;

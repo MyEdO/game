@@ -2470,15 +2470,18 @@ export function endommagerLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogu
   return 'usee';
 }
 
+/** Les Localisations où `damageLeatherArmour` use du cuir chez `c`. VDM 11 l.510 */
+export const cuirsAUser = (c: Combatant, cat: Catalogue): HitLocation[] => LOCALISATIONS_DE_COUP.filter((loc) => cuirAUser(c, cat, loc));
+
 /** Le cuir que la pourriture userait chez `c` : la première pièce de cuir portée qui protège encore une Localisation,
- *  sinon la Localisation de son armure de Trait en cuir ; `undefined` sans cuir à user. LDB 47 l.238 */
-export function cuirAUser(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { loc: HitLocation; piece?: ItemInstance } | undefined {
+ *  sinon la Localisation de son armure de Trait en cuir, à la seule `lieu` si elle est dite ; `undefined` sans cuir à user. LDB 47 l.238 ; VDM 11 l.510 */
+export function cuirAUser(c: Combatant, cat: Catalogue = catalogueDuProcessus(), lieu?: HitLocation): { loc: HitLocation; piece?: ItemInstance } | undefined {
   for (const piece of c.items ?? []) {
     if (!piece.equipped || piece.kind !== 'armor' || matiereDuGroupe(piece.subType, cat) !== 'leather') continue;
-    const loc = (piece.locs ?? []).find((l) => armureUtilisableA(piece, l, cat) && paNette(piece, l, cat) > 0);
+    const loc = (piece.locs ?? []).find((l) => (lieu === undefined || l === lieu) && armureUtilisableA(piece, l, cat) && paNette(piece, l, cat) > 0);
     if (loc) return { loc, piece };
   }
-  const loc = LOCALISATIONS_DE_COUP.find((l) => { const s = sourceDuTraitA(c, l, cat); return s?.matiere === 'leather' && s.pa > 0; });
+  const loc = LOCALISATIONS_DE_COUP.find((l) => { if (lieu !== undefined && l !== lieu) return false; const s = sourceDuTraitA(c, l, cat); return s?.matiere === 'leather' && s.pa > 0; });
   return loc ? { loc } : undefined;
 }
 
@@ -2532,9 +2535,24 @@ export function detruireLObjetVise(c: Combatant, uid: string, cat: Catalogue = c
   return faitDObjet(c, objet, 'brisee');
 }
 
-/** LDB 47 l.238 */
-export function damageLeatherArmour(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
-  const cuir = cuirAUser(c, cat);
+/** Les uids de tous les objets de `c` que retient `vise`, hors l'armure portée. VDM 11 l.510 */
+export const objetsDissous = (c: Combatant, vise: FiltreDObjet, cat: Catalogue): string[] =>
+  objetsVisables(c, vise, cat).flatMap((o) => (o.lieu === 'surLui' ? [] : [o.uid]));
+
+/** Vide les contenants `uids` de `c` de ce qui n'est pas détruit : il tombe (`tombe`), quitte `c` et se rend, ou reste à `c`, en vrac.
+ *  VDM 11 l.510 */
+export function viderLesContenants(c: Combatant, uids: readonly string[], tombe: boolean, cat: Catalogue): ItemInstance[] {
+  const contenu = (c.items ?? []).filter((it) => it.inside !== undefined && uids.includes(it.inside) && !uids.includes(it.uid));
+  for (const it of contenu) it.inside = undefined;
+  if (!tombe || !contenu.length) return [];
+  c.items = c.items!.filter((it) => !contenu.includes(it));
+  recomputeLoadout(c, cat);
+  return contenu;
+}
+
+/** LDB 47 l.238 ; à la seule `lieu` si elle est dite : VDM 11 l.510 */
+export function damageLeatherArmour(c: Combatant, cat: Catalogue = catalogueDuProcessus(), lieu?: HitLocation): FaitDObjet | null {
+  const cuir = cuirAUser(c, cat, lieu);
   if (!cuir) return null;
   const { piece, loc } = cuir;
   if (!piece) {

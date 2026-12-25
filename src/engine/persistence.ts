@@ -138,7 +138,7 @@ export const REPORT_DE_COMBATTANT = {
   corpsConsacre: PERSISTE, // LDB 42 l.110 ; CRB 067 l.93
   outOfRencontre: rencontre(REGLE), // LDB 17 l.31
   exitReason: rencontre(REGLE), // LDB 17 l.31
-  summon: rencontre('invocation liée à la rencontre (`summonFlow`)'),
+  summon: PERSISTE, // LDB 46 l.93, l.160
   shotsThisTurn: rencontre(TOUR),
   modeDeTouche: rencontre(REGLE), // LDB 62 l.272-274 ; CRB 021 l.63
   passifsProjetes: rencontre(REGLE), // LDB 85 l.262

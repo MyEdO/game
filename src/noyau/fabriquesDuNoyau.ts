@@ -568,6 +568,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'dispersion'
   | 'disponibilite'
   | 'dissipation'
+  | 'dissoudre'
   | 'distance'
   | 'distinctes'
   | 'distraire'

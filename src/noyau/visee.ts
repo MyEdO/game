@@ -4,11 +4,12 @@
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ESQUIVE } from '../engine/combat';
-import { peutPrendrePourCible } from '../engine/conditions';
+import { isOutOfAction, peutPrendrePourCible } from '../engine/conditions';
 import type { GesteOffertPorte } from '../engine/gesteOffert';
 import type { JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
+import { inBattleId } from './monde/combatants';
 import { sourcesEnVue } from './monde/porteurs';
 import type { Scene } from './monde/scene';
 
@@ -43,7 +44,9 @@ export function ciblesDeLaVisee(battle: BattleState, scene: Scene | null, tireur
 export const adversairesEnVue = (battle: BattleState, scene: Scene, c: Combatant, cat: Catalogue): Combatant[] =>
   [...sourcesEnVue(battle, scene, c, (e) => peutPrendrePourCible(c, e, cat), cat)];
 
-/** Les cibles entre lesquelles `porteur` choisit pour le geste `offert` : les adversaires en vue quand il en vise un, aucune hors
- *  combat ; lui seul (`undefined`) sinon. VDM 10 l.398 */
+/** Les cibles entre lesquelles `porteur` choisit pour le geste `offert` : celles du Sort qui l'offre encore en action
+ *  quand il les vise (`cibles`), les adversaires en vue quand il en vise un, aucune hors combat ; lui seul (`undefined`) sinon.
+ *  VDM 10 l.398 ; LDB 49 l.43 */
 export const ciblesDuGesteOffert = (battle: BattleState | null, scene: Scene | null, porteur: Combatant, offert: GesteOffertPorte, cat: Catalogue): readonly (Combatant | undefined)[] =>
-  !offert.effet.gesteOffert.viseUnAdversaire ? [undefined] : battle && scene ? adversairesEnVue(battle, scene, porteur, cat) : [];
+  offert.effet.gesteOffert.cibles ? offert.effet.gesteOffert.cibles.flatMap((id) => { const c = inBattleId(battle, id); return c && !isOutOfAction(c, cat) ? [c] : []; })
+    : !offert.effet.gesteOffert.viseUnAdversaire ? [undefined] : battle && scene ? adversairesEnVue(battle, scene, porteur, cat) : [];

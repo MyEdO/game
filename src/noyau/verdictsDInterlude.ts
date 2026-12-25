@@ -11,6 +11,7 @@ import {
   herosDeLInterlude,
   type EtatDesParticipants,
   compagnieDeLaPlace,
+  detentionDe,
 } from './compagnies';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import {
@@ -333,7 +334,7 @@ const nomDuHeros = (s: EtatDInterlude, heroId: string): NomDeDonnee => nomOuAbse
  *  Activité des seuls détenus, à un héros libre, ou à un détenu d'un délit plus grave qu'elle n'en admet. DSLF 092 l.9 ;
  *  DSLF 094 l.5 ; DSLF 095 l.5 */
 export function refusDeLaGeole(s: EtatDesParticipants, heroId: string, def?: Pick<ActivityDef, 'label' | 'enGeole' | 'refus'>): RaisonDuRefus | null {
-  const detenu = s.detenus.find((d) => d.heros.id === heroId);
+  const detenu = detentionDe(s, heroId);
   if (!detenu) return def?.enGeole?.seulement ? { motif: 'reserveeAuxDetenus', activite: dataLabel(def.label) } : null;
   if (!def?.enGeole) return { motif: 'fermeAuxDetenus', qui: nomDe(detenu.heros) };
   const { graviteMax } = def.enGeole;
@@ -782,7 +783,7 @@ export function modificateursDeLActivite(s: EtatDInterlude, heroId: string, acti
  *  prison lui oppose à la gravité de son délit (`ActivityDef.evasion`), en tant de Rounds ; aux cellules d'un poste, le Test
  *  de l'Activité, une fois. `undefined` : l'Activité n'est pas une évasion, ou nul ne le garde. DSLF 095 l.7-15 */
 export function tarifDeLEvasion(s: Pick<Jeu, 'detenus'>, heroId: string, def: ActivityDef): { difficulty?: Difficulty; drCible: number; tentativesMax: number } | undefined {
-  const detenu = s.detenus.find((d) => d.heros.id === heroId);
+  const detenu = detentionDe(s, heroId);
   if (!def.evasion || !detenu) return undefined;
   if (detenu.geole === 'poste') return { drCible: 0, tentativesMax: 1 };
   const { difficultes, cibles, tentativesMax } = def.evasion;
@@ -792,7 +793,7 @@ export function tarifDeLEvasion(s: Pick<Jeu, 'detenus'>, heroId: string, def: Ac
 /** Ceux qui peuvent jeter ou soutenir l'évasion `def` du détenu `heroId`, chacun une Activité à y donner : lui, et ceux du
  *  groupe engagé debout au lieu de sa geôle. DSLF 095 l.5 */
 export function evadeursPossibles(s: EtatDInterlude, heroId: string, def: ActivityDef): Combatant[] {
-  const detenu = s.detenus.find((d) => d.heros.id === heroId);
+  const detenu = detentionDe(s, heroId);
   const surPlace = detenu && positionDuGroupe(s)?.lieu === detenu.lieu.lieu ? s.party.filter((h) => !h.dead && s.interlude?.perHero[h.id]) : [];
   return [...(detenu ? [detenu.heros] : []), ...surPlace].filter((h) => refusDActivite(s, h.id, def.id, coutDeLActivite(s, h.id, def)) === null);
 }
@@ -2247,7 +2248,7 @@ export function ouvertureDe(def: ActivityDef): OuvertureDActivite {
 /** Refus de payer l'amende du détenu `h` : il n'en doit aucune, ou les bourses de ses payeurs (`payeursDeLAmende`) ne la
  *  couvrent pas. DSLF 090 l.9, l.29 */
 function refusDeLAmende(s: EtatDInterlude, h: Combatant): RaisonDuRefus | null {
-  const detenu = s.detenus.find((d) => d.heros.id === h.id);
+  const detenu = detentionDe(s, h.id);
   return detenu?.amende === undefined ? { motif: 'sansAmende', qui: nomDe(h) } : refusDuMontant(s, fromBrass(detenu.amende), payeursDeLAmende(s, detenu));
 }
 

@@ -6,7 +6,7 @@
 import type { Combatant } from '../engine/types';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import type { Possession } from '../engine/possession';
-import type { Compagnie, Jeu, MembreDeLaReserve, Objective, PorteurDObjectif } from './etat';
+import type { Compagnie, Detenu, Jeu, MembreDeLaReserve, Objective, PorteurDObjectif } from './etat';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -147,7 +147,7 @@ export const membresARefaire = (s: EtatDesCompagnies & { readonly catalogue?: Ca
 export function videeParLaMort(s: EtatDesCompagnies & Pick<Jeu, 'detenus'>, id: IdDeCompagnie): boolean {
   const membres = effectifDeLaCompagnie(s, id);
   return membres.length > 0 && membres.every((h) => h.dead)
-    && !s.detenus.some((d) => d.compagnie === id && !d.heros.dead && (d.terme !== undefined || d.amende !== undefined));
+    && !s.detenus.some((d) => d.compagnie === id && !d.heros.dead && rendraSonHeros(d));
 }
 
 /** MyEdO/game#5302 */
@@ -187,12 +187,16 @@ export const equipesDe = (s: Pick<Jeu, 'compagnies'>, ref: RefDeLieu): Compagnie
 export const enEquipe = (s: Pick<Jeu, 'compagnies'>, ref: RefDeLieu, poste: string): number =>
   equipesDe(s, ref).filter((c) => c.pilotage?.equipe?.poste === poste).reduce((n, c) => n + c.reserve.filter((m) => !m.heros.dead).length, 0);
 
+/** Le retenu `d` sera-t-il rendu aux siens : hors du jeu, ou en geôle sous un terme ou une amende ? DSLF 090 */
+const rendraSonHeros = (d: Jeu['detenus'][number]): boolean => !estDetention(d) || d.terme !== undefined || d.amende !== undefined;
+
 /** Le nombre d'hommes du poste `poste` du repaire `ref` qu'une geôle rendra à leur équipe : un terme ou une amende les en
  *  sort (`Detenu`). PUR. DSLF 090 */
 export const enGeole = (s: Pick<Jeu, 'compagnies' | 'detenus'>, ref: RefDeLieu, poste: string): number =>
-  s.detenus.filter(({ heros, compagnie, terme, amende }) => {
+  s.detenus.filter((d) => {
+    const { heros, compagnie } = d;
     const equipe = compagnieParId(s, compagnie)?.pilotage?.equipe;
-    return equipe?.poste === poste && cleDuNoeud(equipe) === cleDuNoeud(ref) && !heros.dead && (terme !== undefined || amende !== undefined);
+    return equipe?.poste === poste && cleDuNoeud(equipe) === cleDuNoeud(ref) && !heros.dead && rendraSonHeros(d);
   }).length;
 
 /** Les compagnies de `compagnies`, la réserve de `id` passée par `changer`. */
@@ -263,15 +267,24 @@ export const membresDeLaCompagnieDuGroupe = (s: EtatDesCompagnies): Combatant[] 
 /** Ce que lit un interlude de ses participants. */
 export type EtatDesParticipants = Pick<Jeu, 'party' | 'detenus' | 'compagnieDuGroupe'>;
 
-/** Les détenus de la compagnie du groupe, ceux qu'elle a détachés compris (`gages.detacheDe`). */
-export const detenusDuGroupe = (s: Pick<Jeu, 'detenus' | 'compagnieDuGroupe'>): Jeu['detenus'] =>
+/** Le retenu `d` l'est-il en geôle ? DSLF 090 */
+export const estDetention = (d: Jeu['detenus'][number]): d is Detenu => 'geole' in d;
+
+/** La détention du héros `heroId`, `undefined` s'il n'est pas en geôle. */
+export const detentionDe = (s: Pick<Jeu, 'detenus'>, heroId: string): Detenu | undefined => s.detenus.filter(estDetention).find((d) => d.heros.id === heroId);
+
+/** Les détenus de la compagnie du groupe (`retenusDuGroupe`). */
+export const detenusDuGroupe = (s: Pick<Jeu, 'detenus' | 'compagnieDuGroupe'>): Detenu[] => retenusDuGroupe(s).filter(estDetention);
+
+/** Les retenus, en geôle ou hors du jeu, de la compagnie du groupe, ceux qu'elle a détachés compris (`gages.detacheDe`). */
+export const retenusDuGroupe = (s: Pick<Jeu, 'detenus' | 'compagnieDuGroupe'>): Jeu['detenus'] =>
   s.detenus.filter(({ heros, compagnie }) => compagnie === s.compagnieDuGroupe || heros.gages?.detacheDe === s.compagnieDuGroupe);
 
 /** Les héros de l'interlude du groupe : le groupe engagé, puis les détenus de sa compagnie. DSLF 093 l.5 ; DSLF 094 l.5 */
 export const herosDeLInterlude = (s: EtatDesParticipants): Combatant[] => [...s.party, ...detenusDuGroupe(s).map((d) => d.heros)];
 
 /** Le héros `heroId` est-il détenu ? */
-export const estDetenu = (s: Pick<Jeu, 'detenus'>, heroId: string): boolean => s.detenus.some((d) => d.heros.id === heroId);
+export const estDetenu = (s: Pick<Jeu, 'detenus'>, heroId: string): boolean => detentionDe(s, heroId) !== undefined;
 
 /** Ce que désigne `IdDeMembre`, l'argument des verbes hors scène : les membres de la compagnie du groupe, puis ses
  *  détenus. */
@@ -292,8 +305,8 @@ export type EtatDesCompagniesEtPlaces = EtatDesCompagnies & EtatDesPlaces;
  *  `IdDeHerosPlace`. MyEdO/game#5251 ; MyEdO/game#7420 */
 export const herosPlaces = (s: EtatDesPlaces): Combatant[] => [...s.party, ...s.compagnies.flatMap(herosDeLaReserve), ...s.detenus.map((d) => d.heros)];
 
-/** La place d'un héros : engagé au groupe, dans la réserve d'une compagnie, ou détenu (`compagnie` : celle d'où il vient). */
-export type PlaceDuHeros = { heros: Combatant } & ({ ou: 'groupe' } | { ou: 'reserve' | 'geole'; compagnie: IdDeCompagnie });
+/** La place d'un héros : engagé au groupe, dans la réserve d'une compagnie, en geôle ou hors du jeu (`compagnie` : celle d'où il vient). */
+export type PlaceDuHeros = { heros: Combatant } & ({ ou: 'groupe' } | { ou: 'reserve' | 'geole' | 'horsDuMonde'; compagnie: IdDeCompagnie });
 
 /** La place du héros `id` dans `s`, l'accès unique d'un verbe hors scène à son héros ; `undefined` s'il n'en a pas. */
 export function placeDuHeros(s: EtatDesPlaces, id: string): PlaceDuHeros | undefined {
@@ -302,7 +315,7 @@ export function placeDuHeros(s: EtatDesPlaces, id: string): PlaceDuHeros | undef
   const reserve = reserveDuHeros(s, id);
   if (reserve) return { ou: 'reserve', compagnie: reserve.compagnie, heros: reserve.membre.heros };
   const detenu = s.detenus.find((d) => d.heros.id === id);
-  return detenu && { ou: 'geole', compagnie: detenu.compagnie, heros: detenu.heros };
+  return detenu && { ou: estDetention(detenu) ? 'geole' : 'horsDuMonde', compagnie: detenu.compagnie, heros: detenu.heros };
 }
 
 /** Les Hommes de main du héros `patron` : les héros placés (`herosPlaces`) dont il est le patron.
