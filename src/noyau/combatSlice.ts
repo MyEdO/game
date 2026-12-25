@@ -3037,7 +3037,9 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const attaquant = pa && inBattleId(battle, pa.attackerId);
         const cible = pa && inBattleId(battle, pa.targetId);
         if (!battle || !pa?.result?.attackerDetail || !attaquant || !cible || !localisationAuPalierOuverte(pa, victimeDuCoup(battle, cible, pa))) return;
-        const declaree = { ...pa, localisationAuPalier: lieu };
+        // Le Critique qui porte à la Localisation du coup la suit. AA 12 l.13 ; DPG 34 l.437
+        const suitLeCoup = !!pa.weapon?.critiqueChoisi && pa.result.critLocation === pa.result.location;
+        const declaree = { ...pa, localisationAuPalier: lieu, ...(suitLeCoup ? { result: { ...pa.result, critLocation: undefined } } : {}) };
         set({ pendingAttack: { ...declaree, result: rederiveAttack(objetDuNarratif(s.campaignNarratif, cat), s, attaquant, cible, declaree, hydrateAttackTR(pa.result.attackerDetail, cat), cat) } });
       },
       localisationDuCritique: (loc) => {

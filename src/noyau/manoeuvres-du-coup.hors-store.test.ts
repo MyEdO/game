@@ -11,6 +11,7 @@ import { creatureAttacks } from '../engine/creatureAttacks';
 import { elanFixe } from '../engine/elan.testkit';
 import { decayEngagement } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { hydratePoste, recomputeLoadout } from '../engine/items';
 import { applyOps } from '../engine/ops';
 import { acquisSuspendus } from '../engine/suspension';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
@@ -101,6 +102,20 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (
     banc.getState().jetRegler('attaque', 'localisationAuPalier', autre);
     const apres = banc.getState().pendingAttack!.result!;
     expect([apres.location, apres.attackerDetail!.sl, apres.attackerDetail!.target]).toEqual([autre, 1, res.attackerDetail!.target]);
+  });
+
+  it.each([null, 'corps'] as const)('un dé imposé par une rune : le Critique suit la Localisation choisie au palier, visée %s avant le jet (DPG 34 l.437)', (visee) => {
+    const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h'] }, 'poste', cat(coeur));
+    const banc = face(coeur, FANMARIS, 6, { ...VISE, mannedPoste: { ...poste, item: { ...poste.item, qualities: [...poste.item.qualities, { id: 'rune-maitresse-d-embrochement' }] } } }, { important: true });
+    recomputeLoadout(lui(banc, 'h'));
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', weaponUid: 'poste', location: visee, result: null }, 'Attaque', 'action/attaquer');
+    banc.getState().jetRegler('attaque', 'imposerLeDe', true);
+    declarer(banc);
+    const res = lancer(banc, 97);
+    expect(res).toMatchObject({ attackerRoll: 1, critical: true, critLocation: res.location });
+    expect(res.location).not.toBe('tete');
+    banc.getState().jetRegler('attaque', 'localisationAuPalier', 'tete');
+    expect(banc.getState().pendingAttack!.result).toMatchObject({ location: 'tete', critLocation: 'tete' });
   });
 
   it('un Coup Critique d’office à +4 DR, pas à +3', () => {
