@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs'
 import { sectionsDeLAtlas } from './fiches.mjs'
+import { CHARTE } from './charte.mjs'
 import { listesDuCatalogue } from './catalogue.mjs'
 import { compendiumParEdition } from './compendium.mjs'
 import { lecteurDesDonnees } from './donnees.mjs'
@@ -18,12 +19,7 @@ import SOMMAIRE from './sommaire.json' with { type: 'json' }
 
 const DOSSIER = process.argv[2] ?? 'dist/guide-des-regles'
 const CIBLE = `${DOSSIER}/index.html`
-const POLICES = ['400-normal', '400-italic', '500-normal', '700-normal', '800-normal'].map((nom) => {
-  const [graisse, style] = nom.split('-')
-  const police = readFileSync(new URL(`../../../hotes/kit/polices/alegreya-sans-latin-${nom}.woff2`, import.meta.url), 'base64')
-  return `@font-face{font-family:"Alegreya Sans";font-weight:${graisse};font-style:${style};font-display:swap;src:url(data:font/woff2;base64,${police}) format("woff2")}`
-}).join('\n')
-const SQUELETTE = readFileSync(new URL('./page.html', import.meta.url), 'utf8').replace('/* __POLICES__ */', POLICES)
+const SQUELETTE = readFileSync(new URL('./page.html', import.meta.url), 'utf8').replace('/* __CHARTE__ */', () => CHARTE)
 
 const compendium = avecLesProfils(await compendiumParEdition(), LECTEUR_DU_DISQUE)
 const chapitres = chapitresDe(sectionsDeLAtlas(), SOMMAIRE, LECTEUR_DU_DISQUE, lecteurDesDonnees(compendium))
