@@ -7,8 +7,8 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 const table = catalogueDuBanc()['tableau-capricieux.json']!;
 const cat = catalogueDeTest({ 'tableau-capricieux.json': table });
 
-/** Son application au DR du Test résolu est mesurée par `noyau/capricieux-flow.hors-store.test.ts`. MSRC 15 l.151-159 */
-describe('drDuCapricieux — la table Capricieux (MSRC 15 l.151-159)', () => {
+/** Son application au DR du Test résolu est mesurée par `noyau/capricieux-flow.hors-store.test.ts`. MSRC 15 l.162-170 */
+describe('drDuCapricieux — la table Capricieux (MSRC 15 l.162-170)', () => {
   it.each([
     [1, -2], [2, -1], [3, -1], [4, 0], [7, 0], [8, 1], [9, 1], [10, 2],
   ])('face %i → DR %i', (face, dr) => {

@@ -10,8 +10,10 @@
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { z } from 'zod';
+import { nommerChamps } from '../../data/schemas/grammaire/meta';
 import { gatingDeStatutSchema } from '../../data/schemas/grammaire/valeurs';
-import { inferFields, unionDuNoeud } from './editFields';
+import { inferFields, unionDuNoeud, varianteCourante } from './editFields';
 
 const CAT = catalogueDeTest({});
 
@@ -48,4 +50,13 @@ describe('inferFields — un champ-tableau se classe sur l’UNION de ses élém
 
 it('`gating.cannotDefend` s’édite sous ses deux formes nommées : toute défense, ou celles de certaines Compétences (LDB 16 l.125)', () => {
   expect(unionDuNoeud(gatingDeStatutSchema.shape.cannotDefend, CAT)?.variantes.map((v) => v.libelle)).toEqual(['toute défense', 'défense par ces Compétences']);
+});
+
+it('une saisie inachevée garde la variante de ses clés, et n’en a aucune quand plusieurs les déclarent', () => {
+  const u = unionDuNoeud(z.union([
+    nommerChamps(z.strictObject({ de: z.number(), note: z.string().optional() }), { de: { label: 'dé' }, note: { label: 'note' } }),
+    nommerChamps(z.strictObject({ cible: z.number(), note: z.string().optional(), lieu: z.string().optional() }), { cible: { label: 'cible' }, note: { label: 'note' }, lieu: { label: 'lieu' } }),
+  ]), CAT)!;
+  expect(varianteCourante(u, { lieu: 'ici' })?.cle).toBe(varianteCourante(u, { cible: 2 })!.cle);
+  expect([{ note: 'x' }, {}].map((v) => varianteCourante(u, v))).toEqual([undefined, undefined]);
 });

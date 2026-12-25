@@ -1,6 +1,6 @@
 /**
  * Un effet qui dépend de la cause se joue si et seulement si cette cause est ce Sort, lancé par ce lanceur.
- * EDOC 13 l.443, l.457, l.469, l.562 ; VDM 10 l.518 ; VDM 15 l.315 ; LDB 46 l.101 ; LDB 48 l.286 ; #6249, #7548
+ * EDOC 13 l.443, l.457, l.469, l.562 ; VDM 10 l.518 ; VDM 15 l.321 ; LDB 46 l.101 ; LDB 48 l.286 ; #6249, #7548
  */
 import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../hote/catalogue';
@@ -279,7 +279,7 @@ describe('Ce que le lancer laisse', () => {
     const [mur] = banc.getState().battle!.zones!;
     for (const _ of [1, 2]) {
       const avant = vivant(banc, 'voisin').wounds.current;
-      applyZoneCrossings(banc.getState, banc.setState, vivant(banc, 'voisin'), mur.tiles);
+      applyZoneCrossings(banc.getState, banc.setState, vivant(banc, 'voisin'), vivant(banc, 'voisin').pos!, mur.tiles);
       expect(avant - vivant(banc, 'voisin').wounds.current).toBe(10 - BE - PA_DU_BRAS);
     }
   });

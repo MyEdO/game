@@ -131,14 +131,14 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       expect([peurs(E[0]), peurs(E[1]), elanDe(vif(H))]).toEqual([[[H.id, 1 + Math.max(0, net - 1)]], [], 0]);
     });
 
-    /** L'attaque de `E` sur `H`, que `H` défend par sa Compétence sociale au résultat `d100`. */
-    function defendre(E: Combatant, H: Combatant, d100: number): void {
+    /** L'attaque de `E` sur `H`, que `H` défend par sa Compétence sociale `competence` au résultat `d100`. */
+    function defendre(E: Combatant, H: Combatant, d100: number, competence: string): void {
       banc.setState({ pendingDefense: {
         attackerId: E.id, defenderId: H.id, weapon: vif(E).weapons[0], location: null, defenseEnv: { parade: [], esquive: [] },
         atk: { roll: 35, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
         mode: 'parade', def: null, result: null, suite: { mode: 'machine', coup: {} },
       } as never });
-      banc.getState().jetRegler('defense', 'reaction', 'social');
+      banc.getState().jetRegler('defense', 'reaction', `social:${competence}`);
       imposerLesD100(d100);
       banc.getState().jetLancer('defense');
       banc.getState().jetValider('defense');
@@ -151,9 +151,9 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       effrayerPar(E1, H, 'intimider', 1);
       effrayerPar(E2, H, 'intimider', 1);
       effrayer(E3, H);
-      defendre(E1, H, 1);
+      defendre(E1, H, 1, 'intimidation');
       expect([E1, E2, E3].map(peurs), 'la défense gagnée : tout reste').toEqual([[[H.id, 1]], [[H.id, 1]], [[H.id, 2]]]);
-      defendre(E1, H, 99);
+      defendre(E1, H, 99, 'intimidation');
       expect([E1, E2, E3].map(peurs)).toEqual([[], [], [[H.id, 2]]]);
     });
 
@@ -161,7 +161,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
       vif(H).skills = [...vif(H).skills, { id: 'dressage', spec: 'chien', characteristic: 'intelligence', advances: 6 }];
       effrayerPar(E, H, 'dresser');
-      defendre(E, H, 99);
+      defendre(E, H, 99, 'dressage');
       expect(causes(E)).toEqual([[H.id, 'dresser', undefined]]);
     });
 

@@ -5,6 +5,7 @@
  * Tests au boire (LDB 71 ; LDB 72 ; CRB 031 l.87-98), résolus CADENCE-AWARE par le runner state (`noyau/consumableFlow.runConsumable`) — jamais un jet
  * silencieux de héros. Ce module ne porte que le PUR : prédicat, durée, bake.
  */
+import { groupMatch, groupesDe } from './groups';
 import type { RaisonDuRefus } from './journal';
 import { Combatant, ItemInstance, type EffectSource } from './types';
 import {
@@ -34,8 +35,8 @@ import {
   objetAgissant,
   passifsDeFicheDesObjets,
 } from './passifsDObjet';
-import type { PorteurDObjets } from './pieceDArmure';
-import { magieDeFicheEndormie, raisonDuSommeil } from './qualities/dispatch';
+import { qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
+import { magieDeFicheEndormie, raisonDuSommeil, resolveQualities, type QualityCarrier, type ResolvedQuality } from './qualities/dispatch';
 
 /** Durée d'HORLOGE des effets durables d'un consommable (LDB 71/72 « Durée : … ») — UNE durée par objet
  *  (une drogue a UNE durée, pas une par op). Liée à la prise (`dureeDeLUsage`), avec dés
@@ -100,7 +101,7 @@ export type UsageVise = PreparationId | TrappingData['id'];
 /** La préparation que désigne `vise`, `undefined` d'un objet dont une pièce tient lieu. */
 export const preparationVisee = (vise: UsageVise | undefined): PreparationId | undefined => preparationSchema.options.find((p) => p === vise);
 
-type ObjetAUsage = Pick<ItemInstance, 'trappingId' | 'spec' | 'recolte'> & Partial<Pick<ItemInstance, 'qualities'>>;
+type ObjetAUsage = Pick<ItemInstance, 'trappingId' | 'spec' | 'recolte'> & Partial<QualityCarrier>;
 
 /** Les usages de la pièce récoltée `item`, telle quelle : un par objet fait d'elle (`fabrication.composant`) dont une forme
  *  sans Métier (`regles.json`, `preparations`) se tire d'un composant dans son état, dans l'ordre du catalogue. ZI 13 l.459-462 */
@@ -125,9 +126,30 @@ export function usageBrutDe(item: ObjetAUsage, cat: Catalogue, vise?: UsageVise)
   return vise === undefined ? bruts[0] : bruts.find((b) => b.produit === vise);
 }
 
+/** L'usage que donne une Qualité (`qualiteDUsage`) : ses effets `onObjetUtilise` le jouent (`utiliserLObjetPorte`). */
+export const USAGE_D_UNE_QUALITE: Flow = { kind: 'sequence', etapes: [] };
+
+/** Le pouvoir de la Qualité `id` sur l'exemplaire, ses usages multipliés par ses exemplaires. DPG 34 l.219, l.383 ; LSS 09 l.59 */
+function pouvoirDeLaQualite(id: string, qualites: readonly ResolvedQuality[]): PouvoirRechargeable | null {
+  const exemplaires = qualites.filter((q) => q.id === id);
+  const recharge = exemplaires[0]?.data?.recharge;
+  return recharge ? { src: { kind: 'qualite', id }, recharge: { ...recharge, usages: (recharge.usages ?? 1) * exemplaires.length } } : null;
+}
+
+/** Le pouvoir que donne à l'usage de `item` une de ses Qualités à `recharge`, par ses effets `onObjetUtilise` ; `null` quand sa
+ *  fiche porte l'usage. LSS 09 l.59 */
+function qualiteDUsage(item: ObjetAUsage, resolveTrapping: TrappingResolver, cat: Catalogue): PouvoirRechargeable | null {
+  if (!item.qualities || ficheDObjetPorte(item, resolveTrapping)?.consumable) return null;
+  const qualites = resolveQualities({ ...item, qualities: item.qualities }, cat);
+  const qualite = qualites.find(({ data }) => data?.recharge && data.effects?.some((e) => e.trigger === 'onObjetUtilise'));
+  return qualite ? pouvoirDeLaQualite(qualite.id, qualites) : null;
+}
+
 /** L'usage `vise` de l'objet `item`, celui par défaut sans lui, et ce qui le désigne : une préparation de sa fiche (`usageDe`),
- *  ou l'objet dont la pièce récoltée tient lieu (`usageBrutDe`) ; `undefined` s'il ne l'offre pas. MSRC 04 l.77-93 ; ZI 13 l.459-462 */
+ *  l'objet dont la pièce récoltée tient lieu (`usageBrutDe`), ou l'usage d'une de ses Qualités (`qualiteDUsage`) ; `undefined` s'il
+ *  ne l'offre pas. MSRC 04 l.77-93 ; ZI 13 l.459-462 ; LSS 09 l.59 */
 export function usageDeLObjet(item: ObjetAUsage, resolveTrapping: TrappingResolver, cat: Catalogue, vise?: UsageVise): { usage: UsageDeConsommable; vise?: UsageVise } | undefined {
+  if (qualiteDUsage(item, resolveTrapping, cat)) return vise === undefined ? { usage: { consumable: USAGE_D_UNE_QUALITE } } : undefined;
   if (usagesBrutsDe(item, cat).length) {
     const brut = usageBrutDe(item, cat, vise);
     return brut && { usage: brut.usage, vise: brut.produit };
@@ -233,7 +255,8 @@ export function flowDUsage(
   item: ObjetAUsage, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), vise?: UsageVise,
 ): Flow | undefined {
   const flow = usageDeLObjet(item, resolveTrapping, cat, vise)?.usage.consumable;
-  if (!flow || (flow.kind === 'sequence' && flow.etapes.length === 0)) return undefined;
+  if (!flow || (flow !== USAGE_D_UNE_QUALITE && flow.kind === 'sequence' && flow.etapes.length === 0)) return undefined;
+  if (flow === USAGE_D_UNE_QUALITE) return flow;
   return avecLesParticularites(
     avecLArgument(flow, argumentDeLObjet(item, usagesBrutsDe(item, cat).length ? undefined : ficheDObjetPorte(item, resolveTrapping), cat)), item.qualities, cat,
   );
@@ -283,41 +306,66 @@ export function attendUnPoison(item: Pick<ItemInstance, 'trappingId' | 'spec'>, 
   return item.spec === undefined && ficheDObjetPorte(item, resolveTrapping)?.specsSource === 'poisons';
 }
 
-/** L'usage de l'objet le consomme-t-il ? Un objet `reutilisable` ou à `recharge` reste à son porteur. LDB 67 l.13 ; MSR 08 l.70 ;
+/** L'usage de l'objet le consomme-t-il ? Un objet `reutilisable` ou au pouvoir rechargeable (`pouvoirDeLObjet`) reste à son porteur. LDB 67 l.13 ; MSR 08 l.70 ;
  *  ADE II 04 l.465 */
-export function usageConsommeLObjet(item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean {
-  const fiche = ficheDObjetPorte(item, resolveTrapping);
-  return !fiche?.reutilisable && !fiche?.recharge;
+export function usageConsommeLObjet(item: ObjetAUsage, resolveTrapping: TrappingResolver, cat: Catalogue): boolean {
+  return !ficheDObjetPorte(item, resolveTrapping)?.reutilisable && !pouvoirDeLObjet(item, resolveTrapping, cat);
 }
 
-/** Le pouvoir que l'usage de l'objet dépense, `null` sans `recharge`. ADE II 04 l.465-468 */
-export function pouvoirDeLObjet(item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): PouvoirRechargeable | null {
+/** Le pouvoir que l'usage de l'objet dépense, celui de sa fiche ou d'une de ses Qualités (`qualiteDUsage`), `null` sans
+ *  `recharge`. ADE II 04 l.465-468 ; LSS 09 l.59 */
+export function pouvoirDeLObjet(item: ObjetAUsage, resolveTrapping: TrappingResolver, cat: Catalogue): PouvoirRechargeable | null {
   const fiche = ficheDObjetPorte(item, resolveTrapping);
-  return fiche?.recharge ? { src: { kind: 'objet', id: fiche.id }, recharge: fiche.recharge } : null;
+  return fiche?.recharge ? { src: { kind: 'objet', id: fiche.id }, recharge: fiche.recharge } : qualiteDUsage(item, resolveTrapping, cat);
 }
 
 /** Refus d'user de `item` par `c` à l'heure `maintenant` : l'objet qui se porte ne l'est pas (ADE II 04 l.467), celui qui exige la
- *  main principale n'y est pas (ADE II 04 l.442), son pouvoir se recharge (`rechargeA`, ADE II 04 l.465-468), ou sa magie
+ *  main principale n'y est pas (ADE II 04 l.442), son pouvoir est réservé à d'autres (DPG 34 l.431), son pouvoir se recharge (`rechargeA`, ADE II 04 l.465-468), ou sa magie
  *  dort (`magieDeFicheEndormie`, ADE II 04 l.159-172). */
 export function refusDUsage(c: Combatant, item: ItemInstance, maintenant: number, resoudre: TrappingResolver, cat: Catalogue): RaisonDuRefus | null {
   const objet = dataLabel(item.label);
   if (isWearable(item, cat) && !item.equipped) return { motif: 'objetNonPorte', qui: nomDe(c), objet };
   if (item.enMainPrincipale && !objetAgissant(c, item)) return { motif: 'objetHorsDeLaMainPrincipale', qui: nomDe(c), objet };
-  const pouvoir = pouvoirDeLObjet(item, resoudre);
+  const pouvoir = pouvoirDeLObjet(item, resoudre, cat);
+  const reserves = pouvoir?.src.kind === 'qualite' ? entreeDe('qualities', pouvoir.src.id, cat)?.reserveeAuxGroupes : undefined;
+  if (reserves && !reserves.some((g) => groupMatch(g, groupesDe(c, cat), cat))) return { motif: 'objetReserveAuxGroupes', objet, groupes: reserves };
   const prete = pouvoir && rechargeA(item, pouvoir, maintenant);
+  if (prete === Infinity) return { motif: 'objetDepensePourLAventure', objet };
   if (prete !== null) return { motif: 'objetEnRecharge', objet, heures: Math.ceil((prete - maintenant) / 60) };
-  return magieDeFicheEndormie(item) ? { motif: 'magieEndormie', objet, raison: raisonDuSommeil(item) } : null;
+  const raison = raisonDuSommeil(item);
+  return magieDeFicheEndormie(item) ? { motif: 'magieEndormie', objet, raison: raison && 'id' in raison ? raison : null } : null;
 }
 
-/** L'objet de `c` qui agit sur lui et dont la fiche porte l'op passive `nom`, chargé à l'heure `maintenant`, avec l'op et le
- *  pouvoir qu'elle dépense ; `undefined` sans un tel objet. ADE II 04 l.442, l.450, l.452 */
-export function objetChargeDe<N extends OpPassive['op']>(
-  c: PorteurDObjets, nom: N, resolveTrapping: TrappingResolver, maintenant: number,
-): { objet: ItemInstance; op: Extract<OpPassive, { op: N }>; pouvoir: PouvoirRechargeable | null } | undefined {
-  for (const { objet, ops } of passifsDeFicheDesObjets(c)) {
-    const op = ops.find((o): o is Extract<OpPassive, { op: N }> => o.op === nom);
-    const pouvoir = pouvoirDeLObjet(objet, resolveTrapping);
+/** Un objet chargé, l'op passive qu'il donne, et le pouvoir qu'elle dépense. */
+export interface OpChargee<N extends OpPassive['op']> { objet: ItemInstance; op: Extract<OpPassive, { op: N }>; pouvoir: PouvoirRechargeable | null }
+
+type OpNommee<N extends OpPassive['op']> = Extract<OpPassive, { op: N }>;
+
+/** L'op passive `nom` que donne à `objet` une de ses `qualites` chargée à l'heure `maintenant` et que `vise` admet. DPG 34 l.383, l.437 */
+export function opChargeeDesQualites<N extends OpPassive['op']>(
+  objet: ItemInstance, qualites: readonly ResolvedQuality[], nom: N, maintenant: number, vise: (op: OpNommee<N>) => boolean = () => true,
+): OpChargee<N> | undefined {
+  for (const { id, passive } of qualites) {
+    const op = passive.find((o): o is OpNommee<N> => o.op === nom && vise(o as OpNommee<N>));
+    const pouvoir = pouvoirDeLaQualite(id, qualites);
     if (op && (!pouvoir || estCharge(objet, pouvoir, maintenant))) return { objet, op, pouvoir };
+  }
+  return undefined;
+}
+
+/** L'objet de `c` qui agit sur lui et dont la fiche ou une Qualité porte l'op passive `nom` que `vise` admet, chargé à l'heure
+ *  `maintenant` ; `undefined` sans un tel objet. ADE II 04 l.442, l.450, l.452 ; DPG 34 l.219 */
+export function objetChargeDe<N extends OpPassive['op']>(
+  c: PorteurDObjets, nom: N, resolveTrapping: TrappingResolver, maintenant: number, cat: Catalogue, vise: (op: OpNommee<N>) => boolean = () => true,
+): OpChargee<N> | undefined {
+  for (const { objet, ops } of passifsDeFicheDesObjets(c)) {
+    const op = ops.find((o): o is OpNommee<N> => o.op === nom && vise(o as OpNommee<N>));
+    const pouvoir = pouvoirDeLObjet(objet, resolveTrapping, cat);
+    if (op && (!pouvoir || estCharge(objet, pouvoir, maintenant))) return { objet, op, pouvoir };
+  }
+  for (const objet of c.items ?? []) {
+    const charge = opChargeeDesQualites(objet, qualitesQuiServent(c, objet, cat), nom, maintenant, vise);
+    if (charge) return charge;
   }
   return undefined;
 }
@@ -331,7 +379,7 @@ export const seDepece = (item: Pick<ItemInstance, 'trappingId'>, resolveTrapping
   ficheDObjetPorte(item, resolveTrapping)?.gibier !== undefined;
 
 /** L'objet offre-t-il un usage de consommable en combat comme hors combat ? Un gibier se dépèce hors combat. */
-export function isConsumable(item: Pick<ItemInstance, 'trappingId' | 'spec' | 'recolte'>, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function isConsumable(item: ObjetAUsage, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): boolean {
   return !seDepece(item, resolveTrapping) && consommableDe(item, resolveTrapping, cat) !== undefined;
 }
 

@@ -1,7 +1,8 @@
 /**
  * L'OUVRAGE qu'une Activité fait mener à un héros d'un interlude à l'autre (`activities.json › ouvrage`, MyEdO/game#7490) : un
- * objet du catalogue, coté par le barème d'Artisanat (`regles.json › artisanat`), ou un travail à DR fixe que ses options cotent.
- * Lu par `engine/ouvrages.ts` et `noyau/interludeFlow.ts`. LDB 23 l.76-102 ; CRB 048 l.98-127 ; LSS 42 l.15-73
+ * objet du catalogue, coté par le barème d'Artisanat (`regles.json › artisanat`), un travail à DR fixe que ses options cotent,
+ * ou une rune sur un objet possédé. Lu par `engine/ouvrages.ts` et `noyau/interludeFlow.ts`. LDB 23 l.76-102 ; CRB 048 l.98-127 ;
+ * LSS 42 l.15-73 ; DPG 33 l.7-19
  */
 import { z } from 'zod';
 import { sceneFlowSchema } from '../defs-scenes/effets';
@@ -10,8 +11,8 @@ import { listeCle } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
 import { sujetDuJetSchema, variante } from './mecanique';
 import { nommerChamps } from './meta';
-import { ref } from './ref';
-import { availabilitySchema, difficultySchema, echelonDeStatutSchema, moneyPartialSchema } from './valeurs';
+import { ref, refOuSpec } from './ref';
+import { availabilitySchema, difficultySchema, echelonDeStatutSchema, enumNomme, favorLevelSchema, moneyPartialSchema } from './valeurs';
 
 const admission = (raison: string) => ({ raison, ticket: 7490 });
 
@@ -142,12 +143,30 @@ const ouvrageDuCatalogueSchema = structureDuDomaine(nommerChamps(z.strictObject(
   cote: z.literal('bareme'),
 }), { cote: { label: 'Cote', hint: 'L’objet du catalogue que choisit l’artisan, coté par le barème d’Artisanat' } }), admission('l’ouvrage d’Artisanat : seule l’Activité qui le mène le déclare'));
 
+const ouvrageDeRuneSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  cote: z.literal('rune'),
+  difficultes: z.record(enumNomme({ ordinaire: 'Ordinaire', majeure: 'Maîtresse' }), difficultySchema),
+  /** DPG 33 l.19 */
+  outilsDe: refOuSpec('skill'),
+  /** DPG 33 l.7 */
+  faveur: favorLevelSchema.optional(),
+}), {
+  cote: { label: 'Cote', hint: 'Une rune que l’artisan a apprise, sur un objet possédé : les DR de sa fiche' },
+  difficultes: { label: 'Difficultés', hint: 'D’une rune ordinaire, ou maîtresse' },
+  outilsDe: { label: 'Métier des outils', hint: 'Le Métier dont il faut les outils et l’atelier' },
+  faveur: { label: 'Faveur due', hint: 'Une par ouvrage engagé dans l’atelier d’autrui' },
+}), { raison: 'la gravure d’une rune : seule l’Activité qui la mène la déclare', ticket: 7464 });
+
 /** L'ouvrage que mène une Activité : ce qui en fixe les DR (`cote`). */
-export const ouvrageDActiviteSchema = z.discriminatedUnion('cote', [variante('Objet du catalogue', ouvrageDuCatalogueSchema), variante('Travail à DR fixe', ouvrageFixeSchema)]);
+export const ouvrageDActiviteSchema = z.discriminatedUnion('cote', [
+  variante('Objet du catalogue', ouvrageDuCatalogueSchema), variante('Travail à DR fixe', ouvrageFixeSchema), variante('Rune sur un objet possédé', ouvrageDeRuneSchema),
+]);
 
 /** Un ouvrage à DR fixe (`ouvrageFixeSchema`). */
 export type OuvrageFixe = z.output<typeof ouvrageFixeSchema>;
-/** Un groupe de ses options, et l'une d'elles. */
+/** La gravure d'une rune (`ouvrageDeRuneSchema`). */
+export type OuvrageDeRune = z.output<typeof ouvrageDeRuneSchema>;
+/** Un groupe d'options d'un ouvrage à DR fixe, et l'une d'elles. */
 export type GroupeDOptions = NonNullable<OuvrageFixe['options']>[number];
 export type ValeurDOption = GroupeDOptions['valeurs'][number];
 /** Le barème d'Artisanat (`baremeDArtisanatSchema`). */

@@ -17,7 +17,7 @@ import type { etatMagiqueSchema } from '../data/schemas/grammaire/etatMagique';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { estMagieDuChaos } from './combatFeatures/dispatch';
-import { isPrayerFamily, type CastingKind } from './combatFeatures/types';
+import { isPrayerFamily } from './combatFeatures/types';
 import { auDomaineDuLancement } from './grimoire';
 import { findSaturationLevelById, findArcanePhenomenonById, findArcaneTableById } from '../data/schemas/catalogue/arcanePhenomena';
 import type { CastingNumberMod } from './castingNumber';
@@ -35,7 +35,7 @@ import { t } from '../i18n';
 export type { PhenomenonTest };
 
 /** Forme MINIMALE d'un sort pour la résolution : son id et son Domaine (`auDomaineDuLancement`), ses Vents quand il en réunit plusieurs, sa famille. */
-type SpellDomainRef = { id?: string; domainId?: { id: string }; vents?: readonly string[]; family?: CastingKind };
+type SpellDomainRef = { id?: string; domainId?: { id: string }; vents?: readonly string[]; family?: string };
 
 /** État magique du LIEU courant, tel que la scène l'écrit et que l'appelant le fournit. Vide = aucun phénomène connu. */
 export type MagicEnvironment = z.input<typeof etatMagiqueSchema>;

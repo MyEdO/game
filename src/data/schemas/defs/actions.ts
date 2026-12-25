@@ -44,7 +44,7 @@ export const GATES_D_ACTION = [
   'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'poste-servi',
   'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', 'mouvement-non-entame',
   'momentum-transmissible', 'battement-de-lame-connu', 'adversaire-a-battre', 'porte-bouclier-du-crb', 'reaction-de-bouclier-disponible',
-  'desarmement-connu', 'coup-bas-connu', 'a-mains-nues', 'desarmer-connu', 'adversaire-a-desarmer', 'adversaire-a-intimider', 'dressage-en-combat', 'animal-a-dresser', 'emprise-en-combat', 'animal-a-influencer', 'rang-a-transmettre', 'manoeuvre-ouverte', 'casque-a-visiere',
+  'desarmement-connu', 'coup-bas-connu', 'a-mains-nues', 'desarmer-connu', 'adversaire-a-desarmer', 'adversaire-a-intimider', 'dressage-en-combat', 'animal-a-dresser', 'emprise-en-combat', 'animal-a-influencer', 'charme-en-combat', 'adversaire-a-charmer', 'influence-ouverte', 'rang-a-transmettre', 'manoeuvre-ouverte', 'casque-a-visiere', 'rune-a-reveiller',
   'plateau-a-quitter', 'sortie-possible', 'passage-a-ramper', 'gouffre-a-sauter', 'saut-possible',
 ] as const;
 export type GateDAction = (typeof GATES_D_ACTION)[number];
@@ -52,8 +52,8 @@ export type GateDAction = (typeof GATES_D_ACTION)[number];
 /** Les SÉLECTEURS de candidats qu'une action nomme (`candidates`), implémentés par `ACTION_CANDIDATES`. */
 export const SELECTEURS_D_ACTION = [
   'montures-adjacentes', 'stations-a-prendre', 'pieces-servables', 'piece-poussable', 'cibles-soin', 'cibles-aspersion', 'sorts-dissipables',
-  'sorts-a-dissiper', 'competences-avantage', 'attaques-de-trait', 'attaques-de-zone', 'sorts-du-heros', 'sorts-en-action-gratuite', 'parchemins', 'etats-retirables', 'rachats-portes',
-  'consommables', 'objets-portes', 'armes-a-distance', 'armes-a-recharge', 'armes-qui-entravent', 'munitions-compatibles', 'manoeuvres-sur-soi',
+  'sorts-a-dissiper', 'competences-avantage', 'attaques-de-trait', 'attaques-de-zone', 'sorts-du-heros', 'sorts-en-action-gratuite', 'parchemins', 'runes-a-frapper', 'etats-retirables', 'rachats-portes',
+  'consommables', 'objets-portes', 'armes-a-distance', 'armes-a-recharge', 'armes-qui-entravent', 'runes-a-reveiller', 'munitions-compatibles', 'manoeuvres-sur-soi',
   'manoeuvres-sur-soi-gratuites', 'sets-d-armes', 'objets-au-sol', 'allies-a-portee-de-voix', 'allies-sans-bouclier-adjacents', 'cibles-de-la-monture',
 ] as const;
 export type SelecteurDAction = (typeof SELECTEURS_D_ACTION)[number];
@@ -66,7 +66,7 @@ export const RUNS_D_ACTION = [
   'quitterLeCombat', 'gagnerLAvantage', 'seRemettre', 'seRelever', 'seMettreATerre', 'faireUnBattement', 'tenterDeDistraire', 'tenterDeDesarmer', 'entrerEnFrenesie',
   'manoeuvrerSurSoi', 'monterEnSelle', 'mettrePiedATerre', 'calmerLaMonture', 'dirigerLaMonture', 'prendreLaStation', 'servirLePoste', 'quitterLePoste', 'pousserLEngin', 'aiderLEquipe',
   'transmettreLeMomentum', 'encourager', 'tenterDIntimider', 'transmettreLeMomentumAuRang', 'transmettreLaProtection', 'manoeuvrerLeNavire', 'chanterLaChanson', 'annulerLeDeplacement', 'terminerLeTour',
-  'utiliserLObjet', 'poserLObjet', 'ramasserLObjet', 'incanterLeSort', 'incanterEnActionGratuite', 'focaliserLeSort', 'dissiperLeSort', 'prendreLaPanoplie', 'basculerLaVisiere',
+  'utiliserLObjet', 'poserLObjet', 'ramasserLObjet', 'incanterLeSort', 'incanterEnActionGratuite', 'focaliserLeSort', 'dissiperLeSort', 'prendreLaPanoplie', 'basculerLaVisiere', 'reveillerLaRune',
   'immuniserALaPsychologie', 'ignorerLesCritiques', 'ignorerLIvresse', 'retirerUnEtat', 'lancerLeRound', 'leverLaMain', 'fermerLeBalayage',
   'renoncerALaSecondeFrappe', 'renoncerALaCarte', 'renoncerALaZone', 'desarmerLaBatterie', 'validerLaDesignation', 'resterSurPlace', 'quitterLaFocalisation',
 ] as const;

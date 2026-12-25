@@ -1298,6 +1298,24 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     expect(masque.mods).toEqual([{ label, dr: value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
   });
 
+  it('l’Orientation perd le malus du brouillard quand la Vigie et le Navigateur le percent tous deux (DPG 34 l.183)', () => {
+    const malus = (porteurs: number) => {
+      freshLighthouseState(1000, 'phare', 'brouillard');
+      const [vigie, navigateur] = get().party;
+      const talisman = { ...itemFromTrappingById('amulette', idsDeTest)!, uid: 'talisman', equipped: true, qualities: [{ id: 'rune-de-clairvoyance' }] };
+      set({ party: [
+        { ...vigie, shipRole: 'vigie' as const },
+        { ...navigateur, shipRole: 'navigateur' as const, skills: [...navigateur.skills, { id: 'orientation', characteristic: 'intelligence' as const, advances: 20 }] },
+      ].map((h, i) => (i < porteurs ? { ...h, items: [...(h.items ?? []), talisman] } : h)) });
+      get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
+      const etape = () => { const p = get().pendingCascade!; return p.participants[p.cursor]; };
+      for (let i = 0; i < 30 && etape().kind !== 'equipage-orientation'; i++) avanceEtapeCascade(get, () => 29);
+      expect(etape().kind).toBe('equipage-orientation');
+      return (etape().meta?.aggregateDRMods ?? []).map((m) => m.dr);
+    };
+    expect([malus(0), malus(1), malus(2)]).toEqual([[-2], [-2], []]);
+  });
+
   it('clocher : le Test de Perception est AUDITIF — la Vigie SOURDE y est pénalisée (MDG 13 l.351)', () => {
     const { phare } = premierJourDeMer(1, 'clocher');
     expect(phare).toBeTruthy();
@@ -2475,14 +2493,22 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
   const FRAIS = 'nourriture-courses-journee', PRESERVEE = 'ration-nourriture-preservee', BISCUITS = 'ration-biscuits-de-mer';
   const cale = (v: Record<string, number>) => lotsDeCale(v, get().gameTime);
 
-  it('#245 — l’équipage mange les vivres de cale ; à court → facteur de Moral « nourriture-insuffisante » (MDG 14 l.171)', () => {
-    // 15 PNJ × 7 jours = 105 rations requises. Vivres de cale 20 + 20 + 10 = 50 < 105 → disette.
+  it('#245 — l’équipage mange les vivres de cale ; la cale vide → facteur de Moral « famine » (MDG 14 l.179)', () => {
+    // 15 PNJ × 7 jours = 105 rations requises. Vivres de cale 20 + 20 + 10 = 50 < 105 → les derniers jours sans rien.
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [FRAIS]: 20, [PRESERVEE]: 20, [BISCUITS]: 10 }) } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
     const v = get().vessel!;
     expect(quantitesDeCale(v.provisions)).toEqual({});
-    expect(moralDe(v).notes).toContain('nourriture-insuffisante');
+    expect(moralDe(v).notes).toContain('famine');
+  });
+
+  it('dernier jour nourri en partie → « nourriture-insuffisante » remplace la famine notée (MDG 14 l.171, l.179)', () => {
+    // Avant le dernier repas de l'équipage, 108 rations mangées : il en reste 5 pour 15 bouches.
+    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [PRESERVEE]: 113 }), jauges: moralDeTest({ notes: ['famine'] }) } });
+    get().partirEnVoyage('r1', 'mer', { fast: true });
+    driveFast();
+    expect(moralDe(get().vessel).notes).toEqual(['nourriture-insuffisante']);
   });
 
   it('#245 — l’équipage mange le frais, puis la nourriture préservée, puis les biscuits de mer (MDG 14 l.238, l.263)', () => {
@@ -2516,13 +2542,13 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     expect(moralDe(v).notes).toBeUndefined();
   });
 
-  it('#1652 — jour court sur des biscuits → « nourriture-insuffisante » seul, les deux facteurs s’excluent (MDG 14 l.166, l.171)', () => {
+  it('#1652 — les biscuits finis avant l’arrivée → « famine » seule, les deux facteurs s’excluent (MDG 14 l.166, l.179)', () => {
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [BISCUITS]: 100 }), jauges: moralDeTest({ notes: ['nourriture-biscuits-de-mer'] }) } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
     const v = get().vessel!;
     expect(quantitesDeCale(v.provisions)).toEqual({});
-    expect(moralDe(v).notes).toEqual(['nourriture-insuffisante']);
+    expect(moralDe(v).notes).toEqual(['famine']);
   });
 
   it('#4058 — frais pour tout l’effectif chaque jour → « nourriture-au-dessus-des-rations » (MDG 14 l.156)', () => {

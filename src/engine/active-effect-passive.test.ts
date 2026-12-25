@@ -117,7 +117,7 @@ describe('ActiveEffect.passive — les ops d’un effet portent leur source', ()
   });
 
   it('PLANCHER de Rounds : porté par la FORMULE de l’entrée, jamais par le site d’appel', () => {
-    // « Durée : (Bonus de Force Mentale) Rounds » (VDM 15 l.406) — aucun minimum : à FM < 10, zéro Round.
+    // « Durée : (Bonus de Force Mentale) Rounds » (VDM 15 l.411) — aucun minimum : à FM < 10, zéro Round.
     const faible = hero({ characteristics: { ...hero().characteristics, 'force-mentale': 9 } });
     applyOps(faible, [{ op: 'charMod', characteristic: 'agilite', mod: -10, durationRounds: { bonusOf: 'force-mentale' } }], { auteurId: null, idNeuf: idsDeTest, label: 'Écorce' });
     expect(faible.activeEffects![0].duration).toEqual({ scale: 'rounds', left: 0 });

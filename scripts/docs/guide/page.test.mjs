@@ -3,14 +3,14 @@ import { test } from 'node:test'
 import PROFILS from './profils.json' with { type: 'json' }
 import SOMMAIRE from './sommaire.json' with { type: 'json' }
 import { chapitresDe, pageDuGuide } from './page.mjs'
-import { faitEnClair, listesDuCatalogue, sansSonTitre, saRangee } from './catalogue.mjs'
+import { faitEnClair, listesDuCatalogue, racesEnClair, sansSonTitre, saRangee } from './catalogue.mjs'
 import { lecteurDesDonnees } from './donnees.mjs'
 import { sectionsDe, sectionsDeLAtlas } from './fiches.mjs'
 import { jetDe, phrase, tableATirer } from './html.mjs'
 import { profilsLus } from './profils.mjs'
 import { blocsDuSujet, chapitreDe } from './regles.mjs'
 import { sansPages } from './renvois-de-page.mjs'
-import { convertiEn5e, traducteurDe } from './traduction.mjs'
+import { convertiEn5e } from './traduction.mjs'
 import { violationsDuLecteur } from '../../source/porteDuSource.mjs'
 import { livreDuSigle } from '../../raw/_lib.mjs'
 
@@ -21,12 +21,6 @@ const LIVRES = { textes: (id) => new Map(CHAPITRES).get(id) ?? [] }
 const DONNEES = { table: (rangees) => rangees, noms: (texte) => texte }
 const blocsLus = (sections, phrase, donnees = DONNEES) => blocsDuSujet(sections, phrase, LIVRES, donnees)
 const chapitresLus = (sections, sommaire) => chapitresDe(sections, sommaire, LIVRES, DONNEES)
-
-test('les termes de la 5e passent en français, élisions et contractions comprises', () => {
-  const enFrancais = traducteurDe({ Stunned: 'Sonné' })
-  assert.equal(enFrancais('un **Challenging (+0 SL) Endurance Test** retire 1 *Stunned*'), 'un **Test de Résistance Intermédiaire (+0 DR)** retire 1 *Sonné*')
-  assert.equal(enFrancais("l'effet de la Condition"), "l'effet de l’État")
-})
 
 test('une règle de supplément convertie en 5e compte en DR', () => {
   assert.equal(convertiEn5e('un malus de −20 au Test'), 'un malus de −2 DR au Test')
@@ -287,10 +281,10 @@ test('d’une liste de tables déjà lue, seules restent celles qu’un sujet ci
   const table = (id) => ({ id, label: id, source: { book: 'LDB' }, desc: '', sections: [{ title: 'Rangées', rows: Array.from({ length: 10 }, (_, i) => [{ t: 'sub', label: `${i + 1}` }, { t: 'text', text: `Effet de ${id}` }]).flat() }] })
   const compendium = { '4e': { tables: [table('oups'), table('siphon'), table('perdue')], traits: [{ id: 't', label: 'Siphon', source: { book: 'LDB' }, desc: 'Lance 1d10.' }] }, '5e': { tables: [], traits: [] } }
   const listes = [{ titre: 'Tables', de: ['tables'], nom: 'Table', lue: true }, { titre: 'Traits', de: ['traits'], nom: 'Trait' }]
-  const [[, , tables], [, , [[, , , , , trait]]]] = listesDuCatalogue(compendium, listes, {}, undefined, new Set(['tables/oups']))
+  const [[, , tables], [, , [[, , , , , trait]]]] = listesDuCatalogue(compendium, listes, {}, new Set(['tables/oups']))
   assert.deepEqual(tables.map(([cle]) => cle), ['tables/oups'])
   assert.match(trait, /Effet de siphon/)
-  const [, [, , [[, , , , , finie]]]] = listesDuCatalogue(compendium, [{ ...listes[0], finit: { perdue: 'traits/t' } }, listes[1]], {}, undefined, new Set(['tables/oups', 'tables/siphon']))
+  const [, [, , [[, , , , , finie]]]] = listesDuCatalogue(compendium, [{ ...listes[0], finit: { perdue: 'traits/t' } }, listes[1]], {}, new Set(['tables/oups', 'tables/siphon']))
   assert.match(finie, /Effet de perdue/)
 })
 
@@ -304,6 +298,36 @@ test('la règle écrite en français pour la 5e ne se lit qu’en 5e ; une page 
   assert.match(fiches[0][6], /Règle neuve/)
   assert.deepEqual(fiches.map((f) => [f[6] !== 0, ...f.slice(8)]), [[true, 'CRB', 99], [true, 'CRB', 98], [false]])
   assert.throws(() => listesDuCatalogue(compendium, listes, { talents: { z: 'Rien.' } }), /absente du Compendium.*talents\/z/)
+})
+
+test('une entrée d’un livre en anglais est refusée sans son texte français ; une page seule lit celui de la 4e', () => {
+  const trait = (book, desc) => ({ id: 'brutal', label: 'Brutal', source: { book, page: 1 }, desc })
+  const compendium = { '4e': { traits: [trait('LDB', 'Elle est forte.')] }, '5e': { traits: [trait('CRB', 'The creature is strong.')] } }
+  const lire = (vf) => listesDuCatalogue(compendium, [{ titre: 'Traits', de: ['traits'], nom: 'Trait' }], vf)[0][2][0]
+  assert.throws(() => lire({}), /sans son texte français, traits\/brutal/)
+  assert.match(lire({ traits: { brutal: 'Forte et lente.' } })[6], /Forte et lente/)
+  assert.equal(lire({ traits: { brutal: 364 } })[6], 1)
+})
+
+test('une carrière dit les races qui y accèdent, peuple par peuple', () => {
+  const race = (id, label, group) => ({ id, label, group })
+  const races = [race('r', 'Humains (Reiklander)', 'Humains'), race('n', 'Humains (Nordland)', 'Humains'), race('s', 'Humains (Sarl Norse)', 'Humains'), race('b', 'Humains (Bjornling Norse)', 'Humains'),
+    race('ald', 'Humains (Altdorf — Docks)', 'Humains'), race('nains', 'Nains', 'Nains'), race('orcs', 'Orcs', 'Orcs')]
+  const lire = (...ids) => racesEnClair(ids, races, ['Humains', 'Nains'])
+  assert.equal(lire('r', 'n', 's', 'b', 'ald', 'nains', 'orcs'), 'Humains, Nains')
+  assert.equal(lire('r', 'n', 'ald'), 'Humains (sauf Norse)')
+  assert.equal(lire('s', 'nains'), 'Humains (seulement Sarl Norse), Nains')
+  assert.equal(lire('orcs'), 'Orcs')
+})
+
+test('une carrière sans race connue est refusée, et une race dite à la main ne redit pas le jeu', () => {
+  const accedants = [{ title: 'Races', inverse: 'especes', rows: [{ t: 'ref', category: 'especes', id: 'nains', show: 'Nains' }] }]
+  const carriere = (sections) => ({ id: 'soldat', label: 'Soldat', source: { book: 'LDB' }, desc: 'Tu te bats.', sections })
+  const lire = (sections, races) => listesDuCatalogue({ '4e': { especes: [{ id: 'nains', label: 'Nains', group: 'Nains' }], careers: [carriere(sections)] }, '5e': {} }, [{ titre: 'Carrières', de: ['careers'], nom: 'Carrière', races }])[0][2][0][5]
+  assert.match(lire(accedants, {}), /<b>Races :<\/b> Nains/)
+  assert.match(lire([], { soldat: 'Ogres' }), /<b>Races :<\/b> Ogres/)
+  assert.throws(() => lire([], {}), /aucune race n'accède à soldat/)
+  assert.throws(() => lire(accedants, { soldat: 'Ogres' }), /le jeu dit déjà/)
 })
 
 test('le bestiaire de la 5e donne ses profils par nom, page et partie', () => {

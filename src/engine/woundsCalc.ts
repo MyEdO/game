@@ -9,15 +9,23 @@ import { objetSourceDeLArme } from './weaponLoad';
 import type { Weapon, Combatant, HitLocation } from './types';
 import { bonus, bonusDeForce, effectiveChar, effectiveArmourAt, forceDuPorteur } from './characteristics';
 import { effectiveWeaponDamage } from './weaponDamage';
-import { bypassedAP } from './armourBypass';
-import { qualitySum, qualityArmourBypasses, weaponPassiveOps } from './qualities/dispatch';
-import { groupMatch, groupesDe } from './groups';
+import { bypassedAP, ignoreLArmure, paIrreductiblesA } from './armourBypass';
+import { reductionDArmure, qualityArmourBypasses, weaponPassiveOps } from './qualities/dispatch';
 import type { GameOp } from './ops';
-import { blessuresInfligeesPar, reductionDesDegats } from './mitigation';
+import type { MitigationDesBlessures } from './faits';
+import { blessuresInfligeesPar, degatsReduits } from './mitigation';
 import { degatsAttenues, paContreLesTypes, typesDeLArme } from './typesDeDegats';
 import { isStructure, structureImmune, siegeMultiplier, structureEnduranceMult } from './structures';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+
+/** Ce que la touche de `weapon` par `attaquant` à la `location` de `target` laisse déduire de ses Dégâts : le Bonus
+ *  d'Endurance et les PA, sauf ceux que l'arme ignore. ACE 05 l.708 ; DPG 34 l.167 */
+export function mitigationDuCoup(weapon: Weapon | undefined, target: Combatant, location: HitLocation | undefined, attaquant: Combatant | undefined, cat: Catalogue): Exclude<MitigationDesBlessures, 'sans'> {
+  const sansPA = !!weapon && [weapon.bypass, ...qualityArmourBypasses(weapon, cat)].includes('all') && !(location && paIrreductiblesA(target, location, cat));
+  const sansBE = weaponPassiveOps(weapon, cat, { attaquant, cible: target }).some((op) => op.op === 'armourPierce' && op.ignoreBE);
+  return { pa: sansPA ? 'ignores' : 'touches', be: sansBE ? 'ignore' : 'deduit' };
+}
 
 /**
  * Blessures infligées par un coup : `totalDamage` (Dégâts d'arme + DR + qualités) moins le Bonus
@@ -48,30 +56,38 @@ export function woundsFromHit(
     minWounds = 0;
   }
   // LDB 62 l.327 ; CRB 086 l.304
-  const passifs = weaponPassiveOps(weapon, cat);
+  const passifs = weaponPassiveOps(weapon, cat, { attaquant, cible: target });
   const dommages = passifs.filter((op): op is Extract<GameOp, { op: 'weaponDamageMod' }> => op.op === 'weaponDamageMod');
   if (dommages.some((op) => op.sansMinimumDeBlessure)) minWounds = 0;
-  const types = location && weapon ? typesDeLArme(weapon, cat) : [];
+  const types = weapon ? typesDeLArme(weapon, cat) : [];
   if (location) totalDamage = degatsAttenues(target, location, types, totalDamage, cat);
-  totalDamage -= reductionDesDegats(target, cat);
+  const { degats, sansBlessure } = degatsReduits(target, totalDamage, { types, distanceOuSort: weapon?.type === 'distance' }, cat);
+  if (sansBlessure) return 0;
+  totalDamage = degats;
   // `AA 10 l.98` — le BE d'une Structure se compte une fois de plus par catégorie de Taille au-dessus de
   // l'attaquant (Atout Siège exempté) ; hors Structure le multiplicateur vaut 1.
-  const tb = bonus(effectiveChar(target, 'endurance', cat)) * structureEnduranceMult(weapon, target, attaquant?.size, cat);
+  const tb = mitigationDuCoup(weapon, target, location, attaquant, cat).be === 'ignore' ? 0 : bonus(effectiveChar(target, 'endurance', cat)) * structureEnduranceMult(weapon, target, attaquant?.size, cat);
   // PA bruts = armure portée/naturelle + PA temporisés de sort + PA conférés par l'arme d'opposition
   // (`extraAP`). `location` ABSENTE (STRUCTURE inanimée, ADE II 8 : pas de Localisation) → aucune armure
   // de pièce (une structure a 0 PA partout) : le terme d'armure vaut 0.
-  const rawAP = (location ? effectiveArmourAt(target, location, cat, weapon?.type) : 0) + extraAP;
+  const portes = location ? effectiveArmourAt(target, location, cat, weapon?.type) : 0;
+  const irreductibles = location ? paIrreductiblesA(target, location, cat) : 0; // DPG 34 l.167
+  const reduits = (avant: number, apres: number): number => Math.max(0, Math.min(avant, irreductibles), apres);
+  const rawAP = extraAP < 0 ? Math.max(Math.min(portes, irreductibles), portes + extraAP) : portes + extraAP;
   // ORDRE (LDB 62 l.270) : bypass (`weapon.bypass` — Épée de justice → 'all', etc. — et les bypass de
   // qualité, ex. Perforante) sur le reliquat AVANT le retrait plat (`armourReduction`) — jamais l'inverse.
   let ap = rawAP;
   if (location && weapon) {
-    for (const b of [weapon.bypass, ...qualityArmourBypasses(weapon, cat)]) ap = Math.max(0, ap - bypassedAP(target, location, b, ap, cat, weapon.type, paMagiquesDuCoup));
+    const ignorees = [weapon.bypass, ...qualityArmourBypasses(weapon, cat)];
+    const sansNonMetal = ignorees.includes('nonMetal');
+    for (const b of ignorees) if (!sansNonMetal || typeof b !== 'object') ap = reduits(ignoreLArmure(b) ? 0 : ap, ap - bypassedAP(target, location, b, ap, cat, weapon.type, paMagiquesDuCoup));
   }
-  if (weapon) ap = Math.max(0, ap - qualitySum(weapon, 'armourReduction', cat));
+  if (weapon) ap = reduits(ap, ap - reductionDArmure(weapon, cat));
   if (location) ap = paContreLesTypes(target, location, { bruts: rawAP, restants: ap }, types, cat); // HEPG 09 l.82-85
   const effAP = dommages.some((op) => op.armureDoublee) ? ap * 2 : ap; // LDB 62 l.327 ; CRB 086 l.304
-  const facteur = passifs.reduce((n, op) => (op.op === 'multiplieLesBlessures' && groupMatch(op.envers.id, groupesDe(target, cat), cat) ? n * op.facteur : n), 1); // ADE II 04 l.245
-  return blessuresInfligeesPar(attaquant, target, facteur * Math.max(minWounds, totalDamage - (tb + effAP)), cat);
+  const blessures = passifs.reduce((n, op) => (op.op === 'multiplieLesBlessures' && n > 0 ? n * op.facteur + (op.plus ?? 0) : n),
+    Math.max(minWounds, totalDamage - (tb + effAP))); // ADE II 04 l.245 ; LSS 09 l.45
+  return blessuresInfligeesPar(attaquant, target, blessures, cat);
 }
 
 /** `arme` est-elle un objet qui vient à bout d'une porte ou d'un mur (`dissoutLObstacle`). VDM 03 l.752 */

@@ -12,7 +12,7 @@ import type { RaisonDuRefus, SortDesPrisonniers } from '../engine/journal';
 import type { Combatant, EffectSource } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, minutesParSemaine } from '../engine/clock';
-import { apresLesPertes, manquantsEntre, reunis, troupesDe } from '../engine/effectifs';
+import { apresLesPertes, manquantsEntre, nombreDHommes, reunis, troupesDe } from '../engine/effectifs';
 import { tenantDe } from '../engine/factions';
 import { fromBrass } from '../engine/money';
 import { actorStatus } from '../engine/social';
@@ -33,7 +33,7 @@ import {
 } from './captifs';
 import { posteDuHeros } from './chefsDePoste';
 import { avecLaCompagnie, compagnieParId, designeLaCompagnie, effectifDeLaCompagnie, hommesDebout, membresDebout, reserveDuHeros } from './compagnies';
-import { commandeLeLieu, ecrireLesPrisonniers, engagerEnFiche, factionDuTenant, rejoindreUnLieu, reprendreSonPoste } from './garde';
+import { commandeLeLieu, ecrireLesPrisonniers, engagerEnFiche, factionDuTenant, rejoindreUnLieu, rendreLaGarde, reprendreSonPoste } from './garde';
 import { attendusParLaJustice } from './justiceDuTour';
 import { capturer, ecrireLeDetenu, liberer, payerLAmende, remettreALaCompagnie } from './justiceFlow';
 import { chefDeLaCompagnie, constater, leChef, type RefDeChef } from './viesDesChefs';
@@ -88,6 +88,19 @@ export function capturerLesVaincus(get: Get, set: SetFn, vainqueurs: readonly Id
       direLeSort(get, 'pris', leCaptif(get(), h.id), 1);
     }
   }
+}
+
+/** La garde `id` du lieu `lieu` quitte la partie (`rendreLaGarde`), prisonnière si `captifs`, et sa garnison chassée se dit au journal : prise (fait `prisonniers`), ou
+ *  repliée (fait `garnison-repliee`). MyEdO/game#7672 */
+export function chasserLaGarnison(get: Get, set: SetFn, id: IdDeCompagnie, lieu: IdDeLieu, captifs: boolean): void {
+  const chassee = rendreLaGarde(get, set, id, captifs);
+  for (const lot of chassee?.pris ?? []) direLeSort(get, 'pris', { lieu, ...(lot.chef ? { nom: lot.chef.nom } : {}) }, nombreDHommes(lot.hommes));
+  if (!chassee?.hommes) return;
+  const s = get();
+  s.ecrireAuJournal({ sorte: 'tour', fait: {
+    genre: 'garnison-repliee', numero: s.tourDeCampagne!.numero, lieu: designeLeLieu(s.worldMap, lieu), hommes: chassee.hommes,
+    ...(chassee.refuge === undefined ? {} : { refuge: designeLeLieu(s.worldMap, chassee.refuge) }),
+  } });
 }
 
 /** Le captif `id`, présent. */

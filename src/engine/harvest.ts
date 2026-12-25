@@ -125,7 +125,7 @@ export function harvestYield(
   return { enc, perEnc: fromBrass(perEncBrass), total: fromBrass(enc * perEncBrass * facteurDEtat(p.rarity, conservation, cat)) };
 }
 
-/** La créature dont vient la pièce `it` ; `undefined` d'un autre objet. ZI 13 l.276-316 */
+/** La créature dont vient la pièce `it` ; `undefined` d'un autre objet. ZI 13 l.275-316 */
 function creatureDeLaPiece(it: Pick<ItemInstance, 'trappingId' | 'spec'>, cat: Catalogue): EntreeDuDataset<'creatures'> | undefined {
   return entreeDe('trappings', it.trappingId, cat)?.specsSource === 'creatures' ? entreeDe('creatures', it.spec, cat) : undefined;
 }

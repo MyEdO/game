@@ -15,7 +15,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const PERSPICACE = { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } };
 
 /**
- * Capricieux (Trait de créature, MSRC 15 l.149-159) : « Lorsqu'un Personnage effectue un Test de
+ * Capricieux (Trait de créature, MSRC 15 l.160-170) : « Lorsqu'un Personnage effectue un Test de
  * Sociabilité en traitant avec la créature, lancez un dé selon le Tableau suivant : » — « 1 →
  * Soustraire 2 au DR ; 2-3 → Soustraire 1 au DR ; 4-7 → Utiliser le DR indiqué ; 8-9 → Ajouter 1 au
  * DR ; 10 → Ajouter 2 au DR ».
@@ -23,7 +23,7 @@ const PERSPICACE = { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } }
  * Le delta porte sur le DR du Test résolu, réussi ou raté : la valeur testée et la cible du d100
  * restent celles du personnage, et l'issue reste celle du dé.
  */
-describe('Capricieux — delta de DR sur le Test de Sociabilité résolu (MSRC 15 l.149-159)', () => {
+describe('Capricieux — delta de DR sur le Test de Sociabilité résolu (MSRC 15 l.160-170)', () => {
   function openCharme(vsCapricieux?: boolean) {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Felix', seed: 1, speciesTalentChoices: PERSPICACE });
     h.characteristics.sociabilite = 60;

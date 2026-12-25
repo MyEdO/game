@@ -7,8 +7,8 @@ import { armourBypassCategorieSchema, type MatiereDArmure } from '../data/schema
 import { coucheDeLaMatiere, matieresDoublees } from '../data/schemas/catalogue/objets';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { paParMatiereA, wornArmourPoints } from './items';
-import { piecesPorteesA } from './pieceDArmure';
-import { bouclierQuiCompte, estUnObjetMagique, resolveQualities } from './qualities/dispatch';
+import { paNette, pieceEtendue, piecesPorteesA, qualitesEnVigueur } from './pieceDArmure';
+import { bouclierQuiCompte, estUnObjetMagique } from './qualities/dispatch';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { effetsAgissants } from './suspension';
 export type { ArmourBypass };
@@ -22,7 +22,7 @@ export interface SourceDArmure { pa: number; matiere: MatiereDArmure | undefined
 
 /** LDB 63 l.13 ; LDB 85 l.39 ; CRB 087 l.89 ; #1463 ; #6986 */
 export function sourcesDArmureA(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): SourceDArmure[] {
-  const pieces = piecesPorteesA(c, loc, cat).flatMap((i) => paParMatiereA(i, loc, cat).map((p): SourceDArmure => ({ ...p, portee: true })));
+  const pieces = piecesPorteesA(c, loc, cat).flatMap((i) => paParMatiereA(pieceEtendue(c.items, i, cat), loc, cat).map((p): SourceDArmure => ({ ...p, portee: true })));
   return [...pieces, ...sourcesDuTraitA(c, loc, cat).filter((s) => s.pa > 0)];
 }
 
@@ -118,12 +118,19 @@ const magicAPOf = (c: Combatant, attaque: Weapon['type'] | undefined): number =>
   Math.max(0, effetsDArmureContre(c, attaque).reduce((s, e) => s + (e.apAll ?? 0), 0));
 
 /** Les PA que `bypass` ignore, en clair : un nombre, ou une matière. */
-export const libelleDesPAIgnores = (bypass: ArmourBypass): string =>
+export const libelleDesPAIgnores = (bypass: Exclude<ArmourBypass, object>): string =>
   (typeof bypass === 'number' ? String(bypass) : libelleDeValeur(armourBypassCategorieSchema, bypass));
 
 /** Les PA à `loc` des pièces portées que retient `garde`, comptés avec leur couche. */
 const paDesPieces = (c: Combatant, loc: HitLocation, garde: (i: ItemInstance) => boolean, cat: Catalogue): number =>
-  wornArmourPoints(piecesPorteesA(c, loc, cat).filter(garde), undefined, cat)[loc];
+  wornArmourPoints(c.items ?? [], (i, l) => (garde(i) ? paNette(i, l, cat) : 0), cat)[loc];
+
+/** Les PA à `loc` des pièces dont rien de l'attaquant ne réduit les PA (`paIrreductibles`). DPG 34 l.167 */
+export const paIrreductiblesA = (c: Combatant, loc: HitLocation, cat: Catalogue): number =>
+  paDesPieces(c, loc, (i) => qualitesEnVigueur(c, i, cat).some((q) => q.caps?.paIrreductibles), cat);
+
+/** `bypass` ignore-t-il toute l'armure de sa matière, au lieu d'en réduire les PA ? DPG 34 l.167 */
+export const ignoreLArmure = (bypass: ArmourBypass | undefined): boolean => bypass === 'all' || bypass === 'metal' || bypass === 'nonMagic';
 
 /** Points de PA IGNORÉS par `bypass` à la Localisation `loc`, bornés à `totalAP` (jamais négatif) ; `paMagiquesDuCoup`, ceux
  *  d'un bouclier magique que le coup oppose. ADE II 04 l.139, l.349, l.385 ; RM 31 l.33 */
@@ -139,13 +146,14 @@ export function bypassedAP(
   if (!bypass || totalAP <= 0) return 0;
   if (bypass === 'all') return totalAP;
   if (typeof bypass === 'number') return Math.min(totalAP, Math.max(0, bypass));
+  if (typeof bypass === 'object') return Math.min(totalAP, bypass.nonMetal, nonMetalTypedAPAt(target, loc, cat)); // DPG 21 l.91
   if (bypass === 'metal') return Math.min(totalAP, metalAPAt(target, loc, cat));
   if (bypass === 'nonMagic' || bypass === 'magic') {
     const magiques = Math.min(totalAP, magicAPOf(target, attaque) + paDesPieces(target, loc, (i) => estUnObjetMagique(i, cat), cat) + paMagiquesDuCoup);
     return bypass === 'magic' ? magiques : totalAP - magiques;
   }
   // ADE II 04 l.139
-  if (bypass === 'pointsFaibles') return Math.min(totalAP, paDesPieces(target, loc, (i) => resolveQualities(i, cat).some((q) => q.caps?.apIgnoredOnImpaleCrit), cat));
+  if (bypass === 'pointsFaibles') return Math.min(totalAP, paDesPieces(target, loc, (i) => qualitesEnVigueur(target, i, cat).some((q) => q.caps?.apIgnoredOnImpaleCrit), cat));
   // LDB 62 l.270
   if (bypass === 'nonMetal') return Math.min(totalAP, nonMetalTypedAPAt(target, loc, cat));
   return 0;

@@ -546,7 +546,7 @@ function administrerLeRemede(get: Get, set: Set, ph: PendingHeal, target: Combat
     verbe: 'administrer', objet: objetTenu(item), a: { id: target.id, nom: nomDe(target) }, ...(traitement.sur > 1 ? { traitement: { n: traitement.n, sur: traitement.sur } } : {}),
   })];
   if (!attend) {
-    if (usageConsommeLObjet(item, objetDuNarratif(st.campaignNarratif, st.catalogue))) {
+    if (usageConsommeLObjet(item, objetDuNarratif(st.campaignNarratif, st.catalogue), st.catalogue)) {
       const usee = userLaFourniture(st, ph.fourniture, log);
       if (usee) set(ecrireLesPorteurs(get(), usee, st.catalogue));
     }

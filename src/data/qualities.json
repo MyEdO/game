@@ -4375,9 +4375,15 @@
       "note": "ADE II 04 l.248"
     },
     "capabilities": {
-      "objetMagique": true,
-      "critiqueInversible": true
+      "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "critique",
+        "inversion": true
+      }
+    ],
     "artefacts": [
       "arme"
     ]
@@ -4793,7 +4799,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 44,
-      "note": "MDG 06 l.164"
+      "note": "MDG 06 l.166"
     }
   },
   {
@@ -4825,7 +4831,7 @@
       {
         "book": "mer-des-griffes",
         "page": 157,
-        "note": "MDG 16 l.515 ; MDG 16 l.534"
+        "note": "MDG 16 l.517 ; MDG 16 l.536"
       },
       {
         "book": "rat-cornu",
@@ -4913,7 +4919,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 157,
-      "note": "MDG 16 l.506 ; #4372"
+      "note": "MDG 16 l.508 ; #4372"
     },
     "effects": [
       {
@@ -4959,7 +4965,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 157,
-      "note": "MDG 16 l.536"
+      "note": "MDG 16 l.538"
     },
     "alsoIn": [
       {
@@ -5135,7 +5141,28 @@
         "book": "empire-en-ruine",
         "page": 160
       }
-    ]
+    ],
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "confereDesQualites",
+        "qualites": [
+          {
+            "id": "percutante"
+          }
+        ],
+        "envers": {
+          "id": "peau-verte"
+        }
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {}
   },
   {
     "id": "rune-de-feu",
@@ -5166,30 +5193,132 @@
       {
         "book": "empire-en-ruine",
         "page": 160
+      },
+      {
+        "book": "guide-des-nains",
+        "page": 127,
+        "note": "DPG 34 l.35-39",
+        "quote": "Rune of Fire"
       }
     ],
-    "effects": [
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
       {
-        "trigger": "onHit",
-        "on": "victime",
-        "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+        "op": "light",
+        "radiusM": 20
+      }
+    ],
+    "selonLObjet": [
+      {
+        "exemplaires": 1,
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "en-flammes"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "exemplaires": 2,
+        "exemplairesMax": 2,
+        "capabilities": {
+          "projection": {
+            "jet": "capacite-de-tir",
+            "porteeDuBonus": "force-mentale",
+            "qualites": [
               {
-                "op": "condition",
-                "id": {
-                  "id": "en-flammes"
-                },
-                "value": 1
+                "id": "a-explosion",
+                "value": 4
+              }
+            ],
+            "effects": [
+              {
+                "trigger": "onHit",
+                "on": "victime",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "en-flammes"
+                        },
+                        "value": 2
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "exemplaires": 3,
+        "capabilities": {
+          "projection": {
+            "jet": "capacite-de-tir",
+            "porteeDuBonus": "force-mentale",
+            "qualites": [
+              {
+                "id": "a-explosion",
+                "value": 4
+              }
+            ],
+            "effects": [
+              {
+                "trigger": "onHit",
+                "on": "victime",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "en-flammes"
+                        },
+                        "value": 3
+                      }
+                    ]
+                  }
+                }
               }
             ]
           }
         }
       }
-    ]
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 16
+    }
   },
   {
     "id": "rune-maitresse-de-bris-de-cranes",
@@ -5215,6 +5344,21 @@
       "book": "empire-en-ruine",
       "page": 160,
       "note": "EER 084 l.447"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "severiteDesCritiques": {
+        "valeur": 40,
+        "localisations": [
+          "tete"
+        ]
+      }
+    },
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "majeure": true
     }
   },
   {
@@ -5241,7 +5385,27 @@
       "book": "empire-en-ruine",
       "page": 160,
       "note": "EER 084 l.447"
-    }
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 2,
+        "unite": "dr",
+        "contexte": "psych",
+        "psych": [
+          "peur",
+          "terreur"
+        ]
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {}
   },
   {
     "id": "rune-de-brise-sort",
@@ -5267,7 +5431,22 @@
       "book": "empire-en-ruine",
       "page": 160,
       "note": "EER 084 l.447"
-    }
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "incomingSpellDRMod",
+        "amount": -2,
+        "auTest": "nuisible"
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {}
   },
   {
     "id": "incident-sur-double-pair",
@@ -6470,7 +6649,8 @@
       "note": "ADE II 04 l.361, l.343 (pp.62-63)"
     },
     "capabilities": {
-      "objetMagique": true
+      "objetMagique": true,
+      "matiereSeule": true
     },
     "artefacts": [
       "armure"
@@ -7058,7 +7238,8 @@
       "objetMagique": true,
       "protectriceMajoree": {
         "valeur": 1
-      }
+      },
+      "matiereSeule": true
     },
     "artefacts": [
       "bouclier"
@@ -8531,6 +8712,4016 @@
     "boisson": {
       "gueuleDeBoisEnJours": true
     }
+  },
+  {
+    "id": "rune-de-decoupe",
+    "type": "qualities",
+    "label": "Rune de découpe",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-10",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9a46273e4122dcdd"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 127,
+      "note": "DPG 34 l.11-15"
+    },
+    "alsoIn": [
+      {
+        "book": "rat-cornu-compagnon",
+        "page": 82,
+        "note": "LRCC 71 l.31"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "weaponDamageMod",
+        "flat": 1
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 10
+    }
+  },
+  {
+    "id": "rune-maitresse-d-alaric-le-fou",
+    "type": "qualities",
+    "label": "Rune maîtresse d'Alaric le Fou",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-30",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e45b0714e2694497"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 127,
+      "note": "DPG 34 l.75-79"
+    },
+    "alsoIn": [
+      {
+        "book": "altdorf-couronne-de-l-empire",
+        "page": 78,
+        "note": "ACE 05 l.708",
+        "quote": "Ne soustrayez pas le Bonus d'Endurance ou les Points d'Armure"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "armourPierce",
+        "amount": 0,
+        "bypass": "all",
+        "ignoreBE": true
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 30,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-de-retribution",
+    "type": "qualities",
+    "label": "Rune de Rétribution",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-12",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "53134006cd1d6f2b"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 127,
+      "note": "DPG 34 l.17-21"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true,
+      "severiteDesCritiques": {
+        "valeur": 20,
+        "localisations": [
+          "tete",
+          "bras",
+          "corps",
+          "jambe"
+        ]
+      }
+    },
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 12
+    }
+  },
+  {
+    "id": "rune-de-tranchant",
+    "type": "qualities",
+    "label": "Rune de Tranchant",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-10",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c79acacab13d1847"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 127,
+      "note": "DPG 34 l.23-27"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "armourPierce",
+        "amount": 2
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 10
+    }
+  },
+  {
+    "id": "rune-d-effroi",
+    "type": "qualities",
+    "label": "Rune d'Effroi",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-14",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d0b137db325d9cbc"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 127,
+      "note": "DPG 34 l.29-33"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "peur",
+          "value": 1
+        },
+        "sAjoute": true
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 14
+    }
+  },
+  {
+    "id": "rune-de-fureur",
+    "type": "qualities",
+    "label": "Rune de Fureur",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-15",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "9ab586c5525bde98"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 127,
+      "note": "DPG 34 l.41-47"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true,
+      "compteDouble": true
+    },
+    "passive": [
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "maniement-de-deux-armes"
+        },
+        "sAjoute": true
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 15
+    }
+  },
+  {
+    "id": "rune-de-rancune",
+    "type": "qualities",
+    "label": "Rune de Rancune",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-10",
+          "secOcc": 3,
+          "b0": 0,
+          "b1": 0,
+          "sum": "555cc3e18fdf64c0"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 127,
+      "note": "DPG 34 l.49-53"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true,
+      "cibleRenommable": true
+    },
+    "specsSource": "ciblesPsy",
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "attaque",
+        "flatMod": 10,
+        "envers": {
+          "id": "$arg"
+        }
+      },
+      {
+        "op": "weaponDamageMod",
+        "flat": 1,
+        "envers": {
+          "id": "$arg"
+        }
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 10
+    }
+  },
+  {
+    "id": "rune-de-puissance",
+    "type": "qualities",
+    "label": "Rune de Puissance",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-10",
+          "secOcc": 4,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6bd44bd4109a0f79"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 127,
+      "note": "DPG 34 l.55-59"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "weaponDamageMod",
+        "flat": 3,
+        "envers": "plusGrand"
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 10
+    }
+  },
+  {
+    "id": "rune-de-vitesse",
+    "type": "qualities",
+    "label": "Rune de Vitesse",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rune-de-vitesse",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "be179ddaa63b0837"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 47,
+      "note": "MDG 06 l.251-253"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 127,
+        "note": "DPG 34 l.61-65",
+        "quote": "Rune of Speed"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "caracteristiqueDInitiative",
+        "flatMod": 10
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 10
+    }
+  },
+  {
+    "id": "rune-de-frappe",
+    "type": "qualities",
+    "label": "Rune de Frappe",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rune-de-frappe",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a0978eb494035bc9"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 47,
+      "note": "MDG 06 l.255-257"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 127,
+        "note": "DPG 34 l.67-73",
+        "quote": "Rune of Striking"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "attaque",
+        "flatMod": 10
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 14
+    }
+  },
+  {
+    "id": "rune-maitresse-de-bris",
+    "type": "qualities",
+    "label": "Rune maîtresse de Bris",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-20",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4350e6ccac725f45"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 127,
+      "note": "DPG 34 l.81-85"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "effects": [
+      {
+        "trigger": "onTestDArmeGagne",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "detruireLObjet",
+                "vise": "armeVisee",
+                "magique": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 20,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-de-vol",
+    "type": "qualities",
+    "label": "Rune maîtresse de Vol",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-20",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b3210941f7e8061a"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 128,
+      "note": "DPG 34 l.87-91"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "armeDeJet": {
+        "groupe": {
+          "id": "lancer"
+        },
+        "portee": {
+          "bf": 3
+        },
+        "qualites": [
+          {
+            "id": "precise"
+          }
+        ],
+        "revient": true
+      }
+    },
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 20,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-de-skalf-marteau-noir",
+    "type": "qualities",
+    "label": "Rune maîtresse de Skalf Marteau-noir",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-28",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "608f759d5b02f59e"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 128,
+      "note": "DPG 34 l.93-97"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "critOnRoll",
+        "mod": 1,
+        "equals": 0
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 28,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-du-tueur",
+    "type": "qualities",
+    "label": "Rune maîtresse du Tueur",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-20",
+          "secOcc": 3,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3fc1327a31ce1f27"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 128,
+      "note": "DPG 34 l.99-103"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "specsSource": "ciblesPsy",
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "attaque",
+        "inversion": true,
+        "envers": {
+          "id": "$arg"
+        }
+      },
+      {
+        "op": "weaponRollMod",
+        "phase": "critique",
+        "inversion": true,
+        "envers": {
+          "id": "$arg"
+        }
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 20,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-de-snorri-spangelhelm",
+    "type": "qualities",
+    "label": "Rune maîtresse de Snorri Spangelhelm",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-22",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a3c0b8b181cd3b76"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 128,
+      "note": "DPG 34 l.105-109"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 22,
+      "majeure": true
+    },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "testRate",
+        "reussiteANul": true
+      }
+    ]
+  },
+  {
+    "id": "rune-maitresse-de-celerite",
+    "type": "qualities",
+    "label": "Rune maîtresse de Célérité",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-20",
+          "secOcc": 4,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fb7471584d848449"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 128,
+      "note": "DPG 34 l.111-115"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 20,
+      "majeure": true
+    },
+    "confere": [
+      {
+        "id": "rapide"
+      }
+    ],
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "paradeAdverse",
+        "flatMod": -30
+      }
+    ]
+  },
+  {
+    "id": "rune-de-force",
+    "type": "qualities",
+    "label": "Rune de Force",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-14",
+          "secOcc": 3,
+          "b0": 0,
+          "b1": 0,
+          "sum": "dd86b652e65dba9d"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 128,
+      "note": "DPG 34 l.121-125"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "artefacts": [
+      "rune-d-armure"
+    ],
+    "rune": {
+      "dr": 14
+    },
+    "passive": [
+      {
+        "op": "weaponDamageMod",
+        "plusPA": "melee",
+        "chargeGated": true
+      }
+    ]
+  },
+  {
+    "id": "rune-de-robustesse",
+    "type": "qualities",
+    "label": "Rune de Robustesse",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-14",
+          "secOcc": 4,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c1af4698f2f58ba9"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 128,
+      "note": "DPG 34 l.127-131"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "endurance",
+        "mod": 10
+      }
+    ],
+    "artefacts": [
+      "rune-d-armure"
+    ],
+    "rune": {
+      "dr": 14
+    }
+  },
+  {
+    "id": "rune-de-fer",
+    "type": "qualities",
+    "label": "Rune de Fer",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-12",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5b8bf50dc18d53e6"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 128,
+      "note": "DPG 34 l.133-137"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "attrMod",
+        "attr": "wounds",
+        "mod": 2
+      }
+    ],
+    "artefacts": [
+      "rune-d-armure"
+    ],
+    "rune": {
+      "dr": 12
+    }
+  },
+  {
+    "id": "rune-de-resistance",
+    "type": "qualities",
+    "label": "Rune de Résistance",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-12",
+          "secOcc": 3,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4952092c1a7ac15d"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 128,
+      "note": "DPG 34 l.139-143"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "artefacts": [
+      "rune-d-armure"
+    ],
+    "rune": {
+      "dr": 12
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 10,
+        "contexte": "oppositionDeMelee"
+      }
+    ]
+  },
+  {
+    "id": "rune-de-rempart",
+    "type": "qualities",
+    "label": "Rune de Rempart",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-12",
+          "secOcc": 4,
+          "b0": 0,
+          "b1": 0,
+          "sum": "211a10e4d6dc1ad9"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 128,
+      "note": "DPG 34 l.145-149"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "artefacts": [
+      "rune-d-armure"
+    ],
+    "rune": {
+      "dr": 12
+    },
+    "passive": [
+      {
+        "op": "mitigateIncoming",
+        "mode": "degats",
+        "amount": 2,
+        "coupNulSansBlessure": true,
+        "contre": "distanceOuSort"
+      }
+    ]
+  },
+  {
+    "id": "rune-maitresse-d-inflexibilite",
+    "type": "qualities",
+    "label": "Rune maîtresse d'Inflexibilité",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bouclier-de-gudii",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "afebf8d442d1c23f"
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 82,
+      "note": "LRCC 71 l.27"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 128,
+        "note": "DPG 34 l.157-161",
+        "quote": "Master Rune of Adamant"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "endurance",
+        "mod": 10
+      }
+    ],
+    "agit": "sac",
+    "artefacts": [
+      "rune-d-armure"
+    ],
+    "rune": {
+      "dr": 22,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-de-gromril",
+    "type": "qualities",
+    "label": "Rune maîtresse de Gromril",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-20",
+          "secOcc": 5,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b045fdc3ca3e02ea"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 128,
+      "note": "DPG 34 l.163-167"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "beats": [
+        "points-faibles"
+      ],
+      "unbreakable": true,
+      "paIrreductibles": true
+    },
+    "artefacts": [
+      "rune-d-armure"
+    ],
+    "rune": {
+      "dr": 20,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-d-acier",
+    "type": "qualities",
+    "label": "Rune maîtresse d'Acier",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-20",
+          "secOcc": 6,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f57851c71fffe730"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 129,
+      "note": "DPG 34 l.169-173"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "rune-d-armure"
+    ],
+    "rune": {
+      "dr": 20,
+      "majeure": true
+    },
+    "passive": [
+      {
+        "op": "mitigateIncoming",
+        "mode": "plafond",
+        "blessures": 10
+      }
+    ]
+  },
+  {
+    "id": "rune-de-pierre",
+    "type": "qualities",
+    "label": "Rune de Pierre",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-10",
+          "secOcc": 6,
+          "b0": 0,
+          "b1": 0,
+          "sum": "46f082919128ad64"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 128,
+      "note": "DPG 34 l.151-155"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true,
+      "paDelta": 1
+    },
+    "artefacts": [
+      "rune-d-armure"
+    ],
+    "rune": {
+      "dr": 10,
+      "exempteDOrgueil": true
+    }
+  },
+  {
+    "id": "rune-de-clairvoyance",
+    "type": "qualities",
+    "label": "Rune de Clairvoyance",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rune-de-clairvoyance",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f69720c53efbbca6"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 47,
+      "note": "MDG 06 l.259-261"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 129,
+        "note": "DPG 34 l.179-183",
+        "quote": "Rune of Clear Sight"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "percerLesVapeurs"
+      }
+    ],
+    "selonLObjet": [
+      {
+        "exemplaires": 2,
+        "passive": [
+          {
+            "op": "percerLesVapeurs",
+            "magiques": true
+          }
+        ]
+      },
+      {
+        "exemplaires": 3,
+        "passive": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "infravision"
+            }
+          }
+        ]
+      }
+    ],
+    "artefacts": [
+      "talisman-runique"
+    ],
+    "rune": {
+      "dr": 8
+    }
+  },
+  {
+    "id": "rune-de-verite",
+    "type": "qualities",
+    "label": "Rune de Vérité",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-8",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "78774466d0520c49"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 129,
+      "note": "DPG 34 l.185-189"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "demasquerLeFaux"
+      }
+    ],
+    "artefacts": [
+      "talisman-runique"
+    ],
+    "rune": {
+      "dr": 8
+    }
+  },
+  {
+    "id": "rune-de-vision-lointaine",
+    "type": "qualities",
+    "label": "Rune de Vision Lointaine",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rune-de-vision-lointaine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "82dbd2e0527358bf"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 47,
+      "note": "MDG 06 l.263-265"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 129,
+        "note": "DPG 34 l.191-195",
+        "quote": "Rune of Far Sight"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "visionLointaine",
+        "porteeM": 2400
+      }
+    ],
+    "selonLObjet": [
+      {
+        "exemplaires": 2,
+        "passive": [
+          {
+            "op": "visionLointaine",
+            "porteeM": 3200
+          }
+        ]
+      },
+      {
+        "exemplaires": 3,
+        "passive": [
+          {
+            "op": "visionLointaine",
+            "porteeM": 6400
+          }
+        ]
+      }
+    ],
+    "artefacts": [
+      "talisman-runique"
+    ],
+    "rune": {
+      "dr": 10
+    }
+  },
+  {
+    "id": "rune-de-la-fournaise",
+    "type": "qualities",
+    "label": "Rune de la Fournaise",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-10",
+          "secOcc": 8,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4b1be5a05958384f"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 129,
+      "note": "DPG 34 l.197-201"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "artefacts": [
+      "talisman-runique"
+    ],
+    "rune": {
+      "dr": 10
+    },
+    "passive": [
+      {
+        "op": "premierEvite",
+        "quoi": "etat",
+        "etat": {
+          "id": "en-flammes"
+        },
+        "periode": "toujours"
+      },
+      {
+        "op": "weatherWard",
+        "volet": "chaleur"
+      },
+      {
+        "op": "mitigateIncoming",
+        "mode": "degats",
+        "amount": 4,
+        "typeDeDegats": {
+          "id": "feu"
+        }
+      }
+    ]
+  },
+  {
+    "id": "rune-de-chance",
+    "type": "qualities",
+    "label": "Rune de Chance",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-10",
+          "secOcc": 9,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5a8cb103e4d5fbe4"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 129,
+      "note": "DPG 34 l.203-207"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "attrMod",
+        "attr": "fortune",
+        "mod": 1
+      }
+    ],
+    "artefacts": [
+      "talisman-runique"
+    ],
+    "rune": {
+      "dr": 10
+    }
+  },
+  {
+    "id": "rune-de-retablissement",
+    "type": "qualities",
+    "label": "Rune de Rétablissement",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-10",
+          "secOcc": 10,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f6e4e552144ca82f"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 129,
+      "note": "DPG 34 l.209-213"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "effects": [
+      {
+        "trigger": "onWake",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "heal",
+                "amount": {
+                  "bonusOf": "endurance"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "artefacts": [
+      "talisman-runique"
+    ],
+    "rune": {
+      "dr": 10
+    }
+  },
+  {
+    "id": "rune-de-rupture-des-sorts",
+    "type": "qualities",
+    "label": "Rune de Rupture des Sorts",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-10",
+          "secOcc": 11,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7da284a2e5e8fee5"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 129,
+      "note": "DPG 34 l.215-219"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "artefacts": [
+      "talisman-runique"
+    ],
+    "rune": {
+      "dr": 10
+    },
+    "passive": [
+      {
+        "op": "imposeLeDe",
+        "de": 1,
+        "test": "dissipation"
+      }
+    ],
+    "recharge": {
+      "aventure": true
+    }
+  },
+  {
+    "id": "rune-de-devoration-des-sorts",
+    "type": "qualities",
+    "label": "Rune de Dévoration des Sorts",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-10",
+          "secOcc": 12,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3a66d3c9f266bdf4"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 129,
+      "note": "DPG 34 l.221-225"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "artefacts": [
+      "talisman-runique"
+    ],
+    "rune": {
+      "dr": 10
+    },
+    "selonLObjet": [
+      {
+        "exemplaires": 1,
+        "exemplairesMax": 1,
+        "effects": [
+          {
+            "trigger": "onSortDissipe",
+            "on": "victime",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "castPenalty",
+                    "blocked": true,
+                    "sort": "dissipe",
+                    "rounds": {
+                      "bonusOf": "force-mentale"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "exemplaires": 2,
+        "exemplairesMax": 2,
+        "effects": [
+          {
+            "trigger": "onSortDissipe",
+            "on": "victime",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "castPenalty",
+                    "blocked": true,
+                    "sort": "dissipe",
+                    "hours": {
+                      "bonusOf": "force-mentale"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "exemplaires": 3,
+        "effects": [
+          {
+            "trigger": "onSortDissipe",
+            "on": "victime",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "castPenalty",
+                    "blocked": true,
+                    "sort": "dissipe",
+                    "weeks": {
+                      "bonusOf": "force-mentale"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rune-de-garde",
+    "type": "qualities",
+    "label": "Rune de Garde",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-15",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bce9b7f6a4b385c9"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 129,
+      "note": "DPG 34 l.227-231"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "incomingAttackMod",
+        "mode": "all",
+        "amount": -10,
+        "incantation": true
+      }
+    ],
+    "artefacts": [
+      "talisman-runique"
+    ],
+    "rune": {
+      "dr": 15
+    }
+  },
+  {
+    "id": "rune-maitresse-d-equilibre",
+    "type": "qualities",
+    "label": "Rune maîtresse d'Équilibre",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-20",
+          "secOcc": 7,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d7c541c52a93c576"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 129,
+      "note": "DPG 34 l.233-237"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "grantReverseToken",
+        "incantationAdverse": "enVue"
+      }
+    ],
+    "artefacts": [
+      "talisman-runique"
+    ],
+    "rune": {
+      "dr": 20,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-d-industrie",
+    "type": "qualities",
+    "label": "Rune maîtresse d'Industrie",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-20",
+          "secOcc": 8,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d8a261d7ef942f36"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 129,
+      "note": "DPG 34 l.239-243"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "attrMod",
+        "attr": "activites",
+        "mod": 1
+      }
+    ],
+    "artefacts": [
+      "talisman-runique"
+    ],
+    "rune": {
+      "dr": 20,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-de-royaute",
+    "type": "qualities",
+    "label": "Rune maîtresse de Royauté",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-24",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d0395001325c6ee2"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 129,
+      "note": "DPG 34 l.245-249"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "grantReverseToken",
+        "skill": {
+          "id": "charme"
+        },
+        "groupes": [
+          "nain"
+        ]
+      },
+      {
+        "op": "grantReverseToken",
+        "skill": {
+          "id": "intimidation"
+        },
+        "groupes": [
+          "nain"
+        ]
+      },
+      {
+        "op": "grantReverseToken",
+        "skill": {
+          "id": "commandement"
+        },
+        "groupes": [
+          "nain"
+        ]
+      }
+    ],
+    "artefacts": [
+      "talisman-runique"
+    ],
+    "rune": {
+      "dr": 24,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-de-passage",
+    "type": "qualities",
+    "label": "Rune maîtresse de Passage",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-20",
+          "secOcc": 9,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fc92a9da537bd505"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 130,
+      "note": "DPG 34 l.251-255"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "traverserLesObstacles"
+      }
+    ],
+    "artefacts": [
+      "talisman-runique"
+    ],
+    "rune": {
+      "dr": 20,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-de-depit",
+    "type": "qualities",
+    "label": "Rune maîtresse de Dépit",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-24",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "896641dd3d86d916"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 130,
+      "note": "DPG 34 l.257-261"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "effects": [
+      {
+        "trigger": "onHitTaken",
+        "on": "victime",
+        "attackType": "melee",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 2,
+                      "sides": 10
+                    }
+                  },
+                  "ignoreTB": false,
+                  "ignoreAP": false,
+                  "localisationAuHasard": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "artefacts": [
+      "talisman-runique"
+    ],
+    "rune": {
+      "dr": 24,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-d-alarme",
+    "type": "qualities",
+    "label": "Rune d'Alarme",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-8",
+          "secOcc": 3,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1c409baa75d926cb"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 130,
+      "note": "DPG 34 l.267-271"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "artefacts": [
+      "rune-de-protection"
+    ],
+    "rune": {
+      "dr": 8,
+      "message": {
+        "phrase": 2,
+        "graveur": 3
+      }
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "ennemis",
+        "passive": [
+          {
+            "op": "sentinelle",
+            "tailleMin": "petite",
+            "bruyante": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rune-de-bataille",
+    "type": "qualities",
+    "label": "Rune de Bataille",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-18",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7f38c75c5f29b04f"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 130,
+      "note": "DPG 34 l.273-277"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "groupes": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onCombatStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "gainAdvantage",
+                        "amount": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "artefacts": [
+      "rune-de-protection"
+    ],
+    "rune": {
+      "dr": 18
+    }
+  },
+  {
+    "id": "rune-de-bravoure",
+    "type": "qualities",
+    "label": "Rune de Bravoure",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-14",
+          "secOcc": 5,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4b9e44ed880a1f70"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 130,
+      "note": "DPG 34 l.279-283"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "groupes": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": 10,
+            "contexte": "psych"
+          }
+        ]
+      }
+    ],
+    "artefacts": [
+      "rune-de-protection"
+    ],
+    "rune": {
+      "dr": 14
+    }
+  },
+  {
+    "id": "rune-de-decouverte",
+    "type": "qualities",
+    "label": "Rune de Découverte",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-8",
+          "secOcc": 4,
+          "b0": 0,
+          "b1": 0,
+          "sum": "75b58d4e9a8aa49f"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 130,
+      "note": "DPG 34 l.285-289"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "artefacts": [
+      "rune-de-protection"
+    ],
+    "rune": {
+      "dr": 8
+    }
+  },
+  {
+    "id": "rune-de-detection-des-ennemis",
+    "type": "qualities",
+    "label": "Rune de Détection des Ennemis",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-8",
+          "secOcc": 5,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cf032fd0a9f7a20d"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 130,
+      "note": "DPG 34 l.291-295"
+    },
+    "alsoIn": [
+      {
+        "book": "archives-de-l-empire-1",
+        "page": 68,
+        "note": "ADE I 05 l.414",
+        "quote": "Runes de Détection des Ennemis"
+      },
+      {
+        "book": "mer-des-griffes",
+        "page": 45,
+        "note": "MDG 06 l.175",
+        "quote": "Détection des Ennemis"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "artefacts": [
+      "rune-de-protection"
+    ],
+    "rune": {
+      "dr": 8
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "ennemis",
+        "groupes": [
+          "$arg"
+        ],
+        "passive": [
+          {
+            "op": "sentinelle",
+            "tailleMin": "minuscule"
+          }
+        ]
+      }
+    ],
+    "specsSource": "groupesDAppartenance"
+  },
+  {
+    "id": "rune-de-verrouillage",
+    "type": "qualities",
+    "label": "Rune de Verrouillage",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-6",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "34fc3a8964762652"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 130,
+      "note": "DPG 34 l.297-301"
+    },
+    "alsoIn": [
+      {
+        "book": "archives-de-l-empire-1",
+        "page": 68,
+        "note": "ADE I 05 l.410"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "testInterdit",
+            "skill": {
+              "id": "crochetage"
+            }
+          }
+        ]
+      }
+    ],
+    "selonLObjet": [
+      {
+        "exemplaires": 2,
+        "passive": [
+          {
+            "op": "aura",
+            "rayonRunique": 1,
+            "porteurCompris": true,
+            "passive": [
+              {
+                "op": "castPenalty",
+                "blocked": true,
+                "sorts": [
+                  "serrure-ouverte",
+                  "invitation"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "artefacts": [
+      "rune-de-protection"
+    ],
+    "rune": {
+      "dr": 6
+    }
+  },
+  {
+    "id": "rune-de-purification",
+    "type": "qualities",
+    "label": "Rune de Purification",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-10",
+          "secOcc": 13,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6f5c22b1bd8567b2"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 130,
+      "note": "DPG 34 l.303-307"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "groupes": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": 20,
+            "contexte": "toxineAmbiante"
+          }
+        ]
+      }
+    ],
+    "artefacts": [
+      "rune-de-protection"
+    ],
+    "rune": {
+      "dr": 10
+    }
+  },
+  {
+    "id": "rune-de-chatiment",
+    "type": "qualities",
+    "label": "Rune de Châtiment",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-8",
+          "secOcc": 6,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7a987c10ef5173c5"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 130,
+      "note": "DPG 34 l.309-313"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "chatieLesProfanateurs",
+            "etat": {
+              "id": "en-flammes"
+            },
+            "domaine": {
+              "id": "necromancie"
+            }
+          }
+        ]
+      }
+    ],
+    "artefacts": [
+      "rune-de-protection"
+    ],
+    "rune": {
+      "dr": 8
+    }
+  },
+  {
+    "id": "rune-de-sanctuaire",
+    "type": "qualities",
+    "label": "Rune de Sanctuaire",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-10",
+          "secOcc": 14,
+          "b0": 0,
+          "b1": 0,
+          "sum": "43966f49911e6408"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 130,
+      "note": "DPG 34 l.315-319"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "groupes": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "testMod",
+            "characteristic": "force-mentale",
+            "amount": 10,
+            "contexte": "dissipation"
+          }
+        ]
+      }
+    ],
+    "artefacts": [
+      "rune-de-protection"
+    ],
+    "rune": {
+      "dr": 10
+    }
+  },
+  {
+    "id": "rune-de-lenteur",
+    "type": "qualities",
+    "label": "Rune de Lenteur",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-12",
+          "secOcc": 5,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d3ba29e88b68e0c9"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 131,
+      "note": "DPG 34 l.321-325"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "ralentitLAssaut",
+            "metres": 4
+          }
+        ]
+      }
+    ],
+    "artefacts": [
+      "rune-de-protection"
+    ],
+    "rune": {
+      "dr": 12
+    }
+  },
+  {
+    "id": "rune-de-tuevermine",
+    "type": "qualities",
+    "label": "Rune de Tuevermine",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-10",
+          "secOcc": 15,
+          "b0": 0,
+          "b1": 0,
+          "sum": "35be0579d6240462"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 131,
+      "note": "DPG 34 l.327-331"
+    },
+    "alsoIn": [
+      {
+        "book": "archives-de-l-empire-1",
+        "page": 68,
+        "note": "ADE I 05 l.390",
+        "quote": "Runes de Tuevermine"
+      },
+      {
+        "book": "altdorf-couronne-de-l-empire",
+        "page": 201,
+        "note": "ACE 08 l.53",
+        "quote": "Runes de Tuevermine"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "groupes": [
+          "skaven",
+          "rats"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onTurnStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 2,
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "trigger": "onEntreeDansLAura",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 2,
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "artefacts": [
+      "rune-de-protection"
+    ],
+    "rune": {
+      "dr": 10
+    }
+  },
+  {
+    "id": "rune-maitresse-de-bannissement-du-chaos",
+    "type": "qualities",
+    "label": "Rune maîtresse de Bannissement du Chaos",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-20",
+          "secOcc": 10,
+          "b0": 0,
+          "b1": 0,
+          "sum": "621f20256b6d0e4e"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 131,
+      "note": "DPG 34 l.333-337"
+    },
+    "alsoIn": [
+      {
+        "book": "mer-des-griffes",
+        "page": 6,
+        "note": "MDG 01 l.63",
+        "quote": "runes maîtresses de bannissement du Chaos"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "groupes": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "avantageCompte",
+            "amount": 2,
+            "envers": {
+              "id": "demon"
+            }
+          },
+          {
+            "op": "grantReverseToken",
+            "menace": "corruption"
+          },
+          {
+            "op": "grantReverseToken",
+            "menace": "mutation"
+          }
+        ]
+      }
+    ],
+    "artefacts": [
+      "rune-de-protection"
+    ],
+    "rune": {
+      "dr": 20,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-de-grimnir",
+    "type": "qualities",
+    "label": "Rune maîtresse de Grimnir",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-22",
+          "secOcc": 3,
+          "b0": 0,
+          "b1": 0,
+          "sum": "eced18348fb04ea5"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 131,
+      "note": "DPG 34 l.339-343"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "groupes": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "incomingAttackMod",
+            "mode": "distance",
+            "amount": 1,
+            "unite": "desavantage"
+          }
+        ]
+      }
+    ],
+    "artefacts": [
+      "rune-de-protection"
+    ],
+    "rune": {
+      "dr": 22,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-de-grungni",
+    "type": "qualities",
+    "label": "Rune maîtresse de Grungni",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-22",
+          "secOcc": 4,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2bd47030e46c9ca3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 131,
+      "note": "DPG 34 l.345-349"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "groupes": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "grantReverseToken",
+            "incantationAdverse": "contreLePorteur"
+          }
+        ]
+      }
+    ],
+    "artefacts": [
+      "rune-de-protection"
+    ],
+    "rune": {
+      "dr": 22,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-de-stromni-barbe-rousse",
+    "type": "qualities",
+    "label": "Rune maîtresse de Stromni Barbe-rousse",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-20",
+          "secOcc": 11,
+          "b0": 0,
+          "b1": 0,
+          "sum": "77a40cdc27cee615"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 131,
+      "note": "DPG 34 l.351-355"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 2,
+        "affects": "allies",
+        "groupes": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onCombatStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "gainAdvantage",
+                        "amount": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "artefacts": [
+      "rune-de-protection"
+    ],
+    "rune": {
+      "dr": 20,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-de-valaya",
+    "type": "qualities",
+    "label": "Rune maîtresse de Valaya",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-22",
+          "secOcc": 5,
+          "b0": 0,
+          "b1": 0,
+          "sum": "37db1a9fb9b0ad7a"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 131,
+      "note": "DPG 34 l.357-361"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "groupes": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "grantReverseToken",
+            "characteristic": "force-mentale",
+            "contexte": "dissipation"
+          },
+          {
+            "op": "dissipationSansPortee"
+          }
+        ]
+      }
+    ],
+    "artefacts": [
+      "rune-de-protection"
+    ],
+    "rune": {
+      "dr": 22,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-de-precision",
+    "type": "qualities",
+    "label": "Rune de Précision",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-14",
+          "secOcc": 6,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4a34da04763c5a49"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 131,
+      "note": "DPG 34 l.367-371"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "attaque",
+        "flatMod": 10
+      }
+    ],
+    "artefacts": [
+      "rune-d-ingenierie"
+    ],
+    "rune": {
+      "dr": 14
+    }
+  },
+  {
+    "id": "rune-d-embrasement",
+    "type": "qualities",
+    "label": "Rune d'Embrasement",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-16",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "20533a9580a741da"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 131,
+      "note": "DPG 34 l.373-377"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "artefacts": [
+      "rune-d-ingenierie"
+    ],
+    "rune": {
+      "dr": 16
+    }
+  },
+  {
+    "id": "rune-de-forge",
+    "type": "qualities",
+    "label": "Rune de Forge",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-10",
+          "secOcc": 16,
+          "b0": 0,
+          "b1": 0,
+          "sum": "46e7120dec4aea6c"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 131,
+      "note": "DPG 34 l.379-383"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "artefacts": [
+      "rune-d-ingenierie"
+    ],
+    "rune": {
+      "dr": 10
+    },
+    "passive": [
+      {
+        "op": "maladresseEvitable"
+      }
+    ],
+    "recharge": {
+      "aventure": true
+    }
+  },
+  {
+    "id": "rune-de-penetration",
+    "type": "qualities",
+    "label": "Rune de Pénétration",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-14",
+          "secOcc": 7,
+          "b0": 0,
+          "b1": 0,
+          "sum": "99b45f139e9378ca"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 131,
+      "note": "DPG 34 l.385-389"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "weaponDamageMod",
+        "flat": 2
+      }
+    ],
+    "artefacts": [
+      "rune-d-ingenierie"
+    ],
+    "rune": {
+      "dr": 14
+    }
+  },
+  {
+    "id": "rune-de-rechargement",
+    "type": "qualities",
+    "label": "Rune de Rechargement",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-12",
+          "secOcc": 6,
+          "b0": 0,
+          "b1": 0,
+          "sum": "263729215f2e83ea"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 131,
+      "note": "DPG 34 l.391-395"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true,
+      "baisseDIndice": {
+        "qualite": {
+          "id": "recharge"
+        },
+        "de": 2,
+        "jamaisAZeroAvec": {
+          "id": "salve"
+        }
+      }
+    },
+    "artefacts": [
+      "rune-d-ingenierie"
+    ],
+    "rune": {
+      "dr": 12
+    }
+  },
+  {
+    "id": "rune-de-traque",
+    "type": "qualities",
+    "label": "Rune de Traque",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-10",
+          "secOcc": 17,
+          "b0": 0,
+          "b1": 0,
+          "sum": "353e54afc7b89364"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 131,
+      "note": "DPG 34 l.397-401"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "attaque",
+        "flatMod": 20,
+        "envers": "enVol"
+      }
+    ],
+    "artefacts": [
+      "rune-d-ingenierie"
+    ],
+    "rune": {
+      "dr": 10
+    }
+  },
+  {
+    "id": "rune-de-l-inebranlable",
+    "type": "qualities",
+    "label": "Rune de l'Inébranlable",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-14",
+          "secOcc": 8,
+          "b0": 0,
+          "b1": 0,
+          "sum": "85633dd58967e5c2"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 131,
+      "note": "DPG 34 l.403-407"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "artefacts": [
+      "rune-d-ingenierie"
+    ],
+    "rune": {
+      "dr": 14
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "affects": "servants",
+        "groupes": [
+          "nain"
+        ],
+        "passive": [
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onCombatStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "gainAdvantage",
+                        "amount": 1,
+                        "tantQuAuPoste": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rune-du-vaillant",
+    "type": "qualities",
+    "label": "Rune du Vaillant",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-10",
+          "secOcc": 18,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1507729c08fe0727"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 132,
+      "note": "DPG 34 l.409-413"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "artefacts": [
+      "rune-d-ingenierie"
+    ],
+    "rune": {
+      "dr": 10
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "affects": "servants",
+        "groupes": [
+          "nain"
+        ],
+        "passive": [
+          {
+            "op": "charMod",
+            "characteristic": "force-mentale",
+            "mod": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rune-maitresse-de-defense",
+    "type": "qualities",
+    "label": "Rune maîtresse de Défense",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-20",
+          "secOcc": 12,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b93cc39668eb1261"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 132,
+      "note": "DPG 34 l.415-419"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "rune-d-ingenierie"
+    ],
+    "rune": {
+      "dr": 20,
+      "majeure": true
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "affects": "servants",
+        "passive": [
+          {
+            "op": "incomingAttackMod",
+            "mode": "distance",
+            "amount": -30,
+            "rangee": "couvert"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rune-maitresse-de-dissimulation",
+    "type": "qualities",
+    "label": "Rune maîtresse de Dissimulation",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-20",
+          "secOcc": 13,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d1ea6c07166cd4f2"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 132,
+      "note": "DPG 34 l.421-425"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "invisibleJusquAuTir"
+      }
+    ],
+    "artefacts": [
+      "rune-d-ingenierie"
+    ],
+    "rune": {
+      "dr": 20,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-d-immolation",
+    "type": "qualities",
+    "label": "Rune maîtresse d'Immolation",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-20",
+          "secOcc": 14,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ae1869c0bc0ba5e3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 132,
+      "note": "DPG 34 l.427-431"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": {
+          "near": "victime",
+          "radiusMeters": 6
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": 15,
+                "ignoreTB": false,
+                "ignoreAP": false,
+                "localisationAuHasard": true
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onObjetUtilise",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": 15,
+                "ignoreTB": false,
+                "ignoreAP": false,
+                "localisationAuHasard": true
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onObjetUtilise",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "detruireLObjet",
+                "vise": "objetUtilise"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "recharge": {
+      "aventure": true
+    },
+    "reserveeAuxGroupes": [
+      "nain"
+    ],
+    "artefacts": [
+      "rune-d-ingenierie"
+    ],
+    "rune": {
+      "dr": 20,
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-d-embrochement",
+    "type": "qualities",
+    "label": "Rune maîtresse d'Embrochement",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-22",
+          "secOcc": 6,
+          "b0": 0,
+          "b1": 0,
+          "sum": "676930da33dc0ae5"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 132,
+      "note": "DPG 34 l.433-437"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "rune-d-ingenierie"
+    ],
+    "rune": {
+      "dr": 22,
+      "majeure": true
+    },
+    "passive": [
+      {
+        "op": "imposeLeDe",
+        "de": 1,
+        "test": "tirCritique"
+      }
+    ],
+    "recharge": {
+      "aventure": true
+    }
+  },
+  {
+    "id": "rune-de-preservation",
+    "type": "qualities",
+    "label": "Rune de Préservation",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armour-of-skaldour",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "216a53cb87831e16"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 7,
+      "note": "LSS 05 l.49"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true,
+      "beats": [
+        "points-faibles"
+      ]
+    },
+    "artefacts": [
+      "rune-d-armure"
+    ],
+    "rune": {}
+  },
+  {
+    "id": "rune-maitresse-de-skaldour",
+    "type": "qualities",
+    "label": "Rune maîtresse de Skaldour",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armour-of-skaldour",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "f02a59f724fc8662"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 7,
+      "note": "LSS 05 l.53"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "mitigateIncoming",
+        "mode": "degats",
+        "amount": 4,
+        "coupNulSansBlessure": true
+      }
+    ],
+    "artefacts": [
+      "rune-d-armure"
+    ],
+    "rune": {
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-de-tuegeant",
+    "type": "qualities",
+    "label": "Rune maîtresse de Tuegéant",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "axe-of-grimnir",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "e58497506106deff"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 7,
+      "note": "LSS 05 l.61"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "attaque",
+        "inversion": true,
+        "envers": {
+          "id": "geants"
+        }
+      },
+      {
+        "op": "weaponRollMod",
+        "phase": "critique",
+        "inversion": true,
+        "envers": {
+          "id": "geants"
+        }
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-d-ecrasement",
+    "type": "qualities",
+    "label": "Rune maîtresse d'Écrasement",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hammer-of-azul",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "b42932f2ab6aa9fd"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 11,
+      "note": "LSS 09 l.45"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "multiplieLesBlessures",
+        "facteur": 2,
+        "plus": 4
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-maitresse-d-epouvante",
+    "type": "qualities",
+    "label": "Rune maîtresse d'Épouvante",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "thunderhorn",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "69b714f5c98cd066"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 11,
+      "note": "LSS 09 l.59"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "talisman-runique"
+    ],
+    "rune": {
+      "majeure": true
+    },
+    "recharge": {
+      "heures": 24
+    },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": {
+          "near": "soi",
+          "radiusMeters": {
+            "times": {
+              "of": {
+                "charOf": "endurance"
+              },
+              "factor": 2
+            }
+          }
+        },
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "relation",
+                "who": "target",
+                "is": "adversaire"
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "immunitePsychologique",
+                  "who": "target"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": -10,
+                  "durationRounds": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "rune-de-parade",
+    "type": "qualities",
+    "label": "Rune de Parade",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "axe-of-dargo",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "b33f4b74a7faebeb"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 13,
+      "note": "LSS 10 l.55"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "paradeDuDefenseur",
+        "inversion": true
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {}
+  },
+  {
+    "id": "rune-maitresse-du-tueur-de-gobelins",
+    "type": "qualities",
+    "label": "Rune maîtresse du Tueur de Gobelins",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "thurma-s-warhammer",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "10ca38693967428e"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 33,
+      "note": "LSS 25 l.37"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "attaque",
+        "inversion": true,
+        "envers": {
+          "id": "gobelins-et-snotlings"
+        }
+      },
+      {
+        "op": "weaponRollMod",
+        "phase": "critique",
+        "inversion": true,
+        "envers": {
+          "id": "gobelins-et-snotlings"
+        }
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "majeure": true
+    }
+  },
+  {
+    "id": "rune-de-distance",
+    "type": "qualities",
+    "label": "Rune de Distance",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maitres-des-runes-imperiaux",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "e2f089910d35fbfa"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 52,
+      "note": "ADE I 04 l.125"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "artefacts": [
+      "talisman-runique"
+    ],
+    "rune": {}
   },
   {
     "id": "bois-du-bosquet-eternel",

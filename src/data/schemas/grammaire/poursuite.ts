@@ -90,7 +90,7 @@ const environnementSchema = structureDuDomaine(nommerChamps(z.strictObject({
   trouver: { label: 'Trouver un Obstacle', hint: 'La Difficulté du Test de Perception ; absente : impossible' },
 }), DE_LA_POURSUITE);
 
-/** Une rangée du tableau de progression, lue au DR. AA 10 l.333-344 */
+/** Une rangée du tableau de progression, lue au DR. AA 10 l.333-343 */
 const progressionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   dr: z.number().int().optional(),
   ecart: z.number().int().optional(),

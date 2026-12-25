@@ -1274,6 +1274,30 @@ Si tu as tiré l'une de ces Carrières, tu peux relancer 1d100, ou garder la pre
 
 ## Caractères, liens et emplois tirés au sort (GMB, GMI)
 
+### Règle
+
+#### Liens au sort › Liens entre Personnages
+
+**Tire d'où deux Personnages se connaissent**, ou un Personnage et un PNJ. Ton passé reste le tien : un lien qui ne lui va pas se retire. (GMB 36 l.156)
+
+Table : effectTables/liens-entre-personnages
+
+#### Emploi au sort › Qui
+
+**Trois jets font une aventure** : qui vous engage, pour quoi faire, et pourquoi. (GMB 36 l.49)
+
+Table : effectTables/emploi-qui
+
+#### Emploi au sort › Quoi
+
+Table : effectTables/emploi-quoi
+
+#### Emploi au sort › Pourquoi
+
+Table : effectTables/emploi-pourquoi
+
+### Preuves
+
 | Table | Dé | Rend | Réf |
 |---|---|---|---|
 | Trait, Motivation, Ambition et manie | 1d100 par colonne, 25 rangées | le caractère d'un Personnage ou d'un PNJ | `GMI 01 l.38-64` |
@@ -1293,6 +1317,16 @@ Aucune de ces tables ne porte de règle chiffrée. Un lien peut aussi unir un Pe
 ---
 
 ## Destinées d'exemple (GMB)
+
+### Règle
+
+#### Destinée tirée au sort › Tirer sa Destinée
+
+**Avec le Talent *Destinée***, écris la prédiction de ta mort ou tire-la dans cette liste. (GMB 36 l.270)
+
+Table : effectTables/tableau-des-destinees
+
+### Preuves
 
 Cent Destinées d'exemple au d100, pour le Talent Destinée (`GMB 36 l.268-373`). Le Talent laisse la prédiction à l'accord du joueur et du MJ ; une mort qui y correspond laisse au prochain Personnage la moitié des PX du défunt (`LDB 10 l.315`).
 

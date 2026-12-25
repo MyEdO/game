@@ -3,12 +3,11 @@
  *  entrées d'un en-tête (`ouvrirLaCampagne`, MyEdO/game#7230), la sauvegarde
  *  (`SaveGame`), seul état durable, le rechargement, la projection et le tour ; et ce que sa page dit d'un tour joué, la
  *  chronique de ses faits et le lieu et les camps de chacune de ses rencontres. */
+import { t } from '../i18n';
 import { enListe } from '../lib/enListe';
 import {
   endroitAuPlan,
-  nomDeLaRoute,
   paquetDuJeu,
-  placeById,
   snapshotSave,
   type BuiltinCampaign,
   type Coeur,
@@ -75,13 +74,9 @@ const GENRES_DE_LA_VIE_MATERIELLE: ReadonlySet<FaitApplique['genre']> = new Set(
 /** L'entrée `e` du journal d'un tour va-t-elle à la chronique : un fait du tour, ou un fait de la vie matérielle. */
 export const dansLaChronique = (e: EntreeDuJournal): boolean => e.sorte === 'tour' || (e.sorte === 'fait' && GENRES_DE_LA_VIE_MATERIELLE.has(e.fait.genre));
 
-/** Où se tient la rencontre `r` de la partie `o` : son lieu, ou sa route et ses deux bouts, et son nom. */
-export function endroitDeLaRencontre(o: PartieAuGroupe, r: RencontreJouee): { ou: EndroitDeLaCarte; nom: string } {
-  const carte = o.partie.etat().worldMap!;
-  if ('lieu' in r) return { ou: { lieu: r.lieu.lieu }, nom: placeById(carte, r.lieu.lieu)!.label };
-  const route = carte.routes.find((x) => x.id === r.route)!;
-  return { ou: { entre: [route.a.id, route.b.id], route: route.id }, nom: nomDeLaRoute(carte, route) };
-}
+/** Une rencontre qu'un tour a révélée, telle que sa page la dit : son lieu, ou sa route et ses deux bouts, son nom, ses
+ *  camps, « A et B contre C », et son combat, `null` quand elle s'est résumée sans combat (`resumerLaRencontre`). */
+export interface RencontreDite { ou: EndroitDeLaCarte; nom: string; camps: string; combat: RencontreJouee['combat'] | null }
 
 /** Celles des rencontres `rencontres` de la partie `o` que montre le plan `monde` de sa carte, chacune où il la montre
  *  (`endroitAuPlan`). */
@@ -92,9 +87,23 @@ export function rencontresDuPlan<R extends { ou: EndroitDeLaCarte }>(o: PartieAu
   });
 }
 
-/** Les camps de la rencontre `r`, « A et B contre C », chaque compagnie par son nom tel que son rapport le porte : une
- *  compagnie dissoute depuis n'est plus à l'état. MyEdO/game#5959, MyEdO/game#6081 */
-export function compagniesDeLaRencontre(r: RencontreJouee): string {
-  const nom = new Map(r.rapport.compagnies.map((c) => [c.id, c.label]));
-  return r.camps.map((camp) => enListe(camp.map((id) => nom.get(id)!))).join(' contre ');
+/** Les rencontres du tour joué `tour`, dans l'ordre où son journal les révèle (`poserLesRencontres`), jouées ou résumées,
+ *  chacune sous les noms que son fait garde : une compagnie dissoute depuis n'est plus à l'état. MyEdO/game#5959,
+ *  MyEdO/game#6081, MyEdO/game#5982 */
+export function rencontresDuTour({ rencontres, journal }: TourJoue): RencontreDite[] {
+  const jouees = [...rencontres];
+  return journal.flatMap((e): RencontreDite[] => {
+    if (e.sorte !== 'tour' || e.fait.genre !== 'rencontre') return [];
+    const { fait } = e;
+    const camps = JSON.stringify(fait.camps.map((camp) => camp.map((c) => c.id)));
+    const i = jouees.findIndex((r) => JSON.stringify(r.camps) === camps);
+    const [jouee] = i < 0 ? [] : jouees.splice(i, 1);
+    return [{
+      ...('lieu' in fait
+        ? { ou: { lieu: fait.lieu.id }, nom: fait.lieu.nom }
+        : { ou: { entre: [fait.route[0].id, fait.route[1].id], route: fait.idDeRoute }, nom: t('carte.route', { depart: fait.route[0].nom, arrivee: fait.route[1].nom }) }),
+      camps: fait.camps.map((camp) => enListe(camp.map((c) => c.nom))).join(' contre '),
+      combat: jouee?.combat ?? null,
+    }];
+  });
 }

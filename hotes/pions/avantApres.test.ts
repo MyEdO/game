@@ -6,12 +6,12 @@ import { terrainDeLaScene } from '../../src/hote/projection';
 import { arena } from '../../src/noyau/index';
 import { PAGES } from '../../scripts/web/accueil/accueil';
 import AVANT from './avant-apres/avant/index.json';
-import { planche } from './avantApres';
+import { monterLaPlanche } from './avantApres';
 
 const sections = sectionsDeLaGalerie();
 const decors = decorsDeLaGalerie();
 const racine = document.createElement('main');
-racine.innerHTML = planche(sections, decors);
+monterLaPlanche(racine, sections, decors);
 
 /** Les cartes de la section `id`, chacune par sa clé. */
 const cartes = (id: string) => [...racine.querySelectorAll<HTMLElement>(`[data-section="${id}"] .carte-avant-apres`)];

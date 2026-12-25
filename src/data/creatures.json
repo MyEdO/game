@@ -2193,7 +2193,7 @@
       "foret"
     ],
     "provenanceDesMilieux": {
-      "maison": "Le LDB ne place pas le loup ; les loups vivent cachés dans les bois (ZI 01 l.202)."
+      "maison": "Le LDB ne place pas le loup ; les loups vivent cachés dans les bois (ZI 01 l.224)."
     },
     "harvest": {
       "rarity": "commune",
@@ -3388,7 +3388,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 318,
-        "note": "LDB 79 l.16"
+        "note": "LDB 79 l.23"
       }
     },
     "harvest": {
@@ -3593,7 +3593,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 318,
-        "note": "LDB 79 l.30"
+        "note": "LDB 79 l.37"
       }
     },
     "harvest": {
@@ -3774,7 +3774,7 @@
         "source": {
           "book": "livre-de-base",
           "page": 319,
-          "note": "LDB 79 l.51"
+          "note": "LDB 79 l.57"
         },
         "maison": "Le statbloc imprime « Souffle +15 (divers) » sans nommer de Type ; le Type retenu est Feu (lecture recommandée, révisable, #3038)."
       },
@@ -3966,7 +3966,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 319,
-        "note": "LDB 79 l.61"
+        "note": "LDB 79 l.67"
       }
     },
     "harvest": {
@@ -4090,7 +4090,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 320,
-        "note": "LDB 79 l.76"
+        "note": "LDB 79 l.81"
       }
     },
     "variants": [
@@ -4296,7 +4296,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 320,
-        "note": "LDB 79 l.86"
+        "note": "LDB 79 l.91"
       }
     },
     "variants": [
@@ -4540,7 +4540,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 321,
-        "note": "LDB 79 l.105"
+        "note": "LDB 79 l.109"
       }
     },
     "harvest": {
@@ -4909,7 +4909,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 322,
-        "note": "LDB 79 l.136"
+        "note": "LDB 79 l.139"
       }
     },
     "harvest": {
@@ -5034,7 +5034,7 @@
       "montagne"
     ],
     "provenanceDesMilieux": {
-      "maison": "Le LDB ne place pas la manticore ; rangée avec les monstres ailés des montagnes, comme le griffon (LDB 79 l.86)."
+      "maison": "Le LDB ne place pas la manticore ; rangée avec les monstres ailés des montagnes, comme le griffon (LDB 79 l.91)."
     },
     "harvest": {
       "rarity": "rare",
@@ -5237,7 +5237,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 323,
-        "note": "LDB 79 l.169"
+        "note": "LDB 79 l.171"
       }
     },
     "harvest": {
@@ -5416,7 +5416,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 323,
-        "note": "LDB 79 l.185"
+        "note": "LDB 79 l.187"
       }
     },
     "harvest": {
@@ -5622,7 +5622,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 323,
-        "note": "LDB 79 l.199"
+        "note": "LDB 79 l.201"
       }
     },
     "harvest": {
@@ -5853,7 +5853,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 324,
-        "note": "LDB 79 l.240-242"
+        "note": "LDB 79 l.241-243"
       }
     },
     "harvest": {
@@ -6458,7 +6458,7 @@
       "souterrain"
     ],
     "provenanceDesMilieux": {
-      "maison": "Le LDB ne place pas le gobelin ; gobelins des forêts (ZI 01 l.140) et de la nuit, des tunnels et grottes des montagnes (TT 03 l.122)."
+      "maison": "Le LDB ne place pas le gobelin ; gobelins des forêts (ZI 01 l.162) et de la nuit, des tunnels et grottes des montagnes (TT 03 l.122)."
     },
     "variants": [
       {
@@ -10242,8 +10242,16 @@
           "sec": "guerrier-du-chaos",
           "secOcc": 1,
           "b0": 0,
-          "b1": 3,
-          "sum": "87d2a013e548787a"
+          "b1": 1,
+          "sum": "7cc3347ad36b771b"
+        },
+        {
+          "kind": "blocs",
+          "sec": "guerrier-du-chaos",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 6,
+          "sum": "784d26cb291d18fa"
         }
       ]
     },
@@ -10671,7 +10679,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 335,
-        "note": "LDB 84 l.16"
+        "note": "LDB 84 l.23"
       }
     },
     "variants": [
@@ -10883,7 +10891,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 335,
-        "note": "LDB 84 l.16"
+        "note": "LDB 84 l.23"
       }
     },
     "variants": [
@@ -11244,7 +11252,7 @@
       "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     },
     "alsoIn": [
       {
@@ -11359,7 +11367,7 @@
       "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     },
     "alsoIn": [
       {
@@ -11658,7 +11666,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 336,
-        "note": "LDB 84 l.63"
+        "note": "LDB 84 l.69"
       }
     },
     "variants": [
@@ -11910,7 +11918,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 337,
-        "note": "LDB 84 l.88"
+        "note": "LDB 84 l.93"
       }
     },
     "variants": [
@@ -12123,7 +12131,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 336,
-        "note": "LDB 84 l.63"
+        "note": "LDB 84 l.69"
       }
     },
     "variants": [
@@ -12634,7 +12642,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 10,
-        "note": "ZI 01 l.38"
+        "note": "ZI 01 l.60"
       }
     }
   },
@@ -12883,7 +12891,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 12,
-        "note": "ZI 01 l.88"
+        "note": "ZI 01 l.110"
       }
     }
   },
@@ -13029,7 +13037,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 12,
-        "note": "ZI 01 l.94"
+        "note": "ZI 01 l.116"
       }
     }
   },
@@ -13135,7 +13143,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 14,
-        "note": "ZI 01 l.140"
+        "note": "ZI 01 l.162"
       }
     }
   },
@@ -13247,7 +13255,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 14,
-        "note": "ZI 01 l.140"
+        "note": "ZI 01 l.162"
       }
     }
   },
@@ -13372,7 +13380,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 16,
-        "note": "ZI 01 l.206"
+        "note": "ZI 01 l.228"
       }
     }
   },
@@ -13597,7 +13605,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 18,
-        "note": "ZI 01 l.266"
+        "note": "ZI 01 l.288"
       }
     }
   },
@@ -15034,7 +15042,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 88,
-        "note": "MSRC 15 l.94"
+        "note": "MSRC 15 l.104"
       }
     }
   },
@@ -15300,7 +15308,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 336,
-        "note": "LDB 84 l.63"
+        "note": "LDB 84 l.69"
       }
     }
   },
@@ -15436,7 +15444,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 337,
-        "note": "LDB 84 l.88"
+        "note": "LDB 84 l.93"
       }
     }
   },
@@ -15567,7 +15575,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 336,
-        "note": "LDB 84 l.63"
+        "note": "LDB 84 l.69"
       }
     }
   },
@@ -15753,7 +15761,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 336,
-        "note": "LDB 84 l.63"
+        "note": "LDB 84 l.69"
       }
     }
   },
@@ -17022,7 +17030,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 59,
-        "note": "ZI 05 l.299"
+        "note": "ZI 05 l.300"
       }
     }
   },
@@ -17150,7 +17158,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 60,
-        "note": "ZI 05 l.322"
+        "note": "ZI 05 l.323"
       }
     }
   },
@@ -17288,7 +17296,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 63,
-        "note": "ZI 05 l.357"
+        "note": "ZI 05 l.358"
       }
     },
     "variants": [
@@ -17462,7 +17470,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 63,
-        "note": "ZI 05 l.357"
+        "note": "ZI 05 l.358"
       }
     }
   },
@@ -17588,7 +17596,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 63,
-        "note": "ZI 05 l.387"
+        "note": "ZI 05 l.388"
       }
     }
   },
@@ -17899,7 +17907,7 @@
       "montagne"
     ],
     "provenanceDesMilieux": {
-      "maison": "Le Zoo impérial ne place pas la chimère ; rangée avec les monstres ailés des montagnes, comme le griffon (LDB 79 l.86)."
+      "maison": "Le Zoo impérial ne place pas la chimère ; rangée avec les monstres ailés des montagnes, comme le griffon (LDB 79 l.91)."
     }
   },
   {
@@ -21037,7 +21045,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 336,
-        "note": "LDB 84 l.63"
+        "note": "LDB 84 l.69"
       }
     }
   },
@@ -21665,7 +21673,7 @@
       "foret"
     ],
     "provenanceDesMilieux": {
-      "maison": "Middenheim ne place pas le loup blanc ; il suit le loup, des bois (ZI 01 l.202)."
+      "maison": "Middenheim ne place pas le loup blanc ; il suit le loup, des bois (ZI 01 l.224)."
     }
   },
   {
@@ -29341,14 +29349,14 @@
           "sec": "triton",
           "secOcc": 1,
           "b0": 0,
-          "b1": 5,
-          "sum": "6717fbfa922e52b5"
+          "b1": 6,
+          "sum": "f820d559fe5139a6"
         },
         {
           "kind": "blocs",
           "sec": "triton",
           "secOcc": 1,
-          "b0": 11,
+          "b0": 12,
           "finSec": "trident-de-triton",
           "finSecOcc": 1,
           "b1": 2,
@@ -30376,7 +30384,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 154,
-      "note": "MDG 16 l.436"
+      "note": "MDG 16 l.438"
     },
     "alsoIn": [
       {
@@ -32264,7 +32272,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 86,
-        "note": "MSRC 15 l.16"
+        "note": "MSRC 15 l.26"
       }
     },
     "harvest": {
@@ -32395,7 +32403,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 86,
-        "note": "MSRC 15 l.31"
+        "note": "MSRC 15 l.41"
       }
     },
     "harvest": {
@@ -32527,7 +32535,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 86,
-        "note": "MSRC 15 l.50"
+        "note": "MSRC 15 l.60"
       }
     }
   },
@@ -32613,7 +32621,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 88,
-        "note": "MSRC 15 l.70"
+        "note": "MSRC 15 l.80"
       }
     },
     "sansRecolte": "Esprit de la rivière, dont il ne reste aucun corps."
@@ -56516,7 +56524,7 @@
       "foret"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le loup du LDB, des bois (ZI 01 l.202)."
+      "maison": "Il suit le loup du LDB, des bois (ZI 01 l.224)."
     }
   },
   {
@@ -56663,7 +56671,7 @@
       "foret"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le loup du LDB, des bois (ZI 01 l.202)."
+      "maison": "Il suit le loup du LDB, des bois (ZI 01 l.224)."
     }
   },
   {
@@ -56829,7 +56837,7 @@
       "foret"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le loup du LDB, des bois (ZI 01 l.202)."
+      "maison": "Il suit le loup du LDB, des bois (ZI 01 l.224)."
     }
   },
   {
@@ -57019,7 +57027,7 @@
       "foret"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le loup du LDB, des bois (ZI 01 l.202)."
+      "maison": "Il suit le loup du LDB, des bois (ZI 01 l.224)."
     }
   },
   {
@@ -64493,7 +64501,7 @@
       "demon"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -64614,7 +64622,7 @@
       "demon"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -64747,7 +64755,7 @@
       "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -64884,7 +64892,7 @@
       "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -65024,7 +65032,7 @@
       "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -65173,7 +65181,7 @@
       "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -65325,7 +65333,7 @@
       "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -65465,7 +65473,7 @@
       "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -65623,7 +65631,7 @@
       "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -65789,7 +65797,7 @@
       "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -65964,7 +65972,7 @@
       "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -66139,7 +66147,7 @@
       "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -66244,7 +66252,7 @@
       "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -66348,7 +66356,7 @@
       "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -66471,7 +66479,7 @@
       "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -66619,7 +66627,7 @@
       "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -66776,7 +66784,7 @@
       "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -66944,7 +66952,7 @@
       "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -67112,7 +67120,7 @@
       "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -67194,7 +67202,7 @@
       "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -67307,7 +67315,7 @@
       "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -67424,7 +67432,7 @@
       "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -67563,7 +67571,7 @@
       "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -67699,7 +67707,7 @@
       "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -67852,7 +67860,7 @@
       "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -68017,7 +68025,7 @@
       "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -68179,7 +68187,7 @@
       "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -68342,7 +68350,7 @@
       "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -68506,7 +68514,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -68677,7 +68685,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -68864,7 +68872,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -69067,7 +69075,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -69228,7 +69236,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -69421,7 +69429,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -69649,7 +69657,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -69888,7 +69896,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -70055,7 +70063,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -70246,7 +70254,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -70462,7 +70470,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -70698,7 +70706,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -70899,7 +70907,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -71124,7 +71132,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -71362,7 +71370,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -71628,7 +71636,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -71803,7 +71811,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -72024,7 +72032,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -72289,7 +72297,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -72583,7 +72591,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -72744,7 +72752,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -72933,7 +72941,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -73145,7 +73153,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -73375,7 +73383,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -73549,7 +73557,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -73766,7 +73774,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -74016,7 +74024,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -74286,7 +74294,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -74423,7 +74431,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -74598,7 +74606,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -74796,7 +74804,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -75014,7 +75022,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -75276,7 +75284,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -75563,7 +75571,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -80513,7 +80521,7 @@
       "riviere"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le troll du LDB (LDB 79 l.240-242)."
+      "maison": "Il suit le troll du LDB (LDB 79 l.241-243)."
     }
   },
   {
@@ -80696,7 +80704,7 @@
       "riviere"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le troll du LDB (LDB 79 l.240-242)."
+      "maison": "Il suit le troll du LDB (LDB 79 l.241-243)."
     }
   },
   {
@@ -80913,7 +80921,7 @@
       "riviere"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le troll du LDB (LDB 79 l.240-242)."
+      "maison": "Il suit le troll du LDB (LDB 79 l.241-243)."
     }
   },
   {
@@ -81145,7 +81153,7 @@
       "riviere"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le troll du LDB (LDB 79 l.240-242)."
+      "maison": "Il suit le troll du LDB (LDB 79 l.241-243)."
     }
   },
   {
@@ -82025,7 +82033,7 @@
       "souterrain"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.201)."
     }
   },
   {
@@ -82090,7 +82098,7 @@
       "souterrain"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.201)."
     }
   },
   {
@@ -82227,7 +82235,7 @@
       "souterrain"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.201)."
     }
   },
   {
@@ -82386,7 +82394,7 @@
       "souterrain"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.201)."
     }
   },
   {
@@ -82566,7 +82574,7 @@
       "souterrain"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.201)."
     }
   },
   {
@@ -89070,7 +89078,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -89176,7 +89184,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -89261,7 +89269,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -89326,7 +89334,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -89429,7 +89437,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -89523,7 +89531,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -89616,7 +89624,7 @@
       "egouts"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
     }
   },
   {
@@ -91383,7 +91391,7 @@
       "foret"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le heomreth, des bois (ZI 05 l.387)."
+      "maison": "Il suit le heomreth, des bois (ZI 05 l.388)."
     },
     "harvest": {
       "rarity": "rare",
@@ -91543,7 +91551,7 @@
       "montagne"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le grand aigle, des montagnes (ZI 05 l.357)."
+      "maison": "Il suit le grand aigle, des montagnes (ZI 05 l.358)."
     },
     "harvest": {
       "rarity": "limitee",
@@ -91787,7 +91795,7 @@
       "montagne"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le faucon des Montagnes Grises (ZI 05 l.357)."
+      "maison": "Il suit le faucon des Montagnes Grises (ZI 05 l.358)."
     },
     "harvest": {
       "rarity": "limitee",
@@ -92709,7 +92717,7 @@
       "demon"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -92799,7 +92807,7 @@
       "demon"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -92899,7 +92907,7 @@
       "demon"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -92996,7 +93004,7 @@
       "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -93081,7 +93089,7 @@
       "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -93181,7 +93189,7 @@
       "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -93279,7 +93287,7 @@
       "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -93381,7 +93389,7 @@
       "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -93474,7 +93482,7 @@
       "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -93559,7 +93567,7 @@
       "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -93651,7 +93659,7 @@
       "demon"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -93738,7 +93746,7 @@
       "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -93846,7 +93854,7 @@
       "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -93952,7 +93960,7 @@
       "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -94060,7 +94068,7 @@
       "demon"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -94166,7 +94174,7 @@
       "skaven"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -94262,7 +94270,7 @@
       "demon"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -94356,7 +94364,7 @@
       "demon"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -94452,7 +94460,7 @@
       "demon"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -94543,7 +94551,7 @@
       "demon"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -111185,7 +111193,7 @@
       "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
     }
   },
   {
@@ -119136,6 +119144,219 @@
     },
     "maison": "Intelligence 50 : le livre n’en imprime pas et dit de la supposer telle pour le Test de Stupide (LSS 55 l.19).",
     "sansRecolte": "Corps de pierres et de débris animé par la magie, sans chair ni organe (LSS 55 l.7-9)."
+  },
+  {
+    "id": "kazgar-rognisson",
+    "type": "creatures",
+    "label": "Kazgar Rognisson",
+    "title": "Gardien de la porte nain",
+    "named": true,
+    "folder": "Bestiaire des karaks",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 65,
+      "capacite-de-tir": 45,
+      "force": 50,
+      "endurance": 60,
+      "initiative": 30,
+      "agilite": 25,
+      "dexterite": 42,
+      "intelligence": 30,
+      "force-mentale": 60,
+      "sociabilite": 25,
+      "B": 23
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 4,
+        "matiere": "metal"
+      },
+      {
+        "id": "arme",
+        "value": 12,
+        "arg": "grande-hache"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 35
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 70
+      },
+      {
+        "id": "escalade",
+        "value": 65
+      },
+      {
+        "id": "calme",
+        "value": 75
+      },
+      {
+        "id": "esquive",
+        "value": 35
+      },
+      {
+        "id": "resistance",
+        "value": 75
+      },
+      {
+        "id": "pari",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 50
+      },
+      {
+        "id": "intuition",
+        "value": 40
+      },
+      {
+        "id": "langue",
+        "spec": "bataille",
+        "value": 40
+      },
+      {
+        "id": "langue",
+        "spec": "reikspiel",
+        "value": 35
+      },
+      {
+        "id": "savoir",
+        "spec": "nains",
+        "value": 33
+      },
+      {
+        "id": "savoir",
+        "spec": "guerre",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "deux-mains",
+        "value": 88
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 40
+      },
+      {
+        "id": "perception",
+        "value": 35
+      },
+      {
+        "id": "projectiles",
+        "spec": "poudre-noire",
+        "value": 55
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "coude-a-coude"
+      },
+      {
+        "id": "combattant-en-espace-clos"
+      },
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "impitoyable"
+      },
+      {
+        "id": "determine"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "inebranlable"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "cape"
+      },
+      {
+        "id": "vetements"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "clef"
+      },
+      {
+        "id": "jupe-de-mailles"
+      },
+      {
+        "id": "heaume"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "id": "grande-hache",
+        "qualities": [
+          {
+            "id": "rune-de-decoupe"
+          },
+          {
+            "id": "rune-de-tranchant"
+          }
+        ]
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 30,
+      "note": "LSS 23 l.17-29"
+    },
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "kazgar-rognisson",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "205bce8125e77fe4"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "nain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "nain"
+    ]
   },
   {
     "id": "heritier-de-mathlann",

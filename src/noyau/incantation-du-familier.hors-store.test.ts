@@ -305,7 +305,7 @@ it('le groupe reste le groupe ; des PX du groupe, la bête n’a que la moitié 
 it('la potion qu’un familier créé tient en son sac ne le soigne pas : son usage est refusé, elle y reste (VDM 13 l.548)', () => {
   const { bete } = sorcier(ARMURE);
   const potion = collectionDuCatalogue('trappings', g().catalogue).find((t) => t.id === 'potion-de-guerison')!;
-  banc.setState({ possessions: [{ ...possession(), items: [{ uid: 'fiole', trappingId: potion.id, label: potion.label, qty: 1, enc: 0 } as never] }] });
+  banc.setState({ possessions: [{ ...possession(), items: [{ uid: 'fiole', trappingId: potion.id, label: potion.label, qty: 1, enc: 0, qualities: [] } as never] }] });
   g().utiliserLObjet('fiole');
   expect(g().refus?.raison).toMatchObject({ motif: 'consommableSansObjet' });
   expect([bete, possession().items]).toHaveLength(2);

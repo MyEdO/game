@@ -67,7 +67,7 @@ function piecesDeMalepierre(porteur: Combatant) {
   return (porteur.items ?? []).filter((i) => i.qualities?.some((q) => q.id === 'armure-de-malepierre'));
 }
 
-describe('Armure de malepierre — MDG 16 l.506, arbitrage du 2026-11-16 (#4372)', () => {
+describe('Armure de malepierre — MDG 16 l.508, arbitrage du 2026-11-16 (#4372)', () => {
   it('au premier Round puis aux deux suivants, seuls les adversaires encore Engagés ont un Test par Round', () => {
     const { banc, porteur, heros } = installerLeCombat('vrisk-gratte-le-fer');
     const [a, b, proche, ancien] = heros();

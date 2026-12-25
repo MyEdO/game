@@ -34,6 +34,7 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
   'temps-de-voyage': { 'marche-forcee': ['athletisme', 'difficile'] },
   'bras-de-fer-en-ville': { initier: ['commandement', 'difficile'], 'tenir-tete': ['charme', 'complexe'] },
   'cout-de-la-guerre': { retenir: ['charme', 'difficile'] },
+  'affamer-une-place': { retenir: ['charme', 'complexe'], sommer: ['commandement', 'difficile'], 'tenir-bon': ['resistance', 'complexe'] },
   'peser-sur-un-conseil': { charme: ['commandement', 'difficile'], intimidation: ['ragot', 'complexe'], subornation: ['charme', 'difficile'], mensonge: ['ragot', 'difficile'] },
   'parler-en-public': { conseil: ['commandement', 'complexe'] },
   'chasse-a-l-homme': {
