@@ -180,7 +180,7 @@ describe('(C) Sous-effectif — la pénalité d’Arme d’équipe s’applique 
 });
 
 // (D) RECHARGE — le chef d'une pièce AU SOL la recharge à SON Tour, de son Action, comme une arme portée (LDB 62 l.335 ;
-//     LDB 13 l.106, arbitrage #3595 du 2026-11-07), soutenu par un servant adjacent (MDG 12 l.462).
+//     LDB 13 l.106, arbitrage #3595 du 2026-11-07), soutenu par un servant adjacent (MDG 12 l.464).
 describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au sol (rechargerLArme, étape `recharge`)', () => {
   const setup = (order = ['chef', 'emplacement', 's1']) => {
     const poste = hydratePoste({ engin: { id: 'baliste' }, crewIds: [], loaded: false, reloadProgress: 2 }, idsDeTest('it'));
@@ -207,7 +207,7 @@ describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au s
     expect(e.actorId).toBe('chef');
     expect(e.extendedDrTarget).toBe(3); // Recharge 3, équipage complet (chef + s1 ≥ Indice 2) → pas doublée
     banc.getState().jetRegler('cascade', 'participants', ['chef', 's1'], e.id);
-    expect(etapeDuGenre(banc.getState, 'recharge')!.support?.ids).toEqual(['s1']); // MDG 12 l.462
+    expect(etapeDuGenre(banc.getState, 'recharge')!.support?.ids).toEqual(['s1']); // MDG 12 l.464
   });
 
   it('réussite suffisante → la PIÈCE est rechargée, et l’Action du chef est prise (LDB 13 l.106, arbitrage #3595)', () => {

@@ -145,7 +145,7 @@ D.fleuve = ({ teinte = 'jour', barrage = false } = {}) => `${D.ciel(teinte, 430)
   <path d="M${barrage ? 400 : 820} 532h440" stroke="#e6f0ee" stroke-width="2" opacity=".5"/>
   <g fill="#081410"><path d="M0 780V560c120-20 200 0 300 40l60 180z"/><path d="M1707 780V600c-90-24-170-10-240 30l-50 150z"/></g>
   ${V.roseaux(0, 330, 640, '#06100c', 4)}${V.roseaux(1440, 1707, 660, '#06100c', 8)}${D.avantForet('#050c0a')}`;
-/* la mer des Griffes : la cogue sous voile, la côte au loin ; `cogue` : ses options (`vapeur` : cheminée, fumée et jet de vapeur, MDG 12 l.305-311) */
+/* la mer des Griffes : la cogue sous voile, la côte au loin ; `cogue` : ses options (`vapeur` : cheminée, fumée et jet de vapeur, MDG 12 l.307-313) */
 D.mer = ({ teinte = 'gris', s = 0.86, x = 800, navire = true, cogue = {} } = {}) => `${D.ciel(teinte, 450)}${D.ombreVoile}
   <defs><linearGradient id="eau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${teinte === 'gris' ? '#8d9a9c' : '#c2a98c'}"/><stop offset=".3" stop-color="#48616c"/><stop offset="1" stop-color="#0d1c26"/></linearGradient></defs>
   ${V.nuages(22, 40, 400, teinte === 'gris' ? '#dfe3df' : '#f2c9a4', 11)}<ellipse cx="1240" cy="330" rx="300" ry="170" fill="url(#halo)" opacity=".55"/>

@@ -239,7 +239,7 @@ Cet antique sablier est un puissant artefact magique dont on dit qu'il contient 
 
 # **LE DOMAINE DE LA MORT**
 
-<span id="page-125-0" data-folio="122"></span>sont drainées de leur force vitale, et demeurent affaiblies et léthargiques. Vous pouvez assigner +1 État *Exténué* à chaque cible vivante affectée par un Sort de ce Domaine. Une cible peut n'avoir qu'un seul État *Exténué* gagné de cette façon à la fois.
+<span id="page-125-0" data-folio="122"></span>Le Vent d'Améthyste de *Shyish* transporte la poussière et le bruissement incessant du sable glissant dans le sablier du Temps. Les cibles affectées par des Sorts du Domaine de la Mort sont drainées de leur force vitale, et demeurent affaiblies et léthargiques. Vous pouvez assigner +1 État *Exténué* à chaque cible vivante affectée par un Sort de ce Domaine. Une cible peut n'avoir qu'un seul État *Exténué* gagné de cette façon à la fois.
 
 **Composants :** les os des créatures conscientes sont très répandus dans la magie d'Améthyste, ainsi que les symboles de mort, y compris le bois ou les clous provenant d'un cercueil, les fluides d'embaumement, les sabliers, les pièces en argent et la poussière de cimetière, le tout soigneusement présenté ou gravé. Les pierres précieuses, matériaux et fleurs de couleur violette (en particulier les roses) sont aussi fréquents.
 

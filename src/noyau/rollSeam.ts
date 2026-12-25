@@ -767,7 +767,7 @@ export function candidatsDuTest(
     // LDB 12 l.189
     const retenables = eligibles.filter((a) => a.valeur <= valeur).map((a) => a.id);
     const crans: LigneDuCran[] = [];
-    // MDG 12 l.462
+    // MDG 12 l.464
     for (let k = 0; k <= Math.min(retenables.length, options.aidantsMax ?? Infinity); k++) {
       const s = support && soutienDe(actor, test, retenables.slice(0, k), cat);
       // LDB 12 l.198
@@ -817,7 +817,7 @@ export function composerLeJet(
   if (plusFort) return { refus: { motif: 'aidantPlusFort', qui: nom(plusFort.id), jeteur: nom(jeteur.id) } };
   const { lignes, eligibles: _eligibles, chance: _chance, valeur: _valeur, aidants: etendus, aidantsMax, ...fiche } = jeteur;
   const ids = aidants.map((a) => a.id);
-  // MDG 12 l.462
+  // MDG 12 l.464
   if (aidantsMax !== undefined && ids.length > aidantsMax) return { refus: { motif: 'tropDAidants', jeteur: nom(jeteur.id), n: aidantsMax } };
   // CRB 024 l.144 ; CRB 076 l.115
   const aideParAvantage = !!etendus || !!lignes[1]?.support?.avantage;
@@ -1471,7 +1471,7 @@ type LigneMonde = Omit<Extract<BandLigne, { valeur: number }>, 'valeurEtrangere'
 
 /**
  * CONSTRUCTEUR d'étape MONO (#1262) — un porteur, un jet, UNE fenêtre : la possession est posée ICI
- * (`actorId` du jeteur, ou `worldOwner` pour le porteur MONDE — le Test d'un navire, MDG 12 l.58),
+ * (`actorId` du jeteur, ou `worldOwner` pour le porteur MONDE — le Test d'un navire, MDG 12 l.60),
  * la ligne par le monteur canonique (`rollStep`).
  *
  * La CIBLE est le garde-fou : une étape sans `target` est classée `'affichage'` par `stepInteraction`

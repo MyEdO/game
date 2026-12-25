@@ -286,7 +286,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(page.elements.find((e): e is Ligne => e.id === 'note')!.texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d, 1)!.label, draftLevel(d, 1)!.labelF));
   });
 
-  it('les sorts de Magie mineure : ce qu’il reste à répartir de leur quota (LDB 10 l.714)', () => {
+  it('les sorts de Magie mineure : ce qu’il reste à répartir de leur quota (LDB 10 l.715)', () => {
     const sorcier = withCareerTalent(withCareer(humain(7), 'sorcier'), { id: 'magie-mineure' });
     const quota = choixDeSortsDuBrouillon(sorcier)[0].quota;
     const premier = de<Choix>(sorcier, 'skills.talents', 'sorts').valeurs[0];

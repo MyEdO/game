@@ -79,7 +79,7 @@ function equipage(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   return [gabier, vigie];
 }
 
-// Coque de test : une COGUE (25 m → Taille « moyenne », MDG 12 l.122-129) qui porte le NID-DE-PIE.
+// Coque de test : une COGUE (25 m → Taille « moyenne », MDG 12 l.124-131) qui porte le NID-DE-PIE.
 // Navire de TEST, jamais un navire de campagne modifié : l'Amélioration vit sur CETTE instance.
 function construireScene(cat: Catalogue): Scene {
   /** La coque des héros — déclarée à part pour que la rencontre la NOMME sans la recopier. */

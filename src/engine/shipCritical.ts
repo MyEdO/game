@@ -304,7 +304,7 @@ export interface CrewHitOutcome {
 /**
  * La station `id` est-elle ouverte à bord du véhicule `vehicleId` aux Traits navals `traits` : il la
  * déclare (`vehicles.json › stations`), ou un de ses Traits la donne (`requiresTrait`, MSRC 07 l.94 ;
- * MDG 12 l.299). Une station inconnue lève. La coque en jeu (`hullNavalTraits`) et le navire de
+ * MDG 12 l.301). Une station inconnue lève. La coque en jeu (`hullNavalTraits`) et le navire de
  * campagne (`vesselNavalTraits`) y entrent chacun par leur adaptateur. PUR.
  */
 export function stationOuverte(vehicleId: string | undefined, traits: NavalTraitRef[] | undefined, id: string, cat: Catalogue = catalogueDuProcessus()): boolean {

@@ -226,7 +226,7 @@ type DetailDeDonnee =
   | { nature: 'zoneDeMer'; dr: number; zone: PlayerText; repere: PlayerText }
   /** Le changement de cap (`cible` : seaNavigation), la dérive à `cote`, sa `rangee`. MDG 13 l.307-331 */
   | { nature: 'changementDeCap'; cote?: 'tribord' | 'babord'; dejaCompte?: true; rangee: PlayerText }
-  /** Le `palier` de surcharge de la cale, à `pct` % de sa Contenance. MDG 12 l.70-75 */
+  /** Le `palier` de surcharge de la cale, à `pct` % de sa Contenance. MDG 12 l.72-77 */
   | { nature: 'caleSurchargee'; palier: PlayerText; pct: number; m: number; dr: number };
 
 /** Les changements d'un état tenu par un lieu que dit le journal (`sorte: 'etatDuLieu'`). Lustria 87 l.15, l.75, l.91 */
@@ -345,7 +345,7 @@ export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'explorer',
 export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
 
 /** Ce qui arrive à une place assiégée (`noyau/siegesDuTour.ts`) : ses routes fermées, ou rouvertes ; ses vivres épuisés ; sa garnison retenue `jours` jours, ou dispersée ; prête à se rendre ;
- *  rendue ; la sommation de `par` refusée ; la maladie au camp de `par`, qui y perd `hommes`. AA 04 l.318-320 ; MyEdO/game#7708 */
+ *  rendue ; la sommation de `par` refusée ; la maladie au camp de `par`, qui y perd `hommes`. AA 04 l.319-321 ; MyEdO/game#7708 */
 export type SuiteDUnSiege = { suite: 'liberee' | 'affamee' } | { suite: 'enfermee' | 'dispersee'; par: Designe } | { suite: 'retenue'; jours: number } | { suite: 'consent'; condition: ConditionDeReddition }
   | { suite: 'rendue' | 'refus'; condition: ConditionDeReddition; par: Designe } | { suite: 'maladie'; par: Designe; hommes: number };
 /** Ce qu'il advient d'un accord, ou de sa proposition. MyEdO/game#7712 */
@@ -758,7 +758,7 @@ export type RaisonDuRefus =
   | { motif: 'offreAbsente'; action: { id: string } | NomDeDonnee | null }
   | { motif: 'componentArcaneOnly'; sort: { id: string } }
   | { motif: 'componentNotAComponent'; objet: NomDeDonnee }
-  /** ZI 13 l.548-550 */
+  /** ZI 13 l.549-551 */
   | { motif: 'versementSansSolvant' | 'versementSansDose'; objet: NomDeDonnee }
   /** LDB 10 ; CRB 021 l.740 */
   | { motif: 'objetPrevuSansTalent' | 'objetPrevuEpuise'; qui: NomDeDonnee }
@@ -963,7 +963,7 @@ type EtenduMene = 'recharge' | 'rechargeEnActions' | 'peur' | 'chirurgie' | 'ree
 type EtenduCollectif = 'dissipation' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'voile' | 'foyer';
 /** Les Tests étendus dont le cumul se rompt : ceux que le cœur 5e mène, et le Test de scène à ses tentatives épuisées.
  *  CRB 076 l.113 ; CRB 038 l.88, l.142 ; CRB 086 l.296 ; CRB 048 l.98-127 ; MDG 15 l.274-286 ; MDG 13 l.491, l.528, l.718 ;
- *  MDG 14 l.100 ; EDOC 08 l.161 ; MDG 12 l.343 */
+ *  MDG 14 l.100 ; EDOC 08 l.161 ; MDG 12 l.345 */
 type EtenduRompu = 'peur' | 'reeducation' | 'dissipation' | 'ouvrage' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'voile' | 'foyer';
 /** Les Tests étendus dont l'achèvement se dit par le fait de sa conséquence, jamais par l'entrée. LDB 21 l.25 ; LDB 23 l.102 ;
  *  MDG 13 l.491 */

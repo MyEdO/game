@@ -1,6 +1,6 @@
 /**
  * L'abordage d'un pont à l'autre (#6523) : deux barges bord à bord. Sans Plat-bord, le pont ne couvre pas et l'on passe en
- * marchant (MDG 12 l.364) ; le Plat-bord installé (MSRC 12 l.111) borde le pont principal d'une Structure qui s'enjambe à
+ * marchant (MDG 12 l.366) ; le Plat-bord installé (MSRC 12 l.111) borde le pont principal d'une Structure qui s'enjambe à
  * son allège (LDB 15 l.55), par-dessus laquelle on frappe avec son couvert (arbitrage #4105 du 2026-11-13), et qui couvre
  * au tir qui se tient sur le pont (AA 10 l.23). Entre deux ponts qui diffèrent de plus d'un pas, une escalade facile, sans
  * Test, à demi-vitesse, dans les deux sens (LDB 15 l.53, l.55 ; CRB 032 l.13), le Plat-bord y ajoutant son allège
@@ -115,7 +115,7 @@ function couvertDeLAttaque(platBord: boolean, de: Pt, vers: Pt, arme: Weapon,
 }
 
 describe('barge contre barge, bord à bord (#6523)', () => {
-  it('sans Plat-bord : on passe d’un pont à l’autre en marchant, et la mêlée de pont à pont est sans couvert (MDG 12 l.364)', () => {
+  it('sans Plat-bord : on passe d’un pont à l’autre en marchant, et la mêlée de pont à pont est sans couvert (MDG 12 l.366)', () => {
     const scene = sceneEnJeu(rade(false), CAT);
     expect(reachable(scene, surLePont(7, 5), 1, { blocked: new Set() }, CAT).has('7,6,1')).toBe(true);
     expect(couvertDeLAttaque(false, surLePont(7, 6), surLePont(7, 5), epee)).toBeUndefined();
@@ -174,7 +174,7 @@ describe('le couvert propre de la barge, au tir sur qui se tient sur son pont (A
     expect(tir({ corps: { bodyShape: 'objet' } })).toBeUndefined();
   });
 
-  it('la mêlée de pont à pont reste sans couvert (MDG 12 l.364)', () => {
+  it('la mêlée de pont à pont reste sans couvert (MDG 12 l.366)', () => {
     expect(couvertDeLAttaque(false, surLePont(7, 5), surLePont(7, 6), epee, { refDeB: COMPLEXE })).toBeUndefined();
   });
 });

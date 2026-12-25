@@ -434,7 +434,7 @@ describe('createHero — applique compétences et talents raciaux', () => {
   });
 });
 
-describe('createHero — sorts de Magie mineure par id (LDB 10 l.714)', () => {
+describe('createHero — sorts de Magie mineure par id (LDB 10 l.715)', () => {
   const sorcier = (sortsChoisis: string[]) => createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'sorcier', label: 'S', seed: 3, careerTalent: { id: 'magie-mineure' }, sortsChoisis }, cat);
   it('un sort mineur choisi est appris par son id', () => {
     expect(sorcier(['alerte']).spells).toContain('alerte');
@@ -520,7 +520,7 @@ describe('joker de création — une référence déjà tenue par un autre empla
     expect(c.libre('escrime')).toBe(true);
   });
 
-  it('Chevalier du Soleil flamboyant : Savoir (Guerre) est une entrée fixe du Niveau 1 (AA 03 l.322)', () => {
+  it('Chevalier du Soleil flamboyant : Savoir (Guerre) est une entrée fixe du Niveau 1 (AA 03 l.324)', () => {
     const entrees = competencesDeCarriere(firstLevel('chevalier-du-soleil-flamboyant'), { characteristics: {}, talents: [] } as unknown as Combatant, undefined, cat);
     expect(entrees.find((e) => e.designee?.id === 'savoir' && e.designee.spec === 'guerre')?.ref).toEqual({ id: 'savoir', spec: 'guerre' });
     expect(entrees.some((e) => e.ref.choix != null && e.ref.id === 'savoir')).toBe(false);

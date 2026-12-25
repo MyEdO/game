@@ -244,7 +244,7 @@ export interface FaitDEquipage extends FaitSurUneCible {
   raison: RaisonDEquipage;
   /** Marins entrés (+) ou sortis (−) ; pour `engage`, les recueillis passés à la paie normale. */
   valeur: number;
-  /** Espaces d'Équipage occupés à bord après le fait, héros compris, comptés contre `nominal`. MDG 12 l.21-35 */
+  /** Espaces d'Équipage occupés à bord après le fait, héros compris, comptés contre `nominal`. MDG 12 l.21-37 */
   effectif: number;
   /** La Caractéristique Équipage du navire. */
   nominal: number;
@@ -256,7 +256,7 @@ export interface FaitDEquipage extends FaitSurUneCible {
   jusqua?: number;
 }
 
-/** Une Amélioration navale (`navalTraits`) installée sur le navire. MDG 12 l.197 */
+/** Une Amélioration navale (`navalTraits`) installée sur le navire. MDG 12 l.199 */
 export interface FaitDAmelioration extends FaitSurUneCible {
   genre: 'amelioration';
   /** L'Amélioration installée, entrée de `navalTraits`. */

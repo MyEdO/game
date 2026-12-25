@@ -1,6 +1,6 @@
 /**
  * Grimoire : apprentissage et mémorisation des sorts. Le prix de chaque Sort est la donnée du Talent qui l'ouvre
- * (`combat.apprentissage`). LDB 10 l.105-109, l.625, l.680-722 ; LDB 46 l.16-20 ; LDB 47 l.19-21 ; CRB 021 ; ADE3 53 l.13-15
+ * (`combat.apprentissage`). LDB 10 l.105-109, l.625, l.681-723 ; LDB 46 l.16-20 ; LDB 47 l.19-21 ; CRB 021 ; ADE3 53 l.13-15
  *
  * Objet grimoire (LDB 46 l.95-97, 47 l.19-21) : ÉLIGIBILITÉ (`canCastFromGrimoire`) et mains qu'elle prend
  * (`refusDeLireAuGrimoire`) ; son NI de lecture est le champ `niDuGrimoire` de la règle « Test d'Incantation ».
@@ -40,7 +40,7 @@ type SpellData = EntreeDuDataset<'spells'>;
 
 type Apprentissage = NonNullable<NonNullable<EntreeDuDataset<'talents'>['combat']>['apprentissage']>;
 
-/** Un nombre, ou le Bonus d'une Caractéristique du lanceur, au moins 1. LDB 10 l.680-686, l.714 */
+/** Un nombre, ou le Bonus d'une Caractéristique du lanceur, au moins 1. LDB 10 l.681-687, l.715 */
 export type NombreOuBonus = Apprentissage['offerts'];
 
 export interface CasterTalent {
@@ -318,10 +318,10 @@ export function auDomaineDuLancement<S extends SortAuDomaine>(c: Combatant, spel
 }
 
 /** Un Sort payé est-il une prise de plus du Talent `t` (`unePrise`) ? Un Rituel ne coûte que ses PX imprimés.
- *  LDB 10 l.706-708 ; VDM 02 l.381-383 */
+ *  LDB 10 l.707-709 ; VDM 02 l.381-383 */
 export const vautUnePrise = (t: Pick<CasterTalent, 'apprentissage'>, spell: SpellData): boolean => t.apprentissage?.unePrise === true && !spell.ritual;
 
-/** Les Points de Corruption que vaut l'apprentissage de `spell` par le Talent `t`. LDB 10 l.706-708 ; CRB 021 l.119 */
+/** Les Points de Corruption que vaut l'apprentissage de `spell` par le Talent `t`. LDB 10 l.707-709 ; CRB 021 l.119 */
 export const corruptionDuSort = (t: Pick<CasterTalent, 'apprentissage'>, spell: SpellData): number => spell.ritual ? 0 : t.apprentissage?.corruption ?? 0;
 
 /**
@@ -366,7 +366,7 @@ function talentDuSort(c: Combatant, talents: readonly CasterTalent[], spell: Spe
 }
 
 /** Les sorts connus de `c`, hors Rituels, que le Talent `talent` lui ouvre ; la Magie du Chaos ne compte que ceux qu'aucun
- *  autre Talent n'ouvre ; un sort retenu sous des Domaines (`domainesRetenus`) est du Talent de chacun. LDB 10 l.706-708 ;
+ *  autre Talent n'ouvre ; un sort retenu sous des Domaines (`domainesRetenus`) est du Talent de chacun. LDB 10 l.707-709 ;
  *  VDM 02 l.381-383 ; CRB 021 l.35 ; HEPG 35 l.27 */
 export function sortsDuTalent(c: Combatant, talent: Pick<CasterTalent, 'talentId' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): string[] {
   const talents = casterTalents(c, cat);
@@ -438,13 +438,13 @@ export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalo
   return 'eligible';
 }
 
-/** Un nombre du barème d'un Talent pour `c` : le sien, ou le Bonus de la Caractéristique de son profil. LDB 10 l.680-686, l.714 */
+/** Un nombre du barème d'un Talent pour `c` : le sien, ou le Bonus de la Caractéristique de son profil. LDB 10 l.681-687, l.715 */
 const nombreDuBareme = (c: Combatant, n: NombreOuBonus, cat: Catalogue): number =>
   (typeof n === 'number' ? n : bonus(caracDeProfil(c, n.bonusOf, cat)));
 
 /** Le nombre de sorts que le Talent `t` donne à `c` au choix : celui de son culte (`prieresAuChoixDe`), sinon celui de son
  *  barème (`apprentissage.offerts`), à chaque prise s'ils en valent une ; `undefined` s'il n'en offre aucun. ADE3 53 l.13-15 ;
- *  LDB 10 l.625, l.704-708, l.714 ; CRB 021 l.31, l.117, l.348, l.466-468, l.744 */
+ *  LDB 10 l.625, l.705-709, l.715 ; CRB 021 l.31, l.117, l.348, l.466-468, l.744 */
 export function offertsDuTalent(c: Combatant, t: CasterTalent, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   const auChoix = prieresAuChoixDe(t, cat);
   if (auChoix) return t.kind === 'beni' ? auChoix.beni : auChoix.invocation;
@@ -469,7 +469,7 @@ export function spellCost(c: Combatant, spell: SpellData, cat: Catalogue = catal
 /** Le prix en PX de `spell` pour `c`, sous `domaine` s'il s'y retient, quand il connaît déjà les sorts `connus` (`sortsRetenus`),
  *  dans l'ordre d'achat : celui qu'un Rituel imprime, rien sous ce que le Talent offre (`offertsDuTalent`), sinon le
  *  barème du Talent (`combat.apprentissage`) ; rien sans barème ; `null` sans Talent (`eligibleTalent`). VDM 02 l.383 ;
- *  LDB 10 l.625, l.680-686, l.704-708, l.714 ; CRB 021 l.31-35, l.115-121, l.346, l.466, l.744 ; HEPG 35 l.27 ; ADE3 53 l.13-15 */
+ *  LDB 10 l.625, l.681-687, l.705-709, l.715 ; CRB 021 l.31-35, l.115-121, l.346, l.466, l.744 ; HEPG 35 l.27 ; ADE3 53 l.13-15 */
 export function prixDuSort(c: Combatant, spell: SpellData, connus: readonly string[], cat: Catalogue = catalogueDuProcessus(), domaine?: string): number | null {
   const avecLesConnus: Combatant = { ...c, spells: [...new Set(connus)] };
   const talent = eligibleTalent(avecLesConnus, spell, cat, domaine);

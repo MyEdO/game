@@ -337,8 +337,8 @@ l.460, l.495)
 ### Signes secrets (Int) — Avancée, Groupée
 **LDB :** Ordre Gris, Guildes (au choix), Ruraux, Éclaireurs, Voleurs, Vagabonds
 (LDB 09 l.504)
-**AA :** Signes secrets (Ranger) (ADE I 7 l.197) ; Signes secrets (Ulric) (AA 3 l.266) ;
-Signes secrets (Soleil flamboyant) (AA 3 l.344) ; Signes secrets (Chevaliers Panthères) (AA 3 l.426)
+**AA :** Signes secrets (Ranger) (ADE I 7 l.197) ; Signes secrets (Ulric) (AA 3 l.268) ;
+Signes secrets (Soleil flamboyant) (AA 3 l.346) ; Signes secrets (Chevaliers Panthères) (AA 3 l.428)
 **Campagne :** Signes secrets (Main Pourpre) (MSR 3 l.544), profil de l'Adepte de la Main Pourpre ;
 Signes secrets (Espions) (EER 098 l.63), profil des agents du Spionwerber
 
@@ -979,7 +979,7 @@ Aisance avec les langues. Tous les personnages parlent le reikspiel (et leur lan
 différente) sans Test. Si Compétence possédée : se faire comprendre ou comprendre des concepts
 simples sans Test (LDB 09 l.298) ; Test requis pour un concept particulièrement difficile, un
 dialecte ou un vocabulaire obscur. Sans la Compétence, aucun Test : Compétence Avancée (LDB 09 l.30).
-Lire un document exige en plus le Talent Lire/Écrire (LDB 10 l.650).
+Lire un document exige en plus le Talent Lire/Écrire (LDB 10 l.651).
 
 **Langue (Magick) :** sert à lancer des sorts ; peut nécessiter un Test avec conséquences en cas
 d'échec (voir [Magie](magie.md)).
@@ -987,7 +987,7 @@ d'échec (voir [Magie](magie.md)).
 **Langue (Bataille) :** ordres et gestes simples utilisables en combat sans pénalité pour celui qui
 la possède ; coordination d'attaques et stratégie inaccessibles à ceux qui ne la possèdent pas.
 
-**Sources RAW :** LDB 09 l.310-312, l.296-302, l.314-341 ; LDB 09 l.30 ; LDB 10 l.650 ; ADE II 2 l.771 (ogres : Langue Magick sur Endurance).
+**Sources RAW :** LDB 09 l.310-312, l.296-302, l.314-341 ; LDB 09 l.30 ; LDB 10 l.651 ; ADE II 2 l.771 (ogres : Langue Magick sur Endurance).
 
 ---
 

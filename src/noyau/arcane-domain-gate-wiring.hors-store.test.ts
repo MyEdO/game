@@ -83,7 +83,7 @@ describe('acheterLeTalent — Maxi de Magie des Arcanes compté par Domaine (LDB
     expect(after.xp).toBe(400);
   });
 
-  it('REFUSE un Domaine déjà tenu (Maxi 1, LDB 10 l.682)', () => {
+  it('REFUSE un Domaine déjà tenu (Maxi 1, LDB 10 l.683)', () => {
     const h = sorcierHumain();
     banc.setState({ party: [h] });
     banc.getState().acheterLeTalent(h.id, { id: 'magie-des-arcanes', spec: 'feu' });

@@ -412,7 +412,7 @@ export const CONCEPTS: readonly Concept[] = [
     id: 'profil-de-propulsion',
     label: 'profil de propulsion d’un navire (sa propulsion, son Mouvement, son équipage, la Spécialisation de sa Compétence)',
     strate: 'Valeur',
-    // Porte : `vehicles.ts › propulsions` et `ship-construction.ts › standard[].propulsions` ; MDG 12 l.131 ; MDG 13 l.18.
+    // Porte : `vehicles.ts › propulsions` et `ship-construction.ts › standard[].propulsions` ; MDG 12 l.133 ; MDG 13 l.18.
     signatures: [
       { sig: 'crew,m,propulsion', statut: 'cible', note: 'propulsion à Compétence sans Spécialisation, ou d’un plan de construction (`ship-construction.json`)' },
       { sig: 'crew,m,propulsion,spec', statut: 'cible', note: 'propulsion d’un navire à Compétence spécialisée : `spec` = sa Spécialisation (MDG 13 l.18 ; LDB 09 l.571)' },

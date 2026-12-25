@@ -33,7 +33,7 @@ beforeEach(() => {
   banc.recomposer(avecLeCalendrierDeFixture(banc.getState().catalogue));
 });
 
-/** La Panne de Vapeur jouée dans la journée en mer (#184, #6874). MDG 12 l.313-352 */
+/** La Panne de Vapeur jouée dans la journée en mer (#184, #6874). MDG 12 l.315-354 */
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
 
@@ -48,7 +48,7 @@ const seaMap: WorldMap = {
 
 const entry = (id: string) => STEAM_BREAKDOWNS.find((b) => b.id === id)!;
 
-describe('Panne de Vapeur — déclenchée par le Test de Progression (MDG 12 l.313 ; LDB 12 l.25-28)', () => {
+describe('Panne de Vapeur — déclenchée par le Test de Progression (MDG 12 l.315 ; LDB 12 l.25-28)', () => {
   it('un 99 sous une cible au-delà de 99 est une Maladresse : la table de panne est tirée', () => {
     seedBattleRng(1);
     banc.setState({
@@ -147,7 +147,7 @@ const milles = (rounds: number, minutes = 0, allure = 0): number =>
 
 const drDe = (etapes: readonly CascadeStep[]): number => etapes[etapes.length - 1].result!.sl;
 
-describe('Panne de Vapeur — chaque dé est une étape de la journée (MDG 12 l.313-352)', () => {
+describe('Panne de Vapeur — chaque dé est une étape de la journée (MDG 12 l.315-354)', () => {
   it('« Moteur broute » : M − 3 pendant les Rounds du dé', () => {
     const { etapes, perdus } = jouerLaPanne('moteur-broute', (st) => (st.de ? 6 : 1));
     expect(etapes.map((st) => [st.kind, st.worldOwner, st.de?.result?.total])).toEqual([['mer-panne-de-vapeur-duree', true, 6]]);
@@ -234,7 +234,7 @@ const suiteDuJour = (): string[] => {
   return p ? p.participants.slice(p.cursor).map((st) => st.kind) : [];
 };
 
-describe('C5 — la Fuite de vapeur est une étape de la journée : la personne au moteur jette, sans Soutien (MDG 12 l.326-328 ; LDB 12 l.197)', () => {
+describe('C5 — la Fuite de vapeur est une étape de la journée : la personne au moteur jette, sans Soutien (MDG 12 l.328-330 ; LDB 12 l.197)', () => {
   it('la personne au moteur jette son Test d’Initiative, par son rôle, et aucun Soutien n’est proposé ni retenable', () => {
     const fuite = jusquALaFuite();
     const [, autre, mecano] = get().party;

@@ -815,7 +815,7 @@ Jet 2d10, pour Haine sporadique (`EDOC 12 l.217`) et Terribles phobies (`EDOC 12
 
 Le Talent **Magie du Chaos (Domaine)** coûte 100 PX par prise et confère **+1 Point de Corruption à chaque apprentissage**.
 
-**Sources RAW** : `LDB 10 l.702-710`
+**Sources RAW** : `LDB 10 l.703-711`
 
 ---
 
