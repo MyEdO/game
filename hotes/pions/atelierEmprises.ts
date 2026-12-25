@@ -767,8 +767,8 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     if (devanture) {
       if (ajouts.some((a) => estOuverture(a) || a.type === 'partiesDuChantier'))
         return { info, erreur: 'Une ouverture ou un chantier occupe déjà ce mur.' };
-      if (maison.sansFenetres || maison.ossatureBois || maison.aile || maison.gabarit || maison.floors < 2
-          || !['marchand', 'artisan', 'place'].includes(maison.genre))
+      if (maison.sansFenetres || maison.aile || maison.gabarit || (!maison.ossatureBois
+          && (maison.floors < 2 || !['marchand', 'artisan', 'place'].includes(maison.genre))))
         return { info, erreur: 'Ce modèle ne permet pas de devanture.' };
       if (longueur < 1.53) return { info, erreur: 'Mur trop court pour une devanture.' };
     }

@@ -599,6 +599,17 @@ describe('l’apparence d’une maison', () => {
     expect(admise(habillee('m', 4, { motifDOssature: 'croixDeSaintAndre' }))).toBe(false);
   });
 
+  it('ouvre au rez-de-chaussée d’une maison à ossature le devant que la rue laisse libre, et n’y touche pas l’étage', () => {
+    const mur = (e: Emprise) => batir(40, [e]).lots.flatMap((l) => Array.from({ length: l.positions.length / 3 }, (_, i) => [l.positions[3 * i], l.positions[3 * i + 1], l.positions[3 * i + 2]]))
+      .filter(([x, , z]) => x > 5 && x < 12 && Math.abs(z - 4) < 0.35);
+    const nue = habillee('m', 4, { ossatureBois: 'mortar', floors: 2 }), libre = { ...nue, devantsLibres: { baie: [0], etroite: [] } };
+    const en = (e: Emprise, bas: number, haut: number) => mur(e).filter(([, y]) => y >= bas && y < haut).length;
+    expect(en(libre, 0.05, 0.9)).toBeGreaterThan(en(nue, 0.05, 0.9));
+    expect(en(libre, 4.8, 6)).toBe(en(nue, 4.8, 6));
+    const sansFenetres = habillee('m', 4, { ossatureBois: 'mortar', floors: 2, sansFenetres: true });
+    expect(en({ ...sansFenetres, devantsLibres: libre.devantsLibres }, 0, 2.2)).toBe(en(sansFenetres, 0, 2.2));
+  });
+
   it('donne à un étage des murs qui lui sont propres, et les refuse sans ossature, au-delà de ses niveaux ou deux fois', () => {
     const etage = { niveau: 1, remplissage: 'worn' as const, teinte: '#7d5f45' };
     const planches = (champs: Partial<Maison>) => batir(40, [habillee('m', 4, { ossatureBois: 'mortar', ...champs })]).lots.filter((l) => l.mat === 'worn').reduce((n, l) => n + l.indices.length, 0);
