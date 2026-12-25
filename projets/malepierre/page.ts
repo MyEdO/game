@@ -78,4 +78,4 @@ export const gestion: GestionDeCompagnie = {
 };
 
 export const demarrer = pageDeGestion(gestion);
-if (import.meta.main) demarrer();
+if (import.meta.main) await demarrer();
