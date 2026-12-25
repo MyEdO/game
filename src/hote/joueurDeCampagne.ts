@@ -20,7 +20,8 @@ import {
 } from '../noyau/index';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { PanneauDeLHote } from './elements';
-import { jouerLeJeu, jouerLeResultat, lignesSuivantes, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
+import { jouerLAppel } from './geste';
+import { jouerLeResultat, lignesSuivantes, resultatParReprise, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
 import type { PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, type RencontreClose } from './rencontre';
 import { sauvegardable } from './sauvegardes';
@@ -39,10 +40,12 @@ export function groupeALaTable(o: PartieDeLHote) {
   return { ici: lieuDuGroupe(s)?.label, employeur: employeurDuGroupe(s) };
 }
 
-export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string, reprise: ReturnType<PartieDeCampagne['sauver']> | null, coeur?: Coeur) {
-  const o: PartieDeLHote = { ...(reprise ? campagne.recharger(reprise) : campagne.ouvrir(1, coeur)), lignes: 0, jour: null };
+/** La partie du joueur au lieu `depart` : neuve à la graine `de`, au cœur `coeur`, ou reprise de la sauvegarde `de`. */
+export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string, de: number | ReturnType<PartieDeCampagne['sauver']>, coeur?: Coeur) {
+  const neuve = typeof de === 'number';
+  const o: PartieDeLHote = { ...(neuve ? campagne.ouvrir(de, coeur) : campagne.recharger(de)), lignes: 0, jour: null };
   // Comme au premier tour de la carte, solder les jets des compagnies initiales avant tout recrutement.
-  if (!reprise) jouerLesGestesAttendus(o, [], {}, () => null);
+  if (neuve) jouerLesGestesAttendus(o, [], {}, () => null);
   const etat = o.partie.etat;
   const origine = etat().worldMap!.places.find((x) => x.id === depart)!;
   let ciel: { catalogue: Catalogue; meteo: MeteoDuLieu; instant: { minute: number; fx: FxDuLieu; libelle?: string } } | undefined;
@@ -52,7 +55,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
    *  (`rencontreParReprise`), puis rend le coup du monde. MyEdO/game#7689 */
   function* rencontreSansJoueur(panneau: PanneauDeLHote): Generator<void, CoupJoue> {
     const { resultat } = yield* rencontreDuMonde(o, campagne.contenu, (derivee, recus) => rencontreParReprise(derivee, recus, { choisir: choisirSansJoueur }));
-    return jouerLeResultat(o, resultat, panneau);
+    return yield* resultatParReprise(o, resultat, panneau);
   }
   return {
     o,
@@ -79,11 +82,12 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
       poser(jouer([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: origine.id } } }] }], entree.panneau));
     },
     semaine: (panneau: PanneauDeLHote) => jouer([{ type: 'interlude', weeks: 1 }], panneau),
-    /** Résout le tour de campagne (`gesteDeResoudreLeTour`), ses fenêtres laissées au joueur ; lève son refus. MyEdO/game#7024 */
-    tourSuivant(panneau: PanneauDeLHote): CoupJoue {
+    /** Résout le tour de campagne (`gesteDeResoudreLeTour`), ses fenêtres laissées au joueur, et cède à chaque
+     *  reprise de l'horloge (`resultatParReprise`) ; lève son refus. MyEdO/game#7024 ; MyEdO/game#5982 */
+    *tourSuivant(panneau: PanneauDeLHote): Generator<void, CoupJoue> {
       const { geste, refus } = gesteDeResoudreLeTour(etat());
       if (refus) throw new Error(humanizeRefus(refus, etat().catalogue));
-      return jouerLeJeu(o, { type: geste.verbe, args: [...geste.args] }, panneau);
+      return yield* resultatParReprise(o, jouerLAppel(o.partie, { type: geste.verbe, args: [...geste.args] }), panneau);
     },
     /** Joue les fenêtres de cascade qu'aucun siège humain ne tient à la table `t`, le monde ou une visite (`surfaceDesEtapes` :
      *  l'étape au curseur, au bilan toutes), jusqu'à la première autre fenêtre ou au repos, jamais en combat ; un coup vide

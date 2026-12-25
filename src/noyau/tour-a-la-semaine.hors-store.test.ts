@@ -25,6 +25,7 @@ import { payerLeTravail, retenueAuTravail } from './travailDesCompagnies';
 import { testDeGain } from './verdictsDInterlude';
 import { lireSave, snapshotSave } from './persistance/save';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { draineLeTourDuBanc } from './equipes.testkit';
 import { pratiquer, tirerSansEffet } from './interlude.testkit';
 import { garanti } from '../lib/garanti';
 import { lesDesA } from './battleRng.testkit';
@@ -105,7 +106,7 @@ function auTour(c: Coeur, o: { lieu?: typeof POSTE; brass?: number; factions?: t
   const banc = ouvrirLeBanc({
     catalogue, graine: 7147,
     etat: {
-      ...avecLaPosition(etatInitialDuJeu(), { lieu }), worldMap: CARTE, lieuOuvert: true, tientUneReserve: true,
+      ...avecLaPosition(etatInitialDuJeu(), { lieu }), worldMap: CARTE, lieuOuvert: true,
       profilsDeCompagnie: { poste: { effectif: 1, recrues: [], periode: 60, recompense: { bareme: 'seance/bonne' } } },
       reglageDuTour: { duree: { semaines: 1 }, rencontre: 'rencontre', rencontres: 'jouees' },
     },
@@ -149,7 +150,7 @@ function unTour(banc: Banc, ordres: Record<string, OrdreDeCampagne>, d10 = 5, d1
   lesDesA(d10, d100, () => {
     for (const [c, ordre] of Object.entries(ordres)) banc.actions.ordonner(c, ordre);
     banc.actions.resoudreLeTour();
-    draineCascade(banc.getState);
+    draineLeTourDuBanc(banc);
   });
 }
 
@@ -176,12 +177,13 @@ describe.each(COEURS)('le groupe prend ses Revenus au tour par l’ordre `travai
       banc.actions.ordonner(groupe, TRAVAILLER);
       banc.actions.ordonner(ia, TRAVAILLER);
       banc.actions.resoudreLeTour();
+      banc.reprendreTout();
       // L'entretien quotidien du cœur 5e (CRB 038 l.13) révèle sa journée avant la semaine payée.
       const enTete = () => banc.getState().pendingCascade?.participants[banc.getState().pendingCascade!.cursor];
       for (let i = 0; i < 20 && enTete() && enTete()!.kind !== 'revenusDuTravail'; i++) avanceEtapeCascade(banc.getState);
       const p = banc.getState().pendingCascade;
       expect([p?.participants[p.cursor]?.kind, p?.participants[p.cursor]?.actorId], 'le Test du héros en fenêtre').toEqual(['revenusDuTravail', HEROS]);
-      draineCascade(banc.getState);
+      draineLeTourDuBanc(banc);
     });
     expect(vus.get(HEROS), 'témoin : un Revenus').toHaveLength(1);
     expect(bourse(banc, HEROS)).toBe(500 + total(vus.get(HEROS)));

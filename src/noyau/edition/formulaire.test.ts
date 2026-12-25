@@ -101,6 +101,7 @@ import { nommerChamps } from '../../data/schemas/grammaire/meta';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { sourceDeLaGraine } from '../rollSeam';
 
 /** Le catalogue sous lequel le formulaire juge chaque parse. */
 const CAT = catalogueDuProcessus();
@@ -236,10 +237,10 @@ describe('la description du formulaire d’une zone d’effet', () => {
     expect(champ(formulaire, z, 'onCross', 0, 'amount')).toMatchObject({ kind: 'number' });
   });
 
-  it('conserve les deux formes des opérations de jauge et de tirage sur table', () => {
-    for (const noeud of [OP_DEFS.jauge, OP_DEFS.rollTable]) {
+  it('conserve les formes des opérations de jauge et de tirage sur table', () => {
+    for (const [noeud, formes] of [[OP_DEFS.jauge, 3], [OP_DEFS.rollTable, 2]] as const) {
       const variantes = unionDuNoeud(noeud)?.variantes;
-      expect(variantes).toHaveLength(2);
+      expect(variantes).toHaveLength(formes);
       expect(variantes?.every((v) => v.libelle && v.noeud !== undefined)).toBe(true);
     }
   });
@@ -255,10 +256,14 @@ describe('la référence au catalogue d’un type', () => {
 describe('`newOp`', () => {
   it('sans fabrique dédiée, le brouillon se tire du schéma avec les références à choisir', () => {
     expect(newOp('incomingAttackMod')).toEqual(valeurNeuveDe(OP_DEFS.incomingAttackMod));
-    expect(newOp('contractDisease'), 'aucune Maladie élue à la place de l’auteur').toEqual({ op: 'contractDisease', disease: { id: '' } });
+    expect(newOp('exposeDisease')).toEqual({ op: 'exposeDisease', disease: { id: '' } });
     expect(newOp('incomingAttackMod')).toMatchObject({ op: 'incomingAttackMod' });
     expect(newOp('intoxicate')).toEqual({ op: 'intoxicate' });
     expect(() => newOp('pas-une-op')).toThrow(/pas-une-op/);
+  });
+
+  it('la maladie que contracte l’op neuve se choisit, aucune élue à la place de l’auteur', () => {
+    expect(newOp('contractDisease')).toEqual({ op: 'contractDisease', disease: { id: '' } });
   });
 });
 
@@ -560,7 +565,7 @@ describe('une union se lit à la présence de son discriminant : les options d�
 describe('une union sans discriminant se lit à la forme de ses branches : la référence d’une possession (#3606 M2e2)', () => {
   it('la référence d’une possession offre « Créature ou véhicule », elle-même union discriminée, et « profil personnalisé » ; la courante est celle dont la valeur a la forme', () => {
     const effet = newEffect('givePossession') as Extract<ReturnType<typeof newEffect>, { type: 'givePossession' }>;
-    const statbloc = { custom: statblockDeLaCreature(findCreatureById(creatureSemee())!, 'possession') };
+    const statbloc = { custom: statblockDeLaCreature(findCreatureById(creatureSemee())!, 'possession', sourceDeLaGraine) };
     const parStatbloc = { ...effet, ref: statbloc };
     const d = (e: unknown) => ({ ...declencheur(), flow: { kind: 'effet', effet: e } } as Declencheur);
     const noeud = (e: unknown) => champ(formulaireDe('declencheur', d(e), CADRE_VIDE), d(e), 'flow', 'effet', 'ref').noeud;
@@ -575,6 +580,15 @@ describe('une union sans discriminant se lit à la forme de ses branches : la r�
       if (!ecrite.ok) throw new Error(`${vers} : ${ecrite.refus}`);
       expect([varianteCourante(u, ecrite.valeur.ref)?.cle, parserSousCatalogue(givePossessionSchema, ecrite.valeur, catalogueDuProcessus()).success], `${vers} : courante et admise par le parse`).toEqual([vers, true]);
     }
+  });
+
+  it('un contenu inachevé garde ouverts les champs de sa variante : les points du coût d’une option neuve, sous une table en ligne', () => {
+    const table = (cout: object) => ({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [{ op: 'atExpiry', flow: { kind: 'choix', invite: '', options: [{ id: 'oui', label: 'Oui', cout }, { id: 'non', label: 'Non' }] } }] }] });
+    const d = (op: object) => ({ ...declencheur(), flow: { kind: 'effet', effet: { type: 'ops', ops: [op] } } } as unknown as Declencheur);
+    const points = (cout: object) => champ(formulaireDe('declencheur', d(table(cout)), CADRE_VIDE), d(table(cout)), 'flow', 'effet', 'ops', 0, 'entries', 0, 'ops', 0, 'flow', 'options', 0, 'cout', 'points');
+    expect(points({ en: 'avantage' }).noeud).toBe(points({ en: 'avantage', points: 1 }).noeud);
+    const { noeud } = champ(formulaireDe('declencheur', d({ op: 'rollTable' }), CADRE_VIDE), d({ op: 'rollTable' }), 'flow', 'effet', 'ops', 0);
+    expect(formeAuPoint(noeud, { op: 'rollTable' }), 'des clés que deux variantes portent n’en désignent aucune').toBeUndefined();
   });
 });
 
@@ -1055,7 +1069,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     const lieuDeLaCarte = CARTE.places[0];
     const champsDuLieu = (lieu: MapPlace) => cles(formulaireDe('lieu', lieu, cadre));
     const champsDeBase = champsDuLieu(lieuDeLaCarte);
-    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'assaut', 'motif', 'embleme', 'taille', 'richesse', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'presences', 'compagnies', 'effectif', 'chefs', 'gouvernement', 'region', 'croissance', 'site', 'presenceDuGuet', 'guet', 'controle', 'rapporte', 'prose', 'source', 'adapteDe', 'poi']);
+    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'assaut', 'motif', 'embleme', 'taille', 'richesse', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'octroi', 'presences', 'compagnies', 'effectif', 'chefs', 'gouvernement', 'region', 'croissance', 'site', 'presenceDuGuet', 'guet', 'controle', 'rapporte', 'prose', 'source', 'adapteDe', 'poi']);
     expect(champsDuLieu({ ...lieuDeLaCarte, amarrage: 'simple' })).toEqual(champsDeBase);
     const avecSite = { ...lieuDeLaCarte, site: {} };
     expect(avecLaValeurDuPorteur('lieu', lieuDeLaCarte, ['site'], {}, cadre)).toEqual({ ok: true, valeur: avecSite });
@@ -1097,7 +1111,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
   });
 
   it('la route offre chaque champ de son schéma hors de son identifiant, de ses extrémités et de son sens, sa région parmi celles de la carte ; la carte, son libellé, ses réglages et son lieu de départ', () => {
-    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'etapes', 'modes', 'billets', 'speed', 'perilDie', 'perils', 'ambush', 'inns', 'region', 'voie', 'seaHeading', 'horsPiste', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
+    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'etapes', 'modes', 'billets', 'speed', 'perilDie', 'perils', 'ambush', 'inns', 'region', 'voie', 'seaHeading', 'peage', 'ecluses', 'horsPiste', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
     expect(cles(formulaireDe('carte', CARTE, cadre))).toEqual(['label', 'params', 'depart']);
 
     const route = CARTE.routes[0];
@@ -1109,14 +1123,14 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     expect(avecLaValeurDuPorteur('route', route, region, { id: 'hors-carte' }, cadre).ok).toBe(false);
   });
 
-  it('le nombre d’Étapes d’une route se pose, se change et se retire ; un nombre nul ou fractionnaire est refusé', () => {
+  it('le nombre d’Étapes d’une route se pose, se change et se retire, zéro compris ; un nombre négatif ou fractionnaire est refusé', () => {
     const route = CARTE.routes[0];
     const tracee = { ...route, provenances: { ...route.provenances, etapes: { maison: 'Étapes du banc d’édition.' } } };
     const etapes = ['etapes'];
     expect(avecLaValeurDuPorteur('route', tracee, etapes, 2, cadre)).toEqual({ ok: true, valeur: { ...tracee, etapes: 2 } });
     expect(avecLaValeurDuPorteur('route', { ...tracee, etapes: 2 }, etapes, 4, cadre)).toEqual({ ok: true, valeur: { ...tracee, etapes: 4 } });
     expect(avecLaValeurDuPorteur('route', { ...tracee, etapes: 4 }, etapes, undefined, cadre)).toEqual({ ok: true, valeur: tracee });
-    expect([0, 1.5].map((n) => avecLaValeurDuPorteur('route', tracee, etapes, n, cadre).ok)).toEqual([false, false]);
+    expect([0, -1, 1.5].map((n) => avecLaValeurDuPorteur('route', tracee, etapes, n, cadre).ok)).toEqual([true, false, false]);
   });
 
   it('les choix d’un porteur restreignent ceux d’une référence locale : le départ d’un billet d’une route à sens unique, son seul lieu de départ, parmi les lieux de la carte', () => {

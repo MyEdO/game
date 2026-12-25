@@ -16,9 +16,8 @@ import type { CascadeApplier } from './cascade';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { laBeteHorsRencontre } from './monde/spawn';
-import { hoteDe } from './possessionsFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { compagnieDeLaPlace, placeDuHeros, possessionLaOuEstLeGroupe } from './compagnies';
+import { compagnieDeLaPlace, hoteDe, placeDuHeros, possessionLaOuEstLeGroupe } from './compagnies';
 import { pushDie, stepDetail } from './rollSeam';
 import type { CibleDeDressage } from './verdictsDInterlude';
 

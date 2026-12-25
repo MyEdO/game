@@ -1754,7 +1754,8 @@
                   }
                 ]
               }
-            }
+            },
+            "membreInutilisable": "main"
           }
         ],
         "descRef": {
@@ -1886,7 +1887,8 @@
                 "n": 1,
                 "sides": 10
               }
-            }
+            },
+            "membreInutilisable": "bras"
           }
         ],
         "descRef": {
@@ -2293,7 +2295,8 @@
             "disable": [
               {
                 "op": "maxWeaponHands",
-                "hands": 1
+                "hands": 1,
+                "membreInutilisable": "bras"
               }
             ],
             "drCible": 6,
@@ -3441,7 +3444,8 @@
                 "n": 1,
                 "sides": 10
               }
-            }
+            },
+            "membreInutilisable": "bras"
           }
         ],
         "descRef": {
@@ -7205,7 +7209,8 @@
                   }
                 ]
               }
-            }
+            },
+            "membreInutilisable": "main"
           }
         ],
         "descRef": {
@@ -7413,7 +7418,8 @@
                 "n": 1,
                 "sides": 10
               }
-            }
+            },
+            "membreInutilisable": "bras"
           }
         ],
         "descRef": {
@@ -7775,7 +7781,8 @@
             "disable": [
               {
                 "op": "maxWeaponHands",
-                "hands": 1
+                "hands": 1,
+                "membreInutilisable": "bras"
               }
             ],
             "drCible": 6,
@@ -8899,7 +8906,8 @@
                 "n": 1,
                 "sides": 10
               }
-            }
+            },
+            "membreInutilisable": "bras"
           }
         ],
         "descRef": {
@@ -10297,7 +10305,8 @@
           }
         },
         "traumas": [
-          "dechirure-jambe-majeure"
+          "dechirure-jambe-majeure",
+          "membre-inferieur-ampute"
         ],
         "descRef": {
           "book": "aux-armes",
@@ -14557,8 +14566,7 @@
             "op": "contractDisease",
             "disease": {
               "id": "blessure-purulente"
-            },
-            "incubation": "raw"
+            }
           }
         ],
         "descRef": {

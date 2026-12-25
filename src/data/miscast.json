@@ -550,12 +550,8 @@
         "label": "Propos ésotériques",
         "ops": [
           {
-            "op": "castPenalty",
-            "skill": {
-              "id": "langue"
-            },
-            "blocked": true,
-            "rounds": {
+            "op": "sansVoix",
+            "durationRounds": {
               "dice": {
                 "n": 1,
                 "sides": 10
@@ -1345,12 +1341,8 @@
         "label": "Propos ésotériques",
         "ops": [
           {
-            "op": "castPenalty",
-            "skill": {
-              "id": "langue"
-            },
-            "blocked": true,
-            "rounds": {
+            "op": "sansVoix",
+            "durationRounds": {
               "dice": {
                 "n": 1,
                 "sides": 10
@@ -6089,19 +6081,26 @@
               "bonusOf": "force-mentale"
             },
             "durationRounds": 600,
-            "perRound": [
-              {
-                "op": "corruptionExposure",
-                "level": "majeure"
-              },
-              {
-                "op": "phenomene",
-                "pose": {
-                  "id": "eclat-de-malepierre"
-                },
-                "durationRounds": 1
+            "perRound": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "corruptionExposure",
+                    "level": "majeure"
+                  },
+                  {
+                    "op": "phenomene",
+                    "pose": {
+                      "id": "eclat-de-malepierre"
+                    },
+                    "durationRounds": 1
+                  }
+                ]
               }
-            ]
+            }
           }
         ],
         "maison": "Le livre ne dit pas de fin (TOS 27 l.46) : 600 Rounds, une heure, au-delà de tout combat. L’éclat se fiche où se tient le lanceur. Lecture révisable.",

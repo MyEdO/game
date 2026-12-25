@@ -56,6 +56,7 @@ import { porteurParId } from './monde/combatants';
 import { cadence, cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
 import { beatHold } from './combatDirector';
 import { programmer, enAttente, type Jeton } from './plateforme';
+import { travailEnCours } from './reprises';
 import { fateSaveOptions } from '../engine/fortune';
 import { recompteurDuCoup } from './combat/compteDuCoupSuspendu';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -328,7 +329,7 @@ export function fenetreDuJeu(s: Jeu): FenetreDuJeu | null {
     const parInteraction = etape ? VERBES_D_INTERACTION[stepInteraction(etape)] : null;
     const flux = parInteraction?.flux;
     const drive = flux ? [{ verbe: NOM_DU_VERBE_DE_JET.lancer, flux }, NAVIGATION_DE_CASCADE[0]]
-      : etape && stepInteraction(etape) === 'affichage' && stepReady(etape, s) ? [NAVIGATION_DE_CASCADE[0]] : undefined;
+      : etape && (etape.de || etape.table || stepInteraction(etape) === 'affichage') && stepReady(etape, s) ? [NAVIGATION_DE_CASCADE[0]] : undefined;
     // Les issues d'une étape-jet hors de son défaut (`MonoSpec.issues`), un réglage `cascade.issue` chacune ; son défaut
     // est la validation de l'étape.
     const issues = etape?.target != null ? (etape.options ?? []).filter((o) => o.key !== etape.defaultChoice).map((o): GesteDuJeu => ({ verbe: VERBE_DE_REGLAGE, flux: 'cascade', reglage: 'issue', valeur: o.key })) : [];
@@ -552,9 +553,11 @@ export function spectatorSeatOfModal(s: Jeu): number | null {
 /**
  * TICK du pilote d'auto-cadence. L'autorité joue en Rapide ou en Auto les fenêtres que
  * `siegeDeLaCadence` lui confie. Le Sauvetage par Destin fait partie des choix automatiques en Auto, et celui d'un
- * combattant que l'IA conduit en toute cadence (`destinDeLIA`).
+ * combattant que l'IA conduit en toute cadence (`destinDeLIA`). Rien pendant un travail cédé (`travailEnCours`), dont la
+ * suite écrit, donc replanifie. MyEdO/game#5982
  */
 export function tickCombatAuto(get: Get, set: Set): void {
+  if (travailEnCours(get)) return;
   const s = get();
   const siege = siegeDeLaCadence(s);
   if (siege === null) return;

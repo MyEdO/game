@@ -1,9 +1,9 @@
 /** La ligne d'origine d'une carrière et ses niveaux alternatifs, projetés à la place de chaque niveau remplacé. #7492 */
 import { describe, expect, it } from 'vitest';
 import { lignesDeTest } from '../../carriereDeTest.testkit';
-import { catalogueDeTest } from './catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest } from './catalogueDeTest.testkit';
 import { entryKey } from './libelles';
-import { alternatifsDe, levelsForCareer, premierNiveau } from './porteurs';
+import { alternatifsDe, levelsForCareer, premierNiveau, tailleDuProfil, tailleDuTalent } from './porteurs';
 
 describe('niveaux d’une carrière', () => {
   const { etude, suite, autre, variante, livre } = lignesDeTest();
@@ -32,5 +32,15 @@ describe('niveaux d’une carrière', () => {
   it('`entryKey` nomme un alternatif par chaque niveau qu’il remplace', () => {
     const entree = livre['careerLevels.json'].find((n) => n.id === variante)!;
     expect(entryKey(entree, cat)).toBe(`${etude} · N2 ou ${autre} · N2 Variante`);
+  });
+});
+
+describe('la Taille d’un Talent', () => {
+  const source = { book: 'livre-de-test', page: 1 };
+  const talent = { id: 'menu-de-test', type: 'talents' as const, label: 'Menu de test', source, max: 1, test: null, size: 'petite' as const, variants: [{ when: { coeur: '5e' as const }, source, size: 'moyenne' as const }] };
+
+  it.each([['4e', 'petite'], ['5e', 'moyenne']] as const)('au cœur %s, elle suit sa variante : %s', (coeur, taille) => {
+    const cat = catalogueDeTest({ 'talents.json': [talent], coeur } as unknown as LivreDeTest);
+    expect([tailleDuTalent(talent.id, cat), tailleDuProfil({ talents: [{ id: talent.id }] }, cat)]).toEqual([taille, taille]);
   });
 });

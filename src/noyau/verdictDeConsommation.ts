@@ -46,7 +46,7 @@ export function drinkerCtx(s: EtatDesConditions, hero: Combatant): ConditionCtx 
 }
 
 /** Les ops que le Flow d'un consommable pose à son buveur, chaque `si` jugé sur lui (`cc`), chaque Test qu'il ne joue pas
- *  (`joue`) sauté et chaque `choix` par ses deux branches : à la réussite de ses Tests (`issues: 'reussite'`), ou à l'une quelconque de leurs issues
+ *  (`joue`) sauté et chaque `choix` par toutes ses options : à la réussite de ses Tests (`issues: 'reussite'`), ou à l'une quelconque de leurs issues
  *  (`'toutes'`) ; `null` si une feuille atteinte n'est pas une op : son effet ne se lit pas en ops. */
 function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes', joue: (test: FlowTest) => boolean): GameOp[] | null {
   const de = (fs: (Flow | undefined)[]): GameOp[] | null => {
@@ -58,7 +58,8 @@ function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes', 
     case 'sequence': return de(f.etapes);
     case 'si': return de([evalCondition(f.condition, cc) ? f.alors : f.sinon]);
     case 'test': return !joue(f.test) ? [] : de(issues === 'reussite' ? [f.reussite] : [f.reussite, f.echec]);
-    case 'choix': return de([f.oui, f.non]);
+    case 'choix': return de(f.options.map((o) => o.flow));
+    case 'repartition': return de([f.effets]);
     case 'pourChaque': return null;
   }
 }

@@ -70,13 +70,13 @@ import {
   porteurEnVue,
   pnjDeSceneEnVue,
   porteurParId,
-  placeDuHeros,
   voyageEnVue,
   carteEnVue,
   mondeEnVue,
   recitEnVue,
   reposEnVue,
   marchandEnVue,
+  departEnVue,
   interludeEnVue,
   marcheEnVue,
   siteEnVue,
@@ -136,6 +136,7 @@ import {
   type RecitEnVue,
   type ReposEnVue,
   type MarchandEnVue,
+  type DepartEnVue,
   type InterludeEnVue,
   type MarcheEnVue,
   type SiteEnVue,
@@ -151,7 +152,7 @@ import {
   type JetEnVue,
   contourDeLaPart,
   distanceEnMots,
-  entreesDeLaLumiere,
+  entreesDeLaVue,
   regardsDuGroupe,
   solDuTour,
   solEnVue,
@@ -189,6 +190,8 @@ import {
   fabriqueLocale,
   type RaisonDuRefus,
   lanceurDeLaCorde,
+  couperLeTrajet,
+  type EndroitDeLaCarte,
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
@@ -244,13 +247,22 @@ export const pointDuLieuDuPlan = (monde: Pick<PlanMisEnPage, 'lieux'>, id: strin
 };
 
 /** Le point de la compagnie `c` du plan `monde`, en fractions du plan : son lieu, ou le point de sa marche, à la part
- *  faite de sa route en ligne droite d'un lieu à l'autre. PUR. */
-export function pointDeLaCompagnie(monde: Pick<PlanMisEnPage, 'lieux'>, c: CompagnieDuPlan): { x: number; y: number } {
-  if ('lieu' in c.ou) return pointDuLieuDuPlan(monde, c.ou.lieu);
-  const { de, vers, part } = c.ou.marche;
-  const a = pointDuLieuDuPlan(monde, de);
-  const b = pointDuLieuDuPlan(monde, vers);
-  return { x: a.x + (b.x - a.x) * part, y: a.y + (b.y - a.y) * part };
+ *  faite du tracé de sa route (`couperLeTrajet`). PUR. MyEdO/game#7308 */
+export function pointDeLaCompagnie(monde: Pick<PlanMisEnPage, 'lieux' | 'routes' | 'cadre'>, c: CompagnieDuPlan): { x: number; y: number } {
+  return 'lieu' in c.ou ? pointDuLieuDuPlan(monde, c.ou.lieu) : couperLeTrajet(monde, c.ou.marche, c.ou.marche.part).reste[0];
+}
+
+/** Les sommets qui restent à la compagnie `c` du plan `monde` devant elle, jusqu'au lieu qu'elle vise, en fractions du
+ *  plan ; aucun quand elle se tient à un lieu. PUR. MyEdO/game#7308 */
+export const resteDuTrajet = (monde: Pick<PlanMisEnPage, 'lieux' | 'routes' | 'cadre'>, c: CompagnieDuPlan): readonly { x: number; y: number }[] =>
+  ('lieu' in c.ou ? [] : couperLeTrajet(monde, c.ou.marche, c.ou.marche.part).reste.slice(1));
+
+/** Le point de l'endroit `ou` du plan `monde`, en fractions du plan : son lieu, ou le milieu du tracé de sa route. PUR.
+ *  MyEdO/game#7308 */
+export function pointDeLEndroit(monde: Pick<PlanMisEnPage, 'lieux' | 'routes' | 'cadre'>, ou: EndroitDeLaCarte): { x: number; y: number } {
+  if ('lieu' in ou) return pointDuLieuDuPlan(monde, ou.lieu);
+  const { route, entre: [de, vers] } = ou;
+  return couperLeTrajet(monde, { route, de, vers }, 0.5).reste[0];
 }
 
 /** La largeur d'un pion de compagnie, en symboles de lieu. */
@@ -598,6 +610,8 @@ export interface Projection {
   repos: ReposEnVue | null;
   /** L'échoppe qui tient la main (`marchandEnVue`), `null` sans elle. */
   marchand: MarchandEnVue | null;
+  /** Le départ que le groupe prépare (`departEnVue`), `null` sans lui. */
+  depart: DepartEnVue | null;
   /** Le marché de cargaison qui tient la main (`marcheEnVue`), `null` sans lui. */
   marche: MarcheEnVue | null;
   /** Le site où se tient le groupe (`siteEnVue`), `null` hors de tout site. */
@@ -693,14 +707,13 @@ const pretireDuCatalogue = (cat: Catalogue, id: string): Combatant | undefined =
   return d && pretiresRetenus(d, [cat], () => heroDuPretire(d, fabriqueLocale(ID_D_APERCU), cat));
 };
 
-/** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), sinon un PNJ de la
- *  scène en vue (`pnjDeSceneEnVue`), sinon un héros
- *  placé dans une réserve (`placeDuHeros`), un candidat (`candidatsOfferts`) compris, sinon, à l'id de son aperçu
+/** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), un candidat
+ *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`), sinon, à l'id de son aperçu
  *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon un pré-tiré du catalogue
  *  de la partie (`pretireDuCatalogue`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
 export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
-  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? placeDuHeros(etat, id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
+  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
     ?? pretireDuCatalogue(catalogueDu(etat), id);
 };
 
@@ -937,10 +950,10 @@ const terrainAuSolRetenu = memoParIdentiteEtDeps<TerrainEnVue, TerrainEnVue>();
 
 /** Le sol de la scène libre `scene` sur `etat` (`SolEnVue`) et ce dont il dépend, écrit en JSON. */
 function solDeLaScene(etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): { cle: string; sol: SolEnVue } {
-  const yeux = regardsDuGroupe(scene, etat, cat), { smoke: fumee, ...lumiere } = entreesDeLaLumiere(etat, cat);
+  const yeux = regardsDuGroupe(scene, etat, cat), { voile, ...lumiere } = entreesDeLaVue(etat, cat);
   const auSol = (cases: readonly PartDeZone[], couleur: string | null) => cases.map((c): NappeAuSol => ({ contour: contourDeLaPart(c), z: c.z ?? 0, couleur }));
   const nappes = [...zonesQuiDurentEnVue(etat).flatMap((z) => auSol(z.cases, z.couleur)), ...auSol(etat.actorAoe?.cases ?? [], null)];
-  return { cle: JSON.stringify([yeux, lumiere, fumee, nappes]), sol: { nappes, vu: (z) => solEnVue(scene, yeux, lumiere, fumee, z, cat) } };
+  return { cle: JSON.stringify([yeux, lumiere, voile, nappes]), sol: { nappes, vu: (z) => solEnVue(scene, yeux, lumiere, voile, z, cat) } };
 }
 
 /** Le terrain sans case de la scène libre `scene`, son `libre` le même objet tant que son bâti et ses décors ne changent
@@ -1295,6 +1308,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
     recit: recitEnVue(etat, cat),
     repos: reposEnVue(etat),
     marchand: marchandEnVue(etat, cat),
+    depart: departEnVue({ ...etat, catalogue: cat }),
     marche: marcheEnVue(etat, cat),
     site: siteEnVue(etat),
     interlude: interludeEnVue(etat),

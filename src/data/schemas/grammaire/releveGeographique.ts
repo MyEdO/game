@@ -1,5 +1,6 @@
 /**
- * LE RELEVÉ GÉOGRAPHIQUE d'un lieu : la ligne que lui donne l'index géographique d'un livre. LSS 15 l.67-144
+ * LE RELEVÉ GÉOGRAPHIQUE d'un lieu : la ligne que lui donne l'index géographique d'un livre. LSS 15 l.67-144 ;
+ * Salzenmund 57 l.5-81
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
@@ -23,11 +24,11 @@ const productionSchema = structureDuDomaine(nommerChamps(z.strictObject({
 
 export const releveSchema = structureDuDomaine(nommerChamps(z.strictObject({
   dirigeant: z.string().min(1),
-  population: z.number().int().positive(),
+  population: z.number().int().nonnegative().optional(),
   richesse: richesseDuLieuSchema.optional(),
-  production: z.array(productionSchema).min(1),
-  garnison: troupeSchema,
-  milice: z.array(troupeSchema).min(1),
+  production: z.array(productionSchema).min(1).optional(),
+  garnison: troupeSchema.optional(),
+  milice: z.array(troupeSchema).min(1).optional(),
   note: z.string().min(1).optional(),
   source: sourceRefSchema,
 }), {

@@ -209,7 +209,7 @@ describe('un composant vaut pour un Sort, sa Focalisation et son Incantation (LD
     focaliser(27, { sort, c: lanceur({ items: [composant(undefined, 'un'), composant(undefined, 'deux')] }) });
     expect(restants()).toEqual(['un', 'deux']);
     expect(w().focus?.composant).toBeUndefined();
-    for (const uid of ['un', 'deux']) g().designerLeComposant(uid, sort);
+    for (const uid of ['un', 'deux']) g().designerLObjet(uid, sort);
     focaliser(27, { sort, c: w() });
     expect(restants()).toEqual(['deux']);
     focaliser(27, { sort, c: w() });

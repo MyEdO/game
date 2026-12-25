@@ -9,7 +9,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { valeurSansTirage } from './formule';
 import type { CodexTarget } from './ruleRefs';
-import type { IssueDecidee, VerdictDuJet } from './tests';
+import { contexteTenu, type IssueDecidee, type VerdictDuJet } from './tests';
 import { passifsPosesSur } from './suspension';
 import { passiveMods } from './trauma';
 import { usagesDeSeancePris } from './usagesDeSeance';
@@ -25,10 +25,10 @@ export type IssueOfferte = { issue: VerdictDuJet; dr?: number } & ({ de: SourceD
 
 /** Les issues que `c` peut décider pour un Test de cette menace, de ce contexte et de la Compétence `skill`, une par issue et
  *  par source : celles dont l'usage de la séance reste à prendre, puis la réussite sans compte. */
-export function issuesOffertes(c: Combatant, jet: { menace?: string; contexte?: ContexteDeTest; skill?: string }, cat: Catalogue = catalogueDuProcessus()): IssueOfferte[] {
+export function issuesOffertes(c: Combatant, jet: { menace?: string; contexte?: ContexteDeTest; psych?: string; skill?: string }, cat: Catalogue = catalogueDuProcessus()): IssueOfferte[] {
   const deSeance = passiveMods(c, cat).flatMap(({ op, src, spec }): IssueOfferte[] => {
     if (op.op !== 'issueDeSeance' || !src) return [];
-    if ('contexte' in op ? op.contexte !== jet.contexte : jet.menace === undefined || spec !== jet.menace) return [];
+    if (op.contexte ? !contexteTenu(op.contexte, jet, cat) : jet.menace === undefined || spec !== jet.menace) return [];
     const de: SourceDUsage = { ...src, ...(spec ? { spec } : {}) };
     if (usagesDeSeancePris(c, de) > 0) return [];
     const dr = op.dr === undefined ? {} : { dr: valeurSansTirage(op.dr, c, cat) };

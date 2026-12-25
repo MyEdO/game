@@ -286,7 +286,7 @@ export function roundSansTest(s: Jeu & { readonly catalogue?: Catalogue }, ph: P
 
 /** L'uid `fourniture` s'il est celui de Bandages que l'acte `mode` engage, sinon `null`. */
 export function bandagesRepris(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'detenus' | 'possessions'>, mode: HealMode, fourniture: string | null, cat: Catalogue): string | null {
-  const porteur = fourniture && actePanse(mode, cat) ? actorIn(s as Jeu, porteurDeLObjet(s, fourniture) ?? '') : undefined;
+  const porteur = fourniture && actePanse(mode, cat) ? porteurParId(s as Jeu, porteurDeLObjet(s, fourniture) ?? '') : undefined;
   return porteur?.items?.some((i) => i.uid === fourniture && i.trappingId === BANDAGES) ? fourniture : null;
 }
 
@@ -356,7 +356,7 @@ export function refusDeLActeALInfirmerie(s: EtatDesPatients & Pick<Jeu, 'medic' 
   if (m.soigneursDuRound && !estActeImmediat(act)) return { motif: 'acteAuDelaDuRound' };
   const patient = patientDe(s, m.patientId);
   if (!patient) return { motif: 'patientIntrouvable' };
-  const duPatient = raisonDeModeDeSoin(patient, act, catalogueDu(s), aUnRemede(s, patient));
+  const duPatient = raisonDeModeDeSoin(patient, act, catalogueDu(s), act === 'remede' && aUnRemede(s, patient));
   if (duPatient || reprise) return duPatient;
   if (act === 'reeducation' && !recoverableTraumas(patient).length) return { motif: 'aideMedicaleRequise' }; // LDB 18 l.120/179
   if (m.npc) {
@@ -383,8 +383,8 @@ export function refusDuPatient(s: EtatDesPatients, patientId: string, tenue: Pic
   const patient = patientDe(s, patientId);
   if (!patient) return { motif: 'patientIntrouvable' };
   const remede = aUnRemede(s, patient);
-  if (!isHealable(patient, catalogueDu(s), remede)) return actesDeSoin(catalogueDu(s)).map((act) => raisonDeModeDeSoin(patient, act, catalogueDu(s), remede)).find((r) => r?.motif === 'soinMagiqueSeul')
-    ?? { motif: 'rienASoigner', qui: nomDe(patient) }; // VDM 13 l.548
+  if (!isHealable(patient, catalogueDu(s), remede)) return actesDeSoin(catalogueDu(s)).map((act) => raisonDeModeDeSoin(patient, act, catalogueDu(s), remede)).find((r) => r?.motif === 'soinMagiqueSeul' || r?.motif === 'guerisonReservee')
+    ?? { motif: 'rienASoigner', qui: nomDe(patient) }; // VDM 13 l.548 ; CRB 115 l.366
   const infirmerie = { ...s, medic: { ...tenue, patientId }, pendingSurgery: null };
   const refus = actesDeSoin(catalogueDu(s)).filter((act) => besoinDuMode(patient, act, catalogueDu(s), remede)).map((act) => refusDeLActeALInfirmerie(infirmerie, act));
   return refus.includes(null) ? null : refus[0];

@@ -22,9 +22,9 @@ Les Possessions peuvent être rassemblées dans des sacs à dos, des sacs et des
 
 **Baril :** Capacité : 145 litres de liquide.
 
-**Besace :** considéré comme « porté » si vous le mettez en
+**Besace :** considéré comme « porté » si vous le mettez en bandoulière.
 
-bandoulière.
+
 
 **Cruche :** Capacité : 4/5 litres de liquide. **Flasque :** Capacité : 1 demi-litre de liquide.
 
@@ -34,8 +34,8 @@ mains s'il est plein).
 
 **Outre :** capacité : 4/5 litres de liquide. **Sac :** nécessite 1 main pour être transporté.
 
-**Sac à dos :** considéré comme « porté » si vous le fixez à votre
+**Sac à dos :** considéré comme « porté » si vous le fixez à votre dos.
 
-dos.
+
 
 **Tonneau :** Capacité : 45 litres de liquide.

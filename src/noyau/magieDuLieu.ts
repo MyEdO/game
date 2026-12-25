@@ -8,17 +8,24 @@ import type { MagicEnvironment } from '../engine/magicEnvironment';
 import type { Combatant } from '../engine/types';
 import { effetsAgissants } from '../engine/suspension';
 
+type EtatDuLieu = Pick<Jeu, 'scene' | 'interlude' | 'enSceneDepuis' | 'travelPlan' | 'travelRecap'>;
+
 /**
- * L'état magique du lieu de `etat`, vide en intermède (LDB 23 l.5) et hors de toute scène. La scène quittée reste en état
+ * La scène où se tient le groupe de `etat`, `null` en intermède (LDB 23 l.5) et hors de toute scène. La scène quittée reste en état
  * pendant le trajet et jusqu'à l'écran du lieu d'arrivée (`enSceneDepuis` nul) : elle n'y vaut pas. La scène d'une
- * péripétie s'ouvre en plein voyage (`TravelPlan.interrupted`), une fois son récit acquitté (`travelRecap`). S'y ajoutent
- * les phénomènes que l'op `phenomene` a posés ou neutralisés pour `lanceur`, ou pour tout le lieu sur l'un des présents.
+ * péripétie s'ouvre en plein voyage (`TravelPlan.interrupted`), une fois son récit acquitté (`travelRecap`).
  */
-export function magieDuLieu(
-  etat: Pick<Jeu, 'scene' | 'interlude' | 'enSceneDepuis' | 'travelPlan' | 'travelRecap' | 'battle' | 'party'>, lanceur: Combatant,
-): MagicEnvironment {
+export function sceneDuLieu(etat: EtatDuLieu): Jeu['scene'] {
   const enScene = etat.enSceneDepuis !== null || (etat.travelPlan?.interrupted === true && !etat.travelRecap);
-  const lieu: MagicEnvironment = (enScene && !etat.interlude && etat.scene?.magie) || {};
+  return enScene && !etat.interlude ? etat.scene : null;
+}
+
+/**
+ * L'état magique du lieu de `etat`, vide hors de toute scène (`sceneDuLieu`). S'y ajoutent les phénomènes que l'op `phenomene` a posés ou
+ * neutralisés pour `lanceur`, ou pour tout le lieu sur l'un des présents.
+ */
+export function magieDuLieu(etat: EtatDuLieu & Pick<Jeu, 'battle' | 'party'>, lanceur: Combatant): MagicEnvironment {
+  const lieu = sceneDuLieu(etat)?.magie ?? {};
   const presents = etat.battle?.combatants ?? etat.party;
   const effets = [
     ...effetsAgissants(lanceur).filter((e) => !e.phenomene?.auLieu),

@@ -9,7 +9,6 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
-import { auSiege } from '../hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { redigerLEntree } from '../hote/journal';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -20,7 +19,6 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { lireSave, snapshotSave } from './persistance/save';
-import { draineCascade } from './cascade.testkit';
 import { effectifDeLaCompagnie } from './compagnies';
 import { heros } from './herosDeRencontre.testkit';
 import { t } from '../i18n';
@@ -41,6 +39,7 @@ import {
   poserSous,
   sceneDu,
 } from './tourDeCampagne.testkit';
+import { draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
 
 const REGLE = { kind: 'regle', id: 'escarmouche-hors-scene' } as const;
 const RESUMEES = jeu({ ...REGLAGE, rencontres: 'resumees' });
@@ -68,8 +67,8 @@ function partie(jeuOuvert: JeuOuvert, cadence: 'auto' | 'manuel' = 'auto', party
     if ('puissance' in jet.teste) jets.push({ cible: resultat.target, dr: resultat.sl });
     precedent?.(jet, resultat, origine);
   });
-  const moduleur: ModulateurDesJets | undefined = poserLeModulateurDesJets((jet, roll, cible) => {
-    const rendu = moduleur?.(jet, roll, cible);
+  const moduleur: ModulateurDesJets | undefined = poserLeModulateurDesJets((jet, roll, cible, origine) => {
+    const rendu = moduleur?.(jet, roll, cible, origine);
     if ('puissance' in jet.teste) modules.push(rendu);
     return rendu;
   });
@@ -78,12 +77,14 @@ function partie(jeuOuvert: JeuOuvert, cadence: 'auto' | 'manuel' = 'auto', party
 
 const issues = (o: PartieAuGroupe) => faitsDuTour(o).filter((f) => f.genre === 'issue');
 
-/** Les membres de la compagnie `id` frappés par l'escarmouche : morts, ou sauvés par le Destin, qu'ils ont dépensé. */
-function frappes(o: PartieAuGroupe, id: string, destinAvant: ReadonlyMap<string, number>): string[] {
-  return effectifDeLaCompagnie(o.partie.etat(), id).filter((h) => h.dead || (h.fate ?? 0) < destinAvant.get(h.id)!).map((h) => h.id);
+/** Combien de membres de la compagnie `id` l'escarmouche a frappés, de ceux que `avant` relève : morts, sauvés par le Destin qu'ils ont dépensé, ou à terre et
+ *  pris par le vainqueur. */
+function frappes(o: PartieAuGroupe, id: string, avant: ReadonlyMap<string, ReadonlyMap<string, number>>): number {
+  const apres = new Map(effectifDeLaCompagnie(o.partie.etat(), id).map((h) => [h.id, h.dead ? -1 : h.fate ?? 0]));
+  return [...avant.get(id)!].filter(([h, destin]) => (apres.get(h) ?? -1) < destin).length;
 }
 const destins = (o: PartieAuGroupe, ids: readonly string[]) =>
-  new Map(ids.flatMap((id) => effectifDeLaCompagnie(o.partie.etat(), id).map((h) => [h.id, h.fate ?? 0] as const)));
+  new Map(ids.map((id) => [id, new Map(effectifDeLaCompagnie(o.partie.etat(), id).map((h) => [h.id, h.fate ?? 0]))]));
 
 /** Les membres frappés attendus d'un camp de `n` membres debout, au Test `soi` et au Test adverse `autre` : la part de sa
  *  Puissance perdue, arrondie au plus proche (règle maison de la fiche). ADE II 08 l.120 */
@@ -108,8 +109,8 @@ describe('la rencontre résumée (MyEdO/game#7010, ADE II 08 l.120-124)', () => 
     try {
       const { g, l } = deuxCampsAuLieu(o);
       const avant = destins(o, [g, l]);
-      auSiege(o, 'resoudreLeTour');
-      draineCascade(() => o.partie.etat());
+      resoudreAuSiege(o);
+      draineLeTour(o);
       const etat = o.partie.etat();
       expect(etat.battle, 'aucun combat').toBeNull();
       expect(etat.tourDeCampagne!.rencontres, 'la rencontre rendue').toEqual([]);
@@ -118,7 +119,7 @@ describe('la rencontre résumée (MyEdO/game#7010, ADE II 08 l.120-124)', () => 
       expect(modules, 'le modulateur du jeu voit chaque Test de Puissance, sans fiche à moduler').toEqual([undefined, undefined]);
       const [jg, jl] = jets;
       expect(attendus(3, jg, jl) + attendus(3, jl, jg), 'à cette graine, le Round frappe').toBeGreaterThan(0);
-      expect([frappes(o, g, avant).length, frappes(o, l, avant).length], 'la part de Puissance perdue frappe la même part des membres debout').toEqual([attendus(3, jg, jl), attendus(3, jl, jg)]);
+      expect([frappes(o, g, avant), frappes(o, l, avant)], 'la part de Puissance perdue frappe la même part des membres debout').toEqual([attendus(3, jg, jl), attendus(3, jl, jg)]);
       const [rg, rl] = [restante(jg, jl), restante(jl, jg)];
       const issue = rg === rl ? null : rg > rl ? 'Guilde' : 'Ligue';
       const [fait] = issues(o);
@@ -147,7 +148,7 @@ describe('la rencontre résumée (MyEdO/game#7010, ADE II 08 l.120-124)', () => 
     const { o, jets, fermer } = partie(JOUEES);
     try {
       const { g, l } = deuxCampsAuLieu(o);
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       expect(o.partie.etat().tourDeCampagne).toMatchObject({ numero: 1, rencontres: [{ lieu: { lieu: LIEUX[3] }, camps: [[g], [l]] }] });
       expect(jets, 'aucun Test de Puissance').toEqual([]);
     } finally {
@@ -161,7 +162,7 @@ describe('la rencontre résumée (MyEdO/game#7010, ADE II 08 l.120-124)', () => 
       const g = poserSous(o, 'Guilde', ['g1', 'g2'], LIEUX[3], GUILDE, undefined);
       const l = poserSous(o, 'Ligue', ['l1'], LIEUX[3], LIGUE, undefined);
       for (const id of [g, l]) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       expect(o.partie.etat().pendingCascade, 'aucune fenêtre').toBeNull();
       expect(jets, 'aucun dé').toEqual([]);
       expect(issues(o), 'la guilde l’emporte').toMatchObject([{ vainqueurs: [{ id: g }], cause: { entite: REGLE } }]);
@@ -179,7 +180,7 @@ describe('la rencontre résumée (MyEdO/game#7010, ADE II 08 l.120-124)', () => 
       const g = poserSous(o, 'Guilde', ['g1'], A, GUILDE, undefined);
       for (const id of [groupe, g]) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
       o.partie.etat().ouvrirLeLieu();
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       expect(o.partie.etat().tourDeCampagne!.rencontres, 'la rencontre du groupe attend son combat').toMatchObject([{ lieu: { lieu: A } }]);
       expect(jets).toEqual([]);
     } finally {
@@ -194,8 +195,8 @@ describe('la rencontre résumée (MyEdO/game#7010, ADE II 08 l.120-124)', () => 
       const l = poserSous(o, 'Ligue', ['l1', 'l2', 'l3'], B, LIGUE, undefined);
       expect(ordonnerAuSiege(o, g, { verbe: 'deplacer', route: 'route-0', vers: { lieu: B }, mode: 'pied' }).issue).toBe('appliquee');
       expect(ordonnerAuSiege(o, l, { verbe: 'deplacer', route: 'route-0', vers: { lieu: A }, mode: 'pied' }).issue).toBe('appliquee');
-      auSiege(o, 'resoudreLeTour');
-      draineCascade(() => o.partie.etat());
+      resoudreAuSiege(o);
+      draineLeTour(o);
       expect(jets.slice(0, 2).map((j) => j.cible), 'le Round de la rencontre en chemin, force égale').toEqual([50, 50]);
       const [fait, ...suivantes] = issues(o);
       expect(fait, 'l’issue sur la route, la règle pour cause').toMatchObject({ route: [{ id: A }, { id: B }], cause: { entite: REGLE } });
@@ -228,13 +229,13 @@ function deuxRencontresALaSuite(cadence: 'auto' | 'manuel'): void {
     const d = deuxCampsAuLieu(o, LIEUX[3], 'd');
     const e = deuxCampsAuLieu(o, E, 'e');
     const avant = destins(o, [d.g, d.l, e.g, e.l]);
-    auSiege(o, 'resoudreLeTour');
-    draineCascade(() => o.partie.etat());
+    resoudreAuSiege(o);
+    draineLeTour(o);
     expect(o.partie.etat().tourDeCampagne, 'les deux rencontres rendues, le tour clos').toMatchObject({ numero: 2, rencontres: [] });
     expect(jets, 'deux Tests par rencontre').toHaveLength(4);
     const [dg, dl, eg, el] = jets;
     expect(Math.min(attendus(3, dg, dl) + attendus(3, dl, dg), attendus(3, eg, el) + attendus(3, el, eg)), 'à cette graine, chaque Round frappe').toBeGreaterThan(0);
-    expect([d.g, d.l, e.g, e.l].map((id) => frappes(o, id, avant).length), 'chaque camp frappé selon ses deux Tests')
+    expect([d.g, d.l, e.g, e.l].map((id) => frappes(o, id, avant)), 'chaque camp frappé selon ses deux Tests')
       .toEqual([attendus(3, dg, dl), attendus(3, dl, dg), attendus(3, eg, el), attendus(3, el, eg)]);
     expect(issues(o).map((f) => f.genre === 'issue' && 'lieu' in f && f.lieu.id), 'deux issues, dans l’ordre des rencontres').toEqual([LIEUX[3], E]);
   } finally {

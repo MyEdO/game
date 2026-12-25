@@ -50,13 +50,13 @@ export function mutationTableRows(table: string, cat: Catalogue): MutationTableR
   return rows;
 }
 
-/** Mutation d'un id de LIGNE (= id de mutation) + le dé qui l'a atteinte, fail-fast. SEUL chemin de
+/** Mutation d'un id de LIGNE (= id de mutation) + le dé qui l'a atteinte, aucun quand l'exposition l'impose, fail-fast. SEUL chemin de
  *  matérialisation : `rollTableStep` rend déjà l'id de la ligne tirée (l'AUTORITÉ), l'appelant le
  *  CONSOMME au lieu de refaire un lookup sur un dé — naturel ou effectif — qui pourrait diverger. */
-export function mutationOfRow(id: string, roll: number, cat: Catalogue): Mutation {
+export function mutationOfRow(id: string, roll: number | undefined, cat: Catalogue): Mutation {
   const m = entreeDe('mutations', id, cat);
   if (!m) throw new Error(`mutations : ligne « ${id} » sans mutation valide (mutations.json)`);
-  return { ...m, roll };
+  return { ...m, ...(roll !== undefined ? { roll } : {}) };
 }
 
 /** Le dé de tirage de la table. */

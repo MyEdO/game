@@ -1,0 +1,13 @@
+{
+  "model": "decor--chat.glb",
+  "model_sha256": "49ce33f809992e9ac253180548d6f6eee17b63fed1375a6bfa41af5fe5fb5207",
+  "importe_le": "2026-12-24",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

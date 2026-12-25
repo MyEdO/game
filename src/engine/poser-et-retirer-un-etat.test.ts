@@ -16,6 +16,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { carryOverState } from './persistence';
 import type { ActiveEffect, Combatant } from './types';
+import { TAILLES_DU_BANC } from './tailles.testkit';
 
 const etat = (id: string, x: object = {}) => ({ id, type: 'etats', label: id, marqueCouleur: '#6a6a90', source: { book: 'livre-de-base', page: 1 }, ...x });
 const SORTIE_EXTENUE = { aLaSortie: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] };
@@ -24,6 +25,7 @@ const DELEGUE = {
   effects: [{ trigger: 'onGainCondition', on: 'soi', flow: { kind: 'si', condition: { kind: 'elanEnJeu' }, alors: { kind: 'sequence', etapes: [] } } }],
 };
 const LDB = composer({
+  'sizes.json': TAILLES_DU_BANC,
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'etats.json': [
     etat('sonne', SORTIE_EXTENUE), etat('extenue', { persistsAfterCombat: true }), etat('empetre'), etat('brise', SORTIE_EXTENUE),
@@ -32,6 +34,7 @@ const LDB = composer({
   'talents.json': [DELEGUE],
 }, { coeur: '4e', regles: {} });
 const CRB = composer({
+  'sizes.json': TAILLES_DU_BANC,
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'etats.json': [etat('inconscient', { nonCumulable: true, persistsAfterCombat: true }), etat('hemorragique', { persistsAfterCombat: true })],
 }, { coeur: '5e', regles: {} });

@@ -13,6 +13,7 @@ import { inanimateCombatant } from '../../engine/inanimate';
 import { spawnEnemy } from './spawn';
 import { heros } from '../herosDeRencontre.testkit';
 import type { BodyShape, Combatant } from '../../engine/types';
+import { sourceDeLaGraine } from '../rollSeam';
 
 /** Un héros entré dans la rencontre en camp ennemi, comme l'entrée d'un membre adverse (`lancerLeCombat`). */
 const herosAdverse = (): Combatant => ({ ...entreeEnRencontre(heros('c1', 40, []), []), kind: 'ennemi' });
@@ -26,12 +27,12 @@ describe('#5252 — l’identité de héros ne suit pas le camp', () => {
   });
 
   it('une créature apparue de sa fiche n’est pas un héros et reste sujette à la Mort Subite', () => {
-    const creature = spawnEnemy({ statblock: { type: 'statblock', char: {}, label: 'Brigand' } }, 'e1', { x: 0, y: 0 });
+    const creature = spawnEnemy({ statblock: { type: 'statblock', char: {}, label: 'Brigand' } }, 'e1', { x: 0, y: 0 }, sourceDeLaGraine);
     expect(identite(creature)).toEqual({ heros: false, personnage: false, mortSubite: true });
   });
 
   it('un allié à fiche du groupe n’est pas un héros et échappe à la Mort Subite', () => {
-    const allie = { ...spawnEnemy({ statblock: { type: 'statblock', char: {}, label: 'Mercenaire' } }, 'a1', { x: 0, y: 0 }), kind: 'heros' as const };
+    const allie = { ...spawnEnemy({ statblock: { type: 'statblock', char: {}, label: 'Mercenaire' } }, 'a1', { x: 0, y: 0 }, sourceDeLaGraine), kind: 'heros' as const };
     expect(identite(allie)).toEqual({ heros: false, personnage: false, mortSubite: false });
   });
 

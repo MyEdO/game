@@ -25,6 +25,7 @@ import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { entreeDeRefus } from '../engine/journal';
 import { usesSuddenDeath } from '../engine/conditions';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -45,8 +46,8 @@ describe('#1882 — un PNJ, une fiche, UN nom', () => {
   
   it('le même PNJ nommé porte le même nom en combat (`ficheDEntite`) et à la taverne (`sceneNpc`)', () => {
     pose([GERTA]);
-    const combat = ficheDEntite(GERTA, presetPnjById, undefined, get().catalogue);
-    const taverne = sceneNpc(get().scene, 'gerta', presetPnjById, undefined, get().catalogue)!;
+    const combat = ficheDEntite(GERTA, presetPnjById, sourceDeLaGraine, undefined, get().catalogue);
+    const taverne = sceneNpc(get().scene, 'gerta', presetPnjById, sourceDeLaGraine, undefined, get().catalogue)!;
     expect(combat.label).toBe('Gerta la Rusée');
     expect(taverne.label).toBe(combat.label);
     jouerALaTaverne(get, set, get().party[0].id, { gameId: 'dominos', opponent: { kind: 'pnj', id: 'gerta' } });
@@ -56,9 +57,9 @@ describe('#1882 — un PNJ, une fiche, UN nom', () => {
   it('sans nom d’entité, l’individu anonyme porte le même nom tiré sur les deux chemins (#3712)', () => {
     const anonyme: SceneEntity = { ...GERTA, label: undefined };
     pose([anonyme]);
-    const combat = ficheDEntite(anonyme, presetPnjById, undefined, get().catalogue).label;
+    const combat = ficheDEntite(anonyme, presetPnjById, sourceDeLaGraine, undefined, get().catalogue).label;
     expect(combat).not.toBe(entreeDe('creatures', 'humain', get().catalogue)!.label);
-    expect(sceneNpc(get().scene, 'gerta', presetPnjById, undefined, get().catalogue)!.label).toBe(combat);
+    expect(sceneNpc(get().scene, 'gerta', presetPnjById, sourceDeLaGraine, undefined, get().catalogue)!.label).toBe(combat);
   });
 });
 
@@ -82,15 +83,15 @@ describe('#1882 — la porte et la fiche disent la MÊME chose d’un porteur', 
     expect(parserSousCatalogue(sceneEntitySchema, ent, get().catalogue).success).toBe(true);
     const sc = emptyScene('scene-test', 8, 8, get().catalogue); sc.entities.push(ent);
     expect(validateScene([sc], undefined, undefined, get().catalogue).filter((w) => w.level === 'error')).toEqual([]);
-    expect(ficheDEntite(ent, presetPnjById, undefined, get().catalogue).creatureId).toBe('humain');
+    expect(ficheDEntite(ent, presetPnjById, sourceDeLaGraine, undefined, get().catalogue).creatureId).toBe('humain');
   });
 });
 
 describe('#1882 — réf. de personnage MORTE : aucun mannequin, nulle part', () => {
   
   it('combat : `ficheDEntite` LÈVE en nommant la réf.', () => {
-    expect(() => ficheDEntite(MORT, presetPnjById, undefined, get().catalogue)).toThrow(FicheAbsente);
-    expect(() => ficheDEntite(MORT, presetPnjById, undefined, get().catalogue)).toThrow('réf. « creature-fantome-xyz » irrésoluble');
+    expect(() => ficheDEntite(MORT, presetPnjById, sourceDeLaGraine, undefined, get().catalogue)).toThrow(FicheAbsente);
+    expect(() => ficheDEntite(MORT, presetPnjById, sourceDeLaGraine, undefined, get().catalogue)).toThrow('réf. « creature-fantome-xyz » irrésoluble');
   });
 
   it('taverne : le PNJ n’est pas offert, et la partie ne s’ouvre pas contre lui', () => {
@@ -102,7 +103,7 @@ describe('#1882 — réf. de personnage MORTE : aucun mannequin, nulle part', ()
 
   it('marchandage : aucun marchand à fiche (`sceneNpc` rend `undefined`)', () => {
     pose([MORT]);
-    expect(sceneNpc(get().scene, 'fantome', presetPnjById, undefined, get().catalogue)).toBeUndefined();
+    expect(sceneNpc(get().scene, 'fantome', presetPnjById, sourceDeLaGraine, undefined, get().catalogue)).toBeUndefined();
   });
 
   it('infirmerie : aucune infirmerie ne s’ouvre, le refus est DIT au journal', () => {

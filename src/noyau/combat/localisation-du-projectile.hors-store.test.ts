@@ -39,6 +39,12 @@ const projectileDuBras = (): never =>
     effects: { kind: 'si', condition: { kind: 'location', is: 'brasG' }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } } },
   }) as never;
 
+/** Projectile de fixture : Dégâts 8 ; À Terre si la touche ôte plus d'une Blessure. */
+const projectileQuiBlesse = (): never => ({
+  ...(projectileDuBras() as object), id: 'projectile-qui-blesse-de-test',
+  effects: { kind: 'si', condition: { kind: 'woundsDealt', op: '>', value: 1 }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' } }] } } },
+}) as never;
+
 function setBattle(combatants: Combatant[]): void {
   const battle = {
     combatants, order: combatants.map((c) => c.id), baseOrder: combatants.map((c) => c.id),
@@ -51,8 +57,7 @@ function setBattle(combatants: Combatant[]): void {
 const cr: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false };
 
 /** Lance le Projectile de fixture sur `cible`, touche forcée à `lieu`, et draine la porte. */
-function lancer(mage: Combatant, cible: Combatant, lieu: HitLocation): void {
-  const spell = projectileDuBras();
+function lancer(mage: Combatant, cible: Combatant, lieu: HitLocation, spell = projectileDuBras()): void {
   applyCast(banc.getState, banc.setState, mage, [cible], spell, evaluateMissile(mage, cible, spell, cr, lieu), true, undefined, undefined);
   draineCascade(banc.getState);
 }
@@ -73,6 +78,16 @@ describe('ISS 15 l.39 — la Condition `location` du Flow de cible lit la Locali
     lancer(mage, cible, 'jambeD');
     expect(cible.wounds.current, 'la touche porte').toBeLessThan(30);
     expect(hasCondition(cible, 'sonne')).toBe(false);
+  });
+});
+
+describe('Salzenmund 56 l.71 — la Condition `woundsDealt` du Flow de cible lit les Blessures de la touche', () => {
+  it.each([['sans armure', 0, true], ['sous une armure qui la réduit à une Blessure', 40, false]] as const)('%s', (_, pa, tombe) => {
+    const mage = mk('heros', 'mage');
+    const cible = mk('ennemi', 'cible', { traits: [{ id: 'armure', value: pa }] as Combatant['traits'], armour: { tete: pa, brasG: pa, brasD: pa, corps: pa, jambeG: pa, jambeD: pa } });
+    setBattle([mage, cible]);
+    lancer(mage, cible, 'corps', projectileQuiBlesse());
+    expect(hasCondition(cible, 'a-terre')).toBe(tombe);
   });
 });
 

@@ -49,3 +49,4 @@ export const META_DE_POSE = {
  *  POSE, sans ce qu'une entité de scène tient de la scène qui la porte (inventaire, rôle au combat…). */
 export const decorsPosesSchema = listeCle(nommerChamps(z.strictObject({ ...PLACE_D_ENTITE, kind: kindDEntite('prop'), ...POSE_DU_DECOR }),
   { ...META_DE_PLACE, kind: { label: 'type' }, ...META_DE_POSE }), 'id');
+export type DecorPose = z.output<typeof decorsPosesSchema>[number];

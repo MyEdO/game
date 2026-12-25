@@ -96,11 +96,11 @@ Le Bonus de Force est abrégé en BF dans les Tableaux des armes.
 | Pistolet*                       | 8CO   | 0   | Rare          | 20            | +8         | Pistolet, Recharge 1                              |
 | (2M) Tromblon*                  | 2CO   | 1   | Limitée       | 20            | +8         | Explosion 3, Dangereuse, Recharge 2               |
 
-<sup>\*</sup> Toutes les Armes à Poudre noire et d'Ingénierie possèdent les Atouts Poudre noire et Dévastatrice.
+\* Toutes les Armes à Poudre noire et d'Ingénierie possèdent les Atouts Poudre noire et Dévastatrice.
 
-<sup>\*\*</sup> Les armes immobilisantes ne possèdent pas de fourchette de portée, juste la portée listée.
+\*\* Les armes immobilisantes ne possèdent pas de fourchette de portée, juste la portée listée.
 
-<sup>\*\*\*</sup> Une Bombe incendiaire donne +DR État *Enflammé* à chaque cible affectée.
+\*\*\* Une Bombe incendiaire donne +DR État *Enflammé* à chaque cible affectée.
 
 
 # MUNITIONS

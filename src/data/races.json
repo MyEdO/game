@@ -5,7 +5,7 @@
     "label": "Humain",
     "individu": "Humain",
     "groupe": "Humains",
-    "maison": "Listes de prénoms et de noms de famille choisies par l’application ; le livre n’en imprime que des exemples (LDB 05 l.594-607).",
+    "maison": "Listes de prénoms et de noms de famille choisies par l’application, dont ceux de l’écran du meneur (GMI 01 l.7) ; le livre n’en imprime que des exemples (LDB 05 l.594-607).",
     "maleFirstNames": [
       "Abel",
       "Abelhard",
@@ -1153,6 +1153,7 @@
       "Varl",
       "Veit",
       "Verspasian",
+      "Vespasian",
       "Viggo",
       "Viktor",
       "Vilmar",
@@ -3620,6 +3621,12 @@
         "sides": 10,
         "plus": 145
       },
+      "deEnPlus": {
+        "gatedByRule": {
+          "id": "creation-taille-au-de-en-plus"
+        },
+        "face": 10
+      },
       "source": {
         "book": "livre-de-base",
         "page": 39,
@@ -3830,11 +3837,13 @@
     "label": "Halfling",
     "individu": "Halfling",
     "groupe": "Halflings",
-    "maison": "Listes de prénoms et de noms de clan choisies par l’application ; le livre n’en imprime que des exemples (LDB 05 l.683-699).",
+    "maison": "Listes de prénoms et de noms de clan choisies par l’application ; le livre n’en imprime que des exemples (LDB 05 l.683-699) ; prénoms et diminutifs de l’écran du meneur (GMI 01 l.18), le sexe déduit du prénom.",
     "maleFirstNames": [
       "Adam",
       "Addy",
       "Adolphus",
+      "Alan",
+      "Alasdair",
       "Albert",
       "Albie",
       "Alby",
@@ -3845,6 +3854,8 @@
       "Axel",
       "Bailey",
       "Bale",
+      "Barnaby",
+      "Barny",
       "Barry",
       "Bartholomew",
       "Barti",
@@ -3868,6 +3879,8 @@
       "Ernestus",
       "Faro",
       "Farodoc",
+      "Fi",
+      "Fidelius",
       "Fridelinus",
       "Frodon",
       "Gaddy",
@@ -3913,10 +3926,13 @@
       "Hogmutch",
       "Hogodoc",
       "Hugo",
+      "Ignatious",
       "Jakob",
       "Jasregar",
       "Jaswick",
       "Jeronymus",
+      "Jo",
+      "Josias",
       "Kaspar",
       "Kaz",
       "Kloff",
@@ -3925,6 +3941,8 @@
       "Lam",
       "Lambertus",
       "Lampert",
+      "Larry",
+      "Lawrence",
       "Leonardus",
       "Libingus",
       "Ludo",
@@ -3934,9 +3952,12 @@
       "Max",
       "Merry",
       "Metrious",
+      "Montgomery",
+      "Monty",
       "Mulwick",
       "Nan",
       "Nanker",
+      "Nat",
       "Ned",
       "Nick",
       "Nicodemus",
@@ -3959,6 +3980,8 @@
       "Peregrinus",
       "Perry",
       "Phillipus",
+      "Phin",
+      "Phineas",
       "Pip",
       "Pippin",
       "Pipwick",
@@ -4003,6 +4026,8 @@
       "Thietmarus",
       "Thomas",
       "Titus",
+      "Tobias",
+      "Toby",
       "Tom",
       "Tomi",
       "Tommy",
@@ -4043,6 +4068,7 @@
       "Agnès",
       "Alice",
       "Allie",
+      "Anastasia",
       "Anna",
       "Annie",
       "Astrid",
@@ -4069,15 +4095,20 @@
       "Camm",
       "Cammie",
       "Cammy",
+      "Cassandra",
+      "Cassi",
       "Char",
       "Charlie",
+      "Cindi",
       "Claudia",
+      "Detta",
       "Dizz",
       "Dizzie",
       "Dizzy",
       "Dora",
       "Dottie",
       "Dotty",
+      "Eleanor",
       "Elena",
       "Elisa",
       "Elise",
@@ -4092,6 +4123,8 @@
       "Ester",
       "Eva",
       "Fleur",
+      "Fred",
+      "Frederica",
       "Frida",
       "Gabi",
       "Gertie",
@@ -4099,12 +4132,15 @@
       "Gina",
       "Greta",
       "Gréta",
+      "Gwen",
+      "Gwendolyn",
       "Hanna",
       "Heidi",
       "Helena",
       "Hilda",
       "Honey",
       "Hunni",
+      "Hyacinth",
       "Ilsa",
       "Ilse",
       "Ina",
@@ -4139,6 +4175,8 @@
       "Lena",
       "Leni",
       "Lianne",
+      "Lilli",
+      "Lilliana",
       "Lily",
       "Lisa",
       "Lisabeth",
@@ -4178,6 +4216,7 @@
       "Mina",
       "Minnie",
       "Minny",
+      "Odette",
       "Penny",
       "Petal",
       "Petra",
@@ -4194,6 +4233,8 @@
       "Rose",
       "Rosey",
       "Rosie",
+      "Sera",
+      "Seraphina",
       "Silma",
       "Sophia",
       "Sophie",
@@ -5047,7 +5088,7 @@
     "label": "Haut-Elfe",
     "individu": "Haut elfe",
     "groupe": "Hauts elfes",
-    "maison": "Listes de prénoms et d’épithètes choisies par l’application ; le livre propose un générateur et des exemples (LDB 05 l.647-679).",
+    "maison": "Listes de prénoms et d’épithètes choisies par l’application ; le livre propose un générateur et des exemples (LDB 05 l.647-679) ; prénoms de l’écran du meneur, que le livre ne range pas par sexe (GMI 01 l.15).",
     "maleFirstNames": [
       "Adanedhel",
       "Adûnakhôr",
@@ -5069,6 +5110,7 @@
       "Agrondal",
       "Agrothal",
       "Agrothol",
+      "Ainares",
       "Alane",
       "Alano",
       "Alathel",
@@ -5110,6 +5152,7 @@
       "Aovane",
       "Aranrùth",
       "Arcadio",
+      "Ardagnirhir",
       "Argawaen",
       "Astaldo",
       "Atanatar",
@@ -5124,7 +5167,9 @@
       "Avandrol",
       "Balan",
       "Baragund",
+      "Belannaer",
       "Belegund",
+      "Bellepheron",
       "Bëor",
       "Boromir",
       "Bregolas",
@@ -5133,11 +5178,13 @@
       "Calane",
       "Calano",
       "Calarel",
+      "Calarion",
       "Calarol",
       "Calimehtar",
       "Calimmacil",
       "Calion",
       "Calywen",
+      "Caradryel",
       "Carcharoth",
       "Castamir",
       "Cavandas",
@@ -5188,6 +5235,7 @@
       "Dolonath",
       "Dolwen",
       "Dolwon",
+      "Dorenellion",
       "Dovahkiin",
       "Eärendur",
       "Edalath",
@@ -5206,8 +5254,10 @@
       "Eldril",
       "Elendil",
       "Elendur",
+      "Elrahil",
       "Elrond",
       "Elros",
+      "Eltharion",
       "Endalor",
       "Endilor",
       "Eöl",
@@ -5229,12 +5279,14 @@
       "Farethel",
       "Farnoth",
       "Farothol",
+      "Farsoryn",
       "Fëanor",
       "Felagund",
       "Filamir",
       "Fili",
       "Filimir",
       "Filivil",
+      "Finuval",
       "Finwë",
       "Fírimar",
       "Firithil",
@@ -5254,6 +5306,7 @@
       "Galiol",
       "Gallana",
       "Gallina",
+      "Galmarnoc",
       "Galondel",
       "Galuvael",
       "Galuviel",
@@ -5272,6 +5325,7 @@
       "Genora",
       "Genorath",
       "Genuviel",
+      "Gilaeth",
       "Gilandil",
       "Gilane",
       "Gilcarin",
@@ -5331,6 +5385,7 @@
       "Harothol",
       "Harrond",
       "Helevorn",
+      "Helidain",
       "Herendil",
       "Herumor",
       "Herunúmes",
@@ -5372,6 +5427,7 @@
       "Iluviel",
       "Iluviol",
       "Imandilas",
+      "Imawyth",
       "Imdirel",
       "Imdiril",
       "Imdirol",
@@ -5398,12 +5454,15 @@
       "Iovaino",
       "Ipan",
       "Iridith",
+      "Irithok",
       "Irmo",
       "Isildur",
       "Ithas",
       "Ithelas",
       "Itheles",
       "Ivandrel",
+      "Kheral",
+      "Korhil",
       "Lalane",
       "Lanafar",
       "Lanara",
@@ -5451,6 +5510,7 @@
       "Lirin",
       "Lirinar",
       "Lirith",
+      "Lirrian",
       "Lómelindi",
       "Lómion",
       "Lonora",
@@ -5471,6 +5531,7 @@
       "Lorvaine",
       "Lorvaino",
       "Lorvane",
+      "Lothiarn",
       "Madeth",
       "Madhuar",
       "Madhuir",
@@ -5524,6 +5585,7 @@
       "Milarid",
       "Milithas",
       "Millian",
+      "Minathar",
       "Mirhir",
       "Miri",
       "Mirivi",
@@ -5539,10 +5601,13 @@
       "Molothos",
       "Morhuir",
       "Mormacar",
+      "Naestra",
       "Nandor",
       "Narmacil",
       "Nómin",
+      "Nuirathil",
       "Ohtar",
+      "Olora",
       "Ostoher",
       "Palantir",
       "Pelamar",
@@ -5582,6 +5647,7 @@
       "Ravandil",
       "Ravenath",
       "Ravonath",
+      "Rethias",
       "Rivinith",
       "Rómendacil",
       "Rorhirrim",
@@ -5595,6 +5661,7 @@
       "Salmar",
       "Saluvane",
       "Salvael",
+      "Sapherior",
       "Saruman",
       "Sauron",
       "Savane",
@@ -5604,6 +5671,7 @@
       "Savenath",
       "Savindas",
       "Savindel",
+      "Scarloc",
       "Seregon",
       "Sidri",
       "Sidria",
@@ -5635,7 +5703,9 @@
       "Terendul",
       "Thalion",
       "Thalos",
+      "Therais",
       "Thorondor",
+      "Thoronthol",
       "Tilion",
       "Tilli",
       "Tillin",
@@ -5664,6 +5734,7 @@
       "Ulli",
       "Ullia",
       "Ulliana",
+      "Ullias",
       "Ullin",
       "Ulmo",
       "Ultran",
@@ -5683,8 +5754,10 @@
       "Uvindril",
       "Valacar",
       "Valahuir",
+      "Valandil",
       "Valar",
       "Valaraukar",
+      "Valentyr",
       "Vanyar",
       "Vása",
       "Vavandar",
@@ -5709,6 +5782,7 @@
       "Yuviol"
     ],
     "femaleFirstNames": [
+      "Aerandir",
       "Aerin",
       "Aesalan",
       "Aesalaon",
@@ -5726,6 +5800,7 @@
       "Agrondal",
       "Agrothal",
       "Agrothol",
+      "Ainares",
       "Alane",
       "Alano",
       "Alathel",
@@ -5766,6 +5841,7 @@
       "Arafinwë",
       "Aranwë",
       "Arcadia",
+      "Ardagnirhir",
       "Ardamir",
       "Ardamírë",
       "Aredhel",
@@ -5787,13 +5863,17 @@
       "Avandrol",
       "Baliena",
       "Barmahir",
+      "Belannaer",
+      "Bellepheron",
       "Belwen",
       "Brindal",
       "Calane",
       "Calano",
       "Calarel",
+      "Calarion",
       "Calarol",
       "Caliawen",
+      "Caradryel",
       "Carafinwë",
       "Castamir",
       "Cavandas",
@@ -5842,6 +5922,7 @@
       "Dolonath",
       "Dolwen",
       "Dolwon",
+      "Dorenellion",
       "Dralsa",
       "Eänwen",
       "Eärendil",
@@ -5868,6 +5949,8 @@
       "Elenwë",
       "Elerinna",
       "Elessar",
+      "Elrahil",
+      "Eltharion",
       "Elwë",
       "Elwing",
       "Emeldiz",
@@ -5893,12 +5976,14 @@
       "Fanriel",
       "Farethel",
       "Farothol",
+      "Farsoryn",
       "Fëanturi",
       "Filamir",
       "Fili",
       "Filimir",
       "Filivil",
       "Finduilas",
+      "Finuval",
       "Fíriel",
       "Firithil",
       "Galadal",
@@ -5920,6 +6005,7 @@
       "Galiol",
       "Gallana",
       "Gallina",
+      "Galmarnoc",
       "Galondel",
       "Galuvael",
       "Galuviel",
@@ -5938,6 +6024,7 @@
       "Genora",
       "Genorath",
       "Genuviel",
+      "Gilaeth",
       "Gilandil",
       "Gilane",
       "Gilcarin",
@@ -5995,6 +6082,7 @@
       "Haroth",
       "Harothol",
       "Heldaria",
+      "Helidain",
       "Hidiril",
       "Hilarid",
       "Hili",
@@ -6035,6 +6123,7 @@
       "Iluviol",
       "Imandilas",
       "Imarune",
+      "Imawyth",
       "Imdirel",
       "Imdiril",
       "Imdirol",
@@ -6059,6 +6148,7 @@
       "Iovaino",
       "Ipan",
       "Iridith",
+      "Irithok",
       "Irwaen",
       "Isil",
       "Itarillë",
@@ -6069,6 +6159,8 @@
       "Izilbêth",
       "Kardryar",
       "Kementari",
+      "Kheral",
+      "Korhil",
       "Lalaith",
       "Lalane",
       "Lalwendë",
@@ -6118,6 +6210,7 @@
       "Lirin",
       "Lirinar",
       "Lirith",
+      "Lirrian",
       "Lonora",
       "Lonorath",
       "Lonuviol",
@@ -6134,6 +6227,7 @@
       "Lorvaine",
       "Lorvaino",
       "Lorvane",
+      "Lothiarn",
       "Luinil",
       "Lúthien",
       "Macalaure",
@@ -6188,6 +6282,7 @@
       "Milarid",
       "Milithas",
       "Millian",
+      "Minathar",
       "Mirhir",
       "Miri",
       "Míriel",
@@ -6205,6 +6300,7 @@
       "Morhuir",
       "Mormegil",
       "Morwën",
+      "Naestra",
       "Nandil",
       "Nennvial",
       "Nenwende",
@@ -6216,8 +6312,10 @@
       "Ninquelotë",
       "Nior",
       "Ñolofinwë",
+      "Nuirathil",
       "Númendil",
       "Oilossë",
+      "Olora",
       "Olórin",
       "Olwë",
       "Ondolindë",
@@ -6254,6 +6352,7 @@
       "Rathlóriel",
       "Ravenath",
       "Ravonath",
+      "Rethias",
       "Rían",
       "Rivinith",
       "Rúmil",
@@ -6264,6 +6363,7 @@
       "Salarel",
       "Saluvane",
       "Salvael",
+      "Sapherior",
       "Savane",
       "Savathas",
       "Savathel",
@@ -6271,6 +6371,7 @@
       "Savenath",
       "Savindas",
       "Savindel",
+      "Scarloc",
       "Séléné",
       "Serindë",
       "Sidri",
@@ -6293,6 +6394,8 @@
       "Talla",
       "Tallana",
       "Tandal",
+      "Therais",
+      "Thoronthol",
       "Thuringwethil",
       "Tilli",
       "Tillin",
@@ -6316,6 +6419,7 @@
       "Ulli",
       "Ullia",
       "Ulliana",
+      "Ullias",
       "Ullin",
       "Ultran",
       "Umindilis",
@@ -6330,6 +6434,7 @@
       "Uvindril",
       "Vairë",
       "Valandil",
+      "Valentyr",
       "Vàna",
       "Varda",
       "Vavandar",
@@ -6371,13 +6476,16 @@
       "Ailevive",
       "Amivrai",
       "Arbregrêle",
+      "Arpentevagues",
       "Astre d'Ombre",
       "Astre-au-Front",
       "Astrefaucon",
       "Aube d'Argent",
       "Belleffraie",
       "Blanchecîme",
+      "Blanchecrête",
       "Blancroseau",
+      "Bleudétroit",
       "Boisfaucon",
       "Bonneracine",
       "Brancheclaire",
@@ -6395,6 +6503,7 @@
       "Dignetour",
       "Eauclaire",
       "ÉclatdeMer",
+      "Écumétoile",
       "Fermeflèche",
       "Feuilled'Argent",
       "Feuillelevante",
@@ -6406,6 +6515,7 @@
       "Fortetour",
       "Grandheaume",
       "Grismanteau",
+      "Guidétoile",
       "Heaume d'Ombres",
       "Heaumebrave",
       "Heaumeclair",
@@ -6416,7 +6526,9 @@
       "Justevent",
       "Lamecuisante",
       "Lamedéliée",
+      "Lamemer",
       "Lameterrible",
+      "Lancenue",
       "Lancepointue",
       "Lestepensée",
       "Longmât",
@@ -6431,6 +6543,7 @@
       "Manteaud'Argent",
       "Mècheblanche",
       "Mèchenoire",
+      "Néauloin",
       "Noblebois",
       "Noircairn",
       "Nuage d'Or",
@@ -6464,6 +6577,7 @@
       "Ventagile",
       "Ventsage",
       "Vertami",
+      "Vertebrise",
       "Vertecombe",
       "Vertefeuille",
       "Vertvallon",
@@ -6696,7 +6810,402 @@
           "max": 20
         }
       ]
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 57,
+        "note": "HEPG 24 l.40-44",
+        "quote": "Epithets frequently include elements referring to the elements and travel"
+      }
+    ],
+    "adaptations": [
+      {
+        "gatedByRule": {
+          "id": "carrieres-d-ulthuan-hepg"
+        },
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 60,
+          "note": "HEPG 26 l.11, l.15-17, l.25, l.31, l.68-74, l.86, l.106-110, l.138"
+        },
+        "maison": "Le livre propose la Feinte du Gladiateur et les Compétences du Marin des plus beaux navires : elles sont au choix du joueur. Le patronage, la position à la cour et la charte sont des titres, sans prix imprimé.",
+        "especes": [
+          "hauts-elfes-caledor",
+          "hauts-elfes-ellyrion",
+          "hauts-elfes-avelorn",
+          "hauts-elfes-saphery",
+          "hauts-elfes-eataine",
+          "hauts-elfes-tiranoc",
+          "hauts-elfes-nagarythe",
+          "hauts-elfes-chrace",
+          "hauts-elfes-cothique",
+          "hauts-elfes-yvresse"
+        ],
+        "lignes": [
+          {
+            "niveaux": [
+              "soldat-2"
+            ],
+            "skills": [
+              {
+                "de": {
+                  "id": "projectiles",
+                  "choix": true
+                },
+                "par": {
+                  "id": "projectiles",
+                  "choix": [
+                    "arbalete",
+                    "arc",
+                    "entraves",
+                    "explosifs",
+                    "fronde",
+                    "lancer",
+                    "ingenierie",
+                    "catapulte",
+                    "machine-de-guerre"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "cavalier-2"
+            ],
+            "skills": [
+              {
+                "de": {
+                  "id": "projectiles",
+                  "spec": "poudre-noire"
+                },
+                "par": {
+                  "id": "pistage"
+                }
+              }
+            ],
+            "trappings": [
+              {
+                "de": {
+                  "id": "pistolet"
+                },
+                "par": {
+                  "id": "arc-elfique"
+                }
+              },
+              {
+                "de": {
+                  "id": "balle-et-poudre",
+                  "count": {
+                    "fixed": 10
+                  }
+                },
+                "par": {
+                  "id": "fleche",
+                  "count": {
+                    "fixed": 10
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "cavalier-leger-4"
+            ],
+            "skills": [
+              {
+                "de": {
+                  "id": "projectiles",
+                  "spec": "poudre-noire"
+                },
+                "par": {
+                  "id": "signes-secrets",
+                  "spec": "eclaireur"
+                }
+              }
+            ],
+            "trappings": [
+              {
+                "de": {
+                  "pick": 1,
+                  "of": [
+                    {
+                      "lot": [
+                        {
+                          "id": "pistolet",
+                          "count": {
+                            "fixed": 2
+                          }
+                        },
+                        {
+                          "id": "balle-et-poudre",
+                          "count": {
+                            "fixed": 12
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "lot": [
+                        {
+                          "id": "arc"
+                        },
+                        {
+                          "id": "carquois"
+                        },
+                        {
+                          "id": "fleche",
+                          "count": {
+                            "fixed": 10
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "par": {
+                  "text": "Arme magique"
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "gladiateur-1"
+            ],
+            "talents": [
+              {
+                "de": {
+                  "id": "combat-deloyal"
+                },
+                "par": {
+                  "pick": 1,
+                  "of": [
+                    {
+                      "id": "combat-deloyal"
+                    },
+                    {
+                      "id": "feinte"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "sorcier-2"
+            ],
+            "trappings": [
+              {
+                "de": {
+                  "id": "licence-magique"
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "artisan-2"
+            ],
+            "talents": [
+              {
+                "de": {
+                  "id": "savoir-vivre",
+                  "spec": "guildes"
+                },
+                "par": {
+                  "id": "savoir-vivre",
+                  "spec": "nobles"
+                }
+              }
+            ],
+            "trappings": [
+              {
+                "de": {
+                  "id": "licence-de-guilde"
+                },
+                "par": {
+                  "label": "Patronage de haut lignage",
+                  "nature": "titre"
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "artisan-3"
+            ],
+            "skills": [
+              {
+                "de": {
+                  "id": "signes-secrets",
+                  "spec": "guilde"
+                },
+                "par": {
+                  "id": "savoir",
+                  "spec": "magie"
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "artisan-4"
+            ],
+            "label": "Maître exalté",
+            "labelF": "Maîtresse exaltée",
+            "trappings": [
+              {
+                "de": {
+                  "label": "Guilde",
+                  "nature": "titre"
+                },
+                "par": {
+                  "label": "Position à la cour",
+                  "nature": "titre"
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "marchand-2"
+            ],
+            "trappings": [
+              {
+                "de": {
+                  "id": "licence-de-guilde"
+                },
+                "par": {
+                  "label": "Charte de marchand",
+                  "nature": "titre"
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "saltimbanque-1",
+              "saltimbanque-2",
+              "saltimbanque-3",
+              "saltimbanque-4"
+            ],
+            "standing": 1
+          },
+          {
+            "niveaux": [
+              "marin-1"
+            ],
+            "skills": [
+              {
+                "de": {
+                  "id": "resistance-a-l-alcool"
+                },
+                "par": {
+                  "pick": 1,
+                  "of": [
+                    {
+                      "id": "resistance-a-l-alcool"
+                    },
+                    {
+                      "id": "athletisme"
+                    }
+                  ]
+                }
+              },
+              {
+                "de": {
+                  "id": "corps-a-corps",
+                  "spec": "bagarre"
+                },
+                "par": {
+                  "pick": 1,
+                  "of": [
+                    {
+                      "id": "corps-a-corps",
+                      "spec": "bagarre"
+                    },
+                    {
+                      "id": "corps-a-corps",
+                      "spec": "base"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "marin-2"
+            ],
+            "skills": [
+              {
+                "de": {
+                  "id": "athletisme"
+                },
+                "par": {
+                  "pick": 1,
+                  "of": [
+                    {
+                      "id": "athletisme"
+                    },
+                    {
+                      "id": "intuition"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "spadassin-1"
+            ],
+            "trappings": [
+              {
+                "de": {
+                  "id": "coup-de-poing"
+                },
+                "par": {
+                  "id": "epee"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "gatedByRule": {
+          "id": "carrieres-d-ulthuan-hepg"
+        },
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 61,
+          "note": "HEPG 26 l.62"
+        },
+        "especes": [
+          "hauts-elfes-tiranoc",
+          "hauts-elfes-nagarythe",
+          "hauts-elfes-chrace",
+          "hauts-elfes-cothique",
+          "hauts-elfes-yvresse"
+        ],
+        "lignes": [
+          {
+            "niveaux": [
+              "intendant-1",
+              "intendant-2",
+              "intendant-3",
+              "intendant-4"
+            ],
+            "standing": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "elfe-sylvain",
@@ -6704,7 +7213,7 @@
     "label": "Elfe sylvain",
     "individu": "Elfe sylvain",
     "groupe": "Elfes sylvains",
-    "maison": "Listes de prénoms et d’épithètes choisies par l’application ; le livre propose un générateur et des exemples (LDB 05 l.647-679).",
+    "maison": "Listes de prénoms et d’épithètes choisies par l’application ; le livre propose un générateur et des exemples (LDB 05 l.647-679) ; prénoms de l’écran du meneur, que le livre ne range pas par sexe (GMI 01 l.15).",
     "maleFirstNames": [
       "Adanedhel",
       "Adûnakhôr",
@@ -6726,6 +7235,7 @@
       "Agrondal",
       "Agrothal",
       "Agrothol",
+      "Ainares",
       "Alane",
       "Alano",
       "Alathel",
@@ -6767,6 +7277,7 @@
       "Aovane",
       "Aranrùth",
       "Arcadio",
+      "Ardagnirhir",
       "Argawaen",
       "Astaldo",
       "Atanatar",
@@ -6781,7 +7292,9 @@
       "Avandrol",
       "Balan",
       "Baragund",
+      "Belannaer",
       "Belegund",
+      "Bellepheron",
       "Bëor",
       "Boromir",
       "Bregolas",
@@ -6790,11 +7303,13 @@
       "Calane",
       "Calano",
       "Calarel",
+      "Calarion",
       "Calarol",
       "Calimehtar",
       "Calimmacil",
       "Calion",
       "Calywen",
+      "Caradryel",
       "Carcharoth",
       "Castamir",
       "Cavandas",
@@ -6845,6 +7360,7 @@
       "Dolonath",
       "Dolwen",
       "Dolwon",
+      "Dorenellion",
       "Dovahkiin",
       "Eärendur",
       "Edalath",
@@ -6863,8 +7379,10 @@
       "Eldril",
       "Elendil",
       "Elendur",
+      "Elrahil",
       "Elrond",
       "Elros",
+      "Eltharion",
       "Endalor",
       "Endilor",
       "Eöl",
@@ -6886,12 +7404,14 @@
       "Farethel",
       "Farnoth",
       "Farothol",
+      "Farsoryn",
       "Fëanor",
       "Felagund",
       "Filamir",
       "Fili",
       "Filimir",
       "Filivil",
+      "Finuval",
       "Finwë",
       "Fírimar",
       "Firithil",
@@ -6911,6 +7431,7 @@
       "Galiol",
       "Gallana",
       "Gallina",
+      "Galmarnoc",
       "Galondel",
       "Galuvael",
       "Galuviel",
@@ -6929,6 +7450,7 @@
       "Genora",
       "Genorath",
       "Genuviel",
+      "Gilaeth",
       "Gilandil",
       "Gilane",
       "Gilcarin",
@@ -6988,6 +7510,7 @@
       "Harothol",
       "Harrond",
       "Helevorn",
+      "Helidain",
       "Herendil",
       "Herumor",
       "Herunúmes",
@@ -7029,6 +7552,7 @@
       "Iluviel",
       "Iluviol",
       "Imandilas",
+      "Imawyth",
       "Imdirel",
       "Imdiril",
       "Imdirol",
@@ -7055,12 +7579,15 @@
       "Iovaino",
       "Ipan",
       "Iridith",
+      "Irithok",
       "Irmo",
       "Isildur",
       "Ithas",
       "Ithelas",
       "Itheles",
       "Ivandrel",
+      "Kheral",
+      "Korhil",
       "Lalane",
       "Lanafar",
       "Lanara",
@@ -7108,6 +7635,7 @@
       "Lirin",
       "Lirinar",
       "Lirith",
+      "Lirrian",
       "Lómelindi",
       "Lómion",
       "Lonora",
@@ -7128,6 +7656,7 @@
       "Lorvaine",
       "Lorvaino",
       "Lorvane",
+      "Lothiarn",
       "Madeth",
       "Madhuar",
       "Madhuir",
@@ -7181,6 +7710,7 @@
       "Milarid",
       "Milithas",
       "Millian",
+      "Minathar",
       "Mirhir",
       "Miri",
       "Mirivi",
@@ -7196,10 +7726,13 @@
       "Molothos",
       "Morhuir",
       "Mormacar",
+      "Naestra",
       "Nandor",
       "Narmacil",
       "Nómin",
+      "Nuirathil",
       "Ohtar",
+      "Olora",
       "Ostoher",
       "Palantir",
       "Pelamar",
@@ -7239,6 +7772,7 @@
       "Ravandil",
       "Ravenath",
       "Ravonath",
+      "Rethias",
       "Rivinith",
       "Rómendacil",
       "Rorhirrim",
@@ -7252,6 +7786,7 @@
       "Salmar",
       "Saluvane",
       "Salvael",
+      "Sapherior",
       "Saruman",
       "Sauron",
       "Savane",
@@ -7261,6 +7796,7 @@
       "Savenath",
       "Savindas",
       "Savindel",
+      "Scarloc",
       "Seregon",
       "Sidri",
       "Sidria",
@@ -7292,7 +7828,9 @@
       "Terendul",
       "Thalion",
       "Thalos",
+      "Therais",
       "Thorondor",
+      "Thoronthol",
       "Tilion",
       "Tilli",
       "Tillin",
@@ -7321,6 +7859,7 @@
       "Ulli",
       "Ullia",
       "Ulliana",
+      "Ullias",
       "Ullin",
       "Ulmo",
       "Ultran",
@@ -7340,8 +7879,10 @@
       "Uvindril",
       "Valacar",
       "Valahuir",
+      "Valandil",
       "Valar",
       "Valaraukar",
+      "Valentyr",
       "Vanyar",
       "Vása",
       "Vavandar",
@@ -7366,6 +7907,7 @@
       "Yuviol"
     ],
     "femaleFirstNames": [
+      "Aerandir",
       "Aerin",
       "Aesalan",
       "Aesalaon",
@@ -7383,6 +7925,7 @@
       "Agrondal",
       "Agrothal",
       "Agrothol",
+      "Ainares",
       "Alane",
       "Alano",
       "Alathel",
@@ -7423,6 +7966,7 @@
       "Arafinwë",
       "Aranwë",
       "Arcadia",
+      "Ardagnirhir",
       "Ardamir",
       "Ardamírë",
       "Aredhel",
@@ -7444,13 +7988,17 @@
       "Avandrol",
       "Baliena",
       "Barmahir",
+      "Belannaer",
+      "Bellepheron",
       "Belwen",
       "Brindal",
       "Calane",
       "Calano",
       "Calarel",
+      "Calarion",
       "Calarol",
       "Caliawen",
+      "Caradryel",
       "Carafinwë",
       "Castamir",
       "Cavandas",
@@ -7499,6 +8047,7 @@
       "Dolonath",
       "Dolwen",
       "Dolwon",
+      "Dorenellion",
       "Dralsa",
       "Eänwen",
       "Eärendil",
@@ -7525,6 +8074,8 @@
       "Elenwë",
       "Elerinna",
       "Elessar",
+      "Elrahil",
+      "Eltharion",
       "Elwë",
       "Elwing",
       "Emeldiz",
@@ -7550,12 +8101,14 @@
       "Fanriel",
       "Farethel",
       "Farothol",
+      "Farsoryn",
       "Fëanturi",
       "Filamir",
       "Fili",
       "Filimir",
       "Filivil",
       "Finduilas",
+      "Finuval",
       "Fíriel",
       "Firithil",
       "Galadal",
@@ -7577,6 +8130,7 @@
       "Galiol",
       "Gallana",
       "Gallina",
+      "Galmarnoc",
       "Galondel",
       "Galuvael",
       "Galuviel",
@@ -7595,6 +8149,7 @@
       "Genora",
       "Genorath",
       "Genuviel",
+      "Gilaeth",
       "Gilandil",
       "Gilane",
       "Gilcarin",
@@ -7652,6 +8207,7 @@
       "Haroth",
       "Harothol",
       "Heldaria",
+      "Helidain",
       "Hidiril",
       "Hilarid",
       "Hili",
@@ -7692,6 +8248,7 @@
       "Iluviol",
       "Imandilas",
       "Imarune",
+      "Imawyth",
       "Imdirel",
       "Imdiril",
       "Imdirol",
@@ -7716,6 +8273,7 @@
       "Iovaino",
       "Ipan",
       "Iridith",
+      "Irithok",
       "Irwaen",
       "Isil",
       "Itarillë",
@@ -7726,6 +8284,8 @@
       "Izilbêth",
       "Kardryar",
       "Kementari",
+      "Kheral",
+      "Korhil",
       "Lalaith",
       "Lalane",
       "Lalwendë",
@@ -7775,6 +8335,7 @@
       "Lirin",
       "Lirinar",
       "Lirith",
+      "Lirrian",
       "Lonora",
       "Lonorath",
       "Lonuviol",
@@ -7791,6 +8352,7 @@
       "Lorvaine",
       "Lorvaino",
       "Lorvane",
+      "Lothiarn",
       "Luinil",
       "Lúthien",
       "Macalaure",
@@ -7845,6 +8407,7 @@
       "Milarid",
       "Milithas",
       "Millian",
+      "Minathar",
       "Mirhir",
       "Miri",
       "Míriel",
@@ -7862,6 +8425,7 @@
       "Morhuir",
       "Mormegil",
       "Morwën",
+      "Naestra",
       "Nandil",
       "Nennvial",
       "Nenwende",
@@ -7873,8 +8437,10 @@
       "Ninquelotë",
       "Nior",
       "Ñolofinwë",
+      "Nuirathil",
       "Númendil",
       "Oilossë",
+      "Olora",
       "Olórin",
       "Olwë",
       "Ondolindë",
@@ -7911,6 +8477,7 @@
       "Rathlóriel",
       "Ravenath",
       "Ravonath",
+      "Rethias",
       "Rían",
       "Rivinith",
       "Rúmil",
@@ -7921,6 +8488,7 @@
       "Salarel",
       "Saluvane",
       "Salvael",
+      "Sapherior",
       "Savane",
       "Savathas",
       "Savathel",
@@ -7928,6 +8496,7 @@
       "Savenath",
       "Savindas",
       "Savindel",
+      "Scarloc",
       "Séléné",
       "Serindë",
       "Sidri",
@@ -7950,6 +8519,8 @@
       "Talla",
       "Tallana",
       "Tandal",
+      "Therais",
+      "Thoronthol",
       "Thuringwethil",
       "Tilli",
       "Tillin",
@@ -7973,6 +8544,7 @@
       "Ulli",
       "Ullia",
       "Ulliana",
+      "Ullias",
       "Ullin",
       "Ultran",
       "Umindilis",
@@ -7987,6 +8559,7 @@
       "Uvindril",
       "Vairë",
       "Valandil",
+      "Valentyr",
       "Vàna",
       "Varda",
       "Vavandar",
@@ -8361,7 +8934,7 @@
     "label": "Nain",
     "individu": "Nain",
     "groupe": "Nains",
-    "maison": "Listes de prénoms choisies par l’application, augmentées des tables du Dwarf Player’s Guide (DPG 17 l.31-72), le Livre de Base n’en imprimant que des exemples (LDB 05 l.613-619) ; suffixes patronymiques du livre (LDB 05 l.621-631).",
+    "maison": "Listes de prénoms choisies par l’application, augmentées des tables du Dwarf Player’s Guide (DPG 17 l.31-72) et de l’écran du meneur (GMI 01 l.5), le Livre de Base n’en imprimant que des exemples (LDB 05 l.613-619) ; suffixes patronymiques du livre (LDB 05 l.621-631) ; noms de clan du livre (LDB 05 l.643-645) et de l’écran du meneur, ceux qui veulent dire quelque chose traduits (GMI 01 l.10).",
     "maleFirstNames": [
       "Abrak",
       "Abrath",
@@ -8834,6 +9407,7 @@
       "Fimarin",
       "Fimbur",
       "Fimki",
+      "Fin",
       "Finarin",
       "Finbar",
       "Finbur",
@@ -9215,6 +9789,7 @@
       "Jix",
       "Jiz",
       "Jogi",
+      "Josef",
       "Jotunn",
       "Jozi",
       "Judgbiz",
@@ -9447,6 +10022,7 @@
       "Ogmi",
       "Ogrin",
       "Ogur",
+      "Okri",
       "Oldor",
       "Oleg",
       "Olfgrom",
@@ -9865,6 +10441,7 @@
       "Zakk",
       "Zakum",
       "Zamgrund",
+      "Zamni",
       "Zamnil",
       "Zamnit",
       "Zar",
@@ -9952,10 +10529,7 @@
       "Zuzun",
       "Zylra",
       "Zylri",
-      "Zylru",
-      "fenni",
-      "fin",
-      "kragg"
+      "Zylru"
     ],
     "femaleFirstNames": [
       "Abrak",
@@ -11258,6 +11832,38 @@
         "sniz"
       ]
     },
+    "clanNames": [
+      "Angrund",
+      "Ardrungan",
+      "Balafre-d’Argent",
+      "Barbe-Rouge",
+      "Barbe-de-Silex",
+      "Barruk",
+      "Bras-de-Fer",
+      "Bryntok",
+      "Dokkintroll",
+      "Dos-de-Marteau",
+      "Dunrakin",
+      "Front-de-Roc",
+      "Ganvalgger",
+      "Gazani",
+      "Gromheld",
+      "Guttrik",
+      "Harrazling",
+      "Heaume-Sombre",
+      "Kaznagar",
+      "Kvitang",
+      "Magrest",
+      "Norgrimling",
+      "Pierre-Tonnerre",
+      "Svengeln",
+      "Thrungtak",
+      "Unboki",
+      "Varnskan",
+      "Wyrgrinti",
+      "Yinlinsson",
+      "Zankonk"
+    ],
     "age": {
       "dice": {
         "n": 10,
@@ -12949,6 +13555,412 @@
           "max": 20
         }
       ]
+    }
+  },
+  {
+    "id": "elfe-noir",
+    "type": "races",
+    "label": "Elfe noir",
+    "individu": "Elfe noir",
+    "groupe": "Elfes noirs",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 120,
+      "note": "TOS 41 l.7-28"
+    },
+    "maleFirstNames": [],
+    "femaleFirstNames": [],
+    "lastNames": [],
+    "firstNamePrefixes": [
+      "Aen",
+      "An",
+      "Cyn",
+      "Dran",
+      "Gh",
+      "Har",
+      "Hek",
+      "Hel",
+      "Jer",
+      "Kel",
+      "Kha",
+      "Khe",
+      "Khy",
+      "Lo",
+      "Mal",
+      "Mor",
+      "Na",
+      "Ne",
+      "Rae",
+      "Ra",
+      "Rhu",
+      "Sab",
+      "See",
+      "Sil",
+      "Vy",
+      "Ynn",
+      "Zel"
+    ],
+    "firstNameMiddles": [
+      "ag",
+      "ar",
+      "br",
+      "da",
+      "dra",
+      "dy",
+      "el",
+      "er",
+      "eth",
+      "for",
+      "il",
+      "ir",
+      "is",
+      "kk",
+      "la",
+      "lir",
+      "na",
+      "nar",
+      "nel",
+      "rae",
+      "ris",
+      "sel",
+      "sha",
+      "ss",
+      "syl",
+      "ta",
+      "tar",
+      "th",
+      "tyr",
+      "ul",
+      "vel",
+      "vor",
+      "yl"
+    ],
+    "firstNameSuffixes": [
+      "ach",
+      "aen",
+      "agh",
+      "akh",
+      "ain",
+      "alla",
+      "anph",
+      "aria",
+      "arth",
+      "ath",
+      "del",
+      "ella",
+      "eth",
+      "hesh",
+      "ial",
+      "iel",
+      "illa",
+      "ion",
+      "khar",
+      "lath",
+      "lith",
+      "nar",
+      "nil",
+      "rith",
+      "ron",
+      "thir",
+      "url",
+      "us"
+    ],
+    "lastNamePrefixes": [
+      "Noir",
+      "Bleu",
+      "Sombre",
+      "Ébène",
+      "Vert",
+      "Gris",
+      "Pâle",
+      "Rouge",
+      "Argent",
+      "Blanc",
+      "Fend",
+      "Damne",
+      "Écorche",
+      "Étreint",
+      "Hache",
+      "Blesse",
+      "Tourmente",
+      "Tue",
+      "Mutile",
+      "Pleure",
+      "Pille",
+      "Déchire",
+      "Tranche",
+      "Occit",
+      "Entaille",
+      "Perce",
+      "Traque",
+      "Lacère",
+      "Murmure",
+      "Flétrit",
+      "Morne",
+      "Cruel",
+      "Loin",
+      "Sinistre",
+      "Vif",
+      "Âpre",
+      "Prompt"
+    ],
+    "lastNameEndings": [
+      "sang",
+      "os",
+      "griffe",
+      "œil",
+      "croc",
+      "chair",
+      "main",
+      "cœur",
+      "écaille",
+      "épine",
+      "serre",
+      "venin",
+      "aile",
+      "cendre",
+      "frisson",
+      "froid",
+      "aube",
+      "crépuscule",
+      "flamme",
+      "bourrasque",
+      "brume",
+      "nuit",
+      "écharde",
+      "tempête",
+      "ronce",
+      "vague",
+      "vent",
+      "rumination",
+      "effroi",
+      "haine",
+      "vide",
+      "mépris",
+      "chagrin",
+      "rancune",
+      "malheur",
+      "fléau",
+      "lame",
+      "ruine",
+      "enfer",
+      "maléfice",
+      "poison",
+      "sorcière",
+      "épave",
+      "vipère",
+      "faucon",
+      "capuche",
+      "mante",
+      "masque",
+      "voile"
+    ],
+    "age": {
+      "dice": {
+        "n": 10,
+        "sides": 10,
+        "plus": 30
+      },
+      "maison": "Jet d’Âge des hauts elfes (LDB 05 l.709-711), que le livre n’imprime pas pour un elfe noir."
+    },
+    "taille": {
+      "dice": {
+        "n": 2,
+        "sides": 10,
+        "plus": 180
+      },
+      "maison": "Jet de Taille des hauts elfes (LDB 05 l.726-728), que le livre n’imprime pas pour un elfe noir."
+    },
+    "eyes": {
+      "tirages": 2,
+      "entries": [
+        {
+          "id": "au-choix",
+          "label": "Jais",
+          "couleur": {
+            "id": "yeux-noirs"
+          },
+          "min": 2,
+          "max": 2
+        },
+        {
+          "id": "vert",
+          "label": "Améthyste",
+          "couleur": {
+            "id": "yeux-violets"
+          },
+          "min": 3,
+          "max": 3
+        },
+        {
+          "id": "bleu-pale",
+          "label": "Aigue-marine",
+          "couleur": {
+            "id": "yeux-turquoise"
+          },
+          "min": 4,
+          "max": 4
+        },
+        {
+          "id": "bleu",
+          "label": "Saphir",
+          "couleur": {
+            "id": "yeux-bleu-profond"
+          },
+          "min": 5,
+          "max": 7
+        },
+        {
+          "id": "gris-pale",
+          "label": "Turquoise",
+          "couleur": {
+            "id": "yeux-turquoise"
+          },
+          "min": 8,
+          "max": 11
+        },
+        {
+          "id": "gris",
+          "label": "Émeraude",
+          "couleur": {
+            "id": "yeux-verts"
+          },
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "marron",
+          "label": "Ambre",
+          "couleur": {
+            "id": "yeux-ambre"
+          },
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "noisette",
+          "label": "Cuivre",
+          "couleur": {
+            "id": "yeux-cuivre"
+          },
+          "min": 18,
+          "max": 18
+        },
+        {
+          "id": "marron-fonce",
+          "label": "Citrine",
+          "couleur": {
+            "id": "yeux-ambre"
+          },
+          "min": 19,
+          "max": 19
+        },
+        {
+          "id": "noir",
+          "label": "Or",
+          "couleur": {
+            "id": "yeux-or"
+          },
+          "min": 20,
+          "max": 20
+        }
+      ],
+      "maison": "Couleurs des yeux des hauts elfes (LDB 05 l.744-754 ; LDB 05 l.716), que le livre n’imprime pas pour un elfe noir."
+    },
+    "hairs": {
+      "entries": [
+        {
+          "id": "blond-blanc",
+          "label": "Argent",
+          "couleur": {
+            "id": "cheveux-argent"
+          },
+          "min": 2,
+          "max": 2
+        },
+        {
+          "id": "blond-dore",
+          "label": "Blanc",
+          "couleur": {
+            "id": "cheveux-blancs"
+          },
+          "min": 3,
+          "max": 3
+        },
+        {
+          "id": "blond-roux",
+          "label": "Blond pâle",
+          "couleur": {
+            "id": "cheveux-blond-pale"
+          },
+          "min": 4,
+          "max": 4
+        },
+        {
+          "id": "brun-dore",
+          "label": "Blond",
+          "couleur": {
+            "id": "cheveux-blonds"
+          },
+          "min": 5,
+          "max": 7
+        },
+        {
+          "id": "brun-clair",
+          "label": "Blond intense",
+          "couleur": {
+            "id": "cheveux-blonds"
+          },
+          "min": 8,
+          "max": 11
+        },
+        {
+          "id": "brun-fonce",
+          "label": "Blond cuivré",
+          "couleur": {
+            "id": "cheveux-cuivre"
+          },
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "noir",
+          "label": "Blond ambré",
+          "couleur": {
+            "id": "cheveux-miel"
+          },
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "auburn",
+          "label": "Auburn",
+          "couleur": {
+            "id": "cheveux-auburn"
+          },
+          "min": 18,
+          "max": 18
+        },
+        {
+          "id": "roux",
+          "label": "Roux",
+          "couleur": {
+            "id": "cheveux-roux"
+          },
+          "min": 19,
+          "max": 19
+        },
+        {
+          "id": "gris",
+          "label": "Noir",
+          "couleur": {
+            "id": "cheveux-noirs"
+          },
+          "min": 20,
+          "max": 20
+        }
+      ],
+      "maison": "Couleurs des cheveux des hauts elfes (LDB 05 l.758-768), que le livre n’imprime pas pour un elfe noir."
     }
   }
 ]

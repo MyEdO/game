@@ -4,10 +4,10 @@
  */
 import { afterAll, beforeAll, expect } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe } from './hote/partie';
-import { auSiege } from './hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './hote/catalogue';
 import { BIBLIOTHEQUE } from './data/_racines-vivantes.generated';
-import { LIVRE_DES_FACTIONS } from './engine/factionsDeTest.testkit';
+import { LIGUE, LIVRE_DES_FACTIONS } from './engine/factionsDeTest.testkit';
+import type { Combatant } from './engine/types';
 import { regionDeTest } from './engine/lieuDeTest.testkit';
 import { tenantDe } from './engine/factions';
 import { nombreDHommes, type PosteDuLieu } from './engine/effectifs';
@@ -21,12 +21,12 @@ import { lireSave, snapshotSave } from './noyau/persistance/save';
 import type { EffectifDuLieu } from './data/schemas/grammaire/effectif';
 import { lancementDuProjet } from './noyau/lancementDeScenario';
 import { emptyNarratif } from './noyau/monde/campaignNarratif';
-import { draineCascade } from './noyau/cascade.testkit';
 import { buildScene } from './noyau/mapSpec';
 import type { Jeu } from './noyau/etat';
 import type { MapPlace, WorldMap } from './noyau/worldMap';
 import type { FaitDuTour } from './engine/journal';
-import { A, B, ENTREES, LIEUX, REGLAGE, carte, jeu, jouerLesOps, ordonnerAuSiege, sceneDu } from './noyau/tourDeCampagne.testkit';
+import { A, B, D, ENTREES, LIEUX, REGLAGE, carte, jeu, jouerLesOps, ordonnerAuSiege, sceneDu } from './noyau/tourDeCampagne.testkit';
+import { draineLeTour, resoudreAuSiege } from './tourAuSiege.testkit';
 
 export const SOLDAT = 'soldat' as NonNullable<EffectifDuLieu['garnison']>[number]['id'];
 export const RESUMEES = jeu({ ...REGLAGE, rencontres: 'resumees' });
@@ -34,18 +34,20 @@ const VILLE = regionDeTest('ville-gardee');
 const ENCEINTE = 'scene-enceinte';
 type JeuDuBanc = ReturnType<typeof jeu>;
 
-/** Pose, pour toute la suite, la bibliothèque aux factions de fixture. */
-export function sousLesFactionsDeTest(): void {
+/** Pose, pour toute la suite, la bibliothèque aux factions de fixture, sinon celles de `factions`. */
+export function sousLesFactionsDeTest(factions: readonly unknown[] = LIVRE_DES_FACTIONS['factions.json']): void {
   let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
   beforeAll(() => {
     bibliotheque = bibliothequeDeLHote();
-    remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': LIVRE_DES_FACTIONS['factions.json'] } as never);
+    remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': factions } as never);
   });
   afterAll(() => remplacerLaBibliotheque(bibliotheque));
 }
 
 /** Un jeu dont le tour dure `n` jours. */
 export const deJours = (n: number) => jeu({ ...REGLAGE, duree: n * MINUTES_PER_DAY, rencontres: 'resumees' });
+/** Un jeu dont le tour dure une semaine. */
+export const SEMAINE = deJours(8);
 export const groupeDe = (o: PartieAuGroupe) => o.partie.etat().compagnieDuGroupe;
 export const milice = (nombre: number, reste: EffectifDuLieu = {}): EffectifDuLieu => ({ ...reste, milice: [{ id: SOLDAT, nombre }] });
 export const garnison = (nombre: number): EffectifDuLieu => ({ garnison: [{ id: SOLDAT, nombre }] });
@@ -88,6 +90,22 @@ export function partie(effectifs: Partial<Record<string, EffectifDuLieu>>, { sou
   return ouvrirLeLancement({ ...ENTREES, regles, graine }, sous, () => lancementDuProjet({ scenes, worldMap, narratif: emptyNarratif() }, party, scenes[0].id, null), () => {});
 }
 
+/** La partie `o` rouverte de sa sauvegarde, sous `sous`, son état changé par `patch` ; `o` se ferme. */
+export function rouverte(o: PartieAuGroupe, patch: (s: Jeu) => Partial<Jeu>, sous: JeuDuBanc = SEMAINE): PartieAuGroupe {
+  const s = o.partie.etat();
+  const lue = lireSave(JSON.stringify(snapshotSave({ ...s, ...patch(s) }, '2026-12-24T00:00:00.000Z')), null);
+  o.partie.fermer();
+  if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+  return rouvrirLaSauvegarde(lue, sous, () => {});
+}
+
+/** La partie `o` rouverte (`rouverte`), son lieu ouvert au groupe. */
+export function rouverteAuLieu(o: PartieAuGroupe, patch: (s: Jeu) => Partial<Jeu>, sous: JeuDuBanc = SEMAINE): PartieAuGroupe {
+  const r = rouverte(o, patch, sous);
+  if (r.partie.etat().party.length) r.partie.etat().ouvrirLeLieu();
+  return r;
+}
+
 /** La partie `o` rouverte de sa sauvegarde, sous `sous`, aux premiers jours de la saison `saison`, ses postes des lieux ceux que donne `postes` à cette minute ; `o` se ferme. */
 export function enSaison(o: PartieAuGroupe, saison: Season, sous: JeuDuBanc = RESUMEES, postes?: (minute: number) => Jeu['postesDesLieux']): PartieAuGroupe {
   const s = o.partie.etat();
@@ -95,10 +113,7 @@ export function enSaison(o: PartieAuGroupe, saison: Season, sous: JeuDuBanc = RE
   while (currentSeason(s.gameTime + jours * MINUTES_PER_DAY, s.catalogue) !== saison) jours++;
   const gameTime = s.gameTime + jours * MINUTES_PER_DAY;
   const tourDeCampagne = s.tourDeCampagne && { ...s.tourDeCampagne, debut: gameTime };
-  const lue = lireSave(JSON.stringify(snapshotSave({ ...s, gameTime, lastUpkeepDay: s.lastUpkeepDay + jours, tourDeCampagne, postesDesLieux: postes?.(gameTime) ?? s.postesDesLieux }, '2026-12-24T00:00:00.000Z')), null);
-  o.partie.fermer();
-  if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
-  return rouvrirLaSauvegarde(lue, sous, () => {});
+  return rouverte(o, () => ({ gameTime, lastUpkeepDay: s.lastUpkeepDay + jours, tourDeCampagne, postesDesLieux: postes?.(gameTime) ?? s.postesDesLieux }), sous);
 }
 
 /** L'été, la partie où le groupe tient A, clos, ses postes sous les `chefs`, et B, ouvert ; un meneur à la bourse de `bourse` sous, s'il y en a. */
@@ -107,6 +122,14 @@ export function tenue(effectif: EffectifDuLieu, sous = deJours(1), bourse = 0, c
   jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: groupeDe(o) }, vers: { lieu: { id: A } } } as never,
     ...[A, B].map((l) => ({ op: 'changerDeTenant', lieu: { lieu: { id: l } }, tenant: { compagnie: { id: groupeDe(o) } } }) as never));
   o.partie.etat().ouvrirLeLieu();
+  return o;
+}
+/** Le groupe, un meneur riche de `or` couronnes, au service de `faction` et tenant A, clos, sa garnison de `hommes` soldats. */
+export function seigneurDeA(faction: string, { hommes = 10, or = 0, sous = SEMAINE, party = [heros('meneur', 40, [])], veilleurs = 0 }: { hommes?: number; or?: number; sous?: JeuDuBanc; party?: Combatant[]; veilleurs?: number } = {}): PartieAuGroupe {
+  const [meneur, ...suite] = party;
+  const o = partie({ [A]: veilleurs ? guet(veilleurs, garnison(hommes)) : garnison(hommes), [D]: garnison(5) }, { sous, enceintes: [A], tenants: { [D]: LIGUE }, guets: veilleurs ? { [A]: veille(veilleurs) } : {}, party: [or ? withBourseMoney(meneur, fromBrass(or * 240), idsDeTest) : meneur, ...suite] });
+  jouerLesOps(o, { op: 'changerDeFaction', compagnie: { id: groupeDe(o) }, faction: { id: faction } } as never, { op: 'deplacerCompagnie', compagnie: { id: groupeDe(o) }, vers: { lieu: { id: A } } } as never,
+    { op: 'changerDeTenant', lieu: { lieu: { id: A } }, tenant: { compagnie: { id: groupeDe(o) } } } as never);
   return o;
 }
 /** Joue `f`, puis ferme la partie `o`. */
@@ -121,8 +144,14 @@ export const fermer = <T>(o: PartieAuGroupe, f: () => T): T => {
 /** Résout un tour où les compagnies `tiennent` tiennent leur place, dés compris. */
 export function tour(o: PartieAuGroupe, ...tiennent: string[]): void {
   for (const id of tiennent) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
-  auSiege(o, 'resoudreLeTour');
-  draineCascade(() => o.partie.etat());
+  resoudreAuSiege(o);
+  draineLeTour(o);
+}
+
+/** Résout un tour où la compagnie `id` donne l'assaut à la place qu'elle assiège, ou fait une sortie de celle où elle est prise. */
+export function donnerLAssaut(o: PartieAuGroupe, id: string): void {
+  expect(ordonnerAuSiege(o, id, { verbe: 'assaillir' }).issue).toBe('appliquee');
+  tour(o);
 }
 
 export const noms = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i}`);

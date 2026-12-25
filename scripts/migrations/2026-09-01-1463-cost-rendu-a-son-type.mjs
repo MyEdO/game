@@ -125,7 +125,7 @@ for (const [f, chemin, de, vers] of RENOMMAGES) {
 let choix = 0;
 for (const [f, { data }] of documents) {
   for (const noeud of partout(data, (o) => o.kind === 'choix' && typeof o.invite === 'string')) {
-    if (Object.hasOwn(noeud, 'coutEnAvantage') || Object.hasOwn(noeud, 'cout')) { choix++; continue; }
+    if ([noeud, ...(noeud.options ?? [])].some((o) => Object.hasOwn(o, 'coutEnAvantage') || Object.hasOwn(o, 'cout'))) { choix++; continue; }
     if (!Object.hasOwn(noeud, 'cost')) continue;
     const c = noeud.cost;
     if (!c || typeof c !== 'object' || Object.keys(c).join(',') !== 'advantage' || typeof c.advantage !== 'number') {

@@ -43,7 +43,7 @@ describe('la plate-forme de pavois au combat (DPG 26 l.21)', () => {
   it('la règle « Prestige du pavois » donne +10 en Perception et en Commandement au seul cavalier (DPG 26 l.23)', () => {
     const bonus = (regles?: Parameters<typeof monter>[0]) => {
       const { scene, battle, catalogue, cavalier } = monter(regles);
-      const projetes = aurasDuCombat(scene, battle.combatants, [], catalogue);
+      const projetes = aurasDuCombat(scene, battle.combatants, [], [], catalogue);
       const avec = { ...cavalier, passifsProjetes: projetes.get(cavalier.id) };
       const sans = { ...cavalier, passifsProjetes: undefined };
       return [projetes.size, ...['perception', 'commandement', 'calme'].map((id) => testValue(avec, { skill: { id } }, undefined, catalogue) - testValue(sans, { skill: { id } }, undefined, catalogue))];

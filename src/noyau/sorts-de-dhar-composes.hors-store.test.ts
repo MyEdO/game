@@ -191,7 +191,7 @@ describe('Le ciel composé (TOS 28 l.164)', () => {
       vues.push(String(cle));
       return cle;
     } });
-    expect([vues, meteoDuLieu(banc.getState())]).toEqual([['neige', 'brouillard'], { temps: 'neige', visibilite: 'brouillard' }]);
+    expect([vues, meteoDuLieu(banc.getState())]).toEqual([['neige', 'brouillard'], { temps: 'neige', subi: 'neige', visibilite: 'brouillard', visibiliteM: 45 }]);
     banc.getState().avancerLHorloge(121);
     expect([meteoDuLieu(banc.getState()), banc.getState().meteosDuCiel]).toEqual([{}, []]);
   });

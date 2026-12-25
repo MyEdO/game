@@ -7,6 +7,7 @@
 import { campOf } from '../../engine/relations';
 import { bonusDe } from '../../engine/characteristics';
 import { isOutOfAction } from '../../engine/conditions';
+import { valeurSansTirage } from '../../engine/formule';
 import { groupesDe, groupMatch } from '../../engine/groups';
 import type { OpPassive, PassiveMod } from '../../engine/ops';
 import { estLieeAuMaitre, type Possession } from '../../engine/possession';
@@ -17,6 +18,7 @@ import { effectRef, type Combatant } from '../../engine/types';
 import type { CodexTarget } from '../../engine/ruleRefs';
 import { distanceDeCombat } from './lineOfSight';
 import { type Scene } from './scene';
+import { type BattleZone, zoneCovers, zoneSansEffetSur } from './zones';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { effetsAgissants, traitSuspendu } from '../../engine/suspension';
 import { vivante } from '../../engine/structures';
@@ -49,9 +51,9 @@ function aurasEmises(c: Combatant, cat: Catalogue): { aura: AuraPortee; src: Cod
 
 /** Les `passifsProjetes` de chaque combattant (par id), recalculés intégralement ; absent = aucune aura. Une aura au `maitre` ne
  *  touche que le propriétaire de la bête émettrice qui lui est liée (`estLieeAuMaitre`) ; sans case, hors rencontre, un
- *  propriétaire et ses bêtes liées sont ensemble. Une aura `sourceUnique` ne se reçoit que d'un porteur de sa source.
- *  ADE3 70 l.27 ; ADE3 71 l.15 ; VDM 13 l.469 */
-export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatant[], possessions: readonly Possession[], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> {
+ *  propriétaire et ses bêtes liées sont ensemble. Une zone projette ses `passive` sur ceux qu'elle couvre. Une aura `sourceUnique` ne se reçoit que d'un porteur de sa source.
+ *  ADE3 70 l.27 ; ADE3 71 l.15 ; VDM 13 l.469 ; VDM 02 l.349-351 */
+export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatant[], possessions: readonly Possession[], zones: readonly BattleZone[] = [], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> {
   const mpt = sceneMetresPerTile(scene);
   const out = new Map<string, PassiveMod[]>();
   const maitres = new Map(possessions.filter((p) => estLieeAuMaitre(p, cat)).map((p) => [p.uid, p.ownerId]));
@@ -60,7 +62,7 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
     if (isOutOfAction(src, cat)) continue;
     for (const { aura, src: emetteur } of aurasEmises(src, cat)) {
       const auMaitre = aura.affects === 'maitre';
-      const rangeM = aura.rangeMeters ?? bonusDe(src, aura.rangeChar!, undefined, cat);
+      const rangeM = aura.rangeMeters !== undefined ? valeurSansTirage(aura.rangeMeters, src) : bonusDe(src, aura.rangeChar!, undefined, cat);
       for (const c of combatants) {
         if ((c.id === src.id && aura.affects !== 'chacun') || isOutOfAction(c, cat) || (auMaitre && c.id !== maitres.get(src.id))) continue;
         if (aura.sourceUnique && out.get(c.id)?.some((m) => memeSource(m.src, emetteur))) continue;
@@ -74,6 +76,14 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
         const projected = structuredClone(aura.passive).map((op) => ({ op, ...(emetteur ? { src: emetteur } : {}), de: src.id }));
         out.set(c.id, [...(out.get(c.id) ?? []), ...projected]);
       }
+    }
+  }
+  for (const zone of zones) {
+    if (!zone.passive) continue;
+    const src = zone.source && effectRef({ source: zone.source });
+    for (const c of combatants) {
+      if (isOutOfAction(c, cat) || !zoneCovers(zone, c, scene, cat) || zoneSansEffetSur(zone, c, cat)) continue;
+      out.set(c.id, [...(out.get(c.id) ?? []), ...structuredClone(zone.passive).map((op) => ({ op, ...(src ? { src } : {}), ...(zone.casterId ? { de: zone.casterId } : {}) }))]);
     }
   }
   return out;

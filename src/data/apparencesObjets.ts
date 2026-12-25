@@ -1,5 +1,4 @@
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
-import { indexParId } from './versionDataset';
 import type { TrappingData, TrappingResolver } from './schemas/trappings.types';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { entreeDe } from './schemas/catalogue/catalogue';
@@ -15,7 +14,10 @@ export type { TrappingResolver };
 export const trappings: TrappingData[] = datasetDe<typeof trappingsDef>(BIBLIOTHEQUE['trappings.json'] as object);
 type SiegeEngineData = EntreeDe<typeof siegeEnginesDef>;
 export const catalogueDesEngins: SiegeEngineData[] = datasetDe<typeof siegeEnginesDef>(BIBLIOTHEQUE['siege-engines.json'] as object);
-export const findSiegeEngineById = indexParId('siegeEngines', catalogueDesEngins);
+/** L'engin `id` du catalogue du processus, sous sa forme EFFECTIVE (`composer`). */
+export function findSiegeEngineById(id: string | null | undefined): SiegeEngineData | undefined {
+  return entreeDe('siegeEngines', id, catalogueDuProcessus());
+}
 export type ApparenceData = EntreeDe<typeof apparencesDef>;
 export const apparences = datasetDe<typeof apparencesDef>(BIBLIOTHEQUE['apparences.json'] as object);
 /** L'objet `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`), comme `findSpellById`. */

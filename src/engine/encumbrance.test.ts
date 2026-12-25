@@ -115,6 +115,29 @@ describe('effectiveMovement', () => {
   });
 });
 
+describe('effectiveMovement : la fraction que `moveScale` écrit', () => {
+  const sous = (movement: number, ...fractions: [number, number][]): Combatant => ({
+    ...combatant({ movement, enc: 0 }),
+    activeEffects: fractions.map(([num, den]) => ({ label: `${num}/${den}`, bonus: 0, duration: { scale: 'permanent' as const }, passive: [{ op: 'moveScale' as const, num, den }] })),
+  });
+  it.each<[string, number, [number, number][], number]>([
+    ['la statue ne bouge pas (VDM 05)', 4, [[0, 1]], 0],
+    ['le Mouvement doublé (Lustria 53 l.116)', 4, [[2, 1]], 8],
+    ['la moitié, arrondie à l’inférieur (LDB 18 l.220)', 5, [[1, 2]], 2],
+    ['deux moitiés n’en font qu’une (LDB 46 l.119)', 8, [[1, 2], [1, 2]], 4],
+    ['deux doublements n’en font qu’un (LDB 46 l.119)', 4, [[2, 1], [2, 1]], 8],
+    ['le meilleur bonus et la pire pénalité (LDB 46 l.119)', 4, [[2, 1], [1, 2]], 4],
+    ['la statue l’emporte sur la moitié et le double', 4, [[1, 2], [0, 1], [2, 1]], 0],
+  ])('%s', (_, movement, fractions, attendu) => {
+    expect(effectiveMovement(sous(movement, ...fractions), CAT)).toBe(attendu);
+  });
+  it('l’État qui réduit de moitié ne se cumule pas avec la séquelle (LDB 16 l.125)', () => {
+    const c = sous(8, [1, 2]);
+    projeterLesEtats(c, [{ id: 'sonne', value: 1 }]);
+    expect(effectiveMovement(c, CAT)).toBe(4);
+  });
+});
+
 describe('Encombrement : malus de la Caractéristique Agilité (LDB 61 l.38-39 ; CRB 085 l.41-42, l.47)', () => {
   const ligne = (c: Combatant, cat = CAT) => charModLines(c, 'agilite', cat).filter((l) => l.ref?.id === refDeRegle('encombrement').id);
 

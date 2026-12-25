@@ -1,0 +1,95 @@
+[
+  {
+    "id": "treve",
+    "type": "accords",
+    "label": "Trêve",
+    "cran": "neutre",
+    "rupture": "hostile",
+    "entente": 20,
+    "semaines": 8,
+    "maison": "Huit semaines sans se battre. Les livres citent des trêves sans en donner la durée ; valeurs maison révisables.",
+    "source": {
+      "book": "altdorf-couronne-de-l-empire",
+      "page": 30,
+      "note": "ACE 03 l.11"
+    }
+  },
+  {
+    "id": "tribut",
+    "type": "accords",
+    "label": "Tribut",
+    "cran": "neutre",
+    "rupture": "hostile",
+    "entente": 5,
+    "redevable": {
+      "entente": 40,
+      "verse": [
+        "verserEnArgent"
+      ],
+      "rapport": 2
+    },
+    "maison": "La plus faible paie la plus forte pour qu’elle la laisse en paix : une semaine de la solde la moindre des deux, toutes les quatre semaines. Nul ne cède à moins de deux fois plus fort que soi. Valeurs maison révisables.",
+    "source": {
+      "book": "middenheim",
+      "page": 131,
+      "note": "MCLB 06 l.34"
+    }
+  },
+  {
+    "id": "alliance",
+    "type": "accords",
+    "label": "Alliance",
+    "cran": "allie",
+    "rupture": "rival",
+    "entente": 65,
+    "maison": "Leurs hommes combattent côte à côte et leurs lieux leur sont ouverts, sans que l’une commande les hommes de l’autre. Valeurs maison révisables.",
+    "source": {
+      "book": "middenheim",
+      "page": 131,
+      "note": "MCLB 06 l.34"
+    }
+  },
+  {
+    "id": "mariage",
+    "type": "accords",
+    "label": "Mariage",
+    "cran": "allie",
+    "rupture": "hostile",
+    "entente": 70,
+    "mariage": {
+      "dot": 4
+    },
+    "maison": "Deux maisons, ou une maison et un aventurier de Statut Or, s’unissent jusqu’à la mort de l’époux. Qui demande la main paie une dot de quatre semaines de solde. Valeurs maison révisables.",
+    "source": {
+      "book": "mort-sur-le-reik",
+      "page": 134,
+      "note": "MSR 10 l.243"
+    }
+  },
+  {
+    "id": "serment",
+    "type": "accords",
+    "label": "Serment de vassal",
+    "cran": "allie",
+    "rupture": "guerre",
+    "entente": 45,
+    "redevable": {
+      "entente": 75,
+      "verse": [
+        "verserEnArgent",
+        "verserEnHommes"
+      ],
+      "rapport": 2
+    },
+    "fief": {
+      "versements": 2,
+      "entente": 60
+    },
+    "maison": "Le vassal sert son seigneur, lui doit toutes les quatre semaines de l’argent ou un homme sur dix, et peut recevoir un fief quand il a versé deux fois son dû. Nul ne s’avoue vassal de moins de deux fois plus fort que soi. Valeurs maison révisables.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 277,
+      "note": "LDB 54 l.84-86"
+    }
+  }
+]

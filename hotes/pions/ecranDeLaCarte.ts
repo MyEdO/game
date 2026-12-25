@@ -18,7 +18,7 @@ import {
   bornerLaVue, dessinerLaCarte, dessinerLeSol, styleDeLaTeinte, viewBoxDeLaVue, VUE_D_ENSEMBLE, type DessinsDeLaCarte, type MondeAMontrer, type VueDeLaCarte,
 } from './carte';
 import {
-  dessinerLesCompagnies, ecuDeLaCompagnie, emblemeDeLaCompagnie, pointDeLaRencontre,
+  dessinerLesCompagnies, ecuDeLaCompagnie, emblemeDeLaCompagnie,
   type CompagnieAMontrer, type RencontreAMarquer,
 } from './compagnies';
 import { contracter } from '../../src/i18n';
@@ -43,7 +43,7 @@ import {
 } from '../kit/kit';
 import { defilerAuPied, ligneDeListe, puce } from '../kit/listes';
 import { glose, ligne, rubrique } from '../kit/textes';
-import { piedsDesPions, pointDeLaCompagnie, quandDuMonde, teintesDesFactions } from '../../src/hote/projection';
+import { piedsDesPions, pointDeLaCompagnie, pointDeLEndroit, quandDuMonde, teintesDesFactions } from '../../src/hote/projection';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { deElide, enTete } from '../../src/i18n';
 
@@ -51,9 +51,6 @@ import { deElide, enTete } from '../../src/i18n';
  *  `aGauche` : il se tient à gauche de la carte, ouvert dès l'arrivée sur un grand écran, et la fiche qu'on y ouvre
  *  s'affiche au panneau de droite. MyEdO/game#7320 */
 export interface PanneauDeLaCarte { id: string; nom: string; icone: DessinDIcone; contenu: string | Registre; aGauche?: true }
-
-/** Une rencontre à marquer sur la carte (`RencontreAMarquer`) et le libellé du geste qui la revoit. */
-export type RencontreDeLaCarte = RencontreAMarquer & { geste: string };
 
 /** Ce que le projet montre sur l'écran de la carte : le cartouche (son nom, sa ligne, son étiquette, le dessin de son
  *  médaillon), le
@@ -66,11 +63,13 @@ export interface EcranDeLaCarte {
   titre: { nom: string; sous: string; marque: string; icone: DessinDIcone };
   monde: MondeAMontrer;
   motifs: DessinsDeLaCarte;
-  rencontres: readonly RencontreDeLaCarte[];
+  rencontres: readonly RencontreAMarquer[];
   panneaux: readonly PanneauDeLaCarte[];
   appel: { libelle: string; attrs: string; icone: DessinDIcone; fermee: boolean };
   /** le geste qui quitte la carte, au bout des ronds ; absent : aucun. */
   sortie?: GesteEnRond;
+  /** Le geste local (`data-geste`) hors du jeu, avant sa sortie. */
+  aide?: GesteEnRond;
   /** les autres vues que la page offre de ce que la carte montre, à côté du zoom. */
   vues?: readonly GesteEnRond[];
   avertissement: string | null;
@@ -147,7 +146,7 @@ function miniCarte(m: EcranDeLaCarte, vue: VueDeLaCarte, teinte: TeinteDesFactio
     return `<circle class="compagnie"${styleDeLaTeinte(teinte(c.faction))} cx="${p.x * L}" cy="${p.y * H}" r="${r * 0.42}"/>`;
   }).join('');
   const rencontres = m.rencontres.map((x) => {
-    const p = pointDeLaRencontre(monde, x);
+    const p = pointDeLEndroit(monde, x.ou);
     return `<circle class="rencontre" cx="${p.x * L}" cy="${p.y * H}" r="${r * 0.5}"/>`;
   }).join('');
   const [vx, vy, vl, vh] = boite(viewBoxDeLaVue(monde, vue));
@@ -210,7 +209,7 @@ function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: TeinteDesFactions)
     + consulter + explorer + jouer + etablissements
     + (ici.length || viennent.length ? liste('Compagnies ici', ici) + liste('En route vers lui', viennent) : `<p class="aucun">${glose({ texte: 'Aucune compagnie ici ni en route.' })}</p>`)
     + routes
-    + (rencontres.length ? `${rubrique({ texte: 'Rencontres' })}${rencontres.map((r) => ligneDeListe({ marque: puce(), nom: esc(r.apercu.nom), precision: esc(r.apercu.nature ?? ''), fin: plaque(esc(r.geste), r.attrs, { taille: 'petite' }) })).join('')}` : '')
+    + (rencontres.length ? `${rubrique({ texte: 'Rencontres' })}${rencontres.map((r) => ligneDeListe({ marque: puce(), nom: esc(r.apercu.nom), precision: esc(r.apercu.nature ?? ''), ...(r.revoir ? { fin: plaque(esc(r.revoir.geste), r.revoir.attrs, { taille: 'petite' }) } : {}) })).join('')}` : '')
     + '</div>';
 }
 
@@ -230,7 +229,8 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   /** Le panneau de gauche : ouvert, et ce que sa recherche filtre. */
   const gauche = { ouvert: !matchMedia?.('(max-width: 899px)').matches, filtre: '' };
   const panneauAGauche = () => m.panneaux.find((p) => p.aGauche);
-  let sol = '';
+  /** Le dessin posé de chaque couche de la carte, et celui de ce qui se pose dessus. */
+  let sol = '', lieux = '', pose = '';
   const svg = () => fond.querySelector<SVGSVGElement>('svg.carte-du-monde')!;
   /** Les deux `<svg>` de la carte, le sol puis les lieux, qui montrent la même `viewBox`, et le plan qui les porte, que
    *  le glisser transforme d'un bloc. */
@@ -260,8 +260,10 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const viewBox = ancienne?.getAttribute('viewBox') ?? viewBoxDeLaVue(m.monde, vue);
     const neuf = avecLeSol ? dessinerLeSol(m.monde, m.motifs) : sol;
     echelle = echelleDuFond();
-    const lieux = dessinerLaCarte(m.monde, m.motifs, vue, { apercuDuLieu: (l) => apercuDuLieu(m.monde, l), calque: calque(), echelle, choisi: choix && 'lieu' in choix ? choix.lieu : null });
-    if (neuf !== sol || !ancienne) { sol = neuf; fond.innerHTML = `<div class="plan-de-la-carte">${sol}${lieux}</div>`; } else ancienne.outerHTML = lieux;
+    const auCran = dessinerLaCarte(m.monde, m.motifs, vue, { apercuDuLieu: (l) => apercuDuLieu(m.monde, l), calque: calque(), echelle, choisi: choix && 'lieu' in choix ? choix.lieu : null });
+    if (neuf !== sol || !ancienne) fond.innerHTML = `<div class="plan-de-la-carte">${neuf}${auCran}</div>`;
+    else if (auCran !== lieux) ancienne.outerHTML = auCran;
+    [sol, lieux] = [neuf, auCran];
     for (const c of couches()) c.setAttribute('viewBox', viewBox);
   };
   /** Le cadre de vue de la mini-carte, à la vue. */
@@ -308,10 +310,11 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   const viserLeRegistre = () => hud.querySelector<HTMLElement>('.panneau-de-la-carte :is([data-registre], [data-recherche-domaine])')?.focus();
   /** Les ronds du zoom, à leur place, chacun fermé au cran de sa borne. */
   const zoom = () => rondsDuZoom(m.icones, { rapprocher: vue.niveau < m.monde.niveaux.length - 1, eloigner: vue.niveau > 0 }, place(PLACES_SUR_LA_SURFACE.zoom));
-  /** Les autres vues de la carte, en pile à côté du zoom : celles de la page, et la région d'où sort le plan d'une ville. */
+  /** Les autres vues de la carte, en pile à côté du zoom : celles de la page, et la région d'où sort le plan d'une ville ;
+   *  sur un écran étroit, le geste hors du jeu, qui quitte alors les ronds. */
   const vues = () => {
     const sortie = sortieDeLaVille(m.monde);
-    const gestes = [...(m.vues ?? []), ...(sortie ? [{ ...sortie, icone: dessinDeLIcone('expedition/cartographie') }] : [])];
+    const gestes = [...(m.vues ?? []), ...(sortie ? [{ ...sortie, icone: dessinDeLIcone('expedition/cartographie') }] : []), ...(m.aide ? [m.aide] : [])];
     return gestes.length ? `<div class="vues-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.vues)}>${gestes.map((g) => gesteEnRond(g, 'moyen')).join('')}</div>` : '';
   };
   const poserLeHud = () => {
@@ -326,11 +329,11 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
       portrait: `<div class="portrait-de-compagnie">${ecuDeLaCompagnie(t(c.faction), c.membres.length, 44, emblemeDeLaCompagnie(c, m.motifs.emblemes))}</div>`,
       choisie: c.id === compagnieChoisie(),
     }));
-    hud.innerHTML = ecran({
+    const neuf = ecran({
       nom: m.titre.nom, classe: 'lieu',
       cadres: `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ icone: m.titre.icone, nom: esc(m.titre.nom), sous: esc(m.titre.sous), marque: esc(m.titre.marque), taille: 'titre' })}</div>`
         + colonneDeGauche()
-        + `<div class="ronds-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.ronds)}>${m.panneaux.map((p) => rond(p.icone, esc(p.nom), `data-panneau="${esc(p.id)}" aria-pressed="${arme(p)}"`, 'grand', { arme: arme(p) })).join('')}${m.sortie ? gesteEnRond(m.sortie) : ''}</div>`
+        + `<div class="ronds-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.ronds)}>${m.panneaux.map((p) => rond(p.icone, esc(p.nom), `data-panneau="${esc(p.id)}" aria-pressed="${arme(p)}"`, 'grand', { arme: arme(p) })).join('')}${[m.aide, m.sortie].flatMap((g) => (g ? [gesteEnRond(g)] : [])).join('')}</div>`
         + panneau()
         + cadreA(PLACES_SUR_LA_SURFACE.miniCarte, miniCarte(m, vue, t), { fond: 'bois', classe: 'mini-carte' })
         + zoom()
@@ -338,6 +341,8 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
         + `<div class="appel-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.appel)}>${plaque(esc(m.appel.libelle), m.appel.attrs, { icone: m.appel.icone, armee: !m.appel.fermee, fermee: m.appel.fermee, taille: 'appel' })}</div>`,
       socle: { cartes, vide: 'Aucune compagnie sur la carte.' },
     });
+    if (neuf === pose) return filtrer();
+    hud.innerHTML = pose = neuf;
     filtrer();
     const relue = liste();
     if (relue) relue.scrollTop = haut;

@@ -1259,44 +1259,54 @@
         "consequence": {
           "kind": "choix",
           "invite": "Changer de cap",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "navire",
-              "ops": [
-                {
-                  "op": "navireMod",
-                  "m": -2,
-                  "jusqua": {
-                    "jours": 1
-                  }
-                }
-              ]
-            }
-          },
-          "non": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "navire",
-              "ops": [
-                {
-                  "op": "jauge",
-                  "jauge": {
-                    "id": "moral-d-equipage"
-                  },
-                  "delta": {
-                    "sign": -1,
-                    "dice": {
-                      "n": 2,
-                      "sides": 10
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "navireMod",
+                      "m": -2,
+                      "jusqua": {
+                        "jours": 1
+                      }
                     }
-                  }
+                  ]
                 }
-              ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "moral-d-equipage"
+                      },
+                      "delta": {
+                        "sign": -1,
+                        "dice": {
+                          "n": 2,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
             }
-          }
+          ]
         },
         "source": {
           "book": "mer-des-griffes",
@@ -1326,93 +1336,103 @@
         "consequence": {
           "kind": "choix",
           "invite": "Aborder la cogue",
-          "oui": {
-            "kind": "sequence",
-            "etapes": [
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "navire",
-                  "ops": [
-                    {
-                      "op": "cargaison",
-                      "enc": {
-                        "dice": {
-                          "n": 2,
-                          "sides": 10
-                        }
-                      }
-                    },
-                    {
-                      "op": "provisions",
-                      "rations": {
-                        "dice": {
-                          "n": 1,
-                          "sides": 100
-                        }
-                      },
-                      "vivre": {
-                        "id": "ration-biscuits-de-mer"
-                      }
-                    },
-                    {
-                      "op": "provisions",
-                      "eauTonneaux": {
-                        "dice": {
-                          "n": 2,
-                          "sides": 10
-                        }
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "groupe",
-                  "ops": [
-                    {
-                      "op": "money",
-                      "montant": {
-                        "brass": {
-                          "times": {
-                            "of": {
-                              "dice": {
-                                "n": 3,
-                                "sides": 10
-                              }
-                            },
-                            "factor": 240
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "navire",
+                      "ops": [
+                        {
+                          "op": "cargaison",
+                          "enc": {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          }
+                        },
+                        {
+                          "op": "provisions",
+                          "rations": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 100
+                            }
+                          },
+                          "vivre": {
+                            "id": "ration-biscuits-de-mer"
+                          }
+                        },
+                        {
+                          "op": "provisions",
+                          "eauTonneaux": {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
                           }
                         }
-                      },
-                      "groupe": true
+                      ]
                     }
-                  ]
-                }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": {
-                    "volontaires": "Monter à bord"
                   },
-                  "ops": [
-                    {
-                      "op": "exposeDisease",
-                      "disease": {
-                        "id": "peste-noire"
-                      }
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "money",
+                          "montant": {
+                            "brass": {
+                              "times": {
+                                "of": {
+                                  "dice": {
+                                    "n": 3,
+                                    "sides": 10
+                                  }
+                                },
+                                "factor": 240
+                              }
+                            }
+                          },
+                          "groupe": true
+                        }
+                      ]
                     }
-                  ]
-                }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": {
+                        "volontaires": "Monter à bord"
+                      },
+                      "ops": [
+                        {
+                          "op": "exposeDisease",
+                          "disease": {
+                            "id": "peste-noire"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
               }
-            ]
-          }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
         },
         "source": {
           "book": "mer-des-griffes",
@@ -1738,25 +1758,35 @@
         "consequence": {
           "kind": "choix",
           "invite": "Secourir le naufragé",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "navire",
-              "ops": [
-                {
-                  "op": "equipage",
-                  "delta": 1,
-                  "role": {
-                    "id": "vigie"
-                  },
-                  "sansSolde": {
-                    "ans": 1
-                  }
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "equipage",
+                      "delta": 1,
+                      "role": {
+                        "id": "vigie"
+                      },
+                      "sansSolde": {
+                        "ans": 1
+                      }
+                    }
+                  ]
                 }
-              ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         },
         "source": {
           "book": "mer-des-griffes",
@@ -1787,43 +1817,53 @@
         "consequence": {
           "kind": "choix",
           "invite": "Laisser le navire approcher",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "navire",
-              "ops": [
-                {
-                  "op": "marcheDuPort",
-                  "demande": 2,
-                  "jours": {
-                    "dice": {
-                      "n": 2,
-                      "sides": 10,
-                      "plus": 10
-                    }
-                  }
-                },
-                {
-                  "op": "navireMod",
-                  "evite": [
-                    "iceberg",
-                    "debris-marins",
-                    "rocher",
-                    "bas-fonds"
-                  ],
-                  "jusqua": {
-                    "jours": {
-                      "dice": {
-                        "n": 1,
-                        "sides": 10
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "marcheDuPort",
+                      "demande": 2,
+                      "jours": {
+                        "dice": {
+                          "n": 2,
+                          "sides": 10,
+                          "plus": 10
+                        }
+                      }
+                    },
+                    {
+                      "op": "navireMod",
+                      "evite": [
+                        "iceberg",
+                        "debris-marins",
+                        "rocher",
+                        "bas-fonds"
+                      ],
+                      "jusqua": {
+                        "jours": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        }
                       }
                     }
-                  }
+                  ]
                 }
-              ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         },
         "source": {
           "book": "mer-des-griffes",
@@ -1854,24 +1894,34 @@
         "consequence": {
           "kind": "choix",
           "invite": "Repêcher les caisses",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "navire",
-              "ops": [
-                {
-                  "op": "cargaison",
-                  "enc": {
-                    "dice": {
-                      "n": 1,
-                      "sides": 100
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "cargaison",
+                      "enc": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 100
+                        }
+                      }
                     }
-                  }
+                  ]
                 }
-              ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         },
         "source": {
           "book": "mer-des-griffes",
@@ -1963,104 +2013,114 @@
         "consequence": {
           "kind": "choix",
           "invite": "Recueillir les rescapés",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "navire",
-              "ops": [
-                {
-                  "op": "rollTable",
-                  "die": {
-                    "n": 1,
-                    "sides": 10
-                  },
-                  "entries": [
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
                     {
-                      "min": 1,
-                      "max": 3,
-                      "ops": [
+                      "op": "rollTable",
+                      "die": {
+                        "n": 1,
+                        "sides": 10
+                      },
+                      "entries": [
                         {
-                          "op": "equipage",
-                          "delta": 2,
-                          "role": {
-                            "id": "vigie"
-                          },
-                          "sansSolde": "jusquAuPort"
-                        }
-                      ]
-                    },
-                    {
-                      "min": 4,
-                      "max": 6,
-                      "ops": [
+                          "min": 1,
+                          "max": 3,
+                          "ops": [
+                            {
+                              "op": "equipage",
+                              "delta": 2,
+                              "role": {
+                                "id": "vigie"
+                              },
+                              "sansSolde": "jusquAuPort"
+                            }
+                          ]
+                        },
                         {
-                          "op": "equipage",
-                          "delta": 1,
-                          "role": {
-                            "id": "vigie"
-                          },
-                          "sansSolde": "jusquAuPort"
-                        }
-                      ]
-                    },
-                    {
-                      "min": 7,
-                      "max": 7,
-                      "ops": [
+                          "min": 4,
+                          "max": 6,
+                          "ops": [
+                            {
+                              "op": "equipage",
+                              "delta": 1,
+                              "role": {
+                                "id": "vigie"
+                              },
+                              "sansSolde": "jusquAuPort"
+                            }
+                          ]
+                        },
                         {
-                          "op": "equipage",
-                          "delta": 1,
-                          "role": {
-                            "id": "navigateur"
-                          },
-                          "sansSolde": "jusquAuPort"
-                        }
-                      ]
-                    },
-                    {
-                      "min": 8,
-                      "max": 8,
-                      "ops": [
+                          "min": 7,
+                          "max": 7,
+                          "ops": [
+                            {
+                              "op": "equipage",
+                              "delta": 1,
+                              "role": {
+                                "id": "navigateur"
+                              },
+                              "sansSolde": "jusquAuPort"
+                            }
+                          ]
+                        },
                         {
-                          "op": "equipage",
-                          "delta": 1,
-                          "role": {
-                            "id": "cuisinier"
-                          },
-                          "sansSolde": "jusquAuPort"
-                        }
-                      ]
-                    },
-                    {
-                      "min": 9,
-                      "max": 9,
-                      "ops": [
+                          "min": 8,
+                          "max": 8,
+                          "ops": [
+                            {
+                              "op": "equipage",
+                              "delta": 1,
+                              "role": {
+                                "id": "cuisinier"
+                              },
+                              "sansSolde": "jusquAuPort"
+                            }
+                          ]
+                        },
                         {
-                          "op": "equipage",
-                          "delta": 1,
-                          "role": {
-                            "id": "chirurgien"
-                          },
-                          "sansSolde": "jusquAuPort"
-                        }
-                      ]
-                    },
-                    {
-                      "min": 10,
-                      "max": 10,
-                      "ops": [
+                          "min": 9,
+                          "max": 9,
+                          "ops": [
+                            {
+                              "op": "equipage",
+                              "delta": 1,
+                              "role": {
+                                "id": "chirurgien"
+                              },
+                              "sansSolde": "jusquAuPort"
+                            }
+                          ]
+                        },
                         {
-                          "op": "narrative",
-                          "text": "un chat de navire"
+                          "min": 10,
+                          "max": 10,
+                          "ops": [
+                            {
+                              "op": "narrative",
+                              "text": "un chat de navire"
+                            }
+                          ]
                         }
                       ]
                     }
                   ]
                 }
-              ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         },
         "source": {
           "book": "mer-des-griffes",
@@ -2186,62 +2246,72 @@
         "consequence": {
           "kind": "choix",
           "invite": "Accoster sur l’île",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "navire",
-              "ops": [
-                {
-                  "op": "provisions",
-                  "eauTonneaux": {
-                    "dice": {
-                      "n": 2,
-                      "sides": 10
-                    }
-                  }
-                },
-                {
-                  "op": "provisions",
-                  "jours": {
-                    "dice": {
-                      "n": 1,
-                      "sides": 10
-                    }
-                  },
-                  "vivre": {
-                    "id": "nourriture-courses-journee"
-                  }
-                },
-                {
-                  "op": "rollTable",
-                  "die": {
-                    "n": 1,
-                    "sides": 10
-                  },
-                  "entries": [
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
                     {
-                      "min": 1,
-                      "max": 2,
-                      "ops": [
-                        {
-                          "op": "perilDeMer",
-                          "collision": {
-                            "id": "bas-fonds"
-                          }
+                      "op": "provisions",
+                      "eauTonneaux": {
+                        "dice": {
+                          "n": 2,
+                          "sides": 10
                         }
-                      ]
+                      }
                     },
                     {
-                      "min": 3,
-                      "max": 10,
-                      "ops": []
+                      "op": "provisions",
+                      "jours": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      "vivre": {
+                        "id": "nourriture-courses-journee"
+                      }
+                    },
+                    {
+                      "op": "rollTable",
+                      "die": {
+                        "n": 1,
+                        "sides": 10
+                      },
+                      "entries": [
+                        {
+                          "min": 1,
+                          "max": 2,
+                          "ops": [
+                            {
+                              "op": "perilDeMer",
+                              "collision": {
+                                "id": "bas-fonds"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "min": 3,
+                          "max": 10,
+                          "ops": []
+                        }
+                      ]
                     }
                   ]
                 }
-              ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         },
         "source": {
           "book": "mer-des-griffes",
@@ -2272,24 +2342,34 @@
         "consequence": {
           "kind": "choix",
           "invite": "Monter à bord",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "navire",
-              "ops": [
-                {
-                  "op": "cargaison",
-                  "enc": {
-                    "dice": {
-                      "n": 2,
-                      "sides": 100
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "cargaison",
+                      "enc": {
+                        "dice": {
+                          "n": 2,
+                          "sides": 100
+                        }
+                      }
                     }
-                  }
+                  ]
                 }
-              ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         },
         "source": {
           "book": "mer-des-griffes",
@@ -2702,143 +2782,163 @@
             {
               "kind": "choix",
               "invite": "Tenter de récupérer l’équipage enlevé",
-              "oui": {
-                "kind": "test",
-                "test": {
-                  "skill": {
-                    "id": "ragot"
-                  },
-                  "difficulty": "intermediaire",
-                  "stake": {
-                    "key": {
-                      "dataset": "voyage",
-                      "kind": "mer-embrigadement-ragot",
-                      "entryId": "embrigadement",
-                      "entryCategory": "seaPortEvents"
-                    }
-                  }
-                },
-                "reussite": {
-                  "kind": "choix",
-                  "invite": "Payer la rançon",
-                  "prix": {
-                    "montant": {
-                      "brass": {
-                        "tire": "rancon",
-                        "de": {
-                          "times": {
-                            "of": {
-                              "dice": {
-                                "n": 2,
-                                "sides": 10
-                              }
-                            },
-                            "factor": 240
-                          }
+              "options": [
+                {
+                  "id": "oui",
+                  "label": "Oui",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "ragot"
+                      },
+                      "difficulty": "intermediaire",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "mer-embrigadement-ragot",
+                          "entryId": "embrigadement",
+                          "entryCategory": "seaPortEvents"
                         }
                       }
                     },
-                    "payeur": "groupe"
-                  },
-                  "oui": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "navire",
-                      "ops": [
+                    "reussite": {
+                      "kind": "choix",
+                      "invite": "Comment récupérer l’équipage enlevé ?",
+                      "options": [
                         {
-                          "op": "equipage",
-                          "delta": {
-                            "tire": "enleves"
-                          }
-                        }
-                      ]
-                    }
-                  },
-                  "non": {
-                    "kind": "choix",
-                    "invite": "Les libérer en douce",
-                    "oui": {
-                      "kind": "test",
-                      "test": {
-                        "skill": {
-                          "id": "discretion"
-                        },
-                        "difficulty": "complexe",
-                        "stake": {
-                          "key": {
-                            "dataset": "voyage",
-                            "kind": "mer-embrigadement-discretion",
-                            "entryId": "embrigadement",
-                            "entryCategory": "seaPortEvents"
-                          }
-                        }
-                      },
-                      "reussite": {
-                        "kind": "effet",
-                        "effet": {
-                          "type": "ops",
-                          "on": "navire",
-                          "ops": [
-                            {
-                              "op": "equipage",
-                              "delta": {
-                                "tire": "enleves"
-                              }
-                            }
-                          ]
-                        }
-                      },
-                      "echec": {
-                        "kind": "effet",
-                        "effet": {
-                          "type": "ops",
-                          "on": "navire",
-                          "ops": [
-                            {
-                              "op": "equipage",
-                              "delta": {
-                                "times": {
-                                  "of": {
-                                    "dice": {
-                                      "n": 1,
-                                      "sides": 10
-                                    }
-                                  },
-                                  "factor": -1
+                          "id": "rancon",
+                          "label": "Payer la rançon",
+                          "prix": {
+                            "montant": {
+                              "brass": {
+                                "tire": "rancon",
+                                "de": {
+                                  "times": {
+                                    "of": {
+                                      "dice": {
+                                        "n": 2,
+                                        "sides": 10
+                                      }
+                                    },
+                                    "factor": 240
+                                  }
                                 }
                               }
+                            },
+                            "payeur": "groupe"
+                          },
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "navire",
+                              "ops": [
+                                {
+                                  "op": "equipage",
+                                  "delta": {
+                                    "tire": "enleves"
+                                  }
+                                }
+                              ]
                             }
-                          ]
+                          }
+                        },
+                        {
+                          "id": "discretion",
+                          "label": "Les libérer en douce",
+                          "flow": {
+                            "kind": "test",
+                            "test": {
+                              "skill": {
+                                "id": "discretion"
+                              },
+                              "difficulty": "complexe",
+                              "stake": {
+                                "key": {
+                                  "dataset": "voyage",
+                                  "kind": "mer-embrigadement-discretion",
+                                  "entryId": "embrigadement",
+                                  "entryCategory": "seaPortEvents"
+                                }
+                              }
+                            },
+                            "reussite": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "navire",
+                                "ops": [
+                                  {
+                                    "op": "equipage",
+                                    "delta": {
+                                      "tire": "enleves"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "echec": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "navire",
+                                "ops": [
+                                  {
+                                    "op": "equipage",
+                                    "delta": {
+                                      "times": {
+                                        "of": {
+                                          "dice": {
+                                            "n": 1,
+                                            "sides": 10
+                                          }
+                                        },
+                                        "factor": -1
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "id": "non",
+                          "label": "Renoncer"
                         }
+                      ]
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "navire",
+                        "ops": [
+                          {
+                            "op": "equipage",
+                            "delta": {
+                              "times": {
+                                "of": {
+                                  "dice": {
+                                    "n": 1,
+                                    "sides": 10
+                                  }
+                                },
+                                "factor": -1
+                              }
+                            }
+                          }
+                        ]
                       }
                     }
                   }
                 },
-                "echec": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "navire",
-                    "ops": [
-                      {
-                        "op": "equipage",
-                        "delta": {
-                          "times": {
-                            "of": {
-                              "dice": {
-                                "n": 1,
-                                "sides": 10
-                              }
-                            },
-                            "factor": -1
-                          }
-                        }
-                      }
-                    ]
-                  }
+                {
+                  "id": "non",
+                  "label": "Non"
                 }
-              }
+              ]
             }
           ]
         },
@@ -2870,64 +2970,70 @@
         "consequence": {
           "kind": "choix",
           "invite": "Payer la bénédiction",
-          "prix": {
-            "montant": {
-              "brass": {
-                "tire": "benediction",
-                "de": {
-                  "sum": [
-                    {
-                      "times": {
-                        "of": {
-                          "dice": {
-                            "n": 1,
-                            "sides": 10
+          "icon": "foi/trident",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "prix": {
+                "montant": {
+                  "brass": {
+                    "tire": "benediction",
+                    "de": {
+                      "sum": [
+                        {
+                          "times": {
+                            "of": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 10
+                              }
+                            },
+                            "factor": 240
                           }
                         },
-                        "factor": 240
-                      }
-                    },
+                        {
+                          "times": {
+                            "of": {
+                              "tailleDuNavire": true
+                            },
+                            "factor": 12
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "payeur": "groupe"
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
                     {
-                      "times": {
-                        "of": {
-                          "tailleDuNavire": true
-                        },
-                        "factor": 12
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "humeur-de-manann"
+                      },
+                      "delta": {
+                        "sign": -1,
+                        "dice": {
+                          "n": 4,
+                          "sides": 10
+                        }
                       }
                     }
                   ]
                 }
               }
-            },
-            "payeur": "groupe"
-          },
-          "icon": "foi/trident",
-          "oui": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "non": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "navire",
-              "ops": [
-                {
-                  "op": "jauge",
-                  "jauge": {
-                    "id": "humeur-de-manann"
-                  },
-                  "delta": {
-                    "sign": -1,
-                    "dice": {
-                      "n": 4,
-                      "sides": 10
-                    }
-                  }
-                }
-              ]
             }
-          }
+          ]
         },
         "source": {
           "book": "mer-des-griffes",
@@ -2968,98 +3074,108 @@
                 "entryId": "controle-a-quai",
                 "entryCategory": "seaPortEvents"
               }
-            }
+            },
+            "contexte": "potDeVin"
           },
           "reussite": {
             "kind": "choix",
-            "invite": "Verser le pot-de-vin",
-            "prix": {
-              "montant": {
-                "brass": {
-                  "tire": "potDeVin",
-                  "de": {
-                    "times": {
-                      "of": {
-                        "dice": {
-                          "n": 2,
-                          "sides": 10
+            "invite": "Comment passer le contrôle ?",
+            "options": [
+              {
+                "id": "potDeVin",
+                "label": "Verser le pot-de-vin",
+                "prix": {
+                  "montant": {
+                    "brass": {
+                      "tire": "potDeVin",
+                      "de": {
+                        "times": {
+                          "of": {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          "factor": 240
                         }
-                      },
-                      "factor": 240
+                      }
                     }
-                  }
+                  },
+                  "payeur": "groupe",
+                  "potDeVin": true
                 }
               },
-              "payeur": "groupe"
-            },
-            "oui": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "non": {
-              "kind": "choix",
-              "invite": "Payer les droits de douane",
-              "prix": {
-                "montant": {
-                  "brass": {
-                    "parTranche": 10,
-                    "of": {
-                      "valeurCargaison": true
+              {
+                "id": "droits",
+                "label": "Payer les droits de douane",
+                "prix": {
+                  "montant": {
+                    "brass": {
+                      "parTranche": 10,
+                      "of": {
+                        "valeurCargaison": true
+                      }
                     }
+                  },
+                  "payeur": "groupe"
+                }
+              },
+              {
+                "id": "non",
+                "label": "Laisser saisir la cargaison",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "navire",
+                    "ops": [
+                      {
+                        "op": "cargaison",
+                        "perduePct": 100
+                      }
+                    ]
                   }
-                },
-                "payeur": "groupe"
-              },
-              "oui": {
-                "kind": "sequence",
-                "etapes": []
-              },
-              "non": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "navire",
-                  "ops": [
-                    {
-                      "op": "cargaison",
-                      "perduePct": 100
-                    }
-                  ]
                 }
               }
-            }
+            ]
           },
           "echec": {
             "kind": "choix",
             "invite": "Payer les droits de douane",
-            "prix": {
-              "montant": {
-                "brass": {
-                  "parTranche": 10,
-                  "of": {
-                    "valeurCargaison": true
-                  }
+            "options": [
+              {
+                "id": "oui",
+                "label": "Oui",
+                "prix": {
+                  "montant": {
+                    "brass": {
+                      "parTranche": 10,
+                      "of": {
+                        "valeurCargaison": true
+                      }
+                    }
+                  },
+                  "payeur": "groupe"
                 }
               },
-              "payeur": "groupe"
-            },
-            "oui": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "non": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "navire",
-                "ops": [
-                  {
-                    "op": "cargaison",
-                    "perduePct": 100
+              {
+                "id": "non",
+                "label": "Non",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "navire",
+                    "ops": [
+                      {
+                        "op": "cargaison",
+                        "perduePct": 100
+                      }
+                    ]
                   }
-                ]
+                }
               }
-            }
+            ]
           }
         },
         "source": {
@@ -3160,49 +3276,59 @@
         "consequence": {
           "kind": "choix",
           "invite": "Fouiller le port",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "navire",
-              "ops": [
-                {
-                  "op": "provisions",
-                  "jours": {
-                    "dice": {
-                      "n": 1,
-                      "sides": 10
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "provisions",
+                      "jours": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      "vivre": {
+                        "id": "ration-nourriture-preservee"
+                      }
+                    },
+                    {
+                      "op": "cargaison",
+                      "enc": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 100
+                        }
+                      }
+                    },
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "moral-d-equipage"
+                      },
+                      "delta": {
+                        "sign": -1,
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      }
                     }
-                  },
-                  "vivre": {
-                    "id": "ration-nourriture-preservee"
-                  }
-                },
-                {
-                  "op": "cargaison",
-                  "enc": {
-                    "dice": {
-                      "n": 1,
-                      "sides": 100
-                    }
-                  }
-                },
-                {
-                  "op": "jauge",
-                  "jauge": {
-                    "id": "moral-d-equipage"
-                  },
-                  "delta": {
-                    "sign": -1,
-                    "dice": {
-                      "n": 1,
-                      "sides": 10
-                    }
-                  }
+                  ]
                 }
-              ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         },
         "source": {
           "book": "mer-des-griffes",
@@ -3524,102 +3650,112 @@
           "reussite": {
             "kind": "choix",
             "invite": "Garder le passager à bord",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "navire",
-                "ops": [
-                  {
-                    "op": "rollTable",
-                    "die": {
-                      "n": 1,
-                      "sides": 10
-                    },
-                    "entries": [
+            "options": [
+              {
+                "id": "oui",
+                "label": "Oui",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "navire",
+                    "ops": [
                       {
-                        "min": 1,
-                        "max": 3,
-                        "ops": [
+                        "op": "rollTable",
+                        "die": {
+                          "n": 1,
+                          "sides": 10
+                        },
+                        "entries": [
                           {
-                            "op": "equipage",
-                            "delta": 1,
-                            "role": {
-                              "id": "mousse"
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "min": 4,
-                        "max": 6,
-                        "ops": [
+                            "min": 1,
+                            "max": 3,
+                            "ops": [
+                              {
+                                "op": "equipage",
+                                "delta": 1,
+                                "role": {
+                                  "id": "mousse"
+                                }
+                              }
+                            ]
+                          },
                           {
-                            "op": "equipage",
-                            "delta": 1,
-                            "role": {
-                              "id": "vigie"
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "min": 7,
-                        "max": 7,
-                        "ops": [
+                            "min": 4,
+                            "max": 6,
+                            "ops": [
+                              {
+                                "op": "equipage",
+                                "delta": 1,
+                                "role": {
+                                  "id": "vigie"
+                                }
+                              }
+                            ]
+                          },
                           {
-                            "op": "equipage",
-                            "delta": 1,
-                            "role": {
-                              "id": "artilleur"
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "min": 8,
-                        "max": 8,
-                        "ops": [
+                            "min": 7,
+                            "max": 7,
+                            "ops": [
+                              {
+                                "op": "equipage",
+                                "delta": 1,
+                                "role": {
+                                  "id": "artilleur"
+                                }
+                              }
+                            ]
+                          },
                           {
-                            "op": "equipage",
-                            "delta": 1,
-                            "role": {
-                              "id": "cuisinier"
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "min": 9,
-                        "max": 9,
-                        "ops": [
+                            "min": 8,
+                            "max": 8,
+                            "ops": [
+                              {
+                                "op": "equipage",
+                                "delta": 1,
+                                "role": {
+                                  "id": "cuisinier"
+                                }
+                              }
+                            ]
+                          },
                           {
-                            "op": "equipage",
-                            "delta": 1,
-                            "role": {
-                              "id": "chirurgien"
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "min": 10,
-                        "max": 10,
-                        "ops": [
+                            "min": 9,
+                            "max": 9,
+                            "ops": [
+                              {
+                                "op": "equipage",
+                                "delta": 1,
+                                "role": {
+                                  "id": "chirurgien"
+                                }
+                              }
+                            ]
+                          },
                           {
-                            "op": "equipage",
-                            "delta": 1,
-                            "role": {
-                              "id": "navigateur"
-                            }
+                            "min": 10,
+                            "max": 10,
+                            "ops": [
+                              {
+                                "op": "equipage",
+                                "delta": 1,
+                                "role": {
+                                  "id": "navigateur"
+                                }
+                              }
+                            ]
                           }
                         ]
                       }
                     ]
                   }
-                ]
+                }
+              },
+              {
+                "id": "non",
+                "label": "Non"
               }
-            }
+            ]
           },
           "echec": {
             "kind": "effet",
@@ -3875,21 +4011,31 @@
         "consequence": {
           "kind": "choix",
           "invite": "Accepter le colis",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "navire",
-              "ops": [
-                {
-                  "op": "commission",
-                  "montant": {
-                    "brass": 48000
-                  }
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "commission",
+                      "montant": {
+                        "brass": 48000
+                      }
+                    }
+                  ]
                 }
-              ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         },
         "source": {
           "book": "mer-des-griffes",

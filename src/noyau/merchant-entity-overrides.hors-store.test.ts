@@ -5,6 +5,9 @@ import { toBrass, priceToMoney } from '../engine/money';
 import { statutLePlusHaut } from '../engine/statut.testkit';
 import { catalogEntryOf } from '../engine/articles';
 import { acheterAuPanier } from './marchand.testkit';
+import { prixDeLigne } from './merchantFlow';
+import { orderBlockOf } from '../engine/activities';
+import { trappings } from '../data';
 import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -86,5 +89,47 @@ describe('#93 — marketRule : override par-entité prime sur le catalogue', () 
     banc.recomposer(catalogueDuBanc({ 'marche-tenir-comptes': true }));
     banc.getState().ouvrirLeMarchand('pnj');
     expect(banc.getState().merchant).not.toBeNull(); // câblé sans casse (composition vérifiée par ailleurs)
+  });
+});
+
+describe('Marché elfique (HEPG 09 l.5-20, l.99-120)', () => {
+  beforeEach(reset);
+  const ouvrir = (merchant: Record<string, unknown> = {}) => {
+    banc.setState({ party: [hero()], scene: sceneWith({ archetype: { id: 'marche-elfique' }, tenirComptes: false, settlement: 'cite', ...merchant }) });
+    banc.getState().ouvrirLeMarchand('pnj');
+    const { merchant: m, party } = banc.getState();
+    return { m: m!, prix: (id: string) => prixDeLigne(m!, id, banc.getState().scene!.entities[0], party) };
+  };
+  const co = (gold: number, silver = 0) => ({ gold, silver, brass: 0 });
+
+  it('une arme y est au moins Solide 1 et Raffinée 1, au prix imprimé ; une herbe y est à son tarif ; une flèche, telle quelle', () => {
+    const { prix } = ouvrir();
+    expect(prix('arme-simple')).toEqual(co(4));
+    expect(prix('dague')).toEqual(co(3, 4));
+    expect(prix('faxtoryll')).toEqual(co(0, 5));
+    expect(prix('soude-commune')).toEqual(co(0, 4));
+    expect(prix('aethyrolabe')).toEqual(co(350));
+    expect(prix('cape-de-lion-blanc')).toEqual(co(20));
+  });
+
+  it('la surcharge de scène remplace les qualités minimales de l’archétype', () => {
+    expect(ouvrir({ qualitesMinimales: { qualites: [{ id: 'raffine' }] } }).prix('arme-simple')).toEqual(co(2));
+  });
+
+  it('l’objet acheté porte les qualités de l’offre', () => {
+    const { m } = ouvrir();
+    const epee = m.stock.find((l) => l.id === 'arme-simple');
+    expect(epee?.qty).toBeGreaterThan(0);
+    creditBourse(banc.getState, banc.setState, 'h', co(100));
+    acheterAuPanier(banc.getState, 'arme-simple');
+    expect(banc.getState().party[0].items!.find((i) => i.trappingId === 'arme-simple')?.qualities).toEqual(expect.arrayContaining([{ id: 'solide', value: 1 }, { id: 'raffine' }]));
+  });
+
+  it('un objet Unique ou exclu n’est ni au stock ni à la commande', () => {
+    const { m } = ouvrir();
+    const uniques = trappings.filter((t) => t.horsCommerce);
+    expect(uniques.length).toBeGreaterThan(0);
+    expect(m.stock.map((l) => l.id).filter((id) => uniques.some((t) => t.id === id) || ['bave', 'bonnet-de-fou', 'delice-de-ranald'].includes(id))).toEqual([]);
+    expect(new Set(uniques.map((t) => orderBlockOf(t)))).toEqual(new Set(['hors-commerce']));
   });
 });

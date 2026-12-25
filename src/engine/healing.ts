@@ -30,7 +30,8 @@ import { getTestPolicy } from './testPolicy';
 import { t } from '../i18n';
 import { isStructure } from './structures';
 import { possesses } from './skills';
-import { traitCapability } from './traits/dispatch';
+import { traitALaCapacite, traitCapability } from './traits/dispatch';
+import { blessuresDeFeu, bornerLesBlessuresDeFeu } from './characteristics';
 import { objetDuTrapping, unitesDeLObjet } from './items';
 import { nomDe } from './nom';
 import { groupMatch, groupesDe } from './groups';
@@ -303,9 +304,16 @@ function bandageOperant(c: Combatant, cat: Catalogue): boolean {
 }
 
 /** L'acte de soin `mode` traite-t-il ce que porte `target` ? Aucun acte ne traite un porteur de `soinMagiqueSeul`, hors le
- *  remède qui agirait sur lui : `remede`, un objet à portée (`remedesPour`, noyau). VDM 13 l.548 */
+ *  remède qui agirait sur lui : `remede`, un objet à portée (`remedesPour`, noyau), ni les Blessures d'un porteur dont la guérison
+ *  est réservée (`guerisonReservee`). VDM 13 l.548 ; LDB 85 l.421 ; CRB 115 l.366 */
 export const besoinDuMode = (target: Combatant, mode: HealMode, cat: Catalogue = catalogueDuProcessus(), remede = false): boolean =>
-  (mode === 'remede' || !traitCapability(target.traits, 'soinMagiqueSeul', cat)) && porteLeMalDuMode(target, mode, cat, remede);
+  soinExclu(target, mode, cat) === null && porteLeMalDuMode(target, mode, cat, remede);
+
+/** Pourquoi le Trait de `target` l'exclut de l'acte de soin `mode`, ou `null`. VDM 13 l.548 ; LDB 85 l.421 ; CRB 115 l.366 */
+const soinExclu = (target: Combatant, mode: HealMode, cat: Catalogue): 'soinMagiqueSeul' | 'guerisonReservee' | null => {
+  if (mode !== 'remede' && traitCapability(target.traits, 'soinMagiqueSeul', cat)) return 'soinMagiqueSeul';
+  return mode === 'blessures' && guerisonReservee(target, undefined, cat) ? 'guerisonReservee' : null;
+};
 
 /** `target` porte-t-il ce que l'acte de soin `mode` traite, qu'un acte le soigne ou non ? `remede` : `besoinDuMode`. */
 function porteLeMalDuMode(target: Combatant, mode: HealMode, cat: Catalogue, remede: boolean): boolean {
@@ -326,10 +334,11 @@ function porteLeMalDuMode(target: Combatant, mode: HealMode, cat: Catalogue, rem
 
 /** Pourquoi `target` n'offre pas le mode de soin `mode`, ou `null` (le mode s'offre) : un patient qui ne porte rien que
  *  l'acte traite (`besoinDuMode`) n'a `rienATraiter`, sauf l'État que son verrou retient (`raisonVerrouDe`) et le mal que la
- *  seule magie soigne (`soinMagiqueSeul`, VDM 13 l.548).
+ *  seule magie soigne (`soinMagiqueSeul`, VDM 13 l.548) ou que son Trait réserve (`guerisonReservee`, CRB 115 l.366).
  *  Verdict du PATIENT seul — le soigneur, l'offre et la bourse relèvent de `refusDeLActeALInfirmerie` (noyau). */
 export function raisonDeModeDeSoin(target: Combatant, mode: HealMode, cat: Catalogue = catalogueDuProcessus(), remede = false): RaisonDuRefus | null {
-  if (!besoinDuMode(target, mode, cat, remede)) return porteLeMalDuMode(target, mode, cat, remede) ? { motif: 'soinMagiqueSeul' } : (retraitParSoins(mode, cat) && raisonVerrouDe(target, mode, cat)) || { motif: 'rienATraiter', acte: mode };
+  const exclu = soinExclu(target, mode, cat);
+  if (!besoinDuMode(target, mode, cat, remede)) return exclu && porteLeMalDuMode(target, mode, cat, remede) ? { motif: exclu } : (retraitParSoins(mode, cat) && raisonVerrouDe(target, mode, cat)) || { motif: 'rienATraiter', acte: mode };
   if (mode !== 'blessures' || !target.soinRencontreUtilise) return null;
   return { motif: regimeDesBlessures(cat).regime === 'crb' ? 'soinIncidentUtilise' : 'soinDejaRecu' }; // CRB 038 l.17, LDB 09 l.260
 }
@@ -405,8 +414,31 @@ export interface HealWoundsOptions {
   magique?: true;
   /** La source du lot qui soigne, portée par ses faits. */
   source?: SourceDuFait;
+  /** Par où vient le soin (`guerisonReservee`) et ce qu'il ne rend pas (`cappedHealAmount`). */
+  limites?: LimitesDuSoin;
   /** Retire les Blessures d'un `delta` négatif ; absent, `perteSansCritique`. LDB 09 l.263 ; LDB 18 l.17 */
   perdre?: NonNullable<OpsCtx['onPerteHorsCoup']>;
+}
+
+/** Par où un soin de Blessures vient au porteur : le genre de l'attaque et l'entité qui le lui rendent. */
+export type VoieDuSoin = Pick<OpsCtx, 'attackKind' | 'source'>;
+
+/** Ce qui borne un soin de Blessures : sa `voie`, et les Blessures de feu qu'il ne rend pas (`saufLeFeu`). */
+export interface LimitesDuSoin {
+  voie?: VoieDuSoin;
+  /** LDB 85 l.298 ; CRB 115 l.202 */
+  saufLeFeu?: true;
+}
+
+/** `target` ne regagne-t-il ses Blessures que par d'autres voies que `voie` (Trait `seuleGuerison`) : ni l'attaque que la
+ *  donnée nomme, ni l'un des Traits qu'elle excepte ? LDB 85 l.421 ; CRB 115 l.366 */
+export function guerisonReservee(target: Combatant, voie: VoieDuSoin | undefined, cat: Catalogue): boolean {
+  const porteur = traitALaCapacite(target.traits, 'seuleGuerison', cat);
+  const seule = porteur && entreeDe('traits', porteur.id, cat)?.capabilities?.seuleGuerison;
+  if (!seule) return false;
+  if (voie?.attackKind !== undefined && voie.attackKind === entreeDe('maneuvers', seule.maneuver.id, cat)?.kind) return false;
+  const source = voie?.source;
+  return !(source?.kind === 'trait' && seule.saufDe?.some((t) => t === source.id));
 }
 
 /** `target`, à 0 Blessure, porte-t-il un État dont la donnée bloque le soin (`bloqueLeSoinAZero`) ? Verdict de
@@ -416,12 +448,12 @@ export function soinBloqueAZero(target: Combatant, cat: Catalogue = catalogueDuP
 }
 
 /** Montant de PB effectivement rendus par un `delta` positif, plafonné par les Blessures retenues (`blessuresRetenues`) et nul sous
- *  un soin bloqué (`soinBloqueAZero`) — calcul PUR, SOURCE UNIQUE du plafond de tout soin de PB (`applyHealWounds`, #473). */
-export function cappedHealAmount(target: Combatant, delta: number, cat: Catalogue = catalogueDuProcessus()): number {
+ *  un soin bloqué (`soinBloqueAZero`) ou réservé (`guerisonReservee`) — calcul PUR, SOURCE UNIQUE du plafond de tout soin de PB (`applyHealWounds`, #473). */
+export function cappedHealAmount(target: Combatant, delta: number, cat: Catalogue = catalogueDuProcessus(), { voie, saufLeFeu }: LimitesDuSoin = {}): number {
   if (delta <= 0) return delta;
-  if (soinBloqueAZero(target, cat)) return 0;
+  if (soinBloqueAZero(target, cat) || guerisonReservee(target, voie, cat)) return 0;
   const before = target.wounds.current;
-  const cap = Math.max(before, target.wounds.max - blessuresRetenues(target, cat) - infectionsActives(target, cat));
+  const cap = Math.max(before, target.wounds.max - Math.max(blessuresRetenues(target, cat) + infectionsActives(target, cat), saufLeFeu ? blessuresDeFeu(target) : 0));
   return Math.min(cap, before + delta) - before;
 }
 
@@ -434,11 +466,14 @@ export function applyHealWounds(
   target: Combatant, delta: number, a: Applique, opts: HealWoundsOptions = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const { wake = true, vol, magique, source, perdre = perteSansCritique(cat) } = opts;
+  const { wake = true, vol, magique, source, limites, perdre = perteSansCritique(cat) } = opts;
   if (delta < 0) return -perdre(target, { blessures: -delta, lieu: 'corps', auteur: null, mitigation: 'sans' }, a);
-  const healed = cappedHealAmount(target, delta, cat);
+  const healed = cappedHealAmount(target, delta, cat, limites);
   target.wounds.current += healed;
-  if (healed > 0) bornerLeReleveDExposition(target); // MSRC 04 l.213
+  if (healed > 0) {
+    bornerLeReleveDExposition(target); // MSRC 04 l.213
+    bornerLesBlessuresDeFeu(target); // LDB 85 l.298
+  }
   // CRB 038 l.13, #253. Chaque PB rendu réduit le manque de toutes les journées en attente.
   // Une perte ultérieure ne reconstitue aucun de ces soldes.
   if (healed > 0) for (const r of target.recuperationsEnAttente ?? []) r.manque = Math.max(0, r.manque - healed);
@@ -460,15 +495,17 @@ export function applyHealWounds(
 }
 
 /** Ce que le Test de soin de l'acte `acte` fait hors du gain de Blessures : les pions retirés de l'État qu'il nomme, la plaie
- *  pansée, et la suite d'un échec, commune à tout acte. LDB 09 l.261-263, l.528 ; AA 07 l.9 ; CRB 038 l.19-27 ; CRB 042 l.57 */
+ *  pansée, et la suite d'un échec, commune à tout acte. LDB 09 l.261-263, l.528 ; AA 07 l.9 ; CRB 038 l.19-27 ; CRB 042 l.57 ; TOS 19 l.60 */
 export function resolveSoinDEtat(target: Combatant, acte: HealMode, sl: number, success: boolean, p: ParametresDeSoin, cat: Catalogue, intBonus: number, ouvrir: OuvreurDeTemps, jour: number, deMaladresse?: number, perdre?: HealWoundsOptions['perdre']): EntreeDuJournal[] {
   const log: Applique = [];
   const retrait = retraitParSoins(acte, cat);
   if (retrait) {
     const pions = stacks(target, acte, cat);
+    const retires = pions > 0 ? pionsRetiresParSoins(retrait, sl, pions, success, p, cat, intBonus) : 0;
     log.push(...(pions > 0
-      ? retirerLEtat(target, acte, pionsRetiresParSoins(retrait, sl, pions, success, p, cat, intBonus), cat)
+      ? retirerLEtat(target, acte, retires, cat)
       : [entreeDeSansObjet(nomDe(target), { op: 'removeCondition', etat: acte })]));
+    if (retires > 0 && retrait.blessures) applyHealWounds(target, -retires * retrait.blessures, log, { perdre }, cat);
   }
   if (p.bandages || success) log.push(...panserLaPlaie(target));
   if (success) return log;
@@ -501,6 +538,31 @@ export function plaieAPanser(c: Pick<Combatant, 'tookCriticalThisFight' | 'wound
   return !!c.tookCriticalThisFight && !c.woundDressed;
 }
 
+/** Ouvre le soin de Blessures de `target` : le jet de la rencontre est pris, la plaie pansée si le soin panse. */
+function ouvrirLeSoin(target: Combatant, bandages: boolean, success: boolean, cat: Catalogue): Applique {
+  // « Un patient ne peut bénéficier que d'UN JET de Guérison après chaque rencontre »
+  // (LDB 09 l.260) : le jet est consommé même raté — sans MJ, on relancerait gratuitement jusqu'au succès.
+  target.soinRencontreUtilise = true;
+  const log: Applique = [];
+  if (bandages || success) log.push(...panserLaPlaie(target));
+  // CRB 042 l.57 et 100 l.44. Le Bandage s’ajoute aux seuls PB effectifs, avant le contrôle du réveil.
+  if (bandages && regimeDesBlessures(cat).regime === 'crb') {
+    for (const etat of actesDeSoin(cat)) {
+      if (!estActeDuCorps(etat) && retraitParSoins(etat, cat)?.bandage && pionsRetirables(target, etat, false, cat) > 0) log.push(...retirerLEtat(target, etat, 1, cat));
+    }
+  }
+  return log;
+}
+
+/** Le soin de Blessures réussi, sans aucun dé : la part de `resolveWoundsHeal` qu'un succès joue. */
+export function reussirLeSoin(target: Combatant, intBonus: number, sl: number, p: ParametresDeSoin, cat: Catalogue): { log: Applique; healed: number } {
+  const log = ouvrirLeSoin(target, p.bandages, true, cat);
+  const delta = healWoundsDelta(intBonus, sl, true, p.test);
+  const healed = applyHealWounds(target, delta > 0 ? delta + (p.enPlus ?? 0) : delta, log, {}, cat);
+  if (p.test === 'guerison' && p.bandages && plaieAPanser(target)) target.woundDressed = true;
+  return { log, healed };
+}
+
 /** SOURCE UNIQUE de l'application d'un soin de Blessures (mode `blessures`) : delta BI+DR appliqué (mutation).
  *  Guérison (LDB 09 l.260) : réussie sous Bandages, la Blessure Critique de la rencontre est pansée (`plaieAPanser`).
  *  L'échec suit la règle de tout acte (`resolveSoinDEtat`).
@@ -509,24 +571,9 @@ export function resolveWoundsHeal(
   target: Combatant, intBonus: number, sl: number, success: boolean, ouvrir: OuvreurDeTemps, jour: number, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(), deMaladresse?: number,
   perdre?: HealWoundsOptions['perdre'],
 ): { log: EntreeDuJournal[]; healed: number } {
-  // « Un patient ne peut bénéficier que d'UN JET de Guérison après chaque rencontre »
-  // (LDB 09 l.260) : le jet est consommé même raté — sans MJ, on relancerait gratuitement jusqu'au succès.
-  target.soinRencontreUtilise = true;
-  const crb = regimeDesBlessures(cat).regime === 'crb';
-  const log: Applique = p.bandages || success ? panserLaPlaie(target) : [];
-  // CRB 042 l.57 et 100 l.44. Le Bandage s’ajoute aux seuls PB effectifs, avant le contrôle du réveil.
-  if (p.bandages && crb) {
-    for (const etat of actesDeSoin(cat)) {
-      if (!estActeDuCorps(etat) && retraitParSoins(etat, cat)?.bandage && pionsRetirables(target, etat, false, cat) > 0) log.push(...retirerLEtat(target, etat, 1, cat));
-    }
-  }
-  if (!success) {
-    const avant = target.wounds.current;
-    log.push(...resolveSoinDEtat(target, 'blessures', sl, false, p, cat, intBonus, ouvrir, jour, deMaladresse, perdre));
-    return { log, healed: target.wounds.current - avant };
-  }
-  const delta = healWoundsDelta(intBonus, sl, true, p.test);
-  const healed = applyHealWounds(target, delta > 0 ? delta + (p.enPlus ?? 0) : delta, log, {}, cat);
-  if (p.test === 'guerison' && p.bandages && plaieAPanser(target)) target.woundDressed = true;
-  return { log, healed };
+  if (success) return reussirLeSoin(target, intBonus, sl, p, cat);
+  const log = ouvrirLeSoin(target, p.bandages, false, cat);
+  const avant = target.wounds.current;
+  log.push(...resolveSoinDEtat(target, 'blessures', sl, false, p, cat, intBonus, ouvrir, jour, deMaladresse, perdre));
+  return { log, healed: target.wounds.current - avant };
 }

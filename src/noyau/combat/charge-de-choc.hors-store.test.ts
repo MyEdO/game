@@ -20,6 +20,7 @@ import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from '../cascade.tes
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { bus, EVT, type ChargeDeDeplacement } from '../bus';
 import type { CascadeStep } from '../pendings';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]];
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
@@ -48,11 +49,11 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     cavalier.weapons = [EPEE];
     cavalier.talents = [];
     cavalier.fate = destin;
-    const monture = spawnEnemy({ ref: 'destrier-cheval-de-guerre-lourd' }, 'monture', DEPART, undefined, cat);
+    const monture = spawnEnemy({ ref: 'destrier-cheval-de-guerre-lourd' }, 'monture', DEPART, sourceDeLaGraine, undefined, cat);
     monture.kind = 'heros';
     monture.traits = [{ id: 'taille', arg: 'grande' }, { id: 'dresse-monture' }, { id: 'dresse-guerre' }, ...(choc ? [{ id: 'dresse-cavalerie-de-choc' }] : [])];
     const pieton = (id: string, p: { x: number; y: number }, size: SizeCategory, kind: Combatant['kind'] = 'ennemi') => {
-      const c = spawnEnemy({ ref: 'humain' }, id, { x: p.x, y: p.y }, undefined, cat);
+      const c = spawnEnemy({ ref: 'humain' }, id, { x: p.x, y: p.y }, sourceDeLaGraine, undefined, cat);
       c.kind = kind;
       c.size = size;
       c.traits = [{ id: 'taille', arg: size }];

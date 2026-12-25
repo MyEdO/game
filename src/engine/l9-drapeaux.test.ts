@@ -11,6 +11,7 @@ import { findSpellById } from '../data';
 import { spellOps } from './flowCore';
 import { ciblePsy } from './psych/ciblage';
 import { contractDisease } from './disease';
+import { enJours } from './maladie.testkit';
 import { effectivePsychTraits, isFrenzyCapable, sourceCombattant, targetedTrigger } from './psychology';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
@@ -159,7 +160,7 @@ describe('Baume pour un esprit blessé — « Tous les Traits Psychologiques son
     expect(lines).toEqual([]);
   });
   it('Traits psy DÉRIVÉS (Talent, maladie) : l’effet se pose, même vide, et les masque', () => {
-    const dz = contractDisease('verole-cerebrale-a-taches-vertes', { incubation: 0, duration: 1 })!;
+    const dz = contractDisease('verole-cerebrale-a-taches-vertes', { incubation: 'instant', duration: enJours(1) })!;
     const c = mk({ talents: [{ talentId: 'haine', spec: 'peau-verte', times: 1 }], diseases: [dz] });
     const orque = sourceCombattant(mk({ id: 'orque', groups: ['peau-verte'] }));
     expect(effectivePsychTraits(c)).toContainEqual({ type: 'haine', cible: ciblePsy.groupe('peau-verte') });
@@ -193,7 +194,7 @@ describe("N'écoutez point la Sorcière — « −20 aux Tests de Langue (Magick
   it('op castWard : pose l’aura au rayon BSoc, élargie de +BSoc par +2 DR', () => {
     const priest = mk({ id: 'p', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 40 } as Combatant['characteristics'] });
     applyOps(priest, [
-      { op: 'castWard', radius: { bonusOf: 'sociabilite' }, mod: -20, perSL: { every: 2, radiusFormula: { bonusOf: 'sociabilite' } } },
+      { op: 'castWard', radius: { bonusOf: 'sociabilite' }, mod: -20, perSL: { every: 2, formule: { bonusOf: 'sociabilite' } } },
     ], { auteurId: priest.id, idNeuf: idsDeTest, caster: priest, label: 'N’écoutez point la Sorcière', defaultDurationRounds: 4, issue: issueDeMarge(4) });
     const eff = priest.activeEffects?.find((e) => e.castWard);
     expect(eff?.castWard?.radiusMeters).toBe(4 + 2 * 4); // BSoc 4 + 2 paliers (+2 DR) × BSoc
@@ -202,7 +203,7 @@ describe("N'écoutez point la Sorcière — « −20 aux Tests de Langue (Magick
   it('sans DR excédentaire : rayon de base seul', () => {
     const priest = mk({ id: 'p', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 40 } as Combatant['characteristics'] });
     applyOps(priest, [
-      { op: 'castWard', radius: { bonusOf: 'sociabilite' }, mod: -20, perSL: { every: 2, radiusFormula: { bonusOf: 'sociabilite' } } },
+      { op: 'castWard', radius: { bonusOf: 'sociabilite' }, mod: -20, perSL: { every: 2, formule: { bonusOf: 'sociabilite' } } },
     ], { auteurId: priest.id, idNeuf: idsDeTest, caster: priest, label: 'N’écoutez point la Sorcière', defaultDurationRounds: 4, issue: issueDeMarge(0) });
     expect(priest.activeEffects?.find((e) => e.castWard)?.castWard?.radiusMeters).toBe(4);
   });
@@ -219,6 +220,13 @@ describe('Putréfaction : le cuir porté perd 1 PA à une Localisation', () => {
     expect(c.items![0].usure).toEqual({ corps: 1 });
     expect(lines.map((e) => e.sorte), 'le fait est la seule voix de l’usure').toEqual(['fait']);
     expect(faitsDe(lines)).toEqual([{ genre: 'objet', cible: c.id, camp: campOf(c), objet: { armure: 'corps' }, valeur: -1, issue: 'usee' }]);
+  });
+  it('un objet nommé s’use, de toute matière, et lui seul (TOS 20 l.9)', () => {
+    const c = mk({ items: [leather(), leather({ uid: 'a2', trappingId: 'heaume-elfe-noir', subType: 'plate', locs: ['tete'] } as Partial<ItemInstance>)] });
+    const op = { op: 'damageArmour', objet: { id: 'heaume-elfe-noir' } } as const;
+    applyOps(c, [op, op], { auteurId: null, idNeuf: idsDeTest, label: 'Usure' });
+    expect(c.items!.map((i) => i.usure)).toEqual([undefined, { tete: 1 }]);
+    expect(opSansObjet(c, op, {})).toEqual({ op: 'damageArmour' });
   });
   it('sans cuir porté : l’op est sans objet, `applyOps` la tait et n’endommage rien', () => {
     const c = mk();

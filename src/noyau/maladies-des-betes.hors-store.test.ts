@@ -10,6 +10,7 @@ import { lesDesA } from './battleRng.testkit';
 import { sleepParty, buildNightCascade } from './restFlow';
 import { runCascadeImmediate } from './cascade';
 import { contractDisease, type Disease } from '../engine/disease';
+import { enJours } from '../engine/maladie.testkit';
 import { MINUTES_PER_DAY, campaignStart } from '../engine/clock';
 import type { Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
@@ -85,20 +86,25 @@ const ECHEC = 96;
 const REUSSITE = 5;
 const DUREE = 3;
 
-const maladieActive = (id: string, duree: number) => contractDisease(id, { incubation: 0, duration: duree }, CATALOGUE)!;
+const maladieActive = (id: string, duree: number) => contractDisease(id, { incubation: 'instant', duration: enJours(duree) }, CATALOGUE)!;
 
 describe('maladie d’une bête possédée, jour après jour (LDB 20 l.10-14)', () => {
   it.each([
     ['nuits de sleepParty', (b: Banc) => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' })],
     ['jours d’horloge', (b: Banc) => b.getState().avancerLeTemps(MINUTES_PER_DAY)],
-  ] as const)(`sur ${DUREE} %s, la Durée baisse d’un jour par jour dans la possession, puis la maladie guérit`, (_cas, unJour) => {
+  ] as const)(`sur ${DUREE} %s, la Durée baisse du temps écoulé dans la possession, puis la maladie guérit à son heure`, (_cas, unJour) => {
     const b = banc([heros('h1')], [bete('mule', 'h1', [maladieActive(MALADIE, DUREE)])]);
+    const t0 = b.getState().gameTime;
     const restant: (number | undefined)[] = [];
-    for (let jour = 1; jour <= DUREE; jour++) {
+    const attendu: (number | undefined)[] = [];
+    for (let jour = 1; jour <= DUREE + 1; jour++) {
       lesDesA(5, REUSSITE, () => unJour(b));
       restant.push(maladies(b, 'mule')[0]?.minutesLeft);
+      const reste = DUREE * MINUTES_PER_DAY - (b.getState().gameTime - t0);
+      attendu.push(reste > 0 ? reste : undefined);
     }
-    expect(restant).toEqual([2 * MINUTES_PER_DAY, MINUTES_PER_DAY, undefined]);
+    expect(restant).toEqual(attendu);
+    expect(restant[DUREE], 'guérie').toBeUndefined();
   });
 
   it.each([
@@ -107,10 +113,11 @@ describe('maladie d’une bête possédée, jour après jour (LDB 20 l.10-14)', 
     { cas: 'Guérison sur un animal', competences: [GUERISON], animal: true, soignee: true },
     { cas: 'Guérison sur une bête qui n’est pas un animal', competences: [GUERISON], animal: false, soignee: true },
     { cas: 'Soin aux animaux sur une bête qui n’est pas un animal', competences: [SOIN_AUX_ANIMAUX], animal: false, soignee: false },
-  ])('$cas : soignée $soignee, un jour de Durée de plus retiré par nuit (LDB 09 l.265)', ({ competences, animal, soignee }) => {
+  ])('$cas : soignée $soignee, un jour de Durée retiré de plus que la nuit écoulée si elle l’est (LDB 09 l.265)', ({ competences, animal, soignee }) => {
     const b = banc([heros('h1', competences)], [bete('mule', 'h1', [maladieActive(MALADIE, 4)], animal)]);
+    const t0 = b.getState().gameTime;
     lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
-    expect(maladies(b, 'mule')[0]?.minutesLeft).toBe((soignee ? 2 : 3) * MINUTES_PER_DAY);
+    expect(maladies(b, 'mule')[0]?.minutesLeft).toBe((soignee ? 3 : 4) * MINUTES_PER_DAY - (b.getState().gameTime - t0));
   });
 
   it('le Test quotidien de la maladie appelle la bête, et son Échec s’écrit dans la possession', () => {
@@ -138,7 +145,7 @@ const carte: WorldMap = {
 describe('maladie d’une bête contractée en route, sous les Étapes de voyage (EDOC 09 l.21)', () => {
   it('celle portée au départ se déclare en route, celle contractée en route attend l’arrivée', () => {
     const catalogue = catalogueDeTest(livre({ 'voyage-etapes': true }));
-    const incubant = (id: string) => contractDisease(id, { incubation: 1, duration: 10 }, catalogue)!;
+    const incubant = (id: string) => contractDisease(id, { incubation: enJours(1), duration: enJours(10) }, catalogue)!;
     const b = ouvrirLeBanc({ catalogue, etat: { gameTime: campaignStart(catalogue) } });
     const get = b.getState;
     get().fixerLeGroupe([heros('h1', [SOIN_AUX_ANIMAUX])]);

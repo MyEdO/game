@@ -294,7 +294,7 @@ export function poserLesCroisees(
     const avant = atelier.pieces.length;
     atelier.rattacher(p.emprise, p.cote, 'remplacement');
     atelier.base(...base);
-    menuiserie.windowAt(0, c[1], 0, w, h, PEINTURE, Math.floor(base[0] + base[1] + c[1]), false, maisons.get(p.emprise)?.fenetres);
+    menuiserie.windowAt(0, c[1], 0, w, h, PEINTURE, Math.floor(base[0] + base[1] + c[1]), undefined, maisons.get(p.emprise)?.fenetres);
     const croisee = atelier.pieces.slice(avant);
 
     // § 3.4 règle 5 : ce qui compte, hors la face peinte et le mur qui la porte (de l'emprise, ce qui passe devant son

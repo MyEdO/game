@@ -137,7 +137,7 @@ import type { IdDeHeros, IdDeRangee } from './designations';
 import { catalogEntryOf } from '../engine/articles';
 import {
   BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, betesDuRayon, refusDeJugerLeDressage, ficheDeLArticle, contexteDAchat, coutDeReparation, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer,
-  articlesAuRabaisDIntermede, lignesDAchat, optionsDeTroc, titulairesDuRabaisDIntermede, refusDeMarchandage, refusDuPayeur, refusDeRecherche, refusDeRefusDuMarche, refusDuBienDeTroc, sellRefusal, type MerchantState, type ModeDeMarche,
+  articlesAuRabaisDIntermede, lignesDAchat, optionsDeTroc, titulairesDuRabaisDIntermede, refusDeMarchandage, refusDuPayeur, refusDeRecherche, refusDeRefusDuMarche, receveursDesAchats, refusDuBienDeTroc, sellRefusal, type MerchantState, type ModeDeMarche,
 } from './merchantFlow';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
@@ -156,9 +156,10 @@ import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { litLaBenediction } from '../engine/croissances';
 import { creaturesDeLaRecolte, refusDeDepecer } from './combatEffects';
 import { FORMULES_DES_MARCHES, devisDeLAchat, type FenetreDuMarche } from './cargaison';
-import { bulkCarriers } from './carriers';
+import { bulkCarriers, vueDuMarche } from './carriers';
 import { carrierFreeEnc, findCargoById, type CargoLot } from '../engine/cargo';
-import { gestesAupresDesCompagnies, type GesteAupresDUneCompagnie } from './compagnieRejointe';
+import { affichesLues, gestesAupresDesCompagnies, peutSOffrir, type GesteAupresDUneCompagnie } from './compagnieRejointe';
+import { afficheDuDepart, bornesDeLEpargne, candidatsDuDepart, epargneDuGroupe, postesARecruter, preparatifsAAcheter, TOUT } from './preparerLeDepart';
 import { entreesDuLieu, refusDEntrerAuPoint, refusDeJouerLaCompagnie } from './lieuFlow';
 import { valeurDeLaReserve } from '../engine/talentEffects';
 import { gestesOfferts } from './creation/vueDeLaCreation';
@@ -565,13 +566,13 @@ const choixDuMarche = (fenetre: FenetreDuMarche) => {
   const ouvert = (s: Jeu): boolean => garanti(fenetreDuRegistre(fenetre), fenetre, 'fenêtre de marché').ouverte(s);
   const brouillon = (s: Jeu) => (ouvert(s) ? formule().brouillon(s) : undefined);
   const lots = (s: Jeu, refus: (porteur: string, lot: CargoLot) => RaisonDuRefus | null, cat: Catalogue): ValeurDuReglage[] => (ouvert(s)
-    ? bulkCarriers(s, cat).flatMap((c) => c.cargo.map((l) => ouverte(l.uid, t('valeur.lot', { lot: findCargoById(l.cargoId, cat)?.label ?? l.cargoId, enc: l.enc, porteur: c.label }), refus(c.id, l))))
+    ? bulkCarriers(vueDuMarche(s), cat).flatMap((c) => c.cargo.map((l) => ouverte(l.uid, t('valeur.lot', { lot: findCargoById(l.cargoId, cat)?.label ?? l.cargoId, enc: l.enc, porteur: c.label }), refus(c.id, l))))
     : []);
   return {
     offre: reglage(fenetre, 'offre', (s) => (ouvert(s) ? formule().offres(s).map((o) => ouverte(o.id, o.label)) : []), (s) => brouillon(s)?.offre ?? null),
     porteur: reglage(fenetre, 'porteur', (s, _pid, cat) => {
       const achat = brouillon(s);
-      return achat ? bulkCarriers(s, cat).map((c) => ouverte(c.id, t('valeur.porteur', { nom: c.label, libre: carrierFreeEnc(c), capacite: c.capacity }), formule().refusDuPorteur(s, c.id))) : [];
+      return achat ? bulkCarriers(vueDuMarche(s), cat).map((c) => ouverte(c.id, t('valeur.porteur', { nom: c.label, libre: carrierFreeEnc(c), capacite: c.capacity }), formule().refusDuPorteur(s, c.id))) : [];
     }, (s) => brouillon(s)?.porteur ?? null),
     // De 1 à la borne du devis.
     encombrement: (s: Jeu, _pid: IdDeRangee | undefined, cat: Catalogue): Reglage => {
@@ -676,7 +677,7 @@ export const OUVERTS_DU_CHOIX = {
     releverLePrix: objetsALEchoppe('releverLePrix', (it, m) => baissesDe(m, it) > 0),
     repartition: nommeSaValeur('valeur.repartition.achat', reglage('marchand', 'repartition', (s, pid, cat) => {
       const m = s.merchant;
-      if (!m || (pid !== undefined && !contexteDAchat(s, m, cat).party.some((h) => h.id === pid))) return [];
+      if (!m || (pid !== undefined && !receveursDesAchats(s, m, cat).some((h) => h.id === pid))) return [];
       return (m.pendingDistribution ?? []).map((d) => {
         const objet = libelleDeLaRepartition(d, cat), porteur = membreParId(s, d.heroId);
         return ouverte(d.uid, porteur ? t('valeur.repartition.pour', { objet, heros: nomDuMembre(s, porteur) }) : objet);
@@ -964,10 +965,32 @@ export const OUVERTS_DU_CHOIX = {
   // MDG 15 l.319-399, MSRC 13 l.129-160
   port: choixDuMarche('port'),
   marcheDeTerre: choixDuMarche('marcheDeTerre'),
+  preparatifs: {
+    acheter: reglage('preparatifs', 'acheter', (s, _pid, cat) => {
+      const achetables = preparatifsAAcheter({ ...s, catalogue: cat });
+      return achetables.length ? [...achetables.map((p) => ouverte(p.id, p.objets[0])), ouverte(TOUT, garanti(libelleDuLitteral(TOUT), TOUT, 'libellé du tout'))] : [];
+    }),
+    poste: reglage('preparatifs', 'poste', (s, _pid, cat) => [
+      ouverte(null, garanti(libelleDuLitteral(null), 'aucun', 'libellé d’aucun')), ...postesARecruter({ ...s, catalogue: cat }).map((p) => ouverte(p.id, p.nom)),
+    ], (s) => s.preparation?.poste ?? null),
+    engager: reglage('preparatifs', 'engager', (s, _pid, cat) => candidatsDuDepart({ ...s, catalogue: cat }).map((c) => ouverte(c.id, c.heros.label, c.refus))),
+    paie: reglage('preparatifs', 'paie', (s, _pid, cat) => {
+      const affiche = afficheDuDepart({ ...s, catalogue: cat });
+      return affiche && !affiche.posee ? affiche.offres.map((g) => ouverte(g, formatMoney(fromBrass(g)))) : [];
+    }, (s, _pid, cat) => afficheDuDepart({ ...s, catalogue: cat })?.gages ?? null),
+    epingler: reglage('preparatifs', 'epingler', ouiNon((s) => s.preparation?.poste !== undefined), (s, _pid, cat) => afficheDuDepart({ ...s, catalogue: cat })?.posee ?? null),
+    epargne: (s): Reglage => ({
+      geste: { verbe: VERBE_DE_CHOIX, fenetre: 'preparatifs', axe: 'epargne' },
+      libelle: libelleDuChoix('preparatifs', 'epargne'), courant: epargneDuGroupe(s), valeurs: null, bornes: bornesDeLEpargne(s), note: null,
+    }),
+  },
   ecranDuLieu: {
     entrer: reglage('ecranDuLieu', 'entrer', (s) => entreesDuLieu(s).map((p) => ouverte(p.id, p.label, refusDEntrerAuPoint(s, p)))),
     jouer: reglage('ecranDuLieu', 'jouer', (s) => s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && !c.cachee).map((c) => ouverte(c.id, c.label, refusDeJouerLaCompagnie(s, c.id)))),
     rejoindre: aupresDUneCompagnie('rejoindre'),
+    engager: reglage('ecranDuLieu', 'engager', (s, _pid, cat) => affichesLues({ ...s, catalogue: cat }).map(({ id, compagnie, refus }) => ouverte(id, compagnieParId(s, compagnie)?.label ?? compagnie, refus))),
+    refuser: reglage('ecranDuLieu', 'refuser', (s, _pid, cat) => affichesLues({ ...s, catalogue: cat }).flatMap(({ id, compagnie, propose }) => (propose === s.compagnieDuGroupe ? [ouverte(id, compagnieParId(s, compagnie)?.label ?? compagnie)] : []))),
+    offrir: reglage('ecranDuLieu', 'offrir', (s, pid, cat) => ouiNon((x) => peutSOffrir({ ...x, catalogue: cat }))(s, pid, cat), (s) => compagnieParId(s, s.compagnieDuGroupe)?.disponible === true),
     quitter: aupresDUneCompagnie('quitter'),
   },
   // Les gestes offerts du brouillon en cours, chacun fermé par sa raison (#6048).
@@ -1013,17 +1036,17 @@ export const reglageDuChoixDeFenetre = (
 const ouvreUneValeur = (r: Reglage): boolean => !!r.bornes || !!r.valeurs?.length;
 
 /** Le réglage de la rangée (`pid`) du choix de rangée `axe` de la fenêtre `fenetre` : chaque héros du groupe auquel il
- *  ouvre une valeur. */
+ *  ouvre une valeur, posé d'avance quand il est seul. */
 const reglageDeLaRangee = (s: Jeu, fenetre: FenetreAChoix, axe: AxeDuChoix, cat: Catalogue): Reglage => {
   const marchandDeLaRepartition = fenetre === 'marchand' && axe === 'repartition' && s.merchant;
-  const heros = marchandDeLaRepartition ? contexteDAchat(s, marchandDeLaRepartition, cat).party : s.party;
+  const heros = marchandDeLaRepartition ? receveursDesAchats(s, marchandDeLaRepartition, cat) : s.party;
+  const ouverts = heros.filter((h) => ouvreUneValeur(reglageDuChoixDeFenetre(s, fenetre, axe, h.id, cat)));
   return {
     geste: { verbe: VERBE_DE_CHOIX, fenetre, axe },
     parametre: PARAMETRE_DE_RANGEE,
     libelle: libelleDuParametre(VERBE_DE_CHOIX, PARAMETRE_DE_RANGEE),
-    courant: null,
-    valeurs: heros.filter((h) => ouvreUneValeur(reglageDuChoixDeFenetre(s, fenetre, axe, h.id, cat)))
-      .map((h) => ouverte(h.id, marchandDeLaRepartition ? nomDuMembre(s, h) : nomDuPorteur(s, h.id))),
+    courant: ouverts.length === 1 ? ouverts[0].id : null,
+    valeurs: ouverts.map((h) => ouverte(h.id, marchandDeLaRepartition ? nomDuMembre(s, h) : nomDuPorteur(s, h.id))),
     bornes: null,
     note: null,
   };

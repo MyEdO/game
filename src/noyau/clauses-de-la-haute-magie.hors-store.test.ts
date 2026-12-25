@@ -59,8 +59,7 @@ const BANNIT = sortEnCombat('bannit', perdre({ jours: 1001 }), TUE);
 const VISE = sortEnCombat('vise', feuilleDOps('target', { op: 'narrative', text: 'vise' }), { duration: { kind: 'instant' }, target: { kind: 'count', n: 1, corps: true } });
 
 const PANIQUE = sortEnCombat('panique', feuilleDOps('target', { op: 'sansVoix' }, declencher({},
-  effet('onTurnStart', feuilleDOps('target', { op: 'push', meters: 4, direction: 'E' }, { op: 'loseTurn' })),
-  effet('onHeurt', feuilleDOps('caster', { op: 'grantFreeAttack', weapon: 'held', when: 'immediate' })))), LONGS);
+  effet('onTurnStart', feuilleDOps('target', { op: 'push', meters: 4, direction: 'E', impact: { degats: 'distance', attaque: true } }, { op: 'loseTurn' })))), LONGS);
 
 const SORTS = [CHUTE, SOUFFLE, MIRAGE, MIRAGE_LONG, BRULE, POUDROIE, BANNIT, VISE, PANIQUE];
 const ouvrir = (cible: SurchargeDeCombattant = {}, autres: Combatant[] = []) => ouvrirLeCombatDeSorts(SORTS, cible, autres);

@@ -18,7 +18,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combatFlow';
 import { tenuParUnHumain } from './sieges';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, naitreDOffice } from './cascade.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
@@ -60,6 +60,7 @@ function startFight(seed: number, opts: { pa?: ArmourPoints; gmSeat?: number } =
   const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed });
   banc.setState({ party: [hero] });
   banc.getState().lancerLaScene(structuredClone(testScene()));
+  naitreDOffice(banc.getState);
   banc.getState().lancerLeCombat('enc-mutants');
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();

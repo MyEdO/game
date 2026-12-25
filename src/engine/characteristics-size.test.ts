@@ -90,6 +90,9 @@ describe('effectiveMaxWounds — formule du profil courant + écart du livre (LD
     expect(c.wounds.max).toBe(60);
     expect(effectiveMaxWounds({ ...c, activeEffects: BUFF_E }, CAT)).toBe(70);
   });
+  it('une Nuée au B imprimé garde un maximum entier (#7800)', () => {
+    expect([7, 8, 13, 29].map((b) => effectiveMaxWounds(ne({ traits: [{ id: 'nuee' }] }, b), CAT))).toEqual([7, 8, 13, 29]);
+  });
 });
 
 describe('effectiveMaxWounds — Fabriqué : le maximum suit le Bonus de Force, pas de Force Mentale', () => {

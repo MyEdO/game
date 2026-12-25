@@ -55,7 +55,7 @@ const AURA = sortEnCombat('aura-a-distance', feuilleDOps('target', car('force', 
 const PANIQUE = sortEnCombat('panique', feuilleDOps('target', { op: 'effetsDeclenches', sansEcheance: true, effects: [{ trigger: 'onTurnStart', on: 'soi', flow: enSequence(
   feuilleDOps('target', { op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 5, ops: [{ op: 'effetDurable', effet: 'pris-de-panique', durationRounds: 1 }] }, { min: 6, max: 10, ops: [car('agilite', 10)] }] }),
   { kind: 'si', condition: { kind: 'effetDurable', id: 'pris-de-panique' }, alors: feuilleDOps('target', car('initiative', 10)) }) }] }), { duration: { kind: 'instant' } });
-const FAILLE = sortEnCombat('faille', feuilleDOps('caster', { op: 'zone', shape: 'disc', radiusMeters: 4, perRound: [{ op: 'phenomene', pose: { id: 'faille-du-warp', dr: 3 }, durationRounds: 1 }] }), { target: { kind: 'self' }, range: { kind: 'self' } });
+const FAILLE = sortEnCombat('faille', feuilleDOps('caster', { op: 'zone', shape: 'disc', radiusMeters: 4, perRound: feuilleDOps('target', { op: 'phenomene', pose: { id: 'faille-du-warp', dr: 3 }, durationRounds: 1 }) }), { target: { kind: 'self' }, range: { kind: 'self' } });
 const PROTECTIONS = ['une', 'deux'].map((n, i) => sortEnCombat(`protection-${n}`, feuilleDOps('target', car('endurance', 10 * (i + 1))), { protection: true }));
 const INOFFENSIF = sortEnCombat('inoffensif', feuilleDOps('target', car('force', 1)));
 const SORTS = [FORMES, SOUS_TEST, COMMUN, MALEFICE, FAVEUR, SUSPEND, SUSPEND_LE_MAUDIT, ESSAI, RELEVE, BRAISE, DEMONTE, DETRUIT, TRAIT, AURA, PANIQUE, FAILLE, ...PROTECTIONS];
@@ -178,8 +178,12 @@ describe('Effets de la Haute Magie', () => {
 
   it('détruit l’objet magique que choisit le lanceur (HEPG 42 l.35)', () => {
     const { banc, acteur } = combat({ items: [objet('dague-voleuse-de-chance'), objet('trident-de-triton'), objet('ration')] });
-    let offertes: string[] = [];
-    incanterEnCombat(banc, DETRUIT, { choisir: (e) => { offertes = (e.options ?? []).map((o) => o.key); return 'trident-de-triton'; } });
+    const portes = new Map(acteur('cible').items!.map((i) => [i.uid, i.trappingId]));
+    let offertes: (string | undefined)[] = [];
+    incanterEnCombat(banc, DETRUIT, { choisir: (e) => {
+      offertes = (e.options ?? []).map((o) => portes.get(o.key));
+      return e.options?.find((o) => portes.get(o.key) === 'trident-de-triton')?.key;
+    } });
     expect(offertes).toEqual(['dague-voleuse-de-chance', 'trident-de-triton']);
     expect(acteur('cible').items?.map((i) => i.trappingId)).toEqual(['dague-voleuse-de-chance', 'ration']);
   });

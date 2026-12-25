@@ -4,11 +4,13 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { DESIGNATIONS } from './designations';
 import { cleEntree } from './dispositionConsole';
 import { emplacementsRapides, garnituresDe } from './emplacementsRapides';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
+import { sourceDeLaGraine } from './rollSeam';
 
 const DEFENSIVE = cleEntree({ actionId: 'defensive', cle: 'defensive' });
 const FLECHETTE = cleEntree({ actionId: 'incantation', cle: 'sort-flechette' });
@@ -21,7 +23,7 @@ const rangs = () => porteur().barre?.rangs ?? {};
 beforeEach(() => {
   banc = ouvrirLeBanc();
   const h = combattantDeTest({ id: 'h', label: 'h', kind: 'heros', pos: { x: 1, y: 1 }, spells: ['flechette'] });
-  const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 6, y: 6 });
+  const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 6, y: 6 }, sourceDeLaGraine);
   const order = [h.id, e.id];
   const battle: BattleState = {
     combatants: [h, e], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
@@ -59,5 +61,36 @@ describe('garnir un emplacement rapide', () => {
     garnirLEmplacement('e', 0, null);
     expect(banc.getState().refus?.raison).toMatchObject({ motif: 'horsDuTour' });
     expect(porteur('e').barre).toBeUndefined();
+  });
+});
+
+describe('garnir un emplacement rapide hors combat (#7779)', () => {
+  beforeEach(() => banc.setState({ mode: 'exploration', battle: null }));
+  const hero = () => banc.getState().party[0];
+
+  it('montre la barre du combat à venir, offre ce que le héros possède et les actions de tous', () => {
+    expect(emplacementsRapides(banc.getState(), hero()).map((r) => r && [cleEntree(r.entree), r.refus, r.geste])).toEqual([[FLECHETTE, null, null], null, null, null, null, null]);
+    const offertes = garnituresDe(banc.getState(), hero());
+    expect(offertes.map((g) => g.id)).toEqual(expect.arrayContaining([FLECHETTE, DEFENSIVE]));
+    expect(offertes.filter((g) => g.refus !== null || g.def.candidates && g.def.id !== 'incantation')).toEqual([]);
+  });
+
+  it('désigne à tout hôte les garnitures du groupe, chacune une fois', () => {
+    banc.setState({ party: [hero(), { ...hero(), id: 'h2', spells: ['flechette', 'choc'] }] });
+    const ids = DESIGNATIONS.IdDeGarniture.lire(banc.getState());
+    expect(ids).toEqual(expect.arrayContaining([FLECHETTE, DEFENSIVE, cleEntree({ actionId: 'incantation', cle: 'sort-choc' })]));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('range, échange et vide ; la case vidée le reste au combat ; le sort oublié se dit perdu', () => {
+    const { garnirLEmplacement } = banc.getState();
+    garnirLEmplacement('h', 2, FLECHETTE);
+    garnirLEmplacement('h', 5, DEFENSIVE);
+    garnirLEmplacement('h', 0, null);
+    expect(hero().barre!.rangs).toEqual({ 0: null, 2: { actionId: 'incantation', cle: 'sort-flechette' }, 5: { actionId: 'defensive', cle: 'defensive' } });
+    expect(banc.getState().refus).toBeNull();
+    expect(emplacementsRapides(banc.getState(), { ...hero(), spells: [] })[2]?.refus).toEqual({ motif: 'plusEnMain' });
+    garnirLEmplacement('h', 1, FOCALISER);
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'offreAbsente', action: null });
   });
 });

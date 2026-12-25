@@ -3,6 +3,8 @@ import { nommerChamps, metaDesChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { plageSchema } from '../grammaire/valeurs';
+import { listeSansCle } from '../grammaire/liste-sans-cle';
+import { effetsSurLesPorteursSchema } from '../grammaire/porteursDUnTrait';
 
 export const file = 'vents-tourbillonnants.json';
 export const famille = 'config';
@@ -13,11 +15,14 @@ export const rangee = nommerChamps(z.strictObject({
   id: z.string(),
   mod: z.number(),
   label: z.string(),
+  /** SWC 06 l.69-79 */
+  effets: listeSansCle(z.array(effetsSurLesPorteursSchema)).optional(),
 }), {
   ...metaDesChamps(plageSchema, { exigees: true }),
   id: { label: 'Identifiant' },
   mod: { label: 'Modificateur' },
   label: { label: 'Libellé' },
+  effets: { label: 'Effets sur les porteurs d’un Trait', hint: 'Joués à chaque tirage, à la place de ceux du tirage précédent' },
 });
 
 const doc = document(

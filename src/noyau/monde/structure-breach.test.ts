@@ -63,9 +63,17 @@ describe('brèche de structure sur arête de mur', () => {
     expect(bfsReaches(scene)).toBe(true); // BFS rouvert
   });
 
-  it('setStructureDown est un no-op sur une arête sans structure', () => {
-    const scene = sceneWithEdge({ x: 0, y: 0, side: 'E' }); // mur plein
-    expect(setStructureDown(scene, 0, 0, 'E', 0, true)).toBe(scene); // même réf
+  it.each([['mur nu', {}], ['porte nue', { door: true, closed: true }]])('%s abattu : la même brèche, sans fiche de Structure', (_nom, champs) => {
+    const debout = sceneWithEdge({ x: 0, y: 0, side: 'E', ...champs });
+    expect([wallBetween(debout, 0, 0, 1, 0), sees(debout), bfsReaches(debout)]).toEqual([true, false, false]);
+    const abattu = setStructureDown(debout, 0, 0, 'E', 0, true);
+    expect([wallBetween(abattu, 0, 0, 1, 0), sees(abattu), bfsReaches(abattu)]).toEqual([false, true, true]);
+    expect(abattu.walls).toBe(debout.walls);
+  });
+
+  it('setStructureDown est un no-op sans arête', () => {
+    const scene = sceneWithEdge({ x: 0, y: 0, side: 'E' });
+    expect(setStructureDown(scene, 1, 0, 'E', 0, true)).toBe(scene); // même réf
   });
 
   it('porte pure : bloque le BFS fermée et le rouvre à son ouverture runtime', () => {

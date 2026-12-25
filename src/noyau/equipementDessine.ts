@@ -30,6 +30,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { enrolledEntityIds, type Scene, type SceneEntity } from './monde/scene';
 import { emblemeDuPorteur, type EmblemeResolu } from './apparence/gardeRobe';
+import { sourceDeLaGraine } from './rollSeam';
 
 /** Clés d'objet lues par le dessin (#2097) : `FormeDArme` en dérive. */
 const CLES_ARME = ['attackKind', 'hands', 'natural', 'teinte', 'subType', 'type'] as const;
@@ -121,7 +122,7 @@ export const equipementDAuteurDe = (ent: Pick<SceneEntity, 'id' | 'appearance' |
 function traitsDeLEntite(ref: string | undefined, opts: EquipementDAuteur, cat: Catalogue): TraitInstance[] {
   const rec = opts.traits ? undefined : entreeDe('creatures', ref, cat);
   const poses = opts.traits ?? rec?.traits ?? [];
-  return traitsDeLIndividu(poses, porteurDuProfil(opts.porteur ?? ref ?? '', (opts.traits ? opts.char : rec?.char) ?? {}, cat));
+  return traitsDeLIndividu(poses, porteurDuProfil(opts.porteur ?? ref ?? '', (opts.traits ? opts.char : rec?.char) ?? {}, cat), sourceDeLaGraine, {}, cat);
 }
 
 /** Armes du porteur d’auteur : celles de son inventaire, puis celles des traits explicites ou d’une entité enrôlée qui

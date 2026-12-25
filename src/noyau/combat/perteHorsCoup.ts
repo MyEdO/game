@@ -6,7 +6,6 @@
  */
 import type { OpsCtx } from '../../engine/ops';
 import { dispellableSpellsOn, dissipateSpell, dissiperLesPrieres, isFromSpell, type DispellableSpell } from '../../engine/dispel';
-import { nomDe } from '../../engine/nom';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../lib/garanti';
@@ -26,11 +25,11 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
       ? porterUneTouche(get, set, cible, perte, perte.touche, sortie)
       : perdreDesBlessures(get, set, cible, perte, sortie, instantaneAvantLeCoup(cible)))),
     onBlessureCritique: (cible, blessure, sortie, sort) => subirUneBlessureCritique(get, set, cible, blessure, sortie, sort),
-    onDissiper: (cible, { sorts, prieres, focalisation, domaines, chaos, essai }, sortie, auteur) => {
+    onDissiper: (cible, { sorts, prieres, domaines, chaos, essai }, sortie, auteur) => {
       const cat = get().catalogue;
       const duDomaine = (s: DispellableSpell): boolean => (!domaines && !chaos) || (!!chaos && entreeDe('spells', s.spellId, cat)?.family === 'chaos')
         || !!cible.activeEffects?.some((e) => isFromSpell(e, s.spellId, s.casterId) && domaines?.some((d) => d === e.spell?.domaine));
-      const vises = sorts ? dispellableSpellsOn([cible]).filter((s) => {
+      const vises = sorts ? dispellableSpellsOn([cible], [], () => undefined, cat).filter((s) => {
         const { spellId } = s;
         if (!duDomaine(s)) return false;
         if (sorts === 'tous') return true;
@@ -49,11 +48,6 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
         ...(prieres ? dissiperLesPrieres(cible, sortie, cat) : []),
       ];
       for (const { porteur, echus } of retraits) sortie.push(...jouerLesFinsDEffet(get, set, porteur, echus));
-      if (focalisation && cible.focus) {
-        const { spell, dr } = cible.focus;
-        cible.focus = undefined;
-        sortie.push({ sorte: 'focalisation', lanceur: nomDe(cible), sort: { id: spell }, issue: { id: 'perdue', dr } });
-      }
     },
     onTestImpose: (cible, epreuve, source) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, auteurId: null, source }),
     onPieceMenacee: (cible, fait) => ouvrirLUsure(get, set, cible, fait),

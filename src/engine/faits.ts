@@ -265,7 +265,7 @@ export interface FaitDAmelioration extends FaitSurUneCible {
 }
 
 /** Ce que la cible désigne, sans rien acquérir : l'option d'un emplacement de carrière au choix, le Sort qu'un composant à
- *  lier sert, la personne envers qui un effet est tenu, ou le nom que prend un navire. LDB 09 l.34-44 ; CRB 045 l.25 ; LDB 46 l.113 ; VDM 10 l.327 */
+ *  lier sert, le Domaine d'un objet de sorcier, la personne envers qui un effet est tenu, ou le nom que prend un navire. LDB 09 l.34-44 ; CRB 045 l.25 ; LDB 46 l.113 ; VDM 12 l.23 ; VDM 10 l.327 */
 export interface FaitDeDesignation extends FaitSurUneCible {
   genre: 'designation';
   valeur: 0;
@@ -273,6 +273,7 @@ export interface FaitDeDesignation extends FaitSurUneCible {
     | { quoi: 'creneau'; competence: RefDesignee }
     | { quoi: 'creneau'; talent: RefDesignee }
     | { quoi: 'composant'; objet: ObjetTenu; sort: { id: string } }
+    | { quoi: 'domaine'; objet: ObjetTenu; domaine: { id: string } }
     | { quoi: 'personne'; personne: Designe }
     | { quoi: 'nom'; nom: PlayerText };
 }
@@ -285,7 +286,7 @@ export type Acquis =
   | { quoi: 'caracteristique'; caracteristique: { id: CharKey } }
   | { quoi: 'competence'; competence: RefDesignee }
   | { quoi: 'talent'; talent: RefDesignee; sortsMineurs?: number }
-  | { quoi: 'talentQuitte'; talent: RefDesignee }
+  | { quoi: 'talentQuitte'; talent: RefDesignee; sortsPerdus?: number }
   | { quoi: 'sort'; sort: RefDesignee; remise?: number; inclus?: true }
   | { quoi: 'main' }
   | { quoi: 'maitrise'; objet: ObjetTenu }
@@ -410,7 +411,7 @@ export type FaitDObjet = FaitSurUneCible & { genre: 'objet' } & (
   | { objet: ObjetTenu; issue: IssueDObjet; valeur: -1 | 0 }
   /** La pièce d'uid `objet.uid` qu'un dé menace d'un PA perdu à `lieu`. ADE3 27 l.21 */
   | { objet: ObjetTenu & { uid: string }; lieu: HitLocation; issue: 'menacee'; valeur: 0 }
-  /** L'objet remis en état chez un artisan ; `pa`, les PA que sa cible lui a rendus elle-même. ADE3 24 l.11-24 */
+  /** L'objet remis en état chez un artisan ; `pa`, les points que sa cible lui a rendus elle-même. ADE3 24 l.11-24 ; CRB 031 l.17 */
   | { objet: ObjetTenu; issue: 'reparee'; valeur: 1; pa?: number }
   /** L'armure ajustée à la cible chez un artisan ; `pa`, les PA d'ouvrage que la cible a faits elle-même, `reste`, ceux qui
    *  restent à faire, et `pour`, le compagnon à qui elle l'ajuste. ADE3 22 l.27 */
@@ -640,7 +641,7 @@ export function gainsSommes(faits: readonly FaitApplique[]): (FaitDePossession |
 }
 
 /** Le fait d'objet `issue` sur la pièce d'armure à la Localisation `objet.armure` de `cible`, ou sur son objet tenu
- *  `objet`, à qui elle a rendu `pa` PA ; une pièce d'armure ne se lâche pas. */
+ *  `objet`, à qui elle a rendu `pa` points ; une pièce d'armure ne se lâche pas. */
 export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: { armure: HitLocation }, issue: 'usee' | 'brisee' | 'epargnee'): FaitDObjet;
 export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: IssueDObjet): FaitDObjet;
 export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: 'reparee', pa?: number): FaitDObjet;

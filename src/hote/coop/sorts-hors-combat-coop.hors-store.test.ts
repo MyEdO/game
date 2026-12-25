@@ -19,6 +19,7 @@ import { testScene } from '../../scenes/test-fixture';
 import { herosDeScenario } from '../../scenes/test-scenarios/_heros';
 import type { Combatant } from '../../engine/types';
 import { etapeDuGenre } from '../../noyau/cargaison.testkit';
+import { naitreDOffice } from '../../noyau/cascade.testkit';
 
 const NET = (mode: 'hote' | 'invite', mySeat: number): NetState => ({
   ...initialNet(), mode, mySeat, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
@@ -53,6 +54,7 @@ interface Table {
 function table(): Table {
   const banc = ouvrirLeBanc({ desFixes: true, etat: { party: [porteurDuMalefice('H'), sorcier('L')], net: NET('hote', 0), screen: 'campaign' } });
   banc.getState().lancerLaScene(testScene());
+  naitreDOffice(banc.getState);
   const issues: IssueDIntention[] = [];
   const recus: Record<string, unknown>[] = [];
   const host = new HostSession({

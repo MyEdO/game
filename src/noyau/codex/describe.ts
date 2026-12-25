@@ -9,11 +9,11 @@
 import type { CodexRow, CodexSection } from './registry';
 import { opRows } from './opRows';
 import type { GameOp } from '../../engine/ops';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import type { OptionDuLancement } from '../../engine/optionsDuLancement';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import {
-  branchesDuChoix,
   walkFlow,
   type TriggeredEffect,
   flowFromEffects,
@@ -27,15 +27,18 @@ import { statName } from '../../engine/statEntry';
 import { enteteDEffetDeclenche } from './triggerLabels';
 import { t } from '../../i18n';
 import {
-  adversairesAuChoixDits,
+  humanizeFlow,
   humanizeFlowSentence,
   humanizeOp,
   humanizeCondition,
   dureeDeLaFeuille,
+  optionsDites,
+  repartitionDite,
+  formuleSignee,
+  humanizeFormula,
   libelleDuCout,
-  flowMuet,
   precisionsDuJet,
-  humanizeFlow,
+  adversairesAuChoixDits,
 } from './humanize';
 
 /** Octrois de carrière (`grantCareerSkill`/`grantCareerTalent`) — affichés à part (cross-réf cliquable),
@@ -75,13 +78,14 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
       return t(f.test.interlocuteur ? 'codex.tech.jetDeLInterlocuteur' : f.test.chacun ? `codex.tech.jetChacun.${f.test.chacun}` as const : 'codex.tech.jet', { oppose, sujet, ok: flowSummary(f.reussite, etats, cat), ko: flowSummary(f.echec, etats, cat) });
     }
     case 'choix': {
-      return t('codex.tech.choix', {
-        cout: f.cout ? t('codex.tech.choix.cout', { cout: libelleDuCout(f.cout, 'cout', cat) }) : '',
-        invite: f.invite,
-        oui: flowSummary(f.oui, etats, cat),
-        non: flowMuet(f.non) ? '' : t('codex.tech.choix.non', { non: flowSummary(f.non!, etats, cat) }),
-      });
+      return t('codex.tech.choix', { invite: f.invite, options: optionsDites(f.options).map((o) => {
+        return t('codex.tech.choix.option', {
+          label: o.label, cout: o.cout ? t('codex.tech.choix.cout', { cout: libelleDuCout(o.cout, 'cout', cat) }) : '',
+          effet: o.flow ? flowSummary(o.flow, etats, cat) : t('codex.flow.rien'),
+        });
+      }).join(' / ') });
     }
+    case 'repartition': return t('codex.tech.repartition', { ...repartitionDite(f, etats, cat), effet: f.effets ? flowSummary(f.effets, etats, cat) : t('codex.flow.repartition.effetsDuSort') });
     case 'pourChaque': {
       const faire = flowSummary(f.faire, etats, cat);
       return typeof f.qui === 'object' ? t('codex.tech.pourChaque.auChoix', { qui: adversairesAuChoixDits(f.qui.auChoix, cat), faire }) : t(f.aPortee ? 'codex.tech.pourChaque.aPortee' : 'codex.tech.pourChaque', { faire });
@@ -147,16 +151,12 @@ function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): Cod
       return rows;
     }
     case 'choix': {
-      if (f.alternative) return branchesDuChoix(f).flatMap((b, i) => [{ t: 'sub', label: t('codex.describe.option', { n: i + 1 }) }, ...flowOpRows(b.flow, etats, cat)] as CodexRow[]);
-      const rows: CodexRow[] = [];
-      const yes = flowOpRows(f.oui, etats, cat);
-      if (yes.length) rows.push({ t: 'sub', label: t('codex.describe.oui') }, ...yes);
-      if (f.non) {
-        const no = flowOpRows(f.non, etats, cat);
-        if (no.length) rows.push({ t: 'sub', label: t('codex.describe.non') }, ...no);
-      }
-      return rows;
+      return optionsDites(f.options).flatMap((o) => {
+        const rows = o.flow ? flowOpRows(o.flow, etats, cat) : [];
+        return rows.length ? [{ t: 'sub', label: dataLabel(o.label) }, ...rows] : [];
+      });
     }
+    case 'repartition': return f.effets ? flowOpRows(f.effets, etats, cat) : [];
     case 'pourChaque': return flowOpRows(f.faire, etats, cat);
   }
 }
@@ -174,22 +174,28 @@ export function spellFlowSection(flow: Flow | undefined, etats: readonly EtatDec
   return rows.length ? { title, layout: 'list', rows } : null;
 }
 
-/** Une option de Surincantation et ce qu'elle coûte. LDB 47 l.17 ; TOS 28 l.5 */
-export const nomDeLOption = ({ label, dr }: Pick<OptionDuLancement, 'label' | 'dr'>): string =>
-  (dr ? t('codex.surincantation.option', { label, dr }) : label);
+/** Une option de Surincantation nommée avec son coût, « pour chaque » et son maximum si elle se prend plusieurs fois.
+ *  LDB 47 l.17 ; TOS 28 l.5 */
+export const nomDeLOption = ({ label, dr, chaque, max }: Pick<OptionDuLancement, 'label' | 'dr' | 'chaque' | 'max'>, cat: Catalogue): string =>
+  (!dr ? label : !chaque ? t('codex.surincantation.option', { label, dr })
+    : max === undefined ? t('codex.surincantation.optionChaque', { label, dr })
+      : t('codex.surincantation.optionChaqueAuPlus', { label, dr, max: humanizeFormula(max, cat) }));
 
 /** Les Dégâts d'un projectile magique contre certaines cibles, par rangée. HEPG 42 l.151 */
 export const degatsContreDits = (rangees: NonNullable<EntreeDuDataset<'spells'>['degatsContre']>, etats: readonly EtatDeclare[], cat: Catalogue): string =>
   rangees.map((r) => `${r.damage} (${humanizeCondition(r.contre, etats, false, cat)})`).join(', ');
 
 /** Ce qu'une option de Surincantation change et joue, sur une ligne, puis ce qu'elle ajoute sous son Test. LDB 47 l.17 ; HEPG 42 l.69 */
-export const effetDeLOption = ({ remplace, sort, effects, epargne, attribut, epreuve }: Pick<OptionDuLancement, 'remplace' | 'sort' | 'effects' | 'epargne' | 'attribut' | 'epreuve'>, etats: readonly EtatDeclare[], cat: Catalogue): string => [
+export const effetDeLOption = ({ remplace, sort, ajoute, effects, epargne, attribut, epreuve }: Pick<OptionDuLancement, 'remplace' | 'sort' | 'ajoute' | 'effects' | 'epargne' | 'attribut' | 'epreuve'>, etats: readonly EtatDeclare[], cat: Catalogue): string => [
   remplace && t('codex.surincantation.remplace'),
   sort?.range && t('codex.surincantation.portee', { v: formatSpellRange(sort.range) }),
   sort?.target && t('codex.surincantation.cible', { v: formatSpellTarget(sort.target) }),
   sort?.duration && t('codex.surincantation.duree', { v: formatSpellDuration(sort.duration) }),
   sort?.damage !== undefined && t('codex.surincantation.degats', { v: sort.damage }),
   sort?.degatsContre && t('codex.surincantation.degats', { v: degatsContreDits(sort.degatsContre, etats, cat) }),
+  ajoute?.zone !== undefined && t('codex.surincantation.ajoutDeZone', { v: formuleSignee(ajoute.zone, cat) }),
+  ajoute?.cibles !== undefined && t('codex.surincantation.ajoutDeCibles', { v: formuleSignee(ajoute.cibles, cat) }),
+  ajoute?.duree !== undefined && t('codex.surincantation.duree', { v: formuleSignee(ajoute.duree, cat) }),
   effects && humanizeFlow(effects, etats, cat),
   epargne && (epargne === 'tout' ? t('codex.surincantation.epargneTout') : t('codex.surincantation.epargne', { n: epargne })),
   ...(attribut ?? []).map((e) => humanizeFlow(e.flow, etats, cat)),
@@ -215,7 +221,7 @@ export function surincantationSection(groupes: EntreeDuDataset<'spells'>['surinc
     ...(prix ? [{ t: 'kv', k: t('codex.surincantation.prix'), v: prixDeLOption(prix, etats, cat) } as const] : []),
     ...(echelle ? [{ t: 'text', text: t('codex.surincantation.echelle') } as const] : []),
     ...(options ?? []).map((option) => ({
-      t: 'kv', k: nomDeLOption(option), v: effetDeLOption(option, etats, cat),
+      t: 'kv', k: nomDeLOption(option, cat), v: effetDeLOption(option, etats, cat),
     } as const)),
   ]);
   return { title: t('codex.surincantation.titre'), layout: 'list', rows };

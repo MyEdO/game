@@ -40,7 +40,7 @@ describe('le choix du cœur de règles à la nouvelle partie', () => {
   });
 
   it('un membre au groupe, puis en réserve de la compagnie du groupe : chaque valeur refusée', () => {
-    const banc = ouvrirLeBanc({ etat: { tientUneReserve: true } });
+    const banc = ouvrirLeBanc();
     const refus = t('ecran.groupe.coeur.refus.groupe');
     expect(valeurs(coeurDe(banc.getState())), 'témoin : groupe vide').toEqual([['4e', true, null], ['5e', false, null]]);
     banc.getState().recruterLeHeros(engage('r'));

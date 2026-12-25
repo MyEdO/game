@@ -43,7 +43,7 @@ const deDuSurmenage = (lanceur: Combatant, domaine: string, chance: number, id: 
  *  `undefined` sinon. HEPG 40 l.9-13 */
 export function choixDeRelance(lanceur: Combatant, domaine: string | undefined, spec: Pick<ChoiceSpec, 'id' | 'kind' | 'meta' | 'incantationImparfaite'> & { tirage: PlayerText }): BuiltCascadeStep | undefined {
   const { tirage, ...etape } = spec;
-  const rune = domaine === undefined ? undefined : relanceGratuite(lanceur, undefined, true, domaine);
+  const rune = domaine === undefined ? undefined : relanceGratuite(lanceur, undefined, true, { domaine });
   return rune?.domainesDeRelance && choiceStep({
     ...etape, actorId: lanceur.id, icon: 'magie/puissance', label: t('step.tirageARelancer', { tirage, relance: dataLabel(rune.label) }),
     options: [{ key: 'relancer', label: t('step.tirageARelancer.relancer') }, { key: 'garder', label: t('step.tirageARelancer.garder') }], defaultChoice: 'relancer',
@@ -83,7 +83,7 @@ export const TABLES = {
       const lanceur = lanceurDuDe(get, step);
       const domaine = garanti(step.meta?.domaineDuSurmenage, step.id, 'Domaine du surmenage');
       if (step.chosen !== 'relancer') return { applique: surmener(get, set, step, lanceur, garanti(step.meta?.jetDuSurmenage, step.id, 'jet de surmenage')) };
-      const rune = garanti(consommerLaRelance(lanceur, undefined, true, domaine), step.id, 'relance du surmenage');
+      const rune = garanti(consommerLaRelance(lanceur, undefined, true, { domaine }), step.id, 'relance du surmenage');
       const de = dieStep(deDuSurmenage(lanceur, domaine, garanti(step.meta?.chanceDeSurmenage, step.id, 'chance de surmenage'), `${step.id}-de`));
       return { applique: [finDEffet(lanceur, rune)], insert: de ? [de] : [] };
     },

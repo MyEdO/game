@@ -32,6 +32,8 @@ export const CADRES = {
   batiment: [24, 20, 1232, 524], 'coins-du-hameau': [1150, 18, 108, 52], 'carnet-du-hameau': [30, 124, 360, 112],
   /* le bas : le socle (bandeau, barre de l'actif), la fenêtre qui le remplace, le carton et l'issue au-dessus ; les coins */
   socle: [160, 560, 960, 152], fenetre: [160, 500, 960, 212], carton: [160, 222, 960, 278], issue: [360, 190, 560, 150],
+  /* la fenêtre d'un signalement, au milieu de la vue */
+  signalement: [240, 110, 800, 460],
   retour: [30, 592, 124, 94], coins: [1198, 579, 52, 118], 'action-de-coin': [1120, 603, 136, 89],
   /* le lieu et la route : le cartouche, le récit, les colonnes, la page, les écrans à ouvrir, le journal */
   cartouche: [24, 20, 372, 96], recit: [32, 136, 340, 112], 'colonne-gauche': [24, 136, 372, 304], note: [24, 456, 372, 100],
@@ -66,11 +68,12 @@ export const CADRES = {
 } satisfies Record<string, Rect>;
 /** Les places d'un écran à surface (`.ecran-a-surface`), où une carte prend tout l'écran sous ses pièces : à côté du
  *  cartouche et du socle de `CADRES`, les ronds qui ouvrent, le panneau à droite, l'appel au-dessus du coin du socle, la
- *  mini-carte, son zoom, et la colonne de gauche ; `titre` et `appelLong`, le cartouche et l'appel au texte long. */
+ *  mini-carte, son zoom, et la colonne de gauche ; `titre` et `appelLong`, le cartouche et l'appel au texte long ;
+ *  `preparatifs`, le départ que le groupe prépare. */
 export const PLACES_SUR_LA_SURFACE = {
   ronds: [980, 18, 276, 56], panneau: [896, 98, 360, 380], appel: [1040, 492, 216, 56], miniCarte: [24, 396, 250, 154],
   zoom: [282, 442, 48, 108], vues: [338, 442, 48, 108], gauche: [24, 124, 306, 262],
-  titre: [24, 20, 640, 96], appelLong: [980, 492, 276, 56],
+  titre: [24, 20, 640, 96], appelLong: [980, 492, 276, 56], preparatifs: [150, 92, 980, 450],
 } satisfies Record<string, Rect>;
 /** Les places du camp d'un testeur dans la place `gauche` de la fenêtre, en miroir dans `droite` : le portrait,
  *  l'identité, la rangée des dés à un y fixe, l'issue (le verdict et le DR, une ligne) du pied du portrait sur la largeur
@@ -149,13 +152,13 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   'carton/gestes': [20, 218, 902, 40],
   /* la grille des colonnes d'un lieu ou d'une route, et de la page d'un service (`colonneAuxPlaces`) : la tête, le corps,
      ou le corps sur la bande de la tête quand le panneau n'en a pas (`plein`), sur celle du geste quand rien ne s'y décide
-     (`corps-sans-geste`, `plein-sans-geste`), ce qui décide au pied du corps (`pied`, que le corps laisse dans tous les états), le geste au
-     pied, la note sous lui ; à gauche, le corps prend la hauteur que la note laisse au plein */
+     (`corps-sans-geste`, `plein-sans-geste`), ce qui décide au pied du corps (`pied`, que le corps laisse dans tous les états, sauf où rien
+     n'y viendra : `corps-sans-pied`), le geste au pied, la note sous lui ; à gauche, le corps prend la hauteur que la note laisse au plein */
   'colonne-droite/tete': [14, 20, 314, 48], 'colonne-droite/corps': [14, 74, 314, 262], 'colonne-droite/corps-sans-geste': [14, 74, 314, 312], 'colonne-droite/plein': [14, 20, 314, 316], 'colonne-droite/geste': [14, 346, 314, 40],
   'colonne-droite/onglet-1': [8, -18, 160, 32], 'colonne-droite/onglet-2': [174, -18, 160, 32],
   'colonne-droite-basse/plein': [14, 16, 314, 120], 'colonne-droite-basse/plein-sans-geste': [14, 16, 314, 180], 'colonne-droite-basse/geste': [14, 140, 314, 56],
   'colonne-gauche/tete': [15, 20, 324, 50], 'colonne-gauche/corps': [15, 76, 324, 204], 'colonne-gauche/plein': [15, 20, 324, 232], 'colonne-gauche/note': [15, 258, 324, 17],
-  'page/tete': [20, 16, 422, 44], 'page/corps': [20, 66, 422, 256], 'page/pied': [20, 328, 422, 50], 'page/geste': [20, 382, 422, 44], 'page/note': [20, 432, 422, 22],
+  'page/tete': [20, 16, 422, 44], 'page/corps': [20, 66, 422, 256], 'page/corps-sans-pied': [20, 66, 422, 306], 'page/pied': [20, 328, 422, 50], 'page/geste': [20, 382, 422, 44], 'page/note': [20, 432, 422, 22],
   /* le geste qui commet un feuillet de la gestion, au pied fixe de son cadre */
   'colonne-gestion/geste': [12, 490, 330, 40],
   /* la barre de l'actif (`tourDeCombat`) : ses onglets, une place par onglet, la rangée de l'onglet ouvert, ses plaques, trois
@@ -226,9 +229,11 @@ export const auxPlaces = (cadre: string, contenus: AuxPlaces, primitive: string,
 
 /** La colonne `parts` (`colonne`) d'un panneau au rôle `cadre` : chaque part à sa place (`<cadre>/tete`, `corps`, `pied`,
  *  `geste`, `note`) ; sans tête, le corps prend aussi sa bande (`<cadre>/plein`), et sans geste, la sienne là où le cadre
- *  la prévoit (`<cadre>/corps-sans-geste`, `plein-sans-geste`). */
+ *  la prévoit (`<cadre>/corps-sans-geste`, `plein-sans-geste`) ; un `pied` absent, et non vide, lui laisse aussi la sienne
+ *  (`<cadre>/corps-sans-pied`). */
 export function colonneAuxPlaces(cadre: string, parts: PartsDeLaColonne): string {
-  const seul = (corps: string): string => (parts.geste || !PLACES[`${cadre}/${corps}-sans-geste`] ? corps : `${corps}-sans-geste`);
+  const seul = (corps: string): string =>
+    [...(parts.geste ? [] : ['geste']), ...(parts.pied === undefined ? ['pied'] : [])].map((part) => `${corps}-sans-${part}`).find((nom) => PLACES[`${cadre}/${nom}`]) ?? corps;
   return colonne({ ...parts, place: (nom) => aLaPlace(cadre, nom !== 'corps' ? nom : seul(parts.tete ? 'corps' : 'plein'), 'colonneAuxPlaces') });
 }
 

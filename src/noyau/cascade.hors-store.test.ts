@@ -14,6 +14,7 @@ import {
   pushStep,
   stepOpposedFreeze,
   advanceCascade,
+  finalizeCascade,
   resolveRemainingCascade,
   resumeSuspendedCascade,
   setClotureDeCascade,
@@ -224,6 +225,18 @@ describe('Cascade séquentielle influençable', () => {
     expect(fermeturesDeLaFenetre(banc.getState()).get(valider), 'le jet lancé, elle s’ouvre').toBeNull();
     banc.getState().jetValider('cascade');
     expect(applied).toHaveLength(1);
+  });
+
+  it('la table tombée dont l’issue reste à choisir n’a pas de drive ; choisie, celui de la valider (#7589)', () => {
+    const h = hero();
+    const deviation: CascadeStep = {
+      id: 'd', kind: cleDeFixture('pick'), actorId: h.id, table: { tableId: 'critiques-tete', result: { roll: 40, die: 100, id: 'x', lines: [] } },
+      options: [{ key: 'devier', label: fixtureText('Dévier') }, { key: 'subir', label: fixtureText('Subir') }],
+    };
+    banc.setState({ pendingCascade: { title: 'T', purpose: 'test', cursor: 0, seq: 1, participants: [deviation] } });
+    expect(fenetreDuJeu(banc.getState())?.drive).toBeUndefined();
+    banc.setState({ pendingCascade: { title: 'T', purpose: 'test', cursor: 0, seq: 1, participants: [{ ...deviation, chosen: 'subir' }] } });
+    expect(fenetreDuJeu(banc.getState())?.drive).toEqual([{ verbe: 'jetValider', flux: 'cascade' }]);
   });
 
   it('« Tout résoudre » s’annonce fermé exactement quand le jouer ne change rien', () => {
@@ -821,6 +834,15 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
     advanceCascade(g, s);
     expect(g().pendingCascade!.participants[0].committed, 'prémisse : l’étape qui attendait est validée').toBe(true);
     expect(advanceCascade(g, s)?.apresSequence, 'la suite est perdue').toEqual([{ verbe: 'avancerHorloge', minutes: 5 }]);
+  });
+
+  it('« Tout résoudre » : la suite confiée pendant la dernière étape revient à la séquence, pas à l’étape déjà jouée qui attendait (MyEdO/game#7781)', () => {
+    startCascade(g, s, { title: 'Jour', purpose: 'test', steps: [
+      { id: 'attendait', kind: cleDeFixture('repriseNeutre'), label: fixtureText('Attendait'), meta: { differeLaSuite: true } },
+      { id: 'confie', kind: cleDeFixture('repriseConfie'), label: fixtureText('Confie') },
+    ] });
+    expect(resolveRemainingCascade(g, s), 'le bilan reste ouvert').toBeNull();
+    expect(finalizeCascade(g, s)?.apresSequence, 'la suite est perdue').toEqual([{ verbe: 'avancerHorloge', minutes: 5 }]);
   });
 
   it('lancé SANS contexte : un combat ouvert en plein vol après la décision arrête la boucle sans rien empiler', () => {

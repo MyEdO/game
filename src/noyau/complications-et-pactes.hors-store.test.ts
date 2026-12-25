@@ -68,7 +68,7 @@ const HAINEUSE = { ...RANGEE, test: { test: RANGEE.test.test, onFail: [{ op: 'gr
 const DOMINANT = { id: 'vent-de-fixture', label: 'Vent dominant', kind: 'site', testMods: [], source: { book: 'livre-de-base', page: 1 }, seulsSesVents: true };
 const VENTEUSE = { id: RANGEE.id, min: 1, max: 100, label: 'Rangée', source: RANGEE.source, ops: [{ op: 'phenomene', pose: { id: DOMINANT.id, winds: ['feu'] }, auLieu: true }], duree: { durationRounds: 5 } };
 /** L'éclat fiché où se tient le lanceur. TOS 27 l.46 */
-const ECLAT = { id: RANGEE.id, min: 1, max: 100, label: 'Rangée', source: RANGEE.source, ops: [{ op: 'zone', shape: 'disc', radiusMeters: 8, durationRounds: 600, perRound: [{ op: 'corruptionExposure', level: 'majeure' }] }] };
+const ECLAT = { id: RANGEE.id, min: 1, max: 100, label: 'Rangée', source: RANGEE.source, ops: [{ op: 'zone', shape: 'disc', radiusMeters: 8, durationRounds: 600, perRound: ops('target', { op: 'corruptionExposure', level: 'majeure' }) }] };
 /** Un Talent qui se déclenche à l'incantation résolue. LDB 46 */
 const TEMOIN = { id: 'temoin-de-fixture', type: 'talents', label: 'Témoin', max: 1, test: null, specs: [], source: { book: 'livre-de-base', page: 1 }, effects: [auSoi('onCastResolved', ops('target', { op: 'condition', id: { id: 'aveugle' } }))] };
 const cle = (id: string) => `talents:${PACTE}:${id}`;
@@ -213,7 +213,7 @@ describe('les rangées d’une Complication jouées au lancer (TOS 27 l.40-46)',
   });
   it('l’éclat laisse au sol une zone qui expose chaque Round', () => {
     subirLa(ECLAT);
-    expect(g().battle!.zones).toMatchObject([{ perRound: [{ op: 'corruptionExposure', level: 'majeure' }] }]);
+    expect(g().battle!.zones).toMatchObject([{ perRound: ops('target', { op: 'corruptionExposure', level: 'majeure' }) }]);
   });
 });
 

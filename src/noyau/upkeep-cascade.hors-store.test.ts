@@ -1,4 +1,4 @@
-import { maladieAuxDes } from '../engine/maladie.testkit';
+import { enJours, maladieAuxDes } from '../engine/maladie.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -44,7 +44,7 @@ describe('#T3 — cascade d’horloge (maladies/convalescence/purge sur franchis
   });
 
   it('une maladie en incubation progresse quand le temps passe SANS repos (avancerLeTemps)', () => {
-    const c = hero({ diseases: [contractDisease('infection-mineure', { incubation: 2, duration: 5 })!] });
+    const c = hero({ diseases: [contractDisease('infection-mineure', { incubation: enJours(2), duration: enJours(5) })!] });
     banc.setState({ party: [c], gameTime: 0, lastUpkeepDay: 0 });
     banc.getState().avancerLeTemps(2 * MINUTES_PER_DAY); // 2 jours d'aventure, personne ne dort
     const dz = banc.getState().party[0].diseases![0];
@@ -52,7 +52,7 @@ describe('#T3 — cascade d’horloge (maladies/convalescence/purge sur franchis
   });
 
   it('un jour franchi hors nuit compte le soignant du groupe comme la nuit (LDB 09 l.265)', () => {
-    const c = hero({ diseases: [contractDisease('infection-mineure', { incubation: 0, duration: 6 })!] });
+    const c = hero({ diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(6) })!] });
     const soignant = hero({ id: 's', skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }] });
     banc.setState({ party: [c, soignant], gameTime: 0, lastUpkeepDay: 0, pendingCascade: null });
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
@@ -60,14 +60,14 @@ describe('#T3 — cascade d’horloge (maladies/convalescence/purge sur franchis
   });
 
   it('le malade ne se soigne pas lui-même : sa Guérison ne compte pas pour sa maladie (LDB 09 l.265)', () => {
-    const c = hero({ skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }], diseases: [contractDisease('infection-mineure', { incubation: 0, duration: 6 })!] });
+    const c = hero({ skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }], diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(6) })!] });
     banc.setState({ party: [c], gameTime: 0, lastUpkeepDay: 0, pendingCascade: null });
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     expect(banc.getState().party[0].diseases![0].minutesLeft).toBe(5 * MINUTES_PER_DAY);
   });
 
   it('un jour de maladie passé par avancerLeTemps joue son Test quotidien par les tables du noyau', () => {
-    const c = hero({ diseases: [maladieAuxDes('pneumonie', deFixe(1), { incubation: 0 })!] });
+    const c = hero({ diseases: [maladieAuxDes('pneumonie', deFixe(1), { incubation: 'instant' })!] });
     banc.setState({ party: [c], gameTime: 0, lastUpkeepDay: 0, pendingCascade: null });
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     expect(draineCascade(banc.getState)).toContain('maladie-test-quotidien');
@@ -94,11 +94,11 @@ describe('#T3 — cascade d’horloge (maladies/convalescence/purge sur franchis
     expect(banc.getState().party[0].traumas!.length).toBe(0); // guéri sans avoir « dormi »
   });
 
-  it('anti-double-comptage : une nuit de repos = UN seul jour de maladie décompté', () => {
-    const c = hero({ diseases: [contractDisease('infection-mineure', { incubation: 0, duration: 6 })!] });
+  it('anti-double-comptage : une nuit de repos ne décompte à la maladie que son temps', () => {
+    const c = hero({ diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(6) })!] });
     banc.setState({ party: [c], gameTime: 12 * 60, lastUpkeepDay: 0 });
     banc.getState().reposerLeGroupe(); // dort jusqu'à l'aube → 1 franchissement de jour
-    expect(banc.getState().party[0].diseases![0].minutesLeft).toBe(5 * MINUTES_PER_DAY); // 6 − 1 jour, PAS − 2
+    expect(banc.getState().party[0].diseases![0].minutesLeft).toBe(6 * MINUTES_PER_DAY - (banc.getState().gameTime - 12 * 60)); // LDB 20 l.13
   });
 
   it('un contrecoup d’incantation à durée d’horloge expiré est purgé par le REPOS (bug A1)', () => {

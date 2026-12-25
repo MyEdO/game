@@ -40,6 +40,7 @@ function ouvrir(): Banc {
   Object.assign(maitre, { fate: 2, resilience: 1 });
   const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: { party: [maitre] } });
   banc.actions.lancerLaScene(testScene());
+  draineCascade(banc.getState);
   banc.setState({ possessions: [] });
   return banc;
 }
@@ -82,6 +83,25 @@ describe('l’op crée la Possession de son lanceur, puis la fait naître (VDM 1
     expect([mage(banc).fate, mage(banc).resilience]).toEqual([2, 1]);
   });
 
+  it('« Dés fixés » : chaque dé de sa naissance se pose, le premier fait la Capacité de Combat, et tous se lisent au journal (#7589)', () => {
+    const banc = ouvrir();
+    const avant = banc.getState().journal.length;
+    creer(banc, COMBAT, 'feu');
+    choisir(banc, 'rien');
+    choisir(banc, 'garder');
+    const des = banc.getState().pendingCascade!.participants.filter((x) => x.kind === 'naissance');
+    expect(des.map((x) => x.de!.spec.sides)).toEqual(Array(10).fill(10));
+    expect(etape(banc)).toMatchObject({ kind: 'naissance', worldOwner: true });
+    const face = des[0].de!.forcedRoll === 10 ? 9 : 10;
+    avanceEtapeCascade(banc.getState, () => face);
+    draineCascade(banc.getState);
+    const { charsRolled } = familier(banc);
+    expect(charsRolled!['capacite-de-combat'], 'VDM 13 l.401 : 1d10 + 30').toBe(face + 30);
+    const [tirages] = banc.getState().journal.slice(avant).flatMap((e) => (e.sorte === 'tirages' ? [e] : []));
+    expect(tirages.entrees).toHaveLength(des.length);
+    expect(tirages.entrees[0]).toMatchObject({ sorte: 'de', roll: face, deFixe: true });
+  });
+
   it('dit la création, le nom, le maître et les Caractéristiques au journal', () => {
     const banc = naitre(COMBAT, 'feu');
     const { charsRolled } = familier(banc);
@@ -89,11 +109,12 @@ describe('l’op crée la Possession de son lanceur, puis la fait naître (VDM 1
     expect(lignes).toContainEqual(expect.stringMatching(new RegExp(`^Mage crée un familier, Familier de combat\\..* ${charsRolled!.sociabilite}\\.$`)));
   });
 
-  it('un maître que ne tient aucun siège : tout par défaut, sans étape', () => {
+  it('un maître que ne tient aucun siège : tout par défaut, ses seuls dés au siège du monde', () => {
     const banc = ouvrir();
     mage(banc).aiControlled = true;
     creer(banc, SORTS, 'feu');
-    expect(etape(banc)).toBeUndefined();
+    expect(banc.getState().pendingCascade!.participants.every((x) => x.kind === 'naissance' && x.worldOwner)).toBe(true);
+    draineCascade(banc.getState);
     expect(estNeeEnPersonnage(familier(banc))).toBe(true);
     expect(empreints(banc)).toEqual(['empreint-d-aqshy']);
   });

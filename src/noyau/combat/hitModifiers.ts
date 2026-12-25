@@ -22,6 +22,8 @@
  *   reçu) → 10 sauvegarde (Sort que déjoue un objet, traits propres, Trait octroyé par un Dôme) → 20 Destin
  *   avant les Dégâts → 30 absorption d'un objet porté → 35 premier coup amorti → 40 Martyr → 50 mode de touche (Perturbante, Porte-Bouclier, Beat Blade, Disarm).
  */
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { engagesDe } from '../../engine/engagement';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -61,9 +63,10 @@ import { bonus, effectiveChar } from '../../engine/characteristics';
 import { porteurDeCritique } from '../../engine/critical';
 import { isUnarmed, paIgnoresParLaTouche } from '../../engine/items';
 import { woundsFromHit } from '../../engine/woundsCalc';
-import { distanceDeCombat } from '../monde/lineOfSight';
+import { typesDeLArme } from '../../engine/typesDeDegats';
 import { porteeEnCases } from '../../engine/grid';
 import { reculPerturbant } from '../combatPlacement';
+import { distanceDeCombat } from '../monde/lineOfSight';
 import { type Scene } from '../monde/scene';
 import { echelleDe } from '../../geometry/grid';
 import { actorIn } from '../monde/combatants';
@@ -130,6 +133,13 @@ export function domeWardTraits(
   return aurasCouvrant(combatants, attacker, target, scene, (e) => e.domeWard).map((a) => a.ward);
 }
 
+/** `target` perd-elle les sauvegardes de ses propres Traits : l'un d'eux nomme (`wardSaveLostToEngaged`) un Trait que porte
+ *  un combattant Engagé avec elle. TOS 17 l.35 */
+function sauvegardesPerduesAuContact(combatants: Combatant[], target: Combatant, cat: Catalogue): boolean {
+  const redoutes = new Set<string>((target.traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.wardSaveLostToEngaged ?? []));
+  return redoutes.size > 0 && engagesDe(target, combatants, cat).some((c) => c.traits?.some((t) => redoutes.has(t.id)));
+}
+
 /** LES SAUVEGARDES offertes à la cible CONTRE CE COUP : celles de ses propres Traits
  *  (Démoniaque `LDB 85 l.98`, Protection `LDB 85 l.278`), celles qu'une zone lui octroie
  *  (Dôme `LDB 47 l.410` — branche `attaque === 'melee'` ci-dessous), lues par UN SEUL collecteur d'Indices
@@ -155,7 +165,7 @@ export function seuilsDeSauvegarde(
   // restent deux sauvegardes.
   const meilleur = new Map<string, { thr: number; trait: TraitList[number]; dome: boolean }>();
   for (const { t, dome } of [
-    ...(target.traits ?? []).map((t) => ({ t, dome: false })),
+    ...(sauvegardesPerduesAuContact(combatants, target, cat) ? [] : target.traits ?? []).map((t) => ({ t, dome: false })),
     ...octroyes.map((t) => ({ t, dome: true })),
   ]) {
     const thr = wardSaves([t], cat, coupMagique)[0];
@@ -263,7 +273,7 @@ function absorptionDeLaCible(etat: LectureDeTouche['etat'], cible: Combatant, ca
 
 /** Ce que fait la touche réussie d'un mode : son issue, et ce qu'elle écrit ; `null` quand le mode ne joue pas sur elle
  *  et que la touche garde ses Dégâts. */
-type EffetDuMode = () => { issue: AttackResult['issue']; ecrire: () => Applique; suite?: SuiteDuMode } | null;
+type EffetDuMode = () => { issue: AttackResult['issue']; ecrire: (ctx: Pick<HitModifierCtx, 'get' | 'set'>) => Applique; suite?: SuiteDuMode } | null;
 
 /** L'effet du mode de touche armé de l'attaquant `l.attacker` quand cette attaque le porte (elle le consomme alors),
  *  `null` sinon, comme pour une frappe passive. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.191 ; CRB 021 l.592 ; CRB 037 l.11 ; LDB 10 l.1037 */
@@ -592,7 +602,7 @@ export const TABLES = {
           encaisse: { porteur: priest, pb: taken },
           ecrire: ({ get, set }) => {
             const consequences: Applique = [];
-            crochetsDeBlessure(get, set).onPerteHorsCoup(priest, { blessures: taken, lieu, auteur: attacker.id, mitigation: null }, consequences);
+            crochetsDeBlessure(get, set).onPerteHorsCoup(priest, { blessures: taken, lieu, auteur: attacker.id, mitigation: null, ...(weapon ? { types: typesDeLArme(weapon, cat) } : {}) }, consequences);
             return consequences;
           },
         };
@@ -612,7 +622,7 @@ export const TABLES = {
         if (!joue) return { res: l.res, ecrire: () => { consommer(); return []; } };
         return {
           res: { ...l.res, woundsLost: 0, damage: 0, issue: joue.issue, ...(joue.suite ? { suiteDuMode: joue.suite } : {}) },
-          ecrire: () => { consommer(); return joue.ecrire(); },
+          ecrire: (ctx) => { consommer(); return joue.ecrire(ctx); },
         };
       },
     },

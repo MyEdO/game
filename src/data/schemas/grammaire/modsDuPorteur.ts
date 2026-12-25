@@ -4,7 +4,7 @@
  * (`perdreUnAcquis`), son Mouvement (`moveMod`) ; et les champs que plusieurs ops partagent, leur milieu et leur échéance. Lus par `mecanique.ts`.
  */
 import { z } from 'zod';
-import { ARG_TEMPLATE } from '../../../engine/flowCore';
+import { ARG_TEMPLATE } from '../../../engine/indiceDeLInstance';
 import { nommerChamps, variante } from './meta';
 import {
   charKeySchema,

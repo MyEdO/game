@@ -1866,45 +1866,55 @@
           "kind": "choix",
           "invite": "Renverser",
           "icon": "etat/a-terre",
-          "cout": {
-            "en": "avantage",
-            "points": 2
-          },
-          "oui": {
-            "kind": "test",
-            "test": {
-              "characteristic": "force",
-              "skill": {
-                "id": "athletisme"
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "cout": {
+                "en": "avantage",
+                "points": 2
               },
-              "opposed": {
-                "attacker": "force",
-                "attackerSkill": {
-                  "id": "athletisme"
-                },
-                "attackerLabel": "Force/Athlétisme"
-              }
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "a-terre"
-                    }
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "force",
+                  "skill": {
+                    "id": "athletisme"
+                  },
+                  "opposed": {
+                    "attacker": "force",
+                    "attackerSkill": {
+                      "id": "athletisme"
+                    },
+                    "attackerLabel": "Force/Athlétisme"
                   }
-                ]
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "a-terre"
+                        }
+                      }
+                    ]
+                  }
+                }
               }
+            },
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         }
       }
     ],
@@ -1968,25 +1978,35 @@
               "kind": "choix",
               "invite": "Ouvrir la plaie",
               "icon": "etat/hemorragique",
-              "cout": {
-                "en": "avantage",
-                "points": "$indice"
-              },
-              "oui": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "condition",
-                      "id": {
-                        "id": "hemorragique"
-                      }
+              "options": [
+                {
+                  "id": "oui",
+                  "label": "Oui",
+                  "cout": {
+                    "en": "avantage",
+                    "points": "$indice"
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "hemorragique"
+                          }
+                        }
+                      ]
                     }
-                  ]
+                  }
+                },
+                {
+                  "id": "non",
+                  "label": "Non"
                 }
-              }
+              ]
             }
           ]
         }
@@ -2052,7 +2072,9 @@
       "page": 126
     },
     "capabilities": {
-      "salvo": -10
+      "salvo": {
+        "parTirSuivant": -10
+      }
     }
   },
   {
@@ -4122,7 +4144,8 @@
                   "op": "contractDisease",
                   "disease": {
                     "id": "blessure-purulente"
-                  }
+                  },
+                  "incubation": "instant"
                 }
               ]
             }
@@ -5062,6 +5085,14 @@
       "book": "lustria",
       "page": 89,
       "note": "Lustria 38 l.31"
+    },
+    "indice": {
+      "label": "Indice"
+    },
+    "capabilities": {
+      "salvo": {
+        "degats": -4
+      }
     }
   },
   {
@@ -7914,6 +7945,162 @@
     ]
   },
   {
+    "id": "ithilmar",
+    "type": "qualities",
+    "label": "Ithilmar",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armour",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "8f604cde31ff4913"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.68-76"
+    },
+    "capabilities": {
+      "encDelta": -2,
+      "encTransporteMin": 1,
+      "facteurDePrix": 8
+    }
+  },
+  {
+    "id": "armure-draconique",
+    "type": "qualities",
+    "label": "Armure draconique",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armour",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 11,
+          "sum": "71150b31d324f97a"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 35,
+      "note": "HEPG 09 l.78-89, l.68"
+    },
+    "capabilities": {
+      "facteurDePrix": 32,
+      "resisteAuxDegats": [
+        "feu",
+        "magie-flamboyante"
+      ]
+    }
+  },
+  {
+    "id": "trait-barbele",
+    "type": "qualities",
+    "label": "Trait barbelé",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-weapon-quality-barbed-bolt",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "dba5f074428b36ff"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 58,
+      "note": "TOS 19 l.58-60"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "esquive"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "a-terre"
+                    }
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "harpon-barbele"
+                    }
+                  },
+                  {
+                    "op": "push",
+                    "meters": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "direction": "lanceur"
+                  },
+                  {
+                    "op": "wounds",
+                    "amount": 1,
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "min": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "maison": "La victime est traînée d’un trait vers le tireur, 1d10 yards lus en mètres, à l’allure du pas : 1 Dégât (EIS Companion 07 l.165-172), au moins 1 Blessure."
+  },
+  {
     "id": "huile-contre-les-corps-morts",
     "type": "qualities",
     "label": "Huile contre les corps morts",
@@ -8344,6 +8531,49 @@
     "boisson": {
       "gueuleDeBoisEnJours": true
     }
+  },
+  {
+    "id": "bois-du-bosquet-eternel",
+    "type": "qualities",
+    "label": "Bois du Bosquet éternel",
+    "polarite": "atout",
+    "subType": null,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enchanted-items",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "ed74ca75554c56a6"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.186"
+    },
+    "confere": [
+      {
+        "id": "solide",
+        "value": 4
+      }
+    ],
+    "matiere": {
+      "groupes": [
+        "armes-d-hast",
+        "arc"
+      ],
+      "objet": {
+        "id": "baton-du-bosquet-eternel"
+      },
+      "dr": -4
+    },
+    "maison": "Un bâton par ouvrage, quel que soit l’Encombrement de l’arme : le livre n’en dit pas la quantité (HEPG 09 l.186)."
   },
   {
     "id": "arachneenne",

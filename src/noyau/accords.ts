@@ -1,0 +1,529 @@
+/**
+ * LES ACCORDS EN PARTIE (MyEdO/game#7712) : une faction que l'ordinateur mène et une autre, ou la compagnie d'un joueur, se proposent une trêve, un
+ * tribut, une alliance, un mariage ou un serment (`accords.json`), s'acquittent de leur dû, en reçoivent un fief, le dénoncent ou le trahissent.
+ * LDB 54 l.84-86 ; DSLF 100 l.9-11 ; MCLB 06 l.34 ; ACE 03 l.11
+ */
+import type { Compagnie, Jeu } from './etat';
+import type { Get, Set as Ecrire } from './flowTypes';
+import type { IdDAccord, IdDeCompagnie, IdDeFaction } from './designations';
+import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { CascadeStep } from './pendings';
+import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import type { IdDeLieu } from '../lib/idDeLieu';
+import type { RaisonDuRefus, SuiteDUnAccord } from '../engine/journal';
+import type { EffectSource } from '../engine/types';
+import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
+import type { Id } from '../data/schemas/grammaire/ref';
+import {
+  interet,
+  MANQUES_ADMIS,
+  memePartie,
+  rangDansLAccord,
+  SEMAINES_APRES_UN_REFUS,
+  SEMAINES_AVANT_DE_ROMPRE,
+  SEMAINES_DU_DU,
+  sontLies,
+  type AccordConclu,
+  type Enjeux,
+  type PartieDAccord,
+  type Pourparler,
+} from '../engine/accords';
+import { collectionDuCatalogue, entreeDe, regle } from '../data/schemas/catalogue/catalogue';
+import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { joursParSemaine, minutesParSemaine } from '../engine/clock';
+import { apresLesPertes, auxPostes, manquantsEntre, nombreDHommes, reunis } from '../engine/effectifs';
+import { gravite } from '../engine/entente';
+import { cranEntre, relationsDe, tenantDe, type Partie } from '../engine/factions';
+import { enPieces, fromBrass, toBrass, type Money } from '../engine/money';
+import { testDeRegle } from '../engine/reglesChiffrees';
+import { actorStatus } from '../engine/social';
+import { garanti } from '../lib/garanti';
+import { creditBourse, payerLesGages, refusDuMontant } from './bourseFlow';
+import { avecLaCompagnie, compagnieParId, designeLaCompagnie, effectifDeLaCompagnie, estDUnJoueur, membresDebout, placeDuHeros } from './compagnies';
+import { aDejaNote, ententeEnvers, faireTomberLEntente, noterLEntente, type Jugee } from './ententes';
+import { ecrireLEffectif, hommesDuLieuEntier, postesDeLaFaction, rejoindreUnLieu, tenantEnPersonne } from './garde';
+import { mandatsOuverts } from './mandats';
+import { changerDeSeigneur } from './priseDuLieu';
+import { refuserGeste } from './refusVisible';
+import { monoStep, openSequence } from './rollSeam';
+import { soldeDuJour } from './soldeDesTroupes';
+import { avecLeTenant, jouerLOpDeLaTenue } from './tenueFlow';
+import { designeLeLieu, placeById } from './worldMap';
+
+type EnJeu = Jeu & CatalogueDeLaPartie;
+
+/** La règle de la diplomatie, enjeu de son Test. */
+const REGLE_DE_LA_DIPLOMATIE = { kind: 'regle', id: 'diplomatie' } as const satisfies EffectSource;
+
+/** Ce qu'une compagnie fait de l'accord, de la proposition ou de l'humeur d'une faction. */
+export const GESTES_ENVERS_UNE_FACTION = ['accepter', 'refuser', 'present', 'verserEnArgent', 'verserEnHommes', 'demanderUnFief', 'denoncer', 'trahir'] as const;
+export type GesteEnversUneFaction = (typeof GESTES_ENVERS_UNE_FACTION)[number];
+
+/** Ce qui se propose : la nature d'un accord, ses parties dans l'ordre de `AccordConclu.entre`, et le rang de qui propose. */
+export type Proposition = Pick<Pourparler, 'nature' | 'entre' | 'de'>;
+
+export const deLaFaction = (id: Id<'faction'>): PartieDAccord => ({ faction: { id } });
+export const deLaCompagnie = (id: IdDeCompagnie): PartieDAccord => ({ compagnie: { id } });
+
+/** La nature de l'accord `x`, au catalogue. PUR. */
+const natureDe = (s: EnJeu, { nature }: Pick<AccordConclu, 'nature'>) => garanti(entreeDe('accords', nature.id, s.catalogue), nature.id, 'nature d’un accord');
+
+/** La partie `p` telle que la jugent les factions. PUR. */
+export const jugee = (s: EnJeu, p: PartieDAccord): Jugee => ('faction' in p ? { faction: p.faction.id } : { id: p.compagnie.id, faction: compagnieParId(s, p.compagnie.id)?.faction });
+
+/** La partie `p` telle que la lisent les relations. PUR. */
+const enRelation = (s: EnJeu, p: PartieDAccord): Partie => jugee(s, p);
+
+/** La faction de la partie `p` : elle-même, ou celle de la compagnie. PUR. */
+const factionDe = (s: EnJeu, p: PartieDAccord): Id<'faction'> | undefined => jugee(s, p).faction;
+
+const nommer = (s: EnJeu, p: PartieDAccord) => ('faction' in p
+  ? { id: p.faction.id, nom: garanti(entreeDe('factions', p.faction.id, s.catalogue), p.faction.id, 'faction d’un accord').label }
+  : designeLaCompagnie(s, p.compagnie.id));
+
+/** Les compagnies de la partie `p` : la sienne, ou celles que l'ordinateur mène pour la faction. PUR. */
+const compagniesDe = (s: EnJeu, p: PartieDAccord): Compagnie[] =>
+  s.compagnies.filter((c) => ('compagnie' in p ? c.id === p.compagnie.id : c.faction === p.faction.id && !estDUnJoueur(c) && !c.garde));
+
+/** Les hommes en nombre de la partie `p` : ceux de ses compagnies, et des postes des lieux qu'elle tient. PUR. */
+const hommesEnNombre = (s: EnJeu, p: PartieDAccord): EffectifDuLieu => {
+  const compagnies = compagniesDe(s, p);
+  const auxLieux = (s.worldMap?.places ?? []).flatMap((place) => {
+    const postes = 'faction' in p ? postesDeLaFaction(s, p.faction.id, place.id)
+      : tenantEnPersonne(s, place.id, compagnies[0]) ? ['garnison' as const, ...(place.guet && !place.guet.faction ? ['guet' as const] : [])] : [];
+    return postes.length ? [auxPostes(hommesDuLieuEntier(s, place.id) ?? {}, postes)] : [];
+  });
+  return [...compagnies.map((c) => c.effectif ?? {}), ...auxLieux].reduce<EffectifDuLieu>(reunis, {});
+};
+
+/** La force de la partie `p` : ses hommes en nombre et les membres debout de ses compagnies. PUR. */
+export const forceDe = (s: EnJeu, p: PartieDAccord): number =>
+  nombreDHommes(hommesEnNombre(s, p)) + compagniesDe(s, p).reduce((n, c) => n + membresDebout(s, c.id).length, 0);
+
+/** Une semaine de la solde des hommes de chaque partie de `parties`, la moindre, une couronne au moins. PUR. Valeur maison. ADE II 08 l.56 */
+const semaineDeSolde = (s: EnJeu, parties: readonly PartieDAccord[], semaines = 1): Money =>
+  fromBrass(semaines * Math.max(toBrass(enPieces('gold', 1)), Math.min(...parties.map((p) => toBrass(soldeDuJour({ effectif: hommesEnNombre(s, p) }, s.catalogue)) * joursParSemaine(s.catalogue)))));
+
+/** Ce que vaut un versement de l'accord `x`. PUR. */
+export const montantDuDu = (s: EnJeu, x: Pick<AccordConclu, 'entre'>): Money => semaineDeSolde(s, x.entre);
+
+/** Ce que coûte un présent de la compagnie `id`. PUR. */
+export const prixDuPresent = (s: EnJeu, id: IdDeCompagnie): Money => semaineDeSolde(s, [deLaCompagnie(id)]);
+
+/** Les hommes que verse un vassal : un sur dix de ceux de sa compagnie, un au moins ; 0 : elle n'en mène pas. PUR. Valeur maison. LDB 54 l.86 */
+export const hommesDuDu = (c: Compagnie): number => {
+  const nombre = nombreDHommes(c.effectif);
+  return nombre && Math.max(1, Math.floor(nombre / 10));
+};
+
+export const semainesDepuis = (s: EnJeu, quand: number): number => (s.gameTime - quand) / minutesParSemaine(s.catalogue);
+
+/** L'accord qui lie `a` et `b` ; `undefined` : aucun. PUR. */
+export const accordEntre = (s: Pick<Jeu, 'accords'>, a: PartieDAccord, b: PartieDAccord): AccordConclu | undefined => s.accords.find((x) => sontLies(x.entre, a, b));
+
+/** La proposition que fait à la compagnie `id` la faction `faction`, et qui attend sa réponse. PUR. */
+export const propositionRecue = (s: Pick<Jeu, 'pourparlers' | 'accords'>, id: IdDeCompagnie, faction: Id<'faction'>): Pourparler | undefined =>
+  accordEntre(s, deLaCompagnie(id), deLaFaction(faction)) ? undefined : s.pourparlers.find((x) => !x.refuse && memePartie(x.entre[x.de], deLaFaction(faction)) && memePartie(x.entre[1 - x.de], deLaCompagnie(id)));
+
+/** Le premier héros de la compagnie `id` à pouvoir se marier : vivant, de Statut Or, et pas déjà époux. PUR. MSR 10 l.243 */
+const aMarier = (s: EnJeu, id: IdDeCompagnie) =>
+  effectifDeLaCompagnie(s, id).find((h) => !h.dead && actorStatus(h, s.catalogue).tier === 'or' && !s.accords.some((x) => x.epoux === h.id));
+
+/** La partie `p` fait-elle la loi, ou vit-elle hors d'elle : d'une faction à délits, ou un des siens est recherché. PUR. DSLF 091 ; DSLF 102 l.21-25 */
+function devantLaLoi(s: EnJeu, p: PartieDAccord): 'justice' | 'horsLaLoi' | undefined {
+  const f = entreeDe('factions', factionDe(s, p), s.catalogue);
+  if ('faction' in p && f?.justice) return 'justice';
+  return f?.delits || ('compagnie' in p && mandatsOuverts(s).some((m) => m.compagnie === p.compagnie.id)) ? 'horsLaLoi' : undefined;
+}
+
+/** Les accords que passe la faction `id`, tant qu'elle a des hommes ; `undefined` : aucun. PUR. */
+export const traite = (s: EnJeu, id: Id<'faction'>) => (forceDe(s, deLaFaction(id)) > 0 ? entreeDe('factions', id, s.catalogue)?.traite : undefined);
+
+/** Ce qui empêche la proposition `x`, d'où qu'elle vienne : une faction qui ne traite pas, ou pas de mariage ; la loi et qui la fuit ; deux parties déjà liées, ou du même camp ; un vassal qui sert un autre
+ *  seigneur ; un créancier trop faible ; nul à marier ; un accord qui n'apporterait rien ; `null` : rien. PUR. LDB 54 l.84-86 */
+function empechement(s: EnJeu, { nature, entre, de }: Proposition): RaisonDuRefus | null {
+  const { cran, redevable, mariage, fief } = natureDe(s, { nature });
+  const [debiteur, creancier] = entre;
+  if (entre.some((p) => 'faction' in p && !(mariage ? traite(s, p.faction.id) === 'mariages' : traite(s, p.faction.id)))) return { motif: 'neTraitePas' };
+  const loi = entre.map((p) => devantLaLoi(s, p));
+  if (loi.includes('justice') && loi.includes('horsLaLoi')) return { motif: 'horsLaLoi' };
+  if (accordEntre(s, debiteur, creancier)) return { motif: 'dejaLies' };
+  const siennes = entre.map((p) => factionDe(s, p));
+  if (fief && 'compagnie' in debiteur) {
+    if (siennes[0] !== undefined && siennes[0] !== siennes[1]) return { motif: 'sertUnAutre' };
+  } else if (siennes[0] !== undefined && siennes[0] === siennes[1]) return { motif: 'dejaDesSiens' };
+  if (redevable && de === 1 && forceDe(s, creancier) < redevable.rapport * forceDe(s, debiteur)) return { motif: 'tropFaible' };
+  if (mariage && entre.some((p) => 'compagnie' in p && !aMarier(s, p.compagnie.id))) return { motif: 'nulAMarier' };
+  if (!redevable && !mariage && gravite(cranEntre(relationsDe(s), enRelation(s, debiteur), enRelation(s, creancier))) <= gravite(cran)) return { motif: 'dejaEnPaix' };
+  return null;
+}
+
+/** Ce qui empêche la proposition `x` (`empechement`), ou celles des dernières semaines : l'une des deux a refusé ou trahi il y a peu, ou qui propose l'a déjà fait cette semaine, à qui que ce soit. PUR. */
+export function refusDeLaProposition(s: EnJeu, x: Proposition): RaisonDuRefus | null {
+  const qui = x.entre[x.de];
+  const empeche = empechement(s, x);
+  if (empeche) return empeche;
+  if (s.pourparlers.some((p) => p.refuse && sontLies(p.entre, ...x.entre))) return { motif: 'refusRecent' };
+  if (s.pourparlers.some((p) => memePartie(p.entre[p.de], qui) && semainesDepuis(s, p.le) < 1)) return { motif: 'dejaPropose' };
+  return null;
+}
+
+/** Les parties `a` et `b` sont-elles en guerre avec la même faction. PUR. */
+export function ontUnEnnemiCommun(s: EnJeu, a: PartieDAccord, b: PartieDAccord): boolean {
+  const relations = relationsDe(s);
+  const enGuerre = (p: PartieDAccord, faction: Id<'faction'>) => cranEntre(relations, enRelation(s, p), { faction }) === 'guerre';
+  return collectionDuCatalogue('factions', s.catalogue).some(({ id }) => enGuerre(a, id) && enGuerre(b, id));
+}
+
+/** Ce que pèse la proposition `x` aux yeux de la faction à qui on la fait. PUR. LDB 54 l.84-86 ; DSLF 100 l.9-11 */
+export function enjeuxDe(s: EnJeu, x: Proposition): Enjeux {
+  const { entente, redevable } = natureDe(s, x);
+  const [demande, sollicite] = [x.entre[x.de], x.entre[1 - x.de]];
+  const faction = garanti('faction' in sollicite ? sollicite.faction.id : undefined, x.nature.id, 'faction sollicitée');
+  return {
+    entente: ententeEnvers(s, faction, jugee(s, demande)),
+    attendue: x.de === 1 && redevable ? redevable.entente : entente,
+    rapport: forceDe(s, demande) / Math.max(1, forceDe(s, sollicite)),
+    ennemiCommun: ontUnEnnemiCommun(s, demande, sollicite),
+  };
+}
+
+const direLAccord = (get: Get, { nature, entre }: Pick<AccordConclu, 'nature' | 'entre'>, par: 0 | 1, suite: Exclude<SuiteDUnAccord, { lieu: unknown }>['suite'] | { fief: IdDeLieu }): void => {
+  const s = get();
+  s.ecrireAuJournal({ sorte: 'tour', fait: {
+    genre: 'accord', numero: garanti(s.tourDeCampagne, nature.id, 'tour d’un accord').numero, accord: { id: nature.id, nom: natureDe(s, { nature }).label }, par: nommer(s, entre[par]), envers: nommer(s, entre[1 - par]),
+    ...(typeof suite === 'string' ? { suite } : { suite: 'fief', lieu: designeLeLieu(s.worldMap, suite.fief) }),
+  } });
+};
+
+/** La compagnie `id` touche `montant` : qui tient sa bourse, un membre debout d'abord. */
+function toucher(get: Get, set: Ecrire, id: IdDeCompagnie, montant: Money): void {
+  const s = get();
+  const [tresorier] = [...membresDebout(s, id), ...effectifDeLaCompagnie(s, id)];
+  if (tresorier) creditBourse(get, set, tresorier.id, montant);
+}
+
+/** La partie `de` verse `montant` à la partie `a` : seules les compagnies des joueurs ont une bourse. Rend le refus du payeur. */
+function verser(get: Get, set: Ecrire, de: PartieDAccord, a: PartieDAccord, montant: Money): RaisonDuRefus | null {
+  const refus = 'compagnie' in de ? payerLesGages(get, set, montant, { compagnie: de.compagnie.id }) : null;
+  if (!refus && 'compagnie' in a) toucher(get, set, a.compagnie.id, montant);
+  return refus;
+}
+
+/** Ce que coûte la dot de la proposition `x` ; `undefined` : elle n'en demande pas. PUR. MSR 10 l.243 */
+export const dotDe = (s: EnJeu, x: Proposition): Money | undefined => {
+  const { mariage } = natureDe(s, x);
+  return mariage && semaineDeSolde(s, x.entre, mariage.dot);
+};
+
+const memeProposition = (a: Proposition, b: Proposition): boolean => a.nature.id === b.nature.id && a.de === b.de && a.entre.every((p, i) => memePartie(p, b.entre[i]));
+
+/** La proposition `x` est acceptée : qui l'a faite paie la dot, un vassal entre au service de son seigneur, et l'accord court. */
+function conclure(get: Get, set: Ecrire, x: Proposition): void {
+  const s = get();
+  const { redevable, fief } = natureDe(s, x);
+  const [debiteur, creancier] = x.entre;
+  const dot = dotDe(s, x);
+  const epoux = dot && x.entre.flatMap((p) => ('compagnie' in p ? aMarier(s, p.compagnie.id)?.id ?? [] : []))[0];
+  if (dot) verser(get, set, x.entre[x.de], x.entre[1 - x.de], dot);
+  set((e: Jeu) => ({
+    pourparlers: e.pourparlers.filter((p) => !sontLies(p.entre, debiteur, creancier) || memeProposition(p, x)),
+    accords: [...e.accords, {
+      nature: { id: x.nature.id }, entre: x.entre, depuis: e.gameTime, ...(epoux ? { epoux } : {}),
+      ...(redevable ? { du: { echeance: e.gameTime + SEMAINES_DU_DU * minutesParSemaine(s.catalogue), versements: 0, manques: 0 } } : {}),
+    }],
+  }));
+  const seigneur = factionDe(s, creancier);
+  if (fief && 'compagnie' in debiteur && seigneur !== undefined) jouerLOpDeLaTenue(get, set, { op: 'changerDeFaction', compagnie: { id: debiteur.compagnie.id }, faction: { id: seigneur } });
+  direLAccord(get, x, x.de, 'conclu');
+}
+
+/** Écrit la proposition `x` parmi les pourparlers, refusée ou en attente, à la place de la même. */
+const noterLeRefus = (set: Ecrire, x: Proposition): void =>
+  set((s: Jeu) => ({ pourparlers: s.pourparlers.map((p) => (memeProposition(p, x) ? { ...p, refuse: true as const } : p)) }));
+
+/** La faction sollicitée tranche la proposition `x`, faite avec `dr` DR : elle accepte (`interet`), ou refuse. */
+function trancher(get: Get, set: Ecrire, x: Proposition, dr: number): void {
+  if (interet(enjeuxDe(get(), x), dr) >= 0) return conclure(get, set, x);
+  noterLeRefus(set, x);
+  if (x.entre.some((p) => 'compagnie' in p)) direLAccord(get, x, x.de, 'refuse');
+}
+
+/** La proposition `x` est faite : une faction la tranche (`trancher`) ; un joueur a la semaine pour répondre. */
+export function proposer(get: Get, set: Ecrire, x: Proposition): void {
+  set((s: Jeu) => ({ pourparlers: [...s.pourparlers, { nature: { id: x.nature.id }, entre: x.entre, de: x.de, le: s.gameTime }] }));
+  if ('faction' in x.entre[1 - x.de]) return trancher(get, set, x, 0);
+  direLAccord(get, x, x.de, 'propose');
+}
+
+const ecrireLAccord = (set: Ecrire, x: AccordConclu, f: (x: AccordConclu) => AccordConclu | null): void =>
+  set((s: Jeu) => ({ accords: s.accords.flatMap((y) => (sontLies(y.entre, ...x.entre) ? f(y) ?? [] : [y])) }));
+
+/** Le vassal de l'accord `x` quitte le service de son seigneur, s'il y est encore. */
+function rendreSaFoi(get: Get, set: Ecrire, x: AccordConclu): void {
+  const s = get();
+  const [vassal, seigneur] = x.entre;
+  if (natureDe(s, x).fief && 'compagnie' in vassal && factionDe(s, vassal) !== undefined && factionDe(s, vassal) === factionDe(s, seigneur)) {
+    jouerLOpDeLaTenue(get, set, { op: 'changerDeFaction', compagnie: { id: vassal.compagnie.id }, faction: null });
+  }
+}
+
+/** La partie de rang `rang` trahit l'accord `x` : il finit, chacune tombe pour l'autre au cran de sa rupture, et toute faction qui traite s'en souvient ; elles ne se parlent plus quelques semaines, et un vassal garde son fief et
+ *  quitte la faction. LDB 54 l.86 ; DSLF 100 l.9-11 */
+export function trahir(get: Get, set: Ecrire, x: AccordConclu, rang: 0 | 1): void {
+  const { rupture } = natureDe(get(), x);
+  direLAccord(get, x, rang, 'trahi');
+  ecrireLAccord(set, x, () => null);
+  set((s: Jeu) => ({ pourparlers: [...s.pourparlers.filter((p) => !sontLies(p.entre, ...x.entre)), { nature: x.nature, entre: x.entre, de: rang, le: s.gameTime, refuse: true as const }] }));
+  rendreSaFoi(get, set, x);
+  const s = get();
+  for (const [p, autre] of [x.entre, [x.entre[1], x.entre[0]] as const]) {
+    if ('faction' in p) faireTomberLEntente(get, set, p.faction.id, jugee(s, autre), rupture);
+  }
+  const siennes = x.entre.map((p) => factionDe(s, p));
+  noterLEntente(get, set, collectionDuCatalogue('factions', s.catalogue).flatMap((f) => (f.traite && !siennes.includes(f.id) ? [f.id] : [])), [jugee(s, x.entre[rang])], 'parjure');
+}
+
+/** Le lieu que le seigneur `faction` remettrait en fief : le moins gardé de ceux qu'elle tient, hors d'une ville gouvernée, s'il lui en reste un autre ; `undefined` : aucun. PUR. Valeur maison. LDB 54 l.84-86 */
+export function fiefARemettre(s: EnJeu, faction: Id<'faction'>): IdDeLieu | undefined {
+  const siens = (s.worldMap?.places ?? []).filter((p) => {
+    const tenant = tenantDe(s, { lieu: p.id });
+    return tenant !== null && 'faction' in tenant && tenant.faction.id === faction;
+  });
+  const gardes = (l: IdDeLieu) => nombreDHommes(hommesDuLieuEntier(s, l));
+  return siens.length < 2 ? undefined : siens.filter((p) => !p.gouvernement).map((p) => p.id).sort((a, b) => gardes(a) - gardes(b))[0];
+}
+
+/** Les soldats du lieu `lieu` le quittent ; rend ceux qu'il comptait. */
+function retirerLaGarnison(get: Get, set: Ecrire, lieu: IdDeLieu): EffectifDuLieu {
+  const soldats = auxPostes(placeById(get().worldMap!, lieu)?.effectif ?? {}, ['garnison']);
+  ecrireLEffectif(get, set, lieu, (e) => manquantsEntre(e, soldats));
+  return soldats;
+}
+
+/** Le seigneur de l'accord `x` remet le lieu `lieu` à son vassal : ses soldats rejoignent un autre de ses lieux, le Guet et la milice restent. LDB 54 l.84-86 */
+function remettreLeFief(get: Get, set: Ecrire, x: AccordConclu, lieu: IdDeLieu): void {
+  const [vassal, seigneur] = x.entre;
+  const partis = retirerLaGarnison(get, set, lieu);
+  set((s: Jeu) => ({ tenants: avecLeTenant(s.tenants, { lieu }, vassal) }));
+  changerDeSeigneur(get, set, lieu);
+  rejoindreUnLieu(get, set, factionDe(get(), seigneur), lieu, partis, lieu);
+  ecrireLAccord(set, x, (y) => ({ ...y, fief: { id: lieu } }));
+  direLAccord(get, x, 1, { fief: lieu });
+}
+
+/** Le vassal rend le fief de l'accord `x` à son seigneur, et en emmène sa garnison. LDB 54 l.84-86 */
+function rendreLeFief(get: Get, set: Ecrire, x: AccordConclu): void {
+  const s = get();
+  const [vassal, seigneur] = x.entre;
+  const lieu = x.fief?.id;
+  const faction = factionDe(s, seigneur);
+  if (lieu === undefined || faction === undefined || !('compagnie' in vassal) || !tenantEnPersonne(s, lieu, compagnieParId(s, vassal.compagnie.id)!)) return;
+  const soldats = retirerLaGarnison(get, set, lieu);
+  if (nombreDHommes(soldats) > 0) set((y: Jeu) => ({ compagnies: avecLaCompagnie(y.compagnies, vassal.compagnie.id, (c) => ({ ...c, effectif: reunis(c.effectif ?? {}, soldats) })) }));
+  jouerLOpDeLaTenue(get, set, { op: 'changerDeTenant', lieu: { lieu: { id: lieu } }, tenant: { faction: { id: faction } } });
+  changerDeSeigneur(get, set, lieu);
+}
+
+/** L'accord `x` finit sans que nul ne le trahisse. */
+function finir(get: Get, set: Ecrire, x: AccordConclu, suite: 'echu' | 'denonce', par: 0 | 1): void {
+  direLAccord(get, x, par, suite);
+  if (suite === 'denonce') rendreLeFief(get, set, x);
+  ecrireLAccord(set, x, () => null);
+  rendreSaFoi(get, set, x);
+}
+
+/** L'accord `x` n'a-t-il plus de raison d'être : son terme passé, son époux mort, une partie disparue, ou un vassal passé au service d'un autre. PUR. */
+function estCaduc(s: EnJeu, x: AccordConclu): boolean {
+  const { semaines, fief } = natureDe(s, x);
+  if (semaines !== undefined && semainesDepuis(s, x.depuis) >= semaines) return true;
+  if (x.entre.some((p) => ('compagnie' in p ? !compagnieParId(s, p.compagnie.id) : forceDe(s, p) === 0))) return true;
+  const epoux = x.epoux === undefined ? undefined : placeDuHeros(s, x.epoux)?.heros;
+  return (x.epoux !== undefined && (!epoux || !!epoux.dead)) || (!!fief && 'compagnie' in x.entre[0] && factionDe(s, x.entre[0]) !== factionDe(s, x.entre[1]));
+}
+
+/** Ce que l'échéance de l'accord `x` fait de son dû : une faction s'acquitte toujours ; un joueur l'a versé avant, ou y manque, et le deuxième manque de suite est une trahison. EDOC 05 l.240 */
+function solderLeDu(get: Get, set: Ecrire, x: AccordConclu): void {
+  const s = get();
+  const du = x.du!;
+  const [debiteur, creancier] = x.entre;
+  const paye = 'faction' in debiteur;
+  if (paye) {
+    verser(get, set, debiteur, creancier, montantDuDu(s, x));
+    if ('compagnie' in creancier) direLAccord(get, x, 0, 'verse');
+  }
+  const regle = paye || du.regle;
+  const manques = regle ? 0 : du.manques + 1;
+  ecrireLAccord(set, x, (y) => ({ ...y, du: { echeance: du.echeance + SEMAINES_DU_DU * minutesParSemaine(s.catalogue), versements: du.versements + (regle ? 1 : 0), manques } }));
+  if (regle) return paye && 'faction' in creancier ? noterLEntente(get, set, [creancier.faction.id], [jugee(s, debiteur)], 'duRegle') : undefined;
+  if (manques >= MANQUES_ADMIS) return trahir(get, set, x, 0);
+  direLAccord(get, x, 0, 'manque');
+  if ('faction' in creancier) noterLEntente(get, set, [creancier.faction.id], [jugee(s, debiteur)], 'duManque');
+}
+
+/** Les accords et les pourparlers à la clôture d'un tour : ce qui est caduc finit, ce qui est dû se solde, une proposition restée une semaine sans réponse est refusée, un vieux refus s'oublie. */
+export function suivreLesAccords(get: Get, set: Ecrire): void {
+  if (!regle('diplomatie', get().catalogue)) return;
+  for (const x of get().accords) {
+    if (estCaduc(get(), x)) finir(get, set, x, 'echu', 0);
+    else if (x.du && x.du.echeance <= get().gameTime) solderLeDu(get, set, x);
+  }
+  const s = get();
+  set({ pourparlers: s.pourparlers.flatMap((p) => {
+    const age = semainesDepuis(s, p.le);
+    return age >= SEMAINES_APRES_UN_REFUS ? [] : age >= 1 && !p.refuse && !accordEntre(s, ...p.entre) ? [{ ...p, refuse: true as const }] : [p];
+  }) });
+}
+
+/** Ce qui ferme à la compagnie `id` toute diplomatie : la règle éteinte ; en combat, sous une rencontre révélée ; aucun tour ; une compagnie inconnue, ou que nul joueur ne mène. PUR. */
+function refusDeNegocier(s: EnJeu, id: IdDeCompagnie): RaisonDuRefus | null {
+  if (!regle('diplomatie', s.catalogue)) return { motif: 'regleEteinte', regle: { id: REGLE_DE_LA_DIPLOMATIE.id } };
+  if (s.battle) return { motif: 'tourApresLeCombat' };
+  if (!s.tourDeCampagne) return { motif: 'aucunTour' };
+  if (s.tourDeCampagne.rencontres.length) return { motif: 'tourRevele' };
+  const c = compagnieParId(s, id);
+  return c && estDUnJoueur(c) ? null : { motif: 'compagnieHorsDeLaPartie' };
+}
+
+/** La proposition de l'accord `accord` que fait la compagnie `id` à la faction `faction` ; `doit` : c'est elle qui en devrait le dû. PUR. */
+export const propositionDe = (id: IdDeCompagnie, faction: Id<'faction'>, accord: Id<'accord'>, doit: boolean): Proposition =>
+  ({ nature: { id: accord }, entre: doit ? [deLaCompagnie(id), deLaFaction(faction)] : [deLaFaction(faction), deLaCompagnie(id)], de: doit ? 0 : 1 });
+
+/** Ce qui refuse à la compagnie `id` de proposer `x` (`refusDeNegocier`, `refusDeLaProposition`) : personne debout pour parler, ou une dot qu'elle ne peut payer ; `null` : elle le propose. PUR. */
+export function refusDeProposerUnAccord(s: EnJeu, id: IdDeCompagnie, x: Proposition): RaisonDuRefus | null {
+  const refus = refusDeNegocier(s, id) ?? refusDeLaProposition(s, x);
+  if (refus) return refus;
+  if (!membresDebout(s, id).length) return { motif: 'chefAbsent', compagnie: dataLabel(compagnieParId(s, id)!.label) };
+  const dot = dotDe(s, x);
+  return dot ? refusDuMontant(s, dot, { compagnie: id }) : null;
+}
+
+/** L'entente où une faction n'a plus rien à gagner d'un présent. Valeur maison. */
+const ENTENTE_ACQUISE = 60;
+
+/** Ce qui refuse à la compagnie `id` le geste `geste` envers la faction `faction` : ce qui lui ferme toute diplomatie (`refusDeNegocier`), puis, au geste, nulle proposition ou une qui ne tient plus ; une faction qui
+ *  l'estime déjà, ou un présent déjà fait cette semaine ; nul accord, rien à verser, ou pas de quoi ; un fief trop tôt demandé, déjà reçu, ou sans lieu à remettre ; un accord trop
+ *  jeune, un dû en retard, ou un mariage, pour le dénoncer ; `null` : elle le fait. PUR. */
+export function refusEnversLaFaction(s: EnJeu, id: IdDeCompagnie, faction: Id<'faction'>, geste: GesteEnversUneFaction): RaisonDuRefus | null {
+  const ferme = refusDeNegocier(s, id);
+  if (ferme) return ferme;
+  const c = compagnieParId(s, id)!;
+  const moi = deLaCompagnie(id);
+  if (geste === 'accepter' || geste === 'refuser') {
+    const x = propositionRecue(s, id, faction);
+    return !x ? { motif: 'sansProposition' } : geste === 'refuser' ? null : empechement(s, x);
+  }
+  if (geste === 'present') {
+    const p = jugee(s, moi);
+    if (!traite(s, faction)) return { motif: 'neTraitePas' };
+    if (p.faction === faction) return { motif: 'dejaDesSiens' };
+    if (ententeEnvers(s, faction, p) >= ENTENTE_ACQUISE) return { motif: 'dejaBienVu' };
+    return aDejaNote(s, faction, p, 'cadeau') ? { motif: 'cadeauRecent' } : refusDuMontant(s, prixDuPresent(s, id), { compagnie: id });
+  }
+  const x = accordEntre(s, moi, deLaFaction(faction));
+  if (!x) return { motif: 'sansAccord' };
+  const { fief, mariage, redevable } = natureDe(s, x);
+  const doit = rangDansLAccord(x.entre, moi) === 0;
+  switch (geste) {
+    case 'verserEnArgent':
+    case 'verserEnHommes':
+      if (!x.du || !doit || !redevable?.verse.includes(geste)) return { motif: 'rienADevoir' };
+      if (x.du.regle) return { motif: 'dejaVerse' };
+      return geste === 'verserEnArgent' ? refusDuMontant(s, montantDuDu(s, x), { compagnie: id }) : hommesDuDu(c) > 0 ? null : { motif: 'sansTroupe', compagnie: dataLabel(c.label) };
+    case 'demanderUnFief':
+      if (!fief || !doit) return { motif: 'pasSonVassal' };
+      if (x.fief || s.worldMap?.places.some((p) => tenantEnPersonne(s, p.id, c))) return { motif: 'tientDejaUnLieu' };
+      if (x.du!.versements + (x.du!.regle ? 1 : 0) < fief.versements) return { motif: 'vassalTropNeuf' };
+      if (ententeEnvers(s, faction, jugee(s, moi)) < fief.entente) return { motif: 'ententeTropBasse' };
+      return fiefARemettre(s, faction) === undefined ? { motif: 'sansFiefARemettre' } : null;
+    case 'denoncer':
+      if (mariage) return { motif: 'mariageIndissoluble' };
+      if (semainesDepuis(s, x.depuis) < SEMAINES_AVANT_DE_ROMPRE) return { motif: 'accordTropNeuf' };
+      return doit && x.du?.manques ? { motif: 'duEnRetard' } : null;
+    case 'trahir': return null;
+  }
+}
+
+/** Le Test de Charme des membres debout de la compagnie `id` qui propose l'accord `accord` à la faction `faction` (`propositionDe`). PUR. CRB 028 l.150-152 */
+export function epreuveDeNegociation(s: EnJeu, id: IdDeCompagnie, faction: Id<'faction'>, accord: Id<'accord'>, doit: boolean) {
+  const { skill, difficulty } = testDeRegle(REGLE_DE_LA_DIPLOMATIE.id, 'negocier', s.catalogue);
+  return garanti(monoStep({
+    id: `negociation-${id}`, kind: 'negociation', label: dataLabel(natureDe(s, { nature: { id: accord } }).label), difficulty, stake: derivedStake(REGLE_DE_LA_DIPLOMATIE, s.catalogue),
+    test: { skill }, groupe: { membres: membresDebout(s, id) }, meta: { faction, accord, doit, compagnies: [id] },
+  }, s.catalogue), accord, 'Test de la négociation');
+}
+
+/** L'issue de la négociation de l'étape `step` : la faction tranche, au DR de qui a parlé, si rien ne s'y oppose plus. */
+function jugerLaNegociation(get: Get, set: Ecrire, step: CascadeStep): void {
+  const { faction, accord, doit, compagnies } = garanti(step.meta, step.id, 'accord proposé');
+  const x = propositionDe(garanti(compagnies, step.id, 'compagnie qui propose')[0], faction as Id<'faction'>, accord as Id<'accord'>, !!doit);
+  if (empechement(get(), x)) return;
+  trancher(get, set, x, garanti(step.result, step.id, 'jet de la négociation').sl);
+}
+
+/** La compagnie `id` donne les hommes de son dû au seigneur de l'accord `x`, qui les poste au plus proche de ses lieux, hors du fief. LDB 54 l.86 */
+function donnerDesHommes(get: Get, set: Ecrire, x: AccordConclu, c: Compagnie): void {
+  const s = get();
+  const hommes = c.effectif!;
+  const reste = apresLesPertes(hommes, hommesDuDu(c));
+  set((y: Jeu) => ({ compagnies: avecLaCompagnie(y.compagnies, c.id, ({ effectif: _tous, ...sans }) => (nombreDHommes(reste) > 0 ? { ...sans, effectif: reste } : sans)) }));
+  const depuis = c.position?.lieu ?? s.tourDeCampagne?.trajets[c.id]?.vers.lieu;
+  if (depuis !== undefined) rejoindreUnLieu(get, set, factionDe(s, x.entre[1]), depuis, manquantsEntre(hommes, reste), x.fief?.id);
+}
+
+/** Les verbes de la diplomatie. */
+export function creerActionsDesAccords(get: Get, set: Ecrire) {
+  return {
+    proposerUnAccord: (compagnie: IdDeCompagnie, faction: IdDeFaction, accord: IdDAccord, doit: boolean) => {
+      const s = get();
+      const x = propositionDe(compagnie, faction as Id<'faction'>, accord as Id<'accord'>, doit);
+      const refus = refusDeProposerUnAccord(s, compagnie, x);
+      if (refus) return void refuserGeste(get, set, refus);
+      set({ pourparlers: [...s.pourparlers, { ...x, le: s.gameTime }] });
+      openSequence(get, set, { title: garanti(entreeDe('regles', REGLE_DE_LA_DIPLOMATIE.id, s.catalogue), REGLE_DE_LA_DIPLOMATIE.id, 'règle de la diplomatie').label, purpose: 'test', steps: [epreuveDeNegociation(s, compagnie, faction as Id<'faction'>, accord as Id<'accord'>, doit)] });
+    },
+    traiterAvecUneFaction: (compagnie: IdDeCompagnie, faction: IdDeFaction, geste: GesteEnversUneFaction) => {
+      const s = get();
+      const elle = faction as Id<'faction'>;
+      const refus = refusEnversLaFaction(s, compagnie, elle, geste);
+      if (refus) return void refuserGeste(get, set, refus);
+      const moi = deLaCompagnie(compagnie);
+      if (geste === 'present') {
+        payerLesGages(get, set, prixDuPresent(s, compagnie), { compagnie });
+        return noterLEntente(get, set, [elle], [jugee(s, moi)], 'cadeau');
+      }
+      if (geste === 'accepter') return conclure(get, set, propositionRecue(s, compagnie, elle)!);
+      if (geste === 'refuser') {
+        const x = propositionRecue(s, compagnie, elle)!;
+        noterLeRefus(set, x);
+        return direLAccord(get, x, x.de, 'refuse');
+      }
+      const x = accordEntre(s, moi, deLaFaction(elle))!;
+      const rang = rangDansLAccord(x.entre, moi)!;
+      switch (geste) {
+        case 'verserEnArgent':
+        case 'verserEnHommes':
+          if (geste === 'verserEnArgent') verser(get, set, moi, x.entre[1], montantDuDu(s, x));
+          else donnerDesHommes(get, set, x, compagnieParId(s, compagnie)!);
+          ecrireLAccord(set, x, (y) => ({ ...y, du: { ...y.du!, regle: true } }));
+          noterLEntente(get, set, [elle], [jugee(s, moi)], 'duRegle');
+          return direLAccord(get, x, rang, 'verse');
+        case 'demanderUnFief': return remettreLeFief(get, set, x, fiefARemettre(s, elle)!);
+        case 'denoncer': return finir(get, set, x, 'denonce', rang);
+        case 'trahir': return trahir(get, set, x, rang);
+      }
+    },
+  } satisfies FabriqueDuNoyau;
+}
+
+/** Les genres d'étape que ce module déclare. */
+export const GENRES_D_ETAPE = ['negociation'] as const;
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  appliers: {
+    /** Un accord que propose une compagnie. MyEdO/game#7712 */
+    negociation: (get, set, step) => jugerLaNegociation(get, set, step),
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+} satisfies FragmentDeTables;

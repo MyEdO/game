@@ -39,3 +39,27 @@ describe('creatures.json — la Résistance à la Magie exclut les lanceurs sous
     expect(fautes([{ id: 'resistance-a-la-magie' }], [], CRB)).toEqual([]);
   });
 });
+
+describe('creatures.json — les raffinements jugent chaque forme jouée, celle de la variante comprise (#7378)', () => {
+  const variante = (champs: object) => ({ variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, ...champs }] });
+  it('refuse le Trait que la variante range au profil quand la base le laisse en Facultatif', () => {
+    expect(fautes([], [{ id: 'furtif' }], variante({ traits: [{ id: 'furtif' }] })))
+      .toEqual([expect.stringMatching(/^0\.variants\.0\.optionals\.0 .*\["furtif",null,null,null\]/)]);
+  });
+  it('accepte le Trait que la variante fait passer du profil aux Facultatifs', () => {
+    expect(fautes([{ id: 'furtif' }], [], variante({ traits: [], optionals: [{ id: 'furtif' }] }))).toEqual([]);
+  });
+  it('juge les incompatibilités de la variante au cœur de sa garde, pas à celui du livre de l’entrée', () => {
+    const lanceur = { skills: [{ id: 'focalisation', value: 40 }] };
+    const sansSource = { variants: [{ when: { coeur: '5e' }, purchase: { price: { gold: 1, silver: 0, brass: 0 }, availability: 'rare' } }] };
+    expect(fautes([{ id: 'resistance-a-la-magie', value: 1 }], [], { ...lanceur, ...sansSource }))
+      .toEqual([expect.stringMatching(/^0\.variants\.0\.traits .*« resistance-a-la-magie » exclut « focalisation »/)]);
+    expect(fautes([{ id: 'resistance-a-la-magie', value: 1 }], [], { ...lanceur, ...variante({ skills: [] }) })).toEqual([]);
+  });
+  it('refuse la pièce décrite par le Trait Armure quand la variante ôte l’armure (LDB 85 l.39)', () => {
+    const cotte = { trappings: [{ id: 'chemise-de-mailles', decritLeTraitArmure: true }] };
+    const armure = [{ id: 'armure', value: 2, matiere: 'metal' }];
+    expect(fautes(armure, [], { ...cotte, ...variante({ traits: [] }) })).toEqual([expect.stringMatching(/^0\.variants\.0\.trappings .*Trait Armure/)]);
+    expect(fautes(armure, [], { ...cotte, ...variante({}) })).toEqual([]);
+  });
+});

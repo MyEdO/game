@@ -67,6 +67,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import {
   decorBoiteDeTest, LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE, TABLE_DU_BANC, terrainDeTest,
 } from './monde/sceneCatalogue.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 const [personnage] = LIVRE_DU_PERSONNAGE['creatures.json'];
 const [apparenceDuPersonnage] = LIVRE_DU_PERSONNAGE['planDeBestiaire.json'];
@@ -511,7 +512,7 @@ describe('édition de scène — pose', () => {
     const ent = scene.entities.find((e) => e.id === id)!;
     expect(ent).toMatchObject({ kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE } });
     expect(ent).not.toHaveProperty('label');
-    expect(nomDEntite(ent, () => undefined, CAT)).toBe('Armand du Rivage');
+    expect(nomDEntite(ent, () => undefined, sourceDeLaGraine, CAT)).toBe('Armand du Rivage');
     expect(ent.appearance).toBeUndefined();
     expect(validateScene([scene], undefined, undefined, CAT).filter((w) => w.scope === 'entity' && w.level === 'error')).toEqual([]);
   });
@@ -546,7 +547,7 @@ describe('édition de scène — pose', () => {
     const ent = r.scene.entities.find((e) => e.id === r.entityId)!;
     expect(entreeDe('creatures', ent.creature?.id, CAT)).toBeDefined();
     expect(ent).not.toHaveProperty('label');
-    expect(nomDEntite(ent, () => undefined, CAT)).toBe('Colin des Haies');
+    expect(nomDEntite(ent, () => undefined, sourceDeLaGraine, CAT)).toBe('Colin des Haies');
     // Un LIBELLÉ passé à la place d'un id est refusé net — le résolveur valide, il ne normalise pas.
     expect(() => addEnemyMember(emptyScene('scene-test', 10, 10, CAT), HORS_PROJET, '', 'Guetteur du banc', { x: 2, y: 2 }, undefined, CAT)).toThrow(/id de créature/);
   });

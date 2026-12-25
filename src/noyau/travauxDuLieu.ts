@@ -7,6 +7,7 @@ import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { constater } from './viesDesChefs';
 import type { MapPlace } from './worldMap';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex } from '../engine/clock';
@@ -32,7 +33,7 @@ export const puissanceDesTravaux = (s: Pick<Jeu, 'postesDesLieux'> & Partial<Cat
   collectionDuCatalogue('massBattleTravaux', catalogueDu(s)).reduce((n, travail) => (journeesFaites(s, lieu, travail) >= travail.journees ? n + travail.puissance : n), 0);
 
 /** Les travaux des lieux avancent des jours franchis depuis la minute `debut`, à la clôture d'un tour : chaque homme en armes de
- *  l'équipe y fait sa journée par jour, au plus `parJour` ; la milice au travail est une corvée des habitants (`constaterAuLieu`). Fini, le travail
+ *  l'équipe y fait sa journée par jour, au plus `parJour` ; la milice au travail est une corvée des habitants (`constaterAuLieu`), et des soldats, un affront à leur chef (`constater`). Fini, le travail
  *  rend ses hommes à leur poste, mécontente s'il le doit, et se dit au journal du tour, fait `travail-fini`. EERC 103 l.13, l.39-41 */
 export function avancerLesTravaux(get: Get, set: Set, debut: number): void {
   const cat = catalogueDu(get());
@@ -47,6 +48,7 @@ export function avancerLesTravaux(get: Get, set: Set, debut: number): void {
       const journees = Math.min(travail.journees, journeesFaites(s, lieu, travail) + bras * jours);
       ecrireAuLieu(get, set, 'postesDesLieux', lieu, (e) => ({ ...e, travaux: { ...e?.travaux, [travail.id]: { ...e?.travaux?.[travail.id], journees } } }));
       if (nombreDHommes(equipe, 'milice') > 0) constaterAuLieu(get, set, lieu, 'corvee');
+      if (nombreDHommes(equipe, 'garnison') > 0) constater(get, set, { lieu, poste: 'garnison' }, 'soldatsAuxTravaux');
       if (journees < travail.journees) continue;
       rappelerLesEquipes(get, set, lieu, undefined, travail.id);
       if (travail.mecontente) noterAuLieu(get, set, lieu, jaugeDuCatalogue(travail.mecontente.jauge.id, cat), travail.mecontente.facteur.id);

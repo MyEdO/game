@@ -1,10 +1,9 @@
-import { auxDes, maladieAuxDes } from './maladie.testkit';
+import { auxDes, maladieAuxDes, tickDisease } from './maladie.testkit';
 /** LDB 16 l.7, l.115 ; MSRC 16 l.142 */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import type { UpkeepDeferTest } from './types';
 import { MINUTES_PER_DAY } from './clock';
-import { tickDisease } from './disease';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -45,15 +44,15 @@ describe('le cycle de maladie pose ses États par la source unique (LDB 16)', ()
     const c = combattantDeTest({
       diseases: [{ id: 'dz-sonde', phase: 'active', symptoms: [{ symptomId: SONDE }], minutesLeft: 40 * MINUTES_PER_DAY, durationMinutes: 40 * MINUTES_PER_DAY }],
     });
-    tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), ignore, undefined, undefined, cat);
+    tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), ignore, undefined, cat);
     expect(c.conditions.filter((e) => e.id === inconscient.id)).toMatchObject([{ value: 1 }]);
   });
 
   it('l’éclatement du Vers du Reik fait perdre TOUT l’Avantage avec l’État Sonné (l.7)', () => {
-    const c = combattantDeTest({ advantage: elanFixe(3), diseases: [maladieAuxDes('vers-du-reik', desEnSuite([]), { incubation: 0 }, cat)!] });
-    for (let d = 0; d < 6; d++) tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), ignore, undefined, undefined, cat);
+    const c = combattantDeTest({ advantage: elanFixe(3), diseases: [maladieAuxDes('vers-du-reik', desEnSuite([]), { incubation: 'instant' }, cat)!] });
+    for (let d = 0; d < 6; d++) tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), ignore, undefined, cat);
     expect(c.advantage, 'l’Avantage a été perdu avant l’État').toBe(3);
-    tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), ignore, undefined, undefined, cat);
+    tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), ignore, undefined, cat);
     expect(c.conditions.filter((e) => e.id === sonne.id)).toMatchObject([{ value: 1 }]);
     expect(c.advantage, 'l’Avantage a survécu au gain d’État').toBe(0);
   });

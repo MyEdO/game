@@ -14,6 +14,7 @@ import type { Weapon } from '../engine/types';
 import { FLOWS } from './rollFlowSpecs';
 import { VERBES_DE_JET } from './flowVerbs';
 import { tableTotale } from '../lib/tableTotale';
+import { sourceDeLaGraine } from './rollSeam';
 
 const CAT = catalogueDuBanc();
 
@@ -43,7 +44,7 @@ function setup(seed: number, { destabilisante = true } = {}) {
   let far = 0;
   for (const c of b.combatants) if (c !== tireur && c !== autre) { c.pos = { x: 12 + (far % 12), y: 2 * Math.floor(far / 12) }; far++; }
   tireur.pos = { x: 3, y: 8 }; autre.pos = { x: 3, y: 10 };
-  const ours = spawnEnemy({ ref: 'ours' }, 'spawn-ours', { x: 4, y: 8 });
+  const ours = spawnEnemy({ ref: 'ours' }, 'spawn-ours', { x: 4, y: 8 }, sourceDeLaGraine);
   if (destabilisante) {
     const destab = parseQualityInstance('Déstabilisante');
     if (!destab) throw new Error('qualité Déstabilisante introuvable');

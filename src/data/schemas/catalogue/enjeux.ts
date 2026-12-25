@@ -76,16 +76,12 @@ export const estCategorieNommeeAPool = (categorie: string): categorie is Categor
 export const categorieAPool = (categorie: string): boolean =>
   estCategorieNommeeAPool(categorie) || CATEGORIES_A_POOL_DES_TABLES_TIREES.has(categorie);
 
-/** Les `kind` de la famille MALADIE : chacun joue un SYMPTÔME nommé. */
-const KINDS_A_SYMPTOME: readonly string[] = ['maladie-test-quotidien', 'maladie-perte-localisee', 'maladie-persistance', 'maladie-fin-de-symptome'];
-
 /** Catégorie de l'ENTRÉE jouée d'une clé : celle que déclare l'enjeu `kind` de `stakes` (toutes cascades
- *  confondues), sinon celle de la famille maladie, sinon `key.entryCategory` s'il a un pool. */
+ *  confondues), sinon `key.entryCategory` s'il a un pool. */
 export function categorieDeLEntreeDeLEnjeu(key: StakeKey, cat: Catalogue): string | undefined {
   let declaree: string | undefined;
   for (const e of collectionDuCatalogue('stakes', cat)) if (e.id === key.kind && e.entryCategory) declaree = e.entryCategory;
   if (declaree) return declaree;
-  if (KINDS_A_SYMPTOME.includes(key.kind)) return 'symptoms';
   return key.entryCategory !== undefined && categorieAPool(key.entryCategory) ? key.entryCategory : undefined;
 }
 

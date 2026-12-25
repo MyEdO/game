@@ -29,6 +29,17 @@ const LIVRE: Required<TableDuCoeur> = {
     'demi-solde': { mod: -10, ref: 'ADE II 08 l.56' },
     'solde-impayee': { mod: -20, ref: 'ADE II 08 l.56' },
   },
+  'affamer-une-place': {
+    'vivres-epuises': { mod: -10, ref: 'ADE II 08 l.56' },
+    'garnison-affamee': { mod: -20, ref: 'ADE II 08 l.56' },
+  },
+  'bras-de-fer-en-ville': {
+    'plus-nombreux': { mod: 1, echelle: 'dr', ref: 'DSLF 060 l.51' },
+    'deux-fois-plus-nombreux': { mod: 2, echelle: 'dr', ref: 'DSLF 060 l.51' },
+  },
+  'repousser-les-vents': {
+    'tenue-inappropriee': { mod: -1, echelle: 'dr', ref: 'LDB 46 l.150' },
+  },
   viser: { viser: { mod: 20, ref: 'LDB 14 l.52-86' } },
   'viser-une-localisation': { localisation: { mod: -20, ref: 'LDB 14 l.52-86' } },
   'superiorite-numerique': {
@@ -64,6 +75,8 @@ const LIVRE: Required<TableDuCoeur> = {
   },
   'tir-sous-la-pluie': { pluie: { mod: -10, ref: 'EDOC 08 l.76' } },
   'tir-sous-la-pluie-diluvienne': { 'pluie-diluvienne': { mod: -20, ref: 'EDOC 08 l.82' } },
+  'tirer-dans-les-vapeurs': { 'vapeurs-persistantes': { mod: -20, ref: 'Lustria 83 l.48' } },
+  'attaquer-sous-les-averses': { averses: { mod: -10, ref: 'Lustria 83 l.52' } },
   'combat-monte': {
     'cible-plus-petite': { mod: 20, ref: 'LDB 14 l.180' },
     'cibler-le-cavalier': { mod: -10, ref: 'LDB 14 l.181' },
@@ -294,6 +307,23 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
   'peser-sur-un-conseil': {
     charme: { skill: 'charme', difficulty: 'accessible', ref: 'EERC 100 l.63' },
     intimidation: { skill: 'intimidation', difficulty: 'accessible', ref: 'EERC 100 l.63' },
+    subornation: { skill: 'subornation', difficulty: 'intermediaire', ref: 'LDB 09 l.541 ; LDB 12 l.148' },
+    mensonge: { skill: 'charme', difficulty: 'intermediaire', ref: 'CRB 028 l.38 ; LDB 12 l.166' },
+  },
+  'parler-en-public': { conseil: { skill: 'charme', difficulty: 'accessible', ref: 'LDB 09 l.91-93 ; EERC 100 l.63' } },
+  'prisonniers-de-guerre': {
+    enroler: { skill: 'commandement', difficulty: 'intermediaire', ref: 'LDB 09 l.124 ; LDB 12 l.166 (maison)' },
+    refuser: { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 09 l.124 ; LDB 12 l.166 (maison)' },
+  },
+  'affamer-une-place': {
+    retenir: { skill: 'commandement', difficulty: 'intermediaire', ref: 'ADE II 08 l.56' },
+    sommer: { skill: 'intimidation', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166 (maison)' },
+    'tenir-bon': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166 (maison)' },
+  },
+  diplomatie: { negocier: { skill: 'charme', difficulty: 'intermediaire', ref: 'CRB 028 l.150-152 (maison)' } },
+  'loyaute-des-chefs': {
+    suivre: { skill: 'commandement', difficulty: 'intermediaire', ref: 'ADE II 08 l.56 (maison)' },
+    parler: { skill: 'charme', difficulty: 'intermediaire', ref: 'LDB 09 l.87 ; LDB 12 l.9 (maison)' },
   },
   'chasse-a-l-homme': {
     sommer: { skill: 'intimidation', difficulty: 'tresDifficile', ref: 'DSLF 104 l.19' },
@@ -370,7 +400,7 @@ describe('valeurs chiffrées des entités — la donnée porte le nombre du livr
     expect(findTraitById('parasite')?.passive).toContainEqual({ op: 'incomingAttackMod', mode: 'melee', amount: -10 });
   });
   it('Salve : −10 par tir suivant (AA 10 l.262) ; Arme d’équipe : −10 par Défaut redoublé (MDG 12 l.460)', () => {
-    expect(findQualityById('salve')?.capabilities?.salvo).toBe(-10);
+    expect(findQualityById('salve')?.capabilities?.salvo).toEqual({ parTirSuivant: -10 });
     expect(findQualityById('arme-d-equipe')?.capabilities?.crewedTeam).toBe(-10);
   });
   it('Maniement de deux armes : −10 aux défenses après la double frappe (LDB 10 l.773)', () => {

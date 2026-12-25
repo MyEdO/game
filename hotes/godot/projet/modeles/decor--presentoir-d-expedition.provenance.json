@@ -1,0 +1,13 @@
+{
+  "model": "decor--presentoir-d-expedition.glb",
+  "model_sha256": "3741774a3642f5404853135a8f66430b22e9486a46cc3c75597d3e9eb5beeccb",
+  "importe_le": "2026-12-24",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

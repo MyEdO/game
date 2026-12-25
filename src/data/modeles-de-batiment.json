@@ -117,8 +117,7 @@
                   "w": 0.5,
                   "h": 0.6,
                   "couleur": "#4b3a2b",
-                  "graine": 25840,
-                  "volets": false
+                  "graine": 25840
                 },
                 {
                   "type": "fenetre",
@@ -130,7 +129,7 @@
                   "h": 0.8,
                   "couleur": "#4b3a2b",
                   "graine": 25841,
-                  "volets": true
+                  "volets": "ouverts"
                 },
                 {
                   "type": "fenetre",
@@ -141,8 +140,7 @@
                   "w": 0.45,
                   "h": 0.55,
                   "couleur": "#4b3a2b",
-                  "graine": 25842,
-                  "volets": false
+                  "graine": 25842
                 },
                 {
                   "type": "fenetre",
@@ -154,7 +152,7 @@
                   "h": 0.6,
                   "couleur": "#4b3a2b",
                   "graine": 25843,
-                  "volets": true
+                  "volets": "ouverts"
                 },
                 {
                   "type": "fenetre",
@@ -165,8 +163,7 @@
                   "w": 0.6,
                   "h": 0.8,
                   "couleur": "#4b3a2b",
-                  "graine": 25844,
-                  "volets": false
+                  "graine": 25844
                 }
               ],
               "batisseur": {
@@ -342,8 +339,7 @@
               "w": 0.5,
               "h": 0.6,
               "couleur": "#4b3a2b",
-              "graine": 25840,
-              "volets": false
+              "graine": 25840
             },
             {
               "type": "fenetre",
@@ -355,7 +351,7 @@
               "h": 0.8,
               "couleur": "#4b3a2b",
               "graine": 25841,
-              "volets": true
+              "volets": "ouverts"
             },
             {
               "type": "fenetre",
@@ -366,8 +362,7 @@
               "w": 0.45,
               "h": 0.55,
               "couleur": "#4b3a2b",
-              "graine": 25842,
-              "volets": false
+              "graine": 25842
             },
             {
               "type": "fenetre",
@@ -379,7 +374,7 @@
               "h": 0.6,
               "couleur": "#4b3a2b",
               "graine": 25843,
-              "volets": true
+              "volets": "ouverts"
             },
             {
               "type": "fenetre",
@@ -390,8 +385,7 @@
               "w": 0.6,
               "h": 0.8,
               "couleur": "#4b3a2b",
-              "graine": 25844,
-              "volets": false
+              "graine": 25844
             },
             {
               "type": "fenetre",
@@ -402,8 +396,7 @@
               "w": 0.5,
               "h": 0.6,
               "couleur": "#4b3a2b",
-              "graine": 25859,
-              "volets": false
+              "graine": 25859
             },
             {
               "type": "fenetre",
@@ -414,8 +407,7 @@
               "w": 0.55,
               "h": 0.7,
               "couleur": "#4b3a2b",
-              "graine": 25860,
-              "volets": false
+              "graine": 25860
             }
           ],
           "batisseur": {
@@ -555,7 +547,7 @@
               "h": 0.7,
               "couleur": "#4b3a2b",
               "graine": 25845,
-              "volets": true
+              "volets": "ouverts"
             },
             {
               "type": "fenetre",
@@ -567,7 +559,7 @@
               "h": 0.8,
               "couleur": "#4b3a2b",
               "graine": 25846,
-              "volets": true
+              "volets": "ouverts"
             },
             {
               "type": "fenetre",
@@ -578,8 +570,7 @@
               "w": 0.5,
               "h": 0.7,
               "couleur": "#4b3a2b",
-              "graine": 25847,
-              "volets": false
+              "graine": 25847
             },
             {
               "type": "fenetre",
@@ -590,8 +581,7 @@
               "w": 0.55,
               "h": 0.7,
               "couleur": "#4b3a2b",
-              "graine": 25848,
-              "volets": false
+              "graine": 25848
             },
             {
               "type": "fenetre",
@@ -602,8 +592,7 @@
               "w": 0.5,
               "h": 0.6,
               "couleur": "#4b3a2b",
-              "graine": 25849,
-              "volets": false
+              "graine": 25849
             },
             {
               "type": "fenetre",
@@ -615,7 +604,7 @@
               "h": 0.8,
               "couleur": "#4b3a2b",
               "graine": 25850,
-              "volets": true
+              "volets": "ouverts"
             },
             {
               "type": "fenetre",
@@ -626,8 +615,7 @@
               "w": 0.6,
               "h": 0.8,
               "couleur": "#4b3a2b",
-              "graine": 25851,
-              "volets": false
+              "graine": 25851
             },
             {
               "type": "fenetre",
@@ -638,8 +626,7 @@
               "w": 0.5,
               "h": 0.6,
               "couleur": "#4b3a2b",
-              "graine": 25852,
-              "volets": false
+              "graine": 25852
             },
             {
               "type": "fenetre",
@@ -651,7 +638,7 @@
               "h": 0.6,
               "couleur": "#4b3a2b",
               "graine": 25853,
-              "volets": true
+              "volets": "ouverts"
             }
           ],
           "batisseur": {
@@ -761,7 +748,7 @@
               "h": 0.7,
               "couleur": "#4b3a2b",
               "graine": 25854,
-              "volets": true
+              "volets": "ouverts"
             },
             {
               "type": "fenetre",
@@ -772,8 +759,7 @@
               "w": 0.6,
               "h": 0.8,
               "couleur": "#4b3a2b",
-              "graine": 25855,
-              "volets": false
+              "graine": 25855
             },
             {
               "type": "fenetre",
@@ -784,8 +770,7 @@
               "w": 0.5,
               "h": 0.6,
               "couleur": "#4b3a2b",
-              "graine": 25856,
-              "volets": false
+              "graine": 25856
             },
             {
               "type": "fenetre",
@@ -797,7 +782,7 @@
               "h": 0.7,
               "couleur": "#4b3a2b",
               "graine": 25857,
-              "volets": true
+              "volets": "ouverts"
             },
             {
               "type": "porteDeFacade",
@@ -819,8 +804,7 @@
               "w": 0.5,
               "h": 0.6,
               "couleur": "#4b3a2b",
-              "graine": 25858,
-              "volets": false
+              "graine": 25858
             },
             {
               "type": "fenetre",
@@ -831,8 +815,7 @@
               "w": 0.5,
               "h": 0.6,
               "couleur": "#4b3a2b",
-              "graine": 25861,
-              "volets": false
+              "graine": 25861
             },
             {
               "type": "fenetre",
@@ -843,8 +826,7 @@
               "w": 0.55,
               "h": 0.7,
               "couleur": "#4b3a2b",
-              "graine": 25862,
-              "volets": false
+              "graine": 25862
             },
             {
               "type": "fenetre",
@@ -855,8 +837,7 @@
               "w": 0.5,
               "h": 0.6,
               "couleur": "#4b3a2b",
-              "graine": 25863,
-              "volets": false
+              "graine": 25863
             }
           ],
           "batisseur": {
@@ -1149,8 +1130,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 1,
-              "volets": false
+              "graine": 1
             },
             {
               "type": "fenetre",
@@ -1161,8 +1141,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 2,
-              "volets": false
+              "graine": 2
             },
             {
               "type": "fenetre",
@@ -1173,8 +1152,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 3,
-              "volets": false
+              "graine": 3
             },
             {
               "type": "fenetre",
@@ -1185,8 +1163,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 4,
-              "volets": false
+              "graine": 4
             },
             {
               "type": "fenetre",
@@ -1197,8 +1174,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 5,
-              "volets": false
+              "graine": 5
             },
             {
               "type": "fenetre",
@@ -1209,8 +1185,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 6,
-              "volets": false
+              "graine": 6
             },
             {
               "type": "fenetre",
@@ -1221,8 +1196,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 7,
-              "volets": false
+              "graine": 7
             },
             {
               "type": "fenetre",
@@ -1233,8 +1207,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 8,
-              "volets": false
+              "graine": 8
             },
             {
               "type": "fenetre",
@@ -1245,8 +1218,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 9,
-              "volets": false
+              "graine": 9
             },
             {
               "type": "fenetre",
@@ -1257,8 +1229,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 10,
-              "volets": false
+              "graine": 10
             },
             {
               "type": "fenetre",
@@ -1269,8 +1240,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 11,
-              "volets": false
+              "graine": 11
             },
             {
               "type": "fenetre",
@@ -1281,8 +1251,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 12,
-              "volets": false
+              "graine": 12
             },
             {
               "type": "fenetre",
@@ -1293,8 +1262,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 13,
-              "volets": false
+              "graine": 13
             },
             {
               "type": "fenetre",
@@ -1305,8 +1273,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 14,
-              "volets": false
+              "graine": 14
             },
             {
               "type": "fenetre",
@@ -1317,8 +1284,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 15,
-              "volets": false
+              "graine": 15
             },
             {
               "type": "fenetre",
@@ -1329,8 +1295,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 16,
-              "volets": false
+              "graine": 16
             },
             {
               "type": "fenetre",
@@ -1341,8 +1306,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 17,
-              "volets": false
+              "graine": 17
             },
             {
               "type": "fenetre",
@@ -1353,8 +1317,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 18,
-              "volets": false
+              "graine": 18
             },
             {
               "type": "fenetre",
@@ -1365,8 +1328,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 19,
-              "volets": false
+              "graine": 19
             },
             {
               "type": "fenetre",
@@ -1377,8 +1339,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 20,
-              "volets": false
+              "graine": 20
             },
             {
               "type": "fenetre",
@@ -1389,8 +1350,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 21,
-              "volets": false
+              "graine": 21
             },
             {
               "type": "fenetre",
@@ -1401,8 +1361,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 22,
-              "volets": false
+              "graine": 22
             },
             {
               "type": "fenetre",
@@ -1413,8 +1372,7 @@
               "w": 0.3,
               "h": 0.85,
               "couleur": "#584333",
-              "graine": 23,
-              "volets": false
+              "graine": 23
             }
           ],
           "batisseur": {

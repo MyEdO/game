@@ -514,7 +514,9 @@
     "id": "caserne",
     "type": "lieux-services",
     "label": "Caserne",
-    "icon": "objet/bouclier"
+    "icon": "objet/bouclier",
+    "nourritLesSiens": true,
+    "maison": "MyEdO/game#7616 : le livre ne dit pas qui nourrit une garnison. Son seigneur : ses soldats y ont le gîte et le couvert sans payer."
   },
   {
     "id": "poste-du-guet",
@@ -571,7 +573,17 @@
     "id": "camp-armee",
     "type": "lieux-services",
     "label": "Camp de l’armée",
-    "icon": "repos/campement"
+    "icon": "repos/campement",
+    "nourritLesSiens": true,
+    "maison": "MyEdO/game#7616 : le livre ne dit pas qui nourrit une garnison. Son seigneur : ses soldats y ont le gîte et le couvert sans payer."
+  },
+  {
+    "id": "campement",
+    "type": "lieux-services",
+    "label": "Campement",
+    "icon": "repos/campement",
+    "nourritLesSiens": true,
+    "maison": "MyEdO/game#7616 : le gîte d’une tribu, d’une harde ou d’une bande hors des lieux habités, qui loge et nourrit les siens de ce qu’elle chasse et pille alentour."
   },
   {
     "id": "tableau-d-annonces",
@@ -1438,19 +1450,25 @@
         "consequence": {
           "kind": "choix",
           "invite": "Dédommager le client du colis perdu, pour le triple de l’intérêt de l’Entreprise, plutôt que tenter de le récupérer pendant la prochaine aventure ?",
-          "prix": {
-            "montant": {
-              "deLEntreprise": {
-                "base": "interet",
-                "pct": 300
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "prix": {
+                "montant": {
+                  "deLEntreprise": {
+                    "base": "interet",
+                    "pct": 300
+                  }
+                },
+                "payeur": "heros"
               }
             },
-            "payeur": "heros"
-          },
-          "oui": {
-            "kind": "sequence",
-            "etapes": []
-          }
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
         },
         "maison": "Colis intercepté : l’intérêt de l’Entreprise est celui de son niveau réel, dû ou non (M30, #5481)"
       },
@@ -2136,26 +2154,36 @@
           "alors": {
             "kind": "choix",
             "invite": "Accepter la commande, en consacrant toutes ses Activités de la période aux Revenus ?",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "revenusObliges",
-                    "toutes": true
-                  },
-                  {
-                    "op": "activiteOfferte",
-                    "activites": [
-                      "revenus",
-                      "revenus-5e"
+            "options": [
+              {
+                "id": "oui",
+                "label": "Oui",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "revenusObliges",
+                        "toutes": true
+                      },
+                      {
+                        "op": "activiteOfferte",
+                        "activites": [
+                          "revenus",
+                          "revenus-5e"
+                        ]
+                      }
                     ]
                   }
-                ]
+                }
+              },
+              {
+                "id": "non",
+                "label": "Non"
               }
-            }
+            ]
           }
         }
       }
@@ -2584,71 +2612,91 @@
         "consequence": {
           "kind": "choix",
           "invite": "Riposter contre la bande rivale, plutôt que reculer ?",
-          "oui": {
-            "kind": "sequence",
-            "etapes": [
-              {
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "extenue"
+                          },
+                          "pourLaProchaineAventure": "pendant"
+                        },
+                        {
+                          "op": "testMod",
+                          "amount": 20,
+                          "groupes": [
+                            "criminel"
+                          ],
+                          "pourLaProchaineAventure": "jusquALaFin"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "choix",
+                    "invite": "Porter la guerre jusqu’à son repaire ? Sinon, le conflit s’arrête là.",
+                    "options": [
+                      {
+                        "id": "oui",
+                        "label": "Oui",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "rivalite",
+                                "geste": "ouvrir"
+                              },
+                              {
+                                "op": "suiteDEvenement",
+                                "rangee": "entreprise-rival-debauche",
+                                "quand": "chaqueInterlude"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "non",
+                        "label": "Non"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non",
+              "flow": {
                 "kind": "effet",
                 "effet": {
                   "type": "ops",
                   "on": "heros",
                   "ops": [
                     {
-                      "op": "condition",
-                      "id": {
-                        "id": "extenue"
-                      },
-                      "pourLaProchaineAventure": "pendant"
-                    },
-                    {
-                      "op": "testMod",
-                      "amount": 20,
-                      "groupes": [
-                        "criminel"
-                      ],
-                      "pourLaProchaineAventure": "jusquALaFin"
+                      "op": "revenusInterdits",
+                      "parLEntreprise": true,
+                      "investisseurs": true
                     }
                   ]
                 }
-              },
-              {
-                "kind": "choix",
-                "invite": "Porter la guerre jusqu’à son repaire ? Sinon, le conflit s’arrête là.",
-                "oui": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "heros",
-                    "ops": [
-                      {
-                        "op": "rivalite",
-                        "geste": "ouvrir"
-                      },
-                      {
-                        "op": "suiteDEvenement",
-                        "rangee": "entreprise-rival-debauche",
-                        "quand": "chaqueInterlude"
-                      }
-                    ]
-                  }
-                }
               }
-            ]
-          },
-          "non": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "revenusInterdits",
-                  "parLEntreprise": true,
-                  "investisseurs": true
-                }
-              ]
             }
-          }
+          ]
         },
         "maison": "Le bonus de +20 aux interactions avec les criminels n’a pas de terme (ADE3 12 l.35) : il dure jusqu’à la fin de la prochaine aventure, envers tout criminel, d’ici ou d’ailleurs. Porter la guerre, second règlement du conflit (ADE3 12 l.59), installe la bande rivale en ville, un concurrent comme un autre."
       },
@@ -3422,19 +3470,29 @@
         "consequence": {
           "kind": "choix",
           "invite": "Assumer la transgression comme votre faute, plutôt qu’appeler le châtiment de votre dieu ?",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "sinMod",
-                  "amount": 1
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "sinMod",
+                      "amount": 1
+                    }
+                  ]
                 }
-              ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         }
       },
       {
@@ -5548,28 +5606,38 @@
         "consequence": {
           "kind": "choix",
           "invite": "Secourir les travailleurs du Domaine, pour l’intérêt de l’Entreprise ?",
-          "prix": {
-            "montant": {
-              "deLEntreprise": {
-                "base": "interet",
-                "pct": 100
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "prix": {
+                "montant": {
+                  "deLEntreprise": {
+                    "base": "interet",
+                    "pct": 100
+                  }
+                },
+                "payeur": "heros"
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "penalitesDeStatutIgnorees",
+                      "pourLaProchaineAventure": "jusquALaFin"
+                    }
+                  ]
+                }
               }
             },
-            "payeur": "heros"
-          },
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "penalitesDeStatutIgnorees",
-                  "pourLaProchaineAventure": "jusquALaFin"
-                }
-              ]
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         },
         "maison": "La charité aux plus pauvres : l’intérêt de l’Entreprise est celui de son niveau réel, dû ou non (M30, #5481)"
       },
@@ -6829,48 +6897,58 @@
         "consequence": {
           "kind": "choix",
           "invite": "Retirer l’annonce, plutôt que la laisser paraître ?",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "revenusDIntermede",
-                  "pct": -50,
-                  "parLEntreprise": true,
-                  "investisseurs": true,
-                  "sourceVisee": {
-                    "id": "edition-annonces"
-                  }
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "revenusDIntermede",
+                      "pct": -50,
+                      "parLEntreprise": true,
+                      "investisseurs": true,
+                      "sourceVisee": {
+                        "id": "edition-annonces"
+                      }
+                    }
+                  ]
                 }
-              ]
-            }
-          },
-          "non": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "revenusDIntermede",
-                  "pct": -50,
-                  "parLEntreprise": true,
-                  "investisseurs": true
-                },
-                {
-                  "op": "revenusDIntermede",
-                  "pct": 50,
-                  "parLEntreprise": true,
-                  "investisseurs": true,
-                  "sourceVisee": {
-                    "id": "edition-annonces"
-                  }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "revenusDIntermede",
+                      "pct": -50,
+                      "parLEntreprise": true,
+                      "investisseurs": true
+                    },
+                    {
+                      "op": "revenusDIntermede",
+                      "pct": 50,
+                      "parLEntreprise": true,
+                      "investisseurs": true,
+                      "sourceVisee": {
+                        "id": "edition-annonces"
+                      }
+                    }
+                  ]
                 }
-              ]
+              }
             }
-          }
+          ]
         }
       },
       {
@@ -6903,25 +6981,35 @@
           "alors": {
             "kind": "choix",
             "invite": "Consacrer une Activité à la réimpression ?",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "activitesDIntermede",
-                    "delta": -1
-                  },
-                  {
-                    "op": "suiteDEvenement",
-                    "rangee": "edition-reimpression",
-                    "quand": "interludeSuivant",
-                    "duTireur": true
+            "options": [
+              {
+                "id": "oui",
+                "label": "Oui",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "activitesDIntermede",
+                        "delta": -1
+                      },
+                      {
+                        "op": "suiteDEvenement",
+                        "rangee": "edition-reimpression",
+                        "quand": "interludeSuivant",
+                        "duTireur": true
+                      }
+                    ]
                   }
-                ]
+                }
+              },
+              {
+                "id": "non",
+                "label": "Non"
               }
-            }
+            ]
           }
         }
       }
@@ -7487,7 +7575,7 @@
       "page": 101,
       "note": "DSLF 099 l.43-51 ; DSLF 100 l.5-9"
     },
-    "maison": "Une bande ne coûte rien à former ni à étendre : le livre n’en chiffre pas le prix. Son niveau 1 est la bande, son niveau 2 le fief de deux bandes. Un membre reçoit ou verse ce que vaut un gang, une pièce de son Échelon par niveau et par mois. Un interlude sans chef lui coûte un niveau, et la dissout au premier (« if a band is left without leadership they may find a new chief », DSLF 099 l.45 ; MyEdO/game#7467). Une bande compte quatre hommes, pour en envoyer deux sur les routes et en garder deux, le moins qui fasse une bande ; un fief en compte huit (DSLF 099 l.43 ; DSLF 100 l.5 ; MyEdO/game#7728).",
+    "maison": "Une bande ne coûte rien à former ni à étendre : le livre n’en chiffre pas le prix. Son niveau 1 est la bande, son niveau 2 le fief de deux bandes. Un membre reçoit ou verse ce que vaut un gang, une pièce de son Échelon par niveau et par mois. Un interlude sans chef lui coûte un niveau, et la dissout au premier (« if a band is left without leadership they may find a new chief », DSLF 099 l.45 ; MyEdO/game#7467). La bande loge et nourrit les siens (MyEdO/game#7616). Une bande compte quatre hommes, pour en envoyer deux sur les routes et en garder deux, le moins qui fasse une bande ; un fief en compte huit (DSLF 099 l.43 ; DSLF 100 l.5 ; MyEdO/game#7728).",
     "niveaux": [
       {
         "cout": {
@@ -7572,7 +7660,8 @@
         "label": "Repaire"
       }
     ],
-    "quotaParNiveau": 1
+    "quotaParNiveau": 1,
+    "nourritLesSiens": true
   },
   {
     "id": "guilde-de-chasseurs-de-primes",
@@ -8709,25 +8798,35 @@
               "alors": {
                 "kind": "choix",
                 "invite": "Congédier le contremaître ?",
-                "oui": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "heros",
-                    "ops": [
-                      {
-                        "op": "demarquer",
-                        "sorte": {
-                          "id": "mine"
-                        },
-                        "marques": [
-                          "contremaitre"
-                        ],
-                        "renvoi": true
+                "options": [
+                  {
+                    "id": "oui",
+                    "label": "Oui",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "demarquer",
+                            "sorte": {
+                              "id": "mine"
+                            },
+                            "marques": [
+                              "contremaitre"
+                            ],
+                            "renvoi": true
+                          }
+                        ]
                       }
-                    ]
+                    }
+                  },
+                  {
+                    "id": "non",
+                    "label": "Non"
                   }
-                }
+                ]
               }
             },
             {
@@ -8746,25 +8845,35 @@
               "alors": {
                 "kind": "choix",
                 "invite": "Congédier l’ingénieur ?",
-                "oui": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "heros",
-                    "ops": [
-                      {
-                        "op": "demarquer",
-                        "sorte": {
-                          "id": "mine"
-                        },
-                        "marques": [
-                          "ingenieur"
-                        ],
-                        "renvoi": true
+                "options": [
+                  {
+                    "id": "oui",
+                    "label": "Oui",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "demarquer",
+                            "sorte": {
+                              "id": "mine"
+                            },
+                            "marques": [
+                              "ingenieur"
+                            ],
+                            "renvoi": true
+                          }
+                        ]
                       }
-                    ]
+                    }
+                  },
+                  {
+                    "id": "non",
+                    "label": "Non"
                   }
-                }
+                ]
               }
             },
             {
@@ -8783,25 +8892,35 @@
               "alors": {
                 "kind": "choix",
                 "invite": "Congédier l’alchimiste ?",
-                "oui": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "heros",
-                    "ops": [
-                      {
-                        "op": "demarquer",
-                        "sorte": {
-                          "id": "mine"
-                        },
-                        "marques": [
-                          "alchimiste"
-                        ],
-                        "renvoi": true
+                "options": [
+                  {
+                    "id": "oui",
+                    "label": "Oui",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "demarquer",
+                            "sorte": {
+                              "id": "mine"
+                            },
+                            "marques": [
+                              "alchimiste"
+                            ],
+                            "renvoi": true
+                          }
+                        ]
                       }
-                    ]
+                    }
+                  },
+                  {
+                    "id": "non",
+                    "label": "Non"
                   }
-                }
+                ]
               }
             },
             {
@@ -8820,25 +8939,35 @@
               "alors": {
                 "kind": "choix",
                 "invite": "Congédier l’avocat ?",
-                "oui": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "heros",
-                    "ops": [
-                      {
-                        "op": "demarquer",
-                        "sorte": {
-                          "id": "mine"
-                        },
-                        "marques": [
-                          "avocat"
-                        ],
-                        "renvoi": true
+                "options": [
+                  {
+                    "id": "oui",
+                    "label": "Oui",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "demarquer",
+                            "sorte": {
+                              "id": "mine"
+                            },
+                            "marques": [
+                              "avocat"
+                            ],
+                            "renvoi": true
+                          }
+                        ]
                       }
-                    ]
+                    }
+                  },
+                  {
+                    "id": "non",
+                    "label": "Non"
                   }
-                }
+                ]
               }
             }
           ]
@@ -9718,6 +9847,269 @@
       "page": 125,
       "note": "Salzenmund 65 l.25-27"
     }
+  },
+  {
+    "id": "culte-de-khaine",
+    "type": "lieux-services",
+    "label": "Culte de Khaine",
+    "icon": "foi/chapelle",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 114,
+      "note": "HEPG 49 l.45"
+    },
+    "maison": "Le livre ne dit ni où se tient le rituel ni ce que vaut un second avant la fin du premier : un lieu de culte que place l’auteur de la carte, et un effet qui remplace le précédent sans s’y ajouter. « La faction ou l’espèce adverse » est le Groupe que portent le plus d’adversaires debout.",
+    "offres": [
+      {
+        "id": "priere-rituelle-a-khaine",
+        "label": "Prendre part au rituel de Khaine",
+        "flow": {
+          "kind": "choix",
+          "invite": "Prendre part au rituel de Khaine",
+          "chacunParmi": [
+            "elfe"
+          ],
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "priere"
+                      },
+                      "difficulty": "accessible"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effet": "ferveur-rituelle",
+                            "effects": [
+                              {
+                                "trigger": "onCombatStart",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "gainResource",
+                                        "resource": "determination",
+                                        "amount": 1,
+                                        "finDeRencontre": true
+                                      },
+                                      {
+                                        "op": "gainAdvantage",
+                                        "amount": 1
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ],
+                        "pendantJours": 1
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  },
+                  {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "intermediaire"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "grantTrait",
+                            "trait": {
+                              "id": "frenesie"
+                            }
+                          },
+                          {
+                            "op": "effetsDeclenches",
+                            "effet": "fureur-rituelle",
+                            "effects": [
+                              {
+                                "trigger": "onEtatPsychologique",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "test",
+                                  "test": {
+                                    "stake": {
+                                      "key": {
+                                        "dataset": "flux",
+                                        "kind": "fureur-rituelle"
+                                      }
+                                    },
+                                    "skill": {
+                                      "id": "calme"
+                                    },
+                                    "difficulty": "accessible"
+                                  },
+                                  "reussite": {
+                                    "kind": "sequence",
+                                    "etapes": []
+                                  },
+                                  "echec": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "grantPsychTrait",
+                                          "psychType": {
+                                            "id": "haine"
+                                          },
+                                          "groupeAdverse": true
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                "psych": "frenesie"
+                              }
+                            ]
+                          }
+                        ],
+                        "pendantJours": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "when": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "race",
+              "id": "haut-elfe"
+            },
+            {
+              "kind": "race",
+              "id": "elfe-sylvain"
+            },
+            {
+              "kind": "race",
+              "id": "elfe-noir"
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Seuls des Elfes prennent part à ce rituel."
+        }
+      }
+    ]
+  },
+  {
+    "id": "culte-d-atharti",
+    "type": "lieux-services",
+    "label": "Culte d’Atharti",
+    "icon": "foi/chapelle",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.33"
+    },
+    "maison": "Le livre ne dit pas où se tient la prière rituelle : un lieu de culte que place l’auteur de la carte. Un gain écarté l’est avant le Test de seuil ; un échec ne se pare pas une seconde fois.",
+    "offres": [
+      {
+        "id": "priere-rituelle-a-atharti",
+        "label": "Prendre part au rituel d’Atharti",
+        "flow": {
+          "kind": "choix",
+          "invite": "Prendre part au rituel d’Atharti",
+          "chacunParmi": [
+            "elfe"
+          ],
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "corruptionExposure",
+                      "parade": {
+                        "align": "slaanesh",
+                        "skill": {
+                          "id": "priere"
+                        },
+                        "difficulty": "intermediaire",
+                        "aggravee": true
+                      }
+                    }
+                  ],
+                  "pendantJours": 1
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "when": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "race",
+              "id": "haut-elfe"
+            },
+            {
+              "kind": "race",
+              "id": "elfe-sylvain"
+            },
+            {
+              "kind": "race",
+              "id": "elfe-noir"
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Seuls des Elfes prennent part à ce rituel."
+        }
+      }
+    ]
   },
   {
     "id": "tunnel",

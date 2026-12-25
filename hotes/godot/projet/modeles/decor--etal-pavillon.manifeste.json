@@ -1,0 +1,51 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "etal-pavillon"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "rayure",
+      "palette": "vet1",
+      "matiere": "prop--toile-rouge"
+    },
+    {
+      "nom": "fond",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "pomme",
+      "palette": "accent",
+      "matiere": "prop--chapeau-rouge"
+    },
+    {
+      "nom": "chou",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "pain",
+      "palette": "cuir",
+      "matiere": "prop--croute"
+    },
+    {
+      "nom": "fromage",
+      "palette": "corps",
+      "matiere": "prop--cire"
+    }
+  ],
+  "glb": {
+    "sha256": "116d45879f28b938fec68a6b126d5a5347af4dfaa783eb5e122b21fd5f29be36",
+    "octets": 375464
+  }
+}

@@ -131,11 +131,6 @@ jobs:
         run: git status --porcelain && test -z "$(git status --porcelain)"
 
   # Les LECTEURS de docs/ et docs/raw/.
-  # `comptes:plage` (#2705, scripts/guards/comptes-plage.mts) : la porte des volets SOUS LA PORTE sur la plage
-  # `merge-base origin/main..HEAD` — aucun compte ne monte, aucun site n'y naît, aucun plancher ne cède, à détecteur
-  # constant ; puis l'inventaire de la dette que la donnée révèle (#3021), hors de la porte, au résumé du job ; sautée
-  # sur un push documentaire, qui ne touche aucune donnée. Elle se joue ici pour répartir la durée de la course de
-  # file entre les jobs (#3412).
   docs:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'merge_group' }}
@@ -166,8 +161,6 @@ jobs:
         run: npm run raw:check-source-puces
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' raw:check-renvois ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:check-renvois
-      - if: ${{ !contains(steps.prologue.outputs.sautees, ' comptes:plage ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run comptes:plage
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' test:raw ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:raw
       - name: Arbre inchangé
@@ -470,6 +463,11 @@ jobs:
   # recettes se partagent la lane locale `types` (`LANE_LOCALE_DE_JOB`).
   # `mods:check` (#2278, scripts/mods/verifier.mjs) : la garde des mods Claude Code de .claude/skills/,
   # jouée sur des copies sous os.tmpdir() ; son `lit` chevauche `.claude/`, elle n'est jamais sautée.
+  # `comptes:plage` (#2705, scripts/guards/comptes-plage.mts) : la porte des volets SOUS LA PORTE sur la plage
+  # `merge-base origin/main..HEAD` — aucun compte ne monte, aucun site n'y naît, aucun plancher ne cède, à détecteur
+  # constant ; puis l'inventaire de la dette que la donnée révèle (#3021), hors de la porte, au résumé du job ; sautée
+  # sur un push documentaire, qui ne touche aucune donnée. Elle se joue ici pour répartir la durée de la course de
+  # file entre les jobs (#3412).
   corpus:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'merge_group' }}
@@ -482,6 +480,8 @@ jobs:
         uses: ./.github/actions/prologue
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' test:corpus ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:corpus
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' comptes:plage ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run comptes:plage
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run mods:check
       - name: Arbre inchangé

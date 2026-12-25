@@ -17,7 +17,7 @@ import { EYE_H, RAYON_DE_L_OEIL_M } from './relief';
 import { reperesDuReleve } from './reperesDuReleve';
 import type { Emprise, Scene } from './scene';
 import { empriseResolue } from './volume/emprises';
-import { prismesDesDecors } from './volume/partsDesCases';
+import { prismesDesDecors } from './volume/passagesDuCorps';
 
 type Point = { x: number; y: number };
 /** Les parts d'un segment du plan que quelque chose couvre, en fractions de son départ vers son arrivée. */
@@ -118,10 +118,12 @@ export function regardDans(scene: Scene, cat: Catalogue, { plans, vitres, portes
       poser(bande(p.a, p.b, p.epaisseur / 2), morceauxDuMur(p, ouvertures), garde ? 'moyenne' : 'totale', !garde);
     }
   }
+  const solsDe = new Map<string | undefined, number[]>();
+  for (const { emprise, sol } of planchers) solsDe.set(emprise, [...solsDe.get(emprise) ?? [], sol]);
   /** Un plancher, ou le plafond du dernier étage d'une maison. */
   const dalles = planchers.flatMap((c) => {
     const lieu = [c.contour, ...(c.tourelles ?? [])].flat(), dalle = (h: number, trous: Point[][]) => [boiteDe(lieu), { h, perce: (p: Point) => !surLePlancher(p, c) || dansUn(p, trous) }] as const;
-    const couvert = planchers.some((d) => d.emprise === c.emprise && Math.abs(d.sol - c.plafond) < EPSILON);
+    const couvert = solsDe.get(c.emprise)!.some((sol) => Math.abs(sol - c.plafond) < EPSILON);
     return [dalle(c.sol, c.trous), ...(c.emprise && !couvert ? [dalle(c.plafond, [])] : [])];
   });
 

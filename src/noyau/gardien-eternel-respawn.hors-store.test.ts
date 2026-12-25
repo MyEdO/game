@@ -15,6 +15,7 @@ import { spawnEnemy } from './monde/spawn';
 import { mergeCreatureProfile } from './monde/resolveursDuNarratif';
 import { findCreatureById } from '../data';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 /**
  * Trait Gardien éternel (Prédateur sanglant — Bestiaire de Middenheim, #19) : « si l'élémentaire incarné
@@ -105,9 +106,10 @@ describe('Trait Gardien éternel — reconstitution différée (op scheduleRespa
     const { h, executeAt } = slayAndSchedule();
     h.set({ gameTime: executeAt }); // l'horloge atteint l'échéance
     fireScheduledEffects(h.get as never, h.set as never);
-    const respawned = h.state().battle.combatants.filter((x: Combatant) => x.summon && x.creatureId === GUARD_CREATURE);
+    const respawned = h.state().battle.combatants.filter((x: Combatant) => !x.dead && x.creatureId === GUARD_CREATURE);
     expect(respawned).toHaveLength(1);
-    expect(respawned[0].id).not.toBe('gardien'); // une nouvelle incarnation, pas le cadavre
+    expect(respawned[0].id).toBe('gardien'); // à la place de son cadavre
+    expect(h.state().battle.combatants).toHaveLength(1);
     expect(respawned[0].kind).toBe('ennemi'); // même camp que le défunt → hostile au groupe
     expect(faitsDe(h.state().journal), 'l’incarnation nouvelle entre, nommée par elle-même (#6867)')
       .toEqual([{ genre: 'presence', cible: respawned[0].id, camp: 'hostile', raison: 'reconstitution', valeur: 1 }]);
@@ -118,7 +120,7 @@ describe('Trait Gardien éternel — reconstitution différée (op scheduleRespa
     const { h, executeAt } = slayAndSchedule();
     h.set({ gameTime: executeAt - 1 });
     fireScheduledEffects(h.get as never, h.set as never);
-    expect(h.state().battle.combatants.filter((x: Combatant) => x.summon).length).toBe(0);
+    expect(h.state().battle.combatants.filter((x: Combatant) => !x.dead).length).toBe(0);
     expect(h.state().scheduledEffects).toHaveLength(1);
   });
 
@@ -126,7 +128,7 @@ describe('Trait Gardien éternel — reconstitution différée (op scheduleRespa
     const { h, executeAt } = slayAndSchedule();
     h.set({ flags: { [CANCEL_FLAG]: true }, gameTime: executeAt });
     fireScheduledEffects(h.get as never, h.set as never);
-    expect(h.state().battle.combatants.filter((x: Combatant) => x.summon).length).toBe(0);
+    expect(h.state().battle.combatants.filter((x: Combatant) => !x.dead).length).toBe(0);
     expect(h.state().scheduledEffects).toHaveLength(0);
   });
 });
@@ -142,14 +144,14 @@ describe("Gardien éternel — `ref:'self'` reconstitue la FICHE du défunt, que
     expect(se).toHaveLength(1);
     h.set({ gameTime: se[0].executeAt });
     fireScheduledEffects(h.get as never, h.set as never);
-    const revenus = h.state().battle.combatants.filter((x: Combatant) => x.summon);
+    const revenus = h.state().battle.combatants.filter((x: Combatant) => !x.dead);
     expect(revenus).toHaveLength(1);
     return revenus[0];
   };
 
   it('un preset de PNJ nommé revient avec SA fiche : son libellé et sa CC surchargée, pas la base', () => {
     const preset = mergeCreatureProfile(findCreatureById(GUARD_CREATURE)!, { label: 'Gardien nommé', char: { 'capacite-de-combat': 99 } });
-    const defunt = spawnEnemy({ presetCreature: preset, presetId: 'gardien-nomme' }, 'gardien-nomme', { x: 6, y: 6 });
+    const defunt = spawnEnemy({ presetCreature: preset, presetId: 'gardien-nomme' }, 'gardien-nomme', { x: 6, y: 6 }, sourceDeLaGraine);
     expect(defunt.characteristics['capacite-de-combat']).toBe(99);
     const revenu = reconstitue(defunt);
     expect(revenu.label).toBe('Gardien nommé');
@@ -157,7 +159,7 @@ describe("Gardien éternel — `ref:'self'` reconstitue la FICHE du défunt, que
   });
 
   it('un statbloc d’auteur portant le Trait revient avec SON statbloc', () => {
-    const defunt = spawnEnemy({ statblock: { type: 'statblock', label: 'Gardien de statbloc', char: { 'capacite-de-combat': 42, B: 20 }, traits: [{ id: 'gardien-eternel' }] } }, 'gardien-sb', { x: 6, y: 6 });
+    const defunt = spawnEnemy({ statblock: { type: 'statblock', label: 'Gardien de statbloc', char: { 'capacite-de-combat': 42, B: 20 }, traits: [{ id: 'gardien-eternel' }] } }, 'gardien-sb', { x: 6, y: 6 }, sourceDeLaGraine);
     const revenu = reconstitue(defunt);
     expect(revenu.label).toBe('Gardien de statbloc');
     expect(revenu.characteristics['capacite-de-combat']).toBe(42);

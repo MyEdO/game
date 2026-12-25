@@ -66,7 +66,7 @@ function traitPsyChoisi({ auChoix: _auChoix, cible, envers, ...o }: OctroiDeTrai
 
 /** `o` attend-elle encore son choix ? */
 export const estOpAChoix = (o: GameOp): o is OpAChoix => (o.op === 'grantTrait' && !!o.choix) || ((o.op === 'augmentWeapon' || o.op === 'poserDesQualites' || o.op === 'suspendreLObjet' || o.op === 'sortOuvert') && !!o.auChoix)
-  || (o.op === 'objetPerdu' && o.tirage === 'auChoix' && !o.objet)
+  || (o.op === 'objetPerdu' && o.tirage === 'auChoix')
   || (o.op === 'perdreUnAcquis' && !o.auHasard && !o.talent && !o.competence)
   || (o.op === 'push' && o.direction === 'auChoixAChaqueFois')
   || traitsPsyAuChoix(o).length > 0
@@ -87,7 +87,7 @@ export function resoudreLeChoixDOp(o: OpAChoix, cle: string, cat: Catalogue = ca
   if (o.op === 'grantPsychTrait') return traitPsyChoisi(o, cle, cat);
   if (o.op === 'aura') return { ...o, passive: o.passive.map((p) => (p.op === 'grantPsychTrait' && p.auChoix ? traitPsyChoisi(p, cle, cat) as typeof p : p)) };
   if (o.op === 'perdreUnAcquis') return { ...o, ...designation(acquisDeLaCle(cle)) };
-  if (o.op === 'objetPerdu') return { ...o, objet: { id: cle as Id<'trapping'> } };
+  if (o.op === 'objetPerdu') return { op: 'objetPerdu', tirage: 'designe', objet: cle };
   if (o.op === 'sortOuvert') {
     const { auChoix: _auChoix, ...ouvert } = o;
     return { ...ouvert, spell: { id: cle as Id<'spell'> } };

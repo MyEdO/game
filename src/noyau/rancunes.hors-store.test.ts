@@ -57,7 +57,7 @@ const AMBITIONS = [
 /** Le banc au cœur 5e, `e1`, `e2` et `h1`, elfes ceux d'`elfes`. */
 function ouvrir(elfes: readonly string[] = ['e1', 'e2']): Banc {
   resetSceneRegistry();
-  const banc = ouvrirLeBanc({ etat: { tientUneReserve: true }, catalogue: CAT, graine: 3, desFixes: true });
+  const banc = ouvrirLeBanc({ catalogue: CAT, graine: 3, desFixes: true });
   const scene = emptyScene('scene', 12, 12);
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
   banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'scene', worldMap: null, narratif: { ...emptyNarratif(), ambitions: AMBITIONS }, projet: null });

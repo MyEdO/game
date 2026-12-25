@@ -167,7 +167,7 @@ function rendu() {
     bandeTriggeredTest: 'MÊME porte, N TESTEURS (#1657) : une BANDE de N rangées pour les porteurs surfacés.',
     collectRoundEndTestSteps: 'Tests de FIN DE ROUND d\'un porteur surfacé : une étape influençable par source d\'effet.',
     routeTriggeredTest: 'Porte canonique des Tests déclenchés en et hors combat. Un Test subi simple et autonome hors rencontre conserve sa modale. Les Tests de gain d’État et d’entretien à l’horloge rejoignent la cascade par `runCombatFlow`.',
-    jouerLActiviteConfiee: 'Test de l’Activité confiée à un exécutant payé : une étape de l’interlude jetée par lui, ou, secret, tiré sans fenêtre (`tirerEnSecret`).',
+    jeterLActiviteConfiee: 'Test de l’Activité confiée à un exécutant payé : une étape de l’interlude jetée par lui, ou, secret, tiré sans fenêtre (`tirerEnSecret`).',
     attenduDuLanceur: 'estimation de l’IA avant de lancer : aucun jet, la branche réussie pesée par la chance du Test du lanceur.',
     CORPS_DU_FRANCHISSEMENT: 'escalade d\'une arête : modale restreinte au grimpeur en combat, testeur proposé au groupe en exploration.',
   }
@@ -337,7 +337,7 @@ function rendu() {
   out += `Un SITE = un appel **où le dé tombe** : une primitive de \`engine/dice\` IMPORTÉE dans ce fichier, un\n`
   out += `\`.int(\` de RNG, ou un export de \`src/engine\` derrière lequel le dé tombe (\`engineDiceRollers\` : corps\n`
   out += `de l'export, helper module-local ou autre export du moteur qu'il appelle —\n`
-  out += `\`tirerLesDetails\` → \`rollAge\` → \`roll\`). Le moteur n'est pas scanné : l'appel consommateur\n`
+  out += `\`resolveCritique\` → \`lancerDuTableau\` → \`rollDice\`). Le moteur n'est pas scanné : l'appel consommateur\n`
   out += `de l'export qui compose est le seul site où ce dé se voit (#3725).\n`
   out += `Périmètre : hors \`src/engine/**\` et hors \`ROLL_SEAM_CORE\`.\n\n`
   out += `| Fichier | Sites | Nature | Primitives / rouleurs appelés | Justification |\n|---|---|---|---|---|\n`
