@@ -187,13 +187,13 @@ export interface PendingVictory {
   pertes: PertesDuMembre[];
 }
 /** Une perte d'un membre au combat : sa mort, sa sortie (`exitReason`), sa mise hors de combat (`inconscient`), un
- *  critique subi (`critEntriesSuffered`), une séquelle (`traumas`). #5742 */
+ *  critique subi (`critEntriesSuffered`), une séquelle de fiche (`traumas.json`). #5742, #7160 */
 export type Perte =
   | { genre: 'mort' }
   | { genre: 'sortie'; raison: NonNullable<Combatant['exitReason']> }
   | { genre: 'horsDeCombat' }
   | { genre: 'critique'; critId: string }
-  | { genre: 'sequelle'; traumaUid: string };
+  | { genre: 'sequelle'; traumaId: string };
 /** Les pertes d'un membre, dans l'ordre : mort, sortie, hors de combat, critiques, séquelles. #5742 */
 export interface PertesDuMembre { heroId: string; pertes: Perte[] }
 /** CONVERSATION EN COURS : le dialogue ouvert, le nœud courant, l'interlocuteur de session, et la

@@ -443,7 +443,6 @@ export type {
   LigneDeSource,
   Main,
   ModLine,
-  Trauma,
 } from '../engine/types';
 export {
   attackTestOf,
