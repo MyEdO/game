@@ -32,6 +32,8 @@ export const CADRES = {
   batiment: [24, 20, 1232, 524], 'coins-du-hameau': [1150, 18, 108, 52], 'carnet-du-hameau': [30, 124, 360, 112],
   /* le bas : le socle (bandeau, barre de l'actif), la fenêtre qui le remplace, le carton et l'issue au-dessus ; les coins */
   socle: [160, 560, 960, 152], fenetre: [160, 500, 960, 212], carton: [160, 222, 960, 278], issue: [360, 190, 560, 150],
+  /* la fenêtre d'un signalement, au milieu de la vue */
+  signalement: [240, 110, 800, 460],
   retour: [30, 592, 124, 94], coins: [1198, 579, 52, 118], 'action-de-coin': [1120, 603, 136, 89],
   /* le lieu et la route : le cartouche, le récit, les colonnes, la page, les écrans à ouvrir, le journal */
   cartouche: [24, 20, 372, 96], recit: [32, 136, 340, 112], 'colonne-gauche': [24, 136, 372, 304], note: [24, 456, 372, 100],
@@ -71,11 +73,12 @@ export const CADRES = {
 } satisfies Record<string, Rect>;
 /** Les places d'un écran à surface (`.ecran-a-surface`), où une carte prend tout l'écran sous ses pièces : à côté du
  *  cartouche et du socle de `CADRES`, les ronds qui ouvrent, le panneau à droite, l'appel au-dessus du coin du socle, la
- *  mini-carte, son zoom, et la colonne de gauche ; `titre` et `appelLong`, le cartouche et l'appel au texte long. */
+ *  mini-carte, son zoom, et la colonne de gauche ; `titre` et `appelLong`, le cartouche et l'appel au texte long ;
+ *  `preparatifs`, le départ que le groupe prépare. */
 export const PLACES_SUR_LA_SURFACE = {
   ronds: [980, 18, 276, 56], panneau: [896, 98, 360, 380], appel: [1040, 492, 216, 56], miniCarte: [24, 396, 250, 154],
   zoom: [282, 442, 48, 108], vues: [338, 442, 48, 108], gauche: [24, 124, 306, 262],
-  titre: [24, 20, 640, 96], appelLong: [980, 492, 276, 56],
+  titre: [24, 20, 640, 96], appelLong: [980, 492, 276, 56], preparatifs: [150, 92, 980, 450],
 } satisfies Record<string, Rect>;
 /** Les places du camp d'un testeur dans la place `gauche` de la fenêtre, en miroir dans `droite` : le portrait,
  *  l'identité, la rangée des dés à un y fixe, l'issue (le verdict et le DR, une ligne) du pied du portrait sur la largeur

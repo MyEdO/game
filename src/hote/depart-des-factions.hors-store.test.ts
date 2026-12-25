@@ -25,7 +25,7 @@ afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
 const nains = { ...CONQUERANTS, recrues: [{ ...CONQUERANTS.recrues[0]!, espece: 'nains' as const }] };
 const flagellants = { ...CONQUERANTS, recrues: [{ ...CONQUERANTS.recrues[0]!, carriere: 'flagellant' as const }] };
-const LE_JEU = { ...JEU, reglageDuTour: null, tientUneReserve: true, profilsDeCompagnie: { conquerants: CONQUERANTS, nains, flagellants } };
+const LE_JEU = { ...JEU, reglageDuTour: null, profilsDeCompagnie: { conquerants: CONQUERANTS, nains, flagellants } };
 /** Les compagnies de départ de la guilde en A, de la ligue en B et du chapitre en C, sous le profil `duChapitre`. */
 const carteAuxDeparts = (duChapitre = 'nains'): WorldMap => {
   const departs: Partial<Record<string, { label: string; profil: string; faction: { id: Faction } }>> = {

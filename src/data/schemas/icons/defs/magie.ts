@@ -1,6 +1,6 @@
 import type { IconFamily } from '../types';
 
-/* Famille « magie — Surincantation » (CastModal : axes Portée/Zone/Durée-souffle/Puissance,
+/* Famille « magie — Surincantation » (fenêtre d'incantation : axes Portée/Zone/Durée-souffle/Puissance,
    composant d'incantation) — distincte de action/incanter (incanter). Charte : voir defs/action.ts. */
 
 const K = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';

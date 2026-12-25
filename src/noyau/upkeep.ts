@@ -39,21 +39,25 @@
 import { isWeatherWarded, mettreALAbri, perilDExposition } from '../engine/exposure';
 import { fateSaveOrDie } from '../engine/fortune';
 import { attendSonDestin } from './combat/hitModifiers';
-import { severiteDExposition } from '../engine/travelStages';
+import { severiteDExposition, type Weather } from '../engine/travelStages';
 import { isIndoor } from './monde/scene';
-import { meteoDuLieu } from './meteoDuLieu';
+import { meteoDuLieu, tempsSubiPar } from './meteoDuLieu';
 import { engagerLesRecueillis, porteursABord, tickCampaignVesselWeek } from './shipCrew';
 import { jugerLesTrainsDeVie } from './trainDeVie';
+import { soignerLesCompagnies } from './medicFlow';
 import { reglerLesGages } from './gages';
+import { suivreLesAffiches } from './recrutement';
 import { noterLesExploitations } from './exploitations';
 import { payerLeTravail } from './travailDesCompagnies';
 import { WORLD_STEP_OWNER } from './pendings';
 import {
-  accosteEnToutLieu,
+  etapeResumee,
   ouSeTient,
+  accosteEnToutLieu,
 } from './worldMap';
 import { nourrisAuSite } from './milieuxDeLaCarte';
 import { baseHoursPerDay } from './travelFlow';
+import type { StageContext } from './travelPostes';
 import { heuresDuJour, trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
 import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import { avecLesDus } from './maladiesALaPorte';
@@ -78,6 +82,7 @@ import {
   vivresAssuresParmi,
   eauAssureeParmi,
   vivresDuGroupe,
+  fourrageDeLEtape,
   type GardeManger,
 } from '../engine/provisions';
 import { faitsDesVivres, navireVise } from './navireOps';
@@ -94,8 +99,15 @@ import {
   syncDerivedConditions,
   finDEffet,
 } from '../engine/conditions';
-import { type CastPenalty, type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
-import type { FicheDePnjGardee } from './etat';
+import {
+  type CastPenalty,
+  type Combatant,
+  type ConditionInstance,
+  type ContexteDeTest,
+  type Difficulty,
+  type UpkeepDeferTest,
+  type TestIds,
+} from '../engine/types';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
@@ -171,7 +183,13 @@ import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { etapesDeContagion, type ContagionSpec } from './contagion';
 import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { Compagnie, Jeu, Logement, MembreDeLaReserve } from './etat';
+import type {
+  FicheDePnjGardee,
+  Jeu,
+  Logement,
+  MembreDeLaReserve,
+  Compagnie,
+} from './etat';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 
 import type { Get, Set } from './flowTypes';
@@ -495,6 +513,8 @@ export type DeferredUpkeepTest = {
    *  même id dans une seule fenêtre — injoignables. */
   day: number;
   meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel jusqu'à l'applier
+  /** Contexte du Test (`CascadeStepCore.contexte`). */
+  contexte?: ContexteDeTest;
 } & (LigneMontee & {
   kind: TestDeNuit['kind'];
   /** Ids du Test (`UpkeepDeferTest.test`) quand le producteur les porte — la base est alors le Niveau
@@ -520,9 +540,17 @@ interface ServiceDuJour {
 /** Le voyageur `heroId` est-il sur un trajet aux vivres gâtés (`vivresGates`) ? Lustria 83 l.119 */
 const vivresGatesPour = (get: Get, heroId: string): boolean => !!trajetDEtape(get(), voyageursDuHeros(get(), heroId))?.vivresGates;
 
-/** Les jours entre deux Tests de Faim du voyageur `heroId` : aucun Test du jour sur un trajet aux vivres gâtés, que la fin
- *  de l'Étape éprouve (`epreuvesDeFaimDeLEtape`, `noyau/travelPostes.ts`) ; `undefined` : le rythme de la règle. Lustria 83 l.119 */
-const joursEntreLesTestsDeFaim = (get: Get, heroId: string): number | undefined => (vivresGatesPour(get, heroId) ? Infinity : undefined);
+/** L'Étape en cours du voyageur `heroId` qui résume ses journées (`etapeResumee`) ; `undefined` : ses journées se jouent. Lustria 83 l.17 */
+const etapeResumeePour = (s: Jeu & { catalogue: Catalogue }, heroId: string): StageContext | undefined => {
+  const trajet = trajetDEtape(s, voyageursDuHeros(s, heroId));
+  return trajet?.stage?.livingIds.includes(heroId) && etapeResumee(s.worldMap, trajet.routeId, s.catalogue) ? trajet.stage : undefined;
+};
+
+/** Les jours entre deux Tests de Faim du voyageur `heroId` : aucun Test du jour sur un trajet aux vivres gâtés ni dans une
+ *  Étape qui résume ses journées, que la fin de l'Étape éprouve (`epreuvesDeFaimDeLEtape`, `noyau/travelPostes.ts`) ;
+ *  `undefined` : le rythme de la règle. Lustria 83 l.17, l.119 */
+const joursEntreLesTestsDeFaim = (get: Get, heroId: string): number | undefined =>
+  (vivresGatesPour(get, heroId) || etapeResumeePour(get(), heroId) ? Infinity : undefined);
 
 /** Ceux de `bouches`, des `membres` de la compagnie `compagnie`, que nourrit le jour `jour` le Talent d'un des membres
  *  (`nourrisAuSite`) où elle se tient (`ouSeTient`) ou sur une route qu'elle a finie ce jour-là ou après
@@ -540,9 +568,18 @@ export function nourrisDuJour(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompa
   return nourrisAuSite(s.worldMap, sites, membres, { marcheForcee: heures > baseHoursPerDay(s.worldMap) + 1e-9, bouches }, s.catalogue);
 }
 
-/** Le Test d'entretien `spec` du héros `h` au jour `d`, prêt à devenir une étape (`deferredUpkeepSteps`), sa ligne montée
- *  par la porte (`rollStep`) au moment où il est dû. */
-export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepDeferTest>[0], cat: Catalogue): DeferredUpkeepTest {
+/** Le sac du voyageur `h`, ou le fourrage qui l'a ravitaillé dans une Étape qui résume ses journées. LDB 66 l.20 ; Lustria 83 l.76 */
+const vivresDuVoyageur = (get: Get, h: Combatant, cat: Catalogue): GardeManger => {
+  const fourrage = etapeResumeePour(get(), h.id)?.ravitailles[h.id];
+  return fourrage ? fourrageDeLEtape(h, fourrage, cat) : rationsDuSac(h, cat);
+};
+
+/** Le temps que subit en route le voyageur `heroId` (`tempsSubiPar`), aucun hors d'un trajet. EDOC 08 l.82 ; Lustria 83 l.56 */
+const tempsDuVoyageur = (s: Jeu, heroId: string): Weather | undefined => (trajetDEtape(s, voyageursDuHeros(s, heroId)) ? tempsSubiPar(s, heroId) : undefined);
+
+/** Le Test d'entretien `spec` du héros `h` au jour `d` sous le temps `temps` qu'il subit (`tempsDuVoyageur`), prêt à devenir
+ *  une étape (`deferredUpkeepSteps`), sa ligne montée par la porte (`rollStep`) au moment où il est dû. */
+export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepDeferTest>[0], temps: Weather | undefined, cat: Catalogue): DeferredUpkeepTest {
   const commun = { heroId: h.id, label: spec.label, day: d, meta: spec.meta };
   if (spec.kind === 'temps-de-maladie') return { ...commun, kind: spec.kind, de: spec.de };
   if (spec.kind === 'echeance-de-jauge') return { ...commun, kind: spec.kind, de: spec.de };
@@ -565,14 +602,14 @@ export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepD
   return {
     heroId: h.id, kind: spec.kind, label: spec.label, difficulty: spec.difficulty, day: d,
     ...(spec.test ? { test: spec.test } : {}),
-    ...rollStep({ ...decl, surLeDR: spec.modsDR, ...(spec.sources?.length ? { sources: spec.sources } : {}) }, cat),
+    ...rollStep({ ...decl, temps, surLeDR: spec.modsDR, ...(spec.sources?.length ? { sources: spec.sources } : {}) }, cat),
     meta: spec.meta,
   };
 }
 
-/** Le Test de Faim du héros `h` hors de ses jours sans manger (`testDeFaimHorsDesJours`), dû au jour `d`. Lustria 83 l.119 */
-export const testDeFaim = (h: Combatant, d: number, cat: Catalogue): DeferredUpkeepTest =>
-  testDEntretien(h, d, testDeFaimHorsDesJours(h, testValue(h, RESISTANCE, undefined, cat), cat), cat);
+/** Le Test de Faim du voyageur `h` hors de ses jours sans manger (`testDeFaimHorsDesJours`), dû au jour `d`. Lustria 83 l.119 */
+export const testDeFaim = (s: Jeu & { catalogue: Catalogue }, h: Combatant, d: number): DeferredUpkeepTest =>
+  testDEntretien(h, d, testDeFaimHorsDesJours(h, testValue(h, RESISTANCE, undefined, s.catalogue), s.catalogue), tempsDuVoyageur(s, h.id), s.catalogue);
 
 /** Met les étapes `etapes` de l'entretien en file jusqu'à la fin de la bataille (`Jeu.deferredUpkeepQueue`). #253 */
 export function enfilerLEntretien(get: Get, set: Set, etapes: readonly BuiltCascadeStep[]): void {
@@ -585,7 +622,7 @@ export function enfilerLEntretien(get: Get, set: Set, etapes: readonly BuiltCasc
  *  jets (`openSequence`) : ses conséquences précèdent les actes qui le suivent dans la boucle. MyEdO/game#5803 */
 export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest: (t: DeferredUpkeepTest) => void, cat: Catalogue): UpkeepDeferTest {
   return (spec, minute) => {
-    const test = testDEntretien(h, minute === undefined ? d : dayIndex(minute), spec, cat);
+    const test = testDEntretien(h, minute === undefined ? d : dayIndex(minute), spec, tempsDuVoyageur(get(), h.id), cat);
     if (!estMembreHorsGroupe(get(), h.id)) return onDeferTest(test);
     openSequence(get, set, { title: dataLabel(spec.label), purpose: 'upkeep', steps: nightBands(deferredUpkeepSteps(get(), [test], compteurDeSequence(get(), 'upkeep'), cat)) });
   };
@@ -775,6 +812,7 @@ export function runDailyUpkeep(
   // journée de mer : ces chemins avancent l'horloge sans entretien) y sont REPRISES, sans quoi elles
   // ne vivraient que dans le journal.
   const purged = [...(dissipationsDHorloge.get(get)?.splice(0) ?? []), ...purgeClockEffects(get, set)];
+  if (dayIndex(get().gameTime) > get().lastUpkeepDay) soignerLesCompagnies(get, set);
   const etat = get();
   const { gameTime, lastUpkeepDay: last, derniereAubeDeLaReserve: derniereAube, party, catalogue: cat } = etat;
   const today = dayIndex(gameTime);
@@ -853,10 +891,11 @@ export function runDailyUpkeep(
   const aBord = get().travelPlan?.sea != null;
   const waterLitres = aBord ? get().vessel?.waterLitres : undefined;
   const eauDuPays = regle('penurie-d-eau', cat) !== true;
-  // Lustria 88 l.68
-  const assures = new Set(bandes.flatMap(({ compagnie, membres }) => (vivresAssuresParmi(membres) ? [compagnie] : [])));
   // Lustria 88 l.68 ; LSS 36 l.15
-  const abreuvees = new Set(bandes.flatMap(({ compagnie, membres }) => (assures.has(compagnie) || eauAssureeParmi(membres) ? [compagnie] : [])));
+  const auMonde = [...party, ...servicesDeLaReserve.map(({ membre }) => membre.heros).filter((h) => idsAuMonde.has(h.id))];
+  const compagniesDe = (tient: (h: Combatant) => boolean): ReadonlySet<IdDeCompagnie | undefined> => new Set(auMonde.filter(tient).map((h) => compagnieParHeros.get(h.id)));
+  const assurees = compagniesDe((h) => vivresAssuresParmi([h])), abreuvees = compagniesDe((h) => vivresAssuresParmi([h]) || eauAssureeParmi([h]));
+  const assure = (h: Combatant): boolean => assurees.has(compagnieParHeros.get(h.id));
   const provisions = aBord ? get().vessel?.provisions : undefined;
   const cale = provisions && { lots: provisions };
   const incubation = incubationPendantLeVoyage(get);
@@ -1013,12 +1052,12 @@ export function runDailyUpkeep(
         if (couvert === 'offert' || nourriParSonTravail(h.id, minuit) || (couvert === 'paye' && payeParSaCompagnie(h, d))) {
           lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
         }
-        attabler(h, !assures.has(compagnie) || vivresGatesPour(get, h.id));
+        attabler(h, !assure(h));
       }
       for (const heros of membresNonLoges(reserveDuJour, idsAuMonde)) {
         if (absent(heros)) continue;
         if (couvertDuTour && !nourriParSonTravail(heros.id, minuit) && payeParSaCompagnie(heros, d)) lines.push(...lignesDEntretien(feedFromMeal(vivant(heros)), heros.id));
-        attabler(vivant(heros), true);
+        attabler(vivant(heros), !assure(heros));
       }
       // LDB 10 l.864, l.915 ; CRB 021 l.270, l.324
       const nourris = new Map([...tables].flatMap(([compagnie, { membres, bouches }]) => [...nourrisDuJour(etat, compagnie, membres, d - 1, bouches)]));
@@ -1032,7 +1071,7 @@ export function runDailyUpkeep(
         const reposDepuis = duGroupe ? opts.reposDepuis : undefined;
         const defer = differe(get, set, h, d, opts.onDeferTest, cat);
         const lignesDuJour = journeeDuHeros(h, {
-          gardeManger: nourris.has(h.id) || (assures.has(compagnie) && !vivresGatesPour(get, h.id)) ? vivresDuGroupe : cale && duGroupe ? rationsDeLaCale(cale, minuit, cat) : rationsDuSac(h, cat),
+          gardeManger: nourris.has(h.id) || assure(h) ? vivresDuGroupe : cale && duGroupe ? rationsDeLaCale(cale, minuit, cat) : vivresDuVoyageur(get, h, cat),
           hasWater: abreuvees.has(compagnie) || (duGroupe && waterLitres != null ? waterLitres > 0 : eauDuPays),
           soigne: soigne(h, { bande: compagnie }, reposeDepuisLAube(d - 1, reposDepuis, cat)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),
@@ -1055,7 +1094,7 @@ export function runDailyUpkeep(
           for (const c of contagionsDesCouchages(service!.nuit, prise, h, dayIndex(debut), cat)) contagion(c);
         }
         const lignesDuJour = journeeDuHeros(h, {
-          gardeManger: nourris.has(h.id) ? vivresDuGroupe : rationsDuSac(h, cat), hasWater: eauDuPays, soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)),
+          gardeManger: nourris.has(h.id) || (!lieu && assure(h)) ? vivresDuGroupe : vivresDuVoyageur(get, h, cat), hasWater: eauDuPays || (!lieu && assure(h)), soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),
         }, d, gameTime, defer, cat, perdre);
         entretienDesPlaies(h, d, defer);
@@ -1174,10 +1213,10 @@ export function runDailyUpkeep(
     }
     set({ possessions: possessionsDesBetesTouchees(get()) });
     lines.push(...fireWakeTriggers(get, dormeurs));
-    // LDB 09 l.554 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17
+    // LDB 09 l.554 ; Lustria 83 l.17 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17
     for (const compagnie of compagniesAuMonde) {
       const campeurs = servicesDeLaReserve.flatMap(({ membre }) =>
-        (compagnieParHeros.get(membre.heros.id) === compagnie && d > vecuDe(membre.heros.id).aube && campe(get(), membre, aube) ? [membre.heros] : []));
+        (compagnieParHeros.get(membre.heros.id) === compagnie && d > vecuDe(membre.heros.id).aube && campe(get(), membre, aube) && !etapeResumeePour(get(), membre.heros.id) ? [membre.heros] : []));
       if (compagnie === etat.compagnieDuGroupe) {
         if (derniereNuitDuGroupe === d && d > nuitDuGroupe) campeurs.unshift(...party.filter((h) => !absent(h) && !auGite(h, d)));
         if (campeurs.length && !aBord) opts.onCamp(campeurs, d);
@@ -1290,6 +1329,7 @@ export function runDailyUpkeep(
     if (reposDesGardes.length) get().ecrireAuJournal(reposDesGardes);
     lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, (de) => opts.onDeferTest({ ...de, heroId: WORLD_STEP_OWNER, day: today }))));
     lines.push(...reglerLesGages(get, set, today).map(({ entree, compagnie }) => ({ entree, actorId: compagnie })));
+    suivreLesAffiches(get, set, today);
     noterLesExploitations(get, set, last, today);
     payerLeTravail(get, set);
     lines.push(...jugerLesTrainsDeVie(get, set, bandes.flatMap(({ compagnie, membres }) => membres.map(({ id }) => ({
@@ -1298,8 +1338,7 @@ export function runDailyUpkeep(
   }
   ecrireLesLignes(get, lines);
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
-  const s = get();
   // les dissipations du jour font partie du bilan affiché ; MyEdO/game#5585
   return [...(entretienDu ? purged : []), ...lines].filter(({ actorId }) => actorId === undefined
-    || !(compagnieParId(s, actorId) ? actorId !== s.compagnieDuGroupe : estMembreHorsGroupe(s, actorId)));
+    || !(compagnieParId(etat, actorId) ? actorId !== etat.compagnieDuGroupe : estMembreHorsGroupe(etat, actorId)));
 }

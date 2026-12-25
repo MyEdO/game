@@ -347,6 +347,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
   const ECRITURES_XP: Record<string, 'depense' | 'moteur' | 'gain' | 'creation' | 'fixture' | 'type' | 'lecture'> = {
     'src/data/schemas/defs/spells.ts | xp: z.number(),': 'type',
     'src/noyau/monde/advancement.ts | xp: number;': 'type',
+    'src/noyau/monde/advancement.ts | xp: () => xp,': 'lecture',
     'src/noyau/pendings.ts | xp: Readonly<Record<string, number>>;': 'type',
     'src/engine/persistence.ts | xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE, choixDeDotation: PERSISTE,': 'type',
     'src/noyau/combatFlow.ts | set({ pendingVictory: { xp: {}, gold: fromBrass(0), ...(gear.length ? { gear } : {}), defeated: vaincusDuCombat(get(), get().battle!, \'groupe\'), destinataires: destinees(gear, receveur) } });': 'lecture',

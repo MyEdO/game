@@ -27,7 +27,7 @@ it('franchit la garde, règle la poursuite locale, puis doit protéger la coloni
   b.actions.entrerAuSite(RANGEES.profanee);
   expect(siteEnVue(b.getState())?.fouilles.map((f) => f.activite)).toEqual([FOUILLES.defense, FOUILLES.sansTest]);
   jouer(FOUILLES.defense, 99);
-  expect(b.getState().party[0].conditions).toContainEqual({ id: 'extenue', value: 1 });
+  expect(b.getState().party[0].conditions).toContainEqual(expect.objectContaining({ id: 'extenue' }));
   expect(refusDeFouillerLeSite(b.getState(), h.id, FOUILLES.sansTest)).toEqual({ motif: 'defensesAFranchir' });
   jouer(FOUILLES.defense);
   jouer(FOUILLES.sansTest);

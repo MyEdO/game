@@ -53,7 +53,13 @@ import {
   distanceEntre,
   chebyshev,
 } from '../../engine/grid';
-import { corpsDe, distanceAuSol, distanceDeContact, rayonDuCorps } from './footprint';
+import {
+  corpsDe,
+  pointsDuCorps,
+  distanceDeContact,
+  distanceAuSol,
+  rayonDuCorps,
+} from './footprint';
 import { casesTenues } from './combatGeometry';
 import type { CorpsEnPlace } from './espaceDeLaScene';
 import { portesAOuvrir, sceneAuxPortesOuvertes } from './roomPortals';
@@ -61,7 +67,7 @@ import type { IdDePorte } from '../designations';
 import { attackGeomOfList, combatGeomOfList, meleeWeaponInRangeList, sourcesDeMonture } from '../mount';
 import { bouclierDuBinome, surnombreDeLAttaque } from '../combat/surnombre';
 import { plateauAQuitter, surUneIssue } from '../combat/sortieDuCombat';
-import { cibleDegagee, couvertDuTir, makeLosMemo, pointVise, type LosMemo } from './lineOfSight';
+import { cibleDegagee, couvertDuTir, makeLosMemo, pointDeVueDe, pointVise, type LosMemo, type VoileDeVue } from './lineOfSight';
 import { COVER_ORDER } from '../../engine/cover';
 import { rangeBandId, canFireWhileEngaged } from '../../engine/combat';
 import { porteeDeTir, type TrappingResolver } from '../../engine/items';
@@ -87,9 +93,10 @@ import { selfManeuversOf } from '../../engine/creatureAttacks';
 import { findTrappingById, type DoctrineData, type SpellData } from '../../data';
 import type { DoctrineDeLaSelection } from '../../data/schemas/defs/doctrines';
 import type { Id } from '../../data/schemas/grammaire/ref';
+import { rachatsPortes } from '../../engine/rachat';
 import { hasCondition, canTakeAction, pionsQuiBlessent, isActionLocked, restrictingConditions, COND } from '../../engine/conditions';
 import { effectiveMovement } from '../../engine/encumbrance';
-import { cibleDeMeleeOuverte, isEngaged, isEngagedWith, meleeReachTiles, reachTiles } from '../../engine/engagement';
+import { cibleDeMeleeOuverte, detourneDe, isEngaged, isEngagedWith, meleeReachTiles, reachTiles } from '../../engine/engagement';
 import { isFlankOrRear } from './combatGeometry';
 import type { SautDeLaScene } from './jumpMove';
 import { directionVers, type Dir8 } from '../../geometry/dir8';
@@ -105,9 +112,10 @@ import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { areGrappling, membreDeLaPrise, voieDEmpoignade } from '../../engine/grapple';
 import { ciblesAPulsion, isFrenzied, sourceCombattant, vise } from '../../engine/psychology';
 import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher, type FormeDeZdE } from '../../engine/magic';
-import { casesCouvrent, casesDeLaZdE } from './zones';
+import { auDepartDeLaLigne, casesCouvrent, casesDeLaZdE } from './zones';
+import { meilleurePose } from './vortex';
+import { ancreDeLaZdE, toucheApresSaPose } from '../../engine/spellRange';
 import { determinationDe } from '../../engine/talentEffects';
-import { effetsAgissants } from '../../engine/suspension';
 
 // === TRACE DE DÉCISION IA (DEV uniquement, GATÉE) ============================================
 // Diagnostic dev : capture le CLASSEMENT des candidats (l'« intention ») du DERNIER appel à
@@ -131,8 +139,6 @@ export interface CastableSpell {
   /** Ce que l'usage réussi de cet objet coûte à son lecteur, en Blessures-équivalent (`effetsDeLaLecture`). ADE II 04 l.418 */
   prixDeLaLecture?: number;
   data: SpellData;
-  /** Niveau d'Incantation (0 pour une Prière). */
-  cn: number;
   /** Portée en CASES de la cible ou de la visée (`porteeDeLaVisee` : la longueur d'une ligne) ; null = non chiffrable →
    *  pas de gate de portée. */
   range: number | null;
@@ -145,7 +151,7 @@ export interface CastableSpell {
   /** Focalisation (LDB 46 l.128-132) : `ready` = sort focalisé et prêt (NI 0) ; un plan = sort d'arcane que le
    *  lanceur sait focaliser, lancé au NI 0 après `rounds` Rounds espérés ; `none` = aucune Focalisation. */
   focusState: 'none' | 'ready' | PlanDeFocalisation;
-  /** Unicité RAW (LDB 46 l.116-121 / 40 l.16-19) : un effet/une invocation de CE sort est déjà actif. */
+  /** Ce sort de ce lanceur est actif (`sortsActifs`). LDB 46 l.119 ; LDB 40 l.17 */
   active: boolean;
   /** Les autres combattants de la Zone ancrée à une cible (`SpellData.voisins`). LDB 48 l.252 ; CRB 071 l.207 */
   voisins?: (cible: Combatant) => readonly Combatant[];
@@ -196,7 +202,7 @@ export type EnemyAction =
   | { kind: 'ramassage'; entityId: string; key: string } // l'objet du but au sol (`ButDeLIA.ramasser`) MyEdO/game#5215
   | { kind: 'saut'; arrivee: Pt; thenTargetId: string } // saut du joueur (`sautsDuTour`) qui rapproche la route ; l'IA re-décide ensuite
   | { kind: 'ouvrirLaPorte'; porte: IdDePorte; thenTargetId: string } // la porte fermée au contact (`actionnerLaPorte`) qui ouvre la route ; l'IA re-décide ensuite
-  | { kind: 'liberation'; state: 'empetre' | 'en-flammes' } // se libérer / se rouler au sol (LDB 16 l.66/84)
+  | { kind: 'liberation'; state: string } // se libérer, se rouler au sol (LDB 16 l.66/84), ou jouer un rachat porté (`rachatsPortes`, MSRC 04 l.211)
   | { kind: 'depenseDeRessource'; resource: 'determination'; via: 'retirerEtat'; id: string } // dépense PROACTIVE de Détermination pour retirer un État verrouillant (Brisé) et se ressaisir (LDB 17 l.57-61)
   | { kind: 'empoignade'; targetId: string; resolution: 'briser' | 'test' } // Empoigné à son tour (LDB 14 l.161) : son Action EST le Test opposé de Force, OU « Briser » (Avantage supérieur) pour regagner sa liberté d'action puis re-décider
   | { kind: 'servirLePoste'; hullId: string; posteUid: string } // « Servir cette pièce » (MDG 12) : devenir chef d'un poste de siège NON servi adjacent (l'arme de siège est octroyée) — Action gratuite, LDB 13 l.106
@@ -234,6 +240,8 @@ export interface EnemyTurnInput {
   /** L'attaque de l'arme `w` sur `cible` que la porte d'attaque du joueur refuse (`firedAttackBlock` : munition, portée
    *  minimale, arc, effectif, arme qui entrave, attaque interdite). Posé par l'appelant ; ABSENT = aucun refus. */
   attaqueRefusee?: (w: Weapon, cible: Combatant) => boolean;
+  /** Le rachat d'effet `id` que la porte du joueur refuse (`refusDeRachat`). Posé par l'appelant ; ABSENT = aucun refus. */
+  rachatRefuse?: (id: string) => boolean;
   /** L'Action de ce tour est prise ou hors d'atteinte (`refusActionDepensee`, `refusHorsDEtatDAgir`) : seuls les gestes
    *  qui ne la coûtent pas restent candidats (`SANS_L_ACTION`). LDB 13 l.14 ; LDB 16 l.125. ABSENT = libre. */
   sansAction?: boolean;
@@ -265,8 +273,8 @@ export interface EnemyTurnInput {
   spells: CastableSpell[];
   /** Vol (LDB 85 l.433) : le déplacement ignore terrains/obstacles/personnages traversés. */
   flying?: boolean;
-  /** Cases enfumées (Souffle (Fumée)) qui bloquent la Ligne de Vue. */
-  smoke?: Pt[];
+  /** Ce qui voile la vue au combat (`voileDuLieu`). */
+  voile?: VoileDeVue;
   /** Vision RÉCIPROQUE : cases (`"x,y,0"`) que CET ennemi perçoit réellement (Ligne de Vue + lumière,
    *  vision nocturne incluse) — calculé par l'appelant via le moteur de vision. L'ennemi ne cible/poursuit
    *  que les héros sur ces cases (furtivité). ABSENT = pas de gate (comportement historique / tests purs). */
@@ -481,9 +489,9 @@ function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero:
 
 /** Les cases de la ZdE `forme` visée sur `visee` par un lanceur en `origine`, et ce qu'elles couvrent : quel que soit
  *  l'étage sur une grille, au même niveau au déplacement libre (`casesDeLaZdE`, comme `castCommitZone`). */
-const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, visee: Pt): ((p: Pt) => boolean) => {
+const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, visee: Pt, cat: Catalogue): ((c: Combatant) => boolean) => {
   const cases = casesDeLaZdE(forme, origine, visee, undefined, echelleDe(scene));
-  return (p) => casesCouvrent(cases, scene.deplacement === 'libre' ? p : { x: p.x, y: p.y }, scene);
+  return (c) => !auDepartDeLaLigne(forme, origine, c) && casesCouvrent(cases, scene.deplacement === 'libre' ? c : { ...c, pos: c.pos && { x: c.pos.x, y: c.pos.y } }, scene, cat);
 };
 
 /**
@@ -501,14 +509,15 @@ function bestAreaCenter(
   forme: FormeDeZdE,
   range: number | null,
   losAt: (pt: Pt) => boolean,
+  cat: Catalogue,
 ): { center: Pt; covered: number } | null {
   let best: { center: Pt; covered: number } | null = null;
   for (const h of heroes) {
     const center = h.pos!;
     if (range != null && distanceEntre(echelleDe(scene), enemyPos, center) > range) continue;
     if (!losAt(center)) continue;
-    const couvre = couvertureDeLaZdE(scene, forme, enemyPos, center);
-    const covered = heroes.filter((o) => couvre(o.pos!)).length;
+    const couvre = couvertureDeLaZdE(scene, forme, enemyPos, center, cat);
+    const covered = heroes.filter(couvre).length;
     if (
       !best || covered > best.covered ||
       (covered === best.covered && (center.x < best.center.x || (center.x === best.center.x && center.y < best.center.y)))
@@ -613,11 +622,10 @@ function argmax(cands: Candidate[]): Candidate | null {
 }
 
 /** Le vivier de cibles de l'ennemi : les héros, puis les combattants que vise sa pulsion (`ciblesDePulsion`), sans
- *  doublon ni lanceur dont un Sort le détourne (`detourneDuLanceur`), tant que tient la cible sur qui il s'est reporté. SEULE lecture du vivier : tout choix ou jugement
- *  d'une cible de l'IA part de là. #3045 ; RM 48 l.257-259 */
-export function adversairesDe(input: Pick<EnemyTurnInput, 'enemy' | 'heroes' | 'ciblesDePulsion'>): Combatant[] {
-  const ignores = effetsAgissants(input.enemy).flatMap((e) => (e.spell && e.passive?.some((o) => o.op === 'detourneDuLanceur') && (!e.detourneVers || input.heroes.some((h) => h.id === e.detourneVers)) ? [e.spell.casterId] : []));
-  return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))].filter((c) => !ignores.includes(c.id));
+ *  doublon ni combattant dont il est détourné (`detourneDe`). SEULE lecture du vivier : tout choix ou jugement
+ *  d'une cible de l'IA part de là. #3045 ; LDB 09 l.219 ; RM 48 l.257-259 */
+export function adversairesDe(input: Pick<EnemyTurnInput, 'enemy' | 'heroes' | 'ciblesDePulsion' | 'combatants' | 'catalogue'>): Combatant[] {
+  return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))].filter((c) => !detourneDe(input.enemy, c, input.combatants ?? input.heroes, input.catalogue));
 }
 
 /** Les combattants que lit le Surnombre d'une décision (LDB 14 l.110) : ceux de la bataille, à défaut l'escouade et
@@ -712,7 +720,7 @@ export const chooseEnemyAction = (input: EnemyTurnInput): EnemyAction => decisio
 export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; utilite: number } {
   const resolveTrapping = input.resolveTrapping ?? findTrappingById;
   const cat = input.catalogue ?? catalogueDuProcessus();
-  const { enemy, scene, smoke, flying, facing, env: envDeMarche } = input;
+  const { enemy, scene, voile, flying, facing, env: envDeMarche } = input;
   // Tenue de formation (#196) : Mouvement effectif plafonné à 0 → tout le reste de la fonction (approche,
   // repositionnement/kiting, fallback anti-immobilisme) énumère seulement la case courante — un ennemi déjà
   // adjacent (`inMelee`/`withinMelee`, testés sur `pos` SANS passer par `reach`) reste attaquable normalement.
@@ -729,11 +737,11 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const corps = attackGeomOfList([...combattants], enemy, null);
   // Ligne de Vue de CE tour : toutes les questions `from → to` de la décision passent par le mémo (le
   // positionnement en pose des dizaines de milliers, cf. `makeLosMemo`). Verdicts IDENTIQUES à l'appel direct.
-  const los = input.losMemo ?? makeLosMemo(scene, smoke ?? [], cat);
-  // Perçu à la case qu'il vise (`pointVise`), étage compris. #5864
+  const los = input.losMemo ?? makeLosMemo(scene, voile, cat);
+  // Perçu à l'une des cases du corps qu'il vise (`pointVise`), étage compris. #5864
   const percu = (h: Combatant): boolean => {
-    const p = pointVise(scene, enemy.pos!, h, los.clear, cat);
-    return input.perceived!.has(`${p.x},${p.y},${p.z ?? 0}`);
+    const p = pointVise(scene, pointDeVueDe(enemy, enemy.pos!), h, los.clear, cat);
+    return pointsDuCorps(scene, p, p, cat).some((c) => input.perceived!.has(`${c.x},${c.y},${c.z ?? 0}`));
   };
   const heroes = input.perceived ? adversaires.filter((h) => h.pos && (percu(h) || h.id === input.cibleDeFrenesie?.id || isEngagedWith(enemy, h, input.catalogue))) : adversaires;
   // Gardes FORCÉES (psychologie/RAW, hors scoring) : la trace = action forcée, classement VIDE.
@@ -793,7 +801,8 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const adjacentFoes = heroes.filter(inMelee);
   // Ligne de Vue (LDB 13 l.114) : on ne vise au tir/sort qu'une cible visible. Occupants ignorés
   // ici (une créature ne BLOQUE pas la vue — elle ne donne qu'un couvert imparfait, géré au jet).
-  const visible = (h: Combatant): boolean => cibleDegagee(scene, pos, h, los.clear, cat);
+  const regard = pointDeVueDe(enemy, pos);
+  const visible = (h: Combatant): boolean => cibleDegagee(scene, regard, h, los.clear, cat);
   const shootableHeroes = heroes.filter(visible);
   // PORTÉE (parité avec le gate pré-clic du héros) : un tireur ne vise pas au-delà de la bande
   // Extrême (Portée ×3 — rangeBandId null), un lanceur pas au-delà de la portée du sort.
@@ -815,14 +824,14 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // LDB 62 l.258 ; CRB 086 l.238
   const meleeLibreContre = (t: Combatant): boolean => enemy.weapons.some((w) => w.type === 'melee' && !input.attaqueRefusee?.(w, t));
   // LdV vers un point (centre de ZdE) — réutilisé par le gate `canCast` et l'énumération de zone.
-  const losAt = (pt: Pt): boolean => los.clear(pos, pt);
+  const losAt = (pt: Pt): boolean => los.clear(regard, pt);
   // Peut-il LANCER un sort offensif ce tour ? (mono-cible en portée+LdV, OU ZdE couvrant ≥2 héros.) Gate
   // le bonus de portée préférée et le sous-bloc de REPOSITION (un lanceur kite). Les ZdE offensives comptent
   // ici (le lanceur a de quoi agir → il ne fonce pas bêtement au contact).
   const canCast = !frenzied && spells.some((sp) => !sp.active && spellIsOffensive(sp.data, input.catalogue) && (
     sp.shape === 'single' ? shootableHeroes.some((h) => (sp.range == null || fpDist(h) <= sp.range) && sp.landProb(h) > 0)
       : sp.shape === 'self' ? false
-        : sp.landProb(null) > 0 && !!bestAreaCenter(scene, pos, shootableHeroes, sp.shape.area, sp.range, losAt)));
+        : sp.landProb(null) > 0 && !!bestAreaCenter(scene, pos, shootableHeroes, sp.shape.area, sp.range, losAt, cat)));
   // Portée OFFENSIVE de référence (max des portées des sorts offensifs non-soi) → portée préférée du kiting.
   let castRange: number | null = 0;
   for (const sp of spells) {
@@ -841,7 +850,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // (`structureImmune`, ADE II 08 l.296-300), en portée. Vivier de l'anti-immobilisme, de la recharge et du tir. `LDB 21 l.33`
   const shootableStructures = !frenzied && armesDeTir.length > 0
     ? (input.structures ?? []).filter((st) => st.pos
-      && cibleDegagee(scene, pos, st, los.clear, cat)
+      && cibleDegagee(scene, regard, st, los.clear, cat)
       && armesDeTir.some((w) => !structureImmune(w, st, cat))
       && aPorteeDeTir(fpDist(st)))
     : [];
@@ -1072,7 +1081,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const fleeMove = (preferHidden = false): EnemyAction => {
     const tiles = [...reach.keys()].map(tileFromKey);
     const distOf = (t: Pt) => Math.min(...heroes.map((h) => distanceEntre(echelleDe(scene), t, h.pos!)));
-    const vuePar = (t: Pt): boolean => heroes.some((h) => h.pos && los.clear(h.pos, t));
+    const vuePar = (t: Pt): boolean => heroes.some((h) => h.pos && los.clear(pointDeVueDe(h, h.pos), pointDeVueDe(enemy, t)));
     const hidden = preferHidden ? tiles.filter((t) => !vuePar(t)) : [];
     let best = pos;
     let bestDist = distOf(pos);
@@ -1233,7 +1242,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     let meilleur = 0;
     for (const { h, ranged } of heroThreatWeapons) {
       if (!ranged) continue;
-      const c = los.cover(h.pos!, from);
+      const c = los.cover(pointDeVueDe(h, h.pos!), pointDeVueDe(enemy, from));
       const rang = COVER_ORDER.indexOf(c.blocked ? c.cover : couvertDuTir(scene, c.cover, corpsDe(h)!, { pos: from, size: enemy.size, footprint: enemy.footprint }, cat));
       if (rang > meilleur) meilleur = rang;
     }
@@ -1261,7 +1270,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     // Portée préférée : un tireur/lanceur valorise une case d'où il TIRE (cible visible + à portée) sans
     // être au contact ; un combattant de mêlée valorise le contact. Réutilise les gates de portée/LdV.
     const d = distanceEntre(echelleDe(scene), to, target.pos!);
-    const seesFrom = cibleDegagee(scene, to, target, los.clear, cat);
+    const seesFrom = cibleDegagee(scene, pointDeVueDe(enemy, to), target, los.clear, cat);
     if (isShooterOrCaster) {
       const inShootRange = canCast
         ? (castRange == null || d <= castRange)
@@ -1383,6 +1392,14 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
         const sansCible = ctx(null);
         if (sansCible.landProb <= 0) continue;
         const forme = sp.shape.area;
+        if (forme.kind === 'disque' && ancreDeLaZdE(sp.data) === 'caster' && toucheApresSaPose(sp.data.effects)) {
+          // Ses vortex partent du lanceur, ses groupes se désignent à portée. VDM 02 l.78-79 ; VDM 07 l.465
+          const presents = [enemy, ...squad, ...shootableHeroes].filter((c) => c.pos);
+          const { valeur } = meilleurePose({ ...enemy, pos }, sp.data, forme.rayon, presents, (c) => (sp.range == null || distanceEntre(echelleDe(scene), pos, c.pos!) <= sp.range) && losAt(c.pos!), scene, sansCible, cat);
+          const net = valeur - prix(sansCible.landProb);
+          if (net > 0) candidates.push({ action: { kind: 'incantationDeZone', ...sort, center: pos }, kind: 'incantationDeZone', utility: net, targetId: '', coord: pos });
+          continue;
+        }
         const offensiveZde = spellIsOffensive(sp.data, input.catalogue);
         const allies = [enemy, ...squad].filter((a) => a.pos);
         let best: { center: Pt; net: number } | null = null;
@@ -1390,8 +1407,8 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
           const center = cand.pos!;
           if (sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) continue;
           if (!losAt(center)) continue;
-          const dansLaZone = couvertureDeLaZdE(scene, forme, pos, center);
-          const adverses = shootableHeroes.filter((e) => dansLaZone(e.pos!)), siens = allies.filter((f) => dansLaZone(f.pos!));
+          const dansLaZone = couvertureDeLaZdE(scene, forme, pos, center, cat);
+          const adverses = shootableHeroes.filter(dansLaZone), siens = allies.filter(dansLaZone);
           const surEux = { ...sansCible, landProb: sp.landProb(null, [...adverses, ...siens]) };
           const net = valeurNetteDeZone(enemy, sp.data, adverses, siens, surEux) - prix(surEux.landProb);
           if (!best || net > best.net) best = { center, net };
@@ -1412,7 +1429,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
         // Une cible que la Prière ferait pécher est écartée (LDB 41 l.17).
         for (const f of [enemy, ...squad]) {
           if (!f.pos || sp.vise?.(f) === false || priereFeraitPecher(enemy, sp.id, f.id, cat)) continue;
-          if (f.id !== enemy.id && (!(sp.range == null || fpDist(f) <= sp.range) || !cibleDegagee(scene, pos, f, los.clear, cat))) continue;
+          if (f.id !== enemy.id && (!(sp.range == null || fpDist(f) <= sp.range) || !cibleDegagee(scene, regard, f, los.clear, cat))) continue;
           const sur = ctx(f);
           const v = spellActionValue(enemy, sp.data, { kind: 'unit', subject: f }, sur) - prix(sur.landProb);
           if (v > 0) candidates.push({ action: { kind: 'incantation', targetId: f.id, ...sort }, kind: 'incantation', utility: v, targetId: f.id, coord: f.pos });
@@ -1577,5 +1594,8 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // Aucun candidat jouable : un Empêtré (Mouvement nul, LDB 16 l.64) se libère par son Action, s'il l'a encore,
   // plutôt que perdre son tour (Test opposé de Force contre la source, l.66). Sinon, passe la main.
   if (hasCondition(enemy, 'empetre', cat) && !priereImposee && !input.sansAction) return { action: { kind: 'liberation', state: 'empetre' }, utilite: 0 };
+  // MSRC 04 l.211 ; VDM 05 l.397
+  const rachat = !priereImposee && !input.sansAction && rachatsPortes(enemy).find((r) => !input.rachatRefuse?.(r.id));
+  if (rachat) return { action: { kind: 'liberation', state: rachat.id }, utilite: 0 };
   return { action: { kind: 'fin' }, utilite: 0 };
 }

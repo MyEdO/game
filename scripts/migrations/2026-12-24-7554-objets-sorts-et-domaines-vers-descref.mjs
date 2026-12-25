@@ -156,7 +156,6 @@ const FOLIOS = Object.freeze({
 const NARRATIFS = Object.freeze({
   'src/data/spells.json': {
     'l-egide-d-aqshy': ['ignorez tout État En flammes que vous subissez. Vous recevez', 'ignorez tous les États Enflammé que vous subissez. Vous recevez'],
-    'plume-de-plomb': ["\n\n• Considéré comme Surchargé de deux paliers supplémentaires\n\n• N'est pas", "\n\n- Considéré comme Surchargé de deux paliers supplémentaires\n- N'est pas"],
   },
 });
 

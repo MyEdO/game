@@ -41,7 +41,7 @@ const noms = (c: IdDeCompagnie) => effectifDeLaCompagnie(g(), c).map((h) => h.id
 const rallier = (faction: typeof CHAPITRE): FlowDeScene => ({ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'changerDeFaction', faction: { id: faction } }] } });
 
 beforeEach(() => {
-  banc = ouvrirLeBanc({ catalogue: cat, etat: { tailleDuGroupe: 2, tientUneReserve: true } });
+  banc = ouvrirLeBanc({ catalogue: cat, etat: { tailleDuGroupe: 2 } });
   banc.setState({ worldMap: { id: 'carte', label: 'Carte', routes: [], places: [{ id: BOURG, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'place' }, taille: 3 }] }, ...avecLaPosition(g(), { lieu: BOURG }) });
   ({ bande, candidats } = deuxCompagnies(g));
   runFlow(g, banc.setState, rallier(CHAPITRE));
@@ -64,11 +64,11 @@ describe('ce qu’une faction admet (MyEdO/game#5215)', () => {
 describe('aucune porte ne fait entrer un membre que la faction refuse', () => {
   it('`recruterLeHeros` : un brouillon, au groupe puis à la réserve, jusqu’à l’effectif maximal, un mort libérant sa place', () => {
     expect([g().recruterLeHeros(humain('h')), raison(), noms(bande)]).toEqual([false, ESPECE, []]);
-    for (const id of ['a', 'b', 'c']) g().recruterLeHeros(nain(id));
+    for (const id of ['a', 'b', 'c']) g().recruterLeHeros(nain(id), bande);
     expect(noms(bande)).toEqual(['a', 'b', 'c']);
     expect([g().recruterLeHeros(nain('d')), raison()]).toEqual([false, COMPLET]);
     banc.setState((s) => ecrireActeur(s, 'c', (h) => ({ ...h, dead: true })));
-    expect(g().recruterLeHeros(nain('d'))).toBe(true);
+    expect(g().recruterLeHeros(nain('d'), bande)).toBe(true);
   });
 
   it('`recruterLeHeros` : un pré-tiré à son espèce, une fiche de créature sans espèce de création', () => {
@@ -88,7 +88,7 @@ describe('aucune porte ne fait entrer un membre que la faction refuse', () => {
   });
 
   it('`remplacerLeHeros` : le remplaçant, jugé sans le sortant', () => {
-    for (const id of ['a', 'b', 'c']) g().recruterLeHeros(nain(id));
+    for (const id of ['a', 'b', 'c']) g().recruterLeHeros(nain(id), bande);
     expect([g().remplacerLeHeros('a', humain('h')), raison(), noms(bande)]).toEqual([false, ESPECE, ['a', 'b', 'c']]);
     expect([g().remplacerLeHeros('a', nain('d')), noms(bande)]).toEqual([true, ['d', 'b', 'c']]);
   });

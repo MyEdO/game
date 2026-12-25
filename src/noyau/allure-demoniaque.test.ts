@@ -2,7 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from '../engine/types';
-import { evalCondition, executerFlow, spellFlowFor } from '../engine/flowCore';
+import { evalCondition, executerFlow, repartitionHorsDuLancer, spellFlowFor } from '../engine/flowCore';
 import type { ConditionCtx, EffectOp } from '../engine/flowCore';
 import { chaosDomainOf } from '../engine/combatFeatures/dispatch';
 import { combatConditionCtx } from './combat/flowEval';
@@ -39,6 +39,7 @@ function jouer(c: Combatant, face: number, ctx: Pick<OpsCtx, 'defaultDurationRou
     feuille: (f) => { sorti.push(...opsAuxFaces(c, f.effet.ops, complet, () => face)); return undefined; },
     test: () => { throw new Error('Allure démoniaque ne porte aucun Test'); },
     choix: () => undefined,
+    repartition: repartitionHorsDuLancer,
     fin: () => sorti,
   }, catalogueDuProcessus());
 }

@@ -12,11 +12,14 @@ import {
   snapshotSave,
   type BuiltinCampaign,
   type Coeur,
+  type EndroitDeLaCarte,
   type EntreeDuJournal,
   type EntreesDeLaPartie,
   type FaitApplique,
   type FlowDeScene,
   type SaveGame,
+  endroitAuPlan,
+  type PlanMisEnPage,
 } from '../noyau/index';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { garanti } from '../lib/garanti';
@@ -108,12 +111,21 @@ const GENRES_DE_LA_VIE_MATERIELLE: ReadonlySet<FaitApplique['genre']> = new Set(
 /** L'entrée `e` du journal d'un tour va-t-elle à la chronique : un fait du tour, ou un fait de la vie matérielle. */
 export const dansLaChronique = (e: EntreeDuJournal): boolean => e.sorte === 'tour' || (e.sorte === 'fait' && GENRES_DE_LA_VIE_MATERIELLE.has(e.fait.genre));
 
-/** Où se tient la rencontre `r` de la partie `o` : son lieu, ou les deux bouts de sa route, et son nom. */
-export function endroitDeLaRencontre(o: PartieAuGroupe, r: RencontreJouee): { ou: { lieu: string } | { entre: [string, string] }; nom: string } {
+/** Où se tient la rencontre `r` de la partie `o` : son lieu, ou sa route et ses deux bouts, et son nom. */
+export function endroitDeLaRencontre(o: PartieAuGroupe, r: RencontreJouee): { ou: EndroitDeLaCarte; nom: string } {
   const carte = o.partie.etat().worldMap!;
   if ('lieu' in r) return { ou: { lieu: r.lieu.lieu }, nom: placeById(carte, r.lieu.lieu)!.label };
   const route = carte.routes.find((x) => x.id === r.route)!;
-  return { ou: { entre: [route.a.id, route.b.id] }, nom: nomDeLaRoute(carte, route) };
+  return { ou: { entre: [route.a.id, route.b.id], route: route.id }, nom: nomDeLaRoute(carte, route) };
+}
+
+/** Celles des rencontres `rencontres` de la partie `o` que montre le plan `monde` de sa carte, chacune où il la montre
+ *  (`endroitAuPlan`). */
+export function rencontresDuPlan<R extends { ou: EndroitDeLaCarte }>(o: PartieAuGroupe, monde: PlanMisEnPage, rencontres: readonly R[]): R[] {
+  return rencontres.flatMap((r) => {
+    const ou = endroitAuPlan(o.partie.etat(), monde, r.ou);
+    return ou ? [{ ...r, ou }] : [];
+  });
 }
 
 /** Les camps de la rencontre `r`, « A et B contre C », chaque compagnie par son nom tel que son rapport le porte : une

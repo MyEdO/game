@@ -28,6 +28,7 @@ import {
   type OptionsDeCreationDeCompagnie,
   type OptionsDeRecrutement,
 } from '../partyFlow';
+import { refusDeLaCompagnie } from '../besoinsDeCompagnie';
 import { herosDeLaReserve, premiereCompagnieTenante, refusAutreLieu, refusDeLaTenue, sujetsDuTransfert } from '../compagnies';
 import { contratDe, francTireur } from '../../engine/gages';
 import { nomDe } from '../../engine/nom';
@@ -449,10 +450,14 @@ export function candidatsOfferts(s: EtatDesOffres): CandidatOffert[] {
 
 /** Les places que chaque autre compagnie au même lieu que celle du groupe de `s` (`compagniesAuLieuDuGroupe`) offre à
  *  chaque membre de la réserve du groupe, dans l'ordre des compagnies puis de cette réserve : le membre tel que la
- *  compagnie l'engage à gages. MyEdO/game#7018 */
-export function placesOffertes(s: EtatDesOffres): CandidatOffert[] {
-  const reserve = s.compagnies.filter((c) => c.id === s.compagnieDuGroupe).flatMap(herosDeLaReserve);
-  return compagniesAuLieuDuGroupe(s).flatMap((c) => reserve.map((h) => candidatOffert(s, h, c.id)));
+ *  compagnie l'engage à gages, ou qu'elle le refuse (`refusDeLaCompagnie`) ; avec `ensemble`, aux seuls membres de ces ids,
+ *  qui partent ensemble. MyEdO/game#7018 ; MyEdO/game#7781 */
+export function placesOffertes(s: EtatDesOffres & Parameters<typeof refusDeLaCompagnie>[0], ensemble?: readonly string[]): CandidatOffert[] {
+  const reserve = s.compagnies.filter((c) => c.id === s.compagnieDuGroupe).flatMap(herosDeLaReserve).filter((h) => !ensemble || ensemble.includes(h.id));
+  return compagniesAuLieuDuGroupe(s).flatMap((c) => reserve.map((h) => {
+    const offert = candidatOffert(s, h, c.id);
+    return { ...offert, refus: offert.refus ?? refusDeLaCompagnie(s, c.id, ensemble ? reserve : [h]) };
+  }));
 }
 
 /** Ce qu'une entrée de l'engagement (`EntreeDeLEngagement`) dit de son refus : le héros qu'elle édite, ou la compagnie

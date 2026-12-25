@@ -63,7 +63,7 @@ function partieAu(lieu: string | null, reglage: ReglageDuTour = REGLAGE, faction
   const riche = withBourseMoney(heros(EMPLOYEUR, 40, []), fromBrass(100_000), idsDeTest);
   const flagellants: ProfilDeCompagnie = { ...RECRUTEURS, effectif: 1, recrues: [{ ...CONQUERANTS.recrues[0]!, carriere: 'flagellant' }] };
   const creatures: ProfilDeCompagnie = { ...RECRUTEURS, recrues: [{ fiche: { ref: 'gobelin' } }, { fiche: { ref: 'zombie' } }] };
-  const lancement = { ...jeu(reglage), tientUneReserve: true, profilsDeCompagnie: { ...jeu(reglage).profilsDeCompagnie, flagellants, creatures } };
+  const lancement = { ...jeu(reglage), profilsDeCompagnie: { ...jeu(reglage).profilsDeCompagnie, flagellants, creatures } };
   const o = ouvrirLeLancement(ENTREES, lancement, () => lancementDuProjet({ scenes, worldMap: carteAuxRecruteurs(), narratif: emptyNarratif() }, [riche], scenes[0].id, null), () => {});
   ouvertes.push(o);
   jouerLesOps(o, { op: 'changerDeFaction', faction: { id: faction } } as GameOp, { op: 'deplacerCompagnie', vers: lieu && { lieu: { id: lieu } } } as GameOp);

@@ -50,7 +50,6 @@ function catalogueDeLEchoppe(): Catalogue {
   };
   return catalogueDeTest({
     ...docs,
-    coeur: '5e',
     'regles.json': [...(docs['regles.json'] ?? []).filter((r) => r.id !== regle.id), regle],
     'symptoms.json': [
       ...(docs['symptoms.json'] ?? []).map(sansGroupe),

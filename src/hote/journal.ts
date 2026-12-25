@@ -111,7 +111,7 @@ import { signalDuPortSchema } from '../data/schemas/defs/naval-ports';
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
 import { avecSigne, enScore } from '../lib/avecSigne';
 import { phraseDesRescapes } from './document';
-import { exposureLevelSchema } from '../data/schemas/grammaire/valeurs';
+import { dir8Schema, exposureLevelSchema } from '../data/schemas/grammaire/valeurs';
 
 /** Le libellé d'une perte du prochain tour (`MarqueDEtat.perte`). */
 const LIBELLE_DE_LA_PERTE = { tour: 'fx.perte.tour', action: 'fx.perte.action', mouvement: 'fx.perte.mouvement' } as const satisfies Record<NonNullable<MarqueDEtat['perte']>, MsgKey>;
@@ -232,9 +232,13 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'refus': return humanizeRefus(e.raison);
     case 'consequencePerdue': return t(e.absent === 'cible' ? 'cascade.cibleDisparue' : 'cascade.coqueDisparue', { label: libelleDeLaSource(e.source) });
     case 'narration': return e.nombre === undefined ? e.texte : t('op.nombreNarratif', { text: e.texte, n: e.nombre });
-    case 'zone': return e.issue === 'dissipee'
-      ? t('journal.zone.dissipee', { zone: libelleDeLaSource(e.zone) })
-      : t('journal.zone.posee', { zone: libelleDeLaSource(e.zone), rounds: e.rounds, vue: e.bloqueLaVue ? t('journal.zone.bloqueLaVue') : '' });
+    case 'zone':
+      if (e.issue === 'dissipee') return t('journal.zone.dissipee', { zone: libelleDeLaSource(e.zone) });
+      if (e.issue === 'tombee') return t('journal.zone.tombee', { zone: libelleDeLaSource(e.zone) });
+      if (e.issue === 'deplacee') return e.deplacement
+        ? t('journal.zone.deplacee', { zone: libelleDeLaSource(e.zone), cap: libelleDeValeur(dir8Schema, e.deplacement.cap), metres: e.deplacement.metres })
+        : t('journal.zone.surPlace', { zone: libelleDeLaSource(e.zone) });
+      return t('journal.zone.posee', { zone: libelleDeLaSource(e.zone), rounds: e.rounds, vue: e.bloqueLaVue ? t('journal.zone.bloqueLaVue') : '' });
     case 'geste': return texteDuGeste(e.acteur, e.geste);
     case 'etapeDuSort': return texteDeLEtapeDuSort(e.etape);
     case 'jalon': return texteDuJalon(e.jalon);
@@ -621,6 +625,10 @@ function texteDuGrappin(f: FaitDuGrappin): string {
   }
 }
 
+/** Un chef et où il commande : « {chef}, qui commande le Guet de {lieu} ». MyEdO/game#7711 */
+const chefDit = (f: Extract<FaitDuTour, { genre: 'loyaute-d-un-chef' | 'defection' }>): string =>
+  ('compagnie' in f ? t('tour.journal.chef.deCompagnie', { chef: f.chef, compagnie: f.compagnie.nom }) : t('tour.journal.chef.aLieu', { chef: f.chef, lieu: f.lieu.nom, poste: t(`tour.poste.${f.poste}`) }));
+
 /** La phrase d'un fait du tour de campagne. MyEdO/game#5753 */
 function texteDuTour(f: FaitDuTour): string {
   const noms = (camp: readonly { nom: string }[]) => camp.map((c) => c.nom).join(', ');
@@ -638,7 +646,7 @@ function texteDuTour(f: FaitDuTour): string {
     case 'arrivee': return t('tour.journal.arrivee', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'rencontre': {
       const camps = { camp: noms(f.camps[0]), nt: nt(f.camps[0]), adverse: noms(f.camps[1]) };
-      if ('lieu' in f) return t('tour.journal.rencontre', { lieu: f.lieu.nom, ...camps });
+      if ('lieu' in f) return t(f.rixe ? 'tour.journal.rixe' : 'tour.journal.rencontre', { lieu: f.lieu.nom, ...camps });
       const date = jourImperial(toDate(f.minute));
       return t('tour.journal.rencontreEnRoute', { de: deElide(f.route[0].nom), a: f.route[1].nom, le: elision('le', date), date, ...camps });
     }
@@ -687,7 +695,8 @@ function texteDuTour(f: FaitDuTour): string {
     }
     case 'poste-pris': {
       const ou = { lieu: f.lieu.nom, poste: t(`tour.poste.${f.poste}`) };
-      return f.heros ? t('tour.journal.postePrisPar', { ...ou, heros: f.heros.nom }) : t('tour.journal.postePris', ou);
+      const heros = f.heros?.nom ?? f.chef;
+      return heros === undefined ? t('tour.journal.postePris', ou) : t('tour.journal.postePrisPar', { ...ou, heros });
     }
     case 'releve': return t('tour.journal.releve', { lieu: f.lieu.nom, n: f.hommes });
     case 'aguerris': return t('tour.journal.aguerris', { compagnie: f.compagnie.nom, n: f.hommes });
@@ -696,6 +705,15 @@ function texteDuTour(f: FaitDuTour): string {
     case 'affaire-tranchee': return t(`tour.journal.affaireTranchee.${f.par}`, { lieu: f.lieu.nom, affaire: f.affaire.nom, issue: f.issue.nom });
     case 'siege-de-ville': return t(f.elu ? 'tour.journal.siegeGagne' : 'tour.journal.siegePerdu', { lieu: f.lieu.nom, heros: f.heros.nom, siege: f.siege.nom });
     case 'humeur-du-lieu': return t('tour.journal.humeurDuLieu', { lieu: f.lieu.nom, palier: f.palier.nom });
+    case 'accord': return t(`tour.journal.accord.${f.suite}`, { accord: f.accord.nom, par: f.par.nom, envers: f.envers.nom, ...(f.suite === 'fief' ? { lieu: f.lieu.nom } : {}) });
+    case 'entente': return t('tour.journal.entente', { faction: f.faction.nom, envers: f.envers.nom, palier: f.palier.nom });
+    case 'loyaute-d-un-chef': return t('tour.journal.loyauteDUnChef', { qui: chefDit(f), palier: f.palier.nom });
+    case 'defection': {
+      const sujet = { qui: chefDit(f), n: f.hommes };
+      if (f.faction && f.livre) return t('tour.journal.defection.livre', { ...sujet, faction: f.faction.nom });
+      if (f.pour) return t('tour.journal.defection.engage', { ...sujet, pour: f.pour.nom });
+      return f.faction ? t('tour.journal.defection.passe', { ...sujet, faction: f.faction.nom }) : t('tour.journal.defection.deserte', sujet);
+    }
     case 'solde': return t(`tour.journal.solde.${f.etat}`, { compagnie: f.compagnie.nom, n: f.jours });
     case 'troupe-partie':
       return f.refuge ? t('tour.journal.troupePartieA', { compagnie: f.compagnie.nom, n: f.hommes, refuge: f.refuge.nom })
@@ -1376,6 +1394,7 @@ function texteDeDesignation(d: Extract<FaitApplique, { genre: 'designation' }>['
   switch (d.quoi) {
     case 'creneau': return t('journal.designation.creneau', { name, label: 'competence' in d ? refLabel('skills', d.competence) : refLabel('talents', d.talent) });
     case 'composant': return t('journal.designation.composant', { name, objet: d.objet.nom, spell: refLabel('spells', d.sort) });
+    case 'domaine': return t('journal.designation.domaine', { name, objet: d.objet.nom, domaine: refLabel('domains', d.domaine) });
     case 'personne': return t('journal.designation.personne', { name, personne: d.personne.nom, src: nomDeSource({ label: source }) });
     case 'nom': return t('journal.designation.nom', { name, nom: d.nom });
   }

@@ -10,6 +10,7 @@ import { termeDUneBande } from '../../../src/noyau/chapitreRecap';
 import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
 import { ordresDuSiege } from '../../../src/noyau/tourDeCampagne';
 import { makeRNG } from '../../../src/engine/dice';
+import { attitudeEnvers, relationsDe } from '../../../src/engine/factions';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { auSiege } from '../../../src/hote/geste.testkit';
@@ -18,6 +19,7 @@ import { jouerLeJeu, type CoupJoue, type PartieDeLHote } from '../../../src/hote
 import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
 import { choisirSansJoueur } from '../../../src/hote/rencontre';
 import { jouerLaPremiereRencontre, jouerLeTourDeCampagne } from '../../../src/hote/tour';
+import type { Id } from '../../../src/data/schemas/grammaire/ref';
 import { malepierre, REGLAGE_DU_TOUR, sceneDuPaquet } from '../contenu';
 import { IDS_DES_BANDES, LIVRE } from '../livre';
 import { JEU, partie } from '../partie';
@@ -165,17 +167,17 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
   }, 120_000);
 
   it('les Sœurs et les répurgateurs laissent la bande en paix, se retournent contre elle dès qu’elle prend le Quartier Pauvre, et la chassent au tour suivant', () => {
-    const envers = (attitude: string) => ({ 'soeurs-de-sigmar': { [BANDE]: attitude }, repurgateurs: { [BANDE]: attitude } });
+    const avis = (o: PartieDeLHote) => ['soeurs-de-sigmar', 'repurgateurs'].map((f) => attitudeEnvers(relationsDe(o.partie.etat()), f as Id<'faction'>, (BANDE as string) as Id<'faction'>));
     const buts = (o: PartieDeLHote) => faits(o, 'ordre').filter((f) => f.compagnie.id === compagnie(o, 'repurgateurs').id).map((f) => f.but);
     const prise = monde({ [BANDE]: 'quartier-pauvre', repurgateurs: 'pont' });
     jouer(prise);
     expect(prise.partie.etat().tenants, 'le quartier libre, pris').toMatchObject({ 'quartier-pauvre': tenu(BANDE) });
-    expect(prise.partie.etat().attitudes).toMatchObject(envers('hostile'));
+    expect(avis(prise)).toEqual(['hostile', 'hostile']);
     auSiege(prise, 'resoudreLeTour');
     expect(buts(prise)).toContain('chasser');
     const paisible = monde({ repurgateurs: 'pont', 'clan-eshin': 'quartier-pauvre' }, { 'quartier-pauvre': 'clan-eshin' });
     jouer(paisible);
-    expect(paisible.partie.etat().attitudes).toMatchObject(envers('neutre'));
+    expect(avis(paisible)).toEqual(['neutre', 'neutre']);
   }, 180_000);
 
   it('une victoire ouvre une fouille à chaque camp à la table des ruines, dont le +10 du vainqueur ne sort pas', () => {

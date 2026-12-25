@@ -210,12 +210,12 @@ export const MODAL_DEFS = [
     'pendingCascade',
     // Porteurs de données des étapes-jet (cf. `CascadeStep.jet`), rendues par CETTE entrée :
     ...PORTEURS_D_ETAPE,
-    // Coexiste DANS l'étape `jet:'incantation'` (opposition de cible, rendue par CastModal) :
+    // Coexiste DANS l'étape `jet:'incantation'` (opposition de cible, rendue par la fenêtre d'incantation) :
     'pendingCastOpposition',
   ] },
   // (L'incantation — la situation « lancer un sort » : jet → Contre-sort → opposition de cible →
   //  Surincantation/pose de zone → Critique → effets — est une étape `jet:'incantation'` de la cascade, rendue
-  //  par `cascade` ci-dessus (`CastModal` bespoke) ; le Contre-sort dû la scinde en deux hôtes du même slot, ses
+  //  par `cascade` ci-dessus (`fenetreDIncantation`) ; le Contre-sort dû la scinde en deux hôtes du même slot, ses
   //  étapes entre eux. `pendingCast` coexiste comme porteur de données ; ses
   //  résolveurs ferment LES DEUX. OWNER équivalent : un Sort ENNEMI ouvre la cascade avec `groupOwner:true`
   //  → l'entrée `cascade` met l'owner à '*' (moment partagé en coop) ; un Sort de HÉROS
@@ -364,6 +364,8 @@ export const SURFACES_HORS_PENDING = [
   { key: 'marchand', tientLaMain: (s) => !!s.merchant, owner: () => WORLD_STEP_OWNER, validation: 'monde', sortie: 'monde' },
   { key: 'jeuxDeTaverne', tientLaMain: (s) => !!s.tavernGames, sortie: 'monde' },
   { key: 'document', tientLaMain: (s) => !!s.document, sortie: 'monde' },
+  // Le départ en préparation se valide en partant. MyEdO/game#5602
+  { key: 'preparatifs', tientLaMain: (s) => !!s.preparation && s.mode === 'exploration', validation: 'monde', sortie: 'monde' },
   // Montées en EXPLORATION seulement (`ui/CampaignView`) : hors de ce mode, le slot n'a pas d'écran.
   { key: 'carteDuMonde', tientLaMain: (s) => !!s.worldMapOpen && s.mode === 'exploration', sortie: 'monde' },
   { key: 'port', tientLaMain: (s) => !!s.port && s.mode === 'exploration', sortie: 'monde' },

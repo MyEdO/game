@@ -31,7 +31,7 @@ const lit = (nom: string): Flow => ({
 });
 /** Les deux branches d'un même Test : chacune dit qu'elle est jouée, puis ce qu'elle lit de l'issue. */
 const BRANCHES = { reussite: { kind: 'sequence', etapes: [marque('reussite'), lit('branche')] } as Flow, echec: { kind: 'sequence', etapes: [marque('echec'), lit('branche')] } as Flow };
-const ECHEC: Flow = { kind: 'sequence', etapes: [lit('branche'), { kind: 'choix', invite: 'Continuer', oui: lit('choix') }, lit('cloture')] };
+const ECHEC: Flow = { kind: 'sequence', etapes: [lit('branche'), { kind: 'choix', invite: 'Continuer', options: [{ id: 'oui', label: 'Oui', flow: lit('choix') }, { id: 'non', label: 'Non' }] }, lit('cloture')] };
 
 describe('l’issue d’un Test de scène', () => {
   it.each([

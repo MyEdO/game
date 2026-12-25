@@ -31,6 +31,7 @@
 - [Pot-de-vin (Bribery)](#pot-de-vin-bribery)
 - [Hors-la-loi (Outlaws)](#hors-la-loi-outlaws)
 - [Gouverner une ville : conseils, seigneurs, impôts](#gouverner-une-ville--conseils-seigneurs-impôts)
+- [Vassaux, fiefs et mariages entre maisons](#vassaux-fiefs-et-mariages-entre-maisons)
 
 ---
 
@@ -1014,3 +1015,26 @@ Aucun livre ne donne une règle générale : chaque ville décrite tranche à sa
 - `MCLB 02 l.2304` — les travaux publics de Middenheim ; `NADJ 05 l.441` — le Statut des balayeurs.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ejusticegouverner-une-ville-conseils-seigneurs-impots)
+
+---
+
+## Vassaux, fiefs et mariages entre maisons
+
+**Prêter serment.** Le territoire du Grand Prince du Reikland est divisé en fiefs, dont les seigneurs lui prêtent directement serment [LDB 54 l.5]. Chaque vassal en fait ce qu'il veut et en répartit les fiefs entre sa famille et ses amis ; un nouveau titre
+héréditaire demande l'accord du Prince et de la Diète [LDB 54 l.84].
+
+**Ce que doit un vassal.** Au moins un régiment levé et entretenu pour l'Armée d'État, employé en temps de paix comme veilleurs, patrouilleurs routiers ou gardes [LDB 54 l.86].
+
+**Le mariage** renforce deux maisons, marchandes comme nobles [MSR 10 l.243].
+
+**Non chiffré.** Aucun livre ne donne la durée d'une trêve, le montant d'un tribut ni ce qu'une faction exige d'un allié : valeurs maison, règle optionnelle `diplomatie`. La loyauté d'un vassal hors la loi : [un fief de bandes](hors-la-loi.md).
+
+> « La plupart des Domaines du Reikland sont féodaux, composés de plus petits fiefs dirigés par des vassaux, dont beaucoup portent des titres héréditaires séculaires. » — `LDB 54 l.86`
+
+> « La famille Haagen pourrait faire partie des contacts commerciaux des Blucher à Marienburg, et un mariage entre un fils Blucher et une fille Haagen renforcerait ces deux maisons. » — `MSR 10 l.243`
+
+**Sources RAW** :
+- `LDB 54 l.5, l.84-86` — les Domaines du Reikland, leurs vassaux et leurs obligations.
+- `MSR 10 l.243` — un mariage entre deux maisons marchandes.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ejusticevassaux-fiefs-et-mariages-entre-maisons)

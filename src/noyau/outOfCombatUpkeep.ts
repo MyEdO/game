@@ -211,8 +211,16 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
   const { porteurs, fin: finDesRounds } = reprise;
   let { rounds, index, roundActif, soigneurs = [], soigne, entretien } = reprise;
   let mute = false;
+  /** Passe `n` Rounds muets (`roundsMuetsDevant`) du porteur `lu` à terre : seule son agonie sans dé y avance. #6400 */
+  const passerSesRoundsMuets = (p: PorteurDesRounds, lu: Readonly<Combatant>, n: number): void => {
+    const c = p.sceneId === undefined ? lu as Combatant : hebergerLePnjGarde(get, set, p.sceneId, lu);
+    mute = true;
+    const sortie: Applique = [];
+    tickDeath(c, sortie, get().catalogue, n);
+    if (sortie.length) direLEntretien(get, set, c, sortie);
+  };
   while (rounds > 0) {
-    // Les Rounds muets pour tous les porteurs passent d'un pas : seule l'agonie sans dé y avance. #6400
+    // Les Rounds muets pour tous les porteurs passent d'un pas. #6400
     if (rounds >= 2 && index === 0 && !soigne && !entretien) {
       const { catalogue } = get();
       let muets = rounds;
@@ -226,12 +234,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       if (muets >= 2) {
         for (const p of porteurs) {
           const lu = porteurDesRounds(get, p);
-          if (roundsAVivre(p, rounds, finDesRounds) < rounds || !lu || lu.dead || lu.wounds.current > 0 || attendSonDestin(get(), lu)) continue;
-          const c = p.sceneId === undefined ? lu as Combatant : hebergerLePnjGarde(get, set, p.sceneId, lu);
-          mute = true;
-          const sortie: Applique = [];
-          tickDeath(c, sortie, catalogue, muets);
-          if (sortie.length) direLEntretien(get, set, c, sortie);
+          if (roundsAVivre(p, rounds, finDesRounds) === rounds && lu && !lu.dead && lu.wounds.current <= 0 && !attendSonDestin(get(), lu)) passerSesRoundsMuets(p, lu, muets);
         }
         rounds -= muets;
         continue;
@@ -242,7 +245,12 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
     for (; index < porteurs.length; index++, soigne = undefined, entretien = undefined) {
       const p = porteurs[index];
       const debout = porteurDesRounds(get, p);
-      if (!debout || debout.dead || attendSonDestin(get(), debout)) continue;
+      if (roundsAVivre(p, rounds, finDesRounds) < rounds || !debout || debout.dead || attendSonDestin(get(), debout)) continue;
+      if (!entretien && !soigne && debout.wounds.current <= 0 && roundsMuetsDevant(debout, finDesRounds, get().catalogue) > 0) {
+        passerSesRoundsMuets(p, debout, 1);
+        roundActif = true;
+        continue;
+      }
       const aRetirer = entretien || soigneurs.includes(p.id) ? undefined : etatQueSonActionRetire(debout, get().catalogue);
       if (aRetirer) {
         const c = p.sceneId === undefined ? debout as Combatant : hebergerLePnjGarde(get, set, p.sceneId, debout);
@@ -255,7 +263,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, ...(soigne ? { soigne } : {}) }));
       }
       const lu = porteurDesRounds(get, p);
-      if (roundsAVivre(p, rounds, finDesRounds) < rounds || !lu || lu.dead) continue;
+      if (!lu || lu.dead) continue;
       const neuf = !entretien;
       if (!entretien) {
         const effets = effetsDEtatEnFinDeRound(lu, get().catalogue);
@@ -270,7 +278,8 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         roundActif = true;
         delete c.perteDeFinDeRound; // CRB 042 l.13
         const avant = comptePorteursDeSuite(get());
-        const soigneur = soigne || surfaceOf(get, c.id) ? undefined : soignerDOffice(get, set, c, [...soigneurs, ...occupes(get, porteurs)]);
+        const prisAuRound = (): string[] => [...soigneurs, ...occupes(get, porteurs)];
+        const soigneur = soigne || surfaceOf(get, c.id) ? undefined : soignerDOffice(get, set, c, prisAuRound);
         if (soigneur) soigneurs = [...soigneurs, soigneur];
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, soigne: true }));
         direLEntretien(get, set, c, purgerLHorlogeAuRound(get, set, c, instant));

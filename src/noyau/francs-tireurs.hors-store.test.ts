@@ -79,7 +79,7 @@ const fiche = (...refs: string[]): ProfilDeCompagnie => ({ ...RECRUTEURS, effect
 function partieA(brass: number, faction: typeof LIGUE = LIGUE) {
   const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
   const riche = withBourseMoney(heros(EMPLOYEUR, 40, []), fromBrass(brass), idsDeTest);
-  const lancement = { ...jeu(HEBDOMADAIRE), tientUneReserve: true, successionDuPatron: { skill: { id: 'commandement' as const } }, profilsDeCompagnie: { ...jeu(HEBDOMADAIRE).profilsDeCompagnie, francs: fiche(FRANC), jumeaux: fiche(FRANC, JUMEAU), celebres: fiche(CELEBRE) } };
+  const lancement = { ...jeu(HEBDOMADAIRE), successionDuPatron: { skill: { id: 'commandement' as const } }, profilsDeCompagnie: { ...jeu(HEBDOMADAIRE).profilsDeCompagnie, francs: fiche(FRANC), jumeaux: fiche(FRANC, JUMEAU), celebres: fiche(CELEBRE) } };
   const o = ouvrirLeLancement(ENTREES, lancement, () => lancementDuProjet({ scenes, worldMap: carteAuRecruteur(), narratif: emptyNarratif() }, [riche], scenes[0].id, null), () => {});
   ouvertes.push(o);
   jouerLesOps(o, { op: 'changerDeFaction', faction: { id: faction } } as GameOp, { op: 'deplacerCompagnie', vers: { lieu: { id: E } } } as GameOp);

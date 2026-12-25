@@ -57,11 +57,11 @@ const heros = (id: string) => placeDuHeros(g(), id)!.heros;
 /** Le groupe d'un jeu à réserve, au bourg : `b1` engagé, `b2` en réserve de la compagnie du groupe, `c1` en réserve des
  *  candidats. */
 function ouvrir(): void {
-  banc = ouvrirLeBanc({ catalogue: bibliothequeAvecLaConfrerie(), etat: { tailleDuGroupe: 1, tientUneReserve: true } });
+  banc = ouvrirLeBanc({ catalogue: bibliothequeAvecLaConfrerie(), etat: { tailleDuGroupe: 1 } });
   banc.setState({ worldMap: carte(), ...avecLaPosition(g(), { lieu: BOURG }) });
   ({ bande, candidats } = deuxCompagnies(g));
   g().recruterLeHeros(engage('b1'));
-  g().recruterLeHeros(engage('b2'));
+  g().recruterLeHeros(engage('b2'), bande);
   g().recruterLeHeros(engage('c1'), candidats);
 }
 
@@ -185,11 +185,11 @@ describe('#5474 — la save garde la faction d’une compagnie', () => {
 
   it('refuse une save dont une compagnie, un tenant posé ou une attitude posée désigne une faction inconnue', () => {
     const tenant = (faction: string) => ({ [cleDuNoeud({ lieu: BOURG })]: { faction: { id: faction } } });
-    expect(typeof lue(forgee((d) => { d.compagnies[0].faction = LIGUE; d.tenants = tenant(LIGUE); d.attitudes = { [GUILDE]: { [LIGUE]: 'allie' } }; }))).toBe('object');
+    expect(typeof lue(forgee((d) => { d.compagnies[0].faction = LIGUE; d.tenants = tenant(LIGUE); d.ententes = { [GUILDE]: { [LIGUE]: { score: 88 } } }; }))).toBe('object');
     expect(lue(forgee((d) => { d.compagnies[0].faction = INCONNUE; }))).toBe('sceneInvalide');
     expect(lue(forgee((d) => { d.tenants = tenant(INCONNUE); }))).toBe('sceneInvalide');
-    expect(lue(forgee((d) => { d.attitudes = { [INCONNUE]: { [GUILDE]: 'allie' } }; }))).toBe('sceneInvalide');
-    expect(lue(forgee((d) => { d.attitudes = { [GUILDE]: { [INCONNUE]: 'allie' } }; }))).toBe('sceneInvalide');
+    expect(lue(forgee((d) => { d.ententes = { [INCONNUE]: { [GUILDE]: { score: 88 } } }; }))).toBe('sceneInvalide');
+    expect(lue(forgee((d) => { d.ententes = { [GUILDE]: { [INCONNUE]: { score: 88 } } }; }))).toBe('sceneInvalide');
   });
 
   /** Le premier lieu de la carte de la save forgée `d`. */

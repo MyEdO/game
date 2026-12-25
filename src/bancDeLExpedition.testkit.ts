@@ -24,7 +24,7 @@ import { lancementDuProjet } from './noyau/lancementDeScenario';
 import { emptyNarratif } from './noyau/monde/campaignNarratif';
 import { lireSave, snapshotSave, type SaveGame } from './noyau/persistance/save';
 import { placesOffertes } from './noyau/creation/engagement';
-import { engage } from './noyau/creation/engagement.testkit';
+import { engage, metierDeLEngage } from './noyau/creation/engagement.testkit';
 import { COMPTOIR, FOUILLES, RANGEES, poserLaTableDesSites, poserLesRangees } from './noyau/sites.testkit';
 import { ALEAS_DE_FIXTURE, CONQUERANTS, ENTREES, REGLAGE, REGLES, jeu, poserSous, sceneDu } from './noyau/tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './noyau/profilsDeCompagnie';
@@ -71,11 +71,17 @@ export function poserLeBancDeLExpedition(
 
 /** Les explorateurs : les conquérants au seul but `explorer`. */
 const EXPLORATEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { explorer: 1 }, portee: 10 } };
+/** Le profil `p` à deux hommes du métier `carriere`, celui de `engage` par défaut : il en manque un à qui n'en compte qu'un. */
+export const enManque = (p: ProfilDeCompagnie, carriere: string = metierDeLEngage()): ProfilDeCompagnie =>
+  ({ ...p, effectif: 2, recrues: [1, 2].map(() => ({ ...CONQUERANTS.recrues[0], carriere })) as unknown as ProfilDeCompagnie['recrues'] });
 /** Le jeu du tour sous le réglage `reglage`, ses explorateurs. */
 export const jeuDeLExpedition = (reglage: ReglageDuTour = REGLAGE): JeuOuvert => ({ ...jeu(reglage), profilsDeCompagnie: { explorateurs: EXPLORATEURS } } as JeuOuvert);
 
-/** Le jeu de l'expédition qui tient une réserve, sous le réglage `reglage`. */
-export const jeuAccompagne = (reglage: ReglageDuTour = REGLAGE): JeuOuvert => ({ ...jeuDeLExpedition(reglage), tientUneReserve: true } as JeuOuvert);
+/** Le jeu de l'expédition sous le réglage `reglage`, dont les explorateurs cherchent un des leurs hors de leurs rangs (`sansGarnison`). */
+export const jeuAccompagne = (reglage: ReglageDuTour = REGLAGE): JeuOuvert => ({ ...jeu(reglage), profilsDeCompagnie: { explorateurs: enManque(EXPLORATEURS) } } as JeuOuvert);
+
+/** La carte `c`, son comptoir sans un homme à donner à ses compagnies. */
+export const sansGarnison = (c: WorldMap): WorldMap => ({ ...c, places: c.places.map((p) => (p.id === COMPTOIR ? { ...p, effectif: { garnison: [] } } : p)) });
 
 /** Le héros `r1` recruté au groupe, mis en réserve, puis détaché auprès de la compagnie en partance par la place qu'elle
  *  lui offre (`placesOffertes`), par la porte des intentions. */
@@ -93,12 +99,13 @@ export function defricheurs(o: PartieAuGroupe, detache = true): string {
   return c;
 }
 
-/** La partie lancée sur `carteDuTour` sous le jeu `jeuOuvert` et les règles maison `regles`, le groupe vide, son narratif
+/** La partie lancée sur `carteDonnee`, le comptoir d'un jeu accompagné sans garnison (`sansGarnison`), sous le jeu `jeuOuvert` et les règles maison `regles`, le groupe vide, son narratif
  *  portant les Ambitions `ambitions` et les fins `clotures`, ses dés à la graine `graine`, chaque lieu à sa scène (`sceneDu`) sauf ceux que `scenes` donne. */
 export function lancer(
-  carteDuTour: WorldMap, jeuOuvert: JeuOuvert, regles: Record<string, unknown> = {},
+  carteDonnee: WorldMap, jeuOuvert: JeuOuvert, regles: Record<string, unknown> = {},
   { scenes = [], ambitions = [], clotures = [], graine = ENTREES.graine }: { scenes?: readonly Scene[]; ambitions?: readonly Ambition[]; clotures?: readonly ClotureBlock[]; graine?: number } = {},
 ): PartieAuGroupe {
+  const carteDuTour = (jeuOuvert.profilsDeCompagnie.explorateurs?.effectif ?? 0) > EXPLORATEURS.effectif ? sansGarnison(carteDonnee) : carteDonnee;
   const toutes = [...carteDuTour.places.map((p) => p.id), 'route'].map((l) => scenes.find((x) => x.id === `scene-${l}`) ?? sceneDu(l));
   return ouvrirLeLancement({ ...ENTREES, graine, regles: { ...REGLES, ...regles } } as unknown as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes: toutes, worldMap: carteDuTour, narratif: { ...emptyNarratif(), ambitions: [...ambitions], clotures: [...clotures] } }, [], toutes[0].id, null), () => {});
 }

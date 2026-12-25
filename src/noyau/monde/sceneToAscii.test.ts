@@ -9,6 +9,7 @@ import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
 import {
   LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE, decorBoiteDeTest, structureDeTest, terrainDeTest,
 } from './sceneCatalogue.testkit';
+import { AUCUN_VOYAGE } from '../meteoDuLieu.testkit';
 
 const TERRAIN_A_GLYPHE = terrainDeTest('quai-balise-du-banc', { ascii: 'q' });
 const TERRAIN_SANS_GLYPHE = terrainDeTest('quai-sans-glyphe-du-banc');
@@ -270,7 +271,7 @@ describe('sceneToAscii — les glyphes DÉCLARÉS au dataset sont RÉSERVÉS (#1
     const scene = { ...emptyScene('plan-prive', 2, 1, CAT), layers: [{ z: 1, tiles: ['creux-du-quai', 'terre-du-quai'] }] };
     for (const [catalogue, fond, glyphe] of [[a, 'bois', 'x'], [b, 'dalle', 'y'], [a, 'bois', 'x']] as const) {
       expect(sceneToAscii(scene, catalogue).terrain).toBe(fond);
-      const jeu = { catalogue, scene, battle: null, meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime: 12 * 60, lightLevel: null, explored: {} };
+      const jeu = { catalogue, scene, battle: null, meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: 12 * 60, lightLevel: null, explored: {} };
       expect(planDeLaCouche(jeu, 1, null).split('\n')).toContain(`${glyphe} terre-du-quai`);
     }
   });
@@ -328,7 +329,7 @@ describe('planDeLaCouche — la couche, ses marques et sa légende', () => {
     { id: 'vigie', kind: 'personnage', pos: { x: 3, y: 0 }, creature: { id: PERSONNAGE_DE_SCENE } },
   ];
 
-  const jeu = { catalogue: CAT, scene, battle: null, meneurChoisi: null, partyPos: { x: 0, y: 1 }, gameTime: 12 * 60, lightLevel: null, explored: {} };
+  const jeu = { catalogue: CAT, scene, battle: null, meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 1 }, gameTime: 12 * 60, lightLevel: null, explored: {} };
 
   it('l’œil, le groupe, les personnages en vue et les décors ; un héros sur un décor le cache', () => {
     expect(planDeLaCouche(jeu, 0, { x: 2, y: 1, z: 0, azimut: 100 })).toBe([

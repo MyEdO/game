@@ -13,7 +13,7 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { rangeeDeSite, type RangeeDeSite } from '../data/schemas/catalogue/sites';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { activityById, travelActivitySpec, type ActivityDef, type TravelActivitySpec } from '../engine/activities';
+import { activityById, cibleAtteinte, seTenteAuSite, travelActivitySpec, type ActivityDef, type TravelActivitySpec } from '../engine/activities';
 import { bourseBrass } from '../engine/bourse';
 import { catalogueDu } from '../engine/catalogueDu';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
@@ -22,6 +22,7 @@ import { isOutOfAction } from '../engine/conditions';
 import { refusHorsDEtatDAgir } from './refusDuTour';
 import { entreeDeDonnee, type RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
+import { maxBy } from '../engine/pick';
 import { deDeLaTableTiree, findTableEntry, tableOuverte } from '../engine/tables';
 import { estJete, type EchecSansJet, type JetPose } from '../engine/tests';
 import type { Combatant, GriefDeLObjet, ItemInstance } from '../engine/types';
@@ -33,7 +34,16 @@ import { cloturer, comptePorteursDeSuite, confierLaSuite, MAIN_RENDUE } from './
 import type { EtatDeJeu, Jeu } from './etat';
 import type { IdDeCompagnie } from './designations';
 import type { CascadeStepMeta } from './pendings';
-import { avecLaCompagnie, compagnieDeLaPlace, membresDebout, placeDuHeros, refusDuLieuOccupe, type VoyageursDuTrajet } from './compagnies';
+import {
+  avecLaCompagnie,
+  compagnieDeLaPlace,
+  membresDebout,
+  placeDuHeros,
+  refusDuLieuOccupe,
+  type VoyageursDuTrajet,
+  compagnieTenante,
+  refusDeLaTenue,
+} from './compagnies';
 import { griefsDuMonde, leseDuSite, type GriefDetenu } from './griefs';
 import { ecrireLesPorteurs, patchDesGriefs } from './monde/carrier';
 import { touchActors } from './combatOrParty';
@@ -155,7 +165,7 @@ function refusDAgirAuSite(s: Pick<Jeu, 'pendingCascade' | 'compagnies' | 'compag
  *  (`refusDAgirAuSite`) ; `null` : il change. PUR. */
 const refusDeChangerDeSite = (s: Jeu): RaisonDuRefus | null => (poursuivants(s).length ? { motif: 'poursuivantsASemer' } : refusDAgirAuSite(s));
 
-type EtatDeFouille = Pick<Jeu, 'site' | 'party' | 'detenus' | 'battle' | 'possessions' | 'sitesVisites'> & EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>;
+type EtatDeFouille = Pick<Jeu, 'site' | 'party' | 'detenus' | 'battle' | 'possessions' | 'sitesVisites' | 'tourDeCampagne' | 'gameTime'> & Partial<CatalogueDeLaPartie> & EtatDuLieuDuGroupe;
 
 /** Le site du lieu `ici`, par défaut celui du groupe (`lieuDuGroupe`) : sa rangée, connue par l'auteur (`MapPlace.site`)
  *  ou découverte au cours d'une visite antérieure du groupe ou d'une compagnie (`sitesVisites`), la table qui la tire,
@@ -198,6 +208,17 @@ export function siteAFouiller(s: Pick<EtatDeJeu, 'sitesVisites'> & EtatDuLieuDuG
   return ici.rangee === undefined || fouillesOffertes(ici, garanti(rangeeDeSite(ici.rangee, cat), ici.rangee, 'rangée du site'), cat).length > 0;
 }
 
+/** Les Activités que demande le site du lieu `lieu` : ses défenses et ses fouilles encore offertes ; aucune sur une rangée
+ *  inconnue ou épuisée. PUR. MyEdO/game#7616 */
+export function activitesDuSite(s: Pick<EtatDeJeu, 'sitesVisites'> & EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>, lieu: MapPlace): ActivityDef[] {
+  const cat = catalogueDu(s);
+  const ici = siteIci(s, lieu);
+  if (!ici || ici.rangee === undefined) return [];
+  const rangee = garanti(rangeeDeSite(ici.rangee, cat), ici.rangee, 'rangée du site');
+  const offertes = fouillesOffertes(ici, rangee, cat);
+  return offertes.length ? [...gardesDeLaRangee(rangee, cat), ...offertes] : [];
+}
+
 /** Le grief `grief` se poursuit-il en scène, là où se tient le groupe : une poursuite de croissance, au lieu de ce type de
  *  croissance ; d'expédition, sur un site, sorti de celui de la prise (`parti`) ; sinon, sur le site de la prise.
  *  Lustria 85 l.27-51 */
@@ -221,6 +242,12 @@ function poursuivants(s: EtatDeFouille): ActivityDef[] {
   return [...ids].map((id) => garanti(activityById(id, catalogueDu(s)), id, 'activité de poursuite'));
 }
 
+/** Les défenses de la rangée `rangee`. Lustria 84 l.50 */
+const gardesDeLaRangee = (rangee: RangeeDeSite, cat: Catalogue): ActivityDef[] => rangee.fouilles.flatMap((id) => {
+  const def = activityById(id, cat);
+  return def?.defense ? [def] : [];
+});
+
 /** Les défenses qui barrent le site `etat` : celles de sa vague, moins les vaincues (`EtatDuSite.vaincues`). Plusieurs
  *  approches d'une même vague sont des alternatives. La dernière vague tient le site ensuite. */
 const defenses = (etat: EtatDuSite, rangee: RangeeDeSite, cat: Catalogue): ActivityDef[] =>
@@ -228,18 +255,25 @@ const defenses = (etat: EtatDuSite, rangee: RangeeDeSite, cat: Catalogue): Activ
 
 /** Les défenses de la vague du site `etat`, vaincues comprises. */
 function vagueDuSite(etat: Pick<EtatDuSite, 'vague'>, rangee: RangeeDeSite, cat: Catalogue): ActivityDef[] {
-  const defs = rangee.fouilles.flatMap((id) => {
-    const def = activityById(id, cat);
-    return def?.defense ? [def] : [];
-  });
+  const defs = gardesDeLaRangee(rangee, cat);
   const rangs = defs.map((d) => d.defense ?? 1);
   const vague = Math.min(...rangs.filter((n) => n >= (etat.vague ?? 1)));
   return defs.filter((d) => d.defense === (Number.isFinite(vague) ? vague : Math.max(...rangs)));
 }
 
-/** Refus de la fouille `fouille` par le héros `heros` : hors de tout site, fouille que la rangée n'offre pas, fouille
- *  de piste hors piste (Lustria 84 l.44), fouille close (#5274 A11), héros hors du groupe ou hors d'état
- *  d'agir (`refusHorsDEtatDAgir`) ; `null` : il fouille. PUR. */
+/** La semaine que le tour de campagne laisse au groupe sur un site est-elle passée, à compter de la minute où sa visite a
+ *  commencé (`TourDeCampagne.rencontres`), sinon du début du tour : la borne de la compagnie de l'IA (`jourDeVisite`) ;
+ *  jamais hors du tour. PUR. Valeur maison, `sites.json`. MyEdO/game#7024 */
+function semaineDeVisitePassee(s: EtatDeFouille): boolean {
+  if (!s.tourDeCampagne) return false;
+  const { rencontres, debut } = s.tourDeCampagne;
+  const depuis = rencontres.flatMap((r) => ('visite' in r && r.visite === s.compagnieDuGroupe ? [r.minute] : []))[0] ?? debut;
+  return s.gameTime - depuis >= joursParSemaine(catalogueDu(s)) * MINUTES_PER_DAY;
+}
+
+/** Refus de la fouille `fouille` par le héros `heros` : la semaine de sa visite passée (`semaineDeVisitePassee`), hors
+ *  de tout site, fouille que la rangée n'offre pas, fouille de piste hors piste (Lustria 84 l.44), fouille close
+ *  (#5274 A11), héros hors du groupe ou hors d'état d'agir (`refusHorsDEtatDAgir`) ; `null` : il fouille. PUR. */
 export function refusDeFouillerLeSite(s: EtatDeFouille, heros: string, fouille: string): RaisonDuRefus | null {
   const poursuites = poursuivants(s);
   if (poursuites.length) {
@@ -253,6 +287,7 @@ export function refusDeFouillerLeSite(s: EtatDeFouille, heros: string, fouille: 
     if (!def || def.poursuite || !rangee.fouilles.some((id) => id === fouille)) return { motif: 'fouilleAbsente', rangee: dataLabel(rangee.label) };
     if (rangee.surPiste && !etat.surPiste) return { motif: 'horsPiste' };
     if (etat.closes.includes(fouille)) return { motif: 'fouilleClose' };
+    if (semaineDeVisitePassee(s)) return { motif: 'semaineDeVisitePassee' };
     const gardes = defenses(etat, rangee, catalogueDu(s));
     if ((gardes.length || def.defense) && !gardes.some((d) => d.id === fouille)) return { motif: 'defensesAFranchir' };
   }
@@ -344,10 +379,10 @@ function resoudreLaFouille(
 /** Finit la fouille : fait passer le jour au site (`apresLeJour`), pose le grief de chaque objet reçu depuis `avant`
  *  (`poserLesGriefs`) et dit une fois chaque conséquence qu'un objet reçu déclenche (`consequences` de l'objet)
  *  (Lustria 85 l.23-51 ; #5274 A3 ; MyEdO/game#6501). Les voyageurs sont ceux du héros : le groupe,
- *  dont le site ouvert passe le jour ; ou sa compagnie (`compagnieDeLaPlace`), celle du groupe comprise, quand l'IA la
- *  mène en visite (`visite`), dont la défense franchie mène à
- *  une fouille (`tenterAuSite`), la fouille jetée au jour suivant (`jourDeVisite`, `estJete`), et la défense manquée ou
- *  la fouille sans jet finissent la visite (`finirLaVisite`) (MyEdO/game#7014, MyEdO/game#7129). Rend `applique` et ce
+ *  dont le site ouvert passe le jour, la défense manquée comprise ; ou sa compagnie (`compagnieDeLaPlace`), celle du groupe
+ *  comprise, quand l'IA la mène en visite (`visite`), dont la défense franchie mène à
+ *  une fouille (`tenterAuSite`), la défense manquée et la fouille jetée au jour suivant (`jourDeVisite`), et l'Activité
+ *  sans jet (`estJete`) finit la visite (`finirLaVisite`) (MyEdO/game#7014, MyEdO/game#7129). Rend `applique` et ce
  *  qu'elle y ajoute, déjà dit au journal avant la journée qu'elle ouvre (`dejaDites`, `cascade.ts`). */
 function finirLaFouille(get: Get, set: Set, { heros, activite, reussie, tentee, jete, avant, depuis, visite }: FouilleAFinir, applique: Applique): { applique: Applique; dejaDites?: true } {
   const def = garanti(activityById(activite, get().catalogue), activite, 'Activité de fouille');
@@ -365,13 +400,16 @@ function finirLaFouille(get: Get, set: Set, { heros, activite, reussie, tentee, 
     const declenchees = [...new Set(recus.flatMap((i) => entreeDe('trappings', i.trappingId, get().catalogue)?.consequences ?? []))];
     dit = [...applique, ...declenchees.map((id) => entreeDeDonnee({ category: 'regles', id }))];
   }
-  if (voyageurs === 'groupe') return { applique: dit };
-  if (!(def.defense ? reussie : jete)) {
+  if (voyageurs === 'groupe') {
+    if (def.defense && jete && !reussie) confierLaSuite(set, [{ verbe: 'avancerHorloge', minutes: MINUTES_PER_DAY }]);
+    return { applique: dit };
+  }
+  if (!jete) {
     finirLaVisite(set, voyageurs.compagnie, site);
     return { applique: dit };
   }
   journaliser(get, set, dit, 'information', { actorId: heros });
-  if (def.defense) tenterAuSite(get, set, voyageurs.compagnie, fouillesOffertes(site, rangee, get().catalogue), site);
+  if (def.defense && reussie) tenterAuSite(get, set, voyageurs.compagnie, fouillesOffertes(site, rangee, get().catalogue), site);
   else jourDeVisite(get, set, voyageurs.compagnie, site, rangee);
   return dit.length ? { applique: dit, dejaDites: true } : { applique: dit };
 }
@@ -448,18 +486,17 @@ function jourDeVisite(get: Get, set: Set, compagnie: IdDeCompagnie, etat: EtatDu
   tenterAuSite(get, set, compagnie, gardes.length ? gardes : offertes, { ...etat, jour });
 }
 
-/** Une des Activités `defs` du site `etat` tentée par le membre debout de la compagnie `compagnie` à la meilleure cible
- *  (`travelActivitySpec`), valeur maison du tour (`tenterLaFouille`), la visite portée par son étape ; sans tentative
- *  possible, la fin de la visite (`finirLaVisite`). MyEdO/game#7014 */
+/** Une des Activités `defs` du site `etat` tentée par le membre debout de la compagnie `compagnie` à la meilleure cible,
+ *  ses États comptés (`cibleAtteinte`), valeur maison du tour (`tenterLaFouille`), la visite portée par son étape ; la
+ *  fin de la visite (`finirLaVisite`) quand nul ne peut s'y risquer (`seTenteAuSite`). MyEdO/game#7014, MyEdO/game#7616 */
 function tenterAuSite(get: Get, set: Set, compagnie: IdDeCompagnie, defs: readonly ActivityDef[], etat: EtatDuSite): void {
-  let meilleur: { hero: Combatant; def: ActivityDef; cible: number } | undefined;
-  for (const def of defs) {
-    for (const hero of membresDebout(get(), compagnie)) {
-      const cible = travelActivitySpec(hero, def, {}, get().catalogue)?.target ?? -Infinity;
-      if (!meilleur || cible > meilleur.cible) meilleur = { hero, def, cible };
-    }
-  }
-  if (meilleur) tenterLaFouille(get, set, meilleur.hero, meilleur.def, etat);
+  const { catalogue } = get();
+  const tentatives = defs.flatMap((def) => membresDebout(get(), compagnie).flatMap((hero) => {
+    const cible = cibleAtteinte(hero, def, catalogue);
+    return seTenteAuSite(def, cible) ? [{ hero, def, cible }] : [];
+  }));
+  const meilleure = maxBy(tentatives, ({ cible }) => cible)?.item;
+  if (meilleure) tenterLaFouille(get, set, meilleure.hero, meilleure.def, etat);
   else finirLaVisite(set, compagnie, etat);
 }
 
@@ -519,10 +556,12 @@ const placeDeLaGarde = (scene: Scene | null | undefined) =>
 const engagesDuGroupe = (s: Jeu & Partial<CatalogueDeLaPartie>) => s.party.filter((h) => !isOutOfAction(h, catalogueDu(s)));
 
 /** Refus d'affronter la garde ou les poursuivants de l'Activité `fouille` : elle ne tient pas le groupe en respect, n'a pas
- *  d'adversaires, le site pas de lieu ou la scène pas de place pour eux ; le refus d'agir au site (`refusDAgirAuSite`) ; aucun héros debout ; `null` : le combat
+ *  d'adversaires, le site pas de lieu ou la scène pas de place pour eux ; la semaine passée (`semaineDeVisitePassee`), sauf
+ *  pour des poursuivants ; le refus d'agir au site (`refusDAgirAuSite`) ; aucun héros debout ; `null` : le combat
  *  s'engage. PUR. MyEdO/game#7442 */
 function refusDAffronterLaGarde(s: Jeu & Partial<CatalogueDeLaPartie>, fouille: string): RaisonDuRefus | null {
   if (!gardeEnScene(s).some((d) => d.id === fouille && d.adversaires && (d.poursuite || s.site?.lieu)) || !placeDeLaGarde(sceneDuLieu(s))) return { motif: 'sansGarde' };
+  if (!poursuivants(s).length && semaineDeVisitePassee(s)) return { motif: 'semaineDeVisitePassee' };
   return refusDAgirAuSite(s) ?? (engagesDuGroupe(s).length ? null : { motif: 'aucunCombattant' });
 }
 
@@ -624,7 +663,7 @@ function actionEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, def: ActivityDef, ra
   return {
     activite: def.id, nom: def.label, jours: def.jours ?? 0, repetable: !!rangee?.repetable, surPiste: !!rangee?.surPiste,
     close: !!s.site?.closes.includes(def.id),
-    gestes: s.party.map((h) => ({ heros: h.id, geste: { verbe: 'fouillerLeSite', args: [h.id, def.id] }, refus: refusDeFouillerLeSite(s, h.id, def.id) })),
+    gestes: s.party.map((h) => ({ heros: h.id, geste: { verbe: 'fouillerLeSite', args: [h.id, def.id] }, refus: refusDeLaTenue(compagnieTenante(s, h.id)) ?? refusDeFouillerLeSite(s, h.id, def.id) })),
     combat: def.adversaires && placeDeLaGarde(sceneDuLieu(s)) ? {
       engages: engagesDuGroupe(s).length,
       adversaires: def.adversaires.map(({ id, nombre }) => ({ creature: id, nom: refLabel('creatures', { id }, undefined, catalogueDu(s)), nombre })),

@@ -1,7 +1,7 @@
 /**
  * Schéma de `factions.json` — les factions du monde (MyEdO/game#5473, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.4) :
  * ce qu'une faction pense d'une autre (`relations`, lues dans un seul sens), désignées par `ref('faction')`, et les Groupes
- * qu'elle accorde à ses membres (`grantGroups`, `groupesDe`, MyEdO/game#5513), son emblème (`embleme`, MyEdO/game#5638) et sa
+ * qu'elle accorde à ses membres (`grantGroups`, `groupesDe`, MyEdO/game#5513), les Signes secrets de son recrutement (`signes`, MyEdO/game#7781), son emblème (`embleme`, MyEdO/game#5638) et sa
  * couleur d'affichage (`couleur`, MyEdO/game#5490) ; les espèces et le nombre de membres qu'admet une compagnie de la
  * faction (`especes`, `effectifMax`, `refusDeLaBande`, MyEdO/game#5215), le sexe et la tenue de ses membres (`sexe`,
  * `tenues`).
@@ -10,7 +10,12 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { listeCle } from '../grammaire/collection-cle';
 import { accueilSchema, relationSchema } from '../grammaire/faction';
-import { recordDIds, ref, refs } from '../grammaire/ref';
+import {
+  recordDIds,
+  ref,
+  refs,
+  refOuSpec,
+} from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import {
   couleurHexSchema,
@@ -42,6 +47,11 @@ const doc = document(
     /** Ce que la faction fait de ses prisonniers au bout du temps qu'elle attend leur rançon (`noyau/captifs.ts`) : les enrôler, ou les
      *  renvoyer ; absente : elle n'en fait pas, et n'en est pas faite. DSLF 086 l.11 ; MyEdO/game#7707 */
     captifs: enumNomme({ rancon: 'Les renvoyer', enrolement: 'Les enrôler' }).optional(),
+    /** Les accords que la faction passe (`noyau/accords.ts`) ; absente : elle ne traite avec personne. LDB 54 l.84-86 ; MSR 10 l.243 ; MyEdO/game#7712 */
+    traite: enumNomme({ accords: 'Tout, sauf un mariage', mariages: 'Tout, mariages compris' }).optional(),
+    /** Les Signes secrets par lesquels la faction recrute : son affiche n'est lue que de qui les connaît (`litSesSignes`) ;
+     *  absents : elle recrute au grand jour. LDB 09 l.498-516 */
+    signes: refOuSpec('skill').optional(),
     /** L'emblème de la faction (`emblemeDe`), porté par ses membres et montré sur la carte. MyEdO/game#5638 */
     embleme: emblemeSchema.optional(),
     /** La couleur d'affichage de la faction sur la carte : la zone d'une région qu'elle tient (`decorDuPlan`), l'écu de ses
@@ -67,6 +77,8 @@ const doc = document(
     justice: { label: 'Fait la loi', hint: 'La table jouée pour chaque criminel que ses compagnies battent' },
     delits: { label: 'Délits', hint: 'La table que tire sa compagnie quand elle sévit ; vide, la faction ne relève pas de la justice' },
     captifs: { label: 'Prisonniers', hint: 'Ce qu’elle fait de ceux que nul ne rachète ; vide, elle ne prend personne et nul ne la prend' },
+    traite: { label: 'Traite', hint: 'Les accords qu’elle passe avec d’autres ; vide, elle ne traite avec personne' },
+    signes: { label: 'Signes secrets', hint: 'La Compétence sans laquelle nul ne lit ses annonces de recrutement ; vide, elle recrute au grand jour' },
     embleme: { label: 'Emblème', hint: 'Emblème de la garde-robe que portent les membres de la faction' },
     couleur: { label: 'Couleur d’affichage', hint: 'Teinte `#rrggbb` de la faction sur la carte : la zone de ses régions, l’écu de ses lieux et le pion de ses compagnies ; vide, l’écu et le pion prennent une teinte du kit' },
     champDeLEcu: { label: 'Champ de l’écu', hint: 'Teinte `#rrggbb` du fond de l’écu de la faction, sous son emblème ; vide, sa couleur d’affichage' },

@@ -75,6 +75,7 @@ import { issueDeReactionSchema } from '../data/schemas/defs/reaction-au-statut';
 import { t } from '../i18n';
 import { caracteristiqueSubstituee } from './traits/dispatch';
 import { effetsAgissants, passifsPosesSur } from './suspension';
+import { competencesTenues } from './competencesTenues';
 
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
  *  règle ↔ compétence ↔ Caractéristique vit ENTIÈREMENT sur l'entrée de `skills.json`
@@ -112,7 +113,7 @@ export function effectiveSkillCharKey(
 ): CharKey {
   const { skill: ref, characteristic: explicit } = sujet;
   if (explicit) return caracteristiqueSubstituee(c.traits, explicit, cat);
-  const sk = ref ? c.skills.find((s) => competenceCouverte(ref, s, cat)) : undefined;
+  const sk = ref ? competencesTenues(c).find((s) => competenceCouverte(ref, s, cat)) : undefined;
   let ck: CharKey = sk?.characteristic ?? (ref ? skillCharKeyById(ref.id, cat, c.species) : undefined) ?? fallback;
   if (ref) ck = altCharKey(c, ref.id, ck, cat);
   return caracteristiqueSubstituee(c.traits, ck, cat);
@@ -128,9 +129,9 @@ const contexteDuNiveau = (c: Combatant, sujet: SujetContextualise, sense: Paired
   ({ ...contexteDesEtats(c, sujet, sense, cat), movement: isMovementSkill(sujet.skill?.id, cat) });
 
 /** Le niveau de `c` au `sujet` : sa valeur nue (`skillBaseValue`) et les modificateurs de Test de sa Caractéristique. */
-function niveauAuTest(c: Combatant, sujet: SujetDuJet, contexte: Parameters<typeof activeCharTestMod>[2], cat: Catalogue): number {
+function niveauAuTest(c: Combatant, sujet: SujetDuJet, contexte: ReturnType<typeof contexteDuNiveau>, cat: Catalogue): number {
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
-  return skillBaseValue(c, sujet, cat) + passiveTestMod(c, ck, cat) + activeCharTestMod(c, ck, contexte, cat);
+  return skillBaseValue(c, sujet, cat) + passiveTestMod(c, ck, contexte, cat) + activeCharTestMod(c, ck, contexte, cat);
 }
 
 /** La Compétence que `c` emploie à la place de celle, ou de la Caractéristique, du `sujet` (op passive `competenceALaPlace`) :
@@ -265,7 +266,7 @@ export function testValueParts(
     label: t('sk.aLaPlace', { competence: refLabel('skills', employee.skill, undefined, cat) }),
   });
   out.push(...skillModParts(c, ref, sense, cat));
-  for (const m of passiveTestModParts(c, ck, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat));
+  for (const m of passiveTestModParts(c, ck, contexte, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat));
   out.push(...activeCharTestModParts(c, ck, contexte, cat));
   // Outil manquant (LDB 09 l.168) : c'est la DONNÉE de la Compétence qui déclare l'outil requis
   // (`SkillData.tool` — `capability`/`withoutMod`, sans libellé d'affichage), donc le renvoi Codex est
@@ -299,12 +300,15 @@ export function skillToolMod(
  *  elle ne se déduit pas de la Compétence (surcharge de Domaine pour Langue (Magick) —
  *  `magic.castingBaseValue`), jamais un recalcul parallèle de la formule. `skill` absent = Test de
  *  PURE Caractéristique (`explicitChar` seule, aucune Augmentation) — même porte que `testValue`,
- *  qui accepte la même forme ; ni compétence ni caractéristique ⇒ 0 (rien à tester). */
-export function skillBaseValue(c: Combatant, sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus()): number {
+ *  qui accepte la même forme ; ni compétence ni caractéristique ⇒ 0 (rien à tester). `lire` : la valeur effective d'une
+ *  Caractéristique de `c` (défaut : `effectiveChar`). */
+export function skillBaseValue(
+  c: Combatant, sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus(), lire: (k: CharKey) => number = (k) => effectiveChar(c, k, cat),
+): number {
   const { skill: ref, characteristic } = sujet;
   if (!ref && !characteristic) return 0;
   const adv = ref ? augmentationsDe(c, ref, cat) : 0;
-  return effectiveChar(c, effectiveSkillCharKey(c, sujet, undefined, cat), cat) + adv;
+  return lire(effectiveSkillCharKey(c, sujet, undefined, cat)) + adv;
 }
 
 /** Valeur de Test « brute » pour un Test de COMBAT : `testValue` PRIVÉE de la pénalité d'États HORS combat
@@ -318,8 +322,8 @@ export function rawCombatTestBase(c: Combatant, sujet: SujetContextualise, sense
 
 /** Le personnage possède-t-il la compétence `skillId` (et, si `spec` fourni, cette spécialisation —
  *  ex. Projectiles (Poudre noire)) ? Par id STABLE. Sert aux modulateurs (ex. `easierIf`). */
-export function actorHasSkill(c: Pick<Combatant, 'skills'>, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return c.skills.some((s) => competenceCouverte(ref, s, cat));
+export function actorHasSkill(c: Pick<Combatant, 'skills' | 'activeEffects'>, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return competencesTenues(c).some((s) => competenceCouverte(ref, s, cat));
 }
 
 /** Le personnage peut-il user de la Compétence, au contexte `contexte` du Test : il la tient en propre (`tientEnPropre`), ou
@@ -337,11 +341,12 @@ export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catal
 function tientEnPropre(c: Combatant, ref: RefDesignee, cat: Catalogue, contexte?: ContexteDeTest): boolean {
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
-  const augmentee = (c.skills?.find((s) => competenceCouverte(ref, s, cat))?.advances ?? 0) > 0;
-  if (augmentee || competencesDeBase(c, ref, cat, contexte).length > 0) return true;
-  if (specIsolee(ref.id, ref.spec, cat)) return false;
-  const soeurAugmentee = sd.specsSoeursDeBase === true && (c.skills ?? []).some((s) => competenceCouverte({ id: ref.id }, s, cat) && (s.advances ?? 0) > 0);
-  return sd.acces === 'base' || (ref.spec !== undefined && sd.specsDeBase?.includes(ref.spec) === true) || soeurAugmentee;
+  const tenues = competencesTenues(c);
+  const augmentee = (tenues.find((s) => competenceCouverte(ref, s, cat))?.advances ?? 0) > 0;
+  if (augmentee) return true;
+  const soeurAugmentee = sd.specsSoeursDeBase === true && tenues.some((s) => competenceCouverte({ id: ref.id }, s, cat) && (s.advances ?? 0) > 0);
+  const deBase = sd.acces === 'base' || (ref.spec !== undefined && sd.specsDeBase?.includes(ref.spec) === true) || soeurAugmentee;
+  return (deBase && !specIsolee(ref.id, ref.spec, cat)) || competencesDeBase(c, ref, cat, contexte).length > 0;
 }
 
 type CompetenceDeBase = Extract<GameOp, { op: 'competenceDeBase' }>;
@@ -372,7 +377,7 @@ function auxVentsDesSorts(c: Combatant, op: CompetenceDeBase, cat: Catalogue): C
 /** Les Augmentations de `c` dans la Compétence `ref` : celles de la première instance qu'il porte, sinon les plus hautes que
  *  lui donne une op `competenceDeBase`. LDB 09 l.17 ; CRB 115 l.33, l.182 */
 export function augmentationsDe(c: Combatant, ref: RefDesignee, cat: Catalogue): number {
-  const inst = c.skills.find((s) => competenceCouverte(ref, s, cat));
+  const inst = competencesTenues(c).find((s) => competenceCouverte(ref, s, cat));
   return inst ? inst.advances : Math.max(0, ...competencesDeBase(c, ref, cat).map((o) => o.augmentations ?? 0));
 }
 
@@ -399,7 +404,7 @@ export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse): RefusNonTenta
 /** Le personnage a-t-il au moins `min` Augmentations, une par défaut, dans `ref` (spécialisation ciblée si `spec`) ?
  *  Prédicat d'éligibilité au SOUTIEN — LDB 12 l.195. Plus strict que `actorHasSkill` (simple présence). */
 export function hasSkillAdvance(c: Combatant, ref: RefDesignee, cat: Catalogue, min = 1): boolean {
-  return c.skills.some((s) => competenceCouverte(ref, s, cat) && (s.advances ?? 0) >= min) || augmentationsDe(c, ref, cat) >= min;
+  return competencesTenues(c).some((s) => competenceCouverte(ref, s, cat) && (s.advances ?? 0) >= min) || augmentationsDe(c, ref, cat) >= min;
 }
 
 /** La Psychologie de `tester` à `aucunTestSocialEnvers` dont la Cible vise la source `envers` : il ne mène ni ne soutient

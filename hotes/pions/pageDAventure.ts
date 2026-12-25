@@ -12,7 +12,7 @@ import { HAUTEURS_DE_VUE, type reglageDeTaille } from './ecranDAventure';
 import { combatOuvert, fermerLeCombat, mettreALEchelle, ouvrirLeCombat, type CombatDuProjet, type SourceFigee, type SourceVivante } from './ecranDeCombat';
 import { ajusterLeFond } from './fondDeGroupe';
 import { dessinsDeLaPage, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE, VIE_DE_LA_PAGE } from './page';
-import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, repriseDuMenu, REPRENDRE, type OptionsTenues } from './pause';
+import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, refermeLeMenu, repriseDuMenu, type OptionsTenues } from './pause';
 
 type Combat = (SourceFigee | Omit<SourceVivante, 'dessins'>) & Pick<CombatDuProjet, 'stockage'>;
 export function combatDAventure(source: Combat): void {
@@ -99,7 +99,7 @@ export function monterLAventure<const C extends Catalogue>({ taille: preference,
       rendre();
       return tenirLaPause('menu');
     }
-    if (geste === REPRENDRE) return tenirLaPause(null);
+    if (refermeLeMenu(geste)) return tenirLaPause(null);
     if (geste === 'passer-tutoriel' || geste === 'reset') {
       tenirLaPause(null);
       return agir({ a: geste });

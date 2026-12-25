@@ -46,7 +46,8 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { combatantsWithinRadius } from './monde/combatGeometry';
-import { buildBand, choiceStep, displayStep, idDansLaSequence, ouiOuNon, surfaceOf, tableStep } from './rollSeam';
+import { buildBand, choiceStep, displayStep, idDansLaSequence, surfaceOf, tableStep } from './rollSeam';
+import { offreDesOptions, ouiOuNon } from './noeudDeChoix';
 import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { ecrireLEtatDEtape, trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
@@ -150,9 +151,9 @@ function ebouler(get: Get, set: Set, auteur: Combatant, regle: string, { eboulem
 function offrirLaFuite(get: Get, set: Set, regle: string, restants: readonly string[], epargnes: readonly string[]): void {
   const rang = restants.findIndex((id) => (presents(get()).find((c) => c.id === id)?.fate ?? 0) > 0 && surfaceOf(get, id));
   if (rang < 0) { effondrer(get, set, regle, epargnes); return; }
-  const [oui, non] = ouiOuNon();
+  const { options } = offreDesOptions(ouiOuNon(undefined).map((option) => ({ option })), get().catalogue);
   pushStep(set, (index) => choiceStep({
-    id: `${FUITE}-${index}`, kind: FUITE, icon: 'journal/chute', actorId: restants[rang], label: t('integrite.fuite'), options: [oui, non], defaultChoice: 'non',
+    id: `${FUITE}-${index}`, kind: FUITE, icon: 'journal/chute', actorId: restants[rang], label: t('integrite.fuite'), options, defaultChoice: 'non',
     stakeRule: { category: 'regles', id: regle }, meta: { regleDuLieu: regle, restants: restants.slice(rang + 1), epargnes: [...epargnes] },
   }), ancreDuDeclencheur);
 }

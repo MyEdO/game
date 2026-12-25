@@ -523,7 +523,7 @@ export function seatOwns(s: TenueDesCombattants, seat: number, combatantId: stri
 }
 
 /** Le participant qui tient la compagnie `id` est-il présent à la table (`siegeDuTenant`, `net.presence`) ? */
-function tenantPresent(s: Pick<Jeu, 'net' | 'compagnies'>, id: IdDeCompagnie): boolean {
+export function tenantPresent(s: Pick<Jeu, 'net' | 'compagnies'>, id: IdDeCompagnie): boolean {
   const siege = siegeDuTenant(s, id);
   return siege !== undefined && s.net.presence[siege] !== 'absent';
 }

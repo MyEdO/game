@@ -78,6 +78,7 @@ type PorteurDeSymptomes = PorteurDEffets & { readonly diseases?: readonly Diseas
 /** Instances de symptôme ACTIVES et NON suspendues du porteur, de toute origine : PORTE UNIQUE de leur lecture (passifs,
  *  capacités, effets déclenchés, cycle quotidien, `blocksHealing`). LDB 20 l.12-14 ; LDB 72 l.28 ; CRB 040 l.7 ; CRB 039 l.153 */
 export function activeSymptoms(c: PorteurDeSymptomes): SymptomeActif[] {
+  if (!c.diseases?.length && !c.activeEffects?.length) return [];
   const deMaladies = (c.diseases ?? []).filter(maladieDeclaree).flatMap((maladie) => maladie.symptoms.filter((inst) => !inst.incise).map((inst) => ({ inst, origine: { maladie } })));
   const dEffets = effetsAgissants(c).flatMap((effet) => (effet.grantedSymptom ? [{ inst: effet.grantedSymptom, origine: { effet } }] : []));
   return [...deMaladies, ...dEffets].filter((s) => !symptomSuppressed(c, s.inst.symptomId));

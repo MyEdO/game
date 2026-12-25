@@ -243,6 +243,142 @@
       }
     },
     {
+      "id": "lustrie-seche",
+      "label": "Saison sèche de Lustrie",
+      "debut": {
+        "month": 4,
+        "day": 17
+      },
+      "provenanceDuDebut": {
+        "source": {
+          "book": "lustria",
+          "page": 202,
+          "note": "Lustria 83 l.21"
+        }
+      },
+      "die": {
+        "n": 1,
+        "sides": 10
+      },
+      "entries": [
+        {
+          "min": 1,
+          "max": 4,
+          "weather": {
+            "id": "moiteur-etouffante"
+          }
+        },
+        {
+          "min": 5,
+          "max": 6,
+          "weather": {
+            "id": "temps-clement"
+          }
+        },
+        {
+          "min": 7,
+          "max": 7,
+          "weather": {
+            "id": "vapeurs-persistantes"
+          }
+        },
+        {
+          "min": 8,
+          "max": 8,
+          "weather": {
+            "id": "averses"
+          }
+        },
+        {
+          "min": 9,
+          "max": 9,
+          "weather": {
+            "id": "pluie-torrentielle"
+          }
+        },
+        {
+          "min": 10,
+          "max": null,
+          "weather": {
+            "id": "tempete-tropicale"
+          }
+        }
+      ],
+      "source": {
+        "book": "lustria",
+        "page": 202,
+        "note": "Lustria 83 l.27-36"
+      }
+    },
+    {
+      "id": "lustrie-inondee",
+      "label": "Saison des crues de Lustrie",
+      "debut": {
+        "month": 10,
+        "day": 17
+      },
+      "provenanceDuDebut": {
+        "source": {
+          "book": "lustria",
+          "page": 202,
+          "note": "Lustria 83 l.21"
+        }
+      },
+      "die": {
+        "n": 1,
+        "sides": 10
+      },
+      "entries": [
+        {
+          "min": 1,
+          "max": 1,
+          "weather": {
+            "id": "moiteur-etouffante"
+          }
+        },
+        {
+          "min": 2,
+          "max": 2,
+          "weather": {
+            "id": "temps-clement"
+          }
+        },
+        {
+          "min": 3,
+          "max": 4,
+          "weather": {
+            "id": "vapeurs-persistantes"
+          }
+        },
+        {
+          "min": 5,
+          "max": 6,
+          "weather": {
+            "id": "averses"
+          }
+        },
+        {
+          "min": 7,
+          "max": 8,
+          "weather": {
+            "id": "pluie-torrentielle"
+          }
+        },
+        {
+          "min": 9,
+          "max": null,
+          "weather": {
+            "id": "tempete-tropicale"
+          }
+        }
+      ],
+      "source": {
+        "book": "lustria",
+        "page": 202,
+        "note": "Lustria 83 l.27-36"
+      }
+    },
+    {
       "id": "tunnels-ungdrin-ankor",
       "label": "Tunnels de l’Ungdrin Ankor",
       "lieu": {
@@ -456,7 +592,7 @@
     {
       "id": "pluie-diluvienne",
       "label": "Pluie diluvienne",
-      "visibiliteM": 0,
+      "visibiliteM": 5,
       "physicalTestMod": -10,
       "powderUseless": true,
       "lightningNervous": true,
@@ -486,7 +622,8 @@
             "sum": "cebb56c5b8446a44"
           }
         ]
-      }
+      },
+      "maison": "« Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.243), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec."
     },
     {
       "id": "neige",
@@ -558,7 +695,7 @@
     {
       "id": "blizzard",
       "label": "Blizzard",
-      "visibiliteM": 0,
+      "visibiliteM": 5,
       "movementWalkOnly": true,
       "rangedUseless": true,
       "temperature": {
@@ -624,7 +761,419 @@
             "sum": "c67a1172c7a1ffbf"
           }
         ]
-      }
+      },
+      "maison": "« Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.243), le plus court des voiles chiffrés par les livres. Valeur maison révisable."
+    },
+    {
+      "id": "moiteur-etouffante",
+      "label": "Moiteur étouffante",
+      "descRef": {
+        "book": "lustria",
+        "ch": "83",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "stifling-humidity",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "46b9f64f011665f6"
+          }
+        ]
+      },
+      "temperature": {
+        "id": "moiteur"
+      },
+      "source": {
+        "book": "lustria",
+        "page": 202,
+        "note": "Lustria 83 l.40"
+      },
+      "icon": "meteo/beau"
+    },
+    {
+      "id": "temps-clement",
+      "label": "Temps clément",
+      "descRef": {
+        "book": "lustria",
+        "ch": "83",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "all-is-well",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "0853d354ab739d93"
+          }
+        ]
+      },
+      "source": {
+        "book": "lustria",
+        "page": 203,
+        "note": "Lustria 83 l.44"
+      },
+      "icon": "meteo/beau"
+    },
+    {
+      "id": "vapeurs-persistantes",
+      "label": "Vapeurs persistantes",
+      "descRef": {
+        "book": "lustria",
+        "ch": "83",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lingering-vapours",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "ce71e0c2e52758f5"
+          }
+        ]
+      },
+      "visibiliteM": 25,
+      "attaque": {
+        "id": "tirer-dans-les-vapeurs"
+      },
+      "creneau": {
+        "afterHour": 5,
+        "beforeHour": 9
+      },
+      "source": {
+        "book": "lustria",
+        "page": 203,
+        "note": "Lustria 83 l.48"
+      },
+      "maison": "Les « early hours of the day » (Lustria 83 l.48) vont de 5 h à 9 h. Une Étape sous ces vapeurs joue sa Rencontre et ses autres périls dans la brume, à toute heure. Valeurs maison révisables.",
+      "icon": "meteo/brume"
+    },
+    {
+      "id": "averses",
+      "label": "Averses",
+      "descRef": {
+        "book": "lustria",
+        "ch": "83",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "rain-showers",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "c372cd00e5628905"
+          }
+        ]
+      },
+      "visibiliteM": 25,
+      "attaque": {
+        "id": "attaquer-sous-les-averses"
+      },
+      "contraction": {
+        "dr": -1
+      },
+      "source": {
+        "book": "lustria",
+        "page": 203,
+        "note": "Lustria 83 l.52"
+      },
+      "icon": "meteo/pluie",
+      "couche": "meteo-pluie"
+    },
+    {
+      "id": "pluie-torrentielle",
+      "label": "Pluie torrentielle",
+      "descRef": {
+        "book": "lustria",
+        "ch": "83",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "torrential-downpour",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "15b80e2dfa43b036"
+          }
+        ]
+      },
+      "visibiliteM": 5,
+      "physicalTestMod": -10,
+      "powderUseless": true,
+      "lightningNervous": true,
+      "attaque": {
+        "id": "tir-sous-la-pluie-diluvienne"
+      },
+      "contraction": {
+        "cible": -10
+      },
+      "consequence": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "emprise-sur-les-animaux"
+          },
+          "ou": [
+            {
+              "skill": {
+                "id": "chevaucher"
+              }
+            }
+          ],
+          "difficulty": "accessible",
+          "chacun": "pourSoi",
+          "gate": {
+            "kind": "beteAuTrait",
+            "trait": {
+              "id": "nerveux"
+            }
+          },
+          "stake": {
+            "key": {
+              "dataset": "voyage",
+              "kind": "etape-monture-nerveuse",
+              "entryId": "pluie-torrentielle",
+              "entryCategory": "weatherConditions"
+            }
+          }
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "montureEnFuite",
+                    "auTrait": {
+                      "id": "nerveux"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": {
+                  "volontaires": "Récupérer la bête égarée"
+                },
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 1
+                  },
+                  {
+                    "op": "montureRetrouvee"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "monturePerdue"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "source": {
+        "book": "lustria",
+        "page": 203,
+        "note": "Lustria 83 l.56"
+      },
+      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 08 l.233 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. Valeur maison révisable. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.243), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec.",
+      "icon": "meteo/pluie-diluvienne",
+      "couche": "meteo-pluie-diluvienne"
+    },
+    {
+      "id": "tempete-tropicale",
+      "label": "Tempête tropicale",
+      "descRef": {
+        "book": "lustria",
+        "ch": "83",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "tropical-storm",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "98b23712a438f2f5"
+          }
+        ]
+      },
+      "visibiliteM": 5,
+      "physicalTestMod": -10,
+      "powderUseless": true,
+      "lightningNervous": true,
+      "attaque": {
+        "id": "tir-sous-la-pluie-diluvienne"
+      },
+      "contraction": {
+        "cible": -10
+      },
+      "activitesSeules": [
+        "trouver-un-abri"
+      ],
+      "consequence": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "etapes",
+                  "n": 1
+                }
+              ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "not",
+              "of": {
+                "kind": "issueDEtape",
+                "issue": "abri"
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": 12,
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "min": 1
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "emprise-sur-les-animaux"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "chevaucher"
+                  }
+                }
+              ],
+              "difficulty": "accessible",
+              "chacun": "pourSoi",
+              "gate": {
+                "kind": "beteAuTrait",
+                "trait": {
+                  "id": "nerveux"
+                }
+              },
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-monture-nerveuse",
+                  "entryId": "tempete-tropicale",
+                  "entryCategory": "weatherConditions"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "montureEnFuite",
+                        "auTrait": {
+                          "id": "nerveux"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": {
+                      "volontaires": "Récupérer la bête égarée"
+                    },
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 1
+                      },
+                      {
+                        "op": "montureRetrouvee"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "monturePerdue"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "source": {
+        "book": "lustria",
+        "page": 203,
+        "note": "Lustria 83 l.60"
+      },
+      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 08 l.233 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. L’Étape de plus coûte un jour sur place, sauf sous la règle qui fait des Étapes la durée du trajet. Valeurs maison révisables. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.243), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec.",
+      "icon": "meteo/pluie-diluvienne",
+      "couche": "meteo-pluie-diluvienne"
     },
     {
       "id": "tunnel-patrouille",
@@ -789,36 +1338,46 @@
         "echec": {
           "kind": "choix",
           "invite": "S’épuiser plutôt qu’ébranler le tunnel ?",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "extenue"
-                  },
-                  "value": 1
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "value": 1
+                    }
+                  ]
                 }
-              ]
-            }
-          },
-          "non": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "perilDuLieu",
-                  "acte": "traversee",
-                  "plus": 2
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "perilDuLieu",
+                      "acte": "traversee",
+                      "plus": 2
+                    }
+                  ]
                 }
-              ]
+              }
             }
-          }
+          ]
         }
       },
       "source": {
@@ -1110,6 +1669,18 @@
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
         "note": "EDOC 8 « Options : attraper froid » l.90"
+      }
+    },
+    {
+      "id": "moiteur",
+      "label": "Moiteur",
+      "difficulty": "complexe",
+      "exposure": "chaleur",
+      "aLOuverture": true,
+      "source": {
+        "book": "lustria",
+        "page": 202,
+        "note": "Lustria 83 l.40"
       }
     }
   ]

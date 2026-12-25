@@ -453,7 +453,7 @@ describe('le rendu du rapport au monde, sans ses fenêtres (MyEdO/game#7230)', (
 const { ordres: _ordres, ...TENEURS } = CONQUERANTS;
 /** Le jeu de la rencontre du groupe : un groupe engagé d'un héros, une réserve, les teneurs et la bête de fixture. */
 const JEU_DU_GROUPE: JeuOuvert<Livre> = {
-  ...JEU, tailleDuGroupe: 1, tientUneReserve: true, profilsDeCompagnie: { conquerants: CONQUERANTS, teneurs: TENEURS },
+  ...JEU, tailleDuGroupe: 1, profilsDeCompagnie: { conquerants: CONQUERANTS, teneurs: TENEURS },
   composition: { regles: {}, livre: LIVRE_DE_LA_BETE },
 };
 
@@ -463,7 +463,7 @@ const JEU_DU_GROUPE: JeuOuvert<Livre> = {
 function partieDuGroupe() {
   const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
   const o = ouvrirLeLancement(ENTREES, JEU_DU_GROUPE, () => lancementDuProjet({ scenes, worldMap: carte(), narratif: emptyNarratif() }, [heros('meneur', 40, [])], scenes[0].id, null), () => {});
-  o.partie.etat().recruterLeHeros(engage('recrue'));
+  o.partie.etat().recruterLeHeros(engage('recrue'), o.partie.etat().compagnieDuGroupe);
   o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'changerDeFaction', faction: { id: LIGUE } } as GameOp] } } });
   const gardes = poser(o, 'Gardes', 'g', A, GUILDE, 'teneurs');
   o.partie.etat().ouvrirLeLieu();

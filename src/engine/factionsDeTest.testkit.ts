@@ -6,7 +6,7 @@
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { factions, groups } from '../data';
+import { factions, groups, jauges } from '../data';
 
 const VIDE = catalogueDeTest({});
 
@@ -37,8 +37,9 @@ export const FACTIONS_DES_CRANS = [
   { type: 'factions', id: BELLIGERANTE, label: 'La belligérante', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: GUILDE }, attitude: 'guerre' }] },
 ] as const;
 
-/** Le catalogue des seules factions de la fixture. */
-export const catalogueDesFactions = (): Catalogue => catalogueDeTest(LIVRE_DES_FACTIONS);
+/** Le catalogue des factions de la fixture et de la jauge qui dit leurs attitudes. */
+export const catalogueDesFactions = (): Catalogue =>
+  catalogueDeTest({ ...LIVRE_DES_FACTIONS, 'jauges.json': jauges.filter((j) => j.id === 'entente') });
 
 /** Une faction qui n'admet que des nains, trois membres vivants au plus. MyEdO/game#5215 */
 export const CHAPITRE = factionDeTest('chapitre-de-fixture');

@@ -93,6 +93,14 @@ export const paradeDeLaCorruption = (c: Combatant, align: ChaosAlign | undefined
  *  décide. `toute` = Chaos non aligné (table EDOC élargie). */
 export type ChaosAlign = 'toute' | 'khorne' | 'nurgle' | 'slaanesh' | 'tzeentch';
 
+/** Ce que la source d'un gain de Corruption dit de la mutation qui le suit : sa Puissance, sa nature sans jet corps ou esprit, et
+ *  le sort lancé dont elle est la suite. EDOC 13 l.469 */
+export interface SuiteDeCorruption {
+  align?: ChaosAlign;
+  natureDeLaMutation?: 'physique' | 'mentale';
+  source?: EffectSource;
+}
+
 /** L'ÉTAT d'exécution d'une mutation SUBIE, que l'instance porte en plus de son entrée de catalogue. */
 export interface EtatDeMutation {
   /** Jet d100 sur le tableau (traçabilité). */

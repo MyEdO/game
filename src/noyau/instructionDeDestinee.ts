@@ -19,7 +19,7 @@ import { compagnieDeLaPlace, herosPlaces, placeDuHeros } from './compagnies';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
-import { ecrireActeur, inBattleId, porteurParId } from './monde/combatants';
+import { acteursEnJeu, ecrireActeur, inBattleId, porteurParId } from './monde/combatants';
 import type { IdParticipantDeCampagne } from './participantsDeCampagne';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
 import { recapDe } from './recapLine';
@@ -49,8 +49,8 @@ function prophetieEnVigueur(p: Destinee | undefined): Prophetie | undefined {
   return undefined;
 }
 
-function alliesDuDefunt(s: Jeu, defunt: Combatant, compagnie: ReturnType<typeof compagnieDeLaPlace>, places: Combatant[]): string[] {
-  return places.flatMap((h) => {
+function alliesDuDefunt(s: Jeu, defunt: Combatant, compagnie: ReturnType<typeof compagnieDeLaPlace>): string[] {
+  return herosPlaces(s).flatMap((h) => {
     if (h.id === defunt.id || !estPersonnageJoueur(h)) return [];
     const effectif = porteurParId(s, h.id) ?? h;
     if (effectif.dead || campOf(effectif) !== campOf(defunt)) return [];
@@ -62,25 +62,29 @@ function alliesDuDefunt(s: Jeu, defunt: Combatant, compagnie: ReturnType<typeof 
 /** Les personnages joueurs morts pour de bon, à leur copie en jeu : le mort d'une bataille de masse attend sa victoire. */
 export function defuntsDesJoueurs(s: Jeu): Combatant[] {
   const combatDeMasseProvisoire = !!s.massBattle?.combatScene && s.battle?.over !== 'victoire';
+  const enJeu = acteursEnJeu(s);
   return herosPlaces(s).flatMap((h) => {
     if (!estPersonnageJoueur(h) || (combatDeMasseProvisoire && inBattleId(s.battle, h.id))) return [];
-    const defunt = porteurParId(s, h.id) ?? h;
+    const defunt = enJeu.find((c) => c.id === h.id) ?? h;
     return defunt.dead && defunt.deces ? [defunt] : [];
   });
 }
+
+/** Ce qui dit qu'un défunt peut avoir paru (`defuntsDesJoueurs`) : un combattant muté EN PLACE est publié par le champ qui
+ *  le porte (`touchActors`). */
+export const ENTREES_DES_DOSSIERS = ['net', 'party', 'compagnies', 'detenus', 'battle', 'massBattle', 'possessions', 'serieSubie', 'sequence', 'pnjsHeberges', 'dossiersDeDestinee', 'catalogue'] as const satisfies readonly (keyof (Jeu & CatalogueDeLaPartie))[];
 
 /** LDB 10 l.315 ; CRB 021 l.203 ; CRB 004 l.21 */
 export function nouveauxDossiersDeDestinee(s: Jeu & Partial<CatalogueDeLaPartie>): Record<string, DossierDeDestinee> {
   if (s.net.mode === 'invite') return {};
   const cat = catalogueDu(s);
-  const places = herosPlaces(s);
   const nouveautes: [string, DossierDeDestinee][] = [];
   for (const defunt of defuntsDesJoueurs(s)) {
     if (!defunt.deces || Object.prototype.hasOwnProperty.call(s.dossiersDeDestinee, defunt.id)) continue;
     const talent = talentDeDestinee(defunt, cat);
-    const prophetie = prophetieEnVigueur(destineeDe(defunt, cat));
-    const place = placeDuHeros(s, defunt.id);
-    if (!talent || !prophetie || !place) continue;
+    const prophetie = talent && prophetieEnVigueur(destineeDe(defunt, cat));
+    const place = prophetie && placeDuHeros(s, defunt.id);
+    if (!place) continue;
     const participantId = joueurDe(s.succession, defunt.id);
     nouveautes.push([defunt.id, {
       nom: nomDuMembre(s, defunt),
@@ -88,7 +92,7 @@ export function nouveauxDossiersDeDestinee(s: Jeu & Partial<CatalogueDeLaPartie>
       ...(talent.succession === 'px' ? { px: partDuSuccesseur(defunt) } : {}),
       prophetie,
       cause: structuredClone(defunt.deces),
-      allies: talent.chanceDesAllies ? alliesDuDefunt(s, defunt, compagnieDeLaPlace(s, place), places) : [],
+      allies: talent.chanceDesAllies ? alliesDuDefunt(s, defunt, compagnieDeLaPlace(s, place)) : [],
       ...(participantId === undefined ? {} : { participantId }),
       issue: 'attente',
     }]);

@@ -64,7 +64,7 @@ export const PART_DES_CLES = {
   gameTime: 'monde', prochainId: 'monde', suiteDesBrouillons: 'monde', lignesAuJournal: 'monde', faitsDuTour: 'monde', combatsOuverts: 'monde',
   campaignDoc: 'monde', campaignSceneId: 'monde', contenuDuProjet: 'monde', chapitreDepuis: 'monde', clotureConsommee: 'monde',
   compagnieDuGroupe: 'monde', contratsOffertsAuGroupe: 'monde', exclusifsTenus: 'monde', personnagesTenus: 'monde', travelDayHours: 'monde', lieuOuvert: 'monde',
-  etats: 'monde', identitesFigees: 'monde', tenants: 'monde', postesDesLieux: 'monde', attitudes: 'monde', entreprises: 'monde', fretDesLieux: 'monde',
+  etats: 'monde', identitesFigees: 'monde', tenants: 'monde', postesDesLieux: 'monde', ententes: 'monde', reputations: 'monde', accords: 'monde', pourparlers: 'monde', affiches: 'monde', candidats: 'monde', entreprises: 'monde', fretDesLieux: 'monde',
   ravitaillementEchange: 'monde', mecenes: 'monde', ruinesAnnoncees: 'monde', blocus: 'monde', guetRenforce: 'monde', jungle: 'monde', villes: 'monde',
   vessel: 'monde', remisesDeDocument: 'monde',
   modificateursDuMarcheDIntermede: 'monde', alterationsDuMarche: 'monde',
@@ -84,7 +84,7 @@ export const PART_DES_CLES = {
   pendingCouncil: 'partie', pendingCleave: 'partie', pendingDualStrike: 'partie', pendingLogQueue: 'partie', pendingShipManeuver: 'partie',
   pendingShipBattery: 'partie', pendingShanty: 'partie', pendingRoundStart: 'partie', pendingFateSave: 'partie', pendingVictory: 'partie',
   pendingLoot: 'partie', pendingCampaign: 'partie', pendingActivity: 'partie', pendingMountTarget: 'partie', pendingDeparture: 'partie',
-  pendingSeaActivities: 'partie', pendingShoreLeave: 'partie',
+  pendingSeaActivities: 'partie', pendingShoreLeave: 'partie', preparation: 'partie',
 } as const satisfies { [K in keyof DonneesDeSave]: PartDUneCle | CleDeParticipant<K> };
 
 /** La part de la clé `cle` d'une save (`PART_DES_CLES`). */

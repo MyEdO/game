@@ -9,6 +9,7 @@
 // publie les exports de son entrée sous `globalThis.Kit`. #5236
 // `deposerLesEpingles` dépose à côté d'une page des fichiers d'un dossier épinglé du projet Godot ; `deposerLesTextures`,
 // les textures et leur `provenance.json` ; `deposerLesPaquets`, les paquets de projet.
+import { execFileSync } from 'node:child_process';
 import { build } from 'vite';
 import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -29,16 +30,16 @@ const SORTIE = { ...SORTIE_DE_VITE, target: 'es2022', minify: true };
 const page = 'page.css';
 const pions = '../pions/pions.css';
 const menuDeLaPartie = ['ouverture.css', 'options.css'];
-const cadres = [page, 'ecran.css', pions, 'tour.css', ...menuDeLaPartie];
+const cadres = [page, 'ecran.css', 'signalement.css', pions, 'tour.css', ...menuDeLaPartie];
 const edition = ['barreDEdition.css', 'voletsDEdition.css', 'inspecteurDEdition.css', '../pions/sceneDEdition.css', '../pions/carteDEdition.css'];
-const gestion = [...cadres, 'lieu.css', 'scene.css', 'soins.css', 'exploration.css', 'nuit.css', 'paysage.css', 'lieuOuvert.css', 'bord.css', 'bataille.css', 'dossier.css', 'compagnie.css', 'fondation.css', 'carnet.css', 'sauvegardes.css', 'salon.css', 'chapitre.css', 'heros.css', 'parcours.css', 'compendium.css', 'commerce.css', 'echoppe.css', 'escale.css', 'trajet.css', 'carteDuMonde.css', 'cote.css', 'colonie.css', 'themes/gestion.css'];
+const gestion = [...cadres, 'lieu.css', 'scene.css', 'soins.css', 'exploration.css', 'nuit.css', 'paysage.css', 'lieuOuvert.css', 'preparatifs.css', 'bord.css', 'bataille.css', 'dossier.css', 'compagnie.css', 'fondation.css', 'carnet.css', 'sauvegardes.css', 'salon.css', 'chapitre.css', 'heros.css', 'parcours.css', 'compendium.css', 'commerce.css', 'echoppe.css', 'escale.css', 'trajet.css', 'carteDuMonde.css', 'cote.css', 'colonie.css', 'themes/gestion.css'];
 const THEMES = {
   edition: [...cadres, ...edition],
   campagne: [...gestion, '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'],
   gestion,
   atelier: [...cadres, 'heros.css', 'parcours.css', 'atelier.css', ...edition, '../pions/plateaux/plateaux.css', 'themes/atelier.css', '../pions/ficheDePnj.css', 'themes/atelier/impression.css'],
   'atelier-de-ville': [page, '../pions/immersion/immersion.css', '../pions/immersion/atelierEmprises.css'],
-  aventure: [page, pions, 'tour.css', 'themes/aventure/base.css', 'ecran.css', ...menuDeLaPartie, 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',
+  aventure: [page, pions, 'tour.css', 'themes/aventure/base.css', 'ecran.css', 'signalement.css', ...menuDeLaPartie, 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',
     'fiche.css', 'themes/aventure/fiche.css', 'themes/aventure/services.css', 'themes/aventure/lieux.css'],
 };
 
@@ -335,12 +336,16 @@ const pointDEntree = (entree) => ({
 });
 
 /**
- * Le document complet d'une page `html` : rendu en mode standard, lu en UTF-8, à la largeur de l'appareil.
+ * Le document complet d'une page `html` : rendu en mode standard, lu en UTF-8, à la largeur de l'appareil, sa version
+ * (`versionDuDepot`) à sa tête.
  * MyEdO/game#5742
  * @param {string} html
  */
 const enveloppe = (html) =>
-  `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>${html}</body></html>`;
+  `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="version" content="${versionDuDepot()}"></head><body>${html}</body></html>`;
+
+/** La version que porte une page construite : le commit du dépôt, qu'un signalement nomme. MyEdO/game#7765 */
+const versionDuDepot = () => execFileSync('git', ['rev-parse', 'HEAD'], { cwd: KIT, encoding: 'utf8' }).trim();
 
 /**
  * Le paquet du module `entree` en `fichier` (chemins absolus), un script qui publie ses exports sous `globalThis.Kit`.

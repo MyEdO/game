@@ -11,7 +11,7 @@ import { avecActiviteRecomposee, ouvrirLeBanc, type Banc } from './banc.testkit'
 import { emptyScene, type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { activityById, competencesAPratiquer, postingTenu, refusCandidatActivite, stageAssignmentFromRoles } from '../engine/activities';
+import { activitiesFor, activityById, competencesAPratiquer, postingTenu, refusCandidatActivite, stageAssignmentFromRoles } from '../engine/activities';
 import { refusNePeutTenter } from '../engine/skills';
 import { entreeDeRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -170,9 +170,11 @@ describe('Poste tenu : une seule source (`postingTenu`)', () => {
     banc.getState().affecterAuRoleDeMarche('h', { activityId: 'recuperer' });
     avecActiviteRecomposee(banc, { ...activityById('recuperer')!, freeSkill: [{ id: 'escalade' }] }, () => {
       const h = banc.getState().party[0];
+      const { catalogue } = banc.getState();
+      const roles = (m: Combatant) => stageAssignmentFromRoles([m], activitiesFor('voyage', catalogue), catalogue);
       expect(postingTenu(h.travelRole!)).toBe(false);
-      expect(stageAssignmentFromRoles([h]).h?.activityId).not.toBe('recuperer');
-      expect(stageAssignmentFromRoles([h])).toEqual(stageAssignmentFromRoles([{ ...h, travelRole: undefined }]));
+      expect(roles(h).h?.activityId).not.toBe('recuperer');
+      expect(roles(h)).toEqual(roles({ ...h, travelRole: undefined }));
     });
   });
 });

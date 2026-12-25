@@ -45,7 +45,7 @@ describe('la page d’un jeu de campagne entre dans une ville à plan et en sort
   poserLEcranDeJsdom();
   it('le symbole de la ville ouvre son plan, ses seuls lieux et le geste qui en sort ; ce geste rend la carte du monde', () => {
     document.body.replaceChildren(page);
-    pageDeCampagne({ partie, joueur, titre: 'Test', depart: 'lieu-a', adresse: import.meta.url })(page, null);
+    pageDeCampagne({ partie, joueur, titre: 'Test', depart: 'lieu-a', adresse: import.meta.url })(page, null, () => 1);
     expect(page.querySelector('[data-id="salon"]'), 'une campagne au départ fixé se joue seul').toBeNull();
     page.querySelector<HTMLElement>('[data-id="observer"]')!.click();
     expect([lieux().includes('haute-ville'), lieux().some((id) => DANS_LA_VILLE.has(id)), sortie()], 'la carte du monde, la ville en un symbole').toEqual([true, false, null]);
@@ -62,10 +62,12 @@ describe('la carte d’une campagne se garde et se reprend (#7160)', () => {
   poserLEcranDeJsdom();
   it('« Observer le monde » écrit chaque tour avec sa chronique, puis offre de les reprendre ou d’en ouvrir un neuf', () => {
     const stockage = stockageEnMemoire();
+    const ouvertes: number[] = [];
+    const tirerUneGraine = () => { ouvertes.push(ouvertes.length + 1); return ouvertes.length; };
     const ouvrirLaPage = () => {
       const page = document.createElement('main');
       document.body.replaceChildren(page);
-      pageDeCampagne({ partie, joueur, titre: 'Test', depart: 'lieu-a', adresse: import.meta.url })(page, stockage);
+      pageDeCampagne({ partie, joueur, titre: 'Test', depart: 'lieu-a', adresse: import.meta.url })(page, stockage, tirerUneGraine);
       const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
       return { $, clic: (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); }, tour: () => $('.cartouche .etiquette')?.textContent };
     };
@@ -92,5 +94,6 @@ describe('la carte d’une campagne se garde et se reprend (#7160)', () => {
     neuve.clic('[data-id="observer"]');
     neuve.clic('[data-observation="nouvelle"]');
     expect(neuve.tour()).toBe('Tour 1');
+    expect(ouvertes, 'une graine par monde neuf, aucune à la reprise').toEqual([1, 2]);
   }, 60_000);
 });

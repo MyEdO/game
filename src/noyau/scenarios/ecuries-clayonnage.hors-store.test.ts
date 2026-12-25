@@ -199,7 +199,7 @@ describe('IA — le mémo de Ligne de Vue du tour est PORTEUR (clé from→to)',
     const cover = (from: Pt, to: Pt) => {
       const k = `${to.x},${to.y},${to.z ?? 0}`; // OUBLIE `from`
       let v = cache.get(k);
-      if (v === undefined) { v = lineOfSightCover(sc, from, to, [], smoke); cache.set(k, v); }
+      if (v === undefined) { v = lineOfSightCover(sc, from, to, [], { fumee: smoke }); cache.set(k, v); }
       return v;
     };
     return { cover, clear: (f, t) => !cover(f, t).blocked };
@@ -236,7 +236,7 @@ describe('IA — le mémo de Ligne de Vue du tour est PORTEUR (clé from→to)',
     expect(lineOfSightCover(sc, derriereLeMur, cible, []).blocked, 'poste du couloir').toBe(true);
     expect(lineOfSightCover(sc, parLeSud, cible, []).blocked, 'poste de la rangée libre').toBe(false);
 
-    const reel = makeLosMemo(sc, []);
+    const reel = makeLosMemo(sc);
     expect([reel.clear(derriereLeMur, cible), reel.clear(parLeSud, cible)]).toEqual([false, true]);
     const amnesique = memoAmnesique(sc, []);
     expect(

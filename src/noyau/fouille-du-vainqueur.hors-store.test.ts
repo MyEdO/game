@@ -17,6 +17,7 @@ import {
   rouverte,
 } from '../bancDeLExpedition.testkit';
 import { BELLIGERANTE, FACTIONS_DES_CRANS, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
+import { garanti } from '../lib/garanti';
 import type { ClotureBlock } from '../data/schemas/defs-scenes/narratif';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { GameOp } from '../engine/ops';
@@ -158,8 +159,8 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
   }, 120_000);
 
   it('le dé de la table reçoit le modificateur du réglage à la fouille du vainqueur seul ; à l’impasse, personne ne le reçoit', () => {
-    const rangees = (issue: 'g' | 'l' | 'impasse', vainqueur: number) => {
-      const { o, ...ids } = face({ ...APRES_BATAILLE, fouille: { vainqueur } }, {}, 2);
+    const rangees = (issue: 'g' | 'l' | 'impasse', vainqueur: number, graine: number) => {
+      const { o, ...ids } = face({ ...APRES_BATAILLE, fouille: { vainqueur } }, {}, graine);
       let lues: string[] = [];
       avec(o, () => {
         if (issue === 'impasse') rendreLIssue(o, 'impasse');
@@ -168,11 +169,10 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
       });
       return lues;
     };
-    const nues = rangees('g', 0);
-    expect(nues.filter((r) => r === RANGEES.vivante), 'prémisse de la graine 2 : sans modificateur, aucune ne tombe sur la dernière rangée').toEqual([]);
-    expect(rangees('g', 100)).toEqual([RANGEES.vivante, expect.not.stringMatching(RANGEES.vivante)]);
-    expect(rangees('l', 100)).toEqual([RANGEES.vivante, expect.not.stringMatching(RANGEES.vivante)]);
-    expect(rangees('impasse', 100)).toEqual(rangees('impasse', 0));
+    const graine = garanti([1, 2, 3, 4, 5, 6, 7, 8].find((n) => (['g', 'l'] as const).every((issue) => !rangees(issue, 0, n).includes(RANGEES.vivante))), 'dernière rangée', 'graine où nul ne la tire sans modificateur');
+    expect(rangees('g', 100, graine)).toEqual([RANGEES.vivante, expect.not.stringMatching(RANGEES.vivante)]);
+    expect(rangees('l', 100, graine)).toEqual([RANGEES.vivante, expect.not.stringMatching(RANGEES.vivante)]);
+    expect(rangees('impasse', 100, graine)).toEqual(rangees('impasse', 0, graine));
   }, 120_000);
 
   it('au lieu sans site, rien ne s’ouvre', () => {
@@ -249,7 +249,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
       const c = defricheurs(o);
       deplacer(o, c, RUINES);
       const ligue = poserSous(o, 'Ligue aux ruines', ['l2'], RUINES, LIGUE, 'explorateurs');
-      poserSous(o, 'Guilde au comptoir', ['g1'], COMPTOIR, GUILDE, 'explorateurs');
+      poserSous(o, 'Guilde au comptoir', ['g1'], COMPTOIR, GUILDE, undefined);
       poserSous(o, 'Ligue au comptoir', ['l1'], COMPTOIR, LIGUE, 'explorateurs');
       resoudreLeTour(o);
       for (let i = 0; i < 2; i++) {

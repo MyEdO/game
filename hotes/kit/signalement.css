@@ -1,0 +1,16 @@
+/* La fenêtre d'un signalement (`signalement.ts`) : le message à côté de l'image, l'un sous l'autre sur un écran étroit. */
+.place-cadre > .cadre.fenetre-du-signalement > .fond { display: grid; grid-template-columns: 1fr 320px; grid-template-rows: 1fr auto auto; gap: 14px 16px; padding: 46px 46px 34px; }
+.fenetre-du-signalement .champ { display: flex; flex-direction: column; min-height: 0; }
+.fenetre-du-signalement .champ > textarea { flex: 1; }
+.fenetre-du-signalement .rubrique { display: block; margin: 0 0 6px; color: var(--rouille); }
+.image-du-signalement { display: flex; flex-direction: column; align-items: center; gap: 9px; min-height: 0; }
+.image-du-signalement > .rubrique { align-self: stretch; margin-bottom: -3px; }
+.image-du-signalement > img { display: block; max-width: 100%; min-height: 0; max-height: 190px; border: 1px solid var(--contour); box-shadow: 0 2px 6px var(--ombre-forte); }
+.image-du-signalement > .plaque { flex: none; }
+.fenetre-du-signalement :is(.avis-du-signalement, .gestes) { grid-column: 1 / -1; }
+.fenetre-du-signalement .gestes { justify-content: center; }
+@media (max-width: 899px) {
+  .scene-fixe > .place-cadre:has(> .fenetre-du-signalement) { margin-top: 30px; }
+  .place-cadre > .cadre.fenetre-du-signalement > .fond { grid-template-columns: 1fr; grid-template-rows: none; padding: 52px 24px 28px; }
+  .fenetre-du-signalement .champ > textarea { min-height: 120px; }
+}

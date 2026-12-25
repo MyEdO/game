@@ -57,21 +57,25 @@ function perdreConnaissance(c: Combatant, a: Applique, be: number, cat: Catalogu
   return (c.suffocationCountdown = be);
 }
 
-/** `c` a-t-il un Round de suffocation à jouer (`suffocationTick`) : il suffoque sans `noBreath` (`porteLOp`), ou porte un décompte,
+/** `c` manque-t-il d'air : un effet l'asphyxie, ou il est hors de son terrain sans arrosage, et il a besoin de respirer (`porteLOp`).
+ *  LDB 18 l.344-346 ; MDG 16 l.19 ; LDB 46 l.117 */
+export function manqueDAir(c: Readonly<Combatant>, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return (hasActiveFlag(c, 'suffocates') || (offTerrainSuffocates(c, cat) && !c.wateredThisRound)) && !porteLOp(c, 'noBreath', cat);
+}
+
+/** `c` a-t-il un Round de suffocation à jouer (`suffocationTick`) : il suffoque sans `noBreath`, ou porte un décompte,
  *  un souffle retenu ou un arrosage à solder. LDB 18 l.344-346 ; MDG 16 l.19 */
 export function suffocationAuRound(c: Readonly<Combatant>, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (c.dead) return false;
-  return !!c.wateredThisRound || c.suffocationCountdown != null || c.breathHoldSeconds != null
-    || ((hasActiveFlag(c, 'suffocates') || offTerrainSuffocates(c, cat)) && !porteLOp(c, 'noBreath', cat));
+  return !!c.wateredThisRound || c.suffocationCountdown != null || c.breathHoldSeconds != null || manqueDAir(c, cat);
 }
 
 /** Tick de fin de Round d'un combattant qui suffoque. Mute `c`, retourne le journal. LDB 18 l.344-346 ; MDG 16 l.19 */
 export function suffocationTick(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   if (!suffocationAuRound(c, cat)) return [];
-  const wateredThisRound = !!c.wateredThisRound; // drapeau maison, MDG 16 l.19 ; #497
-  if (wateredThisRound) delete c.wateredThisRound;
-  const marineSuffocating = offTerrainSuffocates(c, cat) && !wateredThisRound;
-  if ((!hasActiveFlag(c, 'suffocates') && !marineSuffocating) || porteLOp(c, 'noBreath', cat)) {
+  const suffoque = manqueDAir(c, cat);
+  if (c.wateredThisRound) delete c.wateredThisRound; // drapeau maison, MDG 16 l.19 ; #497
+  if (!suffoque) {
     if (c.suffocationCountdown != null) delete c.suffocationCountdown;
     if (c.breathHoldSeconds != null) delete c.breathHoldSeconds;
     return [];

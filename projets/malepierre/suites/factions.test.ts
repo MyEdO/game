@@ -9,6 +9,7 @@ import {
 import type { GameOp } from '../../../src/engine/ops';
 import type { Livre } from '../../../src/data/schemas/catalogue/composition';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
+import { attitudeDuScore } from '../../../src/engine/entente';
 import { refusDeLaBande } from '../../../src/engine/factions';
 import { francTireur } from '../../../src/engine/gages';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
@@ -273,7 +274,13 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
 
 describe('ce que les Sœurs et les répurgateurs pensent d’une bande qu’ils laissent en paix (MyEdO/game#5215, point 13)', () => {
   const SIGMARITES = ['soeurs-de-sigmar', 'repurgateurs'] as const;
-  const attitudes = (o: PartieDeLHote, bande: Bande) => SIGMARITES.filter((f) => f !== bande).map((f) => (o.partie.etat().attitudes as Readonly<Record<string, Readonly<Record<string, string>>>>)[f]?.[bande]);
+  /** L'attitude posée en partie de `de` envers `envers` : le palier de son entente. */
+  const posee = (o: PartieDeLHote, de: Bande, envers: Bande) => {
+    const { ententes, catalogue } = o.partie.etat();
+    const entente = ententes[faction(de).id]?.[faction(envers).id];
+    return entente && attitudeDuScore(entente.score, catalogue);
+  };
+  const attitudes = (o: PartieDeLHote, bande: Bande) => SIGMARITES.filter((f) => f !== bande).map((f) => posee(o, f, bande));
   const semaine = (o: PartieDeLHote) =>
     expect(o.partie.jouerLeFlowDeScene({ flow: sceneDuPaquet('quartier-fosse').triggers!.find((d) => d.id === 'attitude-des-sigmarites')!.flow }).issue).toBe('appliquee');
   const tenir = (o: PartieDeLHote, lieu: string, tenant: Bande | null) =>
@@ -302,7 +309,7 @@ describe('ce que les Sœurs et les répurgateurs pensent d’une bande qu’ils 
     const paires = BANDES.flatMap((de) => BANDES.filter((envers) => envers !== de).map((envers) => [de, envers] as const));
     const ENPAIX = paires.filter(([de, envers]) => MATRICE[BANDES.indexOf(de)]![BANDES.indexOf(envers)] === 'n' && SIGMARITES.some((f) => f === de));
     expect(ENPAIX).toHaveLength(6);
-    const avis = () => paires.map(([de, envers]) => [de, envers, (o.partie.etat().attitudes as Readonly<Record<string, Readonly<Record<string, string>>>>)[de]?.[envers]]);
+    const avis = () => paires.map(([de, envers]) => [de, envers, posee(o, de, envers)]);
     for (const attitude of ['allie', 'neutre', 'rival', 'hostile', 'guerre'] as const) {
       jouerLesOps(o, ...paires.map(([de, envers]): GameOp => ({ op: 'poserAttitude', faction: { id: faction(de).id }, relation: { faction: { id: faction(envers).id }, attitude } })));
       semaine(o);

@@ -33,7 +33,7 @@ import { COMPOSITION, type LIVRE } from './livre';
  *  composition (`COMPOSITION`). */
 export const JEU: ContenuDUnJeu<typeof LIVRE> = {
   id: 'malepierre',
-  tailleDuGroupe: 20, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, offreLesPretires: false, tientUneReserve: true,
+  tailleDuGroupe: 20, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, offreLesPretires: false,
   richesseDeDepartDeCompagnie: { gold: 100, silver: 0, brass: 0 }, profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
   composition: COMPOSITION,
   campagnes: [malepierre], scenarios: [], dossiers: [],

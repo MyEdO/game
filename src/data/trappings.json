@@ -4451,7 +4451,8 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "flechette",
@@ -4549,7 +4550,8 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "hache-de-lancer-naine",
@@ -4907,7 +4909,8 @@
         },
         "range": 40
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "pistolet-drac-de-feu",
@@ -5295,7 +5298,8 @@
         },
         "range": 20
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "arquebuse",
@@ -5394,7 +5398,8 @@
         },
         "range": 40
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "long-fusil-d-hochland",
@@ -5504,7 +5509,8 @@
           "id": "ingenierie"
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "pistolet",
@@ -5604,7 +5610,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "tromblon",
@@ -5719,7 +5726,8 @@
         },
         "enc": 2
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "carreau",
@@ -8211,7 +8219,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "cruche",
@@ -10753,7 +10762,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "balai",
@@ -11042,7 +11052,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "clef",
@@ -11085,7 +11096,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "clou",
@@ -11112,7 +11124,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "couteau-2",
@@ -11135,11 +11148,12 @@
       "silver": 8,
       "brass": 0
     },
-    "maison": "Le livre ne nomme pas la lame du « rasage de la tête » (MSR 08 l.70) : usage posé sur le Couteau, outil à lame (LDB 67 l.30) de la même table que le Peigne (l.46).",
     "source": {
       "book": "livre-de-base",
       "page": 303
     },
+    "matiere": "metal",
+    "maison": "Le livre ne nomme pas la lame du « rasage de la tête » (MSR 08 l.70) : usage posé sur le Couteau, outil à lame (LDB 67 l.30) de la même table que le Peigne (l.46).",
     "consumable": {
       "kind": "effet",
       "effet": {
@@ -11206,7 +11220,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "gaffe",
@@ -11273,7 +11288,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "maillet",
@@ -11325,7 +11341,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "menottes",
@@ -11382,7 +11399,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "miroir-a-main",
@@ -11679,7 +11697,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "peigne",
@@ -11788,7 +11807,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "perche",
@@ -11879,7 +11899,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "piege-a-animaux",
@@ -11919,7 +11940,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "piege-a-homme",
@@ -11947,7 +11969,8 @@
       "page": 310,
       "note": "CRB 091 l.55"
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "matiere": "metal"
   },
   {
     "id": "pilon-et-mortier",
@@ -12002,7 +12025,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "pince-a-epiler",
@@ -12028,7 +12052,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "pinceau",
@@ -12097,7 +12122,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "plume-d-oie",
@@ -12175,7 +12201,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "seau",
@@ -15514,7 +15541,8 @@
         "test": {
           "characteristic": "force-mentale",
           "difficulty": "tresDifficile",
-          "label": "Fleur de lune"
+          "label": "Fleur de lune",
+          "contexte": "endormissement"
         },
         "reussite": {
           "kind": "effet",
@@ -16240,7 +16268,8 @@
         "skill": {
           "id": "resistance"
         },
-        "label": "Belladone"
+        "label": "Belladone",
+        "contexte": "endormissement"
       },
       "reussite": {
         "kind": "sequence",
@@ -17656,7 +17685,8 @@
               }
             },
             "menace": "poison",
-            "label": "Schlafenkraut"
+            "label": "Schlafenkraut",
+            "contexte": "endormissement"
           },
           "reussite": {
             "kind": "sequence",
@@ -17851,7 +17881,8 @@
                 },
                 "difficulty": "intermediaire",
                 "menace": "poison",
-                "label": "Schlafenkraut"
+                "label": "Schlafenkraut",
+                "contexte": "endormissement"
               },
               "reussite": {
                 "kind": "test",
@@ -20095,7 +20126,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "chiffons",
@@ -20187,7 +20219,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "couverture",
@@ -20305,7 +20338,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "clef-des-secrets",
@@ -20720,7 +20754,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "matraque",
@@ -22790,7 +22825,8 @@
           "note": "CRB 086 l.157"
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "caillou",
@@ -22902,7 +22938,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "arquebuse-a-meche",
@@ -22961,7 +22998,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "arquebuse-naine",
@@ -23212,7 +23250,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "hallebarde-arquebuse",
@@ -23281,7 +23320,8 @@
         "page": 101,
         "quote": "Hallebarde-arquebuse"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "haquebute",
@@ -23353,7 +23393,8 @@
         "page": 101,
         "quote": "Haquebute"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "pistolet-patte-de-griffon",
@@ -23422,7 +23463,8 @@
         "page": 101,
         "quote": "Pistolet patte de griffon"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "tromblon-a-meche",
@@ -23497,7 +23539,8 @@
         "page": 101,
         "quote": "Tromblon à mèche"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "canne-pistolet",
@@ -23565,7 +23608,8 @@
         "page": 101,
         "quote": "Canne-pistolet"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "mortier-a-main",
@@ -23640,7 +23684,8 @@
         "page": 101,
         "quote": "Mortier à main"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "poivriere",
@@ -23712,7 +23757,8 @@
         "page": 101,
         "quote": "Poivrière"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "balle-de-gros-calibre-et-poudre",
@@ -24134,7 +24180,8 @@
         "page": 102,
         "quote": "Grappin"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "poudre-impregnee-d-aqshy",
@@ -24453,7 +24500,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "bouclier-de-jezail",
@@ -24804,7 +24852,8 @@
           }
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "trident-de-triton",
@@ -24956,7 +25005,8 @@
     },
     "shape": {
       "id": "pertuisane"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "pistolet-patte-d-oie-a-malepierre",
@@ -25024,7 +25074,8 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "malelame-a-deux-mains",
@@ -25279,7 +25330,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "etoile-de-malepierre",
@@ -25324,7 +25376,8 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "bombe-fumigene",
@@ -29334,7 +29387,8 @@
     "munitions": [
       "balle-crache-plomb",
       "boulet-crache-plomb"
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "pistolet-ogre",
@@ -29393,7 +29447,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "harpon",
@@ -30069,6 +30124,8 @@
       "book": "vents-de-la-magie",
       "page": 151
     },
+    "specsSource": "arcaneDomains",
+    "maison": "En 4e, la robe ne donne son bonus de Focalisation que pour son Domaine : elle représente les couleurs d’un Domaine de Magie particulier (VDM 12 l.9, l.25), et LDB 46 l.148 demande des couleurs appropriées au Vent.",
     "variants": [
       {
         "when": {
@@ -30086,8 +30143,7 @@
         },
         "availability": "exotique"
       }
-    ],
-    "specsSource": "arcaneDomains"
+    ]
   },
   {
     "id": "robe-de-sorcier-ordinaire",
@@ -30133,6 +30189,8 @@
       "book": "vents-de-la-magie",
       "page": 151
     },
+    "specsSource": "arcaneDomains",
+    "maison": "En 4e, la robe ne donne son bonus de Focalisation que pour son Domaine : elle représente les couleurs d’un Domaine de Magie particulier (VDM 12 l.9, l.25), et LDB 46 l.148 demande des couleurs appropriées au Vent.",
     "variants": [
       {
         "when": {
@@ -30149,8 +30207,7 @@
           "brass": 0
         }
       }
-    ],
-    "specsSource": "arcaneDomains"
+    ]
   },
   {
     "id": "robe-de-sorcier-elaboree",
@@ -30196,6 +30253,8 @@
       "book": "vents-de-la-magie",
       "page": 151
     },
+    "specsSource": "arcaneDomains",
+    "maison": "En 4e, la robe ne donne son bonus de Focalisation que pour son Domaine : elle représente les couleurs d’un Domaine de Magie particulier (VDM 12 l.9, l.25), et LDB 46 l.148 demande des couleurs appropriées au Vent.",
     "variants": [
       {
         "when": {
@@ -30213,8 +30272,7 @@
         },
         "enc": 3
       }
-    ],
-    "specsSource": "arcaneDomains"
+    ]
   },
   {
     "id": "baton-enchante",
@@ -30269,60 +30327,6 @@
       "book": "vents-de-la-magie",
       "page": 152
     },
-    "shape": {
-      "id": "baton"
-    },
-    "rangement": {
-      "id": "dos"
-    },
-    "variants": [
-      {
-        "when": {
-          "coeur": "5e"
-        },
-        "source": {
-          "book": "core-rulebook-5e",
-          "page": 315,
-          "note": "CRB 099 l.15, l.20 ; CRB 086 l.87"
-        },
-        "enc": 0,
-        "availability": "exotique",
-        "damage": {
-          "plusBF": true,
-          "flat": 3
-        },
-        "qualities": [
-          {
-            "id": "defensive"
-          },
-          {
-            "id": "assommante"
-          },
-          {
-            "id": "inoffensive"
-          }
-        ],
-        "passive": [
-          {
-            "op": "castingNumberMod",
-            "modificateur": {
-              "delta": -1,
-              "min": 0,
-              "scope": {
-                "domains": [
-                  "$arg"
-                ]
-              },
-              "source": {
-                "book": "core-rulebook-5e",
-                "page": 315,
-                "note": "CRB 099 l.20"
-              }
-            }
-          }
-        ]
-      }
-    ],
     "specsSource": "arcaneDomains",
     "passive": [
       {
@@ -30377,13 +30381,69 @@
         }
       }
     ],
-    "maison": "VDM 12 l.46 : le bâton attire « les Vents de Magie que le lanceur de sorts utilise » ; lecture maison révisable : un bâton sans Domaine nommé suit celui de son porteur. VDM 12 l.50 : le bâton qui attire Dhar est source d’Exposition Mineure ; lecture maison révisable (ADE II 04 l.430-432) : celui de la Nécromancie, de la Démonologie ou de la Magie du Chaos, pas celui de la Sorcellerie, qui puise dans tous les Vents.",
+    "maison": "VDM 12 l.46 : le bâton attire « les Vents de Magie que le lanceur de sorts utilise » ; lecture maison révisable : un bâton sans Domaine nommé suit celui de son porteur. VDM 12 l.50 : le bâton qui attire Dhar est source d’Exposition Mineure ; lecture maison révisable (ADE II 04 l.430-432) : celui de la Nécromancie, de la Démonologie ou de la Magie du Chaos, pas celui de la Sorcellerie, qui puise dans tous les Vents. Le bâton vaut tenu en main (VDM 12 l.48, l.50) : le Sort lu au grimoire, qui prend les deux mains (LDB 47 l.21), ne lui doit rien.",
     "artefact": {
       "id": "baton"
     },
     "capabilities": {
       "prolongeLeContact": true
-    }
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 315,
+          "note": "CRB 099 l.15, l.20 ; CRB 086 l.87"
+        },
+        "enc": 0,
+        "availability": "exotique",
+        "damage": {
+          "plusBF": true,
+          "flat": 3
+        },
+        "qualities": [
+          {
+            "id": "defensive"
+          },
+          {
+            "id": "assommante"
+          },
+          {
+            "id": "inoffensive"
+          }
+        ],
+        "passive": [
+          {
+            "op": "castingNumberMod",
+            "modificateur": {
+              "delta": -1,
+              "min": 0,
+              "scope": {
+                "domains": [
+                  "$arg"
+                ]
+              },
+              "source": {
+                "book": "core-rulebook-5e",
+                "page": 315,
+                "note": "CRB 099 l.20"
+              }
+            }
+          }
+        ],
+        "effects": [],
+        "maison": "Le bâton est porté quand il est tenu en main (CRB 099 l.20) : le Sort lu au grimoire, qui prend les deux mains (CRB 070 l.123), ne lui doit rien."
+      }
+    ]
   },
   {
     "id": "baguette-de-jade",
@@ -32285,7 +32345,8 @@
       {
         "op": "skillMod",
         "skill": {
-          "id": "projectiles"
+          "id": "projectiles",
+          "spec": "arc"
         },
         "mod": 20
       }
@@ -32461,7 +32522,8 @@
       {
         "op": "skillMod",
         "skill": {
-          "id": "corps-a-corps"
+          "id": "corps-a-corps",
+          "spec": "base"
         },
         "mod": 20
       }
@@ -32548,7 +32610,8 @@
       {
         "op": "skillMod",
         "skill": {
-          "id": "corps-a-corps"
+          "id": "corps-a-corps",
+          "spec": "base"
         },
         "mod": 30
       }
@@ -32892,7 +32955,8 @@
       {
         "op": "skillMod",
         "skill": {
-          "id": "projectiles"
+          "id": "projectiles",
+          "spec": "poudre-noire"
         },
         "mod": 20
       }
@@ -32949,7 +33013,8 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "poings-d-ignominie",
@@ -33786,7 +33851,8 @@
     "valeurDeRevente": true,
     "consequences": [
       "consequences-de-l-or"
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "ornements-d-or",
@@ -33826,7 +33892,8 @@
     },
     "consequences": [
       "consequences-de-l-or"
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "gemmes-douze-joyaux",
@@ -36598,7 +36665,8 @@
           "sum": "11e4c26bf6ba7818"
         }
       ]
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "crampons",
@@ -36639,7 +36707,8 @@
           "sum": "2a67ba23b4b37c6e"
         }
       ]
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "coupe-verre",
@@ -36763,7 +36832,8 @@
         }
       ]
     },
-    "maison": "Prix, Encombrement et Disponibilité lus à la ligne « Thin Jimmy » de la table Tools du même chapitre : seule ligne de la table sans section, comme la section Steel Mummit est la seule sans ligne de table."
+    "maison": "Prix, Encombrement et Disponibilité lus à la ligne « Thin Jimmy » de la table Tools du même chapitre : seule ligne de la table sans section, comme la section Steel Mummit est la seule sans ligne de table.",
+    "matiere": "metal"
   },
   {
     "id": "baton-telescopique",
@@ -39078,7 +39148,8 @@
       "book": "empire-en-ruine",
       "page": 27,
       "note": "EER 010 l.545"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "amulette-de-jade",
@@ -40436,7 +40507,8 @@
           "sum": "917f74309ebe1ce5"
         }
       ]
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "amulette-d-argent-vertueux",
@@ -40500,7 +40572,8 @@
           "sum": "a16721a20f4884c3"
         }
       ]
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "charme-du-voyageur",
@@ -40585,56 +40658,66 @@
       },
       "alors": {
         "kind": "choix",
-        "invite": "Conférer Coup puissant jusqu’à la fin du Tour ?",
-        "oui": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "ops": [
-              {
-                "op": "grantTalent",
-                "talent": {
-                  "id": "coup-puissant"
-                },
-                "jusquALaFinDuTourDuPorteur": true
+        "invite": "Quel Talent conférer jusqu’à la fin du Tour ?",
+        "options": [
+          {
+            "id": "coup-puissant",
+            "label": "Coup puissant",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "coup-puissant"
+                    },
+                    "jusquALaFinDuTourDuPorteur": true
+                  }
+                ]
               }
-            ]
-          }
-        },
-        "non": {
-          "kind": "choix",
-          "invite": "Conférer Frappe assommante jusqu’à la fin du Tour ?",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "ops": [
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "frappe-assommante"
-                  },
-                  "jusquALaFinDuTourDuPorteur": true
-                }
-              ]
             }
           },
-          "non": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "ops": [
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "frappe-blessante"
-                  },
-                  "jusquALaFinDuTourDuPorteur": true
-                }
-              ]
+          {
+            "id": "frappe-assommante",
+            "label": "Frappe assommante",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "frappe-assommante"
+                    },
+                    "jusquALaFinDuTourDuPorteur": true
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "frappe-blessante",
+            "label": "Frappe blessante",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "frappe-blessante"
+                    },
+                    "jusquALaFinDuTourDuPorteur": true
+                  }
+                ]
+              }
             }
           }
-        }
+        ]
       }
     },
     "recharge": {
@@ -41236,193 +41319,213 @@
       },
       "alors": {
         "kind": "choix",
-        "invite": "Boire le sang frais de l’ennemi vaincu ?",
-        "oui": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "ops": [
-              {
-                "op": "px",
-                "amount": 100
-              },
-              {
-                "op": "corruption",
-                "amount": 1
-              }
-            ]
-          }
-        },
-        "non": {
-          "kind": "choix",
-          "invite": "Boire un alcool fort plutôt que de l’eau ?",
-          "prix": {
-            "montant": {
-              "brass": 0
-            },
-            "objets": [
-              {
-                "objet": {
-                  "id": "vin-spiritueux-verre"
-                },
-                "count": 1
-              }
-            ],
-            "payeur": "heros"
-          },
-          "oui": {
-            "kind": "sequence",
-            "etapes": [
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "ops": [
-                    {
-                      "op": "premierEvite",
-                      "quoi": "blessureCritique",
-                      "periode": "jour"
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "test",
-                "test": {
-                  "skill": {
-                    "id": "resistance-a-l-alcool"
+        "invite": "Que boire à la tasse ?",
+        "options": [
+          {
+            "id": "sang",
+            "label": "Le sang frais de l’ennemi vaincu",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "px",
+                    "amount": 100
                   },
-                  "label": "Alcool fort — Résistance à l’alcool",
-                  "difficulty": "difficile"
-                },
-                "reussite": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "ops": [
-                      {
-                        "op": "intoxicate",
-                        "reussi": true
-                      }
-                    ]
+                  {
+                    "op": "corruption",
+                    "amount": 1
                   }
-                },
-                "echec": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "ops": [
-                      {
-                        "op": "intoxicate"
-                      }
-                    ]
-                  }
-                }
+                ]
               }
-            ]
+            }
           },
-          "non": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "ops": [
+          {
+            "id": "alcool",
+            "label": "Un alcool fort",
+            "prix": {
+              "montant": {
+                "brass": 0
+              },
+              "objets": [
                 {
-                  "op": "premierEvite",
-                  "quoi": "etat",
-                  "etat": {
-                    "id": "hemorragique"
+                  "objet": {
+                    "id": "vin-spiritueux-verre"
                   },
-                  "periode": "jour"
+                  "count": 1
+                }
+              ],
+              "payeur": "heros"
+            },
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "premierEvite",
+                        "quoi": "blessureCritique",
+                        "periode": "jour"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance-a-l-alcool"
+                    },
+                    "label": "Alcool fort — Résistance à l’alcool",
+                    "difficulty": "difficile"
+                  },
+                  "reussite": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "intoxicate",
+                          "reussi": true
+                        }
+                      ]
+                    }
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "intoxicate"
+                        }
+                      ]
+                    }
+                  }
                 }
               ]
             }
-          }
-        }
-      },
-      "sinon": {
-        "kind": "choix",
-        "invite": "Boire un alcool fort plutôt que de l’eau ?",
-        "prix": {
-          "montant": {
-            "brass": 0
           },
-          "objets": [
-            {
-              "objet": {
-                "id": "vin-spiritueux-verre"
-              },
-              "count": 1
-            }
-          ],
-          "payeur": "heros"
-        },
-        "oui": {
-          "kind": "sequence",
-          "etapes": [
-            {
+          {
+            "id": "eau",
+            "label": "De l’eau",
+            "flow": {
               "kind": "effet",
               "effet": {
                 "type": "ops",
                 "ops": [
                   {
                     "op": "premierEvite",
-                    "quoi": "blessureCritique",
+                    "quoi": "etat",
+                    "etat": {
+                      "id": "hemorragique"
+                    },
                     "periode": "jour"
                   }
                 ]
               }
+            }
+          }
+        ]
+      },
+      "sinon": {
+        "kind": "choix",
+        "invite": "Que boire à la tasse ?",
+        "options": [
+          {
+            "id": "alcool",
+            "label": "Un alcool fort",
+            "prix": {
+              "montant": {
+                "brass": 0
+              },
+              "objets": [
+                {
+                  "objet": {
+                    "id": "vin-spiritueux-verre"
+                  },
+                  "count": 1
+                }
+              ],
+              "payeur": "heros"
             },
-            {
-              "kind": "test",
-              "test": {
-                "skill": {
-                  "id": "resistance-a-l-alcool"
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "premierEvite",
+                        "quoi": "blessureCritique",
+                        "periode": "jour"
+                      }
+                    ]
+                  }
                 },
-                "label": "Alcool fort — Résistance à l’alcool",
-                "difficulty": "difficile"
-              },
-              "reussite": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "ops": [
-                    {
-                      "op": "intoxicate",
-                      "reussi": true
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance-a-l-alcool"
+                    },
+                    "label": "Alcool fort — Résistance à l’alcool",
+                    "difficulty": "difficile"
+                  },
+                  "reussite": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "intoxicate",
+                          "reussi": true
+                        }
+                      ]
                     }
-                  ]
-                }
-              },
-              "echec": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "ops": [
-                    {
-                      "op": "intoxicate"
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "intoxicate"
+                        }
+                      ]
                     }
-                  ]
+                  }
                 }
+              ]
+            }
+          },
+          {
+            "id": "eau",
+            "label": "De l’eau",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "premierEvite",
+                    "quoi": "etat",
+                    "etat": {
+                      "id": "hemorragique"
+                    },
+                    "periode": "jour"
+                  }
+                ]
               }
             }
-          ]
-        },
-        "non": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "ops": [
-              {
-                "op": "premierEvite",
-                "quoi": "etat",
-                "etat": {
-                  "id": "hemorragique"
-                },
-                "periode": "jour"
-              }
-            ]
           }
-        }
+        ]
       }
     },
     "dose": "jour",

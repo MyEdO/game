@@ -75,7 +75,7 @@ const carte = (): WorldMap => ({
 
 /** Un banc à 10 h dont le groupe engagé est `party` et la compagnie du groupe tient `reserve`, sans logement. */
 function monter(party: Combatant[], reserve: Combatant[] = []): Banc {
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, cadence: 'manuel', etat: { tientUneReserve: true } });
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, cadence: 'manuel' });
   const [c] = banc.getState().compagnies;
   banc.setState({
     party, gameTime: 10 * H, lastUpkeepDay: 0, lastNightDay: 0, derniereAubeDeLaReserve: 0, pendingCascade: null, battle: null, worldMap: carte(),

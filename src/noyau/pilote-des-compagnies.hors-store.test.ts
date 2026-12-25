@@ -49,7 +49,7 @@ const PROFIL = { effectif: 2, recrues: [recrue('soldat', PLAN_A), recrue('chasse
 /** Le banc de graine `graine` sous le profil `pillards`, d'effectif `effectif`, à `renforts` recrues par période parmi `recrues`, et la compagnie « Bande » qu'il pilote, créée au moment de jeu du
  *  banc. */
 function ouvrir(graine = 1, effectif = PROFIL.effectif, renforts?: number, recrues: ProfilDeCompagnie<Livre>['recrues'] = PROFIL.recrues) {
-  const banc = ouvrirLeBanc({ graine, catalogue: CATALOGUE, etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: { ...PROFIL, effectif, renforts, recrues } } } });
+  const banc = ouvrirLeBanc({ graine, catalogue: CATALOGUE, etat: { profilsDeCompagnie: { pillards: { ...PROFIL, effectif, renforts, recrues } } } });
   const g = banc.getState;
   const journal = journalDuBanc(banc);
   g().creerLaCompagnie('Bande', 'pillards');
@@ -128,7 +128,7 @@ describe('le tour d’une compagnie de l’IA', () => {
   it('une recrue dont la carrière n’est plus offerte depuis l’ouverture ne bloque pas la suivante', () => {
     const regle = { 'creation-chevaucheur-de-blaireau': true };
     const profil: ProfilDeCompagnie<Livre> = { ...PROFIL, effectif: 1, recrues: [{ ...recrue(OUVERTE_PAR_SA_REGLE, PLAN_A), espece: undefined, plan: undefined }, { ...recrue('chasseur', PLAN_B), plan: undefined }] };
-    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(regle), etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: profil } } });
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(regle), etat: { profilsDeCompagnie: { pillards: profil } } });
     const g = banc.getState;
     expect(refusDuProfil(profil, g().catalogue, null), 'admis à l’ouverture, sous sa règle').toBeNull();
     g().creerLaCompagnie('Bande', 'pillards');
@@ -150,14 +150,14 @@ describe('le tour d’une compagnie de l’IA', () => {
 
   it('la compagnie d’un jeu à livre engage une recrue de l’espèce et de la carrière de ce livre, sous le plan du livre', () => {
     const jeu: JeuOuvert<typeof LIVRE_D_UNE_RECRUE> = {
-      ...JEU_DE_TEST, tientUneReserve: true, composition: { regles: {}, livre: LIVRE_D_UNE_RECRUE },
+      ...JEU_DE_TEST, composition: { regles: {}, livre: LIVRE_D_UNE_RECRUE },
       profilsDeCompagnie: { pillards: { ...PROFIL, effectif: 1, recrues: [{
         carriere: CARRIERE_DE_LA_RECRUE, espece: ESPECE_DE_LA_RECRUE, plan: PLAN_DE_LA_RECRUE, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } },
       }] } },
     };
     const catalogue = composerLeJeu(jeu.composition);
     expect(refusDuProfil(jeu.profilsDeCompagnie.pillards, catalogue, null), 'admis sous le catalogue du jeu, livre compris').toBeNull();
-    const banc = ouvrirLeBanc({ catalogue, etat: { tientUneReserve: jeu.tientUneReserve, profilsDeCompagnie: jeu.profilsDeCompagnie } });
+    const banc = ouvrirLeBanc({ catalogue, etat: { profilsDeCompagnie: jeu.profilsDeCompagnie } });
     const g = banc.getState;
     g().creerLaCompagnie('Bande', 'pillards');
     const id = g().compagnies[g().compagnies.length - 1].id;
@@ -167,7 +167,7 @@ describe('le tour d’une compagnie de l’IA', () => {
   });
 
   it('une recrue de l’IA est un PNJ : sans PX de création, Destin ni Résilience, sauf ces réserves à la recrue que son profil désigne PNJ importante (LDB 17 l.9)', () => {
-    const banc = ouvrirLeBanc({ graine: 1, catalogue: CATALOGUE, etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: { ...PROFIL, recrues: [PROFIL.recrues[0], { ...PROFIL.recrues[1], important: true }] } } } });
+    const banc = ouvrirLeBanc({ graine: 1, catalogue: CATALOGUE, etat: { profilsDeCompagnie: { pillards: { ...PROFIL, recrues: [PROFIL.recrues[0], { ...PROFIL.recrues[1], important: true }] } } } });
     const g = banc.getState;
     g().creerLaCompagnie('Bande', 'pillards');
     const id = g().compagnies[g().compagnies.length - 1].id;
@@ -182,7 +182,7 @@ describe('le tour d’une compagnie de l’IA', () => {
 
   it('une recrue que son budget porte au-delà du premier niveau entre avec la richesse de ce niveau, ses dés manquants tirés avant (LDB 05 l.574-580 ; ZI 14 l.57-62)', () => {
     const profil: ProfilDeCompagnie<Livre> = { ...PROFIL, effectif: 1, recrues: [{ ...recrue('soldat', PLAN_A), plan: undefined, budget: { px: 1500, argent: { gold: 0, silver: 0, brass: 0 } } }] };
-    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(), etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: profil } } });
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(), etat: { profilsDeCompagnie: { pillards: profil } } });
     const g = banc.getState;
     const journal = journalDuBanc(banc);
     g().creerLaCompagnie('Bande', 'pillards');
@@ -239,7 +239,7 @@ describe('le tour d’une compagnie de l’IA', () => {
     };
     expect(refusDuProfil(profil, catalogue, null)).toBeNull();
     expect(refusDuProfil({ ...profil, recrues: [{ fiche: { ref: 'bete-absente' } }] }, catalogue, null)).toEqual({ motif: 'ficheInconnue', id: 'bete-absente' });
-    const banc = ouvrirLeBanc({ catalogue, etat: { tientUneReserve: true, profilsDeCompagnie: { betes: profil } } });
+    const banc = ouvrirLeBanc({ catalogue, etat: { profilsDeCompagnie: { betes: profil } } });
     const g = banc.getState;
     const journal = journalDuBanc(banc);
     g().creerLaCompagnie('Bande', 'betes');
@@ -268,7 +268,7 @@ describe('le tour d’une compagnie de l’IA', () => {
     const profil: ProfilDeCompagnie<Livre> = { effectif: 2, periode: PERIODE, recompense: { bareme: 'seance/bonne' }, recrues: [{ fiche: { ref: BETE_DE_FIXTURE, gabarits } }, { fiche: { ref: BETE_DE_FIXTURE } }] };
     expect(refusDuProfil(profil, catalogue, null)).toBeNull();
     expect(refusDuProfil({ ...profil, recrues: [{ fiche: { ref: EXCLUE, gabarits } }] }, catalogue, null)).toMatchObject({ motif: 'gabaritsRefuses', id: EXCLUE });
-    const banc = ouvrirLeBanc({ catalogue, etat: { tientUneReserve: true, profilsDeCompagnie: { betes: profil } } });
+    const banc = ouvrirLeBanc({ catalogue, etat: { profilsDeCompagnie: { betes: profil } } });
     const g = banc.getState;
     g().creerLaCompagnie('Bande', 'betes');
     const id = g().compagnies[g().compagnies.length - 1].id;

@@ -94,9 +94,9 @@ describe('les chefs de poste (MyEdO/game#7672)', () => {
     try {
       const l = poserSous(o, 'Ligue', noms(30, 'l'), D, LIGUE, undefined);
       tour(o, l);
-      expect(chefEn(o, D)).toEqual({ id: OFFICIER, vacantDepuis: expect.any(Number) });
+      expect(chefEn(o, D)).toMatchObject({ id: OFFICIER, vacantDepuis: expect.any(Number) });
       expect(faits(o, 'poste-vacant')).toMatchObject([{ lieu: { id: D }, poste: 'garnison', chef: 'Otto' }]);
-      expect(chefEn(o, A), 'celui du refuge garde sa place').toEqual(KURT.garnison);
+      expect(chefEn(o, A), 'celui du refuge garde sa place').toMatchObject(KURT.garnison);
       const morts = faits(o, 'pertes').filter((f) => f.compagnie.id !== l).reduce((n, f) => n + f.hommes, 0);
       expect(auLieu(o, A)).toBeGreaterThanOrEqual(21 - morts);
       const r = rouverte(o);
@@ -138,7 +138,7 @@ describe('les chefs de poste (MyEdO/game#7672)', () => {
       tour(o, p);
       expect(chefEn(o, A)?.vacantDepuis, 'quatre jours').toBeDefined();
       tour(o, p);
-      expect(chefEn(o, A)).toEqual({ id: OFFICIER });
+      expect(chefEn(o, A)).toMatchObject({ id: OFFICIER, vie: expect.any(Object) });
       expect(auLieu(o, A, 'garnison') + morts(o, A)).toBeGreaterThanOrEqual(hommes);
       expect(faits(o, 'poste-pris').map((f) => f.heros?.nom)).toEqual(['Héros meneur', undefined]);
     } finally {

@@ -217,6 +217,34 @@ def nappe(D, G, pieces, a):
     denrees(D, {**N, "cageots": (N["cageot"],), "paniers": ((*N["panier"][:2], dessus, *N["panier"][2:]),)}, pieces, a, dessus)
 
 
+def pavillon(D, G, pieces, a):
+    """Le pavillon à toile carrée d'après `PAVILLON`."""
+    V, T, C, bois, P = D["PAVILLON"], D["PAVILLON"]["toile"], D["CHARPENTE"], pieces[MAT], G.primitives
+    tours = ((X, FRONT), (FRONT, -X), (-X, -FRONT), (-FRONT, X))
+    k, (kx, ky, kz) = pave(P[V["coffre"]])
+    e = D["COMPTOIR"]["epais"]
+    for (dehors, fil_), (demi, long) in zip(tours, ((kx / 2, ky), (ky / 2, kx)) * 2):
+        bordage(bois, k + dehors * (demi - e / 2), fil_, HAUT, long - 2 * e, kz, e, D["COMPTOIR"]["panneau"], D, a)
+    for rang in V["plateaux"]:
+        c, (lx, ly, lz) = pave(P[rang])
+        fil_, travers, long, large = (X, Y, lx, ly) if lx > ly else (Y, X, ly, lx)
+        bordage(bois, c, fil_, travers, long, large, lz, D["COMPTOIR"]["madriers"], D, a)
+    denrees(D, V, pieces, a, c.z + lz / 2)
+
+    geometrie.pointe(pieces, [n + t * (2 * j / V["les"] - 1) for n, t in tours for j in range(V["les"])], T)
+    demi, (du, dv) = C["poteau"], C["sabliere"]
+    part = (V["poteaux"] - T["pointe"]) / (T["rayon"] - T["pointe"])
+    tete = T["faite"] + (T["egout"] - T["faite"]) * part - T["creux"] * math.sin(math.pi * part) - T["epais"] * 2
+    for n, t in tours:
+        p, q = (n + t * cote for cote in (-1, 1))
+        p, q = p * V["poteaux"], q * V["poteaux"]
+        profilee(bois, p, p + HAUT * tete, (demi, demi), POTEAU)
+        planche(bois, p + HAUT * (tete - dv), q + HAUT * (tete - dv), n, HAUT, du, dv, 0.006)
+    sommet = HAUT * (T["faite"] + 0.02)
+    profilee(bois, HAUT * 0, sommet, (demi, demi), POTEAU)
+    boule(bois, sommet + HAUT * (V["boule"] * 0.6), V["boule"], D["BOULE"], MAT, 10, a)
+
+
 def souche(D, G, pieces, a):
     """La souche géante d'après `SOUCHE`."""
     S, ecorce, coeur = D["SOUCHE"], pieces["ecorce"], pieces["coeur"]
@@ -288,7 +316,7 @@ def banniere(D, G, pieces, a):
 
 
 def construire(D, id_):
-    batir = {"etal-nappe": nappe, "souche-geante": souche, "banniere-au-laurier": banniere}.get(id_, etal)
+    batir = {"etal-nappe": nappe, "etal-pavillon": pavillon, "souche-geante": souche, "banniere-au-laurier": banniere}.get(id_, etal)
     return geometrie.par_noeuds(D, id_, geometrie.par_materiau(D["MATERIAUX"][id_]), batir)
 
 

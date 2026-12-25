@@ -18,13 +18,14 @@ export interface InjectionDeMenuiserie {
 }
 
 /** Les modèles qu'une maison impose à ses fenêtres et à ses auvents. */
-type ModelesDuLogis = Pick<MaisonMarchande, 'fenetres' | 'auvents'>;
+type ModelesDuLogis = Pick<MaisonMarchande, 'fenetres' | 'auvents' | 'ossatureBois'>;
 
 export interface Menuiserie {
   windowAt: PoseDeFenetre;
   fenetreCintree: PoseDeFenetre;
   porteDeFacade: ReturnType<typeof poseDesPortes>;
-  narrow(w: number, story: number, floors: number, h: number, seed: number, modeles?: ModelesDuLogis): void;
+  /** D'une maison à ossature de bois, `narrow` et `bay` ne posent que le rez-de-chaussée : sa porte, sa fenêtre, son étal. `porte` impose la porte. */
+  narrow(w: number, story: number, floors: number, h: number, seed: number, modeles?: ModelesDuLogis, porte?: boolean): void;
   /** `toile` faux : sans le bloc d'auvent de boutique (toile, chevrons, aisseliers, lisse), quand le côté porte un `auvent`. */
   bay(x: number, w: number, story: number, floors: number, h: number, type: string, seed: number, market?: boolean, toile?: boolean, modeles?: ModelesDuLogis): void;
   verge(len: number, profil: readonly { p: Plan; y: number }[], h: number, color: number, seed: number, depth: number | RiveTracee, sansFenetres?: boolean, riveSeule?: boolean, fenetres?: ModelesDuLogis['fenetres']): void;
@@ -92,14 +93,15 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
     }
   }
 
-  function narrow(w: number, story: number, floors: number, h: number, seed: number, { fenetres }: ModelesDuLogis = {}) {
+  function narrow(w: number, story: number, floors: number, h: number, seed: number, { fenetres, ossatureBois }: ModelesDuLogis = {}, porte?: boolean) {
     const timber = [0x66442d, 0x56372a, 0x7d5031][seed % 3];
     const colour = [0x455448, 0x7a3d2c, 0x3e5057, 0x69573d][seed % 4];
     const half = w * 0.5 - 0.096;
-    const hasDoor = w > 3.01 && seed % 3 === 0;
-    box(0, 0.224, 0.056, w - 0.04, 0.448, 0.184, 'stone', pale);
+    const hasDoor = porte ?? (w > 3.01 && seed % 3 === 0);
+    if (!ossatureBois) box(0, 0.224, 0.056, w - 0.04, 0.448, 0.184, 'stone', pale);
     if (hasDoor) porteDeFacade(seed % 2 ? 'coupee' : 'linteau', { x: 0, z: 0.09, largeur: 1.16, hauteur: 2.1, pierre: pale, bois: colour });
     else if (w > 2.31) windowAt(0, 1.653, 0.095, Math.min(w * 0.425, 1.51), 1.102, colour, seed, undefined, fenetreDuRez(fenetres));
+    if (ossatureBois) return;
     for (const s of sides) box(s * half, h / 2, 0.095, 0.135, h, 0.203, 'ash', timber);
     for (let i = 1; i < floors; i++) {
       const y = story * i + 0.23, top = i === floors - 1 ? h : y + story;
@@ -119,19 +121,21 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
     }
   }
 
-  function bay(x: number, w: number, story: number, floors: number, h: number, type: string, seed: number, market = false, toile = true, { fenetres, auvents }: ModelesDuLogis = {}) {
+  function bay(x: number, w: number, story: number, floors: number, h: number, type: string, seed: number, market = false, toile = true, { fenetres, auvents, ossatureBois }: ModelesDuLogis = {}) {
     const L = x - w / 2;
     const plaster = [0xe8c69e, 0xd19b6b, 0xeee4ca, 0xd0c3a9, 0xc37854, 0xc4b698][seed % 6];
     const paint = [0x675549, 0x825049, 0x3e6258, 0x775236, 0x78442f, 0x506355, 0x655737][seed % 7];
     const post = seed % 2 === 0 ? 0x62412d : 0x493227;
     const door = x + w * 0.248, H = story + 0.23,
-      shop = (type === 'marchand' || type === 'place' || seed % 4 === 0) && (market || seed % 7 !== 3);
+      shop = type !== 'taudis' && (type === 'marchand' || type === 'place' || seed % 4 === 0) && (market || seed % 7 !== 3);
     const glassW = w * (shop ? 0.356 : 0.284);
     const wx = x - w * 0.187;
     const dw = Math.min(0.819, w * 0.111);
-    const wall = ['fieldstone', 'mortar', 'clay', 'mortar', 'stone'][seed % 5];
-    box(x, H * 0.5, 0.063, w - 0.012, H, 0.107, wall, 0xc9b79e, wall === 'clay' ? 2.97 : 3.794);
-    box(x, 0.238, 0.09, w - 0.018, 0.448, 0.244, 'stone', 0x908371, 1.94);
+    if (!ossatureBois) {
+      const wall = ['fieldstone', 'mortar', 'clay', 'mortar', 'stone'][seed % 5];
+      box(x, H * 0.5, 0.063, w - 0.012, H, 0.107, wall, 0xc9b79e, wall === 'clay' ? 2.97 : 3.794);
+      box(x, 0.238, 0.09, w - 0.018, 0.448, 0.244, 'stone', 0x908371, 1.94);
+    }
     porteDeFacade(shop ? 'vitree' : (['linteau', 'cintree', 'coupee'] as const)[seed % 3], { x: door, z: 0.125, largeur: 2 * dw, hauteur: 2.2, pierre: 0xc9b89d, bois: paint });
     const model = seed % 4;
     if (model === 1 && shop) {
@@ -157,6 +161,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
         }
       }
     }
+    if (ossatureBois) return;
     for (const s of sides) box(x + s * (w / 2 - 0.078), H * 0.5, 0.132, 0.155, H, 0.197, 'ash', post);
     if (floors < 2) return;
     const artisan = type === 'artisan';

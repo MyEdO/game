@@ -19,7 +19,7 @@ function monte(vignetteDuTrace: typeof trace.vignetteDuTrace) {
   document.body.innerHTML = '<main></main>';
   let vu: Etat['secteurs'] = [{ id: 'bourg', emprises: [logis], decors: [] }];
   monterAtelierEmprises(chercher('main'), {
-    trace: { ...trace, vignetteDuTrace }, formulaire, catalogue, secteurs: vu, modeleInitial: formulaire.empriseNeuve(catalogue), repere, selection: 'logis',
+    trace: { ...trace, vignetteDuTrace }, formulaire, catalogue, secteurs: vu, modeleInitial: formulaire.empriseNeuve(catalogue), repere, selection: 'logis', dossierEnseignes: 'enseignes',
     fond: { centre: { x: 12, y: 12 }, largeur: 20, url: undefined, matrice: undefined, fortifications: undefined },
     ecriture: { ouvrir() {}, suivre() {}, envoyer() {}, geste: (suite) => { vu = suite as Etat['secteurs']; } }, voir3d() {},
   });
@@ -66,6 +66,22 @@ describe('le catalogue en images de l’Atelier des villes', () => {
     expect(new Set(peindre.mock.calls.map(([, , , , rang]) => rang))).toEqual(new Set([0]));
     [...document.querySelectorAll<HTMLElement>('.ae-images button')].find((b) => b.textContent!.includes('cage'))!.click();
     expect(atelier.emprise().ajouts).toEqual([{ ...lanterne, modele: 'cage' }]);
+  });
+  it('donne à une enseigne suspendue la hauteur que veut son image', () => {
+    monte(() => new Uint8ClampedArray());
+    chercher('[data-outil="enseigne"]').click();
+    const saisir = (s: string, valeur: string) => { const champ = chercher<HTMLInputElement>(s); champ.value = valeur; champ.dispatchEvent(new Event(champ.matches('select') ? 'change' : 'input')); };
+    const hauteur = chercher<HTMLInputElement>('[data-hauteur-enseigne]');
+    saisir('[data-type-enseigne]', 'enseigneSuspendue');
+    saisir('[data-image-enseigne]', 'enseigne25.webp');
+    const image = chercher<HTMLImageElement>('[data-miniature-enseigne] img');
+    Object.defineProperties(image, { naturalWidth: { value: 512 }, naturalHeight: { value: 468 } });
+    image.dispatchEvent(new Event('load'));
+    expect([hauteur.valueAsNumber, hauteur.readOnly]).toEqual([1.097, true]);
+    saisir('[data-largeur-enseigne]', '2');
+    expect(hauteur.valueAsNumber).toBe(1.828);
+    saisir('[data-type-enseigne]', 'enseignePeinte');
+    expect(hauteur.readOnly).toBe(false);
   });
   it('éteint une valeur refusée en disant pourquoi, et se ferme à Échap', async () => {
     monte((e) => { if ((e.batisseur as { faitage?: string }).faitage === 'piques') throw new Error('Trop haut.'); return new Uint8ClampedArray(); });

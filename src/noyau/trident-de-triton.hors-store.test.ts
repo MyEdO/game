@@ -6,6 +6,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { buildActorView } from '../engine/actorView';
 import { evalCondition } from '../engine/flowCore';
 import { stacks } from '../engine/conditions';
+import { effectiveMovement } from '../engine/encumbrance';
+import { totalEncumbrance } from '../engine/items';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spawnEnemy } from './monde/spawn';
@@ -129,5 +131,16 @@ describe('Condition `navire` (#4202)', () => {
     const armee = humain('a', 'Armée');
     armee.bodyShape = 'army';
     expect(navire(armee)).toBe(false);
+  });
+});
+
+describe('Encombrement du trident (MDG 16 l.325 ; LDB 61 l.35-40 ; #7836)', () => {
+  it('Triton se déplace de son Mouvement imprimé ; un autre qui le ramasse ne bouge plus, un autre objet aussi lourd arrête Triton', () => {
+    const t = triton();
+    const arme = t.items!.find((i) => i.trappingId === 'trident-de-triton')!;
+    const h = humain('h', 'H');
+    expect([totalEncumbrance(t), effectiveMovement(t)]).toEqual([250, 10]);
+    expect(effectiveMovement({ ...h, items: [arme] })).toBe(0);
+    expect(effectiveMovement({ ...t, items: [...t.items!, { ...arme, uid: 'ramasse', possessionDeDepart: undefined }] })).toBe(0);
   });
 });

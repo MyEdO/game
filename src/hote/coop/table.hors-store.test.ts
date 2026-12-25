@@ -40,7 +40,7 @@ beforeAll(() => {
 });
 afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
-const JEU_A_BANDES = { ...JEU, tientUneReserve: true, profilsDeCompagnie: { teneurs: { ...CONQUERANTS, ordres: { buts: {}, portee: 10 } } } };
+const JEU_A_BANDES = { ...JEU, profilsDeCompagnie: { teneurs: { ...CONQUERANTS, ordres: { buts: {}, portee: 10 } } } };
 const QUAND = '2026-12-24T00:00:00.000Z';
 
 const parties: PartieAuGroupe[] = [];

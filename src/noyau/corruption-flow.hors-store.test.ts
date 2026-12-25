@@ -368,7 +368,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     a.corruption = 4; // seuil dépassé au prochain gain
     a.resilience = 0; // mutation directe
     banc.setState({ party });
-    gainCorruption(banc.getState, banc.setState, a, 1, 'nurgle'); // source alignée Nurgle
+    gainCorruption(banc.getState, banc.setState, a, 1, { align: 'nurgle' }); // source alignée Nurgle
     const pc = banc.getState().pendingCorruption!;
     expect(pc.kind).toBe('seuil');
     expect(pc.align).toBe('nurgle'); // l'alignement voyage source → modale

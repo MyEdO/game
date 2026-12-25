@@ -228,6 +228,6 @@
         "repetable": true
       }
     ],
-    "maison": "Une fouille que sa rangée ne dit pas répétable (seules « every day of searching » et « accumulate », Lustria 84 l.50-51, le sont) se close à sa première trouvaille ; un échec sans trouvaille coûte ses jours et se retente, sauf à une fouille qui ne coûte aucun jour, close dès sa tentative (#5274). Chaque fouille fait passer ses jours au groupe (#5274 A11, A12)."
+    "maison": "Une fouille que sa rangée ne dit pas répétable (seules « every day of searching » et « accumulate », Lustria 84 l.50-51, le sont) se close à sa première trouvaille ; un échec sans trouvaille coûte ses jours et se retente, sauf à une fouille qui ne coûte aucun jour, close dès sa tentative (#5274). Chaque fouille fait passer ses jours au groupe (#5274 A11, A12). Sous le tour de campagne, une compagnie fouille un site une semaine au plus par visite, celle du joueur comme celle de l’IA ; le livre ne borne pas la fouille (Lustria 84 l.50) (#7024)."
   }
 ]

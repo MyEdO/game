@@ -94,7 +94,7 @@ afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
 /** Le profil aux ordres sans but : la compagnie de l'IA tient son lieu, et reste une rivale. */
 const TENEURS = { ...CONQUERANTS, ordres: { buts: {}, portee: 10 } };
-const JEU_A_RESERVE = { ...JEU, tientUneReserve: true, profilsDeCompagnie: { teneurs: TENEURS } };
+const JEU_A_RESERVE = { ...JEU, profilsDeCompagnie: { teneurs: TENEURS } };
 const TENIR = { verbe: 'tenir' } as const;
 const QUAND = '2026-12-23T00:00:00.000Z';
 const CAMPAGNE = { contenu: JEU_A_RESERVE, recharger: (x) => rouvrirLaSauvegarde(x, JEU_A_RESERVE, () => {}) } satisfies Partial<PartieDeCampagne> as Partial<PartieDeCampagne> as PartieDeCampagne;

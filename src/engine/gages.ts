@@ -32,6 +32,10 @@ export function gagesHebdo({ tier, standing }: Status, cat: Catalogue = catalogu
   return fromBrass(Math.round(TRAVAUX_RAPIDES_PAR_SEMAINE * statusBudgetBrass(tier, standing) * part * regle('gages-taux-pct', cat) / 100));
 }
 
+/** La semaine de gages d'un engagé au Statut `statut` à qui l'on a promis `promis` sous de cuivre : la plus haute des deux.
+ *  LDB 75 l.5 ; valeur maison MyEdO/game#5602 */
+export const gagesConvenus = (statut: Status, promis = 0, cat: Catalogue = catalogueDuProcessus(), conscience?: string): Money =>
+  fromBrass(Math.max(toBrass(gagesHebdo(statut, cat, conscience)), promis));
 /** `h`, à la tête de sa compagnie, sans contrat (`Combatant.gages`) ; un détaché garde le sien. LDB 75 l.5 ; MyEdO/game#7018 */
 export function sansSesGages(h: Combatant): Combatant {
   if (!h.gages || h.gages.detacheDe !== undefined) return h;
@@ -50,10 +54,10 @@ export function francTireur(h: Pick<Combatant, 'creatureId'>, cat: Catalogue): F
 }
 
 /** Ce que coûte l'engagé `h` au Statut `statut` : sa semaine, celle que fixe sa fiche de franc-tireur ou celle de son Statut
- *  (`gagesHebdo`), et la prime d'un franc-tireur, en semaines de ces gages, due une fois, à l'engagement. LDB 75 l.5 ; MyEdO/game#5215 */
-export function contratDe(h: Pick<Combatant, 'creatureId' | 'conscience'>, statut: Status, cat: Catalogue): { semaine: Money; prime?: Money } {
+ *  et de ce qu'on lui a promis, `promis` sous de cuivre (`gagesConvenus`), et la prime d'un franc-tireur, en semaines de ces gages, due une fois, à l'engagement. LDB 75 l.5 ; MyEdO/game#5215 */
+export function contratDe(h: Pick<Combatant, 'creatureId' | 'conscience'>, statut: Status, cat: Catalogue, promis?: number): { semaine: Money; prime?: Money } {
   const franc = francTireur(h, cat);
-  const semaine = franc?.weekly ?? gagesHebdo(statut, cat, h.conscience);
+  const semaine = franc?.weekly ?? gagesConvenus(statut, promis, cat, h.conscience);
   return { semaine, ...(franc?.semaines && { prime: fromBrass(toBrass(semaine) * franc.semaines) }) };
 }
 
