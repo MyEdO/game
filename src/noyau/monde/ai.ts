@@ -163,6 +163,8 @@ export interface CastableSpell {
   arrivee?: number;
   /** Le sort admet-il cette cible (`viseSaBete`) ? Absent : toute cible. VDM 02 l.336 */
   vise?: (cible: Combatant) => boolean;
+  /** La rune frappée sur l'objet posé `supportUid` (`runesAPortee`) : sa zone, centrée sur lui, ne touche que `touche`. DPG 34 l.441-453 */
+  pose?: { centre: Pt; touche: (c: Combatant) => boolean };
 }
 
 /** Les suites de la touche de `sp` sur `cible`, lues par `spellActionValue`. */
@@ -207,6 +209,7 @@ export type EnemyAction =
   | { kind: 'empoignade'; targetId: string; resolution: 'briser' | 'test' } // Empoigné à son tour (LDB 14 l.161) : son Action EST le Test opposé de Force, OU « Briser » (Avantage supérieur) pour regagner sa liberté d'action puis re-décider
   | { kind: 'servirLePoste'; hullId: string; posteUid: string } // « Servir cette pièce » (MDG 12) : devenir chef d'un poste de siège NON servi adjacent (l'arme de siège est octroyée) — Action gratuite, LDB 13 l.106
   | { kind: 'manoeuvreSurSoi'; maneuverId: string } // capacité SUR SOI (`ciblage: 'soi'`), jouée par le verbe `manoeuvrerSurSoi`
+  | { kind: 'defensive' } // l'Action « Sur la défensive » (`prendreLaDefensive`), au contact d'une cible interdite. LDB 13 l.118
   | { kind: 'attaqueDeZone'; attaqueId: string } // attaque immédiate qui prend l'Action (`attaqueImmediate`), jouée par le verbe `lancerLAttaqueDeZone`
   | { kind: 'survol'; to: Pt } // Mouvement au-dessus de ceux qu'une attaque `surLeTrajet` atteindra ; l'IA re-décide ensuite
   | { kind: 'sortieDuCombat' } // le fuyard acculé à une issue du plateau quitte la rencontre (`quitterLeCombat`)
@@ -237,6 +240,12 @@ export interface EnemyTurnInput {
   /** La cible que le geste d'attaque du joueur a refusée à une décision précédente du tour : ni mêlée ni tir sur elle.
    *  ABSENT = aucune. */
   attaqueRetenue?: (cibleId: string) => boolean;
+  /** La cible dont le dieu de l'acteur le détourne, une autre lui restant : ni attaque, ni sort, ni approche. Posé par
+   *  l'appelant ; ABSENT = aucune. LDB 40 l.25-31 */
+  cibleInterdite?: (cibleId: string) => boolean;
+  /** L'acteur, au contact d'une cible interdite, peut-il se mettre sur la défensive ? Posé par l'appelant ; ABSENT = non.
+   *  LDB 13 l.118 */
+  defensiveOuverte?: boolean;
   /** L'attaque de l'arme `w` sur `cible` que la porte d'attaque du joueur refuse (`firedAttackBlock` : munition, portée
    *  minimale, arc, effectif, arme qui entrave, attaque interdite). Posé par l'appelant ; ABSENT = aucun refus. */
   attaqueRefusee?: (w: Weapon, cible: Combatant) => boolean;
@@ -791,10 +800,11 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // Un ennemi sans AUCUN moyen d'agir (aucun sort jouable NI arme) passe la main : un sort (offensif OU
   // soutien) compte comme une capacité d'action → un lanceur de pur soutien DOIT pouvoir agir. Servir une
   // pièce de siège adjacente (`servablePostes`) compte AUSSI comme un moyen d'agir (un servant désarmé prend
-  // sa pièce) → on ne passe pas la main s'il y en a une à portée.
+  // sa pièce), comme se remettre d’un effet porté (`rachatsPortes`) → on ne passe pas la main s'il y en a une à portée.
   const hasAnyMagic = spells.some((sp) => !sp.active);
   const canServePoste = (input.servablePostes?.length ?? 0) > 0;
-  if (!hasAnyMagic && enemy.weapons.length === 0 && !canServePoste && !input.attaquesDeZone?.length) return forced({ kind: 'fin' });
+  const rachat = rachatsPortes(enemy).find((r) => !input.rachatRefuse?.(r.id)); // MSRC 04 l.211 ; VDM 05 l.397
+  if (!hasAnyMagic && enemy.weapons.length === 0 && !canServePoste && !input.attaquesDeZone?.length && !rachat) return forced({ kind: 'fin' });
 
   // Adversaires au Combat rapproché (au contact). Avec une arme de mêlée, on les frappe plutôt que
   // de tirer : une arme à distance sans Atout Pistolet ne tire pas en mêlée (LDB Armes l.297-298).
@@ -828,14 +838,14 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // Peut-il LANCER un sort offensif ce tour ? (mono-cible en portée+LdV, OU ZdE couvrant ≥2 héros.) Gate
   // le bonus de portée préférée et le sous-bloc de REPOSITION (un lanceur kite). Les ZdE offensives comptent
   // ici (le lanceur a de quoi agir → il ne fonce pas bêtement au contact).
-  const canCast = !frenzied && spells.some((sp) => !sp.active && spellIsOffensive(sp.data, input.catalogue) && (
+  const canCast = !frenzied && spells.some((sp) => !sp.active && !sp.pose && spellIsOffensive(sp.data, input.catalogue) && (
     sp.shape === 'single' ? shootableHeroes.some((h) => (sp.range == null || fpDist(h) <= sp.range) && sp.landProb(h) > 0)
       : sp.shape === 'self' ? false
         : sp.landProb(null) > 0 && !!bestAreaCenter(scene, pos, shootableHeroes, sp.shape.area, sp.range, losAt, cat)));
   // Portée OFFENSIVE de référence (max des portées des sorts offensifs non-soi) → portée préférée du kiting.
   let castRange: number | null = 0;
   for (const sp of spells) {
-    if (sp.active || sp.shape === 'self' || sp.landProb(null) <= 0 || !spellIsOffensive(sp.data, input.catalogue)) continue;
+    if (sp.active || sp.pose || sp.shape === 'self' || sp.landProb(null) <= 0 || !spellIsOffensive(sp.data, input.catalogue)) continue;
     if (sp.range == null) { castRange = null; break; }
     castRange = Math.max(castRange ?? 0, sp.range);
   }
@@ -1309,11 +1319,11 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const candidates: Candidate[] = [];
   const fpick = frenzyPick();
 
-  // refEnemy : le héros le plus MENAÇANT visible (cible des buffs offensifs + opposition des Sorts de
+  const permise = (t: Combatant): boolean => !input.cibleInterdite?.(t.id);
+  // refEnemy : le héros permis le plus MENAÇANT visible (cible des buffs offensifs + opposition des Sorts de
   // Contact). Null si aucun héros visible → bénéfice marginal contre un mannequin neutre (aiSpellValue).
-  const refEnemy: Combatant | null = shootableHeroes.length
-    ? [...shootableHeroes].sort((a, b) => threatOf(b) - threatOf(a))[0]
-    : (heroes[0] ?? null);
+  const refEnemy: Combatant | null = shootableHeroes.filter(permise).sort((a, b) => threatOf(b) - threatOf(a))[0]
+    ?? heroes.find(permise) ?? null;
   // `committingPrep` : une action de PRÉPARATION (Focalisation/Recharge) est CHOISIE → on ne lui oppose pas
   // une APPROCHE de mêlée (le lanceur/tireur reste en place). MÊLÉE reste possible (un acculé se défend).
   let committingPrep = false;
@@ -1403,12 +1413,13 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
         const offensiveZde = spellIsOffensive(sp.data, input.catalogue);
         const allies = [enemy, ...squad].filter((a) => a.pos);
         let best: { center: Pt; net: number } | null = null;
-        for (const cand of offensiveZde ? shootableHeroes : allies) {
-          const center = cand.pos!;
-          if (sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) continue;
-          if (!losAt(center)) continue;
-          const dansLaZone = couvertureDeLaZdE(scene, forme, pos, center, cat);
-          const adverses = shootableHeroes.filter(dansLaZone), siens = allies.filter(dansLaZone);
+        for (const center of sp.pose ? [sp.pose.centre] : (offensiveZde ? shootableHeroes : allies).map((c) => c.pos!)) {
+          if (!sp.pose && sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) continue;
+          if (!sp.pose && !losAt(center)) continue;
+          const couvre = couvertureDeLaZdE(scene, forme, pos, center, cat);
+          const touche = (c: Combatant): boolean => couvre(c) && (sp.pose?.touche(c) ?? true);
+          if (offensiveZde && heroes.some((e) => !permise(e) && touche(e))) continue;
+          const adverses = shootableHeroes.filter(touche), siens = allies.filter(touche);
           const surEux = { ...sansCible, landProb: sp.landProb(null, [...adverses, ...siens]) };
           const net = valeurNetteDeZone(enemy, sp.data, adverses, siens, surEux) - prix(surEux.landProb);
           if (!best || net > best.net) best = { center, net };
@@ -1471,8 +1482,8 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // MÊLÉE + APPROCHE — UN vivier hate-restreint (LDB 21) ; MÊLÉE pour les cibles au contact, APPROCHE
   // (suspendue en PRÉPARATION) pour les cibles non attaquables ce tour.
   const heldInMelee = hasRanged && adjacentFoes.length > 0;
-  const here = heldInMelee ? adjacentFoes : heroes.filter(meleeReachableNow);
-  const baseVivier = here.length ? here : heroes;
+  const here = (heldInMelee ? adjacentFoes : heroes.filter(meleeReachableNow)).filter(permise);
+  const baseVivier = here.length ? here : heroes.filter(permise);
   const vivier = restrict(fpick ? [fpick] : baseVivier);
   // Estimation d'attaque pour scorer une cible (utilité d'arme de mêlée si on en a une, sinon menace seule
   // — un caster hors de portée qui s'approche n'a pas de dégât d'arme mais score la menace/fragilité).
@@ -1587,15 +1598,16 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // TRACE (DEV gated) : classement des candidats (top 8 par utilité décroissante) = l'« intention » du tour.
   if (AI_TRACE) _lastRanking = [...candidates].sort((a, b) => b.utility - a.utility).slice(0, 8).map((c) => ({ kind: c.kind, spell: (c.action as { spell?: string }).spell, targetId: c.targetId || undefined, utility: Math.round(c.utility * 100) / 100 }));
   const jouables = candidates.filter((c) => !((c.kind === 'melee' || c.kind === 'tir') && input.attaqueRetenue?.(c.targetId))
+    && !input.cibleInterdite?.(c.targetId)
     && (!input.sansAction || SANS_L_ACTION.has(c.kind)) && (!input.incantationSeule || c.kind === 'incantation' || c.kind === 'incantationDeZone'));
   const chosen = argmax(priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, spells, hasAutoClimb(enemy.traits, input.catalogue))) : jouables);
   if (chosen) return { action: chosen.action, utilite: chosen.utility };
 
   // Aucun candidat jouable : un Empêtré (Mouvement nul, LDB 16 l.64) se libère par son Action, s'il l'a encore,
-  // plutôt que perdre son tour (Test opposé de Force contre la source, l.66). Sinon, passe la main.
+  // plutôt que perdre son tour (Test opposé de Force contre la source, l.66), puis se remet de l'effet qu'il porte. Sinon,
+  // passe la main.
   if (hasCondition(enemy, 'empetre', cat) && !priereImposee && !input.sansAction) return { action: { kind: 'liberation', state: 'empetre' }, utilite: 0 };
-  // MSRC 04 l.211 ; VDM 05 l.397
-  const rachat = !priereImposee && !input.sansAction && rachatsPortes(enemy).find((r) => !input.rachatRefuse?.(r.id));
-  if (rachat) return { action: { kind: 'liberation', state: rachat.id }, utilite: 0 };
+  if (rachat && !priereImposee && !input.sansAction) return { action: { kind: 'liberation', state: rachat.id }, utilite: 0 };
+  if (input.defensiveOuverte && !frenzied && !priereImposee && !input.sansAction) return { action: { kind: 'defensive' }, utilite: 0 };
   return { action: { kind: 'fin' }, utilite: 0 };
 }

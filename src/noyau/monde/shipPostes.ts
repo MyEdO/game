@@ -11,11 +11,18 @@ import { mannedPosteWeapon, loadWeapon, lacherLArme, selectedAmmo, unloadWeapon,
 import { hasWeaponGroupSkill } from '../../engine/combat';
 import { hullNavalTraits } from '../../engine/navalTraits';
 import { exposedCrew, stationOuverte } from '../../engine/shipCritical';
+import { perdreLElanDePoste } from '../../engine/elan';
 import { canTakeAction, isOutOfAction } from '../../engine/conditions';
 import { aRecharger, loadRegister } from '../../engine/weaponLoad';
 import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
 import { indiceDeRecharge } from '../../engine/crewedWeapon';
-import { coupsRestants, crewedTeamIndice, indiceDeRepetition, type QualityCarrier } from '../../engine/qualities/dispatch';
+import {
+  coupsRestants,
+  crewedTeamIndice,
+  indiceDeRepetition,
+  type QualityCarrier,
+  resolveQualities,
+} from '../../engine/qualities/dispatch';
 import { warMachineCrewRequired } from '../../engine/warMachineCrew';
 import { auContact, footprintN, footprintTiles, porteParLaScene, rayonDuCorps } from './footprint';
 import { espaceDeLaScene } from './espaceDeLaScene';
@@ -26,9 +33,18 @@ import { pointDeCase, tileKey } from './path';
 import { estAbsent } from './terrain';
 import { casesTenues, corpsEnPlace, findFreeTile } from './combatGeometry';
 import { placeCombatant, placerLeCouple } from './spawn';
+import type { BattleState } from '../etat';
 import type { CarteDeCases } from '../translationDeLaScene';
 import { bus, EVT } from '../bus';
-import type { Combatant, ContexteDeTest, ShipPoste, FireArc, Weapon } from '../../engine/types';
+import type { LaissezPasser } from '../../engine/actesReconnus';
+import type {
+  Combatant,
+  ItemInstance,
+  ShipPoste,
+  FireArc,
+  Weapon,
+  ContexteDeTest,
+} from '../../engine/types';
 import { corpsEntraines } from './combatants';
 
 
@@ -386,6 +402,7 @@ export function serveChef(chef: Combatant, poste: ShipPoste, cat: Catalogue = ca
 export function leaveChef(actor: Combatant, poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
   const wasChef = poste.crewIds?.[0] === actor.id;
   delete actor.mannedPoste;
+  perdreLElanDePoste(actor, cat);
   poste.crewIds = (poste.crewIds ?? []).filter((id) => id !== actor.id);
   const piece = actor.weapons?.find((w) => w.uid === poste.item.uid);
   if (piece) lacherLArme(actor, piece, cat);
@@ -398,16 +415,20 @@ export function leaveChef(actor: Combatant, poste: ShipPoste, combatants: Combat
   }
 }
 
-/** Un combattant REJOINT l'équipage d'une pièce (runtime « Servir cette pièce »). Pièce NON servie → il en
+/** `actor` se joint en renfort à l'équipage de `poste`, sans arme en main. AA 10 l.232 */
+export function renforcerLaPiece(actor: Combatant, poste: ShipPoste): void {
+  poste.crewIds = [...(poste.crewIds ?? []).filter((id) => id !== actor.id), actor.id];
+  actor.mannedPoste = poste;
+}
+
+/** Un combattant, admis (`passe`), REJOINT l'équipage d'une pièce (runtime « Servir cette pièce »). Pièce NON servie → il en
  *  devient le CHEF (`crewIds[0]`), seul à TIRER : lien + arme dérivée via `serveChef`. Pièce DÉJÀ servie (chef
  *  vivant) → il REJOINT en SUPPORT (Arme d'équipe, AA 10 l.232) — appendu en queue de `crewIds`, occupe la pièce
  *  (`mannedPoste` posé, compte dans l'Indice pour compenser le sous-effectif) mais NE tire PAS (aucune arme).
  *  KIND-AGNOSTIQUE. Mute en place. */
-export function serveAtPoste(actor: Combatant, poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
-  if (isPosteManned(poste, combatants)) {
-    poste.crewIds = [...(poste.crewIds ?? []).filter((id) => id !== actor.id), actor.id];
-    actor.mannedPoste = poste;
-  } else {
+export function serveAtPoste(_passe: LaissezPasser, actor: Combatant, poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
+  if (isPosteManned(poste, combatants)) renforcerLaPiece(actor, poste);
+  else {
     poste.crewIds = [actor.id, ...(poste.crewIds ?? []).filter((id) => id !== actor.id)];
     serveChef(actor, poste, cat);
   }
@@ -421,6 +442,17 @@ export function isPosteManned(poste: ShipPoste, combatants: Combatant[]): boolea
   if (!chefId) return false;
   const chef = combatants.find((c) => c.id === chefId);
   return !!chef && !isOutOfAction(chef) && chef.mannedPoste?.item.uid === poste.item.uid;
+}
+
+/** `c` est-il une pièce inerte que cache à ses ennemis une Qualité `invisibleJusquAuTir`, tant qu'elle n'a pas tiré ?
+ *  DPG 34 l.425 */
+export const pieceInvisible = (c: Combatant, cat: Catalogue): boolean =>
+  !!c.inert && !c.aTire && !!c.postes?.some((p) => resolveQualities(p.item, cat).some((q) => q.data?.passive?.some((op) => op.op === 'invisibleJusquAuTir')));
+
+/** La pièce inerte qui porte le poste `uid` a tiré : elle paraît pour la rencontre (`pieceInvisible`). DPG 34 l.425 */
+export function revelerLaPiece(uid: string, combatants: Combatant[]): void {
+  const piece = posteDeLaBataille(uid, combatants)?.porteur;
+  if (piece?.inert) piece.aTire = true;
 }
 
 /** Le poste d'uid `uid` et le Combattant qui le porte (coque ou emplacement), parmi `combatants` : l'uid d'une pièce
@@ -444,6 +476,17 @@ export function crewPosteOf(id: string, combatants: Combatant[]): { hull: Combat
     for (const poste of hull.postes ?? []) if ((poste.crewIds ?? []).includes(id)) return { hull, poste };
   }
   return undefined;
+}
+
+/** La coque que sert `id`, combattant sans tour propre : son Action est son engagement du Round (`crewActed`), et son tour
+ *  celui de la coque. MDG 14 l.37, l.53 */
+export const coqueDuSansTour = (battle: Pick<BattleState, 'order' | 'combatants'>, id: string): Combatant | undefined =>
+  (battle.order.includes(id) ? undefined : crewPosteOf(id, battle.combatants)?.hull);
+
+/** Les objets dont `c` peut se servir à son Tour : les siens, puis la pièce qu'il sert (`crewPosteOf`). DPG 34 l.431 */
+export function objetsUtilisables(c: Combatant, combatants: Combatant[]): ItemInstance[] {
+  const piece = crewPosteOf(c.id, combatants)?.poste.item;
+  return [...(c.items ?? []), ...(piece ? [piece] : [])];
 }
 
 /** L'arme que recharge `porteur` : `arme` fusionnée avec la munition que la recharge charge (`selectedAmmo`), la pièce

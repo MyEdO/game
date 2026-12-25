@@ -174,7 +174,7 @@ function conclure(get: Get, set: Set, naissance: DeDeNaissance, faces: ReadonlyM
   if ('bete' in naissance) {
     set((s) => ({ possessions: s.possessions.map((p) => (p.uid === naissance.bete && p.nature === 'bete' ? { ...p, faces: Object.fromEntries(faces) } : p)) }));
   } else if (aUneSuite(naissance)) {
-    if (naissance.suite) confierALaSequenceDeLaFenetre(get().pendingCascade, [{ ...naissance.suite, faces: Object.fromEntries(faces) }, ...reste]);
+    if (naissance.suite) confierALaSequenceDeLaFenetre(get(), [{ ...naissance.suite, faces: Object.fromEntries(faces) }, ...reste]);
   } else if (posee) {
     const { scene } = get();
     const ent = scene?.id === naissance.sceneId ? scene.entities.find((e) => e.id === naissance.entite) : undefined;

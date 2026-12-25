@@ -21,7 +21,22 @@ import { lireSave, refusDeSauvegarde, snapshotSave } from './persistance/save';
 import { compagnieParId, effectifDeLaCompagnie, membresDebout } from './compagnies';
 import { heros } from './herosDeRencontre.testkit';
 import { gardeDuLieu, refusDAffecter, type Affectation } from './garde';
-import { RESUMEES, SOLDAT, auLieu, faits, gardes, garnison, guet, noms, partie, sousLesFactionsDeTest, tenantEn, tour, veille } from '../bancDeLaGarde.testkit';
+import {
+  RESUMEES,
+  SOLDAT,
+  auLieu,
+  donnerLAssaut,
+  faits,
+  gardes,
+  garnison,
+  guet,
+  noms,
+  partie,
+  sousLesFactionsDeTest,
+  tenantEn,
+  tour,
+  veille,
+} from '../bancDeLaGarde.testkit';
 import { A, B, CONQUERANTS, D, E, LIEUX, REGLAGE, RECRUTEURS, jeu, jouerLesOps, ordonnerAuSiege, poser, poserSous } from './tourDeCampagne.testkit';
 
 sousLesFactionsDeTest();
@@ -83,7 +98,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
         precedent?.(jet, resultat, origine);
       });
       try {
-        tour(o, poserSous(o, 'Ligue', noms(12, 'l'), D, LIGUE, undefined));
+        (enceintes.length ? donnerLAssaut : tour)(o, poserSous(o, 'Ligue', noms(12, 'l'), D, LIGUE, undefined));
         expect(gardes(o), 'la garde est rentrée').toEqual([]);
         expect(faits(o, 'issue')).toHaveLength(1);
         const lue = lireSave(JSON.stringify(snapshotSave(o.partie.etat(), '2026-12-23T00:00:00.000Z')), null);

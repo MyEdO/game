@@ -7,7 +7,6 @@ import {
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
 import { rangeesDesSites } from '../../../src/data/schemas/catalogue/sites';
 import type { GameOp } from '../../../src/engine/ops';
-import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { jeuBranche } from '../../../src/noyau/branchement';
 import { runFlow } from '../../../src/noyau/combatEffects';
 import { garanti } from '../../../src/lib/garanti';
@@ -32,6 +31,7 @@ import { REGLAGE_DU_TOUR } from '../contenu';
 import { COMPOSITION, type Bande } from '../livre';
 import { brouillonLeve, JEU, leverLaBande, leverLeMembre } from '../partie';
 import { ouvrirLaCampagne, recharger, sauver } from './bandes.testkit';
+import { draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const CATALOGUE = composerLeJeu(COMPOSITION);
@@ -46,7 +46,7 @@ const rouvrir = (save: SaveGame, jeu: typeof JEU = JEU): PartieDeLHote => {
   return tenue({ ...rouvrirLaSauvegarde(lue, jeu, () => {}), lignes: 0, jour: null });
 };
 const auRepos = (o: PartieDeLHote) => {
-  draineCascade(o.partie.etat);
+  draineLeTour(o);
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
 };
 /** Fonde la bande de `o` : son chef, les recrues de son campement, quatre engagées que leur Conscience professionnelle garde. */
@@ -117,7 +117,7 @@ describe('une bande de Malepierre chez son joueur', () => {
     expect(gesteDeResoudreLeTour(etat(o)).refus).toEqual({ motif: 'ordresAttendus', sieges: ['Anna'] });
     expect(o.partie.rendreLaBande(sauver(chez, QUAND)).refus).toBeUndefined();
     expect([siegesEnAttente(etat(o)), gesteDeResoudreLeTour(etat(o)).refus]).toEqual([[], null]);
-    auSiege(o, 'resoudreLeTour');
+    resoudreAuSiege(o);
     auRepos(o);
     expect(compagnieParId(etat(o), bande)!.position?.lieu).not.toBe(avant.compagnies.find((c) => c.id === bande)!.position!.lieu);
   }, 120_000);
@@ -412,7 +412,7 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
       const ordre = !enChemin ? { verbe: 'tenir' } : c.id === rivale ? marcher(ici) : c.id === s.compagnieDuGroupe ? marcher(la) : { verbe: 'tenir' };
       etat(o).ordonner(c.id, ordre as OrdreDeCampagne);
     }
-    auSiege(o, 'resoudreLeTour');
+    resoudreAuSiege(o);
     auRepos(o);
     return { o, jeu, rivale, groupe: s.compagnieDuGroupe };
   };

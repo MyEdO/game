@@ -176,19 +176,6 @@
     "bloque": "Maladie (Pourriture de Nurgle) du Tableau des effets de l'Allure démoniaque (EDOC 13 l.239) posée sans Type : la Pourriture de Nurgle (LRCC 65 l.55-84) n'entre pas dans `maladies.json`, dont le schéma n'exprime ni une Difficulté de Contraction par source d'infection (`contractDifficulty` unique), ni une Durée « jusqu'à la mort » (`duration` en dés), ni des symptômes acquis par paliers à un Test de Résistance hebdomadaire (`dailyTest` quotidien, symptômes fixes)"
   },
   {
-    "id": "4e/activites#semer-la-dissension-citadins-ruraux",
-    "type": "raw.manifest",
-    "label": "Semer la Dissension (Citadins, Ruraux)",
-    "bloque": "Mobiliser la foule pendant la prochaine aventure (LDB 23 l.244, l.246, l.248) : capacité non modélisée, #7084"
-  },
-  {
-    "id": "4e/activites#activites-de-guerrier-aa-annexe-ii",
-    "type": "raw.manifest",
-    "label": "Activités de Guerrier — AA Annexe II",
-    "ticket": "#7696",
-    "bloque": "Tir parfait de Fanmaris (AA 12 l.9), Défense de Leitdorf (AA 12 l.28-30) et Méthode Alcatani (AA 12 l.41-43) : leur bénéfice « pour la prochaine aventure » n'est pas appliqué — aucune manœuvre de combat déclarée une fois par aventure (Tir parfait, attaque opposée de Leitdorf) ni octroi temporaire de rangs de Coude-à-coude à d'autres Personnages ; l'Activité se joue et se consomme sans effet"
-  },
-  {
     "id": "4e/combat#autres-options",
     "type": "raw.manifest",
     "label": "Autres options",
@@ -363,6 +350,33 @@
     "type": "raw.manifest",
     "label": "Qui fait la loi (Who Makes the Law)",
     "bloque": "topic documentaire (les autorités qui font ou pèsent sur la loi, sans Test ni valeur), aucune règle à implémenter"
+  },
+  {
+    "id": "4e/runes-naines#maitres-des-runes-propriete-des-objets-et-runes-temporaires",
+    "type": "raw.manifest",
+    "label": "Maîtres des runes, propriété des objets et runes temporaires",
+    "bloque": "topic documentaire (cadre de la guilde ; les runes temporaires y sont nommées sans règle, DPG 32 l.35), aucune règle à implémenter"
+  },
+  {
+    "id": "4e/runes-naines#talismans-runiques-runic-talismans",
+    "type": "raw.manifest",
+    "label": "Talismans runiques (Runic Talismans)",
+    "ticket": "#6222",
+    "bloque": "En partie : `rune-de-verite` ne révèle que la marchandise altérée et la fausse monnaie, aucune mécanique ne portant l’illusion, le double magique ni le procédé d’un faux."
+  },
+  {
+    "id": "4e/runes-naines#runes-de-protection-protection-runes",
+    "type": "raw.manifest",
+    "label": "Runes de protection (Protection Runes)",
+    "ticket": "#6207",
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-decouverte` (rien ne déclare le métal ni la gemme qu’elle cherche : `matiere` ne vaut que `metal` dans `trappings.json`, sur des armes ; `cargoes.json` n’a que `metal` et `metaux` ; un gisement ou une veine de `lieux-services.json` ne nomme pas ce qu’il donne). En partie : `rune-de-verrouillage` s’arrête à deux runes, aucune serrure n’ayant de clé à refuser ; le message de trois `rune-d-alarme` n’atteint que le graveur, non son plus proche descendant, faute de parenté suivie."
+  },
+  {
+    "id": "4e/runes-naines#runes-nommees-par-les-livres-vf",
+    "type": "raw.manifest",
+    "label": "Runes nommées par les livres VF",
+    "ticket": "#6255",
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-distance` (aucune parole ne passe entre des compagnies séparées). La Rune de Lumière n’est pas au catalogue : ses seuls porteurs sont les cristaux qui éclairent un lieu (ADE I 05 l.349, ACE 08 l.30)."
   },
   {
     "id": "4e/elfes#sanctuaires-et-pretres-elfes",

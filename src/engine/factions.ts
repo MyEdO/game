@@ -8,6 +8,7 @@ import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Attitude, Tenant, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { TenantDesigne } from '../data/schemas/grammaire/mecanique';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { EffetsDuPays } from '../data/schemas/grammaire/palierDeJauge';
 import type { StatusTier } from './money';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -78,6 +79,8 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly mecenes: Readonly<Partial<Record<IdDeLieu, MeceneDuLieu>>>;
   readonly blocus: Readonly<Partial<Record<IdDeLieu, true>>>;
   readonly jungle: Readonly<Partial<Record<IdDeLieu, number>>>;
+  /** Ce que la guerre a fait de chaque lieu (`paysDuLieu`). MyEdO/game#7713 */
+  readonly pays: (lieu: IdDeLieu) => EffetsDuPays;
   readonly enInterlude: boolean;
   /** Les ids des rangées d'Événement que les héros ont tirées cet interlude. LSS 41 l.9 */
   readonly rangeesTirees: readonly string[];

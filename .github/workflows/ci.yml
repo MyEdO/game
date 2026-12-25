@@ -43,6 +43,12 @@ concurrency:
   group: ci-${{ toJSON(github.event.merge_group.head_commit.message || github.ref) }}
   cancel-in-progress: true
 
+# Un `git fetch` qui reçoit moins de 1 000 octets par seconde pendant deux minutes se coupe, et `actions/checkout` le
+# relance (trois essais) : figé, il gardait la machine jusqu'au plafond du job sans jouer un test (#5041).
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 120
+
 # UN JOB VÉRIFIANT = UN GROUPE de gates qui tourne en PARALLÈLE des autres (#2178) ; le rejeu local
 # `npm run gates` en DÉRIVE ses lanes (`lanesDeCi`, scripts/gates/toutes.mjs) : un job par lane, sauf
 # ceux que `LANE_LOCALE_DE_JOB` (scripts/gates/gatesDeCi.mjs) rattache à la lane d'un autre, et la

@@ -17,13 +17,14 @@ import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { emptyScene } from './monde/scene';
 import { critiquesDeNavireDe, jetDe } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Naufrageuse du Trident de Triton par la chaîne d'attaque réelle (`applyAttackResult`) : MDG 16 l.327 ;
+ * Naufrageuse du Trident de Triton par la chaîne d'attaque réelle (`applyAttackResult`) : MDG 16 l.329 ;
  * arbitrage du 2026-11-15, #4202 ; MDG 13 l.584.
  */
 const triton = (): Combatant => {
@@ -69,7 +70,7 @@ const frapper = (cible: Combatant, roll: number, localisation: number, autres: C
   poser([t, cible, temoin(), ...autres]);
   seedBattleRng(SEED);
   const w = trident(t);
-  applyAttackResult(banc.getState, banc.setState, t, cible, w, toucheAuJetPose(t, cible, w, jet(roll), 2, { deFace: false }));
+  applyAttackResult(banc.getState, banc.setState, t, cible, w, toucheAuJetPose(t, cible, w, jet(roll), 2, { deFace: false }), { suite: { passe: PASSE } });
   jouerLaFile(banc.getState, { localisation, critique: 1 });
   return banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
 };
@@ -77,7 +78,7 @@ const frapper = (cible: Combatant, roll: number, localisation: number, autres: C
 const testsDEndurance = (): string[] => banc.getState().battle!.log.flatMap(({ entree: e }) =>
   (jetDe({ characteristic: 'endurance' }).asymmetricMatch(e) && e.sorte === 'jet' && 'teste' in e.camp.sujet ? [e.camp.sujet.difficulte] : []));
 
-describe('Naufrageuse (MDG 16 l.327) — coque ennemie, jets résolus', () => {
+describe('Naufrageuse (MDG 16 l.329) — coque ennemie, jets résolus', () => {
   it('touche avec Dégâts : un Test Complexe, échec → Voie d’eau 1', () => {
     const nav = frapper(cogue(), 43, COQUE);
     expect(testsDEndurance()).toEqual(['complexe']);
@@ -134,7 +135,7 @@ describe('Condition `navire` (#4202)', () => {
   });
 });
 
-describe('Encombrement du trident (MDG 16 l.325 ; LDB 61 l.35-40 ; #7836)', () => {
+describe('Encombrement du trident (MDG 16 l.327 ; LDB 61 l.35-40 ; #7836)', () => {
   it('Triton se déplace de son Mouvement imprimé ; un autre qui le ramasse ne bouge plus, un autre objet aussi lourd arrête Triton', () => {
     const t = triton();
     const arme = t.items!.find((i) => i.trappingId === 'trident-de-triton')!;

@@ -26,7 +26,6 @@ import { ajusterLaScene, place, type Rect } from '../kit/ecran';
 import { monterLeGabarit } from '../kit/gabarits';
 import { chromeDuCombat, tourDeCombat } from '../kit/tour';
 import { defilerAuPied } from '../kit/listes';
-import { installerLesListesAChoisir } from '../kit/saisies';
 import { poserLesInsecables } from '../kit/survols';
 import { combatAutomatique } from './cadence';
 import { idDuRang, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
@@ -659,7 +658,6 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
   scene = ecran;
   zones = new Map();
   brancherLesClics(ecran, vie);
-  installerLesListesAChoisir();
   ecran.hidden = false;
   const vivante = 'partie' in source;
   ecran.innerHTML = `<div class="combat-ecran">

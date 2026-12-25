@@ -73,7 +73,7 @@ export function chaosDomainOf(c: Combatant, cat: Catalogue = catalogueDuProcessu
 }
 
 /** Le sort relève-t-il de la Magie du Chaos : par sa famille, ou par son lanceur (`chaosDomainOf`). EDOC 13 l.264-266 */
-export function estMagieDuChaos(spell: { family?: CastingKind }, caster: Combatant | undefined, cat: Catalogue): boolean {
+export function estMagieDuChaos(spell: { family?: string }, caster: Combatant | undefined, cat: Catalogue): boolean {
   return spell.family === 'chaos' || (caster !== undefined && chaosDomainOf(caster, cat) !== undefined);
 }
 
@@ -413,6 +413,9 @@ export function couvreLeDesengagement(c: Combatant, cat: Catalogue = catalogueDu
   return featuresOf(c, cat).some(({ def }) => def.couvreLeDesengagement);
 }
 
+/** Combien d'Avantages `c` garde de ceux qu'un ennemi lui fait perdre au contact du rang, un par niveau. LDB 10 l.279 */
+export const avantagesGardes = (c: Combatant, cat: Catalogue): number => levelSum(c, (d) => !!d.gardeLAvantagePerdu, cat);
+
 /** `c` transmet-il le Momentum au rang, et le reçoit-il. CRB 021 l.228 */
 export function transmetLElanAuRang(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.transmetLElanAuRang);
@@ -594,9 +597,9 @@ export function hasBargainBonus(c: Combatant, cat: Catalogue = catalogueDuProces
   return featuresOf(c, cat).some(({ def }) => def.bargainBonus);
 }
 
-/** Orateur : ce que multiplie du nombre de ses auditeurs qui parle en public. LDB 10 l.866-884 */
-export const multiplicateurDAuditoire = (c: Combatant, cat: Catalogue): number =>
-  Math.max(1, ...featuresOf(c, cat).flatMap(({ def, ctx }) => (def.auditoire ? [def.auditoire[ctx.level - 1] ?? Infinity] : [])));
+/** Ce que multiplie `c` du nombre de personnes qu'il influence par la Compétence `par`. LDB 10 l.419-440, l.866-884 */
+export const multiplicateurDAuditoire = (c: Combatant, par: string, cat: Catalogue): number =>
+  Math.max(1, ...featuresOf(c, cat).flatMap(({ def: { auditoire }, ctx }) => (auditoire?.par.id === par ? [auditoire.fois[ctx.level - 1] ?? Infinity] : [])));
 
 /** Suborneur : la part d'un pot-de-vin que paie `c`, en pour cent. LDB 11 l.63 */
 export const partDuPotDeVin = (c: Combatant, cat: Catalogue): number =>

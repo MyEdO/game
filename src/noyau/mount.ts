@@ -50,7 +50,7 @@ import {
   nApprochePas,
 } from './monde/path';
 import type { BattleState, Jeu } from './etat';
-import { corpsDuCouple, inBattleId, possessionEnJeu } from './monde/combatants';
+import { corpsDuCouple, inBattleId, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../engine/grid';
 import { distanceDeCourse, METRES_PAR_POINT } from '../engine/movement';
 import { hasCapability, itemCapability } from '../engine/capabilities';
@@ -81,6 +81,12 @@ export const actionDeLaMonturePrise = (monture: Combatant): boolean => !!monture
 /** L'Action de ce Round de `monture` est prise. AA 09 l.27 */
 export function prendreLActionDeLaMonture(monture: Combatant): void {
   monture.freeAttacksThisRound = { ...monture.freeAttacksThisRound, [DIRIGER]: (monture.freeAttacksThisRound?.[DIRIGER] ?? 0) + 1 };
+}
+
+/** Celui dont le geste de `c` est l'acte : le cavalier qui a dirigé l'Action de sa monture à son Tour, sinon `c`. AA 09 l.27-30 ; LDB 40 l.25-31 */
+export function auteurDeLActe(battle: BattleState | null, c: Combatant, cat: Catalogue): Combatant {
+  const cavalier = isControlledMount(c, cat) && actionDeLaMonturePrise(c) ? inBattleId(battle, c.riderId) : undefined;
+  return cavalier && tientLeTour(battle, cavalier.id) ? cavalier : c;
 }
 
 /** `cavalier` dirige-t-il `monture` sans Test ni Action : le Talent (`dirigeSansAction`), et la Compétence Chevaucher de cette
@@ -412,7 +418,7 @@ export function echelleDeMarche(battle: BattleState, c: Combatant, echelle: Eche
 
 /** Les mètres que couvre la Fuite de `c`, son Mouvement augmenté de `fleeMovementBonus` : le Mouvement du tour quand il se
  *  court (`allure`, fiche `mouvement`), sinon la Course de la table et ses Traits (`runMultiplier`), Rampant n'interdisant
- *  que l'Action de Course (MSRC 15 l.171). LDB 15 l.68 ; CRB 035 l.55 */
+ *  que l'Action de Course (MSRC 15 l.182). LDB 15 l.68 ; CRB 035 l.55 */
 export function metresDeFuite(battle: BattleState, c: Combatant, cat: Catalogue): number {
   const geom = mountOf(battle, c) ?? c;
   const m = mouvementDeMarche(battle, c, cat) + fleeMovementBonus(c, cat);

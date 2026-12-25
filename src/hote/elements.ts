@@ -6,6 +6,8 @@
  */
 import type { IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { IdDeMotif } from '../data/schemas/motifs';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import { favorLevelSchema } from '../data/schemas/grammaire/valeurs';
 import {
   humanizeRefus, type RaisonDuRefus,
   CADRE_DES_MOTIFS,
@@ -368,9 +370,9 @@ export interface Choix {
   lieu?: ChampDuKit<LieuDuGeste>;
 }
 
-/** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, si elle est la valeur courante, pourquoi elle
- *  est refusée. */
-export interface Valeur { libelle: string; valeur: unknown; presse: boolean; refus: string | null; detail?: string }
+/** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, ce que son libellé tait (`detail`), si elle
+ *  est la valeur courante, pourquoi elle est refusée. */
+export interface Valeur { libelle: string; detail?: string; valeur: unknown; presse: boolean; refus: string | null }
 
 /** Une saisie d'un formulaire : sa position parmi les arguments du verbe (`nom`), et son contrôle. `fixe` : posée par
  *  la fenêtre, jamais saisie ; `saisieChoix` : `attente`, ce qui ferme le formulaire tant qu'aucune de ses valeurs
@@ -610,9 +612,9 @@ export const puce = (id: string, libelle: string, valeur: string | null, detail:
 /** La bourse `libelle` qui contient `montant`, épelé au survol (`spellMoney`). LDB 57 l.25-33 */
 export const puceDeBourse = (montant: Money, libelle = t('ecran.bourse')): Puce => ({ ...puce('bourse', libelle, formatMoney(montant)), apercu: { nom: libelle, faits: spellMoney(montant) } });
 
-/** Un nom dit avec ce qu'il coûte (`null` : rien), en PX ou en prix. */
+/** Un nom dit avec ce qu'il coûte (`null` : rien), en PX, en prix ou en Faveur due. */
 export const avecCout = (nom: string, cout: CoutDeLaValeur | null): string =>
-  (cout === null ? nom : t('ecran.aCout', { nom, prix: 'px' in cout ? t('ecran.px', { px: cout.px }) : formatMoney(cout.prix) }));
+  (cout === null ? nom : t('ecran.aCout', { nom, prix: 'px' in cout ? t('ecran.px', { px: cout.px }) : 'faveur' in cout ? t('ecran.faveurDue', { faveur: libelleDeValeur(favorLevelSchema, cout.faveur) }) : formatMoney(cout.prix) }));
 
 /** Une jauge de `courant` sur `max`, dite `texte` (« courant / max » à défaut). */
 export const jauge = (id: string, libelle: string, [courant, max]: readonly [number, number], texte = t('ecran.jauge', { courant, max })): Jauge =>
@@ -676,7 +678,7 @@ function saisie(id: string, a: ArgumentDuGeste): Saisie {
   switch (a.saisie) {
     case 'fixe': return { ...base, type: 'fixe', valeur: a.valeur };
     case 'choix':
-    case 'selection': return { ...dite, type: 'saisieChoix', attente: attenteDuChoix(dite.libelle), valeurs: (a.valeurs ?? []).map((v) => ({ libelle: v.libelle, valeur: v.valeur, presse: estPressee(a, v.valeur), refus: v.refus })) };
+    case 'selection': return { ...dite, type: 'saisieChoix', attente: attenteDuChoix(dite.libelle), valeurs: (a.valeurs ?? []).map((v) => ({ libelle: v.libelle, ...(v.detail ? { detail: v.detail } : {}), valeur: v.valeur, presse: estPressee(a, v.valeur), refus: v.refus })) };
     case 'nombre': {
       const bornes = a.bornes ? { min: a.bornes.min, max: a.bornes.max, pas: a.bornes.pas ?? 1 } : SANS_BORNE;
       return { ...dite, type: 'saisieNombre', valeur: typeof a.valeur === 'number' ? a.valeur : Math.min(Math.max(0, bornes.min), bornes.max), ...bornes };

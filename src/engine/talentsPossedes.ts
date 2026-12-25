@@ -9,7 +9,7 @@ import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
 import { talentsDesObjetsPortes, type PassifsDObjet } from './passifsDObjet';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { sourceSuspended, effetsAgissants, parLancement } from './suspension';
+import { acquisSuspendus, sourceSuspended, effetsAgissants, parLancement } from './suspension';
 import type { SujetDuJet, TestVise } from '../data/schemas/grammaire/mecanique';
 import type { Condition } from './flowCore';
 import type { MenaceId } from './menace';
@@ -31,7 +31,7 @@ import type {
 export type SujetDeLaLigneTests = SujetDuJet & { contexte?: ContexteDeTest; menace?: MenaceId };
 
 /** Le Maxi numérique ou par spécialisation de chaque Talent qui en a un, par id ; un Maxi lu d'un Bonus ou d'un Domaine
- *  borne l'achat (`talentMaxReached`). CRB 021 l.5, l.13 */
+ *  borne l'achat (`refusDeLaPrise`). CRB 021 l.5, l.13 */
 const maxisDesTalents = memoParIdentite((cat: Catalogue): ReadonlyMap<string, number> =>
   new Map(collectionDuCatalogue('talents', cat).flatMap(({ id, max }): [string, number][] => {
     if (typeof max === 'number') return [[id, max]];
@@ -42,9 +42,9 @@ const maxisDesTalents = memoParIdentite((cat: Catalogue): ReadonlyMap<string, nu
 const niveauBorne = (t: Pick<TalentInstance, 'talentId' | 'times'>, cat: Catalogue): number =>
   Math.min(t.times, maxisDesTalents(cat).get(t.talentId) ?? Infinity);
 
-/** Un Talent octroyé ; `enPlus`, les niveaux gagnés, qu'il soit possédé ou non ; `lancement`, le lancer qui l'octroie.
- *  LDB 42 l.136 ; LSS 41 l.77 */
-type Octroi = RefDesignee & { enPlus?: number; lancement?: string };
+/** Un Talent octroyé ; `enPlus`, les niveaux gagnés, qu'il soit possédé ou non ; `sAjoute`, un niveau en plus de ceux qu'il a,
+ *  octroyé à qui n'en a aucun, chaque octroi compté ; `lancement`, le lancer qui l'octroie. LDB 42 l.136 ; LSS 41 l.77 ; DPG 34 l.45 */
+type Octroi = RefDesignee & { enPlus?: number; sAjoute?: true; lancement?: string };
 
 /** Ce que les Talents `talents`, au niveau borné (`niveauBorne`), ajoutent au profil de leur porteur : la somme de leurs
  *  `charMod` et celle de leurs `moveMod` passifs. LDB 10 l.18 ; EDO 11 l.15 */
@@ -94,7 +94,7 @@ function talentsSuspendusParUnPassif(c: Pick<PorteurDeTalents, 'diseases' | 'act
 
 /** Les Talents que des ops passives octroient par `grantTalent`. */
 const octroisDesOps = (ops: readonly OpPassive[]): Octroi[] => ops.flatMap((op) => (op.op === 'grantTalent'
-  ? [{ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}), ...(typeof op.enPlus === 'number' ? { enPlus: op.enPlus } : {}) }] : []));
+  ? [{ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}), ...(typeof op.enPlus === 'number' ? { enPlus: op.enPlus } : {}), ...('sAjoute' in op && op.sAjoute ? { sAjoute: true as const } : {}) }] : []));
 
 /** Les entrées du dataset `cle` dont le passif octroie un Talent, par catalogue : leurs octrois, par id. */
 const octroisDuDataset = (cle: 'traits' | 'talents') => memoParIdentite((cat: Catalogue): ReadonlyMap<string, readonly Octroi[]> =>
@@ -107,7 +107,7 @@ const octroisDesTraits = octroisDuDataset('traits');
 const octroisDesTalents = octroisDuDataset('talents');
 
 /** Talents possédés par l'op passive STRUCTURELLE `grantTalent` (≠ `grantCareerTalent`) d'un Trait porté, lu DIRECT sur
- *  `c.traits`, ou d'un objet porté ou tenu, par sa fiche ou ses Qualités (`talentsDesObjetsPortes`). MDG 07 l.250 ; ADE II 04 l.228 */
+ *  `c.traits`, ou d'un objet porté ou tenu, par sa fiche ou ses Qualités (`talentsDesObjetsPortes`). MDG 07 l.250 ; ADE II 04 l.228 ; DPG 34 l.45 */
 export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons' | 'loadouts'>, cat: Catalogue = catalogueDuProcessus(), desObjets = talentsDesObjetsPortes(c, cat)): Octroi[] {
   const desTraits = octroisDesTraits(cat);
   return [...(c.traits ?? []).flatMap((tr) => desTraits.get(tr.id) ?? []), ...desObjets.flatMap((p) => octroisDesOps(p.ops))];
@@ -142,12 +142,14 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): Octro
  *  suspension n'y touche pas, le Talent revient sans PX à l'échéance de l'effet. Dédoublonne par
  *  `(talentId, spec)` — un porteur qui possède AUSSI le talent en propre n'est compté qu'une fois
  *  (l'entrée structurelle prime sur l'octroi). Seul lieu où le Niveau se lit, borné (`niveauBorne`) ; le plus haut
- *  `enPlus` d'un Talent, sommé sur son lancer (`parLancement`), s'ajoute au Niveau borné, nul à qui n'a pas le Talent.
- *  LDB 40 l.19 ; LDB 46 l.119 ; LDB 47 l.17 */
+ *  `enPlus` d'un Talent, sommé sur son lancer (`parLancement`), s'ajoute au Niveau borné, nul à qui n'a pas le Talent, et chaque
+ *  octroi `sAjoute` au-delà du premier. LDB 40 l.19 ; LDB 46 l.119 ; LDB 47 l.17 ; DPG 34 l.45. Aucun quand les
+ *  acquis du porteur sont suspendus (`acquisSuspendus`). AA 12 l.30 */
 export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'spec'> = TalentInstance>(
   c: PorteurDeTalents<T>,
   cat: Catalogue = catalogueDuProcessus(),
 ): (T | TalentInstance)[] {
+  if (acquisSuspendus(c)) return [];
   const own = effetsAgissants(c).some((e) => e.formeEntiere) ? [] : c.talents ?? []; // VDM 11 l.459
   const desObjets = talentsDesObjetsPortes(c, cat);
   const parUnPassif = talentsSuspendusParUnPassif(c, desObjets, cat);
@@ -159,18 +161,19 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
     ...(c.passifsProjetes ?? []).flatMap(({ op }) => octroisDesOps([op])),
     ...own.filter((t) => desTalents.has(t.talentId) && !suspendu(t.talentId)).flatMap((t) => desTalents.get(t.talentId)!),
   ];
-  const plus = octrois.filter((o) => o.enPlus);
+  const plus = octrois.filter((o) => o.enPlus), simples = octrois.filter((o) => !o.enPlus), enSus: Octroi[] = [];
   const portes: (T | TalentInstance)[] = [...own];
-  for (const { id, spec, enPlus } of [...octrois.filter((o) => !o.enPlus), ...plus]) {
-    if (!portes.some((t) => t.talentId === id && memeSpecialisation(t.spec, spec))) portes.push({ talentId: id, spec, times: enPlus ? 0 : 1 });
+  for (const o of [...simples.filter(({ sAjoute }) => !sAjoute), ...simples.filter(({ sAjoute }) => sAjoute), ...plus]) {
+    if (!portes.some((t) => t.talentId === o.id && memeSpecialisation(t.spec, o.spec))) portes.push({ talentId: o.id, spec: o.spec, times: o.enPlus ? 0 : 1 });
+    else if (o.sAjoute) enSus.push(o);
   }
-  if (!plus.length && !parUnEffet && !parUnPassif.size) {
+  if (!plus.length && !enSus.length && !parUnEffet && !parUnPassif.size) {
     return portes.map((t) => ('times' in t && niveauBorne(t, cat) < t.times ? { ...t, times: niveauBorne(t, cat) } : t));
   }
   return portes.flatMap((t): (T | TalentInstance)[] => {
     if (suspendu(t.talentId)) return [];
-    const siens = plus.filter((o) => o.id === t.talentId && memeSpecialisation(t.spec, o.spec));
-    const n = Math.max(0, ...parLancement(siens).map((lancer) => lancer.reduce((s, o) => s + (o.enPlus ?? 0), 0)));
+    const siens = (o: Octroi): boolean => o.id === t.talentId && memeSpecialisation(t.spec, o.spec);
+    const n = Math.max(0, ...parLancement(plus.filter(siens)).map((lancer) => lancer.reduce((s, o) => s + (o.enPlus ?? 0), 0))) + enSus.filter(siens).length;
     if (!('times' in t)) return [n ? { ...t, times: 1 + n } : t];
     const times = niveauBorne(t, cat) + n;
     return [times === t.times ? t : { ...t, times }];

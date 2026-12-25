@@ -4,7 +4,13 @@
  */
 import { totalDuDe, type DiceSpec, type SourceDeDes } from './dice';
 import { deDeLaTableTiree, findTableEntry, findTableEntryIndex, type DeDeTable } from './tables';
-import { CharKey, CHAR_KEYS, Characteristics, Combatant, type HeroDetails, type ReferenceDeCouleur } from './types';
+import {
+  CharKey,
+  CHAR_KEYS,
+  Characteristics,
+  type HeroDetails,
+  type ReferenceDeCouleur,
+} from './types';
 import { Money, gainDeStatut, enPieces, type Status } from './money';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
@@ -32,7 +38,6 @@ import type { PlayerText } from '../i18n/playerText';
 import type { RaisonDuRefus } from './journal';
 import type { Coeur } from './modeleDeProgression';
 import type { GameOp } from './ops';
-import { bonus, caracDeProfil } from './characteristics';
 
 // Bonus de PX des choix aléatoires acceptés.
 export const XP_SPECIES_ACCEPTED = 20; // LDB 04 l.91
@@ -259,11 +264,4 @@ export function appliquerLesOpsDeNaissance(ops: readonly GameOp[], chars: Charac
     if (op.op === 'charMod' && caracs.includes(op.characteristic)) chars[op.characteristic] += op.mod;
     else if (op.op === 'grantTalent') addTalent(op.talent, k);
   });
-}
-
-/** Le nombre de Sorts de Magie mineure que le Talent de `hero` lui offre (`apprentissage.offerts`), son Bonus lu au profil
- *  (`caracDeProfil`) ; 0 sans ce Talent. LDB 10 l.714 ; CRB 021 l.466 */
-export function pettySpellQuotaFor(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  const offerts = (hero.talents ?? []).map((t) => entreeDe('talents', t.talentId, cat)?.combat).find((k) => k?.castingKind === 'mineure')?.apprentissage?.offerts ?? 0;
-  return typeof offerts === 'number' ? offerts : bonus(caracDeProfil(hero, offerts.bonusOf, cat));
 }

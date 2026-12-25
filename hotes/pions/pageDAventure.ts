@@ -7,12 +7,15 @@ import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { t } from '../../src/i18n';
 import { ajusterLaScene } from '../kit/ecran';
 import { brancherLesElements } from '../kit/elements';
+import { garderLeFocus } from '../kit/pose';
 import { gestesDAventure, type Catalogue, type Gestes } from './gestesDAventure';
 import { HAUTEURS_DE_VUE, type reglageDeTaille } from './ecranDAventure';
 import { combatOuvert, fermerLeCombat, mettreALEchelle, ouvrirLeCombat, type CombatDuProjet, type SourceFigee, type SourceVivante } from './ecranDeCombat';
 import { ajusterLeFond } from './fondDeGroupe';
 import { dessinsDeLaPage, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE, VIE_DE_LA_PAGE } from './page';
 import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, refermeLeMenu, repriseDuMenu, type OptionsTenues } from './pause';
+
+export { apresLaPeinture } from './page';
 
 type Combat = (SourceFigee | Omit<SourceVivante, 'dessins'>) & Pick<CombatDuProjet, 'stockage'>;
 export function combatDAventure(source: Combat): void {
@@ -129,7 +132,7 @@ export function monterLAventure<const C extends Catalogue>({ taille: preference,
   return rendre;
   function rendre() {
     const avant = panorama()?.scrollLeft;
-    jeu.innerHTML = renduDe(vue());
+    garderLeFocus(jeu, () => { jeu.innerHTML = renduDe(vue()); });
     const pano = panorama();
     if (pano) pano.scrollLeft = avant ?? centrer(pano);
     poserLaVue(jeu, taille.hauteurDeVue());

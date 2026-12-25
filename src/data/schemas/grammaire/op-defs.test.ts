@@ -18,9 +18,12 @@ import {
   estNomDOpDuMonde,
   estNomDOpDuNavire,
   messageRecurrenceHorloge,
-  SELF_REF,
   type GameOp,
 } from '../../../engine/ops';
+import {
+  SELF_REF,
+  opAvecLArgument,
+} from '../../../engine/flowCore';
 import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs';
 import type { Combatant } from '../../../engine/types';
 import { conditionIds } from '../../index';
@@ -249,11 +252,11 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     expect(JSON.stringify(res.error!.issues)).toMatch(/die/);
   });
 
-  /** `withArg` (`noyau/triggeredEffects`) écarte l'op dont l'instance n'a pas le paramètre (#3060) : un champ qui admet
-   *  `$arg` est requis ; un champ qui admet `$indice` peut être facultatif, parce que le chargement refuse l'instance d'une
+  /** `opAvecLArgument` écarte l'op dont l'instance n'a pas l'argument (#3060) : un champ qui admet `$arg` est requis, ou l'op
+   *  sans argument s'écarte ; un champ qui admet `$indice` peut être facultatif, parce que le chargement refuse l'instance d'une
    *  def à `$indice` sans Indice (bloc « Une instance d’une def à Indice »). Angle mort : un scénario de test écrit en TS
    *  (`src/scenes/test-scenarios/*.ts`) ne passe pas par ce chargement. MyEdO/game#6968 */
-  it('un champ d’op qui admet `$arg` est requis ; un champ qui admet `$indice` peut être facultatif', () => {
+  it('un champ d’op qui admet `$arg` est requis, ou l’op sans argument s’écarte ; un champ qui admet `$indice` peut être facultatif', () => {
     const porteurs: string[] = [];
     for (const [op, def] of Object.entries(OP_DEFS)) {
       const shape = (def as { shape?: Record<string, z.ZodType> }).shape ?? {};
@@ -267,7 +270,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
         const arg = admet(ARG_TEMPLATE);
         if (!arg && !admet(INDICE_TEMPLATE)) continue;
         porteurs.push(`${op}.${champ}`);
-        if (arg) expect(schema.safeParse(undefined).success, `${op}.${champ}`).toBe(false);
+        if (arg && schema.safeParse(undefined).success) expect(opAvecLArgument({ op, [champ]: { id: ARG_TEMPLATE } } as unknown as GameOp, {}), `${op}.${champ}`).toBeNull();
       }
     }
     expect(porteurs).toEqual(expect.arrayContaining(['exposeDisease.disease', 'topUpAdvantage.amount', 'condition.escapeStrength']));

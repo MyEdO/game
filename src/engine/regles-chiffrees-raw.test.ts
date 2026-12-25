@@ -29,6 +29,10 @@ const LIVRE: Required<TableDuCoeur> = {
     'demi-solde': { mod: -10, ref: 'ADE II 08 l.56' },
     'solde-impayee': { mod: -20, ref: 'ADE II 08 l.56' },
   },
+  'affamer-une-place': {
+    'vivres-epuises': { mod: -10, ref: 'ADE II 08 l.56' },
+    'garnison-affamee': { mod: -20, ref: 'ADE II 08 l.56' },
+  },
   'bras-de-fer-en-ville': {
     'plus-nombreux': { mod: 1, echelle: 'dr', ref: 'DSLF 060 l.51' },
     'deux-fois-plus-nombreux': { mod: 2, echelle: 'dr', ref: 'DSLF 060 l.51' },
@@ -310,6 +314,11 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
   'prisonniers-de-guerre': {
     enroler: { skill: 'commandement', difficulty: 'intermediaire', ref: 'LDB 09 l.124 ; LDB 12 l.166 (maison)' },
     refuser: { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 09 l.124 ; LDB 12 l.166 (maison)' },
+  },
+  'affamer-une-place': {
+    retenir: { skill: 'commandement', difficulty: 'intermediaire', ref: 'ADE II 08 l.56' },
+    sommer: { skill: 'intimidation', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166 (maison)' },
+    'tenir-bon': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166 (maison)' },
   },
   diplomatie: { negocier: { skill: 'charme', difficulty: 'intermediaire', ref: 'CRB 028 l.150-152 (maison)' } },
   'loyaute-des-chefs': {

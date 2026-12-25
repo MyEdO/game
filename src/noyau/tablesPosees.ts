@@ -84,11 +84,13 @@ import type * as shipwreck from './shipwreck';
 import type * as siegerEnVille from './siegerEnVille';
 import type * as chefs from './chefs';
 import type * as accords from './accords';
+import type * as siegesDuTour from './siegesDuTour';
 import type * as sortDesCaptifs from './sortDesCaptifs';
 import type * as tourDeCampagne from './tourDeCampagne';
 import type * as tavernFlow from './tavernFlow';
 import type * as trainDeVie from './trainDeVie';
 import type * as conscience from './conscience';
+import type * as defautsDeRune from './defautsDeRune';
 import type * as amenagements from './amenagements';
 import type * as surmenage from './surmenage';
 import type * as personnel from './personnel';
@@ -97,6 +99,7 @@ import type * as gainDesRevenus from './gainDesRevenus';
 import type * as rumeursDeCommerce from './rumeursDeCommerce';
 import type * as travailDesCompagnies from './travailDesCompagnies';
 import type * as deroute from './deroute';
+import type * as infraction from './infraction';
 import type * as integrite from './integrite';
 import type * as travelFlow from './travelFlow';
 import type * as journeeEnSelle from './journeeEnSelle';
@@ -117,6 +120,10 @@ export type LanceurGaranti = (get: Get, set: Set, caster: Combatant, target: Com
 
 /** Joue une op de l'occupant des objets de `porteur` qui portent la Qualité `qualite`, à la minute `now` ; rend ses lignes de journal. ADE II 04 l.179 */
 export type JoueurDeLOccupant = (get: Get, set: Set, porteur: Combatant, op: OpDeLOccupant, qualite: string, now: number) => EntreeDuJournal[];
+
+/** Joue la Colère des dieux qu'appelle un Test de Prière de `c` : son dé naturel `de` (`null` : aucun dé), et sa Maladresse ; rend ses
+ *  lignes de journal. LDB 40 l.36, l.46 */
+export type JoueurDeLaColere = (get: Get, set: Set, c: Combatant, test: { de: number | null; maladresse: boolean; peche?: number }) => EntreeDuJournal[];
 
 /** Un départage d'égalité déclaré, et la valeur qu'il compare pour un camp quand il en lit une : `departage` la
  *  compare, l'hôte la dit. */
@@ -184,17 +191,20 @@ export type GenreDEtape =
   | (typeof siegerEnVille.GENRES_D_ETAPE)[number]
   | (typeof chefs.GENRES_D_ETAPE)[number]
   | (typeof accords.GENRES_D_ETAPE)[number]
+  | (typeof siegesDuTour.GENRES_D_ETAPE)[number]
   | (typeof sortDesCaptifs.GENRES_D_ETAPE)[number]
   | (typeof tourDeCampagne.GENRES_D_ETAPE)[number]
   | (typeof tavernFlow.GENRES_D_ETAPE)[number]
   | (typeof trainDeVie.GENRES_D_ETAPE)[number]
   | (typeof conscience.GENRES_D_ETAPE)[number]
+  | (typeof defautsDeRune.GENRES_D_ETAPE)[number]
   | (typeof surmenage.GENRES_D_ETAPE)[number]
   | (typeof gages.GENRES_D_ETAPE)[number]
   | (typeof gainDesRevenus.GENRES_D_ETAPE)[number]
   | (typeof rumeursDeCommerce.GENRES_D_ETAPE)[number]
   | (typeof travailDesCompagnies.GENRES_D_ETAPE)[number]
   | (typeof deroute.GENRES_D_ETAPE)[number]
+  | (typeof infraction.GENRES_D_ETAPE)[number]
   | (typeof integrite.GENRES_D_ETAPE)[number]
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
   | (typeof journeeEnSelle.GENRES_D_ETAPE)[number]
@@ -288,6 +298,7 @@ export interface TablesDuJeu {
   readonly lancerLeSort: LanceurDeSort;
   readonly lancerLeSortGaranti: LanceurGaranti;
   readonly jouerLOccupant: JoueurDeLOccupant;
+  readonly jouerLaColereDuTest: JoueurDeLaColere;
   /** La projection hors rencontre d'une bête possédée (`laBeteHorsRencontre`, `monde/spawn`), lue par `betesHorsRencontre`. #4804 */
   readonly projeterLaBeteHorsRencontre: (p: Possession & { nature: 'bete' }, cat?: Catalogue, ecrite?: Combatant) => Combatant;
   /** Conséquence post-touche d'une manœuvre (LDB 85 l.213). */

@@ -11,6 +11,7 @@ import { poserLesSorts, sortDeTest } from '../sortDeTest.testkit';
 import type { CastResult } from '../../engine/magic';
 import type { Combatant } from '../../engine/types';
 import { drFixe } from '../../engine/tests.testkit';
+import { PASSE } from '../laissezPasser.testkit';
 
 /**
  * Un sort de fixture à la forme de Flétrissement (LRCC 23 l.299) : en échec au Test de Résistance Intermédiaire de la
@@ -60,7 +61,7 @@ const vivant = (id: string): Combatant => banc.getState().battle!.combatants.fin
 
 /** Lance le sort au DR d'Incantation `k` sur `cible` ; en cascade, lance et valide le Test de la cible. Rend son DR. */
 function jouer(lanceur: Combatant, cible: Combatant, k: number): number | undefined {
-  applyCast(banc.getState, banc.setState, lanceur, [cible], entreeDe('spells', FLETRISSEMENT.id, banc.getState().catalogue)!, lancer(k), false);
+  applyCast(banc.getState, banc.setState, PASSE, lanceur, [cible], entreeDe('spells', FLETRISSEMENT.id, banc.getState().catalogue)!, lancer(k), false);
   const etape = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'testDeclenche' && s.actorId === cible.id);
   if (!etape) return undefined;
   banc.getState().jetLancer('cascade', etape.id);

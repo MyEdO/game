@@ -16,12 +16,11 @@ import { carriereOuverteA, careersForSpecies } from '../data/schemas/catalogue/c
 import { ligneDuHeros, niveauVise, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { catalogueDu } from '../engine/catalogueDu';
 import {
-  interditALEspece,
-  talentMaxReached,
-  arcaneDomainGate,
   refusDeLaPrise,
+  arcaneDomainGate,
   parseRefKey,
   refKey,
+  talentMaxReached,
 } from '../engine/careerSlots';
 import {
   eligibleTalent,
@@ -72,12 +71,11 @@ function refusDeCompetenceHorsCarriere(hero: Combatant, competence: RefDesignee,
   return fermee ? { motif: 'advancedSkillOutOfCareer', qui: nomDe(hero), competence } : null;
 }
 
-/** Refus d'acquérir le Talent (id, spec) propre au Talent : interdit à l'espèce (`interditALEspece`), prise fermée (`refusDeLaPrise`, LDB 10 ; CRB 021 l.394), puis Domaine
+/** Refus d'acquérir le Talent (id, spec) propre au Talent : prise fermée (`refusDeLaPrise`), puis Domaine
  *  arcanique refusé (`arcaneDomainGate`, LDB 46 l.177), après l'accès réservé du Talent (`when`), dont chaque Condition manquante est nommée (HEPG 35 l.37). Verdict UNIQUE d'`acheterLeTalent` et de la vue
  *  d'avancement ; le combat et les PX se refusent à part (`refusDepensePx`). */
 export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const quoi = { talent: { id: talentId, spec } };
-  if (interditALEspece(hero, 'talent', quoi.talent, cat)) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: 'interditALEspece' } };
   const prise = refusDeLaPrise(hero, { id: talentId, spec }, cat);
   if (prise) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: prise };
   const { when, refus, grantsArcaneDomain } = entreeDe('talents', talentId, cat) ?? {};
@@ -149,7 +147,7 @@ const MOTIF_DU_VERDICT = { dejaConnu: 'sortDejaConnu', nonEligible: 'sortInappre
 /** Refus d'apprendre le sort de clé `cle` (`cleDuSortAApprendre`) : sort introuvable, déjà connu, inapprenable ou ignoré du
  *  `maitre`, nombre de sorts tenus de lui atteint (`plafondDesSorts`, un sort retenu sous plusieurs Domaines compté une
  *  fois), PX (remise `opts` comprise,
- *  `prixDuSort`), puis Maxi du Talent de Magie du Chaos qui le paie (LDB 10 l.704-708) — ou `null`. Verdict UNIQUE
+ *  `prixDuSort`), puis Maxi du Talent qui se reprend à chaque sort (`vautUnePrise`) — ou `null`. Verdict UNIQUE
  *  d'`acheterLeSort` et de son offre (`gesteDAchatDuSort`) ; le combat se refuse à part (`refusDepensePx`). */
 export function refusDAchatDuSort(hero: Combatant, cle: string, opts: { discountXp?: number; maitre?: MaitreDesSorts } = {}, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const { sp, id, domaine } = sortDeLaCle(cle, cat);

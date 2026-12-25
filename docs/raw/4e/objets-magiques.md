@@ -1,4 +1,4 @@
-# Atlas RAW — Objets magiques, potions et runes
+# Atlas RAW — Objets magiques et potions
 
 > Référentiel **autosuffisant** des règles du cœur **4e** (RAW), consolidé sur les livres autorisés, à usage
 > d'agent (répondre + auditer le code sans rouvrir les livres). Chaque règle cite `LIVRE NN l.X-Y`
@@ -37,13 +37,6 @@
 - [Objets maudits — VDM 12](#objets-maudits--vdm-12)
 - [Objets magiques tirés d'un monstre — ZI 13](#objets-magiques-tirés-dun-monstre--zi-13)
 - [Armes et munitions tirées d'un monstre — ZI 13](#armes-et-munitions-tirées-dun-monstre--zi-13)
-- [Forger une rune — DPG 21, DPG 32, DPG 33, DPG 26](#forger-une-rune--dpg-21-dpg-32-dpg-33-dpg-26)
-- [Runes d'arme — DPG 34](#runes-darme--dpg-34)
-- [Runes d'armure — DPG 34](#runes-darmure--dpg-34)
-- [Talismans runiques — DPG 34](#talismans-runiques--dpg-34)
-- [Runes de protection — DPG 34](#runes-de-protection--dpg-34)
-- [Runes d'ingénierie — DPG 34](#runes-dingénierie--dpg-34)
-- [Runes du Destin — DPG 34, DPG 26](#runes-du-destin--dpg-34-dpg-26)
 
 ---
 
@@ -296,7 +289,7 @@ Table : effectTables/histoires-d-arme-magique
 
 > « Si vous avez besoin de générer une arme magique aléatoirement, effectuez un lancer sur le tableau ci-contre pour déterminer le type d'arme. » — `ADE II 04 l.191`
 
-Tableau des armes magiques (`ADE II 04 l.193-203`). La page source a perdu ses plages au découpage : elles se lisent au tableau de la VO (`Archives of the Empire - Vol II/06 - A Touch of Magic- Magical Items and Artifice.md` l.204-212).
+Tableau des armes magiques (`ADE II 04 l.193-202`).
 
 | d100 | Résultat |
 |---|---|
@@ -337,9 +330,7 @@ Tableau de l'histoire des armes magiques (`ADE II 04 l.260-273`) :
 
 > « Certaines capacités magiques accordent des Atouts supplémentaires à l'arme. Ces Atouts ne sont pas cumulables. Par exemple, si une arme avec l'Atout Rapide obtient à nouveau cet Atout de manière différente, elle n'inflige pas de pénalité de –20 pour se défendre contre l'attaque. » — `ADE II 04 l.216`
 
-Tables et profils : `ADE II 04 l.193-203`, `ADE II 04 l.218-251`, `ADE II 04 l.260-273`.
-
-Le tableau des armes a perdu ses bandes 01–75 à la conversion de la VF (`ADE II 04 l.197-203`) ; elles viennent de la VO, `Source/Archives of the Empire - Vol II/06 - A Touch of Magic- Magical Items and Artifice.md`, lignes 207 à 212.
+Tables et profils : `ADE II 04 l.193-202`, `ADE II 04 l.218-251`, `ADE II 04 l.260-273`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquesarmes-magiques-ade-ii-04)
 
@@ -1183,7 +1174,7 @@ Tables et profils : `VDM 12 l.170-181`.
 | 97–98 | Lance sur l'Instabilité Modérée |
 | 99–00 | Lance deux fois |
 
-(VDM 12 l.220-272)
+(VDM 12 l.220-273)
 
 #### Boire une potion avariée › Instabilité Modérée
 
@@ -1235,7 +1226,7 @@ Tables et profils : `VDM 12 l.170-181`.
 | 95–98 | Lance deux fois |
 | 99–00 | Lance trois fois |
 
-(VDM 12 l.220-272)
+(VDM 12 l.220-273)
 
 #### Boire une potion avariée › Instabilité Majeure
 
@@ -1272,7 +1263,7 @@ Tables et profils : `VDM 12 l.170-181`.
 | 97–98 | Lance trois fois |
 | 99–00 | Mortel ! |
 
-(VDM 12 l.220-272)
+(VDM 12 l.220-273)
 
 #### Boire une potion avariée › Instabilité Extrême
 
@@ -1316,7 +1307,7 @@ Tables et profils : `VDM 12 l.170-181`.
 | 95–96 | Lance trois fois |
 | 97–00 | Mortel ! |
 
-(VDM 12 l.220-272)
+(VDM 12 l.220-273)
 
 #### Boire une potion avariée › Les effets, de A à E
 
@@ -1457,7 +1448,7 @@ Tables et profils : `VDM 12 l.170-181`.
 
 > « **Voracité :** La potion submerge le buveur d'un besoin irrésistible de manger. Avec un effet Mineur, il doit réussir un Test de **Calme Accessible (+20)** à chaque Round durant les prochains 1d10 Rounds. S'il échoue, il doit essayer de manger la matière organique la plus proche, qu'il s'agisse d'une assiette de nourriture, d'un ami, d'un ennemi ou de fumier. Avec un effet Modéré, le buveur doit réussir un Test de **Calme Intermédiaire (+0)**. » — `VDM 12 l.336`
 
-Tables et profils : `VDM 12 l.220-272`, `VDM 12 l.322-330`.
+Tables et profils : `VDM 12 l.220-273`, `VDM 12 l.322-330`.
 
 ---
 
@@ -1799,314 +1790,3 @@ Tables et profils : `ZI 13 l.888`, `ZI 13 l.890`, `ZI 13 l.899`, `ZI 13 l.901`, 
 Tables et profils : `ZI 13 l.769`, `ZI 13 l.779`, `ZI 13 l.792`, `ZI 13 l.804`, `ZI 13 l.812`, `ZI 13 l.827`, `ZI 13 l.835`, `ZI 13 l.843`, `ZI 13 l.849-859`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquesarmes-et-munitions-tirees-d-un-monstre-zi-13)
-
----
-
-## Forger une rune — DPG 21, DPG 32, DPG 33, DPG 26
-
-### Règle
-
-#### Forger une rune › Qui sait le faire
-
-- **Un nain** qui a la Compétence Artisanat des runes et le Talent *Magie des runes*. Chaque prise du Talent apprend une rune. (DPG 21 l.23, DPG 21 l.169, DPG 21 l.173)
-- **Une rune maîtresse** demande le Talent *Magie des runes maîtresses*. (DPG 21 l.153)
-- **Un Seigneur des runes** doit permettre qu'on vende ou qu'on fasse un objet à runes. Pour qui n'est pas nain, il faut aussi l'accord du chef de la forteresse. (DPG 32 l.31)
-
-#### Forger une rune › Le Test étendu
-
-1. **Aie l'objet**, tes outils de forgeron et un atelier. (DPG 33 l.7)
-2. **Fais un Test d'Artisanat des runes par semaine**, ou par Activité entre deux aventures : Intermédiaire (+0) pour une rune, Difficile (−20) pour une rune maîtresse. (DPG 33 l.7)
-3. **Réunis les DR de la rune.** Elle est alors gravée, et l'objet compte comme *Magique*. (DPG 33 l.7, DPG 33 l.9)
-
-**Sur une Enclume du Destin** : +20 à ces Tests. (DPG 26 l.43)
-
-#### Forger une rune › Bâcler pour aller plus vite
-
-**À la fin d'une Activité**, tu peux laisser un défaut : +5 DR tout de suite, une seule fois par rune. (DPG 33 l.49)
-
-**La première fois que la rune sert** pendant une aventure : (DPG 33 l.51)
-
-| 1d10 | Défaut |
-|---|---|
-| 1 | Elle marche une minute, puis l'objet est détruit avec toutes ses runes |
-| 2–3 | Elle marche une minute, puis elle est perdue |
-| 4–5 | Elle marche jusqu'à la fin de l'aventure, puis elle est perdue |
-| 6–8 | Elle abîme l'objet de 1 point, puis de 1 de plus au début de chaque aventure |
-| 9–10 | Il faut dépenser 1 point de Chance chaque fois qu'on s'en sert |
-
-(DPG 33 l.55-60)
-
-#### Forger une rune › Les quatre interdits
-
-- **Trois runes au plus par objet.** La même rune peut y être deux ou trois fois : ses effets s'ajoutent. (DPG 33 l.17, DPG 33 l.19)
-- **Deux objets à la même rune** ne s'ajoutent pas : seul le plus fort compte. (DPG 33 l.19)
-- **Une rune va sur l'objet de son genre**, en métal, en pierre ou en joyau, et jamais sur un objet déjà magique, sauf par des runes. Le MJ peut accepter un écart, avec un malus. (DPG 33 l.29, DPG 33 l.31, DPG 33 l.33)
-- **Deux objets aux mêmes runes** à 100 mètres ou moins l'un de l'autre : seul le plus ancien marche. (DPG 33 l.37)
-- **Une seule rune maîtresse par objet.** À 100 mètres ou moins de la même, seule la plus ancienne marche. (DPG 33 l.43)
-
-### Preuves
-
-> « Runesmithing is used for crafting magical runes, and to harness magic to reawaken or deactivate runes forged by others. It is a difficult, exacting Skill, that requires formidable concentration, with none of the immediate flashy effects of conventional spellcraft. » — `DPG 21 l.23`
-
-> « You have learned the secret rites of creating a master rune… but whether you have the skill to successfully forge one still awaits to be seen. Choose a master rune from pages 127-131. If your Talent specifies a runic form or forms (e.g. Protection Runes), you must choose a master rune from the specified lists. » — `DPG 21 l.153`
-
-> « You are inducted into the secret arcane traditions of the Dwarfs, with the knowledge of crafting magical runes. » — `DPG 21 l.169`
-
-> « You can use the *Forge Rune* Endeavour to inscribe your chosen rune on an item. Each time you purchase this Talent, you learn a new rune you can craft. » — `DPG 21 l.173`
-
-> « Any Character working magical runes upon an Anvil of Doom gains +20 to all Runesmithing Extended Tests. In addition, any Dwarf within 2 yards of an Anvil of Doom gains +20 on Tests to dispel magic with *Magic Resistance* (**WFRP Core Rulebook**). The Anvil of Doom is the only surface upon which a Dwarf can strike a Doom Rune (page 132). » — `DPG 26 l.43`
-
-> « There are strict laws about the creation and possession of runic items, although they can differ from hold to hold. Items inscribed with permanent runes may not be sold to or created for any Dwarf without a Runelord's permission. Creating an item for a non-Dwarf must also have the authority of the leader of the hold. » — `DPG 32 l.31`
-
-> « To forge a rune, choose one of the runes or master runes you have learned through Talents. Runes are always forged onto an existing, physical item, so you need to already own, purchase, or steal the Trapping you're inscribing the rune onto. Runesmithing also requires you to have your own Trade Tools (Smith), and access to a Workshop. If you don't have your own Workshop, you can work in your mentor's forge, or request access to a peer's Workshop as a Minor Favour (**WFRP Core Rulebook**). The actual forging process is resolved as an Extended Test. You can make one Test per week or Endeavour — a **Challenging (+0) Runesmithing** Test if forging a rune, or a **Hard (-20) Runesmithing** Test if forging a master rune. The number of SLs required to complete the process is specified in the rune's description. » — `DPG 33 l.7`
-
-> « If the Extended Test is successful, the rune is successfully inscribed upon the target Trapping, transforming it into a runic item. Runic weapons, armour, etc. all count as magical items. » — `DPG 33 l.9`
-
-> « No runic item can be inscribed with more than three runes. Unless the crafter is possessed of a once-in-a-generation talent, all Tests to inscribe a fourth rune onto an item automatically fail. » — `DPG 33 l.17`
-
-> « A runic item may be inscribed with duplicates of the same rune, unless it is a master rune (see the Rule of Jealousy). The runes listed below explain the effects of a duplicated rune upon a runic item. Note that the effects of duplicate runes on the same runic item stack, but effects of duplicate runes on different runic items do not — creatures are only affected by whichever runic item has the most versions of that rune. » — `DPG 33 l.19`
-
-> « Each of the categories of rune have specific rules about what items they can be forged upon. This is mostly self-explanatory —a weapon rune cannot be forged upon a crown, and so on. » — `DPG 33 l.29`
-
-> « Furthermore, runes can only be applied to materials suitable for permanent inscription, typically metal, stone, or jewels. Runes cannot be traced in sand, or marked with chalk, or painted on a wall. Runes cannot be forged on magical items, except those already marked with a Dwarfen rune magic. It is very rare for a rune to be forged upon an object not crafted by Dwarfen hands. » — `DPG 33 l.31`
-
-> « Runesmiths seldom experiment with new uses for their craft, but if a Character wants to bend the Rule of Form slightly — e.g. affixing a weapon rune to a spear, a talismanic rune to a cloak, or an engineering rune to a flame cannon — the GM may allow them to proceed with a negative modifier on their Runesmithing Tests. » — `DPG 33 l.33`
-
-> « Outside of their apprenticeship, Runesmiths do not like to repeat their work, or imitate the works of others. If a runic item is within 100 yards of another runic item bearing the same combination of runes — including items that both bear the same single rune — then only the oldest runic item continues to function. All other imitators are rendered inert, deactivating their runes until the duplicate runic item is at least 100 yards away. » — `DPG 33 l.37`
-
-> « A runic item may not be inscribed with more than one master rune. If more than one version of the same master rune appears within 100 yards of each other, then only the oldest master rune continues to function. All other iterations of that master rune are rendered inert, as described in the Rule of Pride. » — `DPG 33 l.43`
-
-> « When you conclude a *Forge Rune* Endeavour, you may choose to introduce a Runic Flaw to the rune you're crafting. This provides an immediate +5 SL towards the ongoing Extended Test. A rune can only have one Runic Flaw, and in most instances, it is only worth acquiring one if the rune is needed in time for the next adventure. » — `DPG 33 l.49`
-
-> « A Runic Flaw is slow to materialise, and the Runesmith may not realise they have made a mistake. However, the first time a completed rune with a Runic Flaw activates its effects during an adventure, roll 1d10 and consult the Runic Flaw table to determine its effects. » — `DPG 33 l.51`
-
-Tables et profils : `DPG 33 l.55-60`.
-
----
-
-## Runes d'arme — DPG 34
-
-### Règle
-
-#### Les runes › Sur une arme de corps à corps
-
-| Rune | DR | Effet, par rune gravée |
-|---|---|---|
-| Fendoir | 10 | +1 Dégât |
-| Coupe | 10 | Ignore 2 PA |
-| Rancune | 10 | +10 pour toucher et +1 Dégât contre un ennemi à qui tu voues une Rancune de sang. À la fin de l'aventure, s'il est mort, choisis-en un autre |
-| Puissance | 10 | +3 Dégâts contre plus grand que toi |
-| Vitesse | 10 | +10 d'Initiative au combat |
-| Châtiment | 12 | Ajoute 20 au lancer de ses Blessures Critiques |
-| Effroi | 14 | Arme dégainée, *Peur (1)*, et 1 de plus par rune |
-| Frappe | 14 | +10 de Corps à corps avec cette arme |
-| Fureur | 15 | Un niveau de *Maniement de deux armes*, même avec cette seule arme en main, contre deux cibles |
-| Feu | 16 | Éclaire à 20 mètres, et 1 État *En flammes* à qui elle blesse |
-
-(DPG 34 l.13-73)
-
-**Avec deux ou trois runes de Feu**, l'arme tire aussi, par la Capacité de Tir : portée de ton Bonus de Force Mentale, *Explosion 4*, aucun Dégât, mais 1 État *En flammes* par rune. (DPG 34 l.39)
-
-#### Les runes › Maîtresses, sur une arme
-
-| Rune maîtresse | DR | Effet |
-|---|---|---|
-| Destruction | 20 | Quand elle touche ou pare au corps à corps, elle détruit l'arme magique adverse |
-| Vol | 20 | Se lance à trois fois ton Bonus de Force, avec l'Atout *Précise*, et revient dans ta main |
-| Tueur | 20 | Contre un genre d'ennemi choisi, inverse les dés de tes attaques et de ses Blessures Critiques |
-| Hâte | 20 | Atout *Rapide*, et −30 pour la parer au lieu de −10 |
-| Snorri Spangelhelm | 22 | Un Test de Corps à corps raté devient réussi, avec 0 DR |
-| Skalf Marteau-Noir | 28 | Chaque attaque réussie est un Coup Critique |
-| Alaric le Fou | 30 | Ignore l'armure, ses Atouts et tout ce qu'elle apporte |
-
-(DPG 34 l.75-115)
-
-### Preuves
-
-> « Once drawn, the weapon's blade bursts into flames, providing 20 yards of illumination, and inflicting 1 *Ablaze* Condition on enemies it inflicts damage upon. A weapon with two or three Runes of Fire can be used to make ranged attacks using Ballistic Skill, with a Range equal to the wielder's Willpower Bonus, and the *Blast 4* Quality. This attack deals no Damage, but inflicts 1 *Ablaze* Condition for each Rune of Fire. » — `DPG 34 l.39`
-
-Tables et profils : `DPG 34 l.13-73`, `DPG 34 l.75-115`.
-
----
-
-## Runes d'armure — DPG 34
-
-### Règle
-
-#### Les runes › Sur une armure
-
-**Seulement sur une armure complète de gromril.** Un heaume de gromril en profite aussi. (DPG 34 l.119)
-
-| Rune | DR | Effet, par rune gravée |
-|---|---|---|
-| Pierre | 10 | +1 PA. Des armures qui n'ont que des runes de Pierre marchent côte à côte |
-| Fer | 12 | +2 Blessures, perdues quand tu l'enlèves |
-| Résistance | 12 | +10 pour parer au corps à corps |
-| Protection | 12 | 2 Dégâts de moins des tirs et des sorts. À 0, tu ne perds rien |
-| Force | 14 | En Charge, des Dégâts en plus, égaux aux PA de ton endroit le mieux couvert |
-| Robustesse | 14 | +10 d'Endurance |
-
-(DPG 34 l.121-155)
-
-| Rune maîtresse | DR | Effet |
-|---|---|---|
-| Gromril | 20 | Plus de *Points faibles*, jamais abîmée, et rien ne baisse ses PA. Ce qui ignore l'armure l'ignore toujours |
-| Acier | 20 | 10 Blessures au plus d'un seul coup |
-| Adamant | 22 | Inverse les dés de tes Blessures Critiques |
-
-(DPG 34 l.157-173)
-
-### Preuves
-
-> « Armour runes can only be forged upon a Gromril Suit (page 95). If a Character is also wearing a Gromril Helm, Open or Closed, the armour rune extends its benefits to the helm as well. » — `DPG 34 l.119`
-
-Tables et profils : `DPG 34 l.121-155`, `DPG 34 l.157-173`.
-
----
-
-## Talismans runiques — DPG 34
-
-### Règle
-
-#### Les runes › Sur un talisman
-
-**Sur un bijou ou un objet personnel** : anneau, amulette, ceinture, couronne, cor. (DPG 34 l.177)
-
-| Rune | DR | Effet, par rune gravée |
-|---|---|---|
-| Vue claire | 8 | Contre l'œil : voit à travers brume et fumée. Deux : même magiques, et dans le noir complet |
-| Vérité | 8 | Brille au contact d'un faux. Deux : d'une illusion aussi. Trois : montre comment on a triché |
-| Vue lointaine | 10 | Contre l'œil : voit net à 1,6 km. Deux : à 3 km. Trois : à 6 km |
-| Fournaise | 10 | Jamais *En flammes* ni gêné par la chaleur, et 4 Dégâts de feu en moins |
-| Chance | 10 | 1 point de Chance de plus. L'enlever le fait perdre jusqu'à la séance suivante |
-| Guérison | 10 | Après une bonne nuit, ton Bonus d'Endurance en Blessures |
-| Brise-sort | 10 | Une fois par aventure, ton Test de *Résistance à la Magie* compte comme un 01 |
-| Mange-sort | 10 | Un sort que tu dissipes ainsi ne revient pas avant ton Bonus de Force Mentale en Rounds. Deux : en heures. Trois : en semaines |
-| Garde | 15 | −10 aux attaques et aux sorts contre toi |
-
-(DPG 34 l.179-231)
-
-| Rune maîtresse | DR | Effet |
-|---|---|---|
-| Équilibre | 20 | Quand un ennemi en vue lance un sort, inverse les dés de son Test ou du tien |
-| Labeur | 20 | Une Activité de plus entre deux aventures |
-| Passage | 20 | Au pas, tu traverses arbres, roche et grilles, sans t'y arrêter. Ni animaux, ni morts-vivants |
-| Royauté | 24 | Inverse les dés de Charme, Intimidation et Commandement envers des nains |
-| Vengeance | 24 | Qui te blesse au corps à corps prend 2d10 Dégâts, à un endroit au hasard |
-
-(DPG 34 l.233-261)
-
-### Preuves
-
-> « Runic Talismans can only be forged upon jewellery or other personal effects — most commonly rings, for convenience, but also amulets, jewels, belts, crowns, robes, warhorns or, where appropriate, a drinking vessel. » — `DPG 34 l.177`
-
-Tables et profils : `DPG 34 l.179-231`, `DPG 34 l.233-261`.
-
----
-
-## Runes de protection — DPG 34
-
-### Règle
-
-#### Les runes › Sur un objet de la communauté
-
-**Icône, tonneau de bière, bannière, statue ou porte.** Elles servent à tous les alliés nains à 6 mètres. (DPG 34 l.265)
-
-| Rune | DR | Effet, par rune gravée |
-|---|---|---|
-| Serrure | 6 | Les serrures proches ne se crochètent plus, sauf par la magie ou la clé. Deux : même par la magie. Trois : même avec la clé, sauf pour l'artisan ou son descendant |
-| Alarme | 8 | Hurle quand entre une créature Petite ou plus grande. Deux : dit une phrase. Trois : prévient l'artisan par la pensée |
-| Découverte | 8 | Brille près d'un métal ou d'une gemme choisis |
-| Détection | 8 | Rougeoie près d'un genre de créature choisi |
-| Représailles | 8 | 1 État *En flammes* à qui profane un mort |
-| Purification | 10 | +20 contre les poisons de l'air et de l'eau |
-| Sanctuaire | 10 | +10 aux Tests de *Résistance à la Magie* |
-| Tueur de vermine | 10 | Rongeurs, skavens et rats ogres perdent 2 Blessures en entrant et à chaque Tour, sans rien retrancher |
-| Lenteur | 12 | Qui veut engager un allié court 4 mètres de moins, sans descendre sous sa Marche |
-| Courage | 14 | +10 aux Tests de Psychologie |
-| Bataille | 18 | Un Avantage au début du combat |
-
-(DPG 34 l.267-331)
-
-| Rune maîtresse | DR | Effet |
-|---|---|---|
-| Purge du Chaos | 20 | Inverse les dés contre la Corruption, la mutation et sur leurs tables. Engagé contre toi, un démon *Instable* perd ses Blessures comme si tu avais 2 Avantages de plus |
-| Stromni Barbe-Rouge | 20 | Un Avantage au début du combat, à 12 mètres, ou 24 sur une bannière |
-| Grimnir | 22 | Inverse les dés des tirs ennemis contre les alliés |
-| Grungni | 22 | Inverse les dés des sorts ennemis contre les alliés |
-| Valaya | 22 | Inverse les dés de *Résistance à la Magie*, contre tout sort en vue, et contre les sorts qui durent |
-
-(DPG 34 l.333-361)
-
-### Preuves
-
-> « Protection runes can only be forged upon items of communal significance, such as religious icons, ale kegs, war banners, or permanent installations (sculptures, gatehouses, etc.). Their creation blurs the line between craft and ceremony, and is often undertaken by a priest of the Ancestor Gods. Unlike other runes, which only apply their effects to the bearer, a Protection Rune's range of effect extends 6 yards, affecting any Dwarf allies within range. Especially well-displayed Protection Runes may extend their benefit further, at the GM's discretion. » — `DPG 34 l.265`
-
-Tables et profils : `DPG 34 l.267-331`, `DPG 34 l.333-361`.
-
----
-
-## Runes d'ingénierie — DPG 34
-
-### Règle
-
-#### Les runes › Sur une machine de guerre
-
-**Lance-rancune, baliste ou canon à poudre noire**, de facture naine. (DPG 34 l.365)
-
-| Rune | DR | Effet, par rune gravée |
-|---|---|---|
-| Forge | 10 | Une fois par aventure, annule une Maladresse ou un raté |
-| Traque | 10 | +20 pour toucher un ennemi qui vole |
-| Vaillant | 10 | +10 de Force Mentale aux servants nains |
-| Recharge | 12 | *Recharge* baisse de 2. À 0, le Défaut disparaît, sauf avec l'Atout *Salve*, où il reste à 1 |
-| Précision | 14 | +10 pour toucher |
-| Pénétration | 14 | +2 Dégâts |
-| Résolu | 14 | Un Avantage aux servants nains au début du combat, perdu au corps à corps ou loin de la machine |
-| Brûlure | 16 | 1 État *En flammes* à la cible |
-
-(DPG 34 l.367-413)
-
-| Rune maîtresse | DR | Effet |
-|---|---|---|
-| Défense | 20 | Les servants comptent toujours comme bien à couvert contre les tirs |
-| Camouflage | 20 | La machine est invisible jusqu'à son premier tir du combat |
-| Immolation | 20 | En Action gratuite, un servant la fait exploser : 15 Dégâts et *En flammes* à 6 mètres |
-| Embrochement | 22 | Une fois par aventure, ton tir compte comme un 01 et un Coup Critique, à l'endroit de ton choix |
-
-(DPG 34 l.415-437)
-
-### Preuves
-
-> « Engineering runes can only be forged upon Dwarf artillery weapons — specifically Grudge Throwers, Bolt Throwers, or Blackpowder cannons. They are not usually applied to Engineering weapons. » — `DPG 34 l.365`
-
-Tables et profils : `DPG 34 l.367-413`, `DPG 34 l.415-437`.
-
----
-
-## Runes du Destin — DPG 34, DPG 26
-
-### Règle
-
-#### Les runes › Sur une Enclume du Destin
-
-- **Qui les connaît** : quiconque a appris une rune maîtresse les connaît toutes les trois. (DPG 34 l.443)
-- **Les frapper** : une Action, et un Test d'Artisanat des runes Difficile (−20). On peut les dissiper comme un sort. (DPG 34 l.443)
-- **Foyer et Demeure** : jusqu'à la fin du prochain Round, les nains à 25 mètres comptent comme ayant fait 01 à leurs Tests de Calme. (DPG 34 l.447)
-- **Serment et Acier** : jusqu'à la fin du prochain Round, +2 PA à l'armure de tous les nains à 25 mètres. (DPG 34 l.451)
-- **Courroux et Ruine** : 12 Dégâts à tous les ennemis à 25 mètres, à un endroit au hasard. (DPG 34 l.455)
-- **L'Enclume elle-même** : *Incassable*, un bon abri pour qui est derrière, et +20 pour dissiper par *Résistance à la Magie* aux nains à 2 mètres. (DPG 26 l.43, DPG 26 l.45)
-
-### Preuves
-
-> « Any Character working magical runes upon an Anvil of Doom gains +20 to all Runesmithing Extended Tests. In addition, any Dwarf within 2 yards of an Anvil of Doom gains +20 on Tests to dispel magic with *Magic Resistance* (**WFRP Core Rulebook**). The Anvil of Doom is the only surface upon which a Dwarf can strike a Doom Rune (page 132). » — `DPG 26 l.43`
-
-> « Characters positioned behind an Anvil of Doom gain the benefit of hard cover. The Anvil of Doom itself is functionally *Unbreakable*, though some disasters have tested and overcome this indestructibility, mostly due to excessive use of Doom Runes within a single battle. » — `DPG 26 l.45`
-
-> « Any Character who has learned a Master Rune also learns all three Doom Runes. Instead of an Extended Test, Doom Runes are activated as an Action, requiring a **Hard (–20) Runesmithing** Test. The effects of a Doom Rune can be Dispelled (**WFRP Core Rulebook**) as though they were a spell. » — `DPG 34 l.443`
-
-> « The blessing of Valaya affirms a Dwarf's resolve to fight and die without fear. All Dwarfs within 25 yards of the Anvil of Doom may count as rolling 01 on any Cool Tests (**WFRP Core Rulebook**) they make until the end of the next Round. » — `DPG 34 l.447`
-
-> « The blessing of Grungni enchants the armour of his children with supernatural resilience. All Dwarfs within 25 yards of the Anvil of Doom improve the AP of any armour they're wearing by 2, until the end of the next Round. » — `DPG 34 l.451`
-
-> « The blessing of Grimnir unleashes the war god's fury in a raging storm of splitting earth and darkening skies. All enemies within 25 yards of the Anvil of Doom are struck for 12 Damage to a random location, reduced by Toughness Bonus and Armour Points. » — `DPG 34 l.455`

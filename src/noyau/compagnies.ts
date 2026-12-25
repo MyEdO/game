@@ -250,10 +250,10 @@ export const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagni
   avecLaCompagnie(compagnies, id, (c) => ({ ...c, reserve: changer(c.reserve) }));
 
 /** Le patch qui pose `position` à la compagnie `compagnie`, par défaut celle du groupe, seule changée, sa défaite
- *  (`Compagnie.vaincue`), sa cachette (`Compagnie.cachee`) et son offre de service (`Compagnie.disponible`) retirées : l'écriture unique de la position d'une compagnie ; son travail se quitte avant
+ *  (`Compagnie.vaincue`), sa cachette (`Compagnie.cachee`), son siège (`Compagnie.assiege`) et son offre de service (`Compagnie.disponible`) retirés : l'écriture unique de la position d'une compagnie ; son travail se quitte avant
  *  (`quitterLeTravail`). MyEdO/game#5474 ; MyEdO/game#5753 ; MyEdO/game#5906 ; MyEdO/game#7147 */
 export const avecLaPosition = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, position: RefDeLieu | null, compagnie: IdDeCompagnie = s.compagnieDuGroupe): Pick<Jeu, 'compagnies'> =>
-  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, ({ vaincue: _vaincue, cachee: _cachee, disponible: _disponible, ...c }) => ({ ...c, position })) });
+  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, ({ vaincue: _vaincue, cachee: _cachee, assiege: _assiege, disponible: _disponible, ...c }) => ({ ...c, position })) });
 
 /** Le patch où la compagnie `compagnie` garde la route `route` qu'elle vient de finir à la minute `fin`
  *  (`Compagnie.routesFinies`), et au tour ses heures à pied du jour, sans celles dont l'entretien a jugé le jour

@@ -72,7 +72,7 @@ describe('DONNÉE creatures.json — cibles psy recalées vers un id de Groupe M
     const c = creatureToCombatant(entreeDe('creatures', 'eusapia-balacanon', cat)!, 'p2', sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat);
     expect(c.psychTraits).toEqual(expect.arrayContaining([{ type: 'animosite', cible: ciblePsy.groupe('tileen') }]));
   });
-  it('Hyppogriffe / Brochet du Stir : Animosité « Tout » → tout (LDB 79 l.113, MSRC 15 l.101)', () => {
+  it('Hyppogriffe / Brochet du Stir : Animosité « Tout » → tout (LDB 79 l.117, MSRC 15 l.111)', () => {
     expect(creatureToCombatant(entreeDe('creatures', 'hyppogriffe', cat)!, 'p3', sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat).psychTraits)
       .toEqual(expect.arrayContaining([{ type: 'animosite', cible: ciblePsy.groupe('tout') }]));
     // Label « Brochet du Stir » ambigu (2 créatures homonymes, Zoo Impérial vs Bestiaire fluvial) → id STABLE.
@@ -106,7 +106,7 @@ describe('DONNÉE creatures.json — cibles psy recalées vers un id de Groupe M
     expect(creatureToCombatant(entreeDe('creatures', 'jetsam-la-gelee-intelligente', cat)!, 'p13', sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat).psychTraits)
       .toEqual(expect.arrayContaining([{ type: 'phobie', cible: ciblePsy.groupe('feu'), indice: 0 }]));
   });
-  it('Ogre (LDB 77 l.66) / Volée de Noctecorbes (ZI 05 l.309) / Sangsues (MSRC 15 l.40) : la cible imprimée est un Groupe', () => {
+  it('Ogre (LDB 77 l.66) / Volée de Noctecorbes (ZI 05 l.310) / Sangsues (MSRC 15 l.50) : la cible imprimée est un Groupe', () => {
     expect(creatureToCombatant(entreeDe('creatures', 'ogre', cat)!, 'p12', sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat).psychTraits)
       .toEqual(expect.arrayContaining([{ type: 'prejuge', cible: ciblePsy.groupe('maigrichons') }]));
     expect(creatureToCombatant(entreeDe('creatures', 'volee-de-noctecorbes', cat)!, 'p14', sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat).psychTraits)

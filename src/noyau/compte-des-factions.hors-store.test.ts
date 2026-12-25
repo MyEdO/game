@@ -8,7 +8,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, type PartieAuGroupe } from '../hote/partie';
 import { jouerLeTourDeCampagne } from '../hote/tour';
-import { auSiege } from '../hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
@@ -42,6 +41,7 @@ import {
   poserSous,
   sceneDu,
 } from './tourDeCampagne.testkit';
+import { avecSesReprises, draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
@@ -142,7 +142,7 @@ function rendre(o: PartieAuGroupe, issue: Extract<RapportDeRencontre, { issue: u
     if (morts.includes(heros.id)) heros.dead = true;
     if (auteurs[heros.id]) heros.misHorsDeCombat = auteurs[heros.id];
   }
-  expect(o.partie.rendreLaRencontre({ ...rapport, journal: [] }).issue).toBe('appliquee');
+  expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapport, journal: [] })).issue).toBe('appliquee');
 }
 const faitsPx = (o: PartieAuGroupe) => o.partie.etat().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'px').length;
 
@@ -177,7 +177,7 @@ describe('les PX d’une victoire (`ReglageDuTour.victoire`)', () => {
     surUnePartie(JOUEES, (o) => {
       const { g, l } = rencontreEnD(o, n, m);
       const avant = px(o, g);
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       rendre(o, 'victoire', membres(o, l).map((h) => h.id));
       expect(px(o, g).map((x, i) => x - avant[i])).toEqual(avant.map(() => attendu));
     });
@@ -196,7 +196,7 @@ describe('les PX d’une victoire (`ReglageDuTour.victoire`)', () => {
       const g = poserSous(o, 'Guilde', ['g1', 'g2', 'g3'], D, GUILDE, undefined);
       o.partie.etat().ouvrirLeLieu();
       for (const id of [g, groupe]) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       draineCascade(o.partie.etat); // LDB 09 l.554 : le camp de la réserve
       expect(o.partie.etat().tourDeCampagne!.rencontres, 'témoin : le groupe au camp 0').toMatchObject([{ camps: [[groupe], [g]] }]);
       const avant = [groupe, g].map((id) => px(o, id));
@@ -215,7 +215,7 @@ describe('les PX d’une victoire (`ReglageDuTour.victoire`)', () => {
       for (const [id, vers] of [[g, B], [l, A]] as const) {
         expect(ordonnerAuSiege(o, id, { verbe: 'deplacer', route: 'route-0', vers: { lieu: vers }, mode: 'pied' }).issue).toBe('appliquee');
       }
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       expect(o.partie.etat().tourDeCampagne!.rencontres, 'témoin : la rencontre est sur la route').toMatchObject([{ route: 'route-0', camps: [[g], [l]] }]);
       const avant = [g, l].map((id) => px(o, id));
       rendre(o, issue);
@@ -226,7 +226,7 @@ describe('les PX d’une victoire (`ReglageDuTour.victoire`)', () => {
   it('les valeurs sont celles d’avant la rencontre, et le mort du camp vainqueur n’est pas payé', () => {
     surUnePartie(JOUEES, (o) => {
       const { g, l } = rencontreEnD(o, 3, 1);
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       const valeur = (ids: readonly string[]) => valeurDeLaBande(membres(o, g).concat(membres(o, l)).filter((h) => ids.includes(h.id)), o.partie.etat().catalogue);
       expect(valeur(['l1']) / valeur(['g3']), 'témoin : aux valeurs d’après, le deuxième palier').toBeGreaterThanOrEqual(0.9);
       const avant = px(o, g);
@@ -242,7 +242,7 @@ describe('les PX d’une victoire (`ReglageDuTour.victoire`)', () => {
       set({ compagnies: get().compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, fate: 0 } })) })) });
       const effectifs = new Map([g, l].map((id) => [id, membres(o, id)]));
       const avant = new Map([...effectifs.values()].flat().map((h) => [h.id, h.xp ?? 0]));
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       draineCascade(() => o.partie.etat());
       const issue = faitsDuTour(o).find((f) => f.genre === 'issue');
       const vainqueur = garanti(issue?.genre === 'issue' ? issue.vainqueurs?.[0]?.id : undefined, 'issue', 'vainqueur à cette graine');
@@ -257,7 +257,7 @@ describe('les PX d’une victoire (`ReglageDuTour.victoire`)', () => {
     for (const [reglage, issue] of [[JOUEES, 'impasse'], [REGLAGE, 'victoire']] as const) {
       surUnePartie(reglage, (o) => {
         rencontreEnD(o, 2, 2);
-        auSiege(o, 'resoudreLeTour');
+        resoudreAuSiege(o);
         rendre(o, issue);
         expect(faitsPx(o), `${issue}`).toBe(0);
       });
@@ -285,7 +285,7 @@ describe('les PX du combat (`ReglageDuTour.combat`, MyEdO/game#5204)', () => {
       const { get, set } = garanti(jeuBranche(), 'partie', 'partie branchée');
       set({ compagnies: get().compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => (m.heros.id === 'g3' ? { ...m, heros: { ...m.heros, patron: 'g1' } } : m)) })) });
       const avant = [px(o, g), px(o, l)];
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       corps(o);
       versement = [g, l].map((id, i) => px(o, id).map((x, j) => x - avant[i][j]));
     });
@@ -311,8 +311,8 @@ describe('les PX du combat (`ReglageDuTour.combat`, MyEdO/game#5204)', () => {
       const { get, set } = garanti(jeuBranche(), 'partie', 'partie branchée');
       set({ compagnies: get().compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => (m.heros.id === 'g1' ? { ...m, heros: { ...m.heros, misHorsDeCombat: ['l1'] } } : m)) })) });
       const avant = px(o, g);
-      auSiege(o, 'resoudreLeTour');
-      draineCascade(() => o.partie.etat());
+      resoudreAuSiege(o);
+      draineLeTour(o);
       expect(faitsDuTour(o).some((f) => f.genre === 'issue'), 'témoin : la rencontre résolue').toBe(true);
       expect(px(o, g).map((x, i) => x - avant[i])).toEqual([75, 75, 75, 75]);
     });

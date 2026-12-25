@@ -40,7 +40,7 @@ beforeEach(() => {
   banc.setState((s) => ({ worldMap: carte, ...avecLaPosition(s, { lieu: lieuDeTest('bourg-nord') }) }));
   banc.actions.ouvrirLInterlude(1);
   tirerSansEffet(get);
-  jouerLOpDIntermede(get, banc.setState, { op: 'modificateurDuMarche', prixDesAlimentsPct: 100, aLaRegionDuTirage: true }, [], 'mauvaise-recolte');
+  jouerLOpDIntermede(get, banc.setState, { op: 'modificateurDuMarche', prixDesAlimentsPct: 100, aLaRegionDuTirage: true }, [], { source: 'mauvaise-recolte' });
 });
 
 describe('une mauvaise récolte tirée dans un fief', () => {

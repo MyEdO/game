@@ -2,6 +2,7 @@ import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
 import type { PendingCleave } from './pendings';
 import { canTakeAction } from '../engine/conditions';
+import { focalisationRompueParLeTour, reserveAEvacuer } from '../engine/magic';
 import { casesParcourues } from './mount';
 import { passiveMods } from '../engine/trauma';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -24,16 +25,38 @@ export function turnEconomyStamp(b: BattleState): string {
 
 /** L'Action est-elle PRISE pour le tour ? — `battle.acted`, sauf sous une chaîne de balayage qui porte
  *  la restitution d'une gratuite (`PendingCleave.restitution`, LDB 85 l.43, LDB 21 l.33) : la chaîne
- *  rendra `prevActed` à sa fermeture, c'est donc l'état vrai du tour. Source UNIQUE du compteur
+ *  rendra `prevActed` à sa fermeture (`rendreLAction`), c'est donc l'état vrai du tour. Source UNIQUE du compteur
  *  d'Action de la console et du garde-fou ci-dessous. */
 export function actionPrise(battle: BattleState, pendingCleave: PendingCleave | null): boolean {
-  return pendingCleave?.restitution ? pendingCleave.restitution.prevActed : battle.acted;
+  return pendingCleave?.restitution ? rendreLAction(battle, pendingCleave.restitution.prevActed).acted : battle.acted;
 }
 
-/** L'Action de `active` prise, un passif lui en offre-t-il une de plus à ce Round ? ADE II 04 l.238 ; LDB 50 l.81 */
+/** `battle`, l'Action du Tour remise à ce qu'elle était avant un coup qui ne la prend pas (`avant`) ; perdue entre-temps
+ *  (`actionPerdue`), elle le reste, sans avoir été prise. LDB 85 l.43 ; LDB 21 l.33 ; LDB 41 l.76 */
+export const rendreLAction = (battle: BattleState, avant: boolean): BattleState =>
+  (battle.actionPerdue && !avant ? tenirLaReserve({ ...battle, acted: true }, 'actionPerdue') : { ...battle, acted: avant });
+
+/** `battle`, l'Action du Tour perdue : prise avant pour autre chose, elle rompt encore la Focalisation, sauf quand un coup qui
+ *  ne la prend pas la rend (`rendreLAction`). LDB 41 l.76 ; VDM 02 l.139 */
+export const perdreLAction = (battle: BattleState): BattleState =>
+  ({ ...(battle.acted ? battle : tenirLaReserve(battle, 'actionPerdue')), acted: true, actionPerdue: true });
+
+/** `battle`, l'Action en cours ne rompant pas la Focalisation de l'actif, tenue `par` un Test de Focalisation ou l'Action
+ *  perdue ; ce qu'une Action close a rompu le reste. VDM 02 l.139 ; CRB 070 l.59 */
+export const tenirLaReserve = (battle: BattleState, par: 'focalisation' | 'actionPerdue'): BattleState =>
+  ({ ...battle, reserveTenue: battle.reserveTenue === 'rompue' || (battle.reserveTenue && par === 'actionPerdue') ? battle.reserveTenue : par });
+
+/** `battle`, l'Action de l'actif close et une de plus libre : prise pour autre chose, elle a rompu sa Focalisation, quoi que
+ *  fasse la suivante. ADE II 04 l.238 ; VDM 02 l.139 */
+export const ouvrirLActionDePlus = (active: Combatant, battle: BattleState, cat: Catalogue): BattleState => ({
+  ...battle, acted: false, actionsDePlus: (battle.actionsDePlus ?? 0) + 1,
+  reserveTenue: focalisationRompueParLeTour(active, battle.acted, battle.reserveTenue, cat) ? 'rompue' : reserveAEvacuer(active, cat) ? undefined : battle.reserveTenue,
+});
+
+/** L'Action de `active` prise, et non perdue, un passif lui en offre-t-il une de plus à ce Round ? ADE II 04 l.238 ; LDB 41 l.76 ; LDB 50 l.81 */
 export function actionDePlusOfferte(active: Combatant, battle: BattleState, cat: Catalogue): boolean {
   const offertes = passiveMods(active, cat).filter(({ op }) => op.op === 'actionSupplementaire' && (op.round ?? battle.round) === battle.round).length;
-  return battle.acted && offertes > (battle.actionsDePlus ?? 0) && canTakeAction(active, cat);
+  return battle.acted && !battle.actionPerdue && offertes > (battle.actionsDePlus ?? 0) && canTakeAction(active, cat);
 }
 
 /** Finir le tour MAINTENANT gâcherait-il l'Action ? (elle est intacte et l'acteur peut encore agir, ou il en a une de plus à prendre) —

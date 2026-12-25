@@ -3,6 +3,7 @@
  * effectif, l'équipe que chacun demande, et leur mise en batterie devant l'enceinte, servis par le camp.
  */
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { leDieuReprouveLePort } from '../../engine/magic';
 import type { Possession } from '../../engine/possession';
 import { weaponHasCap } from '../../engine/structures';
 import { warMachineCrewPenalty } from '../../engine/warMachineCrew';
@@ -17,11 +18,10 @@ import { crewFormationSlots, equipeDeLaPiece } from './shipPostes';
 
 export type MachineDeSiege = Extract<Possession, { nature: 'engin' }>;
 
-const ficheDe = (machine: MachineDeSiege, cat: Catalogue) => garanti(entreeDe('siegeEngines', machine.trappingId, cat), machine.trappingId, 'engin de siège');
-const qualitesDe = (machine: MachineDeSiege, cat: Catalogue) => ({ qualities: ficheDe(machine, cat).qualities });
+const ficheDe = (machine: MachineDeSiege, cat: Catalogue) => garanti(entreeDe('siegeEngines', machine.exemplaire.trappingId, cat), machine.uid, 'engin de siège');
 
 const coteDe = (machine: MachineDeSiege, cat: Catalogue): number => ficheDe(machine, cat).siegeFootprint ?? 1;
-const equipeDe = (machine: MachineDeSiege, cat: Catalogue): number => equipeDeLaPiece(qualitesDe(machine, cat), cat);
+const equipeDe = (machine: MachineDeSiege, cat: Catalogue): number => equipeDeLaPiece(machine.exemplaire, cat);
 
 /** `servants` hommes servent-ils `machine` ? ADE II 08 l.233 */
 const serviePar = (machine: MachineDeSiege, servants: number, cat: Catalogue): boolean =>
@@ -35,7 +35,7 @@ export function machinesDe(possessions: readonly Possession[], effectif: readonl
 /** `servants` hommes ont-ils parmi `machines` de quoi forcer une enceinte : une machine à l'Atout Siège qu'ils servent ?
  *  PUR. ADE II 08 l.296 */
 export const forceLEnceinte = (machines: readonly MachineDeSiege[], servants: number, cat: Catalogue): boolean =>
-  machines.some((m) => weaponHasCap(qualitesDe(m, cat), 'siege', cat) && serviePar(m, servants, cat));
+  machines.some((m) => weaponHasCap(m.exemplaire, 'siege', cat) && serviePar(m, servants, cat));
 
 /** Ce que les machines de guerre `machines`, servies par `servants` hommes, ajoutent à la Puissance de leur camp : à
  *  l'assaut d'un `siege`, 10 pour celle à l'Atout Siège, 5 sinon ; la moitié, arrondie à l'inférieur, sans son Équipe entière, chacune prenant la
@@ -43,7 +43,7 @@ export const forceLEnceinte = (machines: readonly MachineDeSiege[], servants: nu
 export function puissanceDesMachines(machines: readonly MachineDeSiege[], servants: number, siege: boolean, cat: Catalogue): number {
   let libres = servants;
   return machines.reduce((puissance, m) => {
-    const apport = siege && weaponHasCap(qualitesDe(m, cat), 'siege', cat) ? 10 : 5;
+    const apport = siege && weaponHasCap(m.exemplaire, 'siege', cat) ? 10 : 5;
     const complete = !warMachineCrewPenalty(libres, equipeDe(m, cat)).incomplete;
     libres = Math.max(0, libres - equipeDe(m, cat));
     return puissance + (complete ? apport : Math.floor(apport / 2));
@@ -60,7 +60,7 @@ export interface MiseEnBatterie {
 
 /** Met en batterie sur `scene` les `machines` du camp `hommes`, tournées vers `cap`, chacune à la case libre la plus proche
  *  de `depart` qui loge son empreinte et sa formation (`crewFormationSlots`), hors des cases `prises`, qu'elle prend avec
- *  ses servants : son propriétaire en tête s'il est du camp, puis les hommes sans machine, jusqu'à son équipe. Une machine
+ *  ses servants : son propriétaire en tête s'il est du camp, puis les hommes sans machine, jusqu'à son équipe, hors ceux dont le dieu la réprouve (`leDieuReprouveLePort`). Une machine
  *  que les hommes restants ne servent pas (`serviePar`), ou sans place, n'entre pas. `arriere` : la case d'où se forment les
  *  autres hommes, derrière la plus grande machine et sa formation. MyEdO/game#7632 */
 export function mettreEnBatterie(scene: Scene, depart: Pt, hommes: readonly Combatant[], machines: readonly MachineDeSiege[], cap: Dir8, prises: Set<string>, cat: Catalogue): { mises: MiseEnBatterie[]; arriere: Pt } {
@@ -70,7 +70,8 @@ export function mettreEnBatterie(scene: Scene, depart: Pt, hommes: readonly Comb
   const rayon = Math.max(scene.dimensions.w, scene.dimensions.h);
   const mises = machines.flatMap((machine): MiseEnBatterie[] => {
     const equipe = equipeDe(machine, cat);
-    const servants = [...libres].sort((a, b) => Number(b === machine.ownerId) - Number(a === machine.ownerId)).slice(0, equipe);
+    const reprouve = new Set(hommes.filter((h) => leDieuReprouveLePort(h, { trappingId: machine.exemplaire.trappingId, subType: ficheDe(machine, cat).subType?.id }, cat)).map((h) => h.id));
+    const servants = [...libres].filter((id) => !reprouve.has(id)).sort((a, b) => Number(b === machine.ownerId) - Number(a === machine.ownerId)).slice(0, equipe);
     if (!serviePar(machine, servants.length, cat)) return [];
     const cote = coteDe(machine, cat);
     const formation = (pos: Pt) => crewFormationSlots({ pos, footprint: cote }, { crewIds: servants }, { heading: cap });

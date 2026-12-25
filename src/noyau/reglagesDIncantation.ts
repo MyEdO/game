@@ -38,9 +38,9 @@ type SpellData = EntreeDuDataset<'spells'>;
 
 const SUR_SOI = { kind: 'self' } as const;
 
-/** Le Sort `spell` qui s'inscrit sur l'écrit `uid` : son Test et ses contrecoups, sans cible, durée ni effet. VDM 12 l.79 */
+/** Le Sort `spell` qui s'inscrit sur l'écrit `uid` : son Test et ses contrecoups, sans cible, opposition, durée ni effet. VDM 12 l.79 */
 export const sortInscrit = (spell: SpellData, uid: string): SortJoue => ({
-  ...spell, inscription: uid, effects: undefined, missile: undefined, breathAttack: undefined, range: SUR_SOI, target: SUR_SOI, duration: null, surincantation: undefined,
+  ...spell, inscription: uid, effects: undefined, opposed: undefined, missile: undefined, breathAttack: undefined, range: SUR_SOI, target: SUR_SOI, duration: null, surincantation: undefined,
 });
 
 /** Le Sort de l'incantation `pc` avant les choix de son lanceur : son entrée, au Domaine choisi (`pc.domaine`), ou elle
@@ -140,7 +140,7 @@ export function blessuresContreDREnAttente(s: Jeu & Partial<CatalogueDeLaPartie>
   const sort = sortARegler(pc, cat);
   const lanceur = pc && actorIn(s, pc.casterId);
   if (!pc?.result || pc.result.dispelled || !sort || !lanceur || castInfoIsPrayer(sort)) return undefined;
-  const charge = objetChargeDe(lanceur, 'blessuresContreDR', objetDuNarratif(s.campaignNarratif, cat), s.gameTime);
+  const charge = objetChargeDe(lanceur, 'blessuresContreDR', objetDuNarratif(s.campaignNarratif, cat), s.gameTime, cat);
   if (!charge) return undefined;
   const issue = issueDuJetDIncantation(sort, pc.result, undefined, cat).id;
   if (!(issue === 'sousLeNi' || (issue === 'echec' && getTestPolicy(cat).verdict === 'dr'))) return undefined;

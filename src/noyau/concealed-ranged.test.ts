@@ -36,7 +36,7 @@ const envDe = (o: { scene: Scene; gameTime?: number; travelPlan?: unknown; weapo
   const get = (() => ({ scene: o.scene, travelPlan: o.travelPlan ?? null, battle: { combatants: [attacker, target], movementUsed: 0 }, facing: {}, gameTime: o.gameTime ?? MIDI, catalogue: CAT })) as unknown as Get;
   const weapon = o.weapon ?? bow;
   const res = attackEnv(get, attacker, target, weapon, { tirImmobile: true });
-  return { ...res, get };
+  return { ...res, get, attacker };
 };
 const negatives = (env: LigneDeModificateur[]) => env.filter((m) => montantDe(m) < 0).map((m) => [m.ref, montantDe(m)]);
 
@@ -90,18 +90,18 @@ describe('Temps du lieu au tir et en mêlée (EDOC 08 l.76, l.82, l.127 ; LDB 14
 describe('Visibilité du lieu au tir : la seule pénalité graduée de MDG 13 l.234-243, jamais la cible dissimulée', () => {
   const brouillard = scene({ visibilite: { id: 'brouillard' } });
   it('brouillard authoré : aucune ligne à l’environnement, son malus de DR au-delà de sa distance', () => {
-    const { env, get } = envDe({ scene: brouillard, cibleX: 20 });
+    const { env, get, attacker } = envDe({ scene: brouillard, cibleX: 20 });
     expect(negatives(env)).toEqual([]);
-    expect(modificateursDeVisibiliteDuTir(get, 100).map((m) => [m.ref, m.dr])).toEqual([[RULE_REF['meteo-maritime'], visibilityDRPenalty('brouillard', 100, CAT)]]);
-    expect(modificateursDeVisibiliteDuTir(get, 0)).toEqual([]);
+    expect(modificateursDeVisibiliteDuTir(get, attacker, 100).map((m) => [m.ref, m.dr])).toEqual([[RULE_REF['meteo-maritime'], visibilityDRPenalty('brouillard', 100, CAT)]]);
+    expect(modificateursDeVisibiliteDuTir(get, attacker, 0)).toEqual([]);
   });
   it('en mer, la visibilité du jour l’emporte sur celle de la scène', () => {
-    const { get } = envDe({ scene: brouillard, travelPlan: { sea: { weather: { visibilite: 'puree-de-pois' } } } });
-    expect(modificateursDeVisibiliteDuTir(get, 100).map((m) => m.dr)).toEqual([visibilityDRPenalty('puree-de-pois', 100, CAT)]);
+    const { get, attacker } = envDe({ scene: brouillard, travelPlan: { sea: { weather: { visibilite: 'puree-de-pois' } } } });
+    expect(modificateursDeVisibiliteDuTir(get, attacker, 100).map((m) => m.dr)).toEqual([visibilityDRPenalty('puree-de-pois', 100, CAT)]);
   });
   it('la nuit et la visibilité sont deux conditions qui se somment (LDB 14 l.95)', () => {
-    const { env, get } = envDe({ scene: brouillard, gameTime: MINUIT, cibleX: 20 });
+    const { env, get, attacker } = envDe({ scene: brouillard, gameTime: MINUIT, cibleX: 20 });
     expect(negatives(env)).toEqual([[refDeRegle('cible-dissimulee'), PENOMBRE]]);
-    expect(modificateursDeVisibiliteDuTir(get, 100).map((m) => m.dr)).toEqual([visibilityDRPenalty('brouillard', 100, CAT)]);
+    expect(modificateursDeVisibiliteDuTir(get, attacker, 100).map((m) => m.dr)).toEqual([visibilityDRPenalty('brouillard', 100, CAT)]);
   });
 });

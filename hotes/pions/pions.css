@@ -195,7 +195,7 @@ g.trajet .sous-trait { stroke: var(--carte-parchemin); stroke-width: 6; opacity:
 g.trajet path { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1; vector-effect: non-scaling-stroke; }
 g.trajet.choisie polyline { stroke-width: 5; }
 g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity: .9; }
-.carte-du-monde .rencontre { cursor: pointer; }
+.carte-du-monde .rencontre[role] { cursor: pointer; }
 .carte-du-monde .rencontre circle { fill: var(--cire); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .carte-du-monde .rencontre .lueur { fill: #ff8a5c; }
 .carte-du-monde .rencontre path { stroke: var(--ivoire); stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }

@@ -52,16 +52,18 @@ import { emptyScene } from './monde/scene';
 import { runFlow } from './combatEffects';
 import { texteOuNomDe } from '../engine/journal.testkit';
 import { bourseOf } from '../engine/bourse';
+import { cleDeLaCible } from '../engine/cibleDesignee';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 
 /** Ce que compose l'Activité : ses cibles, l'option d'Entraînement (`cleDEntrainement`), l'ouvrage à engager et ses
  *  Atouts, Défauts et capacités magiques, l'ouvrage à poursuivre (`chantier`) et les options d'un travail à DR fixe, l'associé de l'artefact (`associe`) et l'ingrédient de sa séance (`ingredient`), la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant, l'apport de
- *  chaque associé à l'Entreprise financée (héros, sous de cuivre), son créancier, la Compétence de son atelier et sa Source de revenu ; `tuteur`, la valeur posée sur chaque
+ *  chaque associé à l'Entreprise financée (héros, sous de cuivre), son créancier, la Compétence de son atelier et sa Source de revenu, la phrase de sa rune ; `tuteur`, la valeur posée sur chaque
  *  dé du prix de son tuteur qui s'ouvre à la porte. */
 export type Composee = Omit<CiblesChoisies, 'depotId'> & {
   entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; contact?: IdDeSorteDeContact; vise?: IdDeHeros; sens?: SensDuStatut; dieu?: IdDeDieu; benediction?: IdDeSort; etablissement?: CleDEtablissement; possession?: IdDePossessionDuCatalogue; montant?: number;
-  apports?: readonly (readonly [IdDeHeros, number])[]; creancier?: IdDeCreancier; competence?: IdDeCompetenceDAtelier; qualites?: readonly string[]; associe?: IdDeHeros; ingredient?: IdDObjet; options?: readonly string[]; tuteur?: number;
+  apports?: readonly (readonly [IdDeHeros, number])[]; creancier?: IdDeCreancier; competence?: IdDeCompetenceDAtelier; qualites?: readonly string[]; associe?: IdDeHeros; ingredient?: IdDObjet; options?: readonly string[]; phrase?: string; tuteur?: number;
 };
 
 export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'>, heroId: string, activite: string, c: Composee = {}): void {
@@ -78,6 +80,7 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ...(c.ouvrage === undefined ? [] : [['interlude', 'ouvrage', c.ouvrage, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.batiment === undefined ? [] : [['interlude', 'batiment', c.batiment, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.contact === undefined ? [] : [['interlude', 'contact', c.contact, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.cible === undefined ? [] : [['interlude', 'cible', c.cible, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.vise === undefined ? [] : [['interlude', 'vise', c.vise, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.sens === undefined ? [] : [['interlude', 'sens', c.sens, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.identite === undefined ? [] : [['interlude', 'identite', c.identite, heroId]] satisfies ArgumentsDuChoix[]),
@@ -95,6 +98,7 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ...(c.associe === undefined ? [] : [['interlude', 'associe', c.associe, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.spellId === undefined ? [] : [['interlude', 'sort', c.spellId, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.groupId === undefined ? [] : [['interlude', 'groupe', c.groupId, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.phrase === undefined ? [] : [['interlude', 'phrase', c.phrase, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.ingredient === undefined ? [] : [['interlude', 'ingredient', c.ingredient, heroId]] satisfies ArgumentsDuChoix[]),
     ['interlude', 'pratiquer', true, heroId],
   ];
@@ -110,6 +114,13 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     const enAttente = () => { const p = get().pendingCascade; return p?.participants[p.cursor]?.kind === 'valeurLieeDe'; };
     while (enAttente()) avanceEtapeCascade(get, poseSurDeNonTombe(tuteur));
   });
+}
+
+/** Fait connaître un lieu à la partie du banc, et rend la clé qui le désigne à l'axe `cible`. LDB 23 l.215 */
+export function faireConnaitreUnLieu(banc: Pick<Banc, 'setState'>): string {
+  const lieu = lieuDeTest('altdorf');
+  banc.setState({ worldMap: { id: 'carte-de-test', label: 'Carte', places: [{ id: lieu, label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'altdorf-centre' } }], routes: [] } });
+  return cleDeLaCible({ lieu: { id: lieu } });
 }
 
 /** L'ouvrage que mène `h`, le premier s'il en mène plusieurs. */

@@ -192,6 +192,14 @@ function remplacerAutour(el: HTMLElement, neuf: DocumentFragment, champ: ChampDe
   return true;
 }
 
+/** Joue `refaire`, qui redessine `el` hors de `poserLEcran`, et rend le focus au geste ou au champ qui le tenait. #7810 */
+export function garderLeFocus(el: HTMLElement, refaire: () => void): void {
+  const actif = el.contains(document.activeElement) ? document.activeElement : null;
+  const cle = actif ? cleDuFocus(actif) : undefined;
+  refaire();
+  if (cle !== undefined) retrouver(el, cle)?.focus({ preventScroll: true });
+}
+
 /** Joue la pose `faire` d'un bloc, puis celles qu'elle a retenues. */
 function dUnBloc(faire: () => void): void {
   enPose = true;

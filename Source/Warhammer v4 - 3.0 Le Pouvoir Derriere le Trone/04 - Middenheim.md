@@ -86,6 +86,16 @@ Middenheim est dirigée par le graf Boris Todbringer. Il est assisté dans sa t�
 
 Sous l'autorité du Graf, plusieurs organisations et individus sont responsables des divers aspects de la gestion de la cité.
 
+#### LES POUVOIRS EN PLACE
+
+- Trois Middenmarshalls sont responsables de la sécurité, de la défense et de la maréchaussée.
+- Trois Seigneurs des Lois supervisent le système judiciaire.
+- Le Chancelier gère les impôts et les finances.
+- Le Grand Sorcier, chef de la Grande Guilde des Sorciers, est le représentant de la communauté magique de la cité.
+- Plusieurs Kommissionen remplissent différentes fonctions administratives.
+- Les guildes de commerçants et d'artisans représentent et régentent les travailleurs qualifiés de la ville.
+- Plusieurs personnes à la cour du Graf ont également une influence sur lui, sans pour autant posséder de position officielle dans le gouvernement.
+
 ### **Le Graf**
 
 La lignée des Todbringer est éminemment célèbre : son nom se retrouve jusque dans les premiers écrits du peuple des Teutogens. Le graf Boris fut marié jeune, et prit pour épouse l'élégante Maria von Richthofen. Celle-ci mourut un an plus tard en mettant au monde le baron Stefan, l'unique enfant légitime et héritier du Graf.
@@ -95,7 +105,6 @@ Quelques mois seulement avant la naissance de Stefan, l'une des Dames de la cour
 Le baron Stefan était un enfant chétif, et, en grandissant, il est devenu de plus en plus taciturne et distant. Aujourd'hui, il ne semble plus vraiment avoir conscience du monde qui l'entoure, et il est incapable de parler de manière cohérente. Il passe le plus clair de son temps le regard dans le vide. Malgré cela, il reste le seul héritier légitime du Graf.
 
 Heinrich, quant à lui, est un jeune homme habile et vigoureux. Le Graf l'a officiellement reconnu comme son fils, et lui a donné un titre et des terres, mais il ne possède aucun droit à la succession. Il n'est pas en ville actuellement, mais s'intéresse de près à ce qui se passe à Middenheim.
-
 
 <span id="page-34-0" data-folio="32"></span>La fille du Graf, Katarina, que les Middenheimers surnomment affectueusement « la Princesse », est née d'une autre Dame de la Cour. Le Graf l'a officiellement reconnue, elle aussi, et lui a conféré le titre de baronne. Mais, comme pour Heinrich, les circonstances de la naissance de Katarina lui interdisent de succéder à son père, ce qui fait du baron Stefan le seul héritier légitime d'une des plus hautes fonctions de l'Empire.
 
@@ -126,7 +135,6 @@ Du haut de ses 1 mètre 85, le Graf était autrefois un homme imposant. Il sembl
 En fonction des divers évènements du Carnaval, de l'éventuelle capacité des Personnages à se frayer un chemin jusqu'aux hautes sphères de la société par la diplomatie (ou par l'épée de quiconque oserait défier le Champion du Graf, voir p. 73), vous pouvez être amené à interpréter un graf Boris Todbringer en bien piètre état. Ce faisant, gardez à l'esprit que, même si le Graf est un homme accompli aussi bien politiquement que physiquement, il n'est plus que l'ombre de lui-même. Il a une voix grave, mais qui semble parfois trembloter, et il saute souvent du coq à l'âne, brusquement et sans raison apparente. Il est aisément distrait et il peut lui arriver d'oublier avec qui il est en train de s'entretenir et à quel sujet. Si l'un des Personnages devient le nouveau Champion, il est certain que le Graf l'appellera Dieter au moins une fois.
 
 Cependant, essayez malgré tout d'en faire un personnage sympathique. En dépit de son affliction, il arrive au Graf d'avoir des moments de grande lucidité et il peut reconnaître la provenance de l'arme, de l'armure ou de l'accent d'un Personnage après un bref instant d'observation. S'il se prend d'affection pour l'un des Personnages, il peut lui accorder un traitement de faveur pendant quelque temps, avant que son esprit ne s'égare à nouveau. Il pourrait, par exemple, demander à quelqu'un d'important, comme le Chancelier, d'aller chercher une bouteille d'eau-de-vie dans sa réserve personnelle, pour en faire cadeau à un Personnage dont il apprécierait le charme ou le respect : il s'agirait d'un épisode mémorable qui pourrait rendre le Graf attachant aux yeux des Joueurs. L'aventure se déroulera de manière plus fluide si le groupe est motivé à protéger le Graf.
-
 
 <span id="page-35-0" data-folio="33"></span>### **Le baron Stefan Todbringer**
 
@@ -166,7 +174,6 @@ BARON HEINRICH TODBRINGER - EMISSAIRE HUMAIN, ANCIEN CONSEILLER ET INTENDANT (AR
 
 Lorsqu'il s'attend à ce qu'un conflit éclate, ou qu'il veut faire une forte impression, Heinrich porte une armure de plates complète ainsi qu'une épée à deux mains magique, *Skavenstöter*, dont il apprécie particulièrement l'Atout *Percutante* quand il l'utilise contre des skavens. On dit qu'il a acquis cette arme au cours d'une longue mission diplomatique à la cour de la cité-État tiléenne de Miragliano. C'est pendant son séjour à Miragliano qu'Heinrich entendit pour la première fois parler des incroyables pouvoirs de guérison de Luigi Pavarotti, qu'il invita à devenir médecin à la cour de Middenheim et à s'occuper de son frère Stefan.
 
-
 <span id="page-36-0" data-folio="34"></span>### **Religion**
 
 Comme on peut s'y attendre, le principal culte de Middenheim est celui d'Ulric. En plus d'être le Grand Prêtre du temple d'Ulric de Middenheim et d'être à la tête de la deuxième religion la plus répandue dans l'Empire, Ar-Ulric fait partie des Électeurs impériaux. L'immense temple d'Ulric reflète parfaitement le pouvoir et le prestige du culte au sein de la cité. Bien qu'en général, les Middenheimers ne soient pas particulièrement pieux, la quasi-totalité d'entre eux prient régulièrement Ulric pour qu'il veille sur eux, leur famille et leur ville.
@@ -182,7 +189,6 @@ Middenheim et, d'une manière générale, le Middenland, ont toujours été loya
 Ces différends sociaux et religieux, qui se sont toujours fait sentir de manière plus ou moins palpable dans l'attitude des autochtones envers les étrangers, ont pris une importance dangereuse au cours de ces dernières années. Face aux caprices des « sudistes », la plupart des Middenlanders se contentent souvent de lever les yeux au ciel d'un air exaspéré, ou parfois, de riposter en piquant l'orgueil des étrangers d'une petite blague. Mais, récemment, des comportements plus militants ont commencé à se développer. Les séparatistes du Middenland, longtemps considérés comme une bande d'hurluberlus romantiques, mais parfaitement inoffensifs, se sont organisés et se font désormais entendre, et ils gagnent de plus en plus le soutien des pauvres et de gens peu éduqués, qu'ils charment à l'aide de leur rhétorique simpliste et de leurs promesses d'indépendance et de lendemains qui chantent. Carroburg, la capitale du Middenland située au sud de la province, est jugée comme étant trop proche d'Altdorf (aussi bien géographiquement que politiquement), et ces nationalistes voient en la cité-État de Middenheim la capitale naturelle du Middenland « libre ».
 
 Dans les rues et les tavernes de Middenheim, des démagogues prêchent avec virulence contre l'impérialisme du sud, et promettent que l'indépendance détournera des rivières infinies de recettes fiscales des coffres d'Altdorf vers les portefeuilles des Middenlanders ordinaires ; une somme telle que les prêtres d'Ulric
-
 
 <span id="page-37-0" data-folio="35"></span>et de Shallya seraient alors en mesure de soigner tous les malades et les blessés gratuitement. Le Middenland serait libre de traiter avec Marienburg, Kislev et d'autres nations, ce qui accroîtrait encore davantage son essor. Les marchandises en provenance du reste de l'Empire seraient taxées, et les étrangers des autres provinces seraient bannis des guildes, de manière à ce que tous les véritables Middenlanders aient une chance de prospérer.
 
@@ -211,7 +217,6 @@ Une patrouille de la Garde ordinaire se constitue de 1d10 gardes, menés par un 
 La carte au début du livre représente le plan ainsi que quelques détails de la cité de Middenheim. La ville se compose aussi bien de ruelles nauséabondes que de larges avenues boisées, et l'atmosphère d'un lieu dépend généralement du quartier dans lequel il est situé.
 
 Vous trouverez plus d'informations sur ces quartiers et divers autres points d'intérêt dans **Middenheim : La Cité du Loup Blanc.**
-
 
 <span id="page-38-0" data-folio="36"></span>#### **Le secteur du Palais**
 

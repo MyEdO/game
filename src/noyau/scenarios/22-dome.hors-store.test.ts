@@ -14,6 +14,7 @@ import { texteRedige } from '../../hote/journal.testkit';
 import { MAIN_RENDUE } from '../../noyau/combatEffects';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { drFixe } from '../../engine/tests.testkit';
+import { PASSE } from '../laissezPasser.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -50,7 +51,7 @@ function startDome(): { sorciere: Combatant; protegee: Combatant; archer: Combat
   // « Cible » et la confie aux ops. Rien n'est recopié ici, ni zone ni Indice.
   const dome = findSpellById('dome')!;
   const ok: CastResult = { cast: true, roll: 30, target: 70, sl: drFixe(0), isCritical: false, isFumble: false };
-  applyCast(banc.getState, banc.setState, sorciere, [sorciere], dome as never, ok, false);
+  applyCast(banc.getState, banc.setState, PASSE, sorciere, [sorciere], dome as never, ok, false);
   return { sorciere, protegee, archer: enemies[0], orc: enemies[1] };
 }
 
@@ -86,7 +87,7 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.410)', () => {
     for (let i = 0; i < 40 && !sauve; i++) {
       protegee.wounds.current = avant;
       // Depuis #1508 le coup est SUSPENDU sur l'étape de dé : c'est la fenêtre qui jette le 1d10.
-      const suspendu = applyAttackResult(banc.getState, banc.setState, archer, protegee, arc, tir());
+      const suspendu = applyAttackResult(banc.getState, banc.setState, archer, protegee, arc, tir(), { suite: { passe: PASSE } });
       expect(suspendu, 'le coup doit être suspendu sur sa sauvegarde, jamais résolu en silence').toBe(MAIN_RENDUE);
       sauve = draineEtLit(banc.getState, texteRedige).some((x) => /^\d+ ≥ Protection \(6\+\) du Dôme$/.test(x));
     }
@@ -99,7 +100,7 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.410)', () => {
     const { protegee, archer } = startDome();
     for (let i = 0; i < 20; i++) {
       protegee.wounds.current = 30;
-      applyAttackResult(banc.getState, banc.setState, archer, protegee, arc, tir());
+      applyAttackResult(banc.getState, banc.setState, archer, protegee, arc, tir(), { suite: { passe: PASSE } });
       const lignes = draineEtLit(banc.getState, texteRedige);
       expect(
         lignes.filter((x) => /^\d+ [≥<] Protection \(6\+\) du Dôme$/.test(x)),
@@ -113,7 +114,7 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.410)', () => {
     const lues: string[] = [];
     for (let i = 0; i < 40; i++) {
       protegee.wounds.current = 20;
-      const suspendu = applyAttackResult(banc.getState, banc.setState, orc, protegee, epee, tir());
+      const suspendu = applyAttackResult(banc.getState, banc.setState, orc, protegee, epee, tir(), { suite: { passe: PASSE } });
       expect(suspendu, 'aucune étape de sauvegarde ne s’ouvre en mêlée sous la voûte').toBeUndefined();
       lues.push(...draineEtLit(banc.getState, texteRedige));
     }

@@ -12,6 +12,7 @@ import { casesDansLaPortee, porteeEnCases } from './grid';
 import type { Echelle } from '../geometry/grid';
 import { isOutOfAction } from './conditions';
 import { sizeGap } from './size';
+import { perdreLElanDePoste } from './elan';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effetsAgissants } from './suspension';
@@ -100,11 +101,12 @@ export function engage(a: Combatant, b: Combatant): void {
   }
 }
 
-/** Pose le lien Engagé symétriquement, sans marquer de coup échangé (LDB 13 l.169-171). Idempotent. */
+/** Pose le lien Engagé symétriquement, sans marquer de coup échangé (LDB 13 l.169-171 ; DPG 34 l.407). Idempotent. */
 export function setEngaged(a: Combatant, b: Combatant): void {
   for (const [x, y] of [[a, b], [b, a]] as const) {
     x.engagedWith ??= [];
     if (!x.engagedWith.includes(y.id)) x.engagedWith.push(y.id);
+    perdreLElanDePoste(x);
   }
 }
 
@@ -175,7 +177,7 @@ export function resteEngageAuRoundSuivant(a: Combatant, b: Combatant): boolean {
  *  UN sens rafraîchit la paire dans les DEUX. Efface les traces une fois toutes les paires lues.
  *  Purge aussi tout lien vers un combattant
  *  hors d'action (Blessures ≤ 0), et la trace d'attaque du Round (`attackedThisRound`, MÊME
- *  cadence : elle ne porte que « ce Round »). */
+ *  cadence : elle ne porte que « ce Round »). Retient les liens qui restent (`engagesDuRoundPasse`). */
 export function decayEngagement(all: Combatant[]): void {
   const parId = new Map(all.map((c) => [c.id, c]));
   for (const c of all) {
@@ -191,6 +193,7 @@ export function decayEngagement(all: Combatant[]): void {
       const eng = new Set(c.engagedWith ?? []);
       c.contactWith = c.contactWith.filter((id) => eng.has(id));
     }
+    c.engagesDuRoundPasse = c.engagedWith?.length ? [...c.engagedWith] : undefined;
   }
   for (const c of all) {
     c.meleeThisRound = [];

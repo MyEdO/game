@@ -66,6 +66,7 @@ import { quitterLaPartie, vuDeLaBande } from '../noyau/bandesDeJoueurs';
 import { PARTICIPANT_LOCAL } from '../noyau/participantsDeCampagne';
 import { memoireDuGroupe, partDeLaCle } from '../noyau/partDesCles';
 import { fenetreDeLaBande, mondeOuvertPar, partieDeLAffaire } from '../noyau/partieDeLaBande';
+import { jusquAuBout } from '../lib/jusquAuBout';
 import { ordresDuSiege, rapportDeLaRencontre, refusDeLaRencontreDistante, siegesEnAttente } from '../noyau/tourDeCampagne';
 import {
   A,
@@ -84,6 +85,7 @@ import {
   poserSous,
   sceneDu,
 } from '../noyau/tourDeCampagne.testkit';
+import { avecSesReprises, draineLeTour } from '../tourAuSiege.testkit';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
@@ -109,7 +111,7 @@ const fermer = (o: PartieAuGroupe) => { ouvertes = ouvertes.filter((x) => x !== 
 /** Le geste `type` de l'hôte, et le refus qu'il dit. */
 function geste(o: PartieAuGroupe, type: string, ...args: unknown[]): RaisonDuRefus | null {
   const avant = o.partie.etat().refus;
-  o.partie.envoyer({ type, args } as never);
+  avecSesReprises(o, o.partie.envoyer({ type, args } as never));
   const { refus } = o.partie.etat();
   return refus && refus !== avant ? refus.raison : null;
 }
@@ -133,14 +135,14 @@ const drapeaux = (o: PartieAuGroupe, id: string) => compagnieParId(o.partie.etat
 function survivreAuDestin(o: PartieAuGroupe): void {
   while (o.partie.etat().pendingFateSave) {
     expect(geste(o, 'fenetreChoisir', 'destin', 'issue', 'survivre')).toBeNull();
-    draineCascade(() => o.partie.etat());
+    draineLeTour(o);
   }
 }
 
 /** Résout le tour, joue les séquences qu'il ouvre jusqu'à la dernière, et relit le monde comme à la fin de chaque geste. */
 function resoudre(o: PartieAuGroupe): void {
   expect(geste(o, 'resoudreLeTour')).toBeNull();
-  draineCascade(() => o.partie.etat());
+  draineLeTour(o);
   survivreAuDestin(o);
   const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
   relireLesConditionsDEtat(get, set);
@@ -256,7 +258,7 @@ function troublerLesNuits(): void {
 const tuer = (o: PartieAuGroupe, ...ids: string[]) => {
   const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
   for (const heroId of ids) runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'gainResource', resource: 'fate', amount: -10 }, { op: 'kill' }] } as Effect }, 'Mort', { heroId });
-  draineCascade(() => o.partie.etat());
+  draineLeTour(o);
   relireLesConditionsDEtat(get, set);
 };
 const recap = (o: PartieAuGroupe) => o.partie.etat().pendingChapterRecap?.titre ?? null;
@@ -358,7 +360,7 @@ describe('la rencontre d’une bande', () => {
     const { issue } = jouerLeCombat(derivee, [derivee.lancement]);
     aLaBande({ op: 'px', amount: 40 } as GameOp);
     const { rapport } = rendreLaRencontreJouee(o, derivee, issue);
-    draineCascade(() => o.partie.etat());
+    draineLeTour(o);
     const s = o.partie.etat();
     expect(s.tourDeCampagne!.rencontres).toEqual([]);
     expect([s.compagnieDuGroupe, s.party], 'le groupe engagé est celui du rapport').toEqual([groupe, rapport.party]);
@@ -394,8 +396,8 @@ describe('l’affaire d’Anna contre une compagnie de l’IA, jouée chez elle 
     const { o: avant, bande, groupe } = session(C);
     const marc = chezMarc(snapshotSave(avant.partie.etat(), QUAND));
     for (const siege of [0, 1]) tenirAuSiege(marc.o, siege);
-    marc.tourSuivant(null);
-    draineCascade(() => marc.o.partie.etat());
+    jusquAuBout(marc.tourSuivant(null));
+    draineLeTour(marc.o);
     expect(marc.affaire(null), 'l’hôte ne la joue pas').toEqual({ siege: 1 });
     return { marc, bande, groupe };
   };
@@ -444,9 +446,9 @@ describe('l’affaire d’Anna contre une compagnie de l’IA, jouée chez elle 
     const avant = monde(marc.o);
     const meneur = membreParId(marc.o.partie.etat(), 'meneur')!;
     expect([
-      marc.o.partie.rendreLaRencontre({ ...rapport, bande: { ...rapport.bande!, compagnieDuGroupe: groupe } }).refus,
-      marc.o.partie.rendreLaRencontre({ ...rapport, party: [...rapport.party, meneur] }).refus,
-      marc.o.partie.rendreLaRencontre({ ...rapport, compagnies: [...rapport.compagnies, compagnieParId(marc.o.partie.etat(), groupe)!] }).refus,
+      avecSesReprises(marc.o, marc.o.partie.rendreLaRencontre({ ...rapport, bande: { ...rapport.bande!, compagnieDuGroupe: groupe } })).refus,
+      avecSesReprises(marc.o, marc.o.partie.rendreLaRencontre({ ...rapport, party: [...rapport.party, meneur] })).refus,
+      avecSesReprises(marc.o, marc.o.partie.rendreLaRencontre({ ...rapport, compagnies: [...rapport.compagnies, compagnieParId(marc.o.partie.etat(), groupe)!] })).refus,
     ]).toEqual([{ motif: 'autresCompagnies' }, { motif: 'autresMembres' }, { motif: 'autresCompagnies' }]);
     expect({ ...monde(marc.o), refus: null }).toEqual({ ...avant, refus: null });
     const save = renvoyee(derivee);
@@ -490,7 +492,7 @@ describe('le Test d’un réserviste d’un autre siège (MyEdO/game#6356)', () 
     };
     for (let n = 0; n < 4 && joueur.siegeDeLaFenetre() === null; n++) {
       for (const siege of [0, 1]) tenirAuSiege(o, siege);
-      joueur.tourSuivant(null);
+      jusquAuBout(joueur.tourSuivant(null));
       suivre();
     }
     expect(joueur.siegeDeLaFenetre(), 'le siège d’Anna la tient').toBe(1);
@@ -661,7 +663,6 @@ describe('les minuteries d’une session', () => {
   });
 
   it('commune, la partie sauvée et relue à chaque étape du tour qu’elle suspend finit au même monde que jouée d’un trait : son Test, son reste, l’entretien et la nuit des deux bandes, une fois chacun', () => {
-    preferenceDef('combat-cadence')!.set('manuel');
     onTestFinished(() => preferenceDef('combat-cadence')!.set('auto'));
     const unJour = { ...JEU_A_RESERVE, reglageDuTour: { ...REGLAGE, duree: MINUTES_PER_DAY } };
     const issue = { kind: 'sequence', etapes: [lever('apres'), { kind: 'effet', effet: { type: 'delayedEffect', afterDays: 9, flow: lever('loin') } }] };
@@ -670,6 +671,7 @@ describe('les minuteries d’une session', () => {
         effet(minuterie(60, { kind: 'sequence', etapes: [lever('avant'), { kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'intermediaire' }, succes: issue, echec: issue }, lever('fin')] }));
         effet(minuterie(60, lever('ensuite')));
       }, unJour);
+      preferenceDef('combat-cadence')!.set('manuel');
       let o: PartieAuGroupe = s.o;
       effet(minuterie(20 * MINUTES_PER_DAY, lever('a-marc')));
       const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
@@ -680,6 +682,7 @@ describe('les minuteries d’une session', () => {
       });
       for (const siege of [0, 1]) tenirAuSiege(o, siege);
       expect(geste(o, 'resoudreLeTour')).toBeNull();
+      avecSesReprises(o, o.partie.reprendreLaCadence());
       const etapes: unknown[] = [];
       while (o.partie.etat().pendingCascade) {
         if (relue) {
@@ -692,6 +695,7 @@ describe('les minuteries d’une session', () => {
         const { participants, cursor } = o.partie.etat().pendingCascade!;
         etapes.push([participants[cursor]?.kind, participants[cursor]?.participants?.map((r) => r.id)]);
         avanceEtapeCascade(() => o.partie.etat());
+        avecSesReprises(o, o.partie.reprendreLaCadence());
       }
       return { etapes, drapeaux: [o.partie.etat().flags, drapeaux(o, s.bande)], minuteries: participants(o), numero: o.partie.etat().tourDeCampagne!.numero, monde: monde(o) };
     };
@@ -879,7 +883,7 @@ describe('les fins, une par bande (MyEdO/game#5325)', () => {
     const fouiller = (chez: PartieAuGroupe) => {
       geste(chez, 'fenetreFermer', 'ecranDuLieu');
       const refus = geste(chez, 'jouerAction', 'coffre', 'fouiller');
-      draineCascade(() => chez.partie.etat());
+      draineLeTour(chez);
       chez.partie.etat().ouvrirLeLieu();
       return refus;
     };
@@ -1022,7 +1026,7 @@ describe('la save d’une session', () => {
       while (o.partie.etat().tourDeCampagne!.rencontres.length) {
         const d = ouvrirLaRencontre(o, JEU_A_RESERVE);
         rendreLaRencontreJouee(o, d, jouerLeCombat(d, [d.lancement]).issue);
-        draineCascade(() => o.partie.etat());
+        draineLeTour(o);
         survivreAuDestin(o);
         batailles++;
       }
@@ -1252,7 +1256,7 @@ describe('la partie d’une bande chez son joueur', () => {
       dialogue: { dialogue: { id: `dialogue-de-${nom}`, nodes: [{ id: 'n', desc: 'Qui va là ?', choices: [{ id: 'oui', label: nom }] }] }, nodeId: 'n', session: 1 } as never,
     });
     expect(geste(o, 'fenetreChoisir', 'dialogue', 'reponse', 'oui')).toBeNull();
-    draineCascade(() => o.partie.etat());
+    draineLeTour(o);
   };
   /** Les lignes, les indices et les conversations de `s` qui nomment une bande. */
   const carnet = (s: Pick<EtatDeJeu, 'journal' | 'clues' | 'dialogueHistory'>) => [
@@ -1302,7 +1306,7 @@ describe('la partie d’une bande chez son joueur', () => {
     jouerLesGestesAttendus(o, [], {}, () => null);
     const { chez } = chezElle(o, bande);
     chez.partie.etat().avancerLeTemps(4 * MINUTES_PER_DAY);
-    draineCascade(() => chez.partie.etat());
+    draineLeTour(chez);
     aLaBande({ op: 'condition', id: { id: 'extenue' }, value: 9 } as unknown as GameOp);
     expect(o.partie.rendreLaBande(renvoyee(chez)).refus).toBeUndefined();
     o.partie.etat();
@@ -1319,7 +1323,7 @@ describe('la partie d’une bande chez son joueur', () => {
     const { chez } = chezElle(o, bande);
     chez.partie.etat().avancerLeTemps(REGLAGE.duree);
     const vecu = { minute: chez.partie.etat().gameTime, jour: dayIndex(chez.partie.etat().gameTime) + 2, aube: dayIndex(chez.partie.etat().gameTime) + 2 };
-    draineCascade(() => chez.partie.etat());
+    draineLeTour(chez);
     const save = renvoyee(chez);
     expect(o.partie.rendreLaBande({ ...save, data: { ...save.data, lastUpkeepDay: vecu.jour, lastNightDay: vecu.aube } }).refus).toBeUndefined();
     expect(compagnieParId(o.partie.etat(), bande)!.vecu).toEqual(vecu);
@@ -1390,7 +1394,7 @@ describe('la semaine d’une bande se vit en ligne comme en solo', () => {
   let etapes: string[] = [];
   beforeEach(() => { etapes = []; });
   const aux = (o: PartieAuGroupe, corps: () => void) => { o.partie.etat(); lesDesA(5, 60, corps); };
-  const passer = (o: PartieAuGroupe, jours: number) => aux(o, () => { o.partie.etat().avancerLeTemps(jours * MINUTES_PER_DAY); etapes.push(...draineCascade(() => o.partie.etat())); });
+  const passer = (o: PartieAuGroupe, jours: number) => aux(o, () => { o.partie.etat().avancerLeTemps(jours * MINUTES_PER_DAY); etapes.push(...draineLeTour(o)); });
   /** Ce que le temps change à la bande `id` : le corps, la faim, les États et la bourse de chaque membre et de chaque
    *  détenu, et ses bêtes. */
   const vie = (o: PartieAuGroupe, id: string) => {
@@ -1657,8 +1661,8 @@ describe('ce qu’une bataille rend à sa bande', () => {
     poser('vu-en-bataille');
     const rapport = rapportDeLaRencontre({ ...chez.partie.etat(), journal: [chronique('anna', 1)] }, 'defaite');
     const journalDeLHote = o.partie.etat().journal;
-    expect(o.partie.rendreLaRencontre(rapport).refus).toBeUndefined();
-    draineCascade(() => o.partie.etat());
+    expect(avecSesReprises(o, o.partie.rendreLaRencontre(rapport)).refus).toBeUndefined();
+    draineLeTour(o);
     expect([corps(o, bande).map((h) => h.xp ?? 0), drapeaux(o, bande), [corps(o, groupe), engages(o)], o.partie.etat().tourDeCampagne!.rencontres]).toEqual([siens.map((h) => h.xp! + 40), { 'vu-en-bataille': true }, avant, []]);
     const { journal, reperesDuJournal } = compagnieParId(o.partie.etat(), bande)!.memoire!;
     expect([journal, reperesDuJournal.map(({ heure }) => heure)], 'à elle, à l’heure du monde').toEqual([[chronique('anna', 1)], [o.partie.etat().gameTime]]);

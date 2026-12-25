@@ -14,6 +14,7 @@ import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { redigerLEntree } from '../../hote/journal';
 import { fixtureText } from '../../i18n/fixtureText';
 import { texteRedige } from '../../hote/journal.testkit';
+import { PASSE } from '../laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -78,7 +79,7 @@ describe('GOLDEN — sauvegardes post-touche (applyAttackResult)', () => {
     const demon = enemy({ id: 'e1', pos: { x: 1, y: 0 }, traits: [{ id: 'demoniaque', value: 8 }], wounds: blessuresDeBase(20) });
     setBattle([atk, demon]);
     const before = banc.getState().battle!.combatants.find((c) => c.id === 'e1')!.wounds.current;
-    const suspended = applyAttackResult(banc.getState, banc.setState, atk, demon, atk.weapons?.[0] ?? ({ label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as Weapon), meleeHit());
+    const suspended = applyAttackResult(banc.getState, banc.setState, atk, demon, atk.weapons?.[0] ?? ({ label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as Weapon), meleeHit(), { suite: { passe: PASSE } });
     const draine = draineEtLit(banc.getState, texteRedige); // la fenêtre est jouée : c'est LÀ que le 1d10 tombe
     const after = banc.getState().battle!;
     expect(draine.slice(after.log.length), 'la rangée du dé dit son verdict').toEqual(['8 ≥ Démoniaque (8+)']);
@@ -113,7 +114,7 @@ describe('GOLDEN — sauvegardes post-touche (applyAttackResult)', () => {
     const bow: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [] } as Weapon;
     setBattle([warden, target, shooter]);
     const before = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!.wounds.current;
-    const suspended = applyAttackResult(banc.getState, banc.setState, shooter, target, bow, meleeHit());
+    const suspended = applyAttackResult(banc.getState, banc.setState, shooter, target, bow, meleeHit(), { suite: { passe: PASSE } });
     const draine = draineEtLit(banc.getState, texteRedige); // la fenêtre est jouée : c'est LÀ que le 1d10 tombe
     const after = banc.getState().battle!;
     expect(draine.slice(after.log.length), 'la rangée du dé dit son verdict').toEqual(['7 ≥ Protection (6+) du Dôme']);
@@ -151,7 +152,7 @@ describe('GOLDEN — sauvegardes post-touche (applyAttackResult)', () => {
       const shooter = enemy({ id: 'e1', label: 'Tireur', pos: { x: 20, y: 5 } });
       const arc: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [], organicProjectile: true } as unknown as Weapon;
       setBattle([warden, target, shooter]);
-      applyAttackResult(banc.getState, banc.setState, shooter, target, arc, meleeHit());
+      applyAttackResult(banc.getState, banc.setState, shooter, target, arc, meleeHit(), { suite: { passe: PASSE } });
       return { pb: banc.getState().battle!.combatants.find((c) => c.id === 'h1')!.wounds.current, rng: battleRng().int(1, 1_000_000) };
     };
     const sans = tirer(false);

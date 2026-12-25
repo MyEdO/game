@@ -30,6 +30,7 @@ import {
   fenetreDuButin,
   fenetreDeDetermination,
   fenetreDuJeu,
+  deCompteParLeGeste,
   fermeturesDeLaFenetre,
   libelleDeLaFenetre,
   libelleDeLaFermeture,
@@ -312,7 +313,7 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
     const fermeture = fermetures.get(cle) ?? null;
     const sansValeur = args.some((a) => !a.optionnel && (a.saisie === 'choix' || a.saisie === 'selection') && !a.valeurs?.some((v) => !v.refus));
     const ouvert = (!regle(g) || reglages.has(cle)) && (!fermeture || FERMETURES_DITES.has(fermeture)) && !sansValeur;
-    return { cle, verbe, libelle: garanti(libelleDuGeste(g, catalogueDu(etat), etat), cle, 'libellé du geste'), arguments: args, ...renduDe(args), attendu: cle === attendu, ouvert, raison: fermeture && libelleDeLaFermeture(fermeture), reglage: effetDuGeste(g) ? effetDuGeste(g) !== 'clot' : regle(g) };
+    return { cle, verbe, libelle: garanti(libelleDuGeste(g, catalogueDu(etat), etat, deCompteParLeGeste(etat, g, fenetre.pid)), cle, 'libellé du geste'), arguments: args, ...renduDe(args), attendu: cle === attendu, ouvert, raison: fermeture && libelleDeLaFermeture(fermeture), reglage: effetDuGeste(g) ? effetDuGeste(g) !== 'clot' : regle(g) };
   });
   const pc = fenetre.etape || fenetre.cle === 'cascade' ? etat.pendingCascade : null;
   const etape = fenetre.etape ? (fenetre.etape.label ?? (fenetre.etape.jet ? libelleDuJet(fenetre.etape.jet) : null)) : null;
@@ -322,8 +323,9 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
   // Le geste que joue Entrée reste aussi le premier à l’écran, sans déplacer les autres entre eux.
   if (gestes.some((g) => verbeDeJetDe(g.verbe))) gestes.sort((a, b) => Number(b.attendu) - Number(a.attendu));
   const doc = documentEnVue(etat);
+  const offre = fenetre.etape?.kind === 'choixDeclenche' ? etape : null;
   const deDuNe = fenetre.etape?.meta?.deDeNaissance;
   const naissance = fenetre.etape?.meta?.naissance ?? (deDuNe && 'naissance' in deDuNe ? deDuNe.naissance : undefined);
   const ne = naissance && porteurParId(etat, naissance.bete);
-  return { disposition, titre: ne ? t('step.naissanceDuFamilier', { animal: dataLabel(ne.label) }) : pc?.title ?? (doc && redigerLeDocument(doc).titre) ?? lieuEnVue(etat)?.nom ?? garanti(libelleDeLaFenetre(fenetre.cle), fenetre.cle, 'titre de la fenêtre'), etape, proprietaire: proprietaireDeLaFenetre(etat, fenetre.proprietaire), gestes };
+  return { disposition, titre: offre ?? (ne ? t('step.naissanceDuFamilier', { animal: dataLabel(ne.label) }) : pc?.title ?? (doc && redigerLeDocument(doc).titre) ?? lieuEnVue(etat)?.nom ?? garanti(libelleDeLaFenetre(fenetre.cle), fenetre.cle, 'titre de la fenêtre')), etape, proprietaire: proprietaireDeLaFenetre(etat, fenetre.proprietaire), gestes };
 }

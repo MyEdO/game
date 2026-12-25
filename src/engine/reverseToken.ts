@@ -23,7 +23,15 @@
  * succès ») et annoncée est celle de la RANGÉE du flux (`EvaluationDeRangee` : ré-opposition, +DR), la
  * même que celle qu'elle écrit.
  */
-import type { ActiveEffect, CharKey, Combatant, JetonDInversion, ReverseQuery, SensDuJeton } from './types';
+import type {
+  ActiveEffect,
+  CharKey,
+  Combatant,
+  JetonDInversion,
+  LigneDeSource,
+  ReverseQuery,
+  SensDuJeton,
+} from './types';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import {
   avecDR,
@@ -47,6 +55,9 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanDe, regleDElanJoue } from './elan';
 import { weaponSkillId } from './combat';
 import { competenceDeGain } from './careerSlots';
+import { groupMatch } from './groups';
+import { passiveMods, passivePartLine } from './trauma';
+import type { PassiveMod } from './ops';
 import { desavantagesDePrivation } from './passifsDePrivation';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effetsAgissants } from './suspension';
@@ -81,13 +92,35 @@ function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery, cat: 
   if (tok.movementOnly && !isMovementSkill(q.skill?.id, cat)) return false;
   if (tok.activite != null && tok.activite !== q.activite) return false;
   if (tok.sort != null && tok.sort !== q.sort) return false;
-  if (tok.domaines && !(q.domaine && tok.domaines.includes(q.domaine))) return false;
-  if (tok.competences && !(q.skill && tok.competences.includes(q.skill.id))) return false;
-  if (tok.contexte != null && !contexteTenu(tok.contexte, q, cat) && !(tok.contexte === 'rencontreDExpedition' && q.suiteDeRencontre)) return false;
-  if (tok.characteristic != null && tok.characteristic !== caracDuTest(c, q, cat)) return false;
-  if (tok.competenceDeGain && !competenceDeGain(c, cat)?.options.some((o) => o.optionId !== undefined && refCouvre({ id: o.optionId, ...(o.spec ? { spec: o.spec } : {}) }, q.skill ?? {}))) return false;
-  if (tok.skill == null) return true;
-  return refCouvre(tok.skill, q.skill ?? {});
+  if (tok.cible && !q.concerne?.(tok.cible.designee)) return false;
+  return sujetCouvert(c, tok, q, cat);
+}
+
+/** Le contexte, la Caractéristique et la Compétence d'une source d'inversion couvrent-ils le Test `q` de `c` ? */
+function sujetCouvert(c: Combatant, vise: Pick<JetonDInversion, 'contexte' | 'characteristic' | 'competenceDeGain' | 'skill' | 'competences' | 'domaines'>, q: ReverseQuery, cat: Catalogue): boolean {
+  if (vise.domaines && !(q.domaine && vise.domaines.includes(q.domaine))) return false;
+  if (vise.competences && !(q.skill && vise.competences.includes(q.skill.id))) return false;
+  if (vise.contexte != null && !contexteTenu(vise.contexte, q, cat) && !(vise.contexte === 'rencontreDExpedition' && q.suiteDeRencontre)) return false;
+  if (vise.characteristic != null && vise.characteristic !== caracDuTest(c, q, cat)) return false;
+  if (vise.competenceDeGain && !competenceDeGain(c, cat)?.options.some((o) => o.optionId !== undefined && refCouvre({ id: o.optionId, ...(o.spec ? { spec: o.spec } : {}) }, q.skill ?? {}))) return false;
+  return vise.skill == null || refCouvre(vise.skill, q.skill ?? {});
+}
+
+/** Les passifs de `c` qui inversent son Test `q` (`InversionPassive`), sources d'Avantage au nom de ce qui les octroie.
+ *  LDB 12 l.42 ; CRB 024 l.50-54 ; DPG 34 l.249, l.337, l.361 ; DPG 21 l.145 */
+export function inversionsPassives(c: Combatant, q: ReverseQuery, cat: Catalogue): LigneDeSource[] {
+  return passiveMods(c, cat).flatMap((m) => {
+    const { op } = m;
+    if (op.op !== 'grantReverseToken' || op.incantationAdverse || (op.menace && op.menace !== q.menace)) return [];
+    if (op.groupes && !op.groupes.some((g) => groupMatch(g, q.vsGroups ?? [], cat))) return [];
+    return sujetCouvert(c, op, q, cat) ? [sourceDuPassif(m, 'avantage', cat)] : [];
+  });
+}
+
+/** La source d'Avantage ou de Désavantage que fait le passif `m`, au nom de ce qui l'octroie. */
+export function sourceDuPassif(m: PassiveMod, sens: SensDuJeton, cat: Catalogue): LigneDeSource {
+  const { label, ref } = passivePartLine(m, 0, cat);
+  return { label, famille: 'jet', ref, sens, cause: ref ? `${ref.category}/${ref.id}` : label };
 }
 
 /** Le jeton ajoute-t-il d'office des DR ou des points de d100 au Test (`dr`, `de`) ? */
@@ -98,23 +131,23 @@ export const ajouteAuTest = (tok: Pick<JetonDInversion, 'dr' | 'de'>): boolean =
 export const apportsAuProchainTest = (c: Combatant, q: ReverseQuery, entame: boolean, cat: Catalogue): ActiveEffect[] =>
   effetsAgissants(c).filter((e) => e.reverseToken && ajouteAuTest(e.reverseToken) && !!e.reverseToken.entame === entame && tokenMatches(c, e.reverseToken, q, cat));
 
-/** Rang d'un jeton : l'illimité d'abord (rien ne se brûle), puis contexte, Compétence, Spécialisation. */
+/** Rang d'un jeton : l'illimité d'abord (rien ne se brûle), puis contexte ou cible, Compétence, Spécialisation. */
 function specificite(tok: JetonDInversion): number {
-  return (tok.illimite ? 8 : 0) + (tok.contexte != null ? 4 : 0) + (tok.skill != null || tok.characteristic != null || tok.competenceDeGain ? 2 : 0) + (tok.skill?.spec != null ? 1 : 0);
+  return (tok.illimite ? 8 : 0) + (tok.contexte != null || tok.cible ? 4 : 0) + (tok.skill != null || tok.characteristic != null || tok.competenceDeGain ? 2 : 0) + (tok.skill?.spec != null ? 1 : 0);
 }
 
 /** Un jeton d'inversion et celui qui le porte. */
 export interface JetonPorte { porteur: Combatant; effet: ActiveEffect }
 
 /** Le jeton qui couvre le Test `q` de `c`, porté par lui ou cessible par l'un de ses alliés (`ReverseQuery.allies`), les
- *  siens d'abord — le PLUS SPÉCIFIQUE : un jeton générique (« Observer une cible ») ne se brûle pas là où un jeton
+ *  siens d'abord — le PLUS SPÉCIFIQUE : un jeton générique (« tout Test ») ne se brûle pas là où un jeton
  *  taillé pour ce Test s'applique ; `unique` : à usage unique seulement. Lustria 88 l.60 */
 function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue, unique = false): JetonPorte | undefined {
   let best: JetonPorte | undefined;
   for (const porteur of [c, ...(q.allies?.() ?? []).filter((a) => a.id !== c.id && !a.dead)]) {
     for (const effet of effetsAgissants(porteur)) {
       const jeton = effet.reverseToken;
-      if (!jeton || jeton.sens || ajouteAuTest(jeton) || (unique && jeton.illimite) || (porteur !== c && !jeton.cessible) || !tokenMatches(c, jeton, q, cat)) continue;
+      if (!jeton || jeton.sens || ajouteAuTest(jeton) || jeton.comptePour !== undefined || (unique && jeton.illimite) || (porteur !== c && !jeton.cessible) || !tokenMatches(c, jeton, q, cat)) continue;
       if (!best || specificite(jeton) > specificite(best.effet.reverseToken!)) best = { porteur, effet };
     }
   }
@@ -154,20 +187,31 @@ function voieTalent(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, e
   return evaluer(tr)?.success ? tr : null;
 }
 
-/** Le Test naturel que l'inversion pose et sa voie, `null` si aucune n'est offerte. Le jeton est LIBRE
- *  (LDB 23 l.209/218 « vous pouvez inverser un Test », sans condition), comme la capacité `libre` (DPG 21 l.205). */
-function inversion(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee, policy: TestPolicy | undefined, cat: Catalogue): { tr: TestResult; viaTalent: boolean } | null {
-  const pol = policy ?? getTestPolicy(cat);
-  const talent = voieTalent(c, q, roll, cible, evaluer, pol, cat);
-  if (talent) return { tr: talent, viaTalent: true };
-  if (capacitePermanente(c, q, cat)?.libre) return { tr: naturel(reverseRoll(roll), cible, pol), viaTalent: true };
-  return jetonApplicable(c, q, cat) ? { tr: naturel(reverseRoll(roll), cible, pol), viaTalent: false } : null;
+/** L'effet de `c` dont son Test `q` compte le dé (`JetonDInversion.comptePour`), au plus bas, sans jamais s'user. DPG 34 l.447 */
+export function deCompte(c: Combatant, q: ReverseQuery, cat: Catalogue): number | undefined {
+  const des = effetsAgissants(c).flatMap(({ reverseToken: r }) => (r?.comptePour !== undefined && tokenMatches(c, r, q, cat) ? [r.comptePour] : []));
+  return des.length ? Math.min(...des) : undefined;
 }
 
-/** Issue de la RANGÉE inversée par la seule voie TALENT, `null` si elle n'est pas offerte : la rangée
- *  qu'aucun joueur ne tient la prend d'office, gratuite et sans perte (LDB 10 ; LDB 85 l.13). */
-export function inversionDeTalent(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee = TEST_NATUREL, cat: Catalogue = catalogueDuProcessus()): IssueDuDe | null {
-  const tr = voieTalent(c, q, roll, cible, evaluer, getTestPolicy(cat), cat);
+/** Le Test naturel que l'inversion pose et sa voie, `null` si aucune n'est offerte. Le jeton est LIBRE
+ *  (LDB 23 l.209/218 « vous pouvez inverser un Test », sans condition) ; la capacité `libre` (DPG 21 l.205), un passif du porteur ou de l'arme le sont aussi,
+ *  et ne se dépensent pas (`gratuite`, comme le Talent). DPG 34 l.103, l.249 */
+function inversion(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee, policy: TestPolicy | undefined, cat: Catalogue): { tr: TestResult; gratuite: boolean } | null {
+  const pol = policy ?? getTestPolicy(cat);
+  const de = deCompte(c, q, cat);
+  if (de !== undefined) return de === roll ? null : { tr: naturel(de, cible, pol), gratuite: true };
+  const talent = voieTalent(c, q, roll, cible, evaluer, pol, cat);
+  if (talent) return { tr: talent, gratuite: true };
+  const gratuite = !!q.parLArme || !!capacitePermanente(c, q, cat)?.libre || inversionsPassives(c, q, cat).length > 0;
+  return gratuite || jetonApplicable(c, q, cat) ? { tr: naturel(reverseRoll(roll), cible, pol), gratuite } : null;
+}
+
+/** Issue de la RANGÉE au dé que son effet compte (`deCompte`), sinon inversée par la seule voie TALENT, `null` si aucune n'est
+ *  offerte : la rangée qu'aucun joueur ne tient la prend d'office, gratuite et sans perte (LDB 10 ; LDB 85 l.13 ;
+ *  DPG 34 l.447). */
+export function inversionDOffice(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee = TEST_NATUREL, cat: Catalogue = catalogueDuProcessus()): IssueDuDe | null {
+  const de = deCompte(c, q, cat);
+  const tr = de !== undefined ? naturel(de, cible, getTestPolicy(cat)) : voieTalent(c, q, roll, cible, evaluer, getTestPolicy(cat), cat);
   return tr ? issueDuDe(evaluer(tr)) : null;
 }
 
@@ -184,14 +228,14 @@ export function reversePreview(c: Combatant, q: ReverseQuery, roll: number, cibl
   return inv ? issueDuDe(evaluer(inv.tr)) : null;
 }
 
-/** Applique RÉELLEMENT l'inversion (Talent d'abord — gratuit, illimité — puis jeton, consommé) : rend le
+/** Applique RÉELLEMENT l'inversion (Talent ou passif d'abord — gratuits, illimités — puis jeton, consommé) : rend le
  *  Test naturel que la rangée évalue, `null` si aucune voie n'est offerte (0 gaspillage). Le jeton permute
  *  TOUJOURS une fois offert (choix du joueur, #558) : l'issue peut rester ratée ou dégrader un succès. Ce que le retrait
  *  du jeton dit va dans `recueil`. */
 export function applyReverse(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, recueil: Applique, evaluer: EvaluationDeRangee = TEST_NATUREL, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): TestResult | null {
   const inv = inversion(c, q, roll, cible, evaluer, policy, cat);
   if (!inv) return null;
-  if (!inv.viaTalent) consumeReverseToken(c, q, recueil, cat);
+  if (!inv.gratuite) consumeReverseToken(c, q, recueil, cat);
   return inv.tr;
 }
 
@@ -203,7 +247,7 @@ export function applyReverse(c: Combatant, q: ReverseQuery, roll: number, cible:
  *  porteur résolu (`c` à `null`) ; un porteur distrait (`estDistrait`) n'en compte aucune d'Avantage.
  *  CRB 024 l.50-54, l.144 ; CRB 037 l.13 ; CRB 021 l.199 */
 export function soldeDuTest(c: Combatant | null, q: ReverseQuery, cible: Cible, cat: Catalogue = catalogueDuProcessus()): { net: number; pour: ActiveEffect[]; contre: ActiveEffect[] } {
-  const sources = c ? effetsAgissants(c).filter((e) => (e.reverseToken?.sens || e.reverseToken?.illimite) && tokenMatches(c, e.reverseToken, q, cat)) : [];
+  const sources = c ? effetsAgissants(c).filter(({ reverseToken: j }) => j && (j.sens || (j.illimite && j.comptePour === undefined)) && tokenMatches(c, j, q, cat)) : [];
   const inverseParAvantage = getTestPolicy(cat).inversion === 'avantage';
   const pour = sources.filter(({ reverseToken: j }) => j!.sens === 'avantage' || (!j!.sens && inverseParAvantage));
   const contre = sources.filter((e) => e.reverseToken!.sens === 'desavantage');

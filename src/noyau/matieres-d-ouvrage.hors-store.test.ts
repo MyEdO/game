@@ -33,17 +33,17 @@ const ARTISANAT = 'craft';
 const TREMPE = 'trempe-au-sang-de-dragon';
 const ECAILLES = 'ecailles-de-leviathan';
 
-function forgeron(): Combatant {
+function armurier(): Combatant {
   const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 738 }), { gold: 5000, silver: 0, brass: 0 }, idsDeTest);
   const appris = (id: string, spec: string, characteristic: 'intelligence' | 'dexterite') => ({ id, spec, characteristic, advances: 129 - h.characteristics[characteristic] });
   return outiller({
     ...h, id: 'A', expertConnu: expertDeTest(), items: (h.items ?? []).filter((i) => i.kind !== 'armor'),
-    skills: [...h.skills.filter((s) => s.id !== 'metier' && s.id !== 'savoir'), appris('savoir', 'magie', 'intelligence'), appris('savoir', 'betes-sauvages', 'intelligence'), appris('metier', 'forgeron', 'dexterite')],
+    skills: [...h.skills.filter((s) => s.id !== 'metier' && s.id !== 'savoir'), appris('savoir', 'magie', 'intelligence'), appris('savoir', 'betes-sauvages', 'intelligence'), appris('metier', 'armurier', 'dexterite')],
     talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
   });
 }
 function interludeApres(butin: readonly string[], catalogue?: Catalogue): Banc {
-  const banc = ouvrirLeBanc({ graine: 738, desFixes: false, etat: { party: [forgeron()] }, ...(catalogue ? { catalogue } : {}) });
+  const banc = ouvrirLeBanc({ graine: 738, desFixes: false, etat: { party: [armurier()] }, ...(catalogue ? { catalogue } : {}) });
   for (const creature of butin) depecer(banc, creature, 'A');
   banc.setState({ screen: 'interlude' });
   banc.actions.ouvrirLInterlude(3);

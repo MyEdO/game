@@ -2,7 +2,7 @@
  * Gardes GÉNÉRIQUES du catalogue d'Activités livré (`activities.json`), jouées sur toutes ses entrées.
  *
  * Une Activité consomme un créneau du budget d'Activités (LDB 23 l.5). Une entrée sans issue mécanique — ni
- * `resolver`, ni `onSuccess`, ni bande d'`outcomes`, ni effet d'Étape/de Scène, ni effet dans le Flow d'une entrée
+ * `resolver`, ni ouvrage à faire, ni `onSuccess`, ni bande d'`outcomes`, ni effet d'Étape/de Scène, ni effet dans le Flow d'une entrée
  * d'offre — dépense donc ce créneau contre rien : ou l'entrée porte son issue, ou elle porte sa dette `blocked`, que
  * `activitiesFor` retire de tous les catalogues jouables (#735).
  */
@@ -20,9 +20,14 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const CONTEXTS: ActivityContext[] = ['interlude', 'voyage', 'mer', 'bataille', 'bataille-round', 'auberge', 'convoi'];
 
+/** Les Activités qui sont un acte de pénitence de tout culte. LDB 40 l.50 */
+const ACTES_DE_PENITENCE = new Set<string>(regles.flatMap((r) => r.actesDeFoi?.penitencesDeTousLesCultes ?? []).flatMap((p) => p.activites ?? []));
+
 /** L'Activité porte-t-elle une issue que le moteur sait jouer ? (issue de Personnage, d'Étape ou de
- *  Scène de bataille — `sceneKind`/`grantsFlag` sont résolus par `massBattleFlow` ; effet du Flow d'une entrée d'offre ; part d'un convoi, lue par `besoinsDeLaCargaison`.) */
+ *  Scène de bataille — `sceneKind`/`grantsFlag` sont résolus par `massBattleFlow` ; effet du Flow d'une entrée d'offre ;
+ *  part d'un convoi, lue par `besoinsDeLaCargaison` ; acte de pénitence que tout dieu reconnaît, LDB 40 l.50.) */
 function produitQuelqueChose(def: ActivityDef): boolean {
+  if (ACTES_DE_PENITENCE.has(def.id)) return true;
   if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'effet' ? 'stop' : undefined));
   return !!(def.ouvrage || def.resolver || def.onSuccess?.length || def.outcomes?.length || def.stageOutcome || def.sceneKind || def.grantsFlag || def.convoi);
 }

@@ -67,8 +67,8 @@ export type SortDUnCaptif = (typeof SORTS_D_UN_CAPTIF)[number];
 /** L'Activité dont l'évasion joue le Test. DSLF 095 */
 const EVASION = 'evasion';
 
-/** Ce que la compagnie `compagnie` fait des captifs est-il fermé maintenant : en combat, sous une rencontre révélée, ou inconnue. PUR. */
-function refusDAgir(s: EnJeu, compagnie: IdDeCompagnie): RaisonDuRefus | null {
+/** Ce que la compagnie `compagnie` fait au tour, hors de son ordre, est-il fermé maintenant : en combat, sous une rencontre révélée, ou inconnue. PUR. */
+export function refusDAgir(s: Jeu, compagnie: IdDeCompagnie): RaisonDuRefus | null {
   if (s.battle) return { motif: 'tourApresLeCombat' };
   if (s.tourDeCampagne?.rencontres.length) return { motif: 'tourRevele' };
   return compagnieParId(s, compagnie) ? null : { motif: 'compagnieHorsDeLaPartie' };

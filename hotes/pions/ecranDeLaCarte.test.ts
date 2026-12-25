@@ -14,7 +14,7 @@ import { VIE_DE_LA_PAGE } from './page';
 const modele = (sous: string): EcranDeLaCarte => ({
   titre: { nom: 'Le Pays', sous, marque: 'Tour 1', icone: { trace: '' } },
   monde: MONDE, motifs: MOTIFS,
-  rencontres: [{ ou: { lieu: 'bourg' }, apercu: { nom: 'Rencontre au bourg', nature: 'Tour 1' }, attrs: 'data-revoir="0"', geste: 'Revoir' }],
+  rencontres: [{ ou: { lieu: 'bourg' }, apercu: { nom: 'Rencontre au bourg', nature: 'Tour 1' }, revoir: { attrs: 'data-revoir="0"', geste: 'Revoir' } }],
   panneaux: [{ id: 'chronique', nom: 'Chronique', icone: { trace: '' }, contenu: '<p class="contenu-du-projet">Tour 1</p>' }],
   appel: { libelle: 'Tour suivant', attrs: 'data-tour', icone: { trace: '' }, fermee: false },
   avertissement: null,

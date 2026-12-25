@@ -12,11 +12,19 @@
     "sansAugmentation": {
       "removeType": "atout"
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 296,
       "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Maniées sans Augmentation, LDB 62 l.139 ; CRB 086 l.19."
-    }
+    },
+    "metiers": [
+      "forgeron",
+      "armurier",
+      "ferronnier",
+      "charpentier",
+      "sulpteur-sur-bois"
+    ]
   },
   {
     "id": "bagarre",
@@ -31,11 +39,19 @@
     "sansAugmentation": {
       "removeType": "atout"
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 296,
       "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Maniées sans Augmentation, LDB 62 l.139 ; CRB 086 l.19."
     },
+    "metiers": [
+      "forgeron",
+      "armurier",
+      "ferronnier",
+      "charpentier",
+      "sulpteur-sur-bois"
+    ],
     "variants": [
       {
         "when": {
@@ -63,11 +79,19 @@
     "sansAugmentation": {
       "removeType": "atout"
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 296,
       "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Maniées sans Augmentation, LDB 62 l.139 ; CRB 086 l.19."
-    }
+    },
+    "metiers": [
+      "forgeron",
+      "armurier",
+      "ferronnier",
+      "charpentier",
+      "sulpteur-sur-bois"
+    ]
   },
   {
     "id": "cavalerie",
@@ -82,6 +106,7 @@
     "sansAugmentation": {
       "removeType": "atout"
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 296,
@@ -100,6 +125,11 @@
         },
         "improviseeAPied": true
       }
+    ],
+    "metiers": [
+      "forgeron",
+      "armurier",
+      "ferronnier"
     ]
   },
   {
@@ -115,11 +145,19 @@
     "sansAugmentation": {
       "removeType": "atout"
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 296,
       "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Maniées sans Augmentation, LDB 62 l.139 ; CRB 086 l.19."
-    }
+    },
+    "metiers": [
+      "forgeron",
+      "armurier",
+      "ferronnier",
+      "charpentier",
+      "sulpteur-sur-bois"
+    ]
   },
   {
     "id": "ingenierie-de-melee",
@@ -134,11 +172,15 @@
     "sansAugmentation": {
       "removeType": "atout"
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "guide-des-nains",
       "page": 93,
       "note": "DPG 25 l.15 ; LDB 62 l.139"
-    }
+    },
+    "metiers": [
+      "ingenieur"
+    ]
   },
   {
     "id": "escrime",
@@ -153,6 +195,7 @@
     "sansAugmentation": {
       "removeType": "atout"
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 296,
@@ -188,6 +231,11 @@
           }
         }
       }
+    ],
+    "metiers": [
+      "forgeron",
+      "armurier",
+      "ferronnier"
     ]
   },
   {
@@ -208,11 +256,17 @@
       ],
       "removeType": "atout"
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 296,
       "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Maniées sans Augmentation, LDB 62 l.139, l.147 ; CRB 086 l.19, l.31."
-    }
+    },
+    "metiers": [
+      "forgeron",
+      "armurier",
+      "ferronnier"
+    ]
   },
   {
     "id": "parade",
@@ -229,6 +283,7 @@
     "sansAugmentation": {
       "removeType": "atout"
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 296,
@@ -248,6 +303,13 @@
           "id": "escrime"
         }
       }
+    ],
+    "metiers": [
+      "forgeron",
+      "armurier",
+      "ferronnier",
+      "charpentier",
+      "sulpteur-sur-bois"
     ]
   },
   {
@@ -263,6 +325,7 @@
     "sansAugmentation": {
       "removeType": "atout"
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 297,
@@ -282,6 +345,11 @@
           "dr": -1
         }
       }
+    ],
+    "metiers": [
+      "fabricant-d-arcs",
+      "fabricant-de-fleches",
+      "charpentier"
     ]
   },
   {
@@ -294,11 +362,17 @@
     "rendu": {
       "id": "arc"
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 297,
       "note": "Groupes d'Armes à distance, LDB 62 l.178."
-    }
+    },
+    "metiers": [
+      "fabricant-d-arcs",
+      "fabricant-de-fleches",
+      "charpentier"
+    ]
   },
   {
     "id": "entraves",
@@ -310,6 +384,7 @@
     "rendu": {
       "id": "entraves"
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 297,
@@ -329,6 +404,12 @@
           "portee-d-une-arme"
         ]
       }
+    ],
+    "metiers": [
+      "forgeron",
+      "armurier",
+      "maroquinier",
+      "tisseur"
     ]
   },
   {
@@ -345,6 +426,7 @@
     "manieAussi": {
       "ingenierie": {}
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 297,
@@ -369,6 +451,12 @@
           }
         ]
       }
+    ],
+    "metiers": [
+      "ingenieur",
+      "fabriquant-de-canons",
+      "explosifs",
+      "alchimiste"
     ]
   },
   {
@@ -381,11 +469,18 @@
     "rendu": {
       "id": "fronde"
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 297,
       "note": "Groupes d'Armes à distance, LDB 62 l.178."
-    }
+    },
+    "metiers": [
+      "maroquinier",
+      "tanneur",
+      "forgeron",
+      "tailleur-de-pierre"
+    ]
   },
   {
     "id": "lancer",
@@ -401,6 +496,7 @@
     "sansAugmentation": {
       "removeType": "atout"
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 297,
@@ -420,6 +516,13 @@
           "dr": -1
         }
       }
+    ],
+    "metiers": [
+      "forgeron",
+      "armurier",
+      "ferronnier",
+      "charpentier",
+      "sulpteur-sur-bois"
     ]
   },
   {
@@ -446,6 +549,7 @@
         "removeType": "atout"
       }
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 297,
@@ -467,6 +571,11 @@
           }
         }
       }
+    ],
+    "metiers": [
+      "ingenieur",
+      "fabriquant-de-canons",
+      "explosifs"
     ]
   },
   {
@@ -491,11 +600,17 @@
     "manieAussi": {
       "ingenierie": {}
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 297,
       "note": "Groupes d'Armes à distance, LDB 62 l.178. Atouts Poudre noire et Dévastatrice, LDB 62 l.99. Maniées en Ingénierie, LDB 62 l.192 ; CRB 086 l.110."
-    }
+    },
+    "metiers": [
+      "ingenieur",
+      "fabriquant-de-canons",
+      "explosifs"
+    ]
   },
   {
     "id": "catapulte",
@@ -504,11 +619,17 @@
     "icon": "objet/baliste",
     "kind": "weapon",
     "combat": "distance",
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 297,
       "note": "Groupes d'Armes à distance, LDB 62 l.178."
-    }
+    },
+    "metiers": [
+      "ingenieur",
+      "fabriquant-de-canons",
+      "explosifs"
+    ]
   },
   {
     "id": "poudre-noire-et-ingenierie",
@@ -517,11 +638,17 @@
     "icon": "objet/munition",
     "kind": "ammo",
     "poudre": true,
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 296,
       "note": "Munitions pour poudre noire, LDB 62 l.129."
-    }
+    },
+    "metiers": [
+      "ingenieur",
+      "fabriquant-de-canons",
+      "explosifs"
+    ]
   },
   {
     "id": "doublure",
@@ -531,6 +658,7 @@
     "kind": "armour",
     "couche": 0,
     "rangDePort": "souple",
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 36,
@@ -568,7 +696,12 @@
     },
     "essayage": {
       "id": "essayage-cuir"
-    }
+    },
+    "metiers": [
+      "tailleur",
+      "tanneur",
+      "maroquinier"
+    ]
   },
   {
     "id": "cuir-souple",
@@ -579,6 +712,7 @@
     "matiere": "leather",
     "couche": 1,
     "seuil": 0,
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 300
@@ -683,7 +817,11 @@
     },
     "essayage": {
       "id": "essayage-cuir"
-    }
+    },
+    "metiers": [
+      "tanneur",
+      "maroquinier"
+    ]
   },
   {
     "id": "cuir-bouilli",
@@ -693,6 +831,7 @@
     "kind": "armour",
     "matiere": "leather",
     "couche": 2,
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 300
@@ -796,7 +935,11 @@
     },
     "essayage": {
       "id": "essayage-cuir"
-    }
+    },
+    "metiers": [
+      "tanneur",
+      "maroquinier"
+    ]
   },
   {
     "id": "mailles",
@@ -807,6 +950,7 @@
     "matiere": "metal",
     "couche": 3,
     "seuil": 2,
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 300
@@ -953,7 +1097,12 @@
     },
     "essayage": {
       "id": "essayage-mailles"
-    }
+    },
+    "metiers": [
+      "batteur-d-armure",
+      "armurier",
+      "forgeron"
+    ]
   },
   {
     "id": "brigandine",
@@ -972,6 +1121,7 @@
         "id": "brassards-cloutes"
       }
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 36,
@@ -997,7 +1147,12 @@
     },
     "essayage": {
       "id": "essayage-mailles"
-    }
+    },
+    "metiers": [
+      "armurier",
+      "batteur-d-armure",
+      "maroquinier"
+    ]
   },
   {
     "id": "plate",
@@ -1008,6 +1163,7 @@
     "matiere": "metal",
     "couche": 5,
     "seuil": 4,
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 300
@@ -1249,7 +1405,12 @@
     },
     "essayage": {
       "id": "essayage-plate"
-    }
+    },
+    "metiers": [
+      "batteur-d-armure",
+      "armurier",
+      "forgeron"
+    ]
   },
   {
     "id": "armure-du-chaos",
@@ -1294,11 +1455,25 @@
     "label": "Vêtements et Accessoires",
     "icon": "objet/cape",
     "kind": "inventory",
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 302,
       "note": "Chapitre dédié « Vêtements et Accessoires » (LDB 64-74, un chapitre par catégorie d'inventaire)."
-    }
+    },
+    "metiers": [
+      "tailleur",
+      "tisseur",
+      "cordonnier",
+      "maroquinier",
+      "tanneur",
+      "joallier",
+      "orfevre",
+      "lapidaire",
+      "colifichets",
+      "graveur",
+      "sulpteur-sur-bois"
+    ]
   },
   {
     "id": "nourriture-boisson-et-hebergement",
@@ -1330,11 +1505,20 @@
     "label": "Livres et documents",
     "icon": "fichier/document",
     "kind": "inventory",
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 305,
       "note": "Chapitre dédié « Livres et documents » (LDB 64-74, un chapitre par catégorie d'inventaire)."
-    }
+    },
+    "metiers": [
+      "reliure",
+      "enluminure",
+      "imprimerie",
+      "calligraphe",
+      "cartographe",
+      "artiste"
+    ]
   },
   {
     "id": "outils-professionnels-et-ateliers",
@@ -1378,11 +1562,17 @@
     "label": "Herbes et potions",
     "icon": "objet/pot",
     "kind": "inventory",
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
       "page": 307,
       "note": "Chapitre dédié « Herbes et potions » (LDB 64-74, un chapitre par catégorie d'inventaire)."
-    }
+    },
+    "metiers": [
+      "herboriste",
+      "apothicaire",
+      "alchimiste"
+    ]
   },
   {
     "id": "protheses",
@@ -1415,11 +1605,17 @@
     "icon": "objet/baliste",
     "kind": "weapon",
     "siege": true,
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "aux-armes",
       "page": 122,
       "note": "AA 10 l.136, section « Les armes de siège »."
-    }
+    },
+    "metiers": [
+      "ingenieur",
+      "fabriquant-de-canons",
+      "explosifs"
+    ]
   },
   {
     "id": "munition-de-siege",
@@ -1427,11 +1623,17 @@
     "label": "Munitions de siège",
     "icon": "objet/munition",
     "kind": "weapon",
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "aux-armes",
       "page": 124,
       "note": "AA 10 l.198, « TABLEAU DES MUNITIONS DE SIÈGE »."
-    }
+    },
+    "metiers": [
+      "ingenieur",
+      "fabriquant-de-canons",
+      "explosifs"
+    ]
   },
   {
     "id": "machine-de-guerre",
@@ -1440,10 +1642,16 @@
     "icon": "objet/canon",
     "kind": "weapon",
     "combat": "distance",
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 88,
       "note": "Confirmé par l'item `baliste-ade2` (weaponGroup:machine-de-guerre, source ADE II 08 l.238)."
-    }
+    },
+    "metiers": [
+      "ingenieur",
+      "fabriquant-de-canons",
+      "explosifs"
+    ]
   }
 ]

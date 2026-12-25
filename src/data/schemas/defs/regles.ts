@@ -21,7 +21,11 @@ import { integriteSchema } from '../grammaire/integrite';
 import { faveurDuPacteSchema } from '../grammaire/pacte';
 import { passageSchema } from '../grammaire/passage';
 import { tenebresSchema } from '../grammaire/tenebres';
-import { echangeDActeRuineuxSchema, gainDActeReconnuSchema } from '../grammaire/motivation';
+import {
+  actesDeFoiSchema,
+  gainDActeReconnuSchema,
+  echangeDActeRuineuxSchema,
+} from '../grammaire/motivation';
 import { courseComplexeSchema, epreuvesDePoursuiteSchema } from '../grammaire/poursuite';
 import {
   castingNumberModSchema,
@@ -36,16 +40,18 @@ import {
   sourceRefSchema,
   gainsDeCorruptionSchema,
 } from '../grammaire/valeurs';
+import { walkConditionLeaves } from '../../../engine/flowCore';
 import { REGLE_DU_STATUT } from '../../../engine/ruleRefs';
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
 import { creationDArtefactSchema } from '../grammaire/creationDArtefact';
+import { preparationsSchema, runesNainesSchema } from '../grammaire/fabrication';
 import { baremeDArtisanatSchema } from '../grammaire/ouvrage';
-import { preparationsSchema } from '../grammaire/fabrication';
 import { reparationParUnHerosSchema } from '../grammaire/reparation';
 import { recuperationDeMunitionSchema } from '../grammaire/objetMagique';
 import {
   conditionDuTestSchema,
+  conditionSurLaVue,
   sensDuJetonSchema,
   testFixeAVoiesSchema,
   porteurDeTestFixe,
@@ -210,6 +216,8 @@ const doc = document(
     soinAuRepos: z.literal(true).optional(),
     /** ADE II 04 l.94, l.98, l.371 ; ZI 13 l.878 */
     creationDArtefact: creationDArtefactSchema.optional(),
+    /** DPG 33 l.17, l.37, l.43 */
+    runesNaines: runesNainesSchema.optional(),
     /** LDB 23 l.76-95 ; CRB 048 l.100-127 */
     artisanat: baremeDArtisanatSchema.optional(),
     preparations: preparationsSchema.optional(),
@@ -265,6 +273,12 @@ const doc = document(
     tenebres: tenebresSchema.optional(),
     /** LDB 17 l.81-83 */
     acteReconnu: gainDActeReconnuSchema.optional(),
+    /** LDB 40 l.29, l.100 */
+    actesDeFoi: actesDeFoiSchema.optional(),
+    /** `target` : la victime ; `caster` : l'auteur. LDB 40 l.25-31 */
+    condition: conditionSurLaVue('Condition de la règle').superRefine((v, ctx) => walkConditionLeaves(v, (c) => {
+      if (c.kind === 'legitimeDefense') ctx.addIssue({ code: 'custom', message: 'La Condition que la règle définit ne se lit pas elle-même.' });
+    })).optional(),
     acteRuineux: echangeDActeRuineuxSchema.optional(),
     /** LDB 15 l.90-94 ; CRB 032 l.108-114 */
     obstaclesDePoursuite: ref('table', undefined, 'tiree').optional(),
@@ -325,6 +339,7 @@ const doc = document(
     protegesDuSoin: { label: 'Protégés du soin', hint: 'Le soignant à la réussite du Test de Guérison, et les autres personnages que ses DR protègent ce jour' },
     soinAuRepos: { label: 'Soin au repos', hint: 'Vrai : le jour veillé ne réduit la Durée que si le patient s’est reposé ce jour' },
     creationDArtefact: { label: 'Création d’un artefact', hint: 'Les DR du Test étendu, le Talent exigé, les capacités magiques au plus d’un objet et les issues du produit fini' },
+    runesNaines: { label: 'Règles des runes', hint: 'Les runes naines, et parmi elles les runes maîtresses, qu’un même objet tient au plus, et l’écart où deux objets runiques se jugent' },
     artisanat: { label: 'Barème d’Artisanat', hint: 'Les DR par gamme de prix, les Difficultés par Disponibilité, les DR par Atout et la part du prix que coûtent les matériaux' },
     preparations: { label: 'Métiers des préparations', hint: 'Par forme de préparation, les Métiers qui la fabriquent et le modificateur de leur Test' },
     recuperationDeMunition: { label: 'Récupération d’une munition magique', hint: 'La chance de retrouver intacte celle qui a manqué sa cible, selon le sol' },
@@ -350,6 +365,8 @@ const doc = document(
     drDeSonPropreSort: { label: 'DR contre son propre Sort', hint: 'Le DR ajouté au Test de qui dissipe son propre Sort' },
     drParNiveau: { label: 'DR par Niveau de Talent', hint: 'Le DR qu’un Niveau de Talent ajoute au Test réussi que vise sa ligne « Tests » ; absent : aucun' },
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
+    condition: { label: 'Condition définie', hint: 'Ce que vérifient la victime (cible) et l’auteur (lanceur) pour que la règle s’applique' },
+    actesDeFoi: { label: 'Actes de foi', hint: 'La période où un commandement enfreint et une pénitence ne comptent qu’une fois, et les pénitences de tous les cultes' },
     integrite: { label: 'Intégrité du lieu', hint: 'Ce que risque un lieu fragile et ce qui suit, lu sur les scènes et les temps d’Étape qui désignent la règle' },
     tenebres: { label: 'Ténèbres', hint: 'Ce qu’il en coûte de courir sans voir et de porter la seule lumière' },
     passage: { label: 'Passage étroit', hint: 'Les Tailles qui y tiennent et ce qu’y subit chaque occupant, lus sur les cases des terrains qui désignent la règle' },

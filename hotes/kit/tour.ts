@@ -204,18 +204,19 @@ function apercuDuSort(p: Entite, nature: string, vers: 'droite' | 'bas'): string
 }
 
 /** L'aperçu de la cible survolée (`combat.apercu`) : son nom, ses Blessures en jauge, l'arme et le jet d'attaque qu'il
- *  prépare (son seuil, chacun de ses modificateurs), chaque autre fait en ligne, sa note au pied. */
+ *  prépare (son seuil, chacun de ses modificateurs), chaque autre fait en ligne, ce qu'il coûte à la foi de l'attaquant, sa note au pied. */
 function apercuDeLaCible(p: Entite): string {
   const pv = p.elements.find((e) => e.type === 'jauge');
   const arme = p.elements.find((e) => e.type === 'ligne' && e.id === 'arme');
   const note = p.elements.find((e) => e.type === 'ligne' && e.id === 'note');
+  const infraction = p.elements.find((e) => e.type === 'ligne' && e.id === 'infraction');
   const lignes = p.elements.map((e) => {
     if (e.type === 'jet') {
       return regle({ libelle: esc(e.libelle), valeur: esc(e.cible ?? ''), variante: 'tabulaire', etat: 'seuil' })
         + e.modificateurs.map((m) => regle({ libelle: esc(m.libelle), valeur: esc(m.valeur ?? ''), variante: 'tabulaire', format: enNombre(m.valeur ?? '') })).join('');
     }
     return e.type === 'puce' ? regle({ libelle: esc(e.libelle), valeur: esc(e.valeur ?? ''), variante: 'tabulaire', format: enNombre(e.valeur ?? '') }) : '';
-  }).join('');
+  }).join('') + (infraction?.type === 'ligne' ? glose({ texte: esc(infraction.texte), variante: 'avertissement' }) : '');
   return `<div id="apercu-cible">${apercuDuTour({ nom: esc(p.nom), nature: MOTS.cible, corps: corpsDuTour({
     pv: pv?.type === 'jauge' ? `${jauge(pv.courant / pv.max, { taille: 'forte' })}<b>${pv.courant} / ${pv.max}</b>` : '',
     titre: `${MOTS.attaque}${arme?.type === 'ligne' ? `${separateur()}${esc(arme.texte)}` : ''}`, lignes, pied: note?.type === 'ligne' ? `${esc(note.texte)}. ${MOTS.confirmer}` : '',
@@ -272,16 +273,36 @@ const LETTRES_DE_DEUX_VOISINS = 15;
 const serre = (noms: readonly string[], k: number) =>
   [k - 1, k + 1].some((v) => noms[v] !== undefined && noms[v].length + noms[k].length > LETTRES_DE_DEUX_VOISINS);
 
+/** Des cases d'emplacements rapides, rang par rang : la plaque du rang (`plaqueDe`) et, dessous, son nom sans ce qu'il répète
+ *  d'un autre (`sansDebutCommun`), vide pour une libre ; `attrs` : ceux de la case. */
+const casesRapides = (libelles: readonly string[], plaqueDe: (k: number) => string, attrs: (k: number) => string = () => '') => {
+  const noms = sansDebutCommun(libelles);
+  return noms.map((nom, k) => `<div class="case-r${serre(noms, k) ? ' serre' : ''}"${attrs(k)}>${plaqueDe(k)}<span class="rubrique">${esc(nom)}</span></div>`).join('');
+};
+
 /** Les emplacements rapides, toujours en vue à gauche de la barre : la touche, le dessin de ce qui l'occupe,
  *  son nom dessous, rien pour une case libre, sans ce qu'il répète d'un autre (`sansDebutCommun`) ; l'armé pressé, le refusé fermé, son refus en bulle.
  *  La libre se presse pour se garnir, toutes au clic droit et à l'appui long (`data-menu`) ; celle qu'on garnit (`garnie`) en
  *  lumière, sans bulle. */
 function rapidesDuTour(cases: readonly (Bouton | Ligne)[], garnie: string | undefined, d: DessinsDeLHote): string {
-  const noms = sansDebutCommun(cases.map((e) => (e.type === 'bouton' ? e.libelle : '')));
-  return `<div id="rapides">${cases.map((e, k) => `<div class="case-r${serre(noms, k) ? ' serre' : ''}" data-menu="${esc(e.id)}">${e.type === 'bouton'
-    ? plaque('', gesteDuBouton(e), { icone: e.icone ? d.icone(e.icone) : undefined, numero: String(k + 1), armee: e.presse, fermee: e.refus !== null, survol: e.id === garnie, titre: e.id === garnie ? '' : esc([e.refus ?? e.detail, MOTS.changer].filter(Boolean).join('\n')) })
-    : plaque('', `${designe('ligne', e.id)} data-a="garnir" aria-label="${MOTS.libre(k + 1)}"`, { numero: String(k + 1), vide: true, survol: e.id === garnie, titre: e.id === garnie ? '' : MOTS.garnir })}<span class="rubrique">${esc(noms[k])}</span></div>`).join('')}</div>`;
+  return `<div id="rapides">${casesRapides(cases.map((e) => (e.type === 'bouton' ? e.libelle : '')), (k) => {
+    const e = cases[k];
+    const survol = e.id === garnie;
+    return e.type === 'bouton'
+      ? plaque('', gesteDuBouton(e), { icone: e.icone ? d.icone(e.icone) : undefined, numero: String(k + 1), armee: e.presse, fermee: e.refus !== null, survol, titre: survol ? '' : esc([e.refus ?? e.detail, MOTS.changer].filter(Boolean).join('\n')) })
+      : plaque('', `${designe('ligne', e.id)} data-a="garnir" aria-label="${MOTS.libre(k + 1)}"`, { numero: String(k + 1), vide: true, survol, titre: survol ? '' : MOTS.garnir });
+  }, (k) => ` data-menu="${esc(cases[k].id)}"`)}</div>`;
 }
+
+/** Les emplacements rapides d'un héros à sa fiche (`fiche.rapides`), les cases de la barre du tour (`rapidesDuTour`) :
+ *  chacune se presse pour s'ouvrir au volet, l'ouverte en lumière ; la libre est celle sans dessin. */
+export const rapidesDeLaFiche = (cases: readonly Bouton[], d: DessinsDeLHote): string =>
+  casesRapides(cases.map((e) => (e.icone ? e.libelle : '')), (k) => {
+    const e = cases[k];
+    return plaque('', `${gesteDuBouton(e)} aria-pressed="${e.presse}" aria-label="${e.icone ? esc(e.libelle) : MOTS.libre(k + 1)}"`, {
+      icone: e.icone ? d.icone(e.icone) : undefined, numero: String(k + 1), vide: !e.icone, survol: e.presse, titre: e.presse || e.apercu ? '' : esc(e.detail ?? MOTS.garnir),
+    });
+  });
 
 /** Ce qu'on range dans un emplacement rapide (`g`, `garnitureDuRapide` de l'hôte), ouvert au-dessus de lui : ses lignes, ses
  *  gestes et ses groupes, qui défilent sous son nom et la croix qui le referme ; ce qui ne se joue pas à cet instant,
@@ -395,7 +416,7 @@ export const FENETRE_DE_COMBAT = {
         axes: { zone: 'fenetre.reglages', ids: ['surincantationCibles', 'surincantationPortee', 'surincantationZone', 'surincantationDuree', 'surincantationDegats', 'surincantationOption'].map(REGLAGE('incantation')) },
         ciblesDuSort: { zone: 'fenetre.corps', ids: ['cible/'] },
         sorte: { zone: 'fenetre.corps', ids: ['sorte'] },
-        figure: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique')] },
+        figure: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique'), REGLAGE_D_ATTAQUE('localisationAuPalier')] },
         termes: { zone: 'fenetre.corps', ids: ['terme/'] },
         cartes: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('reaction'), REGLAGE('corruption')('nature')] },
         cartesAuSurvol: { zone: 'fenetre.reglages', ids: [REGLAGE('chansonDeMarin')('chanson')] },
@@ -416,8 +437,8 @@ export const FENETRE_DE_COMBAT = {
         verdict: { zone: 'fenetre.corps', ids: ['verdict'] },
         issue: { zone: 'fenetre.corps', ids: ['issue'] },
         choix: { zone: 'fenetre.reglages', ids: CHOIX_EN_CARTES },
-        localisation: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique')] },
-        bascules: { zone: 'fenetre.reglages', ids: ['deuxArmes', 'retenirSesCoups', 'feinte', 'empoigner', 'tourbillon', 'sansLaCorde'].map(REGLAGE_D_ATTAQUE) },
+        localisation: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique'), REGLAGE_D_ATTAQUE('localisationAuPalier')] },
+        bascules: { zone: 'fenetre.reglages', ids: ['deuxArmes', 'retenirSesCoups', 'feinte', 'imposerLeDe', 'empoigner', 'tourbillon', 'manoeuvre', 'sansLaCorde'].map(REGLAGE_D_ATTAQUE) },
       },
     },
 
@@ -689,14 +710,14 @@ const note = (e: Element, d: DessinsDeLHote): string =>
 
 /** Une valeur d'un choix sans dé en carte, armée quand elle est retenue, fermée de son refus : son nom, ce qu'elle
  *  désigne ouvert (`page`) : le portrait du combattant qu'elle nomme, ses lignes l'une sous l'autre (une puce, son
- *  libellé et sa valeur), sa `marque` ; funeste quand ce qu'elle désigne alerte. */
+ *  libellé et sa valeur), sa `marque` ; son détail entier en bulle ; funeste quand ce qu'elle désigne alerte. */
 export function carteDeLaValeur(b: Bouton, d: DessinsDeLHote): string {
   const els = b.page?.elements ?? [];
   const visage = els.find((x) => x.type === 'portrait');
   const marque = els.find((x) => x.type === 'puce' && x.id === 'marque');
   const lignes = els.flatMap((x) => (x.type === 'ligne' ? [esc(x.texte)] : x.type === 'puce' && x !== marque ? [`${esc(x.libelle)}${separateur()}${esc(x.valeur ?? '')}`] : []));
   return carte({
-    nom: esc(b.libelle), sous: lignes.join(`${separateur()}<br>`) || enLigne(b.detail ?? ''), attrs: gesteDuBouton(b),
+    nom: esc(b.libelle), sous: lignes.join(`${separateur()}<br>`) || enLigne(b.detail ?? ''), titre: esc(b.detail ?? ''), attrs: gesteDuBouton(b),
     portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'moyen') : '', marque: marque?.type === 'puce' ? esc([marque.valeur, marque.libelle].filter(Boolean).join(' ')) : '',
     armee: b.presse, fermee: b.refus !== null, funeste: b.page?.ton === 'alerte',
   });

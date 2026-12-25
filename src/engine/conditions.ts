@@ -43,7 +43,7 @@ import {
   flowPorteUneOp,
 } from './flowCore';
 import { conditionLockCtx } from './actorView';
-import { tickRound, tickTurn, type Duration } from './duration';
+import { tickPenitence, tickRound, tickTurn, type Duration } from './duration';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
 import {
@@ -83,7 +83,7 @@ import {
 import { effetsAgissants, memeSource } from './suspension';
 import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
-import { eviterLePremier } from './premierEvite';
+import { eviterLePremier, eviteToujours } from './premierEvite';
 import { featuresOf } from './combatFeatures/talents';
 import type {
   GameOp,
@@ -405,13 +405,13 @@ function poserEtatSansBascule(
   const pions = gagnes + pionsDeLaSurcharge(c, id, pose, cat);
   const elanAvant = elanDe(c) !== 0 && !groupAdvantage(cat);
   const aLaPose = regleDElanJoue('etat', cat);
-  const perteALaPose = elanAvant && aLaPose && !laPerteDElanRevientALEffet(c, cat) ? perdreLElan(c, 'tout', 'etat', cat) : null; // LDB 16 l.7
+  const perteALaPose = elanAvant && aLaPose && !laPerteDElanRevientALEffet(c, cat) ? perdreLElan(c, 'tout', 'etat', cat, sourceId) : null; // LDB 16 l.7
   const gagne = faitsDesPoses(c, [id], () => poserLesPions(c, id, pions, sourceId, pose, duree, cat, suites)).length > 0;
   const faits: FaitsDeLaPose = {
     elanEnJeu: elanAvant && (aLaPose || (gagne && entreeDe('etats', id, cat)?.condition === true && regleDElanJoue('conditionGagnee', cat))),
     ...(pose.source && { source: pose.source }),
   };
-  const perteAuGain = faits.elanEnJeu && !aLaPose && !laPerteDElanRevientALEffet(c, cat) ? perdreLElan(c, 'tout', 'conditionGagnee', cat) : null; // CRB 042 l.7
+  const perteAuGain = faits.elanEnJeu && !aLaPose && !laPerteDElanRevientALEffet(c, cat) ? perdreLElan(c, 'tout', 'conditionGagnee', cat, sourceId) : null; // CRB 042 l.7
   // EDOC 08 l.176
   if (gagne && id === COND.extenue && c.etapeDeRepos && c.etapeDeRepos.au === undefined) delete c.etapeDeRepos;
   if (aLaPose || gagne) onConditionGained?.(c, id, faits);
@@ -419,9 +419,12 @@ function poserEtatSansBascule(
 }
 
 /** Les `value` pions de l'État `id` que gagne `c`, un de moins à chaque gain qu'une de ses capacités réduit (`gainReduit`),
- *  sinon au premier d'une période (`premierEvite`), puis multipliés (`gainMultiplie`). CRB 021 l.332, l.624 ; ADE II 04 l.485, l.503 ; RM 48 l.380 */
+ *  sinon au premier d'une période (`premierEvite`), puis multipliés (`gainMultiplie`) ; aucun d'un État
+ *  qu'il évite toujours. CRB 021 l.332, l.624 ; ADE II 04 l.485, l.503 ; DPG 34 l.201 ; RM 48 l.380 */
 function pionsDuGain(c: Combatant, id: string, value: number, pose: PoseDEtat, cat: Catalogue): number {
-  if (value <= 0 || pose.derivedFrom) return value;
+  if (value <= 0) return value;
+  if (eviteToujours(c, { quoi: 'etat', id }, cat)) return 0;
+  if (pose.derivedFrom) return value;
   const reduit = featuresOf(c, cat).some(({ def }) => def.gainReduit?.etats.some((r) => r === id)) || eviterLePremier(c, { quoi: 'etat', id }, cat);
   const facteur = opsDuPorteur(c, 'gainMultiplie', cat).reduce((n, o) => (o.etat.id === id ? n * o.facteur : n), 1);
   return (reduit ? value - 1 : value) * facteur;
@@ -1348,7 +1351,7 @@ function dansSonTerrain(op: PassiveMod['op'], milieux: () => readonly string[], 
  *  les auras de Trait (`lignesDAura`). CRB 071 l.507 ; CRB 074 l.39 ; CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 ;
  *  CRB 115 l.11, l.96, l.292 */
 export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue, milieux: () => readonly string[] = () => []): LigneDeDR[] {
-  const passifs = [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? []).filter((m) => !estAuraDeTrait(m))].flatMap((m) => {
+  const passifs = [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? []).filter((m) => !m.kind && !estAuraDeTrait(m))].flatMap((m) => {
     if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || !etatScopeApplies(m.op, ctx, cat) || !dansSonTerrain(m.op, milieux, cat)) return [];
     const { label, ref } = passivePartLine(m, m.op.amount, cat);
     return [{ label, dr: m.op.amount, famille: 'jet' as const, ref }];
@@ -1364,7 +1367,7 @@ const estAuraDeTrait = (m: PassiveMod): boolean => m.src?.category === 'traits';
  *  LDB 85 l.262 ; CRB 115 l.96 */
 function lignesDAura(c: Combatant, unite: 'dr' | undefined, ctx: EtatTestCtx, cat: Catalogue): Extract<ModLine, { value: number }>[] {
   return retenirParPool((c.passifsProjetes ?? []).flatMap((m) =>
-    (m.op.op === 'testMod' && m.op.unite === unite && m.op.characteristic == null && (!unite || estAuraDeTrait(m)) && (!m.op.movementOnly || impliqueDeplacement(ctx, cat)) && etatScopeApplies(m.op, ctx, cat)
+    (!m.kind && m.op.op === 'testMod' && m.op.unite === unite && m.op.characteristic == null && (!unite || estAuraDeTrait(m)) && (!m.op.movementOnly || impliqueDeplacement(ctx, cat)) && etatScopeApplies(m.op, ctx, cat)
       ? [{ label: srcLabel(m.src, t('cond.natureAura'), cat), value: m.op.amount, famille: 'jet' as const, ref: m.src, pool: 'aura' }] : [])))
     .map(({ pool: _pool, ...ligne }) => ligne);
 }
@@ -1462,6 +1465,8 @@ export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: st
   domaine?: string;
   /** Les Groupes de l'interlocuteur du Test (`FlowTest.vsGroups`). */
   vsGroups?: readonly string[];
+  /** Le dieu que sert l'interlocuteur du Test (`culteDe`). LDB 40 l.86 */
+  vsCulte?: string;
   /** Les Groupes de la source du Trait Psychologique auquel le Test résiste. GMB 23 l.23 */
   psychGroups?: readonly string[];
   /** La menace à laquelle le Test résiste (`FlowTest.menace`). LDB 10 l.1016-1020 */
@@ -1866,6 +1871,19 @@ export function ecoulerLeTourDe(c: Combatant, parId: string, moment: 'debut' | '
   return { journal: [...echus.map((e) => finDEffet(c, e)), ...porte], echus };
 }
 
+/** Les effets de `c` que lèvera une Pénitence achevée, ou plusieurs. LDB 40 l.78-88 */
+export const effetsAPenitence = (c: Pick<Combatant, 'activeEffects'>): ActiveEffect[] =>
+  (c.activeEffects ?? []).filter((e) => e.duration.scale === 'penitences');
+
+/** Une Pénitence que `c` achève : chaque effet à cette échéance en passe une (`tickPenitence`) et échoit à la dernière.
+ *  LDB 40 l.81, l.85-86 */
+export function acheverUnePenitence(c: Combatant, cat: Catalogue): RetraitDEffets {
+  for (const e of effetsAPenitence(c)) e.duration = tickPenitence(e.duration);
+  const porte: Applique = [];
+  const { echus } = echoirLesEffets(c, (e) => e.duration.scale === 'penitences' && e.duration.left <= 0, porte, cat);
+  return { journal: [...echus.map((e) => finDEffet(c, e)), ...porte], echus };
+}
+
 /**
  * Décrément des DURÉES à la frontière de Round — SOURCE UNIQUE (effets magiques temporisés, États de
  * sort, contrecoups d'incantation en Rounds, réserve de Focalisation aboutie) : un SEUL point décrémente les
@@ -2153,7 +2171,7 @@ export function loseWounds(
   if (amount <= 0 || c.wounds.current <= 0) return 0;
   const perdues = oterLesBlessures(c, amount, auteur, types, cat, { cause, source: source?.entite });
   a.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues, ...(mitigation ? { mitigation } : {}) }, source));
-  const perte = elanDe(c) !== 0 && !groupAdvantage(cat) ? perdreLElan(c, 'tout', 'degats', cat) : null; // LDB 14 l.219 ; CRB 037 l.17
+  const perte = elanDe(c) !== 0 && !groupAdvantage(cat) ? perdreLElan(c, 'tout', 'degats', cat, auteur) : null; // LDB 14 l.219 ; CRB 037 l.17
   if (perte) a.push(entreeDeFait(c, perte));
   if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, auteur, a, cat, source?.entite);
   onWoundsLost?.(c, perdues, types);

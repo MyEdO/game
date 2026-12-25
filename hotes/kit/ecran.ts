@@ -192,13 +192,25 @@ export const PLACES: Readonly<Record<string, Rect>> = {
 /** Ce qu'un cadre étiré gagne au plus en largeur sur son rectangle. */
 const ETIREMENT_EN_LARGEUR = 240;
 
+/** Comment un cadre prend la place que la vue gagne (`ajusterLaScene`) : en largeur et en hauteur, ou en hauteur seule. */
+type Etirement = true | 'hauteur';
+
+/** Ce que les places d'un cadre étiré prennent de sa hauteur gagnée (`--gain-de-hauteur`) : la part dont leur haut descend, la
+ *  part dont elles grandissent ; une place sans ligne garde son rectangle. */
+const PARTS_DU_GAIN: Readonly<Record<string, readonly [descend: number, grandit: number]>> = {
+  'choix/rangee-3': [0, 0.65], 'choix/rangees-2-3': [0, 0.65], 'choix/colonne-1': [0, 0.65], 'choix/colonne-2': [0, 0.65],
+  'choix/bascules': [0.65, 0], 'choix/rangee-4': [0.65, 0.35], 'choix/corps': [0, 1], 'choix/pied': [1, 0],
+};
+/** La mesure `px` d'une place, et sa `part` de la hauteur gagnée. */
+const avecSaPart = (px: number, part: number): string => (part ? `calc(${px}px + ${part}*var(--gain-de-hauteur,0px))` : `${px}px`);
+
 /** Ce qui se pose à un rectangle de la scène fixe : `data-rect`, que `ajusterLaScene` ancre au bord le plus proche. */
 export const place = (rect: readonly number[]) => `data-rect="${rect.join(' ')}" style="left:${rect[0]}px;top:${rect[1]}px${rect[2] ? `;width:${rect[2]}px;height:${rect[3]}px` : ''}"`;
 
 /** Un cadre du kit posé à son rectangle de la scène fixe ; `etire` : il prend la place que l'écran laisse au-delà de la
- *  vue de référence (`ajusterLaScene`) ; `attrs` : ceux du cadre, qui le nomment. */
-export const cadreA = (rect: Rect, contenu: string, o: { ruban?: string; fond?: string; classe?: string; tete?: string; etire?: boolean; attrs?: string } = {}) =>
-  `<div class="place-cadre" ${place(rect)}${o.etire ? ' data-etire' : ''} data-primitive="cadreA">${cadre(contenu, { fond: o.fond ?? 'parchemin', ruban: o.ruban ?? '', classe: `pan ${o.classe ?? ''}`, tete: o.tete ?? '', attrs: o.attrs ?? '' })}</div>`;
+ *  vue de référence (`Etirement`) ; `attrs` : ceux du cadre, qui le nomment. */
+export const cadreA = (rect: Rect, contenu: string, o: { ruban?: string; fond?: string; classe?: string; tete?: string; etire?: Etirement; attrs?: string } = {}) =>
+  `<div class="place-cadre" ${place(rect)}${o.etire ? ` data-etire${o.etire === true ? '' : `="${o.etire}"`}` : ''} data-primitive="cadreA">${cadre(contenu, { fond: o.fond ?? 'parchemin', ruban: o.ruban ?? '', classe: `pan ${o.classe ?? ''}`, tete: o.tete ?? '', attrs: o.attrs ?? '' })}</div>`;
 
 /** Le cartouche de titre de l'écran (`cartouche` du kit, `taille` `titre`), posé au rôle `cartouche` de la scène fixe ;
  *  `attrs`, ceux du cadre, qui le nomment. */
@@ -219,7 +231,8 @@ function rectDeLaPlace(nom: string): Rect {
  *  dont `origine` est le coin dans le fond du cadre ; `primitive` : celle qui pose. */
 export const aLaPlace = (cadre: string, nom: string, primitive: string, [ox, oy]: readonly number[] = [0, 0]): string => {
   const [x, y, l, h] = rectDeLaPlace(`${cadre}/${nom}`);
-  return `data-primitive="${primitive}" data-emplacement="place" data-place="${cadre}/${nom}" style="position:absolute;left:${x - ox}px;top:${y - oy}px;width:${l}px;height:${h}px"`;
+  const [descend, grandit] = PARTS_DU_GAIN[`${cadre}/${nom}`] ?? [0, 0];
+  return `data-primitive="${primitive}" data-emplacement="place" data-place="${cadre}/${nom}" style="position:absolute;left:${x - ox}px;top:${avecSaPart(y - oy, descend)};width:${l}px;height:${avecSaPart(h, grandit)}"`;
 };
 
 /** Le refus d'un geste sur la scène, dit en bulle au-dessus de la fenêtre et du socle, au milieu ; `texte` : HTML déjà rendu. */
@@ -348,7 +361,8 @@ export const echelleDeLaScene = (hauteur: number): number => (window.innerWidth 
  *  hauteur au bord le plus proche de son centre (le socle en bas partout). En largeur, un lieu ancre chaque pièce au
  *  bord le plus proche, ou la centre si elle l'est, et le décor prend la place gagnée (`dispositions.md`, « Vue de
  *  référence et ancrages » ; `placeDe` de `rendu.js`) ; un autre écran garde ses cadres groupés au centre. Une pièce à
- *  `data-etire` prend en plus la hauteur et la largeur que la vue gagne sur 1280 × 720. Sous 900 px de large, les
+ *  `data-etire` garde son haut et prend la hauteur, et la largeur sauf à `hauteur`, que la vue gagne sur 1280 × 720 ;
+ *  `--gain-de-hauteur` la dit aux places de son intérieur (`PARTS_DU_GAIN`). Sous 900 px de large, les
  *  cadres s'empilent. La scène d'un écran entier (`ecran`, `entier`) tient d'un bloc au centre de la vue, à toute taille.
  *  Un outil (`data-echelle="reelle"`) garde l'échelle 1 : ses cadres étendus prennent ou rendent ce que la vue a de plus
  *  ou de moins que 1280 × 720. */
@@ -391,6 +405,7 @@ function ajuster(s: HTMLElement, k: number): void {
   const hauteur = window.innerHeight / k;
   const ancreLaLargeur = !!s.closest('.lieu');
   Object.assign(s.style, { transform: `scale(${k})`, width: `${largeur}px`, height: `${hauteur}px` });
+  s.style.setProperty('--gain-de-hauteur', `${hauteur - 720}px`);
   s.querySelectorAll<HTMLElement>('[data-rect]').forEach((el) => {
     const [x, y, l = 0, h = 0] = (el.dataset.rect ?? '').split(' ').map(Number);
     const extension = el.dataset.extension;
@@ -405,20 +420,21 @@ function ajuster(s: HTMLElement, k: number): void {
       });
       return;
     }
-    const [gauche, haut, w, hEtiree] = ancrerLeCadre([x, y, l, h], largeur, hauteur, ancreLaLargeur, el.dataset.etire != null);
-    if (el.dataset.etire != null) Object.assign(el.style, { width: `${w}px`, height: `${hEtiree}px` });
+    const etire = el.dataset.etire === 'hauteur' ? 'hauteur' : el.dataset.etire != null || undefined;
+    const [gauche, haut, w, hEtiree] = ancrerLeCadre([x, y, l, h], largeur, hauteur, ancreLaLargeur, etire);
+    if (etire) Object.assign(el.style, { width: `${w}px`, height: `${hEtiree}px` });
     el.style.left = `${gauche}px`;
     el.style.top = `${haut}px`;
   });
 }
 
 /** Le rectangle logique après l'ancrage de la scène fixe, y compris pour le plan d'une surface sœur. */
-export function ancrerLeCadre([x, y, l, h]: Rect, largeur: number, hauteur: number, lieu: boolean, etire = false): Rect {
+export function ancrerLeCadre([x, y, l, h]: Rect, largeur: number, hauteur: number, lieu: boolean, etire?: Etirement): Rect {
   const cx = x + l / 2;
-  const gain = etire ? Math.min(largeur - 1280, ETIREMENT_EN_LARGEUR) : 0;
+  const gain = etire === true ? Math.min(largeur - 1280, ETIREMENT_EN_LARGEUR) : 0;
   return [
     !lieu || cx === 640 ? x + (largeur - 1280 - gain) / 2 : cx > 640 ? x + largeur - 1280 : x,
-    y + h / 2 > 360 ? y + hauteur - 720 : y,
+    !etire && y + h / 2 > 360 ? y + hauteur - 720 : y,
     l + gain, etire ? h + hauteur - 720 : h,
   ];
 }

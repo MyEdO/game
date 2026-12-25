@@ -1,6 +1,6 @@
 /**
  * Un effet que le livre place à un moment du Round se joue à ce moment, chaque fois qu'il revient, Test compris, avec le DR
- * du lancer qui l'a créé. VDM 10 l.278, l.518 ; VDM 11 l.262-280 ; VDM 15 l.315 ; LDB 48 l.106, l.286 ; PDTC 27 l.255 ; #7548
+ * du lancer qui l'a créé. VDM 10 l.278, l.518 ; VDM 11 l.262-280 ; VDM 15 l.321 ; LDB 48 l.106, l.286 ; PDTC 27 l.255 ; #7548
  */
 import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../hote/catalogue';
@@ -167,12 +167,12 @@ describe('Les Dégâts nés du DR du lancer', () => {
 
   it('la traversée du mur : Dégâts du Sort, Bonus de Force Mentale et DR, réduits par le Bonus d’Endurance', () => {
     const banc = ouvrirLeCombat();
-    castZoneSpell(banc.getState, banc.setState, vivant(banc, 'lanceur'), MUR.id);
+    castZoneSpell(banc.getState, banc.setState, vivant(banc, 'lanceur'), MUR.id, null);
     banc.getState().jetLancer('incantation');
     banc.getState().jetImposerLeResultat('incantation', JET);
     castCommitZone(banc.getState, banc.setState, { x: 5, y: 4 });
     const [mur] = banc.getState().battle!.zones!;
-    expect(perte(banc, 'voisin', () => applyZoneCrossings(banc.getState, banc.setState, vivant(banc, 'voisin'), mur.tiles))).toBe(2 * BFM + DR - BE);
+    expect(perte(banc, 'voisin', () => applyZoneCrossings(banc.getState, banc.setState, vivant(banc, 'voisin'), vivant(banc, 'voisin').pos!, mur.tiles))).toBe(2 * BFM + DR - BE);
   });
 
   it.each([['Livre de base', {}, 2 * BFM + DR], ['Vents de la magie', { 'magie-vdm-incantation': true }, 2 * BFM]])('l’arc des Cieux (%s) frappe le voisin à la Localisation du lancer', (_livre, regles, total) => {

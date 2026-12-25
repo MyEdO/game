@@ -21,7 +21,10 @@ import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
 import { poserLeLecteurDeFaction } from '../engine/groups';
-import { poserLeLecteurDElanEnSelle } from '../engine/elan';
+import { poserLeLecteurDElanEnSelle, poserLeLecteurDElanGarde } from '../engine/elan';
+import { avantagesGardes } from '../engine/combatFeatures/dispatch';
+import { campOf } from '../engine/relations';
+import { alliesAuContactParmi } from './combat/surnombre';
 import { elanEnSelle } from './mount';
 import {
   avecSource,
@@ -68,6 +71,15 @@ export interface Branchement {
 
 let branche: Branchement | null = null;
 
+/** Les Avantages que `c` garde de ceux que `auteur`, un ennemi, lui fait perdre au contact d'un allié actif du même rang
+ *  (`avantagesGardes`). LDB 10 l.279 */
+function avantagesGardesAuRang({ battle, scene, catalogue: cat }: ReturnType<Get>, c: Combatant, auteur: string): number {
+  const ennemi = inBattleId(battle, auteur);
+  if (!battle || !ennemi || campOf(ennemi) === campOf(c)) return 0;
+  const gardes = avantagesGardes(c, cat);
+  return gardes && alliesAuContactParmi(scene, battle.combatants, c, cat).some((a) => avantagesGardes(a, cat)) ? gardes : 0;
+}
+
 /** Branche le jeu sur son propriétaire `b`, avec ses `tables`. Chaque nom se dit tel que le groupe le connaît (`nomEnVue`) ; dans la
  *  bataille de plusieurs joueurs, tel qu'il est, que chaque siège reçoit par ses yeux (`partieVueDuSiege`, MyEdO/game#6358). */
 export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
@@ -88,6 +100,7 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   });
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));
   poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));
+  poserLeLecteurDElanGarde((c, auteur) => avantagesGardesAuRang(get(), c, auteur));
   poserLeLecteurDElanEnSelle((c) => (c.mountId || c.riderId ? elanEnSelle(get().battle, c, get().catalogue) : undefined));
   poserLObservateurDesJets((jet, r, origine) => {
     if (estUneDefense(jet)) gacherLaVisee(get().battle, porteurDuJet(get(), jet), 'autre', get().catalogue); // CRB 036 l.175
@@ -169,6 +182,7 @@ export function debrancherLeJeu(): void {
   poserLeNommeurDeLieu(undefined);
   poserLeLecteurDeFaction(undefined);
   poserLeLecteurDElanEnSelle(undefined);
+  poserLeLecteurDElanGarde(undefined);
   poserLObservateurDesJets(undefined);
   poserLaLectureDuPorteur(undefined);
   poserLeModulateurDesJets(undefined);

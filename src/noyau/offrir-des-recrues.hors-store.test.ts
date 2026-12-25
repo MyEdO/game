@@ -33,6 +33,7 @@ import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { ReglageDuTour } from './tourDeCampagne';
 import type { WorldMap } from './worldMap';
 import { A, carte, CONQUERANTS, D, E, ENTREES, faitsDuTour, jeu, jouerLesOps, LIEUX, RECRUTEURS, REGLAGE, sceneDu } from './tourDeCampagne.testkit';
+import { resoudreAuSiege } from '../tourAuSiege.testkit';
 
 const EMPLOYEUR = 'employeur';
 const RECRUTEUR = etablissementDeTest('recruteur');
@@ -190,7 +191,7 @@ describe('l’Effet `offrirDesRecrues` (MyEdO/game#5215)', () => {
     engager(o);
     const [{ id }] = deCandidats(o);
     auSiege(o, 'ordonner', [groupe, { verbe: 'tenir' }]);
-    auSiege(o, 'resoudreLeTour');
+    resoudreAuSiege(o);
     const s = o.partie.etat();
     expect(s.tourDeCampagne).toMatchObject({ numero: 2, rencontres: [] });
     expect(tenantDe(s, { lieu: E })).toEqual({ faction: { id: LIGUE } });
@@ -229,7 +230,7 @@ describe('l’Effet `offrirDesRecrues` (MyEdO/game#5215)', () => {
     offrir(r);
     expect(refusDuJeu(r)).toEqual({ motif: 'candidatsDejaLa' });
     engager(r);
-    auSiege(r, 'resoudreLeTour');
+    resoudreAuSiege(r);
     expect([deCandidats(r), herosPlaces(r.partie.etat()).length]).toEqual([[], 2]);
     expect(lireSave(save.replace('"candidats":true', '"candidats":false'), null)).toBe('sceneInvalide');
   });

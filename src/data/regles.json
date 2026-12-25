@@ -1310,6 +1310,31 @@
     "ciblesDetournees": true
   },
   {
+    "id": "charme-en-combat",
+    "type": "regles",
+    "label": "Charme en combat",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mendier",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "c93b747989dd7982"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 119,
+      "note": "LDB 09 l.101-108"
+    },
+    "ciblesDetournees": true
+  },
+  {
     "id": "sur-la-defensive",
     "type": "regles",
     "label": "Sur la défensive",
@@ -4026,6 +4051,94 @@
         "test": {
           "skill": {
             "id": "commandement"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
+    "id": "affamer-une-place",
+    "type": "regles",
+    "label": "Le siège d’une place",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "attribue-a-allurian-3325-ci",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1953e3f7bc1c529e"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 49,
+      "note": "AA 04 l.318-320"
+    },
+    "maison": "Au tour de campagne, une compagnie qui arrive devant une enceinte gardée campe au lieu d’attaquer ; elle donne l’assaut quand elle le veut. Un camp aussi nombreux que les défenseurs ferme les routes : nul des leurs ne sort sans assaillir, seul un ennemi de l’un des camps entre, et le lieu vit sur vingt-huit jours de vivres, une ration par bouche et par jour. Vides, la garde subit –10 à ses Tests de Puissance ; après deux jours, le chef de la garnison la retient au Test, à –20, autant de jours que son DR, ou elle cède, comme la troupe impayée du livre (ADE II 08 l.56). Des secours, ou une sortie, se battent en rase campagne ; la garde s’y joint si son camp vaut l’assiégeant. Chaque semaine au camp, la maladie prend un homme sur vingt, un sur dix en hiver. La garnison se rend en libre sortie à sept jours de vivres, prisonnière quand ils manquent, au pillage après quatre jours de faim ; des secours en marche valent quatorze jours de plus, un assiégeant qui peut l’emporter d’assaut, sept de moins. Une fois par semaine, une sommation peut l’y presser, chaque DR valant un jour.",
+    "rangees": [
+      {
+        "id": "vivres-epuises",
+        "label": "Vivres épuisés",
+        "valeur": -10,
+        "famille": "jet"
+      },
+      {
+        "id": "garnison-affamee",
+        "label": "Garnison affamée",
+        "valeur": -20,
+        "famille": "jet"
+      }
+    ],
+    "tests": [
+      {
+        "id": "retenir",
+        "label": "Retenir la garnison affamée",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 83,
+          "note": "ADE II 08 l.56"
+        },
+        "test": {
+          "skill": {
+            "id": "commandement"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "sommer",
+        "label": "Sommer la place de se rendre",
+        "source": {
+          "book": "livre-de-base",
+          "page": 123,
+          "note": "LDB 09 l.273"
+        },
+        "maison": "Le livre oppose presque toujours l’Intimidation au Calme, sans Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "tenir-bon",
+        "label": "Refuser de se rendre",
+        "source": {
+          "book": "livre-de-base",
+          "page": 123,
+          "note": "LDB 09 l.273"
+        },
+        "maison": "Le livre oppose presque toujours l’Intimidation au Calme, sans Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "calme"
           },
           "difficulty": "intermediaire"
         }
@@ -6755,7 +6868,7 @@
               "secOcc": 1,
               "b0": 0,
               "b1": 12,
-              "sum": "13a027d0df36c4e9"
+              "sum": "3708e8d77d3bd9c4"
             },
             {
               "kind": "blocs",
@@ -13307,6 +13420,111 @@
     }
   },
   {
+    "id": "actes-de-foi",
+    "type": "regles",
+    "label": "Actes de foi",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "40",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "penitence",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d8b355661535a797"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 220,
+      "note": "LDB 40 l.100, l.29, l.50"
+    },
+    "actesDeFoi": {
+      "commandement": {
+        "jours": 1
+      },
+      "penitence": {
+        "semaines": 1
+      },
+      "penitencesDeTousLesCultes": [
+        {
+          "id": "don-au-culte",
+          "label": "Faire une donation importante à un temple de son dieu",
+          "trigger": "onActivite",
+          "activites": [
+            "don-au-culte"
+          ]
+        }
+      ],
+      "gesteFerme": {
+        "jours": 1
+      }
+    },
+    "maison": "Le livre laisse au MJ la cadence des actes d’un culte (LDB 40 l.29, l.100). Valeurs maison : un même commandement enfreint ne pèse qu’une fois par jour ; les actes de pénitence d’un culte ne valent, tous ensemble, qu’une Pénitence par semaine ; la donation importante à son culte (LDB 40 l.50) en est un pour tout dieu ; et une Pénitence fait avancer tous les châtiments dus à la fois (LDB 40 l.85-86). Hors combat, le geste qu’un Test de Conscience raté refuse reste fermé un jour (LDB 41 l.76)."
+  },
+  {
+    "id": "legitime-defense",
+    "type": "regles",
+    "label": "Légitime défense",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "40",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "c-est-un-peche",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "732909d851855861"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 217,
+      "note": "LDB 40 l.29"
+    },
+    "condition": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "relation",
+          "who": "target",
+          "is": "hostile"
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "condition": "inconscient"
+            },
+            "op": ">",
+            "value": 0
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "condition": "surpris"
+            },
+            "op": ">",
+            "value": 0
+          }
+        }
+      ]
+    },
+    "maison": "Plusieurs dieux admettent la violence en légitime défense (LDB 29 l.41 ; LDB 31 l.36 ; LDB 33 l.47) sans que le livre la définisse : le prêtre se défend quand sa victime est du camp hostile, consciente et sur ses gardes. S’en prendre à un allié, à un neutre, à un Inconscient ou à un Surpris n’est jamais se défendre."
+  },
+  {
     "id": "chasse-a-l-homme",
     "type": "regles",
     "label": "La chasse à l’homme",
@@ -14352,6 +14570,57 @@
       "book": "core-rulebook-5e",
       "page": 196,
       "note": "CRB 048 l.33-37"
+    }
+  },
+  {
+    "id": "runes-naines-regles",
+    "type": "regles",
+    "label": "Règles des runes naines",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "33",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rule-of-three",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "76b4ed17cb9da8ba"
+        },
+        {
+          "kind": "blocs",
+          "sec": "rule-of-form",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "6a70c2f13c592af8"
+        },
+        {
+          "kind": "blocs",
+          "sec": "rule-of-pride",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "rule-of-jealousy",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "3a14b269c27c3cf6"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 125,
+      "note": "DPG 33 l.17, l.29-33, l.37, l.43, l.51-60"
+    },
+    "maison": "DPG 33 l.17 fait échouer d’office tout Test d’une quatrième rune, sauf le graveur d’un talent « once-in-a-generation » qu’aucune règle ne dit : la quatrième se refuse avant l’Activité.",
+    "runesNaines": {
+      "parObjet": 3,
+      "majeuresParObjet": 1,
+      "voisinageMeters": 100,
+      "defauts": {
+        "id": "defauts-runiques"
+      }
     }
   },
   {

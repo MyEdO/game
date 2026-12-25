@@ -25,6 +25,7 @@ import { IDS_DES_BANDES, LIVRE } from '../livre';
 import { JEU, partie } from '../partie';
 import { tableTotale } from '../../../src/lib/tableTotale';
 import { campagneSansJoueur, ouvrirLaCampagne, recharger, sauver } from './bandes.testkit';
+import { resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 const BANDE = 'bande-de-mordheim';
@@ -150,7 +151,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
   it('deux ennemies au même lieu se battent dans un quartier, jamais dans un camp', () => {
     const affaires = (lieu: string) => {
       const o = monde({ 'forcats-evades': lieu, 'la-bete': lieu });
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       return o.partie.etat().tourDeCampagne!.rencontres.length;
     };
     expect([affaires('pont'), ...CAMPS.map(affaires)]).toEqual([1, 0, 0, 0, 0]);
@@ -174,7 +175,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     jouer(prise);
     expect(prise.partie.etat().tenants, 'le quartier libre, pris').toMatchObject({ 'quartier-pauvre': tenu(BANDE) });
     expect(avis(prise)).toEqual(['hostile', 'hostile']);
-    auSiege(prise, 'resoudreLeTour');
+    resoudreAuSiege(prise);
     expect(buts(prise)).toContain('chasser');
     const paisible = monde({ repurgateurs: 'pont', 'clan-eshin': 'quartier-pauvre' }, { 'quartier-pauvre': 'clan-eshin' });
     jouer(paisible);
@@ -196,7 +197,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
   it('une bataille rendue au monde paie chaque vivant des deux bandes : la survie, l’antagoniste à qui a mis le chef adverse hors de combat, l’objectif au vainqueur (MyEdO/game#5204)', () => {
     // La première graine, mesurée de 1 à 20, où une bande met le chef de l'autre hors de combat, des morts de chaque côté.
     const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 14 });
-    auSiege(o, 'resoudreLeTour');
+    resoudreAuSiege(o);
     const [rencontre] = o.partie.etat().tourDeCampagne!.rencontres;
     if (!('camps' in rencontre)) throw new Error('prémisse : une rencontre de bandes');
     const { camps } = rencontre;
@@ -219,7 +220,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
 
   it('la sauvegarde prise une rencontre en attente rouvre le même tour', () => {
     const o = monde({ [BANDE]: 'marche', 'la-bete': 'marche' }, { marche: 'la-bete' });
-    auSiege(o, 'resoudreLeTour');
+    resoudreAuSiege(o);
     const { tourDeCampagne, compagnies, tenants, gameTime } = o.partie.etat();
     expect(tourDeCampagne!.rencontres, 'prémisse : une rencontre attend').toHaveLength(1);
     const r = rouvrir(sauver(o, DATE));

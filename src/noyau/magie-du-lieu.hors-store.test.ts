@@ -20,7 +20,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { sortirDeLHote } from './cascade';
-import { buildAiInput, castSpell, etapeDeDissipation, openCastCascade, pousserLeContreSort } from './combatFlow';
+import { buildAiInput, castSpell, ouvertureDeLaDissipation, openCastCascade, pousserLeContreSort } from './combatFlow';
 import { applyEffects } from './combatEffects';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
@@ -113,7 +113,7 @@ function projeter(magie: MagicEnvironment, de: number): void {
   const m = mage('m');
   entrer(magie, m);
   combattre(m, combattantDeTest({ id: 'e', label: 'e', kind: 'ennemi', pos: { x: 7, y: 5 } }));
-  castSpell(g, banc.setState, vivant('m'), vivant('e'), TRAIT.id);
+  castSpell(g, banc.setState, vivant('m'), vivant('e'), TRAIT.id, null);
   imposerLesD100(de);
   g().jetLancer('incantation');
 }
@@ -197,7 +197,7 @@ describe('Incantation : chaque voie du jet lit le lieu', () => {
 const mageEnArmure = (id = 'm', kind: Combatant['kind'] = 'heros'): Combatant => {
   const nu = mage(id, kind);
   return { ...nu, talents: [...nu.talents, { talentId: 'diction-instinctive', times: 1 }],
-    items: [{ id: 'plastron', kind: 'armor', label: 'Plastron', equipped: true, pa: 2, locs: ['corps'] }] as unknown as Combatant['items'] };
+    items: [{ id: 'plastron', kind: 'armor', label: 'Plastron', equipped: true, pa: 2, locs: ['corps'], qualities: [] }] as unknown as Combatant['items'] };
 };
 const CHATEAU_DE_GHUR: MagicEnvironment = { phenomena: [{ id: 'chateau-reiksguard' }, { id: 'empreint-de-ghur' }] };
 const lues = (lignes: readonly LigneDeDR[] | undefined) => (lignes ?? []).map((l) => [l.label, l.dr]);
@@ -389,7 +389,7 @@ describe('Dissipation étendue (LDB 46 l.158-162)', () => {
     const dissiper = (magie: MagicEnvironment) => {
       const cible = combattantDeTest({ id: 'c', label: 'c', kind: 'pnj', activeEffects: [{ label: 'Maléfice', bonus: 0, duration: { scale: 'permanent' }, spell: { spellId: BETE.id, ni: 9, casterId: 'x', label: 'Maléfice' } }] });
       entrer(magie, mage('m'), cible);
-      const etape = garanti(etapeDeDissipation(g, vivant('m'), { spellId: BETE.id, casterId: 'x', ni: 9, label: 'Maléfice', carriers: ['c'] }), 'dissipation', 'étape');
+      const etape = garanti(ouvertureDeLaDissipation(g, vivant('m'), { spellId: BETE.id, casterId: 'x', ni: 9, label: 'Maléfice', carriers: ['c'] }), 'dissipation', 'étape');
       g().dissiperLeSort('m', BETE.id, 'x');
       avanceEtapeCascade(g, () => DE);
       return { modsDR: etape.modsDR, dr: vivant('m').dispel?.total };

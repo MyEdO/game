@@ -563,6 +563,30 @@ describe('la création d’un héros au gabarit du kit', () => {
       .toEqual(['<i>Vif</i> et <b>fort</b> &lt;ici&gt;.', ['Mouvement', 'Marche'], ['4', '8'], ['un', 'deux']]);
   });
 
+  it('les emplacements d’une dotation : une branche en options, la choisie devenue la liste de ce qu’elle ouvre, déroulée au clic ; plusieurs, ou trop de valeurs, chacun sa liste', () => {
+    const branche = (id: string, noms: string[], presse?: number) => choix(id, noms.map((nom, k) => bouton(`${id}/${k}`, nom, { presse: k === presse })));
+    const armes = (id: string, n: number): Choix => ({ ...choix(id, Array.from({ length: n }, (_, k) => bouton(`${id}/${k}`, `Arme ${k}`))), type: 'liste', libelle: 'Arme (au choix)' });
+    const rangee = (...els: Element[]) => {
+      const z = zones('trappings', els);
+      z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('trappings', 'Possessions', { presse: true })] }];
+      const page = poser(z);
+      document.body.replaceChildren(page);
+      return place(page, 'rangee-2')!;
+    };
+    const cases = (r: HTMLElement) => [...r.querySelectorAll('.ligne-de-liste .n, .liste-a-choisir input')].map((x) => (x instanceof HTMLInputElement ? `[${x.value || x.placeholder}]` : x.textContent));
+    expect(cases(rangee(branche('dotation:7', ['Fléau', 'Arme'])))).toEqual(['Fléau', 'Arme']);
+    const ouverte = rangee(branche('dotation:7', ['Fléau', 'Arme'], 1), armes('dotation:7.1', 14));
+    expect([cases(ouverte), ouverte.querySelector('.rub')!.textContent]).toEqual([['Fléau', '[Arme (au choix)]'], 'Au choix un seul']);
+    const joues: Jeu[] = [];
+    brancherLesElements(document.querySelector('main')!, (jeu) => joues.push(jeu));
+    ouverte.querySelector<HTMLElement>('.voir')!.click();
+    ouverte.querySelectorAll<HTMLElement>('.deroulant .entree')[3].click();
+    expect(joues, 'la liste s’ouvre sur la page qui la montre').toEqual([{ type: 'dotation:7.1/3', args: [] }]);
+    expect(cases(rangee(branche('dotation:7', ['Fléau', 'Arme'], 0), branche('dotation:8', ['Filet', 'Fouet'])))).toEqual(['[Fléau]', '[Filet ou Fouet]']);
+    expect(cases(rangee(armes('dotation:7', 40)))).toEqual(['[Arme (au choix)]']);
+    document.body.replaceChildren();
+  });
+
   it('les possessions : sans choix, la rangée des options reste vide ; les dotations au-delà de la première, à la suite l’une de l’autre ; l’objet du bagage sans fond, à son icône', () => {
     const dotation = (k: number, nom: string) => ({ ...puce(`dotations/${k}`, nom), page: entite(`dotations/${k}`, nom, [{ ...puce('objet/0', 'Cape'), page: entite('objet/0', 'Cape', []) }]) });
     const bagage = { ...puce('bagage', 'Le bagage'), page: entite('bagage', 'Le bagage', [{ ...puce('objet/0', 'Cape'), page: entite('cape', 'Cape', [{ type: 'icone', id: 'icone', icone: 'objet/cape' }]) }]) };

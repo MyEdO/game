@@ -84,7 +84,7 @@ function contrebandiers(campagne: PartieDeCampagne, depart: string) {
     for (let tour = 0; tour < 10; tour++) {
       const controle = reposer();
       if (controle || joueur.lieu() === lieu) return controle;
-      joueur.tourSuivant(null);
+      jusquAuBout(joueur.tourSuivant(null));
     }
     throw new Error(`le groupe n’arrive pas à ${lieu}`);
   };

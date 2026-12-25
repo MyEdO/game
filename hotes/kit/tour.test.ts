@@ -55,6 +55,12 @@ describe('la fenêtre de combat du kit', () => {
     expect(page([round]).querySelector('#objectif')).toBeNull();
   });
 
+  it('l’aperçu de la cible dit ce que l’attaque coûterait à la foi de l’attaquant (LDB 40 l.31)', () => {
+    const cible = (elements: Element[]) => poser(tourDeCombat({ 'combat.apercu': [{ ...ligne('apercu', 'Orc'), page: { type: 'entite', id: 'apercu', ton: 'neutre', nom: 'Orc', elements } }] }, dessins)).querySelector('#apercu-cible')!.textContent;
+    expect(cible([ligne('infraction', 'Trahit Ranald : 3 Péché', 'alerte')])).toContain('Trahit Ranald : 3 Péché');
+    expect(cible([])).not.toContain('Trahit');
+  });
+
   it('un nom composé compte entier au corps d’un rang de l’ordre, qui n’a que deux lignes (MyEdO/game#7160)', () => {
     const gitz: Entite = { type: 'entite', id: 'gitz', nom: 'Gitz Ventre-Creux', ton: 'echec', elements: [] };
     const page = poser(tourDeCombat({ ...zones, 'combat.ordre': [gitz] }, dessins));
@@ -312,7 +318,7 @@ describe('les variantes du jet de combat', () => {
   });
 
   describe('la Défense avant le dé', () => {
-    const reaction = axe('defense', 'reaction', 'Réaction', [['Parade', 'parade'], ['Esquive', 'esquive'], ['Intimidation', 'social']]);
+    const reaction = axe('defense', 'reaction', 'Réaction', [['Parade', 'parade'], ['Esquive', 'esquive'], ['Intimidation', 'social:intimidation']]);
     reaction.valeurs.forEach((b, k) => { b.detail = ['≤ 41', '≤ 34', '≤ 38'][k]; });
     const attaque: Jet = { ...jet, id: 'attaque', combattant: 'kurt', qui: 'Kurt', resultat: '24' };
     const corps = [ligne('arme', 'Hache'), ligne('cible', 'Cible : Mira'), ligne('sorte', 'Test opposé'), avant, attaque];
@@ -663,6 +669,17 @@ describe('la fenêtre place par place', () => {
     expect(fuir.querySelector('.c')?.textContent).toBe('Athlétisme · ≤ 40');
     expect(jeuDuClic(fuir as HTMLElement)).toEqual({ type: 'fenetreChoisir', args: ['debutDuRound', 'viser', 'fuir'] });
     expect(page.querySelector('.en-reserve [data-element="puce"][data-id="reserve/fortune"]')).not.toBeNull();
+  });
+
+  it('un détail plus long que sa carte prend la place large, ses voisines avec lui ; un détail court garde la sienne', () => {
+    const poses = (detail: string) => {
+      const c = choix('decider', '', [['oui', detail], ['non', 'Rien.']].map(([id, dit]) => ({ ...bouton(id, id, { type: 'fenetreChoisir', args: ['decider', id] }), detail: dit })));
+      const page = fenetre({ ...zones, 'fenetre.corps': [mira([])], 'fenetre.reglages': [c] });
+      return [...page.querySelectorAll<HTMLElement>('.place:has(.carte)')].map((p) => [p.dataset.place, p.querySelectorAll('.carte').length, p.querySelector('.c')!.textContent]);
+    };
+    expect(poses('Court.')).toEqual([['fenetre/carte-1', 1, 'Court.'], ['fenetre/carte-2', 1, 'Rien.']]);
+    const long = 'Un détail qui ne tient pas. '.repeat(8).trim();
+    expect(poses(long)).toEqual([['fenetre/large', 2, long]]);
   });
 
   it('écrit ce que le choix du héros coûte en étiquette, sous ce qu’il tient', () => {

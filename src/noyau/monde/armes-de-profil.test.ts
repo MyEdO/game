@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { armesChoisissables, findCreatureById, findTrappingById } from '../../data';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { attackModifiers, combatBaseValue } from '../../engine/combat';
+import { attackModifiers, combatBaseValue, resolveMelee } from '../../engine/combat';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { desEnSuite } from '../../engine/dice.testkit';
 import { meleeReachRank, reachTiles } from '../../engine/engagement';
 import { loadoutSetActive, recomputeLoadout } from '../../engine/items';
 import { ligneDe } from '../../engine/modLine.testkit';
@@ -10,7 +12,7 @@ import { rapideParryMod, resolveQualities } from '../../engine/qualities/dispatc
 import { refDeRegle } from '../../engine/reglesChiffrees';
 import { testValue } from '../../engine/skills';
 import { emplacementsDeDotation, porteurDuProfil, valeursDeLEmplacement } from '../../engine/trappingChoices';
-import type { Combatant, ReachValue, Weapon } from '../../engine/types';
+import type { Combatant, QualityInstance, ReachValue, Weapon } from '../../engine/types';
 import { effectiveWeaponRange } from '../../engine/weaponDamage';
 import { spawnEnemy } from './spawn';
 import { sourceDeLaGraine } from '../rollSeam';
@@ -107,7 +109,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     verifierProfil(armeDuCatalogue(porteur(id), 'arme-simple'), indice, ['inoffensive'], 'Courte');
   });
 
-  // MDG 16 l.362/364/405/407 ; LDB 73 l.19
+  // MDG 16 l.364/366/407/409 ; LDB 73 l.19
   it.each([
     ['jaego-roth', 6],
     ['long-drong-silver', 8],
@@ -184,7 +186,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(reachTiles(arme, 2)).toBe(cases);
   });
 
-  it('les trois armes de Moritz ont une panoplie (MCLB 02 l.698 ; LDB 62 l.39-40 ; AA 08 l.188/209)', () => {
+  it('les trois armes de Moritz ont une panoplie (MCLB 02 l.699 ; LDB 62 l.39-40 ; AA 08 l.188/209)', () => {
     const c = porteur('moritz-valgeir');
     verifierProfil(armeDuCatalogue(c, 'arme-simple'), 8, [], 'Moyenne');
     verifierProfil(armeDuCatalogue(c, 'marteau-a-bec-de-corbin'), 9, ['assommante'], 'Longue');
@@ -197,7 +199,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(arme.sizeFor).toBe('enorme');
   });
 
-  // ZI 01 l.153/167 ; ZI 05 l.122/138 ; VDM 13 l.24/26
+  // ZI 01 l.175/189 ; ZI 05 l.122/138 ; VDM 13 l.24/26
   it.each(armesSansDegatsDeCatalogue)('L’arme de profil %s garde l’Indice imprimé et son Allonge indéterminée', (id, trapping, indice) => {
     const arme = armeDuCatalogue(porteur(id), trapping);
     verifierProfil(arme, indice, []);
@@ -225,7 +227,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(modDeTaille(c, { ...dague, sizeFor: undefined })).toBe(-20);
   });
 
-  // ZI 02 l.163 ; ZI 04 l.174-176 ; LDB 62 l.39/127
+  // ZI 02 l.163 ; ZI 04 l.179-181 ; LDB 62 l.39/127
   it.each([
     ['gobelin-de-la-nuit', 7],
     ['chef-de-meute-du-clan-moulder', 8],
@@ -293,5 +295,28 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     const c = porteur('skaven');
     expect(c.weapons).toContainEqual(expect.objectContaining({ label: 'Griffes & Crocs', natural: true, damage: { plusBF: false, flat: 5, bfInclus: true } }));
     expect(c.weapons.some((arme) => arme.trappingId === 'arme-simple')).toBe(true);
+  });
+});
+
+describe('le total imprimé d’une arme de fiche comprend ce que ses Qualités ajoutent à plat (LDB 85 l.35 ; LSS 23 l.23-29 ; DPG 34 l.15)', () => {
+  /** Ce que le coup de Kazgar inflige au-delà de son DR, sa grande hache portant aussi `gagnees`, sa magie endormie par `sommeil`. */
+  const horsDR = (gagnees: QualityInstance[] = [], sommeil?: string): number => {
+    const kazgar = { ...porteur('kazgar-rognisson'), pos: { x: 0, y: 0 } };
+    const hache = kazgar.items!.find((i) => i.trappingId === 'grande-hache')!;
+    hache.qualities = [...hache.qualities, ...gagnees];
+    hache.magieEndormie = sommeil;
+    recomputeLoadout(kazgar);
+    const cible = combattantDeTest({ id: 'cible', kind: 'ennemi', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60) });
+    const coup = resolveMelee(kazgar, cible, kazgar.weapons.find((w) => w.uid === hache.uid)!, desEnSuite([12], { ensuite: 50 }), { defense: 'aucune', location: 'corps' });
+    return coup.damage! - coup.netSL;
+  };
+
+  it('Kazgar frappe à 12 + DR, sa Rune de découpe comprise', () => {
+    expect(horsDR()).toBe(12);
+  });
+
+  it('une rune gravée en jeu ou posée pour un temps s’y ajoute ; sa magie endormie, la fiche perd la sienne', () => {
+    const [gravee, posee] = [{ id: 'rune-de-penetration', rune: { le: 1 } }, { id: 'rune-de-penetration', jusquA: 10 }];
+    expect([horsDR([gravee]), horsDR([posee]), horsDR([], 'endormie')]).toEqual([14, 14, 11]);
   });
 });

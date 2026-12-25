@@ -8,7 +8,7 @@ import { chebyshev } from '../engine/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { poserLEtat } from '../engine/conditions';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { combattantDeTest, blessuresDeBase, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { budgetsDAllure } from './refusDuTour';
 import type { BattleState } from './etat';
 
@@ -24,14 +24,14 @@ const BUDGETS_M4 = { charge: 8, course: 12 };
 const scene = () =>
   ({ id: 's', label: '', dimensions: { w: 30, h: 21 }, layers: [{ z: 0, tiles: Array(630).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {} } as never);
 
-const C = (kind: 'heros' | 'ennemi', id: string, x: number, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, kind, pos: { x, y: 10 }, movement: 4,
+const C = (kind: 'heros' | 'ennemi', id: string, x: number, over: SurchargeDeCombattant = {}): Combatant =>
+  combattantDeTest({
+    id, label: id, kind, pos: { x, y: 10 }, movement: 4,
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
-    conditions: [], skills: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), engagedWith: [], psychState: [],
+    weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
+    wounds: blessuresDeBase(10), advantage: elanFixe(0), psychState: [],
     ...over,
-  })) as unknown as Combatant;
+  });
 
 /** Les budgets `budgets` que la porte du joueur laisse à `enemy` face à `hero` (`refusDeCharge`, `refusDeCourse`), comme
  *  le tour de l'IA les passe. */
@@ -40,12 +40,12 @@ function budgetsDuJoueur(enemy: Combatant, hero: Combatant, budgets: { charge: n
   return budgetsDAllure(scene(), battle, enemy, budgets);
 }
 
-function planFor(heroX: number, over: Partial<Combatant> = {}) {
+function planFor(heroX: number, over: SurchargeDeCombattant = {}, chargeVersLui = BUDGETS_M4.charge) {
   const enemy = C('ennemi', 'e', 2, over);
   const hero = C('heros', 'h', heroX);
   const input: EnemyTurnInput = { enemy, heroes: [hero], scene: scene(), env: { blocked: new Set([`${heroX},10`]) }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] };
   const action = chooseEnemyAction(input);
-  return { enemy, hero, ...aiApproachPlan(input, action, budgetsDuJoueur(enemy, hero, BUDGETS_M4)), action };
+  return { enemy, hero, ...aiApproachPlan(input, action, budgetsDuJoueur(enemy, hero, BUDGETS_M4), () => chargeVersLui), action };
 }
 
 describe('aiApproachPlan — Charge à portée de Course / Course au-delà', () => {
@@ -55,7 +55,7 @@ describe('aiApproachPlan — Charge à portée de Course / Course au-delà', () 
     const hero = C('heros', 'h', 25);
     const input: EnemyTurnInput = { enemy, heroes: [hero], scene: scene(), env: { blocked: new Set(['25,10']) }, movement: 2, manoeuvresSurSoiOffertes: [], spells: [] };
     const action = chooseEnemyAction(input);
-    const { plan, allure } = aiApproachPlan(input, action, budgetsDuJoueur(enemy, hero, { charge: 4, course: 6 }));
+    const { plan, allure } = aiApproachPlan(input, action, budgetsDuJoueur(enemy, hero, { charge: 4, course: 6 }), () => 4);
     expect(allure).toBe('marche');
     expect(plan).toBe(action);
   });
@@ -64,6 +64,10 @@ describe('aiApproachPlan — Charge à portée de Course / Course au-delà', () 
     const { plan, action, allure } = planFor(5);
     expect(plan).toBe(action);
     expect(allure).toBe('marche');
+  });
+
+  it('une cible qui ralentit l’assaut hors de la Charge écourtée se rejoint à la Course, sans Charge (DPG 34 l.325)', () => {
+    expect([planFor(8, {}, 6).allure, planFor(8, {}, 4).allure]).toEqual(['charge', 'course']);
   });
 
   it('cible à 6 cases (M4) : CHARGE à portée de Course — arrive AU CONTACT, sans jet', () => {

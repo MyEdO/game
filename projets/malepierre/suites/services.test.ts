@@ -22,6 +22,7 @@ import { malepierre, PROFILS } from '../contenu';
 import { IDS_DES_BANDES } from '../livre';
 import { JEU, leverLaBande } from '../partie';
 import { ouvrirLaCampagne, ouvrirLInterlude, recharger, sauver } from './bandes.testkit';
+import { resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const BANDE = { faction: { id: 'bande-de-mordheim' } };
 const REFUS = 'Ce quartier ne vous appartient pas.';
@@ -125,7 +126,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
       expect(pv(), 'les Blessures soignées').toBeGreaterThan(blesse);
       auSiege(o, 'fenetreFermer', ['infirmerie']);
       auSiege(o, 'ouvrirLeLieu');
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       expect(o.partie.etat().refus ?? null).toBeNull();
     });
 

@@ -62,6 +62,7 @@ import type {
   IdDeCandidat,
   IdDePreparatif,
   IdDeSorteDeContact,
+  CleDeCible,
   IdDeGroupe,
   IdDeTalent,
 } from './designations';
@@ -215,8 +216,10 @@ export interface ChoixDesFenetres {
     objet: IdDObjet | IdDeTravail;
     /** Le sort à mémoriser. */
     sort: IdDeSortAApprendre;
-    /** ADE II 04 l.468 : le Groupe que vise l'artefact à créer. */
+    /** ADE II 04 l.468 ; DPG 34 l.53, l.295 : le Groupe que vise l'artefact à créer, ou la rune à graver. */
     groupe: IdDeGroupe;
+    /** DPG 34 l.271 : la phrase que retient la rune à graver. */
+    phrase: TexteLibre;
     /** Le Trait psychologique à éliminer. */
     traitPsychologique: IdDeTraitPsyPorte;
     /** LDB 23 l.130 ; CRB 048 l.49 */
@@ -225,6 +228,8 @@ export interface ChoixDesFenetres {
     /** Lustria 88 l.39-41 : la structure que bâtit l'Activité. */
     batiment: IdDeSorteDEtablissement;
     contact: IdDeSorteDeContact;
+    /** LDB 23 l.215, l.240 : la personne, le lieu ou la faction que désigne l'Activité. */
+    cible: CleDeCible;
     /** DSLF 040 l.37 : le héros dont l'Activité change le Statut. */
     vise: IdDeHeros;
     /** DSLF 040 l.37 : relever son Statut, ou le rabaisser. */
@@ -400,7 +405,7 @@ export const CHOIX_DES_FENETRES = {
   interlude: {
     activite: duHeros, talent: duHeros, entrainement: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
     chantier: duHeros, abandonner: duHeros, ajouterLOption: duHeros, retirerLOption: duHeros,
-    objet: duHeros, sort: duHeros, groupe: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, contact: duHeros, vise: duHeros, sens: duHeros, identite: duHeros, parTalent: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, possession: duHeros, montant: duHeros,
+    objet: duHeros, sort: duHeros, groupe: duHeros, phrase: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, contact: duHeros, cible: duHeros, vise: duHeros, sens: duHeros, identite: duHeros, parTalent: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, possession: duHeros, montant: duHeros,
     associe: duHeros, ingredient: duHeros, apport: duHeros, creancier: duHeros, competence: duHeros, refus: duHeros, source: duHeros, pratiquer: figeDuHeros,
   },
   batailleDeMasse: { scene: figeParLeMonde, engager: figeParLeMonde, rallier: figeParLeMonde, ajouterAuPoste: duHerosParLeMonde, retirerDuPoste: duHerosParLeMonde, alea: figeParLeMonde },

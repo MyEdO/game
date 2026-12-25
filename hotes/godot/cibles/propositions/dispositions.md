@@ -77,7 +77,9 @@ document et les cartes de choix se paginent, une liste d'entrées défile (« D�
 **Écran plus large ou plus haut que 16:9.** La hauteur logique reste 720 (ou la largeur 1280 si l'écran est plus
 haut) et la vue s'étend dans l'autre sens. Aucune pièce ne grandit (`placeDe`, `rendu.js`) : une ligne centrée sur
 l'axe de la vue reste centrée, les autres suivent le bord le plus proche de leur centre ; seul le décor prend la place
-gagnée. La vue ne descend jamais sous 1280 × 720 logiques ; un écran plus petit la réduit d'un bloc.
+gagnée. Le parcours par étapes n'a pas de décor : ses trois colonnes (le choix, le détail, le registre) gardent leur haut et
+prennent la hauteur gagnée (`cadreA`, `etire: 'hauteur'`), que les places du choix se partagent (`PARTS_DU_GAIN`,
+`hotes/kit/ecran.ts`). La vue ne descend jamais sous 1280 × 720 logiques ; un écran plus petit la réduit d'un bloc.
 
 **Quand la largeur manque**, dans cet ordre : une colonne de trop devient un onglet de sa voisine ; puis le détail
 d'une ligne se pose par-dessus (aperçu, écran posé) au lieu d'occuper une colonne. Une pièce du kit ne rétrécit jamais

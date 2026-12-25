@@ -30,6 +30,7 @@ import { placeCombatant } from './monde/spawn';
 import type { Pt } from './monde/path';
 import type { Scene } from './monde/scene';
 import { tablesPosees } from './tablesPosees';
+import { PASSE } from './laissezPasser.testkit';
 
 const PERTURBANTE = 'perturbante-de-fixture';
 /** La réaction de Porte-bouclier aux deux cœurs. AA 13 l.84 ; CRB 021 l.592 */
@@ -112,15 +113,15 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     'le bouclier en attaque': (H, E) => {
       porteBouclier(H);
       relu(H).modeDeTouche = 'repousse';
-      applyAttackResult(banc.getState, banc.setState, relu(H), relu(E), MELEE, coup(true));
+      applyAttackResult(banc.getState, banc.setState, relu(H), relu(E), MELEE, coup(true), { suite: { passe: PASSE } });
     },
     'le bouclier en défense': (H, E) => {
       porteBouclier(H);
-      applyAttackResult(banc.getState, banc.setState, relu(E), relu(H), MELEE, { ...coup(false), parryWeapon: bouclierDeFixture(2) }, { suite: { reaction: 'repousser' } });
+      applyAttackResult(banc.getState, banc.setState, relu(E), relu(H), MELEE, { ...coup(false), parryWeapon: bouclierDeFixture(2) }, { suite: { passe: PASSE, reaction: 'repousser' } });
     },
     'l’arme Perturbante': (H, E) => {
       relu(H).modeDeTouche = 'repousse';
-      applyAttackResult(banc.getState, banc.setState, relu(H), relu(E), { ...MELEE, qualities: [{ id: PERTURBANTE as never }] }, coup(true));
+      applyAttackResult(banc.getState, banc.setState, relu(H), relu(E), { ...MELEE, qualities: [{ id: PERTURBANTE as never }] }, coup(true), { suite: { passe: PASSE } });
     },
     'l’op `push`': (H, E) => runCombatFlow(
       { get: banc.getState, set: banc.setState, target: relu(E), caster: relu(H), label: 'Poussée' },
@@ -273,7 +274,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     relu(H).wounds = blessuresDeBase(40, 40, relu(H));
     relu(E).modeDeTouche = 'repousse';
     const elan = JSON.stringify(relu(H).advantage), anims: string[] = [], cesser = bus.on(EVT.ANIM_MOVE, ({ id }) => anims.push(id));
-    sousLesDes(() => applyAttackResult(banc.getState, banc.setState, relu(E), relu(H), { ...MELEE, qualities: [{ id: PERTURBANTE as never }] }, { ...coup(true, 6), parryWeapon: bouclierDeFixture(2) }, { suite: { reaction: 'repousser' } }));
+    sousLesDes(() => applyAttackResult(banc.getState, banc.setState, relu(E), relu(H), { ...MELEE, qualities: [{ id: PERTURBANTE as never }] }, { ...coup(true, 6), parryWeapon: bouclierDeFixture(2) }, { suite: { passe: PASSE, reaction: 'repousser' } }));
     expect(banc.getState().pendingCascade?.participants.find((s) => s.kind === 'chuteDe')?.meta?.apresSuite, 'la suite reprend à la réaction').toMatchObject([{ verbe: 'apresCoup', queue: { depuis: 'reaction' } }]);
     const paye = JSON.stringify(relu(H).advantage);
     finir();

@@ -30,7 +30,7 @@ import {
   draftStatus,
   draftWealth,
   newDraft,
-  pettySpellQuota,
+  choixDeSortsDuBrouillon,
   probeHero,
   repartition,
   dotationsDuNiveauSuivantOffertes,
@@ -69,7 +69,7 @@ import {
   withEvenCareerSkillAdvances,
   withIgnoreRestrictions,
   withImportance,
-  withPettySpellToggled,
+  withSortChoisi,
   withGrantedTalentSpec,
   withRandomTalentSpec,
   withSexe,
@@ -181,7 +181,8 @@ import {
 } from '../../engine/trappingChoices';
 import { deFamille, type AdresseDeCreation } from '../../engine/adresseDeCreation';
 import type { RefASpecialisation, RefDesignee } from '../../data/schemas/grammaire/ref';
-import { magieMineureOuverte } from '../../engine/grimoire';
+import { cleDeLaListe } from '../../engine/sortsDuPnj';
+import { isPrayerFamily } from '../../engine/combatFeatures/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { ficheDuCombattant, iconeDeLObjet, renvoyable, type PossessionDeLaFiche, type Renvoyable } from '../ficheDuPorteur';
 import { type CibleDuCompendium } from '../codex/registry';
@@ -240,7 +241,7 @@ const GESTES_DU_BROUILLON = {
   utilisation: (d: CreatorDraft, _cat: Catalogue, adresse: AdresseDeCreation, spec: string) => withRandomTalentSpec(d, adresse, spec),
   utilisationOctroyee: (d: CreatorDraft, _cat: Catalogue, adresse: AdresseDeCreation, spec: string) => withGrantedTalentSpec(d, adresse, spec),
   talentDeCarriere: (d: CreatorDraft, _cat: Catalogue, talent: RefDesignee) => withCareerTalent(d, talent),
-  sortMineur: (d: CreatorDraft, cat: Catalogue, id: string) => withPettySpellToggled(d, id, cat),
+  sortChoisi: (d: CreatorDraft, cat: Catalogue, id: string) => withSortChoisi(d, id, cat),
   tirerLaBourse: (d: CreatorDraft, _cat: Catalogue, _niveau?: number) => d,
   tirerLePlan: (d: CreatorDraft, _cat: Catalogue, porteur: string, _jets: readonly JetDeSource[]) => ({ ...d, desDuPlan: { porteur, faces: {} } }),
   dotation: (d: CreatorDraft, cat: Catalogue, adresse: AdresseDeCreation, v: number | string) => withTrappingChoice(d, adresse, v, cat),
@@ -354,7 +355,7 @@ type SujetDuChoix =
   | { genre: 'specialite'; competence: Nomme }
   | { genre: 'talent'; nom: PlayerText }
   | { genre: 'utilisation'; talent: Nomme }
-  | { genre: 'sorts'; quota: number }
+  | { genre: 'sorts'; liste: PlayerText; prieres: boolean; quota: number }
   | { genre: 'dotationsDuNiveauSuivant'; quota: number }
   | { genre: 'branche' }
   | { genre: 'option'; nom: PlayerText }
@@ -959,7 +960,7 @@ function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCr
           paliers.map((p): OptionDeCreation => ({ genre: 'palier', n: p, geste: geste('palier', ref, p), choisie: p === palier, refus: p !== palier && withSpeciesSkillTier(d, ref, p, cat) === d ? { motif: 'rienAREpartir' } : null })), undefined, descDeLaCompetence(designee.id, cat)),
         ...(ref.choix != null && retenue
           ? [choix(`specialite/${i}`, { genre: 'specialite', competence: { id: ref.id, nom: refLabel('skills', { id: ref.id }, undefined, cat) } },
-              poolDuJoker('skill', ref, cat).filter(libreDEspece(sp!, ref, autres)).map((s) => nomme(specLabel('skills', ref.id, s, cat), geste('specialiteDEspece', ref, s), retenue.spec === s)))]
+              poolDuJoker('skill', ref, cat).filter(libreDEspece(sp!, ref, autres, cat)).map((s) => nomme(specLabel('skills', ref.id, s, cat), geste('specialiteDEspece', ref, s), retenue.spec === s)))]
           : []),
       ];
     }),
@@ -1005,12 +1006,12 @@ function talentEnVue(ref: RefDesignee, note: PlayerText | null, cat: Catalogue):
 }
 
 /** 4c) Les Talents (LDB 05 l.484, l.535 ; LDB 10 l.714) : ceux de race (acquis, « A ou B », tirés, leur
- *  relance et leur utilisation), le Talent de carrière, les sorts de Magie mineure qu'un Talent inclut. */
+ *  relance et leur utilisation), le Talent de carrière, puis chaque liste de sorts ou de Prières où un Talent laisse
+ *  choisir (`choixDeSortsDuBrouillon`), à son quota : `sorts` celle du Talent de carrière, `sorts/<cle>` celle d'un autre. */
 function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const aTirer = tiragesDeTalentAFaire(d, cat);
   const relanceOfferte = procedureDe(d).talentEnDoublon === 'relanceOfferte';
   const probe = probeHero(d, false, undefined, cat);
-  const quota = pettySpellQuota(d, cat);
   const sp = draftSpecies(d, cat);
   const espece = sp ? dataLabel(sp.label) : null;
   const duNiveau = nomDuNiveau(d, cat);
@@ -1037,12 +1038,14 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
       const nom = refLabel('talents', r, undefined, cat);
       return { genre: 'talent', nom, talent: talentEnVue(r, duNiveau, cat), geste: geste('talentDeCarriere', r), choisie: memeRef(d.careerTalent, r), refus: refusDuTalentVise(probe, r, cat) };
     })),
-    ...(quota
-      ? [choix('sorts', { genre: 'sorts', quota }, magieMineureOuverte(probe, cat).map((id) => {
-          const retenu = d.pettySpells.includes(id);
-          return nomme(dataLabel(entreeDe('spells', id, cat)!.label), geste('sortMineur', id), retenu, !retenu && d.pettySpells.length >= quota ? { motif: 'rienAREpartir' } : null, renvoyable('spells', id, id, cat).renvoi);
-        }), { reste: quota - d.pettySpells.length, quota, valeur: null })]
-      : []),
+    ...choixDeSortsDuBrouillon(d, cat).map(({ cle, libelle, quota, retenus, offerts }) => {
+      const prieres = offerts.some((id) => isPrayerFamily(entreeDe('spells', id, cat)?.family));
+      const deCarriere = d.careerTalent && cle === cleDeLaListe({ talentId: d.careerTalent.id, spec: d.careerTalent.spec });
+      return choix(deCarriere ? 'sorts' : `sorts/${cle}`, { genre: 'sorts', liste: libelle, prieres, quota }, offerts.map((id) => {
+        const retenu = retenus.includes(id);
+        return nomme(dataLabel(entreeDe('spells', id, cat)!.label), geste('sortChoisi', id), retenu, !retenu && retenus.length >= quota ? { motif: 'rienAREpartir' } : null, renvoyable('spells', id, id, cat).renvoi);
+      }), { reste: quota - retenus.length, quota, valeur: null });
+    }),
   ];
 }
 

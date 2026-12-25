@@ -18,8 +18,10 @@
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import type { JeuAvecCatalogue } from './combatFlow';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant, Weapon, HitLocation } from '../engine/types';
+import { catalogueDu } from '../engine/catalogueDu';
 import { estNavire } from '../engine/coque';
 import { degatsAuDR, enJet, rangeBandId, woundsFromHit } from '../engine/combat';
 import { estJete, hydrateTR, type TestResult } from '../engine/tests';
@@ -53,12 +55,14 @@ import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import type { EntreeDuJournal } from '../engine/journal';
 import { exposedCrew } from '../engine/shipCritical';
 import { combatantsWithinRadius } from './monde/combatGeometry';
+import type { LaissezPasser } from '../engine/actesReconnus';
 import { voileDuLieu } from './meteoDuLieu';
+import { jouerLAgression } from './triggeredEffects';
 import type { Pt } from './monde/path';
 
-/** Contexte d'une touche à résoudre en aire — commun au tir individuel, à la bordée ET au pilonnage
+/** Un tir à juger ou à résoudre en aire — commun au tir individuel, à la bordée ET au pilonnage
  *  INDIRECT (« viser une case », AA 10 l.169/171 : mortier/catapulte à arc élevé visent un POINT au sol). */
-export interface AreaHit {
+export interface TirEnAire {
   attacker: Combatant;
   /** Cible primaire — celle qui a encaissé la touche directe (tir individuel/bordée), EXCLUE de l'aire.
    *  ABSENTE pour le tir INDIRECT visant une CASE : le centre n'est pas forcément un combattant, l'Explosion
@@ -66,12 +70,6 @@ export interface AreaHit {
   primaryTarget?: Combatant;
   /** Arme EFFECTIVE (munition + sous-effectif déjà bakés) — porteuse des Atouts d'aire et des effets `onHit`. */
   weapon: Weapon;
-  /** Dégâts BRUTS du tir (`qualityDamageStep` compris) déjà subis par la cible primaire. */
-  damage: number;
-  /** Le jet pour toucher, commun à toutes les cibles de l'aire. LDB 62 l.254 ; AA 08 l.93 ; MDG 12 l.471 */
-  jet: JetPourToucher;
-  /** Localisation de la touche primaire (re-jouée sur les cibles secondaires faute de jet par cible). */
-  location: HitLocation;
   /** Distance attaquant→cible en CASES (pour la bande de portée). */
   distanceTiles: number;
   /** Point d'impact CHOISI (pilonnage indirect) : l'aire se centre ICI. Absent → centre = `primaryTarget.pos`
@@ -79,6 +77,19 @@ export interface AreaHit {
   center?: Pt;
   /** Cibles de l'Explosion que le tireur a payées d'une munition chacune ; absent, l'Atout ne se paie pas. ADE I 08 l.80 */
   ciblesPayees?: number;
+}
+
+/** Sa touche. */
+export interface AreaHit extends TirEnAire {
+  /** Ce qui a admis le tir. LDB 40 l.25-31 */
+  passe: LaissezPasser;
+  /** Dégâts BRUTS du tir (`qualityDamageStep` compris) déjà subis par la cible primaire. */
+  damage: number;
+  /** Le jet pour toucher, commun à toutes les cibles de l'aire. LDB 62 l.254 ; AA 08 l.93 ; MDG 12 l.471 */
+  jet: JetPourToucher;
+  /** Localisation de la touche primaire (re-jouée sur les cibles secondaires faute de jet par cible). */
+  location: HitLocation;
+
   /** DR (Degrés de Réussite) du jet de tir — propagé aux effets `onHit` des cibles de zone (`ctx.issue`) pour
    *  les échelles `valuePerSL` (Canon à flammes nain : « 2 + DR En flammes », ADE II 8 l.243). Absent → 0. */
   margin?: number;
@@ -88,10 +99,11 @@ export interface AreaHit {
 
 /**
  * SOURCE des cibles secondaires d'une aire — STRATÉGIE injectée (terrestre vs naval) : renvoie, des plus
- * « proches »/prioritaires aux moins, les cibles candidates EXCLUANT la primaire. `resolveWeaponArea`
+ * « proches »/prioritaires aux moins, les cibles candidates EXCLUANT la primaire. `aireDuTirDeZone`
  * applique ensuite le plafond d'Indice (Tir de zone) ou prend toute la liste (Explosion).
  */
-export type AreaTargets = (hit: Pick<AreaHit, 'primaryTarget' | 'center'>, cat: Catalogue) => Combatant[];
+export type AreaTargets = (hit: Pick<TirEnAire, 'primaryTarget' | 'center'>, cat: Catalogue) => Combatant[];
+
 
 /** Rayon (dans l'unité du plan) de l'aire d'une qualité d'aire à l'échelle de la scène, converti comme le disque d'une ZdE
  *  (`formeDeLaZdE`) : l'Indice chiffre le rayon, ou le diamètre que l'Explosion déclare ; le Tir de zone chiffre un rayon.
@@ -104,7 +116,7 @@ export function blastRadiusTiles(qualite: ResolvedQuality, echelle: Echelle): nu
  * SOURCE des cibles secondaires — DEUX branches RAW (cf. en-tête) dispatchées sur la cible primaire :
  *  - autre qu'un navire → les combattants vivants, de tout camp, dans le rayon de l'aire de `qualite` (`blastRadiusTiles`), du plus proche au plus loin ;
  *  - navire (`estNavire`) → son ÉQUIPAGE EXPOSÉ (`crewOf` → `exposedCrew`) ; le rayon métrique ne
- *    s'applique pas (10 m/case → < 1 case). Le plafond d'Indice (Tir de zone) est appliqué par `resolveWeaponArea`.
+ *    s'applique pas (10 m/case → < 1 case). Le plafond d'Indice (Tir de zone) est appliqué par `aireDuTirDeZone`.
  * `crewOf` résout les `crewIds` d'un navire en combattants (le caller le fournit ; combatFlow renvoie [] : pas d'équipage en person-scale).
  */
 export function areaTargets(scene: Scene | null, combatants: Combatant[], echelle: Echelle, crewOf: (ship: Combatant) => Combatant[] = () => []): (qualite: ResolvedQuality) => AreaTargets {
@@ -120,7 +132,7 @@ export function areaTargets(scene: Scene | null, combatants: Combatant[], echell
 }
 
 /** Les combattants que le jet tiré de `depuis` à `vers` traverse, `aire` déjà prise. EW 19 l.66 */
-function surLeTrajet(scene: Scene, combattants: readonly Combatant[], hit: AreaHit, aire: readonly Combatant[], cat: Catalogue): Combatant[] {
+function surLeTrajet(scene: Scene, combattants: readonly Combatant[], hit: TirEnAire, aire: readonly Combatant[], cat: Catalogue): Combatant[] {
   const depuis = hit.attacker.pos;
   const vers = hit.center ?? hit.primaryTarget?.pos;
   if (!depuis || !vers) return [];
@@ -177,6 +189,39 @@ function hitSecondary(
   return lines;
 }
 
+/** Le Tir de zone de l'arme du tir : son Indice, sa bande de portée, et ceux qu'il prend, la cible primaire à part : aucun à
+ *  Bout portant d'une cible, sinon les Indice plus proches VISIBLES du tireur. AA 08 l.89-95 ; MDG 12 l.466-472 */
+function aireDuTirDeZone(get: Get<JeuAvecCatalogue>, tir: TirEnAire, targetsFor: (qualite: ResolvedQuality) => AreaTargets): { id: string; indice: number; bande: ReturnType<typeof rangeBandId>; victimes: Combatant[] } | undefined {
+  const s = get();
+  const { campaignNarratif, scene } = s;
+  const cat = catalogueDu(s);
+  const { attacker, weapon } = tir;
+  const tz = resolveQualities(weapon, cat).find((r) => r.caps?.areaFire);
+  if (!tz) return undefined;
+  const indice = tz.indice ?? 1;
+  const rangeM = porteeDeTir(objetDuNarratif(campaignNarratif, cat), attacker, weapon, cat); // Portée résolue (BF) + modificateur de munition
+  const bande = rangeM != null ? rangeBandId(tir.distanceTiles, rangeM, sceneMetresPerTile(scene), cat, reglesIgnorees(attacker, weapon, cat)) : 'bout-portant';
+  if (bande === 'bout-portant' && tir.primaryTarget) return { id: tz.id, indice, bande, victimes: [] };
+  const depuis = attacker.pos && pointDeVueDe(attacker, attacker.pos);
+  const voit = scene && depuis ? makeLosMemo(scene, voileDuLieu(s, attacker), cat).clear : undefined;
+  return { id: tz.id, indice, bande, victimes: targetsFor(tz)(tir, cat).filter((c) => !voit || !scene || !depuis || cibleDegagee(scene, depuis, c, voit, cat)).slice(0, indice) };
+}
+
+/** L'Explosion de l'arme du tir, ceux qu'elle prend, la cible primaire à part, ses cibles payées seules, et ceux que son jet
+ *  traverse. LDB 62 l.254 ; CRB 086 l.212 ; ADE I 08 l.80 ; EW 19 l.66 */
+function aireDeLExplosion(get: Get<JeuAvecCatalogue>, tir: TirEnAire, targetsFor: (qualite: ResolvedQuality) => AreaTargets): { id: string; victimes: Combatant[]; trajet: Combatant[] } | undefined {
+  const s = get();
+  const cat = catalogueDu(s);
+  const expl = resolveQualities(tir.weapon, cat).find((r) => r.caps?.explosion);
+  if (!expl) return undefined;
+  const victimes = targetsFor(expl)(tir, cat).slice(0, tir.ciblesPayees);
+  return { id: expl.id, victimes, trajet: s.scene && enJet(tir.weapon, cat) ? surLeTrajet(s.scene, s.battle?.combatants ?? [], tir, victimes, cat) : [] };
+}
+
+/** Ceux que les effets d'aire du tir `tir` prendraient, la cible primaire à part, chacun une fois. */
+export const victimesDeLAire = (get: Get<JeuAvecCatalogue>, tir: TirEnAire, targetsFor: (qualite: ResolvedQuality) => AreaTargets): Combatant[] =>
+  [...new Set([aireDuTirDeZone(get, tir, targetsFor), aireDeLExplosion(get, tir, targetsFor)].flatMap((aire) => (aire ? [...aire.victimes, ...('trajet' in aire ? aire.trajet : [])] : [])))];
+
 /**
  * Résout TOUS les effets d'aire d'une touche (Tir de zone ET Explosion cumulables), mutant les cibles et
  * renvoyant les entrées de journal. `targetsFor(qualite)` = STRATÉGIE de cibles secondaires (terrestre/naval).
@@ -187,38 +232,27 @@ export function resolveWeaponArea(
 ): { lines: EntreeDuJournal[] } {
   const lines: EntreeDuJournal[] = [];
   const { primaryTarget: target, weapon } = hit;
-  const { catalogue: cat, campaignNarratif, scene } = get();
-  const quals = resolveQualities(weapon, cat);
+  const { catalogue: cat } = get();
+  const agresser = (victimes: readonly Combatant[]): EntreeDuJournal[] =>
+    victimes.filter((v) => v.id !== hit.attacker.id).flatMap((v) => jouerLAgression(get, set, hit.passe, hit.attacker, v));
 
-  // ── Tir de zone (Aux Armes p.89 / MDG 12) ──────────────────────────────────────────────────────────
-  const tz = quals.find((r) => r.caps?.areaFire);
+  // Sur une cible, l'arme porte déjà sa bande (`armeALaBandeDuTir`). AA 08 l.93-95 ; MDG 12 l.471-472
+  const tz = aireDuTirDeZone(get, hit, targetsFor);
   if (tz) {
-    const indice = tz.indice ?? 1;
-    const rangeM = porteeDeTir(objetDuNarratif(campaignNarratif, cat), hit.attacker, weapon, cat); // Portée résolue (BF) + modificateur de munition
-    const band = rangeM != null ? rangeBandId(hit.distanceTiles, rangeM, sceneMetresPerTile(scene), cat, reglesIgnorees(hit.attacker, weapon, cat)) : 'bout-portant';
-    // Bout portant : la cible seule. AA 08 l.91 ; MDG 12 l.470
-    if (band !== 'bout-portant' || !target) {
-      // Les Indice plus proches VISIBLES du tireur ; sur une cible, l'arme porte déjà sa bande (`armeALaBandeDuTir`). AA 08 l.93-95 ; MDG 12 l.471-472
-      const dmg = band === 'extreme' && !target ? hit.damage - indice : hit.damage;
-      const depuis = hit.attacker.pos && pointDeVueDe(hit.attacker, hit.attacker.pos);
-      const voit = scene && depuis ? makeLosMemo(scene, voileDuLieu(get()), cat).clear : undefined;
-      const visibles = targetsFor(tz)(hit, cat).filter((c) => !voit || !scene || !depuis || cibleDegagee(scene, depuis, c, voit, cat));
-      for (const sec of visibles.slice(0, indice))
-        lines.push(...hitSecondary(get, set, hit, sec, dmg, tz.id));
-    }
+    const dmg = tz.bande === 'extreme' && !target ? hit.damage - tz.indice : hit.damage;
+    for (const sec of tz.victimes) lines.push(...hitSecondary(get, set, hit, sec, dmg, tz.id));
+    lines.push(...agresser(tz.victimes));
   }
 
-  // ── Explosion : toutes les cibles candidates, sans plafond d'Indice. LDB 62 l.254 ; CRB 086 l.212 ──
-  const expl = quals.find((r) => r.caps?.explosion);
-  if (expl) {
-    const aire = targetsFor(expl)(hit, cat).slice(0, hit.ciblesPayees);
-    if (hit.attaque && enJet(weapon, cat)) {
-      lines.push(...prendreDansLeJet(get, set, hit, [...aire, ...(scene ? surLeTrajet(scene, get().battle?.combatants ?? [], hit, aire, cat) : [])], hit.attaque, expl.id));
-      return { lines };
-    }
-    for (const victim of aire)
-      lines.push(...hitSecondary(get, set, hit, victim, hit.damage, expl.id));
+  const expl = aireDeLExplosion(get, hit, targetsFor);
+  if (expl && hit.attaque && enJet(weapon, cat)) {
+    const pris = [...expl.victimes, ...expl.trajet];
+    lines.push(...prendreDansLeJet(get, set, hit, pris, hit.attaque, expl.id), ...agresser(pris));
+  } else if (expl) {
+    for (const victim of expl.victimes) lines.push(...hitSecondary(get, set, hit, victim, hit.damage, expl.id));
+    lines.push(...agresser(expl.victimes));
   }
+
 
   return { lines };
 }

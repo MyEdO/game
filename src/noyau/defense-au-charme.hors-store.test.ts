@@ -1,0 +1,242 @@
+/**
+ * La défense dans une Compétence sociale au cœur `4e` : le Charme et l'Intimidation offerts à la place de Corps à corps,
+ * chacun à son effet, et le tour de l'attaquant quand il se trouve détourné en route ; témoin `5e` sans offre.
+ * LDB 09 l.25, l.101-108, l.287 ; LDB 12 l.160 ; LDB 13 l.123 ; LDB 85 l.59 ; #7822
+ */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { testScene } from '../scenes/test-fixture';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { elanDe, poserLElan } from '../engine/elan';
+import { detourneDe } from '../engine/engagement';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { applyOps, type GameOp } from '../engine/ops';
+import { indiceDePeur, sousPeur } from '../engine/psychology';
+import type { Combatant, Weapon } from '../engine/types';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ciblesDeLaDoubleFrappe, jouerLInfluence, maybeOpenDefense, openAttackCascade, runEnemyAI } from './combatFlow';
+import { combatAdvanceBlocked } from './combatGate';
+import { DUEL_4E, DUEL_5E, MORSURE, combatDeLElan, herosDeLElan } from './elanDuDuel.testkit';
+import { initialNet } from './etat';
+import { fenetreDeDefense } from './fenetreDeDefense';
+import { zonesDeLEcran } from '../hote/ecran';
+import { fenetreDuCombat } from '../hote/fenetreDeCombat';
+import { fenetreADessiner } from '../hote/gestes';
+import { projeter } from '../hote/projection';
+import { t } from '../i18n';
+import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
+import { tientLeTour } from './monde/combatants';
+import { deDeCombat } from './ouvertureDuTour.testkit';
+import { nomEnVue } from './visionDuGroupe';
+import { PASSE } from './laissezPasser.testkit';
+
+afterEach(() => { vi.restoreAllMocks(); });
+
+const CHARME = 'social:charme';
+const INTIMIDATION = 'social:intimidation';
+
+describe('la défense dans une Compétence sociale', () => {
+  let banc: Banc;
+  const g = () => banc.getState();
+  const bataille = () => g().battle!;
+  const vif = (c: Combatant): Combatant => bataille().combatants.find((x) => x.id === c.id)!;
+  function combat(party: Combatant[], n: number, cat: Catalogue = DUEL_4E): { H: Combatant[]; E: Combatant[] } {
+    banc = ouvrirLeBanc({ catalogue: cat, desFixes: false });
+    g().ensemencerLeTirage(3);
+    const { H, E } = combatDeLElan(banc, testScene(), party, n);
+    const order = [...H, ...E].map((c) => c.id);
+    banc.setState({ battle: { ...bataille(), order, baseOrder: order, turn: 0 } });
+    H.forEach((h, i) => { vif(h).pos = { x: 10, y: 10 + 2 * i }; });
+    E.forEach((e, i) => { vif(e).pos = { x: 11, y: 10 + i }; });
+    return { H, E };
+  }
+  const poser = (c: Combatant, op: GameOp, auteur: Combatant): void => {
+    applyOps(vif(c), [op], { auteurId: auteur.id, idNeuf: idsDeTest, catalogue: g().catalogue });
+  };
+  const effrayer = (c: Combatant, source: Combatant): void => poser(c, { op: 'beginPsych', type: { id: 'peur' }, sourceId: source.id, cause: { id: 'intimider' }, indice: 1 } as GameOp, source);
+  const peurs = (c: Combatant) => (vif(c).psychState ?? []).filter(sousPeur).map((p) => [p.sourceId, indiceDePeur(p)]);
+  const estDetourne = (c: Combatant, de: Combatant): boolean => detourneDe(vif(c), vif(de), bataille().combatants, g().catalogue);
+  /** Le tour de `E`, que l'IA conduit, son attaque au d100 `de`, joué jusqu'à une fenêtre de défense ou la main passée. */
+  function tourDeLIA(E: Combatant, de = 40): void {
+    banc.setState({ battle: { ...bataille(), turn: bataille().order.indexOf(E.id), acted: false, action: null, movementUsed: 0 }, refus: null });
+    deDeCombat(de);
+    runEnemyAI(g, banc.setState, E.id);
+    poursuivre(E);
+  }
+  const poursuivre = (E: Combatant): void => { banc.jusquA((s) => !!s.pendingDefense || combatAdvanceBlocked(s) || !tientLeTour(s.battle, E.id)); };
+  const offertes = () => fenetreDeDefense(g())!.reaction!.options.map((o) => o.valeur);
+  /** Défend par `reaction`, au d100 `de`, et valide. */
+  function defendre(reaction: 'esquive' | typeof CHARME | typeof INTIMIDATION, de: number): void {
+    g().jetRegler('defense', 'reaction', reaction);
+    g().jetLancer('defense');
+    g().jetImposerLeResultat('defense', de);
+    g().jetValider('defense');
+  }
+
+  it('Charme et Intimidation s’offrent ensemble contre qui a peur et y est sensible, une option par Compétence', () => {
+    const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
+    effrayer(E, H);
+    tourDeLIA(E);
+    expect(offertes()).toEqual(['parade', 'esquive', CHARME, INTIMIDATION]);
+    for (const reaction of [CHARME, INTIMIDATION] as const) {
+      g().jetRegler('defense', 'reaction', reaction);
+      expect(fenetreDeDefense(g())).toMatchObject({ reaction: { choisie: reaction }, test: reaction === CHARME ? 'Charme' : 'Intimidation' });
+      expect(g().pendingDefense).toMatchObject({ mode: 'social', substituteSkillId: reaction.slice('social:'.length) });
+    }
+  });
+
+  it('gagnée au Charme : l’attaquant seul est détourné jusqu’à la fin du Round, +1 Avantage, aucun Critique ni Blessure', () => {
+    const { H: [H], E: [E, F] } = combat([herosDeLElan()], 2);
+    effrayer(E, H);
+    tourDeLIA(E, 60);
+    defendre(CHARME, 11);
+    expect([E, F].map((e) => estDetourne(e, H))).toEqual([true, false]);
+    expect([elanDe(vif(H)), vif(E).wounds.current, vif(E).criticalWounds ?? []]).toEqual([1, vif(E).wounds.max, []]);
+    expect(peurs(E), 'la Peur reste').toEqual([[H.id, 1]]);
+    expect(vif(H).influencesDeRencontre).toEqual({ charmer: 'ceRound' });
+  });
+
+  it('perdue au Charme : plus offerte, ses détournements levés chez tous, la Peur de l’Intimidation gardée', () => {
+    const { H: [H], E: [E, F] } = combat([herosDeLElan()], 2);
+    effrayer(E, H);
+    jouerLInfluence(g, bataille(), vif(H), 'charmer', [vif(F)], 'gagne');
+    expect(estDetourne(F, H), 'prémisse').toBe(true);
+    tourDeLIA(E, 1);
+    defendre(CHARME, 99);
+    expect(estDetourne(F, H)).toBe(false);
+    expect([vif(H).influencesDeRencontre, peurs(E)]).toEqual([{ charmer: 'sansIncidence' }, [[H.id, 1]]]);
+    banc.jusquA((s) => !combatAdvanceBlocked(s) && !tientLeTour(s.battle, E.id));
+    tourDeLIA(F);
+    expect(g().pendingDefense, 'prémisse : F attaque').toBeTruthy();
+    expect(offertes()).toEqual(['parade', 'esquive']);
+    g().jetRegler('defense', 'reaction', CHARME);
+    expect(g().pendingDefense!.mode, 'le réglage la refuse').not.toBe('social');
+  });
+
+  it('perdue à l’Intimidation : la Peur qu’elle a causée tombe, le Charme reste ouvert (LDB 09 l.287)', () => {
+    const { H: [H], E: [E, F] } = combat([herosDeLElan()], 2);
+    effrayer(E, H);
+    jouerLInfluence(g, bataille(), vif(H), 'charmer', [vif(F)], 'gagne');
+    tourDeLIA(E, 1);
+    defendre(INTIMIDATION, 99);
+    expect([peurs(E), estDetourne(F, H), vif(H).influencesDeRencontre]).toEqual([[], true, { charmer: 'ceRound' }]);
+  });
+
+  it('égalité parfaite : ni détourné, ni levé, ni Avantage (LDB 12 l.160)', () => {
+    const { H: [H], E: [E, F] } = combat([herosDeLElan()], 2);
+    jouerLInfluence(g, bataille(), vif(H), 'charmer', [vif(F)], 'gagne');
+    tourDeLIA(E, 40);
+    const cible = g().pendingDefense!.atk.target;
+    g().jetRegler('defense', 'reaction', CHARME);
+    vif(H).characteristics.sociabilite += cible - fenetreDeDefense(g())!.jet!.target;
+    expect(fenetreDeDefense(g())!.jet!.target, 'prémisse : même cible').toBe(cible);
+    defendre(CHARME, g().pendingDefense!.atk.roll);
+    expect([E, F].map((e) => estDetourne(e, H))).toEqual([false, true]);
+    expect([elanDe(vif(H)), vif(H).influencesDeRencontre]).toEqual([0, { charmer: 'ceRound' }]);
+  });
+
+  it('un défenseur qui ne se défend que par l’Esquive n’a aucune défense sociale (LDB 85 l.59)', () => {
+    const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
+    vif(H).traits = [...(vif(H).traits ?? []), { id: 'bestial' }];
+    effrayer(E, H);
+    tourDeLIA(E);
+    expect(offertes()).toEqual(['esquive']);
+    for (const reaction of [CHARME, INTIMIDATION] as const) g().jetRegler('defense', 'reaction', reaction);
+    expect(g().pendingDefense!.mode).toBe('esquive');
+  });
+
+  it('une peau-verte y est insensible (LDB 09 l.103)', () => {
+    const { E: [E] } = combat([herosDeLElan()], 1);
+    vif(E).groups = [...(vif(E).groups ?? []), 'peau-verte'];
+    tourDeLIA(E);
+    expect(offertes()).toEqual(['parade', 'esquive']);
+  });
+
+  it('témoin 5e : aucune défense sociale (CRB 020 l.87-89, l.143-145)', () => {
+    const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DUEL_5E);
+    effrayer(E, H);
+    tourDeLIA(E);
+    expect(offertes()).toEqual(['parade', 'esquive', 'renoncement']);
+  });
+
+  it('un siège invité règle la réaction de son héros', () => {
+    const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
+    banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [H.id]: 1 }, slots: [1, 0, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } } as never });
+    tourDeLIA(E);
+    expect(appliquerLIntentionDUnSiege(g, 1, 'jetRegler', ['defense', 'reaction', CHARME])).toBe('appliquee');
+    expect(g().pendingDefense).toMatchObject({ mode: 'social', substituteSkillId: 'charme' });
+    appliquerLIntentionDUnSiege(g, 1, 'jetRegler', ['defense', 'reaction', INTIMIDATION]);
+    expect(g().pendingDefense, 'sans Peur, l’Intimidation est refusée').toMatchObject({ substituteSkillId: 'charme' });
+  });
+
+  it('un tireur engagé : son tir n’ouvre aucune défense sociale (LDB 09 l.287, LDB 62 l.70)', () => {
+    const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
+    effrayer(E, H);
+    vif(E).engagedWith = [H.id];
+    const arc = { uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 100, qualities: [] } as unknown as Weapon;
+    expect(maybeOpenDefense(g, banc.setState, vif(E), vif(H), arc, { passe: PASSE })).toBe(true);
+    expect(offertes(), 'la Parade s’offre, pas la Compétence qui la remplace').toEqual(['parade', 'esquive']);
+  });
+
+  it('la fenêtre dit ce qui ouvre la Compétence retenue', () => {
+    const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
+    effrayer(E, H);
+    tourDeLIA(E);
+    const sociale = (reaction: 'parade' | typeof CHARME | typeof INTIMIDATION) => {
+      g().jetRegler('defense', 'reaction', reaction);
+      const s = g(), p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetre = fenetreADessiner(s)!;
+      return (fenetreDuCombat(s, p, fenetre, zonesDeLEcran(s, p, fenetre, null, null, []))['fenetre.corps']).flatMap((e) => (e.type === 'puce' && e.id === 'sociale' ? [e.valeur] : []));
+    };
+    const noms = { attaquant: nomEnVue(g(), E.id) ?? '', defenseur: nomEnVue(g(), H.id) ?? '' };
+    expect([sociale('parade'), sociale(CHARME), sociale(INTIMIDATION)]).toEqual([[], [t('ecran.defense.sensible', noms)], [t('ecran.defense.peur', noms)]]);
+  });
+
+  describe('l’attaquant détourné en plein tour finit toujours le sien', () => {
+    /** Le tour de `E` joué entier : chaque frappe reçue se défend par `reaction` au d100 `de`, sinon par l’Esquive perdue ;
+     *  rend leur nombre et ce qui reste en vol. */
+    function tourEntier(E: Combatant, reaction: 'esquive' | typeof CHARME, de: number) {
+      let frappes = 0;
+      tourDeLIA(E, 60);
+      for (; g().pendingDefense && frappes < 6; frappes += 1) {
+        if (offertes().includes(reaction)) defendre(reaction, de); else defendre('esquive', 98);
+        poursuivre(E);
+      }
+      return { frappes, enVol: [g().pendingDefense, g().pendingAttack, g().pendingCascade].filter(Boolean), tientEncore: tientLeTour(bataille(), E.id) };
+    }
+
+    it('à plusieurs attaques, l’attaque gratuite encore à prendre comprise', () => {
+      const tour = (reaction: 'esquive' | typeof CHARME, de: number) => {
+        const { E: [E] } = combat([herosDeLElan()], 1);
+        poserLElan(vif(E), 3);
+        vif(E).traits = [...(vif(E).traits ?? []), { id: MORSURE }];
+        return tourEntier(E, reaction, de);
+      };
+      expect(tour('esquive', 98).frappes, 'prémisse : l’attaque et la gratuite').toBeGreaterThan(1);
+      expect(tour(CHARME, 11), 'détourné à la première, il finit son tour sans rien laisser en vol').toEqual({ frappes: 1, enVol: [], tientEncore: false });
+    });
+
+    it('de deux armes : la 2ᵉ frappe se prend sur un autre, l’auteur écarté', () => {
+      const { H: [H, A], E: [E] } = combat([herosDeLElan(), herosDeLElan('A')], 1);
+      Object.assign(vif(A), { pos: { x: 12, y: 10 } });
+      jouerLInfluence(g, bataille(), vif(H), 'charmer', [vif(E)], 'gagne');
+      vif(E).weapons = [vif(E).weapons[0], { ...vif(E).weapons[0], uid: 'seconde', hand: 'secondaire' }];
+      banc.setState({ pendingDualStrike: { attackerId: E.id, offWeaponUid: 'seconde', jet: 3 } });
+      expect(ciblesDeLaDoubleFrappe(g()).map((c) => c.id)).toEqual([A.id]);
+    });
+
+    it('la frappe pilotée en attente est refusée au jet et s’annule', () => {
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
+      banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, gmSeat: 0, ownership: { [H.id]: 0 }, slots: [2, 0, 0, 0] } as never });
+      banc.setState({ battle: { ...bataille(), turn: bataille().order.indexOf(E.id), acted: false, action: null, movementUsed: 0 } });
+      openAttackCascade(g, banc.setState, { attackerId: E.id, targetId: H.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+      jouerLInfluence(g, bataille(), vif(H), 'charmer', [vif(E)], 'gagne');
+      g().jetLancer('attaque');
+      expect([g().pendingAttack?.result ?? null, g().refus?.raison]).toEqual([null, expect.objectContaining({ motif: 'detourneDeLaCible' })]);
+      g().jetAnnuler('attaque');
+      expect([g().pendingAttack, g().pendingCascade]).toEqual([null, null]);
+      g().terminerLeTour();
+      g().terminerLeTour();
+      banc.jusquA((s) => !tientLeTour(s.battle, E.id));
+      expect(tientLeTour(bataille(), E.id)).toBe(false);
+    });
+  });
+});

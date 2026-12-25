@@ -43,6 +43,7 @@ import { garanti } from '../lib/garanti';
 import type { WorldMap } from './worldMap';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { D, E, carte, ENTREES, jeu, jouerLesOps, poserSous, LIEUX, RECRUTEURS, REGLAGE, sceneDu } from './tourDeCampagne.testkit';
+import { avecSesReprises, resoudreAuSiege } from '../tourAuSiege.testkit';
 
 const EMPLOYEUR = 'employeur';
 const RECRUTEUR = etablissementDeTest('recruteur');
@@ -163,10 +164,10 @@ describe('l’engagement d’un franc-tireur', () => {
     const seBattre = () => {
       retablir();
       auSiege(o, 'ordonner', [s().compagnieDuGroupe, { verbe: 'tenir' }]);
-      auSiege(o, 'resoudreLeTour', []);
+      resoudreAuSiege(o);
       for (let n = 0; n < 20 && s().pendingCascade; n++) draineCascade(s);
       expect(s().tourDeCampagne!.rencontres, 'une bataille l’attend').toHaveLength(1);
-      expect(o.partie.rendreLaRencontre({ ...rapportDeLaRencontre(s(), 'impasse'), journal: [] })).toMatchObject({ issue: 'appliquee' });
+      expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapportDeLaRencontre(s(), 'impasse'), journal: [] }))).toMatchObject({ issue: 'appliquee' });
       draineCascade(s);
     };
     const premiere = poser('Première', 'g1');

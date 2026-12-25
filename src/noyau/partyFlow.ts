@@ -91,6 +91,11 @@ import {
 import { faitsDesGriefs } from './griefs';
 import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
+import { portDe, type LaissezPasser } from '../engine/actesReconnus';
+import { objetsPrisEnMain } from './combatFlow';
+import type { GesteRetenu } from './pendings';
+import { franchirLaPorte, retirerLesConsentements } from './infraction';
+import { accomplirLActe, jouerLAugmentation, jouerLePort } from './triggeredEffects';
 import type { ActionsDuNoyau, GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { tirerSurLaFiche } from './tiragesDePersonnage';
 import { refusDepensePx, refusDInventaire, refusDuBackground, refusDuTirageDeFiche, refuseSi } from './verrousDeFiche';
@@ -150,8 +155,7 @@ import {
 import { skillCharacteristicById } from '../engine/character';
 import { partieDuBrasInutilisable } from '../engine/bras';
 import { nextProsthesisTier, grantProsthesisTier } from '../engine/trauma';
-import { blessuresReconciliees, bonus, effectiveChar } from '../engine/characteristics';
-import { castingKindOf } from '../engine/combatFeatures/dispatch';
+import { blessuresReconciliees } from '../engine/characteristics';
 import {
   add,
   fromBrass,
@@ -168,14 +172,15 @@ import { itemCapability } from '../engine/capabilities';
 import { sansEffetEnJeu } from '../engine/traits/dispatch';
 import {
   auDomaineDuLancement,
+  eligibleTalent,
   domainesPratiques,
   corruptionDuSort,
-  eligibleTalent,
   oublierLeSort,
   sortsDuTalent,
   vautUnePrise,
   ecrireLesGrimoires,
 } from '../engine/grimoire';
+import { choixDeSorts, cleDeLaListe } from '../engine/sortsDuPnj';
 import { corruptionThresholdExceeded, recoitLaCorruption } from '../engine/corruption';
 import { destineeDe, talentDeDestinee } from '../engine/acquisitionTalents';
 import { ambitionsDeLaPartie, objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -411,13 +416,13 @@ const ESSAYAGE = 'essayageDArmure';
 
 /** Ouvre l'essayage de l'armure `it` par le héros `hero` : le jet sur la table de son Groupe (`tableDEssayage`).
  *  ADE3 22 l.11-19 */
-function essayerLArmure(get: Get, set: Set, hero: Combatant, it: ItemInstance): void {
+function essayerLArmure(get: Get, set: Set, passe: LaissezPasser, hero: Combatant, it: ItemInstance): void {
   const cat = get().catalogue;
   const titre = t('essayage.titre', { objet: itemLabel(it, cat) });
   const etape = tableStep({
     id: idDansLaSequence(get, ESSAYAGE), kind: ESSAYAGE, label: titre, icon: 'navigation/des', actorId: hero.id,
     table: { tableId: garanti(tableDEssayage(it, cat), it.uid, 'table d’essayage') },
-    stake: stakeRef('flux', 'essayage-d-armure', undefined, cat), meta: { itemUid: it.uid },
+    stake: stakeRef('flux', 'essayage-d-armure', undefined, cat), meta: { itemUid: it.uid, passe },
   });
   if (etape) ouvrirLEtape(get, set, etape, titre);
 }
@@ -454,8 +459,25 @@ export function equiperLObjet(get: Get, set: Set, uid: string, porte: boolean): 
   })) return;
   if (porte && porteur?.kind === 'heros') {
     const it = garanti(porteur.hero.items?.find((i) => i.uid === uid), uid, 'objet à porter');
-    if (essaiPour(it, porteur.hero, etat.catalogue) === undefined) return essayerLArmure(get, set, porteur.hero, it);
+    const passe = franchirLaPorte(get, set, porteur.hero, it.equipped ? [] : [portDe([it])], { verbe: 'equiperLObjet', args: [uid, true] });
+    if (!passe) return;
+    if (essaiPour(it, porteur.hero, etat.catalogue) === undefined) return essayerLArmure(get, set, passe, porteur.hero, it);
+    return mettreEnUsage(get, set, passe, carrierId, uid);
   }
+  basculerLUsage(get, set, carrierId, uid, porte);
+}
+
+/** Le héros `heroId`, admis (`passe`), porte l'objet `uid`, et l'acte se joue (`jouerLePort`). LDB 40 l.25-31 */
+function mettreEnUsage(get: Get, set: Set, passe: LaissezPasser, heroId: string, uid: string): void {
+  const objet = (): ItemInstance | undefined => membreParId(get(), heroId)?.items?.find((i) => i.uid === uid);
+  const enUsage = !!objet()?.equipped;
+  basculerLUsage(get, set, heroId, uid, true);
+  const porte = objet();
+  if (!enUsage && porte?.equipped) accomplirLActe(get, set, heroId, (h) => jouerLePort(get, set, passe, h, [porte]));
+}
+
+/** Écrit le port de l'objet `uid`, ou son retrait, sur son porteur `carrierId`. */
+function basculerLUsage(get: Get, set: Set, carrierId: string, uid: string, porte: boolean): void {
   let msg: EntreeDuJournal | null = null;
   set((s: Jeu & Partial<CatalogueDeLaPartie>) => {
     const carrier = resolveCarrier(s, carrierId);
@@ -575,8 +597,8 @@ export function refusDeSupprimerSet(s: Pick<Jeu, 'battle'> & Partial<CatalogueDe
 export function supprimerLaPanoplie(get: Get, set: Set, heroId: string, id: string): void {
   const hero = placeDuHeros(get(), heroId) && membreParId(get(), heroId);
   const refus: RaisonDuRefus | null = hero ? refusDeSupprimerSet(get(), hero, id) : { motif: 'horsDesPlaces' };
-  if (refus) return void refuserGeste(get, set, refus);
-  mutLoadout(set, heroId, (c) => loadoutDelete(c, id));
+  if (refus || !hero) return void refuserGeste(get, set, refus ?? { motif: 'horsDesPlaces' });
+  prendreEnMain(get, set, hero, (c) => loadoutDelete(c, id), { verbe: 'supprimerLaPanoplie', args: [heroId, id] });
 }
 /** Refus de tenir `uid` (ou de vider l'emplacement, `null`) dans la main `slot` du set `loadoutId` : la
  *  raison affichée, ou `null`. Verdict UNIQUE du geste `garnirLaPanoplie` et des deux écrans d'armes
@@ -611,8 +633,20 @@ export function refusEmplacementDeMain(
 export function garnirLaPanoplie(get: Get, set: Set, heroId: string, id: string, slot: Main, uid: string | null): void {
   const hero = placeDuHeros(get(), heroId) && membreParId(get(), heroId);
   const refus: RaisonDuRefus | null = hero ? refusEmplacementDeMain(get(), hero, id, slot, uid) : { motif: 'horsDesPlaces' };
-  if (refus) return void refuserGeste(get, set, refus);
-  mutLoadout(set, heroId, (c, cat) => loadoutSetSlot(c, id, slot, uid, cat));
+  if (refus || !hero) return void refuserGeste(get, set, refus ?? { motif: 'horsDesPlaces' });
+  prendreEnMain(get, set, hero, (c, cat) => loadoutSetSlot(c, id, slot, uid, cat), { verbe: 'garnirLaPanoplie', args: [heroId, id, slot, uid] });
+}
+
+/** Applique `fn` aux panoplies de `hero`, et joue l'acte (`jouerLePort`) des armes qu'elle lui met en main, une fois la
+ *  porte franchie sur elles ; `geste` le rejoue. LDB 40 l.25-31 */
+function prendreEnMain(get: Get, set: Set, hero: Combatant, fn: (c: Combatant, cat: Catalogue) => void, geste: GesteRetenu): void {
+  const apres = structuredClone(hero);
+  fn(apres, get().catalogue);
+  const prises = objetsPrisEnMain(apres, apres.activeLoadoutId, new Set(hero.weapons.map((w) => w.uid)));
+  const passe = franchirLaPorte(get, set, hero, prises.length ? [portDe(prises)] : [], geste);
+  if (!passe) return;
+  mutLoadout(set, hero.id, fn);
+  if (prises.length) accomplirLActe(get, set, hero.id, (h) => jouerLePort(get, set, passe, h, prises));
 }
 
 /** Donne un objet de son PORTEUR (héros ou possession) à un autre — #620 généralise le don héros→héros
@@ -810,11 +844,24 @@ export function simulerAchatsDeProgression(
   return { heros: courant, couts, refus: null };
 }
 
-/** Joue l'achat `geste`, sous la remise `opts` ; seule couture qui applique la Corruption d'un achat (`gainCorruption`)
+/** Joue l'achat `geste`, sous la remise `opts`, sa dépense dite sous ce qu'il achète ; seule couture qui applique la Corruption d'un achat (`gainCorruption`)
  *  et ouvre le dé de la mutation de son Niveau neuf (`ouvrirLaMutationDEntreeDeNiveau`). Rend `true` quand il est fait. */
 export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDeProgression, opts: OptionsDAchat = {}): boolean {
   let fait: Extract<ResolutionDAchat, { heros: Combatant }> | null = null;
   let refus: RaisonDuRefus | null = null;
+  const cat = catalogueDu(get());
+  const source = ((): SourceDuFait => {
+    switch (geste.verbe) {
+      case 'acheterLaCaracteristique': return { libelle: t(`char.${geste.args[1]}`) };
+      case 'acheterLaCompetence': return { libelle: refLabel('skills', geste.args[1], undefined, cat) };
+      case 'acheterLeTalent':
+      case 'quitterLeTalent': return { entite: { kind: 'talent', id: geste.args[1].id }, libelle: refLabel('talents', geste.args[1], undefined, cat) };
+      case 'acheterLeTrait': return { entite: { kind: 'trait', id: geste.args[1] } };
+      case 'acheterLeSort': return { entite: { kind: 'sort', id: geste.args[1] } };
+      case 'entrainerLaMainSecondaire': return { libelle: t('ecran.acquis.main') };
+      case 'changerDeCarriere': return { libelle: careerLabelFor({ career: geste.args[1], appearance: porteurParId(get(), geste.args[0])?.appearance }, cat) };
+    }
+  })();
   if (!depenserPx(get, set, geste.args[0], (heros) => {
     const achat = resoudreAchatDeProgression(get(), heros, geste, opts);
     if ('refus' in achat) {
@@ -823,7 +870,7 @@ export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDe
     }
     fait = achat;
     return achat.heros;
-  }, undefined)) return false;
+  }, source)) return false;
   if (refus !== null) return !refuserGeste(get, set, refus);
   if (fait === null) return false;
   const { acquis, trait, corruption, colere, mutation } = fait as Extract<ResolutionDAchat, { heros: Combatant }>;
@@ -842,7 +889,11 @@ export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDe
 }
 
 export function acheterLaCaracteristique(get: Get, set: Set, heroId: string, char: CharKey): void {
-  jouerAchatDeProgression(get, set, { verbe: 'acheterLaCaracteristique', args: [heroId, char] });
+  const geste: GesteDAchatDeProgression = { verbe: 'acheterLaCaracteristique', args: [heroId, char] };
+  const heros = membreParId(get(), heroId);
+  if (heros && simulerAchatsDeProgression(get(), heros, [geste]).refus === null && !franchirLaPorte(get, set, heros, [{ trigger: 'onAugmentation', caracteristique: char }], geste)) return;
+  if (!jouerAchatDeProgression(get, set, geste)) return;
+  accomplirLActe(get, set, heroId, (h) => jouerLAugmentation(get, set, h, char));
 }
 
 function resoudreAchatDeCaracteristique(s: EtatDAvancement, heros: Combatant, char: CharKey): ResolutionDAchat {
@@ -1013,9 +1064,9 @@ function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catal
   applyTalentAcquisition(clone, talentId, spec, cat);
   ecrireLesGrimoires(clone, cat);
   reporterLaHausseDesMaxima(clone, maximaAvant, cat);
-  const offerts = castingKindOf(talentId, cat) === 'mineure' ? entreeDe('talents', talentId, cat)?.combat?.apprentissage?.offerts ?? 0 : 0;
-  const q = typeof offerts === 'number' ? offerts : bonus(effectiveChar(clone, offerts.bonusOf, cat));
-  return { heros: clone, cout: r.cost, acquis: faitDAcquis(clone, { quoi: 'talent', talent, ...(q > 0 ? { sortsMineurs: q } : {}) }, false) };
+  const liste = choixDeSorts(clone, clone.spells ?? [], cat).find((l) => l.cle === cleDeLaListe({ talentId, spec }));
+  const sortsOfferts = liste ? liste.quota - liste.retenus.length : 0;
+  return { heros: clone, cout: r.cost, acquis: faitDAcquis(clone, { quoi: 'talent', talent, ...(sortsOfferts > 0 ? { sortsOfferts } : {}) }, false) };
 }
 
 /** LDB 46 l.14-20 ; LDB 10 l.704-708, l.714 ; ACE 12 l.55 ; VDM 13 l.284 ; CRB 021 l.115-121 */
@@ -1761,7 +1812,8 @@ export const TABLES = {
       set(ecrireLesPorteurs(s, { [hero.id]: (items) => items.map((i) => (i.uid === it.uid ? { ...i, mesures } : i)) }, s.catalogue));
       const applique = [entreeDeFait(hero, faitDeConnaissance(hero, objetTenu(it), { issue, valeur: 0 }))];
       get().ecrireAuJournal(applique);
-      if (issue !== 'non') equiperLObjet(get, set, it.uid, true);
+      if (issue !== 'non') mettreEnUsage(get, set, garanti(step.meta?.passe, step.id, 'laissez-passer de l’essayage'), hero.id, it.uid);
+      else retirerLesConsentements(get, set, hero.id);
       return { applique, dejaDites: true };
     },
     /** Le dernier dé d'une dotation tombé (`desDeLaGrappe`), elle se donne (`donnerLaDotation`). LDB 05 l.552, l.574 */

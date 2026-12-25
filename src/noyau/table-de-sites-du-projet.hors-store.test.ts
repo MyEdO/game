@@ -178,8 +178,7 @@ describe('la table de sites du livre d’un jeu (MyEdO/game#5274)', () => {
   it('la réponse à une poursuite du livre se lève à la puissance lésée, et la nomme', () => {
     apresLePillage(false, (o) => {
       expect(leFait(o, 'levee'), 'prémisse : grief trop jeune').toEqual([]);
-      const s = o.partie.etat();
-      sousLaBase(() => s.resoudreLeTour());
+      sousLaBase(() => resoudreLeTour(o));
       expect(leFait(o, 'levee').map(({ fait }) => fait)).toEqual([expect.objectContaining({ grief: expect.objectContaining({ poursuite: { id: POURSUITE_DU_PROJET, nom: 'Semer les pillés' } }) })]);
     });
   }, 120_000);

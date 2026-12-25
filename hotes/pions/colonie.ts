@@ -17,7 +17,12 @@ import { poserLEcran } from '../kit/pose';
 import { carteFigee, viewBoxDeLaVue, VUE_D_ENSEMBLE, type MondeAMontrer } from './carte';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
 import { sortieDeLaVille } from './ecranDeLaCarte';
-import { dessinsDeLaPage, VIE_DE_LA_PAGE } from './page';
+import {
+  dessinsDeLaPage,
+  VIE_DE_LA_PAGE,
+  apresLaPeinture,
+  uneFois,
+} from './page';
 import { monterLaGestion, vueDeLAccueil, vueDesSauvegardes } from './pageDeGestion';
 import { menuDeLaPage } from './pause';
 import type { GestionDeCompagnie, vueDeGestion } from './partieDeGestion';
@@ -48,9 +53,9 @@ function carteDeLaPartie(monde: MondeAMontrer, choisi?: string): string {
   return `<div class="carte-de-la-partie" style="aspect-ratio:${largeur} / ${hauteur}">${carteFigee(monde, VUE_D_ENSEMBLE, { choisi })}</div>${sortie ? `<div class="gestes">${plaque(esc(sortie.libelle), sortie.attrs, { taille: 'petite' })}</div>` : ''}`;
 }
 
-export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null, graine: number, config: Colonie, vue: typeof vueDeGestion) {
+export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null, graine: number, config: Colonie, vue: typeof vueDeGestion): Promise<void> {
   chargerLesPreferences(stockage);
-  let o = config.ouvrir(graine);
+  let o: PartieDeLHote;
   let fondee = false;
   // L'écran titre, montré d'abord et quand la partie se quitte : « Jouer » le quitte pour la fondation, une sauvegarde
   // chargée pour sa partie.
@@ -58,7 +63,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
   let depart = graine;
   /** Le cœur de règles de la partie neuve que le joueur fonde, celui de la partie ouverte tant qu'il n'en choisit pas
    *  d'autre. MyEdO/game#7000 */
-  let coeur = o.partie.etat().catalogue.composition.coeur;
+  let coeur: Parameters<Colonie['ouvrir']>[1];
   let panneau: PanneauDeLHote = null;
   let lignes: Ligne[] = [];
   let page = 'jeu';
@@ -66,7 +71,11 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
   let batiment: string | undefined;
   let refus: string | null = null;
   let confirmation = '';
-  const dessins = dessinsDeLaPage(() => o.partie.etat());
+  const ouvrirLaPartie = uneFois(() => {
+    o = config.ouvrir(graine);
+    coeur = o.partie.etat().catalogue.composition.coeur;
+  });
+  const dessins = dessinsDeLaPage(() => { ouvrirLaPartie(); return o.partie.etat(); });
   const { afficher, brancher, combat } = monterLaGestion(racine, dessins, VIE_DE_LA_PAGE);
   const barre = document.createElement('header');
   barre.className = 'navigation-colonie';
@@ -78,12 +87,18 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
   const racineDeLaVue = racine.querySelector<HTMLElement>('.vue')!;
 
   function rendre() {
+    const sauve = page === 'sauvegardes';
+    if (titre && !sauve) {
+      tableau.replaceChildren();
+      tableau.hidden = true;
+      barre.replaceChildren();
+      return afficher({ ...vueDeLAccueil(stockage, config.jeu, config.accueil), refus });
+    }
     const etat = o.partie.etat();
     const { objectif, aide, issue, commandes } = config.cycle(o);
     const fin = issue === 'defaite';
     const jouer = aJouer();
-    const vueDuJeu = jouer && page === 'jeu' && fondee && !fin && !titre;
-    const sauve = page === 'sauvegardes';
+    const vueDuJeu = jouer && page === 'jeu' && fondee && !fin;
     const accueil = !fondee || page === 'nouvelle';
     // Le menu de la partie offre ses sauvegardes et la quitter pour une colonie neuve ; un écran plein couvre l'en-tête :
     // il porte alors les pages du comptoir.
@@ -95,12 +110,11 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
         regles: COEURS_DE_REGLES.map((valeur) => ({ valeur, presse: valeur === coeur })),
       }, dessins));
     };
-    if (sauve || titre || vueDuJeu) tableau.replaceChildren();
-    tableau.hidden = sauve || titre || vueDuJeu;
-    if (sauve || titre) barre.replaceChildren();
+    if (sauve || vueDuJeu) tableau.replaceChildren();
+    tableau.hidden = sauve || vueDuJeu;
+    if (sauve) barre.replaceChildren();
     else if (!vueDuJeu) enTete(false);
     if (sauve) return afficher({ ...vueDesSauvegardes(stockage, config.jeu, titre ? null : etat), confirmation, refus });
-    if (titre) return afficher({ ...vueDeLAccueil(stockage, config.jeu, config.accueil), refus });
     if (vueDuJeu) {
       const { lieu, zones, disposition, monde, commerce, pagesDuLieu, duJet } = vue(o, panneau, () => null);
       // La partie continue au comptoir après une déroute : la fenêtre dit la suite, jamais une fin.
@@ -159,6 +173,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
 
   function tenter(faire: () => void) {
     if (combatOuvert()) return;
+    ouvrirLaPartie();
     refus = null;
     confirmation = '';
     try { faire(); } catch (e) { refus = e instanceof Error ? e.message : String(e); }
@@ -241,4 +256,5 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     });
   });
   rendre();
+  return apresLaPeinture(ouvrirLaPartie);
 }

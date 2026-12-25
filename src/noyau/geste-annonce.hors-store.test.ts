@@ -36,6 +36,7 @@ import type { AttackResult } from '../engine/combat';
 import type { Weapon } from '../engine/types';
 import type { Combatant, EffectSource, ItemInstance } from '../engine/types';
 import type { PendingTest } from './pendings';
+import { PASSE } from './laissezPasser.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 
 const EPEE = 'epee-de-la-fixture-6998';
@@ -256,7 +257,7 @@ describe('un Critique placé en défense se dit avant son entrée (C7 ; LDB 13 l
       issue: { id: 'manque', attaquant: 'Fritz', cible: 'Hans' }, parryWeapon: lame,
       attackerDetail: jet(64, false, -2), defenderDetail: { ...jet(22, true, 2), mode: 'parade' },
     } as unknown as AttackResult;
-    applyAttackResult(g, banc.setState, f, h, lame, res);
+    applyAttackResult(g, banc.setState, f, h, lame, res, { suite: { passe: PASSE } });
     banc.abandonner();
     draineCascade(g);
     const journal = g().battle!.log.map((l) => l.entree);
@@ -323,7 +324,7 @@ describe('une ligne versée sous un jet saisi porte `deFixe`, quelle que soit la
     applyAttackResult(g, banc.setState, f, h, lame, {
       hit: false, attackerRoll: 64, defenderRoll: 22, netSL: -2, critical: false, advantageTo: 'defenseur', defenderDefeated: false,
       issue: { id: 'manque', attaquant: 'Fritz', cible: 'Hans' }, attackerDetail: jet(64, false, -2), defenderDetail: { ...jet(22, true, 2), mode: 'esquive' },
-    } as unknown as AttackResult);
+    } as unknown as AttackResult, { suite: { passe: PASSE } });
     banc.abandonner();
     expect(g().battle!.log.slice(n)).toEqual([
       { kind: 'deplacement', entree: { sorte: 'geste', acteur: A(h), geste: { verbe: 'franchir', passage: 'escalade' }, deFixe: true }, actorId: 'h', targetId: undefined, entite: undefined },
@@ -405,7 +406,7 @@ describe('la traversée d’une zone se dit par les faits de ses ops, sourcés p
     poser(banc, [h], 'h');
     banc.setState({ battle: { ...g().battle!, zones: [{ label: 'Zone (fixture)', tiles: [{ x: 3, y: 4 }], rounds: 3, onCross: [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }] }] } });
     const n = g().battle!.log.length;
-    applyZoneCrossings(g, banc.setState, g().battle!.combatants[0]!, [{ x: 3, y: 4 }]);
+    applyZoneCrossings(g, banc.setState, g().battle!.combatants[0]!, { x: 2, y: 4 }, [{ x: 3, y: 4 }]);
     expect(g().battle!.log.slice(n).map((l) => l.entree)).toEqual([
       { sorte: 'fait', fait: { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -1, mitigation: 'sans' }, nom: 'Hans', source: { libelle: 'Zone (fixture)' } },
     ]);

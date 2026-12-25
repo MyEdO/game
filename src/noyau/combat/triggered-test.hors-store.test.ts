@@ -87,7 +87,7 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     H.talents = [...(H.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
     // Effet ACTIF char-QUALIFIÉ : il vit dans la valeur TESTÉE de combat et PAS dans la valeur NUE. Sans
     // lui, `base` vaudrait `rawCombatTestBase` par coïncidence et l'assert ne discriminerait rien.
-    H.activeEffects = [...(H.activeEffects ?? []), { id: 'fx-e', label: 'Mystracine', testModChar: 'endurance', testMod: -10 } as never];
+    H.activeEffects = [...(H.activeEffects ?? []), { id: 'fx-e', label: 'Mystracine', duration: { scale: 'permanent' }, testModChar: 'endurance', testMod: -10 } as never];
     sonner(H, 2); // H porte Sonné AU MOMENT du Test → sa pénalité ne compte qu'UNE fois
     choisir('oui');
     const step = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeclenche')!;

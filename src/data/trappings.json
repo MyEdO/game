@@ -9951,11 +9951,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.307) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.309) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
     "source": {
       "book": "mer-des-griffes",
       "page": 149,
-      "note": "MDG 16 l.307"
+      "note": "MDG 16 l.309"
     }
   },
   {
@@ -10587,11 +10587,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.411) : Encombrement posé sur le repère Spiritueux, pinte, Enc 0 (LDB 66 l.17). Arbitrage du 2026-11-16 (#4202) : « Un Test, l'échec vaut deux verres ». Difficulté de consommation Intermédiaire retenue pour le Test unique (LDB 09 l.475, MDG 16 l.411).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.413) : Encombrement posé sur le repère Spiritueux, pinte, Enc 0 (LDB 66 l.17). Arbitrage du 2026-11-16 (#4202) : « Un Test, l'échec vaut deux verres ». Difficulté de consommation Intermédiaire retenue pour le Test unique (LDB 09 l.475, MDG 16 l.413).",
     "source": {
       "book": "mer-des-griffes",
       "page": 152,
-      "note": "MDG 16 l.411"
+      "note": "MDG 16 l.413"
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -12743,11 +12743,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.364) : Encombrement posé sur le repère Télescope, Enc 0 (LDB 67 l.61).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.366) : Encombrement posé sur le repère Télescope, Enc 0 (LDB 67 l.61).",
     "source": {
       "book": "mer-des-griffes",
       "page": 151,
-      "note": "MDG 16 l.364"
+      "note": "MDG 16 l.366"
     }
   },
   {
@@ -13360,7 +13360,7 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Encombrement 0 : arbitrage utilisateur du 2026-11-16 (« 0, négligeable », ticket #4132, https://github.com/MyEdO/game/issues/4132). Aucun prix de catalogue : le composant coûte le NI du Sort qu'il favorise (LDB 46 l.113, LDB 49 l.5), payé à l'achat.",
+    "maison": "Encombrement posé à 0 : arbitrage utilisateur du 2026-11-16 (« 0, négligeable », ticket #4132, https://github.com/MyEdO/game/issues/4132). Aucun prix de catalogue : le composant coûte le NI du Sort qu'il favorise (LDB 46 l.113, LDB 49 l.5), payé à l'achat.",
     "source": {
       "book": "livre-de-base",
       "page": 236,
@@ -15542,7 +15542,7 @@
           "characteristic": "force-mentale",
           "difficulty": "tresDifficile",
           "label": "Fleur de lune",
-          "contexte": "endormissement"
+          "contexte": "toxineSoporifique"
         },
         "reussite": {
           "kind": "effet",
@@ -21392,19 +21392,29 @@
       "id": "possessions-diverses"
     },
     "enc": 3,
-    "availability": null,
+    "availability": "limitee",
     "reach": null,
     "loc": null,
     "pa": null,
     "damage": null,
     "qualities": [],
-    "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (AA 04 l.222) : Encombrement posé sur le repère Perche (3 mètres), Enc 3 (LDB 67 l.48).",
+    "price": {
+      "gold": 8,
+      "silver": 0,
+      "brass": 0
+    },
     "source": {
-      "book": "aux-armes",
-      "page": 46,
-      "note": "AA 04 l.222"
-    }
+      "book": "guide-des-nains",
+      "page": 96,
+      "note": "DPG 25 l.107"
+    },
+    "alsoIn": [
+      {
+        "book": "aux-armes",
+        "page": 46,
+        "note": "AA 04 l.222"
+      }
+    ]
   },
   {
     "id": "trophee",
@@ -24264,7 +24274,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 15,
-      "note": "ZI 01 l.153"
+      "note": "ZI 01 l.175"
     },
     "shape": {
       "id": "lance"
@@ -24290,7 +24300,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 15,
-      "note": "ZI 01 l.167"
+      "note": "ZI 01 l.189"
     },
     "shape": {
       "id": "baton"
@@ -25001,7 +25011,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 149,
-      "note": "MDG 16 l.321-327"
+      "note": "MDG 16 l.323-329"
     },
     "shape": {
       "id": "pertuisane"
@@ -25067,7 +25077,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 157,
-      "note": "MDG 16 l.508-513"
+      "note": "MDG 16 l.510-515"
     },
     "shape": {
       "id": "pistolet_griffon"
@@ -25427,7 +25437,8 @@
                 },
                 "rendu": {
                   "id": "souffle-de-fumee"
-                }
+                },
+                "vapeur": true
               }
             ]
           }
@@ -25861,7 +25872,7 @@
         }
       }
     },
-    "maison": "ZI 13 l.488 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.480 nomme aussi une préparation crue, sans effet propre ni prix (l.726) : elle n’est pas offerte. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "maison": "ZI 13 l.488 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.480 nomme aussi une préparation crue, que la table ne vend pas (l.726) : elle n’est pas offerte. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
     "preparation": "potion",
     "preparations": [
       {
@@ -35784,6 +35795,9 @@
     },
     "shape": {
       "id": "cape"
+    },
+    "artefact": {
+      "id": "objet-insolite"
     }
   },
   {
@@ -36325,6 +36339,9 @@
           "sum": "26475baf76dfd352"
         }
       ]
+    },
+    "artefact": {
+      "id": "objet-insolite"
     }
   },
   {
@@ -36469,6 +36486,9 @@
           "sum": "35cbf2eef7b630d3"
         }
       ]
+    },
+    "artefact": {
+      "id": "objet-insolite"
     }
   },
   {
@@ -36955,6 +36975,9 @@
           "sum": "af43ecccca2f55ab"
         }
       ]
+    },
+    "artefact": {
+      "id": "talisman"
     }
   },
   {
@@ -38128,6 +38151,26 @@
         }
       ]
     },
+    "passive": [
+      {
+        "op": "peurInspiree",
+        "indice": 1,
+        "creatures": [
+          "gobelin",
+          "jeune-gobelin",
+          "gobelin-hcvm",
+          "eclaireur-gobelin",
+          "archer-gobelin",
+          "guerrier-gobelin",
+          "quadrilleur-gobelin",
+          "fanatique-gobelin",
+          "chef-de-clan-gobelin",
+          "chef-de-guerre-gobelin",
+          "shaman-gobelin",
+          "grand-shaman-gobelin"
+        ]
+      }
+    ],
     "effects": [
       {
         "trigger": "onRoundEnd",
@@ -38247,13 +38290,21 @@
     },
     "passive": [
       {
-        "op": "testMod",
-        "amount": 2,
-        "unite": "dr",
-        "contexte": "psych",
-        "psych": [
-          "peur",
-          "terreur"
+        "op": "peurInspiree",
+        "indice": 1,
+        "creatures": [
+          "gobelin",
+          "jeune-gobelin",
+          "gobelin-hcvm",
+          "eclaireur-gobelin",
+          "archer-gobelin",
+          "guerrier-gobelin",
+          "quadrilleur-gobelin",
+          "fanatique-gobelin",
+          "chef-de-clan-gobelin",
+          "chef-de-guerre-gobelin",
+          "shaman-gobelin",
+          "grand-shaman-gobelin"
         ]
       }
     ],
@@ -39149,6 +39200,9 @@
       "page": 27,
       "note": "EER 010 l.545"
     },
+    "artefact": {
+      "id": "talisman"
+    },
     "matiere": "metal"
   },
   {
@@ -39353,6 +39407,9 @@
     },
     "rangement": {
       "id": "ceinture_avant"
+    },
+    "artefact": {
+      "id": "talisman"
     }
   },
   {
@@ -39399,6 +39456,9 @@
       "book": "empire-en-ruine",
       "page": 67,
       "note": "EER 039 l.19"
+    },
+    "artefact": {
+      "id": "objet-insolite"
     }
   },
   {
@@ -39796,6 +39856,9 @@
       "book": "empire-en-ruine-compagnon",
       "page": 58,
       "note": "EERC 075 l.11"
+    },
+    "artefact": {
+      "id": "talisman"
     }
   },
   {
@@ -41888,7 +41951,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 99,
-      "note": "ZI 13 l.276-316"
+      "note": "ZI 13 l.275-316"
     },
     "specsSource": "creatures"
   },
@@ -43738,6 +43801,252 @@
     ]
   },
   {
+    "id": "plastron-en-gromril",
+    "type": "trappings",
+    "label": "Plastron en gromril",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "reach": null,
+    "loc": "Corps",
+    "damage": null,
+    "shape": {
+      "id": "plastron"
+    },
+    "availability": null,
+    "pa": 3,
+    "qualities": [
+      {
+        "id": "solide",
+        "value": 4
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      }
+    ],
+    "price": {
+      "gold": 40,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Le livre ne donne le prix qu’en repère, l’objet n’étant jamais à vendre (DPG 25 l.68) : 1280 CO tout compris. Solide 4 et Raffiné doublent chacun le prix par prise (LDB 60 l.9-32) : le prix de base est de 40 CO.",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.73"
+    }
+  },
+  {
+    "id": "heaume-ouvert-en-gromril",
+    "type": "trappings",
+    "label": "Heaume ouvert en gromril",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 1,
+    "reach": null,
+    "loc": "Tête",
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -10
+      }
+    ],
+    "damage": null,
+    "shape": {
+      "id": "heaume-ouvert"
+    },
+    "availability": null,
+    "pa": 3,
+    "qualities": [
+      {
+        "id": "solide",
+        "value": 4
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "partielle"
+      }
+    ],
+    "price": {
+      "gold": 8,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Le livre ne donne le prix qu’en repère, l’objet n’étant jamais à vendre (DPG 25 l.68) : 256 CO tout compris. Solide 4 et Raffiné doublent chacun le prix par prise (LDB 60 l.9-32) : le prix de base est de 8 CO.",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.74"
+    }
+  },
+  {
+    "id": "brassards-en-gromril",
+    "type": "trappings",
+    "label": "Brassards en gromril",
+    "accord": "masculinPluriel",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "reach": null,
+    "loc": "Bras",
+    "damage": null,
+    "shape": {
+      "id": "brassards"
+    },
+    "availability": null,
+    "pa": 3,
+    "qualities": [
+      {
+        "id": "solide",
+        "value": 4
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      }
+    ],
+    "price": {
+      "gold": 32,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Le livre ne donne le prix qu’en repère, l’objet n’étant jamais à vendre (DPG 25 l.68) : 1024 CO tout compris. Solide 4 et Raffiné doublent chacun le prix par prise (LDB 60 l.9-32) : le prix de base est de 32 CO.",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.75"
+    }
+  },
+  {
+    "id": "jambieres-en-gromril",
+    "type": "trappings",
+    "label": "Jambières en gromril",
+    "accord": "femininPluriel",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "reach": null,
+    "loc": "Jambes",
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "discretion"
+        },
+        "valeur": -10
+      }
+    ],
+    "damage": null,
+    "shape": {
+      "id": "jambieres"
+    },
+    "availability": null,
+    "pa": 3,
+    "qualities": [
+      {
+        "id": "solide",
+        "value": 4
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      }
+    ],
+    "price": {
+      "gold": 40,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Le livre ne donne le prix qu’en repère, l’objet n’étant jamais à vendre (DPG 25 l.68) : 1280 CO tout compris. Solide 4 et Raffiné doublent chacun le prix par prise (LDB 60 l.9-32) : le prix de base est de 40 CO.",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.76"
+    }
+  },
+  {
+    "id": "heaume-en-gromril",
+    "type": "trappings",
+    "label": "Heaume en gromril",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 2,
+    "reach": null,
+    "loc": "Tête",
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      }
+    ],
+    "damage": null,
+    "shape": {
+      "id": "heaume"
+    },
+    "availability": null,
+    "pa": 3,
+    "qualities": [
+      {
+        "id": "solide",
+        "value": 4
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      }
+    ],
+    "price": {
+      "gold": 12,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Le livre ne donne le prix qu’en repère, l’objet n’étant jamais à vendre (DPG 25 l.68) : 384 CO tout compris. Solide 4 et Raffiné doublent chacun le prix par prise (LDB 60 l.9-32) : le prix de base est de 12 CO.",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.77"
+    }
+  },
+  {
     "id": "eclat-de-pierre-gardienne",
     "type": "trappings",
     "label": "Éclat de pierre gardienne",
@@ -45369,7 +45678,7 @@
       "page": 57,
       "note": "DPG 20 l.119"
     },
-    "maison": "Le livre le donne au Compteur de rancunes sans prix (DPG 20 l.119) : prix, Encombrement et Disponibilité des Outils professionnels, dont il sert la gravure (DPG 25 l.111)."
+    "maison": "Le livre le donne au Compteur de rancunes sans prix, Encombrement ni Disponibilité (DPG 20 l.119) : ceux des Outils professionnels, dont il sert la gravure (DPG 25 l.111)."
   },
   {
     "id": "cuillere-de-degustation",
@@ -45479,6 +45788,94 @@
     "shape": {
       "id": "jambieres"
     }
+  },
+  {
+    "id": "enclume-du-destin",
+    "type": "trappings",
+    "label": "Enclume du Destin",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 20,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "incassable"
+      }
+    ],
+    "price": {
+      "gold": 1000,
+      "silver": 0,
+      "brass": 0
+    },
+    "modsDOuvrage": [
+      {
+        "competence": {
+          "id": "forgeage-de-runes"
+        },
+        "valeur": 20
+      }
+    ],
+    "lecture": {
+      "famille": "runique",
+      "talent": {
+        "id": "magie-des-runes-maitresses"
+      },
+      "skill": {
+        "id": "forgeage-de-runes"
+      },
+      "difficulte": "difficile",
+      "outillage": {
+        "role": "outils",
+        "metiers": [
+          "forgeron"
+        ]
+      }
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rangeMeters": 2,
+        "affects": "tous",
+        "groupes": [
+          "nain"
+        ],
+        "passive": [
+          {
+            "op": "testMod",
+            "characteristic": "force-mentale",
+            "amount": 20,
+            "contexte": "dissipation"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "26",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "anvil-of-doom",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b8166e1380f0a142"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 97,
+      "note": "DPG 26 l.41-47"
+    },
+    "maison": "Le livre ne donne le prix que pour mémoire, l’Enclume n’étant jamais à vendre (DPG 26 l.13). Une rune se frappe depuis une case voisine de l’Enclume."
   },
   {
     "id": "heaume-de-mineur",
