@@ -59,7 +59,7 @@ const tir = (value: number, arg: string) => ({ id: 'a-distance', value, arg, ran
 
 describe.each([['la créature', engage], ['le bloc de scène', copie]] as const)('l’attaque imprimée de %s', (_porte, naitre) => {
   it.each([
-    ['le Triton (MDG 16 l.305, l.325) : 7 + 6 + 3', 79, [cogneur(3)], lame(16, 'trident-de-test'), 16],
+    ['le Triton (MDG 16 l.307, l.327) : 7 + 6 + 3', 79, [cogneur(3)], lame(16, 'trident-de-test'), 16],
     ['Long Drong, épée (MDG 16) : 5 + 4 + 1', 56, [cogneur(1), tireur(1)], lame(10), 10],
     ['Long Drong, pistolet (MDG 16) : l’Indice oublie le bonus', 56, [cogneur(1), tireur(1)], tir(8, 'pistolet-de-test'), 9],
     ['Wolfgard Hohmann : 4 + 4, l’Indice oublie le bonus', 42, [cogneur(1)], lame(8), 9],

@@ -376,7 +376,7 @@
     "type": "raw.manifest",
     "label": "Runes nommées par les livres VF",
     "ticket": "#6255",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-distance` (aucune parole ne passe entre des compagnies séparées). La Rune de Lumière n’est pas au catalogue : ses seuls porteurs sont les cristaux qui éclairent un lieu (ADE I 05 l.347, ACE 08 l.30)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-distance` (aucune parole ne passe entre des compagnies séparées). La Rune de Lumière n’est pas au catalogue : ses seuls porteurs sont les cristaux qui éclairent un lieu (ADE I 05 l.349, ACE 08 l.30)."
   },
   {
     "id": "4e/elfes#sanctuaires-et-pretres-elfes",

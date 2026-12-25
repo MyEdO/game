@@ -422,7 +422,7 @@ def fourquines(D):
 
 def propulsion(D):
     """Propulsion à vapeur : chaudière couchée sur ses berceaux au milieu du pont, deux cheminées cerclées (la Belle
-    Fregar, MDG 16 l.427)."""
+    Fregar, MDG 16 l.429)."""
     mats = habillage.materiaux(D["MATERIAUX_DES_AMELIORATIONS"])
     m = Maille(list(mats.values()))
     N.fuseau(m, Vector((0, -1.4, 0.95)), Vector((0, 1.4, 0.95)), [(0, 0), (0, 0.6), (0.04, 0.85), (0.96, 0.85), (1, 0.6), (1, 0)], 12, "fer")

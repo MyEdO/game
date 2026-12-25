@@ -82,7 +82,7 @@ describe('Marque de Tzeentch — câblage (#568)', () => {
     expect(encounterPsych(immuneNurgleFollower, [sourceCombattant(marked)])).toBeNull(); // Animosité posée mais jamais testée
   });
 
-  it('Statbloc Nurgle (Fr\'hough Mournbreath, LDB 84 l.53) : Animosité (Tzeentch) portée là où elle peut se déclencher — sans Immunité (Psychologie)', () => {
+  it('Statbloc Nurgle (Fr\'hough Mournbreath, LDB 84 l.59) : Animosité (Tzeentch) portée là où elle peut se déclencher — sans Immunité (Psychologie)', () => {
     const traits = findCreatureById('fr-hough-mournbreath')?.traits ?? [];
     expect(traits.some((t) => t.id === 'immunite-psychologique')).toBe(false);
     expect(traits.some((t) => t.id === 'animosite' && t.arg === 'tzeentch')).toBe(true);

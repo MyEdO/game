@@ -335,7 +335,7 @@ La plupart des Altdorfers ne voient aucun inconvénient à l'existence de temple
 
 Cependant, une minorité non négligeable de Sigmarites d'Altdorf n'apprécie guère le culte d'Ulric. Certains le considèrent comme un vestige théologique sans intérêt que Sigmar a depuis bien longtemps supplanté. D'autres estiment que les Ulricains sont à l'origine de divers conflits et divisions historiques, ou que les Ulricains modérés portent eux aussi la responsabilité des affronts et des souffrances que les Ulricains radicaux infligent aux Sigmarites dans le nord de l'Empire.
 
-Pour leur part, les Ulricains d'Altdorf sont bien conscients qu'ils vivent dans la cité de Sigmar, et gardent pour eux les doutes qu'ils pourraient avoir sur la légitimité de
+Pour leur part, les Ulricains d'Altdorf sont bien conscients qu'ils vivent dans la cité de Sigmar, et gardent pour eux les doutes qu'ils pourraient avoir sur la légitimité de son caractère divin. La plupart d'entre eux se considèrent comme des ambassadeurs de la foi ulricaine et mettent en valeur l'influence positive que l'exemple d'Ulric a sur leur vie et celle de leur entourage.
 
 
 # <span id="page-30-0" data-folio="28"></span>Mythes, légendes et contes populaires d 'Altdorf
