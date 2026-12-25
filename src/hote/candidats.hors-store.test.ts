@@ -29,7 +29,7 @@ const RICHE = 100_000;
 /** Une partie dont la Bande, compagnie du groupe qui tient une réserve, a `b1` riche, vidé par `vider`, et dont la
  *  compagnie Candidats a `m` en réserve, au même lieu. */
 function partie(vider = false) {
-  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4, gameTime: 0, lastUpkeepDay: 0, tientUneReserve: true } });
+  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4, gameTime: 0, lastUpkeepDay: 0 } });
   const { bande, candidats } = deuxCompagnies(banc.getState);
   banc.getState().recruterLeHeros(engage('b1'));
   creditBourse(banc.getState, banc.setState, 'b1', fromBrass(RICHE));

@@ -33,7 +33,7 @@ const EFFET = sort('effet-au-round', ops('target', PORTE));
 const EFFET_APRES_UN_TEST = sort('effet-au-round-apres-un-test', {
   kind: 'test', test: { characteristic: 'endurance', difficulty: 'intermediaire' }, reussite: ops('target', PORTE), echec: ops('target', PORTE),
 });
-const DISQUE = { op: 'zone', shape: 'disc', radiusMeters: 2, perRound: [BLESSE] };
+const DISQUE = { op: 'zone', shape: 'disc', radiusMeters: 2, perRound: ops('target', BLESSE) };
 const ZONE = sort('zone-au-round', ops('caster', DISQUE));
 const EFFET_A_NI_0 = sort('effet-au-round-ni-0', ops('target', PORTE), 0);
 const ZONE_A_NI_0 = sort('zone-au-round-ni-0', ops('caster', DISQUE), 0);

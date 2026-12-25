@@ -69,7 +69,7 @@ const SCENARIO: TestScenario = {
   construire: () => ({ party: [heros('meneur', 40, [])], scene: sceneDu(A), extraScenes: [sceneDu(B), sceneDu('route')], worldMap: carte() }),
 };
 /** Ce que le jeu déclare : une réserve, le profil des conquérants et le réglage du tour. */
-const JEU = { tientUneReserve: true, profilsDeCompagnie: { conquerants: CONQUERANTS }, reglageDuTour: REGLAGE } satisfies Partial<JeuOuvert>;
+const JEU = { profilsDeCompagnie: { conquerants: CONQUERANTS }, reglageDuTour: REGLAGE } satisfies Partial<JeuOuvert>;
 const CONTENU = { ...contenuDuCommun, scenarios: [SCENARIO], ...JEU } satisfies ContenuDUnJeu;
 const CATALOGUE = catalogueDeLaPartie(CONTENU.scenarios);
 
@@ -95,7 +95,7 @@ function etatDuFichier(texte: string, contenu: ContenuDUnJeu = CONTENU) {
 
 /** La partie neuve du jeu `jeu` : la compagnie de départ de l'IA posée en A sous les conquérants, ralliée à la guilde, à
  *  son effectif ; le meneur mis en réserve puis renvoyé, le groupe sans membre. Rend aussi l'id de la compagnie de l'IA. */
-function partieAuTour(jeu: typeof JEU = JEU) {
+function partieAuTour(jeu: typeof JEU = JEU, options: { cadence?: 'auto' } = {}) {
   const contenu = { ...CONTENU, ...jeu };
   const tb = table(undefined, [SCENARIO], jeu);
   const applique = (...gestes: GesteDeLAgent[]) => {
@@ -103,7 +103,7 @@ function partieAuTour(jeu: typeof JEU = JEU) {
     if (r.erreur) throw new Error(r.texte);
     return r.texte;
   };
-  const n = tb.nouvelle(SCENARIO.id, { graine: 5695 });
+  const n = tb.nouvelle(SCENARIO.id, { graine: 5695, ...options });
   if (n.erreur) throw new Error(n.texte);
   applique(verbe('mettreEnReserve', 'meneur'), verbe('renvoyerLeHeros', 'meneur'));
   const ia = etatDuFichier(tb.fichier(), contenu).compagnies.find((c) => c.label === 'Conquérants');
@@ -160,6 +160,14 @@ describe('le tour de campagne à l’hôte texte : l’IA ordonne (MyEdO/game#56
     tb.applique(verbe('resoudreLeTour'));
     const apres = tb.etat();
     expect([apres.gameTime - avant, compagnieParId(apres, tb.ia)?.position, apres.tourDeCampagne?.numero]).toEqual([semaine, { lieu: B }, 2]);
+  });
+
+  it('en cadence auto, où chaque appel programme son pilote, un geste refusé reste refusé (MyEdO/game#7781)', () => {
+    const tb = partieAuTour(JEU, { cadence: 'auto' });
+    const avant = tb.fichier();
+    const r = tb.jouer(verbe('ordonner', tb.ia, { verbe: 'tenir' }));
+    expect(r.erreur, r.texte).toBe('regle');
+    expect(tb.fichier()).toBe(avant);
   });
 
   it('`ordonner` sur la compagnie de l’IA : refusé en règle sans siège, en permission au siège, rien ne s’écrit', () => {

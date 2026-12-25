@@ -23,7 +23,7 @@ const DU_METAL = [10, 10, 60, 5] as const;
 /** La partie joueur de `campagne` au lieu `depart`, quatre héros, une charrette et 500 CO à leur premier, et ses gestes, chacun
  *  joué comme l'hôte le joue, les dés fixés. MyEdO/game#7473 */
 function contrebandiers(campagne: PartieDeCampagne, depart: string) {
-  const joueur = ouvrirLaPartieJoueur(campagne, depart, null);
+  const joueur = ouvrirLaPartieJoueur(campagne, depart, 1);
   const etat = joueur.o.partie.etat;
   const geste = (type: string, ...args: unknown[]) => { jouerLeJeu(joueur.o, { type, args }, null); };
   const groupe = tousLesHerosDeScenario(idsDeTest).slice(0, 4);

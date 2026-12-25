@@ -4,8 +4,8 @@
  * Résistance (LDB 16 l.74) ; un compagnon n'agit qu'une fois par Round ; un porteur que personne ne tient se soigne
  * d'office.
  */
-import { describe, it, expect, vi } from 'vitest';
-import { imposerLesD100 } from './battleRng.testkit';
+import { describe, it, expect } from 'vitest';
+import { lesDesA } from './battleRng.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { hasCondition, stacks } from '../engine/conditions';
 import { TIME_COST } from '../engine/timeCost';
@@ -163,15 +163,10 @@ describe('un porteur que personne ne tient', () => {
     expect(banc.getState()).toMatchObject({ medic: null, pendingHeal: null, pendingCascade: null });
   });
 
-  it('au double raté, la Maladresse attend son d10 ; le soin ne se rejoue pas, et les Rounds finissent (CRB 038 l.19)', () => {
+  it('au double raté, la Maladresse tombe d’office ; le soin ne se rejoue pas, et les Rounds finissent (CRB 038 l.19)', () => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), graine: 1, desFixes: true, etat: { party: [empoisonne('a', 1, automate), soigneurLibre('s'), soigneurLibre('t')] } });
     const soins = () => banc.getState().journal.filter((l) => l.sorte === 'jet' && 'teste' in l.camp.sujet && l.camp.sujet.teste.skill?.id === 'guerison').length;
-    imposerLesD100(99);
-    passerDesRounds(banc, 1);
-    vi.restoreAllMocks();
-    expect(etape(banc)).toMatchObject({ kind: 'maladresseDeSoin', actorId: 'a', de: { spec: { n: 1, sides: 10 } } });
-    expect([soins(), lu(banc, 'a').wounds.current]).toEqual([1, 20]);
-    avanceEtapeCascade(banc.getState, () => 6);
+    lesDesA(6, 99, () => passerDesRounds(banc, 1));
     expect(soins(), 'un seul soin ce Round, un second soigneur libre au groupe').toBe(1);
     expect(lu(banc, 'a').wounds.current, '6 de la Maladresse, au moins').toBeLessThanOrEqual(14);
     expect(banc.getState()).toMatchObject({ pendingCascade: null, suspendedCascades: [] });

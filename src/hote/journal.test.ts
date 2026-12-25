@@ -840,7 +840,7 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     const route = [{ id: 'a', nom: 'Altdorf' }, { id: 'o', nom: 'Onling' }] as const;
     const camps = [[{ id: 'l', nom: 'Les Loups' }], [{ id: 'u', nom: 'Les Ours' }]] as const;
     const minute = 2 * 1440 + 300;
-    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, minute, camps }))).toBe(`Sur la route d’Altdorf à Onling, le ${jourImperial(toDate(minute))}, Les Loups rencontre Les Ours.`);
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, idDeRoute: 'altdorf-onling', minute, camps }))).toBe(`Sur la route d’Altdorf à Onling, le ${jourImperial(toDate(minute))}, Les Loups rencontre Les Ours.`);
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: null, origine: 0 }))).toBe('Sur la route d’Altdorf à Onling, la rencontre reste sans issue.');
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route: [route[1], { id: 'k', nom: 'Kemperbad' }], vainqueurs: camps[0], origine: 0 }))).toBe('Sur la route d’Onling à Kemperbad, Les Loups l’emporte.');
   });
@@ -866,7 +866,7 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     const le = `le ${jourImperial(toDate(minute))}`;
     expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, camps: [loups, ours] }))).toBe('À Kemperbad, Les Loups, Les Renards rencontrent Les Ours.');
     expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, camps: [ours, loups] }))).toBe('À Kemperbad, Les Ours rencontre Les Loups, Les Renards.');
-    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, minute, camps: [loups, ours] }))).toBe(`Sur la route d’Altdorf à Onling, ${le}, Les Loups, Les Renards rencontrent Les Ours.`);
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, idDeRoute: 'altdorf-onling', minute, camps: [loups, ours] }))).toBe(`Sur la route d’Altdorf à Onling, ${le}, Les Loups, Les Renards rencontrent Les Ours.`);
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', lieu, vainqueurs: loups, origine: 0 }))).toBe('À Kemperbad, Les Loups, Les Renards l’emportent.');
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: loups, origine: 0 }))).toBe('Sur la route d’Altdorf à Onling, Les Loups, Les Renards l’emportent.');
   });
@@ -1212,15 +1212,19 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     grantTalent: [[{ op: 'grantTalent', talent: { id: 'affable' } }, t('op.talentAccorde.maximum', { name: 'Cobaye', talent: refLabel('talents', { id: 'affable' }) })]],
     effetDurable: [[{ op: 'effetDurable', objet: 'epee' }, t('op.sansObjetAEnduire', { name: 'Cobaye', objet: refLabel('trappings', { id: 'epee' }) })]],
     echecDExposition: [[{ op: 'echecDExposition', volet: 'froid' }, t('op.sansEchecDExposition', { name: 'Cobaye', volet: t('step.froid') })]],
-    damageArmour: [[{ op: 'damageArmour' }, t('op.sansArmureAUser', { name: 'Cobaye' })]],
+    damageArmour: [
+      [{ op: 'damageArmour' }, t('op.sansArmureAUser', { name: 'Cobaye' })],
+      [{ op: 'damageArmour', loc: 'tete' }, 'Cobaye n’a plus de Point d’Armure à perdre (Tête).'],
+      [{ op: 'damageArmour', loc: null }, t('op.paSansLocalisation', { name: 'Cobaye' })],
+    ],
     taillerLObjet: [[{ op: 'taillerLObjet' }, 'Cobaye n’a aucune armure à rajuster.']],
     suppressPsych: [[{ op: 'suppressPsych' }, t('op.sansPsychologieASuspendre', { name: 'Cobaye' })]],
+    interruptFocus: [[{ op: 'interruptFocus' }, t('op.sansFocalisationAInterrompre', { name: 'Cobaye' })]],
     deitySkillMod: [[{ op: 'deitySkillMod' }, t('op.modificateurDeCompetenceDivine.sansListe', { name: 'Cobaye' })]],
     disarm: [
       [{ op: 'disarm' }, t('op.desarmementVain', { name: 'Cobaye' })],
       [{ op: 'disarm', fixee: { id: 'gantelet', nom: fixtureText('Gantelet fixé') } }, t('op.desarmementImmunise', { name: 'Cobaye', item: fixtureText('Gantelet fixé') })],
     ],
-    ap: [[{ op: 'ap' }, t('op.paSansLocalisation', { name: 'Cobaye' })]],
     leverLEffetDurable: [
       [{ op: 'leverLEffetDurable', effet: 'accuse-de-sorcellerie' }, t('op.sansEffetDurableALever', { name: 'Cobaye', effet: libelleDeValeur(effetDurableSchema, 'accuse-de-sorcellerie') })],
       [{ op: 'leverLEffetDurable', sort: 'garde-du-wyrd' }, t('op.sansEffetDOrigine', { name: 'Cobaye', objet: refLabel('spells', { id: 'garde-du-wyrd' }) })],

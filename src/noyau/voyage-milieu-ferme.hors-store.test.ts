@@ -283,8 +283,10 @@ describe.each(MILIEUX)('$nom qui menace ruine : le maladroit s’épuise ou ébr
     kind: 'test', test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', chacun: 'pourSoi', stake: { key: { dataset: 'voyage', kind: 'etape-tunnel-delabre' } } },
     reussite: { kind: 'sequence', etapes: [] },
     echec: {
-      kind: 'choix', invite: 'S’épuiser ?', oui: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } },
-      non: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'perilDuLieu', acte: 'traversee', plus: 2 }] } },
+      kind: 'choix', invite: 'S’épuiser ?', options: [
+        { id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } } },
+        { id: 'non', label: 'Non', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'perilDuLieu', acte: 'traversee', plus: 2 }] } } },
+      ],
     },
   } satisfies Variante['epreuve'];
   const maladroit: PoseDe = (etape, rangee) => (rangee && etape.kind === 'testDeChacun' ? (rangee.id === 'a' ? 98 : 5) : undefined);

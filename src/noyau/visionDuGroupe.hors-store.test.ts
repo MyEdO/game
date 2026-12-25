@@ -26,6 +26,7 @@ import { buildRoofs, shelterField } from './monde/volume/toits';
 import type { Evenement } from './partie';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Jeu } from './etat';
+import { AUCUN_VOYAGE } from './meteoDuLieu.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -98,7 +99,7 @@ describe('siege-enceinte — le rempart vu de la cour (#6527)', () => {
   });
 
   it('sous la voûte de la porte, la face du mur se voit jusqu’à la voûte, pas le chemin de ronde au-dessus', () => {
-    const vus = computeVisible(etat().scene!, [{ pos: { x: 14, y: 38 }, z: 0, radiusTiles: 1, darkTiles: 0 }], { at: () => 1, ambient: 1 }, [], undefined, banc.getState().catalogue);
+    const vus = computeVisible(etat().scene!, [{ pos: { x: 14, y: 38 }, z: 0, radiusTiles: 1, darkTiles: 0 }], { at: () => 1, ambient: 1 }, undefined, undefined, banc.getState().catalogue);
     expect([vus.has('13,38,0'), vus.has('13,38,1')]).toEqual([true, false]);
   });
 
@@ -335,7 +336,7 @@ describe('visionDuMonde — le plan `toit` porte l’état du pied de chaque nap
       ...livreDe(cat),
       'terrains.json': cat['terrains.json'].map((t) => ({ ...t, absence: t.id === 'plancher' ? true : undefined })),
     });
-    const vue = { scene: sc, battle: null, party: [], meneurChoisi: null, partyPos: { x: 1, y: 1 }, gameTime: 12 * 60, lightLevel: null, explored: {} };
+    const vue = { scene: sc, battle: null, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 1, y: 1 }, gameTime: 12 * 60, lightLevel: null, explored: {} };
     const auToit = (catalogue: typeof cat, plan: number) =>
       depuisBase64(visionDuMonde({ ...vue, catalogue }).masque)[(plan * H + CORPS.y) * W + CORPS.x];
     expect(auToit(cat, TOIT_Z1)).toBe(255);

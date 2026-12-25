@@ -1,0 +1,13 @@
+{
+  "model": "decor--boeuf.glb",
+  "model_sha256": "9d3d298e6b1bfbfb8a94669666038fac68f965f99d093e345557f631362f4056",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

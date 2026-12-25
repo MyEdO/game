@@ -104,6 +104,7 @@ const REGLES_DE_L_ELAN = {
   fuiteDuLDB: ['4e'], // LDB 15 l.59-68
   fuiteDuCRB: ['5e'], // CRB 035 l.57
   commandementDuLDB: ['4e'], // LDB 09 l.124-128, l.273, l.287
+  empriseDuLDB: ['4e'], // LDB 09 l.219
   commandementDuCRB: ['5e'], // CRB 037 l.23-37
   porteBouclierDegats: ['4e'], // AA 13 l.84
   porteBouclierApresOpposeGagne: ['5e'], // CRB 021 l.592

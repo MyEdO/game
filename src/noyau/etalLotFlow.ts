@@ -8,6 +8,7 @@
  * La validation rejoue le générateur sur les dés du lot : un dé posé qui en appelle de neufs les fait tomber dans la
  * fenêtre, qui reste ouverte. Le lot appliqué dit ses dés au journal.
  */
+import type { IdDeCompagnie } from './designations';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -47,7 +48,7 @@ export interface RenduDuLot { offres?: readonly OffreTiree[]; poser: (get: Get, 
 
 /** Ce que chaque lot du jeu porte, sérialisable. */
 export interface ContextesDeLot {
-  land: object;
+  land: { compagnie: IdDeCompagnie };
   milieu: object;
   port: object;
   reassort: ReassortATirer;
@@ -132,12 +133,12 @@ export function ouvrirLeLot(get: Get, set: Set, lot: LotDuMarche, label: PlayerT
 /** L'étal d'un lieu et le jour (`dayIndex`) où ses dés sont tombés. */
 export type EtalDuJour = { jour: number } & ({ cible: 'port'; etal: PortState } | { cible: 'land'; etal: LandMarketState });
 
-/** Ouvre l'étal du lieu `placeId`, titré `label` : déjà vu ce jour-là (`rangerLEtal`), tel que la compagnie l'a laissé,
- *  sans dé ; sinon par son lot. MSRC 13 l.26 */
-export function ouvrirEtal(get: Get, set: Set, cible: EtalDuJour['cible'], placeId: IdDeLieu, label: PlayerText): void {
-  const range = etalsDuJour(get()).find((e) => estLEtal(e, cible, placeId));
-  if (range) return void set(range.cible === 'port' ? { port: range.etal } : { landMarket: range.etal });
-  ouvrirLeLot(get, set, { cible }, label);
+/** Ouvre l'étal du lieu `placeId` par son lot `lot`, titré `label` ; déjà vu ce jour-là (`rangerLEtal`), tel qu'il a été
+ *  laissé, sans dé, à la compagnie du lot. MSRC 13 l.26 */
+export function ouvrirEtal(get: Get, set: Set, lot: Extract<LotDuMarche, { cible: EtalDuJour['cible'] }>, placeId: IdDeLieu, label: PlayerText): void {
+  const range = etalsDuJour(get()).find((e) => estLEtal(e, lot.cible, placeId));
+  if (range) return void set(range.cible === 'port' ? { port: range.etal } : { landMarket: { ...range.etal, ...(lot.cible === 'land' && { compagnie: lot.compagnie }) } });
+  ouvrirLeLot(get, set, lot, label);
 }
 
 const etalsDuJour = (s: Pick<Jeu, 'etalsDuJour' | 'gameTime'>): EtalDuJour[] => s.etalsDuJour.filter((e) => e.jour === dayIndex(s.gameTime));

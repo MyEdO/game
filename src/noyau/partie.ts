@@ -41,6 +41,7 @@ import { patchDeLEquipement } from './monde/carrier';
 import { detientLAutoriteDuJeu } from './netOwnership';
 import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
 import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './combatEffects';
+import { acheverLesEffetsSansEtat } from './combat/triggeredTest';
 import { constaterLesMisesHorsDeCombat } from './combatFlow';
 import { travailEnCours } from './reprises';
 import { franchirLesCoutures } from './cascade';
@@ -307,6 +308,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       const issue = jouer();
       if (!englobant && !travailEnCours(get)) {
         if (detientLAutoriteDuJeu(get())) franchirLesCoutures(get, set);
+        acheverLesEffetsSansEtat(get, set);
         constaterLesMisesHorsDeCombat(get, set);
         relireLesConditionsDEtat(get, set);
         rattraperLesInstructionsDeDestinee(get(), set);

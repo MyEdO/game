@@ -714,11 +714,11 @@ const porteOuverte = (scene: Scene): Scene => {
 /** Les scènes du #4044, chacune avec la famille qu'elle porte (0 : nappes, 1 : couronnes) et ses écritures de
  *  drapeaux : le relais à étage porte des nappes et des portes, breche-au-canon une couronne sur sa porte de ville.
  *  Chaque écriture dit ce qu'elle fait des couronnes : `retenues`, le même tableau ; `recalculees`, un tableau neuf
- *  aux mêmes clés et empreintes, la structure tombée n'en portant pas ou étant un corps de garde. */
+ *  aux mêmes clés et empreintes, l'arête tombée n'en portant pas ou étant un corps de garde. */
 const SCENES_RETENUES = [
   ['relais à étage', () => relaisCouvert(CAT), 0, (s: Scene) => [
-    { quoi: 'une façade sans structure à abattre, sa passerelle effondrée', ecrite: murAbattu(s, RELAIS_COUVERT.facadeEst), couronnes: 'retenues' },
     { quoi: 'une porte ouverte', ecrite: porteOuverte(s), couronnes: 'retenues' },
+    { quoi: 'une façade nue abattue, sa passerelle effondrée', ecrite: murAbattu(s, RELAIS_COUVERT.facadeEst), couronnes: 'recalculees' },
   ]],
   ['breche-au-canon', () => brecheAuCanon.construire(idsDeTest, CAT).scene, 1, (s: Scene) => [
     { quoi: 'la porte de ville abattue', ecrite: murAbattu(s, { x: 7, y: 9, side: 'N', z: 0 }), couronnes: 'recalculees' },
@@ -735,7 +735,7 @@ describe.each(SCENES_RETENUES)('toits et couronnes retenus sur ce qu’ils lisen
     expect(retenus(scene, CAT)[fam].length).toBeGreaterThan(0);
   });
 
-  it('une écriture de ses flags garde ses toits ; ses couronnes restent retenues tant qu’aucune structure ne tombe, recalculées à l’identique sinon', () => {
+  it('une écriture de ses flags garde ses toits ; ses couronnes restent retenues tant qu’aucune arête ne tombe, recalculées à l’identique sinon', () => {
     const avant = retenus(scene, CAT);
     for (const { quoi, ecrite, couronnes: attendu } of ecrit(scene)) {
       expect(ecrite.flags, quoi).not.toBe(scene.flags);

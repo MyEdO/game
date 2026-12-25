@@ -31,7 +31,7 @@ import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade } from './cascade
 import { chasserLeTour, jugerLaTraque, remplirAuCombat } from './chasse';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
 import { battleRng, seedBattleRng } from './battleRng';
-import { avecLaPosition, compagnieParId, enLice, ID_DE_LA_COMPAGNIE_DU_GROUPE, placeDuHeros, refusAutreLieu } from './compagnies';
+import { avecLaPosition, compagnieParId, effectifDeLaCompagnie, enLice, ID_DE_LA_COMPAGNIE_DU_GROUPE, placeDuHeros, refusAutreLieu } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import { contratsOuverts, lieuxDesContrats, refusDeLOffreDuService } from './lieuFlow';
 import { pursuitOf } from './pursuitFlow';
@@ -97,7 +97,7 @@ type Troupe = readonly [faction: string, lieu: IdDeLieu, ...membres: string[]];
 /** Un banc au premier tour, et, par ligne de `troupes`, une compagnie de l'IA. */
 function ouvrir(worldMap: WorldMap, ...troupes: readonly Troupe[]): { banc: Banc; ids: IdDeCompagnie[] } {
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE, cadence: 'auto', etat: {
-    tientUneReserve: true, tailleDuGroupe: 4, worldMap, profilsDeCompagnie: { troupe: CONQUERANTS }, reglageDuTour: { ...REGLAGE, rencontres: 'resumees' },
+    tailleDuGroupe: 4, worldMap, profilsDeCompagnie: { troupe: CONQUERANTS }, reglageDuTour: { ...REGLAGE, rencontres: 'resumees' },
   } });
   banc.setState((s) => ({ tourDeCampagne: premierTour(s.gameTime, 7467) }));
   const ids = troupes.map(([faction, lieu, ...membres]) => {
@@ -486,6 +486,18 @@ describe('le recherché caché', () => {
     expect(entrees.slice(-1), 'au plafond').toEqual([{ sorte: 'refus', raison: { motif: 'leveeAuPlafond', faction: { id: LARRONS } } }]);
   });
 
+  it('un transfuge sort des rangs qui le recherchent : nul ne s’engage, et une compagnie d’un seul n’en perd aucun', () => {
+    const { banc, ids: [payeurs] } = ouvrir(carteAPanneaux(B), [PAYEURS, B, 'p1', 'p2', 'p3']);
+    const levees = { [LARRONS]: { profil: 'troupe', label: 'Déserteur', rythme: 1, plafond: 9, cachee: true, transfugeDe: PAYEURS } };
+    banc.setState((s) => ({ reglageDuTour: { ...s.reglageDuTour!, levees: levees as never } }));
+    jouer(banc, 'p1', { op: 'leverDesCompagnies', faction: { id: LARRONS }, count: 3 });
+    drainer(banc);
+    const { compagnies } = banc.getState();
+    const rangs = compagnies.map((c) => effectifDeLaCompagnie(banc.getState(), c.id).map((h) => h.id));
+    expect(compagnies.filter((c) => c.id === payeurs || c.faction === LARRONS).map((c) => rangs[compagnies.indexOf(c)])).toEqual([['p1'], ['p3'], ['p2']]);
+    expect(rangs.flat().sort()).toEqual(['p1', 'p2', 'p3']);
+  });
+
   describe('le dé de la cachette (#7589)', () => {
     /** Un banc dont chaque lieu a le tableau de B pour plus proche, et une levée cachée par clôture sous `plafond`. */
     const aLever = (plafond: number): Banc => {
@@ -621,12 +633,11 @@ describe('au tour de campagne', () => {
 
   it('la compagnie de l’IA au but `servir` prend l’avis, gagne le lieu de sa cible, la prend et touche la prime', () => {
     surLaPartie('resumees', { gravite: 'modere', cible: C, depart: A }, (o, larrons, limiers) => {
-      const or = () => toBrass(bourseOf(garanti(placeDuHeros(o.partie.etat(), 'l1'), 'l1', 'limier').heros));
-      const avant = or();
+      const primes = () => faitsDuTour(o).flatMap((f) => (f.genre === 'objectif-rempli' ? [{ porteur: f.porteur?.id, paye: f.paye, enEntier: f.enEntier }] : []));
       poserLesDes({ intimidation: [1], calme: [99] });
-      for (let n = 0; n < 12 && or() === avant; n++) tour(o);
+      for (let n = 0; n < 12 && !primes().length; n++) tour(o);
       expect(issues(o)).toEqual(['pris']);
-      expect(or() - avant).toBe(PRIME);
+      expect(primes()).toEqual([{ porteur: limiers, paye: PRIME, enEntier: true }]);
       expect(o.partie.etat().objectives.filter((x) => x.porteur && 'compagnie' in x.porteur && x.porteur.compagnie === limiers)).toEqual([]);
       expect(o.partie.etat().compagnies.some((c) => c.id === larrons), 'vidée, la compagnie du captif reste tant qu’il lui reviendra').toBe(o.partie.etat().detenus.length > 0);
     });

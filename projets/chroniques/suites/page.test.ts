@@ -42,7 +42,7 @@ describe('la page du projet chroniques jouée au clic (MyEdO/game#5585)', () => 
   let avant = '';
   it('« Observer le monde » ouvre la partie au tour 1, sa chronique vide', () => {
     document.body.replaceChildren(page);
-    demarrer(page);
+    demarrer(page, undefined, () => 1);
     $('[data-id="observer"]')!.click();
     expect($('.hud .cartouche')?.textContent).toContain('Le Reikland');
     expect(tour()).toBe('Tour 1');

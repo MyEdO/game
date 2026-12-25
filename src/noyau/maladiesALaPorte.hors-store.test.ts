@@ -85,7 +85,7 @@ describe('la maladie que pose une op', () => {
   });
 
   it('sous le pilote immédiat, l’échec de deux porteurs joue leurs dés sans fenêtre', () => {
-    const porteurs = ['h1', 'h2'].map((id) => porteurDeContraction(membreParId(get(), id)!, MALADIE, sujetDeContraction(MALADIE, CATALOGUE), CATALOGUE));
+    const porteurs = ['h1', 'h2'].map((id) => porteurDeContraction(membreParId(get(), id)!, MALADIE, undefined, sujetDeContraction(MALADIE, CATALOGUE), CATALOGUE));
     const bande = buildBand(get, bandeDeContraction('contraction', 'maladieDeFinDeCombat', fixtureText('Contagion'), { disease: MALADIE, difficulty: 'intermediaire', entry: 'contagion' }, porteurs, CATALOGUE))!;
     lesDesA(7, 96, () => { runCascadeImmediate(banc.getState, banc.setState, [bande]); });
     expect([get().pendingCascade, get().suspendedCascades]).toEqual([null, []]);
@@ -147,7 +147,7 @@ describe('le temps que la maladie attend', () => {
 
 describe('le d100 d’un vivre qui lasse (SYL 16 l.72)', () => {
   it.each([[20, [MALADIE]], [21, []]])('à 20 %%, un %i', (de, attendues) => {
-    const risque = testDEntretien(membreParId(get(), 'h1')!, 1, { kind: 'risque-de-maladie', label: MALADIE, pourcent: 20, meta: { diseaseName: MALADIE } }, CATALOGUE);
+    const risque = testDEntretien(membreParId(get(), 'h1')!, 1, { kind: 'risque-de-maladie', label: MALADIE, pourcent: 20, meta: { diseaseName: MALADIE } }, undefined, CATALOGUE);
     openSequence(banc.getState, banc.setState, { title: fixtureText('Repas'), icon: 'medical/infection', purpose: 'test', steps: deferredUpkeepSteps(get(), [risque], 0, CATALOGUE) });
     expect(get().pendingCascade!.participants.map((e) => [e.kind, e.actorId, e.result?.success])).toEqual([['risque-de-maladie', 'h1', undefined]]);
     draineEtapes(get, 10, (e) => (e.kind === 'risque-de-maladie' ? de : 5));

@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { redigerLEntree } from '../hote/journal';
+import { ouvrirLaRencontre, rendreLaRencontreJouee } from '../hote/tour';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { BELLIGERANTE, FACTIONS_DES_CRANS, GUILDE, JALOUSE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { poserLeModulateurDesJets, type ModulateurDesJets } from '../engine/tests';
@@ -66,9 +67,9 @@ function partie(carteDuTour: WorldMap, des: DesDuBrasDeFer, options: { jeuOuvert
   const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
   const o = ouvrirLeLancement({ ...ENTREES, cadence, ...(coeur ? { coeur } : {}) }, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: emptyNarratif() }, party, scenes[0].id, null), () => {});
   const jets: { competence: string; porteur: string | null }[] = [];
-  const precedent: ModulateurDesJets | undefined = poserLeModulateurDesJets((jet, roll, cible) => {
+  const precedent: ModulateurDesJets | undefined = poserLeModulateurDesJets((jet, roll, cible, origine) => {
     const competence = 'skill' in jet.teste ? jet.teste.skill?.id : undefined;
-    if (competence !== 'intimidation' && competence !== 'calme') return precedent?.(jet, roll, cible);
+    if (competence !== 'intimidation' && competence !== 'calme') return precedent?.(jet, roll, cible, origine);
     jets.push({ competence, porteur: jet.porteur });
     const de = des[competence];
     return { roll: de === 'cible' ? cible.valeur : de === 'dizaine-sous-la-cible' ? cible.valeur - 10 : de, dr: 0, solde: 0 };
@@ -233,5 +234,94 @@ describe('le bras de fer en ville (DSLF 060 l.49 ; LDB 09 l.273 ; MyEdO/game#719
     } finally {
       fermer();
     }
+  });
+
+  /** Le groupe, sous la ligue, arrive en B où la guilde tient tête, à DR égal ; le tour résolu, les Tests jetés. */
+  const enRixe = (jeuOuvert: JeuOuvert, f: (o: PartieAuGroupe, groupe: string, g: string) => void) => {
+    const { o, fermer } = partie(enVilleSur(carte()), { intimidation: 'cible', calme: 'cible' }, { jeuOuvert, party: [heros('meneur', 40, [])] });
+    try {
+      const groupe = o.partie.etat().compagnieDuGroupe;
+      jouerLesOps(o, { op: 'changerDeFaction', compagnie: { id: groupe }, faction: { id: LIGUE } } as never);
+      const g = poserSous(o, 'Guilde', ['g1'], B, GUILDE, undefined);
+      ordonner(o, g, { verbe: 'tenir' });
+      ordonner(o, groupe, vers(A, B));
+      o.partie.etat().ouvrirLeLieu();
+      resoudreAuSiege(o);
+      draineCascade(() => o.partie.etat());
+      f(o, groupe, g);
+    } finally {
+      fermer();
+    }
+  };
+
+  it('à DR égal, la compagnie d’un joueur et son vis-à-vis en viennent à une rixe, à coups retenus et sans arme à distance ; le vaincu cède la place, sans prise (LDB 18 l.30)', () => {
+    enRixe(JOUEES, (o, groupe, g) => {
+      expect(genre(o, 'bras-de-fer')).toMatchObject([{ vainqueurs: null }]);
+      expect(o.partie.etat().tourDeCampagne, 'la rixe attend, le tour avec elle').toMatchObject({ numero: 1, rencontres: [{ rixe: true, lieu: { lieu: B }, camps: [[groupe], [g]] }] });
+      expect(redigerLEntree(o.partie.etat().journal.find((e) => e.sorte === 'tour' && e.fait.genre === 'rencontre')!)).toMatch(/nul ne cède/);
+      const derivee = ouvrirLaRencontre(o, JOUEES as never);
+      expect(derivee.partie.etat().battle).toMatchObject({ coupsRetenus: true, banRanged: true });
+      rendreLaRencontreJouee(o, derivee, 'victoire');
+      expect([vaincue(o, g), vaincue(o, groupe), genre(o, 'prise'), o.partie.etat().tourDeCampagne!.numero]).toEqual([true, false, [], 2]);
+      expect(genre(o, 'bras-de-fer'), 'un seul bras de fer').toHaveLength(1);
+    });
+  });
+
+  it('résumée, la rixe ne tue personne', () => {
+    enRixe(RESUMEES, (o, groupe, g) => {
+      draineCascade(() => o.partie.etat());
+      if (o.partie.etat().tourDeCampagne!.rencontres.length) return;
+      expect(morts(o, [groupe, g])).toEqual([]);
+    });
+  });
+
+  it('le camp le plus nombreux a +1 DR, +2 au double de l’autre (DSLF 060 l.51)', () => {
+    const dr = (nombre: number) => {
+      const { o, fermer } = partie(enVilleSur(carte()), { intimidation: 'cible', calme: 'cible' });
+      try {
+        const tient = poserSous(o, 'Tenante', ['t1', 't2'], D, GUILDE, undefined, o.partie.etat().catalogue);
+        const arrive = poserSous(o, 'Arrivante', Array.from({ length: nombre }, (_, i) => `a${i}`), C, LIGUE, undefined, o.partie.etat().catalogue);
+        ordonner(o, tient, { verbe: 'tenir' });
+        ordonner(o, arrive, vers(C, D));
+        resoudreAuSiege(o);
+        return genre(o, 'bras-de-fer')[0].dr;
+      } finally {
+        fermer();
+      }
+    };
+    expect([dr(2), dr(3), dr(4), dr(1)]).toEqual([[0, 0], [1, 0], [2, 0], [0, 2]]);
+  });
+});
+
+describe('l’union d’une ville attaquée (Lustria 17 l.35 ; Lustria 18 l.25 ; MyEdO/game#7194)', () => {
+  /** La carte du tour en une ville à plan, B à la ligue, les autres à la guilde sauf E. */
+  const villeDeDeux = (): WorldMap => {
+    const c = enVilleSur(carte());
+    return { ...c, regions: c.regions!.map((r) => ({ ...r, plan: { pos: { x: 0, y: 50 } } })), places: c.places.map((p) => (p.id === B ? { ...p, tenant: { faction: { id: LIGUE } } } : p)) } as WorldMap;
+  };
+  /** Une compagnie de la guilde, une de la ligue et une de la faction `venue` se tiennent en D, la ligue y arrivant de C. */
+  const auMemeLieu = (venue: string) => {
+    const { o, fermer } = partie(villeDeDeux(), { intimidation: 5, calme: 95 });
+    try {
+      const { catalogue } = o.partie.etat();
+      const [g, x] = [['Guilde', 'g1', GUILDE], ['Venue', 'x1', venue]].map(([nom, membre, faction]) => poserSous(o, nom, [membre], D, faction, undefined, catalogue));
+      const l = poserSous(o, 'Ligue', ['l1'], C, LIGUE, undefined, catalogue);
+      for (const id of [g, x]) ordonner(o, id, { verbe: 'tenir' });
+      ordonner(o, l, vers(C, D));
+      resoudreAuSiege(o);
+      const noms = new Map([[g, 'guilde'], [x, 'venue'], [l, 'ligue']]);
+      const camps = (r: { camps: readonly (readonly string[])[] }) => r.camps.map((camp) => camp.map((id) => noms.get(id)).sort()).sort();
+      return { rencontres: o.partie.etat().tourDeCampagne!.rencontres.flatMap((r) => ('camps' in r ? [camps(r)] : [])), brasDeFer: genre(o, 'bras-de-fer').length };
+    } finally {
+      fermer();
+    }
+  };
+
+  it('contre qui l’attaque du dehors, deux hostiles de la ville se battent du même côté, sans bras de fer', () => {
+    expect(auMemeLieu(BELLIGERANTE)).toEqual({ rencontres: [[['guilde', 'ligue'], ['venue']]], brasDeFer: 0 });
+  });
+
+  it('sans guerre, chacun pour soi', () => {
+    expect(auMemeLieu(JALOUSE)).toEqual({ rencontres: [], brasDeFer: 1 });
   });
 });

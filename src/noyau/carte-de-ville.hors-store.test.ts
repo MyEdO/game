@@ -9,7 +9,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { boiteDeLaMarque, boitesAuNiveau, mondeEnVue, planDuCadre } from './carteEnVue';
+import { boiteDeLaMarque, boitesAuNiveau, endroitAuPlan, mondeEnVue, planDuCadre } from './carteEnVue';
 import { fautesDuPlan } from './carteEnVue.testkit';
 import { chebyshev } from '../engine/grid';
 import { voyageEnVue } from './voyageEnVue';
@@ -100,6 +100,14 @@ describe('la carte du monde : chaque ville en un seul symbole, d’où partent s
       ],
       routes: [['bourg-docks', 'bourg', 'altdorf'], ['marche-bourg', 'ubersreik', 'bourg'], ['quai-bourg', 'altdorf', 'bourg']],
     });
+  });
+
+  it('un endroit s’y montre à son nœud : le lieu d’une ville et la route entre deux de ses lieux à son symbole, la route d’une ville à l’autre entre elles ; hors du cadre montré, nulle part', () => {
+    const monde = auCadre(null);
+    expect([{ lieu: 'bourg' }, { lieu: 'palais' }, { entre: ['palais', 'docks'] as const, route: 'palais-docks' }, { entre: ['bourg', 'docks'] as const, route: 'bourg-docks' }].map((ou) => endroitAuPlan(g(), monde, ou)))
+      .toEqual([{ lieu: 'bourg' }, { lieu: 'altdorf' }, { lieu: 'altdorf' }, { entre: ['bourg', 'altdorf'], route: 'bourg-docks' }]);
+    const altdorf = auCadre('altdorf');
+    expect([{ lieu: 'palais' }, { lieu: 'marche' }, { entre: ['marche', 'bourg'] as const, route: 'marche-bourg' }].map((ou) => endroitAuPlan(g(), altdorf, ou))).toEqual([{ lieu: 'palais' }, null, null]);
   });
 
   it('montrée sur la carte du monde, elle ne montre aucune ville', () => {

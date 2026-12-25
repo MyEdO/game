@@ -6,10 +6,11 @@
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
+import { effectiveMovement } from '../engine/encumbrance';
 import { pionsQuiBlessent, retirerLEtat } from '../engine/conditions';
 import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, totalEncumbrance } from '../engine/items';
+import { itemFromTrappingById, itemsEncumbrance, totalEncumbrance } from '../engine/items';
 import { bourseInstanceOf, bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { castBlockedBy } from '../engine/magic';
@@ -24,7 +25,7 @@ import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { creditBourse, payerLePrix, refusDuPrix, resoudreLePrix } from './bourseFlow';
 import { ecrireLePorteur, laBeteEnJeu, porteurParId } from './monde/combatants';
-import { projeterLaBete } from './monde/spawn';
+import { projeterLaBete, spawnEnemy } from './monde/spawn';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { gesteDIncantation } from './combatSlice';
 import { choixDuMarchand, devisDeTroc, type DemandeDeTroc, type MerchantState } from './merchantFlow';
@@ -71,6 +72,12 @@ describe('l’Encombrement doublé (VDM 13 l.501-505)', () => {
 
   it('Braun Jenken : 10 au départ, 16 d’une zweihänder de plus, 13 d’une magique', () => {
     expect([charge(), charge(objet('zweihander')), charge(objet('broyeur-d-os'))]).toEqual([10, 16, 13]);
+  });
+
+  it('né de sa fiche du Bestiaire, sans maître : 10 au départ, au Mouvement 3 ; ce que l’auteur lui ajoute pèse double', () => {
+    const [seul, charge] = [{}, { 'grande-hache': { nombre: 1 } }].map((inventaire) => spawnEnemy({ ref: COMBAT }, 'pnj', undefined, sourceDeLaGraine, { inventaire }, cat));
+    expect([totalEncumbrance(seul, cat), effectiveMovement(seul, cat)]).toEqual([10, 3]);
+    expect(totalEncumbrance(charge, cat) - totalEncumbrance(seul, cat)).toBe(2 * itemsEncumbrance([objet('grande-hache')], cat));
   });
 
   it('le départ d’un autre familier pèse double chez lui, simple chez une bête ordinaire', () => {

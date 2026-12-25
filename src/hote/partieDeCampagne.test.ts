@@ -11,11 +11,11 @@ it('les rencontres d’un tour se disent dans l’ordre où il les révèle, jou
     journal: [
       revelee({ lieu: nomme('bourg') }, ['guilde', 'bande', 'garde'], ['ligue']),
       { sorte: 'tour', fait: { genre: 'issue', numero: 1, lieu: nomme('bourg'), vainqueurs: null, origine: 0 } },
-      revelee({ route: [nomme('a'), nomme('b')], minute: 60 }, ['guilde'], ['ligue']),
+      revelee({ route: [nomme('a'), nomme('b')], idDeRoute: 'a-b', minute: 60 }, ['guilde'], ['ligue']),
     ],
   } as unknown as TourJoue;
   expect(rencontresDuTour(tour)).toEqual([
     { ou: { lieu: 'bourg' }, nom: 'BOURG', camps: 'GUILDE, BANDE et GARDE contre LIGUE', combat: null },
-    { ou: { entre: ['a', 'b'] }, nom: 'A – B', camps: 'GUILDE contre LIGUE', combat },
+    { ou: { entre: ['a', 'b'], route: 'a-b' }, nom: 'A – B', camps: 'GUILDE contre LIGUE', combat },
   ]);
 });

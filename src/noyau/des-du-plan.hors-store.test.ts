@@ -206,7 +206,7 @@ describe('les dés du plan à l’engagement vont au brouillon', () => {
 
   it('la recrue de l’IA entre par budget, ses dés levés aux flux de l’id que la partie lui forge', () => {
     const recrue = { carriere: 'nonne' as const, espece: 'humains-reiklander' as const, budget: { px: 1500, argent: SANS_ARGENT } };
-    banc = ouvrirLeBanc({ etat: { tientUneReserve: true, profilsDeCompagnie: { couvent: { effectif: 1, recrues: [recrue], periode: 60, recompense: { bareme: 'seance/bonne' } } } } as never });
+    banc = ouvrirLeBanc({ etat: { profilsDeCompagnie: { couvent: { effectif: 1, recrues: [recrue], periode: 60, recompense: { bareme: 'seance/bonne' } } } } as never });
     g().creerLaCompagnie('Couvent', 'couvent');
     const { id } = g().compagnies[g().compagnies.length - 1];
     g().avancerLeTemps(60);

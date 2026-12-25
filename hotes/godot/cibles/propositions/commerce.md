@@ -200,6 +200,14 @@ bandeau de jet opposé est celui du combat.
 - « Écarter la rivale » attend l'intrigue (#7489).
 - RAW : EERC 100 l.63 ; LDB 09 l.91-93 ; MCLB 02 l.2304 ; MSR 04 l.303-307 ; EDOC 05 l.238-240 ; EDO 10 l.23-39.
 
+## prisonniers (2026-12-24, #7707)
+- Les captifs que garde le groupe et les siens aux mains d'un autre, au gabarit `commerce` : `sources/maquettes/prisonniers.ts`, trois
+  états validés le 2026-12-24 (`../validees.json`). `un-chef-captif` : un officier, sa garde, et ses cinq sorts, une ligne chacun ;
+  `une-troupe-rendue` : vingt soldats mal gardés, que l'on enrôle ; `un-des-votres-pris` : payer, échanger, ou s'évader.
+- Une voie fermée dit son refus à la place de ce qu'elle demande.
+- Zones : `src/hote/prisonniers.ts`, sur `src/noyau/captifsEnVue.ts`. Verbes : `src/noyau/sortDesCaptifs.ts`.
+- RAW : LDB 09 l.124 ; LDB 18 l.46 ; DSLF 086 l.11 ; DSLF 095 l.5-15.
+
 ## Non dessiné
 - L'achat à l'échoppe (acte individuel, payé par l'acheteur, #3004) n'a pas d'image dans cette famille.
 - Halle et port : refus (bourse sous le plancher, porteur plein), aucun acheteur trouvé, moitié du lot proposée,

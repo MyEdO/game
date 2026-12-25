@@ -2,7 +2,7 @@
  *  hôte sans minuteur. MyEdO/game#5982 */
 import { auSiege } from './hote/geste.testkit';
 import type { PartieAuGroupe } from './hote/partie';
-import { draineCascade } from './noyau/cascade.testkit';
+import { draineCascade, poseSansEffet } from './noyau/cascade.testkit';
 import { horlogeVirtuelle } from './noyau/horlogeVirtuelle';
 import type { ResultatDeLAppel } from './noyau/partie';
 
@@ -28,4 +28,16 @@ export function draineLeTour(o: PartieAuGroupe, max?: number, poser?: Parameters
     reprendre(o);
   } while (o.partie.etat().pendingCascade);
   return vues;
+}
+
+/** Joue `jouer` ; la séquence qui l'arrête, l'Étape d'un trajet ou l'Entretien d'un jour, est drainée et la suite du tour
+ *  jouée (`draineLeTour`), chaque dé de table d'effets qui a une rangée sans effet posé sur elle (`poseSansEffet`), les
+ *  autres et les Tests tirés. MyEdO/game#7221 */
+export function drainerCeQuiArrete(o: PartieAuGroupe, jouer: () => void): void {
+  try {
+    jouer();
+  } catch (erreur) {
+    if (!o.partie.etat().pendingCascade) throw erreur;
+    draineLeTour(o, 200, poseSansEffet);
+  }
 }

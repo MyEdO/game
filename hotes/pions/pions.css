@@ -189,10 +189,10 @@
 .pion-de-compagnie .lueur { fill: rgba(255,226,166,.385); }
 .carte-du-monde :is(.pion-de-compagnie, .rencontre) .lueur { opacity: 0; pointer-events: none; animation: lueur 1.4s ease-in-out infinite; }
 @keyframes lueur { 50% { opacity: 1; } }
-g.trajet line { stroke: var(--teinte); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+g.trajet polyline { stroke: var(--teinte); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 g.trajet .sous-trait { stroke: var(--carte-parchemin); stroke-width: 6; opacity: .75; }
 g.trajet path { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1; vector-effect: non-scaling-stroke; }
-g.trajet.choisie line { stroke-width: 5; }
+g.trajet.choisie polyline { stroke-width: 5; }
 g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity: .9; }
 .carte-du-monde .rencontre[role] { cursor: pointer; }
 .carte-du-monde .rencontre circle { fill: var(--cire); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; }
@@ -209,6 +209,7 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 .ronds-de-la-carte { position: absolute; display: flex; justify-content: flex-end; gap: 10px; }
 .ecran-de-la-carte :is(.ronds-du-zoom, .vues-de-la-carte) { position: absolute; justify-content: flex-end; }
 .vues-de-la-carte { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.vues-de-la-carte > [data-geste] { display: none; }
 .avertissement-de-la-carte { position: absolute; }
 .appel-de-la-carte { position: absolute; display: flex; }
 .appel-de-la-carte .plaque { width: 100%; }

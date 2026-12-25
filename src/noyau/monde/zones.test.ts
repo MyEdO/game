@@ -23,7 +23,11 @@ import { deFixe } from '../../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { faitsDe } from '../../engine/faits';
 import { catalogueDuBanc } from '../banc.testkit';
-import { passerUnRoundDansLesZones, traverserLesZones } from './zones.testkit';
+import {
+  surLOccupant,
+  passerUnRoundDansLesZones,
+  traverserLesZones,
+} from './zones.testkit';
 
 const rng: RNG = deFixe(5) as RNG;
 const SORT_DE_ZONE = 'sort-de-zone-du-catalogue-de-test';
@@ -114,7 +118,7 @@ describe('priseDeLaTraversee — « Quiconque traverse le mur de feu » (LDB 47)
 describe('prisesDuRound — « Quiconque se trouve dans la ZdE au début d’un Round » (Grands feux)', () => {
   const fire: BattleZone = {
     label: "Grands feux d'U'Zhul", tiles: discTiles({ x: 5, y: 5 }, 2), rounds: 4,
-    perRound: [{ op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 6 } }, ignoreTB: false, ignoreAP: true }, { op: 'condition', id: { id: 'en-flammes' } }],
+    perRound: surLOccupant({ op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 6 } }, ignoreTB: false, ignoreAP: true }, { op: 'condition', id: { id: 'en-flammes' } }),
   };
   it('occupant : 1d10+6 Dégâts ignorant les PA (mitigés BE) + 1 En flammes', () => {
     const inZone = mk({ id: 'a', pos: { x: 6, y: 5 }, armour: { tete: 9, brasG: 9, brasD: 9, corps: 9, jambeG: 9, jambeD: 9 } as Combatant['armour'] });
@@ -132,7 +136,7 @@ describe('prisesDuRound — « Quiconque se trouve dans la ZdE au début d’un 
 describe('le tour qu’une zone fait perdre a pour cause l’entité qui l’a posée (#5876)', () => {
   it('à chaque Round comme à la traversée, l’occupant perd son tour au nom du sort de la zone', () => {
     const source = { kind: 'sort' as const, id: SORT_DE_ZONE };
-    const zone: BattleZone = { label: 'Zone de test', tiles: [{ x: 5, y: 5 }], rounds: 1, source, perRound: [{ op: 'loseTurn' }], onCross: [{ op: 'loseTurn' }] };
+    const zone: BattleZone = { label: 'Zone de test', tiles: [{ x: 5, y: 5 }], rounds: 1, source, perRound: surLOccupant({ op: 'loseTurn' }), onCross: [{ op: 'loseTurn' }] };
     const occupant = mk();
     passerUnRoundDansLesZones([zone], [occupant], rng, CAT);
     expect([occupant.loseNextAction, occupant.loseNextMovement]).toEqual([{ ...source, cause: 'perdue' }, source]);
@@ -147,7 +151,7 @@ describe('immunité au Domaine du sort qui pose une zone', () => {
     const ops: NonNullable<BattleZone['onCross']> = [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }];
     const zone: BattleZone = {
       label: 'Zone de test', tiles: [{ x: 5, y: 5 }], rounds: 1, source: { kind: 'sort', id: SORT_DE_ZONE },
-      domainId: { id: 'bete' }, onCross: ops, perRound: ops,
+      domainId: { id: 'bete' }, onCross: ops, perRound: surLOccupant(...ops),
     };
     const zoneDuFeu: BattleZone = { ...zone, domainId: { id: 'feu' } };
     const protege = mk({ traits: [{ id: 'manifestation-de-ghur' }] });
@@ -167,7 +171,7 @@ describe('GameOp[] dans une zone — wounds mitigé + condition unlessCondition 
   const ward: BattleZone = {
     label: 'Brasier corrosif', tiles: discTiles({ x: 5, y: 5 }, 1), rounds: 3,
     onCross: [{ op: 'wounds', amount: 8, ignoreTB: false, ignoreAP: false }, { op: 'condition', id: { id: 'brise' }, unlessCondition: { id: 'brise' } }],
-    perRound: [{ op: 'wounds', amount: 8, ignoreTB: false, ignoreAP: false }, { op: 'condition', id: { id: 'brise' }, unlessCondition: { id: 'brise' } }],
+    perRound: surLOccupant({ op: 'wounds', amount: 8, ignoreTB: false, ignoreAP: false }, { op: 'condition', id: { id: 'brise' }, unlessCondition: { id: 'brise' } }),
   };
   it('priseDeLaTraversee : 8 − BE 3 − PA 2 = 3 Blessures + Brisé entretenu sans empiler', () => {
     const m = mk({ id: 'm', pos: { x: 4, y: 5 }, armour: { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 } as Combatant['armour'] });
@@ -244,10 +248,17 @@ describe('z-blind — zones authorées d’étage (#799)', () => {
     const tiles = barrierTilesFor([bz], mk({ id: 'm' }), CAT);
     expect(tiles).toEqual([{ x: 4, y: 4, z: 1 }]);
   });
+  it.each([[2, true], [1, false]])('un corps d’empreinte %i touche le mur par un bord : %s, à la traversée comme au Round (LDB 47 l.28)', (footprint, touche) => {
+    const mur: BattleZone = { label: 'Mur', tiles: [{ x: 5, y: 5 }], rounds: 2, onCross: [{ op: 'wounds', amount: 4 }] };
+    const corps = mk({ id: 'corps', pos: { x: 4, y: 4 }, footprint });
+    expect(zoneCovers(mur, corps)).toBe(touche);
+    expect(traverserLesZones([mur], corps, [{ x: 4, y: 4 }], () => undefined, rng, CAT).length > 0).toBe(touche);
+  });
+
   it('zoneCovers : rétro-compat z absent des deux côtés = z0 (aucune régression du legacy sans z)', () => {
     const wall: BattleZone = { label: 'Mur de feu', tiles: [{ x: 4, y: 4 }], rounds: 3 };
-    expect(zoneCovers(wall, { x: 4, y: 4 })).toBe(true);
-    expect(zoneCovers(wall, { x: 4, y: 4, z: 1 })).toBe(false);
+    expect(zoneCovers(wall, { pos: { x: 4, y: 4 } })).toBe(true);
+    expect(zoneCovers(wall, { pos: { x: 4, y: 4, z: 1 } })).toBe(false);
   });
 });
 

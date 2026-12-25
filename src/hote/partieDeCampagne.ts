@@ -6,13 +6,16 @@
 import { t } from '../i18n';
 import { enListe } from '../lib/enListe';
 import {
+  endroitAuPlan,
   paquetDuJeu,
   snapshotSave,
   type BuiltinCampaign,
   type Coeur,
+  type EndroitDeLaCarte,
   type EntreeDuJournal,
   type EntreesDeLaPartie,
   type FaitApplique,
+  type PlanMisEnPage,
   type SaveGame,
 } from '../noyau/index';
 import type { Livre } from '../data/schemas/catalogue/composition';
@@ -71,9 +74,18 @@ const GENRES_DE_LA_VIE_MATERIELLE: ReadonlySet<FaitApplique['genre']> = new Set(
 /** L'entrée `e` du journal d'un tour va-t-elle à la chronique : un fait du tour, ou un fait de la vie matérielle. */
 export const dansLaChronique = (e: EntreeDuJournal): boolean => e.sorte === 'tour' || (e.sorte === 'fait' && GENRES_DE_LA_VIE_MATERIELLE.has(e.fait.genre));
 
-/** Une rencontre qu'un tour a révélée, telle que sa page la dit : son lieu, ou les deux bouts de sa route, son nom, ses
+/** Une rencontre qu'un tour a révélée, telle que sa page la dit : son lieu, ou sa route et ses deux bouts, son nom, ses
  *  camps, « A et B contre C », et son combat, `null` quand elle s'est résumée sans combat (`resumerLaRencontre`). */
-export interface RencontreDite { ou: { lieu: string } | { entre: readonly [string, string] }; nom: string; camps: string; combat: RencontreJouee['combat'] | null }
+export interface RencontreDite { ou: EndroitDeLaCarte; nom: string; camps: string; combat: RencontreJouee['combat'] | null }
+
+/** Celles des rencontres `rencontres` de la partie `o` que montre le plan `monde` de sa carte, chacune où il la montre
+ *  (`endroitAuPlan`). */
+export function rencontresDuPlan<R extends { ou: EndroitDeLaCarte }>(o: PartieAuGroupe, monde: PlanMisEnPage, rencontres: readonly R[]): R[] {
+  return rencontres.flatMap((r) => {
+    const ou = endroitAuPlan(o.partie.etat(), monde, r.ou);
+    return ou ? [{ ...r, ou }] : [];
+  });
+}
 
 /** Les rencontres du tour joué `tour`, dans l'ordre où son journal les révèle (`poserLesRencontres`), jouées ou résumées,
  *  chacune sous les noms que son fait garde : une compagnie dissoute depuis n'est plus à l'état. MyEdO/game#5959,
@@ -89,7 +101,7 @@ export function rencontresDuTour({ rencontres, journal }: TourJoue): RencontreDi
     return [{
       ...('lieu' in fait
         ? { ou: { lieu: fait.lieu.id }, nom: fait.lieu.nom }
-        : { ou: { entre: [fait.route[0].id, fait.route[1].id] }, nom: t('carte.route', { depart: fait.route[0].nom, arrivee: fait.route[1].nom }) }),
+        : { ou: { entre: [fait.route[0].id, fait.route[1].id], route: fait.idDeRoute }, nom: t('carte.route', { depart: fait.route[0].nom, arrivee: fait.route[1].nom }) }),
       camps: fait.camps.map((camp) => enListe(camp.map((c) => c.nom))).join(' contre '),
       combat: jouee?.combat ?? null,
     }];

@@ -11,7 +11,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast } from './combatFlow';
+import { applyCast, effectiveSpellOf } from './combatFlow';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { findCreatureById, findSpellById } from '../data';
 import { spellEffectOps } from '../engine/flowCore';
@@ -62,7 +62,7 @@ describe('résolution au lancement depuis le Flow', () => {
     banc.setState({ party: [w] as Combatant[] });
     const ours = findCreatureById('ours')!;
     expect(typeof ours.char.force).toBe('number');
-    applyCast(banc.getState, banc.setState, w, [w], findSpellById('forme-bestiale')!, ok(2), false);
+    applyCast(banc.getState, banc.setState, w, [w], effectiveSpellOf({ spellId: 'forme-bestiale', effetAuChoix: 'forme/ours' }, w)!, ok(2), false);
     const after = banc.getState().party.find((h) => h.id === w.id)!;
     // F/E/Ag/Dex atteignent la valeur de la créature (charMod différentiel auto-restitué à l'expiration).
     expect(effectiveChar(after, 'force')).toBe(ours.char.force);

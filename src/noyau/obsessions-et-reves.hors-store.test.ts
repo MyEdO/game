@@ -80,7 +80,7 @@ const FORTUNE = { ...exemple('fortune', { quand: { kind: 'flag', expr: 'fortune'
 function ouvrir(coeur: Coeur = '4e', { allumee = true, ambitions = [GLOIRE, FORTUNE] }: { allumee?: boolean; ambitions?: Ambition[] } = {}): Banc {
   resetSceneRegistry();
   const cat = catalogue(coeur, allumee);
-  const banc = ouvrirLeBanc({ etat: { tientUneReserve: true }, catalogue: cat });
+  const banc = ouvrirLeBanc({ catalogue: cat });
   const scene = emptyScene('scene', 6, 6);
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
   banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'scene', worldMap: null, narratif: { ...emptyNarratif(), ambitions }, projet: null });

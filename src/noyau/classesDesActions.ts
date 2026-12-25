@@ -107,19 +107,20 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   suivreLePlanDuHeros: 'invité',
   rompreLaFaveur: 'invité', creerLaPanoplie: 'invité', supprimerLaPanoplie: 'invité', garnirLaPanoplie: 'invité',
   equiperLObjet: 'invité', rangerLObjet: 'invité', verserLaDose: 'invité', ecrireLeParchemin: 'invité', nourrirLObjet: 'invité', libererLOccupant: 'invité', transmettreLObjet: 'invité', poserLApparence: 'invité',
-  designerLeComposant: 'invité', entrainerLaProthese: 'invité', evaluerLObjet: 'invité', reparerParLeMetier: 'invité',
+  designerLObjet: 'invité', entrainerLaProthese: 'invité', evaluerLObjet: 'invité', reparerParLeMetier: 'invité',
   reparerLeMecanisme: 'invité', forcerLeMecanisme: 'invité',
   cederLaPossession: 'invité', renommerLaPossession: 'invité', recupererLaPossession: 'invité',
   remiserLaPossession: 'invité', embarquer: 'invité', debarquer: 'invité', monterLaBete: 'invité', quitterLaSelle: 'invité',
   // L'approvisionnement d'une pièce, geste de combat comme `approvisionnerLArme` : la possession de l'actif (repli
   // universel).
   approvisionnerLaPiece: 'invité',
-  // L'ordre d'une compagnie au tour de campagne, ses hommes, leur solde, l'indemnité des habitants et le poste d'un de ses héros : le siège qui la tient (`siegeDeLaCompagnie`, MyEdO/game#5221).
+  // L'ordre d'une compagnie au tour de campagne, ses hommes, leur solde, l'indemnité des habitants, ses captifs, les chefs et les factions à qui elle a affaire et le poste d'un de ses héros : le siège qui la tient (`siegeDeLaCompagnie`, MyEdO/game#5221).
   ordonner: 'invité', affecterDesHommes: 'invité', fixerLaSolde: 'invité', indemniserLesHabitants: 'invité', prendreLePoste: 'invité', peserSurUneVoix: 'invité', parlerAuConseil: 'invité', voterAuConseil: 'invité', briguerUnSiege: 'invité', proposerUneAffaire: 'invité', quitterLeCommandement: 'invité',
+  deciderDuCaptif: 'invité', echangerDesCaptifs: 'invité', racheterLeSien: 'invité', tenterLEvasion: 'invité', traiterAvecLeChef: 'invité', proposerUnAccord: 'invité', traiterAvecUneFaction: 'invité',
   // ═══ monde : la décision de GROUPE hors de tout combattant, au siège du monde (`worldSeat`, #4530, #4813) ═══
   // Exploration : la carte, le lieu, le voyage, la fouille, l'offre d'une entité (pastille), le Test que le monde fixe
   // (LDB 12 l.137), le pas, le pivot du regard et le meneur commun.
-  ouvrirLaCarte: 'monde', changerDeCadre: 'monde', ouvrirLeLieu: 'monde', prendreLOffre: 'monde', partirEnVoyage: 'monde', marchanderLeBillet: 'monde',
+  ouvrirLaCarte: 'monde', ouvrirLesPreparatifs: 'monde', changerDeCadre: 'monde', ouvrirLeLieu: 'monde', prendreLOffre: 'monde', partirEnVoyage: 'monde', marchanderLeBillet: 'monde',
   reprendreLeVoyage: 'monde', fixerLaCadence: 'monde', fouillerLaPiece: 'monde', jouerAction: 'monde',
   tenterLeTest: 'monde', avancerDUnPas: 'monde', pivoterLeGroupe: 'monde',
   designerLeMeneur: 'monde', fixerLaDestinee: 'monde',

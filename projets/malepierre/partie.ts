@@ -25,7 +25,7 @@ import { sceneDuPaquet } from './contenu';
  *  CRB 102 l.19 ; LDB 76 l.45 */
 export const JEU: JeuOuvert & JeuQuiSauvegarde = {
   id: 'malepierre',
-  tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, offreLesPretires: false, tientUneReserve: true,
+  tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, offreLesPretires: false,
   richesseDeDepartDeCompagnie: { gold: 100, silver: 0, brass: 0 }, profilsDeCompagnie: {}, reglageDuTour: null, composition: { coeur: '5e', regles: { 'creation-peuples-du-bestiaire': true, 'facultatifs-a-la-creation': true, 'groupe-evanoui-se-reveille': true } },
 };
 /** Le projet ne garde aucun héros hors de sa sauvegarde. */

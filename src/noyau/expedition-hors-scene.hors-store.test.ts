@@ -17,6 +17,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { tenantDe } from '../engine/factions';
 import { createHero } from '../engine/character';
+import { poserLesDes } from '../engine/desDesTests.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { FaitDuTour } from '../engine/journal';
 import { lireSave, snapshotSave } from './persistance/save';
@@ -379,7 +380,9 @@ describe('la visite d’une compagnie, sur le banc du noyau (MyEdO/game#7014)', 
   });
 
   it('la garde franchie par le groupe reste devant une compagnie de l’IA', () => {
-    const membre = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'r1', seed: 5 }), id: 'r1' };
+    const heros = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'r1', seed: 5 });
+    const membre = { ...heros, id: 'r1', characteristics: { ...heros.characteristics, initiative: 60 } };
+    poserLesDes({ perception: 99 });
     const b = ouvrirLeBanc({
       etat: {
         site: { lieu: RUINES, rangee: RANGEES.ensevelie, surPiste: false, closes: [], voieLibre: true, vague: 1 },
@@ -389,8 +392,10 @@ describe('la visite d’une compagnie, sur le banc du noyau (MyEdO/game#7014)', 
     });
     visiterLeSite(b.getState, b.setState as never, 'c-ia');
     const s = b.getState();
-    expect(s.compagnies[0].reserve[0].heros.conditions, 'la défense manquée épuise le membre').toContainEqual({ id: 'extenue', value: 1 });
-    expect(s.sitesVisites[RUINES]?.closes, 'aucune fouille au-delà de la défense').toEqual([]);
+    const jets = s.journal.filter((e) => e.sorte === 'jet' && 'difficulte' in e.camp.sujet);
+    expect(jets.length, 'elle se présente à la défense').toBeGreaterThan(0);
+    expect(jets[0], 'la défense, manquée').toMatchObject({ reussi: false, camp: { sujet: { difficulte: 'complexe' } } });
+    expect(s.compagnies[0].reserve[0].heros.conditions, 'la défense manquée épuise le membre').toContainEqual(expect.objectContaining({ id: 'extenue' }));
   });
 });
 

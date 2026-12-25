@@ -22,8 +22,12 @@ export function catalogueDeTest(livre: LivreDeTest): Catalogue {
   return composer({ 'sizes.json': TAILLES_DU_BANC, ...documents }, { regles, ...(coeur ? { coeur } : {}) });
 }
 
-/** Le livre d'où `cat` a été composé : ses documents bruts (`bibliothequeDe`) et ses règles, à étendre en un autre livre. */
-export const livreDe = (cat: Catalogue): LivreDeTest => ({ ...bibliothequeDe(cat), regles: cat.composition.regles });
+/** Le livre d'où `cat` a été composé : ses documents bruts (`bibliothequeDe`), ses règles et son cœur, à étendre en un
+ *  autre livre. */
+export function livreDe(cat: Catalogue): LivreDeTest {
+  const { regles, coeur } = cat.composition;
+  return { ...bibliothequeDe(cat), regles, ...(coeur ? { coeur } : {}) };
+}
 
 /** Les Mains nues d'un catalogue privé : l'arme de repli que tout recalcul de l'équipement lit (`unarmedWeapon`). */
 export const MAINS_NUES_DE_TEST = {
