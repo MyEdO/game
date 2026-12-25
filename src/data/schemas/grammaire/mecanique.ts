@@ -1153,7 +1153,7 @@ export const compagnieDeLaPartieSchema = ref(z.string());
 /** Une formule, ou l'Indice de l'instance porteuse (`INDICE_TEMPLATE`), substitué par `avecLArgument` (`engine/flowCore`). */
 const formuleOuIndice = ouReserve(formuleNommee, nommerNoeud(enumNomme({ [INDICE_TEMPLATE]: 'valeur de l’indice' }), { label: 'valeur de l’indice' }));
 
-/** L'op `jauge`, d'une jauge que tient `porteur`, de toute jauge sans lui. MDG 14 l.143-179 ; MDG 15 l.97-124 ; HEPG 09 l.143-150 */
+/** L'op `jauge`, d'une jauge que tient `porteur`, de toute jauge sans lui. MDG 14 l.143-178 ; MDG 15 l.97-124 ; HEPG 09 l.143-150 */
 const opJaugeDe = <P extends 'personnage' | undefined = undefined>(porteur?: P) => z.union([
   marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), delta: effetSigneSchema }), { op: { label: "opération"  }, jauge: { label: "jauge" }, delta: { label: "variation" } }), 'opJaugeDe', 'variation'),
   marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), score: z.number().int() }), { op: { label: "opération"  }, jauge: { label: "jauge" }, score: { label: "score atteint" } }), 'opJaugeDe', 'score'),
@@ -1481,7 +1481,7 @@ const DECLARATIONS_D_OPS = {
     forme: enumNomme({ invisible: 'Invisible', leurre: 'Pris pour autre chose' }),
     reperage: testDeReperageSchema.optional(),
   }), { op: { label: "opération" }, forme: { label: "forme" }, reperage: { label: "Test qui le repère" } }),
-  /** Lu par `apercoit` et `vapeursPercees` (`engine/perception.ts`). VDM 04 l.434 ; VDM 08 l.259-272 ; MDG 06 l.259 ; DPG 34 l.183 */
+  /** Lu par `apercoit` et `vapeursPercees` (`engine/perception.ts`). VDM 04 l.434 ; VDM 08 l.259-272 ; MDG 06 l.261 ; DPG 34 l.183 */
   percer: nommerChamps(z.strictObject({
     op: z.literal('percer'),
     quoi: listeSansCle(z.array(enumNomme({ invisible: 'les corps invisibles', illusion: 'les illusions', fumee: 'le brouillard, la brume et la fumée', vapeurMagique: 'toute vapeur, magique comprise' })).min(1)),
@@ -1789,7 +1789,7 @@ const DECLARATIONS_D_OPS = {
   visionNocturne: nommerChamps(z.strictObject({ op: z.literal('visionNocturne'), porteeM: z.number().min(0).optional(), extensionM: z.number().min(0).optional(), facteur: z.number().int().min(2).optional() })
     .refine((o) => (o.facteur === undefined ? o.porteeM !== undefined && o.extensionM !== undefined : o.porteeM === undefined && o.extensionM === undefined), { path: ['facteur'], message: 'visionNocturne : une portée et une extension, ou un `facteur` seul.' }), { facteur: { label: 'portées multipliées par', hint: 'Sans portée à soi : multiplie la Vision nocturne déjà possédée' }, op: { label: "opération" }, porteeM: { label: "portée claire (m)" }, extensionM: { label: "extension des lumières (m)" } }),
   /** `visionLointaine` : passif, le porteur voit jusqu'à `porteeM` mètres sous une lumière ambiante pleine (`spectateurDe`).
-   *  MDG 06 l.263 ; DPG 34 l.195 */
+   *  MDG 06 l.265 ; DPG 34 l.195 */
   visionLointaine: nommerChamps(z.strictObject({ op: z.literal('visionLointaine'), porteeM: z.number().min(1) }), { op: { label: "opération" }, porteeM: { label: "portée (m)" } }),
   /** `traverserLesObstacles` : passif, à la Marche, le porteur passe les obstacles solides (`moveEnv`). DPG 34 l.255 */
   traverserLesObstacles: nommerChamps(z.strictObject({ op: z.literal('traverserLesObstacles') }), { op: { label: "opération" } }),
@@ -1849,7 +1849,7 @@ const DECLARATIONS_D_OPS = {
     id: refDEtatSchema,
     value: formulaSchema.optional(),
     valuePerSL: perSLSchema.optional(),
-    /** L'État que donne une vapeur magique au regard qui ne la perce pas. MDG 06 l.259 ; DPG 34 l.183 */
+    /** L'État que donne une vapeur magique au regard qui ne la perce pas. MDG 06 l.261 ; DPG 34 l.183 */
     vapeur: z.literal(true).optional(),
     perRound: z.boolean().optional(),
     durationRounds: formulaSchema.optional(),
@@ -2822,7 +2822,7 @@ const DECLARATIONS_D_OPS = {
     op: { label: "opération" }, durationRounds: META_D_ECHEANCE.durationRounds,
   }),
   /** `offTerrainMod` — passif POSITIONNEL : hors de son terrain d'ÉLECTION, le porteur subit un M
-   *  IMPOSÉ (`mSet`, Créature marine MDG 16 l.17 « son M tombe à 1 » ; Aquatique MSRC 15 l.139 → 0),
+   *  IMPOSÉ (`mSet`, Créature marine MDG 16 l.17 « son M tombe à 1 » ; Aquatique MSRC 15 l.150 → 0),
    *  un malus de DR à TOUS ses Tests (`testDR`) et/ou la suffocation (`suffocates`). Le terrain se
    *  désigne par `ref('terrain')` : un terrain inconnu est refusé AU PARSE. */
   offTerrainMod: nommerChamps(z.strictObject({
@@ -4022,7 +4022,8 @@ type GameOpAuteur = Exclude<GameOpDesHerosVisesAuteur, { op: NomsDesClasses['ops
 type PassifAuteur = AQuantiteFigee<Exclude<GameOpAuteur, ChargesAScission | { op: OpsRefusees<Record<never, never>> }>> | ChargePassiveDesBlessures | ModDeMouvementPassif | z.output<typeof inversionPassiveSchema>;
 type SchemaDeFeuilleAuteur = ReturnType<typeof effetDOperations<z.ZodType<GameOpAuteur>>>;
 type FeuilleAuteur = z.output<SchemaDeFeuilleAuteur>;
-type FlowAuteur = ArbreDeFlow<FeuilleAuteur, z.output<typeof flowTestSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsCommuns>;
+/** Le Flow d'auteur hors des familles de scène, au Test le plus large qu'une op y porte : celui que son auteur jette (`DU_WALKER`). LDB 43 l.289 */
+type FlowAuteur = ArbreDeFlow<FeuilleAuteur, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsCommuns>;
 type OpDiffereeAuteur = Extract<GameOpDeToutesLesCharges, { op: 'delayed' }>;
 type FeuilleDeConsommableAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<GameOpDesHerosVisesAuteur | OpDiffereeAuteur>>>>;
 type OpDeManoeuvreAuteur = GameOpAuteur | Extract<GameOpDeToutesLesCharges, { op: 'teleport' | 'oups' }> | z.output<SchemaDuPayload<'grantFreeAttack', DeclarationsDOps['grantFreeAttack'], typeof REGIMES_DE_MANOEUVRE>> | z.output<DeclarationAuRegime<'rollTable', DeclarationsDOps['rollTable'], typeof REGIMES_DE_MANOEUVRE>>;
@@ -4662,7 +4663,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Terrain sous le corps', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('terrain'), who: actorRefSchema, est: refs('terrain', { min: 1 }) }), { kind: { label: "type" }, who: { label: "acteur" }, est: { label: "terrains", texte: { regime: "technique" } } }), 'conditionDe', 'condition.terrain')),
     // LDB 43 l.115
     variante('En plein air', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('pleinAir') }), { kind: { label: "type" } }), 'conditionDe', 'condition.pleinAir')),
-    // VDM 15 l.330-334 ; VDM 12 l.147
+    // VDM 15 l.336-340 ; VDM 12 l.147
     variante('Milieu du site', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('milieu'), est: refs('milieu', { min: 1 }) }), { kind: { label: "type" }, est: { label: "milieux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.milieu')),
     // LDB 48 l.335-365 ; LDB 42 l.159-165
     variante('Regarde dans la direction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regarde'), vers: enumNomme({ caster: LIBELLES_D_ACTEUR.caster, point: 'le point visé' }) }), { kind: { label: "type" }, vers: { label: "regardé" } }), 'conditionDe', 'condition.regarde')),
@@ -5060,7 +5061,7 @@ const champsDuTestAvantLaDecision = {
   vsStatus: statutSchema.optional(),
   /** LDB 08 l.46/50. */
   avisSurLeStatut: enumNomme({ favorable: 'Favorable', hostile: 'Hostile' }).optional(),
-  /** MSRC 15 l.149-159 */
+  /** MSRC 15 l.160-170 */
   vsCapricieux: z.boolean().optional(),
 };
 

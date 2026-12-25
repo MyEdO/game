@@ -351,7 +351,7 @@ describe('Les Sorts d’Arcane des Fabriqués et des objets', () => {
 });
 
 describe('La Magie du marais de Mòna', () => {
-  it('Brume mystique : qui s’y déplace sans Perception tombe, comme sous Miasme mystifiant (VDM 15 l.325)', () => {
+  it('Brume mystique : qui s’y déplace sans Perception tombe, comme sous Miasme mystifiant (VDM 15 l.331)', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9)]);
     lancer(b, 'brume-mystique-magie-du-marais', { sur: ['e'], centre: { x: 9, y: 5 } });
     expect(hasCondition(lu(b, 'e'), 'aveugle')).toBe(true);
@@ -360,7 +360,7 @@ describe('La Magie du marais de Mòna', () => {
     evenement(b, 'e', 'onDeplacement');
     expect(hasCondition(lu(b, 'e'), 'a-terre')).toBe(true);
   });
-  it('De la boue jusqu’au bout ! ne se lance qu’au marais, qu’il étend en boue pour des années (VDM 15 l.333)', () => {
+  it('De la boue jusqu’au bout ! ne se lance qu’au marais, qu’il étend en boue pour des années (VDM 15 l.339)', () => {
     const b = ouvrir('4e', [mage(), loin()]);
     auSite(b, 'foret');
     const ailleurs = refus(b, 'de-la-boue-jusqu-au-bout');
@@ -369,13 +369,13 @@ describe('La Magie du marais de Mòna', () => {
     lancer(b, 'de-la-boue-jusqu-au-bout', { sur: [], centre: { x: 5, y: 5 }, rayon: 3 });
     expect(zonesEnJeu(b.getState())[0]).toMatchObject({ sol: { terrain: { id: 'boue' } } });
   });
-  it('Empreint de bruine : le fimir ne s’Exténue pas ; −2 DR à la poudre et à la Frénésie (VDM 15 l.345)', () => {
+  it('Empreint de bruine : le fimir ne s’Exténue pas ; −2 DR à la poudre et à la Frénésie (VDM 15 l.351)', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9), pion('f', 'ennemi', 10, { groups: ['fimir'] as never })]);
     lancer(b, 'empreint-de-bruine', { sur: ['e', 'f'], de: RATE });
     expect(['e', 'f'].map((x) => stacks(lu(b, x), 'extenue'))).toEqual([1, 0]);
     expect([...['poudre-noire', 'arc'].map((spec) => skillDRBonus(lu(b, 'e'), { id: 'projectiles', spec }, {}, cat(b))), dr(b, 'e', { characteristic: 'force-mentale', contexte: 'frenesie' }), dr(b, 'e', { characteristic: 'force-mentale' })]).toEqual([-2, 0, -2, 0]);
   });
-  it.each([[RATE, 1], [REUSSIT, 0]] as const)('Piqûres de moustiques, la Résistance au dé %i : 2 Dégâts de Projectile par Round au sang chaud seul (VDM 15 l.355)', (de, etats) => {
+  it.each([[RATE, 1], [REUSSIT, 0]] as const)('Piqûres de moustiques, la Résistance au dé %i : 2 Dégâts de Projectile par Round au sang chaud seul (VDM 15 l.361)', (de, etats) => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9), pion('froid', 'ennemi', 10, traits('a-sang-froid')), pion('golem', 'ennemi', 8, traits('fabrique')), pion('plante', 'ennemi', 9, { groups: ['vegetal'] as never, pos: { x: 9, y: 6 } })]);
     lancer(b, 'piqures-de-moustiques', { sur: ['e', 'froid', 'golem', 'plante'], centre: { x: 9, y: 5 }, dr: 3 });
     expect(['aveugle', 'extenue'].map((x) => stacks(lu(b, 'e'), x))).toEqual([0, 0]);
@@ -383,7 +383,7 @@ describe('La Magie du marais de Mòna', () => {
     expect(['e', 'froid', 'golem', 'plante'].map((x) => perdues(b, x))).toEqual([2 + 3 + 4 - 3, 0, 0, 0]);
     expect(stacks(lu(b, 'e'), 'extenue')).toBe(etats);
   });
-  it('Tourner en rond : −3 DR à l’Orientation au marais seul, sur qui ne regarde pas le lanceur (VDM 15 l.365)', () => {
+  it('Tourner en rond : −3 DR à l’Orientation au marais seul, sur qui ne regarde pas le lanceur (VDM 15 l.371)', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 8), pion('voit', 'ennemi', 9)]);
     b.setState({ facing: { e: 'E', voit: 'O' } } as never);
     expect([refus(b, 'tourner-en-rond', 'e'), refus(b, 'tourner-en-rond', 'voit')]).toEqual([undefined, 'conditionDeLancement']);

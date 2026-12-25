@@ -128,6 +128,12 @@ La bibliothèque contient principalement des ouvrages de théologie et de médec
 
 
 <span id="page-74-0" data-folio="73"></span>
+#### Le Grand Hospice
+
+- Escalier vers les cuisines (G)
+- Escalier vers le bureau (C)
+- Escalier vers les cellules
+- Débarras
 
 ## **Le sanatorium**
 
@@ -158,7 +164,6 @@ La chapelle de Shallya est petite, mais scrupuleusement entretenue. Elle comport
 Les cellules du rez-de-chaussée sont des cellules individuelles destinées à accueillir les résidents qui, pour une raison ou pour une autre, ne peuvent être placés dans les dortoirs. Il peut y avoir plusieurs raisons à cela, mais les plus courantes sont le Statut (il n'est tout simplement pas envisageable de mettre un patient d'Échelon Or au milieu de la populace) et le tempérament (certains patients deviennent mal à l'aise ou même agités lorsqu'ils sont forcés de vivre en communauté).
 
 Selon les moyens et la situation du résident, sa chambrette peut être humblement équipée, semblable alors à celle d'une prison, ou au contraire richement meublée, comme les chambres individuelles que l'on trouve dans les auberges ou les hôtels réputés.
-
 
 ### <span id="page-75-0" data-folio="74"></span>**S : Cellules sécurisées**
 

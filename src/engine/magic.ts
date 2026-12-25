@@ -1026,7 +1026,7 @@ export type MagieDuTest = MagicEnvironment & { resistance?: readonly LigneDeDR[]
  * réduite (`VDM 02 l.398`, `ritualReduction`) : c'est une autre valeur de BASE, pas un
  * modificateur — la clause vise les Domaines du LANCEUR, là où `CastingNumberSubject.domainId`
  * porte celui du SORT. Absent sans NI chiffré : une Prière, ou un Sort que refusent `refusDIncanter` et
- * `refusDeFocalisation`. LDB 40 l.13 ; VDM 02 l.567, l.620, l.718 ; VDM 15 l.402
+ * `refusDeFocalisation`. LDB 40 l.13 ; VDM 02 l.567, l.620, l.718 ; VDM 15 l.407
  */
 export function castingNumberOf(
   spell: SpellLike,

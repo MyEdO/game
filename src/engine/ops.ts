@@ -745,7 +745,7 @@ export function skillDRBonusLines(c: Combatant, skill: RefDesignee, contexte: Co
   ];
 }
 
-/** Ops `offTerrainMod` des passifs du combattant (`opsDuPorteur`), effets actifs compris. MDG 16 l.17 ; MSRC 15 l.139 ;
+/** Ops `offTerrainMod` des passifs du combattant (`opsDuPorteur`), effets actifs compris. MDG 16 l.17 ; MSRC 15 l.150 ;
  *  LDB 42 l.33. PUR. */
 function offTerrainOps(c: Combatant, cat: Catalogue): Extract<GameOp, { op: 'offTerrainMod' }>[] {
   return opsDuPorteur(c, 'offTerrainMod', cat);
@@ -768,7 +768,7 @@ export function requiredTerrains(c: Combatant, cat: Catalogue = catalogueDuProce
 }
 
 /** Mouvement IMPOSÉ hors de son terrain (op `offTerrainMod.mSet` — Créature marine : « son M tombe à 1 »,
- *  MDG 16 l.17 ; Aquatique : « ne peut pas se déplacer sur la terre ferme », MSRC 15 l.139 → 0), actif seulement
+ *  MDG 16 l.17 ; Aquatique : « ne peut pas se déplacer sur la terre ferme », MSRC 15 l.150 → 0), actif seulement
  *  quand le drapeau POSITIONNEL `c.offTerrain` est posé. Plusieurs sources → la plus contraignante (min).
  *  `null` = pas de contrainte. Lu par `effectiveMovement`. PUR. */
 export function offTerrainMoveCap(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number | null {
@@ -1810,7 +1810,7 @@ export type RaisonSansObjet =
   | { motif: 'critiqueEcartee'; cause: 'armure'; localisation: HitLocation; forme?: BodyShape }
   /** L'État `etat` qu'écarte l'armure de la `localisation` (`attenue`). ADE II 04 l.366 */
   | { motif: 'etatEcarte'; etat: string; localisation: HitLocation; forme?: BodyShape }
-  /** L'État `etat` d'une vapeur magique que perce le regard (`vapeursPercees`). MDG 06 l.259 ; DPG 34 l.183 */
+  /** L'État `etat` d'une vapeur magique que perce le regard (`vapeursPercees`). MDG 06 l.261 ; DPG 34 l.183 */
   | { motif: 'vapeurPercee'; etat: string }
   /** Le composant (`par` absent, LDB 46 l.111) ou la capacité `par` (LDB 10 l.344, l.556) absorbe l'Incantation Imparfaite. */
   | { motif: 'imparfaiteAbsorbee'; par?: EffectSource }

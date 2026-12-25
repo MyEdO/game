@@ -42,7 +42,7 @@ function cachesSansEffet(cible: Combatant, cat: Catalogue): Cache[] {
 /** Les vapeurs qu'un regard perce : le brouillard, la brume et la fumée, ou les vapeurs magiques avec elles. */
 export type VapeursPercees = 'naturelles' | 'toutes';
 
-/** Les vapeurs que perce le regard de `c` (op `percer`, sans Test), `null` pour aucune. VDM 04 l.434 ; MDG 06 l.259 ; DPG 34 l.183 */
+/** Les vapeurs que perce le regard de `c` (op `percer`, sans Test), `null` pour aucune. VDM 04 l.434 ; MDG 06 l.261 ; DPG 34 l.183 */
 export function vapeursPercees(c: Combatant, cat: Catalogue): VapeursPercees | null {
   const quoi = ops(c, 'percer', cat).flatMap((o) => (o.test ? [] : o.quoi));
   return quoi.includes('vapeurMagique') ? 'toutes' : quoi.includes('fumee') ? 'naturelles' : null;

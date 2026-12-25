@@ -334,6 +334,8 @@ L'échauguette de Migdhal Skarrenruf se dresse à l'extrémité nord du pont du 
 
 ## UNE LÉGÈRE BRISE
 
+- Les Personnages sont recrutés pour délivrer un message diplomatique du comte François d'Acron de Grunère au roi de Karak Azgaraz, afin de demander son soutien pour une initiative commerciale lucrative (ce message est en réalité pensé pour liguer le roi nain contre le duc de Parravon et mettre le groupe en danger). Par un coup du sort, une des roues de la charrette qui transporte des bouteilles de cognac bretonnien destinées à faciliter les « négociations » s'est brisée au beau milieu de la traversée du pont du ciel *Unzaled*, et le vent commence à gagner en intensité. Les Personnages doivent se débrouiller pour empêcher que la missive ne soit emportée par une bourrasque et protéger les spiritueux s'ils veulent accomplir leur mission.
+
 - Alors que les Personnages descendent le sentier venteux d'*Unzaled* à Azgaraz, un troupeau de boucs à grandes cornes dévale le flanc de la montagne. Le groupe manque de finir écrasé, les chevaux sont terrifiés et les chargements sont renversés. Enfin, le cadavre d'un chevrier nain roule le long de la pente et atterrit à leurs pieds. De petits rochers se mettent à chuter, et les Personnages entendent quelque chose approcher.
 
 #### **Auberge de la Croix d'argent**
@@ -345,7 +347,6 @@ La salle commune est tenue par Vikram et Karga Svensson, du clan de brasseurs Ge
 ## **Hall des ancêtres (***Khaz Gromthi***)**
 
 Lorsqu'ils pénètrent au niveau supérieur de Karaz Azgaraz, généralement par la porte secondaire plutôt que par la gigantesque Porte des ancêtres (*Barak Gromthi*), les nouveaux arrivants se retrouvent dans un grand atrium éclairé par plusieurs milliers de cristaux de quartz sur lesquels la *Rune de Lumière* a été gravée. Chaque cristal émet autant de lumière qu'une lanterne traditionnelle, et la salle est ainsi plongée dans une pénombre solennelle.
-
 
 #### <span id="page-67-0" data-folio="67"></span>UNE HISTOIRE À DORMIR DEBOUT
 
@@ -379,7 +380,6 @@ Les humains, les halflings et les elfes particulièrement téméraires qui pén�
 
 - Les Personnages ont signé un contrat pour partir à l'aventure et à la chasse au trésor pour un noble nain. Ils se retrouvent à présent dans un tunnel oublié sous Karak Azgaraz, guidés par quatre Tueurs. Alors que les Personnages retrouvent leurs esprits, un de leurs accompagnateurs les informe d'une légende selon laquelle un ancien dragon veillerait sur une montagne d'or et d'armes runiques antiques sous la forteresse naine. Leur mission est de confirmer les rumeurs et de récupérer des objets runiques pour la forteresse.
 - Un concours de boisson a été lancé à la brasserie. Des nains en manque de divertissement invitent les Personnages à y participer, en sachant que seuls des nains ont une chance de réussir. Des paris sont faits, et certains perdants sont d'humeur revancharde. Les Personnages qui ont sombré dans un coma éthylique pourraient être dépouillés de leurs possessions, ou pire encore. Qui sera le premier à finir sa chope ?
-
 
 ## <span id="page-68-0" data-folio="68"></span>**Niveaux intermédiaires**
 

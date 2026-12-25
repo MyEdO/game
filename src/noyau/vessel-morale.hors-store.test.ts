@@ -199,7 +199,7 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 14 
   });
 });
 
-describe('#7282 — les officiers du bord et le Moral (MDG 14 l.143, l.154, l.169, l.179)', () => {
+describe('#7282 — les officiers du bord et le Moral (MDG 14 l.143, l.154, l.169, l.178)', () => {
   const [POUR_10, POUR_30, POUR_50] = ['un-officier-pour-10', 'moins-un-officier-pour-30', 'moins-un-officier-pour-50'];
   const mousses = (count: number, ...autres: string[]) => [{ roleId: 'mousse', count }, ...autres.map((roleId) => ({ roleId, count: 1 }))];
 

@@ -65,7 +65,7 @@ describe('Mouvement entamé : la Charge se ferme, la Course non (LDB 15 l.35-41)
   });
 });
 
-describe('Rampant : aucune Action de Course (MSRC 15 l.171)', () => {
+describe('Rampant : aucune Action de Course (MSRC 15 l.182)', () => {
   it('refusDeCourse le refuse, la Charge reste à son propre verdict', () => {
     const { c, battle } = porteur(4, []);
     c.traits = [{ id: 'rampant' }];

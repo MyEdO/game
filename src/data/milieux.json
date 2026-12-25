@@ -227,7 +227,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 88,
-      "note": "MSRC 15 l.70"
+      "note": "MSRC 15 l.80"
     },
     "motif": "eau/riviere",
     "portee": 5,
@@ -244,7 +244,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 88,
-      "note": "MSRC 15 l.94"
+      "note": "MSRC 15 l.104"
     },
     "motif": "eau/lac",
     "portee": 5,
@@ -275,7 +275,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 323,
-      "note": "LDB 79 l.199"
+      "note": "LDB 79 l.201"
     },
     "couvert": "dense"
   },
@@ -286,7 +286,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 336,
-      "note": "LDB 84 l.63"
+      "note": "LDB 84 l.69"
     },
     "couvert": "dense"
   },
@@ -297,7 +297,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 320,
-      "note": "LDB 79 l.76"
+      "note": "LDB 79 l.81"
     },
     "couvert": "dense"
   },
