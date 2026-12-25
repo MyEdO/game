@@ -11,7 +11,7 @@ import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone, type portrait a
 import { auxSeparateurs, mention, separateur, type GenreDeChose } from './listes';
 import { d10, sceau, suivreLaPrise, type Reserve } from './marques';
 import { defile, tournerLaPage, type LecteurDeTable } from './pages';
-import { champ, ecrireLeCode, segments } from './saisies';
+import { champ, ecrireLeCode, installerLesListesAChoisir, segments } from './saisies';
 import { etiquette, glose, ligne, nom, rubrique } from './textes';
 import { sensDuJet } from './jet';
 
@@ -590,9 +590,10 @@ export function cliquerAuClavier(racine: HTMLElement): void {
 /** Le temps sans frappe, en ms, au bout duquel un formulaire écrit au fil se joue. */
 const PAUSE_DE_LA_FRAPPE = 300;
 
-/** Branche sur `racine` les clics, au clavier compris (`cliquerAuClavier`), et les réglages de ses éléments, chaque jeu
- *  remis à `jouer`. */
+/** Branche sur `racine` les clics, au clavier compris (`cliquerAuClavier`), les réglages de ses éléments et ses listes à choisir
+ *  (`installerLesListesAChoisir`), chaque jeu remis à `jouer`. */
 export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => void): void {
+  installerLesListesAChoisir();
   racine.addEventListener('click', (ev) => {
     if (tournerLaPage(ev.target)) return;
     const jeu = jeuDuClic(ev.target);
