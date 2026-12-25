@@ -9,7 +9,7 @@ import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import {
   essaiPour, recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingRef, objetALaTaille, prixDeFicheDeLObjet, trappingDuCatalogue, objetTenu, revelerLObjet, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, partRestante, retirerLesUnites, unitesDeLObjet, type TrappingResolver,
-  refusDOter,
+  refusDOter, itemLabel,
 } from '../engine/items';
 import { effetActif, finDEffet, removeActiveEffects } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
@@ -1300,18 +1300,17 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
 /** Refus de VENTE d'une instance, avec sa RAISON (null = vendable). LDB 59 l.54 : « Vous vérifiez
  *  d'abord la Disponibilité pour un acheteur de la même façon que vous vérifiez un stock » — sans
  *  Disponibilité au catalogue, cette vérification n'a pas d'entrée et l'objet est hors commerce
- *  (`isTradable`). Deux cas restent vendables : l'objet CUSTOM (hors catalogue, il n'a pas de ligne à
- *  consulter) et l'objet PRÉ-VALUÉ (cote de la fiche ou `item.valeurDeMarche` : pièces de créature récoltées ZI, Carte marine
+ *  (`isTradable`) ; sans prix listé (`prixListeDeLObjet`), au catalogue ou hors de lui, il se refuse aussi (#4867). Se
+ *  passe de Disponibilité l'objet PRÉ-VALUÉ (cote de la fiche ou `item.valeurDeMarche` : pièces de créature récoltées ZI, Carte marine
  *  MDG 15 l.290 « une carte qui peut être reproduite et vendue ») — elle porte sa propre valeur. Une pièce que son
  *  mécanisme retient ne se vend pas (`refusDOter`). */
 export function sellRefusal(item: ItemInstance, resolveTrapping: TrappingResolver, visite?: CotationDeLaVisite, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const retenu = refusDOter(item, cat);
   if (retenu) return retenu;
   const t = ficheDObjetPorte(item, resolveTrapping);
-  if (!t) return null;
-  if (!valeurNette(item, t, cat) && !isTradable(t.availability)) return outOfTradeReason(t.label);
-  if (!visite || !t.aliment) return null;
+  if (t && !valeurNette(item, t, cat) && !isTradable(t.availability)) return outOfTradeReason(t.label);
   const prix = prixListeDeLObjet(item, t, cat);
+  if (prix <= 0) return { motif: 'sansPrix', objet: dataLabel(itemLabel(item, cat)) };
   return refusDeLaCotationAlimentaire(t, prix, visite);
 }
 
