@@ -7,7 +7,7 @@ import { redigerLEntree } from '../../hote/journal';
 import { garanti } from '../../lib/garanti';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { scenario } from '../../scenes/test-scenarios/entre-deux-aventures';
-import { ditParLeGeste, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { capterLesEntrees, ditParLeGeste, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { lesDesA } from '../battleRng.testkit';
 import { draineEtapes } from '../cascade.testkit';
 import { humanizeRefus } from '../codex/refus';
@@ -81,11 +81,14 @@ it('le graveur apprend Découpe, la grave en deux séances, la prend en main et 
   const banc = lancer();
   expect(apprendre(banc, 'rune-de-decoupe').refus).toBeNull();
   const marteau = possession(banc, SNORRI, 'marteau-nain');
+  const entrees = capterLesEntrees(banc);
   pratiquer(banc.getState, SNORRI, GRAVER, { itemUid: marteau.uid, qualites: ['rune-de-decoupe'] });
   seance(banc, 35);
+  expect(entrees.map((e) => redigerLEntree(e)).join('\n')).toContain('Snorri (graveur de runes) installe son ouvrage : Marteau nain, Rune de découpe (10 DR à atteindre, Forgeage de runes).');
   expect(possession(banc, SNORRI, 'marteau-nain').runes.map((r) => r.libelle)).toEqual(['Rune de Tranchant']);
   seance(banc, 35);
   expect(possession(banc, SNORRI, 'marteau-nain')).toMatchObject({ dort: null, runes: [{ libelle: 'Rune de Tranchant' }, { libelle: 'Rune de découpe', defaut: null }] });
+  expect(entrees.map((e) => redigerLEntree(e)).join('\n')).toContain('Snorri (graveur de runes) dote Marteau nain de : Rune de découpe (Graver une rune).');
   sortir(banc);
 
   expect(possession(banc, DURIN, 'hache-naine').runes, 'le défaut caché se tait').toMatchObject([{ defaut: null }]);

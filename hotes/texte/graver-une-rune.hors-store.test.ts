@@ -24,7 +24,7 @@ it('l’interlude du graveur se compose et se lit au texte seul', () => {
   jouer(verbe('jetRegler', 'cascade', 'choix', 'non', 'choixDeFlux-0'), verbe('jetValider', 'cascade'), verbe('jetLancer', 'cascade'), verbe('fenetreFermer', 'cascade'));
   jouer(verbe('acheterLeTalent', 'snorri', { id: 'magie-des-runes', spec: 'rune-de-decoupe' }), choisir('activite', 'graver-une-rune'), choisir('objet', uid('Hache à barbe')));
   expect(choix()).toContain(`snorri · objet ${uid('Hache naine')} = Objet, Hache naine · fermé : Un objet ne tient pas plus de 3 runes, gravures en cours comprises.`);
-  expect(choix()).toContain('snorri · ajouterLaQualite rune-maitresse-de-bris = Viser une qualité, Rune maîtresse de Bris · fermé : Rune maîtresse : 1 au plus par objet');
+  expect(choix()).toContain('snorri · ajouterLaQualite rune-maitresse-de-bris = Choisir la rune, Rune maîtresse de Bris · fermé : Rune maîtresse : 1 au plus par objet');
   expect(choix()).toContain('snorri · pratiquer true = Entreprendre · fermé : Choisissez la rune à graver.');
 
   jouer(choisir('objet', uid('Marteau nain')), choisir('ajouterLaQualite', 'rune-de-decoupe'), choisir('pratiquer', true), choisir('pratiquer', true), verbe('jetLancer', 'activite'));

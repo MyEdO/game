@@ -967,6 +967,8 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
   const sur = { cible: 'h', camp: 'groupe' } as const;
   const ouvrage = { genre: 'ouvrage', ...sur, ouvrage: { id: 'ouvrage-du-banc' } } as const;
   const label = refLabel('trappings', { id: 'ouvrage-du-banc' });
+  const gravure = { ...ouvrage, ouvrage: { id: 'ouvrage-du-banc', rune: { id: 'rune-du-banc' } } } as const;
+  const rune = refLabel('qualities', { id: 'rune-du-banc' });
   const depot = { genre: 'depot', ...sur, montant: 1100 } as const;
   const M = formatMoney(fromBrass(1100));
   it.each<[string, EntreeDuJournal, string]>([
@@ -974,6 +976,9 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
     ['plan manqué', entreeDeFait(heros(), { ...ouvrage, etape: 'planifie', valeur: -1 }), `Cobaye ne parvient pas à achever les plans : ${label}.`],
     ['ouvrage installé', entreeDeFait(heros(), { ...ouvrage, etape: 'engage', valeur: 1, dr: 10, metier: { id: 'metier-du-banc', spec: 'forge' } }),
       `Cobaye installe son ouvrage : ${label} (10 DR à atteindre, ${refLabel('skills', { id: 'metier-du-banc', spec: 'forge' })}).`],
+    ['gravure installée', entreeDeFait(heros(), { ...gravure, etape: 'engage', valeur: 1, dr: 10, metier: { id: 'metier-du-banc', spec: 'forge' } }),
+      `Cobaye installe son ouvrage : ${label}, ${rune} (10 DR à atteindre, ${refLabel('skills', { id: 'metier-du-banc', spec: 'forge' })}).`],
+    ['gravure abandonnée', entreeDeFait(heros(), { ...gravure, etape: 'abandonne', valeur: -1 }), `Cobaye abandonne son ouvrage : ${label}, ${rune}.`],
     ['placement posé', entreeDeFait(heros(), { ...depot, depot: 'investir', indice: 4, valeur: 1 }), `Cobaye investit ${M} (Indice d'intérêts 4 — 4 % de gains, faillite sur ≤ 4).`],
     ['planque posée', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: 1 }), `Cobaye planque ${M} (retrait libre — découverte sur ≤ 10).`],
     ['planque dessinée sur une carte', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: 1, decouverte: 50 }), `Cobaye planque ${M} (retrait libre — découverte sur ≤ 50).`],

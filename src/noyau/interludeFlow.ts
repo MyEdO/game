@@ -1428,10 +1428,11 @@ function graver(get: Get, set: Set, heroId: string, def: ActivityDef, o: Ouvrage
   const { groupId: spec } = c.cibles;
   const phrase = demandeUnePhrase(def, c, cat) ? c.phrase : undefined;
   const uid = forgerUnId('it');
-  ecrireLOuvrage(h, uid, { uid, activite: def.id, fait: 0, cible: dr, rune: { id, objet, ...(spec === undefined ? {} : { spec }), ...(phrase ? { phrase } : {}) } });
+  const rune = { id, ...(spec === undefined ? {} : { spec }) };
+  ecrireLOuvrage(h, uid, { uid, activite: def.id, fait: 0, cible: dr, rune: { ...rune, objet, ...(phrase ? { phrase } : {}) } });
   set(ecrireActeur(get(), heroId, () => h));
   viserLOuvrageEngage(set, heroId, c, uid);
-  get().ecrireAuJournal(ouvrageInstalle(h, objet, dr, lu.metier, source));
+  get().ecrireAuJournal(ouvrageInstalle(h, { ...objet, rune }, dr, lu.metier, source));
 }
 
 /** Le Talent `parTalent` du héros prend son usage de la séance et lui offre l'Activité `def`. CRB 021 l.149 */
@@ -1478,9 +1479,9 @@ function verserLesComposants(get: Get, set: Set, heroId: string, composants: rea
   return { faits, pieces };
 }
 
-/** L'ouvrage de `h` sur l'objet `objet`, à `dr` DR, installé sous `source` à la Compétence `metier`. LDB 23 l.76 ; DPG 33 l.7 */
-const ouvrageInstalle = (h: Combatant, { type, id }: Partial<ObjetOuvre> & Pick<ObjetOuvre, 'id'>, dr: number, metier: RefDesignee, source: SourceDuFait): EntreeDuJournal =>
-  entreeDeFait(h, { genre: 'ouvrage', cible: h.id, camp: campOf(h), ouvrage: type ? { type, id } : { id }, etape: 'engage', valeur: 1, dr, metier }, source);
+/** L'ouvrage de `h` sur l'objet `objet`, ou la `rune` qu'il y grave, à `dr` DR, installé sous `source` à la Compétence `metier`. LDB 23 l.76 ; DPG 33 l.7 */
+const ouvrageInstalle = (h: Combatant, { type, id, rune }: Partial<ObjetOuvre> & Pick<ObjetOuvre, 'id'> & { rune?: RefDesignee }, dr: number, metier: RefDesignee, source: SourceDuFait): EntreeDuJournal =>
+  entreeDeFait(h, { genre: 'ouvrage', cible: h.id, camp: campOf(h), ouvrage: { ...(type ? { type } : {}), id, ...(rune ? { rune } : {}) }, etape: 'engage', valeur: 1, dr, metier }, source);
 
 /** L'invention `id` de `def`, son Plan réussi : `h` la porte parmi ses ouvrages, à la Difficulté imposée de sa Construction et aux
  *  `drDuPlan` que le Plan lui ajoute. CRB 048 l.165-169 */
@@ -2849,8 +2850,9 @@ function abandonnerLOuvrage(get: Get, set: Set, pid: string, uid: string): void 
   const { proprietaire: h, ouvrage } = chantierDe(get, { heroId: pid, uid });
   ecrireLOuvrage(h, uid, undefined);
   set(touchActors(get()));
+  const { rune } = ouvrage;
   get().ecrireAuJournal(entreeDeFait(h, {
-    genre: 'ouvrage', cible: h.id, camp: campOf(h), ...(ouvrage.rune ? { ouvrage: { type: ouvrage.rune.objet.type, id: ouvrage.rune.objet.id } } : ouvrage.objet ? { ouvrage: { id: ouvrage.objet.id } } : { activite: { id: ouvrage.activite } }), etape: 'abandonne', valeur: -1,
+    genre: 'ouvrage', cible: h.id, camp: campOf(h), ...(rune ? { ouvrage: { type: rune.objet.type, id: rune.objet.id, rune: { id: rune.id, ...(rune.spec === undefined ? {} : { spec: rune.spec }) } } } : ouvrage.objet ? { ouvrage: { id: ouvrage.objet.id } } : { activite: { id: ouvrage.activite } }), etape: 'abandonne', valeur: -1,
   }));
 }
 

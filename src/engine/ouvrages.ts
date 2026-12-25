@@ -7,6 +7,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { libelleDeSpecSource, qualityRefLabel, refLabel } from '../data/schemas/catalogue/libelles';
 import type { BaremeDArtisanat, OuvrageDeRune, OuvrageFixe, ValeurDOption } from '../data/schemas/grammaire/ouvrage';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { garanti } from '../lib/garanti';
@@ -77,11 +78,14 @@ export function nomDeLOption(o: OuvrageFixe, v: ValeurDOption, cat: Catalogue): 
 export const texteDesDR = ({ dr, moitie }: Pick<ValeurDOption, 'dr' | 'moitie'>): string =>
   (moitie ? t('ouvrage.dr.moitie') : dr ? t('ouvrage.dr.ecart', { dr: avecSigne(dr) }) : '');
 
-/** Le nom de l'objet `objet` d'un ouvrage : un Équipement, ou un engin de siège. DPG 33 l.29 */
-export const nomDeLObjetOuvre = ({ type, id }: Partial<ObjetOuvre> & Pick<ObjetOuvre, 'id'>, cat: Catalogue = catalogueDuProcessus()): string => refLabel(type === 'engin' ? 'siegeEngines' : 'trappings', { id }, undefined, cat);
+/** Le nom de l'objet d'un ouvrage, un Équipement ou un engin de siège, et de la `rune` qu'on y grave. DPG 33 l.7, l.29 */
+export function nomDeLObjetOuvre({ type, id, rune }: Partial<ObjetOuvre> & Pick<ObjetOuvre, 'id'> & { rune?: RefDesignee }, cat: Catalogue = catalogueDuProcessus()): string {
+  const objet = refLabel(type === 'engin' ? 'siegeEngines' : 'trappings', { id }, undefined, cat);
+  return rune ? t('ouvrage.gravure', { objet, rune: qualityRefLabel({ id: rune.id, arg: rune.spec }, cat) }) : objet;
+}
 
 /** Le nom de l'ouvrage `o` : l'objet qu'il fabrique, la rune qu'il grave et son objet, sinon l'Activité qui le mène. */
 export function nomDeLOuvrage({ activite, objet, rune }: Pick<OuvrageEnCours, 'activite' | 'objet' | 'rune'>, cat: Catalogue): string {
-  if (rune) return t('ouvrage.gravure', { objet: nomDeLObjetOuvre(rune.objet, cat), rune: qualityRefLabel({ id: rune.id, arg: rune.spec }, cat) });
+  if (rune) return nomDeLObjetOuvre({ ...rune.objet, rune }, cat);
   return (objet ? garanti(entreeDe('trappings', objet.id, cat), objet.id, 'objet de l’ouvrage') : garanti(entreeDe('activities', activite, cat), activite, 'Activité de l’ouvrage')).label;
 }
