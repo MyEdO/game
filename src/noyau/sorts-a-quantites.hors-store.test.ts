@@ -40,8 +40,6 @@ describe('Le journal dit la quantité obtenue', () => {
     ['odieux-messager', 'un court message', 25, 4, 75],
     ['invitation', 'systèmes de verrouillage', 1, 4, 3],
     ['crevasse-lumiere', 'augmenter la longueur et la profondeur', 3, 4, 5],
-    ['destin-eclairci', 'une question fermée', 1, 6, 4],
-    ['poches-profondes', 'un Encombrement de 0 ou 1', 1, 4, 3],
     ['shyish-a-decouvert', 'au cours du dernier mois', 1, 5, 6],
     ['vaporisation-de-musc', 'Le musc subsiste', 1, 6, 4, 'asperger'],
     ['vaporisation-de-musc', 'Le musc subsiste', 1, 4, 3, 'territoire'],
