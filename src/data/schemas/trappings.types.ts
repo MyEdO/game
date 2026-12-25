@@ -110,6 +110,9 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   /** LDB 62 l.278 — approximation MAISON (le RAW ne liste pas les armes à lame), éditable. Propagé
    *  Trapping → ItemInstance → Weapon (`bladed`). */
   bladed?: boolean;
+  /** Les Types des Dégâts de l'arme (`damage-types.json`), approximation MAISON éditable. Propagé Trapping → ItemInstance →
+   *  Weapon. VDM 06 l.315, l.484 */
+  typesDeDegats?: readonly string[];
   /** LDB 47 — approximation MAISON (matière du projectile, non tabulée par le RAW), éditable. Propagé
    *  Trapping → ItemInstance → Weapon (`organicProjectile`). */
   organicProjectile?: boolean;

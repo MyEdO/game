@@ -123,7 +123,7 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'skillMod': case 'deitySkillMod': return op.mod < 0;
     case 'testMod': return montantSigne({ amount: op.amount }, cat) < 0;
     case 'diseaseTestMod': return op.amount < 0;
-    case 'mitigateIncoming': return op.mode === 'degats' && op.amount < 0;
+    case 'mitigateIncoming': return op.mode === 'degats' && montantSigne({ amount: op.amount }, cat) < 0;
     case 'gainResource': return montantSigne(op, cat) < 0;
     case 'ap': return montantSigne({ amount: op.amount }, cat) < 0;
     case 'castPenalty': return (op.mod ?? 0) < 0 || op.blocked === true || op.maxZeroDR === true;

@@ -10714,10 +10714,28 @@
             "on": "target",
             "ops": [
               {
-                "op": "grantTrait",
+                "op": "mitigateIncoming",
+                "mode": "nullify",
+                "contre": {
+                  "types": [
+                    "feu"
+                  ],
+                  "provenance": "autre"
+                }
+              },
+              {
+                "op": "mitigateIncoming",
+                "mode": "sauvegarde",
                 "trait": {
-                  "id": "immunite",
-                  "arg": "feu"
+                  "id": "protection",
+                  "value": 9
+                },
+                "contre": {
+                  "types": [
+                    "feu",
+                    "magie-flamboyante"
+                  ],
+                  "magique": true
                 }
               },
               {
@@ -10725,10 +10743,6 @@
                 "etats": [
                   "en-flammes"
                 ]
-              },
-              {
-                "op": "narrative",
-                "text": "L'Égide d'Aqshy : Vous recevez le Trait de créature Protection (9+) (voir page 341) contre les attaques de feu magiques, y compris les Sorts du Domaine du Feu."
               }
             ]
           }
@@ -10765,6 +10779,122 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 135
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "mitigateIncoming",
+                    "mode": "nullify",
+                    "contre": {
+                      "types": [
+                        "feu"
+                      ],
+                      "magique": false,
+                      "provenance": "autre"
+                    }
+                  },
+                  {
+                    "op": "mitigateIncoming",
+                    "mode": "sauvegarde",
+                    "trait": {
+                      "id": "protection",
+                      "value": 9
+                    },
+                    "contre": {
+                      "types": [
+                        "feu",
+                        "magie-flamboyante"
+                      ],
+                      "magique": true
+                    }
+                  },
+                  {
+                    "op": "conditionWard",
+                    "etats": [
+                      "en-flammes"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "aqshy-s-aegis",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "7a217820f5863f5b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 248,
+          "note": "CRB 071 l.147"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "mitigateIncoming",
+                    "mode": "nullify",
+                    "contre": {
+                      "types": [
+                        "feu"
+                      ],
+                      "magique": false,
+                      "provenance": "autre"
+                    }
+                  },
+                  {
+                    "op": "mitigateIncoming",
+                    "mode": "sauvegarde",
+                    "trait": {
+                      "id": "protection",
+                      "value": 7
+                    },
+                    "contre": {
+                      "types": [
+                        "feu",
+                        "magie-flamboyante"
+                      ],
+                      "magique": true
+                    }
+                  },
+                  {
+                    "op": "conditionWard",
+                    "etats": [
+                      "en-flammes"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
         }
       }
     ]
@@ -13999,8 +14129,30 @@
                 }
               },
               {
-                "op": "narrative",
-                "text": "Écaille d'acier : Chaque frappe évitée avec succès augmente l'efficacité de Protection de 1, jusqu'à un maximum de Protection (3+)."
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onSauvegarde",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "indiceMod",
+                            "trait": {
+                              "id": "protection"
+                            },
+                            "amount": -1,
+                            "min": 3
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -37400,8 +37552,20 @@
             }
           },
           {
-            "op": "narrative",
-            "text": "Manteau miroitant : Les attaques au corps à corps et les projectiles portés contre vous perdent leur indice de Dégâts et ne vous infligent que leur DR en Blessures. Vous annulez complètement tous les autres types de dégâts (comme ceux engendrés par du feu, une chute…). Les attaques magiques ne sont pas impactées"
+            "op": "mitigateIncoming",
+            "mode": "drSeul",
+            "contre": {
+              "magique": false,
+              "provenance": "coup"
+            }
+          },
+          {
+            "op": "mitigateIncoming",
+            "mode": "nullify",
+            "contre": {
+              "magique": false,
+              "provenance": "autre"
+            }
           }
         ]
       }
@@ -40021,8 +40185,15 @@
             "unite": "dr"
           },
           {
-            "op": "narrative",
-            "text": "Chute de feuilles : Vous réduisez également de 3 les Dégâts de Chute et des armes contondantes ou écrasantes (comme les gourdins ou les marteaux)."
+            "op": "mitigateIncoming",
+            "mode": "degats",
+            "amount": 3,
+            "contre": {
+              "types": [
+                "chute",
+                "contondant"
+              ]
+            }
           }
         ]
       }
@@ -40990,8 +41161,16 @@
                     }
                   },
                   {
-                    "op": "narrative",
-                    "text": "Transformation en arbre : être blessée par des haches, du feu ou toute autre attaque qui endommagerait un arbre."
+                    "op": "mitigateIncoming",
+                    "mode": "nullify",
+                    "contre": {
+                      "saufTypes": [
+                        "hache",
+                        "feu",
+                        "magie-flamboyante",
+                        "electrique"
+                      ]
+                    }
                   }
                 ]
               }
@@ -41031,8 +41210,16 @@
                   }
                 },
                 {
-                  "op": "narrative",
-                  "text": "Transformation en arbre : être blessée par des haches, du feu ou toute autre attaque qui endommagerait un arbre."
+                  "op": "mitigateIncoming",
+                  "mode": "nullify",
+                  "contre": {
+                    "saufTypes": [
+                      "hache",
+                      "feu",
+                      "magie-flamboyante",
+                      "electrique"
+                    ]
+                  }
                 }
               ]
             }
@@ -50492,12 +50679,29 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Capuche vengeresse : Si une attaque devait vous toucher, effectuez un Test de **Calme Intermédiaire (+0)**. S'il est réussi, les Dégâts de l'attaque sont réduits par votre Bonus de Force Mentale + DR."
-              },
-              {
-                "op": "narrative",
-                "text": "Capuche vengeresse : Ainsi, si une attaque est réduite à 0 Dégât, elle est à la place redirigée. Une attaque à distance touche une cible aléatoire située à 2 mètres ou moins de vous et l'attaque est alors résolue comme si cette cible était celle initialement prévue. Une attaque de corps à corps est renvoyée vers l'assaillant, qui ne peut pas essayer de s'y opposer."
+                "op": "mitigateIncoming",
+                "mode": "degats",
+                "amount": {
+                  "sum": [
+                    {
+                      "bonusOf": "force-mentale"
+                    },
+                    {
+                      "sl": true
+                    }
+                  ]
+                },
+                "contre": {
+                  "magique": false,
+                  "provenance": "coup"
+                },
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "intermediaire"
+                },
+                "renvoi": true
               }
             ]
           }
@@ -79101,16 +79305,11 @@
                     "op": "mitigateIncoming",
                     "mode": "degats",
                     "amount": 1,
-                    "typeDeDegats": {
-                      "id": "froid"
-                    }
-                  },
-                  {
-                    "op": "mitigateIncoming",
-                    "mode": "degats",
-                    "amount": 1,
-                    "typeDeDegats": {
-                      "id": "feu"
+                    "contre": {
+                      "types": [
+                        "feu",
+                        "froid"
+                      ]
                     }
                   }
                 ]

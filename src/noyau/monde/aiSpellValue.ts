@@ -225,7 +225,7 @@ function blessuresDUneTouche(attacker: Combatant, target: Combatant, weapon: Wea
 }
 
 export function safeWounds(weapon: Weapon, target: Combatant, totalDamage: number, attaquant: Combatant | undefined, cat: Catalogue): number {
-  return finite(woundsFromHit(weapon, target, 'corps', totalDamage, 0, 1, attaquant, cat), 0);
+  return finite(woundsFromHit(weapon, target, 'corps', totalDamage, 0, 1, attaquant, cat, 0, AVG_DR), 0);
 }
 
 // Dangerosité d'un ÉTAT infligé (« Blessures espérées ») : lue en DONNÉE sur `etats.json` (`aiThreat`,

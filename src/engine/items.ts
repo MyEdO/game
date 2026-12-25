@@ -331,6 +331,7 @@ export const CLES_INTRINSEQUES_D_OBJET = {
   bouclierDEquipe: true,
   indirect: true,
   bladed: true,
+  typesDeDegats: true,
   organicProjectile: true,
   matiere: true,
   onHitEffects: true,
@@ -406,6 +407,7 @@ export interface WeaponSpec extends ProprietesIntrinsequesDArme {
   perteSansEquipe?: ConsequenceDeManiement;
   indirect?: boolean;
   bladed?: boolean;
+  typesDeDegats?: readonly string[];
   organicProjectile?: boolean;
   onHitEffects?: TriggeredEffect[];
   minRangeBand?: RangeBandId;

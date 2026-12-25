@@ -89,6 +89,7 @@ import {
   incomingDamageNullified,
   degatsReduits,
   vientDUnSort,
+  type SourceDeDegats,
 } from './mitigation';
 import { isStructure } from './structures';
 import { postesDeLaFamille } from './coque';
@@ -287,6 +288,7 @@ import {
   degatsAttenues,
   etatEcarteParLArmure,
   paContreLesTypes,
+  sourceDuCoup,
   typeAttenueA,
   typesDuSort,
   estDeFeu,
@@ -916,6 +918,7 @@ function sourceMagique(ctx: Pick<OpsCtx, 'source' | 'sourceSpellId' | 'weapon'>,
   switch (source?.kind) {
     case 'sort': return !isPrayerFamily(entreeDe('spells', source.id, cat)?.family);
     case 'domaine': case 'imparfaite': return true;
+    case 'manoeuvre': return !!entreeDe('maneuvers', source.id, cat)?.magic; // LDB 85 l.331
     case 'objet': return estMagique({ qualities: (entreeDe('trappings', source.id, cat)?.qualities ?? []).map(qualityInstance) }, cat);
     default: return false;
   }
@@ -2131,13 +2134,19 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   /** Les Blessures de cette source, ou de l'État qu'elle pose, sont-elles d'une attaque magique ? LDB 85 l.134 */
   const blesseParMagie = (): boolean =>
     !!ctx.magique || ctx.sourceSpellId != null || ctx.source?.kind === 'sort' || ctx.source?.kind === 'priere' || vientDeMagie(target, ctx, cat);
-  /** Les Blessures de cette source sont-elles nullifiées sur la cible (`incomingDamageNullified`) ? Le coût de son propre
-   *  Trait ne l'est jamais. LDB 85 l.134, l.199 ; LDB 42 l.78 */
-  const blessuresNullifiees = (): boolean => {
-    if (ctx.source?.kind === 'trait' && (!ctx.caster || ctx.caster.id === target.id)) return false;
-    if (ctx.source?.kind === 'etat') return incomingDamageNullified(target, undefined, pionsQuiBlessent(target, ctx.source.id, cat) > 0, cat);
-    return incomingDamageNullified(target, ctx.caster, blesseParMagie(), cat);
+  /** Ce qui inflige les Blessures de l'op `o`. LDB 85 l.134 ; DPG 34 l.149 */
+  const sourceDesBlessures = (o: Extract<GameOp, { op: 'wounds' }>): SourceDeDegats => {
+    const magique = blesseParMagie();
+    if (o.weaponHit && ctx.weapon) return { ...sourceDuCoup(ctx.weapon, ctx.caster, cat), magique };
+    const types = typesDeLaPerte(o, ctx, cat);
+    if (ctx.source?.kind === 'etat') return { types, magique: pionsQuiBlessent(target, ctx.source.id, cat) > 0, provenance: 'autre' };
+    const provenance = !ctx.sourceSpellId ? 'autre' : vientDUnSort(ctx.sourceSpellId, cat) ? 'sort' : 'priere';
+    return { types, magique, provenance, ...(ctx.caster ? { attaquant: ctx.caster } : {}) };
   };
+  /** Les Blessures de `source` sont-elles nullifiées sur la cible (`incomingDamageNullified`) ? Le coût de son propre
+   *  Trait ne l'est jamais. LDB 85 l.134, l.199 ; LDB 42 l.78 */
+  const blessuresNullifiees = (source: SourceDeDegats): boolean =>
+    !(ctx.source?.kind === 'trait' && (!ctx.caster || ctx.caster.id === target.id)) && incomingDamageNullified(target, source, cat);
   /** Une maladie ou un symptôme sans prise sur la cible (`etatsDeSourceMagique`). VDM 13 l.518 */
   const malSansPrise = (): boolean => traitCapability(target.traits, 'etatsDeSourceMagique', cat) && !subiDeMagie();
   // Ce qu'une application imbriquée ou un socle d'États a dit : ses lignes ET ses faits.
@@ -2186,7 +2195,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
     switch (o.op) {
       case 'wounds': {
         if (!viseLeGroupe(o, target, cat)) break;
-        if (blessuresNullifiees()) {
+        const infligeur = sourceDesBlessures(o);
+        if (blessuresNullifiees(infligeur)) {
           ctx.blessuresRecues = ctx.woundsDealt = 0;
           break;
         }
@@ -2205,7 +2215,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (o.weaponHit && ctx.weapon) {
           const lieu = ctx.location ?? 'corps';
           const ignores = ctx.jet ? paIgnoresParLaTouche(target, lieu, ctx.weapon, ctx.jet, cat) : 0;
-          const n = woundsFromHit(ctx.weapon, target, lieu, raw, (o.extraAP ?? 0) - ignores, o.min ?? 1, ctx.caster, cat);
+          const n = woundsFromHit(ctx.weapon, target, lieu, raw, (o.extraAP ?? 0) - ignores, o.min ?? 1, ctx.caster, cat, 0, ctx.issue?.sl);
           ctx.blessuresRecues = n;
           ctx.woundsDealt = perdre(target, { blessures: n, lieu, auteur, mitigation: null, source: sourceDuLot(ctx), touche: { arme: ctx.weapon, degats: raw, jet: ctx.jet ?? { roll: 0, critical: false } } }, sortie); // PB réellement perdus (drain/Vol de vie suivant)
           break;
@@ -2227,7 +2237,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const restants = o.ignoreAP === false ? Math.max(0, totalAP - bypass) : 0;
         const types = [...(o.typeDeDegats ? [o.typeDeDegats.id] : []), ...typesDuSort(ctx.sourceSpellId, undefined, cat)];
         const ap = paContreLesTypes(target, locDesPA, { bruts: totalAP, restants }, types, cat) + (o.extraAP ?? 0); // HEPG 09 l.82-85
-        const { degats, sansBlessure } = degatsReduits(target, degatsAttenues(target, locDesPA, types, raw, cat), { types, distanceOuSort: vientDUnSort(ctx.sourceSpellId, cat) }, cat, true);
+        const { degats, sansBlessure } = degatsReduits(target, degatsAttenues(target, locDesPA, types, raw, cat), infligeur, cat, true);
         // LDB 13 l.159 ; EDO 11 l.95
         const plancher = ctx.attackKind != null && isStructure(target) ? 0 : o.min ?? 0;
         // CRB 042 l.53
@@ -3639,7 +3649,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (ctx.onChute?.(target, metres)) break;
         const pertes: Applique = [];
         const suite = applyFall(target, metres, declares.some((d) => d.champ === 'degats') ? de('degats') : 0, (blessures, mitigation) => {
-          if (incomingDamageNullified(target, undefined, false, cat)) return; // LDB 85 l.134
           perdre(target, { blessures, lieu: 'corps', auteur: null, mitigation }, pertes);
         }, cat);
         emettre(target, faitDeChute(target, metres, table));
@@ -3913,6 +3922,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'conditionWard':
       case 'assiseFerme':
       case 'severiteSubie':
+      case 'mitigateIncoming':
       case 'paliersDeCharge':
       case 'issueDuTest':
       case 'deuxJets':
@@ -4408,7 +4418,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'sentinelle':
       case 'sonEtouffe':
         // PASSIFS d'arme (Atouts/Défauts) lus PAR ID par `engine/qualities/dispatch` aux moments de combat —
-        // INERTES dans le moteur d'ops (comme skillDRBonus/attackKeyword/mitigateIncoming).
+        // INERTES dans le moteur d'ops (comme skillDRBonus/attackKeyword).
         // `etatTenace` : lu par le retrait au repos (`pionsRetirables`) et le verrou d'État (`raisonVerrouEtat`).
         // `marcheSousEtat` : lu par `partSousLesEtats` ; `esquiveInterdite` : lu par `sansEsquive`.
         // `statutDouble` : lu par `modificateursDeStatut` (`engine/skills.ts`) ; `disponibilite` : par `noyau/merchantFlow.ts`.

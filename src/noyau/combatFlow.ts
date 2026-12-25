@@ -145,6 +145,7 @@ import {
   sansLesCritiquesIgnores,
   type CompteDuCoup,
   toucheAuJetPose,
+  amortirLeCoup,
   rangeBandName,
   belowMinRangeBand,
   resolveStrayRangedHit,
@@ -363,7 +364,6 @@ import {
   traitALaCapacite,
   D10_AU_MOINS,
   seuilAtteint,
-  type SeuilDeSauvegarde,
 } from '../engine/traits/dispatch';
 import {
   toucheParLIncantation,
@@ -378,6 +378,7 @@ import {
   prayerTalentMissing,
   prayerBannedOn,
   evaluateMissile,
+  sourceDesDegatsDuSort,
   spellDRModFor,
   spellSLFor,
   sousLeNi,
@@ -492,7 +493,7 @@ import { optionDesignee } from '../engine/optionsDuChoix';
 import type { ObjetVise } from '../engine/items';
 import { caseDuRegard, caseOuSeTient, yeuxDe } from './visionState';
 import { aPorteeDe } from './monde/exploreNav';
-import { slBonus, valeurSansTirage, valeurAuDR, type DrsDuCtx } from '../engine/formule';
+import { resolveFormula, slBonus, valeurSansTirage, valeurAuDR, type DrsDuCtx } from '../engine/formule';
 import {
   aUnePasseDuLanceur,
   certainFlowOps,
@@ -550,7 +551,7 @@ import {
   retirerLesInvocationsEnScene,
   survitALaRencontre,
 } from './summonFlow';
-import { incomingDamageNullified } from '../engine/mitigation';
+import { incomingDamageNullified, type AmortiParTest } from '../engine/mitigation';
 import { payerLaCharge, payerLUsage, runConsumable } from './consumableFlow';
 import { opsDeLUsage, sourceDeLUsage } from './verdictDeConsommation';
 import { deDesVents, documentDesVents } from '../data/schemas/catalogue/vents-tourbillonnants';
@@ -1375,6 +1376,8 @@ import {
   runHitModifiers,
   toucheAuJet,
   toucheSauvee,
+  pousserSauvegarde,
+  seuilsContre,
   seuilsContreLeSort,
   type AbsorptionDUnObjet,
 } from './combat/hitModifiers';
@@ -1454,6 +1457,8 @@ import type {
   ToucheDeTourbillon,
   RebondDeChaine,
   SauvegardeSuite,
+  PendingAmorti,
+  RenvoiDuCoup,
   CoupALocaliser,
   CritiqueSansTouche,
   CoupRetenu,
@@ -4693,31 +4698,6 @@ export function siegeBlastRadiusTiles(resolveTrapping: TrappingResolver, gunner:
   return Math.max(0, ...resolveQualities(eff, cat).filter((r) => r.caps?.explosion || r.caps?.areaFire).map((r) => blastRadiusTiles(r, echelleDe(scene))));
 }
 
-/**
- * POUSSE l'étape de SAUVEGARDE (#1508) — FABRIQUE UNIQUE des chemins de touche
- * (coup physique, Projectile magique et Sort non projectile, ADE II 04 l.479) : même étape, même lecture, un seul endroit à changer.
- *
- * AUCUNE gate de possession sur le TIRAGE, comme pour la table d'un Critique : l'étape est poussée pour
- * TOUT porteur (héros, PNJ, démon) et c'est le SOCLE qui décide de la fenêtre — un porteur qu'aucun siège
- * humain ne tient voit son dé résolu D'OFFICE et franchi, visible au bilan.
- *
- * GRAPPE : un seul dé ouvert à la fois (`seuils[0]`), le suivant n'étant poussé par l'applier que si
- * celui-ci a RATÉ (LDB 85 l.98 / l.278 : chaque Trait offre SA sauvegarde, aucune n'est mintée d'avance).
- */
-function pousserSauvegarde(set: SetFn, porteurId: string, seuils: SeuilDeSauvegarde[], suite: SauvegardeSuite): void {
-  pushDie(set, {
-    id: `sauvegarde-${porteurId}`,
-    kind: 'sauvegarde',
-    label: tr('step.sauvegarde'),
-    icon: 'journal/critique',
-    spec: { n: 1, sides: seuils[0].faces },
-    actorId: porteurId,
-    seuil: seuils[0],
-    wardSave: { seuils, suite },
-    ...(suite.mode === 'projectile' ? { meta: { differeLaSuite: true } } : {}),
-  }, revealPurpose('sequence', false));
-}
-
 /** POUSSE l'étape du dé que l'objet porté `absorption.objet` retranche des Blessures du coup de `suite`, tiré par son
  *  porteur. ADE II 04 l.481 */
 function pousserAbsorption(set: SetFn, porteurId: string, { objet, dice }: AbsorptionDUnObjet, suite: SauvegardeSuite): void {
@@ -4727,6 +4707,33 @@ function pousserAbsorption(set: SetFn, porteurId: string, { objet, dice }: Absor
     spec: dice, actorId: porteurId, absorption: { objet: objet.uid, suite },
     ...(suite.mode === 'projectile' ? { meta: { differeLaSuite: true } } : {}),
   }, revealPurpose('sequence', false));
+}
+
+/** POUSSE le Test de `porteur` qui amortit le coup de `suite`. VDM 11 l.288 */
+function pousserLeTestDAmorti(get: Get, set: SetFn, porteur: Combatant, op: AmortiParTest, suite: PendingAmorti['suite']): void {
+  const { difficulty, ...test } = op.test;
+  const cat = get().catalogue;
+  pushMono(set, (index) => ({
+    id: `amortiDuCoup-${porteur.id}-${index}`, kind: 'amortiDuCoup', icon: 'journal/critique', label: tr('step.amortiDuCoup'), actor: porteur,
+    ligne: { test, whenHolds: conditionsTenues(get()) }, difficulty, stake: combatStakeRef('combat-coup-amorti', undefined, cat), meta: { amortiDuCoup: { op, suite } },
+  }), cat);
+}
+
+/** Le rayon où se renvoie un tir, en mètres. VDM 11 l.288 */
+const RAYON_DU_RENVOI_M = 2;
+
+/** Les corps que peut toucher le coup que `porteur` renvoie : l'assaillant au corps à corps, ceux des 2 m au tir. VDM 11 l.288 */
+function corpsDuRenvoi(s: Jeu, porteur: Combatant, assaillant: Combatant, weapon: Weapon): Combatant[] {
+  if (weapon.type !== 'distance') return [assaillant];
+  return porteur.pos ? combatantsWithinRadius(s.scene, porteur.pos, porteeEnCases(RAYON_DU_RENVOI_M, echelleDe(s.scene)), s.battle?.combatants ?? [], (c) => c.id !== porteur.id && !c.dead) : [];
+}
+
+/** Le coup de `suite`, réduit à 0 Dégât en `amorti`, RÉ-ENTRE sans prise à son site d'origine, puis touche `cible` au même jet, par la
+ *  touche sans jet propre, qu'aucun modificateur ne renvoie ; sans `cible`, il se perd. VDM 11 l.288 */
+function renvoyerLeCoup(get: Get, set: SetFn, { suite, amorti }: Pick<RenvoiDuCoup, 'suite' | 'amorti'>, assaillant: Combatant, cible: Combatant | undefined): EntreeDuJournal[] {
+  const touche = cible && toucheDuMemeJet(get(), { mode: 'melee', weapon: suite.weapon, res: suite.res }, assaillant, cible);
+  const res: AttackResult = { ...amorti, sansPrise: 'renvoi', advantageTo: null, incidents: [...(amorti.incidents ?? []), { id: 'renvoi', ...(cible ? { sur: nomDe(cible) } : {}) }] };
+  return [...reprendreApresSauvegarde(get, set, { ...suite, res }, {}), ...(cible && touche ? encaisserLaToucheSansJet(get, set, touche, [], cible) ?? [] : [])];
 }
 
 /** RÉ-ENTRE dans le site qu'une fenêtre de la cible (sauvegarde, Destin avant les Dégâts, absorption) avait suspendu, avec sa
@@ -4740,7 +4747,7 @@ export function reprendreApresSauvegarde(get: Get, set: SetFn, suite: Sauvegarde
     if (!caster || !cible) return [entreeDeConsequencePerdue({ entite: { kind: 'sort', id: suite.sort.spell.id } }, 'cible')];
     return appliquerLeSortSurCible(get, set, caster, cible, { ...suite.sort, ...(decision.sauvegarde ? { sauvegarde: decision.sauvegarde } : {}), ...(decision.destin ? { destin: decision.destin } : {}) });
   }
-  if (suite.mode === 'manoeuvre') return appliquerLaManoeuvreSurCible(get, set, { ...suite.touche, ...(decision.destin ? { destin: decision.destin } : {}) });
+  if (suite.mode === 'manoeuvre') return appliquerLaManoeuvreSurCible(get, set, { ...suite.touche, ...(decision.sauvegarde ? { sauvegarde: decision.sauvegarde } : {}), ...(decision.destin ? { destin: decision.destin } : {}) });
   if (suite.mode === 'projectile') {
     const appliquee = appliquerToucheDeProjectile(get, set, { ...suite.touche, ...decision });
     // La reprise JOUE ce que l'appelant avait DÉCLARÉ : le rebond relit les PB FRAIS de la cible — un
@@ -5183,20 +5190,20 @@ function journaliserLeCoup(get: Get, set: SetFn, battle: BattleState | null, lig
   }
 }
 
-/** La touche du marin d'un Critique de coque à l'Équipage, calculée contre LUI depuis le coup qui porte le
- *  Critique : MDG 13 l.584 ; LDB 85 l.360-361 ; LDB 14 l.183 ; #1595 c.6228605059 (b). */
-function naissanceDuCoupDuMarin(s: JeuAvecCatalogue, coup: CoupDeTouche, attaquant: Combatant, marin: Combatant): ToucheSansJet {
+/** La touche du coup `coup`, au même jet, calculée contre `cible` : le marin d'un Critique de coque à l'Équipage, le corps où un
+ *  coup est renvoyé. MDG 13 l.584 ; VDM 11 l.288 ; LDB 85 l.360-361 ; LDB 14 l.183 ; #1595 c.6228605059 (b). */
+function toucheDuMemeJet(s: JeuAvecCatalogue, coup: CoupDeTouche, attaquant: Combatant, cible: Combatant): ToucheSansJet {
   const cat = catalogueDu(s);
-  const qui = { attackerId: attaquant.id, targetId: marin.id };
+  const qui = { attackerId: attaquant.id, targetId: cible.id };
   if (coup.mode === 'melee') {
     const { res, weapon } = coup;
-    const jet = garanti(res.attackerDetail ?? res.jetDePiece, attaquant.id, "jet d'attaque du coup qui porte le Critique d'Équipage (MDG 13 l.584)");
-    const resDuMarin = toucheAuJetPose(attaquant, marin, weapon, jet, res.netSL, { deFace: vientDeFace(s, attaquant, marin), catalogue: cat }, !!res.retenu, res.dmgProxy);
-    return { ...qui, mode: 'melee', weapon, res: resDuMarin };
+    const jet = garanti(res.attackerDetail ?? res.jetDePiece, attaquant.id, "jet d'attaque du coup reporté");
+    const portee = toucheAuJetPose(attaquant, cible, weapon, jet, res.netSL, { deFace: vientDeFace(s, attaquant, cible), catalogue: cat }, !!res.retenu, res.dmgProxy);
+    return { ...qui, mode: 'melee', weapon, res: portee };
   }
   const { touche } = coup;
-  const mres = evaluateMissile(attaquant, marin, touche.spell, touche.mres, undefined, touche.overcastDamageSteps, cat);
-  return { ...qui, mode: 'projectile', touche: { ...touche, targetId: marin.id, mres, ...nouvelleLocalisationDuProjectile(touche, marin, cat), critiques: undefined } };
+  const mres = evaluateMissile(attaquant, cible, touche.spell, touche.mres, undefined, touche.overcastDamageSteps, cat);
+  return { ...qui, mode: 'projectile', touche: { ...touche, targetId: cible.id, mres, ...nouvelleLocalisationDuProjectile(touche, cible, cat), critiques: undefined } };
 }
 
 /** LA TOUCHE SANS JET PROPRE ENCAISSÉE par `cible` (`ToucheSansJet`), par le pipeline des Critiques du coup : compte, plan,
@@ -5273,7 +5280,7 @@ export function porterUneTouche(
 export function frapperLeMarin(get: Get, set: SetFn, ctx: DeviationCtx, marin: Combatant): EntreeDuJournal[] {
   const coup = garanti(ctx.coup, marin.id, "coup qui porte le Critique d'Équipage");
   const attaquant = garanti(inBattleId(get().battle, ctx.attackerId), ctx.attackerId, "auteur du coup qui porte le Critique d'Équipage");
-  return encaisserLaToucheSansJet(get, set, naissanceDuCoupDuMarin(get(), coup, attaquant, marin), [], marin) ?? [];
+  return encaisserLaToucheSansJet(get, set, toucheDuMemeJet(get(), coup, attaquant, marin), [], marin) ?? [];
 }
 
 /**
@@ -5387,7 +5394,7 @@ function appliquerLaTouche(
   clearActorAim(get, set, attacker.id);
   // Sauvegardes SYNCHRONES « après la touche » en registre ordonné (noyau/combat/hitModifiers) :
   // 5 réveil d'un dormeur → 8 Bouclier anti-flèches → 10 sauvegarde « 1d10 ≥ Indice », UNIQUE (traits
-  // propres ET Trait octroyé par un Dôme, RNG) → 20 Destin avant les Dégâts → 30 absorption d'un objet → 35 premier coup amorti → 40 Martyr → 50 mode de touche → 60 Blessures rendues.
+  // propres ET Trait octroyé par un Dôme, RNG) → 15 Test d'amorti → 20 Destin avant les Dégâts → 30 absorption d'un objet → 35 premier coup amorti → 40 Martyr → 50 mode de touche → 60 Blessures rendues.
   // Chaque modifier RE-TESTE l'état courant de `res` et le TRANSFORME — ordre encodé par `order`.
   // Un modifier ne suspend RIEN lui-même : il DÉCLARE (`ouvrirSauvegarde`, `ouvrirLeDestin`), c'est ICI que la
   // fenêtre s'ouvre et la résolution se suspend, AUCUNE mutation de la cible avant (ni Empoignade, ni mort-auto, ni
@@ -5404,6 +5411,7 @@ function appliquerLaTouche(
     attaque: weapon.type === 'melee' ? 'melee' : 'distance',
     ouvrirSauvegarde: (seuils, courant) => { pousserSauvegarde(set, target.id, seuils, laSuite(courant)); },
     ouvrirAbsorption: (absorption, courant) => { pousserAbsorption(set, target.id, absorption, laSuite(courant)); },
+    ouvrirLeTestDAmorti: (op, courant) => { pousserLeTestDAmorti(get, set, target, op, laSuite(courant)); },
     ouvrirLeDestin: (courant) => {
       ouvrirLaFenetreDuDestin(get, set, { heroId: target.id, source: 'avantLesDegats', suite: laSuite(courant), cause: { genre: 'coup', assaillantId: attacker.id } });
     },
@@ -10664,7 +10672,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     ...(mres.damage != null ? { damage: mres.damage } : {}),
     ...(mres.woundsLost != null ? { woundsLost: mres.woundsLost } : {}),
     ...(mres.incidents ? { incidents: mres.incidents } : {}),
-    ...(incomingDamageNullified(cible, caster, true, get().catalogue) ? { sansPrise: 'ethere' as const } : {}),
+    ...(incomingDamageNullified(cible, sourceDesDegatsDuSort(caster, ch.spell, get().catalogue), get().catalogue) ? { sansPrise: 'ethere' as const } : {}),
     ...(mres.degatsTransferes ? { degatsTransferes: true } : {}),
     ...(ch.critLocation ? { critLocation: ch.critLocation } : {}),
   };
@@ -10835,7 +10843,9 @@ function riderDesAttributs(get: Get, set: SetFn, caster: Combatant, spell: Spell
 function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant, cible: Combatant, s: SortSurLaCible): EntreeDuJournal[] {
   const spell = s.spell;
   if (s.sauvegarde?.sauve) return [entreeDeSansObjet(nomDe(cible), { motif: 'sortDejoue', sort: spell.id })];
-  const seuils = s.sauvegarde || cible.dead ? [] : seuilsContreLeSort(cible, spell, get().catalogue);
+  const cat = get().catalogue;
+  const seuils = s.sauvegarde || cible.dead ? []
+    : [...seuilsContreLeSort(cible, spell, cat), ...(spellIsOffensive(spell, cat) ? seuilsContre(cible, sourceDesDegatsDuSort(caster, spell, cat), cat) : [])];
   if (seuils.length) {
     pousserSauvegarde(set, cible.id, seuils, { mode: 'sort', sort: s });
     return [];
@@ -16145,7 +16155,7 @@ const appliquerLeDeDeLaCasse: CascadeApplier = (get, set, step, porteur) => {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  'mouvementDeFuite', 'sauvegarde', 'absorption', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', 'dureeDuSort', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat',
+  'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', 'dureeDuSort', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
   'nombreDeLaVolee', 'cibleDeLaVolee', 'recuperationDeMunition',
   'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'imparfaiteAIgnorer', 'maladresseAAnnuler', 'dissipationAImposer', 'reductionDImparfaite', 'saisieEnLAir', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'guidageDeLImpact', 'pointDImpact', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
@@ -16451,7 +16461,9 @@ export const TABLES = {
         pousserSauvegarde(set, porteur.id, reste, ws.suite);
         return;
       }
-      return rendreLaTouche(step, () => ({ applique: reprendreApresSauvegarde(get, set, ws.suite, { sauvegarde: { sauve } }) }));
+      const suites: EntreeDuJournal[] = [];
+      if (sauve) emitCombatEvent('onSauvegarde', { get, set, battle: get().battle, self: porteur, audience: [porteur], sink: (e) => suites.push(e) }); // LDB 48 l.434
+      return rendreLaTouche(step, () => ({ applique: [...suites, ...reprendreApresSauvegarde(get, set, ws.suite, { sauvegarde: { sauve } })] }));
     },
     /** L'objet qui absorbe se décharge, et la suite du coup RÉ-ENTRE à son site d'origine avec les Blessures retranchées.
      *  ADE II 04 l.481 */
@@ -16464,6 +16476,34 @@ export const TABLES = {
       const pouvoir = pouvoirDeLObjet(objet, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue);
       const suites = pouvoir ? payerLUsage(get, set, porteur, objet).suites : [];
       return rendreLaTouche(step, () => ({ applique: [...suites, ...reprendreApresSauvegarde(get, set, a.suite, { absorption: total })] }));
+    },
+    /** Le Test tombé amortit le coup, qui RÉ-ENTRE à son site d'origine ; réduit à 0 Dégât par lui, il est renvoyé
+     *  (`renvoyerLeCoup`), sur un corps que tire un dé quand plusieurs s'offrent. VDM 11 l.288 */
+    amortiDuCoup: (get, set, step, porteur) => {
+      const a = step.meta?.amortiDuCoup;
+      if (!a || !estJete(step.result)) return;
+      const { op, suite } = a;
+      const assaillant = porteurParId(get(), suite.attackerId);
+      if (!porteur || !assaillant) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      const cat = get().catalogue;
+      const { success, sl } = step.result;
+      const retires = success ? resolveFormula(op.amount, porteur, undefined, undefined, undefined, undefined, undefined, { issue: { success, sl } }, cat) : 0;
+      const amorti = amortirLeCoup(suite.res, retires, suite.weapon, assaillant, porteur, cat);
+      if (!op.renvoi || amorti.damage) return { applique: reprendreApresSauvegarde(get, set, { ...suite, res: amorti }, {}) };
+      const corps = corpsDuRenvoi(get(), porteur, assaillant, suite.weapon);
+      if (corps.length < 2) return { applique: renvoyerLeCoup(get, set, { suite, amorti }, assaillant, corps[0]) };
+      pushDie(set, {
+        id: `cibleDuRenvoi-${porteur.id}`, kind: 'cibleDuRenvoi', icon: 'journal/critique', label: tr('step.cibleDuRenvoi'), spec: { n: 1, sides: corps.length }, actorId: porteur.id,
+        meta: { renvoiDuCoup: { suite, amorti, corps: corps.map((c) => c.id) } },
+      }, revealPurpose('sequence', false));
+      return { applique: [] };
+    },
+    cibleDuRenvoi: (get, set, step) => {
+      const r = step.meta?.renvoiDuCoup;
+      if (!r || !step.de?.result) return;
+      const assaillant = porteurParId(get(), r.suite.attackerId);
+      if (!assaillant) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      return { applique: renvoyerLeCoup(get, set, r, assaillant, porteurParId(get(), r.corps[step.de.result.total - 1])) };
     },
     casseDArme: appliquerLeDeDeLaCasse,
     toucheDeMaladresse: appliquerLeDeDeLaCasse,

@@ -2368,7 +2368,9 @@
       {
         "op": "mitigateIncoming",
         "mode": "nullify",
-        "unlessKeyword": "magic"
+        "contre": {
+          "magique": false
+        }
       }
     ],
     "valeur": {
@@ -2405,7 +2407,9 @@
           {
             "op": "mitigateIncoming",
             "mode": "nullify",
-            "unlessKeyword": "magic"
+            "contre": {
+              "magique": false
+            }
           },
           {
             "op": "attackKeyword",
@@ -8601,7 +8605,9 @@
       {
         "op": "mitigateIncoming",
         "mode": "nullify",
-        "unlessKeyword": "magic"
+        "contre": {
+          "magique": false
+        }
       }
     ]
   },

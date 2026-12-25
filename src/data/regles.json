@@ -6165,6 +6165,9 @@
             "value": 1
           }
         ]
+      },
+      "typeDeDegats": {
+        "id": "chute"
       }
     },
     "variants": [
@@ -6279,6 +6282,9 @@
                 ]
               }
             }
+          },
+          "typeDeDegats": {
+            "id": "chute"
           }
         }
       }

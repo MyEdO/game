@@ -304,6 +304,8 @@ const doc = document(
     shield: z.literal(true).optional(),
     /** LDB 62 l.278 */
     bladed: z.boolean().optional(),
+    /** VDM 06 l.315, l.484 */
+    typesDeDegats: refs('damageType', { min: 1 }).optional(),
     /** LDB 47 */
     organicProjectile: z.boolean().optional(),
     /** LDB 48 l.134 ; LRCC 23 l.245 ; AA 08 l.120, l.128, l.153, l.228, l.234, l.268, l.351 */
@@ -435,6 +437,11 @@ const doc = document(
     bladed: {
       label: 'Porte une lame (maison)',
       hint: 'Approximation maison : l’arme a une lame (condition de la Qualité Piège-lame)',
+    },
+    typesDeDegats: {
+      label: 'Types de ses Dégâts (maison)',
+      hint: 'Approximation maison : l’arme écrase, ou c’est une hache',
+      texte: { regime: 'technique' },
     },
     organicProjectile: {
       label: 'Projectile organique (maison)',

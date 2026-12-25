@@ -23,6 +23,7 @@ import {
   incomingDamageNullified,
   degatsReduits,
   vientDUnSort,
+  type SourceDeDegats,
 } from './mitigation';
 import { d100, type RNG } from './dice';
 import { maxBy } from './pick';
@@ -1803,6 +1804,10 @@ export function castOvercastBudget(spell: { family?: string }, res: CastResult, 
 export function castAfterCrit(res: CastResult, critChoice: CritChoice | undefined): boolean {
   return !res.dispelled && (res.cast || fullPowerChosen(res, critChoice));
 }
+/** La source de Dégâts qu'est le Sort ou la Prière `spell` lancé par `caster`. LDB 46 l.101 ; LDB 85 l.134 ; DPG 34 l.149 */
+export const sourceDesDegatsDuSort = (caster: Combatant, spell: SortNomme, cat: Catalogue): SourceDeDegats => ({
+  types: typesDuSort(spell.id, auDomaineDuLancement(caster, spell, cat).domainId?.id, cat), magique: true, provenance: vientDUnSort(spell.id, cat) ? 'sort' : 'priere', attaquant: caster,
+});
 /** Re-dérive les Dégâts d'un Projectile magique depuis un résultat d'incantation déjà obtenu. */
 export function evaluateMissile(
   caster: Combatant,
@@ -1833,14 +1838,15 @@ export function evaluateMissile(
   const dom = domainMissileMods(target, auDomaineDuLancement(caster, spell, cat), loc, totalAP, cat); // LRCC 23 l.105 ; LDB 47 l.309
   // Certains Projectiles ignorent le Bonus d'Endurance et/ou les PA (p.238 + sorts).
   const tb = spellDmg?.ignoreBE ? 0 : bonus(effectiveChar(target, 'endurance', cat));
-  const types = typesDuSort(spell.id, subi.domainId?.id, cat);
+  const source = sourceDesDegatsDuSort(caster, spell, cat);
+  const { types } = source;
   const paDuSort = bypassedAP(target, loc, spellDmg?.bypass, totalAP, cat);
   // Les mêmes PA ne s'ajoutent qu'une fois, du Domaine ou du Sort. LRCC 23 l.257
   const paAjoutes = Math.max(dom.bonusDamage, spell.bonusFromBypass ? paDuSort : 0);
   const damage = degatsDuProjectile(caster, spellDmg?.damage ?? 0, sl, overcastDamageSteps, overcastSourceOf(spell), cat) + paAjoutes;
   const ap = paContreLesTypes(target, loc, { bruts: totalAP, restants: Math.max(0, totalAP - Math.max(dom.apIgnored, paDuSort)) }, types, cat); // HEPG 09 l.82-85
-  const { degats, sansBlessure } = degatsReduits(target, degatsAttenues(target, loc, types, damage, cat), { types, distanceOuSort: vientDUnSort(spell.id, cat) }, cat);
-  const woundsLost = sansBlessure || incomingDamageNullified(target, caster, true, cat) ? 0 : blessuresInfligeesPar(caster, target, Math.max(plancher, degats - (tb + ap)), cat, spell.id);
+  const { degats, sansBlessure } = degatsReduits(target, degatsAttenues(target, loc, types, damage, cat), source, cat);
+  const woundsLost = sansBlessure || incomingDamageNullified(target, source, cat) ? 0 : blessuresInfligeesPar(caster, target, Math.max(plancher, degats - (tb + ap)), cat, spell.id);
   const defeated = target.wounds.current - woundsLost <= 0;
   const touche: ToucheDuCoup = {
     id: 'touche', attaquant: nomDe(caster), cible: nomDe(target), forme: target.bodyShape,

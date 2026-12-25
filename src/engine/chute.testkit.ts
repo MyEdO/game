@@ -4,10 +4,10 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 const terre = { op: 'condition', id: { id: 'a-terre' }, value: 1 } as const;
 export const CHUTE_DE_TEST = {
   id: 'chute', type: 'regles', label: 'Chute', desc: 'Chute de fixture.', source: { book: 'livre-de-base', page: 166 },
-  degatsDeChute: { parMetre: 3, de: { n: 1, sides: 10 }, auDelaDuBE: { ops: [terre] } },
+  degatsDeChute: { parMetre: 3, typeDeDegats: { id: 'chute' }, de: { n: 1, sides: 10 }, auDelaDuBE: { ops: [terre] } },
   variants: [{
     when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 169 },
-    degatsDeChute: { parMetre: 3, auDelaDuBE: { test: {
+    degatsDeChute: { parMetre: 3, typeDeDegats: { id: 'chute' }, auDelaDuBE: { test: {
       kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' },
       reussite: { kind: 'sequence', etapes: [] },
       echec: { kind: 'sequence', etapes: [

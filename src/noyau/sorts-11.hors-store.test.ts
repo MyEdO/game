@@ -149,7 +149,7 @@ describe('Hauts Elfes (HEPG 36-37)', () => {
     lancer(b, 'zone-de-confort');
     const { scene, battle } = b.getState();
     const passifsProjetes = aurasDuCombat(scene, battle!.combatants, [], [], cat(b)).get('mage');
-    const degats = (id: string) => degatsReduits({ ...lu(b, 'mage'), passifsProjetes }, 10, { types: [id], distanceOuSort: false }, cat(b)).degats;
+    const degats = (id: string) => degatsReduits({ ...lu(b, 'mage'), passifsProjetes }, 10, { types: [id], magique: false, provenance: 'melee' }, cat(b)).degats;
     expect(['feu', 'froid', 'poison'].map(degats)).toEqual([9, 9, 10]);
     finDuRound(b);
     const tous = b.getState().battle!.combatants;

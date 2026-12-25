@@ -224,7 +224,7 @@ describe('les serviteurs divins', () => {
     lancer(b, id);
     const envoye = b.getState().battle!.combatants.find((c) => c.summon?.spellId === id)!;
     expect([envoye.creatureId, yeuxDe(b.getState(), lu(b, 'mage'), cat(b)).map((c) => c.id)]).toEqual([creature, [envoye.id]]);
-    expect(incomingDamageNullified(envoye, lu(b, 'e'), false, cat(b))).toBe(true);
+    expect(incomingDamageNullified(envoye, { types: [], magique: false, provenance: 'melee', attaquant: lu(b, 'e') }, cat(b))).toBe(true);
     for (let i = 0; i < 5; i++) finDuRound(b);
     expect(yeuxDe(b.getState(), lu(b, 'mage'), cat(b)).map((c) => c.id)).toEqual(['mage']);
   });
