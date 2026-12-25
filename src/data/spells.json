@@ -54219,11 +54219,14 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "caster",
+              "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Si vous réussissez, vous découvrez une chose appréciée par votre cible."
+                  "op": "reveler",
+                  "quoi": "personne",
+                  "champs": [
+                    "motivation"
+                  ]
                 }
               ]
             }
@@ -54235,7 +54238,8 @@
       "book": "pouvoir-derriere-le-trone-compagnon",
       "page": 36,
       "note": "PDTC 27 l.25"
-    }
+    },
+    "maison": "Valeur maison : la chose appréciée se lit dans la Motivation de la cible (PDTC 27 l.35), #6255."
   },
   {
     "id": "embrouiller",
@@ -54351,12 +54355,67 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Vous pouvez ignorer tous vos États *Exténué*, tant que vous pratiquez une activité que vous appréciez vraiment."
+                "op": "ignoreStatePenalties",
+                "etats": [
+                  "extenue"
+                ]
               },
               {
-                "op": "narrative",
-                "text": "Cependant, dès que vous arrêtez, ces États reviennent en force et vous infligent 1 point de Blessure qui ignore votre Bonus d'Endurance et votre armure."
+                "op": "gesteOffert",
+                "cout": "gratuit",
+                "sansEcheance": true,
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "leverLEffetDurable",
+                        "sort": {
+                          "id": "endurer-l-exces"
+                        }
+                      },
+                      {
+                        "op": "wounds",
+                        "amount": 1,
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onCombatStart",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "endurer-l-exces"
+                            }
+                          },
+                          {
+                            "op": "wounds",
+                            "amount": 1,
+                            "ignoreTB": true,
+                            "ignoreAP": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "sansEcheance": true
               }
             ]
           }
@@ -54367,7 +54426,8 @@
       "book": "pouvoir-derriere-le-trone-compagnon",
       "page": 36,
       "note": "PDTC 27 l.47"
-    }
+    },
+    "maison": "Valeur maison : l’activité que le lanceur apprécie s’arrête quand il le dit, ou quand un combat commence (PDTC 27 l.51), #6255."
   },
   {
     "id": "regard-lubrique",
@@ -54389,8 +54449,10 @@
       "n": 1
     },
     "duration": {
-      "kind": "special",
-      "text": "Spéciale"
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
     },
     "descRef": {
       "book": "pouvoir-derriere-le-trone-compagnon",
@@ -54416,12 +54478,42 @@
             "on": "caster",
             "ops": [
               {
+                "op": "grantTalent",
+                "talent": {
+                  "id": "tir-mortel"
+                }
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onAttackResolved",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "regard-lubrique"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
                 "op": "narrative",
                 "text": "Vous pouvez désigner une localisation avant de frapper, sans subir le malus de -20 habituel."
               },
               {
                 "op": "narrative",
-                "text": "Ce sort cesse de faire effet quand vous avez attaqué votre cible, ou quand vous la perdez des yeux."
+                "text": "ou quand vous la perdez des yeux."
               }
             ]
           }
@@ -54432,7 +54524,8 @@
       "book": "pouvoir-derriere-le-trone-compagnon",
       "page": 36,
       "note": "PDTC 27 l.53"
-    }
+    },
+    "maison": "Valeur maison : sans attaque, le regard se tient Bonus de Force Mentale Rounds au plus, comme les sorts voisins de Slaanesh (PDTC 27 l.61), #6255."
   },
   {
     "id": "toilette",
@@ -54474,10 +54567,6 @@
             "type": "ops",
             "on": "target",
             "ops": [
-              {
-                "op": "narrative",
-                "text": "Votre corps, vos cheveux et vos vêtements sont instantanément propres et présentables."
-              },
               {
                 "op": "leverLEffetDurable",
                 "effet": "souille"
@@ -54542,8 +54631,26 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Cette version plus puissante de *Consentement* affecte plusieurs cibles, mais à part ça, les deux sorts sont en tout point semblables."
+                "op": "charMod",
+                "characteristic": "initiative",
+                "mod": -100,
+                "min": 10
+              },
+              {
+                "op": "tourImpose",
+                "geste": "errer"
+              },
+              {
+                "op": "testDAgir",
+                "tests": [
+                  {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "intermediaire"
+                  }
+                ],
+                "echec": "action"
               }
             ]
           }
@@ -54554,7 +54661,68 @@
       "book": "pouvoir-derriere-le-trone-compagnon",
       "page": 36,
       "note": "PDTC 27 l.73"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "pouvoir-derriere-le-trone-compagnon",
+          "page": 36,
+          "note": "PDTC 27 l.73"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onRoundStart",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "test",
+                          "test": {
+                            "skill": {
+                              "id": "resistance"
+                            },
+                            "difficulty": "intermediaire",
+                            "menace": "magie"
+                          },
+                          "reussite": {
+                            "kind": "sequence",
+                            "etapes": []
+                          },
+                          "echec": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "loseTurn"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "caresse-de-succube",
@@ -54613,18 +54781,87 @@
             "etapes": []
           },
           "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
+            "kind": "si",
+            "condition": {
+              "kind": "parCeSort",
+              "etat": {
+                "id": "extenue"
+              }
+            },
+            "alors": {
+              "kind": "sequence",
+              "etapes": [
                 {
-                  "op": "condition",
-                  "id": {
-                    "id": "extenue"
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "aveugle"
+                        }
+                      },
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "assourdi"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": [
+                        "aveugle",
+                        "assourdi"
+                      ]
+                    },
+                    "op": ">=",
+                    "value": {
+                      "who": "target",
+                      "characteristic": "initiative",
+                      "bonus": true
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "inconscient"
+                          }
+                        }
+                      ]
+                    }
                   }
                 }
               ]
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    }
+                  }
+                ]
+              }
             }
           }
         },
@@ -54635,20 +54872,176 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Pendant toute la durée du sort, la cible doit faire un Test de **Calme Accessible (+20)** une fois par heure pour ne pas être submergée de plaisir."
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onHorloge",
+                    "tousLes": {
+                      "minutes": 60
+                    },
+                    "on": "soi",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "calme"
+                        },
+                        "difficulty": "accessible",
+                        "menace": "magie"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "parCeSort",
+                          "etat": {
+                            "id": "extenue"
+                          }
+                        },
+                        "alors": {
+                          "kind": "sequence",
+                          "etapes": [
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "aveugle"
+                                    }
+                                  },
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "assourdi"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kind": "si",
+                              "condition": {
+                                "kind": "compare",
+                                "subject": {
+                                  "who": "target",
+                                  "condition": [
+                                    "aveugle",
+                                    "assourdi"
+                                  ]
+                                },
+                                "op": ">=",
+                                "value": {
+                                  "who": "target",
+                                  "characteristic": "initiative",
+                                  "bonus": true
+                                }
+                              },
+                              "alors": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "condition",
+                                      "id": {
+                                        "id": "inconscient"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "sinon": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "extenue"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
               },
               {
-                "op": "narrative",
-                "text": "Après cela, chaque nouveau Test échoué lui confère 1 État *Aveuglé* et 1 État *Assourdi* (cumulatifs, tant que le sort fait effet) : ses sens s'engourdissent et deviennent insensibles au monde matériel, intoxiqués par la stimulation aethyrique."
-              },
-              {
-                "op": "narrative",
-                "text": "Quand la somme de tous ses États *Aveuglé* et *Assourdi* devient supérieure ou égale à son bonus d'Initiative, elle prend l'État *Inconscient*."
-              },
-              {
-                "op": "narrative",
-                "text": "Quand le sort cesse de faire effet, ces États disparaissent, la cible reste simplement *Exténué*."
+                "op": "atExpiry",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "parCeSort",
+                        "etat": {
+                          "id": "extenue"
+                        }
+                      },
+                      {
+                        "kind": "not",
+                        "of": {
+                          "kind": "parCeSort",
+                          "etat": {
+                            "id": "inconscient"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "sort": {
+                            "id": "caresse-de-succube"
+                          }
+                        },
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "extenue"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "sort": {
+                            "id": "caresse-de-succube"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             ]
           }
@@ -54775,11 +55168,8 @@
                   "id": "demonette-de-slaanesh"
                 },
                 "count": 1,
-                "camp": "adverse"
-              },
-              {
-                "op": "narrative",
-                "text": "Vous ne la contrôlez pas, mais vous pouvez la persuader de faire ce que vous lui demandez (cependant, gardez en tête qu'elle peut refuser)."
+                "camp": "lanceur",
+                "conduite": "soi"
               }
             ]
           }
@@ -54848,11 +55238,8 @@
                 "count": {
                   "bonusOf": "force-mentale"
                 },
-                "camp": "adverse"
-              },
-              {
-                "op": "narrative",
-                "text": "Vous ne les contrôlez pas, mais vous pouvez les persuader de faire ce que vous leur demandez."
+                "camp": "lanceur",
+                "conduite": "soi"
               }
             ]
           }
@@ -54928,8 +55315,10 @@
                   "all": true
                 },
                 {
-                  "op": "narrative",
-                  "text": "et ne peut pas en gagner d'autres tant que le sort fait effet"
+                  "op": "conditionWard",
+                  "etats": [
+                    "brise"
+                  ]
                 }
               ]
             }
@@ -60933,8 +61322,11 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "You can clearly hear a conversation or other noise from anywhere within range — behind a wall, in a distant room, or elsewhere."
+                "op": "reveler",
+                "quoi": "personne",
+                "champs": [
+                  "intention"
+                ]
               }
             ]
           }
@@ -60945,7 +61337,8 @@
       "book": "deft-steps-light-fingers",
       "page": 18,
       "note": "DSLF 018 l.5"
-    }
+    },
+    "maison": "Valeur maison : la conversation entendue dit l’intention de la cible (DSLF 018 l.13), #6255."
   },
   {
     "id": "longue-allonge",
@@ -61089,8 +61482,12 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Zone d'Effet"
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "agilite"
+      },
+      "maison": "Le livre ne chiffre pas la Zone d’Effet : Bonus d’Agilité mètres, comme la portée (DSLF 018 l.37), #6255."
     },
     "duration": {
       "kind": "rounds",
@@ -61119,11 +61516,22 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Anyone within the area of effect hears nothing but normal background noise undisturbed by footsteps, dogs barking, or any other abrupt sound."
+                "op": "zone",
+                "shape": "disc",
+                "passive": [
+                  {
+                    "op": "sonEtouffe",
+                    "sens": "entree"
+                  },
+                  {
+                    "op": "senseLoss",
+                    "sense": "ouie",
+                    "entier": true
+                  }
+                ]
               }
             ]
           }
@@ -61151,8 +61559,14 @@
       "kind": "self"
     },
     "duration": {
-      "kind": "special",
-      "text": "(DR) heures (minimum 1)"
+      "kind": "clock",
+      "value": {
+        "minimum": 1,
+        "of": {
+          "sl": true
+        }
+      },
+      "unit": "hours"
     },
     "descRef": {
       "book": "deft-steps-light-fingers",
@@ -61178,8 +61592,11 @@
             "on": "target",
             "ops": [
               {
+                "op": "horsDuMonde"
+              },
+              {
                 "op": "narrative",
-                "text": "Ranald answers by concealing any valuables on your person."
+                "text": "For every hour that an object remains hidden in this way there is a 1% chance that he takes a liking to a valuable and keeps it for himself."
               }
             ]
           }
@@ -61190,6 +61607,9 @@
       "book": "deft-steps-light-fingers",
       "page": 18,
       "note": "DSLF 018 l.43"
+    },
+    "cibleObjet": {
+      "dans": "possessions"
     }
   },
   {
@@ -61237,8 +61657,15 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "You gain a one-off bonus of +8 SL to a Charm Test while you are trying to talk your way out of being caught red-handed."
+                "op": "testMod",
+                "amount": 8,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "charme"
+                  }
+                ],
+                "usage": "auChoix"
               }
             ]
           }
@@ -61302,11 +61729,10 @@
             "on": "target",
             "ops": [
               {
-                "op": "grantReverseToken"
-              },
-              {
-                "op": "narrative",
-                "text": "If this boon isn't used within Fellowship Bonus Rounds, it is lost."
+                "op": "grantReverseToken",
+                "durationRounds": {
+                  "bonusOf": "sociabilite"
+                }
               }
             ]
           }
@@ -61317,6 +61743,11 @@
       "book": "deft-steps-light-fingers",
       "page": 19,
       "note": "DSLF 019 l.5"
+    },
+    "conditionDeLancement": {
+      "kind": "relation",
+      "who": "target",
+      "is": "allie"
     }
   },
   {
@@ -61364,6 +61795,12 @@
             "type": "ops",
             "on": "target",
             "ops": [
+              {
+                "op": "testMod",
+                "amount": -20,
+                "characteristic": "sociabilite",
+                "usage": "prochain"
+              },
               {
                 "op": "narrative",
                 "text": "They immediately feel a sense of anxiety about taking the risk and back down, choosing not to try what they had planned."
@@ -61414,17 +61851,529 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "This miracle improves your chance of passing a specific Test by +1 SL, but you can increase the advantage by an additional SL if you roll 1d10 and score 6 or less."
+          "kind": "choix",
+          "invite": "Combien de fois forcer la main du hasard ?",
+          "options": [
+            {
+              "id": "tirages-0",
+              "label": "Garder +1 DR",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "testMod",
+                      "amount": 1,
+                      "unite": "dr",
+                      "usage": "auChoix"
+                    }
+                  ]
+                }
               }
-            ]
-          }
+            },
+            {
+              "id": "tirages-1",
+              "label": "Un tirage, pour +2 DR",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "rollTable",
+                      "die": {
+                        "n": 1,
+                        "sides": 10
+                      },
+                      "entries": [
+                        {
+                          "min": 1,
+                          "max": 6,
+                          "ops": [
+                            {
+                              "op": "testMod",
+                              "amount": 2,
+                              "unite": "dr",
+                              "usage": "auChoix"
+                            }
+                          ]
+                        },
+                        {
+                          "min": 7,
+                          "max": 10,
+                          "ops": [
+                            {
+                              "op": "testMod",
+                              "amount": -1,
+                              "unite": "dr",
+                              "usage": "prochain"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "tirages-2",
+              "label": "2 tirages, pour +3 DR",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "rollTable",
+                      "die": {
+                        "n": 1,
+                        "sides": 10
+                      },
+                      "entries": [
+                        {
+                          "min": 1,
+                          "max": 6,
+                          "ops": [
+                            {
+                              "op": "rollTable",
+                              "die": {
+                                "n": 1,
+                                "sides": 10
+                              },
+                              "entries": [
+                                {
+                                  "min": 1,
+                                  "max": 6,
+                                  "ops": [
+                                    {
+                                      "op": "testMod",
+                                      "amount": 3,
+                                      "unite": "dr",
+                                      "usage": "auChoix"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "min": 7,
+                                  "max": 10,
+                                  "ops": [
+                                    {
+                                      "op": "testMod",
+                                      "amount": -1,
+                                      "unite": "dr",
+                                      "usage": "prochain"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "min": 7,
+                          "max": 10,
+                          "ops": [
+                            {
+                              "op": "testMod",
+                              "amount": -1,
+                              "unite": "dr",
+                              "usage": "prochain"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "tirages-3",
+              "label": "3 tirages, pour +4 DR",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "rollTable",
+                      "die": {
+                        "n": 1,
+                        "sides": 10
+                      },
+                      "entries": [
+                        {
+                          "min": 1,
+                          "max": 6,
+                          "ops": [
+                            {
+                              "op": "rollTable",
+                              "die": {
+                                "n": 1,
+                                "sides": 10
+                              },
+                              "entries": [
+                                {
+                                  "min": 1,
+                                  "max": 6,
+                                  "ops": [
+                                    {
+                                      "op": "rollTable",
+                                      "die": {
+                                        "n": 1,
+                                        "sides": 10
+                                      },
+                                      "entries": [
+                                        {
+                                          "min": 1,
+                                          "max": 6,
+                                          "ops": [
+                                            {
+                                              "op": "testMod",
+                                              "amount": 4,
+                                              "unite": "dr",
+                                              "usage": "auChoix"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "min": 7,
+                                          "max": 10,
+                                          "ops": [
+                                            {
+                                              "op": "testMod",
+                                              "amount": -1,
+                                              "unite": "dr",
+                                              "usage": "prochain"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "min": 7,
+                                  "max": 10,
+                                  "ops": [
+                                    {
+                                      "op": "testMod",
+                                      "amount": -1,
+                                      "unite": "dr",
+                                      "usage": "prochain"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "min": 7,
+                          "max": 10,
+                          "ops": [
+                            {
+                              "op": "testMod",
+                              "amount": -1,
+                              "unite": "dr",
+                              "usage": "prochain"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "tirages-4",
+              "label": "4 tirages, pour +5 DR",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "rollTable",
+                      "die": {
+                        "n": 1,
+                        "sides": 10
+                      },
+                      "entries": [
+                        {
+                          "min": 1,
+                          "max": 6,
+                          "ops": [
+                            {
+                              "op": "rollTable",
+                              "die": {
+                                "n": 1,
+                                "sides": 10
+                              },
+                              "entries": [
+                                {
+                                  "min": 1,
+                                  "max": 6,
+                                  "ops": [
+                                    {
+                                      "op": "rollTable",
+                                      "die": {
+                                        "n": 1,
+                                        "sides": 10
+                                      },
+                                      "entries": [
+                                        {
+                                          "min": 1,
+                                          "max": 6,
+                                          "ops": [
+                                            {
+                                              "op": "rollTable",
+                                              "die": {
+                                                "n": 1,
+                                                "sides": 10
+                                              },
+                                              "entries": [
+                                                {
+                                                  "min": 1,
+                                                  "max": 6,
+                                                  "ops": [
+                                                    {
+                                                      "op": "testMod",
+                                                      "amount": 5,
+                                                      "unite": "dr",
+                                                      "usage": "auChoix"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "min": 7,
+                                                  "max": 10,
+                                                  "ops": [
+                                                    {
+                                                      "op": "testMod",
+                                                      "amount": -1,
+                                                      "unite": "dr",
+                                                      "usage": "prochain"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "min": 7,
+                                          "max": 10,
+                                          "ops": [
+                                            {
+                                              "op": "testMod",
+                                              "amount": -1,
+                                              "unite": "dr",
+                                              "usage": "prochain"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "min": 7,
+                                  "max": 10,
+                                  "ops": [
+                                    {
+                                      "op": "testMod",
+                                      "amount": -1,
+                                      "unite": "dr",
+                                      "usage": "prochain"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "min": 7,
+                          "max": 10,
+                          "ops": [
+                            {
+                              "op": "testMod",
+                              "amount": -1,
+                              "unite": "dr",
+                              "usage": "prochain"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "tirages-5",
+              "label": "5 tirages, pour +6 DR",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "rollTable",
+                      "die": {
+                        "n": 1,
+                        "sides": 10
+                      },
+                      "entries": [
+                        {
+                          "min": 1,
+                          "max": 6,
+                          "ops": [
+                            {
+                              "op": "rollTable",
+                              "die": {
+                                "n": 1,
+                                "sides": 10
+                              },
+                              "entries": [
+                                {
+                                  "min": 1,
+                                  "max": 6,
+                                  "ops": [
+                                    {
+                                      "op": "rollTable",
+                                      "die": {
+                                        "n": 1,
+                                        "sides": 10
+                                      },
+                                      "entries": [
+                                        {
+                                          "min": 1,
+                                          "max": 6,
+                                          "ops": [
+                                            {
+                                              "op": "rollTable",
+                                              "die": {
+                                                "n": 1,
+                                                "sides": 10
+                                              },
+                                              "entries": [
+                                                {
+                                                  "min": 1,
+                                                  "max": 6,
+                                                  "ops": [
+                                                    {
+                                                      "op": "rollTable",
+                                                      "die": {
+                                                        "n": 1,
+                                                        "sides": 10
+                                                      },
+                                                      "entries": [
+                                                        {
+                                                          "min": 1,
+                                                          "max": 6,
+                                                          "ops": [
+                                                            {
+                                                              "op": "testMod",
+                                                              "amount": 6,
+                                                              "unite": "dr",
+                                                              "usage": "auChoix"
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "min": 7,
+                                                          "max": 10,
+                                                          "ops": [
+                                                            {
+                                                              "op": "testMod",
+                                                              "amount": -1,
+                                                              "unite": "dr",
+                                                              "usage": "prochain"
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "min": 7,
+                                                  "max": 10,
+                                                  "ops": [
+                                                    {
+                                                      "op": "testMod",
+                                                      "amount": -1,
+                                                      "unite": "dr",
+                                                      "usage": "prochain"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "min": 7,
+                                          "max": 10,
+                                          "ops": [
+                                            {
+                                              "op": "testMod",
+                                              "amount": -1,
+                                              "unite": "dr",
+                                              "usage": "prochain"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "min": 7,
+                                  "max": 10,
+                                  "ops": [
+                                    {
+                                      "op": "testMod",
+                                      "amount": -1,
+                                      "unite": "dr",
+                                      "usage": "prochain"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "min": 7,
+                          "max": 10,
+                          "ops": [
+                            {
+                              "op": "testMod",
+                              "amount": -1,
+                              "unite": "dr",
+                              "usage": "prochain"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -61432,7 +62381,8 @@
       "book": "deft-steps-light-fingers",
       "page": 19,
       "note": "DSLF 019 l.21"
-    }
+    },
+    "maison": "Valeur maison : le nombre de tirages se choisit d’avance, cinq au plus (DSLF 019 l.25), #6255."
   },
   {
     "id": "empathie-parfaite",
@@ -61484,8 +62434,12 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "You perfectly understand someone to whom you are speaking — regardless of language, you know their meaning, their intentions and what's on their mind."
+                "op": "reveler",
+                "quoi": "personne",
+                "champs": [
+                  "intention",
+                  "motivation"
+                ]
               }
             ]
           }
@@ -61496,7 +62450,8 @@
       "book": "deft-steps-light-fingers",
       "page": 19,
       "note": "DSLF 019 l.27"
-    }
+    },
+    "maison": "Valeur maison : « what’s on their mind » se lit dans sa Motivation (DSLF 019 l.35), #6255."
   },
   {
     "id": "le-maitre-du-jeu",
@@ -61548,10 +62503,6 @@
                   "id": "pari"
                 },
                 "bonus": 4
-              },
-              {
-                "op": "narrative",
-                "text": "When observing any game, sport, or similar leisure pursuit, you are instantly aware of the rules and best strategies to win. If the game involves mental skill (rather than pure chance, physical prowess), all Tests you take to compete in the game are taken at +4 SL."
               }
             ]
           }
@@ -61610,8 +62561,10 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Take any Test as normal: if you succeed, the result is automatically an Astounding Success. If you lose, it's an Impressive Failure."
+                "op": "issueDuTest",
+                "reussite": "stupefiant",
+                "echec": "impressionnant",
+                "usage": "auChoix"
               }
             ]
           }
@@ -61754,8 +62707,8 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "You can determine what it does the following round, providing it doesn't directly harm itself — indirectly is another matter."
+                    "op": "allegeance",
+                    "conduite": "lanceur"
                   }
                 ]
               }
@@ -61811,8 +62764,27 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "If you pass, roll a d10 and add the SLs from the **Pray Test**. This total is the number of +SLs to add to your **Charm Test**."
+                "op": "testMod",
+                "amount": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "sl": true
+                    }
+                  ]
+                },
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "charme"
+                  }
+                ],
+                "usage": "prochain"
               }
             ]
           }
@@ -61869,11 +62841,932 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "This miracle allows you to temporarily change two Characteristics to be the same as an opponent for the purpose of an Opposed Test with that opponent."
+                "op": "rollTable",
+                "die": {
+                  "n": 1,
+                  "sides": 10
+                },
+                "entries": [
+                  {
+                    "min": 1,
+                    "max": 1,
+                    "ops": [
+                      {
+                        "op": "copierCaracteristique",
+                        "caracteristiques": [
+                          "capacite-de-combat",
+                          "intelligence"
+                        ],
+                        "contre": "cibleDuSort"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 2,
+                    "max": 2,
+                    "ops": [
+                      {
+                        "op": "copierCaracteristique",
+                        "caracteristiques": [
+                          "capacite-de-combat",
+                          "sociabilite"
+                        ],
+                        "contre": "cibleDuSort"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 3,
+                    "max": 3,
+                    "ops": [
+                      {
+                        "op": "copierCaracteristique",
+                        "caracteristiques": [
+                          "capacite-de-combat",
+                          "initiative"
+                        ],
+                        "contre": "cibleDuSort"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 4,
+                    "max": 4,
+                    "ops": [
+                      {
+                        "op": "copierCaracteristique",
+                        "caracteristiques": [
+                          "intelligence",
+                          "sociabilite"
+                        ],
+                        "contre": "cibleDuSort"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 5,
+                    "max": 5,
+                    "ops": [
+                      {
+                        "op": "copierCaracteristique",
+                        "caracteristiques": [
+                          "intelligence",
+                          "initiative"
+                        ],
+                        "contre": "cibleDuSort"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 6,
+                    "max": 6,
+                    "ops": [
+                      {
+                        "op": "copierCaracteristique",
+                        "caracteristiques": [
+                          "sociabilite",
+                          "initiative"
+                        ],
+                        "contre": "cibleDuSort"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 7,
+                    "max": 7,
+                    "ops": [
+                      {
+                        "op": "copierCaracteristique",
+                        "caracteristiques": [
+                          "capacite-de-combat"
+                        ],
+                        "contre": "cibleDuSort"
+                      },
+                      {
+                        "op": "gesteOffert",
+                        "cout": "gratuit",
+                        "minutes": 60,
+                        "durationRounds": {
+                          "bonusOf": "sociabilite"
+                        },
+                        "viseUnAdversaire": true,
+                        "flow": {
+                          "kind": "choix",
+                          "invite": "Quelle Caractéristique imiter ?",
+                          "options": [
+                            {
+                              "id": "capacite-de-tir",
+                              "label": "Capacité de Tir",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "capacite-de-tir"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "force",
+                              "label": "Force",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "force"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "endurance",
+                              "label": "Endurance",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "endurance"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "initiative",
+                              "label": "Initiative",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "initiative"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "agilite",
+                              "label": "Agilité",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "agilite"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "dexterite",
+                              "label": "Dextérité",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "dexterite"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "intelligence",
+                              "label": "Intelligence",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "intelligence"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "force-mentale",
+                              "label": "Force Mentale",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "force-mentale"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "sociabilite",
+                              "label": "Sociabilité",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "sociabilite"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "min": 8,
+                    "max": 8,
+                    "ops": [
+                      {
+                        "op": "copierCaracteristique",
+                        "caracteristiques": [
+                          "intelligence"
+                        ],
+                        "contre": "cibleDuSort"
+                      },
+                      {
+                        "op": "gesteOffert",
+                        "cout": "gratuit",
+                        "minutes": 60,
+                        "durationRounds": {
+                          "bonusOf": "sociabilite"
+                        },
+                        "viseUnAdversaire": true,
+                        "flow": {
+                          "kind": "choix",
+                          "invite": "Quelle Caractéristique imiter ?",
+                          "options": [
+                            {
+                              "id": "capacite-de-combat",
+                              "label": "Capacité de Combat",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "capacite-de-combat"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "capacite-de-tir",
+                              "label": "Capacité de Tir",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "capacite-de-tir"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "force",
+                              "label": "Force",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "force"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "endurance",
+                              "label": "Endurance",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "endurance"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "initiative",
+                              "label": "Initiative",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "initiative"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "agilite",
+                              "label": "Agilité",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "agilite"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "dexterite",
+                              "label": "Dextérité",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "dexterite"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "force-mentale",
+                              "label": "Force Mentale",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "force-mentale"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "sociabilite",
+                              "label": "Sociabilité",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "sociabilite"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "min": 9,
+                    "max": 9,
+                    "ops": [
+                      {
+                        "op": "copierCaracteristique",
+                        "caracteristiques": [
+                          "sociabilite"
+                        ],
+                        "contre": "cibleDuSort"
+                      },
+                      {
+                        "op": "gesteOffert",
+                        "cout": "gratuit",
+                        "minutes": 60,
+                        "durationRounds": {
+                          "bonusOf": "sociabilite"
+                        },
+                        "viseUnAdversaire": true,
+                        "flow": {
+                          "kind": "choix",
+                          "invite": "Quelle Caractéristique imiter ?",
+                          "options": [
+                            {
+                              "id": "capacite-de-combat",
+                              "label": "Capacité de Combat",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "capacite-de-combat"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "capacite-de-tir",
+                              "label": "Capacité de Tir",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "capacite-de-tir"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "force",
+                              "label": "Force",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "force"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "endurance",
+                              "label": "Endurance",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "endurance"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "initiative",
+                              "label": "Initiative",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "initiative"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "agilite",
+                              "label": "Agilité",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "agilite"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "dexterite",
+                              "label": "Dextérité",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "dexterite"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "intelligence",
+                              "label": "Intelligence",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "intelligence"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "force-mentale",
+                              "label": "Force Mentale",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "force-mentale"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "min": 10,
+                    "max": 10,
+                    "ops": [
+                      {
+                        "op": "copierCaracteristique",
+                        "caracteristiques": [
+                          "initiative"
+                        ],
+                        "contre": "cibleDuSort"
+                      },
+                      {
+                        "op": "gesteOffert",
+                        "cout": "gratuit",
+                        "minutes": 60,
+                        "durationRounds": {
+                          "bonusOf": "sociabilite"
+                        },
+                        "viseUnAdversaire": true,
+                        "flow": {
+                          "kind": "choix",
+                          "invite": "Quelle Caractéristique imiter ?",
+                          "options": [
+                            {
+                              "id": "capacite-de-combat",
+                              "label": "Capacité de Combat",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "capacite-de-combat"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "capacite-de-tir",
+                              "label": "Capacité de Tir",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "capacite-de-tir"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "force",
+                              "label": "Force",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "force"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "endurance",
+                              "label": "Endurance",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "endurance"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "agilite",
+                              "label": "Agilité",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "agilite"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "dexterite",
+                              "label": "Dextérité",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "dexterite"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "intelligence",
+                              "label": "Intelligence",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "intelligence"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "force-mentale",
+                              "label": "Force Mentale",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "force-mentale"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "sociabilite",
+                              "label": "Sociabilité",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "copierCaracteristique",
+                                      "caracteristiques": [
+                                        "sociabilite"
+                                      ],
+                                      "contre": "cibleDuSort"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -61884,7 +63777,13 @@
       "book": "deft-steps-light-fingers",
       "page": 24,
       "note": "DSLF 022 l.29"
-    }
+    },
+    "conditionDeLancement": {
+      "kind": "relation",
+      "who": "target",
+      "is": "adversaire"
+    },
+    "maison": "Les deux tirages, doublons relancés, tiennent en un dé : dix paires également probables. Le 9–0 se choisit ensuite, par un geste gratuit (DSLF 022 l.39-46), #6255."
   },
   {
     "id": "visage-oublie",
@@ -61992,8 +63891,7 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Whilst this miracle is in effect, any Wounds inflicted by the strongest participant during a single attack may be added to the Wounds inflicted the next time the weaker participant causes Damage to the strongest participant."
+                "op": "reportDesBlessures"
               }
             ]
           }
@@ -62004,6 +63902,14 @@
       "book": "deft-steps-light-fingers",
       "page": 25,
       "note": "DSLF 024 l.5"
+    },
+    "conditionDeLancement": {
+      "kind": "not",
+      "of": {
+        "kind": "relation",
+        "who": "target",
+        "is": "soi"
+      }
     }
   },
   {
@@ -62024,16 +63930,8 @@
       "n": 1
     },
     "duration": {
-      "kind": "clock",
-      "unit": "days",
-      "value": {
-        "sum": [
-          1,
-          {
-            "sl": true
-          }
-        ]
-      }
+      "kind": "special",
+      "text": "1 jour par niveau de Standing Or, +1 par DR"
     },
     "descRef": {
       "book": "deft-steps-light-fingers",
@@ -62053,27 +63951,81 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "testMod",
-                "amount": -10
-              },
-              {
-                "op": "chanceInterdite"
-              },
-              {
-                "op": "narrative",
-                "text": "This miracle requires a Gold Tier target."
-              },
-              {
-                "op": "narrative",
-                "text": "If the target habitually follows Ranald's strictures the curse has no effect."
-              }
-            ]
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "talent",
+                  "ref": {
+                    "id": "beni",
+                    "spec": "ranald"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "talent",
+                  "ref": {
+                    "id": "invocation",
+                    "spec": "ranald"
+                  }
+                }
+              ]
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": -10,
+                  "durationDays": {
+                    "surLaCible": {
+                      "sum": [
+                        {
+                          "standing": true
+                        },
+                        {
+                          "sl": true
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "op": "chanceInterdite"
+                },
+                {
+                  "op": "delayed",
+                  "afterDays": {
+                    "sum": [
+                      {
+                        "standing": true
+                      },
+                      {
+                        "sl": true
+                      }
+                    ]
+                  },
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "sort": {
+                        "id": "lutte-des-classes"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           }
         }
       ]
@@ -62082,7 +64034,17 @@
       "book": "deft-steps-light-fingers",
       "page": 25,
       "note": "DSLF 024 l.13"
-    }
+    },
+    "conditionDeLancement": {
+      "kind": "compare",
+      "subject": {
+        "who": "target",
+        "field": "echelonDeStatut"
+      },
+      "op": "==",
+      "value": 2
+    },
+    "maison": "Valeur maison : suit habituellement les préceptes de Ranald qui est béni ou invocateur de Ranald (DSLF 024 l.19), #6255."
   },
   {
     "id": "libere-ton-esprit",
@@ -62224,9 +64186,23 @@
         "charOf": "sociabilite"
       },
       "affects": {
-        "kind": "relation",
-        "who": "target",
-        "is": "allie"
+        "kind": "all",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "field": "echelonDeStatut"
+            },
+            "op": "<",
+            "value": 1
+          }
+        ]
       }
     },
     "duration": {
@@ -62274,7 +64250,7 @@
               },
               {
                 "op": "narrative",
-                "text": "increasing by an additional +SL for every 10 people in the crowd. This Miracle does not affect characters of Silver or Gold Status."
+                "text": "increasing by an additional +SL for every 10 people in the crowd."
               }
             ]
           }
@@ -62304,8 +64280,11 @@
       "n": 1
     },
     "duration": {
-      "kind": "special",
-      "text": "(Bonus de Sociabilité) mois"
+      "kind": "clock",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "months"
     },
     "descRef": {
       "book": "deft-steps-light-fingers",
@@ -62331,12 +64310,63 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Whilst suffering such dreams, the target must take a **Challenging (+0) Cool Test** each morning. If they fail they suffer from a *Fatigued* Condition."
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onHorloge",
+                    "tousLes": {
+                      "jours": 1
+                    },
+                    "on": "soi",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "calme"
+                        },
+                        "difficulty": "intermediaire"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               },
               {
-                "op": "narrative",
-                "text": "If they treat their victims with kindness or otherwise make amends, the dreams end."
+                "op": "gesteOffert",
+                "minutes": 1440,
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "leverLEffetDurable",
+                        "sort": {
+                          "id": "sous-ma-protection"
+                        }
+                      }
+                    ]
+                  }
+                }
               }
             ]
           }
@@ -62347,7 +64377,8 @@
       "book": "deft-steps-light-fingers",
       "page": 25,
       "note": "DSLF 024 l.45"
-    }
+    },
+    "maison": "Valeur maison : l’amende honorable est un geste de la cible, qui lui prend son Action (DSLF 024 l.55), #6255."
   },
   {
     "id": "coeur-d-aurochs",
@@ -62437,6 +64468,33 @@
       "span": "radius",
       "meters": {
         "bonusOf": "sociabilite"
+      },
+      "structures": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "sum": [
+                  {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  {
+                    "sl": true
+                  }
+                ]
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        }
       }
     },
     "duration": {
@@ -62489,19 +64547,6 @@
               ]
             }
           }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Artificial structures (i.e. built rather than natural) within the area of effect sustain d10 +SL damage."
-              }
-            ]
-          }
         }
       ]
     },
@@ -62523,8 +64568,9 @@
       "kind": "touch"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "count",
+      "n": 6,
+      "maximum": true
     },
     "duration": {
       "kind": "special",
@@ -62554,8 +64600,34 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Anyone eating the food can go four days without an Endurance Test for starvation."
+                "op": "nourrir"
+              },
+              {
+                "op": "delayed",
+                "afterDays": 1,
+                "ops": [
+                  {
+                    "op": "nourrir"
+                  }
+                ]
+              },
+              {
+                "op": "delayed",
+                "afterDays": 2,
+                "ops": [
+                  {
+                    "op": "nourrir"
+                  }
+                ]
+              },
+              {
+                "op": "delayed",
+                "afterDays": 3,
+                "ops": [
+                  {
+                    "op": "nourrir"
+                  }
+                ]
               }
             ]
           }
@@ -62584,8 +64656,74 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Zone d'Effet"
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "sociabilite"
+      },
+      "affects": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "animaux"
+            }
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "characteristic": "intelligence"
+            },
+            "op": "<=",
+            "value": 25
+          },
+          {
+            "kind": "not",
+            "of": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "chaos"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "homme-bete"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "skaven"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "mutation"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "maison": "Le livre ne chiffre pas la Zone d’Effet : Bonus de Sociabilité mètres (DSLF 079 l.31), #6255."
     },
     "duration": {
       "kind": "rounds",
@@ -62617,8 +64755,36 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "All natural animals (with Int 25 or lower) within the area of effect become calm. They will not attack any targets, including prey or one another."
+                "op": "restriction",
+                "gating": {
+                  "interdit": [
+                    "all"
+                  ]
+                }
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onAttacked",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "paix-de-taal"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -62739,15 +64905,29 @@
             "on": "target",
             "ops": [
               {
-                "op": "skillDRBonus",
-                "skill": {
-                  "id": "natation"
+                "op": "tantQue",
+                "si": {
+                  "kind": "not",
+                  "of": {
+                    "kind": "milieu",
+                    "est": [
+                      "mer"
+                    ]
+                  }
                 },
-                "bonus": 4
+                "passive": [
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "natation"
+                    },
+                    "bonus": 4
+                  }
+                ]
               },
               {
                 "op": "narrative",
-                "text": "your speed is your Movement rate when moving through water, rather than half. Note — this miracle has no effect in salt water."
+                "text": "your speed is your Movement rate when moving through water, rather than half."
               }
             ]
           }
@@ -62772,8 +64952,12 @@
       "kind": "self"
     },
     "target": {
-      "kind": "special",
-      "text": "Zone d'Effet"
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "sociabilite"
+      },
+      "maison": "Le livre ne chiffre pas la Zone d’Effet : Bonus de Sociabilité mètres (DSLF 079 l.57), #6255."
     },
     "duration": {
       "kind": "rounds",
@@ -62802,49 +64986,71 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "charDRBonus",
-                "characteristic": "capacite-de-combat",
-                "bonus": -2
-              },
-              {
-                "op": "charDRBonus",
-                "characteristic": "agilite",
-                "bonus": -2
+                "op": "zone",
+                "shape": "disc",
+                "qui": {
+                  "kind": "not",
+                  "of": {
+                    "kind": "relation",
+                    "who": "target",
+                    "is": "soi"
+                  }
+                },
+                "passive": [
+                  {
+                    "op": "charDRBonus",
+                    "characteristic": "capacite-de-combat",
+                    "bonus": -2
+                  },
+                  {
+                    "op": "charDRBonus",
+                    "characteristic": "agilite",
+                    "bonus": -2
+                  },
+                  {
+                    "op": "restriction",
+                    "gating": {
+                      "interdit": [
+                        "distance"
+                      ]
+                    }
+                  }
+                ],
+                "perRound": {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "endurance",
+                    "difficulty": "complexe"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "a-terre"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
               },
               {
                 "op": "narrative",
-                "text": "No ranged attacks can be used within the area of effect, and only gunpowder or artillery weapons can attack targets within the area of effect."
+                "text": "only gunpowder or artillery weapons can attack targets within the area of effect."
               }
             ]
-          }
-        },
-        {
-          "kind": "test",
-          "test": {
-            "characteristic": "endurance",
-            "difficulty": "complexe"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "a-terre"
-                  }
-                }
-              ]
-            }
           }
         }
       ]

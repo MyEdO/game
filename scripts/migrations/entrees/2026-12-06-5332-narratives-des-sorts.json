@@ -18695,11 +18695,14 @@
               "kind": "effet",
               "effet": {
                 "type": "ops",
-                "on": "caster",
+                "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Si vous réussissez, vous découvrez une chose appréciée par votre cible."
+                    "op": "reveler",
+                    "quoi": "personne",
+                    "champs": [
+                      "motivation"
+                    ]
                   }
                 ]
               }
@@ -18737,8 +18740,10 @@
                     "all": true
                   },
                   {
-                    "op": "narrative",
-                    "text": "et ne peut pas en gagner d'autres tant que le sort fait effet"
+                    "op": "conditionWard",
+                    "etats": [
+                      "brise"
+                    ]
                   }
                 ]
               }
@@ -19509,8 +19514,15 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "You gain a one-off bonus of +8 SL to a Charm Test while you are trying to talk your way out of being caught red-handed."
+                  "op": "testMod",
+                  "amount": 8,
+                  "unite": "dr",
+                  "skills": [
+                    {
+                      "id": "charme"
+                    }
+                  ],
+                  "usage": "auChoix"
                 }
               ]
             }
@@ -19560,8 +19572,8 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "narrative",
-                      "text": "You can determine what it does the following round, providing it doesn't directly harm itself — indirectly is another matter."
+                      "op": "allegeance",
+                      "conduite": "lanceur"
                     }
                   ]
                 }
@@ -19586,8 +19598,27 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "If you pass, roll a d10 and add the SLs from the **Pray Test**. This total is the number of +SLs to add to your **Charm Test**."
+                  "op": "testMod",
+                  "amount": {
+                    "sum": [
+                      {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      {
+                        "sl": true
+                      }
+                    ]
+                  },
+                  "unite": "dr",
+                  "skills": [
+                    {
+                      "id": "charme"
+                    }
+                  ],
+                  "usage": "prochain"
                 }
               ]
             }
@@ -19628,42 +19659,88 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "testMod",
-                  "amount": -10
-                },
-                {
-                  "op": "chanceInterdite"
-                },
-                {
-                  "op": "narrative",
-                  "text": "This miracle requires a Gold Tier target."
-                },
-                {
-                  "op": "narrative",
-                  "text": "If the target habitually follows Ranald's strictures the curse has no effect."
-                }
-              ]
+            "kind": "si",
+            "condition": {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "beni",
+                      "spec": "ranald"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "invocation",
+                      "spec": "ranald"
+                    }
+                  }
+                ]
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "testMod",
+                    "amount": -10,
+                    "durationDays": {
+                      "surLaCible": {
+                        "sum": [
+                          {
+                            "standing": true
+                          },
+                          {
+                            "sl": true
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "op": "chanceInterdite"
+                  },
+                  {
+                    "op": "delayed",
+                    "afterDays": {
+                      "sum": [
+                        {
+                          "standing": true
+                        },
+                        {
+                          "sl": true
+                        }
+                      ]
+                    },
+                    "ops": [
+                      {
+                        "op": "leverLEffetDurable",
+                        "sort": {
+                          "id": "lutte-des-classes"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
             }
           }
         ]
       },
       "duration": {
-        "kind": "clock",
-        "unit": "days",
-        "value": {
-          "sum": [
-            1,
-            {
-              "sl": true
-            }
-          ]
-        }
+        "kind": "special",
+        "text": "1 jour par niveau de Standing Or, +1 par DR"
       }
     }
   },
@@ -19705,12 +19782,63 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Whilst suffering such dreams, the target must take a **Challenging (+0) Cool Test** each morning. If they fail they suffer from a *Fatigued* Condition."
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onHorloge",
+                      "tousLes": {
+                        "jours": 1
+                      },
+                      "on": "soi",
+                      "flow": {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "calme"
+                          },
+                          "difficulty": "intermediaire"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "extenue"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
                 },
                 {
-                  "op": "narrative",
-                  "text": "If they treat their victims with kindness or otherwise make amends, the dreams end."
+                  "op": "gesteOffert",
+                  "minutes": 1440,
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "sort": {
+                            "id": "sous-ma-protection"
+                          }
+                        }
+                      ]
+                    }
+                  }
                 }
               ]
             }

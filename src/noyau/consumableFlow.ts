@@ -254,7 +254,7 @@ export function lancerLeGesteOffert(get: Get, set: SetFn, porteur: Combatant, { 
   runCombatFlow({
     get, set, target: cible ?? porteur, caster: porteur, label, groupe: drinkerCtx(get(), porteur).party,
     opsCtx: {
-      now: gameTime, ...(battle ? { round: battle.round } : {}), label, ...(source ? { source } : {}), ...(sourceSpellId ? { sourceSpellId } : {}),
+      now: gameTime, ...(battle ? { round: battle.round } : {}), label, ...(source ? { source } : {}), ...(sourceSpellId ? { sourceSpellId } : {}), ...(cible ? { victime: cible } : {}),
       ...(untilTime !== undefined ? { defaultUntilTime: untilTime } : duration.scale === 'rounds' ? { defaultDurationRounds: duration.left } : {}),
     },
   }, flow);
