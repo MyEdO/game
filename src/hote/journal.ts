@@ -1047,6 +1047,17 @@ function texteDeLIncident(i: IncidentDuCoup, attaquant: PlayerText, cible: Playe
 const caracteristiquesTirees = (tirees: Record<(typeof CHAR_KEYS)[number], number>): string =>
   CHAR_KEYS.filter((k) => tirees[k] > 0).map((k) => `${CHAR_LABELS[k]} ${tirees[k]}`).join(', ');
 
+/** Le texte de ce que devient le facteur environnemental `label` d'une bataille de masse. ADE II 08 l.309-322 */
+function texteDeLAlea(detail: Extract<Extract<EntreeDuJournal, { sorte: 'donnee' }>['detail'], { nature: 'aleaDeBataille' }>, label: string): string {
+  switch (detail.suite) {
+    case undefined: return t('mbf.hazard', { label });
+    case 'releve': return t('mbf.hazard.releve', { label, puissance: detail.puissance });
+    case 'finira': return t('mbf.hazard.finira', { label, rounds: detail.rounds });
+    case 'surLEnnemi': return t('mbf.hazard.surLEnnemi', { label });
+    case 'fini': return t(detail.puissance ? 'mbf.hazard.fini.puissance' : 'mbf.hazard.fini', { label, puissance: detail.puissance });
+  }
+}
+
 const OUVRAGE_AU_TRAVAIL = { commande: 'if.ouvrageCommande', recommence: 'if.ouvrageRecommence', enRetard: 'if.ouvrageEnRetard' } as const;
 function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string {
   const { cible, detail } = e;
@@ -1160,7 +1171,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'changementDeCap': return detail.cote ? t('sv.courseChange', { side: t(`bord.${detail.cote}`), desc: detail.rangee }) : t(detail.dejaCompte ? 'sv.courseChangeDejaCompte' : 'sv.courseChangeSansDerive', { desc: detail.rangee });
     case 'maladresse': return t('journal.maladresse', { name: detail.nom, jet: detail.jet, effet: detail.libelle });
     case 'evenementDuHeros': return t('if.eventLine', { name: detail.nom, label: libelle() });
-    case 'aleaDeBataille': return t('mbf.hazard', { label: libelle() });
+    case 'aleaDeBataille': return texteDeLAlea(detail, libelle());
     case 'modDeLaPeriode': {
       const event = libelleDeLEvenement(detail.rangee);
       if (detail.meilleurDeDeux) return t('if.eventRevenueMeilleur', { event });

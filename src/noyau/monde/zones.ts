@@ -97,6 +97,8 @@ export interface BattleZone {
   /** Le rendu qui la montre tant qu'elle dure (#3834) : celui de la zone de scène, de la fumée d'un Souffle ; une
    *  zone de sort prend celui de son sort (`source`). Aucun des deux : elle ne se voit pas. */
   rendu?: { id: string };
+  /** Le sens où son eau emporte qui s'y tient (`push`, `direction: 'courant'`). ADE II 08 l.319 */
+  courant?: Dir8;
   /** Ce qui déplace la zone et ce qu'elle fait à ce qu'elle balaie. VDM 02 l.70-97 */
   vortex?: VortexDeZone;
   /** Le Projectile magique qui tombe quand la zone s'épuise : elle demeure jusqu'à lui. LDB 48 l.147-149 ; CRB 071 l.237-239 */
@@ -443,6 +445,25 @@ export function wallTiles(from: PiedPose, center: PiedPose, lengthTiles: number,
     out.push(z ? { ...p, z } : p);
   }
   return out;
+}
+
+/** Une bande droite large de `metres`, d'un bord à l'autre de `scene` le long de `cap`, un cap cardinal, centrée sur `centre` :
+ *  des murs de zone jointifs (`wallTiles`). ADE II 08 l.319 */
+export function bandeDeTerrain(scene: Pick<Scene, 'dimensions' | 'metresPerTile' | 'deplacement'>, centre: Pt, cap: { gx: number; gy: number }, metres: number): PartDeZone[] {
+  const echelle = echelleDe(scene);
+  const pas = estContinue(echelle) ? porteeEnCases(EPAISSEUR_D_UN_MUR_M, echelle) : 1;
+  const rangs = Math.max(1, Math.round(porteeEnCases(metres, echelle) / pas));
+  const { w, h } = scene.dimensions;
+  const milieu = estContinue(echelle) ? { x: w / 2, y: h / 2 } : { x: Math.floor(w / 2), y: Math.floor(h / 2) };
+  const travers = { gx: Math.abs(cap.gy), gy: Math.abs(cap.gx) };
+  const tiles = Array.from({ length: rangs }, (_, i) => {
+    const ecart = (i - (rangs - 1) / 2) * pas;
+    const coord = (axe: number, travers: number, bord: number) => (travers ? axe + ecart : bord);
+    const c = { x: coord(centre.x, travers.gx, milieu.x), y: coord(centre.y, travers.gy, milieu.y) };
+    const ancre = estContinue(echelle) ? c : { x: Math.round(c.x), y: Math.round(c.y) };
+    return wallTiles({ x: ancre.x - travers.gx, y: ancre.y - travers.gy }, ancre, 2 * Math.max(w, h), undefined, echelle);
+  }).flat();
+  return clampZoneTiles(tiles, scene.dimensions);
 }
 
 /** L'entrée du journal du déplacement de la zone `z`, de `metres` vers `cap`, `null` sur place. VDM 02 l.79-97 */

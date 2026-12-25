@@ -699,6 +699,8 @@ export type EffectSourceKind =
   | 'sort' | 'priere' | 'talent' | 'trait' | 'objet' | 'qualite' | 'maladie' | 'symptome'
   | 'mutation' | 'etat' | 'psychologie' | 'manoeuvre' | 'creature' | 'activite' | 'regle' | 'regleOptionnelle'
   | 'jeuDeTaverne' | 'action' | 'domaine' | 'station' | 'dieu' | 'motivation' | 'ambition' | 'jauge' | 'optionDeCreation'
+  // Un facteur environnemental d'une bataille de masse. ADE II 08 l.311-322
+  | 'aleaDeBataille'
   // Une RANGÉE tirée d'une table d'Incantation Imparfaite ou de Colère des dieux (`miscastRowSource`). LDB 46 ; LDB 40
   | 'imparfaite';
 
@@ -711,7 +713,7 @@ export const CATEGORY_BY_SOURCE_KIND = {
   qualite: 'qualities', maladie: 'maladies', symptome: 'symptoms', mutation: 'mutations',
   etat: 'etats', psychologie: 'psychologies', manoeuvre: 'maneuvers', creature: 'creatures',
   activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains', station: 'stations', dieu: 'gods', motivation: 'motivations', ambition: 'sortesDAmbition', jauge: 'jauges', optionDeCreation: 'optionsDeCreation',
-  imparfaite: 'imparfaiteRows',
+  imparfaite: 'imparfaiteRows', aleaDeBataille: 'massBattleHazards',
 } as const satisfies Record<EffectSourceKind, string>;
 
 /**

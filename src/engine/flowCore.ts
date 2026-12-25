@@ -944,8 +944,9 @@ export type DeclencheurDAttaqueGratuite = (typeof DECLENCHEURS_D_ATTAQUE_GRATUIT
 export const DECLENCHEURS_DE_L_ISSUE_D_UN_TEST = ['onOwnTestFailed', 'onOwnTestPassed'] as const satisfies readonly EffectTrigger[];
 
 /** Les déclencheurs qui se tirent hors du combat : l'horloge (`noyau/clockHooks.ts`), le gain de Corruption
- *  (`jouerLeGainDeCorruption`), l'issue d'un Test (`jouerLIssueDuTest`) et l'issue décidée (`jouerLIssueChoisie`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
-export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onGainDeCorruption', 'onEtatPsychologique', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST, 'onIssueChoisie'] as const satisfies readonly EffectTrigger[];
+ *  (`jouerLeGainDeCorruption`), l'issue d'un Test (`jouerLIssueDuTest`), l'issue décidée (`jouerLIssueChoisie`) et le
+ *  champ de bataille traversé (`traverserLeChamp`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
+export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onGainDeCorruption', 'onEtatPsychologique', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST, 'onIssueChoisie', 'onDeplacement'] as const satisfies readonly EffectTrigger[];
 
 /** Ceux d'entre eux dont les ops n'ouvrent aucun dé : l'échéance d'horloge, elle, attend le sien (`clockHooks.jouerLEcheance`,
  *  clôture `echeancesDHorloge`). #7587 */

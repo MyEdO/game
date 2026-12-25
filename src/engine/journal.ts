@@ -76,7 +76,7 @@ type HabitCommun = { deFixe?: true; rattache?: true; ailleurs?: true; auMJ?: tru
  *  contre sa Chance (`reveil`). DPG 33 l.51-60 */
 export type MomentDuDefaut = { moment: 'revele'; jet?: number } | { moment: 'usure'; brise?: true } | { moment: 'fin' | 'reveil' };
 
-type DetailDeDonnee =
+export type DetailDeDonnee =
   | { nature: 'prose' }
   | { nature: 'evenementRegional' | 'rangeeCommune'; jet: number; libelle: PlayerText }
   | { nature: 'especeTiree' | 'carriereTiree'; jet: number }
@@ -202,8 +202,13 @@ type DetailDeDonnee =
   | { nature: 'maladresse'; nom: PlayerText; jet: number; libelle: PlayerText }
   /** La rangée d'Événement tirée pour le héros `nom`. LDB 22 l.5 */
   | { nature: 'evenementDuHeros'; nom: PlayerText }
-  /** Le facteur environnemental du Round d'une bataille de masse. ADE II 08 l.309 */
-  | { nature: 'aleaDeBataille' }
+  /** Le facteur environnemental d'une bataille de masse : il tombe (sans `suite`), relève `puissance` morts à l'ennemi, finit au
+   *  bout de `rounds` Rounds de bataille, pèse sur le seul ennemi, ou finit, l'ennemi perdant la `puissance` qu'il
+   *  lui avait donnée. ADE II 08 l.309-322 */
+  | { nature: 'aleaDeBataille'; suite?: undefined }
+  | { nature: 'aleaDeBataille'; suite: 'releve' | 'fini'; puissance: number }
+  | { nature: 'aleaDeBataille'; suite: 'finira'; rounds: number }
+  | { nature: 'aleaDeBataille'; suite: 'surLEnnemi' }
   /** Un modificateur de la période de `pct` pour cent, ou un gain tiré deux fois (`meilleurDeDeux`), `sur` les revenus ou l'argent placé, `rangee` la rangée d'intermède
    *  qui l'a posé quand on la connaît. LDB 22 l.5 ; LDB 23 l.164-170, l.191 */
   | { nature: 'modDeLaPeriode'; sur: 'revenus' | 'depots'; pct: number; meilleurDeDeux?: undefined; rangee?: CodexTarget }

@@ -356,7 +356,7 @@ const MESSAGE_DUREE_DE_DIVINITE = 'durée EXCLUSIVE : « durationHours » (heure
 export const gateDeZoneSchema = enumNomme({ profane: 'les profanes', vivant: 'les créatures vivantes' });
 
 /** Le cap d'une `push` quand l'op ne le fixe pas. LDB 47 l.479 ; VDM 11 l.273-274 ; TOS 19 l.60 */
-const directionDePousseeSchema = enumNomme({ auChoix: 'au choix du lanceur', auHasard: 'au hasard', versLePlusProche: 'vers le personnage le plus proche', lanceur: 'vers l’auteur' });
+const directionDePousseeSchema = enumNomme({ auChoix: 'au choix du lanceur', auHasard: 'au hasard', versLePlusProche: 'vers le personnage le plus proche', lanceur: 'vers l’auteur', courant: 'dans le sens du courant' });
 
 /** Forme d'une `zone`. */
 export const zoneShapeSchema = enumNomme({ disc: 'disque', wall: 'mur' });
@@ -1665,7 +1665,8 @@ const DECLARATIONS_D_OPS = {
     op: z.literal('push'),
     meters: formulaSchema,
     perSL: formuleParDRSchema.optional(),
-    /** `lanceur` : vers l'auteur ; `auHasard` : un cap tiré ; `versLePlusProche` : vers le personnage le plus proche. VDM 11 l.273-274 */
+    /** `lanceur` : vers l'auteur ; `auHasard` : un cap tiré ; `versLePlusProche` : vers le personnage le plus proche ;
+     *  `courant` : celui de la zone où se tient la cible (`BattleZone.courant`). VDM 11 l.273-274 ; ADE II 08 l.319 */
     direction: z.union([directionDePousseeSchema, dir8Schema]).optional(),
     impact: nommerChamps(z.strictObject({
       degats: z.union([z.literal('distance'), formulaSchema]),
@@ -5140,6 +5141,9 @@ export const effectTriggerSchema = enumNomme({
   onTurnEnd: 'À la fin de son tour',
   /** Le PORTEUR entre, de lui-même ou parce qu'elle avance, dans l'aura qui projette l'effet (`franchirLesAuras`). DPG 34 l.331 */
   onEntreeDansLAura: 'En entrant dans l’aura',
+  /** Le PORTEUR s'est déplacé de lui-même, au scellement de son déplacement (`sealApproachMoves`), ou a rejoint une Scène d'une
+   *  bataille de masse (`traverserLeChamp`). ADE II 08 l.314, l.320 */
+  onDeplacement: 'En se déplaçant',
   onHorloge: 'À intervalle régulier',
   onWake: 'Au réveil',
   /** Le PORTEUR, endormi d'un Inconscient à durée, vient d'être réveillé par une attaque (`wake-sleeper`). MSRC 04 l.258 */

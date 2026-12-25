@@ -1600,6 +1600,198 @@ describe('Modèle Combattant-armée (Blessures = Puissance)', () => {
   });
 });
 
+describe('Le facteur environnemental pèse sur la bataille (ADE II 08 l.309-322)', () => {
+  type Facteur = NonNullable<LivreDeTest['mass-battle.json']>['hazards']['entries'][number];
+  const EVENT = { category: 'massBattleHazards', id: 'facteur-du-banc' } as const;
+  /** Une bataille au Round 1 où pèse un facteur `effets`, que lève la Scène « lever-le-facteur » quand il a une `fin`. */
+  const poser = (effets: Partial<Omit<Facteur, 'fin'>> & { fin?: Omit<NonNullable<Facteur['fin']>, 'scene'> }, { champs = {}, spec = {}, party = groupeDeBataille() }: { champs?: Partial<Activite>; spec?: Partial<MassBattleSpec>; party?: Combatant[] } = {}) => {
+    const livre = livreDe(banc.getState().catalogue);
+    const table = livre['mass-battle.json']!;
+    const { fin, ...autres } = effets;
+    const facteur: Facteur = { id: EVENT.id, min: 1, max: 10, label: 'Facteur du banc', desc: 'Il pèse.', source, ...autres, ...(fin ? { fin: { scene: { id: sceneId('lever-le-facteur') }, ...fin } } : {}) };
+    banc.recomposer(catalogueDeTest({
+      ...livre,
+      'activities.json': [...livre['activities.json']!, scene('lever-le-facteur', 'Lever le facteur', 'test', { tests: [testDe('corps-a-corps')], ...champs })],
+      'mass-battle.json': { ...table, hazards: { die: { n: 1, sides: 10 }, entries: [facteur] } },
+      'stakes.json': [...livre['stakes.json']!, ...['bataille-fin-de-round', 'bataille-troupe'].map((id) => ({
+        id, type: 'stakes' as const, label: id, cascade: 'combat' as const, template: 'Subir le facteur du banc.', form: 'descripteur' as const, source, entryCategory: 'massBattleHazards' as const,
+      }))],
+    }));
+    start({ situations: [['motivation', 'ligne-de-mire']], ...spec }, party, { interludeLeft: 0 });
+    banc.getState().fenetreChoisir('batailleDeMasse', 'alea', EVENT.id);
+  };
+  const roundSuivant = (): void => { banc.getState().fenetreValider('batailleDeMasse'); };
+  const lever = (dr: number, ...heros: string[]): void => { engager('lever-le-facteur', ...heros); jeterAuDR(dr); };
+  const facteurs = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'donnee' && e.detail?.nature === 'aleaDeBataille' ? [e.detail] : []));
+  const perte = (on: 'target' | 'groupe', amount: number) => ({ kind: 'effet' as const, effet: { type: 'ops' as const, on, ops: [{ op: 'wounds' as const, amount, ignoreTB: true, ignoreAP: true }] } });
+  const blessures = () => banc.getState().party.map((h) => h.wounds.max - h.wounds.current);
+
+  it('il pèse de Round en Round, un seul à la fois', () => {
+    poser({});
+    choquer();
+    roundSuivant();
+    expect(mbState()).toMatchObject({ round: 2, hazard: { id: EVENT.id } });
+    banc.getState().fenetreChoisir('batailleDeMasse', 'alea', null);
+    expect(derniereLigne()).toEqual({ motif: 'aleaDejaPose', alea: 'Facteur du banc' });
+  });
+
+  it('la Scène qui y met fin rejoint la situation dès qu’il tombe, puis à chaque Round, et ne se tire pas sans lui', () => {
+    poser({ fin: {} });
+    expect(mbState().situation).toEqual(['motivation', 'ligne-de-mire', 'lever-le-facteur']);
+    expect(mbState().pool).not.toContain('lever-le-facteur');
+    expect(batailleEnVue(banc.getState())?.scenes.slice(-1)[0]?.effet).toBe(t('mbf.leveLeFacteur', { label: 'Facteur du banc' }));
+    lever(-1);
+    expect(mbState().hazard, 'une Scène ratée ne lève rien').toEqual({ id: EVENT.id });
+    choquer();
+    roundSuivant();
+    expect(mbState().situation).toEqual(['motivation', 'ligne-de-mire', 'lever-le-facteur']);
+  });
+
+  it('la Scène réussie le lève aussitôt', () => {
+    poser({ fin: {} });
+    const entrees = capterLesEntrees(banc);
+    lever(1);
+    expect(mbState().hazard).toBeUndefined();
+    expect(facteurs(entrees)).toEqual([{ nature: 'aleaDeBataille', suite: 'fini', puissance: 0 }]);
+    choquer();
+    roundSuivant();
+    expect(mbState().situation).toEqual(['motivation', 'ligne-de-mire']);
+  });
+
+  it('une autre Scène réussie ne le lève pas', () => {
+    poser({ fin: {} });
+    engager('ligne-de-mire');
+    jeterAuDR(1);
+    expect(mbState().hazard).toEqual({ id: EVENT.id });
+  });
+
+  it('il finit au bout d’un Round de plus quand sa fin le dit (l.320)', () => {
+    poser({ fin: { rounds: 1 } }, { spec: { plannedRounds: 4 } });
+    const entrees = capterLesEntrees(banc);
+    lever(1);
+    choquer();
+    roundSuivant();
+    expect(mbState()).toMatchObject({ round: 2, hazard: { id: EVENT.id, finApres: 2 }, situation: ['motivation', 'ligne-de-mire'] });
+    choquer();
+    roundSuivant();
+    expect(mbState().hazard).toBeUndefined();
+    expect(facteurs(entrees)).toEqual([{ nature: 'aleaDeBataille', suite: 'finira', rounds: 1 }, { nature: 'aleaDeBataille', suite: 'fini', puissance: 0 }]);
+  });
+
+  it('il ne pèse plus que sur l’ennemi quand sa fin le dit (l.319)', () => {
+    poser({ fin: { resteALEnnemi: true } });
+    const entrees = capterLesEntrees(banc);
+    lever(1);
+    expect(mbState().hazard).toEqual({ id: EVENT.id, ennemiSeul: true });
+    expect(facteurs(entrees)).toEqual([{ nature: 'aleaDeBataille', suite: 'surLEnnemi' }]);
+    choquer();
+    roundSuivant();
+    expect(mbState().situation).toEqual(['motivation', 'ligne-de-mire']);
+  });
+
+  it('sa pénalité va aux Tests de Puissance de la seule armée alliée, dans la Vue comme au jet (l.322)', () => {
+    poser({ puissance: -10 });
+    expect(batailleEnVue(banc.getState())?.armees.map((a) => a.bonus)).toEqual([-10, 0]);
+    banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+    expect(etape()).toMatchObject({ target: 40, mods: [{ label: 'Facteur du banc', value: -10 }] });
+    jeter(50);
+    expect(etape()?.target).toBe(55);
+  });
+
+  it('chaque point de Puissance que perd l’armée alliée va à l’ennemie, au-delà de son départ, et retombe quand il est levé (l.321)', () => {
+    poser({ releve: true, fin: {} }, { spec: { plannedRounds: 4 } });
+    const entrees = capterLesEntrees(banc);
+    choquer(99, 1);
+    const perduParLesAllies = 50 - armyMight(mbState().allie);
+    const { pertes } = comptes(entrees).flatMap((e) => (e.sorte === 'compte' && e.compte.flux === 'batailleDeMasse' && e.compte.quoi === 'choc' ? [e.compte] : []))[0]!;
+    expect(perduParLesAllies).toBe(pertes.allie);
+    expect(armyMight(mbState().ennemi)).toBe(55 - pertes.ennemi + perduParLesAllies);
+    expect(armyMight(mbState().ennemi), 'les morts passent le départ de l’ennemi').toBeGreaterThan(55);
+    expect(facteurs(entrees)).toEqual([{ nature: 'aleaDeBataille', suite: 'releve', puissance: perduParLesAllies }]);
+    roundSuivant();
+    lever(1);
+    expect([armyMight(mbState().ennemi), armyStartMight(mbState().ennemi)]).toEqual([55 - pertes.ennemi, 55]);
+    expect(facteurs(entrees).slice(-1)[0]).toEqual({ nature: 'aleaDeBataille', suite: 'fini', puissance: perduParLesAllies });
+  });
+
+  it('les morts relevés tiennent l’armée ennemie debout quand le même choc l’abattrait (l.120, l.321)', () => {
+    poser({ releve: true }, { spec: { puissanceEnnemie: 6 } });
+    choquer(50, 50);
+    expect(armyMight(mbState().ennemi)).toBeGreaterThan(0);
+  });
+
+  it('chaque héros vivant joue sa fin de Round, puis la troupe alliée passe son Test, dont l’échec joue le sien (l.315-316)', () => {
+    poser({
+      finDeRound: perte('groupe', 2),
+      troupe: { test: { ...testDe('resistance'), difficulty: 'facile' }, valeur: 35, echec: perte('groupe', 1) },
+    });
+    choquer();
+    expect(blessures()).toEqual([0, 0]);
+    expect(etape()?.kind).toBe('bataille-fin-de-round');
+    jeter(1);
+    expect(blessures()).toEqual([2, 2]);
+    expect(etape()).toMatchObject({ kind: 'bataille-troupe', worldOwner: true, base: 35, target: 75 });
+    jeter(90);
+    expect(blessures()).toEqual([3, 3]);
+    expect(etape()).toBeNull();
+    expect(mbState().awaitingNext).toBe(true);
+  });
+
+  it('la troupe qui réussit son Test ne fait rien subir (l.316)', () => {
+    poser({ troupe: { test: { ...testDe('resistance'), difficulty: 'facile' }, valeur: 35, echec: perte('groupe', 1) } });
+    choquer();
+    jeter(10);
+    expect(blessures()).toEqual([0, 0]);
+  });
+
+  it('tenter une Scène, c’est se déplacer : chacun de ses participants, et lui seul, le subit (l.314, l.320)', () => {
+    poser({
+      occupants: [{ si: { kind: 'personnageJoueur', who: 'target' }, passive: [{ op: 'effetsDeclenches', effects: [{ trigger: 'onDeplacement', on: 'soi', flow: perte('target', 2) }] }] }],
+    });
+    engager('motivation', 'chasseur-du-banc');
+    jeterAuDR(-1);
+    expect(blessures()).toEqual([0, 2]);
+  });
+
+  it('la Scène qui le lève épargne le déplacement de qui la réussit', () => {
+    poser({
+      fin: {},
+      occupants: [{ passive: [{ op: 'effetsDeclenches', effects: [{ trigger: 'onDeplacement', on: 'soi', flow: perte('target', 2) }] }] }],
+    });
+    lever(1);
+    expect(blessures()).toEqual([0, 0]);
+  });
+
+  it.each([
+    [{ suite: 'releve', puissance: 6 }, t('mbf.hazard.releve', { label: 'Facteur du banc', puissance: 6 })],
+    [{ suite: 'finira', rounds: 1 }, t('mbf.hazard.finira', { label: 'Facteur du banc', rounds: 1 })],
+    [{ suite: 'surLEnnemi' }, t('mbf.hazard.surLEnnemi', { label: 'Facteur du banc' })],
+    [{ suite: 'fini', puissance: 0 }, t('mbf.hazard.fini', { label: 'Facteur du banc' })],
+    [{ suite: 'fini', puissance: 6 }, t('mbf.hazard.fini.puissance', { label: 'Facteur du banc', puissance: 6 })],
+  ] as const)('le journal dit ce qu’il devient : %o', (suite, phrase) => {
+    poser({});
+    expect(redigerLEntree(entreeDeDonnee(EVENT, { nature: 'aleaDeBataille', ...suite }))).toBe(phrase);
+  });
+
+  it('la Scène qui exige une lame refuse qui n’en porte pas (l.318)', () => {
+    poser({ fin: {} }, { champs: { lame: true } });
+    engager('lever-le-facteur', 'soldat-du-banc');
+    expect(derniereLigne()).toMatchObject({ motif: 'postedCannot' });
+    banc.setState((s) => ({ party: s.party.map((h, i) => (i ? h : { ...h, items: [{ uid: 'lame', id: 'lame-du-banc', label: fixtureText('Épée'), categorie: 'melee', qualities: [], qty: 1, enc: 1, bladed: true } as unknown as NonNullable<Combatant['items']>[number]] })) }));
+    engager('lever-le-facteur', 'soldat-du-banc');
+    expect(etape()).toMatchObject({ kind: 'bataille-scene', actorId: 'soldat-du-banc' });
+  });
+
+  it('la sortie de la bataille ôte aux héros les pièges qu’ils y ont repérés (l.314)', () => {
+    poser({});
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'groupe', label: 'Source', ops: [{ op: 'effetDurable', effet: 'pieges-reperes' }] }]);
+    const reperes = () => banc.getState().party.filter((h) => h.activeEffects?.some((e) => e.effectId === 'pieges-reperes')).length;
+    expect(reperes()).toBe(2);
+    banc.getState().fenetreFermer('batailleDeMasse');
+    expect(reperes()).toBe(0);
+  });
+});
+
 describe('Aléa & fermeture', () => {
   /** La bataille sans interlude : le Round 1 s'ouvre sur son écran, où la fenêtre tient la main. */
   const enRound = () => start({}, undefined, { interludeLeft: 0 });
@@ -1611,7 +1803,7 @@ describe('Aléa & fermeture', () => {
     expect(etape()).toMatchObject({ kind: 'bataille-alea', worldOwner: true, table: { tableId: 'bataille-alea' } });
     const peur = garanti(collectionDuCatalogue('massBattleHazards', banc.getState().catalogue).find((h) => h.id === 'peur'), 'peur', 'facteur du banc');
     jeter(peur.min);
-    expect(mbState().hazard).toBe('peur');
+    expect(mbState().hazard).toEqual({ id: 'peur' });
     expect(entrees).toContainEqual(entreeDeDonnee({ category: 'massBattleHazards', id: 'peur' }, { nature: 'aleaDeBataille' }));
   });
 
@@ -1620,7 +1812,7 @@ describe('Aléa & fermeture', () => {
     const entrees = capterLesEntrees(banc);
     banc.getState().fenetreChoisir('batailleDeMasse', 'alea', 'peur');
     expect(entrees).toEqual([entreeDeDonnee({ category: 'massBattleHazards', id: 'peur' }, { nature: 'aleaDeBataille' })]);
-    expect(mbState().hazard).toBe('peur');
+    expect(mbState().hazard).toEqual({ id: 'peur' });
     expect(batailleEnVue(banc.getState())?.alea).toEqual({ libelle: 'Peur', texte: 'La troupe vacille.' });
     expect(redigerLEntree(entrees[0]!)).toBe(t('mbf.hazard', { label: 'Peur' }));
   });
@@ -1639,7 +1831,7 @@ describe('Aléa & fermeture', () => {
     expect(vue?.choisirAlea).toMatchObject([{ libelle: pluie.label, refus: null }]);
     banc.getState().fenetreChoisir('batailleDeMasse', 'alea', valeur);
     if (valeur === null) jeter(4);
-    expect(mbState().hazard).toBe(pluie.id);
+    expect(mbState().hazard).toEqual({ id: pluie.id });
   });
 
   it('le Test spectaculaire utilise les règles de d100 de la partie', () => {
@@ -1682,7 +1874,7 @@ describe('Aléa & fermeture', () => {
     enRound();
     banc.getState().fenetreChoisir('batailleDeMasse', 'alea', 'peur');
     geste();
-    expect([mbState().hazard, banc.getState().refus?.raison]).toEqual(['peur', raison()]);
+    expect([mbState().hazard, banc.getState().refus?.raison]).toEqual([{ id: 'peur' }, raison()]);
   });
 
   it('coop : le choix de l’aléa est au siège du monde, refusé à l’invité, dans son état comme à la route', () => {
