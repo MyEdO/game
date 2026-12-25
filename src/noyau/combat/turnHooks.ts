@@ -28,7 +28,7 @@ import { auContact } from '../monde/footprint';
 import { inBattleId, tientLeTour } from '../monde/combatants';
 import { smokeOf } from '../monde/combatGeometry';
 import { cibleDegagee, makeLosMemo } from '../monde/lineOfSight';
-import { reperagesOuverts } from '../../engine/perception';
+import { reperagesOuverts, reperer } from '../../engine/perception';
 import { rangeeDeRegle } from '../../engine/reglesChiffrees';
 import { applyOps, incomingTestLines } from '../../engine/ops';
 import { auDRRequis, cibleDuTest } from '../../engine/tests';
@@ -283,7 +283,7 @@ function etapeDeReperage(get: Get, c: Combatant, cible: Combatant): BuiltCascade
   const enVue = !!scene && !!c.pos && !!cible.pos && cibleDegagee(scene, c.pos, cible, makeLosMemo(scene, smokeOf(battle, c, cat), cat).clear, cat);
   const souvenir = c.activeEffects?.find((e) => e.effectId?.startsWith(memoireDeLInvisible(cible.id)));
   const duSouvenir = souvenir && souvenir.effectId !== `${memoireDeLInvisible(cible.id)}${battle.round}` ? rangeeDeRegle('adversaire-invisible', 'reperer', cat)?.palier : undefined;
-  const voies: { test: { skill?: TestDesigne['skill']; characteristic?: TestDesigne['characteristic'] }; difficulty: Difficulty; contre?: 'incantation' | 'lanceur'; effet: ActiveEffect; surprend?: true }[] = [
+  const voies: { test: { skill?: TestDesigne['skill']; characteristic?: TestDesigne['characteristic'] }; difficulty: Difficulty; contre?: 'incantation' | 'lanceur'; effet?: ActiveEffect; surprend?: true }[] = [
     ...(enVue ? ouverts.flatMap(({ effet, tests }) => tests.map(({ skill, characteristic, difficulty, contre }) => ({ test: { skill, characteristic }, difficulty, contre, effet }))) : []),
     ...(duSouvenir ? [{ test: { characteristic: 'intelligence' as const }, difficulty: duSouvenir, effet: ouverts[0].effet, surprend: true as const }] : []),
   ];
@@ -294,12 +294,12 @@ function etapeDeReperage(get: Get, c: Combatant, cible: Combatant): BuiltCascade
   const voie = voies.reduce<(typeof voies)[number] | undefined>((m, v) => (m && chance(m) >= chance(v) ? m : v), undefined);
   if (!voie) return undefined;
   const teste = designeGaranti(voie.test, c.id);
-  const lanceur = voie.contre === 'lanceur' ? inBattleId(battle, voie.effet.spell?.casterId ?? cible.id) ?? cible : undefined;
+  const lanceur = voie.contre === 'lanceur' ? inBattleId(battle, voie.effet?.spell?.casterId ?? cible.id) ?? cible : undefined;
   return monoStep({
     id: `reperage-${c.id}-${cible.id}-${battle.round}`, kind: 'reperage', icon: 'etat/surpris', label: t('turn.reperage'),
     actor: c, ligne: { test: { ...teste, contexte: 'localiser', autrePartie: cible.id }, ...incomingTestLines(cible, { ...teste, contexte: 'localiser' }, scene?.environment, cat) }, difficulty: voie.difficulty,
     stake: enjeuDeCombatSousCatalogue('embuscade-reperer', undefined, cat),
-    ...(voie.contre === 'incantation' && voie.effet.drDIncantation !== undefined ? { requireSL: voie.effet.drDIncantation + 1 } : {}),
+    ...(voie.contre === 'incantation' && voie.effet?.drDIncantation !== undefined ? { requireSL: voie.effet.drDIncantation + 1 } : {}),
     meta: {
       cibleId: cible.id, ...(voie.surprend ? { surprend: true } : {}),
       ...(lanceur ? { opposed: { aT: rollFrozenOpposedAttacker(lanceur, teste, voie.difficulty, conditionsTenues(etat), cat), attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty: voie.difficulty, defenderMustWin: true } } : {}),
@@ -338,7 +338,7 @@ export const TABLES = {
       const cible = inBattleId(get().battle, String(step.meta?.cibleId));
       if (!hero || !cible || !step.result) return;
       if (auDRRequis(step.result, step.requireSL ?? 0)) {
-        for (const { effet } of reperagesOuverts(hero, cible, get().catalogue)) effet.repereePar = [...(effet.repereePar ?? []), hero.id];
+        reperer(hero, cible, get().catalogue);
         hero.activeEffects = hero.activeEffects?.filter((e) => !e.effectId?.startsWith(memoireDeLInvisible(cible.id)));
         set(touchActors(get()));
         return {};

@@ -110,7 +110,7 @@ const doc = document(
     cover: deckCoverSchema.optional(),
     // `tone` (#1245, L4) = APPARENCE seule (`lightTones.json` : couleur/intensité/vacillement),
     // résolue au bord du rendu ; le RAYON reste la seule chose que le moteur lise d'une source.
-    light: nommerChamps(z.strictObject({ radiusM: z.number(), tone: idDe('lightTone').optional() }), { radiusM: { label: 'Rayon en mètres' }, tone: { label: 'Ton' } }).optional(),
+    light: nommerChamps(z.strictObject({ radiusM: z.number(), tone: idDe('lightTone').optional(), feu: z.literal(true).optional() }), { radiusM: { label: 'Rayon en mètres' }, tone: { label: 'Ton' }, feu: { label: 'Feu nu', hint: 'Un sort l’allume ou l’éteint' } }).optional(),
     volume: propVolumeRecipeSchema,
     seatSlots: z.array(propSeatSlotSchema).optional(),
     svg: z.string().optional(),

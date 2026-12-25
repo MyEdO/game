@@ -1235,6 +1235,9 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/revelation.crochetDeRevelation`) : rend ce que `op` révèle de `cible` au lanceur, `quantite`
    *  étant son rayon en mètres ou son nombre d'indices. Sans crochet (moteur pur), l'op ne dit rien. #6255 */
   onRevelation?: (cible: Combatant, op: Extract<GameOp, { op: 'reveler' }>, quantite: number, ctx: OpsCtx) => EntreeDuJournal[];
+  /** Branché par la couche state (`noyau/feuDuDecor.crochetDuFeu`) : allume ou éteint les feux du décor de `casesDeZone`, sinon de
+   *  `centreDeZone` ou de la case de `cible`. Sans crochet (moteur pur), l'op reste inerte. VDM 10 l.262-270 */
+  onFeuDuDecor?: (op: Extract<GameOp, { op: 'feuDuDecor' }>, cible: Combatant, ctx: OpsCtx) => void;
   /** Branché par la couche state (`noyau/combatFlow.crochetDuCavalier`) : joue le Flow d'`auCavalier` sur le cavalier de `cible`, ou
    *  jette `cible` de sa monture. Sans crochet (moteur pur), l'op reste inerte. VDM 11 l.263 */
   onCavalier?: (op: Extract<GameOp, { op: 'auCavalier' | 'desarconner' }>, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
@@ -1242,6 +1245,8 @@ export interface OpsCtx {
    *  case de sa cible : le point d'arrivée d'une arme lancée qui manque (LDB 14 l.142 ; #4202), la zone visée du Sort
    *  (LDB 50 l.94, l.106). */
   centreDeZone?: { x: number; y: number; z?: number };
+  /** Les cases que couvre la Zone d'Effet du Sort. LDB 47 l.28 */
+  casesDeZone?: readonly { x: number; y: number; z?: number }[];
   /** Ids des combattants que le lancer laisse désigner (nœud `repartition`) : ceux que le Sort touche ou, sans zone ni
    *  nombre de cibles, ceux à sa portée (`noyau/combatFlow.ciblesDesignables`). VDM 06 l.427 ; Lustria 78 l.77, l.105 */
   ciblesDesignables?: readonly string[];
@@ -1485,7 +1490,7 @@ export const OPS_CTX_GELES = [
   'defaultDurationRounds', 'defaultUntilTime', 'defaultDuree', 'now', 'round', 'issue', 'drDIncantation', 'jetDeLAuteur', 'drDOption', 'overcastDurationSteps', 'overcastDamageSteps', 'chosenTableRolls',
   'issueTue', 'woundsDealt', 'degatsDuCoup', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'membreAleatoire', 'causeDeRetenue', 'attackKind', 'origineDuCoup', 'magique', 'critiqueId', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'affliction', 'cibleEnVue',
-  'aBougeOuAgi', 'elanEnJeu', 'incantationCritique', 'maladresse', 'alliesAuContact', 'weapon', 'jet', 'centreDeZone', 'ciblesDesignables', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound', 'franchissement',
+  'aBougeOuAgi', 'elanEnJeu', 'incantationCritique', 'maladresse', 'alliesAuContact', 'weapon', 'jet', 'centreDeZone', 'casesDeZone', 'ciblesDesignables', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound', 'franchissement',
 ] as const;
 /** PAR RÉFÉRENCE : des Combattants — leur ID voyage, l'état les redonne (`actorIn`/`coqueParId`). */
 export const OPS_CTX_PAR_REFERENCE = ['caster', 'victime', 'hull', 'crew'] as const;
@@ -1493,7 +1498,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'victime', 'hull', 'crew'] as co
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onProjectile', 'onPerteHorsCoup', 'onBlessureCritique', 'onDissiperLesMalefices', 'onRevelation', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
+export const OPS_CTX_REBATIS = ['idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onProjectile', 'onPerteHorsCoup', 'onBlessureCritique', 'onDissiperLesMalefices', 'onRevelation', 'onFeuDuDecor', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -3456,6 +3461,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         lines.push(...(ctx.onRevelation?.(target, o, quantite, ctx) ?? []));
         break;
       }
+      case 'feuDuDecor':
+        ctx.onFeuDuDecor?.(o, target, ctx);
+        break;
       case 'auCavalier':
         lines.push(...(ctx.onCavalier?.(o, target, ctx) ?? []));
         break;
@@ -3678,6 +3686,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'vent':
       case 'inapercu':
       case 'percer':
+      case 'regardDepuis':
       case 'revele':
       case 'immunitePsy':
       case 'peurInspiree':
@@ -3935,10 +3944,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Chemin SORT : pose un ActiveEffect.light TEMPORISÉ (durée du sort), lu par `combatantLights`
         // (vision) au MÊME point que la lumière d'un objet porté. (Côté OBJET le `passive` n'est jamais
         // exécuté par applyOps → l'op est naturellement inerte là-bas.)
-        const lumière = o.tone ? { radiusM: o.radiusM, tone: o.tone.id } : { radiusM: o.radiusM };
+        const radiusM = formuleDuCtx(o.radiusM, sujets, ctx);
+        const lumière = o.tone ? { radiusM, tone: o.tone.id } : { radiusM };
         const duree = durationFromCtx(ctx);
         applyActiveEffect(target, { label: nomDeSource(ctx, 'lumiere'), bonus: 0, light: lumière, duration: duree }, sortie, cat);
-        appliquer(o, duree);
+        appliquer({ ...o, radiusM }, duree);
         break;
       }
       case 'moveScale': {

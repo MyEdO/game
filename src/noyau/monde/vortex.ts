@@ -66,7 +66,7 @@ export function meilleurePose(
     if (!noeud) return { valeur: 0, cases: [] };
     const zone = (c: Combatant): PartDeZone[] => (c.pos ? discTiles(c.pos, rayon, c.pos.z, echelleDe(scene)) : []);
     let groupes: Groupe[] = presents
-      .filter((c) => aPortee(c) && (!noeud.parmi || evalCondition(noeud.parmi, combatConditionCtx(c, { ...drsAttendus(ctx), caster, catalogue: cat }), cat)))
+      .filter((c) => aPortee(c) && (!noeud.parmi || evalCondition(noeud.parmi, combatConditionCtx(c, { ...drsAttendus(ctx), caster, catalogue: cat }, ctx.lieu), cat)))
       .map((centre) => ({ centre, couverts: presents.filter((c) => casesCouvrent(zone(centre), c, scene, cat)) }));
     const total = { valeur: 0, cases: [] as PartDeZone[] };
     for (let n = nombreDeDesignations(noeud, drsAttendus(ctx), caster, cat); n > 0; n--) {

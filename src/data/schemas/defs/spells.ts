@@ -49,7 +49,7 @@ export const famille = 'entite';
  *  cible et l'heure (`refusSelonLaCible`, `noyau/combatFlow.ts`). LDB 43 l.115 ; DSLF 024 l.13 */
 const KINDS_DU_LANCEMENT: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'all', 'any', 'not', 'time', 'compare', 'capability', 'has', 'relation', 'casterChaosDomain', 'visiblePassive', 'personnageJoueur', 'immunitePsychologique', 'profane',
-  'eclairage', 'terrain', 'pleinAir', 'milieu', 'astreVisible', 'environnement', 'engaged', 'hasItem', 'skill', 'talent', 'career', 'species', 'status', 'effetDurable',
+  'eclairage', 'terrain', 'pleinAir', 'milieu', 'astreVisible', 'environnement', 'engaged', 'regarde', 'hasItem', 'skill', 'talent', 'career', 'species', 'status', 'effetDurable',
 ]);
 
 /** Le Flow de l'échec d'un sort ou d'un temps du Rituel, joué par le walker de combat, en combat comme hors combat. */

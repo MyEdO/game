@@ -5,7 +5,8 @@
     "label": "Feu de camp",
     "solid": true,
     "light": {
-      "radiusM": 10
+      "radiusM": 10,
+      "feu": true
     },
     "maison": "rayon maison : aucun folio ne chiffre un feu de camp — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m), le plus petit que le canon chiffre, un foyer ouvert n’éclairant pas moins qu’une chandelle",
     "volume": {
@@ -173,7 +174,8 @@
     "label": "Brasero",
     "solid": true,
     "light": {
-      "radiusM": 8
+      "radiusM": 8,
+      "feu": true
     },
     "maison": "rayon maison : aucun folio ne chiffre un brasero — un cran SOUS le feu de camp (8 m contre 10), la cuve n’ouvrant sa flamme que vers le haut",
     "volume": {
@@ -259,7 +261,8 @@
     "solid": true,
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "maison": "rayon maison : le chandelier PORTE des bougies — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m) ; un chandelier n’est pas une bougie, d’où l’arbitrage plutôt que le folio",
     "volume": {
@@ -4326,7 +4329,8 @@
     "searchable": true,
     "solid": true,
     "light": {
-      "radiusM": 8
+      "radiusM": 8,
+      "feu": true
     },
     "maison": "rayon maison : braises SOUS la marmite (def d’art), sans flamme dégagée — même cran que le brasero (8 m), le chaudron masquant une part du foyer",
     "volume": {
@@ -8921,7 +8925,8 @@
     "conduit": true,
     "solid": true,
     "light": {
-      "radiusM": 10
+      "radiusM": 10,
+      "feu": true
     },
     "maison": "rayon maison : cuve de charbons ardents (def d’art) — même étalon que le feu de camp (bougie, LDB 74 l.43 : 10 m), c’est un lit de braises à ciel ouvert",
     "volume": {
@@ -9323,7 +9328,8 @@
     "solid": true,
     "light": {
       "radiusM": 10,
-      "tone": "flamme"
+      "tone": "flamme",
+      "feu": true
     },
     "cover": "totale",
     "opaque": true,
@@ -10633,7 +10639,8 @@
     "label": "Applique murale",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "volume": {
       "capIdentite": "S",
@@ -13370,7 +13377,8 @@
     "label": "Lustre d'opéra",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "volume": {
       "capIdentite": "S",
@@ -20530,7 +20538,8 @@
     "solid": true,
     "light": {
       "radiusM": 10,
-      "tone": "flamme"
+      "tone": "flamme",
+      "feu": true
     },
     "source": {
       "book": "core-rulebook-5e",
@@ -21604,7 +21613,8 @@
     "solid": true,
     "light": {
       "radiusM": 10,
-      "tone": "flamme"
+      "tone": "flamme",
+      "feu": true
     },
     "cover": "totale",
     "opaque": true,
@@ -23149,7 +23159,8 @@
     "solid": true,
     "light": {
       "radiusM": 10,
-      "tone": "flamme"
+      "tone": "flamme",
+      "feu": true
     },
     "maison": "rayon maison : aucun folio ne chiffre un foyer de salle — même étalon que la cheminée intérieure (bougie, LDB 74 l.43 : 10 m), c’est le même feu",
     "volume": {
@@ -24544,7 +24555,8 @@
     "conduit": true,
     "solid": true,
     "light": {
-      "radiusM": 10
+      "radiusM": 10,
+      "feu": true
     },
     "maison": "rayon maison : gueule d’un fourneau en chauffe — même étalon que le foyer de forge (bougie, LDB 74 l.43 : 10 m), c’est le même lit de braises",
     "volume": {
@@ -24630,7 +24642,8 @@
     "label": "Lustre à bougies",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "maison": "rayon maison : le lustre PORTE six bougies (def d’art : une couronne de fer et ses bobèches) — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m), le canon ne chiffrant pas le nombre de mèches",
     "source": {
@@ -26807,7 +26820,8 @@
     "label": "Table de jeu",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "searchable": true,
     "solid": true,
@@ -27738,7 +27752,8 @@
     "label": "Alcôve à banquettes",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "maison": "rayon maison : la table PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -28238,7 +28253,8 @@
     "label": "Oratoire de Ranald",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "maison": "rayon maison : l’oratoire PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -28438,7 +28454,8 @@
     "label": "Table de comptable",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "maison": "rayon maison : la table PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -28879,7 +28896,8 @@
     "label": "Âtre à chaudron",
     "light": {
       "radiusM": 10,
-      "tone": "flamme"
+      "tone": "flamme",
+      "feu": true
     },
     "maison": "rayon maison : aucun folio ne chiffre un âtre — même étalon que le feu de camp (bougie, LDB 74 l.43 : 10 m), c’est le même foyer ouvert. Couvert maison : un manteau d’âtre maçonné s’apparente au mur de pierre de l’étalon de couvert TOTAL (LDB 14 l.86), et il coupe la vue",
     "source": {
@@ -29084,7 +29102,8 @@
     "label": "Âtre à broche",
     "light": {
       "radiusM": 10,
-      "tone": "flamme"
+      "tone": "flamme",
+      "feu": true
     },
     "maison": "rayon maison : aucun folio ne chiffre un âtre — même étalon que le feu de camp (bougie, LDB 74 l.43 : 10 m), c’est le même foyer ouvert. Couvert maison : un manteau d’âtre maçonné s’apparente au mur de pierre de l’étalon de couvert TOTAL (LDB 14 l.86), et il coupe la vue",
     "source": {
@@ -29981,7 +30000,8 @@
     "label": "Fourneau de cuisine",
     "light": {
       "radiusM": 10,
-      "tone": "flamme"
+      "tone": "flamme",
+      "feu": true
     },
     "conduit": true,
     "searchable": true,
@@ -30221,7 +30241,8 @@
     "label": "Table dressée",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "maison": "rayon maison : la table PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -30418,7 +30439,8 @@
     "label": "Grande table dressée",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "maison": "rayon maison : la table PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -30927,7 +30949,8 @@
     "label": "Pupitre de maître d’hôtel",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "maison": "rayon maison : le pupitre PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -31236,7 +31259,8 @@
     "label": "Autel de Stromfels",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": "chandelle",
+      "feu": true
     },
     "maison": "rayon maison : l’autel PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {

@@ -62,8 +62,8 @@ describe('`ActiveEffect.repereePar`', () => {
     const e = ennemi();
     const ouverts = reperagesOuverts(e, h, cat);
     expect(ouverts.map((r) => r.tests)).toEqual([[REPERAGE]]);
-    expect(ouverts[0].effet.drDIncantation).toBe(2);
-    ouverts[0].effet.repereePar = [e.id];
+    expect(ouverts[0].effet!.drDIncantation).toBe(2);
+    ouverts[0].effet!.repereePar = [e.id];
     expect(vues(e, h)).toEqual([true, true, false]);
     expect(vues(ennemi('autre'), h)).toEqual([false, false, false]);
     expect(reperagesOuverts(e, h, cat)).toEqual([]);

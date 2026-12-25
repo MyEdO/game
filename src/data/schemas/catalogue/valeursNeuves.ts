@@ -62,6 +62,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'personnageJoueur': return cond.kind === 'personnageJoueur' ? cond : { kind: 'personnageJoueur', who: ACTEUR };
     case 'immunitePsychologique': return cond.kind === 'immunitePsychologique' ? cond : { kind: 'immunitePsychologique', who: ACTEUR };
     case 'profane': return cond.kind === 'profane' ? cond : { kind: 'profane', who: ACTEUR };
+    case 'regarde': return cond.kind === kind ? cond : { kind, vers: 'caster' };
     case 'hiddenFromFoes': return { kind: 'hiddenFromFoes' };
     case 'eclairage': return cond.kind === kind ? cond : { kind, who: ACTEUR, est: ['plein'] };
     case 'terrain': {

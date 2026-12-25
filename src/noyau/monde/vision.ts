@@ -12,14 +12,14 @@
  * `CRB 021 l.432`) sont en mètres dans la DONNÉE, et `rayonEnCases` les convertit à l'échelle de la scène
  * (`Scene.metresPerTile`, défaut `LDB 15 l.12`).
  */
-import { Scene, type SceneDuVolume, type SceneEntity, heightAt, hauteurDe, tileAt } from './scene';
+import { Scene, type SceneDuVolume, type SceneEntity, heightAt, hauteurDe, leFeuBrule, tileAt } from './scene';
 import { echelleDe, type Echelle, sceneMetresPerTile } from '../../geometry/grid';
 import { estAbsent } from './terrain';
 import { caseDansGrille, regardSurLaGrille, type Occ } from './opacite';
 import { oeilDeLaCase } from './iso';
 import { buildOpaque, hauteursVisees, losClear } from './lineOfSight';
 import { coteDuPied, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
-import { type PartDeZone, voilesDe } from './zones';
+import { casesContiennent, type PartDeZone, voilesDe } from './zones';
 import { sceneIsDark } from './sceneRules';
 import { ancreDuDecor } from './footprint';
 import { piedDuDecor } from './poseDuDecor';
@@ -94,6 +94,8 @@ export interface LightField {
   at(x: number, y: number, z?: number): number;
   ambient: number;
   sourceLit?: Set<string>;
+  /** Les cases que des ténèbres noircissent, quelle que soit la lumière. VDM 08 l.365-374 */
+  tenebres?: ReadonlySet<string>;
 }
 
 /** Les rayons déjà jugés d'une scène : par case de l'œil, un octet par case visée (1 : la scène la cache, 2 : non). Un
@@ -178,6 +180,7 @@ function placerLesLumieres(scene: SceneDuVolume, cat: Catalogue): readonly Light
     const prop = entreeDe('props', e.decor?.id, cat);
     const type = prop?.light;
     const rM = inst?.radiusM ?? type?.radiusM;
+    if (type?.feu && !leFeuBrule(scene, e.id)) continue;
     if (rM && rM > 0) out.push({ pos: e.pos, z: e.z, radiusTiles: rayonEnCases(rM, mpt), srcId: e.id, tone: inst?.tone ?? type?.tone, ...foyerDe(scene, e, prop, mpt, cat) });
   }
   return out;
@@ -268,6 +271,7 @@ export function combatantLights(c: {
  */
 export function eclairageDeLaCase(c: Pt, light: LightField, spectateur: Viewer | null, cat: Catalogue, echelle: Echelle = 1): 'plein' | 'penombre' | 'noir' {
   const z = c.z ?? 0;
+  if (light.tenebres?.has(`${c.x},${c.y},${z}`)) return spectateur?.seesInDark ? 'plein' : 'noir';
   if (light.sourceLit?.has(`${c.x},${c.y},${z}`) || light.ambient >= regle('eclairage-seuil-pleine-lumiere', cat) || spectateur?.seesInDark) return 'plein';
   if (spectateur && distanceEntre(echelle, spectateur.pos, c) <= spectateur.darkTiles && light.at(c.x, c.y, z) > 0) return 'plein';
   return light.ambient > 0 ? 'penombre' : 'noir';
@@ -339,6 +343,17 @@ function lumiereAuPoint(scene: Scene, ambient: number, sources: readonly LightSo
     return part;
   }
   return { at: (x, y, z = 0) => Math.max(ambient, eclat({ x, y, z })), ambient, sourceLit: new PointsJuges((p) => eclat(p) >= 0) };
+}
+
+/** Le champ `light` de `scene` où les cases `tenebres` sont noires, quelle que soit la lumière. VDM 08 l.365-374 */
+export function sousLesTenebres(scene: Scene, light: LightField, tenebres: readonly PartDeZone[], cat: Catalogue): LightField {
+  if (!tenebres.length) return light;
+  const noires = new PointsJuges((p) => casesContiennent(tenebres, p, scene, cat));
+  const { sourceLit } = light;
+  return {
+    at: (x, y, z = 0) => (noires.has(`${x},${y},${z}`) ? 0 : light.at(x, y, z)), ambient: light.ambient, tenebres: noires,
+    ...(sourceLit ? { sourceLit: sourceLit instanceof PointsJuges ? new PointsJuges((_, cle) => sourceLit.has(cle) && !noires.has(cle)) : new Set([...sourceLit].filter((cle) => !noires.has(cle))) } : {}),
+  };
 }
 
 /** Ce que voient les `viewers` d'une scène sans cases : un point qu'ils regardent, éclairé pour l'un d'eux. */

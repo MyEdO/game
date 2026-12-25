@@ -69,6 +69,9 @@ export interface BattleZone {
   qui?: Condition;
   /** Aucun gain de Corruption pour les occupants tant que la zone est active (Protection de Phâ). */
   noCorruption?: boolean;
+  /** La lumière qu'elle jette de `centre`, son rayon résolu à la pose, ou ses cases noires (`entreesDeLaLumiere`). LDB 47 l.150-162 ;
+   *  VDM 08 l.365-374 */
+  lumiere?: { centre: Pt; radiusM: number; tone?: string } | 'tenebres';
   /** Ce que la zone projette sur ceux qu'elle couvre (`aurasDuCombat`). VDM 02 l.349-351 */
   passive?: OpPassive[];
   /** Référent des formules de l'effet (« votre BFM » = le lanceur) — résolu à l'application. */
@@ -204,6 +207,10 @@ export function casesCouvrent(tiles: readonly PartDeZone[], c: CorpsDeZone, scen
     ? dansLaForme(t, pos, debord) && memeNiveau(scene, t, pos, cat)
     : (t.z ?? 0) === (pos.z ?? 0) && occupiesTile(pos, cote, t.x, t.y));
 }
+
+/** `tiles` contiennent-elles le point `p`, à son étage : sa case, ou une forme au même niveau de `scene` ? */
+export const casesContiennent = (tiles: readonly PartDeZone[], p: PiedPose, scene: Scene | null, cat: Catalogue): boolean =>
+  tiles.some((t) => (t.forme ? dansLaForme(t, p) && memeNiveau(scene, t, p, cat) : (t.z ?? 0) === (p.z ?? 0) && t.x === p.x && t.y === p.y));
 
 export const zoneCovers = (z: Pick<BattleZone, 'tiles'>, c: CorpsDeZone, scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus()): boolean => casesCouvrent(z.tiles, c, scene, cat);
 

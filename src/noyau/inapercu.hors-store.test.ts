@@ -9,19 +9,24 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps, type GameOp } from '../engine/ops';
 import { apercoit } from '../engine/perception';
-import type { Combatant } from '../engine/types';
+import { drFixe } from '../engine/tests.testkit';
+import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import {
+  applyCast,
   attackEnv,
   buildAiInput,
+  caseDeLaMontureEmportee,
   castOutOfSightTargetIds,
   castTargetBlock,
   computeMoveReach,
+  counterspellCandidates,
   defenseEnv,
   lancerLAttaque,
   maybeOpenDefense,
+  runPreemptShots,
 } from './combatFlow';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { faitsDuLieu } from './faitsDuLieu';
@@ -29,6 +34,7 @@ import { adversairesDe, decisionNotee } from './monde/ai';
 import { smokeOf } from './monde/combatGeometry';
 import { sourcesEnVue } from './monde/porteurs';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
+import { mountUp } from './mount';
 import { nomEnVue } from './visionDuGroupe';
 import { computeStateVisible } from './visionState';
 import { t } from '../i18n';
@@ -206,6 +212,25 @@ describe('le coup de l’invisible, et son repérage', () => {
     ouvrirLeTourSuivant(banc, 'h1', e1);
     expect(apercoit(lu(e1), lu('h1'), s().catalogue)).toBe(true);
   });
+  /** `h2` porte une aura qui prête `ops` à ses alliés, `h1` compris. */
+  const aura = (...passive: GameOp[]): void => poserSur('h2', { op: 'aura', rangeMeters: 40, affects: 'allies', passive } as GameOp);
+  it('l’invisibilité tenue d’une aura se repère par le même Test, de son seul observateur, et se perd avec la rencontre', () => {
+    aura({ ...INVISIBLE, reperage: { characteristic: 'intelligence', difficulty: 'tresFacile' } } as GameOp);
+    expect([e1, e2].map((e) => apercoit(lu(e), lu('h1'), s().catalogue))).toEqual([false, false]);
+    deDeCombat(1);
+    ouvrirLeTourSuivant(banc, 'h1', e1);
+    expect([e1, e2].map((e) => apercoit(lu(e), lu('h1'), s().catalogue))).toEqual([true, false]);
+    expect(apercoit(lu(e1), lu('h1'), s().catalogue, 'net')).toBe(false);
+    expect(lu(e1).activeEffects?.filter((e) => e.effectId?.startsWith('inapercu-repere:h1')).map((e) => e.finDeRencontre)).toEqual([true]);
+  });
+  it('un sort hostile lancé par l’invisible surprend sa cible, un sort de soutien non', () => {
+    poserSur('h1', INVISIBLE);
+    const lancer = (sort: string, cible: string) => applyCast(banc.getState, banc.setState, lu('h1'), [lu(cible)], findSpellById(sort)!, { cast: true, roll: 30, target: 70, sl: drFixe(0), base: 40, isCritical: false, isFumble: false } as never, false);
+    lancer('alerte', e2);
+    expect(surpris(e2)).toBe(false);
+    lancer('carreau', e1);
+    expect(surpris(e1)).toBe(true);
+  });
   it('le repérage survit à la sauvegarde', () => {
     poserSur('h1', INVISIBLE);
     auTourDe(e1, 'h1', 1, 1);
@@ -230,6 +255,22 @@ describe('la fumée percée', () => {
     poserSur('h1', { op: 'percer', quoi: ['fumee'] });
     expect([enVue(), vueDuGroupe(), smokeOf(s().battle!, lu('h1')).length]).toEqual([true, true, 0]);
   });
+  it('se perce aussi par une aura, pour la Ligne de Vue, l’écran et le Contre-sort', () => {
+    const { scene } = s();
+    lu(e1).pos = { x: 15, y: 10 };
+    lu('h2').pos = { x: 15, y: 12 };
+    lu('h1').skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 15 }];
+    const contre = () => counterspellCandidates(s().battle!, scene!, lu(e1), lu('h2'), s().catalogue).some((c) => c.id === 'h1');
+    expect(contre()).toBe(true);
+    const zone = { label: 'Fumée', tiles: Array.from({ length: 7 }, (_, i) => ({ x: 13, y: 7 + i })), blocksLoS: true, duration: { scale: 'rounds', left: 5 } };
+    banc.setState({ battle: { ...s().battle!, zones: [zone] as never } });
+    const percee = () => [contre(), smokeOf(s().battle!, lu('h1')).length];
+    expect(percee()).toEqual([false, 7]);
+    poserSur('h2', { op: 'aura', rangeMeters: 40, affects: 'allies', passive: [{ op: 'percer', quoi: ['fumee'] }] } as GameOp);
+    expect(percee()).toEqual([true, 0]);
+    poserSur('h2', INVISIBLE);
+    expect(contre()).toBe(true);
+  });
 });
 
 describe('se cacher', () => {
@@ -239,6 +280,34 @@ describe('se cacher', () => {
     const libre = computeMoveReach(banc.getState).size;
     poserSur('h1', INVISIBLE);
     expect(computeMoveReach(banc.getState).size).toBeGreaterThan(libre);
+  });
+
+  it('la Condition `foeInLoS` ne compte que l’adversaire aperçu', () => {
+    const enVue = () => faitsDuLieu(banc.getState).duCorps(lu('h1')).foeInLoS;
+    poserSur(e1, INVISIBLE);
+    expect(enVue()).toBe(true);
+    poserSur(e2, INVISIBLE);
+    expect(enVue()).toBe(false);
+    poserSur('h1', PERCER);
+    expect(enVue()).toBe(true);
+  });
+
+  it('la monture Brisée n’emporte pas hors de vue le cavalier que nul n’aperçoit', () => {
+    const cheval = { ...lu('h2'), id: 'cheval', label: 'cheval', size: 'grande', movement: 8, pos: { ...lu('h1').pos! }, activeEffects: [] } as unknown as Combatant;
+    mountUp(lu('h1'), cheval, []);
+    applyOps(cheval, [{ op: 'condition', id: { id: 'brise' }, value: 1 }], { idNeuf: idsDeTest, auteurId: null, catalogue: s().catalogue });
+    banc.setState({ battle: { ...s().battle!, combatants: [...s().battle!.combatants, cheval], order: [...s().battle!.order, 'cheval'] } });
+    expect(caseDeLaMontureEmportee(banc.getState, lu('h1'))).toBeDefined();
+    poserSur('h1', INVISIBLE);
+    expect(caseDeLaMontureEmportee(banc.getState, lu('h1'))).toBeUndefined();
+  });
+
+  it.each([[['h1'], 'h2'], [['h1', 'h2'], undefined]] as const)('le Tir rapide de l’IA passe les invisibles %j et vise %s', (invisibles, vise) => {
+    const arc = { uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, qualities: [], range: 50 } as unknown as Weapon;
+    Object.assign(lu(e1), { weapons: [arc], pos: { x: 15, y: 11 }, talents: [{ talentId: 'tir-rapide', times: 1 }] });
+    for (const id of invisibles) poserSur(id, INVISIBLE);
+    runPreemptShots(banc.getState, banc.setState);
+    expect(s().pendingDefense?.defenderId ?? s().battle!.log.find((l) => l.actorId === e1 && l.targetId)?.targetId).toBe(vise);
   });
 
   it('la Condition `hiddenFromFoes` tient l’invisible pour caché, jusqu’à ce qu’un ennemi le perce', () => {

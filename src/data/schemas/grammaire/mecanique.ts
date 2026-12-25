@@ -1322,6 +1322,12 @@ const DECLARATIONS_D_OPS = {
     groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
     test: testDeReperageSchema.optional(),
   }), { op: { label: "opération" }, quoi: { label: "voit à travers" }, groupes: { label: "seulement ces Groupes", texte: { regime: 'technique' } }, test: { label: "au prix d’un Test" } }),
+  /** Lu par `yeuxDe` (`noyau/visionState.ts`). VDM 11 l.523-533 ; LDB 42 l.150-157, l.217-228 */
+  regardDepuis: nommerChamps(z.strictObject({
+    op: z.literal('regardDepuis'),
+    corps: enumNomme({ lanceur: 'le lanceur', invocation: 'ce que le sort a invoqué' }),
+    exclusif: z.literal(true).optional(),
+  }), { op: { label: "opération" }, corps: { label: "par les yeux de" }, exclusif: { label: "et plus par les siens" } }),
   /** Lu par `tempsSuspendu` (`engine/suspension.ts`). LDB 42 l.94 ; ADE3 47 l.57 */
   tempsSuspendu: nommerChamps(z.strictObject({ op: z.literal('tempsSuspendu') }), { op: { label: "opération" } }),
   /** VDM 08 l.259-272 */
@@ -1556,7 +1562,7 @@ const DECLARATIONS_D_OPS = {
     attackKind: attackKindSchema.optional(),
     subType: ref('weaponGroup').optional(),
   }), { op: { label: "opération"  }, label: { label: "libellé" , texte: { regime: "designation"} }, damage: { label: "dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, plusBF: { label: "ajouter le Bonus de Force" }, bare: { label: "à mains nues" }, qualities: { label: "qualités" , texte: { regime: "technique"} }, attackKind: { label: "type d’attaque" }, subType: { label: "sous-type" , texte: { regime: "technique"} } }),
-  light: nommerChamps(z.strictObject({ op: z.literal('light'), radiusM: z.number().min(1), dirigee: z.literal(true).optional(), tone: ref('lightTone').optional() }), { op: { label: "opération"  }, radiusM: { label: "rayon (m)" }, dirigee: { label: "lumière dirigée", hint: "Elle n’éblouit pas son porteur" }, tone: { label: "ton" , texte: { regime: "technique"} } }),
+  light: nommerChamps(z.strictObject({ op: z.literal('light'), radiusM: formuleSansTirageSchema, dirigee: z.literal(true).optional(), tone: ref('lightTone').optional() }), { op: { label: "opération"  }, radiusM: { label: "rayon (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, dirigee: { label: "lumière dirigée", hint: "Elle n’éblouit pas son porteur" }, tone: { label: "ton" , texte: { regime: "technique"} } }),
   /** `visionNocturne` — passif : sous une lumière non nulle, le porteur voit clairement à `porteeM` mètres et étend de
    *  `extensionM` mètres le rayon de toute source de lumière, répété par Niveau. `LDB 11 l.176` ; `CRB 021 l.432` */
   visionNocturne: nommerChamps(z.strictObject({ op: z.literal('visionNocturne'), porteeM: z.number().min(0), extensionM: z.number().min(0) }), { op: { label: "opération" }, porteeM: { label: "portée claire (m)" }, extensionM: { label: "extension des lumières (m)" } }),
@@ -1886,6 +1892,13 @@ const DECLARATIONS_D_OPS = {
   /** L'objet en jeu (`OpsCtx.objet`) et ce qu'il contient quittent le monde (`ItemInstance.horsDuMonde`), pour la durée propre de
    *  l'op ou celle du contexte. VDM 08 l.476-484 ; ISS 11 l.29-31 */
   horsDuMonde: nommerChamps(z.strictObject({ op: z.literal('horsDuMonde'), ...CHAMPS_DE_DUREE_D_OBJET }), { op: { label: "opération" }, ...META_DE_DUREE_D_OBJET }),
+  /** Allume ou éteint les feux du décor (`props.light.feu`) des cases du sort, sinon de son point ou de la case de la cible
+   *  (`noyau/feuDuDecor.ts`) ; `max` : ceux dont la lumière porte à ce rayon au plus. VDM 10 l.262-270 ; ISS 12 l.10-28 */
+  feuDuDecor: nommerChamps(z.strictObject({
+    op: z.literal('feuDuDecor'),
+    geste: enumNomme({ allumer: 'allumer', eteindre: 'éteindre' }),
+    max: z.number().min(1).optional(),
+  }), { op: { label: "opération" }, geste: { label: "geste" }, max: { label: "rayon de lumière au plus (m)", hint: "Vide : tous les feux" } }),
   /** Dit au siège du lanceur un fait vrai de l'état, sans le changer (`revelation.ts`) : la Corruption, la Motivation, la Destinée ou
    *  l'intention de la cible, les êtres d'un rayon, l'objet en jeu, ou un indice. VDM 05 l.340 ; VDM 04 l.527 ; LDB 50 l.23 ;
    *  LDB 43 l.291 */
@@ -3306,7 +3319,8 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
    *  Dégâts du sort (`noyau/combat/vortex.ts`), pour la Durée `duree`, à défaut celle du sort. VDM 02 l.70-97 ; VDM 05 l.387
    *  `expulse` : elle projette hors d'elle, à sa pose, ceux qu'elle couvre. VDM 10 l.520 ; `duLanceur` : joué une fois par Round au
    *  nom de son lanceur, autour d'elle ; `quiLaVoit` : joué chaque Round sur qui la voit. EDOC 13 l.321-325 ;
-   *  `passive` : projeté sur ceux qu'elle couvre (`aurasDuCombat`). VDM 02 l.349-351 */
+   *  `passive` : projeté sur ceux qu'elle couvre (`aurasDuCombat`). VDM 02 l.349-351 ; `lumiere` : elle éclaire, ou noircit ses
+   *  cases (`entreesDeLaLumiere`). LDB 47 l.150-162 ; VDM 08 l.365-374 */
   zone: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('zone'),
     shape: zoneShapeSchema,
@@ -3331,6 +3345,10 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     }), 'declarationsDOpsRecursives', 'zone.barriere').optional(),
     qui: z.lazy(() => conditionSurLaVue('Zone')).optional(),
     noCorruption: z.boolean().optional(),
+    lumiere: z.union([
+      variante('Ténèbres', z.literal('tenebres')),
+      variante('Lumière', marquerProduit(nommerChamps(z.strictObject({ radiusMeters: formuleSansTirageSchema, tone: ref('lightTone').optional() }), { radiusMeters: { label: "rayon (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, tone: { label: "ton", texte: { regime: "technique" } } }), 'declarationsDOpsRecursives', 'zone.lumiere')),
+    ]).optional(),
     passive: liens.passifs().optional(),
     durationRounds: formulaSchema.optional(),
     rendu: ref('rendu').optional(),
@@ -3360,7 +3378,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     if (v.vortex && v.shape !== 'disc') ctx.addIssue({ code: 'custom', path: ['shape'], message: 'un vortex est un disque qui se déplace : écrire « shape: disc ».' });
   }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'onCross', v.onCross, false, true))
     .refine((v) => v.franchit === undefined || v.onCross !== undefined, { path: ['franchit'], message: '« franchit » dit le sens de « onCross » : l’écrire.' })
-    .refine((v) => v.shape !== 'wall' || v.lengthMeters !== undefined, { path: ['lengthMeters'], message: '« wall » exige sa longueur' }), { op: { label: "opération"  }, shape: { label: "forme"  }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, rendu: { label: "rendu" }, radiusMeters: { label: "rayon en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthMeters: { label: "longueur en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthPerSL: { label: "longueur par DR" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, franchit: { label: "seulement", hint: "Vide : à tout passage dans la zone" }, perRound: { label: "par Round" }, duLanceur: { label: "par Round, au nom du lanceur" }, quiLaVoit: { label: "par Round, sur qui la voit" }, expulse: { label: "projeter hors de la zone" }, barriere: { label: "barrière" }, qui: { label: "ne concerne que", hint: "Vide : tout le monde" }, noCorruption: { label: "sans Corruption" }, passive: { label: "tant qu’on y est" }, vortex: { label: "vortex", hint: "La zone se déplace et le sort touche ce qu’elle balaie" } }), 'declarationsDOpsRecursives', 'zone'),
+    .refine((v) => v.shape !== 'wall' || v.lengthMeters !== undefined, { path: ['lengthMeters'], message: '« wall » exige sa longueur' }), { op: { label: "opération"  }, shape: { label: "forme"  }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, rendu: { label: "rendu" }, radiusMeters: { label: "rayon en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthMeters: { label: "longueur en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthPerSL: { label: "longueur par DR" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, franchit: { label: "seulement", hint: "Vide : à tout passage dans la zone" }, perRound: { label: "par Round" }, duLanceur: { label: "par Round, au nom du lanceur" }, quiLaVoit: { label: "par Round, sur qui la voit" }, expulse: { label: "projeter hors de la zone" }, barriere: { label: "barrière" }, qui: { label: "ne concerne que", hint: "Vide : tout le monde" }, noCorruption: { label: "sans Corruption" }, lumiere: { label: "lumière", hint: "Une source à son centre, ou des ténèbres qu’aucune lumière ne perce" }, passive: { label: "tant qu’on y est" }, vortex: { label: "vortex", hint: "La zone se déplace et le sort touche ce qu’elle balaie" } }), 'declarationsDOpsRecursives', 'zone'),
   /** Un effet durable nommé `effet` (id stable) posé sur le porteur, que la Condition `effetDurable` lit : sans échéance
    *  jusqu'à ce que `leverLEffetDurable` le lève, sinon pour `durationRounds` Rounds ou jusqu'à la fin du prochain Turn de
    *  l'auteur des ops (`jusquALaFinDuProchainTour`) ; le même effet de même échéance est remplacé. `finDeRencontre` : il
@@ -3834,6 +3852,9 @@ function sujetsNonGarantis(cond: unknown, enPlus: ReadonlySet<string>): string[]
   return typeof c.kind === 'string' && !(SUJETS_DE_VERROU as ReadonlySet<string>).has(c.kind) && !enPlus.has(c.kind) ? [c.kind] : [];
 }
 
+/** Le sujet que pose qui filtre les cibles d'un sort ou d'un effet : où il se tient et vers où. */
+export const SUJETS_DU_REGARD: ReadonlySet<string> = new Set<Condition['kind']>(['regarde']);
+
 /** Condition jugée sur la seule VUE d'un acteur (`buildActorView`, cible et lanceur à la fois, comme `conditionLockCtx`) :
  *  chaque sujet que cette vue ne porte pas est refusé au parse, nommé sous `contexte`, plutôt qu'évalué FAUX en silence.
  *  `enPlus` : les sujets que le lecteur de ce contexte pose lui-même. */
@@ -4137,6 +4158,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('En plein air', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('pleinAir') }), { kind: { label: "type" } }), 'conditionDe', 'condition.pleinAir')),
     // VDM 15 l.330-334 ; VDM 12 l.147
     variante('Milieu du site', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('milieu'), est: refs('milieu', { min: 1 }) }), { kind: { label: "type" }, est: { label: "milieux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.milieu')),
+    // LDB 48 l.335-365 ; LDB 42 l.159-165
+    variante('Regarde dans la direction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regarde'), vers: enumNomme({ caster: LIBELLES_D_ACTEUR.caster, point: 'le point visé' }) }), { kind: { label: "type" }, vers: { label: "regardé" } }), 'conditionDe', 'condition.regarde')),
     variante('En espace clos', reservee('enEspaceClos', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('enEspaceClos') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.enEspaceClos'))),
     variante('Engagé avec un ennemi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('engaged') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.engaged')),
     variante('A bougé ou agi ce tour', reservee('aBougeOuAgi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('aBougeOuAgi') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.aBougeOuAgi'))),
@@ -4978,7 +5001,7 @@ export const effectOnSchema = enumNomme({
  *  par tout effet « happe le plus proche petit ennemi engagé ». */
 export const effectTargetingSchema = z.union([
   variante('Cible désignée', effectOnSchema),
-  nommerChamps(z.strictObject({ near: z.enum(['victime', 'soi']), radiusMeters: formulaSchema, radiusInnerMeters: z.number().optional(), centreCompris: z.literal(true).optional(), parmi: conditionSurLaVue('Filtre des cibles').optional(), auHasard: z.literal(true).optional() }), { near: { label: "près de"  }, radiusMeters: { label: "rayon en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, radiusInnerMeters: { label: "au-delà de (mètres)" }, centreCompris: { label: "centre compris" }, parmi: { label: "parmi celles où" }, auHasard: { label: "une seule, au hasard" } }),
+  nommerChamps(z.strictObject({ near: z.enum(['victime', 'soi']), radiusMeters: formulaSchema, radiusInnerMeters: z.number().optional(), centreCompris: z.literal(true).optional(), parmi: conditionSurLaVue('Filtre des cibles', SUJETS_DU_REGARD).optional(), auHasard: z.literal(true).optional() }), { near: { label: "près de"  }, radiusMeters: { label: "rayon en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, radiusInnerMeters: { label: "au-delà de (mètres)" }, centreCompris: { label: "centre compris" }, parmi: { label: "parmi celles où" }, auHasard: { label: "une seule, au hasard" } }),
   nommerChamps(z.strictObject({ pick: z.literal('engages'), sizeAtMost: z.literal('soi').optional(), max: z.number() }), { pick: { label: "sélection"  }, sizeAtMost: { label: "Taille maximale"  }, max: { label: "maximum" } }),
 ]);
 
@@ -5221,6 +5244,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   vent: 'Vent que subit la coque visée',
   tempsSuspendu: 'Temps suspendu',
   inapercu: 'Inaperçu : invisible, ou pris pour autre chose',
+  regardDepuis: 'Regard porté par un autre corps',
   percer: 'Voit à travers l’invisible, l’illusion ou la fumée',
   revele: 'Démasqué : rien ne le cache plus',
   premierEvite: 'Premier État, Critique ou Test de Psychologie évité (rencontre, jour ou aube)',
@@ -5244,6 +5268,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   prixFeint: 'L’objet paraît valoir plus ou moins',
   horsDuMonde: 'L’objet est rangé hors du monde',
   reveler: 'Révélation au lanceur',
+  feuDuDecor: 'Feu du décor allumé ou éteint',
   taillerLObjet: 'Taille pour laquelle l’objet est fait',
   confisquer: 'Biens confisqués',
   ecouler: 'Objet écoulé',
@@ -5522,14 +5547,15 @@ type DeclarationAuRegime<K, D, R> = K extends keyof typeof OPS_AU_REGIME_DU_NAVI
 type CatalogueDePayloads<D, R> = { [K in keyof D & string]: SchemaAuRegime<K, DeclarationAuRegime<K, D[K], R>, R> };
 
 /** Les quantités qu'une op exécutée résout à la pose et qu'un passif porte déjà en nombre, comme `moveMod`
- *  (`modDeMouvementPassifSchema`). LDB 46 l.119 ; LRCC 23 l.467 */
+ *  (`modDeMouvementPassifSchema`). LDB 46 l.119 ; LRCC 23 l.467 ; VDM 07 l.343 */
 const QUANTITES_FIGEES = {
   testMod: { amount: z.number() },
   charMod: { mod: z.number() },
   grantTalent: { enPlus: z.number().int().min(1) },
+  light: { radiusM: z.number().min(1) },
 } as const;
 type OpAQuantiteFigee = keyof typeof QUANTITES_FIGEES;
-const OPS_A_QUANTITE_FIGEE = ['testMod', 'charMod', 'grantTalent'] as const satisfies readonly OpAQuantiteFigee[];
+const OPS_A_QUANTITE_FIGEE = ['testMod', 'charMod', 'grantTalent', 'light'] as const satisfies readonly OpAQuantiteFigee[];
 
 /** Le payload construit `noeud` de l'op `op` tel que le porte une liste passive : un CLONE (`payloadAuPeche`) dont les
  *  quantités sont des nombres (`QUANTITES_FIGEES`). */
@@ -6069,7 +6095,7 @@ const estDeLaFamille = (regimes: Regimes, famille: Regimes): boolean =>
 function construire<R extends Regimes>(regimes: R) {
   const opDefs = payloadsDe(regimes);
   const condition = conditionDe(regimes);
-  const { attrMod: _blessures, moveMod: _mouvement, suppressTalents: _suspension, testMod: _test, charMod: _carac, grantTalent: _talent, ...autresOps } = opDefs;
+  const { attrMod: _blessures, moveMod: _mouvement, suppressTalents: _suspension, testMod: _test, charMod: _carac, grantTalent: _talent, light: _lumiere, ...autresOps } = opDefs;
   const commun = { particulieres: ['attrMod', 'moveMod', 'suppressTalents', ...OPS_A_QUANTITE_FIGEE], ...unionDesOps(autresOps, regimes) } as const;
   const { schema: gameOp } = unionDesOps(opDefs, regimes, commun);
   const attrModPassif = regimes.formule === 'peche' ? payloadAuPeche(modDAttributPassifSchema, 'attrMod') : modDAttributPassifSchema;
@@ -6081,7 +6107,7 @@ function construire<R extends Regimes>(regimes: R) {
   const { suppressTalents: _suspensionExecutee, ...opsDuPassif } = opDefs;
   const chargesDuPassif = {
     ...opsDuPassif, attrMod: attrModPassif, moveMod: moveModPassif,
-    testMod: payloadFige(opDefs.testMod, 'testMod'), charMod: payloadFige(opDefs.charMod, 'charMod'), grantTalent: payloadFige(opDefs.grantTalent, 'grantTalent'),
+    testMod: payloadFige(opDefs.testMod, 'testMod'), charMod: payloadFige(opDefs.charMod, 'charMod'), grantTalent: payloadFige(opDefs.grantTalent, 'grantTalent'), light: payloadFige(opDefs.light, 'light'),
   };
   const { schema: gameOpPassif } = regimes[SUSPENSIONS_PASSIVES] === 'admis'
     ? unionDesOps({ ...chargesDuPassif, suppressTalents: nommerNoeud(suspensionDeTalentsPassiveSchema, { label: OP_LABEL.suppressTalents }) }, regimesDuPassif, commun)

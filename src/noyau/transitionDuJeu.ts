@@ -59,8 +59,11 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJe
 /** Les entrées de la vision du groupe (`VisionInput`, `visionState.ts`). */
 const ENTREES_DE_LA_VISION = ['scene', 'battle', 'party', 'meneurChoisi', 'partyPos', 'gameTime', 'lightLevel'] as const satisfies readonly (keyof EtatDeJeu)[];
 
+/** Les champs qui gardent la fiche d'un PNJ hors d'une rencontre. */
+const CHAMPS_DES_PNJ = ['fichesDesPnj', 'pnjsHeberges'] as const satisfies readonly ChampAuxCombattants[];
+
 /** Ce que lit la projection des passifs (`passifsProjetesSuivis`), le lieu où un `tantQue` se juge compris (`faitsDuLieu`). */
-const ENTREES_DES_PASSIFS = [...ENTREES_DE_LA_VISION, 'compagnies', 'compagnieDuGroupe', 'possessions', 'vessel', 'travelPlan', 'tourDeCampagne', 'worldMap', 'entreprises', 'ravitaillementEchange', 'detenus'] as const satisfies readonly (keyof EtatDeJeu)[];
+const ENTREES_DES_PASSIFS = [...ENTREES_DE_LA_VISION, 'compagnies', 'compagnieDuGroupe', 'possessions', 'vessel', 'travelPlan', 'tourDeCampagne', 'worldMap', 'entreprises', 'ravitaillementEchange', 'detenus', ...CHAMPS_DES_PNJ] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /**
  * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 04 l.159-172, l.293), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 13 l.388-398) : une écriture qui change l'heure,
@@ -99,6 +102,7 @@ function objetsSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
  * (`passifsDuPersonnel`) : il est copié (`combattantsReecrits`). ADE3 70 l.27 ; ADE3 71 l.15 ; ADE3 11 l.21
  * Un `tantQue` se juge là où se tient qui le reçoit : reçu d'autrui et tenu, il se projette déplié ; du porteur lui-même et tenu, il se
  * projette tel quel, et `passifsSousCondition` en sert les passifs ; ceux d'une zone (`passifsDesZones`) aussi, sous un `tantQue` toujours tenu. Les Traits prêtés suivent (`synchroniserLesTraitsConferes`), et en combat les États dérivés (`syncDerivedConditions`).
+ * La bête d'un héros placé, hors de la file, et la fiche gardée d'un PNJ (`CHAMPS_DES_PNJ`) reçoivent les leurs de même.
  * LRCC 23 l.429 ; LDB 48 l.595-603 ; VDM 08 l.259-272
  */
 function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
@@ -141,16 +145,25 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
   // Hors rencontre, une aura n'unit qu'un maître et ses bêtes liées (`aurasDuCombat`) : un héros se projette sans les autres.
   const seul = (c: Combatant): ReturnType<typeof aurasDuCombat> => {
     const siennes = possessions.filter((p) => p.ownerId === c.id);
-    const betes = siennes.flatMap((p) =>
-      (!enFile.has(p.uid) && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && estLieeAuMaitre(p, cat) ? [tablesPosees().projeterLaBeteHorsRencontre(p, cat)] : []));
-    return aurasDuCombat(null, [c, ...betes].map((x) => ({ ...x, pos: undefined })), siennes);
+    const betes = siennes.flatMap((p) => {
+      const bete = !enFile.has(p.uid) && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && p.nature === 'bete' && tablesPosees().projeterLaBeteHorsRencontre(p, cat);
+      return bete ? [{ bete, liee: estLieeAuMaitre(p, cat) }] : [];
+    });
+    const auras = aurasDuCombat(null, [c, ...betes.flatMap(({ bete, liee }) => (liee ? [bete] : []))].map((x) => ({ ...x, pos: undefined })), siennes);
+    // La projection d'une bête est une par version de sa possession (`laBeteHorsRencontre`) : ses passifs s'y posent en place.
+    for (const { bete } of betes) {
+      bete.passifsProjetes = voulusPour(bete, auras);
+      synchroniserLesTraitsConferes(bete, cat);
+    }
+    return auras;
   };
   const duPersonnel = passifsDuPersonnel(s);
   const memeAide = JSON.stringify([...duPersonnel]) === JSON.stringify([...passifsDuPersonnel(prev)]);
   // Sans navire et à même aide du personnel, l'écriture d'un héros ou d'une compagnie ne touche que les passifs de ceux qu'elle remplace.
-  const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c) => {
-    if (!libres.has(c.id)) return c;
-    const voulus = voulusPour(c, seul(c), duPersonnel);
+  const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c, champ) => {
+    const pnj = CHAMPS_DES_PNJ.some((x) => x === champ) && !enFile.has(c.id);
+    if (!pnj && !libres.has(c.id)) return c;
+    const voulus = pnj ? voulusPour(c) : voulusPour(c, seul(c), duPersonnel);
     const inchange = memes(c, voulus);
     if (inchange && sansPret(c)) return c;
     const rapproche = { ...c, passifsProjetes: voulus };

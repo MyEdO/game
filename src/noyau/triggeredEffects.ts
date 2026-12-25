@@ -435,7 +435,7 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
     const candidats = combatantsWithinRadius(get().scene, center.pos, radius, battle.combatants,
       (c) => (c.id === inclus || (c.id !== center.id && c.id !== actor.id)) && !isOutOfAction(c, cat)
         && (inner === undefined || dist(c) > inner)
-        && (!parmi || evalCondition(parmi, combatConditionCtx(c, { caster: actor, catalogue: cat }, faitsDuLieu(get)), cat)),
+        && (!parmi || evalCondition(parmi, combatConditionCtx(c, { caster: actor, centreDeZone: center.pos, catalogue: cat }, faitsDuLieu(get)), cat)),
       (_ctr, c) => dist(c));
     if (!on.auHasard || candidats.length < 2) return { cibles: candidats };
     return {

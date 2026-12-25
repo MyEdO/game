@@ -55,7 +55,7 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
     cibleEnVue: ctx.cibleEnVue, roundDeCombat: ctx.round !== undefined,
     target: vueDeLaCible(buildActorView(c, cat), ctx.blessuresRecues), caster: buildActorView(ctx.caster, cat), victime: buildActorView(ctx.victime, cat),
     get monde() { return lieu?.monde; },
-    ...(lieu ? { faitsDuLieu: (qui) => { const corps = qui === 'caster' ? ctx.caster : c; return corps && lieu.duCorps(corps); } } : {}),
+    ...(lieu ? { faitsDuLieu: (qui) => { const corps = qui === 'caster' ? ctx.caster : c; return corps && lieu.duCorps(corps, { lanceur: ctx.caster, point: ctx.centreDeZone }); } } : {}),
   };
 }
 
