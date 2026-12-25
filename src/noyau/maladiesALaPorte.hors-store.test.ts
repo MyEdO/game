@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { contractDisease, declareDisease, poserLeTemps, sujetDeContraction } from '../engine/disease';
+import { enJours } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -14,7 +15,9 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
 import { runCascadeImmediate } from './cascade';
 import { bandeDeContraction, crochetDeMaladie, porteurDeContraction } from './maladiesALaPorte';
-import { buildBand } from './rollSeam';
+import { buildBand, openSequence } from './rollSeam';
+import { deferredUpkeepSteps } from './restFlow';
+import { testDEntretien } from './upkeep';
 import { fixtureText } from '../i18n/fixtureText';
 import { lesDesA } from './battleRng.testkit';
 import { membreParId } from './compagnies';
@@ -44,7 +47,7 @@ let banc: Banc;
 const get = () => banc.getState();
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { party: [heros('h1'), heros('h2')] } }); });
 
-const infliger = (c: Combatant) => applyOps(c, [{ op: 'contractDisease', disease: { id: MALADIE }, incubation: 'raw' }], {
+const infliger = (c: Combatant) => applyOps(c, [{ op: 'contractDisease', disease: { id: MALADIE } }], {
   auteurId: null, idNeuf: idsDeTest, catalogue: CATALOGUE, ...crochetDeMaladie(banc.getState, banc.setState),
 });
 const maladieDe = (id: string) => membreParId(get(), id)!.diseases?.[0];
@@ -122,7 +125,7 @@ describe('le temps que la maladie attend', () => {
 
   it('un saut de six jours : la phase neuve attend son dé, puis vit les jours restants et leurs Tests quotidiens', () => {
     const h = membreParId(get(), 'h1')!;
-    h.diseases = [contractDisease(PHASEE, { incubation: 0, duration: 2 }, CATALOGUE)!];
+    h.diseases = [contractDisease(PHASEE, { incubation: 'instant', duration: enJours(2) }, CATALOGUE)!];
     get().avancerLeTemps(6 * MINUTES_PER_DAY);
     const jouees = draineEtapes(get, 80, (e) => (e.meta?.tempsDe === 'duree' ? 7 : 1));
     expect(jouees.filter((e) => e.kind === 'temps-de-maladie').map((e) => e.meta?.tempsDe)).toEqual(['duree']);
@@ -134,10 +137,20 @@ describe('le temps que la maladie attend', () => {
 
   it('un dé qui tombe sous les jours déjà attendus mène la maladie à sa fin', () => {
     const h = membreParId(get(), 'h1')!;
-    h.diseases = [contractDisease(PHASEE, { incubation: 0, duration: 2 }, CATALOGUE)!];
+    h.diseases = [contractDisease(PHASEE, { incubation: 'instant', duration: enJours(2) }, CATALOGUE)!];
     get().avancerLeTemps(6 * MINUTES_PER_DAY);
     const jouees = draineEtapes(get, 80, () => 1);
     expect(jouees.filter((e) => e.kind === 'maladie-test-quotidien').flatMap((e) => e.participants ?? []).length, 'aucun Test au-delà de la Durée tombée').toBe(3);
     expect(membreParId(get(), 'h1')!.diseases ?? []).toEqual([]);
+  });
+});
+
+describe('le d100 d’un vivre qui lasse (SYL 16 l.72)', () => {
+  it.each([[20, [MALADIE]], [21, []]])('à 20 %%, un %i', (de, attendues) => {
+    const risque = testDEntretien(membreParId(get(), 'h1')!, 1, { kind: 'risque-de-maladie', label: MALADIE, pourcent: 20, meta: { diseaseName: MALADIE } }, undefined, CATALOGUE);
+    openSequence(banc.getState, banc.setState, { title: fixtureText('Repas'), icon: 'medical/infection', purpose: 'test', steps: deferredUpkeepSteps(get(), [risque], 0, CATALOGUE) });
+    expect(get().pendingCascade!.participants.map((e) => [e.kind, e.actorId, e.result?.success])).toEqual([['risque-de-maladie', 'h1', undefined]]);
+    draineEtapes(get, 10, (e) => (e.kind === 'risque-de-maladie' ? de : 5));
+    expect(['h1', 'h2'].map((id) => (membreParId(get(), id)!.diseases ?? []).map((d) => d.id))).toEqual([attendues, []]);
   });
 });

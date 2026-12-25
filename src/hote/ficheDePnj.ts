@@ -135,10 +135,13 @@ function atoutsEtDefauts(f: FicheDuPorteur, c: Complements): Entree[] {
   return [...vus.values()];
 }
 
+/** L'ordre du statbloc imprimé, par le nom. */
+const parNom = (a: Entree, b: Entree): number => a.nom.localeCompare(b.nom, 'fr');
+
 /** Les sections de la fiche, dans l'ordre du statbloc, chacune sous le bandeau de sa clé du catalogue ou son titre, et
  *  ses entrées ; Atouts et défauts si l'auteur en veut les descriptions. */
 const SECTIONS_DE_LA_FICHE: readonly (readonly [string, MsgKey | string, (f: FicheDuPorteur, c: Complements, d: Descriptions) => Entree[]])[] = [
-  ['attaques', 'ecran.statbloc.attaques', (f) => f.armes.map((a) => ({ nom: a.libelle, renvoi: a.renvoi, valeur: a.valeur, precision: precisionDe(weaponStatParts(a.profil), a.qualites) }))],
+  ['attaques', 'ecran.statbloc.attaques', (f) => f.armes.map((a) => ({ nom: a.libelle, renvoi: a.renvoi, precision: precisionDe([`${t('ecran.statbloc.test')} ${a.valeur}`, ...weaponStatParts(a.profil)], a.qualites) }))],
   ['armure', 'ecran.statbloc.armure', (f, c) => [
     ...(c.bonusDEndurance === undefined ? [] : [{ nom: 'Bonus d’Endurance', valeur: c.bonusDEndurance }]),
     ...c.armures.map((a) => ({ nom: a.libelle, renvoi: a.renvoi, valeur: `+${a.pa}`, precision: precisionDe(a.emplacement ? [a.emplacement] : [], a.qualites, ' ; ') })),
@@ -146,8 +149,8 @@ const SECTIONS_DE_LA_FICHE: readonly (readonly [string, MsgKey | string, (f: Fic
   ]],
   ['traits', 'ecran.statbloc.traits', (f) => f.traits.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, sorteDeDescription: 'traits' }))],
   ['mutations', 'ecran.statbloc.mutations', (f) => f.mutations.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, sorteDeDescription: 'mutations' }))],
-  ['competences', 'ecran.statbloc.competences', (f) => f.competences.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, valeur: x.valeur }))],
-  ['talents', 'ecran.statbloc.talents', (f) => f.talents.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, valeur: fois(x.fois), sorteDeDescription: 'talents' }))],
+  ['competences', 'ecran.statbloc.competences', (f) => f.competences.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, valeur: x.valeur })).sort(parNom)],
+  ['talents', 'ecran.statbloc.talents', (f) => f.talents.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, valeur: fois(x.fois), sorteDeDescription: 'talents' as const })).sort(parNom)],
   ['sorts', 'ecran.statbloc.sorts', (f, c) => rangesSousLeurListe(f.sorts, c)],
   ['prieres', 'ecran.statbloc.prieres', (f, c) => rangesSousLeurListe(f.prieres, c)],
   ['atouts', 'Atouts et défauts', (f, c, d) => (d.sortes.includes('qualites') ? atoutsEtDefauts(f, c) : [])],

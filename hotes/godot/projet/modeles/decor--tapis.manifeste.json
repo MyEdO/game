@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "tapis"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "rouge",
+      "palette": "accent",
+      "matiere": "prop--toile-rouge"
+    },
+    {
+      "nom": "bleu",
+      "palette": "vet1",
+      "matiere": "prop--toile-bleu-vert"
+    },
+    {
+      "nom": "ecru",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "ocre",
+      "palette": "cuir",
+      "matiere": "prop--toile-orange"
+    }
+  ],
+  "glb": {
+    "sha256": "6e887f2881e1a26d13cc240fc1b4f8a4e191d7cebe231c294e8ad84aa71382e0",
+    "octets": 160980
+  }
+}

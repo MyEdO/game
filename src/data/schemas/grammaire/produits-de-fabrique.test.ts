@@ -227,7 +227,7 @@ describe('lecture — `classeDeProduit` nomme la fabrique, le rôle et les clés
       'arbreDeFlow flow.do {}',
       'arbreDeFlow flow.if {}',
       'noeudTest test {}',
-      `proseNommee flow.choice.invite ${JSON.stringify({ alternative: 'optional<:literal["true"]>', cout: `optional<:${empreinteDeNoeud(coutDuChoixSchema)}>`, icon: ICONE, kind: 'literal["choix"]', non: 'optional<:lazy>', oui: 'lazy', prix: PRIX, unanime: 'optional<:enum["investisseurs"]>' })}`,
+      `proseNommee flow.choice.invite ${JSON.stringify({ alternative: 'optional<:literal["true"]>', auJoueur: 'optional<:literal["true"]>', chacunParmi: 'optional<:array<[]:pipe<:string,:transform>>>', cout: `optional<:${empreinteDeNoeud(coutDuChoixSchema)}>`, icon: ICONE, kind: 'literal["choix"]', non: 'optional<:lazy>', oui: 'lazy', prix: PRIX, unanime: 'optional<:enum["investisseurs"]>' })}`,
     ]);
   });
 
@@ -237,7 +237,7 @@ describe('lecture — `classeDeProduit` nomme la fabrique, le rôle et les clés
       'arbreDeFlow flow.do {}',
       'arbreDeFlow flow.if {}',
       'noeudTest test {}',
-      `proseNommee flow.choice.invite ${JSON.stringify({ alternative: 'optional<:literal["true"]>', cout: `optional<:${empreinteDeNoeud(coutChiffreSchema)}>`, icon: ICONE, kind: 'literal["choix"]', non: 'optional<:lazy>', oui: 'lazy', prix: PRIX, unanime: 'optional<:enum["investisseurs"]>' })}`,
+      `proseNommee flow.choice.invite ${JSON.stringify({ alternative: 'optional<:literal["true"]>', auJoueur: 'optional<:literal["true"]>', chacunParmi: 'optional<:array<[]:pipe<:string,:transform>>>', cout: `optional<:${empreinteDeNoeud(coutChiffreSchema)}>`, icon: ICONE, kind: 'literal["choix"]', non: 'optional<:lazy>', oui: 'lazy', prix: PRIX, unanime: 'optional<:enum["investisseurs"]>' })}`,
     ]);
   });
 

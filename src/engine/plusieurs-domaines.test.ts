@@ -52,7 +52,7 @@ describe('un Sort commun se retient sous un Domaine (HEPG 35 l.25-29)', () => {
   it('le seuil du Domaine suivant ne compte pas deux fois un sort (HEPG 35 l.25)', () => {
     const w = mageDeDeuxDomaines({ skills: [focalisation(A, 20), focalisation(B, 20)] });
     retenant(w, SORT_COMMUN.id, A, B);
-    expect(arcaneDomainGate(w, METAL, cat)).toEqual({ ok: false, reason: { motif: 'prevDomain', domain: { id: B }, advances: 20, known: 0 } });
+    expect(arcaneDomainGate(w, METAL, cat)).toEqual({ ok: false, reason: { motif: 'prevDomain', domain: { id: B }, advances: 20, known: 0, sorts: 8, augmentations: 20 } });
   });
 
   it('il se lance dans les seuls Domaines où il est retenu, le premier à défaut de choix ; sans inscription, dans tous', () => {

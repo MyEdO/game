@@ -36,9 +36,9 @@ describe('le combattant qu’une zone de l’écran montre', () => {
     expect(['b1', 'r', 'm'].map((id) => combattantDeLEcran(etat, id)?.id)).toEqual(['b1', 'r', 'm']);
   });
 
-  it('le candidat, hors de l’univers des jets, s’y trouve par sa réserve', () => {
+  it('le candidat, porteur des dés de ses dotations, s’y trouve par sa réserve', () => {
     const { etat } = partie();
-    expect(porteurParId(etat, 'm'), 'le candidat n’est porteur d’aucun jet').toBeUndefined();
+    expect(porteurParId(etat, 'm')).toBe(placeDuHeros(etat, 'm')!.heros);
     expect(combattantDeLEcran(etat, 'm')).toBe(placeDuHeros(etat, 'm')!.heros);
   });
 

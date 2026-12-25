@@ -1,12 +1,11 @@
 /**
- * Les fenêtres peintes du bâti porté (conception V2a-1 § 3.4, § 11 M2) : aux étages sans croisée d'habillage, les
- * baies visibles de l'atlas reçoivent une croisée (`shutter` de `city.js`). Une croisée posée cède à toute pièce
- * qu'elle pénètre de plus d'1 mm (découpe de `angles.ts`), la
- * face peinte et les pièces du mur qui la porte exceptées ; elle n'est retirée que si sa baie est cachée, pièces
+ * Les croisées du bâti porté (conception V2a-1 § 3.4, § 11 M2) : aux étages sans croisée d'habillage, chaque face `baie`
+ * d'un mur reçoit une croisée (`shutter` de `city.js`). Une croisée posée cède à toute pièce qu'elle pénètre de plus d'1 mm
+ * (découpe de `angles.ts`), la baie et les pièces du mur qui la porte exceptées ; elle n'est retirée que si sa baie est cachée, pièces
  * pénétrantes comprises. Se lit après la règle d'angle : l'habillage qu'elle lit n'est plus découpé ensuite.
  */
 import type { Scene } from '../scene';
-import type { AtelierDeBati, FaceDeBati, PieceDeBati, PointDeBati, UvDeBati } from './atelier';
+import { teinteDe, type AtelierDeBati, type FaceDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import {
   appliquer, appui, boite, disjointe, emprisesDuBati, EPS, formesDePiece, massesDe, normale, normaleDehors, norme, penetration,
   PENETRATION, planAuNiveau, scal, sous, unitaire, versantsParEmprise, type Boite, type Convexe, type Emprise3, type Masse, type OpDAngle, type PlanDeCoupe,
@@ -17,12 +16,6 @@ import type { PorteDuBati } from './portesDuBati';
 
 type V3 = PointDeBati;
 
-/** `patina` de `optics.js`, matière `facades` : six croisées et une vitrine de l'atlas, `[cx, cy, w, h]` en coordonnées du quart `fract(uv·2)`. */
-const BAIES: readonly (readonly [number, number, number, number])[] = [
-  [0.252, 0.883, 0.115, 0.126], [0.526, 0.883, 0.115, 0.126], [0.8, 0.883, 0.115, 0.126],
-  [0.252, 0.619, 0.115, 0.126], [0.526, 0.619, 0.115, 0.126], [0.8, 0.619, 0.115, 0.126],
-  [0.681, 0.268, 0.292, 0.169],
-];
 /** Le pas de la trame de couverture (m). */
 const TRAME = 0.05;
 /** L'écart sous lequel un point est sur une face, et la distance d'un côté de l'anneau sous laquelle il porte la face (m). */
@@ -32,24 +25,6 @@ const PORTEE_DU_COTE = 1;
 const PEINTURE = 0x76513b;
 /** Le côté (m) des cases du plan où se cherchent les pièces qu'une croisée peut pénétrer. */
 const CASE = 4;
-
-/** L'application affine uv → monde de la face, portée par trois sommets et vérifiée sur tous ; `null` si ses UV ne sont pas
- *  affines. */
-function applicationDesUv(f: FaceDeBati): ((u: UvDeBati) => V3) | null {
-  const n = f.pts.length;
-  for (const [i1, i2] of [[1, n - 1], [1, 2]]) {
-    const [p0, p1, p2] = [f.pts[0], f.pts[i1], f.pts[i2]], [t0, t1, t2] = [f.uv[0], f.uv[i1], f.uv[i2]];
-    const d1 = [t1[0] - t0[0], t1[1] - t0[1]], d2 = [t2[0] - t0[0], t2[1] - t0[1]], det = d1[0] * d2[1] - d1[1] * d2[0];
-    if (Math.abs(det) < 1e-15) continue;
-    const e1 = sous(p1, p0), e2 = sous(p2, p0);
-    const A = (u: UvDeBati): V3 => {
-      const r = [u[0] - t0[0], u[1] - t0[1]], al = (r[0] * d2[1] - r[1] * d2[0]) / det, be = (d1[0] * r[1] - d1[1] * r[0]) / det;
-      return [p0[0] + al * e1[0] + be * e2[0], p0[1] + al * e1[1] + be * e2[1], p0[2] + al * e1[2] + be * e2[2]];
-    };
-    if (f.pts.every((q, i) => norme(sous(A(f.uv[i]), q)) <= SUR_LA_FACE)) return A;
-  }
-  return null;
-}
 
 /** La normale du dehors, horizontale, d'une face de `e` : celle de son côté s'il est connu, sinon celle du côté de
  *  l'anneau parallèle à la face et le plus proche (à moins de `PORTEE_DU_COTE`), sinon le sens qui s'éloigne du centre de
@@ -76,37 +51,25 @@ function dehorsDe(f: FaceDeBati, cote: number | null, e: Emprise3 | undefined): 
   return oriente([c[0] - m[0], 0, c[2] - m[1]]);
 }
 
-/** Les baies de `BAIES` que la face montre sur plus du quart de leur aire, chacune coupée à la face (§ 3.4 règle 1). */
-function baiesDeLaFace(f: FaceDeBati): { quart: [number, number]; k: number; coins: [V3, V3, V3, V3] }[] {
-  const A = applicationDesUv(f);
-  if (!A) return [];
-  const us = f.uv.map((t) => t[0]), vs = f.uv.map((t) => t[1]);
-  const [u0, u1, v0, v1] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
-  const sortie: ReturnType<typeof baiesDeLaFace> = [];
-  for (let qx = Math.floor(u0 * 2); qx < u1 * 2; qx++) for (let qy = Math.floor(v0 * 2); qy < v1 * 2; qy++) BAIES.forEach(([cx, cy, w, h], k) => {
-    const R = [(qx + cx - w / 2) / 2, (qx + cx + w / 2) / 2, (qy + cy - h / 2) / 2, (qy + cy + h / 2) / 2];
-    let poly: UvDeBati[] = f.uv.map((t) => [t[0], t[1]]);
-    for (const [ax, s, lim] of [[0, 1, R[0]], [0, -1, R[1]], [1, 1, R[2]], [1, -1, R[3]]] as const) {
-      const coupe: UvDeBati[] = [];
-      poly.forEach((b, i) => {
-        const a = poly[(i + poly.length - 1) % poly.length], da = s * (a[ax] - lim), db = s * (b[ax] - lim);
-        if (da >= 0 !== db >= 0) {
-          const t = da / (da - db);
-          coupe.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
-        }
-        if (db >= 0) coupe.push(b);
-      });
-      poly = coupe;
-      if (!poly.length) break;
-    }
-    if (poly.length < 3) return;
-    const aireUv = Math.abs(poly.reduce((s2, a, i) => s2 + a[0] * poly[(i + 1) % poly.length][1] - poly[(i + 1) % poly.length][0] * a[1], 0)) / 2;
-    if (aireUv <= 0.25 * (w / 2) * (h / 2)) return;
-    const xs = poly.map((t) => t[0]), ys = poly.map((t) => t[1]);
-    const [U0, U1, V0, V1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    sortie.push({ quart: [qx, qy], k, coins: [A([U0, V0]), A([U1, V0]), A([U1, V1]), A([U0, V1])] });
+/** Les coins de la face debout `f`, de normale `n` : son pied, d'un bord à l'autre, puis son haut dans l'ordre inverse. */
+function coinsDe(f: FaceDeBati, n: V3): [V3, V3, V3, V3] {
+  const o = f.pts[0], e: V3 = [n[2], 0, -n[0]], u = f.pts.map((q) => scal(sous(q, o), e)), y = f.pts.map((q) => q[1]);
+  const [g, d, bas, haut] = [Math.min(...u), Math.max(...u), Math.min(...y), Math.max(...y)];
+  const au = (t: number, h: number): V3 => [o[0] + e[0] * t, h, o[2] + e[2] * t];
+  return [au(g, bas), au(d, bas), au(d, haut), au(g, haut)];
+}
+
+/** Ce que la baie `f` de la pièce `p` montre de loin : un cadre de bois et sa vitre, une sur quatre éclairée. */
+export function vitreAuLoin(f: FaceDeBati, p: PieceDeBati, e: Emprise3 | undefined): FaceDeBati[] {
+  const n = dehorsDe(f, p.cote, e);
+  if (!n) return [];
+  const coins = coinsDe(f, n), [a, , c] = coins, axe: V3 = [n[2], 0, -n[0]];
+  const pan = (mat: string, hex: number, avance: number, bord: number): FaceDeBati => ({
+    mat, ...teinteDe(hex), uv: [[0, 0], [0.4, 0], [0.4, 0.5], [0, 0.5]],
+    pts: coins.map(([x, y, z], i): V3 => { const s = i === 0 || i === 3 ? -bord : bord; return [x + axe[0] * s + n[0] * avance, y + (i < 2 ? -bord : bord), z + axe[2] * s + n[2] * avance]; }),
   });
-  return sortie;
+  const eclairee = Math.floor(Math.abs(a[0] * 7.3 + c[2] * 3.1 + a[1] * 5.7)) % 4 === 0;
+  return [pan('oak', 0x5a4230, 0.03, 0.1), eclairee ? pan('glow', 0x8a5a26, 0.05, 0) : pan('flat', 0x2a3438, 0.05, 0)];
 }
 
 /** La baie conserve le plus large intervalle libre entre les huisseries de son mur. */
@@ -226,7 +189,7 @@ function opContre(b: Convexe, lame: boolean, c: V3): OpDAngle | null {
 /** Une pièce qui compte contre une croisée posée : sa pièce reçue ou posée (rang dans la sortie), ou une masse d'autrui. */
 type Obstacle = { rang: number; piece: PieceDeBati; formes: Convexe[] } | { masse: Masse };
 
-/** Les croisées posées sur les baies des murs `facades` et panneaux `fenetrePeinte` réglés par `reglerLesAngles`, par la
+/** Les croisées posées sur sur les panneaux `baie` réglés par `reglerLesAngles`, par la
  *  `menuiserie` de l'`atelier` : les pièces reçues suivies des croisées. */
 export function poserLesCroisees(
   pieces: readonly PieceDeBati[],
@@ -310,88 +273,83 @@ export function poserLesCroisees(
   };
 
   pieces.forEach((p, ip) => p.faces.forEach((f) => {
-    if ((f.mat !== 'facades' && f.mat !== 'fenetrePeinte') || f.pts.length < 3) return;
+    if (f.mat !== 'baie') return;
     if (maisons.get(p.emprise)?.fenetresManuelles) return;
     const etage = etageDe(p, f);
     const e = emprises.get(p.emprise), n = dehorsDe(f, p.cote, e && etage ? planAuNiveau(e, etage.etage) : e);
     if (!n) return;
     if (etage && habilles.has(etage.cle)) return;
-    const candidates = baiesDeLaFace(f);
-    if (!candidates.length) return;
-    const rangee = candidates.reduce((a, b) => b.coins[3][1] - b.coins[0][1] > a.coins[3][1] - a.coins[0][1] ? b : a);
-    for (const { quart, k, coins } of candidates) {
-      if (etage) {
-        if (quart[1] !== rangee.quart[1] || BAIES[k][1] !== BAIES[rangee.k][1]) continue;
-        const descente = Math.max(0, coins[3][1] + 0.34 - etage.plafond);
-        for (const q of coins) q[1] -= descente;
-      }
-      if (!ajusterBaie(p, coins)) continue;
-      const memeEmprise = (parEmprise.get(p.emprise) ?? []).filter((i) => i !== ip);
-      if (couverture(coins, n, memeEmprise, [])) continue;
-      // § 3.4 règle 2 : `shutter`, au repère de la baie, +z local selon la normale du dehors
-      const c = coins.reduce((s, q): V3 => [s[0] + q[0] / 4, s[1] + q[1] / 4, s[2] + q[2] / 4], [0, 0, 0]);
-      const w = norme(sous(coins[1], coins[0])), h = norme(sous(coins[3], coins[0]));
-      const base: [number, number, number] = [c[0], c[2], Math.atan2(-n[0], n[2])];
-      const avant = atelier.pieces.length;
-      atelier.rattacher(p.emprise, p.cote, 'remplacement');
-      atelier.base(...base);
-      menuiserie.windowAt(0, c[1], 0, w, h, PEINTURE, Math.floor(base[0] + base[1] + c[1]), false, maisons.get(p.emprise)?.fenetres);
-      const croisee = atelier.pieces.slice(avant);
+    const coins = coinsDe(f, n);
+    if (etage) {
+      const descente = Math.max(0, coins[3][1] + 0.34 - etage.plafond);
+      for (const q of coins) q[1] -= descente;
+    }
+    if (!ajusterBaie(p, coins)) return;
+    const memeEmprise = (parEmprise.get(p.emprise) ?? []).filter((i) => i !== ip);
+    if (couverture(coins, n, memeEmprise, [])) return;
+    // § 3.4 règle 2 : `shutter`, au repère de la baie, +z local selon la normale du dehors
+    const c = coins.reduce((s, q): V3 => [s[0] + q[0] / 4, s[1] + q[1] / 4, s[2] + q[2] / 4], [0, 0, 0]);
+    const w = norme(sous(coins[1], coins[0])), h = norme(sous(coins[3], coins[0]));
+    const base: [number, number, number] = [c[0], c[2], Math.atan2(-n[0], n[2])];
+    const avant = atelier.pieces.length;
+    atelier.rattacher(p.emprise, p.cote, 'remplacement');
+    atelier.base(...base);
+    menuiserie.windowAt(0, c[1], 0, w, h, PEINTURE, Math.floor(base[0] + base[1] + c[1]), undefined, maisons.get(p.emprise)?.fenetres);
+    const croisee = atelier.pieces.slice(avant);
 
-      // § 3.4 règle 5 : ce qui compte, hors la face peinte et le mur qui la porte (de l'emprise, ce qui passe devant son
-      // plan et l'habillage de ses autres murs)
-      const devant = (q: PieceDeBati) => q.faces.some((g) => g.pts.some((x) => scal(sous(x, coins[0]), n) > PENETRATION));
-      const bc = boite(croisee.flatMap((q) => q.faces.map((f) => f.pts)));
-      const obstacles = [...new Set(cases(bc).flatMap((c) => grille.get(c) ?? []))].sort((a, b) => a - b)
-        .flatMap((i): Obstacle[] => {
-          if (i >= pieces.length + masses.length) {
-            const r = posees[i - pieces.length - masses.length];
-            return disjointe(bc, boiteDe(r)) ? [] : [{ rang: r, piece: sortie[r], formes: formesDe(r) }];
-          }
-          if (i >= pieces.length) {
-            const m = masses[i - pieces.length];
-            return m.emprise !== p.emprise && !disjointe(bc, m.convexe) ? [{ masse: m }] : [];
-          }
-          const q = pieces[i], habillage = q.role === 'habillage';
-          return i !== ip && !disjointe(bc, boiteDe(i)) && (q.emprise === p.emprise ? devant(q) || (habillage && q.cote !== p.cote) : habillage) ? [{ rang: i, piece: q, formes: formesDe(i) }] : [];
-        });
-      const penetrantes = new Set<Obstacle>();
-      // la règle 5 rejouée sur les morceaux jusqu'au point fixe : un morceau peut pénétrer ce que la pièce entière ne
-      // pénétrait pas (axes séparateurs du morceau, couvercles compris)
-      const morceaux = croisee.flatMap((q) => {
-        const ops: OpDAngle[] = [], vus = new Set<Obstacle>();
-        let m = [q];
-        for (;;) {
-          const fm = m.flatMap(formesDePiece), avant = ops.length;
-          for (const o of obstacles) {
-            if (vus.has(o)) continue;
-            const autres = 'masse' in o ? [o.masse.convexe] : o.formes;
-            const touchees = autres.filter((b) => fm.some((a) => penetration(a, b) > PENETRATION));
-            if (!touchees.length) continue;
-            vus.add(o);
-            penetrantes.add(o);
-            for (const b of touchees) {
-              const op = 'masse' in o ? { oter: o.masse.plans } : opContre(b, o.piece.forme === 'lame', c);
-              if (op) ops.push(op);
-            }
-          }
-          if (ops.length === avant) break;
-          m = appliquer(q, ops).fragments;
+    // § 3.4 règle 5 : ce qui compte, hors la face peinte et le mur qui la porte (de l'emprise, ce qui passe devant son
+    // plan et l'habillage de ses autres murs)
+    const devant = (q: PieceDeBati) => q.faces.some((g) => g.pts.some((x) => scal(sous(x, coins[0]), n) > PENETRATION));
+    const bc = boite(croisee.flatMap((q) => q.faces.map((f) => f.pts)));
+    const obstacles = [...new Set(cases(bc).flatMap((c) => grille.get(c) ?? []))].sort((a, b) => a - b)
+      .flatMap((i): Obstacle[] => {
+        if (i >= pieces.length + masses.length) {
+          const r = posees[i - pieces.length - masses.length];
+          return disjointe(bc, boiteDe(r)) ? [] : [{ rang: r, piece: sortie[r], formes: formesDe(r) }];
         }
-        return m;
+        if (i >= pieces.length) {
+          const m = masses[i - pieces.length];
+          return m.emprise !== p.emprise && !disjointe(bc, m.convexe) ? [{ masse: m }] : [];
+        }
+        const q = pieces[i], habillage = q.role === 'habillage';
+        return i !== ip && !disjointe(bc, boiteDe(i)) && (q.emprise === p.emprise ? devant(q) || (habillage && q.cote !== p.cote) : habillage) ? [{ rang: i, piece: q, formes: formesDe(i) }] : [];
       });
+    const penetrantes = new Set<Obstacle>();
+    // la règle 5 rejouée sur les morceaux jusqu'au point fixe : un morceau peut pénétrer ce que la pièce entière ne
+    // pénétrait pas (axes séparateurs du morceau, couvercles compris)
+    const morceaux = croisee.flatMap((q) => {
+      const ops: OpDAngle[] = [], vus = new Set<Obstacle>();
+      let m = [q];
+      for (;;) {
+        const fm = m.flatMap(formesDePiece), avant = ops.length;
+        for (const o of obstacles) {
+          if (vus.has(o)) continue;
+          const autres = 'masse' in o ? [o.masse.convexe] : o.formes;
+          const touchees = autres.filter((b) => fm.some((a) => penetration(a, b) > PENETRATION));
+          if (!touchees.length) continue;
+          vus.add(o);
+          penetrantes.add(o);
+          for (const b of touchees) {
+            const op = 'masse' in o ? { oter: o.masse.plans } : opContre(b, o.piece.forme === 'lame', c);
+            if (op) ops.push(op);
+          }
+        }
+        if (ops.length === avant) break;
+        m = appliquer(q, ops).fragments;
+      }
+      return m;
+    });
 
-      // § 11 M2 : retirée seulement si la baie est cachée, pièces pénétrantes d'autrui comprises
-      const dAutrui = [...penetrantes].filter((o) => ('masse' in o ? true : o.piece.emprise !== p.emprise));
-      if (dAutrui.length) {
-        const rangs = dAutrui.flatMap((o) => ('rang' in o ? [o.rang] : []));
-        if (couverture(coins, n, [...memeEmprise, ...rangs], dAutrui.flatMap((o) => ('masse' in o ? [o.masse] : [])))) continue;
-      }
-      for (const m of morceaux) {
-        sortie.push(m);
-        ranger(boiteDe(sortie.length - 1), pieces.length + masses.length + posees.length);
-        posees.push(sortie.length - 1);
-      }
+    // § 11 M2 : retirée seulement si la baie est cachée, pièces pénétrantes d'autrui comprises
+    const dAutrui = [...penetrantes].filter((o) => ('masse' in o ? true : o.piece.emprise !== p.emprise));
+    if (dAutrui.length) {
+      const rangs = dAutrui.flatMap((o) => ('rang' in o ? [o.rang] : []));
+      if (couverture(coins, n, [...memeEmprise, ...rangs], dAutrui.flatMap((o) => ('masse' in o ? [o.masse] : [])))) return;
+    }
+    for (const m of morceaux) {
+      sortie.push(m);
+      ranger(boiteDe(sortie.length - 1), pieces.length + masses.length + posees.length);
+      posees.push(sortie.length - 1);
     }
   }));
   return { pieces: sortie };

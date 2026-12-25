@@ -8,6 +8,7 @@ import { travelActivitySpec, type ActivityDef } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { ennemies, memeVille } from '../engine/factions';
 import { possesses, testValue } from '../engine/skills';
+import type { PorteurDeFiche } from '../engine/statblock';
 import type { Combatant } from '../engine/types';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -40,10 +41,13 @@ export const cleDuPosteARecruter = (p: PosteARecruter): string => ('activite' in
  *  (`refusDuProfil`). #1816 */
 export const carriereDeLaRecrue = (r: Pick<RecrueDeCarriere<Livre>, 'carriere'>, cat: Catalogue): string => carriereSousLEdition(r.carriere, cat) ?? r.carriere;
 
+/** Les ids des gabarits de créature de la fiche `f`, dans leur ordre. */
+const gabaritsDe = (f: Pick<PorteurDeFiche, 'gabarits'> | undefined): string => (f?.gabarits ?? []).map((g) => g.id).join(' ');
+
 /** Ce qui apparie un membre à la recrue `r` : la carrière d'une recrue de la création (`carriereDeLaRecrue`), la créature
- *  d'une recrue de la donnée (`Combatant.creatureId`). MyEdO/game#5958 */
+ *  d'une recrue de la donnée (`Combatant.creatureId`) et les gabarits de sa fiche, dans leur ordre. MyEdO/game#5958 ; CRB 113 ; MyEdO/game#7495 */
 const appariement = (r: RecrueDuProfil<Livre>, cat: Catalogue): ((h: Combatant) => boolean) =>
-  'fiche' in r ? (h) => h.creatureId === r.fiche.ref : (h) => h.career === carriereDeLaRecrue(r, cat);
+  'fiche' in r ? (h) => h.creatureId === r.fiche.ref && gabaritsDe(h.porteurDeFiche) === gabaritsDe(r.fiche) : (h) => h.career === carriereDeLaRecrue(r, cat);
 
 /** Les recrues du profil `p` qu'aucun des membres vivants `vivants` ne couvre, dans leur ordre, chacun couvrant une recrue qui
  *  l'apparie (`appariement`), et les membres `enPlus` qui n'en couvrent aucune. */

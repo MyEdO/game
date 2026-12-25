@@ -35,10 +35,8 @@ import { ECRAN_DU_PLAN_DU_LIEU, planDepuis, trajetsDepuis, type PlanMisEnPage, t
 import { offresDeLaCaleSeche } from './seaVoyageFlow';
 import { entreesDuLieu, offreTenue, refusDEntrerAuPoint, refusDePrendreLOffre, servicesDuLieu } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
-import { makeRNG } from '../engine/dice';
 import { codexLookupById } from './codex/registry';
-import { rangeeDeLEtape } from './engendrer';
-import { tirer } from './generateur';
+import { rangeesDuTirage } from './engendrer';
 import { identitesResolues, nommer } from './monde/identites';
 import { fenetreDuJeu } from './combatAuto';
 import { VERBE_DE_CHOIX } from './choixDesFenetres';
@@ -237,12 +235,10 @@ function siteAuLieu(s: Jeu): SiteAuLieu | null {
 function rangeesVues({ tirage }: PlaceService, cat: Catalogue): RangeeVue[] {
   const gen = tirage && entreeDe('generateurs', tirage.generateur.id, cat);
   if (!gen || gen.sortie.genre !== 'etablissement') return [];
-  const { rangees } = tirer(gen, makeRNG(0), cat, tirage.des);
-  const vues = new Set(gen.sortie.vues);
-  return gen.etapes.filter((e) => vues.has(e.id) && rangees[e.id] !== undefined && tirage.des[e.id] !== undefined).map((e) => {
-    const { cible, libelle } = rangeeDeLEtape(e, rangees, cat);
-    return { etape: e.id, libelle: e.label, rangee: libelle, texte: codexLookupById(cible.category, cible.id, bibliothequeDe(cat), cat)?.desc ?? null };
-  });
+  const vues = new Set<string>(gen.sortie.vues);
+  return rangeesDuTirage(gen, tirage, (etape) => vues.has(etape), cat).map(({ etape, cible, libelle }) => ({
+    etape: etape.id, libelle: etape.label, rangee: libelle, texte: codexLookupById(cible.category, cible.id, bibliothequeDe(cat), cat)?.desc ?? null,
+  }));
 }
 
 /** L'écran du lieu qui tient la main (`fenetreDuJeu`) ; `null` : il ne tient pas la main. PUR. */

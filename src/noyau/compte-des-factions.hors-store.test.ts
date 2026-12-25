@@ -185,6 +185,7 @@ describe('les PX d’une victoire (`ReglageDuTour.victoire`)', () => {
       o.partie.etat().ouvrirLeLieu();
       for (const id of [g, groupe]) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
       auSiege(o, 'resoudreLeTour');
+      draineCascade(o.partie.etat); // LDB 09 l.554 : le camp de la réserve
       expect(o.partie.etat().tourDeCampagne!.rencontres, 'témoin : le groupe au camp 0').toMatchObject([{ camps: [[groupe], [g]] }]);
       const avant = [groupe, g].map((id) => px(o, id));
       rendre(o, issue);

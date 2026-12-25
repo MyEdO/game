@@ -12,6 +12,8 @@ import { battleRng, poserBattleRng } from './battleRng';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
+import { testScene } from '../scenes/test-fixture';
+import { porteurParId } from './monde/combatants';
 import { MUTATION_DE_CARRIERE } from './corruptionFlow';
 import { stepReady } from './cascade';
 import { modalOwnerOf } from './modalArbiter';
@@ -83,14 +85,14 @@ describe('la mutation à l’entrée d’un Niveau de carrière (EDOC 13 l.143)'
     expect(heros(banc).corruption).toBe(Math.max(0, 6 - fm));
   });
 
-  it('le réserviste d’une compagnie pilotée hors du groupe : sa mutation et son débit de Points s’écrivent dans sa réserve', () => {
+  it.each([['au monde', { position: { lieu: 'lieu-de-fixture' } }], ['sans position', { position: null }]])('le réserviste d’une compagnie pilotée hors du groupe, %s : sa mutation et son débit de Points s’écrivent dans sa réserve', (_, place) => {
     const banc = bancDuHeros(CULTE);
     const r = heros(banc);
     const fm = bonus(effectiveChar(r, 'force-mentale', CATALOGUE));
     banc.setState({
       party: [combattantDeTest({ id: 'g', kind: 'heros', species: HUMAIN })],
       compagnies: [...banc.getState().compagnies, {
-        id: 'compagnie-pilotee', label: 'Compagnie pilotée', position: { lieu: 'lieu-de-fixture' }, reserve: [{ heros: r, lieu: null }],
+        id: 'compagnie-pilotee', label: 'Compagnie pilotée', ...place, reserve: [{ heros: r, lieu: null }],
         pilotage: { profil: 'profil-de-fixture', dernierTour: 0 },
       }],
     } as never); // ids de fixture hors de l'index des ids
@@ -100,6 +102,7 @@ describe('la mutation à l’entrée d’un Niveau de carrière (EDOC 13 l.143)'
       banc.getState().changerDeCarriere('h', CULTE, 2);
       draineEtapes(banc.getState, 50);
     } finally { poserBattleRng(rngAvant); }
+    expect(porteurParId(banc.getState(), 'h')?.id).toBe('h');
     const reserviste = banc.getState().compagnies.find((c) => c.id === 'compagnie-pilotee')!.reserve[0].heros;
     expect({ mutations: reserviste.mutations?.length, corruption: reserviste.corruption }).toEqual({ mutations: 1, corruption: Math.max(0, 6 - fm) });
   });
@@ -132,6 +135,24 @@ describe('la mutation à l’entrée d’un Niveau de carrière (EDOC 13 l.143)'
     };
     expect(naissance(CULTE)).toEqual([{ [CULTE]: 2 }, [MUTATION_DE_CARRIERE, MUTATION_DE_CARRIERE]]);
     expect(naissance(SANS)).toEqual([{ [SANS]: 2 }, []]);
+  });
+
+  it('les dés qui attendent au lancement tombent avant l’état neuf : le héros part muté comme à sa fenêtre (#7589)', () => {
+    const muter = (solder: (banc: Banc) => void) => {
+      const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
+      const brouillon = brouillonAuxJets(withCareer(withSpecies(newDraft(1, CATALOGUE), HUMAIN), CULTE), 'presentation', CATALOGUE);
+      banc.getState().recruterLeHeros({ brouillon: { ...brouillon, facesDeLaBourse: Array.from({ length: 10 }, () => 5) }, niveau: 2 });
+      expect(genres(banc.getState().pendingCascade!.participants)).toEqual([MUTATION_DE_CARRIERE, MUTATION_DE_CARRIERE]);
+      const rngAvant = battleRng();
+      poserBattleRng(deDeLaPartie(deFixe(1)));
+      try { solder(banc); } finally { poserBattleRng(rngAvant); }
+      expect([banc.getState().pendingCascade, banc.getState().suspendedCascades]).toEqual([null, []]);
+      const { mutations, corruption } = heros(banc);
+      return { mutations: mutations?.map((m) => m.id), corruption };
+    };
+    const aLaFenetre = muter((banc) => draineEtapes(banc.getState));
+    expect(aLaFenetre.mutations?.length, 'témoin : le héros mute').toBeGreaterThan(0);
+    expect(muter((banc) => banc.getState().lancerLaScene(testScene()))).toEqual(aLaFenetre);
   });
 
   it('le dé appartient au héros : tranché d’office s’il n’est tenu par aucun humain, sa fenêtre sinon', () => {

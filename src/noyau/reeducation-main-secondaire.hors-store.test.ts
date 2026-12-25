@@ -12,12 +12,14 @@ import { nomDe } from '../engine/nom';
 import { buildAdvancementView } from './monde/advancement';
 import { simulerAchatsDeProgression, type GesteDAchatDeProgression } from './partyFlow';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
+import { TAILLES_DU_BANC } from '../engine/tailles.testkit';
 
 const source = { book: 'livre-de-base', page: 1 };
 const ambidextre = 'habile-des-deux-mains-de-test';
 const mainTranchee = 'main-tranchee-de-test';
 function catalogue(coeur: '4e' | '5e', aa = false, perLevel = 0) {
   const livre = {
+    'sizes.json': TAILLES_DU_BANC,
     'reglesOptionnelles.json': [
       ...REGLES_DES_FLUX,
       { type: 'reglesOptionnelles', id: 'progression-mentor', label: 'Mentor', ref: 'LDB 07 l.89', group: 'Progression', kind: 'flag', default: false },

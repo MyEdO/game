@@ -3,7 +3,7 @@
  * Fonctions PURES de l'état lu (engine + path/footprint/zones/scene) ;
  * les gestes qui écrivent la bataille vivent dans `combatPlacement.ts`.
  */
-import { campOf } from '../../engine/relations';
+import { campOf, effectivelyHostile } from '../../engine/relations';
 import type { BattleState } from '../etat';
 import type { Combatant, EffectSource } from '../../engine/types';
 import { DIR8_DELTA, secteurDe, type Dir8 } from '../../geometry/dir8';
@@ -13,25 +13,26 @@ import { Pt, MoveEnv, tileKey, tileFromKey, pointDeCase, climbTraverseFor, walkC
 import {
   auContact,
   debordDuCorps,
+  distanceDeContact,
   EN_DECA_M,
   footprintTiles,
   footprintN,
-  footprintsOverlap,
   occupiesTile,
   porteParLaScene,
   rayonDeLEntite,
   rayonDuCorps,
+  footprintsOverlap,
 } from './footprint';
 import { espaceDeLaScene, memeNiveau, type CorpsEnPlace } from './espaceDeLaScene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { inBattleId } from './combatants';
+import { adversairesEngages } from '../combat/surnombre';
+import { cibleDegagee, losClear, pointDeVueDe, type VoileDeVue } from './lineOfSight';
 import { sizeGap } from '../../engine/size';
 import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
 import type { Designe } from '../../engine/journal';
-import {
-  barrierTilesFor,
-} from './zones';
+import { barrierTilesFor } from './zones';
 import { terrainsFermesA } from './passages';
 import { chebyshev, distanceEntre, porteeEnCases, type GridPt } from '../../engine/grid';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -441,6 +442,16 @@ export function combatantsWithinRadius(
     .sort((a, b) => dist(center, a) - dist(center, b));
 }
 
+/** Les adversaires en action d'`auteur` que son choix peut désigner : Engagés avec lui, à `portee` mètres, en Ligne de Vue à
+ *  travers `voile`. HEPG 30 ; TOS 29 ; SWC 04 l.147 */
+export function adversairesADesigner({ scene, combatants, voile }: { scene: Scene | null; combatants: readonly Combatant[]; voile: VoileDeVue }, auteur: Combatant, { engages, portee, enVue }: { engages?: true; portee?: number; enVue?: true }, cat: Catalogue): Combatant[] {
+  const depuis = auteur.pos;
+  const auContactDe = engages && adversairesEngages({ active: auteur, battle: { combatants } }, cat);
+  return !depuis ? [] : combatants.filter((c) => c.pos && !isOutOfAction(c, cat) && effectivelyHostile(auteur, c)
+    && (!auContactDe || auContactDe.includes(c))
+    && (portee === undefined || distanceDeContact(scene, auteur, c, cat) * sceneMetresPerTile(scene) <= portee)
+    && (!enVue || !scene || cibleDegagee(scene, pointDeVueDe(auteur, depuis), c, (de, vers) => losClear(scene, de, vers, voile, cat), cat)));
+}
 /** Cosinus du demi-angle du champ de vision avant : 67,5°, la largeur des trois directions avant d'une grille. LDB 14 l.62 */
 const COS_DU_FRONT = Math.cos((3 * Math.PI) / 8);
 

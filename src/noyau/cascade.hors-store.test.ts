@@ -105,14 +105,14 @@ describe('Cascade séquentielle influençable', () => {
   it('une conséquence peut INSÉRER des étapes suivantes (dépendance abri → Exposition)', () => {
     banc.getState().ensemencerLeTirage(5);
     const h = hero();
-    appliers['abri-de-fortune'] = spyApplier(applied, (step) => ({ kind: step.kind, success: !!step.result?.success }), (step) => ({ insert: step.result?.success ? [] : [step1Insert(h, 'expo-a'), step1Insert(h, 'expo-b')] }));
+    appliers[cleDeFixture('abri')] = spyApplier(applied, (step) => ({ kind: step.kind, success: !!step.result?.success }), (step) => ({ insert: step.result?.success ? [] : [step1Insert(h, 'expo-a'), step1Insert(h, 'expo-b')] }));
     // Une étape insérée passe par un mint de la porte (`insert` n'accepte aucun littéral) : valeur
     // FOURNIE (40) à Intermédiaire (+0) — base 40, cible 40, comme le montage à la main d'avant.
     function step1Insert(actor: Combatant, id: string): BuiltCascadeStep {
       return monoStep({ id, kind: cleDeFixture('tally'), actor, label: fixtureText(id), rollLabel: 'Résistance', difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue'), ligne: { valeur: 40, valeurEtrangere: true }, teste: TESTE_DE_TEST })!;
     }
     // Abri FORCÉ raté (dé 99) → insère 2 étapes d'Exposition.
-    const shelter: CascadeStep = { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'abri', kind: 'abri-de-fortune', actorId: h.id, label: fixtureText('Abri'), rollLabel: 'Survie', base: 40, target: 40, result: { roll: 99, target: 40, sl: drFixe(-5), success: verdictFixe(false) }};
+    const shelter: CascadeStep = { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'abri', kind: cleDeFixture('abri'), actorId: h.id, label: fixtureText('Abri'), rollLabel: 'Survie', base: 40, target: 40, result: { roll: 99, target: 40, sl: drFixe(-5), success: verdictFixe(false) }};
     startCascade(banc.getState, banc.setState, { title: 'Camp', purpose: 'test', steps: [shelter] });
     expect(banc.getState().pendingCascade!.participants).toHaveLength(1);
     banc.getState().jetValider('cascade'); // valide l'abri raté → +2 étapes
@@ -225,6 +225,18 @@ describe('Cascade séquentielle influençable', () => {
     expect(fermeturesDeLaFenetre(banc.getState()).get(valider), 'le jet lancé, elle s’ouvre').toBeNull();
     banc.getState().jetValider('cascade');
     expect(applied).toHaveLength(1);
+  });
+
+  it('la table tombée dont l’issue reste à choisir n’a pas de drive ; choisie, celui de la valider (#7589)', () => {
+    const h = hero();
+    const deviation: CascadeStep = {
+      id: 'd', kind: cleDeFixture('pick'), actorId: h.id, table: { tableId: 'critiques-tete', result: { roll: 40, die: 100, id: 'x', lines: [] } },
+      options: [{ key: 'devier', label: fixtureText('Dévier') }, { key: 'subir', label: fixtureText('Subir') }],
+    };
+    banc.setState({ pendingCascade: { title: 'T', purpose: 'test', cursor: 0, seq: 1, participants: [deviation] } });
+    expect(fenetreDuJeu(banc.getState())?.drive).toBeUndefined();
+    banc.setState({ pendingCascade: { title: 'T', purpose: 'test', cursor: 0, seq: 1, participants: [{ ...deviation, chosen: 'subir' }] } });
+    expect(fenetreDuJeu(banc.getState())?.drive).toEqual([{ verbe: 'jetValider', flux: 'cascade' }]);
   });
 
   it('« Tout résoudre » s’annonce fermé exactement quand le jouer ne change rien', () => {

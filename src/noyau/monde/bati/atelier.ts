@@ -12,7 +12,7 @@ export type UvDeBati = [number, number];
 
 /** `masse`, `habillage` ou `remplacement` (conception V2a-1 § 3.1). */
 export type RoleDePiece = 'masse' | 'habillage' | 'remplacement';
-export type PrimitiveDeBati = 'face' | 'box' | 'cyl' | 'panel' | 'rod' | 'hoop';
+export type PrimitiveDeBati = 'sculpture' | 'face' | 'box' | 'cyl' | 'panel' | 'rod' | 'hoop';
 
 /** Une face émise : matière, couleur (`hex` de three et canaux linéaires), sommets au repère du relevé, UV. */
 export interface FaceDeBati {
@@ -68,6 +68,8 @@ export interface AtelierDeBati {
   /** Les émissions qui suivent appartiennent à `emprise`, à son côté `cote` (ou à aucun), au rôle `role`, et sont des
    *  versants si `versant`. */
   rattacher(emprise: string, cote: number | null, role: RoleDePiece, versant?: true): void;
+  /** Ce qu'émet `poser` est une seule pièce, taillée de facettes qui se voient d'aussi loin l'une que l'autre. */
+  sculpture(poser: () => void): void;
   /** Ce qu'émet `poser` tient à l'emprise sans être de son mur : aucune baie ne le perce. */
   horsDuMur(poser: () => void): void;
   base(x: number, z: number, a?: number): void;
@@ -96,7 +98,7 @@ export function patine(c: number, k: number) {
 type Teinte = Pick<FaceDeBati, 'hex' | 'lin'>;
 const teintes = new Map<number, Teinte>();
 /** Les canaux linéaires de `c` et leur retour en `hex` : une ville reprend quelques centaines de couleurs. */
-function teinteDe(c: number): Teinte {
+export function teinteDe(c: number): Teinte {
   let teinte = teintes.get(c);
   if (!teinte) {
     const lin: Teinte['lin'] = [versLineaire(((c >> 16) & 255) / 255), versLineaire(((c >> 8) & 255) / 255), versLineaire((c & 255) / 255)];
@@ -105,7 +107,7 @@ function teinteDe(c: number): Teinte {
   return teinte;
 }
 
-const formeDe = (prim: PrimitiveDeBati): PieceDeBati['forme'] => (prim === 'face' || prim === 'panel' ? 'lame' : 'convexe');
+const formeDe = (prim: PrimitiveDeBati): PieceDeBati['forme'] => (prim === 'face' || prim === 'panel' || prim === 'sculpture' ? 'lame' : 'convexe');
 
 export function atelierDeBati(): AtelierDeBati {
   const pieces: PieceDeBati[] = [];
@@ -209,6 +211,7 @@ export function atelierDeBati(): AtelierDeBati {
 
   return {
     rattacher(e, k, r, v) { emprise = e; cote = k; role = r; versant = v; },
+    sculpture: (poser) => primitive('sculpture', poser),
     horsDuMur(poser) { const c = cote; cote = null; poser(); cote = c; },
     base, pt, face, box, cyl, panel, rod, hoop,
     marquerSeuil(x, z, largeur, hauteur, debut = pieces.length - 1, profil) {

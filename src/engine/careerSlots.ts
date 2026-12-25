@@ -24,7 +24,7 @@ import { entreesDeNiveau, niveauDuPorteur, niveauxProlonges, premierNiveau, type
 import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
 import { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
 import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, refLueSous, refusDeSpec, specCatalogOf, specsLuesSous } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { domainSpellsKnown } from './grimoire';
@@ -32,7 +32,6 @@ import { t } from '../i18n';
 import type { RaisonDuRefus } from './journal';
 
 import { refusDeLaPrise, type PorteurDeTalents } from './acquisitionTalents';
-import { tirerUn, type RNG } from './dice';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 
 export {
@@ -209,12 +208,12 @@ export function candidatsDuSlot(slot: CareerSlot, cat: Catalogue = catalogueDuPr
   return slot.options.flatMap((o) => (o.optionId === undefined ? [] : (o.wildcard ? wildcardSpecs(o, slot.kind, cat) : [o.spec]).map((spec) => refKey(o.optionId!, spec))));
 }
 
-/** Un Talent tiré sur `rng` parmi les emplacements `slots` d'un Niveau et les Talents `ajoutes` aux carrières : une
+/** Un Talent tiré par `prendre` parmi les emplacements `slots` d'un Niveau et les Talents `ajoutes` aux carrières : une
  *  liste (un emplacement, ou les ajouts) qui en offre un que `porteur` peut prendre
  *  (`refusDeLaPrise`) et que son espèce ne s'interdit pas (`interditALEspece`), puis l'un de ceux-là. LDB 05 l.535 ; LDB 07 l.124 ; EDO 11 l.19 */
-export function talentTire(porteur: PorteurDeTalents & Pick<Combatant, 'species'>, slots: CareerSlot[], ajoutes: readonly RefDesignee[], rng: RNG, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
+export function talentTire(porteur: PorteurDeTalents & Pick<Combatant, 'species'>, slots: CareerSlot[], ajoutes: readonly RefDesignee[], prendre: <T>(liste: readonly T[]) => T | undefined, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
   const offerts = [...slots.map((s) => candidatsDuSlot(s, cat).map(parseRefKey)), [...ajoutes]].map((l) => l.filter((r) => !refusDeLaPrise(porteur, r, cat) && !interditALEspece(porteur, 'talent', r, cat))).filter((l) => l.length);
-  return tirerUn(tirerUn(offerts, rng) ?? [], rng);
+  return prendre(prendre(offerts) ?? []);
 }
 
 /** Désignations d'un héros pour une carrière : slotKey → clé d'identité `refKey(id, spec)`
@@ -394,25 +393,33 @@ export function arcaneDomainCap(hero: Combatant, cat: Catalogue = catalogueDuPro
   return bonusOf ? Math.max(1, bonus(caracDeProfil(hero, bonusOf, cat))) : 1;
 }
 
+/** Le barème du Talent qui octroie un Domaine (`grantsArcaneDomain`) : ce qu'il exige du suivant, sauf seuils de la carrière suivie. LDB 46 l.177 ; CRB 021 l.35 ;
+ *  CRB 070 l.159 */
+const baremeDuDomaine = (cat: Catalogue) =>
+  collectionDuCatalogue('talents', cat).find((t) => t.grantsArcaneDomain)?.combat?.apprentissage;
+
 /** Achat d'un NOUVEAU Domaine (spec d'un Talent `grantsArcaneDomain`) : autorisé/refusé avec raison
  *  LISIBLE (`LDB 46 l.177`, repris `VDM 02 l.190-192`). `domainId` déjà possédé → toujours autorisé
  *  (relève de `talentMaxReached`, pas de ce gate). */
 export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus()): { ok: true } | { ok: false; reason: RaisonDuRefus } {
   const held = heldArcaneDomains(hero, cat);
+  const bareme = baremeDuDomaine(cat);
   if (held.normal.includes(domainId) || held.dark.includes(domainId)) return { ok: true };
   if (entreeDe('domains', domainId, cat)?.dark) {
     if (held.dark.length > 0) return { ok: false, reason: { motif: 'darkOnlyOne' } };
-    if (held.normal.length === 0) return { ok: false, reason: { motif: 'darkNeedsNormal' } };
+    if (held.normal.length === 0 && !bareme?.domaineSombreSeul) return { ok: false, reason: { motif: 'darkNeedsNormal' } };
     return { ok: true };
   }
   const cap = arcaneDomainCap(hero, cat);
   if (held.normal.length >= cap) return { ok: false, reason: { motif: 'domainCap', cap } };
-  if (held.normal.length > 0) {
+  const seuils = entreeDe('careers', hero.career, cat)?.seuilsDesDomaines ?? bareme?.domaineSuivant;
+  if (held.normal.length > 0 && seuils) {
     const prev = held.normal[held.normal.length - 1];
     const advances = hero.skills.find((s) => s.id === 'focalisation' && (s.spec ?? '') === prev)?.advances ?? 0;
     const known = domainSpellsKnown(hero, prev, cat, held.normal.slice(0, -1)); // HEPG 35 l.25
-    if (advances < 20 || known < 8) {
-      return { ok: false, reason: { motif: 'prevDomain', domain: { id: prev }, advances, known } };
+    const { sorts, augmentations = 0 } = seuils;
+    if (advances < augmentations || known < sorts) {
+      return { ok: false, reason: { motif: 'prevDomain', domain: { id: prev }, advances, known, sorts, augmentations } };
     }
   }
   return { ok: true };

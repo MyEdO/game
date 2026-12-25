@@ -15,6 +15,7 @@ import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 /** Un sort de ligne de fixture, à Portée et Cible données, qui inflige 5 Blessures à chaque cible. */
 const sortDeLigne = (nom: string, range: SpellData['range'], target: SpellData['target']): EntreeVivante<SpellData> => sortDeTest(nom, {
@@ -36,7 +37,7 @@ function ouvrir(sort: EntreeVivante<SpellData>) {
   lanceur.spells = [sort.id];
   lanceur.pos = { x: 3, y: 5 };
   const ennemi = (id: string, x: number, y: number) => {
-    const e = spawnEnemy({ ref: 'humain' }, id, { x, y });
+    const e = spawnEnemy({ ref: 'humain' }, id, { x, y }, sourceDeLaGraine);
     e.wounds = blessuresDeBase(20, 20, e);
     e.skills = [];
     return e;

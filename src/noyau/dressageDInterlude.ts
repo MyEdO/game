@@ -16,9 +16,8 @@ import type { CascadeApplier } from './cascade';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { laBeteHorsRencontre } from './monde/spawn';
-import { hoteDe } from './possessionsFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { compagnieDeLaPlace, placeDuHeros, possessionLaOuEstLeGroupe } from './compagnies';
+import { compagnieDeLaPlace, hoteDe, placeDuHeros, possessionLaOuEstLeGroupe } from './compagnies';
 import { pushDie, stepDetail } from './rollSeam';
 import type { CibleDeDressage } from './verdictsDInterlude';
 
@@ -47,20 +46,26 @@ export function animauxDuHeros(s: EtatDesBetesDInterlude & Partial<CatalogueDeLa
     && (!auFamilier || entreeDe('species', p.corps?.species, catalogueDu(s))?.activitesDuFamilier !== undefined));
 }
 
+/** Les disciplines que la bête `bete` peut apprendre, outre la discipline `propre` : aucune sans Spécialisation, une discipline
+ *  de chasse à ses seules Spécialisations. LDB 85 l.100-118 ; DSLF 126 l.45 */
+export function disciplinesLibres(bete: BetePossedee, cat: Catalogue, propre?: string) {
+  const spec = specialisationDeLaBete(bete, cat);
+  const acquis = new Set(profilDeLaBete(bete, cat).traits.map((t) => t.id));
+  return disciplinesDeDressage(cat).filter((t) => sApprend(t, acquis) && (t.id === propre
+    || (spec !== undefined && (t.disciplineDeChasse?.specialisations.includes(spec) ?? true))));
+}
+
 /** Les bêtes que l'Activité `def` dresse : la Spécialisation de chacune, la voie que son Groupe lui ouvre
  *  (`voiesParGroupe`), si le héros y réussit d'office (`dOffice`), et les disciplines qui lui restent, la seule de cette
  *  voie sans Spécialisation, une discipline de chasse à ses seules Spécialisations. LDB 23 l.130 ; LDB 85 l.100-118 ;
  *  CRB 048 l.49 ; CRB 115 l.334-354 ; ADE3 70 l.5 ; DSLF 126 l.45 ; DSLF 127 l.33 */
 export function ciblesDeDressage(s: EtatDesBetesDInterlude, h: Combatant, def: Pick<ActivityDef, 'voiesParGroupe'>) {
   const cat = catalogueDuProcessus();
-  const disciplines = disciplinesDeDressage(cat);
   return animauxDuHeros(s, h).flatMap((bete) => {
     const spec = specialisationDeLaBete(bete, cat);
     const { groups = [] } = laBeteHorsRencontre(bete, cat);
     const voie = def.voiesParGroupe?.find((v) => groupMatch(v.groupe.id, groups, cat));
-    const acquis = new Set(profilDeLaBete(bete, cat).traits.map((t) => t.id));
-    const libres = disciplines.filter((t) => sApprend(t, acquis) && (t.id === voie?.discipline.id
-      || (spec !== undefined && (t.disciplineDeChasse?.specialisations.includes(spec) ?? true))));
+    const libres = disciplinesLibres(bete, cat, voie?.discipline.id);
     const dOffice = !!voie && hasTalent(h, voie.talent.id, cat) && peutTenter(h, { skill: voie.competence }, cat);
     return libres.length === 0 ? [] : [{ bete, spec, voie, dOffice, disciplines: libres }];
   });

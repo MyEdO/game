@@ -104,7 +104,9 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   'activities.json': () => ACTIVITIES.flatMap((a) => [a, ...(a.variants ?? []).map((v) => ({ ...a, flow: undefined, ...v }))]
     .flatMap((lue) => (lue.flow ? noeudsTestDe(flowDeLActivite({ ...lue, flow: lue.flow }, undefined)).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : []))),
   // `flow` d'une offre d'établissement (#7472) : la prise enjeue chacun de ses Tests à la sorte (`avecLEtablissement`).
-  'lieux-services.json': () => lieuxServices.flatMap((s) => (s.offres ?? []).flatMap((o) => noeudsTestDe(avecLEtablissement(o.flow, idDeLieuSchema.parse('lieu'), { id: s.id, kind: s.id }, catalogueDuBanc())).map((n) => ({ entryId: s.id, stake: n.test.stake })))),
+  // Celui qu'arme un effet durable de la prise (HEPG 49 l.45) s'enjeue à la règle qu'il nomme.
+  'lieux-services.json': () => lieuxServices.flatMap((s) => (s.offres ?? []).flatMap((o) => noeudsTestDe(avecLEtablissement(o.flow, idDeLieuSchema.parse('lieu'), { id: s.id, kind: s.id }, catalogueDuBanc()))
+    .flatMap((n) => [{ entryId: s.id, stake: n.test.stake }, ...testsArmesPar(n.echec).map((arme) => ({ entryId: 'invocation-de-khaine', stake: arme.test.stake }))]))),
   // Tests du Tableau d'Ivresse, au cœur 4e comme à sa variante 5e : le réveil d'une rangée renvoie à la Compétence dont la
   // fiche porte le tableau, la gueule de bois au dessoûlage ; l'effet d'ivresse les joue à son échéance
   // (`jouerLesFinsDEffet`), l'enjeu authoré tel quel. LDB 09 l.483-485 ; CRB 028 l.224
@@ -143,6 +145,12 @@ interface TableauDIvresseLu {
   gueuleDeBois?: Flow;
   entries: { ops?: { op: string; flow?: Flow }[] }[];
   variants: Omit<TableauDIvresseLu, 'variants'>[];
+}
+
+/** Les nœuds `test` des effets déclenchés que les ops d'un Flow arment. */
+function testsArmesPar(f: Flow): Extract<Flow, { kind: 'test' }>[] {
+  if (f.kind !== 'effet' || f.effet.type !== 'ops') return [];
+  return f.effet.ops.flatMap((o) => ('effects' in o && Array.isArray(o.effects) ? (o.effects as { flow: Flow }[]).flatMap((e) => noeudsTestDe(e.flow)) : []));
 }
 
 /** Les nœuds `test` d'un Flow, dans l'ordre. */

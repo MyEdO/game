@@ -81,7 +81,7 @@ function auditDesLivres(): Constats {
  * 157 dettes affichées, CI verte). Le relever est un geste délibéré, visible en revue — l'inverse
  * d'un append discret. Il ne DESCEND qu'en soldant des folios au Source.
  */
-const FOLIO_RATCHET_MAX = 84;
+const FOLIO_RATCHET_MAX = 83;
 
 describe('intégrité du folio — source.page pointe sur la page qui porte la desc (#536)', () => {
   it('aucune entrée NEUVE ne déclare un folio réfuté par son Source', () => {

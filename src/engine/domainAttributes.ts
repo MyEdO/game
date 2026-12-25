@@ -1,4 +1,4 @@
-/** LDB 48 l.11, l.106, l.203, l.302, l.399, l.501, l.588, l.690 */
+/** LDB 48 l.9, l.106, l.203, l.302, l.399, l.501, l.588, l.690 */
 import type {
   Combatant,
   EffectSource,
@@ -163,9 +163,16 @@ export interface WindContext {
 }
 
 /** Delta de DR du Vent pour `test`, somme des modificateurs dont la circonstance tient et dont
- *  l'annulation ne tient pas. 0 si le Domaine n'a pas de rubrique de Vent. */
+ *  l'annulation ne tient pas. Un Domaine qui réunit des Vents (`plafondDeFocalisation`) lit à sa Focalisation combien
+ *  sont en malus et combien en bonus (`ventsAffaiblis`). 0 si le Domaine n'a pas de rubrique de Vent. HEPG 38 l.7 */
 export function domainWindDR(spell: SpellDomainRef, test: WindTest, ctx: WindContext = {}, cat: Catalogue = catalogueDuProcessus()): number {
-  const mods = entreeDe('domains', spell.domainId?.id, cat)?.windModifiers;
+  const domaine = entreeDe('domains', spell.domainId?.id, cat);
+  if (test === 'focalisation' && domaine?.ventsAffaiblis) {
+    const parVent = (domaine.plafondDeFocalisation ?? []).map((id) => domainWindDR({ domainId: { id } }, test, ctx, cat));
+    const palier = (n: number): number => Math.max(0, ...domaine.ventsAffaiblis!.filter((p) => n >= p.des).map((p) => p.dr));
+    return palier(parVent.filter((dr) => dr > 0).length) - palier(parVent.filter((dr) => dr < 0).length);
+  }
+  const mods = domaine?.windModifiers;
   if (!mods?.length) return 0;
   const circ = ctx.circumstances ?? [];
   let dr = 0;

@@ -59,6 +59,19 @@ describe('la liste à choisir', () => {
     expect(deroulant().querySelector('.fiche-de-liste .fiche-objet')!.textContent).toBe('arc-court');
   });
 
+  it('le doigt ne survole pas : la liste défilée garde sa place jusqu’au choix (MyEdO/game#7796)', () => {
+    monter();
+    const pointeur = (pointerType: string) => document.body.dispatchEvent(Object.assign(new Event('pointerover', { bubbles: true }), { pointerType }));
+    taper('arc');
+    const colonne = deroulant().querySelector('.colonne')!;
+    pointeur('touch');
+    survoler(deroulant().querySelectorAll('.entree')[1]);
+    expect(deroulant().querySelector('.colonne')).toBe(colonne);
+    pointeur('mouse');
+    survoler(deroulant().querySelectorAll('.entree')[1]);
+    expect(deroulant().querySelector('.colonne')).not.toBe(colonne);
+  });
+
   it('la frappe filtre à plat, chaque mot sans accents, sous les en-têtes des groupes', () => {
     monter();
     taper('ARMES  epe');
@@ -69,6 +82,8 @@ describe('la liste à choisir', () => {
     expect([...deroulant().querySelectorAll('.en-tete')].map((e) => e.textContent)).toEqual(['Armes › Arcs']);
     taper('elfique');
     expect(colonnes()).toEqual([['Arc court']]);
+    taper('arc de l’elfique');
+    expect(colonnes(), 'les mots de liaison ne comptent pas').toEqual([['Arc court']]);
     taper('licorne');
     expect(deroulant().querySelector('.aucun')!.textContent).toBe('Aucun résultat');
   });

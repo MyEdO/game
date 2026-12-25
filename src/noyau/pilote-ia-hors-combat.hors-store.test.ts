@@ -6,16 +6,18 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
+import { brouillonAuxJets } from './creation/remplir.testkit';
+import { newDraft, withSpecies } from './creation/brouillon';
 import { placeDuHeros } from './compagnies';
 import { jouerPourLIA } from './cascade';
 import { garanti } from '../lib/garanti';
 
-/** Le groupe `a1` et la compagnie formée avec `b1`, hors combat. */
+/** Le groupe `a1` et la compagnie formée avec `b1`, un nain sans Talent de Destinée, hors combat. */
 function ouvrir(): Banc {
   const banc = ouvrirLeBanc();
   banc.actions.recruterLeHeros(engage('a1'));
   banc.actions.creerLaCompagnie('Bande');
-  banc.actions.recruterLeHeros(engage('b1'), banc.getState().compagnies[banc.getState().compagnies.length - 1].id);
+  banc.actions.recruterLeHeros({ brouillon: { ...brouillonAuxJets(withSpecies(newDraft(4242), 'nains'), 'presentation'), label: 'Nain' }, id: 'b1' }, banc.getState().compagnies[banc.getState().compagnies.length - 1].id);
   return banc;
 }
 

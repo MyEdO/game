@@ -15,7 +15,7 @@ import type { CirconstancesDeLaMagie } from '../engine/magieDesObjets';
 import { isIndoor } from './monde/scene';
 import { losBlockingTiles } from './monde/zones';
 import type { IdDeCompagnie } from './designations';
-import { compagnieDeLaPlace, placeDuHeros, type EtatDesPlaces } from './compagnies';
+import { compagnieDeLaPlace, placeDuPorteur, type EtatDesPlaces } from './compagnies';
 
 /** Le temps (`weather.json › conditions`), celui dont le groupe subit les pénalités aux Tests (`subi` : le même, à son
  *  créneau, `tempsPenalise`, sinon à toute heure de l'Étape, et sans son abri, `abriTrouve`), et la visibilité
@@ -61,10 +61,10 @@ export function meteoDuLieu(etat: EtatDeLaMeteo, compagnie: IdDeCompagnie | unde
   return { ...(temps && { temps }), ...(temps && penalise && { subi: temps }), ...(visibilite && { visibilite }), ...(visibiliteM !== undefined && { visibiliteM }) };
 }
 
-/** Le temps que subit le héros `heroId` là où se tient sa compagnie (`compagnieDeLaPlace`, `meteoDuLieu`), celui du
- *  groupe pour qui n'a pas de place ; aucun dans une geôle. EDOC 08 l.82 ; Lustria 83 l.56 */
-export function tempsSubiPar(etat: EtatDeLaMeteo & EtatDesPlaces & Pick<Jeu, 'compagnieDuGroupe'>, heroId: string): Weather | undefined {
-  const place = placeDuHeros(etat, heroId);
+/** Le temps que subit le porteur `id`, héros ou bête (`placeDuPorteur`), là où se tient sa compagnie (`compagnieDeLaPlace`,
+ *  `meteoDuLieu`), celui du groupe pour qui n'a pas de place ; aucun dans une geôle. EDOC 08 l.82 ; Lustria 83 l.56 */
+export function tempsSubiPar(etat: EtatDeLaMeteo & EtatDesPlaces & Pick<Jeu, 'compagnieDuGroupe' | 'possessions'>, id: string): Weather | undefined {
+  const place = placeDuPorteur(etat, id);
   if (place?.ou === 'geole') return undefined;
   return meteoDuLieu(etat, place && compagnieDeLaPlace(etat, place)).subi;
 }

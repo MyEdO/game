@@ -19,7 +19,7 @@ const JOUR_M = 3.2;
 const CELLULE_M = 16;
 /** Les emprises qu'un morceau bâtit au plus, sauf un ouvrage d'un seul tenant, murs mitoyens compris : au-delà, un îlot sature
  *  la mémoire d'un fil. */
-const EMPRISES_AU_PLUS = 90;
+const EMPRISES_AU_PLUS = 40;
 
 type Contour = Emprise['contour'];
 const cotesDe = (contour: Contour) => contour.map((a, i) => [a, contour[(i + 1) % contour.length]] as const);

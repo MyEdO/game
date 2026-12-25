@@ -77,7 +77,7 @@ describe('qui l’on trouve se tire à la taille du lieu (LDB 23 l.118-122)', ()
     const trouves = ([[VILLAGE, 1], [VILLAGE, 2], [VILLAGE, 3], [VILLE, 1], [VILLE, 2], [VILLE, 3], [VILLE, 4]] as const).map(([ici, de]) => {
       const banc = monter(coeur, { ici });
       const etapes = chercherUnExpert(banc, HERTA, consulter, true, de);
-      expect(etapes, 'un seul dé, celui de la table').toHaveLength(1);
+      expect(etapes, 'le dé de la table, puis les deux du nom').toHaveLength(3);
       const e = connu(banc)!;
       expect(e).toMatchObject({ profil: { id: 'humain' }, niveau: 3, sexe: 'M' });
       expect(e.nom.length).toBeGreaterThan(0);
@@ -86,22 +86,22 @@ describe('qui l’on trouve se tire à la taille du lieu (LDB 23 l.118-122)', ()
     expect(trouves).toEqual(['herboriste', 'herboriste', 'apothicaire', 'apothicaire', 'apothicaire', 'erudit', 'erudit']);
   });
 
-  it('le nom vient de qui le trouve et du jour : deux héros, deux noms', () => {
+  it('le nom se tire à la porte des dés : deux faces, deux noms', () => {
     const banc = monter('4e');
-    for (const id of [HERTA, BRUNO]) chercherUnExpert(banc, id, 'consulter-un-expert', true);
+    for (const [id, de] of [[HERTA, 1], [BRUNO, 2]] as const) chercherUnExpert(banc, id, 'consulter-un-expert', true, de);
     expect(lui(banc, BRUNO).expertConnu?.nom).not.toBe(connu(banc)?.nom);
   });
 
   it('l’ancien nain de LSS 41 l.85 est une personne fixe, qui ne chasse pas un expert connu', () => {
     const rangee = findEffectTableById('evenements-de-karak', catalogueDuBanc()).entries.find((e) => e.id === 'karak-respect-aux-anciens')!;
-    const apres = (herta: Partial<Combatant>) => {
+    const apres = (herta: Partial<Combatant>, des: number) => {
       const banc = monter('4e', { herta });
       jouerLaRangee(banc.getState, banc.setState, rangee, [lui(banc)], 'chaqueHeros');
-      expect(draineEtapes(banc.getState, 10), 'aucun dé').toEqual([]);
+      expect(draineEtapes(banc.getState, 10), 'les dés de son nom').toHaveLength(des);
       return connu(banc);
     };
-    expect(apres({})).toMatchObject({ profil: { id: 'nain' }, carriere: { id: 'erudit' }, niveau: 3 });
-    expect(apres({ expertConnu: expertDeTest() })).toEqual(expertDeTest());
+    expect(apres({}, 3)).toMatchObject({ profil: { id: 'nain' }, carriere: { id: 'erudit' }, niveau: 3 });
+    expect(apres({ expertConnu: expertDeTest() }, 0)).toEqual(expertDeTest());
   });
 });
 
@@ -118,7 +118,7 @@ describe('consulter, puis en chercher un autre (LDB 23 l.126 ; CRB 048 l.90)', (
     expect([connu(banc), avant - reste(banc), (banc.getState().favors ?? []).length]).toEqual([premier, libre, 2 * faveurs]);
     if (coeur === '5e') banc.setState((s) => ({ interlude: { ...s.interlude!, perHero: { ...s.interlude!.perHero, [HERTA]: { ...s.interlude!.perHero[HERTA], left: 2 } } } }));
     const ensuite = reste(banc);
-    expect(chercherUnExpert(banc, HERTA, chercher, false, 3)).toHaveLength(1);
+    expect(chercherUnExpert(banc, HERTA, chercher, false, 3)).toHaveLength(3);
     expect([connu(banc)?.carriere.id, connu(banc)?.nom === premier.nom, ensuite - reste(banc), (banc.getState().favors ?? []).length]).toEqual(['apothicaire', false, 1, 3 * faveurs]);
     expect(textes(banc).some((x) => x.includes(connu(banc)!.nom) && x.includes(metierDeLaPersonne(connu(banc)!, 'M', catalogue))), 'le journal dit son nom et son métier').toBe(true);
   });
@@ -133,6 +133,7 @@ describe('engager son expert (LDB 75 l.5-7 ; CRB 101 l.5-13)', () => {
     const prix = gagesDeLaPersonne(connu(banc)!, catalogue);
     expect(COUTS_DE_L_INTERLUDE.activite!(banc.getState(), HERTA).get(engager)).toEqual({ prix });
     pratiquer(banc.getState, HERTA, engager);
+    expect(new Set(draineEtapes(banc.getState, 20).map((e) => e.kind)), 'les dés de sa richesse').toEqual(new Set(['dotationDeLEngage']));
     const recrue = () => banc.getState().party.find((h) => h.gages);
     const { id, career, careerLevel } = recrue()!;
     expect([nomDe(recrue()!), sexeDuPorteur(recrue()!, catalogue), career, careerLevel]).toEqual(['Ilse Kessler', 'F', carriereSousLEdition('apothicaire', catalogue), 3]);

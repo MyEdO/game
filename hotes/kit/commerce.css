@@ -20,7 +20,7 @@
 #scene-du-commerce .hote>.fond{padding:10px 14px 12px 12px}
 #scene-du-commerce .hote:is(.enseigne,.charge)>.fond{padding:8px 14px 9px 10px}
 #scene-du-commerce .hote.enseigne>.fond{padding-bottom:1px}
-#scene-du-commerce .nom-propre:has(>.etiquette){white-space:normal}
+#scene-du-commerce .hote:not(.enseigne) .nom-propre,#scene-du-commerce .nom-propre:has(>.etiquette){white-space:normal}
 #scene-du-commerce .hote.choisie{box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 0 1px #0c0705,0 0 0 2px rgba(226,192,106,.75),0 0 22px rgba(255,214,140,.38)}
 #scene-du-commerce [role=button]{cursor:pointer}
 #scene-du-commerce .enseigne[role=button]:is(:hover,:focus-visible){box-shadow:0 0 0 1px #0c0705,0 0 0 2px rgba(226,192,106,.75)}
@@ -66,7 +66,10 @@
 .commerce #page .lignes.deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
 .commerce .lignes:not(.deux) .ligne-de-liste{height:auto;min-height:28px}
 .commerce .lignes:not(.deux) .ligne-de-liste.a-precision{min-height:44px}
-.commerce .lignes:not(.deux) .ligne-de-liste .nom-propre{white-space:normal}
+.commerce #page .lignes.deux .ligne-de-liste{height:auto;min-height:28px}
+.commerce #page .lignes.deux .ligne-de-liste.a-precision{min-height:44px}
+.commerce #page :is(.lignes .ligne-de-liste .nom-propre,.faits td:first-child){white-space:normal}
+.commerce #page .faits td:first-child>span{display:inline-block}
 .commerce #page .ligne-de-liste>.px{flex:none;width:84px;text-align:right}
 .commerce #page .ligne-de-liste>:is(.moins-plus,.nombre){flex:none;width:96px;justify-content:flex-end;text-align:right}
 .commerce #page .ligne-de-liste .moins-plus b{min-width:34px;text-align:center;font-family:"Chiffres";font-size:13.5px;letter-spacing:.2px}
@@ -90,6 +93,13 @@
   #scene-du-commerce .hote.enseigne:has(.nom-propre>.etiquette)>.fond{padding-bottom:4px}
 }
 
+/* à cinq voies ou plus, chacune tient sur une ligne : la page les montre toutes */
+@media (min-width:900px){
+  .commerce .voies:has(>:nth-child(5)){gap:0}
+  .commerce .voies:has(>:nth-child(5)) .ligne-de-liste.a-precision{height:27px;min-height:0}
+  .commerce .voies:has(>:nth-child(5)) .ligne-de-liste.a-precision>.n{flex-direction:row;align-items:baseline;gap:8px}
+}
+
 /* sur une colonne, la scène puis la page s'empilent, chacune à sa hauteur */
 @media (max-width:899px){
   .commerce .scene-fixe{display:flex;flex-direction:column;gap:12px}
@@ -103,6 +113,7 @@
   .commerce #page .tete{flex-wrap:wrap}
   .commerce #page .ligne-de-liste>.px{width:auto;min-width:40px}
   .commerce #page .lignes.deux{grid-template-columns:minmax(0,1fr)}
+  .commerce #page .faits td{white-space:normal}
   .commerce .porteurs{flex-wrap:wrap}
   .commerce .porteur{flex-basis:140px}
   .commerce .quantite .val{width:auto}

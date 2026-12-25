@@ -140,6 +140,12 @@ test('parseFiche : réfs collectées par segment, blocs de champ EXCLUS (pas de 
   assert.deepEqual(fields[1].refs.map((r) => `${r.book} ${r.ch}`), ['LDB 7'])
 })
 
+test('parseFiche : la partie du lecteur (« Règle » … « Preuves ») n’ouvre pas de sujet et ne lui donne pas ses réfs', () => {
+  const doc = '## Sujet\n\n### Règle\n\n#### Partie\n\nTexte. (LDB 6 l.10)\n\n### Preuves\n\ntexte `LDB 7 l.20`\n\n**Implémente :** x\n'
+  const { fields } = parseFiche('a.md', doc)
+  assert.deepEqual(fields.map((f) => [f.topic, f.refs.map((r) => `${r.book} ${r.ch}`)]), [['a#sujet', ['LDB 7']]])
+})
+
 test('parseFiche : réf portée par la LIGNE DE HEADING → rattachée au topic que ce heading ouvre', () => {
   const doc = [
     '## Maladies',

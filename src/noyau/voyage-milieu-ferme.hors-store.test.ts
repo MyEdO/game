@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from './cascade.testkit';
+import { avanceEtapeCascade, naitreDOffice, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -265,6 +265,7 @@ describe('le Test de chacun compte les réussites, et la poursuite de la route s
   it('la rencontre attend un adversaire : ceux qui ont rattrapé le groupe l’y affrontent', () => {
     courir('affronter', 'adversaire');
     get().fenetreFermer('recitDeVoyage');
+    naitreDOffice(get);
     const enJeu = garanti(get().battle, 'embuscade', 'combat').combatants.filter((c) => c.kind !== 'heros');
     expect(enJeu.map((c) => c.creatureId)).toEqual([POURSUIVANT, POURSUIVANT, POURSUIVANT]);
   });

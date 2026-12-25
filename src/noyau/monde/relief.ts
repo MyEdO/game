@@ -54,3 +54,5 @@ export function verticalTiles(hA: number, hB: number, metresPerTile: number): nu
 export const EYE_H = 1.7;
 /** La marge dont chaque emprise est dilatée, en mètres : le rayon de l'œil. */
 export const RAYON_DE_L_OEIL_M = 0.36;
+/** Hauteur (m) d'une contremarche d'escalier dessinée sur un sol bâti. Choix de rendu : aucune règle ne la chiffre. */
+export const CONTREMARCHE_M = 0.2;

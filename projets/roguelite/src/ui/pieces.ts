@@ -147,7 +147,7 @@ export function etiquettesDeSequelles(c: Combatant) {
 const PHASE_DE_MALADIE = { incubation: 'incubation', active: 'déclarée', sequelle: 'guérie' } as const;
 
 /** La Corruption face à son seuil, les mutations et les maladies en étiquettes, à la manière des séquelles : la maladie
- *  dit sa phase et ses jours, ses symptômes au survol. LDB 19 l.80 ; LDB 20 */
+ *  dit sa phase et son reste, ses symptômes au survol. LDB 19 l.80 ; LDB 20 */
 export function etiquettesDeSouillure(c: Combatant, cat: Catalogue) {
   const s = souillure(c);
   const points = `${s.points} / ${s.seuil}`;
@@ -155,7 +155,7 @@ export function etiquettesDeSouillure(c: Combatant, cat: Catalogue) {
     { libelle: `Corruption ${points}`, depasse: s.points > s.seuil, apercu: { nom: 'Corruption', nature: points } },
     ...s.mutations.map((nom) => ({ libelle: nom, genre: 'mutation' as const, apercu: { nom, nature: 'Mutation' } })),
     ...maladies(c).map((d) => {
-      const phase = d.jours == null ? PHASE_DE_MALADIE[d.phase] : `${PHASE_DE_MALADIE[d.phase]} · ${d.jours} j`;
+      const phase = d.reste == null ? PHASE_DE_MALADIE[d.phase] : `${PHASE_DE_MALADIE[d.phase]} · ${d.reste}`;
       return { libelle: `${d.label} · ${phase}`, genre: 'maladie' as const, apercu: apercuDuRenvoyable(renvoyable('maladies', d.id, d.label, cat), cat, `${phase} · ${d.symptomes.join(', ')}`) };
     }),
   ]);

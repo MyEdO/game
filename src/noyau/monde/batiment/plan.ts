@@ -16,8 +16,7 @@ import {
 } from '../../../geometry/contour';
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import type { Batiment } from '../../../data/schemas/grammaire/batiment';
-import { EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
-import { CONTREMARCHE_M } from '../volume/pente';
+import { CONTREMARCHE_M, EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
 
 export interface Point { x: number; y: number }
 type Cloison = NonNullable<Batiment['cloison']>;

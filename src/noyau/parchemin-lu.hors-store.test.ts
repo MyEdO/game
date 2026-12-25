@@ -17,6 +17,7 @@ import { emplacementsRapides } from './emplacementsRapides';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { emptyScene } from './monde/scene';
+import { sourceDeLaGraine } from './rollSeam';
 import { spawnEnemy } from './monde/spawn';
 import { materialiserLaBarre } from './dispositionConsole';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -154,7 +155,7 @@ describe('le geste « lire »', () => {
   /** `h` à son tour, face à un ennemi à deux cases. */
   function auCombat(h: Combatant) {
     h.pos = { x: 5, y: 5 };
-    const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 7, y: 5 });
+    const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 7, y: 5 }, sourceDeLaGraine);
     e.skills = [];
     const order = [h.id, e.id];
     const battle: BattleState = {

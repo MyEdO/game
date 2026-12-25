@@ -54,7 +54,7 @@ export function candidatsDuGroupe<V extends VoieDuTest = VoieDuTest>(
   };
   const candidats = (opts.impose ? [opts.impose] : membres).flatMap((actor): CandidatDuGroupe<V>[] => {
     const liste = listeDe(actor);
-    const voie = maxBy(liste.filter((v) => actor === opts.impose || (opts.tenter ? !isOutOfAction(actor, cat) && opts.tenter(actor) : peutTenter(actor, v.test, cat))), (v) => chance(actor, v))?.item;
+    const voie = maxBy(liste.filter((v) => actor === opts.impose || (opts.tenter ? !isOutOfAction(actor, cat) && opts.tenter(actor) : peutTenter(actor, { ...v.test, contexte: opts.contexte }, cat))), (v) => chance(actor, v))?.item;
     if (!voie) return [];
     const rang = liste.indexOf(voie);
     const valeur = valeurSeule(actor, voie.test);

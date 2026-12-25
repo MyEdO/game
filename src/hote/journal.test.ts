@@ -50,7 +50,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { effetDurableSchema } from '../data/schemas/grammaire/valeurs';
-import { careers, regles, refLabel, species, talents } from '../data';
+import { careers, mutations, regles, refLabel, species, talents } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { humanizeRefus, jourImperial, libelleDeLEntite, riverForceLabel, seaWeatherLabel, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
@@ -135,6 +135,19 @@ describe('le journal rédige la possession et la donnée désignée', () => {
       const entree = entreeDeDonnee({ category: 'careers', id: c.id }, { nature: 'carriereTiree', jet: 47 });
       expect(redigerLEntree(entree), c.id).toBe(t('crea.journal.carriereTiree', { jet: 47, carriere: refLabel('careers', { id: c.id }) }));
     }
+  });
+
+  it('un signe, un ascendant, une demeure céleste et une mutation tirés se disent par leur jet (ADE II 03 l.36-63, l.496, l.514 ; LDB 85 l.245)', () => {
+    const signe = { category: 'stars', id: 'le-danseur' } as const;
+    expect([
+      redigerLEntree(entreeDeDonnee(signe, { nature: 'signeTire', jet: 51 })),
+      redigerLEntree(entreeDeDonnee(signe, { nature: 'astreTire', jet: 52 })),
+      redigerLEntree(entreeDeDonnee(signe, { nature: 'astreTire', jet: 53, demeure: 'demeure-du-sens' })),
+      redigerLEntree(entreeDeDonnee({ category: 'mutations', id: mutations[0]!.id }, { nature: 'mutationTiree', jet: 54 })),
+    ]).toEqual([
+      'Signe astral tiré (51) : Le Danseur', 'Ascendant tiré (52) : Le Danseur', 'Demeure du Sens, signe tiré (53) : Le Danseur',
+      `Mutation tirée (54) : ${refLabel('mutations', { id: mutations[0]!.id })}`,
+    ]);
   });
 
   it('un Talent tiré se dit par son jet et le libellé du Talent qu’il désigne (LDB 05 l.484)', () => {
@@ -319,12 +332,8 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
 
   it('chaque situation de domaine dit son libellé et son issue selon le jet', () => {
     const cas: [ContexteDuJet, CampDuJet, string, string][] = [
-      [{ id: 'marcheForcee' }, campDe('force'), "Brawn — marche forcée : Test de Force : 45/60, il tient l'allure (DR +2).", 'Brawn — marche forcée : Test de Force : 45/60, ÉCHEC (DR +2).'],
       [{ id: 'naufrage' }, campDe('force', {}, 'difficile'), `Brawn — ${swimTestLabel('difficile')} : 45/60, rejoint la surface et nage vers la côte.`, `Brawn — ${swimTestLabel('difficile')} : 45/60, emporté par les flots.`],
       [{ id: 'dansLeDos' }, campDe('force'), 'Brawn — Force (dans le dos) : 45/60, réussi (DR +2).', 'Brawn — Force (dans le dos) : 45/60, échec (DR +2).'],
-      [{ id: 'ambitionAneantie' }, campDe('force-mentale'), 'Brawn — Ambition anéantie (Force Mentale) : 45/60, réussite, sans sombrer (DR +2).', 'Brawn — Ambition anéantie (Force Mentale) : 45/60, échec : il développe un Trauma psychologique, un Trait à choisir (DR +2).'],
-      [{ id: 'beteExtenuee', etats: 1, blessures: 0 }, campDe('endurance', { nom: null }), "Une bête de l'attelage (Endurance) : 45/60, elle tient bon (DR +2).", "Une bête de l'attelage (Endurance) : 45/60, Exténuée (DR +2)."],
-      [{ id: 'beteExtenuee', etats: 2, blessures: 3 }, campDe('endurance', { nom: null }), "Une bête de l'attelage (Endurance) : 45/60, elle tient bon (DR +2).", "Une bête de l'attelage (Endurance) : 45/60, Exténuée ×2, 3 Blessures (DR +2)."],
       [{ id: 'calfatage' }, campDe('dexterite', {}, 'difficile'), "calfatage d'urgence (Dextérité Difficile (−20)) : 45/60, la voie d'eau est colmatée (DR +2).", "calfatage d'urgence (Dextérité Difficile (−20)) : 45/60, le calfatage ne tient pas (DR +2)."],
       [{ id: 'renflouage', encombrement: { bateau: 20, cargaison: 4 } }, campDe('force'), 'renflouage (Force Intermédiaire (+0) (malus −24 Enc : 20 bateau + 4 cargaison)) : 45/60, remis à flot (DR +2).', "renflouage (Force Intermédiaire (+0) (malus −24 Enc : 20 bateau + 4 cargaison)) : 45/60, il faudra s'y reprendre (DR +2)."],
       [{ id: 'renflouage' }, campDe('force'), 'renflouage (Force Intermédiaire (+0)) : 45/60, remis à flot (DR +2).', "renflouage (Force Intermédiaire (+0)) : 45/60, il faudra s'y reprendre (DR +2)."],
@@ -974,8 +983,8 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
   const depot = { genre: 'depot', ...sur, montant: 1100 } as const;
   const M = formatMoney(fromBrass(1100));
   it.each<[string, EntreeDuJournal, string]>([
-    ['plan achevé', entreeDeFait(heros(), { ...ouvrage, etape: 'plan', valeur: 1, bonus: 2 }), `Cobaye achève les plans : ${label} (+2 DR à sa Construction).`],
-    ['plan manqué', entreeDeFait(heros(), { ...ouvrage, etape: 'plan', valeur: -1 }), `Cobaye ne parvient pas à achever les plans : ${label}.`],
+    ['plan achevé', entreeDeFait(heros(), { ...ouvrage, etape: 'planifie', valeur: 1, bonus: 2 }), `Cobaye achève les plans : ${label} (+2 DR à sa Construction).`],
+    ['plan manqué', entreeDeFait(heros(), { ...ouvrage, etape: 'planifie', valeur: -1 }), `Cobaye ne parvient pas à achever les plans : ${label}.`],
     ['ouvrage installé', entreeDeFait(heros(), { ...ouvrage, etape: 'engage', valeur: 1, dr: 10, metier: { id: 'metier-du-banc', spec: 'forge' } }),
       `Cobaye installe son ouvrage : ${label} (10 DR à atteindre, ${refLabel('skills', { id: 'metier-du-banc', spec: 'forge' })}).`],
     ['placement posé', entreeDeFait(heros(), { ...depot, depot: 'investir', indice: 4, valeur: 1 }), `Cobaye investit ${M} (Indice d'intérêts 4 — 4 % de gains, faillite sur ≤ 4).`],
@@ -1201,7 +1210,9 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     suppressSymptom: [[{ op: 'suppressSymptom' }, t('op.sansInfectionATraiter', { name: 'Cobaye' })]],
     augmentWeapon: [[{ op: 'augmentWeapon' }, t('op.sansArmeAEnchanter', { name: 'Cobaye' })]],
     grantTalent: [[{ op: 'grantTalent', talent: { id: 'affable' } }, t('op.talentAccorde.maximum', { name: 'Cobaye', talent: refLabel('talents', { id: 'affable' }) })]],
-    damageArmour: [[{ op: 'damageArmour' }, t('op.sansCuirAPourrir', { name: 'Cobaye' })]],
+    effetDurable: [[{ op: 'effetDurable', objet: 'epee' }, t('op.sansObjetAEnduire', { name: 'Cobaye', objet: refLabel('trappings', { id: 'epee' }) })]],
+    echecDExposition: [[{ op: 'echecDExposition', volet: 'froid' }, t('op.sansEchecDExposition', { name: 'Cobaye', volet: t('step.froid') })]],
+    damageArmour: [[{ op: 'damageArmour' }, t('op.sansArmureAUser', { name: 'Cobaye' })]],
     taillerLObjet: [[{ op: 'taillerLObjet' }, 'Cobaye n’a aucune armure à rajuster.']],
     suppressPsych: [[{ op: 'suppressPsych' }, t('op.sansPsychologieASuspendre', { name: 'Cobaye' })]],
     deitySkillMod: [[{ op: 'deitySkillMod' }, t('op.modificateurDeCompetenceDivine.sansListe', { name: 'Cobaye' })]],
@@ -1296,6 +1307,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     sansRumeurNeuve: [[{ motif: 'sansRumeurNeuve' }, 'Cobaye n’apprend aucune rumeur neuve sur un marché connu.']],
     marinSansFiche: [[{ motif: 'marinSansFiche' }, 'Cobaye tombe sur un marin de l’équipage, qui n’a pas de fiche : sans effet.']],
     chuteSansDegat: [[{ motif: 'chuteSansDegat' }, t('fall.jumpSafe', { name: 'Cobaye' })]],
+    guerisonReservee: [[{ motif: 'guerisonReservee' }, 'Cobaye ne se soigne pas ainsi : sa nature le lui interdit.']],
     soinMagiqueSeul: [[{ motif: 'soinMagiqueSeul' }, 'Seule la magie peut soigner Cobaye.']],
     evenementDePortEcarte: [
       [{ motif: 'evenementDePortEcarte', cause: 'relacheRefusee' }, t('sv.relacheRefusee', { label: 'Cobaye' })],

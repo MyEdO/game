@@ -39,7 +39,8 @@ import { wildcardSpecs, inCareerStatus, type CareerSlot, type InCareerStatus } f
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
 import { opsDuPorteur, passiveMods, sommeAttrMods } from './trauma';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, passifsPosesSur } from './suspension';
+import { retenirLeSort } from './grimoire';
 
 export {
   effectiveTalents,
@@ -70,8 +71,10 @@ export function talentCharBonusById(talentId: string, cat: Catalogue = catalogue
 export function applyTalentAcquisition(hero: Combatant, talentId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): void {
   // LDB 10 l.105-109 ; LDB 41 l.5
   if (entreeDe('talents', talentId, cat)?.specsSource === 'cultBlessings' && spec) {
-    const six = (entreeDe('gods', spec, cat)?.blessings ?? []).filter((b) => !(hero.spells ?? []).includes(b));
-    if (six.length) hero.spells = [...(hero.spells ?? []), ...six];
+    for (const id of entreeDe('gods', spec, cat)?.blessings ?? []) {
+      const benediction = entreeDe('spells', id, cat);
+      if (benediction) retenirLeSort(hero, benediction, undefined, cat);
+    }
   }
 }
 
@@ -141,21 +144,54 @@ const champVarie = (hero: Combatant, reserve: ReserveVariee): ChampDeReserve =>
 /** Ce que porte la réserve `reserve` de `hero`, lu sur le champ que `varierLaReserve` fait varier. CRB 116 l.35 ; #6017 */
 export const valeurDeLaReserve = (hero: Combatant, reserve: ReserveVariee): number => hero[champVarie(hero, reserve)] ?? 0;
 
+/** Le champ d'effet actif qui compte les points que l'effet accorde le temps qu'il dure et qui ne sont pas encore
+ *  dépensés, par réserve. LDB 48 l.165, l.175 ; HEPG 49 l.45 */
+export const POINTS_ACCORDES: Partial<Record<ReserveVariee, 'grantedFortune' | 'grantedFate' | 'grantedDetermination'>> = { fortune: 'grantedFortune', fate: 'grantedFate', determination: 'grantedDetermination' };
+/** Les réserves dont des points s'accordent pour un temps, et leur champ (`POINTS_ACCORDES`). */
+export const reservesAccordees = () => Object.entries(POINTS_ACCORDES) as [ReserveVariee, NonNullable<(typeof POINTS_ACCORDES)[ReserveVariee]>][];
+
+/** `n` points dépensés du champ `champ` de `hero` se prennent d'abord sur ceux que ses effets accordent. */
+function entamerLesPointsAccordes(hero: Combatant, champ: ChampDeReserve, n: number): void {
+  let reste = n;
+  hero.activeEffects = hero.activeEffects?.map((e) => {
+    let suivant = e;
+    for (const [reserve, cle] of reservesAccordees()) {
+      const pris = champVarie(hero, reserve) === champ ? Math.min(reste, suivant[cle] ?? 0) : 0;
+      if (pris <= 0) continue;
+      suivant = { ...suivant, [cle]: (suivant[cle] ?? 0) - pris };
+      reste -= pris;
+    }
+    return suivant;
+  });
+}
+
 /** Le champ `champ` de `hero` est-il une réserve qui ne se regagne pas (`reserveFermee`) ? RM 48 l.313 */
 export const reserveEstFermee = (hero: Combatant, champ: ChampDeReserve, cat: Catalogue): boolean =>
   opsDuPorteur(hero, 'reserveFermee', cat).some((o) => champVarie(hero, o.reserve) === champ);
 
-/** Variation `delta` de la réserve `reserve` de `hero`, plancher 0, la Détermination regagnée au plus à son maximum
- *  (`resolveMax`), aucune hausse d'une réserve fermée (`reserveFermee`) ; le fait de la variation RÉELLE, `null` sans
- *  variation. LDB 17 l.81 ; CRB 116 l.35 ; RM 48 l.313 */
+/** Le plus que `hero` peut regagner d'un coup de la réserve `reserve` : la Détermination jusqu'à son maximum (`resolveMax`),
+ *  la Chance sous le plafond de ses effets (`regainDeFortune`). LDB 17 l.81 ; CRB 070 l.206 */
+function regainPermis(hero: Combatant, reserve: ReserveVariee, cat: Catalogue): number {
+  if (reserve === 'determination') return Math.max(0, resolveMax(hero, cat) - valeurDeLaReserve(hero, reserve));
+  if (champVarie(hero, reserve) !== 'fortune') return Infinity;
+  return Math.min(...effetsAgissants(hero).flatMap((e) => (e.regainDeFortune?.jusqua === 'intermedeOuTrahison' ? [e.regainDeFortune.plafond] : [])));
+}
+
+/** Variation `delta` de la réserve `reserve` de `hero` (`ecrireLaReserve`), un regain au plus à `regainPermis` ; une perte
+ *  entame d'abord les points que ses effets accordent. LDB 17 l.81 ; CRB 116 l.35 ; HEPG 49 l.45 ; RM 48 l.313 */
 export function varierLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number, cat: Catalogue = catalogueDuProcessus()): FaitDeReserve | null {
+  const fait = ecrireLaReserve(hero, reserve, delta > 0 ? Math.min(delta, regainPermis(hero, reserve, cat)) : delta, cat);
+  if (fait && fait.valeur < 0) entamerLesPointsAccordes(hero, champVarie(hero, reserve), -fait.valeur);
+  return fait;
+}
+
+/** Variation `delta` de la réserve `reserve` de `hero`, plancher 0, aucune hausse d'une réserve fermée (`reserveFermee`) ; le
+ *  fait de la variation RÉELLE, `null` sans variation. LDB 17 ; CRB 116 l.35 ; RM 48 l.313 */
+export function ecrireLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number, cat: Catalogue): FaitDeReserve | null {
   const champ = champVarie(hero, reserve);
   if (delta > 0 && reserveEstFermee(hero, champ, cat)) return null;
   const avant = hero[champ] ?? 0;
-  // CRB 070 l.206
-  const borne = champ === 'fortune' ? Math.min(...effetsAgissants(hero).flatMap((e) => (e.regainDeFortune?.jusqua === 'intermedeOuTrahison' ? [e.regainDeFortune.plafond] : []))) : Infinity;
-  const plafond = reserve === 'determination' && delta > 0 ? Math.max(avant, resolveMax(hero, cat)) : Infinity;
-  const total = Math.min(plafond, Math.max(0, avant + Math.min(delta, borne)));
+  const total = Math.max(0, avant + delta);
   if (total === avant) return null;
   hero[champ] = total;
   return { genre: 'reserve', cible: hero.id, camp: campOf(hero), champ, valeur: total - avant, total };
@@ -213,15 +249,12 @@ export const competencesAjouteesPar = (t: Pick<TalentInstance, 'talentId' | 'spe
  *  porte (`ActiveEffect.passive`), les Savoirs du lieu parmi `ici`. Salzenmund 65 l.90 */
 const ajoutsDeCompetence = (hero: Combatant, cat: Catalogue, ici: readonly string[]): AjoutDeCompetence[] => [
   ...hero.talents.flatMap((t) => ajoutsDuTalent(t, cat, ici)),
-  ...passifsDesEffets(hero).flatMap((op) => (op.op === 'grantCareerSkill' ? ajoutsDeLOp(op, undefined, ici) : [])),
+  ...passifsPosesSur(hero).flatMap((op) => (op.op === 'grantCareerSkill' ? ajoutsDeLOp(op, undefined, ici) : [])),
 ];
 
 /** Compétences ajoutées aux listes de carrière de `hero` (`ajoutsDeCompetence`), les Savoirs du lieu parmi `ici`. */
 export const careerSkillAdditions = (hero: Combatant, cat: Catalogue = catalogueDuProcessus(), ici: readonly string[] = []): RefASpecialisation[] =>
   ajoutsDeCompetence(hero, cat, ici).map(({ ref }) => ref);
-
-/** Les ops passives des effets que porte `hero`. */
-const passifsDesEffets = (hero: Combatant) => (hero.activeEffects ?? []).flatMap((e) => e.passive ?? []);
 
 /** Talents que le Talent `talentId` ajoute aux listes de carrière (« Le Talent X est ajouté à la liste des Talents
  *  de n'importe laquelle de vos Carrière », LDB 10 l.467 — Flagellant → Frénésie). */
@@ -234,10 +267,10 @@ export function talentsAjoutesPar(talentId: string, cat: Catalogue = catalogueDu
 /**
  * Talents ajoutés aux listes de carrière par les talents possédés (`talentsAjoutesPar`) OU par un Trait porté
  * (« peut acheter les Talents suivants comme s'ils étaient des Augmentations de Carrière au coût en PX normal »,
- * MDG 07 l.252 — Marque de Khorne) OU par un effet porté (Salzenmund 65 l.90) : l'op `grantCareerTalent` (data-driven, par id).
+ * MDG 07 l.252 — Marque de Khorne) OU par ce que posent sur lui ses effets et d'autres porteurs (`passifsPosesSur` ; Salzenmund 65 l.90 ; ADE3 14 l.21) : l'op `grantCareerTalent` (data-driven, par id).
  */
 export function careerTalentAdditions(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] {
-  return [...passifsAppris(hero, cat), ...passifsDesEffets(hero)].flatMap((op) => (op.op === 'grantCareerTalent' ? [op.talent] : []));
+  return [...passifsAppris(hero, cat), ...passifsPosesSur(hero)].flatMap((op) => (op.op === 'grantCareerTalent' ? [op.talent] : []));
 }
 
 /** Les ops passives des Talents que `hero` a acquis et des Traits qu'il porte. */

@@ -18,6 +18,7 @@ import { partDeLaFiche } from '../../data/schemas/grammaire/ficheDeHeros';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc, catalogueDuJeu5e } from '../banc.testkit';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const vierge = newDraft(4242, cat);
@@ -48,7 +49,7 @@ describe('fiche de héros d’un brouillon de création', () => {
   });
 
   it('au Niveau 2, la fiche rend le héros que le brouillon assemble porté à ce Niveau (`porterAuNiveau`)', () => {
-    const porte = porterAuNiveau(buildHero(brouillon, fabriqueLocale('b'), undefined, cat), 2, fabriqueLocale('p'), cat);
+    const porte = porterAuNiveau(buildHero(brouillon, fabriqueLocale('b'), undefined, cat), 2, fabriqueLocale('p'), sourceDeLaGraine, cat);
     expect(porte.careerLevel).toBe(2);
     expect(mecanique(heroDeLaFicheDuBrouillon({ [premiere]: 2 }))).toEqual(mecanique(porte));
   });
@@ -57,7 +58,7 @@ describe('fiche de héros d’un brouillon de création', () => {
     const h = heroDeLaFicheDuBrouillon({ [premiere]: 2, [suivante]: 2 });
     expect(mecanique(h).career).toEqual([suivante, 2, { [premiere]: 2, [suivante]: 2 }]);
     expect(buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, { ...h, careerLevel: 1 }).completed).toBe(true);
-    const niveau2 = mecanique(porterAuNiveau(buildHero(brouillon, fabriqueLocale('b'), undefined, cat), 2, fabriqueLocale('p'), cat));
+    const niveau2 = mecanique(porterAuNiveau(buildHero(brouillon, fabriqueLocale('b'), undefined, cat), 2, fabriqueLocale('p'), sourceDeLaGraine, cat));
     expect(mecanique(h).talents).toEqual(expect.arrayContaining(niveau2.talents));
   });
 

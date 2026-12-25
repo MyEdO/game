@@ -107,6 +107,9 @@ import {
   coutDeLAction,
   hasFreeWeaponAttack,
   refusActionDepensee,
+  refusDeMagieDuTour,
+  refusDIncantationLibre,
+  sIncanteEnActionGratuite,
   refusDeDirigerLaMonture,
   refusCoque,
   refusDeCharge,
@@ -428,6 +431,13 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     const flow = vu && consommableDe(objet, resoudre, catalogueDu(state), vu.vise);
     return flow ? verdict(refusDeConsommer(state, active, objet, flow, vu.vise)) : ok;
   },
+  /** Le Tour de l'actif lui laisse un Test de magie. CRB 021 l.728 */
+  'magie-du-tour-ouverte': (ctx) => verdict(refusDeMagieDuTour(ctx.battle, entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx)))),
+  /** Le Sort de la case s'incante en Action gratuite. CRB 021 l.728 */
+  'incantation-libre-ouverte': (ctx) => {
+    const spell = entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx));
+    return verdict(spell ? refusDIncantationLibre(ctx.battle, ctx.active, spell, catalogueDu(ctx)) : null);
+  },
   /** Les mains que prend le Sort de la case s'il se lit au grimoire (`refusDeLireAuGrimoire`). LDB 47 l.21 */
   'mains-pour-le-grimoire': (ctx) => {
     const spell = entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx));
@@ -668,6 +678,14 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     const cat = catalogueDuSelecteur(ctx);
     return [...sortsDisponibles(ctx.active, cat), ...sortsDuGrimoire(ctx.active, cat)].map((id) => ({ id, label: nomDuSort(ctx.active, id, cat) }));
   },
+  /** Ceux des `sorts-du-heros` que l'actif incante en Action gratuite. CRB 021 l.728 */
+  'sorts-en-action-gratuite': (ctx) => {
+    const cat = catalogueDuSelecteur(ctx);
+    return ACTION_CANDIDATES['sorts-du-heros'](ctx).filter((c) => {
+      const spell = entreeDe('spells', (c as { id: string }).id, cat);
+      return !!spell && sIncanteEnActionGratuite(ctx.active, spell, cat);
+    });
+  },
   parchemins: (ctx) => parcheminsDe(ctx.active, objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx))),
   /** Les États PORTÉS, au catalogue `etats` : un marqueur narratif (`NARRATIVE_MARKERS`) n'en est pas un. La réserve de
    *  Détermination est le verdict d'offre (`determination-en-reserve`), qui dit son refus. LDB 17 l.61 ; LDB 85 */
@@ -752,6 +770,12 @@ const porteurDArme = declarerPorteur(['weaponUid'], (c) => {
   return { porteurId: w.uid, args: { weaponUid: w.uid }, label: w.label };
 });
 
+/** Le porteur d'un Sort du héros : son id. */
+const porteurDeSort = declarerPorteur(['spellId'], (c) => {
+  const { id, label } = c as { id: string; label: string };
+  return { porteurId: id, args: { spellId: id }, label };
+});
+
 /** Le porteur d'une manœuvre sur soi : elle-même, désignée par son id. */
 const porteurDeManoeuvreSurSoi = declarerPorteur(['maneuverId'], (c) => {
   const m = c as ManeuverDef;
@@ -787,10 +811,8 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
   }),
   /** Un SORT du héros, nommé avec le Domaine où il le retient (`nomDuSort`) : c'est son id que porte
    *  l'alvéole du sort, et lui que le geste secondaire de Focalisation paramètre. */
-  'sorts-du-heros': declarerPorteur(['spellId'], (c) => {
-    const { id, label } = c as { id: string; label: string };
-    return { porteurId: id, args: { spellId: id }, label };
-  }),
+  'sorts-du-heros': porteurDeSort,
+  'sorts-en-action-gratuite': porteurDeSort,
   /** Un parchemin du porteur et le Sort qu'il porte (`incanterLeSort`). ADE II 04 l.420 */
   parchemins: declarerPorteur(['spellId', 'itemUid'], (c, cat) => {
     const { item, sort } = c as ParcheminPorte;
@@ -885,7 +907,7 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
 export function offreArmee(etat: Pick<Jeu, 'battle' | 'localIntent'>, def: ActionDef, args: ContexteDOffre = {}): boolean {
   const b = etat.battle;
   if (def.intent && etat.localIntent?.actionId === def.id) return true;
-  return !!def.armed && !!b && b.action === def.mode && (!args.spellId || (b.selectedSpellId === args.spellId && b.selectedSupportUid === args.itemUid));
+  return !!def.armed && !!b && b.action === def.mode && (!args.spellId || (b.selectedSpellId === args.spellId && b.selectedSupportUid === args.itemUid && !!b.sortLibre === (def.run === 'incanterEnActionGratuite')));
 }
 
 /** Ce que l'acte prend dans l'économie du tour, en toutes lettres, dit à l'endroit du geste (spec HUD zone 4 :
@@ -1103,6 +1125,7 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
   incanterLeSort: duTour((o) => avec(o.args.spellId, (sort) => (o.args.itemUid === undefined
     ? geste('incanterLeSort', idDeLActif(o), sort)
     : geste('incanterLeSort', idDeLActif(o), sort, idDeLActif(o), o.args.itemUid)))),
+  incanterEnActionGratuite: duTour((o) => avec(o.args.spellId, (sort) => geste('incanterEnActionGratuite', idDeLActif(o), sort))),
   focaliserLeSort: duTour((o) => avec(o.args.spellId, (sort) => geste('focaliserLeSort', idDeLActif(o), sort))),
   quitterLaFocalisation: duTour((o) => geste('quitterLaFocalisation', idDeLActif(o))),
   /** L'affliction est l'État que l'ENTRÉE déclare, ou l'effet porté que sa case désigne (`candidates`). */
@@ -1135,6 +1158,8 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
       default: return pz.source satisfies never;
     }
   }),
+  /** L'adversaire désigné sur la carte, validé dans la fenêtre de son étape. */
+  validerLaDesignation: horsDuTour(() => geste('jetValider', 'cascade')),
   desarmerLaBatterie: horsDuTour(() => geste('desarmerLeMode')),
   /** Téléportation (`crochetDeTeleportation` : `reachable` = `flyReachable` depuis la case du téléporté, qui contient donc
    *  SA case au coût 0) : la sortie de l'interlude est un ARRIVAGE sur place — le même clic que le clic-sol. */

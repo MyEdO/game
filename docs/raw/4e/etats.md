@@ -27,6 +27,15 @@
 
 ## Principes généraux
 
+### Règle
+
+#### Subir un État
+
+- **Tu perds tous tes Avantages** dès que tu en reçois un. (LDB 16 l.7)
+- **Chaque État dit combien il dure.** Un sort ou une Blessure critique peut en décider autrement. (LDB 16 l.5)
+
+### Preuves
+
 Les États représentent les effets des événements survenant au cours des aventures. Ils peuvent être notés sur la feuille de personnage ou symbolisés par des pions.
 
 La durée de chaque État est précisée dans sa description ; cependant, certaines causes (sort, Blessure critique) peuvent modifier cette durée.
@@ -42,6 +51,16 @@ La durée de chaque État est précisée dans sa description ; cependant, certai
 ---
 
 ## États multiples et cumul
+
+### Règle
+
+#### En avoir plusieurs
+
+- **Le même plusieurs fois** : les malus s'ajoutent. Trois États Exténué donnent −30 à tous tes Tests. (LDB 16 l.11)
+- **Des États différents** : seul le plus fort malus compte. Exténué et À Terre donnent −20, pas −30. (LDB 16 l.13)
+- **À Terre, Inconscient et Surpris** : tu l'es ou tu ne l'es pas. (LDB 16 l.37, LDB 16 l.115, LDB 16 l.137)
+
+### Preuves
 
 Deux règles de cumul s'appliquent selon que l'on parle du **même** État ou d'États **différents** :
 
@@ -74,6 +93,14 @@ Un personnage peut subir plusieurs fois le même État. Les pénalités s'accumu
 
 ## États et Détermination
 
+### Règle
+
+#### S'en défaire tout de suite
+
+**Dépense un point de Détermination** : tu retires un État. Si c'est À Terre, tu regagnes 1 Blessure en te relevant. (LDB 16 l.21, LDB 17 l.61)
+
+### Preuves
+
 Un État peut être annulé en dépensant un Point de Détermination.
 
 **Sources RAW** :
@@ -85,6 +112,19 @@ Un État peut être annulé en dépensant un Point de Détermination.
 ---
 
 ## Assourdi
+
+### Règle
+
+#### Effets
+
+- **−10 aux Tests où il faut entendre.** (LDB 16 l.29)
+- **On te frappe à +10** au corps à corps, de côté ou par derrière, en plus des autres bonus. Avoir plusieurs États Assourdi n'y change rien. (LDB 16 l.29)
+
+#### S'en défaire
+
+**Tout seul** : un de moins à la fin de chaque Round, sauf le premier. (LDB 16 l.29)
+
+### Preuves
 
 **Comment l'obtenir** : bruit tonitruant, coup à la tête.
 
@@ -107,6 +147,20 @@ Un État peut être annulé en dépensant un Point de Détermination.
 ---
 
 ## À Terre
+
+### Règle
+
+#### Effets
+
+- **Ton Mouvement** sert à te relever, ou à ramper de la moitié de ton Mouvement en mètres. À 0 Blessure, tu ne peux que ramper. (LDB 16 l.35)
+- **−20 aux Tests où tu bouges.** (LDB 16 l.35)
+- **On te frappe à +20** au corps à corps. (LDB 16 l.35)
+
+#### S'en défaire
+
+**Relève-toi**, avec ton Mouvement. (LDB 16 l.35, LDB 16 l.39)
+
+### Preuves
 
 **Comment l'obtenir** : plus aucun Point de Blessure disponible, chute, coup d'une chose très grande.
 
@@ -135,6 +189,19 @@ Un État peut être annulé en dépensant un Point de Détermination.
 
 ## Aveuglé
 
+### Règle
+
+#### Effets
+
+- **−10 aux Tests où il faut voir.** (LDB 16 l.45)
+- **On te frappe à +10** au corps à corps. (LDB 16 l.45)
+
+#### S'en défaire
+
+**Tout seul** : un de moins à la fin de chaque Round, à partir du suivant. (LDB 16 l.47)
+
+### Preuves
+
 **Comment l'obtenir** : éclair lumineux, liquide dans les yeux.
 
 **Effets** :
@@ -152,6 +219,21 @@ Un État peut être annulé en dépensant un Point de Détermination.
 ---
 
 ## Brisé
+
+### Règle
+
+#### Effets
+
+- **Tu fuis** avec ton Mouvement et ton Action, le plus vite possible, jusqu'à être à l'abri et hors de vue. Là, ton Action sert à mieux te cacher. (LDB 16 l.52)
+- **−10 à tous les Tests**, sauf pour courir ou te cacher. (LDB 16 l.52)
+
+#### S'en défaire
+
+- **À la fin du Round, si tu n'es pas Engagé** : Test de Calme. Réussi, retires-en 1, et 1 de plus par DR. Accessible (+20) si tu es bien caché loin du danger, Très Difficile (−30) si la menace est tout près. (LDB 16 l.54)
+- **Un Round entier caché**, hors de vue de tout ennemi : 1 de moins. (LDB 16 l.56)
+- **Le dernier retiré**, prends 1 État Exténué. (LDB 16 l.58)
+
+### Preuves
 
 **Comment l'obtenir** : terreur, défaite psychologique, panique — principalement via les règles de Psychologie (Peur, Terreur).
 
@@ -178,6 +260,19 @@ Un État peut être annulé en dépensant un Point de Détermination.
 
 ## Empêtré
 
+### Règle
+
+#### Effets
+
+- **Pas de Mouvement.** (LDB 16 l.64)
+- **−10 aux actions où tu bouges**, Empoignade comprise. (LDB 16 l.64)
+
+#### S'en défaire
+
+**Ton Action** : Test opposé de Force contre ce qui te tient. Réussi, retires-en 1, et 1 de plus par DR. (LDB 16 l.66)
+
+### Preuves
+
 **Comment l'obtenir** : cordes, toile d'araignée, empoignade, tout ce qui restreint le déplacement.
 
 **Effets** :
@@ -202,6 +297,28 @@ Un État peut être annulé en dépensant un Point de Détermination.
 ---
 
 ## Empoisonné
+
+### Règle
+
+#### Être empoisonné › Chaque Round
+
+**Tant que tu es *Empoisonné*** : −10 à tous tes Tests. (LDB 16 l.72)
+
+1. **À la fin du Round, perds 1 Blessure** par État *Empoisonné*, sans rien retrancher. (LDB 16 l.11, LDB 16 l.72)
+2. **Fais un Test de Résistance.** Le poison en fixe la Difficulté. Un Test de Guérison donne le même résultat. (LDB 16 l.70, LDB 16 l.76)
+3. **Réussi** : retire 1 État *Empoisonné*, et 1 de plus par DR. (LDB 16 l.76)
+4. **Le dernier retiré**, prends 1 État *Exténué*. (LDB 16 l.78)
+
+#### Être empoisonné › À 0 Blessure
+
+- **Tu ne peux rien soigner** tant qu'il te reste un État *Empoisonné*. (LDB 16 l.74)
+- **Tu tombes *Inconscient*** : après autant de Rounds que ton Bonus d'Endurance, Test de Résistance, ou la mort. (LDB 16 l.74)
+
+#### Soigner un empoisonné › Le nécessaire antipoison
+
+**Un Test de Guérison réussi avec lui retire tous les États *Empoisonné*.** Il faut au moins 2 Rounds. Prix : 3 CO, Disponibilité Limitée. (LDB 67 l.13, LDB 67 l.42)
+
+### Preuves
 
 **Comment l'obtenir** : ingestion ou injection de poison ou venin.
 
@@ -229,6 +346,18 @@ Un État peut être annulé en dépensant un Point de Détermination.
 
 ## En Flammes
 
+### Règle
+
+#### Effets
+
+**À la fin du Round, tu subis 1d10 Dégâts**, +1 par État En Flammes après le premier. Retranche ton Bonus d'Endurance et l'armure de ton endroit le moins protégé. Au moins 1 Blessure. (LDB 16 l.84)
+
+#### S'en défaire
+
+**Test d'Athlétisme.** Réussi, retires-en 1, et 1 de plus par DR. Plus facile dans le sable, plus dur dans une cuisine pleine d'huile. (LDB 16 l.84)
+
+### Preuves
+
 **Comment l'obtenir** : contact avec le feu (si le personnage est inflammable — vêtements, etc.) ; certains effets magiques ou divins peuvent enflammer même les non-combustibles.
 
 **Effets (fin de chaque Round)** :
@@ -250,6 +379,28 @@ Formule : `max(1, 1d10 + (pions - 1) - BE - PA_min)`
 ---
 
 ## Exténué
+
+### Règle
+
+#### Effets
+
+**−10 à tous tes Tests.** (LDB 16 l.90)
+
+#### S'en défaire
+
+- **Du repos.** Le MJ décide combien : un Round, une heure ou deux, ou une longue nuit. (LDB 16 l.92, LDB 16 l.101)
+- **Un sort ou un effet divin.** (LDB 16 l.92)
+- **En ôtant la cause**, par exemple une charge trop lourde. (LDB 16 l.92)
+
+#### Se fatiguer à la tâche <!-- option: Se fatiguer à la tâche -->
+
+**Pour un effort épuisant :** (LDB 16 l.97)
+
+1. **Tiens autant de Rounds** que ton Bonus d'Endurance. (LDB 16 l.97)
+2. **Fais un Test de Résistance.** Raté, prends 1 État Exténué. (LDB 16 l.97)
+3. **Réussi**, tes DR retardent d'autant de Rounds le Test suivant. (LDB 16 l.97)
+
+### Preuves
 
 **Comment l'obtenir** (plusieurs sources) :
 - Une fois tous les États Brisé dissipés : **gain de 1 État Exténué**.
@@ -282,6 +433,29 @@ Formule : `max(1, 1d10 + (pions - 1) - BE - PA_min)`
 
 ## Hémorragique
 
+### Règle
+
+#### Effets
+
+- **Perds 1 Blessure à la fin du Round**, sans rien retrancher. (LDB 16 l.105)
+- **−10 aux Tests** contre une Blessure purulente, une Infection mineure ou une Infection du sang. (LDB 16 l.105)
+
+#### À 0 Blessure
+
+1. **Tu ne perds plus de Blessures**, et tu tombes Inconscient tout de suite. (LDB 16 l.105) <!-- id: tombe -->
+2. **À la fin du Round, lance 1d100** : tu meurs si tu fais 10 ou moins par État Hémorragique. Avec trois, c'est 30 ou moins. (LDB 16 l.105) <!-- id: meurt -->
+3. **Un double te sauve un peu** : 1 État Hémorragique de moins. (LDB 16 l.105) <!-- id: double -->
+
+**Tu ne te réveilles pas** tant qu'il en reste. (LDB 16 l.105) <!-- id: reveil -->
+
+#### S'en défaire
+
+- **Test de Guérison** : réussi, 1 de moins, et 1 de plus par DR. (LDB 16 l.107) <!-- id: soin -->
+- **Un sort ou une prière qui soigne** : 1 de moins par Blessure guérie. (LDB 16 l.107) <!-- id: priere -->
+- **Le dernier retiré**, prends 1 État Exténué. (LDB 16 l.109) <!-- id: dernier -->
+
+### Preuves
+
 **Comment l'obtenir** : Blessures critiques (saignement), certains sorts ou poisons, effets de créature.
 
 **Effets (fin de chaque Round)** :
@@ -310,6 +484,22 @@ Formule : `max(1, 1d10 + (pions - 1) - BE - PA_min)`
 
 ## Inconscient
 
+### Règle
+
+#### Effets
+
+- **Tu ne fais rien** et tu ne sais rien de ce qui se passe. (LDB 16 l.113)
+- **Au corps à corps**, celui qui t'attaque choisit le résultat de son jet au lieu de lancer. S'il fait un Coup critique, il choisit aussi l'endroit. Le MJ peut dire que l'attaque te tue. (LDB 16 l.113, LDB 17 l.68)
+- **Un tir te touche** toujours, comme à bout portant. (LDB 16 l.113)
+
+#### S'en défaire
+
+- **Cela dépend de la cause.** (LDB 16 l.117)
+- **Avec un point de Détermination** : si la cause est toujours là, tu retombes Inconscient à la fin du Round. (LDB 16 l.117)
+- **Au réveil**, tu es À Terre et Exténué. (LDB 16 l.119)
+
+### Preuves
+
 **Comment l'obtenir** : 0 PB depuis plus de (Bonus d'Endurance) Rounds (héros/importants), Mort Subite à 0 PB (figurants), certains sorts ou effets.
 
 **Effets** :
@@ -335,6 +525,21 @@ Formule : `max(1, 1d10 + (pions - 1) - BE - PA_min)`
 
 ## Sonné
 
+### Règle
+
+#### Effets
+
+- **Pas d'Action**, et la moitié de ton Mouvement. (LDB 16 l.125)
+- **−10 à tous tes Tests.** Tu peux encore te défendre, mais pas avec Langue (Magick). (LDB 16 l.125)
+- **Qui te frappe au corps à corps** gagne d'abord +1 Avantage. (LDB 16 l.125)
+
+#### S'en défaire
+
+- **À la fin du Round** : Test de Résistance Intermédiaire (+0). Réussi, retires-en 1, et 1 de plus par DR. (LDB 16 l.127)
+- **Le dernier retiré**, prends 1 État Exténué si tu n'en as pas. (LDB 16 l.129)
+
+### Preuves
+
 **Comment l'obtenir** : coup sur la tête, désorientation, confusion.
 
 **Effets** :
@@ -358,6 +563,18 @@ Formule : `max(1, 1d10 + (pions - 1) - BE - PA_min)`
 
 ## Surpris
 
+### Règle
+
+#### La Surprise › Être Surpris
+
+- **Tu ne fais rien** à ton Tour : ni Mouvement, ni Action. (LDB 16 l.135)
+- **Tu ne te défends pas** dans un Test opposé. (LDB 16 l.135)
+- **On te frappe à +20** au corps à corps. (LDB 16 l.135)
+- **Il ne se cumule pas.** (LDB 16 l.137)
+- **Il s'en va** à la fin du Round, ou après la première attaque contre toi. (LDB 16 l.139)
+
+### Preuves
+
 **Comment l'obtenir** : pris au dépourvu, embuscade, début de combat après surprise.
 
 **Effets** :
@@ -380,6 +597,26 @@ Formule : `max(1, 1d10 + (pions - 1) - BE - PA_min)`
 ---
 
 ## Paniqué
+
+### Règle
+
+#### Le recevoir
+
+**Test de Calme raté** dans un lieu sinistre ou une situation inquiétante, ou après avoir été intimidé. Il sert quand rien ne menace assez pour être Brisé. (EER 084 l.79, EER 084 l.81)
+
+#### Effets
+
+- **+10 aux Tests de Perception.** (EER 084 l.81)
+- **−10 à tous les autres Tests.** (EER 084 l.81)
+- **Il ne se cumule pas.** (EER 084 l.83)
+
+#### S'en défaire
+
+- **Ce qui te trouble s'arrête**, ou tu deviens Brisé. (EER 084 l.83)
+- **Si cela dure** : Test de Calme Accessible (+20) toutes les demi-heures. (EER 084 l.83)
+- **Tout ce qui retire l'État Brisé** le retire aussi. (EER 084 l.85)
+
+### Preuves
 
 État propre à *L'Empire en Ruine*, hors des 12 États du LDB : un phénomène perturbant, sans menace susceptible d'infliger l'État *Brisé* (`EER 084 l.79`).
 
@@ -573,11 +810,29 @@ Les tableaux de Blessures Critiques (LDB 18) génèrent des États dont le **ret
 
 ## Hémorragique — variante Aux Armes
 
-*Section optionnelle (système alternatif de blessures, AA p. 80). Remplace LDB 18 si le MJ l'adopte.*
+### Règle
+
+#### À 0 Blessure
+
+1. **Tu ne perds plus de Blessures**, mais fais un Test de Résistance Intermédiaire (+0) à la fin de chaque Tour. Raté, tu tombes Inconscient. (AA 07 l.5) <!-- remplace: tombe meurt double reveil --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+2. **Inconscient, lance 1d100 à la fin du Round** : tu meurs si tu fais 10 ou moins par État Hémorragique. Avec trois, c'est 30 ou moins. (AA 07 l.7) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+3. **Un double, si tu survis** : 1 État Hémorragique de moins. (AA 07 l.7) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+
+**Tu ne te réveilles pas** tant qu'il en reste. (AA 07 l.7) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+
+#### S'en défaire
+
+- **Test de Guérison Accessible (+20)** : réussi, 1 de moins, et 1 de plus par DR. (AA 07 l.9) <!-- remplace: soin priere dernier --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+- **Un sort ou une prière qui soigne** : 1 de moins par Blessure guérie. (AA 07 l.9) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+- **Le dernier retiré**, prends 1 État Exténué. (AA 07 l.11) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+
+### Preuves
+
+*Section optionnelle (système alternatif de blessures, AA p. 80). Remplace le LDB 18 si le MJ l'adopte.*
 
 Le chapitre « Une Approche Alternative des Blessures » d'**Aux Armes** (AA) propose une **mise à jour de l'État Hémorragique** visant à réduire la complexité du système de base :
 
-**Différence clé par rapport au LDB 16** : dans la version LDB, tomber à 0 PB avec Hémorragique entraîne une **chute Inconsciente immédiate**. Dans la variante AA, à la place, à la fin de chaque Round à 0 PB :
+**Différence clé par rapport au LDB 16** : au LDB, tomber à 0 PB avec Hémorragique entraîne une **chute Inconsciente immédiate**. Dans la variante AA, à la place, à la fin de chaque Round à 0 PB :
 > « Vous devez réussir un Test de **Résistance Intermédiaire (+0)** sous peine de subir immédiatement l'État _Inconscient_. » — `AA 7 l.5`
 
 Cette version ajoute donc un Test de Résistance comme étape intermédiaire avant l'inconscience, laissant une chance de survie Round par Round.
@@ -665,7 +920,7 @@ Points vérifiés contre le source `.md` :
 - Règle de cumul des pénalités (même État additif, États différents = max) : conforme `LDB 16 l.11-13`.
 - Les 3 non-cumulables (À Terre, Inconscient, Surpris) : conformes.
 - Formule En Flammes (+1/État supplémentaire, min 1) : conforme `l.77` et `endOfRound l.241-244`.
-- Hémorragique : jet de mort 10%/pion + coagulation sur double : conforme `l.105` et `bleedDeathRoll`.
+- Hémorragique : jet de mort 10%/pion + coagulation sur double : conforme `l.105` et `lireLeDeDAgonie`.
 - Sonné : Test Résistance Intermédiaire (+0), puis Exténué si plus aucun : conforme `l.125-127`.
 - Poison : dégâts **puis** Test de Résistance (maintenant via hook hors `endOfRound` pour les héros) : conforme architecture cadence-aware.
 

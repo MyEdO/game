@@ -15,8 +15,10 @@ import {
   sizeFromProfile,
   type SizeCategory,
 } from './size';
-import { sousLesTaillesDuCoup } from './tailles.testkit';
-import type { Characteristics } from './types';
+import { BLESSURES_DU_BANC, sousLesTaillesDuCoup } from './tailles.testkit';
+import type { CharKey, Characteristics } from './types';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { composer } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const CAT = catalogueDuProcessus();
@@ -48,10 +50,10 @@ describe('size — modèle de Taille (LDB 85 l.342-344 ; 14 l.151-170)', () => {
       Object.fromEntries(Object.entries(SIZE_ORDER).map(([taille, rang]) => [taille, base + rang])) as Record<SizeCategory, number>;
     const catalogueDesTailles = (aBord: number) => catalogueDeTest({
       'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Barèmes du témoin', source: { book: 'livre-de-base' },
-        cranCRB: barre(0), compteAuSurnombre: barre(0), shipboardEnc: barre(aBord), footprintSide: barre(1) },
+        blessures: BLESSURES_DU_BANC, cranCRB: barre(0), compteAuSurnombre: barre(0), shipboardEnc: barre(aBord), footprintSide: barre(1) },
     });
     for (const aBord of [2, 40]) expect(sizeShipboardEnc(catalogueDesTailles(aBord)).petite).toBe(aBord + SIZE_ORDER.petite);
-    expect(() => sizeShipboardEnc(catalogueDeTest({}))).toThrow('sizes.json');
+    expect(() => sizeShipboardEnc(composer({}, { regles: {} }))).toThrow('sizes.json');
   });
   it('Taille effective par défaut = Moyenne (standard implicite, LDB 14 l.128)', () => {
     expect(effectiveSize(undefined)).toBe('moyenne');
@@ -103,13 +105,14 @@ describe('Taille en combat (T2/T3/T4) — LDB 85 l.293-352', () => {
     expect(forceOpposedOutcome('petite', 'grande', CAT)).toBe('needCrit'); // a plus petit → doit un Critique
   });
   it('woundsForSize : table par catégorie (BF=3, BE=4, BFM=3 → Moyenne 14)', () => {
-    expect(woundsForSize(3, 4, 3, 'moyenne')).toBe(14);
-    expect(woundsForSize(3, 4, 3, 'petite')).toBe(11); // 2·BE+BFM
-    expect(woundsForSize(3, 4, 3, 'tresPetite')).toBe(4); // BE
-    expect(woundsForSize(3, 4, 3, 'minuscule')).toBe(1);
-    expect(woundsForSize(3, 4, 3, 'grande')).toBe(28); // ×2
-    expect(woundsForSize(3, 4, 3, 'enorme')).toBe(56); // ×4
-    expect(woundsForSize(3, 4, 3, 'monstrueuse')).toBe(112); // ×8
+    const BONUS = (k: CharKey) => (k === 'endurance' ? 4 : 3);
+    expect(woundsForSize(BONUS, 'moyenne', CAT)).toBe(14);
+    expect(woundsForSize(BONUS, 'petite', CAT)).toBe(11); // 2·BE+BFM
+    expect(woundsForSize(BONUS, 'tresPetite', CAT)).toBe(4); // BE
+    expect(woundsForSize(BONUS, 'minuscule', CAT)).toBe(1);
+    expect(woundsForSize(BONUS, 'grande', CAT)).toBe(28); // ×2
+    expect(woundsForSize(BONUS, 'enorme', CAT)).toBe(56); // ×4
+    expect(woundsForSize(BONUS, 'monstrueuse', CAT)).toBe(112); // ×8
   });
 });
 
@@ -133,5 +136,14 @@ describe('Agrandir/Réduire — « Utiliser les Tailles » (LDB 85 l.340)', () =
     expect(down1.force).toBe(20);
     expect(down1.agilite).toBe(35); // +5
     expect(resizeBySteps(base, 0)).toEqual(base); // no-op
+  });
+  it('woundsForSize au cœur 5e : sous Moyenne, 2 × BE seul, au moins 1 (CRB 115 l.268-272)', () => {
+    const cat5 = composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' });
+    const tailles = Object.keys(SIZE_ORDER) as SizeCategory[];
+    const de = (be: number) => (k: CharKey) => (k === 'endurance' ? be : 3);
+    const table = (be: number) => tailles.map((taille) => woundsForSize(de(be), taille, cat5));
+    expect(table(4)).toEqual([8, 8, 8, 14, 28, 56, 112]);
+    expect(table(0)).toEqual([1, 1, 1, 6, 12, 24, 48]);
+    expect(tailles.map((taille) => woundsForSize(de(0), taille, CAT))).toEqual([1, 0, 3, 6, 12, 24, 48]);
   });
 });

@@ -593,6 +593,21 @@
     }
   },
   {
+    "id": "furdienst",
+    "type": "locations",
+    "label": "Furdienst",
+    "parent": {
+      "id": "les-marais-maudits-et-fetides"
+    },
+    "prefix": null,
+    "suffix": "Le",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 7,
+      "note": "EW 05 l.31 ; EW 06 ; DSLF 100 l.85"
+    }
+  },
+  {
     "id": "tourbieres-d-uhland",
     "type": "locations",
     "label": "tourbières d'Uhland",
@@ -6518,6 +6533,3930 @@
       "book": "lords-of-stone-and-steel",
       "page": 24,
       "note": "LSS 15 l.136"
+    }
+  },
+  {
+    "id": "nordland",
+    "type": "locations",
+    "label": "Nordland",
+    "parent": null,
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.19"
+    }
+  },
+  {
+    "id": "salzenmund",
+    "type": "locations",
+    "label": "Salzenmund",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.7"
+    },
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.7"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte Électeur Theoderic Gausser",
+      "population": 15000,
+      "richesse": 4,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "argent"
+        },
+        {
+          "cargo": {
+            "id": "bois-terre"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 350,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 3000,
+          "qualite": "b"
+        }
+      ],
+      "note": "Aussi : gouvernement. Capitale de la Grande Baronnie, Grand Temple d’Ulric et Temple de Manann Resplendissant",
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.7"
+      }
+    }
+  },
+  {
+    "id": "beeckerhoven",
+    "type": "locations",
+    "label": "Beeckerhoven",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.8"
+    },
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.8"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte Électeur Theoderic Gausser",
+      "population": 526,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "bois-terre"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 20,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 70,
+          "qualite": "b"
+        },
+        {
+          "effectif": 100,
+          "qualite": "c"
+        }
+      ],
+      "note": "Ville animée sur la route de Middenheim à Erengrad",
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.8"
+      }
+    }
+  },
+  {
+    "id": "grafenrich",
+    "type": "locations",
+    "label": "Grafenrich",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.9"
+    },
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.9"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte Électeur Theoderic Gausser",
+      "population": 190,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "bois-terre"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 10,
+        "qualite": "b"
+      },
+      "milice": [
+        {
+          "effectif": 80,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.9"
+      }
+    }
+  },
+  {
+    "id": "oldenlitz",
+    "type": "locations",
+    "label": "Oldenlitz",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.10"
+    },
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.10"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte Électeur Theoderic Gausser",
+      "population": 210,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "argent"
+        },
+        {
+          "cargo": {
+            "id": "laine-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 5,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 15,
+          "qualite": "b"
+        },
+        {
+          "effectif": 28,
+          "qualite": "c"
+        }
+      ],
+      "note": "Entourée de mines d’argent",
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.10"
+      }
+    }
+  },
+  {
+    "id": "gaussfurt",
+    "type": "locations",
+    "label": "Gaussfurt",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.11"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.11"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte Électeur Theoderic Gausser",
+      "garnison": {
+        "effectif": 5,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 10,
+          "qualite": "b"
+        }
+      ],
+      "note": "Produit : gouvernement. Manoir fortifié, siège ancestral de la famille Gausser",
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.11"
+      }
+    }
+  },
+  {
+    "id": "tettens",
+    "type": "locations",
+    "label": "Tettens",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.12"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.12"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte Électeur Theoderic Gausser",
+      "population": 103,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 8,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.12"
+      }
+    }
+  },
+  {
+    "id": "odisheim",
+    "type": "locations",
+    "label": "Odisheim",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.13"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.13"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte Électeur Theoderic Gausser",
+      "population": 160,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "laine-terre"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 10,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.13"
+      }
+    }
+  },
+  {
+    "id": "silbertief",
+    "type": "locations",
+    "label": "Silbertief",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.14"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.14"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte Électeur Theoderic Gausser",
+      "population": 115,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "argent"
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "pierres semi-précieuses"
+        }
+      ],
+      "garnison": {
+        "effectif": 10,
+        "qualite": "b"
+      },
+      "milice": [
+        {
+          "effectif": 15,
+          "qualite": "c"
+        }
+      ],
+      "note": "Village de mineurs d’argent",
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.14"
+      }
+    }
+  },
+  {
+    "id": "hohenaspe",
+    "type": "locations",
+    "label": "Hohenaspe",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.15"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.15"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte Électeur Theoderic Gausser",
+      "population": 55,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "subsistance"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 4,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.15"
+      }
+    }
+  },
+  {
+    "id": "kurtwallen",
+    "type": "locations",
+    "label": "Kurtwallen",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.16"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.16"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte Électeur Theoderic Gausser",
+      "population": 31,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "subsistance"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 10,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.16"
+      }
+    }
+  },
+  {
+    "id": "kohlen",
+    "type": "locations",
+    "label": "Köhlen",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.17"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.17"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte Électeur Theoderic Gausser",
+      "population": 73,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "bois-terre"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 8,
+          "qualite": "c"
+        }
+      ],
+      "note": "Rivalité entre mineurs et bûcherons",
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.17"
+      }
+    }
+  },
+  {
+    "id": "hargendorf",
+    "type": "locations",
+    "label": "Hargendorf",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.23"
+    },
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.23"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Gunther von Hargenfels",
+      "population": 2900,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "sel"
+        },
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "poisson salé"
+        },
+        {
+          "cargo": {
+            "id": "laine-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 20,
+        "qualite": "b"
+      },
+      "milice": [
+        {
+          "effectif": 300,
+          "qualite": "c"
+        }
+      ],
+      "note": "Aussi : contrebande",
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.23"
+      }
+    }
+  },
+  {
+    "id": "schlaghugel",
+    "type": "locations",
+    "label": "Schlaghügel",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.24"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.24"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Gunther von Hargenfels",
+      "population": 138,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 15,
+          "qualite": "c"
+        }
+      ],
+      "note": "Ancien cercle de pierres au cœur du village",
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.24"
+      }
+    }
+  },
+  {
+    "id": "massenfels",
+    "type": "locations",
+    "label": "Massenfels",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.25"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.25"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Gunther von Hargenfels",
+      "population": 82,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "poisson salé"
+        },
+        {
+          "cargo": {
+            "id": "bois-terre"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 8,
+          "qualite": "c"
+        }
+      ],
+      "note": "Dévasté par Dieter Helsnicht en 1230 CI",
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.25"
+      }
+    }
+  },
+  {
+    "id": "beilen",
+    "type": "locations",
+    "label": "Beilen",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.26"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.26"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Gunther von Hargenfels",
+      "population": 74,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 3,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.26"
+      }
+    }
+  },
+  {
+    "id": "ueblingen",
+    "type": "locations",
+    "label": "Ueblingen",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.27"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.27"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Gunther von Hargenfels",
+      "population": 56,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        }
+      ],
+      "note": "Terre d’une fertilité inhabituelle",
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.27"
+      }
+    }
+  },
+  {
+    "id": "dunkelkiefer",
+    "type": "locations",
+    "label": "Dunkelkiefer",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.28"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.28"
+      }
+    },
+    "releve": {
+      "dirigeant": "Margravine Marta van der Kratt",
+      "population": 193,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 25,
+          "qualite": "c"
+        }
+      ],
+      "note": "Bâti parmi d’anciennes ruines",
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.28"
+      }
+    }
+  },
+  {
+    "id": "wulfhaven",
+    "type": "locations",
+    "label": "Wulfhaven",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.29"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.29"
+      }
+    },
+    "releve": {
+      "dirigeant": "Margravine Marta van der Kratt",
+      "population": 41,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "poisson salé"
+        }
+      ],
+      "garnison": {
+        "effectif": 2,
+        "qualite": "b"
+      },
+      "milice": [
+        {
+          "effectif": 5,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.29"
+      }
+    }
+  },
+  {
+    "id": "schadelbruck",
+    "type": "locations",
+    "label": "Schadelbruck",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.30"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.30"
+      }
+    },
+    "releve": {
+      "dirigeant": "Margravine Marta van der Kratt",
+      "population": 38,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "poisson salé"
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "sel"
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 3,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.30"
+      }
+    }
+  },
+  {
+    "id": "leihafen",
+    "type": "locations",
+    "label": "Leihafen",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.31"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "maison": "Le livre imprime 4, une cité, pour 62 habitants qui vivent de subsistance : lu comme un hameau, comme ses voisins de même population."
+    },
+    "releve": {
+      "dirigeant": "Margravine Marta van der Kratt",
+      "population": 62,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "subsistance"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 4,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.31"
+      }
+    }
+  },
+  {
+    "id": "dietershafen",
+    "type": "locations",
+    "label": "Dietershafen",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.32"
+    },
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.32"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Ludolf Köhler",
+      "population": 4600,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "poisson salé"
+        }
+      ],
+      "garnison": {
+        "effectif": 25,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 25,
+          "qualite": "b"
+        },
+        {
+          "effectif": 350,
+          "qualite": "c"
+        }
+      ],
+      "note": "Aussi : gouvernement. Mouillage de la Deuxième Flotte de la Marine impériale",
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.32"
+      }
+    }
+  },
+  {
+    "id": "broghur",
+    "type": "locations",
+    "label": "Broghur",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.33"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.33"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Ludolf Köhler",
+      "population": 45,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "ambre"
+        },
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "poisson salé"
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 5,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.33"
+      }
+    }
+  },
+  {
+    "id": "horup",
+    "type": "locations",
+    "label": "Hørup",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.34"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.34"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Ludolf Köhler",
+      "population": 39,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.34"
+      }
+    }
+  },
+  {
+    "id": "skovby",
+    "type": "locations",
+    "label": "Skovby",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.35"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.35"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Ludolf Köhler",
+      "population": 225,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 8,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.35"
+      }
+    }
+  },
+  {
+    "id": "burkal",
+    "type": "locations",
+    "label": "Burkal",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.36"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.36"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Ludolf Köhler",
+      "population": 301,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          },
+          "nature": "pierre"
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 6,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.36"
+      }
+    }
+  },
+  {
+    "id": "stavern",
+    "type": "locations",
+    "label": "Stavern",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.37"
+    },
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.37"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baronne Anika Kalb",
+      "population": 428,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "bois-terre"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 25,
+        "qualite": "b"
+      },
+      "milice": [
+        {
+          "effectif": 50,
+          "qualite": "c"
+        }
+      ],
+      "note": "Sur la route de Middenheim à Erengrad ; pont sur la Salz",
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.37"
+      }
+    }
+  },
+  {
+    "id": "alfhausen",
+    "type": "locations",
+    "label": "Alfhausen",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 112,
+      "note": "Salzenmund 57 l.38"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.38"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baronne Anika Kalb",
+      "population": 94,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "bois-terre"
+          }
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 112,
+        "note": "Salzenmund 57 l.38"
+      }
+    }
+  },
+  {
+    "id": "neues-emskrank",
+    "type": "locations",
+    "label": "Neues Emskrank",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.39"
+    },
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.39"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte Électeur Theoderic Gausser",
+      "population": 1700,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "poisson salé"
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 40,
+        "qualite": "b"
+      },
+      "milice": [
+        {
+          "effectif": 100,
+          "qualite": "c"
+        }
+      ],
+      "note": "Port sur le déclin",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.39"
+      }
+    }
+  },
+  {
+    "id": "dreizack",
+    "type": "locations",
+    "label": "Dreizack",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.40"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.40"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte Électeur Theoderic Gausser",
+      "population": 38,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "subsistance"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 5,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.40"
+      }
+    }
+  },
+  {
+    "id": "heiligdorf",
+    "type": "locations",
+    "label": "Heiligdorf",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.41"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.41"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte Électeur Theoderic Gausser",
+      "population": 352,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "poisson salé"
+        }
+      ],
+      "garnison": {
+        "effectif": 20,
+        "qualite": "b"
+      },
+      "milice": [
+        {
+          "effectif": 90,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.41"
+      }
+    }
+  },
+  {
+    "id": "manannsheim",
+    "type": "locations",
+    "label": "Manannsheim",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.42"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.42"
+      }
+    },
+    "releve": {
+      "dirigeant": "Culte de Manann",
+      "population": 30,
+      "production": [
+        {
+          "cargo": {
+            "id": "subsistance"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 5,
+        "qualite": "b"
+      },
+      "milice": [
+        {
+          "effectif": 10,
+          "qualite": "c"
+        }
+      ],
+      "note": "Monastère insulaire de l’Ordre du Triton",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.42"
+      }
+    }
+  },
+  {
+    "id": "nysted",
+    "type": "locations",
+    "label": "Nysted",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.43"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.43"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte Électeur Theoderic Gausser",
+      "population": 68,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "metal"
+          },
+          "nature": "pierre"
+        }
+      ],
+      "garnison": {
+        "effectif": 5,
+        "qualite": "b"
+      },
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.43"
+      }
+    }
+  },
+  {
+    "id": "luftberg",
+    "type": "locations",
+    "label": "Luftberg",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.44"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.44"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Ewald von Laue",
+      "population": 118,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "bois-terre"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 10,
+          "qualite": "c"
+        }
+      ],
+      "note": "Un imposant Temple d’Ulric domine le village",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.44"
+      }
+    }
+  },
+  {
+    "id": "huven",
+    "type": "locations",
+    "label": "Hüven",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.45"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.45"
+      }
+    },
+    "releve": {
+      "dirigeant": "Duchesse Luisa von Huven",
+      "population": 208,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "fourrures"
+        }
+      ],
+      "note": "Au fond des collines des Ronces",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.45"
+      }
+    }
+  },
+  {
+    "id": "wilhelmskoog",
+    "type": "locations",
+    "label": "Wilhelmskoog",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.46"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.46"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Justus Wittig",
+      "population": 134,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "sel"
+        },
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "poisson salé"
+        }
+      ],
+      "garnison": {
+        "effectif": 5,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 25,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.46"
+      }
+    }
+  },
+  {
+    "id": "ockholm",
+    "type": "locations",
+    "label": "Ockholm",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.47"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.47"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Justus Wittig",
+      "population": 82,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "subsistance"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 5,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.47"
+      }
+    }
+  },
+  {
+    "id": "wittigholm",
+    "type": "locations",
+    "label": "Wittigholm",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.48"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.48"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Justus Wittig",
+      "population": 25,
+      "garnison": {
+        "effectif": 10,
+        "qualite": "a"
+      },
+      "note": "Produit : gouvernement. Siège du baron Wittig, âgé de 4 ans",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.48"
+      }
+    }
+  },
+  {
+    "id": "skjaldberg",
+    "type": "locations",
+    "label": "Skjaldberg",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.49"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.49"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Ulf Nachtmann",
+      "population": 160,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "fourrures"
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 10,
+        "qualite": "b"
+      },
+      "milice": [
+        {
+          "effectif": 25,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.49"
+      }
+    }
+  },
+  {
+    "id": "varrel",
+    "type": "locations",
+    "label": "Varrel",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.50"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.50"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Ulf Nachtmann et Culte d’Ulric",
+      "population": 43,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "fourrures"
+        },
+        {
+          "cargo": {
+            "id": "bois-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 10,
+        "qualite": "b"
+      },
+      "note": "Monastère voisin de l’Ordre du Trône d’Hiver",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.50"
+      }
+    }
+  },
+  {
+    "id": "seuchenshof",
+    "type": "locations",
+    "label": "Seuchenshof",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.51"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.51"
+      }
+    },
+    "releve": {
+      "dirigeant": "Culte de Shallya",
+      "population": 37,
+      "production": [
+        {
+          "cargo": {
+            "id": "subsistance"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 3,
+          "qualite": "c"
+        }
+      ],
+      "note": "Hospice qui soigne la Peste Noire",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.51"
+      }
+    }
+  },
+  {
+    "id": "schuten",
+    "type": "locations",
+    "label": "Schuten",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.52"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.52"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Helmuth Adenauer",
+      "population": 325,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 15,
+        "qualite": "b"
+      },
+      "milice": [
+        {
+          "effectif": 8,
+          "qualite": "c"
+        }
+      ],
+      "note": "Étape sur la route de Middenheim à Erengrad, où se trouve l’auberge Brombeerstrauch",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.52"
+      }
+    }
+  },
+  {
+    "id": "norden",
+    "type": "locations",
+    "label": "Norden",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.53"
+    },
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.53"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Ottmar von Neurath",
+      "population": 2100,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "ambre"
+        },
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "poisson salé"
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 20,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 50,
+          "qualite": "b"
+        },
+        {
+          "effectif": 200,
+          "qualite": "c"
+        }
+      ],
+      "note": "Port ouvert aux seuls navires à faible tirant d’eau",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.53"
+      }
+    }
+  },
+  {
+    "id": "beelen",
+    "type": "locations",
+    "label": "Beelen",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.54"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.54"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Ottmar von Neurath",
+      "population": 72,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "laine-terre"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 9,
+          "qualite": "c"
+        }
+      ],
+      "note": "Souvent confondu avec Beilen, ce qui amuse les Nordlanders",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.54"
+      }
+    }
+  },
+  {
+    "id": "salzmorast",
+    "type": "locations",
+    "label": "Salzmorast",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.55"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.55"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Ottmar von Neurath",
+      "population": 135,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "sel"
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        },
+        {
+          "cargo": {
+            "id": "laine-terre"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 5,
+          "qualite": "c"
+        }
+      ],
+      "note": "Au bord d’un lac salé peu profond",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.55"
+      }
+    }
+  },
+  {
+    "id": "kriedeklippe",
+    "type": "locations",
+    "label": "Kriedeklippe",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.56"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.56"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Ottmar von Neurath",
+      "population": 162,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "poisson salé"
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 10,
+          "qualite": "c"
+        }
+      ],
+      "note": "Poisson abondant depuis peu",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.56"
+      }
+    }
+  },
+  {
+    "id": "gelting",
+    "type": "locations",
+    "label": "Gelting",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.57"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.57"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Ottmar von Neurath",
+      "population": 40,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "laine-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 5,
+        "qualite": "b"
+      },
+      "milice": [
+        {
+          "effectif": 5,
+          "qualite": "c"
+        }
+      ],
+      "note": "A appartenu à l’Ostland pendant la plus grande partie de son histoire",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.57"
+      }
+    }
+  },
+  {
+    "id": "nordenwatch",
+    "type": "locations",
+    "label": "Nordenwatch",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.58"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.58"
+      }
+    },
+    "releve": {
+      "dirigeant": "Marine impériale",
+      "population": 95,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "subsistance"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 15,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 20,
+          "qualite": "b"
+        },
+        {
+          "effectif": 15,
+          "qualite": "c"
+        }
+      ],
+      "note": "Île fortifiée au nord de Norden",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.58"
+      }
+    }
+  },
+  {
+    "id": "forstfast",
+    "type": "locations",
+    "label": "Forstfast",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.59"
+    },
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.59"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Werner Nikse",
+      "population": 428,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "bois-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 5,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 10,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.59"
+      }
+    }
+  },
+  {
+    "id": "kronven",
+    "type": "locations",
+    "label": "Kronven",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.60"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.60"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Werner Nikse",
+      "population": 62,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "subsistance"
+          }
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.60"
+      }
+    }
+  },
+  {
+    "id": "skogholm",
+    "type": "locations",
+    "label": "Skogholm",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.61"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.61"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Werner Nikse",
+      "population": 75,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "fourrures"
+        }
+      ],
+      "garnison": {
+        "effectif": 5,
+        "qualite": "b"
+      },
+      "milice": [
+        {
+          "effectif": 15,
+          "qualite": "c"
+        }
+      ],
+      "note": "Village fortifié",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.61"
+      }
+    }
+  },
+  {
+    "id": "voervinholm",
+    "type": "locations",
+    "label": "Voervinholm",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.62"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.62"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Werner Nikse",
+      "population": 92,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "bois-terre"
+          }
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.62"
+      }
+    }
+  },
+  {
+    "id": "tyrvad",
+    "type": "locations",
+    "label": "Tyrvad",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.63"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.63"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Werner Nikse",
+      "population": 103,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "bois-terre"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 5,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.63"
+      }
+    }
+  },
+  {
+    "id": "zelebhorn",
+    "type": "locations",
+    "label": "Zelebhorn",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.64"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.64"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Werner Nikse",
+      "population": 219,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 12,
+          "qualite": "c"
+        }
+      ],
+      "note": "Bourg de marché près de la route de Middenheim à Erengrad",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.64"
+      }
+    }
+  },
+  {
+    "id": "vesterrup",
+    "type": "locations",
+    "label": "Vesterrup",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.65"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.65"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Werner Nikse, en titre",
+      "population": 53,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "subsistance"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 5,
+          "qualite": "c"
+        }
+      ],
+      "note": "Tenu par des bandits, ne répond à personne",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.65"
+      }
+    }
+  },
+  {
+    "id": "auld-troldved",
+    "type": "locations",
+    "label": "Auld Troldved",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.66"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.66"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Werner Nikse",
+      "population": 0,
+      "richesse": 1,
+      "note": "Occupé depuis peu par des Gobelins",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.66"
+      }
+    }
+  },
+  {
+    "id": "castle-midfast",
+    "type": "locations",
+    "label": "Castle Midfast",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.67"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.67"
+      }
+    },
+    "releve": {
+      "dirigeant": "Culte d’Ulric",
+      "population": 56,
+      "production": [
+        {
+          "cargo": {
+            "id": "subsistance"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 25,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 10,
+          "qualite": "c"
+        }
+      ],
+      "note": "Commanderie des Chevaliers du Loup Blanc",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.67"
+      }
+    }
+  },
+  {
+    "id": "frote",
+    "type": "locations",
+    "label": "Frote",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.68"
+    },
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.68"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Gunter Fredhoff",
+      "population": 1900,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "bois-terre"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 10,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 50,
+          "qualite": "b"
+        },
+        {
+          "effectif": 200,
+          "qualite": "c"
+        }
+      ],
+      "note": "Sur la route des Montagnes du Milieu",
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.68"
+      }
+    }
+  },
+  {
+    "id": "dunsen",
+    "type": "locations",
+    "label": "Dünsen",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.69"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.69"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Gunter Fredhoff",
+      "population": 129,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 10,
+        "qualite": "b"
+      },
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.69"
+      }
+    }
+  },
+  {
+    "id": "marklohe",
+    "type": "locations",
+    "label": "Marklohe",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.70"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.70"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Gunter Fredhoff",
+      "population": 59,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 5,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.70"
+      }
+    }
+  },
+  {
+    "id": "dorfmark",
+    "type": "locations",
+    "label": "Dorfmark",
+    "parent": {
+      "id": "nordland"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "salzenmund",
+      "page": 113,
+      "note": "Salzenmund 57 l.71"
+    },
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.71"
+      }
+    },
+    "releve": {
+      "dirigeant": "Baron Gunter Fredhoff",
+      "population": 48,
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "fourrures"
+        }
+      ],
+      "source": {
+        "book": "salzenmund",
+        "page": 113,
+        "note": "Salzenmund 57 l.71"
+      }
+    }
+  },
+  {
+    "id": "sylvanie",
+    "type": "locations",
+    "label": "Sylvanie",
+    "parent": null,
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.27"
+    }
+  },
+  {
+    "id": "waldenhof-de-sylvanie",
+    "type": "locations",
+    "label": "Waldenhof",
+    "parent": {
+      "id": "sylvanie"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.38"
+      }
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.38"
+    },
+    "releve": {
+      "dirigeant": "Comte von Carstein",
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        },
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "agriculture"
+        }
+      ],
+      "garnison": {
+        "effectif": 50,
+        "qualite": "b"
+      },
+      "milice": [
+        {
+          "effectif": 30,
+          "qualite": "c"
+        }
+      ],
+      "note": "Aussi : gouvernement. Capitale du comté de Sylvanie",
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.38"
+      }
+    }
+  },
+  {
+    "id": "drakenhof",
+    "type": "locations",
+    "label": "Drakenhof",
+    "parent": {
+      "id": "sylvanie"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.31"
+    },
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.31"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte von Carstein",
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "agriculture"
+        }
+      ],
+      "garnison": {
+        "effectif": 50,
+        "qualite": "b"
+      },
+      "milice": [
+        {
+          "effectif": 50,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.31"
+      }
+    }
+  },
+  {
+    "id": "leicheburg",
+    "type": "locations",
+    "label": "Leicheburg",
+    "parent": {
+      "id": "sylvanie"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.32"
+    },
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.32"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte Petr von Stolpe",
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "laine-terre"
+          },
+          "nature": "moutons, chèvres"
+        }
+      ],
+      "garnison": {
+        "effectif": 20,
+        "qualite": "b"
+      },
+      "milice": [
+        {
+          "effectif": 55,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.32"
+      }
+    }
+  },
+  {
+    "id": "naubonum",
+    "type": "locations",
+    "label": "Naubonum",
+    "parent": {
+      "id": "sylvanie"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.33"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.33"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte Petr von Stolpe",
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "subsistance"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 10,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.33"
+      }
+    }
+  },
+  {
+    "id": "swartzhafen",
+    "type": "locations",
+    "label": "Swartzhafen",
+    "parent": {
+      "id": "sylvanie"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.34"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.34"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte Petr von Stolpe",
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "agriculture, bétail"
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 10,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.34"
+      }
+    }
+  },
+  {
+    "id": "nachthafen",
+    "type": "locations",
+    "label": "Nachthafen",
+    "parent": {
+      "id": "sylvanie"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.35"
+    },
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.35"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comtesse Gabriella von Bundebad",
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "laine-terre"
+          },
+          "nature": "moutons, chèvres"
+        }
+      ],
+      "garnison": {
+        "effectif": 17,
+        "qualite": "b"
+      },
+      "milice": [
+        {
+          "effectif": 44,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.35"
+      }
+    }
+  },
+  {
+    "id": "pfaffbach",
+    "type": "locations",
+    "label": "Pfaffbach",
+    "parent": {
+      "id": "sylvanie"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.36"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.36"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comtesse Gabriella von Bundebad",
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "subsistance"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 7,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.36"
+      }
+    }
+  },
+  {
+    "id": "siegfriedhof",
+    "type": "locations",
+    "label": "Siegfriedhof",
+    "parent": {
+      "id": "sylvanie"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.37"
+    },
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.37"
+      }
+    },
+    "releve": {
+      "dirigeant": "Ordre des Chevaliers du Corbeau",
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "agriculture"
+        },
+        {
+          "cargo": {
+            "id": "bois-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 45,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 15,
+          "qualite": "c"
+        }
+      ],
+      "note": "Abbaye morrienne de Saint Aethelbert le Vigilant",
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.37"
+      }
+    }
+  },
+  {
+    "id": "eschen",
+    "type": "locations",
+    "label": "Eschen",
+    "parent": {
+      "id": "sylvanie"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.39"
+    },
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.39"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte von Carstein",
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "agriculture"
+        }
+      ],
+      "garnison": {
+        "effectif": 20,
+        "qualite": "b"
+      },
+      "milice": [
+        {
+          "effectif": 100,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.39"
+      }
+    }
+  },
+  {
+    "id": "egling",
+    "type": "locations",
+    "label": "Egling",
+    "parent": {
+      "id": "sylvanie"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.40"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.40"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte von Carstein",
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "metal"
+          },
+          "nature": "tourbe"
+        },
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "agriculture"
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 6,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.40"
+      }
+    }
+  },
+  {
+    "id": "hundham",
+    "type": "locations",
+    "label": "Hundham",
+    "parent": {
+      "id": "sylvanie"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.41"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.41"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte von Carstein",
+      "richesse": 1,
+      "milice": [
+        {
+          "effectif": 10,
+          "qualite": "c"
+        }
+      ],
+      "note": "Élevage de chiens",
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.41"
+      }
+    }
+  },
+  {
+    "id": "mikalsdorf",
+    "type": "locations",
+    "label": "Mikalsdorf",
+    "parent": {
+      "id": "sylvanie"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.42"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.42"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte von Carstein",
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "metal"
+          },
+          "nature": "tourbe"
+        },
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "agriculture"
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 10,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.42"
+      }
+    }
+  },
+  {
+    "id": "regakhof",
+    "type": "locations",
+    "label": "Regakhof",
+    "parent": {
+      "id": "sylvanie"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.43"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.43"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte von Carstein",
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "subsistance"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 10,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.43"
+      }
+    }
+  },
+  {
+    "id": "thyrnau",
+    "type": "locations",
+    "label": "Thyrnau",
+    "parent": {
+      "id": "sylvanie"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.44"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.44"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte von Carstein",
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "agriculture"
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 5,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.44"
+      }
+    }
+  },
+  {
+    "id": "bylorhof",
+    "type": "locations",
+    "label": "Bylorhof",
+    "parent": {
+      "id": "sylvanie"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.45"
+    },
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.45"
+      }
+    },
+    "releve": {
+      "dirigeant": "Prêtres de Bylorak",
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "metal"
+          },
+          "nature": "tourbe"
+        },
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "agriculture"
+        }
+      ],
+      "garnison": {
+        "effectif": 5,
+        "qualite": "b"
+      },
+      "milice": [
+        {
+          "effectif": 30,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.45"
+      }
+    }
+  },
+  {
+    "id": "templehof",
+    "type": "locations",
+    "label": "Templehof",
+    "parent": {
+      "id": "sylvanie"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.46"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.46"
+      }
+    },
+    "releve": {
+      "dirigeant": "Prêtres de Morr",
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "subsistance"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 5,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.46"
+      }
+    }
+  },
+  {
+    "id": "sumpdorf",
+    "type": "locations",
+    "label": "Sumpdorf",
+    "parent": {
+      "id": "sylvanie"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.47"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.47"
+      }
+    },
+    "releve": {
+      "dirigeant": "Conseil local",
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "subsistance"
+          }
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 6,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.47"
+      }
+    }
+  },
+  {
+    "id": "vanhaldenhof",
+    "type": "locations",
+    "label": "Vanhaldenhof",
+    "parent": {
+      "id": "sylvanie"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "sylvania",
+      "page": 11,
+      "note": "SYL 06 l.48"
+    },
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.48"
+      }
+    },
+    "releve": {
+      "dirigeant": "Comte von Carstein",
+      "richesse": 1,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          },
+          "nature": "agriculture"
+        }
+      ],
+      "milice": [
+        {
+          "effectif": 10,
+          "qualite": "c"
+        }
+      ],
+      "source": {
+        "book": "sylvania",
+        "page": 11,
+        "note": "SYL 06 l.48"
+      }
     }
   }
 ]

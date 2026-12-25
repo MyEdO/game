@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult, resolveCritSeverity, critSeverityDecl, critSeverityInSeam, CRIT_TABLE_IDS, STRUCTURE_CRIT_TABLE } from './combatFlow';
 import { stepInteraction, rollTableStep, tableSpec, tableStepDef } from './cascade';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, draineEtapes } from './cascade.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG, d100 } from '../engine/dice';
 import { resolveCritique, critTableRows } from '../engine/critical';
@@ -42,13 +42,18 @@ const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: false, 
 
 const LOCS: readonly HitLocation[] = LOCALISATIONS_DE_COUP;
 
+/** La graine du coup, semée une fois l'Initiative départagée. */
+const GRAINE_DU_COUP = 1199730150;
+
 /** Combat de fixture : un héros (victime, sans PA — aucune offre de Déviation) et un ennemi attaquant. */
-function startFight(seed = 7) {
-  banc.getState().ensemencerLeTirage(seed);
-  const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed });
+function startFight() {
+  banc.getState().ensemencerLeTirage(7);
+  const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 7 });
   banc.setState({ party: [hero] });
   banc.getState().lancerLaScene(structuredClone(testScene()));
   banc.getState().lancerLeCombat('enc-mutants');
+  draineEtapes(banc.getState);
+  banc.getState().ensemencerLeTirage(GRAINE_DU_COUP);
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;

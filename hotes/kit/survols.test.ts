@@ -109,11 +109,9 @@ describe('les survols du kit', () => {
       cible.addEventListener('contextmenu', ouvertures);
       const bouton = cible.querySelector('button')!;
       toucher(bouton);
-      expect(clics).toHaveBeenCalledOnce();
-      expect(ouvertures).not.toHaveBeenCalled();
+      expect([clics.mock.calls.length, ouvertures.mock.calls.length > 0]).toEqual([1, false]);
       toucher(bouton, 500);
-      expect(clics).toHaveBeenCalledOnce();
-      expect(ouvertures).toHaveBeenCalled();
+      expect([clics.mock.calls.length, ouvertures.mock.calls.length > 0]).toEqual([1, true]);
     });
 
     it('un appui long sur un geste qui n’a rien à montrer le joue ; un doigt qui glisse ne montre rien', () => {

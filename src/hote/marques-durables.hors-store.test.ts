@@ -21,7 +21,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { marquesEnVue } from './projection';
 import { texteDeLaMarque } from './journal';
-import { avanceEtapeCascade } from '../noyau/cascade.testkit';
+import { avanceEtapeCascade, draineEtapes } from '../noyau/cascade.testkit';
 
 const STUPIDE = 'stupide-de-la-fixture-5876';
 const ENGOURDI = 'engourdi-de-la-fixture-5876';
@@ -157,6 +157,7 @@ describe('#5876 — les marques durables d’un combattant, sur ses cas canoniqu
     banc.setState({ party: [mage] });
     g().lancerLaScene(testScene());
     g().lancerLeCombat('enc-mutants');
+    draineEtapes(g);
     g().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = g().battle!;

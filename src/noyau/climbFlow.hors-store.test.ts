@@ -8,7 +8,7 @@ import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
 import { memeCase } from './monde/seating';
 import { testScene } from '../scenes/test-fixture';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, naitreDOffice } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -117,6 +117,7 @@ describe('franchirLArete, escalade — combat', () => {
     hero.skills = [];
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();

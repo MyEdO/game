@@ -918,6 +918,18 @@ function nomDuPorteurDeTrace(s: Jeu, id: string): PlayerText | null {
 /** La trace d'un jet, et l'id de la rangée de bande qui la porte ; sans lui, l'étape la porte. */
 type TraceDeJet = { entree: EntreeDuJournal; porteur?: string };
 
+/** L'entrée du dé nu `result` de l'étape `step`, porté par `nom`. */
+function entreeDuDeNu(step: CascadeStep, { roll, total }: NonNullable<CascadeDeDecl['result']>, { unite, seuil, auMJ }: CascadeDeDecl, nom: PlayerText | null): EntreeDuJournal {
+  return { sorte: 'de', nom, ...(step.label ? { libelle: step.label } : {}), roll, total, ...(unite ? { unite } : {}), ...(seuil ? { seuil } : {}), ...(auMJ ? { auMJ } : {}) };
+}
+
+/** Écrit l'entrée unique (`tirages`) des dés nus de la séquence finie `steps`, jouée sous `rowSurface: 'tirages'`, loin de
+ *  la vue du groupe, ceux qu'un siège a saisis marqués (`deFixe`). #7589 */
+function ecrireLesTirages(get: Get, steps: readonly CascadeStep[]): void {
+  const entrees = steps.flatMap((x) => (x.de?.result ? [{ ...entreeDuDeNu(x, x.de.result, x.de, null), ...(x.fixed ? { deFixe: true as const } : {}) }] : []));
+  get().ecrireAuJournal({ sorte: 'tirages', qui: null, entrees, ailleurs: true, ...(entrees.some((e) => e.deFixe) ? { deFixe: true } : {}) });
+}
+
 /**
  * TRACES des jets d'une étape qu'AUCUNE SURFACE n'a montrés — une entrée par jet, que l'hôte rédige :
  * porteur — libellé : dé/cible → issue (DR). Deux formes :
@@ -932,13 +944,15 @@ type TraceDeJet = { entree: EntreeDuJournal; porteur?: string };
  * BILAN, où chaque rangée montre son dé. Et le journal n'est pas la SEULE surface possible d'une rangée
  * sans fenêtre : le pilote qui rend ses bandes sur un PROCÈS-VERBAL structuré (traversée de mer,
  * `rowSurface: 'pv'`) le DÉCLARE, et chaque verbe qui commet une de ses bandes, « Tout lancer » compris,
- * l'y écrit (`noterAuProcesVerbal`) — chaque dé sur EXACTEMENT une surface durable, jamais deux (#1291).
+ * l'y écrit (`noterAuProcesVerbal`) — chaque dé sur EXACTEMENT une surface durable, jamais deux (#1291). Une séquence
+ * dont les dés entrent à sa seule entrée de clôture (`rowSurface: 'tirages'`) n'en trace aucun. #7589
  *
  * Là où il l'est, le journal est la SEULE surface de ces jets — le cas nominatif que la doctrine #295
  * réserve (cf. `cascade-consequence-guard.test.ts`). Règle de CADENCE : une cadence qui réduit les
  * interruptions ne réduit jamais les TRACES.
  */
 function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean, rowSurface?: RowSurface): TraceDeJet[] {
+  if (rowSurface === 'tirages') return [];
   const out: TraceDeJet[] = [];
   for (const row of rowSurface ? [] : step.participants ?? []) {
     if (!(row.meta?.autoResolved || (unwitnessed && row.interactive === false && nomDuPorteurDeTrace(get(), row.id) != null)) || !row.result) continue;
@@ -954,9 +968,7 @@ function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean
   // DÉ NU (#1508) : même règle, même déclaration du pilote — le dé qu'aucune fenêtre n'a montré a le
   // journal pour SEULE surface. Le total (et son unité) y figure : c'est lui qui fait la conséquence.
   if (unwitnessed && !step.participants && step.de?.result) {
-    const { roll, total } = step.de.result;
-    const { unite, seuil, auMJ } = step.de;
-    out.push({ entree: { sorte: 'de', nom: nomDuPas, ...(step.label ? { libelle: step.label } : {}), roll, total, ...(unite ? { unite } : {}), ...(seuil ? { seuil } : {}), ...(auMJ ? { auMJ } : {}) } });
+    out.push({ entree: entreeDuDeNu(step, step.de.result, step.de, nomDuPas) });
   }
   return out;
 }
@@ -1059,11 +1071,12 @@ export function tirerLeDeDEtape(s: Jeu, get: Get, cur: CascadeStep): CascadeStep
 export function deDEtape(cur: CascadeStep, cat: Catalogue = catalogueDuProcessus()): { roll: number | null; tirage: NonNullable<ForcedPick['tirage']> } | null {
   const desDe = ({ n, sides }: DiceSpec) => ({ n, sides });
   if (cur.de) {
-    const { spec, chacunSous, result } = cur.de;
-    return { roll: result?.roll ?? null, tirage: { des: desDe(spec), plage: plageDuDeNu(cur.de), ...(chacunSous === undefined ? {} : { chacunSous }) } };
+    const { spec, chacunSous, auMJ, result } = cur.de;
+    return { roll: result?.roll ?? null, tirage: { des: desDe(spec), plage: plageDuDeNu(cur.de), ...(chacunSous === undefined ? {} : { chacunSous }), ...(auMJ ? { auMJ } : {}) } };
   }
   if (!cur.table) return null;
-  return { roll: cur.table.result?.roll ?? null, tirage: { des: desDe(tableSpec(cur.table, cat)), plage: tableStepNaturalRange(cur.table, cat) } };
+  const { auMJ, result } = cur.table;
+  return { roll: result?.roll ?? null, tirage: { des: desDe(tableSpec(cur.table, cat)), plage: tableStepNaturalRange(cur.table, cat), ...(auMJ ? { auMJ } : {}) } };
 }
 
 /** Étape à dé NU RÉSOLUE : la déclaration qui a tiré + son résultat. Jumeau PUR de `tableStepPosee`
@@ -1164,13 +1177,14 @@ let fenetreInsertion: { apres: string; inseres: CascadeStep[]; retires: string[]
  * s'ADDITIONNENT (`||`), le `restNights` déjà en place l'emporte (`??`), les suites de séquence
  * (`apresSequence`) se CONCATÈNENT, celle en place d'abord.
  */
-type BornesDuFragment = Pick<PendingCascade, 'travelHalt' | 'turnBoundary' | 'repriseDuRound' | 'ouvertureDuCombat' | 'roundBoundary' | 'combatEndBoundary' | 'restNights' | 'apresSequence'>;
+type BornesDuFragment = Pick<PendingCascade, 'travelHalt' | 'turnBoundary' | 'repriseDuRound' | 'ouvertureDuCombat' | 'relanceDInitiative' | 'roundBoundary' | 'combatEndBoundary' | 'restNights' | 'apresSequence'>;
 
 function fusionnerLesBornes(cur: BornesDuFragment, f: Partial<BornesDuFragment>): BornesDuFragment {
   const travelHalt = cur.travelHalt || f.travelHalt;
   const turnBoundary = cur.turnBoundary || f.turnBoundary;
   const repriseDuRound = cur.repriseDuRound ?? f.repriseDuRound;
   const ouvertureDuCombat = cur.ouvertureDuCombat ?? f.ouvertureDuCombat;
+  const relanceDInitiative = cur.relanceDInitiative ?? f.relanceDInitiative;
   const roundBoundary = cur.roundBoundary || f.roundBoundary;
   const combatEndBoundary = cur.combatEndBoundary || f.combatEndBoundary;
   const restNights = cur.restNights ?? f.restNights;
@@ -1180,6 +1194,7 @@ function fusionnerLesBornes(cur: BornesDuFragment, f: Partial<BornesDuFragment>)
     ...(turnBoundary !== undefined ? { turnBoundary } : {}),
     ...(repriseDuRound ? { repriseDuRound } : {}),
     ...(ouvertureDuCombat ? { ouvertureDuCombat } : {}),
+    ...(relanceDInitiative ? { relanceDInitiative } : {}),
     ...(roundBoundary !== undefined ? { roundBoundary } : {}),
     ...(combatEndBoundary !== undefined ? { combatEndBoundary } : {}),
     ...(restNights !== undefined ? { restNights } : {}),
@@ -1201,11 +1216,11 @@ function collecterSousFenetre(f: NonNullable<typeof fenetreInsertion>, steps: re
 
 /**
  * LA BORNE QUI ATTEND LA SÉQUENCE QUI TIENT LA MAIN (#5167, #7587) : une halte de voyage (`travelHalt`) ou la reprise du
- * Round (`repriseDuRound`) rejoint la séquence en cours de validation (la fenêtre d'insertion), sinon celle du slot, et se
+ * Round (`repriseDuRound`) ou de la phase d'Initiative (`ouvertureDuCombat`, `relanceDInitiative`) rejoint la séquence en cours de validation (la fenêtre d'insertion), sinon celle du slot, et se
  * joue à sa clôture (`dispatchCascadeDone`). Rend `false` quand aucune séquence ne tient la main : l'appelant poursuit sur
  * place.
  */
-export function confierLaBorne(get: Get, set: Set, borne: Pick<BornesDuFragment, 'travelHalt' | 'repriseDuRound'>): boolean {
+export function confierLaBorne(get: Get, set: Set, borne: Pick<BornesDuFragment, 'travelHalt' | 'repriseDuRound' | 'ouvertureDuCombat' | 'relanceDInitiative'>): boolean {
   if (fenetreInsertion) {
     fenetreInsertion.bornes = fusionnerLesBornes(fenetreInsertion.bornes ?? {}, borne);
     return true;
@@ -1514,9 +1529,9 @@ export function denouerLaRangee(row: BatchParticipant, a: Applique): RecapLine[]
   return lignes;
 }
 
-/** La clôture `issueChoisie` du jet `jet` de `actorId` dont il a décidé l'issue. HEPG 17 l.21 */
+/** La clôture `issueChoisie` du jet `jet` de `actorId` dont il a décidé l'issue par un usage de séance. HEPG 17 l.21 */
 export const issueDecideeDe = (actorId: string, { decidee }: Pick<PendingBase, 'decidee'>): Cloture[] =>
-  (decidee ? [{ verbe: 'issueChoisie', actorId, de: decidee.de }] : []);
+  (decidee?.de ? [{ verbe: 'issueChoisie', actorId, de: decidee.de }] : []);
 
 /** Les issues décidées des jets de l'étape `step`. HEPG 17 l.21 */
 const issuesDecideesDeLEtape = (step: CascadeStep): Cloture[] =>
@@ -1587,7 +1602,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   const voyageurs = voyageursDuMeta(step.meta);
   const auteur: AuteurDuGeste = step.actorId ? { actorId: step.actorId, entite: step.meta?.source } : voyageurs === 'groupe' ? {} : { actorId: voyageurs.compagnie };
   for (const { entree, porteur } of traces) journaliser(get, set, [entree], 'information', porteur === undefined ? auteur : { actorId: porteur });
-  if (rowSurface) noterAuProcesVerbal(get, set, step, traces.map(({ entree }) => entree));
+  if (rowSurface === 'pv') noterAuProcesVerbal(get, set, step, traces.map(({ entree }) => entree));
   // FENÊTRE D'INSERTION (#1508) ouverte le temps que l'applier — et la continuation qui le suit —
   // tournent : une étape poussée pendant ce temps est la SUITE IMMÉDIATE de celle-ci, pas la fin de la
   // séquence. Rendue à sa valeur précédente ensuite (un applier peut en déclencher un autre).
@@ -1667,7 +1682,9 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // DÉCLARE en rendant la main (`insert`), et ce qu'il a POUSSÉ pendant qu'il tournait (la fenêtre) —
   // dans cet ordre, tous deux derrière l'étape courante. Le tableau rendu est celui que les TROIS
   // pilotes relisent, donc l'insertion ne dépend plus de qui pilote.
-  const inseres = [...(out?.insert ?? []), ...insereesParLApplier];
+  // Elles tiennent de la scène de l'étape qui les ouvre (`sceneDeLEtape`).
+  const inseres = [...(out?.insert ?? []), ...insereesParLApplier]
+    .map((x) => (step.sceneDeLEtape && !x.sceneDeLEtape ? { ...x, sceneDeLEtape: step.sceneDeLEtape } : x));
   if (inseres.length) next = [...next.slice(0, i + 1), ...inseres, ...next.slice(i + 1)];
   // Un hôte SORTI pendant l'application (`sortirDeLHote`, hors curseur) ne revient pas avec le tableau du pilote.
   if (retires.length) next = next.filter((x) => !retires.includes(x.id));
@@ -1676,8 +1693,9 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // trois. `insert` d'une même conséquence reste honoré : on tronque APRÈS lui (une conséquence peut
   // vouloir sa suite immédiate et rien d'autre) — et APRÈS les étapes que CETTE application a glissées
   // derrière elle (#1508 : le dé qu'elle vient d'ouvrir EST sa conséquence, pas le « reste » qu'elle
-  // annule ; le tronquer le ferait tomber en silence).
-  if (out?.stopSequence) next = next.slice(0, i + 1 + inseres.length);
+  // annule ; le tronquer le ferait tomber en silence). Une étape dont le groupe a quitté la scène tronque de même. #4115
+  if (out?.stopSequence || horsDeSaScene(get(), step)) next = next.slice(0, i + 1 + inseres.length);
+  if (rowSurface === 'tirages' && i === next.length - 1) ecrireLesTirages(get, next);
   // NOTRE cascade a été PARQUÉE pendant l'exécution de l'applier — `suspendActiveCascade` (couture
   // universelle `lancerLeCombat`/`quitterLaScene`, qui vide le slot ; ou `startCascade` d'un AUTRE `purpose`,
   // #942 L1, qui le rend à la nouvelle cascade) : elle est dans `suspendedCascades`. Le retour l'expose,
@@ -1771,7 +1789,7 @@ export function resumeSuspendedCascade(get: Get, set: Set): boolean {
 }
 
 /** Le groupe a-t-il quitté la scène de l'étape (`CascadeStep.sceneDeLEtape`) ? #4115 */
-export function horsDeSaScene(s: Pick<Jeu, 'scene'>, st: CascadeStep | undefined): boolean {
+function horsDeSaScene(s: Pick<Jeu, 'scene'>, st: CascadeStep | undefined): boolean {
   return st?.sceneDeLEtape !== undefined && st.sceneDeLEtape !== s.scene?.id;
 }
 
@@ -1988,7 +2006,8 @@ export function dropBattleSequences(get: Get, set: Set): void {
  * PURGE les étapes d'ENTRÉE DE ZONE des cascades PARQUÉES — couture du changement de scène
  * (`quitterLaScene`, noyau/entreeEnScene.ts). Une carte narrative d'entrée parquée (par un combat, par une
  * autre séquence) narre la scène qu'on QUITTE : reprise plus tard, elle s'afficherait par-dessus la
- * scène SUIVANTE. La purge est bornée à CETTE classe d'étapes (`reveal.kind === 'entreeEnScene'`) —
+ * scène SUIVANTE. Les dés de naissance de ses PNJ (`naissances.ts`) partent avec elle : ceux qui attendaient encore
+ * la rendent à naître (`Jeu.scenesNees`). La purge est bornée à CETTE classe d'étapes (`deLEntree`) —
  * toute autre séquence parquée (un jour de voyage suspendu par un abordage, un Test de rencontre)
  * traverse la transition INTACTE, avec son curseur. Une séquence vidée de toutes ses étapes sort de
  * la pile ; une séquence MIXTE garde son curseur POSÉ SUR LA MÊME ÉTAPE — il est décalé du nombre
@@ -1997,17 +2016,19 @@ export function dropBattleSequences(get: Get, set: Set): void {
  */
 export function dropSceneEntrySteps(get: Get, set: Set): void {
   const stack = get().suspendedCascades;
-  const isSceneEntry = (s: CascadeStep) => s.reveal?.kind === 'entreeEnScene';
-  if (!stack.some((c) => c.participants.some(isSceneEntry))) return;
+  const sceneNeeDe = ({ meta }: CascadeStep) => (meta?.deDeNaissance && 'sceneId' in meta.deDeNaissance ? meta.deDeNaissance.sceneId : undefined);
+  const deLEntree = (s: CascadeStep) => s.reveal?.kind === 'entreeEnScene' || sceneNeeDe(s) !== undefined;
+  if (!stack.some((c) => c.participants.some(deLEntree))) return;
+  const aNaitre = stack.flatMap((c) => c.participants.slice(c.cursor).map(sceneNeeDe));
   const next = stack
     .map((c) => {
-      if (!c.participants.some(isSceneEntry)) return c;
-      const participants = c.participants.filter((s) => !isSceneEntry(s));
-      const dropped = c.participants.filter((s, i) => i < c.cursor && isSceneEntry(s)).length;
+      if (!c.participants.some(deLEntree)) return c;
+      const participants = c.participants.filter((s) => !deLEntree(s));
+      const dropped = c.participants.filter((s, i) => i < c.cursor && deLEntree(s)).length;
       return { ...c, participants, cursor: Math.min(Math.max(c.cursor - dropped, 0), participants.length) };
     })
     .filter((c) => c.participants.length > 0);
-  set({ suspendedCascades: next });
+  set((s) => ({ suspendedCascades: next, scenesNees: s.scenesNees.filter((id) => !aNaitre.includes(id)) }));
 }
 
 /**
@@ -2577,11 +2598,11 @@ function repriseDe(ctx: ContexteDuPilote | undefined): ReprisePilote {
 /**
  * L'étape attend-elle un VRAI CHOIX d'un siège humain (#3534) ? Le jet qu'un siège lance (puis sa Chance, son
  * Pacte, sa Résilience), la rangée d'une bande qu'un siège tient, le tirage qu'un siège peut fixer (`canFixDie`)
- * ou qu'un siège distant tient, le choix et la quantité. Une étape d'affichage, un tirage que le siège local tient
+ * ou qu'un siège distant tient, le choix et la quantité du porteur qu'un siège tient. Une étape d'affichage, un tirage que le siège local tient
  * sans le fixer n'en sont pas : ils s'appliquent et vont au journal. Jugé au porteur (`porteurDe`), comme toute
  * surface.
  */
-function attendUnVraiChoix(get: Get, st: CascadeStep): boolean {
+export function attendUnVraiChoix(get: Get, st: CascadeStep): boolean {
   const p = porteurDe(st);
   const tirage = (tire: boolean) => !tire && surfaceOf(get, p) && (canFixDie(get(), p) || !influencesLocally(get(), p));
   switch (stepInteraction(st)) {
@@ -2589,7 +2610,7 @@ function attendUnVraiChoix(get: Get, st: CascadeStep): boolean {
     case 'batch': return st.participants!.some((r) => r.interactive !== false && !r.result);
     case 'table': return tirage(!!st.table!.result);
     case 'de': return tirage(!!st.de!.result);
-    case 'choix': case 'quantite': return true;
+    case 'choix': case 'quantite': return tenuParUnHumain(get(), p);
     case 'affichage': return false;
   }
 }

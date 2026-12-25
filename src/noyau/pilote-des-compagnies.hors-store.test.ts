@@ -24,7 +24,6 @@ import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { statutTenu } from '../engine/social';
 import { enPieces, gainDeStatut, toBrass } from '../engine/money';
-import { makeRNG } from '../engine/dice';
 import { richesseDeLEngagement } from './creation/engagement';
 import { CAREER_CHAR_ADVANCES } from './creation/procedure';
 
@@ -237,17 +236,37 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect(vivants()).toEqual([[SECONDE, 'soldat'], [BETE_DE_FIXTURE, undefined]]);
   });
 
-  it('une fiche du parcours entre avec la richesse du Statut de sa carrière actuelle, tirée ; une fiche sans parcours, sans richesse (LDB 05 l.574, MyEdO/game#6083)', () => {
+  it('une compagnie menée par un champion : ses gabarits distinguent la recrue de la même créature, mort il se remplace par un champion, refusé à qui l’exclut (CRB 113 ; MyEdO/game#7495)', () => {
+    const [bete] = LIVRE_DE_LA_BETE['creatures.json']!;
+    const EXCLUE = idDeFixture('creature', 'bete-exclue');
+    const CHAMPION = 'champion-de-test';
+    const catalogue = catalogueAvec({
+      ...LIVRE_DE_LA_BETE, 'creatures.json': [bete, { ...bete, id: EXCLUE, label: 'Bête exclue' }],
+      'creatureTemplates.json': [{ id: CHAMPION, type: 'creatureTemplates', label: 'Champion', source: { book: 'core-rulebook-5e', page: 353 }, caracteristiques: { force: 20 }, exclut: [EXCLUE] }],
+    } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
+    const gabarits = [{ id: CHAMPION }] as never;
+    const profil: ProfilDeCompagnie<Livre> = { effectif: 2, periode: PERIODE, recompense: { bareme: 'seance/bonne' }, recrues: [{ fiche: { ref: BETE_DE_FIXTURE, gabarits } }, { fiche: { ref: BETE_DE_FIXTURE } }] };
+    expect(refusDuProfil(profil, catalogue, null)).toBeNull();
+    expect(refusDuProfil({ ...profil, recrues: [{ fiche: { ref: EXCLUE, gabarits } }] }, catalogue, null)).toMatchObject({ motif: 'gabaritsRefuses', id: EXCLUE });
+    const banc = ouvrirLeBanc({ catalogue, etat: { profilsDeCompagnie: { betes: profil } } });
+    const g = banc.getState;
+    g().creerLaCompagnie('Bande', 'betes');
+    const id = g().compagnies[g().compagnies.length - 1].id;
+    const vivants = () => effectifDeLaCompagnie(g(), id).filter((h) => !h.dead);
+    const forces = () => vivants().map((h) => h.characteristics.force);
+    g().avancerLeTemps(3 * PERIODE);
+    const [champion, simple] = forces();
+    expect(champion).toBe(simple + 20);
+    banc.setState((s) => ecrireActeur(s, vivants()[0].id, (h) => ({ ...h, dead: true })));
+    g().avancerLeTemps(2 * PERIODE);
+    expect(forces()).toEqual([simple, champion]);
+  });
+
+  it('une fiche du parcours entre avec la richesse du Statut de sa carrière actuelle ; une fiche sans parcours, sans richesse (LDB 05 l.574, MyEdO/game#6083)', () => {
     const catalogue = catalogueAvec(LIVRE_DE_LA_BETE);
-    const parcours = { carrieres: { chasseur: 1, soldat: 2 } };
     const { tier, standing } = statutTenu({ career: 'soldat', careerLevel: 2 }, catalogue);
     const { de, unite } = gainDeStatut(tier, standing);
-    for (const graine of [1, 2, 3]) {
-      expect(toBrass(richesseDeLEngagement({ fiche: { ref: BETE_DE_FIXTURE } }, makeRNG(graine), catalogue)), 'sans parcours').toBe(0);
-      const richesse = richesseDeLEngagement({ fiche: { ref: BETE_DE_FIXTURE, parcours } }, makeRNG(graine), catalogue);
-      expect(richesse, 'en pièces du Statut de la carrière actuelle').toEqual(enPieces(unite, richesse[unite]));
-      expect(richesse[unite]).toBeGreaterThanOrEqual(de.n);
-      expect(richesse[unite]).toBeLessThanOrEqual(de.n * de.sides);
-    }
+    expect(richesseDeLEngagement({ fiche: { ref: BETE_DE_FIXTURE } }, catalogue)).toEqual(enPieces('brass', 0));
+    expect(richesseDeLEngagement({ fiche: { ref: BETE_DE_FIXTURE, parcours: { carrieres: { chasseur: 1, soldat: 2 } } } }, catalogue)).toEqual({ monnaie: unite, count: { roll: de } });
   });
 });

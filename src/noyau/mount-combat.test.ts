@@ -16,7 +16,6 @@ import type { SizeCategory } from '../engine/size';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { avecSource, cibleDuTest, jeterLeDe, jetPose, rejeuSansLaLigne } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { desDuTest } from '../engine/dice.testkit';
 import { bonusDeForce } from '../engine/characteristics';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -184,7 +183,7 @@ describe('ordre d’initiative de la monture Nerveuse chevauchée (LDB 14 l.182 
   const ordre = (cat: Catalogue) => {
     const { monture, cavalier } = couple([], { traits: [{ id: TRAIT_OMBRAGEUX }] as Combatant['traits'], initiative: 30 });
     cavalier.initiative = 50;
-    return combatOrder([monture, cavalier], false, desDuTest, cat);
+    return combatOrder([monture, cavalier], false, cat);
   };
 
   it('5e : elle garde son tour ; 4e : elle sort de l’ordre', () => {

@@ -18,8 +18,8 @@ import {
 } from '../grammaire/ref';
 import { levelsForCareer, premierNiveau } from '../catalogue/porteurs';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
-import { mutationALEntreeDeNiveauSchema } from '../grammaire/avancement';
-import { coeurSchema } from '../grammaire/valeurs';
+import { mutationALEntreeDeNiveauSchema, talentBorneSchema } from '../grammaire/avancement';
+import { coeurSchema, seuilsDesDomainesSchema } from '../grammaire/valeurs';
 import { sceneFlowSchema } from '../defs-scenes/effets';
 
 export const file = 'careers.json';
@@ -46,6 +46,8 @@ const doc = document(
     especesALaPlaceDe: refs('species').optional(),
     /** AA 05 l.137 */
     talentALaPlaceDe: specRef('talent').optional(),
+    /** CRB 071 l.289 */
+    talentBorne: talentBorneSchema.optional(),
     /** #7492 */
     prolonge: ref('career').optional(),
     /** ADE I 07 l.9 */
@@ -66,6 +68,8 @@ const doc = document(
     /** Ce qui suit les Revenus que le héros tire de sa carrière, joué l'Activité dépensée (`appliquerLActivite`).
      *  DSLF 099 l.23-41 */
     suiteDesRevenus: sceneFlowSchema.optional(),
+    /** HEPG 35 l.23 */
+    seuilsDesDomaines: seuilsDesDomainesSchema.optional(),
     /** CRB 021 l.460 */
     mendicite: z.literal(true).optional(),
     /** DSLF 094 l.7 */
@@ -84,6 +88,7 @@ const doc = document(
       label: 'Talent de la substitution',
       hint: 'Présent : prise à la place de la carrière tirée (« À la place de »), la carrière perd le bonus d’XP du tirage si son Talent de carrière est ce Talent à une spécialisation hors de cette liste',
     },
+    talentBorne: { label: 'Talent borné', hint: 'Présent : de ce Talent, qui a pris la carrière n’apprend que ces Sorts, tant qu’aucune autre de ses carrières ne l’offre' },
     prolonge: { label: 'Prolonge', hint: 'La carrière dont celle-ci prend la suite : son premier niveau exige d’avoir achevé, dans celle-là, le niveau juste au-dessous' },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : la carrière n’est offerte que si cette règle optionnelle est active' },
     coeur: { label: 'Cœur de règles', hint: 'Le cœur de partie sous lequel la carrière est offerte, quand son livre ne le dit pas ; vide = celui de son livre' },
@@ -99,6 +104,7 @@ const doc = document(
     },
     avantLesRevenus: { label: 'Avant les Revenus', hint: 'Présent : ce que joue le héros avant de prendre ses Revenus de cette carrière, et qui pèse sur eux' },
     suiteDesRevenus: { label: 'Suite des Revenus', hint: 'Présent : ce que joue le héros après avoir pris ses Revenus de cette carrière' },
+    seuilsDesDomaines: { label: 'Seuils d’un Domaine de plus', hint: 'Présents : ce que le dernier Domaine tenu exige avant un autre, à la place des seuils du Talent' },
     mendicite: { label: 'Vit de mendicité', hint: 'Présente : le Test de gain de cette carrière se passe en mendiant' },
     enGeole: { label: 'Pratiquée en prison', hint: 'Présente : un détenu peut prendre cette carrière, et trouver parmi ses codétenus un tuteur pour ses Compétences et ses Talents' },
   },

@@ -1230,5 +1230,458 @@
       "note": "Lustria 22 l.17"
     },
     "maison": "Les déserteurs d’une expédition, réfugiés au Cast Away ; valeur d’adaptation MyEdO/game#7467."
+  },
+  {
+    "id": "maison-wittgenstein",
+    "type": "factions",
+    "label": "La maison von Wittgenstein",
+    "couleur": "#6e1f2e",
+    "source": {
+      "book": "mort-sur-le-reik",
+      "page": 84,
+      "note": "MSR 09 l.14, l.18, l.896 ; hors-la-loi : MSR 08 l.120-122, l.602"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "morts-sans-repos",
+    "type": "factions",
+    "label": "Les Morts sans repos",
+    "couleur": "#a9b39a",
+    "source": {
+      "book": "livre-de-base",
+      "page": 287,
+      "note": "LDB 56 l.24 ; BI, « Le Comté du Val de la Veuve » ; EW 05 l.31"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "parade-nocturne"
+        },
+        "attitude": "allie"
+      },
+      {
+        "faction": {
+          "id": "main-pourpre"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "couronne-rouge"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "service-imperial-des-patrouilleurs-routiers"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "patrouille-fluviale-imperiale"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "armee-reguliere-du-reikland"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "repurgateurs"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "hommes-betes"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "mutants-hors-la-loi"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "pirates-des-rivieres"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gobelins-des-forets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "guet-d-ubersreik"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "clan-havrebas"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gangs-du-baron"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "doigts-crochus"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gangs-des-aventuriers"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "bandes-des-aventuriers"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-jungfreud"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-aschaffenberg"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-bruner"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-schluessel"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-schadelfaust"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-hardenburg"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "conseil-de-kemperbad"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-saponatheim"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-wallenstein"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "poissons"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "crochets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "royaumes-nains"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "chasseurs-de-primes"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "brunner"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "recherches"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-wittgenstein"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "parade-nocturne",
+    "type": "factions",
+    "label": "La Parade nocturne",
+    "couleur": "#3f2f63",
+    "source": {
+      "book": "night-parade",
+      "page": 3,
+      "note": "TNP 03 ; TNP 04 l.43 ; TNP 16 ; TNP 22"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "morts-sans-repos"
+        },
+        "attitude": "allie"
+      },
+      {
+        "faction": {
+          "id": "main-pourpre"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "couronne-rouge"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "service-imperial-des-patrouilleurs-routiers"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "patrouille-fluviale-imperiale"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "armee-reguliere-du-reikland"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "repurgateurs"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "hommes-betes"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "mutants-hors-la-loi"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "pirates-des-rivieres"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gobelins-des-forets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "guet-d-ubersreik"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "clan-havrebas"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gangs-du-baron"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "doigts-crochus"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gangs-des-aventuriers"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "bandes-des-aventuriers"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-jungfreud"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-aschaffenberg"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-bruner"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-schluessel"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-schadelfaust"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-hardenburg"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "conseil-de-kemperbad"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-saponatheim"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-wallenstein"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "poissons"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "crochets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "royaumes-nains"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "chasseurs-de-primes"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "brunner"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "recherches"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-wittgenstein"
+        },
+        "attitude": "hostile"
+      }
+    ]
   }
 ]

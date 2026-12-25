@@ -30,7 +30,8 @@ import { flowStakeRef } from '../data';
 import { jetsEnVue } from './jetsEnVue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { chancesDuJet } from './soldeDuJet';
-import { forceCrewRole, rollCrewRole } from './shipManeuver';
+import { rollCrewRole } from '../engine/crewMorale';
+import { forceCrewRole } from './shipManeuver';
 import { tableTotale } from '../lib/tableTotale';
 
 type Coeur = '4e' | '5e';
@@ -150,10 +151,11 @@ describe('au cœur 4e, la Désorientation d’une Esquive (Lustria 79 l.140)', (
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const talent = (id: string, matches: NonNullable<Talent['test']>['matches']): Talent => ({ id, type: 'talents', label: id, source: { book: 'livre-de-base', page: 1 }, max: 3, test: { matches } });
+/** Des Talents dont le texte imprime le DR par Niveau, donc sous les deux cœurs. LDB 10 l.19 ; CRB 021 l.5 ; MDG 09 l.54 */
 const TALENTS = [
-  talent('engage', [{ skill: { id: 'chevaucher' }, when: { kind: 'engaged' } }]),
-  talent('d-equipage', [{ skill: { id: 'commandement' }, contexte: 'equipage' }]),
-  talent('soignant', [{ skill: { id: 'guerison' } }]),
+  talent('engage', [{ skill: { id: 'chevaucher' }, when: { kind: 'engaged' }, donne: 'drParNiveau' }]),
+  talent('d-equipage', [{ skill: { id: 'commandement' }, contexte: 'equipage', donne: 'drParNiveau' }]),
+  talent('soignant', [{ skill: { id: 'guerison' }, donne: 'drParNiveau' }]),
 ];
 const TEMOIN: Record<Coeur, Catalogue> = {
   '4e': catalogueAvec({ 'talents.json': TALENTS }, JEU_DE_TEST.composition), '5e': catalogueAvec({ 'talents.json': TALENTS }, JEU_DE_TEST_5E.composition),
