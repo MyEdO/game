@@ -70,6 +70,21 @@ export function fabricationAtoutQuality(id: string, prises: number, cat: Catalog
   return q.indice ? [{ id: q.id, value: prises }] : Array.from({ length: prises }, () => ({ id: q.id }));
 }
 
+/** Les Qualités de l'objet qui naît aux `ids`, un id répété comptant chacune de ses prises (`fabricationAtoutQuality`).
+ *  LDB 60 l.30-32 */
+export const qualitesALaNaissance = (ids: readonly string[], cat: Catalogue): QualityRef[] =>
+  [...new Set(ids)].flatMap((id) => fabricationAtoutQuality(id, ids.filter((x) => x === id).length, cat));
+
+/** Les Qualités `base` d'un objet quand il reçoit `q` : une Qualité à Indice qui se répète monte celle qu'il porte déjà au même
+ *  argument, sans échéance l'une et l'autre ; toute autre s'ajoute. LDB 60 l.30-32 */
+export function avecLaQualite(base: readonly QualityInstance[], q: QualityInstance, cat: Catalogue): QualityInstance[] {
+  const fiche = entreeDe('qualities', q.id, cat);
+  const monte = (x: QualityInstance): boolean => x.id === q.id && x.arg === q.arg && x.jusquA === undefined;
+  if (!fiche?.indice || !fiche.capabilities?.repetable || q.jusquA !== undefined || !base.some(monte)) return [...base, q];
+  const rang = base.findIndex(monte);
+  return base.map((x, i) => (i === rang ? { id: x.id, ...(x.arg === undefined ? {} : { arg: x.arg }), value: (x.value ?? 1) + (q.value ?? 1) } : x));
+}
+
 /** AA 10 l.136 */
 export const groupeDeSiege = (id: string | null | undefined, cat: Catalogue): boolean =>
   !!id && porteLeMarqueur('weaponGroup', 'siege', id, cat);
@@ -121,6 +136,17 @@ export function stratesDeLaBande(trappingId: string, cat: Catalogue): readonly S
   }
   return strates;
 }
+
+/** Les matières qu'une armure d'une pièce de matière `matiere` contient sous la sienne (`remplace`) : le cuir sous la maille
+ *  et la plate au cœur 5e, aucune au cœur 4e. CRB 087 l.89 ; LDB 63 l.97 */
+export const matieresDoublees = (matiere: MatiereDArmure, cat: Catalogue): ReadonlySet<MatiereDArmure> => new Set(bandes(cat)
+  .filter((b) => matiereDuGroupe(b.subType?.id, cat) === matiere)
+  .flatMap((b) => (b.remplace as readonly string[]).flatMap((t) => matiereDuGroupe(t, cat) ?? []))
+  .filter((m) => m !== matiere));
+
+/** La couche la plus extérieure des types d'armure de matière `matiere`, 0 sans type. LDB 63 l.60, l.74 */
+export const coucheDeLaMatiere = (matiere: MatiereDArmure, cat: Catalogue): number =>
+  Math.max(0, ...collectionDuCatalogue('weaponGroups', cat).flatMap((g) => (g.kind === 'armour' && g.matiere === matiere ? [g.couche] : [])));
 
 /** Les armures d'une pièce actives qui peuvent absorber l'objet `trappingId`, de la plus courte `remplace` à la plus
  *  longue : pour une pièce, celles qui remplacent son type ; pour une armure d'une pièce, elle-même et celles qui

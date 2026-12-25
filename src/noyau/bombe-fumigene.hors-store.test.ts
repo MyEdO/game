@@ -8,7 +8,7 @@ import type { BattleState } from './etat';
 import { applyAttackResult, constaterLesMisesHorsDeCombat } from './combatFlow';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
-import { smokeOf } from './monde/combatGeometry';
+import { voileDuLieu } from './meteoDuLieu';
 import { losClear } from './monde/lineOfSight';
 import { bus, EVT, type ChargeDeZone } from './bus';
 import { resolveRanged, type AttackResult } from '../engine/combat';
@@ -144,7 +144,7 @@ describe('Fumigène — le nuage naît du jet (#4202)', () => {
     expect(z.tiles).not.toContainEqual({ x: 5, y: 7 });
     expect(zones).toEqual([expect.objectContaining({ de: 'h1', centre: { x: 8, y: 7 }, rendu: 'souffle-de-fumee' })]);
     // Un tir qui traverse le nuage n'a plus de Ligne de Vue.
-    expect(losClear(banc.getState().scene!, { x: 2, y: 7 }, { x: 12, y: 7 }, smokeOf(bataille()))).toBe(false);
+    expect(losClear(banc.getState().scene!, { x: 2, y: 7 }, { x: 12, y: 7 }, voileDuLieu(banc.getState()))).toBe(false);
   });
 
   it('le dé de durée du nuage est présenté au lanceur, qui le pose (#1508)', () => {

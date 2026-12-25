@@ -54,6 +54,21 @@ describe('le carnet à l’hôte texte', () => {
     ]);
   });
 
+  it('rend l’intrigue d’un objectif : sa cible, ses leviers connus, ses modificateurs, sa réponse attendue et ses actes', () => {
+    resetSceneRegistry();
+    const banc = ouvrirLeBanc();
+    const scene = emptyScene('scene-carnet', 6, 6);
+    scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
+    banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'scene-carnet', narratif: { ...emptyNarratif(), presetsPnj: [{ id: 'dame', base: { id: 'humain' }, profil: { label: 'Dame Elviel' } }] }, projet: null });
+    applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'pacte', titre: 'Pacte', desc: 'Pacte', intrigue: { methode: { id: 'intrigue' }, cible: { presetId: 'dame' }, complexite: { id: 'mineure' }, leviers: [{ id: 'cherche-un-ami' }, { id: 'avide' }] } }]);
+    expect(rendreLeCarnet(banc.getState()).slice(1)).toEqual([
+      '  intrigue · cible Dame Elviel · complexité Mineure', '  acte Persuader (persuader)', '  acte Observer la cible (observer)', '  acte Se renseigner sur la cible (se-renseigner)',
+      '  acte Sonder la cible (sonder) · Aucune réponse n’est à sonder.',
+    ]);
+    banc.setState((s) => ({ objectives: s.objectives.map((o) => ({ ...o, intrigue: { ...o.intrigue!, connus: { 'cherche-un-ami': { precision: 'degre', contrecoup: 5 } }, modificateurs: [{ dr: -1, label: 'Soupçon' }] } })) }));
+    expect(rendreLeCarnet(banc.getState())).toEqual(expect.arrayContaining(['  levier La cible cherche un ami · Charme · +2 DR · contrecoup 5 %', '  modificateur Soupçon · −1 DR']));
+  });
+
   it('`lire {"quoi":"carnet"}` lit le carnet de la partie', () => {
     const t = table();
     expect(t.nouvelle('echeance').erreur).toBeNull();

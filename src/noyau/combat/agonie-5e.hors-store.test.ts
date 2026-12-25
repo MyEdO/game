@@ -4,10 +4,11 @@ import { composer, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import {
-  bleedDeathRoll,
   COND,
+  deDAgonie,
   endOfRound,
   inDeathCondition,
+  lireLeDeDAgonie,
   poserInconscientDeSaignement,
   poserLEtat,
   tickDeath,
@@ -16,7 +17,6 @@ import {
   purgerLesEtats,
   projeterLesEtats,
 } from '../../engine/conditions';
-import { aucunDe, deFixe } from '../../engine/dice.testkit';
 import { survivreParLeDestin } from '../../engine/fortune';
 import { applyHealWounds } from '../../engine/healing';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -27,8 +27,10 @@ import type { Combatant } from '../../engine/types';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { purgerLHorlogeAuRound } from '../upkeep';
 import { applyTriggeredEffects } from '../triggeredEffects';
+import { TAILLES_DU_BANC } from '../../engine/tailles.testkit';
 
 const livre = {
+  'sizes.json': TAILLES_DU_BANC,
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'etats.json': [COND.inconscient, COND.hemorragique, 'munition-logee'].map((id) => ({
     id, type: 'etats' as const, label: id, nonCumulable: id === COND.inconscient, persistsAfterCombat: true,
@@ -39,7 +41,7 @@ const crb = composer(livre, { coeur: '5e', regles: {} });
 const ldb = composer(livre, { coeur: '4e', regles: {} });
 const aa = composer({ ...livre, ...AUX_ARMES_DE_TEST }, { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } });
 const blesse = (criticalWounds = 5, pb = 2) => blesseDeTest(pb, { kind: 'heros', id: 'h', criticalWounds, characteristics: { endurance: 30 } });
-const ctx = { catalogue: crb, auteurId: null, rng: aucunDe, idNeuf: idsDeTest };
+const ctx = { catalogue: crb, auteurId: null, idNeuf: idsDeTest };
 function assommer(c: Combatant, origine: Pick<OpsCtx, 'origineDuCoup' | 'source'> = { origineDuCoup: 'critique' }, catalogue: Catalogue = crb) {
   applyOps(c, [{ op: 'condition', id: { id: COND.inconscient } }], { ...ctx, ...origine, catalogue });
 }
@@ -50,7 +52,7 @@ describe('Agonie à la pose d’Inconscient', () => {
     const victim = blesse();
     applyTriggeredEffects(banc.getState, combattantDeTest({ id: 'a' }), [{
       trigger, on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: COND.inconscient } }] } },
-    }], trigger, { victim, rng: aucunDe });
+    }], trigger, { victim});
     expect(victim.roundsAvantMortParCritiques).toBe(3);
   });
 
@@ -114,7 +116,7 @@ describe('Agonie à la pose d’Inconscient', () => {
 
   it.each(['convalescence', 'chirurgie'])('un seul critique guéri (%s) interrompt malgré le seuil et un nouveau critique dans le Round', (soin) => {
     const c = blesse();
-    c.traumas = [{ uid: 'trauma', traumaId: 'sequelle-du-test', location: 'corps', label: 'Trauma', kind: 'dechirure', needsSurgery: soin === 'chirurgie' }];
+    c.traumas = [{ uid: 'trauma', location: 'corps', label: 'Trauma', kind: 'dechirure', needsSurgery: soin === 'chirurgie' }];
     assommer(c);
     expect(c.roundsAvantMortParCritiques).toBe(3);
     if (soin === 'chirurgie') removeSurgicalTrauma(c, 'trauma');
@@ -130,7 +132,7 @@ describe('Agonie à la pose d’Inconscient', () => {
     const c = blesse();
     applyOps(c, [{ op: 'condition', id: { id: COND.inconscient }, perRound: true, durationRounds: 2 }], { ...ctx, origineDuCoup: 'attaque' });
     expect(c.roundsAvantMortParCritiques).toBeUndefined();
-    endOfRound(c, aucunDe, idsDeTest, undefined, crb);
+    endOfRound(c, idsDeTest, undefined, crb);
     expect(c.roundsAvantMortParCritiques).toBe(3);
   });
 
@@ -173,9 +175,9 @@ describe('Réveil à la fin du saignement', () => {
     const c = saigne(0);
     poserInconscientDeSaignement(c, null, crb);
     expect(c.roundsAvantMortParCritiques).toBe(3);
-    const { log } = bleedDeathRoll(c, deFixe(10), crb);
+    const { applique } = lireLeDeDAgonie(c, 10, deDAgonie(c, crb)!.seuil, crb);
     expect(c.conditions).toEqual([]);
-    expect(log).toContainEqual(expect.objectContaining({ fait: expect.objectContaining({ id: COND.inconscient, valeur: -1 }) }));
+    expect(applique).toContainEqual(expect.objectContaining({ fait: expect.objectContaining({ id: COND.inconscient, valeur: -1 }) }));
     expect(c.roundsAvantMortParCritiques).toBeUndefined();
     for (let i = 0; i < 3; i++) tickDeath(c, [], crb);
     expect(inDeathCondition(c, crb)).toBe(false);

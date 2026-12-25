@@ -13,13 +13,14 @@ import { creerPartie } from '../../src/noyau/partie';
 import { jouerUnGeste, type PartieRejouee } from './partieTexte';
 import { BORNES, projeter, rendreLaVue, rendreLesChoix } from './vue';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
+import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
 import { drFixe } from '../../src/engine/tests.testkit';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
 describe('Colérique à l’hôte texte (#4017)', () => {
   it('pagine les choix connus et joue le nom déjà vu après avoir restauré la partie', () => {
-    const { suspendue, choix, etapeId, cibleId, connueId } = surUnBancHorsTest((banc) => {
+    const { suspendue, choix, etapeId, lanceurId, cibleId, connueId } = surUnBancHorsTest((banc) => {
       const [lanceur, cible] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
       lanceur.spells = [...(lanceur.spells ?? []), 'colerique'];
       banc.setState({ party: [lanceur, cible] });
@@ -83,18 +84,18 @@ describe('Colérique à l’hôte texte (#4017)', () => {
 
       const suspendue = lireSave(exporterLaSauvegarde(snapshotSave(etat, '2026-11-22T09:04:00Z')), null);
       if (typeof suspendue === 'string') throw new Error(suspendue);
-      return { suspendue, choix: choix!, etapeId: etape!.id, cibleId: cible.id, connueId: connue.id };
+      return { suspendue, choix: choix!, etapeId: etape!.id, lanceurId: lanceur.id, cibleId: cible.id, connueId: connue.id };
     });
     const partie = creerPartie(chargerLaSave(suspendue).etat, { ...ENTREES_DU_BANC, graine: 7 });
     const rejouee: PartieRejouee = {
-      partie, jetons: tenueDesJetons(partie), entete: nouvelEntete(CATALOGUE, 'magie', { graine: 7 }), gestes: [], journal: [], reprises: [],
+      jeu: contenuDuCommun, partie, jetons: tenueDesJetons(partie), affaire: null, entete: nouvelEntete(CATALOGUE, 'magie', { graine: 7 }), gestes: [], journal: [], reprises: [],
     };
     try {
       jouerUnGeste(rejouee, { type: 'jetRegler', args: ['cascade', 'choix', choix, etapeId] });
       jouerUnGeste(rejouee, { type: 'jetValider', args: ['cascade'] });
       expect(rejouee.gestes.map((g) => g.type)).toEqual(['jetRegler', 'jetValider']);
       const traits = partie.etat().party.find((c) => c.id === cibleId)!.psychTraits;
-      expect(traits).toContainEqual({ type: 'prejuge', cible: ciblePsy.individu(connueId), src: { kind: 'sort', id: 'colerique' } });
+      expect(traits).toContainEqual({ type: 'prejuge', cible: ciblePsy.individu(connueId), src: { kind: 'sort', id: 'colerique', lancer: { dr: 2, parId: lanceurId } } });
     } finally {
       partie.fermer();
     }

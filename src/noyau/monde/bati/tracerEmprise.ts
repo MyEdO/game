@@ -1,8 +1,11 @@
 /** Tracé en cases du plan de la scène. Seuls le repère du bâti et les sommets des pans sont en mètres. */
+import { z } from 'zod';
 import earcut from 'earcut';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
 import { champsDesValeursDeMaison, empriseSchema } from '../../../data/schemas/grammaire/bati';
+import { libellesDesValeursDeMonument, type VolumeDeMonument } from '../../../data/schemas/grammaire/monument';
+import { champsDuTerrain, refusDesCourbes, type ListeDuTerrain } from '../../../data/schemas/grammaire/terrain';
 import {
   aireCommune,
   aireOrientee,
@@ -13,13 +16,16 @@ import {
   dansLeContour,
 } from '../../../geometry/contour';
 import { planDuPan, tDuPlan } from '../../../geometry/planDePan';
+import { t } from '../../../i18n';
 import { hash32 } from '../../../lib/hash';
 import type { Emprise } from '../scene';
 import { emprisesDuBati } from './angles';
 import { atelierDeBati } from './atelier';
 import { liaisonsDePortails } from './clotures';
+import type { MaisonMarchande } from './comble';
 import { HAUTEUR_RAMPE } from './escaliersDuBati';
 import { lotDe } from './lot';
+import { versantsAPenteEgale } from './penteEgale';
 import { poserVis, profilDeTour } from './visExterieure';
 
 export type PointTrace = { x: number; y: number };
@@ -29,6 +35,14 @@ export type SegmentTrace = [PointTrace, PointTrace];
 type Sommet = PointTrace & { t: number };
 type Repere = NonNullable<Emprise['repere']>;
 const EPS = 1e-8;
+
+/** Valide ce qu'on trace du terrain d'une ville, chaque genre toute la ville ensemble. */
+export function verifierLesTraces(traces: Record<ListeDuTerrain, unknown>, cat: Catalogue) {
+  const lus = parserSousCatalogue(z.strictObject(champsDuTerrain), traces, cat);
+  if (!lus.success) throw lus.error;
+  const refus = refusDesCourbes(lus.data.courbesDeNiveau ?? []);
+  if (refus) throw new Error(refus);
+}
 
 export function lireEmprises(valeur: unknown, rep: RepereTrace, cat: Catalogue): Emprise[] {
   const lecture = parserSousCatalogue(empriseSchema.array(), valeur, cat);
@@ -170,11 +184,26 @@ function projection(r: Repere, { origineDuReleve: o, metresPerTile: m }: RepereT
 }
 
 export function segmentsDeToit(e: Emprise, rep: RepereTrace): SegmentTrace[] {
+  if (e.batisseur?.type === 'monument' && e.repere) return volumesAuPlan(e.batisseur.volumes, projection(e.repere, rep).carte);
   if (e.batisseur?.type !== 'maisonMarchande') return [];
   verifierRepere(rep);
   const { repere, comble } = lotDe(e, rep);
   const { carte } = projection(repere, rep);
   return comble.lignes().map(({ a, b }) => [carte(a[0], a[2]), carte(b[0], b[2])]);
+}
+
+/** Le pourtour de chaque volume d'un monument. */
+function volumesAuPlan(volumes: readonly VolumeDeMonument[], carte: (u: number, v: number) => PointTrace): SegmentTrace[] {
+  return volumes.flatMap((v) => {
+    const a = ((v.a ?? 0) * Math.PI) / 180, [c, s] = [Math.cos(a), Math.sin(a)], pose = ([x, z]: readonly [number, number]) => carte(v.x + c * x - s * z, v.z + s * x + c * z);
+    const cadre = (w: number, z0: number, z1: number) => ([[-w / 2, z0], [w / 2, z0], [w / 2, z1], [-w / 2, z1]] as const).map(pose);
+    const points = v.type === 'tour' ? Array.from({ length: v.pans }, (_, k) => pose([v.rayonM * Math.sin((k * 2 * Math.PI) / v.pans), v.rayonM * Math.cos((k * 2 * Math.PI) / v.pans)]))
+      : v.type === 'arcades' ? cadre(v.travees * v.traveeM, 0, v.saillieM)
+      : v.type === 'trompe' ? cadre(v.l / 8, 0, v.l)
+      : v.type === 'portail' || v.type === 'etendard' ? cadre(v.w, 0, 1)
+      : cadre(v.w, -v.d / 2, v.d / 2);
+    return points.map((p, i): SegmentTrace => [p, suivant(points, i)]);
+  });
 }
 
 /** Le faîte suit l’axe v et partage l’étendue transversale en deux. */
@@ -211,7 +240,40 @@ export function creerEmprise(id: string, contour: PointTrace[], rep: RepereTrace
   return { id, style: { ...modele.style }, graine: hash32(id), contour: points, repere: cadrer(points, rep), batisseur };
 }
 
-type MaisonMarchande = Extract<NonNullable<Emprise['batisseur']>, { type: 'maisonMarchande' }>;
+/** La maison `e` coupée en deux mitoyennes le long de `a`-`b`, d'un de ses murs à un autre : celle à droite du trait garde
+ *  son id, son nom et sa graine, celle à gauche, au plan vu nord en haut, prend `id` ; chacune en reprend les valeurs. */
+export function couperEmprise(e: Emprise, id: string, a: PointTrace, b: PointTrace, rep: RepereTrace): [Emprise, Emprise] {
+  const { bati } = maison(e), { label, graine, style, contour, repere: _, batisseur: __, id: ___, ...reste } = e;
+  if (Object.keys(reste).length || Object.keys(bati).some((cle) => cle !== 'type' && cle !== 'toit' && !(cle in champsDesValeursDeMaison)))
+    throw new Error('Coupez la maison avant de l’orner : retirez d’abord ses ajouts et ses décalages.');
+  const tour = aireOrientee(contour) < 0 ? [...contour].reverse() : contour, n = tour.length;
+  const [i, j] = [a, b].map((p) => tour.findIndex((q, k) => sur(p, q, suivant(tour, k))));
+  if (i < 0 || j < 0) throw new Error('La coupe va d’un mur de la maison à un autre.');
+  const part = (p: PointTrace, k: number, q: PointTrace, l: number) => {
+    const coins = Array.from({ length: (l - k + n) % n }, (_v, s) => tour[(k + 1 + s) % n]);
+    return [p, ...coins, q].filter((s, r, tous) => distance(s, suivant(tous, r)) >= EPS);
+  };
+  const gauche = part(a, i, b, j), droite = part(b, j, a, i);
+  for (const cote of [gauche, droite]) {
+    verifierContour(cote);
+    if (aireOrientee(cote) < 0) throw new Error('La coupe doit rester à l’intérieur de la maison.');
+  }
+  const modele: ModeleDeTrace = { style, batisseur: bati };
+  return [{ ...creerEmprise(e.id, droite, rep, modele), graine, ...(label !== undefined && { label }) }, creerEmprise(id, gauche, rep, modele)];
+}
+
+/** La maison `e` changée en monument : sa masse de pierre et un toit en croupe, à ses mesures et à ses teintes. */
+export function enMonument(e: Emprise): Emprise {
+  const { bati: { h, rise, pierre, couleurDuToit }, repere } = maison(e), { id, label, style, lieu, graine, contour } = e;
+  if (e.ajouts?.length) throw new Error('Retirez les ajouts de la maison avant de la changer en monument.');
+  const { w, d } = repere, pose = { x: 0, z: 0 };
+  const batisseur: Emprise['batisseur'] = {
+    type: 'monument', h, pierre, couleurDuToit, parement: libellesDesValeursDeMonument.parement.neuve, bois: libellesDesValeursDeMonument.bois.neuve,
+    volumes: [{ type: 'corps', ...pose, y: 0, w, d, h }, { type: 'croupe', ...pose, y: h, w, d, h: Math.max(rise, 1), faiteW: Math.max(w - d, 0.1 * w), faiteD: 0.1 * d }],
+  };
+  return { id, ...(label !== undefined && { label }), style, ...(lieu && { lieu }), graine, contour, repere, batisseur };
+}
+
 export type ValeursDeMaison = Pick<MaisonMarchande, keyof typeof champsDesValeursDeMaison>;
 
 /** Les valeurs de la maison `b` (`champsDesValeursDeMaison`), dans l'ordre de ses clés : ce qu'un modèle copie,
@@ -300,35 +362,48 @@ function profilDuFaite(c: PointTrace[], a: PointTrace, b: PointTrace) {
   return { hauteur, ecarts, ecart };
 }
 
-export function tracerToit(e: Emprise, a: PointTrace, b: PointTrace, rep: RepereTrace, forme: 'pignon' | 'croupes'): Emprise {
-  const c = e.contour;
-  verifierContour(c);
+const FORMES_DE_TOIT = ['pignon', 'croupes'] as const;
+type FormeDeToit = typeof FORMES_DE_TOIT[number];
+
+/** Les pans du faîte `a`-`b` sur le contour `c`. */
+function pansDuFaite(c: PointTrace[], a: PointTrace, b: PointTrace, forme: FormeDeToit): Sommet[][] {
   const profil = profilDuFaite(c, a, b);
-  if (!profil) throw new Error('Le faîte doit traverser l’intérieur de la maison.');
+  if (!profil) throw new Error(t('bati.faite.hors-de-la-maison'));
   const { hauteur, ecarts, ecart } = profil;
   if (forme === 'pignon') {
     const pans = coupeSelonLEcart(c, ecarts);
     if (pans.some((pan) => pan.filter((p) => Math.abs(ecart(p)) < EPS).length !== 2))
-      throw new Error('Pour ce contour, tracez les pans séparément ou déplacez le faîte.');
-    return tracerPans(e, pans.map((pan) => pan.map(hauteur)), rep);
+      throw new Error(t('bati.faite.pignon-impossible'));
+    return pans.map((pan) => pan.map(hauteur));
   }
   const interieur = (p: PointTrace) => dansLeContour(p, c) && !c.some((q, i) => sur(p, q, suivant(c, i)));
-  if (!interieur(a) || !interieur(b)) throw new Error('Placez les deux extrémités du faîte à l’intérieur des murs.');
+  if (!interieur(a) || !interieur(b)) throw new Error(t('bati.faite.extremites-hors-des-murs'));
   const sens = Math.sign(aireOrientee(c));
   if (c.length !== 4 || c.some((p, i) => sens * aireOrientee([p, suivant(c, i), suivant(c, i + 1)]) < EPS)
     || ecarts.some((v) => Math.abs(v) < EPS) || ecarts.some((v, i) => v * suivant(ecarts, i + 1) >= 0))
-    throw new Error('Une croupe demande quatre murs convexes et un axe coupant deux murs opposés.');
+    throw new Error(t('bati.faite.croupe-impossible'));
   // Les deux coins de chaque mur traversé rejoignent la même extrémité du faîte.
   const coins = c.map(hauteur);
   const bouts = c.map((_, i) => {
     const j = ecarts[i] * suivant(ecarts, i) < 0 ? i : (i + 3) % 4;
     return { ...(sens * ecarts[j] > 0 ? a : b), t: 1 };
   });
-  const pans = coins.map((p, i) => {
+  return coins.map((p, i) => {
     const q = suivant(coins, i), u = bouts[i], v = suivant(bouts, i);
     return distance(u, v) < EPS ? [p, q, u] : [p, q, v, u];
   });
-  return tracerPans(e, pans, rep);
+}
+
+export function tracerToit(e: Emprise, a: PointTrace, b: PointTrace, rep: RepereTrace, forme: FormeDeToit): Emprise {
+  verifierContour(e.contour);
+  return tracerPans(e, pansDuFaite(e.contour, a, b, forme), rep);
+}
+
+/** Un versant par mur, tous de même pente, la hauteur du toit au plus haut faîte. */
+export function toitAPenteEgale(e: Emprise, rep: RepereTrace, forme: FormeDeToit): Emprise {
+  verifierContour(e.contour);
+  const pans = versantsAPenteEgale(e.contour, forme === 'pignon'), haut = Math.max(...pans.flat().map((p) => p.t));
+  return tracerPans(e, pans.map((pan) => pan.map((p) => ({ ...p, t: p.t === haut ? 1 : p.t / haut }))), rep);
 }
 
 type AjoutDeFacade = NonNullable<Emprise['ajouts']>[number];
@@ -382,6 +457,8 @@ function changerLesCotes(e: Emprise, contour: PointTrace[], m: number) {
   }
   if (resultat.batisseur?.type === 'maisonMarchande' && resultat.batisseur.retraitsDeNiveau) {
     const retraits = resultat.batisseur.retraitsDeNiveau;
+    if (retraits.some((r) => r.biaisM && (ajout ? r.cote === fusion : r.cote === k || r.cote === precedent)))
+      throw new Error('Retirez le biais de ce mur à chaque niveau avant de le diviser ou de le réunir.');
     if (!ajout) {
       for (const { niveau, cote, retraitM } of retraits) {
         if (cote !== k && cote !== precedent) continue;
@@ -411,18 +488,17 @@ function changerLesCotes(e: Emprise, contour: PointTrace[], m: number) {
   return resultat;
 }
 
-/** Reconnaît uniquement les deux polygones produits par la coupe du pignon, à rotation et sens de parcours près. */
-function axeDePignon(c: PointTrace[], pans: Sommet[][]): SegmentTrace | undefined {
-  if (pans.length !== 2) return;
-  const faite = pans[0].filter((p) => p.t === 1);
-  if (faite.length !== 2 || distance(faite[0], faite[1]) < EPS) return;
-  const [a, b] = faite;
-  const profil = profilDuFaite(c, a, b);
-  if (!profil) return;
-  const coupes = coupeSelonLEcart(c, profil.ecarts);
-  const memesSommets = (coupe: PointTrace[], pan: Sommet[]) => coupe.length === pan.length
-    && coupe.every((q) => pan.some((p) => distance(p, q) < EPS && Math.abs(profil.hauteur(q).t - p.t) < EPS));
-  if (coupes.every((coupe) => pans.some((pan) => memesSommets(coupe, pan)))) return [a, b];
+/** Le faîte et la forme dont `tracerToit` rend les pans `pans` sur le contour `c`, à rotation et sens de parcours près. */
+function traceDuToit(c: PointTrace[], pans: Sommet[][]): [...SegmentTrace, FormeDeToit] | undefined {
+  const [a, b, ...autres] = pans.flat().filter((p, i, tous) => p.t === 1 && tous.findIndex((q) => distance(p, q) < EPS) === i);
+  if (!b || autres.length) return;
+  const memesSommets = (trace: Sommet[], pan: Sommet[]) => trace.length === pan.length
+    && trace.every((q) => pan.some((p) => distance(p, q) < EPS && Math.abs(q.t - p.t) < EPS));
+  const forme = FORMES_DE_TOIT.find((f) => {
+    const traces = pansDuFaite(c, a, b, f);
+    return Array.isArray(traces) && traces.length === pans.length && traces.every((trace) => pans.some((pan) => memesSommets(trace, pan)));
+  });
+  return forme && [a, b, forme];
 }
 
 /** Seule, l'emprise tient ses portes, et les fenêtres et volets de ses niveaux décalés. Retouchée depuis `avant`, dont elle
@@ -456,7 +532,7 @@ export function modifierContour(e: Emprise, contour: PointTrace[], rep: RepereTr
   verifierContour(contour);
   if (aireOrientee(e.contour) * aireOrientee(contour) <= 0) throw new Error('Le contour ne doit pas se retourner.');
   const points = contour.map(({ x, y }) => ({ x, y }));
-  if (e.batisseur?.type === 'cloture') return { ...e, contour: points };
+  if (e.batisseur?.type === 'cloture' || e.batisseur?.type === 'monument') return { ...e, contour: points };
   const memeNombre = e.contour.length === points.length;
   const modifiee = memeNombre ? { ...e, contour: points } : changerLesCotes(e, points, rep.metresPerTile);
   verifierLargeurDesPortes(modifiee, rep, e);
@@ -466,8 +542,8 @@ export function modifierContour(e: Emprise, contour: PointTrace[], rep: RepereTr
   if (!bati.toit) return modifiee;
   const { carte } = projection(repere, rep);
   const initiaux = bati.toit.pans.map(({ sommets }) => sommets.map(({ u, v, t }) => ({ ...carte(u, v), t })));
-  const axe = axeDePignon(e.contour, initiaux);
-  if (axe) return tracerToit(modifiee, axe[0], axe[1], rep, 'pignon');
+  const trace = traceDuToit(e.contour, initiaux);
+  if (trace) return tracerToit(modifiee, trace[0], trace[1], rep, trace[2]);
   const pans = initiaux.map((pan) => pan.map((p) => {
     const i = memeNombre ? e.contour.findIndex((q) => distance(p, q) < EPS) : -1;
     return i < 0 ? p : { ...points[i], t: p.t };

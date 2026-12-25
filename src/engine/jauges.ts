@@ -4,7 +4,7 @@
 import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { echeancesFranchies } from './clock';
-import { tirerSigne, type RNG } from './dice';
+import { totalDuDe, totalSigne, type DiceSpec } from './dice';
 import { groupesDe, groupMatch, type PorteurDeGroupes } from './groups';
 import type { OpPassive, PassiveMod } from './ops';
 import { findTableEntry, tableOuverte } from './tables';
@@ -124,6 +124,10 @@ export function varier(etat: EtatDeJauge, jauge: Jauge, delta: number): { etat: 
   return { etat: { ...etat, score }, delta: score - etat.score };
 }
 
+/** Les dés que le compte de `facteur` demande sur `etat`, s'il en lance un (`compterLeFacteur`). MDG 14 l.143 ; MDG 15 l.85 */
+export const deDuFacteur = (etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge): DiceSpec | undefined =>
+  (jauge.cadence || !facteur.effect.dice.n || dejaCompte(etat, jauge, facteur.id) ? undefined : facteur.effect.dice);
+
 /** Ce que rend le compte d'un facteur : l'état d'après, et sa variation, ou sa note au prochain recalcul, ou pourquoi il reste
  *  sans objet. */
 export type CompteDuFacteur = { etat: EtatDeJauge } & ({ delta: number } | { note: true } | { sansObjet: 'dejaCompte' | 'depasse' });
@@ -146,56 +150,96 @@ export const dejaCompte = (etat: EtatDeJauge, jauge: Jauge, id: string): boolean
   (jauge.cadence ? !!etat.notes?.includes(id) : !!jauge.uneFois && etat.appliques?.[id] !== undefined);
 
 /** Compte le facteur `facteur` de `jauge` sur `etat` : noté au prochain recalcul d'une jauge à `cadence`, sinon son effet
- *  tiré par `rng`. MDG 14 l.143 ; MDG 15 l.85 */
-export function compterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge, rng: RNG): CompteDuFacteur {
+ *  aux dés que rend `lancer`. MDG 14 l.143 ; MDG 15 l.85 */
+export function compterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge, lancer: (de: DiceSpec) => number): CompteDuFacteur {
   if (dejaCompte(etat, jauge, facteur.id)) return { etat, sansObjet: 'dejaCompte' };
   if (jauge.cadence) return { etat: noterLeFacteur(etat, jauge, facteur), note: true };
-  if (!jauge.uneFois) return varier(etat, jauge, tirerSigne(facteur.effect, rng));
+  if (!jauge.uneFois) return varier(etat, jauge, totalSigne(facteur.effect, lancer));
   const deja = etat.appliques ?? {};
-  const obtenu = tirerSigne(facteur.effect, rng);
+  const obtenu = totalSigne(facteur.effect, lancer);
   const duGroupe = facteur.groupe === undefined ? []
     : jauge.facteurs.flatMap((f) => (f.groupe === facteur.groupe && deja[f.id] !== undefined ? [deja[f.id]] : []));
   const apres = varier({ ...etat, appliques: { ...deja, [facteur.id]: obtenu } }, jauge, duGroupe.length ? Math.max(0, obtenu - Math.max(...duGroupe)) : obtenu);
   return duGroupe.length && !apres.delta ? { etat: apres.etat, sansObjet: 'depasse' } : apres;
 }
 
-/** Le recalcul d'une jauge à `cadence` : chaque facteur tiré, dans l'ordre, son effet et le score arrêté qu'atteint leur somme. */
-export interface Recalcul {
-  etat: EtatDeJauge;
-  jets: { facteur: FacteurDeJauge; delta: number; score: number }[];
+/** Retire de `etat` l'effet obtenu du `facteur` compté d'une jauge `uneFois`, qui peut de nouveau compter. SWC 03 l.418 */
+export function decompterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge): { etat: EtatDeJauge; delta: number } {
+  const { [facteur.id]: obtenu = 0, ...reste } = etat.appliques ?? {};
+  return varier({ ...etat, appliques: reste }, jauge, -obtenu);
 }
 
-/** Recalcule `jauge` à l'échéance `quand` : les facteurs `suscites` (ids), puis ceux qui sont notés, chacun une fois, un id
- *  hors de la jauge ignoré ; leur somme déplace le score une fois, et les notes jouées se vident. MDG 14 l.143 */
-export function recalculer(etat: EtatDeJauge, jauge: Jauge, suscites: readonly string[], quand: number, rng: RNG): Recalcul {
-  const { notes = [], ...reste } = etat;
-  let somme = 0;
-  const jets = [...new Set([...suscites, ...notes])].flatMap((id) => jauge.facteurs.find((f) => f.id === id) ?? []).map((facteur) => {
-    const delta = tirerSigne(facteur.effect, rng);
-    somme += delta;
-    return { facteur, delta, score: deplacer(jauge, etat.score, somme) };
-  });
-  return { etat: { ...reste, score: deplacer(jauge, etat.score, somme), depuis: quand }, jets };
+/** Le recalcul ouvert d'une jauge à `cadence` : son état, notes vidées ; ses facteurs sans dé, chacun son effet et le score
+ *  arrêté qu'atteint leur somme ; puis `acquis`, cette somme, et les facteurs dont l'effet se tire encore, dans l'ordre. */
+export interface Recalcul {
+  etat: EtatDeJauge;
+  comptes: { facteur: FacteurDeJauge; delta: number; score: number }[];
+  acquis: number;
+  dus: FacteurDeJauge[];
 }
+
+/** Ouvre le recalcul de `jauge` à l'échéance `quand` : les facteurs `suscites` (ids), puis ceux qui sont notés, chacun une
+ *  fois, un id hors de la jauge ignoré ; leur somme déplace le score une fois, au dernier dé s'il en est dû. MDG 14 l.143 */
+export function recalculer(etat: EtatDeJauge, jauge: Jauge, suscites: readonly string[], quand: number): Recalcul {
+  const { notes = [], ...reste } = etat;
+  const facteurs = [...new Set([...suscites, ...notes])].flatMap((id) => jauge.facteurs.find((f) => f.id === id) ?? []);
+  const dus = facteurs.filter((f) => f.effect.dice.n);
+  let acquis = 0;
+  const comptes = facteurs.filter((f) => !dus.includes(f)).map((facteur) => {
+    const delta = totalSigne(facteur.effect, (de) => totalDuDe(de, 0));
+    acquis += delta;
+    return { facteur, delta, score: deplacer(jauge, etat.score, acquis) };
+  });
+  return { etat: { ...reste, score: deplacer(jauge, etat.score, dus.length ? 0 : acquis), depuis: quand }, comptes, acquis, dus };
+}
+
+/** Un dé tombe au recalcul ouvert de `jauge` : le score qu'atteint `somme`, les effets comptés jusqu'à lui, et l'état
+ *  d'après, que seul le `dernier` déplace. MDG 14 l.143 */
+export function tomberAuRecalcul(etat: EtatDeJauge, jauge: Jauge, somme: number, dernier: boolean): { etat: EtatDeJauge; score: number } {
+  const score = deplacer(jauge, etat.score, somme);
+  return { etat: dernier ? { ...etat, score } : etat, score };
+}
+
+/** Un `Recalcul` de `jauge`, partie du score `avant`. */
+export type RecalculDeJauge = Recalcul & { jauge: Jauge; avant: number };
 
 /** Les échéances de `jauge` franchies jusqu'à `now`, depuis le dernier recalcul d'`etat`. */
 export const echeancesDeLaJauge = (etat: EtatDeJauge, jauge: Jauge, now: number, cat: Catalogue): number[] =>
   (jauge.cadence ? echeancesFranchies(etat.depuis ?? now, now, jauge.cadence, undefined, cat) : []);
 
-/** Recalcule les jauges `jauges` posées parmi `portees` à chacune de leurs `echeances` jusqu'à `now`, celles de leur
+/** Ouvre le recalcul des jauges `jauges` posées parmi `portees` à chacune de leurs `echeances` jusqu'à `now`, celles de leur
  *  `cadence` par défaut : les jauges d'après, et chaque recalcul. */
 export function reglerLesJauges(
-  jauges: readonly Jauge[], portees: JaugesPortees, now: number, rng: RNG, cat: Catalogue, echeances: typeof echeancesDeLaJauge = echeancesDeLaJauge,
-): { portees: JaugesPortees; recalculs: (Recalcul & { jauge: Jauge; avant: number })[] } {
+  jauges: readonly Jauge[], portees: JaugesPortees, now: number, cat: Catalogue, echeances: typeof echeancesDeLaJauge = echeancesDeLaJauge,
+): { portees: JaugesPortees; recalculs: RecalculDeJauge[] } {
   const courantes = { ...portees };
   const recalculs = jauges.filter((j) => portees[j.id]).flatMap((jauge) => {
     courantes[jauge.id] = ouvrirSaPeriode(portees[jauge.id], jauge, now);
     return echeances(courantes[jauge.id], jauge, now, cat).map((quand) => {
       const { score: avant } = courantes[jauge.id];
-      const recalcul = recalculer(courantes[jauge.id], jauge, [], quand, rng);
+      const recalcul = recalculer(courantes[jauge.id], jauge, [], quand);
       courantes[jauge.id] = recalcul.etat;
       return { ...recalcul, jauge, avant };
     });
   });
   return { portees: courantes, recalculs };
+}
+
+/** Un facteur compté sur une jauge, et ce qu'il lui a fait. */
+export interface FacteurCompte { readonly facteur: string; readonly effet: number }
+
+/** Compte la jauge `jauge` d'état `avant` à chacune de ses échéances échues à `now`, aux dés que rend `lancer` : à chacune, les facteurs (ids) que `suscites` ajoute aux facteurs notés, puis
+ *  `arreter` sur le score atteint. L'état d'après, et les facteurs comptés, du plus récent au plus ancien. PUR. */
+export function compterAuxEcheances(
+  jauge: Jauge, avant: EtatDeJauge, now: number, suscites: (etat: EtatDeJauge) => readonly string[], lancer: (de: DiceSpec) => number, cat: Catalogue,
+  arreter: (score: number, etat: EtatDeJauge) => number = (score) => score,
+): { etat: EtatDeJauge; comptes: FacteurCompte[] } {
+  return echeancesDeLaJauge(avant, jauge, now, cat).reduce<{ etat: EtatDeJauge; comptes: FacteurCompte[] }>(({ etat, comptes }, quand) => {
+    const recalcul = recalculer(etat, jauge, suscites(etat), quand);
+    if (!recalcul.dus.length) return { etat: recalcul.etat, comptes };
+    const effets = recalcul.dus.map((f) => ({ facteur: f.id, effet: totalSigne(f.effect, lancer) }));
+    const somme = effets.reduce((n, e) => n + e.effet, recalcul.acquis);
+    const tombe = tomberAuRecalcul(recalcul.etat, jauge, somme, true).etat;
+    return { etat: { ...tombe, score: arreter(tombe.score, etat) }, comptes: [...effets, ...comptes] };
+  }, { etat: avant, comptes: [] });
 }

@@ -1,6 +1,16 @@
 /** Le contenu de l'encadré d'un PNJ et ses exports texte et Markdown, issus de la fiche du noyau. MyEdO/game#5236 */
 import { t, type MsgKey } from '../i18n';
-import { codexLookupById, formatMoney, weaponStatParts, type Catalogue, type CodexItem, type FicheDuPorteur, type Renvoyable } from '../noyau';
+import {
+  codexLookupById,
+  formatMoney,
+  weaponStatParts,
+  type Catalogue,
+  type CodexItem,
+  type FicheDuPorteur,
+  type ImperialDate,
+  renvoyable,
+  type Renvoyable,
+} from '../noyau';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import type { Apercu } from './elements';
 
@@ -28,11 +38,15 @@ export function termeDuCodex(r: Renvoi | null, cat: Catalogue): Terme | undefine
   return x && { ...(x.sub ? { nature: x.sub } : {}), ...(faits ? { faits } : {}), ...(x.desc ? { texte: x.desc } : {}), ...(x.source ? { source: `${x.source.book}${folioDe(x.source)}` } : {}) };
 }
 
+/** La rangée du paragraphe en liste `md` qui commence par `nom`, sans sa puce ; `md` entier sans elle. */
+const rangeeDe = (md: string, nom: string): string =>
+  md.split('\n').flatMap((l) => /^\s*[-*]\s+(.*)$/.exec(l)?.[1] ?? []).find((l) => l.startsWith(`${nom} `)) ?? md;
+
 /** L'aperçu d'une chose nommée `nom` dont le catalogue lit le terme `lu` : sa nature, ses faits puis le premier
- *  paragraphe de son texte, sa source au pied ; rien quand le catalogue ne lit aucun terme. MyEdO/game#7066 */
+ *  paragraphe de son texte (`rangeeDe`), sa source au pied ; rien quand le catalogue ne lit aucun terme. MyEdO/game#7066 */
 export const apercuDuTerme = (nom: string, lu: Terme | undefined): Apercu | undefined => lu && {
   nom, ...(lu.nature ? { nature: lu.nature } : {}),
-  ...(lu.faits ? { faits: lu.faits } : {}), ...(lu.texte ? { texte: coupe(lu.texte, 'paragraphe') } : {}), ...(lu.source ? { pied: lu.source } : {}),
+  ...(lu.faits ? { faits: lu.faits } : {}), ...(lu.texte ? { texte: rangeeDe(coupe(lu.texte, 'paragraphe'), nom) } : {}), ...(lu.source ? { pied: lu.source } : {}),
 };
 
 /** L'aperçu de la chose `r` (`renvoyable`) sous le catalogue `cat` : celui du terme du Compendium qu'elle désigne
@@ -42,6 +56,16 @@ export function apercuDuRenvoyable(r: Renvoyable, cat: Catalogue, tete: string |
   const a = apercuDuTerme(r.libelle, termeDuCodex(r.renvoi, cat));
   return a && tete ? { ...a, texte: a.texte ? `${tete}\n\n${a.texte}` : tete } : a;
 }
+
+/** Ce que veut dire un nom du calendrier, au survol. EDO 12 l.17-46 */
+export const sensDuCalendrier = (categorie: 'calendarWeekdays' | 'calendarMonths' | 'calendarIntercalary', { id, nom }: { id: string; nom: string }, cat: Catalogue): { apercu: Apercu | undefined } =>
+  ({ apercu: apercuDuRenvoyable(renvoyable(categorie, id, nom, cat), cat) });
+/** Ce que veut dire la date `d` : son mois, ou son jour intercalaire ; `semaine` : la date nomme aussi son jour de la semaine. */
+export const sensDeLaDate = (d: ImperialDate, cat: Catalogue, { semaine = false } = {}): { apercu: Apercu | undefined } => {
+  if (d.intercalaire) return sensDuCalendrier('calendarIntercalary', d.intercalaire, cat);
+  const jour = semaine ? sensDuCalendrier('calendarWeekdays', d.semaine, cat).apercu?.texte ?? null : null;
+  return { apercu: apercuDuRenvoyable(renvoyable('calendarMonths', d.mois.id, d.mois.nom, cat), cat, jour) };
+};
 
 /** Les sortes de termes dont l'encadré peut imprimer la description, et leur titre. MyEdO/game#5817 */
 export const SORTES_DE_DESCRIPTIONS = [['talents', 'Talents'], ['traits', 'Traits'], ['qualites', 'Qualités d’armes et d’armures'], ['sorts', 'Sorts'], ['mutations', 'Mutations'], ['possessions', 'Possessions']] as const;
@@ -111,10 +135,13 @@ function atoutsEtDefauts(f: FicheDuPorteur, c: Complements): Entree[] {
   return [...vus.values()];
 }
 
+/** L'ordre du statbloc imprimé, par le nom. */
+const parNom = (a: Entree, b: Entree): number => a.nom.localeCompare(b.nom, 'fr');
+
 /** Les sections de la fiche, dans l'ordre du statbloc, chacune sous le bandeau de sa clé du catalogue ou son titre, et
  *  ses entrées ; Atouts et défauts si l'auteur en veut les descriptions. */
 const SECTIONS_DE_LA_FICHE: readonly (readonly [string, MsgKey | string, (f: FicheDuPorteur, c: Complements, d: Descriptions) => Entree[]])[] = [
-  ['attaques', 'ecran.statbloc.attaques', (f) => f.armes.map((a) => ({ nom: a.libelle, renvoi: a.renvoi, valeur: a.valeur, precision: precisionDe(weaponStatParts(a.profil), a.qualites) }))],
+  ['attaques', 'ecran.statbloc.attaques', (f) => f.armes.map((a) => ({ nom: a.libelle, renvoi: a.renvoi, precision: precisionDe([`${t('ecran.statbloc.test')} ${a.valeur}`, ...weaponStatParts(a.profil)], a.qualites) }))],
   ['armure', 'ecran.statbloc.armure', (f, c) => [
     ...(c.bonusDEndurance === undefined ? [] : [{ nom: 'Bonus d’Endurance', valeur: c.bonusDEndurance }]),
     ...c.armures.map((a) => ({ nom: a.libelle, renvoi: a.renvoi, valeur: `+${a.pa}`, precision: precisionDe(a.emplacement ? [a.emplacement] : [], a.qualites, ' ; ') })),
@@ -122,8 +149,8 @@ const SECTIONS_DE_LA_FICHE: readonly (readonly [string, MsgKey | string, (f: Fic
   ]],
   ['traits', 'ecran.statbloc.traits', (f) => f.traits.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, sorteDeDescription: 'traits' }))],
   ['mutations', 'ecran.statbloc.mutations', (f) => f.mutations.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, sorteDeDescription: 'mutations' }))],
-  ['competences', 'ecran.statbloc.competences', (f) => f.competences.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, valeur: x.valeur }))],
-  ['talents', 'ecran.statbloc.talents', (f) => f.talents.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, valeur: fois(x.fois), sorteDeDescription: 'talents' }))],
+  ['competences', 'ecran.statbloc.competences', (f) => f.competences.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, valeur: x.valeur })).sort(parNom)],
+  ['talents', 'ecran.statbloc.talents', (f) => f.talents.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, valeur: fois(x.fois), sorteDeDescription: 'talents' as const })).sort(parNom)],
   ['sorts', 'ecran.statbloc.sorts', (f, c) => rangesSousLeurListe(f.sorts, c)],
   ['prieres', 'ecran.statbloc.prieres', (f, c) => rangesSousLeurListe(f.prieres, c)],
   ['atouts', 'Atouts et défauts', (f, c, d) => (d.sortes.includes('qualites') ? atoutsEtDefauts(f, c) : [])],

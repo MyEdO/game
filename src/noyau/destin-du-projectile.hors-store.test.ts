@@ -38,7 +38,7 @@ const PROJECTILE = sortDeTest('projectile-du-destin', { label: 'Projectile du de
 /** Projectile de fixture qui rebondit (op `chain`, LDB 47 l.340). */
 const CHAINE = sortDeTest('chaine-du-destin', {
   label: 'Chaîne du destin', missile: true, damage: 8,
-  effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', maxBounces: 3, hopMeters: 3 }] } }] },
+  effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', si: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: 3, hopMeters: 3 }] } }] },
 } as Partial<SpellData>) as SpellData;
 
 /** Projectile de fixture dont l'effet impose un Test à sa cible. */

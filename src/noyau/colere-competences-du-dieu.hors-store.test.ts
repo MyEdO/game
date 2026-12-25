@@ -17,7 +17,6 @@ import { resetDesFixes } from '../engine/fixedDie';
 import type { EntreeDuJournal } from '../engine/journal';
 import { miscastRowSource } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
-import { applyOps } from '../engine/ops';
 import { priestCult } from '../engine/magic';
 import { testValue } from '../engine/skills';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -25,6 +24,7 @@ import { desEnSuite } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 
 const MAINTENANT = 8 * 60;
 
@@ -55,10 +55,10 @@ function associees(p: Combatant): string[] {
 /** Tire la rangée de Colère dont le dé NATUREL est `de` sous `peche` Points de Péché, puis l'applique. */
 function subirLaColere(p: Combatant, peche: number, de: number, rng: RNG, cat: Catalogue = banc.getState().catalogue) {
   const m = tirerAuDe('colere', de, cat, { peche });
-  const lignes = applyOps(p, m.ops, {
-    auteurId: null, idNeuf: idsDeTest, rng, now: MAINTENANT, catalogue: cat,
+  const lignes = opsAuxDes(p, m.ops, {
+    auteurId: null, idNeuf: idsDeTest, now: MAINTENANT, catalogue: cat,
     source: miscastRowSource(m.tirage.rangee.id),
-  });
+  }, rng);
   return { m, lignes };
 }
 
@@ -88,7 +88,7 @@ describe('Colère des dieux — malus aux Compétences associées à la divinit�
     const p = pretre();
     const skills = associees(p);
     const avant = valeurs(p, skills);
-    const { m } = subirLaColere(p, 3, 26, desEnSuite([1, 7])); // 26 + 10 × 3 = 56 ; tirage → 2e Compétence ; 1d10 = 7 → 10 jours
+    const { m } = subirLaColere(p, 3, 26, desEnSuite([2, 7])); // 26 + 10 × 3 = 56 ; tirage → 2e Compétence ; 1d10 = 7 → 10 jours
     expect(m.tirage.rangee.id).toBe('colere-je-ne-vous-aiderai-pas');
     expect(valeurs(p, skills)).toEqual(avant.map((v, i) => (i === 1 ? v - 10 : v)));
     expect(echeances(p)).toEqual([MAINTENANT + 10 * MINUTES_PER_DAY]);
@@ -104,7 +104,7 @@ describe('Colère des dieux — malus aux Compétences associées à la divinit�
     const p = pretre();
     const skills = associees(p);
     const avant = valeurs(p, skills);
-    subirLaColere(p, 3, 26, desEnSuite([0, 7]));
+    subirLaColere(p, 3, 26, desEnSuite([1, 7]));
     expect(valeurs(p, skills)).toEqual(avant.map((v, i) => (i === 0 ? v - 10 : v)));
   });
 

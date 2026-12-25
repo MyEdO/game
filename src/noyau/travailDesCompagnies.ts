@@ -15,21 +15,21 @@ import type { IdDeCompagnie } from './designations';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { Cloture } from './pendings';
 import { compagnieParId, effectifDeLaCompagnie, avecLaCompagnie } from './compagnies';
-import { lieuDuGroupe, type MapPlace } from './worldMap';
-import { estUneAgglomeration } from '../engine/croissances';
+import { estHabite, lieuDuGroupe, type MapPlace } from './worldMap';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { couvreSaNote, logementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuDeLaReserve';
-import { creditBourse } from './bourseFlow';
-import { gainDesRevenus, testDeGain } from './verdictsDInterlude';
+import { revenusAPrendre, testDeGain } from './verdictsDInterlude';
+import { contexteDuJet } from '../engine/tests';
 import { composeRollLabel, idDansLaSequence, monoStep, openSequence } from './rollSeam';
 import { cloturer, comptePorteursDeSuite, MAIN_RENDUE } from './combatEffects';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { battleRng } from './battleRng';
+import { prendreLeGain } from './gainDesRevenus';
+import type { BuiltCascadeStep } from './stepBrand';
 import { activityById, matchOutcomes } from '../engine/activities';
-import { sourceDeGain, sourceDuHeros } from './entreprises';
-import { semaineCourante } from '../engine/gages';
+import { jouerLesSuitesDuGain } from './gainsDEntreprise';
 import { fromBrass } from '../engine/money';
-import { entreeDeFait, faitDArgent } from '../engine/faits';
+import { sourceDeGain, sourceDuHeros, type IdDeSource } from './entreprises';
+import { semaineCourante } from '../engine/gages';
 import { garanti } from '../lib/garanti';
 
 const REVENUS_DU_TRAVAIL = 'revenusDuTravail';
@@ -40,20 +40,19 @@ function noteCouverte(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, ref: RefD
   return effectifDeLaCompagnie(s, id).filter((h) => !h.dead).every((h) => couvreSaNote(s, h, fromBrass(noteDuJour(h, ref, s))));
 }
 
-/** La compagnie `id` de `s` sera-t-elle nourrie au lieu `lieu` : il la loge (`logementDuLieu`), et soit il a une Taille
- *  (`estUneAgglomeration`), où elle paie ou travaille, soit chaque membre couvre sa note (`noteCouverte`). PUR.
+/** La compagnie `id` de `s` sera-t-elle nourrie au lieu `lieu` : il la loge (`logementDuLieu`), et soit il est habité
+ *  (`estHabite`), où elle paie ou travaille, soit chaque membre couvre sa note (`noteCouverte`). PUR.
  *  LDB 08 l.107 ; MyEdO/game#6083, MyEdO/game#6112 */
 export function nourrieAuLieu(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieu: MapPlace): boolean {
   const ref = logementDuLieu(s, lieu, id);
-  return ref !== undefined && (estUneAgglomeration(lieu) || noteCouverte(s, id, ref));
+  return ref !== undefined && (estHabite(s.worldMap, lieu, s.catalogue) || noteCouverte(s, id, ref));
 }
 
-/** La compagnie `id` de `s`, posée dans une agglomération (`estUneAgglomeration`), est-elle sans le sou : un membre vivant
- *  ne couvre pas un jour de sa note au logement du lieu (`logementDuLieu`, `noteCouverte`) ? Hors d'une agglomération,
- *  jamais. PUR. LDB 08 l.107 ; MyEdO/game#6083 */
+/** La compagnie `id` de `s`, posée à un lieu habité (`estHabite`), est-elle sans le sou : un membre vivant
+ *  ne couvre pas un jour de sa note au logement du lieu (`logementDuLieu`, `noteCouverte`) ? Ailleurs, jamais. PUR. LDB 08 l.107 ; MyEdO/game#6083 */
 export function sansLeSou(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): boolean {
   const lieu = lieuDuGroupe(s, id);
-  const ref = lieu && estUneAgglomeration(lieu) ? logementDuLieu(s, lieu, id) : undefined;
+  const ref = lieu && estHabite(s.worldMap, lieu, s.catalogue) ? logementDuLieu(s, lieu, id) : undefined;
   return ref !== undefined && !noteCouverte(s, id, ref);
 }
 
@@ -86,7 +85,7 @@ export function quitterLeTravail(get: Get, set: Set, id: IdDeCompagnie): void {
 /** La première semaine due de la compagnie au travail `id` (`travail.semaine`, avant la semaine courante), hors combat et
  *  le groupe debout (`partyWiped`), est payée : `travail.semaine` passe à la suivante, puis chaque membre vivant qui y travaille (`travail.depuis`), hors un membre à gages, que ses gages paient
  *  (`Combatant.gages`, `reglerLesGages`), fait son Test de gain (`testDeGain`), par la Source de son Entreprise qui passe son Statut
- *  (`sourceDeGain`) s'il en a une, aux modificateurs de ses Tests de gain sur la cible, chacun une étape mono (`monoStep`,
+ *  (`sourceDeGain`) et dont les autres n'occupent pas toutes les pièces, s'il en a une, aux modificateurs de ses Tests de gain sur la cible, chacun une étape mono (`monoStep`,
  *  résolue à l'applier `revenusDuTravail`), toutes dans une séquence (`openSequence`) ; puis la paie se poursuit
  *  (`poursuivreLaPaie`), à la clôture de la séquence quand elle tient la main (`cloturer`). LDB 08 l.107-118 ; LDB 75 l.5 ;
  *  CRB 021 l.236, l.736 ; CRB 048 l.143-153 ; ADE3 06 l.40 ; MyEdO/game#7060 ; MyEdO/game#7129 */
@@ -96,15 +95,17 @@ function payerLaSemaineDue(get: Get, set: Set, id: IdDeCompagnie): void {
   const w = travail.semaine;
   set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, travail: { ...garanti(c.travail, id, 'travail de la compagnie'), semaine: w + 1 } })) }));
   const cat = get().catalogue;
+  const prises: IdDeSource[] = [];
   const etapes = effectifDeLaCompagnie(get(), id).flatMap((h) => {
     const depuis = travail.depuis[h.id];
     if (h.dead || h.gages || depuis === undefined || depuis > w) return [];
-    const source = sourceDeGain(get(), h);
+    const source = sourceDeGain(get(), h, prises);
     const gain = testDeGain(get(), h, source);
+    if (gain && source) prises.push(source.id);
     const step = gain && monoStep({
       id: `${idDansLaSequence(get, REVENUS_DU_TRAVAIL, 'test')}-${h.id}`, kind: REVENUS_DU_TRAVAIL, actor: h, label: composeRollLabel(h, gain.revenus.label, gain.test, cat), difficulty: gain.difficulty,
       stake: stakeRef('activite', gain.revenus.id, undefined, cat),
-      ligne: { test: gain.test, surLaCible: gain.mods },
+      ligne: { test: gain.test, surLaCible: gain.mods }, ...contexteDuJet(gain),
       meta: source ? { activite: gain.revenus.id, sourceDeRevenu: source.id } : { activite: gain.revenus.id },
     }, cat);
     return step ? [{ step, titre: gain.revenus.label }] : [];
@@ -134,7 +135,7 @@ export const GENRES_D_ETAPE = [REVENUS_DU_TRAVAIL] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Le gain des Revenus du membre à la part de la bande d'issue de l'Activité (`payoutPct`, `gainDesRevenus`), au
+    /** Le gain des Revenus du membre à la part de la bande d'issue de l'Activité (`payoutPct`, `prendreLeGain`), au
      *  Statut de la Source de son Entreprise qu'il a prise quand il passe le sien, crédité à sa bourse. LDB 08 l.110-118 ;
      *  CRB 048 l.145-153 ; ADE3 06 l.40 ; ADE3 18 l.31 */
     [REVENUS_DU_TRAVAIL]: (get, set, step, hero) => {
@@ -143,10 +144,11 @@ export const TABLES = {
       const def = garanti(activityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de Revenus');
       const bande = garanti(matchOutcomes(def, { issue: issueDeTest(step.result, { requis: 0 }, cat), roll: step.result.roll ?? null }, cat).find((b) => b.payoutPct != null), def.id, 'bande d’issue des Revenus');
       const source = sourceDuHeros(get(), hero.id, step.meta?.sourceDeRevenu === undefined ? undefined : String(step.meta.sourceDeRevenu));
-      const { brass: gain } = gainDesRevenus(get(), hero, garanti(bande.payoutPct, def.id, 'part des Revenus'), battleRng(), source?.statut, source?.id);
-      if (gain === 0) return {};
-      creditBourse(get, set, hero.id, fromBrass(gain));
-      return { applique: [entreeDeFait(hero, faitDArgent(hero, gain))] };
+      const revenus = revenusAPrendre(get(), hero, garanti(bande.payoutPct, def.id, 'part des Revenus'),
+        source ? { statut: source.statut, sourceId: source.id } : { gain: { carriere: hero.career, reussi: step.result.success } });
+      const insert: BuiltCascadeStep[] = [];
+      const pris = prendreLeGain(get, set, hero, revenus, 'bourse', (etape) => insert.push(etape));
+      return { applique: source ? [...pris, ...jouerLesSuitesDuGain(get, set, hero, source.id)] : pris, insert };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {

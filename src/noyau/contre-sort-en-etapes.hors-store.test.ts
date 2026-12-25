@@ -19,9 +19,10 @@ import { pushBand } from './rollSeam';
 import { battleRng, seedBattleRng } from './battleRng';
 import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';
 import { castTestDRModsInconditionnels, castTestDRModsSurReussite, castTestOf, castingValue, incantationArcane } from '../engine/magic';
-import { cibleDuTest, evaluateTest } from '../engine/tests';
+import { cibleDe, cibleDuTest, evaluateTest } from '../engine/tests';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { fixtureText } from '../i18n/fixtureText';
@@ -48,7 +49,7 @@ poserLesSorts(SORT);
 
 /** Les Talents et les Traits que lit le Contre-sort, déclarés par la suite : le Talent d'Arcanes dont la spécialisation est
  *  le Domaine (`combat.castingKind`, `arcaneDomainOf`), le Talent lié à Langue (Magick) (`test.matches`,
- *  `talentTestSLBonus`, LDB 10 l.19), le Trait qui porte la Caractéristique d'incantation (`capabilities.castingChar`,
+ *  `niveauxAuDR`, LDB 10 l.19), le Trait qui porte la Caractéristique d'incantation (`capabilities.castingChar`,
  *  `castingCharKey`, ADE II 2 l.771) et le Trait de lanceur (`capabilities.spellcaster`, `knowsCastingSkill`, LDB 85 l.205-207). Composé à l'ouverture du banc, après la pose des Sorts de la suite. */
 const ARCANES = 'magie-des-arcanes-de-test';
 const TALENT_LIE = 'talent-lie-a-la-langue-magick-de-test';
@@ -69,7 +70,7 @@ const catalogueDeLaSuite = () => catalogueAvec({
   ],
   'traits.json': [
     { id: INCANTATION_PAR_L_ENDURANCE, type: 'traits', label: 'Incantation par l’Endurance de test',
-      source: { book: 'archives-de-l-empire-2', page: 31 }, capabilities: { castingChar: 'endurance' } },
+      source: { book: 'archives-de-l-empire-2', page: 31 }, capabilities: { castingChar: 'endurance', castingSkill: { id: 'langue', spec: 'magick' } } },
     { id: LANCEUR_DE_SORTS, type: 'traits', label: 'Lanceur de Sorts de test', source: { book: 'livre-de-base', page: 340 },
       capabilities: { spellcaster: true } },
   ],
@@ -378,7 +379,7 @@ describe('#6586 — Contre-sort en étapes : « Annuler » est « Passer »', ()
 });
 
 describe('#6586 — Contre-sort en étapes : DR de Dissipation', () => {
-  it('la rangée porte les DR de Dissipation d’un jet réussi, qui ne jouent que sur une réussite', () => {
+  it('la rangée prend les DR de Dissipation d’un jet réussi, qui ne jouent que sur une réussite', () => {
     const talents = [{ talentId: TALENT_LIE, times: 1 }];
     incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('ilyanwe', 'heros', 60, 20, undefined, talents), lanceur('berta', 'heros', 20, 0)], 'chamane', 'berta', { roll: 50, target: 50, sl: 0 });
     contrer(['ilyanwe']);
@@ -386,7 +387,9 @@ describe('#6586 — Contre-sort en étapes : DR de Dissipation', () => {
     const bonus = castTestDRModsSurReussite(combattant('ilyanwe'), 'dissipation', { env: {} }, g().catalogue);
     expect(bonus, 'prémisse : le Talent lié donne un DR sur réussite').toBeGreaterThan(0);
     expect(castTestDRModsInconditionnels(combattant('ilyanwe'), 'dissipation', { env: {} }, g().catalogue), 'prémisse : rien sur un échec').toBe(0);
-    expect(courante().participants![0].bonusSlOnSuccess).toBe(bonus);
+    const rangee = courante().participants![0];
+    const dr = (de: number) => rollBatchParticipant(rangee, deFixe(de)).sl - evaluateTest(de, cibleDe(rangee)).sl;
+    expect([dr(1), dr(95)]).toEqual([bonus, 0]);
   });
 });
 

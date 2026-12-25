@@ -36,6 +36,7 @@ const STATE_FIELDS = {
   // combat quitté (`quitterLaScene` → `cloreLeCombatQuitte`) les ouvre avant la transition, la scène d'arrivée les joue. #5612
   pendingCorruption: { init: null, resetOn: [] },
   corruptionQueue: { init: [], resetOn: [] },
+  expositionsDesLies: { init: [], resetOn: ['combatStart'] },
   pendingAttack: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingSiegeAim: { init: null, resetOn: ['scene', 'combatStart'] },
   actorAim: { init: null, resetOn: ['combatStart'] },
@@ -84,8 +85,8 @@ const STATE_FIELDS = {
   pendingFateSave: { init: null, resetOn: [] },
   fateSaveQueue: { init: [], resetOn: [] },
   pendingVictory: { init: null, resetOn: ['combatStart'] },
-  // Vol terrestre en cours (#327 A5.1) : marqueur SURVIVANT à l'ouverture de combat (posé APRÈS
-  // lancerLeCombat), éteint explicitement au teardown (`denouerLeVol`). Transitoire — jamais persisté.
+  // Vol terrestre en cours (#327 A5.1) : marqueur posé à l'ouverture de combat (`lancerLeCombat`,
+  // `opts.convoi`), éteint explicitement au teardown (`denouerLeVol`). Transitoire — jamais persisté.
   cargoRaid: { init: false, resetOn: ['scene'] },
   pendingLoot: { init: null, resetOn: [] },
   document: { init: null, resetOn: [] },
@@ -111,6 +112,8 @@ const STATE_FIELDS = {
   sceneInstances: { init: {}, resetOn: [] },
   // Fiches des PNJ de scène (#2333) : même portée que `sceneInstances`, à la même clé de scène.
   fichesDesPnj: { init: [], resetOn: [] },
+  // Scènes nées (#7589) : même portée que `fichesDesPnj`.
+  scenesNees: { init: [], resetOn: [] },
   // Commandes d'interlude (LDB 22-23) : purgées explicitement à l'ouverture du prochain interlude
   // (`ouvrirLInterlude`), jamais par `resetFields` (elles doivent SURVIVRE au combat/aux scènes entre-temps).
   pendingOrders: { init: [], resetOn: [] },

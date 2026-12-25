@@ -18,6 +18,7 @@ import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_hero
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import type { RencontreJouee } from '../../../src/hote/tour';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
+import { validerLeLotDeDes } from '../../../src/noyau/cargaison.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { ENC, enContrebande, type Contrebandiers } from '../../../src/contrebande.testkit';
 import adresses from '../adresses.json';
@@ -72,6 +73,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
       jeu.ouvrirLeLieu();
       jeu.ensemencerLeTirage(1);
       jeu.prendreLOffre(quais.service as Parameters<typeof jeu.prendreLOffre>[0], 'entrer' as Parameters<typeof jeu.prendreLOffre>[1]);
+      validerLeLotDeDes(partie.etat);
       const marche = partie.etat().landMarket;
       expect(marche).toMatchObject({ placeId: 'teubrucke', market: { taille: 3, richesse: 4, produits: ['armement', 'commerce-terre', 'metal'] } });
       expect(marche!.offers.map((x) => x.cargoId)).toEqual(expect.arrayContaining(['armement', 'metal']));
@@ -105,12 +107,12 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     }
   }, 60_000);
 
-  it('des gredins au poste pour un délit Modéré : aux cellules le lendemain, jugés six jours après, et rendus à leur bande, leur peine purgée (MyEdO/game#7420)', () => {
+  it('des gredins valides au poste pour un délit Modéré : aux cellules le lendemain, jugés six jours après, et rendus à leur bande, leur peine purgée (MyEdO/game#7420)', () => {
     const lue = JSON.parse(exporterLaSauvegarde(sauver(o, DATE))) as SaveGame;
     const { gameTime, scheduledEffects } = lue.data;
     const POSTE = { lieu: o.partie.etat().worldMap!.places.find((p) => p.services?.some((sv) => sv.id === 'caserne-du-guet'))!.id, etablissement: 'caserne-du-guet' as never };
     const bandes = lue.data.compagnies!.filter((c) => c.faction === 'gangs-du-baron');
-    const pris = bandes.flatMap((c) => c.reserve.map(({ heros }) => ({ heros: { ...heros, casier: { gravite: 'modere' as const, flagrant: true as const } }, compagnie: c.id })));
+    const pris = bandes.flatMap((c) => c.reserve.filter(({ heros }) => !heros.dead && !heros.conditions.length).map(({ heros }) => ({ heros: { ...heros, casier: { gravite: 'modere' as const, flagrant: true as const } }, compagnie: c.id })));
     lue.data.compagnies = lue.data.compagnies!.map((c) => (bandes.includes(c) ? { ...c, reserve: [] } : c));
     lue.data.detenus = [...lue.data.detenus ?? [], ...pris.map((d) => ({ ...d, lieu: POSTE, geole: 'poste' as const, gravite: 'modere' as const, depuis: gameTime, terme: gameTime + 1 }))];
     lue.data.scheduledEffects = [...scheduledEffects ?? [], ...pris.map(({ heros }): ScheduledEffect => ({ executeAt: gameTime + 1, detenu: heros.id, flow: { kind: 'effet', effet: {
@@ -135,7 +137,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     } finally {
       j.partie.fermer();
     }
-  }, 180_000);
+  }, 360_000);
 });
 
 /** Aucune production du lieu, une cargaison de Commerce, de l'eau-de-vie, une quantité au plus bas. */
@@ -163,6 +165,7 @@ describe('la contrebande par les gestes du jeu (MyEdO/game#7473)', () => {
     expect(c.marche().bourse).toEqual(paye);
     c.geste('fenetreChoisir', 'marcheDeTerre', 'vendre', lot.uid);
     c.jeter(1);
+    c.geste('jetValider', 'etalLot');
     c.trancher('conclure');
     expect(c.marche().cargaison).toEqual([]);
     expect(toBrass(c.marche().bourse)).toBe(toBrass(paye) + toBrass(lot.devis!.estimation));

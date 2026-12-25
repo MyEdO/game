@@ -21,6 +21,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { talentMaxById } from '../engine/acquisitionTalents';
 import type { Combatant, LigneDeModificateur, Weapon } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
+import { AUCUN_VOYAGE } from './meteoDuLieu.testkit';
 
 /**
  * L'éclairage de la case (`eclairageDeLaCase`) : la primitive, sur le catalogue de fixture de l'ambiance, puis l'attaque
@@ -41,7 +42,7 @@ describe('eclairageDeLaCase — la primitive (catalogue de fixture)', () => {
   /** L'éclairage de la case à `cases` cases à l'est pour `porteur`, posé en `ICI`, sous la lumière de production de la scène. */
   const eclairage = (s: Scene, porteur: Combatant, cases: number, gameTime = MIDI) => {
     const regard = spectateurDe(s, gameTime, [porteur], ICI, CAT);
-    const vision: VisionInput = { catalogue: CAT, scene: s, battle: { combatants: [porteur] }, party: [], meneurChoisi: null, partyPos: ICI, gameTime, lightLevel: null };
+    const vision: VisionInput = { catalogue: CAT, scene: s, battle: { combatants: [porteur] }, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: ICI, gameTime, lightLevel: null };
     return eclairageDeLaCase({ x: cases, y: 1 }, sceneLightField(vision, CAT, regard.extensionTiles).light, regard, CAT);
   };
   const nu = combattantDeTest({ id: 'nu', pos: ICI });

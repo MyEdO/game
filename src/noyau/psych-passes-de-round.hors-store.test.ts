@@ -19,10 +19,10 @@ import { applyOps } from '../engine/ops';
 import { actorIn } from './monde/combatants';
 import { sourcesPsyEnVue } from './monde/porteurs';
 import { fireTriggers } from './triggeredEffects';
-import { battleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import type { EntreeDuJournal } from '../engine/journal';
+import { voileDuLieu } from './meteoDuLieu';
 
 const CAT = catalogueDuBanc();
 
@@ -244,7 +244,7 @@ describe('Étiquette de scène : le lieu porte le Groupe, source en vue partout 
     return h;
   };
 
-  it('Effrayé (Feu) : Peur neuve au début du Round 1, Test étendu à sa fin, la Peur 0 prend fin (LDB 21 l.25 ; EDOC 12 l.241)', () => {
+  it('Effrayé (Feu) : Peur neuve au début du Round 1, Test étendu à sa fin, la Peur 0 prend fin (LDB 21 l.25 ; EDOC 12 l.234)', () => {
     const h = etiquetee('feu');
     lu(h).psychTraits = effraye('feu');
     debut(1);
@@ -265,8 +265,8 @@ describe('Étiquette de scène : le lieu porte le Groupe, source en vue partout 
     jouer();
     expect(psy(h, 'haine').map((p) => [p.active, p.lastTestRound])).toEqual([[true, 1]]);
     const haine = psy(h, 'haine')[0];
-    expect(cibleEnVue(lu(h), haine, sourcesPsyEnVue(g().battle!, g().scene!, lu(h), (s) => !s.dead, objetDuNarratif(g().campaignNarratif)))).toEqual({ present: true, hostile: false });
-    fireTriggers(g, lu(h), 'onRoundEnd', { rng: battleRng(), set: banc.setState });
+    expect(cibleEnVue(lu(h), haine, sourcesPsyEnVue(g().battle!, g().scene!, voileDuLieu(g()), lu(h), (s) => !s.dead, objetDuNarratif(g().campaignNarratif)))).toEqual({ present: true, hostile: false });
+    fireTriggers(g, lu(h), 'onRoundEnd', { set: banc.setState });
     expect(psy(h, 'haine').map((p) => p.active), 'la Cible reste en vue : la Haine continue').toEqual([true]);
     fin(1);
     expect(bandes()).toEqual([]);
@@ -290,7 +290,7 @@ describe('Étiquette de scène : le lieu porte le Groupe, source en vue partout 
   it('Haine (Feu) active, née d’une autre source : aucune Peur du feu (LDB 21 l.41)', () => {
     const { H: [h], E: [e] } = setup(1, 1, ['feu']);
     lu(h).psychTraits = effraye('feu');
-    applyOps(lu(h), psychBranchOps({ kind: 'haine', cible: ciblePsy.groupe('feu'), sourceId: e, indice: 0 }, { success: false }), { auteurId: null, idNeuf: idsDeTest, rng: battleRng() });
+    applyOps(lu(h), psychBranchOps({ kind: 'haine', cible: ciblePsy.groupe('feu'), sourceId: e, indice: 0 }, { success: false }), { auteurId: null, idNeuf: idsDeTest });
     debut(1);
     expect(psy(h, 'peur')).toEqual([]);
     expect(bandes()).toEqual([]);
@@ -302,7 +302,7 @@ describe('Source déjà affrontée : seule une Peur ou une Terreur l’éteint (
     const { H: [h], E: [e] } = setup();
     lu(e).groups = ['mort-vivant'];
     lu(e).causesPeur = 2;
-    applyOps(lu(h), psychBranchOps({ kind: 'prejuge', cible: ciblePsy.groupe('mort-vivant'), sourceId: e, indice: 0 }, { success: false }), { auteurId: null, idNeuf: idsDeTest, rng: battleRng() });
+    applyOps(lu(h), psychBranchOps({ kind: 'prejuge', cible: ciblePsy.groupe('mort-vivant'), sourceId: e, indice: 0 }, { success: false }), { auteurId: null, idNeuf: idsDeTest });
     debut(1);
     expect(psy(h, 'peur')).toEqual([{ type: 'peur', sourceId: e, indice: 2, calmeDR: 0 }]);
   });
@@ -310,7 +310,7 @@ describe('Source déjà affrontée : seule une Peur ou une Terreur l’éteint (
   it('étiquette à deux Groupes : une Haine (Richesse) née de la scène n’empêche pas la Peur d’Effrayé (Feu)', () => {
     const { H: [h] } = setup(1, 1, ['feu', 'richesse']);
     lu(h).psychTraits = effraye('feu');
-    applyOps(lu(h), psychBranchOps({ kind: 'haine', cible: ciblePsy.groupe('richesse'), sourceId: 'scene', indice: 0 }, { success: true }), { auteurId: null, idNeuf: idsDeTest, rng: battleRng() });
+    applyOps(lu(h), psychBranchOps({ kind: 'haine', cible: ciblePsy.groupe('richesse'), sourceId: 'scene', indice: 0 }, { success: true }), { auteurId: null, idNeuf: idsDeTest });
     debut(1);
     expect(psy(h, 'peur')).toEqual([{ type: 'peur', sourceId: 'scene', indice: 0, calmeDR: 0 }]);
   });
@@ -356,7 +356,7 @@ describe('Objet porté en combat : présence et re-test de la Haine (#3045)', ()
     expect(groupesDe(porteur)).not.toContain(groupe);
     expect(ciblesDePulsion(lu(h), g().battle!.combatants)).toEqual([]);
 
-    fireTriggers(g, lu(h), 'onRoundEnd', { rng: battleRng(), set: banc.setState });
+    fireTriggers(g, lu(h), 'onRoundEnd', { set: banc.setState });
     expect(psy(h, 'haine').map((p) => p.active)).toEqual([true]);
     fin(3);
     expect(bandes().map((s) => s.psychologieDeCombat?.kind)).toEqual(['haine']);
@@ -365,7 +365,7 @@ describe('Objet porté en combat : présence et re-test de la Haine (#3045)', ()
     const actuel = lu(e);
     actuel.activeLoadoutId = range;
     recomputeLoadout(actuel);
-    fireTriggers(g, lu(h), 'onRoundEnd', { rng: battleRng(), set: banc.setState });
+    fireTriggers(g, lu(h), 'onRoundEnd', { set: banc.setState });
     expect(psy(h, 'haine').map((p) => p.active)).toEqual([false]);
     fin(4);
     expect(bandes()).toEqual([]);

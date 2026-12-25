@@ -4,8 +4,7 @@ import { entreeDeCompte } from '../engine/journal';
 import { entreeDeFait, faitDObjet } from '../engine/faits';
 import { objetTenu } from '../engine/items';
 import { runFlow, cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE } from './combatEffects';
-import { jouerLIssueDuTest } from './triggeredEffects';
-import { battleRng } from './battleRng';
+import { jouerLIssueChoisie, jouerLIssueDuTest } from './triggeredEffects';
 import { touchActors } from './combatOrParty';
 import { evDuGeste, journaliser, prolonger } from './combatLog';
 import { nomDe } from '../engine/nom';
@@ -15,7 +14,7 @@ import { progresDuRound, rangeesDuRound, roundsOuverts } from './progresEtendu';
 import { issueDeTest } from '../engine/issueDeTest';
 import { issueAgregee } from '../engine/tests';
 import { t } from '../i18n';
-import { poserLaVoie, poserLesParticipants, sortirDeLHote } from './cascade';
+import { issueDecideeDe, poserLaVoie, poserLesParticipants, sortirDeLHote } from './cascade';
 import { tablesPosees, type FragmentDeTables } from './tablesPosees';
 import type { CloturesDuJet } from './rollFlowSpecs';
 import { armeDEnfoncement, bilanDuRound } from './enfoncerUnePorte';
@@ -23,7 +22,6 @@ import { refuserGeste } from './refusVisible';
 import { hasQuality, isUnbreakable } from '../engine/qualities/dispatch';
 import { bus, EVT } from './bus';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
-import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { placeCombatant } from './monde/spawn';
 import { flowFromEffects } from './monde/flow';
 import { poserLeGroupe } from './marcheDuGroupe';
@@ -34,6 +32,7 @@ import { reprendreTestSubi } from './combat/triggeredTest';
 import { avecLesParticipants, EMPTY_FLOW } from '../engine/flowCore';
 import { contexteDuJet, type JetDeTest } from '../engine/tests';
 import { garanti } from '../lib/garanti';
+import { diviseurDeReparation } from '../engine/repair';
 import { designeGaranti } from './ligneDeJet';
 import type { Cloture, PendingExtendedTest } from './pendings';
 import type { Get, Set } from './flowTypes';
@@ -101,7 +100,8 @@ const entreeDuTestEtendu = (p: PendingExtendedTest, total: number) =>
   ({ sorte: 'etendu', test: 'scene', objet: dataLabel(p.label), cumul: total, cible: p.drCible }) as const;
 
 /** Clôt le Test étendu `p` à son cumul `total` : son journal, le drapeau de sa réussite, son issue de domaine, puis le
- *  temps de ses `rounds` Rounds joués (`minutesParRound`). LDB 12 l.170-185 */
+ *  temps de ses `rounds` Rounds joués (`minutesParRound`), celui d'une réparation à l'allure du meneur
+ *  (`diviseurDeReparation`). LDB 12 l.170-185 ; CRB 021 l.688 */
 function fermerLeTestEtendu(get: Get, set: Set, p: PendingExtendedTest, { total, done, rounds, echoue }: { total: number; done: boolean; rounds: number; echoue: boolean }): void {
   sortirDeLHote(get, set, { pendingExtendedTest: null }, () => {
     const avant = comptePorteursDeSuite(get());
@@ -113,14 +113,14 @@ function fermerLeTestEtendu(get: Get, set: Set, p: PendingExtendedTest, { total,
       const out = applier?.(get, set, p, total, done);
       for (const l of out?.applique ? recapDe(out.applique) : []) get().ecrireAuJournal(l.entree);
     }
-    if (p.minutesParRound) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: rounds * p.minutesParRound }]);
+    if (p.minutesParRound) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: rounds * p.minutesParRound / (p.contexte === 'reparation' ? diviseurDeReparation(garanti(porteurParId(get(), p.actorId), p.actorId, 'meneur du Test étendu'), p.skill, get().catalogue) : 1) }]);
   });
 }
 
 /** L'arrêt du Test étendu `p` (verbe `annuler`) : d'un Test dont chaque Round prend du temps (`minutesParRound`), dès un
  *  Round jeté, son issue et son temps, le Round jeté compris ; sinon il se ferme sans issue. ADE3 24 l.17-24 */
 export function arreterLeTestEtendu(get: Get, set: Set, p: PendingExtendedTest): void {
-  const issue = progresDuRound(p, get().catalogue);
+  const issue = progresDuRound(p, (id) => porteurParId(get(), id), get().catalogue);
   const rounds = roundsOuverts(p) - (issue ? 0 : 1);
   if (!p.minutesParRound || !rounds) return sortirDeLHote(get, set, { pendingExtendedTest: null }, () => {});
   fermerLeTestEtendu(get, set, p, { total: issue?.total ?? p.total, done: issue?.done ?? false, rounds, echoue: false });
@@ -135,8 +135,13 @@ export const TABLES = {
     /** L'issue d'un Test — verbe de CLÔTURE (#1508) : elle APPLIQUE des ops (Crampes abdominales → Sonné/À Terre par
      *  paliers de DR, MSRC 16 l.152), donc elle attend le dé comme le reste. */
     issueDuTest: (get, set, { actorId, verbe: _verbe, ...issue }) => {
-      const fired = jouerLIssueDuTest(get, actorId, { ...issue, rng: battleRng(), set });
+      const fired = jouerLIssueDuTest(get, actorId, { ...issue, set });
       journaliser(get, set, fired, 'etat', { actorId, extra: drainPendingLog(get, set) });
+      set(touchActors(get(), [actorId]));
+    },
+    issueChoisie: (get, set, c) => {
+      const fired = jouerLIssueChoisie(get, set, c.actorId, c.de);
+      journaliser(get, set, fired, 'etat', { actorId: c.actorId, extra: drainPendingLog(get, set) });
       set(touchActors(get()));
     },
   },
@@ -148,7 +153,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
     testEtendu: () => {
       const p = get().pendingExtendedTest;
       if (!p) return;
-      const issue = progresDuRound(p, get().catalogue);
+      const issue = progresDuRound(p, (id) => porteurParId(get(), id), get().catalogue);
       if (!issue) return; // le Round courant doit avoir été lancé, chacune de ses rangées
       const { total, done } = issue;
       // MDG 15 l.274-286 ; CRB 076 l.113
@@ -186,13 +191,6 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
       // Le Test EST une étape-hôte de sa séquence (rendue par CascadeModal) : la sortie d'hôte libère son slot et joue la
       // branche comme sa conséquence (ce qu'elle ouvre — combat, autre Test… — la suit), puis reprend la pile après la suite.
       sortirDeLHote(get, set, { pendingTest: null }, () => {
-        // Le DR d'un Chef de guerre en vue, pris par le Test réussi, ne se reprend pas ce Round. LDB 10 l.1085
-        const enCombat = get().battle;
-        const jeteur = enCombat && pt.success ? inBattleId(enCombat, pt.actorId) : undefined;
-        if (enCombat && jeteur && drDuChefDeGuerreEnVue(enCombat, get().scene, jeteur, pt.sujet ?? {}, get().catalogue)) {
-          jeteur.chefDeGuerreRound = enCombat.round;
-          set(touchActors(get()));
-        }
         const actor = get().party.find((c) => c.id === pt.actorId);
         const tool = pt.itemUid ? actor?.items?.find((i) => i.uid === pt.itemUid) : undefined;
         // LDB 60 l.50
@@ -241,7 +239,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         //    abdominales → Sonné/À Terre/Inconscient par paliers de DR. Elle suit l'issue même, avant ce qui suit le
         //    Test ; celle d'un sous-Test d'issue (`issueTue`) ne joue que sa Colère. MSRC 16 l.152 ; LDB 17 l.81
         const jet: JetDeTest = { porteur: pt.actorId, teste: designeGaranti(pt.sujet, pt.label), ...contexteDuJet(pt) };
-        const clotures: Cloture[] = [{ verbe: 'issueDuTest', actorId: pt.actorId, reussi: pt.success, sl: pt.sl, de: lance, jet, peche, ...(pt.issueTue ? { tue: true } : {}) }];
+        const clotures: Cloture[] = [{ verbe: 'issueDuTest', actorId: pt.actorId, reussi: pt.success, sl: pt.sl, de: lance, jet, peche, ...(pt.issueTue ? { tue: true } : {}) }, ...issueDecideeDe(pt.actorId, pt)];
         cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : signal, clotures);
       });
     },

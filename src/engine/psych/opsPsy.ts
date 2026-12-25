@@ -77,7 +77,8 @@ export function traitsPsyAuChoix(op: OpDe<'grantPsychTrait'>, portes: readonly P
 /** VDM 10 l.327 */
 export function libelleDuTraitOctroye(op: OpDe<'grantPsychTrait'>, cat: Catalogue = catalogueDuProcessus()): PlayerText {
   const { type, cible } = traitOctroye(op);
-  return op.envers
-    ? t('step.sujetPrecision', { sujet: libelleDePsy(type, undefined, undefined, cat), precision: t(op.envers === 'porteur' ? 'cible.porteur' : 'cible.personneChoisie') })
+  const vise = op.groupeAdverse ? 'groupeAdverse' : op.envers;
+  return vise
+    ? t('step.sujetPrecision', { sujet: libelleDePsy(type, undefined, undefined, cat), precision: t(`cible.${vise}`) })
     : libelleDePsy(type, cible, undefined, cat);
 }

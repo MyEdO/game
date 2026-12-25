@@ -9,18 +9,20 @@ import { ouvrirLeMedecin } from './medicFlow';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { applyEffects } from './combatEffects';
 import { finalizeBattle } from './combatFlow';
-import { draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit';
+import { MINUTES_PER_DAY } from '../engine/clock';
 import { testScene } from '../scenes/test-fixture';
 import { jouerUnReglage } from '../hote/reglages';
 import { bourseOf } from '../engine/bourse';
 import type { Combatant } from '../engine/types';
-import { availableHealModes } from '../engine/healing';
-import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles, type Convalescence } from '../engine/trauma';
+import { availableHealModes, type HealMode } from '../engine/healing';
+import { dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
+import { traumaAuxDes, type Convalescence } from '../engine/trauma.testkit';
 import type { HitLocation } from '../engine/types';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAvecConvalescence(dechirureFractureFicheId(k, s, loc), convalescence, loc);
+const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAuxDes(dechirureFractureFicheId(k, s, loc), convalescence, loc);
 import { resetRule } from '../engine/policy';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -377,6 +379,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     for (let i = 0; i < 12 && banc.getState().medic?.surgery; i++) {
       banc.getState().jetLancer('chirurgie');     // jet de Médecine du chirurgien (influençable)
       banc.getState().jetValider('chirurgie');      // applique + cumule ; réouvre ou termine
+      tomberLesDes(banc.getState);
     }
     const p = banc.getState().party.find((c) => c.id === 'p')!;
     expect(p.traumas!.length).toBe(0); // blessure chirurgicale réparée par le Test étendu
@@ -454,6 +457,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     for (let i = 0; i < 12 && banc.getState().medic?.surgery; i++) {
       banc.getState().jetLancer('chirurgie');
       banc.getState().jetValider('chirurgie'); // à la cible : ouvre la cascade d'infection (aucun jet inline)
+      tomberLesDes(banc.getState);
     }
     const pc = banc.getState().pendingCascade;
     expect(pc).not.toBeNull(); // le Test d'infection est une modale différée, pas un jet subi
@@ -550,24 +554,15 @@ describe('Guérison — infirmerie (hors combat)', () => {
     }
     const p = banc.getState().party.find((c) => c.id === 'p')!;
     expect(p.traumas!.some((t) => t.drCible != null)).toBe(false); // membre désactivé retiré (usage récupéré)
+    expect(p.activeEffects ?? [], 'la peine attend le d10 de sa durée').toEqual([]);
+    expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(4))).toBe('valeurLieeDe');
     expect(p.wounds.current).toBe(40); // récupération = Guérison pure : AUCUN dégât (≠ Chirurgie)
     expect(p.conditions.some((c) => c.id === 'hemorragique')).toBe(false);
     expect(p.activeEffects).toContainEqual(expect.objectContaining({
       characteristic: 'capacite-de-combat', bonus: -10, source: { kind: 'regle', id: 'blessures-critiques' },
+      duration: { scale: 'clock', until: banc.getState().gameTime + 4 * MINUTES_PER_DAY },
     }));
     expect(banc.getState().medic).not.toBeNull();
-  });
-
-  it('Récupération BLOQUÉE tant que l’Aide Médicale n’a pas été reçue (LDB 18 l.120/179 : « Après application de cette Aide… »)', () => {
-    const doc = hero({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] });
-    const patient = hero({
-      id: 'p', label: 'Patient', skills: [], wounds: blessuresDeBase(40),
-      traumas: [{ uid: 't2', label: 'Épaule luxée (bras perdu)', location: 'brasD', drCible: 6, awaitingMedicalAid: true, ops: [{ op: 'maxWeaponHands', hands: 1 }], recoveryPenalty: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: -10 }] }],
-    });
-    banc.setState({ mode: 'exploration', battle: null, party: [doc, patient], pendingHeal: null, pendingSurgery: null, medic: null });
-    banc.getState().ouvrirLeMedecin('p');
-    expect(banc.getState().medic, 'aucun acte ne s’offre : l’infirmerie ne s’ouvre pas').toBeNull();
-    expect(banc.getState().refus?.raison, 'le refus dit l’Aide Médicale requise').toEqual({ motif: 'aideMedicaleRequise' });
   });
 
   it('acte ammo hors combat : proposé seulement si munition logée, retire au succès (LDB 62 l.250, #494)', () => {
@@ -624,5 +619,118 @@ describe('Guérison — infirmerie (hors combat)', () => {
     expect(banc.getState().pendingHeal!.healerName).toBe('Médecin');
     expect(bourseOf(banc.getState().party.find((h) => h.id === 'al')!).silver ?? 0).toBe(0);
     expect(bourseOf(banc.getState().party.find((h) => h.id === 'bob')!).silver).toBe(5);
+  });
+});
+
+/** Une Épaule luxée qui attend l'Aide Médicale (LDB 18 l.120), le porteur à toutes ses Blessures. */
+const LUXATION = { uid: 'luxation', label: 'Épaule luxée', location: 'brasD', drCible: 6, awaitingMedicalAid: true, ops: [{ op: 'maxWeaponHands', hands: 1 }] } as const;
+const luxe = (p: Partial<Combatant> = {}) => hero({ id: 'p', label: 'Patient', skills: [], wounds: blessuresDeBase(40), traumas: [structuredClone(LUXATION) as never], ...p });
+const lePatient = () => (banc.getState().battle?.combatants ?? banc.getState().party).find((c) => c.id === 'p')!;
+function aLInfirmerie(...party: Combatant[]) {
+  banc.setState({ mode: 'exploration', battle: null, party, pendingHeal: null, pendingSurgery: null, medic: null });
+  banc.getState().ouvrirLeMedecin('p');
+}
+/** Lance l'acte de l'infirmerie, son issue imposée, et l'applique. */
+function jouerLActe(reussi: boolean, dr: number) {
+  banc.getState().jetLancer('soins');
+  banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, roll: reussi ? 21 : 98, success: verdictFixe(reussi), sl: drFixe(dr) } });
+  banc.getState().jetValider('soins');
+}
+
+describe('Aide Médicale par la Compétence Guérison (LDB 18 l.306-311 ; #4841)', () => {
+  it('Épaule luxée, 40/40, sans Bandage : l’acte s’offre au groupe ; réussi, il ouvre la rééducation sans rendre de Blessure ni user le soin de la rencontre', () => {
+    aLInfirmerie(hero({ id: 'doc' }), luxe());
+    expect(banc.getState().pendingHeal).toMatchObject({ mode: 'aideMedicale', test: 'guerison', difficulty: 'intermediaire', fourniture: null });
+    jouerLActe(true, 3);
+    expect(lePatient()).toMatchObject({ wounds: { current: 40 }, traumas: [{ awaitingMedicalAid: false }] });
+    expect(lePatient().soinRencontreUtilise).toBeFalsy();
+    expect(banc.getState().pendingHeal?.mode).toBe('reeducation');
+  });
+
+  it('un groupe sans Guérison ni Bandage ne donne aucune Aide Médicale', () => {
+    aLInfirmerie(luxe());
+    expect(banc.getState().medic).toBeNull();
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'aideMedicaleRequise' });
+  });
+
+  it('un patient que rien n’attend : l’acte ne s’offre pas', () => {
+    aLInfirmerie(hero({ id: 'doc' }), luxe({ traumas: [], wounds: blessuresDeBase(40, 30) }));
+    banc.getState().jetRegler('soins', 'mode', 'aideMedicale');
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'rienATraiter', acte: 'aideMedicale' });
+    expect(banc.getState().pendingHeal?.mode).toBe('blessures');
+  });
+
+  it('l’État que l’Aide Médicale seule retire part avec elle (LDB 18 l.120)', () => {
+    aLInfirmerie(hero({ id: 'doc' }), luxe({ traumas: [], conditions: [{ id: 'sonne', value: 1, unlockBy: 'medicalAid' }] }));
+    expect(banc.getState().pendingHeal?.mode).toBe('aideMedicale');
+    jouerLActe(true, 0);
+    expect(lePatient().conditions.some((c) => c.id === 'sonne')).toBe(false);
+  });
+
+  it('en combat, l’acte est immédiat et dépense l’Action', () => {
+    setBattle([hero({ id: 'doc' }), luxe({ pos: { x: 2, y: 1 } })], 'doc');
+    banc.getState().ouvrirLaGuerison('p');
+    expect(banc.getState().pendingHeal?.mode).toBe('aideMedicale');
+    jouerLActe(true, 0);
+    expect(lePatient().traumas![0].awaitingMedicalAid).toBe(false);
+    expect(banc.getState().battle!.acted).toBe(true);
+  });
+
+  it('PNJ payant : l’acte vendu est débité au lancer, et l’Aide Médicale reçue (LDB 75 l.19)', () => {
+    banc.setState({ mode: 'exploration', battle: null, party: [luxe()], pendingHeal: null, medic: null });
+    creditBourse(banc.getState, banc.setState, 'p', { gold: 0, silver: 10, brass: 0 });
+    ouvrirLeMedecin(banc.getState, banc.setState, 'p', { id: 'med', label: nomDe({ id: 'med', label: 'Médecin' }), skill: { id: 'guerison', value: 55 }, intBonus: 4, acts: [{ act: 'aideMedicale', montant: { gold: 0, silver: 5, brass: 0 } }] });
+    expect(banc.getState().pendingHeal).toMatchObject({ mode: 'aideMedicale', healerName: 'Médecin' });
+    jouerLActe(true, 0);
+    expect(bourseOf(lePatient()).silver).toBe(5);
+    expect(lePatient().traumas![0].awaitingMedicalAid).toBe(false);
+  });
+});
+
+describe('Échec d’un Test de Guérison, quel que soit l’acte (LDB 09 l.263)', () => {
+  const dechirure = () => avecSequelles([], [tk('dechirure', 'mineur', 'jambeD')]);
+  const ACTES: [HealMode, () => Partial<Combatant>][] = [
+    ['blessures', () => ({ traumas: [], wounds: blessuresDeBase(40, 30) })],
+    ['aideMedicale', () => ({})],
+    ['hemorragique', () => ({ traumas: [], conditions: [{ id: 'hemorragique', value: 1 }] })],
+    ['empoisonne', () => ({ traumas: [], conditions: [{ id: 'empoisonne', value: 1 }] })],
+    ['munition-logee', () => ({ traumas: [], conditions: [{ id: 'munition-logee', value: 1 }] })],
+    ['traumatisme', () => ({ traumas: dechirure() })],
+  ];
+  const infecte = () => !!lePatient().diseases?.some((d) => d.id === 'infection-mineure');
+  const rate = (acte: HealMode, mal: Partial<Combatant>, dr: number) => {
+    aLInfirmerie(hero({ id: 'doc', items: [itemFromTrappingById('cataplasme-de-guerison', idsDeTest)!] }), luxe(mal));
+    banc.getState().jetRegler('soins', 'mode', acte);
+    expect(banc.getState().pendingHeal?.mode).toBe(acte);
+    const avant = lePatient().wounds.current;
+    jouerLActe(false, dr);
+    return avant - lePatient().wounds.current;
+  };
+
+  it('une passe de rééducation : BI 4 et DR −6 coûtent 2 Blessures et l’Infection mineure ; DR −4, rien', () => {
+    const passe = (dr: number) => {
+      aLInfirmerie(hero({ id: 'doc' }), luxe({ traumas: [{ ...structuredClone(LUXATION), awaitingMedicalAid: false } as never] }));
+      banc.getState().jetLancer('soins');
+      banc.getState().jetLancer('chirurgie');
+      banc.setState({ pendingSurgery: { ...banc.getState().pendingSurgery!, roll: 98, success: verdictFixe(false), sl: drFixe(dr) } });
+      banc.getState().jetValider('chirurgie');
+      return [40 - lePatient().wounds.current, infecte()];
+    };
+    expect([passe(-4), passe(-6)]).toEqual([[0, false], [2, true]]);
+  });
+
+  it.each(ACTES)('%s : BI 4 et DR −6 coûtent 2 Blessures et l’Infection mineure ; DR −4, rien', (acte, mal) => {
+    expect([rate(acte, mal(), -4), infecte()]).toEqual([0, false]);
+    expect([rate(acte, mal(), -6), infecte()]).toEqual([2, true]);
+  });
+
+  it('l’Aide Médicale ratée reste attendue', () => {
+    rate('aideMedicale', {}, -6);
+    expect(lePatient().traumas![0].awaitingMedicalAid).toBe(true);
+  });
+
+  it('au cœur 5e, un échec sans double ne coûte rien, à aucun acte (CRB 038 l.19)', () => {
+    banc.recomposer(catalogueDuJeu5e());
+    for (const [acte, mal] of ACTES.slice(0, 4)) expect([acte, rate(acte, mal(), -6), infecte()]).toEqual([acte, 0, false]);
   });
 });

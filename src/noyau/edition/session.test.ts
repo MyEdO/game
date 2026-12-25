@@ -114,6 +114,7 @@ import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuBanc } from '../banc.testkit';
 import { prixSchema } from '../../data/schemas/grammaire/mecanique';
 import { etablissementDeTest, lieuDeTest } from '../../engine/lieuDeTest.testkit';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const CAT = catalogueDuBanc();
 
@@ -566,7 +567,7 @@ describe('session d’édition', () => {
     const choisis = jouer(pose, valeur(['combat'], {}), valeur(['combat', 'spells'], ['bondissant-comme-un-cerf']));
     const ent = entiteDeLaSelection(sceneEditee(choisis), choisis.sel)!;
     const offerts = (rang: number) => choixDuChamp('entite', ent, ['combat', 'spells', rang], cadre())!.map((o) => o.valeur);
-    const fiche = ficheDEntite(ent, presetDuNarratif(NARRATIF_VIDE));
+    const fiche = ficheDEntite(ent, presetDuNarratif(NARRATIF_VIDE), sourceDeLaGraine);
     const listes = listesDeSorts(fiche);
     expect(offerts(1), 'au rang neuf : les sorts de ses listes, hors du choisi').toEqual(spells.filter((sp) => sp.id !== 'bondissant-comme-un-cerf' && listes.some((l) => l.admet(sp))).map((sp) => sp.id));
     expect(offerts(0), 'au rang du choisi : le choisi reste offert').toContain('bondissant-comme-un-cerf');
@@ -591,7 +592,7 @@ describe('session d’édition', () => {
     expect(copies.map((c) => [c.pos.x, c.pos.y]), 'l’anneau autour de l’original, hors du mur, du décor et de l’autre personnage').toEqual([[2, 2], [4, 2], [2, 4], [3, 4], [4, 4]]);
     expect(new Set([...scene.entities.map((e) => e.id)]).size).toBe(scene.entities.length);
     expect(copies.every((c) => c.creature?.id === 'humain' && c.inventaire?.['arme-simple'] && c.combat?.randomChars)).toBe(true);
-    const profils = [original, ...copies].map((c) => JSON.stringify(ficheDEntite(c, () => undefined).characteristics));
+    const profils = [original, ...copies].map((c) => JSON.stringify(ficheDEntite(c, () => undefined, sourceDeLaGraine).characteristics));
     expect(new Set(profils).size, 'chaque copie tire son profil sur son id').toBe(6);
     expect(scene.encounters[0].members?.filter((m) => copies.some((c) => c.id === m.entityId.id)).map((m) => m.side)).toEqual(Array(5).fill('allie'));
     expect(troupe.sel, 'l’original reste sélectionné').toEqual(allie.sel);
@@ -781,13 +782,16 @@ describe('le porteur singulier `scene` du geste `valeur` (#3606)', () => {
     expect('emprises' in sceneEditee(jouer(retire, { geste: 'supprimer', element: 'emprise-2' })), 'la dernière retirée, la scène n’en porte plus la clé').toBe(false);
   });
 
+  /** L'inspecteur de la session, où se lisent ses gestes. */
+  const zones = (s: SessionDEdition) => ({ 'editeur.inspecteur': inspecteurDeLaSession(s) });
+  /** Le bouton `id` de l'inspecteur, ou le rang `rang` d'un choix, pressé. */
+  const ajouter = (s: SessionDEdition, id: string, rang = 0) => {
+    const offre = zones(s)['editeur.inspecteur'].find((e) => e.id === id);
+    const jeu = offre?.type === 'choix' ? offre.valeurs[rang].jeu : offre?.type === 'bouton' ? offre.jeu : undefined;
+    return jeu && 'edition' in jeu ? editer(s, jeu.edition) : editer(s, gesteDuFormulaire(zones(s), jeu)!);
+  };
+
   it('un bâtiment naît de la première emprise libre, reçoit ses pièces et ses passages, et suit son emprise renommée puis retirée', () => {
-    const zones = (s: SessionDEdition) => ({ 'editeur.inspecteur': inspecteurDeLaSession(s) });
-    const ajouter = (s: SessionDEdition, id: string, rang = 0) => {
-      const offre = zones(s)['editeur.inspecteur'].find((e) => e.id === id);
-      const jeu = offre?.type === 'choix' ? offre.valeurs[rang].jeu : offre?.type === 'bouton' ? offre.jeu : undefined;
-      return jeu && 'edition' in jeu ? editer(s, jeu.edition) : editer(s, gesteDuFormulaire(zones(s), jeu)!);
-    };
     const contour = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
     const s = ouverteSur({ ...emptyScene('session', 4, 4), emprises: ['a', 'b'].map((id) => ({ id, style: { id: 'maison' }, graine: 1, contour })) } as unknown as Scene);
     const batie = ['locaux', 'pieces', 'pieces', 'passages', 'limites'].reduce((x, liste) => ajouter(x, `valeur/batiments/0/${liste}/ajouter`), ajouter(s, 'valeur/batiments/ajouter'));
@@ -802,7 +806,7 @@ describe('le porteur singulier `scene` du geste `valeur` (#3606)', () => {
     expect('batiments' in sceneEditee(jouer(renommee, { geste: 'supprimer', element: 'halle' })), 'sans emprise, plus de bâtiment').toBe(false);
   });
 
-  it('un quai et un ponton se renomment à leur formulaire, chacun dans sa liste, sauf vers un identifiant vide ou pris par l’un ou l’autre ; une emprise homonyme garde le sien', () => {
+  it('un quai et un ponton se renomment à leur formulaire, chacun dans sa liste, la traversée qui y mène avec lui, sauf vers un identifiant vide ou pris par l’un ou l’autre ; une emprise homonyme garde le sien', () => {
     const zones = (s: SessionDEdition) => ({ 'editeur.inspecteur': inspecteurDeLaSession(s) });
     const identifier = (s: SessionDEdition, ...args: string[]) => editer(s, gesteDuFormulaire(zones(s), { type: 'identifier', args })!);
     const ids = (s: SessionDEdition) => (['quais', 'pontons', 'emprises'] as const).map((liste) => sceneEditee(s)[liste]?.map((e) => e.id));
@@ -810,15 +814,33 @@ describe('le porteur singulier `scene` du geste `valeur` (#3606)', () => {
     const s = ouverteSur({
       ...emptyScene('session', 4, 4),
       quais: [{ id: 'teubrucke', bord: [{ x: 0, z: 0 }, { x: 4, z: 0 }], arriere: [{ x: 0, z: 2 }, { x: 4, z: 2 }] }],
-      pontons: [{ id: 'bac', passerelle: [{ x: 0, z: 0 }, { x: 4, z: 0 }], largeurM: 2.4 }],
+      pontons: [
+        { id: 'bac', passerelle: [{ x: 0, z: 0 }, { x: 4, z: 0 }], largeurM: 2.4 },
+        { id: 'rive', passerelle: [{ x: 0, z: 9 }, { x: 4, z: 9 }], largeurM: 2.4, traversee: { vers: 'bac', vehicule: { id: 'barque-fluviale' } } },
+      ],
       emprises: [{ id: 'teubrucke', style: { id: 'maison' }, graine: 1, contour }],
     } as unknown as Scene);
     const quai = identifier(s, 'quais', 'teubrucke', ' halage ');
-    expect(ids(quai)).toEqual([['halage'], ['bac'], ['teubrucke']]);
+    expect(ids(quai)).toEqual([['halage'], ['bac', 'rive'], ['teubrucke']]);
     const ponton = identifier(quai, 'pontons', 'bac', 'passeur');
-    expect(ids(ponton)).toEqual([['halage'], ['passeur'], ['teubrucke']]);
+    expect(ids(ponton)).toEqual([['halage'], ['passeur', 'rive'], ['teubrucke']]);
+    expect(sceneEditee(ponton).pontons?.[1].traversee?.vers, 'la traversée suit le nom du ponton où elle mène').toBe('passeur');
     expect([identifier(ponton, 'quais', 'halage', 'passeur'), identifier(ponton, 'pontons', 'passeur', 'halage'), identifier(ponton, 'quais', 'halage', ' ')]).toEqual([ponton, ponton, ponton]);
-    expect(ids(identifier(ponton, 'teubrucke', 'halage'))).toEqual([['halage'], ['passeur'], ['halage']]);
+    expect(ids(identifier(ponton, 'teubrucke', 'halage'))).toEqual([['halage'], ['passeur', 'rive'], ['halage']]);
+  });
+
+  it.each([
+    ['courbesDeNiveau', { altitudeM: 3 }, 'courbe-2', { altitudeM: 0 }],
+    ['terrasses', { altitudeM: 3 }, 'terrasse-2', { altitudeM: 0 }],
+    ['montees', { marches: true }, 'montee-2', {}],
+    ['sols', { terrain: { id: 'dalle' }, usure: 0 }, 'sol-2', { usure: 0.5 }],
+  ] as const)('un tracé du terrain s’ajoute au formulaire de la scène à sa valeur neuve, et se renomme sauf vers l’identifiant d’un autre : %s', (liste, premier, id, neuf) => {
+    const identifier = (s: SessionDEdition, de: string, vers: string) => editer(s, gesteDuFormulaire(zones(s), { type: 'identifier', args: [liste, de, vers] })!);
+    const contour = [{ x: 2, y: 2 }, { x: 3, y: 2 }, { x: 3, y: 3 }, { x: 2, y: 3 }];
+    const s = ajouter(ouverteSur({ ...emptyScene('session', 4, 4), [liste]: [{ id: 'premier', ...premier, contour }] }), `valeur/${liste}/ajouter`);
+    expect(sceneEditee(s)[liste]).toMatchObject([{ id: 'premier', ...premier }, { id, ...neuf }]);
+    expect(sceneEditee(identifier(s, id, 'autre'))[liste]?.map((x) => x.id)).toEqual(['premier', 'autre']);
+    expect(identifier(s, id, 'premier')).toEqual(s);
   });
 });
 
@@ -838,7 +860,7 @@ describe('le retrait d’un champ que son objet exige (#3606)', () => {
     const pose = [{ geste: 'outil', outil: { mode: 'entite', kind: 'personnage', ref: 'l-ombre-du-fleuve' } }, { geste: 'appui', point: point(1, 1) }, { geste: 'relache', point: point(1, 1) }] satisfies GesteDEdition[];
     const posee = pose.reduce<SessionDEdition>(editer, ouverteSur(emptyScene('retrait', 6, 6)));
     const id = posee.sel?.type === 'entity' ? posee.sel.id : '';
-    const s = editer(posee, { geste: 'valeur', porteur: { sorte: 'entite', id }, chemin: ['statblock'], valeur: statblockDeLaCreature(findCreatureById('l-ombre-du-fleuve')!, id) });
+    const s = editer(posee, { geste: 'valeur', porteur: { sorte: 'entite', id }, chemin: ['statblock'], valeur: statblockDeLaCreature(findCreatureById('l-ombre-du-fleuve')!, id, sourceDeLaGraine) });
     expect(sceneEditee(s).entities.find((e) => e.id === id)?.statblock, 'le profil copié').toBeDefined();
     const g = retrait('entite', id, ['statblock', 'label']);
     expect(refusDeLaValeur(s, g)).toBe('requis');
@@ -1018,9 +1040,9 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
     const id = idDe(ombre);
     const ent = entiteDeLaSelection(sceneEditee(ombre), ombre.sel)!;
     const creature = findCreatureById('l-ombre-du-fleuve')!;
-    expect(choixDuChamp('entite', ent, ['statblock'], cadre())!.map((c) => c.valeur)).toEqual([emptyStatblock(creature.label), statblockDeLaCreature(creature, id)]);
-    const copie = jouer(ombre, valeur(id, ['statblock'], statblockDeLaCreature(creature, id)), valeur(id, ['statblock', 'char', 'force'], 42), valeur(id, ['statblock', 'talents'], [{ id: 'affable' }]));
-    expect(entiteDeLaSelection(sceneEditee(copie), copie.sel)?.statblock).toEqual({ ...statblockDeLaCreature(creature, id), char: { ...statblockDeLaCreature(creature, id).char, force: 42 }, talents: [{ id: 'affable' }] });
+    expect(choixDuChamp('entite', ent, ['statblock'], cadre())!.map((c) => c.valeur)).toEqual([emptyStatblock(creature.label), statblockDeLaCreature(creature, id, sourceDeLaGraine)]);
+    const copie = jouer(ombre, valeur(id, ['statblock'], statblockDeLaCreature(creature, id, sourceDeLaGraine)), valeur(id, ['statblock', 'char', 'force'], 42), valeur(id, ['statblock', 'talents'], [{ id: 'affable' }]));
+    expect(entiteDeLaSelection(sceneEditee(copie), copie.sel)?.statblock).toEqual({ ...statblockDeLaCreature(creature, id, sourceDeLaGraine), char: { ...statblockDeLaCreature(creature, id, sourceDeLaGraine).char, force: 42 }, talents: [{ id: 'affable' }] });
     const talent = formulaireDe('entite', entiteDeLaSelection(sceneEditee(copie), copie.sel)!, cadre()).find((f) => f.key === 'statblock')!;
     const idDuTalent = champsDeclares(elementDuNoeud(champsDeclares(talent.noeud)!.find(([cle]) => cle === 'talents')![1]))!.find(([cle]) => cle === 'id')![1];
     expect(choixDuNoeud(idDuTalent)!.map((o) => o.valeur), 'l’identifiant d’un Talent : chaque Talent du catalogue').toEqual(talents.map((t) => t.id));

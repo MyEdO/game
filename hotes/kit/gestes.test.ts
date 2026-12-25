@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { reconnaitreLesGestes, zoomDuChamp } from './gestes';
 import { rondsDuZoom } from './kit';
@@ -22,6 +23,24 @@ function surface(boutons?: readonly number[]) {
 }
 
 describe('les gestes du pointeur du kit (#6549)', () => {
+  it('une surface qui glisse change son seul curseur, pas celui de ce qu’elle porte (MyEdO/game#7797)', () => {
+    const { el, pointeur } = surface();
+    const bouton = el.firstElementChild!;
+    const profond = bouton.appendChild(document.createElement('i'));
+    const style = document.createElement('style');
+    style.textContent = readFileSync('hotes/kit/kit.css', 'utf8');
+    document.head.append(style);
+    el.style.setProperty('--repos', 'grab');
+    const curseurs = () => [el, bouton, profond].map((x) => getComputedStyle(x).cursor);
+    const repos = curseurs();
+    pointeur('pointerdown', 10, 10);
+    pointeur('pointermove', 30, 10);
+    const glisse = curseurs();
+    pointeur('pointerup', 30, 10);
+    style.remove();
+    expect([glisse[0], glisse.slice(1)]).toEqual(['grabbing', repos.slice(1)]);
+  });
+
   it('un appui qui reste sous le seuil ne glisse pas, et son clic passe', () => {
     vi.useFakeTimers();
     const { releve, pointeur, cliquer } = surface();

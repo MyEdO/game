@@ -16,16 +16,16 @@ import {
   designe,
   dessinerLesElements,
   gesteDuBouton,
-  journalAuPied,
   plaqueDuFormulaire,
   saisie,
   saisieALaPlace,
+  texteSurvole,
   type DessinsDeLHote,
 } from './elements';
 import { bourse, cartouche } from './figures';
 import type { Gabarit } from './gabarits';
 import { cadre, esc, moinsPlus, picto, plaque, retour, rond } from './kit';
-import { auxSeparateurs, filet } from './listes';
+import { auxSeparateurs, filet, separateur } from './listes';
 import { sceau } from './marques';
 import { segments } from './saisies';
 import { poste, recitDeLaScene } from './scene';
@@ -37,7 +37,7 @@ export const NUIT = {
   cadres: [
     { role: 'cartouche', ruban: '', zones: ['fenetre.titre', 'fenetre.corps'] },
     { role: 'colonne-gauche', ruban: 'La nuit et le repas', zones: ['fenetre.corps'] },
-    { role: 'colonne-droite', ruban: 'La nuit', zones: ['fenetre.etape', 'fenetre.reglages', 'fenetre.corps', 'groupe.heros', 'groupe.gestes', 'fenetre.gestes'] },
+    { role: 'colonne-droite', ruban: 'La nuit', zones: ['fenetre.etape', 'fenetre.reglages', 'fenetre.corps', 'groupe.heros', 'fenetre.gestes'] },
     { role: 'page', ruban: 'La partie', zones: ['fenetre.corps', 'fenetre.gestes'] },
     { role: 'frise', ruban: '', zones: ['fenetre.corps'] },
   ],
@@ -148,7 +148,7 @@ function dortoir(z: Zones, avis: string, d: DessinsDeLHote): string {
     ${temps ? `<div class="temps-de-la-nuit">${sceau(d.icone(temps.ton === 'alerte' ? 'meteo/neige' : 'meteo/beau'))}<span>${esc(temps.texte)}</span></div>` : ''}
     ${lits ? filet({ fondu: true }) : ''}
     ${jouera.length ? `<div class="jouera">${lab(MOTS.jouera)}${jouera.map((p) => `<span class="jet" data-bulle="${esc(p.libelle)}">${rond(d.icone(p.icone ?? 'navigation/des'), esc(p.libelle), '', 'menu', { arme: true, marque: true })}${esc(p.valeur ?? '')}</span>`).join('')}</div>` : ''}
-    ${parts ? bourse(parts) : ''}${dessinerLesElements([...reste, ...(z['groupe.gestes'] ?? [])], d)}${journalAuPied(z['journal.lignes'] ?? [], d)}${dessinerLesElements(autres, d)}
+    ${parts ? bourse(parts) : ''}${dessinerLesElements([...reste, ...autres], d)}
     ${note ? `<div class="note-de-la-nuit" ${designe('ligne', note.id, note.ton)}>${auxSeparateurs(note.texte)}</div>` : ''}`,
     ...(geste ? { geste: geste.type === 'bouton' ? plaque(esc(geste.libelle), gesteDuBouton(geste), { armee: geste.refus === null, fermee: geste.refus !== null, titre: esc(geste.refus ?? ''), icone: d.icone('temps/nuit') }) : dessinerLesElements([geste], d) } : {}),
   }), { fond: 'bois', ruban: NUIT.cadres[2].ruban, attrs: `id="dortoir" data-piece="colonne-droite" ${place(CADRES['colonne-droite'])}` });
@@ -195,13 +195,16 @@ function partie(z: Zones, tenue: TenueDeLaNuit, avis: string, d: DessinsDeLHote)
   const autour = assis.filter((e) => !formulaires.some((x) => joueurDe(x) === portraitDe(e))).map((e) => siege(portraitDe(e), e.nom, ligneDe(e.elements, 'role')?.texte ?? '', false));
   const puces = de(table?.elements ?? [], 'puce'), regle = table && ligneDe(table.elements, 'regle');
   const reglages = objet?.champs.filter((c) => c.type !== 'saisieNombre') ?? [];
+  // Les jeux que l'hôte dessine en plaques ; les autres en segments, qui laissent en vue ceux qui sont à la table.
+  const autres = tables.length < 2 ? '' : tables.some((t) => !t.icone) ? segments(tables.map((t) => [t.id, esc(t.nom)] as const), table?.id ?? '', (id) => `data-nuit-table="${esc(id)}"`)
+    : `<div class="autres">${tables.map((t) => plaque(esc(t.nom), `data-nuit-table="${esc(t.id)}" aria-pressed="${t === table}"`, { armee: t === table, taille: 'petite', icone: d.icone(t.icone!) })).join('')}</div>`;
+  const aLaTable = joueurs.length ? `${rubrique({ texte: MOTS.table })}<div class="sieges">${joueurs.join('')}${autour.join('')}</div>` : '';
   const page = colonneAuxPlaces('page', {
     tete: table ? `${titre({ texte: esc(table.nom), cle: 'jeu' })}${sousTitre({ texte: auxSeparateurs(ligneDe(table.elements, 'sous')?.texte ?? '') })}` : '',
     corps: `${avis}${bilan ? glose({ texte: esc(bilan.texte) }) : ''}${regle ? `<p>${esc(regle.texte)}</p>` : ''}
-    ${tables.length > 1 ? `<div class="autres">${tables.map((t) => plaque(esc(t.nom), `data-nuit-table="${esc(t.id)}" aria-pressed="${t === table}"`, { armee: t === table, taille: 'petite', ...(t.icone ? { icone: d.icone(t.icone) } : {}) })).join('')}</div>` : ''}
-    ${joueurs.length ? `${filet()}${rubrique({ texte: MOTS.table })}<div class="sieges">${joueurs.join('')}${autour.join('')}</div>` : ''}
-    ${objet && objet.libelle ? `<div class="au-jeu rubrique">${auxSeparateurs(objet.libelle)}</div>` : ''}${reglages.map(saisie).join('')}${f?.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}`,
-    ...(mise ? { pied: `<div class="enjeu">${nombre(mise, d, true)}<div class="compte">${puces.length ? `<table>${puces.map((p) => ligne({ libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), variante: 'tabulaire', format: 'nombre' })).join('')}</table>` : ''}${comptes.map((c) => nombre(c, d, false)).join('')}</div></div>` } : {}),
+    ${f?.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}${autres}${aLaTable && filet() + aLaTable}
+    ${objet && objet.libelle ? `<div class="au-jeu rubrique">${auxSeparateurs(objet.libelle)}</div>` : ''}${reglages.map(saisie).join('')}`,
+    pied: mise ? `<div class="enjeu">${nombre(mise, d, true)}<div class="compte">${puces.length ? `<table>${puces.map((p) => ligne({ libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), variante: 'tabulaire', format: 'nombre' })).join('')}</table>` : ''}${comptes.map((c) => nombre(c, d, false)).join('')}</div></div>` : '',
     ...(f ? { geste: plaqueDuFormulaire(f, { armee: true, icone: d.icone('navigation/des') }) } : {}),
   });
   const contenu = f
@@ -215,7 +218,7 @@ function partie(z: Zones, tenue: TenueDeLaNuit, avis: string, d: DessinsDeLHote)
 export function nuit(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', jeux = false, ...tenue }: TenueDeLaNuit & { avis?: string; decor?: string; jeux?: boolean } = {}): string {
   const corps = z['fenetre.corps'] ?? [], couches = de(corps, 'paysage').find((e) => e.id === 'scene/paysage')?.paysage ?? [];
   const nomme = (z['fenetre.titre'] ?? []).map((l) => l.texte).join(' · '), moment = ligneDe(corps, 'scene/moment');
-  const date = ['scene/jour', 'scene/date'].flatMap((id) => ligneDe(corps, id)?.texte ?? []).join(' · '), ciel = de(corps, 'puce').find((p) => p.id === 'scene/ciel');
+  const date = ['scene/jour', 'scene/date'].flatMap((id) => { const l = ligneDe(corps, id); return l ? [texteSurvole(l)] : []; }).join(separateur()), ciel = de(corps, 'puce').find((p) => p.id === 'scene/ciel');
   const aTable = jeux || corps.some((e) => e.id.startsWith('taverne/jeu/'));
   const gauche = servicesDeLaMaison(corps, d) || maison(corps, moment, d);
   const fermer = de(z['fenetre.gestes'] ?? [], 'bouton').find((b) => b.id.startsWith('fenetreFermer'));
@@ -225,7 +228,7 @@ export function nuit(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', jeux 
     nom: nomme, classe: NUIT.classe, decor: decor || d.paysage(couches),
     cadres: [
       cartoucheAuTitre({ icone: d.icone(couches.includes('halte-feu') ? 'temps/nuit' : 'repos/lit'), nom: esc(nomme), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"',
-        sous: [auxSeparateurs(date), ...(ciel ? [`${ciel.icone ? picto(d.icone(ciel.icone), 13, 'var(--creme-2)') : ''} ${esc(ciel.libelle)}`] : [])] }),
+        sous: [date, ...(ciel ? [`${ciel.icone ? picto(d.icone(ciel.icone), 13, 'var(--creme-2)') : ''} ${esc(ciel.libelle)}`] : [])] }),
       moment && !gauche ? recitDeLaScene({ sur: moment.detail ?? '', textes: [moment.texte] }) : '',
       gauche, soiree(corps, aTable ? 'table' : 'salle', d), friseDuTrajet(corps),
       aTable ? partie(z, tenue, avis, d) : dortoir(z, avis, d),

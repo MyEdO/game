@@ -1,10 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserLeSiegeMJ } from './sieges';
-import { rollSansPilote } from './rollSeam';
+import { jetSansPorteur, rollSansPilote } from './testSansFenetre';
 import { makeRNG } from '../engine/dice';
 import { setCadence } from '../engine/cadence';
-import type { Combatant } from '../engine/types';
+import type { Combatant, Difficulty } from '../engine/types';
+import type { TestResult } from '../engine/tests';
+import { garanti } from '../lib/garanti';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TESTE_DE_TEST } from './cascade.testkit';
 
@@ -25,6 +27,12 @@ describe('rollSansPilote — porte de repli sans-pilote (#918)', () => {
     });
 
   let banc: Banc;
+  /** Le jet que la porte tire pour `actor`. */
+  const jetDe = (actor: Combatant, valeur: number, difficulte: Difficulty, modificateur = 0): TestResult => {
+    let tire: TestResult | undefined;
+    rollSansPilote(banc.getState, actor, TESTE_DE_TEST, valeur, difficulte, rng(), (jet) => { tire = jet; return []; }, { modifier: modificateur });
+    return garanti(tire, actor.id, 'jet tiré');
+  };
   beforeEach(() => { banc = ouvrirLeBanc(); });
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -37,7 +45,7 @@ describe('rollSansPilote — porte de repli sans-pilote (#918)', () => {
     const e = mk({ id: 'E', label: 'Ennemi', kind: 'ennemi' });
     banc.setState({ party: [e] });
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const res = rollSansPilote(banc.getState, e, TESTE_DE_TEST, 45, 'intermediaire', rng());
+    const res = jetDe(e, 45, 'intermediaire');
     expect(res.target).toBe(45);
     expect(typeof res.success).toBe('boolean');
     expect(spy).not.toHaveBeenCalled();
@@ -51,7 +59,7 @@ describe('rollSansPilote — porte de repli sans-pilote (#918)', () => {
     banc.setState({ party: [e] });
     prendreLeSiegeMJ(0);
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(() => rollSansPilote(banc.getState, e, TESTE_DE_TEST, 45, 'intermediaire', rng()))
+    expect(() => rollSansPilote(banc.getState, e, TESTE_DE_TEST, 45, 'intermediaire', rng(), () => []))
       .toThrowError(/jet silencieux d'un acteur piloté/);
   });
 
@@ -61,13 +69,13 @@ describe('rollSansPilote — porte de repli sans-pilote (#918)', () => {
     prendreLeSiegeMJ(0);
     setCadence('auto');
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(rollSansPilote(banc.getState, e, TESTE_DE_TEST, 45, 'intermediaire', rng()).target).toBe(45);
+    expect(jetDe(e, 45, 'intermediaire').target).toBe(45);
     expect(spy).not.toHaveBeenCalled();
   });
 
   it('SANS acteur (côté monde) → invariant vide, jet rendu', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const res = rollSansPilote(banc.getState, undefined, TESTE_DE_TEST, 30, 'intermediaire', rng());
+    const res = jetSansPorteur(banc.getState, TESTE_DE_TEST, 30, 'intermediaire', rng());
     expect(res.target).toBe(30);
     expect(spy).not.toHaveBeenCalled();
   });
@@ -76,7 +84,7 @@ describe('rollSansPilote — porte de repli sans-pilote (#918)', () => {
     const h = mk({ id: 'H', label: 'Héros' });
     banc.setState({ party: [h] });
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(() => rollSansPilote(banc.getState, h, TESTE_DE_TEST, 45, 'intermediaire', rng()))
+    expect(() => rollSansPilote(banc.getState, h, TESTE_DE_TEST, 45, 'intermediaire', rng(), () => []))
       .toThrowError(/jet silencieux d'un acteur piloté/);
   });
 
@@ -85,7 +93,7 @@ describe('rollSansPilote — porte de repli sans-pilote (#918)', () => {
     const h = mk({ id: 'H', label: 'Héros' });
     banc.setState({ party: [h] });
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const res = rollSansPilote(banc.getState, h, TESTE_DE_TEST, 45, 'intermediaire', rng());
+    const res = jetDe(h, 45, 'intermediaire');
     expect(res.target).toBe(45);
     expect(spy).toHaveBeenCalledTimes(1);
     expect(String(spy.mock.calls[0][0])).toMatch(/jet silencieux d'un acteur piloté/);
@@ -96,7 +104,7 @@ describe('rollSansPilote — porte de repli sans-pilote (#918)', () => {
     banc.setState({ party: [h] });
     setCadence('auto');
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const res = rollSansPilote(banc.getState, h, TESTE_DE_TEST, 45, 'intermediaire', rng());
+    const res = jetDe(h, 45, 'intermediaire');
     expect(res.target).toBe(45);
     expect(spy).not.toHaveBeenCalled();
   });
@@ -104,7 +112,7 @@ describe('rollSansPilote — porte de repli sans-pilote (#918)', () => {
   it('modificateur et difficulté sont passés tels quels à rollTest (forme de engine/tests)', () => {
     const e = mk({ id: 'E', label: 'Ennemi', kind: 'ennemi' });
     banc.setState({ party: [e] });
-    expect(rollSansPilote(banc.getState, e, TESTE_DE_TEST, 40, 'facile', rng()).target).toBe(80); // +40
-    expect(rollSansPilote(banc.getState, e, TESTE_DE_TEST, 40, 'intermediaire', rng(), -10).target).toBe(30);
+    expect(jetDe(e, 40, 'facile').target).toBe(80); // +40
+    expect(jetDe(e, 40, 'intermediaire', -10).target).toBe(30);
   });
 });

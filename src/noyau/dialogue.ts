@@ -39,6 +39,7 @@ import { surfaceTientLaMain } from './modalArbiter';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeReponseDeDialogue } from './designations';
+import { sourceDeLaGraine } from './rollSeam';
 
 /**
  * OUVRE une conversation : l'état de dialogue AVEC sa `session`. Couture UNIQUE de tous les ouvreurs
@@ -174,6 +175,8 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
       return decision.joue ? { ...decision.sujet, difficulty: decision.difficulty, drCible: e.drCible } : undefined;
     }
     case 'choix':
+    case 'repartition':
+    case 'pourChaque':
       return undefined;
     default:
       return flow satisfies never;
@@ -220,7 +223,7 @@ export function entiteInterlocutrice(s: Pick<Jeu, 'dialogue' | 'scene'>): SceneE
  *  interlocuteur nommé. */
 function interlocuteur(s: Jeu & Partial<CatalogueDeLaPartie>): { id: string; nom: string } | undefined {
   const locuteur = entiteInterlocutrice(s);
-  const nom = locuteur && nomDEntite(locuteur, presetDuNarratif(s.campaignNarratif), catalogueDu(s));
+  const nom = locuteur && nomDEntite(locuteur, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, catalogueDu(s));
   return locuteur && nom ? { id: locuteur.id, nom } : undefined;
 }
 

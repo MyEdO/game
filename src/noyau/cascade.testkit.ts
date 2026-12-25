@@ -20,8 +20,10 @@ import { lignesDe } from '../engine/modLine.testkit';
 import type { TestDesigne } from '../engine/skills';
 import type { IdDeCombattant } from './designations';
 import { findEffectTableById } from '../data/effectTables';
+import { lesDesA } from './battleRng.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { GENRES_D_ETAPE } from './combat/initiativeDeCombat';
 
 /** Joue l'étape de Maladresse courante : son dé, tiré ou posé à `die`, puis sa validation. LDB 14 l.21-30 */
 export function jouerLaMaladresse(get: () => Jeu, die?: number): void {
@@ -121,15 +123,22 @@ export function jetSansEffet(tableId: string): number {
   return n;
 }
 
+/** Le geste `corps`, chaque d100 tombé sur la rangée sans effet du tableau des événements d'interlude. LDB 22 */
+export const sansEvenementDInterlude = (corps: () => void): void => lesDesA(5, jetSansEffet('tableau-des-evenements'), corps);
+
 /** Pose, sur chaque dé de table non tombé dont les rangées déclarent leurs effets (une table d'effets du catalogue), la
  *  rangée sans effet de sa table (`rangeeSansEffet`) ; le dé d'une autre table, ou d'une table dont chaque rangée a son
  *  effet, est lancé. */
 export const poseSansEffet: PoseDe = (e) =>
   (e.table && !e.table.result && entreeDe('effectTables', e.table.tableId, catalogueDuProcessus()) ? rangeeSansEffet(e.table.tableId) : undefined);
 
-/** Clé que le banc TRANCHE sur une étape de choix — le geste d'un joueur. `undefined` = le défaut
- *  authoré (`defaultChoice`, sinon la première option). */
+/** Clé que le banc TRANCHE sur une étape de choix, ou voie qu'il RETIENT sur une étape qui en offre (`voies`), avant son dé —
+ *  le geste d'un joueur. `undefined` = le défaut authoré (`defaultChoice`, sinon la première option), la voie présélectionnée. */
 export type ChoisitCle = (etape: CascadeStep) => string | undefined;
+
+/** Retient, à chaque étape à voies, celle dont la clé contient `voie`. */
+export const parLaVoie = (voie: string | undefined): ChoisitCle => (etape) =>
+  (voie === undefined ? undefined : Object.keys(etape.voies ?? {}).find((cle) => cle.includes(voie)));
 
 /** Le dé d'une TABLE ou d'un DÉ NU, jumeaux (#1508) : POSÉ si le banc le fixe (« Dés fixés » — le dé posé
  *  remplace aussi un dé résolu d'office), LAISSÉ si le banc le refuse, LANCÉ sinon s'il n'est pas tombé. */
@@ -144,7 +153,7 @@ function jetteLeDe(get: () => Jeu, cur: CascadeStep, poser?: PoseDe): void {
 }
 
 /**
- * JOUE UNE ÉTAPE de la cascade active, comme un joueur : elle est LANCÉE (bande → chaque rangée non
+ * JOUE UNE ÉTAPE de la cascade active, comme un joueur : sa voie RETENUE par `choisir` s'il la nomme, elle est LANCÉE (bande → chaque rangée non
  * roulée ; table ou dé nu → son dé ; jet → son dé — chacun POSÉ par `poser` s'il le fixe), TRANCHÉE
  * (choix → `choisir`, sinon son défaut authoré), puis VALIDÉE ; une Maladresse ou un Test de scène se tire et
  * s'applique par les verbes de son flux (`jetLancer(jet)`, `jetValider(jet)`). `auDeTombe` lit la fenêtre entre les dés et
@@ -160,9 +169,12 @@ function jetteLeDe(get: () => Jeu, cur: CascadeStep, poser?: PoseDe): void {
  * politique du socle, il joue ce que la fenêtre offre.
  */
 export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: ChoisitCle, auDeTombe?: () => void): string | undefined {
-  const p = get().pendingCascade;
-  if (!p) return undefined;
-  const cur = p.participants[p.cursor];
+  const enCours = (): CascadeStep | undefined => { const p = get().pendingCascade; return p?.participants[p.cursor]; };
+  if (!get().pendingCascade) return undefined;
+  const offerte = enCours();
+  const voie = offerte?.voies && !offerte.result ? choisir?.(offerte) : undefined;
+  if (voie !== undefined) get().jetRegler('cascade', 'voie', voie, offerte!.id);
+  const cur = enCours();
   if (cur?.jet === 'test') {
     get().jetLancer(cur.jet);
     get().jetValider(cur.jet);
@@ -187,13 +199,18 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
       }
     }
     jetteLeDe(get, cur, poser);
-    const apres = get().pendingCascade?.participants[get().pendingCascade!.cursor];
+    const apres = enCours();
     if (apres?.options && apres.chosen == null) get().jetRegler('cascade', 'choix', choisir?.(apres) ?? apres.defaultChoice ?? apres.options[0].key, apres.id);
   }
   auDeTombe?.();
   if (cur) get().jetValider('cascade');
   else get().fenetreFermer('cascade');
   return cur?.kind;
+}
+
+/** Fait naître les PNJ de la scène à la face de leur graine, dés fixés ou non ; sans naissance ouverte, rien. #7589 */
+export function naitreDOffice(get: () => Jeu): void {
+  while (get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind === 'naissance') avanceEtapeCascade(get);
 }
 
 /** Applique `step` puis, dans l'ordre, chaque étape de MONDE que ses appliers insèrent, ses dés lus sur `rng` (derrière
@@ -229,6 +246,24 @@ export function draineEtapes(get: () => Jeu, max = 200, poser?: PoseDe, choisir?
     avanceEtapeCascade(get, poser, choisir);
   }
   return etapes;
+}
+
+/** Joue les dés d'Initiative et le départage des égalités qui ouvrent un combat, et laisse au curseur l'étape qui les suit. */
+export function jouerLInitiative(get: () => Jeu): void {
+  const genres: ReadonlySet<string> = new Set(GENRES_D_ETAPE);
+  for (let p = get().pendingCascade; genres.has(p?.participants[p.cursor]?.kind ?? ''); p = get().pendingCascade) avanceEtapeCascade(get);
+}
+
+/** La plus haute face de tout dé nu non tombé. */
+export const poseLeMaximum: PoseDe = ({ de }) => (de && !de.result ? de.spec.n * de.spec.sides : undefined);
+
+/** Fait tomber les dés nus au curseur (`poser`, lancés par défaut) jusqu'à la première étape qui n'en est pas un. */
+export function tomberLesDes(get: () => Jeu, poser?: PoseDe): void {
+  for (let i = 0; i < 200; i++) {
+    const p = get().pendingCascade;
+    if (!p?.participants[p.cursor]?.de) return;
+    avanceEtapeCascade(get, poser);
+  }
 }
 
 /** Joue la cascade ouverte jusqu'au bout, le d100 de chaque risque de contagion posé à `de` ; rend les héros exposés à
@@ -333,4 +368,15 @@ export function spyApplier<T>(
 export function deAuDR(st: { target?: number }, dr: number) {
   if (st.target == null) throw new Error('Test de Course sans cible');
   return (Math.floor(st.target / 10) - dr) * 10 + 5;
+}
+
+/** Joue `jouer` ; la séquence qui l'arrête, l'Étape d'un trajet ou l'Entretien d'un jour, est drainée, chaque dé de table
+ *  d'effets qui a une rangée sans effet posé sur elle (`poseSansEffet`), les autres et les Tests tirés. MyEdO/game#7221 */
+export function drainerCeQuiArrete(get: Get, jouer: () => void): void {
+  try {
+    jouer();
+  } catch (erreur) {
+    if (!get().pendingCascade) throw erreur;
+    draineCascade(get, 200, poseSansEffet);
+  }
 }

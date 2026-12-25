@@ -1,19 +1,21 @@
 // @vitest-environment jsdom
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { joueurDeCampagne } from '../../../hotes/pions/joueurDeCampagne';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
-import { partieJoueurA, verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { partieJoueurA, recruterUnPretire, verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { flowFromEffects } from '../../../src/noyau/index';
+import type { GameOp } from '../../../src/engine/ops';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import { newDraft, withCareer, withSpecies } from '../../../src/noyau/creation/brouillon';
 import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
 import { contenu } from '../contenu';
+import { sansEvenementDInterlude } from '../../../src/noyau/cascade.testkit';
 import { demarrer } from '../page';
 import { partie } from '../partie';
 import { guerreOuverte } from './guerreOuverte.testkit';
 
-verifierLaPartieJoueur(demarrer, 'ubersreik', 'Roche Noire', 'La Marktplatz');
+verifierLaPartieJoueur(demarrer, 'ubersreik', 'Roche Noire', 'La Marktplatz', sansEvenementDInterlude);
 
 describe('La ville en guerre ouverte', () => {
   let paix: () => void;
@@ -32,8 +34,8 @@ describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {
     const clic = (sel: string) => section.querySelector<HTMLElement>(sel)!.click();
     const depart = campagne.ouvrir(1).partie.etat().worldMap!.places.find((l) => l.label === 'Roche Noire')!;
     ouverte!.partie.fermer();
-    joueurDeCampagne(campagne, contenu, null, () => {}).depuisLaCarte(section, depart.id, depart.label, () => {});
-    clic('[data-jeu*="recruterLeHeros"]:enabled');
+    joueurDeCampagne(campagne, contenu, null, () => {}, () => 1).depuisLaCarte(section, depart.id, depart.label, () => {});
+    recruterUnPretire(section);
     clic('[data-geste=commencer]:enabled');
     const etat = () => ouverte.partie.etat();
     const cat = etat().catalogue;
@@ -53,46 +55,65 @@ describe('La promenade de la partie joueur', () => {
   it('à l’écran du lieu, le groupe parti peut parcourir la ville à pied (#7142)', () => {
     const { page, clic } = partieJoueurA(demarrer, 'Roche Noire');
     expect(page.querySelector('[data-parcourir]'), 'fermée tant que le groupe se compose').toBeNull();
-    clic('[data-jeu*="recruterLeHeros"]:enabled');
+    recruterUnPretire(page);
     clic('[data-geste=commencer]:enabled');
     expect(page.querySelector('.lieu-ouvert [data-parcourir]')).not.toBeNull();
     page.remove();
   }, 60000);
 });
 
-describe('Le groupe anéanti hors combat, à la partie joueur', () => {
+describe('Le groupe tombé hors combat, à la partie joueur', () => {
   poserLEcranDeJsdom();
-  it('la bannière « Le groupe a péri » couvre la carte, sans le lieu ; « Retour au menu » quitte la partie joueur, dont la sauvegarde reste celle d’avant la mort (MyEdO/game#7404)', () => {
+  const cle = 'wfrp4.save.ubersreik-joueur.auto';
+
+  /** Le groupe d'une recrue à Roche Noire, sauvé, puis frappé des `ops`, le Point de Destin d'un mort en suspens dépensé, son premier tour joué. */
+  function tourDuGroupeFrappe(ops: GameOp[]) {
     let ouverte: PartieAuGroupe;
     const campagne = { ...partie, ouvrir: (...entrees: Parameters<typeof partie.ouvrir>) => (ouverte = partie.ouvrir(...entrees)) };
     const stockage = stockageEnMemoire();
-    const cle = 'wfrp4.save.ubersreik-joueur.auto';
     const section = document.createElement('section');
     document.body.append(section);
     const $ = (sel: string) => section.querySelector<HTMLElement>(sel);
     const depart = campagne.ouvrir(1).partie.etat().worldMap!.places.find((l) => l.label === 'Roche Noire')!;
     ouverte!.partie.fermer();
-    let retours = 0;
-    joueurDeCampagne(campagne, contenu, stockage, () => {}).depuisLaCarte(section, depart.id, depart.label, () => { retours++; });
-    $('[data-jeu*="recruterLeHeros"]:enabled')!.click();
+    const retour = vi.fn();
+    joueurDeCampagne(campagne, contenu, stockage, () => {}, () => 1).depuisLaCarte(section, depart.id, depart.label, retour);
+    recruterUnPretire(section);
     $('[data-geste=commencer]:enabled')!.click();
     const avant = stockage.getItem(cle);
     expect(avant, 'témoin : le groupe sauvé').toBeTruthy();
     // Hors de l'écran du lieu, qui tient la main.
     ouverte!.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
-    ouverte!.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'kill' }] }]) });
-    while (ouverte!.partie.etat().pendingFateSave) ouverte!.partie.envoyer({ type: 'fenetreChoisir', args: ['destin', 'issue', 'accepter'] });
+    ouverte!.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops }]) });
     ouverte!.partie.envoyer({ type: 'ouvrirLeLieu', args: [] });
     $('[data-tour]:enabled')!.click();
-    expect(ouverte!.partie.etat().partyWiped, 'témoin : le groupe anéanti').toBe(true);
-    for (let i = 0; i < 10 && ouverte!.partie.etat().pendingCascade; i++) $('.vue [data-jeu*="jetValider"]:enabled')!.click();
+    const survivre = $('.vue [data-id*="survivre"]:enabled');
+    if (survivre) {
+      survivre.click();
+      $('[data-tour]:enabled')!.click();
+    }
+    for (let i = 0; i < 20 && ouverte!.partie.etat().pendingCascade; i++) ($('.vue [data-jeu*="jetValider"]:enabled') ?? $('.vue [data-jeu*="jetLancer"]:enabled'))!.click();
+    return { section, $, stockage, retour, avant, etat: () => ouverte!.partie.etat() };
+  }
+
+  it('mort, la bannière « Le groupe a péri » couvre la carte, sans le lieu ; « Retour au menu » quitte la partie joueur, dont la sauvegarde reste celle d’avant la mort (MyEdO/game#7404)', () => {
+    const { section, $, stockage, retour, avant, etat } = tourDuGroupeFrappe([{ op: 'gainResource', resource: 'fate', amount: -10 }, { op: 'kill' }]);
+    expect(etat().partyWiped, 'témoin : le groupe anéanti').toBe(true);
     const banniere = $('.vue [data-jeu*="aneantissement"]:enabled');
     expect(banniere?.textContent).toContain('Retour au menu');
     expect(section.querySelector('.vue')!.textContent).toContain('Le groupe a péri');
-    expect([$('.lieu-ouvert'), $('.carte-du-tour')!.hidden, retours], 'sur la carte, sans le lieu').toEqual([null, false, 0]);
+    expect([$('.lieu-ouvert'), $('.carte-du-tour')!.hidden], 'sur la carte, sans le lieu').toEqual([null, false]);
+    expect(retour).not.toHaveBeenCalled();
     banniere!.click();
-    expect(retours, 'la partie joueur quittée').toBe(1);
+    expect(retour, 'la partie joueur quittée').toHaveBeenCalledTimes(1);
     expect(stockage.getItem(cle), 'la sauvegarde d’avant la mort').toBe(avant);
+    section.remove();
+  }, 120000);
+
+  it('sauvé par son Destin, il se réveille à l’aube et le tour suivant s’offre (LDB 17 l.31 ; MyEdO/game#7743)', () => {
+    const { section, $, etat } = tourDuGroupeFrappe([{ op: 'kill' }]);
+    expect([etat().partyWiped, etat().tourDeCampagne!.numero, etat().party.map((h) => h.conditions.some((c) => c.id === 'inconscient'))]).toEqual([false, 2, [false]]);
+    expect($('[data-tour]:enabled')).not.toBeNull();
     section.remove();
   }, 120000);
 });

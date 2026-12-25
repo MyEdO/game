@@ -35,12 +35,13 @@ import { entreeDeFait, faitDeConnaissance } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { fromBrass, toBrass } from '../engine/money';
 import type { LootGear } from '../noyau/pendings';
+import { t } from '../i18n';
 import { tableTotale } from '../lib/tableTotale';
 import { lesDesA } from '../noyau/battleRng.testkit';
 
 const ENTREES = { graine: 12, regles: {}, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 4;
-const JEU = { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
+const JEU = { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
 const GROUPE = ['b1', 'b2', 'b3', 'b4'];
 const ADVERSES = ['c1', 'c2'];
 /** La recrue de la compagnie adverse que la rencontre n'engage pas : elle reste en réserve. */
@@ -115,6 +116,8 @@ describe('#5204 — le butin des vaincus', () => {
       const e = partie.etat();
       const recus = new Set(attribuee!.transfert!.lot.map((i) => i.uid));
       for (const uid of uidsHorsBourse(v.lignes)) expect(porteurDeLObjet(e, uid), `objet ${uid}`).toBe(recus.has(uid) ? 'b2' : 'b1');
+      const dits = new Set(e.journal.flatMap((l) => (l.sorte === 'fait' && l.source?.libelle ? [l.source.libelle] : [])));
+      expect([t('fenetre.victoire'), t('fenetre.butin')].filter((s) => !dits.has(s)), 'le journal dit d’où viennent l’expérience et les objets').toEqual([]);
       const bourses = v.lignes.filter((g) => g.transfert!.lot[0].trappingId === BOURSE_TRAPPING_ID);
       expect(bourses.length, 'aucun vaincu à bourse : la graine ne prouve pas la fonte').toBeGreaterThan(0);
       const laitonDesVaincus = bourses.reduce((n, g) => n + toBrass(g.transfert!.lot[0].money ?? fromBrass(0)), 0);

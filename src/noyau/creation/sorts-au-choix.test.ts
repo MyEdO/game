@@ -12,6 +12,7 @@ import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import type { Combatant, TalentInstance } from '../../engine/types';
 import { refusDAchatDuSort } from '../depenseDePx';
+import { sourceDeLaGraine } from '../rollSeam';
 import { divinitesABatir } from '../verdictsDInterlude';
 import {
   buildHero,
@@ -146,12 +147,12 @@ describe('un PNJ prêtre et les temples', () => {
       appliquerAcquisitions(c, QUATRE);
       return c;
     };
-    const sorts = sortsDuPnj(pnj([BENI]), [PRIERES[18]], QUATRE);
+    const sorts = sortsDuPnj(pnj([BENI]), [PRIERES[18]], sourceDeLaGraine, QUATRE);
     expect(sorts).toHaveLength(6);
     expect(sorts[0]).toBe(PRIERES[18]);
     expect(new Set(sorts).size).toBe(6);
     expect(sorts.every((id) => PRIERES.some((p) => p === id))).toBe(true);
-    expect(sortsDuPnj(pnj([BENI, INVOCATION]), [], QUATRE)).toHaveLength(7);
+    expect(sortsDuPnj(pnj([BENI, INVOCATION]), [], sourceDeLaGraine, QUATRE)).toHaveLength(7);
   });
   it('la Vieille Foi n’est pas des divinités d’un temple à bâtir (ADE3 53 l.11)', () => {
     expect(divinitesABatir(QUATRE)).toContain(ORDINAIRE);

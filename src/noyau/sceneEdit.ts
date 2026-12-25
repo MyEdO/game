@@ -72,6 +72,7 @@ import {
   majRoute,
   etablissementRetire,
   offreRenommee,
+  siegeRenomme,
   refusDeRetirerLEtablissement,
   supprimerLieu,
   supprimerRoute,
@@ -117,6 +118,7 @@ import {
   POINTS_D_ENTREE_DE_LA_SCENE,
 } from '../data/schemas/defs-scenes/scene';
 import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
+import { LISTES_DU_TERRAIN } from '../data/schemas/grammaire/terrain';
 import {
   champ,
   ecritureAuFormulaire,
@@ -1427,25 +1429,27 @@ function actionRenommee(scene: Scene, id: string, de: string, vers: string, _par
 }
 
 /** La scène `scene` où son élément `de`, adressé par sa liste `parent`, prend l'identifiant `vers` (rogné) : une emprise
- *  sans parent, par son écrivain (`setSceneEmprises`), suivie dans les bâtiments, un bâtiment (`batiments`), un élément du bâtiment qu'il nomme (`elementDuBatimentRenomme`), un quai (`quais`) ou un ponton (`pontons`) ; telle quelle, l'élément
- *  absent, l'identifiant vide, inchangé ou déjà porté par une autre emprise (`listeCle`), ou par un autre quai ou ponton,
+ *  sans parent, par son écrivain (`setSceneEmprises`), suivie dans les bâtiments, un bâtiment (`batiments`), un élément du bâtiment qu'il nomme (`elementDuBatimentRenomme`), un quai (`quais`), un ponton (`pontons`) ou ce qu'on trace du terrain (`LISTES_DU_TERRAIN`) ; telle quelle, l'élément
+ *  absent, l'identifiant vide, inchangé ou déjà porté par une autre de sa liste (`listeCle`), ou par un autre quai ou ponton,
  *  qui partagent leurs identifiants (`sceneSchema`). */
 function elementDeLaSceneRenomme(scene: Scene, _id: string, de: string, vers: string, parent?: string): Scene {
   const { emprises = [], batiments = [], quais = [], pontons = [] } = scene;
+  const duTerrain = LISTES_DU_TERRAIN.find((liste) => liste === parent), traces: readonly { id: string }[] = (duTerrain && scene[duTerrain]) ?? [];
   const id = vers.trim();
   const batiment = batiments.find((b) => b.id === parent);
   if (batiment) {
     const renomme = elementDuBatimentRenomme(batiment, de, id);
     return renomme === batiment ? scene : { ...scene, batiments: batiments.map((b) => (b === batiment ? renomme : b)) };
   }
-  const freres = parent === undefined ? emprises : parent === 'batiments' ? batiments : [...quais, ...pontons];
+  const freres = parent === undefined ? emprises : parent === 'batiments' ? batiments : duTerrain ? traces : [...quais, ...pontons];
   if (!id || id === de || freres.some((e) => e.id === id)) return scene;
   const porte = (liste: readonly { id: string }[]) => liste.some((e) => e.id === de);
   const renomme = <E extends { id: string }>(liste: readonly E[]): E[] => liste.map((e) => (e.id === de ? { ...e, id } : e));
   if (parent === undefined && porte(emprises)) return champ(setSceneEmprises(scene, renomme(emprises)), 'batiments', scene.batiments && batimentsDeLEmpriseRenommee(batiments, de, id));
   if (parent === 'batiments' && porte(batiments)) return { ...scene, batiments: renomme(batiments) };
   if (parent === 'quais' && porte(quais)) return { ...scene, quais: renomme(quais) };
-  if (parent === 'pontons' && porte(pontons)) return { ...scene, pontons: renomme(pontons) };
+  if (parent === 'pontons' && porte(pontons)) return { ...scene, pontons: renomme(pontons).map((p) => (p.traversee?.vers === de ? { ...p, traversee: { ...p.traversee, vers: id } } : p)) };
+  if (duTerrain && porte(traces)) return { ...scene, [duTerrain]: renomme(traces) };
   return scene;
 }
 
@@ -1728,7 +1732,7 @@ const ecrituresDesRegistres = tableTotale(Object.keys(CORPS_NEUFS) as RegistreCr
  *  (`removeEncounter`), refusé tant qu'une embuscade de route la lance (`embuscadesDeLaRencontre`) ; d'un lieu, son
  *  écriture (`majLieu`), sa création (`lieuCree`) et son retrait, ses routes avec lui (`supprimerLieu`), et celui d'un de
  *  ses établissements (`etablissementRetire`), refusé tant qu'un point d'intérêt le vise (`refusDeRetirerLElement`), et le
- *  renommage de l'offre d'un de ses établissements, adressée par lui (`offreRenommee`) ; d'une route,
+ *  renommage de l'offre d'un de ses établissements, adressée par lui (`offreRenommee`), ou d'un siège de son gouvernement (`siegeRenomme`) ; d'une route,
  *  son écriture (`routeEcrite`), sa création depuis le lieu
  *  sélectionné vers l'un de ceux qu'il rejoint (`routeCreee`, `lieuxAJoindre`) et son retrait (`supprimerRoute`) ; d'une
  *  pose, d'une zone et d'un tracé du décor, la sienne (`ecritureDuDecor`) ; d'une région, la sienne
@@ -1762,7 +1766,7 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
     }),
     renommerElement: (projet, _sceneId, id, de, vers, parent) => {
       const lieu = projet.worldMap?.places.find((p) => p.id === id);
-      const patch = lieu && parent !== undefined ? offreRenommee(lieu, parent, de, vers) : undefined;
+      const patch = lieu && (parent === undefined ? siegeRenomme(lieu, de, vers) : offreRenommee(lieu, parent, de, vers));
       return patch ? surLaCarte(projet, (carte) => majLieu(carte, id, patch)) : projet;
     },
     refusDeRetirer: refusDeRetirerLElement,
@@ -1998,7 +2002,7 @@ export function eraseAt(scene: Scene, p: Pt, z = 0, point: Pt = p, cat: Catalogu
 
 /** Les champs SCALAIRES EFFAÇABLES de la scène : une valeur sans invariant propre, posée telle quelle, et
  *  facultative au schéma. `label`, requis, n'en est pas : il se pose par `setSceneLabel`. */
-export type ScalairesDeScene = Partial<Pick<Scene, 'desc' | 'ambiance' | 'weather' | 'visibilite' | 'couvre' | 'groups' | 'metresPerTile' | 'deplacement' | 'ambientLight' | 'environment'>>;
+export type ScalairesDeScene = Partial<Pick<Scene, 'desc' | 'ambiance' | 'weather' | 'visibilite' | 'integrite' | 'couvre' | 'groups' | 'metresPerTile' | 'deplacement' | 'ambientLight' | 'environment'>>;
 
 /** Pose le nom de la scène, champ requis du schéma. */
 export function setSceneLabel(scene: Scene, label: string): Scene {

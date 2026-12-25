@@ -35,10 +35,12 @@ const INDEX_SECTION_RE = /^##\s+.*seuil d'outillage/;
 
 /** Fichiers `src/data/**` au-dessus du seuil, gelés (chemins relatifs à la racine, séparateur `/`). */
 const FROZEN_SRC_DATA = [
+  'src/data/activities.json',
   'src/data/careerLevels.json',
   'src/data/creatures.json',
   'src/data/garde-robe.json',
   'src/data/props.json',
+  'src/data/schemas/grammaire/mecanique.ts',
   'src/data/siege-engines.json',
   'src/data/spells.json',
   'src/data/structureAppearance.json',
@@ -60,10 +62,10 @@ function oversizeIn(dir: string): string[] {
  *  `GENERATORS` à la taille de leur rendu, joué par un enfant désarmé (`rendreDesarme`). */
 function oversizeAtlas(): string[] {
   const auDisque = oversizeIn('docs/raw').filter((f) => !estCiblePure(f, GENERATORS));
-  const rendus: string[] = [];
-  for (const g of GENERATORS.filter((x) => x.targets.some((t) => t.startsWith('docs/raw/'))))
-    for (const [cible, texte] of rendreDesarme(g.script))
-      if (cible.startsWith('docs/raw/') && Buffer.byteLength(texte, 'utf8') > SEUIL_OCTETS) rendus.push(cible);
+  const scripts = GENERATORS.filter((x) => x.targets.some((t) => t.startsWith('docs/raw/'))).map((g) => g.script);
+  const rendus = [...rendreDesarme(...scripts)]
+    .filter(([cible, texte]) => cible.startsWith('docs/raw/') && Buffer.byteLength(texte, 'utf8') > SEUIL_OCTETS)
+    .map(([cible]) => cible);
   return [...auDisque, ...rendus].sort();
 }
 

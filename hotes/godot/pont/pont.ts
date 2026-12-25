@@ -35,6 +35,7 @@ import {
   lancementDuProjet,
   paquetDuJeu,
   cataloguesDeComposition,
+  DESIGNATIONS,
   enTeteDuPorteur,
   editer,
   compendium,
@@ -141,6 +142,7 @@ import {
   paquetDisqueDuJeu,
   type Livre,
   humanizeRefus,
+  sourceDeLaGraine,
 } from '../../../src/noyau/index';
 import {
   ErreurDeGeste,
@@ -251,6 +253,7 @@ import {
   type RosterDuJeu,
   type RosterMontre,
 } from '../../../src/hote/roster';
+import { ecouterLesErreurs, type ErreurDePage } from '../../../src/lib/tracesDePage';
 import { garanti } from '../../../src/lib/garanti';
 import { libelleDeLaSource, texteDeLaMarque } from '../../../src/hote/journal';
 import type { PlayerText } from '../../../src/i18n/playerText';
@@ -272,10 +275,7 @@ type Reponse = ({ ok: true } & Record<string, unknown>) | { ok: false; erreur: {
 export type ReseauDuPont = Pick<PortsDuSalon, 'relais' | 'fetch' | 'socket' | 'minuterie' | 'compression' | 'stockage'>;
 
 /** Une erreur de la page (`error`, `unhandledrejection`) ou du réseau, relevée entre deux appels de `erreursGlobales`. */
-interface ErreurGlobale {
-  message: string;
-  source: string | null;
-}
+type ErreurGlobale = Omit<ErreurDePage, 'pile'>;
 
 /**
  * @contrat Corps d'un combattant
@@ -707,10 +707,10 @@ export interface MarqueServie extends MarqueDEtat {
 /** La marque `m` telle que le pont la sert (`MarqueServie`). */
 const servirLaMarque = (m: MarqueDEtat): MarqueServie => ({ ...m, texte: texteDeLaMarque(m) });
 
-/** Le remplaçant de la réponse en JSON : un élément qui porte un aperçu sans détail reçoit pour détail, que Godot montre
+/** Le remplaçant de la réponse en JSON : un élément à `detail` nul qui porte un aperçu reçoit pour détail, que Godot montre
  *  au survol (`projet/scripts/bulle.gd`), le résumé du texte nu de son aperçu (`nu`, `resume`), sa seule source. */
 export const bulleDeLApercu = (_cle: string, v: unknown): unknown => {
-  if (!v || typeof v !== 'object' || !('apercu' in v) || ('detail' in v && v.detail)) return v;
+  if (!v || typeof v !== 'object' || !('apercu' in v) || !('detail' in v) || v.detail) return v;
   const detail = resume(nu((v.apercu as Apercu | undefined)?.texte ?? ''));
   return detail ? { ...v, detail } : v;
 };
@@ -877,6 +877,8 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   tirerUnBrouillon: partie.tirerUnBrouillon,
   leverLeBrouillon: partie.leverLeBrouillon,
   leverLeTirage: partie.leverLeTirage,
+  leverUneRecrue: partie.leverUneRecrue,
+  leverLeDeDuPlan: partie.leverLeDeDuPlan,
   recomposer: partie.recomposer,
   reprendreLaCadence: () => verser(partie.reprendreLaCadence()),
   envoyer: (intention) => verser(partie.envoyer(intention)),
@@ -1784,9 +1786,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       return suite(o);
     },
     /**
-     * `{ fiche }` : la fiche que l'écran montre, `{ porteur, objet? }` (l'id d'un héros du groupe, d'un combattant
-     * de la bataille en vue ou d'un PNJ connu de la scène en exploration, hors coques et engins, et la chose ouverte
-     * au volet, l'`objet` que porte le geste de sa puce ou de son bouton : une possession, une Faveur, un bien, une
+     * `{ fiche }` : la fiche que l'écran montre, `{ porteur, objet? }` (l'id d'un porteur à fiche, `enTeteDuPorteur`,
+     * en vue : un héros du groupe, sa bête, un combattant de la bataille ou un PNJ connu de la scène en exploration, hors
+     * coques et engins, et la chose ouverte au volet, l'`objet` que porte le geste de sa puce ou de son bouton : une possession, une Faveur, un bien, une
      * Compétence, un Talent, un sort, une case du profil, une couche d'armure, la carrière), ou `null` pour la fermer.
      * Le noyau donne le même statbloc (`zonesDeLaFiche`).
      *
@@ -1797,13 +1799,13 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const e = entreeDe('fiche', json, ['fiche']);
       const f = e.fiche as Record<string, unknown> | null | undefined;
       const etat = o.partie.etat();
-      const personnages = etat.battle ? [] : (etat.scene?.entities ?? []).filter((e) => e.kind === 'personnage');
-      const ids = [...(etat.battle?.combatants ?? []), ...etat.party, ...personnages].map((c) => c.id);
-      const aFiche = [...new Set(ids)].filter((id) => enTeteDuPorteur(etat, id));
-      const porteurs = aFiche.filter((id) => porteurEnVue(etat, id));
-      valider(!estObjet(f) || !aFiche.includes(f.porteur as string) || porteurs.includes(f.porteur as string), `fiche : porteur, ${t('vision.ficheHorsDeVue')}`);
-      valider(f === null || (estObjet(f) && Object.keys(f).every((k) => k === 'porteur' || k === 'objet') && porteurs.includes(f.porteur as string)),
-        `fiche : fiche, null ou { porteur, objet? } : l’id d’un combattant à fiche (${porteurs.join(', ')})`);
+      const porteur = estObjet(f) && typeof f.porteur === 'string' && enTeteDuPorteur(etat, f.porteur) ? f.porteur : null;
+      valider(porteur === null || porteurEnVue(etat, porteur), `fiche : porteur, ${t('vision.ficheHorsDeVue')}`);
+      if (f !== null && (porteur === null || !Object.keys(f!).every((k) => k === 'porteur' || k === 'objet'))) {
+        const { IdDeCombattant, IdDePossession, IdDEntiteDeScene } = DESIGNATIONS;
+        const porteurs = [...new Set([IdDeCombattant, IdDePossession, IdDEntiteDeScene].flatMap((d) => d.lire(etat)))].filter((id) => enTeteDuPorteur(etat, id) && porteurEnVue(etat, id));
+        throw new ErreurDeGeste('validation', `fiche : fiche, null ou { porteur, objet? } : l’id d’un porteur à fiche (${porteurs.join(', ')})`);
+      }
       const fiche = f ? { porteur: f.porteur as string, ...(f.objet === undefined ? {} : { objet: f.objet as string }) } : null;
       valider(fiche?.objet === undefined || zonesDeLaFiche(etat, fiche)['fiche.objet'].length > 0, 'fiche : objet, une chose que la fiche ouvre (le jeu de sa puce ou de son bouton)');
       o.panneau = panneauApres(o, { fiche }, o.panneau, hoteDe(o));
@@ -1957,7 +1959,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         id: 'atelier', kind: 'personnage', ...(pieces.includes(definition) ? { engin: { id: definition } } : { vehicule: { id: definition } }), pos: { x: 0, y: 0 }, appearance,
         postes: (postes as { definition: string; bord: FireArc }[]).map(({ definition, bord }) => ({ engin: { id: definition }, side: bord })),
         upgrades: (ameliorations as string[]).map((id) => ({ id })),
-      }, () => undefined);
+      }, () => undefined, sourceDeLaGraine);
       const vehicule = vehiculeDuCombattant(fiche, undefined, cat)!;
       const manifeste = servis.manifestes[servis.modeles.vehicules[vehicule.definition]];
       const enVigueur = postesEnVigueur(manifeste, vehicule.ameliorations) ?? {};
@@ -2376,15 +2378,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     },
   };
 
-  const page = globalThis as { addEventListener?: (type: string, ecouteur: (ev: unknown) => void) => void };
-  page.addEventListener?.('error', (ev) => {
-    const e = ev as { message?: string; filename?: string; lineno?: number };
-    erreurs.push({ message: e.message ?? String(ev), source: e.filename ? `${e.filename}:${e.lineno ?? 0}` : null });
-  });
-  page.addEventListener?.('unhandledrejection', (ev) => {
-    const raison = (ev as { reason?: unknown }).reason;
-    erreurs.push({ message: raison instanceof Error ? raison.message : String(raison), source: 'unhandledrejection' });
-  });
+  ecouterLesErreurs(({ message, source }) => { erreurs.push({ message, source }); });
 
   /**
    * @contrat Transport

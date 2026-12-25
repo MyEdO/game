@@ -16,7 +16,18 @@ import {
   type Scene,
 } from '../atelier';
 import { ecrireLeDocument, lireLeDocument, rencontreNeuve, type RencontreGardee } from '../mesPnj';
-import { ajouter, changerDeCamp, changerDeTerrain, DANGERS, lireLaMesure, lireLaRencontre, reglerLeNombre, renommer, tirer } from '../rencontres';
+import {
+  ajouter,
+  changerDeCamp,
+  changerDeTerrain,
+  DANGERS,
+  lireLaMesure,
+  lireLaRencontre,
+  reglerLeNombre,
+  renommer,
+  tirer,
+  tirerAuDanger,
+} from '../rencontres';
 import { candidatsDuMilieu, valeurDUnGroupeNeuf } from '../tirage';
 
 const GOBELIN = personnageDuProfil('gobelin');
@@ -143,6 +154,14 @@ describe('changer de terrain', () => {
     expect([...mesurerLaRencontre(rencontre.scene, rencontre.combat!, 1, 2)].map((m) => m.impasses)).toEqual([0, 0]);
   });
 
+  it('sur le pont d’un navire, un exemplaire de plus se pose à côté de sa ligne', () => {
+    const fleuve = scenes.find((s) => s.id === 'combat-fleuve')!;
+    const { rencontre, refus } = changerDeTerrain(ajouter(vide(), 'ennemi', GOBELIN, 2).rencontre, { scene: fleuve, combat: null });
+    const plus = reglerLeNombre(rencontre, ids(rencontre, 'ennemi')[0], 3);
+    expect([refus, plus.refus, lignes(plus.rencontre, 'ennemi')]).toEqual([[], [], [['Gobelin', 3]]]);
+    expect(new Set(ids(plus.rencontre, 'ennemi').map((id) => pion(plus.rencontre, id).z)).size).toBe(1);
+  });
+
   it('ce qui ne tient pas va au refus', () => {
     const foule = ajouter(surLePlateau(plateaux[0]), 'ennemi', GOBELIN, 90).rencontre;
     const { nom: _, ...arene } = vide();
@@ -214,6 +233,27 @@ describe('tirer une bande', () => {
   });
 });
 
+const membresDuTirage = (t: ReturnType<typeof tirer>) => lireLaRencontre(t.rencontre).ennemi.lignes.reduce((n, l) => n + l.nombre, 0);
+
+describe('tirer au danger demandé', () => {
+  const allies = ajouter(vide(), 'allie', OTTO, 2).rencontre;
+  const essais = (danger: 'facile' | 'mortelle') => [...tirerAuDanger(allies, { lieu: LIEU, danger, graine: 3 })];
+
+  it.each(['facile', 'mortelle'] as const)('%s : les combats corrigent la bande jusqu’au danger, ou rendent la plus proche', (danger) => {
+    const pas = essais(danger);
+    expect(pas[0]).toEqual({ tirage: expect.anything(), essai: 1 });
+    const fin = pas[pas.length - 1];
+    const part = (p: typeof fin) => p.mesure!.victoires / p.mesure!.combats;
+    expect(lireLaMesure(fin.mesure!).danger === danger || Math.max(...pas.map((p) => p.essai)) > 1).toBe(true);
+    expect(membresDuTirage(fin.tirage)).toBe(fin.tirage.bande.reduce((n, b) => n + b.effectif, 0));
+    expect(part(fin)).toBe((danger === 'facile' ? Math.max : Math.min)(...pas.filter((p) => p.mesure && p.mesure.combats === fin.mesure!.combats).map(part)));
+  }, 120_000);
+
+  it('sans allié, ou sans bande, tire sans combattre', () => {
+    expect([...tirerAuDanger(vide(), { lieu: LIEU, danger: 'facile', graine: 3 })].map((p) => p.mesure)).toEqual([undefined]);
+  });
+});
+
 describe('les dangers', () => {
   it('vont du plus faible au plus fort', () => {
     const parts = DANGERS.map((d) => d.part);
@@ -225,10 +265,17 @@ describe('les dangers', () => {
     const pertes = { engages: 0, horsDeCombat: 0, morts: 0 };
     const mesure = (victoires: number, impasses = 0) => lireLaMesure({ combats: 20, victoires, defaites: 20 - victoires - impasses, impasses, parCamp: { allie: pertes, ennemi: pertes } });
     for (const { id, seuil } of DANGERS) expect(mesure(Math.ceil(seuil * 20)).danger).toBe(id);
-    expect(mesure(20)).toEqual({ danger: 'facile', libelle: 'Facile', phrase: 'Sur 20 combats, vos alliés en gagnent 20.' });
-    expect(mesure(0)).toEqual({ danger: 'mortelle', libelle: 'Mortelle', phrase: 'Sur 20 combats, vos alliés n’en gagnent aucun.' });
+    expect(mesure(20)).toEqual({ danger: 'facile', libelle: 'Facile', phrase: 'Sur 20 combats, vos alliés en gagnent 20. En moyenne, aucun allié ne tombe.' });
+    expect(mesure(0)).toEqual({ danger: 'mortelle', libelle: 'Mortelle', phrase: 'Sur 20 combats, vos alliés n’en gagnent aucun. En moyenne, aucun allié ne tombe.' });
     expect(mesure(0, 20).danger).toBe('mortelle');
-    expect(lireLaMesure({ combats: 1, victoires: 1, defaites: 0, impasses: 0, parCamp: { allie: pertes, ennemi: pertes } }).phrase).toBe('Sur 1 combat, vos alliés en gagnent 1.');
+    expect(lireLaMesure({ combats: 1, victoires: 1, defaites: 0, impasses: 0, parCamp: { allie: pertes, ennemi: pertes } }).phrase).toMatch(/^Sur 1 combat, vos alliés en gagnent 1\./);
+  });
+
+  it('au bord de deux dangers, dit les deux ; les alliés tombés, morts compris, se comptent par combat', () => {
+    const allie = { engages: 80, horsDeCombat: 30, morts: 6 };
+    const lue = lireLaMesure({ combats: 20, victoires: 13, defaites: 7, impasses: 0, parCamp: { allie, ennemi: allie } });
+    expect(lue).toEqual({ danger: 'equilibree', libelle: 'Équilibrée à difficile', phrase: 'Sur 20 combats, vos alliés en gagnent 13. En moyenne, 1,8 allié sur 4 tombe.' });
+    expect(lireLaMesure({ combats: 20, victoires: 10, defaites: 10, impasses: 0, parCamp: { allie, ennemi: allie } }).libelle).toBe('Difficile');
   });
 });
 
@@ -269,5 +316,5 @@ describe('renommer', () => {
 
 it('une rencontre exportée seule n’emporte qu’elle, et revient telle quelle', () => {
   const r = ajouter(vide(), 'ennemi', GOBELIN, 2).rencontre;
-  expect(lireLeDocument(ecrireLeDocument([], [r]))).toEqual({ pnj: [], rencontres: [r], refus: [] });
+  expect(lireLeDocument(ecrireLeDocument([], [r]))).toEqual({ pnj: [], rencontres: [r], refus: [], ecartes: { pnj: [], rencontres: [] } });
 });

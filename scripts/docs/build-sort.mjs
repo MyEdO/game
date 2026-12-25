@@ -28,6 +28,7 @@ function rendu() {
   const OUTIL = 'build-sort'
   const DEF = 'src/data/schemas/defs/spells.ts'
   const VALEURS = 'src/data/schemas/grammaire/sort.ts'
+  const DUREES = 'src/data/schemas/grammaire/valeurs.ts'
   const JSON_SORTS = 'src/data/spells.json'
   const SPEC = 'src/engine/spellspec.ts'
   const RANGE = 'src/engine/spellRange.ts'
@@ -43,11 +44,11 @@ function rendu() {
   }
   const plat = (s) => s.replace(/\s+/g, ' ').trim().replaceAll('|', '\\|')
 
-  for (const p of [DEF, VALEURS, JSON_SORTS, SPEC, RANGE, DURATION]) ancre(p, 'source du générateur')
+  for (const p of [DEF, VALEURS, DUREES, JSON_SORTS, SPEC, RANGE, DURATION]) ancre(p, 'source du générateur')
 
   // ── La FORME d'une entrée : champs propres + méta d'édition, lus au def ───────────────────────────
 
-  const SCHEMAS = indexerConstantes([DEF, VALEURS])
+  const SCHEMAS = indexerConstantes([DEF, VALEURS, DUREES])
   const ENTREE = SCHEMAS.get('ritualSchema')
   const { text: DEF_SRC, sf: DEF_SF } = ENTREE
 
@@ -109,7 +110,7 @@ function rendu() {
     const entree = SCHEMAS.get(nom)
     const appel = entree && noyauZod(entree.decl.initializer, entree)
     if (!appel || !ts.isCallExpression(appel) || !/discriminatedUnion$/.test(appel.expression.getText(entree.sf)) || !ts.isArrayLiteralExpression(appel.arguments[1])) {
-      abandon(`\`${nom}\` n'est plus un \`z.discriminatedUnion('kind', [ … ])\` dans ${VALEURS}`)
+      abandon(`\`${nom}\` n'est plus un \`z.discriminatedUnion('kind', [ … ])\` dans ${VALEURS} ni ${DUREES}`)
     }
     const rows = appel.arguments[1].elements.map((m) => {
       m = noyauZod(m, entree)
@@ -317,7 +318,7 @@ traits/mutations/talents/consommables. **Ne jamais réinventer un widget de list
 
 Cas particuliers, mesurés sur la donnée :
 
-- **Projectile magique** — pas un \`GameOp\` : champs dédiés \`missile\`, \`damage\`, \`damagePerSL\`, \`ignorePA\`,
+- **Projectile magique** — pas un \`GameOp\` : champs dédiés \`missile\`, \`damage\`, \`damagePerSL\`, \`bypass\`,
   \`ignoreBE\`, lus par \`missileDamage\`/\`isMagicMissile\` (\`src/engine/magic.ts\`) et résolus comme
   une attaque. ${MISSILES} entrées aujourd'hui.
 - **Souffle** — \`breathAttack\`, délégué à l'attaque de zone du Trait Souffle, pas un \`GameOp\`.
@@ -326,7 +327,7 @@ Cas particuliers, mesurés sur la donnée :
 - **Contact** — la Portée \`touch\` demande en combat le Test de la règle \`sort-de-contact\` ; \`contactALaMain\` (aucune
   arme tenue ne l'établit) : ${CONTACTS_A_LA_MAIN}.
 - ⚠ **Deux vocabulaires de mitigation à ne pas confondre** : l'op \`wounds\` porte \`ignoreTB\`/
-  \`ignoreAP\`, tandis que les champs de Projectile de l'entrée portent \`ignorePA\`/\`ignoreBE\`.
+  \`ignoreAP\`, tandis que les champs de Projectile de l'entrée portent \`bypass\`/\`ignoreBE\`.
 - Toute référence vers un autre dataset (invocation, sort de créature, liste d'un culte) se fait par
   **id stable**, jamais par libellé.
 

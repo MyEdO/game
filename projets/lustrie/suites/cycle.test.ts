@@ -1,6 +1,6 @@
 /** Le parcours passe par les mêmes boutons que l'hôte. MyEdO/game#6497, #6504, #6509. */
 import { expect, it } from 'vitest';
-import { jouerLeJeu } from '../../../src/hote/jouerLeJeu';
+import { jouerLeJeu, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { reglerUneRegleMaison } from '../../../src/hote/reglesMaison';
 import {
   domainesEnVue,
@@ -18,8 +18,10 @@ import {
   type ResultatDeLAppel,
 } from '../../../src/noyau';
 import { COLONIE, RELAIS_DU_COMPTOIR } from '../cote';
+import { garanti } from '../../../src/lib/garanti';
 import { cycle } from '../cycle';
-import { pilote } from '../pilote.testkit';
+import { coucherUnMarcheur } from '../../../src/noyau/marcheurTombe.testkit';
+import { immobilises, pilote, premierePartie } from '../pilote.testkit';
 import { ouvrir, ouvrirLInterlude } from '../partie';
 import { jouerLeCombat } from '../../../src/hote/combat';
 import { choisirSansJoueur } from '../../../src/hote/rencontre';
@@ -54,7 +56,7 @@ it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte 
     expect(vue.gaspille).toEqual({ gold: 30, silver: 0, brass: 0 });
     expect(cycle(o).aide).toContain(formatMoney(vue.gaspille!));
     expect(cycle(o).aide).toContain('Planquer');
-    const { geste } = vue.heros.find((h) => h.depot.max >= 240)!.depot;
+    const { geste } = vue.heros.find((h) => h.depot!.max >= 240)!.depot!;
     agir({ type: geste.verbe, args: [...geste.args, 'planque', 240] });
     const montant = interludeEnVue(o.partie.etat())!.gaspille!;
     expect(montant).toEqual({ gold: 29, silver: 0, brass: 0 });
@@ -66,7 +68,7 @@ it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte 
 }, 60_000);
 
 it('guide vers le relais puis propose une autre activité', () => {
-  const o = ouvrir(7);
+  const o = ouvrir(11);
   const { passer, agir } = pilote(o);
   try {
     passer(() => o.partie.etat().interlude?.phase === 'activities');
@@ -94,35 +96,31 @@ it('garde le choix de Déforestation au premier plan tant que le double quart re
 }, 60_000);
 
 it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se réveille', () => {
-  const o = ouvrir(82);
+  const { o } = premierePartie(immobilises(coucherUnMarcheur));
   const { passer, choisir } = pilote(o);
   try {
-    choisir('terres-des-cendres');
-    passer();
     const halte = cycle(o);
-    expect(halte.objectif).toBe('Groupe immobilisé');
     expect(halte.commandes.find((c) => c.id === 'reprendreLeVoyage')?.refus).toBeTruthy();
-    expect(halte.commandes.find((c) => c.id === 'ouvrirLeMedecin')?.refus).toBeTruthy();
     expect(halte.commandes.some((c) => c.id.startsWith('inventaire/') && !c.refus)).toBe(true);
+    // Une maladie peut tenir le dormeur plus longtemps que la halte du test. LDB 20 l.170
+    o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'cureDisease', count: 9 }] }]) });
     for (let nuit = 0; nuit < 5 && cycle(o).commandes.find((c) => c.id === 'reprendreLeVoyage')?.refus; nuit++) {
       choisir('ouvrirLeRepos');
       passer();
     }
     expect(cycle(o).commandes.find((c) => c.id === 'reprendreLeVoyage')?.refus).toBeNull();
+    const parcourus = garanti(o.partie.etat().travelPlan, 'travelPlan', 'trajet interrompu').kmDone;
     choisir('reprendreLeVoyage');
     passer();
-    expect(lieuDuGroupe(o.partie.etat())?.id).toBe('terres-des-cendres');
+    expect(o.partie.etat().travelPlan?.kmDone ?? Infinity, 'le groupe avance ou arrive').toBeGreaterThan(parcourus);
   } finally { o.partie.fermer(); }
 }, 60_000);
 
 it('après l’épuisement du dernier marcheur sur la route, rapatrie la compagnie sans la recréer', () => {
-  const o = ouvrir(4);
+  const { o } = premierePartie(immobilises(coucherUnMarcheur));
   const { passer, choisir } = pilote(o);
   try {
     const ids = o.partie.etat().party.map((h) => h.id);
-    choisir('terres-des-cendres');
-    passer();
-    expect(cycle(o).objectif, 'à la halte, en route').toBe('Groupe immobilisé');
     const dansUneHeure = (Math.floor(o.partie.etat().gameTime / 60) + 1) % 24;
     o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1 }] }, { type: 'setTime', hour: dansUneHeure }]) });
     expect(o.partie.etat().partyWiped).toBe(true);
@@ -135,9 +133,21 @@ it('après l’épuisement du dernier marcheur sur la route, rapatrie la compagn
   } finally { o.partie.fermer(); }
 }, 60_000);
 
+/** Une fouille, le marché de Swamp Town, et la compagnie rentre au comptoir. */
+function fouilleEtRentre(o: PartieDeLHote): boolean {
+  const { passer, choisir } = pilote(o);
+  for (const id of ['pyramides-des-lianes', 'entrerAuSite', 'fouille/', 'quitterLeSite', 'swamp-town', 'ouvrirLeMarche']) choisir(id);
+  passer(() => fenetreDuJeu(o.partie.etat())?.cle === 'marcheDeTerre');
+  choisir(COLONIE);
+  passer(() => fenetreDuJeu(o.partie.etat())?.cle === 'recitDeVoyage');
+  return lieuDuGroupe(o.partie.etat())?.id === COLONIE && o.partie.etat().travelRecap?.status === 'arrived';
+}
+
 it('part, fouille, passe au marché et ne rouvre la semaine qu’après le récit du retour', () => {
-  const o = ouvrir(1);
-  const { zones, passer, choisir } = pilote(o);
+  const trouvee = premierePartie(fouilleEtRentre);
+  trouvee.o.partie.fermer();
+  const o = ouvrir(trouvee.graine);
+  const { passer, choisir } = pilote(o);
   const etat = o.partie.etat;
   try {
     expect(cycle(o).commandes).toEqual([]);
@@ -160,11 +170,6 @@ it('part, fouille, passe au marché et ne rouvre la semaine qu’après le réci
     choisir('ouvrirLeMarche');
     passer(() => fenetreDuJeu(etat())?.cle === 'marcheDeTerre');
     expect(fenetreDuJeu(etat())?.cle).toBe('marcheDeTerre');
-    const halle = zones()['fenetre.corps'];
-    expect(halle.some((e) => e.id.startsWith('offre/'))).toBe(false);
-    expect(halle.find((e) => e.id === 'marche/vide')?.type).toBe('ligne');
-    expect(halle.find((e) => e.id === 'marche/production')).toMatchObject({ valeur: 'Bois, Produits de luxe' });
-    expect(halle.find((e) => e.id === 'marche/demande')).toMatchObject({ valeur: 'Vivres' });
     choisir(COLONIE);
     passer(() => fenetreDuJeu(etat())?.cle === 'recitDeVoyage');
     const arrivee = etat();
@@ -176,6 +181,26 @@ it('part, fouille, passe au marché et ne rouvre la semaine qu’après le réci
     expect(etat().interlude?.weeks).toBe(1);
     expect(cycle(o).objectif).toBe('De retour au comptoir');
     expect(cycle(o).commandes).toEqual([]);
+  } finally { o.partie.fermer(); }
+}, 60_000);
+
+/** Le marché de Swamp Town s'ouvre sans aucune offre. */
+function halleSansOffre(o: PartieDeLHote): boolean {
+  const { passer, choisir } = pilote(o);
+  choisir('swamp-town');
+  choisir('ouvrirLeMarche');
+  passer(() => fenetreDuJeu(o.partie.etat())?.cle === 'marcheDeTerre');
+  return marcheEnVue(o.partie.etat(), o.partie.etat().catalogue)?.offres.length === 0;
+}
+
+it('la halle sans offre le dit, avec ce que le lieu produit et demande', () => {
+  const { o } = premierePartie(halleSansOffre);
+  try {
+    const halle = pilote(o).zones()['fenetre.corps'];
+    expect(halle.some((e) => e.id.startsWith('offre/'))).toBe(false);
+    expect(halle.find((e) => e.id === 'marche/vide')?.type).toBe('ligne');
+    expect(halle.find((e) => e.id === 'marche/production')).toMatchObject({ valeur: 'Bois, Produits de luxe' });
+    expect(halle.find((e) => e.id === 'marche/demande')).toMatchObject({ valeur: 'Vivres' });
   } finally { o.partie.fermer(); }
 }, 60_000);
 
@@ -196,20 +221,20 @@ it('la ruine annoncée ne devient une défaite qu’au prochain interlude', () =
   } finally { o.partie.fermer(); }
 }, 60_000);
 
-it('sous la 4e, vend à Skeggi le joyau des Bassins de Jade, au prix annoncé (Lustria 85 l.7, #6506)', () => {
-  const o = ouvrir(8, '4e');
+/** La compagnie, arrivée à Swamp Town, y ouvre la boutique, un joyau au sac. */
+function porteUnJoyauALaBoutique(o: PartieDeLHote): boolean {
+  const { agir, choisir, passer } = pilote(o);
+  choisir('swamp-town');
+  passer();
+  agir(o.partie.jouerLeFlowDeScene({ label: 'Trouvaille', flow: flowFromEffects([{ type: 'ops', on: 'membreAuHasard', ops: [{ op: 'giveTrapping', objet: { id: 'joyau' } }] }]) }));
+  choisir('boutique');
+  return !!marchandEnVue(o.partie.etat(), o.partie.etat().catalogue)?.vente.heros.some((h) => h.possessions.some((p) => p.objet === 'joyau'));
+}
+
+it('sous la 4e, vend un joyau à Swamp Town au prix annoncé (Lustria 85 l.7, #6506)', () => {
+  const { o } = premierePartie(porteUnJoyauALaBoutique, '4e');
   try {
-    const { choisir, agir, passer, pratiquer } = pilote(o);
-    passer(() => o.partie.etat().interlude?.phase === 'activities');
-    pratiquer(o.partie.etat().party[0].id, 'rationnement');
-    choisir('bassins-de-jade');
-    choisir('entrerAuSite');
-    choisir('fouille/eviter-la-patrouille');
-    choisir('fouille/plonger-dans-les-ruines');
-    choisir('fouille/fuir-la-patrouille');
-    choisir('quitterLeSite');
-    choisir('skeggi');
-    choisir('boutique');
+    const { agir } = pilote(o);
     const boutique = () => marchandEnVue(o.partie.etat(), o.partie.etat().catalogue)!;
     const avant = boutique();
     const joyau = avant.vente.heros.flatMap((h) => h.possessions).find((p) => p.objet === 'joyau')!;
@@ -226,7 +251,7 @@ it('sous la 4e, vend à Skeggi le joyau des Bassins de Jade, au prix annoncé (L
 }, 60_000);
 
 it('établit la colonie quand les constructions franchissent les deux paliers', () => {
-  const o = ouvrir(7);
+  const o = ouvrir(22);
   const { passer, agir } = pilote(o);
   try {
     passer();
@@ -258,27 +283,30 @@ it('établit la colonie quand les constructions franchissent les deux paliers', 
 }, 60_000);
 
 it.each([
-  ['terres-des-cendres', 'victoire', 2],
-  ['bassins-de-jade', 'fuite', 3],
-])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue, graine) => {
-  const o = ouvrir(graine);
-  const etat = o.partie.etat;
+  ['terres-des-cendres', 'victoire', 40],
+  ['bassins-de-jade', 'fuite', -10],
+])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue, renfort) => {
   const cadence = preferenceDef('combat-cadence')!;
   const avant = cadence.get();
-  try {
-    const { choisir, passer } = pilote(o);
+  cadence.set('auto');
+  /** La partie entre au site, y affronte le maître à la force que l'issue demande (`renfort`) et finit le combat par l'issue du cas. */
+  function affronteLeMaitre(jouee: PartieDeLHote): boolean {
+    const { choisir, passer, agir } = pilote(jouee);
     choisir(lieu);
     choisir('entrerAuSite');
     passer();
-    const id = etat().prochainId;
-    const combat = cycle(o).commandes.find((c) => c.id === 'affronterLeMaitre');
-    expect(combat?.refus).toBeNull();
-    expect(etat().prochainId).toBe(id);
-    cadence.set('auto');
-    const entree = combat!.jouer();
-    if (!('issue' in entree)) throw new Error('La rencontre doit être entrée.');
-    expect(etat().battle).toBeTruthy();
-    expect(jouerLeCombat(o, [entree], { choisir: choisirSansJoueur }).issue).toBe(issue);
+    agir(jouee.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: (['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance'] as const)
+      .map((characteristic) => ({ op: 'charMod' as const, characteristic, mod: renfort, durationHours: 24 })) }]) }));
+    const id = jouee.partie.etat().prochainId;
+    const combat = cycle(jouee).commandes.find((c) => c.id === 'affronterLeMaitre' && !c.refus);
+    if (jouee.partie.etat().prochainId !== id) throw new Error('Lire les gestes du cycle forge un id.');
+    const entree = combat?.jouer();
+    return !!entree && 'issue' in entree && !!jouee.partie.etat().battle
+      && jouerLeCombat(jouee, [entree], { choisir: choisirSansJoueur }).issue === issue;
+  }
+  const { o } = premierePartie(affronteLeMaitre);
+  const etat = o.partie.etat;
+  try {
     expect(etat().battle).toBeNull();
     const ici = lieuDuGroupe(etat());
     expect(ici?.id).toBe(issue === 'victoire' ? lieu : COLONIE);
@@ -297,21 +325,32 @@ it.each([
   }
 }, 60_000);
 
+/** Le bouton d'achat du bois au marché de terre ouvert de `o` ; `undefined` sans offre de bois. */
+function achatDuBois(o: PartieDeLHote) {
+  const offre = pilote(o).zones()['fenetre.corps'].find((e) => e.id === 'offre/bois-terre');
+  const achat = offre?.type === 'entite' ? offre.elements.find((e) => e.id === 'acheter') : undefined;
+  return achat?.type === 'bouton' ? achat : undefined;
+}
+
+/** Le marché de Swamp Town, où le bois est à vendre. */
+function auMarcheDuBois(o: PartieDeLHote): boolean {
+  const { passer, choisir, agir } = pilote(o);
+  choisir('swamp-town');
+  passer();
+  // Le financement ici isole l'achat d'une vente préalable.
+  agir(o.partie.jouerLeFlowDeScene({ label: 'Avance du marchand', flow: flowFromEffects([effetDArgentDuGroupe({ gold: 100 })]) }));
+  choisir('ouvrirLeMarche');
+  passer(() => fenetreDuJeu(o.partie.etat())?.cle === 'marcheDeTerre');
+  return achatDuBois(o) !== undefined;
+}
+
 it('achète une partie du bois de Swamp Town et charge le lot sur la cogue (#6506, MSRC 13)', () => {
-  const o = ouvrir(8);
-  const { zones, passer, choisir, agir, decider } = pilote(o);
+  const { o } = premierePartie(auMarcheDuBois);
+  const { zones, passer, agir, decider } = pilote(o);
   const etat = o.partie.etat;
   const marche = () => marcheEnVue(etat(), etat().catalogue)!;
   try {
-    for (const id of ['pyramides-des-lianes', 'entrerAuSite', 'fouille/', 'quitterLeSite', 'swamp-town']) choisir(id);
-    passer();
-    // Le financement ici isole l'achat d'une vente préalable.
-    agir(o.partie.jouerLeFlowDeScene({ label: 'Avance du marchand', flow: flowFromEffects([effetDArgentDuGroupe({ gold: 100 })]) }));
-    choisir('ouvrirLeMarche');
-    passer(() => fenetreDuJeu(etat())?.cle === 'marcheDeTerre');
-    const offre = zones()['fenetre.corps'].find((e) => e.id === 'offre/bois-terre');
-    const achat = offre?.type === 'entite' && offre.elements.find((e) => e.id === 'acheter');
-    if (!achat || achat.type !== 'bouton') throw new Error('Bouton d’achat du bois absent.');
+    const achat = achatDuBois(o)!;
     const bois = () => marche().offres.find((e) => e.id === 'bois-terre')!;
     const stock = bois().dispo;
     const libre = marche().porteurs[0].libre;

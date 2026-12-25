@@ -22,6 +22,7 @@ import { seedBattleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 poserLesSorts(PROJECTILE_DE_ZONE);
 
@@ -46,7 +47,7 @@ describe('ZdE ennemie — télégraphe visuel actorAoe (pose pendant le télégr
 
   function setupAiAreaCaster() {
     // Lanceur IA fort (DR ≥ NI du sort d'un seul jet), deux héros COLLÉS → un centre couvre les deux.
-    const e = spawnEnemy({ ref: 'humain' }, 'caster', { x: 5, y: 5 });
+    const e = spawnEnemy({ ref: 'humain' }, 'caster', { x: 5, y: 5 }, sourceDeLaGraine);
     e.kind = 'ennemi';
     e.characteristics.intelligence = 70; e.characteristics['force-mentale'] = 70;
     e.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 } as never];

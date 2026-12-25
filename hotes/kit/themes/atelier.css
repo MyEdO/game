@@ -75,7 +75,7 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 .dialogues .dialogue:has(.projet-des-plateaux) > .corps > .titre { display: none; }
 .dialogues .projet-des-plateaux { margin-top: 26px; }
 .dialogues .plateaux-de-projet { justify-content: center; }
-.dialogues :is(.plateau-de-projet, .plateau-de-projet > .vue) { max-width: 100%; }
+.dialogues .plateau-de-projet { max-width: 100%; }
 @media (max-width: 899px) {
   .atelier .entree-du-statbloc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .atelier :is(button.plaque, .segments > button), .dialogues button.plaque { min-height: 40px; }
@@ -85,6 +85,7 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
   .atelier details:not(.menu-de-gestes) > summary { padding-block: 10px; }
   .atelier :is(.liste-a-choisir .tete > button, .champ > input) { height: 40px; }
   .atelier .liste-a-choisir .deroulant :is(.entree, .ligne-groupe) { min-height: 40px; }
+  .atelier .ligne-de-liste[role="button"]:not(.a-precision, .a-deux-lignes) { height: 40px; }
 }
 @media (max-width: 560px) {
   .atelier .carriere { grid-auto-flow: row; }

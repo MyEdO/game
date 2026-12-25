@@ -14,10 +14,10 @@ import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Combatant, ShipPoste, Weapon, FireArc } from '../engine/types';
 import type { Scene } from './monde/scene';
 import { initialNet } from './etat'; // `resolveAttack` lit `net` (surfaçage de la défense, #989) — l'état forgé le porte
-import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -73,7 +73,7 @@ const mkGet = (sc: Scene, combatants: Combatant[], facing: Record<string, string
 describe('(A) Service — emplacement au sol : spawn lit les postes, le chef est servi (mannedPoste)', () => {
   it('SceneEntity NON-navire portant `postes` → `Combatant.postes` au spawn (comme la voie navale)', () => {
     const poste = { engin: { id: 'baliste' }, crewIds: ['gunner', 's1'] }; // PAS de `side` → exige `side` optionnel
-    const emplacement = spawnEnemy({ statblock: { name: 'Affût de baliste', char: { B: 20 } } as never }, 'emplacement', { x: 5, y: 5 }, { postes: [poste] });
+    const emplacement = spawnEnemy({ statblock: { name: 'Affût de baliste', char: { B: 20 } } as never }, 'emplacement', { x: 5, y: 5 }, sourceDeLaGraine, { postes: [poste] });
     expect(emplacement.postes).toBeTruthy();
     expect(emplacement.bodyShape).not.toBe('vehicule'); // AUCUN couplage navire (pas une coque)
   });
@@ -108,7 +108,7 @@ describe('(B) Tir — le chef sert la pièce et touche la cible (resolveAttack, 
       return c;
     });
     const [chef] = artilleurs;
-    const affut = spawnEnemy({ engin: id }, 'emplacement', { x: 5, y: 5 }, { postes: [{
+    const affut = spawnEnemy({ engin: id }, 'emplacement', { x: 5, y: 5 }, sourceDeLaGraine, { postes: [{
       engin: { id: id },
       crewIds: artilleurs.map((c) => c.id),
       ammo: { 'carreau-de-baliste': 2 },
@@ -250,7 +250,7 @@ describe('(E) AoE — mortier + bombe explosion frappe un groupe au sol (branche
     const hit: AreaHit = { passe: PASSE, attacker: chef, primaryTarget: cible, weapon: w, damage: 12, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 10 };
 
     const wa = a.wounds.current, wb = b.wounds.current, wf = far.wounds.current;
-    const { lines } = resolveWeaponArea(get, set, hit, areaTargets(null, combatants, 2), desDuTest);
+    const { lines } = resolveWeaponArea(get, set, hit, areaTargets(null, combatants, 2));
     expect(lines.length).toBeGreaterThan(0);
     expect(a.wounds.current).toBeLessThan(wa); // touché par le souffle
     expect(b.wounds.current).toBeLessThan(wb); // touché par le souffle

@@ -9,17 +9,17 @@ import { colons } from './colons';
 import { COLONIE, COTE, LIVRE_DE_LUSTRIE } from './cote';
 
 /** La composition de Lustrie, valeur d'adaptation MyEdO/game#7006 : quatre héros, une réserve, le cœur 5e par défaut,
- *  que le joueur change à l'accueil (MyEdO/game#7000), l'incantation de VDM (`magie-vdm-incantation`, VDM 02 l.5-7), les règles rapides
+ *  que le joueur change à l'accueil (MyEdO/game#7000), les règles rapides
  *  d'armure (`armure-regles-rapides`, LDB 63 l.95-103), sans privation de sommeil (`voyage-privation-de-sommeil`,
  *  MyEdO/game#5121), les Étapes de la jungle (`voyage-etapes`, Lustria 83) et l'avancement pendant l'interlude
  *  (`interlude-avancement-par-endeavour`, CRB 048 l.45, l.72) ; les libellés d'espèce (MyEdO/game#5232) et le livre de
  *  la colonie (`LIVRE_DE_LUSTRIE`). */
 export const JEU = {
-  id: 'lustrie', tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null,
+  id: 'lustrie', tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null,
   composition: {
     coeur: '5e',
     regles: {
-      'magie-vdm-incantation': true, 'armure-regles-rapides': true, 'voyage-privation-de-sommeil': false,
+      'armure-regles-rapides': true, 'voyage-privation-de-sommeil': false,
       'interlude-avancement-par-endeavour': true, 'voyage-etapes': true,
     },
     modifications: {

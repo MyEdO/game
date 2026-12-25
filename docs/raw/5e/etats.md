@@ -28,11 +28,30 @@
 
 ## CONDITIONS — règles générales : durée, Momentum, cumul et liste fermée
 
-Le chapitre **CONDITIONS** (`CRB 042 l.3`) pose les **Conditions** comme la représentation des effets de ce qui peut arriver au personnage en cours d'aventure. Elles se notent sur une feuille volante ou par des jetons. Chaque Condition porte **dans sa propre description** la durée habituelle de ses effets ; mais la **cause** d'une Condition — un Spell, une Critical Wound — peut **passer outre** cette durée (`CRB 042 l.5`).
+### Règle
+
+#### Subir un État
+
+- **Tu perds l'Élan** dès que tu en reçois un. Tu peux le regagner ensuite. (CRB 042 l.7)
+- **Chaque État dit combien il dure.** Un sort ou une Blessure critique peut en décider autrement. (CRB 042 l.5)
+
+#### En avoir plusieurs
+
+- **Le même plusieurs fois** : les malus s'ajoutent. Trois États Exténué donnent −3 DR à tous tes Tests. (CRB 042 l.11)
+- **Des États différents** : seul le plus fort malus compte. Deux Exténué et un Sonné donnent −2 DR, pas −3 DR. (CRB 042 l.13)
+- **À Terre, Inconscient, Souillé et Surpris** : tu l'es ou tu ne l'es pas. (CRB 042 l.49, CRB 042 l.111, CRB 042 l.125, CRB 042 l.133)
+
+#### S'en défaire tout de suite
+
+**Dépense un point de Chance** : tu retires un État. (CRB 042 l.33, CRB 025 l.11)
+
+### Preuves
+
+Le chapitre **CONDITIONS** (`CRB 042 l.3`) pose les **Conditions** comme la représentation des effets de ce qui peut arriver au personnage en cours d'aventure ; on les note sur une feuille volante ou par des jetons. Chaque Condition porte **dans sa propre description** la durée habituelle de ses effets ; mais la **cause** d'une Condition — un Spell, une Critical Wound — peut **passer outre** cette durée (`CRB 042 l.5`).
 
 > « Conditions represent the effects of things that can happen to you in the course of your adventures. The Conditions you suffer from can be recorded on a scrap sheet of paper, or you can use chits or counters to represent them. Each Condition explains how long any effects usually last in its description; however, it is possible the cause of a Condition — such as a Spell or Critical Wound — may override this. » — `CRB 042 l.5`
 
-Exemples de causes qui réécrivent la durée ou le retrait d'une Condition, tirés des tables de **Critical Wounds** (aire [`traumatisme`](traumatisme.md) — non retranscrites ici) : un *Stunned* « for 1 Round » (*Gut Blow*, `CRB 038 l.155`), un *Stunned* qui ne s'ôte que par Medical Attention (*Smashed Rib Cage*, `CRB 038 l.170`), un *Bleeding* qui ne s'ôte que par Surgery (*Internal Bleeding*, `CRB 038 l.172`), un *Fatigued* « that lasts for 1d10 days » (*Concussive Blow*, `CRB 038 l.117`), un *Blinded* qui ne s'ôte pas tant que les *Bleeding* demeurent (*Struck Forehead*, `CRB 038 l.111`). Le chapitre des Critical Wounds ajoute qu'une Critical Wound ne compte pas comme guérie tant que les Conditions qu'elle inflige ne sont pas retirées (`CRB 038 l.76`).
+Exemples de causes qui réécrivent la durée ou le retrait d'une Condition, tirés des tables de **Critical Wounds** (aire [`traumatisme`](traumatisme.md) — non retranscrites ici) : un *Stunned* pour 1 Round (*Gut Blow*, `CRB 038 l.155`), un *Stunned* qui ne s'ôte que par Medical Attention (*Smashed Rib Cage*, `CRB 038 l.170`), un *Bleeding* qui ne s'ôte que par Surgery (*Internal Bleeding*, `CRB 038 l.172`), un *Fatigued* qui dure 1d10 jours (*Concussive Blow*, `CRB 038 l.117`), un *Blinded* qui ne s'ôte pas tant que les *Bleeding* demeurent (*Struck Forehead*, `CRB 038 l.111`). Le chapitre des Critical Wounds ajoute qu'une Critical Wound ne compte pas comme guérie tant que les Conditions qu'elle inflige ne sont pas retirées (`CRB 038 l.76`).
 
 ### Conditions et Momentum
 
@@ -50,18 +69,18 @@ Constat de lecture : parmi les treize Conditions de la liste, **aucune** ne port
 
 Deux règles, à ne pas confondre (`CRB 042 l.9-13`) :
 
-- **la même Condition, plusieurs fois** : on peut subir plusieurs fois la même Condition, parfois plusieurs d'un coup par un même événement ; les **pénalités s'additionnent** (*stacked*). Trois *Bleeding* font perdre 3 Wounds par Round ; trois *Fatigued* infligent −3 SL à tous les Tests (`CRB 042 l.11`) ;
+- **la même Condition, plusieurs fois** : on peut subir plusieurs fois la même Condition, parfois plusieurs d'un coup par un même événement ; les **pénalités s'additionnent** . Trois *Bleeding* font perdre 3 Wounds par Round ; trois *Fatigued* infligent −3 SL à tous les Tests (`CRB 042 l.11`) ;
 - **des Conditions différentes à la fois** : leurs effets **ne se cumulent pas** ; on subit **la plus forte des deux pénalités** et on l'applique. L'exemple du livre : 2 *Fatigued* (−2 SL, `CRB 042 l.93`) et 1 *Stunned* (−1 SL, `CRB 042 l.115`) donnent −2 SL à tous les Tests actifs, pas −3 SL (`CRB 042 l.13`).
 
 > « You can be subject to the same Condition more than once; indeed, sometimes you will receive multiples of the same Condition from a single event. If this occurs, any penalties suffered are stacked. So, if you have 3 *Bleeding* Conditions, you are losing a worrying 3 Wounds per Round; or if you have 3 *Fatigued* Conditions, you suffer -3 SL to all Tests. » — `CRB 042 l.11`
 
 > « You can also be subject to multiple, different Conditions at once. When this occurs, the effects do not stack; you suffer the highest of the two penalties and apply it. So, if you had 2 *Fatigued* and 1 *Stunned* Condition, you would suffer a -2 SL penalty to all active Tests, not -3 SL. » — `CRB 042 l.13`
 
-**Les quatre Conditions qui ne s'empilent pas** — leur propre description déroge à `l.11` : *Besmirched* (`CRB 042 l.49`), *Prone* (`CRB 042 l.111`), *Surprised* (`CRB 042 l.125`), *Unconscious* (`CRB 042 l.133`). Chacune est détaillée à son topic.
+**Les quatre Conditions qui ne s'empilent pas** — leur propre description déroge au cumul (`CRB 042 l.11`) : *Besmirched* (`CRB 042 l.49`), *Prone* (`CRB 042 l.111`), *Surprised* (`CRB 042 l.125`), *Unconscious* (`CRB 042 l.133`).
 
 ### COMPLETE CONDITION LIST — la liste fermée
 
-La liste complète compte **treize** Conditions (`CRB 042 l.15-29`), toutes définies sous **Master Condition List** (`CRB 042 l.35`), dans cet ordre :
+La liste complète compte **treize** Conditions (`CRB 042 l.15-29`), que définit la **Master Condition List** (`CRB 042 l.35`) : *Ablaze*, *Besmirched*, *Bleeding*, *Blinded*, *Broken*, *Deafened*, *Entangled*, *Fatigued*, *Poisoned*, *Prone*, *Stunned*, *Surprised* et *Unconscious*.
 
 > « - *Ablaze*
 > - *Besmirched*
@@ -77,17 +96,17 @@ La liste complète compte **treize** Conditions (`CRB 042 l.15-29`), toutes déf
 > - *Surprised*
 > - *Unconscious* » — `CRB 042 l.17-29`
 
-L'index du livre range **douze** des treize sous « (Condition) » aux folios 185-187 (*Ablaze* et *Bleeding* `CRB 121 l.7`, *Besmirched* `l.38` — et « Besmirched Condition 185 » `l.34` —, *Broken* `l.59`, *Entangled* `l.71`, *Fatigued* `l.95`, *Deafened* `l.106`, *Poisoned* `l.234`, *Prone* `l.243`, *Stunned* `l.275`, *Surprised* `l.287`, *Unconscious* `l.313`) ; ***Blinded* n'y a pas d'entrée** (motif cherché : `Blind` dans `121 - Index.md`, seules réponses *Blind Justice* et *Blinding Light*, `l.33`, `l.35`). Le chapitre **USING THE RULES** renvoie au chapitre (« **Conditions**, page 184 », `CRB 026 l.17`).
+Constat : l'index du livre range **douze** des treize sous « (Condition) » aux folios 185-187 (*Ablaze* et *Bleeding* `CRB 121 l.7`, *Besmirched* `l.38` — et « Besmirched Condition 185 » `l.34` —, *Broken* `l.59`, *Entangled* `l.71`, *Fatigued* `l.95`, *Deafened* `l.106`, *Poisoned* `l.234`, *Prone* `l.243`, *Stunned* `l.275`, *Surprised* `l.287`, *Unconscious* `l.313`) ; ***Blinded* n'y a pas d'entrée** (motif cherché : `Blind` dans `121 - Index.md`, seules réponses *Blind Justice* et *Blinding Light*, `l.33`, `l.35`). Le chapitre **USING THE RULES** renvoie au chapitre (« **Conditions**, page 184 », `CRB 026 l.17`).
 
 ### CONDITIONS AND FORTUNE — retirer une Condition par un Fortune Point
 
-L'encadré **CONDITIONS AND FORTUNE** (`CRB 042 l.31`) : un **Fortune Point retire une seule instance** (*a single instance*) de **n'importe quelle Condition**, soit un Fortune Point par instance retirée ; débilitantes, les Conditions restent gérables avec prudence (`CRB 042 l.33`, verbatim ci-dessous). La dépense est listée au chapitre **FATE AND FORTUNE** (« Remove one Condition (page 184). », `CRB 025 l.11`, porteur : fiche [`tests`](tests.md#fortune--spend-a-fortune-point-to-et-replenishing-fortune)). La seule restriction propre à une Condition est celle d'*Unconscious* : retirée par Fortune sans que la cause soit résolue, elle revient en fin de Round (`CRB 042 l.137`, topic [Unconscious — inconscient, Helpless et réveil](#unconscious--inconscient-helpless-et-réveil)).
+L'encadré **CONDITIONS AND FORTUNE** (`CRB 042 l.31`) : un **Fortune Point retire une seule instance** de **n'importe quelle Condition**, soit un Fortune Point par instance retirée (`CRB 042 l.33`, verbatim ci-dessous). La dépense est listée au chapitre **FATE AND FORTUNE** (`CRB 025 l.11`, porteur : fiche [`tests`](tests.md#fortune--spend-a-fortune-point-to-et-replenishing-fortune)). La seule restriction propre à une Condition est celle d'*Unconscious* : retiré par Fortune sans que la cause soit résolue, il revient en fin de Round (`CRB 042 l.137`, topic [Unconscious — inconscient, Helpless et réveil](#unconscious--inconscient-helpless-et-réveil)).
 
 > « You may remove a single instance of any Condition with a Fortune Point, so while they are debilitating, they can be managed if you are careful (see page 133). » — `CRB 042 l.33`
 
 ### Les Conditions et les 0 Wounds
 
-Le chapitre des Conditions ne pose **aucune règle générale** liant 0 Wounds à une Condition : la règle des Wounds (plancher à 0, Critical Wound au-delà) vit au chapitre **INJURY, HEALING, AND DEATH** (`CRB 038 l.9`, `l.45`, aire [`traumatisme`](traumatisme.md)), et c'est **chaque Condition** qui dit ce qu'elle fait à 0 Wounds :
+Le chapitre des Conditions ne pose **aucune règle générale** liant 0 Wounds à une Condition : la règle des Wounds (plancher à 0, Critical Wound au-delà) vient du chapitre **INJURY, HEALING, AND DEATH** (`CRB 038 l.9`, `CRB 038 l.45`, aire [`traumatisme`](traumatisme.md)), et c'est **chaque Condition** qui dit son effet à 0 Wounds :
 
 - *Ablaze* : si ses Damage **réduisent à 0 Wounds**, Critical Wound au **Body** (`CRB 042 l.41`) ;
 - *Bleeding* : à 0 Wounds, on **cesse de perdre des Wounds** et on teste chaque Round contre l'*Unconscious* ; inconscient, saignant et à 0 Wounds, on jette le d10 de mort, et atteindre 10 *Bleeding* ou plus dans cet état tue (`CRB 042 l.53-55`) ;
@@ -95,7 +114,7 @@ Le chapitre des Conditions ne pose **aucune règle générale** liant 0 Wounds �
 
 > « Wound loss represents minor cuts, bruises, and depleted reserves of energy. Wounds are lost by sustaining Damage (page 164). The lowest number of Wounds you can ever have is 0. If you would be taken to negative Wounds, you instead suffer a Critical Wound. » — `CRB 038 l.9`
 
-Hors du chapitre, plusieurs règles donnent l'*Unconscious* **à 0 Wounds** : suffocation et noyade (`CRB 037 l.51`), froid et chaleur (`CRB 037 l.57`, `l.59`) — aires [`combat`](combat.md) / `deplacement` (fiche à extraire). La mort à l'*Unconscious* quand on porte plus de Critical Wounds que son Toughness Bonus, et le **Sudden Death** du GM à 0 Wounds, sont à l'aire `traumatisme` (`CRB 038 l.92`, `l.94-98`).
+Hors du chapitre, plusieurs règles donnent l'*Unconscious* **à 0 Wounds** : suffocation et noyade (`CRB 037 l.51`), froid et chaleur (`CRB 037 l.57`, `l.59`) — aires [`combat`](combat.md) / [`deplacement`](deplacement.md). La mort à l'*Unconscious* quand on porte plus de Critical Wounds que son Toughness Bonus, et le **Sudden Death** du GM à 0 Wounds, sont à l'aire `traumatisme` (`CRB 038 l.92`, `l.94-98`).
 
 ### Appendix IV — Conditions Reference, résumé de rappel
 
@@ -177,11 +196,25 @@ La liste complète ne compte que treize Conditions (`CRB 042 l.17-29`) et *Fear*
 
 ## Ablaze — en feu : Damage en fin de Round
 
+### Règle
+
+#### Effets
+
+**À la fin du Round, tu subis 1d10 Dégâts**, +1 par État En Flammes après le premier. Retranche ton Bonus d'Endurance et l'armure de ton endroit le moins protégé. (CRB 042 l.41)
+
+**Si tu tombes à 0**, tu subis une Blessure critique au corps. (CRB 042 l.41)
+
+#### S'en défaire
+
+**Test d'Athlétisme.** Réussi, retires-en 1, et 1 de plus par DR après le premier. Plus facile dans le sable, plus dur dans une cuisine pleine d'huile. (CRB 042 l.43)
+
+### Preuves
+
 *Ablaze*, c'est **être en feu**. La Condition ne s'applique normalement qu'aux créatures **inflammables** (vêtements combustibles, par exemple), mais certains effets magiques et divins embrasent même l'ininflammable (`CRB 042 l.39`).
 
 **Effet.** À la **fin de chaque Round**, on subit **1d10 Damage**, réduits par le **Toughness Bonus** et par les **Armour Points de la Hit Location la moins protégée**. Chaque *Ablaze* supplémentaire ajoute **+1 Damage** : trois *Ablaze* infligent 1d10 + 2 Damage. Si ces Damage **réduisent à 0 Wounds**, on subit une **Critical Wound au Body** (`CRB 042 l.41`).
 
-**Retrait.** Un **Athletics Test réussi** retire 1 *Ablaze*, plus un par SL après le premier. La GM module la Difficulty selon les circonstances — étouffer les flammes dans le sable est bien plus facile que dans une cuisine imbibée d'huile (`CRB 042 l.43`).
+**Retrait.** Un **Athletics Test réussi** retire 1 *Ablaze*, plus un par SL après le premier. Le GM module la Difficulty selon les circonstances — étouffer les flammes dans le sable est bien plus facile que dans une cuisine imbibée d'huile (`CRB 042 l.43`).
 
 Texte verbatim complet :
 
@@ -227,6 +260,19 @@ Le résumé d'Appendix IV omet toute la `l.39` — la Condition « normally appl
 
 ## Besmirched — souillé : Disadvantage en Fellowship
 
+### Règle
+
+#### Effets
+
+- **Tu es couvert d'immondices** : un Désavantage à tous tes Tests de Sociabilité. (CRB 042 l.47)
+- **Il ne se cumule pas.** (CRB 042 l.49)
+
+#### S'en défaire
+
+**Lave-toi.** (CRB 042 l.47)
+
+### Preuves
+
 *Besmirched*, c'est être **couvert d'immondices** — effluents, sang fétide, mucus de troll ou autre substance répugnante. Pas une simple crotte de rat sous la semelle : être *Besmirched*, c'est être **saturé** de saleté nocive. **Tant qu'on n'a pas pu se laver**, on subit **Disadvantage à tous les Fellowship Tests** (`CRB 042 l.47`).
 
 **Ne s'empile pas** : on est *Besmirched* ou on ne l'est pas (`CRB 042 l.49`).
@@ -259,11 +305,33 @@ Le retrait tient à « a chance to clean yourself » (`CRB 042 l.47`) : ni duré
 
 ## Bleeding — hémorragie : Wound perdue par Round et mort à 0 Wounds
 
+### Règle
+
+#### Effets
+
+**Perds 1 Blessure à la fin du Round**, sans compter ni Bonus d'Endurance ni armure. (CRB 042 l.53)
+
+#### À 0 Blessure
+
+1. **Tu ne perds plus de Blessures**, mais fais un Test de Résistance Intermédiaire (+0 DR) à la fin du Round. Raté, tu tombes Inconscient. (CRB 042 l.53)
+2. **Inconscient, lance 1d10 à la fin du Round** : tu meurs si tu fais ton nombre d'États Hémorragique ou moins. (CRB 042 l.55)
+3. **Un 10 te sauve un peu** : 1 de moins. (CRB 042 l.55)
+
+**Tu meurs aussitôt** si tu en as dix ou plus. Et tu ne te réveilles pas tant qu'il en reste. (CRB 042 l.55)
+
+#### S'en défaire
+
+- **Chaque Blessure guérie**, par n'importe quel moyen, en retire 1. (CRB 042 l.57)
+- **Test de Guérison Intermédiaire (+0 DR)** : réussi, il en retire le Bonus d'Intelligence du soigneur + ses DR. (CRB 042 l.57)
+- **Un bandage** : une Action, sans Test, en retire 1. Il peut aller avec le Test de Guérison, même raté. (CRB 042 l.57)
+
+### Preuves
+
 *Bleeding*, c'est **saigner abondamment**.
 
 **Effet.** On perd **1 Wound à la fin de chaque Round**, en ignorant **Toughness Bonus et Armour Points**. **À 0 Wounds**, on **cesse de perdre des Wounds** ; à la place, à la fin de chaque Round, on fait un **Challenging (+0 SL) Endurance** Test pour ne pas tomber *Unconscious* (`CRB 042 l.53`).
 
-**Gain réduit.** Le Talent *Implacable* : « Any time you would gain one or more *Bleeding* Conditions, you gain one less. » — `CRB 021 l.332`
+**Gain réduit.** Avec le Talent *Implacable*, chaque fois que l'on gagnerait un ou plusieurs *Bleeding*, on en gagne un de moins (`CRB 021 l.332`).
 
 **Mort.** Si l'on est à la fois *Unconscious*, *Bleeding* et à 0 Wounds, on jette **un d10 à la fin de chaque Round** : un résultat **inférieur ou égal au nombre de *Bleeding*** tue ; un **10** retire un *Bleeding*. On **ne peut pas se réveiller** tant que tous les *Bleeding* ne sont pas retirés. Atteindre **10 *Bleeding* ou plus** dans cet état **tue** (`CRB 042 l.55`).
 
@@ -282,7 +350,7 @@ Texte verbatim complet :
 
 Hors du chapitre :
 - l'encadré **THE HEAL SKILL AND BLEEDING CONDITIONS** : le Heal ne soigne des Wounds qu'une fois par incident, mais on peut encore l'employer pour retirer des *Bleeding*, un par Wound qui aurait été récupérée (`CRB 038 l.21-23`, aire `traumatisme`) ;
-- le trapping **Bandage** : « Removes 1 *Bleeding* Condition. This uses up the bandage. » (`CRB 100 l.44`, aire `equipement`, fiche à extraire) ;
+- le trapping **Bandage** retire 1 État *Hémorragique* ; il est alors usé (`CRB 100 l.44`, fiche [`equipement`](equipement.md)) ;
 - *Bleeding* est l'une des sources d'*Unconscious* qui, au-delà de Toughness Bonus Critical Wounds, enclenchent la mort du chapitre **Death** (`CRB 038 l.92`, aire `traumatisme`) ;
 - les tables de Critical Wounds sont la source principale de *Bleeding* (`CRB 038 l.100-197`, aire `traumatisme`).
 
@@ -315,13 +383,27 @@ Le chapitre des Conditions fixe le Heal Test qui retire des *Bleeding* à **Chal
 - [CONDITIONS — règles générales : durée, Momentum, cumul et liste fermée](#conditions--règles-générales--durée-momentum-cumul-et-liste-fermée) — Les Conditions et les 0 Wounds
 - [Cheating Death — How Did That Miss? et Not Today!](tests.md#cheating-death--how-did-that-miss-et-not-today) — fiche `tests`
 - aire [`traumatisme`](traumatisme.md) — Critical Wounds, Heal, mort, `CRB 038`
-- aire `equipement` (fiche à extraire) — Bandage, `CRB 100`
+- fiche [`equipement`](equipement.md) — Bandage, `CRB 100`
 
 **Implémente :** [État calculé](../implemente.generated.md#5eetatsecart-raw-appendix-iv-sur-bleeding-arret-a-0-wounds-et-retrait-omis)
 
 ---
 
 ## Blinded — aveuglé
+
+### Règle
+
+#### Effets
+
+- **Tu ne vois rien** : pas de tir, pas de lecture. (CRB 042 l.61)
+- **Un Désavantage au corps à corps**, et aux Tests où voir aide beaucoup, comme grimper ou chevaucher. (CRB 042 l.61)
+- **On te frappe avec un Avantage** au corps à corps, sauf si l'attaquant est Aveuglé lui aussi. (CRB 042 l.61)
+
+#### S'en défaire
+
+**Tout seul** : un de moins à la fin de ton Tour. Causé par un poison ou une blessure, il peut durer plus. (CRB 042 l.63)
+
+### Preuves
 
 *Blinded* : un éclair aveuglant, du sang dans les yeux ou une terrible blessure empêche de voir (`CRB 042 l.61`).
 
@@ -366,6 +448,21 @@ Le chapitre 042 dit qu'un *Blinded* de poison ou de blessure « may persist for 
 
 ## Broken — brisé : fuite et ralliement
 
+### Règle
+
+#### Effets
+
+- **Tu fuis** avec ton Mouvement et tu cours avec ton Action, jusqu'à trouver une cachette hors de vue. Là, ton Action sert à mieux te cacher. (CRB 042 l.67)
+- **−1 DR à tous les Tests**, sauf pour courir ou te cacher. (CRB 042 l.67)
+
+#### S'en défaire
+
+- **À la fin du Round, si tu n'es pas Engagé** : Test de Calme. Réussi, retires-en 1, et 1 de plus par DR après le premier. (CRB 042 l.69)
+- **Un Round entier caché**, hors de vue de tout ennemi : 1 de moins. (CRB 042 l.69)
+- **Un allié t'encourage** par un Test de Commandement réussi : 1 de moins, et 1 de plus par DR après le premier. (CRB 037 l.27)
+
+### Preuves
+
 *Broken*, c'est être **terrifié, vaincu, paniqué**, ou autrement convaincu qu'on va mourir (`CRB 042 l.67`).
 
 **Effet** (`CRB 042 l.67`) :
@@ -401,7 +498,7 @@ Hors du chapitre :
 
 ### Difficulty du Cool Test de ralliement
 
-Le Cool Test de ralliement (`CRB 042 l.69`) ne porte pas de Difficulty : la règle générale le fait **Challenging (+0 SL)** (`CRB 024 l.77`, fiche [`tests`](tests.md#difficulty-and-character-modifiers--difficulty-table)), la Difficulty étant par ailleurs fixée par la GM (`CRB 024 l.60`).
+Le Cool Test de ralliement (`CRB 042 l.69`) ne porte pas de Difficulty : la règle générale le fait **Challenging (+0 SL)** (`CRB 024 l.77`, fiche [`tests`](tests.md#difficulty-and-character-modifiers--difficulty-table)), la Difficulty étant par ailleurs fixée par le GM (`CRB 024 l.60`).
 
 > « If a difficulty is not specified, you should assume it is Challenging (+0 SL). Most Tests made during Combat are Challenging (+0 SL). » — `CRB 024 l.77`
 
@@ -416,7 +513,7 @@ Le résumé d'Appendix IV emploie le Move **et** l'Action à Flee, là où le ch
 **Sources RAW** :
 - `CRB 042 l.65-69` — **Broken** : Flee au Move et Sprint à l'Action, obligatoires jusqu'à la cachette ; −1 SL hors course et dissimulation ; pas de ralliement Engaged ; Cool Test de fin de Round ; un Round caché retire 1 *Broken*
 - `CRB 119 l.29-33` — résumé d'Appendix IV (écart nommé ci-dessus)
-- `CRB 024 l.60`, `l.77` — Difficulty fixée par la GM ; Challenging (+0 SL) faute de précision — fiche `tests`
+- `CRB 024 l.60`, `l.77` — Difficulty fixée par le GM ; Challenging (+0 SL) faute de précision — fiche `tests`
 - `CRB 035 l.29-31`, `l.35-37`, `l.53-57` — Engaged, Sprinting, Fleeing — aire `combat`
 - `CRB 037 l.27` — Leadership retire des *Broken* — aire `combat`
 - `CRB 041 l.43` — *Terror* donne des *Broken* — aire `psychologie`
@@ -433,6 +530,18 @@ Le résumé d'Appendix IV emploie le Move **et** l'Action à Flee, là où le ch
 ---
 
 ## Deafened — assourdi
+
+### Règle
+
+#### Effets
+
+**Tu ne comprends pas ce qu'on te dit**, sauf si tu peux lire sur les lèvres avec le Talent qui le permet. (CRB 042 l.73)
+
+#### S'en défaire
+
+**Chaque minute, soit 6 Rounds** : Test de Résistance Intermédiaire (+0 DR). Réussi, retires-en 1, et 1 de plus par DR après le premier. (CRB 042 l.73)
+
+### Preuves
 
 *Deafened* : un bruit violent ou un coup à la tête rend **temporairement sourd**. Tant qu'on a un *Deafened*, on **ne comprend pas ce que disent les autres personnages**, sauf à pouvoir employer le Talent ***Lip Reading***. **Toutes les minutes (6 Rounds)**, on peut faire un **Challenging (+0 SL) Endurance** Test : un succès retire 1 *Deafened*, plus 1 par SL au-delà du premier (`CRB 042 l.73`).
 
@@ -465,13 +574,40 @@ La définition ne porte qu'un effet : ne pas comprendre ce que disent les autres
 
 ## Entangled — entravé : STRENGTH OF MATERIALS
 
+### Règle
+
+#### Effets
+
+- **Pas de Mouvement.** (CRB 042 l.77)
+- **−1 DR aux actions où tu bouges**, Empoignade comprise. (CRB 042 l.77)
+
+#### S'en défaire
+
+**Ton Action** : Test opposé de Force contre ce qui te tient. Réussi, retires-en 1, et 1 de plus par DR après le premier. (CRB 042 l.77)
+
+#### Ce qui te tient n'a pas de Force
+
+| Matière | Force |
+|---|---|
+| Laine | 10 |
+| Ficelle | 25 |
+| Corde | 45 |
+| Menottes | 65 |
+| Grosse chaîne de fer | 105 |
+
+(CRB 042 l.85-89)
+
+### Preuves
+
 *Entangled* : on est **pris dans quelque chose qui restreint le mouvement** — cordes, toile d'araignée, ou la poigne ferme d'un adversaire (`CRB 042 l.77`).
 
 **Effet** (`CRB 042 l.77`) :
-- à son Turn, on **ne peut pas Move** ;
+- à son Turn, on **n'a pas de Move** ;
 - toutes les actions impliquant un mouvement, de quelque sorte que ce soit, subissent **−1 SL** (Grappling compris, page 167).
 
 **Retrait** (`CRB 042 l.77`) : en guise d'**Action**, on retire un *Entangled* en **gagnant un Opposed Strength Test contre la source** de l'entrave ; chaque SL après le premier retire un *Entangled* de plus. Si la source **n'a pas de caractéristique Strength**, la table **STRENGTH OF MATERIALS** donne la Strength à opposer (`CRB 042 l.79`).
+
+**Lecture maison révisable** (#7629). Le livre parle d'une seule source (`CRB 042 l.77`) et ne dit pas quoi opposer quand plusieurs tiennent la même victime. Le Test affronte la plus dure de celles qui tiennent encore : la plus grande Strength, et à égalité la dernière posée. Les *Entangled* retirés sont d'abord ceux de cette source, puis ceux des autres. Une source hors de combat n'oppose rien, sauf la Strength que sa pose a fixée. Même lecture en 4e : [4e/etats.md](../4e/etats.md#empêtré).
 
 Texte verbatim complet :
 
@@ -479,7 +615,7 @@ Texte verbatim complet :
 
 > « If you have an *Entangled* Condition as a result of being caught up with something that doesn't have a Strength characteristic, refer to the **Strength of Materials** Table to decide the Strength to use in an opposed test. » — `CRB 042 l.79`
 
-**STRENGTH OF MATERIALS** (`CRB 042 l.81-89`), verbatim :
+**STRENGTH OF MATERIALS** (`CRB 042 l.81-89`) :
 
 | Material         | Strength |
 |------------------|----------|
@@ -523,6 +659,21 @@ Hors du chapitre — **Combat Modifiers** : la table **MELEE ATTACK MODIFIERS** 
 ---
 
 ## Fatigued — fatigué : -1 SL et repos
+
+### Règle
+
+#### Effets
+
+**−1 DR à tous tes Tests.** (CRB 042 l.93)
+
+#### S'en défaire
+
+- **Une nuit de sommeil**, après une journée de travail dur, une marche forcée ou un poison. (CRB 042 l.95)
+- **Quelques minutes**, après un combat éprouvant, une Frénésie ou un État Sonné. (CRB 042 l.95)
+- **En ôtant la cause**, pour une charge trop lourde, une maladie, le froid ou la chaleur. (CRB 042 l.97)
+- **Une prière ou un sort.** (CRB 042 l.93)
+
+### Preuves
 
 *Fatigued*, c'est être **épuisé ou stressé**, et avoir besoin de repos. On subit **−1 SL à tous les Tests**. Un *Fatigued* se retire normalement par **le repos, une Prayer ou un Spell** (`CRB 042 l.93`).
 
@@ -586,13 +737,31 @@ Le résumé d'Appendix IV omet toute la phrase des durées (nuit de sommeil, que
 
 ## Poisoned — empoisonné : -1 SL, Wound perdue et Endurance
 
+### Règle
+
+#### Être empoisonné › Chaque Round
+
+**Tant que tu es *Empoisonné*** : −1 DR à tous tes Tests. (CRB 042 l.101)
+
+1. **À la fin du Round, perds 1 Blessure**, sans compter le Bonus d'Endurance ni les PA. (CRB 042 l.101)
+2. **Fais un Test de Résistance**, Intermédiaire (+0 DR) si le poison n'en dit rien. Un Test de Guérison, par toi ou un autre, donne le même résultat. (CRB 042 l.105)
+3. **Réussi** : retire 1 État *Empoisonné*, et 1 de plus par DR après le premier. (CRB 042 l.105)
+4. **Le dernier retiré**, prends 1 État *Exténué*. (CRB 042 l.105)
+
+#### Être empoisonné › À 0 Blessure
+
+- **Tu ne peux rien soigner** tant qu'il te reste un État *Empoisonné*. (CRB 042 l.103)
+- **Tu tombes *Inconscient*** : un Test de Résistance chaque fois que passent autant de Rounds que ton Bonus d'Endurance, ou la mort. (CRB 042 l.103)
+
+### Preuves
+
 *Poisoned* : on a été **empoisonné** ou on a reçu un **venin** (`CRB 042 l.101`).
 
 **Effet.** Tant qu'on est *Poisoned* : **−1 SL à tous les Tests**, et **1 Wound perdue à la fin de chaque Round**, en ignorant Toughness Bonus et Armour Points (`CRB 042 l.101`).
 
 **À 0 Wounds et inconscient** (`CRB 042 l.103`) :
 - atteindre 0 Wounds en étant *Poisoned* empêche de **soigner la moindre Wound** tant que tous les *Poisoned* ne sont pas retirés ;
-- tomber *Unconscious* en étant *Poisoned* impose un **Endurance Test tous les Toughness Bonus Rounds**, sous peine de « die horribly ».
+- tomber *Unconscious* en étant *Poisoned* impose un **Endurance Test tous les Toughness Bonus Rounds**, sous peine d'une mort horrible.
 
 **Retrait** (`CRB 042 l.105`) :
 - à la **fin de chaque Round**, on peut tenter un Endurance Test (« **Challenging (+0 SL)** ») : un succès retire 1 *Poisoned*, plus un par SL après le premier ;
@@ -621,7 +790,7 @@ Le même paragraphe fixe l'Endurance Test de fin de Round à **Challenging (+0 S
 ### Poisoned à 0 Wounds et Endurance Test de l'inconscient
 
 - *Bleeding* arrête sa perte de Wounds à 0 (`CRB 042 l.53`) ; *Poisoned* n'a pas cette clause (`CRB 042 l.101-103`). Rien n'arrête donc la Wound perdue par Round : à 0 Wounds, la perte qui mènerait sous 0 donne une **Critical Wound** par la règle générale (`CRB 038 l.9`).
-- L'Endurance Test *every Toughness Bonus Rounds* de l'empoisonné inconscient (`CRB 042 l.103`) ne porte pas de Difficulty : il est **Challenging (+0 SL)** par la règle générale (`CRB 024 l.77`), à moins que la clause « The Difficulty of these Tests is determined by the poison or venom » (`CRB 042 l.105`) ne le vise aussi ; elle suit les Tests de retrait de `l.105`, et le livre ne dit pas si « these Tests » inclut celui de `l.103`.
+- L'Endurance Test de l'empoisonné inconscient, tous les Toughness Bonus Rounds, (`CRB 042 l.103`) ne porte pas de Difficulty : il est **Challenging (+0 SL)** par la règle générale (`CRB 024 l.77`), à moins que la clause qui laisse la Difficulty au poison (`CRB 042 l.105`) ne le vise aussi : le livre ne le dit pas.
 
 > « If you would be taken to negative Wounds, you instead suffer a Critical Wound. » — `CRB 038 l.9`
 
@@ -650,13 +819,27 @@ Le résumé d'Appendix IV omet la clause « The Difficulty of these Tests is det
 - [Fatigued — fatigué : -1 SL et repos](#fatigued--fatigué---1-sl-et-repos)
 - [Bleeding — hémorragie : Wound perdue par Round et mort à 0 Wounds](#bleeding--hémorragie--wound-perdue-par-round-et-mort-à-0-wounds)
 - [Maladies, Infections & Effets des poisons](maladies.md) — poisons, `CRB 040`
-- aire `equipement` (fiche à extraire) — catalogue des poisons, `CRB 096`
+- fiche [`equipement`](equipement.md) — catalogue des poisons, `CRB 096`
 
 **Implémente :** [État calculé](../implemente.generated.md#5eetatsecart-raw-appendix-iv-sur-poisoned-clause-du-poison-et-fatigued-final-omis)
 
 ---
 
 ## Prone — à terre
+
+### Règle
+
+#### Effets
+
+- **Ton Mouvement** sert à te relever, ou à ramper de la moitié de ta Marche en mètres. (CRB 042 l.109)
+- **Un Désavantage aux Tests où tu bouges.** (CRB 042 l.109)
+- **On te frappe avec un Avantage** au corps à corps. (CRB 042 l.109)
+
+#### S'en défaire
+
+**Relève-toi**, avec ton Mouvement. (CRB 042 l.109, CRB 042 l.111)
+
+### Preuves
 
 *Prone* : on est **tombé à terre**, parce qu'on a trébuché ou qu'on a été frappé par quelque chose de bien gros (`CRB 042 l.109`).
 
@@ -680,7 +863,7 @@ Sources de *Prone* ailleurs : les Critical Wounds aux jambes et au corps (`CRB 0
 ### Prone et les Combat Modifiers : Ranged Attacks et attaquant à terre
 
 La définition ne traite que des Melee Attacks contre soi, qui bénéficient d'**Advantage** (`CRB 042 l.109`) ; les tables de **Combat Modifiers** (`CRB 036 l.147-171`, aire `combat`), qui ne valent que pour les Attack Tests (`CRB 036 l.151`), portent le reste :
-- **Ranged Attack** contre une cible *Prone* : **−1 SL** (« Target is in cover or Prone (-1 SL) », `CRB 036 l.159`) ;
+- **Ranged Attack** contre une cible *Prone* : **−1 SL** (`CRB 036 l.159`) ;
 - **Melee Attack** contre une cible *Prone* : la table **MELEE ATTACK MODIFIERS** ne porte **aucun** modificateur ; seul l'Advantage de la définition s'applique (`CRB 036 l.163-171`) ;
 - **attaquant *Prone*** en Melee : **−1 SL** (`CRB 036 l.169`).
 
@@ -707,6 +890,21 @@ La définition ne traite que des Melee Attacks contre soi, qui bénéficient d'*
 
 ## Stunned — étourdi : Movement réduit et seuil d'Unconscious
 
+### Règle
+
+#### Effets
+
+- **La moitié de ton Mouvement.** Tu gardes ton Action. (CRB 042 l.115)
+- **−1 DR à tous tes Tests.** (CRB 042 l.115)
+- **Plus d'États Sonné que ton Bonus d'Endurance** : tu tombes Inconscient. (CRB 042 l.119)
+
+#### S'en défaire
+
+- **À la fin du Round** : Test de Résistance Intermédiaire (+0 DR). Réussi, retires-en 1, et 1 de plus par DR après le premier. (CRB 042 l.117)
+- **Le dernier retiré**, prends 1 État Exténué si tu n'en as pas. (CRB 042 l.117)
+
+### Preuves
+
 *Stunned* : on a été **frappé à la tête**, ou autrement désorienté ou embrouillé ; les oreilles sifflent et plus grand-chose n'a de sens (`CRB 042 l.115`).
 
 **Effet.** Le **Movement est divisé par deux** et on subit **−1 SL à tous les Tests** (`CRB 042 l.115`).
@@ -727,7 +925,7 @@ Hors du chapitre :
 - **assommer** un adversaire : coups retenus, Head Location, arme *Pummel*, et **plus de *Stunned* que le Toughness Bonus** de la cible (`CRB 038 l.61-66`, aire `traumatisme`) ;
 - un *Stunned* met fin à une *Frenzy* (`CRB 041 l.33`, aire `psychologie`) ;
 - le résultat 10 de l'**Oops Table** peut donner un *Stunned* (`CRB 036 l.92`, aire `combat`) ;
-- nombreuses Critical Wounds, dont *Gut Blow* et son « Stunned Condition for 1 Round » (`CRB 038 l.155`) — aire `traumatisme`.
+- nombreuses Critical Wounds, dont *Gut Blow*, qui donne un *Stunned* pour 1 Round (`CRB 038 l.155`) — aire `traumatisme`.
 
 ### Silence RAW — Stunned au-delà du Toughness Bonus : réveil et Fatigued
 
@@ -759,6 +957,18 @@ Le livre ne dit pas combien de temps dure un *Unconscious* causé par des *Stunn
 ---
 
 ## Surprised — surpris
+
+### Règle
+
+#### La Surprise › Être Surpris
+
+- **Tu ne fais rien** à ton Tour : ni Mouvement, ni Action. (CRB 042 l.123)
+- **Tu ne te défends pas** dans un Test opposé. (CRB 042 l.123)
+- **On te frappe à +2 DR** au corps à corps. Le tableau des bonus du même livre dit +1 DR. (CRB 042 l.123, CRB 036 l.168)
+- **Il ne se cumule pas.** (CRB 042 l.125)
+- **Il s'en va** à la fin du Round, ou après la première attaque contre toi. (CRB 042 l.127)
+
+### Preuves
 
 *Surprised* : on a été **pris au dépourvu**, pas du tout prêt pour ce qui va frapper (`CRB 042 l.123`).
 
@@ -815,6 +1025,22 @@ La définition donne **+2 SL** à l'adversaire qui frappe une cible *Surprised* 
 
 ## Unconscious — inconscient, Helpless et réveil
 
+### Règle
+
+#### Effets
+
+- **Tu ne fais rien** et tu ne sais rien de ce qui se passe. (CRB 042 l.131)
+- **Au corps à corps ou à bout portant**, celui qui t'attaque choisit le résultat de son jet au lieu de lancer. S'il fait un Coup critique, il choisit aussi l'endroit. Le MJ peut dire que l'attaque te tue. (CRB 042 l.131, CRB 036 l.183, CRB 036 l.185)
+- **Tes États Sonné** disparaissent. (CRB 042 l.133)
+
+#### S'en défaire
+
+- **Quand la cause prend fin**, comme une hémorragie ou certaines blessures. (CRB 042 l.135)
+- **Sinon, après quelques heures** de sommeil, ou plus tôt avec un grand bruit. (CRB 042 l.135)
+- **Avec un point de Chance** : si la cause est toujours là, tu retombes Inconscient à la fin du Round. (CRB 042 l.137)
+
+### Preuves
+
 *Unconscious* : on est **assommé, endormi ou autrement insensible**. On ne peut **rien faire à son Turn** et on n'a **aucune conscience de son environnement**. On est **Helpless** (page 167) (`CRB 042 l.131`).
 
 **Ne s'empile pas.** Devenir *Unconscious* fait **perdre tous les *Stunned*** (`CRB 042 l.133`).
@@ -835,7 +1061,7 @@ Texte verbatim complet :
 
 > « If you spend Fortune to remove *Unconscious* but have not resolved the cause of the incapacitation, you fall *Unconscious*  again at the end of the Round. » — `CRB 042 l.137`
 
-**Helpless** (`CRB 036 l.181-187`, aire `combat`) : contre une cible endormie, inconsciente ou autrement Helpless, une Melee Attack (ou une Ranged Attack à Point Blank Range) **choisit son résultat** au lieu de lancer, touche automatiquement et choisit la Hit Location en cas de Critical Hit ; si la GM préfère un jeu plus létal, une telle attaque **tue** simplement.
+**Helpless** (`CRB 036 l.181-187`, aire `combat`) : contre une cible endormie, inconsciente ou autrement Helpless, une Melee Attack (ou une Ranged Attack à Point Blank Range) **choisit son résultat** au lieu de lancer, touche automatiquement et choisit la Hit Location en cas de Critical Hit ; si le GM préfère un jeu plus létal, une telle attaque **tue** simplement.
 
 > « When making a Melee Attack (or a Ranged Attack at Point Blank Range) against a sleeping, unconscious, or otherwise Helpless target, you choose the result of your attack roll instead of rolling. You automatically hit and may choose the Hit Location if you score a Critical Hit. » — `CRB 036 l.183`
 

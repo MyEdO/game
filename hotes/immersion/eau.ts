@@ -57,8 +57,8 @@ const RIDES = `
       env=mix(env,texture2D(tDiffuse,clamp(uv+flow,.002,.998)).rgb*vec3(1.,.88,.77),reflet);
     }
     float f=pow(1.-clamp(-ray.y,0.,1.),3.);
-    vec3 silt=vec3(.093,.066,.049)*(.82+.39*a+.24*c)*lumiere;
-    vec3 col=mix(silt,env,.22+.61*f);
+    vec3 silt=vec3(.205,.118,.071)*(.82+.39*a+.24*c)*lumiere;
+    vec3 col=mix(silt,env,.17+.6*f);
     float glint=clamp(incidence,.001,1.);
     float sunset=1.-smoothstep(.18,.48,soleil.y);
     vec3 tint=mix(mix(vec3(1.,.79,.55),vec3(1.,.68,.42),sunset),vec3(.46,.64,1.),night);

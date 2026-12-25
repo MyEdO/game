@@ -24,6 +24,7 @@ import { METRES_PER_LEVEL } from './relief';
 import { computeStateVisible, sceneLightSources } from '../visionState';
 import { parseWalledAscii } from './asciiMap';
 import { sceneMer } from '../../scenes/fixtures/volumes.testkit';
+import { AUCUN_VOYAGE } from '../meteoDuLieu.testkit';
 
 const CAT = catalogueDeTest(LIVRE_D_AMBIANCE);
 const structures = collectionDuCatalogue('structures', CAT);
@@ -275,6 +276,12 @@ describe('mapLights — sources de lumière POSÉES (dataset props)', () => {
     expect(v.has(`${6 - R},0,0`)).toBe(true); // bord du rayon : éclairé, en vue
     expect(v.has(`${6 - R - 1},0,0`)).toBe(false); // hors du rayon, près du viewer mais sombre → invisible
   });
+  it('au-delà de la portée du voile, ni case claire ni source lointaine ne se voit (EDOC 08 l.76)', () => {
+    const s = { ...scene(13, 1), metresPerTile: 2, entities: [{ id: 'b', kind: 'prop', pos: { x: 8, y: 0 }, decor: { id: 'brasero' } }] } as unknown as Scene;
+    const light = computeLightField(s, 1, mapLights(s, CAT), undefined, undefined, CAT);
+    const v = computeVisible(s, [{ pos: { x: 0, y: 0 }, radiusTiles: 12, darkTiles: 0 }], light, { fumee: [], porteeM: 7 }, undefined, CAT);
+    expect([3, 4, 8].map((x) => v.has(`${x},0,0`))).toEqual([true, false, false]);
+  });
   it('en ténèbres (rayon ambiant 0), on voit une source DISTANTE en vue (feu dans le noir)', () => {
     const s = { ...scene(13, 1), entities: [{ id: 'b', kind: 'prop', pos: { x: 8, y: 0 }, decor: { id: 'brasero' } }] } as unknown as Scene;
     const light = computeLightField(s, 0, mapLights(s, CAT), undefined, undefined, CAT); // ténèbres + brasero
@@ -340,6 +347,24 @@ describe('combatantLights — la source PORTÉE suit son porteur : son ÉTAGE et
     expect(combatantLights(porteur(0), MPT)[0].srcId).toBe('h1');
     const s = { ...scene(9, 1), entities: [{ id: 'b7', kind: 'prop', pos: { x: 5, y: 0 }, decor: { id: 'brasero' } }] } as unknown as Scene;
     expect(mapLights(s, CAT)[0].srcId).toBe('b7');
+  });
+});
+
+describe('computeLightField — la flamme éclaire à sa hauteur et à son étage (#5843)', () => {
+  const eclaire = (s: Scene, z = 0) => [...computeLightField(s, 0, [{ pos: { x: 0, y: 0 }, z, radiusTiles: 5 }], undefined, undefined, CAT).sourceLit!].sort();
+  const relief = (hauteurs: number[]): Scene => ({ ...emptyScene('relief', hauteurs.length, 1, CAT), layers: [{ z: 0, tiles: hauteurs.map(() => 'plancher'), height: hauteurs }] });
+
+  it('au sol, une butte s’éclaire et laisse dans l’ombre ce qui est derrière elle ; un seuil n’arrête rien', () => {
+    expect(eclaire(relief([0, 0, 3, 0, 0]))).toEqual(['0,0,0', '1,0,0', '2,0,0']);
+    expect(eclaire(relief([0, 0, 0.2, 0, 0]))).toEqual(['0,0,0', '1,0,0', '2,0,0', '3,0,0', '4,0,0']);
+  });
+
+  it('à l’étage, un mur de l’étage arrête la lampe ; un mur du rez ne l’arrête pas', () => {
+    const etage = (z: number): Scene => ({ ...scene(4, 1, {}, [{ x: 1, y: 0, side: 'E', z }]), layers: [
+      { z: 0, tiles: new Array(4).fill('plancher') }, { z: 1, tiles: new Array(4).fill('plancher'), height: new Array(4).fill(METRES_PER_LEVEL) },
+    ] });
+    expect(eclaire(etage(1), 1)).toEqual(['0,0,1', '1,0,1']);
+    expect(eclaire(etage(0), 1)).toEqual(['0,0,1', '1,0,1', '2,0,1', '3,0,1']);
   });
 });
 
@@ -438,7 +463,7 @@ describe('computeVisible — vue INCHANGÉE sur un plan complet (carte-fixture)'
   ];
 
   const vueAu = (carte: Scene, x: number, y: number, z: number) =>
-    computeStateVisible({ catalogue: CAT, scene: carte, battle: null, party: [], meneurChoisi: null, partyPos: z ? { x, y, z } : { x, y }, gameTime: DAY, lightLevel: null });
+    computeStateVisible({ catalogue: CAT, scene: carte, battle: null, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: z ? { x, y, z } : { x, y }, gameTime: DAY, lightLevel: null });
 
   it('la carte-fixture porte bien les cinq cas du contrat — refend pleine, porte, fenêtre, clayonnage, étage', () => {
     const carte = carteTemoin();

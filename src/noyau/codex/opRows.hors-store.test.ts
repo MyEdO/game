@@ -7,7 +7,7 @@ import { estFeuilleDId } from '../../data/schemas/grammaire/ref';
 import { avecLaValeur } from '../edition/formulaire';
 import { choixDuNoeud } from './editFields';
 import { opRow, opRows, tableRows } from './opRows';
-import { humanizeFormula } from './humanize';
+import { humanizeFormula, humanizeOp } from './humanize';
 import { codexLookupById } from './registry';
 import { CHAR_KEYS } from '../../engine/types';
 import { psychBranchOps } from '../../engine/psychology';
@@ -140,7 +140,7 @@ describe('opRows — renderer JOUEUR de GameOp[] (#495)', () => {
     { kind: 'suppressSymptom', category: 'symptoms', build: () => ({ op: 'suppressSymptom', symptom: { id: symptoms[0].id } }) },
     { kind: 'summon', category: 'creatures', build: () => ({ op: 'summon', creature: { id: creatures[0].id }, count: 1 }) },
     { kind: 'scheduleRespawn', category: 'creatures', build: () => ({ op: 'scheduleRespawn', creature: { id: creatures[0].id }, delayDays: 1 }) },
-    { kind: 'polymorph', category: 'creatures', build: () => ({ op: 'polymorph', creature: { id: creatures[0].id } }) },
+    { kind: 'polymorph', category: 'creatures', build: () => ({ op: 'polymorph', creatures: [creatures[0].id], remplace: ['force'] }) },
     { kind: 'transform', category: 'creatures', build: () => ({ op: 'transform', tag: 'x', ops: [], creature: { id: creatures[0].id } }) },
   ];
 
@@ -319,6 +319,20 @@ describe('pastille `charMod` — plancher et durée propre dits au producteur (E
     expect(badge({ ...CRETIN, durationHours: 3 })).toBe('−40 · 3 heures');
     expect(badge({ ...CRETIN, durationMinutes: 1 })).toBe('−40 · 1 minute');
     expect(badge({ ...CRETIN, durationRounds: 2 })).toBe('−40 · 2 Rounds');
+  });
+
+  it('`contractDisease` dit ses temps propres, ou ce dont elle prolonge la maladie (LDB 20 l.27, l.200)', () => {
+    const jours = (n: number, sides: number) => ({ dice: { n, sides }, unit: 'days' as const });
+    const op = { op: 'contractDisease' as const, disease: { id: maladies[0].id } };
+    const nom = maladies[0].label;
+    expect([op, { ...op, incubation: 'instant' as const }, { ...op, incubation: jours(1, 2), duration: jours(1, 10) }, { ...op, contraction: false as const, duration: jours(1, 10) }]
+      .map((o) => [badge(o), humanizeOp(o, CAT)])).toEqual([
+      [undefined, `contracte la maladie ${nom}`],
+      ['incubation instantanée', `contracte la maladie ${nom} (incubation instantanée)`],
+      ['incubation 1d2 jours, durée 1d10 jours', `contracte la maladie ${nom} (incubation 1d2 jours, durée 1d10 jours)`],
+      ['+1d10 jours', `voit la maladie ${nom} prolongée de 1d10 jours, s’il en est déjà atteint`],
+    ]);
+    expect(humanizeOp({ op: 'contractDisease', contraction: false, duration: jours(1, 10) }, CAT)).toBe('voit sa maladie prolongée de 1d10 jours');
   });
 
   it('`condition` lit la même durée propre', () => {

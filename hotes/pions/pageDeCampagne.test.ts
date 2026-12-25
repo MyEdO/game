@@ -37,7 +37,7 @@ const page = document.createElement('main');
 /** Les lieux montrés, chacun une fois : le plan se dessine aussi dans la mini-carte. */
 const lieux = () => [...new Set([...page.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieu[data-lieu]')].map((g) => g.dataset.lieu!))];
 /** Le geste qui sort du plan de la ville montrée, `null` sur la carte du monde. */
-const sortie = () => page.querySelector<HTMLElement>('.gestes [data-jeu]');
+const sortie = () => page.querySelector<HTMLElement>('.vues-de-la-carte [data-jeu]');
 /** Les lieux de la liste ouverte à gauche. MyEdO/game#7320 */
 const liste = () => [...page.querySelectorAll<HTMLElement>('.panneau-a-gauche [data-resultats] [data-domaine]')].map((b) => b.dataset.domaine!).sort();
 
@@ -45,11 +45,11 @@ describe('la page d’un jeu de campagne entre dans une ville à plan et en sort
   poserLEcranDeJsdom();
   it('le symbole de la ville ouvre son plan, ses seuls lieux et le geste qui en sort ; ce geste rend la carte du monde', () => {
     document.body.replaceChildren(page);
-    pageDeCampagne({ partie, joueur, titre: 'Test', depart: 'lieu-a', adresse: import.meta.url })(page, null);
+    pageDeCampagne({ partie, joueur, titre: 'Test', depart: 'lieu-a', adresse: import.meta.url })(page, null, () => 1);
     page.querySelector<HTMLElement>('[data-id="observer"]')!.click();
     expect([lieux().includes('haute-ville'), lieux().some((id) => DANS_LA_VILLE.has(id)), sortie()], 'la carte du monde, la ville en un symbole').toEqual([true, false, null]);
     page.querySelector('.lieu[data-lieu="haute-ville"][data-jeu] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    expect([lieux().filter((id) => DANS_LA_VILLE.has(id)).sort(), lieux().includes('haute-ville'), sortie()?.textContent, JSON.parse(sortie()!.dataset.jeu!)], 'le plan de la ville').toEqual([['lieu-b', 'lieu-c'], false, 'Sortir de La Haute Ville', { type: 'changerDeCadre', args: [null] }]);
+    expect([lieux().filter((id) => DANS_LA_VILLE.has(id)).sort(), lieux().includes('haute-ville'), sortie()?.ariaLabel, JSON.parse(sortie()!.dataset.jeu!)], 'le plan de la ville').toEqual([['lieu-b', 'lieu-c'], false, 'Sortir de La Haute Ville', { type: 'changerDeCadre', args: [null] }]);
     page.querySelector<HTMLElement>('.ronds-de-la-carte [data-panneau="lieux"]')!.click();
     expect(liste(), 'la liste de gauche : les lieux du plan de la ville (#7320)').toEqual(['lieu-b', 'lieu-c']);
     sortie()!.click();
@@ -61,10 +61,12 @@ describe('la carte d’une campagne se garde et se reprend (#7160)', () => {
   poserLEcranDeJsdom();
   it('« Observer le monde » écrit chaque tour avec sa chronique, puis offre de les reprendre ou d’en ouvrir un neuf', () => {
     const stockage = stockageEnMemoire();
+    const ouvertes: number[] = [];
+    const tirerUneGraine = () => { ouvertes.push(ouvertes.length + 1); return ouvertes.length; };
     const ouvrirLaPage = () => {
       const page = document.createElement('main');
       document.body.replaceChildren(page);
-      pageDeCampagne({ partie, joueur, titre: 'Test', depart: 'lieu-a', adresse: import.meta.url })(page, stockage);
+      pageDeCampagne({ partie, joueur, titre: 'Test', depart: 'lieu-a', adresse: import.meta.url })(page, stockage, tirerUneGraine);
       const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
       return { $, clic: (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); }, tour: () => $('.cartouche .etiquette')?.textContent };
     };
@@ -91,5 +93,6 @@ describe('la carte d’une campagne se garde et se reprend (#7160)', () => {
     neuve.clic('[data-id="observer"]');
     neuve.clic('[data-observation="nouvelle"]');
     expect(neuve.tour()).toBe('Tour 1');
+    expect(ouvertes, 'une graine par monde neuf, aucune à la reprise').toEqual([1, 2]);
   }, 60_000);
 });

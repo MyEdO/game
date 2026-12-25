@@ -9,17 +9,22 @@ import { catalogueDeTest, REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, REGLES_DES
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { desDuTest } from '../engine/dice.testkit';
 import { applyOps } from '../engine/ops';
 import { nomDe } from '../engine/nom';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { dePoseDe } from '../engine/journal.testkit';
-import { drunkPenalty } from '../engine/drunkenness';
+import type { Combatant } from '../engine/types';
+import { drunkCharPenalties } from '../engine/drunkenness';
 import { stacks } from '../engine/conditions';
+
+/** Le malus d'ivresse à l'Intelligence, 0 sans lui. */
+const malusDIntelligence = (c: Combatant): number => drunkCharPenalties(c, 'intelligence')[0] ?? 0;
 
 const source = { book: 'livre-de-base', page: 1 };
 const catalogue = catalogueDeTest({
+  'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
     { type: 'reglesOptionnelles', id: 'voyage-privation-de-sommeil', label: 'Privation de sommeil (nuit forcée)', ref: 'LDB 18', group: 'Voyage', kind: 'flag', default: false },
@@ -48,7 +53,7 @@ describe('la rangée de Dessoûlage fixe l’échéance de l’ivresse et la dit
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     });
     applyOps(h, [{ op: 'intoxicate', tantQuIvre: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: -10 }] }],
-      { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue });
+      { auteurId: null, idNeuf: idsDeTest, catalogue });
     banc.setState({ battle: null, mode: 'exploration', journal: [], pendingCascade: null, pendingRest: null,
       party: [h], gameTime: 0, lastUpkeepDay: 0, lastNightDay: 0 });
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
@@ -62,8 +67,8 @@ describe('la rangée de Dessoûlage fixe l’échéance de l’ivresse et la dit
     const echeance = banc.getState().gameTime + 420;
     expect(lu().activeEffects?.map((e) => [e.effectId, e.duration])).toEqual([['ivresse', { scale: 'clock', until: echeance }], ['ivresse', { scale: 'clock', until: echeance }]]);
     banc.getState().avancerLeTemps(419);
-    expect([drunkPenalty(lu()), stacks(lu(), 'extenue', catalogue)]).toEqual([-10, 0]);
+    expect([malusDIntelligence(lu()), stacks(lu(), 'extenue', catalogue)]).toEqual([-10, 0]);
     banc.getState().avancerLeTemps(1);
-    expect([lu().activeEffects, drunkPenalty(lu()), stacks(lu(), 'extenue', catalogue)]).toEqual([[], 0, 1]);
+    expect([lu().activeEffects, malusDIntelligence(lu()), stacks(lu(), 'extenue', catalogue)]).toEqual([[], 0, 1]);
   });
 });

@@ -24,13 +24,13 @@ import { etatInitialDuJeu } from './etat';
 import { emitCombatEvent } from './combatEvents';
 import { applyZoneCrossings } from './combatPlacement';
 import { loadoutCreate, loadoutSetSlot, recomputeLoadout } from '../engine/items';
-import { desDuTest } from '../engine/dice.testkit';
 import type { GameOp } from '../engine/ops';
 import { cataloguesDApparenceDObjetDeTest } from '../engine/items-apparences-sous-catalogue.testkit';
 import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { donneeDe } from '../engine/journal.testkit';
 
 const CAT = catalogueDuBanc();
@@ -108,6 +108,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
   type DonPrive = Extract<GameOp, { op: 'giveTrapping' }>;
   const { a, b, attendu, objet, variante, racine, racineEtrangere, refus } =
     cataloguesDApparenceDObjetDeTest((apparences, trappings) => catalogueDeTest({
+      'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],
       'apparences.json': apparences,
       'trappings.json': trappings,
       'reglesOptionnelles.json': catalogueDuBanc()['reglesOptionnelles.json'],
@@ -237,7 +238,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
     const journal: ReturnType<typeof donneeDe>[] = [];
     expect(emitCombatEvent('onHit', {
       get: banc.getState, set: banc.setState, battle: banc.getState().battle,
-      self: porteur, sink: (e) => journal.push(donneeDe(e)), triggerCtx: { weapon: porteur.weapons[0], rng: desDuTest },
+      self: porteur, sink: (e) => journal.push(donneeDe(e)), triggerCtx: { weapon: porteur.weapons[0]},
     })).toBe(1);
     attendreLame();
     expect(journal).toContainEqual(expect.objectContaining({ genre: 'possession', cible: porteur.id, objet: { trapping: LAME_CAMPAGNE, nom: 'Lame maudite' }, valeur: 1 }));
@@ -281,7 +282,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
     expect(objetsDeZone()).toHaveLength(1);
     emitCombatEvent('onRoundEnd', {
       get: banc.getState, set: banc.setState, battle, sink: () => undefined,
-      triggerCtx: { rng: desDuTest },
+      triggerCtx: {},
     });
     expect(objetsDeZone()).toHaveLength(2);
   });
@@ -411,7 +412,7 @@ describe('#2967 — flux des objets portés de campagne', () => {
       const porteur = banc.getState().party[0];
       return emitCombatEvent('onHit', {
         get: banc.getState, set: banc.setState, battle: banc.getState().battle,
-        self: porteur, sink: () => {}, triggerCtx: { weapon: porteur.weapons[0], rng: desDuTest },
+        self: porteur, sink: () => {}, triggerCtx: { weapon: porteur.weapons[0]},
       });
     };
     expect(banc.getState().party[0].weapons.some((w) => w.uid === arme.uid)).toBe(false);

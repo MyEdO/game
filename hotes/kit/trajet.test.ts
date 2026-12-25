@@ -19,10 +19,10 @@ const jet = (de: Partial<Jet> = {}): Jet => ({ type: 'jet', id: 'jets/0/0', ton:
 const soldat = (...elements: Entite['elements']): Entite => entite('heros/soldat', 'Héros <A>', [fiche, ...elements]);
 
 type Zones = Parameters<typeof trajetDuPanneau>[0];
-const zones = (paysage: Paysage['paysage']) => ({
+const zones = (paysage: Paysage['paysage'], voie: Paysage['voie'] = 'route') => ({
   'fenetre.titre': [ligne('titre', 'Voyage')], 'fenetre.etape': [ligne('etape', 'Postes de l’étape')],
   'fenetre.corps': [
-    { type: 'paysage', id: 'scene/paysage', paysage }, ligne('scene/jour', 'Festag'),
+    { type: 'paysage', id: 'scene/paysage', paysage, voie }, ligne('scene/jour', 'Festag'),
     ligne('voyage/titre', 'Route du comptoir'), choix('voyage/cadence', 'Cadence', [cadence]),
   ] as Element[],
   'fenetre.reglages': [], 'fenetre.gestes': [partir], 'groupe.heros': [soldat(lancer)], 'groupe.gestes': [], 'exploration.gestes': [],
@@ -34,10 +34,10 @@ const montrer = (z: Zones, disposition = 'voyage', avis = '', d = dessins): HTML
 };
 const jeux = (page: ParentNode, dans = '') => [...page.querySelectorAll(`${dans} [data-jeu]`)].map(jeuDuClic);
 
-it.each(['relief-collines-ombre', 'relief-mer'] as const)('le trajet sur %s garde ses calques, sa cadence, ses gestes et ses fiches', (couche) => {
-  const page = montrer(zones(['ciel-jour', couche]), 'voyage', '<span role="alert">Refus</span>');
+it.each([['relief-collines-ombre', 'route'], ['relief-mer', 'mer']] as const)('le trajet sur %s garde ses calques, sa cadence, ses gestes et ses fiches', (couche, voie) => {
+  const page = montrer(zones(['ciel-jour', couche], voie), 'voyage', '<span role="alert">Refus</span>');
   expect(page.querySelector(`[data-couche="${couche}"]`)).not.toBeNull();
-  expect(page.querySelector('.trajet')?.getAttribute('data-voie')).toBe(couche === 'relief-mer' ? 'mer' : 'terre');
+  expect(page.querySelector('.trajet')?.getAttribute('data-voie')).toBe(voie === 'route' ? 'terre' : voie);
   expect(page.textContent).toContain('Héros <A>');
   expect(page.querySelector('button button')).toBeNull();
   expect(page.querySelector('[role=alert]')?.textContent).toBe('Refus');
@@ -50,16 +50,17 @@ it('le récit permet de continuer et les autres dispositions gardent leur propre
   const page = montrer({ ...z, 'fenetre.corps': [ligne('recit/issue', 'Arrivée')], 'fenetre.gestes': [suite] }, 'recitDeVoyage');
   expect(jeux(page, '#evenement')).toEqual([suite.jeu]);
   expect(page.querySelector('#evenement')?.textContent).toContain('Arrivée');
+  for (const enRoute of ['voyage', 'cascade', 'cascade/oppose', 'destin']) expect(trajetDuPanneau(z, dessins, enRoute, '')).not.toBe('');
   for (const autre of ['repos', 'interlude']) expect(trajetDuPanneau(z, dessins, autre, '')).toBe('');
 });
 
 it('le barrage du fleuve montre le risque et transmet le choix au bon obstacle', () => {
-  const z = zones(['ciel-jour', 'relief-fleuve', 'equipage-barge']);
+  const z = zones(['ciel-jour', 'relief-fleuve', 'equipage-barge'], 'fleuve');
   const barrage = ['deblayer', 'forcer'].map((id) =>
-    bouton(id, id === 'forcer' ? 'Forcer au bélier' : 'Déblayer à la main', { type: 'jetRegler', args: ['cascade', 'choix', id, 'river-peril-0-obstacle'] }));
+    ({ ...bouton(id, id === 'forcer' ? 'Forcer au bélier' : 'Déblayer à la main', { type: 'jetRegler', args: ['cascade', 'choix', id, 'river-peril-0-obstacle'] }), detail: id === 'forcer' ? 'Dégâts à la coque' : null }));
   const page = montrer({ ...z,
     'fenetre.etape': [ligne('etape', 'Barrage de débris')],
-    'fenetre.corps': [...z['fenetre.corps'], { type: 'icone', id: 'voyage/peril', icone: 'nautique/bois-flottant' }, ligne('peril/forcer', 'Forcer · Dégâts à la coque')],
+    'fenetre.corps': [...z['fenetre.corps'], { type: 'icone', id: 'voyage/peril', icone: 'nautique/bois-flottant' }],
     'fenetre.reglages': [choix('jetRegler@cascade#choix', 'Choisir', barrage)], 'fenetre.gestes': [], 'groupe.heros': [soldat()],
   });
   expect(page.querySelector('.trajet')?.getAttribute('data-voie')).toBe('fleuve');
@@ -68,13 +69,15 @@ it('le barrage du fleuve montre le risque et transmet le choix au bon obstacle',
   expect(jeux(carton)).toEqual(barrage.map((b) => b.jeu));
 });
 
-it('le temps de la journée se lit au récit', () => {
-  const z = zones(['ciel-jour', 'relief-fleuve']);
-  expect(montrer({ ...z, 'fenetre.corps': [...z['fenetre.corps'], ligne('fleuve/vent', 'Vent de côté')] }).querySelector('#recit')?.textContent).toContain('Vent de côté');
+it.each(['fleuve', 'air'] as const)('la voie %s se dit à la page, et le temps de la journée se lit au récit', (voie) => {
+  const z = zones(['ciel-jour', 'relief-collines-ombre'], voie);
+  const page = montrer({ ...z, 'fenetre.corps': [...z['fenetre.corps'], ligne(`${voie}/vent`, 'Vent de côté'), entite('bord/navire', 'Appareil', [])] });
+  expect(page.querySelector('.trajet')?.getAttribute('data-voie')).toBe(voie);
+  expect(page.querySelector('#recit')?.textContent).toContain('Vent de côté');
 });
 
 it('la relâche et le conseil restent jouables au port, après disparition de la carte de voyage', () => {
-  const relache = [true, false].map((v) => bouton(String(v), v ? 'Oui' : 'Non', { type: 'fenetreChoisir', args: ['relacheATerre', 'accorder', v] }));
+  const relache = [true, false].map((v) => bouton(String(v), v ? 'Accorder la relâche' : 'Refuser la relâche', { type: 'fenetreChoisir', args: ['relacheATerre', 'accorder', v] }));
   const z = { ...zones([]), 'groupe.heros': [soldat()] };
   const port = montrer({ ...z, 'fenetre.corps': [ligne('relache/port', 'Erengrad')], 'fenetre.gestes': [choix('fenetreChoisir@relacheATerre#accorder', 'Relâche', relache)] }, 'relacheATerre');
   for (const dit of ['Erengrad', 'Refuser la relâche']) expect(port.querySelector('#evenement')?.textContent).toContain(dit);
@@ -89,7 +92,7 @@ it('la relâche et le conseil restent jouables au port, après disparition de la
 });
 
 it('la fuite de vapeur ouvre son Test au bas du carton et garde l’écran des postes du navire', () => {
-  const z = zones(['ciel-jour', 'relief-mer', 'equipage-navire']);
+  const z = zones(['ciel-jour', 'relief-mer', 'equipage-navire'], 'mer');
   const page = montrer({ ...z,
     'fenetre.corps': [...z['fenetre.corps'], { type: 'icone', id: 'voyage/fuite', icone: 'voyage/navire-a-voile' }, entite('bord/navire', 'Cogue', []), ligne('voyage/enjeu', 'Ébouillanté')],
     'groupe.heros': [soldat(jet())],
@@ -145,6 +148,7 @@ it('projette trois cours distinctes à l’arrivée et ne propose que les gestes
       'groupe.heros': [soldat()], 'groupe.gestes': [], 'exploration.gestes': [],
     }, 'recitDeVoyage');
     for (const dit of [enceinte, 'Il reste <un lit>', '30 km', 'Une halte.', 'Arrivée à Bourg B', 'Une roue casse']) expect(page.textContent).toContain(dit);
+    expect(page.querySelector('#partir')?.textContent, 'les départs, puis le récit sous son nom').toMatch(/Bourg A.*Récit de voyage.*Une roue casse/s);
     expect(jeux(page)).toEqual(expect.arrayContaining([suite.jeu, fiche.jeu]));
     expect(jeux(page)).toHaveLength(2);
     cours.add(page.querySelector('svg svg')!.innerHTML.replace(/relais-\w+-/g, ''));

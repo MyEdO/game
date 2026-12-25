@@ -158,7 +158,7 @@ type ExigeesAuType<O extends OptionsDocument> = O extends { readonly exiges: rea
 /** La CHARGE que la fabrique pose (`entries`, `die`), au type de `options.rangee` ou `options.valeurRecord` ; les
  *  rangées d'un document `config` y prennent la charge par discriminant de son espace (`ChargeDiscriminee`). */
 type ChargeDuDocument<F extends FamilleDocument, O extends OptionsDocument> = O extends { readonly rangee: z.ZodType<infer R> }
-  ? { entries: (F extends 'config' ? ChargeDiscriminee<R, EspaceDe<O>> : R)[] } & (O extends { readonly deDeTirage: true } ? { die: z.output<typeof deDeTirageSchema> } : unknown)
+  ? { entries: (F extends 'config' ? ChargeDiscriminee<R, EspaceDe<O>> : R)[] } & (O extends { readonly deDeTirage: true } ? { die: z.output<typeof deDeTirageSchema> } : O extends { readonly deDeTirage: 'facultatif' } ? { die?: z.output<typeof deDeTirageSchema> } : unknown)
   : O extends { readonly valeurRecord: z.ZodType<infer V> }
     ? { entries: Record<string, V> }
     : unknown;
@@ -244,8 +244,11 @@ type VariantesDuDocument<E, C, O extends OptionsDocument> = O extends { readonly
   ? { variants?: ({ [K in Exclude<keyof C, CleNeutreDUneVariante> & keyof E]-?: Exclude<E[K], undefined> | null }
     & Partial<Pick<E, Exclude<CleEnveloppe, CleNeutreDUneVariante> & keyof E>> & { when: z.output<typeof variantWhenSchema> })[] }
   : O extends { readonly variantes: readonly (infer K extends string)[] }
-    ? { variants?: (Partial<Pick<E, K & keyof E>> & { when: z.output<typeof variantWhenSchema> })[] }
+    ? { variants?: ({ [P in K & keyof E]?: E[P] | (P extends ChampsNullables<O> ? null : never) } & { when: z.output<typeof variantWhenSchema> })[] }
     : unknown;
+
+/** Les champs qu'`options.nullables` nomme ; aucun sans elle. */
+type ChampsNullables<O extends OptionsDocument> = O extends { readonly nullables: readonly (infer N extends string)[] } ? N : never;
 
 /** L'entrée d'un document avant son affinage, sans sa charge : enveloppe, champs du def. */
 type EntreeSansCharge<T extends string, C extends Record<string, z.ZodType>, O extends OptionsDocument> = EnveloppeDuDocument<T, O> & ChampsDuDocument<C>;
@@ -253,7 +256,7 @@ type EntreeSansCharge<T extends string, C extends Record<string, z.ZodType>, O e
 /** L'entrée d'un document avant son affinage : enveloppe, champs du def, variantes, charge, sous la charge par
  *  discriminant de son espace (une entrée de liste). */
 type EntreeBrute<T extends string, F extends FamilleDocument, C extends Record<string, z.ZodType>, O extends OptionsDocument> = F extends 'entite'
-  ? ChargeDiscriminee<EntreeSansCharge<T, C, O> & VariantesDuDocument<EntreeSansCharge<T, C, O>, C, O> & ChargeDuDocument<F, O>, EspaceDe<O>>
+  ? ChargeDiscriminee<EntreeSansCharge<T, C, O> & VariantesDuDocument<EntreeSansCharge<T, C, O> & ChargeDuDocument<F, O>, C, O> & ChargeDuDocument<F, O>, EspaceDe<O>>
   : EntreeSansCharge<T, C, O> & VariantesDuDocument<EntreeSansCharge<T, C, O> & ChargeDuDocument<F, O>, C, O> & ChargeDuDocument<F, O>;
 
 /** L'ENTRÉE d'un document au type : son entrée brute, et ce que son affinage garantit. */
@@ -327,6 +330,8 @@ export interface OptionsDocument {
    *  (`entries`, `die`) ; `'completes'` : chacun hors affichage neutre,
    *  chaque champ du def déclaré par toute variante (#6165). */
   readonly variantes?: readonly string[] | 'completes';
+  /** Les champs de `variantes` qu'une variante nommée PEUT retirer par `null` (`variantOf`). #7047 */
+  readonly nullables?: readonly string[];
   /** Schéma d'une VALEUR du record — exigé par la famille `record`, refusé partout ailleurs. */
   readonly valeurRecord?: z.ZodType;
   /**
@@ -341,11 +346,11 @@ export interface OptionsDocument {
   /**
    * Le document porte un DÉ DE TIRAGE : la fabrique pose `die` (`deDeTirageSchema`) avec sa
    * méta FR (`META_CHARGE`), requis — ou porté par les seuls cas qui le nomment dans
-   * `espace.chargeParDiscriminant` (`refusDeCharge`). Sans cette déclaration, `die` n'existe pas sur le document — le poser à tous
+   * `espace.chargeParDiscriminant` (`refusDeCharge`), ou `'facultatif'`. Sans cette déclaration, `die` n'existe pas sur le document — le poser à tous
    * ferait de `die` une clé DÉCLARÉE JAMAIS OBSERVÉE sur les documents qui n'en ont pas (inventaire
    * `STRUCTURES_DEFAUT`, `scripts/guards/lib/inventaireDeDette.mts`). Exige `rangee`.
    */
-  readonly deDeTirage?: boolean;
+  readonly deDeTirage?: boolean | 'facultatif';
   /**
    * Schéma de l'ID du document — défaut `z.string().min(1)`. Un def dont le catalogue d'ids est
    * FERMÉ le déclare ici et garde son verrou par construction, qu'un id
@@ -642,7 +647,7 @@ export function document<T extends string, F extends FamilleDocument, C extends 
   options?: OptionsDocument & O,
 ): DocumentHandle<T, DatasetDuDocument<T, F, C, O>, EntreeDuDocument<T, F, C, O>> {
   const opts: OptionsDocument = options ?? {};
-  const { variantes, valeurRecord, idDocument, exiges = [], provenanceExclusive, fragmentsAdmis, porteursDeProse, rangee, deDeTirage, affinerEntree, affinerDataset, espace = {} } = opts;
+  const { variantes, nullables = [], valeurRecord, idDocument, exiges = [], provenanceExclusive, fragmentsAdmis, porteursDeProse, rangee, deDeTirage, affinerEntree, affinerDataset, espace = {} } = opts;
   if (idDocument && idDocument.safeParse('').success) {
     throw new Error(
       `document('${type}') : \`idDocument\` admet la CHAÎNE VIDE — l'enveloppe ferme l'id à \`.min(1)\`, un schéma d'id ne le ré-ouvre pas.`,
@@ -729,7 +734,7 @@ export function document<T extends string, F extends FamilleDocument, C extends 
   // La CHARGE d'un document à rangées (`entries`, `die`) : posée ci-dessous sur le corps, et republiable par une variante
   // nommée, quand le livre d'un autre cœur republie la table entière.
   const chargeDeRangees: z.ZodRawShape = rangee
-    ? { ...(deDeTirage ? { die: deParDiscriminant ? deDeTirageSchema.optional() : deDeTirageSchema } : {}), entries: rangeesDeCharge(z.array(rangeeChargee!), espaceDesRangees) }
+    ? { ...(deDeTirage ? { die: deParDiscriminant || deDeTirage === 'facultatif' ? deDeTirageSchema.optional() : deDeTirageSchema } : {}), entries: rangeesDeCharge(z.array(rangeeChargee!), espaceDesRangees) }
     : {};
   for (const k of declarees) {
     if (!(k in entree.shape) && !(k in chargeDeRangees)) {
@@ -737,7 +742,7 @@ export function document<T extends string, F extends FamilleDocument, C extends 
     }
   }
   const complet = declarees.length
-    ? marquerProduit(z.strictObject({ ...entree.shape, variants: z.array(variantOf(nommerChamps(z.strictObject({ ...entree.shape, ...chargeDeRangees }), { ...nomsEntree, ...tableTotale(rangee ? clesPosees : [], (k) => META_CHARGE[k]) }), declarees, exigees, completes ? ['maison'] : [])).optional() }) as z.ZodObject<z.ZodRawShape>, 'document', 'variantes', champsDuDef)
+    ? marquerProduit(z.strictObject({ ...entree.shape, variants: z.array(variantOf(nommerChamps(z.strictObject({ ...entree.shape, ...chargeDeRangees }), { ...nomsEntree, ...tableTotale(rangee ? clesPosees : [], (k) => META_CHARGE[k]) }), declarees, exigees, completes ? ['maison'] : nullables)).optional() }) as z.ZodObject<z.ZodRawShape>, 'document', 'variantes', champsDuDef)
     : entree;
   // SCEAU : `.pipe` rend un `ZodPipe` — ni `.extend` ni `.shape` AU RUNTIME, `safeParse`/`z.infer` et le
   // refus `strict` intacts (sous zod, `.superRefine`/`.check`/`.refine`/`.brand` rendent,

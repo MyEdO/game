@@ -80,7 +80,7 @@ describe('Test de donnée à DR exigé (`FlowTest.requireSL`) : la branche suit 
 });
 
 /** Le Test de Force à DR +3 exigé et DR +2 accordé au jeteur : le d100 75 (DR +1) l'atteint. */
-const BONUS: FlowTest = { ...TEST, bonusSL: 2 };
+const BONUS: FlowTest = { ...TEST, bonusSL: [{ dr: 2, label: 'Bonus de la fixture' }] };
 /** La branche `reussite` du Test : elle pose l'État de la fixture sur son porteur. */
 const REUSSITE = ECHEC;
 
@@ -88,7 +88,7 @@ describe('Bonus de DR du jeteur (`FlowTest.bonusSL`) : chaque voie l’ajoute à
   afterEach(() => { vi.restoreAllMocks(); });
 
   it('la ligne du bonus renvoie à la fiche du foyer de l’enjeu du Test', () => {
-    expect(surLeDRDuJeteur(BONUS).surLeDR).toEqual([expect.objectContaining({ dr: 2, ref: { category: 'etats', id: MARQUE } })]);
+    expect(surLeDRDuJeteur(BONUS, { flags: {}, gameTime: 0 }, CAT).surLeDR).toEqual([expect.objectContaining({ dr: 2, label: 'Bonus de la fixture', ref: { category: 'etats', id: MARQUE } })]);
   });
 
   it('Test de scène (`openSkillTest`) : DR +1 et +2 accordés atteignent le DR exigé, branche réussite', () => {
@@ -110,7 +110,8 @@ describe('Bonus de DR du jeteur (`FlowTest.bonusSL`) : chaque voie l’ajoute à
     const { E } = heroFaceAUnEnnemi(banc, testScene());
     E.characteristics.force = 80;
     const effet: TriggeredEffect = { trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'test', test: BONUS, reussite: REUSSITE, echec: EMPTY_FLOW } as never };
-    applyTriggeredEffects(banc.getState, E, [effet], 'onRoundEnd', { rng: { int: () => 75 }, set: banc.setState, deferInteractiveTest: true });
+    imposerLesD100(75);
+    applyTriggeredEffects(banc.getState, E, [effet], 'onRoundEnd', { set: banc.setState, deferInteractiveTest: true });
     expect(hasCondition(E, MARQUE, banc.getState().catalogue), 'branche réussite jouée').toBe(true);
   });
 });
@@ -125,12 +126,13 @@ describe('Test opposé : la branche lit le DR net et la Maladresse du jet propre
 
   /** Le Test opposé des deux camps à Force 50, le porteur au dé `sien`, l'attaquant au dé `autre`, par la `voie`. */
   function marqueApres(voie: 'étape' | 'bande' | 'sans fenêtre', sien: number, autre: number, branches: { reussite: Flow; echec: Flow }): boolean {
+    vi.restoreAllMocks();
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     for (const c of [H, E]) c.characteristics.force = 50;
     const [porteur, adverse] = voie === 'sans fenêtre' ? [E, H] : [H, E];
     imposerLesD100(autre, sien);
     if (voie === 'bande') {
-      const aT = rollFrozenOpposedAttacker(adverse, sujetDeLOpposition(OPPOSE.opposed!), 'intermediaire', SANS_CONDITION, 0, CAT);
+      const aT = rollFrozenOpposedAttacker(adverse, sujetDeLOpposition(OPPOSE.opposed!), 'intermediaire', SANS_CONDITION, CAT);
       const step = frozenOpposedBatchStep([porteur], OPPOSE, { onSuccess: branches.reussite, onFail: branches.echec }, EMPTY_FLOW, adverse, aT, SANS_CONDITION, CAT)!;
       startCascade(banc.getState, banc.setState, { title: 'Opposé', purpose: 'test', steps: [step] });
     } else {

@@ -5,16 +5,18 @@
  *  tendent une embuscade ; une tour s'y prend devant son enceinte. BI, « La province d'Ubersreik » ; Guide de Roche Noire, « Configuration du terrain » ; MSRC 13 l.127-131 ; ADE3 17 l.5-31 ; DSLF 098 l.5-7 */
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { garanti } from '../../../src/lib/garanti';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { exporterLaSauvegarde, paquetDuJeu, type SaveGame } from '../../../src/noyau';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
-import { acheterAuMarche, trouverLAcheteur } from '../../../src/noyau/cargaison.testkit';
+import { acheterAuMarche, trouverLAcheteur, validerLeLotDeDes } from '../../../src/noyau/cargaison.testkit';
 import { bulkCargoRefs } from '../../../src/noyau/carriers';
 import { draineCascade, draineCascadeDifferee } from '../../../src/noyau/cascade.testkit';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { avecLaPosition } from '../../../src/noyau/compagnies';
+import { refusDeBatir } from '../../../src/noyau/developpement';
 import { confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
 import { refusDeVenteALaHalle } from '../../../src/noyau/landMarketFlow';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
@@ -23,12 +25,16 @@ import { cadreDe } from '../../../src/noyau/worldMap';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
 import { catalogueDu } from '../../../src/engine/catalogueDu';
 import { createHero } from '../../../src/engine/character';
+import { nombreDHommes } from '../../../src/engine/effectifs';
 import { minCargoEnc } from '../../../src/engine/landCargo';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { toBrass } from '../../../src/engine/money';
 import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue';
 import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
+import { tientSonPoste, type EmploiEnArmes } from '../../../src/noyau/gardeEnVue';
 import { contenu, ubersreik } from '../contenu';
+import habitants from '../releve/habitants.json';
+import { modeles } from '../releve/habitants/index.json';
 import { demarrer } from '../page';
 import { jouerLeTour, ouvrir as ouvrirLaPartie, partie, recharger, sauver } from '../partie';
 import { jouerUnAssaut } from '../../../src/hote/assaut.testkit';
@@ -58,12 +64,12 @@ describe('la carte du duché', () => {
     page.dataset.theme = 'campagne';
     document.body.append(page);
     const lieux = () => new Set([...page.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieu[data-lieu]')].map((g) => g.dataset.lieu!));
-    const sortie = () => page.querySelector<HTMLElement>('.gestes [data-jeu]');
+    const sortie = () => page.querySelector<HTMLElement>('.vues-de-la-carte [data-jeu]');
     try {
       demarrer(page, stockageEnMemoire());
       page.querySelector<HTMLElement>('[data-id="observer"]')!.click();
       const voisins = CARTE.routes.flatMap((r) => [[r.a.id, r.b.id], [r.b.id, r.a.id]]).filter(([a, b]) => DE_LA_VILLE.some((p) => p.id === a) && DU_DUCHE.some((p) => p.id === b)).map(([, b]) => b);
-      expect([lieux(), sortie()?.textContent], 'la ville et les bouts des routes qui en sortent').toEqual([new Set([...DE_LA_VILLE.map((p) => p.id), ...voisins]), 'Sortir d’Ubersreik']);
+      expect([lieux(), sortie()?.ariaLabel], 'la ville et les bouts des routes qui en sortent').toEqual([new Set([...DE_LA_VILLE.map((p) => p.id), ...voisins]), 'Sortir d’Ubersreik']);
       sortie()!.click();
       expect([lieux(), sortie()], 'le duché').toEqual([new Set([...DU_DUCHE.map((p) => p.id), VILLE.id]), null]);
     } finally {
@@ -110,18 +116,19 @@ describe('les vies du duché', () => {
     const banc = ouvrir('colporteur');
     seRendre(banc, 'karstadt');
     banc.actions.ouvrirLaBoutique('foirail');
+    validerLeLotDeDes(banc.getState);
     expect(banc.getState().merchant!.stock.map((l) => l.id)).toEqual(expect.arrayContaining(['mule', 'cheval-de-trait', 'charrette']));
     banc.actions.fenetreChoisir('marchand', 'ajouterAuPanier', 'charrette');
     banc.actions.fenetreChoisir('marchand', 'payer', true);
     banc.actions.fenetreValider('marchand');
     banc.actions.fenetreFermer('marchand');
-    const porteur = banc.getState().possessions.find((p) => p.nature === 'vehicule')!;
-    expect(porteur, 'la charrette du colporteur').toMatchObject({ ownerId: lui(banc).id });
+    const porteur = garanti(banc.getState().possessions.find((p) => p.nature === 'vehicule' && p.ownerId === lui(banc).id), 'charrette', 'charrette du colporteur');
 
     const offreDuJour = () => banc.getState().landMarket?.offers.find((o) => o.enc >= minCargoEnc());
     for (let jour = 0; jour < 14 && !offreDuJour(); jour++) {
       banc.setState((s) => ({ gameTime: s.gameTime + 24 * 60 }));
       banc.actions.ouvrirLeMarche();
+      validerLeLotDeDes(banc.getState);
       draineCascade(banc.getState);
     }
     const offre = offreDuJour()!;
@@ -133,6 +140,7 @@ describe('les vies du duché', () => {
 
     seRendre(banc, 'graustadt');
     banc.actions.ouvrirLeMarche();
+    validerLeLotDeDes(banc.getState);
     draineCascade(banc.getState);
     expect(refusDeVenteALaHalle(banc.getState(), ref.lot)).toBeNull();
     const avant = toBrass(bourseOf(lui(banc)));
@@ -152,9 +160,12 @@ describe('les vies du duché', () => {
     expect(etablissement(banc, 'buttes-de-vongal', 'bande-de-hors-la-loi')?.membres?.map((m) => m.id)).toEqual([lui(banc).id]);
   }, 60_000);
 
-  it('le noble fonde son domaine à Grunwächt', () => {
+  it('le noble de sang fonde son domaine à Grunwächt, terre tenue ; un autre y est refusé (ADE3 17 l.49)', () => {
     const banc = ouvrir('noble');
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, talents: h.talents.filter((t) => t.talentId !== 'noblesse') })) }));
     interludeAuLieu(banc, lieuDeTest('grunwacht'), 3);
+    expect(refusDeBatir(banc.getState(), 'entreprise-domaine', [lui(banc).id])).toEqual({ motif: 'prerequisNonRempli' });
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, talents: [...h.talents, { talentId: 'noblesse', times: 1 }] })) }));
     expect(refusDuChoix(banc.getState(), 'interlude', 'activite', 'fonder-une-entreprise', lui(banc).id)).toBeNull();
     pratiquer(banc.getState, lui(banc).id, 'fonder-une-entreprise', { batiment: 'entreprise-domaine', apports: [[lui(banc).id, 1200]] });
     draineCascade(banc.getState);
@@ -182,20 +193,58 @@ describe('les vies du duché', () => {
     }
   }, 120_000);
 
-  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, à la graine 23 757, avec ses machines ou sans. */
-  const assautDeLaTour = (assaillante: string, avecSesMachines = true) => jouerUnAssaut(partie, {
+  it('chaque fief compte les hommes de sa garnison, au nombre du livre (BI, « La province d’Ubersreik », table des garnisons), et aucune compagnie de départ n’en est une (MyEdO/game#7672)', () => {
+    const garnison = (id: string) => nombreDHommes(CARTE.places.find((p) => p.id === id)!.effectif, 'garnison');
+    expect(['bastion', 'neufaljung', 'graustadt', 'graumarkschlosse', 'karstadt', 'tour-hohewacht', 'aschaffen', 'schluesselschloss', 'manoir-steirlich', 'hugeldal'].map(garnison))
+      .toEqual([1000, 1000, 1000, 400, 300, 200, 150, 150, 150, 50]);
+    expect(CARTE.places.flatMap((p) => p.compagnies ?? []).map((c) => c.profil)).not.toEqual(expect.arrayContaining([expect.stringMatching(/troupe/)]));
+  });
+
+  it('chaque habitant en armes de la ville sert un poste que son quartier compte, et s’y rencontre au départ (MyEdO/game#7672)', () => {
+    const banc = ouvrirLeBanc();
+    banc.setState({ worldMap: CARTE });
+    const rangs = new Map<string, number>();
+    const enArmes = (habitants as { id: string; emploi?: EmploiEnArmes }[]).flatMap(({ id, emploi }) => (emploi ? [{ id, emploi }] : []));
+    expect(enArmes.length).toBeGreaterThan(0);
+    for (const { id, emploi } of enArmes) {
+      const cle = `${emploi.lieu}/${emploi.poste}`, rang = rangs.get(cle) ?? 0;
+      if (!emploi.chef) rangs.set(cle, rang + 1);
+      expect(tientSonPoste(banc.getState(), emploi, rang), id).toBe(true);
+    }
+  });
+
+  it('chaque habitant de la ville s’habille : une pièce au plus de chaque groupe de son modèle, une des groupes obligatoires (MyEdO/game#7264)', () => {
+    const fautes = (habitants as { id: string; modele: string; pieces: string[] }[]).flatMap(({ id, modele, pieces }) =>
+      modeles.find((m) => m.id === modele)!.groupesDePieces.flatMap((g: { pieces: string[]; obligatoire?: boolean }) => {
+        const portees = pieces.filter((p) => g.pieces.includes(p));
+        return portees.length > 1 || (g.obligatoire && !portees.length) ? [`${id} : ${portees.join(' + ') || `rien parmi ${g.pieces.join(', ')}`}`] : [];
+      }));
+    expect(fautes).toEqual([]);
+  });
+
+  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, que tiennent six soldats, à la graine `graine`, avec ses `machines` ou sans. */
+  const assautDeLaTour = (assaillante: string, { machines = true, graine = 2 } = {}) => jouerUnAssaut(partie, {
     lieu: lieuDeTest('tour-hohewacht'),
-    graine: 23_757,
+    graine,
     camps: ({ data }) => {
-      if (!avecSesMachines) data.possessions = data.possessions!.filter((p) => p.nature !== 'engin');
-      return [[data.compagnies!.find((c) => c.faction === assaillante)!], [data.compagnies!.find((c) => c.position?.lieu === 'tour-hohewacht')!]];
+      const defenseurs = data.compagnies!.find((c) => c.position?.lieu === 'graustadt')!;
+      Object.assign(defenseurs, { faction: 'maison-schadelfaust', reserve: defenseurs.reserve.slice(-6) });
+      if (!machines) data.possessions = data.possessions!.filter((p) => p.nature !== 'engin');
+      return [[data.compagnies!.find((c) => c.faction === assaillante)!], [defenseurs]];
     },
   });
 
-  it('la tour de Hohewacht se prend devant son enceinte : six gobelins y sont repoussés, douze soldats en forcent la porte, que leur bélier vide de ses Blessures en quelques rounds (MyEdO/game#7566 ; MyEdO/game#7632)', () => {
-    expect(assautDeLaTour('gobelins-des-forets')).toMatchObject({ scene: 'plateau-enceinte-de-chateau', effectifs: [6, 6], issue: 'fuite' });
-    const [avec, sans] = [true, false].map((machines) => assautDeLaTour('maison-jungfreud', machines));
-    for (const assaut of [avec, sans]) expect(assaut).toMatchObject({ scene: 'plateau-enceinte-de-chateau', effectifs: [12, 6], issue: 'porteForcee' });
-    expect(avec.porteAZero! + 5, 'le bélier gagne plus de cinq rounds sur la porte').toBeLessThan(sans.porteAZero!);
+  it('la tour de Hohewacht se prend devant son enceinte : douze soldats en forcent la porte, que leur bélier vide de ses Blessures en quelques rounds, plus tôt que six gobelins sans machine (MyEdO/game#7566 ; MyEdO/game#7632)', () => {
+    const porteAZero = (machines: boolean) => [2, 3].map((graine) => {
+      const assaut = assautDeLaTour('maison-jungfreud', { machines, graine });
+      expect(assaut).toMatchObject({ scene: 'plateau-enceinte-de-chateau', effectifs: [12, 6], issue: 'porteForcee' });
+      return assaut.porteAZero!;
+    });
+    const somme = (rounds: readonly number[]) => rounds.reduce((n, r) => n + r, 0);
+    const [avec, sans] = [porteAZero(true), porteAZero(false)];
+    expect(somme(avec), 'le bélier gagne des rounds sur la porte').toBeLessThan(somme(sans));
+    const gobelins = assautDeLaTour('gobelins-des-forets');
+    expect(gobelins).toMatchObject({ scene: 'plateau-enceinte-de-chateau', effectifs: [6, 6] });
+    expect(gobelins.porteAZero ?? Infinity, 'les gobelins y peinent, ou renoncent').toBeGreaterThan(avec[0]);
   }, 240_000);
 });

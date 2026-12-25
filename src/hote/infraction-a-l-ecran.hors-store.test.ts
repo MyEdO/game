@@ -6,7 +6,6 @@ import { poserLEtat } from '../engine/conditions';
 import { catalogueDu } from '../engine/catalogueDu';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
-import { makeRNG } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import type { Jeu } from '../noyau/index';
@@ -15,7 +14,7 @@ import { auContact, heroDuDuel } from '../noyau/combatDeTest.testkit';
 import { attackPlan } from '../noyau/combatFlow';
 import { bancDeLInterlude } from '../noyau/interlude.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { choiceStep, openSequence, ouiOuNon } from '../noyau/rollSeam';
+import { choiceStep, openSequence } from '../noyau/rollSeam';
 import { zonesDeLEcran } from './ecran';
 import type { Bouton, Element, Entite } from './elements';
 import { zonesDeLaFiche } from './fiche';
@@ -94,7 +93,7 @@ describe('la fiche', () => {
   it('dit la Pénitence de la semaine faite, et ce que lève chaque Pénitence due', () => {
     const banc = ouvrirLeBanc();
     const h = { ...pretre('taal'), actesReconnus: { 'gods/taal/penitence': 0 } };
-    applyOps(h, [{ op: 'suppressTalents', talents: [{ id: 'beni' }], penitences: 1 }, { op: 'suppressTalents', talents: [{ id: 'invocation' }], penitences: 2 }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Excommunication' });
+    applyOps(h, [{ op: 'suppressTalents', talents: [{ id: 'beni' }], penitences: 1 }, { op: 'suppressTalents', talents: [{ id: 'invocation' }], penitences: 2 }], { auteurId: null, idNeuf: idsDeTest, label: 'Excommunication' });
     const dits = (gameTime: number) => {
       banc.setState({ party: [h], battle: null, gameTime });
       return zonesDeLaFiche(banc.getState(), { porteur: h.id })['fiche.sections'].find((s) => s.id === 'section/prieres')!.elements
@@ -127,7 +126,7 @@ it('l’offre qu’un effet pousse dans la séquence d’un autre geste titre la
   const offre = (kind: 'choixDeclenche' | 'volontaireDeFlux') => {
     banc.setState({ pendingCascade: null });
     openSequence(banc.getState, banc.setState, { title: 'Attaque', icon: 'action/attaquer', purpose: 'test',
-      steps: [choiceStep({ id: 'offre', kind, actorId: h.id, label: t('codex.fiche.penitences'), options: ouiOuNon(), defaultChoice: 'non' })!] });
+      steps: [choiceStep({ id: 'offre', kind, actorId: h.id, label: t('codex.fiche.penitences'), options: [{ key: 'oui', label: t('valeur.oui') }, { key: 'non', label: t('valeur.non') }], defaultChoice: 'non' })!] });
     return fenetreADessiner(banc.getState())!.titre;
   };
   expect([offre('choixDeclenche'), offre('volontaireDeFlux')]).toEqual([t('codex.fiche.penitences'), 'Attaque']);
@@ -137,7 +136,7 @@ it('la garde de Conscience dit sa règle une fois, au survol comme au volet, et 
   const banc = ouvrirLeBanc();
   const h = heroDuDuel();
   const flow = { kind: 'test' as const, test: { characteristic: 'force-mentale' as const, difficulty: 'accessible' as const }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW };
-  const lignes = applyOps(h, [{ op: 'gardeDesCommandements', flow }], { auteurId: null, idNeuf: idsDeTest, caster: pretre('sigmar'), rng: makeRNG(1), label: 'Bénédiction de Conscience', source: { kind: 'sort', id: 'benediction-de-conscience' }, defaultDurationRounds: 6 });
+  const lignes = applyOps(h, [{ op: 'gardeDesCommandements', flow }], { auteurId: null, idNeuf: idsDeTest, caster: pretre('sigmar'), label: 'Bénédiction de Conscience', source: { kind: 'sort', id: 'benediction-de-conscience' }, defaultDurationRounds: 6 });
   banc.setState({ party: [h], battle: null });
   const regle = 'Avant tout geste qui enfreint un commandement (Sigmar), Test de Force Mentale Accessible (+20) ; raté, le geste n’a pas lieu';
   const f = zonesDeLaFiche(banc.getState(), { porteur: h.id, objet: 'garde/0' });
@@ -145,5 +144,5 @@ it('la garde de Conscience dit sa règle une fois, au survol comme au volet, et 
   expect(garde).toMatchObject({ valeur: 'Sigmar', detail: regle, apercu: { texte: regle } });
   const volet = (f['fiche.objet'][0].page!.elements).flatMap((e) => (e.type === 'ligne' ? [e.texte] : []));
   expect(volet.filter((l) => l.includes('Force Mentale'))).toEqual([regle]);
-  expect(lignes.map((l) => texteAuJournal(l))).toEqual([expect.stringMatching(/ est sous .*Conscience pendant 6 Rounds : avant tout geste qui enfreint un commandement \(Sigmar\), Test/)]);
+  expect(lignes.map((l) => texteAuJournal(l, banc.getState()))).toEqual([expect.stringMatching(/ est sous .*Conscience pendant 6 Rounds : avant tout geste qui enfreint un commandement \(Sigmar\), Test/)]);
 });

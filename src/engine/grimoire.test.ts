@@ -3,16 +3,28 @@ import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import {
-  casterTalents, spellCost, learnableSpells, canCastFromGrimoire, knownCount, talentOuvre,
-  domainSpellsKnown, domaineDuLancement, sortsDuGrimoire,
+  casterTalents,
+  spellCost,
+  learnableSpells,
+  canCastFromGrimoire,
+  knownCount,
+  talentOuvre,
+  domainSpellsKnown,
+  domaineDuLancement,
+  sortsDuGrimoire,
+  ecrireLeGrimoire,
+  ecrireLesGrimoires,
 } from './grimoire';
 import { choixDeSorts } from './sortsDuPnj';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { applyOps } from './ops';
+import { opsAuxDes } from './opsAuxDes.testkit';
+import { makeRNG, rollDice, type DiceSpec } from './dice';
+import { contexteDeNaissanceDObjet, itemFromGive } from './items';
+import type { TrappingData } from '../data';
 import { resoudreLeChoixDOp } from './opAChoix';
-import { makeRNG } from './dice';
 import { idsDeTest } from './idsDeTest.testkit';
 import {
   CAT_DE_SORTS as CAT, SORT_LISTE_PAR_LE_FEU, SORT_MINEUR_PROPRE, SORT_SANS_DOMAINE, TALENT_MINEUR, dieuDeTest, sortDeTest as sp,
@@ -57,7 +69,7 @@ describe('casterTalents — extraction des specs', () => {
       { talentId: 'beni', times: 1 },
       { talentId: TALENT_MINEUR, times: 1 },
     ] });
-    expect(casterTalents(c, CAT)).toEqual([
+    expect(casterTalents(c, CAT).map(({ kind, spec, talentId, niveau }) => ({ kind, spec, talentId, niveau }))).toEqual([
       { kind: 'invocation', spec: 'sigmar', talentId: 'invocation', niveau: 1 },
       { kind: 'arcane', spec: 'feu', talentId: 'magie-des-arcanes', niveau: 1 },
       { kind: 'beni', spec: undefined, talentId: 'beni', niveau: 1 },
@@ -88,13 +100,22 @@ describe('ce qu’ouvre Magie des Arcanes (LDB 47 l.309 ; LRCC 23 l.105) — MyE
 });
 
 describe('coûts de mémorisation (Talents LDB 10)', () => {
+  it('un passif `remiseEnPx` à `sorts` rabat le prix, arrondi au supérieur ; sans `sorts`, le prix reste (HEPG 19 l.23)', () => {
+    const c = hero({ talents: [{ talentId: TALENT_MINEUR, times: 1 }], spells: ['alerte', 'bruits', 'choc'] });
+    const prix = (op: { sorts: true } | { talents: ['affable'] }, pct = 50) => {
+      const h = structuredClone(c);
+      h.activeEffects = [{ label: 'remise', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'remiseEnPx', pct, ...op }] }];
+      return spellCost(h, sp('flechette'), CAT);
+    };
+    expect([spellCost(c, sp('flechette'), CAT), prix({ sorts: true }), prix({ sorts: true }, 33), prix({ talents: ['affable'] })]).toEqual([50, 25, 34, 50]);
+  });
   it('Magie mineure : BFM sorts INCLUS au Talent (0 PX, LDB 10 l.714), puis bandes inclusives ×50', () => {
     const c = hero({ talents: [{ talentId: TALENT_MINEUR, times: 1 }] }); // FM 35 → BFM 3
     expect(spellCost(c, sp('flechette'), CAT)).toBe(0); // « vous mémorisez… BFM Sorts » au Talent
     c.spells = ['alerte', 'bruits']; // 2 connus < BFM → toujours inclus (ids de sort runtime)
     expect(spellCost(c, sp('flechette'), CAT)).toBe(0);
     c.spells = ['alerte', 'bruits', 'choc']; // BFM atteint → payant : « Jusqu'à BFM ×1 » = 50
-    expect(knownCount(c, 'mineure', CAT)).toBe(3);
+    expect(knownCount(c.spells, 'mineure', CAT)).toBe(3);
     expect(spellCost(c, sp('flechette'), CAT)).toBe(50);
     c.spells = [...c.spells, 'flechette']; // 4 connus → « Jusqu'à BFM ×2 » = 100
     expect(spellCost(c, sp('drain'), CAT)).toBe(100);
@@ -167,10 +188,12 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
 });
 
 describe('lecture au grimoire (LDB 47 l.21)', () => {
+  const LISIBLES = ['arme-aethyrique', SORT_LISTE_PAR_LE_FEU, 'cauteriser', 'coeurs-ardents', 'couronne-de-flammes', 'arcane-du-feu-de-test-i', 'arcane-du-feu-de-test-ii', 'destrier-d-ombre', 'benediction-de-guerison'];
+
   it('sort de son Domaine NON mémorisé + grimoire porté → lançable (NI ×2 côté flux)', () => {
     const c = hero({
       talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
-      items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false }],
+      items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: LISIBLES, qualities: [], enc: 0, equipped: false }],
     });
     expect(canCastFromGrimoire(c, sp('arme-aethyrique'), CAT)).toBe(true);
     // LDB 47 l.21
@@ -184,7 +207,7 @@ describe('lecture au grimoire (LDB 47 l.21)', () => {
     const cat = catalogueDeTest({ ...livre, 'spells.json': livre['spells.json']!.map((s) => (s.id === 'coeurs-ardents' ? { ...s, cn: null } : s)) });
     const c = hero({
       talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }], spells: ['cauteriser'],
-      items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false }],
+      items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: LISIBLES, qualities: [], enc: 0, equipped: false }],
     });
     const lisibles = ['arme-aethyrique', SORT_LISTE_PAR_LE_FEU, 'coeurs-ardents', 'couronne-de-flammes', 'arcane-du-feu-de-test-i', 'arcane-du-feu-de-test-ii'];
     expect(sortsDuGrimoire(c, CAT)).toEqual(lisibles);
@@ -196,11 +219,75 @@ describe('lecture au grimoire (LDB 47 l.21)', () => {
   it('un sort qu’un Trait octroyé rend lançable sans livre ne se lit pas au grimoire', () => {
     const c = hero({
       talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
-      items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false }],
+      items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: LISIBLES, qualities: [], enc: 0, equipped: false }],
     });
     expect(canCastFromGrimoire(c, sp('couronne-de-flammes'), CAT)).toBe(true);
-    applyOps(c, [resoudreLeChoixDOp({ op: 'grantTrait', trait: { id: 'lanceur-de-sorts' }, choix: true }, 'feu')], { rng: makeRNG(73), idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT });
+    applyOps(c, [resoudreLeChoixDOp({ op: 'grantTrait', trait: { id: 'lanceur-de-sorts' }, choix: true }, 'feu')], { idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT });
     expect(canCastFromGrimoire(c, sp('couronne-de-flammes'), CAT)).toBe(false);
+  });
+});
+
+describe('le contenu d’un grimoire (VDM 12 l.645-653 ; VDM 02 l.23, l.367-369)', () => {
+  const RITUEL = { ...sp('cauteriser'), id: 'rituel-du-feu-de-test', cn: 40, isRitual: true as const, ritual: { type: 'Feu', domains: ['feu'], xp: 0, components: '', conditions: '', sacrifices: '', consequences: '' } };
+  const avec = (pourcent: number) => {
+    const livre = livreDe(CAT);
+    return catalogueDeTest({
+      ...livre, regles: { ...CAT.composition.regles, 'grimoire-rituel-pourcent': pourcent },
+      'reglesOptionnelles.json': [...livre['reglesOptionnelles.json']!, { type: 'reglesOptionnelles', id: 'grimoire-rituel-pourcent', label: 'Rituels', ref: 'VDM 12 l.645-653', group: 'Magie', kind: 'param', default: 10, min: 0, max: 100 }],
+      'domains.json': livre['domains.json']!.map((d) => (d.id === 'feu' ? { ...d, wind: 'Aqshy' } : d)),
+      'spells.json': [...livre['spells.json']!, RITUEL],
+      'trappings.json': [...(livre['trappings.json'] ?? []), MAINS_NUES_DE_TEST],
+    } as never);
+  };
+  const livreVierge = (uid = 'g1', sortsEcrits?: string[]) => ({ uid, label: 'Grimoire de test', kind: 'misc' as const, capabilities: { isGrimoire: true as const }, qualities: [], enc: 0, equipped: false, ...(sortsEcrits ? { sortsEcrits } : {}) });
+  const duFeu = { talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
+
+  it('n’ouvre que ce qu’il contient, tous les grimoires portés réunis ; un livre vierge ou détruit n’ouvre rien', () => {
+    const c = hero({ ...duFeu, items: [livreVierge('a', ['cauteriser']), livreVierge('b', ['coeurs-ardents']), { ...livreVierge('d', ['couronne-de-flammes']), destroyed: true }, livreVierge('v')] });
+    expect(sortsDuGrimoire(c, CAT)).toEqual(['cauteriser', 'coeurs-ardents']);
+    expect(canCastFromGrimoire(c, sp('couronne-de-flammes'), CAT)).toBe(false);
+  });
+
+  it('la dotation d’un Sorcier porte quatre Sorts distincts de son Domaine, écrits une fois ; sans Domaine, un héros la garde vierge', () => {
+    const cat = avec(100);
+    const c = hero({ ...duFeu, items: [livreVierge()] });
+    ecrireLesGrimoires(c, cat);
+    const ecrits = c.items![0].sortsEcrits!;
+    expect(new Set(ecrits).size).toBe(4);
+    expect(ecrits.every((id) => id === SORT_LISTE_PAR_LE_FEU || entreeDe('spells', id, cat)!.domainId?.id === 'feu')).toBe(true);
+    ecrireLesGrimoires(c, cat);
+    expect(c.items![0].sortsEcrits).toEqual(ecrits);
+    const apprenti = hero({ items: [livreVierge()] });
+    ecrireLesGrimoires(apprenti, cat);
+    expect(apprenti.items![0].sortsEcrits).toBeUndefined();
+    const auteur = hero({ ...duFeu, items: [livreVierge('a', ['alerte'])] });
+    ecrireLesGrimoires(auteur, cat);
+    expect(auteur.items![0].sortsEcrits).toEqual(['alerte']);
+  });
+
+  const auDe = (graine: number) => {
+    const rng = makeRNG(graine);
+    return (_champ: string, de: DiceSpec) => rollDice(de, rng);
+  };
+
+  it('un livre trouvé contient quatre Sorts d’un Domaine, ou un Rituel, au dé', () => {
+    expect(ecrireLeGrimoire(livreVierge(), auDe(5), avec(100)).sortsEcrits).toEqual([RITUEL.id]);
+    const ecrits = ecrireLeGrimoire(livreVierge(), auDe(5), avec(0)).sortsEcrits!;
+    expect(new Set(ecrits).size).toBe(4);
+    expect(ecrits).not.toContain(RITUEL.id);
+  });
+
+  it('l’objet né en jeu s’écrit au dé de sa naissance ; le contenu qu’écrit l’auteur prime', () => {
+    const cat = avec(100);
+    const fiche = { id: 'livre-de-test', label: 'Livre de test', categorie: 'trapping', subType: null, enc: 1, qualities: [], capabilities: { isGrimoire: true } } as never as TrappingData;
+    const naitre = (sortsEcrits?: string[]) =>
+      itemFromGive({ trappingId: 'livre-de-test', ...(sortsEcrits ? { sortsEcrits } : {}) }, idsDeTest, undefined, () => fiche, contexteDeNaissanceDObjet(hero(), cat), cat);
+    expect(naitre().sortsEcrits).toBeUndefined();
+    expect(ecrireLeGrimoire(naitre(), auDe(1), cat).sortsEcrits).toEqual([RITUEL.id]);
+    expect(ecrireLeGrimoire(naitre(['cauteriser']), auDe(1), cat).sortsEcrits).toEqual(['cauteriser']);
+    const c = hero();
+    opsAuxDes(c, [{ op: 'giveTrapping', objet: { id: 'livre-de-test' } as never }], { auteurId: null, idNeuf: idsDeTest, resolveTrapping: (id) => (id === fiche.id ? fiche : entreeDe('trappings', id, cat)), catalogue: cat }, makeRNG(1));
+    expect(c.items![c.items!.length - 1].sortsEcrits).toEqual([RITUEL.id]);
   });
 });
 

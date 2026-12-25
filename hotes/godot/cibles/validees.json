@@ -79,6 +79,11 @@
     "empreinte": "87622e0640fb80ce26d4ad69e07fd22bc58479d806af63710e9841d9f98888be",
     "accord": "https://github.com/MyEdO/game/issues/7315#issuecomment-7930039974"
   },
+  "carnet-intrigue": {
+    "date": "2026-12-24",
+    "empreinte": "074d1ad0dcdb25a7310dc207d1f2ccd11594e8e604e5d7675cde54bd8acfb394",
+    "accord": "https://github.com/MyEdO/game/issues/7489#issuecomment-8027601976"
+  },
   "tableau-d-annonces-tableau": {
     "date": "2026-12-21",
     "empreinte": "c8f576b85bbb11062bef1b5baa4a96164b26b794449c18f3d5134eb6dd9d3a65",
@@ -125,9 +130,9 @@
     "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
   },
   "combat-naval-meuble-piece-de-bord": {
-    "date": "2026-12-22",
-    "empreinte": "f9313aeb74bbbe6f3fe4895e1bba98bfa2c0bc98a3c0f840f3888c0496fd76fc",
-    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7942216722"
+    "date": "2026-12-23",
+    "empreinte": "e860fbeef416bc21c0f77ca9da1598a207b09da669b5fac53f0ddfed30aec427",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-8006425400"
   },
   "compendium-atelier": {
     "date": "2026-12-06",
@@ -185,14 +190,14 @@
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
   },
   "course-poursuite-en-mer-course-poursuite-en-mer-test-tombe": {
-    "date": "2026-12-22",
-    "empreinte": "5fa264aa1ef61d7e5b2a83d292858a35891aca0b9d32dea930e4f1f0f6ee883c",
-    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
+    "date": "2026-12-24",
+    "empreinte": "3cb8f48f2846d41da6ba3702ea8108734ba1df63bbaa9386672583e8164460c0",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-8018575210"
   },
   "course-poursuite-en-mer-course-poursuite-en-mer-test": {
-    "date": "2026-12-22",
-    "empreinte": "cfb1daaf4ebaca727abdd07a736d8e3117cd7b7cd5fd5991869d86c3f04b1a64",
-    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
+    "date": "2026-12-24",
+    "empreinte": "d92a93a6fd5992256c4bb286a47c313a0a6c16418b29b6eb9d0338287401ee1b",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-8018575210"
   },
   "course-poursuite-en-mer-course-poursuite-en-mer-tribut": {
     "date": "2026-12-22",
@@ -310,9 +315,9 @@
     "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
   },
   "debut-du-round-debut-du-round": {
-    "date": "2026-12-03",
-    "empreinte": "67a005834acfd3c8585393da1ed4d5f80cdd92eb7875c0f7c038ed932ae33b69",
-    "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
+    "date": "2026-12-23",
+    "empreinte": "3c545db3168a719904f1f1896c0dcb95816549823501c111ca1214c5888bca92",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7998590841"
   },
   "defense-defense-avant-le-de": {
     "date": "2026-12-17",
@@ -390,19 +395,19 @@
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7942216722"
   },
   "dossier-dossier-du-navire-cargaison": {
-    "date": "2026-12-17",
-    "empreinte": "abbcf22e8c2de1b3c12892839ff346283a59e06615ed5028f1b12e27af353177",
-    "accord": "https://github.com/MyEdO/game/issues/7066#issuecomment-7823545375"
+    "date": "2026-12-23",
+    "empreinte": "f5548326189fb99b0b752e9a901b7122435616957fb1d5dcd6058a10e2484efa",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-8006898220"
   },
   "dossier-dossier-du-navire": {
-    "date": "2026-12-17",
-    "empreinte": "e1fc10852423f3484abc03ff06fb4229a430ec8022a6e4244496f2eb7d86b319",
-    "accord": "https://github.com/MyEdO/game/issues/7066#issuecomment-7823545375"
+    "date": "2026-12-23",
+    "empreinte": "730019cdfe4dd9ba6461c4f1c58f1d15e7c82d1112bd2fc0cbd5178d84e80eb0",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-8006898220"
   },
   "dossier-dossier-du-vehicule": {
-    "date": "2026-12-03",
-    "empreinte": "d1cc3d78f20396773402422d742fc8b977ba040a667bf3de83cec9d9bc7d7b93",
-    "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
+    "date": "2026-12-23",
+    "empreinte": "24203c5a3cf9a94b4109f99bfaff3216161fce0ecfc7497b573e16b5aeee044c",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-8006898220"
   },
   "editeur-carte-du-monde-editeur-carte-du-monde": {
     "date": "2026-12-14",
@@ -550,14 +555,14 @@
     "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
   },
   "fuite-fuite-seuil-survole": {
-    "date": "2026-12-17",
-    "empreinte": "18080453f704d239d9eb511eb3b478007b5577c4712c17e8753eaaf5fedeaac4",
-    "accord": "https://github.com/MyEdO/game/issues/7066#issuecomment-7823545375"
+    "date": "2026-12-23",
+    "empreinte": "10989f8a1774ca6ae7bf52f12d8b93e0dc2cd8c48573d07bff9c423e306bf3ed",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-8014003425"
   },
   "fuite-fuite": {
-    "date": "2026-12-17",
-    "empreinte": "004497231383ec514167fe903a4d8aefa116ee23a73eb37216d912dcec6a7368",
-    "accord": "https://github.com/MyEdO/game/issues/7066#issuecomment-7823545375"
+    "date": "2026-12-23",
+    "empreinte": "881b7ac64dc9daf0a398da63cb755f68bcfd21a06d6d3d1d529cd0e5b3be5549",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-8014003425"
   },
   "halle-halle-achat": {
     "date": "2026-12-22",
@@ -710,24 +715,29 @@
     "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
   },
   "nouvelle-partie-coeur": {
-    "date": "2026-12-22",
-    "empreinte": "0df216a055524b18da1df7be18aa9b718c3f6a5f948ae8c00503ebbf30833fec",
-    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7956949895"
+    "date": "2026-12-23",
+    "empreinte": "fe8db3011fe960c602e741435052d8f01b290c2e088c9df63b11c896234deec0",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-8006693795"
   },
   "nouvelle-partie-coop": {
-    "date": "2026-12-22",
-    "empreinte": "2e39e137c995da1d8fb01b98f0ea4969928f68f4d7a6ae706f7c3a113d88bf40",
-    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7956949895"
+    "date": "2026-12-23",
+    "empreinte": "d73fc1a47e140dadb3ae84bf988d3d97801a2d119a9878b99a626d6a55111319",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-8006693795"
+  },
+  "nouvelle-partie-gages": {
+    "date": "2026-12-23",
+    "empreinte": "c1cdffa128994e7ec715ff0c516b1e28f8e67a5660576fe827e7bbf0faed98c7",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-8006693795"
   },
   "nouvelle-partie-pretires": {
-    "date": "2026-12-22",
-    "empreinte": "92644d39880883713a923c4f0c9f6570bd04ae925c613a3cadd1f326acded27e",
-    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7956949895"
+    "date": "2026-12-23",
+    "empreinte": "2de1e86e9f1e4539993be9178c6f0b7458e0952cfdb99aa8bcbc8062a74ed252",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-8006693795"
   },
   "nouvelle-partie-roster": {
-    "date": "2026-12-22",
-    "empreinte": "17fcb4f32c37334cd91f5efcf2872c16d55b9d8bacf62c7577bef60aab4c41cb",
-    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7956949895"
+    "date": "2026-12-23",
+    "empreinte": "5f4a6be965d52d2484bd7a69bd56dc16abbb50cde375715fa7d88c0fae11b7fe",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-8006693795"
   },
   "nuit-bivouac": {
     "date": "2026-12-22",
@@ -810,9 +820,9 @@
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
   },
   "poursuite-terrestre-poursuite-terrestre": {
-    "date": "2026-12-22",
-    "empreinte": "948b3d51fcaea7bbaa8900fa1d6d1f3e63eeec3b2a177410d227c9a47e7705a1",
-    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
+    "date": "2026-12-23",
+    "empreinte": "38d29bca7c7d674b9abc769d8ae896f56826250f8e4c44d1991329b8dc5559d9",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-8002569112"
   },
   "sauvegardes-combat": {
     "date": "2026-12-03",
@@ -925,9 +935,9 @@
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
   },
   "voyage-en-mer-mer-relache": {
-    "date": "2026-12-22",
-    "empreinte": "f265f2812efa03a6ca0fb4c890a6900f4e83819181679edcb6dfbd095c286ccf",
-    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
+    "date": "2026-12-24",
+    "empreinte": "07e9c98286555032905f2bc9045de863d90f03814a845ac09853b02ca51f7d7e",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-8018575210"
   },
   "voyage-en-mer-voyage-en-mer": {
     "date": "2026-12-22",
@@ -935,9 +945,9 @@
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
   },
   "voyage-fluvial-voyage-fluvial-peril": {
-    "date": "2026-12-22",
-    "empreinte": "8ea72f2cb65163c9d7f0f136ee7e58c003f9256018a0a878ee06012cbfb9e13a",
-    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
+    "date": "2026-12-24",
+    "empreinte": "8bcf915520528d58e8221a458ad7bb71e6276e24d7be51d85d378f03894e630c",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-8018575210"
   },
   "voyage-fluvial-voyage-fluvial": {
     "date": "2026-12-22",
@@ -963,5 +973,80 @@
     "date": "2026-12-23",
     "empreinte": "d471912298d3da78c33df847721f91c8dba42e89db9b059839c156dfa44b8815",
     "accord": "https://github.com/MyEdO/game/issues/7318#issuecomment-7987870275"
+  },
+  "tenir-un-lieu-lieu-hommes": {
+    "date": "2026-12-24",
+    "empreinte": "80ad4b7785cd711fa8a0ec2e04a84e8a2b1b88cbcc5bb3b17e8025aea570f942",
+    "accord": "https://github.com/MyEdO/game/issues/7672#issuecomment-8026649439"
+  },
+  "tenir-un-lieu-lieu-travaux": {
+    "date": "2026-12-24",
+    "empreinte": "87ba145a8118d551eeee50fdda1955497a0af68c4e8716f670a5bff907549eee",
+    "accord": "https://github.com/MyEdO/game/issues/7672#issuecomment-8026649439"
+  },
+  "tenir-un-lieu-lieu-chefs": {
+    "date": "2026-12-24",
+    "empreinte": "a593b61b950f9fc9083eae1cef74e4a12dd990bd351b78034d5fa4cc903e5f9d",
+    "accord": "https://github.com/MyEdO/game/issues/7672#issuecomment-8026649439"
+  },
+  "tenir-un-lieu-lieu-habitants": {
+    "date": "2026-12-24",
+    "empreinte": "de390cda9415e74b296aedbf4bbab9fc1996e63e59d9b61c2fd302b9980d1324",
+    "accord": "https://github.com/MyEdO/game/issues/7672#issuecomment-8026649439"
+  },
+  "tenir-un-lieu-lieu-vu-du-dehors": {
+    "date": "2026-12-24",
+    "empreinte": "496c3118613373693b8444fc6399ef61f10ed47cafd20df92216b3875a4c81ee",
+    "accord": "https://github.com/MyEdO/game/issues/7672#issuecomment-8026649439"
+  },
+  "gouverner-une-ville-charge-a-prendre": {
+    "date": "2026-12-24",
+    "empreinte": "8ef7b0af523f45f50a9691cbf6046d2466fb3d0b77da089b24dd87dc79256410",
+    "accord": "https://github.com/MyEdO/game/issues/7769#issuecomment-8030691354"
+  },
+  "gouverner-une-ville-conseil-qui-vote": {
+    "date": "2026-12-24",
+    "empreinte": "e8b34f5133afc541c9319ee04d417bea6ce451195e2dc81838ab907cf2de806a",
+    "accord": "https://github.com/MyEdO/game/issues/7769#issuecomment-8030691354"
+  },
+  "gouverner-une-ville-seigneur-sous-influence": {
+    "date": "2026-12-24",
+    "empreinte": "b26ad4b2b9dfb6c0127ca0b6de05fc362af336353c5ad1ea7416a7c0d7ef2c39",
+    "accord": "https://github.com/MyEdO/game/issues/7791#issuecomment-8037282267"
+  },
+  "gouverner-une-ville-ville-que-l-on-gouverne": {
+    "date": "2026-12-24",
+    "empreinte": "7999842ca2110fffd4e1d3e5cfeb690108e7ea3891b3d6e9bba57b4477267fe7",
+    "accord": "https://github.com/MyEdO/game/issues/7769#issuecomment-8030691354"
+  },
+  "prisonniers-un-chef-captif": {
+    "date": "2026-12-24",
+    "empreinte": "6ceb3b4e89bd603881b1834ef780ee2d8322dcedeb38102523344ec265c5f49c",
+    "accord": "https://github.com/MyEdO/game/issues/7707#issuecomment-8044472483"
+  },
+  "prisonniers-une-troupe-rendue": {
+    "date": "2026-12-24",
+    "empreinte": "ca64ea87291e96daa714bc8de0d92c1bbf3608e8a2351c64fdef0d399b9fd637",
+    "accord": "https://github.com/MyEdO/game/issues/7707#issuecomment-8044472483"
+  },
+  "prisonniers-un-des-votres-pris": {
+    "date": "2026-12-24",
+    "empreinte": "fea896720cba298d1b5af3f358a1a0e68da1203f05f9c168ee6be6ad7a32ab6c",
+    "accord": "https://github.com/MyEdO/game/issues/7707#issuecomment-8044472483"
+  },
+  "tenir-un-lieu-chef-mecontent": {
+    "date": "2026-12-25",
+    "empreinte": "2e56d9be561f400e90bca9acdf7e49a395cb162bd5fdc160afb7953d08e44c2f",
+    "accord": "https://github.com/MyEdO/game/issues/7711#issuecomment-8051341872"
+  },
+  "tenir-un-lieu-chef-ami": {
+    "date": "2026-12-25",
+    "empreinte": "be698ef041cd57fd7514ecdc579fc3f2c0ffb13af653f3d39c3af7bbb0f410a6",
+    "accord": "https://github.com/MyEdO/game/issues/7711#issuecomment-8051341872"
+  },
+  "tenir-un-lieu-chef-a-debaucher": {
+    "date": "2026-12-25",
+    "empreinte": "766d4a0335b9410d33436ca2d6ecbf3b5f685b0bed86c2487142997f5bddb45d",
+    "accord": "https://github.com/MyEdO/game/issues/7711#issuecomment-8051341872"
   }
 }

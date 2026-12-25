@@ -29,6 +29,8 @@ import {
   SENTINELLES,
   separerArguments,
   cheminsGlobSuspects,
+  FICHIER_RENDU,
+  SILENCE_MAX_MS,
   TAS_UTILISE,
   ateliersMorts,
   nomDAtelier,
@@ -42,7 +44,7 @@ import { PEREMPTION_MS, purgerPerimes } from '../guards/lib/purgerPerimes.mjs'
 import { suiteVitestDuDepot } from '../guards/lib/suiteVitest.mjs'
 import { selectionDeLaZone } from './selectionDeZone.mjs'
 
-export async function lancerTests({ racine = fileURLToPath(new URL('../..', import.meta.url)), verrou: instance, env = process.env, argv = process.argv.slice(2), signal, enumerer = suiteVitestDuDepot, selectionner = selectionDeLaZone, enfant = spawn } = {}) {
+export async function lancerTests({ racine = fileURLToPath(new URL('../..', import.meta.url)), verrou: instance, env = process.env, argv = process.argv.slice(2), signal, enumerer = suiteVitestDuDepot, selectionner = selectionDeLaZone, enfant = spawn, silenceMaxMs = SILENCE_MAX_MS } = {}) {
   const RACINE = racine
   const VITEST = path.join(RACINE, 'node_modules/vitest/vitest.mjs')
   // Outillage LOCAL exigé AVANT tout lancement (#1679 L1c) : sans `node_modules/vitest` dans CET
@@ -174,8 +176,13 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
   }
   const compteSentinelles = compterSentinelles([])
   let tasMaxMo = null
+  // Les fichiers de la partie sans verdict, et l'heure de la dernière ligne de Vitest.
+  const sansVerdict = new Set()
+  let derniereLigne = null
   const observer = (ligne, erreur) => {
     if (porteBilan(ligne)) vu.bilan = true
+    derniereLigne = Date.now()
+    sansVerdict.delete(ligne.match(FICHIER_RENDU)?.[1])
     const tas = ligne.match(TAS_UTILISE)
     if (tas) tasMaxMo = Math.max(tasMaxMo ?? 0, Number(tas[1]))
     const ajout = compterSentinelles([ligne])
@@ -194,6 +201,18 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
   echantillonnerMemoire()
   const minuterieMemoire = setInterval(echantillonnerMemoire, 2000)
   minuterieMemoire.unref()
+
+  /** Un test qui tourne sans fin tient son worker et tait Vitest : la partie s'arrête sur les noms, sans attendre le plafond du job. */
+  const veillerAuSilence = () => {
+    if (arret || !sansVerdict.size || Date.now() - derniereLigne < silenceMaxMs) return
+    const ligne = `[partie] Vitest muet depuis ${Math.round(silenceMaxMs / 60_000)} min, fichier(s) sans verdict : ${[...sansVerdict].slice(0, 20).join(', ')}`
+    process.stderr.write(`${ligne}\n`)
+    ecrireCapture(`${ligne}\n`)
+    observer(ligne, true)
+    arreter('SIGTERM')
+  }
+  const minuterieSilence = setInterval(veillerAuSilence, Math.min(silenceMaxMs, 10_000))
+  minuterieSilence.unref()
 
   /** Relais d'un flux d'enfant : vers la sortie du lanceur ET vers la capture, ligne à ligne. */
   const relayer = (flux, sortie, { prefixe = '', erreur = false } = {}) => {
@@ -314,6 +333,8 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
 
     balayerAteliersMorts()
     fs.mkdirSync(ATELIER, { recursive: true })
+    for (const f of tranche.fichiers) sansVerdict.add(f)
+    derniereLigne = Date.now()
     return lancer(['--config', ecrireConfig('partie', tranche.fichiers), ...ARGV])
   }
 
@@ -327,6 +348,7 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
     process.removeListener('SIGTERM', arreter)
     signal?.removeEventListener('abort', annuler)
     clearInterval(minuterieMemoire)
+    clearInterval(minuterieSilence)
     supprimer(ATELIER)
     verrou.liberer()
   }

@@ -31,6 +31,7 @@ export {
   gesteDeDetermination,
   makeRNG,
   idDObjet,
+  auxDesDuPlan,
   ilManqueUnDe,
   isConditionLocked,
   isOutOfAction,

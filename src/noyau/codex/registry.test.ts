@@ -265,17 +265,17 @@ describe('Codex registry — statbloc bestiaire compact', () => {
     return creatureStatblock(creature, catalogueDeTaille).profile.find((f) => f.label === 'B')!.value;
   };
   it('Talent Petit sans Trait Taille : Blessures de formule en Petite', () => {
-    expect(blessures([{ id: talent }])).toBe(String(woundsForSize(3, 3, 3, 'petite')));
+    expect(blessures([{ id: talent }])).toBe(String(woundsForSize(() => 3, 'petite', catalogueDeTaille)));
   });
   it('ni Trait ni Talent de Taille : Blessures de formule en Moyenne', () => {
-    expect(blessures([])).toBe(String(woundsForSize(3, 3, 3, 'moyenne')));
-    expect(woundsForSize(3, 3, 3, 'moyenne')).not.toBe(woundsForSize(3, 3, 3, 'petite'));
+    expect(blessures([])).toBe(String(woundsForSize(() => 3, 'moyenne', catalogueDeTaille)));
+    expect(woundsForSize(() => 3, 'moyenne', catalogueDeTaille)).not.toBe(woundsForSize(() => 3, 'petite', catalogueDeTaille));
   });
 });
 
 describe('Codex registry — Bataille de masse (ADE II 8, #148)', () => {
-  it('les quatre tables de bataille et les fiches d’engin sont éditables au Codex', () => {
-    const keys = ['massBattlePowerEstimate', 'massBattleMightModifiers', 'massBattleStructures', 'massBattleHazards', 'siegeEngines'];
+  it('les cinq tables de bataille et les fiches d’engin sont éditables au Codex', () => {
+    const keys = ['massBattlePowerEstimate', 'massBattleMightModifiers', 'massBattleStructures', 'massBattleHazards', 'massBattleTravaux', 'siegeEngines'];
     for (const key of keys) {
       const cat = categoryByKey(key);
       expect(cat, key).toBeTruthy();
@@ -373,11 +373,9 @@ describe('Codex registry — #157 (audit d’exposition : datasets de contenu ma
 });
 
 describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Critiques de coque, Longs voyages en mer, Exposition hydrique)', () => {
-  it('les 13 nouvelles catégories tableaux sont exposées, peuplées et ÉDITABLES au Codex', () => {
+  it('les 6 catégories sont exposées, peuplées et ÉDITABLES au Codex', () => {
     const keys = [
-      'shipCriticalsCargaison', 'shipCriticalsGreement', 'shipCriticalsCoque', 'shipCriticalsAvirons', 'shipCriticalsEquipements',
-      'riverCriticalsGreement', 'riverCriticalsAvirons', 'riverCriticalsGouvernail', 'riverCriticalsCoque', 'riverCriticalsSuperstructure',
-      'jauges', 'seaBoardEvents', 'seaPortEvents',
+      'localisationsDeCoque', 'tablesDeCoque', 'critiquesDeCoque', 'jauges', 'seaBoardEvents', 'seaPortEvents',
     ];
     for (const key of keys) {
       const cat = categoryByKey(key);
@@ -388,7 +386,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
   });
 
   it('un Critique de navire (Coque) porte son effet immédiat (ops) ET son Test d’équipage (échec) en sections', () => {
-    const items = categoryByKey('shipCriticalsCoque')!.items;
+    const items = categoryByKey('rangeesDeCritiqueDeCoque')!.items;
     const barreAbimee = items.find((i) => i.id === 'barre-abimee');
     expect(barreAbimee, 'Barre abîmée (coque, MDG 13)').toBeTruthy();
     expect(barreAbimee!.sub).toBe('1d10 2');
@@ -397,7 +395,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
   });
 
   it('un Critique fluvial (Gréement) porte son effet immédiat + son coup à l’équipage, jet NOMMÉ jusqu’à la Caractéristique (MSRC 07 l.78)', () => {
-    const items = categoryByKey('riverCriticalsGreement')!.items;
+    const items = categoryByKey('rangeesDeCritiqueDeCoque')!.items;
     const g = items.find((i) => i.id === 'greement-fluvial')!;
     expect(g, 'Gréement (fluvial, MSRC 07)').toBeTruthy();
     expect(g.sections?.some((s) => s.title === 'Effet immédiat')).toBe(true);
@@ -413,7 +411,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
   });
 
   it('un coup à l’équipage SANS jet (Rames fluviales, MSRC 07 l.82) s’annonce automatique et porte une conséquence CERTAINE', () => {
-    const items = categoryByKey('riverCriticalsAvirons')!.items;
+    const items = categoryByKey('rangeesDeCritiqueDeCoque')!.items;
     const rames = items.find((i) => i.id === 'rames-fluvial')!;
     const coupSec = rames.sections?.find((s) => s.title === 'Coup à l’équipage');
     expect(coupSec, 'section Coup à l’équipage').toBeTruthy();
@@ -423,7 +421,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
   });
 
   it('un Critique SANS coup à l’équipage (Coque fluviale) omet la section', () => {
-    const items = categoryByKey('riverCriticalsCoque')!.items;
+    const items = categoryByKey('rangeesDeCritiqueDeCoque')!.items;
     const coque = items.find((i) => i.id === 'coque-fluvial')!;
     expect(coque.sections?.some((s) => s.title === 'Coup à l’équipage')).toBe(false);
     expect(coque.sections?.some((s) => s.title === 'Effet immédiat')).toBe(true);
@@ -444,7 +442,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
     expect(triton.desc).toMatch(/Manann ne supporte plus/);
   });
 
-  it('une bande d’Événement de bord s’écrit sur les faces du d100, comme au tableau (MDG 15 l.182) et dans la cascade', () => {
+  it('une bande d’Événement de bord s’écrit sur les faces du d100, comme au tableau (MDG 15 l.151) et dans la cascade', () => {
     const collision = categoryByKey('seaBoardEvents')!.items.find((i) => i.id === 'collision-soudaine')!;
     expect(collision, 'événement collision-soudaine').toBeTruthy();
     expect(collision.sub).toBe('00–05');
@@ -835,6 +833,18 @@ describe('Codex — Demeures célestes', () => {
     const cat = catalogueDeTest(bibliotheque);
     expect(codexLookupById('celestialHouses', 'premiere', bibliotheque, cat)?.sub).toBe('1–3');
     expect(codexLookupById('celestialHouses', 'suivante', bibliotheque, cat)?.sub).toBe('4–10');
+  });
+});
+
+describe('la fiche d’un véhicule dit ce qu’il brûle et le savoir de son pilote (EER 014 l.7, l.43 ; DPG 29 l.52, l.66)', () => {
+  it.each([
+    ['dirigeable-petit', ['7 Enc de Charbon par 6 h'], '−3 DR sans Savoir (Ingénierie)'],
+    ['gyrocoptere', ['Réservoir de 8 h'], undefined],
+    ['diligence', undefined, undefined],
+  ])('%s', (id, carburant, savoir) => {
+    const fiche = codexLookupById('vehicles', id)!;
+    const rows = fiche.sections?.find((s) => s.title === 'Carburant')?.rows;
+    expect([rows?.map((r) => (r.t === 'kv' ? r.v : r.t)), fiche.meta?.find((m) => m.label === 'Savoir du pilote')?.value]).toEqual([carburant, savoir]);
   });
 });
 

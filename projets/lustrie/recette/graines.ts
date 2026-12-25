@@ -1,14 +1,18 @@
-/** Les graines dont les dés mènent la recette de l'expédition à la victoire et à la ruine : les premières où le parcours
- *  de la recette, joué au pilote, y arrive. Tout lot qui ajoute un jet au monde décale les dés d'une graine fixe.
+/** Les graines dont les dés mènent la recette de l'expédition à son retour, à la victoire et à la ruine : les premières où
+ *  le parcours de la recette, joué au pilote, y arrive (`premierePartie`).
  *  MyEdO/game#6509, MyEdO/game#7188 */
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { COLONIE } from '../cote';
 import { cycle } from '../cycle';
-import { ouvrir } from '../partie';
-import { pilote } from '../pilote.testkit';
+import { pilote, premierePartie } from '../pilote.testkit';
 
-/** Les graines essayées au plus. */
-const GRAINES = 200;
+/** La compagnie pille les pyramides, passe au marché de Swamp Town et rentre assez valide pour ouvrir l'interlude. */
+function expedition(o: PartieDeLHote): boolean {
+  const { passer, choisir } = pilote(o);
+  for (const id of ['pyramides-des-lianes', 'entrerAuSite', 'fouille/', 'quitterLeSite', 'swamp-town', 'ouvrirLeMarche', COLONIE]) choisir(id);
+  passer(() => !!o.partie.etat().interlude);
+  return !!o.partie.etat().interlude;
+}
 
 /** Deux coupes de bois financent la fortification et le lieu de divertissement, entre deux retours de Swamp Town. */
 function victoire(o: PartieDeLHote): true | undefined {
@@ -41,17 +45,11 @@ function ruine(o: PartieDeLHote): true | undefined {
   return cycle(o).issue === 'defaite' || undefined;
 }
 
-/** La première graine où `parcours` aboutit, et ce qu'il y rend ; `undefined` ou un geste refusé en route écarte la graine. */
-export function premiere<T>(parcours: (o: PartieDeLHote) => T | undefined): { graine: number; rendu: T } {
-  let refus: unknown;
-  for (let graine = 1; graine <= GRAINES; graine++) {
-    const o = ouvrir(graine);
-    try {
-      const rendu = parcours(o);
-      if (rendu !== undefined) return { graine, rendu };
-    } catch (e) { refus = e; } finally { o.partie.fermer(); }
-  }
-  throw new Error(`Aucune graine de 1 à ${GRAINES} ne mène « ${parcours.name} » à son terme.`, { cause: refus });
+/** La première graine où `parcours` aboutit, et ce qu'il y rend (`premierePartie`). */
+export function premiere<T>(parcours: (o: PartieDeLHote) => T | false | undefined): { graine: number; rendu: T } {
+  const { graine, o, rendu } = premierePartie(parcours);
+  o.partie.fermer();
+  return { graine, rendu };
 }
 
-export const parties = () => ({ victoire: premiere(victoire).graine, ruine: premiere(ruine).graine });
+export const parties = () => ({ expedition: premiere(expedition).graine, victoire: premiere(victoire).graine, ruine: premiere(ruine).graine });

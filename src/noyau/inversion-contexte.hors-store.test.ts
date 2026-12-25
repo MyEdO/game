@@ -7,9 +7,13 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { cascadeDeTest } from './cascade.testkit';
 import { cleDeFixture } from './noyau.testkit';
+import { composer } from '../data/schemas/catalogue/catalogue';
+import { livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { requeteDuTesteur } from './voyageursDuTrajet';
 import { FLOWS } from './rollFlowSpecs';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
@@ -17,14 +21,16 @@ import { appliquerIssueActivite } from './activityIssue';
 import { retenuParLaPeur } from './combatFlow';
 import { applyOps, type GameOp } from '../engine/ops';
 import { activityById, travelActivitySpec } from '../engine/activities';
+import { getTestPolicy } from '../engine/testPolicy';
+import { cibleDuTest, jeterLeDe } from '../engine/tests';
 import { unarmedWeapon } from '../engine/items';
-import { makeRNG } from '../engine/dice';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import type { BatchParticipant, CascadeStep } from './pendings';
 import { monoStep } from './rollSeam';
 import { fixtureText } from '../i18n/fixtureText';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { lesDesA } from './battleRng.testkit';
 
 const CHARS = { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 55, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 };
 const heros = (id: string, over: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
@@ -35,9 +41,11 @@ const heros = (id: string, over: Partial<Combatant> = {}): Combatant => blessure
 }) as unknown as Combatant;
 
 const jeton = (c: Combatant, op: Omit<Extract<GameOp, { op: 'grantReverseToken' }>, 'op'>, label = 'Source'): Combatant => {
-  applyOps(c, [{ op: 'grantReverseToken', ...op }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label });
+  applyOps(c, [{ op: 'grantReverseToken', ...op }], { auteurId: null, idNeuf: idsDeTest, label });
   return c;
 };
+/** Un effet qui ajoute 1 DR aux Tests de Calme réussis. */
+const UN_DR_DE_CALME: Partial<Combatant> = { activeEffects: [{ label: 'Sérénité', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'calme' }, bonus: 1, surReussite: true }] }] as never };
 const JETON_CONVALESCENCE = { skill: { id: 'calme' }, contexte: 'psych' } as const;
 const jetonsDe = (banc: Banc, id: string) => (banc.getState().battle?.combatants ?? banc.getState().party).find((c) => c.id === id)!.activeEffects ?? [];
 
@@ -97,9 +105,10 @@ describe('jeton de Convalescence sur une bande de Psychologie (ADE II 09 l.33 ; 
     expect(rangee(banc).result!.success).toBe(false);
   });
 
-  it('rangée à +1 DR sur réussite (Commandant émérite) : l’aperçu porte le DR que la rangée écrit, 2', () => {
+  it('porteur à +1 DR sur réussite : l’aperçu porte le DR que la rangée écrit, 2', () => {
     const banc = ouvrirLeBanc();
-    bande(banc, jeton(heros('H'), JETON_CONVALESCENCE), PSY, { bonusSlOnSuccess: 1 });
+    bande(banc, jeton(heros('H', UN_DR_DE_CALME), JETON_CONVALESCENCE), PSY, { result: null });
+    lesDesA(1, 64, () => banc.getState().jetLancer('cascadeEnBande', 'H'));
     expect(FLOWS.cascadeEnBande.reversePreview(banc.getState, 'H')).toEqual({ roll: 46, sl: 2, success: true });
   });
 
@@ -110,12 +119,12 @@ describe('jeton de Convalescence sur une bande de Psychologie (ADE II 09 l.33 ; 
   });
 });
 
-describe('dé fixé sur une rangée à +DR de Talent (MDG 09 l.54)', () => {
+describe('dé fixé sur une rangée dont le porteur a un DR de réussite (LDB 10 l.19)', () => {
   it('dé 20, cible 40, +1 DR : DR 3, comme le jet tiré', () => {
     const banc = ouvrirLeBanc({ desFixes: true });
-    bande(banc, heros('H'), {}, { base: 40, target: 40, bonusSlOnSuccess: 1, result: { roll: 88, target: 40, sl: drFixe(-4), success: verdictFixe(false) } });
+    bande(banc, heros('H', UN_DR_DE_CALME), {}, { base: 40, target: 40, result: { roll: 88, target: 40, sl: drFixe(-4), success: verdictFixe(false) } });
     banc.getState().jetImposerLeResultat('cascadeEnBande', 20, 'H');
-    expect(rangee(banc).result).toEqual({ roll: 20, target: 40, sl: 3, success: true });
+    expect(rangee(banc).result).toEqual({ roll: 20, target: 40, sl: 3, success: true, drDeReussite: 1 });
   });
 });
 
@@ -177,7 +186,7 @@ describe('Pratiquer une Compétence (EDOC 8 l.172)', () => {
     banc.setState({ party: [h] });
     const def = activityById('pratiquer-competence')!;
     const spec = travelActivitySpec(h, def, { freeSkill: { id: 'athletisme' } })!;
-    appliquerIssueActivite(banc.getState, h, def, spec, { roll: 10, target: 40, sl: drFixe(3), success: verdictFixe(true) });
+    appliquerIssueActivite(banc.getState, banc.setState, h, def, spec, { roll: 10, target: 40, sl: drFixe(3), success: verdictFixe(true) });
     expect(h.activeEffects!.map((e) => [e.reverseToken, e.duration])).toEqual([[{ skill: { id: 'athletisme' } }, { scale: 'adventure' }]]);
     banc.setState({ party: [h], pendingTest: { actorId: 'H', label: 'Athlétisme', sujet: { skill: { id: 'athletisme' } }, skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, roll: 82, success: false, sl: -4 } as never });
     banc.getState().jetInverser('test');
@@ -189,7 +198,7 @@ describe('Pratiquer une Compétence (EDOC 8 l.172)', () => {
     const banc = ouvrirLeBanc();
     const h = heros('H', { skills: [{ skillId: 'athletisme', advances: 0 }] as never });
     const def = activityById('pratiquer-competence')!;
-    appliquerIssueActivite(banc.getState, h, def, travelActivitySpec(h, def, { freeSkill: { id: 'athletisme' } })!, { roll: 90, target: 40, sl: drFixe(-5), success: verdictFixe(false) });
+    appliquerIssueActivite(banc.getState, banc.setState, h, def, travelActivitySpec(h, def, { freeSkill: { id: 'athletisme' } })!, { roll: 90, target: 40, sl: drFixe(-5), success: verdictFixe(false) });
     expect((h.activeEffects ?? []).filter((e) => e.reverseToken)).toEqual([]);
   });
 });
@@ -225,5 +234,55 @@ describe('coop : l’inversion se joue au siège du porteur', () => {
     expect(intention(banc, 2, 'jetInverser', ['cascadeEnBande', 'h2'])).toBe('refusee');
     expect(intention(banc, 1, 'jetInverser', ['cascadeEnBande', 'h2'])).toBe('appliquee');
     expect(banc.getState().pendingCascade!.participants[0].participants![0].result!.roll).toBe(46);
+  });
+});
+
+describe('l’inversion cessible d’un compagnon face à une Rencontre d’expédition (Lustria 88 l.60)', () => {
+  const patrouilleur = () => jeton(heros('P'), { contexte: 'rencontreDExpedition', cessible: true });
+
+  it('offerte au jet de l’allié ; le clic inverse sa rangée et consomme le jeton de qui le porte', () => {
+    const banc = ouvrirLeBanc();
+    banc.setState({
+      battle: null, party: [heros('H'), patrouilleur()],
+      pendingCascade: cascadeDeTest([{ id: 'b1', kind: cleDeFixture('batch'), aggregate: 'none', contexte: 'rencontreDExpedition', participants: [RANGEE] }]),
+    });
+    expect(FLOWS.cascadeEnBande.reverseAvailable(banc.getState, 'H')).toBe(true);
+    banc.getState().jetInverser('cascadeEnBande', 'H');
+    expect(rangee(banc).result).toMatchObject({ roll: 46, success: true });
+    expect(jetonsDe(banc, 'P')).toEqual([]);
+  });
+
+  it('au 5e, la porte des jets l’engage d’office quand elle sauve le Test, et le retire à qui le porte (CRB 024 l.50-54)', () => {
+    const catalogue = catalogueDuJeu5e();
+    const banc = ouvrirLeBanc({ catalogue });
+    banc.setState({ battle: null, party: [heros('H'), patrouilleur()] });
+    const jeter = (contexte?: 'rencontreDExpedition') =>
+      jeterLeDe({ porteur: 'H', teste: { characteristic: 'force-mentale' }, contexte }, 64, cibleDuTest(55, undefined, 0, getTestPolicy(catalogue)), undefined, getTestPolicy(catalogue)).roll;
+    expect([jeter(), jetonsDe(banc, 'P').length], 'hors de son contexte').toEqual([64, 1]);
+    expect([jeter('rencontreDExpedition'), jetonsDe(banc, 'P').length]).toEqual([46, 0]);
+  });
+
+  it('en expédition, elle suit l’Empoisonnement et la Contraction qui naissent d’une rencontre, et d’elle seule', () => {
+    const banc = ouvrirLeBanc();
+    const { regles, ...livre } = livreDe(banc.getState().catalogue);
+    const [profil] = livre['profils-de-voyage.json']!.filter((p) => p.parDefaut);
+    const [table] = livre['tables.json']!.filter((x) => 'nature' in x && x.nature === 'rencontre');
+    const sous = (journeesResumees: boolean) => composer({
+      ...livre, 'profils-de-voyage.json': livre['profils-de-voyage.json']!.map((p) => (p === profil ? { ...p, journeesResumees: journeesResumees || undefined } : p)),
+    } as LivreDeTest, { regles: regles ?? {} });
+    const [A, B] = ['va', 'vb'].map((id) => lieuDeTest(id));
+    const tirage = { id: 't', kind: cleDeFixture('table'), icon: 'voyage/etape' as const, label: fixtureText('Rencontre'), table: { tableId: table.id, result: { roll: 1 } } };
+    const maladie = { id: 'm', kind: 'maladieDeFinDeCombat' as const, icon: 'voyage/etape' as const, label: fixtureText('Contraction') };
+    const suit = (contexte: 'poison' | 'contraction', expedition: boolean, etapes: object[] = [tirage, maladie]) => {
+      banc.setState({
+        battle: null, party: [heros('H')],
+        worldMap: { id: 'c', label: 'c', regions: [], places: [A, B].map((id) => ({ id, label: id, pos: { x: 0, y: 0 } })), routes: [{ id: 'r', a: { id: A }, b: { id: B }, km: 10, modes: ['pied'], perilDie: 0 }] } as never,
+        travelPlan: { routeId: 'r', km: 10, mode: 'pied' } as never,
+        pendingCascade: { ...cascadeDeTest(etapes as never), cursor: etapes.length - 1 },
+      });
+      return !!requeteDuTesteur({ ...banc.getState(), catalogue: sous(expedition) }, 'H', contexte).suiteDeRencontre;
+    };
+    expect([suit('poison', true), suit('contraction', true)]).toEqual([true, true]);
+    expect([suit('poison', false), suit('contraction', false), suit('contraction', true, [maladie])], 'hors expédition, ou sans rencontre').toEqual([false, false, false]);
   });
 });

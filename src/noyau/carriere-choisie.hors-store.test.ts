@@ -63,7 +63,7 @@ const profil = (r: RecrueDuProfil<Livre>): ProfilDeCompagnie<Livre> => ({ effect
 
 /** Le membre que la compagnie « Bande » de profil `p` engage à sa première période, sous la graine `graine`. */
 function engage(p: ProfilDeCompagnie<Livre>, graine = 1) {
-  const banc = ouvrirLeBanc({ graine, catalogue: CATALOGUE, etat: { tientUneReserve: true, profilsDeCompagnie: { bande: p } } });
+  const banc = ouvrirLeBanc({ graine, catalogue: CATALOGUE, etat: { profilsDeCompagnie: { bande: p } } });
   const g = banc.getState;
   g().creerLaCompagnie('Bande', 'bande');
   const id = g().compagnies[g().compagnies.length - 1].id;

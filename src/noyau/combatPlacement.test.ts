@@ -18,22 +18,22 @@ describe('reculPerturbant — la poussée glisse sur SON étage (#802)', () => {
     const s = emptyScene('scene-test', 10, 10); // z0 : tout 'herbe' (marchable)
     const z1 = new Array(10 * 10).fill('herbe') as Terrain[];
     z1[5 * 10 + 6] = 'mur'; // (6,5) infranchissable à l'étage 1
-    s.layers.push({ z: 1, tiles: z1 });
+    s.layers.push({ z: 1, tiles: z1, height: z1.map(() => 4) });
     return s;
   }
 
   it('un mur à l’étage de la cible bloque la poussée même si le SOL (z=0) y est libre', () => {
     const scene = twoLayerScene();
     const attacker = mk('a', 4, 5);
-    const target = mk('t', 5, 5, 1); // à l'étage 1
-    expect(reculPerturbant({ scene, battle: battle([attacker, target]) }, attacker, target, 1, catalogueDuProcessus())).toBeNull(); // reste à z=1
+    const target = mk('t', 5, 5, 1); // à l'étage 1, 4 m plus haut
+    expect(reculPerturbant({ scene, battle: battle([attacker, target]) }, attacker, target, 2, catalogueDuProcessus())).toEqual({ dest: { x: 5, y: 5, z: 1 }, pushed: 0, heurte: 'obstacle', chemin: [], bloque: true });
   });
 
   it('même géométrie mais cible au sol (z=0) : le mur de l’étage 1 ne la concerne pas, elle glisse', () => {
     const scene = twoLayerScene();
     const attacker = mk('a', 4, 5);
     const target = mk('t', 5, 5); // sol
-    expect(reculPerturbant({ scene, battle: battle([attacker, target]) }, attacker, target, 1, catalogueDuProcessus())).toEqual({ pos: { x: 6, y: 5 }, moved: 1 });
+    expect(reculPerturbant({ scene, battle: battle([attacker, target]) }, attacker, target, 2, catalogueDuProcessus())).toEqual({ dest: { x: 6, y: 5 }, pushed: 1, heurte: null, chemin: [{ x: 6, y: 5 }], bloque: false });
   });
 });
 
@@ -46,7 +46,7 @@ describe('displaceSmaller — ne dégage que sur SON étage (#802)', () => {
     const b = battle([sameFloor, upperFloor]);
     const get: Get = () => ({ scene, battle: b }) as unknown as JeuDuNoyau;
 
-    const moved = displaceSmaller(get, mover);
+    const moved = displaceSmaller(get, () => {}, mover);
 
     expect(moved).toBe(true);
     expect(upperFloor.pos).toEqual({ x: 5, y: 5, z: 1 }); // intact : autre étage, hors d'atteinte
@@ -81,7 +81,7 @@ describe('le grand corps prend la case d’une cible tuée sans sortir du platea
     const d = dragon();
     const petit = mk('g', 2, 10, undefined, { size: 'grande' });
     const b = battle([d, petit]);
-    expect(displaceSmaller((() => ({ scene, battle: b, catalogue: cat })) as unknown as Get, d)).toBe(true);
+    expect(displaceSmaller((() => ({ scene, battle: b, catalogue: cat })) as unknown as Get, () => {}, d)).toBe(true);
     expect(footprintsOverlap(d.pos!, 3, petit.pos!, 2)).toBe(false);
     expect(petit.pos!.y).toBeLessThanOrEqual(10);
   });

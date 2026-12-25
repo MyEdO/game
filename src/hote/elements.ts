@@ -11,6 +11,7 @@ import {
   CADRE_DES_MOTIFS,
   DESSINS_DES_MOTIFS,
   formatMoney,
+  spellMoney,
   gardeRobe,
   heureImperiale,
   jourImperial,
@@ -31,11 +32,13 @@ import type {
   GesteDuBrouillon,
   IdDeCouche,
   LieuDuPlan,
+  Money,
   PageDeCreation,
   PlanMisEnPage,
   RouteDuPlan,
   SessionDuCompendium,
 } from '../noyau/index';
+import { sensDeLaDate } from './ficheDePnj';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
 import type { AnySlot, SaveSlot } from './sauvegardes';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
@@ -75,6 +78,8 @@ export interface Ligne {
   joueur?: ChampDuKit<JoueurDuSalon>;
   /** ce qu'elle désigne, ouvert (`Bouton.page`). */
   page?: Entite;
+  /** l'entrée du catalogue qu'elle nomme, montrée au survol. */
+  apercu?: ChampDuKit<Apercu>;
 }
 
 /** Un joueur à la table en ligne : son nom, ce qu'il y est (`qualite`), s'il est l'hôte, s'il est celui qui regarde, s'il se reconnecte, les héros
@@ -109,6 +114,8 @@ export interface Puce {
   page?: Entite;
   /** l'entrée du catalogue qu'elle nomme, montrée au survol ; absent : elle n'en nomme aucune. */
   apercu?: ChampDuKit<Apercu>;
+  /** la rubrique et la valeur que le kit dessine à la place des siennes, en toutes lettres (`Bouton.couple`). */
+  couple?: ChampDuKit<{ rubrique: string; valeur: string }>;
   /** ce que `valeur` change, avant et après (le prix marchandé). */
   prix?: ChampDuKit<{ de: string; vers: string }>;
   /** l'offre qu'elle dit est prise. */
@@ -124,8 +131,9 @@ export interface Jauge {
   type: 'jauge'; id: string; ton: Ton; libelle: string; courant: number; max: number; texte: string;
   /** la charge d'une cale ou d'un porteur : ce que l'achat ou l'avitaillement en composition y ajoute. */
   ajout?: ChampDuKit<number>;
-  /** la Distance d'une poursuite : ce que l'autre camp y est (`role`) et qui il est, ce qui la clôt à zéro et au maximum. */
-  course?: ChampDuKit<{ role: string; nom: string; issues: readonly [aZero: string, auMax: string] }>;
+  /** la Distance d'une poursuite : ce que l'autre camp y est (`role`) et qui il est, ce qui la clôt à zéro et au maximum ;
+   *  `horsManche`, le jet en cours n'est pas celui qui la joue. */
+  course?: ChampDuKit<{ role: string; nom: string; issues: readonly [aZero: string, auMax: string]; horsManche?: true }>;
 }
 
 /** Un champ que le kit rend et que Godot ne rend pas : sa recette n'en exige aucun texte (`Noyau.CHAMPS_DU_KIT`,
@@ -145,6 +153,8 @@ export interface Jet {
   marchandage?: true;
   /** Activité du voyage motivant ce test, lorsque la rangée la précise. */
   poste?: { nom: string; enjeux?: Readonly<IssuesDuJet> };
+  /** ce que son étape résolvait, au bilan d'une suite de Tests (`LigneDeJet.objet`). Le kit le rend, Godot non (`ChampDuKit`). */
+  objet?: ChampDuKit<string>;
   /** `jet`. */
   type: 'jet';
   /** stable dans sa zone. */
@@ -153,6 +163,8 @@ export interface Jet {
   ton: Ton;
   /** le nom de qui jette ; `null` quand ce qui le montre le dit déjà. */
   qui: string | null;
+  /** le nom de ce qui jette sans être quelqu'un : un navire, une armée, l'équipage (`LigneDeJet.porteur`). Le kit le rend, Godot non (`ChampDuKit`). */
+  porteur?: ChampDuKit<string>;
   /** l'id de qui jette, dont l'hôte montre le portrait (`Portrait`) ; `null` : nul ne jette, ou il est hors de vue. */
   combattant: string | null;
   /** le Test, la table ou le dé. */
@@ -436,17 +448,18 @@ export interface PointAuNiveau { echelle: number; etiquette: Etiquette | null }
  *  couleur `#rrggbb` ou un jeton `carte-*` du kit, `teintesDesFactions`), son effectif, l'id de l'emblème de sa faction (absent sans lui), la largeur
  *  de son écu au premier niveau en fraction de la largeur du cadre (`LARGEUR_DU_PION` symboles ; au niveau de zoom `z`,
  *  divisée par `z` comme un symbole), où se plante la pointe de son écu à chaque niveau de `Plan.niveaux`
- *  (`piedsDesPions`, en fractions du cadre), et le lieu qu'elle vise en marche (`vers`, son point en fractions du
- *  cadre ; `null` : elle se tient à un lieu). MyEdO/game#5985 */
+ *  (`piedsDesPions`, en fractions du cadre), et les sommets du tracé qui lui reste jusqu'au lieu qu'elle vise en marche
+ *  (`resteDuTrajet`, en fractions du cadre ; aucun : elle se tient à un lieu). MyEdO/game#5985 ; MyEdO/game#7308 */
 export interface PionDuPlan {
   id: string; nom: string; teinte: string; effectif: number; embleme?: string; largeur: number;
   auNiveau: { x: number; y: number }[];
-  vers: { x: number; y: number } | null;
+  reste: { x: number; y: number }[];
 }
 
 /** Un trait du plan, d'un point à l'autre (leurs ids), tracé par la ligne brisée `trace`, ses sommets de `de` à `vers`
- *  en fractions du plan comme un point (`RouteDuPlan.trace`), à son ton. MyEdO/game#7300 */
-export interface TraitDuPlan { id: string; de: string; vers: string; trace: RouteDuPlan['trace']; ton: Ton }
+ *  en fractions du plan comme un point (`RouteDuPlan.trace`), à son ton et, pour une route, à sa voie
+ *  (`RouteDuPlan.voie`). MyEdO/game#7300 */
+export interface TraitDuPlan { id: string; de: string; vers: string; trace: RouteDuPlan['trace']; voie?: RouteDuPlan['voie']; ton: Ton }
 
 /** Un plan : des points nommés posés dans un cadre, et les traits qui les relient ; `unites`, ce que vaut le côté du
  *  cadre au pointeur qui joue sur lui, absent quand aucun n'y joue ; `symbole`, la largeur d'un symbole en fraction de
@@ -484,6 +497,8 @@ export interface Plan {
   decor: DecorDuPlan;
   esquisse: EsquisseDuPlan | null;
   surligne: string | null;
+  /** Le navire qui suit ce trajet (`bord/navire`), sous un jet où son bord ne s'ouvre pas. Le kit le rend, Godot non (`ChampDuKit`). */
+  navire?: ChampDuKit<Entite>;
 }
 
 /** Le contour d'une zone ou le tracé du décor, ou le contour d'une région, qui s'esquisse à l'outil de l'éditeur `outil`
@@ -509,8 +524,9 @@ export const motifsDesPlans = () => ({
 export interface Fond { type: 'fond'; id: string; fond: string }
 
 /** Un paysage : ses couches, de la plus lointaine à la plus proche, chacune l'id d'un dessin du registre des paysages
- *  (`src/data/schemas/paysages`), dont l'hôte tient le dessin et qu'il trace l'une sur l'autre. */
-export interface Paysage { type: 'paysage'; id: string; paysage: IdDeCouche[] }
+ *  (`src/data/schemas/paysages`), dont l'hôte tient le dessin et qu'il trace l'une sur l'autre ; `voie`, la
+ *  procédure de la voie qu'il montre. */
+export interface Paysage { type: 'paysage'; id: string; paysage: IdDeCouche[]; voie?: RouteDuPlan['voie'] }
 
 /** Un élément de la vue. */
 export type Element = Ligne | Puce | Jauge | Jet | Entite | Plan | Portrait | Icone | Fond | Paysage | Bouton | Choix | Curseur | Formulaire | Saisie;
@@ -559,11 +575,14 @@ export const ligne = (id: string, texte: string, ton: Ton = 'neutre', detail: st
  *  (`heure`). */
 export function instantDeJeu(id: string, lieu: string, minutes: number, cat: Catalogue): Entite {
   const d = toDate(minutes, cat);
-  return entite(id, lieu, [ligne('date', jourImperial(d)), ligne('heure', heureImperiale(d))]);
+  return entite(id, lieu, [{ ...ligne('date', jourImperial(d)), ...sensDeLaDate(d, cat) }, ligne('heure', heureImperiale(d))]);
 }
 
 /** Une puce : son libellé, sa valeur, ce qu'elle tait. */
 export const puce = (id: string, libelle: string, valeur: string | null, detail: string | null = null, ton: Ton = 'neutre'): Puce => ({ type: 'puce', id, ton, libelle, valeur, detail, jeu: null });
+
+/** La bourse `libelle` qui contient `montant`, épelé au survol (`spellMoney`). LDB 57 l.25-33 */
+export const puceDeBourse = (montant: Money, libelle = t('ecran.bourse')): Puce => ({ ...puce('bourse', libelle, formatMoney(montant)), apercu: { nom: libelle, faits: spellMoney(montant) } });
 
 /** Un nom dit avec ce qu'il coûte (`null` : rien), en PX ou en prix. */
 export const avecCout = (nom: string, cout: CoutDeLaValeur | null): string =>

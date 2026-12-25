@@ -1,6 +1,10 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { decalerLeStatut, tirerLaReactionAuStatut } from './social';
+import {
+  decalerLeStatut,
+  reactionAuStatutDe,
+  ecartDAccueil,
+} from './social';
 import { modificateursDeStatut } from './skills';
 import { auStatut } from './auStatut.testkit';
 import { montantAffiche, type Combatant } from './types';
@@ -8,7 +12,6 @@ import type { Status } from './money';
 import type { MondeEnLecture } from './factions';
 import { createHero } from './character';
 import { applyOps } from './ops';
-import { desDuTest, deSelonLaPlage, desEnSuite } from './dice.testkit';
 import { conditionCtx, evalCondition } from './flowCore';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -41,6 +44,13 @@ describe('statusCharmMod — inter-Échelon (RAW de base, LDB 08 l.57)', () => {
   });
 });
 
+describe('statutDouble (ADE3 17 l.19)', () => {
+  it('double la ligne du Statut, bonus comme malus', () => {
+    const double: Combatant = { ...auStatut(S('argent', 3), sansOption), passifsProjetes: [{ op: { op: 'statutDouble' }, src: { category: 'lieuxServices', id: 'domaine' } }] };
+    expect([S('bronze', 1), S('or', 1)].map((face) => duStatut('charme', double, face).mods[0]?.value)).toEqual([20, -20]);
+  });
+});
+
 describe('statusCharmMod — intra-Échelon (option social-statut-meme-echelon, l.57)', () => {
   it('gaté par la règle : sans elle, 0', () => {
     expect(statusCharmMod(S('argent', 5), S('argent', 1))).toBe(0);
@@ -56,37 +66,28 @@ describe('statusCharmMod — intra-Échelon (option social-statut-meme-echelon, 
 });
 
 describe('statusCharmMod — mendicité (option social-mendicite-statut, l.63)', () => {
-  it('Bronze → Argent + begging : +10 au lieu de −10', () => {
-    expect(statusCharmMod(S('bronze', 2), S('argent', 1), { begging: true }, mendicite)).toBe(10);
+  it('Bronze → Argent en mendiant : +10 au lieu de −10', () => {
+    expect(statusCharmMod(S('bronze', 2), S('argent', 1), { contexte: 'mendicite' }, mendicite)).toBe(10);
   });
-  it('sans begging (option active mais flag faux) : reste −10', () => {
+  it('hors de la mendicité, option active : reste −10', () => {
     expect(statusCharmMod(S('bronze', 2), S('argent', 1), undefined, mendicite)).toBe(-10);
   });
   it('« juste au-dessus » : Argent → Or gagne +10, Bronze → Or reste −10', () => {
-    expect(statusCharmMod(S('argent', 2), S('or', 1), { begging: true }, mendicite)).toBe(10);
-    expect(statusCharmMod(S('bronze', 2), S('or', 1), { begging: true }, mendicite)).toBe(-10);
+    expect(statusCharmMod(S('argent', 2), S('or', 1), { contexte: 'mendicite' }, mendicite)).toBe(10);
+    expect(statusCharmMod(S('bronze', 2), S('or', 1), { contexte: 'mendicite' }, mendicite)).toBe(-10);
   });
-  it('option off : begging ignoré → −10', () => {
-    expect(statusCharmMod(S('bronze', 2), S('argent', 1), { begging: true })).toBe(-10);
+  it('option éteinte → −10', () => {
+    expect(statusCharmMod(S('bronze', 2), S('argent', 1), { contexte: 'mendicite' })).toBe(-10);
   });
 });
 
-/** LDB 08 l.40-46 : « lancez 1d10 et consultez le tableau suivant : » | 1-2 Braver le Statut | 3-8
- *  Réactions classiques | 9-10 Opinions extrêmes |. */
-describe('tirerLaReactionAuStatut — la table de Réaction au Statut (LDB 08 l.40-46)', () => {
+describe('reactionAuStatutDe — la table de Réaction au Statut (LDB 08 l.40-46)', () => {
   it.each([
     [1, 'braver-le-statut'], [2, 'braver-le-statut'],
     [3, 'reactions-classiques'], [8, 'reactions-classiques'],
     [9, 'opinions-extremes'], [10, 'opinions-extremes'],
   ] as const)('face %i → %s', (face, issue) => {
-    expect(tirerLaReactionAuStatut(desEnSuite([face]), sansOption)).toBe(issue);
-  });
-
-  it('le tirage se fait au dé que porte la table', () => {
-    const cat = catalogueDeTest({ 'reaction-au-statut.json': { ...sansOption['reaction-au-statut.json']!, die: { n: 1, sides: 4 } } });
-    const plages: [number, number][] = [];
-    tirerLaReactionAuStatut(deSelonLaPlage((min, max) => { plages.push([min, max]); return max; }), cat);
-    expect(plages).toEqual([[1, 4]]);
+    expect(reactionAuStatutDe(face, sansOption)).toBe(issue);
   });
 });
 
@@ -170,7 +171,7 @@ describe('statusCharmMod — défaut (toutes règles off)', () => {
     expect(statusCharmMod(S('or', 1), S('bronze', 5))).toBe(10);
     expect(statusCharmMod(S('bronze', 5), S('or', 1))).toBe(-10);
     expect(statusCharmMod(S('argent', 1), S('argent', 5))).toBe(0); // intra off
-    expect(statusCharmMod(S('bronze', 2), S('argent', 1), { begging: true })).toBe(-10); // begging off
+    expect(statusCharmMod(S('bronze', 2), S('argent', 1), { contexte: 'mendicite' })).toBe(-10); // option éteinte
   });
 });
 
@@ -186,7 +187,7 @@ describe('statusCharmLabel', () => {
     expect(statusCharmLabel(S('argent', 5), S('argent', 1), undefined, intra)).toBe('Standing supérieur (Argent 5>1)');
   });
   it('mendicité : la rangée nomme le mode', () => {
-    expect(statusCharmLabel(S('bronze', 2), S('argent', 1), { begging: true }, mendicite)).toBe('Mendicité auprès de l’Échelon supérieur (Bronze<Argent)');
+    expect(statusCharmLabel(S('bronze', 2), S('argent', 1), { contexte: 'mendicite' }, mendicite)).toBe('Mendicité auprès de l’Échelon supérieur (Bronze<Argent)');
   });
 });
 
@@ -196,7 +197,7 @@ describe('Statut EFFECTIF — le Standing temporaire de Réputation compte penda
     const cond = { kind: 'status' as const, atLeast: { tier: 'argent' as const, standing: 2 } };
     const ctx = () => conditionCtx({ flags: {}, gameTime: 0, party: [h] });
     expect(evalCondition(cond, ctx(), sansOption), 'témoin : Argent 1 de carrière').toBe(false);
-    applyOps(h, [{ op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Réputation', catalogue: sansOption });
+    applyOps(h, [{ op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, label: 'Réputation', catalogue: sansOption });
     expect(evalCondition(cond, ctx(), sansOption)).toBe(true);
   });
 });
@@ -233,5 +234,13 @@ describe('une identité d’emprunt au Test social : la ligne la plus favorable 
     const face = S('or', 1);
     expect([[], [S('argent', 1)], [S('or', 1)]].map((emprunts) => sous('charme', S('bronze', 1), emprunts, face, crb).length)).toEqual([1, 1, 0]);
     expect(modificateursDeStatut(auStatut(S('bronze', 1), crb), { skill: { id: 'charme' }, vsStatus: face, roundDeCombat: false, reaction: undefined }, crb, [S('argent', 1)]).modsDR.map((l) => l.dr)).toEqual([-1]);
+  });
+});
+
+describe('ecartDAccueil : les crans d’un visiteur au lieu (GMB 33 l.23-25, l.39-43 ; #7489)', () => {
+  it.each([
+    ['or', 'or', 0], ['argent', 'or', 1], ['bronze', 'or', 2], ['or', 'argent', 1], ['or', 'bronze', 2], ['argent', 'argent', 0],
+  ] as const)('%s chez des gens d’%s : %i, un de plus sans leur étiquette', (visiteur, lieu, crans) => {
+    for (const standing of [1, 5]) expect([ecartDAccueil(S(visiteur, standing), lieu, false), ecartDAccueil(S(visiteur, standing), lieu, true)]).toEqual([crans, crans + 1]);
   });
 });

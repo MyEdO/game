@@ -12,11 +12,11 @@ import {
 import { elanDe, poserLElan } from './elan';
 import type { Applique } from './faits';
 import { applyOps } from './ops';
-import { deFixe } from './dice.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { carryOverState } from './persistence';
 import type { ActiveEffect, Combatant } from './types';
+import { TAILLES_DU_BANC } from './tailles.testkit';
 
 const etat = (id: string, x: object = {}) => ({ id, type: 'etats', label: id, marqueCouleur: '#6a6a90', source: { book: 'livre-de-base', page: 1 }, ...x });
 const SORTIE_EXTENUE = { aLaSortie: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] };
@@ -25,6 +25,7 @@ const DELEGUE = {
   effects: [{ trigger: 'onGainCondition', on: 'soi', flow: { kind: 'si', condition: { kind: 'elanEnJeu' }, alors: { kind: 'sequence', etapes: [] } } }],
 };
 const LDB = composer({
+  'sizes.json': TAILLES_DU_BANC,
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'etats.json': [
     etat('sonne', SORTIE_EXTENUE), etat('extenue', { persistsAfterCombat: true }), etat('empetre'), etat('brise', SORTIE_EXTENUE),
@@ -33,11 +34,12 @@ const LDB = composer({
   'talents.json': [DELEGUE],
 }, { coeur: '4e', regles: {} });
 const CRB = composer({
+  'sizes.json': TAILLES_DU_BANC,
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'etats.json': [etat('inconscient', { nonCumulable: true, persistsAfterCombat: true }), etat('hemorragique', { persistsAfterCombat: true })],
 }, { coeur: '5e', regles: {} });
 
-const CTX = { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), catalogue: LDB };
+const CTX = { auteurId: null, idNeuf: idsDeTest, catalogue: LDB };
 const NOM = 'Combattant de test';
 const SRC = { category: 'spells', id: 'sort-x' } as const;
 const fait = (f: object, source?: object) => ({ sorte: 'fait', fait: { cible: 'p', camp: 'neutre', ...f }, nom: NOM, ...(source ? { source } : {}) });
@@ -65,11 +67,11 @@ describe('la porte de la pose dit son fait, l’élan perdu, puis ses suites (LD
     expect(poserLEtat(c, 'sonne', 2, LDB)).toEqual([etatDe('sonne', 2)]);
   });
 
-  it('la durée de la pose est dite par son fait, l’échéance d’horloge portée par l’instance', () => {
+  it('la durée de la pose est dite par son fait, l’échéance d’horloge portée par le pion', () => {
     expect(poserLEtat(porteur(), 'sonne', 1, LDB, { duree: { roundsLeft: 3 } })).toEqual([etatDe('sonne', 1, { duree: { rounds: 3 } })]);
     const c = porteur();
     expect(poserLEtat(c, 'extenue', 1, LDB, { duree: { depuis: 600, minutes: 120 } })).toEqual([etatDe('extenue', 1, { duree: { minutes: 120 } })]);
-    expect(c.conditions).toEqual([{ id: 'extenue', value: 1, untilTime: 720 }]);
+    expect(c.conditions).toEqual([{ id: 'extenue', value: 1, pionsLies: [{ rang: 1, jusquA: 720 }] }]);
     expect(poserLEtat(porteur(), 'sonne', 1, LDB, { duree: { finDeRencontre: true } })).toEqual([etatDe('sonne', 1, { duree: { rencontre: true } })]);
   });
 

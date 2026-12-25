@@ -18,7 +18,6 @@ import { setCadence } from '../engine/cadence';
 import { setRule } from '../engine/policy';
 import { applySummon } from './summonFlow';
 import { campGain } from './combat/advantagePool';
-import { desDuTest } from '../engine/dice.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
@@ -64,7 +63,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     campGain(banc.getState, H, 2, 'contenu');
-    applySummon(banc.getState, banc.setState, H, { creature: { id: 'loup' }, count: 1 }, { rng: desDuTest });
+    applySummon(banc.getState, banc.setState, H, { creature: { id: 'loup' }, count: 1 }, {});
     const loup = () => banc.getState().battle!.combatants.find((c) => c.summon)!;
     expect(loup().kind).toBe('heros');
     expect(loup().advantage).toBe(2);

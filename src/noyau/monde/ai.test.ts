@@ -19,7 +19,7 @@ function spellData(over: Partial<SpellData> = {}): SpellData {
 }
 function castable(over: Partial<CastableSpell> & { id?: string } = {}): CastableSpell {
   const data = over.data ?? spellData({ id: idDeFixture('spell', over.id ?? 'sp'), missile: true, damage: 8 });
-  return { id: over.id ?? data.id, data, cn: over.cn ?? data.cn ?? 0, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? (() => 1), focusState: over.focusState ?? 'none', active: over.active ?? false };
+  return { id: over.id ?? data.id, data, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? (() => 1), focusState: over.focusState ?? 'none', active: over.active ?? false };
 }
 
 function mk(
@@ -240,6 +240,24 @@ describe("IA — départ où l'empreinte ne tient pas (`walkReachableFrom`)", ()
       }
     });
   }
+});
+
+describe('IA — contact plein : celui qui n’a pas de place attend derrière les siens (MyEdO/game#7721)', () => {
+  it('il avance au plus près, puis se tient à sa place', () => {
+    const h = mk('h', 'heros', { x: 5, y: 0 });
+    const siens = [4, 5, 6].map((x) => mk(`a${x}`, 'ennemi', { x, y: 1 }));
+    const blocked = new Set(['4,0', '5,0', '6,0', ...siens.map((c) => `${c.pos!.x},${c.pos!.y}`)]);
+    let pos = { x: 5, y: 9 };
+    const places: number[][] = [];
+    for (let tour = 0; tour < 12; tour++) {
+      const e = mk('e', 'ennemi', pos);
+      const a = chooseEnemyAction(input(e, [h], { squad: siens, combatants: [e, h, ...siens], env: { blocked } }));
+      if (a.kind === 'deplacement') pos = { x: a.to.x, y: a.to.y };
+      places.push([pos.x, pos.y]);
+    }
+    expect(Math.max(Math.abs(pos.x - 5), pos.y), 'au second rang').toBe(2);
+    expect(new Set(places.slice(2).map(String)).size, places.join(' ')).toBe(1);
+  });
 });
 
 describe('IA — chaque arme de tir tenue a sa charge (#4835)', () => {

@@ -1,9 +1,9 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult, resolveCritSeverity, critSeverityDecl, critSeverityInSeam, CRIT_TABLE_IDS, STRUCTURE_CRIT_TABLE } from './combatFlow';
 import { stepInteraction, rollTableStep, tableSpec, tableStepDef } from './cascade';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, draineEtapes } from './cascade.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG, d100 } from '../engine/dice';
 import { resolveCritique, critTableRows } from '../engine/critical';
@@ -43,13 +43,18 @@ const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: false, 
 
 const LOCS: readonly HitLocation[] = LOCALISATIONS_DE_COUP;
 
+/** La graine du coup, semée une fois l'Initiative départagée. */
+const GRAINE_DU_COUP = 1199730150;
+
 /** Combat de fixture : un héros (victime, sans PA — aucune offre de Déviation) et un ennemi attaquant. */
-function startFight(seed = 7) {
-  banc.getState().ensemencerLeTirage(seed);
-  const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed });
+function startFight() {
+  banc.getState().ensemencerLeTirage(7);
+  const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 7 });
   banc.setState({ party: [hero] });
   banc.getState().lancerLaScene(structuredClone(testScene()));
   banc.getState().lancerLeCombat('enc-mutants');
+  draineEtapes(banc.getState);
+  banc.getState().ensemencerLeTirage(GRAINE_DU_COUP);
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
@@ -226,39 +231,24 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     expect(reveal.reveal!.dice).toBe(entry.min);
   });
 
-  /**
-   * PLI POST-DÉ IMPUR (#1426) — `resolveCritique` consomme du RNG même sous dé posé (amputation, relances) :
-   * sans mémo, explorer les poses (76 → 20 → 76) rendrait TROIS Critiques différents pour DEUX valeurs,
-   * et la fenêtre mentirait sur son propre dé. Contrat mesuré : pour une étape donnée, un dé posé rend
-   * TOUJOURS la même conséquence, et une valeur DÉJÀ VUE ne re-consomme aucun dé.
-   */
-  it('PLI IMPUR : re-poser un dé DÉJÀ VU rend LE MÊME Critique, sans re-consommer d’aléa (76 → 20 → 76)', () => {
+  it('re-poser le dé rend le Critique de sa ligne, sans tirer aucun autre dé (76 → 20 → 76, #1426, #7587)', () => {
     const { H, E } = startFight();
     setDesFixes(true);
     applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'), { suite: { passe: PASSE } });
     const step = banc.getState().pendingCascade!.participants[0];
     expect(step.kind).toBe('deviation');
-    /** Pose le dé et rend { critique dérivé, dés consommés par le pli }. */
+    /** Pose le dé et rend le Critique dérivé, sa ligne et le nombre de dés consommés. */
     const pose = (nat: number) => {
-      const rng = battleRng();
-      const brut = rng.int.bind(rng);
-      let n = 0;
-      (rng as { int: typeof brut }).int = (a: number, b: number) => { n++; return brut(a, b); };
-      try { banc.getState().jetImposerLeResultat('cascadeTirage', nat, step.id); } finally { (rng as { int: typeof brut }).int = brut; }
+      const des = vi.spyOn(battleRng(), 'int');
+      try { banc.getState().jetImposerLeResultat('cascadeTirage', nat, step.id); } finally { des.mockRestore(); }
       const apres = banc.getState().pendingCascade!.participants[0];
-      return { crit: apres.deviation!.crit, ligne: apres.table!.result!.id, des: n };
+      return { crit: apres.deviation!.crit, ligne: apres.table!.result!.id, des: des.mock.calls.length };
     };
-    const a = pose(76);
-    const b = pose(20);
-    const c = pose(76);
-    expect(a.crit, 'le pli n’a rien dérivé').toBeTruthy();
-    expect(a.des, 'une valeur JAMAIS VUE fait tourner le pli — s’il ne consomme rien, la sonde ne mord pas')
-      .toBeGreaterThan(0);
-    expect(b.ligne, '20 et 76 doivent tomber sur des lignes DIFFÉRENTES, sinon la sonde ne prouve rien')
-      .not.toBe(a.ligne);
-    expect(c.ligne).toBe(a.ligne);
-    expect(c.crit, 'MÊME dé, MÊME étape → MÊME conséquence').toEqual(a.crit);
-    expect(c.des, 'une valeur DÉJÀ VUE se re-sert du mémo : aucun dé de plus').toBe(0);
+    const [a, b, c] = [76, 20, 76].map(pose);
+    expect(a.crit).toBeTruthy();
+    expect(b.ligne).not.toBe(a.ligne);
+    expect([c.ligne, c.crit]).toEqual([a.ligne, a.crit]);
+    expect([a.des, b.des, c.des]).toEqual([0, 0, 0]);
   });
 
   it('victime qu’AUCUN siège ne tient (ennemi sans siège MJ) : l’étape EXISTE, sa table est résolue D’OFFICE et franchie', () => {

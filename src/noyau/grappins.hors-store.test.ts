@@ -30,7 +30,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import type { Get } from './flowTypes';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, draineEtapes } from './cascade.testkit';
 import { capterLeJournal } from '../hote/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
@@ -81,6 +81,7 @@ function auCombat(autres: SceneEntity[] = [], deroute?: Parameters<typeof rade>[
   banc.setState({ party: Array.from({ length: nHeros }, (_, i) => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${i}`, seed: 1 + i })) });
   banc.getState().lancerLaScene(rade(autres, deroute));
   banc.getState().lancerLeCombat('enc', undefined, { noSurprise: true });
+  draineEtapes(banc.getState);
   const h = heros();
   h.weapons = [...h.weapons, EPEE];
 }
@@ -122,7 +123,7 @@ describe('les cordes à l’ouverture (MSRC 14 l.159)', () => {
   it('un objet : sans tour, ni héros, ni Critique ; frappé, ni défense ni Localisation (EDO 11 l.91)', () => {
     auCombat();
     const corde = de('corde-l1');
-    expect([banc.getState().battle!.order.includes(corde.id), estUnHeros(corde), porteurDeCritique(corde, CAT)]).toEqual([false, false, 'inerte']);
+    expect([banc.getState().battle!.order.includes(corde.id), estUnHeros(corde), porteurDeCritique(corde)]).toEqual([false, false, 'inerte']);
     let res = frapper(corde);
     for (let i = 0; i < 20 && !res.hit; i++) res = frapper(de('corde-l1'));
     expect([res.hit, res.location, res.defenderRoll]).toEqual([true, undefined, undefined]);
@@ -204,7 +205,7 @@ describe('amarrées, les barges ne manœuvrent pas (MSRC 14 l.161)', () => {
       const pose = () => { const e = banc.getState().scene!.entities.find((x) => x.id === 'p')!; return [e.pos, e.facing]; };
       const avant = pose();
       const b2 = banc.getState().battle!;
-      banc.setState({ battle: { ...b2, turn: b2.order.indexOf('p'), acted: false, tourEnCours: undefined } });
+      banc.setState({ battle: { ...b2, order: ['p', ...b2.order.filter((id) => id !== 'p')], turn: 0, acted: false, tourEnCours: undefined } });
       const journal = capterLeJournal(banc);
       runEnemyAI(banc.getState, banc.setState, 'p');
       banc.reprendreLesEnAttente();

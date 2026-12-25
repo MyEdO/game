@@ -10,7 +10,7 @@ import { normaleDeNewell } from '../../../geometry/planDePan';
 import type { Scene } from '../scene';
 import { trianglesDuPolygone, type Vec3 } from '../volume/worldTris';
 import type { FaceDeBati, PieceDeBati, PointDeBati, UvDeBati } from './atelier';
-import { lotDe, type NiveauDeFacade, type Plan } from './lot';
+import { contourAuRepere, lotDe, type NiveauDeFacade, type Plan } from './lot';
 
 /** Un plan `[nx, ny, nz, d]` : le demi-espace gardé `n·p ≤ d`. */
 export type PlanDeCoupe = [number, number, number, number];
@@ -70,7 +70,7 @@ const ajouterDirection = (l: V3[], d: V3 | null) => {
 function convexeDeFaces(faces: readonly (readonly V3[])[]): Convexe {
   const v: V3[] = [], axes: V3[] = [], aretes: V3[] = [];
   for (const f of faces) {
-    v.push(...f);
+    for (const p of f) if (!v.some((q) => q[0] === p[0] && q[1] === p[1] && q[2] === p[2])) v.push(p);
     ajouterDirection(axes, unitaire(normaleDeNewell(f)));
     f.forEach((p, i) => ajouterDirection(aretes, unitaire(sous(f[(i + 1) % f.length], p))));
   }
@@ -139,8 +139,8 @@ export function penetration(A: Convexe, B: Convexe): number {
   let m = Infinity;
   const recouvre = (d: V3) => {
     let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
-    for (const p of A.v) { const s = scal(p, d); a0 = Math.min(a0, s); a1 = Math.max(a1, s); }
-    for (const p of B.v) { const s = scal(p, d); b0 = Math.min(b0, s); b1 = Math.max(b1, s); }
+    for (const p of A.v) { const s = scal(p, d); if (s < a0) a0 = s; if (s > a1) a1 = s; }
+    for (const p of B.v) { const s = scal(p, d); if (s < b0) b0 = s; if (s > b1) b1 = s; }
     const o = recouvrement(a0, a1, b0, b1);
     m = Math.min(m, o);
     return o > PENETRATION;
@@ -313,16 +313,31 @@ function couvercle(coupes: readonly V3[], n: V3, faces: readonly FaceDeBati[]): 
 /** La pièce `p` ∩ {n·p ≤ d} : chaque face coupée, UV d'origine interpolées ; une pièce convexe entamée reçoit son couvercle. */
 function couper(p: PieceDeBati, plan: PlanDeCoupe): PieceDeBati {
   const ln = Math.hypot(plan[0], plan[1], plan[2]);
-  const ecart = (q: V3) => (plan[3] - scal(plan, q)) / ln;
-  if (!p.faces.some((f) => f.pts.some((q) => ecart(q) < -EPS))) return p;
-  const faces: FaceDeBati[] = [], coupes: V3[] = [];
+  const ecarts: number[][] = [];
+  let entamee = false;
   for (const f of p.faces) {
-    const d = f.pts.map((q) => (Math.abs(ecart(q)) <= EPS ? 0 : ecart(q)));
-    f.pts.forEach((q, i) => { if (Math.abs(d[i]) <= EPS) coupes.push(q); });
-    if (d.every((x) => x >= -EPS)) {
+    const d: number[] = [];
+    for (const q of f.pts) {
+      const e = (plan[3] - scal(plan, q)) / ln;
+      if (e < -EPS) entamee = true;
+      d.push(Math.abs(e) <= EPS ? 0 : e);
+    }
+    ecarts.push(d);
+  }
+  if (!entamee) return p;
+  const faces: FaceDeBati[] = [], coupes: V3[] = [];
+  for (const [k, f] of p.faces.entries()) {
+    const d = ecarts[k];
+    let dehors = 0;
+    for (let i = 0; i < d.length; i++) {
+      if (d[i] === 0) coupes.push(f.pts[i]);
+      else if (d[i] < 0) dehors++;
+    }
+    if (!dehors) {
       faces.push(f);
       continue;
     }
+    if (dehors === d.length) continue;
     const sommets: Sommet5[] = f.pts.map((q, i) => [q[0], q[1], q[2], f.uv[i][0], f.uv[i][1]]);
     const pts: V3[] = [], uv: UvDeBati[] = [];
     for (const s of coupeSelonLEcart(sommets, d)[0]) {
@@ -348,19 +363,19 @@ function couper(p: PieceDeBati, plan: PlanDeCoupe): PieceDeBati {
 /** La pièce `p` privée du convexe `region` : `[p]` si leur intersection n'a pas d'intérieur, sinon `p ∩ dehors₁`,
  *  `p ∩ dedans₁ ∩ dehors₂`…, dans l'ordre des plans, les morceaux vides omis ; et l'intersection, ôtée. */
 function oter(p: PieceDeBati, region: readonly PlanDeCoupe[]): { gardes: PieceDeBati[]; otee: PieceDeBati | null } {
-  const inter = region.reduce(couper, p);
+  if (region.some((pl) => p.faces.every((f) => f.pts.every((q) => scal(pl, q) - pl[3] >= 0)))) return { gardes: [p], otee: null };
+  const restes = [p];
+  for (const pl of region) restes.push(couper(restes[restes.length - 1], pl));
+  const inter = restes[restes.length - 1];
   const v = inter.faces.flatMap((f) => f.pts);
   if (!v.length) return { gardes: [p], otee: null };
   const c = v.reduce((s, q): V3 => [s[0] + q[0] / v.length, s[1] + q[1] / v.length, s[2] + q[2] / v.length], [0, 0, 0]);
   if (!region.every((pl) => (scal(pl, c) - pl[3]) / Math.hypot(pl[0], pl[1], pl[2]) < -EPS)) return { gardes: [p], otee: null };
   const gardes: PieceDeBati[] = [];
-  let reste = p;
-  for (const pl of region) {
-    const dehors = couper(reste, retourne(pl));
+  region.forEach((pl, i) => {
+    const dehors = couper(restes[i], retourne(pl));
     if (dehors.faces.length) gardes.push(dehors);
-    reste = couper(reste, pl);
-    if (!reste.faces.length) break;
-  }
+  });
   return { gardes, otee: inter };
 }
 
@@ -382,16 +397,16 @@ export function appliquer(p: PieceDeBati, ops: readonly OpDAngle[]): { fragments
 
 // ———— la règle
 
-/** Les emprises `maisonMarchande` et `maisonDeLieu` de `scene` : anneau au repère du relevé, sens, égouts. */
+/** Les emprises `maisonMarchande` et `monument` de `scene` : anneau au repère du relevé, sens, égouts. */
 export function emprisesDuBati(scene: Pick<Scene, 'emprises' | 'metresPerTile' | 'origineDuReleve'>): Map<string, Emprise3> {
   const emprises = new Map<string, Emprise3>();
   for (const e of scene.emprises ?? []) {
     const b = e.batisseur;
-    if (!e.repere || (b?.type !== 'maisonMarchande' && b?.type !== 'maisonDeLieu')) continue;
-    // l'anneau au repère de la maison, celui que lisent ses bâtisseurs : `lotDe`, ou le rectangle de `house`
-    const { x, z, a, w, d } = e.repere, ca = Math.cos(a), sa = Math.sin(a), marchande = b.type === 'maisonMarchande';
-    const lot = marchande ? lotDe(e, scene) : undefined;
-    const local: Plan[] = lot?.ring ?? [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
+    if (!e.repere || (b?.type !== 'maisonMarchande' && b?.type !== 'monument')) continue;
+    // l'anneau au repère de l'emprise, celui que lisent ses bâtisseurs : son contour, ou le rectangle de `house`
+    const { x, z, a, w, d } = e.repere, ca = Math.cos(a), sa = Math.sin(a);
+    const lot = b.type === 'maisonMarchande' ? lotDe(e, scene) : undefined;
+    const local: Plan[] = lot?.ring ?? (b.type === 'monument' ? contourAuRepere(e, scene) : undefined) ?? [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
     const auMonde = ([u, v]: Plan): Plan => [x + ca * u - sa * v, z + sa * u + ca * v];
     const anneau = local.map(auMonde);
     const niveaux = lot?.niveaux?.map((niveau) => ({ ...niveau, anneau: niveau.anneau.map(auMonde) }));
@@ -401,7 +416,7 @@ export function emprisesDuBati(scene: Pick<Scene, 'emprises' | 'metresPerTile' |
   return emprises;
 }
 
-/** Les pièces de `pieces` après la règle d'angle, dans leur ordre (une pièce découpée remplacée par ses morceaux). Les murs et la masse d'autrui sont ceux des emprises `maisonMarchande` et `maisonDeLieu` de `scene`. */
+/** Les pièces de `pieces` après la règle d'angle, dans leur ordre (une pièce découpée remplacée par ses morceaux). Les murs et la masse d'autrui sont ceux des emprises `maisonMarchande` de `scene`. */
 export function reglerLesAngles(pieces: readonly PieceDeBati[], scene: Pick<Scene, 'emprises' | 'metresPerTile' | 'origineDuReleve'>): { pieces: PieceDeBati[] } {
   const emprises = emprisesDuBati(scene);
   const versants = versantsParEmprise(pieces);

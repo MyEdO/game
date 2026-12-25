@@ -8,6 +8,7 @@
  *
  * Les rangées et les entrées se lisent dans la donnée par leur FORME (ops, champs), jamais par leur id.
  */
+import { optionDOffice } from '../engine/flowCore';
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -17,7 +18,7 @@ import type { Money } from '../engine/money';
 import { ACTIVITIES, offertASonEdition } from '../data';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, jetSansEffet } from './cascade.testkit';
-import { confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet, expertDeTest } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { tableDIntermede, evenementDuJet, refusDeLActivite } from './verdictsDInterlude';
 
@@ -37,7 +38,7 @@ function noeuds(f: Noeud | undefined): Noeud[] {
   switch (f.kind) {
     case 'sequence': return [f, ...f.etapes.flatMap(noeuds)];
     case 'si': return [f, ...noeuds(f.alors), ...noeuds(f.sinon)];
-    case 'choix': return [f, ...noeuds(f.oui), ...noeuds(f.non)];
+    case 'choix': return [f, ...f.options.flatMap((o) => noeuds(o.flow))];
     case 'test': return [f, ...noeuds(f.reussite), ...noeuds(f.echec)];
     default: return [f];
   }
@@ -118,7 +119,7 @@ describe('They’re a Witch! — accusé jusqu’à laver son nom (CRB 047 l.87-
 
 describe('budget net : une rangée qui coûte une Activité juge ce qui reste au porteur après les retraits du tirage (CRB 046 l.87-89, CRB 047 l.65-69)', () => {
   const soupcon = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'activitesDIntermede' && o.delta < 0) && x.ops.some((o) => o.op === 'revenusInterdits'));
-  const saisie = rangee(PERSONNAGE, (x) => noeuds(x.consequence).some((n) => n.kind === 'choix' && opsDe(n.non).some((o) => o.op === 'objetPerdu')));
+  const saisie = rangee(PERSONNAGE, (x) => noeuds(x.consequence).some((n) => n.kind === 'choix' && opsDe(optionDOffice(n.options).flow).some((o) => o.op === 'objetPerdu')));
 
   it('une semaine, Under Suspicion en attente : la saisie n’offre pas l’Endeavour, l’objet est perdu', () => {
     const { perdus, choix } = intermede([heros('A')], { [REG]: soupcon.min, A: saisie.min });
@@ -153,7 +154,7 @@ describe('budget net : une rangée qui coûte une Activité juge ce qui reste au
 });
 
 describe('achat de rangée : la Bourse du porteur, jamais celle du groupe (CRB 047 l.47)', () => {
-  const r = rangee(PERSONNAGE, (x) => x.consequence?.kind === 'choix' && x.consequence.prix?.payeur === 'heros');
+  const r = rangee(PERSONNAGE, (x) => x.consequence?.kind === 'choix' && x.consequence.options[0].prix?.payeur === 'heros');
 
   it('héros à bourse vide dans un groupe riche : l’achat ne lui est pas offert', () => {
     const { choix } = intermede([heros('A', { gold: 0, silver: 0, brass: 0 }), heros('B', { gold: 50, silver: 0, brass: 0 })], { A: r.min });
@@ -171,7 +172,7 @@ describe('l’expert connu : sans Activité au LDB, pour son Endeavour au CRB (L
 
   it('héros 4e qui connaît son expert : la consultation ne coûte aucune Activité ; héros 5e : une', () => {
     for (const [edition, cout] of [['4e', 0], ['5e', 1]] as const) {
-      const { banc } = intermede([{ ...heros('A', undefined, edition), expertConnu: true }], {}, 2);
+      const { banc } = intermede([{ ...heros('A', undefined, edition), expertConnu: expertDeTest() }], {}, 2);
       pratiquer(banc.getState, 'A', consulter(edition).id);
       expect(2 - banc.getState().interlude!.perHero.A.left, edition).toBe(cout);
     }

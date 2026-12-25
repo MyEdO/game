@@ -38,6 +38,10 @@ const profilDEspece = 'profil-d-espece';
 const profilACompetences = 'profil-a-competences';
 /** Un profil qui imprime un Trait facultatif. */
 const profilAFacultatifs = 'profil-a-facultatifs';
+/** Un profil qui laisse la Précision d'un Trait au choix. */
+const profilAuChoix = 'profil-au-choix';
+/** Un profil qui imprime un Talent. */
+const profilATalent = 'profil-a-talent';
 /** Un profil qui porte une description. */
 const profilDecrit = 'profil-decrit';
 /** Un profil de la race `RACE`, celle de deux espèces. */
@@ -67,6 +71,8 @@ poserLeDataset('creatures', (livre) => [...livre,
   profilDeFixture(profilDEspece),
   { ...profilDeFixture(profilACompetences), skills: [{ id: 'charme', value: 40 }] },
   { ...profilDeFixture(profilAFacultatifs), optionals: [{ id: 'armure', value: 2 }] },
+  { ...profilDeFixture(profilAuChoix), traits: [{ id: 'prejuge', arg: 'un au choix' }] },
+  { ...profilDeFixture(profilATalent), talents: [{ id: 'affable' }] },
   { ...profilDeFixture(profilDecrit), desc: `Une *accroche* de fixture${', qui se prolonge'.repeat(20)}.\n\nUn second paragraphe.` },
   profilDeFixture(profilDeRace, RACE),
 ]);
@@ -230,14 +236,37 @@ describe('Traits, Talents et Augm. de Caractéristique d’un profil du bestiair
     presser(racine, 'traitFacultatif');
     const [pose] = ecrite(racine).combat!.optionals!;
     expect(ficheDuNoyau(ecrite(racine)).traits.length).toBeGreaterThan(0);
-    const standard = racine.querySelector<HTMLElement>('[data-a="traitStandard"]')!;
+    const standard = [...racine.querySelectorAll<HTMLElement>('[data-a="traitStandard"]')].find((b) => entreeDe('traits', b.dataset.k!, catalogue())?.indice)!;
     const id = standard.dataset.k!;
     standard.click();
     expect(ecrite(racine).combat!.optionals).toEqual([pose, { id }]);
-    saisir(racine.querySelectorAll<HTMLInputElement>('[data-a="champDuTrait"][data-champ="value"]')[1], '3');
+    saisir([...racine.querySelectorAll<HTMLInputElement>('[data-a="champDuTrait"][data-champ="value"]')].pop()!, '3');
     expect(ecrite(racine).combat!.optionals![1]).toEqual({ id, value: 3 });
     racine.querySelectorAll<HTMLElement>('[data-a="retirerTrait"]')[0].click();
     expect(ecrite(racine).combat!.optionals).toEqual([{ id, value: 3 }]);
+  });
+
+  it('un Trait que le profil laisse au choix se propose « À préciser » ; précisé, il le remplace à la fiche (MyEdO/game#7800)', () => {
+    const racine = page();
+    choisir(racine, 'profil', profilAuChoix);
+    const [{ id }] = traitsAProposer(ecrite(racine)).aPreciser;
+    presser(racine, 'traitStandard', id);
+    const [cible] = specialisationsDe('traits', id)!;
+    choisir(racine, 'champDuTrait', cible.id);
+    const tenus = ficheDuNoyau(ecrite(racine)).traits.filter((x) => x.renvoi?.id === id).map((x) => x.libelle);
+    expect(tenus).toEqual([expect.stringContaining(cible.label)]);
+    expect(traitsAProposer(ecrite(racine)).aPreciser).toEqual([]);
+  });
+
+  it('une Augm. sous 0 revient à 0 et le dit ; un Talent du profil mis à 0 dit qu’il y reste (MyEdO/game#7800)', () => {
+    const racine = page();
+    const dit = () => racine.querySelector('#toast')!.textContent;
+    choisir(racine, 'profil', profilDEspece);
+    saisir(champ(racine, 'caracteristiques', 'augmCar', 'force'), '-5');
+    expect([dit(), ecrite(racine).combat?.charAdvances]).toEqual(['Une valeur sous 0 revient à 0.', undefined]);
+    choisir(racine, 'profil', profilATalent);
+    saisir(champ(racine, 'talents', 'rangTalent', 'affable'), '0');
+    expect(dit()).toMatch(/vient de son profil : il y reste au rang 1\.$/);
   });
 
   it('un Talent ajouté hors carrière s’écrit en Talent d’auteur (`combat.talents`) ; le rajouter augmente son rang', () => {

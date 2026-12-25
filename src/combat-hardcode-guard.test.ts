@@ -35,7 +35,7 @@ const EXCLUDED = (rel: string) => estFichierVitest(rel) || estKitDeTest(rel);
 
 const BASELINES: Record<string, number> = {
   'src/engine/traits/dispatch.ts': 2, // isUnstable, isBestial
-  'src/noyau/monde/ai.ts': 5,
+  'src/noyau/monde/ai.ts': 4,
   'src/noyau/combatManeuvers.ts': 1, // isBestial
   'src/engine/rest.ts': 2,
   'src/engine/combat.ts': 1,
@@ -47,10 +47,10 @@ const BASELINES: Record<string, number> = {
   'src/noyau/travelPostes.ts': 1,
   // #6056 — stock révélé par le volet `hasQuality`/`qualityIndice` et par la portée hôtes et projets, GELÉ.
   'src/engine/items.ts': 6,
-  'src/engine/oups.ts': 2,
+  'src/engine/oups.ts': 1,
   'src/engine/warMachineCrew.ts': 1,
   'src/engine/weaponDamage.ts': 2,
-  'src/noyau/combatFlow.ts': 3,
+  'src/noyau/combatFlow.ts': 1,
   'src/noyau/testsDeScene.ts': 1,
 };
 

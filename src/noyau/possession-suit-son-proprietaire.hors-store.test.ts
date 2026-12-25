@@ -32,7 +32,7 @@ const objet = (id: string, label: string): NonNullable<LivreDeTest['trappings.js
 /** La bête de fixture, un navire et deux objets, déclarés au catalogue de la partie. */
 const CAT = catalogueAvec({
   ...LIVRE_DE_LA_BETE,
-  'vehicles.json': [{ id: NAVIRE, type: 'vehicles', label: 'Navire de fixture', source: SOURCE }],
+  'vehicles.json': [{ id: NAVIRE, type: 'vehicles', label: 'Navire de fixture', source: SOURCE, voies: [{ voie: { id: 'maritime' } }] }],
   'trappings.json': [objet(BAGAGE, 'Bagage de fixture'), objet(OBJET, 'Objet de fixture')],
 });
 
@@ -46,7 +46,7 @@ const navire = (ownerId: string): PossessionInput => ({
 /** Un engagé `g` au groupe, un réserviste `r` de la compagnie « Candidats » ; `g` a un cheval et un poney qui porte un
  *  objet, `r` une mule qui porte un bagage, et un navire. Toutes les entrées sont celles de `CAT`. */
 function bancDeDeuxCompagnies() {
-  const banc = ouvrirLeBanc({ catalogue: CAT, etat: { tientUneReserve: true } });
+  const banc = ouvrirLeBanc({ catalogue: CAT });
   banc.getState().creerLaCompagnie('Candidats');
   const candidats = banc.getState().compagnies.find((c) => c.id !== banc.getState().compagnieDuGroupe)!.id;
   banc.getState().recruterLeHeros(engage('g'));

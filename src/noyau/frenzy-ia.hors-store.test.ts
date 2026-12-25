@@ -23,6 +23,7 @@ import { combatAdvanceBlocked } from './combatGate';
 import { hasCondition, projeterLesEtats } from '../engine/conditions';
 import type { Scene } from './monde/scene';
 import { ciblePsy } from '../engine/psych/ciblage';
+import { draineEtapes } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -78,6 +79,7 @@ function murPlein(scene: Scene, x: number): Scene {
  *  le tour de l'IA joué. */
 function tourDuFrenetique(distance: number, fm: number, de: number, { scene = testScene(), etat }: { scene?: Scene; etat?: string } = {}) {
   const { H, E } = heroFaceAUnEnnemi(banc, scene);
+  const debut = g().battle!.log.length;
   H.pos = { x: 4, y: 8 };
   E.pos = { x: 4 + distance, y: 8 };
   E.traits = [...(E.traits ?? []), { id: 'frenesie' }];
@@ -87,7 +89,7 @@ function tourDuFrenetique(distance: number, fm: number, de: number, { scene = te
   deDeCombat(de);
   const actionALaCloture = actionALaClotureDeLaFrenesie(banc, () => jouerLeTourDeLIA(banc, H.id, E.id));
   const e = reluDans(g, E);
-  const log = g().battle!.log.filter((l) => l.actorId === E.id);
+  const log = g().battle!.log.slice(debut).filter((l) => l.actorId === E.id);
   return {
     H,
     e,
@@ -240,6 +242,7 @@ describe('Frénésie IA — attaque libre', () => {
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
+    draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;

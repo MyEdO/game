@@ -90,3 +90,9 @@ export const actesDeFoiSchema = structureDuDomaine(nommerChamps(z.strictObject({
   penitencesDeTousLesCultes: { label: 'Pénitences de tous les cultes', hint: 'Les actes de pénitence que tout dieu reconnaît, en plus des siens' },
   gesteFerme: { label: 'Un geste fermé', hint: 'Hors combat, un Test de Conscience raté ferme le geste pour la période' },
 }), { raison: 'la cadence et les pénitences communes des cultes, dites par leur seule règle', ticket: 7680 });
+
+/** Ce que le joueur peut prendre de plus à un acte d'une Motivation ruineuse, et ce qu'il paie. GMB 30 l.129-131 */
+export const echangeDActeRuineuxSchema = structureDuDomaine(nommerChamps(z.strictObject({ determination: z.number().int().min(1), corruption: z.number().int().min(1) }), {
+  determination: { label: 'Points de Détermination' },
+  corruption: { label: 'Points de Corruption' },
+}), { raison: 'l’échange d’un acte de Motivation ruineuse, chiffré par la seule règle de la Motivation', ticket: 7495 });

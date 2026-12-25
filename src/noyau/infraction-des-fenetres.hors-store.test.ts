@@ -8,11 +8,15 @@ import {
   aiAvailableFreeAttack,
   aiCreatureFreeAttacks,
   applyAttackResult,
+  buildAiInput,
+  castCommitZone,
+  crochetDePoussee,
+  poursuivreLesFrappes,
   applyCast,
   applyOups,
   castSpell,
   jouerLeSortLance,
-  poursuivreLaFuite,
+  fuirDevant,
   resumeCleaveChain,
   runEnemyAI,
   runPreemptShots,
@@ -27,6 +31,7 @@ import { actionDePlusOfferte, actionPrise } from './endTurnGuard';
 import { enfreint, faitsDuSort } from './infraction';
 import { spendableAdvantage } from './combat/advantagePool';
 import { buildScene } from './mapSpec';
+import { chooseEnemyAction } from './monde/ai';
 import { emptyScene } from './monde/scene';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { CascadeStep } from './pendings';
@@ -44,6 +49,7 @@ import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { choixDuLancement } from '../engine/spellRange';
 import { drFixe } from '../engine/tests.testkit';
 import { catalogueDesVents, DOMAINE_A, SORT_A } from '../engine/ventsDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -174,7 +180,7 @@ describe('l’attaque gratuite acceptée (LDB 32 l.26 ; CRB 035 l.57)', () => {
     engage(h, n);
     bataille(h, n, loin());
     deDeCombat(20);
-    poursuivreLaFuite(banc.getState, banc.setState, { moverId: 'nain', foeId: 'h', frappeurs: ['h'], brises: 0 } as never);
+    fuirDevant(banc.getState, banc.setState, vif('nain'), vif(), (suite) => suite());
   }
 
   it('le « oui » dit le commandement et son prix, et vaut consentement : une seule fenêtre, puis le Péché', () => {
@@ -806,7 +812,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     const frappe = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }] } } as const;
     runCombatFlow({ get: banc.getState, set: banc.setState, target: vif(), caster: vif(), label: 'Test', opsCtx: { source: { kind: 'talent', id: 'frappe-reactive' } }, freeAttack: { targetId: 'nain', cap: 1, key: 'fuite' } },
       { kind: 'test', test: { characteristic: 'initiative', difficulty: 'intermediaire' }, reussite: frappe, echec: { kind: 'sequence', etapes: [] } } as never);
-    confierLaSuite(banc.setState, [{ verbe: 'poursuivreLaFuite', fuite: { moverId: 'nain', foeId: 'h', frappeurs: [], brises: 1 } }]);
+    confierLaSuite(banc.setState, [{ verbe: 'completerLaFuite', moverId: 'nain', foeId: 'h', brises: 1 }]);
     terme(5);
     expect([g().battle!.log.map((l) => `${l.kind}:${l.actorId}`).filter((l) => /^(attaque|peur):/.test(l)), reste()]).toEqual([['attaque:h', 'peur:nain'], VIDE]);
   });
@@ -820,6 +826,9 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     const vues = mener({ infraction: 'renoncer', cibleDeLaVolee: 'nain' });
     expect([combien(vues, 'infraction'), combien(vues, 'cibleDeLaVolee'), vif('nain').wounds.current, autre && vif('autre').wounds.current < 90, reste()]).toEqual([avertis, choisis, 90, autre, VIDE]);
   });
+
+  /** Une frappe accordée à `h` contre l'un de `cibles`. */
+  const enFile = (cibles: string[]) => ({ frappeurId: 'h', cibles, cle: 'essai', label: 'Essai', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }] } } }) as never;
 
   describe.each([[true], [false]])('nulle cible que la machine choisit pour un prêtre ne vient de sous son dieu, une autre possible : %s (LDB 40 l.25-31)', (autre) => {
     const pretre = (p: Partial<Combatant> = {}) => tenuPar('sigmar', 'pretre', { kind: 'ennemi', ...p });
@@ -941,6 +950,36 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       const jet = { cast: true, sl: drFixe(12), niRequired: 2, roll: 10, target: 85, isCritical: false, isFumble: false };
       const plan = surincantationDuMoteur(g(), { casterId: 'h', targetId: 'touchee', spellId: sort.id } as never, vif(), sort, jet as never, undefined);
       expect(plan.extraTargetIds ?? []).toEqual(autre ? ['autre'] : []);
+    });
+
+    it('la charge (LDB 15 l.35)', () => {
+      bataille(pretre(), cible(true, true, { pos: { x: 7, y: 2 } }), ...(autre ? [permis({ pos: { x: 2, y: 8 } })] : []));
+      glacis();
+      deDeCombat(5);
+      runEnemyAI(banc.getState, banc.setState, 'h');
+      banc.jusquA((s) => !!s.pendingDefense || s.battle!.turn !== 0);
+      expect([g().pendingDefense?.defenderId, vif().chargedThisTurn, refus()]).toEqual([autre ? 'autre' : 'nain', true, []]);
+    });
+
+    it('l’arme à Explosion ne vise personne dont l’aire prendrait une protégée (LDB 62 l.254)', () => {
+      const bombarde = { ...ARC, subType: undefined, qualities: [{ id: 'a-explosion', value: 5 }] } as never;
+      bataille(pretre({ weapons: [bombarde] }), cible(true, true, { pos: { x: 12, y: 2 } }), permis({ pos: { x: 12, y: 3 }, wounds: blessuresDeBase(90, 5) }), ...(autre ? [permis({ id: 'isole', pos: { x: 2, y: 14 } })] : []));
+      glacis();
+      const action = chooseEnemyAction(buildAiInput(vif(), g));
+      expect(action.kind === 'tir' && action.targetId).toBe(autre && 'isole');
+    });
+
+    it('le survol (SWC 06 l.83)', () => {
+      bataille(pretre({ traits: [{ id: 'sillage-de-feu' }] } as never), cible(true, true, { pos: { x: 6, y: 2 } }), ...(autre ? [permis({ pos: { x: 7, y: 2 } })] : []));
+      glacis();
+      banc.setState({ battle: { ...g().battle!, trajetDuTour: [6, 7].map((x) => ({ x, y: 2 })) } });
+      expect(buildAiInput(vif(), g).attaquesDeZone!.map(({ id, cibles }) => [id, cibles().map((c) => c.id)])).toEqual([['pluie-de-braises', autre ? [] : ['nain']]]);
+    });
+
+    it('la frappe accordée en file (SWC 05)', () => {
+      poser(pretre(), cible(true, true));
+      poursuivreLesFrappes(banc.getState, banc.setState, { frappes: [enFile(autre ? ['nain', 'autre'] : ['nain'])], fin: [] });
+      expect([vise(), vif('nain').wounds.current, refus().length]).toEqual([autre ? 'autre' : undefined, 90, autre ? 0 : 1]);
     });
 
     it('la frappe de la monture chevauchée (LDB 14 l.182)', () => {
@@ -1237,5 +1276,280 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     runEnemyAI(banc.getState, banc.setState, 'h');
     for (let i = 0; i < 5 && g().battle!.turn === 0; i++) { banc.jusquA((s) => !!s.pendingDefense || !!s.pendingCascade || s.battle?.turn !== 0); terme(de); }
     expect([g().battle!.turn, reste()]).toEqual([1, VIDE]);
+  });
+
+  describe('le geste du joueur, averti avant tout dé et tout coût (LDB 40 l.25-31)', () => {
+    const autre = (p: Partial<Combatant> = {}) => combattant({ id: 'autre', kind: 'ennemi', pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90), ...p });
+    const lames = (id: string) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, uid: id });
+    /** Ce que le geste coûte ou fait. */
+    const etat = () => {
+      const { acted, movementUsed, loadoutSwapped, log } = g().battle!;
+      const { advantage, fortune, freeAttacksThisTurn, freeAttacksThisRound, sinPoints, activeLoadoutId } = vif();
+      return structuredClone({ acted, movementUsed, loadoutSwapped, jets: log.filter(({ entree }) => entree.sorte === 'jet').length, advantage, fortune, freeAttacksThisTurn, freeAttacksThisRound, sinPoints, activeLoadoutId, nain: g().battle!.combatants.find((c) => c.id === 'nain')?.wounds.current });
+    };
+    const contre = (h: Partial<Combatant>, n: Combatant = cible(false, true)) => (tenu: Tenu) => {
+      const p = tenuPar('sigmar', tenu, h);
+      if (n.pos!.x === 3) engage(p, n);
+      bataille(p, n, loin());
+    };
+    const GESTES = [
+      { nom: 'la manœuvre sans Test (TOS 29 l.33)', geste: () => g().cliquerLeCombattant('nain', { confirm: true }), fait: () => vif('nain').wounds.current < 90,
+        poser: (tenu: Tenu) => { contre({ traits: ['lame-cachee-de-khaine', 'sang-verse-pour-khaine'].map((id) => ({ id })), fortune: 2, advantage: elanFixe(2) } as never)(tenu); g().armerLAttaque('lame-cachee-de-khaine'); } },
+      { nom: 'l’attaque de zone (LDB 85 l.170)', geste: () => g().lancerLAttaqueDeZone('hurlement-fantomatique'), fait: () => vif('nain').wounds.current < 90,
+        poser: contre({ traits: [{ id: 'hurlement-fantomatique' }], advantage: elanFixe(3) } as never) },
+      { nom: 'le survol (SWC 06 l.83)', geste: () => g().lancerLAttaqueDeZone('pluie-de-braises'), fait: () => !!vif('nain').conditions.length,
+        poser: (tenu: Tenu) => { contre({ traits: [{ id: 'sillage-de-feu' }, { id: 'vol', value: 40 }] } as never, cible(false, true, { pos: { x: 4, y: 2 }, characteristics: { ...CARS, agilite: 10 } }))(tenu); glacis(); for (let i = 0; i < 2; i++) g().cliquerLaCase({ x: 6, y: 2 }); expect(g().battle!.trajetDuTour?.length).toBeGreaterThan(0); } },
+      { nom: 'la prise d’une panoplie (LDB 31 l.39)', geste: () => g().prendreLaPanoplie('h', 'lame'), fait: () => vif().activeLoadoutId === 'lame',
+        poser: (tenu: Tenu) => {
+          const h = tenuPar('shallya', tenu, { items: [lames('baton-de-combat'), lames('arme-simple')], loadouts: [{ id: 'baton', main: 'baton-de-combat' }, { id: 'lame', main: 'arme-simple' }], activeLoadoutId: 'baton' } as never);
+          recomputeLoadout(h, CAT);
+          bataille(h, loin());
+        } },
+    ];
+    /** Mène à son terme ce que la porte a laissé partir ; rend les portes rouvertes. */
+    const finir = (): string[] => mener({ choixDeclenche: 'oui' }).map((e) => e.kind).filter((k) => k === 'infraction' || k === 'protection');
+
+    it.each(GESTES.map((o) => [o.nom, o] as const))('%s : renoncer ne coûte rien ; persister pèse une fois, l’acte accompli', (_nom, { poser, geste, fait }) => {
+      poser('pretre');
+      deDeCombat(20);
+      const avant = etat();
+      geste();
+      expect([kinds(), etat()]).toEqual([['infraction'], avant]);
+      expect([mener({ infraction: 'renoncer' }).length, etat(), reste(), fait()]).toEqual([1, avant, VIDE, false]);
+      geste();
+      avanceEtapeCascade(g, undefined, () => 'persister');
+      banc.avancer(1);
+      expect([finir(), fait(), vif().sinPoints, vif().infractionsConsenties?.length ?? 0, reste()]).toEqual([[], true, 2, 0, VIDE]);
+    });
+
+    it.each(GESTES.map((o) => [o.nom, o] as const))('%s : un seul Test de Conscience (LDB 41 l.76)', (_nom, { poser, geste, fait }) => {
+      poser('garde');
+      deDeCombat(20);
+      geste();
+      expect([finir(), fait(), vif().sinPoints ?? 0, reste()]).toEqual([['protection'], true, 0, VIDE]);
+    });
+
+    it('le tourbillon pris dans la fenêtre d’attaque juge tous les Engagés (DPG 21 l.203)', () => {
+      const h = tenuPar('sigmar', 'pretre', { talents: [talent('tourbillon-de-mort')] as never, fortune: 2, characteristics: { ...CARS, 'capacite-de-combat': 90 } });
+      const [n, a] = [cible(false, true), autre()];
+      for (const c of [n, a]) engage(h, c);
+      bataille(h, n, a, loin());
+      deDeCombat(20);
+      g().cliquerLeCombattant('autre', { confirm: true });
+      expect(kinds()).toEqual(['jetDAttaque']);
+      g().jetRegler('attaque', 'tourbillon', true);
+      for (const choix of ['renoncer', 'persister']) {
+        g().jetLancer('attaque');
+        expect([kinds(), g().pendingAttack!.result, vif().fortune]).toEqual([['infraction', 'jetDAttaque'], null, 2]);
+        avanceEtapeCascade(g, undefined, () => choix);
+        banc.avancer(1);
+        expect([!!g().pendingAttack!.result, vif().fortune]).toEqual(choix === 'renoncer' ? [false, 2] : [true, 1]);
+      }
+      g().jetValider('attaque');
+      expect([finir(), vif('nain').wounds.current < 90, vif('autre').wounds.current < 90, vif().sinPoints, reste()]).toEqual([[], true, true, 2, VIDE]);
+    });
+
+    it.each([['renoncer', [1, 1]], ['persister', [1, 2]]] as const)('la frappe accordée en file : le corps choisi passe la porte, et la suivante part (SWC 05) ; %s', (choix, [portes, frappes]) => {
+      const [h, n, a] = [tenuPar('sigmar', 'pretre', { characteristics: { ...CARS, 'capacite-de-combat': 90 } }), cible(false, true), autre()];
+      for (const c of [n, a]) engage(h, c);
+      bataille(h, n, a, loin());
+      deDeCombat(20);
+      poursuivreLesFrappes(banc.getState, banc.setState, { frappes: [enFile(['nain', 'autre']), enFile(['nain', 'autre'])], fin: [] });
+      let vises = 0;
+      const vues: CascadeStep[] = [];
+      for (let i = 0; i < 40 && g().pendingCascade; i++) {
+        const etape = g().pendingCascade!.participants[g().pendingCascade!.cursor];
+        if (etape && vues[vues.length - 1]?.id !== etape.id) vues.push(etape);
+        avanceEtapeCascade(g, poseSurDeNonTombe(20), (s) => (s.kind === 'infraction' ? choix : s.kind === 'corpsAFrapper' ? (vises++ || choix === 'persister' ? (choix === 'persister' ? 'nain' : 'autre') : 'nain') : undefined));
+        banc.avancer(1);
+      }
+      expect([combien(vues, 'infraction'), vif().freeAttacksThisRound?.essai, vif('nain').wounds.current < 90, vif('autre').wounds.current < 90, vif().sinPoints ?? 0, reste()])
+        .toEqual([portes, frappes, choix === 'persister', choix === 'renoncer', choix === 'persister' ? 2 : 0, VIDE]);
+    });
+
+    it.each<[Tenu]>([['pretre'], ['garde']])('la poussée qui le heurte contre une protégée n’est pas son geste : ni porte ni Péché (VDM 02 l.84) ; %s', (tenu) => {
+      bataille(tenuPar('sigmar', tenu, { characteristics: { ...CARS, 'capacite-de-combat': 90 } }), cible(false, true), loin());
+      deDeCombat(20);
+      crochetDePoussee(banc.getState, banc.setState).onPoussee({ op: 'push', meters: 4, direction: 'E', impact: { attaque: true } } as never, 4, vif(), {} as never);
+      expect([finir(), vif('nain').wounds.current < 90, vif().sinPoints ?? 0, reste()]).toEqual([[], true, 0, VIDE]);
+    });
+
+    /** `h` incante `sort`, réussi de loin ; `effet` en est le terme. */
+    const incanter = (sort: string, effet?: string) => {
+      g().incanterLeSort('h', sort);
+      expect(kinds()).not.toContain('infraction');
+      if (effet) g().jetRegler('incantation', 'effetAuChoix', effet);
+      g().jetLancer('incantation');
+      g().jetImposerLeResultat('incantation', 13);
+      expect(g().pendingCast?.result).toMatchObject({ cast: true });
+      g().jetValider('incantation');
+    };
+    /** Le livre, ses Sorts à NI 2. */
+    const FACILE = { ...CAT, 'spells.json': CAT['spells.json'].map((s) => ({ ...s, cn: 2 })) } as Catalogue;
+    const mage = (sort: string): Partial<Combatant> => ({ pos: { x: 12, y: 12 }, spells: [sort], skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 170 }] as never });
+    const VENTS = 'que-soufflent-les-quatre-vents';
+    const aTerre = () => ['nain', 'autre'].filter((id) => vif(id).conditions.some((c) => c.id === 'a-terre'));
+
+    it.each<[Tenu, number, string[], number, number]>([['pretre', 5, ['nain', 'autre'], 2, 0], ['garde', 5, ['nain', 'autre'], 0, 1], ['garde', 95, ['autre'], 0, 1]])('le groupe que désigne un Sort à options se juge à sa désignation, non au lancer (VDM 07 l.465) ; %s, Conscience à %i', (tenu, de, frappes, peche, tests) => {
+      banc = ouvrirLeBanc({ catalogue: FACILE });
+      const autour = cible(false, true, { id: 'contre', pos: { x: 13, y: 12 } });
+      bataille(tenuPar('sigmar', tenu, mage(VENTS)), cible(false, true, { pos: { x: 12, y: 9 } }), autre({ pos: { x: 9, y: 12 } }), autour);
+      deDeCombat(20);
+      incanter(VENTS, 'groupes');
+      const vues: CascadeStep[] = [];
+      for (let i = 0; i < 40 && g().pendingCascade; i++) {
+        const etape = g().pendingCascade!.participants[g().pendingCascade!.cursor];
+        if (vues[vues.length - 1]?.id !== etape.id) vues.push(etape);
+        avanceEtapeCascade(g, (s) => (s.kind === 'protection' ? de : 95), (s) => (s.kind === 'cibleRepartie' ? ['nain', 'autre'].find((id) => !aTerre().includes(id) && !(id === 'nain' && de === 95 && vues.some((v) => v.kind === 'protection')) && s.options!.some((o) => o.key === id)) ?? 'passer' : undefined));
+        banc.avancer(1);
+      }
+      const premiere = vues.find((e) => e.kind === 'cibleRepartie')!.options!;
+      expect(['nain', 'autre'].map((id) => AVERTI.test(premiere.find((o) => o.key === id)?.detail ?? ''))).toEqual([tenu === 'pretre', false]);
+      expect([aTerre(), combien(vues, 'infraction'), combien(vues, 'protection'), vif().sinPoints ?? 0, reste()]).toEqual([frappes, 0, tests, peche, VIDE]);
+      if (tenu === 'pretre') expect(vif().infractionsConsenties ?? []).toEqual([]);
+    });
+
+    it('le groupe d’une protégée n’est pas à la machine (VDM 07 l.465)', () => {
+      bataille(tenuPar('sigmar', 'pretre', { ...mage(VENTS), kind: 'ennemi' }), cible(true, true, { pos: { x: 12, y: 9 } }), autre({ kind: 'heros', pos: { x: 9, y: 12 } }));
+      deDeCombat(20);
+      applyCast(banc.getState, banc.setState, PASSE, vif(), [], { ...entreeDe('spells', VENTS, CAT)!, effects: choixDuLancement(entreeDe('spells', VENTS, CAT)!.effects)!.sous(choixDuLancement(entreeDe('spells', VENTS, CAT)!.effects)!.noeud.options.find((o) => o.id === 'groupes')!.flow) } as never, { cast: true, dispelled: false, roll: 13, target: 90, sl: 9, niRequired: 9 } as never, false);
+      expect([aTerre(), vif().sinPoints ?? 0]).toEqual([['autre'], 0]);
+    });
+
+    it.each(['renoncer', 'persister'])('l’impact différé se juge à sa pose et y pèse une fois (LDB 48 l.147) ; %s', (choix) => {
+      const COMETE = 'comete-de-cassandora';
+      banc = ouvrirLeBanc({ catalogue: FACILE });
+      bataille(tenuPar('sigmar', 'pretre', mage(COMETE)), cible(false, true, { pos: { x: 16, y: 12 } }), loin());
+      deDeCombat(20);
+      incanter(COMETE);
+      castCommitZone(banc.getState, banc.setState, { x: 16, y: 12 });
+      expect([kinds()[0], g().battle!.zones!.length]).toEqual(['infraction', 0]);
+      avanceEtapeCascade(g, undefined, () => choix);
+      banc.avancer(1);
+      expect([g().battle!.zones!.length, vif().sinPoints ?? 0, !!g().pendingCast]).toEqual(choix === 'persister' ? [1, 2, false] : [0, 0, true]);
+    });
+
+    const op = (o: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [o] } });
+    const [SONNER, RALENTIR, AIDER] = [{ id: 'sonner', label: 'Sonner', flow: op({ op: 'condition', id: { id: 'sonne' } }) }, { id: 'aveugler', label: 'Aveugler', flow: op({ op: 'condition', id: { id: 'aveugle' } }) }, { id: 'aider', label: 'Aider', flow: op({ op: 'gainAdvantage', amount: 1 }) }];
+    it.each([['toutes réprouvées : au lancer', [SONNER, RALENTIR], 'sonner', [1, 0], 2], ['une permise : à la validation de l’autre', [AIDER, SONNER], 'sonner', [0, 1], 2], ['la permise retenue : jamais', [SONNER, AIDER], 'aider', [0, 0], 0]] as const)('le Sort à effet au choix, ses options %s (VDM 09 l.311)', (_nom, options, option, portes, peche) => {
+      const sort = { ...entreeDe('spells', 'chut', CAT)!, id: 'sort-a-options', label: 'Sort', cn: 2, range: { kind: 'distance', value: 30, unit: 'm' }, effects: { kind: 'choix', invite: 'Quel effet ?', options } };
+      banc = ouvrirLeBanc({ catalogue: catalogueAvec({ 'spells.json': [sort] } as never, { regles: SANS_DEROUTE }) });
+      bataille(tenuPar('sigmar', 'pretre', mage('sort-a-options')), cible(false, true, { pos: { x: 15, y: 12 } }), loin());
+      deDeCombat(20);
+      const avant = etat();
+      g().incanterLeSort('h', 'sort-a-options');
+      g().cliquerLeCombattant('nain', { confirm: true });
+      const auLancer = combien(g().pendingCascade?.participants ?? [], 'infraction');
+      expect([etat(), !!g().pendingCast]).toEqual([avant, !auLancer]);
+      if (auLancer) { avanceEtapeCascade(g, undefined, () => 'persister'); banc.avancer(1); }
+      g().jetRegler('incantation', 'effetAuChoix', option as never);
+      g().jetLancer('incantation');
+      g().jetImposerLeResultat('incantation', 13);
+      g().jetValider('incantation');
+      const aLaValidation = combien(g().pendingCascade?.participants ?? [], 'infraction');
+      if (aLaValidation) expect([vif('nain').conditions.length, vif().sinPoints ?? 0]).toEqual([0, 0]);
+      expect([[auLancer, aLaValidation], mener({ infraction: 'persister' }).filter((e) => e.kind === 'infraction').length, vif('nain').conditions.map((c) => c.id), vif().sinPoints ?? 0, reste()])
+        .toEqual([portes, aLaValidation, option === 'sonner' ? ['sonne'] : [], peche, VIDE]);
+    });
+
+    describe('l’impact différé, guidé à sa chute (LDB 48 l.147)', () => {
+      const COMETE = 'comete-de-cassandora';
+      const AU_NAIN = { x: 16, y: 14 };
+      /** La Comète de `h` posée en (16,12), `presents` sur le champ, menée au choix de son point, ou au bout sous la machine ; `entre` gagne le point visé avant sa chute. */
+      function auPoint(h: Combatant, presents: Combatant[], entre?: string): CascadeStep | undefined {
+        banc = ouvrirLeBanc({ catalogue: FACILE });
+        bataille(h, ...presents, combattant({ ...loin(), kind: h.kind === 'heros' ? 'ennemi' : 'heros' }));
+        glacis();
+        deDeCombat(20);
+        if (h.kind === 'heros') {
+          incanter(COMETE);
+          castCommitZone(banc.getState, banc.setState, { x: 16, y: 12 });
+          mener({ infraction: 'persister' });
+        } else applyCast(banc.getState, banc.setState, PASSE, vif(), [], entreeDe('spells', COMETE, FACILE)!, { cast: true, roll: 13, target: 85, sl: 7, niRequired: 0, isCritical: false, isFumble: false } as never, true, undefined, { pose: { centre: { x: 16, y: 12 }, cases: [{ x: 16, y: 12 }] } } as never);
+        if (entre) vif(entre).pos = { x: 16, y: 12 };
+        for (const round of [1, 2]) {
+          banc.setState({ battle: { ...g().battle!, round, turn: g().battle!.order.length - 1 } });
+          advanceTurn(banc.getState, banc.setState);
+          for (let i = 0; i < 20 && g().pendingCascade && kinds()[0] !== 'pointDImpact'; i++) avanceEtapeCascade(g, (e) => (e.kind === 'guidageDeLImpact' ? 35 : 95));
+          if (round === 1) g().fenetreValider('debutDuRound');
+        }
+        return kinds()[0] === 'pointDImpact' ? g().pendingCascade!.participants[g().pendingCascade!.cursor] : undefined;
+      }
+      const touche = (id: string) => vif(id).wounds.current < 90;
+      const nomme = (e: CascadeStep, id: string) => e.options!.find((o) => o.label.includes(nomDe(vif(id))))!;
+      const averti = (o: { detail?: string }) => AVERTI.test(o.detail ?? '');
+      const tomber = (point: string, de = 5) => mener({ pointDImpact: point }, de);
+      const proche = (id = 'nain', p: Partial<Combatant> = {}) => cible(false, true, { id, pos: AU_NAIN, ...p });
+
+      it('le point qui prend une protégée est annoncé, l’épargner reste offert et d’office', () => {
+        const etape = auPoint(tenuPar('sigmar', 'pretre', mage(COMETE)), [proche()])!;
+        const surLeNain = nomme(etape, 'nain');
+        expect([etape.options!.length, etape.options!.filter(averti), etape.defaultChoice === surLeNain.key]).toEqual([2, [surLeNain], false]);
+        tomber(etape.defaultChoice!);
+        expect([touche('nain'), vif().sinPoints ?? 0, g().battle!.zones]).toEqual([false, 0, []]);
+      });
+
+      it('le prendre vaut consentement : une fois, sans autre fenêtre', () => {
+        const etape = auPoint(tenuPar('sigmar', 'pretre', mage(COMETE)), [proche()])!;
+        const vues = tomber(nomme(etape, 'nain').key);
+        expect([combien(vues, 'infraction'), touche('nain'), vif().sinPoints, g().battle!.zones]).toEqual([0, true, 2, []]);
+      });
+
+      it('payé à la pose, le guidage n’annonce ni ne coûte plus rien', () => {
+        const etape = auPoint(tenuPar('sigmar', 'pretre', mage(COMETE)), [proche(), proche('vise', { pos: { x: 16, y: 12 } })])!;
+        expect([vif().sinPoints, etape.options!.filter(averti)]).toEqual([2, []]);
+        tomber(nomme(etape, 'nain').key);
+        expect([touche('nain'), vif().sinPoints]).toEqual([true, 2]);
+      });
+
+      it.each([[5, 'nain'], [95, 'entre']])('sous la garde, la Conscience ratée laisse l’impact au point visé, sans Péché (LDB 41 l.76) ; dé %i', (de, frappee) => {
+        const etape = auPoint(tenuPar('sigmar', 'garde', mage(COMETE)), [proche(), proche('entre', { pos: { x: 25, y: 5 } })], 'entre')!;
+        const vues = tomber(nomme(etape, 'nain').key, de);
+        expect([combien(vues, 'protection'), ['nain', 'entre'].filter(touche), vif().sinPoints ?? 0, g().battle!.zones, g().pendingCascade]).toEqual([1, [frappee], 0, [], null]);
+      });
+
+      it.each([[true, ['autre']], [false, []]])('la machine le porte à un point permis, sinon ne le guide pas ; un autre à portée : %s', (reste, frappes) => {
+        auPoint(tenuPar('sigmar', 'pretre', { ...mage(COMETE), kind: 'ennemi' }), [proche('nain', { kind: 'heros' }), ...(reste ? [autre({ kind: 'heros', pos: { x: 16, y: 10 } })] : [])]);
+        mener({});
+        expect([['nain', 'autre'].filter((id) => g().battle!.combatants.some((c) => c.id === id) && touche(id)), vif().sinPoints ?? 0, g().battle!.zones]).toEqual([frappes, 0, []]);
+      });
+    });
+
+    describe('le vortex, à son départ (VDM 02 l.78)', () => {
+      const CENDRE = 'cendre-et-poussiere';
+      const aLEst = (ia = false) => cible(ia, true, { pos: { x: 15, y: 12 } });
+      const vortex = () => g().battle!.zones!.filter((z) => z.vortex).length;
+      function auCap(tenu: Tenu): CascadeStep {
+        banc = ouvrirLeBanc({ catalogue: FACILE });
+        bataille(tenuPar('sigmar', tenu, mage(CENDRE)), aLEst(), loin());
+        deDeCombat(20);
+        incanter(CENDRE);
+        return g().pendingCascade!.participants[g().pendingCascade!.cursor];
+      }
+
+      it.each([['E', 2], ['O', 0]])('la direction dont le départ couvre une protégée est annoncée et pèse une fois ; vers %s', (cap, peche) => {
+        const etape = auCap('pretre');
+        const avertis = etape.options!.filter((o) => AVERTI.test(o.detail ?? '')).map((o) => o.key);
+        expect([etape.kind, avertis.includes('E'), avertis.includes('O'), avertis.includes(etape.defaultChoice!)]).toEqual(['vortexCap', true, false, false]);
+        avanceEtapeCascade(g, undefined, () => cap);
+        expect([vif().sinPoints ?? 0, kinds()[0], vortex()]).toEqual([peche, 'vortexTrajectoire', 1]);
+        expect([combien(mener({}), 'infraction'), vif().sinPoints ?? 0, reste()]).toEqual([0, peche, VIDE]);
+      });
+
+      it.each([[5, 1], [95, 0]])('sous la garde, la Conscience ratée le dissipe (LDB 41 l.76) ; dé %i', (de, restants) => {
+        auCap('garde');
+        const vues = mener({ vortexCap: 'E' }, de);
+        expect([combien(vues, 'protection'), combien(vues, 'vortexTrajectoire'), vortex(), vif('nain').wounds.current < 90, reste()]).toEqual([1, restants, restants, !!restants, VIDE]);
+      });
+
+      it('la machine ne le lance pas sur une protégée', () => {
+        banc = ouvrirLeBanc({ catalogue: FACILE });
+        bataille(tenuPar('sigmar', 'pretre', { ...mage(CENDRE), kind: 'ennemi' }), aLEst(true));
+        deDeCombat(20);
+        applyCast(banc.getState, banc.setState, PASSE, vif(), [], entreeDe('spells', CENDRE, FACILE)!, { cast: true, roll: 13, target: 90, sl: 9, niRequired: 2 } as never, false);
+        mener({});
+        expect([vortex(), vif('nain').wounds.current, vif().sinPoints ?? 0]).toEqual([1, 90, 0]);
+      });
+    });
   });
 });

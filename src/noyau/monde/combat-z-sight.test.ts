@@ -11,6 +11,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { scenario as siege } from '../../scenes/test-scenarios/siege-enceinte';
 import { scenario as opera } from '../../scenes/test-scenarios/opera';
 import { catalogueDuBanc } from '../banc.testkit';
+import { AUCUN_VOYAGE } from '../meteoDuLieu.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -49,12 +50,37 @@ describe('lineOfSightCover — LdV de combat CROSS-Z', () => {
     expect(lineOfSightCover(scene(6, 1), ass, def, []).blocked).toBe(false);
   });
 
-  it('un mur d\'ARÊTE entre eux ne bloque PAS en cross-z (on tire par-dessus le parapet)', () => {
-    const s = scene(6, 1, {}, [{ x: 2, y: 0, side: 'E' }]); // arête (2,0)|(3,0)
-    const def = { x: 0, y: 0, z: 1 };
-    const ass = { x: 4, y: 0 };
-    expect(lineOfSightCover(s, def, ass, []).blocked).toBe(false);
-    expect(lineOfSightCover(s, ass, def, []).blocked).toBe(false);
+  it('un mur d’arête coupe le tir d’un étage à l’autre là où il se dresse à sa hauteur : on tire par-dessus le parapet proche, pas par-dessus le mur de la cible (#6106)', () => {
+    const rempart = (x: number): Scene => ({ ...scene(6, 1, {}, [{ x, y: 0, side: 'E' }]), layers: [
+      { z: 0, tiles: new Array(6).fill('herbe') },
+      { z: 1, tiles: ['plancher', 'vide', 'vide', 'vide', 'vide', 'vide'], height: [METRES_PER_LEVEL, 0, 0, 0, 0, 0] },
+    ] });
+    const def = { x: 0, y: 0, z: 1 }, ass = { x: 4, y: 0 };
+    for (const [mur, bloque] of [[0, false], [3, true]] as const) {
+      expect([lineOfSightCover(rempart(mur), def, ass, []).blocked, lineOfSightCover(rempart(mur), ass, def, []).blocked], `mur (${mur},0,E)`).toEqual([bloque, bloque]);
+    }
+  });
+});
+
+describe('le relief d’une couche arrête la vue et le tir (#5834)', () => {
+  const relief = (hauteurs: number[]): Scene => ({ ...emptyScene('relief', hauteurs.length, 1), layers: [{ z: 0, tiles: hauteurs.map(() => 'sol'), height: hauteurs }] });
+  const regard = (s: Scene, de: number, vers: number) => ({
+    ...lineOfSightCover(s, { x: de, y: 0 }, { x: vers, y: 0 }, []),
+    vue: computeVisible(s, [{ pos: { x: de, y: 0 }, radiusTiles: 9, darkTiles: 0 }], BRIGHT).has(`${vers},0,0`),
+  });
+
+  it.each([
+    { nom: 'butte plus haute qu’un homme', hauteurs: [0, 0, 3, 0, 0], attendu: { blocked: true, cover: 'totale', vue: false } },
+    { nom: 'butte à la taille, au milieu : seuls les pieds se perdent', hauteurs: [0, 0, 0.8, 0, 0], attendu: { blocked: false, cover: 'none', vue: true } },
+    { nom: 'butte qui ne laisse que la tête', hauteurs: [0, 0, 1.5, 0, 0], attendu: { blocked: false, cover: 'totale', vue: true } },
+    { nom: 'rampe', hauteurs: [0, 1, 2, 3, 4], attendu: { blocked: false, cover: 'none', vue: true } },
+  ])('$nom', ({ hauteurs, attendu }) => {
+    expect([regard(relief(hauteurs), 0, 4), regard(relief(hauteurs), 4, 0)]).toEqual([attendu, attendu]);
+  });
+
+  it('du haut de la butte, on voit et on tire au pied des deux versants', () => {
+    const butte = relief([0, 0, 3, 0, 0]);
+    expect([regard(butte, 2, 0), regard(butte, 2, 4)].map(({ blocked, vue }) => [blocked, vue])).toEqual([[false, true], [false, true]]);
   });
 });
 
@@ -71,26 +97,26 @@ describe('le masquage des masses par leur hauteur en vision et au tir', () => {
   }
 
   it.each([
-    { socle: -1, hauteur: METRES_PER_LEVEL, bloque: false },
-    { socle: 0, hauteur: METRES_PER_LEVEL, bloque: false },
-    { socle: 0.8, hauteur: METRES_PER_LEVEL + 0.8, bloque: false },
-    { socle: 1, hauteur: METRES_PER_LEVEL, bloque: true },
-  ])('mur sur un socle de $socle m, tireur à $hauteur m : masquage = $bloque', ({ socle, hauteur, bloque }) => {
+    { socle: -2, hauteur: METRES_PER_LEVEL, bloque: false, cover: 'none' },
+    { socle: -1, hauteur: METRES_PER_LEVEL, bloque: false, cover: 'totale' },
+    { socle: 0, hauteur: METRES_PER_LEVEL, bloque: true, cover: 'totale' },
+    { socle: 0, hauteur: 1.75 * METRES_PER_LEVEL, bloque: false, cover: 'totale' },
+  ])('mur sur un socle de $socle m, tireur à $hauteur m : masquage = $bloque, couvert $cover', ({ socle, hauteur, bloque, cover }) => {
     const s = sceneDuTir(socle, hauteur);
     const visibles = computeVisible(s, [{ pos: tireur, z: tireur.z, radiusTiles: 4, darkTiles: 0 }], BRIGHT);
     expect(visibles.has('4,0,0')).toBe(!bloque);
-    expect(lineOfSightCover(s, tireur, cible, [])).toEqual({ blocked: bloque, cover: bloque ? 'totale' : 'none' });
+    expect(lineOfSightCover(s, tireur, cible, [])).toEqual({ blocked: bloque, cover });
   });
 
-  it('le tireur surélevé dans la couche du sol voit et tire au-dessus de la masse', () => {
+  it('le tireur surélevé dans la couche du sol voit et tire au-dessus de la masse quand son regard passe son sommet', () => {
     const s = emptyScene('relief', 5, 1);
-    const relief: Scene = { ...s, layers: [
-      { z: 0, tiles: ['sol', 'sol', 'mur', 'sol', 'sol'], height: [METRES_PER_LEVEL + 1, 0, 0, 0, 0] },
-    ] };
     const observateur = { x: 0, y: 0 };
-    const visibles = computeVisible(relief, [{ pos: observateur, radiusTiles: 4, darkTiles: 0 }], BRIGHT);
-    expect(visibles.has('4,0,0')).toBe(true);
-    expect(lineOfSightCover(relief, observateur, cible, [])).toEqual({ blocked: false, cover: 'none' });
+    for (const [hauteur, passe] of [[METRES_PER_LEVEL, false], [2 * METRES_PER_LEVEL, true]] as const) {
+      const relief: Scene = { ...s, layers: [{ z: 0, tiles: ['sol', 'sol', 'mur', 'sol', 'sol'], height: [hauteur, 0, 0, 0, 0] }] };
+      const visibles = computeVisible(relief, [{ pos: observateur, radiusTiles: 4, darkTiles: 0 }], BRIGHT);
+      expect(visibles.has('4,0,0'), `perché à ${hauteur} m`).toBe(passe);
+      expect(lineOfSightCover(relief, observateur, cible, []), `perché à ${hauteur} m`).toEqual({ blocked: !passe, cover: passe ? 'none' : 'totale' });
+    }
   });
 
   it('une masse adjacente sur la ligne donne un couvert total de part et d’autre de la hauteur du tireur', () => {
@@ -109,9 +135,9 @@ describe('le masquage des masses par leur hauteur en vision et au tir', () => {
   });
 
   it('la fumée à l’étage du tireur occulte le tir qui passe au-dessus du mur', () => {
-    const s = sceneDuTir(-1);
-    expect(lineOfSightCover(s, tireur, cible, [], [{ x: 2, y: 0, z: 1 }])).toEqual({ blocked: true, cover: 'totale' });
-    expect(lineOfSightCover(s, tireur, cible, [], [{ x: 2, y: 0 }])).toEqual({ blocked: false, cover: 'none' });
+    const s = sceneDuTir(-2);
+    expect(lineOfSightCover(s, tireur, cible, [], { fumee: [{ x: 2, y: 0, z: 1 }] })).toEqual({ blocked: true, cover: 'totale' });
+    expect(lineOfSightCover(s, tireur, cible, [], { fumee: [{ x: 2, y: 0 }] })).toEqual({ blocked: false, cover: 'none' });
   });
 });
 
@@ -188,6 +214,16 @@ describe('lineOfSightCover — murs d’arête sur la même couche', () => {
   });
 });
 
+describe('computeVisible — les murs d’un étage arrêtent la vue de cet étage (#6106)', () => {
+  it('à z1, un mur de z1 cache la case au-delà ; un mur du rez ne la cache pas', () => {
+    const etage = (z: number): Scene => ({ ...scene(6, 1, {}, [{ x: 2, y: 0, side: 'E', z }]), layers: [
+      { z: 0, tiles: new Array(6).fill('herbe') }, { z: 1, tiles: new Array(6).fill('plancher'), height: new Array(6).fill(METRES_PER_LEVEL) },
+    ] });
+    const voit = (z: number) => computeVisible(etage(z), [{ pos: { x: 0, y: 0 }, z: 1, radiusTiles: 5, darkTiles: 0 }], BRIGHT).has('4,0,1');
+    expect([voit(1), voit(0)]).toEqual([false, true]);
+  });
+});
+
 describe('computeVisible — vision inter-couche', () => {
   it('un viewer z=1 révèle une case z=0 dans sa LdV (et sa propre case z=1)', () => {
     const v = computeVisible(scene(6, 1), [{ pos: { x: 0, y: 0 }, z: 1, radiusTiles: 5, darkTiles: 0 }], BRIGHT);
@@ -237,7 +273,7 @@ describe('computeStateVisible — brouillard PARTY-ONLY : un PNJ allié-IA ne d�
   const mkHero = (id: string, x: number, extra: Partial<Combatant> = {}): Combatant =>
     ({ id, kind: 'heros', pos: { x, y: 0 }, conditions: [], traits: [], characteristics: {}, ...extra }) as unknown as Combatant;
   const visWith = (right: Combatant) =>
-    computeStateVisible({ scene: sc, battle: { combatants: [mkHero('manual', 0), right] }, meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime: 12 * 60, lightLevel: null });
+    computeStateVisible({ scene: sc, battle: { combatants: [mkHero('manual', 0), right] }, meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: 12 * 60, lightLevel: null });
 
   it('le PNJ allié-IA (aiControlled) ne révèle PAS sa zone, derrière le mur ; le héros manuel voit la sienne', () => {
     const vis = visWith(mkHero('ally', 10, { aiControlled: true }));
@@ -267,7 +303,7 @@ describe('computeStateVisible — INTÉGRATION : le viewer porte sa COUCHE (z-de
       entities: [], dialogues: [], triggers: [], encounters: [], flags: {},
     } as unknown as Scene;
     const hero = { id: 'h', kind: 'heros', pos: { x: 0, y: 0, z: 1 }, conditions: [], traits: [], characteristics: {} } as unknown as Combatant;
-    const vis = computeStateVisible({ scene: sc, battle: { combatants: [hero] }, meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime: 12 * 60, lightLevel: null });
+    const vis = computeStateVisible({ scene: sc, battle: { combatants: [hero] }, meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: 12 * 60, lightLevel: null });
     expect(vis.has('0,0,1')).toBe(true); // sa propre couche (rempart)
     expect(vis.has('3,0,0')).toBe(true); // case au SOL en contrebas RÉVÉLÉE — le viewer porte z: c.pos.z
   });

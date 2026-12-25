@@ -48,7 +48,7 @@ purgent l'une après l'autre (`ensuite`).
 1. `presence-du-guet`, D10 plus la présence du Guet au lieu (`MapPlace.presenceDuGuet`, 084 l.15-33). Rangées 1-5 : rien.
    6-10 : un délit flagrant est vu d'office ; sinon Test opposé de Discrétion contre la Perception de la patrouille ;
 2. `interpellation` : Athlétisme opposé (J6). Enfui, il est hors la loi en ce lieu ; rattrapé, il passe au suivant ;
-3. `integrite-du-guet`, D10 (096 l.16-18), puis `pot-de-vin` : l'IA paie dès que sa bourse le permet ;
+3. `integrite`, D10 (096 l.16-18), qui porte aussi le prix : l'IA paie dès que sa bourse le permet ;
 4. `sanction-du-guet` : noble, relâché (086 l.9) ; délit Modéré ou pire, ou récidive, un jour au poste et six en
    prison jusqu'au procès (085 l.11, J3) ; sinon amende ou correction (085 l.7-9, J2) ;
 5. `proces` : un Test (Charme, Divertissement (Comédie) ou Commandement, 088 l.11), puis `audience` et `verdict` ;

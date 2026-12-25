@@ -3,6 +3,7 @@
  *  reprise à la tour d'Eriksson, l'écran du lieu ouvert, l'annonce ouverte au tableau en page du carnet, le tableau refermé par sa
  *  croix et rouvert, l'annonce prise par « Prendre », le lieu qui dit l'objectif inscrit au carnet et l'y ouvre, puis le carnet rouvert
  *  par sa pastille ; la route au tour, la compagnie rejointe et quittée. MyEdO/game#7024 ; MyEdO/game#7025 */
+import { texteDe } from '../../../src/lib/insecables.testkit';
 import { describe, expect, it } from 'vitest';
 import { formatJourImperial, MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { formatMoney, fromBrass } from '../../../src/engine/money';
@@ -11,6 +12,7 @@ import { t } from '../../../src/i18n';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { entreeDe, flowFromEffects, PA_PER_CO, paquetDuJeu } from '../../../src/noyau';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { PAGES } from '../../../scripts/web/accueil/accueil';
 import { contenu, partie } from '../skeggi';
 import { demarrer } from '../skeggi-page';
 import { leGroupeALaTour, leGroupeEnSceneALaTour, sauver } from './skeggi.testkit';
@@ -35,7 +37,7 @@ function aLaTour(jouer: (o: { page: HTMLElement; $: (sel: string) => HTMLElement
     const { catalogue, gameTime } = x.partie.etat();
     ecrireLaSauvegarde(stockage, { ...contenu, id: contenu.id + '-joueur' }, AUTO_SLOT, sauver(x));
     x.partie.fermer();
-    demarrer(page, stockage);
+    demarrer(page, stockage, () => 1);
     clic('[data-id="continuer"]');
     jouer({ page, $, clic, catalogue, gameTime });
   } finally {
@@ -54,7 +56,7 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     expect($('#rail [data-id="offre/chasse"]')?.textContent).toBe(chasse.label);
     const annonce = $('#affaire')!;
     for (const texte of [entreeDe('factions', 'bande-du-sterk', cat)!.label, t('op.frag.jours', { n: 64, s: 's' }), formatMoney(fromBrass(5 * PA_PER_CO))]) {
-      expect(annonce.textContent).toContain(texte);
+      expect(texteDe(annonce)).toContain(texte);
     }
     expect(annonce.querySelector('[data-jeu*="prendreLOffre"]')!.textContent).toBe(t('lieu.prendre'));
     clic('[data-a="fermer-panneau"]');
@@ -112,7 +114,7 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     depart(nomDuLieu('playa')).click();
     clic('.joueur-de-campagne [data-tour]');
     expect($('.carte-du-tour')!.hidden, 'le tour se joue, le groupe hors du plan montré').toBe(false);
-    expect($('.carte-du-tour .de-titre')!.textContent).toContain('En route');
+    expect($('.carte-du-tour .de-titre')!.textContent, 'une journée de marche tient dans le tour').toContain(nomDuLieu('playa'));
   }), 120000);
 
   it('« Partir avec eux » : la carte suit la compagnie rejointe, qui se quitte à son lieu ; les héros reviennent au groupe (MyEdO/game#7024)', () => aLaTour(({ $, clic }) => {
@@ -134,7 +136,7 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     x.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId, ops: [{ op: 'delit', gravite: 'odieux' }, { op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, valeur: 1 }] }]) });
     partie.jouerLeTour(x);
     aLaTour(({ $, page, clic }) => {
-      expect($(`[data-id="heros/${heroId}"]`)?.textContent).toContain('Captif : Les thralls du sterk, La tour d’Eriksson, 10 CO pour sa liberté.');
+      expect(texteDe($(`[data-id="heros/${heroId}"]`))).toContain('Captif : Les thralls du sterk, La tour d’Eriksson, 10 CO pour sa liberté.');
       expect($('.joueur-de-campagne [data-tour]:enabled'), 'le tour se joue sans lui').not.toBeNull();
       clic('[data-interlude]');
       const jet = () => ['jetValider', 'jetLancer'].map((v) => `.joueur-de-campagne .vue [data-jeu*="${v}"]:enabled`).find((sel) => $(sel));
@@ -144,4 +146,12 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
       expect(['Évasion', 'Servir le sterk', 'Racheter sa liberté'].map(ouvert), 'sans bourse, le rachat est fermé').toEqual([false, false, true]);
     }, x);
   }, 120000);
+});
+
+describe('l’accueil du site', () => {
+  it('mène à la page de Skeggi, que construit le script de Lustrie', () => {
+    const sansScript = PAGES.filter((p) => !p.construire).map((p) => p.dossier);
+    expect(sansScript).toContain('lustrie/skeggi');
+    expect(sansScript.filter((dossier) => !PAGES.some((p) => p.construire && dossier.startsWith(`${p.dossier}/`)))).toEqual([]);
+  });
 });

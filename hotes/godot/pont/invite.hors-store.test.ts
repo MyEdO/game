@@ -5,7 +5,7 @@
  * contexte. Le pair joué par `FakeSocket`, les minuteurs factices.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { drainer, erreurDe, gestesDessines, suiteDe, table, type Reponse } from './pont.testkit';
+import { drainer, erreurDe, fenetresVidees, gestesDessines, suiteDe, table, type Reponse } from './pont.testkit';
 import type { ReseauDuPont } from './pont';
 import type { ContenuDUnJeu } from '../../../src/hote/contenu';
 import { COULEUR_A_MODIFIER, poserLaCouleurAModifier, remettreLaBibliotheque, renommerLaCouleur } from '../../../src/hote/catalogue.testkit';
@@ -129,8 +129,8 @@ function groupeDeLHote(contenu: ContenuDUnJeu = contenuDeTest) {
   const { appel } = table(stockageEnMemoire(), reseau(), contenu);
   appel('reglages', { type: 'regle', args: [PLAFOND.id, 12] });
   let s = suiteDe(appel('ouvrir', { graine: 7 }));
-  s = suiteDe(appel('jouer', bouton(s.vue.zones['groupe.pretires'], 'pretire/harbull-piedvelu', 'recruter').jeu));
-  s = suiteDe(appel('jouer', bouton(s.vue.zones['groupe.pretires'], 'pretire/werner-murrmann', 'recruter').jeu));
+  s = fenetresVidees(appel, suiteDe(appel('jouer', bouton(s.vue.zones['groupe.pretires'], 'pretire/harbull-piedvelu', 'recruter').jeu)));
+  s = fenetresVidees(appel, suiteDe(appel('jouer', bouton(s.vue.zones['groupe.pretires'], 'pretire/werner-murrmann', 'recruter').jeu)));
   return { appel, s };
 }
 

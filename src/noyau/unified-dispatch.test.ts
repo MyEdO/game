@@ -10,14 +10,14 @@ import { effectiveChar } from '../engine/characteristics';
 import { creatureToCombatant } from './monde/spawn';
 import type { CreatureData } from '../data/schemas/creatures.types';
 import type { Combatant } from '../engine/types';
+import type { EffectTrigger } from '../engine/flowCore';
 import { ouvrirLeBanc } from './banc.testkit';
-import { battleRng } from './battleRng';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { reluDans } from './combatDeTest.testkit';
 import { etatDeTourNeuf } from './combatFlow';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 /**
  * DISPATCHER UNIQUE des effets déclenchés (principe : « peu importe le KIND — Trait, Talent, Atout, État,
@@ -37,16 +37,18 @@ const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
 })) as unknown as Combatant;
 
 const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
-const fire = (c: Combatant) => fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: desDuTest });
-/** La fin de Round de `c` au combat, tout d100 à 100 (le Brisé n'est pas récupéré), le dé d'En Flammes à `d10`. */
-function finirLeRound(c: Combatant, d10 = 1): Combatant {
+const fire = (c: Combatant) => fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', {});
+/** Le déclencheur `trigger` joué par `c` au combat, tout d100 à 100, tout autre dé à `d10`. */
+function declencher(c: Combatant, trigger: EffectTrigger, d10 = 1): Combatant {
   const banc = ouvrirLeBanc();
   banc.setState({ battle: { ...etatDeTourNeuf(), combatants: [c], order: [c.id], baseOrder: [c.id], turn: 0, round: 1, log: [], over: null } });
   deDeCombat(100);
-  fireTriggers(banc.getState, reluDans(banc.getState, c), 'onRoundEnd', { rng: battleRng(), set: banc.setState });
+  fireTriggers(banc.getState, reluDans(banc.getState, c), trigger, { set: banc.setState });
   draineEtapes(banc.getState, 10, () => d10);
   return reluDans(banc.getState, c);
 }
+/** La fin de Round de `c` au combat : le Brisé n'est pas récupéré, le dé d'En Flammes tombe à `d10`. */
+const finirLeRound = (c: Combatant, d10 = 1): Combatant => declencher(c, 'onRoundEnd', d10);
 
 describe('Dispatcher unique — Traits ET États réagissent au même Trigger, sans chemin par-kind', () => {
   it('TRAIT Bestial (LDB 85) : En Flammes en fin de Round → gagne Brisé (effet de DONNÉE, plus de hook)', () => {
@@ -90,13 +92,12 @@ describe('Horloge — un TRAIT et une MUTATION passent par le MÊME dispatcher, 
   });
 
   it('le MÊME appel `fireTriggers` sert les deux kinds — `onHorloge` la Mutation, `onWake` le Trait', () => {
-    const c = doubleporteur();
-    fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onHorloge', { rng: desDuTest });
-    expect((c.traits ?? []).filter((t) => t.id === 'haine')).toHaveLength(1); // effet de MUTATION (donnée)
-    expect(hasCondition(c, COND.extenue)).toBe(false);                       // le Trait ne réagit pas à ce trigger
-
-    fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onWake', { rng: desDuTest });
-    expect(hasCondition(c, COND.extenue)).toBe(true);                        // effet de TRAIT (donnée), MÊME fonction
+    const auReveil = (c: Combatant) => hasCondition(c, COND.extenue);
+    const haines = (c: Combatant) => (c.traits ?? []).filter((t) => t.id === 'haine').length;
+    const horloge = declencher(doubleporteur(), 'onHorloge');
+    expect([haines(horloge), auReveil(horloge)]).toEqual([1, false]); // effet de MUTATION (donnée) ; le Trait ne réagit pas
+    const reveil = declencher(doubleporteur(), 'onWake');
+    expect([haines(reveil), auReveil(reveil)]).toEqual([0, true]);    // effet de TRAIT (donnée), MÊME fonction
   });
 });
 
@@ -198,9 +199,9 @@ describe('Un Trait vidé au 5e par sa variante : sans effet au 5e, le sien en 4e
     const cat = catalogueAvec(ajouts, { regles: {}, coeur });
     const trait = [{ id: VIDE }];
     const c = porte === 'profil'
-      ? creatureToCombatant({ ...FICHE, traits: trait } as never, 'e1', undefined, undefined, cat)
-      : creatureToCombatant(FICHE, 'e1', undefined, { optionals: trait } as never, cat);
-    fireTriggers((() => ({ catalogue: cat, battle: { combatants: [c] } })) as never, c, 'onStartled', { rng: desDuTest });
+      ? creatureToCombatant({ ...FICHE, traits: trait } as never, 'e1', sourceDeLaGraine, undefined, undefined, cat)
+      : creatureToCombatant(FICHE, 'e1', sourceDeLaGraine, undefined, { optionals: trait } as never, cat);
+    fireTriggers((() => ({ catalogue: cat, battle: { combatants: [c] } })) as never, c, 'onStartled', {});
     return { porte: (c.traits ?? []).some((t) => t.id === VIDE), sonne: stacks(c, 'sonne'), force: effectiveChar(c, 'force', cat) };
   };
 

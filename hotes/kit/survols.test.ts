@@ -102,6 +102,18 @@ describe('les survols du kit', () => {
       expect([clics.mock.calls.length, apercu.hidden]).toEqual([2, true]);
     });
 
+    it('un appui long rend le clic droit de ce qui s’ouvre ainsi (`data-menu`), sans jouer son geste (MyEdO/game#7778)', () => {
+      const { cible, clics } = poser('<div data-menu="rapide/0"><button data-bulle="Fléchette">1</button></div>');
+      const ouvertures = vi.fn();
+      // Chaque fichier de tests qui a posé les survols sur la page partagée (`isolate: false`) y rend son clic droit.
+      cible.addEventListener('contextmenu', ouvertures);
+      const bouton = cible.querySelector('button')!;
+      toucher(bouton);
+      expect([clics.mock.calls.length, ouvertures.mock.calls.length > 0]).toEqual([1, false]);
+      toucher(bouton, 500);
+      expect([clics.mock.calls.length, ouvertures.mock.calls.length > 0]).toEqual([1, true]);
+    });
+
     it('un appui long sur un geste qui n’a rien à montrer le joue ; un doigt qui glisse ne montre rien', () => {
       const { cible, clics } = poser('<button>Continuer</button>');
       toucher(cible, 500);
@@ -140,5 +152,39 @@ describe('les survols du kit', () => {
     racine.innerHTML = '<p>BF et Enc. ; ABF</p><button>BF</button>';
     gloserAvec({ BF: 'Bonus de Force', 'Enc.': 'Encombrement' })(racine);
     expect([...racine.querySelectorAll<HTMLElement>('abbr')].map((a) => [a.textContent, a.dataset.bulle])).toEqual([['BF', 'Bonus de Force'], ['Enc.', 'Encombrement']]);
+  });
+
+  it('restent quand autre chose défile, se cachent quand ce qu’ils qualifient bouge', () => {
+    survoler('<span data-bulle="Bonus de Force">BF</span>');
+    const porteur = document.body.lastElementChild!.firstElementChild!;
+    document.dispatchEvent(new Event('scroll'));
+    expect(bulle.hidden).toBe(false);
+    porteur.getBoundingClientRect = () => new DOMRect(0, -40, 0, 0);
+    document.dispatchEvent(new Event('scroll'));
+    expect(bulle.hidden).toBe(true);
+  });
+
+  it('un texte glosé reste une seule pièce de la boîte flexible qui le porte', () => {
+    const racine = document.createElement('div');
+    racine.innerHTML = '<b style="display:flex"><i></i>900 CO chacun</b><p>900 CO chacun</p>';
+    document.body.append(racine);
+    gloserAvec({ CO: 'Couronnes d’or' })(racine);
+    expect([...racine.children].map((e) => [...e.childNodes].map((n) => n.textContent))).toEqual([['', '900\u00a0CO chacun'], ['900\u00a0', 'CO', ' chacun']]);
+  });
+
+  it('la ponctuation haute et les guillemets d’un texte, d’une bulle et d’un aperçu ne quittent pas leur mot ; une saisie garde les siens', () => {
+    const racine = document.createElement('div');
+    racine.innerHTML = '<p>La « Gang » : 3 ; sinon ?</p><textarea>a : b</textarea>';
+    gloserAvec({})(racine);
+    expect([...racine.children].map((e) => e.textContent)).toEqual(['La «\u00a0Gang\u00a0»\u00a0: 3\u00a0; sinon\u00a0?', 'a : b']);
+    survoler('<span data-bulle="Finir le tour ?">Fin</span>');
+    expect(bulle.textContent).toBe('Finir le tour\u00a0?');
+    survoler(`<button${apercuDe({ nom: 'Épée', nature: 'Arme', texte: 'Dégâts : +4' })}>Voir</button>`);
+    expect(apercu.querySelector('.corps-apercu > p.rendu')?.textContent).toBe('Dégâts\u00a0: +4');
+  });
+
+  it('un nombre ne quitte pas son unité, ni « CO » la somme qui la suit (#7160)', () => {
+    survoler('<span data-bulle="Barge · 3 CO 8 sc, 12 km, 4 j">Barge</span>');
+    expect(bulle.textContent).toBe('Barge · 3\u00a0CO\u00a08\u00a0sc, 12\u00a0km, 4\u00a0j');
   });
 });

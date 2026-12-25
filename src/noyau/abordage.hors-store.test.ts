@@ -130,7 +130,7 @@ describe('barge contre barge, bord à bord (#6523)', () => {
 
   it('Plat-bord installé : la mêlée par-dessus (arbitrage #4105) et le tir (MSRC 12 l.111) sont à −20', () => {
     expect(couvertDeLAttaque(true, surLePont(7, 6), surLePont(7, 5), epee)).toBe(-20);
-    expect(couvertDeLAttaque(true, surLePont(7, 8), surLePont(7, 5), arc)).toBe(-20);
+    expect(couvertDeLAttaque(true, surLePont(9, 8), surLePont(9, 5), arc)).toBe(-20);
   });
 
   it('le couvert au tir vaut sur tout le pont, loin du bord (MSRC 12 l.111, AA 10 l.23)', () => {
@@ -163,7 +163,7 @@ describe('le couvert propre de la barge, au tir sur qui se tient sur son pont (A
   it('le même héros Surpris : aucune ligne de couvert, Plat-bord installé ou non', () => {
     expect(tir({ surpris: true })).toBeUndefined();
     expect(tir({ surpris: true }, true)).toBeUndefined();
-    expect(couvertDeLAttaque(true, surLePont(7, 8), surLePont(7, 5), arc, { surpris: true }), 'le Plat-bord de l’arête traversée').toBeUndefined();
+    expect(couvertDeLAttaque(true, surLePont(9, 8), surLePont(9, 5), arc, { surpris: true }), 'le Plat-bord de l’arête traversée').toBeUndefined();
   });
 
   it('Surpris derrière un décor couvrant : la ligne du décor reste', () => {
@@ -394,7 +394,7 @@ describe.each([
     placeCombatant(haut, scene, HAUT, CAT);
     expect([bas.pos!.h, haut.pos!.h]).toEqual([0.8, 1.95]);
     expect(distanceDeContact(scene, bas, haut, CAT)).toBe(1);
-    expect(lineOfSightCover(scene, bas.pos!, haut.pos!, [], [], CAT).blocked).toBe(false);
+    expect(lineOfSightCover(scene, bas.pos!, haut.pos!, [], undefined, CAT).blocked).toBe(false);
   });
 
   it(`monter est l’escalade ; du haut, l’escalade ou la chute à dessein ; ${cout} cases d’escalade dans les deux sens`, () => {

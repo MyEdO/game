@@ -41,5 +41,5 @@ it('la fiche dite à Godot montre au survol du culte un texte sans marque de gra
     return zonesDeLaFiche(banc.getState(), { porteur: HEROS.sigmar });
   });
   const culte = fiche['fiche.sections'].flatMap((x) => x.elements).find((e) => e.id === 'foi/culte');
-  expect(JSON.parse(JSON.stringify(culte, bulleDeLApercu)).detail).toMatch(/^Sphères/);
+  expect(JSON.parse(JSON.stringify(culte, bulleDeLApercu)).detail).toMatch(/^Siège du Pouvoir : /);
 });

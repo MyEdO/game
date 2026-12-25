@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { texteDe } from '../../src/lib/insecables.testkit';
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as combat from '../../src/hote/combat';
 import type { Pas } from '../../src/hote/combat';
@@ -9,7 +11,7 @@ import type { RencontreClose } from '../../src/hote/rencontre';
 import { audioEnregistre } from '../kit/audioEnregistre.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import type { DessinsDeLHote } from '../kit/elements';
-import { fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
+import { combatOuvert, fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
 import {
   ouvrirLesOptions,
   avancerJusquALaMain,
@@ -21,10 +23,12 @@ import {
   mainPosee,
   passer,
   PASSER,
+  piedAuChamp,
   presserLaFenetre,
   reglerLaReglette,
 } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
+import { TETE } from './plateau';
 import { partieDuScenario, type Variante } from './partie.testkit';
 
 /** Les dessins de l'hôte de test : aucun tracé, un portrait par id. */
@@ -103,6 +107,131 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     }
   });
 
+  it('un geste armé sans cible dans le champ y amène la plus proche ; désarmé, il y ramène l’actif (MyEdO/game#7797)', () => {
+    const CHAMP = 40;
+    for (const cote of ['clientWidth', 'clientHeight'] as const) vi.spyOn(Element.prototype, cote, 'get').mockReturnValue(CHAMP);
+    const t = ouvrir('manuel');
+    const cibles = () => [...t.racine.querySelectorAll('.pion.ciblable')];
+    /** Le champ montre-t-il le milieu de la figurine `el` ? */
+    const auChamp = (el: Element) => {
+      const [x, y] = piedAuChamp(t.racine, (el as HTMLElement).dataset.id!);
+      const milieu = y - TETE / 2 * Number(t.racine.querySelector<HTMLElement>('.plateau-cadre')!.style.getPropertyValue('--k'));
+      return [x, milieu].every((v) => v >= 0 && v <= CHAMP);
+    };
+    const enVue = () => [auChamp(t.racine.querySelector('.pion.actif')!), cibles().some(auChamp)];
+    try {
+      jouerAuClic(t.ecran, () => cibles().length > 0 || !!t.close());
+      const attaque = () => cliquer(t.racine.querySelector('.main #gestes [data-id="attaque"]')!);
+      for (const quand of ['rien d’armé', 'armé', 'désarmé']) {
+        expect([cibles().length > 0, ...enVue()], quand).toEqual([true, quand !== 'armé', quand === 'armé']);
+        attaque();
+        vi.runAllTimers();
+      }
+    } finally {
+      t.fermer();
+    }
+  });
+
+  it('au téléphone, seul ce que le chrome et la main dessinent prend le pointeur (MyEdO/game#7797)', () => {
+    const t = ouvrir('manuel');
+    const style = document.createElement('style');
+    style.textContent = readFileSync('hotes/pions/pions.css', 'utf8').replace(/@media \(max-width: 899px\)/g, '@media all');
+    document.head.append(style);
+    try {
+      jouerAuClic(t.ecran, () => !!t.racine.querySelector('.main #barre'));
+      const prend = (el: Element) => getComputedStyle(el).pointerEvents !== 'none';
+      const boites = [...t.racine.querySelectorAll('.chrome-du-combat, .main, .zoom-du-combat, :is(.chrome-du-combat, .main, .zoom-du-combat) > .scene-fixe, #ordre, #fin')];
+      expect(boites.length).toBeGreaterThan(6);
+      expect(boites.filter(prend).map((e) => e.id || e.className)).toEqual([]);
+      const pieces = [...t.racine.querySelectorAll('#round, #barre, #ordre [data-entite], .bouton-rond, #barre .plaque')];
+      expect(pieces.length).toBeGreaterThan(6);
+      expect(pieces.filter((e) => !prend(e)).map((e) => e.outerHTML.slice(0, 80))).toEqual([]);
+    } finally {
+      style.remove();
+      t.fermer();
+    }
+  });
+
+  it('la Chronique ouverte est amenée en vue, lue de son pied (MyEdO/game#7797)', () => {
+    const t = ouvrir('manuel');
+    const amenes: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) { amenes.push(this.id); };
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(500);
+    try {
+      vi.runAllTimers();
+      expect(amenes).toEqual([]);
+      cliquer(t.racine.querySelector('.chrome-du-combat [data-id="journal"]')!);
+      expect(amenes).toEqual(['journal-entier']);
+      expect(t.racine.querySelector('#journal-entier .defile')!.scrollTop).toBe(500);
+    } finally {
+      delete (Element.prototype as Partial<Element>).scrollIntoView;
+      t.fermer();
+    }
+  });
+
+  it('« Quitter le combat » se confirme : « Échap » et « Annuler » n’en referment que la demande, la confirmation rend la partie au projet sans issue (MyEdO/game#7797)', () => {
+    const ouverte = partieDuScenario('salle-et-reduit', 3, 'manuel');
+    const ecran = document.createElement('div');
+    document.body.replaceChildren(ecran);
+    const fin = vi.fn(), quitter = vi.fn();
+    const entree = () => ecran.querySelector('.pause [data-id="quitter"]');
+    const demande = () => ecran.querySelector('.dialogues [role="dialog"]');
+    const presser = (sel: string) => cliquer(ecran.querySelector(sel)!);
+    try {
+      ouvrirLeCombat(ecran, { partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, fin, quitter });
+      vi.runAllTimers();
+      presser('.combat-tete [data-geste="menu"]');
+      expect(entree()!.textContent).toContain(t('ecran.combat.quitter'));
+      for (const refermer of [fermerLeCombat, () => presser('.dialogues .plaque[data-geste="rester"]')]) {
+        cliquer(entree()!);
+        expect(demande()!.textContent).toContain(t('ecran.combat.quitter.titre'));
+        refermer();
+        expect([demande(), ecran.querySelector<HTMLElement>('.pause')!.hidden, quitter.mock.calls.length]).toEqual([null, false, 0]);
+      }
+      cliquer(entree()!);
+      presser('.dialogues [data-geste="quitterLeCombat"]');
+      expect([quitter.mock.calls.length, fin.mock.calls.length, ecran.hidden, combatOuvert()]).toEqual([1, 0, true, false]);
+    } finally {
+      ouverte.partie.fermer();
+    }
+  });
+
+  it('une source qui ne se quitte pas n’offre pas de quitter', () => {
+    const t = ouvrir('manuel');
+    try {
+      vi.runAllTimers();
+      cliquer(t.racine.querySelector('.combat-tete [data-geste="menu"]')!);
+      expect(t.racine.querySelectorAll('.pause [data-piece="entrees"] [data-id]').length).toBeGreaterThan(0);
+      expect(t.racine.querySelector('.pause [data-id="quitter"]')).toBeNull();
+    } finally {
+      t.fermer();
+    }
+  });
+
+  it.each(['mouse', 'touch'] as const)('une case atteignable dit ce qu’il en coûte d’y aller ; un clic y marche, au doigt le second toucher (%s ; MyEdO/game#6888)', (pointerType) => {
+    const t = ouvrir('manuel');
+    const cases = () => [...t.racine.querySelectorAll<SVGElement>('.plateau .case.jouable[data-jeu]')];
+    try {
+      jouerAuClic(t.ecran, () => !!t.close() || cases().length > 0);
+      for (const c of cases()) expect(c.dataset.bulle).toMatch(/^Marche · \d+ cases?$/);
+      const vers = cases()[0], actif = t.racine.querySelector<HTMLElement>('.pion.actif')!.dataset.id!;
+      const survolees: EventTarget[] = [];
+      t.racine.addEventListener('mouseover', (ev) => survolees.push(ev.target!));
+      const presser = () => { vers.dispatchEvent(new PointerEvent('click', { bubbles: true, cancelable: true, pointerType })); vi.runAllTimers(); };
+      const cle = () => { const { x, y } = t.etat().battle!.combatants.find((c) => c.id === actif)!.pos!; return `${x},${y}`; };
+      const depart = cle();
+      if (pointerType === 'touch') {
+        presser();
+        expect([cle(), survolees], 'le premier toucher montre la case').toEqual([depart, [vers]]);
+      }
+      presser();
+      expect(cle()).toBe(vers.dataset.cle);
+      expect(t.racine.querySelector('.plateau .case[data-bulle]:not(.jouable)'), 'seule une case atteignable dit son coût').toBeNull();
+    } finally {
+      t.fermer();
+    }
+  });
+
   it('un onglet de la barre s’ouvre au clic et le reste après un geste ; la liste d’une offre s’ouvre et se referme (#7448)', () => {
     const t = ouvrir('manuel', 3, {}, 'dome');
     const ouvert = () => t.racine.querySelector('#barre #gestes')!.className;
@@ -123,6 +252,42 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       expect([ouvert(), liste() > 0]).toEqual(['gestes', true]);
       cliquer(sorts());
       expect([ouvert(), liste()]).toEqual(['gestes', 0]);
+    } finally {
+      t.fermer();
+    }
+  });
+
+  it('le joueur garnit un emplacement libre, y déplace une case pleine et la vide ; la garniture se referme à chaque geste (MyEdO/game#7778)', () => {
+    const t = ouvrir('manuel', 3, {}, 'dome');
+    const noms = () => [...t.racine.querySelectorAll('.main #rapides .case-r > .rubrique')].map((c) => c.textContent);
+    const liste = () => t.racine.querySelector('.main #liste');
+    const libre = () => t.racine.querySelector('.main #rapides [data-a="garnir"]');
+    const ranger = (nom: string) => cliquer([...liste()!.querySelectorAll('[data-jeu]')].find((b) => b.textContent === nom)!);
+    const clicDroit = (rang: number) => t.racine.querySelectorAll('.main #rapides .case-r button')[rang].dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    try {
+      jouerAuClic(t.ecran, () => !!t.close() || !!libre());
+      const depart = noms();
+      const vide = depart.indexOf('');
+      cliquer(libre()!);
+      expect(liste()?.querySelector('.rub')?.textContent).toBe(`Emplacement ${vide + 1}`);
+      cliquer(libre()!);
+      expect(liste(), 'le même clic la referme').toBeNull();
+      cliquer(libre()!);
+      ranger('Défensive');
+      expect(noms(), 'Défensive au rang ouvert').toEqual(depart.map((nom, k) => (k === vide ? 'Défensive' : nom)));
+      expect(liste(), 'la garniture se referme').toBeNull();
+      clicDroit(0);
+      ranger('Défensive');
+      expect(noms()[0], 'Défensive prend la première case').toBe('Défensive');
+      const echange = noms()[vide];
+      clicDroit(0);
+      ranger('Vider la case');
+      expect([noms()[0], noms()[vide]], 'la première se vide, l’échangée reste').toEqual(['', echange]);
+      const touche = (init: KeyboardEventInit) => document.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, ...init }));
+      touche({ code: 'Digit1', key: '&' });
+      expect(liste()?.querySelector('.rub')?.textContent, 'la touche presse la case de son rang').toBe('Emplacement 1');
+      touche({ key: 'Escape' });
+      expect(liste(), 'Échap la referme').toBeNull();
     } finally {
       t.fermer();
     }
@@ -223,12 +388,12 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       }
       const recit = v.racine.querySelector<HTMLElement>('.main .ecran-plein')!;
       expect(recit, 'aucun récit posé').toBeTruthy();
-      expect(recit.querySelector('[data-place="issue/suite"]')!.textContent, 'les PX de la victoire').toBe(t('ecran.victoire.px.chacun', { px: 20 }));
+      expect(texteDe(recit.querySelector('[data-place="issue/suite"]')), 'les PX de la victoire').toBe(t('ecran.victoire.px.chacun', { px: 20 }));
       expect(recit.querySelectorAll('[data-place="fenetre/pleine-gauche"] .ligne-b').length, 'la perte du membre touché').toBe(1);
       const depecer = recit.querySelector<HTMLElement>('[data-place="fenetre/pleine-centre"] .options [data-jeu]')!;
       const jeu = JSON.parse(depecer.dataset.jeu!) as { type: string; args: string[] };
       expect([depecer.closest('.ligne-de-liste')!.querySelector('.n')!.textContent, jeu.type, ...jeu.args.slice(0, 2)], 'le dépeçage au bout du vaincu')
-        .toEqual([expect.stringContaining('×1'), 'fenetreChoisir', 'victoire', 'depecer']);
+        .toEqual(['Grand Loup', 'fenetreChoisir', 'victoire', 'depecer']);
     } finally {
       v.fermer();
     }

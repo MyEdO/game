@@ -44,6 +44,8 @@ export type RuleId =
   | 'combat-deux-armes'
   | 'tirer-dans-le-tas'
   | 'tir-en-mouvement'
+  | 'tir-en-vol'
+  | 'tir-indirect'
   | 'sur-la-defensive'
   | 'empoignade'
   /** Charge : le Mouvement qui ouvre un corps à corps (`LDB 15 l.35-37`). */
@@ -53,6 +55,7 @@ export type RuleId =
   | 'soutien'
   | 'sombre-pacte'
   | 'chance'
+  | 'initiative'
   | 'benediction-de-chance'
   | 'determination'
   | 'avantage'
@@ -73,6 +76,9 @@ export type RuleId =
   | 'climat-extreme'
   | 'tir-sous-la-pluie'
   | 'tir-sous-la-pluie-diluvienne'
+  /** Lustria 83 l.48, l.52 */
+  | 'tirer-dans-les-vapeurs'
+  | 'attaquer-sous-les-averses'
   | 'neige-eau-terrain-difficile'
   | 'espace-clos'
   | 'allure-forcee-attelage'
@@ -98,9 +104,16 @@ export type RuleId =
   | 'exposition-hydrique'
   /** Précipitations de la Mer des Griffes, qui modulent les Tests en mer (`MDG 13`). */
   | 'meteo-maritime'
+  | 'navigation-maritime'
   | 'echouer-en-mer'
   | 'navigation-echouage'
   | 'lieu-de-l-entretien-du-navire'
+  /** ADE II 08 l.55-56 */
+  | 'cout-de-la-guerre'
+  /** VDM 12 l.23 ; CRB 099 l.9 */
+  | 'objet-d-un-autre-domaine'
+  /** DSLF 060 l.49-51 */
+  | 'bras-de-fer-en-ville'
   | 'statut'
   /** Métier (Charpentier) au lieu de Métier (Constructeur de navires) pour réparer un navire (`MDG 13 l.641`). */
   | 'reparer-les-navires'
@@ -128,15 +141,19 @@ export const RANGEES_DE_REGLE = {
   'attaque-de-flanc-ou-de-dos': ['flanc-ou-dos'],
   fuite: ['dos-tourne'],
   'tir-en-mouvement': ['tir-en-mouvement'],
+  'tir-en-vol': ['tir-en-vol'],
+  'tir-indirect': ['cible-hors-de-vue'],
   'tir-dans-un-combat-au-corps-a-corps': ['tir-dans-la-melee'],
   'cible-en-contrebas': ['en-contrebas', 'en-hauteur'],
   'combat-monte': ['cible-plus-petite', 'cibler-le-cavalier', 'monture-non-dressee'],
   'esquive-montee': ['esquive-montee'],
   'possession-pas-a-sa-taille': ['possession-pas-a-sa-taille'],
-  'cible-dissimulee': ['penombre', 'noir', 'combat-rapproche-dans-le-noir', 'obscurite'],
+  'cible-dissimulee': ['penombre', 'noir', 'combat-rapproche-dans-le-noir', 'regard-dans-le-noir', 'obscurite'],
   'climat-extreme': ['climat-extreme'],
   'tir-sous-la-pluie': ['pluie'],
   'tir-sous-la-pluie-diluvienne': ['pluie-diluvienne'],
+  'tirer-dans-les-vapeurs': ['vapeurs-persistantes'],
+  'attaquer-sous-les-averses': ['averses'],
   'cible-sous-couverture': ['imparfaite', 'moyenne', 'totale', 'couvert-ou-a-terre'],
   'taille-cible-au-tir': ['minuscule', 'tresPetite', 'petite', 'moyenne', 'grande', 'enorme', 'monstrueuse', 'plus-grand', 'monstrueux', 'plus-petit'],
   'neige-eau-terrain-difficile': ['profond', 'boue', 'esquive-en-terrain-profond'],
@@ -155,6 +172,10 @@ export const RANGEES_DE_REGLE = {
   encombrement: ['resister-a-l-extenue'],
   'allure-forcee-attelage': ['par-km'],
   'lieu-de-l-entretien-du-navire': ['en-mer', 'chantier-specialise'],
+  'cout-de-la-guerre': ['demi-solde', 'solde-impayee'],
+  'repousser-les-vents': ['tenue-inappropriee'],
+  'objet-d-un-autre-domaine': ['domaine-non-pratique'],
+  'bras-de-fer-en-ville': ['plus-nombreux', 'deux-fois-plus-nombreux'],
   statut: [
     'mendicite', 'charme-au-dessus', 'charme-au-dessous', 'standing-au-dessus', 'standing-au-dessous', 'intimidation-au-dessus', 'ragot-autre-echelon',
     'commandement-deux-echelons', 'commandement-un-echelon', 'commandement-au-dessus', 'intimidation-or', 'deux-echelons', 'un-echelon',
@@ -164,6 +185,12 @@ export const RANGEES_DE_REGLE = {
 /** La règle dont les rangées se lisent face à un interlocuteur, chacune pour ses Compétences (`modificateursDeStatut`,
  *  `engine/skills.ts`). LDB 08 l.57-83 ; CRB 028 l.78-82 */
 export const REGLE_DU_STATUT = 'statut' satisfies keyof typeof RANGEES_DE_REGLE;
+
+/** La table d'accueil de la règle : les Traits des gens d'un établissement envers un visiteur, par écart de Statut. GMB 33 l.23-29 */
+export const TABLE_D_ACCUEIL = 'accueil-selon-le-statut' satisfies IdsParEspace['tables.json'];
+
+/** Le Talent dont la spécialisation est l'étiquette d'un établissement (`PlaceService.savoirVivre`). GMB 33 l.23-25 */
+export const TALENT_D_ETIQUETTE = 'savoir-vivre' satisfies IdsParEspace['talents.json'];
 
 export type RegleChiffree = keyof typeof RANGEES_DE_REGLE;
 export type RangeeDe<R extends RegleChiffree> = (typeof RANGEES_DE_REGLE)[R][number];
@@ -176,24 +203,38 @@ export const estRegleAUneRangee = (id: string): id is RegleChiffree =>
  * Les règles qui NOMMENT un Test et ses clés, que le moteur lit de leur fiche (`regles.json`, champ
  * `tests`) par `testDeRegle` (`src/engine/reglesChiffrees.ts`) : aucun site n'écrit sa compétence, sa
  * Difficulté ni son libellé — ni l'ouvreur, ni le jet, ni l'écran qui l'annonce ou le propose. Seule
- * substitution de site : la compétence du cavalier (`testDuCavalier`, `src/engine/movement.ts`,
+ * substitution de site : la compétence du cavalier (`chevaucher`, `src/noyau/mount.ts`,
  * LDB 14 l.179). Clés = ids des fiches : la SITUATION que le Test tranche, jamais sa compétence. #1173
  */
 export const TESTS_DE_REGLE = {
   course: ['courir'],
   chute: ['tenter'],
+  'tomber-d-une-monture': ['cavalier-surpris', 'cavalier-sonne', 'monture-surprise', 'monture-empetree', 's-accrocher', 'remarquer-la-chute'],
+  'calmer-la-monture': ['calmer'],
+  'diriger-la-monture': ['diriger'],
+  'juger-le-dressage': ['juger'],
+  'cavalerie-de-choc': ['esquiver'],
   saut: ['avec-elan', 'sans-elan'],
+  desengagement: ['poursuivre'],
   fuite: ['touche-en-fuyant'],
   'calme-d-approche': ['se-rapprocher', 'source-se-rapproche'],
   'interruption-de-focalisation': ['maintenir'],
+  'garde-de-la-focalisation': ['garder'],
   'influences-corruptrices': ['physique', 'spirituelle'],
   corrompu: ['contenir'],
   'temps-de-voyage': ['marche-forcee'],
   'bras-de-fer-en-ville': ['initier', 'tenir-tete'],
+  'cout-de-la-guerre': ['retenir'],
+  'peser-sur-un-conseil': ['charme', 'intimidation', 'subornation', 'mensonge'],
+  'parler-en-public': ['conseil'],
   'chasse-a-l-homme': ['sommer', 'sommer-sous-termes-favorables', 'refuser-de-se-rendre', 'poursuivre', 'fuir'],
+  'prisonniers-de-guerre': ['enroler', 'refuser'],
+  'loyaute-des-chefs': ['suivre', 'parler'],
+  diplomatie: ['negocier'],
   'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
   detroussement: ['menacer', 'tenir-bon'],
   poursuite: ['a-pied', 'en-selle', 'a-l-attelage'],
+  'guerison-des-blessures': ['aide-medicale'],
   'traitement-des-maladies': ['protection-du-soignant'],
   'creation-d-artefact': ['enchanter', 'achever-la-magie', 'achever-l-ouvrage'],
   'sort-de-contact': ['toucher'],
@@ -211,6 +252,7 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   charger: { category: 'regles', id: 'charger' },
   'sombre-pacte': { category: 'regles', id: 'sombre-pacte' },
   chance: { category: 'characteristics', id: 'chance' },
+  initiative: { category: 'characteristics', id: 'initiative' },
   'benediction-de-chance': { category: 'spells', id: 'benediction-de-chance' },
   determination: { category: 'characteristics', id: 'determination' },
   amputation: { category: 'regles', id: 'amputation' },
@@ -227,10 +269,10 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   'apprentissage-particulier': { category: 'activities', id: 'learn' },
   'exposition-hydrique': { category: 'regles', id: 'exposition-hydrique' },
   'meteo-maritime': { category: 'seaWeather', id: 'seaWeather' },
+  'navigation-maritime': { category: 'seaNavigation', id: 'seaNavigation' },
   'echouer-en-mer': { category: 'seaPerils', id: 'seaPerils' },
   'navigation-echouage': { category: 'regles', id: 'navigation-echouage' },
   'reparer-les-navires': { category: 'regles', id: 'reparer-les-navires' },
   'reparer-des-bateaux': { category: 'regles', id: 'reparer-des-bateaux' },
   'evenements-d-intermede': { category: 'regles', id: 'evenements-d-intermede' },
-  'repousser-les-vents': { category: 'regles', id: 'repousser-les-vents' },
 } satisfies Record<Exclude<RuleId, RegleChiffree>, RenvoiCodex | RenvoiCodexSansEspace>); // #2097

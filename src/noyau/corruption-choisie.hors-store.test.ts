@@ -19,7 +19,7 @@ import { findTableEntry } from '../engine/tables';
 import { pushStep } from './cascade';
 import { tableStep } from './rollSeam';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { tablesDeCiblesSchema } from '../data/schemas/grammaire/mecanique';
+import { tablesDeCiblesSchema } from '../data/schemas/grammaire/valeurs';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { fenetreSansTemoin } from './combatAuto';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -32,6 +32,8 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { limitesDeMutation } from '../engine/corruption';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
+import { applyLeafOps, comptePorteursDeSuite, confierLaSuite, MAIN_RENDUE } from './combatEffects';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 
 const DEUX_JETS_DE_MUTATION = 'talent-deux-jets-de-mutation-de-fixture';
 const HUMAIN = 'humains-reiklander';
@@ -179,24 +181,37 @@ const OBSESSIONS = (() => {
   return { bas: cible(de.n), haut: cible(de.n * de.sides) };
 })();
 
-/** Le héros, tenu par un humain, tire la mutation de sa table de fixture (`TABLE_CIBLEE`) sous les dés `faces` : la séquence, le journal des
- *  dés et l'`arg` de la Haine attachée. EDOC 12 l.241 */
-function tirerLaMutationACible(talent: boolean, faces: readonly number[]) {
+/** Ouvre la mutation de la table de fixture (`TABLE_CIBLEE`) sur `h`. */
+type Ouverture = (banc: Banc, h: Combatant) => void;
+const parLaCorruption: Ouverture = (banc) => pushStep(banc.setState, () => tableStep({
+  id: 'mutation-a-cible', kind: 'mutationTable', label: t('step.mutation'), actorId: 'h', table: { tableId: TABLE_CIBLEE },
+  mutation: { heroId: 'h', tableId: TABLE_CIBLEE }, stake: combatStakeRef('mutation-tableau', undefined, CATALOGUE),
+}), 'test');
+/** Par une op, dont l'appelant attend la fin pour avancer l'horloge. */
+const parUneOp: Ouverture = ({ getState, setState }, h) => {
+  const op = { op: 'rollMutation', table: { id: TABLE_CIBLEE } } as never; // table de fixture
+  expect(applyLeafOps(getState, setState, h, { type: 'ops', ops: [op] }, { auteurId: null, idNeuf: idsDeTest })).toBe(MAIN_RENDUE);
+  expect(comptePorteursDeSuite(getState())).toBe(1);
+  confierLaSuite(setState, [{ verbe: 'avancerHorloge', minutes: 5 }]);
+};
+
+/** Le héros, tenu par un humain, tire la mutation qu'ouvre `ouvrir` sous les dés `faces` : la séquence, le journal des
+ *  dés et l'`arg` de la Haine attachée. EDOC 12 l.234 */
+function tirerLaMutationACible(talent: boolean, faces: readonly number[], ouvrir: Ouverture = parLaCorruption) {
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   const h = combattantDeTest({ id: 'h', kind: 'heros', species: HUMAIN, aiControlled: false, talents: talent ? [{ talentId: DEUX_JETS_DE_MUTATION, times: 1 }] : [] });
   banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [] });
   const avant = battleRng();
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 1 })));
   try {
-    pushStep(banc.setState, () => tableStep({
-      id: 'mutation-a-cible', kind: 'mutationTable', label: t('step.mutation'), actorId: 'h', table: { tableId: TABLE_CIBLEE },
-      mutation: { heroId: 'h', tableId: TABLE_CIBLEE }, stake: combatStakeRef('mutation-tableau', undefined, CATALOGUE),
-    }), 'test');
+    ouvrir(banc, h);
+    const debut = banc.getState().gameTime;
     const vues = new Map<string, CascadeStep>();
     const journal: string[] = [];
     while (banc.getState().pendingCascade) {
       for (const e of banc.getState().pendingCascade!.participants) vues.set(e.id, e);
       avanceEtapeCascade(banc.getState);
+      if (banc.getState().gameTime !== debut) expect(heros(banc).mutations, 'la suite attend la mutation').toHaveLength(1);
       for (const e of banc.getState().pendingCascade?.participants ?? []) vues.set(e.id, e);
       for (const e of vues.values()) for (const l of e.outcome ?? []) if (l.entree.sorte === 'de') journal.push(`${l.entree.libelle} = ${l.entree.roll}`);
     }
@@ -209,7 +224,7 @@ function tirerLaMutationACible(talent: boolean, faces: readonly number[]) {
 }
 const LIBELLE_CIBLE = stepDetail(t('step.mutation'), dataLabel(libelleDeValeur(tablesDeCiblesSchema, 'obsessions')));
 
-describe('la Cible d’un Trait qu’octroie la mutation se tire par la porte des jets (EDOC 12 l.217, l.241 ; MSRC 17 l.307)', () => {
+describe('la Cible d’un Trait qu’octroie la mutation se tire par la porte des jets (EDOC 12 l.217, l.234 ; MSRC 17 l.307)', () => {
   it('sans la capacité : une étape à table de Cible sur le Tableau des Obsessions, tracée, sa rangée devient l’`arg` de la Haine', () => {
     const { bas } = OBSESSIONS;
     expect(tirerLaMutationACible(false, [5, ...bas.faces])).toEqual({
@@ -224,5 +239,13 @@ describe('la Cible d’un Trait qu’octroie la mutation se tire par la porte de
       des: [`${stepDetail(LIBELLE_CIBLE, t('step.jetEcarte'))} = ${bas.roll}`, `${stepDetail(LIBELLE_CIBLE, t('step.jetGarde'))} = ${haut.roll}`],
       arg: haut.id,
     });
+  });
+
+  it('une op donne la mutation : le porteur de Corruption choisie double le dé de la table et celui de la Cible, un autre aucun ; la suite de l’op attend', () => {
+    const { bas, haut } = OBSESSIONS;
+    const { genres: doubles, arg: garde } = tirerLaMutationACible(true, [5, 6, ...bas.faces, ...haut.faces], parUneOp);
+    expect([doubles, garde]).toEqual([[DEUX_JETS, 'operationsDe', DEUX_JETS, 'operationsDe'], haut.id]);
+    const { genres: simples, arg } = tirerLaMutationACible(false, [5, ...bas.faces], parUneOp);
+    expect([simples, arg]).toEqual([['operationsDe', 'operationsDe'], bas.id]);
   });
 });

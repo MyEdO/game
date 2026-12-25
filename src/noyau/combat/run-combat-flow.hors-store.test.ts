@@ -13,7 +13,6 @@ import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from '../monde/sceneCatalogue.testkit';
-import { deFixe } from '../../engine/dice.testkit';
 import { setCadence } from '../../engine/cadence';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { faitsDe } from '../../engine/faits';
@@ -205,7 +204,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
 
     // `jetValider('incantation')` valide l'hôte d'incantation par la sortie d'hôte (`sortirDeLHote`) : le curseur passe à
     // l'étape appendue, que la cascade JOUE. On reproduit ce seul pas d'orchestration (le test bypass `jetValider('incantation')`).
-    expect(enriched.cursor).toBe(0); // curseur encore sur l'étape `cast` (résolue par CastModal, hors test)
+    expect(enriched.cursor).toBe(0); // curseur encore sur l'étape `cast` (résolue par la fenêtre d'incantation, hors test)
     banc.setState({ pendingCascade: { ...enriched, cursor: 1 } }); // = jetValider('incantation') : curseur sur l'étape appendue
 
     // Validation : la branche succès (−5) PUIS la continuation after (−7) s'appliquent.
@@ -237,7 +236,7 @@ it('les deux hôtes jouent la même condition sous le catalogue du Flow', () => 
   const jouer = (cat: typeof catalogue) => {
     const pur = combattantDeTest({ id: 'pur' });
     const combat = combattantDeTest({ id: 'combat' });
-    runPureFlowLines(pur, undefined, branche, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: deFixe(1) });
+    runPureFlowLines(pur, undefined, branche, { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
     runCombatFlow({ get: () => ({ ...banc.getState(), catalogue: cat }), set: banc.setState, target: combat, label: 'Flux' }, branche);
     return [pur, combat].map((c) => c.conditions.find((pion) => pion.id === marque)?.value ?? 0);
   };
@@ -257,10 +256,10 @@ it('la table privée ouvre la porte au dé et exclut le chemin pur', () => {
   const branche: Flow = { kind: 'si', condition: { kind: 'regle', regle: { id: 'test-critiques-doubles' }, valeur: true },
     alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'rollTable', table }] } },
   };
-  expect([avecTable, catalogue, avecTable].map((cat) => brancheDuWalkerDeCombat(branche, cat))).toEqual([true, false, true]);
+  expect(brancheDuWalkerDeCombat(branche)).toBe(true);
   const pur = (cat: typeof catalogue) => runPureFlowLines(combattantDeTest(), undefined, branche, {
-    catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: deFixe(1),
+    catalogue: cat, auteurId: null, idNeuf: idsDeTest,
   });
   expect(() => pur(avecTable)).toThrow(/une op à DÉ ouvre sa magnitude à la porte/);
-  expect(pur(catalogue)).toEqual([]);
+  expect(() => pur(catalogue)).toThrow(/une op à DÉ ouvre sa magnitude à la porte/);
 });

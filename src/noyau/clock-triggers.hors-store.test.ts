@@ -18,6 +18,9 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { opPoseeDe } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
+import { avanceEtapeCascade, poseSurDeNonTombe, tomberLesDes, draineEtapes } from './cascade.testkit';
+import { cibleTiree } from '../data/schemas/catalogue/obsessions';
+import { ciblesAuxDes } from '../engine/mutationsDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -60,11 +63,13 @@ const atDays = (party: Combatant[], from: number, to: number, nightDay = -1): vo
   set({ party, lastUpkeepDay: from, lastNightDay: nightDay, gameTime: to * 24 * 60 + 8 * 60, battle: null, pendingCascade: null });
 };
 
-/** Fait passer l'horloge du jour `from` au jour `to`, 8 h du matin, puis rend le bilan du jour. */
+/** Fait passer l'horloge du jour `from` au jour `to`, 8 h du matin, ses dés tombés, et rend les poses de Trait journalisées. */
 const passerLesJours = (party: Combatant[], from: number, to: number) => {
   atDays(party, from, from);
   get().avancerLHorloge((to - from) * MINUTES_PER_DAY);
-  return runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {} });
+  tomberLesDes(get);
+  runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
+  return get().journal.filter((e) => opPoseeDe(e)?.op === 'grantTrait');
 };
 
 const haineTraits = (c: Combatant): { id: string; arg?: string }[] => (c.traits ?? []).filter((t) => t.id === 'haine');
@@ -85,20 +90,34 @@ const ecart = (): number => extenue(get().party[0]) - extenue(get().party[1]);
 describe('effet quotidien (`onHorloge`) — une émission PAR JOUR franchi (rattrapage compris)', () => {
   it('trois jours sautés = trois re-ciblages de Haine sporadique (EDOC 12 l.217)', () => {
     const h = hero('Rattrapage');
-    attacherLaMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(7), []);
-    const lines = passerLesJours([h], 0, 3);
+    attacherLaMutation(h, mutFromCatalog(HAINE_SPORADIQUE), ciblesAuxDes(mutFromCatalog(HAINE_SPORADIQUE), makeRNG(7)), []);
+    expect(passerLesJours([h], 0, 3)).toHaveLength(3); // un par jour franchi — jamais « un seul pour tout le saut »
+  });
 
-    const gains = lines.filter(({ entree }) => opPoseeDe(entree)?.op === 'grantTrait');
-    expect(gains).toHaveLength(3); // un par jour franchi — jamais « un seul pour tout le saut »
+  it('le dé de chaque jour s’ouvre à la porte, le suivant à sa chute (EDOC 12 l.217)', () => {
+    const h = hero('Quotidien');
+    attacherLaMutation(h, mutFromCatalog(HAINE_SPORADIQUE), ciblesAuxDes(mutFromCatalog(HAINE_SPORADIQUE), makeRNG(7)), []);
+    atDays([h], 0, 0);
+    get().avancerLHorloge(2 * MINUTES_PER_DAY);
+
+    const cibles: (string | undefined)[] = [];
+    for (const de of [2, 3]) {
+      const p = get().pendingCascade!;
+      expect(p.participants.filter((e) => !e.de?.result).map((e) => e.kind), 'un seul jour à la fois').toEqual(['operationsDe']);
+      avanceEtapeCascade(get, poseSurDeNonTombe(de));
+      cibles.push(haineTraits(get().party[0])[0]?.arg);
+    }
+    expect(cibles).toEqual([2, 3].map((face) => cibleTiree('obsessions', face, catalogueDuProcessus())));
+    expect(get().pendingCascade).toBeNull();
   });
 
   it('aucun jour franchi (même journée) = aucune émission', () => {
     const h = hero('MemeJour');
-    attacherLaMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(7), []);
+    attacherLaMutation(h, mutFromCatalog(HAINE_SPORADIQUE), ciblesAuxDes(mutFromCatalog(HAINE_SPORADIQUE), makeRNG(7)), []);
     atDays([h], 3, 3);
     get().avancerLHorloge(60);
 
-    expect(runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} })).toEqual([]);
+    expect(runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} })).toEqual([]);
     expect(get().journal.some((e) => opPoseeDe(e)?.op === 'grantTrait')).toBe(false);
   });
 });
@@ -106,7 +125,7 @@ describe('effet quotidien (`onHorloge`) — une émission PAR JOUR franchi (ratt
 describe('Re-ciblage sans EMPILEMENT — [removeTrait, grantTrait]', () => {
   it('après trois jours, le porteur a UNE seule instance du Trait Haine (pas une par jour)', () => {
     const h = hero('Sporadique');
-    attacherLaMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(11), []);
+    attacherLaMutation(h, mutFromCatalog(HAINE_SPORADIQUE), ciblesAuxDes(mutFromCatalog(HAINE_SPORADIQUE), makeRNG(11)), []);
     expect(haineTraits(h)).toHaveLength(1); // attache : la mutation confère le Trait immédiatement
     passerLesJours([h], 0, 3);
 
@@ -118,7 +137,7 @@ describe('Re-ciblage sans EMPILEMENT — [removeTrait, grantTrait]', () => {
 
   it('la Cible est RE-TIRÉE : le Trait porté après l’entretien porte un `arg` (Tableau des Obsessions)', () => {
     const h = hero('Cible');
-    attacherLaMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(3), []);
+    attacherLaMutation(h, mutFromCatalog(HAINE_SPORADIQUE), ciblesAuxDes(mutFromCatalog(HAINE_SPORADIQUE), makeRNG(3)), []);
     passerLesJours([h], 0, 1);
 
     expect(haineTraits(get().party[0])[0].arg).toBeTruthy();
@@ -126,9 +145,9 @@ describe('Re-ciblage sans EMPILEMENT — [removeTrait, grantTrait]', () => {
 
   it('le retrait ne touche QUE l’instance de la mutation : les Haine accordées par un TIERS survivent (Vaincre les impies, LDB 226)', () => {
     const h = hero('Béni');
-    attacherLaMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(11), []);
+    attacherLaMutation(h, mutFromCatalog(HAINE_SPORADIQUE), ciblesAuxDes(mutFromCatalog(HAINE_SPORADIQUE), makeRNG(11)), []);
     const priere = findSpellById('vaincre-les-impies')!;
-    applyOps(h, spellEffectOps(priere.effects), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(5), label: priere.label, source: { kind: 'priere', id: priere.id } });
+    applyOps(h, spellEffectOps(priere.effects), { auteurId: null, idNeuf: idsDeTest, label: priere.label, source: { kind: 'priere', id: priere.id } });
     expect(haineTraits(h)).toHaveLength(4); // 3 du prêtre + 1 de la mutation
     passerLesJours([h], 0, 1);
 
@@ -145,7 +164,7 @@ describe('onWake — le RÉVEIL n’est pas le franchissement de jour', () => {
   it('24 h franchies SANS nuit jouée → aucun État Exténué du réveil (Désespoir, VDM 09 l.280)', () => {
     atDays([desespere(), hero('Témoin', 2)], 0, 1, 0); // lastNightDay = 0 : la nuit du jour 1 n'a pas été jouée
 
-    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
+    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
 
     expect(ecart()).toBe(0);
   });
@@ -153,7 +172,7 @@ describe('onWake — le RÉVEIL n’est pas le franchissement de jour', () => {
   it('nuit JOUÉE le jour franchi (`lastNightDay`) → l’État Exténué du réveil est posé', () => {
     atDays([desespere(), hero('Témoin', 2)], 0, 1, 1); // restFlow a posé lastNightDay = 1 avant l'entretien
 
-    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
+    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
 
     expect(ecart()).toBe(1);
   });
@@ -180,14 +199,14 @@ describe('BORNE du Trait accordé — la semaine du Désespoir (VDM 09 l.280) vi
     set({ party: [victime, hero('Témoin', 2)], gameTime: 12 * 60, lastUpkeepDay: 0, lastNightDay: 0, battle: null, pendingCascade: null });
     // Incantation à midi du jour 0 (le chemin de sort passe `now`, cf. combatFlow) — les réveils suivants
     // sont à 8 h : la semaine RAW en couvre exactement sept.
-    applyOps(victime, [op], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(5), now: get().gameTime, label: sort.label, source: { kind: 'sort', id: sort.id } });
+    applyOps(victime, [op], { auteurId: null, idNeuf: idsDeTest, now: get().gameTime, label: sort.label, source: { kind: 'sort', id: sort.id } });
     expect((get().party[0].traits ?? []).some((t) => t.id === 'desespoir')).toBe(true);
 
     let matins = 0;
     for (let d = 1; d <= 30; d++) {
       const avant = ecart();
       set({ lastUpkeepDay: d - 1, lastNightDay: d, gameTime: d * 24 * 60 + 8 * 60 });
-      runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
+      runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
       if (ecart() > avant) matins++;
     }
 
@@ -201,13 +220,12 @@ describe('n nuits DORMÍES = n réveils (`sleepParty`)', () => {
     const victime = desespere();
     set({ party: [victime, hero('Témoin', 2)], gameTime: 12 * 60, lastUpkeepDay: 0, lastNightDay: -1, battle: null, pendingCascade: null });
 
-    const entries = sleepParty(get, set, 3);
+    sleepParty(get, set, 3);
+    draineEtapes(get);
 
     // La récupération de la nuit retire l'État (LDB 16) : ce qui se compte est l'ÉMISSION, ligne à ligne.
-    const extenue = (x: EntreeDuJournal) => x.sorte === 'fait' && x.fait.genre === 'etat' && x.fait.id === 'extenue';
-    const matins = entries.filter((e) => e.actorId === victime.id && (e.issue ?? []).some(extenue));
-    expect(matins, 'trois nuits dormies n’ont pas produit trois réveils.').toHaveLength(3);
-    expect(entries.filter((e) => e.actorId === get().party[1].id && (e.issue ?? []).some(extenue))).toHaveLength(0);
+    const extenue = (x: EntreeDuJournal) => (x.sorte === 'fait' && x.fait.genre === 'etat' && x.fait.id === 'extenue' && (x.fait.valeur ?? 0) > 0 ? [x.fait.cible] : []);
+    expect(get().journal.flatMap(extenue), 'trois nuits dormies n’ont pas produit trois réveils, de la seule victime.').toEqual([victime.id, victime.id, victime.id]);
   });
 });
 
@@ -215,9 +233,7 @@ describe('Effets de mutation lus AU REGISTRE (jamais sur l’instance)', () => {
   it('une instance SANS `effects` déclenche quand même (la fiche `mutations.json` fait foi)', () => {
     const h = hero('Registre');
     h.mutations = [mutInstance(HAINE_SPORADIQUE)]; // instance nue : aucun `effects` porté
-    const lines = passerLesJours([h], 0, 1);
-
-    expect(lines.some(({ entree, actorId }) => actorId === h.id && opPoseeDe(entree)?.op === 'grantTrait')).toBe(true);
+    expect(passerLesJours([h], 0, 1).map((e) => e.sorte === 'fait' && e.fait.cible)).toEqual([h.id]);
     expect(findMutationById(HAINE_SPORADIQUE)?.effects?.[0].trigger).toBe('onHorloge');
   });
 
@@ -225,10 +241,8 @@ describe('Effets de mutation lus AU REGISTRE (jamais sur l’instance)', () => {
     const h = hero('Maison');
     attacherLaMutation(h, mutInstance('mutation-maison-sans-fiche', {
       effects: findMutationById(HAINE_SPORADIQUE)!.effects,
-    }), makeRNG(1), []);
-    const lines = passerLesJours([h], 0, 1);
-
-    expect(lines.some(({ entree }) => opPoseeDe(entree)?.op === 'grantTrait')).toBe(false);
+    }), [], []);
+    expect(passerLesJours([h], 0, 1)).toEqual([]);
     expect(haineTraits(get().party[0])).toHaveLength(0);
   });
 });

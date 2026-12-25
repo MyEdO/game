@@ -13,7 +13,6 @@ import { applyOps, opSansObjet } from './ops';
 import { opPsy } from './psych/opsPsy';
 import { ciblePsy } from './psych/ciblage';
 import type { Combatant } from './types';
-import { desDuTest } from './dice.testkit';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { groups, psychologies } from '../data';
 import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattantDeTest.testkit';
@@ -49,10 +48,11 @@ describe('préconditions de forme', () => {
 describe('schéma de la pose d’auteur (LDB 21 l.56, l.17-19)', () => {
   const parse = (op: unknown) => parserSousCatalogue(gameOpSchema, op, catalogueDuProcessus());
 
-  it('refuse une entrée qui en devient une autre (`becomes`), jamais posée telle quelle', () => {
-    const refus = parse(opPsy.pose(devenant!.id));
-    expect(refus.success).toBe(false);
-    expect(JSON.stringify(refus.error?.issues)).toMatch(/becomes/);
+  it('une Terreur nomme son Indice, et ne se pose jamais subie telle quelle', () => {
+    expect(devenant!.resolution, 'prémisse : elle se joue par son Test').toBe('terreur');
+    expect(parse(opPsy.pose(devenant!.id, { indice: 1 })).success).toBe(true);
+    expect(parse(opPsy.pose(devenant!.id)).error?.issues.map((i) => i.path)).toEqual([['indice']]);
+    expect(parse(opPsy.pose(devenant!.id, { indice: 1, active: true })).error?.issues.map((i) => i.path)).toEqual([['active']]);
     expect(parse(opPsy.pose(devenue!.id, { indice: 1 })).success).toBe(true);
   });
 
@@ -97,7 +97,7 @@ describe('upsert de la pose (LDB 21 l.9, l.25, l.54-56)', () => {
 
   it('une pose d’auteur remet sous la Peur une Peur surmontée, et son Test étendu repart de zéro', () => {
     const c = porteur([{ type: type(), indice: 2, calmeDR: 2, surmontee: true }]);
-    applyOps(c, [opPsy.pose(type(), { indice: 2 })], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [opPsy.pose(type(), { indice: 2 })], { auteurId: null, idNeuf: idsDeTest });
     expect(c.psychState).toHaveLength(1);
     expect(sousPeur(c.psychState![0])).toBe(true);
     expect(c.psychState![0].calmeDR).toBeUndefined();
@@ -105,14 +105,14 @@ describe('upsert de la pose (LDB 21 l.9, l.25, l.54-56)', () => {
 
   it('une pose d’auteur sur une entrée née d’un Test n’est pas bornée à la rencontre', () => {
     const c = porteur([{ type: type(), indice: 2, fromTest: true }]);
-    applyOps(c, [opPsy.pose(type(), { indice: 2 })], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [opPsy.pose(type(), { indice: 2 })], { auteurId: null, idNeuf: idsDeTest });
     endEncounterPsych(c);
     expect(c.psychState).toHaveLength(1);
   });
 
   it('la Peur héritée, fusionnée sur une entrée née d’un Test de même source, garde la mémoire « déjà affrontée »', () => {
     const c = porteur([{ type: devenue!.id, sourceId: 'src', indice: 1, calmeDR: 0, surmontee: false, fromTest: true }]);
-    applyOps(c, psychBranchOps({ kind: devenant!.id, sourceId: 'src', indice: 3 }, { success: true }), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(1) });
+    applyOps(c, psychBranchOps({ kind: devenant!.id, sourceId: 'src', indice: 3 }, { success: true }), { auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(1) });
     expect(c.psychState).toHaveLength(1);
     expect(c.psychState![0].fromTest).toBeUndefined();
     endEncounterPsych(c);
@@ -121,35 +121,35 @@ describe('upsert de la pose (LDB 21 l.9, l.25, l.54-56)', () => {
 
   it('la pose d’un Test garde sa provenance et son cumul', () => {
     const c = porteur();
-    applyOps(c, psychBranchOps({ kind: type(), sourceId: 'src', indice: 3 }, { success: false, calmeDR: 1, surmontee: false }), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, psychBranchOps({ kind: type(), sourceId: 'src', indice: 3 }, { success: false, calmeDR: 1, surmontee: false }), { auteurId: null, idNeuf: idsDeTest });
     expect(c.psychState![0]).toMatchObject({ fromTest: true, calmeDR: 1, surmontee: false });
   });
 
   it('la Peur qu’une action de la source cause est une entrée de plus, et le Test étendu de chacune ne met à jour que la sienne (LDB 09 l.287 ; LDB 21 l.25)', () => {
     const c = porteur([{ type: type(), sourceId: 'src', indice: 2, calmeDR: 0 }]);
-    applyOps(c, [opPsy.pose(type(), { indice: 1, sourceId: 'src', cause: { id: 'intimider' }, calmeDR: 0 })], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [opPsy.pose(type(), { indice: 1, sourceId: 'src', cause: { id: 'intimider' }, calmeDR: 0 })], { auteurId: null, idNeuf: idsDeTest });
     expect(c.psychState!.map((p) => [p.cause, p.indice])).toEqual([[undefined, 2], ['intimider', 1]]);
-    applyOps(c, psychBranchOps({ kind: type(), sourceId: 'src', cause: 'intimider', indice: 1 }, { success: true, calmeDR: 1, surmontee: true, round: 1 }), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, psychBranchOps({ kind: type(), sourceId: 'src', cause: 'intimider', indice: 1 }, { success: true, calmeDR: 1, surmontee: true, round: 1 }), { auteurId: null, idNeuf: idsDeTest });
     expect(c.psychState!.map((p) => [p.cause, !!p.surmontee])).toEqual([[undefined, false], ['intimider', true]]);
   });
 
   it('deux poses sans cause d’un même état et d’une même source ne font qu’une entrée, la seconde sans objet', () => {
     const c = porteur();
-    applyOps(c, [opPsy.pose(sansIndice!.id)], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [opPsy.pose(sansIndice!.id)], { auteurId: null, idNeuf: idsDeTest });
     expect(opSansObjet(c, opPsy.pose(sansIndice!.id), {})).toMatchObject({ op: 'beginPsych' });
-    applyOps(c, [opPsy.pose(sansIndice!.id)], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [opPsy.pose(sansIndice!.id)], { auteurId: null, idNeuf: idsDeTest });
     expect(c.psychState).toHaveLength(1);
   });
 
   it('une pose d’auteur d’un Trait ciblé le fait subir', () => {
     const c = porteur();
-    applyOps(c, [opPsy.pose(ciblee!.id, { cible: ciblePsy.groupe(groupe.id) })], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [opPsy.pose(ciblee!.id, { cible: ciblePsy.groupe(groupe.id) })], { auteurId: null, idNeuf: idsDeTest });
     expect(isAfflictionActive(c.psychState![0])).toBe(true);
   });
 
   it('une pose ciblée qui dit `active: false` reste un marqueur résisté', () => {
     const c = porteur();
-    applyOps(c, [opPsy.pose(ciblee!.id, { cible: ciblePsy.groupe(groupe.id), active: false })], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [opPsy.pose(ciblee!.id, { cible: ciblePsy.groupe(groupe.id), active: false })], { auteurId: null, idNeuf: idsDeTest });
     expect(isAfflictionActive(c.psychState![0])).toBe(false);
   });
 });

@@ -2,12 +2,19 @@
  *  générateurs livrés. MyEdO/game#7489 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
+import { engagementDeLaPersonne, herosDeLEngagement, refusDeLaFiche } from './creation/engagement';
 import { avecLePnj, etablissementTire, relancer, tirer } from './generateur';
 import { tableStepDef } from './cascade';
 import type { SceneEntity } from './monde/scene';
 import type { PlaceService } from './worldMap';
 import { etablissementDeTest } from '../engine/lieuDeTest.testkit';
 import { makeRNG } from '../engine/dice';
+import { walkFlow } from '../engine/flowCore';
+import { gagesHebdo } from '../engine/gages';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { toBrass } from '../engine/money';
+import { nomDe } from '../engine/nom';
+import { statutTenu } from '../engine/social';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sceneEntitySchema, refusDeLEntite } from '../data/schemas/defs-scenes/scene';
 import { placeServiceSchema } from '../data/schemas/defs-scenes/worldmap';
@@ -144,6 +151,26 @@ describe('le PNJ que rend un générateur', () => {
     }
     expect(ecarts).toEqual([]);
   });
+});
+
+it.each([['4e', catalogueDuBanc], ['5e', catalogueDuJeu5e]] as const)('sous le cœur %s, chaque personne qu’offre d’engager un générateur livré entre au groupe à gages, sous un nom', (_coeur, catalogue) => {
+  const cat = catalogue();
+  const ecarts: string[] = [];
+  for (const { id, sortie } of collectionDuCatalogue('generateurs', cat)) {
+    for (const offre of sortie.genre === 'etablissement' ? sortie.offres : []) {
+      walkFlow(offre.flow, (n) => {
+        if (n.kind !== 'effet' || n.effet.type !== 'engagerAGages') return;
+        if (n.effet.personne === 'expert') return;
+        const h = engagementDeLaPersonne(n.effet.personne, cat);
+        const refus = refusDeLaFiche(h.fiche, cat);
+        const recrue = refus ? undefined : herosDeLEngagement({ ...h, id: 'recrue', faces: {} }, idsDeTest, cat);
+        const { sexe: _, ...sansSexe } = h.fiche;
+        const anonyme = refus ? undefined : herosDeLEngagement({ fiche: sansSexe, id: 'recrue', faces: {} }, idsDeTest, cat);
+        if (!recrue || !anonyme || nomDe(recrue) === nomDe(anonyme) || toBrass(gagesHebdo(statutTenu(recrue, cat), cat)) <= 0) ecarts.push(`${id} › ${offre.id} : ${JSON.stringify(refus)}`);
+      });
+    }
+  }
+  expect(ecarts).toEqual([]);
 });
 
 describe('l’établissement que rend un générateur', () => {

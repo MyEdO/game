@@ -26,12 +26,13 @@ import {
   type CommandementReconnu,
 } from '../engine/magic';
 import { cadenceAuto } from '../engine/cadence';
-import { conjureFormOptions, type ConjureForm } from '../engine/conjuredWeapons';
+import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { spellOpsVisees } from '../engine/flowCore';
 import { campOf } from '../engine/relations';
+import { choixDuLancement } from '../engine/spellRange';
 import { estJete } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { pluriel, t } from '../i18n';
@@ -82,13 +83,13 @@ const detailDesCommandements = (commandements: readonly CommandementReconnu[], c
 
 /** Les options d'une fenêtre où `c` choisit, dont `engageantes` accomplissent `faits` : elles annoncent le commandement
  *  enfreint et son prix, et le défaut passe à `sinon`. La prendre vaut consentement (`consentir`). LDB 40 l.25-31 */
-export function choixAverti<O extends { key: string; detail?: string }>(s: Jeu, c: Combatant, choix: { options: O[]; defaultChoice: string }, engageantes: readonly string[], faits: readonly FaitAccompli[], sinon: string, cat: Catalogue): { options: O[]; defaultChoice: string } {
+export function choixAverti<O extends { key: string; detail?: string }>(s: Jeu, c: Combatant, choix: { options: O[]; defaultChoice?: string }, engageantes: readonly string[], faits: readonly FaitAccompli[], sinon: string | undefined, cat: Catalogue): { options: O[]; defaultChoice?: string } {
   const commandements = distincts(infractionsAConsentir(c, faits, s.gameTime, cat));
   if (!commandements.length) return choix;
   const averti = detailDesCommandements(commandements, cat);
   return {
     options: choix.options.map((o) => (engageantes.includes(o.key) ? { ...o, detail: [o.detail, averti].filter(Boolean).join(' ') } : o)),
-    defaultChoice: engageantes.includes(choix.defaultChoice) ? sinon : choix.defaultChoice,
+    defaultChoice: choix.defaultChoice !== undefined && engageantes.includes(choix.defaultChoice) ? sinon : choix.defaultChoice,
   };
 }
 
@@ -222,17 +223,23 @@ export function sortSEnPrendA(lanceur: Combatant, cible: Combatant, spell: Entre
 }
 
 /** Ce que `spell`, lancé par `lanceur` sur `cibles`, accomplirait : s'en prendre à celles qu'il attaque (`sortSEnPrendA`), et
- *  prendre l'arme qu'il se donne (`grantWeapon`), à la forme `forme` ; `aChoisir`, seulement si toutes celles qui lui sont
- *  offertes sont réprouvées. LDB 40 l.25-31 ; LDB 41 l.76 */
-export function faitsDuSort(lanceur: Combatant, cibles: readonly Combatant[], spell: EntreeDuDataset<'spells'>, cat: Catalogue, forme: ConjureForm | undefined | 'aChoisir'): FaitAccompli[] {
+ *  prendre l'arme qu'il se donne (`grantWeapon`), à la forme `forme` ; `aChoisir`, seulement si toutes les formes, et tous
+ *  les effets de son choix de lancement (`choixDuLancement`), qui lui sont offerts sont réprouvés. LDB 40 l.25-31 ; LDB 41 l.76 */
+export function faitsDuSort(lanceur: Combatant, cibles: readonly Combatant[], spell: EntreeDuDataset<'spells'>, cat: Catalogue, forme: string | undefined): FaitAccompli[] {
+  const auChoix = forme === 'aChoisir' ? choixDuLancement(spell.effects) : undefined;
+  if (auChoix) {
+    const parOption = auChoix.noeud.options.map((o) => faitsDuSort(lanceur, cibles, { ...spell, effects: auChoix.sous(o.flow) as typeof spell.effects }, cat, forme));
+    return parOption.every((faits) => faits.some((f) => reprouve(lanceur, f, cat))) ? parOption[0] : [];
+  }
   const ops = [...(cibles.some((c) => c.id === lanceur.id) ? spellOpsVisees(spell.effects, 'target') : []), ...spellOpsVisees(spell.effects, 'caster')];
   return [
     ...cibles.filter((c) => sortSEnPrendA(lanceur, c, spell, cat)).map(agressionDe),
     ...ops.flatMap((o) => {
       if (o.op !== 'grantWeapon') return [];
       if (!('chooseForm' in o && o.chooseForm)) return [portDe([{ trappingId: o.form?.id, subType: o.subType?.id }])];
-      if (forme !== 'aChoisir') return [portDeLaForme(garanti(forme, spell.id, 'forme de l’arme invoquée'))];
-      const ports = conjureFormOptions(lanceur, cat).map(portDeLaForme);
+      const formes = conjureFormOptions(lanceur, cat, o.formesDe);
+      if (forme !== 'aChoisir') return [portDeLaForme(garanti(formes.find((f) => f.weapon === forme), spell.id, 'forme de l’arme invoquée'))];
+      const ports = formes.map(portDeLaForme);
       return ports.every((port) => reprouve(lanceur, port, cat)) ? ports.slice(0, 1) : [];
     }),
   ];

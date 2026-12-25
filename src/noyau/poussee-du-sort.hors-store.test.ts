@@ -5,6 +5,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { bus, EVT } from './bus';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import type { BattleState } from './etat';
 import { parseAsciiRows } from './monde/asciiMap';
@@ -25,7 +26,7 @@ const sortQuiPousse = (id: string, push: Record<string, unknown>, missile = fals
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', meters: BFM, ...push }] } as Effet },
 });
 
-const REPOUSSE = sortQuiPousse('repousse-de-test', { perSL: { every: 2, metersFormula: BFM, de: 'option' }, impact: { degats: 'distance' } });
+const REPOUSSE = sortQuiPousse('repousse-de-test', { perSL: { every: 2, formule: BFM, de: 'option' }, impact: { degats: 'distance' } });
 const PROJETTE = sortQuiPousse('projette-de-test', { direction: 'auChoix' }, true);
 const BOUSCULE = sortQuiPousse('bouscule-de-test', { impact: { degats: 7, personnages: true } });
 
@@ -101,6 +102,32 @@ describe('Poussée d’un Sort (op push, crochet du walker de combat)', () => {
     expect(cible().pos).toMatchObject({ x: 7, y: 4 });
     // 3 cases à 2 m = 6 Dégâts, moins le Bonus d'Endurance 2.
     expect(avant - cible().wounds.current).toBe(4);
+  });
+
+  it.each<[string, Partial<Combatant>]>([['une structure', { bodyShape: 'structure' }], ['une charrette', { bodyShape: 'vehicule', creatureId: 'charrette' }]])('%s au bord d’une falaise ne bouge ni ne tombe (LDB 47 l.479)', (_nom, corps) => {
+    const { banc, lanceur, cible } = ouvrirLeCombat();
+    const { scene } = banc.getState(), [sol] = scene!.layers;
+    banc.setState({ scene: { ...scene!, layers: [{ ...sol, height: sol.tiles.map((_, i) => (i % scene!.dimensions.w <= 4 ? 4 : 0)) }] } });
+    Object.assign(cible(), corps);
+    const avant = cible().wounds.current, anims: string[] = [], cesser = bus.on(EVT.ANIM_MOVE, ({ id }) => anims.push(id));
+    lancer(banc, lanceur.id, REPOUSSE.id);
+    expect(banc.getState().pendingCascade).toBeNull();
+    cesser();
+    expect([cible().pos, cible().wounds.current, anims]).toMatchObject([{ x: 4, y: 4 }, avant, []]);
+  });
+
+  it.each<[string, Partial<Combatant>, boolean]>([
+    ['une structure', { bodyShape: 'structure' }, false], ['une charrette', { bodyShape: 'vehicule', creatureId: 'charrette' }, false], ['un corps ordinaire', {}, true],
+  ])('%s collé au mur ne bouge pas ; seul un corps que la poussée peut déplacer le heurte (VDM 07 l.465)', (_nom, corps, heurte) => {
+    const { banc, lanceur, cible } = ouvrirLeCombat();
+    const { scene } = banc.getState(), [sol] = scene!.layers;
+    banc.setState({ scene: { ...scene!, layers: [{ ...sol, tiles: sol.tiles.map((t, i) => (i === 4 * scene!.dimensions.w + 5 ? 'mur' : t)) }] } });
+    Object.assign(cible(), corps);
+    const avant = cible().wounds.current;
+    lancer(banc, lanceur.id, BOUSCULE.id);
+    expect(cible().pos).toMatchObject({ x: 4, y: 4 });
+    // 7 Dégâts, moins le Bonus d'Endurance 2.
+    expect(avant - cible().wounds.current).toBe(heurte ? 5 : 0);
   });
 
   it('projette un Projectile au cap que le lanceur règle avant le jet (VDM 06 l.427)', () => {

@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { estCoqueTerrestre, estNavire, hullShipSize, isVehicle, milieuDeLaCoque, milieuNavalDeclare, profilNavalDe, shipSizeOfLength } from './coque';
+import { catalogueDeTest, NAVIGATION_DE_TEST, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import {
+  estCoqueTerrestre,
+  estNavire,
+  hullShipSize,
+  isVehicle,
+  premiereVoie,
+  procedureDeLaVoie,
+  profilNavalDe,
+  shipSizeOfLength,
+  voieEnVigueur,
+} from './coque';
 
 const source = { book: 'livre-de-test', page: 1 };
 const livre = {
@@ -12,14 +22,14 @@ const coque = { creatureId: vehicule.id, bodyShape: 'vehicule' } as const;
 const voiture = { ...coque, creatureId: routier.id };
 const hull = { char: { endurance: 30, B: 10 }, bodyShape: 'vehicule' } as const;
 const profilA = {
-  crew: 2, manoeuvre: 0, lengthM: 8, fluvialLengthM: 3, fluvialMovement: 2, fluvialEnc: 20,
-  capacity: 10, oars: { m: 2, crew: 1 }, traits: [],
+  crew: 2, manoeuvre: 0, lengthM: 8, capacity: 10, traits: [],
 };
 const profilB = { ...profilA, crew: 4 };
+const propulsions = [{ propulsion: { id: 'avirons' as const }, m: 2, crew: 1 }];
 
 type Construction = NonNullable<LivreDeTest['ship-construction.json']>;
 const construction = (limite: number): Construction => {
-  const ligne = { crew: 1, costGold: 10, e: 30, b: 10, capacity: 10, source };
+  const ligne = { crew: 1, costGold: 10, e: 30, b: 10, capacity: 10, propulsions, source };
   return {
     id: 'ship-construction', type: 'ship-construction', label: 'Construction témoin',
     standard: [
@@ -32,18 +42,20 @@ const construction = (limite: number): Construction => {
 };
 
 const catA = catalogueDeTest({
+  ...NAVIGATION_DE_TEST,
   'books.json': [livre],
   'vehicles.json': [
-    { ...vehicule, hull: { ...hull, propulsion: 'fluvial' }, ship: profilA },
-    { ...routier, hull: { ...hull, propulsion: 'terrestre' } },
+    { ...vehicule, hull, voies: [{ voie: { id: 'fluvial' } }], ship: profilA, propulsions },
+    { ...routier, hull, voies: [{ voie: { id: 'terrestre' } }] },
   ],
   'ship-construction.json': construction(4),
 });
 const catB = catalogueDeTest({
+  ...NAVIGATION_DE_TEST,
   'books.json': [livre],
   'vehicles.json': [
-    { ...vehicule, hull: { ...hull, propulsion: 'maritime' }, ship: profilB },
-    { ...routier, hull: { ...hull, propulsion: 'fluvial' }, ship: profilB },
+    { ...vehicule, hull, voies: [{ voie: { id: 'maritime' } }], ship: profilB, propulsions },
+    { ...routier, hull, voies: [{ voie: { id: 'fluvial' } }], ship: profilB, propulsions },
   ],
   'ship-construction.json': construction(9),
 });
@@ -51,12 +63,12 @@ const vide = catalogueDeTest({});
 
 describe('lectures de coque sous catalogue', () => {
   it('relit les mêmes ids et la même longueur sous A, B puis A', () => {
-    for (const [cat, milieu, terrestre, profil, taille] of [
+    for (const [cat, voie, terrestre, profil, taille] of [
       [catA, 'fluvial', true, profilA, 'grande'],
       [catB, 'maritime', false, profilB, 'petite'],
       [catA, 'fluvial', true, profilA, 'grande'],
     ] as const) {
-      expect(milieuDeLaCoque(coque, undefined, cat)).toBe(milieu);
+      expect(voieEnVigueur(coque, undefined, cat)).toBe(voie);
       expect(estCoqueTerrestre(voiture.creatureId, cat)).toBe(terrestre);
       expect(profilNavalDe(coque, cat)).toEqual(profil);
       expect(estNavire(voiture, cat)).toBe(!terrestre);
@@ -65,13 +77,17 @@ describe('lectures de coque sous catalogue', () => {
     }
   });
 
-  it('donne priorité au fleuve, puis à la mer, puis au milieu déclaré par la coque', () => {
-    const maritime = { ...coque, milieuNaval: 'maritime' } as const;
-    const fluviale = { ...coque, milieuNaval: 'fluvial' } as const;
-    expect(milieuDeLaCoque(maritime, { sea: {}, river: {} }, catA)).toBe('fluvial');
-    expect(milieuDeLaCoque(fluviale, { sea: {} }, catA)).toBe('maritime');
-    expect(milieuDeLaCoque(maritime, null, catA)).toBe('maritime');
-    expect(milieuNavalDeclare(coque)).toBeUndefined();
+  it('donne priorité à la voie du trajet, puis à celle de la coque, puis à la première de son véhicule', () => {
+    const enMer = { ...coque, voie: 'maritime' };
+    expect(voieEnVigueur(enMer, { vehicle: { voie: 'canal' } }, catA)).toBe('canal');
+    expect(voieEnVigueur(enMer, { vehicle: {} }, catA)).toBe('maritime');
+    expect(voieEnVigueur(enMer, null, catA)).toBe('maritime');
+    expect(voieEnVigueur(coque, null, catA)).toBe('fluvial');
+    expect([premiereVoie(vehicule.id, catB), premiereVoie(undefined, catB)]).toEqual(['maritime', undefined]);
+  });
+
+  it('une voie joue sa procédure ; sans voie, celle de la route', () => {
+    expect([procedureDeLaVoie('fluvial', catA), procedureDeLaVoie('maritime', catA), procedureDeLaVoie(undefined, catA)]).toEqual(['fleuve', 'mer', 'route']);
   });
 
   it('exige la forme véhicule et une entrée avec un profil naval', () => {
@@ -86,7 +102,7 @@ describe('lectures de coque sous catalogue', () => {
   });
 
   it('lit les documents absents comme des collections vides', () => {
-    expect(milieuDeLaCoque(coque, undefined, vide)).toBe('maritime');
+    expect(voieEnVigueur(coque, undefined, vide)).toBeUndefined();
     expect(estCoqueTerrestre(voiture.creatureId, vide)).toBe(false);
     expect(profilNavalDe(coque, vide)).toBeUndefined();
     expect(estNavire(coque, vide)).toBe(false);

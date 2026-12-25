@@ -94,7 +94,7 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
     const panser = '[data-a="hospice"][data-k="traumatisme"]';
     if (bourse === 6) {
       const ferme = await h.$eval(panser, (x) => [x.disabled, x.dataset.bulle, x.textContent.trim()]);
-      constater(ferme[0] && ferme[1] === TROP_CHER && ferme[2].includes('20 CO'), `trop peu d’or : « Soigner » porte son prix, fermé sur le refus du noyau (${ferme.join(' | ')})`);
+      constater(ferme[0] && ferme[1] === TROP_CHER && /20\sCO/.test(ferme[2]), `trop peu d’or : « Soigner » porte son prix, fermé sur le refus du noyau (${ferme.join(' | ')})`);
       await h.screenshot({ path: `${CAPTURES}/hospice-sans-or.png` });
       await h.$eval(panser, (x) => { x.disabled = false; });
     }
@@ -248,7 +248,7 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
       const k = await p.$('.carton [data-a="action"][data-k="fouiller"]') ? 'fouiller' : await p.$('.carton [data-a="action"][data-k="intimider"]') ? 'intimider'
         : await p.$('.carton [data-a="action"][data-k="piller"]') ? 'piller' : 'reposer';
       if (k === 'piller') {
-        constater((await p.textContent('.carton [data-a="action"][data-k="piller"]')).includes('Raté : Corruption'), 'l’autel dit le risque de son échec : la Corruption');
+        constater((await p.textContent('.carton [data-a="action"][data-k="piller"]'))?.match(/Raté\s: Corruption/), 'l’autel dit le risque de son échec : la Corruption');
         await p.screenshot({ path: `${CAPTURES}/partie-autel.png` });
       }
       if (k === 'intimider') {

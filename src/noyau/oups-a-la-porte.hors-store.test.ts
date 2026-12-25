@@ -31,7 +31,7 @@ import { applyOups, applyAttackResult, applyBladeTrap, firedWeapon, resolveAttac
 import { MAIN_RENDUE } from './combatEffects';
 import { tablesDuJeu } from './tablesDuJeu';
 import { emptyScene } from './monde/scene';
-import { runCascadeImmediate, stepInteraction } from './cascade';
+import { applierDe, runCascadeImmediate, stepInteraction } from './cascade';
 import { jetsEnVue } from './jetsEnVue';
 import { cascadeDeTest, spyApplier, jouerLaMaladresse } from './cascade.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
@@ -129,7 +129,7 @@ function tirRateSur(jet: number, arme: Weapon): Combatant {
     critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST,
     attackerDetail: { roll: jet, success: false, sl: -3 },
   } as unknown as AttackResult;
-  applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { suite: { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
+  applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { suite: { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
   return hero;
 }
 const etapesDeMaladresse = (): CascadeStep[] => (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'jetDeMaladresse');
@@ -194,6 +194,15 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
       { sorte: 'donnee', cible: { category: 'oups', id }, detail: { nature: 'maladresse', nom: 'bretteur', jet: de, libelle: expect.any(String) }, deFixe: true },
       { sorte: 'fait', nom: 'bretteur', source: { entite: { kind: 'regle', id: 'maladresse-tableau-des-oups' } }, fait: { genre: 'effet', cible: hero.id, camp: 'groupe', op: { op: 'loseTurn', what }, valeur: 1 }, deFixe: true },
     ]);
+  });
+
+  it('l’étape de la Maladresse rend les faits que son application a écrits au journal', () => {
+    const hero = tirRateSur(33, pistolet());
+    banc.getState().jetImposerLeResultat('cascadeTirage', 30, etapeCourante()!.id);
+    const etape = etapeCourante()!;
+    const rendu = applierDe(etape.kind)!(banc.getState, banc.setState, etape, hero, { steps: [etape], index: 0 });
+    expect(rendu).toMatchObject({ applique: [{ fait: { genre: 'objet', cible: hero.id } }], dejaDites: true });
+    expect(faitsDe(rendu?.applique ?? [])).toEqual(faitsDe(banc.getState().battle!.log.map((l) => l.entree)).filter((f) => f.genre === 'objet'));
   });
 
   it.each([[1, 'jambeG'], [2, 'jambeD']] as const)('Oups ! 85 (LDB 14 l.29) : le côté de la cheville tordue se tire à son étape, %i → %s', (cote, lieu) => {
@@ -275,6 +284,29 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
   it('parade ratée sur 39 avec l’arme Dangereuse : Maladresse (LDB 62 l.315)', () => {
     const hero = defenseRateeSur(39, 'parade', fleau());
     expect(etapesDeMaladresse().map((st) => st.actorId)).toEqual([hero.id]);
+  });
+});
+
+describe('Incident de Tir au cœur 4e : l’explosif éclate dans la main (LDB 14 l.34)', () => {
+  const bombe = (over: Partial<Weapon> = {}): Weapon =>
+    ({ uid: 'bombe', label: 'Bombe', type: 'distance', subType: 'explosifs', damage: { plusBF: false, flat: 8 }, range: 20, reload: 0, loaded: true, qualities: [], ...over }) as unknown as Weapon;
+  const dispersions = () => (banc.getState().pendingCascade?.participants ?? []).filter((st) => st.kind === 'dispersionDe').length;
+
+  it('raté sur 44 : les Dégâts de l’arme au lanceur, arme détruite, aucune Dispersion, rien au sol', () => {
+    const arme = bombe();
+    const tireur = tirRateSur(44, arme);
+    expect(tireur.wounds.max - tireur.wounds.current, '8 (arme) + DR 4 − BE 4').toBe(8);
+    expect(brisee(arme)).toBe(true);
+    expect([dispersions(), banc.getState().objetsAuSol]).toEqual([0, {}]);
+  });
+
+  it.each([
+    ['explosif, Maladresse impaire', 77, bombe()],
+    ['explosif, raté sans Maladresse', 78, bombe()],
+    ['arme de lancer, Maladresse paire', 44, bombe({ uid: 'hachette', label: 'Hachette', subType: 'lancer' })],
+  ])('%s : la Dispersion s’ouvre', (_cas, jet, arme) => {
+    tirRateSur(jet, arme);
+    expect(dispersions()).toBe(1);
   });
 });
 
@@ -504,7 +536,7 @@ describe('Maladresse ignorée pendant la prochaine aventure (CRB 047 l.21)', () 
   it('la première Maladresse est ignorée et l’effet consommé ; la suivante va au Tableau des Oups !', () => {
     const arme = ({ uid: 'pistolet', label: 'Pistolet', type: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [] }) as unknown as Weapon;
     const hero = mk('heros', 'calme', { pos: { x: 0, y: 0 }, weapons: [arme] });
-    applyOps(hero, [{ op: 'maladresseIgnoree', pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Semaine calme' });
+    applyOps(hero, [{ op: 'maladresseIgnoree', pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, label: 'Semaine calme' });
     const cible = mk('ennemi', 'cible', { pos: { x: 3, y: 0 } });
     setBattle([hero, cible], [hero]);
     const rate = (): void => {
@@ -513,7 +545,7 @@ describe('Maladresse ignorée pendant la prochaine aventure (CRB 047 l.21)', () 
         critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST,
         attackerDetail: { roll: 33, success: false, sl: -3 },
       } as unknown as AttackResult;
-      applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { suite: { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
+      applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { suite: { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
     };
     rate();
     expect(etapesDeMaladresse(), 'la Maladresse ignorée n’ouvre aucune étape').toEqual([]);
@@ -678,7 +710,7 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
   });
 
   it('la SUITE portée par la fenêtre (Action gratuite) est rendue par la reprise, une seule fois', () => {
-    monteDefense(bacle(true), { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } });
+    monteDefense(bacle(true), { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } });
     banc.getState().jetValider('defense');
     maladresseDeLaBrute();
     expect(banc.getState().battle!.acted, 'l’Action du coup est consommée ; la suite n’a PAS joué').toBe(true);
@@ -695,7 +727,7 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
   it('SANS siège MJ (partie solo) : la Maladresse et le dé de casse de la brute partent d’office, puis la Maladresse du héros, puis la suite, une fois', () => {
     banc.setState({ net });
     expect(banc.getState().net.gmSeat, 'aucun siège MJ ne tient la brute').toBeUndefined();
-    monteDefense(bacle(true), { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } });
+    monteDefense(bacle(true), { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } });
     banc.getState().jetValider('defense');
     expect(etapeCourante(), 'les dés de la brute sont tirés d’office : le curseur est au héros').toMatchObject({ kind: 'jetDeMaladresse', actorId: 'heros' });
     expect(etapes().filter((s) => s.startsWith('casseDArme:')), 'le dé de casse est né à la porte, une fois').toHaveLength(1);
@@ -730,7 +762,7 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
       critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
       defenderDetail: { roll: 33, success: false, sl: -3 },
     } as unknown as AttackResult;
-    const suspendu = applyAttackResult(banc.getState, banc.setState, hero, brute, hero.weapons[0], res, { suite: { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' } } });
+    const suspendu = applyAttackResult(banc.getState, banc.setState, hero, brute, hero.weapons[0], res, { suite: { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' } } });
     expect(suspendu, 'le site rend « suspendu » parce que la Maladresse est partie à la porte').toBe(MAIN_RENDUE);
     jouerLaMaladresse(banc.getState);
     expect(etapeCourante()!.kind).toBe('casseDArme');
@@ -758,7 +790,7 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
     const sauvegardes = (label: string): number =>
       (banc.getState().battle?.log ?? []).filter((l) => l.entree.sorte === 'de' && l.entree.nom === label && !!l.entree.libelle?.startsWith('Sauvegarde Solide')).length;
 
-    const suspendu = applyAttackResult(banc.getState, banc.setState, frappeur, rival, armeAttaquant, res, { suite: { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
+    const suspendu = applyAttackResult(banc.getState, banc.setState, frappeur, rival, armeAttaquant, res, { suite: { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
     expect(suspendu, 'la Maladresse de l’attaquant est partie à la porte : le coup est suspendu').toBe(MAIN_RENDUE);
     jouerLaMaladresse(banc.getState);
     // Ce que la suspension a figé : rien de la queue n'a joué devant le dé.

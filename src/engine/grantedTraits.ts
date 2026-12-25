@@ -19,7 +19,7 @@ import { parsePsychTraits } from './psych/registry';
 import { identiteDeCiblage, type CiblePsy } from './psych/ciblage';
 import type { TraitInstance } from './statEntry';
 import type { FabriqueDId } from './fabriqueDId';
-import { armureDuTrait } from './armourBypass';
+import { estUnTraitDArmure } from './armourBypass';
 import { armesDUnTrait, synchroniserArmesDuProfil } from './creatureEquip';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -52,7 +52,7 @@ export function dernierIndex<T>(list: readonly T[], pred: (x: T) => boolean): nu
 }
 
 /** Traits psy que l'instance `t` contribue, chacun à la PROVENANCE de l'instance. */
-const contributionPsy = (t: TraitInstance, cat: Catalogue): PsychTrait[] =>
+export const contributionPsy = (t: TraitInstance, cat: Catalogue): PsychTrait[] =>
   (parsePsychTraits([t], cat).psychTraits ?? []).map((p) => (t.src ? { ...p, src: t.src } : p));
 
 /** Joue `geste` sur `c` dont chaque Trait porte son Indice propre, puis rejoue dans leur ordre de pose les effets
@@ -93,7 +93,8 @@ export function surLesIndicesPropres<T>(c: Combatant, cat: Catalogue, geste: () 
     const ecarts = new Map((c.traits ?? []).flatMap(({ id, value: v }, i): [number, number][] => {
       if (id !== m.trait || v === undefined) return [];
       const vise = v + m.amount;
-      return [[i, (m.amount > 0 && m.max !== undefined ? Math.max(v, Math.min(vise, m.max)) : Math.max(0, vise)) - v]];
+      const borne = m.amount > 0 ? Math.max(v, Math.min(vise, m.max ?? vise)) : Math.min(v, Math.max(vise, m.min ?? 0));
+      return [[i, borne - v]];
     }));
     ecrire(ecarts);
     m.ecarts = Array.from(ecarts, ([i, ecart]) => ({ instance: structuredClone(c.traits![i]), ecart }));
@@ -108,7 +109,7 @@ export function grantTrait(
 ): TraitInstance {
   const t = structuredClone(accorde); // #2097, #379
   const arme = armesDUnTrait(t, c.size, undefined, cat).length > 0;
-  if (idNeuf && (arme || armureDuTrait([t], cat))) t.uid = idNeuf('trait');
+  if (idNeuf && (arme || estUnTraitDArmure(t, cat))) t.uid = idNeuf('trait');
   surLesIndicesPropres(c, cat, () => {
     c.traits = [...(c.traits ?? []), t];
     if (arme) synchroniserArmesDuProfil(c, undefined, cat);
@@ -128,6 +129,18 @@ export function grantPsychTrait(c: Combatant, type: string, cible?: CiblePsy, sr
   const pose: PsychTrait = { type, ...(cible ? { cible } : {}), ...(src ? { src: structuredClone(src) } : {}) }; // #2097
   c.psychTraits = [...(c.psychTraits ?? []), pose];
   return structuredClone(pose);
+}
+
+/** Accorde à `c` le Trait `acquis.type` envers `cible` à la place de ceux qu'il `remplace` (`traitOuRemplacant`) : ils quittent sa
+ *  fiche comme les suspensions de ses effets, et leur affliction se désactive. Mute `c`. ADE II 09 l.15 ; HEPG 49 l.45 */
+export function remplacerParLeTraitPsy(c: Combatant, acquis: { type: string; remplace: readonly PsychTrait[] }, cible?: CiblePsy, src?: EffectSource): PsychTrait {
+  if (acquis.remplace.length) {
+    const garder = (l: readonly PsychTrait[]) => l.filter((p) => !acquis.remplace.includes(p));
+    c.psychTraits = garder(c.psychTraits ?? []);
+    for (const e of c.activeEffects ?? []) if (e.suppressedPsych) e.suppressedPsych = garder(e.suppressedPsych);
+    for (const p of acquis.remplace) desactiverLAfflictionSansTrait(c, p);
+  }
+  return grantPsychTrait(c, acquis.type, cible, src);
 }
 
 /** `x` est-il l'instance accordée `pt` (même identité de ciblage, même provenance) ? */

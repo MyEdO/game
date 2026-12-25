@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combatFlow';
 import { draineCascade } from './cascade.testkit';
+import { findCritEntrySuffered } from '../engine/critical';
 import { createHero } from '../engine/character';
 import { rederivePassiveAttack } from '../engine/combat';
 import { testScene } from '../scenes/test-fixture';
@@ -37,7 +38,7 @@ function touche({ sl, critical, martyr = true, arme = epee, endurance, endurance
   const H = b.combatants.find((c) => c.kind === 'heros')!;
   const [cible, pretre] = b.combatants.filter((c) => c.kind === 'ennemi');
   for (const c of [cible, pretre]) { c.items = (c.items ?? []).filter((i) => i.kind !== 'armor'); c.armour = { ...SANS_PA }; c.wounds = blessuresDeBase(20, 20, c); }
-  cible.important = true; // LDB 18 l.44 : hors Mort subite
+  cible.important = pretre.important = true; // LDB 18 l.44 : hors Mort subite
   cible.armour = { tete: pa, corps: pa, brasG: pa, brasD: pa, jambeG: pa, jambeD: pa };
   if (endurance != null) cible.characteristics = { ...cible.characteristics, endurance };
   if (endurancePretre != null) pretre.characteristics = { ...pretre.characteristics, endurance: endurancePretre };
@@ -58,6 +59,16 @@ describe('Martyr : les Dégâts au prêtre, le Critique à la cible', () => {
     expect(cible.wounds.current).toBe(20);
     expect(cible.criticalWounds ?? 0).toBe(0);
     expect(pretre.wounds.current).toBeLessThan(20);
+  });
+
+  it('la perte du prêtre : une Blessure critique à la Localisation de la touche au-delà de 0, aucune à 0 pile (LDB 18 l.17, l.53)', () => {
+    const perdues = 20 - touche({ sl: 2, critical: false }).pretre.wounds.current;
+    const [pile, excedent] = [perdues, perdues - 1].map((pbPretre) => touche({ sl: 2, critical: false, pbPretre }));
+    expect(pile!.pretre.criticalWounds ?? 0).toBe(0);
+    expect(excedent!.pretre.criticalWounds).toBe(1);
+    expect(excedent!.res.location).toBe('corps');
+    expect(excedent!.pretre.critEntriesSuffered!.map((id) => findCritEntrySuffered(id)?.table)).toEqual(['corps']);
+    expect(excedent!.cible.criticalWounds ?? 0).toBe(0);
   });
 
   it('avec Critique : le Critique frappe la cible, qui ne perd aucune Blessure des Dégâts de la touche', () => {

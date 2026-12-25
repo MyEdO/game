@@ -398,6 +398,6 @@ describe('un brouillon abîmé au document', () => {
   ])('%s : le PNJ gardé sans lui, sa fiche intacte, et c’est dit', (_, brouillon, raison, carrieres = entite.heros!.carrieres) => {
     const tenue = { ...entite, heros: { ...entite.heros!, carrieres } };
     const document = JSON.stringify({ ...JSON.parse(ecrireLeDocument([], [])), pnj: [{ entite: tenue, notes: 'Notes', brouillon }] });
-    expect(lireLeDocument(document)).toEqual({ pnj: [{ entite: tenue, notes: 'Notes' }], rencontres: [], refus: [`Abîmé : sa création pas à pas ne se reprend pas (${raison}).`] });
+    expect(lireLeDocument(document)).toEqual({ pnj: [{ entite: tenue, notes: 'Notes' }], rencontres: [], refus: [`Abîmé : sa création pas à pas ne se reprend pas (${raison}).`], ecartes: { pnj: [], rencontres: [] } });
   });
 });

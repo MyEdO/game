@@ -70,7 +70,7 @@ const DETTE: Ambition = {
 function ouvrir(coeur5e = false): Banc {
   resetSceneRegistry();
   const catalogue = coeur5e ? catalogueDuJeu5e() : catalogueDuBanc();
-  const banc = ouvrirLeBanc({ etat: { tientUneReserve: true }, catalogue });
+  const banc = ouvrirLeBanc({ catalogue });
   const g = banc.getState;
   const scene = emptyScene('scene-bourg', 6, 6);
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
@@ -213,6 +213,18 @@ describe('une Ambition de groupe va au porteur du Flow (MyEdO/game#7020)', () =>
       entreeDePiste({ genre: 'objectif', issue: 'pose', objectif: { id: 'carte', nom: 'Tenir la carte.' }, porteur: { id: b, nom: 'Bande' } }),
       entreeDePiste({ genre: 'objectif', issue: 'pose', objectif: { id: 'monuments', nom: 'Abattre les monuments.' } }),
     ]);
+  });
+
+  it('la pose et le solde d’un objectif d’une compagnie de l’IA sont marqués au journal, ceux de la partie non (MyEdO/game#7574)', () => {
+    const banc = ouvrir();
+    const b = bande(banc);
+    banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === b ? { ...c, pilotage: { profil: 'explorateurs' as never, dernierTour: 0 } } : c)) }));
+    poserAuFlowDe(banc, 'huatl', 'm1');
+    poserAuFlowDe(banc, 'huatl', 'a1');
+    banc.setState((s) => ({ flags: { ...s.flags, carte: true }, compagnies: s.compagnies.map((c) => (c.id === b ? { ...c, flags: { ...c.flags, carte: true } } : c)) }));
+    relire(banc);
+    const marques = banc.getState().journal.flatMap((e) => (e.sorte === 'piste' && e.piste.genre === 'objectif' ? [[e.piste.issue, e.piste.porteur?.id ?? 'partie', !!e.ailleurs]] : []));
+    expect(marques.sort()).toEqual([['accompli', b, true], ['accompli', 'partie', false], ['pose', b, true], ['pose', 'partie', false]].sort());
   });
 });
 
@@ -591,6 +603,7 @@ describe('l’Ambition d’un emplacement se fixe au carnet (LDB 05 l.732, l.812
     expect(refus()).toBeNull();
   });
 
+  const meteoRadieuse = [{ type: 'ops' as const, on: 'heros' as const, heroId: 'a1', ops: [{ op: 'accorderUneAmbition' as const, sortes: ['ambition-courte' as const, 'ambition-longue' as const, 'rancune' as const] }] }];
   it('Météo radieuse : le héros ajoute une Ambition à celle qu’il tient, une fois ; ensuite, une autre prend la place d’une seule des deux (LDB 22 l.60)', () => {
     const banc = ouvrir();
     au4e(banc);
@@ -599,13 +612,13 @@ describe('l’Ambition d’un emplacement se fixe au carnet (LDB 05 l.732, l.812
     banc.setState({ campaignNarratif: { ...narratif, ambitions: [...narratif.ambitions, courte('livre'), courte('cheval')] } });
     const deA1 = () => [pile(banc).map(([, id]) => id), choix(banc).filter(([qui, place]) => qui === 'a1' && place === 'ambition-courte').map((c) => c.slice(2))];
     banc.getState().fixerLAmbition('dette', 'a1');
-    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'a1', ops: [{ op: 'ambitionDePlus' }] }]);
+    applyEffects(banc.getState, banc.setState, meteoRadieuse);
     expect(deA1()).toEqual([['dette-payee'], [['dette', ['livre', 'cheval']], [null, ['livre', 'cheval']]]]);
     banc.getState().fixerLAmbition('livre', 'a1');
     expect(deA1()).toEqual([['dette-payee', 'livre-faite'], [['dette', ['cheval']], ['livre', ['cheval']]]]);
     const { choisir: changerLivre } = carnetEnVue(banc.getState()).choix.find((c) => c.tenue === 'livre')!.offertes[0];
-    expect(changerLivre).toEqual({ verbe: 'fixerLAmbition', args: ['cheval', 'a1', 'livre'] });
-    banc.getState().fixerLAmbition('cheval', 'a1', 'livre');
+    expect(changerLivre).toEqual({ verbe: 'fixerLAmbition', args: ['cheval', 'a1', 'ambition-courte', 'livre'] });
+    banc.getState().fixerLAmbition('cheval', 'a1', 'ambition-courte', 'livre');
     expect(deA1()).toEqual([['dette-payee', 'cheval-faite'], [['dette', ['livre']], ['cheval', ['livre']]]]);
   });
 
@@ -613,19 +626,19 @@ describe('l’Ambition d’un emplacement se fixe au carnet (LDB 05 l.732, l.812
     const banc = ouvrir();
     au4e(banc);
     banc.getState().fixerLAmbition('dette', 'a1');
-    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'a1', ops: [{ op: 'ambitionDePlus' }] }]);
+    applyEffects(banc.getState, banc.setState, meteoRadieuse);
     drapeau(banc, 'dette');
-    expect(emplacementsDAmbition(banc.getState()).filter((e) => e.heros?.id === 'a1' && e.place.id === 'ambition-courte').map((e) => [e.entamee, e.enPlus])).toEqual([[true, false]]);
+    expect(emplacementsDAmbition(banc.getState()).filter((e) => e.heros?.id === 'a1' && e.place.id === 'ambition-courte').map((e) => [e.refus?.motif, !!e.recue])).toEqual([['ambitionEntamee', false]]);
     finDeSeance(banc);
-    expect(banc.getState().party[0].ambitionsDePlus).toBe(1);
+    expect(banc.getState().placesDAmbition).toHaveLength(1);
   });
 
   it('Météo radieuse sans Ambition tenue : la première prend sa place, celle de plus attend', () => {
     const banc = ouvrir();
     au4e(banc);
-    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'a1', ops: [{ op: 'ambitionDePlus' }] }]);
+    applyEffects(banc.getState, banc.setState, meteoRadieuse);
     banc.getState().fixerLAmbition('dette', 'a1');
-    expect(banc.getState().party[0].ambitionsDePlus).toBe(1);
+    expect(banc.getState().placesDAmbition).toHaveLength(1);
   });
 
   it('une Ambition qu’un indice révèle n’est offerte qu’une fois l’indice révélé (MyEdO/game#7312)', () => {

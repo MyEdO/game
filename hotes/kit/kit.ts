@@ -57,9 +57,9 @@ export const cadre = (contenu: string, { ruban: titre = '', fond = '', classe = 
  *  survol, que la planche montre) ; `taille` `geste` : la rangée des gestes de la fenêtre du bas, sur trois lignes au
  *  plus ; `gauche` : son contenu à gauche ; `aLaLigne` : son libellé trop long passe à la ligne, la plaque à sa hauteur ; `icone`, son pictogramme (`picto`) ; `numero`, sa touche, en tête ; `prix`,
  *  un nombre à droite du libellé, seul au centre sans libellé ; `titre`, sa bulle ; `bulle` : la bulle de son survol,
- *  montrée ouverte (HTML de l'hôte). */
-export const plaque = (libelle: string, attrs: string, { armee = false, fermee = false, survol = false, gauche = false, aLaLigne = false, icone = undefined as DessinDIcone | undefined, numero = '', prix = '', taille = 'moyenne' as 'petite' | 'moyenne' | 'appel' | 'geste', titre = '', bulle = '' } = {}): string =>
-  `<button type="button" class="plaque ${fermee ? 'fer fermee' : 'laiton'} ${taille}${armee ? ' armee' : ''}${survol ? ' survol' : ''}${gauche ? ' gauche' : ''}${aLaLigne ? ' a-la-ligne' : ''}" ${attrs}${fermee ? ' disabled' : ''}${titre ? ` data-bulle="${titre}"` : ''} data-primitive="plaque"><div>${numero ? `<b class="numero">${numero}</b>` : ''}${icone ? picto(icone, 19, '', 1.7) : ''}${libelle ? `<span>${libelle}</span>` : ''}${prix ? `<span class="prix chiffres${libelle ? '' : ' seul'}">${prix}</span>` : ''}${bulle}</div></button>`;
+ *  montrée ouverte (HTML de l'hôte) ; `vide` : fermée à l'œil, elle se presse quand même. */
+export const plaque = (libelle: string, attrs: string, { armee = false, fermee = false, survol = false, gauche = false, aLaLigne = false, icone = undefined as DessinDIcone | undefined, numero = '', prix = '', taille = 'moyenne' as 'petite' | 'moyenne' | 'appel' | 'geste', titre = '', bulle = '', vide = false } = {}): string =>
+  `<button type="button" class="plaque ${fermee || vide ? 'fer fermee' : 'laiton'} ${taille}${armee ? ' armee' : ''}${survol ? ' survol' : ''}${gauche ? ' gauche' : ''}${aLaLigne ? ' a-la-ligne' : ''}" ${attrs}${fermee ? ' disabled' : ''}${titre ? ` data-bulle="${titre}"` : ''} data-primitive="plaque"><div>${numero ? `<b class="numero">${numero}</b>` : ''}${icone ? picto(icone, 19, '', 1.7) : ''}${libelle ? `<span>${libelle}</span>` : ''}${prix ? `<span class="prix chiffres${libelle ? '' : ' seul'}">${prix}</span>` : ''}${bulle}</div></button>`;
 
 /** Le médaillon du kit : un rond à pictogramme (`picto`), à sa `taille` ; `ferme` : ce qu'il désigne est fermé ;
  *  `inerte` : un titre, qui ne se presse pas ; `vise` : ce qu'il désigne est visé. */
@@ -94,6 +94,12 @@ const rondDuGeste = (dessin: DessinDIcone, taille: TailleDeRond, etat: EtatDuRon
 export const rond = (contenu: DessinDIcone | number, libelle: string, attrs: string, taille: TailleDeRond = 'grand', etat: EtatDuRond = {}): string => etat.marque
   ? `<span class="${habitDuRond(taille, etat)}" role="img" aria-label="${libelle}" data-primitive="rond">${coeurDuRond(contenu, taille)}</span>`
   : `<button type="button" class="${habitDuRond(taille, etat)}" ${attrs} aria-label="${libelle}" data-bulle="${etat.bulle ?? libelle}"${etat.ferme ? ' disabled' : ''} data-primitive="rond">${coeurDuRond(contenu, taille)}</button>`;
+
+/** Un geste de la page porté par un rond : son libellé, ses attributs, son dessin, s'il ne se presse pas, et s'il
+ *  ouvre la page montrée. */
+export interface GesteEnRond { libelle: string; attrs: string; icone: DessinDIcone; fermee?: boolean; ouvert?: boolean }
+/** Le rond du geste `g`, au `taille` donné. */
+export const gesteEnRond = (g: GesteEnRond, taille: TailleDeRond = 'grand'): string => rond(g.icone, esc(g.libelle), g.attrs, taille, { ferme: g.fermee, arme: g.ouvert });
 
 /** L'outil : un rond et son libellé dessous ; `ouvert` : son écran est posé ; `taille` du rond, `grand` hors du jeu. */
 export const outil = (dessin: DessinDIcone, libelle: string, attrs: string, { ouvert = false, ferme = false, taille = 'petit' as TailleDeRond } = {}): string =>

@@ -1,12 +1,9 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { poserLEtat, testStatePenalty, combatTestPenalty, endOfRound, hasCondition, bleedDeathRoll, recoveredStacks } from './conditions';
+import { poserLEtat, testStatePenalty, combatTestPenalty, endOfRound, deDAgonie, hasCondition, lireLeDeDAgonie, recoveredStacks } from './conditions';
 import { applyOps } from './ops';
-import { makeRNG } from './dice';
-import type { RNG } from './dice';
 import type { Combatant } from './types';
-import { deFixe, desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil, profilDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -35,7 +32,7 @@ describe('Finitions d\'États (LDB 16)', () => {
 
   it('testMod (Malédiction de malchance −10) : stacke par-dessus l\'État, hors non-cumul/ignoreState', () => {
     const c = C({ conditions: [] });
-    applyOps(c, [{ op: 'testMod', amount: -10 }], { auteurId: null, catalogue: cat, idNeuf: idsDeTest, rng: desDuTest, label: 'Malédiction de malchance', defaultDurationRounds: 9999 });
+    applyOps(c, [{ op: 'testMod', amount: -10 }], { auteurId: null, catalogue: cat, idNeuf: idsDeTest, label: 'Malédiction de malchance', defaultDurationRounds: 9999 });
     expect(testStatePenalty(c, undefined, {}, cat)).toBe(-10); // tests hors combat
     expect(combatTestPenalty(c, {}, cat)).toBe(-10); // tests de combat
     ajouter(c, 'sonne'); // État −10 → STACKE avec le −10 du Sort (sources distinctes)
@@ -47,7 +44,7 @@ describe('Finitions d\'États (LDB 16)', () => {
 
   it('Empoisonné : endOfRound NE touche plus le poison — dégâts ET Test de Résistance migrés en DONNÉES (l.66-72)', () => {
     const c = C({ conditions: [{ id: 'empoisonne', value: 1 }], wounds: blessuresDeBase(20) });
-    endOfRound(c, makeRNG(1), idsDeTest, undefined, cat); // ni dégâts, ni Test de poison : tout est `effects: onRoundEnd` (etats.json), résolu par le dispatcher
+    endOfRound(c, idsDeTest, undefined, cat); // ni dégâts, ni Test de poison : tout est `effects: onRoundEnd` (etats.json), résolu par le dispatcher
     expect(hasCondition(c, 'empoisonne', cat)).toBe(true); // endOfRound ne retire aucun pion de poison
     expect(c.wounds.current).toBe(20);                // ni dégât périodique (cf. noyau/combat/round-upkeep-cascade.hors-store.test pour la voie data-driven)
   });
@@ -63,9 +60,7 @@ describe('Finitions d\'États (LDB 16)', () => {
 
   it('Hémorragique : coagulation (double) du dernier État → 1 Exténué (l.109)', () => {
     const c = C({ wounds: blessuresDeBase(20, 0), conditions: [{ id: 'hemorragique', value: 1 }, { id: 'inconscient', value: 1 }] }); // porteur éligible : LDB 16 l.105
-    const dbl: RNG = deFixe(11); // jet 11 = double → coagule
-    const out = bleedDeathRoll(c, dbl, cat);
-    expect(out.died).toBe(false);
+    expect(lireLeDeDAgonie(c, 11, deDAgonie(c, cat)!.seuil, cat).mort, '11, double, coagule').toBe(false);
     expect(hasCondition(c, 'hemorragique', cat)).toBe(false);
     expect(hasCondition(c, 'extenue', cat)).toBe(true);
   });

@@ -11,7 +11,7 @@ import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios/index';
 import { depuisBase64 } from '../lib/base64';
 import { t } from '../i18n';
-import { combattantEnVue, connaissanceDuGroupe, cleDeLaVision, entiteConnue, nomEnVue, visionDuMonde } from './visionDuGroupe';
+import { combattantEnVue, connaissanceDuGroupe, cleDeLaVision, entiteConnue, nomEnVue, pnjDeSceneEnVue, visionDuMonde } from './visionDuGroupe';
 import { effetsDeLAppel, type Effet } from './effetsDeLAppel';
 import { lumiereDeLaScene } from './lumiereDeLaScene';
 import { computeStateVisible } from './visionState';
@@ -26,6 +26,7 @@ import { buildRoofs, shelterField } from './monde/volume/toits';
 import type { Evenement } from './partie';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Jeu } from './etat';
+import { AUCUN_VOYAGE } from './meteoDuLieu.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -89,16 +90,16 @@ describe('siege-enceinte — la vue du groupe depuis la cour', () => {
 });
 
 describe('siege-enceinte — le rempart vu de la cour (#6527)', () => {
-  it('le rempart dont le pied est vu de la cour est vu sur toute sa longueur, sa face et son chemin de ronde', () => {
+  it('le rempart dont le pied est vu de la cour est vu au-dessus de tout ce pied, sa face et son chemin de ronde', () => {
     const { w } = etat().scene!.dimensions;
     const connue = connaissanceDuGroupe(etat());
     const piedVu = [...Array(w).keys()].filter((x) => connue(`${x},39,0`) === 'visible');
-    expect(piedVu, 'témoin : la cour est vue sur toute sa largeur').toHaveLength(w);
+    expect(piedVu, 'témoin : le pied du rempart est vu, hors du recoin que cache la volée pleine de (3,39)').toEqual([...Array(w).keys()].slice(3));
     expect(piedVu.filter((x) => ['38,0', '38,1', '37,1'].some((yz) => connue(`${x},${yz}`) !== 'visible'))).toEqual([]);
   });
 
   it('sous la voûte de la porte, la face du mur se voit jusqu’à la voûte, pas le chemin de ronde au-dessus', () => {
-    const vus = computeVisible(etat().scene!, [{ pos: { x: 14, y: 38 }, z: 0, radiusTiles: 1, darkTiles: 0 }], { at: () => 1, ambient: 1 }, [], undefined, banc.getState().catalogue);
+    const vus = computeVisible(etat().scene!, [{ pos: { x: 14, y: 38 }, z: 0, radiusTiles: 1, darkTiles: 0 }], { at: () => 1, ambient: 1 }, undefined, undefined, banc.getState().catalogue);
     expect([vus.has('13,38,0'), vus.has('13,38,1')]).toEqual([true, false]);
   });
 
@@ -188,6 +189,14 @@ describe('entiteConnue — embusqué, personnage, décor', () => {
       entiteConnue(etat(), ent('prop', NON_VUE)),
       entiteConnue(etat(), ent('prop', LOIN)),
     ]).toEqual([true, false, false, true, false]);
+  });
+
+  it('hors rencontre, un personnage de la scène a son nom et sa fiche sur une case vue, ni l’un ni l’autre sur une case inconnue', () => {
+    const habitue = (id: string, c: Case) => ({ id, kind: 'personnage', label: 'Habitué', pos: { x: c.x, y: c.y }, creature: { id: 'humain' } }) as unknown as SceneEntity;
+    const scene = etat().scene!;
+    banc.setState({ battle: null, scene: { ...scene, entities: [...scene.entities, habitue('vu', VUE_LIBRE), habitue('cache', LOIN)] } });
+    expect([nomEnVue(etat(), 'vu'), pnjDeSceneEnVue(etat(), 'vu')?.id]).toEqual(['Habitué', 'vu']);
+    expect([nomEnVue(etat(), 'cache'), pnjDeSceneEnVue(etat(), 'cache')]).toEqual([null, undefined]);
   });
 });
 
@@ -327,7 +336,7 @@ describe('visionDuMonde — le plan `toit` porte l’état du pied de chaque nap
       ...livreDe(cat),
       'terrains.json': cat['terrains.json'].map((t) => ({ ...t, absence: t.id === 'plancher' ? true : undefined })),
     });
-    const vue = { scene: sc, battle: null, party: [], meneurChoisi: null, partyPos: { x: 1, y: 1 }, gameTime: 12 * 60, lightLevel: null, explored: {} };
+    const vue = { scene: sc, battle: null, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 1, y: 1 }, gameTime: 12 * 60, lightLevel: null, explored: {} };
     const auToit = (catalogue: typeof cat, plan: number) =>
       depuisBase64(visionDuMonde({ ...vue, catalogue }).masque)[(plan * H + CORPS.y) * W + CORPS.x];
     expect(auToit(cat, TOIT_Z1)).toBe(255);

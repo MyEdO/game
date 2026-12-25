@@ -12,6 +12,7 @@ import type { StakeRef } from '../data';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { MassBattleSpec } from '../engine/massBattle';
+import type { LignesDesArmees, SuiteDeBataille } from './massBattleFlow';
 import type { PossessionInput } from '../engine/possession';
 import type { CandidatDuTest, PendingDesignationHeros, PendingExtendedTest } from './pendings';
 import type { CibleMesuree } from '../engine/tests';
@@ -26,6 +27,8 @@ import type { BattleClickOpts, OptionsDuClic } from './targetingModes';
 import type { Jeu, NetState, PaquetALancer, PendingInteract } from './etat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { BrouillonTire } from './creation/creationEnCours';
+import type { JetDeSource } from './rollSeam';
+import type { IdDeCompagnie } from './designations';
 import type { CreatorDraft, StepId } from './creation/brouillon';
 import type { GesteDuBrouillon } from './creation/vueDeLaCreation';
 
@@ -49,6 +52,12 @@ export interface MachinerieDuNoyau {
   /** Le brouillon `depart` après le seul tirage `tirage`, joué par la porte des jets au porteur de la levée (`Jeu.levee`),
    *  pour un générateur qui fait lui-même ses choix. #6121 */
   leverLeTirage: (depart: CreatorDraft, tirage: GesteDuBrouillon) => CreatorDraft;
+  /** Ce que rend `mener`, dont les levées bâtissent une même recrue : leurs dés font une seule entrée du journal
+   *  (`tirages`), marquée selon la compagnie `compagnie` qu'elle rejoint. MyEdO/game#7529 */
+  leverUneRecrue: <T>(mener: () => T, compagnie?: IdDeCompagnie) => T;
+  /** Le dé `jet` du plan de carrière du héros placé `heroId`, tombé sur place par la porte des jets, pour un projet qui suit
+   *  le plan par son canal (`suivreLePlan`) ; rend sa face. #7589 */
+  leverLeDeDuPlan: (heroId: string, jet: JetDeSource) => number;
   // ── Horloge ──
   /** Écrivain UNIQUE de l'avance de `gameTime` : pose l'horloge, tire les effets programmés échus
    *  (`fireScheduledEffects`, #668), joue les échéances `onHorloge` puis dissipe les effets à durée d'horloge échus (`purgeSurAvanceDHorloge`, #1599). */
@@ -75,8 +84,8 @@ export interface MachinerieDuNoyau {
   /** Change de scène vers `sceneId` du registre, au point d'entrée `entry` ou à la case `pos` (`transitionBack`) ;
    *  appelé par les Effets de scène, l'arrivée d'un trajet, la mer et l'entrée à un point d'intérêt du lieu. */
   quitterLaScene: (sceneId: string, entry?: string, pos?: Pt) => void;
-  /** Enregistre la scène construite `scene` et y fait entrer le groupe en gardant le monde (`quitterLaScene`), la met à
-   *  l'écran (`screen: 'campaign'`), puis lance le combat direct `combat` s'il est donné (`lancerLeCombat`) : le pont
+  /** Enregistre la scène construite `scene` et y fait entrer le groupe en gardant le monde (`quitterLaScene`), neuve
+   *  sauf si elle est du projet de la partie (`Jeu.campaignDoc`), la met à l'écran (`screen: 'campaign'`), puis lance le combat direct `combat` s'il est donné (`lancerLeCombat`) : le pont
    *  d'un combat en mer et l'entrée de la porte de l'hôte (`entrerDansLaSceneConstruite`). */
   entrerDansLaScene: (scene: Scene, combat?: Parameters<MachinerieDuNoyau['lancerLeCombat']>, entree?: string) => void;
   /** Ouvre un interlude de N semaines (Effet d'éditeur `interlude` ou appel direct). */
@@ -92,17 +101,19 @@ export interface MachinerieDuNoyau {
   reprendreLaCadence: () => void;
   // ── Combat ──
   /** Lance le combat de la rencontre `encounterId` ; `opts.camps`, les compagnies qui en tiennent les camps (#5252,
-   *  MyEdO/game#5753) ; `opts.poursuite`, le verdict de la poursuite qui y mène (`entrerParLaPoursuite`). */
-  lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: { noSurprise?: boolean | 'groupe'; camps?: CampsDeLaRencontre; poursuite?: VerdictDePoursuite }) => void;
+   *  MyEdO/game#5753) ; `opts.poursuite`, le verdict de la poursuite qui y mène (`entrerParLaPoursuite`) ;
+   *  `opts.convoi`, la cargaison du convoi y est en jeu (`Jeu.cargoRaid`, #327). Il attend les naissances de la scène
+   *  (`confierAuxNaissances`, #7589). */
+  lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: { noSurprise?: boolean | 'groupe'; camps?: CampsDeLaRencontre; poursuite?: VerdictDePoursuite; convoi?: boolean }) => void;
   /** La garde ou les poursuivants de l'Activité `fouille` sont franchis (Effet `franchirLaGarde`) : une poursuite répondue, ou
    *  la voie du site libre jusqu'à la vague suivante. Lustria 84 l.44-51, 85 l.27-51 ; MyEdO/game#7442 */
   franchirLaGarde: (fouille: IdDeFouille) => void;
-  /** Amorce une bataille de masse et bascule sur sa vue. */
-  amorcerLaBataille: (spec: MassBattleSpec) => void;
+  /** Amorce une bataille de masse, de suite `suite`, et bascule sur sa vue. */
+  amorcerLaBataille: (spec: MassBattleSpec, suite?: SuiteDeBataille, lignes?: LignesDesArmees) => void;
   /** Passe de la phase pré-bataille (Discours/Planification) aux Rounds de bataille. */
   engagerLaBataille: () => void;
   /** Test Étendu SÉQUENTIEL (LDB 12) : ouvre le flux (ex. crocheter DR 5) ; un Round à la fois. */
-  ouvrirLeTestEtendu: (opts: Omit<CibleMesuree, 'forcee' | 'drDAvantage'> & { actorId: IdDeCombattant; label: string; skillLabel: string; skill?: PendingExtendedTest['skill']; characteristic?: CharKey; drCible: number; tentativesMax?: number; flag?: string; support?: SupportDetail; aidants?: PendingExtendedTest['aidants']; candidats?: CandidatDuTest[]; outcome?: PendingExtendedTest['outcome']; minutesParRound?: number; stake?: StakeRef; suite?: Flow }) => void;
+  ouvrirLeTestEtendu: (opts: Omit<CibleMesuree, 'forcee' | 'drDAvantage'> & { actorId: IdDeCombattant; label: string; skillLabel: string; skill?: PendingExtendedTest['skill']; characteristic?: CharKey; drCible: number; tentativesMax?: number; flag?: string; support?: SupportDetail; aidants?: PendingExtendedTest['aidants']; candidats?: CandidatDuTest[]; outcome?: PendingExtendedTest['outcome']; minutesParRound?: number; contexte?: PendingExtendedTest['contexte']; stake?: StakeRef; suite?: Flow }) => void;
   /** Enfoncer une porte à PLUSIEURS (EDO Appendice 2) : ouvre le flux (objet BE/B) ; chacun frappe. */
   enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; heroIds: IdDeHeros[]; flag?: string; suite?: Flow }) => void;
   orienterLesCombattants: () => void;
@@ -176,7 +187,7 @@ export interface MachinerieDuNoyau {
   ensemencerLeTirage: (seed: number) => void;
   // ── Journal ──
   /** Action canonique UNIQUE composant `journal` (pousse `msg`, ou toutes les `msg[]` dans l'ordre, un texte en
-   *  entrée `ligne`, et plafonne à 40 lignes ; archive chaque fait du tour à `faitsDuTour`), portée par `porteur`, un héros ou une compagnie — ticket #319 : tout site de
+   *  entrée `ligne`, et n'en garde que les 40 dernières et, avant elles, les 160 que le groupe a pu lire ; archive chaque fait du tour à `faitsDuTour`), portée par `porteur`, un héros ou une compagnie — ticket #319 : tout site de
    *  `journal: [...journal.slice(-40), …]` route ICI. Rend le rang de la première entrée écrite (`lignesAuJournal`). */
   ecrireAuJournal: (msg: EntreeDuJournal | EntreeDuJournal[], porteur?: string) => number;
   // ── Réseau (`reseau.ts`) ──

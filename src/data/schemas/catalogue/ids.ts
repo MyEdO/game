@@ -8,10 +8,10 @@ import { carriereOfferte } from './carrieresAleatoires';
 import { collectionDuCatalogue, entreeDe, fichierDuDataset, type Catalogue } from './catalogue';
 import { groupeLuSous } from './objets';
 import { lecteurDe } from './references';
-import { lecturesDesIds, memeSpecialisation, type RefASpecialisation, type RefusDeSpec, type SousListe, type TypeEntite } from '../grammaire/ref';
+import { lecturesDesIds, memeSpecialisation, refCouvre, type RefASpecialisation, type RefusDeSpec, type SousListe, type TypeEntite } from '../grammaire/ref';
 import type { SkillRef } from './refFormatLivre';
 import { lireCleDEspace } from '../grammaire/cle-d-espace';
-import { sourceAuCatalogue, SOURCES_DE_SPECS } from '../grammaire/sourcesDeSpecs';
+import { sourceAuCatalogue, SOURCES_DE_SPECS, type SourceDeCatalogue } from '../grammaire/sourcesDeSpecs';
 import type { SpecsSource } from '../grammaire/valeurs';
 
 /** Les lectures liées à `cat`. */
@@ -52,8 +52,9 @@ const sourceDeGroupes = (src: SpecsSource | undefined): boolean =>
 export function poolDeSpecs(def: { readonly specsSource?: SpecsSource; readonly specs?: readonly { readonly id: string; readonly pool?: boolean }[] }, cat: Catalogue): string[] {
   if (!def.specsSource) return (def.specs ?? []).filter((e) => e.pool !== false).map((e) => e.id);
   if (!sourceAuCatalogue(def.specsSource)) return [];
-  const source: { readonly univers: string; readonly pool?: string } = SOURCES_DE_SPECS[def.specsSource];
-  const pool = [...(idsDeLEspaceSous(source.pool ?? source.univers, cat) ?? [])];
+  const source: SourceDeCatalogue = SOURCES_DE_SPECS[def.specsSource];
+  const sauf = source.sauf === undefined ? undefined : idsDeLEspaceSous(source.sauf, cat);
+  const pool = [...(idsDeLEspaceSous(source.pool ?? source.univers, cat) ?? [])].filter((id) => !sauf?.has(id));
   if (def.specsSource === 'careers') return collectionDuCatalogue('careers', cat).flatMap((c) => (carriereOfferte(c, cat) ? [c.id] : []));
   return sourceDeGroupes(def.specsSource) ? pool.filter((id) => groupeLuSous(id, cat) === id) : pool;
 }
@@ -75,16 +76,16 @@ export function refLueSous<R extends RefASpecialisation>(dataset: 'skills' | 'ta
   return spec === ref.spec ? ref : { ...ref, spec };
 }
 
-/** Les Compétences imprimées `list` d'un profil sous `cat`, chacune lue par `refLueSous` : une spécialisation relue
- *  sous une autre fusionne avec l'instance qu'elle rejoint, à la valeur imprimée la plus haute. Q8 (#6163, 2026-12-07) */
-export function competencesLuesSous(list: readonly SkillRef[], cat: Catalogue): SkillRef[] {
+/** Les Compétences imprimées `list` d'un profil, ou offertes par une espèce, sous `cat`, chacune lue par `refLueSous` : une
+ *  spécialisation relue sous une autre fusionne avec l'instance qu'elle rejoint, à la valeur imprimée la plus haute. Q8 (#6163, 2026-12-07) */
+export function competencesLuesSous<R extends RefASpecialisation & Partial<Pick<SkillRef, 'value'>>>(list: readonly R[], cat: Catalogue): R[] {
   const lues = list.map((ref) => {
     const lue = refLueSous('skills', ref, cat);
     return { ref: lue, relue: lue.spec !== ref.spec };
   });
   const absorbee = ({ ref: d, relue }: (typeof lues)[number], i: number) => lues.some((x, j) => j !== i && (x.relue || relue)
     && x.ref.choix == null && d.choix == null && x.ref.id === d.id && memeSpecialisation(x.ref.spec, d.spec)
-    && (x.ref.value > d.value || (x.ref.value === d.value && j < i)));
+    && ((x.ref.value ?? 0) > (d.value ?? 0) || (x.ref.value === d.value && j < i)));
   return lues.filter((l, i) => !absorbee(l, i)).map((l) => l.ref);
 }
 
@@ -92,3 +93,13 @@ export function competencesLuesSous(list: readonly SkillRef[], cat: Catalogue): 
 export function specCatalogOf(def: { specsSource?: SpecsSource; specs?: readonly { readonly id: string }[] }, cat: Catalogue): string[] {
   return def.specsSource ? poolDeSpecs(def, cat) : (def.specs ?? []).map((e) => e.id);
 }
+
+/** La Spécialisation `spec` de la Compétence `skill` est-elle isolée de ses sœurs (`specsSchema`) ? DPG 21 l.31-33 */
+export const specIsolee = (skill: string, spec: string | undefined, cat: Catalogue): boolean =>
+  spec !== undefined && entreeDe('skills', skill, cat)?.specs?.some((e) => e.id === spec && e.isolee === true) === true;
+
+/** La Compétence `instance` d'une fiche répond-elle à la référence `ref` ? `refCouvre`, sauf une Spécialisation isolée que
+ *  `ref` ne nomme pas. LDB 09 l.44 ; DPG 21 l.31-33 */
+export const competenceCouverte = (
+  ref: { readonly id: string; readonly spec?: string | undefined }, instance: { readonly id: string; readonly spec?: string | undefined }, cat: Catalogue,
+): boolean => refCouvre(ref, instance) && (ref.spec != null || !specIsolee(instance.id, instance.spec, cat));

@@ -12,7 +12,6 @@ import { parserSousCatalogue } from './schemas/catalogue/references';
 import { versDisque } from './schemas/grammaire/prose';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { avantageDeCampSansFiche } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 
 const tavernGames = versDisque(jeuxServis);
 
@@ -41,9 +40,19 @@ describe('catalogue des jeux de taverne (NADJ 16)', () => {
   it('chaque `roundOps.winner` est lisible par l’Avantage d’un camp sans fiche (#2333)', () => {
     for (const g of collectionDuCatalogue('tavernGames', catalogueDuProcessus())) {
       if (!g.roundOps?.winner) continue;
-      expect(() => avantageDeCampSansFiche(ELAN_NUL, g.roundOps!.winner!, 10, desDuTest), g.id).not.toThrow();
+      expect(() => avantageDeCampSansFiche(ELAN_NUL, g.roundOps!.winner!, 10), g.id).not.toThrow();
     }
   });
+});
+
+it('le gain d’un Round de taverne refuse le dé, qu’aucune porte n’ouvrirait (#7587)', () => {
+  const rang = tavernGames.findIndex((g) => g.roundOps?.winner);
+  const fautes = (winner: unknown[]) => {
+    const r = parserSousCatalogue(schema, tavernGames.map((g, i) => (i === rang ? { ...structuredClone(g), roundOps: { ...g.roundOps, winner } } : g)), catalogueDuProcessus());
+    return r.success ? [] : r.error.issues.map((i) => i.path.slice(1).join('.'));
+  };
+  expect(fautes([{ op: 'gainAdvantage', amount: 1 }])).toEqual([]);
+  expect(fautes([{ op: 'gainAdvantage', amount: { dice: { n: 1, sides: 10 } } }])).toEqual(['roundOps.winner.0']);
 });
 
 describe('tavernGames › specials — NADJ 16 l.82', () => {

@@ -1,4 +1,4 @@
-/** Les rangées de la Colère qui se jouent après le tirage : l'État que seul un Test de Prière lève, les démons et le Serviteur
+/** Les rangées de la Colère qui se jouent après le tirage : les démons et le Serviteur
  *  qui répondent, le Trait psychologique au choix, le jugement dernier. LDB 40 l.59, l.71, l.76, l.83, l.87, l.89 ;
  *  MyEdO/game#7680 */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -9,8 +9,7 @@ import { pratiquer, tirerSansEffet } from './interlude.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
-import { gestesDeRachat } from './combatSlice';
-import { buildAiInput, checkBattleOver, TABLES } from './combatFlow';
+import { checkBattleOver, constaterLesMisesHorsDeCombat, TABLES } from './combatFlow';
 import { jouerLIssueDuTest } from './triggeredEffects';
 import { emptyScene } from './monde/scene';
 import { applySummon } from './summonFlow';
@@ -23,7 +22,6 @@ import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { semaineCourante } from '../engine/gages';
 import { texteAuJournal } from '../hote/journal';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
-import { chooseEnemyAction } from './monde/ai';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -35,6 +33,7 @@ import { serviteurDe } from '../engine/magic';
 import { miscastRowSource } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { applyOps } from '../engine/ops';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import { echelleDe } from '../geometry/grid';
@@ -70,13 +69,11 @@ function bataille(p: Combatant, ...autres: Combatant[]): void {
   });
 }
 const vif = (id = 'h') => [...(g().battle?.combatants ?? []), ...g().party].find((c) => c.id === id)!;
-const etats = (id = 'h') => Object.fromEntries(vif(id).conditions.map((c) => [c.id, c.value]));
-const ouverte = (kind: string) => g().pendingCascade?.participants.slice(g().pendingCascade!.cursor).find((e) => e.kind === kind);
 
 /** Le Test de Prière de `id`, réussi au dé 41 sous `peche` Points, qui ouvre la Colère. */
 function tirerSousPeche(peche: number, id = 'h'): void {
   vif(id).sinPoints = peche;
-  jouerLIssueDuTest(g, vif(id), { reussi: true, sl: 0, de: 41, jet: { porteur: id, teste: { skill: { id: 'priere' } } }, rng: makeRNG(1), set: banc.setState });
+  jouerLIssueDuTest(g, vif(id), { reussi: true, sl: 0, de: 41, jet: { porteur: id, teste: { skill: { id: 'priere' } } }, set: banc.setState });
 }
 /** La Colère à `total` au-delà du dé, par le Péché. */
 function subirSousPeche(total: number, peche: number, id = 'h'): void {
@@ -91,66 +88,8 @@ const subir = (total: number, id = 'h'): void => subirSousPeche(total, 1, id);
 function subirSansFenetre(total: number, id: string): void {
   const peche = total > 60 ? 6 : 1;
   const m = tirerAuDe('colere', total - 10 * peche, CAT, { peche });
-  applyOps(vif(id), m.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), now: g().gameTime, catalogue: CAT, source: miscastRowSource(m.tirage.rangee.id) });
+  opsAuxDes(vif(id), m.ops, { auteurId: null, idNeuf: idsDeTest, now: g().gameTime, catalogue: CAT, source: miscastRowSource(m.tirage.rangee.id) }, makeRNG(1));
 }
-/** `h` se remet de ce que sa Colère lui a posé, au dé `de` de son Test. */
-function seRemettre(de: number): void {
-  const [offre] = gestesDeRachat(g(), 'h');
-  banc.actions.seRemettre('h', offre.id);
-  if (g().pendingTest) { g().jetLancer('test'); g().jetImposerLeResultat('test', de); g().jetValider('test'); }
-  draineEtapes(g, 40, (e) => (e.kind === 'testDeclenche' ? de : 1));
-}
-const offre = () => gestesDeRachat(g(), 'h')[0];
-
-describe('l’État que seul un Test de Prière lève (LDB 40 l.59, l.71)', () => {
-  it('16-20 : À Terre tient jusqu’au Test de Prière Accessible réussi', () => {
-    horsCombat(pretre('sigmar'));
-    subir(18);
-    expect(etats()).toEqual({ 'a-terre': 1 });
-    seRemettre(95);
-    expect(etats(), 'un échec ne l’ôte pas').toEqual({ 'a-terre': 1 });
-    seRemettre(79); // 60 + 20 = 80
-    expect([etats(), offre()]).toEqual([{}, undefined]);
-  });
-
-  it('66-70 : 1 + Péché États Aveuglé ; un Test Intermédiaire réussi en ôte 1 + DR', () => {
-    horsCombat(pretre('sigmar'));
-    subir(68);
-    expect(etats()).toEqual({ 'a-terre': 1, aveugle: 2 });
-    seRemettre(60); // 0 DR
-    expect(etats().aveugle).toBe(1);
-    seRemettre(29);
-    expect([etats(), offre()]).toEqual([{ 'a-terre': 1 }, undefined]);
-  });
-
-  it('ce Test ouvre lui-même la Colère', () => {
-    horsCombat(pretre('sigmar'));
-    subir(18);
-    vif().sinPoints = 3;
-    const [o] = gestesDeRachat(g(), 'h');
-    banc.actions.seRemettre('h', o.id);
-    g().jetLancer('test'); g().jetImposerLeResultat('test', 42); g().jetValider('test');
-    expect(ouverte('tableDIncantationImparfaite')).toBeDefined();
-  });
-
-  it('interdit de prier, il ne se remet pas ; l’interdiction finie, il le peut', () => {
-    horsCombat(pretre('sigmar'));
-    subir(18);
-    vif().castPenalties = [{ label: 'Vous abusez de ma patience', skill: 'priere', blocked: true, untilTime: 1010 }] as never;
-    expect(offre().refus).toMatchObject({ motif: 'priereBloquee' });
-    g().avancerLeTemps(11);
-    expect(offre().refus).toBeNull();
-  });
-
-  it('l’interdiction en Rounds que tire la Colère ne le retient pas hors combat', () => {
-    horsCombat(pretre('sigmar'));
-    subir(18);
-    subir(23);
-    g().avancerLeTemps(11);
-    expect(offre().refus).toBeNull();
-  });
-});
-
 const renforts = () => g().battle!.combatants.filter((c) => c.id !== 'h' && c.id !== 'e');
 const loinDuPretre = (c: Combatant) => distanceEntre(echelleDe(g().scene!), vif().pos!, c.pos!);
 
@@ -177,7 +116,7 @@ describe('ce qui répond à la Prière en combat (LDB 40 l.76, l.87)', () => {
 
 describe('ce qui répond à la Prière hors combat ouvre un combat dans la scène (LDB 40 l.76, l.87)', () => {
   const PNJ = { id: 'badaud', kind: 'personnage' as const, pos: { x: 2, y: 2 }, creature: { id: 'mutant' } };
-  const DEMONETTE = { creature: { id: 'demonette-de-slaanesh' }, count: 1, allyOfCaster: false } as const;
+  const DEMONETTE = { creature: { id: 'demonette-de-slaanesh' }, count: 1, camp: 'adverse' } as const;
   const appeler = () => TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'h', op: DEMONETTE, opts: {} });
   const reprendreLaSave = () => {
     const lue = lireSave(exporterLaSauvegarde(snapshotSave(g(), '2026-12-24T00:00:00.000Z')), null, CAT);
@@ -232,11 +171,12 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
     enExploration('sigmar');
     tirerSousPeche(1);
     const pose = poseSurDeNonTombe(78);
-    for (let i = 0; i < 40 && !JSON.stringify(g().pendingCascade ?? 'ouvrirLInvocation').includes('ouvrirLInvocation'); i++) {
+    const etape = () => g().pendingCascade?.participants[g().pendingCascade!.cursor];
+    for (let i = 0; i < 40 && etape() && etape()!.kind !== 'operationsDe'; i++) {
       avanceEtapeCascade(g, (e) => (e.kind === 'tableDIncantationImparfaite' ? pose(e) : 40));
     }
     expect(g().battle).toBeNull();
-    expect(JSON.stringify(g().pendingCascade)).toContain('ouvrirLInvocation');
+    expect(etape()?.kind).toBe('operationsDe');
     reprendreLaSave();
     expect(g().battle).toBeNull();
     draineEtapes(g);
@@ -258,7 +198,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
     banc.setState({ party: [...g().party, ...['a', 'b', 'c', 'd'].map((id) => combattant({ id }))] });
     const scene = g().scene!;
     banc.setState({ scene: { ...scene, layers: [...scene.layers, { ...scene.layers[0], z: 1 }] }, partyPos: { x: 20, y: 20, z: 1 } });
-    TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'h', op: { creature: { id: 'demonette-de-slaanesh' }, count: 8, allyOfCaster: false }, opts: {} });
+    TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'h', op: { creature: { id: 'demonette-de-slaanesh' }, count: 8, camp: 'adverse' }, opts: {} });
     const cases = g().battle!.combatants.map(({ pos }) => `${pos!.x},${pos!.y},${pos!.z}`);
     expect([cases.length, new Set(cases).size, cases.every((k) => k.endsWith(',1'))]).toEqual([13, 13, true]);
     sceneIntacte();
@@ -272,7 +212,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
 
   it('une invocation alliée hors combat n’ouvre rien, et le dit', () => {
     enExploration('sigmar');
-    expect(applySummon(g, banc.setState, vif(), { creature: { id: 'zombie' }, count: 1, allyOfCaster: true }, { rng: makeRNG(1) })).toMatchObject([{ raison: { motif: 'invocationHorsRencontre' } }]);
+    expect(applySummon(g, banc.setState, vif(), { creature: { id: 'zombie' }, count: 1 }, {})).toMatchObject([{ raison: { motif: 'invocationHorsRencontre' } }]);
     expect(g().battle).toBeNull();
   });
 
@@ -355,8 +295,9 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
     enExploration('sigmar');
     banc.setState({ enSceneDepuis: null });
     appeler();
-    const scene = sceneAuxAdversaires(emptyScene('embuscade', 40, 40), { x: 30, y: 30 }, [{ id: 'brigand', nombre: 1 }], { id: 'guet-apens' }, CAT);
+    const scene = sceneAuxAdversaires(emptyScene('embuscade', 40, 40), { x: 30, y: 30 }, [{ id: 'guet-apens', adversaires: [{ id: 'brigand', nombre: 1 }] }], CAT);
     parLaPartie((p) => p.entrer({ scene, combat: { rencontre: 'guet-apens' } }));
+    draineEtapes(g);
     expect(renforts().map((c) => c.creatureId)).toEqual(['brigand']);
     g().fenetreValider('debutDuRound');
     vaincre();
@@ -370,7 +311,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
     const ailleurs = vif();
     const [b] = [combattant({ id: 'b' })];
     banc.setState((s) => ({ party: [b], compagnies: [...s.compagnies, { id: 'autre', label: 'Autre', reserve: [{ heros: ailleurs, lieu: null }], position: null }] }));
-    applySummon(g, banc.setState, ailleurs, { ...DEMONETTE }, { rng: makeRNG(1) });
+    applySummon(g, banc.setState, ailleurs, { ...DEMONETTE }, {});
     parLaPartie((p) => p.relever());
     expect([g().battle, attendus()]).toEqual([null, 1]);
     banc.setState((s) => ({ party: [...s.party, membreParId(s, 'h')!], compagnies: s.compagnies.filter((c) => c.id !== 'autre') }));
@@ -379,7 +320,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
   });
 
   /** L'appel du Serviteur de Sigmar, Énorme (LDB 40 l.87). */
-  const GRIFFON = { creature: { id: 'griffon' }, count: 1, allyOfCaster: false } as const;
+  const GRIFFON = { creature: { id: 'griffon' }, count: 1, camp: 'adverse' } as const;
   const ditSansPlace = () => g().journal.filter((e) => e.sorte === 'sansObjet' && 'motif' in e.raison && e.raison.motif === 'invocationSansCase').length;
   const ditAttendre = () => g().journal.filter((e) => e.sorte === 'differe').length;
   const passerA = (id: string, cote: number) => parLaPartie((p) => p.entrer({ scene: emptyScene(id, cote, cote) }));
@@ -406,7 +347,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
     chambre();
     TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'h', op: DEMONETTE, opts: {} });
     expect(renforts()).toHaveLength(1);
-    expect(applySummon(g, banc.setState, g().battle!.combatants.find((c) => c.id === 'h')!, GRIFFON, { rng: makeRNG(1) }).map((e) => e.sorte)).toEqual(['sansObjet', 'differe']);
+    expect(applySummon(g, banc.setState, g().battle!.combatants.find((c) => c.id === 'h')!, GRIFFON, {}).map((e) => e.sorte)).toEqual(['sansObjet', 'differe']);
     g().fenetreValider('debutDuRound');
     vaincre();
     parLaPartie((p) => p.relever());
@@ -441,14 +382,14 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
     banc.setState((s) => ecrireActeur(s, 'p', (h) => ({ ...h, dead: true })));
     TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'p', op, opts });
     expect(ecrites.map((e) => e.sorte)).toEqual(expect.arrayContaining(['fiasco', 'differe', 'consequencePerdue']));
-    expect(g().journal.slice(-ecrites.length).map(texteAuJournal).filter((x) => x !== null)).toEqual([]);
+    expect(g().journal.slice(-ecrites.length).map((e) => texteAuJournal(e, g())).filter((x) => x !== null)).toEqual([]);
   });
 
   it('le combat du groupe n’est pas celui du prêtre absent : son appel attend', () => {
     const absent = pretre('sigmar');
     bataille(combattant({ id: 'b', pos: { x: 3, y: 3 } }), combattant({ id: 'x', kind: 'ennemi', pos: { x: 9, y: 9 } }));
     banc.setState((s) => ({ compagnies: [...s.compagnies, { id: 'autre', label: 'Autre', reserve: [{ heros: absent, lieu: null }], position: null }] }));
-    applySummon(g, banc.setState, absent, { ...DEMONETTE }, { rng: makeRNG(1) });
+    applySummon(g, banc.setState, absent, { ...DEMONETTE }, {});
     expect([g().battle!.combatants.map((c) => c.id), attendus()]).toEqual([['b', 'x'], 1]);
   });
 
@@ -464,9 +405,12 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
 });
 
 it('la mort par op d’un héros se tranche à sa fenêtre si un humain le tient ; d’une compagnie de l’IA, le moteur dépense son Destin, puis il meurt (LDB 17 l.29)', () => {
-  const tuer = (id: string) => applyOps(vifPartout(id), [{ op: 'kill' }], contexteDeMort());
+  const tuer = (id: string) => {
+    applyOps(vifPartout(id), [{ op: 'kill' }], contexteDeMort());
+    constaterLesMisesHorsDeCombat(g, banc.setState);
+  };
   const vifPartout = (id: string) => membreParId(g(), id)!;
-  const contexteDeMort = () => ({ rng: makeRNG(1), idNeuf: g().forgerUnId, catalogue: CAT, auteurId: null, ...crochetsDeBlessure(g, banc.setState) });
+  const contexteDeMort = () => ({ idNeuf: g().forgerUnId, catalogue: CAT, auteurId: null, ...crochetsDeBlessure(g, banc.setState) });
   horsCombat(pretre('sigmar', { fate: 1 }));
   banc.setState((s) => ({ compagnies: [...s.compagnies, { id: 'ia', label: 'Autre', reserve: [{ heros: combattant({ id: 'x', fate: 1 }), lieu: null }], position: null, pilotage: { profil: 'profil-de-test' as never, dernierTour: 0 } }] }));
   tuer('x');
@@ -517,20 +461,11 @@ describe('151+ : le jugement dernier (LDB 40 l.89)', () => {
   it('un Point dépensé, il revient, chassé par son dieu', () => {
     horsCombat(pretre('sigmar', { fate: 1 }));
     subirSousPeche(155, 6);
+    constaterLesMisesHorsDeCombat(g, banc.setState);
     expect(g().pendingFateSave).toMatchObject({ heroId: 'h', source: 'immediate' });
     g().fenetreChoisir('destin', 'issue', 'survivre');
     expect([vif().dead ?? false, vif().fate, talents(), vif().skills.find((s) => s.id === 'priere')?.advances]).toEqual([false, 0, [], 0]);
   });
-});
-
-it('un prêtre de l’IA joue son Test de Prière quand il n’a rien d’autre à faire (LDB 40 l.59)', () => {
-  const e = pretre('sigmar', { id: 'e', kind: 'ennemi', pos: { x: 35, y: 35 }, weapons: [], movement: 0 });
-  bataille(combattant({ id: 'h', pos: { x: 1, y: 1 } }), e);
-  subirSansFenetre(18, 'e');
-  const decision = () => chooseEnemyAction(buildAiInput(vif('e'), g));
-  expect(decision()).toEqual({ kind: 'liberation', state: 'imparfaiteRows/colere-prouvez-votre-devotion' });
-  vif('e').castPenalties = [{ label: 'Interdit', skill: 'priere', blocked: true, roundsLeft: 3 }] as never;
-  expect(decision().kind).not.toBe('liberation');
 });
 
 it('chaque rangée de la Colère porte ce qu’elle fait : ops, ops sur les cibles, ou Test (LDB 40 l.52-90)', () => {

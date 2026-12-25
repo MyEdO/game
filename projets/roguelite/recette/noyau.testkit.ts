@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { arena, creerPartie, etatInitialDuJeu, gestesDExploration, TIME_COST, type Catalogue, type Combatant, type Scene } from '../../../src/noyau';
 import { composerLeJeu } from '../../../src/hote/catalogue';
+import type { Coeur } from '../src/noyau';
 import { ouvrirLeLancement } from '../../../src/hote/partie';
 import { conduireLEpreuve, type Epreuve, type IssueDEpreuve } from '../src/noyau/epreuve';
 import { HAMEAU, jouerAuHameau, releverLeHameau, sceneDeLaPlace, type Geste, type IssueAuHameau, type Place } from '../src/noyau/hameau';
@@ -69,9 +70,9 @@ export function ouvrirLeBancDesRegles(cat: Catalogue): PartieOuverte {
   return ouvrirEnAuto(1, () => ({ party: [], scene, projet: null }), cat).partie;
 }
 
-/** Le banc des achats du héros `c`, sous le cœur de sa progression. */
-export function ouvrirLeBancDesAchats(c: Combatant) {
+/** Une partie du seul `c`, sous les règles du jeu au cœur `coeur` (absent : celui du jeu). */
+export function ouvrirLeBancDesAchats(c: Combatant, coeur: Coeur = JEU_DU_ROGUELITE.composition.coeur) {
   return creerPartie({ ...etatInitialDuJeu(), party: [structuredClone(c)], flags: {} }, {
-    graine: 7, catalogue: composerLeJeu({ ...JEU_DU_ROGUELITE.composition, coeur: c.progression ?? '4e' }), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {},
+    graine: 7, catalogue: composerLeJeu({ ...JEU_DU_ROGUELITE.composition, coeur }), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {},
   });
 }

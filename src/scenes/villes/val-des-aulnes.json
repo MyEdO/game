@@ -186,7 +186,7 @@
        "h": 1.6,
        "couleur": "#435c55",
        "graine": 1711,
-       "volets": true,
+       "volets": "ouverts",
        "cintree": true
       },
       {
@@ -199,7 +199,7 @@
        "h": 1.6,
        "couleur": "#435c55",
        "graine": 1712,
-       "volets": true,
+       "volets": "ouverts",
        "cintree": true
       },
       {
@@ -212,7 +212,7 @@
        "h": 1.55,
        "couleur": "#435c55",
        "graine": 1713,
-       "volets": true
+       "volets": "ouverts"
       },
       {
        "type": "fenetre",
@@ -224,7 +224,7 @@
        "h": 1.55,
        "couleur": "#435c55",
        "graine": 1714,
-       "volets": true
+       "volets": "ouverts"
       },
       {
        "type": "fenetre",
@@ -236,7 +236,7 @@
        "h": 1.55,
        "couleur": "#435c55",
        "graine": 1715,
-       "volets": true
+       "volets": "ouverts"
       }
      ]
     },

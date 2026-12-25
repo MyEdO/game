@@ -8,24 +8,38 @@
 import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
-import type { Jeu, Logement, MembreDeLaReserve, SejourDeLaReserve } from './etat';
+import type { Compagnie, Jeu, Logement, MembreDeLaReserve, SejourDeLaReserve } from './etat';
 import type { PendingRest, RestFood, RestLodging } from './restFlow';
 import type { IdDeCompagnie, IdDeMembre } from './designations';
 import type { IdDEtablissement } from '../lib/idDeLieu';
+import { betesALEntretien, betesEntretenues, type BeteEntretenue } from './monde/combatants';
 import {
+  estHabite,
   lieuDuGroupe,
   placeById,
   placeServices,
   refusDuNoeud,
   type MapPlace,
+  type PlaceService,
   type ResolvedPlaceService,
   type ServiceDHebergement,
 } from './worldMap';
 import { niveauxEffectifs, type EtatDesEntreprises } from './entreprises';
 import { refusDuService } from './lieuFlow';
-import { estUneAgglomeration } from '../engine/croissances';
 import { couchagesDeLaNuit, partsDuRepos, pitancesDuLieu, toitDuCouchage } from './restFlow';
-import { compagnieParId, effectifDeLaCompagnie, reserveDuHeros, type EtatDesCompagniesEtPlaces } from './compagnies';
+import {
+  compagnieDeLaPlace,
+  compagnieParId,
+  effectifDeLaCompagnie,
+  estUnePlaceDeLaCompagnie,
+  placeDuHeros,
+  reserveDuHeros,
+  type EtatDesCompagniesEtPlaces,
+  compagnieAuMonde,
+  possessionLaOuEstLeGroupe,
+  reserveSoumiseALEntretien,
+} from './compagnies';
+import { tenantDe } from '../engine/factions';
 import { refuserGeste } from './refusVisible';
 import { refusDuMontant } from './bourseFlow';
 import { fromBrass, toBrass, type Money } from '../engine/money';
@@ -35,7 +49,7 @@ import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
 /** L'établissement que désigne le logement `ref` sur la carte de `s`, résolu sans la scène de son lieu, au niveau
@@ -52,27 +66,33 @@ export const sceneDuLogement = (ref: RefDeLieu, s: EtatDesEntreprises): string |
 
 /** Ce qu'un logement sert à un membre : la nuit qu'il offre, le couchage sous toit et la pitance que le membre y prend. */
 export interface ServiceDuLieu {
-  /** `auTrainDeVie` : la nuit se paie au prix d'un jour du Statut tenu (`coutDUnJour`), à la pitance. LDB 57 l.36 */
-  nuit: Pick<PendingRest, 'places' | 'couchages' | 'quality'> & { auTrainDeVie?: true };
+  /** `auTrainDeVie` : la nuit se paie au prix d'un jour du Statut tenu (`coutDUnJour`), à la pitance, LDB 57 l.36 ;
+   *  `offerte` : elle ne se paie pas, aux hommes de qui tient l'établissement (`nourritLesSiens`). */
+  nuit: Pick<PendingRest, 'places' | 'couchages' | 'quality'> & { auTrainDeVie?: true; offerte?: true };
   /** Le couchage sous toit le moins cher ; `null` : le logement n'offre aucun toit, le membre n'y dort pas. */
   couchage: RestLodging | null;
   /** Le repas des couchages, sinon la table du logis ; `null` : le membre mange son sac. */
   pitance: Extract<RestFood, 'repas' | 'maison'> | null;
 }
 
-/** Ce que le membre vivant `h` paie pour la prise `prise` de la nuit `nuit` : un jour de son Statut tenu à la pitance
+/** Ce que le membre vivant `h` paie pour la prise `prise` de la nuit `nuit` : rien, `offerte` ; un jour de son Statut tenu à la pitance
  *  d'une nuit au train de vie (`coutDUnJour`), sinon sa part du repos (`partsDuRepos`). LDB 66 l.12-16, l.28 ;
  *  LDB 57 l.36 ; MyEdO/game#6083 */
 export function noteDuService(h: Combatant, nuit: ServiceDuLieu['nuit'], prise: PendingRest['perHero'][string], cat: Catalogue): Money {
+  if (nuit.offerte) return fromBrass(0);
   if (nuit.auTrainDeVie) return fromBrass(prise.food === 'rien' ? 0 : coutDUnJour(h));
   return garanti(partsDuRepos({ ...nuit, perHero: { [h.id]: prise }, days: 1 }, [h], cat)[h.id], h.id, 'note d’un membre vivant');
 }
 
+/** Ce qu'un logement lit de l'état pour servir un membre : sa carte, ses Entreprises, et qui tient l'établissement. */
+type EtatDuLogement = EtatDesEntreprises & EtatDesCompagniesEtPlaces & Pick<Jeu, 'tenants'>;
+
 /** Ce que le logement `ref` de la carte de `s` sert au membre `h` : sa nuit (`nuitDuLogement`), son couchage sous toit
  *  le moins cher (`noteDuService`) et la première pitance (`pitancesDuLieu`). LDB 66 l.12-16 */
-export function serviceDuLieu(h: Combatant, ref: RefDeLieu, s: EtatDesEntreprises): ServiceDuLieu {
+export function serviceDuLieu(h: Combatant, ref: RefDeLieu, s: EtatDuLogement): ServiceDuLieu {
   const cat = catalogueDu(s);
-  const nuit = nuitDuLogement(ref, s);
+  const place = placeDuHeros(s, h.id);
+  const nuit = nuitDuLogement(place && compagnieDeLaPlace(s, place), ref, s);
   const prix = (lodging: RestLodging) => toBrass(noteDuService(h, nuit, { lodging, food: 'rien' }, cat));
   const couchage = couchagesSousToit(nuit).reduce<RestLodging | null>((moins, id) => (moins === null || prix(id) < prix(moins) ? id : moins), null);
   return { nuit, couchage, pitance: pitancesDuLieu(nuit)[0] ?? null };
@@ -80,7 +100,7 @@ export function serviceDuLieu(h: Combatant, ref: RefDeLieu, s: EtatDesEntreprise
 
 /** La note d'un jour du membre vivant `h` au logement `ref` de la carte de `s`, en sous de cuivre : son couchage sous toit
  *  le moins cher et sa pitance (`serviceDuLieu`, `noteDuService`). LDB 66 l.12-16 */
-export function noteDuJour(h: Combatant, ref: RefDeLieu, s: EtatDesEntreprises): number {
+export function noteDuJour(h: Combatant, ref: RefDeLieu, s: EtatDuLogement): number {
   const cat = catalogueDu(s);
   const { nuit, couchage, pitance } = serviceDuLieu(h, ref, s);
   return (couchage ? toBrass(noteDuService(h, nuit, { lodging: couchage, food: 'rien' }, cat)) : 0)
@@ -97,12 +117,27 @@ const NUIT_SANS_SERVICE: ServiceDuLieu['nuit'] = { places: {}, quality: 'normale
 /** Le gîte et le couvert d'un lieu habité : le logis et sa table, au train de vie. LDB 57 l.36 ; MyEdO/game#6083 */
 const NUIT_AU_TRAIN_DE_VIE: ServiceDuLieu['nuit'] = { places: { maison: true }, quality: 'normale', couchages: [], auTrainDeVie: true };
 
-/** La nuit du logement `ref` de la carte de `s` : le repos de son établissement (`etablissementDuLogement`) ; à un lieu
- *  habité sans établissement (`estUneAgglomeration`), le gîte et le couvert ; sinon aucun service. */
-function nuitDuLogement(ref: RefDeLieu, s: EtatDesEntreprises): ServiceDuLieu['nuit'] {
-  if (ref.etablissement !== undefined) return etablissementDuLogement(ref, s)?.rest ?? NUIT_SANS_SERVICE;
+/** Le gîte et le couvert d'un établissement qui nourrit les siens (`nourritLesSiens`). MyEdO/game#7616 */
+const NUIT_OFFERTE: ServiceDuLieu['nuit'] = { places: { maison: true }, quality: 'normale', couchages: [], offerte: true };
+
+/** L'établissement `ref` de `s`, d'un type qui nourrit les siens (`nourritLesSiens`), est-il à la compagnie `c` : une de ses
+ *  places (`estUnePlaceDeLaCompagnie`), ou sans tenant à un lieu qui en est une ? PUR. MyEdO/game#7616 */
+const nourritLaCompagnie = (s: EtatDuLogement, c: Compagnie, ref: RefDeLieu, { kind }: Pick<PlaceService, 'kind'>): boolean =>
+  !!entreeDe('lieuxServices', kind.id, catalogueDu(s))?.nourritLesSiens
+  && (estUnePlaceDeLaCompagnie(s, c, ref) || (tenantDe(s, ref) === null && estUnePlaceDeLaCompagnie(s, c, { lieu: ref.lieu })));
+
+/** La nuit que le logement `ref` de la carte de `s` sert à la compagnie `id` : offerte par l'établissement qui la
+ *  nourrit (`nourritLaCompagnie`) ; sinon le repos de l'établissement (`etablissementDuLogement`) ; à un lieu habité sans établissement (`estHabite`), le gîte et le
+ *  couvert ; sinon aucun service. */
+function nuitDuLogement(id: IdDeCompagnie | undefined, ref: RefDeLieu, s: EtatDuLogement): ServiceDuLieu['nuit'] {
+  if (ref.etablissement !== undefined) {
+    const compagnie = id === undefined ? undefined : compagnieParId(s, id);
+    const declare = s.worldMap && placeById(s.worldMap, ref.lieu)?.services?.find((svc) => svc.id === ref.etablissement);
+    if (compagnie && declare && nourritLaCompagnie(s, compagnie, ref, declare)) return NUIT_OFFERTE;
+    return etablissementDuLogement(ref, s)?.rest ?? NUIT_SANS_SERVICE;
+  }
   const lieu = s.worldMap && placeById(s.worldMap, ref.lieu);
-  return lieu && estUneAgglomeration(lieu) ? NUIT_AU_TRAIN_DE_VIE : NUIT_SANS_SERVICE;
+  return lieu && estHabite(s.worldMap, lieu, catalogueDu(s)) ? NUIT_AU_TRAIN_DE_VIE : NUIT_SANS_SERVICE;
 }
 
 /** Les couchages sous toit de la nuit `nuit` : ceux dont le toit n'est pas le campement (`toitDuCouchage`). LDB 66 l.12-16, l.28 */
@@ -113,6 +148,108 @@ const couchagesSousToit = (nuit: ServiceDuLieu['nuit']): RestLodging[] => coucha
 export function lieuALaBorne(membre: MembreDeLaReserve, minute: number): Logement | null {
   if (membre.lieu && membre.lieu.depuis < minute) return membre.lieu;
   return membre.sejoursPasses?.find((sejour) => sejour.depuis < minute && minute <= sejour.jusqua) ?? null;
+}
+
+/** Un membre de la réserve et le logement qui le tient, `null` sans logement. */
+export interface PlaceDuMembre { heros: Combatant; lieu: Logement | null }
+interface MembreLoge extends PlaceDuMembre { lieu: Logement }
+
+/** Ceux de `membres` que tient depuis la minute `debut` un logement que `loge` retient. LDB 09 l.265 */
+const logesDepuis = (membres: readonly PlaceDuMembre[], debut: number, loge: (noeud: RefDeLieu) => boolean): MembreLoge[] =>
+  membres.filter((m): m is MembreLoge => m.lieu !== null && loge(m.lieu.noeud) && m.lieu.depuis <= debut);
+
+/** Ceux de `membres` logés au nœud `ref` depuis la minute `debut`. LDB 09 l.265 */
+export const membresAuLogement = (membres: readonly PlaceDuMembre[], debut: number, ref: RefDeLieu): MembreLoge[] =>
+  logesDepuis(membres, debut, (noeud) => cleDuNoeud(noeud) === cleDuNoeud(ref));
+
+/** Ceux de `membres` logés depuis la minute `debut` à un établissement dont la scène est `sceneId`. LDB 09 l.265 */
+export const membresALaScene = (membres: readonly PlaceDuMembre[], debut: number, sceneId: string, s: EtatDesEntreprises): MembreLoge[] =>
+  logesDepuis(membres, debut, (noeud) => sceneDuLogement(noeud, s) === sceneId);
+
+/** Les ids des membres de la réserve des compagnies au monde (`compagnieAuMonde`). */
+export const reserveAuMonde = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'travelPlan'>): ReadonlySet<string> =>
+  new Set(s.compagnies.flatMap((c) => (compagnieAuMonde(s, c) ? c.reserve.map(({ heros }) => heros.id) : [])));
+
+/** Les vivants de `membres` sans logement dont la compagnie est au monde (`auMonde`) : ils se tiennent où elle se tient.
+ *  MyEdO/game#5585 */
+export const membresNonLoges = (membres: readonly PlaceDuMembre[], auMonde: ReadonlySet<string>): Combatant[] =>
+  membres.filter(({ heros, lieu }) => !lieu && !heros.dead && auMonde.has(heros.id)).map(({ heros }) => heros);
+
+/** Une bête entretenue et sa place à une minute : le logement qui la tient, sinon la compagnie avec laquelle elle est. */
+export interface PlaceDeLaBete extends PlaceDuMembre, Pick<BeteEntretenue, 'possession'> {
+  compagnie: IdDeCompagnie;
+  /** Son lieu loge sous toit (`couchagesSousToit`) : il la soigne à l'écurie. LDB 66 l.14 */
+  heberge: boolean;
+  /** Son propriétaire est logé. */
+  maitreLoge: boolean;
+}
+
+/** La place de chaque bête entretenue (`betesEntretenues`) à la borne `minute` (absente : maintenant), les logements lus sur
+ *  `reserve` : avec un maître, le logement de celui-ci (`lieuALaBorne`), sinon sa compagnie ; déposée à un lieu, le logement
+ *  de ce lieu (`logementDuLieu`), sinon la compagnie de son maître si elle y campe, sinon le lieu. AA 09 l.15 ; #7726 */
+export function placesDesBetes(
+  s: Jeu & CatalogueDeLaPartie, reserve: readonly MembreDeLaReserve[] = reserveSoumiseALEntretien(s), minute = Infinity,
+): PlaceDeLaBete[] {
+  const betes = betesEntretenues(s);
+  if (!betes.length) return [];
+  const membres = new Map(reserve.map((m) => [m.heros.id, m]));
+  const logementDe = (id: string): Logement | null => {
+    const membre = membres.get(id);
+    return membre ? lieuALaBorne(membre, minute) : null;
+  };
+  const loge = (compagnie: IdDeCompagnie, noeud: RefDeLieu): boolean => couchagesSousToit(nuitDuLogement(compagnie, noeud, s)).length > 0;
+  return betes.map(({ heros, possession, porteuse }) => {
+    const auLieu = porteuse.location.kind === 'au-lieu' ? porteuse.location.ref.lieu : undefined;
+    const maitre = auLieu === undefined ? porteuse.ownerId : possession.ownerId;
+    const compagnie = compagnieDeLaPlace(s, garanti(placeDuHeros(s, maitre), maitre, 'place du maître'));
+    const commun = { heros, possession, compagnie, maitreLoge: logementDe(possession.ownerId) !== null };
+    if (auLieu === undefined) {
+      const lieu = logementDe(maitre);
+      return { ...commun, lieu, heberge: !!lieu && loge(compagnie, lieu.noeud) };
+    }
+    const place = s.worldMap ? placeById(s.worldMap, auLieu) : undefined;
+    const noeud = place ? logementDuLieu(s, place, compagnie) : undefined;
+    const heberge = !!noeud && loge(compagnie, noeud);
+    const auCamp = !heberge && possessionLaOuEstLeGroupe(s, possession, compagnie);
+    return { ...commun, heberge, lieu: auCamp ? null : { noeud: noeud ?? { lieu: auLieu }, depuis: -Infinity } };
+  });
+}
+
+/** Les bêtes suivies hors du groupe (`betesALEntretien`), à leur place présente. */
+function betesHorsDuGroupe(s: Jeu & CatalogueDeLaPartie): PlaceDeLaBete[] {
+  const duGroupe = new Set(betesALEntretien(s).map((b) => b.id));
+  return placesDesBetes(s).filter(({ heros }) => !duGroupe.has(heros.id));
+}
+
+/** L'id de la scène où le groupe engagé se tient depuis la minute `debut`, `undefined` hors d'elle. LDB 09 l.265 */
+export const sceneDuGroupeDepuis = (s: Pick<Jeu, 'scene' | 'enSceneDepuis'>, debut: number): string | undefined =>
+  (s.enSceneDepuis !== null && s.enSceneDepuis <= debut ? s.scene?.id : undefined);
+
+/** Les membres de la réserve suivie, et les bêtes hors du groupe, logés à la scène où se tient le groupe engagé, à la minute
+ *  courante. MyEdO/game#5315 ; #7726 */
+export function membresALaSceneDuGroupe(s: Jeu & CatalogueDeLaPartie): MembreLoge[] {
+  const scene = sceneDuGroupeDepuis(s, s.gameTime);
+  return scene === undefined ? [] : membresALaScene([...reserveSoumiseALEntretien(s), ...betesHorsDuGroupe(s)], s.gameTime, scene, s);
+}
+
+/** Les membres de la réserve suivie et les bêtes hors du groupe qui partagent un lieu à la minute courante, par lieu : la
+ *  scène de leur établissement, sinon leur nœud, et, non logés, la compagnie au monde qu'ils suivent. LDB 20 l.205-206 ;
+ *  MyEdO/game#5315 ; #7726 */
+export function membresAuMemeLieu(s: Jeu & CatalogueDeLaPartie): Combatant[][] {
+  const reserve = reserveSoumiseALEntretien(s);
+  const betes = betesHorsDuGroupe(s);
+  const places = [...reserve, ...betes];
+  const noeuds = new Map(places.flatMap(({ lieu }) => (lieu ? [[cleDuNoeud(lieu.noeud), lieu.noeud] as const] : [])));
+  const parLieu = new Map<string, Combatant[]>();
+  for (const [cle, noeud] of noeuds) {
+    const lieu = sceneDuLogement(noeud, s) ?? cle;
+    parLieu.set(lieu, [...(parLieu.get(lieu) ?? []), ...membresAuLogement(places, s.gameTime, noeud).map(({ heros }) => heros)]);
+  }
+  const nonLoges = new Set(membresNonLoges(reserve, reserveAuMonde(s)));
+  return [...parLieu.values(), ...s.compagnies.map((c) => [
+    ...c.reserve.map(({ heros }) => heros).filter((h) => nonLoges.has(h)),
+    ...(compagnieAuMonde(s, c) ? betes.flatMap((b) => (!b.lieu && b.compagnie === c.id ? [b.heros] : [])) : []),
+  ])];
 }
 
 /** Un séjour porte-t-il encore un minuit ou une aube à régler ? */
@@ -175,14 +312,18 @@ export function installerLeReserviste(get: Get, set: Set, membreIds: readonly st
   set({ compagnies: s.compagnies.map((c) => (touchees.has(c.id) ? { ...c, reserve: c.reserve.map(changerDeLieu) } : c)) });
 }
 
-/** Le logement de la compagnie `id` au lieu `lieu` : le premier établissement d'hébergement déclaré du lieu
- *  (`placeServices`, sans la scène du lieu) ouvert à elle (`refusDuService`), sinon, à un lieu habité (`estUneAgglomeration`), le
+/** Le logement de la compagnie `id` au lieu `lieu` : le premier établissement qui la nourrit
+ *  (`nourritLaCompagnie`), sinon le premier établissement d'hébergement déclaré du lieu
+ *  (`placeServices`, sans la scène du lieu) ouvert à elle (`refusDuService`), sinon, à un lieu habité (`estHabite`), le
  *  lieu lui-même, son gîte et son couvert (`nuitDuLogement`) ; `undefined` : aucun. LDB 57 l.36 ; MyEdO/game#6083 */
 export function logementDuLieu(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, id: IdDeCompagnie): RefDeLieu | undefined {
+  const compagnie = garanti(compagnieParId(s, id), id, 'compagnie à loger');
+  const desSiens = (lieu.services ?? []).find((svc) => nourritLaCompagnie(s, compagnie, { lieu: lieu.id, etablissement: svc.id }, svc));
+  if (desSiens) return { lieu: lieu.id, etablissement: desSiens.id };
   const hebergement = placeServices(lieu, undefined, s.catalogue)
     .find((svc): svc is ServiceDHebergement & { id: IdDEtablissement } => svc.category === 'auberge' && refusDuService(s, svc, id) === null);
   if (hebergement) return { lieu: lieu.id, etablissement: hebergement.id };
-  return estUneAgglomeration(lieu) ? { lieu: lieu.id } : undefined;
+  return estHabite(s.worldMap, lieu, s.catalogue) ? { lieu: lieu.id } : undefined;
 }
 
 /** La compagnie pilotée `id` loge chacun de ses membres vivants nommés par `membres` (absent : tous) au logement du lieu

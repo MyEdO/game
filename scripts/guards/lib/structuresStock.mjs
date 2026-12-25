@@ -58,9 +58,9 @@ export const STRUCTURES_CIBLES = [
   { concept: "monnaie", signature: "brass,silver", date: "2026-09-01" },
   { concept: "monnaie", signature: "gold,silver", date: "2026-09-01" },
   // #1595 (2026-10-15) — le PROFIL DE PROPULSION d'un navire naît CIBLE : c'est la forme que
-  // `vehicles.ts › ship.sail`/`ship.oars` et `ship-construction.ts` valident, rien à migrer.
-  { concept: "profil-de-propulsion", signature: "crew,m", date: "2026-10-15" },
-  { concept: "profil-de-propulsion", signature: "crew,m,spec", date: "2026-10-15" },
+  // `vehicles.ts › propulsions` et `ship-construction.ts` valident, rien à migrer.
+  { concept: "profil-de-propulsion", signature: "crew,m,propulsion", date: "2026-10-15" },
+  { concept: "profil-de-propulsion", signature: "crew,m,propulsion,spec", date: "2026-10-15" },
   // #1666 (2026-11-05) — le PALIER d'une table à seuils : `palierSchema` + `findTierEntry` ; ses
   // instances (surincantation, phases du jour, rangées de règle, paliers de billet) migrent au même commit.
   { concept: "palier", signature: "seuil", date: "2026-11-05" },

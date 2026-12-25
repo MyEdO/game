@@ -4,7 +4,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
-import { AUX_ARMES_DE_TEST, catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { AUX_ARMES_DE_TEST, catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { entree as sortSchema } from '../data/schemas/defs/spells';
 import { schema as talentsSchema } from '../data/schemas/defs/talents';
@@ -82,6 +84,25 @@ describe('schéma des options d’un Sort', () => {
     refuse([{ options: [option('a', { effects: ops('target', { op: 'push', meters: 2, direction: 'auChoix' }) })] }], 'aucun cap');
   });
 
+  it('une option « chaque » porte un maximum et des quantités ajoutées ; « max » seul, « ajoute » vide et la prise répétée sans gain se refusent', () => {
+    const effets = { effects: ops('target', SOIN) };
+    expect(lire([{ options: [option('a', { chaque: true, max: { bonusOf: 'force-mentale' }, ...effets }), option('b', { chaque: true, ajoute: { cibles: 1, duree: { bonusOf: 'sociabilite' } } }), option('c', { ajoute: { cibles: 2 } })] }])).toEqual([]);
+    refuse([{ options: [option('a', { max: 2, ...effets })] }], '« max »');
+    refuse([{ options: [option('a', { ajoute: {} })] }], 'retirer « ajoute »');
+    refuse([{ options: [option('a', { chaque: true, sort: { range: { kind: 'touch' } } })] }], 'rien à la deuxième prise');
+    expect(lire([{ options: [option('a', { chaque: true, ajoute: { cibles: { dice: { n: 1, sides: 10 } } } })] }])).not.toEqual([]);
+  });
+
+  it('« ajoute » s’adresse à une zone chiffrée, à un nombre de cibles ou à une Durée chiffrée, après « sort »', () => {
+    const plus = (ajoute: object, valeurs?: object) => [{ options: [option('a', { ajoute, ...(valeurs ? { sort: valeurs } : {}) })] }];
+    const zone = { target: { kind: 'area', span: 'radius', meters: 4 } };
+    refuse(plus({ zone: 1 }), 'zone chiffrée');
+    expect(lire(plus({ zone: 1 }), zone)).toEqual([]);
+    refuse(plus({ cibles: 1 }), 'nombre de cibles', zone);
+    refuse(plus({ duree: 1 }), 'Durée chiffrée', { duration: { kind: 'instant' } });
+    expect(lire(plus({ duree: 1 }, { duration: { kind: 'rounds', value: 1 } }), { duration: { kind: 'instant' } })).toEqual([]);
+  });
+
   it('refuse un id répété, dans un groupe ou d’un groupe à l’autre', () => {
     expect(lire([{ options: [option('a'), option('a')] }])).not.toEqual([]);
     refuse([{ options: [option('a')] }, { options: [option('a')] }], 'déjà dans un autre groupe');
@@ -93,6 +114,7 @@ describe('schéma des options d’un Sort', () => {
     refuse([{ options: [pose()] }], 'au plus une zone', { effects: ops('caster', ZONE) });
     expect(lire([{ options: [pose(true)] }], { effects: ops('caster', ZONE) })).toEqual([]);
     refuse([{ options: [pose(true), { ...pose(true), id: 'b' }] }], 'au plus une zone');
+    refuse([{ options: [{ ...pose(true), chaque: true }] }], 'au plus une zone');
   });
 
   it('juge les effets d’une option à la durée qu’elle pose, et son rebond au Projectile', () => {
@@ -122,13 +144,13 @@ describe('schéma des options d’un Sort', () => {
     it('les Dégâts, à un Projectile magique hors Souffle', () => {
       const PROJECTILE = 'ceux d’un Projectile magique';
       refuse(change({ damage: 4 }), PROJECTILE);
-      refuse(change({ damage: 4 }), PROJECTILE, { missile: true, breathAttack: true });
+      refuse(change({ damage: 4 }), PROJECTILE, { missile: true, breathAttack: { indice: 0 } });
       expect(lire(change({ damage: 4 }), { missile: true })).toEqual([]);
     });
 
     it('le camp visé, choisi au lancement', () => {
-      refuse(change({ target: zone(8, { choixDeCibles: true }) }), 'retirer « choixDeCibles »', { target: zone(4, { choixDeCibles: true }) });
-      expect(lire(change({ target: zone(8) }), { target: zone(4, { choixDeCibles: true }) })).toEqual([]);
+      refuse(change({ target: zone(8, { choixDeCibles: 'camp' }) }), 'retirer « choixDeCibles »', { target: zone(4, { choixDeCibles: 'camp' }) });
+      expect(lire(change({ target: zone(8) }), { target: zone(4, { choixDeCibles: 'camp' }) })).toEqual([]);
     });
 
     it('le « + » de la Durée, dans les deux sens, variantes comprises', () => {
@@ -158,6 +180,7 @@ describe('schéma des options d’un Talent', () => {
   it('l’option d’un Talent joue des effets, sans valeur du Sort', () => {
     const offre = (champs: object) => ({ domaine: { id: 'feu' }, groupes: [{ options: [option('a', champs)] }] });
     expect(lire(offre({ effects: ops('target', SOIN), sort: { range: { kind: 'touch' } } }))).toEqual([expect.stringContaining('sort')]);
+    expect(lire(offre({ ajoute: { cibles: 1 } }))).toEqual([expect.stringContaining('« ajoute »')]);
     expect(lire(offre({}))).toHaveLength(1);
   });
 });
@@ -236,6 +259,17 @@ describe('base d’un pas d’axe sous une option', () => {
     expect(overcastAxesFor(contact, false, VDM)).toEqual(['range']);
     const surSoi = { ...contact, range: { kind: 'self' }, initiales: { ...contact.initiales, range: metres(50) } } as const;
     for (const cat of [CAT, VDM]) expect(overcastAxesFor(surSoi, false, cat)).toEqual([]);
+  });
+});
+
+describe('la variante 5e d’un Sort retire les options de Surincantation que son livre n’écrit pas', () => {
+  const quatrieme = catalogueDuProcessus();
+  const cinquieme = catalogueDeTest({ ...livreDe(quatrieme), coeur: '5e' });
+  const ouvertes = (id: string, cat: typeof quatrieme) => optionsDuLancement(combattantDeTest({}), entreeDe('spells', id, cat)!, cat).flatMap((g) => g.options.map((o) => o.cle));
+  // CRB 067 l.77, l.340, l.394 ; CRB 073 l.53
+  it.each(['aneantir-les-morts-vivants', 'feu-de-l-ame', 'enchevetrement-2', 'relever-les-morts'])('« %s »', (id) => {
+    expect(ouvertes(id, quatrieme)).not.toEqual([]);
+    expect(ouvertes(id, cinquieme)).toEqual([]);
   });
 });
 

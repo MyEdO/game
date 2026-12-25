@@ -29,10 +29,11 @@ describe('libellés de saison — une SOURCE, la donnée (#1659)', () => {
   it('un libellé renommé au Compendium se relit au `select` de saison et à `seasonLabel`', () => {
     const initiales = structuredClone(weather);
     try {
-      for (const saison of initiales) {
+      for (const saison of initiales.filter((s) => s.debut)) {
         const nouveauNom = `Saison éditée ${saison.id}`;
         setDataset('weather', initiales.map((s) => s.id === saison.id ? { ...s, label: nouveauNom } : s));
-        expect(choixDuNoeud(saisonSchema)?.find((c) => c.valeur === saison.id)?.libelle).toBe(nouveauNom);
+        const duCalendrier = saisonSchema.safeParse(saison.id).success;
+        expect(choixDuNoeud(saisonSchema)?.find((c) => c.valeur === saison.id)?.libelle, 'le `select` n’offre que les saisons du calendrier').toBe(duCalendrier ? nouveauNom : undefined);
         expect(seasonLabel(saison.id)).toBe(nouveauNom);
       }
     } finally {
@@ -40,8 +41,8 @@ describe('libellés de saison — une SOURCE, la donnée (#1659)', () => {
     }
   });
 
-  it('`seasonLabel` résout les quatre saisons par leur id STABLE', () => {
-    expect(weather.map((s) => s.id)).toEqual(['printemps', 'ete', 'automne', 'hiver']);
+  it('`seasonLabel` résout chaque saison par son id STABLE, celles du calendrier comprises', () => {
+    expect(weather.filter((s) => s.debut).map((s) => s.id)).toEqual(expect.arrayContaining([...saisonSchema.options]));
     for (const s of weather) expect(seasonLabel(s.id)).toBe(s.label);
   });
 

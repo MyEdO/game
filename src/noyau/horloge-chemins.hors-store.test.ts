@@ -1,4 +1,4 @@
-import { maladieAuxDes } from '../engine/maladie.testkit';
+import { enJours, maladieAuxDes } from '../engine/maladie.testkit';
 /**
  * #668, #2817 D7 — chaque chemin RÉEL qui avance l'horloge hors `avancerLeTemps` (nuit du joueur `restFlow`,
  * voyages terrestre `travelFlow`, fluvial `riverVoyageFlow` et en mer `seaVoyageFlow`) passe par l'écrivain
@@ -18,7 +18,7 @@ import { createHero, skillCharacteristicById } from '../engine/character';
 import { creditBourse } from './bourseFlow';
 import { buildScene } from './mapSpec';
 import { fixtureText } from '../i18n/fixtureText';
-import { campaignStart, MINUTES_PER_DAY } from '../engine/clock';
+import { campaignStart, MINUTES_PER_DAY, minutesUntilNext } from '../engine/clock';
 import { contractDisease } from '../engine/disease';
 import { makeRNG } from '../engine/dice';
 import { faitsDe } from '../engine/faits';
@@ -93,12 +93,12 @@ describe('l’horloge des chemins réels tire l’échéancier (#668)', () => {
         { id: lieuDeTest('A'), label: 'Grünburg', pos: { x: 0, y: 0 }, scene: { id: 'quai-a' } },
         { id: lieuDeTest('B'), label: 'Altdorf', pos: { x: 90, y: 0 }, scene: { id: 'quai-b' } },
       ],
-      routes: [{ id: 'r-reik', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 45, modes: ['barge-fluviale', 'pied'], river: true, inns: true, perilDie: 0 }],
+      routes: [{ id: 'r-reik', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 45, modes: ['barge-fluviale', 'pied'], voie: { id: 'fluvial' }, inns: true, perilDie: 0 }],
     };
     const quai = (id: string) => buildScene({ id, label: id, desc: '.', size: [8, 6], terrain: 'planches', heroStart: [2, 3] });
     seedBattleRng(7);
     const passager = tousLesHerosDeScenario(idsDeTest)[0];
-    gunnar.diseases = [contractDisease('verole-urticante', { incubation: 0, duration: 5 })!];
+    gunnar.diseases = [contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) })!];
     get().fixerLeGroupe([gunnar, passager]);
     get().chargerLeProjet({ scenes: [quai('quai-a'), quai('quai-b')], entryId: 'quai-a', worldMap: reik, projet: null });
     set({ travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [], flags: {}, scheduledEffects: [] });
@@ -119,7 +119,7 @@ describe('l’horloge des chemins réels tire l’échéancier (#668)', () => {
         { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
         { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' }, port: { taille: 3, richesse: 3, production: ['bois-mer'] } },
       ],
-      routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+      routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
     };
     set({
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 3), worldMap: mer, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), gameTime: 8 * 60, lastUpkeepDay: 0, suspendedCascades: [],
@@ -145,7 +145,7 @@ describe('l’équipage collectif avance avec l’horloge (#4243)', () => {
   }
 
   it.each([['à quai', 'port'], ['en mer', undefined]] as const)('%s, sa maladie guérit au bout de sa Durée', (_lieu, escale) => {
-    navire({ diseases: [contractDisease('verole-urticante', { incubation: 0, duration: 2 })!] }, escale);
+    navire({ diseases: [contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(2) })!] }, escale);
     get().avancerLeTemps(3 * MINUTES_PER_DAY);
     expect(get().vessel!.porteurDeLEquipage?.diseases ?? []).toEqual([]);
     expect(faitsDe(get().journal)).toContainEqual({ genre: 'maladie', cible: WORLD_STEP_OWNER, camp: 'groupe', id: 'verole-urticante', issue: 'guerie', valeur: -1 });
@@ -156,8 +156,12 @@ describe('l’équipage collectif avance avec l’horloge (#4243)', () => {
     const aux = { joursSansVivreFrais: 30, joursDeSoupe: 0 };
     navire({ diseases: [scorbut()], regimeDeBord: aux }, 'port');
     const avant = get().vessel!.porteurDeLEquipage!.diseases![0].minutesLeft;
-    get().avancerLeTemps(MINUTES_PER_DAY);
-    expect(get().vessel!.porteurDeLEquipage!.diseases![0].minutesLeft).toBe(avant - MINUTES_PER_DAY);
+    const auPremierMinuit = minutesUntilNext(get().gameTime, 0);
+    for (const minutes of [auPremierMinuit + 100, MINUTES_PER_DAY - 100, 600]) get().avancerLeTemps(minutes);
+    expect(get().vessel!.porteurDeLEquipage!.diseases![0].minutesLeft).toBe(avant - MINUTES_PER_DAY - 600);
+    navire({ diseases: [scorbut()], regimeDeBord: aux }, 'port');
+    get().avancerLeTemps(auPremierMinuit + MINUTES_PER_DAY + 600);
+    expect(get().vessel!.porteurDeLEquipage!.diseases![0].minutesLeft, 'd’un seul pas').toBe(avant - MINUTES_PER_DAY - 600);
     navire({ diseases: [scorbut()], regimeDeBord: aux });
     get().avancerLeTemps(MINUTES_PER_DAY);
     expect(get().vessel!.porteurDeLEquipage!.diseases![0].minutesLeft).toBe(avant);

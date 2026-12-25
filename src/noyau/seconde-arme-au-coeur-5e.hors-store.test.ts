@@ -39,7 +39,7 @@ const FIXTURES = {
     { id: ASSAUT, type: 'talents', label: 'Assaut de fixture', max: 1, test: null, desc: '', specs: [], source: SOURCE,
       effects: [{ trigger: 'onHit', on: 'soi', attackType: 'melee', flow: {
         kind: 'si', condition: { kind: 'compare', subject: { who: 'caster', field: 'advantage' }, op: '>=', value: 1 },
-        alors: { kind: 'choix', invite: 'Assaut', icon: 'action/attaque-gratuite', oui: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate', coutEnAvantage: 1 }] } } },
+        alors: { kind: 'choix', invite: 'Assaut', icon: 'action/attaque-gratuite', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate', coutEnAvantage: 1 }] } } }, { id: 'non', label: 'Non' }] },
       } }] },
   ],
 } satisfies Parameters<typeof catalogueAvec>[0];

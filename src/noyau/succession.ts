@@ -1,7 +1,10 @@
+import { entreeDePiste } from '../engine/journal';
 import { estUnHeros } from '../engine/relations';
 import type { Combatant, Destinee } from '../engine/types';
+import type { PlayerText } from '../i18n/playerText';
 import { siegeDuHeros } from './sieges';
 import type { Jeu } from './etat';
+import type { Get, Set } from './flowTypes';
 import { idDeRosterDuMembre } from './persistance/roster';
 import {
   inscrireLeNouveauParticipant,
@@ -9,11 +12,15 @@ import {
   type IdParticipantDeCampagne,
 } from './participantsDeCampagne';
 
-/** Ce qu'un joueur tient d'un héros sorti pour son prochain, reçu au premier jeu du successeur (`premierJeuDuHeros`) : un
- *  Point de Destin (CRB 021 l.203), ou des PX (LDB 05 l.800, l.842 ; DPG 22 l.73). */
+/** Ce qu'un joueur tient d'un héros sorti pour son prochain : un Point de Destin (CRB 021 l.203), des PX (LDB 05 l.800,
+ *  l.842 ; LDB 10 l.315 ; DPG 22 l.73), ou les Ambitions que reprend un parent (`ambitions`), offertes au successeur une fois (`offerte`,
+ *  `proposerLesReprises`, DPG 22 l.73). */
+type DonDeSuccession = { don: 'destin' } | { don: 'px'; px: number } | { don: 'ambitions'; nom: PlayerText; ambitions: string[]; offerte?: true };
+
+/** Un don, reçu au premier jeu du successeur (`premierJeuDuHeros`). */
 export type DroitDeSuccession = {
   sortantId: string; participantId: IdParticipantDeCampagne; successeurId?: string;
-} & ({ don: 'destin' } | { don: 'px'; px: number });
+} & DonDeSuccession;
 
 /** CRB 021 l.203 ; MyEdO/game#7318 */
 export interface EtatDeSuccession {
@@ -24,10 +31,19 @@ export interface EtatDeSuccession {
 
 /** Ajoute à `s` le droit que `droit` ouvre au joueur de son sortant, une fois par sortant et par don ; `s` inchangé sans
  *  joueur connu (`titulaireParHeros`). */
-export function ouvrirLeDroit(s: EtatDeSuccession, sortantId: string, don: { don: 'destin' } | { don: 'px'; px: number }): EtatDeSuccession {
+export function ouvrirLeDroit(s: EtatDeSuccession, sortantId: string, don: DonDeSuccession): EtatDeSuccession {
   const participantId = joueurDe(s, sortantId);
   if (participantId === undefined || s.droits.some((d) => d.sortantId === sortantId && d.don === don.don)) return s;
   return { ...s, droits: [...s.droits, { sortantId, participantId, ...don }] };
+}
+
+/** La part des PX gagnés par `h` qui revient au prochain héros de son joueur. LDB 05 l.800, l.842 ; LDB 10 l.315 ; DPG 22 l.73 */
+export const partDuSuccesseur = (h: Combatant): number => Math.floor((h.xpGagnes ?? 0) / 2);
+
+/** Ouvre au joueur de `heros`, sorti par `sortie`, son droit à `px` PX pour son prochain héros, et le dit au journal. */
+export function transmettre(get: Get, set: Set, heros: { id: string; nom: PlayerText }, sortie: 'retraite' | 'mort', px: number): void {
+  set((s) => ({ succession: ouvrirLeDroit(s.succession, heros.id, { don: 'px', px }) }));
+  get().ecrireAuJournal(entreeDePiste({ genre: 'succession', sortie, heros, px }));
 }
 
 /** Le joueur qui a joué le héros `id` le premier. CRB 021 l.203 */
@@ -117,7 +133,7 @@ export function premierJeuDuHeros(
   const droitsApres = droits.map((droit) => {
     if (droit.participantId !== participant || droit.successeurId !== undefined) return droit;
     if (droit.don === 'destin') destin++;
-    else px += droit.px;
+    else if (droit.don === 'px') px += droit.px;
     return { ...droit, successeurId: heros.id };
   });
   return {

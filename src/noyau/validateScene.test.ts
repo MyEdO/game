@@ -4,7 +4,7 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import { architectureSelectionForWarning, validateScene, type Warning } from './validateScene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { enjeuParleSousCatalogue } from '../data/schemas/catalogue/enjeuDeCascade';
 import { enjeuParle } from '../data/schemas/catalogue/enjeux';
 import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
@@ -40,6 +40,7 @@ const CAT = catalogueDeTest({
   'structures.json': [
     structureDeTest('porte', 'porte'), structureDeTest('solide-porte-en-bois', 'porte'),
     structureDeTest('mur-a-ossature-en-bois', 'mur'), structureDeTest('mur-en-bois', 'mur'),
+    { ...structureDeTest('cloture-en-clayonnage', 'mur'), occulte: false },
   ],
   'structureAppearance.json': ['mur', 'auberge-relais-imperiale'].map((id) => ({
     id, type: 'structureAppearance', label: id, kit: 'colombage', face: '#665544', post: '#554433',
@@ -72,7 +73,7 @@ const CAT = catalogueDeTest({
   ],
   'vehicles.json': [{
     id: 'diligence', type: 'vehicles', label: 'Diligence de test', icon: 'voyage/diligence', source,
-    hull: { char: { endurance: 40, B: 50 }, bodyShape: 'vehicule', propulsion: 'terrestre', footprint: 2 },
+    hull: { char: { endurance: 40, B: 50 }, bodyShape: 'vehicule', footprint: 2 }, voies: [{ voie: { id: 'terrestre' } }],
   }],
   'apparences.json': [
     { id: 'epee', type: 'apparences', label: 'Épée' },
@@ -93,7 +94,7 @@ const CAT = catalogueDeTest({
     id: 'disponibilite', type: 'disponibilite', label: 'Disponibilité au port du banc',
     dispoPct: [], barterRatios: [], colonneParTaille: { 1: 'village' }, provenanceDeColonneParTaille: { maison: 'Taille du port de test.' },
   },
-  'trappings.json': [{
+  'trappings.json': [MAINS_NUES_DE_TEST, {
     id: 'arme-simple', type: 'trappings', label: 'Arme de test', accord: 'feminin', categorie: 'melee', subType: { id: 'base' },
     enc: 1, availability: 'commune', reach: 'Moyenne', loc: null, pa: null, damage: { plusBF: true, flat: 4 },
     qualities: [], price: { gold: 1, silver: 0, brass: 0 }, source,

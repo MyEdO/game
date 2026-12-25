@@ -24,6 +24,7 @@ import {
   plancher,
   ouLesLibelles,
   traitOctroyeLisible,
+  tempsDeLaMaladieDite,
 } from './humanize';
 import { CHAR_LABELS, HIT_LOCATION_LABELS, montantAffiche } from '../../engine/types';
 import { lignesSocialesDeLaPsy } from '../../engine/skills';
@@ -57,10 +58,10 @@ export type OpRowCtx = DrsDuCtx;
  *  value + slBonus(ctx, valuePerSL))`) — MÊME arithmétique, jamais une seconde. `undefined` quand
  *  le DR est inconnu ou que la base n'est pas un littéral (dé, Bonus de Caractéristique). */
 function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, ctx: OpRowCtx | undefined): number | undefined {
-  if (perSL == null || (perSL.de ? ctx?.[CHAMP_DU_DR[perSL.de]] : ctx?.issue) == null) return undefined;
+  if (perSL == null || !ctx || (perSL.de === 'auteur' ? ctx?.jetDeLAuteur?.sl : perSL.de ? ctx[CHAMP_DU_DR[perSL.de]] : ctx.issue) == null) return undefined;
   const base = value ?? 1;
   if (typeof base !== 'number') return undefined;
-  return Math.max(1, base + slBonus(ctx!, perSL));
+  return Math.max(1, base + slBonus(ctx, perSL));
 }
 
 /** Une op → SA ligne Codex. Ancre nominative quand un id résout dans une catégorie EXISTANTE, sinon
@@ -173,8 +174,10 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       return { t: 'ref', category: 'trappings', id: o.objet.id, label, show: label, badge: compte || echelle ? `×${compte || 1}${echelle}` : undefined };
     }
     case 'contractDisease': {
+      if (!o.disease) return textRow(o, cat);
       const label = refLabel('maladies', { id: o.disease.id }, undefined, cat);
-      return { t: 'ref', category: 'maladies', id: o.disease.id, label, show: label };
+      const temps = tempsDeLaMaladieDite(o);
+      return { t: 'ref', category: 'maladies', id: o.disease.id, label, show: label, ...(temps ? { badge: o.contraction === false ? `+${temps}` : temps } : {}) };
     }
     case 'exposeDisease': {
       const label = refLabel('maladies', { id: o.disease.id }, undefined, cat);
@@ -193,15 +196,18 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'summon': {
       if (o.creature.id === SERVITEUR_DIVIN) return textRow(o, cat); // le dieu du lanceur la désigne : pas d'ancre
       const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
-      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `×${humanizeFormula(o.count, cat)}${o.aDistance != null ? t('codex.op.invocation.aDistance', { n: humanizeFormula(o.aDistance, cat) }) : ''}${o.allyOfCaster === false ? ' (hostile)' : ''}` };
+      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `×${humanizeFormula(o.count, cat)}${o.aDistance != null ? t('codex.op.invocation.aDistance', { n: humanizeFormula(o.aDistance, cat) }) : ''}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}` };
+
     }
     case 'scheduleRespawn': {
       const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
-      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `${humanizeFormula(o.delayDays, cat)} j` };
+      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: o.delayRounds === undefined ? `${humanizeFormula(o.delayDays ?? 0, cat)} j` : `${humanizeFormula(o.delayRounds, cat)} Rounds` };
     }
     case 'polymorph': {
-      const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
-      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label };
+      if (o.creatures.length > 1) return textRow(o, cat);
+      const [id] = o.creatures;
+      const label = refLabel('creatures', { id }, undefined, cat);
+      return { t: 'ref', category: 'creatures', id, label, show: label };
     }
     case 'transform': {
       if (!o.creature) return textRow(o, cat); // deltas purs sans forme visuelle référencée

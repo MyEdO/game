@@ -29,7 +29,7 @@ export function findTierEntry<T extends { seuil: number }>(table: readonly T[], 
  * `max: null` pour la DERNIÈRE bande (« 71 et + », LDB 07 l.70 ; « 4 ou plus », MDG 15 l.383 ;
  * « 81+ », MDG 12 l.129 ; « 96 ou plus », AA 10 l.127 ; « 101 ou plus », MDG 14 l.188), `min: null`
  * pour la PREMIÈRE (« 50 ou moins », MDG 14 l.199 ; « –5 ou moins », MDG 13 l.75). Aussi la DERNIÈRE bande qu'un
- * modificateur porte au-delà de la dernière face : la Météo d'Étape, EDOC 08 l.230 (lue comme LDB 40 l.89, MDG 15 l.235).
+ * modificateur porte au-delà de la dernière face : la Météo d'Étape, EDOC 08 l.230 (lue comme LDB 40 l.89, MDG 15 l.175).
  */
 export interface BandeOuverte { min: number | null; max: number | null }
 
@@ -42,6 +42,13 @@ export interface BandeOuverte { min: number | null; max: number | null }
  */
 export function tableOuverte<T extends BandeOuverte>(bandes: readonly T[]): (T & { min: number; max: number })[] {
   return bandes.map((b) => ({ ...b, min: b.min ?? Number.NEGATIVE_INFINITY, max: b.max ?? Number.POSITIVE_INFINITY }));
+}
+
+/** L'issue `{ reussi, sl }` tombe-t-elle dans la bande de DR `bande`, bornes incluses, au verdict `on` si elle en exige un ?
+ *  PUR. */
+export function estDansLaBande(bande: { readonly on?: string; readonly minSL?: number; readonly maxSL?: number }, { reussi, sl }: { readonly reussi: boolean; readonly sl: number }): boolean {
+  return (bande.on === undefined || bande.on === (reussi ? 'reussite' : 'echec'))
+    && (bande.minSL === undefined || sl >= bande.minSL) && (bande.maxSL === undefined || sl <= bande.maxSL);
 }
 
 /** GRAPHIE UNIQUE d'une bande, telle qu'elle se lit sur le tableau imprimé : bornes cadrées sur les

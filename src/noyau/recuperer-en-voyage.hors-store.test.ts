@@ -16,7 +16,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { avecLesProfils } from '../engine/profilsDeVoyageDeTest.testkit';
-import { cloreLEtapeDeRepos, journeeDeRepos } from '../engine/rest';
+import { cloreLEtapeDeRepos, journeesDeRepos } from '../engine/rest';
 import type { Combatant } from '../engine/types';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -32,7 +32,7 @@ const cat = catalogueDuBanc();
 
 describe('l’Étape de repos couvre ses jours, de son ouverture à sa fin (EDOC 08 l.176)', () => {
   let h: Combatant;
-  const couverts = () => [JOUR - 1, JOUR, JOUR + 1, JOUR + 2].filter((jour) => journeeDeRepos(h, { jour }, cat)).map((j) => j - JOUR);
+  const couverts = () => [JOUR - 1, JOUR, JOUR + 1, JOUR + 2].filter((jour) => journeesDeRepos(h, { jour }, cat) > 0).map((j) => j - JOUR);
   beforeEach(() => { h = { ...blesseDeTest(1, { id: 'h', kind: 'heros' }), etapeDeRepos: { du: JOUR } }; });
 
   it('en cours, elle dure ; finie, elle garde son dernier jour', () => {
@@ -64,7 +64,7 @@ describe('l’Étape de repos couvre ses jours, de son ouverture à sa fin (EDOC
   it('sans Étape de repos, seul un repos déclaré avant l’aube du jour compte (LDB 18 l.296 ; CRB 038 l.13)', () => {
     delete h.etapeDeRepos;
     const aube = JOUR * MINUTES_PER_DAY + dawnMinute(cat);
-    expect([aube, aube + 1, undefined].map((reposDepuis) => journeeDeRepos(h, { jour: JOUR, reposDepuis }, cat))).toEqual([true, false, false]);
+    expect([aube, aube + 1, undefined].map((reposDepuis) => journeesDeRepos(h, { jour: JOUR, reposDepuis }, cat))).toEqual([1, 0, 0]);
   });
 });
 
@@ -114,10 +114,10 @@ describe('Récupérer rend le Bonus d’Endurance d’une journée de repos (EDO
     expect(hero().wounds.current - 1).toBe(poste === 'recuperer' ? be(hero()) : 0);
   });
 
-  it.each([{ poste: 'recuperer', journees: 2 }, { poste: 'rester-aux-aguets', journees: 1 }])('$poste, deux nuits dormies d’office à l’arrivée, Tests ratés : $journees journée(s) de repos', ({ poste, journees }) => {
+  it.each([{ poste: 'recuperer', journees: 2 }, { poste: 'rester-aux-aguets', journees: 1 }])('$poste, deux nuits dormies à l’arrivée, Tests ratés : $journees journée(s) de repos', ({ poste, journees }) => {
     const { get, hero } = enRoute([blesse()], poste);
     expect(get().travelPlan, 'arrivé').toBeNull();
-    lesDesA(10, 100, () => { get().reposerLeGroupe(2); });
+    lesDesA(10, 100, () => { get().reposerLeGroupe(2); draineEtapes(get); });
     expect(hero().wounds.current - 1).toBe(journees * be(hero()));
   });
 
@@ -126,7 +126,7 @@ describe('Récupérer rend le Bonus d’Endurance d’une journée de repos (EDO
     const nuits = [marche, 1].map((de) => {
       const avant = hero().wounds.current;
       get().fenetreValider('repos');
-      const jets = derouler(100, { 'marche-forcee': de });
+      const jets = derouler(100, { 'marche-forcee': de, campement: 1 });
       expect(jets.map((e) => e.kind)).toEqual(expect.arrayContaining(['marche-forcee', 'recuperation']));
       return hero().wounds.current - avant;
     });
@@ -136,7 +136,7 @@ describe('Récupérer rend le Bonus d’Endurance d’une journée de repos (EDO
   it('un Exténué souffert après l’arrivée n’annule pas l’Étape finie', () => {
     const { hero, get } = enRoute([blesse()], 'recuperer');
     poserLEtat(hero(), 'extenue', 1, cat);
-    lesDesA(10, 100, () => { get().reposerLeGroupe(1); });
+    lesDesA(10, 100, () => { get().reposerLeGroupe(1); draineEtapes(get); });
     expect(hero().wounds.current - 1).toBe(be(hero()));
   });
 

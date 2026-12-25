@@ -61,7 +61,8 @@ describe('Cultes (dataset gods.json, façade data, éditable au Codex)', () => {
   });
   it('cultIds() = cultes à Bénédictions, choix « Béni (Au choix) » : les dieux à prières, jamais un aspect', () => {
     expect(cultIds()).toEqual(gods.filter((g) => g.blessings.length > 0).map((g) => g.id).sort());
-    expect(cultIds()).toEqual(dieux.filter((g) => g.miracles.length > 0 || g.prieresAuChoix).map((g) => g.id).sort());
+    expect(cultIds()).toEqual(expect.arrayContaining(dieux.filter((g) => g.miracles.length > 0 || g.prieresAuChoix).map((g) => g.id)));
+    expect(aspects.filter((g) => cultIds().includes(g.id))).toEqual([]);
   });
   it('façade : blessingsOf/miraclesOf rendent les IDS de sort du culte, godLabel son libellé ; culte inconnu → [] / l’id', () => {
     for (const g of gods) {

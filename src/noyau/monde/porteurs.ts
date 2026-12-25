@@ -14,8 +14,7 @@ import { isWeaponActive } from '../../engine/weaponLoad';
 import { sourceCombattant, type SourceEnVue } from '../../engine/psychology';
 import type { BattleState } from '../etat';
 import type { Scene } from './scene';
-import { cibleDegagee, makeLosMemo } from './lineOfSight';
-import { smokeOf } from './combatGeometry';
+import { cibleDegagee, makeLosMemo, pointDeVueDe, type VoileDeVue } from './lineOfSight';
 import { inBattleId } from './combatants';
 
 /** Les combattants en Ligne de Vue de `porteur` (lui exclu) que `retenu` garde, jugé AVANT la Ligne de Vue :
@@ -23,22 +22,22 @@ import { inBattleId } from './combatants';
  *  l'Inconscient). Paresseux : un lecteur qui cherche le premier s'arrête au premier. Sans position, rien n'est
  *  en vue. */
 export function* sourcesEnVue(
-  battle: BattleState, scene: Scene, porteur: Combatant, retenu: (s: Combatant) => boolean = () => true,
+  battle: BattleState, scene: Scene, voile: VoileDeVue, porteur: Combatant, retenu: (s: Combatant) => boolean = () => true,
   cat: Catalogue = catalogueDuProcessus(),
 ): Generator<Combatant, void, undefined> {
-  const depuis = porteur.pos;
-  if (!depuis) return;
-  const voit = makeLosMemo(scene, smokeOf(battle), cat).clear;
+  if (!porteur.pos) return;
+  const depuis = pointDeVueDe(porteur, porteur.pos);
+  const voit = makeLosMemo(scene, voile, cat).clear;
   for (const s of battle.combatants) if (s.id !== porteur.id && s.pos && retenu(s) && cibleDegagee(scene, depuis, s, voit, cat)) yield s;
 }
 
 /** Les sources psychologiques en vue de `porteur` : les combattants de `sourcesEnVue` que `retenu` garde, puis
  *  l'étiquette de la scène et celles des objets qu'ils portent. #3045 */
 export function sourcesPsyEnVue(
-  battle: BattleState, scene: Scene, porteur: Combatant, retenu: (s: Combatant) => boolean, resolveTrapping: TrappingResolver,
+  battle: BattleState, scene: Scene, voile: VoileDeVue, porteur: Combatant, retenu: (s: Combatant) => boolean, resolveTrapping: TrappingResolver,
   cat: Catalogue = catalogueDuProcessus(),
 ): SourceEnVue[] {
-  const combattants = [...sourcesEnVue(battle, scene, porteur, retenu, cat)];
+  const combattants = [...sourcesEnVue(battle, scene, voile, porteur, retenu, cat)];
   return [
     ...combattants.map(sourceCombattant),
     ...etiquetteDeScene(scene),
@@ -46,7 +45,7 @@ export function sourcesPsyEnVue(
   ];
 }
 
-/** #3045 Q4 ; EDOC 12 l.170-197 */
+/** #3045 Q4 ; EDOC 12 l.170-192 */
 export function etiquettesDesObjetsPortes(porteur: Combatant, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Extract<SourceEnVue, { genre: 'etiquette' }>[] {
   if (porteur.dead || porteur.outOfRencontre) return [];
   return (porteur.items ?? []).flatMap((objet) => {

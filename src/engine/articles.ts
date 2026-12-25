@@ -7,17 +7,19 @@ import type { QualityRef } from '../data/schemas/grammaire/reference';
 import type { UniteAchetable } from '../data/schemas/merchants.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { parseRefKey, refKey } from './careerSlots';
 import { isTradable } from './disponibilite';
-import { prixDeFicheDeLObjet } from './items';
+import { estLieAUnDomaine, prixDeFicheDeLObjet } from './items';
 import type { Money } from './money';
+import { sujetDeLObjet } from './remedesDuCommerce';
 import type { Availability } from './types';
 
 /** Ligne de catalogue GÉNÉRALISÉE (#619 Lot A) — trapping OU UNITÉ vendue par archétype (`unitKinds`,
  *  véhicule `vehicles.json` / créature-monture `creatures.json`, facette `purchase`).
- *  SOURCE UNIQUE du triplet label/prix/Disponibilité, réutilisée par le STOCK (`computeFreshStockLines`),
+ *  SOURCE UNIQUE du triplet label/prix/Disponibilité, réutilisée par le STOCK (`tirerLeReassort`),
  *  le PAIEMENT (`payerLesAchats`) et la COMMANDE (`orderCatalog`) — jamais un lookup de prix dupliqué par site.
  *  `unit` absent = trapping ordinaire (achat → objet de sac) ; présent = achat → POSSESSION (`kind`/id du catalogue). */
 export interface CatalogEntry {
@@ -37,6 +39,14 @@ const JEUNE = 'jeune';
 
 /** La clé d'article de l'unité `u`. */
 export const cleDeLUnite = (u: UniteVendue): string => refKey(u.id, u.jeune ? JEUNE : undefined);
+
+/** Les clés d'article sous lesquelles se vend l'objet de fiche `t` : une par spécialisation quand elle fixe son prix
+ *  (`sujetDeLObjet`) ou le Domaine auquel il se lie (`estLieAUnDomaine`), sinon la sienne. CRB 097 l.15-17 ; VDM 12 l.23, l.48 */
+export function clesDeLObjet(t: Pick<TrappingData, 'id' | 'specsSource'>, cat: Catalogue): string[] {
+  const lie = estLieAUnDomaine({ trappingId: t.id }, cat);
+  const specs = poolDeSpecs(t, cat).filter((spec) => lie || sujetDeLObjet(t, spec, cat));
+  return specs.length ? specs.map((spec) => refKey(t.id, spec)) : [t.id];
+}
 
 /** L'entrée de catalogue de l'article `cle` (`refKey`) : un objet, à sa spécialisation et au prix qu'elle lui fixe
  *  (`sujetDeLObjet`), ou une unité, une bête jeune à son prix propre. CRB 097 l.15-17 ; ADE3 69 l.13 */

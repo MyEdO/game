@@ -4,8 +4,10 @@
  */
 import { apercuDe, cadre, medaillon, moinsPlus, plaque, type Apercu, type DessinDIcone, type Reglage } from './kit';
 import { disque } from './marques';
-import { de, etiquette, nom, releve, rubrique, sousTitre } from './textes';
+import { de, etiquette, mesureDuNom, nom, releve, rubrique, sousTitre } from './textes';
 
+/** Au-delà de ces lettres, le nom du cartouche de titre ou d'un hôte de la scène se resserre. */
+export const NOM_LONG = 23;
 /** Le cartouche : le médaillon de ce dont on parle (`icone`, son dessin), son nom, son étiquette (`marque`) et ce qu'il est
  *  (`sous`, une ligne ou plusieurs) ; `taille` `ligne` (médaillon moyen ; `ferme` : ce qu'il nomme est fermé), ou
  *  `titre` : celui de l'écran, dans son cadre de chêne (`attrs`, ceux du cadre), médaillon de fer inerte ; `cle` : le rôle
@@ -14,7 +16,7 @@ import { de, etiquette, nom, releve, rubrique, sousTitre } from './textes';
 export const cartouche = ({ icone, nom: nomme, sous = '', marque = '', taille = 'ligne', ferme = false, cle = '', attrs = '', fin = '' }: { icone: DessinDIcone; nom: string; sous?: string | string[]; marque?: string; taille?: 'ligne' | 'titre'; ferme?: boolean; cle?: string; attrs?: string; fin?: string }) => {
   const deTitre = taille === 'titre';
   const tenu = `${nomme}${marque ? etiquette({ texte: marque, teinte: 'or' }) : ''}`;
-  const corps = `${deTitre ? medaillon(icone, { taille: 'grand', inerte: true }) : medaillon(icone, { ferme })}<div>${deTitre ? `<div class="n gothique"${releve(cle)}>${tenu}</div>` : nom({ texte: tenu, taille: 'grand', cle })}${[sous].flat().filter(Boolean).map((s) => sousTitre({ texte: s })).join('')}</div>`;
+  const corps = `${deTitre ? medaillon(icone, { taille: 'grand', inerte: true }) : medaillon(icone, { ferme })}<div>${deTitre ? `<div class="n gothique${nomme.length > NOM_LONG ? ' long' : ''}"${releve(cle)}>${tenu}</div>` : nom({ texte: tenu, taille: 'grand', cle })}${[sous].flat().filter(Boolean).map((s) => sousTitre({ texte: s })).join('')}</div>`;
   const figure = `<div class="cartouche" data-primitive="cartouche">${corps}</div>`;
   return deTitre ? cadre(`${figure}${fin}`, { fond: 'bois', classe: 'de-titre', attrs }) : `${figure}${fin}`;
 };
@@ -58,7 +60,7 @@ export interface Carte {
   armee?: boolean; fermee?: boolean; choisie?: boolean; hors?: boolean; retrait?: boolean; courte?: boolean; funeste?: boolean;
 }
 export const carte = ({ nom: nomme, sous, attrs, portrait = '', corps = '', marque = '', titre = '', bulle = '', apercu, armee = false, fermee = false, choisie = false, hors = false, retrait = false, courte = false, funeste = false }: Carte) =>
-  `<button type="button" class="plaque ${fermee ? 'fer fermee' : 'laiton'} carte${armee ? ' armee' : ''}${choisie ? ' choisie' : ''}${hors ? ' hors' : ''}${retrait ? ' retrait' : ''}${courte ? ' courte' : ''}${funeste ? ' funeste' : ''}${corps ? ' a-corps' : ''}" ${attrs} aria-pressed="${choisie}"${fermee ? ' disabled' : ''}${titre ? ` data-bulle="${titre}"` : ''}${apercuDe(apercu)} data-primitive="carte"><div>${portrait}<div class="qui"><div class="n gothique">${nomme}</div><div class="c" data-secondaire>${sous}</div>${corps ? `<div class="corps-de-carte">${corps}</div>` : ''}</div>${marque ? `<div class="marque-de-carte">${etiquette({ texte: marque })}</div>` : ''}${bulle}</div></button>`;
+  `<button type="button" class="plaque ${fermee ? 'fer fermee' : 'laiton'} carte${armee ? ' armee' : ''}${choisie ? ' choisie' : ''}${hors ? ' hors' : ''}${retrait ? ' retrait' : ''}${courte ? ' courte' : ''}${funeste ? ' funeste' : ''}${corps ? ' a-corps' : ''}" ${attrs} aria-pressed="${choisie}"${fermee ? ' disabled' : ''}${titre ? ` data-bulle="${titre}"` : ''}${apercuDe(apercu)} data-primitive="carte"><div>${portrait}<div class="qui"><div class="n gothique"${corps ? ` style="${mesureDuNom(nomme)}"` : ''}>${nomme}</div><div class="c" data-secondaire>${sous}</div>${corps ? `<div class="corps-de-carte">${corps}</div>` : ''}</div>${marque ? `<div class="marque-de-carte">${etiquette({ texte: marque })}</div>` : ''}${bulle}</div></button>`;
 
 /** Une pièce de monnaie : un disque teint de son métal, qui porte `texte` (un nombre, une abréviation). */
 export const monnaie = (metal: 'or' | 'argent' | 'cuivre', texte: string | number) => `<span class="monnaie ${metal}" data-primitive="monnaie">${texte}</span>`;

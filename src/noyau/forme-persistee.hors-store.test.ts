@@ -31,7 +31,6 @@ import { entityBlockedAt } from './monde/sceneRules';
 import { findPropById, findSpellById } from '../data/index';
 import { spellEffectOps } from '../engine/flowCore';
 import { applyOps } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 /** Porteur sans séquelle. */
@@ -83,7 +82,7 @@ describe('forme persistée — ce que le chargement lit', () => {
   });
   it('une op de Talent hors grammaire (`grantTalent`) lève à `applyOps` (#1473)', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    expect(() => applyOps(h, [{ op: 'grantTalent', talentId: 'chanceux' } as never], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) })).toThrow();
+    expect(() => applyOps(h, [{ op: 'grantTalent', talentId: 'chanceux' } as never], { auteurId: null, idNeuf: idsDeTest })).toThrow();
   });
   it('l’empreinte d’un décor à recette TOURNE avec son cap (#1509)', () => {
     const scene = emptyScene('scene-test', 12, 12);
@@ -96,12 +95,13 @@ describe('forme persistée — ce que le chargement lit', () => {
   });
 
   it('les rayons de lumière PERSISTÉS sont en MÈTRES (#1507)', () => {
-    const lumiere = spellEffectOps(findSpellById('lumiere')!.effects).find((o) => o.op === 'light')!;
+    const lanterne = 20;
+    const lumiere = spellEffectOps(findSpellById('lumiere')!.effects).find((o) => o.op === 'light' && o.radiusM === lanterne)!;
     expect((lumiere as unknown as Record<string, unknown>).radiusTiles, 'graphie en cases ressuscitée').toBeUndefined();
     const porteur = hero38();
-    applyOps(porteur, [lumiere], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Lumière' });
+    applyOps(porteur, [lumiere], { auteurId: null, idNeuf: idsDeTest, label: 'Lumière' });
     const effet = (porteur.activeEffects ?? []).find((e) => e.light)!;
-    expect(effet.light!.radiusM, 'la forme PERSISTÉE porte les mètres du folio (LDB 74 l.58)').toBe(20);
+    expect(effet.light!.radiusM, 'la forme PERSISTÉE porte les mètres du folio (LDB 74 l.58)').toBe(lanterne);
     expect((effet.light as unknown as Record<string, unknown>).radiusTiles).toBeUndefined();
   });
   it('le `critTrigger` persisté porte son ENJEU (#1657 B3-1)', () => {
@@ -111,7 +111,7 @@ describe('forme persistée — ce que le chargement lit', () => {
     expect(arme.test.test.stake, 'la DONNÉE ne porte pas d’enjeu : il est posé à l’armement').toBeUndefined();
     const traumas: Trauma[] = [];
     const enjeu = combatStakeRef('critique-ligne-test', { entryId: 'commotion-cerebrale', entryCategory: 'criticalsTete' });
-    stampCriticalEscalation(traumas, commotion.escalation!, 'tete', hero38(), makeRNG(1), [], enjeu);
+    stampCriticalEscalation(traumas, commotion.escalation!, 'tete', hero38(), [], enjeu);
     const pose = traumas.find((t) => t.critTrigger)!.critTrigger!.test;
     expect(pose.test.stake, 'le nœud PERSISTÉ doit porter l’enjeu de la rangée qui l’a armé').toEqual(enjeu);
     expect({ ...pose, test: { ...pose.test, stake: undefined } })

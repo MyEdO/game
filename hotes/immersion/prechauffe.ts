@@ -6,11 +6,11 @@ const COUCHE_DE_L_ENVOI = 31;
 /** Les maillages d'un envoi, au plus. */
 const MAILLAGES_PAR_ENVOI = 24;
 
-/** Envoie `monde` à la carte graphique avant sa première image : ses programmes compilés de front, puis ses maillages matière
+/** Envoie ce que montre `monde` à la carte graphique avant sa première image : ses programmes compilés de front, puis ses maillages matière
  *  par matière, dessinés dans une cible d'un pixel, `respirer` entre deux envois. `avancer` reçoit la part faite. #7374 */
 export async function prechauffer(rendu: WebGLRenderer, scene: Scene, monde: Object3D, respirer: () => Promise<void>, avancer: (part: number) => void) {
   const parMatiere = new Map<Material, Mesh[]>();
-  monde.traverse((o) => {
+  monde.traverseVisible((o) => {
     if (!(o instanceof Mesh)) return;
     const [m] = [o.material].flat() as Material[];
     const maillages = parMatiere.get(m);

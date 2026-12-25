@@ -6,12 +6,12 @@ import { combatTestPenaltyParts, drPassifs } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { propulsionDuNavire } from '../engine/shipBuild';
+import { propulsionsDuNavire } from '../engine/shipBuild';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { patchDeLaMiseEnReserve } from './partyFlow';
 import { shipDefaultRoles } from './shipCrew';
-import { rollCrewRole } from './shipManeuver';
+import { rollCrewRole } from '../engine/crewMorale';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { condCtx } from './bourseFlow';
@@ -60,7 +60,7 @@ describe('le palier de Moral et les Tests de Commandement du capitaine', () => {
   });
 
   it('va au capitaine de Progression quand aucun rôle n’est épinglé, même s’il est aussi le meilleur Timonier', () => {
-    const { competence } = propulsionDuNavire('cogue', undefined, 'maritime')!;
+    const { competence } = propulsionsDuNavire('cogue', undefined, 'maritime')[0];
     const voile = (advances: number) => ({ ...competence, characteristic: 'agilite' as const, advances });
     const commandement = (advances: number) => ({ id: 'commandement', characteristic: 'sociabilite' as const, advances });
     banc.setState({ party: [marin('second', undefined, [commandement(5)]), marin('chef', undefined, [commandement(30), voile(30)]), marin('gabier', undefined, [voile(5)])], vessel: navire(101) });
@@ -77,7 +77,7 @@ describe('le palier de Moral et les Tests de Commandement du capitaine', () => {
   it('ne joue ni loin du navire à quai, ni en réserve ; revient avec le navire', () => {
     const { compagnies, compagnieDuGroupe } = banc.getState();
     const aLieu = (lieu: IdDeLieu) => banc.setState({ compagnies: compagnies.map((c) => (c.id === compagnieDuGroupe ? { ...c, position: { lieu } as never } : c)) });
-    banc.setState({ vessel: navire(101, LIEU), tientUneReserve: true });
+    banc.setState({ vessel: navire(101, LIEU) });
     expect(dr('cap')).toBe(0);
     aLieu(LIEU);
     expect(dr('cap')).toBe(2);

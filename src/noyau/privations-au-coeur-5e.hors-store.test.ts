@@ -26,6 +26,7 @@ import { nightBands } from './nightBands';
 import { deferredUpkeepSteps, etapesDuCamp } from './restFlow';
 import { openSequence, rollStep } from './rollSeam';
 import type { DeferredUpkeepTest } from './upkeep';
+import { TAILLES_DU_BANC } from '../engine/tailles.testkit';
 
 const source = { book: 'core-rulebook-5e', page: 170 };
 /** LDB 10 l.139 ; CRB 021 l.620 */
@@ -35,6 +36,7 @@ const BROUET = {
   variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 126 }, test: null, passive: [{ op: 'nourriParLeFourrage' }] }],
 } satisfies NonNullable<LivreDeTest['talents.json']>[number];
 const livre = {
+  'sizes.json': TAILLES_DU_BANC,
   'etats.json': ['inconscient', 'a-terre', 'extenue'].map((id) => ({ id, type: 'etats' as const, label: id, marqueCouleur: '#6a6a90', source })),
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
   'reglesOptionnelles.json': REGLES_DES_FLUX,
@@ -130,6 +132,7 @@ describe('Brouet sous chaque cœur (LDB 10 l.139 ; CRB 021 l.620)', () => {
   } satisfies NonNullable<LivreDeTest['activities.json']>[number];
   const sous = (coeur: '4e' | '5e') => composer({
     ...livreDuBanc, 'talents.json': [BROUET], 'activities.json': [...(livreDuBanc['activities.json'] ?? []), FOURRAGE],
+    'profils-de-voyage.json': livreDuBanc['profils-de-voyage.json']?.map((p) => ({ ...p, activites: undefined })),
   }, { coeur, regles: {} });
   const porteur = () => {
     const h = blesseDeTest(0, { id: 'b', kind: 'heros', fate: 0, characteristics: { endurance: 30 } });
@@ -142,7 +145,7 @@ describe('Brouet sous chaque cœur (LDB 10 l.139 ; CRB 021 l.620)', () => {
     const catalogue = sous(coeur);
     const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
     set({ party: [porteur()], battle: null, scene: null });
-    openSequence(get, set, { title: 'Camp', purpose: 'upkeep', steps: etapesDuCamp(get().party, 1, catalogue) });
+    openSequence(get, set, { title: 'Camp', purpose: 'upkeep', steps: nightBands(etapesDuCamp(get().party, { day: 1, difficulte: 'accessible' }, catalogue)) });
     expect(draineCascade(get, 10, () => 99)).toContain('campement');
     return vivres(get().party[0], catalogue);
   };

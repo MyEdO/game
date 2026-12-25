@@ -38,6 +38,19 @@ export function machinesDe(possessions: readonly Possession[], effectif: readonl
 export const forceLEnceinte = (machines: readonly MachineDeSiege[], servants: number, cat: Catalogue): boolean =>
   machines.some((m) => weaponHasCap(qualitesDe(m, cat), 'siege', cat) && serviePar(m, servants, cat));
 
+/** Ce que les machines de guerre `machines`, servies par `servants` hommes, ajoutent à la Puissance de leur camp : à
+ *  l'assaut d'un `siege`, 10 pour celle à l'Atout Siège, 5 sinon ; la moitié, arrondie à l'inférieur, sans son Équipe entière, chacune prenant la
+ *  sienne aux hommes qui restent. PUR. ADE II 08 l.304 */
+export function puissanceDesMachines(machines: readonly MachineDeSiege[], servants: number, siege: boolean, cat: Catalogue): number {
+  let libres = servants;
+  return machines.reduce((puissance, m) => {
+    const apport = siege && weaponHasCap(qualitesDe(m, cat), 'siege', cat) ? 10 : 5;
+    const complete = !warMachineCrewPenalty(libres, equipeDe(m, cat)).incomplete;
+    libres = Math.max(0, libres - equipeDe(m, cat));
+    return puissance + (complete ? apport : Math.floor(apport / 2));
+  }, 0);
+}
+
 /** Une machine en batterie : sa case, ses servants, le chef en tête, et la case de ceux qui tiennent sa formation. */
 export interface MiseEnBatterie {
   machine: MachineDeSiege;

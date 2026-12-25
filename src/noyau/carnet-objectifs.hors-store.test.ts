@@ -70,7 +70,7 @@ const CARTE: WorldMap = {
  *  compagnie de l'IA `bande` avec `b1`. */
 function ouvrir(): { banc: Banc; bande: IdDeCompagnie } {
   resetSceneRegistry();
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true } });
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   const g = banc.getState;
   const scene = emptyScene('scene-bourg', 6, 6);
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
@@ -90,8 +90,8 @@ const objectifs = (banc: Banc) => carnetEnVue(banc.getState()).objectifs;
 /** L'Ambition `vengeance` de `a1` au carnet, ses étapes `premier` et `second` franchies ou non. */
 const vengeance = (premier: boolean, second: boolean) => ({
   nature: 'ambition', ambition: { id: 'vengeance', nom: 'Venger les siens.' }, porteur: { id: 'a1', nom: expect.any(String) },
-  accomplie: premier && second, recompenses: { progres: [{ px: 50 }], accomplissement: [{ px: 250 }] },
-  etapes: [{ etape: { id: 'premier', nom: 'Réunir la prime.' }, franchie: premier }, { etape: { id: 'second', nom: 'Abattre le dernier.' }, franchie: second }],
+  comme: null, accomplie: premier && second, recompenses: { progres: [{ px: 50 }], accomplissement: [{ px: 250 }] },
+  etapes: [{ etape: { id: 'premier', nom: 'Réunir la prime.' }, franchie: premier, declarer: null }, { etape: { id: 'second', nom: 'Abattre le dernier.' }, franchie: second, declarer: null }],
 });
 
 describe('le carnet rend les objectifs que porte le groupe', () => {

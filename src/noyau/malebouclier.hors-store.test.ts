@@ -122,7 +122,7 @@ describe('#6026 — Malebouclier : la riposte frappe le membre qui a touché le 
     const { H } = combat();
     const porte = enCombat(H).activeEffects?.filter((e) => e.effects?.length);
     expect(porte).toHaveLength(1);
-    expect(porte![0].effects![0].source).toEqual({ kind: 'sort', id: SORT_DE_FIXTURE.id });
+    expect(porte![0].effects![0].source).toEqual({ kind: 'sort', id: SORT_DE_FIXTURE.id, lancer: { parId: H.id, dr: expect.any(Number) } });
     const relue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-05T00:00:00Z')), null);
     if (typeof relue === 'string') throw new Error(`save refusée : ${relue}`);
     const h = relue.data.battle!.combatants.find((c) => c.id === H.id)!;

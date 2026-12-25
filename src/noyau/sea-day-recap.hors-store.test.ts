@@ -25,7 +25,7 @@ const carte: WorldMap = {
     { id: lieuDeTest('B'), label: 'Port B', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
   ],
   routes: [{
-    id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est',
+    id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est',
     ambush: { scene: { id: 'abordage' }, encounter: 'ecumeurs', at: 0.5 },
   }],
 };
@@ -58,8 +58,8 @@ it.each([
   });
   set({
     party: [{
-      ...heros, shipRole: vapeur ? 'capitaine' : 'repos', maladiesSurvecues: ['mal-de-mer'],
-      ...(vapeur ? { skills: [...(heros.skills ?? []), { id: 'commandement', characteristic: 'sociabilite', advances: 10 }] } : {}),
+      ...heros, shipRole: vapeur ? 'timonier' : 'repos', maladiesSurvecues: ['mal-de-mer'],
+      ...(vapeur ? { skills: [...(heros.skills ?? []), { id: 'metier', characteristic: 'intelligence', advances: 10, spec: 'ingenieur' }] } : {}),
     }],
     vessel: {
       uid: 'navire-test', vehicleId: 'cogue', jauges: moralDeTest(),
@@ -78,6 +78,7 @@ it.each([
       failDamage: { dice: { n: 1, sides: 10, plus: -5 } },
       source: { book: 'mer-des-griffes', page: 99 },
     }]);
+    banc.recomposerSurLaBase();
     try {
       const rng = battleRng();
       const tirer = rng.int;
@@ -96,6 +97,7 @@ it.each([
     const fuite = jour.participants[jour.cursor];
     expect([fuite.kind, fuite.actorId]).toEqual(['mer-fuite-de-vapeur', heros.id]);
     expect(get().battle).toBeNull();
+    get().affecterAuRoleABord(heros.id, 'capitaine');
     get().jetLancer('cascade', fuite.id);
     get().jetImposerLeResultat('cascade', 1, fuite.id);
     get().jetValider('cascade');

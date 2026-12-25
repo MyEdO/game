@@ -8,7 +8,7 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import { recomputeLoadout } from './items';
 import { objetDeTest } from './objetsDeTest.testkit';
 import { castingNumberOf, niSansFocalisation } from './magic';
-import { GRIMOIRE_NI_MODS } from './grimoire';
+import { politiqueDIncantation } from './politiqueDIncantation';
 import { avecLArgument, type Flow } from './flowCore';
 import { DOMAINE_A, DOMAINE_B, SORT_A, SORT_B, SORT_COMMUN } from './ventsDeTest.testkit';
 import type { Combatant, ItemInstance } from './types';
@@ -53,12 +53,12 @@ describe('bâton enchanté : le NI du Domaine associé', () => {
     expect([ni(lanceur('magie-du-chaos', 'tzeentch', DHAR), DU_CHAOS.id), ni(lanceur('magie-du-chaos', 'tzeentch'), DU_CHAOS.id)]).toEqual([3, 3]);
   });
   it('s’applique après le doublement du grimoire (LDB 47 l.21) et au NI à dissiper', () => {
-    expect(castingNumberOf(sort(SORT_A.id), {}, GRIMOIRE_NI_MODS, duDomaine(), CAT)).toBe(7);
+    expect(castingNumberOf(sort(SORT_A.id), {}, politiqueDIncantation('niDuGrimoire', CAT), duDomaine(), CAT)).toBe(7);
     expect(niSansFocalisation(sort(SORT_COMMUN.id), duDomaine(), {}, CAT)).toBe(3);
   });
   it('le NI à dissiper double au grimoire, jamais pour un Sort lu sur son parchemin (LDB 47 l.21 ; LDB 46 l.158)', () => {
     const c = lanceur('magie-des-arcanes', DOMAINE_A.id, undefined, false);
-    c.items!.push(objetDeTest('grimoire', { uid: 'g' }));
+    c.items!.push(objetDeTest('grimoire', { uid: 'g', sortsEcrits: [SORT_A.id] }));
     const lu = { ...sort(SORT_A.id), lecture: { uid: 'p', langue: 'magick', difficulte: 'intermediaire' as const } };
     expect([niSansFocalisation(sort(SORT_A.id), c, {}, CAT), niSansFocalisation(lu, c, {}, CAT)]).toEqual([8, 4]);
   });

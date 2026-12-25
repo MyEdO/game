@@ -8,9 +8,11 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { listeCle } from '../grammaire/collection-cle';
-import { facteurDeJaugeSchema } from '../grammaire/jauge';
+import { attitudeSchema, type Attitude } from '../grammaire/faction';
+import { circonstanceDeJaugeSchema, facteurDeJaugeSchema, sujetDuConstat, type ConstatDeJauge } from '../grammaire/jauge';
 import { triggeredEffectSchema } from '../grammaire/mecanique';
 import { palierDeJaugeSchema } from '../grammaire/palierDeJauge';
+import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { ref, refs } from '../grammaire/ref';
 import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
 import { ecartsDeCouverture, enumNomme, periodeDHorlogeSchema } from '../grammaire/valeurs';
@@ -18,14 +20,16 @@ import { ecartsDeCouverture, enumNomme, periodeDHorlogeSchema } from '../grammai
 export const file = 'jauges.json';
 export const famille = 'entite';
 
-/** Les champs d'une jauge qu'aucun navire ne lit. */
-const DU_PERSONNAGE = ['gatedByRule', 'onlyGroups', 'revueA', 'effects'] as const;
+/** Les champs d'une jauge que seul un personnage lit. */
+const DU_PERSONNAGE = ['onlyGroups', 'revueA', 'effects'] as const;
+/** Les porteurs dont la partie constate ce qui leur arrive. */
+const CONSTATES = { lieu: 'lieu', chef: 'chef', avisDeChef: 'chef', relation: 'relation' } as const;
 
 const doc = document(
   'jauges',
   famille,
   {
-    porteur: enumNomme({ navire: 'Navire', personnage: 'Personnage' }),
+    porteur: enumNomme({ navire: 'Navire', personnage: 'Personnage', lieu: 'Lieu', chef: 'Chef', avisDeChef: 'Avis d’un chef sur une compagnie', relation: 'Une faction envers une autre' }),
     base: z.number().int(),
     gatedByRule: ref('regleOptionnelle').optional(),
     onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
@@ -33,6 +37,7 @@ const doc = document(
     cadence: periodeDHorlogeSchema.optional(),
     revueA: enumNomme({ aventure: 'À la fin de l’aventure' }).optional(),
     facteurs: listeCle(facteurDeJaugeSchema, 'id', { espace: {} }),
+    circonstances: listeSansCle(z.array(circonstanceDeJaugeSchema).min(1)).optional(),
     paliers: listeCle(palierDeJaugeSchema, 'id').optional(),
     effects: z.array(triggeredEffectSchema).optional(),
   },
@@ -45,6 +50,7 @@ const doc = document(
     cadence: { label: 'Recalcul périodique', hint: 'Les facteurs se notent, puis se tirent ensemble au terme de chaque période ; sans elle, un facteur joue aussitôt' },
     revueA: { label: 'Revue hors période', hint: 'Les facteurs notés se tirent aussi à l’ouverture de l’interlude, qui rouvre une période' },
     facteurs: { label: 'Facteurs', hint: 'Ce qui déplace la jauge, chacun de son effet en dés signés ; dans un même groupe un seul compte : le meilleur effet obtenu, ou le dernier noté d’une jauge à recalcul périodique' },
+    circonstances: { label: 'Constats', hint: 'Ce que la partie constate au lieu, ou du chef, à chaque période, et le facteur que chaque constat suscite' },
     paliers: { label: 'Paliers', hint: 'Les effets passifs du porteur selon son score, d’un seul tenant ; une borne extrême chiffrée arrête le score' },
     effects: { label: 'Effets déclenchés', hint: 'Ce qu’un événement fait à qui tient la jauge' },
   },
@@ -56,11 +62,12 @@ const doc = document(
     exiges: ['source'],
     espace: { discriminant: 'porteur' },
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
-      const { id, porteur, base, uneFois, cadence, revueA, facteurs, paliers } = v as {
-        id: string; porteur: 'navire' | 'personnage'; base: number; uneFois?: true; cadence?: unknown; revueA?: unknown; facteurs: { groupe?: string }[];
-        paliers?: { id: string; min: number | null; max: number | null; passive?: unknown; parRole?: unknown; parAge?: z.output<typeof palierDeJaugeSchema>['parAge'] }[];
+      const { id, porteur, base, uneFois, cadence, revueA, facteurs, circonstances, paliers } = v as {
+        id: string; porteur: 'navire' | 'personnage' | keyof typeof CONSTATES; base: number; uneFois?: true; cadence?: unknown; revueA?: unknown; facteurs: { id: string; groupe?: string }[]; circonstances?: { fait: ConstatDeJauge; caractere?: unknown; facteur: { id: string } }[];
+        paliers?: { id: string; min: number | null; max: number | null; passive?: unknown; parRole?: unknown; conduite?: unknown; attitude?: Attitude; parAge?: z.output<typeof palierDeJaugeSchema>['parAge'] }[];
       };
-      if (porteur === 'navire') for (const champ of DU_PERSONNAGE) {
+      if ('gatedByRule' in v && (porteur === 'navire' || porteur === 'lieu')) ctx.addIssue({ code: 'custom', path: ['gatedByRule'], message: 'Une jauge de navire ou de lieu ne s’ouvre pas par une règle optionnelle.' });
+      if (porteur !== 'personnage') for (const champ of DU_PERSONNAGE) {
         if (champ in v) ctx.addIssue({ code: 'custom', path: [champ], message: 'Ce champ ne vaut que pour une jauge de personnage.' });
       }
       if (revueA && !cadence) ctx.addIssue({ code: 'custom', path: ['revueA'], message: 'Sans recalcul périodique, un facteur joue aussitôt : rien n’est à revoir.' });
@@ -68,12 +75,24 @@ const doc = document(
       if (!uneFois && !cadence) facteurs.forEach((f, i) => {
         if (f.groupe !== undefined) ctx.addIssue({ code: 'custom', path: ['facteurs', i, 'groupe'], message: 'Un groupe non cumulatif exige une jauge où chaque facteur compte une seule fois, ou à recalcul périodique.' });
       });
+      const sujet = Object.entries(CONSTATES).find(([p]) => p === porteur)?.[1];
+      if (circonstances && (!sujet || !cadence)) ctx.addIssue({ code: 'custom', path: ['circonstances'], message: 'Seule une jauge de lieu, de chef ou de relation à recalcul périodique lit des constats.' });
+      else circonstances?.forEach((c, i) => {
+        if (sujetDuConstat(c.fait) !== sujet) ctx.addIssue({ code: 'custom', path: ['circonstances', i, 'fait'], message: 'Une jauge de lieu lit ce qui se constate au lieu, celle d’un chef ce qui lui arrive, celle d’une relation ce qu’une faction fait à une autre.' });
+        if (c.caractere && sujet !== 'chef') ctx.addIssue({ code: 'custom', path: ['circonstances', i, 'caractere'], message: 'Seul un chef a un caractère.' });
+      });
+      circonstances?.forEach((c, i) => {
+        if (!facteurs.some((f) => f.id === c.facteur.id)) ctx.addIssue({ code: 'custom', path: ['circonstances', i, 'facteur', 'id'], message: `« ${c.facteur.id} » n’est pas un facteur de cette jauge.` });
+      });
+      if (porteur === 'relation' && attitudeSchema.options.some((a) => paliers?.filter((p) => p.attitude === a && p.min !== null && p.max !== null).length !== 1)) ctx.addIssue({ code: 'custom', path: ['paliers'], message: 'Une jauge de relation donne à chaque attitude un seul palier, borné.' });
       if (!paliers) return;
       paliers.forEach((p, i) => {
-        if (p.parRole && porteur === 'personnage') ctx.addIssue({ code: 'custom', path: ['paliers', i, 'parRole'], message: 'Seule une jauge de navire donne des effets aux titulaires de rôles.' });
+        if (p.parRole && porteur !== 'navire') ctx.addIssue({ code: 'custom', path: ['paliers', i, 'parRole'], message: 'Seule une jauge de navire donne des effets aux titulaires de rôles.' });
+        if (p.conduite && porteur !== 'chef' && porteur !== 'avisDeChef') ctx.addIssue({ code: 'custom', path: ['paliers', i, 'conduite'], message: 'Seule une jauge de chef règle la conduite d’un chef.' });
+        if (p.attitude && porteur !== 'relation') ctx.addIssue({ code: 'custom', path: ['paliers', i, 'attitude'], message: 'Seule une jauge de relation dit une attitude entre factions.' });
         if (!p.parAge) return;
         const refuser = (message: string) => ctx.addIssue({ code: 'custom', path: ['paliers', i, 'parAge'], message });
-        if (porteur === 'navire') refuser('Un navire n’a pas d’âge.');
+        if (porteur !== 'personnage') refuser('Seul un personnage a un âge.');
         if (p.passive) refuser('Un palier donne ses effets passifs à tout âge, ou par tranche d’âge, jamais les deux.');
         const trous = ecartsDeCouverture(p.parAge, 'ouverte', 'ouverte', (a) => `la tranche d’âge ${a.min ?? '…'} à ${a.max ?? '…'}`);
         if (trous.length) refuser(`jauges.json : les tranches d’âge du palier « ${p.id} » ne se suivent pas d’un seul tenant — ${trous.join(' ; ')}.`);

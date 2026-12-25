@@ -23,7 +23,8 @@ try {
   const avancer = async (jusqua = '[data-commande]:visible') => {
     for (let i = 0; i < GESTES_AU_PLUS; i++) {
       const scene = await p.locator('.escale').count() ? 'arrivee' : await p.locator('.trajet[data-voie]').evaluateAll(([el]) => (el?.querySelector('#evenement .ruban')?.textContent.trim() === 'Récit de voyage' ? 'recit' : el?.dataset.voie));
-      const nom = scene ?? (await p.locator('.nuit').count() ? 'nuit' : '');
+      // Un Test qu'un seul jette n'a pas la bande que la capture « terre » suit.
+      const nom = scene === 'terre' && !await p.locator('#jet .lanceur').count() ? 'terre-seul' : scene ?? (await p.locator('.nuit').count() ? 'nuit' : '');
       if (nom && !vues.has(nom)) {
         if (nom === 'terre' || nom === 'nuit' || nom === 'arrivee') {
           assert.equal(await p.locator('svg.figurine').count(), 0, nom);
@@ -56,7 +57,7 @@ try {
       const gestes = p.locator('.vue :is([data-zone="fenetre.gestes"] [data-jeu],[data-zone="groupe.heros"] [data-jeu],#evenement [data-jeu]:not(.carte),[data-id^="fenetreValider@"],[data-piece="retour"]):visible:enabled:not([data-id^="fiche/"])');
       const arme = gestes.and(p.locator('.armee'));
       // En Déforestation, répondre au double quart et à la conduite des bûcherons avant de lancer les dés.
-      const options = p.locator('.vue :is([data-zone="fenetre.reglages"],#evenement .choix,[data-place^="fenetre/carte"]) [data-jeu]:visible:enabled:not([aria-pressed=true])');
+      const options = p.locator('.vue :is([data-zone="fenetre.reglages"],#evenement .choix,[data-place^="fenetre/carte"],#jet .cartes) [data-jeu]:visible:enabled:not([aria-pressed=true])');
       const suivant = await arme.count() ? arme : await gestes.count() ? gestes : options;
       if (!await suivant.count()) assert.fail((await vue()).slice(0, 380));
       await suivant.first().click();
@@ -89,7 +90,7 @@ try {
   };
   const objectif = () => p.locator('.navigation-colonie .de-titre .sous-titre, .interlude .services .glose strong').first().textContent();
   try {
-    await fonder(2);
+    await fonder(graines.expedition);
     await avancer('.interlude');
     await capture('semaine');
     await avancer();

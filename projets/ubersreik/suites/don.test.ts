@@ -10,7 +10,6 @@ import { interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { applyOps } from '../../../src/engine/ops';
 import { effetsAPenitence } from '../../../src/engine/conditions';
-import { makeRNG } from '../../../src/engine/dice';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
 import { fromBrass, toBrass } from '../../../src/engine/money';
 import { createHero } from '../../../src/engine/character';
@@ -74,7 +73,7 @@ describe('le don à son culte, à Ubersreik (LDB 40 l.50)', () => {
 
   it('une Pénitence due, sans aucun Péché, s’achève par le don, sans Test', () => {
     const banc = pretreA('marktplatz', 'sigmar', 0);
-    applyOps(lui(banc), [{ op: 'effetDurable', effet: 'accuse-de-sorcellerie', penitences: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), now: banc.getState().gameTime, catalogue: banc.getState().catalogue });
+    applyOps(lui(banc), [{ op: 'effetDurable', effet: 'accuse-de-sorcellerie', penitences: 1 }], { auteurId: null, idNeuf: idsDeTest, now: banc.getState().gameTime, catalogue: banc.getState().catalogue });
     expect(effetsAPenitence(lui(banc))).toHaveLength(1);
     expect(refus(banc)).toBeNull();
     pratiquer(banc.getState, lui(banc).id, DON);

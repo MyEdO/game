@@ -8,15 +8,14 @@
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Element, Entite, Ligne } from '../../src/hote/elements';
-import { decisionDuGroupe } from './decision';
-import { CADRES, auxPlaces, cadreA, ecran, fenetreAuRole, place } from './ecran';
+import { fenetreDeLaScene } from './decision';
+import { CADRES, auxPlaces, cadreA, ecran, place } from './ecran';
 import { bandeDuGroupe, dessinerLesElements, elementsDeLaPlace, type DessinsDeLHote } from './elements';
 import { friseDesEtapes, gestesDePas, registreDesEtapes } from './etapes';
 import type { PlaceDuGabarit } from './gabarits';
 import { cadre, coins, esc } from './kit';
 import { filet } from './listes';
 import { DETAILS, PIECES, dansLesPages } from './pieces';
-import { fenetreEnBandeau } from './tour';
 
 /** Une place du choix d'une étape : les éléments qu'elle prend au corps du parcours (`PlaceDuGabarit` ; sans `ids`, ceux
  *  qu'aucune autre place ne prend), la pièce qui les rend (`PIECES`) ; `rubrique`, `note` : les mots qu'elle porte ;
@@ -69,9 +68,9 @@ const rubanDu = (ruban: DispositionDeLEtape['detail']['ruban'], pressee: Element
  *  pressé (`o.pressee`, un élément de la page de l'un d'eux compris, `dansLesPages` ; le premier sinon, sauf quand le
  *  détail a sa pièce du pressé, `presse`) ; le registre de son porteur (la page du bouton qui l'ouvre), les gestes de
  *  pas au coin, `o.avis`, la bulle du refus que l'hôte dit (`bulle`), sur celui qui avance, le groupe en bande, sauf quand la zone `horsGroupe` est présente, et, au coin
- *  bas-droit de l'écran, ce que l'hôte y pose (`o.coin`, `coins`) ; la fenêtre qui tient la main
- *  (`decisionDuGroupe` à la disposition `o.disposition`, sinon `fenetreEnBandeau`) posée à son rôle (`fenetreAuRole`) devant le parcours, inerte sous elle. Vide sans étape ouverte. */
-export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: DessinsDeLHote, o: { pressee?: string; avis?: string; disposition?: string; coin?: string } = {}): string {
+ *  bas-droit de l'écran, ce que l'hôte y pose (`o.coin`, `coins`) ; `o.garde`, le parcours fermé se garde ; la fenêtre qui tient la main
+ *  (`fenetreDeLaScene`, à la disposition `o.disposition`) devant le parcours, inerte sous elle. Vide sans étape ouverte. */
+export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: DessinsDeLHote, o: { pressee?: string; avis?: string; disposition?: string; coin?: string; garde?: boolean } = {}): string {
   const lues: Partial<Record<string, readonly Element[]>> = z;
   const zone = (nom: keyof Parcours['zones']) => lues[p.zones[nom]] ?? [];
   const etapes = zone('etapes').find((l): l is Ligne & { etapes: Bouton[] } => l.type === 'ligne' && !!l.etapes)?.etapes;
@@ -96,13 +95,13 @@ export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: Des
   }));
   const [prefixe, suite] = selon(detail.avec, pressee?.id) ?? [];
   const avec = suite === undefined ? undefined : zone('corps').find((e) => e.id === `${suite}${prefixe!.endsWith('/') ? pressee!.id.slice(prefixe!.length) : ''}`);
-  const fenetre = (z['fenetre.gestes'] ?? []).length ? fenetreAuRole(decisionDuGroupe({
+  const fenetre = (z['fenetre.gestes'] ?? []).length ? fenetreDeLaScene({
     'fenetre.titre': z['fenetre.titre'] ?? [], 'fenetre.etape': z['fenetre.etape'] ?? [], 'fenetre.corps': z['fenetre.corps'] ?? [],
     'fenetre.reglages': z['fenetre.reglages'] ?? [], 'fenetre.gestes': z['fenetre.gestes'] ?? [],
-  }, d, o.disposition ?? '') || fenetreEnBandeau(z, d)) : '';
+  }, d, o.disposition ?? '') : '';
   const cadres = [
     '<div id="mur" class="bois"></div>',
-    `<div class="place-cadre" ${place(CADRES.etapes)}>${cadre(friseDesEtapes(etapes, ouvrir, d), { fond: 'bois', attrs: 'id="etapes" data-piece="etapes"' })}</div>`,
+    `<div class="place-cadre" ${place(CADRES.etapes)}>${cadre(friseDesEtapes(etapes, ouvrir, d, o.garde), { fond: 'bois', attrs: 'id="etapes" data-piece="etapes"' })}</div>`,
     cadreA(CADRES.choix, auxPlaces('choix', contenus, 'parcoursParEtapes'), { classe: `panneau-de-pieces ${disposition.classe ?? ''}`, attrs: 'id="choix" data-piece="choix"' }),
     cadreA(CADRES.detail, `<div class="page-c">${DETAILS[explicite && detail.presse ? detail.presse : detail.piece](ouverts, pressee, d, detail.titre, ouvrir?.page, avec)}</div>`, { ruban: esc(rubanDu(detail.ruban, pressee ?? ouverts[0], ouvrir?.page)), classe: `panneau-de-pieces ${disposition.classe ?? ''}`, attrs: 'id="detail" data-piece="detail"' }),
     cadreA(CADRES['registre-des-etapes'], registreDesEtapes(ouvrir?.page, etapes), { fond: 'bois', classe: 'panneau-de-pieces', attrs: 'id="registre-des-etapes" data-piece="registre-des-etapes"' }),

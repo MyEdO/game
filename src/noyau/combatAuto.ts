@@ -20,9 +20,9 @@ import type { Jeu } from './etat';
 import { tourEnCoursDe } from './etat';
 import type { CascadeStep, PendingCascade, SauvegardeSuite } from './pendings';
 import type { Combatant } from '../engine/types';
+import type { VerdictDuJet } from '../engine/tests';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { spellEffectOps } from '../engine/flowCore';
-import { harmOfOps, spellTargetHarm } from './monde/aiSpellValue';
+import { malDeLaManoeuvre, spellTargetHarm } from './monde/aiSpellValue';
 import {
   pickActiveModalKey,
   modalOwnerOf,
@@ -47,7 +47,7 @@ import {
   type SurfaceHorsPendingDef,
   type VerbesDeFenetre,
 } from './modalArbiter';
-import { fermetureHoteDeToutResoudre, stepInteraction } from './cascade';
+import { fermetureHoteDeToutResoudre, stepInteraction, stepReady } from './cascade';
 import type { HostJet } from './slotsDeJet';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type FlowKey, type FlowVerbs } from './flowVerbs';
 import { aiDriven, decidingSeat, detientLAutoriteDuJeu, ownsLocal, seatInfluences, withActingSeat } from './netOwnership';
@@ -163,11 +163,13 @@ const idDeLaRangeeDue = (rangees: readonly RangeeDeFenetre[] | undefined): strin
 /** Les gestes nommés par les seuls verbes `verbes` (aucun ne vise un flux de jet). */
 const nommes = (verbes: VerbesDeFenetre): GesteDuJeu[] => verbes.map((verbe) => ({ verbe }));
 
-/** Les gestes d'un flux de jet : chacun de ses verbes de jet sur lui (`NOM_DU_VERBE_DE_JET`), clôture comprise, puis
+const ISSUES: readonly VerdictDuJet[] = ['reussite', 'echec'];
+/** Les gestes d'un flux de jet : chacun de ses verbes de jet sur lui (`NOM_DU_VERBE_DE_JET`), clôture comprise, la décision
+ *  de l'issue en un geste par issue, puis
  *  chacun de ses réglages (`jetRegler`, `REGLAGES_DU_JET`). */
 const gestesDuFlux = (cle: FlowKey): GesteDuJeu[] => {
   const flux: FlowVerbs = FLOW_VERBS[cle];
-  return [...flux.verbs.map((v) => ({ verbe: NOM_DU_VERBE_DE_JET[v], flux: cle })), ...reglagesDuFlux(cle).map((reglage) => ({ verbe: VERBE_DE_REGLAGE, flux: cle, reglage }))];
+  return [...flux.verbs.flatMap((v): GesteDuJeu[] => (v === 'deciderLIssue' ? ISSUES.map((issue) => ({ verbe: NOM_DU_VERBE_DE_JET[v], flux: cle, issue })) : [{ verbe: NOM_DU_VERBE_DE_JET[v], flux: cle }])), ...reglagesDuFlux(cle).map((reglage) => ({ verbe: VERBE_DE_REGLAGE, flux: cle, reglage }))];
 };
 
 /** « Tout résoudre » : le jet sans rangée de la cascade, qui résout les étapes restantes et s'arrête sur un choix. */
@@ -293,7 +295,8 @@ export interface FenetreDuJeu {
  *  de combat, `gestesDuJet` et la rangée due de sa fenêtre réactive ou de son flux (`FENETRE_DU_JET`) ;
  *  toute autre étape et le bilan, les gestes de son interaction (`VERBES_D_INTERACTION`) puis la navigation de la
  *  cascade (`NAVIGATION_DE_CASCADE`), le flux de son interaction puis `cascade`, dont la clôture valide l'étape, et pour
- *  une interaction jouée par un flux de jet le drive « le jet, puis valider l'étape » ; sinon la première situation
+ *  une interaction jouée par un flux de jet le drive « le jet, puis valider l'étape », pour une étape à lire, dé tombé compris,
+ *  « valider l'étape » ; sinon la première situation
  *  `HORS_MODAL` ouverte (`pendingOuvert`) qui tient la main, avec ses gestes déclarés ; sinon la première surface
  *  partagée qui se valide ou se ferme et tient la main (`SURFACES_A_ISSUE`), avec ses gestes (`gestesDeLaSurface`) ; l'une
  *  ou l'autre avec le drive de l'issue qu'elle déclare (`driveDeLIssue`). L'étape de cascade
@@ -324,10 +327,12 @@ export function fenetreDuJeu(s: Jeu): FenetreDuJeu | null {
     }
     const parInteraction = etape ? VERBES_D_INTERACTION[stepInteraction(etape)] : null;
     const flux = parInteraction?.flux;
+    const drive = flux ? [{ verbe: NOM_DU_VERBE_DE_JET.lancer, flux }, NAVIGATION_DE_CASCADE[0]]
+      : etape && (etape.de || etape.table || stepInteraction(etape) === 'affichage') && stepReady(etape, s) ? [NAVIGATION_DE_CASCADE[0]] : undefined;
     // Les issues d'une étape-jet hors de son défaut (`MonoSpec.issues`), un réglage `cascade.issue` chacune ; son défaut
     // est la validation de l'étape.
     const issues = etape?.target != null ? (etape.options ?? []).filter((o) => o.key !== etape.defaultChoice).map((o): GesteDuJeu => ({ verbe: VERBE_DE_REGLAGE, flux: 'cascade', reglage: 'issue', valeur: o.key })) : [];
-    return { cle, proprietaire, gestes: uniques([...(parInteraction?.gestes ?? []), ...issues, ...NAVIGATION_DE_CASCADE]), flux: [...new Set<FlowKey>([...(flux ? [flux] : []), 'cascade'])], ...avecPid(etape && parInteraction?.pid(etape)), ...(flux ? { drive: [{ verbe: NOM_DU_VERBE_DE_JET.lancer, flux }, NAVIGATION_DE_CASCADE[0]] } : {}), ...(etape ? { etape } : {}) };
+    return { cle, proprietaire, gestes: uniques([...(parInteraction?.gestes ?? []), ...issues, ...NAVIGATION_DE_CASCADE]), flux: [...new Set<FlowKey>([...(flux ? [flux] : []), 'cascade'])], ...avecPid(etape && parInteraction?.pid(etape)), ...(drive ? { drive } : {}), ...(etape ? { etape } : {}) };
   }
   const hors = (HORS_MODAL as readonly HorsModalDef<(typeof HORS_MODAL)[number]['key']>[]).find((d) => d.tientLaMain && pendingOuvert(s[d.pendingKey]));
   if (hors) return { cle: hors.key, proprietaire: hors.owner(s), gestes: gestesDeLaFenetre(hors), flux: [], ...driveDeLIssue(hors) };
@@ -370,14 +375,11 @@ function stepWindowDrive(s: Jeu, siege: number): readonly GesteDuJeu[] | typeof 
 }
 
 /** L'attaque suspendue `suite` met-elle `porteur` à 0 Blessure ou moins, ou lui inflige-t-elle un Critique, à son
- *  estimation : le compte du coup ou du Projectile (`recompteurDuCoup`), le mal d'un sort (`spellTargetHarm`) ou des ops
- *  d'une manœuvre (`harmOfOps`). #6166 */
+ *  estimation : le compte du coup ou du Projectile (`recompteurDuCoup`), le mal d'un sort (`spellTargetHarm`) ou de la
+ *  touche d'une manœuvre (`malDeLaManoeuvre`). #6166 */
 function attaqueLetale(assaillant: Combatant, porteur: Combatant, suite: SauvegardeSuite, cat: Catalogue): boolean {
   if (suite.mode === 'sort') return suite.sort.critWound || spellTargetHarm(assaillant, porteur, suite.sort.spell, cat) >= porteur.wounds.current;
-  if (suite.mode === 'manoeuvre') {
-    const ops = (suite.touche.def.effects ?? []).flatMap((e) => spellEffectOps(e.flow));
-    return harmOfOps(assaillant, porteur, ops, cat, suite.touche.indice) >= porteur.wounds.current;
-  }
+  if (suite.mode === 'manoeuvre') return malDeLaManoeuvre(assaillant, suite.touche.def, porteur, suite.touche.indice, cat) >= porteur.wounds.current;
   const coup = recompteurDuCoup(assaillant, porteur, suite, cat)(0).compte;
   return coup.blessures >= porteur.wounds.current || coup.critiques.length > 0;
 }

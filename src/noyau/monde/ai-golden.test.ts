@@ -28,7 +28,7 @@ function spellData(over: Partial<SpellData> = {}): SpellData {
 }
 function castable(over: Partial<CastableSpell> & { id?: string } = {}): CastableSpell {
   const data = over.data ?? spellData({ id: idDeFixture('spell', over.id ?? 'sp'), missile: true, damage: 8 });
-  return { id: over.id ?? data.id, data, cn: over.cn ?? data.cn ?? 0, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? (() => 1), focusState: over.focusState ?? 'none', active: over.active ?? false };
+  return { id: over.id ?? data.id, data, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? (() => 1), focusState: over.focusState ?? 'none', active: over.active ?? false };
 }
 
 function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, opts: Partial<Combatant> = {}): Combatant {
@@ -119,13 +119,13 @@ describe('GOLDEN parité Lot 2 — gardes RAW/psychologie (forcées, hors scorin
   });
 
   it('Empêtré (M=0) sans option → recover empetre', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'empetre', value: 1, sourceId: 'h' }] });
+    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }] });
     const h = mk('h', 'heros', { x: 11, y: 11 });
     expect(chooseEnemyAction(input(e, [h], { movement: 0 }))).toEqual({ kind: 'liberation', state: 'empetre' });
   });
 
   it('Empêtré mais cible au contact → attaque (Empêtré ne bloque pas l’Action)', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'empetre', value: 1, sourceId: 'h' }] });
+    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }] });
     const h = mk('h', 'heros', { x: 5, y: 6 });
     expect(chooseEnemyAction(input(e, [h], { movement: 0 })).kind).toBe('melee');
   });

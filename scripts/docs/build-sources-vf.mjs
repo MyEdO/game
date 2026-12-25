@@ -135,7 +135,7 @@ Au moindre doute, **lire le \`.md\` et citer**
 - **${abbr('mort-sur-le-reik-compagnon')}** (Mort sur le Reik – Compagnon) = \`${dir('mort-sur-le-reik-compagnon')}\`
   — autorisé 2026-07-10 (#277). Périmètre constaté : **ch.5 « Navigation
   fluviale »** (tables de \`river-navigation.json\`/\`river-perils.json\`, critiques fluviaux
-  \`river-criticals.json\`), **ch.10 « Personnalisation »** (traits navals d'aménagement de
+  \`tables-de-coque.json\`/\`critiques-de-coque.json\`), **ch.10 « Personnalisation »** (traits navals d'aménagement de
   \`naval-traits.json\` : bouteur, murs blindés, coque de course, safran, plat-bord, allègement, gréement de
   course, fourquines), **ch.13 « Bestiaire fluvial »** (créatures), **ch.14 « Maladies transmises par
   l'eau »** (maladies/symptômes/états, \`water-exposure.json\`), véhicules fluviaux. Curation à la main.
@@ -226,14 +226,15 @@ Au moindre doute, **lire le \`.md\` et citer**
   - **${abbr('sea-wardens-of-cothique')}** (*Sea Wardens of Cothique*) = \`${dir('sea-wardens-of-cothique')}\` — **char de guerre** (fichier 05), **bestiaire** (06), **intrigue** (07). Le reste (Tor Koruali, aventure) = citable par passage.
   - **${abbr('taverns-of-the-old-world')}** (*Taverns of the Old World*) = \`${dir('taverns-of-the-old-world')}\` — **générateur de taverne** (fichiers 04-25 : rang, nom, particularités, personnel, boissons, clientèle, jeux). Les deux tavernes d'exemple (26-27) = citables par passage.
   - **${abbr('hirelings-of-the-old-world')}** (*Hirelings of the Old World*) = \`${dir('hirelings-of-the-old-world')}\` — **Activité confiée à un mercenaire, tarifs et profils**, livret entier par passage.
-  - **${abbr('gm-screen-booklet')}** (*GM Screen Booklet*) = \`${dir('gm-screen-booklet')}\` — **mort héroïque** (fichiers 21-23), **Motivations** (27-30), **Statut d'un lieu** (31-33). Le reste (conseils au meneur, PNJ d'exemple) = citable par passage.
+  - **${abbr('gm-screen-booklet')}** (*GM Screen Booklet*) = \`${dir('gm-screen-booklet')}\` — **mort héroïque** (fichiers 21-23), **Motivations** (27-30), **Statut d'un lieu** (31-33), **emplois, liens, événements de taverne et Destinées tirés au sort** (36). Le reste (conseils au meneur, PNJ d'exemple) = citable par passage.
+  - **${abbr('gm-screen-individual-pages')}** (*GM Screen Individual Pages*) = \`${dir('gm-screen-individual-pages')}\` — **noms et caractères tirés au sort** (fichier 01). Le reste (aide-mémoire du meneur) reprend le Livre de Base.
   - **${abbr('emperors-wrath')}** (*The Emperor's Wrath*) = \`${dir('emperors-wrath')}\` — **tank à vapeur** (annexe, fichiers 16-20). Le reste = scénario.
   - **${abbr('sylvania')}** (*Sylvania: The Cursed County*) = \`${dir('sylvania')}\` — 5e, donnée seule, par passage : créatures génériques, armes, bateaux, tables de voyage, culte de Bylorak. Le reste = cadre de campagne.
   - **${abbr('forest-of-hate')}** (*Forest of Hate*) = \`${dir('forest-of-hate')}\` — donnée seule, par passage : appendices (fichiers 48-52) et herbes (19). Le reste = scénario.
   - **${abbr('corsairs-of-captain-flariel')}** (*The Corsairs of Captain Flariel*) = \`${dir('corsairs-of-captain-flariel')}\` — donnée seule, par passage : profils de corsaires et leur navire (fichiers 05-20), Traits et Talents (24).
   - **${abbr('night-parade')}** (*The Night Parade*) = \`${dir('night-parade')}\` — donnée seule, par passage : gabarits et profils de morts-vivants (fichiers 05-20), charrettes à cadavres (23).
   - **${abbr('warband-of-bayl')}** (*The Warband of Bayl of Many Eyes*) = \`${dir('warband-of-bayl')}\` — donnée seule, par passage : Guerrier du Chaos de Nurgle et Destrier du Chaos (fichiers 06-07), gabarits du Chaos (08-12, 15-16), Marque de Nurgle (17), profils de la bande (19-22), Talents et Traits (25).
-  - **${abbr('reikland-miscellanea')}** (*Reikland Miscellanea*) = \`${dir('reikland-miscellanea')}\` — **recueil** : ses chapitres reprennent des livrets parus à part. Aucune donnée ne le cite ; une réf vise le livret d'origine.
+  - **${abbr('reikland-miscellanea')}** (*Reikland Miscellanea*) = \`${dir('reikland-miscellanea')}\` — **recueil** : ses chapitres reprennent des livrets parus à part, et une réf vise le livret d'origine, sauf pour la magie de village (fichier 48), version corrigée de *Blood and Bramble* : donnée seule, par passage.
   - Scénarios VO, donnée seule et par passage : **${abbr('aventures-a-ubersreik-3')}** \`${dir('aventures-a-ubersreik-3')}\`, **${abbr('feast-of-blood')}** \`${dir('feast-of-blood')}\`, **${abbr('skarok-and-a-hard-place')}** \`${dir('skarok-and-a-hard-place')}\`, **${abbr('skeleton-crew')}** \`${dir('skeleton-crew')}\`, **${abbr('spirit-of-mondstille')}** \`${dir('spirit-of-mondstille')}\`.
 - **Tomes de campagne (règles ponctuelles)** : **${abbr('mort-sur-le-reik')}** (T2 base) — statblocs (\`creatures.json\`) ;
   **${abbr('pouvoir-derriere-le-trone')}** (T3 base) — 1 entrée de compétence (\`skills.json\`). Admis par l'arbitrage 2026-07-10, chaque

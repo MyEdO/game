@@ -1,4 +1,4 @@
-import { auxDes } from '../engine/maladie.testkit';
+import { auxDes, tickDisease } from '../engine/maladie.testkit';
 /** CRB 038 l.31, CRB 039 l.63-69+173-175 */
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
@@ -10,7 +10,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { loseWounds } from '../engine/conditions';
 import { aucunDe, deFixe } from '../engine/dice.testkit';
-import { infectionsActives, issueDeLInfection, suspendSymptom, tickDisease } from '../engine/disease';
+import { infectionsActives, issueDeLInfection, suspendSymptom } from '../engine/disease';
 import { applyHealWounds, resolveSoinDEtat, resolveWoundsHeal } from '../engine/healing';
 import { entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import { traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
@@ -48,7 +48,7 @@ describe('Plaies ouvertes', () => {
   it('le Bandage, le soin réussi ou la magie effective ne protègent pas des pertes ultérieures', () => {
     const h = heros();
     perdre(h);
-    resolveSoinDEtat(h, 'hemorragique', -1, false, { test: 'guerison', bandages: true, roll: 65 }, cat, 2);
+    resolveSoinDEtat(h, 'hemorragique', -1, false, { test: 'guerison', bandages: true, roll: 65 }, cat, 2, auxDes(aucunDe, cat), 0);
     expect(clore(h)).toEqual([]);
     perdre(h);
     resolveWoundsHeal(h, 3, 0, true, auxDes(aucunDe, cat), 0, { test: 'soin-aux-animaux', bandages: false }, cat);
@@ -94,7 +94,7 @@ describe('Plaies ouvertes', () => {
     const h = heros();
     const critique = resolveCritique('crb', h, 'corps', aucunDe, { forcedRoll: 86 }, cat);
     applyOps(h, critique.ops.filter((op) => op.op === 'contractDisease'), {
-      catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: aucunDe, now: 0, onTempsDeMaladie: auxDes(deFixe(3), cat),
+      catalogue: cat, auteurId: null, idNeuf: idsDeTest, now: 0, onTempsDeMaladie: auxDes(deFixe(3), cat),
     });
     expect(h.diseases).toMatchObject([{ id: 'blessure-purulente', phase: 'incubation', minutesLeft: 3 * MINUTES_PER_DAY }]);
     h.infectionsDePlaie = 1;
@@ -107,7 +107,7 @@ describe('Plaies ouvertes', () => {
     expect(clore(h)).toMatchObject([{ kind: 'infection-plaie', difficulty: 'tresFacile' }]);
     issueDeLInfection(h, auxDes(aucunDe, cat), cat);
     expect(h.infectionsDePlaie).toBe(1);
-    tickDisease(h, 12 * MINUTES_PER_DAY, auxDes(aucunDe, cat), () => {}, 0, undefined, cat);
+    tickDisease(h, 12 * MINUTES_PER_DAY, auxDes(aucunDe, cat), () => {}, undefined, cat);
     expect(h.diseases).toMatchObject([{ id: 'blessure-purulente', phase: 'active' }]);
     expect(clore(h)).toMatchObject([{ kind: 'infection-plaie', difficulty: 'facile' }]);
     issueDeLInfection(h, auxDes(deFixe(3), cat), cat);

@@ -4,7 +4,9 @@ import { resolveStake } from '../data';
 import { itemFromTrappingById } from '../engine/items';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { contractDisease, contagiousDiseases } from '../engine/disease';
+import { enJours } from '../engine/maladie.testkit';
 import { emptyScene } from './monde/scene';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
@@ -19,7 +21,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * #253 — les jets du BILAN quotidien (Faim, Exposition, Contagion) passent par la surface
- * INFLUENÇABLE (cascade de nuit), au même titre que leurs frères maladie-test-quotidien/resistanceALaMeteo :
+ * INFLUENÇABLE (cascade de nuit), au même titre que leur frère maladie-test-quotidien :
  * chaque jet est une ÉTAPE lancée puis influençable à la Chance (LDB 17 l.21-25) AVANT de se
  * verrouiller. Ce test prouve, pour la nuit UNIQUE (chemin du bouton Repos, `fenetreValider('repos')` days=1) :
  *  1. le jet apparaît en étape de cascade (jamais pré-résolu dans le journal) ;
@@ -38,7 +40,7 @@ const hero = (p: Partial<Combatant> = {}): Combatant =>
 const ration = (uid: string) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid, enc: 0 });
 
 /** Fige un ÉCHEC (dé 100, DR négatif) sur l'étape `stepId` : sur sa RANGÉE `rowId` si c'est une bande (#1117 L3, le
- *  jet d'un Test de nuit vit sur sa rangée), sur l'étape elle-même sinon (l'abri de fortune, Test de groupe) — pour
+ *  jet d'un Test de nuit vit sur sa rangée), sur l'étape elle-même sinon — pour
  *  exercer l'influence sur un jet raté. */
 function forceFail(stepId: string, rowId?: string): void {
   const p = banc.getState().pendingCascade!;
@@ -93,7 +95,7 @@ describe('#253 — FAIM du bilan : étape de cascade influençable, pas un jet t
 
 describe('#253 — CONTAGION de promiscuité : étape de cascade influençable', () => {
   it('un compagnon contagieux → jet de Contraction DIFFÉRÉ pour le sain, Chance proposable, contracté 1×', () => {
-    const sick = contractDisease('verole-urticante', { incubation: 0, duration: 5 })!;
+    const sick = contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) })!;
     const a = hero({ id: 'A', label: 'Malade', diseases: [sick] });
     expect(contagiousDiseases(a).length).toBe(1); // garde : la maladie est bien active + contagieuse (l.206)
     const b = hero({ id: 'B', label: 'Sain', fortune: 2 });
@@ -205,16 +207,15 @@ describe("#253 — AVANCE D'HORLOGE (avancerLeTemps) : bilan en cascade influen�
 describe('#253 — EXPOSITION de campement : étape de cascade influençable', () => {
   it('nuit de pluie dehors sans abri → jets d’Exposition DIFFÉRÉS, Chance proposable', () => {
     const sc = emptyScene('scene-test', 10, 10);
-    sc.weather = { id: 'pluie' }; // difficile → Tests d'Exposition ; aucune compétence Survie → pas d'abri, jets directs
+    sc.weather = { id: 'pluie' }; // difficile → Tests d'Exposition ; camp raté → pas d'abri
     const a = hero({ id: 'A', label: 'Transi', fortune: 2 });
     banc.setState({ party: [a], scene: sc });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
     banc.getState().fenetreChoisir('repos', 'couchage', 'dehors', 'A'); banc.getState().fenetreChoisir('repos', 'pitance', 'rien', 'A');
     banc.getState().fenetreValider('repos');
 
-    // L'abri de fortune (Survie en extérieur) ouvre la séquence ; son échec INSÈRE les jets d'Exposition.
-    const abri = stepOfKind('abri-de-fortune');
-    if (abri) { forceFail(abri.id); banc.getState().jetValider('cascade'); }
+    // L'échec du Test du camp INSÈRE la Résistance du testeur puis les jets d'Exposition.
+    for (const kind of ['campement', 'campement-resistance']) expect(avanceEtapeCascade(banc.getState, () => 99)).toBe(kind);
 
     const expo = stepOfKind('exposition-nocturne');
     expect(expo).toBeTruthy();

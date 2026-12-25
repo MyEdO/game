@@ -9,7 +9,7 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import {
   maybeOpenDefense, firedWeapon, resolveAttack, openAttackCascade, defenderFumbled, doAttack, previewAttack,
 } from './combatFlow';
-import { distanceDeCombat } from './monde/footprint';
+import { distanceDeCombat } from './monde/lineOfSight';
 import { mountUp } from './mount';
 import { defenseSurfaced, aiDriven, intentAllowedFor, ownsLocal } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';

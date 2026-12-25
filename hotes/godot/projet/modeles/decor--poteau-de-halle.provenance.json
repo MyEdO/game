@@ -1,0 +1,13 @@
+{
+  "model": "decor--poteau-de-halle.glb",
+  "model_sha256": "c5f115034b40ac5fd2f7cebe6b1d811eda786f83deafc48f373deaf7aa8b4521",
+  "importe_le": "2026-12-24",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

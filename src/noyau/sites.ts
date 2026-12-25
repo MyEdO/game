@@ -11,27 +11,37 @@ import { DATASET_DE_LA_CATEGORIE, type CleDeDataset } from '../data/schemas/_cle
 import type { Id } from '../data/schemas/grammaire/ref';
 import { memoParVersion } from '../data/versionDataset';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { activityById, travelActivitySpec, type ActivityDef, type TravelActivitySpec } from '../engine/activities';
+import { activityById, cibleAtteinte, seTenteAuSite, travelActivitySpec, type ActivityDef, type TravelActivitySpec } from '../engine/activities';
+import { bourseBrass } from '../engine/bourse';
 import { catalogueDu } from '../engine/catalogueDu';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
-import { estUnGain, faitsDe, type Applique } from '../engine/faits';
+import type { Applique } from '../engine/faits';
 import { isOutOfAction } from '../engine/conditions';
 import { refusHorsDEtatDAgir } from './refusDuTour';
 import { entreeDeDonnee, type RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
+import { maxBy } from '../engine/pick';
 import { findTableEntry, tableOuverte } from '../engine/tables';
 import { estJete, type EchecSansJet, type JetPose } from '../engine/tests';
-import type { Combatant, GriefDeLObjet } from '../engine/types';
+import type { Combatant, GriefDeLObjet, ItemInstance } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { appliquerIssueActivite } from './activityIssue';
 import type { TableStepDef } from './cascade';
-import { cloturer, comptePorteursDeSuite, MAIN_RENDUE } from './combatEffects';
-import { drDeReussiteDuTest } from './rollFlowSpecs';
+import { cloturer, comptePorteursDeSuite, confierLaSuite, MAIN_RENDUE } from './combatEffects';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { IdDeCompagnie } from './designations';
 import type { CascadeStepMeta } from './pendings';
-import { avecLaCompagnie, compagnieDeLaPlace, membresDebout, placeDuHeros, porteurDuFlow, type VoyageursDuTrajet } from './compagnies';
+import {
+  avecLaCompagnie,
+  compagnieDeLaPlace,
+  compagnieTenante,
+  membresDebout,
+  placeDuHeros,
+  porteurDuFlow,
+  refusDeLaTenue,
+  type VoyageursDuTrajet,
+} from './compagnies';
 import { griefsDuMonde, leseDuSite, type GriefDetenu } from './griefs';
 import { ecrireLesPorteurs, patchDesGriefs } from './monde/carrier';
 import { touchActors } from './combatOrParty';
@@ -59,6 +69,9 @@ export interface EtatDuSite {
   rangee: string;
   surPiste: boolean;
   closes: string[];
+  /** Les défenses dont le groupe a vaincu les adversaires au combat : ces occupants manquent à toute visite suivante.
+   *  MyEdO/game#7672 */
+  vaincues?: string[];
   /** Défenses de cette visite. */
   vague?: number;
   voieLibre?: boolean;
@@ -94,6 +107,18 @@ const tablesDesSites = memoParVersion(DATASETS_DES_SITES, () => {
 
 const ETAPE_DE_DECOUVERTE = 'entreeAuSite';
 const ETAPE_DE_FOUILLE = 'fouilleDuSite';
+
+/** La fouille `activite` de `heros` que les dés de son butin font attendre : son issue, ce que le héros portait `avant`
+ *  et la minute `depuis` laquelle il fouille ; `visite`, celle d'une compagnie de l'IA. Lustria 84 l.44-51 */
+export interface FouilleAFinir {
+  heros: string;
+  activite: string;
+  reussie: boolean;
+  jete: boolean;
+  avant: { objets: readonly string[]; laiton: number };
+  depuis: number;
+  visite?: CascadeStepMeta['visite'];
+}
 /** Les genres d'étape que ce module déclare (`GenreDEtape`, `tablesPosees.ts`). */
 export const GENRES_D_ETAPE = [ETAPE_DE_DECOUVERTE, ETAPE_DE_FOUILLE] as const;
 
@@ -114,22 +139,25 @@ function refusDeLaFouilleEnCours({ pendingCascade: c }: Pick<Jeu, 'pendingCascad
  *  (`refusDeLaFouilleEnCours`) ; `null` : il change. PUR. */
 const refusDeChangerDeSite = (s: Jeu): RaisonDuRefus | null => (poursuivants(s).length ? { motif: 'poursuivantsASemer' } : refusDeLaFouilleEnCours(s));
 
-type EtatDeFouille = Pick<Jeu, 'site' | 'party' | 'detenus' | 'battle' | 'possessions' | 'sitesVisites'> & EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>;
+type EtatDeFouille = Pick<Jeu, 'site' | 'party' | 'detenus' | 'battle' | 'possessions' | 'sitesVisites' | 'tourDeCampagne' | 'gameTime'> & Partial<CatalogueDeLaPartie> & EtatDuLieuDuGroupe;
 
 /** Le site du lieu `ici`, par défaut celui du groupe (`lieuDuGroupe`) : sa rangée, connue par l'auteur (`MapPlace.site`)
- *  ou découverte au cours d'une visite antérieure du groupe ou d'une compagnie (`sitesVisites`), sa piste et ses fouilles
- *  closes ; `null` hors de tout site. */
+ *  ou découverte au cours d'une visite antérieure du groupe ou d'une compagnie (`sitesVisites`), sa piste, ses fouilles
+ *  closes et ses défenses vaincues ; `null` hors de tout site. */
 export function siteIci(s: Pick<EtatDeJeu, 'sitesVisites'> & EtatDuLieuDuGroupe, ici: MapPlace | undefined = lieuDuGroupe(s)) {
   if (!ici?.site) return null;
   const visite = Object.prototype.hasOwnProperty.call(s.sitesVisites, ici.id) ? s.sitesVisites[ici.id] : undefined;
-  return { lieu: ici, rangee: visite?.rangee ?? ici.site.rangee, surPiste: visite?.surPiste ?? ici.site.surPiste ?? false, closes: visite?.closes ?? [] };
+  return { lieu: ici, rangee: visite?.rangee ?? ici.site.rangee, surPiste: visite?.surPiste ?? ici.site.surPiste ?? false, closes: visite?.closes ?? [], ...defensesVaincues(visite) };
 }
+
+/** Les défenses vaincues du site `etat`, absentes sans aucune : ce qui en reste d'une visite à l'autre. */
+const defensesVaincues = (etat: Pick<EtatDuSite, 'vaincues'> | undefined): Pick<EtatDuSite, 'vaincues'> => (etat?.vaincues ? { vaincues: etat.vaincues } : {});
 
 /** Le site des `voyageurs` et sa rangée : pour le groupe, le site où il se tient (`EtatDeJeu.site`) ; pour une compagnie,
  *  le site connu de son lieu (`siteIci`) ; `null` hors de tout site, ou à rangée inconnue. */
 function rangeeEnCours(s: EtatDeFouille, voyageurs: VoyageursDuTrajet = 'groupe'): { etat: EtatDuSite; rangee: RangeeDeSite } | null {
   const ici = voyageurs === 'groupe' ? null : siteIci(s, lieuDuGroupe(s, voyageurs.compagnie));
-  const etat = voyageurs === 'groupe' ? s.site : ici?.rangee ? { lieu: ici.lieu.id, rangee: ici.rangee, surPiste: ici.surPiste, closes: ici.closes } : null;
+  const etat = voyageurs === 'groupe' ? s.site : ici?.rangee ? { lieu: ici.lieu.id, rangee: ici.rangee, surPiste: ici.surPiste, closes: ici.closes, ...defensesVaincues(ici) } : null;
   if (!etat) return null;
   return { etat, rangee: garanti(rangeeParId(etat.rangee), etat.rangee, 'rangée du site en cours') };
 }
@@ -151,6 +179,16 @@ export function siteAFouiller(s: Pick<EtatDeJeu, 'sitesVisites'> & EtatDuLieuDuG
   const ici = siteIci(s, lieu);
   if (!ici) return false;
   return ici.rangee === undefined || fouillesOffertes(ici, garanti(rangeeParId(ici.rangee), ici.rangee, 'rangée du site')).length > 0;
+}
+
+/** Les Activités que demande le site du lieu `lieu` : ses défenses et ses fouilles encore offertes ; aucune sur une rangée
+ *  inconnue ou épuisée. PUR. MyEdO/game#7616 */
+export function activitesDuSite(s: Pick<EtatDeJeu, 'sitesVisites'> & EtatDuLieuDuGroupe, lieu: MapPlace): ActivityDef[] {
+  const ici = siteIci(s, lieu);
+  if (!ici || ici.rangee === undefined) return [];
+  const rangee = garanti(rangeeParId(ici.rangee), ici.rangee, 'rangée du site');
+  const offertes = fouillesOffertes(ici, rangee);
+  return offertes.length ? [...gardesDeLaRangee(rangee), ...offertes] : [];
 }
 
 /** Le grief `grief` se poursuit-il en scène, là où se tient le groupe : une poursuite de croissance, au lieu de ce type de
@@ -176,21 +214,38 @@ function poursuivants(s: EtatDeFouille): ActivityDef[] {
   return [...ids].map((id) => garanti(activityById(id), id, 'activité de poursuite'));
 }
 
-/** Plusieurs approches d'une même vague sont des alternatives. La dernière vague tient le site ensuite. */
-function defenses(etat: EtatDuSite, rangee: RangeeDeSite): ActivityDef[] {
-  if (etat.voieLibre) return [];
-  const defs = rangee.fouilles.flatMap((id) => {
-    const def = activityById(id);
-    return def?.defense ? [def] : [];
-  });
+/** Les défenses de la rangée `rangee`. Lustria 84 l.50 */
+const gardesDeLaRangee = (rangee: RangeeDeSite): ActivityDef[] => rangee.fouilles.flatMap((id) => {
+  const def = activityById(id);
+  return def?.defense ? [def] : [];
+});
+
+/** Les défenses qui barrent le site `etat` : celles de sa vague, moins les vaincues (`EtatDuSite.vaincues`). Plusieurs
+ *  approches d'une même vague sont des alternatives. La dernière vague tient le site ensuite. */
+const defenses = (etat: EtatDuSite, rangee: RangeeDeSite): ActivityDef[] =>
+  (etat.voieLibre ? [] : vagueDuSite(etat, rangee).filter((d) => !etat.vaincues?.includes(d.id)));
+
+/** Les défenses de la vague du site `etat`, vaincues comprises. */
+function vagueDuSite(etat: Pick<EtatDuSite, 'vague'>, rangee: RangeeDeSite): ActivityDef[] {
+  const defs = gardesDeLaRangee(rangee);
   const rangs = defs.map((d) => d.defense ?? 1);
   const vague = Math.min(...rangs.filter((n) => n >= (etat.vague ?? 1)));
   return defs.filter((d) => d.defense === (Number.isFinite(vague) ? vague : Math.max(...rangs)));
 }
 
-/** Refus de la fouille `fouille` par le héros `heros` : hors de tout site, fouille que la rangée n'offre pas, fouille
- *  de piste hors piste (Lustria 84 l.44), fouille close (#5274 A11), héros hors du groupe ou hors d'état
- *  d'agir (`refusHorsDEtatDAgir`) ; `null` : il fouille. PUR. */
+/** La semaine que le tour de campagne laisse au groupe sur un site est-elle passée, à compter de la minute où sa visite a
+ *  commencé (`TourDeCampagne.rencontres`), sinon du début du tour : la borne de la compagnie de l'IA (`jourDeVisite`) ;
+ *  jamais hors du tour. PUR. Valeur maison, `sites.json`. MyEdO/game#7024 */
+function semaineDeVisitePassee(s: EtatDeFouille): boolean {
+  if (!s.tourDeCampagne) return false;
+  const { rencontres, debut } = s.tourDeCampagne;
+  const depuis = rencontres.flatMap((r) => ('visite' in r && r.visite === s.compagnieDuGroupe ? [r.minute] : []))[0] ?? debut;
+  return s.gameTime - depuis >= joursParSemaine(catalogueDu(s)) * MINUTES_PER_DAY;
+}
+
+/** Refus de la fouille `fouille` par le héros `heros` : la semaine de sa visite passée (`semaineDeVisitePassee`), hors
+ *  de tout site, fouille que la rangée n'offre pas, fouille de piste hors piste (Lustria 84 l.44), fouille close
+ *  (#5274 A11), héros hors du groupe ou hors d'état d'agir (`refusHorsDEtatDAgir`) ; `null` : il fouille. PUR. */
 export function refusDeFouillerLeSite(s: EtatDeFouille, heros: string, fouille: string): RaisonDuRefus | null {
   const poursuites = poursuivants(s);
   if (poursuites.length) {
@@ -204,6 +259,7 @@ export function refusDeFouillerLeSite(s: EtatDeFouille, heros: string, fouille: 
     if (!def || def.poursuite || !rangee.fouilles.some((id) => id === fouille)) return { motif: 'fouilleAbsente', rangee: dataLabel(rangee.label) };
     if (rangee.surPiste && !etat.surPiste) return { motif: 'horsPiste' };
     if (etat.closes.includes(fouille)) return { motif: 'fouilleClose' };
+    if (semaineDeVisitePassee(s)) return { motif: 'semaineDeVisitePassee' };
     const gardes = defenses(etat, rangee);
     if ((gardes.length || def.defense) && !gardes.some((d) => d.id === fouille)) return { motif: 'defensesAFranchir' };
   }
@@ -221,11 +277,11 @@ function poserLeSite(get: Get, set: Set, rangee: string, surPiste: boolean): App
   return [entreeDeDonnee({ category: categorieDesRangees(), id: rangee })];
 }
 
-/** Chaque objet reçu par le héros `heros` depuis les uids `avant` (patron de `ecrireLesPorteurs`), dont le trapping est
- *  une prise d'une activité de poursuite de la rangée `rangee`, reçoit son grief : sa puissance lésée (`leseDuSite`), la
- *  première de ces activités, le lieu du site `lieu`, la minute `depuis` et la compagnie du héros, son auteur
- *  (`compagnieDeLaPlace`). Lustria 85 l.23-51 ; MyEdO/game#6501 ; MyEdO/game#7023 */
-function poserLesGriefs(get: Get, set: Set, heros: string, avant: ReadonlySet<string>, rangee: RangeeDeSite, lieu: IdDeLieu | undefined, depuis: number): void {
+/** Chacun des objets `recus` par le héros `heros`, dont le trapping est une prise d'une activité de poursuite de la rangée
+ *  `rangee`, reçoit son grief : sa puissance lésée (`leseDuSite`), la première de ces activités, le lieu du site `lieu`,
+ *  la minute `depuis` et la compagnie du héros, son auteur (`compagnieDeLaPlace`). Lustria 85 l.23-51 ; MyEdO/game#6501 ;
+ *  MyEdO/game#7023 */
+function poserLesGriefs(get: Get, set: Set, heros: string, recus: readonly ItemInstance[], rangee: RangeeDeSite, lieu: IdDeLieu | undefined, depuis: number): void {
   const poursuites = rangee.fouilles.flatMap((id) => {
     const def = activityById(id);
     return def?.poursuite ? [{ id, prises: def.poursuite.prises }] : [];
@@ -237,21 +293,20 @@ function poserLesGriefs(get: Get, set: Set, heros: string, avant: ReadonlySet<st
     const poursuite = poursuites.find((p) => p.prises.some((objet) => objet === trapping));
     return poursuite && { ...(lese ? { lese } : {}), poursuite: poursuite.id, ...(lieu ? { site: lieu } : {}), depuis, ...(auteur === undefined ? {} : { auteur }) };
   };
-  const recus = (place?.heros.items ?? []).filter((i) => !avant.has(i.uid) && griefDe(i.trappingId));
-  if (!recus.length) return;
-  const uids = new Set(recus.map((i) => i.uid));
-  set(ecrireLesPorteurs(get(), { [heros]: (items) => items.map((i) => (uids.has(i.uid) ? { ...i, grief: griefDe(i.trappingId)! } : i)) }, get().catalogue));
+  const griefs = new Map(recus.flatMap((i) => { const grief = griefDe(i.trappingId); return grief ? [[i.uid, grief] as const] : []; }));
+  if (!griefs.size) return;
+  set(ecrireLesPorteurs(get(), { [heros]: (items) => items.map((i) => { const grief = griefs.get(i.uid); return grief ? { ...i, grief } : i; }) }, get().catalogue));
 }
 
-/** Le site `etat` au soir du jour où l'Activité `def` de la rangée `rangee` s'est jouée, `reussie` ou non, aux faits
- *  `faits` : la défense franchie libère la voie jusqu'à sa vague ; la fouille close sa trouvaille sur une rangée non
- *  répétable (#5274 A11), et sur une rangée répétable reprend la voie libérée et appelle la vague suivante. Une seule
+/** Le site `etat` au soir du jour où l'Activité `def` de la rangée `rangee` s'est jouée, `reussie` ou non,
+ *  `trouvaille` faite ou non : la défense franchie libère la voie jusqu'à sa vague ; la fouille clôt sa trouvaille sur une rangée non
+ *  répétable (#5274 A11), et sur une rangée répétable reprend la voie libérée, ou libre faute d'occupants, et appelle la vague suivante. Une seule
  *  transition, celle du groupe et de la compagnie en visite. Lustria 84 l.50 ; MyEdO/game#7129 */
-function apresLeJour(etat: EtatDuSite, rangee: RangeeDeSite, def: ActivityDef, reussie: boolean, faits: ReturnType<typeof faitsDe>): EtatDuSite {
+function apresLeJour(etat: EtatDuSite, rangee: RangeeDeSite, def: ActivityDef, reussie: boolean, trouvaille: boolean): EtatDuSite {
   if (def.defense) return reussie ? { ...etat, voieLibre: true, vague: def.defense } : etat;
   const site = { ...etat };
-  if (!rangee.repetable && faits.some(estUnGain)) site.closes = [...etat.closes, def.id];
-  if (rangee.repetable && etat.voieLibre) {
+  if (!rangee.repetable && trouvaille) site.closes = [...etat.closes, def.id];
+  if (rangee.repetable && vagueDuSite(etat, rangee).length && !defenses(etat, rangee).length) {
     delete site.voieLibre;
     site.vague = (etat.vague ?? 1) + 1;
   }
@@ -265,49 +320,67 @@ function repondreALaPoursuite(get: Get, set: Set, def: ActivityDef): void {
   set(patchDesGriefs(get(), repondus, (g) => ({ ...g, levees: (g.levees ?? 0) + 1 }), get().catalogue));
 }
 
-/** Applique au héros l'issue de sa fouille (`appliquerIssueActivite`) et retouche ses voyageurs (`touchActors`), fait
- *  passer le jour au site (`apresLeJour`), dit une fois chaque conséquence qu'un objet reçu déclenche (`consequences` de
- *  l'objet) et pose le grief de chaque prise (`poserLesGriefs`) (Lustria 85 l.23-51 ; #5274 A3 ; MyEdO/game#6501). Une
- *  poursuite résolue, réussie ou non, répond aux griefs (`repondreALaPoursuite`). Les voyageurs sont ceux du héros (`porteurDuFlow`) : le groupe, dont le site ouvert passe le jour ; ou une compagnie de
- *  l'IA en visite (`visite`), dont la défense franchie mène à une fouille (`tenterAuSite`), la fouille jetée au jour
- *  suivant (`jourDeVisite`, `estJete`), et la défense manquée ou la fouille sans jet finissent la visite
- *  (`finirLaVisite`) (MyEdO/game#7014, MyEdO/game#7129). Rend ce qu'elle a appliqué, déjà dit au journal avant la
- *  journée qu'elle ouvre (`dejaDites`, `cascade.ts`). */
+/** Applique au héros l'issue de sa fouille (`appliquerIssueActivite`) et retouche ses voyageurs (`touchActors`), puis
+ *  finit la fouille (`finirLaFouille`), à la chute des dés de son butin quand ils tiennent la main. Une poursuite
+ *  résolue, réussie ou non, répond aux griefs (`repondreALaPoursuite`) ; son échec est payé par l'issue de l'Activité.
+ *  Rend ce qu'elle a appliqué, déjà dit ou non (`dejaDites`, `cascade.ts`). Lustria 85 l.23-51 ; MyEdO/game#6501 */
 function resoudreLaFouille(
   get: Get, set: Set, hero: Combatant, def: ActivityDef, spec: TravelActivitySpec,
   roll: JetPose | EchecSansJet | null,
   visite?: CascadeStepMeta['visite'],
 ): { applique: Applique; dejaDites?: true } {
-  const avant = new Set((hero.items ?? []).map((i) => i.uid));
-  const depuis = get().gameTime;
-  const { applique } = appliquerIssueActivite(get, hero, def, spec, roll);
+  const fouille: FouilleAFinir = {
+    heros: hero.id, activite: def.id, reussie: roll?.success === true, jete: estJete(roll),
+    avant: { objets: (hero.items ?? []).map((i) => i.uid), laiton: bourseBrass(hero) }, depuis: get().gameTime,
+    ...(visite ? { visite } : {}),
+  };
+  const attendus = comptePorteursDeSuite(get());
+  const { applique } = appliquerIssueActivite(get, set, hero, def, spec, roll);
   set(touchActors(get()));
-  const voyageurs: VoyageursDuTrajet = porteurDuFlow(get(), hero.id) ?? 'groupe';
   if (def.poursuite) {
-    // L'échec est payé par l'issue de l'Activité. La compagnie n'est jamais bloquée sur un Test impossible.
     repondreALaPoursuite(get, set, def);
     return { applique };
   }
+  if (comptePorteursDeSuite(get()) > attendus) {
+    confierLaSuite(set, [{ verbe: 'finirLaFouille', ...fouille }]);
+    return { applique };
+  }
+  return finirLaFouille(get, set, fouille, applique);
+}
+
+/** Finit la fouille : fait passer le jour au site (`apresLeJour`), pose le grief de chaque objet reçu depuis `avant`
+ *  (`poserLesGriefs`) et dit une fois chaque conséquence qu'un objet reçu déclenche (`consequences` de l'objet)
+ *  (Lustria 85 l.23-51 ; #5274 A3 ; MyEdO/game#6501). Les voyageurs sont ceux du héros (`porteurDuFlow`) : le groupe,
+ *  dont le site ouvert passe le jour, la défense manquée comprise ; ou une compagnie de l'IA en visite (`visite`), dont la défense franchie mène à
+ *  une fouille (`tenterAuSite`), la défense manquée et la fouille jetée au jour suivant (`jourDeVisite`), et l'Activité
+ *  sans jet (`estJete`) finit la visite (`finirLaVisite`) (MyEdO/game#7014, MyEdO/game#7129). Rend `applique` et ce
+ *  qu'elle y ajoute, déjà dit au journal avant la journée qu'elle ouvre (`dejaDites`, `cascade.ts`). */
+function finirLaFouille(get: Get, set: Set, { heros, activite, reussie, jete, avant, depuis, visite }: FouilleAFinir, applique: Applique): { applique: Applique; dejaDites?: true } {
+  const def = garanti(activityById(activite), activite, 'Activité de fouille');
+  const voyageurs: VoyageursDuTrajet = porteurDuFlow(get(), heros) ?? 'groupe';
   const enCours = garanti(rangeeEnCours(get(), voyageurs), def.id, 'site de la fouille');
   const { rangee } = enCours;
   const etat = { ...enCours.etat, ...visite };
-  const faits = faitsDe(applique);
-  const site = apresLeJour(etat, rangee, def, roll?.success === true, faits);
+  const hero = garanti(placeDuHeros(get(), heros), heros, 'héros de la fouille').heros;
+  const recus = (hero.items ?? []).filter((i) => !avant.objets.includes(i.uid));
+  const site = apresLeJour(etat, rangee, def, reussie, recus.length > 0 || bourseBrass(hero) > avant.laiton);
   if (voyageurs === 'groupe') set({ site });
   let dit = applique;
   if (!def.defense) {
-    const prises = new Set(faits.flatMap((f) => f.genre === 'possession' && f.valeur > 0 && 'trapping' in f.objet ? [f.objet.trapping] : []));
-    poserLesGriefs(get, set, hero.id, avant, rangee, etat.lieu, depuis);
-    const declenchees = [...new Set([...prises].flatMap((id) => findTrappingById(id)?.consequences ?? []))];
+    poserLesGriefs(get, set, heros, recus, rangee, etat.lieu, depuis);
+    const declenchees = [...new Set(recus.flatMap((i) => (i.trappingId && findTrappingById(i.trappingId)?.consequences) || []))];
     dit = [...applique, ...declenchees.map((id) => entreeDeDonnee({ category: 'regles', id }))];
   }
-  if (voyageurs === 'groupe') return { applique: dit };
-  if (!(def.defense ? roll?.success === true : estJete(roll))) {
+  if (voyageurs === 'groupe') {
+    if (def.defense && jete && !reussie) confierLaSuite(set, [{ verbe: 'avancerHorloge', minutes: MINUTES_PER_DAY }]);
+    return { applique: dit };
+  }
+  if (!jete) {
     finirLaVisite(set, voyageurs.compagnie, site);
     return { applique: dit };
   }
-  journaliser(get, set, dit, 'information', { actorId: hero.id });
-  if (def.defense) tenterAuSite(get, set, voyageurs.compagnie, fouillesOffertes(site, rangee), site);
+  journaliser(get, set, dit, 'information', { actorId: heros });
+  if (def.defense && reussie) tenterAuSite(get, set, voyageurs.compagnie, fouillesOffertes(site, rangee), site);
   else jourDeVisite(get, set, voyageurs.compagnie, site, rangee);
   return dit.length ? { applique: dit, dejaDites: true } : { applique: dit };
 }
@@ -326,7 +399,7 @@ function tenterLaFouille(get: Get, set: Set, hero: Combatant, def: ActivityDef, 
     id: `${ETAPE_DE_FOUILLE}-${hero.id}-${def.id}`, kind: ETAPE_DE_FOUILLE, actor: hero,
     label: composeRollLabel(hero, def.label, spec.test), difficulty: spec.difficulty, rollLabel: libelleDuTeste(spec.test, get().catalogue),
     stake: activityStakeRef(def.id),
-    ligne: { test: spec.test, surLaCible: spec.mods }, bonusSlOnSuccess: drDeReussiteDuTest(get(), hero, spec.test),
+    ligne: { test: spec.test, surLaCible: spec.mods },
     meta: { activityId: def.id, differeLaSuite: true, ...(visite ? { visite: { closes: visite.closes, vague: visite.vague, voieLibre: visite.voieLibre, jour: visite.jour } } : {}) },
   });
   if (etape) openSequence(get, set, { title: def.label, icon: 'interface/rechercher', purpose: 'test', steps: [etape] });
@@ -380,28 +453,31 @@ function jourDeVisite(get: Get, set: Set, compagnie: IdDeCompagnie, etat: EtatDu
   tenterAuSite(get, set, compagnie, gardes.length ? gardes : offertes, { ...etat, jour });
 }
 
-/** Une des Activités `defs` du site `etat` tentée par le membre debout de la compagnie `compagnie` à la meilleure cible
- *  (`travelActivitySpec`), valeur maison du tour (`tenterLaFouille`), la visite portée par son étape ; sans tentative
- *  possible, la fin de la visite (`finirLaVisite`). MyEdO/game#7014 */
+/** Une des Activités `defs` du site `etat` tentée par le membre debout de la compagnie `compagnie` à la meilleure cible,
+ *  ses États comptés (`cibleAtteinte`), valeur maison du tour (`tenterLaFouille`), la visite portée par son étape ; la
+ *  fin de la visite (`finirLaVisite`) quand nul ne peut s'y risquer (`seTenteAuSite`). MyEdO/game#7014, MyEdO/game#7616 */
 function tenterAuSite(get: Get, set: Set, compagnie: IdDeCompagnie, defs: readonly ActivityDef[], etat: EtatDuSite): void {
-  let meilleur: { hero: Combatant; def: ActivityDef; cible: number } | undefined;
-  for (const def of defs) {
-    for (const hero of membresDebout(get(), compagnie)) {
-      const cible = travelActivitySpec(hero, def)?.target ?? -Infinity;
-      if (!meilleur || cible > meilleur.cible) meilleur = { hero, def, cible };
-    }
-  }
-  if (meilleur) tenterLaFouille(get, set, meilleur.hero, meilleur.def, etat);
+  const { catalogue } = get();
+  const tentatives = defs.flatMap((def) => membresDebout(get(), compagnie).flatMap((hero) => {
+    const cible = cibleAtteinte(hero, def, catalogue);
+    return seTenteAuSite(def, cible) ? [{ hero, def, cible }] : [];
+  }));
+  const meilleure = maxBy(tentatives, ({ cible }) => cible)?.item;
+  if (meilleure) tenterLaFouille(get, set, meilleure.hero, meilleure.def, etat);
   else finirLaVisite(set, compagnie, etat);
 }
 
-/** La fin de la visite de la compagnie `compagnie` au site `site` : sa rangée, sa piste et ses fouilles closes écrites à
+/** Ce que le site `site` du lieu `lieu` garde d'une visite à l'autre : sa rangée, sa piste, ses fouilles closes et ses
+ *  défenses vaincues. */
+const entreDeuxVisites = (site: EtatDuSite, lieu: IdDeLieu): EtatDuSite => ({ lieu, rangee: site.rangee, surPiste: site.surPiste, closes: site.closes, ...defensesVaincues(site) });
+
+/** La fin de la visite de la compagnie `compagnie` au site `site` : ce qu'il garde (`entreDeuxVisites`) écrit à
  *  son lieu (`sitesVisites`), et son expédition visitée (`Compagnie.pilotage.expedition`) ; hors scène, et au rendu de la
  *  visite jouée en scène (`rendreLaRencontre`). MyEdO/game#7014 ; MyEdO/game#7015 */
-export function finirLaVisite(set: Set, compagnie: IdDeCompagnie, { lieu, rangee, surPiste, closes }: EtatDuSite): void {
-  const ici = garanti(lieu, compagnie, 'lieu du site visité');
+export function finirLaVisite(set: Set, compagnie: IdDeCompagnie, site: EtatDuSite): void {
+  const ici = garanti(site.lieu, compagnie, 'lieu du site visité');
   set((s: Jeu) => ({
-    sitesVisites: { ...s.sitesVisites, [ici]: { lieu: ici, rangee, surPiste, closes } },
+    sitesVisites: { ...s.sitesVisites, [ici]: entreDeuxVisites(site, ici) },
     compagnies: avecLaCompagnie(s.compagnies, compagnie, (c) => (c.pilotage?.expedition ? { ...c, pilotage: { ...c.pilotage, expedition: { ...c.pilotage.expedition, visitee: true } } } : c)),
   }));
 }
@@ -442,10 +518,12 @@ const placeDeLaGarde = (scene: Scene | null | undefined) =>
 const engagesDuGroupe = (s: Jeu & Partial<CatalogueDeLaPartie>) => s.party.filter((h) => !isOutOfAction(h, catalogueDu(s)));
 
 /** Refus d'affronter la garde ou les poursuivants de l'Activité `fouille` : elle ne tient pas le groupe en respect, n'a pas
- *  d'adversaires, le site pas de lieu ou la scène pas de place pour eux ; une fouille en cours ; aucun héros debout ; `null` : le combat
+ *  d'adversaires, le site pas de lieu ou la scène pas de place pour eux ; la semaine passée (`semaineDeVisitePassee`), sauf
+ *  pour des poursuivants ; une fouille en cours ; aucun héros debout ; `null` : le combat
  *  s'engage. PUR. MyEdO/game#7442 */
 function refusDAffronterLaGarde(s: Jeu & Partial<CatalogueDeLaPartie>, fouille: string): RaisonDuRefus | null {
   if (!gardeEnScene(s).some((d) => d.id === fouille && d.adversaires && (d.poursuite || s.site?.lieu)) || !placeDeLaGarde(sceneDuLieu(s))) return { motif: 'sansGarde' };
+  if (!poursuivants(s).length && semaineDeVisitePassee(s)) return { motif: 'semaineDeVisitePassee' };
   return refusDeLaFouilleEnCours(s) ?? (engagesDuGroupe(s).length ? null : { motif: 'aucunCombattant' });
 }
 
@@ -459,7 +537,7 @@ const victoireSurLaGarde = (retour: Pick<Scene, 'id'>, def: ActivityDef): FlowDe
 
 /** La scène `lieu` où les adversaires de `def` tiennent leur place (`placeDeLaGarde`, `sceneAuxAdversaires`). */
 const sceneDeLaGarde = (get: Get, lieu: Scene, def: ActivityDef): Scene =>
-  sceneAuxAdversaires({ ...lieu, id: get().forgerUnId('scene') }, garanti(placeDeLaGarde(lieu), lieu.id, 'place de la garde'), def.adversaires ?? [], { id: RENCONTRE_DE_LA_GARDE }, get().catalogue);
+  sceneAuxAdversaires({ ...lieu, id: get().forgerUnId('scene') }, garanti(placeDeLaGarde(lieu), lieu.id, 'place de la garde'), [{ id: RENCONTRE_DE_LA_GARDE, adversaires: def.adversaires ?? [] }], get().catalogue);
 
 export function creerActionsDesSites(get: Get, set: Set) {
   return {
@@ -484,11 +562,11 @@ export function creerActionsDesSites(get: Get, set: Set) {
       if (refus) return void refuserGeste(get, set, refus);
       const { site, sitesVisites } = get();
       if (!site) return;
-      const { lieu, rangee, surPiste, closes } = site;
+      const { lieu } = site;
       const partis = griefsSansReponseDuGroupe(get()).filter(({ grief }) => !grief.parti && activityById(grief.poursuite)?.poursuite?.expedition);
       set({
         site: null,
-        ...(lieu ? { sitesVisites: { ...sitesVisites, [lieu]: { lieu, rangee, surPiste, closes } } } : {}),
+        ...(lieu ? { sitesVisites: { ...sitesVisites, [lieu]: entreDeuxVisites(site, lieu) } } : {}),
         ...patchDesGriefs(get(), partis, (g) => ({ ...g, parti: true }), get().catalogue),
       });
     },
@@ -508,7 +586,9 @@ export function creerActionsDesSites(get: Get, set: Set) {
       const def = garanti(activityById(fouille), fouille, 'garde franchie');
       if (def.poursuite) return repondreALaPoursuite(get, set, def);
       const enCours = rangeeEnCours(get());
-      if (def.defense && enCours) set({ site: apresLeJour(enCours.etat, enCours.rangee, def, true, []) });
+      if (!def.defense || !enCours) return;
+      const site = apresLeJour(enCours.etat, enCours.rangee, def, true, false);
+      set({ site: { ...site, vaincues: [...new Set([...site.vaincues ?? [], def.id])] } });
     },
   } satisfies FabriqueDuNoyau;
 }
@@ -542,7 +622,7 @@ function actionEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, def: ActivityDef, ra
   return {
     activite: def.id, nom: def.label, jours: def.jours ?? 0, repetable: !!rangee?.repetable, surPiste: !!rangee?.surPiste,
     close: !!s.site?.closes.includes(def.id),
-    gestes: s.party.map((h) => ({ heros: h.id, geste: { verbe: 'fouillerLeSite', args: [h.id, def.id] }, refus: refusDeFouillerLeSite(s, h.id, def.id) })),
+    gestes: s.party.map((h) => ({ heros: h.id, geste: { verbe: 'fouillerLeSite', args: [h.id, def.id] }, refus: refusDeLaTenue(compagnieTenante(s, h.id)) ?? refusDeFouillerLeSite(s, h.id, def.id) })),
     combat: def.adversaires && placeDeLaGarde(sceneDuLieu(s)) ? {
       engages: engagesDuGroupe(s).length,
       adversaires: def.adversaires.map(({ id, nombre }) => ({ creature: id, nom: refLabel('creatures', { id }, undefined, catalogueDu(s)), nombre })),
@@ -603,5 +683,11 @@ export const TABLES = {
       return resoudreLaFouille(get, set, hero, def, spec, step.result, step.meta?.visite);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  clotures: {
+    finirLaFouille: (get, set, { verbe: _verbe, ...fouille }) => {
+      const issue = finirLaFouille(get, set, fouille, []);
+      if (!issue.dejaDites) journaliser(get, set, issue.applique, 'information', { actorId: fouille.heros });
+    },
+  },
   famillesTirables: [tablesDesSites],
 } satisfies FragmentDeTables;

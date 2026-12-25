@@ -1,5 +1,5 @@
 /** La page d'un jeu de campagne (MyEdO/game#5651, MyEdO/game#5585, MyEdO/game#5858, MyEdO/game#5906, MyEdO/game#5994) :
- *  une partie ouverte à la graine 1, sur l'écran de la carte du monde (`ouvrirLEcranDeLaCarte`) : ses compagnies en pions,
+ *  une partie ouverte à une graine de l'entropie de l'hôte, sur l'écran de la carte du monde (`ouvrirLEcranDeLaCarte`) : ses compagnies en pions,
  *  leurs trajets, les rencontres du dernier tour marquées sur la carte, que l'on revoit dans l'écran de combat (`ouvrirLeCombat`) ; son cartouche
  *  dit la date impériale, l'heure et le tour, que « Tour suivant » joue, les pions glissant vers leur nouvelle place ; ses
  *  panneaux, la chronique de chaque tour joué (`dansLaChronique`), ses faits rédigés (`redigerLEntree`),
@@ -7,6 +7,7 @@
  *  mènent à la partie du groupe (`joueurDeCampagne`), « Observer le monde » à cette carte, dont chaque tour et chaque geste
  *  écrit la sauvegarde automatique avec son suivi (`SuiviDeLaCampagne`). Feuille : `pageDeCampagne.css`. MyEdO/game#7160 */
 import { domainesDeLaPartie } from '../../src/hote/domaines';
+import { graineDEntropie } from '../../src/hote/entropie';
 import { ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert, type RencontreDeLaCarte } from './ecranDeLaCarte';
 import { ouvrirLeCombat } from './ecranDeCombat';
 import type { Visite } from './immersion';
@@ -16,16 +17,19 @@ import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { t } from '../../src/i18n';
 import { ecrireLeTexte, lireDictionnaire, type Stockage } from '../../src/lib/stockage';
-import { dessinsDeLaPage, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
+import { dessinsSansPartie, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
 import { monterLaGestion, vueDeLAccueil } from './pageDeGestion';
+import { retenuDuFil, SIGNALER, tenirLeFond } from './signalement';
+import type { Retenu } from '../../src/hote/signalement';
+import { ecouterLesErreurs } from '../../src/lib/tracesDePage';
 import { PAYSAGE_DU_SOIR } from '../kit/decision';
 import type { VueDeLAnnonce } from '../kit/annonce';
-import { ajusterLaScene } from '../kit/ecran';
 import { monterLeGabarit } from '../kit/gabarits';
-import { esc, jauge, plaque } from '../kit/kit';
-import { glose } from '../kit/textes';
+import { esc, plaque } from '../kit/kit';
+import { SIGNALEMENT } from '../kit/signalement';
+import { poserLEcran, poserLesCouches } from '../kit/pose';
 import { ligneDeListe, puce } from '../kit/listes';
-import { compagniesDeLaRencontre, dansLaChronique, endroitDeLaRencontre, type PartieDeCampagne } from '../../src/hote/partieDeCampagne';
+import { compagniesDeLaRencontre, dansLaChronique, endroitDeLaRencontre, rencontresDuPlan, type PartieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { redigerLEntree } from '../../src/hote/journal';
 import { quandDuMonde } from '../../src/hote/projection';
 import type { RencontreJouee } from '../../src/hote/tour';
@@ -81,18 +85,18 @@ const chronique = (tours: readonly ChroniqueDuTour[]): string =>
  *  tour ou un geste joué, la sauvegarde et le suivi à garder. Il passe d'un fil à l'autre par clonage (`postMessage`). */
 interface RenduDeLaPartie { modele: EcranDeLaCarte; combats: IssueDuCombat[]; garder: { save: Sauvegarde; suivi: SuiviDeLaCampagne } | null }
 type Sauvegarde = ReturnType<PartieDeCampagne['sauver']>;
-/** Ce que la page demande à sa partie : l'ouvrir, sous le titre de la page, neuve ou de sa `reprise`, puis jouer le tour
+/** Ce que la page demande à sa partie : l'ouvrir, sous le titre de la page, neuve à la graine `de` ou reprise de la sauvegarde `de`, puis jouer le tour
  *  suivant, ou l'appel qu'un élément de la carte porte (`data-jeu`), celui qui montre sa carte au cadre d'une ville ou du
  *  monde (`changerDeCadre`). MyEdO/game#4277 */
-type DemandeALaPartie = { ouvrir: string; reprise?: { save: Sauvegarde; suivi: SuiviDeLaCampagne | null } } | 'tour' | Appel;
+type DemandeALaPartie = { ouvrir: string; de: number | { save: Sauvegarde; suivi: SuiviDeLaCampagne | null } } | 'tour' | Appel;
 
-/** Ouvre une partie du jeu de campagne `partie`, à la graine 1 ou de sa `reprise`, montrée sur l'écran de la carte de `titre` : son premier
+/** Ouvre une partie du jeu de campagne `partie`, à la graine ou de la sauvegarde `de`, montrée sur l'écran de la carte de `titre` : son premier
  *  rendu, `tourSuivant`, qui joue le tour, garde ses rencontres jouées et les faits de sa chronique et rend le rendu
  *  qui suit, et `jouer`, qui joue l'appel `appel` (`jouerLAppel`) et rend le rendu qui suit ; un tour refusé se dit
  *  sous le cartouche. Le choix et la vue sont à la page. */
-function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie, recharger, sauver }: PartieDeCampagne, { ouvrir: titre, reprise }: Extract<DemandeALaPartie, { ouvrir: string }>): { rendu: RenduDeLaPartie; tourSuivant(): RenduDeLaPartie; jouer(appel: Appel): RenduDeLaPartie } {
-  const o = reprise ? recharger(reprise.save) : ouvrir(1);
-  const { tours, rencontres }: SuiviDeLaCampagne = { tours: [...reprise?.suivi?.tours ?? []], rencontres: [...reprise?.suivi?.rencontres ?? []] };
+function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie, recharger, sauver }: PartieDeCampagne, { ouvrir: titre, de }: Extract<DemandeALaPartie, { ouvrir: string }>): { rendu: RenduDeLaPartie; tourSuivant(): RenduDeLaPartie; jouer(appel: Appel): RenduDeLaPartie } {
+  const { o, suivi } = typeof de === 'number' ? { o: ouvrir(de), suivi: null } : { o: recharger(de.save), suivi: de.suivi };
+  const { tours, rencontres }: SuiviDeLaCampagne = { tours: [...suivi?.tours ?? []], rencontres: [...suivi?.rencontres ?? []] };
   let combats = 0;
   const garder = (): RenduDeLaPartie['garder'] => {
     const depuis = o.partie.etat().tourDeCampagne!.numero - TOURS_GARDES;
@@ -111,13 +115,14 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie, recharg
       titre: { nom: titre, sous: quandDuMonde(o.partie.etat().gameTime), marque: `Tour ${numero}`, icone: dessinDeLIcone('expedition/cartographie') },
       monde: p.monde!,
       motifs: motifsDesPlans(),
-      rencontres: rencontres.flatMap(({ combat, ...r }) => (combat !== null && r.numero === numero - 1 ? [rencontreDeLaCarte({ ...r, combat })] : [])),
+      rencontres: rencontresDuPlan(o, p.monde!, rencontres).flatMap(({ combat, ...r }) => (combat !== null && r.numero === numero - 1 ? [rencontreDeLaCarte({ ...r, combat })] : [])),
       panneaux: [
         { id: 'lieux', nom: 'Lieux et colonies', icone: dessinDeLIcone('scenario/port'), contenu: { domaines, entree: 'lieux' }, aGauche: true },
         { id: 'etablissements', nom: 'Établissements et entreprises', icone: dessinDeLIcone('ressource/bourse'), contenu: { domaines, entree: 'etablissements' } },
         { id: 'chronique', nom: 'Chronique', icone: dessinDeLIcone('navigation/journal'), contenu: chronique(tours) },
         { id: 'rencontres', nom: 'Rencontres', icone: dessinDeLIcone('action/attaquer'), contenu: listeDesRencontres(rencontres) },
       ],
+      aide: { libelle: SIGNALEMENT.cadres[0].ruban, attrs: `data-geste="${SIGNALER}"`, icone: dessinDeLIcone('interface/signaler') },
       sortie: { libelle: 'Écran titre', attrs: 'data-accueil', icone: dessinDeLIcone('interface/revenir') },
       appel: { libelle: 'Tour suivant', attrs: 'data-tour', icone: dessinDeLIcone('interface/fin-du-tour'), fermee: false },
       avertissement: refus,
@@ -147,6 +152,10 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie, recharg
   };
 }
 
+/** Ce que le fil de fond dit à sa page : le rendu de sa demande, `null` quand une erreur l'a interrompue, et ce qu'il
+ *  retient pour un signalement. MyEdO/game#7765 */
+interface MessageDuFond { rendu: RenduDeLaPartie | null; retenu: Retenu }
+
 /** La partie du jeu de campagne `partie` au service de sa page : chaque demande (`DemandeALaPartie`) rend son rendu. */
 export function servirLaPartie(partie: PartieDeCampagne): (demande: DemandeALaPartie) => RenduDeLaPartie {
   let ouverte: ReturnType<typeof ouvrirLaPartieDeLaPage>;
@@ -175,10 +184,12 @@ interface Campagne {
 /** Le module de la campagne se charge dans les deux fils. Le même lancement monte la page dans le navigateur
  *  et sert les demandes de la partie dans le fil de fond. Importer la configuration ne lance aucun des deux. */
 export function pageDeCampagne(config: Campagne) {
-  return (page?: HTMLElement, stockage: Stockage | null = STOCKAGE_DE_LA_PAGE) => {
-    if (typeof document !== 'undefined') return demarrerLaPageDeCampagne(page ?? racineDeLaPage(), config, stockage);
+  return (page?: HTMLElement, stockage: Stockage | null = STOCKAGE_DE_LA_PAGE, tirerUneGraine = graineDEntropie) => {
+    if (typeof document !== 'undefined') return demarrerLaPageDeCampagne(page ?? racineDeLaPage(), config, stockage, tirerUneGraine);
     const servir = servirLaPartie(config.partie);
-    addEventListener('message', ({ data }: MessageEvent<DemandeALaPartie>) => postMessage(servir(data)));
+    const poster = (rendu: RenduDeLaPartie | null) => postMessage({ rendu, retenu: retenuDuFil() } satisfies MessageDuFond);
+    addEventListener('message', ({ data }: MessageEvent<DemandeALaPartie>) => poster(servir(data)));
+    ecouterLesErreurs(() => poster(null));
   };
 }
 
@@ -187,26 +198,24 @@ export function pageDeCampagne(config: Campagne) {
  *  rechargement. La partie se joue hors du fil de l'image, dans un fil de
  *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, visites, survol }: Campagne, stockage: Stockage | null): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, visites, survol }: Campagne, stockage: Stockage | null, tirerUneGraine: () => number): void {
   page.classList.add('page-de-campagne');
-  page.innerHTML = '<div class="monde" hidden></div><div class="combat" hidden></div><section class="accueil-de-campagne"></section>';
+  const { monde: racine, combat, seuil } = poserLesCouches(page, { monde: { classes: 'monde', cachee: true }, combat: { classes: 'combat', cachee: true }, seuil: { classes: 'accueil-de-campagne' } });
   const poser = installerLaPage();
   const theme = page.dataset.theme;
-  const seuil = page.querySelector<HTMLElement>('.accueil-de-campagne')!;
-  const racine = page.querySelector<HTMLElement>('.monde')!;
-  const combat = page.querySelector<HTMLElement>('.combat')!;
   const combats: IssueDuCombat[] = [];
   let gardee = true;
   let dernier: EcranDeLaCarte;
   let ecran: EcranDeLaCarteOuvert | null = null;
   let enCours = false;
   let interrompue = false;
+  const vues = survol ? [{ libelle: 'Panoramas de la ville en 3D', attrs: 'data-panorama', icone: dessinDeLIcone('interface/oeil') }] : [];
   const modele = (): EcranDeLaCarte => interrompue ? {
-    ...dernier,
+    ...dernier, vues,
     avertissement: gardee ? 'La partie a été interrompue. Elle reprend à sa dernière sauvegarde.' : 'La partie a été interrompue, et le navigateur n’a pas pu la sauvegarder.',
     appel: { ...dernier.appel, libelle: 'Revenir au titre', attrs: 'data-accueil', fermee: false },
   } : {
-    ...dernier, appel: { ...dernier.appel, fermee: enCours },
+    ...dernier, vues, appel: { ...dernier.appel, fermee: enCours },
     avertissement: dernier.avertissement ?? (gardee ? null : 'Le navigateur n’a plus de place : cette partie ne se sauvegarde pas.'),
   };
   const rendre = (rendu: RenduDeLaPartie): void => {
@@ -226,14 +235,13 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     if (!ecran) {
       ecran = ouvrirLEcranDeLaCarte(racine, modele);
       if (survol) {
-        racine.insertAdjacentHTML('beforeend', plaque('Panoramas', 'data-panorama title="Voir la ville en 3D"', { taille: 'petite' }));
         const survoler = () => {
           if (racine.hidden || enCours || !combat.hidden || !page.isConnected) return;
           racine.hidden = true;
           const panorama = survol.vues.find((id) => location.hash === '#' + id) ?? survol.vues[0];
           explorer(page, { ...survol.accueil, panorama }, () => revenirALaCarte('[data-panorama]'));
         };
-        racine.querySelector('[data-panorama]')!.addEventListener('click', survoler);
+        racine.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-panorama]')) survoler(); });
         const depuisLeLien = () => {
           if (survol.vues.some((id) => location.hash === '#' + id)) survoler();
         };
@@ -245,14 +253,13 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     enCours = false;
     ecran.redessiner({ anime: true });
   };
-  const dessins = dessinsDeLaPage(() => { throw new Error('écran titre : aucune partie'); });
+  const dessins = dessinsSansPartie();
   /** L'annonce `vue` hors de la partie, dans le conteneur `dans`. */
   const dire = (dans: HTMLElement, vue: Omit<VueDeLAnnonce, 'titre'>) => {
-    dans.innerHTML = monterLeGabarit('annonce', { titre, ...vue }, dessins);
-    ajusterLaScene(720);
+    poserLEcran(dans, monterLeGabarit('annonce', { titre, ...vue }, dessins));
   };
   const attendre = (echec: boolean) => dire(racine, echec
-    ? { role: 'alert', texte: 'La campagne n’a pas pu démarrer.', reponses: [{ nom: 'Réessayer', attrs: 'data-recommencer' }] }
+    ? { role: 'alert', texte: 'La campagne n’a pas pu démarrer.', reponses: [{ nom: 'Réessayer', attrs: 'data-recommencer' }, { nom: SIGNALEMENT.cadres[0].ruban, attrs: `data-geste="${SIGNALER}"` }] }
     : { role: 'status', texte: 'Ouverture de la campagne…', reponses: [] });
   const interrompre = () => {
     interrompue = true;
@@ -305,13 +312,13 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     duGroupe.lancer(section, depart, reprise, () => { fermer(); titrer(); });
   };
   /** Le monde observé, repris de sa sauvegarde `save`. */
-  const reprendreLObservation = (save: Sauvegarde) => ouvrir({ ouvrir: titre, reprise: { save, suivi: lireLeSuivi(stockage, joueur, save.savedAt) } });
+  const reprendreLObservation = (save: Sauvegarde) => ouvrir({ ouvrir: titre, de: { save, suivi: lireLeSuivi(stockage, joueur, save.savedAt) } });
   brancher((jeu) => {
     if ('accueil' in jeu) {
       if (jeu.accueil === 'observer') {
         return lireLaSauvegarde(stockage, joueur, AUTO_SLOT) ? demanderAuTitre(t('ecran.accueil.observer.reprise'), [
           { nom: t('ecran.accueil.observer.reprendre'), attrs: 'data-observation="reprendre"' }, { nom: t('ecran.accueil.observer.nouvelle'), attrs: 'data-observation="nouvelle"' },
-        ]) : ouvrir({ ouvrir: titre });
+        ]) : ouvrir({ ouvrir: titre, de: tirerUneGraine() });
       }
       const avis = avisDeRemplacement(duGroupe.garde, duGroupe.jeu);
       return avis ? demanderAuTitre(avis.texte, [{ nom: avis.remplacer, attrs: 'data-remplacer' }]) : mener(null);
@@ -323,13 +330,12 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     jouerUnReglage(stockage, reglesDuStockage(stockage), reglage, null);
     titrer();
   });
-  addEventListener('resize', () => { if (!ecran) ajusterLaScene(720); });
   const revenirALaCarte = (selecteur: string) => {
     racine.hidden = false;
     ecran?.redessiner();
     racine.querySelector<HTMLElement>(selecteur)?.focus();
   };
-  const duGroupe = joueurDeCampagne(partie, joueur, stockage, poser, visites && survol ? {
+  const duGroupe = joueurDeCampagne(partie, joueur, stockage, poser, tirerUneGraine, visites && survol ? {
     destination: (lieu) => visites.get(lieu),
     ouvrir: (visite, retour) => explorer(page, visite, retour),
   } : undefined);
@@ -340,7 +346,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     const observation = cible.closest<HTMLElement>('[data-observation]')?.dataset.observation;
     if (observation) {
       const save = observation === 'reprendre' && lireLaSauvegarde(stockage, joueur, AUTO_SLOT);
-      return save ? reprendreLObservation(save) : ouvrir({ ouvrir: titre });
+      return save ? reprendreLObservation(save) : ouvrir({ ouvrir: titre, de: tirerUneGraine() });
     }
     // La partie ouverte rend la main avec son fil : la page repart de son titre.
     if (cible.closest('[data-accueil]:enabled')) return ecran ? location.reload() : titrer();
@@ -384,17 +390,16 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
 }
 
 function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
+  const dessins = dessinsSansPartie();
   const retourVers = visite.service ? 'au groupe' : 'à la carte';
   const section = document.createElement('section');
   section.className = 'visite-de-campagne';
-  section.innerHTML = '<div class="vue-de-la-visite"></div>'
-    + plaque('Retour ' + retourVers, 'data-retour-carte', { taille: 'petite' })
-    + `<div role="status">${glose({ texte: 'Chargement de la visite…' })}</div>`;
+  const { vue, barre } = poserLesCouches(section, { vue: { classes: 'vue-de-la-visite' }, barre: { classes: 'barre-de-la-visite' } });
   page.append(section);
-  const vue = section.querySelector<HTMLElement>('.vue-de-la-visite')!;
   vue.tabIndex = -1;
-  const bouton = section.querySelector<HTMLElement>('[data-retour-carte]')!;
-  const aide = section.querySelector<HTMLElement>('[role="status"]')!;
+  const dire = (dit: Parameters<typeof monterLeGabarit<'visite'>>[1]['dit']) =>
+    poserLEcran(barre, monterLeGabarit('visite', { retour: 'Retour ' + retourVers, dit }, dessins));
+  dire({ texte: 'Chargement de la visite…' });
   const controle = new AbortController();
   const { signal } = controle;
   const fermer = () => {
@@ -405,8 +410,8 @@ function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
     section.remove();
     retour();
   };
-  bouton.addEventListener('click', fermer, { signal });
-  bouton.focus();
+  barre.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-retour-carte]')) fermer(); }, { signal });
+  barre.querySelector<HTMLElement>('[data-retour-carte]')!.focus();
   addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.repeat || section.hidden) return;
     if (document.pointerLockElement) document.exitPointerLock();
@@ -415,18 +420,15 @@ function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
   void import('./immersion').then(async ({ ouvrirLaVisite }) => {
     if (signal.aborted) return;
     await ouvrirLaVisite(vue, visite, signal, (part) => {
-      aide.innerHTML = glose({ texte: 'Chargement de la visite…' }) + jauge(part, { teinte: 'or', taille: 'forte' });
+      dire({ texte: 'Chargement de la visite…', part });
     });
     if (signal.aborted) return;
-    if (visite.ville) {
-      aide.remove();
-      return;
-    }
+    if (visite.ville) return dire(null);
     const afficherLesCommandes = () => {
       const regard = vue.contains(document.pointerLockElement)
         ? 'Souris pour regarder · Échap pour libérer la souris'
         : 'Glisser avec le bouton gauche pour regarder · Échap pour revenir';
-      aide.innerHTML = glose({ texte: `ZQSD pour marcher · Maj pour courir · ← → pour tourner · E ou clic pour les portes · ${regard}` });
+      dire({ texte: `ZQSD pour marcher · Maj pour courir · ← → pour tourner · E ou clic pour les portes · ${regard}` });
     };
     document.addEventListener('pointerlockchange', afficherLesCommandes, { signal });
     afficherLesCommandes();
@@ -434,8 +436,7 @@ function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
     if (signal.aborted) return;
     console.error('Impossible d’ouvrir la visite 3D.', erreur);
     vue.replaceChildren();
-    aide.setAttribute('role', 'alert');
-    aide.innerHTML = glose({ texte: `Impossible d’ouvrir la visite 3D. Revenez ${retourVers} pour réessayer.`, variante: 'avertissement' });
+    dire({ texte: `Impossible d’ouvrir la visite 3D. Revenez ${retourVers} pour réessayer.`, alerte: true });
   });
   return {
     fermer,
@@ -460,7 +461,11 @@ function enFond(partie: PartieDeCampagne, adresse: string, rendre: (rendu: Rendu
     fil.terminate();
     interrompre();
   };
-  fil.addEventListener('message', ({ data }: MessageEvent<RenduDeLaPartie>) => rendre(data));
+  fil.addEventListener('message', ({ data: { rendu, retenu } }: MessageEvent<MessageDuFond>) => {
+    tenirLeFond(retenu);
+    if (rendu) rendre(rendu);
+    else couper();
+  });
   fil.onerror = (e) => { e.preventDefault(); couper(); };
   fil.onmessageerror = couper;
   return (demande) => {

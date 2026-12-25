@@ -1,8 +1,7 @@
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import { carreDeLaDistanceAuSegment, dansLeContour } from '../../../geometry/contour';
-import { EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
+import { CONTREMARCHE_M, EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
 import type { Emprise, Scene } from '../scene';
-import { CONTREMARCHE_M } from '../volume/pente';
 import { emprisesDuBati, planAuNiveau, type Emprise3 } from './angles';
 import { battantDePorte, distanceAuDebattement, vantauxDePorte } from './charniere';
 import type { AtelierDeBati } from './atelier';
@@ -88,6 +87,7 @@ export const sortieDe = (c: Implantation): Point => ({
 });
 
 function plateforme(e: Emprise, scene: Scene, tour: TourelleDeToit, indice: number) {
+  if (tour.coiffe === 'cheminee') return;
   const story = Math.max(2.05, tour.futM - 2.15);
   const rayonM = rayonSousCoiffe(tour, story + 1.9);
   const apotheme = rayonM * Math.cos(Math.PI / 8);

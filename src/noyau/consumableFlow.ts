@@ -9,7 +9,7 @@
  *    (`openSkillTest`) RESTREINTE AU BUVEUR (`actorId` : c'est LUI qui boit, pas le meilleur du groupe),
  *    branches + continuation reprises par `jetValider('test')`.
  *
- * La DURÉE d'horloge (LDB 71/72 « Durée : … ») est résolue AU BOIRE (`consumableUntilTime`) puis BAKÉE
+ * La DURÉE d'horloge (LDB 71/72 « Durée : … ») se LIE à la prise, ses dés à la porte (`lierLaSuite`), puis est BAKÉE
  * sur chaque feuille du Flow (`bakeConsumableFlow`) : une branche suspendue (sérialisée dans un pending)
  * garde son échéance quel que soit l'exécuteur qui la reprend (`applyLeafOps`/`leafOpsCtx`). Les ops
  * IMPURES `delayed` (Bonnet de fou/Délice de Ranald/Belladone) sont PROGRAMMÉES (`scheduleDelayedOps`).
@@ -18,13 +18,18 @@ import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
 import {
   flowDUsage,
-  consumableUntilTime,
+  dureeDeLUsage,
   bakeConsumableFlow,
+  cleDeDose,
+  compterLUsage,
+  epuiserUneDose,
   pouvoirDeLObjet,
+  compterLaDose,
   prendreLaDose,
   usageBrutDe,
   usageConsommeLObjet,
   usageDeLObjet,
+  usagePermanent,
   type UsageVise,
 } from '../engine/consumables';
 import { decharger } from '../engine/recharge';
@@ -33,12 +38,26 @@ import { entiteDAction } from './combatLog';
 import { catalogueDu } from '../engine/catalogueDu';
 import { testDeSoinDe } from '../engine/healing';
 import type { RachatPorte } from '../engine/rachat';
-import { retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { ficheDObjetPorte, retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import type { TrappingData } from '../data/schemas/trappings.types';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
-import { executerFlow, type ArretDeFlow, type Flow as FlowDuMoteur } from '../engine/flowCore';
+import {
+  EMPTY_FLOW,
+  executerFlow,
+  optionDOffice,
+  repartitionHorsDuLancer,
+  type ArretDeFlow,
+  type Flow as FlowDuMoteur,
+  spellEffectOps,
+} from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import { doseDe, drinkerCtx, sourceDeLUsage, type EtatDeConsommation } from './verdictDeConsommation';
+import type { Cloture } from './pendings';
+import type { FragmentDeTables } from './tablesPosees';
+import { garanti } from '../lib/garanti';
+import { valeurLiee } from '../engine/formule';
+import { porteurParId } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { runCombatFlow, withDerivedStake } from './combat/triggeredTest';
 import { utiliserLObjetPorte } from './triggeredEffects';
@@ -48,6 +67,7 @@ import {
   applyLeafOps,
   apresLesOpsDuMonde,
   confierLaSuite,
+  lierLaSuite,
   ouvrirEtConfier,
   ouvrirLeChoixDuFlow,
   jouerFlowEntier,
@@ -55,7 +75,7 @@ import {
 } from './combatEffects';
 import { ouvrirLesContagions } from './combatFlow';
 import { touchActors } from './combatOrParty';
-import { battleRng } from './battleRng';
+import { estUnVerre, fireBoisson } from './triggeredEffects';
 import type { Get, Set as SetFn } from './flowTypes';
 import { actorIn } from './monde/combatants';
 
@@ -63,17 +83,18 @@ import { actorIn } from './monde/combatants';
  *  BUVEUR via `applyLeafOps` (durée bakée + `delayed` programmées), `si` évalués avec sa vue d'acteur,
  *  `test` gaté (`exceptGroups` du Bonnet de fou…) puis ouvert RESTREINT à lui (`actorId`), `choix` ouvert à lui.
  *  Les branches d'une décision ouverte sont reprises par `runFlow` : leurs
- *  feuilles BAKÉES (`on:'hero'` + untilTime) y retombent sur le handler `ops` (applyLeafOps). */
+ *  feuilles BAKÉES (`on:'hero'` + untilTime) y retombent sur le handler `ops` (applyLeafOps). Toute suite confiée garde le
+ *  buveur pour porteur (`PorteurDuFlow`) : ses `si` et ses Tests se jugent sur lui. */
 function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: Flow, label: string, source?: EffectSource, issue?: IssueDeTest): void {
   const fini: ArretDeFlow<void> = { arret: undefined };
   const duTest = issue === undefined ? {} : { issue };
   let hero = buveur;
+  const porteur = { heroId: buveur.id };
   executerFlow<Effect, void>(flow, {
     conditions: () => ({ ...drinkerCtx(get(), hero), ...duTest }),
     feuille: (node, reste) => {
       if (node.effet.type !== 'ops') return undefined;
       const lines = applyLeafOps(get, set, hero, node.effet, { idNeuf: get().forgerUnId,
-        rng: battleRng(),
         auteurId: null, ...duTest,
       });
       hero = apresLesOpsDuMonde(get, hero, node.effet.ops);
@@ -82,7 +103,7 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
       // dé en vol. Reprise par `runFlow` : les feuilles bakées y retombent sur `ops`.
       if (lines === MAIN_RENDUE) {
         const steps = reste().etapes;
-        if (steps.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: { kind: 'sequence', etapes: steps }, label, ...duTest }]);
+        if (steps.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: { kind: 'sequence', etapes: steps }, label, porteur, ...duTest }]);
         return fini;
       }
       set(touchActors(get()));
@@ -103,28 +124,41 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
       const ft = { ...withDerivedStake(node.test, source), noSupport: true };
       // Modale RESTREINTE au buveur. Elle tient la main : le reste de la pile est sa suite ; impossible (mort) ou
       // résolue aussitôt → continuation directe.
-      if (!ouvrirEtConfier(get, set, () => openSkillTest(get, set, ft, cc, node.reussite, node.echec, { actorId: hero.id, porteur: { heroId: hero.id } }), after, label, undefined, issue)) {
-        jouerFlowEntier(runFlow(get, set, after, label, undefined, issue));
+      if (!ouvrirEtConfier(get, set, () => openSkillTest(get, set, ft, cc, node.reussite, node.echec, { actorId: hero.id, porteur }), after, label, porteur, issue)) {
+        jouerFlowEntier(runFlow(get, set, after, label, porteur, issue));
       }
       return fini;
     },
     choix: (node, reste) => {
       const after = reste();
-      const porteur = { heroId: hero.id };
       let ouverte = false;
-      if (!ouvrirEtConfier(get, set, () => { ouverte = ouvrirLeChoixDuFlow(get, set, node, label, porteur, issue); }, after, label, porteur, issue)) {
-        jouerFlowEntier(runFlow(get, set, ouverte || !node.non ? after : { kind: 'sequence', etapes: [node.non, after] }, label, porteur, issue));
+      if (!ouvrirEtConfier(get, set, () => { ouverte = ouvrirLeChoixDuFlow(get, set, node, label, { ...drinkerCtx(get(), hero), ...duTest }, porteur, issue); }, after, label, porteur, issue)) {
+        jouerFlowEntier(runFlow(get, set, ouverte ? after : { kind: 'sequence', etapes: [optionDOffice(node.options).flow ?? EMPTY_FLOW, after] }, label, porteur, issue));
       }
       return fini;
     },
+    repartition: repartitionHorsDuLancer,
     fin: () => undefined,
   });
 }
 
-/** Consigne sur `hero` la dose de `item` qu'il prend dans son usage `vise`, quand cet usage en porte une. LDB 72 l.22-30 */
+/** Consigne sur `hero` la dose de `item` qu'il prend dans son usage `vise`, quand cet usage en porte une, et compte l'usage
+ *  par défaut d'un objet aux effets un jour permanents. LDB 72 l.22-30 ; MSRC 04 l.148, l.171, l.241 ; TOS 21 l.23 */
 export function consignerLaDose(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, vise?: UsageVise): void {
   const dose = doseDe(s, item, vise);
   if (dose) prendreLaDose(hero, dose.cle, dose.periode, dose.jour);
+  else if (item.trappingId && usageDeLObjet(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s)), catalogueDu(s), vise)?.usage.dose === 'comptee') compterLaDose(hero, item.trappingId);
+  const compte = usageCompteDe(s, item, vise);
+  if (compte) compterLUsage(hero, compte.cle, compte.fiche);
+}
+
+/** La clé et la fiche de l'usage par défaut de `item`, seul compté vers des effets permanents ; `undefined` d'un autre usage. TOS 21 l.23 */
+function usageCompteDe(s: EtatDeConsommation, item: ItemInstance, vise: UsageVise | undefined): { cle: string; fiche: TrappingData } | undefined {
+  const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
+  const fiche = ficheDObjetPorte(item, resoudre);
+  const { trappingId } = item;
+  if (!fiche?.permanentAuNiemeUsage || trappingId === undefined || usageDeLObjet(item, resoudre, catalogueDu(s), vise)?.usage.preparation) return undefined;
+  return { cle: cleDeDose({ ...item, trappingId }), fiche };
 }
 
 /** PAIE l'usage de `item` `vise` par `hero`, PORTE UNIQUE de l'usage d'un objet : l'objet à `consumable`
@@ -135,8 +169,9 @@ export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemIns
   const s = get();
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
   const perdu: Applique = [];
-  if (usageConsommeLObjet(item, resoudre)) {
-    retirerLesUnites(hero, { [item.uid]: usageBrutDe(item, catalogueDu(s), vise)?.unites ?? unitesDeLObjet(item) }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
+  if (usageConsommeLObjet(item, resoudre) && epuiserUneDose(item, resoudre)) {
+    const unites = ficheDObjetPorte(item, resoudre)?.doses ? 1 : usageBrutDe(item, catalogueDu(s), vise)?.unites ?? unitesDeLObjet(item);
+    retirerLesUnites(hero, { [item.uid]: unites }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
   }
   const pouvoir = pouvoirDeLObjet(item, resoudre);
   if (pouvoir) decharger(item, pouvoir, s.gameTime);
@@ -154,11 +189,30 @@ export function runConsumable(
   const test = soin && usage && testDeSoinDe(usage);
   const flow = test ? (soin.reussi ? test.reussite : test.echec) : usage;
   if (!flow) return;
-  const now = get().gameTime;
+  // DPG 21 l.127
+  if (estUnVerre(spellEffectOps(flow))) for (const l of fireBoisson(get, hero)) get().ecrireAuJournal(l);
   const vu = usageDeLObjet(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue, vise);
-  const untilTime = consumableUntilTime(vu?.usage ?? item, now, hero, battleRng(), get().catalogue);
-  jouerSurSonPorteur(get, set, hero, flow, { untilTime, label: item.label, source: sourceDeLUsage(item, vise, get().catalogue), ...(soin ? { issue: soin } : {}) });
+  const compte = usageCompteDe(get(), item, vise);
+  const duree = compte && usagePermanent(hero, compte.cle, compte.fiche) ? undefined : dureeDeLUsage(vu?.usage ?? item);
+  const source = sourceDeLUsage(item, vise, get().catalogue);
+  const lie = lierLaSuite(get, set, {
+    verbe: 'jouerLUsage', heroId: hero.id, flow, ...(duree === undefined ? {} : { duree: { tire: DUREE_DE_L_USAGE, de: duree } }), label: item.label,
+    ...(source ? { source } : {}), ...(soin ? { issue: soin } : {}),
+  });
+  if (lie !== MAIN_RENDUE) jouerLUsage(get, set, lie);
 }
+
+/** Le nom de la valeur liée qu'est la durée d'un usage. */
+const DUREE_DE_L_USAGE = 'duree-de-l-usage';
+
+/** Joue l'usage `c` une fois sa durée liée : elle court de cet instant. LDB 71 l.20-35 ; LDB 72 l.22-30 */
+function jouerLUsage(get: Get, set: SetFn, { heroId, flow, duree, label, source, issue }: Extract<Cloture, { verbe: 'jouerLUsage' }>): void {
+  const porteur = garanti(porteurParId(get(), heroId), heroId, 'porteur de l’usage');
+  jouerSurSonPorteur(get, set, porteur, flow, { untilTime: duree === undefined ? undefined : get().gameTime + valeurLiee(duree, porteur), label, source, ...(issue ? { issue } : {}) });
+}
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = { clotures: { jouerLUsage } } satisfies FragmentDeTables;
 
 /** Joue sur `hero`, en combat comme hors combat, le Flow `flow` du produit `source` qu'il porte ou a bu, nommé `label` : ce
  *  qu'il pose tient jusqu'à `untilTime`. */

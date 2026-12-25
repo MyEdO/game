@@ -163,7 +163,7 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
   });
 
   it('l’Avantage supérieur ouvre le choix, le Test par défaut ; briser libère les deux et l’Empêtré du héros, sans l’Action', () => {
-    lutte({ advantage: elanFixe(2), conditions: [{ id: COND.empetre, value: 1, sourceId: 'e' }] });
+    lutte({ advantage: elanFixe(2), conditions: [{ id: COND.empetre, value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'e' } }] }] });
     g().ouvrirLEmpoignade('e');
     const choix = etape('ouvertureDEmpoignade')!;
     expect([choix.options?.map((o) => o.key), choix.defaultChoice, choix.options?.[0].refus]).toEqual([['tester', 'briser'], 'tester', undefined]);
@@ -172,7 +172,7 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
   });
 
   it('briser dit tout l’Empêtré du héros retiré (LDB 14 l.161)', () => {
-    lutte({ advantage: elanFixe(2), conditions: [{ id: COND.empetre, value: 2, sourceId: 'e' }] });
+    lutte({ advantage: elanFixe(2), conditions: [{ id: COND.empetre, value: 2, pionsLies: [{ rang: 1, entrave: { sourceId: 'e' } }, { rang: 2, entrave: { sourceId: 'e' } }] }] });
     const l0 = g().battle!.log.length;
     g().ouvrirLEmpoignade('e');
     draineCascade(g, 5, undefined, () => 'briser');
@@ -232,7 +232,7 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
     lutte();
     imposerLesD100(40);
     g().ouvrirLEmpoignade('e');
-    projeterLesEtats(vif('h'), [{ id: COND.empetre, value: 3, sourceId: 'e' }]);
+    projeterLesEtats(vif('h'), [{ id: COND.empetre, value: 3, pionsLies: [{ rang: 1, entrave: { sourceId: 'e' } }, { rang: 2, entrave: { sourceId: 'e' } }, { rang: 3, entrave: { sourceId: 'e' } }] }]);
     avanceEtapeCascade(g, (x) => (x.kind === 'empoignade' ? 30 : undefined));
     const depuis = g().battle!.log.length;
     draineCascade(g, 5, undefined, () => 'liberer');

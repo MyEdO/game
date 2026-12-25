@@ -33,6 +33,34 @@ const inscrire = (c: Inscriptible, n: number): void => {
   c.advantage = enElan(n);
 };
 
+/** Ce que la selle fait de l'élan d'un combattant : `prive`, la monture n'en a pas ; `partage`, le cavalier et la monture
+ *  tiennent la même réserve, `autre` étant l'autre corps, absent quand le lu n'est qu'une copie. AA 09 l.56-59 */
+export type ElanEnSelle = 'prive' | { partage: true; autre?: Combatant };
+/** Le lecteur de la selle, posé par le noyau (`brancherLeJeu`) ; sans lui, chacun a son élan. */
+let elanEnSelle: (c: Combatant) => ElanEnSelle | undefined = () => undefined;
+export function poserLeLecteurDElanEnSelle(lire: ((c: Combatant) => ElanEnSelle | undefined) | undefined): void {
+  elanEnSelle = lire ?? (() => undefined);
+}
+
+/** `c` est-il une monture que la selle prive d'élan ? AA 09 l.57 */
+export const priveDElan = (c: Combatant): boolean => elanEnSelle(c) === 'prive';
+
+/** L'autre corps du couple dont `c` partage la réserve d'élan. AA 09 l.59 */
+export const partenaireDElan = (c: Combatant): Combatant | undefined => {
+  const selle = elanEnSelle(c);
+  return typeof selle === 'object' ? selle.autre : undefined;
+};
+
+/** `c` compte-t-il pour sa réserve d'élan : tout combattant, sauf la monture dont le cavalier tient la même. AA 09 l.59 */
+export const porteLaReserve = (c: Combatant): boolean => !(c.riderId && partenaireDElan(c));
+
+/** Inscrit `n` à `c`, et à l'autre corps de sa réserve ; rien à la monture privée d'élan. AA 09 l.56-59 */
+const inscrireAuCouple = (c: Combatant, n: number): void => {
+  const selle = elanEnSelle(c);
+  inscrire(c, selle === 'prive' ? 0 : n);
+  if (typeof selle === 'object' && selle.autre) inscrire(selle.autre, n);
+};
+
 export const ELAN_NUL: Elan = enElan(0);
 
 /** L'élan que porte `c`. */
@@ -76,6 +104,7 @@ const REGLES_DE_L_ELAN = {
   fuiteDuLDB: ['4e'], // LDB 15 l.59-68
   fuiteDuCRB: ['5e'], // CRB 035 l.57
   commandementDuLDB: ['4e'], // LDB 09 l.124-128, l.273, l.287
+  empriseDuLDB: ['4e'], // LDB 09 l.219
   commandementDuCRB: ['5e'], // CRB 037 l.23-37
   porteBouclierDegats: ['4e'], // AA 13 l.84
   porteBouclierApresOpposeGagne: ['5e'], // CRB 021 l.592
@@ -84,6 +113,9 @@ const REGLES_DE_L_ELAN = {
 
 /** Une règle de combat réglée par le cœur qui touche l'élan (`REGLES_DE_L_ELAN`). */
 export type RegleDElan = keyof typeof REGLES_DE_L_ELAN;
+
+/** Les pertes de tout l'élan que cause un évènement néfaste. AA 09 l.59 */
+const PERTES_NEFASTES: ReadonlySet<RegleDElan> = new Set(['opposeDeMeleePerdu', 'meleeRate', 'degats', 'etat', 'conditionGagnee']);
 
 /** La règle `r` joue-t-elle sous le cœur de la partie de `cat`. */
 export const regleDElanJoue = (r: RegleDElan, cat: Catalogue): boolean =>
@@ -138,15 +170,16 @@ export const libelleDElan = (sorte: SorteDeLibelleDElan, params: Parameters<type
 /** Le plafond de l'élan sans règle de plafond offerte. CRB 037 l.11 */
 const PLAFOND_SANS_REGLE = 1;
 
-/** Le plafond d'élan de `c` ; sans porteur à fiche, le plafond fixe. LDB 14 l.197-198 ; CRB 037 l.11 */
+/** Le plafond d'élan de `c`, le plus haut des deux corps d'une réserve partagée en selle ; sans porteur à fiche, le plafond fixe. LDB 14 l.197-198 ; CRB 037 l.11 */
 export function plafondDElan(c: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return c && regleActive('combat-plafond-avantage-bi', cat) ? bonus(effectiveChar(c, 'initiative', cat)) : regleActive('combat-plafond-avantage', cat) ?? PLAFOND_SANS_REGLE;
+  const corps = c && [c, partenaireDElan(c)].filter((x) => x !== undefined);
+  return corps && regleActive('combat-plafond-avantage-bi', cat) ? Math.max(...corps.map((x) => bonus(effectiveChar(x, 'initiative', cat)))) : regleActive('combat-plafond-avantage', cat) ?? PLAFOND_SANS_REGLE;
 }
 
 /** `porteur` peut-il gagner de l'élan : ni distrait, ni sous une Psychologie active qui le lui refuse ; un camp sans
- *  fiche (`undefined`) le peut. LDB 10 l.364 ; CRB 021 l.199 ; CRB 041 l.25 */
+ *  fiche (`undefined`) le peut. AA 09 l.57 ; LDB 10 l.364 ; CRB 021 l.199 ; CRB 041 l.25 */
 export function peutGagnerLElan(porteur: Combatant | undefined, cat: Catalogue): boolean {
-  return !porteur || (!estDistrait(porteur)
+  return !porteur || (!priveDElan(porteur) && !estDistrait(porteur)
     && !(porteur.psychState ?? []).some((p) => isPsychAfflictionActive(p, cat) && entreeDe('psychologies', p.type, cat)?.pasDeGainDElan));
 }
 
@@ -157,22 +190,25 @@ export function elanApresGain<T extends Elan | number>(avant: T, n: number, plaf
   return memeForme(n > 0 && regleDElanJoue(regle, cat) && peutGagnerLElan(porteur, cat) ? Math.min(plafond, de + n) : de);
 }
 
-/** L'élan `avant` après une perte de `n`, ou de tout, par la règle `regle`, plancher 0 ; `avant` si la règle ne joue
- *  pas. LDB 14 l.219 */
-export function elanApresPerte<T extends Elan | number>(avant: T, n: number | 'tout', regle: RegleDElan, cat: Catalogue = catalogueDuProcessus()): T {
+/** L'élan `avant` de `porteur` après une perte de `n`, ou de tout, par la règle `regle`, plancher 0 ; `avant` si la règle ne
+ *  joue pas ; un camp sans fiche est `undefined`. La réserve partagée en selle garde sa moitié à l'évènement néfaste,
+ *  arrondie à l'inférieur : `maison`, lacune (le livre ne dit pas l'arrondi), #6388. LDB 14 l.219 ; AA 09 l.59 */
+export function elanApresPerte<T extends Elan | number>(avant: T, n: number | 'tout', regle: RegleDElan, porteur: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): T {
   const de = valeur(avant);
-  return memeForme(regleDElanJoue(regle, cat) ? Math.max(0, de - (n === 'tout' ? de : n)) : de);
+  if (!regleDElanJoue(regle, cat)) return avant;
+  const moitie = n === 'tout' && PERTES_NEFASTES.has(regle) && !!porteur && typeof elanEnSelle(porteur) === 'object';
+  return memeForme(moitie ? Math.floor(de / 2) : Math.max(0, de - (n === 'tout' ? de : n)));
 }
 
 /** `c` gagne `n` d'élan par la règle `regle`, sous son plafond (`plafondDElan`). LDB 14 l.198 */
 export function gagnerLElan(c: Combatant, n: number, regle: RegleDElan, cat: Catalogue = catalogueDuProcessus()): void {
-  inscrire(c, elanApresGain(elanDe(c), n, plafondDElan(c, cat), regle, c, cat));
+  inscrireAuCouple(c, elanApresGain(elanDe(c), n, plafondDElan(c, cat), regle, c, cat));
 }
 
 /** `c` perd `n` d'élan, ou tout, par la règle `regle` ; le fait de la perte RÉELLE, `null` sans perte. LDB 14 l.219 */
 export function perdreLElan(c: Combatant, n: number | 'tout', regle: RegleDElan, cat: Catalogue = catalogueDuProcessus()): FaitDAvantage | null {
   const avant = elanDe(c);
-  inscrire(c, elanApresPerte(avant, n, regle, cat));
+  inscrireAuCouple(c, elanApresPerte(avant, n, regle, c, cat));
   const total = elanDe(c);
   return total === avant ? null : faitDElan(c, total - avant, total, cat);
 }
@@ -182,7 +218,7 @@ export function perdreLElan(c: Combatant, n: number | 'tout', regle: RegleDElan,
 export function completerLElan(c: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): void {
   if (!peutGagnerLElan(c, cat)) return;
   const voulu = regleDElanJoue('completeSansPlafond', cat) ? n : Math.min(n, plafondDElan(c, cat));
-  if (elanDe(c) < voulu) inscrire(c, voulu);
+  if (elanDe(c) < voulu) inscrireAuCouple(c, voulu);
 }
 
 /** L'issue d'un Test opposé pour l'un de ses deux auteurs. */
@@ -194,6 +230,17 @@ export const testDeCorpsACorpsRate = (jetReussi: boolean, oppose: IssueDOppose |
 
 /** `c` porte l'élan `n`, déjà résolu : la projection d'une réserve de camp (`mirrorPools`), un fait d'Avantage appliqué,
  *  une simulation. AA 11 l.11-13 */
-export function poserLElan(c: Inscriptible, n: number): void {
-  inscrire(c, n);
+export function poserLElan(c: Combatant, n: number): void {
+  inscrireAuCouple(c, n);
+}
+
+/** Le cavalier vient d'enfourcher la monture : leurs réserves se combinent sous leur plafond, ou la monture perd la sienne. AA 09 l.56-59 */
+export function combinerLElan(cavalier: Combatant, monture: Combatant, cat: Catalogue): void {
+  if (priveDElan(monture)) inscrire(monture, 0);
+  else if (partenaireDElan(cavalier) === monture) inscrireAuCouple(cavalier, Math.min(plafondDElan(cavalier, cat), elanDe(cavalier) + elanDe(monture)));
+}
+
+/** La monture quitte la réserve que son cavalier garde : `maison`, lacune (le livre ne dit pas le partage à la descente), #6388. AA 09 l.59 */
+export function quitterLaReserve(monture: Combatant): void {
+  inscrire(monture, 0);
 }

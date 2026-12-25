@@ -1,4 +1,4 @@
-import { auxDes } from './maladie.testkit';
+import { auxDes, vivreUnJour } from './maladie.testkit';
 /**
  * Un symptôme octroyé sans maladie (op `grantSymptom` sans `disease`) vit le temps de son effet porteur et se lit par la
  * porte unique des symptômes actifs (`activeSymptoms`) : passifs, capacités, `blocksHealing`, aggravation, cycle quotidien.
@@ -21,7 +21,6 @@ import { evalCondition } from './flowCore';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps, type GameOp, type OpsCtx } from './ops';
 import { activeSymptoms, diseasePassiveOps } from './passifsDeMaladie';
-import { dailyDiseaseUpkeep } from './rest';
 import type { Combatant, EffectSource } from './types';
 import { porteEntretien } from './upkeepPorte.testkit';
 import { issueDeMarge } from './issueDeTest';
@@ -47,6 +46,7 @@ const CERTAIN = symptome('certain-de-fixture', { onTick: { ops: [{ op: 'conditio
 const CONTAGIEUX = symptome('contagieux-de-fixture', { capabilities: { contagious: true } });
 const VISIBLE = symptome('visible-de-fixture', { visiblePassive: [{ op: 'testMod', amount: -10, characteristic: 'sociabilite' }], visibleLocations: ['tete'] });
 const TARDIF = symptome('tardif-de-fixture', { onTick: { afterDays: 7, ops: [{ op: 'kill' }] } });
+const PROLONGEANT = symptome('prolongeant-de-fixture', { onTick: { test: { ...TEST_AU_CYCLE, echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'contractDisease', contraction: false }] } } } } });
 
 const jours = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unit: 'days' });
 const MALADIE = {
@@ -54,10 +54,10 @@ const MALADIE = {
   contractDifficulty: 'accessible', incubation: jours(0), duration: jours(5), symptoms: [{ symptomId: 'octroye-de-fixture' }],
 } as unknown as Maladie;
 
-const cat = catalogueAvec({ 'symptoms.json': [OCTROYE, CERTAIN, CONTAGIEUX, VISIBLE, TARDIF], 'maladies.json': [MALADIE] });
+const cat = catalogueAvec({ 'symptoms.json': [OCTROYE, CERTAIN, CONTAGIEUX, VISIBLE, TARDIF, PROLONGEANT], 'maladies.json': [MALADIE] });
 
 const ctx = (champs: Partial<OpsCtx> = {}): OpsCtx =>
-  ({ auteurId: null, idNeuf: idsDeTest, rng: aucunDe, now: 0, source: POISON, label: 'Poison de fixture', catalogue: cat, ...champs });
+  ({ auteurId: null, idNeuf: idsDeTest, now: 0, source: POISON, label: 'Poison de fixture', catalogue: cat, ...champs });
 const octroi = (id: string, champs: Record<string, unknown> = { durationHours: 2 }): GameOp =>
   ({ op: 'grantSymptom', symptom: { id }, ...champs }) as GameOp;
 const empoisonne = (id = OCTROYE.id): Combatant => {
@@ -119,16 +119,16 @@ describe('cycle quotidien d’un symptôme octroyé', () => {
   it('un héros sans maladie doit le Test du cycle au nom de l’objet qui l’octroie', () => {
     const c = empoisonne();
     const { specs, defer } = porteEntretien();
-    dailyDiseaseUpkeep(c, auxDes(aucunDe, cat), defer, false, undefined, cat);
+    vivreUnJour(c, auxDes(aucunDe, cat), defer, false, undefined, cat);
     expect(specs.map((s) => [s.kind, s.difficulty, s.test, s.meta])).toEqual([[
-      'maladie-test-quotidien', 'accessible', { skill: { id: 'resistance' } },
+      'maladie-test-quotidien', 'accessible', { skill: { id: 'resistance' }, contexte: 'etat' },
       { source: POISON, symptomId: OCTROYE.id, opsEchec: [{ op: 'condition', id: { id: 'extenue' } }] },
     ]]);
   });
 
   it('sa conséquence certaine s’applique au nom de l’objet', () => {
     const c = empoisonne(CERTAIN.id);
-    const journal = dailyDiseaseUpkeep(c, auxDes(aucunDe, cat), porteEntretien().defer, false, undefined, cat);
+    const journal = vivreUnJour(c, auxDes(aucunDe, cat), porteEntretien().defer, false, undefined, cat);
     expect(c.conditions.map((e) => e.id)).toEqual(['sonne']);
     expect(journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat').map((e) => e.sorte === 'fait' && e.source)).toEqual([{ entite: POISON, libelle: 'Poison de fixture' }]);
   });
@@ -142,6 +142,7 @@ describe('forme de l’octroi, jugée au parse', () => {
     expect(juge(octroi(CONTAGIEUX.id))).toBe(false);
     expect(juge(octroi(VISIBLE.id))).toBe(false);
     expect(juge(octroi(TARDIF.id))).toBe(false);
+    expect(juge(octroi(PROLONGEANT.id))).toBe(false);
   });
 
   it('la conséquence certaine d’un cycle n’admet que les ops appliquées sans jet, `otherwise` compris', () => {
@@ -153,17 +154,18 @@ describe('forme de l’octroi, jugée au parse', () => {
       { op: 'contractDisease', disease: { id: MALADIE.id } },
       { op: 'kill' },
       { op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true },
+      { op: 'charDamage', characteristic: 'sociabilite', amount: 1 },
       { op: 'condition', id: { id: 'sonne' } },
       { op: 'condition', id: { id: 'sonne' }, value: 2 },
     ];
     const refusees = [
       octroi(OCTROYE.id),
       { op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [{ op: 'kill' }] }] },
-      { op: 'charDamage', characteristic: 'sociabilite', amount: 1 },
+      { op: 'charDamage', characteristic: 'sociabilite', amount: des },
       { op: 'wounds', amount: des, ignoreTB: true, ignoreAP: true },
       { op: 'wounds', amount: 1 },
       { op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true, perSL: { every: 1, amount: 1 } },
-      { op: 'contractDisease', disease: { id: MALADIE.id }, incubation: 'raw' },
+      { op: 'contractDisease', disease: { id: MALADIE.id }, contraction: false },
       { op: 'condition', id: { id: 'sonne' }, valuePerSL: { every: 1, amount: 1 } },
       { op: 'condition', id: { id: 'sonne' }, value: des },
     ];

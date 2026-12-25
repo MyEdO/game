@@ -9,9 +9,8 @@ import type { SpellData } from '../data';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { combatTestPenalty, poserLEtat, testStatePenalty } from './conditions';
-import { makeRNG } from './dice';
 import { idsDeTest } from './idsDeTest.testkit';
-import { damageArmour, damageLeatherArmour, itemFromTrappingById, recomputeLoadout } from './items';
+import { damageArmour, userLArmure, itemFromTrappingById, recomputeLoadout } from './items';
 import { evaluateMissile, type CastResult } from './magic';
 import { applyOps } from './ops';
 import { eviterLePremier } from './premierEvite';
@@ -80,7 +79,7 @@ describe('Blessures divisées contre une créature (ADE II 04 l.468)', () => {
   const parProjectile = (c: Combatant, auteur: Combatant): number => evaluateMissile(auteur, c, PROJECTILE, INCANTATION, undefined, 0, cat).woundsLost!;
   const parOp = (c: Combatant, auteur: Combatant): number => {
     const avant = c.wounds.current;
-    applyOps(c, [{ op: 'wounds', amount: 5 }], { auteurId: auteur.id, caster: auteur, idNeuf: idsDeTest, rng: makeRNG(1), catalogue: cat });
+    applyOps(c, [{ op: 'wounds', amount: 5 }], { auteurId: auteur.id, caster: auteur, idNeuf: idsDeTest, catalogue: cat });
     return avant - c.wounds.current;
   };
 
@@ -108,7 +107,7 @@ describe('Blessures divisées contre une créature (ADE II 04 l.468)', () => {
 });
 
 describe('objet qui se brise à la place de l’armure (ADE II 04 l.480)', () => {
-  it.each([['un coup', (c: Combatant) => damageArmour(c, 'corps', cat)], ['la pourriture du cuir', (c: Combatant) => damageLeatherArmour(c, cat)]] as const)('%s : l’objet se brise, puis l’armure s’use', (_, user) => {
+  it.each([['un coup', (c: Combatant) => damageArmour(c, 'corps', cat)], ['la pourriture du cuir', (c: Combatant) => userLArmure(c, { op: 'damageArmour', material: 'cuir' }, cat)]] as const)('%s : l’objet se brise, puis l’armure s’use', (_, user) => {
     const c = porteur('veste', 'aube');
     expect(user(c)).toMatchObject({ objet: { id: 'aube' }, issue: 'brisee' });
     expect(c.items!.map((i) => [i.uid, i.destroyed ?? false, i.usure])).toEqual([['veste', false, undefined], ['aube', true, undefined]]);

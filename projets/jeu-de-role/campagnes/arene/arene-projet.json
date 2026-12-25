@@ -4623,6 +4623,12 @@
                }
               },
               {
+               "act": "aideMedicale",
+               "montant": {
+                "brass": 48
+               }
+              },
+              {
                "act": "traumatisme",
                "montant": {
                 "brass": 60
@@ -5043,6 +5049,12 @@
               },
               {
                "act": "hemorragique",
+               "montant": {
+                "brass": 60
+               }
+              },
+              {
+               "act": "aideMedicale",
                "montant": {
                 "brass": 60
                }
@@ -18405,7 +18417,12 @@
             "type": "giveTrapping",
             "objet": {
              "id": "grimoire"
-            }
+            },
+            "sortsEcrits": [
+             "eblouissant",
+             "la-lance-d-ambre",
+             "serres-d-ambre"
+            ]
            }
           },
           {
@@ -27618,6 +27635,10 @@
     ],
     "provenanceDesMilieux": {
      "maison": "les champs du Bourg et de Felsbach, valeur d’adaptation"
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un bourg et quelques villages, valeur d’adaptation"
     }
    },
    {

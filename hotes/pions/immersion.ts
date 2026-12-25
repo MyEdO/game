@@ -10,7 +10,7 @@ import { ouvrirLaPartieDuCommun, portesDuVisiteur, preparerVilleDuCommun } from 
 import type { TerrainEnVue } from '../../src/hote/projection';
 import { nouvelEntete } from '../../src/hote/partieDeTest';
 import type {
-  AdresseDeVille, COURBES, ImmersionMontee, ModeleServi, Panorama, Reglages, Servis, ServiceDeVisite, VueDeLOeil,
+  AdresseDeVille, COURBES, ImmersionMontee, ModeleServi, Panorama, PresenceAuPoste, Reglages, Servis, ServiceDeVisite, VueDeLOeil,
 } from '../immersion/immersion';
 import { vuesDuPlan, vuesDuTrace, type Batiment, type Emprise, type RepereTrace } from './documentEmprises';
 import type { ClimatDePartie, ClimatInitial } from './climatDeVisite';
@@ -65,6 +65,7 @@ export interface Visite {
   panorama?: string;
   climat?: ClimatDePartie;
   service?: ServiceDeVisite;
+  auPoste?: PresenceAuPoste;
 }
 
 /** Le tracé de l'Atelier que montre son aperçu : la ville lue, ses emprises et ses bâtiments en mémoire, son repère et
@@ -134,8 +135,9 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     const scene = trace && { ...etat.scene!, emprises: trace.emprises, batiments: trace.batiments };
     const projection = scene ? { ...etat, scene } : etat;
     const actionner = portesDuVisiteur(partie, scene);
+    const depart = ville?.adresses.find((a) => a.id === visite.adresse)?.arrivee ?? vue.case;
     const reglages: Reglages = {
-      courbe, controle, apercu, finesse: finesseDeLImmersion,
+      courbe, controle, apercu, finesse: finesseDeLImmersion, depart,
       actionnerLaPorte(porte, pied) {
         const joue = actionner(porte, pied);
         if ('refus' in joue) return joue.refus;
@@ -146,7 +148,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     const ciel = ville?.climatDeVisite(ville.initial, etat.catalogue, visite.climat);
     if (apercu && visite.ville && !autonome) ressources.releve = dossierDuReleve(visite.ville);
     const montee = immersion = await monterLImmersion(rue, projection, ressources, reglages,
-      ville && ciel && { base: ville.base, adresses: ville.adresses, signal, climat: ciel.climat, service: visite.service }, avancer);
+      ville && ciel && { base: ville.base, adresses: ville.adresses, signal, climat: ciel.climat, service: visite.service, auPoste: visite.auPoste }, avancer);
     await respirer();
     signal.throwIfAborted();
     montee.poser(vue);
@@ -161,11 +163,11 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
 
 /** Monte dans `racine` la ville d'un combat au déplacement libre (`TerrainEnVue.libre`), que `plonger` fait voir de haut, sur le
  *  relevé de la ville servie sous l'id de sa scène. MyEdO/game#7456 */
-export async function ouvrirLaVilleDuCombat(racine: HTMLElement, etat: NonNullable<TerrainEnVue['libre']>, avancer: (part: number) => void): Promise<ImmersionMontee> {
+export async function ouvrirLaVilleDuCombat(racine: HTMLElement, etat: NonNullable<TerrainEnVue['libre']>, depart: Reglages['depart'], avancer: (part: number) => void): Promise<ImmersionMontee> {
   const [ressources, villes, { monterLImmersion }] = await Promise.all([servis(), lire<VillesServies>('vues/villes.json'), import('../immersion/immersion')]);
   const ville = villes[etat.scene!.id];
   if (ville?.releve) ressources.releve = dossierDuReleve(ville.base);
-  return monterLImmersion(racine, etat, ressources, { courbe: 'aucune', controle: false, finesse: finesseDeLImmersion }, undefined, avancer);
+  return monterLImmersion(racine, etat, ressources, { courbe: 'aucune', controle: false, finesse: finesseDeLImmersion, depart }, undefined, avancer);
 }
 
 export async function ouvrirLaVisite(racine: HTMLElement, visite: Visite, signal: AbortSignal, avancer: (part: number) => void): Promise<void> {

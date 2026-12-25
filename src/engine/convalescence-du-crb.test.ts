@@ -4,9 +4,11 @@ import { composer } from '../data/schemas/catalogue/catalogue';
 import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { difficulteDuSoin } from './healing';
-import { applyFractureEnd, avecSequelles, hasTreatableTrauma, tickTraumaRecovery, traumaAvecConvalescence, treatTrauma } from './trauma';
+import { applyFractureEnd, avecSequelles, hasTreatableTrauma, tickTraumaRecovery, treatTrauma } from './trauma';
+import { traumaAuxDes } from './trauma.testkit';
 import { faitsDe } from './faits';
 import type { HitLocation } from './types';
+import { TAILLES_DU_BANC } from './tailles.testkit';
 
 const source = { book: 'livre-de-base', page: 1 };
 type Fiche = NonNullable<LivreDeTest['traumas.json']>[number];
@@ -15,6 +17,7 @@ const lesion = (id: string, kind: Fiche['kind'], severity: Fiche['severity']): F
   ops: [{ op: 'charMod', characteristic: 'agilite', mod: -17 }],
 });
 const livre: LivreDeTest = {
+  'sizes.json': TAILLES_DU_BANC,
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'calendarWeekdays.json': Array.from({ length: 8 }, (_, j) => ({ id: 'jour-' + j, type: 'calendarWeekdays', label: String(j), source })),
   'traumas.json': [lesion('os', 'fracture', 'mineur'), lesion('os-grave', 'fracture', 'majeur'), lesion('muscle', 'dechirure', 'mineur'),
@@ -23,7 +26,7 @@ const livre: LivreDeTest = {
 const cat = composer(livre, { coeur: '5e', regles: {} });
 const patient = (id: string, loc: HitLocation, catalogue = cat) => combattantDeTest({
   characteristics: { agilite: 43 },
-  traumas: avecSequelles([], [traumaAvecConvalescence(id, { be: 4, d10: 7 }, loc, catalogue)]),
+  traumas: avecSequelles([], [traumaAuxDes(id, { be: 4, d10: 7 }, loc, catalogue)]),
 });
 const sansTest = () => { throw new Error('Résistance inattendue'); };
 

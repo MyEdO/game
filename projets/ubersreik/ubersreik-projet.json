@@ -4,11 +4,21 @@
  "label": "Ubersreik",
  "icon": "scenario/voyage",
  "versionContenu": 2,
- "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994",
+ "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994 ; l’intrigue du bourgmestre, son commanditaire, ses leviers et ses 5 CO (Livre d’Ubersreik 01 l.217, 04 l.268, l.272), MyEdO/game#7489 ; les chefs de poste nommés par les livres : Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; les morts du Pilier solitaire (BI, « Le Comté du Val de la Veuve ») et les contrebandiers de Dunkelfeucht (BI, « Dunkelfeucht »), MyEdO/game#7495",
  "narratif": {
   "affaires": [],
   "indices": [],
-  "presetsPnj": [],
+  "presetsPnj": [
+   {
+    "id": "ernst-maler",
+    "base": {
+     "id": "bourgmestre"
+    },
+    "profil": {
+     "label": "Ernst Maler, bourgmestre d’Ubersreik"
+    }
+   }
+  ],
   "objets": [],
   "etats": [],
   "ambitions": [],
@@ -82462,6 +82472,9 @@
      "y": 32.1
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "motif": "lieu/chateau",
     "scene": {
      "id": "rencontre-roche-noire"
@@ -82601,7 +82614,37 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 6
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 1000
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 14
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier",
+      "nom": "Erwin Blucher"
+     },
+     "guet": {
+      "id": "capitaine-du-guet",
+      "nom": "Andréa Pfeffer"
+     }
+    }
    },
    {
     "id": "wandiene",
@@ -82618,7 +82661,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": -1
+    "presenceDuGuet": -1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 3
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 3
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "artisans",
@@ -82706,7 +82768,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 4
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 4
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "teubrucke",
@@ -82716,6 +82797,9 @@
      "y": 42.2
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 4,
     "market": {
      "produits": [
@@ -82859,8 +82943,27 @@
      "id": "ubersreik"
     },
     "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 5
+    },
     "controle": {
      "id": "controle-des-cargaisons"
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 5
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -82891,6 +82994,13 @@
      {
       "label": "Les voyous du Baron",
       "profil": "bande-du-baron",
+      "faction": {
+       "id": "gangs-du-baron"
+      }
+     },
+     {
+      "label": "Les contrebandiers du Baron",
+      "profil": "contrebandiers",
       "faction": {
        "id": "gangs-du-baron"
       }
@@ -82949,7 +83059,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": -1
+    "presenceDuGuet": -1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 2
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 2
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "dawihafen",
@@ -83013,7 +83142,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 3
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 3
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "marktplatz",
@@ -83023,6 +83171,9 @@
      "y": 69.3
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 4,
     "market": {
      "produits": [
@@ -83085,7 +83236,30 @@
       "kind": {
        "id": "taverne"
       },
-      "label": "Le Cochon qui Explose"
+      "label": "Le Cochon qui Explose",
+      "offres": [
+       {
+        "id": "se-renseigner",
+        "label": "Faire parler les habitués du bourgmestre",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "intriguer",
+          "acte": {
+           "id": "se-renseigner"
+          },
+          "objectif": "appui-du-bourgmestre"
+         }
+        },
+        "when": {
+         "kind": "intrigue",
+         "objectif": "appui-du-bourgmestre"
+        },
+        "refus": {
+         "texte": "Vous n’avez aucune affaire avec le bourgmestre."
+        }
+       }
+      ]
      },
      {
       "id": "hotel-de-ville",
@@ -83134,6 +83308,154 @@
          "echec": {
           "kind": "sequence",
           "etapes": []
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "parvis-de-l-hotel-de-ville",
+      "kind": {
+       "id": "place"
+      },
+      "label": "Le parvis de l’Hôtel de Ville",
+      "when": {
+       "kind": "flag",
+       "expr": "!appui_du_bourgmestre_joue"
+      },
+      "refus": {
+       "texte": "L’affaire du bourgmestre est close : plus personne ne vous attend sur le parvis."
+      },
+      "offres": [
+       {
+        "id": "appuyer-un-maitre-de-guilde",
+        "label": "Entendre un aspirant Maître de Guilde",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "setObjective",
+          "id": "appui-du-bourgmestre",
+          "titre": "L’appui du bourgmestre",
+          "desc": "Un aspirant Maître de Guilde paie 5 couronnes d’or si Ernst Maler, le bourgmestre, soutient sa candidature. Observez le bourgmestre, faites parler les habitués du Cochon qui Explose, puis plaidez sa cause sur le parvis.",
+          "quand": {
+           "kind": "intrigue",
+           "objectif": "appui-du-bourgmestre",
+           "adhesion": {
+            "id": "interet-passager"
+           }
+          },
+          "montantAuSolde": {
+           "brass": 1200
+          },
+          "auSolde": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "sessionEnd"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "appui_du_bourgmestre_joue"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "journal",
+              "desc": "Maler soutient votre candidat devant le Conseil : l’aspirant vous paie sur le parvis."
+             }
+            }
+           ]
+          },
+          "intrigue": {
+           "methode": {
+            "id": "intrigue"
+           },
+           "cible": {
+            "presetId": "ernst-maler"
+           },
+           "complexite": {
+            "id": "moderee"
+           },
+           "leviers": [
+            {
+             "id": "suit-la-mode"
+            },
+            {
+             "id": "sensible-a-la-flatterie"
+            },
+            {
+             "id": "avide",
+             "inverse": true
+            }
+           ],
+           "demasque": {
+            "kind": "sequence",
+            "etapes": [
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "setFlag",
+               "flag": "appui_du_bourgmestre_joue"
+              }
+             },
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "journal",
+               "desc": "Maler sait pour qui vous parlez : l’aspirant nie vous avoir engagés."
+              }
+             }
+            ]
+           }
+          }
+         }
+        }
+       },
+       {
+        "id": "observer",
+        "label": "Observer le bourgmestre au sortir du Conseil",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "intriguer",
+          "acte": {
+           "id": "observer"
+          },
+          "objectif": "appui-du-bourgmestre"
+         }
+        }
+       },
+       {
+        "id": "persuader",
+        "label": "Plaider la cause auprès du bourgmestre",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "intriguer",
+          "acte": {
+           "id": "persuader"
+          },
+          "objectif": "appui-du-bourgmestre"
+         }
+        }
+       },
+       {
+        "id": "sonder",
+        "label": "Lire la réponse du bourgmestre",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "intriguer",
+          "acte": {
+           "id": "sonder"
+          },
+          "objectif": "appui-du-bourgmestre"
          }
         }
        }
@@ -83190,7 +83512,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 6
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 10
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "marchands",
@@ -83210,7 +83551,12 @@
       "kind": {
        "id": "guilde"
       },
-      "label": "La Guilde des Marchands"
+      "label": "La Guilde des Marchands",
+      "tenant": {
+       "faction": {
+        "id": "guilde-des-marchands-d-ubersreik"
+       }
+      }
      },
      {
       "id": "bourse-aux-grains",
@@ -83290,12 +83636,38 @@
       "faction": {
        "id": "clan-havrebas"
       }
+     },
+     {
+      "label": "Le convoi de la Guilde des Marchands",
+      "profil": "convoi-de-la-guilde",
+      "faction": {
+       "id": "guilde-des-marchands-d-ubersreik"
+      }
      }
     ],
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 5
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 5
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "morgenseite",
@@ -83378,7 +83750,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 5
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 5
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "marche-aux-bestiaux",
@@ -83404,7 +83795,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 4
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 4
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "champ-de-morr",
@@ -83433,7 +83843,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 2
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 2
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "eperon-d-etain",
@@ -83459,7 +83888,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 2
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 2
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "wurfel",
@@ -83507,6 +83955,19 @@
     ],
     "region": {
      "id": "val-de-la-dame"
+    },
+    "effectif": {
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 15
+      }
+     ]
+    },
+    "chefs": {
+     "milice": {
+      "id": "chef-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -83546,6 +84007,19 @@
     ],
     "region": {
      "id": "val-de-la-dame"
+    },
+    "effectif": {
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 10
+      }
+     ]
+    },
+    "chefs": {
+     "milice": {
+      "id": "chef-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -83593,6 +84067,19 @@
     ],
     "region": {
      "id": "val-de-la-dame"
+    },
+    "effectif": {
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 10
+      }
+     ]
+    },
+    "chefs": {
+     "milice": {
+      "id": "chef-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -83650,6 +84137,19 @@
     ],
     "region": {
      "id": "val-de-la-dame"
+    },
+    "effectif": {
+     "milice": [
+      {
+       "id": "garde-du-village",
+       "nombre": 20
+      }
+     ]
+    },
+    "chefs": {
+     "milice": {
+      "id": "chef-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -83684,15 +84184,6 @@
       "id": "armee-reguliere-du-reikland"
      }
     },
-    "compagnies": [
-     {
-      "label": "Garnison du Val de la Dame",
-      "profil": "garnison",
-      "faction": {
-       "id": "armee-reguliere-du-reikland"
-      }
-     }
-    ],
     "region": {
      "id": "val-de-la-dame"
     }
@@ -83754,6 +84245,28 @@
     },
     "region": {
      "id": "val-de-la-dame"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 50
+      }
+     ],
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 75
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "milice": {
+      "id": "chef-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -83911,6 +84424,19 @@
      "book": "aventures-a-ubersreik-2",
      "page": 102,
      "note": "Guide de Roche Noire, « Flussberg »"
+    },
+    "effectif": {
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 15
+      }
+     ]
+    },
+    "chefs": {
+     "milice": {
+      "id": "chef-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -84052,6 +84578,9 @@
      "y": 50.39
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 3,
     "motif": "lieu/chateau",
     "scene": {
@@ -84132,24 +84661,42 @@
       "faction": {
        "id": "maison-jungfreud"
       }
-     },
-     {
-      "label": "Garde du château de Neufaljung",
-      "profil": "garnison",
-      "faction": {
-       "id": "maison-jungfreud"
-      }
      }
     ],
     "region": {
      "id": "duche-de-roche-noire"
     },
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 15
+    },
     "prose": "Le graf Sigismund, qui dirigeait autrefois tout le duché d’Ubersreik, est dorénavant réfugié, considérablement diminué, dans le château de Neufaljung. Il est prompt à la colère et c’est un homme difficile à apprécier, mais il est réputé diriger de façon ferme et juste.",
     "adapteDe": {
      "book": "boite-d-initiation",
      "page": 58,
      "note": "WH4_FR_BI_Livre_Ubersreik 06 l.67"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 1000
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 15
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     },
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -84236,6 +84783,9 @@
      "y": 33.98
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 3,
     "motif": "lieu/ville",
     "scene": {
@@ -84307,19 +84857,35 @@
       "id": "maison-bruner"
      }
     },
-    "compagnies": [
-     {
-      "label": "Garde de Karstadt",
-      "profil": "forte-garnison",
-      "faction": {
-       "id": "maison-bruner"
-      }
-     }
-    ],
     "region": {
      "id": "duche-de-karstadt"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 15
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 300
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 15
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     },
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "ruhmpunkt",
@@ -84608,6 +85174,15 @@
     "scene": {
      "id": "plateau-foret"
     },
+    "services": [
+     {
+      "id": "campement",
+      "kind": {
+       "id": "campement"
+      },
+      "label": "Le campement de la harde"
+     }
+    ],
     "presences": [
      "hommes-betes"
     ],
@@ -84676,6 +85251,19 @@
      "book": "boite-d-initiation",
      "page": 59,
      "note": "WH4_FR_BI_Livre_Ubersreik 06 l.78"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 150
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
     }
    },
    {
@@ -84856,6 +85444,9 @@
      "y": 52.64
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 4,
     "motif": "lieu/ville",
     "scene": {
@@ -84926,24 +85517,40 @@
       "id": "maison-aschaffenberg"
      }
     },
-    "compagnies": [
-     {
-      "label": "Garde d’Aschaffen",
-      "profil": "garnison",
-      "faction": {
-       "id": "maison-aschaffenberg"
-      }
-     }
-    ],
     "region": {
      "id": "duche-d-aschaffenberg"
     },
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 15
+    },
     "prose": "La richesse du duché provient en très grande partie des gisements de minerai pour le commerce, et de la rivière Teufel pour la pêche. De nombreux nautoniers (guides de rivières), exercent leur métier dans la ville d’Aschaffen, et aident les péniches à naviguer dans les eaux traîtresses jusqu’à Auerswald.",
     "adapteDe": {
      "book": "boite-d-initiation",
      "page": 57,
      "note": "WH4_FR_BI_Livre_Ubersreik 06 l.52"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 150
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 15
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     },
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -85078,6 +85685,15 @@
     "scene": {
      "id": "plateau-montagne"
     },
+    "services": [
+     {
+      "id": "campement",
+      "kind": {
+       "id": "campement"
+      },
+      "label": "Le campement de la Mort Rampante"
+     }
+    ],
     "presences": [
      "gobelins-des-forets"
     ],
@@ -85115,6 +85731,9 @@
      "y": 81.05
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 3,
     "motif": "lieu/ville",
     "scene": {
@@ -85209,11 +85828,36 @@
      "id": "baronnie-de-graustadt"
     },
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 15
+    },
     "prose": "La baronnie de Graustadt est également dirigée par les Jungfreud, mais se retrouve aujourd’hui isolée, car elle n’est plus reliée à Roche Noire par des terres leur appartenant. Pour compenser cette situation, Rudolf Trocheim, le plus fin stratège des Jungfreud, en a été nommé intendant et trois régiments lui ont été accordés pour défendre la province.",
     "adapteDe": {
      "book": "boite-d-initiation",
      "page": 58,
      "note": "WH4_FR_BI_Livre_Ubersreik 06 l.65"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 1000
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 15
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     },
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -85415,15 +86059,6 @@
       "id": "maison-schadelfaust"
      }
     },
-    "compagnies": [
-     {
-      "label": "Garnison de la Tour Höhewacht",
-      "profil": "garnison",
-      "faction": {
-       "id": "maison-schadelfaust"
-      }
-     }
-    ],
     "region": {
      "id": "val-de-la-veuve"
     },
@@ -85432,6 +86067,19 @@
      "book": "boite-d-initiation",
      "page": 57,
      "note": "WH4_FR_BI_Livre_Ubersreik 06 l.45"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 200
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
     }
    },
    {
@@ -85463,6 +86111,33 @@
       "id": "maison-schadelfaust"
      }
     },
+    "region": {
+     "id": "val-de-la-veuve"
+    }
+   },
+   {
+    "id": "pilier-solitaire",
+    "label": "Le Pilier solitaire",
+    "pos": {
+     "x": 48.28,
+     "y": 72.9
+    },
+    "motif": "lieu/ruine",
+    "scene": {
+     "id": "plateau-montagne"
+    },
+    "presences": [
+     "morts-sans-repos"
+    ],
+    "compagnies": [
+     {
+      "label": "Les Morts du Pilier",
+      "profil": "morts-sans-repos",
+      "faction": {
+       "id": "morts-sans-repos"
+      }
+     }
+    ],
     "region": {
      "id": "val-de-la-veuve"
     }
@@ -85588,15 +86263,6 @@
       "id": "maison-schluessel"
      }
     },
-    "compagnies": [
-     {
-      "label": "Gardes de la Passe",
-      "profil": "garnison",
-      "faction": {
-       "id": "maison-schluessel"
-      }
-     }
-    ],
     "region": {
      "id": "baronnie-de-teufeltal"
     },
@@ -85605,6 +86271,19 @@
      "book": "boite-d-initiation",
      "page": 56,
      "note": "WH4_FR_BI_Livre_Ubersreik 06 l.34"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 150
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
     }
    },
    {
@@ -85829,15 +86508,6 @@
       "id": "maison-aschaffenberg"
      }
     },
-    "compagnies": [
-     {
-      "label": "Garnison du margrave Tobias",
-      "profil": "forte-garnison",
-      "faction": {
-       "id": "maison-aschaffenberg"
-      }
-     }
-    ],
     "region": {
      "id": "marche-de-la-dame-grise"
     },
@@ -85846,6 +86516,19 @@
      "book": "boite-d-initiation",
      "page": 59,
      "note": "WH4_FR_BI_Livre_Ubersreik 06 l.85"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 400
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
     }
    }
   ],
@@ -88019,6 +88702,62 @@
     }
    },
    {
+    "id": "chemin-hugeldal-pilier-solitaire",
+    "a": {
+     "id": "hugeldal"
+    },
+    "b": {
+     "id": "pilier-solitaire"
+    },
+    "km": 6.6,
+    "modes": [
+     "pied"
+    ],
+    "horsPiste": true,
+    "provenances": {
+     "km": {
+      "maison": "distance droite jusqu’à la ruine, posée à mi-chemin de Bamenz et de Hugeldal (BI, « Le Comté du Val de la Veuve »), à l’échelle des distances du texte (AU1 10 l.339), trajet hors-piste, MyEdO/game#7495"
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "plateau-collines"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "val-de-la-veuve"
+    }
+   },
+   {
+    "id": "chemin-bamenz-pilier-solitaire",
+    "a": {
+     "id": "bamenz"
+    },
+    "b": {
+     "id": "pilier-solitaire"
+    },
+    "km": 6.6,
+    "modes": [
+     "pied"
+    ],
+    "horsPiste": true,
+    "provenances": {
+     "km": {
+      "maison": "distance droite jusqu’à la ruine, posée à mi-chemin de Bamenz et de Hugeldal (BI, « Le Comté du Val de la Veuve »), à l’échelle des distances du texte (AU1 10 l.339), trajet hors-piste, MyEdO/game#7495"
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "plateau-montagne"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "val-de-la-veuve"
+    }
+   },
+   {
     "id": "fleuve-teubrucke-buchendorf",
     "a": {
      "id": "teubrucke"
@@ -88030,7 +88769,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88058,7 +88802,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88086,7 +88835,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88114,7 +88868,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88142,7 +88901,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88170,7 +88934,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88198,7 +88967,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88226,7 +89000,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88254,7 +89033,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -90696,7 +91480,13 @@
      ],
      "largeur": 0.28
     }
-   ]
+   ],
+   "milieu": {
+    "id": "prairie-temperee"
+   },
+   "provenanceDuMilieu": {
+    "maison": "Le terrain nu du duché, hors de ses forêts, de ses reliefs, de ses marais et de ses lacs, MyEdO/game#6808."
+   }
   },
   "regions": [
    {
@@ -90707,6 +91497,18 @@
      "source": {
       "book": "boite-d-initiation",
       "page": 55
+     }
+    },
+    "etendue": "province",
+    "provenanceDeLEtendue": {
+     "maison": "un duché du Reikland"
+    },
+    "terreTenue": true,
+    "provenanceDeLaTenure": {
+     "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 26,
+      "note": "ADE3 17 l.51"
      }
     },
     "contour": [
@@ -91209,6 +92011,10 @@
     "chefLieu": {
      "id": "roche-noire"
     },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
+    },
     "contour": [
      {
       "x": 66.38,
@@ -91457,6 +92263,10 @@
     "chefLieu": {
      "id": "schluesselschloss"
     },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
+    },
     "contour": [
      {
       "x": 25.19,
@@ -91600,6 +92410,10 @@
     },
     "chefLieu": {
      "id": "tour-hohewacht"
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
     },
     "contour": [
      {
@@ -91781,6 +92595,10 @@
     "chefLieu": {
      "id": "aschaffen"
     },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
+    },
     "contour": [
      {
       "x": 80,
@@ -91904,6 +92722,10 @@
     },
     "chefLieu": {
      "id": "neufaljung"
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
     },
     "contour": [
      {
@@ -92060,6 +92882,10 @@
     },
     "chefLieu": {
      "id": "graustadt"
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
     },
     "contour": [
      {
@@ -92261,6 +93087,10 @@
     "chefLieu": {
      "id": "manoir-steirlich"
     },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
+    },
     "contour": [
      {
       "x": 56.56,
@@ -92432,6 +93262,10 @@
     },
     "chefLieu": {
      "id": "karstadt"
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
     },
     "contour": [
      {
@@ -92637,6 +93471,10 @@
     "chefLieu": {
      "id": "graumarkschlosse"
     },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
+    },
     "contour": [
      {
       "x": 22.81,
@@ -92746,6 +93584,10 @@
       "book": "boite-d-initiation",
       "page": 14
      }
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "une ville"
     },
     "plan": {
      "pos": {
@@ -94962,7 +95804,13 @@
           "y": 65
          }
         ],
-        "graine": 6004
+        "graine": 6004,
+        "milieu": {
+         "id": "riviere"
+        },
+        "provenanceDuMilieu": {
+         "maison": "Le fleuve du plan de la ville est une rivière, MyEdO/game#6808."
+        }
        },
        {
         "id": "place-1",

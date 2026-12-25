@@ -118,7 +118,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     enemy.traits = [{ id: 'morsure', value: 14 }]; poserLElan(enemy, 1);
     aiCreatureFreeAttacks(banc.getState, enemy);
     const suite = suiteDeLaFenetre();
-    expect(suite.mode === 'pilotee' && suite.pa.freeKind).toBe('morsure');
+    expect(suite.mode === 'pilotee' && suite.pa.freeManeuverId).toBe('morsure');
   });
 
   it('K1 gratuite d’Arme (Frénésie LDB 21 l.33) : le geste du joueur, comptée à la clé `arme`', () => {
@@ -126,7 +126,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     (enemy.psychState ??= []).push({ type: 'frenesie' });
     aiAvailableFreeAttack(banc.getState, enemy);
     const suite = suiteDeLaFenetre();
-    expect(suite.mode === 'pilotee' && !suite.pa.freeKind).toBe(true);
+    expect(suite.mode === 'pilotee' && !suite.pa.freeManeuverId).toBe(true);
     banc.getState().jetLancer('defense');
     banc.getState().jetValider('defense');
     expect(banc.getState().battle!.combatants.find((c) => c.id === enemy.id)!.freeAttacksThisTurn?.arme).toBe(1);
@@ -150,7 +150,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     enemy.traits = [{ id: 'morsure', value: 14 }]; poserLElan(enemy, 1);
     aiCreatureFreeAttacks(banc.getState, enemy);
     const gratuite = suiteDeLaFenetre();
-    expect(gratuite.mode === 'pilotee' && gratuite.pa.freeKind).toBe('morsure');
+    expect(gratuite.mode === 'pilotee' && gratuite.pa.freeManeuverId).toBe('morsure');
     const { enemy: e2, heros } = setup(false, 2);
     autoCleave(banc.getState, banc.setState, e2, heros[0], toucheQuiBalaie());
     const maillon = suiteDeLaFenetre();
@@ -380,7 +380,7 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
     h.characteristics['capacite-de-combat'] = 95; poserLElan(h, 1);
     e1.characteristics['capacite-de-combat'] = 5; e1.characteristics.agilite = 5;
     accorderLAttaqueGratuite(banc.getState, banc.setState, h,
-      { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true }, { targetId: e1.id, cap: 1, key: 'assaut-feroce' });
+      { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true }, { targetId: e1.id, cap: 1, key: 'assaut-feroce' }, {});
     expect(banc.getState().battle!.combatants.find((c) => c.id === e1.id)!.wounds.current, 'la gratuite a touché e1').toBeLessThan(200);
     expect(banc.getState().pendingCleave?.attackerId, 'la chaîne est offerte au héros').toBe('h');
     expect(banc.getState().pendingCleave?.restitution, 'la chaîne emporte la restitution de la gratuite').toEqual({ prevActed: false });
@@ -403,7 +403,7 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
     banc.setState({ pendingCleave: { attackerId: 'h', hitIds: ['e1'], count: 0, fm: false, restitution: { prevActed: false } } });
     banc.setState({ battle: { ...banc.getState().battle!, acted: true } });
     accorderLAttaqueGratuite(banc.getState, banc.setState, h,
-      { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true }, { targetId: e1.id, cap: 1, key: 'assaut-feroce' });
+      { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true }, { targetId: e1.id, cap: 1, key: 'assaut-feroce' }, {});
     expect(banc.getState().battle!.combatants.find((c) => c.id === e1.id)!.wounds.current, 'la gratuite a touché e1').toBeLessThan(200);
     expect(banc.getState().pendingCleave?.restitution, 'la restitution d’ouverture reste celle de la chaîne').toEqual({ prevActed: false });
   });
@@ -416,7 +416,7 @@ describe('Gratuite de talent : l’arme du coup ouvre la porte de mêlée', () =
     it(`[${ordre.map((w) => w.label).join(', ')}] au contact : la gratuite est jouée`, () => {
       const { enemy, hero } = setup(false);
       enemy.weapons = ordre;
-      accorderLAttaqueGratuite(banc.getState, banc.setState, enemy, { op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }, { targetId: hero.id, key: 'arme', cap: 1 });
+      accorderLAttaqueGratuite(banc.getState, banc.setState, enemy, { op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }, { targetId: hero.id, key: 'arme', cap: 1 }, {});
       expect(banc.getState().battle!.combatants.find((c) => c.id === enemy.id)!.freeAttacksThisRound?.arme ?? 0).toBe(1);
     });
   }
@@ -430,7 +430,7 @@ describe('Gratuite de talent : l’arme que désigne la donnée', () => {
   const armeDeLaFenetre = (weapon: 'held' | 'mainHand') => {
     const { enemy, hero } = setup(false);
     enemy.weapons = [hache, dague];
-    accorderLAttaqueGratuite(banc.getState, banc.setState, enemy, { op: 'grantFreeAttack', weapon, when: 'immediate' }, { targetId: hero.id, key: 'arme', cap: 1 });
+    accorderLAttaqueGratuite(banc.getState, banc.setState, enemy, { op: 'grantFreeAttack', weapon, when: 'immediate' }, { targetId: hero.id, key: 'arme', cap: 1 }, {});
     return banc.getState().pendingDefense?.weapon.uid;
   };
   it('mainHand : la frappe part avec l’arme de la main principale', () => {

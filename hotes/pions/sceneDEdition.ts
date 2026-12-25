@@ -55,7 +55,7 @@ function caseSousLePoint(p: Plateau, px: number, py: number, z: number): { x: nu
 }
 
 /** Le placement des personnages d'une rencontre : le plateau du combat, leurs figurines (`pionPose`), et leur prise au
- *  pointeur, tenue où il l'a saisie. Un appui hors d'eux glisse le plateau, un clic hors d'eux ôte le choix.
+ *  pointeur, tenue où il l'a saisie, sur sa couche. Un appui hors d'eux glisse le plateau, un clic hors d'eux ôte le choix.
  *  MyEdO/game#7507 */
 function monterLePlacement(plateauEl: HTMLElement, champ: HTMLElement, jouer: Jouer) {
   let plateau: Plateau | null = null;
@@ -76,6 +76,7 @@ function monterLePlacement(plateauEl: HTMLElement, champ: HTMLElement, jouer: Jo
       const vise = caseSousLePoint(plateau, lu.x, lu.y, session.z);
       const pion = pions.find((x) => (id === undefined ? vise.x >= x.x && vise.y >= x.y && vise.x < x.x + x.empreinte && vise.y < x.y + x.empreinte : x.id === id));
       if (!pion) return null;
+      if (pion.z !== session.z) jouer({ edition: { geste: 'couche', z: pion.z } });
       const [px, py] = plateau.centre(pion.x, pion.y, 1, pion.z);
       prise = { dx: px - lu.x, dy: py - lu.y };
     }

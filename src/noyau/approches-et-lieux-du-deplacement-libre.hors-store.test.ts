@@ -23,7 +23,8 @@ import { entreDansLaZone, moveEnv } from './monde/combatGeometry';
 import type { BattleState } from './etat';
 import { batiDeLaScene, espaceDeLaScene } from './monde/espaceDeLaScene';
 import { corpsSolideEn } from './monde/exploreNav';
-import { distanceDeCombat, distanceDeContact } from './monde/footprint';
+import { distanceDeContact } from './monde/footprint';
+import { distanceDeCombat } from './monde/lineOfSight';
 import { approcheUtile, distancesDeMarcheVers, distancesDeTirVers, manhattan, placesAPortee, reachable, tileFromKey, tileKey, type Pt } from './monde/path';
 import { basculerLaPorteBatie, type Scene, type SceneEntity } from './monde/scene';
 import { seatIsOccupiable, seatSlotsOf } from './monde/seating';
@@ -62,7 +63,7 @@ describe('ce qui reste à fermer', () => {
   it('vaut où qu’on le demande, quel que soit le premier point demandé', () => {
     const blocs = [0, 1, 2, 3].flatMap((i) => [0, 1, 2].map((j) => [[0, 0], [5 + i, 0], [5 + i, 4 + j], [0, 4 + j]].map(([x, y]) => ({ x: 9 * i + 2 * j + x, y: 8 * j + i + y }))));
     const passe = (a: { x: number; y: number }, b = a) => !blocs.some((c) => toucheLeBati(c, 0.36 ** 2, a, b));
-    const graphe = grapheDesChemins({ rayonM: 0.36, tenir: (p) => (passe(p) ? { ...p, h: 0 } : null), droit: passe, monter: passe },
+    const graphe = grapheDesChemins({ rayonM: 0.36, tenir: (p) => (passe(p) ? { ...p, h: 0 } : null), droit: passe, monter: passe, enPente: () => false },
       semerLesEbauches(blocs.map((c) => [boiteDe(c, 1), () => ebauchesDesCoins(c, 0.36)] as const)));
     const points = [-2, 4.5, 7, 12.8, 21, 27].flatMap((y) => [-3, 7.5, 17, 26, 45].map((x) => ({ x, y, h: 0 }))).filter((p) => passe(p));
     const de = { x: 20, y: 30, h: 0 }, seul = graphe.cheminsDepuis([de]), coutDe = (p: typeof de) => { for (const pas = seul.vers(p); ;) { const { done, value } = pas.next(); if (done) return value!.cout; } };
@@ -185,7 +186,7 @@ it('deux corps se mesurent pareil de l’un à l’autre : contact, tir et zone'
     const a = auHasard('a'), b = auHasard('b'), contact = distanceDeContact(rue, a, b, cat), rayon = de.int(1, 40) / 10;
     expect(distanceDeContact(rue, b, a, cat)).toBe(contact);
     expect(distanceDeCombat(rue, b, a, cat)).toBe(distanceDeCombat(rue, a, b, cat));
-    const [deA, deB] = [[a, b], [b, a]].map(([centre, vise]) => casesCouvrent(discTiles(centre.pos!, rayon, centre.pos!.z, libre), vise.pos!, rue, cat));
+    const [deA, deB] = [[a, b], [b, a]].map(([centre, vise]) => casesCouvrent(discTiles(centre.pos!, rayon, centre.pos!.z, libre), { pos: vise.pos }, rue, cat));
     expect(deB).toBe(deA);
     vus[Number.isFinite(contact) ? 'contact' : 'separes']++;
     vus[deA ? 'couverts' : 'hors']++;

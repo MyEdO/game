@@ -5,16 +5,17 @@ import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/cat
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { removeActiveEffects, poserLEtat, retirerLEtat } from './conditions';
 import { jeuDeCritique } from './critical';
-import { aucunDe } from './dice.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps, gelerOpsCtx } from './ops';
 import { carryOverState } from './persistence';
 import { faitsDe } from './faits';
 import { cloreLeCritique, ouvrirLeCritique, solderLesCritiques } from './suiviDesCritiques';
 import { cureCriticalWounds, poserLesSequelles, recoverDisabledLimb, removeSurgicalTrauma, tickTraumaRecovery } from './trauma';
+import { TAILLES_DU_BANC } from './tailles.testkit';
 
 const source = { book: 'livre-des-temoins', page: 1 };
 const livre = {
+  'sizes.json': TAILLES_DU_BANC,
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'etats.json': ['cumulable', 'unique'].map((id) => ({
     id, type: 'etats' as const, label: id, nonCumulable: id === 'unique',
@@ -24,7 +25,7 @@ const livre = {
 } satisfies LivreDeTest;
 const cat = composer(livre, { coeur: '5e', regles: {} });
 const jeu = jeuDeCritique(false, cat);
-const ctx = { catalogue: cat, auteurId: null, rng: aucunDe, idNeuf: idsDeTest, label: 'Blessure' };
+const ctx = { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Blessure' };
 const blesse = () => combattantDeTest({ kind: 'heros', criticalWounds: 4, roundsAvantMortParCritiques: 2 });
 
 describe('Guérison par occurrence de Blessure critique', () => {

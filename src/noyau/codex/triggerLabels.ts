@@ -3,8 +3,9 @@ import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { effectOnSchema, effectTriggerSchema } from '../../data/schemas/grammaire/mecanique';
 import { genreDArmeSchema, type PeriodeDHorloge } from '../../data/schemas/grammaire/valeurs';
 import { estPeriodeDHorloge } from '../../engine/clock';
-import { t } from '../../i18n';
+import { pluriel, t } from '../../i18n';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { humanizeCondition, humanizeFormula } from './humanize';
 
 /** Libellé de la CIBLE d'un effet déclenché — chaîne simple (nœud `effectOnSchema`), géométrie
@@ -13,7 +14,7 @@ import { humanizeCondition, humanizeFormula } from './humanize';
 export const onLabel = (on: TriggeredEffect['on'], cat: Catalogue): string =>
   typeof on === 'object'
     ? 'pick' in on
-      ? t(on.sizeAtMost === 'soi' ? 'codex.on.engagesTaille' : 'codex.on.engages', { n: on.max })
+      ? t(on.sizeAtMost === 'soi' ? 'codex.on.engagesTaille' : 'codex.on.engages', { n: on.max, s: pluriel(on.max) })
       : t(on.auHasard ? 'codex.on.uneAuHasard' : 'codex.on.lesCibles')
         + t(on.near === 'soi' ? 'codex.on.rayonSoi' : 'codex.on.rayonVictime', { m: humanizeFormula(on.radiusMeters, cat) })
         + (on.radiusInnerMeters !== undefined ? t('codex.on.auDela', { m: on.radiusInnerMeters }) : '')
@@ -34,4 +35,4 @@ const momentLabel = ({ trigger, tousLes }: TriggeredEffect): string => (estPerio
 
 /** L'en-tête d'un effet déclenché : son moment et le type d'attaque qui le filtre, puis la cible de son effet. */
 export const enteteDEffetDeclenche = (e: TriggeredEffect, cat: Catalogue): string =>
-  `${momentLabel(e)}${e.attackType ? ` (${libelleDeValeur(genreDArmeSchema, e.attackType)})` : ''} — ${onLabel(e.on, cat)}`;
+  `${momentLabel(e)}${e.attackType ? ` (${libelleDeValeur(genreDArmeSchema, e.attackType)})` : ''}${e.psych ? ` (${refLabel('psychologies', { id: e.psych }, undefined, cat)})` : ''}${e.memeRange ? t('codex.trigger.memeRange') : ''} — ${onLabel(e.on, cat)}`;

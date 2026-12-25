@@ -7,6 +7,7 @@
  * Les dés se lisent dans la donnée par la FORME de la rangée (ses ops, sa conséquence), jamais par son id ni son rang :
  * chaque sonde vaut pour toute rangée de cette forme.
  */
+import { optionDOffice } from '../engine/flowCore';
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { setRule, resetRule } from '../engine/policy';
@@ -33,7 +34,6 @@ import {
   pctDuTuteur, revenusDeLaPeriode, devisDeDepot,
 } from './verdictsDInterlude';
 import { applyOps } from '../engine/ops';
-import { makeRNG } from '../engine/dice';
 
 const REGIONAUX = 'evenements-regionaux';
 const PERSONNAGE = 'evenements-de-personnage';
@@ -59,7 +59,7 @@ function noeuds(f: Noeud | undefined): Noeud[] {
   switch (f.kind) {
     case 'sequence': return [f, ...f.etapes.flatMap(noeuds)];
     case 'si': return [f, ...noeuds(f.alors), ...noeuds(f.sinon)];
-    case 'choix': return [f, ...noeuds(f.oui), ...noeuds(f.non)];
+    case 'choix': return [f, ...f.options.flatMap((o) => noeuds(o.flow))];
     case 'test': return [f, ...noeuds(f.reussite), ...noeuds(f.echec)];
     default: return [f];
   }
@@ -174,8 +174,8 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
   });
 
   it('achat au choix : offert au seul porteur qui peut le payer, décidé par lui ; oui = bourse débitée et bonus d’Activité sous sa rangée (LDB 22 l.99)', () => {
-    const r = rangee(LDB, (x) => x.consequence?.kind === 'choix' && x.consequence.prix?.payeur === 'heros' && opsDuFlux(x).some((o) => o.op === 'modificateurDActivite' && !o.classes));
-    const prix = ((r.consequence as Extract<Noeud, { kind: 'choix' }>).prix!.montant as { brass: number }).brass;
+    const r = rangee(LDB, (x) => x.consequence?.kind === 'choix' && x.consequence.options[0].prix?.payeur === 'heros' && opsDuFlux(x).some((o) => o.op === 'modificateurDActivite' && !o.classes));
+    const prix = ((r.consequence as Extract<Noeud, { kind: 'choix' }>).options[0].prix!.montant as { brass: number }).brass;
     const bonus = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'modificateurDActivite' }> => o.op === 'modificateurDActivite')!;
     const deciseurs: (string | undefined)[] = [];
     const { s, h } = intermede([heros('Q', '4e'), heros('P', '4e', 'soldat', 0)], { [ev('Q')]: jetDe(r), [ev('P')]: jetDe(r) }, (e) => { deciseurs.push(e.actorId); return 'oui'; });
@@ -187,7 +187,7 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
   });
 
   it('choix refusé : la branche « non » joue (objet saisi perdu, CRB 047 l.69)', () => {
-    const r = rangee(PERSONNAGE, (x) => noeuds(x.consequence).some((c) => c.kind === 'choix' && noeuds(c.non).some((n) => n.kind === 'effet' && n.effet.type === 'ops' && n.effet.ops.some((o) => o.op === 'objetPerdu'))));
+    const r = rangee(PERSONNAGE, (x) => noeuds(x.consequence).some((c) => c.kind === 'choix' && noeuds(optionDOffice(c.options).flow).some((n) => n.kind === 'effet' && n.effet.type === 'ops' && n.effet.ops.some((o) => o.op === 'objetPerdu'))));
     const avant = heros('A', '5e');
     const n0 = (avant.items ?? []).length;
     const bourse0 = toBrass(bourseOf(avant));
@@ -235,7 +235,7 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
     const avecLicence = (competent: boolean): Combatant => {
       const h = heros('A', '5e');
       if (competent) h.skills = [...h.skills, { ...skill!, characteristic: 'intelligence', advances: 5 }];
-      applyOps(h, [{ op: 'giveTrapping', objet: { id: licence.objet.id } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Licence' });
+      applyOps(h, [{ op: 'giveTrapping', objet: { id: licence.objet.id } }], { auteurId: null, idNeuf: idsDeTest, label: 'Licence' });
       return h;
     };
     const faveurs = (d100: number, competent = true) => {
@@ -286,7 +286,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
 
   it('Activité offerte : sans dépense d’Activité, l’offre consommée au premier usage (CRB 047 l.45)', () => {
     const r = rangee(PERSONNAGE, (x) => opsDuFlux(x).some((o) => o.op === 'activiteOfferte'));
-    const offerte = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'activiteOfferte' }> => o.op === 'activiteOfferte')!.activites[0];
+    const offerte = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'activiteOfferte' }> => o.op === 'activiteOfferte')!.activites![0];
     const def = activityById(offerte)!;
     const { banc, s } = intermede([heros('A', '5e')], { [REG]: calme(REGIONAUX), [ev('A')]: jetDe(r) }, () => 'oui');
     expect(coutDeLActivite(s(), 'A', def)).toBe(0);

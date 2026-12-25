@@ -22,6 +22,11 @@ function solA() {
   racine.innerHTML = dessinerLeSol(MONDE, MOTIFS);
   return racine;
 }
+/** Le dessin que porte l'image `image` du décor, et la boîte où elle se pose. */
+const imageDuDecor = (image: Element) => ({
+  dessin: new DOMParser().parseFromString(decodeURIComponent(image.getAttribute('href')!.replace('data:image/svg+xml,', '')), 'image/svg+xml').documentElement,
+  boite: nombres(image, ['x', 'y', 'width', 'height']),
+});
 /** Le nœud de la marque du lieu `id`, et celui de son nom. */
 const lieuDe = (racine: Element, id: string) => racine.querySelector<SVGGElement>(`.lieux > .lieu[data-lieu="${id}"]`)!;
 const nomDe = (racine: Element, id: string) => racine.querySelector<SVGGElement>(`.noms > .lieu[data-lieu="${id}"]`)!;
@@ -232,15 +237,32 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
 });
 
 describe('le sol de la carte du monde des pions, le même à tous les niveaux (#5630, #5858)', () => {
-  it('dessine le décor sous les routes : ses fragments tels quels, puis chaque pose à la largeur d’un symbole à son échelle sur la carte, retournée en miroir autour de son axe, son dessin posé une fois', () => {
+  it('dessine le décor sous les routes : ses fragments tels quels, puis en image chaque pose à la largeur d’un symbole à son échelle sur la carte, retournée en miroir autour de son axe, son dessin posé une fois', () => {
     const racine = solA();
     const decor = racine.querySelector('svg.sol-de-la-carte > g.decor')!;
     expect([decor.nextElementSibling?.getAttribute('class'), decor.querySelector('path.fixture-lac')?.getAttribute('d')]).toEqual(['routes', 'M10 10L20 10L15 20Z']);
     const cote = LARGEUR_DU_SYMBOLE * 100;
-    const [une, miroir] = [...decor.querySelectorAll('use')];
-    expect([racine.querySelectorAll('defs > symbol').length, racine.querySelector(une.getAttribute('href')!)!.querySelector('path.dessin-tour'), ...nombres(une, ['x', 'y', 'width', 'height']), une.getAttribute('transform')])
+    const [{ dessin }, ...autres] = [...decor.querySelectorAll('image')].map(imageDuDecor);
+    expect([autres, racine.querySelectorAll('use').length]).toEqual([[], 0]);
+    const [une, miroir] = [...dessin.querySelectorAll('use')];
+    expect([dessin.querySelectorAll('defs > symbol').length, dessin.querySelector(une.getAttribute('href')!)!.querySelector('path.dessin-tour'), ...nombres(une, ['x', 'y', 'width', 'height']), une.getAttribute('transform')])
       .toEqual([1, expect.anything(), ...proches([30 - cote / 2, 25.6 - (cote * 0.8) / 2, cote, cote * 0.8]), null]);
     expect([...nombres(miroir, ['x', 'width']), miroir.getAttribute('transform')]).toEqual([...proches([60 - cote / 4, cote / 2]), 'matrix(-1 0 0 1 120 0)']);
+  });
+
+  it('range les poses d’un semis dans leur ordre en images de 250, chacune à l’emprise de ses poses, les jetons de couleur à leur valeur dans la page', () => {
+    const poses = Array.from({ length: 600 }, (_, n) => ({ x: 0.1 + n / 1000, y: 0.5, symbole: 'fixture/pin/1', echelle: 1, miroir: false }));
+    document.documentElement.style.setProperty('--carte-pin-clair', '#5d7a45');
+    const racine = document.createElement('div');
+    racine.innerHTML = dessinerLeSol({ ...MONDE, decor: { fragments: [], poses } }, { ...MOTIFS, dessins: { 'fixture/pin/1': '<path fill="var(--carte-pin-clair)" d="M0 40L25 0L50 40Z"/>' } });
+    document.documentElement.style.removeProperty('--carte-pin-clair');
+    const images = [...racine.querySelectorAll('.decor > image')].map(imageDuDecor);
+    const cote = LARGEUR_DU_SYMBOLE * 100;
+    expect(images.map((i) => i.dessin.querySelectorAll('use').length)).toEqual([250, 250, 100]);
+    expect(images.map((i) => i.dessin.querySelector('symbol > path')!.getAttribute('fill'))).toEqual(['#5d7a45', '#5d7a45', '#5d7a45']);
+    expect(images.flatMap((i) => [...i.dessin.querySelectorAll('use')].map((u) => nombres(u, ['x'])[0] + cote / 2))).toEqual(proches(poses.map((p) => p.x * 100)));
+    expect(images.map((i) => i.boite)).toEqual([[0, 249], [250, 499], [500, 599]].map(([a, b]) => proches([10 + a / 10 - cote / 2, 32 - cote * 0.4, (b - a) / 10 + cote, cote * 0.8])));
+    expect(images.map((i) => boite(i.dessin.getAttribute('viewBox')!))).toEqual(images.map((i) => i.boite));
   });
 
   it('dessine chaque route en ligne brisée par chaque sommet de son tracé, au repère du cadre (#7300)', () => {
@@ -250,6 +272,12 @@ describe('le sol de la carte du monde des pions, le même à tous les niveaux (#
     const lignes = [...racine.querySelectorAll<SVGPolylineElement>('polyline.route')];
     expect(lignes.map((l) => [l.dataset.route, l.getAttribute('points')!.split(/[ ,]/).map(Number)]))
       .toEqual([['bourg-gue', proches([20, 19.2, 30, 38.4, 50, 32])], ['gue-tour', proches([50, 32, 80, 12.8])]]);
+  });
+
+  it('une route dit la procédure de sa voie, celle qui n’en a pas rien (#7421)', () => {
+    const racine = document.createElement('div');
+    racine.innerHTML = dessinerLeSol({ ...MONDE, routes: MONDE.routes.map((r) => (r.route === 'bourg-gue' ? { ...r, voie: 'air' as const } : r)) }, MOTIFS);
+    expect([...racine.querySelectorAll<SVGPolylineElement>('polyline.route')].map((l) => l.dataset.voie)).toEqual(['air', undefined]);
   });
 });
 

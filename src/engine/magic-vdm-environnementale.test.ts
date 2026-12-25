@@ -14,12 +14,20 @@ import {
   type PhenomenonTest, type PhenomenonTestMod, type SaturationLevel,
 } from '../data/schemas/catalogue/arcanePhenomena';
 import {
-  resolveCasting, resolveFocus, castLandProbability, castTestDRModsInconditionnels, castTestDRModsSurReussite, castingNumberOf,
-  focalisationAboutie, niSansFocalisation, reserveDeFocalisation, rederiveCastSL,
+  castTestDRModsInconditionnels,
+  resolveCasting,
+  castLandProbability,
+  castTestDRModsSurReussite,
+  castingNumberOf,
+  focalisationAboutie,
+  niSansFocalisation,
+  reserveDeFocalisation,
+  rederiveCastSL,
 } from './magic';
+import { resolveFocus } from './focalisation.testkit';
 import { sommeDesModificateursDR, type Combatant } from './types';
 import { makeRNG, type RNG } from './dice';
-import { GRIMOIRE_NI_MODS } from './grimoire';
+import { politiqueDIncantation } from './politiqueDIncantation';
 import { effectiveCastingNumber } from './castingNumber';
 import { CAT_DE_SORTS, sortDeTest } from './grimoireCatalogue.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -34,7 +42,7 @@ const focalisation = ['focalisation'] as const;
 const lesDeux = ['incantation', 'focalisation'] as const;
 
 const mod = (tests: readonly PhenomenonTest[], dr: number, extra: Partial<PhenomenonTestMod> = {}): PhenomenonTestMod =>
-  ({ tests: [...tests], dr, source, desc: '', ...extra });
+  ({ tests: [...tests], dr, source, ...extra });
 
 const niveau = (id: string, order: number, testMods: PhenomenonTestMod[], details: Partial<SaturationLevel> = {}): SaturationLevel =>
   ({ id, label: id, order, gatedByRule, effectsMin: 0, effectsMax: 0, testMods, source, desc: '', ...details });
@@ -78,7 +86,7 @@ const TEMOIN: ArcaneData = {
     ], { critOnTens: true }),
     phenomene('faille-du-warp', 'appui-arcanique', [mod(incantation, 1, { drMax: 5, drDie })]),
     phenomene('portail-magique', 'appui-arcanique', [mod(incantation, 1, { drMax: 5, drDie })]),
-    phenomene('grand-vortex', 'vortex', [], { saturation: { levelsPerYear: -1, source, desc: '' } }),
+    phenomene('grand-vortex', 'vortex', [], { saturation: { levelsPerYear: -1, source } }),
     phenomene('forge-d-henoth', 'site', [
       mod(incantation, 2, { scope: { domains: ['metal'] } }),
       mod(focalisation, -2, { scope: { domains: ['metal'] } }),
@@ -89,15 +97,15 @@ const TEMOIN: ArcaneData = {
       mod(incantation, 1, { surReussite: true, scope: { chaosMagic: true } }),
       mod(['incantation', 'dissipation'], -3),
       mod(incantation, -3, { scope: { domains: ['necromancie'] } }),
-    ], { gatedByRule: undefined, critOnTens: true, niMods: [{ delta: 1, source, desc: '' }] }),
-    phenomene('site-gate', 'site', [mod(incantation, 5)], { critOnTens: true, niMods: [{ delta: 2, source, desc: '' }] }),
+    ], { gatedByRule: undefined, critOnTens: true, niMods: [{ delta: 1, source }] }),
+    phenomene('site-gate', 'site', [mod(incantation, 5)], { critOnTens: true, niMods: [{ delta: 2, source }] }),
     phenomene('vent-empreint', 'site', [mod(incantation, 1, { surReussite: true, scope: { domains: ['bete'] } })], { gatedByRule: undefined }),
     phenomene('chateau', 'site', [
       mod(['incantation', 'focalisation', 'dissipation'], -3),
       mod(lesDeux, -3, { scope: { domains: ['necromancie'], chaosMagic: true } }),
     ], { gatedByRule: undefined }),
-    phenomene('ni-allege', 'site', [], { gatedByRule: undefined, niMods: [{ delta: -2, source, desc: '' }] }),
-    phenomene('ni-du-chaos', 'site', [], { gatedByRule: undefined, niMods: [{ delta: -2, scope: { chaosMagic: true }, source, desc: '' }] }),
+    phenomene('ni-allege', 'site', [], { gatedByRule: undefined, niMods: [{ delta: -2, source }] }),
+    phenomene('ni-du-chaos', 'site', [], { gatedByRule: undefined, niMods: [{ delta: -2, scope: { chaosMagic: true }, source }] }),
     phenomene('critique-sur-dix', 'site', [], { gatedByRule: undefined, critOnTens: true }),
     phenomene('pierres-de-barbaneagra', 'site', [mod(lesDeux, 2, { scope: { domains: ['ombres'] } })]),
   ],
@@ -349,10 +357,10 @@ describe('sites arcaniques nommés (folios 200-204)', () => {
 });
 
 /**
- * CÂBLAGE réel : le delta ne vaut que s'il atteint `resolveCasting` / `resolveFocus`. Le jet est
+ * CÂBLAGE réel : le delta ne vaut que s'il atteint les Tests. Le jet est
  * figé (RNG déterministe), seul le contexte de lieu change — la preuve est le DELTA de DR.
  */
-describe('câblage — resolveCasting / castLandProbability / resolveFocus lisent le lieu', () => {
+describe('câblage — l’Incantation, son estimation et la Focalisation lisent le lieu', () => {
 
   const mk = (p: Partial<Combatant> = {}): Combatant =>
     (blessuresSurLeProfil({
@@ -384,6 +392,11 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
   it('castLandProbability reste le MIROIR de resolveCasting : elle lit le même lieu', () => {
     const spellNI = { ...feu, cn: 2 };
     expect(castLandProbability(mk(), spellNI, { env: lieu }, ON)).toBeGreaterThan(castLandProbability(mk(), spellNI, { env: {} }, ON));
+  });
+
+  it('le lieu entre dans le DR du Test de Focalisation', () => {
+    const dr = (env = {}, cat = ON) => castTestDRModsInconditionnels(mk(), 'focalisation', { spell: feu, env }, cat);
+    expect([dr(), dr(lieu), dr(lieu, OFF)]).toEqual([0, 1, 0]);
   });
 
   it('resolveFocus : le lieu entre dans le DR de Focalisation', () => {
@@ -461,9 +474,9 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
     const cat = catDeSorts();
     const lecteur = mk({
       talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] as never,
-      items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false }] as never,
+      items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: [sortAuNi4.id], qualities: [], enc: 0, equipped: false }] as never,
     });
-    const double = { ...sortAuNi4, cn: effectiveCastingNumber(sortAuNi4.cn, { id: sortAuNi4.id, kind: 'sort' }, GRIMOIRE_NI_MODS) };
+    const double = { ...sortAuNi4, cn: effectiveCastingNumber(sortAuNi4.cn, { id: sortAuNi4.id, kind: 'sort' }, politiqueDIncantation('niDuGrimoire', cat)) };
     expect([niSansFocalisation(sortAuNi4, lecteur, au('ni-allege'), cat), castingNumberOf(double, au('ni-allege'), [], lecteur, cat)]).toEqual([6, 6]);
   });
 
@@ -477,14 +490,14 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
     const s = duDomaine('bete', 6);
     const jet = lance(s, 23, env);
     expect([jet.sl, jet.niRequired, jet.cast]).toEqual([3, 4, false]);
-    expect(rederiveCastSL(mk(), mk(), s, jet, false, 1, env, OFF)).toMatchObject({ sl: 4, niRequired: 4, cast: true });
+    expect(rederiveCastSL(mk(), mk(), s, jet, false, 1, {}, env, OFF)).toMatchObject({ sl: 4, niRequired: 4, cast: true });
   });
 
   it('re-dérivation au cœur 5e : le Test devenu échec perd la ligne, le Test devenu réussite la gagne (CRB 024 l.58-63)', () => {
     const cat = catalogueDeTest({ ...livreDe(OFF), coeur: '5e' });
     const env = au('vent-empreint');
     const s = duDomaine('bete');
-    const rederive = (r: number, bonus: number, e: object) => rederiveCastSL(mk(), mk(), s, lance(s, r, e, mk(), cat), false, bonus, e, cat);
+    const rederive = (r: number, bonus: number, e: object) => rederiveCastSL(mk(), mk(), s, lance(s, r, e, mk(), cat), false, bonus, {}, e, cat);
     expect([lance(s, 23, env, mk(), cat).sl, lance(s, 53, env, mk(), cat).sl]).toEqual([3, -1]);
     expect(rederive(23, 1, env)).toMatchObject({ sl: 4, cast: true });
     expect(rederive(23, -4, env)).toMatchObject({ sl: -2, cast: false });

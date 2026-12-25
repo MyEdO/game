@@ -3,7 +3,16 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
-import { champDuClic, clicDuCombattant, occupantsEnVue, projeter, PROJECTION_SANS_BORNE, terrainEnVue, type EtatPourLaProjection } from './projection';
+import {
+  champDuClic,
+  clicDuCombattant,
+  entitesConnues,
+  occupantsEnVue,
+  projeter,
+  PROJECTION_SANS_BORNE,
+  terrainEnVue,
+  type EtatPourLaProjection,
+} from './projection';
 import { emptyScene, type Scene } from '../noyau/monde/scene';
 import { placeCombatant } from '../noyau/monde/spawn';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
@@ -241,29 +250,28 @@ describe('projection du verdict propre et de l’opposition', () => {
     h.skills.push({ id: 'pari', characteristic: 'intelligence', advances: 70 - testValue(h, { skill: { id: 'pari' } }) });
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'jeux-de-taverne': true }), desFixes: true, etat: { party: [h] } });
     const get = banc.getState;
-    const jet = () => projeter(get(), 0, 0, bornes).jets.find((j) => j.flux === 'cascade');
+    const jet = () => projeter(get(), 0, 0, bornes).jets.find((j) => j.flux === 'cascadeEnBande');
     imposerLesD100(99);
     get().jouerALaTaverne(h.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
-    const etape = get().pendingCascade!.participants[0];
-    expect(etape.meta?.opposed?.aT.roll).toBe(99);
+    const mienne = () => get().pendingCascade!.participants[0].participants!.find((r) => r.id === h.id)!;
+    expect(get().pendingCascade!.participants[0].participants!.map((r) => r.result?.roll)).toEqual([undefined, 99]);
     const avant = jet()!;
     expect(avant).toMatchObject({ sorte: 'oppose', oppose: null });
     expect(avant.lignes).toMatchObject([
-      { etat: 'masque', cible: null, jet: null },
       { etat: 'aJouer', qui: h.id, jet: null },
+      { etat: 'revele', jet: { d100: 99, verdict: 'echec' } },
     ]);
 
-    get().jetLancer('cascade', etape.id);
-    expect(etape.target).toBeLessThan(95);
-    get().jetImposerLeResultat('cascade', 95, etape.id);
+    get().jetLancer('cascadeEnBande', h.id);
+    expect(mienne().target).toBeLessThan(95);
+    get().jetImposerLeResultat('cascadeEnBande', 95, h.id);
     const joue = jet()!;
     expect(joue.lignes.map((l) => l.id)).toEqual(avant.lignes.map((l) => l.id));
     expect(joue.lignes).toMatchObject([
-      { etat: 'revele', jet: { d100: 99, verdict: 'echec' } },
       { etat: 'revele', qui: h.id, jet: { d100: 95, verdict: 'echec' } },
+      { etat: 'revele', jet: { d100: 99, verdict: 'echec' } },
     ]);
-    expect(joue.oppose).toMatchObject({ gagnante: 1, drNet: expect.any(Number) });
-    expect(get().pendingCascade!.participants[0].result?.success).toBe(true);
+    expect(joue.oppose).toMatchObject({ gagnante: 0, drNet: expect.any(Number) });
     get().jetValider('cascade');
     expect(jet()).toBeUndefined();
   });
@@ -384,16 +392,14 @@ describe('projection de l’interlude', () => {
 });
 
 describe('le terrain en vue (`terrainEnVue`)', () => {
-  it('ne montre que les décors de la couche du groupe, sur une scène à étages', () => {
+  it('ne montre des décors connus que ceux de la couche montrée de leur case, sur une scène à étages', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'fenetre-ecuries', { graine: 1 }), () => {});
     try {
-      const etat = partie.etat();
-      const z = etat.partyPos.z ?? 0;
-      const ailleurs = etat.scene!.entities.filter((e) => e.kind === 'prop' && (e.z ?? 0) !== z);
-      expect(ailleurs.length).toBeGreaterThan(0);
-      const { decors } = terrainEnVue(etat);
-      expect(decors.length).toBeGreaterThan(0);
-      expect(decors.filter((d) => d.pos[2] !== z)).toEqual([]);
+      const depart = partie.etat(), { id, layers, dimensions: { w, h } } = depart.scene!;
+      const toutes = layers.flatMap(({ z }) => Array.from({ length: w * h }, (_, i) => `${i % w},${Math.floor(i / w)},${z}`));
+      const etat = { ...depart, partyPos: { x: 2, y: 3, z: 0 }, explored: { ...depart.explored, [id]: toutes } };
+      expect(entitesConnues(etat).filter((e) => e.genre === 'prop')).toHaveLength(6);
+      expect(terrainEnVue(etat).decors.map((d) => d.pos)).toEqual([[10, 1, 0], [10, 4, 0], [9, 6, 0]]);
     } finally {
       partie.fermer();
     }

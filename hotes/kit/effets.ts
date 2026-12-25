@@ -517,7 +517,7 @@ export const VISUELS = {
       },
     };
   },
-  /** La foudre qui tombe du ciel sur la cible : deux frappes, l'éclair blanc du contact, ses crépitements. LDB 48 l.104 */
+  /** La foudre qui tombe du ciel sur la cible : deux frappes, l'éclair blanc du contact, ses crépitements. LDB 48 l.106 */
   foudre: (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const bas: Point = [x, pied - CORPS * k * 0.45];
@@ -550,7 +550,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Une lumière blanche aveuglante : ses rais, son cœur éclatant et un anneau qui chatoie. LDB 48 l.300 */
+  /** Une lumière blanche aveuglante : ses rais, son cœur éclatant et un anneau qui chatoie. LDB 48 l.302 */
   eblouissement: (x, pied, { couleur, echelle: k, graine }) => {
     const y = pied - CORPS * k;
     const r = hasard(graine);
@@ -742,7 +742,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Des lambeaux de suaire violets qui dérivent lentement, et le sable fin qui s'écoule. VDM 09 l.130, LDB 48 l.499 */
+  /** Des lambeaux de suaire violets qui dérivent lentement, et le sable fin qui s'écoule. VDM 09 l.130, LDB 48 l.501 */
   suaires: (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const lambeaux = Array.from({ length: 4 }, (_, i) => ({ x0: (i - 1.5) * 26 + (r() - 0.5) * 12, y0: 24 + r() * 56, l: 34 + r() * 18, w: 9 + r() * 4, d: i * 90 + r() * 120, ph: r() * 6, dx: (r() - 0.5) * 30, penche: (r() - 0.5) * 0.6, bord: bosses(r, 8, 0.8) }));
@@ -1863,8 +1863,6 @@ export const densiteDeLEcran = (densite: number, aire = 0): number =>
 export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boite, finesse: number): CalqueDEffets {
   const toile = document.createElement('canvas');
   toile.className = 'calque-d-effets';
-  toile.width = Math.ceil(largeur * finesse);
-  toile.height = Math.ceil(hauteur * finesse);
   toile.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${largeur}px;height:${hauteur}px;pointer-events:none;z-index:3000`;
   hote.append(toile);
   const ctx = toile.getContext('2d')!;
@@ -1875,6 +1873,14 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
   let avant = 0;
   let boucle = 0;
 
+  /** La toile à la finesse du calque ; sans effet, à zéro pixel : vide, elle coûterait encore sa mémoire et sa part de
+   *  chaque image. */
+  const tailler = () => {
+    toile.width = actifs.length ? Math.ceil(largeur * finesse) : 0;
+    toile.height = actifs.length ? Math.ceil(hauteur * finesse) : 0;
+  };
+  tailler();
+
   /** Peint chaque effet actif à son âge, après avoir retiré ceux qui ont fini. */
   const image = () => {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1884,6 +1890,7 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
       const { dessin, debut, enBoucle } = actifs[i];
       if (!enBoucle && horloge - debut > dessin.dureeMs) actifs.splice(i, 1);
     }
+    if (!actifs.length) tailler();
     for (const { dessin, debut, enBoucle } of actifs) {
       const age = horloge - debut;
       ctx.save();
@@ -1923,8 +1930,7 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
     },
     set finesse(f) {
       finesse = f;
-      toile.width = Math.ceil(largeur * f);
-      toile.height = Math.ceil(hauteur * f);
+      tailler();
       if (!boucle && actifs.length) image();
     },
     poser(dessin, enBoucle = false) {
@@ -1933,6 +1939,7 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
       if (boucle) avancer();
       const actif = { dessin, debut: horloge, enBoucle };
       actifs.push(actif);
+      if (actifs.length === 1) tailler();
       if (reduit) image();
       else if (!boucle) {
         avant = performance.now();

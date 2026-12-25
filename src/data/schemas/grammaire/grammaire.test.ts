@@ -730,7 +730,11 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'characteristics.json · source',
     'factions.json · source',
     'milieux.json · source',
+    'terrains-d-election.json · source',
+    'miscast.json · source',
     'profils-de-voyage.json · source',
+    'propulsions.json · source',
+    'voies-de-deplacement.json · source',
     'croissances.json · source',
     'artefacts.json · source',
     'astres.json · source',
@@ -782,7 +786,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'tavernGames.json · source',
     'trappings.json · accord',
     'trappings.json · source',
-    // #677 — `reseau-routier` naît adopté : ses 15 entrées portent toutes leur folio EDOC, `source`
+    // #677 — `reseau-routier` naît adopté : ses 17 entrées portent toutes leur folio, `source`
     // est donc exigible dès la création. `desc` ne l'est pas (les 6 compagnies de la liste l.27-34
     // n'ont que leur nom au Source — aucune prose à recopier, aucune à inventer).
     'reseau-routier.json · source',
@@ -790,18 +794,14 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     // (« Apparence et personnalité », « Historique »).
     'pregens.json · desc',
     'pregens.json · source',
+    'options-de-creation.json · source',
     // #4898 — `especesCrb` naît adopté : chacune des espèces adresse son folio du CRB.
     'especesCrb.json · source',
-    // #1657 — `ship-stations` naît adopté : chacune des 5 présences porte le VERBATIM de la
+    // #1657 — `stations` naît adopté : chacune des 5 présences porte le VERBATIM de la
     // clause qui la nomme (MDG 13 l.714/730/751, MDG 12 l.303, MSRC 07 l.94), `desc` est donc exigible
     // dès la création. `source` ne l'est pas au def : c'est déjà l'enveloppe qui refuse une entrée sans
     // `source` NI `maison`.
-    'ship-stations.json · desc',
-    // #1690 — `terrains` naît adopté : le document est SANS LIVRE (aucun folio n'imprime de catalogue
-    // de sols), mais chacune de ses entrées porte quatre champs de RÈGLE (`walkable`, `priority`,
-    // `opaque`, `built`) que l'exemption de document ne couvre pas — `maison` est donc exigée à
-    // l'entrée, même patron que les 41 règles de `props.json` (#1680).
-    'terrains.json · maison',
+    'stations.json · desc',
     // #1715 — les 7 types de bâtiment naissent en donnée : aucun folio n'imprime de catalogue de
     // bâtiments, chaque entrée dit ce qu'elle arbitre (empreinte, couverture, ornement).
     'buildings.json · maison',
@@ -815,8 +815,14 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'sortesDAmbition.json · source',
     // `modeles-de-batiment` : chaque modèle cite sa source.
     'modeles-de-batiment.json · source',
+    // coques (#7491)
+    'critiques-de-coque.json · source',
+    'localisations-de-coque.json · source',
+    'tables-de-coque.json · source',
     // Chaque table d'Imparfaites cite son tableau (LDB 46 ; VDM 02 ; CRB 070).
     'miscast.json · source',
+    // accords entre factions, MyEdO/game#7712
+    'accords.json · source',
   ];
 
   it('la 1ʳᵉ entrée réelle de chaque def adopté est ACCEPTÉE — témoin positif de chaque paire', () => {

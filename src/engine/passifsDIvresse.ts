@@ -19,18 +19,18 @@ export function alcoholFailures(c: Combatant): number {
 }
 
 /** LDB 09 l.475 */
-export const penaliteDIvresse = (echecs: number): number => (echecs > 0 ? -10 * Math.min(3, echecs) : 0);
+const penaliteDIvresse = (echecs: number): number => (echecs > 0 ? -10 * Math.min(3, echecs) : 0);
 
-/** LDB 09 l.475 */
-export function drunkPenalty(c: Combatant): number {
-  return penaliteDIvresse(alcoholFailures(c));
+/** LDB 09 l.475 ; LSS 42 l.67-71 */
+export function drunkCharPenalties(c: Combatant, key: CharKey): number[] {
+  if (!DRUNK_CARACS.includes(key)) return [];
+  const p = penaliteDIvresse(alcoholFailures(c) + (porteurDIvresse(c)?.ivre?.ecarts?.[key] ?? 0));
+  return p < 0 ? [p] : [];
 }
+
+/** Le malus d'ivresse de chaque Caractéristique de `c` qui en subit un. LDB 09 l.475 ; LSS 42 l.67-71 */
+export const malusDIvresse = (c: Combatant): Partial<Record<CharKey, number>> =>
+  Object.fromEntries(DRUNK_CARACS.flatMap((key) => drunkCharPenalties(c, key).map((p) => [key, p])));
 
 /** `c` subit-il un malus d'ivresse que la Détermination peut suspendre ? LDB 09 l.475, l.487 */
-export const subitLIvresse = (c: Combatant): boolean => drunkPenalty(c) < 0 && !sourceSuspended(c, SOURCE_DE_L_IVRESSE);
-
-/** LDB 09 l.475 */
-export function drunkCharPenalties(c: Combatant, key: CharKey): number[] {
-  const p = drunkPenalty(c);
-  return p < 0 && DRUNK_CARACS.includes(key) ? [p] : [];
-}
+export const subitLIvresse = (c: Combatant): boolean => DRUNK_CARACS.some((key) => drunkCharPenalties(c, key).length > 0) && !sourceSuspended(c, SOURCE_DE_L_IVRESSE);

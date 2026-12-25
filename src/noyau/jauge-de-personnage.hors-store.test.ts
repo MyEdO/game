@@ -11,13 +11,12 @@ import { conditionSchema, mecaniqueDe, OP_DEFS, REGIMES_DE_SCENE } from '../data
 import { conditionLockCtx } from '../engine/actorView';
 import { createHero } from '../engine/character';
 import { dayIndex, fromDate, MINUTES_PER_DAY } from '../engine/clock';
-import { desDuTest } from '../engine/dice.testkit';
 import { faitsDe } from '../engine/faits';
 import { evalCondition } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyOps, charDRBonusOf, skillDRBonus } from '../engine/ops';
+import { applyOps, charDRBonusOf } from '../engine/ops';
 import { testValue } from '../engine/skills';
-import type { Combatant } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { zonesDeLEcran } from '../hote/ecran';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
@@ -26,6 +25,7 @@ import { applyEffects } from './combatEffects';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { runDailyUpkeep } from './upkeep';
+import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 
 const source = { book: 'mer-des-griffes', page: 130 };
 const [HUMEUR, LUNE] = [idDeFixture('jauge', 'humeur-du-banc'), idDeFixture('jauge', 'lune-du-banc')];
@@ -69,7 +69,7 @@ const aLaDate = (day: number): number => {
 const minuitApres = (a: number): number => (dayIndex(a) + 1) * MINUTES_PER_DAY;
 const passer = (jours: number): void => {
   banc.setState({ gameTime: banc.getState().gameTime + jours * MINUTES_PER_DAY });
-  runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {} });
+  runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
 };
 beforeEach(() => {
   banc = ouvrirLeBanc();
@@ -78,7 +78,7 @@ beforeEach(() => {
 
 it('un palier franchi pèse sur les Tests du héros visé, au nom du palier ; quitté, il ne pèse plus', () => {
   const charme = { skill: { id: 'charme' } };
-  const lire = () => [testValue(heros(), charme), testValue(heros(), { skill: { id: 'athletisme' } }), skillDRBonus(heros(), { id: 'charme' }), charDRBonusOf(heros(), 'force')];
+  const lire = () => [testValue(heros(), charme), testValue(heros(), { skill: { id: 'athletisme' } }), skillDRBonus(heros(), { id: 'charme' }), sommeDesModificateursDR(charDRBonusOf(heros(), 'force', catalogueDuProcessus()))];
   const avant = lire();
   jouer(glisser(HUMEUR, 'ombre'));
   expect(heros().jauges).toEqual({ [HUMEUR]: { score: -1 } });
@@ -114,7 +114,7 @@ it('à cadence, un facteur se note et se tire à l’échéance du mois', () => 
 
 it('à cadence, une op jouée sans horloge laisse la période s’ouvrir au premier entretien', () => {
   const debut = aLaDate(10);
-  applyOps(heros(), [glisser(LUNE, 'ombre') as never], { idNeuf: idsDeTest, rng: desDuTest, auteurId: null });
+  applyOps(heros(), [glisser(LUNE, 'ombre') as never], { idNeuf: idsDeTest, auteurId: null });
   expect(heros().jauges![LUNE]).toEqual({ score: 0, notes: ['ombre'] });
   passer(1);
   expect(heros().jauges![LUNE]).toEqual({ score: 0, depuis: minuitApres(debut), notes: ['ombre'] });

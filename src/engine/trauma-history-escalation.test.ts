@@ -9,7 +9,7 @@ import type { Combatant, Trauma } from './types';
 import { critiqueDoc, type CritDoc, type CritEntry, type CritEscalation } from '../data/schemas/catalogue/criticals';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
-import { deFixe, desDuTest } from './dice.testkit';
+import { deFixe } from './dice.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import * as politique from './policy';
 
@@ -92,7 +92,7 @@ describe('occurrence d’une rangée de Critique', () => {
     try {
       const cas = essais.map(({ catalogue, porteur }) => {
         const critique = resolveCritique('ldb', porteur, 'tete', deFixe(4), undefined, catalogue);
-        applyOps(porteur, critique.ops, { catalogue, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+        applyOps(porteur, critique.ops, { catalogue, auteurId: null, idNeuf: idsDeTest });
         const faits = faitsDe(poserLesSequelles(porteur, critique.traumas));
         return { rangee: critique.critique.rangee.id, pb: porteur.wounds.current,
           sequelles: porteur.traumas?.map((t) => t.traumaId), faits };
@@ -166,12 +166,12 @@ describe('Test différé armé par une rangée de Critique', () => {
     const esc = critiqueDoc('ldb', 'tete', cat).entries.find((e) => e.id === declencheur)?.escalation;
     it('un déclencheur équivalent empêche le nouvel armement', () => {
       const traumas: Trauma[] = [];
-      stampCriticalEscalation(traumas, esc, 'tete', C(), deFixe(1), [armed()], undefined, cat);
+      stampCriticalEscalation(traumas, esc, 'tete', C(), [armed()], undefined, cat);
       expect(traumas.some((t) => t.critTrigger)).toBe(false);
     });
     it('sans déclencheur équivalent, le Test est armé', () => {
       const traumas: Trauma[] = [];
-      stampCriticalEscalation(traumas, esc, 'tete', C(), deFixe(1), [], undefined, cat);
+      stampCriticalEscalation(traumas, esc, 'tete', C(), [], undefined, cat);
       expect(traumas.some((t) => t.critTrigger?.whileCondition === 'extenue')).toBe(true);
     });
   });

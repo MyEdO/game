@@ -1,20 +1,32 @@
 /** La boucle d'une compagnie locale. Le projet fournit ses gestes, le recrutement et le solde de ses rencontres.
  *  L'hôte tient la partie, le journal, les panneaux, les sauvegardes et le passage au combat. MyEdO/game#5236, #5742 */
 import { zonesDeLArrivee } from '../../src/hote/arrivee';
+import { recitDeLaFenetre } from '../../src/hote/recit';
 import { zonesDuCommerce, type TenueAuCommerce } from '../../src/hote/commerce';
+import { zonesDuLieuTenu } from '../../src/hote/lieuTenu';
+import { zonesDesPrisonniers } from '../../src/hote/prisonniers';
+import { zonesDeLaVille } from '../../src/hote/villeGouvernee';
 import { refaireLesZones, zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
 import { bouton, choix, type Element, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
-import { jouerLeJeu, jouerLeResultat, lignesSuivantes, refusDesResultats, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import {
+  jouerLeJeu,
+  jouerLeReglage,
+  jouerLeResultat,
+  journalRelu,
+  lignesSuivantes,
+  refusDesResultats,
+  type CoupJoue,
+  type PartieDeLHote,
+} from '../../src/hote/jouerLeJeu';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { fenetreADessiner } from '../../src/hote/gestes';
-import { coeurARouvrir } from '../../src/hote/groupe';
+import { fenetreDuCombat } from '../../src/hote/fenetreDeCombat';
+import { coeurARouvrir, idDuMeneur } from '../../src/hote/groupe';
 import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
-import { jouerUnReglage } from '../../src/hote/reglages';
-import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { chargerLesPreferences } from '../../src/hote/preferences';
 import type { TitreDuJeu } from '../../src/hote/accueil';
-import { avisDeRemplacement, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
+import { avisDeRemplacement, sauvegardable, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import { t, type MsgKey } from '../../src/i18n';
 import { dansLaCarte } from '../kit/elements';
@@ -32,7 +44,6 @@ type Partie = PartieDeLHote;
 type Etat = ReturnType<Partie['partie']['etat']>;
 type Action = { id: string; titre: MsgKey; refus: (etat: Etat) => string | null };
 interface Rencontre {
-  journal: Ligne[];
   entree: Resultat;
   terminer: (resoudre: (r: Resultat) => void) => void;
 }
@@ -46,23 +57,26 @@ export interface GestionDeCompagnie {
   accueil: TitreDuJeu;
   candidats: (o: Partie) => Ligne[];
   fondation: (etat: Etat) => boolean;
-  titre: () => { nom: string; aide: string };
-  composer: { id: string; titre: MsgKey; jouer: (o: Partie) => Ligne[] };
+  composer: { id: string; titre: MsgKey; desc: () => string; jouer: (o: Partie) => Ligne[] };
   bataille: Action & { ouvrir: (o: Partie) => Rencontre };
   gestes: (Action & { jouer: (o: Partie) => Jeu | Resultat })[];
   onglets: { partie: MsgKey; bande: MsgKey };
   bande: (etat: Etat) => Entite[];
   refusDuJeu: (etat: Etat, jeu: Jeu) => string | null;
   avantCreation: (o: Partie) => Jeu | null;
-  apres: (o: Partie, jeu: Jeu) => { journal: Ligne[]; refus?: string };
+  apres: (o: Partie) => { journal: Ligne[]; refus?: string };
 }
 
+/** Le dessin du rond qui ouvre chaque page de la compagnie. */
+const DESSINS_DES_PAGES = { partie: 'repos/campement', bande: 'nautique/equipage' } as const;
 /** Les deux réponses à l'avis d'une partie gardée (`avisDeRemplacement`), sous l'id de leur bouton : `accepte`, la partie
  *  neuve s'ouvre ; sinon l'écran titre revient. */
 const REPONSES_A_L_AVIS = [{ id: 'remplacer', accepte: true }, { id: 'annuler', accepte: false }] as const;
 
 /** L'interlude garde seulement les liens vers les fiches. Ses panneaux, dont l'échoppe, couvrent le lieu. `commerce` : les
- *  zones de la halle, du port et du jet qui s'y joue, sur ce que la page en tient ; `null` ailleurs. */
+ *  zones de la halle, du port et du jet qui s'y joue, sur ce que la page en tient ; `null` ailleurs. `duJet` : la fenêtre
+ *  d'un jet, aux places du kit (`fenetreDuCombat`) ; `null` sans dé. `tenir` : les zones du lieu dont le groupe voit les hommes, sur ce
+ *  que la page en tient ; `null` où il n'en compte pas. */
 export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: GestionDeCompagnie['refusDuJeu'], montrerGroupe = false) {
   const etat = o.partie.etat();
   const fenetre = etat.interlude && panneau ? null : fenetreADessiner(etat);
@@ -79,10 +93,25 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
   }
   const fermer = <Z extends Partial<ZonesDeLEcran>>(z: Z) => refaireLesZones(z as Z & { [K in keyof Z]: Element[] }, (e) => (e.type === 'bouton' ? { ...e, refus: refusDuJeu(etat, e.jeu) ?? e.refus } : e));
   return {
+    duJet: fenetre && zones['fenetre.corps'].some((e) => e.type === 'jet') ? fermer(fenetreDuCombat(etat, projection, fenetre, zones)) : null,
     lieu, disposition, monde: projection.monde, zones: fermer({ ...zones, ...(panneau ? null : zonesDeLArrivee(etat, projection)) }),
     commerce: (tenue: TenueAuCommerce) => {
       const duCommerce = panneau ? null : zonesDuCommerce(etat, projection, fenetre, zones, tenue);
       return duCommerce && fermer(duCommerce);
+    },
+    pagesDuLieu: {
+      tenir: (tenue: TenueAuCommerce) => {
+        const tenu = panneau ? null : zonesDuLieuTenu(etat, tenue);
+        return tenu && fermer(tenu);
+      },
+      gouverner: (tenue: TenueAuCommerce) => {
+        const ville = panneau ? null : zonesDeLaVille(etat, tenue);
+        return ville && fermer(ville);
+      },
+      garder: (tenue: TenueAuCommerce) => {
+        const captifs = panneau ? null : zonesDesPrisonniers(etat, tenue);
+        return captifs && fermer(captifs);
+      },
     },
   };
 }
@@ -115,26 +144,25 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     const etat = o.partie.etat();
     if (sauvegardes) return afficher({ ...vueDesSauvegardes(stockage, config.jeu, accueil ? null : etat), confirmation, refus });
     if (accueil) return afficher({ ...vueDeLAccueil(stockage, config.jeu, config.accueil), refus });
+    const recit = recitDeLaFenetre(etat);
+    if (recit) return afficher({ type: 'recit', refus, zones: recit });
     const menu = menuDeLaPage(stockage, config.jeu, etat, (jeu) => 'sauvegardes' in jeu || 'quitter' in jeu);
     const vue = () => {
-      const { lieu, zones, disposition, monde, commerce } = vueDeGestion(o, panneau, config.refusDuJeu);
-      return { disposition, monde, commerce, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
+      const { lieu, zones, disposition, monde, commerce, pagesDuLieu, duJet } = vueDeGestion(o, panneau, config.refusDuJeu);
+      return { disposition, monde, commerce, pagesDuLieu, duJet, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
     };
-    if (etat.interlude || (fonder && panneau)) return afficher({ ...vue(), menu, refus });
+    if (etat.interlude || (fonder && (panneau || etat.pendingCascade))) return afficher({ ...vue(), menu, refus });
     const bande = config.bande(etat);
     const geste = ({ id, titre, refus: raison }: Action) => ({ id, libelle: t(titre), refus: raison(etat) });
     if (fonder) {
       const { zones: z } = vue();
-      const { nom, aide } = config.titre();
-      const titres = z['groupe.titre'].map((e) => ({
-        ...e, nom, elements: e.elements.map((x) => x.type === 'ligne' ? { ...x, texte: aide } : x),
-      }));
       const avis = engagee || accepte ? null : avisDeRemplacement(stockage, config.jeu);
       return afficher({
-        type: 'gestion', refus, avis: avis?.texte, menu, geste: geste(config.bataille), titre: t(config.onglets.bande),
-        raccourcis: avis ? [{ id: 'remplacer', libelle: avis.remplacer, refus: null }, { id: 'annuler', libelle: t('verbe.annuler'), refus: null }]
-          : bande.length || etat.creation ? [] : [{ id: config.composer.id, libelle: t(config.composer.titre), refus: null }],
-        zones: { ...z, 'groupe.titre': titres, ...(avis ? { 'groupe.gestes': [] } : {}) },
+        type: 'gestion', refus, menu, zones: { ...z, 'groupe.titre': z['groupe.titre'].map((e) => ({ ...e, nom: t(config.onglets.bande) })) },
+        depart: avis ? { nom: config.accueil.nom, desc: avis.texte, attend: true, gestes: [{ id: 'remplacer', libelle: avis.remplacer, refus: null }, { id: 'annuler', libelle: t('verbe.annuler'), refus: null, icone: 'interface/revenir' }] } : {
+          nom: config.accueil.nom, desc: config.composer.desc(),
+          gestes: [geste(config.bataille), ...(bande.length || etat.creation ? [] : [{ id: config.composer.id, libelle: t(config.composer.titre), refus: null, icone: DESSINS_DES_PAGES.bande }])],
+        },
       });
     }
     const courante = vue();
@@ -151,18 +179,20 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
         { type: NOM_DE_VERBE.affecterAuRang, args: [heros.id, rang] }, rang === (heros.rangDeCombat ?? 'devant')));
       return [{ nom: h.nom, rang: choix(`rang/${heros.id}`, t('formation.rang'), rangs) }];
     });
+    const aLaTete = etat.creation ? undefined : idDuMeneur(etat);
     zones['groupe.heros'] = zones['groupe.heros'].map((h) => {
-      const mener = exploration.find((b) => h.id === 'heros/' + meneur(b));
-      return mener ? { ...h, elements: [...h.elements, { ...mener, libelle: 'Mener', detail: mener.libelle }] } : h;
+      const mener = exploration.find((b) => h.id === 'heros/' + meneur(b))
+        ?? (aLaTete && h.id === 'heros/' + aLaTete ? bouton('meneur', '', { type: NOM_DE_VERBE.designerLeMeneur, args: [aLaTete] }, true) : undefined);
+      return mener ? { ...h, elements: [...h.elements, { ...mener, libelle: t(mener.presse ? 'exploration.mene' : 'exploration.mener'), detail: t('exploration.mener.detail') }] } : h;
     });
     zones['exploration.gestes'] = exploration.filter((b) => !meneur(b));
     afficher({
       type: 'onglets', refus, menu, ...(onglet === 'bande' ? { bande } : { zones }),
       campement: {
-        onglet, formation, bataille: geste(config.bataille), gestes: config.gestes.map(geste),
+        formation, bataille: geste(config.bataille), gestes: config.gestes.map(geste),
         ouvrir: bouton('recruter', t('ecran.groupe.recruter'), { creation: { geste: 'ouvrir', args: [] } }),
-        onglets: Object.entries(config.onglets).map(([id, titre]) => [id, t(titre)] as const),
       },
+      pages: (['partie', 'bande'] as const).map((page) => ({ id: page, libelle: t(config.onglets[page]), icone: DESSINS_DES_PAGES[page], ouvert: page === onglet })),
     });
   };
   const poser = (coup: CoupJoue): void => {
@@ -182,7 +212,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     try {
       faire();
       // La reprise d'une rencontre interrompue repart de l'avant-bataille, sans adversaire en double.
-      if (automatique && !combatOuvert() && !accueil && (engagee || o.partie.etat() !== avant)) garder();
+      if (automatique && !combatOuvert() && !accueil && sauvegardable(o.partie.etat()) && (engagee || o.partie.etat() !== avant)) garder();
     } catch (e) {
       refus = e instanceof Error ? e.message : String(e);
     }
@@ -203,7 +233,6 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     const raison = config.bataille.refus(o.partie.etat());
     if (raison) throw new Error(raison);
     const rencontre = config.bataille.ouvrir(o);
-    lignes.push(...rencontre.journal);
     fonder = false;
     ouvrirLeCombat(combat, {
       partie: o, recus: [rencontre.entree], dessins, stockage,
@@ -217,14 +246,16 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
       }),
     });
   };
+  /** L'écran titre, devant une partie neuve. */
+  const quitter = (): void => {
+    const neuve = config.ouvrir(graineDEntropie());
+    remplacer(neuve, config.candidats(neuve));
+    accueil = true;
+    engagee = accepte = false;
+  };
   brancher((jeu) => {
     if ('accueil' in jeu) return tenter(() => { accueil = accepte = false; }, false);
-    if ('quitter' in jeu) return tenter(() => {
-      const neuve = config.ouvrir(graineDEntropie());
-      remplacer(neuve, config.candidats(neuve));
-      accueil = true;
-      engagee = accepte = false;
-    }, false);
+    if ('quitter' in jeu) return tenter(quitter, false);
     if ('sauvegardes' in jeu) return tenter(() => { sauvegardes = jeu.sauvegardes; }, false);
     if ('sauvegarder' in jeu) return tenter(() => {
       garder(jeu.sauvegarder);
@@ -233,7 +264,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     if ('charger' in jeu) return tenter(() => {
       const chargee = config.reprendre(stockage, jeu.charger);
       if (!chargee) throw new Error(t('ecran.accueil.reprendre.aucune'));
-      remplacer(chargee, []);
+      remplacer(chargee, journalRelu(chargee));
       engagee = true;
     });
     if ('coeur' in jeu) return tenter(() => {
@@ -244,6 +275,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
       remplacer(rouverte, config.candidats(rouverte));
     }, engagee);
     tenter(() => {
+      const { partyWiped: aneanti } = o.partie.etat();
       const raison = config.refusDuJeu(o.partie.etat(), jeu);
       if (raison) throw new Error(raison);
       if ('creation' in jeu && jeu.creation?.geste === 'ouvrir') {
@@ -251,11 +283,13 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
         if (ouverture) poser(jouerLeJeu(o, ouverture, panneau));
       }
       poser(jouerLeJeu(o, jeu, panneau));
-      const suite = config.apres(o, jeu);
+      // Le récit de l'anéantissement fermé rend la main à l'écran titre.
+      if (aneanti && !o.partie.etat().partyWiped) return quitter();
+      const suite = config.apres(o);
       lignes.push(...suite.journal);
       refus = suite.refus ?? null;
     });
-  }, (reglage) => tenter(() => void jouerUnReglage(stockage, reglesDuStockage(stockage), reglage, o.partie)));
+  }, (reglage) => tenter(() => { const coup = jouerLeReglage(o, stockage, reglage, panneau); if (coup) poser(coup); }));
   ecouter({
     onglet: (id) => { onglet = id; rendre(); },
     geste: (id) => tenter(() => {

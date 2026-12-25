@@ -106,7 +106,7 @@ describe('Contrôle de la Frénésie (LDB 10 l.251-255) — fin de Round, opt-in
     seedBattleRng(99);
     const probeBefore = battleRng().int(1, 100);
     seedBattleRng(99);
-    const lines = fireTriggers(banc.getState, E, 'onRoundEnd', { rng: battleRng(), set: banc.setState, deferInteractiveTest: true });
+    const lines = fireTriggers(banc.getState, E, 'onRoundEnd', { set: banc.setState, deferInteractiveTest: true });
     const probeAfter = battleRng().int(1, 100);
     expect(lines).toEqual([]); // aucun jet silencieux
     expect(probeAfter).toBe(probeBefore); // aucun tirage RNG consommé (l'effet opt-in est SAUTÉ)

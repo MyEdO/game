@@ -73,7 +73,7 @@ const OPPOSE_GARDE = sort('oppose-garde', {
 });
 
 const scene = emptyScene('scene-test', 20, 20, CAT);
-const castable = (data: SpellData): CastableSpell => ({ id: data.id, data, cn: 0, range: 20, shape: 'single', landProb: () => 1, focusState: 'none', active: false });
+const castable = (data: SpellData): CastableSpell => ({ id: data.id, data, range: 20, shape: 'single', landProb: () => 1, focusState: 'none', active: false });
 function tour(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnInput>): EnemyTurnInput {
   return { enemy, heroes, scene, catalogue: CAT, env: { blocked: new Set(heroes.map((h) => `${h.pos!.x},${h.pos!.y}`)) }, movement: enemy.movement, manoeuvresSurSoiOffertes: [], spells: [], ...extra };
 }
@@ -168,7 +168,7 @@ describe('IA : une op hostile sur son propre camp n’est jamais un gain', () =>
     const catalogue = catalogueDeTest({
       ...livreDe(CAT),
       'maneuvers.json': [{
-        id: 'forme-perdue-de-test', type: 'maneuvers', label: 'Forme perdue', kind: 'hurlement', activation: 'action', coutEnAvantage: 0, ciblage: 'soi',
+        id: 'forme-perdue-de-test', type: 'maneuvers', label: 'Forme perdue', kind: 'technique', activation: 'action', coutEnAvantage: 0, ciblage: 'soi',
         effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'endTransform', tag: 'forme-de-test' }, { op: 'loseTurn', what: 'action' }] } } }],
         source: { book: 'livre-de-base', page: 1 }, stakeForm: 'descripteur', rendu: null,
       }],

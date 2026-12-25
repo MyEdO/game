@@ -174,7 +174,7 @@ describe('LDB 47 l.340 — la chaîne complète survit à une fenêtre en son mi
     const c2 = mourant('c2', 3);
     const c3 = mourant('c3', 4);
     setBattle([mage, c1, c2, c3]);
-    lancerLaChaine(mage, c1);
+    lancerLaChaine(mage, c1, 0);
     expect(c1.wounds.current).toBe(0);
     expect(c2.wounds.current, 'le rebond unique a frappé').toBe(0);
     expect(c3.wounds.current, 'le plafond est atteint : la chaîne s’arrête').toBe(1);

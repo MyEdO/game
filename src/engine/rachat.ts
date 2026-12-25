@@ -13,7 +13,7 @@ import { viseLeTest } from './talentsPossedes';
 import { effectRef, type ActiveEffect, type Combatant } from './types';
 
 /** Un rachat porté : sa source (`ref`), l'id qui la désigne (`<catégorie>/<id>`), l'effet qui le porte jusqu'à son échéance
- *  d'horloge, sans fin pour un effet permanent, et la minute de jeu où un Test résolu le laisse rejouer (`rouvre`). */
+ *  d'horloge, sans minute connue pour un effet permanent ou compté en Rounds, et la minute de jeu où un Test résolu le laisse rejouer (`rouvre`). */
 export interface RachatPorte { id: string; ref: CodexTarget; effet: ActiveEffect & Required<Pick<ActiveEffect, 'rachat'>>; until: number; rouvre?: number }
 
 /** Les rachats que porte `c`, un par source : celui de l'effet qui dure le plus longtemps. */
@@ -21,7 +21,7 @@ export function rachatsPortes(c: Pick<Combatant, 'activeEffects'>): RachatPorte[
   const parSource = new Map<string, RachatPorte>();
   for (const e of c.activeEffects ?? []) {
     const ref = effectRef(e);
-    if (!e.rachat || !ref || (e.duration.scale !== 'clock' && e.duration.scale !== 'permanent')) continue;
+    if (!e.rachat || !ref || (e.duration.scale !== 'clock' && e.duration.scale !== 'rounds' && e.duration.scale !== 'permanent')) continue;
     const id = `${ref.category}/${ref.id}`;
     const until = e.duration.scale === 'clock' ? e.duration.until : Infinity;
     const deja = parSource.get(id);
@@ -44,6 +44,6 @@ export function refusDeRachat(c: Combatant, id: string | undefined, now: number,
   if (!porte) return { motif: 'effetSansRachat' };
   if (porte.rouvre !== undefined && porte.rouvre > now) return { motif: 'rachatFerme', rouvre: porte.rouvre };
   const { flow } = porte.effet.rachat;
-  const interdit = flow.kind === 'test' && viseLeTest(TEST_DE_PRIERE, flow.test) ? castBlockedBy(c, TEST_DE_PRIERE.skill.id, cat) : null;
+  const interdit = flow.kind === 'test' && viseLeTest(TEST_DE_PRIERE, flow.test, cat) ? castBlockedBy(c, TEST_DE_PRIERE.skill.id, cat) : null;
   return interdit === null ? undefined : { motif: 'priereBloquee', qui: nomDe(c), par: dataLabel(interdit) };
 }

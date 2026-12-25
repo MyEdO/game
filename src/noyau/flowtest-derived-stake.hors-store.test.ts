@@ -39,13 +39,19 @@ import { catalogueDuBanc } from './banc.testkit';
 import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
 import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type StakeRef, TAVERN_GAMES, breathTypes, findManeuverById } from '../data';
 import { souffleDuType } from '../engine/creatureAttacks';
-import { ACTIVITIES, lieuxServices, profilsDeVoyage, rangeesNommees } from '../data';
+import {
+  ACTIVITIES,
+  profilsDeVoyage,
+  rangeesNommees,
+  lieuxServices,
+} from '../data';
 import { avecLEtablissement } from './lieuFlow';
+import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 import { consequenceDeLaRangee, flowDeLActivite } from './verdictsDInterlude';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import { scanFlowTestEngineRoll, siteLabel } from '../../scripts/guards/lib/flowTestEngineRoll.mjs';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
-import { jeuDesCritiquesFluviales, jeuDesCritiquesMaritimes, type ShipCritSet, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
+import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
 import { resolveCritique } from '../engine/critical';
 import { miscastRowSource } from '../engine/miscast';
 import { lireCritiqueDeNavire } from '../engine/shipCritical';
@@ -54,7 +60,6 @@ import { applyOps } from '../engine/ops';
 import { recomputeLoadout } from '../engine/items';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant, type HitLocation, type ItemInstance } from '../engine/types';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 const catalogueNaval = catalogueDuBanc();
@@ -78,10 +83,9 @@ const evenementsMaritimes = catalogueNaval['sea-events.json'];
 const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeRef | undefined }[]> = {
   'criticals.json': enjeuxDesRangeesDeCritique,
   // Coup à l'ÉQUIPAGE d'un Critique de coque (MSRC 07 l.78/l.94, MDG 13 l.763) : même raison exactement
-  // — le foyer est la RANGÉE (`greement-fluvial`, `canon-detache`), qui vit dans l'une des 10
-  // catégories Codex de coque choisies à la LOCALISATION touchée, jamais le document-table.
-  'river-criticals.json': () => enjeuxDesCoupsAEquipage(jeuDesCritiquesFluviales(catalogueNaval)),
-  'ship-criticals.json': () => enjeuxDesCoupsAEquipage(jeuDesCritiquesMaritimes(catalogueNaval)),
+  // — le foyer est la RANGÉE (`greement-fluvial`, `canon-detache`), qui vit dans la catégorie Codex des
+  // rangées de coque, jamais le document-table.
+  'critiques-de-coque.json': () => enjeuxDesCoupsAEquipage(),
   // `consequence` d'un événement de bord ou d'escale : le document est la TABLE (`sea-events`), le foyer est la
   // RANGÉE, que l'enjeu authoré nomme (`entryId`) ; `runFlow` le passe tel quel à la porte du Test.
   'sea-events.json': () => [...evenementsMaritimes.boardEvents.entries, ...evenementsMaritimes.portEvents.entries].flatMap((e) => noeudsTestDe(e.consequence).map((n) => ({ entryId: e.id, stake: n.test.stake }))),
@@ -91,16 +95,18 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // `orientation` d'un profil de voyage (EDOC 08 l.27) : même raison — le foyer est le PROFIL, que l'enjeu authoré nomme ;
   // `etapeOrientation` (`travelPostes.ts`) le passe tel quel à `runFlow`.
   'profils-de-voyage.json': () => profilsDeVoyage.flatMap((p) => noeudsTestDe(p.orientation).map((n) => ({ entryId: p.id, stake: n.test.stake }))),
-  // `rachat` d'une rangée d'Incantation Imparfaite ou de Colère des dieux : le foyer est la RANGÉE, source de l'effet porté
-  // (`miscastRowSource`), dont `jouerLeRachat` dérive l'enjeu. LDB 40 l.59, l.72
-  'miscast.json': () => (catalogueNaval['miscast.json'] ?? []).flatMap((doc) => doc.entries).flatMap((r) => (r.ops ?? []).flatMap((o) => (o.op === 'rachat' ? noeudsTestDe(o.flow) : []))
-    .map((n) => ({ entryId: r.id, stake: withDerivedStake(n.test, miscastRowSource(r.id)).stake }))),
-  // `flow` d'une entrée d'offre d'Activité (#5477) : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
+  // `epreuve` et `consequence` d'un temps d'Étape (EDOC 08 l.86 ; LSS 35 l.65 ; Lustria 83 l.56) : le foyer est le TEMPS, que
+  // l'enjeu authoré nomme ; `etapeEpreuve` et `etapeSuiteDuTemps` (`travelPostes.ts`) les passent tels quels à `runFlow`.
+  'weather.json': () => catalogueNaval['weather.json'].conditions.flatMap((c) => [c.epreuve, c.consequence].flatMap((f) => noeudsTestDe(f)).map((n) => ({ entryId: c.id, stake: n.test.stake }))),
+  // `flow` d'une entrée d'offre d'Activité (#5477), à l'ancre et à chaque variante : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
   // passe tel quel à `conclureLaPrise`.
-  'activities.json': () => ACTIVITIES.flatMap((a) => (a.flow ? noeudsTestDe(flowDeLActivite({ ...a, flow: a.flow }, undefined)).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : [])),
+  'activities.json': () => ACTIVITIES.flatMap((a) => [a, ...(a.variants ?? []).map((v) => ({ ...a, flow: undefined, ...v }))]
+    .flatMap((lue) => (lue.flow ? noeudsTestDe(flowDeLActivite({ ...lue, flow: lue.flow }, undefined)).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : []))),
   // `flow` d'une offre d'établissement (#7472) : la prise enjeue chacun de ses Tests à la sorte (`avecLEtablissement`).
-  'lieux-services.json': () => lieuxServices.flatMap((s) => (s.offres ?? []).flatMap((o) => noeudsTestDe(avecLEtablissement(o.flow, { id: s.id, kind: s.id }, catalogueDuBanc())).map((n) => ({ entryId: s.id, stake: n.test.stake })))),
+  // Celui qu'arme un effet durable de la prise (HEPG 49 l.45) s'enjeue à la règle qu'il nomme.
+  'lieux-services.json': () => lieuxServices.flatMap((s) => (s.offres ?? []).flatMap((o) => noeudsTestDe(avecLEtablissement(o.flow, idDeLieuSchema.parse('lieu'), { id: s.id, kind: s.id }, catalogueDuBanc()))
+    .flatMap((n) => [{ entryId: s.id, stake: n.test.stake }, ...testsArmesPar(n.echec).map((arme) => ({ entryId: 'invocation-de-khaine', stake: arme.test.stake }))]))),
   // Tests du Tableau d'Ivresse, au cœur 4e comme à sa variante 5e : le réveil d'une rangée renvoie à la Compétence dont la
   // fiche porte le tableau, la gueule de bois au dessoûlage ; l'effet d'ivresse les joue à son échéance
   // (`jouerLesFinsDEffet`), l'enjeu authoré tel quel. LDB 09 l.483-485 ; CRB 028 l.224
@@ -120,13 +126,31 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
       .filter((n) => [ty.effets, ty.testDesDegats].flatMap((f) => noeudsTestDe(f as Flow | undefined)).some((m) => m.test === n.test))
       .map((n) => ({ entryId: souffle.id, stake: withDerivedStake(n.test, { kind: 'manoeuvre', id: souffle.id }).stake })));
   },
+  // Effets déclenchés posés par une rangée de contrecoup (`effetsDeclenches`) : le document est la TABLE, la source des
+  // effets est la RANGÉE tirée (`miscastRowSource`), dont la porte dérive l'enjeu. CRB 065 l.56
+  'miscast.json': () => (JSON.parse(readFileSync(fileURLToPath(new URL('../data/miscast.json', import.meta.url)), 'utf8')) as TableDeContrecoupLue[]).flatMap((t) =>
+    [t, ...(t.variants ?? [])].flatMap((v) => (v.entries ?? []).flatMap((r) => (r.ops ?? []).flatMap((o) => (o.op === 'effetsDeclenches' ? o.effects!.flatMap((e) => noeudsTestDe(e.flow)) : []))
+      .map((n) => ({ entryId: r.id, stake: withDerivedStake(n.test, miscastRowSource(r.id)).stake }))))),
 };
+
+/** Une table de contrecoup telle que son fichier l'écrit : ses rangées, à l'ancre et à chaque variante. */
+interface TableDeContrecoupLue {
+  id: string;
+  entries?: { id: string; ops?: { op: string; effects?: { flow: Flow }[] }[] }[];
+  variants?: Omit<TableDeContrecoupLue, 'variants' | 'id'>[];
+}
 
 /** Le Tableau d'Ivresse tel que son fichier l'écrit : sa gueule de bois et ses rangées, à l'ancre et à chaque variante. */
 interface TableauDIvresseLu {
   gueuleDeBois?: Flow;
   entries: { ops?: { op: string; flow?: Flow }[] }[];
   variants: Omit<TableauDIvresseLu, 'variants'>[];
+}
+
+/** Les nœuds `test` des effets déclenchés que les ops d'un Flow arment. */
+function testsArmesPar(f: Flow): Extract<Flow, { kind: 'test' }>[] {
+  if (f.kind !== 'effet' || f.effet.type !== 'ops') return [];
+  return f.effet.ops.flatMap((o) => ('effects' in o && Array.isArray(o.effects) ? (o.effects as { flow: Flow }[]).flatMap((e) => noeudsTestDe(e.flow)) : []));
 }
 
 /** Les nœuds `test` d'un Flow, dans l'ordre. */
@@ -136,7 +160,9 @@ function noeudsTestDe(f: Flow | undefined): Extract<Flow, { kind: 'test' }>[] {
     case 'sequence': return f.etapes.flatMap(noeudsTestDe);
     case 'si': return [...noeudsTestDe(f.alors), ...noeudsTestDe(f.sinon)];
     case 'test': return [f, ...noeudsTestDe(f.reussite), ...noeudsTestDe(f.echec)];
-    case 'choix': return [...noeudsTestDe(f.oui), ...noeudsTestDe(f.non)];
+    case 'choix': return f.options.flatMap((o) => noeudsTestDe(o.flow));
+    case 'repartition': return noeudsTestDe(f.effets);
+    case 'pourChaque': return noeudsTestDe(f.faire);
     case 'effet': return [];
   }
 }
@@ -145,12 +171,12 @@ function noeudsTestDe(f: Flow | undefined): Extract<Flow, { kind: 'test' }>[] {
  *  coque : un par rangée portant un coup à l'équipage À ÉPREUVE (un coup CERTAIN — `ops`,
  *  MSRC 07 l.82 — n'a pas de nœud, donc rien à nommer). Dé FORCÉ sur le `min` de la rangée → c'est bien SA
  *  ligne qui sort. */
-function enjeuxDesCoupsAEquipage(jeu: ShipCritSet): { entryId: string; stake: StakeRef | undefined }[] {
+function enjeuxDesCoupsAEquipage(): { entryId: string; stake: StakeRef | undefined }[] {
   const out: { entryId: string; stake: StakeRef | undefined }[] = [];
-  for (const [loc, rows] of Object.entries(jeu.tables)) {
-    for (const e of rows ?? []) {
+  for (const critiques of documentsDeCritiques(catalogueNaval)) {
+    for (const e of critiques.document.entries) {
       if (!e.crewHit?.test) continue;
-      const resolu = lireCritiqueDeNavire(loc as ShipCritKey, e.min, jeu, catalogueNaval);
+      const resolu = lireCritiqueDeNavire(critiques, e.min ?? null, catalogueNaval);
       out.push({ entryId: e.id, stake: resolu.crewHit?.test?.test.stake });
     }
   }
@@ -195,7 +221,7 @@ const hero = (): Combatant => (blessuresSurLeProfil({
   id: 'H1', label: 'Sonde', kind: 'heros',
   characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
-  skills: [], talents: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
+  skills: [], talents: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
 }) as unknown as Combatant);
 
 const BRANCHES = { onSuccess: EMPTY_FLOW, onFail: EMPTY_FLOW };
@@ -246,7 +272,7 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
       // L'enjeu se mesure sur chaque nœud : la porte (`gate`, Groupes) se juge à `resoudreFlowTest`.
       const { gate: _gate, onlyGroups: _seuls, exceptGroups: _sauf, ...ouvert } = n.ft;
       const ft = withDerivedStake(ouvert, { kind, id: n.entryId });
-      const step = simpleTriggeredTestStep(hero(), ft, combatConditionCtx(hero(), kind === 'sort' ? { drDOption: 0 } : {}), BRANCHES, EMPTY_FLOW, () => false);
+      const step = simpleTriggeredTestStep(hero(), ft, combatConditionCtx(hero(), kind === 'sort' ? { drDOption: 0, drDIncantation: 0 } : {}), BRANCHES, EMPTY_FLOW, () => false);
       if (!step?.stake) { muets.push(`${n.fichier}:${n.entryId} — étape sans enjeu`); continue; }
       const resolu = resolveStake(step.stake);
       const label = findById(CATEGORY_BY_SOURCE_KIND[kind], n.entryId)?.label;
@@ -358,7 +384,7 @@ describe('#1262 V2 L6d — l’enjeu nomme l’entité qui EXIGE le jet, jamais 
 
   it('effet FONDU par un sort : l’enjeu nomme le SORT (jamais l’épée qui le porte)', () => {
     const c = porteur();
-    applyOps(c, [{ op: 'augmentWeapon', onHitEffects: [testOnHit] }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Morsure de l’hiver', source: { kind: 'sort', id: 'morsure-de-l-hiver' }, defaultDurationRounds: 4 });
+    applyOps(c, [{ op: 'augmentWeapon', onHitEffects: [testOnHit] }], { auteurId: null, idNeuf: idsDeTest, label: 'Morsure de l’hiver', source: { kind: 'sort', id: 'morsure-de-l-hiver' }, defaultDurationRounds: 4 });
     const src = effectSourcesOf(c, findTrappingById, c.weapons[0]).find((s) => s.key.startsWith('weapon:'))!;
     const eff = src.effects[0];
     expect(eff.source, 'la provenance du sort est perdue en route').toEqual({ kind: 'sort', id: 'morsure-de-l-hiver' });
@@ -371,7 +397,7 @@ describe('#1262 V2 L6d — l’enjeu nomme l’entité qui EXIGE le jet, jamais 
 
   it('effet FONDU par un POISON bu : l’enjeu nomme le poison (même règle, autre nature de source)', () => {
     const c = porteur();
-    applyOps(c, [{ op: 'augmentWeapon', onHitEffects: [testOnHit] }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Lotus noir', source: { kind: 'objet', id: 'lotus-noir' }, defaultDurationRounds: 4 });
+    applyOps(c, [{ op: 'augmentWeapon', onHitEffects: [testOnHit] }], { auteurId: null, idNeuf: idsDeTest, label: 'Lotus noir', source: { kind: 'objet', id: 'lotus-noir' }, defaultDurationRounds: 4 });
     const eff = effectSourcesOf(c, findTrappingById, c.weapons[0]).find((s) => s.key.startsWith('weapon:'))!.effects[0];
     const texte = resolveStake(withDerivedStake({ skill: { id: 'resistance' }}, eff.source).stake!).text!;
     expect(texte).toContain(findById('trappings', 'lotus-noir')!.label);
@@ -391,7 +417,7 @@ describe('#1262 V2 L6d — l’enjeu nomme l’entité qui EXIGE le jet, jamais 
    *  rabat pas sur l'arme. C'est la règle du lot : se taire plutôt que mentir. */
   it('effet fondu SANS provenance : la dérivation se tait plutôt que de nommer l’arme', () => {
     const c = porteur();
-    applyOps(c, [{ op: 'augmentWeapon', onHitEffects: [testOnHit] }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Enchantement anonyme', defaultDurationRounds: 4 });
+    applyOps(c, [{ op: 'augmentWeapon', onHitEffects: [testOnHit] }], { auteurId: null, idNeuf: idsDeTest, label: 'Enchantement anonyme', defaultDurationRounds: 4 });
     const eff = effectSourcesOf(c, findTrappingById, c.weapons[0]).find((s) => s.key.startsWith('weapon:'))!.effects[0];
     // Le dispatcher tague au porteur ce qui n'a pas de source : ici l'arme est SANS id de catalogue
     // (arme forgée pour la sonde) → aucune fiche à nommer, la dérivation rend `undefined`.

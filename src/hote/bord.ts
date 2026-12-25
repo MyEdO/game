@@ -47,10 +47,11 @@ export function bord(etat: Jeu & { readonly catalogue?: Catalogue }, semaine: bo
   const demande = ({ valeur, test }: Activite) => (valeur === null ? t('ecran.bord.semainePasse')
     : test ? `${test.competence} · ${libelleDeDifficulte(test.difficulte, coeurDeLaPartie(b.catalogue))}` : null);
   const navire: Entite = { ...entite('navire', b.nom, [
+    ...(b.immobile === null ? [] : [ligne('immobile', t('ecran.bord.immobile', { avarie: b.immobile }), 'alerte')]),
     ...(jour === null ? [] : [puce('jour', t('ecran.bord.jour'), String(jour))]),
-    puce('marins', t('ecran.bord.marins'), String(b.marins)),
+    puce('marins', t('ecran.bord.marins'), String(b.marins), b.troupe ? t('ecran.bord.troupe', { n: b.troupe }) : null),
     { ...puce('coque', t('ecran.escale.coque'), `${b.coque.current} / ${b.coque.max}`), part: b.coque.current / Math.max(1, b.coque.max) },
-    { ...puce('moral', t('ecran.bord.moral'), String(b.moral)), part: b.moral / MORAL_ENTIER },
+    ...(b.moral === null ? [] : [{ ...puce('moral', t('ecran.bord.moral'), String(b.moral)), part: b.moral / MORAL_ENTIER }]),
     ...(b.eau == null ? [] : [puce('eau', t('ecran.bord.eau'), t('ecran.bord.litres', { n: b.eau.toLocaleString('fr') }))]),
     ...(b.vivres == null ? [] : [puce('vivres', t('ecran.bord.vivres'), t('ecran.bord.rations', { n: b.vivres.toLocaleString('fr') }))]),
   ]), ...(b.journee.length ? { jouera: b.journee.map((j) => ({ ...puce('jouera/' + j.id, j.nom, `${j.tenants.join(', ') || j.role} · ${j.competence}`), icone: j.icone })) } : {}) };
@@ -74,7 +75,7 @@ export function bord(etat: Jeu & { readonly catalogue?: Catalogue }, semaine: bo
       })),
     ] : [
       ...b.roles.flatMap((r) => [{ ...poste(r.id, r.label), detail: r.desc ?? null, apercu: apercuDuRole(r), dessin: r.icone, exige: r.competence }, ligne('competence/' + r.id, r.competence)]),
-      { ...poste(b.repos.id, b.repos.label), dessin: b.repos.icon, exige: t('ecran.bord.aucunRole') }, poste(null, t('ecran.bord.automatique')),
+      ...(b.roles.length ? [{ ...poste(b.repos.id, b.repos.label), dessin: b.repos.icon, exige: t('ecran.bord.aucunRole') }, poste(null, t('ecran.bord.automatique'))] : []),
       ...b.stations.map((s) => ({ ...poste(s.id, s.label, true), detail: s.desc ?? null })),
       poste(null, t('ecran.bord.sansStation'), true),
     ];

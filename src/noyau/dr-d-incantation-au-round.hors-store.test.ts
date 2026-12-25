@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../hote/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { desDuTest } from '../engine/dice.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { applyOps, type GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
@@ -34,7 +33,7 @@ const EFFET = sort('effet-au-round', ops('target', PORTE));
 const EFFET_APRES_UN_TEST = sort('effet-au-round-apres-un-test', {
   kind: 'test', test: { characteristic: 'endurance', difficulty: 'intermediaire' }, reussite: ops('target', PORTE), echec: ops('target', PORTE),
 });
-const DISQUE = { op: 'zone', shape: 'disc', radiusMeters: 2, perRound: [BLESSE] };
+const DISQUE = { op: 'zone', shape: 'disc', radiusMeters: 2, perRound: ops('target', BLESSE) };
 const ZONE = sort('zone-au-round', ops('caster', DISQUE));
 const EFFET_A_NI_0 = sort('effet-au-round-ni-0', ops('target', PORTE), 0);
 const ZONE_A_NI_0 = sort('zone-au-round-ni-0', ops('caster', DISQUE), 0);
@@ -114,7 +113,7 @@ describe('Les Dégâts rejoués chaque Round ajoutent le DR d’Incantation', ()
   it('un effet posé sans Incantation (objet, Trait) rejoue sa valeur fixe', () => {
     const banc = ouvrirLeCombat();
     const fixe: GameOp = { op: 'perRound', ops: [{ op: 'wounds', amount: BASE, ignoreTB: true, ignoreAP: true }] };
-    applyOps(cible(banc), [fixe], { catalogue: banc.getState().catalogue, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(4), defaultDurationRounds: 3 });
+    applyOps(cible(banc), [fixe], { catalogue: banc.getState().catalogue, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(4), defaultDurationRounds: 3 });
     expect(cible(banc).activeEffects?.[0]).not.toHaveProperty('drDIncantation');
     expect(deuxRounds(banc)).toEqual([BASE, BASE]);
   });

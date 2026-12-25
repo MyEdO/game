@@ -14,13 +14,13 @@
  *  - Limites (l.87) : mutations physiques > BE ou mentales > BFM → DAMNÉ (le
  *    personnage bascule dans le Chaos — hors-jeu définitif).
  */
-import { Combatant, HitLocation, type EffectSource } from './types';
+import { Combatant, HitLocation, type EffectSource, type LigneDeSource } from './types';
 import { bonus, effectiveChar, malusAuPlancher } from './characteristics';
-import { talentCorruptionThreshold } from './combatFeatures/talents';
+import { talentFormule } from './combatFeatures/talents';
 import { findTableEntry } from './tables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { followsCharacterRules } from './relations';
 import type { EntreeVivante } from '../data/schemas/datasets';
@@ -30,16 +30,38 @@ import { grantTrait, grantPsychTrait, removeGrantedTrait, dernierIndex } from '.
 import { traitOctroye } from './psych/opsPsy';
 import { identiteDeCiblage } from './psych/ciblage';
 import { tablesDuTirage, traitsOctroyes } from './traitOctroye';
-import type { TableDeCibles } from '../data/schemas/grammaire/mecanique';
+import type { TableDeCibles } from '../data/schemas/grammaire/valeurs';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { mutationKindSchema } from '../data/schemas/grammaire/valeurs';
 import { effetsAgissants } from './suspension';
+import { possesses } from './skills';
+import type { CeQueTeste } from './tests';
+import { groupesDe } from './groups';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import type { ParadeDeCorruption } from '../data/schemas/grammaire/mecanique';
 
 export type ExposureLevel = 'mineure' | 'moderee' | 'majeure';
 
 /** Échelle ORDONNÉE des Expositions (LDB 19 l.23-75), du plus léger au plus lourd — SOURCE UNIQUE du
  *  « cran » d'Influence corruptrice. */
 export const EXPOSURE_LADDER: ExposureLevel[] = ['mineure', 'moderee', 'majeure'];
+
+/** Ce qu'une règle ajoute au Sombre Pacte de `c` : la source de DR de sa relance, la Puissance qui le paie, ce qu'il laisse. */
+export type FaveurDuPacte = Pick<NonNullable<EntreeDuDataset<'regles'>['faveurDuPacte']>, 'align' | 'effet' | 'effects'> & { regle: string; source: LigneDeSource };
+
+/** La faveur que la première règle de `cat` accorde au Sombre Pacte de `c` sur un Test de `teste`, selon ses Groupes et la
+ *  Compétence ; aucune sinon. PUR. HEPG 48 l.29 */
+export function faveurDuPacte(c: Combatant, teste: CeQueTeste | undefined, cat: Catalogue): FaveurDuPacte | undefined {
+  const skill = teste && 'skill' in teste ? teste.skill?.id : undefined;
+  if (skill === undefined) return undefined;
+  const groupes = groupesDe(c, cat);
+  for (const { id, faveurDuPacte: f } of collectionDuCatalogue('regles', cat)) {
+    if (!f?.onlyGroups.some((g) => groupes.includes(g)) || !f.skills.some((x) => x === skill)) continue;
+    const ref = { category: 'regles', id } as const;
+    return { regle: id, align: f.align, effet: f.effet, effects: f.effects, source: { label: refLabel(ref.category, { id }, undefined, cat), famille: 'jet', ref, sens: 'apport', apport: f.dr, cause: `regles/${id}` } };
+  }
+  return undefined;
+}
 
 /** Atténue une Influence corruptrice de `steps` CRANS sur l'échelle (VDM 05 — Bouclier en acier doré :
  *  « réduit de 2 crans une Influence corruptrice (une Exposition Majeure en devient une Mineure par
@@ -56,25 +78,45 @@ export function corruptionEaseSteps(c: Combatant): number {
   return effetsAgissants(c).reduce((s, e) => s + (e.corruptionEase ?? 0), 0);
 }
 
+/** La parade que `c` peut tenter contre un gain de Corruption lié à `align` : la première de ses effets qui le vise et dont il
+ *  a la Compétence (`possesses`). PUR. HEPG 48 l.33 ; LDB 09 l.30 */
+export const paradeDeLaCorruption = (c: Combatant, align: ChaosAlign | undefined, cat: Catalogue): ParadeDeCorruption | undefined =>
+  effetsAgissants(c).flatMap((e) => e.corruptionParade ?? []).find((p) => (p.align === undefined || p.align === align) && possesses(c, p.skill, cat));
+
 /** Alignement d'une SOURCE de Corruption (Puissance du Chaos) : si fourni, choisit la table EDOC
  *  à tirer pour la mutation, quelle que soit la règle globale ; sinon la règle `corruption-tables-edoc`
  *  décide. `toute` = Chaos non aligné (table EDOC élargie). */
 export type ChaosAlign = 'toute' | 'khorne' | 'nurgle' | 'slaanesh' | 'tzeentch';
 
+/** Ce que la source d'un gain de Corruption dit de la mutation qui le suit : sa Puissance, sa nature sans jet corps ou esprit, et
+ *  le sort lancé dont elle est la suite. EDOC 13 l.469 */
+export interface SuiteDeCorruption {
+  align?: ChaosAlign;
+  natureDeLaMutation?: 'physique' | 'mentale';
+  source?: EffectSource;
+}
+
 /** L'ÉTAT d'exécution d'une mutation SUBIE, que l'instance porte en plus de son entrée de catalogue. */
 export interface EtatDeMutation {
   /** Jet d100 sur le tableau (traçabilité). */
-  roll: number;
+  roll?: number;
   /** PA de mutation perdus par Localisation (Dégâts subis), compteur d'état à part du `passive` authoré, comme
    *  `usure` d'une pièce d'armure. Lu par `mutationArmourBonus`. LDB 63 l.19 */
   usure?: Partial<Record<HitLocation, number>>;
   /** PROVENANCE, posée par `attachMutation` sur l'instance ATTACHÉE : les niveaux de Talent que son
    *  attache a effectivement acquis (`acquerirTalent` rendu `true`). `detachMutation` ne retire qu'eux. */
   talentsAcquis?: RefDesignee[];
+  /** Elle n'est une Mutation pour aucune règle, ses effets joués (`mutationsComptees`). HEPG 19 l.27 */
+  horsCompte?: true;
+  /** Les Cibles tirées à l'attache, dans l'ordre de `tablesDeCiblesDe`. EDOC 12 l.217, l.234 */
+  cibles?: string[];
 }
 
 /** Mutation subie (donnée persistée ; cf. Tableaux LDB 19 l.112/140) : son entrée de catalogue, écrite au régime vivant (une mutation maison du Codex la porte aussi), et son état. */
 export type Mutation = EntreeVivante<EntreeDuDataset<'mutations'>> & EtatDeMutation;
+
+/** Les mutations de `c` que comptent les règles. HEPG 19 l.27 */
+export const mutationsComptees = (c: Pick<Combatant, 'mutations'>): Mutation[] => (c.mutations ?? []).filter((m) => !m.horsCompte);
 
 // ---------------------------------------------------------------------------
 // Gains de Corruption (l.30-75)
@@ -88,16 +130,17 @@ export function recoitLaCorruption(c: Combatant, cat: Catalogue = catalogueDuPro
 }
 
 /** Points de Corruption gagnés à l'issue d'un Test d'Exposition, lus à `gains` de la règle : le premier palier qui couvre
- *  le DR d'une réussite, aucun au-delà. LDB 19 l.35, l.48, l.58 ; CRB 043 l.26, l.33, l.40 */
-export function corruptionGain(level: ExposureLevel, success: boolean, dr: number, cat: Catalogue): number {
+ *  le DR d'une réussite, aucun au-delà ; `surEchec`, ceux que la source ajoute à un échec. LDB 19 l.35, l.48, l.58 ;
+ *  CRB 043 l.26, l.33, l.40 ; Salzenmund 24 l.28 */
+export function corruptionGain(level: ExposureLevel, success: boolean, dr: number, cat: Catalogue, surEchec = 0): number {
   const gain = garanti(entreeDe('regles', 'influences-corruptrices', cat)?.gains, 'influences-corruptrices', 'gains de Corruption')[level];
-  return success ? gain.reussite.find((palier) => dr <= palier.drMax)?.points ?? 0 : gain.echec;
+  return success ? gain.reussite.find((palier) => dr <= palier.drMax)?.points ?? 0 : gain.echec + surEchec;
 }
 
 /** Seuil de Corruption de `c`, Talents compris. SOURCE UNIQUE de la valeur (jauge de fiche + `corruptionThresholdExceeded`).
  *  LDB 19 l.80 ; LDB 10 ; CRB 021 l.494 */
 export function corruptionThreshold(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return bonus(effectiveChar(c, 'force-mentale', cat)) + bonus(effectiveChar(c, 'endurance', cat)) + talentCorruptionThreshold(c, cat);
+  return bonus(effectiveChar(c, 'force-mentale', cat)) + bonus(effectiveChar(c, 'endurance', cat)) + talentFormule(c, 'corruptionThreshold', cat);
 }
 
 /** `c` dépasse-t-il son seuil de Corruption ? LDB 19 l.80 */
@@ -111,7 +154,7 @@ export function corruptionThresholdExceeded(c: Combatant, cat: Catalogue = catal
 export function isProfane(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   const traits = c.traits ?? [];
   if (traits.some((t) => t.id === 'mort-vivant' || t.id === 'demoniaque')) return true;
-  if ((c.mutations?.length ?? 0) > 0) return true;
+  if (mutationsComptees(c).length > 0) return true;
   return (c.corruption ?? 0) > bonus(effectiveChar(c, 'force-mentale', cat)) + bonus(effectiveChar(c, 'endurance', cat));
 }
 
@@ -127,7 +170,7 @@ export function mutationKindFor(species: string | undefined, roll: number, cat: 
 
 /** Mutations comptées par nature et leurs Limites de Corruption. LDB 19 l.87. */
 export function limitesDeMutation(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { phys: number; ment: number; limitePhys: number; limiteMent: number } {
-  const mutations = c.mutations ?? [];
+  const mutations = mutationsComptees(c);
   return {
     phys: mutations.filter((m) => m.kind === 'physique').length,
     ment: mutations.filter((m) => m.kind === 'mentale').length,
@@ -151,39 +194,46 @@ function resoudrePlancher(c: Combatant, op: NonNullable<Mutation['passive']>[num
   return { ...fige, mod: malusAuPlancher(op.mod, min, base) };
 }
 
-/** Les tables de Cibles que tire l'attache de `m`, une par tirage, dans l'ordre de ses `grantTrait`. EDOC 12 l.217, l.241 */
+/** Les tables de Cibles que tire l'attache de `m`, une par tirage, dans l'ordre de ses `grantTrait`. EDOC 12 l.217, l.234 */
 export function tablesDeCiblesDe(m: Pick<Mutation, 'passive'>): TableDeCibles[] {
   return (m.passive ?? []).flatMap((op) => (op.op === 'grantTrait' ? tablesDuTirage(op) : []));
 }
 
+/** Pose sur `c` les Traits et Traits psychologiques que la mutation attachée `m` accorde, à ses `cibles`, la mutation
+ *  pour provenance : à l'attache (`attachMutation`), puis à chaque projection d'une bête (`projeterLaBete`). `grantTrait`
+ *  (résolution PARTAGÉE `traitsOctroyes`, le mutant pour lanceur) et `grantPsychTrait` (noyau PARTAGÉ
+ *  `grantedTraits.ts`) : MÊME chemin que l'op homonyme de `applyOps`, sans `ActiveEffect` porteur. Mute `c`. */
+export function poserLesTraitsDeLaMutation(c: Combatant, m: Mutation, cat: Catalogue = catalogueDuProcessus()): void {
+  const src: EffectSource = { kind: 'mutation', id: m.id };
+  const cibles = m.cibles ?? [];
+  let tirees = 0;
+  for (const op of m.passive ?? []) {
+    if (op.op === 'grantTrait') {
+      const n = tablesDuTirage(op).length;
+      for (const t of traitsOctroyes(op, { lanceur: c, porteur: c, cibles: cibles.slice(tirees, tirees += n), src }, cat)) grantTrait(c, t, undefined, cat);
+    } else if (op.op === 'grantPsychTrait') {
+      const { type, cible } = traitOctroye(op);
+      grantPsychTrait(c, type, cible, src);
+    }
+  }
+}
+
 /** Attache une mutation au personnage : donnée + traits dérivés (créature/psychologie). Les Cibles
- *  (`grantTrait.cible`, EDOC 12 l.217, l.241), une par table de `tablesDeCiblesDe`, arrivent tirées (`cibles`), et
- *  `fourchette` rend celle d'un Trait octroyé.
+ *  (`grantTrait.cible`, EDOC 12 l.217, l.234), une par table de `tablesDeCiblesDe`, arrivent tirées (`cibles`).
  *  Un `charMod` à plancher (`min`) est FIGÉ sur l'instance en son delta (`resoudrePlancher`).
- *  `grantTrait` (résolution PARTAGÉE `traitsOctroyes`, le mutant pour lanceur) et `grantPsychTrait` (noyau
- *  PARTAGÉ `grantedTraits.ts`) : MÊME chemin que l'op homonyme de `applyOps`, permanent (aucun `ActiveEffect`
- *  porteur — une mutation n'expire jamais). `grantTalent` : `acquerirTalent` (engine/acquisitionTalents.ts), les
+ *  Ses Traits : `poserLesTraitsDeLaMutation`. `grantTalent` : `acquerirTalent` (engine/acquisitionTalents.ts), les
  *  passifs d'une mutation ne passant pas par `applyOps`. Rend l'instance attachée. */
 export function attachMutation(
-  c: Combatant, tiree: Mutation, { cibles, fourchette }: Pick<Parameters<typeof traitsOctroyes>[1], 'cibles' | 'fourchette'>, cat: Catalogue = catalogueDuProcessus(),
+  c: Combatant, tiree: Mutation, cibles: readonly string[], cat: Catalogue = catalogueDuProcessus(),
 ): Mutation {
   const m = structuredClone(tiree); // #2097
   if (m.passive) m.passive = m.passive.map((op) => resoudrePlancher(c, op, cat));
   const talentsAcquis: RefDesignee[] = [];
-  const src: EffectSource = { kind: 'mutation', id: m.id };
-  let tirees = 0;
+  delete m.cibles;
+  if (cibles.length) m.cibles = [...cibles];
+  poserLesTraitsDeLaMutation(c, m, cat);
   for (const op of m.passive ?? []) {
-    if (op.op === 'grantTrait') {
-      // PROVENANCE de l'instance : la mutation elle-même (registre `TraitInstance.src`), interrogée par
-      // son `removeTrait` de re-ciblage et par `detachMutation`.
-      const n = tablesDuTirage(op).length;
-      for (const t of traitsOctroyes(op, { lanceur: c, porteur: c, cibles: cibles.slice(tirees, tirees += n), fourchette, src }, cat)) grantTrait(c, t);
-    } else if (op.op === 'grantPsychTrait') {
-      const { type, cible } = traitOctroye(op);
-      grantPsychTrait(c, type, cible, src);
-    } else if (op.op === 'grantTalent') {
-      if (acquerirTalent(c, op.talent, cat)) talentsAcquis.push(op.talent);
-    }
+    if (op.op === 'grantTalent' && acquerirTalent(c, op.talent, cat)) talentsAcquis.push(op.talent);
   }
   delete m.talentsAcquis;
   if (talentsAcquis.length) m.talentsAcquis = talentsAcquis;

@@ -266,11 +266,11 @@ describe('l’allié et la zone', () => {
   it('le Hurlement atteint l’allié d’à côté : la porte le retient avant qu’il parte (LDB 85 l.170)', () => {
     melee(pretre('shallya', { traits: [{ id: 'hurlement-fantomatique' }] as never }), ennemi(), allie());
     poserLElan(vif(), 2);
-    g().lancerLAttaqueDeZone('hurlement');
+    g().lancerLAttaqueDeZone('hurlement-fantomatique');
     expect([infractions(), vif().advantage]).toEqual([1, 2]);
     repondre('renoncer');
     expect([vif('a').wounds.current, vif().sinPoints ?? 0]).toEqual([20, 0]);
-    g().lancerLAttaqueDeZone('hurlement');
+    g().lancerLAttaqueDeZone('hurlement-fantomatique');
     repondre('persister');
     resoudre();
     expect([vif('a').wounds.current < 20, vif().sinPoints]).toEqual([true, 2]);
@@ -465,6 +465,21 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
       return [g().tirerLaBordee('ship', 'e'), vif('ship').postes![0].loaded ?? true, vif().sinPoints ?? 0];
     };
     expect([tirer([]), tirer(SURPRIS)]).toEqual([[true, false, 0], [false, true, 0]]);
+  });
+
+  it('la bordée du joueur : renoncer garde la pièce chargée ; persister pèse une fois, les tirs partis (MDG 14 l.128)', () => {
+    batterie();
+    const charge = () => vif('ship').postes![0].loaded ?? true;
+    for (const cle of ['renoncer', 'persister'] as const) {
+      g().ouvrirLaBordee('ship', 'e');
+      expect([infractions(), g().pendingShipBattery, charge()]).toEqual([1, null, true]);
+      repondre(cle);
+      expect([!!g().pendingShipBattery, vif().sinPoints ?? 0]).toEqual([cle === 'persister', 0]);
+    }
+    for (const { id, result } of g().pendingShipBattery!.participants) if (!result) g().jetLancer('tirDeBatterie', id);
+    g().jetValider('tirDeBatterie');
+    resoudre();
+    expect([charge(), vif().sinPoints, vif().infractionsConsenties?.length ?? 0, g().pendingShipBattery, g().pendingCascade]).toEqual([false, 2, 0, null, null]);
   });
 
   it('en coop, la bordée se rejoue sous le siège du tireur (MDG 14 l.39)', () => {

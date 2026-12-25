@@ -4,7 +4,7 @@
  * porter son op, ou si le moteur cesse de l'appliquer, le test rougit.
  *
  * Familles couvertes :
- *  1. `ap` à montant NÉGATIF (retrait de Points d'Armure) + `atHitLocation`.
+ *  1. `ap` à montant NÉGATIF (retrait de Points d'Armure) ; `damageArmour` `atHitLocation` à l'échéance (`atExpiry`).
  *  2. `augmentWeapon` DÉGRADANT (retrait d'Atouts par TYPE + passif d'arme conféré).
  *  3. `corruptionExposure` `easeSteps` (atténuation d'une Influence corruptrice, en crans).
  *  4. `Formula` `times` à FACTEUR formulable (produit de deux formules).
@@ -12,16 +12,15 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyOps, resolveFormula, type GameOp } from './ops';
+import { applyOps, type GameOp } from './ops';
 import { spellEffectOps } from './flowCore';
 import { effectiveArmourAt } from './characteristics';
 import { attackDRAdjust, hasQuality, resolveQualities } from './qualities/dispatch';
 import { recomputeLoadout } from './items';
-import { easeExposure, corruptionEaseSteps, type ExposureLevel } from './corruption';
+import { easeExposure, corruptionEaseSteps } from './corruption';
 import { findSpellById } from '../data';
-import { makeRNG } from './dice';
+import { durationClockMinutes } from './magic';
 import type { Combatant, ItemInstance } from './types';
-import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 const dummy = (p: Partial<Combatant> = {}): Combatant =>
@@ -48,29 +47,37 @@ describe('1 — op `ap` à montant NÉGATIF : Armure de fer blanc (VDM 05)', () 
 
   it('−2 PA à CHAQUE Localisation, lus par effectiveArmourAt (le clamp à la pose rendrait l’op inerte)', () => {
     const c = dummy({ armour: { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 } });
-    applyOps(c, opsOf('armure-de-fer-blanc'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Armure de fer blanc', defaultDurationRounds: 3 });
+    applyOps(c, opsOf('armure-de-fer-blanc'), { auteurId: null, idNeuf: idsDeTest, label: 'Armure de fer blanc', defaultDurationRounds: 3 });
     expect(effectiveArmourAt(c, 'corps')).toBe(1);
     expect(effectiveArmourAt(c, 'tete')).toBe(1);
   });
 
   it('le PLANCHER est celui du TOTAL : une armure de 1 PA tombe à 0, jamais sous', () => {
     const c = dummy({ armour: { tete: 1, brasG: 1, brasD: 1, corps: 1, jambeG: 1, jambeD: 1 } });
-    applyOps(c, opsOf('armure-de-fer-blanc'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Armure de fer blanc', defaultDurationRounds: 3 });
+    applyOps(c, opsOf('armure-de-fer-blanc'), { auteurId: null, idNeuf: idsDeTest, label: 'Armure de fer blanc', defaultDurationRounds: 3 });
     expect(effectiveArmourAt(c, 'corps')).toBe(0);
   });
 });
 
-describe('1 bis — `ap` `atHitLocation` : Inscription, volet acide (VDM 05)', () => {
-  it('le PA est détruit à la Localisation TOUCHÉE, et nulle part ailleurs', () => {
+/** Ce que joue la fin des effets que porte `c`, sans touche en cours. */
+const auTerme = (c: Combatant) => {
+  for (const e of [...(c.activeEffects ?? [])]) if (e.flowAtExpiry) applyOps(c, spellEffectOps(e.flowAtExpiry), { auteurId: null, idNeuf: idsDeTest, label: 'Inscription' });
+};
+
+describe('1 bis — `damageArmour` `atHitLocation` : Inscription, volet acide (VDM 05)', () => {
+  it('au terme, le PA est détruit à la Localisation TOUCHÉE, et nulle part ailleurs', () => {
     const c = dummy({ armour: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 } });
-    applyOps(c, opsOf('inscription'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Inscription', location: 'tete' });
+    applyOps(c, opsOf('inscription'), { auteurId: null, idNeuf: idsDeTest, label: 'Inscription', location: 'tete' });
+    expect(effectiveArmourAt(c, 'tete')).toBe(2);
+    auTerme(c);
     expect(effectiveArmourAt(c, 'tete')).toBe(1);
     expect(effectiveArmourAt(c, 'corps')).toBe(2);
   });
 
-  it('hors contexte de touche, RIEN n’est posé (jamais un repli sur « toutes les Localisations »)', () => {
+  it('hors contexte de touche, RIEN n’est détruit (jamais un repli sur « toutes les Localisations »)', () => {
     const c = dummy({ armour: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 } });
-    applyOps(c, opsOf('inscription'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Inscription' });
+    applyOps(c, opsOf('inscription'), { auteurId: null, idNeuf: idsDeTest, label: 'Inscription' });
+    auTerme(c);
     expect(effectiveArmourAt(c, 'tete')).toBe(2);
     expect(effectiveArmourAt(c, 'corps')).toBe(2);
   });
@@ -94,7 +101,7 @@ describe('2 — `augmentWeapon` DÉGRADANT : Défaut (VDM 05)', () => {
   it('« Tous les Atouts de l’arme disparaissent » — le TYPE est lu au registre, pas listé en dur', () => {
     const c = wielder();
     expect(hasQuality(c.weapons[0], 'precise')).toBe(true);
-    applyOps(c, opsOf('defaut-metal'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Défaut', defaultDurationRounds: 3 });
+    applyOps(c, opsOf('defaut-metal'), { auteurId: null, idNeuf: idsDeTest, label: 'Défaut', defaultDurationRounds: 3 });
     expect(hasQuality(c.weapons[0], 'precise')).toBe(false);
     // Aucun Atout ne subsiste (les Défauts, eux, ne sont pas visés).
     expect(resolveQualities(c.weapons[0]).filter((r) => r.data?.polarite === 'atout')).toEqual([]);
@@ -103,10 +110,14 @@ describe('2 — `augmentWeapon` DÉGRADANT : Défaut (VDM 05)', () => {
   it('« −1 DR à tous les Tests pour attaquer avec elle » — passif d’arme conféré, lu par attackDRAdjust', () => {
     const c = wielder();
     const before = attackDRAdjust(c.weapons[0], true);
-    applyOps(c, opsOf('defaut-metal'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Défaut', defaultDurationRounds: 3 });
+    applyOps(c, opsOf('defaut-metal'), { auteurId: null, idNeuf: idsDeTest, label: 'Défaut', defaultDurationRounds: 3 });
     expect(attackDRAdjust(c.weapons[0], true)).toBe(before - 1);
   });
 });
+
+/** Les niveaux des Tests d'Exposition que l'op, sans crochet, dit dus par `c`. */
+const niveauxDus = (c: Combatant, level: 'moderee' | 'majeure') =>
+  applyOps(c, [{ op: 'corruptionExposure', level }], { auteurId: null, idNeuf: idsDeTest }).flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'corruption' && e.jalon.test === 'exposition' ? [e.jalon.niveau] : []));
 
 describe('3 — `corruptionExposure` `easeSteps` : Bouclier en acier doré (VDM 05)', () => {
   it('la donnée porte l’abri de 2 crans', () => {
@@ -116,45 +127,29 @@ describe('3 — `corruptionExposure` `easeSteps` : Bouclier en acier doré (VDM 
 
   it('« une Exposition Majeure en devient une Mineure » — l’abri atténue le niveau POSÉ', () => {
     const c = dummy();
-    applyOps(c, opsOf('bouclier-en-acier-dore'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Bouclier en acier doré', defaultDurationRounds: 10 });
+    applyOps(c, opsOf('bouclier-en-acier-dore'), { auteurId: null, idNeuf: idsDeTest, label: 'Bouclier en acier doré', defaultDurationRounds: 10 });
     expect(corruptionEaseSteps(c)).toBe(2);
-    const seen: ExposureLevel[] = [];
-    applyOps(c, [{ op: 'corruptionExposure', level: 'majeure' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, onCorruptionExposure: (_c, l) => { seen.push(l); return []; } });
-    expect(seen).toEqual(['mineure']);
+    expect(niveauxDus(c, 'majeure')).toEqual(['mineure']);
   });
 
   it('sous le premier cran, aucune exposition n’est posée', () => {
     const c = dummy();
-    applyOps(c, opsOf('bouclier-en-acier-dore'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Bouclier en acier doré', defaultDurationRounds: 10 });
-    const seen: ExposureLevel[] = [];
-    applyOps(c, [{ op: 'corruptionExposure', level: 'moderee' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, onCorruptionExposure: (_c, l) => { seen.push(l); return []; } });
-    expect(seen).toEqual([]);
+    applyOps(c, opsOf('bouclier-en-acier-dore'), { auteurId: null, idNeuf: idsDeTest, label: 'Bouclier en acier doré', defaultDurationRounds: 10 });
+    expect(niveauxDus(c, 'moderee')).toEqual([]);
   });
 
   it('sans abri, le niveau posé est intact (l’atténuation ne s’invente pas)', () => {
-    const seen: ExposureLevel[] = [];
-    applyOps(dummy(), [{ op: 'corruptionExposure', level: 'majeure' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, onCorruptionExposure: (_c, l) => { seen.push(l); return []; } });
-    expect(seen).toEqual(['majeure']);
+    expect(niveauxDus(dummy(), 'majeure')).toEqual(['majeure']);
     expect(easeExposure('majeure', 0)).toBe('majeure');
   });
 });
 
-describe('4 — `Formula` `times` à FACTEUR formulable : Contact doré (VDM 05)', () => {
-  it('la Durée est « (Force Mentale) × 1d10 minutes », plus un `special` de repli', () => {
-    const d = findSpellById('contact-dore')!.duration;
-    expect(d).toEqual({ kind: 'clock', value: { times: { of: { charOf: 'force-mentale' }, factor: { dice: { n: 1, sides: 10 } } } }, unit: 'minutes' });
-  });
-
-  it('le produit se résout : FM 38 × 1d10 ∈ [38, 380], et pas 38 × 1', () => {
+describe('4 — le dé d’une Durée d’horloge : Contact doré (VDM 05 l.302)', () => {
+  it('la Durée vaut la Force Mentale par point du dé tombé', () => {
+    const { duration } = findSpellById('contact-dore')!;
+    expect(duration).toEqual({ kind: 'clock', value: { charOf: 'force-mentale' }, de: { n: 1, sides: 10 }, unit: 'minutes' });
     const c = dummy(); // FM 38
-    const f = { times: { of: { charOf: 'force-mentale' as const }, factor: { dice: { n: 1, sides: 10 } } } };
-    const vals = new Set<number>();
-    for (let seed = 1; seed <= 30; seed++) vals.add(resolveFormula(f, c, makeRNG(seed)));
-    for (const v of vals) {
-      expect(v % 38).toBe(0);
-      expect(v).toBeGreaterThanOrEqual(38);
-      expect(v).toBeLessThanOrEqual(380);
-    }
-    expect(vals.size).toBeGreaterThan(1); // le facteur est TIRÉ, pas figé
+    expect([1, 7, 10].map((de) => durationClockMinutes(duration, c, 0, 0, undefined, de))).toEqual([38, 266, 380]);
+    expect(() => durationClockMinutes(duration, c, 0, 0)).toThrow('dé de la durée');
   });
 });

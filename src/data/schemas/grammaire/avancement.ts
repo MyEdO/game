@@ -13,18 +13,20 @@
  *  - `tirageSurTable(ref(…))` — `{ pick, table }`, pour les Talents d'espèce.
  */
 import { z } from 'zod';
-import { nommerChamps } from './meta';
+import { nommerChamps, nommerNoeud } from './meta';
 import { structureDuDomaine } from './interne/domaine';
 import { chaosAlignSchema, mutationKindSchema } from './valeurs';
-import { idDe, memeSpecialisation, pick, ref, refOuSpec, tirageSurTable, unionDeFormes, type RefASpecialisation, type TypeEntite } from './ref';
+import { idDe, memeSpecialisation, pick, ref, refOuSpec, refs, specRef, tirageSurTable, unionDeFormes, type RefASpecialisation, type TypeEntite } from './ref';
 
 /** LDB 05 l.484, l.514-531 */
 const tirage = tirageSurTable(ref(idDe('talentsAleatoires', undefined, { nue: true })));
 export type TirageDeTalents = z.output<typeof tirage>;
 
-/** Emplacement d'avancement de `type`. */
+/** Emplacement d'avancement de `type`. `connueDuMaitre` : son choix libre se borne aux spécialisations que connaît le
+ *  maître du porteur. ADE3 72 l.35 */
 export function avancement<T extends TypeEntite>(type: T, options: readonly z.ZodType<TirageDeTalents>[] = []) {
-  const reference = refOuSpec<T>(type, undefined, 'specOuChoixFacultatifs');
+  const reference: z.ZodType<Pick<RefASpecialisation & { connueDuMaitre?: true }, keyof RefASpecialisation | 'connueDuMaitre'>> = refOuSpec(type, { connueDuMaitre: nommerNoeud(z.literal(true).optional(), { nom: 'connue du maître' }) }, 'specOuChoixFacultatifs')
+    .refine((r) => !r.connueDuMaitre || r.choix === true, { path: ['connueDuMaitre'], error: '`connueDuMaitre` exige `choix: true` : il borne un choix libre aux spécialisations que connaît le maître.' });
   return unionDeFormes([reference, pick(type, options), ...options]);
 }
 
@@ -48,3 +50,12 @@ export const mutationALEntreeDeNiveauSchema = structureDuDomaine(nommerChamps(
   z.strictObject({ chance: z.number().int().min(1).max(100), colonnes: z.partialRecord(mutationKindSchema, chaosAlignSchema).optional() }),
   { chance: { label: 'Chance (%)' }, colonnes: { label: 'Colonne du Tableau des mutations, par nature' } },
 ), { raison: 'le risque de mutation d’une carrière à l’entrée de ses Niveaux, que seule la carrière déclare', ticket: 6002 });
+
+/** Les seuls Sorts qu'une carrière laisse apprendre d'un Talent. CRB 071 l.289 */
+export const talentBorneSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  talent: specRef('talent'),
+  sorts: refs('spell', { min: 1 }),
+}), {
+  talent: { label: 'Talent' },
+  sorts: { label: 'Sorts', hint: 'Les seuls Sorts que le Talent ouvre' },
+}), { raison: 'les Sorts dont une carrière borne un Talent, que seule la carrière déclare', ticket: 7376 });

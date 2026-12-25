@@ -15,6 +15,7 @@ import type { AttackResult } from '../engine/combat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -61,7 +62,7 @@ describe('#126 — Rechargement des ennemis (parité héros, LDB 62 l.333-335)',
     // catalogue `trappings`) : l'Indice de Recharge est résolu par la Qualité du trapping au spawn.
     const arbalete = findTrappingById('arbalete')!;
     expect(qualityIndice({ qualities: arbalete.qualities, subType: arbalete.subType?.id }, 'recharge')).toBe(1);
-    const e = spawnEnemy({ statblock: { name: 'Arbalétrier', char: { B: 10 }, traits: [{ id: 'a-distance', value: 9, arg: 'arbalete', range: 60 }] } as never }, 'e1', { x: 5, y: 5 });
+    const e = spawnEnemy({ statblock: { name: 'Arbalétrier', char: { B: 10 }, traits: [{ id: 'a-distance', value: 9, arg: 'arbalete', range: 60 }] } as never }, 'e1', { x: 5, y: 5 }, sourceDeLaGraine);
     const rw = e.weapons.find((w) => w.type === 'distance')!;
     expect(rw.reload).toBe(1);
     expect(weaponLoaded(e, rw)).toBe(true);

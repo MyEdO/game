@@ -92,7 +92,7 @@ const auPalier = (r: readonly ObjetEnRayon[], palier: number): string[] => {
  *  (`maniement`) une Compétence de Corps à corps ou de Projectiles de sa fiche ou de sa carrière (`progression`). */
 function manie(h: Pick<Heros, 'c'>, id: string, cat: Catalogue): boolean {
   if (GROUPES_SANS_COMPETENCE.has(articleDuCatalogue(id).groupe as GroupeDeLaForge)) return true;
-  const deCarriere = progression(h.c).competences.filter((k) => k.ref.id === 'corps-a-corps' || k.ref.id === 'projectiles');
+  const deCarriere = progression(h.c, cat).competences.filter((k) => k.ref.id === 'corps-a-corps' || k.ref.id === 'projectiles');
   const skills = [...h.c.skills, ...deCarriere.filter((k) => !h.c.skills.some((s) => s.id === k.ref.id && s.spec === k.ref.spec)).map((k) => ({ ...k.ref, characteristic: k.ref.id === 'projectiles' ? 'capacite-de-tir' as const : 'capacite-de-combat' as const, advances: 0 }))];
   return maniement({ ...h.c, skills }, id, cat).maitrise;
 }

@@ -11,7 +11,6 @@ import { projeter } from '../hote/projection';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { stacks } from '../engine/conditions';
-import { desDuTest } from '../engine/dice.testkit';
 import type { Flow } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { CastResult } from '../engine/magic';
@@ -23,7 +22,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { routeTriggeredTest } from './combat/triggeredTest';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { aiOvercastPlan } from './combatFlow';
+import { aiOvercastPlan, castCommitZone } from './combatFlow';
 import { runFlow, jouerFlowEntier } from './combatEffects';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
@@ -43,7 +42,7 @@ const MIRACLE = sort('miracle-aveuglant', ops('target', AVEUGLE), { family: 'inv
 const SANS_OPTION = sort('sans-option', ops('target', { op: 'condition', id: { id: 'aveugle' }, value: 0, valuePerSL: { every: 1, amount: 1 } }), { duration: { kind: 'rounds', value: 3 } });
 const PROJECTILE = sort('projectile-a-option', { kind: 'sequence', etapes: [] }, { missile: true, damage: 1, damagePerSL: { every: 2, amount: 2, de: 'option' } });
 const PROJECTILE_AVEUGLANT = sort('projectile-aveuglant', ops('target', AVEUGLE), { missile: true, damage: 1 });
-const MUR = sort('mur-a-option', ops('caster', { op: 'zone', shape: 'wall', lengthMeters: 2, lengthPerSL: { every: 2, metersFormula: 2, de: 'option' } }), { duration: { kind: 'rounds', value: 3 } });
+const MUR = sort('mur-a-option', ops('caster', { op: 'zone', shape: 'wall', lengthMeters: 2, lengthPerSL: { every: 2, formule: 2, de: 'option' } }), { duration: { kind: 'rounds', value: 3 } });
 const DANS_L_ECHEC = sort('option-dans-l-echec', {
   kind: 'test', test: { characteristic: 'endurance', difficulty: 'intermediaire' }, reussite: ops('target', AVEUGLE), echec: ops('target', AVEUGLE),
 });
@@ -54,7 +53,7 @@ const TEST_DURCI = sort('test-durci', {
 });
 const AU_CHOIX = sort('option-au-choix', {
   kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 2, de: 'option' },
-  alors: { kind: 'choix', invite: 'Aveugler ?', oui: ops('target', { ...AVEUGLE, value: 0 }), non: ops('caster', { op: 'narrative', text: 'Rien.' }) },
+  alors: { kind: 'choix', invite: 'Aveugler ?', options: [{ id: 'oui', label: 'Oui', flow: ops('target', { ...AVEUGLE, value: 0 }) }, { id: 'non', label: 'Non', flow: ops('caster', { op: 'narrative', text: 'Rien.' }) }] },
 });
 const SORTS = [AU_CHOIX, AVEUGLANT, AVEUGLANT_DURABLE, AVEUGLANT_NI_6, MIRACLE, SANS_OPTION, PROJECTILE, PROJECTILE_AVEUGLANT, MUR, DANS_L_ECHEC, TEST_DURCI];
 
@@ -208,7 +207,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
     setState({ mode: 'exploration', battle: null });
     const [lanceur, cible] = jeu().party;
     routeTriggeredTest(jeu, setState, cible, lanceur, DANS_L_ECHEC.effects as Flow, {
-      catalogue: jeu().catalogue, auteurId: lanceur.id, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(7), drDIncantation: 7, drDOption: 4,
+      catalogue: jeu().catalogue, auteurId: lanceur.id, idNeuf: idsDeTest, issue: issueDeMarge(7), drDIncantation: 7, drDOption: 4,
     });
     expect(jeu().pendingTest?.actorId).toBe('cible');
     jeu().jetLancer('test');
@@ -234,6 +233,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
     jeter(banc, MUR);
     if (dr) allouer(banc, dr);
     banc.getState().jetValider('incantation');
+    castCommitZone(banc.getState, banc.setState, { x: 5, y: 4 });
     expect(banc.getState().battle!.zones?.[0].tiles).toHaveLength(cases);
   });
 

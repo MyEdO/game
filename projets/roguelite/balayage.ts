@@ -2,9 +2,9 @@
 // roster complet (`PROFILS`), sur plusieurs graines. Signale les impasses, les combats de moins de 5 pas et le taux de victoire.
 // Mode `sorts` : pour chaque voie du roster (Collège, dieu) et chaque niveau de carrière, un lanceur qui connaît les
 // sorts que la Salle d'armes lui propose (`sortsProposes`), et les sorts `essais` en plus, combat aux côtés d'un
-// Soldat, d'un Chasseur et d'un Ratier de son niveau contre les rencontres des destinations, avec et sans
-// `magie-vdm-incantation` : ses tentatives de lancer, ses lancers réussis, et ceux qui portent un effet vu au combat
-// (Blessures infligées, État gagné par la cible, soutien d'un membre du groupe), par voie et niveau puis par sort.
+// Soldat, d'un Chasseur et d'un Ratier de son niveau contre les rencontres des destinations : ses tentatives
+// de lancer, ses lancers réussis, et ceux qui portent un effet vu au combat (Blessures infligées, État gagné par la
+// cible, soutien d'un membre du groupe), par voie et niveau puis par sort.
 // Mode `paliers` : chaque rencontre de chaque destination contre le groupe complet attendu à son palier (`attendu`) :
 // un front, un tireur, un soigneur et un lanceur des carrières que le relais du palier ouvre, portés par le plan
 // conseillé au niveau attendu, son équipement acheté aux échoppes du palier, leur voie apprise (`apprendreLaVoie`).
@@ -13,8 +13,7 @@
 //         npx tsx projets/roguelite/balayage.ts sorts <graines> [essai,essai…]
 import {
   DESTINATIONS,
-  canalDAchat,
-  selectionDuRoguelite,
+  suivreLePlanDuHeros,
   type Destination,
   type IdEtablissement,
   type Role,
@@ -32,7 +31,7 @@ import {
 } from './src/jeu';
 import { poserLaBourse, poserLesTrophees } from './src/jeu/bourse.testkit';
 import { bilanDesCombats } from '../../src/hote/combat';
-import { combattreEnAuto, JEU_DU_ROGUELITE, nomDeCreature, porterAuNiveau, refLabel, suivreLePlan, type Catalogue, type Combatant } from './src/noyau';
+import { combattreEnAuto, JEU_DU_ROGUELITE, nomDeCreature, porterAuNiveau, refLabel, sourceDeLaGraine, type Catalogue, type Combatant } from './src/noyau';
 import { levelsForCareer } from '../../src/noyau';
 import { composerLeJeu } from '../../src/hote/catalogue';
 /** Le héros `h` apprend à la Salle d'armes le Talent de sa voie et les sorts qu'elle lui propose, s'il en a une. */
@@ -60,7 +59,7 @@ function groupeAttendu(d: Destination, i: number): Combatant[] {
     const offertes = PROFILS.filter((p) => p.role === role && p.relais <= e.niveaux.relais);
     const { id } = recrue(e, offertes[i % offertes.length]).c;
     e.heros(id)!.c.xp = 1e6;
-    suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e, e.heros(id)!));
+    suivreLePlanDuHeros(e, id);
     apprendreLaVoie(e, e.heros(id)!);
     return e.heros(id)!.c;
   });
@@ -82,7 +81,7 @@ function balayer(N: number, destination: string | undefined, auPalier: boolean):
         });
         const { victoires, impasses, parCamp } = bilanDesCombats(issues);
         const courts = issues.filter((r) => r.pas.length < 5).length;
-        console.log(`${d.id} ${genre} ${ennemis.map(nomDeCreature).join('+')} : ${victoires}/${N} victoires, ${impasses} impasses, ${courts} courts, ${parCamp.heros?.morts ?? 0} morts, ${((Date.now() - t0) / N).toFixed(0)} ms`);
+        console.log(`${d.id} ${genre} ${ennemis.map((id) => nomDeCreature(id, composerLeJeu(JEU_DU_ROGUELITE.composition))).join('+')} : ${victoires}/${N} victoires, ${impasses} impasses, ${courts} courts, ${parCamp.heros?.morts ?? 0} morts, ${((Date.now() - t0) / N).toFixed(0)} ms`);
       }
     }
   }
@@ -100,7 +99,7 @@ const profil = (id: string): Profil => PROFILS.find((p) => p.id === id)!;
 function lanceur(e: PartieDuRoguelite, p: Profil, niveau: number, dieu: string | undefined, essais: readonly string[]): Heros {
   let h = recrue(e, p);
   while (dieu && dieuDe(h.c) !== dieu) h = recrue(e, p);
-  Object.assign(h.c, porterAuNiveau(h.c, niveau, e.etat.forgerUnId));
+  Object.assign(h.c, porterAuNiveau(h.c, niveau, e.etat.forgerUnId, sourceDeLaGraine));
   h.c.xp = 1e6;
   apprendreLaVoie(e, h);
   const voie = e.heros(h.c.id)!;
@@ -125,8 +124,8 @@ function compter(id: string, groupe: readonly Combatant[], ennemis: readonly str
 
 const cellule = (l: Lancers, combats: number): string => `${l.tentes} (${(l.tentes / combats).toFixed(1)}/combat) · ${l.reussis} · ${l.effet}`;
 
-/** Mesure les lancers de chaque voie du roster, niveau par niveau, sur `N` combats, avec et sans
- *  `magie-vdm-incantation`, puis par sort, tous niveaux confondus ; imprime deux tableaux Markdown. */
+/** Mesure les lancers de chaque voie du roster, niveau par niveau, sur `N` combats, puis par sort,
+ *  tous niveaux confondus ; imprime deux tableaux Markdown. */
 function mesurerLesSorts(N: number, essais: readonly string[]): void {
   const rencontres = DESTINATIONS.flatMap((d) => [...d.meutes, ...d.elites, d.boss].map((ennemis) => ({ ennemis, lieu: d })));
   const voies = [...PROFILS.filter((p) => p.voie).map((p) => ({ p, dieu: undefined as string | undefined, spec: p.voie!.spec })),
@@ -144,7 +143,7 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
           const e = nouvellePartie(7000 + i * 10);
           poserLaBourse(e, 1e6); poserLesTrophees(e, 99); while (!ameliorer(e, 'salle'));
           const h = lanceur(e, p, niveau, dieu, essais);
-          const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, Math.min(niveau, ...levelsForCareer(c, base).slice(-1).map((l) => l.level)), e.etat.forgerUnId))];
+          const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, Math.min(niveau, ...levelsForCareer(c, base).slice(-1).map((l) => l.level)), e.etat.forgerUnId, sourceDeLaGraine))];
           const { ennemis, lieu } = rencontres[i % rencontres.length];
           compter(h.c.id, groupe, ennemis, 9000 + i, lieu, cat, par);
         }
@@ -157,10 +156,9 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
       console.log(`| ${spec} | ${niveau} | ${cases[0]} | ${cases[1]} |`);
     }
   }
-  console.log('\n| Voie | Règle | Sort | Tentatives | Réussis | Avec effet |\n|---|---|---|---|---|---|');
-  for (const [cle, par] of parSort) {
-    const [spec, regle] = cle.split(' ');
-    for (const [s, l] of [...par].sort((a, b) => b[1].tentes - a[1].tentes)) console.log(`| ${spec} | ${regle} | ${refLabel('spells', { id: s })} | ${l.tentes} | ${l.reussis} | ${l.effet} |`);
+  console.log('\n| Voie | Sort | Tentatives | Réussis | Avec effet |\n|---|---|---|---|---|');
+  for (const [spec, par] of parSort) {
+    for (const [s, l] of [...par].sort((a, b) => b[1].tentes - a[1].tentes)) console.log(`| ${spec} | ${refLabel('spells', { id: s })} | ${l.tentes} | ${l.reussis} | ${l.effet} |`);
   }
 }
 

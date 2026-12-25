@@ -65,7 +65,7 @@ function halte(s: Etat): Commande[] {
   const plan = s.travelPlan;
   if (!plan?.interrupted) return [];
   const route = s.worldMap?.routes.find((r) => r.id === plan.routeId);
-  const bloque = route && !plan.sea && !plan.river &&
+  const bloque = route && !plan.sea && !plan.river && !plan.air &&
     devisDeTrajet(s, 'groupe', route, plan.fromPlaceId, plan.mode, { allure: vehiculeAuPas(plan, s.catalogue) ? undefined : plan.allure }).kmh <= 0;
   const reprise: Commande = {
     id: NOM_DE_VERBE.reprendreLeVoyage, titre: 'Reprendre le voyage',
@@ -150,7 +150,7 @@ function queteDeSemaine(s: Etat): [string, string] {
   ];
   const or = vue.gaspille;
   const perte = or ? ' À la clôture, la compagnie perdra ' + formatMoney(or) + '.' : '';
-  const planque = vue.heros.find(({ depot }) => !depot.refus && depot.max >= depot.pas &&
+  const planque = vue.heros.find(({ depot }) => depot && !depot.refus && depot.max >= depot.pas &&
     depot.genres.some((g) => g.valeur === 'planque' && !g.refus));
   const actif = vue.heros.find((h) => h.restantes && h.pratiquer);
   if (actif?.pratiquer) return [
@@ -194,12 +194,14 @@ export function cycle(o: PartieDeLHote): Cycle {
     aide: (comptoir?.colonie?.ruine ? 'La colonie sera détruite au prochain interlude si la menace subsiste. ' : '') + aide,
     issue: etablie ? 'victoire' : null, commandes: actions,
   });
-  if (s.partyWiped && !ici) return etape('Déroute sur la route', 'La compagnie ne peut plus avancer. Continuez pour rapatrier les colons au comptoir.');
+  if (s.partyWiped) return ici ? etape('Déroute', 'Plus personne ne tient debout. Continuez pour reprendre sur place.')
+    : etape('Déroute sur la route', 'La compagnie ne peut plus avancer. Continuez pour rapatrier les colons au comptoir.');
   if (s.interlude) return etape(...queteDeSemaine(s));
   if (s.travelRecap?.status === 'arrived') return etape('Arrivée à destination', s.travelRecap.arrivee === COLONIE
     ? 'Lisez le récit du retour puis continuez pour ouvrir une semaine au comptoir.'
     : 'Lisez le récit du voyage puis continuez pour explorer les lieux.');
   if (s.travelPlan?.interrupted) {
+    if (fenetre) return etape('Voyage interrompu', 'Répondez à la fenêtre ouverte. La route reprend ensuite.');
     if (s.travelRecap?.status === 'stalled' || actions.some((a) => a.id === NOM_DE_VERBE.reprendreLeVoyage && a.refus)) {
       const surcharge = s.party.find((h) => !h.dead && encumbrancePenalties(h, s.catalogue).immobile);
       if (surcharge) return etape('Alléger la charge', 'Ouvrez l’inventaire de ' + nomEnVue(s, surcharge.id) + ' et choisissez un objet à donner ou à poser au sol.');

@@ -1,0 +1,101 @@
+/**
+ * LES TRAVAUX DE DÉFENSE D'UN LIEU (MyEdO/game#7672) : les hommes d'un lieu clos (`MapPlace.assaut`) que `affecterDesHommes` met à un travail
+ * du catalogue (`mass-battle.json`) y font chacun une journée par jour, et fini, il ajoute sa Puissance à qui y soutient un
+ * siège, quel que soit son tenant. Une faction menacée y met sa milice. EERC 102 l.9-15 ; EERC 103 l.11-41 ; EERC 104 l.25
+ */
+import type { Compagnie, Jeu } from './etat';
+import type { Get, Set } from './flowTypes';
+import type { IdDeLieu } from '../lib/idDeLieu';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { constater } from './viesDesChefs';
+import type { MapPlace } from './worldMap';
+import { catalogueDu } from '../engine/catalogueDu';
+import { dayIndex } from '../engine/clock';
+import { avecLesHommes, effectifEnArmes, nombreDHommes, troupesDe, type HommeDuLieu } from '../engine/effectifs';
+import { tenantDe } from '../engine/factions';
+import { jaugeDuCatalogue, jaugesDuPorteur, palierDeLaJauge } from '../engine/jauges';
+import { currentSeason } from '../engine/travelStages';
+import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { ecrireAuLieu } from './etatsDesLieux';
+import { chefDuPoste, ecrireLEffectif, ecrireLEquipe, gardeDuLieu, postesRefuses, rappelerLesEquipes } from './garde';
+import { constaterAuLieu, noterAuLieu } from './humeurDesLieux';
+import { gouvernementEnPlace } from './villes';
+import { designeLeLieu, placeById } from './worldMap';
+
+type Travail = EntreeDuDataset<'massBattleTravaux'>;
+
+/** Les journées que le lieu `lieu` a faites au travail `travail`. PUR. */
+const journeesFaites = (s: Pick<Jeu, 'postesDesLieux'>, lieu: IdDeLieu, travail: Travail): number =>
+  s.postesDesLieux[lieu]?.travaux?.[travail.id]?.journees ?? 0;
+
+/** Ce que ses travaux finis ajoutent à la Puissance de qui défend le lieu `lieu` à un siège. PUR. EERC 109 l.41-45 */
+export const puissanceDesTravaux = (s: Pick<Jeu, 'postesDesLieux'> & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu): number =>
+  collectionDuCatalogue('massBattleTravaux', catalogueDu(s)).reduce((n, travail) => (journeesFaites(s, lieu, travail) >= travail.journees ? n + travail.puissance : n), 0);
+
+/** Les travaux des lieux avancent des jours franchis depuis la minute `debut`, à la clôture d'un tour : chaque homme en armes de
+ *  l'équipe y fait sa journée par jour, au plus `parJour` ; la milice au travail est une corvée des habitants (`constaterAuLieu`), et des soldats, un affront à leur chef (`constater`). Fini, le travail
+ *  rend ses hommes à leur poste, mécontente s'il le doit, et se dit au journal du tour, fait `travail-fini`. EERC 103 l.13, l.39-41 */
+export function avancerLesTravaux(get: Get, set: Set, debut: number): void {
+  const cat = catalogueDu(get());
+  const jours = dayIndex(get().gameTime) - dayIndex(debut);
+  if (jours <= 0) return;
+  for (const { id: lieu } of get().worldMap?.places ?? []) {
+    for (const travail of collectionDuCatalogue('massBattleTravaux', cat)) {
+      const s = get();
+      const equipe = effectifEnArmes(s.postesDesLieux[lieu]?.travaux?.[travail.id]?.equipe ?? {}, currentSeason(s.gameTime, cat));
+      const bras = Math.min(nombreDHommes(equipe), travail.parJour ?? Infinity);
+      if (bras === 0) continue;
+      const journees = Math.min(travail.journees, journeesFaites(s, lieu, travail) + bras * jours);
+      ecrireAuLieu(get, set, 'postesDesLieux', lieu, (e) => ({ ...e, travaux: { ...e?.travaux, [travail.id]: { ...e?.travaux?.[travail.id], journees } } }));
+      if (nombreDHommes(equipe, 'milice') > 0) constaterAuLieu(get, set, lieu, 'corvee');
+      if (nombreDHommes(equipe, 'garnison') > 0) constater(get, set, { lieu, poste: 'garnison' }, 'soldatsAuxTravaux');
+      if (journees < travail.journees) continue;
+      rappelerLesEquipes(get, set, lieu, undefined, travail.id);
+      if (travail.mecontente) noterAuLieu(get, set, lieu, jaugeDuCatalogue(travail.mecontente.jauge.id, cat), travail.mecontente.facteur.id);
+      s.ecrireAuJournal({ sorte: 'tour', fait: { genre: 'travail-fini', numero: s.tourDeCampagne!.numero, lieu: designeLeLieu(s.worldMap, lieu), travail: { id: travail.id, nom: travail.label } } });
+    }
+  }
+}
+
+/** Les habitants du lieu `lieu` sont-ils agités : une de ses jauges a quitté le palier de sa base. PUR. EERC 108 l.9 */
+const agite = (s: Jeu & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu): boolean => jaugesDuPorteur('lieu', catalogueDu(s)).some((jauge) => {
+  const etat = s.postesDesLieux[lieu]?.jauges?.[jauge.id];
+  return etat !== undefined && palierDeLaJauge(jauge, etat.score)?.id !== palierDeLaJauge(jauge, jauge.base)?.id;
+});
+
+/** Met la milice en armes du lieu `lieu` au travail `travail`, à concurrence des bras qu'il occupe encore par jour et de ses journées restantes. */
+function mettreAuTravail(get: Get, set: Set, lieu: IdDeLieu, travail: Travail): void {
+  const s = get();
+  const chantier = s.postesDesLieux[lieu]?.travaux?.[travail.id];
+  let places = Math.min(travail.parJour ?? Infinity, travail.journees - journeesFaites(s, lieu, travail)) - nombreDHommes(chantier?.equipe);
+  const { effectif = {} } = placeById(s.worldMap!, lieu)!;
+  for (const { poste, id, nombre } of troupesDe(effectifEnArmes({ milice: effectif.milice }, currentSeason(s.gameTime, catalogueDu(s))))) {
+    const pris = Math.min(places, nombre);
+    if (pris <= 0) return;
+    places -= pris;
+    const homme: HommeDuLieu = { poste, id };
+    ecrireLEffectif(get, set, lieu, (e) => avecLesHommes(e, homme, -pris));
+    ecrireLEquipe(get, set, lieu, travail.id, (e) => avecLesHommes(e, homme, pris));
+  }
+}
+
+/** Le lieu clos `place` est-il à l'ordre d'une faction, qui y dispose de sa milice : nul héros ne la commande. PUR. */
+const auxOrdresDUneFaction = (s: Jeu, { id: lieu, assaut, effectif }: MapPlace): boolean => {
+  const tenant = tenantDe(s, { lieu });
+  return assaut !== undefined && effectif?.milice !== undefined && tenant !== null && 'faction' in tenant && !chefDuPoste(s, lieu, 'milice')?.heros;
+};
+
+/** Les travaux que chaque faction ordonne à ses lieux clos, à la clôture du tour : menacé (`menacee`, sur sa garde), le lieu met sa milice aux
+ *  travaux qui lui restent, ceux qui rendent le plus de Puissance par journée d'abord ; la menace passée, ou ses habitants agités (`agite`), elle
+ *  revient à son poste. Un lieu gouverné ne l'y met que si son conseil l'a votée (`EtatDeVille.corvee`). Valeur maison. EERC 102 l.9-15 */
+export function ordonnerLesTravaux(get: Get, set: Set, menacee: (garde: Compagnie, lieu: IdDeLieu) => boolean): void {
+  const travaux = [...collectionDuCatalogue('massBattleTravaux', catalogueDu(get()))].sort((a, b) => b.puissance / b.journees - a.puissance / a.journees);
+  for (const place of get().worldMap?.places ?? []) {
+    const s = get();
+    if (!auxOrdresDUneFaction(s, place)) continue;
+    const garde = gardeDuLieu(s, place.id);
+    const refusee = gouvernementEnPlace(s, place) !== undefined && !s.villes[place.id]?.corvee;
+    if (refusee || !garde || !menacee(garde, place.id) || agite(s, place.id) || postesRefuses(s, place.id).includes('milice')) rappelerLesEquipes(get, set, place.id, ['milice']);
+    else for (const travail of travaux) if (journeesFaites(get(), place.id, travail) < travail.journees) mettreAuTravail(get, set, place.id, travail);
+  }
+}

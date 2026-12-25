@@ -2,8 +2,10 @@
  * LES DÉS DES TESTS (#2817, `.claude/rules/tests.md`) : le seul site où un test obtient un `RNG`
  * (`src/engine/dice.ts`), semé ou imposé. Aucun test ne forge le sien.
  */
-import { makeRNG, type RNG, type RNGAGraine } from './dice';
-export { deMax } from './dice';
+import { makeRNG, rollDice, type LancerUnDe, type RNG, type RNGAGraine } from './dice';
+
+/** Chaque tirage rend la borne haute de sa plage. */
+export const deMax: RNG = { int: (_min, max) => max };
 
 /** RNG semé des tests, pour un jet dont la valeur n'est pas l'objet de l'assertion. */
 export const desDuTest: RNG = makeRNG(1);
@@ -41,3 +43,6 @@ export const deDeLaPartie = (rng: RNG): RNGAGraine => ({
 
 /** Un RNG qu'aucun tirage ne doit atteindre : le chemin testé ne lance aucun dé. */
 export const aucunDe: RNG = { int: () => { throw new Error('[dés du test] tirage sur un chemin sans dé'); } };
+
+/** Les dés que demande une fonction pure, lancés à `rng`. */
+export const auxDes = (rng: RNG): LancerUnDe => (de) => rollDice(de, rng);

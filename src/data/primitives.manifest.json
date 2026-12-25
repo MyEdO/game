@@ -54,6 +54,15 @@
     "verrou": "roll-seam-exclusivity-guard.test.ts"
   },
   {
+    "id": "sourceDeDes",
+    "type": "primitives.manifest",
+    "label": "SourceDeDes : sourceDeLaGraine/sourceAuxFaces/sourceSansDe",
+    "fichier": "src/noyau/rollSeam.ts",
+    "concept": "la source marquée des dés d'une fiche de PNJ : par clé de flux, chaque jet est un `DiceSpec` entier et son libellé, rendu à sa face naturelle ; la face est celle de la graine, celle tombée sous sa clé (avec la liste des jets demandés), ou un refus nommé (`DeSansPorte`)",
+    "perimetre": "`spawnEnemy`, `ficheDEntite`, `nomDEntite` et les fonctions du moteur qui tirent une fiche (`randomizeChars`, `sortsDuPnj`, `porterAuParcours`, `argentDuPnj`, `tirerLesDetails`, `generateName`)",
+    "verrou": "source-de-des.test.ts, murs/marques"
+  },
+  {
     "id": "echecSansJet",
     "type": "primitives.manifest",
     "label": "ECHEC_SANS_JET/estJete",
@@ -153,15 +162,6 @@
     "verrou": "table-lookup-guard.test.ts"
   },
   {
-    "id": "tirerLaTable",
-    "type": "primitives.manifest",
-    "label": "tirerLaTable",
-    "fichier": "src/engine/ops.ts",
-    "concept": "développement d'une op `rollTable` en rangées tirées (ops + dé `rolled`), sans rien appliquer : table en ligne ou `table: { id }`, `mod`, `addNegativeSL` sur le `sl` du contexte, `extraRollsPerStep` borné aux pas de Surincantation ; un jet par rangée rendue, à la demande",
-    "perimetre": "`applyOps` (rangée appliquée à la cible), `appliquerAuNavire` (rangées remises en file du navire), tout appelant sans fiche qui tire une table d'ops",
-    "verrou": "src/engine/tirer-la-table.test.ts"
-  },
-  {
     "id": "exposerALaMaladie",
     "type": "primitives.manifest",
     "label": "exposerALaMaladie",
@@ -254,9 +254,9 @@
   {
     "id": "herosPlaces",
     "type": "primitives.manifest",
-    "label": "herosPlaces/placeDuHeros/compagnieParId/effectifDeLaCompagnie/membresDebout/membresDeLaCompagnieDuGroupe/herosHorsScene/membreParId/factionDuMembre/avecLaCompagnie",
+    "label": "herosPlaces/placeDuHeros/placeDuPorteur/compagnieParId/effectifDeLaCompagnie/membresDebout/membresDeLaCompagnieDuGroupe/herosHorsScene/membreParId/factionDuMembre/avecLaCompagnie",
     "fichier": "src/noyau/compagnies.ts",
-    "concept": "héros à sa place unique, le groupe engagé ou la réserve d'une compagnie ; effectif d'une compagnie et ses membres debout ; héros qu'un verbe hors scène désigne ; faction dont un combattant est membre, celle de la compagnie de sa place pour un héros placé, lue par `groupesDe` par le lecteur de faction que pose `brancherLeJeu` ; écriture d'une compagnie par id",
+    "concept": "héros à sa place unique, le groupe engagé ou la réserve d'une compagnie, et celle d'une bête possédée, la place de son maître ; effectif d'une compagnie et ses membres debout ; héros qu'un verbe hors scène désigne ; faction dont un combattant est membre, celle de la compagnie de sa place pour un héros placé, lue par `groupesDe` par le lecteur de faction que pose `brancherLeJeu` ; écriture d'une compagnie par id",
     "perimetre": "toute lecture d'un héros hors de la file de combat, d'une compagnie ou de sa réserve ; toute lecture de l'appartenance à une faction ; toute écriture d'une compagnie par id (#5251, #5252, #5474)",
     "verrou": "compagnies.hors-store.test.ts"
   },
@@ -274,8 +274,8 @@
     "type": "primitives.manifest",
     "label": "depenserPx",
     "fichier": "src/noyau/partyFlow.ts",
-    "concept": "dépense de PX d'un héros : refus en combat, puis écriture par id, et le fait `px` de l'écart non nul sous la source de la dépense",
-    "perimetre": "tout achat de progression, rachat de prothèse, changement de Carrière (#2312)",
+    "concept": "dépense de PX d'un porteur, ou de plusieurs en une fois : refus en combat, puis écriture par id, et le fait `px` de chaque écart non nul sous la source de la dépense",
+    "perimetre": "tout achat de progression, rachat de prothèse, changement de Carrière (#2312), don du maître à sa bête (`donnerDesPx`, #7465)",
     "verrou": "couture-de-retour.hors-store.test.ts"
   },
   {
@@ -283,7 +283,7 @@
     "type": "primitives.manifest",
     "label": "crediterLesPx",
     "fichier": "src/noyau/partyFlow.ts",
-    "concept": "crédit de PX : chaque héros visé, vivant et sans patron, reçoit son montant lu sur lui, et chacun de ses Hommes de main vivants la moitié arrondie à l'inférieur de chaque gain ; écriture par id, un fait `px` par héros crédité",
+    "concept": "crédit de PX : chaque héros visé, vivant et sans patron, reçoit son montant lu sur lui, et chacun de ses Hommes de main vivants, comme chacune de ses bêtes nées en Personnage, vivantes et avec lui, la moitié arrondie à l'inférieur de chaque gain ; écriture par id, un fait `px` par porteur crédité",
     "perimetre": "op du monde `px` (feuille de scène, `onVictory`, rangée de table, roguelite), Ambitions (#4907)",
     "verrou": "hommes-de-main.hors-store.test.ts ; couture-de-retour.hors-store.test.ts"
   },
@@ -328,7 +328,7 @@
     "type": "primitives.manifest",
     "label": "simulerAchatsDeProgression/jouerAchatDeProgression",
     "fichier": "src/noyau/partyFlow.ts",
-    "concept": "prévision des achats de Caractéristiques, Compétences, Talents, sorts et changements de carrière par les résolveurs de leurs verbes : héros après les achats réussis, Corruption d'un achat comprise, coûts unitaires et premier refus, l'achat qui franchirait le seuil de Corruption refusé ; leur jeu dans une partie (`jouerAchatDeProgression`, remise de PX du sort comprise), seule couture qui applique la Corruption d'un achat",
+    "concept": "prévision des achats de Caractéristiques, Compétences, Talents, Traits de carrière, sorts et changements de carrière par les résolveurs de leurs verbes : héros après les achats réussis, Corruption d'un achat comprise, coûts unitaires et premier refus, l'achat qui franchirait le seuil de Corruption refusé ; leur jeu dans une partie (`jouerAchatDeProgression`, remise de PX du sort comprise), seule couture qui applique la Corruption d'un achat",
     "perimetre": "devis et aperçu des effets d'un achat de progression",
     "verrou": "src/noyau/gestes-hors-combat.hors-store.test.ts"
   },
@@ -365,7 +365,7 @@
     "label": "pointVise/cibleDegagee/CibleVisee",
     "fichier": "src/noyau/monde/lineOfSight.ts",
     "concept": "le point (case et hauteur) qu'un combattant vise sur une cible, seule visée de toute Ligne de Vue de combat, distance de tir et site qui vise une cible : la `pos` d'une créature ; pour une cible dont la `pos` n'est qu'une ancre de la scène (`ancreDeLaScene`), la face exposée d'une structure (`structureAimCell`) ou, pour un navire sur ses ponts, la case du pont le plus haut de son empreinte la plus proche que la Ligne de Vue dégage ; `cibleDegagee` tranche la Ligne de Vue vers ce point (#4106)",
-    "perimetre": "attaque à distance et couvert (`attackEnv`, `combatFlow.ts`), Ligne de Vue d'un sort vers sa cible (`castTargetSightBlocked`), tir réflexe, Tir rapide du joueur (`declencherLeTirPreventif`, `combatSlice.ts`), survol des cibles hors de vue d'un sort (`castOutOfSightTargetIds`), cibles d'un sort de zone (`spellSightBlocked`), contre-sort (`counterspellCandidates`), IA (`ai.ts`), combattants vus d'un porteur (`porteurs.ts`), hauteur visée de la distance de combat (`footprint.ts`)",
+    "perimetre": "attaque à distance et couvert (`attackEnv`, `combatFlow.ts`), Ligne de Vue d'un sort vers sa cible (`castTargetSightBlocked`), tir réflexe, Tir rapide du joueur (`declencherLeTirPreventif`, `combatSlice.ts`), survol des cibles hors de vue d'un sort (`castOutOfSightTargetIds`), cibles d'un sort de zone (`spellSightBlocked`), contre-sort (`counterspellCandidates`), IA (`ai.ts`), combattants vus d'un porteur (`porteurs.ts`), hauteur visée de la distance de combat (`distanceDeCombat`)",
     "verrou": "src/noyau/scenarios/visee-de-la-coque.hors-store.test.ts"
   },
   {
@@ -625,7 +625,7 @@
     "type": "primitives.manifest",
     "label": "traitsDuPorteur/resoudreTrait",
     "fichier": "src/engine/statEntry.ts",
-    "concept": "la SEULE entrée d'un Trait posé (`TraitPose`, forme authorée inférée de `traitInstanceSchema`) vers l'instance de jeu (`TraitInstance`) : `traitsDuPorteur` prend chaque fourchette (`plage`) au rappel reçu (`tirerLaFourchette`, ou le refus d'`assemblerLeHeros`), puis résout ; son Indice formulé se lit sur le référent du porteur (`PorteurDeTraits` : le profil au statbloc, le lanceur à l'octroi par `traitsOctroyes`, `engine/traitOctroye.ts`, qui tire aussi la Cible), et les Traits qu'il confère (`confere`) se résolvent avec lui ; `resoudreTrait` ne prend qu'une pose tirée (`PoseTiree`, au type) ; la provenance de livre (`source`, `alsoIn`, `maison`) reste à la donnée, `src` dit qui a accordé l'instance",
+    "concept": "la SEULE entrée d'un Trait posé (`TraitPose`, forme authorée inférée de `traitInstanceSchema`) vers l'instance de jeu (`TraitInstance`) : `traitsDuPorteur` prend chaque fourchette (`plage`) au rappel reçu (`tirerLaFourchette`, la source de dés d'une fiche de PNJ (`SourceDeDes`), ou le refus d'`assemblerLeHeros`), puis résout, et `traitsSansTirage` résout sans dé la pose qu'une op, un passif, une mutation ou une structure accorde, sa fourchette refusée ; son Indice formulé se lit sur le référent du porteur (`PorteurDeTraits` : le profil au statbloc, le lanceur à l'octroi par `traitsOctroyes`, `engine/traitOctroye.ts`), et les Traits qu'il confère (`confere`) se résolvent avec lui ; `resoudreTrait` ne prend qu'une pose tirée (`PoseTiree`, au type) ; la provenance de livre (`source`, `alsoIn`, `maison`) reste à la donnée, `src` dit qui a accordé l'instance",
     "perimetre": "`traitsDuPorteur` : spawn d'une créature ou d'un statbloc (Traits, optionnels), invocation (`summon.addTraits`), rendu d'exploration d'une entité, Trait racial à la création de héros, Structure, et par `traitsOctroyes` les ops `grantTrait` (dont la Forme bestiale, `polymorph.ts`) et `domeWard`, et le passif `grantTrait` d'une mutation ; `resoudreTrait`, sur une pose littérale : Traits appris d'un statbloc, outil de développement",
     "verrou": "src/engine/statEntry.test.ts"
   },
@@ -650,9 +650,9 @@
   {
     "id": "paDuTrait",
     "type": "primitives.manifest",
-    "label": "armureDuTrait/sourceDuTraitA/sourcesDArmureA/armourPhysiqueAt/userLePADuTrait",
+    "label": "estUnTraitDArmure/sourcesDuTraitA/sourcesDArmureA/armourPhysiqueAt/userLePADuTrait",
     "fichier": "src/engine/armourBypass.ts",
-    "concept": "les PA de l’Armure de Trait à une Localisation sont l’Indice net de l’usure portée par l’instance ; le lecteur donne aussi la matière et la nature portée, le total physique les ajoute aux autres PA, et l’usure suit la même instance",
+    "concept": "les PA des Traits Armure à une Localisation, une couche par matière, la plus haute, à l’Indice net de l’usure de son instance ; chaque source donne sa matière et sa nature portée, le total physique les somme aux autres PA, et l’usure frappe la couche extérieure avant la peau",
     "perimetre": "mitigation, contournement selon la matière, Déviation et autres dégâts d’armure, pénalité d’incantation, IA, fiche de combattant et armure de statbloc dessinée",
     "verrou": "src/engine/armourBypass.test.ts, src/noyau/self-maneuver-transform.hors-store.test.ts"
   },
@@ -698,7 +698,7 @@
     "label": "trappingsEnVente/bandesDe",
     "fichier": "src/data/schemas/catalogue/objets.ts",
     "concept": "vue des trappings OFFERTS au joueur : les instanciables ouverts par leur règle optionnelle (`gatedByRule`), moins les pièces d'armure qu'une armure d'une pièce remplace (`bandesDe`, sa règle active, armures de monture exclues)",
-    "perimetre": "fabrication (`craftCatalog`), commande (`orderCatalog`), stock marchand (`computeFreshStockLines`) ; `bandesDe` : cases de carrière (`casesDeCarriere.ts`), plan d'un niveau (`planDuNiveau.ts`), conversion des possessions (`armuresSousLesRegles`, `src/engine/items.ts`)",
+    "perimetre": "fabrication (`craftCatalog`), commande (`orderCatalog`), stock marchand (`tirerLeReassort`) ; `bandesDe` : cases de carrière (`casesDeCarriere.ts`), plan d'un niveau (`planDuNiveau.ts`), conversion des possessions (`armuresSousLesRegles`, `src/engine/items.ts`)",
     "verrou": "src/data/armure-regles-rapides.test.ts"
   },
   {
@@ -769,7 +769,7 @@
     "type": "primitives.manifest",
     "label": "executerFlow/HoteDeFlow",
     "fichier": "src/engine/flowCore.ts",
-    "concept": "exécution d'un Flow à pile, seul marcheur : la marche décide `seq` et `if` (Conditions lues au nœud, `conditions()` de l'hôte) ; l'hôte décide la feuille, le Test et le choix, vide son lot avant chaque décision (`avantDecision`) et rend, par nœud, la poursuite, un Flow joué en tête ou l'arrêt ; `reste()` retire la continuation qu'il confie en suspendant",
+    "concept": "exécution d'un Flow à pile, seul marcheur : la marche décide `sequence` et `si` (Conditions lues au nœud, `conditions()` de l'hôte) ; l'hôte décide la feuille, le Test, le choix et la répartition (jouée au seul lancer d'un sort, `runCombatFlow`), vide son lot avant chaque décision (`avantDecision`) et rend, par nœud, la poursuite, un Flow joué en tête ou l'arrêt ; `reste()` retire la continuation qu'il confie en suspendant",
     "perimetre": "`runFlow` (scène), `runCombatFlow` (combat), `runPureFlowLines` (effet déclenché pur), le consommable bu hors combat (`consumableFlow.ts`)",
     "verrou": "src/marcheurs-de-flow-guard.test.ts"
   },
@@ -828,6 +828,15 @@
     "verrou": "src/noyau/monde/sceneMemo.test.ts ; mémo nourri d'un corpus refusé (`MEMOS`, `scripts/guards/lib/analyseRetenue.mjs`, `src/analyse-retention-guard.test.ts`)"
   },
   {
+    "id": "paresseux",
+    "type": "primitives.manifest",
+    "label": "paresseux/champParesseux",
+    "fichier": "src/lib/paresseux.ts",
+    "concept": "une valeur CONSTRUITE au premier accès, puis figée : `champParesseux` en pose le champ sur un objet, `paresseux` en fait une table entière depuis ses fabriques ; copiée à plat, elle est lue",
+    "perimetre": "toute vue bâtie souvent dont peu de champs se lisent (`src/engine/actorView.ts`, `src/noyau/monde/advancement.ts`, `src/noyau/rollFlowSpecs.ts`)",
+    "verrou": "src/lib/paresseux.test.ts"
+  },
+  {
     "id": "catalogue",
     "type": "primitives.manifest",
     "label": "composer/bibliothequeDe/entreeDe/collectionDuCatalogue/regle/ouvertParSaRegle/catalogueDeTest",
@@ -859,7 +868,7 @@
     "type": "primitives.manifest",
     "label": "lecturesDesIds/idsDe/idsDeLaSousListe/refusDeLEntree/catalogueSpecs/specAuCatalogue/estSpecialisable/refusDeSpec/idsDeLEspaceSous/poolDeSpecs/specsLuesSous/refLueSous/competencesLuesSous/specCatalogOf",
     "fichier": "src/data/schemas/catalogue/ids.ts",
-    "concept": "les lectures d'ids et de spécialisations sous un catalogue passé (#5070), `cat` requis en dernier paramètre : une seule implémentation (`lecturesDesIds(lire, cat)`, `grammaire/ref.ts`, mémoïsée par la lecture puis par le catalogue), paramétrée par une lecture d'ids tolérante (`LectureDIds`, `undefined` : aucun espace ; la lecture DÉSIGNÉE lève) ; `ids.ts` la lie au lecteur de `cat` (`lecteurDe`, `references.ts`), qui lit les espaces de noms de chaque document au plan généré (`ESPACES_DU_FICHIER`, `espacesDuSchema`, `grammaire/collection-cle.ts`), sans le registre généré, et lit `undefined` sous une suite nichée d'un vocabulaire ; `poolDeSpecs(def, cat)` rend le pool de spécialisations d'une Compétence ou d'un Talent, sans le Groupe d'armes qui s'y lit sous un autre au cœur de la partie (`groupeLuSous`), que `specPoolOf` et `SPEC_SOURCES[…].pool()` lisent sous `catalogueDuProcessus()` (fossile 3) ; `specsLuesSous(def, specs, cat)` désigne des spécialisations sous `cat`, chacune d'une source de Groupes d'armes sous le Groupe où elle se lit, sans doublon : la seule normalisation des spécialisations, aux désignations, jamais aux comparaisons ; `refLueSous(dataset, ref, cat)` l'applique à une référence (spécialisation fixe ou au choix : emplacements de carrière, `slotOptionsFromRef`, `designer` ; fiches de carrière du Codex), `competencesLuesSous(list, cat)` aux Compétences imprimées d'un profil, une instance relue fusionnée à la valeur imprimée la plus haute (`competencesDesignees`, fiche de créature du Codex) ; `specCatalogOf(def, cat)` énumère tous les ids de `specs[]`, y compris les entrées `pool: false`, ou le pool de la source partagée si `specsSource` est renseigné ; un appelant sans `cat` lit `lecturesDuProcessus()` (`src/data/lecturesDuProcessus.ts`, fossile 8)",
+    "concept": "les lectures d'ids et de spécialisations sous un catalogue passé (#5070), `cat` requis en dernier paramètre : une seule implémentation (`lecturesDesIds(lire, cat)`, `grammaire/ref.ts`, mémoïsée par la lecture puis par le catalogue), paramétrée par une lecture d'ids tolérante (`LectureDIds`, `undefined` : aucun espace ; la lecture DÉSIGNÉE lève) ; `ids.ts` la lie au lecteur de `cat` (`lecteurDe`, `references.ts`), qui lit les espaces de noms de chaque document au plan généré (`ESPACES_DU_FICHIER`, `espacesDuSchema`, `grammaire/collection-cle.ts`), sans le registre généré, et lit `undefined` sous une suite nichée d'un vocabulaire ; `poolDeSpecs(def, cat)` rend le pool de spécialisations d'une Compétence ou d'un Talent, sans le Groupe d'armes qui s'y lit sous un autre au cœur de la partie (`groupeLuSous`), que `specPoolOf` et `SPEC_SOURCES[…].pool()` lisent sous `catalogueDuProcessus()` (fossile 3) ; `specsLuesSous(def, specs, cat)` désigne des spécialisations sous `cat`, chacune d'une source de Groupes d'armes sous le Groupe où elle se lit, sans doublon : la seule normalisation des spécialisations, aux désignations, jamais aux comparaisons ; `refLueSous(dataset, ref, cat)` l'applique à une référence (spécialisation fixe ou au choix : emplacements de carrière, `slotOptionsFromRef`, `designer` ; fiches de carrière du Codex), `competencesLuesSous(list, cat)` aux Compétences imprimées d'un profil, une instance relue fusionnée à la valeur imprimée la plus haute (`competencesDesignees`, fiche de créature du Codex) et à celles d'une espèce de naissance, sans valeur (`naissanceDuFamilier.ts`) ; `specCatalogOf(def, cat)` énumère tous les ids de `specs[]`, y compris les entrées `pool: false`, ou le pool de la source partagée si `specsSource` est renseigné ; un appelant sans `cat` lit `lecturesDuProcessus()` (`src/data/lecturesDuProcessus.ts`, fossile 8)",
     "perimetre": "toute lecture des ids, sous-listes et spécialisations d'un type hors du parse d'un schéma : sélecteurs, saisie au format livre (`refFormatLivre.ts`), création de personnage, emplacements de carrière (`slotCovers`, `wildcardSpecs`), éditeur, scénarios de test ; on lit sous le `cat` reçu en dernier paramètre ; dans un raffinement, ce `cat` vient de `lire.catalogueLu(…)`",
     "verrou": "src/data/schemas/catalogue/references.test.ts ; src/data/schemas/grammaire/grammaire.test.ts ; src/data/ids-vivants-regime.test.ts ; src/data/schemas/defs-scenes/spec-une-porte.test.ts ; src/data/schemas/grammaire/espacesDuSchema.test.ts ; src/engine/careerSlots.test.ts"
   },
@@ -1489,7 +1498,7 @@
     "type": "primitives.manifest",
     "label": "MaximumDesBlessures/effectiveMaxWounds/blessuresPosees/blessuresReconciliees",
     "fichier": "src/engine/characteristics.ts",
-    "concept": "Blessures d’un porteur (#1463) : le maximum est une marque de type (`MaximumDesBlessures`, `engine/types.ts`, en lecture seule) qui vaut `effectiveMaxWounds` (formule du profil courant à la Taille courante `tailleCourante`, × 5 sous le Trait Nuée, porteurs de `passiveMods`, effets, plus l’écart du livre `wounds.ecart`, requis, posé à la naissance), que forgent seules `blessuresPosees` (porteur né, profil en main : au maximum dérivé ou au B imprimé ; les fixtures de `engine/combattantDeTest.testkit.ts` y passent sur le profil de leur porteur : `blessuresDeBase`, `blessuresSurLeProfil` pour un littéral de combattant, `combattantDeTest`) et `blessuresReconciliees` (le maximum recalé, les Points perdus conservés, plancher 0, part sous 0 dans `perduesSousZero` tant que le courant est 0), dont la seule porte en jeu est `reconcilierLesBlessures` (`engine/conditions.ts`, la baisse du courant dite par `loseWounds`) ; refusés : le nombre posé à la main (littéral, spread sans cast) et l’affectation (`readonly`) au type, le cast qui nomme la marque au lint (`murs/marques`) ; non murés, limites assumées au site de la marque : `Object.assign(c.wounds, { max })` et le cast par type indexé (`as Combatant['wounds']`, `as Combatant['wounds']['max']`)",
+    "concept": "Blessures d’un porteur (#1463) : le maximum est une marque de type (`MaximumDesBlessures`, `engine/types.ts`, en lecture seule) qui vaut `effectiveMaxWounds` (formule du profil courant à la Taille courante `tailleCourante`, × 5 sous le Trait Nuée, porteurs de `passiveMods`, effets, plus l’écart du livre `wounds.ecart`, requis, posé à la naissance), que forgent seules `blessuresPosees` (porteur né, profil en main : au maximum dérivé ou au B imprimé ; les fixtures de `engine/combattantDeTest.testkit.ts` y passent sur le profil de leur porteur : `blessuresDeBase`, `blessuresSurLeProfil` pour un littéral de combattant, `combattantDeTest`) et `blessuresReconciliees` (le maximum recalé, les Points perdus conservés, plancher 0, part sous 0 dans `perduesSousZero` tant que le courant est 0), dont la seule porte en jeu est `reconcilierLesBlessures` (`engine/conditions.ts`, la baisse du courant dite par `loseWounds`) ; refusés : le nombre posé à la main (littéral, spread sans cast) et l’affectation (`readonly`) au type, le cast qui nomme la marque au lint (`murs/marques`) ; non murés, limites assumées au site de la marque : `Object.assign(c.wounds, { max })` et le cast par type indexé (`as Combatant['wounds']`, `as Combatant['wounds']['max']`) ; toute perte de Points s’écrit par `oterLesBlessures` (`engine/conditions.ts`), qui relève celles du feu (`wounds.deFeu`, lues bornées par `blessuresDeFeu`) selon les Types de ses Dégâts (`typesDeDegats.ts`)",
     "perimetre": "constructeurs de combattants, coutures du moteur, transition de l’état (`noyau/transitionDuJeu.ts`), fixtures de test",
     "verrou": "src/engine/blessures-coutures.test.ts ; murs/marques (src/noyau/built-brand-lint.test.ts)"
   },
@@ -1541,9 +1550,9 @@
   {
     "id": "ciblesAcquises",
     "type": "primitives.manifest",
-    "label": "CiblesAcquises/ciblesDAnimositeAcquise/ciblesDePhobieDuNoir/ciblesDeTrauma/TRAITS_DE_TRAUMA/calmeDAcquisition/traitAcquis/traitsPsyPossedes/TypeAcquis",
+    "label": "CiblesAcquises/ciblesDAnimositeAcquise/ciblesDePhobieDuNoir/ciblesDeTrauma/TRAITS_DE_TRAUMA/traitAcquis/traitsPsyPossedes/TypeAcquis",
     "fichier": "src/engine/psychology.ts",
-    "concept": "les Cibles d’un Trait psy acquis en cours de partie (ADE II 09 l.9, l.15, règle `psycho-acquisition-optionnelle`) : les candidats et la Cible par défaut (`CiblesAcquises`) de l’Animosité qu’offre le tueur (`ciblesDAnimositeAcquise`, Races de l’appartenance du porteur et vue perçue du tueur) de la Phobie du noir qu’offrent les Terreurs subies (`ciblesDePhobieDuNoir`, `Combatant.terreursSubies`) et du Trait d’un Trauma (`ciblesDeTrauma`, les Groupes d’appartenance, sans défaut ; `TRAITS_DE_TRAUMA`, ADE II 09 l.21, LDB 21 l.93), le Test de Calme d’acquisition à sa difficulté (`calmeDAcquisition`), et le Trait acquis envers la Cible retenue avec les Traits possédés qu’il remplace (`traitAcquis`, `traitsPsyPossedes` : fiche et suspensions d’un effet) — lectures révisables #3045",
+    "concept": "les Cibles d’un Trait psy acquis en cours de partie (ADE II 09 l.9, l.15, règle `psycho-acquisition-optionnelle`) : les candidats et la Cible par défaut (`CiblesAcquises`) de l’Animosité qu’offre le tueur (`ciblesDAnimositeAcquise`, Races de l’appartenance du porteur et vue perçue du tueur) de la Phobie du noir qu’offrent les Terreurs subies (`ciblesDePhobieDuNoir`, `Combatant.terreursSubies`) et du Trait d’un Trauma (`ciblesDeTrauma`, les Groupes d’appartenance, sans défaut ; `TRAITS_DE_TRAUMA`, ADE II 09 l.21, LDB 21 l.93), et le Trait acquis envers la Cible retenue avec les Traits possédés qu’il remplace (`traitAcquis`, `traitsPsyPossedes` : fiche et suspensions d’un effet) — lectures révisables #3045",
     "perimetre": "Animosité sur un Destin dépensé, Phobie du noir sur une Terreur ratée, Trauma sur une Ambition anéantie",
     "verrou": "src/engine/animosite-acquise.test.ts, src/engine/phobie-du-noir.test.ts, src/engine/psychology.test.ts"
   },
@@ -1555,6 +1564,15 @@
     "concept": "la Cible d’un Trait psy acquis envers une Cible, retenue par le porteur surfacé à l’étape `cibleAcquise` (`combat/triggeredTest.ts`) quand plusieurs s’offrent ou sans Cible par défaut, sinon la Cible par défaut posée d’office (`acquerirLeTrait`) ; le Trait d’un Trauma choisi à l’étape `traitDeTraumatisme`, sans défaut, avant sa Cible (`ouvrirLeTrauma`) ; seul poseur d’un Trait acquis envers une Cible et du fait `effet` de son octroi (`poserLeTraitAcquis`, par `grantPsychTrait`) ; seul point d’écriture d’une Terreur subie, par un combattant qui suit les règles de Personnage (`subirLaTerreur`, `followsCharacterRules`)",
     "perimetre": "Animosité sur un Destin dépensé (`combatSlice.ts`), Trauma sur une Ambition anéantie (Effet `ambitionLost`, `combatEffects.ts`), Phobie du noir sur une Terreur ratée (`combatFlow.ts`, `combat/turnHooks.ts`, `encounterPsychFlow.ts`, sa cause parmi les sources de la scène)",
     "verrou": "src/noyau/psych-acquisition.hors-store.test.ts"
+  },
+  {
+    "id": "accueilDuGroupe",
+    "type": "primitives.manifest",
+    "label": "accueilDuGroupe/visiteursEnVue/haisDuPnj/refusDInteragir/haisDeLInterlocuteur",
+    "fichier": "src/noyau/accueil.ts",
+    "concept": "l’accueil du groupe dans l’établissement à Échelon de sa scène : ses visiteurs, leur étiquette manquante, leurs identités d’emprunt et la table d’accueil du lieu (`accueilDuGroupe`), que la fiche d’un personnage de la scène reçoit en Traits dérivés à chaque lecture (`poserLAccueil`, `monde/accueil.ts`) ; le même accueil lu avant d’entrer, par établissement du lieu du groupe (`visiteursEnVue`) ; les héros que ce personnage refuse (`haisDuPnj`), le refus de parler ou de commercer quand il les refuse tous (`refusDInteragir`), et ceux qu’un Test du dialogue écarte (`haisDeLInterlocuteur`)",
+    "perimetre": "la fiche du PNJ de scène (`monde/sceneNpc.ts`), le Calme des gens à l’entrée (`encounterPsychFlow.ts`), la fiche du lieu (`lieuEnVue.ts`, `hotes/texte/vue.ts`), les Tests du dialogue (`combatEffects.ts`), la boutique et son Marchandage (`merchantFlow.ts`), les offres d’un personnage (`interactionsDExploration.ts`)",
+    "verrou": "src/noyau/accueil.hors-store.test.ts"
   },
   {
     "id": "schemaFieldConsumers",

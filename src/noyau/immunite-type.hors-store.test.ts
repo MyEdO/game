@@ -13,7 +13,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runCombatHooks, type CombatHookCtx } from './combatHooks';
 import { applyCast } from './combatFlow';
 import { applyZoneCrossings } from './combatPlacement';
-import { crossZones, zonesRoundTick, type BattleZone } from './monde/zones';
+import { type BattleZone } from './monde/zones';
 import type { Pt } from './monde/path';
 import { draineCascade, avanceEtapeCascade, draineEtLit } from './cascade.testkit';
 import { ev, prolonger } from './combatLog';
@@ -34,6 +34,11 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { drFixe } from '../engine/tests.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import {
+  surLOccupant,
+  passerUnRoundDansLesZones,
+  traverserLesZones,
+} from './monde/zones.testkit';
 
 type Sort = EntreeDuDataset<'spells'>;
 const SOURCE = { book: 'livre-de-test', page: 1 };
@@ -47,7 +52,7 @@ const PROJECTILE_DU_FEU = { ...SORT, id: 'projectile-du-feu-de-test', label: 'Pr
 /** Mur du Domaine du Feu : sa traversée blesse et enflamme. */
 const MUR_DU_FEU = { ...SORT, id: 'mur-du-feu-de-test', label: 'Mur du Feu de test', duration: { kind: 'rounds', value: 3 }, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'wall', lengthMeters: 2, onCross: [{ op: 'wounds', amount: { bonusOf: 'force-mentale' }, ignoreTB: false, ignoreAP: false }, { op: 'condition', id: { id: 'en-flammes' } }] }] } }] } } as unknown as Sort;
 /** Brasier du Domaine du Feu : ses occupants brûlent au Round. */
-const BRASIER_DU_FEU = { ...SORT, id: 'brasier-du-feu-de-test', label: 'Brasier du Feu de test', duration: { kind: 'rounds', value: 3 }, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', perRound: [{ op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 6 } }, ignoreTB: false, ignoreAP: true }, { op: 'condition', id: { id: 'en-flammes' } }] }] } }] } } as unknown as Sort;
+const BRASIER_DU_FEU = { ...SORT, id: 'brasier-du-feu-de-test', label: 'Brasier du Feu de test', duration: { kind: 'rounds', value: 3 }, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', perRound: surLOccupant({ op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 6 } }, ignoreTB: false, ignoreAP: true }, { op: 'condition', id: { id: 'en-flammes' } }) }] } }] } } as unknown as Sort;
 const LIVRE = livreDe(catalogueDuBanc());
 const CAT = catalogueDeTest({
   ...LIVRE,
@@ -218,7 +223,7 @@ describe('Immunité (Magie flamboyante) — Domaine du Feu (ZI 08 l.28)', () => 
 function zoneDuSort(s: Sort, tiles: Pt[]): BattleZone {
   const op = structuredClone(spellOps(s.effects, 'caster').find((o) => o.op === 'zone')); // #2097
   if (op?.op !== 'zone') throw new Error(`${s.id} : pas d'op zone`);
-  return { label: s.label, tiles, rounds: 3, onCross: op.onCross, perRound: op.perRound, source: { kind: 'sort', id: s.id }, domainId: structuredClone(s.domainId) };
+  return { label: s.label, tiles, rounds: 3, onCross: op.onCross, perRound: op.perRound, source: { kind: 'sort', id: s.id }, domainId: structuredClone(s.domainId), casterId: 'lanceur' };
 }
 
 /** Le combattant `id` sur `pos`, porteur de `traits`. */
@@ -235,9 +240,9 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
     const immunise = immuniseAuDomaine({ x: 0, y: 0 });
     const expose = exposeAuDomaine({ x: 0, y: 0 });
     const avant = { immunise: immunise.wounds.current, expose: expose.wounds.current };
-    expect(crossZones(mur, immunise, [{ x: 1, y: 0 }], lanceur, makeRNG(1), idsDeTest, undefined, CAT))
-      .toEqual([{ sorte: 'sansObjet', nom: nomDe(immunise), raison: { motif: 'immuniteAuDomaine', sort: MUR_DU_FEU.id } }]);
-    crossZones(mur, expose, [{ x: 1, y: 0 }], lanceur, makeRNG(1), idsDeTest, undefined, CAT);
+    expect(traverserLesZones(mur, immunise, [{ x: 1, y: 0 }], lanceur, makeRNG(1), CAT))
+      .toEqual([{ sorte: 'sansObjet', nom: nomDe(immunise), raison: { motif: 'immuniteAuxSorts', sort: MUR_DU_FEU.id } }]);
+    traverserLesZones(mur, expose, [{ x: 1, y: 0 }], lanceur, makeRNG(1), CAT);
     expect(immunise.wounds.current).toBe(avant.immunise);
     expect(hasCondition(immunise, COND.enFlammes)).toBe(false);
     expect(expose.wounds.current).toBeLessThan(avant.expose);
@@ -249,7 +254,7 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
     const immunise = immuniseAuDomaine({ x: 1, y: 0 });
     const expose = exposeAuDomaine({ x: 2, y: 0 });
     const avant = { immunise: immunise.wounds.current, expose: expose.wounds.current };
-    const lignes = zonesRoundTick(feux, [immunise, expose], makeRNG(1), idsDeTest, undefined, CAT);
+    const lignes = passerUnRoundDansLesZones(feux, [immunise, expose], makeRNG(1), CAT);
     expect(lignes.filter((l) => l.combatant === immunise)).toEqual([]);
     expect(immunise.wounds.current).toBe(avant.immunise);
     expect(hasCondition(immunise, COND.enFlammes)).toBe(false);

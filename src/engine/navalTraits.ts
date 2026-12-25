@@ -19,7 +19,8 @@
  * en revanche des colonnes DISTINCTES → Peu maniable porte bien son `skillDRBonus` (Voile/Ramer).
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { sauveDe, type CoupASauver } from './traits/dispatch';
 import type { OpPassive } from './ops';
 import type { Combatant, CoverClass, DeckCoverClass, ModLine, NavalTraitRef } from './types';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur } from './cover';
@@ -42,8 +43,14 @@ export function navalTraitsDe(vehicleId: string | undefined, upgrades: NavalTrai
   return [...(entreeDe('vehicles', vehicleId, cat)?.ship?.traits ?? []), ...(upgrades ?? [])];
 }
 
+/** Contenance de la cale d'un navire, ses Traits et Améliorations compris ; 0 sans profil naval. MDG 12 l.70-75 ; SWC 03 l.1154. PUR. */
+export function contenanceDuNavire(vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  const pct = navalTraitsDe(vehicleId, upgrades, cat).reduce((somme, t) => somme + (entreeDe('navalTraits', t.id, cat)?.capacityPct ?? 0), 0);
+  return Math.round((entreeDe('vehicles', vehicleId, cat)?.ship?.capacity ?? 0) * (1 + pct / 100));
+}
+
 /** Réfs navales EFFECTIVES d'une COQUE en jeu (`Combatant` : combat, manœuvre, Critiques, spawn). PUR. */
-export function hullNavalTraits(hull: Combatant, cat: Catalogue = catalogueDuProcessus()): NavalTraitRef[] {
+export function hullNavalTraits(hull: Pick<Combatant, 'creatureId' | 'upgrades'>, cat: Catalogue = catalogueDuProcessus()): NavalTraitRef[] {
   return navalTraitsDe(hull.creatureId, hull.upgrades, cat);
 }
 
@@ -73,6 +80,13 @@ export function navalPassiveOps(traits: NavalTraitRef[] | undefined, cat: Catalo
   }
   return out;
 }
+
+/** Les sauvegardes que les Traits navals de la coque `hull` lui offrent contre `coup`, une par Trait. SKC 23 l.33 */
+export const sauvegardesDeCoque = (hull: Combatant, coup: CoupASauver, cat: Catalogue): { id: string; sauvegarde: NonNullable<EntreeDuDataset<'navalTraits'>['sauvegarde']> }[] =>
+  [...new Set(hullNavalTraits(hull, cat).map(({ id }) => id))].flatMap((id) => {
+    const sauvegarde = entreeDe('navalTraits', id, cat)?.sauvegarde;
+    return sauvegarde && sauveDe(sauvegarde, coup) ? [{ id, sauvegarde }] : [];
+  });
 
 /** PA de coque conférés par l'Amélioration **Blindage** — op `ap` sur la Coque (MÊME op que l'armure naturelle
  *  d'une mutation ; MDG 12 l.234/236 : bronze 1 / fer 2). Sommé puis baké sur `armour.corps` au spawn,

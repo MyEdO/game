@@ -84,7 +84,7 @@ describe('Codex — la mitigation affichée est celle de la DONNÉE', () => {
       for (const e of doc.entries) {
         for (const o of e.ops ?? []) {
           if (o.op !== 'wounds') continue;
-          for (const m of MITIGATIONS) if (o[m.champ] === true) porteurs.get(m.champ)!.add(e.label);
+          for (const m of MITIGATIONS) if (o[m.champ] === true) porteurs.get(m.champ)!.add(e.id);
         }
       }
     }
@@ -97,7 +97,7 @@ describe('Codex — la mitigation affichée est celle de la DONNÉE', () => {
         for (const m of MITIGATIONS) {
           const dit = rendu.some((r) => new RegExp(`ignorant [^"]*${m.phrase}`).test(r));
           if (dit) dits[m.champ] = (dits[m.champ] ?? 0) + 1;
-          const porte = porteurs.get(m.champ)!.has(item.label);
+          const porte = porteurs.get(m.champ)!.has(item.id);
           if (dit !== porte) ecarts.push(`${cat.label} › ${item.label} : Codex ${dit ? 'DIT' : 'tait'} « ${m.phrase} », donnée ${porte ? 'porte' : 'ne porte pas'} \`${m.champ}\``);
         }
       }

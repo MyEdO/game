@@ -5,23 +5,26 @@ import { emprisesDuBati, EPS, type Emprise3 } from './angles';
 import { poserArchesFluviales } from './archesFluviales';
 import type { AtelierDeBati, PointDeBati } from './atelier';
 import { toursDeRive } from './enceinte';
+import { batirLePont } from './pontNain';
 import type { PlanDeRonde } from './ronde';
-import type { MaisonMarchande } from './maison';
+import type { MaisonMarchande } from './comble';
 
 type Point = { x: number; y: number };
 type Ponton = NonNullable<MaisonMarchande['ponton']>;
 type Coupe = [Point, Point];
-/** Le contour d'un ouvrage praticable et la hauteur de son sol au-dessus de la rue. */
-type SolFluvial = { contour: Point[]; hauteur: number };
+/** Le contour d'un ouvrage praticable et la hauteur de son sol au-dessus de la rue ; sur une rampe, il va de `hauteur` en `de` à
+ *  la sienne en `a`. */
+type SolFluvial = { contour: Point[]; hauteur: number; rampe?: { de: Point; a: Point; hauteur: number } };
 
 const bois = [0x926340, 0x805233, 0x9b6b46, 0x865939, 0x95623c];
 const distance = (p: Point, q: Point) => Math.hypot(q.x - p.x, q.y - p.y);
 const entre = (p: Point, q: Point, t: number) => ({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t });
 
-function parement(a: AtelierDeBati, p: Point, q: Point, hauteur: number) {
+/** Un mur de moellons de `p` à `q`, de `pied` à `hauteur`. */
+export function parement(a: AtelierDeBati, p: Point, q: Point, hauteur: number, pied = -4) {
   const l = distance(p, q);
   a.base(p.x, p.y, Math.atan2(q.y - p.y, q.x - p.x));
-  a.face('fieldstone', 0x908777, [[l, -4, 0], [0, -4, 0], [0, hauteur, 0], [l, hauteur, 0]], l / 2.4, (4 + hauteur) / 2.4);
+  a.face('fieldstone', 0x908777, [[l, pied, 0], [0, pied, 0], [0, hauteur, 0], [l, hauteur, 0]], l / 2.4, (hauteur - pied) / 2.4);
   return l;
 }
 
@@ -190,7 +193,7 @@ function platelage(a: AtelierDeBati, t: Ponton, tablier: number, tour?: Point[])
 }
 
 export function poserOuvragesFluviaux(atelier: AtelierDeBati, scene: Scene, ronde: PlanDeRonde) {
-  const sols: SolFluvial[] = [];
+  const sols: SolFluvial[] = [], pleins: (ReturnType<typeof batirLePont>['pleins'][number] & { emprise: string })[] = [];
   const rives = toursDeRive(scene);
   const tours = (scene.emprises ?? []).filter((e) => e.batisseur?.type === 'maisonMarchande'
     && (e.batisseur.tourDeTreuil || e.batisseur.ponton || rives.has(e.id)));
@@ -202,10 +205,16 @@ export function poserOuvragesFluviaux(atelier: AtelierDeBati, scene: Scene, rond
     sols.push(t ? platelage(atelier, t, 0, tour) : { contour: tour, hauteur: 0 });
   }
   for (const ponton of scene.pontons ?? []) {
+    if (ponton.pont) {
+      const pont = batirLePont(atelier, ponton);
+      for (const s of pont.sols) sols.push(s);
+      for (const p of pont.pleins) pleins.push({ ...p, emprise: ponton.id });
+      continue;
+    }
     atelier.rattacher(ponton.id, null, 'masse');
     sols.push(platelage(atelier, ponton, ponton.hauteurM ?? 0));
   }
   for (const quai of scene.quais ?? []) sols.push({ contour: quaiDePierre(atelier, quai), hauteur: 0 });
   if (scene.fleuve) rivesMaconnees(atelier, scene.fleuve);
-  return { solsFluviaux: sols, courtines: poserArchesFluviales(atelier, ronde) };
+  return { solsFluviaux: sols, pleins, courtines: poserArchesFluviales(atelier, ronde) };
 }

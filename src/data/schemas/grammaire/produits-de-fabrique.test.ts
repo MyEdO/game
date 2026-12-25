@@ -16,7 +16,10 @@ import { ref, refOuSpec, refTypee, pick } from './ref';
 import { descRefSchemaDe, idDIconeSchema, parSaison, profilChiffreSchema, formulaSchema, variantOf, variantWhenSchema } from './valeurs';
 import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../catalogue/references';
-import { mecaniqueDe, noeudTest, prixDuChoixSchema } from './mecanique';
+import {
+  mecaniqueDe,
+  noeudTest,
+} from './mecanique';
 import { proseAdressable, proseNommee } from './prose';
 import { descendre } from './descente';
 import { nommerChamps, nommerNoeud } from './meta';
@@ -172,7 +175,7 @@ describe('lecture — `classeDeProduit` nomme la fabrique, le rôle et les clés
   const lu = (noeud: unknown): string | undefined => lus(noeud)[0];
   /** L'icône d'un `choice` est le vocabulaire des ids d'icône du registre (`idDIconeSchema`). */
   const ICONE = `optional<:${empreinteDeNoeud(idDIconeSchema)}>`;
-  const PRIX = `optional<:${empreinteDeNoeud(prixDuChoixSchema)}>`;
+  const OPTIONS = 'array<[]:produit(arbreDeFlow:flow.choix.option)>';
   const entree = nommerChamps(z.strictObject({ a: z.number().optional(), b: z.array(z.string()) }), { a: { label: 'a' }, b: { label: 'b' } });
   const fiche = document('talent', 'entite', { max: z.number() }, { max: { label: 'Maximum' } }, EXPOSITION);
   const palette = document('palette-jouet', 'record', {}, {}, EXPOSITION, { valeurRecord: z.string() });
@@ -227,17 +230,17 @@ describe('lecture — `classeDeProduit` nomme la fabrique, le rôle et les clés
       'arbreDeFlow flow.do {}',
       'arbreDeFlow flow.if {}',
       'noeudTest test {}',
-      `proseNommee flow.choice.invite ${JSON.stringify({ coutEnAvantage: 'optional<:union<|0:number,|1:literal["$indice"]>>', icon: ICONE, kind: 'literal["choix"]', non: 'optional<:lazy>', oui: 'lazy', prix: PRIX, unanime: 'optional<:enum["investisseurs"]>' })}`,
+      `proseNommee flow.choice.invite ${JSON.stringify({ auJoueur: 'optional<:literal["true"]>', chacunParmi: 'optional<:array<[]:pipe<:string,:transform>>>', icon: ICONE, kind: 'literal["choix"]', options: OPTIONS, unanime: 'optional<:enum["investisseurs"]>' })}`,
     ]);
   });
 
-  it('le flux de scène est le produit de la même fabrique, de coût de `choice` littéral', () => {
+  it('le flux de scène est le produit de la même fabrique', () => {
     expect(lus(sceneFlowSchema)).toEqual([
       'arbreDeFlow flow.seq {}',
       'arbreDeFlow flow.do {}',
       'arbreDeFlow flow.if {}',
       'noeudTest test {}',
-      `proseNommee flow.choice.invite ${JSON.stringify({ coutEnAvantage: 'optional<:number>', icon: ICONE, kind: 'literal["choix"]', non: 'optional<:lazy>', oui: 'lazy', prix: PRIX, unanime: 'optional<:enum["investisseurs"]>' })}`,
+      `proseNommee flow.choice.invite ${JSON.stringify({ auJoueur: 'optional<:literal["true"]>', chacunParmi: 'optional<:array<[]:pipe<:string,:transform>>>', icon: ICONE, kind: 'literal["choix"]', options: OPTIONS, unanime: 'optional<:enum["investisseurs"]>' })}`,
     ]);
   });
 

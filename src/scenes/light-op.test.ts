@@ -20,7 +20,6 @@ import { emptyScene } from '../noyau/monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { sceneMer } from './fixtures/volumes.testkit';
 import type { Combatant } from '../engine/types';
-import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const CAT = catalogueDuBanc();
@@ -95,21 +94,19 @@ describe('op light — le rayon est en MÈTRES dans la donnée, en cases à l’
 });
 
 describe('sort « lumiere » — parité d\'émission', () => {
-  it('porte une op `light` (donnée du Flow éditable)', () => {
+  it('porte une op `light` par luminosité : torche, lanterne et bougie, la torche à un Test manqué (LDB 47 l.192 ; LDB 74 l.43, l.58)', () => {
     const ops = spellEffectOps(entreeDe('spells', 'lumiere', CAT)!.effects);
-    const light = ops.find((o) => o.op === 'light') as { op: 'light'; radiusM: number } | undefined;
-    expect(light, 'le sort Lumière doit porter une op light').toBeTruthy();
-    expect(light!.radiusM).toBe(20); // cohérent avec une lanterne (LDB 74 l.58)
+    expect(ops.flatMap((o) => (o.op === 'light' ? [o.radiusM] : []))).toEqual([15, 20, 15, 10, 15]);
   });
 
   it('appliquer les ops du sort pousse un ActiveEffect.light (temporisé)', () => {
     const c = target();
-    const ops = spellEffectOps(entreeDe('spells', 'lumiere', CAT)!.effects);
-    applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Lumière' });
+    const ops = spellEffectOps(entreeDe('spells', 'lumiere', CAT)!.effects).slice(0, 1);
+    applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, label: 'Lumière' });
     const eff = (c.activeEffects ?? []).find((e) => e.light);
     expect(eff, 'un ActiveEffect.light doit être posé').toBeTruthy();
-    expect(eff!.light!.radiusM).toBe(20);
+    expect(eff!.light!.radiusM).toBe(15);
     // ⇒ ce porteur éclaire ensuite via combatantLights (même point que la lanterne portée).
-    expect(combatantLights({ pos, activeEffects: c.activeEffects }, MPT_TERRE)[0].radiusTiles).toBe(10);
+    expect(combatantLights({ pos, activeEffects: c.activeEffects }, MPT_TERRE)[0].radiusTiles).toBe(7.5);
   });
 });

@@ -3,7 +3,7 @@
  * contexte, `conditionCtxDe`), que les cartes portées par son effectif ouvrent, lecture des sacs ; ses routes connues
  * (`routesConnues`) sont la seule porte de l'IA, du départ du groupe et de la vue ; les tirages d'un lieu (rumeur de
  * marché, autre port) ne tirent que dans le brouillard ; une carte née en route porte le jour de sa naissance, relu
- * après sauvegarde. EDOC 08 l.161, l.163 ; MSRC 13 l.180 ; MDG 15 l.259.
+ * après sauvegarde. EDOC 08 l.161, l.163 ; MSRC 13 l.180 ; MDG 15 l.258.
  *
  * Cartes CONSTRUITES ; la carte de fixture (`LIVRE_DE_LA_CARTE`) posée au catalogue du banc ; factions de fixture
  * (`factionsDeTest.testkit.ts`) posées par la bibliothèque de l'hôte pour l'IA.
@@ -22,7 +22,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, type ContexteDeNaissanceDObjet } from '../engine/items';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { makeRNG } from '../engine/dice';
+import { auxDes, desDuTest } from '../engine/dice.testkit';
 import type { ActivityDef } from '../engine/activities';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -30,7 +30,8 @@ import { conditionCtxDe } from './bourseFlow';
 import { avecLaPosition, effectifDeLaCompagnie } from './compagnies';
 import { routesCliquables, routesConnues, visiblePlaces, type MapPlace, type WorldMap } from './worldMap';
 import { refusDeDepart, type TravelPlan } from './travelFlow';
-import { generateTradeRumour } from './landMarketFlow';
+import { entendreUneRumeur } from './rumeursDeCommerce';
+import { draineCascade } from './cascade.testkit';
 import { autrePortAuHasard } from './portFlow';
 import { appliquerLesOpsDeLActivite } from './activityIssue';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
@@ -124,8 +125,9 @@ describe('le brouillard de chaque compagnie (MyEdO/game#7023)', () => {
       const banc = monter();
       banc.setState({ flags: { [CONNAIT_CACHE]: connaitLeCache }, vessel: { uid: 'navire-1', vehicleId: 'coque', escale: ICI, jauges: moralDeTest(), cargo: [] } as never });
       const { party: [auteur], compagnieDuGroupe: porteur } = banc.getState();
-      generateTradeRumour(banc.getState, banc.setState, { auteur, porteur }, ICI, makeRNG(1));
-      return [banc.getState().tradeRumours.map((r) => [r.placeId, r.porteur]), autrePortAuHasard(banc.getState, makeRNG(1))?.id ?? null];
+      entendreUneRumeur(banc.getState, banc.setState, { auteur, porteur }, ICI);
+      draineCascade(banc.getState);
+      return [banc.getState().tradeRumours.map((r) => [r.placeId, r.porteur]), autrePortAuHasard(banc.getState(), auxDes(desDuTest))?.id ?? null];
     };
     expect(tirages(false), 'le lieu caché : ni rumeur ni port').toEqual([[], null]);
     expect(tirages(true), 'connu : la rumeur, portée par la compagnie du groupe, et le port').toEqual([[[CACHE, monter().getState().compagnieDuGroupe]], CACHE]);
@@ -138,7 +140,7 @@ describe('la carte porte le jour de sa naissance (MyEdO/game#7023)', () => {
     const jour = 12;
     banc.setState({ gameTime: jour * MINUTES_PER_DAY + 600, travelPlan: { routeId: DU_CONNU_AU_CACHE } as TravelPlan });
     const def = { id: 'etablir-une-carte-de-fixture', label: 'Établir une carte' } as ActivityDef;
-    appliquerLesOpsDeLActivite(banc.getState, banc.getState().party[0], def, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }], undefined);
+    appliquerLesOpsDeLActivite(banc.getState, banc.setState, banc.getState().party[0], def, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }], undefined);
     const carteDuSac = (s: Pick<Banc, 'getState'>) => effectifDeLaCompagnie(s.getState(), s.getState().compagnieDuGroupe).flatMap((h) => h.items ?? []).find((i) => i.trappingId === CARTE_DE_FIXTURE);
     expect([carteDuSac(banc)?.spec, carteDuSac(banc)?.jourDuSujet], 'à la naissance').toEqual([DU_CONNU_AU_CACHE, dayIndex(banc.getState().gameTime)]);
     const save = snapshotSave({ ...banc.getState(), travelPlan: null }, '2026-12-16');

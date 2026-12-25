@@ -2,7 +2,7 @@
 // MyEdO/game#5205, MyEdO/game#5236, MyEdO/game#5742
 import { describe, expect, it } from 'vitest';
 import type { Bouton, Choix, Formulaire, Saisie } from '../../src/hote/elements';
-import { appelDuFormulaire, dessinerLesElements, jeuDuClic, type DessinsDeLHote } from './elements';
+import { appelDuFormulaire, dessinerLesElements, eprouve, jeuDuClic, type DessinsDeLHote } from './elements';
 
 /** Les dessins de l'hôte de test : chaque dessin vide, un plan sans motif. */
 const DESSINS: DessinsDeLHote = {
@@ -29,6 +29,12 @@ describe('les saisies d’un formulaire lues comme Godot les lit (`saisie.gd`)',
   it('une saisie objet : un champ optionnel vide en est absent, un champ requis vide vaut null', () => {
     const objet: Saisie = { type: 'saisieObjet', id: 'o', ton: 'neutre', nom: 'patch', optionnel: false, libelle: 'patch', champs: [texte('libre', true), texte('requis', false), texte('dit', true, 'oui')] };
     expect(appelDuFormulaire(formulaireRendu('verbe', [objet]))).toEqual({ type: 'verbe', args: [{ requis: null, dit: 'oui' }] });
+  });
+
+  it('une saisie objet d’un seul champ du même nom ne l’écrit qu’une fois ; de plusieurs, elle les coiffe de sa rubrique (#7160)', () => {
+    const objet = (champs: Saisie[]): Saisie => ({ type: 'saisieObjet', id: 'o', ton: 'neutre', nom: 'patch', optionnel: false, libelle: 'Prédiction', champs });
+    const dits = (champs: Saisie[]) => formulaireRendu('verbe', [objet(champs)]).textContent!.split('Prédiction').length - 1;
+    expect([dits([texte('Prédiction', false)]), dits([texte('Prédiction', false), texte('dit', false)])]).toEqual([1, 2]);
   });
 
   it('une saisie JSON illisible part null', () => {
@@ -68,5 +74,12 @@ describe('la valeur tenue d’un choix se distingue d’une valeur libre', () =>
     racine.innerHTML = dessinerLesElements([choix], DESSINS);
     const plaques = [...racine.querySelectorAll<HTMLElement>('.plaque')];
     expect(plaques.map((b) => [b.dataset.id, b.getAttribute('aria-pressed')])).toEqual([['arc', 'true'], ['tente', 'false']]);
+  });
+});
+
+describe('ce qu’un jet éprouve', () => {
+  it('dit le poste puis le Test, une seule fois quand ils portent le même nom', () => {
+    expect([eprouve({ poste: { nom: 'Vigie' }, libelle: 'Perception' }), eprouve({ poste: { nom: 'Vigie' }, libelle: 'Vigie' }), eprouve({ libelle: 'Vigie' })])
+      .toEqual([['Vigie', 'Perception'], ['Vigie'], ['Vigie']]);
   });
 });

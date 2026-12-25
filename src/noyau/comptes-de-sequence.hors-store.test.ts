@@ -155,12 +155,7 @@ describe('le compteur d’une manche de taverne part en donnée (C11-C15b ; NADJ
   it('C14 — la manche d’un jeu à côtés dit les prises de chaque côté', () => {
     const entrees = partie('cotes-fixture');
     choisir('defenseurs');
-    const pc = get().pendingCascade!;
-    const etape = pc.participants[pc.cursor];
-    const opposed = etape.meta!.opposed!;
-    const aT = { ...opposed.aT, roll: 21, target: 40, sl: drFixe(2), success: verdictFixe(true), isDouble: false };
-    banc.setState({ pendingCascade: { ...pc, participants: [{ ...etape, result: reussi(21, 50, 3), meta: { ...etape.meta!, opposed: { ...opposed, aT } } }] } });
-    get().jetValider('cascade');
+    validerLaBande((r) => (r.id === S0.id ? reussi(21, 50, 3) : reussi(21, 40, 2)));
     expect(entrees).toEqual([
       { sorte: 'geste', acteur: S0, geste: { verbe: 'menerLeCamp', camp: { id: 'defenseurs', nom: 'Défenseurs (fixture)' } } },
       C({
@@ -199,7 +194,8 @@ const SANCTION = (lanceur: { id: string; nom: string }): EntreeDuJournal =>
   C({ flux: 'jeuDeTaverne', quoi: 'sanction', jeu: { category: 'tavernGames', id: TORCHON_DE_FIXTURE.id }, lanceur });
 /** Le premier Test d'alcool raté de `lanceur`, compté par l'op `intoxicate` de la sanction. */
 const IVRESSE = (lanceur: { id: string; nom: string }): EntreeDuJournal =>
-  ({ sorte: 'fait', nom: fixtureText(lanceur.nom), fait: { genre: 'ivresse', camp: 'groupe', cible: lanceur.id, valeur: 1, total: 1 } });
+  ({ sorte: 'fait', nom: fixtureText(lanceur.nom), fait: { genre: 'ivresse', camp: 'groupe', cible: lanceur.id, valeur: 1, total: 1,
+    malus: { 'capacite-de-combat': -10, 'capacite-de-tir': -10, agilite: -10, dexterite: -10, intelligence: -10 } } });
 /** Ce que le journal reçoit avant la première entrée du lanceur suivant `s0`. */
 function avantLeSuivant(): () => EntreeDuJournal[] {
   const suivant = (get().sequence!.chargeUtile as { throwers: { id: string; label: string }[] }).throwers[1];
@@ -245,7 +241,7 @@ describe('la sanction du lanceur et le balayage partent en compte (#7082 ; NADJ 
     expect(entrees()).toEqual([]);
   });
 
-  it('la sanction d’un héros sans siège laisse la trace de ses dés, lancer puis chope, son compte et son ivresse', () => {
+  it('la sanction d’un héros sans siège laisse la trace de ses dés, danseur visé, lancer puis chope, son compte et son ivresse', () => {
     const h1 = combattantDeTest({ id: 'h1', label: 'Hilda (fixture)', kind: 'heros', aiControlled: true, characteristics: { endurance: 40, agilite: 5 } });
     const s0 = combattantDeTest({ id: S0.id, label: S0.nom, kind: 'heros' });
     banc.setState({ battle: null, party: [s0, h1], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
@@ -256,6 +252,7 @@ describe('la sanction du lanceur et le balayage partent en compte (#7082 ; NADJ 
     validerLaBande((r) => (r.id === S0.id ? reussi(21, 50, 3) : reussi(30, 30, 0)));
     seedBattleRng(1);
     expect(entrees.filter((e) => JSON.stringify(e).includes('Hilda (fixture)'))).toEqual([
+      { sorte: 'de', nom: 'Hilda (fixture)', libelle: 'Danseur que vise Hilda (fixture) (Humain)', roll: 1, total: 1 },
       {
         sorte: 'jet', reussi: false,
         camp: { nom: 'Hilda (fixture)', sujet: { teste: { skill: { id: 'projectiles', spec: 'lancer' } }, difficulte: 'intermediaire', precision: { libelle: 'Torchon (fixture) — Hilda (fixture) balance le torchon' } }, roll: 71, cible: 30, dr: -4 },

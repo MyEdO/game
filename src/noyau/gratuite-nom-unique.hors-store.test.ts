@@ -60,14 +60,14 @@ function engage(tourDe: 'heros' | 'creature'): { H: Combatant; E: Combatant } {
 /** Côté attaquant : nom de l'option, du réticule et de la modale d'attaque (`attackWeaponOf`). */
 function nomsDeLAttaque(kind: string): { option: string; reticule: string; modale: string } {
   const { H, E } = engage('heros');
-  const option = availableAttacks(banc.getState().scene, H, g().battle!).find((o) => o.freeKind === kind && !o.weaponUid);
+  const option = availableAttacks(banc.getState().scene, H, g().battle!).find((o) => o.freeManeuverId === kind && !o.weaponUid);
   if (!option) throw new Error(`aucune option de gratuite « ${kind} »`);
   g().armerLAttaque(option.id);
   const ht = hoverTargeting(g, H, E);
   if (ht.kind !== 'ok') throw new Error(`réticule ${ht.kind}`);
   cliquerSurLeCombattant(g, E.id, { confirm: true });
   const pa = g().pendingAttack;
-  if (pa?.freeKind !== kind) throw new Error(`le clic n'a pas ouvert la gratuite « ${kind} »`);
+  if (pa?.freeManeuverId !== kind) throw new Error(`le clic n'a pas ouvert la gratuite « ${kind} »`);
   const b = g().battle!;
   const modale = attackWeaponOf(findTrappingById, banc.getState().scene, b, b.combatants.find((c) => c.id === H.id)!, b.combatants.find((c) => c.id === E.id)!, pa).label;
   return { option: option.label, reticule: ht.title, modale };
@@ -76,7 +76,7 @@ function nomsDeLAttaque(kind: string): { option: string; reticule: string; modal
 /** Côté défenseur : nom que la modale de défense lit (`pd.weapon.label`), par gratuite de la file du tour. */
 function nomsDeLaDefense(): Map<string, string> {
   const { H, E } = engage('creature');
-  const suite: SuiteDeCoup = { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { kind: 'arme' }, enchainement: { mode: 'aucun' } };
+  const suite: SuiteDeCoup = { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'arme' }, enchainement: { mode: 'aucun' } };
   expect(maybeOpenDefense(g, banc.setState, E, H, E.weapons[0], suite), 'la fenêtre de l’attaque d’Arme s’ouvre').toBe(true);
   const noms = new Map<string, string>();
   for (let garde = 0; garde < 10 && g().pendingDefense; garde++) {
@@ -84,7 +84,7 @@ function nomsDeLaDefense(): Map<string, string> {
     g().jetValider('defense');
     banc.reprendreTout();
     const pd = g().pendingDefense;
-    const kind = pd?.suite.mode === 'pilotee' ? pd.suite.pa.freeKind : undefined;
+    const kind = pd?.suite.mode === 'pilotee' ? pd.suite.pa.freeManeuverId : undefined;
     if (pd && kind) noms.set(kind, pd.weapon.label);
   }
   return noms;

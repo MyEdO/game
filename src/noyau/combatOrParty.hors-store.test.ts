@@ -74,5 +74,19 @@ describe('combatOrParty — base des actions joueur combat ⇄ hors combat', () 
       expect(patch.party).toEqual(party);
       expect(patch.battle).toBeUndefined();
     });
+    it('bornée à un porteur → sa compagnie est neuve, une autre garde son objet (MyEdO/game#7689)', () => {
+      const [sienne, autre] = ['a', 'b'].map((id) => ({ ...compagnies[0], id: `de-${id}`, reserve: [{ heros: c(id), lieu: null }, { heros: c(`${id}-2`), lieu: null }] }));
+      const patch = touchActors(state({ compagnies: [sienne, autre] }), ['a']);
+      expect(patch.compagnies?.[0].reserve.every((m, i) => m !== sienne.reserve[i] && m.heros === sienne.reserve[i].heros)).toBe(true);
+      expect(patch.compagnies?.[1]).toBe(autre);
+      expect(touchActors(state({ compagnies: [sienne, autre] })).compagnies?.[1], 'sans borne, toutes').not.toBe(autre);
+    });
+    it('bornée à un porteur → les détenus gardent leur objet, sauf celui qu’elle nomme (#5982)', () => {
+      const geole = ['a', 'b'].map((id) => ({ heros: c(id) })) as unknown as Jeu['detenus'];
+      const detenusSous = (qui?: readonly string[]) => touchActors(state({ detenus: geole }), qui).detenus;
+      expect(detenusSous(['ailleurs'])).toBe(geole);
+      expect(detenusSous(['a'])?.map((d, i) => d === geole[i])).toEqual([false, true]);
+      expect(detenusSous()?.map((d, i) => d === geole[i]), 'sans borne, tous').toEqual([false, false]);
+    });
   });
 });

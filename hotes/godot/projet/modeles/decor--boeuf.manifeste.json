@@ -1,0 +1,31 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "boeuf"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "robe",
+      "palette": "corps",
+      "matiere": "prop--fourrure"
+    },
+    {
+      "nom": "crins",
+      "palette": "accent",
+      "matiere": "prop--crin"
+    },
+    {
+      "nom": "cornes",
+      "palette": "vet1",
+      "matiere": "prop--os"
+    }
+  ],
+  "glb": {
+    "sha256": "9d3d298e6b1bfbfb8a94669666038fac68f965f99d093e345557f631362f4056",
+    "octets": 26324
+  }
+}

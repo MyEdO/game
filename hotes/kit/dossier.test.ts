@@ -22,9 +22,11 @@ const dessins: DessinsDeLHote = {
 const entite = (id: string, nom: string, elements: Element[]): Entite => ({ type: 'entite', id, ton: 'neutre', nom, elements });
 const puce = (id: string, libelle: string, valeur: string | null, detail: string | null = null): Puce => ({ type: 'puce', id, ton: 'neutre', libelle, valeur, detail, jeu: null });
 const jauge = (id: string, libelle: string, courant: number, max: number, texte = `${courant} / ${max}`): Jauge => ({ type: 'jauge', id, ton: 'neutre', libelle, courant, max, texte });
+const ligne = (id: string, texte: string): Element => ({ type: 'ligne', id, ton: 'neutre', texte, detail: null, touche: null });
 const bouton = (id: string, libelle: string, jeu: Bouton['jeu'], presse = false, refus: string | null = null): Bouton => ({ type: 'bouton', id, libelle, jeu, presse, focus: false, detail: null, touche: null, refus });
 const fiche = (objet?: string) => ({ fiche: { porteur: 'bjorn', ...(objet ? { objet } : {}) } });
 const figure = (forme: string): Element => ({ type: 'icone', id: `figure/${forme}`, icone: 'voyage/en-selle' });
+const visage = (combattant: string): Element => ({ type: 'portrait', id: 'portrait', combattant });
 const renommer: Formulaire = { type: 'formulaire', id: 'renommer', libelle: 'Renommer', verbe: 'renommerLaPossession', focus: false, refus: null, champs: [
   { type: 'fixe', id: 'uid', nom: 'uid', optionnel: false, valeur: 'p1' },
   { type: 'saisieTexte', id: 'nom', nom: 'label', libelle: 'Nom', valeur: 'La Sterne', optionnel: false, ton: 'neutre' },
@@ -87,15 +89,57 @@ describe('le dossier d’une possession', () => {
     expect(jeuDuClic(page.querySelector('[data-piece="fermer"]'))).toEqual(fiche());
   });
 
+  it('dessine la bête que l’hôte sait dessiner, au portrait et en pied, jamais la silhouette de sa forme (#7465)', () => {
+    const portraits: DessinsDeLHote = { ...dessins, portrait: (id, taille) => `<div class="portrait" data-porteur="${id}" data-taille="${taille}"></div>` };
+    const chien = (vu: Element[], d = portraits) => {
+      const page = document.createElement('main');
+      page.innerHTML = dossier({ 'fiche.objet': [entite('dossier/rex', 'Chien', [entite('identite', 'Chien', [figure('bete'), puce('nature', 'Bête', null), puce('modele', 'Modèle', 'Chien'), puce('proprietaire', 'Propriétaire', 'Bjorn'), ...vu])])] }, d);
+      const niche = cadre(page, 'figure').querySelector('.niche')!;
+      return { portrait: { ...page.querySelector<HTMLElement>('#identite [data-porteur]')?.dataset }, pion: niche.querySelector<HTMLElement>('[data-personnage]')?.dataset.personnage, silhouette: !!niche.querySelector('path') };
+    };
+    expect(chien([visage('rex')])).toEqual({ portrait: { porteur: 'rex', taille: 'affiche' }, pion: 'rex', silhouette: false });
+    expect(chien([]), 'une bête hors de vue').toEqual({ portrait: {}, pion: undefined, silhouette: true });
+    expect(chien([visage('rex')], { ...portraits, figurine: undefined }), 'un hôte sans figurine').toMatchObject({ pion: undefined, silhouette: true });
+  });
+
+  it('n’écrit pas le modèle d’une bête qui répète son nom, garde celui d’un véhicule (#7465)', () => {
+    const lignes = (nom: string, forme: string, vu: Element[] = []) => textes(cadre(poser(entite('dossier/rex', nom, [entite('identite', nom, [figure(forme), puce('nature', 'Nature', null), puce('modele', 'Modèle', 'Chien'), puce('proprietaire', 'Propriétaire', 'Bjorn'), puce('prix', 'Prix', '2 CO'), ...vu])])), 'identite'), '.l');
+    expect(lignes('Chien', 'bete', [visage('rex')])).toEqual(['Nature de Bjorn', '2 CO']);
+    expect(lignes('Rex', 'bete', [visage('rex')])).toEqual(['Chien', 'Nature de Bjorn', '2 CO']);
+    expect(lignes('Chien', 'vehicule')).toEqual(['Chien', 'Nature de Bjorn', '2 CO']);
+  });
+
   it('écrit « – » dans la case du profil d’une Caractéristique sans valeur', () => {
     expect(textes(cadre(poser(sterne('etat', [])), 'profil'), '.c')).toEqual(['M5', 'CT–']);
   });
 
   it('montre les traits par leur pictogramme et les puces de l’état en états', () => {
     const page = poser(sterne('etat', [entite('traits', 'Traits', [{ ...entite('trait/0', 'Robuste', [{ type: 'ligne', id: 'texte', ton: 'neutre', texte: '+2 DR.', detail: null, touche: null }]), icone: 'nautique/coque' }]),
-      puce('eau', 'Eau (L)', '2900'), puce('avaries', 'Avaries', '0')]));
+      { ...puce('eau', 'Eau (L)', '2900'), couple: { rubrique: 'Eau douce', valeur: '2 900 L' } }, puce('avaries', 'Avaries', '2')]));
     expect(textes(page, '.arme.trait .texte')).toEqual(['Robuste+2 DR.']);
-    expect(textes(page, '.etats .etat-n')).toEqual(['Eau (L)2900', 'Avaries0']);
+    expect(textes(page, '.etats .etat-n')).toEqual(['Eau douce2 900 L', 'Avaries2']);
+  });
+
+  it('rend en Markdown le texte d’un trait et celui du livre, un paragraphe chacun (#7465)', () => {
+    const texte = '*Empoisonné :* sauf d’un sort.\n\n**La maladie**\n\nAucune <ici>.';
+    const ligne = (id: string): Element => ({ type: 'ligne', id, ton: 'neutre', texte, detail: null, touche: null });
+    const page = poser(sterne('etat', [ligne('livre'), entite('traits', 'Traits', [entite('trait/0', 'Familier créé', [ligne('texte')])])]));
+    const lus = (sel: string) => [...page.querySelectorAll(sel)].map((p) => p.innerHTML);
+    const rendus = ['<i>Empoisonné :</i> sauf d’un sort.', '<b>La maladie</b>', 'Aucune &lt;ici&gt;.'];
+    expect(lus('.arme.trait .texte > .prose')).toEqual(rendus);
+    expect(lus('.defile > .prose.livre')).toEqual(rendus);
+  });
+
+  it('montre au transfert et à bord la bête que l’hôte sait dessiner, le buste de sa forme sinon (#7465)', () => {
+    const d: DessinsDeLHote = { ...dessins, portrait: (id, taille) => `<i data-porteur="${id}" data-taille="${taille}"></i>` };
+    const vers = (k: number, vu: Element[]) => { const f = transfert(0, 'Rex', [0, 6]); return { ...f, id: `transfert/0/${k}`, page: { ...f.page!, elements: [figure('bete'), ...vu] } }; };
+    const abord = (k: number, vu: Element[]) => entite(`bien/${k}`, 'Mule', [figure('bete'), ...vu, puce('modele', 'Modèle', 'Mule'), puce('proprietaire', 'Propriétaire', 'Bjorn'), puce('place', 'Place', '6')]);
+    const page = document.createElement('main');
+    page.innerHTML = dossier({ 'fiche.objet': [sterne('charge', [entite('lot/0', 'Sel', [puce('enc', 'Enc', '4'), vers(0, [visage('rex')]), vers(1, [])]), entite('abord', 'À bord', [abord(0, [visage('mule')]), abord(1, [])])])] }, d, { pressee: 'transfert/0/0' });
+    const dessinDe = (sel: string) => [...page.querySelectorAll(sel)].map((e) => { const p = e.querySelector<HTMLElement>('[data-porteur]'); return p ? [p.dataset.porteur, p.dataset.taille] : !!e.querySelector('.portrait svg'); });
+    expect(dessinDe('.cartes .carte:not(.courte)')).toEqual([['rex', 'petit'], true]);
+    expect(dessinDe('.embarquee')).toEqual([['mule', 'petit'], true]);
+    expect(textes(page, '.embarquee .sous-titre')).toEqual(['de Bjorn · 6 Enc à bord', 'Mule de Bjorn · 6 Enc à bord']);
   });
 
   it('ouvre le transfert pressé d’un lot : ses destinations, la quantité réglée dans ses bornes, le geste qui la déplace', () => {
@@ -111,11 +155,11 @@ describe('le dossier d’une possession', () => {
   });
 
   it('totalise au titre des biens à bord leur place sur la capacité de la cale', () => {
-    const bien = (k: number, nom: string, place: string) => entite(`bien/${k}`, nom, [figure('bete'), puce('modele', 'Modèle', 'Mule'), puce('place', 'Place à bord (Enc.)', place),
-      bouton(`debarquement/${k}`, 'Débarquer', { type: 'debarquer', args: [k] })]);
+    const bien = (k: number, nom: string, place: string) => entite(`bien/${k}`, nom, [figure('bete'), puce('modele', 'Modèle', 'Mule'), puce('proprietaire', 'Propriétaire', 'Bjorn'),
+      puce('place', 'Place à bord (Enc.)', place), bouton(`debarquement/${k}`, 'Débarquer', { type: 'debarquer', args: [k] })]);
     const page = poser(sterne('charge', [entite('abord', 'À bord', [bien(0, 'Marguerite', '15'), bien(1, 'Brunehilde', '6')])]));
     expect(textes(page, '#f-sections .defile > .rub')).toEqual(['À bord21 / 300 Enc']);
-    expect(textes(page, '.embarquee .sous-titre')).toEqual(['Mule · 15 Enc à bord', 'Mule · 6 Enc à bord']);
+    expect(textes(page, '.embarquee .sous-titre')).toEqual(['Mule de Bjorn · 15 Enc à bord', 'Mule de Bjorn · 6 Enc à bord']);
   });
 
   it('dit sur l’état où se trouve le bien et ses gestes, principal le bouton pressé ; la liste d’embarquement pressée s’ouvre principale', () => {
@@ -132,8 +176,18 @@ describe('le dossier d’une possession', () => {
 
   it('dit les lots d’une charrette chargée et les porteurs de leur transfert aux mots de tout bien, sans cale ni navire', () => {
     const { page } = charretteChargee();
-    expect(textes(page, '#f-sections .rub')).toEqual(['Lots au chargement', 'Quantité (Enc.) les porteurs qui sont là où est le bien']);
+    expect(textes(page, '#f-sections .rub')).toEqual(['Lots au chargement', 'Déplacer vers les porteurs qui sont là où est le bien']);
     expect(page.querySelector('#f-sections')!.textContent).not.toMatch(/cale|navire/i);
+  });
+
+  it('l’abandon ouvert laisse lire l’état du bien, son onglet allumé, puis dit ce qu’il coûte ; « Annuler » rouvre l’état', () => {
+    const bien = sterne('', [ligne('perte', 'L’abandon est définitif.'), bouton('confirmer', 'Confirmer l’abandon', { type: 'cederLaPossession', args: ['p1'] })]);
+    const contenu = bien.elements.find((e): e is Entite => e.type === 'entite' && e.id === 'contenu')!;
+    contenu.page = entite('etat', 'État', [ligne('livre', 'Une cogue.')]);
+    const page = poser(bien);
+    expect(textes(page, '#f-sections p.livre')).toEqual(['Une cogue.', 'L’abandon est définitif.']);
+    expect(textes(page, '.onglets .ruban')).toEqual(['État']);
+    expect([...page.querySelectorAll('.plaques .plaque')].slice(-2).map((p) => jeuDuClic(p))).toEqual([{ type: 'cederLaPossession', args: ['p1'] }, fiche('bien/p1/etat')]);
   });
 
   it('n’allume aucune case du bandeau, le bouton de la fiche ouverte fût-il pressé', () => {

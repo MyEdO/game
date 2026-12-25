@@ -47,8 +47,7 @@ import {
   type TestDeSoin,
 } from '../engine/healing';
 import type { Flow } from '../engine/flowCore';
-import { ecrireLeCorpsDeLaBete } from '../engine/possession';
-import { surgeryTraumas, recoverableTraumas } from '../engine/trauma';
+import { extractionDe, surgeryTraumas, recoverableTraumas } from '../engine/trauma';
 import type { Money } from '../engine/money';
 import { refusDuMontant } from './bourseFlow';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -56,7 +55,12 @@ import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import type { Jeu } from './etat';
 import type { PendingHeal, PendingSurgery } from './pendings';
 import { placeDuHeros } from './compagnies';
-import { actorIn, betesHorsRencontre, ecrireActeur, porteurParId } from './monde/combatants';
+import {
+  actorIn,
+  betesHorsRencontre,
+  porteurParId,
+  ecrireLePorteur,
+} from './monde/combatants';
 import { estUnRemede, porteursDuSoin, remedeDe, remedesPour, traitementDuSoin, type Remede } from './remede';
 import { porteurDeLObjet } from './monde/carrier';
 import type { EtatDeConsommation } from './verdictDeConsommation';
@@ -229,7 +233,7 @@ const plaiesDeLActe = (patient: Combatant, act: ActeOperatoire): Trauma[] =>
   (act === 'reeducation' ? recoverableTraumas(patient) : surgeryTraumas(patient));
 
 /** L'état où l'infirmerie trouve ses patients : la compagnie du groupe et les bêtes qui le suivent. */
-export type EtatDesPatients = EtatDeConsommation & Pick<Jeu, 'possessions' | 'detenus'>;
+export type EtatDesPatients = EtatDeConsommation & Pick<Jeu, 'possessions' | 'detenus' | 'tourDeCampagne' | 'battle' | 'scene' | 'partyPos'>;
 
 /** Le patient `id` de l'infirmerie : un membre, à sa place (`placeDuHeros`, MyEdO/game#5251), ou une bête qui suit le
  *  groupe (#6145). */
@@ -282,7 +286,7 @@ export function roundSansTest(s: Jeu & { readonly catalogue?: Catalogue }, ph: P
 
 /** L'uid `fourniture` s'il est celui de Bandages que l'acte `mode` engage, sinon `null`. */
 export function bandagesRepris(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'detenus' | 'possessions'>, mode: HealMode, fourniture: string | null, cat: Catalogue): string | null {
-  const porteur = fourniture && actePanse(mode, cat) ? actorIn(s as Jeu, porteurDeLObjet(s, fourniture) ?? '') : undefined;
+  const porteur = fourniture && actePanse(mode, cat) ? porteurParId(s as Jeu, porteurDeLObjet(s, fourniture) ?? '') : undefined;
   return porteur?.items?.some((i) => i.uid === fourniture && i.trappingId === BANDAGES) ? fourniture : null;
 }
 
@@ -304,13 +308,6 @@ export function plaiesDeLOperation(s: EtatDesPatients & Pick<Jeu, 'medic' | 'pen
 }
 
 const ID_DE_PLAIE_DU_MONDE = /^plaie-[1-9]\d*$/;
-
-/** Le patient `patient` réécrit en `suivant` : un membre à sa place (`ecrireActeur`), une bête dans sa possession
- *  (`ecrireLeCorpsDeLaBete`). #6145 */
-function ecrireLePatient(s: EtatDesPatients, patient: Combatant, suivant: Combatant): Partial<Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'battle' | 'possessions'>> {
-  if (placeDuHeros(s, patient.id)) return ecrireActeur(s, patient.id, () => suivant);
-  return { possessions: s.possessions.map((p) => (p.uid === patient.id && p.nature === 'bete' ? ecrireLeCorpsDeLaBete(p, suivant) : p)) };
-}
 
 export function stabiliserLesPlaiesDuPatient(
   s: EtatDesPatients & Pick<Jeu, 'medic' | 'pendingHeal'>,
@@ -338,7 +335,7 @@ export function stabiliserLesPlaiesDuPatient(
   const plaie = soin?.targetId === patient.id && soin.plaie !== undefined ? nouvellesPlaies.get(soin.plaie) : undefined;
   const traumaUid = operation?.traumaUid !== undefined ? nouvellesPlaies.get(operation.traumaUid) : undefined;
   return {
-    ...ecrireLePatient(s, patient, { ...patient, traumas }),
+    ...ecrireLePorteur(s, patient.id, () => ({ ...patient, traumas })),
     ...(soin && plaie ? { pendingHeal: { ...soin, plaie } } : {}),
     ...(operation && traumaUid ? { medic: { ...medic, surgery: { ...operation, traumaUid } } } : {}),
   };
@@ -359,7 +356,7 @@ export function refusDeLActeALInfirmerie(s: EtatDesPatients & Pick<Jeu, 'medic' 
   if (m.soigneursDuRound && !estActeImmediat(act)) return { motif: 'acteAuDelaDuRound' };
   const patient = patientDe(s, m.patientId);
   if (!patient) return { motif: 'patientIntrouvable' };
-  const duPatient = raisonDeModeDeSoin(patient, act, catalogueDu(s), aUnRemede(s, patient));
+  const duPatient = raisonDeModeDeSoin(patient, act, catalogueDu(s), act === 'remede' && aUnRemede(s, patient));
   if (duPatient || reprise) return duPatient;
   if (act === 'reeducation' && !recoverableTraumas(patient).length) return { motif: 'aideMedicaleRequise' }; // LDB 18 l.120/179
   if (m.npc) {
@@ -386,7 +383,8 @@ export function refusDuPatient(s: EtatDesPatients, patientId: string, tenue: Pic
   const patient = patientDe(s, patientId);
   if (!patient) return { motif: 'patientIntrouvable' };
   const remede = aUnRemede(s, patient);
-  if (!isHealable(patient, catalogueDu(s), remede)) return { motif: 'rienASoigner', qui: nomDe(patient) };
+  if (!isHealable(patient, catalogueDu(s), remede)) return actesDeSoin(catalogueDu(s)).map((act) => raisonDeModeDeSoin(patient, act, catalogueDu(s), remede)).find((r) => r?.motif === 'soinMagiqueSeul' || r?.motif === 'guerisonReservee')
+    ?? { motif: 'rienASoigner', qui: nomDe(patient) }; // VDM 13 l.548 ; CRB 115 l.366
   const infirmerie = { ...s, medic: { ...tenue, patientId }, pendingSurgery: null };
   const refus = actesDeSoin(catalogueDu(s)).filter((act) => besoinDuMode(patient, act, catalogueDu(s), remede)).map((act) => refusDeLActeALInfirmerie(infirmerie, act));
   return refus.includes(null) ? null : refus[0];
@@ -413,7 +411,7 @@ export function soinDeLActe(s: EtatDesPatients & Pick<Jeu, 'medic'>, act: HealMo
 
 /**
  * LE BROUILLON DU SOIN, tenu par la transition du jeu (`transitionDuJeu`) dans les deux sens. Hors combat, un soin
- * sans jet existe si et seulement si l'infirmerie est ouverte sans passe ni maladresse en attente, sur son patient courant et
+ * sans jet existe si et seulement si l'infirmerie est ouverte sans passe ni soin dont le dé attend, sur son patient courant et
  * un acte ouvert : posé au premier acte ouvert (la reprise de l'opération armée d'abord) quand il manque, effacé quand
  * il est en trop, reposé quand le patient change ou que son acte se ferme. Un soin lancé et le combat n'y sont jamais
  * touchés.
@@ -423,9 +421,9 @@ export function brouillonTenu(s: EtatDesPatients & Pick<Jeu, 'medic' | 'pendingH
   if (s.battle || ph?.roll != null) return {};
   const m = s.medic;
   if (!m || s.pendingSurgery) return ph ? { pendingHeal: null } : {};
-  const maladresse = [s.pendingCascade, ...(s.suspendedCascades ?? [])].some((suite) =>
-    suite?.participants.some((e) => e.kind === 'maladresseDeSoin' && !e.committed));
-  if (maladresse) return ph ? { pendingHeal: null } : {};
+  const attente = [s.pendingCascade, ...(s.suspendedCascades ?? [])].some((suite) =>
+    suite?.participants.some((e) => e.meta?.soinEnAttente && !e.committed));
+  if (attente) return ph ? { pendingHeal: null } : {};
   if (ph?.targetId === m.patientId && !m.soigneursDuRound?.includes(ph.healerId) && refusDeLActeALInfirmerie(s, ph.mode) === null) return {};
   const acte = (m.surgery ? [m.surgery.kind, ...actesDeSoin(catalogueDu(s))] : actesDeSoin(catalogueDu(s))).find((a) => refusDeLActeALInfirmerie(s, a) === null);
   if (acte) return { pendingHeal: soinDeLActe(s, acte) };
@@ -449,12 +447,12 @@ export function passeDeLOperation(s: EtatDesPatients & Pick<Jeu, 'medic'>): Pend
   };
 }
 
-/** LDB 10 l.184 ; LDB 18 l.120/179 */
+/** LDB 10 l.184 ; LDB 18 l.120/179 ; RM 31 l.33 */
 export function cibleDeLOperation(
   s: EtatDesPatients, p: Pick<PendingHeal, 'targetId' | 'plaie'>, kind: ActeOperatoire, cat: Catalogue,
 ): number | undefined {
-  if (kind === 'chirurgie') return regleActive('chirurgie-dr-cible', cat);
   const patient = garanti(patientDe(s, p.targetId), p.targetId, 'patient de l’opération');
+  if (kind === 'chirurgie') return extractionDe(patient, p.plaie, cat)?.drCible ?? regleActive('chirurgie-dr-cible', cat);
   const aReeduquer = recoverableTraumas(patient);
   return garanti(aReeduquer.find((x) => x.uid === p.plaie) ?? aReeduquer[0], patient.id, 'membre à rééduquer').drCible;
 }

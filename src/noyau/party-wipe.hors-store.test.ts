@@ -7,8 +7,10 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 import { checkPartyWiped } from './partyWipe';
 import { refusDEntree } from './partyFlow';
+import { premierTour, type TourDeCampagne } from './tourDeCampagne';
 import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -49,6 +51,41 @@ describe('checkPartyWiped — invariant global hors combat', () => {
     expect(banc.getState().partyWiped).toBe(true);
   });
 
+  it('au tour de campagne, l’évanoui qui se réveillera tient le groupe ; privé à 0 Blessure, mort ou damné, il est perdu (LDB 17 l.31 ; LDB 18 l.338 ; MyEdO/game#7743)', () => {
+    const inconscient = { conditions: [{ id: 'inconscient', value: 1 }] } as Partial<Combatant>;
+    const zero = blessuresDeBase(12, 0);
+    const affame = { hunger: { days: 1 } } as Partial<Combatant>;
+    const juger = (p: Partial<Combatant>, tourDeCampagne: TourDeCampagne | null = premierTour(0, 7743)) => {
+      banc.setState({ partyWiped: false, party: [hero({ dead: true }), hero({ id: 'h2', label: 'Bruno', ...p })], tourDeCampagne });
+      return checkPartyWiped(banc.getState, banc.setState);
+    };
+    expect({
+      sauveParLeDestin: juger({ ...inconscient, wounds: blessuresDeBase(12, 1), ...affame }),
+      aZero: juger({ ...inconscient, wounds: zero }),
+      aZeroAffameDebout: juger({ wounds: zero, ...affame }),
+      aZeroAffame: juger({ ...inconscient, wounds: zero, ...affame }),
+      mort: juger({ dead: true }),
+      damne: juger({ damned: true }),
+      sansTour: juger(inconscient, null),
+      enVisite: juger(inconscient, { ...premierTour(0, 7743), rencontres: [{ visite: banc.getState().compagnieDuGroupe, lieu: { lieu: 'site' as never }, minute: 0, fait: 0 }] }),
+    }).toEqual({ sauveParLeDestin: false, aZero: false, aZeroAffameDebout: false, aZeroAffame: true, mort: true, damne: true, sansTour: true, enVisite: true });
+  });
+
+  it('à l’interlude et sous la règle `groupe-evanoui-se-reveille`, l’évanoui tient le groupe ; privé à 0 Blessure, il est perdu (CRB 042 l.135 ; MyEdO/game#7160)', () => {
+    const inconscient = { conditions: [{ id: 'inconscient', value: 1 }] } as Partial<Combatant>;
+    const juger = (b: Banc, p: Partial<Combatant>, interlude: unknown = null) => {
+      b.setState({ scene: emptyScene('scene-test', 10, 10), partyWiped: false, party: [hero({ dead: true }), hero({ id: 'h2', label: 'Bruno', ...inconscient, ...p })], interlude: interlude as never });
+      return checkPartyWiped(b.getState, b.setState);
+    };
+    const interlude = { weeks: 1, phase: 'tirage', perHero: {} };
+    const sousLaRegle = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: { 'groupe-evanoui-se-reveille': true } }) });
+    const prive = { wounds: blessuresDeBase(12, 0), hunger: { days: 1 } } as Partial<Combatant>;
+    expect({
+      interlude: juger(banc, {}, interlude), interludePrive: juger(banc, prive, interlude), sansRien: juger(banc, {}),
+      regle: juger(sousLaRegle, {}), reglePrive: juger(sousLaRegle, prive), regleMort: juger(sousLaRegle, { dead: true }),
+    }).toEqual({ interlude: false, interludePrive: true, sansRien: true, regle: false, reglePrive: true, regleMort: true });
+  });
+
   it('UN survivant debout → aucune défaite', () => {
     banc.setState({ party: [hero({ dead: true }), hero({ id: 'h2', label: 'Bruno' })] });
     expect(checkPartyWiped(banc.getState, banc.setState)).toBe(false);
@@ -57,7 +94,7 @@ describe('checkPartyWiped — invariant global hors combat', () => {
 
   it('un damné quitte le groupe, son bien au doyen ; il ne se réengage plus (LDB 19 l.89)', () => {
     const damne = hero({ id: 'h2', label: 'Bruno', damned: true, outOfRencontre: true });
-    banc.setState({ party: [hero(), damne], possessions: [{ uid: 'pos-1', ownerId: 'h2', items: [] }] as never });
+    banc.setState({ party: [hero(), damne], possessions: [{ uid: 'pos-1', ownerId: 'h2', location: { kind: 'avec-son-proprietaire' }, items: [] }] as never });
     expect(checkPartyWiped(banc.getState, banc.setState)).toBe(false);
     const s = banc.getState();
     expect(s.party.map((h) => h.id)).toEqual(['h1']);

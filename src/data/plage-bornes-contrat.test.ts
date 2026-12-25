@@ -73,12 +73,13 @@ type Site = { doc: string; chemin: string; cles: string[] };
 type BandeOuverte = { doc: string; chemin: string; adresse: readonly (string | number)[]; min: number | null };
 
 const POSITIONS_OUVERTES = [
-  'advancementCosts.json::[]', 'criticals.json::[].entries[]', 'jauges.json::[].paliers[]', 'jauges.json::[].paliers[].parAge[]', 'lieux-services.json::[].evenements[]',
+  'advancementCosts.json::[]', 'crew-morale.json::.encadrement.paliers[]', 'criticals.json::[].entries[]', 'jauges.json::[].paliers[]', 'jauges.json::[].paliers[].parAge[]', 'lieux-services.json::[].evenements[]',
   'miscast.json::[].entries[]',
-  'naval-progression.json::.entries[]', 'sea-cargo.json::.vente.prixDOffre[]', 'sea-events.json::.boardEvents.entries[]',
+  'naval-progression.json::.entries[]', 'options-de-creation.json::[].rangees[].age', 'sea-cargo.json::.vente.prixDOffre[]', 'sea-events.json::.boardEvents.entries[]',
   'sea-events.json::.fastVoyage.entries[]', 'sea-navigation.json::.orientation.changementDeCap.entries[]',
   'sea-navigation.json::.orientation.reperes[]', 'sea-navigation.json::.phares.voirLaLumiere[]',
   'sea-navigation.json::.poursuite.drDeltas[]', 'sea-navigation.json::.vitesseMax.table[]',
+  'sea-navigation.json::.zones[].reperes[]',
   'ship-construction.json::.standard[].lengthM', 'sites.json::.entries[]', 'structure-criticals.json::.entries[]', 'tables.json::[].entries[]',
   'tavernGames.json::[].table[]', 'weather.json::.seasons[].entries[]',
 ];
@@ -211,10 +212,11 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
     expect(M.paires['min,max'], 'la population à deux bornes a disparu : la sonde ne mesure plus rien.').toBeGreaterThan(0);
   });
 
-  it('A — ce qui reste encodé par la BORNE HAUTE SEULE est INVENTORIÉ : les rangs maximaux de `talents.json`, et rien d’autre', () => {
-    const RANGS_MAXIMAUX = ['talents.json[]', 'talents.json[].variants[]'];
+  it('A — ce qui reste encodé par la BORNE HAUTE SEULE est INVENTORIÉ : les nombres de prises de `talents.json` et des options de Surincantation, le plafond d’une quantité comptée par DR, et rien d’autre', () => {
+    const RANGS_MAXIMAUX = ['talents.json[]', 'talents.json[].variants[]', 'spells.json[].surincantation[].options[]', 'spells.json[].surincantation[].options[].effects.effet.ops[]', 'spells.json[].effects.etapes[].effet.ops[]'];
     // Un RANG maximal n'est PAS une fourchette : `talents.json › max` est le nombre de fois qu'un
-    // Talent peut être pris (`null` = sans limite, `{bonusOf}` = un Bonus de Caractéristique).
+    // Talent peut être pris (`null` = sans limite, `{bonusOf}` = un Bonus de Caractéristique), celui
+    // d'une option de Surincantation le nombre de fois que le lanceur la reprend, celui d'une op le plafond de la quantité que ses DR font croître.
     // Aucun d100 ne le traverse — il n'a pas de borne basse à porter.
     expect(
       [...new Set(M.borneHauteSeule.map((s) => `${s.doc}${s.chemin}`))].filter((c) => !RANGS_MAXIMAUX.includes(c)),
@@ -226,7 +228,7 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
     // Une bande ouverte est une borne que le livre n'imprime pas ; le lookup l'ouvre (`tableOuverte`,
     // `src/engine/tables.ts`). LDB 07 l.49, l.70 ; MDG 15 l.383 ; MDG 12 l.129 ; AA 10 l.127 ;
     // MDG 13 l.71, l.75, l.140, l.316, l.320, l.343, l.380, l.394 ; MDG 14 l.188, l.199 ;
-    // MDG 15 l.33, l.37, l.137, l.235 ; VDM 12 l.435 ; AA 07 l.105, l.131, l.157, l.183 ; LDB 40 l.89 ; EDOC 08 l.230.
+    // MDG 15 l.33, l.37, l.136, l.175 ; VDM 12 l.435 ; AA 07 l.105, l.131, l.157, l.183 ; LDB 40 l.89 ; EDOC 08 l.230.
     const bornesOuvertes = new Set<unknown>(Object.values(plageOuverteSchema.shape));
     const paires = NOEUDS_DE_DOCUMENT.flatMap(([site, n]) => {
       const bornes = typeDe(n) === 'object' ? enfantsDe(n).filter((e) => e.cle === 'min' || e.cle === 'max') : [];
@@ -239,9 +241,11 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
     ).toEqual([]);
     const positions = paires.filter((p) => p.bornes.every((b) => bornesOuvertes.has(b))).map((p) => p.site).sort();
     expect(positions, 'les positions qui composent `plageOuverteSchema` ont changé : chacune se nomme ici.').toEqual(POSITIONS_OUVERTES);
-    const positionsAdmises = new Set(positions);
+    // Le chemin d'une donnée ne nomme pas la branche d'union que porte celui du schéma.
+    const positionsAdmises = new Set(positions.map((p) => p.replace(/\|[^.[]*$/, '')));
     expect(
-      [...new Set(M.bandesOuvertes.map((s) => `${s.doc}::${s.chemin}`))].filter((site) => !positionsAdmises.has(site)),
+      // Une variante republie les champs de tête de son entrée : sa bande est à la position de l'entrée.
+      [...new Set(M.bandesOuvertes.map((s) => `${s.doc}::${s.chemin.replace('[].variants[]', '[]')}`))].filter((site) => !positionsAdmises.has(site)),
       'une bande OUVERTE est portée à une position qui ne compose pas `plageOuverteSchema`.',
     ).toEqual([]);
   });
@@ -298,6 +302,11 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
     const ouverte = { ...table, borneHauteOuverte: true };
     expect(validateDataset('tables.json', [ouverte], catalogueDuProcessus())).toMatch(REFUS_DU_PLAFOND);
     expect(validateDataset('tables.json', [{ ...ouverte, entries: [{ ...rangee, max: null }] }], catalogueDuProcessus())).toBeNull();
+
+    const sansPlancher = { ...table, entries: [{ ...rangee, min: null }] };
+    expect(validateDataset('tables.json', [sansPlancher], catalogueDuProcessus())).toMatch(/commence à null au lieu de 1/);
+    expect(validateDataset('tables.json', [{ ...sansPlancher, borneBasseOuverte: true }], catalogueDuProcessus())).toBeNull();
+    expect(validateDataset('tables.json', [{ ...table, borneBasseOuverte: true }], catalogueDuProcessus())).toMatch(/sa borne basse reste OUVERTE/);
   });
 
   it('F — aucun schéma de document n’admet une paire de nombres en TUPLE hors d’une recette de RENDU (`detailRecipeSchema`)', () => {

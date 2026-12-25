@@ -2,6 +2,7 @@
 /** La page Rencontres, au clic : composer une rencontre et ses deux camps, son terrain par la galerie, tirer, mesurer un
  *  combat par tâche, la jouer et en revenir avec son bilan, y placer ses pions, y poser des personnages depuis
  *  Personnages. MyEdO/game#7507, MyEdO/game#6553, MyEdO/game#5706, MyEdO/game#6541, MyEdO/game#6549 */
+import { texteDe } from '../../../src/lib/insecables.testkit';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { combatOuvert } from '../../../hotes/pions/ecranDeCombat';
 import { cliquer, jouerAuClic, presserLaFenetre } from '../../../hotes/pions/ecranDeCombat.testkit';
@@ -34,7 +35,7 @@ function ouverte(pnj: readonly PnjGarde[], rencontres: readonly RencontreGardee[
 }
 const duel = () => rencontreComposee('Duel', [[CARRIERE, 'allie'], [PROFIL, 'ennemi']]);
 const bouton = (racine: HTMLElement, a: string) => racine.querySelector<HTMLButtonElement>(`button[data-a="${a}"]`);
-const texte = (racine: HTMLElement, sel: string) => racine.querySelector(sel)?.textContent;
+const texte = (racine: HTMLElement, sel: string) => texteDe(racine.querySelector(sel));
 /** Le dialogue ouvert, et ce qu'il dit sous son corps. */
 const dialogue = (racine: HTMLElement) => racine.querySelector<HTMLElement>('.dialogues [role="dialog"]');
 const dit = (racine: HTMLElement) => texte(racine, dialogue(racine) ? '.dialogues .message' : '#toast');
@@ -66,21 +67,23 @@ function toucher(racine: HTMLElement, nom: string, vers?: { x: number; y: number
  *  autre sans départ, où personne ne se pose. */
 const PLATEAU = { w: 8, h: 6 };
 const paquetDeTest = () => {
-  const scene = { ...emptyScene('plateau-de-l-atelier', PLATEAU.w, PLATEAU.h, cat), label: 'Plateau de l’atelier', entities: [{ id: 'depart', kind: 'heroStart' as const, pos: { x: 1, y: 3 } }], entryPoints: { adverse: { x: 7, y: 0 } }, encounters: [{ id: 'rencontre', adversaire: { id: 'adverse' } }] };
-  return [{ fichier: 'projets/de-test/paquet-projet.json', paquet: documentDeProjet({ type: 'projet', id: 'projet-de-test', label: 'Projet de test', icon: 'scenario/arene', versionContenu: 1, maison: 'fixture de test' }, [scene, { ...emptyScene('sans-depart', PLATEAU.w, PLATEAU.h, cat), label: 'Sans départ' }], { narratif: emptyNarratif() }) }];
+  /** La scène vide `id`, une tuile d'eau sur son herbe : un terrain, que la galerie offre (`monterLesPlateaux`). */
+  const terrain = (id: string) => {
+    const vide = emptyScene(id, PLATEAU.w, PLATEAU.h, cat);
+    return { ...vide, layers: vide.layers.map((l) => ({ ...l, tiles: l.tiles.map((t, i) => (i === 0 ? 'eau' : t)) })) };
+  };
+  const scene = { ...terrain('plateau-de-l-atelier'), label: 'Plateau de l’atelier', entities: [{ id: 'depart', kind: 'heroStart' as const, pos: { x: 1, y: 3 } }], entryPoints: { adverse: { x: 7, y: 0 } }, encounters: [{ id: 'rencontre', adversaire: { id: 'adverse' } }] };
+  return [{ fichier: 'projets/de-test/paquet-projet.json', paquet: documentDeProjet({ type: 'projet', id: 'projet-de-test', label: 'Projet de test', icon: 'scenario/arene', versionContenu: 1, maison: 'fixture de test' }, [scene, { ...terrain('sans-depart'), label: 'Sans départ' }], { narratif: emptyNarratif() }) }];
 };
-/** L'observateur du navigateur, réduit à ce que la page des plateaux en lit : chaque vue observée paraît aussitôt. */
-class ObservateurImmediat {
-  constructor(private readonly rappel: IntersectionObserverCallback) {}
-  observe(target: Element) { this.rappel([{ isIntersecting: true, target } as IntersectionObserverEntry], this as unknown as IntersectionObserver); }
-  unobserve() {}
+/** Quitte le combat ouvert sur `ecran` par son menu. */
+function quitter(ecran: HTMLElement): void {
+  for (const sel of ['.combat-tete [data-geste="menu"]', '.pause [data-id="quitter"]', '.dialogues [data-geste="quitterLeCombat"]']) cliquer(ecran.querySelector(sel)!);
 }
 
 describe('la page Rencontres', () => {
   poserLEcranDeJsdom();
   poserLePointeurDeJsdom();
   beforeAll(() => {
-    vi.stubGlobal('IntersectionObserver', ObservateurImmediat);
     vi.stubGlobal('fetch', async (url: string) => (url === 'paquets.json' ? new Response(JSON.stringify(paquetDeTest())) : new Response('', { status: 404 })));
   });
   afterAll(() => vi.unstubAllGlobals());
@@ -214,6 +217,62 @@ describe('la page Rencontres', () => {
     expect(lu.textContent).toMatch(/Alliés debout \(\d+\).*Adversaires debout \(\d+\)/);
   }, 120_000);
 
+  describe('le joueur à la main', () => {
+    sousLaCadence('rapide');
+
+    it('les raccourcis rangés pendant un combat reviennent au suivant, à la rencontre et au personnage gardé (MyEdO/game#7796)', () => {
+      const racine = ouverte([{ entite: CARRIERE }], [duel()], 'Duel');
+      const cases = () => [...racine.querySelectorAll('.combat .main #rapides .case-r > .rubrique')].map((c) => c.textContent);
+      const jouer = () => {
+        presser(racine, 'jouerLaRencontre');
+        vi.runAllTimers();
+        jouerAuClic(ecran, () => !!ecran.querySelector('.main [data-a="garnir"]'));
+      };
+      const ranger = (rang: number, action: string) => {
+        cliquer(ecran.querySelector(`.main #rapides .case-r:nth-child(${rang}) [data-a="garnir"]`)!);
+        cliquer([...ecran.querySelectorAll('.main #liste [data-jeu]')].find((b) => b.textContent === action)!);
+      };
+      const ecran = racine.querySelector<HTMLElement>('.combat')!;
+      jouer();
+      ranger(6, 'Défensive');
+      expect(cases()[5]).toBe('Défensive');
+      jouerAuClic(ecran, () => !combatOuvert());
+      const barreDe = (x?: SceneEntity) => x?.combat?.barre?.rangs[5];
+      const rangee = { actionId: 'defensive', cle: 'defensive' };
+      expect([barreDe(rencontresGardees()[0].scene.entities.find((x) => x.label === CARRIERE.label)), barreDe(gardes()[0].entite)]).toEqual([rangee, rangee]);
+      expect(lignes(racine, 'allie')).toEqual([['Carrière de test', 1]]);
+      jouer();
+      expect(cases()[5]).toBe('Défensive');
+      ranger(5, 'Course');
+      quitter(ecran);
+      jouer();
+      expect(cases().slice(4), 'le combat quitté les garde aussi').toEqual(['Course', 'Défensive']);
+    }, 120_000);
+  });
+
+  it('quitter le combat revient à la rencontre, inchangée et sans bilan, prête à se rejouer (MyEdO/game#7797)', () => {
+    const racine = ouverte([], [duel()], 'Duel');
+    const avant = JSON.stringify(rencontresGardees());
+    presser(racine, 'jouerLaRencontre');
+    vi.runAllTimers();
+    const ecran = racine.querySelector<HTMLElement>('.combat')!;
+    quitter(ecran);
+    expect([combatOuvert(), racine.querySelector<HTMLElement>('.vue')!.hidden, document.activeElement]).toEqual([false, false, bouton(racine, 'jouerLaRencontre')]);
+    expect([JSON.stringify(rencontresGardees()), racine.querySelector('.bilan')]).toEqual([avant, null]);
+    presser(racine, 'jouerLaRencontre');
+    vi.runAllTimers();
+    expect(combatOuvert()).toBe(true);
+  }, 120_000);
+
+  it.each([['jouerLaRencontre', '.combat'], ['placerSurLePlateau', '.placement']])('« %s » laisse derrière lui le message de la page', (geste, couche) => {
+    const racine = ouverte([], [duel()], 'Duel');
+    const message = racine.querySelector<HTMLElement>('#toast')!;
+    message.textContent = 'Un message de la page';
+    message.hidden = false;
+    presser(racine, geste);
+    expect([racine.querySelector<HTMLElement>(couche)!.hidden, message.hidden]).toEqual([false, true]);
+  });
+
   describe('« Placer »', () => {
     /** La rencontre « Duel » ouverte au placement, ses zones et ses pions. */
     const placement = (r = rencontreComposee('Duel', [[CARRIERE, 'allie'], [PROFIL, 'ennemi']])) => {
@@ -303,7 +362,7 @@ describe('la page Rencontres', () => {
     choisir(racine, 'nomDeLaNeuve', 'Embuscade');
     presser(racine, 'campDansLaRencontre', 'allie');
     presser(racine, 'poserDansLaRencontre');
-    expect(dialogue(racine)!.textContent).toContain('Carrière de test est dans « Embuscade ».');
+    expect(texteDe(dialogue(racine))).toContain('Carrière de test est dans « Embuscade ».');
     presser(racine, 'fermerDialogue');
     expect(racine.querySelector('.mes-personnages')).not.toBeNull();
     presser(racine, 'choisirPlusieurs');

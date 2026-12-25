@@ -1,7 +1,10 @@
 import type {
   CharKey,
+  LigneDeDR,
   LigneDeModificateur,
 } from './types';
+import type { ModLine } from './combat';
+import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset,
@@ -10,7 +13,7 @@ import { methodeDeFourrageSchema, saisonSchema } from '../data/schemas/grammaire
 import type { Id } from '../data/schemas/grammaire/ref';
 import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
 import type { ExposureSeverity } from './exposure';
-import { periodeALaDate } from './clock';
+import { dansLeCreneau, periodeALaDate } from './clock';
 import { garanti } from '../lib/garanti';
 import { ligneDeRegle } from './reglesChiffrees';
 import { estRegleAUneRangee, RANGEES_DE_REGLE, type CodexTarget } from './ruleRefs';
@@ -28,14 +31,19 @@ export type SaisonDeMeteo = EntreeDuDataset<'weather'>;
 /** La saison du calendrier à la minute `gameTime` : celle des saisons de `saisonSchema` dont le début (`weather.json`)
  *  est le plus récent (`periodeALaDate`). EDOC 08 l.52-59 */
 export function currentSeason(gameTime: number, cat: Catalogue = catalogueDuProcessus()): Season {
-  const saisons = saisonSchema.options.map((id) => ({ id, debut: garanti(entreeDe('weather', id, cat), id, 'saison du calendrier').debut }));
+  const saisons = saisonSchema.options.map((id) => ({ id, debut: garanti(entreeDe('weather', id, cat)?.debut, id, 'début de la saison du calendrier') }));
   return periodeALaDate(gameTime, saisons, cat).id;
 }
 
-/** La saison d'Étape à la minute `gameTime` sous le profil `profil` : celle de ses `saisons` dont le début est le plus
- *  récent (`periodeALaDate`). EDOC 08 l.50 ; Lustria 83 l.21 */
-export function saisonDuProfil(gameTime: number, profil: ProfilDeVoyage, cat: Catalogue = catalogueDuProcessus()): SaisonDeMeteo {
-  return periodeALaDate(gameTime, profil.saisons.map((id) => garanti(entreeDe('weather', id, cat), id, 'saison du profil de voyage')), cat);
+/** La saison d'Étape à la minute `gameTime` sous le profil `profil` : parmi ses `saisons`, celles d'un lieu où passe la
+ *  route, que juge `auLieu`, sinon celles qui n'en nomment aucun ; des datées, celle dont le début est le plus récent
+ *  (`periodeALaDate`). EDOC 08 l.50 ; Lustria 83 l.21 ; LSS 35 l.13 */
+export function saisonDuProfil(gameTime: number, profil: ProfilDeVoyage, auLieu: (milieu: string) => boolean, cat: Catalogue = catalogueDuProcessus()): SaisonDeMeteo {
+  const saisons = profil.saisons.map((id) => garanti(entreeDe('weather', id, cat), id, 'saison du profil de voyage'));
+  const duLieu = saisons.filter((s) => s.lieu && auLieu(s.lieu.id));
+  const candidates = duLieu.length ? duLieu : saisons.filter((s) => !s.lieu);
+  const datees = candidates.flatMap(({ debut, ...s }) => (debut ? [{ ...s, debut }] : []));
+  return datees.length ? periodeALaDate(gameTime, datees, cat) : garanti(candidates[0], profil.id, 'saison sans lieu du profil de voyage');
 }
 
 /** EDOC 08 l.50-59 */
@@ -48,7 +56,7 @@ export function weatherRef(w: Weather): CodexTarget {
 type WeatherRange = EntreeDuDataset<'weather'>['entries'][number] & { min: number; max: number };
 
 /** La table d'une saison, ouverte par `tableOuverte` : la dernière rangée lit au-delà de la dernière face.
- *  EDOC 08 l.52-59, l.230 ; LDB 40 l.89 ; MDG 15 l.235 */
+ *  EDOC 08 l.52-59, l.230 ; LDB 40 l.89 ; MDG 15 l.175 */
 export function weatherRanges(seasonId: string, cat: Catalogue): WeatherRange[] {
   return tableOuverte(entreeDe('weather', seasonId, cat)?.entries ?? []);
 }
@@ -74,16 +82,16 @@ export interface GroupeEnRoute {
 /** Un profil du voyage par Étapes (`profils-de-voyage.json`). MyEdO/game#6498 */
 export type ProfilDeVoyage = EntreeDuDataset<'profilsDeVoyage'>;
 
-/** Le nombre d'Étapes du `trajet` : sa base, les Étapes supplémentaires, puis les modificateurs du `profil` dans leur
+/** Le nombre d'Étapes du `trajet` : sa base (les siennes, sinon sa longueur à `kmParEtape` du `profil`, `etapesMax` au plus), les Étapes supplémentaires, puis les modificateurs du `profil` dans leur
  *  ordre, chacun quand sa Condition sur le `groupe` en route est vraie ; une division arrondit à l'inférieur (maison).
- *  EDOC 08 l.23, l.25, l.40 ; règle `voyage-etapes-km-par-etape` */
+ *  EDOC 08 l.23, l.25, l.40 ; LSS 34 l.7 */
 export function stageCount(
   trajet: { km: number; etapes?: number },
   groupe: GroupeEnRoute | undefined,
   profil: ProfilDeVoyage,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const base = trajet.etapes ?? Math.min(4, Math.max(1, Math.ceil(trajet.km / regle('voyage-etapes-km-par-etape', cat))));
+  const base = trajet.etapes ?? Math.min(profil.etapesMax ?? Infinity, Math.max(1, Math.ceil(trajet.km / valeurSansActeur(profil.kmParEtape, cat))));
   const stages = base + (regle('voyage-etapes-supplementaires', cat) ? Math.floor(regle('voyage-etapes-supplementaires-nombre', cat)) : 0);
   const ctx: ConditionCtx = { flags: {}, gameTime: 0, ...(groupe ? { enRoute: { groupe } } : {}) };
   const modifie = profil.modificateurs.reduce((n, { quand, effet }) => {
@@ -141,9 +149,21 @@ export function weatherMovementWalkOnly(w: Weather, cat: Catalogue): boolean {
   return !!weatherCondition(w, cat).movementWalkOnly;
 }
 
-/** EDOC 08 l.86, l.127 */
-export function weatherResistanceTest(w: Weather, cat: Catalogue = catalogueDuProcessus()): WeatherCondition['resistanceTest'] {
-  return weatherCondition(w, cat).resistanceTest;
+/** Les lignes qu'ajoute le temps `w` au Test pour éviter une maladie, sur la cible ou au DR, nommées par lui. Lustria 83 l.52, l.56 */
+export function lignesDeContractionDuTemps(w: Weather | undefined, cat: Catalogue): { mods: ModLine[]; modsDR: LigneDeDR[] } {
+  if (!w) return { mods: [], modsDR: [] };
+  const { label, contraction } = weatherCondition(w, cat);
+  const ligne = { label: t('tp.modWeather', { weather: label }), famille: 'circonstance', ref: weatherRef(w) } as const;
+  return {
+    mods: contraction?.cible === undefined ? [] : [{ ...ligne, value: contraction.cible }],
+    modsDR: contraction?.dr === undefined ? [] : [{ ...ligne, dr: contraction.dr }],
+  };
+}
+
+/** Le temps `w` pénalise-t-il à la minute `gameTime` (`creneau`) ? Lustria 83 l.48 */
+export function tempsPenalise(w: Weather, gameTime: number, cat: Catalogue): boolean {
+  const { creneau } = weatherCondition(w, cat);
+  return !creneau || dansLeCreneau(gameTime, creneau);
 }
 
 /** La ligne de la règle d'attaque du temps `w` pour une attaque de portée `canal`. LDB 14 l.76 ; EDOC 08 l.76, l.82 ;

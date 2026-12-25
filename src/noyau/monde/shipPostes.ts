@@ -4,13 +4,15 @@
  * (`rechargeDuTour`, `armeDeLaRecharge`, `dechargerApresUsage`). Le côté de montage est un `FireArc` (`fireArc.ts`).
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { StationData } from '../../data';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { inFireArc } from './fireArc';
 import { mannedPosteWeapon, loadWeapon, lacherLArme, selectedAmmo, unloadWeapon, weaponWithAmmo, type TrappingResolver } from '../../engine/items';
 import { hasWeaponGroupSkill } from '../../engine/combat';
-import { exposedCrew } from '../../engine/shipCritical';
+import { hullNavalTraits } from '../../engine/navalTraits';
+import { exposedCrew, stationOuverte } from '../../engine/shipCritical';
 import { canTakeAction, isOutOfAction } from '../../engine/conditions';
-import { aRecharger } from '../../engine/weaponLoad';
+import { aRecharger, loadRegister } from '../../engine/weaponLoad';
 import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
 import { indiceDeRecharge } from '../../engine/crewedWeapon';
 import { coupsRestants, crewedTeamIndice, indiceDeRepetition, type QualityCarrier } from '../../engine/qualities/dispatch';
@@ -28,8 +30,8 @@ import type { BattleState } from '../etat';
 import type { CarteDeCases } from '../translationDeLaScene';
 import { bus, EVT } from '../bus';
 import type { LaissezPasser } from '../../engine/actesReconnus';
-import type { Combatant, ShipPoste, FireArc, Weapon } from '../../engine/types';
-import { corpsDuCouple } from './combatants';
+import type { Combatant, ContexteDeTest, ShipPoste, FireArc, Weapon } from '../../engine/types';
+import { corpsEntraines } from './combatants';
 
 
 type Pt = { x: number; y: number };
@@ -69,10 +71,10 @@ type TranslationDeFormation = { mobile: Combatant; depart: NonNullable<Combatant
  *  arrive au coin nord-ouest de ses cases portées, un cavalier sur sa monture (`mountId`) ; un corps que la scène
  *  porte (`porteParLaScene`) ne se porte pas. ADE II 08 l.258 ; MDG 13. */
 export function planifierTranslationFormation(combatants: Combatant[], scene: Scene | null | undefined, ids: Iterable<string>): (carte: CarteDeCases) => TranslationDeFormation[] | null {
-  // Le couple d'un mobile part avec lui (`corpsDuCouple`). LDB 14 l.179
+  // Les corps qu'un mobile emmène partent avec lui (`corpsEntraines`). LDB 14 l.179 ; VDM 04 l.316
   const corps = [...new Set(ids)].flatMap((id) => {
     const c = combatants.find((x) => x.id === id);
-    return c ? corpsDuCouple({ combatants }, c) : [];
+    return c ? corpsEntraines({ combatants }, c) : [];
   });
   const mobiles = [...new Set(corps)]
     .filter((c): c is Combatant & { pos: NonNullable<Combatant['pos']> } => !!c?.pos);
@@ -121,8 +123,33 @@ export function emettreLaFormation(deplaces: readonly { mobile: Combatant; depar
 
 /** Le Combattant-coque dont l'équipage (`crewIds`) inclut `crewId`, parmi `combatants` — le SUPPORT naval du
  *  servant. KIND-AGNOSTIQUE (ne regarde pas le `kind` : héros/allié/ennemi indifférent). PUR. */
-export function shipOfCrew(combatants: Combatant[], crewId: string): Combatant | undefined {
+export function shipOfCrew<C extends Pick<Combatant, 'crewIds'>>(combatants: readonly C[], crewId: string): C | undefined {
   return combatants.find((c) => c.crewIds?.includes(crewId));
+}
+
+/** Le contexte d'un Test de `de` envers `vers` : `contexte` quand la même coque de `combatants` les porte, sinon aucun.
+ *  MDG 09 l.240, l.252 */
+export function contexteDeBord(combatants: Combatant[], de: string, vers: string, contexte: 'equipage' | 'apaiserLEquipage'): { contexte?: ContexteDeTest } {
+  const coque = shipOfCrew(combatants, de);
+  return coque?.crewIds?.includes(vers) ? { contexte } : {};
+}
+
+/** Ce qu'un corps, combattant ou personnage de scène, dit de son bord. */
+type CorpsABord = Pick<Combatant, 'id' | 'crewIds' | 'station' | 'creatureId' | 'upgrades'>;
+
+/** La station que `c` tient parmi `combatants` : la sienne, si le véhicule à bord duquel il est (`shipOfCrew`) l'ouvre
+ *  (`stationOuverte`). #7491 */
+export function stationTenue(combatants: readonly CorpsABord[], c: CorpsABord, cat: Catalogue = catalogueDuProcessus()): StationData | undefined {
+  if (!c.station) return undefined;
+  const bord = shipOfCrew(combatants, c.id);
+  return bord && stationOuverte(bord.creatureId, hullNavalTraits(bord, cat), c.station, cat) ? entreeDe('stations', c.station, cat) : undefined;
+}
+
+/** Le véhicule sans ponts à bord duquel `c` tient une station (`stationTenue`) : il porte `c`, qui partage sa case. #7491 */
+export function vehiculeDeBord<C extends CorpsABord>(combatants: readonly C[], c: CorpsABord, cat: Catalogue = catalogueDuProcessus()): C | undefined {
+  if (!stationTenue(combatants, c, cat)) return undefined;
+  const bord = shipOfCrew(combatants, c.id);
+  return bord && !entreeDe('vehicles', bord.creatureId, cat)?.ponts ? bord : undefined;
 }
 
 /** `c` est-il un PASSAGER au combat — un membre d'ÉQUIPAGE d'une coque présente, à l'échelle MER ? Le NAVIRE agit
@@ -310,7 +337,7 @@ export function assignCrewFormation(
  * COÏNCIDE avec celle de la coque (défaut de qui ne pose pas la formation à la main — aucune position
  * PROPRE authorée) est réparti en anneau (`assignCrewFormation`, formation d'interface #210) autour de l'empreinte
  * de la coque. Un servant à une position DISTINCTE de la coque (authorée à la main) n'est JAMAIS touché —
- * le placement d'AUTEUR prime toujours. Ne lit QUE `hull.postes[].crewIds` (postes terrestres, bélier/
+ * le placement d'AUTEUR prime toujours. Un servant qui tient une station à bord (`vehiculeDeBord`) y reste. Ne lit QUE `hull.postes[].crewIds` (postes terrestres, bélier/
  * baliste) — l'équipage de COQUE navale (`Combatant.crewIds`, MDG 14) est PASSAGER hors case propre,
  * hors du champ de cette fonction. Mute en place ; appelé une fois au spawn (`combatSlice.lancerLeCombat`).
  */
@@ -321,7 +348,7 @@ export function autoFormCrews(combatants: Combatant[], scene: Scene, facingOf?: 
       const crew = (poste.crewIds ?? [])
         .map((id) => combatants.find((c) => c.id === id))
         .filter((c): c is Combatant => !!c);
-      const unplaced = crew.filter((c) => c.pos && c.pos.x === hull.pos!.x && c.pos.y === hull.pos!.y);
+      const unplaced = crew.filter((c) => c.pos && c.pos.x === hull.pos!.x && c.pos.y === hull.pos!.y && !vehiculeDeBord(combatants, c));
       if (!unplaced.length) continue;
       const occupied = (p: Pt) => combatants.some((c) => c !== hull && !unplaced.includes(c) && c.pos && c.pos.x === p.x && c.pos.y === p.y);
       const slots = assignCrewFormation(hull, { side: poste.side, crewIds: unplaced.map((c) => c.id) }, scene, occupied, { heading: facingOf?.(hull) });
@@ -442,11 +469,14 @@ export function armeDeLaRecharge(
 }
 
 /** Le seuil vers lequel `porteur` recharge `vers` (`armeDeLaRecharge`) sous la règle `rechargement` : l'indice du Test
- *  étendu (`indiceDeRecharge`) sous `rechargeParTestEtendu`, sinon ses Actions de recharge (`actionsDeRecharge`). Lu par
- *  `ouvrirLaRecharge` et la jauge de l'actif. LDB 62 l.335 ; CRB 086 l.296 */
+ *  étendu (`indiceDeRecharge`) sous `rechargeParTestEtendu`, sinon ses Actions de recharge (`actionsDeRecharge`) ; les
+ *  Actions de son dégagement après un Incident de Tir. Lu par `ouvrirLaRecharge` et la jauge de l'actif.
+ *  LDB 62 l.335 ; CRB 086 l.296 ; DPG 27 l.16 */
 export function seuilDeRecharge(
   porteur: Combatant, { chargee, present }: { chargee: Weapon; present: number | undefined }, cat: Catalogue,
 ): { seuil: number; parTest: boolean } {
+  const { degagement } = loadRegister(porteur, chargee);
+  if (degagement !== undefined) return { seuil: degagement, parTest: false };
   return entreeDe('regles', 'rechargement', cat)?.rechargeParTestEtendu
     ? { seuil: indiceDeRecharge(chargee, present, cat), parTest: true }
     : { seuil: actionsDeRecharge(porteur, chargee, present, cat), parTest: false };

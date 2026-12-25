@@ -71,7 +71,7 @@ const CATALOGUE = catalogueAvec({
     id: COMPTOIR, type: 'lieux-services', label: 'Comptoir de test', offres: [
       { id: 'a-prix-groupe', label: 'À prix du groupe', temps: { minutes: 0 }, prix: PRIX, flow: poser('pris') },
       { id: 'a-prix-heros', label: 'À prix du héros', temps: { minutes: 0 }, prix: { ...PRIX, payeur: 'heros' }, flow: poser('pris') },
-      { id: 'choix-a-prix', label: 'Choix à prix', temps: { minutes: 0 }, flow: { kind: 'choix', invite: 'Payer ?', prix: PRIX, oui: poser('paye') } },
+      { id: 'choix-a-prix', label: 'Choix à prix', temps: { minutes: 0 }, flow: { kind: 'choix', invite: 'Payer ?', options: [{ id: 'oui', label: 'Oui', prix: PRIX, flow: poser('paye') }, { id: 'non', label: 'Non' }] } },
       { id: 'recette', label: 'Recette', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 120 }, groupe: true }] } } },
       { id: 'recette-de-force', label: 'Recette de force', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: { charOf: 'force' } }, groupe: true }] } } },
       { id: 'cadeau', label: 'Cadeau', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'giveTrapping', objet: { id: ARTICLE } }] } } },
@@ -135,7 +135,7 @@ const unites = (id: string, article: string) => (heros(id).items ?? []).filter((
  *  tient 100 CO et la carrière `carrieres[id]`, sinon une carrière sans rapport avec le commerce. */
 function ouvrir(carrieres: Record<string, string> = {}, reservee = false): IdDeCompagnie {
   resetSceneRegistry();
-  banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true } });
+  banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   g().chargerLeProjet({ scenes: [scene('scene-bourg'), scene('scene-hameau')], entryId: 'scene-bourg', worldMap: carte(reservee), projet: null });
   g().recruterLeHeros(engage('a1'));
   g().creerLaCompagnie('Bande du bourg');
@@ -257,15 +257,14 @@ describe('pendant la visite d’une compagnie hors du groupe, l’étal lit ses 
     expect(marchandEnVue(g(), CATALOGUE)?.vente.heros.map((h) => h.id)).toEqual(['b1']);
   });
 
-  it('une ouverture menée par le pilote IA tire le stock en ligne sous un siège MJ ; hors pilote, elle ouvre la cascade', () => {
+  it('une ouverture menée par le pilote IA tire le stock en ligne sous un siège MJ ; hors pilote, elle montre le lot de dés au MJ', () => {
     banc.setState((s) => ({ net: { ...s.net, gmSeat: 0 } }));
     jouerPourLIA(g, 'b1', (a) => a.ouvrirLaBoutique(ECHOPPE, B));
     expect([g().merchant?.entityId, g().pendingCascade], 'pilote IA').toEqual([ETAL, null]);
     B = ouvrir();
     banc.setState((s) => ({ net: { ...s.net, gmSeat: 0 } }));
     g().ouvrirLaBoutique(ECHOPPE, B);
-    const p = g().pendingCascade;
-    expect([g().merchant, p?.participants[p.cursor]?.kind], 'hors pilote').toEqual([null, 'stockDuMarchand']);
+    expect([g().merchant, g().pendingEtalLot?.lot.cible], 'hors pilote').toEqual([null, 'reassort']);
   });
 
   it('l’accès réservé du service se juge sur la compagnie qui visite', () => {

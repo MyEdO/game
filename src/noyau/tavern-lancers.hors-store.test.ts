@@ -21,7 +21,6 @@
  */
 import { nomDe } from '../engine/nom';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
@@ -42,13 +41,15 @@ import {
 import { SEQUENCE_HARD_MAX_ROUNDS, type EtatDeFamille, type MancheClose } from './sequenceContract';
 import { type SequenceThrowTurn, type SequenceVolleyRules } from '../engine/sequenceVocab';
 import { resolveTavernRound } from '../engine/tavernGame';
-import { TAVERN_SEQUENCE, TAVERN_ROUND_KIND, type TavernPayload, HABITUE } from './tavernFlow';
+import { TAVERN_SEQUENCE, type TavernPayload, HABITUE } from './tavernFlow';
+import { mancheDeTaverneClose } from './mancheDeTaverne.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { pnjAuProfil } from './monde/sceneNpc';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
-import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { redigerLEntree } from '../hote/journal';
 import { entreeDeJalon } from '../engine/journal';
@@ -95,6 +96,12 @@ function poseLancer(roll: number, sl: number): void {
   };
   banc.setState({ pendingCascade: { ...pc, participants, cursor: idx } });
   get().jetValider('cascade');
+}
+
+/** Pose la pièce de monnaie qui désigne le premier lanceur sur sa face `face`. */
+function lancerLaPiece(face: 1 | 2): void {
+  expect(courant()).toMatchObject({ kind: 'tavernePiece', de: { spec: { n: 1, sides: 2 } } });
+  avanceEtapeCascade(get, () => face);
 }
 
 /** Tranche le CHOIX ouvert (ligne visée, gain), et le commit. */
@@ -265,15 +272,14 @@ describe('Les fléchettes — le total EXACT, et le dépassement qui TERMINE LE 
   function aDeuxDoigts(points: number): Combatant {
     const a = seul();
     get().jouerALaTaverne(a.id, { gameId: 'flechettes', opponent: { kind: 'profil', id: 'humain' } });
+    lancerLaPiece(1); // le challenger commence
     const seq = get().sequence as EtatDeFamille<typeof TAVERN_SEQUENCE>;
-    // Le lanceur du tour est le challenger : l'ordre est tiré au sort (l.97), on le fixe pour mesurer.
-    const throwers = [...(seq.chargeUtile.throwers ?? [])].sort((x) => (x.camp === 'joueur' ? -1 : 1));
     banc.setState({
       sequence: {
         ...seq,
         cumuls: { joueur: points, adversaire: 0 },
         chargeUtile: {
-          ...seq.chargeUtile, throwers,
+          ...seq.chargeUtile,
           volley: { seat: 0, jet: 1, manche: 1, gains: {} },
         },
       },
@@ -281,20 +287,11 @@ describe('Les fléchettes — le total EXACT, et le dépassement qui TERMINE LE 
     return a;
   }
 
-  /** « jetez une pièce de monnaie pour déterminer qui joue en premier » (l.97) : l'ordre est TIRÉ, pas
-   *  posé. Le témoin est l'existence des DEUX ordres sur un balayage de graines — un ordre figé
-   *  (challenger toujours premier) n'en produirait qu'un. */
-  it('l’ORDRE de passage est TIRÉ AU SORT : les deux ordres sortent sur un balayage de graines', () => {
-    const vus = new Set<string>();
-    for (let graine = 1; graine <= 30 && vus.size < 2; graine++) {
-      banc.setState({ battle: null, party: [], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
-      seedBattleRng(graine);
-      const a = seul();
-      get().jouerALaTaverne(a.id, { gameId: 'flechettes', opponent: { kind: 'profil', id: 'humain' } });
-      const payload = get().sequence!.chargeUtile as TavernPayload;
-      vus.add(payload.throwers![0].camp);
-    }
-    expect([...vus].sort(), 'le challenger ouvre parfois, son vis-à-vis parfois').toEqual(['adversaire', 'joueur']);
+  it.each([[1, 'joueur'], [2, 'adversaire']] as const)('la pièce de monnaie tombée sur %i fait commencer le camp %s (l.97)', (face, camp) => {
+    const a = seul();
+    get().jouerALaTaverne(a.id, { gameId: 'flechettes', opponent: { kind: 'profil', id: 'humain' } });
+    lancerLaPiece(face);
+    expect((get().sequence!.chargeUtile as TavernPayload).throwers![0].camp).toBe(camp);
   });
 
   it('la donnée porte la règle : trois fléchettes, 501 pile, le dépassement termine le passage', () => {
@@ -340,6 +337,7 @@ describe('Les fléchettes — le total EXACT, et le dépassement qui TERMINE LE 
   it('une fois le lancer joué, l’abandon reste fermé tant que le gain est dû', () => {
     const a = seul();
     get().jouerALaTaverne(a.id, { gameId: 'flechettes', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 0 });
+    lancerLaPiece(1);
     for (let i = 0; i < 40 && get().pendingCascade; i++) {
       const etape = courant();
       if (etape?.kind === 'taverneLancerGain' && (etape.options || etape.quantity)) break;
@@ -428,18 +426,10 @@ describe('L’Alvatafl — les camps asymétriques et la victoire au Critique (l
     };
   }
 
-  /** Manche close : le jet du challenger et le jet adverse FIGÉ. */
+  /** Manche close, chaque camp à 40 de Savoir. */
   function manche(actorId: string, mien: { roll: number; sl: number }, sien: { roll: number; sl: number }): MancheClose {
-    const step: CascadeStep = {
-      id: `${TAVERN_ROUND_KIND}-2`, kind: TAVERN_ROUND_KIND, actorId, teste: TESTE_DE_TEST,
-      label: fixtureText('L\'Alvatafl'), rollLabel: 'Savoir', difficulty: 'intermediaire', base: 40, target: 40,
-      result: { roll: mien.roll, target: 40, sl: drFixe(mien.sl), success: verdictFixe(true) },
-      meta: {
-        gameId: 'alvatafl', opponentValue: 40, opponentName: NOM_HABITUE, stakeBrass: 0, round: 2,
-        opposed: { aT: { roll: sien.roll, target: 40, sl: drFixe(sien.sl), success: verdictFixe(true), isDouble: false, base: 40 }, attackerName: NOM_HABITUE },
-      },
-    };
-    return { participants: [step] };
+    const camp = (id: string, { roll, sl }: { roll: number; sl: number }) => ({ id, base: 40, jet: { roll, target: 40, sl: drFixe(sl), success: verdictFixe(true) } });
+    return mancheDeTaverneClose(fixtureText('alvatafl'), { gameId: 'alvatafl', opponentName: NOM_HABITUE, stakeBrass: 0 }, 2, 'intermediaire', [camp(actorId, mien), camp(HABITUE, sien)]);
   }
 
   it('la donnée porte les deux camps : 48 pièces naines, 12 elfes, et leurs conversions', () => {

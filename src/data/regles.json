@@ -390,7 +390,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 166,
-          "note": "CRB 036 l.160"
+          "note": "CRB 036 l.160, l.175"
         },
         "rangees": [
           {
@@ -399,7 +399,9 @@
             "dr": 1,
             "famille": "circonstance"
           }
-        ]
+        ],
+        "perdueATout": true,
+        "cibleRetenue": true
       }
     ]
   },
@@ -547,7 +549,109 @@
             "dr": -1,
             "famille": "circonstance"
           }
+        ],
+        "avantLeTir": true
+      }
+    ]
+  },
+  {
+    "id": "tir-en-vol",
+    "type": "regles",
+    "label": "Tirer en vol",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vol-indice",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "6441fe8705951df2"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 343,
+      "note": "LDB 85 l.439"
+    },
+    "maison": "Le jeu ne suit pas l’altitude : est en vol, à son tir, la créature ailée qui a volé ou garde son Mouvement pour voler à ce Tour ; immobile, elle est posée.",
+    "rangees": [
+      {
+        "id": "tir-en-vol",
+        "label": "Tir en vol",
+        "valeur": -20,
+        "famille": "circonstance"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fly-rating",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "433c12fc8e1758c9"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.110"
+        },
+        "rangees": [
+          {
+            "id": "tir-en-vol",
+            "label": "Tir en vol",
+            "dr": -2,
+            "famille": "circonstance"
+          }
         ]
+      }
+    ]
+  },
+  {
+    "id": "tir-indirect",
+    "type": "regles",
+    "label": "Tir indirect",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "misfires",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "3c6c37cca95dfad7"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 99,
+      "note": "DPG 27 l.38"
+    },
+    "maison": "Le livre l’écrit pour les pièces naines (DPG 27 l.38) : la règle vaut pour toute arme à tir indirect, qu’Aux Armes fait tirer par-dessus les murs sans chiffrer le tir (AA 10 l.169, l.171). Un observateur est un allié en état d’agir qui voit la cible, hors des servants ; il n’y dépense pas d’Action. Le terrain ne donne pas de Couvert à la cible hors de vue.",
+    "rangees": [
+      {
+        "id": "cible-hors-de-vue",
+        "label": "Cible hors de vue",
+        "valeur": -30,
+        "famille": "circonstance",
+        "canal": "distance"
       }
     ]
   },
@@ -669,6 +773,233 @@
     }
   },
   {
+    "id": "incantation",
+    "type": "regles",
+    "label": "Test d'Incantation",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "test-d-incantation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "555eca2d00d5e1e4"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 234,
+      "note": "LDB 46 « Test d'Incantation »"
+    },
+    "maison": "Le livre 5 exempte « the most accomplished skaven grey seers » de l’Influence corruptrice de la malepierre (CRB 070 l.139) sans dire lesquels : le jeu lit le Prophète gris ancien, seul grade du bestiaire au-dessus du Prophète gris.",
+    "puissanceTotale": "lance",
+    "forceIneluctableExigeLeNi": true,
+    "magieMineureSimple": false,
+    "composant": {
+      "partDuNi": 1
+    },
+    "malepierreEpuisable": false,
+    "drApresContreSort": "net",
+    "niDuGrimoire": [
+      {
+        "multiply": 2,
+        "scope": {
+          "kinds": [
+            "sort"
+          ]
+        },
+        "source": {
+          "book": "livre-de-base",
+          "page": 238,
+          "note": "LDB 47 l.21"
+        }
+      },
+      {
+        "multiply": 4,
+        "scope": {
+          "kinds": [
+            "rituel"
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 27,
+          "note": "VDM 02 l.369"
+        }
+      }
+    ],
+    "grimoireSurincante": true,
+    "influenceCorruptrice": "unitesA8",
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-vdm-incantation"
+        },
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "test-d-incantation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "2bc4ceef78192a32"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 20,
+          "note": "VDM 02 « Test d'Incantation »"
+        },
+        "puissanceTotale": "lanceEtDizaines",
+        "forceIneluctableExigeLeNi": false,
+        "malepierreEpuisable": true,
+        "influenceCorruptrice": "testRate"
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "casting-test",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "8c5f310b92bec7f4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 235,
+          "note": "CRB 070 « Casting Test »"
+        },
+        "puissanceTotale": "lanceEtDizaines",
+        "forceIneluctableExigeLeNi": false,
+        "magieMineureSimple": true,
+        "composant": {
+          "prixSansNi": 10,
+          "partDuNi": 0.5
+        },
+        "malepierreEpuisable": true,
+        "drApresContreSort": "incantation",
+        "niDuGrimoire": [],
+        "grimoireSurincante": false,
+        "influenceCorruptrice": "tableRelevee",
+        "sansMalepierre": {
+          "groupe": "skaven",
+          "dr": -4,
+          "accomplis": [
+            "prophete-gris-ancien"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "surincantation",
+    "type": "regles",
+    "label": "Surincantation",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "surincantation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "45006ff3fa79d7dc"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 238,
+      "note": "LDB 47 « Surincantation »"
+    },
+    "maison": "Le CRB note l’Aire d’Effet d’un Sort « AoE (X yards) » sans dire si X est un rayon ou un diamètre. Le jeu lit un diamètre pour tout Sort et tout Miracle du CRB, par la règle voisine de *Blast*, « within a diameter of Rating yards » (CRB 086 l.212) ; un « within X yards » écrit en toutes lettres est un rayon.",
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-vdm-incantation"
+        },
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "surincantation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "5f8fe5aab1ba7c77"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 23,
+          "note": "VDM 02 « Surincantation »"
+        },
+        "table": {
+          "id": "surincantation"
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "overcasting",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "e225e53de095bc04"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 236,
+          "note": "CRB 070 « Overcasting »"
+        },
+        "table": {
+          "id": "surincantation-crb"
+        },
+        "plafond": {
+          "sum": [
+            {
+              "bonusOf": "intelligence"
+            },
+            {
+              "bonusOf": "force-mentale"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
     "id": "focalisation-etendue",
     "type": "regles",
     "label": "Test de Focalisation (étendu)",
@@ -690,7 +1021,69 @@
       "book": "livre-de-base",
       "page": 237,
       "note": "LDB 9 « Test de Focalisation »"
-    }
+    },
+    "reserve": "parSort",
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-vdm-incantation"
+        },
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "test-de-focalisation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 5,
+              "sum": "2921a7c9389eafc0"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 22,
+          "note": "VDM 02 « Test de Focalisation »"
+        },
+        "reserve": "parVentAuNi"
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "channelling",
+              "secOcc": 1,
+              "b0": 0,
+              "finSec": "critical-and-fumbled-channelling",
+              "finSecOcc": 1,
+              "b1": 1,
+              "sum": "9e0f8ba8700af7f3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 236,
+          "note": "CRB 070 « Channelling »"
+        },
+        "reserve": "parVentAuDr",
+        "perteDeFocalisation": {
+          "de": {
+            "n": 1,
+            "sides": 10
+          },
+          "modParDR": 10
+        }
+      }
+    ]
   },
   {
     "id": "lecture-au-grimoire",
@@ -890,6 +1283,31 @@
       "jusquALaFinDuProchainTour": true,
       "maison": "La Peur de Dresser n’a pas d’Indice : la règle spécifique prime, elle dure jusqu’à la fin du prochain Tour du dresseur, sans Test étendu de Calme (M1, https://github.com/MyEdO/game/issues/6901#issuecomment-7718456576)."
     }
+  },
+  {
+    "id": "emprise-en-combat",
+    "type": "regles",
+    "label": "Emprise sur les animaux en combat",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "emprise-sur-les-animaux-fm-de-base",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "9dada7399fe0242c"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 122,
+      "note": "LDB 09 l.217-219"
+    },
+    "ciblesDetournees": true
   },
   {
     "id": "sur-la-defensive",
@@ -1497,6 +1915,33 @@
         "valeur": 10,
         "famille": "circonstance"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "size-combat-modifiers",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "fb08a2b0be3776b3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 360,
+          "note": "CRB 115 l.220"
+        },
+        "rangees": []
+      }
     ]
   },
   {
@@ -1998,7 +2443,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 161,
-      "note": "LDB 14 l.75 ; LDB 14 l.79 ; LDB 14 l.85"
+      "note": "LDB 14 l.75 ; LDB 14 l.79 ; LDB 14 l.85 ; LSS 38 l.43"
     },
     "rangees": [
       {
@@ -2021,6 +2466,12 @@
         "palier": "difficile",
         "famille": "circonstance",
         "canal": "melee"
+      },
+      {
+        "id": "regard-dans-le-noir",
+        "label": "Regarder dans le noir",
+        "palier": "tresDifficile",
+        "famille": "circonstance"
       }
     ],
     "variants": [
@@ -2355,6 +2806,71 @@
     ]
   },
   {
+    "id": "attaquer-sous-les-averses",
+    "type": "regles",
+    "label": "Attaquer sous les averses (Lustrie)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rain-showers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c372cd00e5628905"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 203,
+      "note": "Lustria 83 l.52"
+    },
+    "rangees": [
+      {
+        "id": "averses",
+        "label": "Météo : Averses",
+        "valeur": -10,
+        "famille": "circonstance"
+      }
+    ]
+  },
+  {
+    "id": "tirer-dans-les-vapeurs",
+    "type": "regles",
+    "label": "Tirer dans les vapeurs persistantes (Lustrie)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lingering-vapours",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ce71e0c2e52758f5"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 203,
+      "note": "Lustria 83 l.48"
+    },
+    "rangees": [
+      {
+        "id": "vapeurs-persistantes",
+        "label": "Météo : Vapeurs persistantes",
+        "valeur": -20,
+        "famille": "circonstance",
+        "canal": "distance"
+      }
+    ]
+  },
+  {
     "id": "neige-eau-terrain-difficile",
     "type": "regles",
     "label": "Attaquer ou esquiver dans la neige profonde, l’eau ou un terrain difficile",
@@ -2648,7 +3164,8 @@
           "page": 167,
           "note": "CRB 036 l.181-187"
         },
-        "resultatChoisi": true
+        "resultatChoisi": true,
+        "defenseRenoncable": true
       }
     ]
   },
@@ -2744,6 +3261,196 @@
         "chargeAvecLaTailleDeLaMonture": false
       }
     ]
+  },
+  {
+    "id": "tomber-d-une-monture",
+    "type": "regles",
+    "label": "Tomber d’une monture",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tomber-d-une-monture",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "empetre",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "0dbcaf0999ccabce"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 108,
+      "note": "AA 09 l.112-136"
+    },
+    "tests": [
+      {
+        "id": "cavalier-surpris",
+        "label": "Rester en selle, Surpris",
+        "source": {
+          "book": "aux-armes",
+          "page": 108,
+          "note": "AA 09 l.128"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "facile"
+        }
+      },
+      {
+        "id": "cavalier-sonne",
+        "label": "Rester en selle, Sonné",
+        "source": {
+          "book": "aux-armes",
+          "page": 108,
+          "note": "AA 09 l.128"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "monture-surprise",
+        "label": "Rester en selle, la monture Surprise",
+        "source": {
+          "book": "aux-armes",
+          "page": 108,
+          "note": "AA 09 l.130"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "facile"
+        }
+      },
+      {
+        "id": "monture-empetree",
+        "label": "Rester en selle, la monture Empêtrée",
+        "source": {
+          "book": "aux-armes",
+          "page": 108,
+          "note": "AA 09 l.136"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "s-accrocher",
+        "label": "S’accrocher à sa monture",
+        "source": {
+          "book": "aux-armes",
+          "page": 108,
+          "note": "AA 09 l.134"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "remarquer-la-chute",
+        "label": "Remarquer la chute de son cavalier",
+        "source": {
+          "book": "aux-armes",
+          "page": 108,
+          "note": "AA 09 l.116"
+        },
+        "test": {
+          "skill": {
+            "id": "perception"
+          },
+          "difficulty": "accessible"
+        }
+      }
+    ],
+    "desarconnement": {
+      "metres": 2,
+      "auDelaDe": "moyenne",
+      "metresParCran": 1,
+      "causes": [
+        {
+          "subiPar": "cavalier",
+          "etat": {
+            "id": "inconscient"
+          }
+        },
+        {
+          "subiPar": "cavalier",
+          "etat": {
+            "id": "a-terre"
+          }
+        },
+        {
+          "subiPar": "monture",
+          "etat": {
+            "id": "inconscient"
+          }
+        },
+        {
+          "subiPar": "monture",
+          "etat": {
+            "id": "a-terre"
+          }
+        },
+        {
+          "subiPar": "cavalier",
+          "etat": {
+            "id": "surpris"
+          },
+          "test": "cavalier-surpris"
+        },
+        {
+          "subiPar": "cavalier",
+          "etat": {
+            "id": "sonne"
+          },
+          "test": "cavalier-sonne"
+        },
+        {
+          "subiPar": "monture",
+          "etat": {
+            "id": "surpris"
+          },
+          "test": "monture-surprise",
+          "montureAuTrait": {
+            "id": "nerveux"
+          }
+        },
+        {
+          "subiPar": "monture",
+          "etat": {
+            "id": "empetre"
+          },
+          "test": "monture-empetree",
+          "montureAuTrait": {
+            "id": "nerveux"
+          },
+          "saufPartage": true
+        }
+      ],
+      "accroche": {
+        "etat": {
+          "id": "empetre"
+        },
+        "test": "s-accrocher"
+      }
+    }
   },
   {
     "id": "rechargement",
@@ -2862,6 +3569,282 @@
         ]
       }
     ]
+  },
+  {
+    "id": "tir-en-selle",
+    "type": "regles",
+    "label": "Tir en selle",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "attaquer-et-se-defendre",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "681ee90581ea3ed2"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.40"
+    },
+    "tirEnSelle": {
+      "uneMain": [
+        "avant",
+        "main"
+      ],
+      "deuxMains": [
+        "avant"
+      ]
+    }
+  },
+  {
+    "id": "avantages-de-la-monture",
+    "type": "regles",
+    "label": "Les montures et les Avantages",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-actions-de-la-monture",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 6,
+          "sum": "849e4b3138052448"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.56-59"
+    },
+    "elanEnSelle": {
+      "augmentations": 1
+    }
+  },
+  {
+    "id": "diriger-la-monture",
+    "type": "regles",
+    "label": "Diriger l’Action de sa monture",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-mouvement-et-l-initiative",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "58327acf1ecf7830"
+        },
+        {
+          "kind": "blocs",
+          "sec": "les-actions-de-la-monture",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "d882ddb82ad96b65"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.30-53"
+    },
+    "tests": [
+      {
+        "id": "diriger",
+        "label": "Diriger l’Action de sa monture",
+        "source": {
+          "book": "aux-armes",
+          "page": 106,
+          "note": "AA 09 l.30"
+        },
+        "maison": "Le livre ne chiffre pas ce Test : Intermédiaire (+0), comme celui qui calme la monture (AA 09 l.63). Il se fait sur une monture sans Dressé (Guerre), que le livre dit incapable d’attaquer sans être guidée.",
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "montureNonDresseeSansTour": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "montureNonDresseeSansTour": false
+      }
+    ]
+  },
+  {
+    "id": "juger-le-dressage",
+    "type": "regles",
+    "label": "Juger le dressage d’une bête",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-dressage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8825a291375d9cba"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.67"
+    },
+    "tests": [
+      {
+        "id": "juger",
+        "label": "Juger le dressage d’une bête",
+        "source": {
+          "book": "aux-armes",
+          "page": 106,
+          "note": "AA 09 l.67"
+        },
+        "test": {
+          "skill": {
+            "id": "dressage"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
+    "id": "calmer-la-monture",
+    "type": "regles",
+    "label": "Calmer sa monture",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "peur-et-terreur",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5f68403d853339ec"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.61-63"
+    },
+    "tests": [
+      {
+        "id": "calmer",
+        "label": "Calmer sa monture",
+        "source": {
+          "book": "aux-armes",
+          "page": 106,
+          "note": "AA 09 l.63"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "calmeDeLaMonture": {
+      "aLaReussite": 1,
+      "perSL": {
+        "every": 1,
+        "amount": 1
+      }
+    },
+    "maison": "Au cœur 5e, le DR « supplémentaire » d’Aux Armes suit la récupération de Broken : « one more for each SL after the first » (CRB 042 l.69).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "calmeDeLaMonture": {
+          "aLaReussite": 1,
+          "perSL": {
+            "every": 1,
+            "amount": 1,
+            "apresLePremier": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "cavalerie-de-choc",
+    "type": "regles",
+    "label": "Charge de cavalerie de choc",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-trait-dresse-cavalerie-de-choc",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "6f71e0c29968761f"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 107,
+      "note": "AA 09 l.86-90"
+    },
+    "tests": [
+      {
+        "id": "esquiver",
+        "label": "Esquiver la Charge",
+        "source": {
+          "book": "aux-armes",
+          "page": 107,
+          "note": "AA 09 l.86"
+        },
+        "test": {
+          "skill": {
+            "id": "esquive"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "renversement": {
+      "degats": {
+        "sum": [
+          4,
+          {
+            "bonusOf": "force"
+          }
+        ]
+      },
+      "ralentissement": 2
+    }
   },
   {
     "id": "equipe-incomplete-machine-de-guerre",
@@ -2991,7 +3974,242 @@
       "page": 85,
       "note": "ADE II 8 « La Bataille »"
     },
-    "maison": "Une rencontre du tour de campagne qu’aucun joueur ne tient se résume en un seul Round de bataille, sans Scène cinématique ni Rassemblement : chaque camp prend pour Puissance de départ celle de ses membres debout, le camp de la rencontre qui la révèle en premier en allié ; une issue déjà décidée se passe de dé. Chaque Test spectaculaire de Puissance est Intermédiaire (+0). La part de sa Puissance de départ qu’un camp perd tue la même part de ses membres debout, arrondie au plus proche, en commençant par le dernier membre de sa réserve, chacun par le Destin. À égalité de Puissance, la rencontre reste sans issue."
+    "maison": "Une rencontre du tour de campagne qu’aucun joueur ne tient, ou qu’un camp livre avec des hommes en nombre, se résume en un seul Round de bataille, sans Scène cinématique ni Rassemblement ; l’assaut d’une enceinte en compte cinq au plus. Chaque camp prend pour Puissance de départ celle de ses hommes debout, le camp de la rencontre qui la révèle en premier en allié, augmentée de ses machines de guerre ; derrière une enceinte que l’assaillant n’a pas de quoi forcer, chaque défenseur compte pour deux ; une issue déjà décidée se passe de dé. Chaque Test spectaculaire de Puissance est Intermédiaire (+0). La part de sa Puissance qu’un camp perd à un Round tue la même part de ses hommes debout, arrondie au plus proche, et au plus un par homme debout de l’autre camp : chaque troupe en nombre et les membres de sa réserve en perdent leur part, ceux-ci en commençant par le dernier, chacun par le Destin ; un personnage que tient un joueur n’en meurt pas. À égalité de Puissance, la rencontre reste sans issue."
+  },
+  {
+    "id": "cout-de-la-guerre",
+    "type": "regles",
+    "label": "Le coût de la guerre",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-le-cout-de-la-guerre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "958bfa0536ffc554"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 83,
+      "note": "ADE II 08 l.55-56"
+    },
+    "maison": "Sous la règle optionnelle du coût de la guerre, une compagnie paie à la clôture de chaque tour de campagne les hommes en nombre qu’elle mène, pour chaque jour passé : la somme de leurs Statuts, celui du niveau de carrière de leur profil. Ses membres ont chacun leurs propres dépenses et n’y comptent pas. Une compagnie que le jeu mène, dont la faction compte des hommes à un lieu, est payée par ce lieu. Impayés deux jours, les hommes partent, sauf si un Test de Commandement de la compagnie les retient, une seule fois, autant de jours que son DR ; ils rentrent au lieu le plus proche où leur faction compte les siens, ou se dispersent. Payer de nouveau efface les jours impayés.",
+    "rangees": [
+      {
+        "id": "demi-solde",
+        "label": "Demi-solde",
+        "valeur": -10,
+        "famille": "jet"
+      },
+      {
+        "id": "solde-impayee",
+        "label": "Solde impayée",
+        "valeur": -20,
+        "famille": "jet"
+      }
+    ],
+    "tests": [
+      {
+        "id": "retenir",
+        "label": "Retenir la troupe impayée",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 83,
+          "note": "ADE II 08 l.55-56"
+        },
+        "test": {
+          "skill": {
+            "id": "commandement"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
+    "id": "peser-sur-un-conseil",
+    "type": "regles",
+    "label": "Peser sur un conseil",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "100",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "une-offre-que-vous-ne-pouvez-pas-refuser",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "524f1ff67168ea15"
+        }
+      ]
+    },
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 87,
+      "note": "EERC 100 l.63"
+    },
+    "maison": "Un héros gagne une voix du conseil d’une ville, ou celle de son seigneur, par un Test réussi : elle soutient alors l’issue qu’il défend. Un siège à plusieurs vote d’un bloc, et qui parle pour lui l’engage en tête-à-tête. Chaque Test de Charme ou d’Intimidation, réussi ou non, rend le suivant plus dur d’un cran ; à la quatrième tentative, la voix est hostile et n’écoute plus. Elle oublie une tentative par tour de campagne. L’écart de Statut avec elle compte (LDB 08 l.57-73). La Difficulté du conseil (EERC 100 l.63) tient lieu, aux deux éditions, du Calme que CRB 028 l.34 oppose au Charme. Un pot-de-vin versé et un mensonge cru ne durcissent rien ; un mensonge démasqué rend la voix hostile aussitôt ; une voix hostile ne prend plus que l’argent d’un prix qu’elle a déjà dit.",
+    "tests": [
+      {
+        "id": "charme",
+        "label": "Convaincre une voix",
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 87,
+          "note": "EERC 100 l.63"
+        },
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "accessible"
+        }
+      },
+      {
+        "id": "intimidation",
+        "label": "Faire pression sur une voix",
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 87,
+          "note": "EERC 100 l.63"
+        },
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "accessible"
+        }
+      },
+      {
+        "id": "subornation",
+        "label": "Soudoyer une voix",
+        "source": {
+          "book": "livre-de-base",
+          "page": 130,
+          "note": "LDB 09 l.541"
+        },
+        "maison": "Le livre ne nomme pas de Difficulté : Intermédiaire (+0), un Test que le MJ ne modifie pas (LDB 12 l.9, l.148). Réussi, il perce l’intégrité de la voix ; à +1 DR, son prix aussi, d’un Échelon Argent 3 pour un conseiller, Or 3 pour un seigneur (DSLF 096 l.7-26). Le revenu tiré est celui de cette voix pour de bon. Un siège à plusieurs s’achète au prix de la majorité des siens. L’enjeu est modéré, ou grave quand il dessert ce dont elle se soucie. À −1 DR ou moins, elle comprend : c’est une tentative de plus.",
+        "test": {
+          "skill": {
+            "id": "subornation"
+          },
+          "difficulty": "intermediaire",
+          "contexte": "potDeVin"
+        }
+      },
+      {
+        "id": "mensonge",
+        "label": "Mentir à une voix",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 140,
+          "note": "CRB 028 l.38"
+        },
+        "maison": "Le Test opposé Intermédiaire (+0), défaut que le livre pose aux Tests opposés (LDB 12 l.166), contre l’Intuition d’un notable, 45. Manqué, le héros est démasqué : la voix est hostile.",
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "intermediaire",
+          "contexte": "mensonge",
+          "opposed": {
+            "attacker": "initiative",
+            "attackerSkill": {
+              "id": "intuition"
+            },
+            "defenderMustWin": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "parler-en-public",
+    "type": "regles",
+    "label": "Parler en public",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "parler-en-public",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "27a0638f5c2b69a8"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 119,
+      "note": "LDB 09 l.91-93"
+    },
+    "tests": [
+      {
+        "id": "conseil",
+        "label": "Parler devant tout le conseil",
+        "source": {
+          "book": "livre-de-base",
+          "page": 119,
+          "note": "LDB 09 l.91-93"
+        },
+        "maison": "La Difficulté est celle qu’un conseil oppose à qui pèse sur lui (EERC 100 l.63), durcie comme à la voix qui a essuyé le moins de tentatives. Les voix les moins lasses cèdent d’abord, puis celles que l’issue contrarie le moins : elles n’ont pas de Force Mentale. Un siège à plusieurs suit d’un bloc quand la majorité des siens est gagnée. Une salle où une voix défend une autre issue s’oppose, à 35. Le Statut le plus haut de la salle compte. Un Échec Stupéfiant rend hostiles toutes les voix qui écoutaient.",
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "accessible",
+          "contexte": "foule",
+          "opposed": {
+            "attacker": "force-mentale",
+            "defenderMustWin": true
+          }
+        },
+        "siReticente": true
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "tests": [
+          {
+            "id": "conseil",
+            "label": "Parler devant tout le conseil",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 140,
+              "note": "CRB 028 l.36"
+            },
+            "maison": "La Difficulté est celle qu’un conseil oppose à qui pèse sur lui (EERC 100 l.63), durcie comme à la voix qui a essuyé le moins de tentatives. Les voix les moins lasses cèdent d’abord, puis celles que l’issue contrarie le moins : elles n’ont pas de Force Mentale. Un siège à plusieurs suit d’un bloc quand la majorité des siens est gagnée. Le livre ne dit pas combien écoutent : Bonus de Sociabilité et DR, comme LDB 09 l.91. Le Calme le plus bas de la salle est celui d’un notable, 45. Le Statut le plus haut de la salle compte. Un Échec Stupéfiant rend hostiles toutes les voix qui écoutaient.",
+            "test": {
+              "skill": {
+                "id": "charme"
+              },
+              "difficulty": "accessible",
+              "contexte": "foule",
+              "opposed": {
+                "attacker": "force-mentale",
+                "attackerSkill": {
+                  "id": "calme"
+                },
+                "defenderMustWin": true
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "bras-de-fer-en-ville",
@@ -3016,7 +4234,21 @@
       "page": 123,
       "note": "LDB 09 « Intimidation »"
     },
-    "maison": "En ville, deux compagnies de factions rivales ou hostiles qui se tiennent au même lieu ne s’y battent pas : quand l’une y arrive, elles s’opposent en un bras de fer, une fois les combats du lieu réglés. Le camp qui arrive l’initie ; quand les deux arrivent, le plus nombreux debout. L’initiateur jette Intimidation, l’autre Calme, en Test opposé Intermédiaire (+0), chaque camp par son Test de groupe. Le camp perdant cède la place et quitte le lieu, sans mort ni blessure ; sans vainqueur, rien ne change (décision utilisateur du 2026-12-18, MyEdO/game#7191 ; DSLF 060 l.49).",
+    "maison": "En ville, deux compagnies de factions rivales ou hostiles qui se tiennent au même lieu ne s’y battent pas : quand l’une y arrive, elles s’opposent en un bras de fer, une fois les combats du lieu réglés. Le camp qui arrive l’initie ; quand les deux arrivent, le plus nombreux debout. L’initiateur jette Intimidation, l’autre Calme, en Test opposé Intermédiaire (+0), chaque camp par son Test de groupe. Le camp perdant cède la place et quitte le lieu, sans mort ni blessure ; à égalité, rien ne change. À DR égal, quand la compagnie d’un joueur en est, nul ne cède : une rixe s’ensuit, à coups retenus, où nul ne laisse la vie et dont le perdant cède la place (décision utilisateur du 2026-12-18, MyEdO/game#7191 ; DSLF 060 l.49 ; LDB 18 l.30). Le camp le plus nombreux debout a +1 DR, +2 au double de l’autre, comme un gang de plus haut niveau (DSLF 060 l.51 ; Lustria 18 l.17). L’initiateur vise un seul homme, qui parle pour son camp, dont le Statut compte (MyEdO/game#7194). Dans une ville qu’une faction du dehors attaque, celles qui y ont une place s’unissent contre elle : aucun bras de fer ne les oppose tant qu’elle y est (Lustria 17 l.35 ; Lustria 18 l.25).",
+    "rangees": [
+      {
+        "id": "plus-nombreux",
+        "label": "Le camp le plus nombreux",
+        "dr": 1,
+        "famille": "circonstance"
+      },
+      {
+        "id": "deux-fois-plus-nombreux",
+        "label": "Deux fois plus nombreux",
+        "dr": 2,
+        "famille": "circonstance"
+      }
+    ],
     "tests": [
       {
         "id": "initier",
@@ -3228,6 +4460,32 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
       "note": "MSRC 7 l.99"
+    }
+  },
+  {
+    "id": "navigation-ecluse",
+    "type": "regles",
+    "label": "Navigation — Négocier les écluses",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "negocier-les-ecluses",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "ecluses-et-tableau-des-echecs",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "939405d539728eda"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 25,
+      "note": "MSRC 06 l.69-85"
     }
   },
   {
@@ -3727,6 +4985,24 @@
     "soinDesAnimauxParSoinAuxAnimaux": false,
     "maladresseDuSoin": false,
     "plaiesOuvertes": false,
+    "tests": [
+      {
+        "id": "aide-medicale",
+        "label": "Aide Médicale",
+        "source": {
+          "book": "livre-de-base",
+          "page": 181,
+          "note": "LDB 18 l.306-312"
+        },
+        "maison": "LDB 18 l.306-312 et CRB 038 l.82 ouvrent l’Aide Médicale à la Guérison sans nommer de Difficulté : Intermédiaire (+0), celle des Blessures (LDB 09 l.269). Révisable.",
+        "test": {
+          "skill": {
+            "id": "guerison"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
     "variants": [
       {
         "when": {
@@ -4199,7 +5475,34 @@
       "book": "livre-de-base",
       "page": 165,
       "note": "LDB 15 l.16-31"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "035",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "moving-in-combat",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 4,
+              "sum": "41cd18f776997700"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 163,
+          "note": "CRB 035 l.9-25"
+        },
+        "allure": "course"
+      }
+    ]
   },
   {
     "id": "course",
@@ -4241,6 +5544,50 @@
           "contexte": "course"
         }
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "035",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sprinting",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d93168cb4515a606"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 163,
+          "note": "CRB 035 l.37"
+        },
+        "tests": [
+          {
+            "id": "courir",
+            "label": "Course",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 163,
+              "note": "CRB 035 l.37"
+            },
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "accessible",
+              "contexte": "course"
+            }
+          }
+        ]
+      }
     ]
   },
   {
@@ -4265,7 +5612,33 @@
       "book": "livre-de-base",
       "page": 165,
       "note": "LDB 15 l.35-37"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "035",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "charging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "85bb01b053a3a003"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 163,
+          "note": "CRB 035 l.41"
+        }
+      }
+    ]
   },
   {
     "id": "desengagement",
@@ -4321,6 +5694,23 @@
             "sens": "desavantage",
             "famille": "circonstance"
           }
+        ],
+        "tests": [
+          {
+            "id": "poursuivre",
+            "label": "Poursuite du désengagé",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 124,
+              "note": "CRB 021 l.510"
+            },
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire"
+            }
+          }
         ]
       }
     ]
@@ -4371,6 +5761,34 @@
           },
           "difficulty": "intermediaire"
         }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "035",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fleeing",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "7f756c1a80753a5d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 163,
+          "note": "CRB 035 l.55-57"
+        },
+        "rangees": [],
+        "tests": []
       }
     ]
   },
@@ -4428,6 +5846,101 @@
           },
           "difficulty": "intermediaire",
           "contexte": "saut"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "032",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "leaping",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "313ee6d7bdb46e44"
+            },
+            {
+              "kind": "blocs",
+              "sec": "how-far-though",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c9bb5ca1e2e200a8"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 156,
+          "note": "CRB 032 l.21-23, l.39"
+        },
+        "tests": [
+          {
+            "id": "avec-elan",
+            "label": "Saut avec élan",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 156,
+              "note": "CRB 032 l.21"
+            },
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "representation",
+                    "spec": "acrobaties"
+                  }
+                }
+              ],
+              "difficulty": "intermediaire",
+              "contexte": "saut"
+            }
+          },
+          {
+            "id": "sans-elan",
+            "label": "Saut sans élan",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 156,
+              "note": "CRB 032 l.21"
+            },
+            "maison": "Même Test et même distance qu’avec élan : le livre ne chiffre que le saut pris avec élan (CRB 032 l.39).",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "representation",
+                    "spec": "acrobaties"
+                  }
+                }
+              ],
+              "difficulty": "intermediaire",
+              "contexte": "saut"
+            }
+          }
+        ],
+        "sautAuMouvement": {
+          "perSL": {
+            "every": 1,
+            "amount": 1,
+            "apresLePremier": true
+          },
+          "plafond": 3,
+          "plusDurJusqua": 3,
+          "plusFacileDes": 5
         }
       }
     ]
@@ -4905,7 +6418,64 @@
       "book": "livre-de-base",
       "page": 237,
       "note": "LDB 46 l.156-162"
-    }
+    },
+    "drDeSonPropreSort": 0,
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-vdm-incantation"
+        },
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "dissipation",
+              "secOcc": 1,
+              "b0": 0,
+              "finSec": "dissiper-des-sorts-permanents",
+              "finSecOcc": 1,
+              "b1": 2,
+              "sum": "29121e7ee93bb801"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 23,
+          "note": "VDM 02 « Dissipation »"
+        },
+        "drDeSonPropreSort": 1
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "dispelling",
+              "secOcc": 1,
+              "b0": 0,
+              "finSec": "dispelling-persistent-spells",
+              "finSecOcc": 1,
+              "b1": 1,
+              "sum": "7fb4876d302061e6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 237,
+          "note": "CRB 070 « Dispelling »"
+        },
+        "drDeSonPropreSort": 1
+      }
+    ]
   },
   {
     "id": "au-contact",
@@ -5846,7 +7416,7 @@
                   "difficulty": "difficile"
                 },
                 "passant": {
-                  "id": "citadin"
+                  "id": "jeune-citadin"
                 },
                 "echec": [
                   {
@@ -6069,7 +7639,7 @@
   {
     "id": "blessures-critiques",
     "type": "regles",
-    "label": "Tableau des Critiques",
+    "label": "Blessures critiques",
     "descRef": {
       "book": "livre-de-base",
       "ch": "18",
@@ -6151,7 +7721,8 @@
           "note": "AA 07 l.32-42"
         }
       }
-    ]
+    ],
+    "maison": "La Blessure critique d’une perte de Blessures sans touche, au-delà de 0, va au Corps, faute de jet pour toucher à inverser (LDB 18 l.17, l.53 ; AA 07 l.25)."
   },
   {
     "id": "incantation-imparfaite",
@@ -6175,7 +7746,57 @@
       "book": "livre-de-base",
       "page": 236,
       "note": "LDB 46 l.85"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-vdm-incantation"
+        },
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "incantations-imparfaites",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "9878225df1890038"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 20,
+          "note": "VDM 02 l.58"
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fumbled-casting",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "67a9863b58261bae"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 235,
+          "note": "CRB 070 l.23, l.161-209"
+        }
+      }
+    ]
   },
   {
     "id": "interruption-de-focalisation",
@@ -6216,6 +7837,151 @@
           "difficulty": "difficile"
         }
       }
+    ],
+    "etatInterrompt": false,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "critical-and-fumbled-channelling",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "1e1c7ac4bf125671"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 236,
+          "note": "CRB 070 l.65"
+        },
+        "etatInterrompt": true,
+        "tests": [
+          {
+            "id": "maintenir",
+            "label": "Focalisation interrompue",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 236,
+              "note": "CRB 070 l.65"
+            },
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "difficile"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "garde-de-la-focalisation",
+    "type": "regles",
+    "label": "Focalisation suspendue",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "070",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "channelling",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "9970bf19f19fde06"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 236,
+      "note": "CRB 070 l.59"
+    },
+    "tests": [
+      {
+        "id": "garder",
+        "label": "Garder la réserve",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 236,
+          "note": "CRB 070 l.59"
+        },
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        }
+      }
+    ]
+  },
+  {
+    "id": "objet-d-un-autre-domaine",
+    "type": "regles",
+    "label": "Objet lié à un autre Domaine",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "robes-de-sorcier",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "a255226479436f81"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 151,
+      "note": "VDM 12 l.23"
+    },
+    "rangees": [
+      {
+        "id": "domaine-non-pratique",
+        "label": "Objet lié à un Domaine non pratiqué",
+        "dr": -1,
+        "famille": "jet"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "099",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "magical-items",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "8044634cc9d3aa6f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 315,
+          "note": "CRB 099 l.9"
+        },
+        "rangees": []
+      }
     ]
   },
   {
@@ -6241,6 +8007,14 @@
       "page": 237,
       "note": "LDB 46 l.150-152"
     },
+    "rangees": [
+      {
+        "id": "tenue-inappropriee",
+        "label": "Tenue inappropriée au Vent",
+        "dr": -1,
+        "famille": "jet"
+      }
+    ],
     "variants": [
       {
         "when": {
@@ -8198,6 +9972,180 @@
     }
   },
   {
+    "id": "reparer-une-arme-par-le-metier",
+    "type": "regles",
+    "label": "Réparer une arme par la Compétence Métier",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "degats-d-arme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4282f7ef22b20636"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 296,
+      "note": "LDB 62 l.135"
+    },
+    "reparation": {
+      "metier": {
+        "id": "metier",
+        "spec": "forgeron"
+      },
+      "drParPoint": 5,
+      "when": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "hasItem",
+            "objet": {
+              "id": "outils-professionnels"
+            },
+            "portee": "compagnie"
+          },
+          {
+            "kind": "hasItem",
+            "objet": {
+              "id": "outils-professionnels-forgeron"
+            },
+            "portee": "compagnie"
+          }
+        ]
+      },
+      "refus": {
+        "texte": "Réparer cette arme demande des Outils professionnels de forgeron, que personne ne porte dans la compagnie."
+      },
+      "atelier": {
+        "auDela": 1,
+        "when": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "atelier"
+              },
+              "portee": "compagnie"
+            },
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "atelier-forgeron"
+              },
+              "portee": "compagnie"
+            },
+            {
+              "kind": "etablissements",
+              "sortes": [
+                "forgeron"
+              ],
+              "min": 1
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Réparer une arme qui a subi plus d’un point de Dégâts demande un atelier : celui que porte la compagnie, ou un forgeron au lieu."
+        }
+      },
+      "maison": "LDB 62 l.135 laisse un héros rafistoler ses armes sans dire quel Métier ni en combien de temps : le Métier (Forgeron), et 5 DR de travail par point de Dégâts, ceux de CRB 031 l.17, changés en heures par le réglage « Réparer soi-même : DR de travail par heure »."
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "031",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "repairing-weapons",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "df10415f0f317890"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 153,
+          "note": "CRB 031 l.17"
+        },
+        "reparation": {
+          "metier": {
+            "id": "metier",
+            "spec": "forgeron"
+          },
+          "drParPoint": 5,
+          "difficulte": "accessible",
+          "when": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels"
+                },
+                "portee": "compagnie"
+              },
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels-forgeron"
+                },
+                "portee": "compagnie"
+              }
+            ]
+          },
+          "refus": {
+            "texte": "Réparer cette arme demande des Outils professionnels de forgeron, que personne ne porte dans la compagnie."
+          },
+          "atelier": {
+            "auDela": 1,
+            "when": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "atelier"
+                  },
+                  "portee": "compagnie"
+                },
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "atelier-forgeron"
+                  },
+                  "portee": "compagnie"
+                },
+                {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "forgeron"
+                  ],
+                  "min": 1
+                }
+              ]
+            },
+            "refus": {
+              "texte": "Réparer une arme qui a subi plus d’un point de Dégâts demande un atelier : celui que porte la compagnie, ou un forgeron au lieu."
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "reparer-une-armure-par-le-metier",
     "type": "regles",
     "label": "Réparer une armure par la Compétence Métier",
@@ -8219,7 +10167,33 @@
       "book": "archives-de-l-empire-3",
       "page": 35,
       "note": "ADE3 24 l.9"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "031",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "repairing-armour",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "d088c005824089e8"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 153,
+          "note": "CRB 031 l.21"
+        }
+      }
+    ]
   },
   {
     "id": "reparer-une-armure-en-activite",
@@ -9371,6 +11345,30 @@
       "book": "deft-steps-light-fingers",
       "page": 53,
       "note": "DSLF 053 l.5"
+    }
+  },
+  {
+    "id": "humeur-des-nains",
+    "type": "regles",
+    "label": "Humeur des Nains",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "community",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "c3da46b12b813286"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 74,
+      "note": "LSS 48 l.33-48"
     }
   },
   {
@@ -10907,6 +12905,89 @@
     "maison": "Le livre compte en séances de table d’environ quatre heures (CRB 076 l.73) ; le jeu n’en a pas. Une séance s’achève à la fin d’une quête, à la clôture d’un chapitre et à l’ouverture d’un interlude : le progrès d’une Ambition se paie, elle peut de nouveau changer, et la Chance se regagne (MyEdO/game#7315, 2026-12-20)."
   },
   {
+    "id": "bareme-d-artisanat",
+    "type": "regles",
+    "label": "Barème d’Artisanat",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "artisanat",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "5589aa8cf1a1c84f"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 196,
+      "note": "LDB 23 l.76-95"
+    },
+    "maison": "LDB 23 l.95 ouvre le DR d’un objet au prix en couronnes d’or (« 15+ ») sans dire ce qui le relève : il vaut 15. La moitié que prend un Défaut s’arrondit au supérieur, et le prix des matériaux au sou inférieur.",
+    "artisanat": {
+      "gammes": [
+        {
+          "gamme": "bronze",
+          "dr": 5
+        },
+        {
+          "gamme": "argent",
+          "dr": 10
+        },
+        {
+          "gamme": "or",
+          "dr": 15
+        }
+      ],
+      "difficultes": {
+        "commune": "accessible",
+        "limitee": "intermediaire",
+        "rare": "complexe",
+        "exotique": "tresDifficile"
+      },
+      "drParAtout": 5,
+      "partDuPrix": 25
+    },
+    "variants": [
+      {
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "048",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "crafting",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 5,
+              "sum": "181a5eb359748fc8"
+            },
+            {
+              "kind": "blocs",
+              "sec": "custom-gear",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 2,
+              "sum": "68d668f3a085f73e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 198,
+          "note": "CRB 048 l.100-127"
+        },
+        "when": {
+          "coeur": "5e"
+        }
+      }
+    ]
+  },
+  {
     "id": "creation-d-artefact",
     "type": "regles",
     "label": "Création d’un artefact magique",
@@ -11219,7 +13300,11 @@
         "semaines": 1
       }
     },
-    "maison": "Le livre laisse au MJ le nombre de Points rendus et l’acte reconnu (LDB 17 l.81) : un acte rend 1 Point, une fois par semaine, comme dans l’exemple du livre (LDB 17 l.83)."
+    "maison": "Le livre laisse au MJ le nombre de Points rendus et l’acte reconnu (LDB 17 l.81) : un acte rend 1 Point, une fois par semaine, comme dans l’exemple du livre (LDB 17 l.83). L’échange d’une Motivation ruineuse s’offre à chacun de ses actes reconnus, là où le livre laisse au MJ de voir si l’action sert les Puissances de la Ruine (GMB 30 l.131).",
+    "acteRuineux": {
+      "determination": 1,
+      "corruption": 1
+    }
   },
   {
     "id": "actes-de-foi",
@@ -11432,6 +13517,925 @@
     ]
   },
   {
+    "id": "prisonniers-de-guerre",
+    "type": "regles",
+    "label": "Les prisonniers de guerre",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-mort-subite",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "b12cf4bf719df514"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 173,
+      "note": "LDB 18 l.46"
+    },
+    "maison": "Au tour de campagne, un vaincu vivant, à terre et laissé là est pris par un vainqueur qui fait des captifs ; aux pertes d’une bataille, qui commande un poste ou tient un Statut d’Or est Inconscient plutôt que mort. La garnison d’une enceinte prise d’assaut, ou sans refuge, se rend ; au Round qui lui ôte sa dernière Puissance, la moitié seulement des hommes qu’elle perdrait meurt. Un homme en garde cinq, et chacun mange chaque jour aux frais de qui le garde (LDB, « Nourriture, courses/journée ») ; ceux de trop, ou qu’on ne nourrit pas, s’échappent. La rançon vaut quatre semaines de revenu du captif (LDB 08 l.115-119), douze pour un Statut d’Or : le livre la dit exorbitante pour un noble (DSLF 086 l.11). Enrôler un captif est un Test opposé, un essai par semaine ; d’une troupe, en suivent le Bonus de Sociabilité et le DR (LDB 09 l.124). Une faction que le jeu mène demande rançon, échange ses captifs contre les siens, et au bout de quatre semaines enrôle ou renvoie, selon sa conduite. Un chef pris laisse son poste vacant et le reprend, libre, si les siens tiennent encore le lieu.",
+    "tests": [
+      {
+        "id": "enroler",
+        "label": "Enrôler un captif",
+        "source": {
+          "book": "livre-de-base",
+          "page": 120,
+          "note": "LDB 09 l.124"
+        },
+        "maison": "Le livre oppose le Commandement au Calme de qui ne vous doit pas obéissance, sans Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "refuser",
+        "label": "Rester fidèle aux siens",
+        "source": {
+          "book": "livre-de-base",
+          "page": 120,
+          "note": "LDB 09 l.124"
+        },
+        "maison": "Le livre oppose le Commandement au Calme de qui ne vous doit pas obéissance, sans Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
+    "id": "loyaute-des-chefs",
+    "type": "regles",
+    "label": "La loyauté des chefs",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-pays-des-mercenaires",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "46376d88265875b9"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 41,
+      "note": "AA 04 l.32"
+    },
+    "maison": "Au tour de campagne, le chef d’un poste, et celui d’une compagnie que le jeu mène, ont un caractère (devoir, ambition, intérêt ou orgueil, à chances égales), une Loyauté envers qui ils servent et une Estime pour chaque compagnie de la partie. À la Loyauté rompue, le chef part avec la moitié de ses hommes, un dixième de plus ou de moins par DR de son Test de Commandement, sans la milice : vers la faction ennemie ou rivale la plus proche, à qui il livre le lieu si plus de la moitié de la garnison le suit ; sinon vers une faction neutre ; sinon il déserte (AA 02 l.103). Une compagnie de la partie débauche un chef ébranlé contre un mois de solde de ses hommes. Un ami donne le quart des siens, si son poste garde ensuite la moitié de son complet, et son Estime revient à sa base. Un poste vacant depuis une semaine va d’abord au chef ambitieux d’un poste moindre ; un héros qui le prend s’en fait un rival. Relevé, un chef à la Loyauté entamée part avec ses hommes. Un chef qui change de maître repart de la base.",
+    "tests": [
+      {
+        "id": "suivre",
+        "label": "Entraîner ses hommes",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 83,
+          "note": "ADE II 08 l.56"
+        },
+        "maison": "Le livre retient une troupe impayée d’un Test de Commandement Intermédiaire : le même dit combien suivent un chef qui part.",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "parler",
+        "label": "Parler à un chef",
+        "source": {
+          "book": "livre-de-base",
+          "page": 119,
+          "note": "LDB 09 l.87"
+        },
+        "maison": "Un essai par semaine. Intermédiaire (+0), un Test que le MJ ne modifie pas (LDB 12 l.9). Réussi, le chef s’en souvient en bien, raté, en mal.",
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
+    "id": "diplomatie",
+    "type": "regles",
+    "label": "La diplomatie entre factions",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "54",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-domaines-du-reikland",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f5dd9c84ceb4800f"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 277,
+      "note": "LDB 54 l.84-86"
+    },
+    "maison": "Au tour de campagne, une Entente chiffrée dit ce que chaque faction pense de chaque autre. Elle part de la relation du catalogue et bouge avec leurs actes, une fois par semaine. Une faction et une autre, ou la compagnie d’un joueur, passent une trêve, un tribut, une alliance, un mariage ou un serment de vassal, une proposition par semaine et par partie. Est acceptée celle dont l’Entente vaut ce que l’accord demande, 10 points de plus par doublement de force de qui propose, deux au plus, et par ennemi commun en guerre. Ce qui est dû se verse toutes les quatre semaines ; deux manques de suite valent une trahison. Trahir fait tomber l’Entente des deux côtés et ternit le nom du traître partout. Après huit semaines, qui ne doit rien peut dénoncer l’accord, et rend son fief.",
+    "tests": [
+      {
+        "id": "negocier",
+        "label": "Négocier un accord",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 143,
+          "note": "CRB 028 l.150-152"
+        },
+        "maison": "Intermédiaire (+0). Chaque DR vaut 10 points d’Entente, en plus ou en moins.",
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
+    "id": "calendrier-elfique",
+    "type": "regles",
+    "label": "Calendrier elfique",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "calendar",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "the-seasons",
+          "finSecOcc": 1,
+          "b1": 3,
+          "sum": "e08ee7e0bcef618f"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 8,
+      "note": "HEPG 03 l.51-63"
+    }
+  },
+  {
+    "id": "mandala-pantheonique",
+    "type": "regles",
+    "label": "Mandala panthéonique",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-pantheonic-mandala",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "cd55beb5e3c44fde"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 92,
+      "note": "HEPG 44 l.15-40"
+    }
+  },
+  {
+    "id": "invocation-de-khaine",
+    "type": "regles",
+    "label": "Invoquer Khaine",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "beseeching-khaine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "09b14eaf69cceda6"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 114,
+      "note": "HEPG 49 l.45"
+    }
+  },
+  {
+    "id": "invocation-d-atharti",
+    "type": "regles",
+    "label": "Invoquer Atharti",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "beseeching-atharti",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e3e446efaac18836"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.33"
+    }
+  },
+  {
+    "id": "aeskhaine",
+    "type": "regles",
+    "label": "Aeskhaine",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "aeskhaine",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "madness-of-khaine",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "9c3752c827fc9b4b"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 113,
+      "note": "HEPG 49 l.19-23"
+    }
+  },
+  {
+    "id": "calendrier-druchii",
+    "type": "regles",
+    "label": "Calendrier druchii",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "a-year-at-sea",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "season-of-savagery",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "ad52dc58fd48abb7"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 34,
+      "note": "TOS 10 l.128-150"
+    }
+  },
+  {
+    "id": "boyau",
+    "type": "regles",
+    "label": "Boyau",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "38",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ratholes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "7bffd21d49e1a2bc"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 57,
+      "note": "LSS 38 l.13-17"
+    },
+    "passage": {
+      "debout": "petite",
+      "rampant": "moyenne",
+      "occupants": [
+        {
+          "si": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "skaven"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "gobelins-et-snotlings"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "goules"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "contorsionniste"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "bon-marcheur",
+                  "spec": "rocailleux"
+                }
+              }
+            ]
+          },
+          "passive": [
+            {
+              "op": "marcheSousEtat",
+              "etat": {
+                "id": "a-terre"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "passage-bas",
+    "type": "regles",
+    "label": "Passage bas",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "38",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "underpass",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "d44a3618c059bdb5"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 57,
+      "note": "LSS 38 l.21-27"
+    },
+    "passage": {
+      "debout": "moyenne",
+      "occupants": [
+        {
+          "si": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "size"
+                },
+                "op": "==",
+                "value": 3
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "skaven"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "gobelins-et-snotlings"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "goules"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "bon-marcheur",
+                        "spec": "rocailleux"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "passive": [
+            {
+              "op": "testMod",
+              "amount": -10,
+              "movementOnly": true
+            }
+          ],
+          "maladresse": [
+            {
+              "op": "wounds",
+              "amount": 8,
+              "ignoreTB": false,
+              "ignoreAP": false,
+              "min": 1,
+              "localisation": "tete"
+            },
+            {
+              "op": "condition",
+              "id": {
+                "id": "sonne"
+              },
+              "value": 1
+            }
+          ]
+        },
+        {
+          "si": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "trolls"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "rats-ogres"
+                }
+              },
+              {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "size"
+                    },
+                    "op": "==",
+                    "value": 4
+                  },
+                  {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "talent",
+                        "ref": {
+                          "id": "contorsionniste"
+                        }
+                      },
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "talent",
+                        "ref": {
+                          "id": "bon-marcheur",
+                          "spec": "rocailleux"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "passive": [
+            {
+              "op": "marcheSousEtat",
+              "etat": {
+                "id": "a-terre"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "souterrain",
+    "type": "regles",
+    "label": "Souterrain",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "38",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "visibility",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "actions-that-risk-instability",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "01ce9d42d7302f1f"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 58,
+      "note": "LSS 38 l.39-118"
+    },
+    "integrite": {
+      "paliers": [
+        {
+          "id": "solide",
+          "label": "Solide",
+          "seuil": 0
+        },
+        {
+          "id": "erode",
+          "label": "Érodé",
+          "seuil": 10
+        },
+        {
+          "id": "fragile",
+          "label": "Fragile",
+          "seuil": 20
+        }
+      ],
+      "colonnes": [
+        50,
+        75,
+        99,
+        115
+      ],
+      "risques": [
+        {
+          "id": "seisme",
+          "label": "Tremblement de terre",
+          "actes": [
+            "seisme"
+          ],
+          "issues": [
+            "degradation",
+            "eboulement",
+            "effondrement",
+            "effondrement",
+            "effondrement"
+          ]
+        },
+        {
+          "id": "secousse",
+          "label": "Secousse mineure",
+          "actes": [
+            "secousse"
+          ],
+          "issues": [
+            "degradation",
+            "degradation",
+            "eboulement",
+            "effondrement",
+            "effondrement"
+          ]
+        },
+        {
+          "id": "arme-d-equipe",
+          "label": "Arme d’équipe",
+          "actes": [
+            "attaque"
+          ],
+          "qualites": [
+            "arme-d-equipe"
+          ],
+          "issues": [
+            "degradation",
+            "degradation",
+            "eboulement",
+            "eboulement",
+            "effondrement"
+          ]
+        },
+        {
+          "id": "geant",
+          "label": "Geste d’une créature énorme",
+          "actes": [
+            "maladresse",
+            "course",
+            "renversement",
+            "traversee"
+          ],
+          "tailles": [
+            "enorme",
+            "monstrueuse"
+          ],
+          "issues": [
+            "aucune",
+            "degradation",
+            "degradation",
+            "eboulement",
+            "effondrement"
+          ]
+        },
+        {
+          "id": "explosion",
+          "label": "Arme à explosion ou de zone",
+          "actes": [
+            "attaque"
+          ],
+          "qualites": [
+            "a-explosion",
+            "tir-de-zone"
+          ],
+          "issues": [
+            "aucune",
+            "degradation",
+            "degradation",
+            "eboulement",
+            "eboulement"
+          ]
+        },
+        {
+          "id": "magie-de-zone",
+          "label": "Magie de zone",
+          "actes": [
+            "sortDeZone"
+          ],
+          "issues": [
+            "aucune",
+            "degradation",
+            "degradation",
+            "eboulement",
+            "eboulement"
+          ]
+        },
+        {
+          "id": "poudre",
+          "label": "Arme à poudre noire",
+          "actes": [
+            "attaque"
+          ],
+          "qualites": [
+            "a-poudre-noire"
+          ],
+          "issues": [
+            "aucune",
+            "aucune",
+            "degradation",
+            "degradation",
+            "eboulement"
+          ]
+        },
+        {
+          "id": "geste",
+          "label": "Geste brusque",
+          "actes": [
+            "maladresse",
+            "course",
+            "renversement",
+            "traversee"
+          ],
+          "tailles": [
+            "moyenne",
+            "grande"
+          ],
+          "issues": [
+            "aucune",
+            "aucune",
+            "aucune",
+            "degradation",
+            "eboulement"
+          ]
+        }
+      ],
+      "eboulement": {
+        "rayonM": 3,
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "esquive"
+            },
+            "difficulty": "complexe"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10,
+                      "plus": -1
+                    }
+                  },
+                  "perSL": {
+                    "every": 1,
+                    "amount": -1
+                  },
+                  "ignoreTB": false,
+                  "ignoreAP": false,
+                  "min": 1,
+                  "localisation": "tete"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "ignoreTB": false,
+                  "ignoreAP": false,
+                  "min": 1,
+                  "localisation": "tete"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "effondrement": {
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10,
+                    "plus": 10
+                  }
+                },
+                "ignoreTB": false,
+                "ignoreAP": false,
+                "min": 1,
+                "localisation": "tete"
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "a-terre"
+                },
+                "value": 1
+              }
+            ]
+          }
+        },
+        "degagement": {
+          "voies": [
+            {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "accessible"
+            },
+            {
+              "skill": {
+                "id": "savoir",
+                "spec": "geologie"
+              },
+              "difficulty": "accessible"
+            }
+          ],
+          "drCible": 10
+        }
+      }
+    },
+    "tenebres": {
+      "course": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire",
+          "requireSL": 3,
+          "noSupport": true
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "a-terre"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "seulPorteur": [
+        {
+          "op": "testMod",
+          "amount": -10,
+          "sense": "vue"
+        },
+        {
+          "op": "incomingAttackMod",
+          "mode": "distance",
+          "amount": 20
+        }
+      ]
+    }
+  },
+  {
     "id": "devoir-de-yenlui-5e",
     "type": "regles",
     "label": "Les elfes et le yenlui",
@@ -11454,5 +14458,228 @@
       "page": 196,
       "note": "CRB 048 l.33-37"
     }
+  },
+  {
+    "id": "mercenaires",
+    "type": "regles",
+    "label": "Mercenaires",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "75",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mercenaires",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bc3c1c95155e4270"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 309,
+      "note": "LDB 75 l.5-7"
+    }
+  },
+  {
+    "id": "pacte-avec-slaanesh",
+    "type": "regles",
+    "label": "Sombre Pacte avec Slaanesh",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dark-deals-with-slaanesh",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bc28a418464b29e3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.29"
+    },
+    "maison": "Le livre nomme « l’art, le vice ou la séduction » sans Compétence : Art, Divertissement, Musicien et Représentation pour l’art, Pari et Résistance à l’alcool pour le vice, Charme pour la séduction. La nuit qui suit est le prochain minuit.",
+    "faveurDuPacte": {
+      "onlyGroups": [
+        "elfe"
+      ],
+      "skills": [
+        "art",
+        "divertissement",
+        "musicien",
+        "representation",
+        "pari",
+        "resistance-a-l-alcool",
+        "charme"
+      ],
+      "dr": 2,
+      "align": "slaanesh",
+      "effet": "songes-corrupteurs",
+      "effects": [
+        {
+          "trigger": "onHorloge",
+          "on": "soi",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure",
+                  "nature": "spirituelle",
+                  "difficulty": "intermediaire",
+                  "align": "slaanesh"
+                },
+                {
+                  "op": "leverLEffetDurable",
+                  "effet": "songes-corrupteurs"
+                }
+              ]
+            }
+          },
+          "tousLes": {
+            "jours": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "dieux-de-l-empire",
+    "type": "regles",
+    "label": "Les dieux de l'Empire",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "les-dieux-du-chaos",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "ff0db34e43bdfa9d"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 202,
+      "note": "LDB 24 l.3-55"
+    }
+  },
+  {
+    "id": "principaux-cultes-de-l-empire",
+    "type": "regles",
+    "label": "Les principaux cultes de l'Empire",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-principaux-cultes-de-l-empire",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "principaux-dieux-de-l-empire",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "58e1d066b76fb8bd"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 204,
+      "note": "LDB 25 l.26-51"
+    }
+  },
+  {
+    "id": "dieux-du-chaos",
+    "type": "regles",
+    "label": "Les dieux du Chaos",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "39",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux-du-chaos",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "12d9eddb37f84178"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 217,
+      "note": "LDB 39 l.3-11"
+    }
+  },
+  {
+    "id": "niveaux-de-talent",
+    "type": "regles",
+    "label": "Niveaux d’un Talent",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "schema-des-talents",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "aaa44d170e8a4358"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 132,
+      "note": "LDB 10 l.11, l.19"
+    },
+    "drParNiveau": 1,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "talents",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d499c87baf7c3e4a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 114,
+          "note": "CRB 021 l.5"
+        },
+        "drParNiveau": null
+      }
+    ]
   }
 ]

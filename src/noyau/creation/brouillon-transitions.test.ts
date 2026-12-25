@@ -149,7 +149,7 @@ describe('état civil', () => {
   });
 
   it('le nom tiré à sa banque (graine 42, Reiklander, Masculin) ; sans espèce, inchangé', () => {
-    expect(avecLeNom(pret(), cat, makeRNG(42)).label).toBe('Lupold Kalberer');
+    expect(avecLeNom(pret(), cat, makeRNG(42)).label).toBe('Lupoldus Kalberer');
     const vide = page();
     expect(nomATirer(vide, false, cat)).toBe(vide);
   });

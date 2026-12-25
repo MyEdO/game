@@ -6,7 +6,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { EPOCH_YEAR, fromDate, MINUTES_PER_DAY } from './clock';
 import {
   currentSeason, weatherFromRoll, weatherRanges, weatherDie,
-  stageCount, severiteDExposition, forageYield, type GroupeEnRoute, type Season, type Weather,
+  lignesDeContractionDuTemps, stageCount, severiteDExposition, forageYield, tempsPenalise, type GroupeEnRoute, type Season, type Weather,
 } from './travelStages';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { weatherTestMods } from './weatherTestMod';
@@ -56,7 +56,7 @@ const meteoA = {
   maison: 'Témoin',
   seasons: [{ id: saisonId, label: 'Saison A', ...debut, die: { n: 1, sides: 6 }, entries: rangs }],
   physicalTestChars: ['force'],
-  conditions: [{ id: 'pluie', label: 'Bruine A', physicalTestMod: -4 }],
+  conditions: [{ id: 'pluie', label: 'Bruine A', icon: 'meteo/beau', physicalTestMod: -4 }],
   temperatures: [],
 } satisfies NonNullable<LivreDeTest['weather.json']>;
 const meteoB = {
@@ -67,7 +67,7 @@ const meteoB = {
     entries: [{ min: 1, max: 8, weather: { id: 'blizzard' } }],
   }],
   physicalTestChars: ['agilite'],
-  conditions: [{ id: 'pluie', label: 'Bruine B', physicalTestMod: -7 }],
+  conditions: [{ id: 'pluie', label: 'Bruine B', icon: 'meteo/beau', physicalTestMod: -7 }],
 } satisfies NonNullable<LivreDeTest['weather.json']>;
 const catA = catalogueDeTest({ 'weather.json': meteoA, 'reglesOptionnelles.json': regles, ...LIVRE_DES_PROFILS });
 const catB = catalogueDeTest({
@@ -151,6 +151,25 @@ describe('Tables et modificateurs sous le catalogue', () => {
 /** Le nombre d'Étapes du `trajet` pour le `groupe` sous le profil de fixture `profil`, lu dans `cat`. */
 const etapes = (trajet: { km: number; etapes?: number }, groupe: GroupeEnRoute | undefined, cat: Catalogue, profil: string = EMPIRE) =>
   stageCount(trajet, groupe, profilDe(profil, cat), cat);
+
+describe('ce qu’un temps ajoute aux Tests de contraction, et ses heures (Lustria 83 l.48, l.52, l.56)', () => {
+  const sous = (champs: Partial<(typeof meteoB)['conditions'][number]> & Record<string, unknown>) =>
+    catalogueDeTest({ 'weather.json': { ...meteoB, conditions: [{ id: 'pluie', label: 'Bruine', ...champs }] } as typeof meteoB });
+  const ligne = (cat: Catalogue) => { const { mods, modsDR } = lignesDeContractionDuTemps('pluie', cat); return [mods.map((m) => [m.value, m.ref]), modsDR.map((m) => [m.dr, m.ref])]; };
+  const ref = { category: 'weatherConditions', id: 'pluie' };
+
+  it('sur la cible, au DR, ou rien', () => {
+    expect([ligne(sous({ contraction: { cible: -10 } })), ligne(sous({ contraction: { dr: -1 } })), ligne(sous({}))]).toEqual([[[[-10, ref]], []], [[], [[-1, ref]]], [[], []]]);
+    expect(lignesDeContractionDuTemps(undefined, sous({}))).toEqual({ mods: [], modsDR: [] });
+  });
+
+  it('un temps à créneau ne pénalise que ses heures, un autre tout le jour', () => {
+    const a = (hour: number, cat: Catalogue) => tempsPenalise('pluie', fromDate({ year: EPOCH_YEAR, mois: 0, day: 1, hour, minute: 0 }, cat), cat);
+    const matin = sous({ creneau: { afterHour: 5, beforeHour: 9 } });
+    expect([4, 5, 8, 9].map((h) => a(h, matin))).toEqual([false, true, true, false]);
+    expect(a(12, sous({}))).toBe(true);
+  });
+});
 
 describe('stageCount : la base du trajet (EDOC 8 l.23, l.40)', () => {
   it('la route fixe sa base, quelle que soit sa distance', () => {
@@ -237,12 +256,12 @@ const sousLesTemperatures = (() => {
     'weather.json': {
       ...meteoA,
       conditions: [
-        { id: 'pluie', label: 'Bruine de test', temperature: FRISQUET },
-        { id: 'neige', label: 'Neige de test', temperature: FRISQUET },
-        { id: 'pluie-diluvienne', label: 'Déluge de test', temperature: MORDANT },
-        { id: 'blizzard', label: 'Blizzard de test', temperature: MORDANT },
-        { id: 'sec', label: 'Sec de test', temperature: TIEDE },
-        { id: 'beau', label: 'Beau de test' },
+        { id: 'pluie', label: 'Bruine de test', icon: 'meteo/beau', temperature: FRISQUET },
+        { id: 'neige', label: 'Neige de test', icon: 'meteo/beau', temperature: FRISQUET },
+        { id: 'pluie-diluvienne', label: 'Déluge de test', icon: 'meteo/beau', temperature: MORDANT },
+        { id: 'blizzard', label: 'Blizzard de test', icon: 'meteo/beau', temperature: MORDANT },
+        { id: 'sec', label: 'Sec de test', icon: 'meteo/beau', temperature: TIEDE },
+        { id: 'beau', label: 'Beau de test', icon: 'meteo/beau' },
       ],
       temperatures: [
         { id: 'frisquet', label: 'Frisquet de test', testEveryHours: 4, difficulty: 'intermediaire', exposure: 'froid', source },

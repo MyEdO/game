@@ -2,15 +2,15 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
-import { nightmareCheck, hasCondition } from '../engine/conditions';
-import { testValue } from '../engine/skills';
-import type { RNG } from '../engine/dice';
+import { stacks } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
-import { deFixe } from '../engine/dice.testkit';
-import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { restRecovery, type RestRoll } from '../engine/rest';
+import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { applyRecoveryDay } from '../engine/rest';
 import type { EntreeDuJournal } from '../engine/journal';
 import { catalogueDeTest, REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { cascadeDeTest } from './cascade.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const catalogueDeCauchemars = (nonCumulable: boolean) => catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
@@ -45,53 +45,34 @@ const hero = (p: Partial<Combatant>): Combatant =>
     ...p,
   }) as Combatant);
 
-describe('nightmareCheck (LDB 21 l.95)', () => {
-  it('Calme Facile +40 raté : exactement le fait de +1 Exténué', () => {
-    const { catalogue } = banc.getState();
-    const c = hero({ characteristics: { 'force-mentale': 35 } as never });
-    const fail: RNG = deFixe(90); // 90 > (35+40=75) → échec
-    expect(nightmareCheck(c, testValue(c, { skill: { id: 'calme' } }, undefined, catalogue), fail, undefined, catalogue))
-      .toMatchObject([{ sorte: 'fait', fait: { genre: 'etat', cible: c.id, id: 'extenue', valeur: 1 } }]);
-    expect(hasCondition(c, 'extenue', catalogue)).toBe(true);
-  });
-  it('Calme réussi : aucun fait, pas d’Exténué', () => {
-    const { catalogue } = banc.getState();
-    const c = hero({ characteristics: { 'force-mentale': 35 } as never });
-    const ok: RNG = deFixe(20); // 20 ≤ 75 → réussite
-    expect(nightmareCheck(c, testValue(c, { skill: { id: 'calme' } }, undefined, catalogue), ok, undefined, catalogue)).toEqual([]);
-    expect(hasCondition(c, 'extenue', catalogue)).toBe(false);
-  });
-});
+describe('Cauchemar de la nuit (LDB 21 l.95)', () => {
+  /** La bande de cauchemar de `h`, son Calme lu sur `reussi`, validée : les faits d'Exténué qu'elle verse au journal. */
+  const cauchemar = (h: Combatant, reussi: boolean) => {
+    banc.setState({ party: [h], journal: [], pendingCascade: cascadeDeTest([
+      { id: 'bande-cauchemar', kind: 'cauchemar', label: fixtureText('Cauchemars'), aggregate: 'none',
+        participants: [{ difficulty: 'facile', teste: { skill: { id: 'calme' } }, id: h.id, interactive: true, label: 'Calme', base: 35, target: 75,
+          result: { roll: reussi ? 20 : 90, target: 75, sl: drFixe(reussi ? 5 : -2), success: verdictFixe(reussi) } }] },
+    ], { title: 'Nuit', purpose: 'night' }) });
+    banc.getState().jetValider('cascade');
+    return faitsDExtenue(banc.getState().journal);
+  };
 
-describe('Cauchemar dans le repos en résolution directe', () => {
   it.each([
-    { nonCumulable: false, pions: 2 },
-    { nonCumulable: true, pions: 1 },
-  ])('l’État déclaré nonCumulable=$nonCumulable laisse $pions pion(s)', ({ nonCumulable, pions }) => {
-    const catalogue = catalogueDeCauchemars(nonCumulable);
-    const dormeur = combattantDeTest({
-      kind: 'heros', nightmares: true, characteristics: { 'force-mentale': 35 },
-      conditions: [{ id: 'extenue', value: 1 }], hunger: { days: 1, tests: 0, failures: 0 },
-    });
-    const bilan = { jets: [] as RestRoll[], constats: [] as EntreeDuJournal[] };
-
-    const journal = restRecovery(dormeur, deFixe(90), [false], bilan, catalogue);
-
-    expect(bilan.jets).toMatchObject([{ kind: 'cauchemar', base: 25, target: 65, roll: 90, success: false }]);
-    expect(dormeur.conditions.filter((e) => e.id === 'extenue')).toMatchObject([{ value: pions }]);
-    const cauchemar = { sorte: 'fait', fait: { genre: 'etat', cible: dormeur.id, id: 'extenue', valeur: pions - 1 } };
-    expect(faitsDExtenue(journal), 'au journal').toMatchObject(pions > 1 ? [cauchemar] : []);
-    expect(faitsDExtenue(bilan.constats), 'au bilan').toMatchObject(pions > 1 ? [cauchemar] : []);
+    { cas: 'raté', nonCumulable: false, reussi: false, pions: 2 },
+    { cas: 'raté, État non cumulable', nonCumulable: true, reussi: false, pions: 1 },
+    { cas: 'réussi', nonCumulable: false, reussi: true, pions: 1 },
+  ])('$cas, déjà Exténué : $pions pion(s), et le fait de ce qui est gagné', ({ nonCumulable, reussi, pions }) => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDeCauchemars(nonCumulable) });
+    const h = hero({ conditions: [{ id: 'extenue', value: 1 }] });
+    expect(cauchemar(h, reussi)).toMatchObject(pions > 1 ? [{ fait: { genre: 'etat', cible: h.id, id: 'extenue', valeur: 1 } }] : []);
+    expect(stacks(banc.getState().party[0]!, 'extenue', banc.getState().catalogue)).toBe(pions);
   });
 
-  it('deux jours de repos nourri effacent les 2 Exténué : leur fait, au journal du premier jour et au bilan (LDB 18 l.296)', () => {
-    const { catalogue } = banc.getState();
-    const dormeur = combattantDeTest({ kind: 'heros', characteristics: { 'force-mentale': 35 }, conditions: [{ id: 'extenue', value: 2 }] });
-    const bilan = { jets: [] as RestRoll[], constats: [] as EntreeDuJournal[] };
-    const journal = restRecovery(dormeur, deFixe(90), [false, true], bilan, catalogue);
-    const dissipe = [{ sorte: 'fait', fait: { genre: 'etat', cible: dormeur.id, id: 'extenue', valeur: -2 } }];
-    expect(faitsDExtenue(journal), 'au journal').toMatchObject(dissipe);
-    expect(faitsDExtenue(bilan.constats), 'au bilan').toMatchObject(dissipe);
+  it('un jour de repos nourri efface les 2 Exténué, en un fait (LDB 18 l.296)', () => {
+    const applique: EntreeDuJournal[] = [];
+    const h = hero({ conditions: [{ id: 'extenue', value: 2 }] });
+    applyRecoveryDay(h, null, applique, banc.getState().catalogue);
+    expect(faitsDExtenue(applique)).toMatchObject([{ fait: { genre: 'etat', cible: h.id, id: 'extenue', valeur: -2 } }]);
   });
 });
 

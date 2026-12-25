@@ -49,6 +49,31 @@ Aucune valeur chiffrée dans ce passage ; les peines sont au topic [Braconnage](
 
 **Source :** DSLF 121 l.11-17, DSLF 118 l.13-19, DSLF 116 l.5-13, DSLF 117 l.7-30, DSLF 119 l.7-11, DSLF 126 l.61, DSLF 127 l.43
 
+### Règle
+
+#### Chasser › Trouver à manger
+
+**Test de Survie en extérieur Intermédiaire (+0)**, comme Activité de voyage. Chaque DR nourrit 2 personnes pour une journée. (DSLF 118 l.15)
+
+- **Le Talent** *Œil du chasseur* ou *Pêcheur* : son bonus habituel, en forêt, collines, plaines ou marais. (DSLF 118 l.17)
+- **Fais cuire la viande**, ou risque la *Courante Galopante*. (DSLF 118 l.19)
+- **Entre deux aventures** : une Activité donne 3 Tests, qui s'ajoutent. (DSLF 121 l.17)
+
+**Le terrain change tes DR :** (DSLF 117 l.20)
+
+| Terrain | Chasse | Pêche |
+|---|---|---|
+| Bois clairs, plaines | +1 DR | |
+| Forêt profonde | −1 DR | |
+| Marais | | +1 DR |
+| Montagnes | −1 DR | −2 DR |
+
+(DSLF 117 l.24-30)
+
+**Deux Activités de voyage à la fois**, parmi chercher de l'eau, chasser, cueillir et éclairer : −1 DR à chacune. (DSLF 116 l.13)
+
+### Preuves
+
 **En voyage.** La chasse est une Activité de voyage (*Travel Endeavour*) du chapitre voisin du même livre (DSLF 121 l.13) :
 
 > « Hunting may be carried out as a Travel Endeavour as described on page 125. By default, this endeavour is carried out to find easy game, such as rabbits, squirrels, and birds; enough to make for a nourishing stew, but nothing to boast about. » — DSLF 121 l.13
@@ -114,7 +139,7 @@ Les rendements diffèrent. La VF nourrit deux personnes sur un Test réussi, pui
 
 **Ambiguïtés.** (1) DSLF 121 l.15 place au folio 124 la table des proies ; ce folio porte la *Terrain Table*, sans aucune proie (DSLF 117 l.18-30). La table qui donne terrain et Difficulté par proie est au folio 132 (DSLF 124 l.26-39). (2) Le chapitre ne dit pas si le modificateur de terrain de DSLF 117 l.24-30 s'ajoute à la Difficulté par proie de DSLF 124 l.30-39. (3) Il ne dit pas combien de bêtes un Test réussi rapporte quand une proie précise est visée, ni comment les *Days of Food* de DSLF 124 l.9 s'articulent avec les deux personnes par DR de DSLF 118 l.15 (motifs cherchés dans DSLF 121-132 : per SL, every SL, Days of Food). (4) DSLF 121 l.17 dit les trois résultats *cumulative* sans préciser si ce sont les DR ou les prises.
 
-**Lecture du jeu**, maison et révisable (#7466). Sur (3) : la bête visée est tuée autant de fois que le rendement du Test nourrit de ses *Days of Food*, une fois au moins (`priseDeChasse`, `src/engine/travelStages.ts`). Sur (2) : la table de DSLF 117 l.24-30 ne s'applique pas, le rendement étant celui de LDB 09 l.563. La Difficulté de la proie durcit celle de l'Activité des crans qui la séparent de Challenging (+0) (`voiesDuGibier`, `src/engine/activities.ts`). Une bête absente de la route laisse la place au petit gibier. Sur (4) : les prises s'ajoutent, pas les DR ; entre deux aventures le chasseur choisit avant chaque Test le petit gibier ou une bête des lieux à une journée de marche, et peut rentrer plus tôt (`choixDeChasse`, `src/noyau/recolte.ts`). Sur DSLF 118 l.17 : le « usual bonus » est celui de LDB 10 l.864 et l.915. Le niveau du Talent compte au Test de l'Activité (LDB 10 l.19) si le site chassé est de ces terrains, et pour *Pêcheur* si une eau le borde (`testDActivite.milieux`, `src/engine/flowCore.ts`). À part ce Test, le porteur nourrit chaque jour les siens, avec son équipement (op `nourrirLesSiens`, `nourrisDuJour`, `src/noyau/upkeep.ts`) ; *Œil du chasseur* ne le fait qu'en route et hors d'une marche forcée.
+**Lecture du jeu**, maison et révisable (#7466). Sur (3) : la bête visée est tuée autant de fois que le rendement du Test nourrit de ses *Days of Food*, une fois au moins (`priseDeChasse`, `src/engine/travelStages.ts`). Sur (2) : la table de DSLF 117 l.24-30 ne s'applique pas, le rendement étant celui de LDB 09 l.563. La Difficulté de la proie durcit celle de l'Activité des crans qui la séparent de Challenging (+0) (`voiesDuGibier`, `src/engine/activities.ts`). Une bête absente de la route laisse la place au petit gibier. Sur (4) : les prises s'ajoutent, pas les DR ; entre deux aventures le chasseur choisit avant chaque Test le petit gibier ou une bête des lieux à une journée de marche, et peut rentrer plus tôt (`choixDeChasse`, `src/noyau/recolte.ts`). Sur DSLF 118 l.17 : le « usual bonus » est celui de LDB 10 l.864 et l.915. Le niveau du Talent compte au Test de l'Activité (LDB 10 l.19) si le site chassé est de ces terrains, et pour *Pêcheur* si une eau le borde (`testDActivite.milieux`, `src/engine/flowCore.ts`). Cette eau est celle d'une route fluviale ou maritime, ou celle que la carte dessine, rivière, lac ou mer, à une heure de marche du site (`portee` de `src/data/milieux.json`, `milieuxAuSite`, `src/noyau/milieuxDeLaCarte.ts`). À part ce Test, le porteur nourrit chaque jour les siens, avec son équipement (op `nourrirLesSiens`, `nourrisDuJour`, `src/noyau/upkeep.ts`) ; *Œil du chasseur* ne le fait qu'en route et hors d'une marche forcée.
 
 **Implémente :** [État calculé](../implemente.generated.md#4echassechasser-comme-activite-hunting-as-endeavour)
 
@@ -123,6 +148,27 @@ Les rendements diffèrent. La VF nourrit deux personnes sur un Test réussi, pui
 ## Gibier : terrains et Difficultés (Hunting Considerations)
 
 **Source :** DSLF 124 l.26-39, DSLF 122 l.3-19
+
+### Règle
+
+#### Chasser › Une bête précise
+
+| Bête | Où | Difficulté |
+|---|---|---|
+| Blaireau, poulet, tétras, lapin, rat | Forêt, collines, plaines | Intermédiaire (+0) |
+| Castor | Forêt, marais | Intermédiaire (+0) |
+| Chèvre des montagnes | Collines, montagnes | Complexe (−10) |
+| Sanglier | Forêt | Complexe (−10) |
+| Loup | Forêt, collines, plaines | Complexe (−10) |
+| Ours | Partout | Difficile (−20) |
+| Petit cerf | Forêt, collines, plaines | Difficile (−20) |
+| Grand cerf | Forêt, collines, plaines | Très Difficile (−30) |
+
+(DSLF 124 l.30-39)
+
+**Un sanglier** se bat aussi souvent qu'il fuit. (DSLF 122 l.15)
+
+### Preuves
 
 La table modifie le Test de Survie en extérieur de l'Activité de chasse (DSLF 124 l.28) :
 
@@ -174,6 +220,34 @@ DSLF n'énonce pas lui-même cette correspondance ; voir [Difficulté — table 
 
 **Source :** DSLF 124 l.3-24, DSLF 123 l.3-7
 
+### Règle
+
+#### Chasser › Ce qu'une bête rapporte
+
+| Bête | Jours de nourriture | Prix |
+|---|---|---|
+| Poisson | 1 | = |
+| Rat † | ¼ | 1 sou |
+| Tétras | ½ | 3 sous |
+| Poulet | 1 | = |
+| Lapin | 1 | = |
+| Castor † | 1 | 1 pistole 6 sous |
+| Blaireau † | 1 | 1 pistole 2 sous |
+| Chèvre des montagnes | 15 | = |
+| Sanglier | 15 | = |
+| Loup † | 6 | 15 pistoles |
+| Ours † | 20 | 2 CO |
+| Petit cerf | 15 | = |
+| Grand cerf | 25 | = |
+
+(DSLF 124 l.7-22)
+
+† On ne la mange qu'en temps de famine : seule la peau se vend. (DSLF 124 l.24)
+
+**Une bête abîmée ou qui sent** vaut bien moins. Le prix change aussi avec la saison. (DSLF 124 l.5)
+
+### Preuves
+
 La table *THE VALUE OF GAME* (DSLF 124 l.7-22) donne pour treize bêtes les jours de nourriture, les autres usages et le prix ; elle est transcrite dans [`catalogue-divers.md`](catalogue-divers.md) § [DSLF 124]. Le prix va de 1d (Rat, DSLF 124 l.11) à 2GC (Bear, DSLF 124 l.20).
 
 **Ce que vaut le prix** (DSLF 124 l.5) :
@@ -210,6 +284,25 @@ La viande d'ours est médiocre, sa peau a de la valeur (DSLF 123 l.5). Têtes de
 
 **Source :** DSLF 125 l.3-28
 
+### Règle
+
+#### Chiens et faucons › Les acheter
+
+| Achat | Prix | Enc | Disponibilité |
+|---|---|---|---|
+| *Tenue de chasseur* | = | = | = |
+| *Lockhund du Hochland* | 2 CO | | Commune |
+| *Bamse du Nordland* | 4 CO | | Limitée |
+| *Chien des marais de Grootsch* | 5 CO | | Limitée |
+| *Faucon colombier* | 10 CO | 1 | Rare |
+| *Faucon rouge d’Arabie* | 25 CO | 1 | Exotique |
+
+(DSLF 125 l.5-12)
+
+**La tenue** donne +2 DR à la Discrétion, là où elle imite les plantes. (DSLF 125 l.16)
+
+### Preuves
+
 La table des prix, Encombrements et Disponibilités (DSLF 125 l.5-12 : Hunter's Garb, trois chiens, deux faucons) est transcrite dans [`catalogue-equipement.md`](catalogue-equipement.md) § [DSLF 125].
 
 **Hunter's Garb** (DSLF 125 l.14-16) : vêtement de camouflage végétal, 15/-, Enc 2, Rare (DSLF 125 l.7).
@@ -233,6 +326,33 @@ Les lignes 18 à 28 sont un récit, la légende de Markus Wulfhart, sans règle 
 ## Chiens de chasse et leurs dressages (Hounds)
 
 **Source :** DSLF 126 l.3-61
+
+### Règle
+
+#### Chiens et faucons › Quel chien
+
+- **Lockhund du Hochland** : tous les petits animaux, surtout le blaireau. (DSLF 126 l.7)
+- **Bamse du Nordland** : les bêtes rapides, cerf et renard. (DSLF 126 l.9)
+- **Chien des marais de Grootsch** : le gibier d'eau. (DSLF 126 l.11)
+
+#### Chiens et faucons › Dresser un chien
+
+**Une heure avec lui, puis Test de Dressage Complexe (−10).** Raté, il se repose un jour. Commence par *Dressé (Dompté)*. (DSLF 126 l.45)
+
+| Dressage | Sur ton ordre |
+|---|---|
+| Creuser | Test de Dressage Accessible (+20) : il creuse là où tu veux |
+| Au pied | Test de Dressage Accessible (+20) : il revient tout de suite |
+| Chasse | Test de Dressage Accessible (+20) : il poursuit, tue et rapporte, avec un Test de Corps à corps Intermédiaire (+0) |
+| Arrêt | Il montre ce qui a une odeur, même de la contrebande |
+| Rabattre | Test de Dressage Intermédiaire (+0) : il pousse la bête où tu veux |
+| Pistage | Il suit une odeur que tu lui donnes |
+
+(DSLF 126 l.47-59)
+
+**Un seul de ces dressages** suffit pour qu'il t'aide à chasser. (DSLF 126 l.61)
+
+### Preuves
 
 **Trois races**, dont les profils (Caractéristiques, Traits, options) sont transcrits dans [`catalogue-creatures.md`](catalogue-creatures.md) § [DSLF 126] :
 
@@ -301,6 +421,24 @@ Entertain, Fetch, Guard, Magic et War figurent aux options des profils (DSLF 126
 ## Faucons de chasse et leurs dressages (Hawks)
 
 **Source :** DSLF 127 l.3-43
+
+### Règle
+
+#### Chiens et faucons › Dresser un faucon
+
+**Trois heures avec lui, puis Test de Dressage Difficile (−20).** Raté, il se repose un jour. Commence par *Dressé (Dompté)*. (DSLF 127 l.33)
+
+| Dressage | Sur ton ordre |
+|---|---|
+| Chasse au vol | Il poursuit, tue et rapporte, avec un Test de Corps à corps Intermédiaire (+0) |
+| Tournoyer | Il tourne au-dessus de la proie pour te la montrer |
+| Retour au poing | Test d'Emprise sur les animaux opposé à sa Force Mentale : il revient tout de suite |
+
+(DSLF 127 l.35-41)
+
+**Un seul de ces dressages** suffit pour qu'il t'aide à chasser. (DSLF 127 l.43)
+
+### Preuves
 
 La fauconnerie est un loisir de gens aisés plus qu'un moyen de se nourrir (DSLF 127 l.5) :
 
@@ -433,6 +571,23 @@ Le texte ne dit pas laquelle ni avec quels dressages.
 ## Braconnage : tolérance, gangs et peines
 
 **Source :** DSLF 132 l.61-77, DSLF 132 l.85-87, DSLF 122 l.9-11, DSLF 131 l.83-85
+
+### Règle
+
+#### Braconner › Ce que tu risques
+
+**Toute bête appartient au maître des terres.** Chasser sans son accord, c'est braconner. (DSLF 121 l.7-9)
+
+- **D'habitude** : un doigt coupé. (DSLF 132 l.87)
+- **Un seigneur clément** : servir un temps Taal ou Rhya. (DSLF 132 l.87)
+- **Un seigneur cruel** : il lâche ses chiens sur toi. (DSLF 132 l.87)
+- **Près du Reikwald** : on te lâche la nuit, sans arme. Reviens, et tu es libre. (DSLF 132 l.87)
+
+**Un lapin** passe souvent. **Un cerf** se paie cher. (DSLF 122 l.9-11)
+
+Les voisins t'aident souvent, et un patrouilleur peut fermer les yeux contre un faisan. (DSLF 132 l.77)
+
+### Preuves
 
 **Peine** (DSLF 132 l.87), seule règle de sanction du chapitre :
 

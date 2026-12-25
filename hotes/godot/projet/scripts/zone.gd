@@ -199,9 +199,10 @@ static func montrer_toutes(zones: Array[Zone], sources: Dictionary) -> void:
 
 
 ## Les éléments de la source de `zone` dans `sources` qui lui reviennent parmi `zones` : ceux de ses `ids`, ou, sans
-## `ids`, ceux qu'aucune zone de sa source ne nomme.
+## `ids`, ceux qu'aucune zone de sa source ne nomme. Une source qui est une entité (`page`) vaut ses éléments.
 static func elements_de(zones: Array[Zone], zone: Zone, sources: Dictionary) -> Array:
-	var elements: Array = sources.get(zone.source, [])
+	var lu: Variant = sources.get(zone.source, [])
+	var elements: Array = lu.elements if lu is Dictionary else lu
 	if not zone.ids.is_empty():
 		var retenus := elements.filter(func(e: Dictionary) -> bool: return Zone._nomme(zone.ids, e.id))
 		var bornes := MiseEnPage.bornes_du_rang(retenus.size(), zone.rang)

@@ -10,7 +10,6 @@ import { entree as sortSchema } from '../data/schemas/defs/spells';
 import { combatConditionCtx } from '../noyau/combat/flowEval';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { resoudreFlowTest } from './decisionDuTest';
-import { desDuTest } from './dice.testkit';
 import { evalCondition, type FlowTest } from './flowCore';
 import { slBonus } from './formule';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -25,7 +24,7 @@ const ALLOUES = [[0, 0], [1, 0], [2, 1], [4, 2], [5, 2]] as const;
 
 /** Le DR du Test (9) et celui d'Incantation (7) restent là : seule l'allocation compte. */
 const ctx = (drDOption: number | undefined, plus: Partial<OpsCtx> = {}): OpsCtx =>
-  ({ catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(9), drDIncantation: 7, ...(drDOption === undefined ? {} : { drDOption }), ...plus });
+  ({ catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(9), drDIncantation: 7, ...(drDOption === undefined ? {} : { drDOption }), ...plus });
 const porteur = (p: Partial<Combatant> = {}) => combattantDeTest({ id: 'c', label: 'C', kind: 'ennemi', pos: { x: 0, y: 0 }, ...p });
 const jouer = (op: GameOp, drDOption: number, p: Partial<Combatant> = {}, plus: Partial<OpsCtx> = {}): Combatant => {
   const c = porteur(p);
@@ -65,20 +64,20 @@ describe('Option du Sort — chaque canal lit les DR alloués', () => {
     expect(c.liveTraits?.find((t) => t.id === 'peur')?.value).toBe(1 + crans);
   });
 
-  it.each(ALLOUES)('metersFormula (poussée, téléportation) : %i DR, +%i × 3 m', (dr, crans) => {
+  it.each(ALLOUES)('formule (poussée, téléportation) : %i DR, +%i × 3 m', (dr, crans) => {
     const metres: number[] = [];
     const crochets = {
       onPoussee: (_o: unknown, m: number) => { metres.push(m); return { parcourus: 0, heurte: null, entrees: [] }; },
       onTeleportation: (_o: unknown, m: number) => { metres.push(m); return []; },
     } as unknown as Partial<OpsCtx>;
-    const perSL = { every: 2, metersFormula: 3, de: 'option' } as const;
+    const perSL = { every: 2, formule: 3, de: 'option' } as const;
     jouer({ op: 'push', meters: 4, perSL }, dr, {}, crochets);
     jouer({ op: 'teleport', meters: 4, perSL }, dr, {}, crochets);
     expect(metres).toEqual([4 + 3 * crans, 4 + 3 * crans]);
   });
 
-  it.each(ALLOUES)('radiusFormula (castWard) : %i DR, +%i × 4 m', (dr, crans) => {
-    const c = jouer({ op: 'castWard', radius: 4, mod: -20, perSL: { every: 2, radiusFormula: 4, de: 'option' } }, dr);
+  it.each(ALLOUES)('formule (castWard) : %i DR, +%i × 4 m', (dr, crans) => {
+    const c = jouer({ op: 'castWard', radius: 4, mod: -20, perSL: { every: 2, formule: 4, de: 'option' } }, dr);
     expect(c.activeEffects?.[0].castWard).toEqual({ radiusMeters: 4 + 4 * crans, mod: -20 });
   });
 
@@ -102,7 +101,7 @@ const echelle = (every: number, de?: 'option') => ({ op: 'heal', amount: 1, perS
 const palier = (value: number, op = '>=') => ({ kind: 'si', condition: { kind: 'slThreshold', op, value, de: 'option' }, alors: effet([{ op: 'heal', amount: 1 }]) });
 
 describe('cransDOption — les crans que la donnée porte', () => {
-  const sort = (effects: unknown): OvercastSpell => ({ family: 'arcane', effects });
+  const sort = (effects: object): OvercastSpell => ({ family: 'arcane', effects: effects as OvercastSpell['effects'] });
   it('les multiples de l’intervalle, ou les valeurs des paliers, dans le surplus', () => {
     expect(cransDOption(sort(effet([echelle(3, 'option')])), 7, cat)).toEqual([3, 6]);
     expect(cransDOption(sort({ kind: 'sequence', etapes: [palier(8), palier(4)] }), 9, cat)).toEqual([4, 8]);
@@ -112,7 +111,7 @@ describe('cransDOption — les crans que la donnée porte', () => {
 
   it('l’axe s’ouvre sur la donnée du Sort, celle de la table qu’il tire comprise', () => {
     const table = { id: 'table-a-option', type: 'tables', kind: 'tiree', label: 'T', die: { n: 1, sides: 10 }, source: { book: 'livre-de-base', page: 1 },
-      entries: [{ id: 'nord', min: 1, max: 10, label: 'N', ops: [{ op: 'push', meters: 2, direction: 'N', perSL: { every: 2, metersFormula: 2, de: 'option' } }] }] };
+      entries: [{ id: 'nord', min: 1, max: 10, label: 'N', ops: [{ op: 'push', meters: 2, direction: 'N', perSL: { every: 2, formule: 2, de: 'option' } }] }] };
     const avecTable = catalogueDeTest({ 'tables.json': [table] as never });
     const tire = sort(effet([{ op: 'rollTable', table: { id: table.id } }]));
     expect(overcastAxesFor(tire, false, avecTable)).toEqual(['option']);
@@ -135,7 +134,7 @@ describe('Une seule clause d’option par Sort (LDB 47 l.17)', () => {
   });
   it('compte la clause des tables que le Sort tire', () => {
     const table = (every: number) => ({ id: 'table-a-option', type: 'tables', kind: 'tiree', label: 'T', die: { n: 1, sides: 10 }, source,
-      entries: [{ id: 'nord', min: 1, max: 10, label: 'N', ops: [{ op: 'push', meters: 2, direction: 'N', perSL: { every, metersFormula: 2, de: 'option' } }] }] });
+      entries: [{ id: 'nord', min: 1, max: 10, label: 'N', ops: [{ op: 'push', meters: 2, direction: 'N', perSL: { every, formule: 2, de: 'option' } }] }] });
     const sous = (every: number) => catalogueDeTest({ ...livreDuJuge, 'tables.json': [table(every)] as never });
     const tireEtSoigne = effet([{ op: 'rollTable', table: { id: 'table-a-option' } }, echelle(2, 'option')]);
     expect(lire(tireEtSoigne, {}, sous(2))).toEqual([]);
@@ -144,7 +143,7 @@ describe('Une seule clause d’option par Sort (LDB 47 l.17)', () => {
   it('admet le palier du premier cran autour de son échelle, refuse tout autre à côté d’elle (VDM 04 l.316)', () => {
     const autour = (value: number, every: number) => ({ ...palier(value), alors: effet([echelle(every, 'option')]) });
     expect(lire(autour(1, 1))).toEqual([]);
-    expect(cransDOption({ effects: autour(2, 2) }, 5, cat)).toEqual([2, 4]);
+    expect(cransDOption({ effects: autour(2, 2) as unknown as OvercastSpell['effects'] }, 5, cat)).toEqual([2, 4]);
     for (const refuse of [autour(4, 2), { kind: 'sequence', etapes: [autour(2, 2), palier(2)] }, { kind: 'sequence', etapes: [autour(1, 1), effet([echelle(2, 'option')])] }])
       expect(lire(refuse)).toEqual([expect.stringContaining('une seule clause d’option')]);
   });

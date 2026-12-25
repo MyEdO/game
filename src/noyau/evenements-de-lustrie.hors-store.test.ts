@@ -296,7 +296,7 @@ describe('la ruine annoncée (Lustria 87 l.15)', () => {
 
 describe('le blocus (Lustria 87 l.75)', () => {
   const portDe = (banc: Banc) => servicesDuLieu(banc.getState()).find((svc) => svc.kind === sorte(PORT))!;
-  const ROUTE = { id: 'mer', a: { id: ICI }, b: { id: AILLEURS }, km: 10, modes: ['mer'], sea: true } as never;
+  const ROUTE = { id: 'mer', a: { id: ICI }, b: { id: AILLEURS }, km: 10, modes: ['mer'], voie: { id: 'maritime' } } as never;
 
   it('refuse l’appareillage et l’export depuis le lieu, jusqu’à l’interlude suivant qui le lève', () => {
     const banc = monter({ services: etablissements(PORT, 1) });
@@ -582,14 +582,7 @@ describe('les Faveurs situées et la dette rappelée (Lustria 87 l.31, l.83)', (
 
   describe('l’extorsion (Lustria 87 l.31)', () => {
     const due = (level: FavorLevel) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'faveurAcquise', level, sens: 'due' }] } });
-    const extorsion: Flow = {
-      kind: 'choix', invite: 'Payer ?', prix: { montant: { brass: 4800 }, payeur: 'groupe' }, oui: { kind: 'sequence', etapes: [] },
-      non: {
-        kind: 'choix', invite: 'Un notable ?',
-        oui: { kind: 'choix', invite: 'La moitié ?', prix: { montant: { brass: 2400 }, payeur: 'groupe' }, oui: due('majeure'), non: due('importante') },
-        non: auGroupe({ op: 'detruireDesStructures', n: 1, sortes: [sorte(FERME)] }),
-      },
-    } as Flow;
+    const extorsion: Flow = { kind: 'choix', invite: 'Payer ?', options: [{ id: 'oui', label: 'Oui', prix: { montant: { brass: 4800 }, payeur: 'groupe' } }, { id: 'non', label: 'Non', flow: { kind: 'choix', invite: 'Un notable ?', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'choix', invite: 'La moitié ?', options: [{ id: 'oui', label: 'Oui', prix: { montant: { brass: 2400 }, payeur: 'groupe' }, flow: due('majeure') }, { id: 'non', label: 'Non', flow: due('importante') }] } }, { id: 'non', label: 'Non', flow: auGroupe({ op: 'detruireDesStructures', n: 1, sortes: [sorte(FERME)] }) }] } }] } as Flow;
     /** L'extorsion jouée à la colonie d'une ferme, le colon riche de 20 couronnes d'or, ses réponses `reponses` dans
      *  l'ordre : ce qu'il a payé, les Faveurs qu'il doit et à qui, les structures restantes. */
     const extorquer = (...reponses: ('oui' | 'non')[]) => {

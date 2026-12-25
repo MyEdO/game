@@ -19,7 +19,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { fromBrass, toBrass } from '../engine/money';
 import { t } from '../i18n';
-import { draineCascade, poseSansEffet } from './cascade.testkit';
+import { draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
 import { etatInitialDuJeu, type EtatDeJeu } from './etat';
 import { interludeEnVue } from './interludeEnVue';
@@ -207,7 +207,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
     });
     scene.entities.push(...[PREMIER, SECOND].map((id, x) => ({
       id, kind: 'personnage' as const, creature: { id: 'humain' }, pos: { x, y: 0 },
-      merchant: { archetype: { id: 'armurier' }, settlement: 'village' as const, rayon: [ALIMENT, BOISSON, LIMITE, EXOTIQUE], buyMarkup: 1 },
+      merchant: { archetype: { id: 'armurier' }, settlement: mj ? 'ville' as const : 'village' as const, rayon: [ALIMENT, BOISSON, LIMITE, EXOTIQUE], buyMarkup: 1 },
     })));
     const copie = snapshotSave(partie.etat(), '2026-11-30T00:00:00Z');
     partie.fermer();
@@ -370,6 +370,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
       partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
       tirer(partie, 'local-crop-failure', 'region');
       partie.etat().quitterLaScene(ICI_INCONNU);
+      naitreDOffice(() => partie.etat());
       expect(partie.etat()).toMatchObject({ scene: { id: ICI_INCONNU }, lieuOuvert: false });
       expect(positionDuGroupe(partie.etat())).toEqual({ lieu: LIEU });
       partie.envoyer({ type: 'jouerAction', args: [commerceDe(ICI_INCONNU), 'commercer'] });
@@ -391,6 +392,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
       partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
       tirer(partie, 'local-crop-failure', 'region');
       partie.etat().quitterLaScene(ICI_INCONNU);
+      naitreDOffice(() => partie.etat());
       partie.envoyer({ type: 'jouerAction', args: [commerceDe(ICI_INCONNU), 'commercer'] });
       partie = reprendreAuLieu(partie, ICI_INCONNU, (etat) => ({ merchant: { ...etat.merchant!, cart: [{ id: ALIMENT, qty: 1 }] } }));
       const devisIndeterminable = { motif: 'prixDesAlimentsRegionInconnue' };
@@ -421,6 +423,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
       partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
       tirer(partie, 'local-crop-failure', 'region');
       partie.etat().quitterLaScene(lieu);
+      naitreDOffice(() => partie.etat());
       partie.envoyer({ type: 'jouerAction', args: [commerceDe(lieu), 'commercer'] });
       const objet = (id: string) => ({ ...itemFromTrappingById(id, idsDeTest)!, equipped: false });
       const nourriture = objet(ALIMENT);
@@ -543,8 +546,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
     try {
       tirerLeRabais(partie);
       ouvrirParLInterlude(partie, PREMIER);
-      expect(partie.etat().pendingCascade?.purpose).toBe('test');
-      expect(partie.etat().pendingCascade?.participants[0]?.kind).toBe('stockDuMarchand');
+      expect(partie.etat().pendingEtalLot?.lot.cible).toBe('reassort');
       partie.envoyer({ type: 'fenetreValider', args: ['interlude'] });
       expect(partie.etat().interlude?.phase).toBe('achats');
       expect(droit(partie)).toBeDefined();

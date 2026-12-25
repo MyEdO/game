@@ -11,11 +11,13 @@ const jauge = (id: string, plus: object = {}) => ({
 const cat = catalogueDeTest({
   'books.json': [{ id: source.book, type: 'books', label: 'Livre du Moral de test', abbr: 'LMT', language: null, folder: null }],
   'jauges.json': [jauge('moral-de-test', { cadence: { semaines: 1 } }), jauge('jauge-sans-cadence')] as unknown as LivreDeTest['jauges.json'],
+  'creatures.json': [{ id: 'officier-de-test', type: 'creatures', label: 'Officier de test' }] as unknown as LivreDeTest['creatures.json'],
 });
 const document = {
   id: 'moral-de-test', type: 'crew-morale', label: 'Moral de test', source, jauge: { id: 'moral-de-test' },
   paies: [{ facteur: { id: 'solde-de-test' }, mul: 1, recommandee: true }],
   circonstances: [{ fait: 'maladie', facteur: { id: 'solde-de-test' } }],
+  encadrement: { officier: { id: 'officier-de-test' }, paliers: [{ min: null, max: 10, facteur: { id: 'solde-de-test' } }, { min: 11, max: null }] },
 };
 const fautes = (plus: object) => (parserSousCatalogue(schema, { ...document, ...plus }, cat).error?.issues ?? []).map((i) => i.path.join('.'));
 
@@ -28,5 +30,13 @@ describe('crew-morale.json — le bord et la jauge du Moral', () => {
   it('refuse une paie ou un constat dont le facteur n’est pas de la jauge', () => {
     expect(fautes({ paies: [{ facteur: { id: 'inconnu' }, mul: 1 }] })).toEqual(['paies.0.facteur.id']);
     expect(fautes({ circonstances: [{ fait: 'maladie', facteur: { id: 'inconnu' } }] })).toEqual(['circonstances.0.facteur.id']);
+  });
+
+  it('refuse un palier d’officiers dont le facteur n’est pas de la jauge, et des paliers qui ne sont pas d’un seul tenant (MDG 14 l.169, l.179)', () => {
+    const paliers = (...p: object[]) => fautes({ encadrement: { officier: { id: 'officier-de-test' }, paliers: p } });
+    const facteur = { id: 'solde-de-test' };
+    expect(paliers({ min: null, max: 50 }, { min: 51, max: null, facteur })).toEqual([]);
+    expect(paliers({ min: null, max: 60 }, { min: 51, max: null, facteur })).toEqual(['encadrement.paliers']);
+    expect(paliers({ min: null, max: null, facteur: { id: 'inconnu' } })).toEqual(['encadrement.paliers.0.facteur.id']);
   });
 });

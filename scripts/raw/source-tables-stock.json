@@ -236,22 +236,6 @@
     },
     {
       "famille": "banniere-suspecte",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "obsessions#1 :: obsessions|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "banniere-suspecte",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "tete-bestiale#1 :: 1d100|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "banniere-suspecte",
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/16 - CHAPITRE 12 - LE CARNAVAL DU PANDEMONIUM.md",
       "ref": "johann-dam-de-nage-dassbut#1 :: compétences de base||",
       "occurrence": 1,
@@ -1449,14 +1433,6 @@
     },
     {
       "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/11 - Le culte de Stromfels.md",
-      "ref": "faire-fi-de-l-humeur-de-manann#2 :: résultat du d10|effet",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/12 - Navires et construction navale.md",
       "ref": "arme-d-equipe-indice#1 :: équipage présent|arme d'équipe 2|arme d'équipe 3|arme d'équipe 4",
       "occurrence": 1,
@@ -1634,22 +1610,6 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "orientation#1 :: dr|effets||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "orientation#1 :: résultat du d10|conséquence s||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
       "ref": "phares#1 :: |test de percep tion||",
       "occurrence": 1,
       "lot": "#1384 B1",
@@ -1778,39 +1738,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "longs-voyages-tres-rapides#1 :: d10|effet",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
       "ref": "longs-voyages-tres-rapides#1 :: distances en milles|erengrad|marienburg|salzenmund|l'anguille|kirkjugarður langskipa|skjold",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: 2d10|événement",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: d100|événement",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: d100|événement||",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -1859,14 +1787,6 @@
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/16 - Bestiaire.md",
       "ref": "kotfotr-nom-du-navire-equipage-voile-m-e-avirons-m-e-man-taille-e-b-contenance-traits-et-ameliorations-kotfotr-45-6-5-8-35-1-25-55-80-1-000-belier#1 :: m|cc ct f e i ag dex int fm soc b||||||||||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/16 - Bestiaire.md",
-      "ref": "le-quart-de-nuit-nom-du-navire-equipage-voile-m-e-avirons-m-e-man-taille-e-b-contenance-traits-et-ameliorations#1 :: m|cc ct f e i ag dex int fm soc b||||||||||",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -2253,78 +2173,6 @@
     },
     {
       "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "mutations-mentales#1 :: 1d100|khorne|nurgle|slaanesh|tzeentch||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "mutations-mentales#1 :: 1d100|||||||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "mutations-physiques#1 :: 1d100|khorne|nurgle|slaanesh|tzeentch||",
-      "occurrence": 1,
-      "lot": "#4397",
-      "date": "2026-11-25"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "mutations-physiques#1 :: 1d100|khorne|nurgle|slaanesh|tzeentch||",
-      "occurrence": 2,
-      "lot": "#4397",
-      "date": "2026-11-25"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "mutations-physiques#1 :: 1d100|khorne|nurgle|slaanesh|tzeentch|||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "obsessions#1 :: 2d10|obsessions objets inanimés||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "obsessions#1 :: obsessions|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "tete-bestiale#1 :: |khorne|nurgle|slaanesh|tzeentch||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/13 - CHAPITRE 9 - La Main pourpre - Guide du Meneur.md",
-      "ref": "lancer-des-sorts-avec-dhar#1 :: |tableau des effets de l'allure démoniaque nurgle|slaanesh|tzeentch|indivisible",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/16 - CHAPITRE 12 - LE CARNAVAL DU PANDEMONIUM.md",
       "ref": "armure#1 :: nom|localisation enc||pa|atouts / défauts|||||",
       "occurrence": 1,
@@ -2655,14 +2503,6 @@
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/13 - CHAPITRE 11 - Regles du commerce.md",
       "ref": "index-geographique-de-la-freistadt-d-auerswald-2512-ci#1 :: d100|emplacement|taille|dirigeant|pop|r|produits|garnison/ milice|commentaires",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/13 - CHAPITRE 11 - Regles du commerce.md",
-      "ref": "index-geographique-de-la-freistadt-d-auerswald-2512-ci#1 :: d100|rumeur|biens",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -3798,14 +3638,6 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Les Vents de Magie/08 - Ulgu - Domaine des Ombres.md",
-      "ref": "desorientation#1 :: lancer|effet||||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/08 - Ulgu - Domaine des Ombres.md",
       "ref": "le-vent-gris#1 :: 1d10|marque",
       "occurrence": 1,
       "lot": "#1384 B1",
@@ -4230,14 +4062,6 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Livre de base version corrigee/09 - Competences.md",
-      "ref": "conduite-d-attelage-ag-de-base#1 :: 1d10|résultat||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/09 - Competences.md",
       "ref": "j-ai-vu-le-signe#1 :: signes secrets|utilisés par…",
       "occurrence": 1,
       "lot": "#1384 B1",
@@ -4247,14 +4071,6 @@
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Livre de base version corrigee/09 - Competences.md",
       "ref": "langues-du-vieux-monde#1 :: langue|parlée par…||||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/09 - Competences.md",
-      "ref": "resistance-a-l-alcool-e-de-base#1 :: 1d10|ivre",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -4327,46 +4143,6 @@
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Livre de base version corrigee/19 - Corruption.md",
       "ref": "tableau-de-corruption-physique#1 :: d100|description|effet||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/24 - Les dieux.md",
-      "ref": "les-dieux-du-reikland#1 :: dieu|sphère|adorateurs|offrandes|remarques",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/25 - Les cultes.md",
-      "ref": "principaux-dieux-de-l-empire#1 :: dieu|sphère|adorateurs|offrandes",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/38 - Les dieux halflings.md",
-      "ref": "principaux-dieux-elfes#1 :: dieu|sphère adorateurs||offrandes|remarques|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/38 - Les dieux halflings.md",
-      "ref": "principaux-dieux-halflings#1 :: dieu|sphère|adorateurs|offrandes|remarques|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/38 - Les dieux halflings.md",
-      "ref": "principaux-dieux-nains#1 :: dieu|sphère|adorateurs|offrandes|remarques|",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -4572,14 +4348,6 @@
       "date": "2026-09-14"
     },
     {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/15 - Le Peuple des Landes.md",
-      "ref": "dieux-des-gnomes#1 :: dieu|sphères|adorateurs|offrandes|bénédictions|miracles",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
       "famille": "cle-de-ligne-ambigue",
       "fichier": "Source/Archives of the Empire - Volume III/24 - Repairing Armour.md",
       "ref": "repairing-armour-with-the-trade-skill#1 :: plate",
@@ -4714,14 +4482,6 @@
     },
     {
       "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/WH - V4 - Le zoo imperial/05 - Amibe.md",
-      "ref": "preyton#2 :: 2",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
       "fichier": "Source/WH - V4 - Le zoo imperial/14 - Expeditions prevues.md",
       "ref": "kistiane-brockdorf#1 :: art",
       "occurrence": 1,
@@ -4809,22 +4569,6 @@
       "ref": "cout-de-l-animal-et-disponibilite#1 :: chien",
       "occurrence": 1,
       "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "mutations-mentales#1 :: toute puissance",
-      "occurrence": 1,
-      "lot": "#1384 B2",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "mutations-physiques#1 :: toute puissance",
-      "occurrence": 1,
-      "lot": "#1384 B2",
       "date": "2026-09-14"
     },
     {
@@ -6384,22 +6128,6 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "orientation#1 :: résultat du d10|conséquence s||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "orientation#1 :: résultat du d10|conséquence s||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
       "ref": "phares#1 :: |test de percep tion||",
       "occurrence": 1,
       "lot": "#1820 T1",
@@ -6618,22 +6346,6 @@
       "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
       "ref": "generer-les-cargaisons-disponibles#1 :: lieu|taill e|dirigeant|r|production|surpl us|demande|notes|||",
       "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: d100|événement||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: d100|événement||",
-      "occurrence": 2,
       "lot": "#1820 T1",
       "date": "2026-11-30"
     },
@@ -7153,30 +6865,6 @@
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/16 - Bestiaire.md",
       "ref": "wyrm-des-mers#1 :: m cc ct f e i ag dex int fm soc b||||||||||||||",
-      "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - Le zoo imperial/02 - Griffon.md",
-      "ref": "squig-et-gobelin-de-la-nuit#1 :: m|cc ct||f|e|i|ag|dex|int|fm soc||b|||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - Le zoo imperial/02 - Griffon.md",
-      "ref": "squig-et-gobelin-de-la-nuit#1 :: m|cc ct||f|e|i|ag|dex|int|fm soc||b|||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - Le zoo imperial/02 - Griffon.md",
-      "ref": "squig-et-gobelin-de-la-nuit#1 :: m|cc ct||f|e|i|ag|dex|int|fm soc||b|||",
       "occurrence": 3,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -8219,46 +7907,6 @@
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/11 - CHAPITRE 7 - Toutes les routes menent a Bogenhafen.md",
       "ref": "reynald-verstand#1 :: |reynald verstand - valet humain (argent 5)||||",
       "occurrence": 5,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "mutations-mentales#1 :: 1d100|||||||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "mutations-physiques#1 :: 1d100|khorne|nurgle|slaanesh|tzeentch|||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "obsessions#1 :: 2d10|obsessions objets inanimés||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "obsessions#1 :: 2d10|obsessions objets inanimés||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "tete-bestiale#1 :: 1d100|",
-      "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
     },
@@ -12328,38 +11976,6 @@
     },
     {
       "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/08 - Ulgu - Domaine des Ombres.md",
-      "ref": "desorientation#1 :: lancer|effet||||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/08 - Ulgu - Domaine des Ombres.md",
-      "ref": "desorientation#1 :: lancer|effet||||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/08 - Ulgu - Domaine des Ombres.md",
-      "ref": "desorientation#1 :: lancer|effet||||",
-      "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/08 - Ulgu - Domaine des Ombres.md",
-      "ref": "desorientation#1 :: lancer|effet||||",
-      "occurrence": 4,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
       "fichier": "Source/Warhammer v4 - Les Vents de Magie/09 - Shyish - Domaine de la Mort.md",
       "ref": "marques-arcaniques-de-shyish#1 :: 1d10|marque|||||||||",
       "occurrence": 1,
@@ -13235,30 +12851,6 @@
       "fichier": "Source/Warhammer v4 - Livre de base version corrigee/19 - Corruption.md",
       "ref": "tableau-de-corruption-physique#1 :: d100|description|effet||",
       "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/38 - Les dieux halflings.md",
-      "ref": "principaux-dieux-elfes#1 :: dieu|sphère adorateurs||offrandes|remarques|",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/38 - Les dieux halflings.md",
-      "ref": "principaux-dieux-halflings#1 :: dieu|sphère|adorateurs|offrandes|remarques|",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/38 - Les dieux halflings.md",
-      "ref": "principaux-dieux-nains#1 :: dieu|sphère|adorateurs|offrandes|remarques|",
-      "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
     },
@@ -14984,38 +14576,6 @@
     },
     {
       "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: d100|événement",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: d100|événement",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: d100|événement",
-      "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: d100|événement||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/16 - Bestiaire.md",
       "ref": "archiseigneur-des-mers-vrisk-gratte-le-fer#1 :: ||les crocs de port de l'échine",
       "occurrence": 1,
@@ -15951,46 +15511,6 @@
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/11 - CHAPITRE 7 - Toutes les routes menent a Bogenhafen.md",
       "ref": "reynald-verstand#1 :: |reynald verstand - valet humain (argent 5)||||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "obsessions#1 :: 2d10|obsessions objets inanimés||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "obsessions#1 :: obsessions|",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "obsessions#1 :: obsessions|",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "obsessions#1 :: obsessions|",
-      "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "tete-bestiale#1 :: 1d100|",
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -18455,22 +17975,6 @@
       "famille": "table-avalee-par-titre",
       "fichier": "Source/WH - V4 - La Mer de Griffe/16 - Bestiaire.md",
       "ref": "long drong silver capitaine des pirates tueurs m cc ct f e i ag dex int fm soc b 3 72 62 56 69 40 29 32 40 71 52 30",
-      "occurrence": 1,
-      "lot": "#1384 B2",
-      "date": "2026-09-20"
-    },
-    {
-      "famille": "table-avalee-par-titre",
-      "fichier": "Source/WH - V4 - Le zoo imperial/01 - TROIS EXPEDITIONS.md",
-      "ref": "grand cerf",
-      "occurrence": 1,
-      "lot": "#1384 B2",
-      "date": "2026-09-20"
-    },
-    {
-      "famille": "table-avalee-par-titre",
-      "fichier": "Source/WH - V4 - Le zoo imperial/09 - Tregara.md",
-      "ref": "trégara",
       "occurrence": 1,
       "lot": "#1384 B2",
       "date": "2026-09-20"

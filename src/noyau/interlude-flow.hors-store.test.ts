@@ -7,6 +7,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
+import { ouvrageDObjet } from './interlude.testkit';
 import { applyEffects } from './combatEffects';
 import { devisDeCloture, evenementDuJet } from './verdictsDInterlude';
 import { placeDuHeros, reserveDuGroupe } from './compagnies';
@@ -96,23 +97,21 @@ describe('Interlude — flux start/end', () => {
   });
 
   // #897 : `ouvrirLInterlude` reconstruit `perHero` À NEUF (`InterludeState.perHero`, doc ci-dessus) —
-  // un Artisanat/Rituel en cours doit donc vivre AILLEURS pour survivre à la clôture. Sonde chiffrée :
-  // entamer (mutation directe, comme `craftStart`/`openRitualFocus`), clôturer, rouvrir, constater la
-  // reprise au MÊME point (`Combatant.craft`/`Combatant.ritual`, `engine/types.ts`).
-  it('#897 : un Artisanat/Rituel en cours SURVIT à la clôture ET à la réouverture d’un interlude', () => {
+  // un Artisanat en cours doit donc vivre AILLEURS pour survivre à la clôture. Sonde chiffrée :
+  // entamer (mutation directe, comme `engagerLOuvrage`), clôturer, rouvrir, constater la
+  // reprise au MÊME point (`Combatant.ouvrages`, `engine/types.ts`).
+  it('#897 : un Artisanat en cours SURVIT à la clôture ET à la réouverture d’un interlude', () => {
     banc.getState().ouvrirLInterlude(1);
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
     const h = banc.getState().party[0];
-    h.craft = { trappingId: 'dague', tier: 'bronze', avail: 'commune', atouts: [], defauts: [], drDone: 3, drTarget: 5, difficulty: 'accessible' };
-    h.ritual = { spellId: 'graver-une-pierre-d-ogham', drDone: 7, drTarget: 25 };
+    const entame = ouvrageDObjet('dague', {}, { fait: 3 });
+    h.ouvrages = [entame];
     banc.getState().fenetreValider('interlude');
     expect(banc.getState().interlude).toBeNull(); // clôture EFFECTIVE (`interlude` reconstruit à neuf au prochain `ouvrirLInterlude`)
-    expect(banc.getState().party[0].craft).toEqual({ trappingId: 'dague', tier: 'bronze', avail: 'commune', atouts: [], defauts: [], drDone: 3, drTarget: 5, difficulty: 'accessible' });
-    expect(banc.getState().party[0].ritual).toEqual({ spellId: 'graver-une-pierre-d-ogham', drDone: 7, drTarget: 25 });
-    banc.getState().ouvrirLInterlude(1); // réouverture : `perHero` neuf, `craft`/`ritual` restent au héros
+    expect(banc.getState().party[0].ouvrages).toEqual([entame]);
+    banc.getState().ouvrirLInterlude(1); // réouverture : `perHero` neuf, `ouvrages` reste au héros
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
-    expect(banc.getState().party[0].craft?.drDone).toBe(3);
-    expect(banc.getState().party[0].ritual?.drDone).toBe(7);
+    expect(banc.getState().party[0].ouvrages).toEqual([entame]);
   });
 
   it('sous la règle `argent-a-gaspiller`, la clôture NOURRIT le groupe (LDB 23 l.17) — pas de famine sur 3 semaines', () => {
@@ -258,6 +257,8 @@ describe('Intermède — toutes les Blessures rendues à l’ouverture en 5e (CR
 });
 
 describe('Intermède — les gages des semaines de l’interlude réglés à son ouverture, avant le gaspillage (CRB 044 l.25 ; CRB 101 l.13)', () => {
+  beforeEach(() => reglerLaPartie('conscience-professionnelle', false));
+
   /** Le chef et son homme de main à gages `m`, embauché au geste du noyau, le chef gardant `reste` après l'embauche ;
    *  l'interlude d'une semaine ouvert. Rend la semaine de l'embauche et les faits de gages depuis l'ouverture. */
   function interludeAvecUnHommeDeMain(reste: number) {
@@ -296,7 +297,7 @@ describe('Intermède — les gages des semaines de l’interlude réglés à son
   it('le chef n’a plus rien après l’embauche : l’homme de main part impayé dès l’ouverture', () => {
     const { gages } = interludeAvecUnHommeDeMain(0);
     expect(placeDuHeros(banc.getState(), 'm')).toBeUndefined();
-    expect(gages()).toEqual([expect.objectContaining({ cible: 'm', valeur: 0, depart: true })]);
+    expect(gages()).toEqual([expect.objectContaining({ cible: 'm', valeur: 0, depart: 'impaye' })]);
     expect(banc.getState().interlude?.perHero.m, 'l’homme de main parti ne participe pas').toBeUndefined();
   });
 });

@@ -9,8 +9,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, type PartieAuGroupe } from '../hote/partie';
 import { auSiege } from '../hote/geste.testkit';
 import { rouverteChangee } from '../hote/sauvegardes.testkit';
-import { choisirSansJoueur } from '../hote/rencontre';
-import { affaireEnAttente, jouerLaRencontreDuMonde } from '../hote/tour';
+import { choisirSansJoueur, rencontreParReprise } from '../hote/rencontre';
+import { rencontreDuMonde } from '../hote/tour';
+import { jusquAuBout } from '../lib/jusquAuBout';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { redigerLEntree } from '../hote/journal';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -171,6 +172,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       jeuBranche()!.set((s) => ({ compagnies: s.compagnies.map((c) => (c.id === groupe ? { ...c, reserve: [...c.reserve, { heros: heros('renfort', 40, []), lieu: null }] } : c)) }));
       changer('meneur', (h) => ({ ...h, corruption: 2 }));
       clore(o, groupe);
+      draineCascade(o.partie.etat); // LDB 09 l.554 : le camp du renfort
       const etat = () => o.partie.etat();
       expect(etat().pendingCorruption).toMatchObject({ heroId: 'renfort', level: 'majeure' });
       expect(fenetreDeCorruption(etat())?.nature?.options.map((x) => x.cible), 'la nature se choisit, chacune à sa cible').toEqual([expect.any(Number), expect.any(Number)]);
@@ -200,7 +202,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
   });
 
   it.each([
-    ['un choix', { kind: 'choix', invite: 'Vendre ?', oui: PAIE, non: PAIE }],
+    ['un choix', { kind: 'choix', invite: 'Vendre ?', options: [{ id: 'oui', label: 'Oui', flow: PAIE }, { id: 'non', label: 'Non', flow: PAIE }] }],
     ['des volontaires', { kind: 'effet', effet: { ...or, on: { volontaires: 'Qui garde la caisse ?' } } }],
   ] as [string, FlowDeScene][])('deux lieux à même question, %s : chacune se pose et se paie', (_nom, rapporte) => {
     const o = lancer({ [A]: { faction: GUILDE, rapporte }, [B]: { faction: GUILDE, rapporte } }, [heros('meneur', 40, [])]);
@@ -249,13 +251,12 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       const ligue = poserSous(o, 'Ligue', ['l1'], D, LIGUE, undefined);
       const avant = [fortune(o, guilde), fortune(o, ligue)];
       clore(o, guilde, ligue);
-      const affaire = affaireEnAttente(o.partie.etat())!;
       expect(rapports(o), 'rien avant l’issue').toEqual([]);
-      jouerLaRencontreDuMonde(o, JEU, (affaire as Extract<typeof affaire, { camps: unknown }>).camps, { choisir: choisirSansJoueur });
+      jusquAuBout(rencontreDuMonde(o, JEU, (derivee, recus) => rencontreParReprise(derivee, recus, { choisir: choisirSansJoueur })));
       expect(tenantDe(o.partie.etat(), { lieu: D })).toEqual({ faction: { id: GUILDE } });
-      expect(faitsDuTour(o).map((f) => f.genre).slice(-4)).toEqual(['issue', 'prise', 'rapport', 'cloture']);
+      expect(faitsDuTour(o).map((f) => f.genre).slice(-5)).toEqual(['issue', 'prisonniers', 'prise', 'rapport', 'cloture']);
       expect([tour(o), rapports(o)]).toEqual([2, [[1, D, guilde]]]);
-      expect([gains(o, guilde, avant[0]).reduce((n, g) => n + g), gains(o, ligue, avant[1])]).toEqual([SOUS, [0]]);
+      expect([gains(o, guilde, avant[0]).reduce((n, g) => n + g), gains(o, ligue, avant[1])], 'la ligue, prise, ne gagne rien').toEqual([SOUS, []]);
     } finally {
       o.partie.fermer();
     }

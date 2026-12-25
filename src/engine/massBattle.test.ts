@@ -16,6 +16,7 @@ import { buildActorView } from './actorView';
 import { schema as schemaDeBataille } from '../data/schemas/defs/mass-battle';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import type { ItemInstance } from './types';
+import { BLESSURES_DU_BANC } from './tailles.testkit';
 
 const source = { book: 'archives-de-l-empire-2', page: 82 };
 type Aspect = NonNullable<LivreDeTest['mass-battle.json']>['mightModifiers'][number];
@@ -48,6 +49,7 @@ const cat = catalogueDeTest({
     ],
     warMachines: [],
     structures: [{ id: 'mur-en-pierre', label: 'Mur en pierre', be: 12, wounds: 40, traits: '', source }],
+    travaux: [],
     hazards: {
       die: { n: 1, sides: 10 },
       entries: Array.from({ length: 10 }, (_, i) => ({
@@ -113,6 +115,13 @@ describe('Puissance de départ de deux camps (ADE II 08 l.24-48)', () => {
     expect(puissancesDeDepart(membres(3, cc(50)), [membre(cc(50)), ...membres(2)], cat)).toEqual({ allie: 40, ennemi: 40, decided: false });
   });
 
+  it('sous une part, un aspect attend assez de membres pour faire une unité', () => {
+    const livre = livreDe(cat);
+    const sousPart = catalogueDeTest({ ...livre, 'mass-battle.json': { ...livre['mass-battle.json']!, mightModifiers: livre['mass-battle.json']!.mightModifiers.map((m) => (m.id === 'elites' ? { ...m, part: 10 } : m)) } } as LivreDeTest);
+    const allie = (hommes: number) => puissancesDeDepart([membre(cc(65)), ...membres(hommes)], membres(hommes + 1), sousPart).allie;
+    expect([allie(9), allie(10)]).toEqual([50, 30]);
+  });
+
   it('Mal équipée (`all`) tombe dès qu’un membre ne la remplit pas', () => {
     const sansArmure = { items: [armure(0)] };
     expect(puissancesDeDepart(membres(2, sansArmure), [membre(sansArmure), membre()], cat)).toEqual({ allie: 20, ennemi: 30, decided: false });
@@ -129,7 +138,7 @@ describe('Puissance de départ de deux camps (ADE II 08 l.24-48)', () => {
     const parTaille = { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
     const cinquieme = catalogueDeTest({ ...livreDe(cat), coeur: '5e', 'sizes.json': {
       id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du 5e',
-      cranCRB: parTaille, compteAuSurnombre: parTaille, shipboardEnc: parTaille, footprintSide: parTaille,
+      blessures: BLESSURES_DU_BANC, cranCRB: parTaille, compteAuSurnombre: parTaille, shipboardEnc: parTaille, footprintSide: parTaille,
     } } as LivreDeTest);
     expect(puissancesDeDepart([membre({ size: 'moyenne' }, cinquieme)], [membre({ size: 'petite' }, cinquieme)], cinquieme))
       .toEqual({ allie: 30, ennemi: 20, decided: false });

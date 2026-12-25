@@ -154,8 +154,7 @@ describe('tirer au hasard', () => {
     const d = p.page.dialogue()!;
     expect(d).toMatchObject({ sorte: 'tirage', lieu: 'foret', danger: 'mortelle', allies: p.camp('allie').valeur });
     p.jouer('tirerLaBande');
-    expect(p.ouverte().tirage).toMatch(/^Tirés : .+, valeur .+ visés$/);
-    expect(p.ouverte().tirage).toContain(`pour ${'vise' in d ? d.vise : ''} visés`);
+    expect(p.ouverte().tirage).toMatch(/^Tirés : .+, valeur .+\. Danger demandé : mortelle\.$/);
     expect(p.lignes('ennemi')[0]).toEqual(['Loup', 1]);
     expect(p.lignes('ennemi').length).toBeGreaterThan(1);
     p.jouer('tirerUneBande');
@@ -170,17 +169,30 @@ describe('tirer au hasard', () => {
     expect('allies' in d && d.allies).toBeUndefined();
     p.jouer('tirerLaBande');
     expect(p.ouverte().tirage).toContain(`pour ${'vise' in d ? d.vise : '?'} visés`);
+    expect([p.ouverte().mesure, p.page.avancerLaMesure()]).toEqual([undefined, false]);
+  });
+
+  it('face à des alliés, les combats corrigent la bande posée ; un pion touché arrête tout', () => {
+    const p = peuplee();
+    p.jouer('dangerDuTirage', { k: 'facile' });
+    p.jouer('tirerUneBande');
+    p.jouer('tirerLaBande');
+    expect(p.ouverte().mesure).toMatchObject({ enCours: true, joues: 0, bande: 1 });
+    p.page.avancerLaMesure();
+    expect(p.ouverte().mesure).toMatchObject({ enCours: true, joues: 1, bande: 1, lecture: { phrase: expect.stringMatching(/^Sur 1 combat/) } });
+    p.jouer('plusDUn', { id: p.camp('ennemi').lignes[0].id });
+    expect([p.ouverte().mesure, p.page.avancerLaMesure()]).toEqual([undefined, false]);
   });
 
   it('à nouveau remplace la bande et laisse les pions du MJ ; sans pion intact, il ne se propose plus', () => {
     const p = peuplee();
     const chiffre = (t: string) => Number(t.replace(/\s/g, ''));
     const duMj = chiffre(p.camp('ennemi').valeur);
-    const tiree = () => chiffre(/, valeur (.+) pour/.exec(p.ouverte().tirage!)![1]);
+    const tiree = () => chiffre(/, valeur (.+?)\./.exec(p.ouverte().tirage!)![1]);
     // Chaque valeur s'affiche arrondie : leur somme s'écarte d'une unité au plus de celle du camp.
     const ecart = () => Math.abs(chiffre(p.camp('ennemi').valeur) - duMj - tiree());
     p.jouer('tirerUneBande');
-    p.jouer('lieuDuTirage', { valeur: 'foret' });
+    p.jouer('lieuDuTirage', { valeur: 'souterrain' });
     p.jouer('tirerLaBande');
     const [mien] = p.camp('ennemi').lignes.map((l) => l.id);
     expect(ecart()).toBeLessThanOrEqual(1);

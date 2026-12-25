@@ -33,7 +33,7 @@ import { lireSave, snapshotSave } from './persistance/save';
 import { beteDeTest } from './monde/beteDeTest.testkit';
 import type { GameOp } from '../engine/ops';
 import { FOUILLES, OBJETS, RANGEES, poserLaTableDesSites, rangeesDeFixture } from './sites.testkit';
-import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, jeu, jouerLesOps, poserSous, sceneDu } from './tourDeCampagne.testkit';
+import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, jeu, jouerLesOps, poserSous, REGLES, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import { ordreDeLIA, type ReglageDuTour } from './tourDeCampagne';
 import type { WorldMap } from './worldMap';
@@ -55,7 +55,7 @@ const BATAILLE = {
     { id: 'egale', label: 'Égale', allie: 50, ennemi: 50, seuil: 100, example: '', source },
     { id: 'superieure', label: 'Supérieure', allie: 50, ennemi: 10, seuil: 200, example: '', source },
   ],
-  mightModifiers: [], warMachines: [], structures: [],
+  mightModifiers: [], warMachines: [], structures: [], travaux: [],
   hazards: { die: { n: 1, sides: 10 }, entries: Array.from({ length: 10 }, (_, i) => ({ id: `alea-${i + 1}`, min: i + 1, max: i + 1, label: `Aléa ${i + 1}`, desc: '', source })) },
 };
 const FACTIONS = [...LIVRE_DES_FACTIONS['factions.json'], { type: 'factions', id: CONFRERIE, label: 'La confrérie', source: { book: 'livre-de-base', page: 1 } }];
@@ -139,7 +139,7 @@ const CARTE_AU_CAMP: WorldMap = {
  *  le groupe vide. */
 function lancer(regles: Record<string, unknown> = {}, carte: WorldMap = CARTE, jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
   const scenes = [...carte.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
-  return ouvrirLeLancement({ ...ENTREES, regles: { 'reponse-au-pillage-delai': 1, ...regles } } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+  return ouvrirLeLancement({ ...ENTREES, regles: { ...REGLES, 'reponse-au-pillage-delai': 1, ...regles } } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
 }
 
 /** Les faits du tour archivés du genre `genre`. */
@@ -422,6 +422,27 @@ describe('les griefs (MyEdO/game#6501)', () => {
       expect(new Set(leves.map(([genre]) => genre)), 'prémisse : une levée et une réponse').toEqual(new Set(['levee', 'reponse']));
       const riche = (id: string) => toBrass(bourseDeLaCompagnie(s, id)) >= toBrass(RICHESSE);
       expect(leves.map(([genre, id]) => [genre, riche(id), compagnieParId(s, id)?.richesseVersee])).toEqual(leves.map(([genre]) => [genre, genre === 'levee', true]));
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
+  it('le tour où un grief mûr doit sa réponse, la levée ordinaire de la faction lésée n’a pas lieu ; elle reprend, la réponse en route (MyEdO/game#7770)', () => {
+    const gardes: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { defendre: 1 }, portee: 10 } };
+    const jeuDeLaLigue = {
+      ...JEU, profilsDeCompagnie: { ...JEU.profilsDeCompagnie, gardes },
+      reglageDuTour: { ...REGLAGE, levees: { [LIGUE]: { profil: 'gardes', label: 'Gardes', rythme: 1, plafond: 10 } } },
+    } as JeuOuvert;
+    const carte: WorldMap = { ...CARTE_AU_CAMP, places: CARTE_AU_CAMP.places.map((p) => (p.id === CAMP ? { ...p, tenant: { faction: { id: LIGUE } } } : p)) };
+    const o = lancer({}, carte, jeuDeLaLigue);
+    try {
+      poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, CONFRERIE, 'explorateurs');
+      const parTour = [1, 2, 3].map(() => {
+        const deja = levees(o).length;
+        resoudreLeTour(o);
+        return levees(o).slice(deja).map((l) => l && l[0]);
+      });
+      expect(parTour, 'chaque tour, l’objet du grief de ses levées, sans objet pour l’ordinaire').toEqual([[undefined], [OBJETS.stele, OBJETS.plaque], [undefined]]);
     } finally {
       o.partie.fermer();
     }

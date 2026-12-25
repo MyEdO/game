@@ -12,7 +12,7 @@ import { collecteSpecs, duCorpus, ecartIntegrite, partiellesDeCreatures, siteInt
 import { COMPETENCES_NUES, TALENTS_TEXTES, TALENTS_SENTINELLES, DOTATIONS_TEXTES } from '../../scripts/guards/lib/integriteStock.mjs';
 import {
   creatures, careerLevels, species, gods, etats, maladies, weaponGroups,
-  talents, skills, domains,
+  talents, skills, domains, terrainsDElection,
   byId, findTalentById, findSeaShantyById,
   findWeaponGroupById, findGroupById,
   specLabel, refLabel, specEntryId, specEntryLabel, SPEC_SOURCES, type SpecsSource, type SpecEntry, books,
@@ -95,7 +95,8 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
    * COMMITTÉE — sans jamais rouvrir l'ancien fichier :
    *  1. L'ENVELOPPE est en bijection avec la graphie d'origine : `{ref}`/`{wildcard}`/
    *     `{wildcard,specOptions}`/`{choice}` ⇄ `{id}`/`{id,choix:true}`/`{id,choix:[ids]}`/
-   *     `{pick:1,of}`. Les tirages `{pick, table}` (#3916) traversent ce témoin sans recodage.
+   *     `{pick:1,of}`. Les tirages `{pick, table}` (#3916) et les emplacements
+   *     `connueDuMaitre` (#7465) traversent ce témoin sans recodage.
    *     Aller-retour = identité sur chaque nœud réel.
    *  2. Les seules VALEURS qui changent sont les 14 paires NOMMÉES ci-dessous (spéc imprimée au
    *     livre → id de catalogue) : chacune résout dans le catalogue de sa def, chacune est VIVANTE
@@ -104,7 +105,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
   type Graphie = Record<string, unknown>;
   /** Graphie CIBLE → graphie d'ORIGINE. */
   const versOrigine = (n: Graphie): Graphie => {
-    if ('table' in n) return n;
+    if ('table' in n || 'connueDuMaitre' in n) return n;
     if ('of' in n) return { choice: (n.of as Graphie[]).map(versOrigine) };
     if ('id' in n) {
       if (n.choix === undefined) return n.spec === undefined ? { ref: { id: n.id } } : { ref: { id: n.id, spec: n.spec } };
@@ -114,7 +115,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
   };
   /** Graphie d'ORIGINE → graphie CIBLE, ENVELOPPE SEULE (la valeur de spéc n'est pas touchée). */
   const versCible = (n: Graphie): Graphie => {
-    if ('table' in n) return n;
+    if ('table' in n || 'connueDuMaitre' in n) return n;
     if ('choice' in n) return { pick: 1, of: (n.choice as Graphie[]).map(versCible) };
     if ('ref' in n) {
       const r = n.ref as Graphie;
@@ -215,6 +216,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
       const WEAPON_GROUP_IDS = new Set<string>(weaponGroups.map((g) => g.id));
       const DOMAIN_IDS = new Set<string>(domains.map((d) => d.id));
       const GOD_IDS = new Set<string>(gods.map((g) => g.id));
+      const TERRAIN_IDS = new Set<string>(terrainsDElection.map((t) => t.id));
       const cases: [ 'skills' | 'talents', string, SpecsSource, (id: string) => boolean ][] = [
         ['skills', 'corps-a-corps', 'weaponGroupsMelee', (id) => WEAPON_GROUP_IDS.has(id)],
         ['skills', 'projectiles', 'weaponGroupsRanged', (id) => WEAPON_GROUP_IDS.has(id)],
@@ -226,6 +228,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
         ['talents', 'chanson-de-marin', 'seaShanties', (id) => !!findSeaShantyById(id)],
         ['talents', 'sans-peur', 'groupesDAppartenance', (id) => !!findGroupById(id) && !findGroupById(id)!.relatif],
         ['talents', 'haine', 'ciblesPsy', (id) => !!findGroupById(id)],
+        ['talents', 'bon-marcheur', 'terrainsDElection', (id) => TERRAIN_IDS.has(id)],
       ];
       for (const [cat, id, source, ok] of cases) {
         const def = cat === 'skills' ? byId('skill', id) : findTalentById(id);
@@ -260,7 +263,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
         expect((s.specs?.length ?? 0) > 0, id).toBe(true);
         for (const entry of s.specs ?? []) expect(isObj(entry) && typeof entry.id === 'string' && typeof entry.label === 'string', `${id} → ${JSON.stringify(entry)}`).toBe(true);
       }
-      for (const id of ['bon-marcheur', 'maitre-artisan', 'savant', 'savoir-vivre', 'travailleur-qualifie', 'vice']) {
+      for (const id of ['maitre-artisan', 'savant', 'savoir-vivre', 'travailleur-qualifie', 'vice']) {
         const t = findTalentById(id)!;
         expect(t.specsOpen, id).toBe(true);
         for (const entry of t.specs ?? []) expect(isObj(entry) && typeof (entry as { id: unknown }).id === 'string', `${id} → ${JSON.stringify(entry)}`).toBe(true);

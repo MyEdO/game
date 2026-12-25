@@ -4,11 +4,13 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { HEROS, idDe, scenario } from './test-scenarios/pretre-et-commandements';
 import { lancementDuScenario } from './test-scenarios/_shared';
 import type { Banc } from '../noyau/banc.testkit';
+import { jouerLInitiative } from '../noyau/cascade.testkit';
 import { lancerLeScenario } from '../noyau/lancementDeScenario';
 
 export function ouvrirUneInfraction(banc: Banc): void {
   const jeu = banc.getState;
   lancerLeScenario(jeu, banc.setState, lancementDuScenario(scenario, idsDeTest, jeu().catalogue));
+  jouerLInitiative(jeu);
   jeu().fenetreValider('debutDuRound');
   banc.abandonner();
   const battle = jeu().battle!;

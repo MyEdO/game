@@ -9,14 +9,13 @@ import { draineEtapes } from './cascade.testkit';
 import { runFlow, jouerFlowEntier } from './combatEffects';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { resolveFormula } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 
 const garanti = (casterId: string, spellId: string, targetId: string) =>
   ({ kind: 'effet', effet: { type: 'castSpell', casterId, sort: { id: spellId }, targetId, mode: 'forcerLaReussite' } }) as unknown as Flow;
-const bfm = (lanceur: Combatant) => resolveFormula({ bonusOf: 'force-mentale' }, lanceur, desDuTest);
+const bfm = (lanceur: Combatant) => resolveFormula({ bonusOf: 'force-mentale' }, lanceur);
 
 describe('castSpell forcerLaReussite : le Flow du Sort, à DR = NI', () => {
   it('Colérique (VDM 10 l.324-332) : un seul palier, envers la personne désignée, avec sa durée', () => {
@@ -29,7 +28,7 @@ describe('castSpell forcerLaReussite : le Flow du Sort, à DR = NI', () => {
     expect(vues.map((v) => v.kind), 'NI 2 : aucun palier à trancher').toEqual(['personneChoisie', 'testDeclenche']);
     const cible = banc.getState().party.find((c) => c.id === s.id)!;
     expect((cible.psychTraits ?? []).filter((t) => t.src?.id === 'colerique')).toEqual([
-      { type: 'prejuge', cible: ciblePsy.individu(p.id), src: { kind: 'sort', id: 'colerique' } },
+      { type: 'prejuge', cible: ciblePsy.individu(p.id), src: { kind: 'sort', id: 'colerique', lancer: { parId: w.id, dr: 2 } } },
     ]);
     expect(cible.activeEffects?.filter((e) => e.grantedPsychTrait).map((e) => e.duration))
       .toEqual([{ scale: 'clock', until: maintenant + bfm(w) * 60 }]);

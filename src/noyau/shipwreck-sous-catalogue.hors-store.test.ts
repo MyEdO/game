@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, MAINS_NUES_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
@@ -17,7 +17,7 @@ const regle = 'mer-naufrage-natation';
 const enjeu = 'mer-naufrage-nage';
 const source = { book: 'livre-du-banc', page: 1 };
 const a = { version: 'A', diff: 'intermediaire', mod: -8, cible: 44, issue: 'nage' } as const;
-const b = { version: 'B', diff: 'difficile', mod: -13, cible: 19, issue: 'noye' } as const;
+const b = { version: 'B', diff: 'difficile', mod: -13, cible: 19, issue: 'emporte' } as const;
 type Temoin = typeof a | typeof b;
 
 function catalogue({ version, diff, mod }: Temoin, avecEnjeu = true) {
@@ -27,6 +27,7 @@ function catalogue({ version, diff, mod }: Temoin, avecEnjeu = true) {
       id: 'natation', type: 'skills', label: `Nage ${version}`, characteristic: 'intelligence',
       desc: 'Compétence du banc', acces: 'base', tool: { capability: 'lockpicks', withoutMod: mod }, source,
     }],
+    'trappings.json': [MAINS_NUES_DE_TEST],
     'reglesOptionnelles.json': [
       ...REGLES_DES_FLUX,
       {
@@ -75,7 +76,7 @@ function embarquer(cat: typeof catA, party: Combatant[]) {
   banc.setState({
     party, vessel: { uid: 'coque', vehicleId, label: 'Alouette', jauges },
     possessions: [{
-      uid: 'mule', nature: 'bete', ref: { id: 'mule' }, ownerId: party[0].id, location: { kind: 'avec-son-proprietaire' },
+      uid: 'mule', nature: 'bete', ref: { custom: { type: 'statblock', label: 'Mule', char: {} } }, ownerId: party[0].id, location: { kind: 'avec-son-proprietaire' },
       label: 'Mule du banc', items: [],
     }],
     travelPlan: { routeId: 'route', fromPlaceId: lieuDeTest('port'), toPlaceId: lieuDeTest('rive'), mode: 'mer', km: 10, kmDone: 2, hoursPerDay: 8, interrupted: false },
@@ -102,14 +103,14 @@ function denouerLesTestsDeNatation() {
 }
 
 describe('naufrage sous le catalogue de la partie', () => {
-  it('monte le Test du pilote et préroule celui du marin sous A/B/A', () => {
+  it('monte le Test du pilote et celui du marin, que le socle tire à son tour, sous A/B/A', () => {
     for (const { cat, temoin } of allerRetour) {
       const { version, diff, mod, cible, issue } = temoin;
       embarquer(cat, [nageur('Pilote'), nageur('Mousse', true), inconscient()]);
       beginShipwreck(get, banc.setState);
       expect(entrees.slice(0, 1)).toEqual([entreeDeJalon({ flux: 'naufrage', moment: 'ouverture' })]);
       expect(morts(), 'le marin inconscient se noie, dit après la bannière et l’ouverture').toEqual([noye('Marin')]);
-      expect(faitsDe(entrees.slice(1, 3))).toEqual([mulePerdue('Pilote'), noye('Marin')]);
+      expect(faitsDe(entrees)).toEqual([noye('Marin')]);
       const [pilote, mousse] = banc.getState().pendingCascade!.participants;
       for (const step of [pilote, mousse]) {
         expect(step).toMatchObject({
@@ -118,7 +119,7 @@ describe('naufrage sous le catalogue de la partie', () => {
         });
       }
       expect(pilote).toMatchObject({ actorId: 'Pilote', result: null });
-      expect(mousse).toMatchObject({ actorId: 'Mousse', result: { roll: 27, target: cible, success: issue === 'nage' } });
+      expect(mousse).toMatchObject({ actorId: 'Mousse', result: null });
       denouerLesTestsDeNatation();
       expect(banc.getState().document).toMatchObject({
         genre: 'naufrage', navire: { nom: 'Alouette' }, rivage: null,
@@ -128,6 +129,7 @@ describe('naufrage sous le catalogue de la partie', () => {
           { id: 'Marin', issue: 'inconscient' },
         ],
       });
+      expect(faitsDe(entrees), 'la mule sombre quand le sort de son propriétaire est joué').toContainEqual(mulePerdue('Pilote'));
       expect(morts(), 'EXACTEMENT une noyade par nageur qui échoue').toEqual(issue === 'nage' ? [noye('Marin')] : [noye('Marin'), noye('Pilote'), noye('Mousse')]);
     }
   });

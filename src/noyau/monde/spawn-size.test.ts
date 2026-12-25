@@ -5,6 +5,7 @@ import { sizeFromTraits } from '../../engine/size';
 import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
@@ -29,21 +30,21 @@ describe('sizeFromTraits + dérivation de Taille au spawn (LDB 85)', () => {
     expect(sizeFromTraits([{ id: 'taille', arg: 'Monstrueuse' }])).toBe('monstrueuse');
   });
   it('statblockToCombatant : Taille dérivée du trait', () => {
-    const c = statblockToCombatant({ type: 'statblock', label: 'Troll', char: { B: 30 }, traits: [{ id: 'taille', arg: 'Grande' }] }, 'x', { x: 0, y: 0 }, undefined, undefined, cat);
+    const c = statblockToCombatant({ type: 'statblock', label: 'Troll', char: { B: 30 }, traits: [{ id: 'taille', arg: 'Grande' }] }, 'x', sourceDeLaGraine, { x: 0, y: 0 }, undefined, undefined, cat);
     expect(c.size).toBe('grande');
   });
   it('statblockToCombatant : champ size explicite prioritaire sur le trait', () => {
-    const c = statblockToCombatant({ type: 'statblock', label: 'X', char: {}, size: 'enorme', traits: [{ id: 'taille', arg: 'Grande' }] }, 'x', { x: 0, y: 0 }, undefined, undefined, cat);
+    const c = statblockToCombatant({ type: 'statblock', label: 'X', char: {}, size: 'enorme', traits: [{ id: 'taille', arg: 'Grande' }] }, 'x', sourceDeLaGraine, { x: 0, y: 0 }, undefined, undefined, cat);
     expect(c.size).toBe('enorme');
   });
   it('statblockToCombatant : défaut Moyenne sans trait ni champ', () => {
-    const c = statblockToCombatant({ type: 'statblock', label: 'X', char: {} }, 'x', { x: 0, y: 0 }, undefined, undefined, cat);
+    const c = statblockToCombatant({ type: 'statblock', label: 'X', char: {} }, 'x', sourceDeLaGraine, { x: 0, y: 0 }, undefined, undefined, cat);
     expect(c.size).toBe('moyenne');
   });
   it('Blessures : sans char.B → formule (woundsForSize), écart 0 ; avec char.B → B imprimé, écart figé', () => {
-    const f = statblockToCombatant({ type: 'statblock', label: 'X', char: { force: 30, endurance: 30, 'force-mentale': 30 } }, 'x', { x: 0, y: 0 }, undefined, undefined, cat);
+    const f = statblockToCombatant({ type: 'statblock', label: 'X', char: { force: 30, endurance: 30, 'force-mentale': 30 } }, 'x', sourceDeLaGraine, { x: 0, y: 0 }, undefined, undefined, cat);
     expect(f.wounds).toEqual({ current: 12, max: 12, ecart: 0 }); // 3 + 2·3 + 3 (Moyenne)
-    const o = statblockToCombatant({ type: 'statblock', label: 'Y', char: { force: 30, endurance: 30, 'force-mentale': 30, B: 50 } }, 'y', { x: 0, y: 0 }, undefined, undefined, cat);
+    const o = statblockToCombatant({ type: 'statblock', label: 'Y', char: { force: 30, endurance: 30, 'force-mentale': 30, B: 50 } }, 'y', sourceDeLaGraine, { x: 0, y: 0 }, undefined, undefined, cat);
     expect(o.wounds).toEqual({ current: 50, max: 50, ecart: 38 });
   });
 });
@@ -64,7 +65,7 @@ describe('entitySize — Taille d’une entité posée (rendu éditeur/explorati
 describe('creatureToCombatant — le B imprimé est celui du profil sans facultatif ; un facultatif le déplace (LDB 77 l.91-95, LDB 05 l.1001)', () => {
   // Destrier (cheval de guerre lourd) : F 50, E 50, FM 10, Taille (Grande), B 32 = (5 + 2×5 + 1) × 2 (LDB 85 l.393-401).
   const destrier = (optionals: { id: string }[] = []) =>
-    creatureToCombatant(entreeDe('creatures', 'destrier-cheval-de-guerre-lourd', cat)!, 'd', { x: 0, y: 0 }, { optionals }, cat);
+    creatureToCombatant(entreeDe('creatures', 'destrier-cheval-de-guerre-lourd', cat)!, 'd', sourceDeLaGraine, { x: 0, y: 0 }, { optionals }, cat);
   it('sans facultatif : le B imprimé, écart 0', () => {
     expect(destrier().wounds).toEqual({ current: 32, max: 32, ecart: 0 });
   });
@@ -78,14 +79,14 @@ describe('creatureToCombatant — le B imprimé est celui du profil sans faculta
 
 describe('Nuée au spawn : cinq fois les Blessures d’une créature type, écart du livre compris (LDB 85 l.253)', () => {
   const ne = (id: string, optionals: { id: string }[] = []) =>
-    creatureToCombatant(entreeDe('creatures', id, cat)!, id, { x: 0, y: 0 }, { optionals }, cat);
+    creatureToCombatant(entreeDe('creatures', id, cat)!, id, sourceDeLaGraine, { x: 0, y: 0 }, { optionals }, cat);
   it('Nuée facultative : 5 × le B imprimé de la créature type', () => {
     expect(ne('rat-geant', [{ id: 'nuee' }]).wounds.max).toBe(5 * 5);
     expect(ne('araignee-geante', [{ id: 'nuee' }]).wounds.max).toBe(5 * 2);
     expect(ne('serpent', [{ id: 'nuee' }]).wounds.max).toBe(5 * 8);
     expect(ne('snotling', [{ id: 'nuee' }]).wounds.max).toBe(5 * 7);
   });
-  it('Nuée facultative imprimée au livre : Volée de rasoirs, CC 48 et B 55 (ZI 10 l.25)', () => {
+  it('Nuée facultative imprimée au livre : Volée de rasoirs, CC 48 et B 55 (ZI 10 l.22)', () => {
     const volee = ne('macareux-a-bec-tranchant', [{ id: 'nuee' }]);
     expect(volee.characteristics['capacite-de-combat']).toBe(48);
     expect(volee.wounds.max).toBe(55);
@@ -94,14 +95,14 @@ describe('Nuée au spawn : cinq fois les Blessures d’une créature type, écar
     const rat = entreeDe('creatures', 'rat-geant', cat)!;
     expect(ne('rat-geant', [{ id: 'nuee' }]).characteristics['capacite-de-combat']).toBe((rat.char['capacite-de-combat'] as number) + 10);
   });
-  it('Nuée imprimée : B et CC du profil imprimé, Nuée comprise (ZI 02 l.138-140)', () => {
+  it('Nuée imprimée : B et CC du profil imprimé, Nuée comprise (ZI 02 l.140-142)', () => {
     const squigs = ne('nuee-de-squigs-des-cavernes');
     expect(squigs.wounds.max).toBe(60);
     expect(squigs.characteristics['capacite-de-combat']).toBe(55);
     expect(ne('volee-de-noctecorbes').wounds.max).toBe(75);
   });
   it('statbloc : `char.B` d’une Nuée est celui d’une créature type, 5 × B', () => {
-    const nuee = statblockToCombatant({ label: 'Nuée de rats', size: 'petite', char: { force: 30, endurance: 25, 'force-mentale': 15, B: 5 }, traits: [{ id: 'nuee' }] } as Parameters<typeof statblockToCombatant>[0], 'n', { x: 0, y: 0 }, undefined, undefined, cat);
+    const nuee = statblockToCombatant({ label: 'Nuée de rats', size: 'petite', char: { force: 30, endurance: 25, 'force-mentale': 15, B: 5 }, traits: [{ id: 'nuee' }] } as Parameters<typeof statblockToCombatant>[0], 'n', sourceDeLaGraine, { x: 0, y: 0 }, undefined, undefined, cat);
     expect(nuee.wounds.max).toBe(25);
   });
 });

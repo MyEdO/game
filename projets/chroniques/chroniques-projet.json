@@ -4,7 +4,7 @@
  "label": "Chroniques",
  "icon": "scenario/voyage",
  "versionContenu": 2,
- "maison": "la carte du Reikland du projet chroniques, MyEdO/game#5584",
+ "maison": "la carte du Reikland du projet chroniques, MyEdO/game#5584 ; les chefs de poste nommés par les livres : Holst Belbmann (Monuments du Reikland, ch. 4), Reiner Goertrin (EDO 10 l.500), Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), Theocritus von Hayek (L’Empire en ruine, compagnon, ch. 100), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; ce que les livres taisent des conseils des villes : les penchants de chaque voix, la répartition des treize sièges de Kemperbad entre marchands, artisans, familles et cultes (EDOC 05 l.110), la voix du bourgmestre d’Ubersreik et l’opposition de Dame Nacht, qui y tient le véritable pouvoir (WH4_FR_BI_Livre_Ubersreik, ch. 1), la constance des débardeurs de Bögenhafen contre les conducteurs, écrite en penchants contraires (EDO 10 l.53), les classes de carrière à qui s’ouvre un siège à pourvoir, et le Baronnet de Diesdorf encore en vie, valeurs d’adaptation MyEdO/game#7769 ; les morts-vivants et les gardes de Wittgenstein, chacun au lieu où son livre le situe : Helspire (LDB 56 l.24), Fort du Sang (LRC 079 l.58 ; ADE I 05 l.166), Drachenfels (Adventures Afoot in the Reikland 09), Tertre de Krell (ADE I 05 l.454-460), Furdienst (EW 05 l.31), Vorbergland (TNP 03-04), Château Wittgenstein (MSR 09 l.14, l.18, l.546, l.896), les garnisons de Helspire et du Fort du Sang aux nombres d’adaptation, MyEdO/game#7495",
  "narratif": {
   "affaires": [],
   "indices": [],
@@ -27327,6 +27327,1074 @@
      ]
     }
    ]
+  },
+  {
+   "type": "scene",
+   "id": "plateau-marais",
+   "label": "Un marais",
+   "dimensions": {
+    "w": 32,
+    "h": 22
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "boue",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "boue",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "boue",
+      "boue",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "boue",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "boue",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "boue",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "boue",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "boue",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "boue",
+      "boue",
+      "boue",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "boue",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "boue",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 6,
+      "y": 7
+     }
+    },
+    {
+     "id": "decor-1",
+     "kind": "prop",
+     "decor": {
+      "id": "saule"
+     },
+     "pos": {
+      "x": 6,
+      "y": 5
+     }
+    },
+    {
+     "id": "decor-2",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 9,
+      "y": 11
+     }
+    },
+    {
+     "id": "decor-3",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 9,
+      "y": 13
+     }
+    },
+    {
+     "id": "decor-4",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 13,
+      "y": 11
+     }
+    },
+    {
+     "id": "decor-5",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 14,
+      "y": 12
+     }
+    },
+    {
+     "id": "decor-6",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 12,
+      "y": 15
+     }
+    },
+    {
+     "id": "decor-7",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 16,
+      "y": 10
+     }
+    },
+    {
+     "id": "decor-8",
+     "kind": "prop",
+     "decor": {
+      "id": "saule"
+     },
+     "pos": {
+      "x": 24,
+      "y": 6
+     }
+    },
+    {
+     "id": "decor-9",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 15,
+      "y": 8
+     }
+    },
+    {
+     "id": "decor-10",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 19,
+      "y": 9
+     }
+    },
+    {
+     "id": "decor-11",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 21,
+      "y": 12
+     }
+    },
+    {
+     "id": "decor-12",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 24,
+      "y": 12
+     }
+    },
+    {
+     "id": "decor-13",
+     "kind": "prop",
+     "decor": {
+      "id": "tronc-couche"
+     },
+     "pos": {
+      "x": 11,
+      "y": 9
+     }
+    },
+    {
+     "id": "decor-14",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 25,
+      "y": 15
+     }
+    },
+    {
+     "id": "decor-15",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 5,
+      "y": 14
+     }
+    },
+    {
+     "id": "decor-16",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 20,
+      "y": 14
+     }
+    },
+    {
+     "id": "decor-17",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 23,
+      "y": 8
+     }
+    },
+    {
+     "id": "decor-18",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 14,
+      "y": 15
+     }
+    },
+    {
+     "id": "decor-19",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 2,
+      "y": 5
+     }
+    },
+    {
+     "id": "decor-20",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 7,
+      "y": 1
+     }
+    },
+    {
+     "id": "decor-21",
+     "kind": "prop",
+     "decor": {
+      "id": "saule"
+     },
+     "pos": {
+      "x": 25,
+      "y": 1
+     }
+    },
+    {
+     "id": "decor-22",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 18,
+      "y": 5
+     }
+    },
+    {
+     "id": "decor-23",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 27,
+      "y": 9
+     }
+    },
+    {
+     "id": "decor-24",
+     "kind": "prop",
+     "decor": {
+      "id": "saule"
+     },
+     "pos": {
+      "x": 6,
+      "y": 20
+     }
+    },
+    {
+     "id": "decor-25",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 25,
+      "y": 20
+     }
+    },
+    {
+     "id": "decor-26",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 17,
+      "y": 18
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Un marais du Reik : tourbe et mares noires, langues de boue entre les îlots d’herbe, saules et roseaux.",
+   "entryPoints": {
+    "adverse": {
+     "x": 16,
+     "y": 11
+    }
+   },
+   "zoneJouable": {
+    "x": 5,
+    "y": 5,
+    "w": 22,
+    "h": 12
+   },
+   "lisiere": {
+    "id": "lande-desolee"
+   }
   },
   {
    "type": "scene",
@@ -88189,6 +89257,9 @@
      "y": 20.7
     },
     "taille": 4,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 5,
     "market": {
      "produits": [
@@ -88252,28 +89323,38 @@
          "reussite": {
           "kind": "choix",
           "invite": "Lui offrir un verre de schnaps",
-          "prix": {
-           "montant": {
-            "brass": 4
-           },
-           "payeur": "groupe"
-          },
-          "oui": {
-           "kind": "effet",
-           "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-             {
-              "op": "leverDesCompagnies",
-              "faction": {
-               "id": "recherches"
-              },
-              "count": 1
+          "options": [
+           {
+            "id": "oui",
+            "label": "Oui",
+            "prix": {
+             "montant": {
+              "brass": 4
+             },
+             "payeur": "groupe"
+            },
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+               {
+                "op": "leverDesCompagnies",
+                "faction": {
+                 "id": "recherches"
+                },
+                "count": 1
+               }
+              ]
              }
-            ]
+            }
+           },
+           {
+            "id": "non",
+            "label": "Non"
            }
-          }
+          ]
          },
          "echec": {
           "kind": "sequence",
@@ -88413,8 +89494,47 @@
      }
     ],
     "presenceDuGuet": 1,
+    "guet": {
+     "complet": 1000
+    },
     "controle": {
      "id": "controle-des-cargaisons"
+    },
+    "tenant": {
+     "faction": {
+      "id": "armee-reguliere-du-reikland"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat-mercenaire-aguerri",
+       "nombre": 1800
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 1000
+      }
+     ],
+     "milice": [
+      {
+       "id": "garde-du-village",
+       "nombre": 26000
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -88425,6 +89545,9 @@
      "y": 16
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-quai"
     },
@@ -88472,6 +89595,9 @@
      "y": 17.5
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-ruelle"
     },
@@ -88519,6 +89645,9 @@
      "y": 23.4
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-ruelle"
     },
@@ -88584,21 +89713,43 @@
     "scene": {
      "id": "plateau-tour"
     },
+    "services": [
+     {
+      "id": "caserne",
+      "kind": {
+       "id": "caserne"
+      },
+      "label": "La caserne"
+     }
+    ],
     "assaut": {
      "id": "plateau-enceinte-de-chateau"
     },
     "presences": [
      "armee-reguliere-du-reikland"
     ],
-    "compagnies": [
-     {
-      "label": "Garnison de la Tour noire",
-      "profil": "garnison",
-      "faction": {
-       "id": "armee-reguliere-du-reikland"
-      }
+    "tenant": {
+     "faction": {
+      "id": "royaumes-nains"
      }
-    ]
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "nain",
+       "nombre": 50
+      },
+      {
+       "id": "soldat",
+       "nombre": 50
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "nain"
+     }
+    }
    },
    {
     "id": "eilhart",
@@ -88608,6 +89759,9 @@
      "y": 31
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-marche"
     },
@@ -88645,7 +89799,46 @@
       "label": "Tableau d’annonces"
      }
     ],
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 20
+    },
+    "tenant": {
+     "faction": {
+      "id": "maison-hardenburg"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 25
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 20
+      }
+     ],
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 125
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
+    }
    },
    {
     "id": "wheburg",
@@ -88655,6 +89848,9 @@
      "y": 36.9
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-ruelle"
     },
@@ -88695,16 +89891,25 @@
     "presences": [
      "armee-reguliere-du-reikland"
     ],
-    "compagnies": [
-     {
-      "label": "Garnison de Wheburg",
-      "profil": "garnison",
-      "faction": {
-       "id": "armee-reguliere-du-reikland"
-      }
+    "presenceDuGuet": 0,
+    "tenant": {
+     "faction": {
+      "id": "armee-reguliere-du-reikland"
      }
-    ],
-    "presenceDuGuet": 0
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 50
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     }
+    }
    },
    {
     "id": "helmgart",
@@ -88714,6 +89919,9 @@
      "y": 37.9
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-marche"
     },
@@ -88757,16 +89965,25 @@
     "presences": [
      "armee-reguliere-du-reikland"
     ],
-    "compagnies": [
-     {
-      "label": "Garnison de Helmgart",
-      "profil": "garnison",
-      "faction": {
-       "id": "armee-reguliere-du-reikland"
-      }
+    "presenceDuGuet": 0,
+    "tenant": {
+     "faction": {
+      "id": "armee-reguliere-du-reikland"
      }
-    ],
-    "presenceDuGuet": 0
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 1000
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
+    }
    },
    {
     "id": "bogenhafen",
@@ -88776,6 +89993,9 @@
      "y": 41.7
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-marche"
     },
@@ -88828,7 +90048,187 @@
       }
      }
     ],
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 70
+    },
+    "tenant": {
+     "faction": {
+      "id": "maison-saponatheim"
+     }
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 70
+      }
+     ],
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 500
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "capitaine-du-guet",
+      "nom": "Reiner Goertrin"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
+    },
+    "gouvernement": {
+     "label": "Conseil municipal de Bögenhafen",
+     "habitants": 10500,
+     "sieges": [
+      {
+       "id": "magirius",
+       "label": "Friederich Magirius",
+       "corps": "Guilde des Marchands",
+       "penchants": {
+        "commerce": 2,
+        "impot": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "teugen",
+       "label": "Johannes Teugen",
+       "corps": "Guilde des Marchands",
+       "penchants": {
+        "commerce": 2,
+        "impot": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "haagen",
+       "label": "Jochen Haagen",
+       "corps": "Guilde des Marchands",
+       "penchants": {
+        "commerce": 2,
+        "impot": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "ruggbroder",
+       "label": "Heironymus Ruggbroder",
+       "corps": "Guilde des Marchands",
+       "penchants": {
+        "commerce": 2,
+        "humbles": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "steinhager",
+       "label": "Franz Steinhäger",
+       "corps": "Guilde des Marchands",
+       "penchants": {
+        "commerce": 2,
+        "impot": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "petits-marchands",
+       "label": "Les petites maisons de commerce",
+       "corps": "Guilde des Marchands",
+       "poids": 3,
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "rotation"
+      },
+      {
+       "id": "medecins",
+       "label": "Doktor Schlüsselbaum",
+       "corps": "Guilde des Médecins",
+       "penchants": {
+        "commerce": 2,
+        "ordre": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "tisserands",
+       "label": "Heinrich Dwaart",
+       "corps": "Guilde des Tisserands et des Tailleurs",
+       "penchants": {
+        "commerce": 2,
+        "humbles": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "conducteurs",
+       "label": "Bengt Schwegel",
+       "corps": "Guilde des Conducteurs",
+       "penchants": {
+        "humbles": 2,
+        "impot": -1,
+        "foi": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "debardeurs",
+       "label": "Gurney Dumkopf",
+       "corps": "Guilde des Débardeurs",
+       "penchants": {
+        "humbles": -1,
+        "impot": 1,
+        "commerce": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "pleureurs",
+       "label": "La prêtresse de Morr",
+       "corps": "Guilde des Pleureurs",
+       "penchants": {
+        "foi": 2,
+        "humbles": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "corporations",
+       "label": "Un chef de corporation",
+       "corps": "Guildes d’artisans",
+       "penchants": {
+        "humbles": 2,
+        "impot": -1
+       },
+       "pourvu": "rotation"
+      },
+      {
+       "id": "edel",
+       "label": "Ludo Édel",
+       "corps": "Culte de Sigmar",
+       "penchants": {
+        "foi": 2,
+        "ordre": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "richter",
+       "label": "Heinz Richter",
+       "corps": "Premier magistrat",
+       "sansVote": true,
+       "penchants": {
+        "ordre": 2
+       },
+       "pourvu": "fonction"
+      }
+     ]
+    }
    },
    {
     "id": "tahme",
@@ -88838,6 +90238,9 @@
      "y": 38.2
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-marche"
     },
@@ -88897,6 +90300,9 @@
      "y": 31.9
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-marche"
     },
@@ -88944,6 +90350,9 @@
      "y": 42.7
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-ruelle"
     },
@@ -88984,7 +90393,46 @@
       "label": "Tableau d’annonces"
      }
     ],
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 20
+    },
+    "tenant": {
+     "faction": {
+      "id": "armee-reguliere-du-reikland"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 25
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 20
+      }
+     ],
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 100
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
+    }
    },
    {
     "id": "auerswald",
@@ -88994,6 +90442,9 @@
      "y": 57
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-ruelle"
     },
@@ -89043,7 +90494,47 @@
       "label": "Tableau d’annonces"
      }
     ],
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 35
+    },
+    "tenant": {
+     "faction": {
+      "id": "maison-wallenstein"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 50
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 35
+      }
+     ],
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 400
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet",
+      "nom": "Holst Belbmann"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
+    }
    },
    {
     "id": "ubersreik",
@@ -89053,6 +90544,9 @@
      "y": 64.6
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-quai"
     },
@@ -89143,7 +90637,155 @@
       }
      }
     ],
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 50
+    },
+    "tenant": {
+     "faction": {
+      "id": "armee-reguliere-du-reikland"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 40
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 50
+      }
+     ],
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 500
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier",
+      "nom": "Erwin Blucher"
+     },
+     "guet": {
+      "id": "capitaine-du-guet",
+      "nom": "Andréa Pfeffer"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
+    },
+    "gouvernement": {
+     "label": "Conseil municipal d’Ubersreik",
+     "habitants": 7500,
+     "sieges": [
+      {
+       "id": "maler",
+       "label": "Ernst Maler",
+       "corps": "Bourgmestre",
+       "penchants": {
+        "commerce": 1,
+        "humbles": 1
+       },
+       "pourvu": "nomination",
+       "ouvertA": [
+        {
+         "id": "citadins"
+        },
+        {
+         "id": "courtisans"
+        }
+       ]
+      },
+      {
+       "id": "fuhrmann",
+       "label": "Hans Fuhrmann",
+       "corps": "Guilde des charretiers",
+       "penchants": {
+        "commerce": 1,
+        "humbles": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "marchands",
+       "label": "Marta Müller",
+       "corps": "Guilde des Marchands",
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "bateliers",
+       "label": "Karsten Rugger",
+       "corps": "Guilde des Bateliers",
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "constructeurs",
+       "label": "Kurt Prochnow",
+       "corps": "Guilde des Constructeurs de bateaux et des Accastilleurs",
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "forgerons",
+       "label": "Petronilla Merkle",
+       "corps": "Guilde des Forgerons",
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "charpentiers",
+       "label": "Ernst Zimmermann",
+       "corps": "Guilde des Charpentiers",
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "nacht",
+       "label": "Dame Emmanuelle Nacht",
+       "corps": "Héraut impérial",
+       "sansVote": true,
+       "veto": true,
+       "penchants": {
+        "ordre": 2,
+        "defense": 1
+       },
+       "pourvu": "nomination"
+      },
+      {
+       "id": "dabernick",
+       "label": "Général Jendrick von Dabernick",
+       "corps": "Les armées de l’Empereur",
+       "sansVote": true,
+       "penchants": {
+        "defense": 2,
+        "foi": 1
+       },
+       "pourvu": "nomination"
+      }
+     ]
+    }
    },
    {
     "id": "stimmigen",
@@ -89153,6 +90795,9 @@
      "y": 72
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-quai"
     },
@@ -89212,6 +90857,9 @@
      "y": 79.5
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-ruelle"
     },
@@ -89264,7 +90912,46 @@
       }
      }
     ],
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 60
+    },
+    "tenant": {
+     "faction": {
+      "id": "armee-reguliere-du-reikland"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 20
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 60
+      }
+     ],
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 150
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
+    }
    },
    {
     "id": "kemperbad",
@@ -89274,6 +90961,9 @@
      "y": 48.5
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-ruelle"
     },
@@ -89339,7 +91029,124 @@
       }
      }
     ],
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 65
+    },
+    "tenant": {
+     "faction": {
+      "id": "conseil-de-kemperbad"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 20
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 65
+      }
+     ],
+     "milice": [
+      {
+       "id": "garde-du-village",
+       "nombre": 500
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
+    },
+    "gouvernement": {
+     "label": "Conseil des treize",
+     "habitants": 9600,
+     "sieges": [
+      {
+       "id": "marchands",
+       "label": "Les marchands",
+       "corps": "Guildes marchandes",
+       "poids": 4,
+       "penchants": {
+        "commerce": 2,
+        "impot": 1
+       },
+       "pourvu": "election",
+       "ouvertA": [
+        {
+         "id": "citadins"
+        },
+        {
+         "id": "riverains"
+        }
+       ]
+      },
+      {
+       "id": "artisans",
+       "label": "Les artisans",
+       "corps": "Guildes d’artisans",
+       "poids": 3,
+       "penchants": {
+        "humbles": 1,
+        "commerce": 1,
+        "impot": -1
+       },
+       "pourvu": "election",
+       "ouvertA": [
+        {
+         "id": "citadins"
+        },
+        {
+         "id": "lettres"
+        }
+       ]
+      },
+      {
+       "id": "familles",
+       "label": "Les grandes familles",
+       "corps": "Les familles puissantes",
+       "poids": 4,
+       "penchants": {
+        "ordre": 2,
+        "impot": 1,
+        "commerce": 1
+       },
+       "pourvu": "election",
+       "ouvertA": [
+        {
+         "id": "courtisans"
+        }
+       ]
+      },
+      {
+       "id": "cultes",
+       "label": "Les cultes",
+       "corps": "Les cultes de la ville",
+       "poids": 2,
+       "penchants": {
+        "foi": 2,
+        "humbles": 1
+       },
+       "pourvu": "election",
+       "ouvertA": [
+        {
+         "id": "lettres"
+        }
+       ]
+      }
+     ]
+    }
    },
    {
     "id": "nuln",
@@ -89349,6 +91156,9 @@
      "y": 86.7
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-marche"
     },
@@ -89399,28 +91209,38 @@
          "reussite": {
           "kind": "choix",
           "invite": "Lui offrir un verre de schnaps",
-          "prix": {
-           "montant": {
-            "brass": 4
-           },
-           "payeur": "groupe"
-          },
-          "oui": {
-           "kind": "effet",
-           "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-             {
-              "op": "leverDesCompagnies",
-              "faction": {
-               "id": "recherches"
-              },
-              "count": 1
+          "options": [
+           {
+            "id": "oui",
+            "label": "Oui",
+            "prix": {
+             "montant": {
+              "brass": 4
+             },
+             "payeur": "groupe"
+            },
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+               {
+                "op": "leverDesCompagnies",
+                "faction": {
+                 "id": "recherches"
+                },
+                "count": 1
+               }
+              ]
              }
-            ]
+            }
+           },
+           {
+            "id": "non",
+            "label": "Non"
            }
-          }
+          ]
          },
          "echec": {
           "kind": "sequence",
@@ -89500,6 +91320,9 @@
      "y": 16.9
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-marche"
     },
@@ -90469,7 +92292,96 @@
       }
      }
     ],
-    "presenceDuGuet": -1
+    "presenceDuGuet": -1,
+    "guet": {
+     "complet": 3
+    },
+    "tenant": {
+     "faction": {
+      "id": "armee-reguliere-du-reikland"
+     }
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 3
+      }
+     ],
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 25
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     },
+     "milice": {
+      "id": "officier",
+      "nom": "Theocritus von Hayek"
+     }
+    },
+    "gouvernement": {
+     "label": "Conseil municipal de Diesdorf",
+     "seigneur": {
+      "label": "Le Baronnet",
+      "penchants": {
+       "defense": 2,
+       "impot": 1,
+       "ordre": 1
+      }
+     },
+     "habitants": 1600,
+     "sieges": [
+      {
+       "id": "kurtz",
+       "label": "Sœur Cordula Kurtz",
+       "corps": "Culte de Shallya",
+       "penchants": {
+        "humbles": 2,
+        "foi": 1
+       },
+       "pourvu": "nomination",
+       "ouvertA": [
+        {
+         "id": "lettres"
+        }
+       ]
+      },
+      {
+       "id": "pielstock",
+       "label": "Johann Pielstock",
+       "corps": "Les guildes",
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "nomination",
+       "ouvertA": [
+        {
+         "id": "citadins"
+        }
+       ]
+      },
+      {
+       "id": "hayek",
+       "label": "Capitaine Theocritus von Hayek",
+       "corps": "Collège militaire",
+       "sansVote": true,
+       "penchants": {
+        "defense": 2,
+        "ordre": 1
+       },
+       "pourvu": "fonction"
+      }
+     ],
+     "departage": {
+      "id": "hayek"
+     }
+    }
    },
    {
     "id": "mackenstein",
@@ -90689,23 +92601,29 @@
     "presences": [
      "armee-reguliere-du-reikland"
     ],
-    "compagnies": [
-     {
-      "label": "Premier régiment de Saponatheim",
-      "profil": "garnison",
-      "faction": {
-       "id": "armee-reguliere-du-reikland"
-      }
-     },
-     {
-      "label": "Second régiment de Saponatheim",
-      "profil": "garnison",
-      "faction": {
-       "id": "armee-reguliere-du-reikland"
-      }
+    "presenceDuGuet": -1,
+    "tenant": {
+     "faction": {
+      "id": "maison-saponatheim"
      }
-    ],
-    "presenceDuGuet": -1
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat-mercenaire-aguerri",
+       "nombre": 50
+      },
+      {
+       "id": "soldat",
+       "nombre": 100
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
+    }
    },
    {
     "id": "chateau-drachenfels",
@@ -90720,7 +92638,19 @@
     },
     "assaut": {
      "id": "plateau-enceinte-de-chateau"
-    }
+    },
+    "presences": [
+     "morts-sans-repos"
+    ],
+    "compagnies": [
+     {
+      "label": "Esprits de Drachenfels",
+      "profil": "esprits-de-drachenfels",
+      "faction": {
+       "id": "morts-sans-repos"
+      }
+     }
+    ]
    },
    {
     "id": "chateau-reikguard",
@@ -90730,6 +92660,9 @@
      "y": 35.3
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "motif": "lieu/chateau",
     "scene": {
      "id": "plateau-chateau-cour"
@@ -90771,7 +92704,25 @@
       "label": "Tableau d’annonces"
      }
     ],
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "tenant": {
+     "faction": {
+      "id": "armee-reguliere-du-reikland"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "jeune-recrue-soldats-mercenaires",
+       "nombre": 200
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
+    }
    },
    {
     "id": "chateau-wittgenstein",
@@ -90786,7 +92737,43 @@
     },
     "assaut": {
      "id": "plateau-enceinte-de-chateau"
-    }
+    },
+    "tenant": {
+     "faction": {
+      "id": "maison-wittgenstein"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 25
+      },
+      {
+       "id": "squelette",
+       "nombre": 4
+      },
+      {
+       "id": "guerrier-du-chaos",
+       "nombre": 1
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier",
+      "nom": "Shif Doppler"
+     }
+    },
+    "compagnies": [
+     {
+      "label": "Patrouille de Kratz",
+      "profil": "patrouille-des-wittgenstein",
+      "faction": {
+       "id": "maison-wittgenstein"
+      }
+     }
+    ]
    },
    {
     "id": "manoir-steirlich",
@@ -90816,6 +92803,28 @@
     },
     "assaut": {
      "id": "plateau-enceinte-de-chateau"
+    },
+    "tenant": {
+     "faction": {
+      "id": "morts-sans-repos"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "squelette",
+       "nombre": 30
+      },
+      {
+       "id": "zombie",
+       "nombre": 50
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "necromancien"
+     }
     }
    },
    {
@@ -90855,7 +92864,34 @@
     },
     "assaut": {
      "id": "plateau-enceinte-de-chateau"
-    }
+    },
+    "tenant": {
+     "faction": {
+      "id": "morts-sans-repos"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "squelette",
+       "nombre": 200
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "chevalier-mort-vivant-revenant"
+     }
+    },
+    "compagnies": [
+     {
+      "label": "Chevaliers de Helspire",
+      "profil": "chevaliers-de-helspire",
+      "faction": {
+       "id": "morts-sans-repos"
+      }
+     }
+    ]
    },
    {
     "id": "pierres-chantantes",
@@ -90903,7 +92939,19 @@
     "motif": "lieu/tombe",
     "scene": {
      "id": "plateau-tombeau"
-    }
+    },
+    "presences": [
+     "morts-sans-repos"
+    ],
+    "compagnies": [
+     {
+      "label": "Krell et ses revenants",
+      "profil": "tertre-de-krell",
+      "faction": {
+       "id": "morts-sans-repos"
+      }
+     }
+    ]
    },
    {
     "id": "holgau",
@@ -90913,6 +92961,9 @@
      "y": 63.1
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-marche"
     },
@@ -90960,6 +93011,9 @@
      "y": 52.25
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-marche"
     },
@@ -91056,6 +93110,28 @@
      "faction": {
       "id": "royaumes-nains"
      }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "nain",
+       "nombre": 180
+      }
+     ],
+     "milice": [
+      {
+       "id": "nain",
+       "nombre": 2800
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "nain"
+     },
+     "milice": {
+      "id": "nain"
+     }
     }
    },
    {
@@ -91112,6 +93188,28 @@
     "tenant": {
      "faction": {
       "id": "royaumes-nains"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "nain",
+       "nombre": 200
+      }
+     ],
+     "milice": [
+      {
+       "id": "nain",
+       "nombre": 3200
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "nain"
+     },
+     "milice": {
+      "id": "nain"
      }
     }
    },
@@ -91302,7 +93400,19 @@
       }
      }
     ],
-    "presenceDuGuet": -1
+    "presenceDuGuet": -1,
+    "presences": [
+     "parade-nocturne"
+    ],
+    "compagnies": [
+     {
+      "label": "La Parade nocturne",
+      "profil": "parade-nocturne",
+      "faction": {
+       "id": "parade-nocturne"
+      }
+     }
+    ]
    },
    {
     "id": "schwachhof",
@@ -91329,7 +93439,19 @@
       }
      }
     ],
-    "presenceDuGuet": -1
+    "presenceDuGuet": -1,
+    "presences": [
+     "parade-nocturne"
+    ],
+    "compagnies": [
+     {
+      "label": "Traînards de la Parade",
+      "profil": "trainards",
+      "faction": {
+       "id": "parade-nocturne"
+      }
+     }
+    ]
    },
    {
     "id": "gramdorf",
@@ -91786,6 +93908,15 @@
     "scene": {
      "id": "plateau-cercle-de-pierres"
     },
+    "services": [
+     {
+      "id": "campement",
+      "kind": {
+       "id": "campement"
+      },
+      "label": "Le campement du cercle"
+     }
+    ],
     "presences": [
      "couronne-rouge",
      "hommes-betes"
@@ -91818,6 +93949,30 @@
     "scene": {
      "id": "plateau-tombeau"
     }
+   },
+   {
+    "id": "furdienst",
+    "label": "Le Furdienst",
+    "pos": {
+     "x": 51.4,
+     "y": 14.9
+    },
+    "motif": "eau/marais",
+    "scene": {
+     "id": "plateau-marais"
+    },
+    "presences": [
+     "morts-sans-repos"
+    ],
+    "compagnies": [
+     {
+      "label": "Momies du Furdienst",
+      "profil": "momies-du-furdienst",
+      "faction": {
+       "id": "morts-sans-repos"
+      }
+     }
+    ]
    }
   ],
   "routes": [
@@ -91833,7 +93988,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -91858,7 +94018,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -91883,7 +94048,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -91908,7 +94078,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -91933,7 +94108,13 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
+    "ecluses": 3,
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -91958,7 +94139,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -91983,7 +94169,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92008,7 +94199,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92033,7 +94229,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92058,7 +94259,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92083,7 +94289,13 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
+    "ecluses": 1,
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92108,7 +94320,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92133,7 +94350,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92158,7 +94380,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92183,7 +94410,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92208,7 +94440,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92233,7 +94470,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92258,7 +94500,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92283,7 +94530,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92308,7 +94560,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92333,7 +94590,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92358,7 +94620,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92383,7 +94650,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92408,7 +94680,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92433,7 +94710,13 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
+    "ecluses": 1,
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92458,7 +94741,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92483,7 +94771,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92508,7 +94801,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92533,7 +94831,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92558,7 +94861,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92583,7 +94891,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92608,7 +94921,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92633,7 +94951,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92658,7 +94981,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92683,7 +95011,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92708,7 +95041,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92733,7 +95071,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92758,7 +95101,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92783,7 +95131,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92808,7 +95161,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92833,7 +95191,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92858,7 +95221,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92883,7 +95251,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92908,7 +95281,12 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -93338,6 +95716,31 @@
     }
    },
    {
+    "id": "hors-piste-carroburg-furdienst",
+    "a": {
+     "id": "carroburg"
+    },
+    "b": {
+     "id": "furdienst"
+    },
+    "km": 41.9,
+    "modes": [
+     "pied"
+    ],
+    "horsPiste": true,
+    "provenances": {
+     "km": {
+      "maison": "distance droite de Carroburg au marais, posé au nord du Reik entre Carroburg et la plaine d’Altdorf (EW 05 l.31 ; DSLF 100 l.87), à l’échelle de la carte de garde de la 5e, trajet hors-piste, MyEdO/game#7495"
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "plateau-marais"
+     },
+     "encounter": "rencontre"
+    }
+   },
+   {
     "id": "route-altdorf-bruckthin",
     "a": {
      "id": "altdorf"
@@ -93350,6 +95753,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93375,6 +95781,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93400,6 +95809,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93425,6 +95837,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93450,6 +95865,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93475,6 +95893,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93500,6 +95921,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93525,6 +95949,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93550,6 +95977,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93575,6 +96005,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93600,6 +96033,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93625,6 +96061,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93650,6 +96089,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93675,6 +96117,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93700,6 +96145,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93725,6 +96173,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93750,6 +96201,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93775,6 +96229,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93800,6 +96257,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93825,6 +96285,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93850,6 +96313,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93875,6 +96341,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93900,6 +96369,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"

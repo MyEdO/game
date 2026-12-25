@@ -20,6 +20,7 @@ import type { CascadeStep } from './pendings';
 import type { CascadeApplier } from './cascade';
 import { tableTotale } from '../lib/tableTotale';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { draineEtapes } from './cascade.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 type Livre = LivreDeTest;
@@ -47,7 +48,7 @@ const tableDeFixture = {
     { id: 'suite-fixture-maladie', min: 4, max: 5, label: 'Maladie', ops: [{ op: 'contractDisease', disease: { id: VEROLE } }], consequence: expose(VEROLE) },
     { id: 'suite-fixture-fer', min: 6, max: 7, label: 'Fer', ops: [{ op: 'sequelleDeMonte', incident: { id: 'perte-d-un-fer' } }] },
     { id: 'suite-fixture-parasites', min: 8, max: 9, label: 'Parasites', ops: [{ op: 'contractDisease', disease: { id: PARASITES } }], consequence: expose(PARASITES) },
-    { id: 'suite-fixture-fuite', min: 10, max: 10, label: 'Fuite', ops: [{ op: 'incidentDeBete', cible: 'animal', skill: { id: 'dressage' }, difficulty: 'accessible', issue: 'perdue' }] },
+    { id: 'suite-fixture-fuite', min: 10, max: 10, label: 'Fuite', ops: [{ op: 'incidentDeBete', cible: 'animal', skill: { id: 'dressage' }, difficulty: 'accessible' }] },
   ],
 } as const;
 const [RIEN, MALADIE, FER, PARASITE, FUITE] = tableDeFixture.entries.map((r) => r.min);
@@ -107,9 +108,9 @@ function etapesVues(kinds: readonly string[]): (CascadeStep & { rangAuJournal: n
 }
 
 /** Une nuit, le groupe nourri, les d10 à `d10` et les d100 à `d100`. */
-const nuit = (b: Banc, d10 = 5, d100 = ECHEC) => lesDesA(d10, d100, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
-/** Le rang au journal du dernier jalon de repos d'une nuit. */
-const finDeNuit = (b: Banc): number => b.getState().journal.map((e) => e.sorte === 'jalon' && e.jalon.flux === 'repos').lastIndexOf(true);
+const nuit = (b: Banc, d10 = 5, d100 = ECHEC) => lesDesA(d10, d100, () => { sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }); draineEtapes(b.getState); });
+/** Le rang au journal de la dernière ligne que le sommeil écrit, celle d'un repos qui ne soigne rien. */
+const finDeNuit = (b: Banc): number => b.getState().journal.map((e) => e.sorte === 'sansObjet').lastIndexOf(true);
 
 describe('la bête négligée déjà Exténuée tire ses suites (AA 09 l.15)', () => {
   it('premier Échec, sans Exténué : aucune suite', () => {

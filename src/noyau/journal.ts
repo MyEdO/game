@@ -16,30 +16,49 @@ function placePourLeGroupe(s: Jeu, id: string): 'loin' | 'aupres' | undefined {
   return tenante === s.compagnieDuGroupe || herosDuGroupeEmployes(s, tenante).length ? 'aupres' : 'loin';
 }
 
-/** L'entrée `entree` que porte `porteur` (un héros ou une compagnie) arrive-t-elle loin du groupe de `s` : un tirage de la
- *  levée (`Jeu.levee`), ou ce que porte ou subit qui se tient loin, sans personne auprès de lui (`placePourLeGroupe`) ;
+/** L'entrée `entree` que porte `porteur` (un héros ou une compagnie, celle que rejoint une recrue levée) arrive-t-elle loin
+ *  du groupe de `s` : ce que porte ou subit qui se tient loin, sans personne auprès de lui (`placePourLeGroupe`) ;
  *  jamais une nouvelle du monde, fait du tour ou état d'un lieu. MyEdO/game#7574 */
 function arriveAilleurs(s: Jeu, entree: EntreeDuJournal, porteur: string | undefined): boolean {
-  if (entree.sorte === 'tour' || entree.sorte === 'etatDuLieu') return false;
-  if (s.levee) return true;
+  if (estUneNouvelle(entree)) return false;
   const places = [porteur, entree.sorte === 'fait' ? entree.fait.cible : undefined].map((id) => id === undefined ? undefined : placePourLeGroupe(s, id));
   return places.includes('loin') && !places.includes('aupres');
 }
+
+/** L'entrée est-elle une nouvelle du monde : un fait du tour, l'état d'un lieu ? */
+const estUneNouvelle = (e: EntreeDuJournal): boolean => e.sorte === 'tour' || e.sorte === 'etatDuLieu';
+
+/** Combien d'entrées de chaque sorte, nouvelles du monde ou vie du groupe, le journal garde avant ses 40 dernières : la
+ *  partie reprise les relit (`journalRelu`, `src/hote/jouerLeJeu.ts`). MyEdO/game#7160 */
+const LISIBLES_GARDEES = 160;
+/** Les places des entrées de `journal` gardées avant ses 40 dernières : celles que rien ne marque `ailleurs`. */
+const anciennesLisibles = (journal: readonly EntreeDuJournal[]): number[] => {
+  const lisibles = journal.slice(0, -40).flatMap((e, i) => (e.ailleurs ? [] : [i]));
+  const dernieres = (nouvelles: boolean) => lisibles.filter((i) => estUneNouvelle(journal[i]) === nouvelles).slice(-LISIBLES_GARDEES);
+  return [...dernieres(false), ...dernieres(true)].sort((a, b) => a - b);
+};
 
 export function creerActionsDuJournal(get: Get, set: SetDesClesReservees) {
   return {
     // PUITS UNIQUE du journal : c'est ici — et nulle part ailleurs — qu'un jet dont le joueur a SAISI la
     // valeur laisse sa provenance (arbitrage #939 : marqué PARTOUT, rangée ET journal), et qu'un fait du tour entre à
     // l'archive (`faitsDuTour`) au rang de son entrée (MyEdO/game#7008), et que ce qui arrive loin du groupe se marque
-    // (`arriveAilleurs`).
+    // (`arriveAilleurs`). Une entrée écrite pendant une levée se range à elle (`Jeu.levee`), qui en écrit une seule à sa
+    // clôture (`sousLaLevee`). MyEdO/game#7529
     ecrireAuJournal: (msg, porteur) => {
       const deFixe = fixedJetOpen(get());
       const entrees = (Array.isArray(msg) ? msg : [msg])
         .map((entree) => ({ ...entree, ...(deFixe ? { deFixe } : {}), ...(arriveAilleurs(get(), entree, porteur) ? { ailleurs: true as const } : {}) }));
-      const rang = get().lignesAuJournal;
+      const { lignesAuJournal: rang, levee } = get();
+      if (levee) {
+        set({ levee: { ...levee, entrees: [...levee.entrees, ...entrees] } });
+        return rang;
+      }
       const faits = entrees.flatMap((e, i) => (e.sorte === 'tour' ? [{ rang: rang + i, fait: e.fait }] : []));
+      const anciennes = anciennesLisibles(get().journal);
       set((s) => ({
-        journal: [...s.journal.slice(-40), ...entrees],
+        journal: [...anciennes.map((i) => s.journal[i]), ...s.journal.slice(-40), ...entrees],
+        reperesDuJournal: [...anciennes.map((i) => s.reperesDuJournal[i]), ...s.reperesDuJournal.slice(-40), ...entrees.map((_, i) => ({ rang: rang + i, heure: s.gameTime }))],
         lignesAuJournal: s.lignesAuJournal + entrees.length,
         ...(faits.length ? { faitsDuTour: [...s.faitsDuTour, ...faits] } : {}),
       }));

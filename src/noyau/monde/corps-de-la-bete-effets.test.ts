@@ -5,7 +5,6 @@
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { desDuTest } from '../../engine/dice.testkit';
 import { applyOps, type GameOp } from '../../engine/ops';
 import { ecrireLeCorpsDeLaBete, type Possession } from '../../engine/possession';
 import { effectiveMaxWounds } from '../../engine/characteristics';
@@ -28,7 +27,7 @@ afterEach(() => brancherLeCatalogue(avant ? () => avant! : null));
 const bete = () => beteDeTest('h');
 
 const poser = (x: Combatant, ops: GameOp[]) =>
-  applyOps(x, ops, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Effet de la fixture', defaultUntilTime: 600, catalogue: cat });
+  applyOps(x, ops, { auteurId: null, idNeuf: idsDeTest, label: 'Effet de la fixture', defaultUntilTime: 600, catalogue: cat });
 
 const etat = (c: Combatant) => ({
   activeEffects: c.activeEffects, traits: c.traits, liveTraits: c.liveTraits, psychTraits: c.psychTraits,
@@ -42,7 +41,7 @@ describe('effets actifs d’une bête possédée : son corps les garde avec l’
     // CRB 038 l.31+92, CRB 039 l.175, CRB 042 l.55
     const p = bete();
     const c = projeterLaBete(p, undefined, cat);
-    const suivi = { plaieOuverte: true, infectionsDePlaie: 1, roundsAvantMortParCritiques, hemorragieFatale: { auteur: null } };
+    const suivi = { plaieOuverte: true, infectionsDePlaie: 1, roundsAvantMortParCritiques, mortEnSuspens: { cause: { genre: 'hemorragie' }, auteur: null } as const };
     Object.assign(c, suivi);
     const sauvegarde = structuredClone(ecrireLeCorpsDeLaBete(p, c));
     const relue = projeterLaBete(sauvegarde, undefined, cat);
@@ -50,7 +49,7 @@ describe('effets actifs d’une bête possédée : son corps les garde avec l’
     delete relue.plaieOuverte;
     delete relue.infectionsDePlaie;
     delete relue.roundsAvantMortParCritiques;
-    delete relue.hemorragieFatale;
+    delete relue.mortEnSuspens;
     const sortie = ecrireLeCorpsDeLaBete(sauvegarde, relue);
     for (const champ of Object.keys(suivi)) expect(sortie.corps ?? {}).not.toHaveProperty(champ);
   });

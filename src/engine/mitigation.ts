@@ -6,7 +6,7 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { talentDamageReduction } from './combatFeatures/dispatch';
+import { featuresOf, talentDamageReduction } from './combatFeatures/dispatch';
 import { groupesDe, groupMatch } from './groups';
 import type { OpPassive } from './ops';
 import { passifsDesObjetsPortes } from './passifsDObjet';
@@ -36,9 +36,12 @@ export const reductionDesDegats = (c: Combatant, cat: Catalogue = catalogueDuPro
   attenuationsSubies(c, 'degats', cat).reduce((s, { op }) => s + op.amount, talentDamageReduction(c, cat));
 
 /** Les `blessures` que `auteur` inflige à `c`, divisées par la plus forte de ses atténuations qui visent un Groupe de
- *  l'auteur, arrondies au supérieur. ADE II 04 l.468 */
-export function blessuresInfligeesPar(auteur: Combatant | undefined, c: Combatant, blessures: number, cat: Catalogue = catalogueDuProcessus()): number {
-  if (!auteur || auteur.id === c.id) return blessures;
+ *  l'auteur, arrondies au supérieur ; un Miracle `sort` qui blesse en inflige `blessuresDeMiracle` de plus.
+ *  ADE II 04 l.468 ; CRB 021 l.316 */
+export function blessuresInfligeesPar(auteur: Combatant | undefined, c: Combatant, nues: number, cat: Catalogue = catalogueDuProcessus(), sort?: string): number {
+  if (!auteur || auteur.id === c.id) return nues;
+  const deMiracle = nues > 0 && entreeDe('spells', sort, cat)?.family === 'invocation';
+  const blessures = deMiracle ? featuresOf(auteur, cat).reduce((n, { def, ctx }) => n + (def.blessuresDeMiracle ?? 0) * ctx.level, nues) : nues;
   const par = attenuationsSubies(c, 'diviser', cat)
     .reduce((max, { op }) => (op.par > max && groupMatch(op.groupe.id, groupesDe(auteur, cat), cat) ? op.par : max), 1);
   return Math.ceil(blessures / par);

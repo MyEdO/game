@@ -2,18 +2,23 @@
  * LA FICHE D'UN PORTEUR EN DONNÉES (#3328, #3678) — ce que la fiche d'un combattant montre en statbloc, lu de l'état :
  * son espèce et sa carrière, ses Blessures, ses Points de Destin, de Chance, de Résilience et de Détermination, ses
  * États, son Mouvement et ses Caractéristiques effectifs, ses armes à la valeur de leur Test, ses Points d'Armure
- * effectifs, ses Traits, ses Mutations, ses Compétences à la valeur de leur Test, ses Talents effectifs, ses sorts et
+ * effectifs, ses Traits, les psychologiques en vigueur compris, ses Mutations, ses Compétences à la valeur de leur Test, ses Talents effectifs, ses sorts et
  * ses prières, leur description sous les règles actives, ses possessions, et la source du profil dont il est
  * l'instance ; l'entrée du Codex que nomme chacun de ces termes qui en désigne une (`Renvoyable`). Lecteur PUR, pour
  * tout hôte qui montre la partie.
  */
+import { accueilDuGroupe } from './accueil';
 import type { Jeu } from './etat';
+import { estLeMJ } from './sieges';
 import { gestesDeLaDestinee, type GestesDeLaDestinee } from './partyFlow';
+import { gestesDesTirages, rangeesDeCaractere } from './tiragesDePersonnage';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
+import { bibliothequeDe, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { mentionsParNature } from '../data/schemas/catalogue/objets';
 import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, passifsDuPalier } from '../engine/jauges';
+import { destineeDe } from '../engine/acquisitionTalents';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { porteurParId } from './monde/combatants';
@@ -25,7 +30,10 @@ import {
   nomEnVue,
   nomObserve,
 } from './visionDuGroupe';
-import type { NomDIndividu } from '../engine/psych/ciblage';
+import { identiteDeCiblage, libelleDePsy, type NomDIndividu } from '../engine/psych/ciblage';
+import { parsePsychTraits } from '../engine/psych/registry';
+import { effectivePsychTraits, type PsychTrait } from '../engine/psychology';
+import { traitsPortes } from '../engine/talentsPossedes';
 import type { ChampDeReserve } from '../engine/faits';
 import {
   CHAR_KEYS,
@@ -62,6 +70,7 @@ import { refKey } from '../engine/careerSlots';
 import { traitLisible } from '../engine/traits/dispatch';
 import type { Money } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
+import { sortDesigne } from '../engine/grimoire';
 import {
   careerLabelFor,
   charAbr,
@@ -123,8 +132,9 @@ export interface PossessionDeLaFiche extends Renvoyable {
   icone: string;
   /** Tenue par le set actif (`enMain`, `isWeaponActive`), portée (`portee`, `equipped` de ce qui n'est pas une arme
    *  à tenir), dans un autre de ses sets (`autrePanoplie`) ; sinon un composant d'incantation (`isSpellComponent`) et
-   *  le Sort qu'il favorise (`lie`, `null` : à lier) ; `null` : en vrac ou rangée. LDB 46 l.113 */
-  etat: { sorte: 'enMain' | 'portee' | 'autrePanoplie' } | { sorte: 'composant'; lie: string | null } | null;
+   *  le Sort qu'il favorise (`lie`, `null` : à lier), ou un grimoire (`isGrimoire`) et les Sorts qu'il contient
+   *  (`sorts`) ; `null` : en vrac ou rangée. LDB 46 l.113 ; VDM 12 l.645-653 */
+  etat: { sorte: 'enMain' | 'portee' | 'autrePanoplie' } | { sorte: 'composant'; lie: string | null } | { sorte: 'grimoire'; sorts: Renvoyable[] } | null;
   nombre: number;
   argent: Money | null;
   contenant: { uid: string; nom: string } | null;
@@ -156,6 +166,11 @@ export interface FicheDuPorteur {
   nom: PlayerText;
   espece: Renvoyable | null;
   carriere: Renvoyable | null;
+  /** La rangée de sa Conscience professionnelle (`conscienceDuPorteur`), que seul le siège MJ lit. AA 09 l.450-471 */
+  conscience?: Renvoyable;
+  /** Ce que ses tirages de personnage montrent de lui (`rangeesDeCaractere`), et ceux qu'il peut tirer. GMB 36 l.154-209 ;
+   *  GMI 01 l.38-64 */
+  caractere?: { rangees: { id: string; etape: string; avec: PlayerText | null; rangee: Renvoyable }[]; tirages: ReturnType<typeof gestesDesTirages> };
   blessures: [courant: number, max: number];
   /** Ses réserves de Points, par le champ qu'elles écrivent, et le modèle qui les lit ; absente, une réserve qu'il n'a
    *  pas (une créature). LDB 17 ; CRB 116 l.35 */
@@ -207,11 +222,12 @@ function sourceDuProfil(c: Combatant, cat: Catalogue): SourceRef | undefined {
   return p?.ref === undefined ? undefined : entreeDe('creatures', p.ref, cat)?.source;
 }
 
-/** Les sorts connus de `c` qui sont des prières (`priere`) ou n'en sont pas (`isPrayerFamily`). */
+/** Les sorts connus de `c`, sous les Domaines où il les retient (`sortDesigne`), qui sont des prières (`priere`) ou n'en sont pas (`isPrayerFamily`). */
 const sortsConnus = (c: Combatant, priere: boolean, cat: Catalogue): EntreeDeLaFiche[] =>
   (c.spells ?? []).flatMap((id) => {
     const sp = entreeDe('spells', id, cat);
-    return sp && isPrayerFamily(sp.family) === priere ? [{ libelle: sp.label, renvoi: cibleDuCodex('spells', id, undefined, bibliothequeDe(cat), cat), desc: sp.desc ?? null }] : [];
+    return sp && isPrayerFamily(sp.family) === priere
+      ? sortDesigne(c, id, cat).map((ref) => ({ libelle: refLabel('spells', ref, undefined, cat), renvoi: cibleDuCodex('spells', id, undefined, bibliothequeDe(cat), cat), desc: sp.desc ?? null })) : [];
   });
 
 /** Ce que lève la dernière Pénitence de l'effet `e` : le Talent qu'il suspend, les objets qu'il retient, sinon lui-même. */
@@ -257,7 +273,7 @@ export function porteurDeLaFiche(s: Jeu & Partial<CatalogueDeLaPartie>, id: stri
   const porteur = porteurParId(s, id);
   if (porteur) return porteur;
   const entite = s.scene?.entities.find((e) => e.id === id);
-  return entite && entiteConnue(s, entite) ? pnjDeSceneHorsRencontre(s, id) : undefined;
+  return entite && entiteConnue(s, entite) ? pnjDeSceneHorsRencontre(s, id, accueilDuGroupe(s)) : undefined;
 }
 
 function predictionDeLaFiche(destinee: Destinee, cat: Catalogue): NonNullable<DestineeDeLaFiche['prediction']> {
@@ -271,6 +287,13 @@ function predictionDeLaFiche(destinee: Destinee, cat: Catalogue): NonNullable<De
   };
 }
 
+/** La Conscience professionnelle de l'employé `c`, sous sa règle optionnelle, pour le siège MJ de `s` (`estLeMJ`). AA 09 l.450-471 */
+function conscienceDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): Renvoyable | undefined {
+  const cat = catalogueDu(s);
+  if (c.conscience === undefined || !estLeMJ(s) || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return undefined;
+  return renvoyable('effectTableRows', c.conscience, refLabel('effectTableRows', { id: c.conscience }, undefined, cat), cat);
+}
+
 /** La fiche du porteur `id`, `null` sans porteur ou pour une coque (`ficheDuCombattant`). PUR. */
 export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): FicheDuPorteur | null {
   const c = porteurDeLaFiche(s, id);
@@ -278,14 +301,24 @@ export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string
   const fiche = c && ficheDuCombattant(c, nomDIndividu(s), cat, s.gameTime);
   if (!c || !fiche) return null;
   const gestes = gestesDeLaDestinee(s, id);
-  if (!c.destinee && !gestes) return fiche;
+  const prediction = gestes ? destineeDe(c, cat) : c.destinee;
+  const conscience = conscienceDuPorteur(s, c);
+  const rangees = rangeesDeCaractere(s, c).map(({ etape, cible, libelle, avec }, i) => ({
+    id: `${etape.id}/${i}`, etape: etape.label, avec, rangee: renvoyable(cible.category, cible.id, libelle, cat),
+  }));
+  const tirages = gestesDesTirages(s, id);
   return {
     ...fiche,
-    destinee: {
-      prediction: c.destinee ? predictionDeLaFiche(c.destinee, cat) : null,
-      proposer: gestes?.proposer ?? null,
-      decision: gestes?.decision ?? null,
-    },
+    ...(conscience ? { conscience } : {}),
+    ...(rangees.length || tirages.length ? { caractere: { rangees, tirages } } : {}),
+    ...(prediction || gestes ? {
+      destinee: {
+        prediction: prediction ? predictionDeLaFiche(prediction, cat) : null,
+        proposer: gestes?.proposer ?? null,
+        tirer: gestes?.tirer ?? null,
+        decision: gestes?.decision ?? null,
+      },
+    } : {}),
   };
 }
 
@@ -320,7 +353,8 @@ function etatsDesPossessions(c: Combatant, cat: Catalogue): (it: ItemInstance) =
       : !aTenir && isHeld(c, it) ? { sorte: 'portee' }
         : enPanoplie.has(it.uid) ? { sorte: 'autrePanoplie' }
           : itemCapability(it, 'isSpellComponent') ? { sorte: 'composant', lie: it.sortLie === undefined ? null : entreeDe('spells', it.sortLie, cat)?.label ?? it.sortLie }
-            : null;
+            : itemCapability(it, 'isGrimoire') ? { sorte: 'grimoire', sorts: (it.sortsEcrits ?? []).map((id) => renvoyable('spells', id, entreeDe('spells', id, cat)?.label ?? id, cat)) }
+              : null;
   };
 }
 
@@ -332,6 +366,12 @@ export function possessionsAvecCle(c: Combatant, cat: Catalogue): { it: ItemInst
     const etat = etatDe(it);
     return { it, etat, cle: it.money || it.container ? null : `${jsonCanonique(etat)}|${jsonCanonique({ ...it, uid: undefined, qty: undefined })}` };
   });
+}
+
+/** Les Traits psychologiques en vigueur de `c` (`effectivePsychTraits`) que ni ses Traits ni ses Talents ne disent déjà. */
+function psychologiesAcquises(c: Combatant, cat: Catalogue): PsychTrait[] {
+  const dits = new Set((parsePsychTraits(traitsPortes(c, cat), cat).psychTraits ?? []).map((p) => identiteDeCiblage(p.type, p.cible)));
+  return effectivePsychTraits(c, cat).filter((p) => !dits.has(identiteDeCiblage(p.type, p.cible)));
 }
 
 /** La fiche du combattant `c`, les individus que nomment ses Traits par `nom` ; `null` pour une coque (`aUneFiche`). PUR. */
@@ -393,7 +433,10 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       const pa = effectiveArmourAt(c, l, cat);
       return pa > 0 ? [{ localisation: { id: l, nom: locationLabel(l, c.bodyShape) }, pa }] : [];
     }),
-    traits: (c.traits ?? []).map((tp) => ({ ...instance('traits', tp.id, traitLisible(tp, nom, cat), cat), desc: entreeDe('traits', tp.id, cat)?.desc ?? null })),
+    traits: [
+      ...(c.traits ?? []).map((tp) => ({ ...instance('traits', tp.id, traitLisible(tp, nom, cat), cat), desc: entreeDe('traits', tp.id, cat)?.desc ?? null })),
+      ...psychologiesAcquises(c, cat).map((p) => ({ ...instance('psychologies', p.type, libelleDePsy(p.type, p.cible, nom, cat), cat), desc: entreeDe('psychologies', p.type, cat)?.desc ?? null })),
+    ],
     mutations: (c.mutations ?? []).map((m) => ({ ...renvoyable('mutations', m.id, m.label, cat), desc: m.desc ?? null })),
     competences: c.skills.map((sk) => ({
       ...instance('skills', sk.id, skillInstanceLabel(sk, cat), cat), id: sk.id, ...(sk.spec === undefined ? {} : { spec: sk.spec }), valeur: testValue(c, { skill: sk }, undefined, cat),

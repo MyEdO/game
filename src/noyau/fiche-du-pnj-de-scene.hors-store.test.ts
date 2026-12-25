@@ -96,7 +96,7 @@ function monte(): void {
   s().lancerLaScene(sceneDeLaSoeur());
 }
 
-const soeur = (): Combatant => ficheDuPnjDeScene(s(), 'soeur')!;
+const soeur = (): Combatant => ficheDuPnjDeScene(s(), 'soeur', null)!;
 
 it('lit l’objet privé du PNJ sous le catalogue fourni à chaque lecture', () => {
   const id = 'objet-prive-du-pnj';
@@ -118,7 +118,7 @@ it('lit l’objet privé du PNJ sous le catalogue fourni à chaque lecture', () 
   };
   const registre = structuredClone(etat.fichesDesPnj);
   const libelle = (catalogue: ReturnType<typeof cataloguePour>) =>
-    ficheDuPnjDeScene({ ...etat, catalogue }, 'soeur')?.items?.find((item) => item.trappingId === id)?.label;
+    ficheDuPnjDeScene({ ...etat, catalogue }, 'soeur', null)?.items?.find((item) => item.trappingId === id)?.label;
 
   expect([libelle(a), libelle(b), libelle(a)]).toEqual([
     'Sceau privé du catalogue A',
@@ -152,7 +152,7 @@ it('admet l’apparence privée de l’objet du PNJ sous le catalogue fourni', (
     },
   };
   const lireObjet = (catalogue: typeof a) =>
-    ficheDuPnjDeScene({ ...etat, catalogue }, SOEUR.id)?.items?.find((item) => item.trappingId === objet);
+    ficheDuPnjDeScene({ ...etat, catalogue }, SOEUR.id, null)?.items?.find((item) => item.trappingId === objet);
   const registre = structuredClone(etat.fichesDesPnj);
 
   expect(lireObjet(a)).toMatchObject(attendu);
@@ -182,7 +182,7 @@ describe('la prière de la sœur se garde sur sa fiche', () => {
     prier();
     expect(journal()).toContain(COLERE.avertissement);
     s().entrerDansLaScene(AILLEURS);
-    s().entrerDansLaScene(sceneDeLaSoeur());
+    s().quitterLaScene('chez-la-soeur');
     expect(soeur().prieresDeRencontre).toEqual({});
     imposerLesD100(44);
     prier();
@@ -248,7 +248,7 @@ describe('le PNJ qui sort d’un combat garde sa fiche', () => {
   }
   const cbt = (id: string): Combatant => inBattleId(s().battle, id)!;
   const frapper = (id: string, ops: Parameters<typeof applyOps>[1]): void => {
-    applyOps(cbt(id), ops, { auteurId: null, idNeuf: s().forgerUnId, rng: battleRng() });
+    applyOps(cbt(id), ops, { auteurId: null, idNeuf: s().forgerUnId });
     banc.setState(touchActors(s()));
   };
   const fin = (): void => finalizeBattle(banc.getState, banc.setState);
@@ -275,6 +275,15 @@ describe('le PNJ qui sort d’un combat garde sa fiche', () => {
     fin();
     expect(s().scene!.entities.map((e) => e.id)).toEqual(['start', 'brute']);
     expect(s().fichesDesPnj.map((g) => g.fiche.id), 'la brute, debout, garde la sienne').toEqual(['brute']);
+  });
+
+  it('en fuite quand la rencontre s’achève, elle quitte la scène et le registre (VDM 11 l.267)', () => {
+    monte();
+    combat('enc-adverse');
+    frapper('brute', [{ op: 'effetDurable', effet: 'bete-en-fuite' }]);
+    fin();
+    expect(s().scene!.entities.map((e) => e.id)).toEqual(['start', 'soeur']);
+    expect(s().fichesDesPnj.map((g) => g.fiche.id)).toEqual(['soeur']);
   });
 
   it('alliée à la première rencontre, adverse à la seconde : son camp suit la déclaration du membre', () => {
@@ -321,7 +330,7 @@ describe('le registre et le temps', () => {
   it('un État daté expire à l’avance de l’horloge ; la guérison du jour agit sur la fiche gardée (LDB 72 l.18 ; LDB 18 l.296)', () => {
     monte();
     const fiche = soeur();
-    applyOps(fiche, [{ op: 'condition', id: { id: 'a-terre' }, value: 1, durationHours: 1 }, { op: 'wounds', amount: 4, ignoreTB: true, ignoreAP: true }], { idNeuf: s().forgerUnId, rng: battleRng(), now: s().gameTime } as never);
+    applyOps(fiche, [{ op: 'condition', id: { id: 'a-terre' }, value: 1, durationHours: 1 }, { op: 'wounds', amount: 4, ignoreTB: true, ignoreAP: true }], { idNeuf: s().forgerUnId, now: s().gameTime } as never);
     garderLesFichesDesPnj(banc.getState, banc.setState, [fiche]);
     expect(etats(soeur())).toContain('a-terre');
     s().avancerLHorloge(120);
@@ -359,7 +368,7 @@ describe('le registre et le temps', () => {
   it('un héros soigné hors combat se soigne de nouveau une fois la scène quittée (LDB 09 l.260)', () => {
     monte();
     const hero = structuredClone(s().party[0]);
-    applyOps(hero, [{ op: 'wounds', amount: 6, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: s().forgerUnId, rng: battleRng() });
+    applyOps(hero, [{ op: 'wounds', amount: 6, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: s().forgerUnId });
     resolveWoundsHeal(hero, 3, 1, true, auxDes(battleRng()), 0, { test: { skill: { id: 'guerison' } }, bandages: false } as never);
     banc.setState({ party: [hero] });
     expect(raisonDeModeDeSoin(s().party[0], 'blessures')).not.toBeNull();

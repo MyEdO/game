@@ -1,11 +1,11 @@
-import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { REGLES_DE_MAGIE, REGLES_DES_FLUX, TABLES_DE_SURINCANTATION, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import localisation from '../data/localisation.json';
 import skills from '../data/skills.json';
 import { datasetDe } from '../data/schemas/datasets';
 import type * as localisationDef from '../data/schemas/defs/localisation';
 import type * as skillsDef from '../data/schemas/defs/skills';
 
-const REGLES_D_INCANTATION: NonNullable<LivreDeTest['reglesOptionnelles.json']> = [
+export const REGLES_D_INCANTATION: NonNullable<LivreDeTest['reglesOptionnelles.json']> = [
   {
     type: 'reglesOptionnelles',
     id: 'magie-vdm-incantation',
@@ -14,12 +14,22 @@ const REGLES_D_INCANTATION: NonNullable<LivreDeTest['reglesOptionnelles.json']> 
     group: 'Magie',
     kind: 'flag',
     default: false,
+    coeur: '4e',
   },
   {
     type: 'reglesOptionnelles',
     id: 'magie-vdm-environnementale',
     label: 'Magie environnementale',
     ref: 'VDM 14 l.26',
+    group: 'Magie',
+    kind: 'flag',
+    default: false,
+  },
+  {
+    type: 'reglesOptionnelles',
+    id: 'magie-tenue-du-vent',
+    label: 'Tenue appropriée au Vent',
+    ref: 'LDB 46 l.150',
     group: 'Magie',
     kind: 'flag',
     default: false,
@@ -34,7 +44,8 @@ const REGLE_D_AVANTAGE: NonNullable<LivreDeTest['regles.json']> = [{
 
 export const LIVRE_D_INCANTATION = {
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, ...REGLES_D_INCANTATION],
-  'regles.json': REGLE_D_AVANTAGE,
+  'regles.json': [...REGLE_D_AVANTAGE, ...REGLES_DE_MAGIE],
+  'surincantation.json': TABLES_DE_SURINCANTATION,
   'localisation.json': datasetDe<typeof localisationDef>(localisation),
   'skills.json': datasetDe<typeof skillsDef>(skills),
 } satisfies LivreDeTest;

@@ -14,13 +14,13 @@ import { campaignStart } from '../engine/clock';
 import { allumerLesEtapes, reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { resetCadence } from '../engine/cadence';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason, weatherVisibiliteM } from '../engine/travelStages';
 import { t } from '../i18n';
 import { expositionDeLaNuit, modificateursDeVisibiliteDuTir } from './combatFlow';
 import { activeDayWeather, meteoDuLieu } from './meteoDuLieu';
 import { visibilityDRPenalty } from '../engine/seaWeather';
 import { tableSpec, tableStepDef } from './cascade';
-import { draineCascade, type PoseDe } from './cascade.testkit';
+import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { creditBourse } from './bourseFlow';
 import { sceneLieu } from './restFlow';
 import { reposEnVue } from './reposEnVue';
@@ -106,10 +106,10 @@ function neutraliseLaRoute(): void {
 }
 
 /** Les `kind` des étapes de la NUIT de halte, couchage dehors et sans repas. */
-function etapesDeLaNuit(): string[] {
+function etapesDeLaNuit(): (string | undefined)[][] {
   get().fenetreChoisir('repos', 'couchage', 'dehors', 'h'); get().fenetreChoisir('repos', 'pitance', 'rien', 'h');
   get().fenetreValider('repos');
-  return get().pendingCascade?.participants.map((s) => s.kind) ?? [];
+  return get().pendingCascade?.participants.map((s) => [s.kind, s.participants?.[0].difficulty]) ?? [];
 }
 
 beforeEach(() => { seedBattleRng(1); resetDesFixes(); resetCadence(); });
@@ -144,7 +144,7 @@ describe('#2533 (1) — halte de voyage : le lieu de la ROUTE, la météo du JOU
     draineCascade(get);
     expect(get().pendingRest?.travelHalt).toBe(true);
     expect(expositionDeLaNuit(get).severite).toBe('extreme');
-    expect(etapesDeLaNuit(), 'abri de fortune sous l’averse du jour').toContain('abri-de-fortune');
+    expect(etapesDeLaNuit(), 'le camp sous l’averse du jour (LDB 09 l.554)').toContainEqual(['campement', 'difficile']);
   });
 
   it('test opposé, Étapes allumées : beau temps posé sur la route, blizzard sur la scène de départ — aucune Exposition', () => {
@@ -155,7 +155,7 @@ describe('#2533 (1) — halte de voyage : le lieu de la ROUTE, la météo du JOU
     poseMeteo('beau');
     draineCascade(get);
     expect(expositionDeLaNuit(get).severite).toBe('clement');
-    expect(etapesDeLaNuit()).not.toContain('abri-de-fortune');
+    expect(etapesDeLaNuit()).toContainEqual(['campement', 'accessible']);
   });
 
   it('Étapes éteintes (défaut) : la route n’a pas de météo, la nuit lit la scène de départ (#2533 c.6071899887)', () => {
@@ -179,6 +179,7 @@ describe('#2533 — interruption puis reprise à budget nul : le jour interrompu
     expect(get().travelPlan?.interrupted).toBe(true);
     expect(activeDayWeather(get()), 'le jour interrompu garde sa météo').toBe('pluie-diluvienne');
     get().fenetreFermer('recitDeVoyage'); // « Faire face » : le combat s'ouvre
+    draineCascade(get);
     expect(get().battle!.combatants.every((c) => c.envWeather === 'pluie-diluvienne'), 'l’embuscade lit la météo du jour').toBe(true);
 
     // Victoire simulée, puis reprise le MÊME jour : les 6 h sont marchées (LDB 51 l.195).
@@ -204,8 +205,9 @@ describe('#5493 — l’embuscade de voyage s’ouvre sous LA météo du lieu, r
     poseMeteo('pluie-diluvienne');
     draineCascade(get, 200, poseEmbuscade);
     get().fenetreFermer('recitDeVoyage');
+    draineCascade(get);
     expect(get().battle!.combatants.map((c) => c.envWeather)).toEqual(get().battle!.combatants.map(() => 'pluie-diluvienne'));
-    expect(meteoDuLieu(get())).toEqual({ temps: 'pluie-diluvienne', visibilite: 'brouillard' });
+    expect(meteoDuLieu(get())).toEqual({ temps: 'pluie-diluvienne', subi: 'pluie-diluvienne', visibiliteM: weatherVisibiliteM('pluie-diluvienne', get().catalogue), visibilite: 'brouillard' });
     expect(modificateursDeVisibiliteDuTir(get, 100).map((m) => m.dr)).toEqual([visibilityDRPenalty('brouillard', 100, get().catalogue)]);
   });
 
@@ -215,6 +217,7 @@ describe('#5493 — l’embuscade de voyage s’ouvre sous LA météo du lieu, r
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
     draineCascade(get, 200, poseEmbuscade);
     get().fenetreFermer('recitDeVoyage');
+    draineCascade(get);
     expect(get().battle!.combatants.map((c) => c.envWeather)).toEqual(get().battle!.combatants.map(() => 'pluie'));
   });
 });
@@ -231,6 +234,7 @@ describe('#2533 — la reprise clôt le jour interrompu au log, avant toute halt
     const jours = get().travelPlan!.recap!.days;
     const jour = structuredClone(jours[jours.length - 1]);
     get().fenetreFermer('recitDeVoyage');
+    draineCascade(get);
     set({ battle: null, mode: 'exploration' });
     neutraliseLaRoute();
     return jour;
@@ -261,6 +265,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
     draineCascade(get, 200, poseEmbuscade);
     expect(get().travelPlan?.interrupted).toBe(true);
     get().fenetreFermer('recitDeVoyage');
+    draineCascade(get);
     set({ battle: null, mode: 'exploration' });
     neutraliseLaRoute();
   }
@@ -276,7 +281,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
     get().reprendreLeVoyage();
     const log = get().travelPlan!.log!;
     expect(log, 'le jour interrompu est clos, tel quel').toEqual([jourInterrompu]);
-    expect(ouvertureDEtape(), 'la journée neuve passe le seuil de l’Étape suivante : la fin de la précédente, puis sa Météo').toEqual(['etapeFinDEtape', 'etape-meteo']);
+    expect(ouvertureDEtape(), 'la journée neuve joue son trajet et passe le seuil de l’Étape suivante : la fin de la précédente, puis sa Météo').toEqual(['suiteDuTrajet', 'etapeFinDEtape', 'etape-meteo']);
   });
 
   it('à pied, nuit passée en scène puis reprise : une carte = un jour, la journée neuve a sa météo', () => {
@@ -291,7 +296,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
     const log = get().travelPlan!.log!;
     expect(log).toHaveLength(1);
     expect(log[0].hours).toBeLessThanOrEqual(6.01);
-    expect(ouvertureDEtape(), 'la journée neuve passe le seuil de l’Étape suivante : la fin de la précédente, puis sa Météo').toEqual(['etapeFinDEtape', 'etape-meteo']);
+    expect(ouvertureDEtape(), 'la journée neuve joue son trajet et passe le seuil de l’Étape suivante : la fin de la précédente, puis sa Météo').toEqual(['suiteDuTrajet', 'etapeFinDEtape', 'etape-meteo']);
   });
 
   it('allure forcée, conducteur joueur : la journée neuve ouvre la Conduite d’attelage à la porte, aucun Test roulé hors porte', () => {
@@ -334,9 +339,8 @@ describe('#2533 — Plein air réussi dispense la nuit de son Exposition (EDOC 0
     expect(get().travelPlan!.log![0].pleinAir).toBe(true);
     expect(expositionDeLaNuit(get).severite).toBe('clement');
     expect(reposEnVue(get())!.temps, 'le repos en vue dit le Plein air qui dispense la nuit').toEqual({ severite: 'clement', pleinAir: true, abrite: false });
-    const nuit = etapesDeLaNuit();
-    expect(nuit).not.toContain('abri-de-fortune');
-    expect(nuit).not.toContain('exposition-nocturne');
+    expect(etapesDeLaNuit(), 'le camp garde la Difficulté de l’averse (LDB 09 l.554)').toContainEqual(['campement', 'difficile']);
+    expect(draineEtapes(get, 60, () => 100).map((e) => e.kind)).not.toContain('exposition-nocturne');
   });
 
   it('test opposé, échec : les deux Expositions se jouent (LDB 18 l.328, EDOC 08 l.90)', () => {
@@ -345,7 +349,8 @@ describe('#2533 — Plein air réussi dispense la nuit de son Exposition (EDOC 0
     expect(get().travelPlan!.log![0].pleinAir).toBeUndefined();
     expect(expositionDeLaNuit(get).severite).toBe('extreme');
     expect(reposEnVue(get())!.temps, 'le repos en vue dit le temps de chien').toEqual({ severite: 'extreme', pleinAir: false, abrite: false });
-    expect(etapesDeLaNuit()).toContain('abri-de-fortune');
+    expect(etapesDeLaNuit()).toContainEqual(['campement', 'difficile']);
+    expect(draineEtapes(get, 60, () => 100).map((e) => e.kind)).toContain('exposition-nocturne');
   });
 });
 

@@ -3,7 +3,7 @@
  * Fonctions PURES de l'état lu (engine + path/footprint/zones/scene) ;
  * les gestes qui écrivent la bataille vivent dans `combatPlacement.ts`.
  */
-import { campOf } from '../../engine/relations';
+import { campOf, effectivelyHostile } from '../../engine/relations';
 import type { BattleState } from '../etat';
 import type { Combatant, EffectSource } from '../../engine/types';
 import { DIR8_DELTA, secteurDe, type Dir8 } from '../../geometry/dir8';
@@ -12,24 +12,28 @@ import { Scene, isWalkable, rectJouable } from './scene';
 import { Pt, MoveEnv, tileKey, tileFromKey, pointDeCase, climbTraverseFor, walkComponentsFrom, walkComponentAt } from './path';
 import {
   auContact,
-  debordDuCorps,
+  distanceAuSol,
   EN_DECA_M,
   footprintTiles,
   footprintN,
-  footprintsOverlap,
   occupiesTile,
   porteParLaScene,
   rayonDeLEntite,
   rayonDuCorps,
+  footprintsOverlap,
+  distanceDeContact,
 } from './footprint';
 import { espaceDeLaScene, memeNiveau, type CorpsEnPlace } from './espaceDeLaScene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
-import { inBattleId } from './combatants';
+import { estSuspendu, inBattleId } from './combatants';
+import { adversairesEngages } from '../combat/surnombre';
+import { cibleDegagee, losClear, pointDeVueDe, type VoileDeVue } from './lineOfSight';
 import { sizeGap } from '../../engine/size';
 import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
 import type { Designe } from '../../engine/journal';
-import { losBlockingTiles, barrierTilesFor, type PartDeZone } from './zones';
+import { barrierTilesFor } from './zones';
+import { terrainsFermesA } from './passages';
 import { chebyshev, distanceEntre, porteeEnCases, type GridPt } from '../../engine/grid';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -84,8 +88,8 @@ const barreA = (mover: Combatant | string, cat: Catalogue) => (c: Combatant): bo
 const traverseSansArret = (mover: Combatant, cat: Catalogue) => (c: Combatant): boolean =>
   footprintN(mover) <= 1 && c.id !== mover.id && c.id !== mover.riderId && sizeGap(c.size, mover.size, cat) < 0;
 
-/** Le combattant a-t-il un corps posé et debout, que la scène ne porte pas (`porteParLaScene`) ? */
-const tientSaPlace = (c: Combatant): c is Combatant & { pos: NonNullable<Combatant['pos']> } => !isOutOfAction(c) && !!c.pos && !porteParLaScene(c);
+/** Le combattant a-t-il un corps posé et debout, que ni la scène (`porteParLaScene`) ni un autre (`estSuspendu`) ne porte ? */
+const tientSaPlace = (c: Combatant): c is Combatant & { pos: NonNullable<Combatant['pos']> } => !isOutOfAction(c) && !!c.pos && !porteParLaScene(c) && !estSuspendu(c);
 
 /** Les corps des combattants que `retenu` garde (`tientSaPlace`), sur une scène au déplacement libre. */
 export const corpsEnPlace = (scene: Scene, combatants: readonly Combatant[], retenu: (c: Combatant) => boolean, cat: Catalogue): CorpsEnPlace[] =>
@@ -116,6 +120,29 @@ export function seChevauchent(scene: Scene, a: Combatant, b: Combatant, cat: Cat
   return distanceEntre(echelleDe(scene), a.pos, b.pos) * mpt < rayonDuCorps(a, mpt, cat) + rayonDuCorps(b, mpt, cat) - EN_DECA_M;
 }
 
+/** Le pas d'un chemin continu, en mètres (`enPas`). */
+const PAS_CONTINU_M = 0.25;
+
+/** `chemin` pas à pas : ses cases sur une grille ; au déplacement libre, ses segments découpés tous les `PAS_CONTINU_M`. */
+export function enPas(scene: Scene, chemin: readonly Pt[]): Pt[] {
+  if (scene.deplacement !== 'libre') return [...chemin];
+  const echelle = echelleDe(scene), pas = PAS_CONTINU_M / sceneMetresPerTile(scene);
+  return chemin.flatMap((p, i) => {
+    if (!i) return [p];
+    const de = chemin[i - 1], n = Math.max(1, Math.ceil(distanceEntre(echelle, de, p) / pas));
+    return Array.from({ length: n }, (_, k) => (k === n - 1 ? p : { ...de, x: de.x + (p.x - de.x) * (k + 1) / n, y: de.y + (p.y - de.y) * (k + 1) / n }));
+  });
+}
+
+/** Le premier pas de `chemin` où le corps de `mover` chevauche l'un de `corps`, et ce corps. */
+export function premierHeurt(scene: Scene, mover: Combatant, chemin: readonly Pt[], corps: readonly Combatant[], cat: Catalogue): { pas: number; corps: Combatant } | undefined {
+  for (let pas = 1; pas < chemin.length; pas++) {
+    const heurte = corps.find((c) => seChevauchent(scene, { ...mover, pos: chemin[pas] }, c, cat));
+    if (heurte) return { pas, corps: heurte };
+  }
+  return undefined;
+}
+
 /** Le camp de `active` à son contact (`auContact`), lui compris. LDB 15 l.12. */
 export function campAuContact(scene: Scene | null, battle: BattleState, active: Combatant): Combatant[] {
   return battle.combatants.filter((c) => campOf(c) === campOf(active) && (c.id === active.id || auContact(scene, active, c)));
@@ -125,7 +152,8 @@ export function campAuContact(scene: Scene | null, battle: BattleState, active: 
  * Contraintes de déplacement de `mover` assemblées en UN point (le seul) : transit (`occupied`),
  * empreinte (`footprintN`), arrêt interdit (`cannotStopOn`). Tout calcul de portée/chemin d'un
  * combattant passe ce `MoveEnv` aux fonctions de `path.ts` → l'invariant « on ne finit pas sur une
- * autre créature » ne peut plus être oublié par un appelant. (`jump` non fixé : le combat ne saute pas.)
+ * autre créature » ne peut plus être oublié par un appelant. `jump` n'y est pas : le saut est un geste à part
+ * (`sautsDuTour`, `noyau/saut.ts`).
  * Au déplacement libre s'y ajoutent les corps des autres (`corpsEnPlace`), son couple excepté, son rayon, et les
  * barrières, dont le disque arrête son centre.
  */
@@ -133,6 +161,7 @@ export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combata
   // `swim` : terrains d'élection du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
   // marine) qu'il traverse bien que `walkable:false`. Omis si aucun (le sol byte-identique à l'ancien env).
   const swim = requiredTerrains(mover);
+  const terrainsFermes = terrainsFermesA(mover, cat);
   // `traverse` : Grimpant (LDB 85 l.160-162) — omis si aucune capacité (byte-identique à l'ancien env).
   const traverse = climbTraverseFor(mover.traits);
   const corpsDe = (libre: Scene, retenu: (c: Combatant) => boolean) =>
@@ -142,6 +171,7 @@ export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combata
   const rayonM = scene?.deplacement === 'libre' ? rayonDuCorps(mover, sceneMetresPerTile(scene), cat) : null;
   return {
     blocked: occupied(scene, battle, mover, cat), foot: footprintN(mover), noStop: cannotStopOn(scene, battle, mover, cat),
+    ...(terrainsFermes ? { terrainsFermes } : {}),
     ...(scene && rayonM !== null ? {
       corps: [...corpsDe(scene, barreA(mover, cat)), ...barrieres(rayonM)], corpsTraverses: corpsDe(scene, traverseSansArret(mover, cat)),
       corpsEcartes: corpsDe(scene, (c) => c.id !== mover.id && !barreA(mover, cat)(c) && !traverseSansArret(mover, cat)(c)), rayonM,
@@ -149,6 +179,16 @@ export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combata
     ...(swim.length ? { swim: new Set(swim) } : {}),
     ...(traverse ? { traverse } : {}),
   };
+}
+
+/** La case d'arrivée d'un franchissement est-elle interdite à `mover` : transit bloqué OU arrêt interdit, les deux
+ *  ensembles de son `MoveEnv` (on ne finit jamais sur une autre créature, `cannotStopOn`) ? Au déplacement libre, son
+ *  corps y tient-il parmi les autres ? */
+export function arriveeOccupee(scene: Scene, battle: BattleState, mover: Combatant, to: Pt, cat: Catalogue): boolean {
+  const env = moveEnv(scene, battle, mover, cat);
+  if (scene.deplacement === 'libre') return !espaceDeLaScene(scene, cat).pour(rayonDuCorps(mover, sceneMetresPerTile(scene), cat)).tient(to, [...env.corps ?? [], ...env.corpsTraverses ?? []]);
+  const k = tileKey(to.x, to.y, to.z ?? 0);
+  return env.blocked.has(k) || !!env.noStop?.has(k);
 }
 
 /**
@@ -243,14 +283,13 @@ function formationLibre(scene: Scene, groupe: Pt, membres: readonly MembreDuRang
   return poses;
 }
 
-/** Une figure tient-elle DEBOUT en (x, y), à l'étage de `depart` : la case sur la carte, hors des cases `tenues`
- *  (clés `tileKey`, lues à chaque appel), marchable à cet étage (`isWalkable`) et joignable à pied depuis `depart`
+/** Une figure tient-elle DEBOUT en (x, y), à l'étage `etage`, celui de `depart` d'office : la case sur la carte, hors
+ *  des cases `tenues` (clés `tileKey`, lues à chaque appel), marchable à cet étage (`isWalkable`) et joignable à pied depuis `depart`
  *  (`walkComponentsFrom`). Socle de `formationDeCombat` et de la troupe de l'éditeur (`poserUneTroupe`). PUR. */
-export function tientDebout(scene: Scene, depart: Pt, tenues: ReadonlySet<string>, cat: Catalogue = catalogueDuProcessus()): (x: number, y: number) => boolean {
-  const z = depart.z ?? 0;
+export function tientDebout(scene: Scene, depart: Pt, tenues: ReadonlySet<string>, cat: Catalogue = catalogueDuProcessus()): (x: number, y: number, etage?: number) => boolean {
   const { w, h } = scene.dimensions;
   const composantes = walkComponentsFrom(scene, depart, cat);
-  return (x, y) => x >= 0 && y >= 0 && x < w && y < h
+  return (x, y, z = depart.z ?? 0) => x >= 0 && y >= 0 && x < w && y < h
     && !tenues.has(tileKey(x, y, z)) && isWalkable(scene, x, y, z, undefined, cat)
     && composantes.has(walkComponentAt(scene, x, y, z, cat) ?? -1);
 }
@@ -383,9 +422,9 @@ export function entreDansLaZone(scene: Scene, rect: { x: number; y: number; z?: 
  *  - effets DÉCLENCHÉS d'aire (`TriggeredEffect.on = {near, radiusMeters}`, triggeredEffects : tout
  *    Trait/Talent/Atout/État qui pose une zone SOURCE-AGNOSTIQUE → `GameOp[]` à chaque cible).
  * Le tri par distance sert le plafond « N plus proches » (Tir de zone) ; les autres applicateurs sont
- * insensibles à l'ordre (effet indépendant par cible). `dist` (défaut : centre à centre, moins le débord du corps,
- * `debordDuCorps`, Z-AWARE #798) est surchargeable pour une distance d'EMPREINTE (footprint-aware, `distanceDeCombat`)
- * quand la Taille des combattants compte (effets déclenchés d'aire centrés sur un combattant).
+ * insensibles à l'ordre (effet indépendant par cible). `dist` (défaut : du centre au corps du combattant, `distanceAuSol`,
+ * Z-AWARE #798) est surchargeable pour une distance entre deux corps (`distanceDeCombat`), celle des effets déclenchés
+ * d'aire centrés sur un combattant.
  * CHOIX z du défaut : une aire de zone (souffle, munition, zone déclenchée) est HORIZONTALE — elle ne
  * porte qu'un centre `Pt` (jamais de portée verticale à mesurer) ; le défaut ne compte donc QUE les
  * combattants du MÊME étage que `center` (`memeNiveau`), les autres valant `Infinity` (hors rayon,
@@ -396,16 +435,23 @@ export function entreDansLaZone(scene: Scene, rect: { x: number; y: number; z?: 
 export function combatantsWithinRadius(
   scene: Scene | null, center: Pt, radiusTiles: number, combatants: Combatant[], filter?: (c: Combatant) => boolean,
   dist: (center: Pt, c: Combatant) => number = (ctr, c) =>
-    memeNiveau(scene, ctr, c.pos!) ? distanceEntre(echelleDe(scene), ctr, c.pos!) - debordDuCorps(scene, c) : Infinity,
+    memeNiveau(scene, ctr, c.pos!) ? distanceAuSol(scene, { pos: ctr }, { ...c, pos: c.pos! }) : Infinity,
 ): Combatant[] {
   return combatants
     .filter((c) => c.pos && dist(center, c) <= radiusTiles && (!filter || filter(c)))
     .sort((a, b) => dist(center, a) - dist(center, b));
 }
 
-/** Ce qui bloque la Ligne de Vue (zones opaques : Fumée du Souffle…) — L11 : lu de `battle.zones`. */
-export const smokeOf = (battle: Pick<BattleState, 'zones'>): PartDeZone[] => losBlockingTiles(battle.zones);
-
+/** Les adversaires en action d'`auteur` que son choix peut désigner : Engagés avec lui, à `portee` mètres, en Ligne de Vue à
+ *  travers `voile`. HEPG 30 ; TOS 29 ; SWC 04 l.147 */
+export function adversairesADesigner({ scene, combatants, voile }: { scene: Scene | null; combatants: readonly Combatant[]; voile: VoileDeVue }, auteur: Combatant, { engages, portee, enVue }: { engages?: true; portee?: number; enVue?: true }, cat: Catalogue): Combatant[] {
+  const depuis = auteur.pos;
+  const auContactDe = engages && adversairesEngages({ active: auteur, battle: { combatants } }, cat);
+  return !depuis ? [] : combatants.filter((c) => c.pos && !isOutOfAction(c, cat) && effectivelyHostile(auteur, c)
+    && (!auContactDe || auContactDe.includes(c))
+    && (portee === undefined || distanceDeContact(scene, auteur, c, cat) * sceneMetresPerTile(scene) <= portee)
+    && (!enVue || !scene || cibleDegagee(scene, pointDeVueDe(auteur, depuis), c, (de, vers) => losClear(scene, de, vers, voile, cat), cat)));
+}
 /** Cosinus du demi-angle du champ de vision avant : 67,5°, la largeur des trois directions avant d'une grille. LDB 14 l.62 */
 const COS_DU_FRONT = Math.cos((3 * Math.PI) / 8);
 
@@ -420,12 +466,16 @@ export function isFlankOrRear(targetFacing: Dir8, dirToAttacker: Dir8 | GridPt):
 /** Instantané de `annulerLeDeplacement` (R6/LOT 6, #199) : ce que capture le PREMIER segment de Mouvement (ou de
  *  poussée d'engin, `pushCommitTile`) du Tour, pour tout défaire tant qu'aucune Action n'a été prise —
  *  positions de TOUS les combattants (un grand/une poussée a pu en déplacer d'autres), orientation,
- *  `movedPreAction` et le `loseNextMovement` que la poussée pose sur les servants (siegePush.ts). */
+ *  `movedPreAction`, les deux réserves de déplacement, la visée de chacun et le `loseNextMovement` que la poussée pose sur les servants (siegePush.ts). */
 export interface MoveSnapshot {
   pos: Record<string, Pt>;
   facing: Record<string, Dir8>;
   movedPreAction: boolean;
+  reserveDeMouvement: BattleState['reserveDeMouvement'];
+  moveDeFuite: BattleState['moveDeFuite'];
   loseNextMovement: Record<string, EffectSource | undefined>;
+  /** La visée que le Mouvement gâche, retirée d'ici quand un autre geste la gâche aussi (`gacherLaVisee`). CRB 036 l.175 */
+  visee: Record<string, Combatant['aiming']>;
   /** L'engin que le segment a poussé. */
   poussee?: Designe;
 }
@@ -437,6 +487,9 @@ export function captureMoveSnapshot(battle: BattleState, facing: Record<string, 
     pos: Object.fromEntries(battle.combatants.filter((c) => c.pos).map((c) => [c.id, { ...c.pos! }])),
     facing: { ...facing },
     movedPreAction: battle.movedPreAction,
+    reserveDeMouvement: battle.reserveDeMouvement,
+    moveDeFuite: battle.moveDeFuite,
     loseNextMovement: Object.fromEntries(battle.combatants.map((c) => [c.id, c.loseNextMovement])),
+    visee: Object.fromEntries(battle.combatants.map((c) => [c.id, c.aiming])),
   };
 }

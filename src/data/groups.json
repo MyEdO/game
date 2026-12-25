@@ -89,6 +89,7 @@
     "id": "clan-eshin",
     "type": "groups",
     "label": "Clan Eshin",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 17,
@@ -105,6 +106,7 @@
     "id": "clan-treecherik",
     "type": "groups",
     "label": "Clan Treecherik",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 17,
@@ -115,6 +117,7 @@
     "id": "clan-mors",
     "type": "groups",
     "label": "Clan Mors",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 20,
@@ -125,6 +128,7 @@
     "id": "clan-rictus",
     "type": "groups",
     "label": "Clan Rictus",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 22,
@@ -135,6 +139,7 @@
     "id": "clan-pestilens",
     "type": "groups",
     "label": "Clan Pestilens",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 24,
@@ -145,6 +150,7 @@
     "id": "clan-skrat",
     "type": "groups",
     "label": "Clan Skrat",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 24,
@@ -155,6 +161,7 @@
     "id": "clan-morbidus",
     "type": "groups",
     "label": "Clan Morbidus",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 24,
@@ -165,6 +172,7 @@
     "id": "clan-gratzz",
     "type": "groups",
     "label": "Clan Gratzz",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 24,
@@ -175,6 +183,7 @@
     "id": "clan-septik",
     "type": "groups",
     "label": "Clan Septik",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 25,
@@ -185,6 +194,7 @@
     "id": "clan-moulder",
     "type": "groups",
     "label": "Clan Moulder",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 27,
@@ -195,6 +205,7 @@
     "id": "clan-gritus",
     "type": "groups",
     "label": "Clan Gritus",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 28,
@@ -205,6 +216,7 @@
     "id": "clan-skryre",
     "type": "groups",
     "label": "Clan Skryre",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 30,
@@ -221,6 +233,7 @@
     "id": "clan-vrrtkin",
     "type": "groups",
     "label": "Clan Vrrtkin",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 30,
@@ -231,6 +244,7 @@
     "id": "clan-galeux",
     "type": "groups",
     "label": "Clan Galeux",
+    "tribu": true,
     "source": {
       "book": "rat-cornu",
       "page": 17
@@ -240,6 +254,7 @@
     "id": "clan-scruten",
     "type": "groups",
     "label": "Clan Scruten",
+    "tribu": true,
     "source": {
       "book": "rat-cornu",
       "page": 17
@@ -309,6 +324,7 @@
     "id": "teutogen",
     "type": "groups",
     "label": "Teutogen",
+    "tribu": true,
     "source": {
       "book": "middenheim",
       "page": 159,
@@ -998,7 +1014,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 59,
-      "note": "ZI 05 l.298"
+      "note": "ZI 05 l.309"
     }
   },
   {
@@ -1088,6 +1104,66 @@
       "book": "empire-en-ruine",
       "page": 18,
       "note": "EER 010 l.35"
+    }
+  },
+  {
+    "id": "asur-de-caledor",
+    "type": "groups",
+    "label": "Asur de Caledor",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.5"
+    }
+  },
+  {
+    "id": "asur-d-ellyrion",
+    "type": "groups",
+    "label": "Asur d’Ellyrion",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.13"
+    }
+  },
+  {
+    "id": "asur-d-avelorn",
+    "type": "groups",
+    "label": "Asur d’Avelorn",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.25"
+    }
+  },
+  {
+    "id": "asur-de-saphery",
+    "type": "groups",
+    "label": "Asur de Saphery",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.33"
+    }
+  },
+  {
+    "id": "monstres-marins",
+    "type": "groups",
+    "label": "Monstres marins",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 72,
+      "note": "HEPG 32 l.31"
+    }
+  },
+  {
+    "id": "goules",
+    "type": "groups",
+    "label": "Goules",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 57,
+      "note": "LSS 38 l.15-25"
     }
   },
   {
@@ -1201,6 +1277,16 @@
       "note": "ADE II 04 l.118-133"
     },
     "maison": "Porté par les créatures que leur nom dit troll. Lecture révisable."
+  },
+  {
+    "id": "rats-ogres",
+    "type": "groups",
+    "label": "Rats-ogres",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 57,
+      "note": "LSS 38 l.15-25"
+    }
   },
   {
     "id": "geants",
@@ -1482,5 +1568,62 @@
       "note": "LDB 51 l.221"
     },
     "maison": "Groupe composite (#7502) : les bandits, les monstres et pire que la route abrite (EDOC 08 l.227), qu’une embuscade sans participants nommés oppose au groupe. Lecture révisable."
+  },
+  {
+    "id": "khaine",
+    "type": "groups",
+    "label": "Suivants de Khaine",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 51,
+      "note": "TOS 16 l.41"
+    }
+  },
+  {
+    "id": "heritiers-de-mathlann",
+    "type": "groups",
+    "label": "Héritiers de Mathlann",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 31,
+      "note": "SWC 03 l.418"
+    }
+  },
+  {
+    "id": "morts-vivants-de-chair",
+    "type": "groups",
+    "label": "Morts-vivants de chair et d’os",
+    "inclut": [
+      "mort-vivant"
+    ],
+    "exceptGroups": [
+      "morts-vivants-etheres"
+    ],
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 121,
+      "note": "RM 48 l.103"
+    },
+    "maison": "Groupe composite (#7495) : les morts-vivants que blesse une arme ordinaire, donc hormis les éthérés. Lecture révisable."
+  },
+  {
+    "id": "middenheimers",
+    "type": "groups",
+    "label": "Middenheimers",
+    "source": {
+      "book": "salzenmund",
+      "page": 111,
+      "note": "Salzenmund 56 l.61"
+    }
+  },
+  {
+    "id": "nordlanders",
+    "type": "groups",
+    "label": "Nordlanders",
+    "source": {
+      "book": "salzenmund",
+      "page": 111,
+      "note": "Salzenmund 56 l.61"
+    }
   }
 ]

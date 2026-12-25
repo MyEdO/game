@@ -1,6 +1,7 @@
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import { DEMI_RONDE, PARAPET, type PlanDeRonde, type TraveeDeRonde } from './ronde';
 import { atelierDeBati, flush, type AtelierDeBati, type PointDeBati } from './atelier';
+import { couleur } from './lot';
 import type { PorteDuBati } from './portesDuBati';
 
 const pierre = 0xb5ab9b, chaperon = 0xd3cbbd, fer = 0x433c33, acier = 0x756e63, chene = 0x795335;
@@ -45,8 +46,23 @@ function arcatures(a: AtelierDeBati, l: number, r: number, sol: number, pied = 0
   }
 }
 
+/** La pierre des tours pour laquelle les teintes de l'ouvrage sont écrites. */
+const PIERRE_DES_TEINTES = 0x9d968b;
+/** L'atelier dont chaque pierre prend la nuance de `pierre`. */
+function nuancer(a: AtelierDeBati, pierre: string): AtelierDeBati {
+  const p = couleur(pierre);
+  const nuance = (mat: string | undefined, c: number) => mat !== 'stone' ? c
+    : [16, 8, 0].reduce((s, o) => s | Math.min(255, Math.round(((c >> o) & 255) * ((p >> o) & 255) / ((PIERRE_DES_TEINTES >> o) & 255))) << o, 0);
+  return {
+    ...a,
+    face: (mat, c, ...reste) => a.face(mat, nuance(mat, c), ...reste),
+    box: (x, y, z, w, h, d, mat, c, ...reste) => a.box(x, y, z, w, h, d, mat, c && nuance(mat, c), ...reste),
+  };
+}
+
 /** Le bandeau suit les pans successifs des deux culées, même si une arête tombe en plein raccord. */
-function maconnerie(a: AtelierDeBati, travee: TraveeDeRonde) {
+function maconnerie(atelier: AtelierDeBati, travee: TraveeDeRonde) {
+  const a = nuancer(atelier, travee.pierre);
   const { face, box } = a;
   const { coupes, gauche: debut, droite: fin, l, r, sol } = travee;
   const ronde = sol - 0.08;
@@ -339,7 +355,7 @@ function herse(a: AtelierDeBati, appuis: TraveeDeRonde, baies: PlanDeRonde['baie
 export function poserArchesFluviales(atelier: AtelierDeBati, ronde: Pick<PlanDeRonde, 'travees' | 'baies'>) {
   const courtines: { x: number; y: number }[][] = [];
   for (const travee of ronde.travees) {
-    atelier.rattacher(travee.emprise, null, 'masse');
+    atelier.rattacher(`travee-${travee.emprise}`, null, 'masse');
     atelier.base(travee.centre.x, travee.centre.z, travee.angle);
     maconnerie(atelier, travee);
     if (travee.type === 'chenal') herse(atelier, travee, ronde.baies);

@@ -6,17 +6,19 @@
 import type { Combatant } from '../engine/types';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import type { Possession } from '../engine/possession';
-import type { Compagnie, Jeu, MembreDeLaReserve, PorteurDObjectif } from './etat';
+import type { Compagnie, Jeu, MembreDeLaReserve, Objective, PorteurDObjectif } from './etat';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
-import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { lieuDeLaFaction, noeudDe, tenantDe } from '../engine/factions';
+import { lieuDeLaFaction, noeudDe, relationsDe, tenantDe } from '../engine/factions';
+import { nombreDHommes } from '../engine/effectifs';
 import type { Tenant } from '../data/schemas/grammaire/faction';
 import { isOutOfAction } from '../engine/conditions';
 import { refusDeRecuperation } from '../engine/rest';
 import { catalogueDu } from '../engine/catalogueDu';
+import { conscienceDe } from '../engine/gages';
 import { dayIndex } from '../engine/clock';
 import { actorIn } from './monde/combatants';
 import { caracDuCombattant, nombreDeMisHorsDeCombat, type Referent } from '../engine/formule';
@@ -48,6 +50,15 @@ export interface CampsDeLaRencontre {
 export const compagnieParId = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): Compagnie | undefined =>
   s.compagnies.find((c) => c.id === id);
 
+/** La compagnie `c` est-elle celle d'un joueur : ni pilotée, ni la garde d'un lieu. PUR. */
+export const estDUnJoueur = (c: Pick<Compagnie, 'pilotage' | 'garde'>): boolean => !c.pilotage && !c.garde;
+
+/** La première affaire en attente du tour est-elle une rixe (`RencontreDuTour.rixe`). PUR. LDB 18 l.30 ; MyEdO/game#7194 */
+export const rixeEnCours = (s: Pick<Jeu, 'tourDeCampagne'>): boolean => {
+  const r = s.tourDeCampagne?.rencontres[0];
+  return r !== undefined && 'lieu' in r && 'camps' in r && r.rixe === true;
+};
+
 /** La compagnie `id` désignée au journal : son id, son libellé (son id, absente de `s`). */
 export const designeLaCompagnie = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): Designe => ({ id, nom: compagnieParId(s, id)?.label ?? id });
 
@@ -60,6 +71,13 @@ export function effectifDeLaCompagnie(s: EtatDesCompagnies, id: IdDeCompagnie): 
   const reserve = c ? herosDeLaReserve(c) : [];
   return id === s.compagnieDuGroupe ? [...s.party, ...reserve] : reserve;
 }
+
+/** L'état tel que le lit la compagnie `id` quand elle agit : ses membres vivants y sont le groupe engagé, sans navire de
+ *  campagne ; celui du groupe, l'état lui-même. PUR. MyEdO/game#7625 */
+export const vueDeLaCompagnie = <S extends EtatDesCompagnies & Pick<Jeu, 'vessel'>>(s: S, id: IdDeCompagnie): S => (id === s.compagnieDuGroupe ? s : {
+  ...s, party: effectifDeLaCompagnie(s, id).filter((h) => !h.dead), compagnieDuGroupe: id, vessel: null,
+  compagnies: s.compagnies.map((c) => (c.id === id ? { ...c, reserve: [] } : c)),
+});
 
 /** Les membres vivants de la compagnie `id` de `s` détachés d'une autre (`Combatant.gages`) : ceux qu'elle emploie. Lus
  *  par les sièges d'une affaire (`siegesDeLaRencontre`) et la tenue d'une compagnie de l'IA (`tientAuMonde`). PUR.
@@ -93,16 +111,39 @@ export function effectifDesVoyageurs(s: EtatDesCompagnies, voyageurs: VoyageursD
   return effectifDeLaCompagnie(s, voyageurs.compagnie).filter((h) => !loges.has(h.id));
 }
 
+/** Les vivants de `voyageurs` que leur Conscience professionnelle retient chez eux (`conscienceDe`, `sedentaire`) ; aucun
+ *  quand personne d'autre ne part. AA 09 l.461 */
+export function sedentairesParmi(voyageurs: readonly Combatant[], cat: Catalogue): Combatant[] {
+  const vivants = voyageurs.filter((h) => !h.dead);
+  const restent = vivants.filter((h) => conscienceDe(h.conscience, cat)?.sedentaire);
+  return restent.length < vivants.length ? restent : [];
+}
+
+/** `s` tel que les `voyageurs` y prennent la route : sans leurs sédentaires (`sedentairesParmi`). PUR. AA 09 l.461 */
+export function enPartance<S extends EtatDesCompagnies & { readonly catalogue?: Catalogue }>(s: S, voyageurs: VoyageursDuTrajet): S {
+  const restent = new Set(sedentairesParmi(effectifDesVoyageurs(s, voyageurs), catalogueDu(s)).map((h) => h.id));
+  if (!restent.size) return s;
+  return {
+    ...s, party: s.party.filter((h) => !restent.has(h.id)),
+    compagnies: s.compagnies.map((c) => ({ ...c, reserve: c.reserve.filter((m) => !restent.has(m.heros.id)) })),
+  };
+}
+
 /** Les membres debout de la compagnie `id` : son effectif (`effectifDeLaCompagnie`) sans ceux qui sont hors de combat
  *  (`isOutOfAction`), morts compris, sous le catalogue de `s`. Ceux par qui la compagnie agit sur la carte : rencontres,
  *  menaces, prise et seuil de repli du tour de campagne, et les combattants qu'elle y engage. MyEdO/game#6081 */
 export const membresDebout = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
   effectifDeLaCompagnie(s, id).filter((h) => !isOutOfAction(h, catalogueDu(s)));
 
-/** La compagnie `c` est-elle en lice : un membre debout (`membresDebout`), ni vaincue à son lieu (`Compagnie.vaincue`), ni
+/** Le nombre d'hommes par qui la compagnie `id` se bat : ses membres debout (`membresDebout`) et ses hommes en nombre
+ *  (`Compagnie.effectif`). MyEdO/game#7672 */
+export const hommesDebout = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): number =>
+  membresDebout(s, id).length + nombreDHommes(compagnieParId(s, id)?.effectif);
+
+/** La compagnie `c` est-elle en lice : un homme debout (`hommesDebout`), ni vaincue à son lieu (`Compagnie.vaincue`), ni
  *  cachée (`Compagnie.cachee`) ; elle prend part aux rencontres, menace, prend un lieu. MyEdO/game#6081 ;
  *  MyEdO/game#7467 */
-export const enLice = (s: Jeu, c: Compagnie): boolean => !c.vaincue && !c.cachee && membresDebout(s, c.id).length > 0;
+export const enLice = (s: Jeu, c: Compagnie): boolean => !c.vaincue && !c.cachee && hommesDebout(s, c.id) > 0;
 
 /** La faction `faction` compte-t-elle déjà toutes les compagnies que sa levée du réglage admet
  *  (`LeveeDeFaction.plafond`). MyEdO/game#5959 */
@@ -117,12 +158,15 @@ export function leveeAuPlafond(s: Jeu, faction: Id<'faction'>): boolean {
 export const membresARefaire = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
   effectifDeLaCompagnie(s, id).filter((h) => !h.dead && isOutOfAction(h, catalogueDu(s)) && refusDeRecuperation(h, catalogueDu(s)) === 'prive');
 
+/** La compagnie `id` a-t-elle un des siens prisonnier de guerre : elle l'attend. PUR. MyEdO/game#7707 */
+export const aDesCaptifs = (s: Pick<Jeu, 'detenus'>, id: IdDeCompagnie): boolean => s.detenus.some((d) => d.captif !== undefined && d.compagnie === id && !d.heros.dead);
+
 /** La compagnie `id` est-elle vidée par la mort : des membres (`effectifDeLaCompagnie`), tous morts, et nul détenu vivant qui
- *  lui reviendra au terme de sa détention ou son amende payée ; une compagnie vide qui vient de naître ne l'est pas. Lu par le recrutement du pilote et la dissolution du tour. MyEdO/game#5959 */
+ *  lui reviendra au terme de sa détention ou son amende payée, ni prisonnier de guerre ; une compagnie vide qui vient de naître ne l'est pas. Lu par le recrutement du pilote et la dissolution du tour. MyEdO/game#5959 */
 export function videeParLaMort(s: EtatDesCompagnies & Pick<Jeu, 'detenus'>, id: IdDeCompagnie): boolean {
   const membres = effectifDeLaCompagnie(s, id);
   return membres.length > 0 && membres.every((h) => h.dead)
-    && !s.detenus.some((d) => d.compagnie === id && !d.heros.dead && (d.terme !== undefined || d.amende !== undefined));
+    && !s.detenus.some((d) => d.compagnie === id && !d.heros.dead && (d.terme !== undefined || d.amende !== undefined || d.captif !== undefined));
 }
 
 /** MyEdO/game#5302 */
@@ -154,15 +198,31 @@ export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, ve
 export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): Compagnie[] =>
   compagnies.map((c) => (c.id === id ? changer(c) : c));
 
+/** Les équipes du repaire `ref` (`Compagnie.pilotage.equipe`) qui ont un homme vivant et libre, dans l'ordre des compagnies. PUR. */
+export const equipesDe = (s: Pick<Jeu, 'compagnies'>, ref: RefDeLieu): Compagnie[] =>
+  s.compagnies.filter(({ pilotage, reserve }) => pilotage?.equipe && cleDuNoeud(pilotage.equipe) === cleDuNoeud(ref) && reserve.some((m) => !m.heros.dead));
+
+/** Le nombre d'hommes vivants du poste `poste` du repaire `ref` que tiennent ses équipes. PUR. */
+export const enEquipe = (s: Pick<Jeu, 'compagnies'>, ref: RefDeLieu, poste: string): number =>
+  equipesDe(s, ref).filter((c) => c.pilotage?.equipe?.poste === poste).reduce((n, c) => n + c.reserve.filter((m) => !m.heros.dead).length, 0);
+
+/** Le nombre d'hommes du poste `poste` du repaire `ref` qu'une geôle rendra à leur équipe : un terme, une amende ou
+ *  la fin de la guerre les en sort (`Detenu`). PUR. DSLF 090 */
+export const enGeole = (s: Pick<Jeu, 'compagnies' | 'detenus'>, ref: RefDeLieu, poste: string): number =>
+  s.detenus.filter(({ heros, compagnie, terme, amende, captif }) => {
+    const equipe = compagnieParId(s, compagnie)?.pilotage?.equipe;
+    return equipe?.poste === poste && cleDuNoeud(equipe) === cleDuNoeud(ref) && !heros.dead && (terme !== undefined || amende !== undefined || captif !== undefined);
+  }).length;
+
 /** Les compagnies de `compagnies`, la réserve de `id` passée par `changer`. */
 export const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: readonly MembreDeLaReserve[]) => readonly MembreDeLaReserve[]): Compagnie[] =>
   avecLaCompagnie(compagnies, id, (c) => ({ ...c, reserve: changer(c.reserve) }));
 
 /** Le patch qui pose `position` à la compagnie `compagnie`, par défaut celle du groupe, seule changée, sa défaite
- *  (`Compagnie.vaincue`) et sa cachette (`Compagnie.cachee`) retirées : l'écriture unique de la position d'une compagnie ; son travail se quitte avant
+ *  (`Compagnie.vaincue`), sa cachette (`Compagnie.cachee`) et son offre de service (`Compagnie.disponible`) retirées : l'écriture unique de la position d'une compagnie ; son travail se quitte avant
  *  (`quitterLeTravail`). MyEdO/game#5474 ; MyEdO/game#5753 ; MyEdO/game#5906 ; MyEdO/game#7147 */
 export const avecLaPosition = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, position: RefDeLieu | null, compagnie: IdDeCompagnie = s.compagnieDuGroupe): Pick<Jeu, 'compagnies'> =>
-  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, ({ vaincue: _vaincue, cachee: _cachee, ...c }) => ({ ...c, position })) });
+  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, ({ vaincue: _vaincue, cachee: _cachee, disponible: _disponible, ...c }) => ({ ...c, position })) });
 
 /** Le patch où la compagnie `compagnie` garde la route `route` qu'elle vient de finir à la minute `fin`
  *  (`Compagnie.routesFinies`), et au tour ses heures à pied du jour, sans celles dont l'entretien a jugé le jour
@@ -191,13 +251,14 @@ export function reserveDuHeros(s: Pick<Jeu, 'compagnies'>, id: string): { compag
   return undefined;
 }
 
-/** La compagnie `c` se tient-elle au monde : posée (`position`), ou en route sur un trajet du tour (`TourDeCampagne.trajets`) ?
- *  Plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15 ; MyEdO/game#5585 */
-export const compagnieAuMonde = (s: Pick<Jeu, 'tourDeCampagne'>, c: Compagnie): boolean =>
-  c.position !== null || !!s.tourDeCampagne?.trajets[c.id];
+/** La compagnie `c` se tient-elle au monde : posée (`position`), en route sur un trajet du tour (`TourDeCampagne.trajets`), ou,
+ *  celle du groupe, sur le sien hors tour (`travelPlan`) ? Plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15, § 3.17 ;
+ *  MyEdO/game#5585, MyEdO/game#5859 */
+export const compagnieAuMonde = (s: Pick<Jeu, 'tourDeCampagne' | 'travelPlan' | 'compagnieDuGroupe'>, c: Compagnie): boolean =>
+  c.position !== null || !!s.tourDeCampagne?.trajets[c.id] || (c.id === s.compagnieDuGroupe && s.travelPlan !== null);
 
 /** LDB 18 l.296 ; LDB 18 l.338-342 ; LDB 66 l.12-16 ; MyEdO/game#5585 */
-export function reserveSoumiseALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'>): MembreDeLaReserve[] {
+export function reserveSoumiseALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'travelPlan'>): MembreDeLaReserve[] {
   return [
     ...reserveDuGroupe(s),
     ...s.compagnies.flatMap((c) => (c.id === s.compagnieDuGroupe ? []
@@ -210,8 +271,8 @@ export function reserveSoumiseALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnie
 const indexDeLaReserveSoumise = memoParIdentiteEtDeps<readonly Compagnie[], ReadonlyMap<string, MembreDeLaReserve>>();
 
 /** Le membre de la réserve soumise à l'entretien dont le héros a l'id `id`, `undefined` si aucun. MyEdO/game#5982 */
-export function membreSoumisALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'>, id: string): MembreDeLaReserve | undefined {
-  return indexDeLaReserveSoumise(s.compagnies, [s.compagnieDuGroupe, s.tourDeCampagne], () =>
+export function membreSoumisALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'travelPlan'>, id: string): MembreDeLaReserve | undefined {
+  return indexDeLaReserveSoumise(s.compagnies, [s.compagnieDuGroupe, s.tourDeCampagne, s.travelPlan !== null], () =>
     new Map([...reserveSoumiseALEntretien(s)].reverse().map((m) => [m.heros.id, m]))).get(id);
 }
 
@@ -263,6 +324,22 @@ export function placeDuHeros(s: EtatDesPlaces, id: string): PlaceDuHeros | undef
   return detenu && { ou: 'geole', compagnie: detenu.compagnie, heros: detenu.heros };
 }
 
+/** Ceux qui peuvent agir auprès du porteur `id`, lui compris : le groupe pour un engagé ou une bête, sinon les membres vivants
+ *  de sa réserve au même logement que lui, ou sans logement comme lui ; personne en geôle. MyEdO/game#7616 */
+export function aupresDe(s: EtatDesPlaces, id: string): Combatant[] {
+  const place = placeDuHeros(s, id);
+  if (!place || place.ou === 'groupe') return s.party;
+  if (place.ou === 'geole') return [];
+  const reserve = compagnieParId(s, place.compagnie)!.reserve;
+  const noeud = (m: Compagnie['reserve'][number] | undefined) => m?.lieu && cleDuNoeud(m.lieu.noeud);
+  const sien = noeud(reserve.find((m) => m.heros.id === id));
+  return reserve.filter((m) => !m.heros.dead && noeud(m) === sien).map((m) => m.heros);
+}
+
+/** La place du porteur `id` : celle du héros (`placeDuHeros`), ou, pour une possession, celle de son propriétaire. LDB 75 l.11 ; #7726 */
+export const placeDuPorteur = (s: EtatDesPlaces & Pick<Jeu, 'possessions'>, id: string): PlaceDuHeros | undefined =>
+  placeDuHeros(s, s.possessions.find((p) => p.uid === id)?.ownerId ?? id);
+
 /** Les Hommes de main du héros `patron` : les héros placés (`herosPlaces`) dont il est le patron.
  *  LDB 75 l.11, CRB 101 l.17 */
 export const hommesDeMainDe = (s: EtatDesPlaces, patron: string): Combatant[] => herosPlaces(s).filter((h) => h.patron === patron);
@@ -277,14 +354,21 @@ export const compagnieDeLaPlace = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: Pla
 export const compagnieDeTenue = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: PlaceDuHeros): IdDeCompagnie =>
   place.heros.gages?.detacheDe ?? compagnieDeLaPlace(s, place);
 
-/** Le porteur d'une donnée qu'écrit un Flow porté par le héros `porteurId` : la compagnie de sa place, absent (la partie)
- *  pour la compagnie du groupe, sans porteur ou pour un héros sans place. Lu par les Effets `setFlag`, `setObjective` et
+/** Le porteur des données de la compagnie `id` : elle, absent (la partie) pour la compagnie du groupe. PUR. MyEdO/game#7012 */
+export const porteurDeLaCompagnie = (s: Pick<Jeu, 'compagnieDuGroupe'>, id: IdDeCompagnie): Extract<PorteurDObjectif, { compagnie: IdDeCompagnie }> | undefined =>
+  (id === s.compagnieDuGroupe ? undefined : { compagnie: id });
+
+/** Le porteur d'une donnée qu'écrit un Flow porté par le héros `porteurId` : celui de la compagnie de sa place
+ *  (`porteurDeLaCompagnie`), absent sans porteur ou pour un héros sans place. Lu par les Effets `setFlag`, `setObjective` et
  *  `sessionEnd` et par la prise d'une offre. MyEdO/game#7012 ; MyEdO/game#7017 ; MyEdO/game#7093 */
 export function porteurDuFlow(s: EtatDesCompagniesEtPlaces, porteurId: string | undefined): Extract<PorteurDObjectif, { compagnie: IdDeCompagnie }> | undefined {
   const place = porteurId === undefined ? undefined : placeDuHeros(s, porteurId);
-  const compagnie = place && compagnieDeLaPlace(s, place);
-  return compagnie === undefined || compagnie === s.compagnieDuGroupe ? undefined : { compagnie };
+  return place && porteurDeLaCompagnie(s, compagnieDeLaPlace(s, place));
 }
+
+/** La compagnie qui porte l'objectif `o`, celle du groupe pour la partie. */
+export const compagnieDeLObjectif = (s: Pick<Jeu, 'compagnieDuGroupe'>, o: Pick<Objective, 'porteur'>): IdDeCompagnie =>
+  (o.porteur && 'compagnie' in o.porteur ? o.porteur.compagnie : s.compagnieDuGroupe);
 
 /** La compagnie avec laquelle voyage la possession `p` qui suit son propriétaire (`avec-son-proprietaire`) : celle de la
  *  place de son propriétaire (`placeDuHeros`), `undefined` s'il n'en a pas. MyEdO/game#5474 */
@@ -293,19 +377,36 @@ export function compagnieDeLaPossession(s: EtatDesCompagniesEtPlaces, p: Possess
   return place && compagnieDeLaPlace(s, place);
 }
 
+/** L'hôte intact sur lequel `p` est embarquée. */
+export function hoteDe(p: Possession, s: Pick<Jeu, 'possessions'>): Possession | undefined {
+  const l = p.location;
+  return l.kind === 'embarquee' ? s.possessions.find((h) => h.uid === l.hostUid && !h.destroyed) : undefined;
+}
+
+/** La possession dont le lieu est celui de `p`, intacte : elle-même, ou le premier hôte (`hoteDe`) qui n'est pas embarqué ;
+ *  `undefined` : détruite, ou à bord de rien. #6144 */
+export function possessionQuiPorte(s: Pick<Jeu, 'possessions'>, p: Possession): Possession | undefined {
+  const vus = new Set<string>();
+  let porteuse: Possession | undefined = p.destroyed ? undefined : p;
+  while (porteuse?.location.kind === 'embarquee' && !vus.has(porteuse.uid)) {
+    vus.add(porteuse.uid);
+    porteuse = hoteDe(porteuse, s);
+  }
+  return porteuse?.location.kind === 'embarquee' ? undefined : porteuse;
+}
+
 /** La possession `p`, intacte, est-elle là où est la compagnie `compagnie`, par défaut celle du groupe ? Avec elle
  *  (`compagnieDeLaPossession`), à sa position, ou embarquée sur un hôte qui l'est lui-même. Verdict UNIQUE de la présence
  *  d'une possession auprès d'une compagnie : gestes de possession (`refusDAcces`) et bêtes hors rencontre
  *  (`betesHorsRencontre`). #6144 ; MyEdO/game#7127 */
 export function possessionLaOuEstLeGroupe(
-  s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'possessions'>, p: Possession, compagnie: IdDeCompagnie = s.compagnieDuGroupe, vus: ReadonlySet<string> = new Set(),
+  s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'possessions'>, p: Possession, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
 ): boolean {
-  if (p.destroyed || vus.has(p.uid)) return false;
-  const l = p.location;
-  if (l.kind === 'avec-son-proprietaire') return compagnieDeLaPossession(s, p) === compagnie;
-  if (l.kind === 'au-lieu') return l.ref.lieu === compagnieParId(s, compagnie)?.position?.lieu;
-  const hote = s.possessions.find((h) => h.uid === l.hostUid);
-  return !!hote && possessionLaOuEstLeGroupe(s, hote, compagnie, new Set([...vus, p.uid]));
+  const porteuse = possessionQuiPorte(s, p);
+  if (!porteuse) return false;
+  return porteuse.location.kind === 'au-lieu'
+    ? porteuse.location.ref.lieu === compagnieParId(s, compagnie)?.position?.lieu
+    : compagnieDeLaPossession(s, porteuse) === compagnie;
 }
 
 /** La faction dont `c` est membre : celle de la compagnie de sa place pour un héros placé (`placeDuHeros`), sinon la
@@ -361,17 +462,17 @@ export const compagniesQuiTiennent = (s: Parameters<typeof compagnieQuiTientLeNo
   new Set(noeuds.flatMap((ref) => compagnieQuiTientLeNoeud(s, ref) ?? []));
 
 /** Le lieu `lieu` est-il un lieu de la faction de la compagnie `c` (`lieuDeLaFaction`, alliées comprises) : où elle se
- *  replie et recrute, non sa place (`estUnePlaceDeLaCompagnie`) ; sans faction, aucun ne l'est. Lu par le but `replier`
+ *  replie et recrute, non sa place (`estUnePlaceDeLaCompagnie`) ; sans faction, ceux de ses alliées. Lu par le but `replier`
  *  (`CANDIDATS`, `tourDeCampagne.ts`) et le recrutement du pilote (`piloteDesCompagnies.ts`). MyEdO/game#5959 ;
  *  MyEdO/game#7129 */
-export const estUnLieuDeSaFaction = (s: Pick<Jeu, 'worldMap' | 'tenants' | 'attitudes'> & { readonly catalogue?: Catalogue }, c: Pick<Compagnie, 'faction'>, lieu: IdDeLieu): boolean =>
-  c.faction !== undefined && lieuDeLaFaction({ worldMap: s.worldMap, tenants: s.tenants, attitudes: s.attitudes, cat: catalogueDu(s) }, c.faction, lieu);
+export const estUnLieuDeSaFaction = (s: Pick<Jeu, 'worldMap' | 'tenants' | 'ententes' | 'reputations' | 'accords'> & { readonly catalogue?: Catalogue }, c: Pick<Compagnie, 'id' | 'faction'>, lieu: IdDeLieu): boolean =>
+  lieuDeLaFaction({ worldMap: s.worldMap, tenants: s.tenants, ...relationsDe(s) }, c, lieu);
 
 /** La compagnie tenue par l'IA (`Compagnie.pilotage`) qui tient `id` : la compagnie `id` elle-même, sinon la compagnie de
  *  tenue (`compagnieDeTenue`) du héros `id` ou du propriétaire de la possession `id`. MyEdO/game#5214 ; MyEdO/game#7015 */
 export function compagnieTenante(s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'possessions'>, id: string): Compagnie | undefined {
   const tenante = (c: Compagnie | undefined) => (c?.pilotage ? c : undefined);
-  const place = placeDuHeros(s, s.possessions.find((p) => p.uid === id)?.ownerId ?? id);
+  const place = placeDuPorteur(s, id);
   return tenante(compagnieParId(s, id)) ?? (place && tenante(compagnieParId(s, compagnieDeTenue(s, place))));
 }
 

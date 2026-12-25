@@ -15,7 +15,9 @@ const CAT = catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'semences-de-scene.json': LIVRE_DE_SCENE['semences-de-scene.json'],
   'trappings.json': [OBJET_DE_L_ATELIER],
+  'damage-types.json': [{ id: 'type-de-l-atelier', type: 'damage-types', label: 'Type de l’atelier', source }],
   'classes.json': [CLASSE_DE_L_ATELIER],
+  'groups.json': [{ id: 'groupe-de-l-atelier', type: 'groups', label: 'Groupe de l’atelier' }],
   'actions.json': [{
     id: 'desarmer', type: 'actions', label: 'Action du banc', icon: 'melee/au-contact', surface: 'situation', gate: ['desarmer-connu', 'action-libre-hors-frenesie', 'adversaire-a-desarmer'],
     run: 'tenterDeDesarmer', coutAction: 'action', source, rendu: null,
@@ -34,6 +36,7 @@ const CAT = catalogueDeTest({
   }],
   'lieux-services.json': [{ id: 'atelier-de-test', type: 'lieux-services', label: 'Atelier du banc' }],
   'croissances.json': [CROISSANCE_DE_L_ATELIER],
+  'traits.json': [{ id: 'trait-de-l-atelier', type: 'traits', label: 'Trait de l’atelier', desc: 'Trait du banc.', source }],
   'spells.json': [{
     id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', family: 'mineure', ecole: 'Magie mineure', subType: null, cn: null,
     range: null, target: null, duration: null, desc: 'Sort du banc.', source,

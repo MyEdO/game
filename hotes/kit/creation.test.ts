@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // MyEdO/game#6916
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Choix, Element, Entite, Formulaire, Jauge, Jet, Jeu, Ligne, Puce } from '../../src/hote/elements';
 import { CREATION } from './creation';
@@ -67,7 +67,15 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect(etapes.map((e) => [e.dataset.id, e.className.replace('etape ', '')])).toEqual([['species', 'faite'], ['career', 'faite'], ['chars', 'en-cours'], ['star', 'a-venir'], ['presentation', 'a-venir']]);
     expect(page.querySelector('.en-cours')!.textContent).toBe('Page chars3/5');
     expect(JSON.parse(etapes[3].dataset.jeu!)).toEqual({ creation: { geste: 'page', args: ['star'] } });
-    expect(page.querySelector<HTMLElement>('#etapes .croix [data-id]')!.dataset.id).toBe('creer');
+    const croix = (p: HTMLElement) => p.querySelector<HTMLElement>('#etapes .croix [data-id]')!;
+    expect(croix(page).dataset.id).toBe('creer');
+    const joues: Jeu[] = [];
+    brancherLesElements(page, (jeu) => joues.push(jeu));
+    croix(page).click();
+    expect([joues.length, croix(page).dataset.bulle], 'un parcours entamé dit d’abord ce qu’il perd').toEqual([0, expect.stringContaining('perdu')]);
+    croix(page).click();
+    expect(joues.length, 'le second clic le quitte').toBe(1);
+    expect(croix(poser(zones('species', [METHODE]))).dataset.confirme, 'rien n’est perdu à la première page').toBeUndefined();
   });
 
   it('les places de la page : la méthode et ses gains, le tirage et le sien, chaque compteur réglé vers ses voisines', () => {
@@ -361,6 +369,19 @@ describe('la création d’un héros au gabarit du kit', () => {
     champDuNom.value = 'Brunhilde';
     champDuNom.dispatchEvent(new Event('change', { bubbles: true }));
     expect(joues, 'le nom écrit joue son formulaire').toEqual([{ type: 'renommer', args: ['nomDuHeros', 'Brunhilde'] }]);
+    vi.useFakeTimers();
+    document.body.append(page);
+    try {
+      champDuNom.value = 'Brunhilda';
+      champDuNom.dispatchEvent(new Event('input', { bubbles: true }));
+      vi.advanceTimersByTime(299);
+      expect(joues, 'la frappe en cours ne joue rien').toHaveLength(1);
+      vi.advanceTimersByTime(1);
+      expect(joues[1], 'la pause joue ce qui est écrit').toEqual({ type: 'renommer', args: ['nomDuHeros', 'Brunhilda'] });
+    } finally {
+      page.remove();
+      vi.useRealTimers();
+    }
     expect([...place(page, 'rangee-3')!.querySelectorAll('.mesure')].map((m) => [m.querySelector('[data-primitive="d10"]')!.textContent, m.textContent!.replace(/\s+/g, ' ').trim()])).toEqual([['8', '8Âge 1d10+1523'], ['16', '16Yeux 2d10Marron']]);
     const yeux = place(page, 'rangee-4')!;
     expect([...yeux.querySelectorAll('.rub')].map((r) => r.textContent)).toEqual(['Choisir la couleur des yeux', 'Seconde couleur des yeux']);
@@ -436,9 +457,8 @@ describe('la création d’un héros au gabarit du kit', () => {
     const jet: Jet = { type: 'jet', id: 'jets/0/0', ton: 'neutre', libelle: 'Race au d100', qui: null, combattant: null, cible: null, resultat: null, dr: null, verdict: null, modificateurs: [], detail: null };
     const page = poser({ ...zones('chars', [METHODE]), 'fenetre.titre': [ligne('titre', 'Race')], 'fenetre.corps': [jet], 'fenetre.gestes': [lancer] });
     expect(page.querySelector('.parcours-par-etapes')!.hasAttribute('inert')).toBe(true);
-    const role = page.querySelector<HTMLElement>('.scene-fixe > .fenetre-au-role')!;
-    expect(role.dataset.rect).toBe(CADRES.fenetre.join(' '));
-    const fenetre = role.querySelector<HTMLElement>('[data-piece="fenetre"]')!;
+    const fenetre = page.querySelector<HTMLElement>('.scene-fixe > [data-piece="fenetre"]')!;
+    expect(fenetre.dataset.rect).toBe(CADRES.fenetre.join(' '));
     expect([fenetre.querySelector('.ruban')!.textContent, fenetre.querySelector<HTMLElement>('[data-zone="fenetre.gestes"] .plaque.armee')!.dataset.id]).toEqual(['Race', 'lancer']);
     expect(fenetre.closest('.parcours-par-etapes')).toBeNull();
     expect([page0().querySelector('.parcours-par-etapes')!.hasAttribute('inert'), page0().querySelector('[data-piece="fenetre"]')]).toEqual([false, null]);

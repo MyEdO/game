@@ -18,6 +18,7 @@ import {
   herosDuRosterOfferts,
   membresDeLaCompagnieDuGroupe,
   memoByRef,
+  meneurDuMonde,
   nomDeLaScene,
   paquetDuJeu,
   partieEnCours,
@@ -42,6 +43,7 @@ import {
   jauge,
   ligne,
   puce,
+  puceDeBourse,
   type Apercu,
   type Bouton,
   type Choix,
@@ -105,7 +107,7 @@ export interface ZonesDeLaPartie {
   /**
    * chaque campagne du jeu en entité : son nom, son icône, sa description, et « Lancer », dont le `jeu` `{ lancer }` porte l'id
    * que la méthode `lancer` reçoit, refusé avec la raison du noyau (`refusDeLancer` : chez un invité, groupe vide,
-   * siège invité à pourvoir) ; en `page`, quand son paquet porte une ouverture (`OuvertureBlock`), son affiche
+   * siège invité à pourvoir, fenêtre qui tient la main) ; en `page`, quand son paquet porte une ouverture (`OuvertureBlock`), son affiche
    * `affiche/<id>` : le titre de l'ouverture en nom, son sur-titre et son chapitre en lignes.
    */
   'groupe.campagnes': Entite[];
@@ -140,11 +142,9 @@ function apercuDuCandidat(c: ReturnType<typeof candidatsOfferts>[number], etat: 
   };
 }
 
-/** Le héros du pré-tiré offert `p`, ouvert : son portrait et sa carrière. */
-const herosDuPretire = (p: { id: string; nom: string; carriere: string }): Entite => {
-  const id = idDuPretire(p.id);
-  return { type: 'entite', id: `heros/${id}`, ton: 'neutre', nom: p.nom, elements: [{ type: 'portrait', id: 'portrait', combattant: id }, ligne('carriere', p.carriere)] };
-};
+/** Le héros `id` qui s'offre au groupe, ouvert : son portrait et sa carrière. */
+const herosOuvert = (id: string, { nom, carriere }: { nom: string; carriere: string | null }): Entite =>
+  ({ type: 'entite', id: `heros/${id}`, ton: 'neutre', nom, elements: [{ type: 'portrait', id: 'portrait', combattant: id }, ...(carriere === null ? [] : [ligne('carriere', carriere)])] });
 
 /** L'affiche de la campagne `c` : l'ouverture de son paquet (`paquetDuJeu`), son titre en nom, son sur-titre et son
  *  chapitre en lignes ; `undefined` sans ouverture. */
@@ -190,15 +190,15 @@ export function zonesDeLaPartie(
     'groupe.titre': [{
       type: 'entite', id: 'compagnie', ton: 'neutre', nom: garanti(compagnieParId(etat, etat.compagnieDuGroupe), etat.compagnieDuGroupe, 'compagnie du groupe').label,
       elements: [ligne('sous', t('ecran.groupe.composer')), jauge('places', t('ecran.groupe.places'), [etat.party.length, etat.tailleDuGroupe], t('ecran.groupe.places.texte', { courant: etat.party.length, max: etat.tailleDuGroupe })),
-        puce('bourse', t('ecran.bourse'), formatMoney(bourseDeLaCompagnie(etat, etat.compagnieDuGroupe)))],
+        puceDeBourse(bourseDeLaCompagnie(etat, etat.compagnieDuGroupe))],
     }],
     'groupe.coeur': [choix('coeur', t('ecran.groupe.coeur'), coeurSchema.options.map((c) => bouton(`coeur/${c}`, c, { coeur: c }, c === coeur, refusDuCoeur)))],
-    'groupe.candidats': candidatsOfferts(etat).map((c) => carte(`candidat/${c.id}`, c, [
+    'groupe.candidats': candidatsOfferts(etat).map((c) => ({ ...carte(`candidat/${c.id}`, c, [
       { type: 'portrait', id: 'portrait', combattant: c.id },
       puce('gages', t('ecran.groupe.gages'), formatMoney(c.gages)),
       { ...bouton(`engager/${c.id}`, avecCout(t('ecran.groupe.engager'), { prix: c.gages }), c.engagement, false, humanizeRefus(c.refus, catalogueDu(etat))), apercu: apercuDuCandidat(c, etat, catalogueDu(etat)) },
-    ])),
-    'groupe.pretires': (etat.offreLesPretires ? pretiresOfferts(etat) : []).map((p) => ({ ...carte(`pretire/${p.id}`, p, [bouton(`recruter/${p.id}`, t('ecran.groupe.recruter'), p.recrutement, false, humanizeRefus(p.refus, catalogueDu(etat)))]), page: herosDuPretire(p) })),
+    ]), page: herosOuvert(c.id, c) })),
+    'groupe.pretires': (etat.offreLesPretires ? pretiresOfferts(etat) : []).map((p) => ({ ...carte(`pretire/${p.id}`, p, [bouton(`recruter/${p.id}`, t('ecran.groupe.recruter'), p.recrutement, false, humanizeRefus(p.refus, catalogueDu(etat)))]), page: herosOuvert(idDuPretire(p.id), p) })),
     'groupe.roster': (roster ? herosDuRosterOfferts(etat, roster.heros) : []).map((h) => carte(`roster/${h.id}`, h, [
       bouton(`recruter/${h.id}`, t('ecran.groupe.recruter'), { roster: { recruter: h.id } }, false, humanizeRefus(h.refus, catalogueDu(etat))),
       bouton(`retirer/${h.id}`, t('picker.hero.delete'), { roster: { retirer: h.id } }),
@@ -215,6 +215,9 @@ export function zonesDeLaPartie(
     }),
   };
 }
+
+/** L'id du meneur du groupe de `etat`. */
+export const idDuMeneur = (etat: Partie): string | undefined => meneurDuMonde(etat)?.id;
 
 /** Le bouton des zones `groupe.roster` et `groupe.import` de `z` qui joue le geste du roster `roster`, égal en
  *  profondeur (`memeJsonCanonique`) ; `undefined` quand l'écran n'en offre aucun. */

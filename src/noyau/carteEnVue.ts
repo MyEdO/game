@@ -39,20 +39,23 @@ import {
   type ResolvedPlaceService,
   type WorldMap,
 } from './worldMap';
+import { procedureDeLaVoie, type ProcedureDeVoie } from '../engine/coque';
 import { CADRE_DES_MOTIFS, type IdDeMotif, type IdDeMotifDe } from '../data/schemas/motifs';
 import { LIBELLES_DE_TAILLE } from '../data/schemas/defs-scenes/worldmap';
 import { villeDe, villesParentesDe } from '../data/schemas/grammaire/region';
 import { PAS_DE_LA_MER, decorDuPlan, merDuDecor, symboleDuMotif, traceDansLaMer, type DecorDuPlan, type FactionDuLieu, type MerDuDecor } from './decorDeCarte';
 import { hash32 } from '../lib/hash';
-import { devisDeTrajet, refusDeDepart, type DevisDeTrajet } from './travelFlow';
+import { devisDeTrajet, refusDeDepart, vivresDuTrajet, type DevisDeTrajet } from './travelFlow';
+import { sePrepare } from './previsionsDeTrajet';
 import { gesteDeGuetter, gesteDeMarcher } from './tourDeCampagne';
 import { condCtx } from './bourseFlow';
-import { fromBrass, type Money } from '../engine/money';
+import { fromBrass, toBrass, type Money } from '../engine/money';
 import { partyFullyMounted } from '../engine/mountTravel';
 import { distanceDeRoute, prixParPassager, travelModeIcon, travelModeLabels, vehicleTravel, type Distance, type TravelMode } from '../engine/travel';
 import { rule } from '../engine/policy';
 import { chebyshev } from '../engine/grid';
 import { fenetreDuJeu } from './combatAuto';
+import { couperLaTrace } from '../lib/couperLaTrace';
 import { garanti } from '../lib/garanti';
 import { factionsPresentes, tenantDe } from '../engine/factions';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -72,9 +75,9 @@ export function modeEnVue(mode: TravelMode): ModeEnVue {
  *  par défaut et se règle en route, `fixerLaCadence`), pourquoi il ne part pas maintenant (`refus`, `null` s'il part),
  *  les jours de route que son devis prévoit (`null` : aucun plan, en mer, ou un pas dans la ville au tour de campagne),
  *  les jours de vivres du voyageur le moins pourvu quand ils ne les couvrent pas (`vivres`, `null` : ils suffisent), et,
- *  au tour de campagne, le prix du passage pour tous les voyageurs (`prix`, `null` : aucun) et l'ordre déjà reçu (`donne`) ;
+ *  au tour de campagne, le prix du passage pour tous les voyageurs, ses péages compris (`prix`, `null` : aucun), s'ils les contournent (`contourne`) et l'ordre déjà reçu (`donne`) ;
  *  chaque classe de place qui s'y achète, de la moins chère à la plus chère (`classes`, vide au tour de campagne). */
-export interface ModeDuTrajet { mode: ModeEnVue; geste: GesteDuNoyau; refus: RaisonDuRefus | null; jours: number | null; vivres: number | null; prix: Money | null; donne: boolean; classes: ClasseDuTrajet[] }
+export interface ModeDuTrajet { mode: ModeEnVue; geste: GesteDuNoyau; refus: RaisonDuRefus | null; jours: number | null; vivres: number | null; prix: Money | null; contourne: boolean; donne: boolean; classes: ClasseDuTrajet[] }
 /** Une classe de place d'un passage : son id et son nom, son prix par tête, et le départ qui la prend. LDB 51 l.178 */
 export interface ClasseDuTrajet { id: string; nom: string; prix: Money; geste: GesteDuNoyau; refus: RaisonDuRefus | null }
 
@@ -106,9 +109,9 @@ export interface LieuDuPlan { id: string; nom: string; x: number; y: number; ici
 export const lieuDuNoeud = (l: Pick<LieuDuPlan, 'id' | 'sortie'>): string => l.sortie?.lieu ?? l.id;
 
 /** Une route sur le plan, de l'un de ses lieux à l'autre, et son tracé (`trace`), ses sommets de `de` à `vers` en
- *  fractions du plan comme la position d'un lieu (`planDuCadre`) ; `depuisIci` : un trajet ouvert depuis le lieu du
- *  groupe. MyEdO/game#7300 */
-export interface RouteDuPlan { route: string; de: string; vers: string; trace: { x: number; y: number }[]; depuisIci: boolean }
+ *  fractions du plan comme la position d'un lieu (`planDuCadre`) ; `voie` : la procédure de sa voie, absente sans voie ;
+ *  `depuisIci` : un trajet ouvert depuis le lieu du groupe. MyEdO/game#7300 */
+export interface RouteDuPlan { route: string; de: string; vers: string; trace: { x: number; y: number }[]; voie?: ProcedureDeVoie; depuisIci: boolean }
 
 /** Le plan de la carte : chaque lieu (`lieuDuPlan`), chaque route qui en relie deux, la largeur d'un symbole en
  *  fraction de la largeur du plan (`LARGEUR_DU_SYMBOLE`), et son décor (`decorDuPlan`). */
@@ -169,6 +172,18 @@ export interface PlanMisEnPage extends PlanDeLaCarte {
  *  celui qu'elle vise (`vers`), chacun l'id d'un lieu ou du symbole de sa ville (`LieuDuPlan.ville`), ses minutes de jeu de départ et d'arrivée, et la part de la route faite à l'heure de la
  *  partie (0..1). */
 export interface MarcheDuPlan { route: IdDeRoute; de: string; vers: string; depart: number; arrivee: number; part: number }
+
+/** Le trajet de `de` à `vers`, deux lieux du plan `plan`, par la route `route`, coupé à la part `part` de sa longueur
+ *  (`couperLaTrace`) : le tracé de sa route sur le plan, lu de `de` à `vers`, ou la droite de l'un à l'autre hors des
+ *  routes du plan. PUR. MyEdO/game#7308 */
+export function couperLeTrajet(plan: Pick<PlanDeLaCarte, 'routes'> & { lieux: readonly Pick<LieuDuPlan, 'id' | 'x' | 'y'>[]; cadre: { w: number; h: number } }, { route, de, vers }: Pick<MarcheDuPlan, 'de' | 'vers'> & { route: string }, part: number): ReturnType<typeof couperLaTrace> {
+  const bout = (id: string) => {
+    const { x, y } = garanti(plan.lieux.find((l) => l.id === id), id, 'lieu du plan');
+    return { x, y };
+  };
+  const trace = plan.routes.flatMap((r) => (r.route !== route ? [] : r.de === de && r.vers === vers ? [r.trace] : r.de === vers && r.vers === de ? [[...r.trace].reverse()] : []))[0];
+  return couperLaTrace(trace ?? [bout(de), bout(vers)], part, plan.cadre.w, plan.cadre.h);
+}
 
 /** Un membre d'une compagnie : son id, son nom et le nom de sa carrière (`null` sans carrière). */
 export interface MembreDuPlan { id: string; nom: string; carriere: string | null }
@@ -268,26 +283,32 @@ function classesDuPassage(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute
 }
 
 /** Chaque trajet que la carte trace depuis le lieu `ici` (`routesCliquables`), dans l'ordre de ses routes, et ses modes, chacun refusé par la raison
- *  de son départ (`refusDeDepart`) ; sous un tour de campagne, l'ordre de la compagnie du groupe (`gesteDeMarcher`), et le guet de sa route (`gesteDeGuetter`). PUR. */
+ *  de son départ (`refusDeDepart`) ; un trajet qui se prépare (`sePrepare`) ouvre ses préparatifs ; sous un tour de campagne, l'ordre de la compagnie du groupe (`gesteDeMarcher`), et le guet de sa route (`gesteDeGuetter`). PUR. */
 export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap, ici: MapPlace): TrajetEnVue[] {
+  const cat = catalogueDu(s);
   const groupeMonte = !!rule('voyage-allures') && partyFullyMounted(s.party, s.possessions);
   return routesCliquables(map, ici.id, condCtx(() => s)).map(({ route }): TrajetEnVue => ({
     route: route.id,
     destination: otherEnd(route, ici.id),
     vers: garanti(placeById(map, otherEnd(route, ici.id)), route.id, 'destination du trajet').label,
-    distance: distanceDeRoute(route.km, route.sea),
+    distance: distanceDeRoute(route.km, enMer(route, cat)),
     auberges: !!route.inns,
     modes: modesDuTrajet(route.modes, groupeMonte).map((mode) => {
       const ordre = s.tourDeCampagne && gesteDeMarcher(s, s.compagnieDuGroupe, route, ici.id, mode);
-      const { plan, passage, vivres } = devisDeTrajet(s, ordre ? { compagnie: s.compagnieDuGroupe } : 'groupe', route, ici.id, mode);
+      const voyageurs = ordre ? { compagnie: s.compagnieDuGroupe } : 'groupe';
+      const { plan, passage, peages, contourne, hours, etapes } = devisDeTrajet(s, voyageurs, route, ici.id, mode);
       const jours = ordre?.surLeChamp ? null : plan?.days ?? null;
+      const vivres = jours === null ? null : vivresDuTrajet(s, voyageurs, { route, jours, etapes }, mode, hours);
+      const prix = (ordre && passage?.cost ? toBrass(passage.cost) : 0) + peages;
       return {
         mode: modeEnVue(mode),
-        geste: ordre ? ordre.geste : { verbe: 'partirEnVoyage', args: [route.id, mode] },
+        geste: !ordre?.donne && sePrepare({ ...s, catalogue: catalogueDu(s) }, route, mode, jours) ? { verbe: 'ouvrirLesPreparatifs', args: [route.id, mode] }
+          : ordre ? ordre.geste : { verbe: 'partirEnVoyage', args: [route.id, mode] },
         refus: ordre ? ordre.refus : refusDeDepart(s, route.id, mode),
         jours,
         vivres: jours !== null && vivres !== null && vivres < jours ? vivres : null,
-        prix: (ordre && passage?.cost) || null,
+        prix: prix ? fromBrass(prix) : null,
+        contourne,
         donne: ordre?.donne ?? false,
         classes: ordre ? [] : classesDuPassage(s, route, mode, passage),
       };
@@ -405,7 +426,8 @@ export function boiteDeLaMarque(cote: number, { embleme, tenant }: { embleme: bo
  *  MyEdO/game#5708), ni au plus fort, où chaque lieu se nomme, aucun autre symbole,
  *  quand le symbole du lieu lui-même ne coupe ni ces noms ni ces symboles ; à chaque niveau, un coin qui ne coupe aucun
  *  autre symbole passe avant les autres. Sans un tel coin, au seul niveau le plus fort, le nom s'écarte de la marque
- *  d'une ligne de plus, puis passe sur une route plutôt que de manquer. Avant ce niveau, le lieu se montre en symbole réduit (`ECHELLE_DU_LIEU_SANS_NOM`) ou en point, et son symbole n'y
+ *  d'une ligne de plus, puis passe sur une route plutôt que de manquer ; le nom d'une sortie, que rien d'autre ne dit, fait
+ *  de même dès le premier niveau, sa flèche fût-elle contre une autre. Avant ce niveau, le lieu se montre en symbole réduit (`ECHELLE_DU_LIEU_SANS_NOM`) ou en point, et son symbole n'y
  *  arrête rien.
  *  Symboles et noms gardent leur taille à l'écran, leur taille au plan divisée par le zoom. Un nom en cartouche se pose dans son ruban, rembourré de `RUBAN` corps, et le
  *  coin se prend sur le bord du ruban. Masqué (`null`) quand aucun coin ne tient au niveau le plus fort. Le rang d'un
@@ -451,16 +473,18 @@ function placerLesEtiquettes(lieux: readonly NoeudDuPlan[], groupe: string | und
         ]),
       ];
     };
-    const libre = (b: Boite, n: number) => !posees[n].some((o) => coupe(o, b)) && !marques[n].some((o) => coupe(o, b));
+    const sansNom = (b: Boite, n: number) => !posees[n].some((o) => coupe(o, b));
+    const libre = (b: Boite, n: number) => sansNom(b, n) && !marques[n].some((o) => coupe(o, b));
     const tient = (b: Boite, n: number, egard: boolean, surLesRoutes: boolean) => {
       const ici = aLEchelle(c, b, niveaux[n]);
       const surUnSymbole = (egard || n === niveaux.length - 1) && symboles[n].some((o, j) => j !== i && coupe(o, ici));
-      return (n === 0 || dansLeCadre(ici)) && libre(ici, n) && !surUnSymbole && libre(symboles[n][i], n) && (surLesRoutes || !traits.some((t) => coupeLeTrait(ici, t)));
+      return (n === 0 || dansLeCadre(ici)) && libre(ici, n) && !surUnSymbole && (l.sortie ? sansNom : libre)(symboles[n][i], n) && (surLesRoutes || !traits.some((t) => coupeLeTrait(ici, t)));
     };
-    const dernier = niveaux.length - 1;
+    const enDernier = l.sortie ? 0 : niveaux.length - 1;
     const essais = (ecart: number, surLesRoutes: boolean, depuis: number) => niveaux.flatMap((_, k) => (k < depuis ? [] : [true, false].flatMap((egard) => coins(ecart).map((coin) => ({ k, egard, surLesRoutes, coin, b: { x: coin.gauche - m, y: coin.haut - m, l: larg + 2 * m, h: hNom + 2 * m } })))));
-    const ecartes = Array.from({ length: LIGNES_D_ECART }, (_, j) => essais(m + (j + 1) * hNom, false, dernier)).flat();
-    const pris = [...essais(m, false, 0), ...ecartes, ...essais(m, true, dernier)]
+    const ecartes = Array.from({ length: LIGNES_D_ECART }, (_, j) => essais(m + (j + 1) * hNom, false, enDernier)).flat();
+    const candidats = [...essais(m, false, 0), ...ecartes, ...essais(m, true, enDernier)];
+    const pris = (l.sortie ? candidats.sort((a, b) => a.k - b.k) : candidats)
       .find(({ k, egard, surLesRoutes, b }) => niveaux.every((_, n) => n < k || tient(b, n, egard, surLesRoutes)));
     if (!pris) continue;
     niveaux.forEach((z, n) => {
@@ -635,9 +659,12 @@ function ecarterAuBord(points: readonly { x: number; y: number }[]): { x: number
   return ecartes;
 }
 
-/** La clé de la sortie vers le lieu `lieu` d'une route qui sort du cadre : l'id du lieu ; d'une route de mer (`sea`),
+/** La route `route` se fait-elle par la mer (`procedureDeLaVoie`) ? */
+const enMer = (route: Pick<MapRoute, 'voie'>, cat: Catalogue) => procedureDeLaVoie(route.voie?.id, cat) === 'mer';
+
+/** La clé de la sortie vers le lieu `lieu` d'une route qui sort du cadre : l'id du lieu ; d'une route de mer (`mer`),
  *  suivi de `/mer`, pour qu'une piste et une route de mer vers le même lieu sortent chacune à son point. MyEdO/game#7300 */
-const idDeSortie = (lieu: string, sea: boolean | undefined) => (sea ? `${lieu}/mer` : lieu);
+const idDeSortie = (lieu: string, mer: boolean) => (mer ? `${lieu}/mer` : lieu);
 
 /** La carte `map` projetée au cadre `cadre` (`null` : la carte du monde ; sinon l'id d'une ville, `Region.plan`), sur les
  *  lieux et les routes `montres`, lue par la partie (`planDepuis`) et par l'éditeur. Chaque lieu montré s'y montre par
@@ -696,8 +723,8 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
     const auBordDe = (p: MapPlace, n: string | undefined) => {
       if (!n || !ville || duCadre.has(p.id)) return undefined;
       const bord = auBord(ville, p);
-      const id = idDeSortie(p.id, r.sea);
-      if (bord) dehors.set(id, { id, p: { ...p, pos: r.sea && mer ? auBordEnMer(bord.pos, mer) : bord.pos }, sortie: { ...bord.sortie, lieu: p.id } });
+      const id = idDeSortie(p.id, enMer(r, cat));
+      if (bord) dehors.set(id, { id, p: { ...p, pos: enMer(r, cat) && mer ? auBordEnMer(bord.pos, mer) : bord.pos }, sortie: { ...bord.sortie, lieu: p.id } });
       return bord && id;
     };
     const [na, nb] = [auxNoeuds(a.id), auxNoeuds(b.id)];
@@ -744,14 +771,14 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
    *  mer sur un plan décoré, par la mer (`traceDansLaMer`), sinon ses deux bouts. */
   const traceDe = (r: MapRoute, de: string, vers: string) => {
     const [a, b] = [garanti(pos.get(de), r.id, 'bout de route'), garanti(pos.get(vers), r.id, 'bout de route')];
-    if (!r.sea || !decor) return [a, b];
+    if (!enMer(r, cat) || !decor) return [a, b];
     return [a, ...traceDansLaMer(decor, auCadre(a), auCadre(b)).slice(1, -1).map(enPosition), b];
   };
   return {
     noeuds: lesNoeuds,
-    routes: routes.map(({ r, de, vers }) => ({ route: r.id, de: idAuPlan(de), vers: idAuPlan(vers), trace: traceDe(r, idAuPlan(de), idAuPlan(vers)) })),
+    routes: routes.map(({ r, de, vers }) => ({ route: r.id, de: idAuPlan(de), vers: idAuPlan(vers), trace: traceDe(r, idAuPlan(de), idAuPlan(vers)), ...(r.voie && { voie: procedureDeLaVoie(r.voie.id, cat) }) })),
     auPlan: (id: string, route?: IdDeRoute) =>
-      auxNoeuds(id) ?? (route === undefined ? [id, idDeSortie(id, true)] : [idDeSortie(id, map.routes.find((x) => x.id === route)?.sea)]).filter((k) => dehors.has(k)).map(idAuPlan)[0],
+      auxNoeuds(id) ?? (route === undefined ? [id, idDeSortie(id, true)] : map.routes.filter((x) => x.id === route).map((x) => idDeSortie(id, enMer(x, cat)))).filter((k) => dehors.has(k)).map(idAuPlan)[0],
     carte,
     decor: decorDuPlan(carte, cat, factionDuLieu),
     ville: montree,
@@ -854,14 +881,42 @@ export function tenueDuNoeud(s: Parameters<typeof tenueDuLieu>[0], ref: RefDeLie
   return { tenant: enVue(), presentes: factionsPresentes(s, ref).map((id) => ({ id, nom: nomDeLaFaction(id) })) };
 }
 
-/** Le plan mis en page de la carte de la partie (`planDepuis`) au cadre qu'elle montre (`Jeu.cadreDeLaCarte`), celui
- *  où se tient le groupe (`cadreDuGroupe`) quand il n'en a pas changé depuis, vu du lieu du groupe ; `null` : la
- *  partie n'a pas de carte. PUR. MyEdO/game#4277 */
+/** Le cadre que montre la carte `carte` de la partie `s` (`Jeu.cadreDeLaCarte`), celui où se tient le groupe
+ *  (`cadreDuGroupe`) quand il n'en a pas changé depuis. PUR. MyEdO/game#4277 */
+function cadreMontre(s: Jeu, carte: WorldMap): IdDeRegion | null {
+  const duGroupe = cadreDuGroupe(s, carte);
+  return s.cadreDeLaCarte?.duGroupe === duGroupe ? s.cadreDeLaCarte.cadre : duGroupe;
+}
+
+/** Le plan mis en page de la carte de la partie (`planDepuis`) au cadre qu'elle montre (`cadreMontre`), vu du lieu du
+ *  groupe ; `null` : la partie n'a pas de carte. PUR. MyEdO/game#4277 */
 export function mondeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): PlanMisEnPage | null {
   if (!s.worldMap) return null;
-  const duGroupe = cadreDuGroupe(s, s.worldMap);
-  const choisi = s.cadreDeLaCarte?.duGroupe === duGroupe ? s.cadreDeLaCarte.cadre : duGroupe;
-  return planDepuis(s, s.worldMap, lieuDuGroupe(s) ?? null, ECRAN_DE_LA_CARTE_DU_MONDE, choisi);
+  return planDepuis(s, s.worldMap, lieuDuGroupe(s) ?? null, ECRAN_DE_LA_CARTE_DU_MONDE, cadreMontre(s, s.worldMap));
+}
+
+/** Un endroit de la carte : un lieu, ou la route entre deux lieux. */
+export type EndroitDeLaCarte = { lieu: string } | { entre: readonly [string, string]; route: string };
+
+/** Où l'endroit `ou` se montre au plan `plan` de la carte de `s` (`mondeEnVue`) : chaque lieu par son nœud du cadre
+ *  (`noeudsDuCadre`), une route par les deux bouts de son trait (`PlanMisEnPage.routes`), une route entre deux lieux du même
+ *  symbole à ce symbole ; `null` : hors du plan. PUR. */
+export function endroitAuPlan(s: Jeu, plan: Pick<PlanMisEnPage, 'lieux' | 'routes'>, ou: EndroitDeLaCarte): EndroitDeLaCarte | null {
+  if (!s.worldMap) return null;
+  const noeuds = noeudsDuCadre(s.worldMap, cadreMontre(s, s.worldMap));
+  const auPlan = (id: string) => {
+    const noeud = noeuds.get(id)?.id ?? id;
+    return plan.lieux.some((l) => l.id === noeud) ? noeud : null;
+  };
+  if ('lieu' in ou) {
+    const lieu = auPlan(ou.lieu);
+    return lieu === null ? null : { lieu };
+  }
+  const trait = plan.routes.find((r) => r.route === ou.route);
+  if (trait) return { entre: [trait.de, trait.vers], route: ou.route };
+  const [a, b] = ou.entre.map(auPlan);
+  if (a === null || b === null) return null;
+  return a === b ? { lieu: a } : { entre: [a, b], route: ou.route };
 }
 
 /** La carte du monde qui tient la main (`fenetreDuJeu`), son plan (`mondeEnVue`), et les trajets qui partent du lieu

@@ -23,7 +23,11 @@ const livre = datasetArray('criticalsTete').slice();
 beforeEach(() => setDataset('criticalsTete', [...livre, { ...livre[0], id: CRITIQUE, label: fixtureText('Nez cassé') }]));
 afterEach(() => setDataset('criticalsTete', livre));
 
-const sequelle = (uid: string, label: string): Trauma => ({ uid, label, location: 'tete' });
+/** La séquelle de la fiche `main-bras-ampute`, et celle, sans fiche, que laisse la Blessure critique de test. */
+const SEQUELLES: Trauma[] = [
+  { uid: 't-neuve', traumaId: 'main-bras-ampute', label: fixtureText('Main/bras amputé'), location: 'brasD' },
+  { uid: 't-du-critique', label: fixtureText('Nez cassé'), location: 'tete' },
+];
 const membre = (id: string, over: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, kind: 'heros', ...over });
 const vaincu = (id: string, label: string) => combattantDeTest({ id, label, kind: 'ennemi', dead: true });
 const debout = (id: string, label: string) => combattantDeTest({ id, label, kind: 'ennemi' });
@@ -63,7 +67,7 @@ describe('recitDeLaFenetre : la victoire', () => {
     const groupe = [membre('kurt'), membre('berta', { characteristics: { force: 40, endurance: 50 } }), membre('lotte')];
     return finDuCombat(groupe, [
       { ...structuredClone(groupe[0]), dead: true },
-      { ...structuredClone(groupe[1]), critEntriesSuffered: [CRITIQUE], traumas: [sequelle('t-neuve', fixtureText('Main amputée'))] },
+      { ...structuredClone(groupe[1]), critEntriesSuffered: [CRITIQUE], traumas: SEQUELLES },
       structuredClone(groupe[2]),
       vaincu('o1', 'Orc'), vaincu('o2', 'Orc'), vaincu('g1', 'Gobelin'),
     ], { gear: OBJETS, defeated: VAINCUS, ...pose });
@@ -75,9 +79,9 @@ describe('recitDeLaFenetre : la victoire', () => {
     expect(titreDe(r)).toEqual([['Victoire', 'reussite', ['20 PX pour chaque membre', '14/6 répartis entre les bourses']]]);
     expect(textes(r['recit.pertes'])).toEqual([
       ['kurt', [['Mort', 'echec']]],
-      ['berta', [['Nez cassé', 'echec'], ['Main amputée', 'echec']]],
+      ['berta', [['Nez cassé', 'echec'], ['Main/bras amputé', 'echec']]],
     ]);
-    expect(textes(r['recit.vaincus'])).toEqual(['Orc ×2', 'Gobelin ×1']);
+    expect(textes(r['recit.vaincus'])).toEqual(['Orc ×2', 'Gobelin']);
     expect(r['recit.butin'].map((e) => (e.type === 'choix' ? [e.id, e.libelle, e.valeurs.map((v) => [v.libelle, v.detail, v.jeu, v.presse])] : e.type))).toEqual(
       ['L0', 'L1'].map((uid, i) => [`fenetreChoisir@victoire#ligne/"${uid}"`, ['Hache', 'Arc'][i], [
         ['kurt', 'Enc 0 / 6', { type: 'fenetreChoisir', args: ['victoire', 'ligne', uid, 'kurt'] }, false],
@@ -112,7 +116,7 @@ describe('recitDeLaFenetre : la victoire', () => {
     const r = recitDeLaFenetre(finDuCombat(groupe, [...groupe.map((h) => structuredClone(h)), vaincu('o1', 'Orc')], { xp: {}, gold: SANS_ARGENT, defeated: [VAINCUS[1]] }).getState())!;
     expect(titreDe(r)).toEqual([['Victoire', 'reussite', []]]);
     expect(r['recit.pertes']).toEqual([]);
-    expect(textes(r['recit.vaincus'])).toEqual(['Gobelin ×1']);
+    expect(textes(r['recit.vaincus'])).toEqual(['Gobelin']);
   });
 });
 
@@ -121,9 +125,22 @@ describe('recitDeLaFenetre : la défaite', () => {
     const groupe = [membre('kurt'), membre('berta')];
     const etat = finDuCombat(groupe, [...groupe.map((h) => ({ ...structuredClone(h), conditions: [{ id: COND.inconscient, value: 1 }] })), debout('o1', 'Orc')]).getState();
     const r = recitDeLaFenetre(etat)!;
-    expect(titreDe(r)).toEqual([['Défaite', 'echec', ['Le combat est perdu, la compagnie reprend pied sur les lieux.']]]);
+    expect(titreDe(r)).toEqual([['Défaite', 'echec', ['Le combat est perdu, la compagnie reprend pied sur les lieux. Hors de combat : kurt et berta.']]]);
     expect([r['recit.pertes'], r['recit.vaincus'], r['recit.butin']]).toEqual([[], [], []]);
     expect(r['recit.geste'].map((b) => [b.libelle, b.jeu])).toEqual([['Reprendre', { type: 'fenetreFermer', args: ['defaite'] }]]);
+  });
+
+  it('dit les tués, puis les critiques et les séquelles des survivants (MyEdO/game#6891)', () => {
+    const groupe = [membre('kurt'), membre('berta')];
+    const finit = [{ ...structuredClone(groupe[0]), dead: true }, { ...structuredClone(groupe[1]), conditions: [{ id: COND.inconscient, value: 1 }], critEntriesSuffered: [CRITIQUE], traumas: SEQUELLES }];
+    const r = recitDeLaFenetre(finDuCombat(groupe, [...finit, debout('o1', 'Orc')]).getState())!;
+    expect(titreDe(r)[0][2]).toEqual(['Le combat est perdu, la compagnie reprend pied sur les lieux. Tués : kurt. Hors de combat : berta. Blessures critiques et séquelles : berta (Nez cassé et Main/bras amputé).']);
+  });
+
+  it('sans un survivant, la défaite le dit (MyEdO/game#6891)', () => {
+    const groupe = [membre('kurt'), membre('berta')];
+    const banc = finDuCombat(groupe, [...groupe.map((h) => ({ ...structuredClone(h), dead: true })), debout('o1', 'Orc')]);
+    expect(titreDe(recitDeLaFenetre(banc.getState())!)[0][2]).toEqual(['Le combat est perdu, personne n’en revient. Tués : kurt et berta.']);
   });
 });
 

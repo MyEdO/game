@@ -13,10 +13,13 @@ import { leaveChef, serveAtPoste, translaterFormation } from '../monde/shipPoste
 import { decalage } from '../translationDeLaScene';
 import { placeCombatant } from '../monde/spawn';
 import { PASSE } from '../laissezPasser.testkit';
+import { draineEtapes } from '../cascade.testkit';
 
 const CAT = catalogueDuBanc();
 
 const GRAINE = 2;
+/** La graine des coups, semée une fois l'Initiative départagée. */
+const GRAINE_DES_COUPS = 3599190431;
 
 function donnerLeTour(banc: Banc, id: string, round?: number): void {
   const battle = banc.getState().battle!;
@@ -31,6 +34,8 @@ function ouvrirLeSiege(auContact = false) {
   banc.setState({ party });
   banc.actions.lancerLaScene(scene);
   banc.actions.lancerLeCombat(scenario.autoCombat!);
+  draineEtapes(banc.getState);
+  banc.actions.ensemencerLeTirage(GRAINE_DES_COUPS);
   banc.actions.fenetreValider('debutDuRound');
   banc.abandonner();
 

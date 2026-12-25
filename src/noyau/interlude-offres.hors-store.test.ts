@@ -15,7 +15,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, poseSansEffet } from './cascade.testkit';
-import { confirmerLeTestDuFlow, pratiquer } from './interlude.testkit';
+import { confirmerLeTestDuFlow, pratiquer, expertDeTest, chercherUnExpert } from './interlude.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { runFlow } from './combatEffects';
@@ -132,7 +132,7 @@ describe('Recherche de savoir — la Compétence avancée du preneur (LDB 09 l.3
   });
 });
 
-describe('Le nœud `test` sous un sujet imposé : la décision se juge sur le testeur seul (MDG 15 l.197 ; LDB 23 l.197)', () => {
+describe('Le nœud `test` sous un sujet imposé : la décision se juge sur le testeur seul (MDG 15 l.157 ; LDB 23 l.197)', () => {
   /** Ragot durci pour qui n'est pas Mendiant : décidé sur le groupe, le Mendiant B l'adoucirait pour A. */
   const DURCI: Flow = {
     kind: 'test',
@@ -214,27 +214,17 @@ describe('Consulter un expert (LDB 23 l.110-126) : l’expert trouvé par le pre
   const consulter = 'consulter-un-expert';
   const lui = (banc: Banc, id: string) => banc.getState().party.find((h) => h.id === id)!;
 
-  it('réussite au Ragot de B : B connaît l’expert et a la Relance experte de Savoir ; A rien', () => {
+  it.each([true, false])('Test secret réussi (%s) ou non : B connaît l’expert tiré et a la Relance experte de Savoir, sans fenêtre de Test ; A rien', (reussi) => {
     const [a, b] = [heros4e('A', 11, 'soldat'), heros4e('B', 12, 'soldat')];
     const banc = intermede([a, b]);
-    pratiquer(banc.getState, b.id, consulter);
-    expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.sujet, banc.getState().pendingTest?.difficulty]).toEqual([b.id, { skill: { id: 'ragot' } }, 'intermediaire']);
-    confirmerLeTestDuFlow(banc, true, 1);
-    expect([lui(banc, b.id).expertConnu, freeRerollOf(lui(banc, b.id), 'savoir', true), lui(banc, a.id).expertConnu, freeRerollOf(lui(banc, a.id), 'savoir', true)])
-      .toEqual([true, true, undefined, false]);
-  });
-
-  it('échec : ni expert ni relance, l’Activité dépensée', () => {
-    const a = heros4e('A', 11, 'soldat');
-    const banc = intermede([a]);
-    const avant = restantes(banc, a.id);
-    pratiquer(banc.getState, a.id, consulter);
-    confirmerLeTestDuFlow(banc, false, -1);
-    expect([lui(banc, a.id).expertConnu, freeRerollOf(lui(banc, a.id), 'savoir', true), restantes(banc, a.id)]).toEqual([undefined, false, avant - 1]);
+    const avant = restantes(banc, b.id);
+    expect(chercherUnExpert(banc, b.id, consulter, reussi)).not.toContain('test');
+    expect([lui(banc, b.id).expertConnu?.carriere.id, freeRerollOf(lui(banc, b.id), 'savoir', true), restantes(banc, b.id)]).toEqual(['herboriste', true, avant - 1]);
+    expect([lui(banc, a.id).expertConnu, freeRerollOf(lui(banc, a.id), 'savoir', true)]).toEqual([undefined, false]);
   });
 
   it('expert déjà connu : sans Test ni Activité, la relance (LDB 23 l.126)', () => {
-    const a: Combatant = { ...heros4e('A', 11, 'soldat'), expertConnu: true };
+    const a: Combatant = { ...heros4e('A', 11, 'soldat'), expertConnu: expertDeTest() };
     const banc = intermede([a]);
     const avant = restantes(banc, a.id);
     pratiquer(banc.getState, a.id, consulter);
@@ -250,7 +240,7 @@ describe('Maladresse : la branche d’échec d’un Test la lit comme son DR (LD
     reussite: { kind: 'sequence', etapes: [] },
     echec: {
       kind: 'si', condition: { kind: 'maladresse' },
-      alors: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'rollTable', table: { id: 'vdm-catastrophes-de-brassage' }, addNegativeSL: true }] } },
+      alors: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'rollTable', table: { id: 'vdm-catastrophes-de-brassage' }, drAjoute: 'negatif' }] } },
       sinon: { kind: 'effet', effet: { type: 'journal', desc: 'Le procédé n’a pas fonctionné.' } },
     },
   };

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { BLESSURES_DU_BANC } from '../../engine/tailles.testkit';
 import {
   sizeFootprint,
   footprintN,
@@ -6,10 +7,10 @@ import {
   occupiesTile,
   footprintChebyshev,
   footprintsOverlap,
-  distanceDeCombat,
   decorFootGeometry,
   propFootTiles,
 } from './footprint';
+import { distanceDeCombat } from './lineOfSight';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { PropData } from '../../data/schemas/props.types';
 import { entityBlockedAt } from './sceneRules';
@@ -24,7 +25,7 @@ const C = (x: number, y: number, size?: SizeCategory): Combatant => ({ pos: { x,
 
 const cotes = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
 const catalogueDesEmpreintes = (footprintSide = cotes) => catalogueDeTest({
-  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du banc', cranCRB: cotes, compteAuSurnombre: cotes, shipboardEnc: cotes, footprintSide },
+  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du banc', blessures: BLESSURES_DU_BANC, cranCRB: cotes, compteAuSurnombre: cotes, shipboardEnc: cotes, footprintSide },
 });
 const catTailles = catalogueDesEmpreintes();
 

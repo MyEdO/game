@@ -17,7 +17,7 @@ const HORS_GROUPE = { horsGroupe: true } as const;
 
 /** Un banc au groupe complet, un héros en réserve, la bourse de leurs Richesses. */
 function auGroupeComplet(): Banc {
-  const banc = ouvrirLeBanc({ etat: { tientUneReserve: true } });
+  const banc = ouvrirLeBanc();
   for (const id of ['a', 'b']) banc.getState().recruterLeHeros(engage(id));
   banc.getState().mettreEnReserve('b');
   banc.setState({ tailleDuGroupe: 1 });
@@ -41,7 +41,7 @@ describe('la création hors du groupe (#7426)', () => {
     expect(horsDeLaSuite(banc)).toEqual(avant);
   });
 
-  it('elle s’ouvre là où aucun héros n’entre plus : groupe complet, sans réserve', () => {
+  it('elle s’ouvre là où aucun héros n’entre plus : groupe complet', () => {
     const banc = ouvrirLeBanc();
     banc.getState().recruterLeHeros(engage('a'));
     banc.setState({ tailleDuGroupe: 1 });

@@ -7,13 +7,13 @@ import type { Condition } from './flowCore';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
-import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles, type Convalescence } from './trauma';
+import { dechirureFractureFicheId, avecSequelles } from './trauma';
+import { traumaAuxDes, type Convalescence } from './trauma.testkit';
 import type { HitLocation } from './types';
-const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAvecConvalescence(dechirureFractureFicheId(k, s, loc), convalescence, loc, cat);
+const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAuxDes(dechirureFractureFicheId(k, s, loc), convalescence, loc, cat);
 import type { Combatant } from './types';
 import { applyOps, type GameOp } from './ops';
 import { idsDeTest } from './idsDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
@@ -30,8 +30,8 @@ function baseCombatant(over: Partial<Combatant> = {}): Combatant {
 }
 
 describe('persistence — classement RAW des États', () => {
-  it('classe les États persistants (LDB 16-États ; Munition logée LDB 62 l.250)', () => {
-    for (const id of ['hemorragique', 'empoisonne', 'en-flammes', 'extenue', 'brise', 'inconscient', 'munition-logee']) {
+  it('classe les États persistants (LDB 16-États ; Munition logée LDB 62 l.250 ; Carreau de Harponneur DPG 21 l.109)', () => {
+    for (const id of ['hemorragique', 'empoisonne', 'en-flammes', 'extenue', 'brise', 'inconscient', 'munition-logee', 'carreau-de-harponneur', 'harpon-barbele']) {
       expect(isPersistentCondition(id, cat), id).toBe(true);
     }
   });
@@ -47,7 +47,7 @@ describe('persistence — classement RAW des États', () => {
   it('PARITÉ : les États déclarés persistants dans `etats.json` sont EXACTEMENT ceux du classement RAW', () => {
     // Le catalogue brut inclut Besmirched, conservé jusqu’au nettoyage (CRB 042 l.47-49), et Paniqué (EER 084 l.77-85).
     const declares = collectionDuCatalogue('etats', cat).filter((e) => e.persistsAfterCombat).map((e) => e.id).sort();
-    expect(declares).toEqual(['besmirched', 'brise', 'empoisonne', 'en-flammes', 'extenue', 'hemorragique', 'inconscient', 'munition-logee', 'panique']);
+    expect(declares).toEqual(['besmirched', 'brise', 'carreau-de-harponneur', 'empoisonne', 'en-flammes', 'extenue', 'harpon-barbele', 'hemorragique', 'inconscient', 'munition-logee', 'panique']);
   });
 });
 
@@ -67,7 +67,7 @@ describe('persistence — carryOverState', () => {
   });
   it('purge les effets bornés à la rencontre et ceux comptés en Turns, et garde l’effet d’un sort à durée en Rounds (LDB 10 l.364 ; CRB 021 l.63 ; CRB 021 l.199)', () => {
     const c = baseCombatant({ activeEffects: [] });
-    const poser = (ops: GameOp[], defaultDurationRounds?: number) => applyOps(c, ops, { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, rng: desDuTest, defaultDurationRounds });
+    const poser = (ops: GameOp[], defaultDurationRounds?: number) => applyOps(c, ops, { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, defaultDurationRounds });
     poser([{ op: 'effetDurable', effet: 'distrait', durationRounds: 2, finDeRencontre: true }]);
     poser([{ op: 'effetDurable', effet: 'battue', jusquALaFinDuProchainTour: true }]);
     poser([{ op: 'ap', amount: 1, jusquALaFinDuProchainTour: true }]);
@@ -77,8 +77,8 @@ describe('persistence — carryOverState', () => {
   });
   it('dit la fin des effets que la fin de la rencontre retire (CRB 021 l.63 ; #6994)', () => {
     const c = baseCombatant({ activeEffects: [] });
-    applyOps(c, [{ op: 'ap', amount: 1, jusquALaFinDuProchainTour: true }], { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, rng: desDuTest, label: 'Garde' });
-    applyOps(c, [{ op: 'ap', amount: 2 }], { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, rng: desDuTest, label: 'Armure de sort', defaultDurationRounds: 3 });
+    applyOps(c, [{ op: 'ap', amount: 1, jusquALaFinDuProchainTour: true }], { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, label: 'Garde' });
+    applyOps(c, [{ op: 'ap', amount: 2 }], { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, label: 'Armure de sort', defaultDurationRounds: 3 });
     const a: Applique = [];
     carryOverState(c, a, cat);
     expect(a).toEqual([finDEffet(c, { label: 'Garde' })]);

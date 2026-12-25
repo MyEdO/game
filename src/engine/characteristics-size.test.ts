@@ -9,6 +9,7 @@ const CAT = catalogueDeTest({
   'traits.json': [
     { id: 'fabrique', type: 'traits', label: 'Fabriqué', source, capabilities: { woundsUseForce: true } },
     { id: 'endurant', type: 'traits', label: 'Endurant', source, capabilities: { bonusWoundsBE: true } },
+    { id: 'lien', type: 'traits', label: 'Lien', source, capabilities: { bonusWoundsBFM: true } },
     { id: 'nuee', type: 'traits', label: 'Nuée', source, capabilities: { swarm: true } },
   ],
 });
@@ -35,6 +36,16 @@ describe('maxWounds — Endurant ajoute le BE avant tout modificateur de Taille 
   const endurant = [{ id: 'endurant' }] as never;
   it('Moyenne : 14 + BE 4 = 18', () => expect(maxWounds(chars, 'moyenne', endurant, CAT)).toBe(18));
   it('Grande : (14 + 4) × 2 = 36, jamais 28 + 4', () => expect(maxWounds(chars, 'grande', endurant, CAT)).toBe(36));
+});
+
+describe('maxWounds — `bonusWoundsBFM` ajoute le BFM aux Tailles dont les Blessures n’en comptent pas (ADE3 68 l.9, l.35, l.37)', () => {
+  const chars = { force: 35, endurance: 40, 'force-mentale': 30 } as Characteristics; // BF3, BE4, BFM3
+  it.each([
+    ['tresPetite', ['lien'], 7], ['tresPetite', ['lien', 'endurant'], 11], ['petite', ['lien'], 11], ['petite', ['lien', 'endurant'], 15],
+    ['moyenne', ['lien'], 14], ['minuscule', ['lien'], 1],
+  ] as const)('%s avec %j : %i', (taille, traits, attendu) => {
+    expect(maxWounds(chars, taille, traits.map((id) => ({ id })) as never, CAT)).toBe(attendu);
+  });
 });
 
 /** Profil à 30 partout (Moyenne : 3 + 2×3 + 3 = 12), sans Blessures : un porteur NÉ s'y pose. */
@@ -78,6 +89,9 @@ describe('effectiveMaxWounds — formule du profil courant + écart du livre (LD
     const c = ne({ traits: [{ id: 'nuee' }] });
     expect(c.wounds.max).toBe(60);
     expect(effectiveMaxWounds({ ...c, activeEffects: BUFF_E }, CAT)).toBe(70);
+  });
+  it('une Nuée au B imprimé garde un maximum entier (#7800)', () => {
+    expect([7, 8, 13, 29].map((b) => effectiveMaxWounds(ne({ traits: [{ id: 'nuee' }] }, b), CAT))).toEqual([7, 8, 13, 29]);
   });
 });
 

@@ -10,7 +10,7 @@ import {
   creerPartie, etatInitialDuJeu, activeCombatant, actionGate, offresDeLActif,
   type ActionCtx, type EntreesDeLaPartie, type Intention, type Jeton, type Partie, type ResultatDeLAppel,
 } from './index';
-import { poserLEtat, projeterLesEtats } from '../engine/conditions';
+import { hasCondition, poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { ACTION_GATES } from './actionRegistry';
 import { ACTIONS, type ActionDef } from '../data/index';
 import { aRecharger } from '../engine/weaponLoad';
@@ -37,13 +37,16 @@ function jouer(partie: Partie, r: ResultatDeLAppel): void {
   suivre(r);
 }
 
-/** Jusqu'au premier tour que `tenu` accepte : pause de Round confirmée, défense jouée, tour d'un autre héros fini. */
+/** Jusqu'au premier tour que `tenu` accepte : pause de Round confirmée, défense et cascade jouées, tour d'un autre héros fini. */
 function jusquAuTour(partie: Partie, tenu: (c: Combatant) => boolean): Combatant {
   for (let pas = 0; pas < 40; pas++) {
     const actif = activeCombatant(partie.etat().battle!);
     if (actif && tenu(actif)) return actif;
     const e = partie.etat();
-    const intentions: Intention[] = e.pendingDefense ? [{ type: 'jetLancer', args: ['defense'] }, { type: 'jetValider', args: ['defense'] }] : [actif ? { type: 'terminerLeTour', args: [] } : { type: 'fenetreValider', args: ['debutDuRound'] }];
+    const cascade = e.pendingCascade;
+    const jet = e.pendingDefense ? 'defense' : cascade?.participants[cascade.cursor] ? 'cascade' : null;
+    const intentions: Intention[] = jet ? [{ type: 'jetLancer', args: [jet] }, { type: 'jetValider', args: [jet] }]
+      : [cascade ? { type: 'fenetreFermer', args: ['cascade'] } : actif ? { type: 'terminerLeTour', args: [] } : { type: 'fenetreValider', args: ['debutDuRound'] }];
     for (const i of intentions) jouer(partie, partie.envoyer(i));
   }
   throw new Error('témoin : le tour attendu n’est pas venu');
@@ -64,7 +67,7 @@ function auTour(id: string, tenu: (c: Combatant) => boolean): Partie {
 
 const contexte = (partie: Partie): ActionCtx => {
   const s = partie.etat();
-  return { scene: s.scene, active: activeCombatant(s.battle!)!, battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime };
+  return { scene: s.scene, active: activeCombatant(s.battle!)!, battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, state: s };
 };
 
 /** L'attendu par entrée : `true` = un gate de l'entrée se FERME sous l'État, avec la raison de l'État ; `false` = aucun
@@ -89,6 +92,7 @@ const MATRICE: Record<string, { brise: boolean; sonne: boolean }> = {
   'manoeuvre-du-navire': { brise: true, sonne: true },
   'attaque-trait': { brise: true, sonne: true },
   'pied-a-terre': { brise: true, sonne: false },
+  'prise-de-station': { brise: true, sonne: false },
   distraire: { brise: true, sonne: false },
   mouvement: { brise: false, sonne: false },
   course: { brise: false, sonne: true },
@@ -178,7 +182,7 @@ describe('Préalables et pertinence : l’offre refuse ce que le verbe refuse', 
   });
 
   it('Viser n’est plus offert au tireur déjà en joue (pertinence, LDB 14 l.61)', () => {
-    const tireur = (c: Combatant) => c.kind === 'heros' && c.weapons.some((w) => w.type === 'distance');
+    const tireur = (c: Combatant) => c.kind === 'heros' && !hasCondition(c, 'brise') && c.weapons.some((w) => w.type === 'distance');
     const partie = auTour('combat-naval', tireur);
     try {
       const id = activeCombatant(partie.etat().battle!)!.id;

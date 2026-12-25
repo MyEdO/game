@@ -5,6 +5,7 @@
  * `engine/qualities/dispatch.ts`.
  */
 import { elanDe } from '../elan';
+import { isPrayerFamily } from '../combatFeatures/types';
 import { CHAR_KEYS, libelleDeDifficulte, type CharKey, type Combatant, type EffectSource } from '../types';
 import { TRAITS } from './registry';
 import { sizeGap, type SizeCategory } from '../size';
@@ -15,9 +16,11 @@ import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeT
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { specAuCatalogue } from '../../data/schemas/catalogue/ids';
 import { libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
 import type { TraitCapabilities } from '../../data/schemas/defs/traits';
 import type { PassiveMod } from '../ops';
+import type { Id } from '../../data/schemas/grammaire/ref';
 import type { ChaosAlign } from '../corruption';
 import { t, type MsgKey } from '../../i18n';
 import { cibleDeLArg, libelleDeCible, type NomDIndividu } from '../psych/ciblage';
@@ -57,6 +60,12 @@ export function traitLisible(
     return cible === undefined ? resolveTraitArg(def, arg, cat) : libelleDeCible(cible, nomDIndividu, cat);
   }, cat);
 }
+
+/** Le Trait `id` ne déclare-t-il aucune mécanique : ne porte-t-il que son texte ? */
+export const sansEffetEnJeu = (id: string, cat: Catalogue = catalogueDuProcessus()): boolean => {
+  const entree = entreeDe('traits', id, cat);
+  return !!entree && (['passive', 'effects', 'grantsManeuvers', 'capabilities', 'aura'] as const).every((champ) => entree[champ] === undefined);
+};
 
 /** Le rendu d'un Trait posé, son `arg` lu par `lireArg`. */
 function formaterTrait(t: TraitPose, lireArg: (id: string, def: TraitData | undefined, arg: string) => string, cat: Catalogue): string {
@@ -113,6 +122,7 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   potions: 'specSrc.potion',
   remedes: 'specSrc.symptome',
   poisons: 'specSrc.poison',
+  terrainsDElection: 'specSrc.terrain',
   metiers: 'specSrc.metier',
   lieuxDeLaCarte: 'specSrc.lieu',
   creatures: 'specSrc.creature',
@@ -147,7 +157,8 @@ export function hasTraitKey(traits: TraitsDesignes | undefined, id: string): boo
 // ── Profil dérivé au spawn (statblocks d'éditeur — LDB 77 « ajoutez les Traits ») ─────────────────
 /** PassiveMod[] de PROFIL des traits — la DONNÉE éditable `TraitData.passive` (vocab GameOp unifié, éditée
  *  par GameOpEditor comme un sort). SOURCE UNIQUE des modificateurs de profil de trait, lue DIRECT par le
- *  collecteur passif (liveTraits). Éditer/créer un trait à modificateur de profil = de la donnée. */
+ *  collecteur passif (liveTraits). Éditer/créer un trait à modificateur de profil = de la donnée. Ce qu'elle
+ *  laisse au choix se lit dans l'argument de l'instance (`selonLArg`). CRB 115 l.280, l.292 */
 export function traitPassiveMods(traits: TraitsDesignes | undefined, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const out: PassiveMod[] = [];
   for (const t of traits ?? []) {
@@ -155,7 +166,12 @@ export function traitPassiveMods(traits: TraitsDesignes | undefined, cat: Catalo
     // `src` = LE trait émetteur : c'est lui qui NOMME la composante d'un détail de jet (« +10 Dressé
     // pour divertir ») et ouvre sa fiche — jamais le repli de famille (`passivePartLine`).
     const src = { category: 'traits', id: t.id } as const;
-    for (const op of def?.passive ?? []) out.push({ op, kind: 'intrinseque', src });
+    const indice = 'value' in t && typeof t.value === 'number' ? t.value : 0;
+    for (const brut of def?.passive ?? []) {
+      if ('indiceMin' in brut && indice < (brut.indiceMin ?? 0)) continue;
+      const op = selonLArg(brut, t, cat);
+      if (op) out.push({ op, kind: 'intrinseque', src });
+    }
     const bonus = def?.bonusDeCaracteristiqueAppris;
     if (bonus && 'value' in t && typeof t.value === 'number') {
       const characteristic = CHAR_KEYS.find((key) => bonus[key] !== undefined);
@@ -163,6 +179,16 @@ export function traitPassiveMods(traits: TraitsDesignes | undefined, cat: Catalo
     }
   }
   return out;
+}
+
+/** L'op passive `op` telle que l'instance `t` la donne, son choix lu dans l'argument de `t` que le catalogue connaît : la
+ *  Spécialisation d'une Compétence de base, toutes sans argument ; le terrain d'un `testMod`, `null` sans argument.
+ *  CRB 115 l.280, l.292 */
+function selonLArg(op: PassiveMod['op'], t: TraitsDesignes[number], cat: Catalogue): PassiveMod['op'] | null {
+  const arg = 'arg' in t && t.arg !== undefined && specAuCatalogue('trait', t.id, t.arg, cat) ? t.arg : undefined;
+  if (op.op === 'competenceDeBase' && op.skill.choix) return { ...op, skill: { id: op.skill.id, ...(arg ? { spec: arg } : {}) } };
+  if (op.op === 'testMod' && op.terrain && 'choix' in op.terrain) return arg ? { ...op, terrain: { id: arg as Id<'terrainDElection'> } } : null;
+  return op;
 }
 
 /** Somme des `charMod` du passif (Élite/Coriace/Brutal…) — pour le profil d'un combattant (`caracDeProfil`)
@@ -218,10 +244,10 @@ export function markMutationsAtSpawn(traits: TraitList | undefined, cat: Catalog
 /** CE QUI OFFRE une sauvegarde — un TRAIT du porteur (Démoniaque `LDB 85 l.98`,
  *  Protection `LDB 85 l.278`, celui qu'un Dôme octroie `LDB 47 l.410`), une QUALITÉ de l'objet
  *  (Solide `LDB 60 l.30`, contre la cassure instantanée ; Armure du farceur `ADE II 04 l.368`) ou un OBJET porté
- *  (`ADE II 04 l.479`). Id STABLE + son dataset : la LOGIQUE ne connaît que ceux-là, la graphie se rend ici.
+ *  (`ADE II 04 l.479`), un TRAIT NAVAL de la coque (`SKC 23 l.33`). Id STABLE + son dataset : la LOGIQUE ne connaît que ceux-là, la graphie se rend ici.
  *  JSON-sérialisable (il voyage sur l'étape). */
 export interface SourceDeSauvegarde {
-  kind: 'trait' | 'qualite' | 'objet';
+  kind: 'trait' | 'qualite' | 'objet' | 'naval';
   id: string;
 }
 
@@ -244,6 +270,16 @@ export interface SeuilDeSauvegarde extends DeDeSauvegarde {
   dome: boolean;
 }
 
+/** Le coup que juge une sauvegarde : Projectile magique, magique. */
+export interface CoupASauver {
+  projectileMagique: boolean;
+  magique: boolean;
+}
+
+/** La sauvegarde `s` se joue-t-elle contre `coup` ? ADE II 04 l.395 ; SKC 23 l.33 */
+export const sauveDe = (s: { contre?: 'projectileMagique' | 'nonMagique' }, coup: CoupASauver): boolean =>
+  (s.contre === 'projectileMagique' ? coup.projectileMagique : s.contre !== 'nonMagique' || !coup.magique);
+
 /** Le `total` d'un dé atteint-il l'Indice du `seuil`, dans son sens : la sauvegarde tient. LDB 85 l.98, l.278 ; LDB 47 l.410 ;
  *  LDB 60 l.30 ; ADE II 04 l.395, l.479 */
 export const seuilAtteint = (seuil: Pick<SeuilDeSauvegarde, 'indice' | 'sens'>, total: number): boolean =>
@@ -253,12 +289,14 @@ export const seuilAtteint = (seuil: Pick<SeuilDeSauvegarde, 'indice' | 'sens'>, 
 export const signeDuSeuil = (seuil: Pick<SeuilDeSauvegarde, 'indice' | 'sens'>, total: number): string =>
   (seuil.sens === 'auMoins' ? (seuilAtteint(seuil, total) ? '≥' : '<') : seuilAtteint(seuil, total) ? '≤' : '>');
 
+const NICHE_DE_LA_SOURCE = { objet: 'trappings', qualite: 'qualities', naval: 'navalTraits' } as const;
+
 /** LDB 47 l.410 ; LDB 60 l.30-32 ; ADE II 04 l.395, l.479 */
 export function formatWardSave(
   { source, indice, faces, sens }: DeDeSauvegarde & { source: SourceDeSauvegarde; indice: number | string }, cat: Catalogue = catalogueDuProcessus(),
 ): string {
   const label = source.kind === 'trait' ? traitLabelById(source.id, cat)
-    : dataLabel(entreeDe(source.kind === 'objet' ? 'trappings' : 'qualities', source.id, cat)?.label ?? source.id);
+    : dataLabel(entreeDe(NICHE_DE_LA_SOURCE[source.kind], source.id, cat)?.label ?? source.id);
   return `${label} (${indice}${sens === 'auMoins' ? '+' : faces === 100 ? ' %' : '−'})`;
 }
 
@@ -320,6 +358,11 @@ export function domainesImmunises(traits: TraitList | undefined, cat: Catalogue 
 export function immuneToSpellDomain(traits: TraitList | undefined, spellDomainId: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return spellDomainId != null && domainesImmunises(traits, cat).includes(spellDomainId);
 }
+
+/** Le porteur est-il immunisé au Sort de famille `family` et de Domaine `spellDomainId` : à ce Domaine, ou à tout Sort
+ *  hors Prière (capability `spellImmunity`) ? RM 06 l.119-121 ; VDM 13 l.24 */
+export const immuniseAuSort = (traits: TraitList | undefined, sort: { family?: string; domaine: string | null | undefined }, cat: Catalogue): boolean =>
+  immuneToSpellDomain(traits, sort.domaine, cat) || (!isPrayerFamily(sort.family) && traitCapability(traits, 'spellImmunity', cat));
 
 /** Le porteur paie-t-il la manœuvre `maneuverId` de son Action de Mouvement (capability `freeTrample`,
  *  lue PAR ID) ? LDB 85 l.314 */
@@ -390,17 +433,18 @@ export function isSkittishMount(traits: TraitList | undefined, cat: Catalogue = 
   return traitCapability(traits, 'skittishMount', cat);
 }
 
-/** `monture` accepte-t-elle `cavalier` ? LDB 85 l.112 ; AA 09 l.23 ; LDB 09 l.112 ; arbitrages du 2026-11-23 (Taille : #4804 ;
+/** `monture` accepte-t-elle `cavalier` ? LDB 85 l.112 ; AA 09 l.23, l.157 ; LDB 09 l.112 ; arbitrages du 2026-11-23 (Taille : #4804 ;
  *  Dressé (Monture) et `competenceDuCavalier` : #4816). */
 export function accepteUnCavalier(
-  monture: { readonly traits?: TraitsDesignes; readonly size?: SizeCategory; readonly creatureId?: string },
-  cavalier: Pick<Combatant, 'size' | 'skills'>,
+  monture: { readonly traits?: TraitsDesignes; readonly size?: SizeCategory; readonly creatureId?: string; readonly dompteurId?: string },
+  cavalier: Pick<Combatant, 'id' | 'size' | 'skills'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
   const exigee = entreeDe('creatures', monture.creatureId, cat)?.competenceDuCavalier;
   return traitCapability(monture.traits, 'monture', cat)
     && sizeGap(cavalier.size, monture.size, cat) <= 0
-    && (!exigee || actorHasSkill(cavalier, exigee));
+    && (!exigee || actorHasSkill(cavalier, exigee, cat))
+    && (!monture.dompteurId || monture.dompteurId === cavalier.id);
 }
 
 // ── Mouvement & vision ────────────────────────────────────────────────────────────────────────────
@@ -410,7 +454,8 @@ export function flyMeters(traits: TraitList | undefined, cat: Catalogue = catalo
   return t ? t.value ?? 0 : null;
 }
 
-/** Bond (LDB 85 l.63) : Charge/Course ×2 (et ignore les obstacles traversés). */
+/** Bond : le Mouvement doublé de la Charge et de la Course (`runMultiplier`), et du saut (`mouvementDeSaut`,
+ *  `engine/movement.ts`). LDB 85 l.63 ; CRB 115 l.37 */
 export function hasLeap(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return (traits ?? []).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.leap);
 }
@@ -443,13 +488,18 @@ export function hasNoRun(traits: TraitList | undefined, cat: Catalogue = catalog
   return (traits ?? []).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.noRun);
 }
 
+/** Multiplicateur de toute distance de Course dû à Foulée (`hasStride`) : ×1,5. LDB 85 l.146 ; CRB 115 l.284 */
+export function multiplicateurDeFoulee(traits: TraitList | undefined, cat: Catalogue): number {
+  return hasStride(traits, cat) ? 1.5 : 1;
+}
+
 /** Multiplicateur de Mouvement de COURSE/CHARGE dû aux traits : Rampant ×0 (aucune Course — le budget de
- *  Course tombe à 0, la Marche reste intacte), Bond ×2 (prioritaire), Foulée ×1,5. */
+ *  Course tombe à 0, la Marche reste intacte), Bond ×2 (prioritaire), Foulée (`multiplicateurDeFoulee`).
+ *  LDB 85 l.63 ; CRB 115 l.37 */
 export function runMultiplier(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   if (hasNoRun(traits, cat)) return 0;
   if (hasLeap(traits, cat)) return 2;
-  if (hasStride(traits, cat)) return 1.5;
-  return 1;
+  return multiplicateurDeFoulee(traits, cat);
 }
 
 /** Voit dans l'obscurité comme en plein jour (Infravision) : toute case est en pleine lumière pour lui. LDB 85 l.191 ;

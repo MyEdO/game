@@ -1769,35 +1769,11 @@
     "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 512x512 LANCZOS, WebP qualité 87 method 5",
     "sha256": "c9e7c4d212771188f7e2d81d8b79c44cc5185f735269a23274307b93f7e743ce"
   },
-  "street.webp": {
-    "source": "https://polyhaven.com/a/cobblestone_floor_05 (cobblestone_floor_05_diff_2k.jpg) ; octets du prototype d'Ubersreik, dist/assets/street.webp",
-    "licence": "CC0-1.0 (https://polyhaven.com/license)",
-    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1536x1536 LANCZOS, WebP qualité 86 method 5",
-    "sha256": "d3345fa213bce13135d461520d6933e37b19ca791b44cc3031103692a8332e43"
-  },
-  "rough.webp": {
-    "source": "https://polyhaven.com/a/cobblestone_floor_05 (cobblestone_floor_05_nor_gl_2k.jpg) ; octets du prototype d'Ubersreik, dist/assets/rough.webp",
-    "licence": "CC0-1.0 (https://polyhaven.com/license)",
-    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1536x1536 LANCZOS, WebP qualité 87 method 5",
-    "sha256": "2483fe792c6ea2d4377d6b49559d4021fad9a5971cacda9a0f345c93e3a0f962"
-  },
-  "streetA.webp": {
-    "source": "https://polyhaven.com/a/cobblestone_floor_05 (cobblestone_floor_05_arm_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/streetA.webp",
-    "licence": "CC0-1.0 (https://polyhaven.com/license)",
-    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1536x1536 LANCZOS, WebP qualité 87 method 5, canal bleu remplacé par la hauteur (streetD.jpg, déplacement de cobblestone_floor_05)",
-    "sha256": "34136871636f2ff024878f39cf14700e6e50139ec3e8be66a23851991a19332e"
-  },
   "mud.webp": {
     "source": "https://polyhaven.com/a/brown_mud_leaves_01 (brown_mud_leaves_01_diff_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/mud.webp",
     "licence": "CC0-1.0 (https://polyhaven.com/license)",
     "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 86 method 5",
     "sha256": "375f1e5125ef5673cf380093fe877708311d1158e5661df67fa022643ce164ab"
-  },
-  "facades.png": {
-    "source": "image générée par Codex pour l'utilisateur (verbatim du 2026-12-17 : « Tu sais c'est codex qui a fait ces images ») ; octets du prototype d'Ubersreik, dist/assets/facades.png",
-    "licence": "image générée pour l'utilisateur, reprise à sa demande (#7142) (LICENSE-images-generees.txt)",
-    "traitement": "aucun : octets du prototype",
-    "sha256": "a267c11eaba852a0c11379fda247770dc8d6d736e59058c8068b266cb5f70e66"
   },
   "sky.png": {
     "source": "image générée par Codex pour l'utilisateur (verbatim du 2026-12-17 : « Tu sais c'est codex qui a fait ces images ») ; octets du prototype d'Ubersreik, dist/assets/sky.png",
@@ -1858,5 +1834,29 @@
     "source": "https://ambientcg.com/view?id=Fabric030 (Fabric030_1K-JPG.zip : Fabric030_1K-JPG_NormalGL.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -resize 256x256! -write mpr:t +delete -size 512x512 tile:mpr:t -strip -quality 90"
+  },
+  "terrain--grandes-dalles.jpg": {
+    "source": "https://polyhaven.com/a/monastery_stone_floor (monastery_stone_floor_diff_2k.jpg, Amal Kumar)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -modulate 150,55,103 -resize 1024x1024! -strip -quality 85 -sampling-factor 4:2:0",
+    "sha256": "12304541aa7dc9269263a9e23c503ad5a07723fb49add5903bd28915001d0183"
+  },
+  "terrain--grandes-dalles.normale.jpg": {
+    "source": "https://polyhaven.com/a/monastery_stone_floor (monastery_stone_floor_nor_gl_2k.jpg, Amal Kumar)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 90",
+    "sha256": "be7eec924979c75b6ebb72993e54a8f569b9ac762412b7860fdb2c02dcef91b3"
+  },
+  "terrain--granit-appareille.jpg": {
+    "source": "https://polyhaven.com/a/rock_tile_floor (rock_tile_floor_diff_2k.jpg, Charlotte Baglioni)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -modulate 82,90 -resize 1024x1024! -strip -quality 85 -sampling-factor 4:2:0",
+    "sha256": "4554e0e8ae24f54fb1698f6dd180ecf11cb7bfe3447c9d8c699caeed68e04002"
+  },
+  "terrain--granit-appareille.normale.jpg": {
+    "source": "https://polyhaven.com/a/rock_tile_floor (rock_tile_floor_nor_gl_2k.jpg, Charlotte Baglioni)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 90",
+    "sha256": "bc7c688f83536c26151e647f6c771ce52f7d7c8039fd09477ffe82ff1b5326f2"
   }
 }

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { fireConditionEffects } from './triggeredEffects';
-import { seedBattleRng, battleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
+import { etatInitialDuJeu } from './etat';
 import { stacks } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
@@ -18,10 +19,10 @@ import { texteOuNomDe } from '../engine/journal.testkit';
 const scene = () =>
   ({ id: 's', label: '', dimensions: { w: 12, h: 12 }, layers: [{ z: 0, tiles: Array(144).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {} } as never);
 
-const getFn = (battle: unknown, scn: unknown) => () => ({ battle, scene: scn } as never);
+const getFn = (battle: unknown, scn: unknown) => () => ({ ...etatInitialDuJeu(), battle, scene: scn } as never);
 
 const broken = (over: SurchargeDeCombattant = {}): Combatant =>
-  combattantDeTest({ id: 'h', kind: 'heros', label: 'H', pos: { x: 1, y: 1 }, conditions: [{ id: 'brise', value: 2 }], characteristics: { 'force-mentale': 90 }, wounds: blessuresDeBase(10), ...over });
+  combattantDeTest({ id: 'h', kind: 'heros', aiControlled: true, label: 'H', pos: { x: 1, y: 1 }, conditions: [{ id: 'brise', value: 2 }], characteristics: { 'force-mentale': 90 }, wounds: blessuresDeBase(10), ...over });
 const foe = (over: SurchargeDeCombattant = {}): Combatant =>
   combattantDeTest({ id: 'e', kind: 'ennemi', label: 'E', pos: { x: 9, y: 9 }, wounds: blessuresDeBase(10), ...over });
 
@@ -30,7 +31,7 @@ describe('Récupération du Brisé en fin de Round (LDB 16 l.54-58) — data-dri
     seedBattleRng(1);
     const h = broken();
     const battle = { combatants: [h, foe()] };
-    const lines = fireConditionEffects(getFn(battle, scene()), h, 'onRoundEnd', { rng: battleRng() });
+    const lines = fireConditionEffects(getFn(battle, scene()), h, 'onRoundEnd', {});
     expect(stacks(h, 'brise')).toBeLessThan(2); // FM 90 (2 pions de Brisé : −20 → 70) → Test de Calme réussi au seed 1
     expect(lines.map((e) => texteOuNomDe(e)).join(' ')).toMatch(/Brisé/);
   });
@@ -39,13 +40,13 @@ describe('Récupération du Brisé en fin de Round (LDB 16 l.54-58) — data-dri
     seedBattleRng(1);
     const h = broken({ pos: { x: 5, y: 5 }, engagedWith: ['e'] });
     const battle = { combatants: [h, foe({ pos: { x: 5, y: 6 } })] }; // adjacent, en vue (donc pas caché)
-    fireConditionEffects(getFn(battle, scene()), h, 'onRoundEnd', { rng: battleRng() });
+    fireConditionEffects(getFn(battle, scene()), h, 'onRoundEnd', {});
     expect(stacks(h, 'brise')).toBe(2); // inchangé (Engagé + visible → ni Test ni retrait caché)
   });
 
   it('aucun Brisé → no-op', () => {
     const h = broken({ conditions: [] });
-    fireConditionEffects(getFn({ combatants: [h, foe()] }, scene()), h, 'onRoundEnd', { rng: battleRng() });
+    fireConditionEffects(getFn({ combatants: [h, foe()] }, scene()), h, 'onRoundEnd', {});
     expect(stacks(h, 'brise')).toBe(0);
   });
 });

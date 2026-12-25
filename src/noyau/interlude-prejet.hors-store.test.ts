@@ -14,6 +14,7 @@ import { createHero, skillCharacteristicById, speciesSkillDefaults } from '../en
 import { withBourseMoney } from '../engine/bourse';
 import { activityById, cleDuTalentAApprendre, craftCatalog, learnableTalents } from '../engine/activities';
 import { learnableSpells } from '../engine/grimoire';
+import { cleDuSortAApprendre } from './depenseDePx';
 import { soutienMod, testValue } from '../engine/skills';
 import { careers, findSpeciesById, spells, testSkillLabel } from '../data';
 import { preJetDActivite, type CiblesChoisies } from './verdictsDInterlude';
@@ -71,7 +72,7 @@ const CIBLES: Record<string, (b: Banc, heroId: string) => CiblesChoisies> = {
   'tester-objets-magiques': () => ({ itemUid: 'art-1' }),
   'entrainement-arme-inhabituelle': () => ({ itemUid: 'arme-1' }),
   mecenat: (b, id) => { b.actions.deposerALaBanque(id, 'mecenat', 1200); return { depotId: b.getState().bank[0]?.uid }; },
-  'recherche-universitaire': (b, id) => ({ spellId: learnableSpells(héros(b, id)).find((x) => x.cost > 0)!.spell.id }),
+  'recherche-universitaire': (b, id) => ({ spellId: cleDuSortAApprendre(learnableSpells(héros(b, id)).find((x) => x.cost > 0)!) }),
 };
 
 /** ORACLES FIGÉS du Vétéran : le Test, sa valeur et sa Difficulté, lus sur sa fiche (gate de Classe LDB 23 l.197 ;
@@ -232,7 +233,7 @@ describe('Pré-jet d’Apprentissage — l’acharnement est un modificateur du 
     b.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 99, success: verdictFixe(false), sl: drFixe(-2) } }));
     b.actions.jetValider('activite');
     const talentId = cleDuTalentAApprendre(learnableTalents(h)[0]);
-    expect(b.getState().interlude!.perHero[h.id].learnFails?.[talentId], 'témoin : une tentative ratée').toBe(1);
+    expect(b.getState().party[0].echecsDApprentissage?.[talentId], 'témoin : une tentative ratée').toBe(1);
     const preJet = preJetDActivite(b.getState(), h.id, activityById('learn')!, { talentId })!;
     pratiquer(b.getState, h.id, 'learn', { talentId, tuteur: 2 });
     const pa = b.getState().pendingActivity!;

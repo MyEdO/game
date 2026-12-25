@@ -2,11 +2,12 @@
  * LE LIEU EN VUE (#3534) — ce qu'un hôte montre de l'écran du lieu qui tient la main : le nom du lieu, sa description
  * dite aux identités en vigueur (`nommer`), sa place sur le plan de la carte (`planDepuis`) et le geste qui l'ouvre,
  * chacun de ses services (`servicesDuLieu`), son icône, son fond,
- * le boniment de son hôte et ce qu'on y fait, ses offres, écrites en verbe du noyau avec ce qui les ferme maintenant, les points
+ * le boniment de son hôte, l'accueil qu'il réserve à chaque héros (`visiteursEnVue`, #7489) et ce qu'on y fait, ses offres, écrites en verbe du noyau avec ce qui les ferme maintenant, les points
  * d'intérêt de son plan qui mènent à une scène et le choix d'y entrer (`entreesDuLieu`, #3611), puis les trajets qui en partent
  * (`trajetsDepuis`). Lecteur PUR, lu par les hôtes du noyau
  * (`hote/ecran.ts`, `hotes/texte/vue.ts`).
  */
+import { visiteursEnVue, type VisiteurEnVue } from './accueil';
 import type { Compagnie, Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import {
@@ -18,8 +19,10 @@ import {
   routesCliquables,
   serviceIcon,
   type MapPlace,
+  type PlaceService,
   type ResolvedPlaceService,
 } from './worldMap';
+import { procedureDeLaVoie } from '../engine/coque';
 import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { distanceDeRoute } from '../engine/travel';
 import { condCtx } from './bourseFlow';
@@ -27,49 +30,54 @@ import { sceneDuRegistre } from './monde/registreDesScenes';
 import { wallApp } from './monde/volume/structures';
 import type { RecitEnVue } from './recitEnVue';
 import { marcheursEnVue, type MarcheurEnVue } from './travelPostes';
+import { expeditionsDepuis, type ExpeditionEnVue } from './preparerLeDepart';
 import { ECRAN_DU_PLAN_DU_LIEU, planDepuis, trajetsDepuis, type PlanMisEnPage, type TrajetEnVue } from './carteEnVue';
 import { offresDeLaCaleSeche } from './seaVoyageFlow';
 import { entreesDuLieu, offreTenue, refusDEntrerAuPoint, refusDePrendreLOffre, servicesDuLieu } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
-import { makeRNG } from '../engine/dice';
 import { codexLookupById } from './codex/registry';
-import { rangeeDeLEtape } from './engendrer';
-import { tirer } from './generateur';
+import { rangeesDuTirage } from './engendrer';
 import { identitesResolues, nommer } from './monde/identites';
 import { fenetreDuJeu } from './combatAuto';
 import { VERBE_DE_CHOIX } from './choixDesFenetres';
-import { t } from '../i18n';
+import { nomEtNombre, t } from '../i18n';
 import { nomEnVue } from './visionDuGroupe';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { montantAuSoldeDeLObjectif } from './combatEffects';
+import { gagesDeLaPersonne } from './creation/engagement';
+import { toBrass } from '../engine/money';
 import { referentDeScene } from './navireOps';
 import { walkFlow } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
 import { BUTS_DE_CAMPAGNE, type ButDeCampagne, type Designe } from '../engine/journal';
 import { compagnieParId, compagnieTenante } from './compagnies';
-import { gestesAupresDesCompagnies } from './compagnieRejointe';
+import { affichesLues, gestesAupresDesCompagnies, peutSOffrir } from './compagnieRejointe';
+import { etablissementDuLieu } from './justiceFlow';
+import { afficheEnVue, type AfficheEnVue } from './recrutement';
 import { poursuitesEnVue, siteDuLieuEnVue, siteEnVue } from './sites';
 import { libelleDuChoix } from './libelles';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 
 /** Ce qu'une offre engage, lu sur l'effet de son Flow : l'objectif que pose `setObjective`, son récit (`desc`), la faction de son poseur
- *  désignée, son délai en jours (`afterDays`) et son montant au solde en sous (`montantAuSoldeDeLObjectif`).
- *  MyEdO/game#7024 */
-export interface EngagementDeLOffre { recit?: string; poseur?: Designe; delaiJours?: number; montantAuSolde?: number }
+ *  désignée, son délai en jours (`afterDays`) et son montant au solde en sous (`montantAuSoldeDeLObjectif`) ; les gages
+ *  hebdomadaires, en sous, de la personne qu'engage `engagerAGages`. MyEdO/game#7024 ; MyEdO/game#7489 */
+export interface EngagementDeLOffre { recit?: string; poseur?: Designe; delaiJours?: number; montantAuSolde?: number; gages?: number }
 
 /** Ce qu'on fait à un service : son nom, son verbe, pourquoi il ne se joue pas maintenant (`null` : il se joue), et ce
- *  qu'il engage le groupe à tenir quand c'est une offre qui pose un objectif. */
-export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; engage?: EngagementDeLOffre }
+ *  qu'il engage le groupe à tenir quand c'est une offre qui pose un objectif ou engage à gages, ou l'affiche à laquelle il répond et,
+ *  quand elle lui est proposée, le geste qui la décline. */
+export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; engage?: EngagementDeLOffre; affiche?: AfficheEnVue; decliner?: Pick<GesteDuService, 'libelle' | 'geste'> }
 
 /** La rangée tirée d'une étape que le générateur d'un établissement montre (`vues`) : l'étape, son libellé, celui de la
  *  rangée et sa prose, `null` sans elle. MyEdO/game#7489 */
 export interface RangeeVue { etape: string; libelle: string; rangee: string; texte: string | null }
 
 /** Un service du lieu et ce qu'on y fait ; l'id de son icône (`serviceIcon`), celui de son fond d'ambiance et le
- *  boniment de son hôte, quand il en a, et ce que l'on voit de son tirage (`rangeesVues`). */
-export interface ServiceEnVue { id: string; nom: string; icone: string; fond: string | null; accueil: string | null; vues: RangeeVue[]; gestes: GesteDuService[] }
+ *  boniment de son hôte, quand il en a, ce que l'on voit de son tirage (`rangeesVues`), et l'accueil qu'il réserve aux
+ *  héros selon leur Statut (`visiteursEnVue`). */
+export interface ServiceEnVue { id: string; nom: string; icone: string; fond: string | null; accueil: string | null; vues: RangeeVue[]; visiteurs: VisiteurEnVue[]; gestes: GesteDuService[] }
 
 /** Un point d'intérêt du plan du lieu qui mène à une scène, et le geste d'y entrer. */
 export interface PointDInteretEnVue { id: string; nom: string; geste: GesteDuService }
@@ -84,9 +92,9 @@ export interface CompagnieAuLieu { id: string; nom: string; but: string | null; 
 export interface SiteAuLieu { nom: string; gestes: GesteDuService[] }
 
 /** L'écran du lieu : son nom, sa description (`descriptionDuLieu`), le plan de la carte vu d'ici et le geste qui ouvre
- *  la carte, ses services, ses points d'intérêt, les compagnies qu'on y rejoint, son site, ses trajets, aucun quand l'IA mène la compagnie du groupe, et le rôle de marche de chaque membre du groupe
+ *  la carte, ses services, ses points d'intérêt, les compagnies qu'on y rejoint, son site, ses trajets et les lieux lointains où l'on part en expédition (`expeditionsDepuis`), aucun quand l'IA mène la compagnie du groupe, et le rôle de marche de chaque membre du groupe
  *  (`marcheursEnVue`), sous un tour de campagne, quand l'un d'eux prend des jours (`TrajetEnVue`). */
-export interface LieuEnVue { nom: string; prose: string | null; plan: PlanMisEnPage; carte: GesteDuService; services: ServiceEnVue[]; pointsDInteret: PointDInteretEnVue[]; trajets: TrajetEnVue[]; marcheurs: MarcheurEnVue[]; compagnies: CompagnieAuLieu[]; site: SiteAuLieu | null }
+export interface LieuEnVue { nom: string; prose: string | null; plan: PlanMisEnPage; carte: GesteDuService; services: ServiceEnVue[]; pointsDInteret: PointDInteretEnVue[]; trajets: TrajetEnVue[]; expeditions: ExpeditionEnVue[]; marcheurs: MarcheurEnVue[]; compagnies: CompagnieAuLieu[]; site: SiteAuLieu | null }
 
 /** La description du lieu `ici` : sa prose, ou à défaut le dirigeant du port qu'il référence (`naval-ports.json`),
  *  nommée pour la partie `s`. MyEdO/game#7031 */
@@ -116,7 +124,7 @@ export function accueilDeLArrivee(s: Jeu & Partial<CatalogueDeLaPartie>, r: Reci
   }));
   const routes = routesCliquables(map, ici.id, condCtx(() => s)).flatMap(({ route, ouverte }) => {
     const destination = ouverte && placeById(map, otherEnd(route, ici.id));
-    return destination ? [{ id: route.id, vers: destination.label, distance: distanceDeRoute(route.km, route.sea) }] : [];
+    return destination ? [{ id: route.id, vers: destination.label, distance: distanceDeRoute(route.km, procedureDeLaVoie(route.voie?.id, cat) === 'mer') }] : [];
   });
   return {
     enceinte, services, routes, prose: descriptionDuLieu(s, ici, cat),
@@ -124,8 +132,8 @@ export function accueilDeLArrivee(s: Jeu & Partial<CatalogueDeLaPartie>, r: Reci
   };
 }
 
-/** Ce qu'engage le Flow `flow` d'une offre prise par le groupe : le premier objectif (`setObjective`) qu'il pose ;
- *  `undefined` : il n'en pose aucun. Le montant se lit comme le lit l'Effet pris
+/** Ce qu'engage le Flow `flow` d'une offre prise par le groupe : le premier objectif (`setObjective`) qu'il pose, ou les
+ *  gages de la première personne qu'il engage (`engagerAGages`), ceux de son avance ; `undefined` : ni l'un ni l'autre. Le montant se lit comme le lit l'Effet pris
  *  sans preneur (`conclureLaPrise`), sur le référent de la scène : sans personne pour le lire, l'offre le tait. PUR.
  *  MyEdO/game#7024 */
 function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): EngagementDeLOffre | undefined {
@@ -133,6 +141,7 @@ function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): En
   walkFlow(flow, (n) => {
     if (engage || n.kind !== 'effet') return;
     const e = n.effet;
+    if (e.type === 'engagerAGages' && e.personne !== 'expert') engage = { gages: toBrass(gagesDeLaPersonne(e.personne, catalogueDu(s))) };
     if (e.type === 'setObjective') {
       const montantAuSolde = referentDeScene(s) && montantAuSoldeDeLObjectif(s, e, undefined);
       engage = {
@@ -148,12 +157,36 @@ function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): En
 
 /** Ce qu'on fait au service `svc` du lieu : chacune de ses offres (`ResolvedPlaceService.offres`) encore à prendre
  *  (`offreTenue`), prise par `prendreLOffre`, refusée par la raison de son verbe (`refusDePrendreLOffre`), et ce
- *  qu'elle engage (`engagementDuFlow`). MyEdO/game#7025 */
+ *  qu'elle engage (`engagementDuFlow`) ; puis le recrutement (`recrutementAuService`).
+ *  MyEdO/game#7025 ; MyEdO/game#5602 */
 function gestesDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService): GesteDuService[] {
-  return svc.offres.filter((offre) => !offreTenue(s, offre)).map((offre) => {
+  const offres = svc.offres.filter((offre) => !offreTenue(s, offre)).map((offre): GesteDuService => {
     const engage = engagementDuFlow(s, offre.flow);
     return { id: offre.id, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [svc.id, offre.id] }, refus: refusDePrendreLOffre(s, svc.id, offre.id), ...(engage ? { engage } : {}) };
   });
+  return [...offres, ...recrutementAuService(s, svc)];
+}
+
+/** Ce que le groupe fait du recrutement au service `svc`, le tableau d'annonces de son lieu, sinon son auberge : répondre aux
+ *  affiches qu'il lit (`affichesLues`), ou décliner celle qu'on lui propose, et se dire prêt à partir à gages, ou ne plus
+ *  l'être (`peutSOffrir`). EDO 01 l.204-218 ; DSLF 102 l.9 ; MyEdO/game#5602 ; MyEdO/game#7781 */
+function recrutementAuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService): GesteDuService[] {
+  const groupe = compagnieParId(s, s.compagnieDuGroupe);
+  const lieu = groupe?.position?.lieu;
+  if (lieu === undefined) return [];
+  const mur = etablissementDuLieu(s, lieu, (sorte) => sorte.affiche === true) ?? etablissementDuLieu(s, lieu, (sorte) => sorte.hebergement === true);
+  if (mur?.etablissement !== svc.id) return [];
+  const choix = (axe: 'engager' | 'refuser' | 'offrir', valeur: string | boolean): GesteDuNoyau => ({ verbe: VERBE_DE_CHOIX, args: ['ecranDuLieu', axe, valeur] });
+  return [
+    ...affichesLues(s).map((a): GesteDuService => {
+      const affiche = afficheEnVue(s, a);
+      return {
+        id: `affiche/${a.id}`, libelle: libelleDuChoix('ecranDuLieu', 'engager'), geste: choix('engager', a.id), refus: a.refus, affiche,
+        ...(affiche.proposee && { decliner: { libelle: libelleDuChoix('ecranDuLieu', 'refuser'), geste: choix('refuser', a.id) } }),
+      };
+    }),
+    ...(peutSOffrir(s) ? [{ id: 'offrir', libelle: groupe?.disponible ? t('lieu.nePlusSOffrir') : libelleDuChoix('ecranDuLieu', 'offrir'), geste: choix('offrir', !groupe?.disponible), refus: null }] : []),
+  ];
 }
 
 /** Le but au plus fort poids du profil de la compagnie `c` (`ProfilDeCompagnie.ordres`), à égalité le premier de
@@ -190,25 +223,22 @@ function siteAuLieu(s: Jeu): SiteAuLieu | null {
     }),
     ...(f.combat ? [{
       id: `${f.activite}/combat`, geste: f.combat.geste, refus: f.combat.refus,
-      libelle: t('site.affronter', { engages: f.combat.engages, adversaires: f.combat.adversaires.map((a) => t('site.adversaire', a)).join(', ') }),
+      libelle: t('site.affronter', { engages: f.combat.engages, adversaires: f.combat.adversaires.map(nomEtNombre).join(', ') }),
     }] : []),
   ]);
   const gestes = [...fouilles, ...(acces ? [{ id: acces.geste.verbe, libelle: acces.nom, geste: acces.geste, refus: acces.refus }] : [])];
   return gestes.length ? { nom: site?.rangee.nom ?? t('ecran.lieu.site'), gestes } : null;
 }
 
-/** Ce que l'écran montre du tirage de l'établissement `id` du lieu `ici` : la rangée de chaque étape tirée que son générateur
+/** Ce que l'écran montre du tirage de l'établissement `lieu` : la rangée de chaque étape tirée que son générateur
  *  déclare vue, relue de ses dés sous `cat` ; rien d'autre. PUR. TAV 09 ; MyEdO/game#7489 */
-function rangeesVues(ici: MapPlace, id: string, cat: Catalogue): RangeeVue[] {
-  const tirage = ici.services?.find((sv) => sv.id === id)?.tirage;
+function rangeesVues({ tirage }: PlaceService, cat: Catalogue): RangeeVue[] {
   const gen = tirage && entreeDe('generateurs', tirage.generateur.id, cat);
   if (!gen || gen.sortie.genre !== 'etablissement') return [];
-  const { rangees } = tirer(gen, makeRNG(0), cat, tirage.des);
-  const vues = new Set(gen.sortie.vues);
-  return gen.etapes.filter((e) => vues.has(e.id) && rangees[e.id] !== undefined && tirage.des[e.id] !== undefined).map((e) => {
-    const { cible, libelle } = rangeeDeLEtape(e, rangees, cat);
-    return { etape: e.id, libelle: e.label, rangee: libelle, texte: codexLookupById(cible.category, cible.id, bibliothequeDe(cat), cat)?.desc ?? null };
-  });
+  const vues = new Set<string>(gen.sortie.vues);
+  return rangeesDuTirage(gen, tirage, (etape) => vues.has(etape), cat).map(({ etape, cible, libelle }) => ({
+    etape: etape.id, libelle: etape.label, rangee: libelle, texte: codexLookupById(cible.category, cible.id, bibliothequeDe(cat), cat)?.desc ?? null,
+  }));
 }
 
 /** L'écran du lieu qui tient la main (`fenetreDuJeu`) ; `null` : il ne tient pas la main. PUR. */
@@ -216,14 +246,17 @@ export function lieuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): LieuEnVue | nu
   const ici = fenetreDuJeu(s)?.cle === 'ecranDuLieu' ? lieuDuGroupe(s) : undefined;
   if (!s.worldMap || !ici) return null;
   const services = servicesDuLieu(s)
-    .map((svc): ServiceEnVue => ({
-      id: svc.id, nom: svc.label, icone: serviceIcon(svc), fond: svc.backdrop ?? null, accueil: svc.hostLine ?? null,
-      vues: rangeesVues(ici, svc.id, catalogueDu(s)), gestes: gestesDuService(s, svc),
-    }))
-    .filter((svc) => svc.gestes.length > 0);
+    .map((svc): ServiceEnVue => {
+      const lieu = ici.services?.find((sv) => sv.id === svc.id);
+      return {
+        id: svc.id, nom: svc.label, icone: serviceIcon(svc), fond: svc.backdrop ?? null, accueil: svc.hostLine ?? null,
+        vues: lieu ? rangeesVues(lieu, catalogueDu(s)) : [], visiteurs: lieu ? visiteursEnVue(s, lieu) : [], gestes: gestesDuService(s, svc),
+      };
+    })
+    .filter((svc) => svc.gestes.length || svc.visiteurs.length);
   const offres = offresDeLaCaleSeche(s, catalogueDu(s));
   if (offres.length) services.push({
-    id: 'cale-seche', nom: t('fleuve.caleSeche'), icone: 'voyage/reparer', fond: null, accueil: null, vues: [],
+    id: 'cale-seche', nom: t('fleuve.caleSeche'), icone: 'voyage/reparer', fond: null, accueil: null, vues: [], visiteurs: [],
     gestes: offres.map(({ voie, refus }): GesteDuService => (voie === 'constructeur'
       ? { id: voie, libelle: t('fleuve.reparerParLeConstructeur'), geste: { verbe: 'reparerLeNavire', args: [] }, refus }
       : { id: voie, libelle: t('fleuve.reparerParLeGroupe'), geste: { verbe: 'reparerParLeGroupe', args: [] }, refus })),
@@ -233,7 +266,9 @@ export function lieuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): LieuEnVue | nu
     geste: { id: 'entrer', libelle: t('usable.entrer'), geste: { verbe: VERBE_DE_CHOIX, args: ['ecranDuLieu', 'entrer', p.id] }, refus: refusDEntrerAuPoint(s, p) },
   }));
   const carte: GesteDuService = { id: 'carte', libelle: t('lieu.carte'), geste: { verbe: 'ouvrirLaCarte', args: [] }, refus: null };
-  const trajets = compagnieTenante(s, s.compagnieDuGroupe) ? [] : trajetsDepuis(s, s.worldMap, ici);
+  const mene = compagnieTenante(s, s.compagnieDuGroupe);
+  const trajets = mene ? [] : trajetsDepuis(s, s.worldMap, ici);
+  const expeditions = mene ? [] : expeditionsDepuis({ ...s, catalogue: catalogueDu(s) }, ici.id);
   const prose = descriptionDuLieu(s, ici, catalogueDu(s));
-  return { nom: ici.label, prose, plan: planDepuis(s, s.worldMap, ici, ECRAN_DU_PLAN_DU_LIEU, cadreDe(s.worldMap, { lieu: ici.id })), carte, services, pointsDInteret, compagnies: compagniesAuLieu(s), site: siteAuLieu(s), trajets, marcheurs: s.tourDeCampagne && trajets.some((tr) => tr.modes.some((m) => m.jours !== null)) ? marcheursEnVue(s) : [] };
+  return { nom: ici.label, prose, plan: planDepuis(s, s.worldMap, ici, ECRAN_DU_PLAN_DU_LIEU, cadreDe(s.worldMap, { lieu: ici.id })), carte, services, pointsDInteret, compagnies: compagniesAuLieu(s), site: siteAuLieu(s), trajets, expeditions, marcheurs: s.tourDeCampagne && trajets.some((tr) => tr.modes.some((m) => m.jours !== null)) ? marcheursEnVue(s) : [] };
 }

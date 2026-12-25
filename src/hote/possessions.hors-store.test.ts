@@ -172,12 +172,46 @@ it('le dossier dit ce que la maquette dessine : compteurs nommés, mesures, titr
 
   expect(part('bien/' + diligence, 'identite').compteurs).toEqual([
     expect.objectContaining({ libelle: 'Enc de chargement', valeur: '80' }), expect.objectContaining({ libelle: 'Enc du véhicule', valeur: '100' }),
-    expect.objectContaining({ libelle: 'Bêtes de trait', valeur: '2' }),
+    expect.objectContaining({ libelle: 'Bêtes de trait', valeur: '2-4' }),
   ]);
   expect(part('bien/' + diligence, 'identite').elements).toContainEqual(expect.objectContaining({ id: 'charge', libelle: 'Chargement' }));
   expect(part('bien/' + diligence, 'profil')).toMatchObject({ nom: 'Profil du véhicule' });
-  expect(part('bien/' + diligence, 'profil').elements).toContainEqual(expect.objectContaining({ id: 'profil/Att', detail: 'Attelage : 2 bêtes' }));
+  expect(part('bien/' + diligence, 'profil').elements).toContainEqual(expect.objectContaining({ id: 'profil/Att', detail: 'Attelage : 2-4 bêtes' }));
   expect(part('bien/' + diligence, 'profil').elements).toContainEqual(expect.objectContaining({ id: 'profil/Ch', libelle: 'Ch', detail: 'Chargement' }));
+  const attelage = (vehicleId: string) => {
+    const bienNeuf = `bien/${actions.ajouterLaPossession({ ...bien, nature: 'vehicule', vehicleId })}`;
+    return [part(bienNeuf, 'identite').compteurs!, part(bienNeuf, 'profil').elements].map((els) => els[els.length - 1]).map((e) => e.type === 'puce' && [e.libelle, e.valeur, e.detail]);
+  };
+  expect(attelage('charrette'), 'EDOC 07 l.233').toEqual([['Bête de trait', '1', null], ['Att', '1', 'Attelage : 1 bête']]);
+  expect(attelage('chaise'), 'EDOC 07 l.234').toEqual([['Porteurs', '2', null], ['Por', '2', 'Porteurs : 2']]);
+});
+
+it('le dossier écrit pour le kit ce que la maquette dessine, sans changer ce que Godot lit (MyEdO/game#7200)', () => {
+  const { getState, setState, actions } = ouvrirLeBanc();
+  lancerLeScenario(getState, setState, lancementDuScenario(scenario, idsDeTest, getState().catalogue));
+  const capitaine = getState().party[0];
+  const bien = { ownerId: capitaine.id, location: { kind: 'avec-son-proprietaire' } as const, items: [] };
+  const sterne = actions.ajouterLaPossession({ ...bien, nature: 'navire', vehicleId: 'cogue', label: 'La Sterne', jauges: moralDeTest({ score: 60 }) });
+  const mule = actions.ajouterLaPossession({ ...bien, nature: 'bete', ref: { id: 'mule' } });
+  actions.embarquer(mule, sterne);
+  const part = (objet: string, id: string) => {
+    const s = getState();
+    return zonesDeLEcran(s, projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(s), { fiche: { porteur: capitaine.id, objet } }, null, [])['fiche.objet'][0].elements
+      .find((e): e is Entite => e.type === 'entite' && e.id === id)!;
+  };
+  const cogue = `bien/${getState().vessel!.uid}`;
+  expect(part(cogue, 'identite').elements).toContainEqual(expect.objectContaining({ id: 'nature', couple: { rubrique: 'Navire à voile', valeur: '' } }));
+  expect(part(cogue, 'contenu').elements).toEqual(expect.arrayContaining([
+    expect.objectContaining({ id: 'salissures', libelle: 'Salissures', valeur: '0', couple: { rubrique: 'Salissures', valeur: 'aucune' } }),
+    expect.objectContaining({ id: 'eau', couple: { rubrique: 'Eau douce', valeur: expect.stringMatching(/ L$/) } }),
+    expect.objectContaining({ id: 'vivres', couple: { rubrique: 'Vivres', valeur: expect.stringMatching(/ rations$/) } }),
+  ]));
+  const abord = part(`bien/${sterne}/charge`, 'contenu').elements.find((e): e is Entite => e.type === 'entite' && e.id === 'abord')!;
+  expect(abord.elements[0]).toMatchObject({ id: 'bien/0', elements: expect.arrayContaining([
+    expect.objectContaining({ type: 'icone', id: 'figure/bete' }), expect.objectContaining({ id: 'modele', valeur: 'Mule' }), expect.objectContaining({ id: 'proprietaire', valeur: capitaine.label }),
+  ]) });
+  const abandon = part(`bien/${sterne}/abandon`, 'contenu');
+  expect([abandon.elements.map((e) => e.id), abandon.page?.id, abandon.page?.elements.map((e) => e.id)]).toEqual([['perte', 'confirmer'], 'etat', expect.arrayContaining(['salissures', 'avaries'])]);
 });
 
 it('à quai, Entrée reste sur la fermeture du port malgré les formulaires de recrutement et de vivres', () => {
@@ -214,6 +248,42 @@ it.each([
   const equipage = zonesDeLEcran(s, p, fenetreADessiner(s), { fiche: { porteur: capitaine.id, objet: `bien/${s.vessel!.uid}/equipage` } }, null, [])['fiche.objet'][0]
     .elements.find((e): e is Entite => e.type === 'entite' && e.id === 'contenu')!.elements;
   expect(equipage).toContainEqual(expect.objectContaining({ id: 'equipage', valeur: attendu }));
+});
+
+it('la bête porte son portrait à son dossier, au transfert et à bord, un véhicule et un navire aucun ; un Trait sans icône en donnée reçoit celle d’une chose de règle (#7465)', () => {
+  const { getState, setState, actions } = ouvrirLeBanc();
+  lancerLeScenario(getState, setState, lancementDuScenario(scenario, idsDeTest, getState().catalogue));
+  const capitaine = getState().party[0];
+  const bien = { ownerId: capitaine.id, location: { kind: 'avec-son-proprietaire' } as const, items: [] };
+  const mule = actions.ajouterLaPossession({ ...bien, nature: 'bete', ref: { id: 'mule' }, label: 'Pistache' });
+  const familier = actions.ajouterLaPossession({ ...bien, nature: 'bete', ref: { id: 'familier-de-combat' } });
+  const charrette = actions.ajouterLaPossession({ ...bien, nature: 'vehicule', vehicleId: 'charrette' });
+  const sterne = actions.ajouterLaPossession({ ...bien, nature: 'navire', vehicleId: 'cogue', label: 'La Sterne', jauges: moralDeTest() });
+  setState({ vessel: { ...getState().vessel!, cargo: [{ uid: 'sel', cargoId: 'laine-mer', enc: 40, basePriceGold: 1 }] } });
+  const part = (objet: string, id: string) => {
+    const s = getState();
+    const p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
+    return zonesDeLEcran(s, p, fenetreADessiner(s), { fiche: { porteur: capitaine.id, objet } }, null, [])['fiche.objet'][0].elements
+      .find((e): e is Entite => e.type === 'entite' && e.id === id)!.elements;
+  };
+  const portraits = (e: Pick<Entite, 'elements'>) => e.elements.flatMap((x) => (x.type === 'portrait' ? [x.combattant] : []));
+  const identite = (uid: string) => portraits({ elements: part(`bien/${uid}`, 'identite') });
+  expect([identite(mule), identite(charrette), identite(sterne)]).toEqual([[mule], [], []]);
+
+  const lot = part(`bien/${getState().vessel!.uid}/charge`, 'contenu').find((e): e is Entite => e.type === 'entite' && e.id === 'lot/0')!;
+  const destinations = Object.fromEntries(lot.elements.flatMap((e) => (e.type === 'formulaire' ? [[e.page!.nom, portraits(e.page!)]] : [])));
+  expect(destinations).toMatchObject({ Pistache: [mule], Charrette: [] });
+
+  actions.embarquer(mule, sterne);
+  actions.embarquer(charrette, sterne);
+  const abord = part(`bien/${sterne}/charge`, 'contenu').find((e): e is Entite => e.type === 'entite' && e.id === 'abord')!;
+  expect(abord.elements.map((e) => e.type === 'entite' && [e.nom, portraits(e), ...['figure/', 'modele', 'proprietaire', 'place'].map((id) => { const x = e.elements.find((y) => y.id.startsWith(id)); return x?.type === 'icone' ? x.id : x?.type === 'puce' && x.valeur; })])).toEqual([
+    ['Pistache', [mule], 'figure/bete', 'Mule', capitaine.label, expect.any(String)], ['Charrette', [], 'figure/vehicule', 'Charrette', capitaine.label, expect.any(String)],
+  ]);
+
+  const traits = part(`bien/${familier}`, 'contenu').find((e): e is Entite => e.type === 'entite' && e.id === 'traits')!.elements;
+  const icones = Object.fromEntries(traits.map((e) => (e.type === 'entite' ? [e.nom, e.icone] : [])));
+  expect(icones).toMatchObject({ 'Familier créé': 'mecanique/invocation', Magique: 'interface/etoile' });
 });
 
 it('dit ce qui s’ôte avec la doublure, et offre d’ouvrir puis de fermer la visière du casque', () => {

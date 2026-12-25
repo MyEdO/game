@@ -439,6 +439,28 @@
           "page": 130,
           "note": "ch.15 « Longs voyages » — table EFFET SUR L’HUMEUR DE MANANN (l.97-124)."
         }
+      },
+      {
+        "id": "heritiers-de-mathlann-a-bord",
+        "label": "Une unité d’au moins dix Héritiers de Mathlann à bord",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "aBord": {
+          "groupe": {
+            "id": "heritiers-de-mathlann"
+          },
+          "min": 10
+        },
+        "source": {
+          "book": "sea-wardens-of-cothique",
+          "page": 31,
+          "note": "SWC 03 l.418"
+        }
       }
     ],
     "maison": "Les sacrifices ne sont pas cumulatifs (MDG 15 l.85) ; le livre ne dit pas lequel compte : le meilleur effet obtenu, seul.",
@@ -1520,9 +1542,74 @@
             ]
           }
         }
+      },
+      {
+        "trigger": "onHorloge",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "jauge": {
+                    "id": "yenlui"
+                  }
+                },
+                "op": "==",
+                "value": -1
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "aeskhaine"
+                  }
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "aeskhaine"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tousLes": {
+          "mois": 1
+        }
       }
     ],
-    "maison": "« The GM may decide that Yenlui is altered as the result of a dramatic act. They may also review an Elf ’s general behaviour at the end of each month or at the commencement of any downtime period » (HEPG 16 l.15) : chaque conduite se note, et toutes jouent ensemble au terme du mois ou à l’ouverture de l’interlude, chacune d’un pas, l’état ne passant jamais Sombre ni Clair. Un acte de cruauté ou de bonté exceptionnelle se note par la scène qui le porte, comme la méditation à un sanctuaire Cadai. « Dark Magic » (l.46) couvre le Dhar, la Nécromancie et la Démonologie (LDB 50). Un elfe sans âge écrit suit la première tranche. Valeurs maison révisables.",
+    "maison": "« The GM may decide that Yenlui is altered as the result of a dramatic act. They may also review an Elf ’s general behaviour at the end of each month or at the commencement of any downtime period » (HEPG 16 l.15) : chaque conduite se note, et toutes jouent ensemble au terme du mois ou à l’ouverture de l’interlude, chacune d’un pas, l’état ne passant jamais Sombre ni Clair. Un acte de cruauté ou de bonté exceptionnelle se note par la scène qui le porte, comme la méditation à un sanctuaire Cadai. « Dark Magic » (l.46) couvre le Dhar, la Nécromancie et la Démonologie (LDB 50). Un elfe sans âge écrit suit la première tranche. Valeurs maison révisables. Sombrer dans la folie de Khaine : à chaque revue du mois qui trouve l’elfe encore sombre depuis la précédente, un Test de Calme Accessible (+20), raté, fait de lui un Aeskhaine ; le livre dit « longtemps » sans chiffre (HEPG 49 l.23).",
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 46,
@@ -1543,6 +1630,1534 @@
           "sum": "c6a605601a41f911"
         }
       ]
+    }
+  },
+  {
+    "id": "popularite",
+    "type": "jauges",
+    "label": "Popularité",
+    "porteur": "lieu",
+    "base": 75,
+    "cadence": {
+      "semaines": 1
+    },
+    "facteurs": [
+      {
+        "id": "corvee-des-habitants",
+        "label": "Des habitants sont mis aux travaux",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "groupe": "corvee",
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 92,
+          "note": "EERC 103 l.13"
+        }
+      },
+      {
+        "id": "sans-corvee",
+        "label": "Une semaine sans corvée",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "groupe": "corvee",
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 98,
+          "note": "EERC 108 l.5"
+        }
+      },
+      {
+        "id": "faubourgs-rases",
+        "label": "Les faubourgs sont rasés",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 3,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 93,
+          "note": "EERC 103 l.41"
+        }
+      },
+      {
+        "id": "rues-tenues",
+        "label": "Le Guet tient les rues",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 99,
+          "note": "EERC 108 l.17"
+        }
+      },
+      {
+        "id": "rues-degarnies",
+        "label": "Trop peu d’hommes du Guet dans les rues",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 99,
+          "note": "EERC 108 l.17"
+        }
+      },
+      {
+        "id": "indemnisation",
+        "label": "Les habitants lésés sont indemnisés",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 99,
+          "note": "EERC 108 l.13"
+        }
+      },
+      {
+        "id": "impot-haut",
+        "label": "L’impôt est trop lourd",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 98,
+          "note": "EERC 108 l.5"
+        }
+      },
+      {
+        "id": "impot-bas",
+        "label": "L’impôt est léger",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 98,
+          "note": "EERC 108 l.5"
+        }
+      },
+      {
+        "id": "rues-laissees",
+        "label": "Les rues ne sont plus entretenues",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 98,
+          "note": "EERC 108 l.5"
+        }
+      },
+      {
+        "id": "bienfait-de-la-ville",
+        "label": "La ville donne à ses habitants",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 99,
+          "note": "EERC 108 l.13"
+        }
+      },
+      {
+        "id": "couvre-feu",
+        "label": "Un couvre-feu est imposé",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 99,
+          "note": "EERC 108 l.39"
+        }
+      },
+      {
+        "id": "couvre-feu-sans-hommes",
+        "label": "Un couvre-feu que nul ne fait respecter",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 99,
+          "note": "EERC 108 l.39"
+        }
+      }
+    ],
+    "circonstances": [
+      {
+        "fait": "corvee",
+        "facteur": {
+          "id": "corvee-des-habitants"
+        }
+      },
+      {
+        "fait": "sansCorvee",
+        "facteur": {
+          "id": "sans-corvee"
+        }
+      },
+      {
+        "fait": "guetAuComplet",
+        "facteur": {
+          "id": "rues-tenues"
+        }
+      },
+      {
+        "fait": "guetDegarni",
+        "facteur": {
+          "id": "rues-degarnies"
+        }
+      },
+      {
+        "fait": "indemnise",
+        "facteur": {
+          "id": "indemnisation"
+        }
+      },
+      {
+        "fait": "impotHaut",
+        "facteur": {
+          "id": "impot-haut"
+        }
+      },
+      {
+        "fait": "impotBas",
+        "facteur": {
+          "id": "impot-bas"
+        }
+      },
+      {
+        "fait": "ruesLaissees",
+        "facteur": {
+          "id": "rues-laissees"
+        }
+      }
+    ],
+    "paliers": [
+      {
+        "min": 51,
+        "max": 100,
+        "id": "calme",
+        "label": "Le calme",
+        "descRef": {
+          "book": "empire-en-ruine-compagnon",
+          "ch": "108",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "popularite",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5d2e631fe9d49d38"
+            }
+          ]
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 98,
+          "note": "EERC 108 l.5"
+        }
+      },
+      {
+        "min": 26,
+        "max": 50,
+        "id": "manifestations",
+        "label": "Des manifestations",
+        "descRef": {
+          "book": "empire-en-ruine-compagnon",
+          "ch": "108",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "les-manifestations-contre-le-conseil",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6237b78715c91f5e"
+            }
+          ]
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 99,
+          "note": "EERC 108 l.9"
+        }
+      },
+      {
+        "min": 11,
+        "max": 25,
+        "id": "emeutes",
+        "label": "Des émeutes",
+        "descRef": {
+          "book": "empire-en-ruine-compagnon",
+          "ch": "108",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "les-emeutes",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "9f16c6b19cf4536e"
+            }
+          ]
+        },
+        "passive": [
+          {
+            "op": "refusDeServir",
+            "postes": [
+              "milice"
+            ]
+          }
+        ],
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 99,
+          "note": "EERC 108 l.17-23 ; EERC 104 l.7-9"
+        }
+      },
+      {
+        "min": 0,
+        "max": 10,
+        "id": "pillages",
+        "label": "Des pillages",
+        "descRef": {
+          "book": "empire-en-ruine-compagnon",
+          "ch": "108",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "les-pillages",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "7eac4c90b5496529"
+            }
+          ]
+        },
+        "passive": [
+          {
+            "op": "refusDeServir",
+            "postes": [
+              "milice",
+              "guet"
+            ]
+          }
+        ],
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 99,
+          "note": "EERC 108 l.27-29 ; EERC 104 l.7-9"
+        }
+      }
+    ],
+    "maison": "Le livre dit ce qui fâche les habitants et ce qui les apaise, sans le chiffrer (EERC 108 l.5-39) : le score, ses dés, ses paliers et la semaine de son recalcul suivent le Moral d’équipage (MDG 14 l.141-202). Un lieu tient sa popularité tant que ses habitants sont mécontents : revenue à sa base, elle ne se compte plus. Aux émeutes, la milice ne contraint plus ses voisins ; aux pillages, le Guet garde les entrepôts et ne marche plus. Valeurs maison révisables.",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 98,
+      "note": "EERC 108 l.5-39"
+    }
+  },
+  {
+    "id": "loyaute-d-un-chef",
+    "type": "jauges",
+    "label": "Loyauté",
+    "porteur": "chef",
+    "base": 75,
+    "gatedByRule": {
+      "id": "loyaute-des-chefs"
+    },
+    "cadence": {
+      "semaines": 1
+    },
+    "facteurs": [
+      {
+        "id": "victoire",
+        "label": "Une victoire",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "defaite",
+        "label": "Une défaite",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "battu-sans-secours",
+        "label": "Battu sans secours",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "battu-sans-secours-orgueil",
+        "label": "L’orgueil d’un chef battu sans secours",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "sans-gages",
+        "label": "Une semaine sans solde",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 3,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "sans-gages-interet",
+        "label": "L’intérêt d’un chef sans solde",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "soldats-aux-travaux",
+        "label": "Ses soldats mis aux travaux",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 92,
+          "note": "EERC 103 l.13"
+        }
+      },
+      {
+        "id": "soldats-aux-travaux-orgueil",
+        "label": "L’orgueil d’un chef dont les soldats creusent",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 92,
+          "note": "EERC 103 l.13"
+        }
+      },
+      {
+        "id": "place-manquee",
+        "label": "Une place briguée donnée à un autre",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "camarade-releve",
+        "label": "Un autre chef du lieu relevé",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "promu",
+        "label": "Une promotion",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "promu-ambition",
+        "label": "L’ambition d’un chef promu",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "laisse-captif",
+        "label": "Une semaine de captivité",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "rachete",
+        "label": "Racheté par les siens",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 3,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "ecoute",
+        "label": "Son seigneur lui a parlé",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "present",
+        "label": "Un présent de son seigneur",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "present-interet",
+        "label": "L’intérêt d’un chef comblé",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "semaine-sans-grief",
+        "label": "Une semaine sans grief",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "semaine-sans-grief-devoir",
+        "label": "Le devoir d’un chef bien traité",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      }
+    ],
+    "circonstances": [
+      {
+        "fait": "victoire",
+        "facteur": {
+          "id": "victoire"
+        }
+      },
+      {
+        "fait": "defaite",
+        "facteur": {
+          "id": "defaite"
+        }
+      },
+      {
+        "fait": "abandonne",
+        "facteur": {
+          "id": "battu-sans-secours"
+        }
+      },
+      {
+        "fait": "abandonne",
+        "caractere": "orgueil",
+        "facteur": {
+          "id": "battu-sans-secours-orgueil"
+        }
+      },
+      {
+        "fait": "sansGages",
+        "facteur": {
+          "id": "sans-gages"
+        }
+      },
+      {
+        "fait": "sansGages",
+        "caractere": "interet",
+        "facteur": {
+          "id": "sans-gages-interet"
+        }
+      },
+      {
+        "fait": "soldatsAuxTravaux",
+        "facteur": {
+          "id": "soldats-aux-travaux"
+        }
+      },
+      {
+        "fait": "soldatsAuxTravaux",
+        "caractere": "orgueil",
+        "facteur": {
+          "id": "soldats-aux-travaux-orgueil"
+        }
+      },
+      {
+        "fait": "placeManquee",
+        "caractere": "ambition",
+        "facteur": {
+          "id": "place-manquee"
+        }
+      },
+      {
+        "fait": "camaradeReleve",
+        "facteur": {
+          "id": "camarade-releve"
+        }
+      },
+      {
+        "fait": "promu",
+        "facteur": {
+          "id": "promu"
+        }
+      },
+      {
+        "fait": "promu",
+        "caractere": "ambition",
+        "facteur": {
+          "id": "promu-ambition"
+        }
+      },
+      {
+        "fait": "laisseCaptif",
+        "facteur": {
+          "id": "laisse-captif"
+        }
+      },
+      {
+        "fait": "rachete",
+        "facteur": {
+          "id": "rachete"
+        }
+      },
+      {
+        "fait": "ecoute",
+        "facteur": {
+          "id": "ecoute"
+        }
+      },
+      {
+        "fait": "present",
+        "facteur": {
+          "id": "present"
+        }
+      },
+      {
+        "fait": "present",
+        "caractere": "interet",
+        "facteur": {
+          "id": "present-interet"
+        }
+      },
+      {
+        "fait": "sansGrief",
+        "facteur": {
+          "id": "semaine-sans-grief"
+        }
+      },
+      {
+        "fait": "sansGrief",
+        "caractere": "devoir",
+        "facteur": {
+          "id": "semaine-sans-grief-devoir"
+        }
+      }
+    ],
+    "paliers": [
+      {
+        "min": 51,
+        "max": 100,
+        "id": "solide",
+        "label": "Solide",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "le-pays-des-mercenaires",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "46376d88265875b9"
+            }
+          ]
+        },
+        "conduite": "rentreDansLeRang",
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "min": 26,
+        "max": 50,
+        "id": "entamee",
+        "label": "Entamée",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "le-pays-des-mercenaires",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "46376d88265875b9"
+            }
+          ]
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "min": 11,
+        "max": 25,
+        "id": "ebranlee",
+        "label": "Ébranlée",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "le-pays-des-mercenaires",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "46376d88265875b9"
+            }
+          ]
+        },
+        "conduite": "seVend",
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "min": 0,
+        "max": 10,
+        "id": "rompue",
+        "label": "Rompue",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "le-pays-des-mercenaires",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "46376d88265875b9"
+            }
+          ]
+        },
+        "conduite": "changeDeCamp",
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      }
+    ],
+    "maison": "Les livres disent que la loyauté d’un capitaine suit la bourse la plus remplie (AA 04 l.32), que l’armée mise à la pelle se vexe (EERC 103 l.13) et qu’un chef rallié a ses propres mobiles (DSLF 100 l.9-11), sans rien chiffrer. Le score, ses paliers et sa semaine suivent la Popularité ; une semaine sans solde vaut les trois dés du Moral d’équipage (MDG 14 l.177), une victoire le dé d’un capitaine vaillant (MDG 14 l.155). Chaque constat compte une fois par semaine au plus, et le caractère du chef en alourdit certains. À la loyauté rompue, il change de camp. Valeurs maison révisables.",
+    "source": {
+      "book": "aux-armes",
+      "page": 41,
+      "note": "AA 04 l.32"
+    }
+  },
+  {
+    "id": "estime-d-un-chef",
+    "type": "jauges",
+    "label": "Estime",
+    "porteur": "avisDeChef",
+    "base": 50,
+    "gatedByRule": {
+      "id": "loyaute-des-chefs"
+    },
+    "cadence": {
+      "semaines": 1
+    },
+    "facteurs": [
+      {
+        "id": "vaincu-ensemble",
+        "label": "Une victoire à vos côtés",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "combattu",
+        "label": "Combattu par vous",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "relache",
+        "label": "Relâché sans rançon",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 3,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "promu-par-vous",
+        "label": "Promu par vous",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "bien-parle",
+        "label": "Une bonne parole",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "mal-parle",
+        "label": "Une parole de trop",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "present-de-vous",
+        "label": "Un présent",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      },
+      {
+        "id": "present-de-vous-interet",
+        "label": "L’intérêt d’un chef comblé",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 41,
+          "note": "AA 04 l.32"
+        }
+      }
+    ],
+    "circonstances": [
+      {
+        "fait": "vaincuEnsemble",
+        "facteur": {
+          "id": "vaincu-ensemble"
+        }
+      },
+      {
+        "fait": "combattu",
+        "facteur": {
+          "id": "combattu"
+        }
+      },
+      {
+        "fait": "relache",
+        "facteur": {
+          "id": "relache"
+        }
+      },
+      {
+        "fait": "promu",
+        "facteur": {
+          "id": "promu-par-vous"
+        }
+      },
+      {
+        "fait": "ecoute",
+        "facteur": {
+          "id": "bien-parle"
+        }
+      },
+      {
+        "fait": "malEcoute",
+        "facteur": {
+          "id": "mal-parle"
+        }
+      },
+      {
+        "fait": "present",
+        "facteur": {
+          "id": "present-de-vous"
+        }
+      },
+      {
+        "fait": "present",
+        "caractere": "interet",
+        "facteur": {
+          "id": "present-de-vous-interet"
+        }
+      }
+    ],
+    "paliers": [
+      {
+        "min": 65,
+        "max": 100,
+        "id": "ami",
+        "label": "Ami",
+        "desc": "Il vous envoie des hommes quand vous lui en demandez.",
+        "conduite": "donneDesHommes",
+        "adapteDe": {
+          "book": "deft-steps-light-fingers",
+          "page": 52,
+          "note": "DSLF 052"
+        }
+      },
+      {
+        "min": 21,
+        "max": 64,
+        "id": "mesuree",
+        "label": "Mesurée",
+        "desc": "Il vous écoute et reçoit vos présents, sans rien vous devoir.",
+        "adapteDe": {
+          "book": "deft-steps-light-fingers",
+          "page": 52,
+          "note": "DSLF 052"
+        }
+      },
+      {
+        "min": 0,
+        "max": 20,
+        "id": "rival",
+        "label": "Rival",
+        "desc": "Ses hommes ne vous obéissent plus, et il refuse votre or.",
+        "conduite": "nObeitPlus",
+        "adapteDe": {
+          "book": "deft-steps-light-fingers",
+          "page": 52,
+          "note": "DSLF 052"
+        }
+      }
+    ],
+    "maison": "Ce qu’un chef pense d’une compagnie de la partie. Le livre donne à un Contact cinq qualités de relation (DSLF 052) sans dire ce qui les déplace d’une semaine à l’autre : un score de même forme que la Loyauté le dit ici. À 65, le chef est un ami qui envoie des hommes ; à 20 ou moins, un rival dont les hommes n’obéissent plus à cette compagnie. Valeurs maison révisables.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 52,
+      "note": "DSLF 052"
+    }
+  },
+  {
+    "id": "entente",
+    "type": "jauges",
+    "label": "Entente",
+    "porteur": "relation",
+    "base": 60,
+    "gatedByRule": {
+      "id": "diplomatie"
+    },
+    "cadence": {
+      "semaines": 1
+    },
+    "facteurs": [
+      {
+        "id": "hommes-combattus",
+        "label": "Vous avez combattu ses hommes",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "lieu-pris",
+        "label": "Vous lui avez pris un lieu",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 3,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "a-cede",
+        "label": "Vous l’avez fait céder en ville",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 143,
+          "note": "CRB 028 l.158"
+        }
+      },
+      {
+        "id": "combat-commun",
+        "label": "Une victoire commune",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "captifs-rendus",
+        "label": "Des prisonniers rendus sans rançon",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "chef-perdu",
+        "label": "Vous lui avez pris un chef",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "cadeau",
+        "label": "Un présent",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "du-regle",
+        "label": "Un dû versé à temps",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "du-manque",
+        "label": "Un dû qui n’est pas venu",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "parjure",
+        "label": "Vous avez trahi un accord avec une autre",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "rancune-oubliee",
+        "label": "Une rancune s’oublie",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "id": "amitie-refroidie",
+        "label": "Une amitié se refroidit",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      }
+    ],
+    "circonstances": [
+      {
+        "fait": "hommesCombattus",
+        "facteur": {
+          "id": "hommes-combattus"
+        }
+      },
+      {
+        "fait": "lieuPris",
+        "facteur": {
+          "id": "lieu-pris"
+        }
+      },
+      {
+        "fait": "aCede",
+        "facteur": {
+          "id": "a-cede"
+        }
+      },
+      {
+        "fait": "combatCommun",
+        "facteur": {
+          "id": "combat-commun"
+        }
+      },
+      {
+        "fait": "captifsRendus",
+        "facteur": {
+          "id": "captifs-rendus"
+        }
+      },
+      {
+        "fait": "chefPerdu",
+        "facteur": {
+          "id": "chef-perdu"
+        }
+      },
+      {
+        "fait": "cadeau",
+        "facteur": {
+          "id": "cadeau"
+        }
+      },
+      {
+        "fait": "duRegle",
+        "facteur": {
+          "id": "du-regle"
+        }
+      },
+      {
+        "fait": "duManque",
+        "facteur": {
+          "id": "du-manque"
+        }
+      },
+      {
+        "fait": "parjure",
+        "facteur": {
+          "id": "parjure"
+        }
+      },
+      {
+        "fait": "rancuneOubliee",
+        "facteur": {
+          "id": "rancune-oubliee"
+        }
+      },
+      {
+        "fait": "amitieRefroidie",
+        "facteur": {
+          "id": "amitie-refroidie"
+        }
+      }
+    ],
+    "paliers": [
+      {
+        "min": 76,
+        "max": 100,
+        "id": "alliee",
+        "label": "Alliée",
+        "desc": "Ses hommes combattent aux côtés des vôtres, et ses lieux leur sont ouverts.",
+        "attitude": "allie",
+        "adapteDe": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "min": 46,
+        "max": 75,
+        "id": "neutre",
+        "label": "Neutre",
+        "desc": "Elle vous laisse en paix.",
+        "attitude": "neutre",
+        "adapteDe": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "min": 31,
+        "max": 45,
+        "id": "rival",
+        "label": "Rivale",
+        "desc": "Ses hommes toisent les vôtres en ville, sans se battre.",
+        "attitude": "rival",
+        "adapteDe": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "min": 11,
+        "max": 30,
+        "id": "hostile",
+        "label": "Hostile",
+        "desc": "Ses hommes attaquent les vôtres hors des villes ; en ville, ils les toisent.",
+        "attitude": "hostile",
+        "adapteDe": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
+        "min": 0,
+        "max": 10,
+        "id": "guerre",
+        "label": "En guerre",
+        "desc": "Ses hommes attaquent les vôtres partout, même en ville.",
+        "attitude": "guerre",
+        "adapteDe": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      }
+    ],
+    "maison": "Ce qu’une faction pense d’une autre. Les livres disent des factions alliées, rivales ou en guerre, sans chiffrer ce qui les fait changer d’avis : un score de même forme que l’Estime d’un chef le dit ici. Une relation du catalogue vaut le milieu de son palier, et une semaine sans rien de neuf l’y ramène. La compagnie d’un joueur est jugée pour elle-même, à partir de ce que vaut sa faction. Entre deux qui partagent une ville, leurs actes ne mènent jamais à la guerre. Valeurs maison révisables.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 102,
+      "note": "DSLF 100 l.9-11"
     }
   }
 ]

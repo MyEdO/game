@@ -4,6 +4,7 @@ import type { FlowDeScene } from '../../data/schemas/defs-scenes/effets';
 import { aPorteeDe, cheminsDuGroupe, exploreMoveDest, exploreMovePlan, exploreSeatPlan, optionsDeCheminDuGroupe, spawnFacing } from './exploreNav';
 import { chebyshev } from '../../engine/grid';
 import { seatSlotsOf } from './seating';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { cheminsDepuis, pathTo, type Pt } from './path';
 import { footprintTiles } from './footprint';
 
@@ -349,7 +350,7 @@ describe('aPorteeDe — la portée d’un geste d’exploration, étage COMPRIS'
 
 describe('marche du groupe : une coque terrestre posée tient ses cases, une créature ou une coque de mer non (#4471)', () => {
   const depart = { x: 0, y: 2 };
-  const marche = (sc: Scene, but: Pt) => pathTo(sc, depart, but, optionsDeCheminDuGroupe(sc, []));
+  const marche = (sc: Scene, but: Pt) => pathTo(sc, depart, but, optionsDeCheminDuGroupe(sc, [], catalogueDuProcessus()));
 
   it('la diligence (2×2) : le chemin contourne ses quatre cases, aucune ne se foule', () => {
     const diligence: SceneEntity = { id: 'diligence', kind: 'personnage', vehicule: { id: 'diligence' }, pos: { x: 3, y: 1 } };

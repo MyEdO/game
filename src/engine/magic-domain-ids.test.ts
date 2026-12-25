@@ -12,7 +12,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
-import { focusSpecOf, focusSkillFor } from './magic';
+import { canauxDuSort, focusSkillFor } from './magic';
 import { eligibleTalent } from './grimoire';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
@@ -75,8 +75,8 @@ describe('refLabel — affichage Vent (focalisation) vs Lore (arcanes) vs Culte 
 describe('mage Bête — Focalisation ET Talent lanceur matchent un Sort Bête (domainId bete)', () => {
   const beteSpell = entreeDe('spells', 'sort-de-la-bete-temoin', CATALOGUE)!;
 
-  it('focusSpecOf lit le domainId du Sort', () => {
-    expect(focusSpecOf(beteSpell)).toBe('bete');
+  it('le Sort se focalise au canal de son Domaine', () => {
+    expect(canauxDuSort(mage(), beteSpell, CATALOGUE)).toEqual(['bete']);
   });
 
   it('la Focalisation (Ghur) [id bete] est trouvée pour un Sort Bête', () => {

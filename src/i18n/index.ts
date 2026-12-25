@@ -33,7 +33,7 @@ export const getLocale = (): Locale => locale;
  * GEL AU CHARGEMENT (dette nommée, #1318 V8a₁) : plusieurs cartes de libellés appellent `t()` à
  * l'ÉVALUATION DU MODULE et gardent la chaîne obtenue — `CHAR_LABELS`/
  * `HIT_LOCATION_LABELS`/`BODY_SHAPE_LOC_LABELS` (`engine/types.ts`).
- * Les cartes de la tranche V8c₄ n'en sont PAS : `SHIP_LOC_KEY`/`ALLURE_KEY`/`ENCOUNTER_KEY`/`SPELL_*` portent
+ * Les cartes de la tranche V8c₄ n'en sont PAS : `ALLURE_KEY`/`ENCOUNTER_KEY`/`SPELL_*` portent
  * des CLÉS (`MsgKey`), résolues à l'appel — c'est la forme à reprendre pour éteindre les précédentes.
  * V8c₅ n'AJOUTE aucun site à cette liste : ses cartes de module portent des CLÉS résolues à l'appel
  * (`SPEC_SOURCE_KEY` de `engine/traits/dispatch.ts`, `KEY_SECTION_KEY`/`labelKey`/`NAMED_KEY_KEY` du registre des raccourcis) — la forme à reprendre.
@@ -47,22 +47,35 @@ export const getLocale = (): Locale => locale;
 export const setLocale = (l: Locale): void => { locale = l; };
 
 /** Interpole `{param}` dans un patron, la préposition qui le précède contractée avec lui (`contracter`) ; laisse `{x}`
- *  intact si `x` est absent. Pur (testable seul). */
+ *  intact si `x` est absent, un nombre écrit à la virgule ; le point du patron tombe après une valeur qui finit sa phrase
+ *  (« ma pinte ! »). Pur (testable seul). */
 export function interpolate(pattern: string, params?: Record<string, string | number>): string {
-  return params ? pattern.replace(/(?:(^|[^\p{L}])(à|À|de|De) )?\{(\w+)\}/gu, (_, avant: string | undefined, preposition: string | undefined, k: string) => {
-    const valeur = params[k] != null ? String(params[k]) : `{${k}}`;
-    return preposition ? `${avant}${contracter(preposition as Preposition, valeur)}` : valeur;
+  return params ? pattern.replace(/(?:(^|[^\p{L}])(à|À|de|De) )?\{(\w+)\}(\.(?!\.))?/gu, (_, avant: string | undefined, preposition: string | undefined, k: string, point = '') => {
+    const recu = params[k];
+    const valeur = recu == null ? `{${k}}` : typeof recu === 'number' ? String(recu).replace('.', ',') : recu;
+    return (preposition ? `${avant}${contracter(preposition as Preposition, valeur)}` : valeur) + (/[.!?…]$/.test(valeur) ? '' : point);
   }) : pattern;
+}
+
+/** Chaque « (s) » d'une phrase accordé au dernier nombre qui le précède ; sans nombre avant lui, il reste. Pur. */
+export function accorder(phrase: string): string {
+  let nombre: number | null = null;
+  return phrase.replace(/\d+(?:,\d+)?|\(s\)/g, (lu) => {
+    if (lu !== '(s)') { nombre = Number(lu.replace(',', '.')); return lu; }
+    return nombre === null ? lu : nombre < 2 ? '' : 's';
+  });
 }
 
 type Preposition = 'à' | 'À' | 'de' | 'De';
 const CONTRACTEES: Record<Preposition, Record<'Le' | 'Les', string>> = {
   'à': { Le: 'au', Les: 'aux' }, 'À': { Le: 'Au', Les: 'Aux' }, de: { Le: 'du', Les: 'des' }, De: { Le: 'Du', Les: 'Des' },
 };
-/** `preposition` devant le nom propre `nom`, contractée avec l'article « Le » ou « Les » en tête de `nom`
- *  (« au Stockade », « du Cast Away ») ; « à La Playa » garde les siens. MyEdO/game#7525 */
+const VOYELLE_EN_TETE = /^(?!onze)[aeiouyàâäéèêëîïôöûùüœæ]/i;
+/** `preposition` devant le nom `nom`, contractée avec l'article « Le » ou « Les » en tête de `nom` (« au Stockade »,
+ *  « du Cast Away »), élidée devant une voyelle (« d’Altdorf ») ; « à La Playa » garde les siens. MyEdO/game#7525 */
 export function contracter(preposition: Preposition, nom: string): string {
   const article = /^(Les?) /.exec(nom)?.[1] as 'Le' | 'Les' | undefined;
+  if ((preposition === 'de' || preposition === 'De') && VOYELLE_EN_TETE.test(nom)) return `${preposition[0]}’${nom}`;
   return article ? `${CONTRACTEES[preposition][article]} ${nom.slice(article.length + 1)}` : `${preposition} ${nom}`;
 }
 
@@ -83,10 +96,8 @@ export function t(key: MsgKey, params?: Params): PlayerText {
 /** `cle` est-elle une clé du catalogue ? La garde des libellés lus par id (`noyau/libelles.ts`). */
 export const estUneCle = (cle: string): cle is MsgKey => Object.prototype.hasOwnProperty.call(CATALOGS.fr, cle);
 
-const VOYELLE_EN_TETE = /^[aeiouyàâäéèêëîïôöùûü]/i;
-
 /**
- * FRAGMENT « de X » ÉLIDÉ — source UNIQUE de l'élision de la préposition devant un nom propre de
+ * FRAGMENT « de X » ÉLIDÉ (`contracter`) devant un nom propre de
  * règle (Compétence, Caractéristique) : « Test **de** Résistance » mais « Test **d'**Initiative ».
  * Composé par les patrons qui nomment le SUJET d'un jet (`casc.traceTestLabel`) : le catalogue porte
  * le trou, l'élision se décide ici et nulle part ailleurs.
@@ -94,10 +105,10 @@ const VOYELLE_EN_TETE = /^[aeiouyàâäéèêëîïôöùûü]/i;
  * PÉRIMÈTRE DÉCLARÉ : voyelles seulement (accentuées comprises). Le `h` reste NON élidé — muet ou
  * aspiré n'est pas décidable sur le seul mot (« d'Hypnotisme » mais « de Halfling »), et aucune
  * donnée ne le porte : l'inventer produirait un faux à l'écran. Un nom en `h` qui l'exigerait se
- * traite en donnée, jamais par une heuristique ici. L'article « Le » ou « Les » en tête du nom se contracte (`contracter`).
+ * traite en donnée, jamais par une heuristique ici.
  */
 export function deElide(nom: string): string {
-  return VOYELLE_EN_TETE.test(nom) ? `d’${nom}` : contracter('de', nom);
+  return contracter('de', nom);
 }
 
 /** La particule `de` ou l'article `le` devant `nom`, ÉLIDÉ ou non (« d’ » / « de », « l’ » / « le ») —
@@ -129,3 +140,6 @@ export function enTete(texte: string): string {
 export function pluriel(n: number): string {
   return Math.abs(n) > 1 ? 's' : '';
 }
+
+/** `nom` et son compte, tu à l'unité. */
+export const nomEtNombre = ({ nom, nombre }: { nom: string; nombre: number }): string => (nombre > 1 ? t('site.adversaire', { nom, nombre }) : nom);

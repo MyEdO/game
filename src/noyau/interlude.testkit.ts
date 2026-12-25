@@ -6,6 +6,8 @@
  * (`Composee.tuteur`). Puis le banc d'un interlude ouvert
  * (`bancDeLInterlude`) et celui d'un mercenaire de scène qui sert l'interlude suivant (`auMercenaire`).
  */
+import { type ExpertConnu } from '../data/schemas/grammaire/mecanique';
+import { lesDesA } from './battleRng.testkit';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { avecLaPosition } from './compagnies';
 import type { Jeu } from './etat';
@@ -29,7 +31,7 @@ import type { SensDuStatut } from '../engine/social';
 import type { InterludeState } from './interludeFlow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import type { Combatant, ItemInstance } from '../engine/types';
+import type { Combatant, ItemInstance, OuvrageEnCours } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../engine/items';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
@@ -54,17 +56,19 @@ import { fromBrass, toBrass } from '../engine/money';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 
 /** Ce que compose l'Activité : ses cibles, l'option d'Entraînement (`cleDEntrainement`), l'ouvrage à engager et ses
- *  Atouts, Défauts et capacités magiques, l'associé de l'artefact (`associe`) et l'ingrédient de sa séance (`ingredient`), la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant, l'apport de
+ *  Atouts, Défauts et capacités magiques, l'ouvrage à poursuivre (`chantier`) et les options d'un travail à DR fixe, l'associé de l'artefact (`associe`) et l'ingrédient de sa séance (`ingredient`), la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant, l'apport de
  *  chaque associé à l'Entreprise financée (héros, sous de cuivre), son créancier, la Compétence de son atelier et sa Source de revenu ; `tuteur`, la valeur posée sur chaque
  *  dé du prix de son tuteur qui s'ouvre à la porte. */
 export type Composee = Omit<CiblesChoisies, 'depotId'> & {
   entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; contact?: IdDeSorteDeContact; vise?: IdDeHeros; sens?: SensDuStatut; dieu?: IdDeDieu; benediction?: IdDeSort; etablissement?: CleDEtablissement; possession?: IdDePossessionDuCatalogue; montant?: number;
-  apports?: readonly (readonly [IdDeHeros, number])[]; creancier?: IdDeCreancier; competence?: IdDeCompetenceDAtelier; qualites?: readonly string[]; associe?: IdDeHeros; ingredient?: IdDObjet; tuteur?: number;
+  apports?: readonly (readonly [IdDeHeros, number])[]; creancier?: IdDeCreancier; competence?: IdDeCompetenceDAtelier; qualites?: readonly string[]; associe?: IdDeHeros; ingredient?: IdDObjet; options?: readonly string[]; tuteur?: number;
 };
 
 export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'>, heroId: string, activite: string, c: Composee = {}): void {
   const choix: ArgumentsDuChoix[] = [
     ['interlude', 'activite', activite, heroId],
+    ...(c.chantier === undefined ? [] : [['interlude', 'chantier', c.chantier, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.options ?? []).map((o): ArgumentsDuChoix => ['interlude', 'ajouterLOption', o, heroId]),
     ...(c.talentId === undefined ? [] : [['interlude', 'talent', c.talentId, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.itemUid === undefined ? [] : [['interlude', 'objet', c.itemUid, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.traitPsy === undefined ? [] : [['interlude', 'traitPsychologique', c.traitPsy, heroId]] satisfies ArgumentsDuChoix[]),
@@ -77,6 +81,7 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ...(c.vise === undefined ? [] : [['interlude', 'vise', c.vise, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.sens === undefined ? [] : [['interlude', 'sens', c.sens, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.identite === undefined ? [] : [['interlude', 'identite', c.identite, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.parTalent === undefined ? [] : [['interlude', 'parTalent', c.parTalent, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.dieu === undefined ? [] : [['interlude', 'dieu', c.dieu, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.benediction === undefined ? [] : [['interlude', 'benediction', c.benediction, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.etablissement === undefined ? [] : [['interlude', 'etablissement', c.etablissement, heroId]] satisfies ArgumentsDuChoix[]),
@@ -106,6 +111,17 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     while (enAttente()) avanceEtapeCascade(get, poseSurDeNonTombe(tuteur));
   });
 }
+
+/** L'ouvrage que mène `h`, le premier s'il en mène plusieurs. */
+export const ouvrageDe = (h: Pick<Combatant, 'ouvrages'>): OuvrageEnCours | undefined => h.ouvrages?.[0];
+
+/** Un ouvrage de l'objet `id`, engagé par l'Artisanat. */
+export const ouvrageDObjet = (id: NonNullable<OuvrageEnCours['objet']>['id'], objet: Partial<NonNullable<OuvrageEnCours['objet']>> = {}, dr: Partial<Pick<OuvrageEnCours, 'uid' | 'activite' | 'fait' | 'cible'>> = {}): OuvrageEnCours =>
+  ({ uid: `ouvrage-${id}`, activite: 'craft', fait: 0, cible: 5, ...dr, objet: { id, atouts: [], defauts: [], difficulty: 'intermediaire', ...objet } });
+
+/** Mène chaque ouvrage du groupe à `manque` DR de sa cible. */
+export const approcherLesOuvrages = (banc: Pick<Banc, 'setState'>, manque = 1): void =>
+  banc.setState((s) => ({ party: s.party.map((h) => (h.ouvrages ? { ...h, ouvrages: h.ouvrages.map((o) => ({ ...o, fait: o.cible - manque })) } : h)) }));
 
 /** L'interlude sans le brouillon des compositions : ce que pratiquer une Activité refusée laisse intact. */
 export function horsComposition(i: InterludeState | null | undefined): InterludeState | null | undefined {
@@ -167,6 +183,19 @@ export function confirmerLeTestDuFlow(banc: Banc, success: boolean, sl: number, 
   banc.actions.jetValider('test');
 }
 
+/** Un expert connu de fixture (`Combatant.expertConnu`), `pour` par-dessus. */
+export const expertDeTest = (pour: Partial<ExpertConnu> = {}): ExpertConnu =>
+  ({ profil: { id: 'humain' }, carriere: { id: 'erudit' }, niveau: 3, nom: 'Ilse Kessler', sexe: 'F', ...pour });
+
+/** Le héros `heroId` cherche un expert par l'Activité `activite`, son Test secret réussi (d100 à 1) ou raté (99), le dé de la
+ *  table des experts posé à `de` ; rend les étapes jouées. */
+export function chercherUnExpert(banc: Banc, heroId: string, activite: string, reussi: boolean, de = 1): string[] {
+  lesDesA(1, reussi ? 1 : 99, () => pratiquer(banc.getState, heroId, activite));
+  let etapes: string[] = [];
+  sousDesFixes(() => { etapes = draineCascade(banc.getState, 20, poseSurDeNonTombe(de)); });
+  return etapes;
+}
+
 /** L'entrée d'offre `a` joue-t-elle l'op `op` dans son Flow ? Une entrée se lit par sa FORME, jamais par son id. */
 export function offreALOp(a: Pick<ActivityDef, 'flow'>, op: GameOp['op']): boolean {
   return !!a.flow && !walkFlow(a.flow, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.ops.some((o) => o.op === op) ? 'stop' : undefined));
@@ -210,7 +239,7 @@ export const differe = (flow: FlowDeScene, cancelFlag?: string): FlowDeScene =>
 /** `a`, puis `b`, meneur désigné, riches, d'édition `coeur`, devant le mercenaire qui vend `flow` au prix de `PRIX` sous. */
 export function auMercenaire(flow: FlowDeScene, coeur: '4e' | '5e' = '4e'): Banc {
   const catalogue = coeur === '5e' ? catalogueDuJeu5e() : undefined;
-  const banc = ouvrirLeBanc({ graine: 7489, desFixes: false, ...(catalogue ? { catalogue } : {}), etat: { tailleDuGroupe: 2, tientUneReserve: true } });
+  const banc = ouvrirLeBanc({ graine: 7489, desFixes: false, ...(catalogue ? { catalogue } : {}), etat: { tailleDuGroupe: 2 } });
   const g = banc.getState;
   g().creerLaCompagnie('Candidats');
   g().recruterLeHeros(engage('a', undefined, catalogue));

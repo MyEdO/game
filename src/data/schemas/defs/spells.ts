@@ -8,15 +8,37 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { conditionSchema, perSLSchema, portesSansDuree, sujetDuJetSchema } from '../grammaire/mecanique';
+import {
+  enumNomme,
+  castingKindSchema,
+  castingNumberModSchema,
+} from '../grammaire/valeurs';
+import {
+  armourBypassSchema,
+  conditionSchema,
+  perSLSchema,
+  portesSansDuree,
+  sujetDuJetSchema,
+  triggeredEffectSchema,
+  mecaniqueDe,
+  objetsDuPrixSchema,
+  REGIMES_DES_EFFETS_DECLENCHES,
+} from '../grammaire/mecanique';
+import { impactDiffereSchema, souffleDuSortSchema, voisinsDuProjectileSchema } from '../grammaire/projectile';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { clausesDOption } from '../../../engine/overcast';
 import { opsRetenues } from '../../../engine/flowCore';
 import { ancreDeLaZdE } from '../../../engine/spellRange';
-import { effetsDeSortSchema, refuserLesPosesEnTrop, spellDurationSchema, spellRangeSchema, spellTargetSchema, surincantationSchema } from '../grammaire/sort';
+import { effetsDeSortSchema, refuserLesPosesEnTrop, spellRangeSchema, spellTargetSchema, surincantationSchema } from '../grammaire/sort';
+import { spellDurationSchema } from '../grammaire/valeurs';
+import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
+import { familierDuRituelSchema } from '../grammaire/familierDuRituel';
 
 export const file = 'spells.json';
 export const famille = 'entite';
+
+/** Le Flow d'un temps du Rituel ou d'une Incantation ratée, joué sur son lanceur par le walker de combat, en combat comme hors combat. */
+const flowDuRituel = mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow;
 
 /** VDM 02 l.377-393 */
 const ritualSchema = nommerChamps(z.strictObject({
@@ -41,14 +63,29 @@ const ritualSchema = nommerChamps(z.strictObject({
     cn: { label: 'Seuil d’incantation' },
     xp: { label: 'Points d’Expérience' },
   }).optional(),
-  /** Rubrique **Composants** (`l.385`) VERBATIM. */
-  components: z.string(),
+  /** Rubrique **Composants** (`l.385`) VERBATIM ; absente, comme les trois suivantes, d'un Rituel que rend son `descRef`. */
+  components: z.string().optional(),
   /** Rubrique **Conditions** (`l.387`) VERBATIM. */
-  conditions: z.string(),
+  conditions: z.string().optional(),
   /** Rubrique **Sacrifices** (`l.389`) VERBATIM. */
-  sacrifices: z.string(),
+  sacrifices: z.string().optional(),
   /** Rubrique **Conséquences** (`l.391`) VERBATIM. */
-  consequences: z.string(),
+  consequences: z.string().optional(),
+  /** Le Rituel vise une bête de son lanceur, en harmonie avec lui : celle que déclare l'`harmonie` de ce Trait (son Groupe,
+   *  son prérequis, sa durée). Absent : le Rituel vise son lanceur. ADE3 70 l.7, l.15 */
+  beteEnHarmonie: ref('trait').optional(),
+  /** Le modificateur du NI, appliqué une fois par bête vivante du lanceur qui porte déjà le Trait que lie le Rituel
+   *  (`lierLaBete`). ADE3 70 l.23 */
+  niParBeteLiee: castingNumberModSchema.optional(),
+  familier: familierDuRituelSchema.optional(),
+  /** VDM 02 l.385 */
+  composants: objetsDuPrixSchema.optional(),
+  /** VDM 02 l.389 */
+  sacrifice: flowDuRituel.optional(),
+  /** Joué avant chaque Test de Focalisation du Rituel. VDM 02 l.418 */
+  chaqueRound: flowDuRituel.optional(),
+  /** VDM 02 l.391 */
+  echec: flowDuRituel.optional(),
 }), {
   type: { label: 'Type' },
   domains: { label: 'Domaines' },
@@ -59,6 +96,13 @@ const ritualSchema = nommerChamps(z.strictObject({
   conditions: { label: 'Conditions' },
   sacrifices: { label: 'Sacrifices' },
   consequences: { label: 'Conséquences' },
+  beteEnHarmonie: { label: 'Bête visée, par son Trait d’harmonie' },
+  niParBeteLiee: { label: 'Modificateur du NI par bête déjà liée' },
+  familier: { label: 'Familier créé', hint: 'Choix du Rituel qui crée un familier, posés avant tout paiement' },
+  composants: { label: 'Composants consommés' },
+  sacrifice: { label: 'Sacrifice au début' },
+  chaqueRound: { label: 'Épreuve de chaque Round' },
+  echec: { label: 'Effets des conséquences' },
 });
 
 // ── Champs d'où dérive SpellData (src/data/index.ts) ───────────────────────────────────────────────────────────────
@@ -71,11 +115,15 @@ const champs = {
   domainId: ref('domain').optional(),
   /** LDB 47 l.309 ; VDM 02 l.268-270. MyEdO/game#5868 */
   commun: z.literal(true).optional(),
+  /** HEPG 37 l.5 */
+  vents: refs('domain', { min: 2 }).optional(),
+  /** Lustria 53 l.136 */
+  onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
   /** VDM 02 l.363 ; VDM 12 l.646-647 ; VDM 14 l.489 */
   isRitual: z.boolean().optional(),
   /** VDM 02 l.377-393 */
   ritual: ritualSchema.optional(),
-  family: z.enum(['mineure', 'arcane', 'invocation', 'beni', 'chaos']),
+  family: castingKindSchema,
   cn: z.number().nullable(),
   range: spellRangeSchema.nullable(),
   target: spellTargetSchema.nullable(),
@@ -84,10 +132,20 @@ const champs = {
   damage: z.number().optional(),
   /** LDB 51 l.17 */
   damagePerSL: perSLSchema.optional(),
-  ignorePA: z.boolean().optional(),
+  bypass: armourBypassSchema.optional(),
   ignoreBE: z.boolean().optional(),
-  /** LDB 47 l.509 */
-  breathAttack: z.literal(true).optional(),
+  /** ADE II 04 */
+  severiteDesCritiques: z.number().int().positive().optional(),
+  /** LDB 48 l.582 ; CRB 071 l.127 */
+  missileContre: conditionSchema.optional(),
+  /** LDB 48 l.252 ; CRB 071 l.207 */
+  voisins: voisinsDuProjectileSchema.optional(),
+  /** CRB 071 l.65 */
+  localisationAuChoix: z.literal(true).optional(),
+  /** LDB 48 l.423 ; VDM 05 l.314 ; CRB 071 l.444 */
+  cibleObjet: enumNomme({ metalNonMagique: 'Un objet de métal non magique', metalNonMagiqueDUnePartie: 'Un objet de métal non magique, qui couvre une seule partie du corps s’il est une armure' }).optional(),
+  impactDiffere: impactDiffereSchema.optional(),
+  breathAttack: souffleDuSortSchema.optional(),
   /** LDB 51 l.17 */
   breathType: ref('breathType').optional(),
   opposed: nommerChamps(z.strictObject({
@@ -101,13 +159,25 @@ const champs = {
   titreVO: z.string().optional(),
   livreVO: ref('book').optional(),
   effects: effetsDeSortSchema.optional(),
+  /** Joués quand l'événement est causé par ce sort, ou vécu par qui porte un État dû à lui, Instantané compris, le lanceur pour
+   *  référent (`declenchesDesSorts`). EDOC 13 l.443 ; VDM 10 l.518 */
+  declenches: z.array(triggeredEffectSchema).min(1).optional(),
   /** LDB 47 l.17 */
   surincantation: surincantationSchema.optional(),
+  /** Joué sur le lanceur quand l'Incantation échoue, au point visé. EDOC 13 l.327 */
+  echec: flowDuRituel.optional(),
+  /** LDB 46 l.119 */
+  plusieursExemplaires: z.literal(true).optional(),
+  /** VDM 07 l.366 */
+  unSeulParCible: z.literal(true).optional(),
+  editionExclusive: z.literal(true).optional(),
+  /** LDB 48 l.588 ; CRB 071 l.507 */
+  protection: z.literal(true).optional(),
 };
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'source', 'cn', 'duration', 'effects', 'contactALaMain'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'breathAttack', 'effects', 'surincantation', 'contactALaMain'] as const;
 
 /** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
 const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus === true;
@@ -124,6 +194,8 @@ const doc = document(
     subType: { label: 'Sous-type' },
     domainId: { label: 'Domaine', inverseCodex: true, hint: 'Domaine arcanique ou de culte auquel le sort appartient' },
     commun: { label: 'Sort d’Arcane commun', hint: 'Ouvert au Talent Magie des Arcanes de tout Domaine' },
+    onlyGroups: { label: 'Groupes autorisés', hint: 'Présent : seuls leurs membres apprennent ce Sort' },
+    vents: { label: 'Vents réunis', inverseCodex: true, hint: 'Les Domaines que le lanceur doit tous pratiquer et canaliser ; exclut le Domaine et le Sort d’Arcane commun' },
     isRitual: { label: 'Est un Rituel' },
     ritual: {
       label: 'Rubriques de Rituel',
@@ -137,8 +209,14 @@ const doc = document(
     missile: { label: 'Est un projectile magique' },
     damage: { label: 'Dégâts (projectile magique)', hint: 'Bonus additif de Dégâts du projectile magique' },
     damagePerSL: { label: 'Dégâts par DR (projectile magique)', hint: 'Dégâts que l’option du Sort ajoute au projectile magique, payés sur le surplus' },
-    ignorePA: { label: 'Ignore les PA', hint: 'Le projectile magique ignore les Points d’armure de la cible' },
+    bypass: { label: 'PA ignorés', hint: 'Les Points d’Armure de la cible que le projectile magique ignore : un nombre, ou une matière' },
     ignoreBE: { label: 'Ignore le Bonus d’Endurance', hint: 'Le projectile magique ignore le Bonus d’Endurance de la cible' },
+    severiteDesCritiques: { label: 'Ajout au Tableau des Critiques', hint: 'Ce que le projectile magique ajoute au jet du Tableau des Critiques de la Blessure critique qu’il inflige' },
+    missileContre: { label: 'Projectile contre', hint: 'Les cibles que le projectile magique frappe ; les autres ne subissent que les effets du sort' },
+    voisins: { label: 'Autres cibles de la Zone', hint: 'La touche de projectile magique que subissent les autres cibles de la Zone d’Effet' },
+    localisationAuChoix: { label: 'Localisation au choix', hint: 'Le lanceur choisit la Localisation touchée' },
+    cibleObjet: { label: 'Objet visé', hint: 'Le sort détruit un objet que porte la cible ; tenu, il ne la frappe pas' },
+    impactDiffere: { label: 'Impact différé', hint: 'Le projectile magique tombe à la fin d’un Round suivant, là où un Test le guide' },
     breathAttack: { label: 'Sort Souffle', hint: 'Délégué à l’attaque de zone du Trait Souffle, au Type du Domaine du lanceur sans Type fixé' },
     breathType: { label: 'Type de Souffle fixé', hint: 'Type de Souffle du sort Souffle, à la place de celui du Domaine du lanceur' },
     opposed: { label: 'Test opposé', hint: 'Le sort exige un Test de résistance de la cible' },
@@ -146,7 +224,13 @@ const doc = document(
     titreVO: { label: 'Titre VO', hint: 'Titre VO d’un sort qu’un livre fan traduit : sa VF officielle le remplacera' },
     livreVO: { label: 'Livre VO', hint: 'Livre VO que le livre fan nomme pour ce sort' },
     effects: { label: 'Effets déclenchés' },
+    declenches: { label: 'À la suite du sort', hint: 'Effets joués quand le sort, ou un État qu’il a posé, réduit à 0 Blessure, tue ou fait muter' },
     surincantation: { label: 'Options de Surincantation', hint: 'Bénéfices à prix fixe en DR que la description du sort offre, par groupe de même condition et de même prix' },
+    echec: { label: 'Incantation ratée', hint: 'Effets joués quand le Test d’Incantation échoue' },
+    plusieursExemplaires: { label: 'Plusieurs exemplaires', hint: 'Son texte permet de le relancer tant qu’il est actif' },
+    unSeulParCible: { label: 'Un seul par cible', hint: 'Son lanceur ne peut pas viser une cible qui le porte déjà de lui' },
+    protection: { label: 'Sort de protection', hint: 'Sort qui garde des coups, des tirs ou de la magie : ce que lisent les attributs de Domaine' },
+    editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source offre ce Sort.' },
   },
   {
     codex: { keys: ['spells'] },
@@ -155,6 +239,7 @@ const doc = document(
   {
     exiges: ['desc', 'source'],
     variantes: VARIANT_RESOLVED_FIELDS,
+    nullables: ['damagePerSL', 'surincantation'],
     espace: { discriminant: 'family', marqueurs: ['cn'] },
     /** LDB 48 l.495 */
     affinerEntree: (entree) =>
@@ -167,8 +252,21 @@ const doc = document(
         if ((v as { breathType?: unknown }).breathType !== undefined && !(v as { breathAttack?: true }).breathAttack) {
           ctx.addIssue({ code: 'custom', path: ['breathType'], message: 'un Type de Souffle fixé exige un Sort Souffle (« breathAttack »).' });
         }
+        const { ritual, descRef } = v as { ritual?: z.output<typeof ritualSchema>; descRef?: unknown };
+        for (const rubrique of ['components', 'conditions', 'sacrifices', 'consequences'] as const) {
+          if (ritual && ritual[rubrique] === undefined && descRef === undefined) ctx.addIssue({ code: 'custom', path: ['ritual', rubrique], message: 'une rubrique ne manque qu’au Rituel que rend son « descRef ».' });
+        }
+        if (ritual?.niParBeteLiee && opsRetenues(e.effects, (n) => n.op === 'lierLaBete').next().done) {
+          ctx.addIssue({ code: 'custom', path: ['ritual', 'niParBeteLiee'], message: 'le NI par bête déjà liée exige l’op « lierLaBete » qui nomme le Trait du lien.' });
+        }
+        if (ritual && (ritual.familier !== undefined) === opsRetenues(e.effects, (n) => n.op === 'naitreLeFamilier').next().done) {
+          ctx.addIssue({ code: 'custom', path: ['ritual', 'familier'], message: 'les choix d’un familier (« familier ») et l’op « naitreLeFamilier » vont ensemble.' });
+        }
         // MyEdO/game#5868
-        const s = v as { commun?: true; family?: string; domainId?: unknown; ritual?: unknown };
+        const s = v as { commun?: true; family?: string; domainId?: unknown; ritual?: unknown; vents?: unknown };
+        if (s.vents && (s.family !== 'arcane' || s.domainId !== undefined || s.commun || s.ritual !== undefined)) {
+          ctx.addIssue({ code: 'custom', path: ['vents'], message: 'un Sort à plusieurs Vents est de la famille « arcane », sans Domaine propre, ni commun, ni rubriques de Rituel.' });
+        }
         if (s.commun && (s.family !== 'arcane' || s.domainId !== undefined || s.ritual !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['commun'], message: 'un Sort d’Arcane commun est de la famille « arcane », sans Domaine ni rubriques de Rituel.' });
         }
@@ -177,7 +275,14 @@ const doc = document(
           ctx.addIssue({ code: 'custom', path: ['damagePerSL'], message: 'des Dégâts par DR sont ceux de l’option (« de: option ») d’un Projectile magique (« missile »).' });
         }
         const { range, target, breathAttack } = v as Parameters<typeof ancreDeLaZdE>[0] & { breathAttack?: true };
-        for (const { sort, chemin } of options) {
+        for (const { sort, ajoute, chemin } of options) {
+          const attendre = (quoi: 'zone' | 'cibles' | 'duree', tenu: boolean, valeur: string): void => {
+            if (ajoute?.[quoi] !== undefined && !tenu) ctx.addIssue({ code: 'custom', path: [...chemin, 'ajoute', quoi], message: `« ajoute.${quoi} » augmente ${valeur}, que le sort n’a pas sous cette option.` });
+          };
+          const cible = sort?.target ?? target;
+          attendre('zone', cible?.kind === 'area', 'une zone chiffrée');
+          attendre('cibles', cible?.kind === 'count', 'un nombre de cibles');
+          attendre('duree', [e, ...(e.variants ?? [])].every((forme) => ['rounds', 'clock'].includes((sort?.duration ?? forme.duration ?? e.duration)?.kind ?? '')), 'une Durée chiffrée');
           if (!sort) continue;
           if (ancreDeLaZdE({ range: sort.range ?? range, target: sort.target ?? target }) !== ancreDeLaZdE({ range, target })) {
             ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', sort.target ? 'target' : 'range'], message: 'une option garde l’ancrage de la Cible du sort : sans zone, zone au lanceur, zone à la cible ou zone à un point.' });
@@ -207,9 +312,9 @@ const doc = document(
           if (forme.duration != null && forme.duration.kind !== 'instant' && forme.duration.kind !== 'special') continue;
           const refuser = (message: string) => ctx.addIssue({ code: 'custom', path: [...forme.chemin, 'effects'], message });
           // #6043
-          if (!opsRetenues(forme.effects, (n) => n.op === 'atExpiry').next().done) refuser('op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.');
-          // LRCC 23 l.245 ; un Rituel sans durée pose ses effets à demeure (LSS 55 l.49)
-          if (!(e.isRitual && forme.duration == null) && !opsRetenues(forme.effects, (n) => n.op === 'effetsDeclenches').next().done) refuser('op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment.');
+          if (!opsRetenues(forme.effects, (n) => n.op === 'atExpiry' && n.durationRounds === undefined).next().done) refuser('op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.');
+          // LRCC 23 l.245 ; VDM 11 l.280 ; un Rituel sans durée pose ses effets à demeure (LSS 55 l.49)
+          if (!(e.isRitual && forme.duration == null) && !opsRetenues(forme.effects, (n) => n.op === 'effetsDeclenches' && !n.sansEcheance && !n.jusquALaFinDuTourDuPorteur).next().done) refuser('op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment, sauf « sansEcheance » ou « jusquALaFinDuTourDuPorteur ».');
           // #1695 ; #6723
           for (const message of portesSansDuree(forme.effects)) refuser(message);
         }
@@ -222,7 +327,7 @@ const doc = document(
           const intervalles = new Set(clauses.filter((c) => c.kind !== 'slThreshold').map((c) => c.every));
           // VDM 04 l.316
           const premiersCrans = new Set([...opsRetenues(sort.effects, (n) => n.kind === 'si')]
-            .filter((si) => clausesDOption({ effects: si.alors }, cat()).some((c) => c.every !== undefined && c.every === (si.condition as { value?: unknown }).value))
+            .filter((si) => clausesDOption({ effects: si.alors as (typeof sort)['effects'] }, cat()).some((c) => c.every !== undefined && c.every === (si.condition as { value?: unknown }).value))
             .map((si) => si.condition));
           if (!clauses.length && (v as { surincantation?: { echelle?: true }[] }).surincantation?.some((g) => g.echelle)) {
             ctx.addIssue({ code: 'custom', path: ['surincantation'], message: '« echelle » gouverne l’option « par +N DR » du sort : écrire sa clause (« de: option ») dans les effets, ou retirer « echelle ».' });

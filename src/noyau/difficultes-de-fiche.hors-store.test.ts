@@ -14,7 +14,6 @@ import { mountUp } from './mount';
 import type { Pt } from './monde/path';
 import { gainCorruption } from './corruptionFlow';
 import { etapeDeMarcheForcee } from './restFlow';
-import { forcedMarchTest } from '../engine/travel';
 import { fleeTouche } from './pendings';
 import { planJump } from './monde/jumpMove';
 import { testValue } from '../engine/skills';
@@ -27,7 +26,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { FICHE_DE_TEST, poserFicheDeTest, restaurerFiche, testDeFiche, testDuJeu } from '../engine/ficheDeTest.testkit';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, draineEtapes } from './cascade.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { pratiquer } from './interlude.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -80,6 +79,7 @@ function auCombat(): { H: Combatant; E: Combatant } {
 function enSelle({ dejaEnSelle = true } = {}): { R: Combatant; monture: Combatant } {
   lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((sc) => sc.id === 'entrainement')!, idsDeTest, banc.getState().catalogue));
   if (!g().battle) g().lancerLeCombat('enc-entrainement');
+  draineEtapes(g);
   if (g().pendingRoundStart) g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;
@@ -222,12 +222,11 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     expect({ rollLabel: etape.rollLabel, difficulty: etape.difficulty }).toEqual({ rollLabel: refLabel('skills', skill), difficulty });
   });
 
-  it('Marche forcée : l’étape de nuit et le jet sans halte portent le Test de `temps-de-voyage` (LDB 51 l.195)', () => {
+  it('Marche forcée : l’étape porte le Test de `temps-de-voyage` (LDB 51 l.195)', () => {
     const hero = heros();
     const { skill, difficulty } = testDeFiche('temps-de-voyage', 'marche-forcee');
-    const etape = etapeDeMarcheForcee(hero, g().catalogue)!;
+    const etape = etapeDeMarcheForcee(hero, undefined, g().catalogue)!;
     expect({ rollLabel: etape.rollLabel, difficulty: etape.difficulty }).toEqual({ rollLabel: refLabel('skills', skill), difficulty });
-    expect(forcedMarchTest(hero, makeRNG(3), g().catalogue)!.d).toMatchObject({ label: refLabel('skills', skill), difficulty });
   });
 
   it('Exposition d’un effet de scène : le Test de `influences-corruptrices` à la clé choisie, posé puis jeté', () => {

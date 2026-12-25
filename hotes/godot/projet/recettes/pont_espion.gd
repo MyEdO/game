@@ -25,3 +25,8 @@ func appeler(methode: String, entree: Variant = null) -> Dictionary:
 
 func parametre(cle: String) -> String:
 	return scenario if cle == "scenario" and not scenario.is_empty() else super(cle)
+
+
+## Le geste au focus de la fenêtre que montre la vue `vue` : celui que l'Entrée jouerait.
+static func geste_au_focus(vue: Dictionary) -> Dictionary:
+	return vue.zones["fenetre.gestes"].filter(func(g: Dictionary) -> bool: return g.type == Noyau.TypeDElement.BOUTON and g.focus)[0]

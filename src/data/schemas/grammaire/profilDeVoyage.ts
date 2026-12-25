@@ -3,16 +3,22 @@
  * `ajoute` une quantité au nombre d'Étapes ou `divise` le total (arrondi inférieur, maison), dans l'ordre du profil
  * (`stageCount`). EDOC 08 l.25 ; Lustria 83 l.15
  *
- * Structures du domaine (`structureDuDomaine`) : le modificateur et ses deux effets, que seul le profil de voyage compose.
+ * Les TABLES DU JOUR d'un profil : la table que chaque jour de trajet tire, sans dé de péril, et combien de fois.
+ * SYL 09 l.51-55, l.130 ; SYL 10 l.25 ; SYL 11 l.29
+ *
+ * Structures du domaine (`structureDuDomaine`) : le modificateur, ses deux effets, le dé de rencontre et la table du jour,
+ * que seul le profil de voyage compose.
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { conditionAuxKinds } from './campagne';
-import { formuleSansActeurSchema } from './valeurs';
+import { ref } from './ref';
+import { deDeTirageSchema, formuleSansActeurSchema } from './valeurs';
 import { structureDuDomaine } from './interne/domaine';
 import type { Condition } from '../../../engine/flowCore';
 
 const DU_PROFIL = { raison: 'le modificateur d’Étapes, que seul le profil de voyage compose', ticket: 6498 } as const;
+const TABLE_DU_PROFIL = { raison: 'la table du jour, que seul le profil de voyage compose', ticket: 7495 } as const;
 
 /** Les kinds que nourrit le contexte d'un modificateur d'Étapes (`ConditionCtx.enRoute`, `stageCount`). */
 const KINDS_DU_GROUPE_EN_ROUTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['mouvementDuGroupe', 'groupeEnSelle', 'all', 'any', 'not']);
@@ -26,3 +32,18 @@ export const modificateurDEtapesSchema = structureDuDomaine(nommerChamps(z.stric
     structureDuDomaine(nommerChamps(z.strictObject({ divise: z.int().positive() }), { divise: { label: 'diviseur' } }), DU_PROFIL),
   ]),
 }), { quand: { label: 'quand' }, effet: { label: 'effet' } }), DU_PROFIL);
+
+/** Le dé qui décide de la rencontre d'une Étape, qui en tire une au `seuil` et au-delà. LSS 37 l.5 */
+export const cadenceDeRencontreSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  die: deDeTirageSchema,
+  seuil: z.number().int().min(1),
+}).refine(({ die, seuil }) => seuil <= die.n * die.sides, { path: ['seuil'], message: 'le seuil dépasse la plus haute face du dé : aucune Étape ne tirerait de rencontre.' }),
+{ die: { label: 'dé' }, seuil: { label: 'rencontre à partir de' } }), DU_PROFIL);
+
+/** Une table que tire un jour de trajet à son lieu (`tables.json › lieu`, en tout lieu sans lui), `tirages` fois, ou
+ *  `sansMarcher` fois en selle ou en voiture. SYL 09 l.51-55 */
+export const tableDuJourSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  table: ref('table'),
+  tirages: z.int().positive(),
+  sansMarcher: z.int().positive().optional(),
+}), { table: { label: 'table' }, tirages: { label: 'tirages' }, sansMarcher: { label: 'tirages en selle ou en voiture' } }), TABLE_DU_PROFIL);

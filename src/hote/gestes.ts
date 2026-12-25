@@ -38,6 +38,7 @@ import {
   libelleDuGeste,
   libelleDuParametre,
   libelleDuReglage,
+  porteurParId,
   lieuEnVue,
   voyageEnVue,
   verbeDeJetDe,
@@ -60,6 +61,8 @@ import {
   REGLAGES_DES_SOINS_DU_ROUND,
 } from '../noyau/index';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { proprietaireDeLaFenetre, type EtatPourLaProjection, type ProprietaireDeLaFenetre } from './projection';
 import { CHOIX_EN_BOUTONS, type Valeur } from './elements';
@@ -71,17 +74,21 @@ import { VERBES } from './verbes.generated';
 /** Le nom du paramètre qui reçoit l'id que la fenêtre désigne (`argumentsPosesDuGeste`). */
 const PARAMETRE_DESIGNE = 'pid';
 
+/** Les paramètres `parametres` d'un réglage ou d'un choix : la rangée (`pid`) requise quand il en vise une (`deRangee`),
+ *  ôtée sinon. */
+const selonLaRangee = (parametres: readonly ParametreDeVerbe[] | null, deRangee: boolean): readonly ParametreDeVerbe[] =>
+  (parametres ?? []).flatMap((p) => (p.nom !== PARAMETRE_DESIGNE ? [p] : deRangee ? [{ ...p, optionnel: false }] : []));
+
 /** Les paramètres d'un geste (`VERBES`, ceux de son axe pour un réglage de jet ou un choix de fenêtre :
  *  `parametresDeLAxe`), hors la rangée (`pid`) d'un geste de jet qui n'en vise aucune (`viseUneRangee`) ou joue sa
- *  rangée omise (`toutes`), ou d'un réglage ou d'un choix de la fenêtre entière ou joué sur sa rangée omise. */
+ *  rangée omise (`toutes`), ou d'un réglage ou d'un choix de la fenêtre entière ; la rangée qu'un réglage ou un choix de
+ *  rangée vise est requise. */
 export function parametresDuGeste(g: GesteDuJeu): readonly ParametreDeVerbe[] {
   if (g.axe) {
-    const deLaFenetre = !g.fenetre || declarationDuChoixNomme(g.fenetre, g.axe)?.portee !== 'rangee';
-    return (parametresDeLAxe(VERBE_DE_CHOIX, g.fenetre, g.axe) ?? []).filter((p) => !(deLaFenetre && p.nom === PARAMETRE_DESIGNE));
+    return selonLaRangee(parametresDeLAxe(VERBE_DE_CHOIX, g.fenetre, g.axe), !!g.fenetre && declarationDuChoixNomme(g.fenetre, g.axe)?.portee === 'rangee');
   }
   if (g.reglage) {
-    const deLaFenetre = !g.flux || declarationDuReglageNomme(g.flux, g.reglage)?.portee !== 'rangee';
-    return (parametresDeLAxe(VERBE_DE_REGLAGE, g.flux, g.reglage) ?? []).filter((p) => !(deLaFenetre && p.nom === PARAMETRE_DESIGNE));
+    return selonLaRangee(parametresDeLAxe(VERBE_DE_REGLAGE, g.flux, g.reglage), !!g.flux && declarationDuReglageNomme(g.flux, g.reglage)?.portee === 'rangee');
   }
   const deJet = verbeDeJetDe(g.verbe);
   const sansRangee = !!deJet && !!g.flux && (!!g.toutes || !viseUneRangee(g.flux, deJet));
@@ -134,8 +141,8 @@ export interface GesteDeLaFenetre {
 const DISPOSITION_DU_VOYAGE = 'voyage';
 
 /** La fenêtre qui tient la main, prête à dessiner : sa disposition (la clé de la fenêtre, `<clé>/<jet>` pour l'étape
- *  d'un jet, `voyage` pour une autre étape d'une séquence jouée en route), son titre, son étape de séquence, qui tient
- *  la main, ses gestes. */
+ *  d'un jet, `voyage` pour une autre étape d'une séquence jouée en route), son titre (celui de la séquence, la naissance du familier à
+ *  chacun de ses choix), son étape de séquence, qui tient la main, ses gestes. */
 export interface FenetreADessiner {
   disposition: string;
   titre: string;
@@ -179,6 +186,8 @@ const LECTEURS: readonly { lire: (s: Jeu) => object | null; regle?: (g: GesteDuJ
   // Le repos règle la nuit de ses dormeurs sur leurs cartes (`reposEnVue`) : il ne nomme aucun réglage, la fenêtre ne redit
   // pas ses choix.
   { lire: reposEnVue, regle: sesChoix },
+  // Le départ en préparation porte ses achats et l'argent qu'il garde sur leurs lignes (`departEnVue`).
+  { lire: (s) => s.preparation, regle: sesChoix },
 ];
 
 /** Les réglages de la fenêtre `fenetre` : ceux que nomment les fenêtres lues ouvertes, l'étape de séquence courante et
@@ -296,7 +305,7 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
       const pose = poses[p.nom];
       if (pose !== undefined) return { nom: p.nom, optionnel: p.optionnel, saisie: 'fixe', libelle: null, valeur: pose, valeurs: null, bornes: null, note: null, champs: null };
       const nomme = duVerbe.find((r) => r.parametre === p.nom);
-      const a = argument(etat, verbe, p, nomme ?? libre, valeurRegle);
+      const a = argument(etat, verbe, { ...p, optionnel: p.optionnel && !(nomme && verbe === VERBE_DE_CHOIX) }, nomme ?? libre, valeurRegle);
       if (!nomme) libre = undefined;
       return a;
     });
@@ -314,5 +323,8 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
   if (gestes.some((g) => verbeDeJetDe(g.verbe))) gestes.sort((a, b) => Number(b.attendu) - Number(a.attendu));
   const doc = documentEnVue(etat);
   const offre = fenetre.etape?.kind === 'choixDeclenche' ? etape : null;
-  return { disposition, titre: offre ?? pc?.title ?? (doc && redigerLeDocument(doc).titre) ?? lieuEnVue(etat)?.nom ?? garanti(libelleDeLaFenetre(fenetre.cle), fenetre.cle, 'titre de la fenêtre'), etape, proprietaire: proprietaireDeLaFenetre(etat, fenetre.proprietaire), gestes };
+  const deDuNe = fenetre.etape?.meta?.deDeNaissance;
+  const naissance = fenetre.etape?.meta?.naissance ?? (deDuNe && 'naissance' in deDuNe ? deDuNe.naissance : undefined);
+  const ne = naissance && porteurParId(etat, naissance.bete);
+  return { disposition, titre: offre ?? (ne ? t('step.naissanceDuFamilier', { animal: dataLabel(ne.label) }) : pc?.title ?? (doc && redigerLeDocument(doc).titre) ?? lieuEnVue(etat)?.nom ?? garanti(libelleDeLaFenetre(fenetre.cle), fenetre.cle, 'titre de la fenêtre')), etape, proprietaire: proprietaireDeLaFenetre(etat, fenetre.proprietaire), gestes };
 }

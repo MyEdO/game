@@ -71,6 +71,40 @@ def garnir(m, fond, u, v, n, lx, ly, sol, r, profil, mat, a):
                 boule(m, p + n * (sol + r * (1 + 1.3 * couche)), r * a.uniform(0.92, 1.04), profil, mat, 6, a)
 
 
+def pose(x, y, h):
+    """Le point `x`, `y` de la recette, y vers le front, à la hauteur `h`."""
+    return X * x + FRONT * y + HAUT * h
+
+
+def denrees(D, E, pieces, a, dessus):
+    """Les denrées de la fiche `E`, celles du comptoir à la hauteur `dessus`."""
+    bois, K = pieces[MAT], D["CAGEOT"]
+    for x, y, large, long, mat, r in E.get("cageots", ()):
+        fond, v, n = cageot(bois, pose(x, y, dessus), large, long, K)
+        garnir(pieces[mat], fond, X, v, n, large - 0.04, long - 0.05, K["ais"] / 2, r, D["BOULE"], mat, a)
+    for x, y, sol, r, haut, mat, fruit in E.get("paniers", ()):
+        pied = pose(x, y, sol)
+        tour(pieces["osier"], [(pied.z + haut * h, r * part) for h, part in D["PANIER"]], "z", (pied.x, pied.y, 0), 16, "osier")
+        cote = r * 1.36
+        garnir(pieces[mat], pied + HAUT * (haut * 0.74), X, Y, HAUT, cote, cote, 0.0, fruit, D["BOULE"], mat, a)
+    for x, y, pose_dessus, forme, r, haut, mat in E.get("pots", ()):
+        q = pose(x + a.uniform(-0.03, 0.03), y, dessus if pose_dessus else 0.0)
+        tour(pieces[mat], [(q.z + haut * h, r * part) for h, part in D["POTS"][forme]], "z", (q.x, q.y, 0), 14, mat)
+        if not pose_dessus:
+            continue
+        for _ in range(3):
+            v = autour(X, Y, a.uniform(0, math.pi)) * 0.11
+            p = q + autour(X, Y, a.uniform(0, 6.28)) * (r * 0.8) + HAUT * 0.006
+            geometrie.poutre(pieces["paille"], p - v, p + v, 0.008, 0.006, HAUT, "paille")
+    for x, y, r, haut, nombre in E.get("meules", ()):
+        for rang in range(nombre):
+            q = pose(x + a.uniform(-0.01, 0.01), y, dessus + haut * rang)
+            tournee(pieces["fromage"], q, q + HAUT * haut, X, Y, r * (1 - 0.05 * rang), ((0.0, 0.9), (0.14, 1.0), (0.86, 1.0), (1.0, 0.9)), 20, "fromage")
+    for x, y in E.get("pains", ()):
+        q = pose(x, y, dessus + 0.062)
+        tournee(pieces["pain"], q - Y * 0.24, q + Y * 0.24, X, HAUT, 0.07, D["PAIN"], 10, "pain")
+
+
 def etal(D, G, pieces, a):
     """Un étal d'après sa fiche d'`ETALS`."""
     E, T, C, bois = D["ETALS"][G.id], D["TOILE"], D["CHARPENTE"], pieces[MAT]
@@ -109,17 +143,7 @@ def etal(D, G, pieces, a):
         profilee(bois, Vector((p.x, p.y, 0)), Vector((p.x, p.y, haut - E["boule"] * 1.6)), (demi, demi), POTEAU)
         boule(pieces["laiton"], Vector((p.x, p.y, haut - E["boule"])), E["boule"], D["BOULE"], "laiton", 12, a)
 
-    def pose(x, y, h=dessus):
-        return X * x + FRONT * y + HAUT * h
-    K = D["CAGEOT"]
-    for x, y, large, long, mat, r in E.get("cageots", ()):
-        fond, v, n = cageot(bois, pose(x, y), large, long, K)
-        garnir(pieces[mat], fond, X, v, n, large - 0.04, long - 0.05, K["ais"] / 2, r, D["BOULE"], mat, a)
-    for x, y, sol, r, haut, mat, fruit in E.get("paniers", ()):
-        pied = pose(x, y, sol)
-        tour(pieces["osier"], [(pied.z + haut * h, r * part) for h, part in D["PANIER"]], "z", (pied.x, pied.y, 0), 16, "osier")
-        cote = r * 1.36
-        garnir(pieces[mat], pied + HAUT * (haut * 0.74), X, Y, HAUT, cote, cote, 0.0, fruit, D["BOULE"], mat, a)
+    denrees(D, E, pieces, a, dessus)
     for x, mats in E.get("rouleaux", ()):
         r, long = 0.075, ly * 0.88
         for rang, mat in enumerate(mats):
@@ -157,27 +181,68 @@ def etal(D, G, pieces, a):
         tournee(pieces["jambon"], q - X * (r * 1.3), q + X * (r * 1.3), Y, HAUT, r * 0.62, D["PAIN"], 12, "jambon")
     if "billot" in E:
         x, y, r, haut = E["billot"]
-        q = pose(x, y)
+        q = pose(x, y, dessus)
         tournee(bois, q, q + HAUT * haut, X, Y, r, ((0.0, 0.94), (0.1, 1.0), (0.94, 1.0), (1.0, 0.95)), 18)
         lame = q + HAUT * (haut + 0.05)
         planche(pieces["fer"], lame - X * 0.11, lame + X * 0.09, HAUT, Y, 0.05, 0.004, 0.002, "fer")
         planche(bois, lame + X * 0.09 + HAUT * 0.03, lame + X * 0.23 + HAUT * 0.05, HAUT, Y, 0.013, 0.011, 0.003)
-    for x, y, pose_dessus, forme, r, haut, mat in E.get("pots", ()):
-        q = pose(x + a.uniform(-0.03, 0.03), y, dessus if pose_dessus else 0.0)
-        tour(pieces[mat], [(q.z + haut * h, r * part) for h, part in D["POTS"][forme]], "z", (q.x, q.y, 0), 14, mat)
-        if not pose_dessus:
-            continue
-        for _ in range(3):
-            v = autour(X, Y, a.uniform(0, math.pi)) * 0.11
-            p = q + autour(X, Y, a.uniform(0, 6.28)) * (r * 0.8) + HAUT * 0.006
-            geometrie.poutre(pieces["paille"], p - v, p + v, 0.008, 0.006, HAUT, "paille")
-    for x, y, r, haut, nombre in E.get("meules", ()):
-        for rang in range(nombre):
-            q = pose(x + a.uniform(-0.01, 0.01), y, dessus + haut * rang)
-            tournee(pieces["fromage"], q, q + HAUT * haut, X, Y, r * (1 - 0.05 * rang), ((0.0, 0.9), (0.14, 1.0), (0.86, 1.0), (1.0, 0.9)), 20, "fromage")
-    for x, y in E.get("pains", ()):
-        q = pose(x, y, dessus + 0.062)
-        tournee(pieces["pain"], q - Y * 0.24, q + Y * 0.24, X, HAUT, 0.07, D["PAIN"], 10, "pain")
+
+
+def nappe(D, G, pieces, a):
+    """La table nappée d'après `NAPPE` : quatre pieds, la nappe à plat puis tombant en plis de ses quatre bords, ses denrées."""
+    N, bois = D["NAPPE"], pieces[MAT]
+    k, (kx, ky, kz) = pave(G.primitives[N["table"]])
+    c, (lx, ly, lz) = pave(G.primitives[N["plateau"]])
+    dessus, e = c.z + lz / 2, N["epais"]
+    demi = D["CHARPENTE"]["poteau"]
+    for sx in COTES:
+        for sy in COTES:
+            p = Vector((k.x + sx * (kx / 2 - demi), k.y + sy * (ky / 2 - demi), 0))
+            profilee(bois, p, p + HAUT * (dessus - e * 2), (demi, demi), POTEAU)
+    planche(bois, k - X * (kx / 2) + HAUT * (kz / 2 - 0.03), k + X * (kx / 2) + HAUT * (kz / 2 - 0.03), Y, HAUT, ky / 2, 0.02, 0.004)
+    creux, pas = N["creux"], N["pas"]
+    tours = []
+    for t in (0.0, 0.12, 0.45, 1.0):
+        rang = []
+        for axe, dehors, large, fond, plis in ((X, -Y, lx, ly, N["plis"][0]), (Y, X, ly, lx, N["plis"][1]), (-X, Y, lx, ly, N["plis"][0]), (-Y, -X, ly, lx, N["plis"][1])):
+            n = plis * pas
+            for i in range(n):
+                u = i / n
+                pli = creux * (0.15 + 0.85 * t) * (0.5 - 0.5 * math.cos(2 * math.pi * plis * u)) if t else 0.0
+                rang.append(Vector((c.x, c.y, 0)) + axe * ((u - 0.5) * (large - 2 * creux)) + dehors * (fond / 2 - creux + pli) + HAUT * (dessus - (dessus - N["pied"]) * t))
+        tours.append(rang)
+    dedans = [[Vector((c.x, c.y, p.z)) + (p - Vector((c.x, c.y, p.z))) * 0.975 for p in rang] for rang in reversed(tours[1:])]
+    dessous = [Vector((c.x, c.y, dessus - e)) + (p - Vector((c.x, c.y, p.z))) * 0.975 for p in tours[0]]
+    coque(pieces["nappe"], [dessous, *reversed(dedans), *reversed(tours)], "nappe")
+    denrees(D, {**N, "cageots": (N["cageot"],), "paniers": ((*N["panier"][:2], dessus, *N["panier"][2:]),)}, pieces, a, dessus)
+
+
+def pavillon(D, G, pieces, a):
+    """Le pavillon à toile carrée d'après `PAVILLON`."""
+    V, T, C, bois, P = D["PAVILLON"], D["PAVILLON"]["toile"], D["CHARPENTE"], pieces[MAT], G.primitives
+    tours = ((X, FRONT), (FRONT, -X), (-X, -FRONT), (-FRONT, X))
+    k, (kx, ky, kz) = pave(P[V["coffre"]])
+    e = D["COMPTOIR"]["epais"]
+    for (dehors, fil_), (demi, long) in zip(tours, ((kx / 2, ky), (ky / 2, kx)) * 2):
+        bordage(bois, k + dehors * (demi - e / 2), fil_, HAUT, long - 2 * e, kz, e, D["COMPTOIR"]["panneau"], D, a)
+    for rang in V["plateaux"]:
+        c, (lx, ly, lz) = pave(P[rang])
+        fil_, travers, long, large = (X, Y, lx, ly) if lx > ly else (Y, X, ly, lx)
+        bordage(bois, c, fil_, travers, long, large, lz, D["COMPTOIR"]["madriers"], D, a)
+    denrees(D, V, pieces, a, c.z + lz / 2)
+
+    geometrie.pointe(pieces, [n + t * (2 * j / V["les"] - 1) for n, t in tours for j in range(V["les"])], T)
+    demi, (du, dv) = C["poteau"], C["sabliere"]
+    part = (V["poteaux"] - T["pointe"]) / (T["rayon"] - T["pointe"])
+    tete = T["faite"] + (T["egout"] - T["faite"]) * part - T["creux"] * math.sin(math.pi * part) - T["epais"] * 2
+    for n, t in tours:
+        p, q = (n + t * cote for cote in (-1, 1))
+        p, q = p * V["poteaux"], q * V["poteaux"]
+        profilee(bois, p, p + HAUT * tete, (demi, demi), POTEAU)
+        planche(bois, p + HAUT * (tete - dv), q + HAUT * (tete - dv), n, HAUT, du, dv, 0.006)
+    sommet = HAUT * (T["faite"] + 0.02)
+    profilee(bois, HAUT * 0, sommet, (demi, demi), POTEAU)
+    boule(bois, sommet + HAUT * (V["boule"] * 0.6), V["boule"], D["BOULE"], MAT, 10, a)
 
 
 def souche(D, G, pieces, a):
@@ -251,7 +316,7 @@ def banniere(D, G, pieces, a):
 
 
 def construire(D, id_):
-    batir = {"souche-geante": souche, "banniere-au-laurier": banniere}.get(id_, etal)
+    batir = {"etal-nappe": nappe, "etal-pavillon": pavillon, "souche-geante": souche, "banniere-au-laurier": banniere}.get(id_, etal)
     return geometrie.par_noeuds(D, id_, geometrie.par_materiau(D["MATERIAUX"][id_]), batir)
 
 

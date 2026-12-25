@@ -40,7 +40,7 @@ function frappeGratuite(tourDe: 'heros' | 'creature', fileEpuisee = false) {
   E.engagedWith = [heros.id]; heros.engagedWith = [E.id];
   const agi = tourDe === 'creature';
   banc.setState({ battle: { ...b, turn: b.order.indexOf(agi ? E.id : heros.id), acted: agi } });
-  const suite: SuiteDeCoup = { passe: PASSE, restitution: { prevActed: agi }, manoeuvre: { kind: 'arme' }, enchainement: { mode: 'aucun' } };
+  const suite: SuiteDeCoup = { passe: PASSE, restitution: { prevActed: agi }, manoeuvre: { id: 'arme' }, enchainement: { mode: 'aucun' } };
   expect(maybeOpenDefense(g, banc.setState, E, heros, E.weapons[0], suite), 'la fenêtre de la gratuite d’Arme s’ouvre').toBe(true);
   g().jetLancer('defense');
   g().jetValider('defense');
@@ -64,7 +64,7 @@ describe('Gratuites de créature : à son tour seulement (LDB 13 l.14, LDB 85 l.
     const pd = g().pendingDefense;
     expect(pd?.attackerId).toBe(creature.id);
     expect(pd?.defenderId).toBe(herosId);
-    expect(pd?.suite.mode === 'pilotee' ? pd.suite.pa.freeKind : undefined, 'la gratuite est le Piétinement, frappe pilotée du geste').toBe('pietinement');
+    expect(pd?.suite.mode === 'pilotee' ? pd.suite.pa.freeManeuverId : undefined, 'la gratuite est le Piétinement, frappe pilotée du geste').toBe('pietinement');
     expect(creature.pendingFreeAttacks, 'la file est initialisée et consommée').toEqual([]);
   });
 });

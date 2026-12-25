@@ -1,6 +1,6 @@
 /**
  * CE QUI ARRIVE LOIN DU GROUPE (`ailleurs`, MyEdO/game#7574) : le puits du journal (`ecrireAuJournal`) marque l'entrée d'une
- * compagnie que l'IA mène sans le groupe et le tirage d'une levée (`leverLeBrouillon`), d'après leur porteur ; jamais une
+ * compagnie que l'IA mène sans le groupe et les tirages de sa recrue (`leverUneRecrue`), d'après leur porteur ; jamais une
  * nouvelle du tour, ni ce que vit la compagnie qui emploie un héros du groupe. Carte et compagnie CONSTRUITES, banc de
  * l'expédition (`bancDeLExpedition.testkit.ts`).
  */
@@ -67,11 +67,44 @@ describe('le puits du journal marque ce qui arrive loin du groupe (MyEdO/game#75
     expect(ecrites.some((e) => e.ailleurs), 'la vie de la compagnie reste écrite').toBe(true);
   }));
 
-  it('les dés d’une levée', () => dansLaPartie((o) => {
-    const avant = o.partie.etat().lignesAuJournal;
-    expect(o.partie.leverLeBrouillon(newDraft(7, o.partie.etat().catalogue), 'presentation')).not.toHaveProperty('refus');
-    const { journal, lignesAuJournal } = o.partie.etat();
-    expect(lignesAuJournal, 'la levée a tiré').toBeGreaterThan(avant);
-    expect(journal.slice(-(lignesAuJournal - avant)).filter((e) => !e.ailleurs)).toEqual([]);
+  it('le journal garde ses 40 dernières entrées et, avant elles, les 160 dernières du groupe, chacune à son rang et à son heure (MyEdO/game#7160)', () => dansLaPartie((o) => {
+    const c = defricheurs(o, false);
+    const { lignesAuJournal: debut, gameTime: heure } = o.partie.etat();
+    const duGroupe = Array.from({ length: 200 }, (_, i): EntreeDuJournal => ({ sorte: 'de', nom: null, roll: 5, total: i }));
+    for (const entree of duGroupe) {
+      o.partie.etat().ecrireAuJournal(entree);
+      o.partie.etat().ecrireAuJournal(de, c);
+    }
+    const apres = o.partie.etat();
+    const lisibles = apres.journal.filter((e) => !e.ailleurs);
+    expect(apres.journal).toHaveLength(201);
+    expect(lisibles).toEqual(duGroupe.slice(-180));
+    expect(apres.reperesDuJournal.map(({ rang }) => rang).slice(-3)).toEqual([debut + 397, debut + 398, debut + 399]);
+    expect(apres.reperesDuJournal[0]).toEqual({ rang: debut + 40, heure });
+  }));
+
+  it('un flot de nouvelles du monde ne chasse pas du journal ce que le groupe a vécu (MyEdO/game#7160)', () => dansLaPartie((o) => {
+    defricheurs(o, false);
+    resoudreLeTour(o);
+    const nouvelle = o.partie.etat().journal.find((e) => e.sorte === 'tour')!;
+    const vecu: EntreeDuJournal = { sorte: 'de', nom: null, roll: 5, total: 7777 };
+    o.partie.etat().ecrireAuJournal(vecu);
+    for (let k = 0; k < 300; k++) o.partie.etat().ecrireAuJournal(nouvelle);
+    const { journal } = o.partie.etat();
+    expect(journal.filter((e) => e.sorte === 'tour').length).toBe(160 + 41);
+    expect(journal).toContainEqual(vecu);
+  }));
+
+  it('les dés d’une levée : loin quand la recrue rejoint une compagnie de l’IA, au journal du joueur sans destination, au groupe ou auprès de lui (MyEdO/game#7529)', () => dansLaPartie((o) => {
+    const c = defricheurs(o, false);
+    const levee = (compagnie?: string) => {
+      const avant = o.partie.etat().lignesAuJournal;
+      expect(o.partie.leverUneRecrue(() => o.partie.leverLeBrouillon(newDraft(7, o.partie.etat().catalogue), 'presentation'), compagnie)).not.toHaveProperty('refus');
+      const { journal, lignesAuJournal } = o.partie.etat();
+      return journal.slice(avant - lignesAuJournal).map((e) => [e.sorte, e.ailleurs === true]);
+    };
+    expect([levee(c), levee(), levee(o.partie.etat().compagnieDuGroupe)]).toEqual([[['tirages', true]], [['tirages', false]], [['tirages', false]]]);
+    detacher(o);
+    expect(levee(c), 'la compagnie qui emploie un héros du groupe').toEqual([['tirages', false]]);
   }));
 });

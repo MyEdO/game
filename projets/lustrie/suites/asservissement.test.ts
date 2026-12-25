@@ -3,7 +3,8 @@
  *  Lustria 18 l.11, l.23, l.37 ; Lustria 21 l.69-71, l.91-93 ; DSLF 095 l.5-17 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { flowFromEffects, PA_PER_CO, toBrass } from '../../../src/noyau';
-import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
+import { draineCascade, drainerCeQuiArrete, poseSansEffet } from '../../../src/noyau/cascade.testkit';
+import { lesDesA } from '../../../src/noyau/battleRng.testkit';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { pratiquer } from '../../../src/noyau/interlude.testkit';
 import { bourseOf } from '../../../src/engine/bourse';
@@ -17,6 +18,7 @@ const JOUR = 24 * 60;
 let x: Ouverte;
 afterEach(() => x.partie.fermer());
 const s = () => x.partie.etat();
+const jouerUnTour = () => drainerCeQuiArrete(x.partie.etat, () => partie.jouerLeTour(x));
 const captif = () => s().detenus.find((d) => d.compagnie === s().compagnieDuGroupe);
 const jetOuvert = () => (s().pendingTest ? 'test' as const : s().pendingExtendedTest ? 'testEtendu' as const : null);
 /** Joue les Tests ouverts, aux dés posés. */
@@ -32,13 +34,14 @@ const jouer = (effets: Parameters<typeof flowFromEffects>[0]) => {
 };
 const surLui = (...ops: GameOp[]) => jouer([{ type: 'ops', on: 'heros', heroId: s().party[0].id, ops }]);
 
-/** Le héros seul, à la tour d'Eriksson, en scène, déjà condamné `fois` fois, pris pour un délit de gravité `gravite`. */
+/** Le héros seul, à la tour d'Eriksson, en scène, déjà condamné `fois` fois, pris pour un délit de gravité `gravite` ;
+ *  la Blessure critique d'une bagarre perdue le touche au bras et ne saigne pas (rangée 11-20). CRB 038 l.130 */
 function pris(gravite: Gravite, fois = 0): string {
   x = leGroupeEnSceneALaTour();
   const [{ id }] = s().party;
   for (let n = 0; n < fois; n++) surLui({ op: 'delit', gravite: 'mineur' }, { op: 'delitSolde', issue: 'coupable' });
   surLui({ op: 'delit', gravite, flagrant: true }, { op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, valeur: 1 });
-  if (s().pendingCascade) draineCascade(x.partie.etat, 50, poseSansEffet);
+  if (s().pendingCascade) lesDesA(5, 14, () => draineCascade(x.partie.etat, 50, poseSansEffet));
   return id;
 }
 /** Une semaine d'interlude du captif, où il pratique `activite`. */
@@ -65,17 +68,17 @@ describe('le héros vendu en esclave à Skeggi (MyEdO/game#7658)', () => {
   it('de Chain Rock, il revient au groupe à son terme', () => {
     poserLesDes({ 'corps-a-corps': 99 });
     const id = pris('grave');
-    partie.jouerLeTour(x);
+    jouerUnTour();
     expect([s().detenus.length, s().party.map((h) => h.id)]).toEqual([0, [id]]);
   }, 120_000);
 
   it('du Keðja Nes, il passe au sterk sans être libre ; la partie se recharge, ses tours se résolvent, il se rachète', () => {
     const id = pris('odieux');
-    partie.jouerLeTour(x);
+    jouerUnTour();
     x = rechargerAvec(x, (data) => data);
     expect(captif()).toMatchObject({ heros: { id }, geole: 'maitre', gravite: 'odieux', amende: 10 * PA_PER_CO, lieu: { lieu: 'tour-d-eriksson', etablissement: 'thralls-du-sterk' } });
     expect(captif()!.terme).toBeUndefined();
-    partie.jouerLeTour(x);
+    jouerUnTour();
     expect([s().party, captif()?.geole]).toEqual([[], 'maitre']);
     poserLesDes({ 'corps-a-corps': 1, resistance: 1 });
     semaine(id, 'servir-le-sterk');
@@ -85,7 +88,7 @@ describe('le héros vendu en esclave à Skeggi (MyEdO/game#7658)', () => {
   }, 180_000);
 
   /** Le récidiviste d'un délit Modéré, chez le sterk. */
-  const thrall = () => { const id = pris('modere', 1); partie.jouerLeTour(x); return id; };
+  const thrall = () => { const id = pris('modere', 1); jouerUnTour(); return id; };
 
   it('racheté dix couronnes, il revient au groupe', () => {
     const id = thrall();

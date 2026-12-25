@@ -14,11 +14,24 @@ import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
 import { opinionsExtremesSchema } from '../grammaire/opinionsExtremes';
 import { degatsDeChuteSchema } from '../grammaire/chute';
-import { actesDeFoiSchema, gainDActeReconnuSchema } from '../grammaire/motivation';
+import { composantSchema, perteDeFocalisationSchema, sansMalepierreSchema } from '../grammaire/incantation';
+import { desarconnementSchema } from '../grammaire/desarconnement';
+import { elanEnSelleSchema, renversementSchema, tirEnSelleSchema } from '../grammaire/enSelle';
+import { integriteSchema } from '../grammaire/integrite';
+import { faveurDuPacteSchema } from '../grammaire/pacte';
+import { passageSchema } from '../grammaire/passage';
+import { tenebresSchema } from '../grammaire/tenebres';
+import {
+  actesDeFoiSchema,
+  gainDActeReconnuSchema,
+  echangeDActeRuineuxSchema,
+} from '../grammaire/motivation';
 import { courseComplexeSchema, epreuvesDePoursuiteSchema } from '../grammaire/poursuite';
 import {
+  castingNumberModSchema,
   difficultySchema,
   enumNomme,
+  formuleSansTirageSchema,
   maisonSchema,
   methodeDeFourrageSchema,
   palierSchema,
@@ -32,16 +45,19 @@ import { REGLE_DU_STATUT } from '../../../engine/ruleRefs';
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
 import { creationDArtefactSchema } from '../grammaire/creationDArtefact';
+import { baremeDArtisanatSchema } from '../grammaire/ouvrage';
 import { preparationsSchema } from '../grammaire/fabrication';
+import { reparationParUnHerosSchema } from '../grammaire/reparation';
 import { recuperationDeMunitionSchema } from '../grammaire/objetMagique';
 import {
   conditionDuTestSchema,
   conditionSurLaVue,
   sensDuJetonSchema,
-  testFixeSchema,
+  testFixeAVoiesSchema,
   porteurDeTestFixe,
   peurInfligeeSchema,
   quantiteDuTestSchema,
+  sautAuMouvementSchema,
   groupeDeSymptomesSchema,
 } from '../grammaire/mecanique';
 
@@ -106,7 +122,7 @@ const rangeeSchema = nommerChamps(z.strictObject({
 });
 
 /** Un Test que la règle NOMME, document embarqué : son libellé d'affichage, la ligne du livre qui le
- *  nomme, et son Test fixe (`testFixeSchema`), sous la clé que lit le moteur
+ *  nomme, et son Test fixe (`testFixeAVoiesSchema`), sous la clé que lit le moteur
  *  (`testDeRegle`, `TESTS_DE_REGLE`). Sa compétence et sa Difficulté sont exigées ; une valeur que le livre ne
  *  nomme pas porte sa raison (`maison`). Son libellé est UN, celui de l'entrée — `test.label` est refusé. */
 const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
@@ -114,8 +130,12 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   label: z.string().min(1),
   source: sourceRefSchema,
   maison: maisonSchema.optional(),
-  test: testFixeSchema,
+  test: testFixeAVoiesSchema,
+  /** LDB 09 l.91 */
+  siReticente: z.literal(true).optional(),
 }).superRefine((t, ctx) => {
+  if (t.siReticente && !t.test.opposed)
+    ctx.addIssue({ code: 'custom', path: ['siReticente'], message: `test « ${t.id} » : seul un Test opposé dépend de la réticence de l’auditoire.` });
   if (t.test.label !== undefined)
     ctx.addIssue({ code: 'custom', path: ['test', 'label'], message: `test « ${t.id} » : le libellé est celui de l'entrée (\`label\`), pas du Test.` });
 }), 'skill', 'difficulty'), {
@@ -124,14 +144,17 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   source: { label: 'Source' },
   maison: { label: 'arbitrage maison' },
   test: { label: 'Test' },
+  siReticente: { label: 'Opposé à une assistance réticente seulement' },
 });
 
 /** Champs qu'une variante de `regles.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`) ; le vocabulaire des rangées se contrôle sur la fiche de base
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
+export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'montureNonDresseeSansTour', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'contactDeLAllie', 'contactPar'] as const;
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'calmeDeLaMonture', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
+  'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'sansMalepierre', 'drApresContreSort',
+  'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort', 'reparation', 'drParNiveau'] as const;
 
 const doc = document(
   'regles',
@@ -144,6 +167,8 @@ const doc = document(
     motifExclusionDeCorruption: maisonSchema.optional(),
     /** LDB 14 l.183 ; CRB 036 l.243 */
     chargeAvecLaTailleDeLaMonture: z.boolean().optional(),
+    /** AA 09 l.46 */
+    montureNonDresseeSansTour: z.boolean().optional(),
     /** LDB 13 l.114 ; CRB 036 l.5 */
     cibleEngageeExigee: z.boolean().optional(),
     /** LDB 62 l.335 ; CRB 086 l.296 */
@@ -152,6 +177,8 @@ const doc = document(
     resultatChoisi: z.boolean().optional(),
     /** LDB 09 l.287 ; CRB 037 l.33 */
     peurInfligee: peurInfligeeSchema.optional(),
+    /** LDB 09 l.219 */
+    ciblesDetournees: z.literal(true).optional(),
     /** LDB 18 l.296 ; CRB 038 l.13 */
     momentDeLaRecuperation: enumNomme({ apresLeSommeil: 'Après une nuit de sommeil', finDuJour: 'À la fin de chaque jour' }).optional(),
     /** CRB 038 l.27 */
@@ -169,6 +196,18 @@ const doc = document(
     /** LDB 15 l.82 ; CRB 032 l.43 */
     reductionDeChute: quantiteDuTestSchema.optional(),
     degatsDeChute: degatsDeChuteSchema.optional(),
+    /** CRB 032 l.23, l.39 */
+    sautAuMouvement: sautAuMouvementSchema.optional(),
+    /** AA 09 l.114, l.124-136 */
+    desarconnement: desarconnementSchema.optional(),
+    /** AA 09 l.40 */
+    tirEnSelle: tirEnSelleSchema.optional(),
+    /** AA 09 l.56-59 */
+    elanEnSelle: elanEnSelleSchema.optional(),
+    /** AA 09 l.86-88 */
+    renversement: renversementSchema.optional(),
+    /** AA 09 l.63 */
+    calmeDeLaMonture: quantiteDuTestSchema.optional(),
     /** LDB 09 l.265 ; CRB 039 l.201 */
     plancherDuSoin: z.number().int().min(0).optional(),
     /** LDB 09 l.265 ; CRB 039 l.201 */
@@ -177,13 +216,59 @@ const doc = document(
     soinAuRepos: z.literal(true).optional(),
     /** ADE II 04 l.94, l.98, l.371 ; ZI 13 l.878 */
     creationDArtefact: creationDArtefactSchema.optional(),
+    /** LDB 23 l.76-95 ; CRB 048 l.100-127 */
+    artisanat: baremeDArtisanatSchema.optional(),
     preparations: preparationsSchema.optional(),
     /** ADE II 04 l.278 */
     recuperationDeMunition: recuperationDeMunitionSchema.optional(),
     /** `null` : une variante qui n'en admet pas. LDB 08 l.46, l.59 */
     opinionsExtremes: opinionsExtremesSchema.nullable().optional(),
+    /** LDB 46 l.31 ; VDM 02 l.55 ; CRB 070 l.16 */
+    puissanceTotale: enumNomme({ lance: 'Lance le Sort', lanceEtDizaines: 'Lance le Sort, dizaines du dé en Surincantation' }).optional(),
+    /** LDB 46 l.32 ; VDM 02 l.56 ; CRB 070 l.17 */
+    forceIneluctableExigeLeNi: z.boolean().optional(),
+    /** CRB 070 l.19, l.79 */
+    magieMineureSimple: z.boolean().optional(),
+    /** LDB 46 l.113 ; CRB 070 l.45 */
+    composant: composantSchema.optional(),
+    /** LDB 46 l.173 ; VDM 02 l.165 ; CRB 070 l.135 */
+    malepierreEpuisable: z.boolean().optional(),
+    /** CRB 070 l.139 */
+    sansMalepierre: sansMalepierreSchema.optional(),
+    /** LDB 46 l.156 ; VDM 02 l.178 ; CRB 070 l.149 */
+    drApresContreSort: enumNomme({ net: 'Le DR net du Test opposé', incantation: 'Le DR du Test d’Incantation' }).optional(),
+    /** LDB 47 l.21 ; VDM 12 l.646-647 ; CRB 070 l.121-123 */
+    niDuGrimoire: z.array(castingNumberModSchema).optional(),
+    /** CRB 070 l.123 */
+    grimoireSurincante: z.boolean().optional(),
+    /** LDB 46 l.89 ; VDM 02 l.157 ; CRB 070 l.127-129 */
+    influenceCorruptrice: enumNomme({ unitesA8: 'Le dé des unités à 8', testRate: 'Tout Test raté', tableRelevee: 'La table mineure relevée à la majeure' }).optional(),
+    /** VDM 02 l.205-215 ; CRB 070 l.81-91 */
+    table: ref('tableDeSurincantation').optional(),
+    /** CRB 070 l.75 */
+    plafond: formuleSansTirageSchema.optional(),
+    /** LDB 46 l.130-136 ; VDM 02 l.131-145 ; CRB 070 l.57-63 */
+    reserve: enumNomme({
+      parSort: 'D’un Sort, lancé au NI 0 une fois aboutie',
+      parVentAuNi: 'D’un Vent, retranchée du NI',
+      parVentAuDr: 'D’un Vent, ajoutée au DR du lancer',
+    }).optional(),
+    /** CRB 070 l.63, l.65 */
+    perteDeFocalisation: perteDeFocalisationSchema.optional(),
+    /** LDB 46 l.144 ; CRB 070 l.65 */
+    etatInterrompt: z.boolean().optional(),
+    /** VDM 02 l.186 ; CRB 070 l.155 */
+    drDeSonPropreSort: z.number().int().nonnegative().optional(),
+    /** LDB 10 l.19 ; CRB 021 l.5 */
+    drParNiveau: z.number().int().positive().optional(),
     /** LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
     fourrage: z.record(methodeDeFourrageSchema, quantiteDuTestSchema).optional(),
+    /** LSS 38 l.13-27 */
+    passage: passageSchema.optional(),
+    /** LSS 38 l.80-118 */
+    integrite: integriteSchema.optional(),
+    /** LSS 38 l.47, l.76 */
+    tenebres: tenebresSchema.optional(),
     /** LDB 17 l.81-83 */
     acteReconnu: gainDActeReconnuSchema.optional(),
     /** LDB 40 l.29, l.100 */
@@ -192,6 +277,7 @@ const doc = document(
     condition: conditionSurLaVue('Condition de la règle').superRefine((v, ctx) => walkConditionLeaves(v, (c) => {
       if (c.kind === 'legitimeDefense') ctx.addIssue({ code: 'custom', message: 'La Condition que la règle définit ne se lit pas elle-même.' });
     })).optional(),
+    acteRuineux: echangeDActeRuineuxSchema.optional(),
     /** LDB 15 l.90-94 ; CRB 032 l.108-114 */
     obstaclesDePoursuite: ref('table', undefined, 'tiree').optional(),
     /** AA 10 l.306-421 */
@@ -200,6 +286,20 @@ const doc = document(
     epreuvesDePoursuite: epreuvesDePoursuiteSchema.optional(),
     /** LDB 19 l.35, l.48, l.58 ; CRB 043 l.26, l.33, l.40 */
     gains: gainsDeCorruptionSchema.optional(),
+    /** HEPG 48 l.29 */
+    faveurDuPacte: faveurDuPacteSchema.optional(),
+    /** CRB 035 l.9 */
+    allure: enumNomme({ course: 'Course' }).optional(),
+    /** CRB 036 l.161 */
+    avantLeTir: z.literal(true).optional(),
+    /** CRB 036 l.175 */
+    perdueATout: z.literal(true).optional(),
+    /** CRB 036 l.175 */
+    cibleRetenue: z.literal(true).optional(),
+    /** CRB 036 l.187 */
+    defenseRenoncable: z.literal(true).optional(),
+    /** LDB 62 l.135 ; CRB 031 l.17 */
+    reparation: reparationParUnHerosSchema.optional(),
     /** LDB 46 l.105 */
     contactDeLAllie: z.boolean().optional(),
     /** CRB 070 l.35 */
@@ -211,10 +311,12 @@ const doc = document(
     groupesDeSymptomes: { label: 'Groupes de symptômes', hint: 'Le prix et la Difficulté des remèdes de chaque groupe de symptômes' },
     exclusDeCorruption: { label: 'Profils exclus de la Corruption personnelle' },
     motifExclusionDeCorruption: { label: 'Motif de l’exclusion maison', texte: { regime: 'technique' } },
+    montureNonDresseeSansTour: { label: 'Monture non dressée sans tour', hint: 'Vrai : chevauchée, la monture sans dressage de guerre n’agit que dirigée par son cavalier' },
     chargeAvecLaTailleDeLaMonture: { label: 'Charge avec la Taille de la monture', hint: 'Vrai : la Charge montée prend la Force et la Taille de la monture ; faux : le meilleur Bonus de Force du couple, la Taille du cavalier' },
     cibleEngageeExigee: { label: 'Cible engagée exigée', hint: 'Vrai : un attaquant Engagé ne frappe au Corps à corps qu’un de ses Engagés ; faux : toute cible à son Allonge' },
     resultatChoisi: { label: 'Résultat choisi', hint: 'Vrai : de corps à corps ou à bout portant, l’attaquant choisit le résultat de son jet contre une cible sans défense ; faux : le dé tiré réussit en Coup Critique, à toute portée' },
     peurInfligee: { label: 'Peur infligée', hint: 'L’Indice de la Peur que la règle fait subir, lu par le moteur' },
+    ciblesDetournees: { label: 'Cibles détournées', hint: 'Les cibles de l’action n’attaquent plus son auteur jusqu’à la fin du Round' },
     rechargeParTestEtendu: { label: 'Rechargement par Test étendu', hint: 'Vrai : recharger est un Test étendu de Projectiles vers l’Indice de Recharge, interrompu par une blessure ; faux : autant d’Actions que l’Indice, sans Test' },
     momentDeLaRecuperation: { label: 'Moment de la récupération', hint: 'Quand se joue le Test de récupération des Blessures, lu par le calendrier' },
     soinDesAnimauxParSoinAuxAnimaux: { label: 'Soin aux animaux pour soigner un animal', hint: 'Vrai : tout soin d’un animal remplace Guérison par Soin aux animaux ; faux : Guérison soigne l’animal, Soin aux animaux seulement pour les actes qui le nomment' },
@@ -225,23 +327,58 @@ const doc = document(
     chuteSansCritique: { label: 'Chute sans Coup critique', hint: 'Vrai : à 0 Blessure, la privation n’inflige aucun Coup critique mais sa conséquence propre, chaque échec retirant ses Blessures à mesure' },
     reductionDeChute: { label: 'Réduction de la chute', hint: 'Les mètres que retire de la hauteur effective le Test d’une chute volontaire' },
     degatsDeChute: { label: 'Dégâts de chute', hint: 'Les Dégâts d’une chute, réduits par le seul Bonus d’Endurance, et ce qui suit une perte plus grande que lui' },
+    sautAuMouvement: { label: 'Saut au Mouvement', hint: 'La distance que couvre le Test de saut réussi et sa Difficulté selon le Mouvement ; vide : un tiers du Mouvement sans Test' },
+    desarconnement: { label: 'Désarçonnement', hint: 'La hauteur dont tombe le cavalier, et les États qui le font tomber' },
+    tirEnSelle: { label: 'Tir en selle', hint: 'Les côtés où tire un cavalier, selon les mains de son arme' },
+    elanEnSelle: { label: 'Avantage en selle', hint: 'Ce qu’il faut au cavalier pour combiner son Avantage à celui de sa monture dressée pour la guerre' },
+    renversement: { label: 'Renversement', hint: 'Ce que subit une créature que renverse une Charge de cavalerie de choc' },
+    calmeDeLaMonture: { label: 'Calme rendu à la monture', hint: 'Les niveaux de l’État que retire à sa monture le Test du cavalier' },
     plancherDuSoin: { label: 'Plancher de la Durée soignée (jours)', hint: 'Jours de Durée en deçà desquels le jour veillé par un soignant ne réduit plus la maladie' },
     protegesDuSoin: { label: 'Protégés du soin', hint: 'Le soignant à la réussite du Test de Guérison, et les autres personnages que ses DR protègent ce jour' },
     soinAuRepos: { label: 'Soin au repos', hint: 'Vrai : le jour veillé ne réduit la Durée que si le patient s’est reposé ce jour' },
     creationDArtefact: { label: 'Création d’un artefact', hint: 'Les DR du Test étendu, le Talent exigé, les capacités magiques au plus d’un objet et les issues du produit fini' },
+    artisanat: { label: 'Barème d’Artisanat', hint: 'Les DR par gamme de prix, les Difficultés par Disponibilité, les DR par Atout et la part du prix que coûtent les matériaux' },
     preparations: { label: 'Métiers des préparations', hint: 'Par forme de préparation, les Métiers qui la fabriquent et le modificateur de leur Test' },
     recuperationDeMunition: { label: 'Récupération d’une munition magique', hint: 'La chance de retrouver intacte celle qui a manqué sa cible, selon le sol' },
     obstaclesDePoursuite: { label: 'Obstacles d’une poursuite', hint: 'La table où chaque personnage tire son Obstacle, après un seul Test opposé des deux camps ; absente : la poursuite court par manches de Distance' },
     courseComplexe: { label: 'Poursuite complexe', hint: 'Les tableaux de la poursuite où chaque coureur compte sa Distance ; absents : la poursuite court par manches de Distance' },
     epreuvesDePoursuite: { label: 'Épreuves de la poursuite', hint: 'Ce que chaque manche fait tester selon le lieu ; absentes : chaque manche se court' },
     opinionsExtremes: { label: 'Opinions extrêmes', hint: 'Ce que devient la ligne de Statut face à un interlocuteur aux opinions extrêmes' },
+    puissanceTotale: { label: 'Puissance totale', hint: 'Ce que donne cet effet d’une Incantation Critique' },
+    forceIneluctableExigeLeNi: { label: 'Force inéluctable au NI', hint: 'Vrai : la Force inéluctable ne protège qu’un Sort dont le DR atteint le NI ; faux : le choix suffit' },
+    magieMineureSimple: { label: 'Magie Mineure simple', hint: 'Vrai : un Sort de Magie Mineure n’a ni Incantation Critique ni Surincantation' },
+    composant: { label: 'Composant', hint: 'Ce que coûte le composant d’un Sort' },
+    malepierreEpuisable: { label: 'Malepierre épuisable', hint: 'Vrai : la malepierre se consume au DR qu’elle fournit ; faux : elle est inépuisable' },
+    sansMalepierre: { label: 'Sans malepierre', hint: 'Le DR que perd un membre du Groupe qui incante ou focalise sans malepierre ; absent : rien' },
+    drApresContreSort: { label: 'DR après un Contre-sort perdu', hint: 'Le DR que garde le Sort que le Contre-sort n’a pas dissipé' },
+    niDuGrimoire: { label: 'NI au grimoire', hint: 'Les modificateurs du NI d’un Sort lu au grimoire' },
+    grimoireSurincante: { label: 'Surincantation au grimoire', hint: 'Vrai : un Sort lu au grimoire se surincante' },
+    influenceCorruptrice: { label: 'Influence corruptrice', hint: 'Ce que fait la proximité d’une Influence corruptrice : ce qui déclenche une Incantation Imparfaite, ou la table où elle se lit' },
+    table: { label: 'Table de Surincantation', hint: 'La table où se dépense le surplus d’un Sort, colonne Dégâts comprise ; absente : un pas par +2 DR, et le DR s’ajoute aux Dégâts d’un Projectile magique' },
+    plafond: { label: 'Plafond de Surincantation', hint: 'Le plus grand nombre de DR dépensés en Surincantation ; absent : sans plafond' },
+    reserve: { label: 'Réserve de Focalisation', hint: 'Ce que sert la réserve de Focalisation, et comment' },
+    perteDeFocalisation: { label: 'Perte de Focalisation', hint: 'Ce que la Maladresse ou l’interruption retire de la réserve ; absente : l’interruption la vide, la Maladresse la laisse' },
+    etatInterrompt: { label: 'Interruption par un État', hint: 'Vrai : subir un État interrompt la Focalisation comme subir des Dégâts' },
+    drDeSonPropreSort: { label: 'DR contre son propre Sort', hint: 'Le DR ajouté au Test de qui dissipe son propre Sort' },
+    drParNiveau: { label: 'DR par Niveau de Talent', hint: 'Le DR qu’un Niveau de Talent ajoute au Test réussi que vise sa ligne « Tests » ; absent : aucun' },
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
     condition: { label: 'Condition définie', hint: 'Ce que vérifient la victime (cible) et l’auteur (lanceur) pour que la règle s’applique' },
-    acteReconnu: { label: 'Acte reconnu', hint: 'Ce que rend un acte où le héros suit sa Motivation' },
     actesDeFoi: { label: 'Actes de foi', hint: 'La période où un commandement enfreint et une pénitence ne comptent qu’une fois, et les pénitences de tous les cultes' },
+    integrite: { label: 'Intégrité du lieu', hint: 'Ce que risque un lieu fragile et ce qui suit, lu sur les scènes et les temps d’Étape qui désignent la règle' },
+    tenebres: { label: 'Ténèbres', hint: 'Ce qu’il en coûte de courir sans voir et de porter la seule lumière' },
+    passage: { label: 'Passage étroit', hint: 'Les Tailles qui y tiennent et ce qu’y subit chaque occupant, lus sur les cases des terrains qui désignent la règle' },
+    acteReconnu: { label: 'Acte reconnu', hint: 'Ce que rend un acte où le héros suit sa Motivation' },
+    faveurDuPacte: { label: 'Faveur du Sombre Pacte', hint: 'Ce qu’un Sombre Pacte sur ces Compétences donne et coûte aux personnages de ces Groupes' },
+    acteRuineux: { label: 'Acte ruineux', hint: 'Ce que le joueur peut prendre de plus, et sa Corruption, quand la Motivation est ruineuse' },
+    reparation: { label: 'Réparation par un héros (arme)', hint: 'Ce qu’il faut à un héros pour réparer lui-même une arme ; vide : aucun héros ne la répare' },
     contactDeLAllie: { label: 'Contact de l’allié', hint: 'Toucher un allié en combat demande le Test, sans opposition' },
     contactPar: { label: 'Contact par', hint: 'Les autres Compétences avec lesquelles toucher la cible d’un Sort' },
     gains: { label: 'Points de Corruption gagnés', hint: 'Par influence, à l’échec du Test d’Exposition et selon le DR de sa réussite' },
+    allure: { label: 'Allure du Mouvement', hint: 'Course : le Mouvement du tour couvre sans Test la distance de Course de la table ; vide : celle de la Marche' },
+    avantLeTir: { label: 'Seulement avant le tir', hint: 'Vrai : seul un déplacement parcouru avant le tir le gêne ; vide : tout déplacement du même Round' },
+    perdueATout: { label: 'Visée perdue à tout geste', hint: 'Vrai : se déplacer, se défendre ou tout autre geste, même gratuit, gâche la visée ; vide : seule une autre Action la gâche' },
+    cibleRetenue: { label: 'Visée sur une cible', hint: 'Vrai : la visée se prend contre un adversaire en vue et ne vaut que contre lui ; vide : elle vaut pour le prochain tir' },
+    defenseRenoncable: { label: 'Défense renonçable', hint: 'Vrai : qui peut s’opposer à une attaque peut y renoncer, et compte alors sans défense ; vide : il se défend toujours' },
   },
   {
     codex: { keys: ['regles'] },
@@ -250,6 +387,7 @@ const doc = document(
   {
     exiges: ['desc', 'source'],
     variantes: VARIANT_RESOLVED_FIELDS,
+    nullables: ['drParNiveau'],
     affinerEntree: (entree) => entree.superRefine((regle, ctx) => {
       const duStatut = (regle.variantOf ?? regle.id) === REGLE_DU_STATUT;
       if (regle.opinionsExtremes && !duStatut) ctx.addIssue({ code: 'custom', path: ['opinionsExtremes'], message: `\`opinionsExtremes\` ne se lit que sur la règle « ${REGLE_DU_STATUT} ».` });

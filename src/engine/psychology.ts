@@ -6,11 +6,10 @@
  */
 import type { IconId } from '../data/schemas/icons';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type EffectSource, type TerreurSubie } from './types';
-import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
+import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
 import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
-import { RNG } from './dice';
-import { rollTest, extendedTestStep, jetPose, type JetPose } from './tests';
+import { extendedTestStep } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { bonus, effectiveChar } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
@@ -41,13 +40,20 @@ import { bellicosePsychImmune, immunitesPsyAvecElan, traitCapability } from './t
 import { elanDe } from './elan';
 import { featuresOf, talentFearIndice } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
-import { traitsConferes, varierLaReserve } from './talentEffects';
-import { passiveMods } from './trauma';
+import {
+  effectiveTalents,
+  varierLaReserve,
+  traitsPortes,
+} from './talentEffects';
+import { opsDuPorteur, passiveMods } from './trauma';
 import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
-import { effetsAgissants } from './suspension';
+import {
+  effetsAgissants,
+  traitSuspendu,
+} from './suspension';
 
 export { PSY } from './psych/registry';
 
@@ -110,6 +116,9 @@ export type SourceEnVue = Extract<SourcePsy, { genre: 'combattant' | 'etiquette'
 
 /** Le combattant `c` en source. */
 export const sourceCombattant = (c: Combatant): SourceEnVue => ({ genre: 'combattant', c });
+
+/** L'interlocuteur d'un Test social décrit par ses Groupes `groups` (`FlowTest.vsGroups`), en source. */
+export const sourceInterlocuteur = (groups: readonly string[]): SourcePsy => ({ genre: 'interlocuteur', groups });
 
 /** L'id de la source, que portent `PsychAffliction.sourceId` et les déclenchements. */
 export const idDeSource = (s: SourceEnVue): string => (s.genre === 'combattant' ? s.c.id : s.id);
@@ -212,11 +221,14 @@ export function agressifEnvers(
     || !!source.attackedThisRound?.includes(cible.id);
 }
 
+const porteLeTalent = (c: Combatant, ref: RefDesignee, cat: Catalogue): boolean =>
+  effectiveTalents(c, cat).some((x) => refCouvre(ref, { id: x.talentId, spec: x.spec }));
+
 /** Source de Peur/Terreur que la source `s` représente pour `self` — TROIS portes distinctes : la Taille
  *  (LDB 85 l.381-383), l'Indice inspiré au statbloc (`causesPeur`/`causesTerreur`, Trait « Peur (Indice) »
  *  LDB 85 l.264-266 : « engendre de la Peur surnaturelle chez les autres créatures »), et le Trait psy CIBLÉ de
  *  `self` déclaré `targetCauses` (Phobie, LDB 21 l.87). Elles DIFFÈRENT : le Trait de statbloc ne connaît ni
- *  camp ni condition, la Taille passe par `agressifEnvers`, la Phobie vit sur l'OBSERVATEUR et matche le
+ *  camp ni condition, la Taille et le Talent Effrayant (LDB 10 l.398 ; CRB 021 l.290) passent par `agressifEnvers`, la Phobie vit sur l'OBSERVATEUR et matche le
  *  Groupe de `s`. Terreur prime ; sinon le plus haut Indice. Pur. Sans Peur se lit au Test (`sansPeurVs`). LDB 10 l.1051 */
 export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: SizeCategory | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { kind: string; indice: number } | null {
   const cands: { kind: string; indice: number }[] = [];
@@ -224,24 +236,30 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
   if (s.genre === 'combattant') {
     const foe = s.c;
     // AA 13 l.25
-    const size = agressifEnvers(foe, self) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
+    const agressif = agressifEnvers(foe, self);
+    const size = agressif ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
-    if (foe.causesTerreur) cands.push({ kind: PSY.terreur, indice: foe.causesTerreur });
-    const peur = Math.max(foe.causesPeur ?? 0, talentFearIndice(foe, cat), ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && estUneDesCreatures(self.creatureId, op.creatures, cat) ? op.indice : 0))); // ZI 13 l.933
+    const inspire = foe.traits?.some((t) => traitSuspendu(foe, t.id)) ? parsePsychTraits(foe.traits.filter((t) => !traitSuspendu(foe, t.id)), cat) : foe;
+    if (inspire.causesTerreur) cands.push({ kind: PSY.terreur, indice: inspire.causesTerreur });
+    const peur = Math.max(inspire.causesPeur ?? 0, agressif ? talentFearIndice(foe, cat) : 0, ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && (!op.creatures || estUneDesCreatures(self.creatureId, op.creatures, cat)) && !(op.saufTalent && porteLeTalent(self, op.saufTalent, cat)) ? op.indice : 0))); // ZI 13 l.933 ; VDM 11 l.275
     if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }
   // Trait psy ciblé `targetCauses` de l'observateur. LDB 21 l.87
   cands.push(...targetCausedSourcesFor(self, s, cat));
   if (!cands.length) return null;
   const terr = cands.filter((c) => c.kind === PSY.terreur);
-  let best: { kind: string; indice: number } | null = (terr.length ? terr : cands).reduce((a, b) => (b.indice > a.indice ? b : a));
-  // Un canal immunisé cède à ce qu'il devient, au même Indice (Terreur → Peur), sinon à rien. LDB 21 l.41, l.75 ;
-  // CRB 041 l.43, l.45 ; A56 de #6165
-  while (best && psychImmuneToFrom(self, s, best.kind as Id<'psychology'>, cat)) {
-    const devient: string | undefined = psychResolution(best.kind, cat).becomes;
-    best = devient ? { kind: devient, indice: best.indice } : null;
+  return canalSubi(self, s, (terr.length ? terr : cands).reduce((a, b) => (b.indice > a.indice ? b : a)), cat);
+}
+
+/** Ce que `self` subit du canal `inspire` par la source `s` : un canal immunisé cède à ce qu'il devient, au même Indice
+ *  (Terreur → Peur), sinon à rien. LDB 21 l.41, l.75 ; CRB 041 l.43, l.45 ; A56 de #6165 */
+export function canalSubi(self: Combatant, s: SourcePsy, inspire: { kind: string; indice: number }, cat: Catalogue = catalogueDuProcessus()): { kind: string; indice: number } | null {
+  let subi: { kind: string; indice: number } | null = inspire;
+  while (subi && psychImmuneToFrom(self, s, subi.kind as Id<'psychology'>, cat)) {
+    const devient: string | undefined = psychResolution(subi.kind, cat).becomes;
+    subi = devient ? { kind: devient, indice: subi.indice } : null;
   }
-  return best;
+  return subi;
 }
 
 /** Mode de RÉSOLUTION d'un état psy + ses conséquences d'échec, lus en DONNÉES (`psychology.json`) — SOURCE
@@ -464,6 +482,17 @@ export function restoreSuppressedPsych(c: Combatant, expired: { suppressedPsych?
   }
 }
 
+/** Les afflictions ciblées ouvertes de `c` suivent le Trait changé : chacune du Trait `de`, que `c` ne porte plus pour la
+ *  même Cible (`effectivePsychTraits`), devient de `vers`. RM 48 l.19 */
+export function changerLesAfflictions(c: Combatant, changements: readonly { de: string; vers: string }[], cat: Catalogue): void {
+  if (!changements.length || !c.psychState) return;
+  const portes = effectivePsychTraits(c, cat);
+  for (const { de, vers } of changements) {
+    const portee = (cible: CiblePsy): boolean => portes.some((t) => t.type === de && t.cible && identiteDeCiblage(de, t.cible) === identiteDeCiblage(de, cible));
+    c.psychState = c.psychState.map((p) => (p.type === de && p.cible && !portee(p.cible) ? { ...p, type: vers } : p));
+  }
+}
+
 /** La Psychologie inspirée par la Taille, du point de vue de `self` face à `foe` : la règle de la capacité
  *  `psychParTaille` des Traits du catalogue au plus grand écart minimal que l'écart atteint. `foe` plus petit ou égal →
  *  rien. LDB 85 l.381-383 ; CRB 115 l.234 */
@@ -544,11 +573,16 @@ export function cibleEnVue(porteur: Combatant, affliction: PsychAffliction, sour
   return { present: membres.length > 0, hostile: membres.some((s) => hostile(s, porteur, cat)) };
 }
 
-/** Le combattant peut-il entrer en Frénésie : Trait posé ou conféré par un Talent, ou Trait psy effectif ; jamais
+/** Les psychologies que taisent les effets `ignoreAnimosity` de `c`. LDB 09 l.480 ; HEPG 09 l.154-160 */
+export function psychologiesIgnorees(c: Combatant): readonly string[] {
+  return effetsAgissants(c).flatMap((e) => (e.ignoreAnimosity === true ? [PSY.animosite, PSY.prejuge] : (e.ignoreAnimosity ?? [])));
+}
+
+/** Le combattant peut-il entrer en Frénésie : Trait porté (`traitsPortes`), ou Trait psy effectif ; jamais
  *  sous un effet de suppression des Traits psy. LDB 21 l.31 ; LDB 10 l.506 ; LDB 43 l.70 */
 export function isFrenzyCapable(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (psySuspendue(c)) return false;
-  return traitCapability([...(c.traits ?? []), ...traitsConferes(c, cat)], 'frenzyCapable', cat)
+  if (psySuspendue(c) || psychologiesIgnorees(c).includes(PSY.frenesie)) return false;
+  return traitCapability(traitsPortes(c, cat), 'frenzyCapable', cat)
     || effectivePsychTraits(c, cat).some((p) => p.type === PSY.frenesie);
 }
 
@@ -597,7 +631,7 @@ function peurHeriteeSurmontee(r: { success: boolean; sansPeur?: boolean }): bool
 }
 
 /** Un effet de suppression des Traits psy (`suppressedPsych`, même vide) est-il actif sur `c` ? LDB 43 l.70 */
-const psySuspendue = (c: Combatant): boolean => (c.activeEffects ?? []).some((e) => e.suppressedPsych !== undefined);
+export const psySuspendue = (c: Combatant): boolean => (c.activeEffects ?? []).some((e) => e.suppressedPsych !== undefined);
 
 /** Les Traits psy que les Traits `psychReciproque` du catalogue, offerts à l'édition de la partie, font porter à `c`
  *  membre de leur `psychCible` : leur `psychType` envers chacun de leurs `grantGroups`. CRB 115 l.160-166 ;
@@ -628,17 +662,21 @@ const horsDe = (traits: PsychTrait[], deja: readonly PsychTrait[]): PsychTrait[]
   traits.filter((p) => !deja.some((q) => q.cible && p.cible && identiteDeCiblage(q.type, q.cible) === identiteDeCiblage(p.type, p.cible)));
 
 /** Traits psy EFFECTIFS de `c`, seul point de lecture : ceux de sa fiche (`c.psychTraits`), plus ceux DÉRIVÉS à
- *  la lecture des maladies actives (`diseasePsychTraits`) et des Talents (`traitsConferes`), que masque un effet
- *  de suppression actif ; sans Animosité ni Préjugé sous `ignoreAnimosity`, ni Trait hors de l'édition de la partie
- *  (`psychologieOfferte`). LDB 43 l.70 ; LDB 09 l.480 ; LDB 10 l.548 ; #1816 */
+ *  la lecture des maladies actives (`diseasePsychTraits`) et des Talents (`traitsPortes`), que masque un effet
+ *  de suppression actif ; sans les psychologies que tait `ignoreAnimosity`, ni Trait hors de l'édition de la partie
+ *  (`psychologieOfferte`) ; un Trait qu'un effet change (`psychDevient`) y est celui qu'il devient. LDB 43 l.70 ; LDB 09 l.480 ; LDB 10 l.548 ; #1816 ; RM 48 l.19 */
 export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PsychTrait[] {
-  const propres = psySuspendue(c) ? [] : [...diseasePsychTraits(c, cat), ...(parsePsychTraits(traitsConferes(c, cat), cat).psychTraits ?? [])];
+  const propres = psySuspendue(c) ? [] : [...diseasePsychTraits(c, cat), ...(parsePsychTraits(traitsPortes(c, cat).filter((t) => !c.traits?.includes(t)), cat).psychTraits ?? [])];
   const derived = psySuspendue(c) ? [] : [...propres, ...horsDe(psychReciproques(c, cat), [...(c.psychTraits ?? []), ...propres])];
-  const all = (derived.length ? [...(c.psychTraits ?? []), ...derived] : (c.psychTraits ?? [])).filter((p) => psychologieOfferte(p.type, cat));
-  if (effetsAgissants(c).some((e) => e.ignoreAnimosity)) {
-    return all.filter((p) => p.type !== PSY.animosite && p.type !== PSY.prejuge);
-  }
-  return all;
+  const devenus = opsDuPorteur(c, 'psychDevient', cat);
+  const joue = (p: PsychTrait): PsychTrait => {
+    const devenu = devenus.find((o) => o.de.id === p.type);
+    return devenu ? { ...p, type: devenu.vers.id } : p;
+  };
+  const portes = derived.length ? [...(c.psychTraits ?? []), ...derived] : (c.psychTraits ?? []);
+  const all = (devenus.length ? portes.map(joue) : portes).filter((p) => psychologieOfferte(p.type, cat));
+  const ignores = psychologiesIgnorees(c);
+  return ignores.length ? all.filter((p) => !ignores.includes(p.type)) : all;
 }
 
 /** Un combattant `v` qu'un TIERS de `visible` (ni `self`, ni une étiquette) menace ; une étiquette n'est jamais
@@ -836,13 +874,6 @@ export function ciblesDePhobieDuNoir(c: Combatant, terreurs: readonly TerreurSub
 /** La règle optionnelle de l'acquisition psychologique est-elle active ? ADE II 09 */
 export const acquisitionPsychoActive = (cat: Catalogue = catalogueDuProcessus()): boolean => regle('psycho-acquisition-optionnelle', cat) === true;
 
-/** Le Test de Calme seedé, à la difficulté `difficulte`, d'une acquisition de Trait psy ; `null` règle éteinte.
- *  PUR. ADE II 09 l.15, l.21 */
-export function calmeDAcquisition(c: Combatant, difficulte: Difficulty, rng: RNG, cat: Catalogue = catalogueDuProcessus()): JetPose | null {
-  if (!acquisitionPsychoActive(cat)) return null;
-  return jetPose(rollTest({ porteur: c.id, teste: CALME }, calmeValue(c, cat), difficulte, rng, undefined, undefined, cat));
-}
-
 /** Les Traits psy qu'une acquisition pose. ADE II 09 l.9, l.15 ; LDB 21 l.93 */
 export type TypeAcquis = typeof PSY.animosite | typeof PSY.haine | typeof PSY.phobie;
 
@@ -860,12 +891,23 @@ export const traitsPsyPossedes = (c: Pick<Combatant, 'psychTraits' | 'activeEffe
 
 /** Le type du Trait que `c` acquiert envers `cible`, et les Traits possédés (`traitsPsyPossedes`) qu'il
  *  `remplace`. PUR. ADE II 09 l.15 */
-export function traitAcquis(c: Pick<Combatant, 'psychTraits' | 'activeEffects'>, type: TypeAcquis, cible: CiblePsy): { type: TypeAcquis; remplace: readonly PsychTrait[] } {
-  if (type !== PSY.animosite) return { type, remplace: [] };
-  const animosite = identiteDeCiblage(PSY.animosite, cible);
-  const possedees = traitsPsyPossedes(c).filter((p) => identiteDeCiblage(p.type, p.cible) === animosite);
-  return possedees.length ? { type: PSY.haine, remplace: possedees } : { type, remplace: [] };
+export const traitAcquis = (c: Pick<Combatant, 'psychTraits' | 'activeEffects'>, type: TypeAcquis, cible: CiblePsy) =>
+  traitOuRemplacant(c, type, type === PSY.animosite ? PSY.haine : undefined, cible);
+
+/** Le Trait que `c` reçoit envers `cible` : `type`, ou son `remplacant` quand il possède déjà `type` envers elle, à la place
+ *  des Traits qu'il `remplace`. PUR. ADE II 09 l.15 ; HEPG 49 l.45 */
+export function traitOuRemplacant<T extends string>(c: Pick<Combatant, 'psychTraits' | 'activeEffects'>, type: T, remplacant: T | undefined, cible: CiblePsy | undefined): { type: T; remplace: readonly PsychTrait[] } {
+  const possedees = remplacant === undefined ? [] : traitsPsyDIdentite(c, type, cible);
+  return remplacant !== undefined && possedees.length ? { type: remplacant, remplace: possedees } : { type, remplace: [] };
 }
+
+/** Les Traits `type` envers `cible` que `c` possède (`traitsPsyPossedes`). */
+const traitsPsyDIdentite = (c: Pick<Combatant, 'psychTraits' | 'activeEffects'>, type: string, cible: CiblePsy | undefined): PsychTrait[] =>
+  traitsPsyPossedes(c).filter((p) => identiteDeCiblage(p.type, p.cible) === identiteDeCiblage(type, cible));
+
+/** `c` possède-t-il le Trait `type` envers `cible` ? */
+export const possedeLeTraitPsy = (c: Pick<Combatant, 'psychTraits' | 'activeEffects'>, type: string, cible: CiblePsy): boolean =>
+  traitsPsyDIdentite(c, type, cible).length > 0;
 
 /** Un porteur PERSISTÉ, tel qu'il arrive du stockage : ses Traits psy, ceux que suspendent ses effets, ses
  *  afflictions. */

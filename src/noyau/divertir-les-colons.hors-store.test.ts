@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { colon, colonieDeBanc, SALLE, SPECTACLE, REFUS_DE_LA_SALLE } from './colonie-lustrienne.testkit';
+import { tomberLesDes } from './cascade.testkit';
 import { pratiquer } from './interlude.testkit';
 import { refusDeLaComposition, brouillonDe } from './verdictsDInterlude';
 import type { Banc } from './banc.testkit';
@@ -17,6 +18,7 @@ function jouer(banc: Banc, id: string) {
   const test = banc.getState().pendingActivity?.skillLabel;
   banc.getState().jetImposerLeResultat('activite', 5);
   banc.getState().jetValider('activite');
+  tomberLesDes(banc.getState);
   return { test, st: banc.getState().interlude!.perHero[id] };
 }
 

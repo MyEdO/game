@@ -8,7 +8,6 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import { applyOps } from './ops';
 import { dispellableSpellsOn, dissipateSpell } from './dispel';
-import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -27,7 +26,7 @@ function mk(id: string, p: Partial<Combatant> = {}): Combatant {
 
 // Pose un sort durable (charMod) sur une cible, marqué à l'incantation (OpsCtx.sourceSpell).
 function cast(target: Combatant, spell: { spellId: string; ni: number; casterId: string; label: string }, char: 'force-mentale' | 'force' = 'force-mentale', mod = 10) {
-  applyOps(target, [{ op: 'charMod', characteristic: char, mod }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: CAT, label: spell.label, defaultDurationRounds: 5, sourceSpell: spell });
+  applyOps(target, [{ op: 'charMod', characteristic: char, mod }], { auteurId: null, idNeuf: idsDeTest, catalogue: CAT, label: spell.label, defaultDurationRounds: 5, sourceSpell: spell });
 }
 
 describe('dispel — énumération des sorts permanents actifs', () => {
@@ -35,7 +34,7 @@ describe('dispel — énumération des sorts permanents actifs', () => {
     const a = mk('a'), b = mk('b');
     const ecorce = { spellId: 'ecorce', ni: 4, casterId: 'mage', label: 'Écorce' };
     cast(a, ecorce); cast(b, ecorce);
-    const list = dispellableSpellsOn([a, b]);
+    const list = dispellableSpellsOn([a, b], [], () => undefined);
     expect(list).toHaveLength(1);
     expect(list[0]).toMatchObject({ spellId: 'ecorce', ni: 4, casterId: 'mage', label: 'Écorce' });
     expect(list[0].carriers.sort()).toEqual(['a', 'b']);
@@ -45,14 +44,14 @@ describe('dispel — énumération des sorts permanents actifs', () => {
     const a = mk('a');
     cast(a, { spellId: 'ecorce', ni: 4, casterId: 'mage1', label: 'Écorce' });
     cast(a, { spellId: 'haine', ni: 7, casterId: 'mage2', label: 'Vol' }, 'force-mentale', -10);
-    const list = dispellableSpellsOn([a]);
+    const list = dispellableSpellsOn([a], [], () => undefined);
     expect(list).toHaveLength(2);
     expect(list.map((d) => d.ni).sort()).toEqual([4, 7]);
   });
 
   it('ignore les effets non magiques (sans marque de sort)', () => {
     const a = mk('a', { activeEffects: [{ label: 'Drogue', characteristic: 'force', bonus: 10, duration: { scale: 'rounds', left: 3 } }] });
-    expect(dispellableSpellsOn([a])).toHaveLength(0);
+    expect(dispellableSpellsOn([a], [], () => undefined)).toHaveLength(0);
   });
 });
 

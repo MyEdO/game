@@ -4,9 +4,8 @@
   box-shadow: inset 0 0 26px var(--brou), inset 0 0 4px var(--ombre-forte);
 }
 .carte-d-edition .champ-de-la-carte {
-  position: absolute; inset: 0; overflow: hidden; overscroll-behavior: contain; cursor: crosshair;
+  position: absolute; inset: 0; overflow: hidden; overscroll-behavior: contain; --repos: crosshair;
 }
-.carte-d-edition .champ-de-la-carte.glisse { cursor: grabbing; }
 .carte-d-edition .cadre-de-la-carte { position: relative; container-type: size; }
 .carte-d-edition [data-element="plan"] { position: absolute; inset: 0; margin: auto; }
 .carte-d-edition [data-element="plan"] > svg { display: block; width: 100%; height: 100%; }
@@ -25,6 +24,7 @@
 .carte-d-edition svg > g > polyline[data-id], .carte-d-edition [data-esquisse] {
   fill: none; stroke: var(--sepia); stroke-width: .3; stroke-dasharray: .9 .6;
 }
+.carte-d-edition svg > g > polyline[data-voie="air"] { stroke-dasharray: 2.4 1.2; }
 .carte-d-edition svg > g > polyline[data-ton="reussite"], .carte-d-edition [data-esquisse] {
   stroke: var(--cire); stroke-width: .45;
 }

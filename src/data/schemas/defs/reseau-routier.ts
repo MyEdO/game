@@ -1,9 +1,9 @@
 /**
  * Schéma de `reseau-routier.json` — le réseau routier impérial d'EDOC 3 (`EDOC 06`) et 6
  * (`EDOC 10`) : classes de route du décret de 2453, auberges relais, compagnies de diligences,
- * postes de péage et effectifs de patrouille. Donnée de CALIBRATION d'une `MapRoute` (`inns`,
- * `billets`, `speed`, distance des étapes) : rien ici n'ajoute de vocabulaire à `MapRoute` — les
- * valeurs se posent à l'authoring de carte (#684).
+ * postes de péage et effectifs de patrouille. Une route désigne la sorte de ses postes (`MapRoute.peage`), un
+ * lieu son octroi (`MapPlace.octroi`), que lit le devis d'un trajet (`peagesDuTrajet`, `src/noyau/peages.ts`) ; les
+ * autres valeurs se posent à l'authoring de carte (`inns`, `billets`, `speed`).
  *
  * Le tarif de péage se lit en `brass` (sous de cuivre), l'unité déjà employée par `vehicles.json`
  * (`travel.classes[].brassPerKm`). Chaque entrée porte SA `source` : la racine est une liste nue.
@@ -35,6 +35,8 @@ const doc = document(
     /** Droit de passage en sous de cuivre par jambe qui traverse (`peage`). */
     tarifBrassMin: z.number().optional(),
     tarifBrassMax: z.number().optional(),
+    /** Droit de passage en sous de cuivre par mètre de coque (`peage`). MSRC 06 l.48 */
+    tarifBrassParMetre: z.number().optional(),
     /** Surcote de la compagnie sur le prix du trajet, en pourcent (`compagnie`). */
     prixSurcotePct: z.number().optional(),
     /** Effectif d'une patrouille sur une route commerciale usuelle (`patrouille`). */
@@ -61,6 +63,7 @@ const doc = document(
     espacementKmMax: { label: 'Espacement maximal (km)', hint: 'Distance entre deux postes, borne haute' },
     tarifBrassMin: { label: 'Tarif minimal (sous de cuivre)', hint: 'Droit de passage par jambe qui traverse, borne basse' },
     tarifBrassMax: { label: 'Tarif maximal (sous de cuivre)', hint: 'Droit de passage par jambe qui traverse, borne haute' },
+    tarifBrassParMetre: { label: 'Tarif au mètre (sous de cuivre)', hint: 'Droit de passage d’un bateau, par mètre de sa coque' },
     prixSurcotePct: { label: 'Surcote de prix (%)', hint: 'Écart de prix pratiqué par la compagnie sur le trajet' },
     effectifMin: { label: 'Effectif minimal', hint: 'Patrouilleurs d’une patrouille de route commerciale, borne basse' },
     effectifMax: { label: 'Effectif maximal', hint: 'Patrouilleurs d’une patrouille de route commerciale, borne haute' },
@@ -71,15 +74,8 @@ const doc = document(
     facteurGrandsTroublesMax: { label: 'Facteur maximal en grands troubles', hint: 'Multiplicateur d’effectif en période de grands troubles, borne haute' },
   },
   {
-    codex: {
-      exempt: {
-        kind: 'dette',
-        raison:
-          'exposition Codex DUE, non faite — la carte du monde du Tome 1 est le premier consommateur de ce document et n’est pas encore authorée',
-        ticket: '#684',
-      },
-    },
-    edit: { none: 'aucune catégorie du Codex ne l’expose, donc aucun formulaire d’atelier ne l’édite' },
+    codex: { keys: ['reseauRoutier'] },
+    edit: { dataset: 'reseauRoutier' },
   },
   { exiges: ['source'] },
 );

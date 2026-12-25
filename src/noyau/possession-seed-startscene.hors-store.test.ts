@@ -19,7 +19,7 @@ describe('Semis de Possessions — lancerLaScene (#617/#618 Lot 1)', () => {
     banc = ouvrirLeBanc();
   });
 
-  it('dotation {vehicleId} (contrebandier niv.2 → barque-fluviale, careerLevels.json) → possession vehicule avec-son-proprietaire, owner = héros', () => {
+  it('dotation {vehicleId} (contrebandier niv.2 → barque-fluviale, careerLevels.json) → possession navire avec-son-proprietaire, owner = héros', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'contrebandier', label: 'Contreb.', seed: 1 });
     hero.careerLevel = 2; // la dotation barque-fluviale est portée par ce Niveau, pas le 1
     banc.getState().fixerLeGroupe([hero]);
@@ -27,11 +27,23 @@ describe('Semis de Possessions — lancerLaScene (#617/#618 Lot 1)', () => {
     sc.id = 'test-seed-vehicule';
     banc.getState().lancerLaScene(sc);
     const { possessions } = banc.getState();
-    const vehicule = possessions.find((p) => p.nature === 'vehicule');
-    expect(vehicule).toBeDefined();
-    expect(vehicule).toMatchObject({
-      nature: 'vehicule', vehicleId: 'barque-fluviale', ownerId: hero.id, location: { kind: 'avec-son-proprietaire' }, items: [],
+    expect(possessions).toHaveLength(1);
+    expect(possessions[0]).toMatchObject({
+      nature: 'navire', vehicleId: 'barque-fluviale', ownerId: hero.id, location: { kind: 'avec-son-proprietaire' }, items: [],
     });
+  });
+
+  it('dotation au dé (patrouilleur fluvial niv.4 : 1d10 bateaux de patrouille) : le dé se pose dans la fenêtre du départ, qui sème son nombre', () => {
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'patrouilleur-fluvial', label: 'Patr.', seed: 1 });
+    hero.careerLevel = 4;
+    banc.getState().fixerLeGroupe([hero]);
+    banc.getState().lancerLaScene({ ...emptyScene('scene-test', 6, 6), id: 'test-seed-au-de' });
+    const { pendingEtalLot, possessions } = banc.getState();
+    expect([pendingEtalLot?.lot.cible, pendingEtalLot?.participants.map((d) => d.spec), possessions]).toEqual(['dotations', [{ n: 1, sides: 10 }], []]);
+    banc.getState().jetImposerLeResultat('etalLot', 3, pendingEtalLot!.participants[0].id);
+    banc.getState().jetValider('etalLot');
+    expect(banc.getState().possessions.map((p) => p.nature === 'navire' && p.vehicleId)).toEqual(Array(3).fill('bateau-de-patrouille'));
+    expect(banc.getState().journal).toContainEqual(expect.objectContaining({ sorte: 'lotDeDes', des: [expect.objectContaining({ roll: 3, total: 3 })] }));
   });
 
   it("héros sans carrière (party fixture nue) → aucun crash, aucune possession semée", () => {

@@ -12,6 +12,7 @@ import { avanceEtapeCascade } from '../../noyau/cascade.testkit';
 import { scenario } from '../../scenes/test-scenarios/23-fenetre-ecuries';
 import { poserLeGroupe } from '../../noyau/marcheDuGroupe';
 import { computeVisible } from '../../noyau/monde/vision';
+import { lineOfSightCover } from '../../noyau/monde/lineOfSight';
 
 const CAT = catalogueDuBanc();
 
@@ -156,7 +157,7 @@ describe('Scénario « La fenêtre sur les écuries » — l’homme de main se 
 
 describe('Scénario « La fenêtre sur les écuries » — la vue d’un étage à l’autre s’arrête aux murs (#5864)', () => {
   const scene = scenario.construire(idsDeTest, CAT).scene;
-  const vues = (x: number, y: number, z: number) => computeVisible(scene, [{ pos: { x, y }, z, radiusTiles: 30, darkTiles: 0 }], { at: () => 1, ambient: 1 }, [], undefined, CAT);
+  const vues = (x: number, y: number, z: number) => computeVisible(scene, [{ pos: { x, y }, z, radiusTiles: 30, darkTiles: 0 }], { at: () => 1, ambient: 1 }, undefined, undefined, CAT);
   const cachette = ['4,1,1', '5,1,1', '4,2,1', '5,2,1', '4,3,1', '5,3,1'];
 
   it('de la cour, la cachette close de murs reste cachée ; le couloir se voit par la croisée', () => {
@@ -169,5 +170,21 @@ describe('Scénario « La fenêtre sur les écuries » — la vue d’un étage 
     const v = vues(6, 3, 1);
     expect(['10,7,0', '11,7,0'].filter((k) => v.has(k))).toEqual([]);
     expect(v.has('10,1,0'), 'la cour devant la croisée').toBe(true);
+  });
+
+  it.each([
+    [{ x: 11, y: 7, z: 0 }, { x: 5, y: 2, z: 1 }, true],
+    [{ x: 11, y: 7, z: 0 }, { x: 5, y: 1, z: 1 }, true],
+    [{ x: 6, y: 3, z: 1 }, { x: 10, y: 7, z: 0 }, true],
+    [{ x: 6, y: 3, z: 1 }, { x: 11, y: 7, z: 0 }, true],
+    [{ x: 10, y: 3, z: 0 }, { x: 7, y: 2, z: 1 }, false],
+  ])('le tir de %o vers %o suit la vue : bloqué = %s (#6106)', (de, vers, bloque) => {
+    expect([lineOfSightCover(scene, de, vers, [], undefined, CAT).blocked, !vues(de.x, de.y, de.z).has(`${vers.x},${vers.y},${vers.z}`)]).toEqual([bloque, bloque]);
+  });
+
+  it('le garde-corps de la trémie laisse voir et tirer d’un bord à l’autre de l’étage', () => {
+    const [de, vers] = [{ x: 1, y: 4, z: 1 }, { x: 4, y: 5, z: 1 }];
+    expect(lineOfSightCover(scene, de, vers, [], undefined, CAT)).toEqual({ blocked: false, cover: 'none' });
+    expect(vues(de.x, de.y, de.z).has('4,5,1')).toBe(true);
   });
 });

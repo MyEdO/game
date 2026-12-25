@@ -45,7 +45,7 @@ describe('mort lente par suffocation en fin de Round (`resolveRoundBoundary`)', 
   });
 });
 
-describe('mort lente par suffocation hors combat (`traiterLAgonie`)', () => {
+describe('mort lente par suffocation hors combat (`finDuRoundDAgonie`)', () => {
   it('sans Destin : le Round écoulé constate le décès par suffocation', () => {
     const p = combattantDeTest({ id: 'p', label: 'Asphyxié', kind: 'heros', fate: 0, wounds: blessuresDeBase(12, 1) });
     asphyxier(p);

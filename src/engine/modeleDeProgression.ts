@@ -13,6 +13,7 @@ import type { Combatant, EffectSource } from './types';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { RegleOptionnelleId } from './policy';
 import type { PorteurDeDe } from './tables';
+import { procedureDeLaVoie } from './coque';
 import type { OptionalEntry } from './statEntry';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 
@@ -26,7 +27,8 @@ export type LieuDuJour = 'route' | 'riviere';
 
 /** Le lieu d'un jour sur la route `route` : la rivière sur une route fluviale, la route sinon. CRB 076 l.183 ;
  *  Lustria 83 l.131 */
-export const lieuDeLaRoute = (route: { readonly river?: boolean }): LieuDuJour => (route.river ? 'riviere' : 'route');
+export const lieuDeLaRoute = (route: { readonly voie?: { readonly id: string } }, cat: Catalogue): LieuDuJour =>
+  (procedureDeLaVoie(route.voie?.id, cat) === 'fleuve' ? 'riviere' : 'route');
 
 /** Critère du passage au niveau suivant de la carrière : complétion du niveau (LDB 07 l.124), ou cases cochées depuis
  *  l'entrée au niveau, `seuils[niveau - 1]` (CRB 048 l.45). `cout` : PX du passage. */

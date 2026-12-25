@@ -7,11 +7,12 @@ import { careerTalentAdditions, talentsOctroyes, effectiveTalents } from '../tal
 import { groupesDe, hiddenGroupsOf } from '../groups';
 import { makeRNG, hashSeed } from '../dice';
 import { markMutationsAtSpawn } from './dispatch';
-import { rollMutation } from '../../data/mutations';
 import { statblockToCombatant } from '../../noyau/monde/spawn';
 import { findCreatureById } from '../../data';
 import type { Combatant } from '../types';
 import { ciblePsy } from '../psych/ciblage';
+import { sourceDeLaGraine } from '../../noyau/rollSeam';
+import { mutationAuxDes } from '../mutationsDeTest.testkit';
 
 /** Câblage du Trait « Marque de Tzeentch » (EDOC 13 l.522-524, #568) — chaque canal RAW prouvé isolément.
  *  PLUS LÉGER que Marque de Khorne (#516) : ni Frénésie ni blocage d'incantation (non RAW pour Tzeentch). */
@@ -122,7 +123,7 @@ describe('Marque de Tzeentch — câblage (#568)', () => {
       const out: { kind: 'mentale' | 'physique'; id: string }[] = [];
       for (let i = 0; i < count; i++) {
         const kind = i % 2 === 0 ? spec.first : other;
-        const m = rollMutation(kind === 'mentale' ? spec.mentalTable : spec.physTable, rng);
+        const m = mutationAuxDes(kind === 'mentale' ? spec.mentalTable : spec.physTable, rng);
         out.push({ kind, id: m.id });
       }
       return out;
@@ -137,12 +138,12 @@ describe('Marque de Tzeentch — câblage (#568)', () => {
 
   it('Spawn intégral (`statblockToCombatant`) : ⌈d10/3⌉ mutations depuis les tables Tzeentch, alternées mental→phys, déterministe par id', () => {
     const traits = [{ id: 'marque-de-tzeentch' }];
-    const c1 = statblockToCombatant({ name: 'Élu', char: {}, traits } as any, 'tzeentch-elu-1', { x: 0, y: 0 });
+    const c1 = statblockToCombatant({ name: 'Élu', char: {}, traits } as any, 'tzeentch-elu-1', sourceDeLaGraine, { x: 0, y: 0 });
     expect(c1.mutations?.length).toBeGreaterThan(0);
     expect(c1.mutations![0].kind).toBe('mentale'); // le RAW liste « mentales et physiques » : mentale d'abord
     if (c1.mutations!.length > 1) expect(c1.mutations![1].kind).toBe('physique');
     // Déterminisme : même id -> mêmes mutations.
-    const c2 = statblockToCombatant({ name: 'Élu', char: {}, traits } as any, 'tzeentch-elu-1', { x: 0, y: 0 });
+    const c2 = statblockToCombatant({ name: 'Élu', char: {}, traits } as any, 'tzeentch-elu-1', sourceDeLaGraine, { x: 0, y: 0 });
     expect(c2.mutations!.map((m) => m.label)).toEqual(c1.mutations!.map((m) => m.label));
   });
 });

@@ -24,10 +24,12 @@
       "src/engine/overcast.ts",
       "src/engine/grimoire.ts",
       "src/engine/dispel.ts",
+      "src/noyau/rituelFlow.ts",
+      "src/noyau/lienDeLaBete.ts",
       "src/noyau/summonFlow.ts"
     ],
-    "etat": "complet",
-    "ticket": null,
+    "etat": "partiel",
+    "ticket": "#6925 (seize Rituels sans leurs effets)",
     "notes": "—"
   },
   {
@@ -48,7 +50,8 @@
     "label": "Psychologie (P1-P4)",
     "modules": [
       "src/engine/psychology.ts",
-      "src/noyau/encounterPsychFlow.ts"
+      "src/noyau/encounterPsychFlow.ts",
+      "src/noyau/accueil.ts"
     ],
     "etat": "complet",
     "ticket": null,
@@ -67,9 +70,9 @@
       "src/engine/travelEncounter.ts",
       "src/noyau/billetFlow.ts"
     ],
-    "etat": "partiel",
-    "ticket": "#4574 (Résistance des bêtes de trait repassées au pas, `forcedPaceBeastCheck`, et marche forcée d'un jour sans halte, `forcedMarchTest`)",
-    "notes": "Ces deux Tests se jouent encore sans étape."
+    "etat": "complet",
+    "ticket": null,
+    "notes": "—"
   },
   {
     "id": "voyage-fluvial",
@@ -81,6 +84,18 @@
     ],
     "etat": "partiel",
     "ticket": "#267/#268 (asymétrie naufrage fluvial sans checkPartyWiped, riverVoyageFlow.ts:649-651)",
+    "notes": "—"
+  },
+  {
+    "id": "voyage-aerien",
+    "type": "systemes.manifest",
+    "label": "Voyage aérien",
+    "modules": [
+      "src/noyau/airVoyageFlow.ts",
+      "src/engine/airNavigation.ts"
+    ],
+    "etat": "partiel",
+    "ticket": "#7421 (le Critique de l’enveloppe et de la nacelle vient au lot A4)",
     "notes": "—"
   },
   {
@@ -157,6 +172,18 @@
     "notes": "Refonte UX différée (session dédiée) — backend fini, RAW « assister coûte-t-il un créneau ? » à trancher."
   },
   {
+    "id": "intrigue",
+    "type": "systemes.manifest",
+    "label": "Intrigue menée contre un puissant",
+    "modules": [
+      "src/noyau/intrigueFlow.ts",
+      "src/engine/intrigues.ts"
+    ],
+    "etat": "complet",
+    "ticket": null,
+    "notes": "HEPG 51-52, SWC 07 ; `docs/raw/4e/intrigue.md`. La méthode et ses tables : `methodes-d-intrigue.json`."
+  },
+  {
     "id": "commerce",
     "type": "systemes.manifest",
     "label": "Marchand / négoce / cargaison",
@@ -168,7 +195,8 @@
       "src/engine/bargain.ts",
       "src/engine/cargo.ts",
       "src/engine/landCargo.ts",
-      "src/noyau/etalLotFlow.ts"
+      "src/noyau/etalLotFlow.ts",
+      "src/noyau/rumeursDeCommerce.ts"
     ],
     "etat": "complet",
     "ticket": null,
@@ -267,7 +295,9 @@
       "src/noyau/lieuFlow.ts",
       "src/noyau/innFlow.ts",
       "src/noyau/tavernFlow.ts",
-      "src/noyau/tenueFlow.ts"
+      "src/noyau/tenueFlow.ts",
+      "src/noyau/accueil.ts",
+      "src/noyau/monde/accueil.ts"
     ],
     "etat": "partiel",
     "ticket": "#5064 (lieu unique)",

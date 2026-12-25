@@ -9,7 +9,7 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { describe, it, expect, beforeEach, vi, onTestFinished } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
-import { avanceEtapeCascade, type PoseDe } from './cascade.testkit';
+import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { MALADIE_DE_TEST, TEMPERATURES_DE_TEST, TEMPS_DE_TEST } from './meteoDuLieu.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import {
@@ -21,7 +21,7 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { tableTotale } from '../lib/tableTotale';
 import { garanti } from '../lib/garanti';
 import { creditBourse } from './bourseFlow';
-import { campaignStart, fromDate, joursParSemaine, toDate } from '../engine/clock';
+import { campaignStart, fromDate, joursParSemaine, MINUTES_PER_DAY, toDate } from '../engine/clock';
 import { emptyScene } from './monde/scene';
 import type { MapRouteTrace, Region, WorldMap } from './worldMap';
 import type { Combatant } from '../engine/types';
@@ -30,7 +30,13 @@ import { currentSeason, type Weather } from '../engine/travelStages';
 import { devisDeTrajet, type TravelRecapDay } from './travelFlow';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { bibliothequeDe, livreAugmente, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { idDeFixture } from '../data/idDeFixture.testkit';
+import type { Id } from '../data/schemas/grammaire/ref';
+import { effetsAgissants } from '../engine/suspension';
+import { passiveMods } from '../engine/trauma';
+import { meteoDuLieu } from './meteoDuLieu';
+import { marcheursEnVue } from './travelPostes';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
@@ -75,12 +81,22 @@ const SOURCE = { book: 'livre-des-etapes', page: 1 } as const;
 /** Le coche de fixture : un passage payant au Mouvement 6. */
 const COCHE = 'coche-de-fixture';
 
+type DocumentDeMeteo = NonNullable<LivreDeTest['weather.json']>;
+type DocumentDeProfil = NonNullable<LivreDeTest['profils-de-voyage.json']>[number];
+type ActiviteDeTest = NonNullable<LivreDeTest['activities.json']>[number];
+
 /** Ce qu'un banc change au catalogue des Étapes : les rangées de Météo de chaque saison, la conséquence de chaque
- *  Rencontre, le retrait des Activités de voyage. */
+ *  Rencontre, le retrait des Activités de voyage ou l'ajout de siennes, les effets de la Pluie à la place de son
+ *  Exposition, les températures ajoutées. */
 interface Variante {
   meteos?: readonly { min: number; max: number | null; weather: { id: Weather } }[];
   consequence?: RangeeDEtape['consequence'];
   sansActivite?: boolean;
+  activites?: readonly ActiviteDeTest[];
+  /** Les seules Activités que nomme chaque profil de voyage de fixture ; absentes, toutes. */
+  duProfil?: DocumentDeProfil['activites'];
+  pluie?: Partial<DocumentDeMeteo['conditions'][number]>;
+  temperatures?: DocumentDeMeteo['temperatures'];
   /** La règle `voyage-etapes-duree` allumée. */
   dureeDEtape?: boolean;
 }
@@ -93,13 +109,14 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
   return catalogueDeTest({
     ...bibliothequeDe(fond),
     ...LIVRE_DES_PROFILS,
-    'profils-de-voyage.json': [...LIVRE_DES_PROFILS['profils-de-voyage.json'], LIVRE_DE_LA_CARTE.profil, LIVRE_DES_DEUX_SAISONS.profil],
+    'profils-de-voyage.json': [...LIVRE_DES_PROFILS['profils-de-voyage.json'].map((p) => ({ ...p, ...(variante.duProfil ? { activites: variante.duProfil } : {}) })), LIVRE_DE_LA_CARTE.profil, LIVRE_DES_DEUX_SAISONS.profil],
     'trappings.json': [...fond['trappings.json'], LIVRE_DE_LA_CARTE.carte],
     regles: { ...fond.composition.regles, 'voyage-etapes': voyageParEtapes, 'voyage-etapes-km-par-etape': 50, 'voyage-etapes-supplementaires': false, 'voyage-etapes-groupe-lent': 1, 'voyage-attraper-froid': true, 'voyage-allures': true, 'voyage-etapes-duree': variante.dureeDEtape ?? false },
     'books.json': [...fond['books.json'], { id: SOURCE.book, type: 'books', label: 'Le livre des Étapes', abbr: 'TEST', language: 'VF', folder: null }],
     ...livreAugmente(fond, { ...LIVRE_DE_LA_BETE, 'montures.json': LIVRE_DE_LA_BETE['montures.json']!.map((m) => ({ ...m, m: 8 })) }),
     ...(variante.sansActivite ? { 'activities.json': fond['activities.json'].filter((a) => !a.contexts.includes('voyage')) } : {}),
-    'vehicles.json': [...fond['vehicles.json'], { id: COCHE, type: 'vehicles', label: 'Coche de fixture', source: SOURCE, travel: { movement: 6, classes: [{ id: 'interieur', label: 'Intérieur', brassPerKm: 1 }] } }],
+    ...(variante.activites ? { 'activities.json': [...fond['activities.json'], ...variante.activites] } : {}),
+    'vehicles.json': [...fond['vehicles.json'], { id: COCHE, type: 'vehicles', label: 'Coche de fixture', source: SOURCE, travel: { movement: 6, classes: [{ id: 'interieur', label: 'Intérieur', brassPerKm: 1 }] }, voies: [{ voie: { id: 'terrestre' } }] }],
     'maladies.json': [...fond['maladies.json'], MALADIE_DE_TEST],
     'weather.json': {
       ...fond['weather.json'],
@@ -107,8 +124,8 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
         ...saisonsDuCalendrierDeFixture(variante.meteos ?? [{ min: 1, max: null, weather: { id: 'pluie' } }], { n: 1, sides: 100 }),
         ...LIVRE_DES_DEUX_SAISONS.saisons,
       ],
-      conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { temperature: TEMPS_DE_TEST[0].temperature } : {}) })),
-      temperatures: [...fond['weather.json'].temperatures, ...TEMPERATURES_DE_TEST],
+      conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, icon: 'meteo/beau', ...(id === 'pluie' ? variante.pluie ?? { temperature: TEMPS_DE_TEST[0].temperature } : {}) })),
+      temperatures: [...fond['weather.json'].temperatures, ...TEMPERATURES_DE_TEST, ...(variante.temperatures ?? [])],
       physicalTestChars: [],
     },
     'tables.json': [...fond['tables.json'], ...tablesDEtapeDeFixture({ n: 1, sides: 6 }, (categorie) => [{
@@ -176,17 +193,19 @@ describe('le nombre d’Étapes se fixe au départ du trajet, sur sa route et le
   }
 });
 
-/** Les étapes appliquées des genres relevés, chacune avec les km de son jour de route, son Étape et le `mod` de sa table. */
-const RELEVES = ['etapeOrientation', 'etape-meteo', 'etapePosteEnBande', 'rencontreDeVoyage', 'etapeFinDEtape', 'etapeExposition', 'rencontreDeVoyageDuJour'];
+/** Les étapes appliquées des genres relevés, chacune avec les km de son jour de route, son Étape, le `mod` de sa table et,
+ *  à l'instant où elle s'applique, le trajet, son premier voyageur, et le temps que subit son lieu. */
+const RELEVES = ['etapeOrientation', 'etape-meteo', 'etapePosteEnBande', 'etapeSuiteDuTemps', 'rencontreDeVoyage', 'etapeFinDEtape', 'etapeExposition', 'rencontreDeVoyageDuJour'];
 type Applier = NonNullable<ReturnType<typeof tablesDuJeu>['appliers'][string]>;
-type Jouee = { kind: string; jour: number; kmFrom: number; kmTo: number; etape: unknown; mod: number };
+type Jouee = { kind: string; jour: number; kmFrom: number; kmTo: number; etape: unknown; mod: number; etapes?: number; tenues: string[]; voyageur: Combatant; subi?: Weather };
 function relever(): Jouee[] {
   const jouees: Jouee[] = [];
   const jeu = tablesDuJeu().appliers;
   const espion = (kind: string): Applier => (g, s, step, h, sctx) => {
     const plan = garanti(g().travelPlan, kind, 'trajet en cours');
     const jour = garanti(plan.recap?.days[plan.recap.days.length - 1], kind, 'jour en cours');
-    jouees.push({ kind: step.kind, jour: plan.log?.length ?? 0, kmFrom: jour.kmFrom, kmTo: jour.kmTo, etape: step.meta?.etape, mod: step.table?.mod ?? 0 });
+    jouees.push({ kind: step.kind, jour: plan.log?.length ?? 0, kmFrom: jour.kmFrom, kmTo: jour.kmTo, etape: step.meta?.etape, mod: step.table?.mod ?? 0,
+      etapes: plan.etapes, tenues: (plan.stage?.results ?? []).map((r) => r.activityId), voyageur: structuredClone(g().party[0]), subi: meteoDuLieu(g()).subi });
     return garanti(jeu[kind], kind, 'applier')(g, s, step, h, sctx);
   };
   avecLesTables({ appliers: { ...jeu, ...tableTotale(RELEVES, (kind) => espion(kind)) } });
@@ -210,18 +229,18 @@ function partir(): void {
 
 /** Joue le trajet jusqu'à l'arrivée, chaque dé à 5 (au plus la face haute) sauf ceux que `poserLeDe` pose : chaque Test
  *  réussit, aucune péripétie ne tombe sur son seuil ; rend le nombre de jours de route. */
-function voyagerJusquALArrivee(poserLeDe?: PoseDe): number {
+function voyagerJusquALArrivee(poserLeDe?: PoseDe, choisir?: ChoisitCle): number {
   partir();
-  return poursuivreJusquALArrivee(poserLeDe);
+  return poursuivreJusquALArrivee(poserLeDe, choisir);
 }
 
 /** Poursuit le trajet parti (`partir`) jusqu'à l'arrivée ; rend le nombre de jours de route. */
-function poursuivreJusquALArrivee(poserLeDe?: PoseDe): number {
+function poursuivreJusquALArrivee(poserLeDe?: PoseDe, choisir?: ChoisitCle): number {
   let jours = 0;
   log = [];
   for (let i = 0; i < 400 && get().travelPlan; i++) {
     jours = Math.max(jours, (get().travelPlan?.log?.length ?? 0) + 1);
-    if (get().pendingCascade) avanceEtapeCascade(get, poserLeDe);
+    if (get().pendingCascade) avanceEtapeCascade(get, poserLeDe, choisir);
     else if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); }
     else if (get().pendingRest) get().fenetreValider('repos');
     else banc.reprendreTout();
@@ -319,7 +338,7 @@ describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 08 l.9, l.
     expect(get().catalogue.composition.regles['voyage-etapes'], 'prémisse : règle éteinte').toBe(false);
     expect(jours, 'prémisse : plusieurs jours de route').toBeGreaterThan(1);
     expect(RELEVES.map((k) => [k, compte(jouees, k)])).toEqual([
-      ['etapeOrientation', 0], ['etape-meteo', 0], ['etapePosteEnBande', 0], ['rencontreDeVoyage', 0], ['etapeFinDEtape', 0], ['etapeExposition', 0], ['rencontreDeVoyageDuJour', jours],
+      ['etapeOrientation', 0], ['etape-meteo', 0], ['etapePosteEnBande', 0], ['etapeSuiteDuTemps', 0], ['rencontreDeVoyage', 0], ['etapeFinDEtape', 0], ['etapeExposition', 0], ['rencontreDeVoyageDuJour', jours],
     ]);
   });
 });
@@ -490,7 +509,7 @@ describe('une carte du trajet rend le Test d’Orientation au départ Accessible
   function donnerLaCarte(naissance: { trajet?: string; spec?: string }): void {
     const h = garanti(get().party[0], 'h', 'Hilda');
     applyOps(h, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE, ...(naissance.spec ? { spec: naissance.spec } : {}) } }], {
-      rng: battleRng(), idNeuf: get().forgerUnId, auteurId: null, ...(naissance.trajet ? { trajet: { route: naissance.trajet, jour: 0 } } : {}),
+      idNeuf: get().forgerUnId, auteurId: null, ...(naissance.trajet ? { trajet: { route: naissance.trajet, jour: 0 } } : {}),
     });
     banc.setState({ party: [...get().party] });
   }
@@ -627,7 +646,7 @@ describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur
   it('la carte du trajet rend Accessible le Test de chaque voie', () => {
     poser(enEtapes(3), true, {}, ORIENTATION_A_LA_CARTE, 'reikland');
     const savant = voyageur('savant', { reikland: 40, orientation: 5 });
-    applyOps(savant, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }], { rng: battleRng(), idNeuf: get().forgerUnId, auteurId: null, trajet: { route: 'r1', jour: 0 } });
+    applyOps(savant, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }], { idNeuf: get().forgerUnId, auteurId: null, trajet: { route: 'r1', jour: 0 } });
     banc.setState({ party: [savant, voyageur('guide', { orientation: 30 })] });
     partir();
     jusquAuTestDOrientation();
@@ -657,7 +676,7 @@ describe('l’op `etapes` du trajet terrestre en cours ; EDOC 08 l.27', () => {
     expect([0, -1, 2].map((n) => parserSousCatalogue(mecaniqueDe(REGIMES_DE_SCENE).flow, flow(n), catalogueDuProcessus()).success)).toEqual([false, true, true]);
   });
 
-  it('refusée sans trajet, sans Étapes au trajet (règle éteinte), puis, à la baisse, une Étape ouverte', () => {
+  it('refusée sans trajet, sans Étapes au trajet (règle éteinte), puis, à la baisse, sans Étape qui reste à ouvrir', () => {
     poser(enEtapes(3), false);
     const sansTrajet = refusDOpDuMonde(get(), op);
     partir();
@@ -669,9 +688,206 @@ describe('l’op `etapes` du trajet terrestre en cours ; EDOC 08 l.27', () => {
     jeterLeTest(96);
     for (let i = 0; i < 20 && get().pendingCascade && !get().travelPlan?.etapesOuvertes; i++) avanceEtapeCascade(get);
     expect(get().travelPlan?.etapesOuvertes, 'prémisse : la Météo a ouvert la première Étape').toBe(1);
-    expect([sansTrajet, sansEtapes, auDepart, refusDOpDuMonde(get(), op)]).toEqual([
+    expect([sansTrajet, sansEtapes, auDepart, refusDOpDuMonde(get(), { op: 'etapes', n: -3 })]).toEqual([
       { motif: 'horsDuTrajetParEtapes' }, { motif: 'horsDuTrajetParEtapes' }, null, { motif: 'etapeDejaOuverte' },
     ]);
+    expect(refusDOpDuMonde(get(), { op: 'etapes', n: -2 }), 'les Étapes qui restent à ouvrir se sautent (LSS 37 l.22)').toBeNull();
     expect(refusDOpDuMonde(get(), { op: 'etapes', n: 1 }), 'une Étape de plus se joue en route (Lustria 83 l.122, l.127)').toBeNull();
+  });
+});
+
+describe('ce que le temps d’une Étape change à ses Activités, ses voyageurs et son trajet ; Lustria 83 l.40, l.56, l.60, l.68, l.72', () => {
+  const ABRI = idDeFixture('activity', 'abri-de-fixture');
+  const MOITEUR = idDeFixture('temperature', 'moiteur-de-fixture');
+  const abri = (champs: Partial<ActiviteDeTest> = {}): ActiviteDeTest => ({
+    id: ABRI, type: 'activities', label: 'Abri de fixture', icon: 'navigation/activite', contexts: ['voyage'], failExtenue: true, source: SOURCE,
+    tests: [{ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }], stageOutcome: 'abri', ...champs,
+  } as ActiviteDeTest);
+  /** Une température qui fait tenter son Exposition à l'ouverture de l'Étape. */
+  const moiteur = { id: MOITEUR, label: 'Moiteur de fixture', difficulty: 'intermediaire', exposure: 'chaleur', aLOuverture: true, source: SOURCE } as const;
+  /** La Pluie à la première Étape, Beau ensuite. */
+  const METEOS: Variante['meteos'] = [{ min: 1, max: 50, weather: { id: 'pluie' } }, { min: 51, max: null, weather: { id: 'beau' } }];
+  /** Le dé de la Météo de chaque Étape, puis ceux que `rate` fait tomber à 100. */
+  const pluieAuDepart = (...rate: string[]): PoseDe => (etape) =>
+    (etape.kind === 'etape-meteo' ? (etape.table?.result ? undefined : Number(etape.meta?.etape) === 0 ? 10 : 80) : rate.includes(etape.kind) ? 100 : undefined);
+  /** Pose `etapes` Étapes sur 40 km, deux au premier jour, sous la Pluie `pluie` de la première, l'abri au catalogue, Hilda à l'Activité `activite`. */
+  function sousLaPluie(etapes: number, pluie: Variante['pluie'], activite: string = ABRI): Jouee[] {
+    poser({ ...enEtapes(etapes), km: 40 }, true, { meteos: METEOS, pluie, activites: [abri()], temperatures: [moiteur] });
+    banc.setState({ party: [{ ...hilda(), travelRole: { activityId: activite } }] });
+    setDesFixes(true);
+    onTestFinished(resetDesFixes);
+    return relever();
+  }
+  const de = (jouees: readonly Jouee[], kind: string) => jouees.filter((j) => j.kind === kind);
+
+  for (const [duProfil, nom, offerte] of [[[ABRI], 'qui la nomme', true], [['approvisionnement'], 'qui en nomme une autre', false]] as const) {
+    it(`une Activité de voyage, sous un profil ${nom} : ${offerte ? 'offerte et tenue' : 'ni offerte ni tenue'} ; LSS 36 l.7, l.39`, () => {
+      poser(enEtapes(1), true, { activites: [abri()], duProfil: [...duProfil] }, JUNGLE);
+      banc.setState({ party: [{ ...hilda(), travelRole: { activityId: ABRI } }] });
+      expect(marcheursEnVue(get())[0].roles.some((r) => r.id === ABRI)).toBe(offerte);
+      const jouees = relever();
+      voyagerJusquALArrivee();
+      expect(de(jouees, 'etapeFinDEtape')[0].tenues.includes(ABRI)).toBe(offerte);
+    });
+  }
+
+  it('un temps qui n’admet qu’une Activité y met chaque voyageur ; l’Étape suivante lui rend son rôle', () => {
+    const jouees = sousLaPluie(2, { activitesSeules: [ABRI] }, 'approvisionnement');
+    voyagerJusquALArrivee(pluieAuDepart());
+    expect(de(jouees, 'etapeFinDEtape').map((j) => j.tenues)).toEqual([[ABRI], ['approvisionnement']]);
+  });
+
+  it('un temps qui impose son Activité la donne aussi au voyageur que rien ne postait ; l’Étape suivante se joue sans poste', () => {
+    const jouees = sousLaPluie(2, { activitesSeules: [ABRI] });
+    partir();
+    banc.setState((s) => ({ travelPlan: { ...s.travelPlan!, postes: {} } }));
+    poursuivreJusquALArrivee(pluieAuDepart());
+    expect(de(jouees, 'etapeFinDEtape').map((j) => j.tenues)).toEqual([[ABRI], []]);
+    expect(compte(jouees, 'rencontreDeVoyage'), 'celle que l’issue de l’abri appelle').toBe(1);
+  });
+
+  it('une route sans Étape se marche d’une traite : ni Météo, ni Activité, ni Rencontre d’Étape (MyEdO/game#7525)', () => {
+    poser({ ...enEtapes(0), km: 20 }, true);
+    const jouees = relever();
+    voyagerJusquALArrivee();
+    expect(jouees.map((j) => j.kind)).toEqual([]);
+  });
+
+  /** La suite d'une tempête : une Étape de plus, et trois Blessures à chacun sans l'abri. */
+  const TEMPETE: Variante['pluie'] = { consequence: { kind: 'sequence', etapes: [
+    { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'etapes', n: 1 }] } },
+    { kind: 'si', condition: { kind: 'not', of: { kind: 'issueDEtape', issue: 'abri' } }, alors: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } } },
+  ] } };
+  for (const [issue, rate, blessures] of [['l’abri trouvé', [], 0], ['l’abri manqué', ['etapePosteEnBande'], 3]] as const) {
+    it(`la suite d’un temps, ${issue} : jouée une fois, après l’Activité, une Étape de plus, ${blessures} Blessure(s)`, () => {
+      const jouees = sousLaPluie(2, TEMPETE);
+      const avant = get().party[0].wounds.current;
+      voyagerJusquALArrivee(pluieAuDepart(...rate));
+      expect(jouees.map((j) => j.kind).slice(0, 5)).toEqual(['etape-meteo', 'etapePosteEnBande', 'etapeSuiteDuTemps', 'rencontreDeVoyage', 'etapeFinDEtape']);
+      expect(compte(jouees, 'etapeSuiteDuTemps'), 'le Beau temps n’a pas de suite').toBe(1);
+      expect([jouees[0].etapes, compte(jouees, 'etape-meteo')]).toEqual([2, 3]);
+      const apres = de(jouees, 'etapeFinDEtape')[0].voyageur.wounds;
+      expect(avant - apres.current).toBe(blessures);
+    });
+  }
+  it('l’Étape de plus coûte un jour sur place, sauf là où les Étapes font la durée du trajet', () => {
+    const duree = (pluie: Variante['pluie'], variante: Variante = {}) => {
+      poser({ ...enEtapes(1), km: 20 }, true, { meteos: METEOS, pluie, ...variante });
+      setDesFixes(true);
+      onTestFinished(resetDesFixes);
+      const depart = get().gameTime;
+      voyagerJusquALArrivee(pluieAuDepart());
+      return get().gameTime - depart;
+    };
+    const etapeDePlus: Variante['pluie'] = { consequence: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'etapes', n: 1 }] } } };
+    expect(duree(etapeDePlus) - duree({})).toBe(MINUTES_PER_DAY);
+    const semaine = joursParSemaine(get().catalogue) * MINUTES_PER_DAY;
+    const [avec, sans] = [duree(etapeDePlus, { dureeDEtape: true }), duree({}, { dureeDEtape: true })];
+    expect((avec - sans) / semaine).toBeCloseTo(1, 0);
+  });
+
+  it('une température « à l’ouverture » fait tenter l’Exposition après la Météo, avant les Activités, et rien à la fin', () => {
+    const jouees = sousLaPluie(1, { temperature: { id: MOITEUR } });
+    voyagerJusquALArrivee(pluieAuDepart());
+    expect(jouees.map((j) => j.kind)).toEqual(['etape-meteo', 'etapeExposition', 'etapePosteEnBande', 'rencontreDeVoyage', 'etapeFinDEtape']);
+  });
+
+  it('sous un temps qui persiste, les échecs d’Étapes de plus d’un jour se cumulent ; Lustria 83 l.40', () => {
+    poser({ ...enEtapes(3), km: 150 }, true, { pluie: { temperature: { id: MOITEUR } }, temperatures: [moiteur] });
+    const jouees = relever();
+    voyagerJusquALArrivee((etape) => (etape.kind === 'etapeExposition' ? 100 : undefined));
+    const auTest = de(jouees, 'etapeExposition');
+    expect(auTest.map((j) => penalites(j.voyageur) > 0)).toEqual([false, true, true]);
+    expect(auTest[1].jour - auTest[0].jour, 'prémisse : l’Étape dure plus d’un jour').toBeGreaterThan(1);
+  });
+
+  for (const [cas, arret, pesent] of [['en route', {}, true], ['interrompue', { interrupted: true }, false], ['close', { stage: { close: true } }, false]] as const) {
+    it(`l’Étape ${cas}, un jour et demi d’horloge : ses pénalités et son abri ${pesent ? 'tiennent' : 'échoient'} ; LDB 18 l.330`, () => {
+      sousLaPluie(1, { temperature: { id: MOITEUR } });
+      partir();
+      for (let i = 0; i < 20 && !get().travelPlan?.stage?.results.length; i++) avanceEtapeCascade(get, pluieAuDepart('etapeExposition'));
+      const plan = garanti(get().travelPlan, 'travelPlan', 'trajet en cours');
+      const abrites = () => get().party[0].activeEffects?.filter((e) => e.suppressedSource).length ?? 0;
+      const chiffres = () => get().party[0].activeEffects?.filter((e) => e.expiresOnRespite).length ?? 0;
+      expect([chiffres() > 0, abrites()], 'prémisse : l’Exposition ratée, l’abri trouvé').toEqual([true, 1]);
+      banc.setState({ travelPlan: { ...plan, ...arret, stage: { ...garanti(plan.stage, 'stage', 'Étape'), ...('stage' in arret ? arret.stage : {}) } } });
+      get().avancerLHorloge(MINUTES_PER_DAY);
+      get().avancerLHorloge(MINUTES_PER_DAY / 2);
+      expect([chiffres() > 0, abrites() > 0]).toEqual([pesent, pesent]);
+    });
+  }
+
+  /** Les pénalités d'Exposition qui pèsent sur `h`, celles des États qu'elle a posés comprises. */
+  const penalites = (h: Combatant) => effetsAgissants(h).filter((e) => e.characteristic && e.bonus < 0).length
+    + passiveMods(h, get().catalogue).filter((m) => m.kind === 'etat' && m.op.op === 'testMod').length;
+  for (const [issue, rate, leve] of [['trouvé', ['etapeExposition'], true], ['manqué', ['etapeExposition', 'etapePosteEnBande'], false]] as const) {
+    it(`l’abri ${issue} ${leve ? 'lève' : 'ne lève pas'} les pénalités de l’Exposition et du temps, jusqu’à la fin de l’Étape`, () => {
+      const jouees = sousLaPluie(2, { temperature: { id: MOITEUR }, physicalTestMod: -10 });
+      voyagerJusquALArrivee(pluieAuDepart(...rate));
+      const poste = de(jouees, 'etapePosteEnBande')[0];
+      const rencontre = de(jouees, 'rencontreDeVoyage')[0];
+      const suivante = de(jouees, 'etape-meteo')[1];
+      expect([penalites(poste.voyageur) > 0, poste.subi], 'prémisse : l’Exposition ratée pèse à l’Activité').toEqual([true, 'pluie']);
+      expect([penalites(rencontre.voyageur) > 0, rencontre.subi]).toEqual(leve ? [false, undefined] : [true, 'pluie']);
+      expect(penalites(suivante.voyageur) > 0, 'l’Étape finie, elles reviennent').toBe(true);
+    });
+  }
+
+  describe('un temps qui effraie les bêtes d’un Trait : le Test de chaque cavalier, sinon la bête s’enfuit ; Lustria 83 l.56 ; EDOC 08 l.233', () => {
+    const effraie = (trait: Id<'trait'>): Variante['pluie'] => ({ consequence: {
+      kind: 'test', test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire', chacun: 'pourSoi', gate: { kind: 'beteAuTrait', trait: { id: trait } } },
+      reussite: { kind: 'sequence', etapes: [] },
+      echec: { kind: 'sequence', etapes: [
+        { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'montureEnFuite', auTrait: { id: 'dresse-monture' } }] } },
+        { kind: 'effet', effet: { type: 'ops', on: { volontaires: 'Chercher la bête' }, ops: [{ op: 'montureRetrouvee' }] } },
+        { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'monturePerdue' }] } },
+      ] },
+    } });
+    const DRESSE = 'dresse-monture';
+    const bete = (uid: string, ownerId: string): Possession => ({ uid, ownerId, nature: 'bete', ref: { id: BETE_DE_FIXTURE }, learnedTraits: [DRESSE], location: { kind: 'avec-son-proprietaire' }, items: [] } as Possession);
+    /** Hilda et Otto en route, `betes` avec eux, la première Étape sous le temps qui effraie les bêtes du Trait `trait`, chaque
+     *  Test au d100 `d100` ; rend les testés, les bêtes perdues et la cause écrite de la fuite. */
+    function chevaucher(betes: Possession[], d100: number, volontaire: boolean, trait: Id<'trait'> = DRESSE) {
+      sousLaPluie(1, effraie(trait), 'approvisionnement');
+      banc.setState({ party: [hilda(), { ...otto(), id: 'o' }], possessions: betes });
+      const testes = new Set<string>();
+      const poserLeDe: PoseDe = (etape, rangee) => {
+        if (etape.kind !== 'testDeChacun') return pluieAuDepart()(etape, rangee);
+        for (const { id } of etape.participants ?? []) testes.add(id);
+        return d100;
+      };
+      voyagerJusquALArrivee(poserLeDe, (etape) => (etape.kind === 'volontaireDeFlux' ? (volontaire ? 'oui' : 'non') : undefined));
+      return {
+        testes: [...testes], perdues: get().possessions.filter((p) => p.destroyed).map((p) => p.uid),
+        causes: get().journal.flatMap((e) => (e.sorte === 'donnee' && e.detail?.nature === 'beteEnFuite' ? [[e.cible, e.detail.proprietaire]] : [])),
+      };
+    }
+
+    it('seul le cavalier d’une bête du Trait le passe ; sa réussite la retient', () => {
+      expect(chevaucher([bete('m1', 'o')], 5, false)).toEqual({ testes: ['o'], perdues: [], causes: [] });
+    });
+    it('raté, sans volontaire : la bête du cavalier est perdue, sous le nom du temps', () => {
+      expect(chevaucher([bete('m1', 'o')], 96, false)).toEqual({ testes: ['o'], perdues: ['m1'], causes: [[{ category: 'weatherConditions', id: 'pluie' }, 'Otto']] });
+    });
+    it('raté, un volontaire : elle est retrouvée', () => {
+      expect(chevaucher([bete('m1', 'o')], 96, true).perdues).toEqual([]);
+    });
+    it('deux cavaliers : chacun son Test et sa bête', () => {
+      const { testes, perdues } = chevaucher([bete('m1', 'h'), bete('m2', 'o')], 96, false);
+      expect([testes, perdues]).toEqual([['h', 'o'], ['m1', 'm2']]);
+    });
+    it('la bête de bât du Trait compte, à côté d’une monture sans lui', () => {
+      const monture = { ...bete('m1', 'o'), learnedTraits: [] } as Possession;
+      expect(chevaucher([monture, bete('m2', 'o')], 96, false)).toMatchObject({ testes: ['o'], perdues: ['m2'] });
+    });
+    for (const maitre of ['h', 'o']) {
+      it(`deux bêtes du Trait au même héros (${maitre}) : un Test, et le dé en fait fuir une`, () => {
+        const { testes, perdues, causes } = chevaucher([bete('m1', maitre), bete('m2', maitre)], 96, false);
+        expect([testes, perdues.length, causes.length]).toEqual([[maitre], 1, 1]);
+      });
+    }
+    it('aucune bête du Trait : aucun Test', () => {
+      expect(chevaucher([bete('m1', 'o')], 96, false, 'nerveux')).toEqual({ testes: [], perdues: [], causes: [] });
+    });
   });
 });

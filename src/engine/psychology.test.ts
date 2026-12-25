@@ -9,7 +9,6 @@ import {
   psychBranchOps,
   isFrenzyCapable,
   targetedTrigger,
-  calmeDAcquisition,
   ciblesDeTrauma,
   traitAcquis,
   TRAITS_DE_TRAUMA,
@@ -18,10 +17,8 @@ import {
   sourceCombattant,
   vise,
 } from './psychology';
-import { makeRNG } from './dice';
 import type { Combatant } from './types';
 import { applyOps } from './ops';
-import { deFixe } from './dice.testkit';
 import { ciblePsy } from './psych/ciblage';
 import { AUX_ARMES_DE_TEST, catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -76,7 +73,7 @@ describe('Psychologie (pur)', () => {
       id: 'c', label: 'c', kind: 'heros', characteristics: { 'force-mentale': 30 }, skills: [], talents: [], psychTraits: [], psychState: [], traits: [], groups: [],
       wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, armour: {} as never, weapons: [],
     }) as unknown as Combatant;
-    applyOps(c, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 3 }, { success: false }, cat), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(2), issue: issueDeMarge(-2), catalogue: cat });
+    applyOps(c, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 3 }, { success: false }, cat), { auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-2), catalogue: cat });
     expect(c.conditions.find((k) => k.id === 'brise')?.value).toBe(5);
     expect(c.psychState).toEqual([{ type: 'peur', sourceId: 'o', indice: 3, calmeDR: 0, surmontee: false }]);
   });
@@ -136,7 +133,6 @@ describe('Psychologie (pur)', () => {
 
 describe('Acquisition de Traits psychologiques (ADE II Annexe I, règle FACULTATIVE)', () => {
   // RNG fixe (un d100 constant) — fail (roll 100) / success (roll 1), déterministe.
-  const fixed = deFixe;
   const mk = (p: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
     id: 's', name: 'S', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
@@ -144,24 +140,6 @@ describe('Acquisition de Traits psychologiques (ADE II Annexe I, règle FACULTAT
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, armour: {} as never, weapons: [],
     ...p,
   }) as unknown as Combatant);
-
-  const catalogueDAcquisition = (active: boolean) => catalogueDeTest({ ...livre, regles: { 'psycho-acquisition-optionnelle': active } });
-
-  it('le Test de Calme d’acquisition est INERTE tant que la règle est éteinte (défaut)', () => {
-    const c = mk();
-    const cat = catalogueDAcquisition(false);
-    expect(calmeDAcquisition(c, 'intermediaire', fixed(100), cat)).toBeNull();
-    expect(calmeDAcquisition(c, 'accessible', fixed(100), cat)).toBeNull();
-  });
-
-  it('Animosité sur Destin : Calme Intermédiaire (+0) (ADE II 09 l.15) ; Ambition irréalisable : Calme Accessible (+20) (l.21)', () => {
-    const c = mk();
-    const cat = catalogueDAcquisition(true);
-    expect(calmeDAcquisition(c, 'intermediaire', fixed(50), cat)!.target).toBe(calmeValue(c, cat));
-    expect(calmeDAcquisition(c, 'accessible', fixed(50), cat)!.target).toBe(calmeValue(c, cat) + 20);
-    expect(calmeDAcquisition(c, 'accessible', fixed(100), cat)!.success).toBe(false);
-    expect(calmeDAcquisition(c, 'accessible', fixed(1), cat)!.success).toBe(true);
-  });
 
   it('Trauma : Hostilité (Animosité) ou Haine envers un Groupe, ou une Phobie, sans défaut (LDB 21 l.93 ; arbitrage du 2026-11-18)', () => {
     expect([...TRAITS_DE_TRAUMA].sort()).toEqual(['animosite', 'haine', 'phobie']);
@@ -278,14 +256,17 @@ describe('Les lectures de Psychologie suivent le catalogue de leur partie', () =
     ]);
     expect(lireC).not.toHaveBeenCalled();
   });
+});
 
-  it('le Calme d’acquisition jette 96 avec les bandes automatiques de cette partie', () => {
-    const jets = catalogues.map((cat) => calmeDAcquisition(porteur, 'intermediaire', deFixe(96), cat));
-    expect(jets).toMatchObject([
-      { roll: 96, success: true },
-      { roll: 96, success: false },
-      { roll: 96, success: true },
-    ]);
-    expect(lireC).not.toHaveBeenCalled();
+describe('ignoreAnimosity nomme ses psychologies (palliatif viridescent, HEPG 09 l.154-160)', () => {
+  it('tait la Haine et la Frénésie qu’il nomme, l’Animosité qu’il ne nomme pas reste', () => {
+    const c = {
+      psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }, { type: 'haine', cible: ciblePsy.groupe('skaven') }, { type: 'frenesie' }],
+      activeEffects: [],
+    } as unknown as Combatant;
+    expect(isFrenzyCapable(c, cat)).toBe(true);
+    c.activeEffects = [{ label: 'Palliatif', bonus: 0, ignoreAnimosity: ['haine', 'frenesie'] }] as never;
+    expect(effectivePsychTraits(c, cat).map((p) => p.type)).toEqual(['animosite']);
+    expect(isFrenzyCapable(c, cat)).toBe(false);
   });
 });

@@ -1,8 +1,10 @@
 import { sizeFromProfile, sizeFromTalents, type SizeCategory } from '../../../engine/size';
 import type { z } from 'zod';
 import type { RefDesignee } from '../grammaire/ref';
-import type { harvestRaritySchema } from '../grammaire/valeurs';
+import type { harvestRaritySchema, moneySchema } from '../grammaire/valeurs';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';
+import { niveauAdapte } from './adaptations';
+import { competencesEchangeables, type PorteurDEchange } from './echanges';
 import { memoParIdentiteEtDeps } from '../../../lib/memoParIdentite';
 
 /** LDB 10 l.943 */
@@ -94,16 +96,24 @@ export const niveauVise = (careerId: string, rang: number, id: string | undefine
   entreesDeNiveau(careerId, cat).find((l) => l.level === rang && (id === undefined || l.id === id));
 
 /** Les entrées de Niveau qu'un personnage a prises (`Combatant.niveauxPris`). */
-export type PorteurDeNiveaux = { readonly niveauxPris?: Readonly<Record<string, readonly string[]>> };
+export type PorteurDeNiveaux = PorteurDEchange & { readonly niveauxPris?: Readonly<Record<string, readonly string[]>> };
 
-/** La ligne du héros dans la carrière, triée par rang : la ligne d'origine, un rang aux entrées prises (`niveauxPris`) tenu
- *  par elles, la dernière prise en tête. #7492 */
+/** Le Niveau `n` tel que l'offre l'origine du porteur `p` : adapté à son espèce (`niveauAdapte`), puis ses Compétences d'armes
+ *  échangeables (`competencesEchangeables`). */
+export function niveauDuPorteur(n: NiveauDeCarriere, p: PorteurDEchange, cat: Catalogue): NiveauDeCarriere {
+  const adapte = niveauAdapte(n, p, cat);
+  const skills = competencesEchangeables(adapte.skills, p, cat);
+  return skills === adapte.skills ? adapte : { ...adapte, skills: [...skills] };
+}
+
+/** La ligne du héros dans la carrière, triée par rang, chaque Niveau tel que sa race l'offre (`niveauDuPorteur`) : la ligne
+ *  d'origine, un rang aux entrées prises (`niveauxPris`) tenu par elles, la dernière prise en tête. #7492 */
 export function ligneDuHeros(hero: PorteurDeNiveaux, careerId: string, cat: Catalogue): readonly NiveauDeCarriere[] {
   const origine = levelsForCareer(careerId, cat);
   const pris = hero.niveauxPris?.[careerId];
-  if (!pris) return origine;
+  if (!pris) return origine.map((n) => niveauDuPorteur(n, hero, cat));
   const tenus = entreesDeNiveau(careerId, cat).filter((l) => pris.includes(l.id)).sort((a, b) => pris.indexOf(b.id) - pris.indexOf(a.id));
-  return [...tenus, ...origine.filter((l) => !tenus.some((x) => x.level === l.level))].sort((a, b) => a.level - b.level);
+  return [...tenus, ...origine.filter((l) => !tenus.some((x) => x.level === l.level))].sort((a, b) => a.level - b.level).map((n) => niveauDuPorteur(n, hero, cat));
 }
 
 /** Les Niveaux de la carrière que `careerId` prolonge, sous son premier niveau, dans la ligne du héros, et ceux qu'elle prolonge
@@ -137,6 +147,11 @@ export function rareteDeLaCreature(creature: ProfilARecolter, cat: Catalogue): z
   }
   return undefined;
 }
+
+/** Le coût de la pitance de `creature` par semaine : la sienne, sinon celle du plus proche de ses genres qui en dit une.
+ *  AA 09 l.167 */
+export const pitanceDeLaCreature = (creature: Pick<EntreeDuDataset<'creatures'>, 'genre' | 'pitance'>, cat: Catalogue): z.infer<typeof moneySchema> | undefined =>
+  (creature.pitance ?? genresDeLaCreature(creature, cat).find((e) => e.pitance)?.pitance)?.parSemaine;
 
 /** LDB 77 l.7 */
 export const profilsStandardDe = (especes: readonly Pick<EntreeDuDataset<'species'>, 'profilStandard'>[]): string[] =>

@@ -7,7 +7,6 @@ import { sousLeBanc } from './save.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { effectiveArmourAt } from '../../engine/characteristics';
 import { tickDurations } from '../../engine/conditions';
-import { makeRNG } from '../../engine/dice';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { damageArmour, emptyArmour, estUneVraieArme, itemFromTrappingById, lacherLArme, recomputeLoadout } from '../../engine/items';
 import { applyOps } from '../../engine/ops';
@@ -60,7 +59,7 @@ describe('snapshotSave — l’état du JEU, jamais l’interface d’un hôte',
     const jeu = Object.keys(etatInitialDuJeu());
     const cles = Object.keys(save.data);
     expect(cles.filter((k) => !jeu.includes(k)), 'une clé de la save hors `EtatDeJeu`').toEqual([]);
-    expect(jeu.filter((k) => !cles.includes(k))).toEqual(['tailleDuGroupe', 'formatDuContenu', 'successionDuPatron', 'tientUneReserve', 'offreLesPretires', 'richesseDeDepartDeCompagnie', 'profilsDeCompagnie', 'reglageDuTour', 'campaignNarratif', 'levee', 'recapAjourne']);
+    expect(jeu.filter((k) => !cles.includes(k))).toEqual(['tailleDuGroupe', 'formatDuContenu', 'successionDuPatron', 'offreLesPretires', 'richesseDeDepartDeCompagnie', 'profilsDeCompagnie', 'reglageDuTour', 'campaignNarratif', 'levee', 'recapAjourne']);
     expect(save).toMatchObject({ version: FORMAT_SAVE, savedAt: '2026-10-27T00:00:00.000Z', sceneLabel: etatInitialDuJeu().compagnies[0].label, gameTime: etatInitialDuJeu().gameTime });
     expect(save.rules).toEqual({ 'regle-x': true });
   });
@@ -102,7 +101,7 @@ describe('lireSave — format courant', () => {
     expect(adverse.items ?? []).toEqual([]);
 
     applyOps(porteur, [{ op: 'grantTrait', trait: { id: 'armure', value: 2, matiere: 'peau' }, durationRounds: 1 }], { auteurId: null,
-      idNeuf: idsDeTest, rng: makeRNG(1), source: { kind: 'trait', id: 'metamorphose' },
+      idNeuf: idsDeTest, source: { kind: 'trait', id: 'metamorphose' },
     });
     expect(damageArmour(porteur, 'corps')).toMatchObject({ genre: 'objet', valeur: -1, issue: 'usee' });
     lacherLArme(adverse, arme);
@@ -202,7 +201,7 @@ describe('lireSave — reprise ou refus', () => {
     const courante = snapshotSave(sousLeBanc({ ...base, vessel, travelPlan }), 'x');
     const relue = lireSave(exporterLaSauvegarde(courante), null);
     if (typeof relue === 'string') throw new Error(relue);
-    expect(chargerLaSave(relue).etat.travelPlan?.vehicle).toMatchObject({ creatureId: vehicleId, milieuNaval: 'maritime' });
+    expect(chargerLaSave(relue).etat.travelPlan?.vehicle).toMatchObject({ creatureId: vehicleId, voie: 'maritime' });
 
     const ancienne = snapshotSave(sousLeBanc({ ...base, vessel: { ...vessel, vehicleId: 'barge' } }), 'x');
     for (const version of ['75cda557adb5237f', 'a198864262579dc1']) {
@@ -213,6 +212,11 @@ describe('lireSave — reprise ou refus', () => {
   it('refuse le format qui persistait les semaines de sept jours et les anciennes Cartes marines (#2404)', () => {
     const save = snapshotSave(sousLeBanc(etatInitialDuJeu()), '2026-11-20T00:00:00.000Z');
     expect(lireSave(exporterLaSauvegarde({ ...save, version: '188b93914cd22280' }), null)).toBe('autreFormat');
+  });
+
+  it('refuse le format dont la coque de voyage portait un milieu naval, non une voie du catalogue (#7491)', () => {
+    const save = snapshotSave(sousLeBanc(etatInitialDuJeu()), '2026-12-22T00:00:00.000Z');
+    expect(lireSave(exporterLaSauvegarde({ ...save, version: '5225d22ac6d611f6' }), null)).toBe('autreFormat');
   });
 
   it('la lecture rend la save exportée, ou la cause du refus', () => {
@@ -358,12 +362,13 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
 
 describe('refusDeSauvegarde — l’hôte hors combat seul écrit la save', () => {
   it('en combat : `combat` ; le groupe anéanti : `aneanti` ; d’un autre siège que l’hôte : `invite` ; sinon rien', () => {
-    const enCombat = { battle: {} as BattleState, serieSubie: null, partyWiped: false };
+    const enCombat = { battle: {} as BattleState, massBattle: null, serieSubie: null, partyWiped: false };
     expect(refusDeSauvegarde(enCombat, 0)).toBe('combat');
     expect(refusDeSauvegarde(enCombat, 2)).toBe('combat');
-    expect(refusDeSauvegarde({ battle: null, serieSubie: null, partyWiped: false }, 2)).toBe('invite');
-    expect(refusDeSauvegarde({ battle: null, serieSubie: null, partyWiped: true }, 0), 'MyEdO/game#7404').toBe('aneanti');
-    expect(refusDeSauvegarde({ battle: null, serieSubie: null, partyWiped: false }, 0)).toBeNull();
+    expect(refusDeSauvegarde({ ...enCombat, battle: null, massBattle: {} as EtatDeJeu['massBattle'] }, 0), 'la bataille de masse, que la save ne porte pas (MyEdO/game#7672)').toBe('combat');
+    expect(refusDeSauvegarde({ battle: null, massBattle: null, serieSubie: null, partyWiped: false }, 2)).toBe('invite');
+    expect(refusDeSauvegarde({ battle: null, massBattle: null, serieSubie: null, partyWiped: true }, 0), 'MyEdO/game#7404').toBe('aneanti');
+    expect(refusDeSauvegarde({ battle: null, massBattle: null, serieSubie: null, partyWiped: false }, 0)).toBeNull();
   });
 });
 
@@ -377,10 +382,10 @@ describe('le point de reprise — l’arrivée dans une autre scène d’une cam
 
   it('il se garde pour une campagne lancée, hors combat et au siège de l’hôte ; jamais pour un scénario de test', () => {
     const campagne = { scenes: [], narratif: { chapitres: [] } as unknown as NonNullable<EtatDeJeu['campaignNarratif']>, startSceneId: 's', projet: { id: 'campagne' } };
-    const calme = { battle: null, serieSubie: null, partyWiped: false };
+    const calme = { battle: null, massBattle: null, serieSubie: null, partyWiped: false };
     expect(pointDeRepriseAGarder({ ...calme, campaignDoc: campagne }, 0)).toBe(true);
     expect(pointDeRepriseAGarder({ ...calme, campaignDoc: campagne }, 1), 'un invité').toBe(false);
-    expect(pointDeRepriseAGarder({ battle: {} as BattleState, serieSubie: null, partyWiped: false, campaignDoc: campagne }, 0), 'en combat').toBe(false);
+    expect(pointDeRepriseAGarder({ battle: {} as BattleState, massBattle: null, serieSubie: null, partyWiped: false, campaignDoc: campagne }, 0), 'en combat').toBe(false);
     expect(pointDeRepriseAGarder({ ...calme, partyWiped: true, campaignDoc: campagne }, 0), 'le groupe anéanti').toBe(false);
     expect(pointDeRepriseAGarder({ ...calme, campaignDoc: { ...campagne, projet: null } }, 0), 'un scénario de test').toBe(false);
     expect(pointDeRepriseAGarder({ ...calme, campaignDoc: null }, 0), 'aucun paquet').toBe(false);

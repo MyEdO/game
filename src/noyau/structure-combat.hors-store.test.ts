@@ -43,6 +43,7 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { critiquesDeStructureDe, donneeDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, issue } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -204,7 +205,7 @@ describe('Structures de siège — à 0 Blessure, la Structure reste debout (AA 
     it(`'${mode}' : usesSuddenDeath est faux pour une Structure et un navire ; vrai pour un PNJ non important`, () => {
       regimeDesBlessures(mode);
       const { S, b } = start('porte');
-      const nav = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 });
+      const nav = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 }, sourceDeLaGraine);
       expect(usesSuddenDeath(S!)).toBe(false);
       expect(usesSuddenDeath(nav)).toBe(false);
       const pnj = b.combatants.find((c) => c.kind === 'ennemi' && !c.important);

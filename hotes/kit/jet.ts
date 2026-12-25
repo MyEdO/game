@@ -7,7 +7,7 @@
  */
 import type { Entite, Jet, Puce } from '../../src/hote/elements';
 import { auxPlaces, PLACES, type AuxPlaces } from './ecran';
-import type { DessinsDeLHote } from './elements';
+import { eprouve, quiJette, type DessinsDeLHote } from './elements';
 import { esc, moinsPlus, picto, type Apercu, type Reglage } from './kit';
 import { separateur } from './listes';
 import { d10, reserves, sceau } from './marques';
@@ -32,11 +32,14 @@ export const camp = ({ cote = '', portrait, nom: nomme, ligne, rangee = '', issu
   }, 'camp', PLACES[`fenetre/${ici}`])}</div>`;
 };
 
-/** Le sens d'un jet tombé : sa couleur et l'état de son sceau. */
-export type SensDuJet = 'reussite' | 'echec' | 'critique';
+/** Le sens d'un jet tombé : sa couleur et l'état de son sceau ; vide, un dé qui ne réussit ni n'échoue, à l'encre. */
+export type SensDuJet = 'reussite' | 'echec' | 'critique' | '';
 
 /** Le sens du jet `j` : critique quand il l'est, sinon celui de son ton. */
-export const sensDuJet = (j: Pick<Jet, 'ton' | 'critique'>): SensDuJet => (j.critique ? 'critique' : j.ton === 'reussite' ? 'reussite' : 'echec');
+export const sensDuJet = (j: Pick<Jet, 'ton' | 'critique'>): SensDuJet => (j.critique ? 'critique' : j.ton === 'reussite' ? 'reussite' : j.ton === 'neutre' ? '' : 'echec');
+
+/** Le mot d'un verdict, qui s'ouvre par une majuscule. */
+const enTete = (mot: string): string => mot.charAt(0).toUpperCase() + mot.slice(1);
 
 /** Le camp d'un testeur (`camp`) : la rangée de son `seuil`, de ses deux `des` et du
  *  sceau `grand` de son `total` (vide avant le dé), l'état du sceau suivant le `sens` ; des dés qui se règlent portent
@@ -48,7 +51,7 @@ export const campDuTesteur = ({ cote = '', portrait, nom: nomme, ligne, seuil, d
 }): string => camp({
   cote, portrait, nom: nomme, ligne, attrs,
   rangee: `<div class="des${reglages ? ' regles' : ''}" data-primitive="campDuTesteur"><span class="seuil">${seuil}</span>${des.map((d, k) => (reglages ? `<div class="de-regle">${d10(d)}${moinsPlus('', reglages[k])}</div>` : d10(d))).join('')}${sceau(total ?? '', 'grand', { etat: total == null ? 'vide' : sens === 'echec' ? '' : sens })}</div>`,
-  issue: total == null ? '' : `<div class="issue ${sens}" data-primitive="campDuTesteur">${sens === 'critique' ? etiquette({ texte: mot, teinte: 'or' }) : `<b>${mot}</b>`} ${dr}</div>`,
+  issue: total == null ? '' : `<div class="issue ${sens}" data-primitive="campDuTesteur">${sens === 'critique' ? etiquette({ texte: mot, teinte: 'or' }) : `<b>${enTete(mot)}</b>`} ${dr}</div>`,
 });
 
 /** Ce que le kit écrit lui-même d'un Test joué. */
@@ -70,11 +73,11 @@ export function apercuDuTest(jet: Jet, d: DessinsDeLHote): Apercu {
       ...puces.map((p) => rangee(p.libelle, esc(p.valeur ?? ''), false)),
     ];
   const lanceurs = roles.length ? roles.map((r) => ({ nom: r.nom, combattant: r.elements.find((e) => e.type === 'portrait')?.combattant ?? null, reserves: r.reserves }))
-    : [{ nom: jet.qui ?? '', combattant: jet.combattant, reserves: jet.reserves }];
+    : [{ nom: quiJette(jet), combattant: jet.combattant, reserves: jet.reserves }];
   const jetons = lanceurs.flatMap((l) => (l.reserves ?? []).slice(0, 1).map((p) => ({ p, l })));
   const reserve = jetons[0]?.p.icone;
   return {
-    nom: jet.libelle, nature: [jet.qui, jet.poste?.nom].filter(Boolean).join(' · '),
+    nom: jet.libelle, nature: [quiJette(jet), ...eprouve(jet).filter((t) => t !== jet.libelle)].filter(Boolean).join(' · '),
     corps: tableDApercu(lignes.join('')) + (jetons.length ? `<div class="pied"><div class="chance">${reserve ? picto(d.icone(reserve), 20, '', 1.8) : ''}${reserves(jetons.map(({ p, l }) => ({
       valeur: Number(p.valeur), icone: l.combattant ? d.portrait(l.combattant, 'menu') : '', nom: esc([p.libelle, l.nom].filter(Boolean).join(' · ')),
     })))}</div></div>` : ''),
@@ -84,10 +87,10 @@ export function apercuDuTest(jet: Jet, d: DessinsDeLHote): Apercu {
 /** Le verdict d'un jet tombé, au centre : le cadre du centre et ses cinq places (`PLACES_DE_L_ISSUE`), les mêmes quelle
  *  que soit la situation : sur quoi il porte (`sous`) ; l'issue en un `mot`, de la couleur de son `sens` ; les
  *  `consequences` ; le `dr` en petit ; la `phrase` d'issue. Le contenu de chaque place de la fenêtre. */
-export const verdict = ({ sous, mot, sens, consequences: suites, dr, phrase }: { sous: string; mot: string; sens: SensDuJet | ''; consequences: string; dr: string; phrase: string }): AuxPlaces => ({
+export const verdict = ({ sous, mot, sens, consequences: suites, dr, phrase }: { sous: string; mot: string; sens: SensDuJet; consequences: string; dr: string; phrase: string }): AuxPlaces => ({
   centre: '<div id="verdict" class="grille" data-primitive="verdict"></div>',
   'issue-sous': sousTitre({ texte: sous, cle: 'sous-titre' }),
-  'issue-mot': `<div class="mot-du-jet gothique ${sens}" data-primitive="verdict" data-texte="issue"><span>${mot}</span></div>`,
+  'issue-mot': `<div class="mot-du-jet gothique ${sens}" data-primitive="verdict" data-texte="issue"><span>${enTete(mot)}</span></div>`,
   'issue-consequences': suites,
   'issue-dr': `<div class="dr-du-jet rubrique" data-primitive="verdict" data-texte="DR">${dr}</div>`,
   'issue-phrase': glose({ texte: phrase, cle: 'phrase d\'issue' }),

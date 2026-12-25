@@ -56,7 +56,8 @@
         "skill": {
           "id": "corps-a-corps"
         },
-        "bonus": 1
+        "bonus": 1,
+        "surReussite": true
       }
     ]
   },
@@ -116,9 +117,10 @@
     },
     "crewOps": [
       {
-        "op": "charDRBonus",
-        "characteristic": "sociabilite",
-        "bonus": 1
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "contexte": "apaiserLEquipage"
       }
     ]
   },
@@ -151,6 +153,11 @@
           "id": "perception"
         },
         "mod": 10
+      },
+      {
+        "op": "testMod",
+        "amount": 20,
+        "contexte": "endormissement"
       }
     ]
   },
@@ -209,7 +216,8 @@
       {
         "op": "testMod",
         "amount": 20,
-        "characteristic": "sociabilite"
+        "characteristic": "sociabilite",
+        "contexte": "equipage"
       }
     ]
   }

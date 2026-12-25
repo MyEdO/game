@@ -36,7 +36,6 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { battleRng } from './battleRng';
 import type { CascadeApplier } from './cascade';
 import { etapeDeRecuperation, issueDeLaRecuperation } from './combat/recover';
 import { applyLeafOps, MAIN_RENDUE } from './combatEffects';
@@ -48,7 +47,7 @@ import {
 import type { Get, Set } from './flowTypes';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep, Cloture, Suite } from './pendings';
 import { progresDeLEtape } from './progresEtendu';
 import {
   CONDUITE_D_ATTELAGE,
@@ -60,7 +59,7 @@ import {
   vehiculeAuPas,
   vehiculeHorsDUsage,
 } from './problemeDeVehicule';
-import { bandStep, choiceStep, dieStep, displayStep, idDansLaSequence, monoStep, stepPrecision, tableStep } from './rollSeam';
+import { bandStep, choiceStep, dieStep, displayStep, idDansLaSequence, monoStep, sourceSansDe, stepPrecision, tableStep } from './rollSeam';
 import {
   SEQUENCE_HARD_MAX_ROUNDS,
   type MancheClose,
@@ -70,6 +69,7 @@ import {
   type SequenceState,
   type SequenceVerdict,
 } from './sequenceContract';
+import { tempsSubiPar } from './meteoDuLieu';
 import { setSequenceChargeUtile, startSequence } from './sequenceCore';
 import { jetSurfaced, siegeDe } from './sieges';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -218,7 +218,7 @@ const milieux = (s: JeuLu, p: CampsDePoursuite): readonly string[] => milieuxDeL
 /** Joue `ops` sur `c`, et rend ce qu'elles disent ; un dé qu'elles demandent s'ouvre en étape (`applyLeafOps`). */
 function infliger(get: Get, set: Set, c: Combatant, ops: readonly GameOp[], label?: PlayerText): EntreeDuJournal[] {
   if (!ops.length) return [];
-  const lignes = applyLeafOps(get, set, c, { type: 'ops', ops: [...ops], ...(label ? { label } : {}) }, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source: REGLE });
+  const lignes = applyLeafOps(get, set, c, { type: 'ops', ops: [...ops], ...(label ? { label } : {}) }, { idNeuf: get().forgerUnId, auteurId: null, source: REGLE });
   set(touchActors(get()));
   return lignes === MAIN_RENDUE ? [] : lignes;
 }
@@ -243,8 +243,9 @@ function subirLObstacle(get: Get, set: Set, id: string, ops: readonly GameOp[], 
   ];
 }
 
-/** Le Test imposé au seul `actor`. */
-const testDe = (actor: Combatant) => ({ groupe: { membres: [actor], impose: actor, sansSoutien: true as const } });
+/** Le Test imposé au seul `actor`, sous le temps qu'il subit (`tempsSubiPar`), sa `ligne` jointe. EDOC 08 l.82 */
+const testDe = <L extends object>(get: Get, actor: Combatant, ligne?: L) =>
+  ({ groupe: { membres: [actor], impose: actor, sansSoutien: true as const }, ligne: { temps: (h: Combatant) => tempsSubiPar(get(), h.id), ...ligne } });
 
 const stupefiant = (r: JetPose, cat: Catalogue): boolean => !r.success && r.sl <= -getTestPolicy(cat).paliers.stupefiant;
 const impressionnant = (r: JetPose, cat: Catalogue): boolean => !r.success && r.sl <= -getTestPolicy(cat).paliers.impressionnant;
@@ -261,7 +262,7 @@ function atteler(s: JeuLu, camps: CampsDePoursuite): Pick<CourseEnPoints, 'fuyar
   const cocher = maxBy(bord.filter((h) => peutTenter(h, CONDUITE_D_ATTELAGE, cat)), (h) => testValue(h, CONDUITE_D_ATTELAGE, undefined, cat))?.item;
   const bete = trait && garanti(mountProfileById(trait.montureId, cat)?.creatureIds[0], trait.montureId, 'bête de trait');
   if (!cocher || !bete) return { fuyards: camps.fuyards, poursuivants: camps.poursuivants, ...(camps.fiches ? { fiches: camps.fiches } : {}), figurants: [] };
-  const betes = spawnEnemy({ ref: bete }, 'attelage', undefined, undefined, cat);
+  const betes = spawnEnemy({ ref: bete }, 'attelage', undefined, sourceSansDe, undefined, cat);
   return {
     fuyards: camps.fuyards, poursuivants: camps.poursuivants, [role]: camps[role].filter((c) => c.id === cocher.id), fiches: [...(camps.fiches ?? []), betes], figurants: [betes.id],
     attelage: { cocher: cocher.id, betes: betes.id, passagers: bord.filter((h) => h !== cocher).map((h) => h.id) },
@@ -347,7 +348,7 @@ function etapeDeLEntrave(get: Get, p: CourseEnPoints, c: Coureur): BuiltCascadeS
   const cat = catalogueDu(get());
   const nom = nomDe(c.h);
   if (p.etrier[c.h.id] !== undefined) {
-    return monoStep({ ...carte(get, 'courseEtrierDegagement', c.h.id), label: t('step.course.etrierDegage', { nom }), ...testDe(c.h), test: { skill: { id: 'athletisme' } }, difficulty: 'intermediaire', stake: enjeu(cat) }, cat);
+    return monoStep({ ...carte(get, 'courseEtrierDegagement', c.h.id), label: t('step.course.etrierDegage', { nom }), ...testDe(get, c.h), test: { skill: { id: 'athletisme' } }, difficulty: 'intermediaire', stake: enjeu(cat) }, cat);
   }
   const pris = [c.h, c.corps].find((x) => prise(x, cat));
   const etat = pris && prise(pris, cat);
@@ -382,9 +383,8 @@ function etapeQuiNegocie(get: Get, c: Coureur, pose: ObstaclePose, percu: boolea
   const o = obstacleDe(s, pose.rangee);
   const surLeDR = drDePoursuite(s, c.h, c.role, c.skill);
   return monoStep({
-    ...carte(get, 'courseFranchir', c.h.id, { obstacle: pose.uid }), label: t('step.course.negocier', { nom: nomDe(c.h), obstacle: dataLabel(o.label) }), ...testDe(c.h),
+    ...carte(get, 'courseFranchir', c.h.id, { obstacle: pose.uid }), label: t('step.course.negocier', { nom: nomDe(c.h), obstacle: dataLabel(o.label) }), ...testDe(get, c.h, { surLeDR: () => surLeDR }),
     test: { skill: c.allure === 'aPied' ? o.skill : { id: c.skill } }, difficulty: percu ? o.difficulty : o.inapercu ?? o.difficulty,
-    ...(surLeDR.length ? { ligne: { surLeDR: () => surLeDR } } : {}),
     stake: combatStakeRef('poursuite-negocier', { values: { obstacle: o.label } }, cat),
   }, cat);
 }
@@ -412,7 +412,7 @@ function etapesDesObstacles(get: Get, p: CourseEnPoints): (BuiltCascadeStep | un
   return devantUnObstacle(s, p).map(({ c, pose }) => {
     const { perception } = obstacleDe(s, pose.rangee);
     return perception ? monoStep({
-      ...carte(get, 'coursePerception', c.h.id, { obstacle: pose.uid }), label: t('step.course.percevoir', { nom: nomDe(c.h) }), ...testDe(c.h),
+      ...carte(get, 'coursePerception', c.h.id, { obstacle: pose.uid }), label: t('step.course.percevoir', { nom: nomDe(c.h) }), ...testDe(get, c.h),
       test: { skill: { id: 'perception' } }, difficulty: perception, stake: enjeu(cat),
     }, cat) : etapeDevantLObstacle(get, p, c, pose, true);
   });
@@ -500,8 +500,8 @@ function etapesDEpuisement(get: Get, p: CourseEnPoints): (BuiltCascadeStep | und
   return essouffles(s, p).map(({ c, epreuve }) => {
     const pire: ModLine[] = epreuve.mod ? [{ label: t('ecran.jet.longueCourse'), value: epreuve.mod, famille: 'circonstance', ref: { category: 'regles', id: 'poursuite' } }] : [];
     return monoStep({
-      ...carte(get, 'courseEpuisement', c.h.id), label: t('step.course.epuisement', { nom: nomDe(c.corps) }), ...testDe(c.corps),
-      test: { skill: { id: 'resistance' } }, difficulty: epreuve.difficulty, ...(pire.length ? { ligne: { surLaCible: pire } } : {}), stake: enjeu(cat),
+      ...carte(get, 'courseEpuisement', c.h.id), label: t('step.course.epuisement', { nom: nomDe(c.corps) }), ...testDe(get, c.corps, { surLaCible: pire }),
+      test: { skill: { id: 'resistance' } }, difficulty: epreuve.difficulty, stake: enjeu(cat),
     }, cat);
   });
 }
@@ -517,8 +517,8 @@ function etapesDeLaRupture(get: Get, p: CourseEnPoints): (BuiltCascadeStep | und
     ...(coup ? [{ label: t('ecran.jet.coupRecu'), dr: DR_DU_COUP_RECU, famille: 'circonstance' as const, ref: { category: 'regles' as const, id: 'poursuite' } }] : []),
   ];
   return [monoStep({
-    ...carte(get, 'courseRupture', id), label: t('step.course.rupture', { nom: nomDe(c.h) }), ...testDe(c.h), test: { skill: { id: c.skill } },
-    difficulty: difficulteDeCourse(s, c, mouvementDe(s, c)), ...(surLeDR.length ? { ligne: { surLeDR: () => surLeDR } } : {}), stake: enjeu(cat),
+    ...carte(get, 'courseRupture', id), label: t('step.course.rupture', { nom: nomDe(c.h) }), ...testDe(get, c.h, { surLeDR: () => surLeDR }), test: { skill: { id: c.skill } },
+    difficulty: difficulteDeCourse(s, c, mouvementDe(s, c)), stake: enjeu(cat),
   }, cat)];
 }
 
@@ -658,25 +658,29 @@ const poser = (get: Get, set: Set, rangee: string, position: number, passes: rea
 /** Les étapes à insérer, celles que la porte a montées. */
 const inserer = (...etapes: (BuiltCascadeStep | undefined)[]): BuiltCascadeStep[] => etapes.filter((e) => e !== undefined);
 
-/** Le véhicule du cocher `id` subit la rangée `rangee` avec ses occupants : brisé, il les laisse à pied ; endommagé, il est
- *  tenu au pas. EDOC 07 l.266-286 */
-function briserLeVehicule(get: Get, set: Set, id: string, rangee: string, avant: readonly EntreeDuJournal[]): EntreeDuJournal[] {
+/** Le véhicule du cocher `id` subit la rangée `rangee` avec ses occupants ; ses dés tombés, la poursuite en tient compte
+ *  (`suivreLAttelage`), puis `suite`. EDOC 07 l.266-286 */
+function briserLeVehicule(get: Get, set: Set, id: string, rangee: string, avant: readonly EntreeDuJournal[], suite: Suite) {
+  const bord = [id, ...(laCourse(get).attelage?.passagers ?? [])];
+  const applique = infligerLeProbleme(get, set, rangee, porteurs(get(), laCourse(get), bord.map((x) => ({ id: x }))), avant);
+  return { applique, suite: [{ verbe: 'suivreLAttelage', cocher: id }, ...suite] satisfies Suite };
+}
+
+/** Le véhicule de `cocher`, brisé, laisse ses occupants à pied ; endommagé, il est tenu au pas. EDOC 07 l.266-286 */
+function suivreLAttelage(get: Get, set: Set, { cocher: id }: Extract<Cloture, { verbe: 'suivreLAttelage' }>): void {
   const { passagers = [] } = laCourse(get).attelage ?? {};
-  const bord = [id, ...passagers];
-  const lignes = infligerLeProbleme(get, set, rangee, porteurs(get(), laCourse(get), bord.map((x) => ({ id: x }))), avant);
-  const plan = garanti(get().travelPlan, rangee, 'trajet du véhicule');
+  const plan = garanti(get().travelPlan, id, 'trajet du véhicule');
   const cat = catalogueDu(get());
   finirAPied(get, set);
   if (vehiculeHorsDUsage(plan, cat)) {
     changer(get, set, (p) => {
       const cle = p.fuyards.some((c) => c.id === id) ? 'fuyards' : 'poursuivants';
       return {
-        [cle]: [...p[cle], ...passagers.map((x) => ({ id: x }))], aPied: [...p.aPied, ...bord], attelage: undefined,
+        [cle]: [...p[cle], ...passagers.map((x) => ({ id: x }))], aPied: [...p.aPied, id, ...passagers], attelage: undefined,
         positions: { ...p.positions, ...tableTotale(passagers, () => p.positions[id]) },
       };
     });
   } else if (vehiculeAuPas(plan, cat)) changer(get, set, (p) => ({ auPas: [...p.auPas, id] }));
-  return lignes;
 }
 
 /** La chute que vaut la dernière rangée du tableau de progression : à pied, À Terre ; en selle ou du véhicule, de haut, et un
@@ -692,7 +696,7 @@ function tomber(get: Get, set: Set, step: CascadeStep, id: string, r: JetPose): 
   }
   return {
     lignes, ...(c.allure === 'enSelle' && stupefiant(r, cat) ? {
-      suite: monoStep({ ...carte(get, 'courseEtrier', id), id: `${step.id}-etrier-${id}`, label: t('step.course.etrier', { nom: nomDe(c.h) }), ...testDe(c.h), test: { skill: { id: 'esquive' } }, difficulty: 'intermediaire', stake: enjeu(cat) }, cat),
+      suite: monoStep({ ...carte(get, 'courseEtrier', id), id: `${step.id}-etrier-${id}`, label: t('step.course.etrier', { nom: nomDe(c.h) }), ...testDe(get, c.h), test: { skill: { id: 'esquive' } }, difficulty: 'intermediaire', stake: enjeu(cat) }, cat),
     } : {}),
   };
 }
@@ -704,10 +708,10 @@ function etapeDEpreuve(get: Get, set: Set, step: CascadeStep, id: string, o: Obs
   const { test: { difficulty, ...sujet }, passant } = o.epreuve;
   let qui = coureur(get, id).h;
   if (passant) {
-    qui = spawnEnemy({ ref: passant.id }, `passant-${step.id}`, undefined, undefined, cat);
+    qui = spawnEnemy({ ref: passant.id }, `passant-${step.id}`, undefined, sourceSansDe, undefined, cat);
     changer(get, set, (p) => ({ fiches: [...(p.fiches ?? []), qui], figurants: [...p.figurants, qui.id] }));
   }
-  return monoStep({ ...carte(get, 'courseEpreuve', id, { rangee: o.id }), id: `${step.id}-epreuve`, label: dataLabel(o.label), ...testDe(qui), test: sujet, difficulty, stake: enjeu(cat) }, cat);
+  return monoStep({ ...carte(get, 'courseEpreuve', id, { rangee: o.id }), id: `${step.id}-epreuve`, label: dataLabel(o.label), ...testDe(get, qui), test: sujet, difficulty, stake: enjeu(cat) }, cat);
 }
 
 /** Ce que l'échec de `c` fait de l'Obstacle `pose` : il devient autre chose devant lui, en laisse un autre derrière lui, le
@@ -726,7 +730,7 @@ function etapeQuiDeploie(get: Get, step: CascadeStep, id: string, rangee: string
   const { deployer } = regleLue(get());
   const { h } = coureur(get, id);
   return monoStep({
-    ...carte(get, 'coursePoser', id, { rangee }), id: `${step.id}-deployer`, label: t('step.course.deployer', { nom: nomDe(h), obstacle: dataLabel(obstacleDe(get(), rangee).label) }), ...testDe(h),
+    ...carte(get, 'coursePoser', id, { rangee }), id: `${step.id}-deployer`, label: t('step.course.deployer', { nom: nomDe(h), obstacle: dataLabel(obstacleDe(get(), rangee).label) }), ...testDe(get, h),
     test: { skill: deployer.skill }, difficulty: deployer.difficulty, stake: enjeu(cat),
   }, cat);
 }
@@ -789,7 +793,7 @@ export const TABLES = {
       const s = get();
       const cat = catalogueDu(s);
       souffler(get, set, id);
-      const applique = issueDeLaRecuperation(get, prisDe(get, step), { ...step, result: r });
+      const applique = issueDeLaRecuperation(get, set, prisDe(get, step), { ...step, result: r });
       set(touchActors(get()));
       const enlise = laCourse(get).enlises[id];
       if (!enlise) return { applique };
@@ -813,7 +817,7 @@ export const TABLES = {
         return { applique: [...applique, ...noyade] };
       }
       const { difficulty, ...sujet } = enlisement.epreuve;
-      return { applique, insert: inserer(monoStep({ ...carte(get, 'courseCalme', id, { rangee: o.id }), id: `${step.id}-calme`, label: t('step.course.calme', { nom: nomDe(pris) }), ...testDe(pris), test: sujet, difficulty, stake: enjeu(cat) }, cat)) };
+      return { applique, insert: inserer(monoStep({ ...carte(get, 'courseCalme', id, { rangee: o.id }), id: `${step.id}-calme`, label: t('step.course.calme', { nom: nomDe(pris) }), ...testDe(get, pris), test: sujet, difficulty, stake: enjeu(cat) }, cat)) };
     }),
     /** AA 10 l.398 */
     courseEtreinte: (get, set, step) => {
@@ -827,7 +831,7 @@ export const TABLES = {
       const o = obstacleDe(get(), String(step.meta?.rangee));
       const { difficulty, ...sujet } = garanti(o.enlisement, o.id, 'enlisement').noyade.test;
       const pris = prisDe(get, step);
-      return { insert: inserer(monoStep({ ...carte(get, 'courseNoyade', String(step.meta?.coureur), { rangee: o.id }), id: `${step.id}-noyade`, label: t('step.course.noyade', { nom: nomDe(pris) }), ...testDe(pris), test: sujet, difficulty, stake: enjeu(cat) }, cat)) };
+      return { insert: inserer(monoStep({ ...carte(get, 'courseNoyade', String(step.meta?.coureur), { rangee: o.id }), id: `${step.id}-noyade`, label: t('step.course.noyade', { nom: nomDe(pris) }), ...testDe(get, pris), test: sujet, difficulty, stake: enjeu(cat) }, cat)) };
     }),
     /** AA 10 l.398 */
     courseNoyade: auTest((get, set, step, r) => {
@@ -860,12 +864,12 @@ export const TABLES = {
       const { h } = coureur(get, id);
       const { subie, aMaitriser, dites } = suiteDuProbleme(get, tiree.id, laCourse(get).auPas.includes(id));
       const reprise = aMaitriser ? monoStep({
-        ...carte(get, 'courseControle', id, { subie }), id: `${step.id}-reprise`, label: t('step.reprendreControle'), ...testDe(h), test: CONDUITE_D_ATTELAGE, difficulty: DIFFICULTE_DE_REPRISE, stake: enjeu(cat),
+        ...carte(get, 'courseControle', id, { subie }), id: `${step.id}-reprise`, label: t('step.reprendreControle'), ...testDe(get, h), test: CONDUITE_D_ATTELAGE, difficulty: DIFFICULTE_DE_REPRISE, stake: enjeu(cat),
       }, cat) : undefined;
-      return reprise ? { applique: dites, insert: [reprise] } : { applique: briserLeVehicule(get, set, id, subie, dites) };
+      return reprise ? { applique: dites, insert: [reprise] } : briserLeVehicule(get, set, id, subie, dites, step.meta?.apresSuite ?? []);
     },
     /** EDOC 07 l.284 */
-    courseControle: auTest((get, set, step, r, id) => (r.success ? {} : { applique: briserLeVehicule(get, set, id, String(step.meta?.subie), []) })),
+    courseControle: auTest((get, set, step, r, id) => (r.success ? {} : briserLeVehicule(get, set, id, String(step.meta?.subie), [], step.meta?.apresSuite ?? []))),
     /** AA 10 l.359-361 */
     coursePerception: auTest((get, _set, step, r, id) => {
       const p = laCourse(get);
@@ -943,7 +947,7 @@ export const TABLES = {
       if (geste === 'chercher') {
         return {
           insert: inserer(monoStep({
-            ...carte(get, 'courseChercher', id), id: `${step.id}-chercher`, label: t('step.course.chercher', { nom: nomDe(c.h) }), ...testDe(c.h), test: { skill: { id: 'perception' } },
+            ...carte(get, 'courseChercher', id), id: `${step.id}-chercher`, label: t('step.course.chercher', { nom: nomDe(c.h) }), ...testDe(get, c.h), test: { skill: { id: 'perception' } },
             difficulty: garanti(trouverUnObstacle(s, laCourse(get)), step.id, 'Difficulté de trouver un Obstacle'), stake: enjeu(cat),
           }, cat), encore),
         };
@@ -995,7 +999,7 @@ export const TABLES = {
       if (!bete || laCourse(get).auPas.includes(id)) return { applique };
       const autre = competenceDe(s, allure === 'enSelle' ? 'a-l-attelage' : 'en-selle');
       const persuader = monoStep({
-        ...carte(get, 'courseRelancer', id), id: `${step.id}-relancer`, label: t('step.course.relancer', { nom: nomDe(corps) }), ...testDe(coureur(get, id).h),
+        ...carte(get, 'courseRelancer', id), id: `${step.id}-relancer`, label: t('step.course.relancer', { nom: nomDe(corps) }), ...testDe(get, coureur(get, id).h),
         test: relancer.filter((v) => v.skill.id === skill || v.skill.id !== autre).map((v) => ({ test: { skill: v.skill }, difficulty: () => v.difficulty })), difficulty: relancer[0].difficulty, stake: enjeu(cat),
       }, cat);
       return { applique, insert: inserer(persuader) };
@@ -1008,6 +1012,7 @@ export const TABLES = {
       return { applique: [entreeDeGeste({ id, nom: nomDe(h) }, { verbe: 'repasserAuPas' })] };
     }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  clotures: { suivreLAttelage },
   sequences: {
     [POURSUITE_COMPLEXE]: { manche, clore, ...FIN_DE_POURSUITE, denouer },
   },

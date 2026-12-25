@@ -29,7 +29,7 @@ import { ast, analyserCorpus, avecAnalyse } from './dialecte.mjs';
 //      lue sur la seule instruction, elle blanchit ce Test et un Test OPPOSÉ maison entier.
 //
 // ANGLE MORT de (M) : le critère est celui de la CONSOMMATION IMMÉDIATE. Un dé dont le
-// résultat transite par un appel intermédiaire (`mutationKindFor(roll)`, `petitePriereAnswered(roll,
+// résultat transite par un appel intermédiaire (`mutationKindFor(roll)`, `issueDuDe(roll,
 // seuil)`) reste une violation — resserrement délibéré : la forme relâchée blanchirait aussi le jet
 // de l'ADVERSAIRE d'un Test opposé passé à sa fabrique.
 //
@@ -273,7 +273,7 @@ export const AMORCE_TEST = ['rollTest', 'd100'];
  * `roll-seam-exclusivity-guard.test.ts`, « AMORCE COMPLÈTE ».
  * @type {readonly string[]}
  */
-export const AMORCE_DES = ['rollTest', 'd100', 'd10', 'roll', 'rollDice', 'tirer', 'tirerUn', 'tirerSigne'];
+export const AMORCE_DES = ['rollTest', 'd100', 'd10', 'roll', 'rollDice', 'tirerUn'];
 
 /** PRÉ-FILTRE lexical de la garde sœur — strictement plus large que son critère AST (un appel
  *  `nom(` cite `nom` ; un `rng.int(` cite `int`). @type {RegExp} */
@@ -294,14 +294,6 @@ function estAppelDeDe(node) {
     && node.arguments.length > 0 && !node.arguments.some(ts.isStringLiteralLikeNode);
 }
 
-/** L'appel `node` passe-t-il le RNG qui lève à tout tirage, nu ou dans son contexte ? @param {ts.CallExpression} node @returns {boolean} */
-function recoitLeRngFerme(node) {
-  return node.arguments.some((a) => {
-    if (ts.isIdentifier(a)) return a.text === 'RNG_FERME';
-    return ts.isObjectLiteralExpression(a) && a.properties.some((p) => ts.isPropertyAssignment(p) && ts.isIdentifier(p.initializer) && p.initializer.text === 'RNG_FERME');
-  });
-}
-
 /**
  * EXPORTS de `src/engine` derrière lesquels UN DÉ TOMBE (#1508) — `applyFall`,
  * `createHero`… : le dé tombe dans le moteur, le nom le masque, et c'est le CALL-SITE
@@ -309,24 +301,19 @@ function recoitLeRngFerme(node) {
  *
  * LA CLÔTURE SUIT TOUT APPEL DU MOTEUR, export compris. Une fonction compte si elle appelle une
  * primitive de dé (`AMORCE_DES`) ou un `.int(` DANS SON CORPS, **ou** une fonction du moteur qui
- * compte : helper module-local (`merchantFlow.rollStock` → `fullStock` → `rollDice`) comme export
- * (`creation.tirerLesDetails` → `rollAge` → `roll`, `pnjDeCarriere.argentDuPnj` → `statusIncome`).
+ * compte : helper module-local comme export
+ * (`critical.resolveCritique` → `lancerDuTableau` → `rollDice`).
  * Raison : la garde ne scanne pas le moteur (règle 3), le dé d'un export qu'un autre export compose
  * n'a donc qu'UN site visible, l'appel consommateur de l'export composé. S'arrêter à l'export appelé
  * effaçait ce dé du compte, et regrouper des tirages derrière un export faisait baisser le stock sans
  * qu'aucun dé ne disparaisse (#3725).
  *
- * CE QUI TIENT LA CLÔTURE AU DÉ RÉEL : le moteur sépare la LECTURE d'une Formule de son TIRAGE. Une
- * estimation sans dé (`valeurSansTirage`, `formulaExpectation`) ne reçoit aucun RNG et n'appelle pas
- * `resolveFormula` : `spellRangeTiles`, `formeDeLaZdE` restent dehors. Une fonction qui entre
- * atteint une primitive sur au moins un chemin, dont certains ne s'ouvrent que si la donnée porte un
- * `{dice}` que son schéma admet (`resolveWindowDuration`, `endOfRound`) — le statut même de
- * `resolveFormula` et d'`applyOps`.
+ * CE QUI TIENT LA CLÔTURE AU DÉ RÉEL : le moteur sépare la LECTURE d'une Formule de son TIRAGE. `resolveFormula`
+ * et `applyOps` ne reçoivent aucun RNG, leurs dés sont tombés à la porte (#7587) ; ils restent dehors, comme
+ * `spellRangeTiles` et `formeDeLaZdE`.
  *
  * L'index est À PLAT (un nom, une déclaration) : un homonyme non tireur d'un tireur y entrerait.
  *
- * UN APPEL SOUS `RNG_FERME` (`src/engine/dice.ts`) ne tire rien, tout tirage y lève : `appliquerLesOps` n'entre pas,
- * `applyOps` compte (#7587).
  * Rend la TABLE `{ module: [noms exportés] }` de ces exports et des primitives de `AMORCE_DES`
  * (`src/engine/dice.ts`, `src/engine/tests.ts`), lue par `estAppelDeclare`.
  * @param {FichierLu[]} engineFiles @returns {Record<string, string[]>}
@@ -342,7 +329,7 @@ export function engineDiceRollers(engineFiles) {
         const calls = new Set();
         let direct = false;
         const cv = (x) => {
-          if (ts.isCallExpression(x) && !recoitLeRngFerme(x)) {
+          if (ts.isCallExpression(x)) {
             const e = x.expression;
             if (ts.isIdentifier(e)) { calls.add(e.text); if (amorce.has(e.text)) direct = true; }
             if (estAppelDeDe(x)) direct = true;

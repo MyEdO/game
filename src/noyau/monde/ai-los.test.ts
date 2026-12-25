@@ -14,7 +14,7 @@ import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
 /** Projectile magique RÉSOLU minimal (`CastableSpell`) — `range` en cases (null = pas de gate). */
 function castable(over: Partial<CastableSpell> & { id?: string } = {}): CastableSpell {
   const data: SpellData = { id: idDeFixture('spell', over.id ?? 'carreau'), type: 'spells', label: 'Carreau', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', missile: true, damage: 8, source: { book: 'LDB', page: 0 } };
-  return { id: over.id ?? 'carreau', data, cn: 0, range: over.range ?? null, shape: 'single', landProb: () => 1, focusState: 'none', active: false };
+  return { id: over.id ?? 'carreau', data, range: over.range ?? null, shape: 'single', landProb: () => 1, focusState: 'none', active: false };
 }
 
 const enemy = (over: Partial<Combatant> = {}): Combatant =>
@@ -110,8 +110,8 @@ describe('IA de mêlée — son approche se couvre des tireurs, sans jamais s’
   it('l’abri derrière lui, plus loin du tireur, ne le retient pas : il avance de tout son Mouvement', () => {
     expect(arrivee(9, ARC)).toMatchObject({ x: 4 });
   });
-  it('l’abri sur son chemin le couvre d’un tireur', () => {
-    expect(arrivee(4, ARC)).toEqual({ x: 5, y: 1 });
+  it('l’abri sur son chemin le couvre d’un tireur : de deux abris à la même distance du héros, il gagne le plus proche', () => {
+    expect(arrivee(4, ARC)).toEqual({ x: 6, y: 0 });
   });
   it('le même abri ne vaut rien face à un héros sans arme de tir : il avance de tout son Mouvement', () => {
     expect(arrivee(4, EPEE)).toMatchObject({ x: 4 });

@@ -2,12 +2,26 @@
  * Tables et bonus de la création de personnage. LDB 04 l.91-101 ; NADJ 14 l.66-75 ; ADE II 02 l.112-121 ;
  * LDB 05 l.208-212, l.337-341, l.578-583, l.701-768 ; NADJ 15 l.80-112 ; ADE II 02 l.278-315
  */
-import { RNG, roll, totalDuDe, type DiceSpec } from './dice';
+import { totalDuDe, type DiceSpec, type SourceDeDes } from './dice';
 import { deDeLaTableTiree, findTableEntry, findTableEntryIndex, type DeDeTable } from './tables';
-import { CharKey, CHAR_KEYS, Characteristics, type CouleursDesYeux, type HeroDetails, type ReferenceDeCouleur } from './types';
+import {
+  CharKey,
+  CHAR_KEYS,
+  Characteristics,
+  type HeroDetails,
+  type ReferenceDeCouleur,
+} from './types';
 import { Money, gainDeStatut, enPieces, type Status } from './money';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import {
+  coeurDeLaPartie,
+  collectionDuCatalogue,
+  entreeDe,
+  ouvertParSaRegle,
+  regleOffertePour,
+  type Catalogue,
+  type EntreeDuDataset,
+} from '../data/schemas/catalogue/catalogue';
 import { tableDeCarrieres, type varianteDe } from '../data/schemas/catalogue/carrieresAleatoires';
 import {
   deDAge,
@@ -19,7 +33,11 @@ import {
 } from '../data/schemas/catalogue/creation';
 import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
+import { t } from '../i18n';
+import type { PlayerText } from '../i18n/playerText';
 import type { RaisonDuRefus } from './journal';
+import type { Coeur } from './modeleDeProgression';
+import type { GameOp } from './ops';
 
 // Bonus de PX des choix aléatoires acceptés.
 export const XP_SPECIES_ACCEPTED = 20; // LDB 04 l.91
@@ -39,7 +57,7 @@ export function randomSpeciesTable(
   ouvertes: readonly EntreeDuDataset<'species'>[] | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): { die: DeDeTable; entries: RangeeDeRaces[] } {
-  const especes = ouvertes ?? collectionDuCatalogue('species', cat).filter((e) => ouvertParSaRegle(e, cat));
+  const especes = ouvertes ?? collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation && ouvertParSaRegle(e, cat));
   const table = tableDesRacesAleatoires(new Set(especes.map((s) => s.refChar)), cat);
   return {
     die: deDeLaTableTiree(table),
@@ -117,17 +135,19 @@ export function richesseAuxFaces(status: Status, faces: number[], termeFixe = 0)
   return { faces, montant: enPieces(unite, faces.reduce((a, f) => a + f, (de.plus ?? 0) + termeFixe)) };
 }
 
-/** Richesse initiale tirée à `rng` (`richesseAuxFaces`). LDB 05 l.576-578 ; CRB 016 l.15-21 */
-export function rollInitialWealth(status: Status, rng: RNG, termeFixe = 0): TirageDeRichesse {
-  const { de } = gainDeStatut(status.tier, status.standing);
-  return richesseAuxFaces(status, Array.from({ length: de.n }, () => roll(1, de.sides, rng)), termeFixe);
-}
+/** Le jet d'un trait chiffré du physique : le total naturel de ses dés, ou la face de chacun, lancés un à un
+ *  (`seLanceUnAUn`). LDB 05 l.701-728 */
+type JetChiffre = number | readonly number[];
 
-/** Un trait du physique tiré : ce qu'il donne (`valeur`), le total naturel de ses dés (`jet`). LDB 05 l.701-768 */
-export interface TraitTire<T> { valeur: T; jet: number }
+/** Le jet de chaque trait du physique tiré : le total naturel de ses dés, un par tirage des yeux. */
+export interface JetsDuPhysique { age: JetChiffre; height: JetChiffre; eyes: readonly number[]; hair: number }
 
-/** Le total naturel des dés de chaque trait du physique tiré, un par tirage des yeux. */
-export interface JetsDuPhysique { age: number; height: number; eyes: number[]; hair: number }
+/** Le jet d'une race où se lit chaque trait chiffré du physique. */
+const JET_DE_LA_RACE = { age: 'age', height: 'taille' } as const;
+/** Un trait chiffré du physique. */
+export type TraitChiffre = keyof typeof JET_DE_LA_RACE;
+/** Les traits chiffrés du physique, dans l’ordre où leurs dés se jettent. */
+export const TRAITS_CHIFFRES = Object.keys(JET_DE_LA_RACE) as TraitChiffre[];
 
 /** Un trait du physique d'une race : ses dés, et ce que donne leur total naturel `jet`. */
 interface TraitDuPhysique<T> { de: (race: string, cat: Catalogue) => DiceSpec; lire: (race: string, jet: number, cat: Catalogue) => T }
@@ -149,44 +169,58 @@ export const traitsDuPhysique = {
   hair: traitDeCouleur('hairs'),
 } satisfies Record<keyof JetsDuPhysique, TraitDuPhysique<number> | TraitDuPhysique<ReferenceDeCouleur>>;
 
-/** Le trait `trait` de la race `race`, ses dés roulés sur `rng`. */
-function tirerAuDe<T>(trait: TraitDuPhysique<T>, race: string, rng: RNG, cat: Catalogue): TraitTire<T> {
-  const { n, sides } = trait.de(race, cat);
-  const jet = roll(n, sides, rng);
-  return { valeur: trait.lire(race, jet, cat), jet };
+/** Les dés du trait chiffré `trait` de la race `race` se lancent-ils un à un : son jet porte un dé en plus (`deEnPlus`),
+ *  dont la règle est offerte sous l'édition `coeur` et active. LDB 05 l.724 */
+export function seLanceUnAUn(trait: TraitChiffre, race: string, coeur: Coeur, cat: Catalogue): boolean {
+  const { deEnPlus } = documentDeRace(race, cat)[JET_DE_LA_RACE[trait]];
+  const regle = deEnPlus && entreeDe('reglesOptionnelles', deEnPlus.gatedByRule.id, cat);
+  return !!regle && regleOffertePour(regle, coeur) && ouvertParSaRegle(deEnPlus, cat);
 }
 
-/** Âge, au document de la race `race`. LDB 05 l.711 ; NADJ 15 l.80 ; ADE II 02 l.278 */
-export function rollAge(race: string, rng: RNG, cat: Catalogue = catalogueDuProcessus()): TraitTire<number> {
-  return tirerAuDe(traitsDuPhysique.age, race, rng, cat);
+/** Les dés de chaque jet du trait `trait` de la race `race`, au jet `tombe` : autant que son tableau en tire pour les yeux ;
+ *  un trait chiffré lancé un à un (une liste de faces), chacun de ses dés, puis un seul de plus quand l'un d'eux est tombé
+ *  sur la face de son dé en plus (`deEnPlus`) ; sinon un seul jet. LDB 05 l.701-768 */
+export function desDuTrait(trait: keyof JetsDuPhysique, race: string, tombe: number | readonly number[] | undefined, cat: Catalogue): DiceSpec[] {
+  const de = traitsDuPhysique[trait].de(race, cat);
+  if (trait === 'eyes') return Array.from({ length: documentDeRace(race, cat).eyes.tirages }, () => de);
+  if (trait === 'hair' || typeof tombe !== 'object') return [de];
+  const { deEnPlus } = documentDeRace(race, cat)[JET_DE_LA_RACE[trait]];
+  const enPlus = tombe.length >= de.n && !!deEnPlus && tombe.slice(0, de.n).includes(deEnPlus.face);
+  return Array.from({ length: de.n + (enPlus ? 1 : 0) }, () => ({ n: 1, sides: de.sides }));
 }
 
-/** Taille en cm, au document de la race `race`. LDB 05 l.724, l.728 ; NADJ 15 l.112 ; ADE II 02 l.315 */
-export function rollHeight(race: string, rng: RNG, cat: Catalogue = catalogueDuProcessus()): TraitTire<number> {
-  return tirerAuDe(traitsDuPhysique.height, race, rng, cat);
+/** Ce que donne le jet `jet` du trait chiffré `trait` de la race `race` ; `undefined` tant qu'il reste un de ses dés à
+ *  lancer (`desDuTrait`). LDB 05 l.701-728 */
+export function valeurDuJet(trait: TraitChiffre, race: string, jet: JetChiffre, cat: Catalogue): number | undefined {
+  if (typeof jet === 'number') return traitsDuPhysique[trait].lire(race, jet, cat);
+  return jet.length < desDuTrait(trait, race, jet, cat).length ? undefined : traitsDuPhysique[trait].lire(race, jet.reduce((a, f) => a + f, 0), cat);
 }
 
-/** Couleur des yeux, au document de la race `race`. LDB 05 l.742-754 ; NADJ 15 l.86-92 ; ADE II 02 l.286-297 */
-export function rollEyes(race: string, rng: RNG, cat: Catalogue = catalogueDuProcessus()): TraitTire<ReferenceDeCouleur> {
-  return tirerAuDe(traitsDuPhysique.eyes, race, rng, cat);
-}
-
-/** Couleur des cheveux, au document de la race `race`. LDB 05 l.756-768 ; NADJ 15 l.98-104 ; ADE II 02 l.305-311 */
-export function rollHair(race: string, rng: RNG, cat: Catalogue = catalogueDuProcessus()): TraitTire<ReferenceDeCouleur> {
-  return tirerAuDe(traitsDuPhysique.hair, race, rng, cat);
-}
-
-/** Âge, taille, yeux et cheveux de la race `race`, tirés dans cet ordre sur `rng` (`details`), et le total naturel des
- *  dés de chacun (`jets`). LDB 05 l.701-768 */
-export function tirerLesDetails(race: string, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { details: Required<Pick<HeroDetails, 'age' | 'height' | 'eyes' | 'hair'>>; jets: JetsDuPhysique } {
-  const age = rollAge(race, rng, cat);
-  const height = rollHeight(race, rng, cat);
-  const yeux = documentDeRace(race, cat).eyes.tirages === 2 ? [rollEyes(race, rng, cat), rollEyes(race, rng, cat)] as const : [rollEyes(race, rng, cat)] as const;
-  const hair = rollHair(race, rng, cat);
-  const eyes: CouleursDesYeux = yeux.length === 2 ? [yeux[0].valeur, yeux[1].valeur] : [yeux[0].valeur];
+/** Âge, taille, yeux et cheveux de l'individu `id` de la race `race`, tirés dans cet ordre sur le flux `details:<id>` de
+ *  `des` (`details`), et le total naturel des dés de chacun (`jets`). LDB 05 l.701-768 ; NADJ 15 l.80-112 ;
+ *  ADE II 02 l.278-315 */
+export function tirerLesDetails(race: string, id: string, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): { details: Required<Pick<HeroDetails, 'age' | 'height' | 'eyes' | 'hair'>>; jets: JetsDuPhysique } {
+  const flux = des(`details:${id}`);
+  const chiffre = (trait: TraitChiffre, quoi: PlayerText): JetChiffre => {
+    if (!seLanceUnAUn(trait, race, coeurDeLaPartie(cat), cat)) return flux(traitsDuPhysique[trait].de(race, cat), quoi);
+    const faces: number[] = [];
+    const suivant = () => desDuTrait(trait, race, faces, cat)[faces.length];
+    for (let de = suivant(); de; de = suivant()) faces.push(flux(de, quoi));
+    return faces;
+  };
+  const age = chiffre('age', t('crea.vue.age'));
+  const height = chiffre('height', t('crea.vue.taille'));
+  const eyes = desDuTrait('eyes', race, undefined, cat).map((de) => flux(de, t('crea.vue.yeux')));
+  const hair = flux(traitsDuPhysique.hair.de(race, cat), t('crea.vue.cheveux'));
+  const [premiere, seconde] = eyes.map((jet) => traitsDuPhysique.eyes.lire(race, jet, cat));
   return {
-    details: { age: age.valeur, height: height.valeur, eyes, hair: hair.valeur },
-    jets: { age: age.jet, height: height.jet, eyes: yeux.map((y) => y.jet), hair: hair.jet },
+    details: {
+      age: garanti(valeurDuJet('age', race, age, cat), race, 'âge tiré'),
+      height: garanti(valeurDuJet('height', race, height, cat), race, 'taille tirée'),
+      eyes: seconde ? [premiere, seconde] : [premiere],
+      hair: traitsDuPhysique.hair.lire(race, hair, cat),
+    },
+    jets: { age, height, eyes, hair },
   };
 }
 
@@ -221,12 +255,12 @@ export function signeAuJet(jet: number, sousJet: number | undefined, cat: Catalo
 export const signesAuChoix = (cat: Catalogue = catalogueDuProcessus()) =>
   collectionDuCatalogue('stars', cat).filter((s) => s.sub || !variantesDuSigneAuJet(s.min, cat).length);
 
-/** Applique les `ops` ADE II d'un signe astral AUX ATTRIBUTS DE DÉPART (ch.03 l.38) : `charMod` ajuste
+/** Applique AUX ATTRIBUTS DE DÉPART les `ops` de naissance d'un signe astral ou d'une option de création : `charMod` ajuste
  *  une Caractéristique de départ parmi `caracs`, celles de l'espèce (LDB 77 l.108), `grantTalent` octroie son emplacement de Talent (`talent`, un `choix`
- *  pour une spécialisation « Au choix ») via `addTalent`, avec le rang `k` de l'op dans le signe
- *  (l'adresse de son emplacement). Effet baked une fois à la création — PAS un passif. */
-export function applyStarOps(starId: string, chars: Characteristics, caracs: readonly CharKey[], addTalent: (ref: RefASpecialisation, k: number) => void, cat: Catalogue = catalogueDuProcessus()): void {
-  (entreeDe('stars', starId, cat)?.ops ?? []).forEach((op, k) => {
+ *  pour une spécialisation « Au choix ») via `addTalent`, avec le rang `k` de l'op dans son porteur
+ *  (l'adresse de son emplacement). Effet baked une fois à la création — PAS un passif. ADE II 03 l.38 ; HEPG 19 l.23 */
+export function appliquerLesOpsDeNaissance(ops: readonly GameOp[], chars: Characteristics, caracs: readonly CharKey[], addTalent: (ref: RefASpecialisation, k: number) => void): void {
+  ops.forEach((op, k) => {
     if (op.op === 'charMod' && caracs.includes(op.characteristic)) chars[op.characteristic] += op.mod;
     else if (op.op === 'grantTalent') addTalent(op.talent, k);
   });

@@ -15,13 +15,14 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import type { BattleState } from './etat';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, naitreDOffice } from './cascade.testkit';
 import { donnerUnTourNeuf, reluDans } from './combatDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { currentTargetingMode } from './targetingModes';
 import { spawnEnemy } from './monde/spawn';
 import { PASSE } from './laissezPasser.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -75,6 +76,7 @@ describe('Balayage en combat (store)', () => {
     );
     banc.setState({ party });
     banc.getState().lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner(); // on pilote l'ordre nous-mêmes
@@ -97,7 +99,7 @@ describe('Balayage en combat (store)', () => {
     setDesFixes(true);
     hero.pos = { x: 10, y: 10 };
     hero.size = 'moyenne';
-    const monture = monte ? spawnEnemy({ ref: 'cheval-de-monte' }, 'monture', hero.pos) : undefined;
+    const monture = monte ? spawnEnemy({ ref: 'cheval-de-monte' }, 'monture', hero.pos, sourceDeLaGraine) : undefined;
     if (monture) {
       monture.kind = 'heros';
       hero.mountId = monture.id;
@@ -111,7 +113,7 @@ describe('Balayage en combat (store)', () => {
     primaire.pos = { x: 9, y: 10 };
     suivante.pos = { x: 9 - distance, y: 10 };
     horsAllonge.pos = { x: monte ? 13 : 12, y: 10 };
-    const reserve = aPortee ? spawnEnemy({ ref: 'mutant' }, 'reserve', { x: 9, y: 9 }) : undefined;
+    const reserve = aPortee ? spawnEnemy({ ref: 'mutant' }, 'reserve', { x: 9, y: 9 }, sourceDeLaGraine) : undefined;
     if (reserve) {
       battle.combatants.push(reserve);
       battle.order.push(reserve.id);
@@ -176,7 +178,7 @@ describe('Balayage en combat (store)', () => {
     cavalier.characteristics['capacite-de-combat'] = 95;
     cavalier.characteristics.force = 85;
     cavalier.weapons = [weaponFromItem(itemFromTrappingById('lance', idsDeTest)!)];
-    const monture = spawnEnemy({ ref: 'cheval-de-monte' }, 'monture', cavalier.pos);
+    const monture = spawnEnemy({ ref: 'cheval-de-monte' }, 'monture', cavalier.pos, sourceDeLaGraine);
     monture.riderId = cavalier.id;
     cavalier.mountId = monture.id;
     battle.combatants.push(monture);
@@ -449,7 +451,7 @@ describe('Balayage en combat (store)', () => {
 
     banc.getState().armerLAttaque('morsure');
     cliquerSurLeCombattant(banc.getState, E1.id, { confirm: true });
-    expect(banc.getState().pendingAttack!.freeKind).toBe('morsure');
+    expect(banc.getState().pendingAttack!.freeManeuverId).toBe('morsure');
     banc.getState().jetLancer('attaque');
     expect(banc.getState().pendingAttack!.result!.hit).toBe(true);
     banc.getState().jetValider('attaque');

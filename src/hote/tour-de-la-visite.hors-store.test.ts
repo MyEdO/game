@@ -52,7 +52,7 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
       joueur.tourSuivant(null);
       draineCascade(etat);
       const visite = joueur.affaire(null);
-      if (!visite || 'coup' in visite || visite.visite === null) throw new Error('la visite des employeurs du groupe s’ouvre à l’écran');
+      if (!visite || 'sansJoueur' in visite || visite.visite === null) throw new Error('la visite des employeurs du groupe s’ouvre à l’écran');
       const derivee = visite.derivee.partie.etat;
       expect([visite.visite, derivee().compagnieDuGroupe, derivee().battle]).toEqual([RUINES, c, null]);
       derivee().entrerAuSite();

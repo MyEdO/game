@@ -50,9 +50,10 @@ describe('Effet castSpell (#98)', () => {
 
     it('lanceur introuvable → refus journalisé, aucun `pendingCast`', () => {
       const { A } = setup();
+      const avant = banc.getState().journal.length;
       applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: 'inconnu', sort: { id: 'chute' }, targetId: A.id }]);
       expect(banc.getState().pendingCast).toBeNull();
-      expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'lanceurAbsent', id: 'inconnu' })]);
+      expect(banc.getState().journal.slice(avant)).toEqual([entreeDeRefus({ motif: 'lanceurAbsent', id: 'inconnu' })]);
     });
 
     it('lanceur ENNEMI (IA) : le jet est auto-roulé (`pendingCast.result` posé), comme un cast d’IA normal', () => {

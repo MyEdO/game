@@ -9,11 +9,17 @@
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { affinerAvecCatalogues, ref, refs, specRef } from '../grammaire/ref';
+import {
+  idDe,
+  ref,
+  refs,
+  specRef,
+  affinerAvecCatalogues,
+} from '../grammaire/ref';
 import { levelsForCareer, premierNiveau } from '../catalogue/porteurs';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
-import { mutationALEntreeDeNiveauSchema } from '../grammaire/avancement';
-import { coeurSchema } from '../grammaire/valeurs';
+import { mutationALEntreeDeNiveauSchema, talentBorneSchema } from '../grammaire/avancement';
+import { coeurSchema, seuilsDesDomainesSchema } from '../grammaire/valeurs';
 import { sceneFlowSchema } from '../defs-scenes/effets';
 
 export const file = 'careers.json';
@@ -30,14 +36,18 @@ const doc = document(
     /** Ids de `groups.json` accordés au titulaire de cette carrière (`groupesDe`), en plus de ceux de
      *  sa Classe. Absent = la carrière n'ouvre aucun Groupe d'appartenance. */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-    /** AA 02 l.137 ; ADE I 07 l.11-23 */
-    races: refs('race').optional(),
+    /** Races, et espèces du plan de bestiaire (`species.refChar`). AA 02 l.137 ; ADE I 07 l.11-23 ; ADE3 72 */
+    races: z.array(z.union([idDe('race'), idDe('planDeBestiaire')], {
+      error: (iss) => `race « ${String(iss.input)} » inconnue : ni race (races.json), ni espèce du plan de bestiaire (planDeBestiaire.json).`,
+    })).optional(),
     /** ADE I 07 l.11-23 ; Middenheim 09 l.57 ; AA 05 l.135-140 ; VDM 03 l.11 */
     aLaPlaceDe: ref('career').optional(),
     /** Middenheim 09 l.57 ; AA 05 l.135 ; ADE I 07 l.11 */
     especesALaPlaceDe: refs('species').optional(),
     /** AA 05 l.137 */
     talentALaPlaceDe: specRef('talent').optional(),
+    /** CRB 071 l.289 */
+    talentBorne: talentBorneSchema.optional(),
     /** #7492 */
     prolonge: ref('career').optional(),
     /** ADE I 07 l.9 */
@@ -48,6 +58,8 @@ const doc = document(
     mutationALEntreeDeNiveau: mutationALEntreeDeNiveauSchema.optional(),
     /** LSS 50 l.29 */
     sansDevoirsDuPouvoir: ref('regleOptionnelle').optional(),
+    /** DPG 20 l.231-237 */
+    sansProtection: ref('regleOptionnelle').optional(),
     /** MSRC 17 l.303 */
     ascension: z.literal(true).optional(),
     /** Ce qui précède les Revenus que le héros tire de sa carrière, joué l'Activité acceptée (`prendreApresLeTirage`).
@@ -56,13 +68,17 @@ const doc = document(
     /** Ce qui suit les Revenus que le héros tire de sa carrière, joué l'Activité dépensée (`appliquerLActivite`).
      *  DSLF 099 l.23-41 */
     suiteDesRevenus: sceneFlowSchema.optional(),
+    /** HEPG 35 l.23 */
+    seuilsDesDomaines: seuilsDesDomainesSchema.optional(),
+    /** CRB 021 l.460 */
+    mendicite: z.literal(true).optional(),
     /** DSLF 094 l.7 */
     enGeole: z.literal(true).optional(),
   },
   {
     class: { label: 'Classe', inverseCodex: true },
     grantGroups: { label: 'Groupes accordés' },
-    races: { label: 'Races', hint: 'Présentes : seules ces races la tirent au second lancer ou la prennent à la place d’une carrière tirée au Tableau des Classes et Carrières aléatoires ; la carrière s’ouvre au choix de ces races et de celles dont le Tableau la porte. Absentes : au choix des seules races dont le Tableau la porte' },
+    races: { label: 'Races', hint: 'Présentes : seules ces races la tirent au second lancer ou la prennent à la place d’une carrière tirée au Tableau des Classes et Carrières aléatoires ; la carrière s’ouvre au choix de ces races et de celles dont le Tableau la porte. Absentes : au choix des seules races dont le Tableau la porte. Une espèce du plan de bestiaire la réserve aux animaux de cette espèce nés en Personnage' },
     aLaPlaceDe: { label: 'À la place de', hint: 'Présente : qui tire cette carrière au Tableau peut choisir celle-ci à la place' },
     especesALaPlaceDe: {
       label: 'Espèces de la substitution',
@@ -72,6 +88,7 @@ const doc = document(
       label: 'Talent de la substitution',
       hint: 'Présent : prise à la place de la carrière tirée (« À la place de »), la carrière perd le bonus d’XP du tirage si son Talent de carrière est ce Talent à une spécialisation hors de cette liste',
     },
+    talentBorne: { label: 'Talent borné', hint: 'Présent : de ce Talent, qui a pris la carrière n’apprend que ces Sorts, tant qu’aucune autre de ses carrières ne l’offre' },
     prolonge: { label: 'Prolonge', hint: 'La carrière dont celle-ci prend la suite : son premier niveau exige d’avoir achevé, dans celle-là, le niveau juste au-dessous' },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : la carrière n’est offerte que si cette règle optionnelle est active' },
     coeur: { label: 'Cœur de règles', hint: 'Le cœur de partie sous lequel la carrière est offerte, quand son livre ne le dit pas ; vide = celui de son livre' },
@@ -80,12 +97,15 @@ const doc = document(
       hint: 'Présente : chaque niveau de la carrière atteint pour la première fois ouvre un dé de cette chance ; s’il réussit, le porteur subit une mutation, sa table physique prise à la colonne nommée',
     },
     sansDevoirsDuPouvoir: { label: 'Dispense des devoirs du rang', hint: 'Présente : sous cette règle optionnelle, qui suit la carrière ne perd pas de niveau pour avoir négligé ses Revenus pendant un interlude' },
+    sansProtection: { label: 'Ni armure ni bouclier', hint: 'Présent : sous cette règle optionnelle, qui a pris un jour cette carrière ne porte plus ni armure ni bouclier, même passé à une autre' },
     ascension: {
       label: 'Ascension vers le pouvoir',
       hint: 'Présente : monter à un niveau supérieur de la carrière exige une offrande au niveau courant, un recrutement dans sa compagnie ou un lieu qu’elle prend, sous la règle optionnelle « Ascension vers le pouvoir »',
     },
     avantLesRevenus: { label: 'Avant les Revenus', hint: 'Présent : ce que joue le héros avant de prendre ses Revenus de cette carrière, et qui pèse sur eux' },
     suiteDesRevenus: { label: 'Suite des Revenus', hint: 'Présent : ce que joue le héros après avoir pris ses Revenus de cette carrière' },
+    seuilsDesDomaines: { label: 'Seuils d’un Domaine de plus', hint: 'Présents : ce que le dernier Domaine tenu exige avant un autre, à la place des seuils du Talent' },
+    mendicite: { label: 'Vit de mendicité', hint: 'Présente : le Test de gain de cette carrière se passe en mendiant' },
     enGeole: { label: 'Pratiquée en prison', hint: 'Présente : un détenu peut prendre cette carrière, et trouver parmi ses codétenus un tuteur pour ses Compétences et ses Talents' },
   },
   {
@@ -94,6 +114,7 @@ const doc = document(
   },
   {
     exiges: ['desc', 'source'],
+    variantes: ['descRef', 'source'],
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree, (lire) => {
         const cat = lire.catalogueLu('careerLevel');
@@ -122,4 +143,7 @@ const doc = document(
 export const schema = doc.schema;
 export const meta = doc.meta;
 
+export const VARIANT_RESOLVED_FIELDS = doc.variantes;
+
 export const exposition = doc.exposition;
+export const cles = doc.cles;

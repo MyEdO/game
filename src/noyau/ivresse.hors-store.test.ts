@@ -16,7 +16,7 @@ import { rollLine } from './ligneDeJet';
 import { seedBattleRng } from './battleRng';
 import { setCadence } from '../engine/cadence';
 import { testScene } from '../scenes/test-fixture';
-import { applyOps, type OpsCtx } from '../engine/ops';
+import { type OpsCtx } from '../engine/ops';
 import type { GameOp } from '../engine/ops';
 import { deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -30,6 +30,7 @@ import { jetDeLaRangee } from './cascade';
 import { isDrunk } from '../engine/drunkenness';
 import type { Combatant } from '../engine/types';
 import { issueDeMarge } from '../engine/issueDeTest';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 
 type Rangee = NonNullable<LivreDeTest['drunkenness.json']>['entries'][number];
 
@@ -49,7 +50,7 @@ const RANGEES: Rangee[] = [
 ];
 /** La gueule de bois du Carousing : un Exténué de 12 – Bonus d'Endurance heures. */
 const GUEULE_5E: NonNullable<LivreDeTest['drunkenness.json']>['gueuleDeBois'] = { kind: 'effet', effet: { type: 'ops', ops: [
-  { op: 'condition', id: { id: 'extenue' }, value: 1, durationHours: { sum: [12, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] }, pionDistinct: true },
+  { op: 'condition', id: { id: 'extenue' }, value: 1, durationHours: { sum: [12, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } },
 ] } };
 const TABLEAU: NonNullable<LivreDeTest['drunkenness.json']> = {
   id: 'ivresse', type: 'drunkenness', label: 'Ivresse du témoin', die: { n: 1, sides: 10 }, source: { book: 'livre-de-base' },
@@ -57,15 +58,15 @@ const TABLEAU: NonNullable<LivreDeTest['drunkenness.json']> = {
   variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e' }, gueuleDeBois: GUEULE_5E, entries: RANGEES }],
 };
 /** `fond` et le Tableau d'Ivresse du témoin. */
-const avecLeTableau = (fond: Catalogue): Catalogue => catalogueDeTest({ ...livreDe(fond), coeur: fond.composition.coeur, 'drunkenness.json': TABLEAU });
+const avecLeTableau = (fond: Catalogue): Catalogue => catalogueDeTest({ ...livreDe(fond), 'drunkenness.json': TABLEAU });
 
 let banc: Banc;
 afterEach(() => setCadence('manuel'));
 
 const g = () => banc.getState();
-const ctxDe = (rng: OpsCtx['rng'], q: Partial<OpsCtx> = {}): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, rng, catalogue: g().catalogue, ...q });
+const ctxDe = (q: Partial<OpsCtx> = {}): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, catalogue: g().catalogue, ...q });
 /** `c` Ivre d'emblée pour `heures`, sur la rangée du d10 `de`, à l'heure de la partie. */
-const ivre = (c: Combatant, de: number, heures: number) => applyOps(c, [{ op: 'intoxicate', ivre: true, durationHours: heures }], ctxDe(deFixe(de), { now: g().gameTime }));
+const ivre = (c: Combatant, de: number, heures: number) => opsAuxDes(c, [{ op: 'intoxicate', ivre: true, durationHours: heures }], ctxDe({ now: g().gameTime }), deFixe(de));
 
 function buveur(endurance = 30): Combatant {
   return combattantDeTest({
@@ -109,9 +110,9 @@ describe('cœur 5e — la gueule de bois du Carousing (CRB 028 l.212-214)', () =
     const h = buveur(30);
     banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [h], gameTime: 8 * 60, lastUpkeepDay: 0, lastNightDay: 0 });
     const boire: GameOp[] = [{ op: 'intoxicate' }];
-    applyOps(h, boire, ctxDe(deFixe(1), { issue: issueDeMarge(-1), now: g().gameTime }));
+    opsAuxDes(h, boire, ctxDe({ issue: issueDeMarge(-1), now: g().gameTime }), deFixe(1));
     g().avancerLeTemps(30);
-    applyOps(g().party[0], boire, ctxDe(deFixe(1), { issue: issueDeMarge(-1), now: g().gameTime }));
+    opsAuxDes(g().party[0], boire, ctxDe({ issue: issueDeMarge(-1), now: g().gameTime }), deFixe(1));
     expect(isDrunk(g().party[0])).toBe(true);
     const entrees = capterLesEntrees(banc);
     g().avancerLeTemps(119);
@@ -126,7 +127,7 @@ describe('cœur 5e — la gueule de bois du Carousing (CRB 028 l.212-214)', () =
     banc = ouvrirLeBanc({ catalogue: avecLeTableau(catalogueDuJeu5e()) });
     const h = buveur(30);
     banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [h], gameTime: 8 * 60, lastUpkeepDay: 0, lastNightDay: 0 });
-    for (let verre = 0; verre < 2; verre++) applyOps(h, [{ op: 'intoxicate' }], ctxDe(deFixe(1), { issue: issueDeMarge(-1), now: g().gameTime }));
+    for (let verre = 0; verre < 2; verre++) opsAuxDes(h, [{ op: 'intoxicate' }], ctxDe({ issue: issueDeMarge(-1), now: g().gameTime }), deFixe(1));
     g().avancerLeTemps(120);
     return g().party[0];
   }
@@ -149,8 +150,45 @@ describe('cœur 5e — la gueule de bois du Carousing (CRB 028 l.212-214)', () =
 
   it('un remède qui ôte tout Exténué ôte aussi la gueule de bois', () => {
     const h = cuve();
-    applyOps(h, [{ op: 'removeCondition', id: { id: 'extenue' }, all: true }], ctxDe(deFixe(1)));
+    opsAuxDes(h, [{ op: 'removeCondition', id: { id: 'extenue' }, all: true }], ctxDe(), deFixe(1));
     expect(extenues()).toBe(0);
+  });
+});
+
+describe('cœur 4e — la gueule de bois ne se retire pas avant son échéance (LDB 09 l.485)', () => {
+  const GUEULE_4E: GameOp = {
+    op: 'condition', id: { id: 'extenue' }, value: 1, durationHours: { minimum: 1, of: { sum: [5, { times: { of: { sl: true }, factor: -1 } }] } },
+    lockedUntil: { kind: 'not', of: { kind: 'always' } },
+  };
+  const extenues = () => stacks(g().party[0], 'extenue', g().catalogue);
+  /** Un héros à 3 Points de Détermination, à huit heures, sous la gueule de bois d'un Test à +2 DR : trois heures. */
+  function gueule(): void {
+    banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() });
+    const h = { ...buveur(), resolve: 3 };
+    banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [h], gameTime: 8 * 60, lastUpkeepDay: 0, lastNightDay: 0 });
+    opsAuxDes(h, [GUEULE_4E], ctxDe({ issue: issueDeMarge(2), now: g().gameTime }), deFixe(1));
+  }
+  const determination = () => g().depenserLaDetermination('h1', 'retirerUnEtat', 'extenue');
+
+  it('ni la Détermination, ni un remède, ni le repos ne l’ôtent ; elle part au bout de ses trois heures', () => {
+    gueule();
+    determination();
+    opsAuxDes(g().party[0], [{ op: 'removeCondition', id: { id: 'extenue' }, all: true }], ctxDe(), deFixe(1));
+    applyRecoveryDay(g().party[0], null, [], g().catalogue);
+    expect([extenues(), g().party[0].resolve], 'le Point refusé n’est pas dépensé').toEqual([1, 3]);
+    g().avancerLeTemps(3 * 60 - 1);
+    expect(extenues()).toBe(1);
+    g().avancerLeTemps(1);
+    expect(extenues()).toBe(0);
+  });
+
+  it('un Exténué libre à côté d’elle se retire, elle reste', () => {
+    gueule();
+    opsAuxDes(g().party[0], [{ op: 'condition', id: { id: 'extenue' }, value: 1 }], ctxDe(), deFixe(1));
+    determination();
+    expect([extenues(), g().party[0].resolve]).toEqual([1, 2]);
+    determination();
+    expect([extenues(), g().party[0].resolve]).toEqual([1, 2]);
   });
 });
 
@@ -165,8 +203,8 @@ describe('Ivre et Sonné pour –DR heures (CRB 031 l.89)', () => {
     banc = ouvrirLeBanc({ catalogue: avecLeTableau(catalogueDuJeu5e()) });
     banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [buveur(be * 10)], gameTime: 8 * 60, lastUpkeepDay: 0, lastNightDay: 0 });
   }
-  const macher = (sl: number) => applyOps(g().party[0], RACINE, ctxDe(deFixe(1), { issue: issueDeMarge(sl), now: g().gameTime }));
-  const verreRate = () => applyOps(g().party[0], [{ op: 'intoxicate' }], ctxDe(deFixe(1), { issue: issueDeMarge(-1), now: g().gameTime }));
+  const macher = (sl: number) => opsAuxDes(g().party[0], RACINE, ctxDe({ issue: issueDeMarge(sl), now: g().gameTime }), deFixe(1));
+  const verreRate = () => opsAuxDes(g().party[0], [{ op: 'intoxicate' }], ctxDe({ issue: issueDeMarge(-1), now: g().gameTime }), deFixe(1));
   const nb = (id: 'sonne' | 'inconscient') => stacks(g().party[0], id, g().catalogue);
   const etat = () => [isDrunk(g().party[0]), nb('sonne')];
 

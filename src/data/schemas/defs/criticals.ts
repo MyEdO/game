@@ -14,8 +14,9 @@ import {
   modeDeToucheSchema,
   plageOuverteSchema,
   sourceRefSchema,
+  formuleSansTirageSchema,
+  tirageSchema,
   critTableSchema,
-  formulaSchema,
 } from '../grammaire/valeurs';
 import { executeesDe, flowSchema, noeudTest, passifsDe } from '../grammaire/mecanique';
 import { idDe, refs } from '../grammaire/ref';
@@ -41,7 +42,7 @@ export const critEscalationSchema = nommerChamps(z.strictObject({
     versTraumaId: { label: 'séquelle résultante' }, unites: { label: 'unités' },
     aPartirDuRoundSuivant: { label: 'à partir du Round suivant' }, testAuCumul: { label: 'Test au franchissement du seuil' },
   }).optional(),
-  apresDelai: nommerChamps(z.strictObject({ jours: formulaSchema, versTraumaId: idDe('trauma', SANS_CONVALESCENCE) }), { jours: { label: 'jours' }, versTraumaId: { label: 'séquelle résultante' } }).optional(),
+  apresDelai: nommerChamps(z.strictObject({ jours: z.union([formuleSansTirageSchema, tirageSchema]), versTraumaId: idDe('trauma', SANS_CONVALESCENCE) }), { jours: { label: 'jours' }, versTraumaId: { label: 'séquelle résultante' } }).optional(),
 
   medicalAidGate: nommerChamps(z
     .strictObject({

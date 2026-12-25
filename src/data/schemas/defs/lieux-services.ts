@@ -36,6 +36,8 @@ const doc = document(
     merchantArchetype: ref('merchant').optional(),
     /** Service d'HÉBERGEMENT : son offre de couchage est celle du lieu, sinon celle de la scène liée (`placeServices`). */
     hebergement: z.literal(true).optional(),
+    /** Un établissement de cette sorte loge et nourrit sans note les compagnies de qui le tient (`logementDuLieu`). MyEdO/game#7616 */
+    nourritLesSiens: z.literal(true).optional(),
     /** Les couchages d'auberge par défaut d'un établissement de ce type d'hébergement, qui ne déclare pas les siens
      *  (`placeServices`). LDB 66 l.12-16, l.28 */
     couchages: couchagesDAubergeSchema.optional(),
@@ -53,8 +55,8 @@ const doc = document(
     /** Les Activités dont le héros qui tient un établissement de cette sorte doit prendre l'une à chaque interlude, dans sa
      *  ville ; sans elle, l'établissement perd un niveau à la clôture (`entretiensManques`). DSLF 058 l.7 ; DSLF 099 l.45-51 */
     entretien: refs('activity', { min: 1 }).optional(),
-    /** Les états durables qu'un Événement pose sur un établissement de cette sorte (op `marquer`, `EtatDeLEtablissement.marques`).
-     *  DSLF 060 */
+    /** Les états durables et les gens (`MarqueDeSorte.poste`) qu'un établissement de cette sorte porte (op `marquer`,
+     *  `EtatDeLEtablissement.marques`). DSLF 060 ; ADE3 06 l.42 */
     marques: marquesSchema.optional(),
     /** La table que son héros tire à chaque interlude pour un établissement de cette sorte, après son propre Événement
      *  (`noyau/interludeFlow.ts`). DSLF 060 l.5 */
@@ -98,12 +100,13 @@ const doc = document(
     niveaux: { label: 'Niveaux', hint: 'Les niveaux où se développe un établissement de ce type, du premier au dernier' },
     bienDeHeros: { label: 'Bien d’un héros', hint: 'Le héros qui bâtit un établissement de cette sorte le tient et le développe par son Activité' },
     entretien: { label: 'Entretien', hint: 'Les Activités dont son héros prend l’une à chaque interlude, sans quoi l’établissement perd un niveau' },
-    marques: { label: 'Marques', hint: 'Les états durables que ses Événements posent sur un établissement de cette sorte' },
+    marques: { label: 'Marques', hint: 'Les états durables et les gens que porte un établissement de cette sorte, le premier poste celui d’une recrue sans poste nommé' },
     evenementDInterlude: { label: 'Événement d’interlude', hint: 'La table que son héros tire pour lui à chaque interlude' },
     quotaParNiveau: { label: 'Quota par niveau', hint: 'Ce que son membre lui doit chaque mois, en pièces de son Échelon, par niveau de l’établissement' },
     detruiteALaPlace: { label: 'Détruite à la place', hint: 'Le joueur peut la détruire à la place d’une structure qu’un événement détruit' },
     siege: { label: 'Siège', hint: 'Qui tient un établissement de cette sorte en fonction dirige le lieu, tant que la condition y est vraie' },
     creanciers: { label: 'Créanciers', hint: 'Les créanciers au choix des héros qui empruntent sur le crédit d’un niveau', texte: { regime: 'designation' } },
+    nourritLesSiens: { label: 'Nourrit les siens', hint: 'Les compagnies de qui le tient y ont le gîte et le couvert sans payer' },
     geole: { label: 'Geôle', hint: 'Les prisonniers que garde un établissement de cette sorte' },
     affiche: { label: 'Affiche les primes', hint: 'Les mandats du lieu s’y prennent, chacun un contrat' },
     consacre: { label: 'Consacré', hint: 'Un établissement de cette sorte peut dire le dieu auquel il est consacré' },

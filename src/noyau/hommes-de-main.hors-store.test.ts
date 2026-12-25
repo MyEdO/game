@@ -37,12 +37,11 @@ import { modeleDe } from '../engine/modeleDeProgression';
 import { tableTotale } from '../lib/tableTotale';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { draineCascade, draineEtapes } from './cascade.testkit';
+import { draineCascade, draineEtapes, naitreDOffice } from './cascade.testkit';
 import { tableDIntermede, type evenementDuJet } from './verdictsDInterlude';
 import { applyOps } from '../engine/ops';
 import { COND, retirerLEtat } from '../engine/conditions';
 import { constaterDeces } from '../engine/fortune';
-import { battleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
 import { participantsDuJet } from './rollSeam';
 import { capterLeJournal } from '../hote/journal.testkit';
@@ -50,7 +49,7 @@ import { capterLeJournal } from '../hote/journal.testkit';
 /** Un banc hôte à trois sièges d'un jeu qui tient une réserve, ses deux compagnies : `a`, `b`, `c` engagés au groupe (`a` et `b` au siège 1, `c`
  *  au siège 2), `r` dans la réserve des candidats, au siège 1. */
 function table(): Banc {
-  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4, tientUneReserve: true } });
+  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4 } });
   const { candidats } = deuxCompagnies(banc.getState);
   for (const id of ['a', 'b', 'c']) banc.getState().recruterLeHeros(engage(id));
   banc.getState().recruterLeHeros(engage('r'), candidats);
@@ -245,6 +244,7 @@ function accomplir(banc: Banc, id: string, heroId?: string): void {
 /** Un combat réel sur la scène de test, ses ennemis posés morts : `checkBattleOver` le gagne. */
 function enCombat(banc: Banc, onVictory?: Effect[]): void {
   banc.getState().lancerLaScene(testScene());
+  naitreDOffice(banc.getState);
   banc.getState().lancerLeCombat('enc-mutants', onVictory ? flowFromEffects(onVictory) : undefined);
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
@@ -436,7 +436,7 @@ const constater = (banc: Banc) => {
 };
 /** `auteur` met `E` Inconscient, puis le balayage le constate. */
 const assomme = (banc: Banc, auteur: string, E: Combatant) => {
-  applyOps(E, [{ op: 'condition', id: { id: 'inconscient' } } as GameOp], { rng: battleRng(), idNeuf: banc.getState().forgerUnId, auteurId: auteur });
+  applyOps(E, [{ op: 'condition', id: { id: 'inconscient' } } as GameOp], { idNeuf: banc.getState().forgerUnId, auteurId: auteur });
   constater(banc);
 };
 

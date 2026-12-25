@@ -16,13 +16,44 @@
  * Les deux branches de la chute sont jouées dans `src/noyau/chute-du-greement-porte.hors-store.test.ts`.
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { createHero } from '../../engine/character';
+import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
 import type { Combatant } from '../../engine/types';
 import type { Scene, SceneEntity } from '../../noyau/monde/scene';
 import { buildScene } from '../../noyau/mapSpec';
 import { renforcerCompetence, type TestScenario } from './_shared';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+
+const FICHES = {
+  gabier: {
+    speciesId: 'humains-reiklander',
+    parcours: { carrieres: { marin: 1 } },
+    id: 'gabier',
+    label: 'Gabier Ott',
+    initiales: { 'capacite-de-combat': 28, 'capacite-de-tir': 25, force: 34, endurance: 25, initiative: 24, agilite: 29, dexterite: 24, intelligence: 30, 'force-mentale': 37, sociabilite: 23 },
+    charAdvances: { agilite: 2, dexterite: 2, sociabilite: 1 },
+    skills: [{ id: 'corps-a-corps', spec: 'bagarre', advances: 5 }, { id: 'escalade', advances: 5 }, { id: 'natation', advances: 5 }, { id: 'pari', advances: 5 }, { id: 'ragot', advances: 10 }, { id: 'ramer', advances: 5 }, { id: 'resistance-a-l-alcool', advances: 5 }, { id: 'voile', spec: 'esquif', advances: 5 }, { id: 'corps-a-corps', spec: 'base', advances: 5 }, { id: 'langue', spec: 'bretonnien', advances: 5 }, { id: 'commandement', advances: 3 }, { id: 'charme', advances: 3 }, { id: 'evaluation', advances: 3 }],
+    talents: [{ id: 'perspicace', times: 1 }, { id: 'destinee', times: 1 }, { id: 'vision-nocturne', times: 1 }, { id: 'affinite-avec-les-animaux', times: 1 }, { id: 'sens-aiguise', spec: 'odorat', times: 1 }, { id: 'nageur-endurant', times: 1 }],
+    trappings: [{ id: 'cape', qte: 1 }, { id: 'vetements', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'besace', qte: 1 }, { id: 'flasque', spec: 'Alcool', qte: 1 }, { id: 'seau', qte: 1 }, { id: 'brosse', qte: 1 }, { id: 'serpillere', qte: 1 }],
+    spells: [],
+    fate: 4,
+    resilience: 2,
+  },
+  vigie: {
+    speciesId: 'humains-reiklander',
+    parcours: { carrieres: { marin: 1 } },
+    id: 'vigie',
+    label: 'Vigie Nissa',
+    initiales: { 'capacite-de-combat': 32, 'capacite-de-tir': 27, force: 31, endurance: 38, initiative: 28, agilite: 30, dexterite: 35, intelligence: 25, 'force-mentale': 31, sociabilite: 37 },
+    charAdvances: { agilite: 2, dexterite: 2, sociabilite: 1 },
+    skills: [{ id: 'corps-a-corps', spec: 'bagarre', advances: 5 }, { id: 'escalade', advances: 5 }, { id: 'natation', advances: 5 }, { id: 'pari', advances: 5 }, { id: 'ragot', advances: 5 }, { id: 'ramer', advances: 5 }, { id: 'resistance-a-l-alcool', advances: 5 }, { id: 'voile', spec: 'croiseur', advances: 5 }, { id: 'metier', spec: 'cirier', advances: 0 }, { id: 'commandement', advances: 5 }, { id: 'savoir', spec: 'reikland', advances: 5 }, { id: 'soin-aux-animaux', advances: 5 }, { id: 'corps-a-corps', spec: 'base', advances: 3 }, { id: 'langue', spec: 'wastelander', advances: 3 }, { id: 'calme', advances: 3 }],
+    talents: [{ id: 'affable', times: 1 }, { id: 'destinee', times: 1 }, { id: 'tres-resistant', times: 1 }, { id: 'maitre-artisan', spec: 'cirier', times: 1 }, { id: 'imperturbable', times: 1 }, { id: 'pecheur', times: 1 }],
+    trappings: [{ id: 'cape', qte: 1 }, { id: 'vetements', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'besace', qte: 1 }, { id: 'flasque', spec: 'Alcool', qte: 1 }, { id: 'seau', qte: 1 }, { id: 'brosse', qte: 1 }, { id: 'serpillere', qte: 1 }],
+    spells: [],
+    fate: 4,
+    resilience: 2,
+  },
+} satisfies Record<string, FicheDeHeros>;
 
 /**
  * Deux gabiers, chacun à SA station — c'est la station qui décide de la hauteur lue dans la table.
@@ -31,16 +62,16 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  * sous « Dés fixés »).
  */
 function equipage(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
-  const gabier = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'marin', label: 'Gabier Ott', seed: 1508, id: 'gabier' });
+  const gabier = heroDeFiche(FICHES.gabier, idNeuf);
   gabier.shipRole = 'mousse';
-  gabier.shipStation = 'greement';
+  gabier.station = 'greement';
   renforcerCompetence(gabier, 'athletisme', 5, undefined, cat); // il tombe volontiers : c'est l'échec qu'on vient voir
   renforcerCompetence(gabier, 'voile', 45, 'cogue', cat);
   gabier.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
-  const vigie = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'marin', label: 'Vigie Nissa', seed: 1509, id: 'vigie' });
+  const vigie = heroDeFiche(FICHES.vigie, idNeuf);
   vigie.shipRole = 'vigie';
-  vigie.shipStation = 'nid-de-pie';
+  vigie.station = 'nid-de-pie';
   renforcerCompetence(vigie, 'athletisme', 5, undefined, cat);
   renforcerCompetence(vigie, 'perception', 50, undefined, cat);
   vigie.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
@@ -58,7 +89,7 @@ function construireScene(cat: Catalogue): Scene {
     upgrades: [{ id: 'nid-de-pie' }],
   };
 
-  /** La coque ADVERSE et son équipage. MDG 15 l.171 ; MDG 14 l.128. Valeur d'adaptation : deux pirates à bord. */
+  /** La coque ADVERSE et son équipage. MDG 15 l.148 ; MDG 14 l.128. Valeur d'adaptation : deux pirates à bord. */
   const coguePirate: SceneEntity = {
     id: 'cogue-pirate', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 16, y: 6 }, facing: 'O',
     label: 'La cogue pirate', crewIds: ['pirate-1', 'pirate-2'],

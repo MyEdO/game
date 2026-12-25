@@ -15,7 +15,7 @@ import {
 } from './trappingChoices';
 import { desDuTest } from './dice.testkit';
 import { profilDeTest } from './combattantDeTest.testkit';
-import { buildInventory } from './items';
+import { inventaireTire } from './inventaire.testkit';
 import { craftAtoutCount } from './qualities/craftEconomy';
 import { adresseDeCreation } from './adresseDeCreation';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -94,7 +94,7 @@ const catAtouts = construireCatalogue({
   ],
 });
 
-const dotations = (catalogue: Catalogue) => dotationsDuHeros(CARRIERE_FIXTURE, 1, catalogue);
+const dotations = (catalogue: Catalogue) => dotationsDuHeros({}, CARRIERE_FIXTURE, 1, catalogue);
 const resoudre = (choices: ChoixDeDotation, catalogue: Catalogue = cat): TrappingRef[] =>
   resolveTrappingChoices(dotations(catalogue), choices, catalogue).map(({ ref }) => ref);
 
@@ -131,7 +131,7 @@ describe('resolveTrappingChoices — les choix par adresse', () => {
     const refs: TrappingRef[] = [{ wildcard: 'arme' }];
     const choix = { [dot([0])]: id };
     const inventaire = (catalogue: Catalogue, resolues: TrappingRef[]) =>
-      buildInventory(resolues, desDuTest, () => 'arme-dotee', undefined, (id) => entreeDe('trappings', id, catalogue));
+      inventaireTire(resolues, desDuTest, () => 'arme-dotee', catalogue);
 
     const premier = resolveTrappingChoices(refs, choix, a).map(({ ref }) => ref);
     expect(premier).toEqual([{ id }]);

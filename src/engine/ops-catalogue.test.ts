@@ -11,7 +11,6 @@ import { blessuresPosees, effectiveChar } from './characteristics';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
 import { tickDurations } from './conditions';
 import { CHUTE_DE_TEST } from './chute.testkit';
-import { deFixe } from './dice.testkit';
 import { faitsDe } from './faits';
 import { grantTrait } from './grantedTraits';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -19,6 +18,8 @@ import { applyOps, opSansObjet, type GameOp, type OpsCtx } from './ops';
 import { brancherLeCatalogue, catalogueBranche } from './policy';
 import { liveMorphRef } from './polymorph';
 import type { EffectSource } from './types';
+import { opsAuxDes } from './opsAuxDes.testkit';
+import { deFixe } from './dice.testkit';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
 const sort: EffectSource = { kind: 'sort', id: 'mue-du-temoin' };
@@ -61,18 +62,19 @@ function catalogue(variante: boolean, ambiant = false): Catalogue {
       { id: mordant, type: 'traits', label: 'Mordant', source, capabilities: { psychType: variante ? 'terreur' : 'peur' } },
       { id: ciblePrivee, type: 'traits', label: 'Cible', source, capabilities: { psychType: variante ? 'animosite' : 'haine' } },
       { id: 'signe-frenesie', type: 'traits', label: 'Signe de frénésie', source, capabilities: { frenzyCapable: variante } },
-      { id: intransmissible, type: 'traits', label: 'Non transférable', source, nonTransferable: true },
+      { id: intransmissible, type: 'traits', label: 'Non transférable', source },
     ],
     'creatures.json': [ambiant ? forme(formeEtrangere, 70) : forme(formePrivee, variante ? 61 : 51)],
   });
 }
 
+const metamorphose = (forme: Extract<GameOp, { op: 'polymorph' }>['creatures'][number]): GameOp => ({ op: 'polymorph', creatures: [forme], remplace: ['force', 'endurance', 'agilite', 'dexterite'], sansTraits: [{ id: intransmissible }] });
 const a = catalogue(false);
 const b = catalogue(true);
 const c = catalogue(false, true);
 const catalogues = [a, b, a] as const;
 const contexte = (catalogue: Catalogue): OpsCtx => ({
-  catalogue, auteurId: 'auteur', idNeuf: idsDeTest, rng: deFixe(4), defaultDurationRounds: 1, source: sort, sourceSpellId: sort.id,
+  catalogue, auteurId: 'auteur', idNeuf: idsDeTest, defaultDurationRounds: 1, source: sort, sourceSpellId: sort.id,
 });
 const soin: GameOp = { op: 'heal', amount: 3 };
 const mur = () => combattantDeTest({ bodyShape: 'structure', wounds: blessuresDeBase(40, 5) });
@@ -164,7 +166,7 @@ describe('opérations sous le catalogue de leur partie', () => {
   it('lit le Bonus d’Endurance pour les blessures et l’État de chute', () => {
     const resultats = catalogues.map((cat) => {
       const cible = porteurDuProfil(cat, 12);
-      const journal = applyOps(cible, [{ op: 'fall', hauteur: { metres: 1 } }], contexte(cat));
+      const journal = opsAuxDes(cible, [{ op: 'fall', hauteur: { metres: 1 } }], contexte(cat), deFixe(4));
       return [faitsDe(journal).find((f) => f.genre === 'blessures')?.valeur, cible.conditions.some((e) => e.id === 'a-terre')];
     });
     expect(resultats).toEqual([[-4, true], [-2, false], [-4, true]]);
@@ -173,7 +175,7 @@ describe('opérations sous le catalogue de leur partie', () => {
   it('applique le profil privé de la forme puis rétablit les caractéristiques et les Traits', () => {
     const resultats = catalogues.map((cat) => {
       const cible = porteurDuProfil(cat);
-      applyOps(cible, [{ op: 'polymorph', creature: { id: formePrivee } }], contexte(cat));
+      applyOps(cible, [metamorphose(formePrivee)], contexte(cat));
       expect(liveMorphRef(cible)).toBe(formePrivee);
       expect(cible.traits?.map((t) => t.id)).toEqual([profil.id, mordant]);
 
@@ -190,7 +192,7 @@ describe('opérations sous le catalogue de leur partie', () => {
   it('refuse la forme absente de la partie même quand le catalogue ambiant la connaît', () => {
     for (const cat of catalogues) {
       const cible = combattantDeTest();
-      expect(() => applyOps(cible, [{ op: 'polymorph', creature: { id: formeEtrangere } }], contexte(cat)))
+      expect(() => applyOps(cible, [metamorphose(formeEtrangere)], contexte(cat)))
         .toThrow(`[créature de la métamorphose] « ${formeEtrangere} » introuvable`);
       expect(cible.traits).toEqual([]);
       expect(liveMorphRef(cible)).toBeUndefined();

@@ -5,7 +5,9 @@
  * CRB 021 l.698-700
  */
 import { describe, it, expect } from 'vitest';
-import { chargeDmgProxy, mountedAttackMods, mountedDodgeMods, mountMovement, mountUp } from './mount';
+import { chargeDmgProxy, mountedAttackMods, mountedDodgeMods, mountMovement, mountUp, sourcesDeMonture } from './mount';
+import { optionsDeLaFrappe } from './monde/ai';
+import { expectedDamage } from './monde/aiSpellValue';
 import { combatOrder } from './combatSetup';
 import type { BattleState } from './etat';
 import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
@@ -14,7 +16,6 @@ import type { SizeCategory } from '../engine/size';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { avecSource, cibleDuTest, jeterLeDe, jetPose, rejeuSansLaLigne } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { desDuTest } from '../engine/dice.testkit';
 import { bonusDeForce } from '../engine/characteristics';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -137,6 +138,17 @@ describe('monture sans Dressé (Guerre) : Désavantage aux Tests du couple (CRB 
     expect({ causes: causes(t), solde: t.soldeDAvantage ?? 0, roll: t.roll }).toEqual({ causes: ['banc/aide', CAUSE], solde: 0, roll: 14 });
   });
 
+  it('5e : l’estimation de la frappe du cavalier compte la source', () => {
+    const { monture, cavalier } = couple();
+    cavalier.characteristics = { ...cavalier.characteristics, 'capacite-de-combat': 40 };
+    cavalier.skills = [];
+    const combattants = [monture, cavalier];
+    const cible = mk('cible', 'moyenne', { armour: {} as never, skills: [] });
+    const estime = (sources: LigneDeSource[]) => expectedDamage(cavalier, cible, EPEE, { kind: 'melee', monture: sources }, CAT_5E);
+    expect(estime(sourcesDeMonture(combattants, cavalier, CAT_5E))).toBeLessThan(estime([]));
+    expect(optionsDeLaFrappe({ combattants, scene: null, resolveTrapping: () => undefined }, cavalier, cible).monture).toEqual(sourcesDeMonture(combattants, cavalier));
+  });
+
   it('rien sous une monture de guerre, hors bataille, ni au 4e', () => {
     expect([
       causes(jet(CAT_5E, 'cavalier', { traits: [{ id: TRAIT_DE_GUERRE }] as Combatant['traits'] })),
@@ -171,7 +183,7 @@ describe('ordre d’initiative de la monture Nerveuse chevauchée (LDB 14 l.182 
   const ordre = (cat: Catalogue) => {
     const { monture, cavalier } = couple([], { traits: [{ id: TRAIT_OMBRAGEUX }] as Combatant['traits'], initiative: 30 });
     cavalier.initiative = 50;
-    return combatOrder([monture, cavalier], false, desDuTest, cat);
+    return combatOrder([monture, cavalier], false, cat);
   };
 
   it('5e : elle garde son tour ; 4e : elle sort de l’ordre', () => {

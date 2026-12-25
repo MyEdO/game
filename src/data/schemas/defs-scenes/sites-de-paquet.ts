@@ -6,8 +6,8 @@
  * Sites, dans l'ordre du document :
  *  - scène : `when` des déclencheurs et des choix de dialogue ; chaque RACINE de Flow (`racinesDeFlow` :
  *    déclencheurs, actions d'entité, choix de dialogue, `onVictory`) et l'arbre entier par `walkFlow` —
- *    `condition` des `si`, `gate` et `difficultyBy[].cond` des `test`, feuilles `effet` et les Flows qu'elles
- *    PORTENT (`carriedFlows`) ; `crossTest` des zones d'effet ;
+ *    `condition` des `si`, `gate` et `difficultyBy[].cond` des `test`, feuilles `effet`, leur `quand`, les `when` des
+ *    cadres de leur `intrigue`, et les Flows qu'elles PORTENT (`carriedFlows`) ; `crossTest` des zones d'effet ;
  *  - carte du monde : `when` des lieux, de leurs établissements, des offres de ceux-ci et des routes, Flow des offres
  *    et de ce que rapporte un lieu, Effects des péripéties de route ;
  *  - narratif : `when` de chaque fin de campagne, `quand` des étapes d'Ambition.
@@ -87,6 +87,8 @@ function sitesDeTest(test: unknown, chemin: Chemin, ou: Ou, out: Sortie): void {
 function sitesDEffet(effet: unknown, chemin: Chemin, ou: Ou, out: Sortie): void {
   if (!estObjet(effet)) return;
   out.effets.push({ chemin, ...ou, effet });
+  pousseCondition(out, effet.quand, [...chemin, 'quand'], ou);
+  liste(objet(effet.intrigue).cadres).forEach((c, i) => pousseCondition(out, objet(c).when, [...chemin, 'intrigue', 'cadres', i, 'when'], ou));
   for (const porte of carriedFlows(effet)) sitesDeFlow(porte.flow, [...chemin, ...porte.chemin], ou, out);
 }
 
@@ -97,8 +99,10 @@ function sitesDeFlow(flow: Flow<unknown>, chemin: Chemin, ou: Ou, out: Sortie): 
       case 'effet': return sitesDEffet(noeud.effet, [...ici, 'effet'], ou, out);
       case 'si': return pousseCondition(out, noeud.condition, [...ici, 'condition'], ou);
       case 'test': return sitesDeTest(noeud.test, [...ici, 'test'], ou, out);
+      case 'choix': return noeud.options.forEach((o, i) => pousseCondition(out, o.quand, [...ici, 'options', i, 'quand'], ou));
+      case 'repartition': return pousseCondition(out, noeud.parmi, [...ici, 'parmi'], ou);
       case 'sequence':
-      case 'choix':
+      case 'pourChaque':
         return;
       default:
         noeud satisfies never;

@@ -362,9 +362,12 @@ scripts/web/                Construction de la page web d'un projet (`construire
                             du noyau, entrée de la page en document complet, feuille recollée et kit commun,
                             lue par l'exception `outillage` de la ligne de `COUCHES` du projet ; le site
                             des pages du dépôt (`construire-le-site.mjs`, accueil sous `accueil/`, #5804 ; chaque
-                            page de `PAGES` nomme le script qui la construit, projet, planche du kit, galerie des pions ou planche avant/après, #5971 ;
+                            page de `PAGES` nomme le script qui la construit, projet, guide des règles, planche du kit, galerie des pions ou planche avant/après, #5971 ;
                             les sons d'effet du registre une fois sous `sons/`, tirés par la voie des fichiers
-                            épinglés, #5792), publié sur GitHub Pages par `pages.yml` à chaque push sur `main`
+                            épinglés, #5792 ; l'image de chaque plateau de combat une fois sous `images-des-plateaux/` ;
+                            le bâti d'Ubersreik relevé et dessiné d'avance, un fichier par quartier et par vue,
+                            `releves-du-bati.mjs`, #7374), publié sur GitHub Pages
+                            par `pages.yml` à chaque push sur `main`
 scripts/hooks/               Répartiteur des hooks d'appel d'outil (`repartiteur.mjs`, `repartition.mjs`) : gardes de
                             `registre.mjs` par événement. `regles-projection-guard.mjs` projette les
                             `.claude/rules/*.md` à `paths:` sur les lectures lean-ctx et `ctx_patch` (#2683),
@@ -1074,7 +1077,8 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
   (donner un objet — `trappingId` = id du CATALOGUE → objet à stats ; `custom` = nom libre hors-base → objet
   `misc` ; aucun inventaire de groupe), **ops** (GameOps, dont `px` pour les PX et `money` à `groupe` pour la bourse du groupe), startCombat, **transition**
   (scène+entry), startDialogue, **test** (compétence + difficulté + `onSuccess`/`onFailure`),
-  endDialogue, **engendrer** (tirer un générateur composé : un personnage réécrit ou une affaire en objectif). Tout est appliqué par `applyEffects` dans le store. Les sites de Condition et d'Effet d'un paquet
+  endDialogue, **engendrer** (tirer un générateur composé : un personnage réécrit, une affaire en objectif ou un établissement de la carte), **engagerAGages** (une personne
+  entre au groupe à gages), **intriguer** (jouer un acte de l’intrigue qu’un objectif mène). Tout est appliqué par `applyEffects` dans le store. Les sites de Condition et d'Effet d'un paquet
   s'énumèrent par UN module (`defs-scenes/sites-de-paquet.ts`), que lisent les références narratives et la
   garde « lu ⇒ produit » (`projets/jeu-de-role/suites/drapeau-lu-produit.test.ts`).
 - **Moteur de campagne** : transitions de scènes (registre depuis `campaign`), tests de

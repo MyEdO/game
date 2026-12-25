@@ -3,6 +3,7 @@ import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { draineCascade } from './cascade.testkit';
 import { advanceTurn } from './combatFlow';
 import { statblockToCombatant } from './monde/spawn';
 import { attackModifiers } from '../engine/combat';
@@ -18,6 +19,7 @@ import type { Weapon } from '../engine/types';
 import { ligneDe } from '../engine/modLine.testkit';
 import { faitDePerte } from '../engine/journal.testkit';
 import { refLabel } from '../data';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -27,7 +29,7 @@ const bow: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, f
 
 describe('Nuée — Trait Nuée (LDB 85 l.251-253)', () => {
   it('build au spawn : ×5 PB, +10 CC, immunité Psychologie, flag swarm', () => {
-    const c = statblockToCombatant({ type: 'statblock', label: 'Nuée de rats', char: { 'capacite-de-combat': 35, force: 30, endurance: 30, B: 5 }, traits: [{ id: 'nuee' }, { id: 'taille', arg: 'Petite' }] }, 'x', { x: 0, y: 0 });
+    const c = statblockToCombatant({ type: 'statblock', label: 'Nuée de rats', char: { 'capacite-de-combat': 35, force: 30, endurance: 30, B: 5 }, traits: [{ id: 'nuee' }, { id: 'taille', arg: 'Petite' }] }, 'x', sourceDeLaGraine, { x: 0, y: 0 });
     expect(c.swarm).toBe(true);
     expect(c.psychImmune).toBe(true);
     expect(c.wounds.max).toBe(25); // 5 × 5 (PB d'une créature type)
@@ -35,15 +37,15 @@ describe('Nuée — Trait Nuée (LDB 85 l.251-253)', () => {
   });
 
   it('sans le trait : ni swarm ni ×5', () => {
-    const c = statblockToCombatant({ type: 'statblock', label: 'Rat', char: { 'capacite-de-combat': 35, B: 5 }, traits: [{ id: 'taille', arg: 'Petite' }] }, 'x', { x: 0, y: 0 });
+    const c = statblockToCombatant({ type: 'statblock', label: 'Rat', char: { 'capacite-de-combat': 35, B: 5 }, traits: [{ id: 'taille', arg: 'Petite' }] }, 'x', sourceDeLaGraine, { x: 0, y: 0 });
     expect(c.swarm).toBeUndefined();
     expect(c.wounds.max).toBe(5);
     expect(c.characteristics['capacite-de-combat']).toBe(35);
   });
 
   it('+40 au tir CONTRE une nuée, et la Taille de la cible est ignorée', () => {
-    const swarm = statblockToCombatant({ type: 'statblock', label: 'Nuée', char: { B: 5 }, traits: [{ id: 'nuee' }, { id: 'taille', arg: 'Petite' }] }, 's', { x: 0, y: 0 });
-    const shooter = statblockToCombatant({ type: 'statblock', label: 'Tireur', char: {} }, 't', { x: 5, y: 0 });
+    const swarm = statblockToCombatant({ type: 'statblock', label: 'Nuée', char: { B: 5 }, traits: [{ id: 'nuee' }, { id: 'taille', arg: 'Petite' }] }, 's', sourceDeLaGraine, { x: 0, y: 0 });
+    const shooter = statblockToCombatant({ type: 'statblock', label: 'Tireur', char: {} }, 't', sourceDeLaGraine, { x: 5, y: 0 });
     const mods = attackModifiers(shooter, swarm, bow, { kind: 'distance' }).mods;
     expect(mods).toContainEqual({ label: refLabel('traits', { id: 'nuee' }), value: 40, famille: 'circonstance', ref: { category: 'traits', id: 'nuee' } }); // LDB 85 l.253
     expect(ligneDe(mods, refDeRegle('taille-cible-au-tir'))).toBeUndefined(); // Taille ignorée (l.253)
@@ -138,6 +140,19 @@ describe('Nuée AUTHORÉE en scène — spawn et Round joués par le store (LDB 
     expect(apres.round).toBe(round + 1);
     expect(apres.combatants.find((c) => c.id === heroId)!.wounds.current).toBe(pvHero - 1);
     expect(apres.combatants.find((c) => c.id === temoinId)!.wounds.current).toBe(pvTemoin);
+  });
+
+  it.each([[1, 0], [0, 1]] as const)('fin de Round : l’Engagé à %i Blessure compte %i Blessure critique (LDB 18 l.17)', (restantes, attendu) => {
+    const { scene, nueeId } = nueeScene();
+    const { battle, heroId } = startNuee(scene);
+    const hero = battle.combatants.find((c) => c.id === heroId)!;
+    engage(hero, battle.combatants.find((c) => c.id === nueeId)!);
+    hero.wounds.current = restantes;
+
+    franchirLeRound(battle);
+    draineCascade(banc.getState);
+
+    expect(banc.getState().battle!.combatants.find((c) => c.id === heroId)!.criticalWounds ?? 0).toBe(attendu);
   });
 
   it('fin de Round : la perte de l’Engagé et l’Avantage qu’elle emporte vont au journal de combat (LDB 85 l.253 ; LDB 14 l.219)', () => {

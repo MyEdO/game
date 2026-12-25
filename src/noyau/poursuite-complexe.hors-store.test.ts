@@ -7,7 +7,6 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { COND, hasCondition, poserLEtat, resserrerLEtreinte } from '../engine/conditions';
-import { makeRNG } from '../engine/dice';
 import { spellOps } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
@@ -75,11 +74,11 @@ function ecrire(champs: Partial<CourseEnPoints>): void {
 const pose = (rangee: string, position: number, passes: string[] = [], uid = 90) => ({ uid, rangee, position, passes });
 
 /** Joue la fenêtre ouverte jusqu'au Round suivant ou à la fin : `dr`, le DR de chaque Test que le groupe jette ; `adverse`, celui
- *  de chaque adversaire à la course ; `de`, le dé nu. Rend les étapes vues. */
-function round({ dr = () => 0, adverse = () => 0, de, choisir }: { dr?: (e: CascadeStep, id: string) => number; adverse?: (id: string) => number; de?: number; choisir?: ChoisitCle } = {}): CascadeStep[] {
+ *  de chaque adversaire à la course ; `de`, le dé nu ou celui de l'étape. Rend les étapes vues. */
+function round({ dr = () => 0, adverse = () => 0, de, choisir }: { dr?: (e: CascadeStep, id: string) => number; adverse?: (id: string) => number; de?: number | ((e: CascadeStep) => number); choisir?: ChoisitCle } = {}): CascadeStep[] {
   const vues: CascadeStep[] = [];
   const debut = courseEnPointsOf(banc.getState())?.round;
-  const poser: PoseDe = (e, rangee) => (e.table || e.de ? de : Math.min(100, deAuDR(rangee ?? e, dr(e, rangee?.id ?? String(e.meta?.coureur)))));
+  const poser: PoseDe = (e, rangee) => (e.table || e.de ? (typeof de === 'function' ? de(e) : de) : Math.min(100, deAuDR(rangee ?? e, dr(e, rangee?.id ?? String(e.meta?.coureur)))));
   for (let i = 0; i < 80 && etape() && courseEnPointsOf(banc.getState())?.round === debut; i++) {
     const e = etape()!;
     if (e.kind === 'courseRound') {
@@ -227,7 +226,7 @@ describe('les Obstacles (AA 10 l.355-406)', () => {
     rater();
     const souille = () => (acteur('a').activeEffects ?? []).filter((e) => e.effectId === 'souille').length;
     expect(souille()).toBe(1);
-    applyOps(acteur('a'), spellOps(garanti(entreeDe('spells', 'toilette', catalogue), 'toilette', 'sort').effects, 'target'), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), catalogue });
+    applyOps(acteur('a'), spellOps(garanti(entreeDe('spells', 'toilette', catalogue), 'toilette', 'sort').effects, 'target'), { auteurId: null, idNeuf: idsDeTest, catalogue });
     expect(souille()).toBe(0);
     vers('nid-de-poule');
     rater();
@@ -268,15 +267,15 @@ describe('les Obstacles (AA 10 l.355-406)', () => {
     vers('ouvrier-sur-une-echelle');
     round({ dr: (e) => (e.kind === 'courseRound' ? 0 : -1), adverse: () => -3 });
     const [passant] = course().figurants;
-    expect(course().fiches?.find((f) => f.id === passant)?.creatureId).toBe('citadin');
-    expect(banc.getState().journal.some((e) => e.sorte === 'jet' && e.camp.nom === 'Citadin')).toBe(true);
+    expect(course().fiches?.find((f) => f.id === passant)?.creatureId).toBe('jeune-citadin');
+    expect(banc.getState().journal.some((e) => e.sorte === 'jet' && e.camp.nom === 'Jeune Citadin')).toBe(true);
   });
 
   it('les sables mouvants resserrent leur étreinte chaque Round, puis étouffent qui perd son calme', () => {
     vers('sables-mouvants');
     round({ dr: (e) => (e.kind === 'courseRound' ? 0 : -1), adverse: () => -3 });
     expect(course().enlises).toEqual({ a: { rangee: 'sables-mouvants', rounds: 0 } });
-    const force = () => acteur('a').conditions.find((c) => c.id === COND.empetre)?.escapeStrength ?? 0;
+    const force = () => acteur('a').conditions.find((c) => c.id === COND.empetre)?.pionsLies?.[0]?.entrave?.escapeStrength ?? 0;
     const avant = force();
     expect(avant).toBeGreaterThanOrEqual(21);
     resserrerLEtreinte(acteur('a'), COND.empetre, 80);
@@ -428,8 +427,9 @@ describe('à l’attelage (AA 10 l.328 ; EDOC 07 l.253-286)', () => {
   it('un Échec Stupéfiant tire un Problème de véhicule ; hors d’usage, il laisse ses occupants à pied', () => {
     cocher();
     ecrire({ evasion: 13 });
-    const vues = round({ dr: () => -7, adverse: () => -3, de: 100 });
+    const vues = round({ dr: () => -7, adverse: () => -3, de: (e) => (e.table ? 100 : 2) });
     expect(genres(vues)).toContain('courseVehicule');
+    expect(vues.filter((e) => e.de).map((e) => e.actorId), 'les Blessures de chacun à la porte').toEqual(expect.arrayContaining(['a', 'b']));
     expect(course()).toMatchObject({ fuyards: [{ id: 'a' }, { id: 'b' }], aPied: ['a', 'b'] });
     expect([course().attelage, course().positions.b]).toEqual([undefined, course().positions.a]);
     expect(hasCondition(acteur('a'), COND.aTerre, catalogue), 'le cocher tombe aussi').toBe(true);
@@ -439,7 +439,7 @@ describe('à l’attelage (AA 10 l.328 ; EDOC 07 l.253-286)', () => {
   it('au pas, un élément cassé n’est pas un Accident ; Endommagé au départ, le véhicule va au pas (EDOC 07 l.276-284)', () => {
     cocher();
     ecrire({ evasion: 13, auPas: ['a'] });
-    round({ dr: () => -7, adverse: () => -3, de: 85 });
+    round({ dr: () => -7, adverse: () => -3, de: (e) => (e.table ? 85 : 1) });
     expect(acteur('b').wounds.max - acteur('b').wounds.current, 'une Blessure à chaque occupant').toBe(1);
     cocher();
     const { travelPlan } = banc.getState();

@@ -88,7 +88,7 @@ describe('(A) RÉ-ENTRÉE — un geste ARMÉ puis DIFFÉRÉ par un gate se comme
 
   it('MONTURE : le choix cavalier/monture relance AVEC l’intention — la Charge armée approche', () => {
     const { H, E } = setup();
-    banc.setState({ pendingMountTarget: { riderId: H.id, mountId: E.id, intentionId: 'charge' } });
+    banc.setState({ pendingMountTarget: { ids: [H.id, E.id], intentionId: 'charge' } });
     get().fenetreChoisir('cibleDeMonture', 'cible', E.id);
     banc.reprendreLesEnAttente();
     const h = get().battle!.combatants.find((c) => c.id === H.id)!;
@@ -98,7 +98,7 @@ describe('(A) RÉ-ENTRÉE — un geste ARMÉ puis DIFFÉRÉ par un gate se comme
 
   it('MONTURE : sans intention, la relance REFUSE et le héros reste immobile (la modale ne fabrique rien)', () => {
     const { H, E } = setup();
-    banc.setState({ pendingMountTarget: { riderId: H.id, mountId: E.id } });
+    banc.setState({ pendingMountTarget: { ids: [H.id, E.id] } });
     get().fenetreChoisir('cibleDeMonture', 'cible', E.id);
     banc.reprendreLesEnAttente();
     expect(get().refus?.raison, 'le refus n’a pas été dit').toEqual({ motif: 'approcheNonArmee', qui: nomDe(E) });
@@ -272,7 +272,7 @@ describe('(C) le REFUS est un canal LOCAL — et ne se tait jamais', () => {
     refuserGeste(get, banc.setState, { motif: 'groupeVide' });
     const second = get().refus!;
     banc.setState({ ...resetFields('combatStart') }); // un combat neuf remet le refus à zéro, sa minuterie reste en vol
-    refuserGeste(get, banc.setState, { motif: 'sansReserve' });
+    refuserGeste(get, banc.setState, { motif: 'compagnieHorsDeLaPartie' });
     refuserGeste(get, banc.setState, { motif: 'sansFormat' }); // même nonce que `second`
     eteindreRefus(get, banc.setState, second);
     expect(get().refus?.raison, 'la minuterie d’un refus remplacé a éteint le refus neuf').toEqual({ motif: 'sansFormat' });

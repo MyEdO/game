@@ -63,7 +63,7 @@ describe('le document de la version 3', () => {
         expect(ficheALaDivinite(d, ENTITE.heros!.carrieres, p.divinite)).toEqual(ENTITE.heros);
       }
       expect([cle, cleEnCours].map((k) => localStorage.getItem(k))).toEqual([null, null]);
-      expect([CLE_DU_STOCKAGE, CLE_DU_PNJ_EN_COURS].map((k) => JSON.parse(localStorage.getItem(k)!).version)).toEqual([5, 5]);
+      expect([CLE_DU_STOCKAGE, CLE_DU_PNJ_EN_COURS].map((k) => JSON.parse(localStorage.getItem(k)!).version)).toEqual([6, 6]);
       expect(chargerMesPnj().pnj).toEqual(JSON.parse(JSON.stringify(mes.pnj)));
     });
 
@@ -79,7 +79,7 @@ describe('le document de la version 3', () => {
     const relance = { ...CHOIX, seed: CHOIX.seed + 1 };
     expect(brouillonDuPJ(ESPECE, CARRIERE, relance.seed).charFaces).not.toEqual(D.charFaces);
     expect(lireLeDocument(documentDe(3, relance))).toEqual({
-      pnj: [{ entite: CONVERTIE }], rencontres: [], refus: ['Ancien : sa création pas à pas ne se reprend pas (il a été tiré à nouveau depuis).'],
+      pnj: [{ entite: CONVERTIE }], rencontres: [], refus: ['Ancien : sa création pas à pas ne se reprend pas (il a été tiré à nouveau depuis).'], ecartes: { pnj: [], rencontres: [] },
     });
   });
 
@@ -108,7 +108,7 @@ describe('le document de la version 3', () => {
   it('sans choix, un PNJ façon PJ devient important, un autre reste tel quel', () => {
     const autre = personnageDuProfil(profilsDuBestiaire()[0].id, 'pnj-1');
     const document = JSON.stringify({ format: FORMAT, version: 3, pnj: [{ entite: ENTITE }, { entite: autre }], rencontres: [] });
-    expect(lireLeDocument(document)).toEqual({ pnj: [{ entite: CONVERTIE }, { entite: autre }], rencontres: [], refus: [] });
+    expect(lireLeDocument(document)).toEqual({ pnj: [{ entite: CONVERTIE }, { entite: autre }], rencontres: [], refus: [], ecartes: { pnj: [], rencontres: [] } });
   });
 
   it.each<[string, unknown]>([

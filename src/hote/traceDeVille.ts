@@ -7,10 +7,11 @@ import type * as Noyau from '../noyau/index';
 
 /** Les opérations du tracé, sous leurs noms et leurs signatures du noyau. */
 export type OperationsDuTrace = Pick<typeof Noyau,
-  | 'axeDuPortail' | 'completerParallelogramme' | 'creerEmprise' | 'guiderPoint' | 'modifierContour' | 'modifierTourelle'
-  | 'segmentsDeToit' | 'toitAutomatique' | 'tracerPans' | 'tracerToit' | 'trajetDeVis' | 'verifierLargeurDesPortes'
-  | 'encombrementDePorte' | 'MODELES_DE_PORTAIL' | 'MODELES_DE_PORTE' | 'fichierEnseigneSchema' | 'lireEmprises' | 'hauteurAuxNiveaux'
-  | 'dansLeContour' | 'interieurDuTrace' | 'batimentsDeLEmpriseRenommee' | 'batimentsSansLEmprise'>;
+  | 'axeDuPortail' | 'completerParallelogramme' | 'couperEmprise' | 'creerEmprise' | 'guiderPoint' | 'modifierContour' | 'modifierTourelle'
+  | 'segmentsDeToit' | 'enMonument' | 'toitAPenteEgale' | 'toitAutomatique' | 'tracerPans' | 'tracerToit' | 'trajetDeVis' | 'verifierLargeurDesPortes'
+  | 'encombrementDHabillage' | 'estHabillageDeMur' | 'MODELES_DE_PORTAIL' | 'MODELES_DE_PORTE' | 'fichierEnseigneSchema' | 'verifierLesTraces' | 'lireEmprises' | 'hauteurAuxNiveaux'
+  | 'contourDuMeuble' | 'poseAdossee' | 'poseDuMeuble' | 'poserLeMeuble' | 'retirerLeMeuble'
+  | 'dansLeContour' | 'interieurDuTrace' | 'vignetteDuTrace' | 'batimentsDeLEmpriseRenommee' | 'batimentsSansLEmprise'>;
 
 /** Le formulaire tiré du schéma d'une emprise : ses champs, l'écriture d'une valeur, la montée d'un élément de liste, et l'emprise neuve ; celui d'un bâtiment habité. */
 export type FormulaireDuTrace = Pick<typeof Noyau, 'formulaireDEmprise' | 'ecritureDEmprise' | 'monteeDEmprise' | 'empriseNeuve' | 'libellesDesAjouts' | 'formulaireDeBatiment' | 'ecritureDeBatiment'>;

@@ -1,24 +1,34 @@
 /**
  * Les options de Surincantation à prix fixe, de bout en bout par les verbes du jeu : le lanceur les prend et les rend
  * (`jetRegler('incantation', 'optionsDeSurincantation', …)`) dans le budget commun, le Sort joue ce qu'elles changent et
- * leur prix se paie une fois au lancement. LDB 47 l.15-17 ; VDM 02 l.203
+ * leur prix se paie une fois au lancement ; une option « chaque » se prend plusieurs fois. LDB 47 l.15-17 ; VDM 02 l.203
  */
 import { describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import type { SpellData } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { poserLEtat, stacks } from '../engine/conditions';
+import { effectiveChar } from '../engine/characteristics';
+import { poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
 import { nomDe } from '../engine/nom';
 import type { CastResult } from '../engine/magic';
 import { optionsDuLancement } from '../engine/optionsDuLancement';
 import type { RuleValue } from '../engine/policy';
+import { effectiveTalents } from '../engine/talentsPossedes';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { composerLeJeu } from '../hote/catalogue';
+import { elementsDesGestes } from '../hote/elements';
 import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { aiOvercastPlan, applyCounterspellOutcome } from './combatFlow';
+import { draineEtapes } from './cascade.testkit';
+import {
+  aiOvercastPlan,
+  applyCast,
+  applyCounterspellOutcome,
+  effectiveSpellOf,
+  drDeSurincantation,
+} from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { etatInitialDuJeu, type BattleState } from './etat';
@@ -26,6 +36,7 @@ import { fenetreDIncantation, refusDesOptionsDeSurincantation } from './fenetreD
 import { emptyScene } from './monde/scene';
 import { lireSave, snapshotSave } from './persistance/save';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const etat = (id: string, plus: object = {}) => ({ op: 'condition', id: { id }, value: 1, ...plus });
@@ -56,8 +67,32 @@ const PROJECTILE = sort('projectile', [{ options: [option('degats', 2, { sort: {
 const EN_ZONE = sort('en-zone', [{ options: [option('nuee', 1, { remplace: true, effects: ops('caster', ZONE) })] }],
   { domainId: { id: 'feu' }, duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle')) });
 const CHER = sort('cher', [{ options: [option('hors', 9, { effects: ops('target', etat('aveugle')) })] }], { cn: 7 });
+/** Une option dont le lanceur jette le Test. HEPG 42 l.35 */
+const A_EPREUVE = sort('a-epreuve', [{ options: [option('eprouver', 2, { effects: {
+  kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', jeteur: 'auteur' }, reussite: ops('target', etat('assourdi')), echec: { kind: 'sequence', etapes: [] },
+} })] }], { effects: ops('target', etat('extenue')) });
 const SANS_OPTION = sort('sans-option', []);
-const SORTS = [SANS_OPTION, PAYANT, A_ECHELLE, CHANGEANT, DUREE, PROJECTILE, EN_ZONE, CHER];
+const ROUNDS = { duration: { kind: 'rounds', value: 3 } };
+const FORCE = { op: 'charMod', characteristic: 'force', mod: 10 };
+const REPETE = sort('repete', [{ prix: [perdre(5)], options: [
+  option('frapper', 1, { chaque: true, effects: ops('target', perdre(3)) }),
+  option('assourdir', 2, { chaque: true, max: { bonusOf: 'agilite' }, effects: ops('target', etat('assourdi')) }),
+  option('aveugler', 1, { effects: ops('target', etat('aveugle')) }),
+] }]);
+const PAR_CIBLE = sort('par-cible', [{ options: [option('un-de-plus', 1, { chaque: true, ajoute: { cibles: 1 } }), option('trois', 1, { sort: { target: { kind: 'count', n: 3 } } })] }],
+  { effects: ops('target', etat('aveugle')) });
+const PAR_ROUND = sort('par-round', [{ options: [option('plus-long', 1, { chaque: true, ajoute: { duree: 2 } })] }], { ...ROUNDS, effects: ops('target', FORCE) });
+const EN_AURA = sort('en-aura', [{ options: [option('plus-large', 1, { chaque: true, ajoute: { zone: { bonusOf: 'agilite' } } })] }],
+  { ...ROUNDS, range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 4 }, effects: ops('target', FORCE) });
+const CUMULE = (nom: string, champs: object = {}) => sort(nom, [{ options: [
+  option('fort', 1, { chaque: true, effects: ops('target', FORCE) }),
+  option('peur', 1, { chaque: true, max: 3, effects: ops('target', { op: 'indiceMod', trait: { id: 'peur' }, amount: 1 }) }),
+  option('niveau', 1, { chaque: true, effects: ops('target', { op: 'grantTalent', talent: { id: 'seigneur-de-guerre' }, enPlus: 1 }) }),
+] }], { ...ROUNDS, effects: ops('target', FORCE, { op: 'grantTrait', trait: { id: 'peur', value: 1 } }, { op: 'grantTalent', talent: { id: 'seigneur-de-guerre' } }), ...champs });
+const CUMUL = CUMULE('cumul');
+const CUMUL_PRIERE = CUMULE('cumul-priere', { family: 'invocation' });
+const CONDITIONNE = sort('conditionne', [{ condition: AVEUGLE_AU_LANCEUR, options: [option('ferme', 1, { chaque: true, effects: ops('target', etat('sonne')) })] }]);
+const SORTS = [CUMUL_PRIERE, CONDITIONNE, REPETE, PAR_CIBLE, PAR_ROUND, EN_AURA, CUMUL, SANS_OPTION, PAYANT, A_ECHELLE, CHANGEANT, DUREE, PROJECTILE, EN_ZONE, CHER, A_EPREUVE];
 const TALENT = 'fixture-pacte';
 const cle = (s: EntreeVivante<SpellData>, ...ids: string[]) => ids.map((id) => `spells:${s.id}:${id}`);
 const CLE_DU_TALENT = `talents:${TALENT}:brasier`;
@@ -132,6 +167,20 @@ describe('Prendre et rendre une option', () => {
     expect(fenetreDIncantation(banc.getState())!.surincantation!.axes.map((a) => a.axe)).not.toContain('option');
     banc.getState().jetValider('incantation');
     expect(['aveugle', 'assourdi'].map((id) => stacks(acteur('cible'), id))).toEqual([0, 1]);
+  });
+});
+
+describe('Une option à Test du lanceur (HEPG 42 l.35)', () => {
+  poserLesFixtures();
+
+  it.each([[1, 1], [99, 0]])('au dé %i, l’option joue %i fois ; ses DR sont dépensés dans les deux cas', (de, joue) => {
+    const { banc, acteur } = ouvrirSur(A_EPREUVE);
+    prendre(banc, ...cle(A_EPREUVE, 'eprouver'));
+    expect(drDeSurincantation(acteur('lanceur'), banc.getState().pendingCast!, A_EPREUVE as SpellData, banc.getState().catalogue)).toBe(2);
+    banc.getState().jetValider('incantation');
+    const tests = draineEtapes(banc.getState, 10, (s) => (s.kind === 'testDeclenche' ? de : undefined)).filter((s) => s.kind === 'testDeclenche');
+    expect(tests.map((s) => s.actorId)).toEqual(['lanceur']);
+    expect(['extenue', 'assourdi'].map((id) => stacks(acteur('cible'), id))).toEqual([1, joue]);
   });
 });
 
@@ -306,6 +355,102 @@ describe('Le prix', () => {
   });
 });
 
+describe('Une option « chaque » se prend plusieurs fois (LDB 47 l.17 ; LDB 43 l.20)', () => {
+  poserLesFixtures();
+  const effetDe = (c: Combatant) => c.activeEffects!.find((e) => e.characteristic === 'force')!;
+
+  it('joue ses effets une fois par prise, dans un seul budget, pour un seul prix', () => {
+    const { banc, acteur } = ouvrirSur(REPETE);
+    prendre(banc, ...cle(REPETE, 'assourdir', 'frapper', 'frapper'));
+    expect(prises(banc)).toEqual(cle(REPETE, 'frapper', 'frapper', 'assourdir'));
+    expect(fenetreDIncantation(banc.getState())!.surincantation!.option).toEqual({ restant: 1, surplus: 5 });
+    banc.getState().jetValider('incantation');
+    expect([60 - acteur('cible').wounds.current, stacks(acteur('cible'), 'assourdi'), etapesDePrix(banc)]).toEqual([6, 1, 1]);
+  });
+
+  it('refuse la prise au-delà du maximum lu sur le lanceur, celle que les DR ne paient pas, et la seconde sans « chaque »', () => {
+    const { banc, acteur } = ouvrirSur(REPETE);
+    const [frapper, assourdir, aveugler] = cle(REPETE, 'frapper', 'assourdir', 'aveugler');
+    acteur('lanceur').characteristics.agilite = 10;
+    expect([refus(banc, assourdir), refus(banc, assourdir, assourdir), refus(banc, aveugler, aveugler)]).toEqual([null, 'choixHorsBornes', 'choixHorsBornes']);
+    acteur('lanceur').characteristics.agilite = 20;
+    expect([refus(banc, assourdir, assourdir), refus(banc, frapper, frapper, frapper, frapper, frapper)]).toEqual([null, null]);
+    expect(refus(banc, assourdir, assourdir, frapper, frapper)).toBe('surincantationEpuisee');
+  });
+
+  it('juge la condition de son groupe sur chaque prise ajoutée, jamais sur une prise rendue', () => {
+    const { banc, acteur } = ouvrirSur(CONDITIONNE);
+    const [k] = cle(CONDITIONNE, 'ferme');
+    poserLEtat(acteur('lanceur'), 'aveugle', 1, banc.getState().catalogue);
+    prendre(banc, k, k);
+    retirerLEtat(acteur('lanceur'), 'aveugle', 1, banc.getState().catalogue);
+    expect([refus(banc, k), refus(banc, k, k, k)]).toEqual([null, 'conditionDOptionNonTenue']);
+  });
+
+  it('« ajoute » une cible par prise, après « sort » ; un pas de Cible ajoute la Cible imprimée', () => {
+    const { banc, acteur } = ouvrirSur(PAR_CIBLE);
+    const capacite = () => fenetreDIncantation(banc.getState())!.surincantation!.cibles?.capacite;
+    prendre(banc, ...cle(PAR_CIBLE, 'un-de-plus', 'un-de-plus', 'trois'));
+    expect(capacite()).toBe(4);
+    banc.getState().jetRegler('incantation', 'surincantationCibles', 1);
+    expect(capacite()).toBe(5);
+    banc.getState().jetRegler('incantation', 'surincantationCibles', 0);
+    prendre(banc, ...cle(PAR_CIBLE, 'un-de-plus'));
+    banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ['proche']);
+    banc.getState().jetValider('incantation');
+    expect(['cible', 'proche'].map((id) => stacks(acteur(id), 'aveugle'))).toEqual([1, 1]);
+  });
+
+  it('« ajoute » des Rounds par prise ; un pas de Durée ajoute la Durée imprimée', () => {
+    const { banc, acteur } = ouvrirSur(PAR_ROUND);
+    prendre(banc, ...cle(PAR_ROUND, 'plus-long', 'plus-long'));
+    banc.getState().jetRegler('incantation', 'surincantationDuree', 1);
+    banc.getState().jetValider('incantation');
+    expect(effetDe(acteur('cible')).duration).toEqual({ scale: 'rounds', left: 3 + 2 * 2 + 3 });
+  });
+
+  it('« ajoute » des mètres de Zone d’Effet par prise : le gabarit, ceux qu’il couvre et la zone que porte l’effet du Sort', () => {
+    const { banc, acteur } = ouvrirLeCombat();
+    acteur('lanceur').characteristics.agilite = 20;
+    jeter(banc, EN_AURA);
+    const cote = () => (fenetreDIncantation(banc.getState())!.zone!.forme as { cote: number }).cote;
+    expect(cote(), 'rayon imprimé de 4 m').toBe(5);
+    prendre(banc, ...cle(EN_AURA, 'plus-large'));
+    expect(cote()).toBe(7);
+    banc.getState().jetRegler('incantation', 'surincantationZone', 1);
+    expect(cote(), '4 m, 2 m d’option, 4 m imprimés').toBe(11);
+    banc.getState().jetValider('incantation');
+    expect(['cible', 'proche', 'loin'].map((id) => effectiveChar(acteur(id), 'force') - acteur(id).characteristics.force)).toEqual([10, 10, 0]);
+    expect((effetDe(acteur('cible')).spell as { zde?: object }).zde).toEqual({ diametreM: 20, rayonM: 10 });
+  });
+
+  it.each([['Sort', CUMUL], ['Miracle', CUMUL_PRIERE]])('%s : les bonus, l’Indice et les niveaux d’un même lancer se somment', (_nom, s) => {
+    const { banc, acteur } = ouvrirSur(CUMUL);
+    const surincante = { ...banc.getState().pendingCast!, spellId: s.id, optionsDeSurincantation: cle(s, 'fort', 'peur', 'peur', 'niveau', 'niveau') as never };
+    const force = () => effectiveChar(acteur('cible'), 'force') - acteur('cible').characteristics.force;
+    banc.setState({ pendingCast: surincante });
+    banc.getState().jetValider('incantation');
+    const cible = acteur('cible');
+    expect([force(), cible.traits!.filter((t) => t.id === 'peur').map((t) => t.value), effectiveTalents(cible).find((t) => t.talentId === 'seigneur-de-guerre')?.times])
+      .toEqual([20, [3], 3]);
+  });
+
+  it('deux lancers ne se somment pas : le meilleur reste (LDB 46 l.119 ; LDB 40 l.19)', () => {
+    for (const s of [CUMUL, CUMUL_PRIERE]) {
+      const { banc, acteur } = ouvrirLeCombat();
+      for (const fois of [2, 1]) {
+        const lanceur = acteur('lanceur');
+        applyCast(banc.getState, banc.setState, PASSE, lanceur, [acteur('cible')],
+          effectiveSpellOf({ spellId: s.id, optionsDeSurincantation: cle(s, ...Array.from({ length: fois }, () => 'fort'), 'niveau') as never }, lanceur, banc.getState().catalogue)!,
+          { cast: true, sl: drFixe(7), niRequired: 2, roll: 13, target: 85, isCritical: false, isFumble: false }, false, undefined,
+          { optionsDeSurincantation: cle(s, 'fort') as never });
+      }
+      expect([effectiveChar(acteur('cible'), 'force') - acteur('cible').characteristics.force, effectiveTalents(acteur('cible')).find((t) => t.talentId === 'seigneur-de-guerre')?.times], s.id)
+        .toEqual([s === CUMUL ? 20 : 30, 2]);
+    }
+  });
+});
+
 describe('Un jet qui change remet les options à zéro', () => {
   poserLesFixtures();
 
@@ -342,7 +487,7 @@ describe('Un jet qui change remet les options à zéro', () => {
     const { banc, acteur } = ouvrirSur(PROJECTILE);
     const avant = banc.getState().pendingCast!.result!.damage!;
     prendre(banc, ...cle(PROJECTILE, 'degats'));
-    applyCounterspellOutcome(banc.getState, banc.setState, acteur('proche'), { dispelled: false, casterNetSL: drFixe(5), log: 'contre' } as never);
+    applyCounterspellOutcome(banc.getState, banc.setState, acteur('proche'), { dispelled: false, drDuSort: drFixe(5), log: 'contre' } as never);
     expect([prises(banc), banc.getState().pendingCast!.result!.damage]).toEqual([[], avant - 2]);
   });
 });
@@ -388,6 +533,11 @@ describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)',
       .toEqual({ optionsDeSurincantation: CLES('vive'), overcast: { range: 0, zone: 0, duration: 1, targets: 0, damage: 0, option: 0 }, extraTargetIds: [] });
   });
 
+  it('reprend une option « chaque » tant qu’elle gagne et que les DR la paient, sous son maximum', () => {
+    const chaque = (max?: number) => plan(60, [{ options: [{ ...FRAPPE(2, 8), chaque: true, ...(max ? { max } : {}) }] }]);
+    expect([chaque(), chaque(1)]).toEqual([{ optionsDeSurincantation: CLES('frappe', 'frappe') }, { optionsDeSurincantation: CLES('frappe') }]);
+  });
+
   it('une option qui élargit la Zone d’Effet se juge sur ceux qu’elle couvre depuis le centre choisi', () => {
     const zone = (meters: number) => ({ target: { kind: 'area', span: 'radius', meters } });
     const autre = combattantDeTest({ id: 'h2', label: 'h2', kind: 'heros', pos: { x: 4, y: 0 } });
@@ -423,6 +573,23 @@ describe('La fenêtre', () => {
     expect(geste.arguments.find((a) => a.valeurs)!.valeurs!.map((v) => v.refus)).toEqual([null, null, expect.stringContaining('Condition non tenue par le lanceur')]);
   });
 
+  it('une option « chaque » s’ajoute et se retire d’une unité, et dit ses prises et son maximum', () => {
+    const { banc, acteur } = ouvrirSur(REPETE);
+    acteur('lanceur').characteristics.agilite = 20;
+    const lignes = () => fenetreDIncantation(banc.getState())!.options!.options.map((o) => [o.valeur, o.libelle.split(' : ')[0], o.refus?.motif ?? null]);
+    const [f, s, a] = cle(REPETE, 'frapper', 'assourdir', 'aveugler');
+    expect(lignes()).toEqual([[[f], '+1 Option frapper (pour chaque +1 DR) [0]', null], [[s], '+1 Option assourdir (pour chaque +2 DR) [0 / 2]', null], [[a], 'Option aveugler (+1 DR)', null]]);
+    prendre(banc, f, s, s);
+    expect(lignes()).toEqual([
+      [[f, s, s, f], '+1 Option frapper (pour chaque +1 DR) [1]', 'surincantationEpuisee'], [[s, s], '−1 Option frapper [1]', null],
+      [[f, s, s, s], '+1 Option assourdir (pour chaque +2 DR) [2 / 2]', 'choixHorsBornes'], [[f, s], '−1 Option assourdir [2 / 2]', null],
+      [[f, s, s, a], 'Option aveugler (+1 DR)', 'surincantationEpuisee'],
+    ]);
+    const element = elementsDesGestes(fenetreADessiner(banc.getState())!.gestes).find((e) => e.id === 'jetRegler@incantation#optionsDeSurincantation') as { valeurs: { presse: boolean; id: string }[] };
+    expect(element.valeurs.map((v) => v.presse)).toEqual([false, true, false, true, false]);
+    expect(new Set(element.valeurs.map((v) => v.id)).size).toBe(5);
+  });
+
   it('s’ouvre sur une option hors de portée, sans DR de surplus', () => {
     const { banc } = ouvrirSur(CHER);
     const f = fenetreDIncantation(banc.getState())!;
@@ -441,6 +608,15 @@ describe('La fenêtre', () => {
 
 describe('Sauvegarde et coop', () => {
   poserLesFixtures();
+
+  it('les prises répétées passent la sauvegarde et l’instantané', () => {
+    const { banc } = ouvrirSur(REPETE);
+    const deux = cle(REPETE, 'frapper', 'frapper');
+    prendre(banc, ...deux);
+    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-23T00:00:00.000Z')), null);
+    if (typeof lue === 'string') throw new Error(lue);
+    expect([lue.data.pendingCast?.optionsDeSurincantation, appliquerLInstantane(instantaneDeLaCoop(banc.getState()), etatInitialDuJeu()).etat.pendingCast?.optionsDeSurincantation]).toEqual([deux, deux]);
+  });
 
   it('un lancement avec options se sauve, se relit et passe à l’invité', () => {
     const { banc } = ouvrirSur(PAYANT);

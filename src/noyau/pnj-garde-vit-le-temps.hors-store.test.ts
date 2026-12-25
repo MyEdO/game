@@ -12,7 +12,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { battleRng } from './battleRng';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import { sleepParty } from './restFlow';
@@ -40,7 +39,7 @@ const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 /** La Fièvre de fixture : une maladie dont la fin de Durée se joue par un Test. */
 const FIEVRE = {
   id: 'fievre-de-fixture', type: 'maladies', label: 'Fièvre de fixture', desc: '', contractDifficulty: 'facile',
-  incubation: { dice: { n: 1, sides: 10 }, unit: 'days' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [], source: SOURCE,
+  incubation: { dice: { n: 1, sides: 10 }, unit: 'days' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [{ symptomId: 'persistant', difficulty: 'facile' }], source: SOURCE,
 } as const;
 /** La Plaie de fixture : un État qui fait perdre 1 Blessure à chaque fin de Round. */
 const PLAIE = {
@@ -68,7 +67,7 @@ function monte(net: Partial<NetState> = {}): void {
   banc.setState({ party: [groupeDeScenario(idsDeTest, 'soldat')[0]], battle: null, pendingCast: null, pendingCascade: null, journal: [], net: { ...initialNet(), ...net } });
   s().lancerLaScene(sceneDeLaSoeur());
 }
-const soeur = (): Combatant => ficheDuPnjDeScene(s(), 'soeur')!;
+const soeur = (): Combatant => ficheDuPnjDeScene(s(), 'soeur', null)!;
 /** La fiche gardée de la sœur sous sa scène, lue au registre. */
 const auRegistre = (): Combatant | undefined => s().fichesDesPnj.find((g) => g.sceneId === CHEZ_LA_SOEUR && g.fiche.id === 'soeur')?.fiche;
 /** La sœur, changée par `changer`, gardée au registre. */
@@ -77,9 +76,9 @@ function garder(changer: (c: Combatant) => void): void {
   changer(fiche);
   garderLesFichesDesPnj(banc.getState, banc.setState, [fiche]);
 }
-const blesser = (n: number) => (c: Combatant): void => { applyOps(c, [{ op: 'wounds', amount: n, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: s().forgerUnId, rng: battleRng() }); };
+const blesser = (n: number) => (c: Combatant): void => { applyOps(c, [{ op: 'wounds', amount: n, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: s().forgerUnId }); };
 /** La Fièvre en fin de Durée dans l'heure. */
-const fievreFinissante = (c: Combatant): void => { c.diseases = [{ id: FIEVRE.id, symptoms: [], phase: 'active', minutesLeft: 60, durationMinutes: MINUTES_PER_DAY, persistDifficulty: 'facile' } satisfies Disease]; };
+const fievreFinissante = (c: Combatant): void => { c.diseases = [{ id: FIEVRE.id, symptoms: [...FIEVRE.symptoms], phase: 'active', minutesLeft: 60, durationMinutes: MINUTES_PER_DAY, persistDifficulty: 'facile' } satisfies Disease]; };
 /** La cible du Test de récupération de `c` : Résistance Accessible (+20). LDB 18 l.296 */
 const cibleDeRecuperation = (c: Combatant): number => clampTarget(cibleDuTest(testValue(c, { skill: { id: 'resistance' } }) + modificateurDeDifficulte('accessible', '4e'))).target;
 const be = (c: Combatant): number => bonus(effectiveChar(c, 'endurance'));
@@ -91,6 +90,7 @@ describe('la nuit de la sœur gardée blessée : son Test de récupération, une
     const avant = soeur();
     imposerLesD100(cibleDeRecuperation(avant));
     sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' });
+    draineCascade(s);
     expect(soeur().wounds.current).toBe(avant.wounds.current + be(avant));
     expect(faitsDe(s().journal)).toContainEqual({ genre: 'blessures', cible: avant.id, camp: campOf(avant), valeur: be(avant) });
     expect(s().pnjsHeberges).toEqual([]);
@@ -151,15 +151,15 @@ describe('les Rounds écoulés de la sœur gardée', () => {
     garder((c) => {
       blesser(99)(c);
       c.fate = 0;
-      applyOps(c, [{ op: 'condition', id: { id: COND.hemorragique }, value: 9 }, { op: 'condition', id: { id: COND.inconscient }, value: 1 }], { auteurId: null, idNeuf: s().forgerUnId, rng: battleRng() });
+      applyOps(c, [{ op: 'condition', id: { id: COND.hemorragique }, value: 9 }, { op: 'condition', id: { id: COND.inconscient }, value: 1 }], { auteurId: null, idNeuf: s().forgerUnId });
     });
     s().entrerDansLaScene(AILLEURS);
     imposerLesD100(13);
     s().avancerLeTemps(TIME_COST.combatRound);
     expect(s().fichesDesPnj).toEqual([]);
-    s().entrerDansLaScene(sceneDeLaSoeur());
+    s().quitterLaScene(CHEZ_LA_SOEUR);
     expect(s().scene?.entities.map((e) => e.id)).toEqual([depart().id, 'brute']);
-    expect(ficheDuPnjDeScene(s(), 'soeur')).toBeUndefined();
+    expect(ficheDuPnjDeScene(s(), 'soeur', null)).toBeUndefined();
   });
 
   it('un État à effet de fin de Round s’applique à chaque Round écoulé', () => {
@@ -188,7 +188,7 @@ describe('l’hébergement et ses sorties', () => {
     monte(AVEC_MJ);
     garder((c) => {
       blesser(11)(c);
-      applyOps(c, [{ op: 'condition', id: { id: 'a-terre' }, value: 1, durationHours: 25 }], { idNeuf: s().forgerUnId, rng: battleRng(), now: s().gameTime } as never);
+      applyOps(c, [{ op: 'condition', id: { id: 'a-terre' }, value: 1, durationHours: 25 }], { idNeuf: s().forgerUnId, now: s().gameTime } as never);
     });
     s().avancerLeTemps(MINUTES_PER_DAY);
     expect(s().pnjsHeberges.map((h) => [h.sceneId, h.fiche.id])).toEqual([[CHEZ_LA_SOEUR, 'soeur']]);
@@ -207,10 +207,11 @@ describe('l’hébergement et ses sorties', () => {
     monte(AVEC_MJ);
     garder((c) => { blesser(11)(c); fievreFinissante(c); });
     s().avancerLeTemps(MINUTES_PER_DAY);
-    expect(s().pendingCascade?.participants.map((st) => st.kind)).toEqual(['maladie-persistance', 'recuperation']);
+    expect(s().pendingCascade?.participants.map((st) => st.kind)).toEqual(['maladie-persistance']);
     avanceEtapeCascade(s, () => 1);
-    expect(s().pnjsHeberges.map((h) => h.fiche.id)).toEqual(['soeur']);
     expect(soeur().diseases).toEqual([]);
+    expect(s().pendingCascade?.participants.map((st) => st.kind)).toEqual(['recuperation']);
+    expect(s().pnjsHeberges.map((h) => h.fiche.id)).toEqual(['soeur']);
     draineCascade(s, 50, () => 1);
     expect(auRegistre()?.diseases).toEqual([]);
   });
@@ -228,6 +229,6 @@ describe('l’hébergement et ses sorties', () => {
     const lue = lireSave(exporterLaSauvegarde(snapshotSave(s(), 'x')), null);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
     const { etat } = chargerLaSave(lue);
-    expect(ficheDuPnjDeScene(etat, 'soeur')?.traumas?.map((x) => x.recoveryDays)).toEqual([4]);
+    expect(ficheDuPnjDeScene(etat, 'soeur', null)?.traumas?.map((x) => x.recoveryDays)).toEqual([4]);
   });
 });

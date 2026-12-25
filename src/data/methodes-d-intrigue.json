@@ -1,0 +1,2395 @@
+[
+  {
+    "id": "intrigue",
+    "type": "methodes-d-intrigue",
+    "label": "Intrigue",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 118,
+      "note": "HEPG 51 (pp.118-124) ; HEPG 52 (pp.125-126) ; tables lues l.107-135, l.151-160, l.197-208, l.212-219"
+    },
+    "alsoIn": [
+      {
+        "book": "sea-wardens-of-cothique",
+        "page": 91,
+        "note": "Cast Aspersions, SWC 07 l.169-177"
+      }
+    ],
+    "maison": "Les tables et leurs Tests sont ceux du livre ; ce qu’il laisse au MJ porte ici une valeur, dite à sa rangée. Un rival joue son Test de Charme à 50 (SWC 07 l.211) ; réussi, l’intrigue monte d’un cran. Démasqué, l’intrigant perd 1 DR à ses intrigues tant que sa réputation reste entachée (HEPG 52 l.11-13).",
+    "complexites": [
+      {
+        "id": "mineure",
+        "label": "Mineure",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "step-2-the-complexity-of-intrigue",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "dba8b9a4a4e8727f"
+            }
+          ]
+        }
+      },
+      {
+        "id": "moderee",
+        "label": "Modérée",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "step-2-the-complexity-of-intrigue",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "aaada36f22a589cc"
+            }
+          ]
+        }
+      },
+      {
+        "id": "majeure",
+        "label": "Majeure",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "step-2-the-complexity-of-intrigue",
+              "secOcc": 1,
+              "b0": 5,
+              "b1": 5,
+              "sum": "22bf8ba86343ab0f"
+            }
+          ]
+        }
+      }
+    ],
+    "adhesions": [
+      {
+        "id": "sympathie",
+        "label": "Sympathie",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "intrigue-development-table",
+              "secOcc": 1,
+              "row": "+0 to +1",
+              "col": "Minor Challenge",
+              "sum": "e32091fe58fbfea1"
+            }
+          ]
+        }
+      },
+      {
+        "id": "interet-passager",
+        "label": "Intérêt passager",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "deciding-existing-agendas",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "03a6a4a532919580"
+            }
+          ]
+        }
+      },
+      {
+        "id": "engagement-solide",
+        "label": "Engagement solide",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "deciding-existing-agendas",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 4,
+              "sum": "ee74b3da4c4cdb5b"
+            }
+          ]
+        }
+      },
+      {
+        "id": "priorite-durable",
+        "label": "Priorité durable",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "deciding-existing-agendas",
+              "secOcc": 1,
+              "b0": 5,
+              "b1": 5,
+              "sum": "e2680558404260f5"
+            }
+          ]
+        }
+      }
+    ],
+    "tactiques": [
+      {
+        "id": "subornation",
+        "label": "Subornation",
+        "tests": [
+          {
+            "skill": {
+              "id": "subornation"
+            }
+          }
+        ],
+        "sansLevier": -1,
+        "maison": "−1 DR tant qu’aucun levier n’est connu (HEPG 51 l.99, pénalité laissée au MJ).",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "step-3-the-tactics-of-persuasion",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "6c6b1a83e43a07b8"
+            }
+          ]
+        }
+      },
+      {
+        "id": "charme",
+        "label": "Charme",
+        "tests": [
+          {
+            "skill": {
+              "id": "charme"
+            }
+          }
+        ],
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "step-3-the-tactics-of-persuasion",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "97d386819c0b879c"
+            }
+          ]
+        }
+      },
+      {
+        "id": "divertissement",
+        "label": "Divertissement",
+        "tests": [
+          {
+            "skill": {
+              "id": "divertissement",
+              "spec": "comedie"
+            }
+          },
+          {
+            "skill": {
+              "id": "divertissement",
+              "spec": "narration"
+            }
+          }
+        ],
+        "sansLevier": -1,
+        "maison": "−1 DR tant qu’aucun levier n’est connu (HEPG 51 l.99, pénalité laissée au MJ).",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "step-3-the-tactics-of-persuasion",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "682962cb92e1ca02"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ragot",
+        "label": "Ragot",
+        "tests": [
+          {
+            "skill": {
+              "id": "ragot"
+            }
+          }
+        ],
+        "sansLevier": -1,
+        "maison": "−1 DR tant qu’aucun levier n’est connu (HEPG 51 l.99, pénalité laissée au MJ).",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "step-3-the-tactics-of-persuasion",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 4,
+              "sum": "7a5b13d5630ab74c"
+            }
+          ]
+        }
+      },
+      {
+        "id": "intimidation",
+        "label": "Intimidation",
+        "tests": [
+          {
+            "skill": {
+              "id": "intimidation"
+            },
+            "characteristic": "sociabilite"
+          }
+        ],
+        "sansLevier": -1,
+        "maison": "−1 DR tant qu’aucun levier n’est connu (HEPG 51 l.99, pénalité laissée au MJ).",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "step-3-the-tactics-of-persuasion",
+              "secOcc": 1,
+              "b0": 5,
+              "b1": 5,
+              "sum": "1c11597268ca26d9"
+            }
+          ]
+        }
+      },
+      {
+        "id": "commandement",
+        "label": "Commandement",
+        "tests": [
+          {
+            "skill": {
+              "id": "commandement"
+            }
+          }
+        ],
+        "sansLevier": -1,
+        "maison": "−1 DR tant qu’aucun levier n’est connu (HEPG 51 l.99, pénalité laissée au MJ).",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "step-3-the-tactics-of-persuasion",
+              "secOcc": 1,
+              "b0": 6,
+              "b1": 6,
+              "sum": "4f877b8206204f5b"
+            }
+          ]
+        }
+      }
+    ],
+    "leviers": [
+      {
+        "min": 1,
+        "max": 3,
+        "id": "dettes",
+        "label": "La cible a des dettes",
+        "tactique": {
+          "id": "subornation"
+        },
+        "dr": 1,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "01 to 03",
+              "col": "Leverage Factors",
+              "sum": "d21275c94eb4c80c"
+            }
+          ]
+        }
+      },
+      {
+        "min": 4,
+        "max": 10,
+        "id": "se-montrer-ouverte",
+        "label": "La cible veut paraître ouverte et aimable",
+        "tactique": {
+          "id": "charme"
+        },
+        "dr": 1,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "04 to 10",
+              "col": "Leverage Factors",
+              "sum": "5ced946a989bd1f9"
+            }
+          ]
+        }
+      },
+      {
+        "min": 11,
+        "max": 12,
+        "id": "allegories",
+        "label": "La cible aime repérer les allégories",
+        "tactique": {
+          "id": "divertissement"
+        },
+        "dr": 1,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "11 to 12",
+              "col": "Leverage Factors",
+              "sum": "f70735a2291bee67"
+            }
+          ]
+        }
+      },
+      {
+        "min": 13,
+        "max": 17,
+        "id": "parle-plus-qu-elle-n-ecoute",
+        "label": "La cible aime mieux parler qu’écouter",
+        "tactique": {
+          "id": "ragot"
+        },
+        "dr": 1,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "13 to 17",
+              "col": "Leverage Factors",
+              "sum": "27379162e1dbb2f1"
+            }
+          ]
+        }
+      },
+      {
+        "min": 18,
+        "max": 20,
+        "id": "mal-a-l-aise-face-au-conflit",
+        "label": "La cible ne sait que faire d’un conflit",
+        "tactique": {
+          "id": "intimidation"
+        },
+        "dr": 1,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "18 to 20",
+              "col": "Leverage Factors",
+              "sum": "992e6223956b2ae2"
+            }
+          ]
+        }
+      },
+      {
+        "min": 21,
+        "max": 24,
+        "id": "soutient-les-chefs",
+        "label": "La cible aime seconder les meneurs",
+        "tactique": {
+          "id": "commandement"
+        },
+        "dr": 1,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "21 to 24",
+              "col": "Leverage Factors",
+              "sum": "0c80eaca52d5b8fd"
+            }
+          ]
+        }
+      },
+      {
+        "min": 25,
+        "max": 27,
+        "id": "revers-de-fortune",
+        "label": "La cible connaît un revers de fortune",
+        "tactique": {
+          "id": "subornation"
+        },
+        "dr": 1,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "25 to 27",
+              "col": "Leverage Factors",
+              "sum": "59fb0b61e06d0c22"
+            }
+          ]
+        }
+      },
+      {
+        "min": 28,
+        "max": 34,
+        "id": "sensible-a-la-flatterie",
+        "label": "La cible est sensible à la flatterie",
+        "tactique": {
+          "id": "charme"
+        },
+        "dr": 1,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "28 to 34",
+              "col": "Leverage Factors",
+              "sum": "704c4571aa0475a6"
+            }
+          ]
+        }
+      },
+      {
+        "min": 35,
+        "max": 36,
+        "id": "cherche-a-se-distraire",
+        "label": "La cible cherche à se distraire",
+        "tactique": {
+          "id": "divertissement"
+        },
+        "dr": 1,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "35 to 36",
+              "col": "Leverage Factors",
+              "sum": "8ef953fdf4c2f02e"
+            }
+          ]
+        }
+      },
+      {
+        "min": 37,
+        "max": 41,
+        "id": "suit-la-mode",
+        "label": "La cible veut suivre la dernière mode",
+        "tactique": {
+          "id": "ragot"
+        },
+        "dr": 1,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "37 to 41",
+              "col": "Leverage Factors",
+              "sum": "75909aa0792f0f2d"
+            }
+          ]
+        }
+      },
+      {
+        "min": 42,
+        "max": 43,
+        "id": "poltronne",
+        "label": "La cible est poltronne",
+        "tactique": {
+          "id": "intimidation"
+        },
+        "dr": 1,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "41 to 43",
+              "col": "Leverage Factors",
+              "sum": "9cc67ee4e7778ed1"
+            }
+          ]
+        },
+        "maison": "Le livre imprime 41 deux fois (37-41 et 41-43) : 41 va au Ragot, 42-43 à l’Intimidation."
+      },
+      {
+        "min": 44,
+        "max": 47,
+        "id": "cherche-l-inspiration",
+        "label": "La cible cherche l’inspiration",
+        "tactique": {
+          "id": "commandement"
+        },
+        "dr": 1,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "44 to 47",
+              "col": "Leverage Factors",
+              "sum": "2d4ec7add1e96b4e"
+            }
+          ]
+        }
+      },
+      {
+        "min": 48,
+        "max": 50,
+        "id": "veut-financer-une-affaire",
+        "label": "La cible veut financer une affaire",
+        "tactique": {
+          "id": "subornation"
+        },
+        "dr": 2,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "48 to 50",
+              "col": "Leverage Factors",
+              "sum": "c7451eb7170b4dc8"
+            }
+          ]
+        }
+      },
+      {
+        "min": 51,
+        "max": 57,
+        "id": "cherche-un-ami",
+        "label": "La cible cherche un ami",
+        "tactique": {
+          "id": "charme"
+        },
+        "dr": 2,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "51 to 57",
+              "col": "Leverage Factors",
+              "sum": "4ceae62a0c6ee9bf"
+            }
+          ]
+        }
+      },
+      {
+        "min": 58,
+        "max": 59,
+        "id": "curieuse-de-nouveaute",
+        "label": "La cible est curieuse de nouveauté",
+        "tactique": {
+          "id": "divertissement"
+        },
+        "dr": 2,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "58 to 59",
+              "col": "Leverage Factors",
+              "sum": "31f7455fb611fbae"
+            }
+          ]
+        }
+      },
+      {
+        "min": 60,
+        "max": 64,
+        "id": "soucieuse-de-l-opinion",
+        "label": "La cible se soucie de ce qu’on pense d’elle",
+        "tactique": {
+          "id": "ragot"
+        },
+        "dr": 2,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "60 to 64",
+              "col": "Leverage Factors",
+              "sum": "309ae659be5df7d4"
+            }
+          ]
+        }
+      },
+      {
+        "min": 65,
+        "max": 67,
+        "id": "secrets-honteux",
+        "label": "La cible cache des secrets honteux",
+        "tactique": {
+          "id": "intimidation"
+        },
+        "dr": 2,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "65 to 67",
+              "col": "Leverage Factors",
+              "sum": "13ea83181df25e6f"
+            }
+          ]
+        }
+      },
+      {
+        "min": 68,
+        "max": 71,
+        "id": "cherche-un-modele",
+        "label": "La cible cherche un modèle",
+        "tactique": {
+          "id": "commandement"
+        },
+        "dr": 2,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "68 to 71",
+              "col": "Leverage Factors",
+              "sum": "09de7953e289276e"
+            }
+          ]
+        }
+      },
+      {
+        "min": 72,
+        "max": 74,
+        "id": "avide",
+        "label": "La cible est avide de richesses",
+        "tactique": {
+          "id": "subornation"
+        },
+        "dr": 3,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "72 to 74",
+              "col": "Leverage Factors",
+              "sum": "0f5f202d32307914"
+            }
+          ]
+        }
+      },
+      {
+        "min": 75,
+        "max": 81,
+        "id": "veut-se-savoir-desirable",
+        "label": "La cible veut se savoir désirable",
+        "tactique": {
+          "id": "charme"
+        },
+        "dr": 3,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "75 to 81",
+              "col": "Leverage Factors",
+              "sum": "f1f285ec4a7110c5"
+            }
+          ]
+        }
+      },
+      {
+        "min": 82,
+        "max": 83,
+        "id": "veut-paraitre-cultivee",
+        "label": "La cible veut paraître cultivée et large d’esprit",
+        "tactique": {
+          "id": "divertissement"
+        },
+        "dr": 3,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "82 to 83",
+              "col": "Leverage Factors",
+              "sum": "8ea5a953b961478a"
+            }
+          ]
+        }
+      },
+      {
+        "min": 84,
+        "max": 88,
+        "id": "friande-de-ragots",
+        "label": "La cible est friande de ragots",
+        "tactique": {
+          "id": "ragot"
+        },
+        "dr": 3,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "84 to 88",
+              "col": "Leverage Factors",
+              "sum": "3400b47d9aecb824"
+            }
+          ]
+        }
+      },
+      {
+        "min": 89,
+        "max": 91,
+        "id": "craint-pour-les-siens",
+        "label": "La cible craint pour les siens",
+        "tactique": {
+          "id": "intimidation"
+        },
+        "dr": 3,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "89 to 91",
+              "col": "Leverage Factors",
+              "sum": "f0769079e436f4b6"
+            }
+          ]
+        }
+      },
+      {
+        "min": 92,
+        "max": 96,
+        "id": "sans-vocation",
+        "label": "La cible est perdue, sans vocation",
+        "tactique": {
+          "id": "commandement"
+        },
+        "dr": 3,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "92 to 96",
+              "col": "Leverage Factors",
+              "sum": "a37ad300ddb3bc77"
+            }
+          ]
+        }
+      },
+      {
+        "min": 97,
+        "max": 100,
+        "id": "vaniteuse",
+        "label": "La cible est vaniteuse comme Atharti",
+        "tactique": {
+          "id": "charme"
+        },
+        "dr": 4,
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "row": "97 to 00",
+              "col": "Leverage Factors",
+              "sum": "76c2ad7a0bfb61b1"
+            }
+          ]
+        }
+      }
+    ],
+    "rival": {
+      "test": {
+        "skill": {
+          "id": "charme"
+        }
+      },
+      "valeur": 50,
+      "effets": {
+        "complexite": {
+          "crans": 1
+        }
+      }
+    },
+    "actes": [
+      {
+        "id": "persuader",
+        "label": "Persuader",
+        "icon": "journal/dialogue",
+        "contextes": [
+          "jeu",
+          "interlude"
+        ],
+        "parTactique": true,
+        "difficulty": "intermediaire",
+        "delai": 48,
+        "repond": true,
+        "complique": true,
+        "issues": [
+          {
+            "minSL": 6,
+            "complexite": {
+              "id": "mineure"
+            },
+            "label": "La cible fait de l’idée une priorité durable.",
+            "effets": {
+              "adhesion": {
+                "id": "priorite-durable"
+              },
+              "conclut": true
+            },
+            "descRef": {
+              "book": "guide-des-hauts-elfes",
+              "ch": "51",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "intrigue-development-table",
+                  "secOcc": 1,
+                  "row": "+6 or more",
+                  "col": "Minor Challenge",
+                  "sum": "6392dd5fcd91369a"
+                }
+              ]
+            }
+          },
+          {
+            "minSL": 4,
+            "maxSL": 5,
+            "complexite": {
+              "id": "mineure"
+            },
+            "label": "La cible prend un engagement solide pour l’idée.",
+            "effets": {
+              "adhesion": {
+                "id": "engagement-solide"
+              },
+              "conclut": true
+            },
+            "descRef": {
+              "book": "guide-des-hauts-elfes",
+              "ch": "51",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "intrigue-development-table",
+                  "secOcc": 1,
+                  "row": "+4 to +5",
+                  "col": "Minor Challenge",
+                  "sum": "8d62c31b8a4ece8a"
+                }
+              ]
+            }
+          },
+          {
+            "minSL": 2,
+            "maxSL": 3,
+            "complexite": {
+              "id": "mineure"
+            },
+            "label": "La cible adopte l’idée, par intérêt passager.",
+            "effets": {
+              "adhesion": {
+                "id": "interet-passager"
+              },
+              "conclut": true
+            },
+            "descRef": {
+              "book": "guide-des-hauts-elfes",
+              "ch": "51",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "intrigue-development-table",
+                  "secOcc": 1,
+                  "row": "+2 to +3",
+                  "col": "Minor Challenge",
+                  "sum": "5ff4e4c79fa02a50"
+                }
+              ]
+            }
+          },
+          {
+            "on": "reussite",
+            "minSL": 0,
+            "maxSL": 1,
+            "complexite": {
+              "id": "mineure"
+            },
+            "label": "La cible est bien disposée envers l’idée et la défend si d’autres en parlent, sans l’adopter.",
+            "effets": {
+              "adhesion": {
+                "id": "sympathie"
+              }
+            },
+            "descRef": {
+              "book": "guide-des-hauts-elfes",
+              "ch": "51",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "intrigue-development-table",
+                  "secOcc": 1,
+                  "row": "+0 to +1",
+                  "col": "Minor Challenge",
+                  "sum": "e32091fe58fbfea1"
+                }
+              ]
+            }
+          },
+          {
+            "on": "echec",
+            "minSL": -1,
+            "maxSL": 0,
+            "complexite": {
+              "id": "mineure"
+            },
+            "label": "La cible reste indifférente."
+          },
+          {
+            "minSL": -3,
+            "maxSL": -2,
+            "complexite": {
+              "id": "mineure"
+            },
+            "label": "L’intrigue devient modérée.",
+            "effets": {
+              "complexite": {
+                "id": "moderee"
+              }
+            },
+            "descRef": {
+              "book": "guide-des-hauts-elfes",
+              "ch": "51",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "intrigue-development-table",
+                  "secOcc": 1,
+                  "row": "-2 to -3",
+                  "col": "Minor Challenge",
+                  "sum": "7763a3a6a1900e5f"
+                }
+              ]
+            }
+          },
+          {
+            "minSL": -5,
+            "maxSL": -4,
+            "complexite": {
+              "id": "mineure"
+            },
+            "label": "L’intrigue devient majeure.",
+            "effets": {
+              "complexite": {
+                "id": "majeure"
+              }
+            }
+          },
+          {
+            "maxSL": -6,
+            "complexite": {
+              "id": "mineure"
+            },
+            "label": "La cible comprend que l’intrigant la manipule, et dans quel but.",
+            "effets": {
+              "demasque": true
+            }
+          },
+          {
+            "minSL": 6,
+            "complexite": {
+              "id": "moderee"
+            },
+            "label": "La cible adopte l’idée, par intérêt passager. L’intrigue devient mineure.",
+            "effets": {
+              "adhesion": {
+                "id": "interet-passager"
+              },
+              "complexite": {
+                "id": "mineure"
+              }
+            },
+            "descRef": {
+              "book": "guide-des-hauts-elfes",
+              "ch": "51",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "intrigue-development-table",
+                  "secOcc": 1,
+                  "row": "+6 or more",
+                  "col": "Moderate Challenge",
+                  "sum": "abc1888216da175d"
+                }
+              ]
+            }
+          },
+          {
+            "minSL": 4,
+            "maxSL": 5,
+            "complexite": {
+              "id": "moderee"
+            },
+            "label": "La cible est bien disposée envers l’idée et la défend si d’autres en parlent, sans l’adopter. L’intrigue devient mineure.",
+            "effets": {
+              "adhesion": {
+                "id": "sympathie"
+              },
+              "complexite": {
+                "id": "mineure"
+              }
+            },
+            "descRef": {
+              "book": "guide-des-hauts-elfes",
+              "ch": "51",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "intrigue-development-table",
+                  "secOcc": 1,
+                  "row": "+4 to +5",
+                  "col": "Moderate Challenge",
+                  "sum": "391689855bb402fe"
+                }
+              ]
+            }
+          },
+          {
+            "minSL": 2,
+            "maxSL": 3,
+            "complexite": {
+              "id": "moderee"
+            },
+            "label": "L’intrigue devient mineure.",
+            "effets": {
+              "complexite": {
+                "id": "mineure"
+              }
+            }
+          },
+          {
+            "on": "reussite",
+            "minSL": 0,
+            "maxSL": 1,
+            "complexite": {
+              "id": "moderee"
+            },
+            "label": "L’intrigue devient mineure.",
+            "effets": {
+              "complexite": {
+                "id": "mineure"
+              }
+            }
+          },
+          {
+            "on": "echec",
+            "minSL": -1,
+            "maxSL": 0,
+            "complexite": {
+              "id": "moderee"
+            },
+            "label": "La cible reste indifférente."
+          },
+          {
+            "minSL": -3,
+            "maxSL": -2,
+            "complexite": {
+              "id": "moderee"
+            },
+            "label": "L’intrigue devient majeure.",
+            "effets": {
+              "complexite": {
+                "id": "majeure"
+              }
+            }
+          },
+          {
+            "minSL": -5,
+            "maxSL": -4,
+            "complexite": {
+              "id": "moderee"
+            },
+            "label": "La cible comprend que l’intrigant la manipule, et dans quel but.",
+            "effets": {
+              "demasque": true
+            }
+          },
+          {
+            "maxSL": -6,
+            "complexite": {
+              "id": "moderee"
+            },
+            "label": "La cible comprend que l’intrigant la manipule, et dans quel but.",
+            "effets": {
+              "demasque": true
+            }
+          },
+          {
+            "minSL": 6,
+            "complexite": {
+              "id": "majeure"
+            },
+            "label": "La cible est bien disposée envers l’idée et la défend si d’autres en parlent, sans l’adopter. L’intrigue devient modérée.",
+            "effets": {
+              "adhesion": {
+                "id": "sympathie"
+              },
+              "complexite": {
+                "id": "moderee"
+              }
+            },
+            "descRef": {
+              "book": "guide-des-hauts-elfes",
+              "ch": "51",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "intrigue-development-table",
+                  "secOcc": 1,
+                  "row": "+6 or more",
+                  "col": "Major Challenge",
+                  "sum": "faf83144842db615"
+                }
+              ]
+            }
+          },
+          {
+            "minSL": 4,
+            "maxSL": 5,
+            "complexite": {
+              "id": "majeure"
+            },
+            "label": "L’intrigue devient modérée.",
+            "effets": {
+              "complexite": {
+                "id": "moderee"
+              }
+            },
+            "descRef": {
+              "book": "guide-des-hauts-elfes",
+              "ch": "51",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "intrigue-development-table",
+                  "secOcc": 1,
+                  "row": "+4 to +5",
+                  "col": "Major Challenge",
+                  "sum": "311cd5295654d35e"
+                }
+              ]
+            }
+          },
+          {
+            "minSL": 2,
+            "maxSL": 3,
+            "complexite": {
+              "id": "majeure"
+            },
+            "label": "L’intrigue devient modérée.",
+            "effets": {
+              "complexite": {
+                "id": "moderee"
+              }
+            },
+            "descRef": {
+              "book": "guide-des-hauts-elfes",
+              "ch": "51",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "intrigue-development-table",
+                  "secOcc": 1,
+                  "row": "+2 to +3",
+                  "col": "Major Challenge",
+                  "sum": "2149ec57f0312976"
+                }
+              ]
+            }
+          },
+          {
+            "on": "reussite",
+            "minSL": 0,
+            "maxSL": 1,
+            "complexite": {
+              "id": "majeure"
+            },
+            "label": "La cible y réfléchit sans conclure : les persuasions suivantes gagnent +1 DR.",
+            "effets": {
+              "modificateur": {
+                "dr": 1,
+                "label": "La cible y réfléchit"
+              }
+            },
+            "descRef": {
+              "book": "guide-des-hauts-elfes",
+              "ch": "51",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "intrigue-development-table",
+                  "secOcc": 1,
+                  "row": "+0 to +1",
+                  "col": "Major Challenge",
+                  "sum": "b30cf5590270d56e"
+                }
+              ]
+            },
+            "maison": "Le bonus s’ajoute à lui-même à chaque fois."
+          },
+          {
+            "on": "echec",
+            "minSL": -1,
+            "maxSL": 0,
+            "complexite": {
+              "id": "majeure"
+            },
+            "label": "La cible reste indifférente."
+          },
+          {
+            "minSL": -3,
+            "maxSL": -2,
+            "complexite": {
+              "id": "majeure"
+            },
+            "label": "La cible comprend que l’intrigant la manipule, et dans quel but.",
+            "effets": {
+              "demasque": true
+            }
+          },
+          {
+            "minSL": -5,
+            "maxSL": -4,
+            "complexite": {
+              "id": "majeure"
+            },
+            "label": "La cible comprend que l’intrigant la manipule, et dans quel but.",
+            "effets": {
+              "demasque": true
+            }
+          },
+          {
+            "maxSL": -6,
+            "complexite": {
+              "id": "majeure"
+            },
+            "label": "La cible comprend que l’intrigant la manipule, et dans quel but.",
+            "effets": {
+              "demasque": true
+            }
+          }
+        ],
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "step-4-the-persuasion-test",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c1ec80c0036efcf3"
+            }
+          ]
+        },
+        "maison": "L’intrigant apprend la réponse à la fin des 48 heures (HEPG 51 l.187, l.210)."
+      },
+      {
+        "id": "observer",
+        "label": "Observer la cible",
+        "icon": "interface/oeil",
+        "contextes": [
+          "jeu",
+          "interlude"
+        ],
+        "test": {
+          "skill": {
+            "id": "intuition"
+          },
+          "second": {
+            "skill": {
+              "id": "perception"
+            }
+          }
+        },
+        "difficulty": "difficile",
+        "delai": 24,
+        "issues": [
+          {
+            "minSL": 6,
+            "label": "Les leviers de la cible et leur force sont connus, sans risque de retournement.",
+            "effets": {
+              "revele": {
+                "precision": "degre",
+                "contrecoup": 0
+              },
+              "sansRival": true
+            },
+            "maison": "Un rival est démasqué et s’arrête (HEPG 52 l.41, « unless exposed or found out »)."
+          },
+          {
+            "minSL": 4,
+            "maxSL": 5,
+            "label": "Les leviers de la cible et leur force sont connus ; 5 % de risque de retournement.",
+            "effets": {
+              "revele": {
+                "precision": "degre",
+                "contrecoup": 5
+              },
+              "sansRival": true
+            },
+            "maison": "Un rival est démasqué et s’arrête (HEPG 52 l.41, « unless exposed or found out »)."
+          },
+          {
+            "minSL": 2,
+            "maxSL": 3,
+            "label": "Les leviers de la cible sont connus ; 10 % de risque de retournement.",
+            "effets": {
+              "revele": {
+                "precision": "raison",
+                "contrecoup": 10
+              }
+            }
+          },
+          {
+            "on": "reussite",
+            "minSL": 0,
+            "maxSL": 1,
+            "label": "Les leviers de la cible se devinent ; 15 % de risque de retournement.",
+            "effets": {
+              "revele": {
+                "precision": "indice",
+                "contrecoup": 15
+              }
+            },
+            "maison": "Un indice dit la tactique du levier, ni sa raison ni son DR, qui joue tout de même."
+          },
+          {
+            "on": "echec",
+            "minSL": -3,
+            "maxSL": 0,
+            "label": "Rien n’en ressort."
+          },
+          {
+            "maxSL": -4,
+            "label": "La cible devine que l’intrigant la manipule : l’intrigue échoue.",
+            "effets": {
+              "demasque": true
+            },
+            "descRef": {
+              "book": "guide-des-hauts-elfes",
+              "ch": "51",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "discovering-leverage-table",
+                  "secOcc": 1,
+                  "row": "-4 or less",
+                  "col": "Perception/Intuition Results",
+                  "sum": "b99665cc387f3ac7"
+                }
+              ]
+            }
+          }
+        ],
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "7c51aaa9071bff08"
+            }
+          ]
+        },
+        "maison": "Le livre demande « some time » (HEPG 51 l.137) : une journée avant de recommencer."
+      },
+      {
+        "id": "se-renseigner",
+        "label": "Se renseigner sur la cible",
+        "icon": "expedition/rumeurs",
+        "contextes": [
+          "jeu",
+          "interlude"
+        ],
+        "test": {
+          "skill": {
+            "id": "ragot"
+          }
+        },
+        "difficulty": "complexe",
+        "delai": 24,
+        "issues": [
+          {
+            "minSL": 6,
+            "label": "Les leviers de la cible et leur force sont connus, sans risque de retournement.",
+            "effets": {
+              "revele": {
+                "precision": "degre",
+                "contrecoup": 0
+              }
+            }
+          },
+          {
+            "minSL": 4,
+            "maxSL": 5,
+            "label": "Les leviers de la cible et leur force sont connus ; 5 % de risque de retournement.",
+            "effets": {
+              "revele": {
+                "precision": "degre",
+                "contrecoup": 5
+              }
+            }
+          },
+          {
+            "minSL": 2,
+            "maxSL": 3,
+            "label": "Les leviers de la cible sont connus ; 10 % de risque de retournement.",
+            "effets": {
+              "revele": {
+                "precision": "raison",
+                "contrecoup": 10
+              }
+            }
+          },
+          {
+            "on": "reussite",
+            "minSL": 0,
+            "maxSL": 1,
+            "label": "Les leviers de la cible se devinent ; 15 % de risque de retournement.",
+            "effets": {
+              "revele": {
+                "precision": "indice",
+                "contrecoup": 15
+              }
+            },
+            "maison": "Un indice dit la tactique du levier, ni sa raison ni son DR, qui joue tout de même."
+          },
+          {
+            "on": "echec",
+            "minSL": -3,
+            "maxSL": 0,
+            "label": "Rien n’en ressort."
+          },
+          {
+            "maxSL": -4,
+            "label": "La cible apprend que l’intrigant la manipule : l’intrigue échoue.",
+            "effets": {
+              "demasque": true
+            },
+            "descRef": {
+              "book": "guide-des-hauts-elfes",
+              "ch": "51",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "discovering-leverage-table",
+                  "secOcc": 1,
+                  "row": "-4 or less",
+                  "col": "Gossip Results",
+                  "sum": "f3f1d17cde3dc3cf"
+                }
+              ]
+            }
+          }
+        ],
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "common-forms-of-leverage",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "7c51aaa9071bff08"
+            }
+          ]
+        },
+        "maison": "Le livre demande « some time » (HEPG 51 l.137) : une journée avant de recommencer."
+      },
+      {
+        "id": "sonder",
+        "label": "Sonder la cible",
+        "icon": "interface/oeil",
+        "contextes": [
+          "jeu"
+        ],
+        "test": {
+          "skill": {
+            "id": "intuition"
+          }
+        },
+        "opposition": {
+          "skill": {
+            "id": "intuition"
+          }
+        },
+        "difficulty": "intermediaire",
+        "attendUneReponse": true,
+        "issues": [
+          {
+            "minSL": 4,
+            "label": "L’intrigant lit la réponse entière : ce que pense la cible, et si l’intrigue peut se conclure.",
+            "effets": {
+              "devine": "tout"
+            },
+            "descRef": {
+              "book": "guide-des-hauts-elfes",
+              "ch": "51",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "target-suspects-table",
+                  "secOcc": 1,
+                  "row": "+4 or more",
+                  "col": "Result",
+                  "sum": "69aa01662d69557b"
+                }
+              ]
+            }
+          },
+          {
+            "on": "reussite",
+            "minSL": 0,
+            "maxSL": 3,
+            "label": "L’intrigant sent si la cible est bien disposée.",
+            "effets": {
+              "devine": "humeur"
+            },
+            "descRef": {
+              "book": "guide-des-hauts-elfes",
+              "ch": "51",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "target-suspects-table",
+                  "secOcc": 1,
+                  "row": "+0 to +3",
+                  "col": "Result",
+                  "sum": "aa2732de3eef94ab"
+                }
+              ]
+            }
+          },
+          {
+            "on": "echec",
+            "minSL": -3,
+            "maxSL": 0,
+            "label": "L’intrigant ne lit rien.",
+            "descRef": {
+              "book": "guide-des-hauts-elfes",
+              "ch": "51",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "target-suspects-table",
+                  "secOcc": 1,
+                  "row": "-0 to -3",
+                  "col": "Result",
+                  "sum": "e9c207cc8cbca63f"
+                }
+              ]
+            }
+          },
+          {
+            "maxSL": -4,
+            "label": "L’intrigant ne lit rien, et la cible le soupçonne.",
+            "effets": {
+              "modificateur": {
+                "dr": -1,
+                "lAuteur": true,
+                "label": "La cible soupçonne l’intrigant"
+              }
+            },
+            "descRef": {
+              "book": "guide-des-hauts-elfes",
+              "ch": "51",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "target-suspects-table",
+                  "secOcc": 1,
+                  "row": "-4 or less",
+                  "col": "Result",
+                  "sum": "edf251416c2bae8e"
+                }
+              ]
+            },
+            "maison": "Le soupçon coûte 1 DR aux persuasions suivantes de cet intrigant."
+          }
+        ],
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "intrigue-development-table",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "5737ab74351b7027"
+            }
+          ]
+        }
+      },
+      {
+        "id": "calomnier",
+        "label": "Calomnier la cible",
+        "icon": "expedition/rumeurs",
+        "contextes": [
+          "interlude"
+        ],
+        "test": {
+          "skill": {
+            "id": "ragot"
+          }
+        },
+        "difficulty": "accessible",
+        "parInterlude": 1,
+        "issues": [
+          {
+            "on": "reussite",
+            "minSL": 0,
+            "label": "La rumeur prend : les persuasions suivantes gagnent +1 DR.",
+            "effets": {
+              "modificateur": {
+                "dr": 1,
+                "label": "La cible est calomniée"
+              }
+            },
+            "descRef": {
+              "book": "sea-wardens-of-cothique",
+              "ch": "07",
+              "parts": [
+                {
+                  "kind": "blocs",
+                  "sec": "cast-aspersions",
+                  "secOcc": 1,
+                  "b0": 2,
+                  "b1": 2,
+                  "sum": "97886161e243ec5c"
+                }
+              ]
+            },
+            "maison": "Le levier de la rumeur vaut +1 DR."
+          },
+          {
+            "on": "echec",
+            "minSL": -5,
+            "maxSL": 0,
+            "label": "La cible sait qui répand la rumeur.",
+            "effets": {
+              "modificateur": {
+                "dr": -1,
+                "lAuteur": true,
+                "label": "La cible sait qui la calomnie"
+              }
+            },
+            "descRef": {
+              "book": "sea-wardens-of-cothique",
+              "ch": "07",
+              "parts": [
+                {
+                  "kind": "blocs",
+                  "sec": "cast-aspersions",
+                  "secOcc": 1,
+                  "b0": 3,
+                  "b1": 3,
+                  "sum": "f2a8a988d187e839"
+                }
+              ]
+            },
+            "maison": "La cible avertie coûte 1 DR à cet intrigant."
+          },
+          {
+            "maxSL": -6,
+            "label": "Tout le monde sait qui répand la rumeur.",
+            "effets": {
+              "modificateur": {
+                "dr": -1,
+                "lAuteur": true,
+                "label": "La cible sait qui la calomnie"
+              }
+            },
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "contexte": "intrigue",
+                "effet": "reputation-entachee"
+              }
+            ],
+            "descRef": {
+              "book": "sea-wardens-of-cothique",
+              "ch": "07",
+              "parts": [
+                {
+                  "kind": "blocs",
+                  "sec": "cast-aspersions",
+                  "secOcc": 1,
+                  "b0": 3,
+                  "b1": 3,
+                  "sum": "f2a8a988d187e839"
+                }
+              ]
+            },
+            "maison": "La cible avertie coûte 1 DR à cet intrigant."
+          }
+        ],
+        "descRef": {
+          "book": "sea-wardens-of-cothique",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "cast-aspersions",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "c0e82588a5579237"
+            }
+          ]
+        }
+      }
+    ],
+    "complications": [
+      {
+        "min": 1,
+        "max": 19,
+        "id": "sans-complication",
+        "label": "Sans complication",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "complication-table",
+              "secOcc": 1,
+              "row": "01–19",
+              "col": "Result",
+              "sum": "05c9fabab7ced74b"
+            }
+          ]
+        },
+        "maison": "La table imprime 1d10 et des rangées de 01 à 00 : elle se tire au d100."
+      },
+      {
+        "min": 20,
+        "max": 24,
+        "id": "bienfaiteur-inattendu",
+        "label": "Un bienfaiteur inattendu",
+        "effets": {
+          "modificateur": {
+            "dr": -1,
+            "tactique": {
+              "id": "subornation"
+            },
+            "label": "Un bienfaiteur paie déjà la cible"
+          }
+        },
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "complication-table",
+              "secOcc": 1,
+              "row": "20–24",
+              "col": "Result",
+              "sum": "c3e60199f783b18c"
+            }
+          ]
+        },
+        "maison": "Le bienfaiteur coûte 1 DR à la Subornation."
+      },
+      {
+        "min": 25,
+        "max": 30,
+        "id": "chantage",
+        "label": "Chantage",
+        "tactiques": [
+          "subornation",
+          "intimidation"
+        ],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Payer le maître chanteur, ou voir sa réputation entachée ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "prix": {
+                "montant": {
+                  "brass": 1200
+                },
+                "payeur": "heros"
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "testMod",
+                      "amount": -1,
+                      "unite": "dr",
+                      "contexte": "intrigue",
+                      "effet": "reputation-entachee"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "complication-table",
+              "secOcc": 1,
+              "row": "25–30",
+              "col": "Result",
+              "sum": "d71420a59b28dc1e"
+            }
+          ]
+        },
+        "maison": "La Subornation et l’Intimidation compromettent l’intrigant ; le silence coûte 5 couronnes."
+      },
+      {
+        "min": 31,
+        "max": 34,
+        "id": "intrigant-compromis",
+        "label": "Intrigant compromis",
+        "effets": {
+          "modificateur": {
+            "dr": -3,
+            "lAuteur": true,
+            "label": "Intrigant compromis"
+          }
+        },
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "complication-table",
+              "secOcc": 1,
+              "row": "31–34",
+              "col": "Result",
+              "sum": "33daf63d277ae4f6"
+            }
+          ]
+        },
+        "maison": "Le malus ne touche que cet intrigant : un autre héros prend le relais sans lui."
+      },
+      {
+        "min": 35,
+        "max": 39,
+        "id": "insecurite-naissante",
+        "label": "Une insécurité naissante",
+        "effets": {
+          "levierNeuf": true
+        },
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "complication-table",
+              "secOcc": 1,
+              "row": "35–39",
+              "col": "Result",
+              "sum": "9980274232aefc63"
+            }
+          ]
+        },
+        "maison": "Le levier se tire sur la table, et reste à découvrir."
+      },
+      {
+        "min": 40,
+        "max": 45,
+        "id": "retour-de-fortune",
+        "label": "Retour de fortune",
+        "effets": {
+          "tactiqueSourde": {
+            "id": "subornation"
+          }
+        },
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "complication-table",
+              "secOcc": 1,
+              "row": "40–45",
+              "col": "Result",
+              "sum": "6343f7cc22f08263"
+            }
+          ]
+        }
+      },
+      {
+        "min": 46,
+        "max": 50,
+        "id": "source-de-fonds",
+        "label": "Une source de fonds",
+        "tactiques": [
+          "subornation"
+        ],
+        "effets": {
+          "modificateur": {
+            "dr": 1,
+            "tactique": {
+              "id": "subornation"
+            },
+            "label": "L’intrigant passe pour une source de fonds"
+          }
+        },
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "complication-table",
+              "secOcc": 1,
+              "row": "46–50",
+              "col": "Result",
+              "sum": "6e2dc831f612b99e"
+            }
+          ]
+        },
+        "maison": "+1 DR à la Subornation."
+      },
+      {
+        "min": 51,
+        "max": 54,
+        "id": "rival-jaloux",
+        "label": "Un rival jaloux",
+        "effets": {
+          "modificateur": {
+            "dr": -1,
+            "lAuteur": true,
+            "label": "Un proche jaloux de l’intrigant"
+          }
+        },
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "complication-table",
+              "secOcc": 1,
+              "row": "51–54",
+              "col": "Result",
+              "sum": "0eead04a7140fb81"
+            }
+          ]
+        },
+        "maison": "Le jaloux coûte 1 DR à cet intrigant."
+      },
+      {
+        "min": 55,
+        "max": 59,
+        "id": "lasse-du-monde",
+        "label": "Lassée du monde",
+        "effets": {
+          "tactiqueSourde": {
+            "id": "charme"
+          }
+        },
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "complication-table",
+              "secOcc": 1,
+              "row": "55–59",
+              "col": "Result",
+              "sum": "9170e49ee499a0a9"
+            }
+          ]
+        }
+      },
+      {
+        "min": 60,
+        "max": 65,
+        "id": "nouvel-ami",
+        "label": "Mon nouvel ami",
+        "tactiques": [
+          "charme"
+        ],
+        "effets": {
+          "modificateur": {
+            "dr": 1,
+            "tactique": {
+              "id": "charme"
+            },
+            "label": "La cible recherche la compagnie de l’intrigant"
+          }
+        },
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "complication-table",
+              "secOcc": 1,
+              "row": "60–65",
+              "col": "Result",
+              "sum": "b7e5efefcf89c8dc"
+            }
+          ]
+        },
+        "maison": "+1 DR au Charme."
+      },
+      {
+        "min": 66,
+        "max": 70,
+        "id": "besoin-de-se-concentrer",
+        "label": "Besoin de se concentrer",
+        "effets": {
+          "tactiqueSourde": {
+            "id": "divertissement"
+          }
+        },
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "complication-table",
+              "secOcc": 1,
+              "row": "66–70",
+              "col": "Result",
+              "sum": "6a9fc578a238cbb3"
+            }
+          ]
+        }
+      },
+      {
+        "min": 71,
+        "max": 76,
+        "id": "boute-en-train",
+        "label": "Boute-en-train",
+        "tactiques": [
+          "divertissement"
+        ],
+        "effets": {
+          "modificateur": {
+            "dr": 1,
+            "tactique": {
+              "id": "divertissement"
+            },
+            "label": "L’intrigant passe pour un boute-en-train"
+          }
+        },
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "complication-table",
+              "secOcc": 1,
+              "row": "71–76",
+              "col": "Result",
+              "sum": "28b00de14fe14020"
+            }
+          ]
+        },
+        "maison": "+1 DR au Divertissement."
+      },
+      {
+        "min": 77,
+        "max": 80,
+        "id": "sourde-aux-commerages",
+        "label": "Sourde aux commérages",
+        "effets": {
+          "tactiqueSourde": {
+            "id": "ragot"
+          }
+        },
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "complication-table",
+              "secOcc": 1,
+              "row": "77–80",
+              "col": "Result",
+              "sum": "1e10588aeb5ef903"
+            }
+          ]
+        }
+      },
+      {
+        "min": 81,
+        "max": 86,
+        "id": "plus-besoin-de-heros",
+        "label": "Plus besoin de héros",
+        "effets": {
+          "tactiqueSourde": {
+            "id": "commandement"
+          }
+        },
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "complication-table",
+              "secOcc": 1,
+              "row": "81–86",
+              "col": "Result",
+              "sum": "dc452cdda9716d7e"
+            }
+          ]
+        }
+      },
+      {
+        "min": 87,
+        "max": 92,
+        "id": "elle-se-rebiffe",
+        "label": "Elle se rebiffe",
+        "effets": {
+          "tactiqueSourde": {
+            "id": "intimidation"
+          }
+        },
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "complication-table",
+              "secOcc": 1,
+              "row": "87–92",
+              "col": "Result",
+              "sum": "36633ad73c95215e"
+            }
+          ]
+        }
+      },
+      {
+        "min": 93,
+        "max": 97,
+        "id": "contre-intrigue",
+        "label": "Contre-intrigue",
+        "effets": {
+          "rival": {
+            "tests": 1
+          }
+        },
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "complication-table",
+              "secOcc": 1,
+              "row": "93–97",
+              "col": "Result",
+              "sum": "bb4857c250994649"
+            }
+          ]
+        },
+        "maison": "Le rival joue un Test à 50 (SWC 07 l.211)."
+      },
+      {
+        "min": 98,
+        "max": 100,
+        "id": "contre-intrigue-determinee",
+        "label": "Contre-intrigue déterminée",
+        "effets": {
+          "rival": {
+            "tests": {
+              "n": 1,
+              "sides": 10,
+              "plus": 1
+            }
+          }
+        },
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "complication-table",
+              "secOcc": 1,
+              "row": "98–00",
+              "col": "Result",
+              "sum": "ccd314e13c12dbc2"
+            }
+          ]
+        },
+        "maison": "Le rival joue un premier Test, puis 1d10 autres, un par semaine."
+      }
+    ],
+    "demasque": [
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "dr",
+        "contexte": "intrigue",
+        "effet": "reputation-entachee"
+      }
+    ]
+  }
+]

@@ -27,11 +27,38 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [QUICK ARMOUR — trois bandes cumulées](#quick-armour--trois-bandes-cumulées)
 - [Armour and Size — Encumbrance et prix par cran de Taille](#armour-and-size--encumbrance-et-prix-par-cran-de-taille)
 - [TRAPPINGS — tables de prix des possessions](#trappings--tables-de-prix-des-possessions)
-- [Reading Lens, prothèses et objets magiques — règles d'objet](#reading-lens-prothèses-et-objets-magiques--règles-dobjet)
+- [Food, Drink, and Lodging — manger et dormir](#food-drink-and-lodging--manger-et-dormir)
+- [POISONS — prix](#poisons--prix)
+- [HERBS AND REMEDIES — remèdes en vente](#herbs-and-remedies--remèdes-en-vente)
+- [MAGICAL ITEMS — bâton enchanté et robes de sorcier](#magical-items--bâton-enchanté-et-robes-de-sorcier)
+- [Reading Lens et prothèses — règles d'objet](#reading-lens-et-prothèses--règles-dobjet)
 
 ---
 
 ## ENCUMBRANCE — Encumbrance Points et capacité
+
+### Règle
+
+#### Ce que tu portes › Compter
+
+**Chaque objet a un Encombrement (Enc)**, écrit sur sa fiche : (CRB 085 l.5)
+
+| Enc | Exemples |
+|---|---|
+| 0 | Couteau, pièces, bijoux |
+| 1 | Épée, mandoline, besace |
+| 2 | Épée bâtarde, tente, sac à dos |
+| 3 | Hallebarde, tonnelet, grand sac |
+
+(CRB 085 l.9-14)
+
+- **Ce que tu portes sur toi** compte 1 de moins : armure et vêtements. (CRB 085 l.30)
+- **Un sac** : compte son Enc, pas celui des objets rangés dedans. Sa fiche dit combien il contient. (CRB 088 l.5)
+- **Un sac à dos** compte comme porté, sur ton dos. (CRB 088 l.25)
+- **200 pièces** font 1 Enc. (CRB 085 l.18)
+- **Un objet de 4 ou plus** : un seul à la fois, à deux mains le plus souvent. (CRB 085 l.22)
+
+### Preuves
 
 Tout objet pèse un nombre d'**Encumbrance Points** (abrégé « Enc »), en général de 0 à 3 : 0 pour un objet insignifiant, 3 pour un objet difficile à soulever. La capacité portée **sans pénalité** vaut **Strength Bonus + Toughness Bonus** ; un Human moyen commence donc vers 6 Encumbrance Points (`CRB 085 l.5`).
 
@@ -45,6 +72,13 @@ Table **ENCUMBRANCE EXAMPLES** (`CRB 085 l.7-14`), exemples sans valeur de catal
 | 1 | Sword, mandolin, sling bag | `CRB 085 l.12` |
 | 2 | Bastard sword, tent, backpack | `CRB 085 l.13` |
 | 3 | Halberd, cask, large sack | `CRB 085 l.14` |
+
+**Talents qui changent la capacité**
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Strong Back* | « You gain a bonus of +1 SL to any Opposed Strength Test, and the amount of Encumbrance you can carry increases by one. If you wish, you may purchase this Talent a second time, increasing the bonus to +3 SL and the number of additional Encumbrance points to three. » | `CRB 021 l.644` |
+| *Sturdy* | « When calculating the number of Encumbrance Points you can carry, count your Strength Bonus twice. » | `CRB 021 l.660` |
 
 **Implémente :** [État calculé](../implemente.generated.md#5eequipementencumbrance-encumbrance-points-et-capacite)
 
@@ -72,6 +106,14 @@ Certains grands objets pèsent **4 Encumbrance Points ou plus** (barils, saddleb
 
 ## Beasts of Burden — bêtes de trait, véhicules et passagers
 
+### Règle
+
+#### Ce que tu portes › Une bête ou un véhicule
+
+**Sa fiche dit ce qu'il porte.** Un passager de taille humaine compte environ 10 Enc. (CRB 085 l.26)
+
+### Preuves
+
 Les Encumbrance Points des animaux de trait et des véhicules (mules, chevaux, charrettes, chariots) figurent **dans leurs descriptions** ; un passager de taille humaine compte **environ 10 Encumbrance Points**, modifiables par le GM (`CRB 085 l.26`) **[au MJ]**. Les descriptions visées ne sont pas dans ce chapitre (non lues pour cette fiche).
 
 > « Encumbrance Points for draft animals and vehicles like mules, horses, carts, and wagons are listed in their descriptions. Each human-sized passenger is assumed to weigh around 10 Encumbrance Points, modified by the GM as necessary. » — `CRB 085 l.26`
@@ -91,6 +133,28 @@ Un objet **porté** (armure, vêtements) voit son Encumbrance **réduite de 1**,
 ---
 
 ## Overburdened — paliers de pénalité
+
+### Règle
+
+#### Ce que tu portes › Trop chargé
+
+**Ta limite.** Bonus de Force + Bonus d'Endurance. (CRB 085 l.5)
+
+| Ta charge | Mouvement | Agilité | À la fin d'une journée de voyage |
+|---|---|---|---|
+| Jusqu'à ta limite | normal | normale | rien |
+| Jusqu'au double | −1, au moins 3 | −10 | 1 État Exténué |
+| Jusqu'au triple | −2, au moins 2 | −20, au moins 10 | 2 États Exténué |
+| Au-delà | tu ne bouges plus | – | – |
+
+(CRB 085 l.38-43, CRB 085 l.51)
+
+- **Cela s'ajoute** aux pénalités de ton armure. (CRB 085 l.34)
+- **Au-delà de ta limite** : Désavantage aux Tests de Résistance contre l'État Exténué. (CRB 085 l.34)
+- **Pour perdre ces États** : un long repos. (CRB 085 l.51)
+- **Pour retrouver Mouvement et Agilité** : pose de l'équipement. (CRB 085 l.47)
+
+### Preuves
 
 Dépasser sa capacité (`CRB 085 l.5`) rend **Overburdened** : ralenti et sujet à la fatigue (`CRB 085 l.34`). Trois règles dans le même paragraphe :
 
@@ -136,6 +200,14 @@ Les pénalités de *Movement* et d'*Agility* dues à l'Encumbrance s'appliquent 
 
 ## Encumbrance and Travel Fatigue — Fatigued de voyage et long repos
 
+### Règle
+
+#### La route › Voyager trop chargé
+
+**Au-delà de ta limite**, Bonus de Force + Bonus d'Endurance, tu finis chaque journée Exténué : 1 État, ou 2 au-delà du double. Seul un long repos les enlève. Le détail est à *Trop chargé*. (CRB 085 l.5, CRB 085 l.41-42, CRB 085 l.51)
+
+### Preuves
+
 Les *Fatigued* d'Encumbrance s'accumulent **à la fin d'une journée de voyage** et ne se retirent **que par un long repos** (`CRB 085 l.51`). La Condition *Fatigued* (−1 SL à tous les Tests) relève de l'aire [`etats`](etats.md#fatigued--fatigué---1-sl-et-repos).
 
 > « *Fatigued* Conditions are accrued at the end of a day's travel and can only be removed with a long rest. » — `CRB 085 l.51`
@@ -158,6 +230,40 @@ Le chapitre des Conditions fait cesser les *Fatigued* « caused by being Overbur
 ---
 
 ## CRAFTSMANSHIP — Item Qualities et Item Flaws
+
+### Règle
+
+#### La qualité d'un objet › Prix et Disponibilité
+
+| Chaque | Prix | Disponibilité |
+|---|---|---|
+| Atout | × 2 | un cran plus rare |
+| Défaut | ÷ 2 | un cran plus commun |
+
+(CRB 084 l.9, CRB 084 l.31)
+
+**Un objet Exotique le reste**, même avec des Défauts. (CRB 084 l.33)
+
+- **De Qualité** : plus d'Atouts que de Défauts. (CRB 084 l.9)
+- **Défectueux** : plus de Défauts que d'Atouts. (CRB 084 l.31)
+
+**Un vendeur peut taire un Défaut.** Un Test d'une Compétence qui s'y prête le révèle : Évaluation, Corps à corps pour une arme, Métier pour un outil. (CRB 084 l.31)
+
+#### La qualité d'un objet › Les Atouts
+
+- **Léger** : 1 Encombrement de moins. (CRB 084 l.23)
+- **Pratique** : +1 DR à un Test raté avec lui. Pour une armure, les malus de port baissent d'un cran, de −3 DR à −2 DR par exemple. (CRB 084 l.27)
+- **Raffiné** : beau, donc signe de rang. Se prend plusieurs fois. (CRB 084 l.19)
+- **Solide** : encaisse autant de points de Dégâts que son Indice avant de s'abîmer. Contre une casse nette, lance 1d10 : il tient sur 9 ou plus. Se prend plusieurs fois, et le jet s'améliore de 1 à chaque prise : 7 ou plus pour Solide 3. (CRB 084 l.13, CRB 084 l.15)
+
+#### La qualité d'un objet › Les Défauts
+
+- **Bâclé** : casse sur un Test raté avec un double. Une armure casse sur un Coup Critique à l'endroit qu'elle couvre. (CRB 084 l.43)
+- **Laid** : attire de mauvais regards. Les Tests de Sociabilité liés peuvent subir −1 DR. (CRB 084 l.47)
+- **Peu fiable** : −1 DR à un Test raté avec lui. Pour une armure, les malus de port doublent. (CRB 084 l.51)
+- **Volumineux** : 1 Encombrement de plus. Un vêtement ou une armure pèse 1 même porté. Pas pour une babiole. (CRB 084 l.39)
+
+### Preuves
 
 Chaque Item Quality double le prix listé et baisse la Disponibilité d'un cran (`CRB 084 l.9`) ; chaque Item Flaw divise le prix par deux et l'améliore d'un cran, sauf pour un objet Exotic (`CRB 084 l.31-33`).
 
@@ -188,6 +294,42 @@ Chaque Item Quality double le prix listé et baisse la Disponibilité d'un cran 
 
 ## ARMOUR — pénalités de port
 
+### Règle
+
+#### Porter une armure › Les pièces
+
+| Pièce | Où | PA | Enc | Prix |
+|---|---|---|---|---|
+| **Cuir** | | | | |
+| Calotte de cuir | = | = | = | = |
+| Veste de cuir | = | = | = | = |
+| Justaucorps de cuir | = | = | = | = |
+| Jambières de cuir | = | = | = | = |
+| **Mailles** | | | | |
+| Chausses de mailles | = | = | = | = |
+| Cotte de mailles | = | = | = | = |
+| Coiffe de mailles | = | = | = | = |
+| Chemise de mailles | = | = | = | = |
+| **Plate** | | | | |
+| Brassards | = | = | = | = |
+| Plastron | = | = | = | = |
+| Heaume | = | = | = | = |
+| Heaume ouvert | = | = | = | = |
+| Jambières d'acier | = | = | = | = |
+
+(CRB 087 l.66-81)
+
+**Les PA** se retranchent des Dégâts reçus à cet endroit. (CRB 087 l.17)
+
+**Portée, une pièce pèse 1 de moins.** (CRB 085 l.30)
+
+- **Des mailles** : −1 DR aux Tests de Discrétion. **De la plate** : −1 DR aussi. (CRB 087 l.85)
+- **Heaume** : −2 DR aux Tests de Perception. (CRB 087 l.79)
+
+**Pour une autre Taille que Moyenne** : par cran au-dessus, 1 Encombrement de plus et un prix doublé ; par cran au-dessous, 1 de moins et moitié prix. (CRB 087 l.56)
+
+### Preuves
+
 La colonne **Penalty** dit la pénalité propre à une pièce portée, en plus de celles de l'Encumbrance ; une pénalité peut aussi naître du seul port d'un type d'armure (`CRB 087 l.15`). Au tableau, seul le Helm en porte une, −2 SL en Perception (`CRB 087 l.79`) ; le port de Chainmail ou de Plate donne −1 SL aux Tests de Stealth par type porté (`CRB 087 l.85`) ; le cuir se porte sans pénalité sous toute autre armure (`CRB 087 l.83`).
 
 > « **Penalty:** Any penalty for wearing that specific piece of Armour in addition to those opposed by Encumbrance (page 299). **Note:** Some armour brings a penalty if you wear any of it, such as wearing any chain brings a penalty of –1 SL to Stealth Tests. » — `CRB 087 l.15`
@@ -201,6 +343,41 @@ Lecture consignée à #6986 : le mot *each* compte une fois chaque type porté (
 ---
 
 ## Armour Qualities et Armour Flaws
+
+### Règle
+
+#### Porter une armure › L'une sur l'autre
+
+- **Cuir** : sans malus sous n'importe quelle autre armure. (CRB 087 l.83)
+- **Mailles** (*Flexible*) : sous une armure qui n'est pas Flexible. Les PA des deux comptent. (CRB 087 l.26)
+
+#### Porter une armure › Atouts et Défauts
+
+- **Impénétrable** (plate, sauf heaume ouvert) : ignore un Coup Critique causé par un jet impair, comme 11 ou 33. (CRB 087 l.30, CRB 087 l.77, CRB 087 l.78, CRB 087 l.79, CRB 087 l.81)
+- **Partielle** (calotte de cuir, coiffe de mailles, heaume ouvert) : ses PA ne comptent pas quand le numéro de l'endroit touché est pair. (CRB 087 l.48, CRB 087 l.67, CRB 087 l.74, CRB 087 l.80)
+- **Points faibles** (plate, sauf heaume ouvert) : ses PA ne comptent pas contre le Coup Critique d'une arme *Empaleuse*. (CRB 087 l.52, CRB 087 l.77, CRB 087 l.78, CRB 087 l.79, CRB 087 l.81)
+
+#### Porter une armure › Avec un bouclier
+
+| Bouclier | PA | Enc | Prix |
+|---|---|---|---|
+| Targe | 1 | 1 | 1 CO |
+| Bouclier | 2 | = | = |
+| Grand bouclier | 3 | 3 | 3 CO |
+
+(CRB 087 l.62-65)
+
+**En te défendant** par Esquive ou Corps à corps : +1 DR, et ses PA comptent si le coup passe. Ce +1 DR ne s'ajoute pas à celui de *Défensive*. (CRB 087 l.34)
+
+**Avec 2 PA ou plus** : tu peux aussi esquiver un tir, à toute distance. (CRB 087 l.36)
+
+**Un seul bouclier compte à la fois.** (CRB 087 l.36)
+
+**Attaché au bras ou en bandoulière** : ses PA ne couvrent que la tête, le corps et ce bras, mais tu peux tenir une arme d'hast à deux mains, lance ou hallebarde. Avec une targe, l'autre main peut tenir une arme d'Encombrement 0. (CRB 087 l.38)
+
+**Frapper avec** : Arme improvisée, Allonge Personnelle. Il ne te protège plus jusqu'à ton prochain tour. (CRB 087 l.40)
+
+### Preuves
 
 | Qualité ou Défaut | Effet | Réf |
 |---|---|---|
@@ -220,6 +397,25 @@ La qualité *Shield* (`CRB 087 l.32-40`) relève de #6163.
 ---
 
 ## QUICK ARMOUR — trois bandes cumulées
+
+### Règle
+
+#### Porter une armure › En version rapide <!-- option: Armure en version rapide -->
+
+Trois armures complètes, qui couvrent tout le corps. (CRB 087 l.89)
+
+| Armure | PA | Enc portée | Prix | Malus |
+|---|---|---|---|---|
+| Légère | 1 | 0 | 8 CO | – |
+| Moyenne | 3 | 4 | 44 CO | −1 DR en Discrétion |
+| Lourde | 5 | 10 | 88 CO | −2 DR en Perception et en Discrétion |
+
+(CRB 087 l.91-95)
+
+- **Moyenne** : *Flexible*. (CRB 087 l.94)
+- **Lourde** : *Impénétrable*, *Points faibles*. (CRB 087 l.95)
+
+### Preuves
 
 Option du livre : trois bandes d'armure, Light, Medium et Heavy, chacune portée à toutes les Localisations, AP 1, 3 et 5 (`CRB 087 l.89-95`). La phrase de tête dit chaque bande comme la précédente augmentée : Medium ajoute la maille au cuir, Heavy la plate à la maille.
 
@@ -249,6 +445,48 @@ Une pièce d'armure faite pour une créature plus grande que Size (Average) gagn
 
 ## TRAPPINGS — tables de prix des possessions
 
+### Règle
+
+#### Outils › Au combat
+
+**Un outil est une arme improvisée.** Lourd ou tranchant, comme un pied-de-biche ou une faucille, le MJ peut le compter comme une Arme simple. (CRB 091 l.5)
+
+#### Outils › Ceux qui ont une règle
+
+| Outil | Ce qu'il fait |
+|---|---|
+| Bésicles | +2 DR pour déchiffrer une écriture minuscule, ou pour chercher un petit détail comme une porte secrète |
+| Menottes | État Empêtré, de Force 65. Un seul essai par heure pour s'en libérer, sauf avec les bons outils |
+| Nécessaire antipoison | Test de Guérison réussi : tous les États Empoisonné partent. Il faut au moins 2 Rounds |
+| Nécessaire de déguisement | Quatre déguisements, pour Divertissement (Interprétation) |
+| Outils de crochetage | Sans eux, Désavantage pour crocheter. En avoir sur toi peut paraître louche |
+
+(CRB 091 l.9-21, CRB 027 l.146)
+
+#### Outils › S'éclairer
+
+| Lumière | Elle éclaire à |
+|---|---|
+| Bougie | 2 mètres |
+| Torche ou lanterne | 10 mètres |
+| Lampe tempête | 10 mètres, ou 20 si tu la diriges |
+
+(CRB 100 l.48, CRB 100 l.58-64)
+
+- **L'huile** dure 1 heure dans une torche, 4 dans une lanterne, 8 dans une lampe de sûreté. (CRB 100 l.56)
+- **La lampe tempête** résiste au vent. Tu peux la diriger ou la cacher d'un coup. (CRB 100 l.60)
+- **Une torche** frappe comme une arme improvisée. Sur un Coup critique, elle ajoute 1 État En Flammes. (CRB 100 l.64)
+- **La lampe Feinkopf** brille plus fort quand il y a du grisou. Il explose après 1d10 Rounds. (CRB 100 l.50)
+
+#### Outils › Camper et grimper
+
+- **Sac de couchage** : +2 DR aux Tests de Résistance contre le froid quand tu te reposes. (CRB 100 l.46)
+- **Tente** : 4 personnes. Une petite en abrite 2, pour la moitié du prix et 1 Enc. Une grande en abrite 8, pour le double et 4 Enc. (CRB 100 l.62)
+- **Grappin** : avec une corde, il permet de grimper là où on ne peut pas. (CRB 100 l.52)
+- **Bandage** : il enlève 1 État Hémorragique, puis il est usé. (CRB 100 l.44)
+
+### Preuves
+
 Les chapitres de possessions du CRB (086 à 100) donnent chaque objet en une ligne de table : coût, Encumbrance, Disponibilité, et pour les contenants et véhicules la contenance (« Carries »). Sous le cœur 5e, chaque ligne fait foi pour l'objet du catalogue qui en est le pendant ; un objet du LDB sans ligne au CRB n'est pas offert (Clément, 2026-09-18, #1816 ; #6981). Tables lues : **PACKS AND CONTAINERS** (`CRB 088 l.9-23`), **CLOTHING AND ACCESSORIES** (`CRB 089 l.9-33`), **TOOLS AND KITS** (`CRB 091 l.31-73`), **BOOKS AND DOCUMENTS** (`CRB 092 l.9-23`), **TRADE TOOLS AND WORKSHOPS** (`CRB 093 l.9-12`), **ANIMALS AND VEHICLES** (`CRB 094 l.9-29`), **POISONS** (`CRB 096 l.9-20`), **PROSTHETICS** (`CRB 098 l.9-16`), **MAGICAL ITEMS** (`CRB 099 l.13-18`).
 
 Poisons : la table du CRB 096 donne le prix, et renvoie l'effet au chapitre des règles, table **SELECTION OF POISONS** (`CRB 031 l.85-98`) ; chaque poison du catalogue cite ses deux lignes, et son consommable en porte l'effet : un symptôme qu'il octroie sans maladie vit le temps de sa durée (op `grantSymptom` sans `disease`). La racine-vipère et la mystracine posent Stinking Drunk pour la durée de leur ligne (op `intoxicate` à `ivre`, `CRB 031 l.89`, `l.98`) : la rangée tirée de la table **STINKING DRUNK** (`CRB 028 l.216-224`) vit sous cet effet et part avec lui.
@@ -269,7 +507,224 @@ Montures et véhicules : le prix des animaux de monte du CRB (`CRB 094 l.15-24`)
 
 **Implémente :** [État calculé](../implemente.generated.md#5eequipementtrappings-tables-de-prix-des-possessions)
 
-## Reading Lens, prothèses et objets magiques — règles d'objet
+## Food, Drink, and Lodging — manger et dormir
+
+### Règle
+
+#### La route › Manger et dormir à l'auberge
+
+| À payer | Prix |
+|---|---|
+| Repas d'auberge | 1 pistole |
+| Lit en chambre commune, la nuit ; gare aux voleurs | 10 sous |
+| Chambre privée pour 2, la nuit | 10 pistoles |
+| Chambre privée pour 4, la nuit | 20 pistoles |
+| Écurie, la nuit | 10 sous |
+| Courses pour une journée, 1 Enc | 10 sous |
+| Vivres pour 1 jour, 0 Enc | 2 pistoles |
+
+(CRB 090 l.9-22, CRB 090 l.28, CRB 090 l.30)
+
+- **De piètre qualité** : moitié prix, et 10 % de risque d'attraper la Courante galopante avec un repas ou une boisson. (CRB 090 l.5)
+- **De grande qualité** : le double. (CRB 090 l.5)
+
+### Preuves
+
+> « Poor quality room and board costs half the listed price, and fine quality costs double the listed price. Consuming poor quality food or drink comes with a 10% risk of exposure to the Galloping Trots (see page 180). » — `CRB 090 l.5`
+
+> « **Room, Common:** Guests sleeping in common rooms should be wary of thieves. » — `CRB 090 l.28`
+
+> « **Room, Inn:** Accommodates 2 guests. Large rooms cost double the price and accommodate 4 guests. » — `CRB 090 l.30`
+
+Table FOOD, DRINK, AND LODGING : `CRB 090 l.7-22`.
+
+---
+
+## POISONS — prix
+
+### Règle
+
+#### Les poisons › Prix d'une dose
+
+| Poison | Prix | Disponibilité |
+|---|---|---|
+| Racine-vipère | = | = |
+| Lotus noir (feuilles) | 6/– | Exotique |
+| Lotus noir (sève) | 20 CO | Exotique |
+| Dent-de-démon | = | = |
+| Bile de nain | = | = |
+| Juck | = | = |
+| Poison à rats | = | = |
+| Schlafenkraut | = | = |
+| Crachat d'araignée | = | = |
+| Mystracine | = | = |
+
+(CRB 096 l.9-20)
+
+**En avoir n'est pas illégal**, mais on te demandera pourquoi. (CRB 096 l.5)
+
+### Preuves
+
+> « Recreational drugs, although not illegal in most parts of the Empire, are frequently associated with dubious rituals and cults by the Cult of Sigmar. Attitudes are more liberal in large cities where dens can be found offering spit, weirdroot, or Ranald's delight. Even so, getting involved in repeated use of these substances can be ruinous to health and reputation. Poison is not illegal either, but owning poison is bound to raise questions about its intended use. Prices are given for a single dose or application. » — `CRB 096 l.5`
+
+Table POISONS : `CRB 096 l.7-20`.
+
+---
+
+## HERBS AND REMEDIES — remèdes en vente
+
+### Règle
+
+#### Remèdes en vente › Prix d'une dose
+
+| Remède | Prix | Disponibilité |
+|---|---|---|
+| Tonique digestif | = | = |
+| Faxtoryll | = | = |
+| Cataplasme de guérison | = | = |
+| Belladone | = | = |
+| Remède (Malaise, Nausée, Démangeaisons, Infection) | 2/– | Commune |
+| Remède (Toux et éternuements, Fièvre, Flux) | 3/– | Commune |
+| Remède (Toxine, Bubons, Convulsions, Gangrène) | 4/– | Commune |
+| Soude commune | = | = |
+| Potion de vitalité | = | = |
+
+(CRB 097 l.9-19)
+
+**Aucun ne pèse** : Encombrement 0. (CRB 097 l.9-19)
+
+#### Remèdes en vente › Ce qu'ils font
+
+- **Tonique digestif** : +2 DR aux Tests pour se remettre d'un mal de ventre, comme le Flux Sanglant ou la Courante Galopante. (CRB 097 l.31)
+- **Faxtoryll** : posé sur la plaie, retire tous les États *Hémorragique*, sans Test de Guérison. 1 dose par Blessure Critique. (CRB 097 l.33)
+- **Cataplasme de guérison** : une Blessure Critique soignée avec lui ne donne pas d'Infection. (CRB 097 l.35)
+- **Remède** : le Symptôme visé disparaît pendant 24 heures. 1 dose par jour. (CRB 097 l.37)
+- **Belladone** : Test de Résistance (+0 DR), ou profond sommeil au bout de 2 à 3 heures, pour 1d10 + 4 heures. 1 dose par personne. (CRB 097 l.39)
+- **Soude commune** : écrasée sous le nez, retire 1 État *Sonné*. 1 dose par rencontre. (CRB 097 l.41)
+- **Potion de vitalité** : retire tous les États *Exténué*. (CRB 097 l.43)
+
+#### Remèdes en vente › Le remède acheté marche-t-il ?
+
+**Un remède tout prêt demande en général un Test de Résistance** : (CRB 039 l.207)
+
+| Symptôme | D'apothicaire | À l'herbe | De charlatan |
+|---|---|---|---|
+| Malaise, Nausée, Démangeaisons, Infection | +2 DR | +2 DR | −1 DR |
+| Toux et éternuements, Fièvre, Flux | +0 DR | −1 DR | −2 DR |
+| Toxine, Bubons, Convulsions, Gangrène | −1 DR | −2 DR | −3 DR |
+
+(CRB 039 l.211-215)
+
+- **Réussi** : le Symptôme disparaît pour 1 jour. (CRB 039 l.207)
+- **Échec Stupéfiant (−6 DR)** : tu attrapes la Courante Galopante. (CRB 039 l.207)
+
+#### Remèdes en vente › Un vendeur douteux
+
+**Si le vendeur n'est pas sûr**, le MJ peut décider que le remède est faux, ou lancer 1d100 selon sa qualité : (CRB 097 l.23)
+
+| Ce que c'est | Raffiné | Ordinaire | Médiocre |
+|---|---|---|---|
+| Un poison léger : Test contre la Courante Galopante | 01–05 | 01–15 | 01–25 |
+| Un faux : si le malade rate un Test de Calme (+2 DR), il y croit, et le remède marche 2d10 heures | 06–20 | 16–35 | 26–50 |
+| Un vrai remède | 21–00 | 36–00 | 51–00 |
+
+(CRB 097 l.25-29)
+
+### Preuves
+
+> « Many remedies on the market will not work as advertised. If a remedy is purchased from a supplier who is not entirely trustworthy, the GM may determine that it is a quack remedy, or even a mild poison. If they wish, they may roll 1d100 on the table below and consult the column according to the quality of product purchased. » — `CRB 097 l.23`
+
+> « **Digestive Tonic:** Provides +2 SL to recovery Tests from stomach ailments such as *Bloody Flux* or *Galloping Trots* (see **Disease and Infection** on page 179). » — `CRB 097 l.31`
+
+> « **Faxtoryll:** When smeared on a wound, poultices made from this herbal coagulant remove all *Bleeding* Conditions without a Heal Test. **Dose:** 1 per Critical Wound. » — `CRB 097 l.33`
+
+> « **Healing Poultice:** This foul-smelling medicinal wrap is made from animal dung and urine combined with any number of common herbs such as sigmafoil, tarrabeth, and valerian. You do not suffer any *Infections* from a Critical Wound treated with a Healing Poultice. » — `CRB 097 l.35`
+
+> « **Remedy (Symptom):** Consuming this remedy results in the symptom being alleviated for 24 hours. **Dose:** 1 per day. » — `CRB 097 l.37`
+
+> « **Nightshade:** Consuming this herb causes the victim to fall into a deep sleep after 2–3 hours, unless a **Challenging (+0 SL) Endurance** Test is passed. A nightshade slumber lasts 1d10 + 4 hours. **Dose:** 1 per person. » — `CRB 097 l.39`
+
+> « **Salwort:** When held under someone's nose, the aroma from a crushed sprig of this herb removes 1 *Stunned* Condition. **Dose:**  1 per encounter. » — `CRB 097 l.41`
+
+> « **Vitality Draught:** Drinking this draught instantly removes all *Fatigued* Conditions. » — `CRB 097 l.43`
+
+> « A plethora of cures for all manner of ailments are available for sale, though their efficacy varies wildly. See **Chapter 11: Consumer Guide** for how to purchase medicines. Off-the-shelf cures are often unreliable and an Endurance Test is usually required to see if the medicine has an effect; the Difficulty depends on the nature of the cure and the Symptom, as shown in the table below. A success staves off the Symptom for 1 day. On an Astounding Failure (-6 SL), contract *Galloping Trots*. » — `CRB 039 l.207`
+
+Tables : HERBS AND REMEDIES `CRB 097 l.7-19`, QUACK REMEDIES `CRB 097 l.25-29`, EFFECT OF PRE-PREPARED CURES `CRB 039 l.209-215`.
+
+---
+
+## MAGICAL ITEMS — bâton enchanté et robes de sorcier
+
+### Règle
+
+#### Bâtons, robes et baguettes › Le bâton
+
+- **Un bâton lié à un Domaine** : −1 au NI de ses sorts, au moins 0. Aucun effet sur un autre Vent. (CRB 099 l.9, CRB 099 l.20)
+- **Pour un sort de contact**, il prolonge ton corps. (CRB 099 l.20)
+- **Au combat**, c'est un bâton ordinaire, sans rien de *Magique*. (CRB 099 l.20)
+- **Prix** : 15 CO, 0 Enc, Exotique. (CRB 099 l.15)
+
+#### Bâtons, robes et baguettes › La robe
+
+| Robe | Focalisation | Prix | Enc | Rareté |
+|---|---|---|---|---|
+| Fonctionnelle | +1 DR | 3 CO | 1 | Exotique |
+| Ordinaire | +2 DR | 9 CO | 2 | Exotique |
+| Élaborée | +3 DR | 27 CO | 3 | Exotique |
+
+(CRB 099 l.16-18, CRB 099 l.22)
+
+**Au marché noir**, compte beaucoup plus. En faire commerce fâche les Collèges de Magie. (CRB 099 l.5)
+
+### Preuves
+
+Le bâton enchanté compte comme un Quarterstaff non *Magical* (`CRB 099 l.20`) ; les robes de sorcier donnent +1, +2 ou +3 SL aux Tests de Channelling (`CRB 099 l.22`). L'un et l'autre ne servent que le Domaine du collège qui les a faits (`CRB 099 l.9`), dont les Arcane Spells font partie pour qui le pratique (`CRB 070 l.397`).
+
+> « They are counted as Lore Spells in all ways, meaning they get the Lore Attributes of Lore Spells » — `CRB 070 l.397`
+
+Ces objets se lient au Domaine d’un Collège et ne servent que lui, sans malus pour un autre (`CRB 099 l.9-11`).
+
+> « Robes provide a bonus that can be added to any Channelling Tests. Practical Robes confer a bonus of +1 SL, Standard Robes a bonus of +2 SL, and Elaborate Robes a bonus of +3 SL. » — `CRB 099 l.22`
+
+> « The creation of even the most common magical items is arduous, dangerous, and can be undertaken only by those versed in both craftsmanship and magical enchantment. As such, they are always rare and expensive items. The prices given here are those that might be paid by a buyer on the black market. Purchasing such items will be much more expensive, and treating these items as commodities will earn the ire of the wizards of the Colleges of Magic who make them. » — `CRB 099 l.5`
+
+> « The magic items in this list are those created by the Colleges of Magic. They will be associated with the Lore of Magic taught by that college, and only provide benefits to casting or channelling the Spells and Wind associated with that college. Elven wizards may be gifted with such items too, but will have to choose which Wind the item works with. » — `CRB 099 l.7`
+
+> « Using these items with Winds other than the one they are intended to work with has no effect, and may even be dangerous. » — `CRB 099 l.9`
+
+> « **Enchanted Staff:** Staffs are symbols of power and office to spellcasters, so much so that many of them equip themselves with a mundane staff just to appear serious about their profession. If bearing an Enchanted Staff, reduce the CN of Spells from the associated Lore by 1, to a minimum of 0. An Enchanted Staff acts as an extension of your body for the purposes of touch-range Spells. **Note:** Enchanted Staffs count as non-*Magical* Quarterstaffs. » — `CRB 099 l.20`
+
+Table MAGICAL ITEMS : `CRB 099 l.13-18`.
+
+**Implémente :** [État calculé](../implemente.generated.md#5eequipementmagical-items-baton-enchante-et-robes-de-sorcier)
+
+## Reading Lens et prothèses — règles d'objet
+
+### Règle
+
+#### Perdre un membre › Prothèses
+
+| Prothèse | Prix | Enc | Disponibilité |
+|---|---|---|---|
+| Cache-œil | = | = | = |
+| Crochet | = | = | = |
+| Dents en bois | = | = | = |
+| Fausse jambe | = | = | = |
+| Faux pied | 8/– | 2 | Limitée |
+| Nez doré | = | = | = |
+| Œil de verre | = | = | = |
+
+(CRB 098 l.11-16, CRB 098 l.22)
+
+Portée, une prothèse a 0 d'Encombrement. (CRB 098 l.5)
+
+- **Crochet** : 100 PX retirent 1 DR du malus aux Tests à deux mains, 200 PX l'effacent. Il compte comme une dague. (CRB 098 l.26)
+- **Dents en bois** : plus aucun malus de dents perdues. (CRB 098 l.28)
+- **Fausse jambe ou faux pied** : 1 de Mouvement retrouvé. 50 PX rendent le dernier point perdu, 100 PX rendent l'Esquive. (CRB 098 l.22)
+- **Nez doré** : plus de malus de Sociabilité pour le nez. (CRB 098 l.24)
+
+### Preuves
 
 Les bésicles (« Reading Lens ») donnent +2 SL aux Tests de déchiffrage et aux Tests de Perception de détails fins (`CRB 091 l.21`).
 
@@ -277,8 +732,4 @@ Les bésicles (« Reading Lens ») donnent +2 SL aux Tests de déchiffrage et au
 
 La fausse jambe s'entraîne pour 50 PX (dernier point de *Movement*) puis 100 PX (*Dodge*) (`CRB 098 l.22`) ; le crochet rachète la pénalité à deux mains en SL (`CRB 098 l.26`), dont le rachat attend la perte de main du régime CRB (#7293).
 
-Le bâton enchanté compte comme un Quarterstaff non *Magical* (`CRB 099 l.20`) ; les robes de sorcier donnent +1, +2 ou +3 SL aux Tests de Channelling (`CRB 099 l.22`).
-
-> « Robes provide a bonus that can be added to any Channelling Tests. Practical Robes confer a bonus of +1 SL, Standard Robes a bonus of +2 SL, and Elaborate Robes a bonus of +3 SL. » — `CRB 099 l.22`
-
-**Implémente :** [État calculé](../implemente.generated.md#5eequipementreading-lens-protheses-et-objets-magiques-regles-d-objet)
+**Implémente :** [État calculé](../implemente.generated.md#5eequipementreading-lens-et-protheses-regles-d-objet)

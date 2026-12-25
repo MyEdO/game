@@ -2,7 +2,8 @@ import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
 import type { PendingCleave } from './pendings';
 import { canTakeAction } from '../engine/conditions';
-import { focalisationRompueParLeTour } from '../engine/magic';
+import { focalisationRompueParLeTour, reserveAEvacuer } from '../engine/magic';
+import { casesParcourues } from './mount';
 import { passiveMods } from '../engine/trauma';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
@@ -11,7 +12,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 // (`actionRegistry`), franchie par la plaque de sortie de la console COMME par la touche ; l'armement
 // vit dans le combat (`battle.endTurnArmed`), donc il est répliqué et il se LIT à l'écran.
 /**
- * EMPREINTE de l'économie du tour EN COURS : Round, rang du tour, Mouvement dépensé, Action prise, Actions de plus prises.
+ * EMPREINTE de l'économie du tour EN COURS : Round, rang du tour, cases parcourues, Action prise, Actions de plus prises.
  * Support de l'armement du garde-fou de fin de tour (ci-dessous) : tout geste qui touche à l'économie
  * (un pas, l'Action, l'annulation d'un déplacement, le passage au combattant suivant) change
  * l'empreinte — l'armement devient caduc PAR CONSTRUCTION, sans remise à zéro dispersée à chaque site.
@@ -19,7 +20,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
  * déjà vue et désarme donc explicitement (`combatSlice.ts`, `endTurnArmed: undefined`).
  */
 export function turnEconomyStamp(b: BattleState): string {
-  return `${b.round}|${b.turn}|${b.movementUsed}|${b.acted ? 1 : 0}|${b.actionsDePlus ?? 0}`;
+  return `${b.round}|${b.turn}|${casesParcourues(b)}|${b.acted ? 1 : 0}|${b.actionsDePlus ?? 0}`;
 }
 
 /** L'Action est-elle PRISE pour le tour ? — `battle.acted`, sauf sous une chaîne de balayage qui porte
@@ -33,27 +34,28 @@ export function actionPrise(battle: BattleState, pendingCleave: PendingCleave | 
 /** `battle`, l'Action du Tour remise à ce qu'elle était avant un coup qui ne la prend pas (`avant`) ; perdue entre-temps
  *  (`actionPerdue`), elle le reste, sans avoir été prise. LDB 85 l.43 ; LDB 21 l.33 ; LDB 41 l.76 */
 export const rendreLAction = (battle: BattleState, avant: boolean): BattleState =>
-  (battle.actionPerdue && !avant ? tenirLaFocalisation({ ...battle, acted: true }) : { ...battle, acted: avant });
+  (battle.actionPerdue && !avant ? tenirLaReserve({ ...battle, acted: true }, 'actionPerdue') : { ...battle, acted: avant });
 
 /** `battle`, l'Action du Tour perdue : prise avant pour autre chose, elle rompt encore la Focalisation, sauf quand un coup qui
  *  ne la prend pas la rend (`rendreLAction`). LDB 41 l.76 ; VDM 02 l.139 */
 export const perdreLAction = (battle: BattleState): BattleState =>
-  ({ ...(battle.acted ? battle : tenirLaFocalisation(battle)), acted: true, actionPerdue: true });
+  ({ ...(battle.acted ? battle : tenirLaReserve(battle, 'actionPerdue')), acted: true, actionPerdue: true });
 
-/** `battle`, l'Action en cours ne rompant pas la Focalisation de l'actif : un Test de Focalisation, ou l'Action perdue ; ce
- *  qu'une Action close a rompu le reste. VDM 02 l.139 */
-export const tenirLaFocalisation = (battle: BattleState): BattleState => ({ ...battle, focalisationDuTour: battle.focalisationDuTour ?? 'tenue' });
+/** `battle`, l'Action en cours ne rompant pas la Focalisation de l'actif, tenue `par` un Test de Focalisation ou l'Action
+ *  perdue ; ce qu'une Action close a rompu le reste. VDM 02 l.139 ; CRB 070 l.59 */
+export const tenirLaReserve = (battle: BattleState, par: 'focalisation' | 'actionPerdue'): BattleState =>
+  ({ ...battle, reserveTenue: battle.reserveTenue === 'rompue' || (battle.reserveTenue && par === 'actionPerdue') ? battle.reserveTenue : par });
 
 /** `battle`, l'Action de l'actif close et une de plus libre : prise pour autre chose, elle a rompu sa Focalisation, quoi que
  *  fasse la suivante. ADE II 04 l.238 ; VDM 02 l.139 */
 export const ouvrirLActionDePlus = (active: Combatant, battle: BattleState, cat: Catalogue): BattleState => ({
   ...battle, acted: false, actionsDePlus: (battle.actionsDePlus ?? 0) + 1,
-  focalisationDuTour: focalisationRompueParLeTour(active, battle.acted, battle.focalisationDuTour, cat) ? 'rompue' : undefined,
+  reserveTenue: focalisationRompueParLeTour(active, battle.acted, battle.reserveTenue, cat) ? 'rompue' : reserveAEvacuer(active, cat) ? undefined : battle.reserveTenue,
 });
 
-/** L'Action de `active` prise, et non perdue, un passif lui en offre-t-il une de plus à ce Round ? ADE II 04 l.238 ; LDB 41 l.76 */
+/** L'Action de `active` prise, et non perdue, un passif lui en offre-t-il une de plus à ce Round ? ADE II 04 l.238 ; LDB 41 l.76 ; LDB 50 l.81 */
 export function actionDePlusOfferte(active: Combatant, battle: BattleState, cat: Catalogue): boolean {
-  const offertes = passiveMods(active, cat).filter(({ op }) => op.op === 'actionSupplementaire' && op.round === battle.round).length;
+  const offertes = passiveMods(active, cat).filter(({ op }) => op.op === 'actionSupplementaire' && (op.round ?? battle.round) === battle.round).length;
   return battle.acted && !battle.actionPerdue && offertes > (battle.actionsDePlus ?? 0) && canTakeAction(active, cat);
 }
 

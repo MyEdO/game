@@ -5,7 +5,7 @@
  * OU soin, OU invocation alliée) produit `spellActionValue > 0` à un PLACEMENT pertinent. Si un tel sort
  * sort à 0, c'est un BUG (à corriger côté évaluateur/donnée), PAS à masquer — il est LISTÉ.
  *
- * Hors-périmètre VOLONTAIRE : les buffs purs (charMod/skillMod/octrois) dont la valeur est MARGINALE et
+ * Hors-périmètre VOLONTAIRE : le Sort Souffle, que l'IA vaut par sa manœuvre (`CastableSpell.souffle`), et les buffs purs (charMod/skillMod/octrois) dont la valeur est MARGINALE et
  * contextuelle (un buff non-combat peut légitimement valoir ~0 en combat) — couverts par ai-spell-value.
  */
 import { elanFixe } from '../engine/elan.testkit';
@@ -15,6 +15,8 @@ import { collectionDuCatalogue, composer } from './schemas/catalogue/catalogue';
 import { spellActionValue, type SpellPlacement } from '../noyau/monde/aiSpellValue';
 import { spellIsOffensive } from '../engine/polariteDesOps';
 import { spellOps } from '../engine/flowCore';
+import { itemFromTrappingById } from '../engine/items';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 
@@ -32,12 +34,13 @@ const caster = (): Combatant => (blessuresSurLeProfil({
 }) as Combatant);
 
 /** Cible ennemie de référence — porte les `onlyGroups` requis par les ops de dégâts du sort, de la Corruption et une
- *  armure de cuir portée, que des Dégâts lus sur la cible et une armure à racornir comptent (placement pertinent ;
- *  ISS 09 l.49, Lustria 53 l.73). */
+ *  armure de cuir portée, que des Dégâts lus sur la cible et une armure à racornir comptent, et focalise (placement pertinent ;
+ *  ISS 09 l.49, Lustria 53 l.73 ; VDM 02 l.326). */
 const enemyTarget = (groups: string[]): Combatant => (blessuresSurLeProfil({
-  id: 'foe', label: 'Cible', kind: 'heros', characteristics: { ...chars(30) }, corruption: 3,
+  id: 'foe', label: 'Cible', kind: 'heros', characteristics: { ...chars(30) }, corruption: 3, focus: { spell: 'dard', dr: 2 },
   wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [MELEE], armour: { ...ARM0 },
   traits: [{ id: 'armure', value: 2, matiere: 'leather' }],
+  items: [{ ...itemFromTrappingById('plastron', idsDeTest, undefined, undefined, catalogue)!, equipped: true }],
   skills: [], talents: [], movement: 4, pos: { x: 2, y: 0 }, groups,
 }) as Combatant);
 
@@ -57,9 +60,9 @@ describe('Sentinelle anti « sort invisible » — aucun sort de combat à valeu
       const tOps = spellOps(sp.effects, 'target');
       const cOps = spellOps(sp.effects, 'caster');
       const allOps = [...tOps, ...cOps];
-      const offensive = spellIsOffensive(sp, catalogue);
+      const offensive = !sp.breathAttack && spellIsOffensive(sp, catalogue);
       const hasHeal = allOps.some((o) => o.op === 'heal' || o.op === 'healCaster' || o.op === 'cureCriticalWound');
-      const hasSummon = allOps.some((o) => o.op === 'summon' && (o as { allyOfCaster?: boolean }).allyOfCaster !== false);
+      const hasSummon = allOps.some((o) => o.op === 'summon' && ((o as { camp?: string }).camp ?? 'lanceur') === 'lanceur');
       if (!offensive && !hasHeal && !hasSummon) continue; // hors périmètre (buff/utilitaire pur)
 
       // Groupes requis par d'éventuels gates de dégâts `onlyGroups` (Feu de l'âme « les Morts-vivants… »).
@@ -67,6 +70,8 @@ describe('Sentinelle anti « sort invisible » — aucun sort de combat à valeu
       const foe = enemyTarget(reqGroups);
       const placements: SpellPlacement[] = [];
       if (offensive) placements.push({ kind: 'unit', subject: foe });
+      // Un sort qui tue sous condition vise un Mort-vivant à l'agonie. LDB 42 l.110 ; LDB 48 l.546
+      if (tOps.some((o) => o.op === 'kill')) placements.push({ kind: 'unit', subject: { ...foe, wounds: { ...foe.wounds, current: 0 }, criticalWounds: 2, traits: [{ id: 'mort-vivant' }] } });
       if (hasHeal || hasSummon) { placements.push({ kind: 'self' }); placements.push({ kind: 'unit', subject: woundedAlly() }); }
 
       const best = Math.max(...placements.map((p) => spellActionValue(c, sp, p, { landProb: 1, refEnemy: foe, horizon: 3, catalogue })));

@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
+import { liveTableDecl } from './cascade';
 import { avanceEtapeCascade, cascadeDeTest, draineEtapes } from './cascade.testkit';
 import { applyAttackResult, checkBattleOver } from './combatFlow';
 import { jouerLActivite, jouerLIssueDuTest } from './triggeredEffects';
@@ -14,7 +15,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dispellableSpellsOn } from '../engine/dispel';
 import { cleDuGesteFerme } from '../engine/actesReconnus';
 import { commandementsDe, gesteFerme, penitencesDe } from '../engine/magic';
-import { restRecovery } from '../engine/rest';
+import { applyRecoveryDay } from '../engine/rest';
 import { rollLine } from './ligneDeJet';
 import { echeancesFranchies, MINUTES_PER_DAY } from '../engine/clock';
 import { resolveMelee } from '../engine/combat';
@@ -28,6 +29,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { miscastRowSource } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { applyOps } from '../engine/ops';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
@@ -143,11 +145,11 @@ function horsCombat(p: Combatant, now = SEMAINE): void {
 }
 /** L'issue du Test de la Compétence `skill` de `h`, au dé naturel `de`. */
 const test = (skill: string, de: number, reussi = true, o: { tue?: true } = {}) =>
-  jouerLIssueDuTest(g, h(), { reussi, sl: reussi ? 1 : -1, de, jet: { porteur: 'h', teste: { skill: { id: skill } } }, rng: makeRNG(1), set: banc.setState, ...o });
+  jouerLIssueDuTest(g, h(), { reussi, sl: reussi ? 1 : -1, de, jet: { porteur: 'h', teste: { skill: { id: skill } } }, set: banc.setState, ...o });
 /** La rangée de Colère au dé naturel `de` sous `peche` Points de Péché, appliquée à `h`. */
 function subir(de: number, peche: number): void {
   const m = tirerAuDe('colere', de, CAT, { peche });
-  applyOps(h(), m.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), now: g().gameTime, catalogue: CAT, source: miscastRowSource(m.tirage.rangee.id) });
+  opsAuxDes(h(), m.ops, { auteurId: null, idNeuf: idsDeTest, now: g().gameTime, catalogue: CAT, source: miscastRowSource(m.tirage.rangee.id) }, makeRNG(1));
 }
 const talents = () => effectiveTalents(h(), CAT).map((t) => t.talentId);
 
@@ -355,12 +357,12 @@ describe('la Colère du Test d’absolution lit le Péché d’avant le Test (LD
   it('1 Péché, dé 01 : l’absolution l’ôte, la Colère se tire quand même, à +10', () => {
     absoudre(1);
     expect(h().sinPoints).toBe(0);
-    expect(attendue()?.table).toMatchObject({ mod: 10 });
+    expect(liveTableDecl(g(), attendue()!).mod).toBe(10);
   });
 
   it('au Test qui ajoute du Péché, le total d’avant : un dé que lui seul excède ne tire rien', () => {
     horsCombat(pretre('sigmar', { sinPoints: 2 }));
-    jouerLIssueDuTest(g, h(), { reussi: true, sl: 1, de: 42, jet: { porteur: 'h', teste: { skill: { id: 'priere' } } }, peche: 1, rng: makeRNG(1), set: banc.setState });
+    jouerLIssueDuTest(g, h(), { reussi: true, sl: 1, de: 42, jet: { porteur: 'h', teste: { skill: { id: 'priere' } } }, peche: 1, set: banc.setState });
     expect(attendue()).toBeUndefined();
   });
 
@@ -413,21 +415,21 @@ describe('l’échéance « Pénitences » (LDB 40 l.85-86)', () => {
     horsCombat(pretre('ranald'));
     subir(66, 7);
     const avant = dues();
-    restRecovery(h(), makeRNG(1), [true], undefined, CAT);
+    applyRecoveryDay(h(), { sl: 1, success: true }, [], CAT);
     expect(dues()).toEqual(avant);
   });
 
   it('aucune dissipation ne la lève : elle n’est pas un Sort', () => {
     horsCombat(pretre('ranald'));
     subir(66, 7);
-    expect(dispellableSpellsOn([h()])).toEqual([]);
+    expect(dispellableSpellsOn([h()], [], () => undefined, CAT)).toEqual([]);
   });
 
   it('le mort la garde : rappelé, il la doit encore', () => {
     horsCombat(pretre('ranald', { fate: 0 }));
     subir(66, 7);
     const avant = dues();
-    applyOps(h(), [{ op: 'kill' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), now: g().gameTime, catalogue: CAT });
+    applyOps(h(), [{ op: 'kill' }], { auteurId: null, idNeuf: idsDeTest, now: g().gameTime, catalogue: CAT });
     expect([h().dead, dues()]).toEqual([true, avant]);
   });
 });

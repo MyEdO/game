@@ -213,7 +213,7 @@ describe('MyEdO/game#5786 — deux camps d’entités personnage sans héros, ch
 
 
 /** Le jeu de deux héros sous lequel s'ouvre un scénario du catalogue commun. */
-const JEU_A_DEUX: JeuOuvert = { tailleDuGroupe: 2, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
+const JEU_A_DEUX: JeuOuvert = { tailleDuGroupe: 2, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
 const CATALOGUE = catalogueDeLaPartie([]);
 
 /** La partie de « La salle et le réduit » à la `graine`, en `cadence`, telle que la tient un hôte sans stockage. */
@@ -338,9 +338,9 @@ describe('le combat de « La salle et le réduit » joué par `jouerLeCombat`, �
     expect([1, 3, 7, 11, 19].map((g) => jouer(g, 'auto'))).toEqual([
       { issue: 'victoire', pas: 17, vidages: [1, 71, 1] },
       { issue: 'victoire', pas: 20, vidages: [1, 83, 1] },
-      { issue: 'victoire', pas: 14, vidages: [1, 56, 1] },
-      { issue: 'victoire', pas: 8, vidages: [1, 27, 1] },
-      { issue: 'victoire', pas: 26, vidages: [1, 105, 1] },
+      { issue: 'victoire', pas: 13, vidages: [1, 53, 1] },
+      { issue: 'victoire', pas: 13, vidages: [1, 53, 1] },
+      { issue: 'victoire', pas: 20, vidages: [1, 84, 1] },
     ]);
   });
 

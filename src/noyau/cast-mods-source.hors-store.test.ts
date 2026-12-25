@@ -1,9 +1,16 @@
 import { elanFixe } from '../engine/elan.testkit';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { imposerLesD100 } from './battleRng.testkit';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
 import {
-  resolveCasting, resolveFocus, castingValue, castLandProbability,
-  castTestDRModsInconditionnels, castTestDRModsSurReussite, lignesDuTestDeMagie, incantationArcane, drDuJetDeFocalisation,
+  resolveCasting,
+  castingValue,
+  castLandProbability,
+  castTestDRModsInconditionnels,
+  castTestDRModsSurReussite,
+  incantationArcane,
+  drDuJetDeFocalisation,
+  lignesDuTestDeMagie,
 } from '../engine/magic';
 import type { SpellLike } from '../engine/magic';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
@@ -18,6 +25,8 @@ import { deFixe } from '../engine/dice.testkit';
 import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 import { garanti } from '../lib/garanti';
 
 let banc: Banc;
@@ -207,17 +216,17 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
 
   it('la fenêtre d’incantation d’un sorcier en armure, porteur d’un objet et sous une aura, donne trois lignes liées', () => {
     const op = { op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, bonus: 1 } as const;
-    const medaille = { ...garanti(itemFromTrappingById('medaille-magique', idsDeTest), 'medaille-magique', 'objet du catalogue'), equipped: true, passive: [op] };
+    const medaille = { ...garanti(itemFromTrappingById('medaille-magique', idsDeTest), 'medaille-magique', 'objet du catalogue'), equipped: true, passive: [{ ...op, surReussite: true }] };
     const sorcier = mage({ talents: [], items: [...(mk('A').items ?? []), medaille] });
     const allie = { ...mk('B'), pos: { x: 1, y: 0 } } as Combatant;
     applyOps(allie, [{ op: 'aura', affects: 'allies', rangeChar: 'force-mentale', passive: [op] }],
-      { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Waaagh', source: { kind: 'sort', id: 'waaagh' } });
+      { auteurId: null, idNeuf: idsDeTest, label: 'Waaagh', source: { kind: 'sort', id: 'waaagh' } });
     banc.setState({ scene: null, battle: { combatants: [sorcier, allie, mk('E', 'ennemi')], log: [], order: ['M', 'B', 'E'], turn: 0, round: 1 } } as never);
     const lu = (id: string) => garanti(actorIn(banc.getState(), id), id, 'combattant');
     const sort = garanti(findSpellById(SPELL_ID), SPELL_ID, 'sort');
     expect(previewCast(banc.getState(), { missile: false }, lu('M'), lu('E'), sort, null, banc.getState().catalogue).modsDR?.map((l) => [l.label, l.dr, l.ref])).toEqual([
       ['Armure', -PA, { category: 'regles', id: 'repousser-les-vents' }],
-      [`${garanti(findSpellById('waaagh'), 'waaagh', 'sort').label}, si le Test réussit`, 1, { category: 'spells', id: 'waaagh' }],
+      [garanti(findSpellById('waaagh'), 'waaagh', 'sort').label, 1, { category: 'spells', id: 'waaagh' }],
       [`${medaille.label}, si le Test réussit`, 1, { category: 'trappings', id: 'medaille-magique' }],
     ]);
   });
@@ -227,12 +236,12 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
     applyOps(augure, [
       { op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: 'pendant' },
       { op: 'skillDRBonus', skill: { id: 'focalisation' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: 'pendant' },
-    ], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Augures' });
+    ], { auteurId: null, idNeuf: idsDeTest, label: 'Augures' });
     for (const kind of ['incantation', 'focalisation'] as const) {
-      expect(SUR(augure, kind, { spell: SORT('cieux'), env: {} }) - SUR(NU(), kind, { spell: SORT('cieux'), env: {} }), `${kind} d’un sort des Cieux`).toBe(1);
-      expect(SUR(augure, kind, { spell: SORT('feu'), env: {} }) - SUR(NU(), kind, { spell: SORT('feu'), env: {} }), `${kind} d’un sort d’un autre Domaine`).toBe(0);
+      expect(INC(augure, kind, { spell: SORT('cieux'), env: {} }) - INC(NU(), kind, { spell: SORT('cieux'), env: {} }), `${kind} d’un sort des Cieux`).toBe(1);
+      expect(INC(augure, kind, { spell: SORT('feu'), env: {} }) - INC(NU(), kind, { spell: SORT('feu'), env: {} }), `${kind} d’un sort d’un autre Domaine`).toBe(0);
     }
-    expect(SUR(augure, 'dissipation', { env: {} }), 'le Contre-sort n’a pas de Domaine').toBe(0);
+    expect(INC(augure, 'dissipation', { env: {} }), 'le Contre-sort n’a pas de Domaine').toBe(0);
   });
 });
 
@@ -267,14 +276,19 @@ const poser = (hero: Combatant, extra: Record<string, unknown> = {}) => banc.set
   ...extra,
 } as never);
 
-/** Ouvre la Focalisation de `hero` hors combat (`focaliserLeSort`) et jette son dé ; rend l'id de son étape. */
-const openFocus = (hero: Combatant): string => {
+/** Ouvre la Focalisation de `hero` hors combat (`focaliserLeSort`) et jette son dé, imposé à `de` s'il est donné ; rend
+ *  l'id de son étape. */
+const openFocus = (hero: Combatant, de?: number): string => {
   poser(hero, { battle: null });
   banc.getState().focaliserLeSort('A', FOCUS_SPELL);
   const id = garanti(etapeDeFocalisation(), 'A', 'étape de Focalisation').id;
+  if (de !== undefined) imposerLesD100(de);
   banc.getState().jetLancer('cascade', id);
+  vi.restoreAllMocks();
   return id;
 };
+/** Le jet NATUREL de Focalisation de `hero` au dé `de`. */
+const auDeNaturel = (hero: Combatant, de: number) => { openFocus(hero, de); return focusOf(hero); };
 const etapeDeFocalisation = () => banc.getState().pendingCascade?.participants.find((e) => e.kind === 'focalisation');
 /** Le jet de l'étape de Focalisation, et le DR qu'il ajoute (`drDuJetDeFocalisation`, l'applier). */
 const focusOf = (hero: Combatant) => {
@@ -289,8 +303,10 @@ describe('Focalisation — trois voies, même DR à dé égal (#948)', () => {
       const hero = focalisateur(pa);
       poser(hero);
       setDesFixes(true);
-      // Voie 1 — jet NATUREL du moteur, dé 01.
-      const naturel = resolveFocus(hero, findSpellById(FOCUS_SPELL)!, RNG_DE, undefined, undefined, undefined, undefined, {}).dr;
+      // Voie 1 — dé NATUREL : DR 4 du dé 01 sous 41, +1 du Talent, −1 par PA. LDB 12 l.92 ; LDB 10 l.19 ; LDB 46 l.150
+      const attendu = 4 + 1 - pa;
+      const naturel = auDeNaturel(hero, DE);
+      expect([naturel.roll, naturel.dr], 'dé naturel : DR hors de la source').toEqual([DE, attendu]);
 
       // Voie 2 — dé SAISI (option « Dés fixés »).
       const id = openFocus(hero);
@@ -304,14 +320,14 @@ describe('Focalisation — trois voies, même DR à dé égal (#948)', () => {
       const resil = focusOf(hero);
       expect(resil.roll, 'la Résilience n’a pas pris son dé par défaut').toBe(DE);
 
-      expect(saisi.dr, `dé saisi : DR hors de la source (naturel ${naturel})`).toBe(naturel);
-      expect(resil.dr, `Résilience : DR hors de la source (naturel ${naturel})`).toBe(naturel);
+      expect(saisi.dr, 'dé saisi : DR hors de la source').toBe(attendu);
+      expect(resil.dr, 'Résilience : DR hors de la source').toBe(attendu);
     });
   }
 
   it('l’armure fait bien BOUGER le DR de Focalisation (contrôle positif de la mesure)', () => {
-    const drDe = (pa: number) => resolveFocus(focalisateur(pa), findSpellById(FOCUS_SPELL)!, RNG_DE, undefined, undefined, undefined, undefined, {}).dr;
-    expect(drDe(0) - drDe(2), 'armure inerte en Focalisation : les deux PA ne se distinguent pas (LDB 46 l.150)').toBe(2);
+    const drDe = (pa: number) => auDeNaturel(focalisateur(pa), DE).dr;
+    expect([drDe(0), drDe(2)], 'armure inerte en Focalisation (LDB 46 l.150)').toEqual([5, 3]);
   });
 });
 
@@ -347,13 +363,18 @@ describe('portée de l’armure — trois voies × PA 0/2 (#948)', () => {
 });
 
 /**
- * Au 5e, le Talent suit le verdict du jet APRÈS la part inconditionnelle (CRB 024 l.58-63) : un dé réussi au naturel que
- * l'armure fait échouer ne reçoit pas le Talent, sur chaque voie mesurée. Dés choisis pour que l'ordre décide de l'issue.
+ * Au 5e, le Talent et l'armure entrent ensemble dans le DR qui juge le dé (CRB 024 l.58-63) : un dé que l'armure ferait
+ * échouer réussit par le Talent, sur chaque voie mesurée. Dés choisis pour que le Talent décide de l'issue.
  */
 describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-63)', () => {
-  /** Incantation : armure PA 2, Diction instinctive ×1 ; le dé 30 réussit au naturel et échoue sous l'armure. */
+  const AU_DR = idDeFixture('talent', 'talent-au-dr-des-tests-de-magie');
+  poserLeDataset('talents', (livre) => [...livre, {
+    id: AU_DR, type: 'talents', label: 'Au DR', max: 2, source: { book: 'core-rulebook-5e', page: 1 },
+    test: { raw: 'Tests de magie', matches: [{ skill: { id: 'langue', spec: 'magick' }, donne: 'drParNiveau' }, { skill: { id: 'focalisation' }, donne: 'drParNiveau' }] },
+  } as unknown as (typeof livre)[number]]);
+  /** Incantation : armure PA 2, le Talent ×1 ; sous l'armure, le dé 30 échoue sans le Talent. */
   const DE_INC = 30;
-  /** Focalisation : armure PA 1, Harmonisation aethyrique ×2 ; le dé 40 réussit au naturel à +0 et échoue sous l'armure. */
+  /** Focalisation : armure PA 1, le Talent ×2 ; sous l'armure, le dé 40 échoue sans le Talent. */
   const DE_FOC = 40;
   beforeEach(() => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
@@ -361,14 +382,16 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
   });
 
   it('incantation : naturel === saisi, et l’estimation compte les mêmes Sorts partis', () => {
-    const hero = lanceur(PA);
+    const hero = { ...lanceur(PA), talents: [{ talentId: AU_DR, times: 1 }] };
     const spell = findSpellById(SPELL_ID)!;
-    const pending = { casterId: 'A', targetId: 'E', spellId: SPELL_ID, missile: false, result: resolveCasting(hero, spell, deFixe(88), undefined, undefined, undefined, undefined, {}) };
+    const sansTalent = { ...hero, talents: [] };
+    poser(sansTalent);
+    expect(resolveCasting(sansTalent, spell, deFixe(DE_INC), undefined, undefined, undefined, undefined, {}).cast, 'prémisse : l’armure fait échouer le dé').toBe(false);
+    poser(hero);
     const naturel = resolveCasting(hero, spell, deFixe(DE_INC), undefined, undefined, undefined, undefined, {});
-    expect(resolveCasting(lanceur(0), spell, deFixe(DE_INC), undefined, undefined, undefined, undefined, {}).cast, 'prémisse : le dé réussit sans armure').toBe(true);
-    expect(naturel.cast, 'jet naturel : le Talent a sauvé un jet que l’armure fait échouer').toBe(false);
+    expect(naturel.cast, 'jet naturel : le Talent n’a pas jugé le dé').toBe(true);
 
-    poser(hero, { pendingCast: pending });
+    poser(hero, { pendingCast: { casterId: 'A', targetId: 'E', spellId: SPELL_ID, missile: false, result: resolveCasting(hero, spell, deFixe(88), undefined, undefined, undefined, undefined, {}) } });
     st().jetImposerLeResultat('incantation', DE_INC);
     expect(castOf().sl, 'dé saisi : DR autre que le jet naturel').toBe(naturel.sl);
 
@@ -377,9 +400,10 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
     expect(castLandProbability(hero, spell, { env: {} }), 'estimation : autre compte que les cent jets naturels').toBe(partis / 100);
   });
 
-  it('incantation, jet POSÉ : dé saisi === naturel, Résilience === naturel', () => {
-    const hero = lanceur(PA);
+  it('incantation, jet POSÉ : dé saisi === naturel ; Résilience avant le jet === naturel (CRB 025 l.32)', () => {
+    const hero = { ...lanceur(PA), talents: [{ talentId: AU_DR, times: 1 }], fate: 3 };
     const spell = findSpellById(SPELL_ID)!;
+    poser(hero);
     const pending = { casterId: 'A', targetId: 'E', spellId: SPELL_ID, missile: false, result: resolveCasting(hero, spell, deFixe(88), undefined, undefined, undefined, undefined, {}) };
     const issue = (r: { sl: number; cast: boolean }) => ({ sl: r.sl, cast: r.cast });
     for (const de of [1, 10, 20]) {
@@ -395,19 +419,17 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
   });
 
   it('Focalisation : naturel === saisi === Résilience', () => {
-    const hero = { ...(focalisateur(1) as unknown as Record<string, unknown>), talents: [{ talentId: 'harmonisation-aethyrique', times: 2 }] } as unknown as Combatant;
-    const spell = findSpellById(FOCUS_SPELL)!;
-    const naturel = resolveFocus(hero, spell, deFixe(DE_FOC), undefined, undefined, undefined, undefined, {});
-    expect(resolveFocus({ ...hero, items: [] }, spell, deFixe(DE_FOC), undefined, undefined, undefined, undefined, {}).dr, 'prémisse : le dé réussit sans armure').toBeGreaterThan(0);
-    expect(naturel.dr, 'jet naturel : le Talent a sauvé un jet que l’armure fait échouer').toBe(0);
+    const hero = { ...(focalisateur(1) as unknown as Record<string, unknown>), talents: [{ talentId: AU_DR, times: 2 }] } as unknown as Combatant;
+    expect(auDeNaturel({ ...hero, items: [] }, DE_FOC), 'prémisse : le dé réussit sans armure').toMatchObject({ roll: DE_FOC, success: true, dr: 2 });
+    expect(auDeNaturel({ ...hero, talents: [] }, DE_FOC), 'prémisse : l’armure fait échouer le dé').toMatchObject({ success: false });
+    expect(auDeNaturel(hero, DE_FOC), 'jet naturel : le Talent n’a pas jugé le dé').toMatchObject({ roll: DE_FOC, success: true, dr: 1 });
 
     banc.getState().jetImposerLeResultat('cascade', DE_FOC, openFocus(hero));
-    expect(focusOf(hero).dr, 'dé saisi : DR autre que le jet naturel').toBe(naturel.dr);
-    expect(naturel.success, 'jet naturel : l’issue n’est pas celle d’après les modificateurs (CRB 024 l.63)').toBe(false);
-    expect(focusOf(hero).success, 'dé saisi : verdict autre que le jet naturel').toBe(naturel.success);
+    expect(focusOf(hero), 'dé saisi : issue autre que le jet naturel').toMatchObject({ roll: DE_FOC, success: true, dr: 1 });
 
     banc.getState().jetForcerLaReussite('cascade', openFocus(hero));
     const resil = focusOf(hero);
-    expect(resil.dr, `Résilience (dé ${resil.roll}) : DR autre que le jet naturel`).toBe(resolveFocus(hero, spell, deFixe(resil.roll), undefined, undefined, undefined, undefined, {}).dr);
+    expect(resil.dr, `Résilience (dé ${resil.roll}) : DR autre que le jet naturel`).toBe(auDeNaturel(hero, resil.roll).dr);
+    expect(resil.dr, 'DR du dé 01 : 4, −1 d’armure, +2 du Talent').toBe(5);
   });
 });

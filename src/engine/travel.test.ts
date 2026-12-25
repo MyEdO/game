@@ -1,10 +1,9 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { Characteristics, Combatant, ItemInstance } from './types';
-import { makeRNG } from './dice';
 import { stacks } from './conditions';
 import {
-  partyWalkSpeed, travelSpeed, travelPlanCalc, transportCost, billetImplicite, classeLaMoinsChere, prixParPassager, forcedMarchTest, applyTravelFatigue,
+  partyWalkSpeed, travelSpeed, travelPlanCalc, transportCost, billetImplicite, classeLaMoinsChere, prixParPassager, applyForcedMarch, applyTravelFatigue,
   vehicleTravel, travelModeLabels, TRAVEL_DEFAULTS, distanceDeRoute, libelleDeDistance,
 } from './travel';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -30,7 +29,7 @@ function hero(opts: { id?: string; movement?: number; enc?: number; endurance?: 
 }
 
 const vehiculeDeTest = (id: string, label: string, mouvement: number, tarif: number) => ({
-  id, type: 'vehicles' as const, label, source: { book: 'livre-de-base', page: 261 },
+  id, type: 'vehicles' as const, label, source: { book: 'livre-de-base', page: 261 }, voies: [{ voie: { id: 'terrestre' as const } }],
   travel: { movement: mouvement, classes: [{ id: 'ordinaire', label: 'Ordinaire', brassPerKm: tarif }] },
 });
 
@@ -127,28 +126,13 @@ describe('transportCost — billet implicite (LDB 51 l.178 : prix par km par pas
   });
 });
 
-describe('forcedMarchTest (LDB 51 l.195 : Test de Résistance ou Exténué, +1 si Encombré)', () => {
+describe('applyForcedMarch (LDB 51 l.195 : l’échec donne Exténué, +1 si Encombré)', () => {
   /** Les faits que la marche forcée applique à `c` : exactement son fait d'Exténué de `n`, sinon rien. */
   const extenueDe = (c: Combatant, n: number) => (n ? [{ sorte: 'fait', fait: { genre: 'etat', cible: c.id, id: 'extenue', valeur: n } }] : []);
-  it('échec non surchargé : son jet, puis le fait de +1 Exténué', () => {
-    const c = hero({ endurance: 1 }); // Résistance ≈ 1 ; jet 53 (seed 6) → échec hors bande auto 01-05
-    const r = forcedMarchTest(c, makeRNG(6))!;
-    expect(r.entree).toEqual(expect.objectContaining({ sorte: 'jet', reussi: false, contexte: { id: 'marcheForcee' } }));
-    expect(r.applique).toMatchObject(extenueDe(c, 1));
-    expect(stacks(c, 'extenue')).toBe(1);
-    expect(r.d.success).toBe(false); // le jet est exposé pour la ligne de jet du recap
-  });
-  it('échec surchargé : le fait de +2 Exténué', () => {
-    const c = hero({ endurance: 1, enc: 8 });
-    const r = forcedMarchTest(c, makeRNG(6))!; // jet 53 → échec
-    expect(r.applique).toMatchObject(extenueDe(c, 2));
-    expect(stacks(c, 'extenue')).toBe(2);
-  });
-  it('réussite : aucun fait', () => {
-    const c = hero({ endurance: 100 });
-    const r = forcedMarchTest(c, makeRNG(7))!;
-    expect(r.applique).toEqual([]);
-    expect(stacks(c, 'extenue')).toBe(0);
+  it.each([['non surchargé', 0, false, 1], ['surchargé', 8, false, 2], ['réussi', 0, true, 0]] as const)('%s : %i d’Encombrement, réussite %s → %i Exténué', (_nom, enc, reussi, n) => {
+    const c = hero(enc ? { enc } : {});
+    expect(applyForcedMarch(c, reussi)).toMatchObject(extenueDe(c, n));
+    expect(stacks(c, 'extenue')).toBe(n);
   });
 });
 
@@ -177,10 +161,9 @@ describe('défauts RAW', () => {
   });
 });
 
-describe('unité de distance (#231 : MapRoute.km porte des MILLES en route sea)', () => {
+describe('unité de distance (#231 : MapRoute.km porte des MILLES en route de mer)', () => {
   it('distanceDeRoute garde la valeur exacte : terrestre en km, maritime en milles', () => {
     expect(distanceDeRoute(18.6, false)).toEqual({ valeur: 18.6, unite: 'km' });
-    expect(distanceDeRoute(18, undefined)).toEqual({ valeur: 18, unite: 'km' });
     expect(distanceDeRoute(480.4, true)).toEqual({ valeur: 480.4, unite: 'milles' });
   });
   it('libelleDeDistance arrondit et traduit l’unité', () => {

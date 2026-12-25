@@ -11,6 +11,7 @@ import type { ConsequenceDeManiement, ManiementAlternatif } from '../data/schema
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
 import { maxBy } from './pick';
+import { competencesTenues } from './competencesTenues';
 import { estDefensive, type QualityCarrier } from './qualities/dispatch';
 
 /** Groupe d'arme ou de munition À POUDRE sous `cat` : marqueur `poudre` de `weaponGroups.json`. LDB 62 l.99 ; LDB 62 l.129 */
@@ -25,10 +26,10 @@ export const isThrownWeapon = (
 
 /** Spé `groupe` (id de Groupe d'arme) de `c`, ou `undefined` : instance d'une Compétence dont l'entrée puise ses Spés
  *  dans les Groupes d'armes du genre de combat de `groupe` (`specsSource`) : Corps à corps, ou Projectiles. */
-export function speDuGroupe(c: Pick<Combatant, 'skills'>, groupe: string, cat: Catalogue = catalogueDuProcessus()): SkillInstance | undefined {
+export function speDuGroupe(c: Pick<Combatant, 'skills' | 'activeEffects'>, groupe: string, cat: Catalogue = catalogueDuProcessus()): SkillInstance | undefined {
   const g = entreeDe('weaponGroups', groupe, cat);
   const source = g?.kind === 'weapon' && g.combat === 'distance' ? 'weaponGroupsRanged' : 'weaponGroupsMelee';
-  return (c.skills ?? []).find((s) => entreeDe('skills', s.id, cat)?.specsSource === source && (s.spec ?? '') === groupe);
+  return competencesTenues(c).find((s) => entreeDe('skills', s.id, cat)?.specsSource === source && (s.spec ?? '') === groupe);
 }
 
 /** Conséquence du Groupe de `weapon` maniée sans Augmentation dans sa Spé (`GroupeDArme.sansAugmentation`) ; `undefined` :
@@ -56,6 +57,13 @@ const groupesDesDefensives = memoParIdentite((cat: Catalogue): readonly string[]
  *  `opposeSansMainSecondaire`) ? LDB 62 l.151 ; LDB 14 l.78 */
 export const opposeSansMainSecondaire = (groupe: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean =>
   !!groupe && porteLeMarqueur('weaponGroup', 'opposeSansMainSecondaire', groupe, cat);
+
+/** Une Compétence de combat sans Spécialisation vaut-elle pour le Groupe `groupe` sous `cat`
+ *  (`GroupeDArme.couvertSansSpecialisation`) ? CRB 115 l.260 */
+export function couvertSansSpecialisation(groupe: string, cat: Catalogue): boolean {
+  const g = entreeDe('weaponGroups', groupe, cat);
+  return g?.kind === 'weapon' && g.couvertSansSpecialisation === true;
+}
 
 /** Maniement alternatif (`Weapon.manieAussi`, `GroupeDArme.manieAussi`) retenu pour `weapon` tenue par `c`,
  *  ou `undefined` quand le Groupe de l'arme l'emporte. Déclarés : ceux de l'arme, de son Groupe, et ceux des

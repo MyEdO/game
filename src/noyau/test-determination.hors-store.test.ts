@@ -15,7 +15,7 @@ import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import type { PendingTest } from './pendings';
-import { isPsychImmune } from '../engine/psychology';
+import { isPsychImmune, sourceInterlocuteur } from '../engine/psychology';
 import { socialPsychMod, socialPsychLabel } from '../engine/skills';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -28,7 +28,7 @@ const mk = (id: string, resolve: number): Combatant =>
     id, name: id, label: id, kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 45 },
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
-    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [], resolve,
+    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [], weapons: [], resolve,
   }) as unknown as Combatant);
 
 /** Test social OUVERT avec Animosité (−20) : le malus est DÉJÀ intégré à `skillValue` ET `target`
@@ -81,11 +81,11 @@ describe('Test de scène — Détermination contre un malus psy social (LDB 17 l
    */
   it('le Test social SUIVANT de la fenêtre n’a plus le malus — sans nouvelle dépense', () => {
     banc.setState({ party: [avecAnimosite(2)], pendingTest: pending() });
-    expect(socialPsychMod(banc.getState().party[0], ['elfe']), 'précondition : Animosité −20 envers Elfe').toBe(-20);
+    expect(socialPsychMod(banc.getState().party[0], sourceInterlocuteur(['elfe'])), 'précondition : Animosité −20 envers Elfe').toBe(-20);
     banc.getState().depenserLaDetermination('h1', 'immuniserALaPsychologie');
     const hero = banc.getState().party[0];
-    expect(socialPsychMod(hero, ['elfe']), 'Test SUIVANT ouvert dans la fenêtre : plus de malus').toBe(0);
-    expect(socialPsychLabel(hero, ['elfe']), 'et plus d’étiquette de malus à afficher').toBeUndefined();
+    expect(socialPsychMod(hero, sourceInterlocuteur(['elfe'])), 'Test SUIVANT ouvert dans la fenêtre : plus de malus').toBe(0);
+    expect(socialPsychLabel(hero, sourceInterlocuteur(['elfe'])), 'et plus d’étiquette de malus à afficher').toBeUndefined();
     expect(hero.resolve, 'un seul point dépensé pour toute la fenêtre').toBe(1);
   });
 

@@ -3,14 +3,15 @@
  * ou n'emploie pas. Les dessins des éléments (`dessinsDeLaPage`) : l'icône du catalogue, le portrait d'un combattant au
  * buste de son pion, les symboles des plans et le cadre de leur décor ; le glossaire des abréviations du livre, en bulle
  * au survol (`gloserLeLivre`) ; son stockage, le stockage local du navigateur (`STOCKAGE_DE_LA_PAGE`) ; et l'installation
- * de la page (`installerLaPage`) : ses préférences, les textures du kit, ses survols, puis, à chaque vue rendue, son glossaire et sa scène
- * posée à l'écran.
+ * de la page (`installerLaPage`) : ses préférences, les textures du kit, ses survols, son signalement
+ * (`installerLeSignalement`), puis, à chaque vue rendue, son glossaire et sa scène posée à l'écran.
  */
 import { apparenceDuCombattant, combattantDeLEcran, dessinDuPaysage } from '../../src/hote/projection';
 import { motifsDesPlans } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { chargerLesPreferences } from '../../src/hote/preferences';
 import { choixGarde, stockageWeb } from '../../src/hote/stockageWeb';
+import { quiComprime } from '../../src/lib/stockage';
 import { tableDuLivre } from '../../src/hote/texteDuLivre';
 import { garanti } from '../../src/lib/garanti';
 import { ajusterLaScene } from '../kit/ecran';
@@ -23,6 +24,7 @@ import { poserLeTheme, themePose, THEMES_DU_KIT, type ThemeDuKit } from '../kit/
 import { texteDuLivre } from './bulles';
 import { pionDeCarriere } from '../../src/hote/galerieDesPions';
 import { buste, DEGRADES_DES_FIGURINES, figurine } from './figures';
+import { installerLeSignalement } from './signalement';
 
 /** Le conteneur monté par `construireUnePage`, commun aux thèmes ordinaires et au jeu en plein écran. */
 export function racineDeLaPage(): HTMLElement {
@@ -64,8 +66,12 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
   table: tableDuLivre,
 });
 
-/** Le stockage d'une page : le stockage local du navigateur, où persistent ses préférences (#6000). */
-export const STOCKAGE_DE_LA_PAGE = stockageWeb('localStorage');
+/** Les dessins d'une page qui n'a pas de partie à lire. */
+export const dessinsSansPartie = (): DessinsDeLHote => dessinsDeLaPage(() => { throw new Error('écran hors de la partie : aucun combattant à dessiner'); });
+
+/** Le stockage d'une page : le stockage local du navigateur, où persistent ses préférences (#6000) et ses sauvegardes,
+ *  comprimées (`quiComprime`). */
+export const STOCKAGE_DE_LA_PAGE = quiComprime(stockageWeb('localStorage'));
 
 /** Le thème du kit que le joueur a choisi, le même pour toutes les pages du site, `defaut` s'il n'a rien choisi. */
 const themeGarde = (defaut: ThemeDuKit) => choixGarde('wfrp4.theme', Object.keys(THEMES_DU_KIT) as ThemeDuKit[], defaut);
@@ -92,7 +98,7 @@ export const gloserLeLivre = gloserAvec(GLOSSAIRE);
 
 /** Pose le thème choisi, `theme` par défaut (`themeGarde`), les préférences que garde le stockage de la page (`chargerLesPreferences`) et les textures du kit
  *  (`poserLesTextures`), installe les survols de la page (`installerLesSurvols`), le texte d'un aperçu rendu en texte du
- *  livre (`texteDuLivre`) ; rend ce qui pose une vue rendue sous `racine` : sa scène posée à l'écran à la hauteur
+ *  livre (`texteDuLivre`) et son signalement (`installerLeSignalement`) ; rend ce qui pose une vue rendue sous `racine` : sa scène posée à l'écran à la hauteur
  *  `hauteur` d'un gabarit (`ajusterLaScene`), puis ses abréviations du livre glosées (`gloserLeLivre`), ses lignes de liste
  *  pliées (`plierLesLignes`), ce qui ne défile qu'au besoin défilant s'il déborde (`defilerAuBesoin`), la ligne cochée de
  *  chaque liste défilante en vue (`montrerLesCochees`) et ce qui se lit de son pied à sa fin (`defilerAuPied`). */
@@ -102,6 +108,7 @@ export function installerLaPage(theme: ThemeDuKit = 'bois'): (racine: ParentNode
   poserLesTextures();
   document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
   installerLesSurvols(texteDuLivre);
+  installerLeSignalement(dessinsSansPartie());
   return (racine, hauteur) => {
     if (hauteur !== undefined) ajusterLaScene(hauteur);
     gloserLeLivre(racine);

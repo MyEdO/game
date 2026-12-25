@@ -1,8 +1,28 @@
 import { describe, it, expect } from 'vitest';
-import { lesChaines, lireDictionnaire, lireLeTexte, lireTableau, retirerLaCle, type Stockage } from './stockage';
+import { ecrireLeTexte, lesChaines, lireDictionnaire, lireLeTexte, lireTableau, quiComprime, retirerLaCle, type Stockage } from './stockage';
 import { stockageEnMemoire, stockageQuiLeve } from './stockage.testkit';
 
 const avec = (raw: string | null): Stockage => ({ getItem: () => raw, setItem: () => {}, removeItem: () => {} });
+
+describe('quiComprime — les textes longs gardés comprimés (MyEdO/game#7716)', () => {
+  const long = JSON.stringify(Array.from({ length: 2000 }, (_, i) => ({ id: `héros-${i}`, note: 'Bögenhafen, l’œil — ☠' })));
+
+  it('rend le texte tel qu’écrit, qui tient dans un dixième de sa place', () => {
+    const s = stockageEnMemoire({ refuserEcriture: (_cle, valeur) => valeur.length > long.length / 10 });
+    expect(ecrireLeTexte(s, 'k', long)).toBe(false);
+    expect(ecrireLeTexte(quiComprime(s), 'k', long)).toBe(true);
+    expect(lireLeTexte(quiComprime(s), 'k')).toBe(long);
+  });
+
+  it('garde un texte court tel quel, rend `null` sans texte, et retire', () => {
+    const s = stockageEnMemoire(), c = quiComprime(s)!;
+    c.setItem('k', '{"a":1}');
+    expect([s.getItem('k'), c.getItem('k'), c.getItem('absente')]).toEqual(['{"a":1}', '{"a":1}', null]);
+    c.removeItem('k');
+    expect(s.length).toBe(0);
+    expect(quiComprime(null)).toBeNull();
+  });
+});
 
 describe('lireDictionnaire — la valeur JSON d’une clé, quand c’est un dictionnaire (#2404)', () => {
   it('rend le dictionnaire stocké', () => {

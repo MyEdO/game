@@ -1,11 +1,15 @@
 /**
  * #5347 — la mise hors de combat a un auteur. Le balayage unique (`constaterLesMisesHorsDeCombat`) émet `onSlain` une
  * fois par bascule, `onKill` sur l'auteur debout et adversaire (`misHorsDeCombatPar`), qui note sa victime
- * (`misHorsDeCombat`), et `onDeath` au passage à la mort. LDB 85 l.17, l.98.
+ * (`misHorsDeCombat`), et `onDeath` au passage à la mort ; `onZeroWounds` avant eux, à chaque chute à 0 Blessure (#5578).
+ * LDB 85 l.17, l.98.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { ValeurDeRegle } from '../data/schemas/_ids.generated';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { composer } from '../data/schemas/catalogue/catalogue';
+import { applyHealWounds } from '../engine/healing';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { applyAttackResult, applyCast, checkBattleOver } from './combatFlow';
 import { evaluateMissile } from '../engine/magic';
@@ -16,10 +20,9 @@ import { heroDuDuel, ouvrirLeDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { resolveMelee } from '../engine/combat';
 import { applyOps, type GameOp } from '../engine/ops';
-import { COND, hasCondition, sortirDeLaRencontre, sourceDeLEtat, poserLEtat, retirerLEtat, projeterLesEtats } from '../engine/conditions';
+import { COND, hasCondition, sortirDeLaRencontre, sourceDeLEtat, poserLEtat, retirerLEtat, projeterLesEtats, stacks } from '../engine/conditions';
 import type { RegleOptionnelleId } from '../engine/policy';
 import { resolveWeaponArea } from './combatArea';
-import { zonesRoundTick } from './monde/zones';
 import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
 import { runCombatHooks } from './combatHooks';
 import { auteurDeLaCause, constaterDeces } from '../engine/fortune';
@@ -32,6 +35,7 @@ import { resolveRecoverTest } from './combat/recover';
 import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { drFixe } from '../engine/tests.testkit';
+import { passerUnRoundDansLesZones, surLOccupant } from './monde/zones.testkit';
 import { findManeuverById } from '../data';
 import { garanti } from '../lib/garanti';
 import { bus, EVT } from './bus';
@@ -97,7 +101,7 @@ function expectHorsDeCombatPar(victime: Combatant, auteur: Combatant): void {
 const PROJECTILE = ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
 
 const sortDe = (lanceur: Combatant, cible: Combatant, ops: GameOp[]) =>
-  applyOps(cible, ops, { rng: battleRng(), idNeuf: g().forgerUnId, caster: lanceur, auteurId: lanceur.id, catalogue: cat() });
+  applyOps(cible, ops, { idNeuf: g().forgerUnId, caster: lanceur, auteurId: lanceur.id, catalogue: cat() });
 
 describe('#5347 — un chemin à auteur connu : `onSlain`, `onKill` et le fait', () => {
   it('le coup de mêlée qui met E hors de combat', () => {
@@ -151,13 +155,13 @@ describe('#5347 — un chemin à auteur connu : `onSlain`, `onKill` et le fait',
 });
 
 describe('#5347 — les autres chemins à auteur connu', () => {
-  it('le Tir de zone à Bout portant (`resolveWeaponArea`) : l’Inconscient du saignement a pour auteur le tireur : AA 07 l.5', () => {
-    const { H, E } = duel('ennemi');
+  it('le Tir de zone (`resolveWeaponArea`) : l’Inconscient du saignement a pour auteur le tireur : AA 07 l.5', () => {
+    const { H, E, T } = duel('ennemi');
     E.important = true;
     E.wounds.current = 1;
     poserLEtat(E, COND.hemorragique, 1, cat(), { auteur: null });
     const arme = { label: 'Tromblon', type: 'distance', range: 20, damage: { flat: 8, plusBF: false }, qualities: [{ id: 'tir-de-zone', value: 3 }] } as never;
-    resolveWeaponArea(g, banc.setState, { passe: PASSE, attacker: H, primaryTarget: E, weapon: arme, damage: 8, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 0 }, () => () => [], battleRng());
+    resolveWeaponArea(g, banc.setState, { passe: PASSE, attacker: H, primaryTarget: T, weapon: arme, damage: 8, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 5 }, () => () => [E]);
     expectHorsDeCombatPar(E, H);
   });
 
@@ -171,11 +175,24 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     expect(sourceDeLEtat(vivant(E), COND.hemorragique)).toBe(H.id);
   });
 
-  it('la zone d’un sort (`zonesRoundTick`) : l’auteur est son lanceur (`casterId`)', () => {
+  it('la zone d’un sort (`prisesDuRound`) : l’auteur est son lanceur (`casterId`)', () => {
     const { H, E } = duel('ennemi');
-    const zone = { label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: [{ op: 'condition', id: { id: 'inconscient' } }] } as never;
-    zonesRoundTick([zone], g().battle!.combatants, battleRng(), g().forgerUnId, undefined, cat());
+    const zone = { label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: surLOccupant({ op: 'condition', id: { id: 'inconscient' } }) } as never;
+    passerUnRoundDansLesZones([zone], g().battle!.combatants, battleRng(), cat());
     expectHorsDeCombatPar(E, H);
+  });
+
+  it('le dé de la zone d’un sort tombe à sa porte à la fin du Round, l’auteur reste son lanceur. LDB 48 l.252', () => {
+    const { H, E } = duel('ennemi');
+    E.wounds = blessuresDeBase(8, 8, E);
+    g().battle!.zones = [{ label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: surLOccupant(
+      { op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 6 } }, ignoreTB: true, ignoreAP: true }, { op: 'condition', id: { id: 'en-flammes' } },
+    ) }] as never;
+    runCombatHooks('onRoundEnd', { get: g, set: banc.setState, battle: g().battle!, sink: () => {} } as never);
+    expect([vivant(E).wounds.current, hasCondition(vivant(E), COND.enFlammes, cat())]).toEqual([8, false]);
+    draineCascade(g, 20, (e) => (e.kind === 'operationsDe' ? 9 : undefined));
+    expect(vivant(E).wounds.current).toBe(0);
+    expect(sourceDeLEtat(vivant(E), COND.enFlammes)).toBe(H.id);
   });
 
   it('le Martyr : le prêtre qui encaisse le coup a pour auteur l’attaquant : LDB 43 l.107', () => {
@@ -349,11 +366,11 @@ describe('#5347 — la source d’un État', () => {
     const { H, E, T } = duel('ennemi');
     const empetrer: GameOp[] = [{ op: 'condition', id: { id: 'empetre' } } as GameOp];
     sortDe(E, H, empetrer);
-    expect(H.conditions.find((c) => c.id === 'empetre')?.sourceId).toBe(E.id);
+    expect(sourceDeLEtat(H, COND.empetre)).toBe(E.id);
     sortDe(T, H, empetrer);
-    expect(H.conditions.find((c) => c.id === 'empetre')).toMatchObject({ value: 2, sourceId: T.id });
-    applyOps(H, empetrer, { auteurId: null, rng: battleRng(), idNeuf: g().forgerUnId, catalogue: cat() });
-    expect(H.conditions.find((c) => c.id === 'empetre')?.sourceId).toBe(T.id);
+    expect(H.conditions.find((c) => c.id === 'empetre')).toMatchObject({ value: 2, pionsLies: [{ entrave: { sourceId: E.id } }, { entrave: { sourceId: T.id } }] });
+    applyOps(H, empetrer, { auteurId: null, idNeuf: g().forgerUnId, catalogue: cat() });
+    expect(sourceDeLEtat(H, COND.empetre)).toBe(T.id);
     // LDB 16 l.66 : sans Force d'évasion figée, se libérer s'oppose à la Force de la source vivante.
     expect(resolveRecoverTest(H, 'empetre', g().battle!, cat())?.opposition?.jet).toMatchObject({ porteur: T.id });
   });
@@ -373,5 +390,65 @@ describe('#5347 — le fait se lit par une `Formula` après la victoire', () => 
     const duGroupe = porteurParId(g(), H.id)!;
     expect(duGroupe.misHorsDeCombat).toEqual([E.id, T.id]);
     expect(duGroupe.wounds.current).toBe(avant - 2);
+  });
+});
+
+/** Un Trait témoin de la chute à 0 Blessure : un pion d'Aveuglé par émission. */
+const ZERO: TraitDeTest = { ...TEMOIN, id: 'temoin-5578', effects: [marque('onZeroWounds', 'aveugle')] };
+
+describe.each(['4e', '5e'] as const)('#5578 — la chute à 0 Blessure du Démoniaque, au cœur %s : LDB 85 l.98 ; CRB 115 l.86-88', (coeur) => {
+  const REDUIT: GameOp[] = [{ op: 'reduceToZero' }];
+  const balayer = () => { checkBattleOver(g, banc.setState); draineCascade(g, 20); };
+  /** Le duel dont E, `important` ou non, est un Démoniaque à 20 Blessures, porteur des deux témoins. */
+  const duelDuDemon = (important: boolean) => {
+    banc.recomposer(composer({ ...BIBLIOTHEQUE, 'traits.json': [...(BIBLIOTHEQUE['traits.json'] as unknown[]), TEMOIN, ZERO] } as never, { regles: SANS_DEROUTE, coeur }));
+    const { H, E } = duel('ennemi');
+    E.traits = [{ id: 'demoniaque', indice: 8 }, { id: TEMOIN.id }, { id: ZERO.id }] as never;
+    E.wounds = blessuresDeBase(20, 20, E);
+    E.important = important;
+    return { H, E };
+  };
+  const banni = (c: Combatant) => ({ mort: !!c.dead, cause: c.deces?.genre });
+
+  it.each([['`important`, debout à 0 Blessure', true], ['figurant', false]])('%s : banni, et porté au crédit de celui qui l’a fait tomber', (_cas, important) => {
+    const { H, E } = duelDuDemon(important);
+    sortDe(H, E, REDUIT);
+    balayer();
+    expect(banni(vivant(E))).toEqual({ mort: true, cause: 'bannissement' });
+    expect({ onKill: aTue(vivant(H)), fait: vivant(H).misHorsDeCombat }).toEqual({ onKill: true, fait: [E.id] });
+  });
+
+  it('Inconscient avec des Blessures : il reste ; porté ensuite à 0 : banni, sans second crédit', () => {
+    const { H, E } = duelDuDemon(true);
+    sortDe(H, E, [{ op: 'condition', id: { id: 'inconscient' } } as GameOp]);
+    balayer();
+    expect(banni(vivant(E))).toEqual({ mort: false, cause: undefined });
+    sortDe(H, vivant(E), REDUIT);
+    balayer();
+    expect(banni(vivant(E))).toEqual({ mort: true, cause: 'bannissement' });
+    expect(vivant(H).misHorsDeCombat).toEqual([E.id]);
+  });
+
+  it('tué avec des Blessures : mort de sa cause, sans bannissement', () => {
+    const { H, E } = duelDuDemon(true);
+    constaterDeces(E, { genre: 'coup', assaillantId: H.id }, H.id, [], cat());
+    balayer();
+    expect(banni(vivant(E))).toEqual({ mort: true, cause: 'coup' });
+    expect(hasCondition(vivant(E), 'aveugle', cat())).toBe(false);
+  });
+
+  it('une émission par chute : à 0, rien au balayage suivant ; soigné puis remis à 0, elle repart', () => {
+    const { H, E } = duelDuDemon(true);
+    E.traits = [{ id: ZERO.id }];
+    const emissions = () => stacks(vivant(E), 'aveugle', cat());
+    sortDe(H, E, REDUIT);
+    balayer();
+    balayer();
+    expect(emissions()).toBe(1);
+    applyHealWounds(vivant(E), 5, [], {}, cat());
+    balayer();
+    sortDe(H, vivant(E), REDUIT);
+    balayer();
+    expect(emissions()).toBe(2);
   });
 });

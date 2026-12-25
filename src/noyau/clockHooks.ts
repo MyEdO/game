@@ -10,13 +10,12 @@
 import { applyTriggeredEffects, effectSourcesOf, fireTriggers, type TriggerSource } from './triggeredEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { porteurParId } from './monde/combatants';
+import { attendSonDestin } from './combat/hitModifiers';
 import { reserveSoumiseALEntretien } from './compagnies';
-import { battleRng } from './battleRng';
 import { echeancesFranchies, estPeriodeDHorloge } from '../engine/clock';
-import type { RNG } from '../engine/dice';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
-import { EXPOSURE_LADDER, type ExposureLevel } from '../engine/corruption';
-import type { OpsCtx } from '../engine/ops';
+import { EXPOSURE_LADDER } from '../engine/corruption';
+import type { OpsCtx, SourceDExposition } from '../engine/ops';
 import { crochetsDeCorruption } from './corruptionFlow';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -25,7 +24,7 @@ import type { Combatant, Difficulty } from '../engine/types';
 type ExpositionALaCorruption = NonNullable<OpsCtx['onCorruptionExposure']>;
 
 /** Une Influence corruptrice retenue jusqu'à la dernière échéance d'une même minute : sa cible, puis ce qu'en lit son Test. */
-export interface ExpositionRetenue { cible: string; degre: ExposureLevel; nature?: NatureDInfluence; difficulty?: Difficulty }
+export interface ExpositionRetenue { cible: string; source: SourceDExposition; nature?: NatureDInfluence; difficulty?: Difficulty }
 
 /** Une échéance d'effet `onHorloge` : l'effet de rang `rang` de la source `cle` du héros `porteur`, due à `minute`. */
 export interface EcheanceDHorloge { minute: number; porteur: string; cle: string; rang: number }
@@ -75,7 +74,7 @@ export function releverLesCadences(get: Get): void {
 export function echeancesDuPas(get: Get, minutes: number): EcheanceDHorloge[] {
   releverLesCadences(get);
   const { gameTime, catalogue } = get();
-  return porteursDeLHorloge(get).filter((h) => !h.dead).flatMap((h) =>
+  return porteursDeLHorloge(get).filter((h) => !h.dead && !attendSonDestin(get(), h)).flatMap((h) =>
     [...sourcesACadence(get, h)].flatMap(([cle, { actif, effects }]) => effects.flatMap(({ trigger, tousLes }, rang) =>
       (trigger === 'onHorloge' && estPeriodeDHorloge(tousLes)
         ? echeancesFranchies(gameTime, gameTime + minutes, tousLes, actif ? actif.cadenceDepuis : h.cadences?.[cle], catalogue).map((minute) => ({ minute, porteur: h.id, cle, rang }))
@@ -88,21 +87,21 @@ export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle
   const source = sourcesACadence(get, h).get(cle);
   if (!source) return [];
   const { stacks, affliction } = source;
-  const onCorruptionExposure: ExpositionALaCorruption = (cible, degre, nature, difficulty) => {
+  const onCorruptionExposure: ExpositionALaCorruption = (cible, source, nature, difficulty) => {
     const i = retenues.findIndex((r) => r.cible === cible.id);
-    if (i < 0) retenues.push({ cible: cible.id, degre, nature, difficulty });
-    else if (EXPOSURE_LADDER.indexOf(degre) > EXPOSURE_LADDER.indexOf(retenues[i].degre)) retenues[i] = { cible: cible.id, degre, nature, difficulty };
+    if (i < 0) retenues.push({ cible: cible.id, source, nature, difficulty });
+    else if (EXPOSURE_LADDER.indexOf(source.niveau) > EXPOSURE_LADDER.indexOf(retenues[i].source.niveau)) retenues[i] = { cible: cible.id, source, nature, difficulty };
     return [];
   };
-  return applyTriggeredEffects(get, h, [source.effects[rang]], 'onHorloge', { set, rng: battleRng(), now: minute, stacks, affliction, onCorruptionExposure });
+  return applyTriggeredEffects(get, h, [source.effects[rang]], 'onHorloge', { set, now: minute, stacks, affliction, onCorruptionExposure });
 }
 
 /** Un Test d'Exposition par cible des Influences `retenues`. ADE II 04 l.166, l.183 */
 export function jouerLesExpositions(get: Get, set: SetFn, retenues: readonly ExpositionRetenue[]): EntreeDuJournal[] {
   const { onCorruptionExposure } = crochetsDeCorruption(get, set);
-  return retenues.flatMap(({ cible, degre, nature, difficulty }) => {
+  return retenues.flatMap(({ cible, source, nature, difficulty }) => {
     const c = porteurParId(get(), cible);
-    return c ? onCorruptionExposure(c, degre, nature, difficulty) : [];
+    return c ? onCorruptionExposure(c, source, nature, difficulty) : [];
   });
 }
 
@@ -112,13 +111,13 @@ export function jouerLesExpositions(get: Get, set: SetFn, retenues: readonly Exp
  * déclencheur (coût nul pour la quasi-totalité des héros — patron `jouerLIssueDuTest`).
  * Renvoie les lignes produites, que l'appelant range dans le bilan du jour.
  */
-export function fireWakeTriggers(get: Get, ctx: { rng: RNG }, porteurs: readonly Combatant[]): { entree: EntreeDuJournal; actorId: string }[] {
+export function fireWakeTriggers(get: Get, porteurs: readonly Combatant[]): { entree: EntreeDuJournal; actorId: string }[] {
   const lines: { entree: EntreeDuJournal; actorId: string }[] = [];
   const resolveTrapping = objetDuNarratif(get().campaignNarratif);
   for (const h of porteurs) {
-    if (h.dead) continue;
+    if (h.dead || attendSonDestin(get(), h)) continue;
     if (!effectSourcesOf(h, resolveTrapping).some((s) => s.effects.some((e) => e.trigger === 'onWake'))) continue;
-    lines.push(...fireTriggers(get, h, 'onWake', ctx).map((entree) => ({ entree, actorId: h.id })));
+    lines.push(...fireTriggers(get, h, 'onWake', {}).map((entree) => ({ entree, actorId: h.id })));
   }
   return lines;
 }

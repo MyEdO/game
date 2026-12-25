@@ -186,6 +186,22 @@ script = ExtResource("1_zone")
 source = "fenetre.corps"
 masque = NodePath("..")
 
+[node name="Bord" type="ScrollContainer" parent="Cadre/Marges/Scene/Haut/Droite/Fond/Recit"]
+custom_minimum_size = Vector2(0, 96)
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
+horizontal_scroll_mode = 0
+
+[node name="Pile" type="VBoxContainer" parent="Cadre/Marges/Scene/Haut/Droite/Fond/Recit/Bord"]
+size_flags_horizontal = 3
+theme_type_variation = &"PileSerree"
+
+[node name="Zone" type="Node" parent="Cadre/Marges/Scene/Haut/Droite/Fond/Recit/Bord/Pile" node_paths=PackedStringArray("masque")]
+script = ExtResource("1_zone")
+source = "fenetre.corps"
+ids = PackedStringArray("mer/", "fleuve/", "air/", "bord/")
+masque = NodePath("../..")
+
 [node name="Reglages" type="VBoxContainer" parent="Cadre/Marges/Scene/Haut/Droite/Fond/Recit"]
 
 [node name="Zone" type="Node" parent="Cadre/Marges/Scene/Haut/Droite/Fond/Recit/Reglages" node_paths=PackedStringArray("masque")]

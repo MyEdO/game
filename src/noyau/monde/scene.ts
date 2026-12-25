@@ -7,6 +7,7 @@
  * Aucune scène n'est codée « en dur » : la campagne est de la donnée.
  */
 import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
+import type { IntegriteDuLieu } from '../../data/schemas/grammaire/integrite';
 import type {
   QualiteDeRepos,
   RectDeCases,
@@ -17,6 +18,7 @@ import type {
 import type { couchagesDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import type { MagicEnvironment } from '../../engine/magicEnvironment';
+import type { provenanceDeValeurSchema } from '../../data/schemas/grammaire/route';
 import type { Offre } from '../../data/schemas/grammaire/offre';
 import type { Id } from '../../data/schemas/grammaire/ref';
 // Les FORMES de la scène : le schéma zod (`data/schemas/grammaire/arete.ts`) les DÉCLARE — champs,
@@ -64,7 +66,7 @@ export type EntityKind = z.infer<typeof entityKindSchema>;
 /** Statbloc personnalisé (PNJ/bête custom d'éditeur) — moteur pur, `engine/statblock.ts` (#614) :
  *  `LivingRef` (`engine/possession.ts`) porte la même dualité bestiaire|custom que ce type. */
 import type { CustomStatblock } from '../../engine/statblock';
-import { chebyshev } from '../../engine/grid';
+import { chebyshev, pasDuTrajet } from '../../engine/grid';
 import type { PorteDuBati } from './bati/portesDuBati';
 import type { SeatAssignments } from './seating';
 
@@ -108,6 +110,9 @@ export interface SceneEntity {
   veilleLesMalades?: true;
   /** PERSONNAGE : la faction dont il est membre (`factions.json`), recopiée sur son combattant (`Combatant.faction`). */
   faction?: { id: Id<'faction'> };
+  /** PERSONNAGE : la station qu'il tient à bord du véhicule qui l'a dans ses `crewIds`, posée sur son combattant
+   *  (`Combatant.station`). #7491 */
+  station?: { id: Id<'station'> };
   /** PERSONNAGE : PNJ important, recopié sur son combattant (`Combatant.important`). LDB 18 l.46 */
   important?: true;
   /** Profil personnalisé (sinon on utilise le corps). */
@@ -209,6 +214,8 @@ export interface SceneEntity {
     charAdvances?: Partial<Record<import('../../engine/types').CharKey, number>>;
     /** Gabarits de créature appliqués au profil au spawn, et leurs choix (`refusDesGabarits`). CRB 113 ; MyEdO/game#6005 */
     gabarits?: import('../../data/schemas/grammaire/gabaritDeCreature').GabaritApplique[];
+    /** Ses emplacements rapides au début du combat, recopiés sur son combattant (`Combatant.barre`). MyEdO/game#7796 */
+    barre?: import('../../engine/types').DispositionConsole;
     /** Invisible en EXPLORATION (embuscade) : n'apparaît qu'au combat. `false`/absent = PNJ visible
      *  qui devient hostile au déclenchement. */
     hiddenUntilCombat?: boolean;
@@ -353,10 +360,15 @@ export interface Scene {
   lisiere?: { id: Id<'lisiere'> };
   /** Son environnement (`environnementDeSceneSchema`) ; absent = non spécifié. */
   environment?: EnvironnementDeScene;
+  /** Ses milieux, à la place de ceux de son lieu sur la carte (`milieuxDuPorteur`). CRB 115 l.292 */
+  milieux?: Id<'milieu'>[];
+  provenanceDesMilieux?: z.infer<typeof provenanceDeValeurSchema>;
   /** Le temps qu'il y fait (EDOC 08 l.52-59), absent = non spécifié ; lu par `meteoDuLieu`. */
   weather?: { id: Id<'weatherCondition'> };
   /** Sa visibilité (MDG 13 l.227-243), absente = non spécifiée ; lue par `meteoDuLieu`. */
   visibilite?: { id: string };
+  /** Son Intégrité (LSS 38 l.80-94), absente = rien n'y tombe ; lue par `lieuFragile`. */
+  integrite?: IntegriteDuLieu;
   /** Son état magique (VDM 14 l.7-24 ; EER 084 l.7), absent = aucun ; lu par `magieDuLieu`. */
   magie?: MagicEnvironment;
   /** Niveau de lumière ambiante (brouillard de guerre) : `id` d'un `lightLevels` (jour/nuit/ténèbres…)
@@ -423,6 +435,12 @@ export interface Scene {
   batiments?: Batiment[];
   /** Le lit du fleuve, au plan relevé (`origineDuReleve`). */
   fleuve?: z.output<typeof sceneSchema.shape.fleuve>;
+  /** Ce que lève `altitudeDeLaScene` : les courbes de niveau du terrain, ses terrasses et ses montées. */
+  courbesDeNiveau?: z.output<typeof sceneSchema.shape.courbesDeNiveau>;
+  terrasses?: z.output<typeof sceneSchema.shape.terrasses>;
+  montees?: z.output<typeof sceneSchema.shape.montees>;
+  /** Les sols tracés entre les maisons, chacun couvrant ceux qui le précèdent. */
+  sols?: z.output<typeof sceneSchema.shape.sols>;
   /** Quais et pontons libres du fleuve, au plan relevé (`origineDuReleve`). */
   quais?: z.output<typeof sceneSchema.shape.quais>;
   pontons?: z.output<typeof sceneSchema.shape.pontons>;
@@ -454,10 +472,10 @@ export const CHAMPS_DU_PLAN = [
   'dimensions', 'metresPerTile', 'reliefDefaults', 'layers', 'walls', 'entities', 'flags', 'effectZones', 'zoneJouable',
 ] as const satisfies readonly (keyof Scene)[];
 
-/** Les champs de la scène que lit son volume (`volumeDuMonde`, `src/noyau/monde/volume/volume.ts`) : ceux du plan, et
- *  l'architecture, les emprises, leurs bâtiments et la toiture d'où se posent le bâti et ses ornements (`ornementsDuBati`). Le type de sa vue
+/** Les champs de la scène que lit son volume (`volumeDuMonde`, `src/noyau/monde/volume/volume.ts`) : ceux du plan, son
+ *  déplacement, et l'architecture, les emprises, leurs bâtiments et la toiture d'où se posent le bâti et ses ornements (`ornementsDuBati`). Le type de sa vue
  *  (`SceneDuVolume`), sa projection et les dépendances de son mémo en sont tirés. */
-export const CHAMPS_DU_VOLUME = [...CHAMPS_DU_PLAN, 'architecture', 'batiments', 'emprises', 'roofDefaults'] as const;
+export const CHAMPS_DU_VOLUME = [...CHAMPS_DU_PLAN, 'architecture', 'batiments', 'deplacement', 'emprises', 'roofDefaults'] as const;
 
 /** Les champs de la scène que lisent ses nappes de toit (`resolveNappes`, `buildRoofs`), corps et emprises, et ses couronnes
  *  (`couronnesDuMonde`, `src/noyau/monde/volume/volume.ts`) : le type de leur vue (`SceneDesToits`,
@@ -972,8 +990,8 @@ export function structureDownKey(x: number, y: number, side: WallSide, z = 0): s
 /** Les fabriques des clés de flag d'une arête (`scene.flags`) : porte, porte secrète révélée et tentée, structure abattue. */
 export const FABRIQUES_DE_CLE_D_ARETE: readonly ((x: number, y: number, side: WallSide, z?: number) => string)[] = [doorKey, secretKey, secretTenteKey, structureDownKey];
 
-/** La structure de cette arête est-elle ABATTUE ? Flag runtime override ; absent = intacte (false). Une
- *  structure abattue ne bloque plus ni la vue ni le passage (la brèche est ouverte). */
+/** Cette arête, à Structure ou nue, est-elle ABATTUE ? Flag runtime override ; absent = intacte (false). Une
+ *  arête abattue ne bloque plus ni la vue ni le passage (la brèche est ouverte). */
 export function structureIsDown(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
   return scene.flags?.[structureDownKey(seg.x, seg.y, seg.side, seg.z ?? 0)] === true;
 }
@@ -985,10 +1003,10 @@ export function structureAt(scene: Pick<Scene, 'walls'>, x: number, y: number, s
   return aretesA(scene, x, y, side, z).find((w) => !!w.structure);
 }
 
-/** Pose l'état ABATTU/INTACT d'une structure d'arête (flag runtime) — renvoie une NOUVELLE Scène. No-op
- *  (même réf) si aucune structure n'est posée sur l'arête. PUR. */
+/** Pose l'état ABATTU/INTACT d'une arête, à Structure ou nue (flag runtime) — renvoie une NOUVELLE Scène. No-op
+ *  (même réf) sans segment sur l'arête. PUR. */
 export function setStructureDown<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, x: number, y: number, side: WallSide, z: number, down: boolean): S {
-  if (!structureAt(scene, x, y, side, z)) return scene;
+  if (!aretesA(scene, x, y, side, z).length) return scene;
   return { ...scene, flags: { ...scene.flags, [structureDownKey(x, y, side, z)]: down } };
 }
 
@@ -1021,11 +1039,11 @@ export function setTileCollapsed<S extends Pick<Scene, 'flags'>>(scene: S, x: nu
 }
 
 /** Une arête est-elle OUVERTE (ne bloque NI passage NI vue) ? Prédicat CANONIQUE unique des deux modes
- *  d'ouverture : porte ouverte OU structure abattue. Sinon l'arête bloque (mur plein, porte fermée,
+ *  d'ouverture : porte ouverte OU arête abattue. Sinon l'arête bloque (mur plein, porte fermée,
  *  porte secrète masquée, structure intacte). `wallBetween` (franchissabilité) s'y branche directement ; la TRANSPARENCE passe
  *  par `areteOcculte`, qui compose ce prédicat avec l'opacité déclarée de la Structure. */
 export function wallIsOpen(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
-  return (porteEnJeu(scene, seg) && doorIsOpen(scene, seg)) || (!!seg.structure && structureIsDown(scene, seg));
+  return (porteEnJeu(scene, seg) && doorIsOpen(scene, seg)) || structureIsDown(scene, seg);
 }
 
 /** Le segment `seg` porte-t-il une échelle (`climb`, LDB 15 l.55) ? */
@@ -1119,7 +1137,7 @@ export function areteSepareLeCoupEntre(scene: Scene, ax: number, ay: number, bx:
  *  (« pas à travers les murs ») et le contact (`distanceDeContact`). Le test PAR ARÊTE est injectable
  *  (`edgeBlocks`) : le défaut interroge l'OPACITÉ de l'arête (`areteOcculte` sur l'index d'arêtes
  *  `noyau/monde/wallIndex`, O(1) par pas) — jamais sa franchissabilité : une Ligne de Vue n'a pas à savoir si
- *  l'on PASSE, et une herse à barreaux se regarde à travers sans s'ouvrir. La vision injecte un prédicat dont
+ *  l'on PASSE, et une herse à barreaux se regarde à travers sans s'ouvrir. La grille d'opacité (`regardSurLaGrille`) injecte un prédicat dont
  *  le verdict est déjà CUIT (arêtes de l'`Occ`, cuites en tableau dans la grille, même verdict). Les diagonales ne croisent pas d'arête
  *  cardinale. */
 export function wallOnSight(scene: Scene, from: Pt, to: Pt, z = 0, edgeBlocks: ((ax: number, ay: number, bx: number, by: number) => boolean) | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -1131,8 +1149,8 @@ export function wallOnSight(scene: Scene, from: Pt, to: Pt, z = 0, edgeBlocks: (
   const steps = chebyshev(to, from);
   let ax = from.x, ay = from.y;
   for (let i = 1; i <= steps; i++) {
-    const bx = Math.round(from.x + ((to.x - from.x) * i) / steps);
-    const by = Math.round(from.y + ((to.y - from.y) * i) / steps);
+    const bx = pasDuTrajet(from.x, to.x, i, steps);
+    const by = pasDuTrajet(from.y, to.y, i, steps);
     const px = ax, py = ay;
     ax = bx; ay = by;
     if (px !== bx && py !== by) {

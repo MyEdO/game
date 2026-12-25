@@ -3,6 +3,7 @@
  * Contre-sort, la Dissipation étendue, le NI et les chances que lit l'IA. EER 040 l.15 ; EER 084 l.7-423 ; VDM 14 l.353 ;
  * LDB 46 l.22-24, l.130-132, l.156-162 ; LDB 17 l.23-24, l.68
  */
+import { canauxDuDomaine } from '../engine/items';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SpellData } from '../data';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -47,9 +48,6 @@ const HAUSSE = 20;
 const PUITS: MagicEnvironment = { phenomena: [{ id: 'puits-de-test' }] };
 /** Le NI de tout sort y baisse d'un point. */
 const SOURCE_VIVE: MagicEnvironment = { phenomena: [{ id: 'source-vive-de-test' }] };
-/** Tout Test de Dissipation réussi y gagne `ELAN_DE_DISSIPATION`. */
-const ELAN_DE_DISSIPATION = 2;
-const ETEIGNOIR: MagicEnvironment = { phenomena: [{ id: 'eteignoir-de-test' }] };
 
 /** Le catalogue vivant, plus trois lieux de fixture aux clauses qu'aucun lieu livré ne porte seules. */
 function catalogueDuLieu(coeur: '4e' | '5e' = '4e'): Catalogue {
@@ -60,9 +58,8 @@ function catalogueDuLieu(coeur: '4e' | '5e' = '4e'): Catalogue {
     ...BIBLIOTHEQUE,
     'arcane-phenomena.json': { ...document, phenomena: [
       ...document.phenomena,
-      lieu('puits-de-test', { niMods: [{ delta: HAUSSE, source, desc: '' }] }),
-      lieu('source-vive-de-test', { niMods: [{ delta: -1, source, desc: '' }] }),
-      lieu('eteignoir-de-test', { testMods: [{ tests: ['dissipation'], dr: ELAN_DE_DISSIPATION, surReussite: true, source, desc: '' }] }),
+      lieu('puits-de-test', { niMods: [{ delta: HAUSSE, source }] }),
+      lieu('source-vive-de-test', { niMods: [{ delta: -1, source }] }),
     ] },
   }, { regles: {}, coeur });
 }
@@ -75,7 +72,7 @@ const mage = (id: string, kind: Combatant['kind'] = 'heros', domaine = 'bete'): 
   id, label: id, kind, characteristics: { intelligence: 60, 'force-mentale': 60, sociabilite: 60 }, resilience: 3, fortune: 5,
   skills: [
     { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 },
-    { id: 'focalisation', spec: domaine, characteristic: 'force-mentale', advances: 10 },
+    { id: 'focalisation', spec: canauxDuDomaine(domaine)[0], characteristic: 'force-mentale', advances: 10 },
     { id: 'priere', characteristic: 'sociabilite', advances: 10 },
   ],
   talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }, { talentId: 'beni', spec: 'sigmar', times: 1 }],
@@ -213,7 +210,7 @@ const jetEnVue = () => {
 describe('les DR propres au Test se lisent à l’écran', () => {
   /** CRB 024 l.43-48 */
   const STUPEFIANT = 5;
-  const TOUJOURS = [['Armure', -2], ['Château Reiksguard', -3]];
+  const DU_LIEU = [['Armure', -2], ['Château Reiksguard', -3]];
 
   it.each(['4e', '5e'] as const)('%s : en armure au Château, une ligne chacun, et le DR affiché est celui du dé plus ses lignes, à chaque dé', (coeur) => {
     /** Le jet affiché du mage à chaque dé, dans le lieu `magie`. */
@@ -231,13 +228,15 @@ describe('les DR propres au Test se lisent à l’écran', () => {
     };
     const nus = aChaqueDe(NUE, mage('m'));
     const jets = aChaqueDe(CHATEAU_DE_GHUR, mageEnArmure());
-    expect(jets[0].avant).toEqual([...TOUJOURS, ['Diction instinctive, si le Test réussit', 1], ['Empreint de *Ghur*, si le Test réussit', 1]]);
+    // Au 5e, Diction instinctive ne donne aucun DR. CRB 021 l.344
+    const A_LA_REUSSITE: [string, number][] = [...(coeur === '4e' ? [['Diction instinctive', 1] as [string, number]] : []), ['Empreint de *Ghur*', 1]];
+    expect(jets[0].avant).toEqual([...DU_LIEU, ...A_LA_REUSSITE.map(([nom, dr]) => [`${nom}, si le Test réussit`, dr])]);
     expect(nus.every((n) => n.avant.length === 0 && n.apres.length === 0), 'prémisse : sans armure ni lieu, aucune ligne').toBe(true);
     for (const [i, { apres, somme, jet }] of jets.entries()) {
       // Au 5e, un double borne le DR au palier Stupéfiant, lignes comptées. CRB 024 l.43-48
       if (coeur === '4e' || !isDoubleRoll(i + 1)) expect(jet.dr, `dé ${i + 1}`).toBe(garanti(nus[i].jet.dr, 'm', 'DR du dé') + somme);
       else expect(Math.abs(garanti(jet.dr, 'm', 'DR affiché')), `double ${i + 1}`).toBeGreaterThanOrEqual(STUPEFIANT);
-      expect(apres, `dé ${i + 1}`).toEqual(jet.reussi ? [...TOUJOURS, ['Diction instinctive', 1], ['Empreint de *Ghur*', 1]] : TOUJOURS);
+      expect(apres, `dé ${i + 1}`).toEqual([...DU_LIEU, ...(jet.reussi ? A_LA_REUSSITE : [])]);
     }
     expect(new Set(jets.map(({ jet }) => jet.reussi)), 'prémisse : réussites et échecs').toEqual(new Set([true, false]));
   }, 60_000);
@@ -267,7 +266,7 @@ describe('les DR propres au Test se lisent à l’écran', () => {
     expect([cache.jet, cache.mods, cache.modsDR, cache.cible]).toEqual([null, undefined, undefined, null]);
     vivant('m').dispelledThisRound = true;
     banc.setState({ battle: { ...g().battle! } });
-    expect(lues(jetEnVue().modsDR)).toEqual([...TOUJOURS, ['Diction instinctive', 1], ['Empreint de *Ghur*', 1]]);
+    expect(lues(jetEnVue().modsDR)).toEqual([...DU_LIEU, ['Diction instinctive', 1], ['Empreint de *Ghur*', 1]]);
   });
 });
 
@@ -375,11 +374,6 @@ describe('Contre-sort (LDB 46 l.156)', () => {
     expect(contrer(CHATEAU, DE).rangee.modsDR).toEqual([
       expect.objectContaining({ label: 'Château Reiksguard', dr: -3, ref: { category: 'arcanePhenomena', id: 'chateau-reiksguard' } }),
     ]);
-  });
-
-  it('un DR du lieu que la réussite demande ne compte que sur un Contre-sort réussi', () => {
-    expect(contrer(ETEIGNOIR, DE).dr).toBe(contrer(NUE, DE).dr + ELAN_DE_DISSIPATION);
-    expect(contrer(ETEIGNOIR, 95).dr).toBe(contrer(NUE, 95).dr);
   });
 
   it('manqué, l’incantation contrée se confronte au NI du lieu', () => {

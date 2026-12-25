@@ -7,8 +7,9 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, naitreDOffice } from './cascade.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { fenetreDIncantation, refusDuChoixCritique, refusDeLaForme, refusDuPasDeSurincantation, refusDeLaPose, refusDuReglage } from './fenetreDIncantation';
 import { castSpell, isDispellableCast } from './combatFlow';
 import { ruleDef } from '../engine/policy';
@@ -52,7 +53,7 @@ const FIXTURES = {
     isRitual: true,
     ritual: {
       type: 'Rituel témoin', domains: [], xp: 200, reduced: { domains: ['feu'], cn: 4, xp: 200 },
-      components: '', conditions: '', sacrifices: '', consequences: '',
+      components: '', conditions: '', sacrifices: '', consequences: '', echec: { kind: 'sequence', etapes: [] },
     },
   }),
   degats: epreuve('epreuve-degats', { cn: 0, missile: false, effects: BLESSURES }),
@@ -183,10 +184,10 @@ describe('forme d’arme invoquée et ton de la Prière : le verbe refuse ce que
     expect(refusDeLaForme(banc.getState(), 'corde')).toBeTruthy();
     const posee = vue.forme!.choisie;
     banc.getState().jetRegler('incantation', 'formeConjuree', 'corde');
-    expect(banc.getState().pendingCast!.conjureForm?.weapon).toBe(posee);
+    expect(banc.getState().pendingCast!.formeChoisie).toBe(posee);
     const offerte = vue.forme!.options[vue.forme!.options.length - 1].valeur as string;
     banc.getState().jetRegler('incantation', 'formeConjuree', offerte);
-    expect(banc.getState().pendingCast!.conjureForm?.weapon).toBe(offerte);
+    expect(banc.getState().pendingCast!.formeChoisie).toBe(offerte);
   });
 
   it('un Sort n’a pas de ton de Prière : le ton discret refusé, comme la fenêtre le dit (LDB 40 l.42)', () => {
@@ -204,6 +205,7 @@ function enCombat(banc: Banc) {
   h.spells = ['explosion', 'carreau'];
   banc.setState({ party: [h] });
   banc.getState().lancerLaScene(testScene());
+  naitreDOffice(banc.getState);
   banc.getState().lancerLeCombat('enc-mutants');
   banc.getState().fenetreValider('debutDuRound');
   const b = banc.getState().battle!;
@@ -309,6 +311,7 @@ describe('le NI d’un Sort se lit à un seul site, `castingNumberOf` (B3)', () 
     L.spells = [FIXTURES.rituel.id];
     banc.setState({ battle: null, party: [L] });
     banc.getState().incanterLeSort(L.id, FIXTURES.rituel.id, L.id);
+    avanceEtapeCascade(banc.getState, undefined, () => 'incanter');
     banc.getState().jetLancer('incantation');
     banc.getState().jetImposerLeResultat('incantation', 3);
     expect(banc.getState().pendingCast!.result, 'chemin : le Rituel part au NI réduit').toMatchObject({ cast: true, niRequired: 4 });

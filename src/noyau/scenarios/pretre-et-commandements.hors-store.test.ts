@@ -25,7 +25,7 @@ function mener(): void {
     if (etape()?.kind === 'infraction' || etape()?.kind === 'choixDeclenche') return;
     if (s.pendingAttack) { if (!s.pendingAttack.result) { s.jetLancer('attaque'); s.jetImposerLeResultat('attaque', 5); } s.jetValider('attaque'); }
     else if (s.pendingDefense) { if (!s.pendingDefense.result) s.jetLancer('defense'); s.jetValider('defense'); }
-    else if (s.pendingCascade) avanceEtapeCascade(g, () => 30);
+    else if (s.pendingCascade) avanceEtapeCascade(g, (e) => (e.kind === 'departageDAgilite' ? undefined : 30));
     else if (s.pendingRoundStart) s.fenetreValider('debutDuRound');
     else return;
     banc.avancer(1);
@@ -55,6 +55,7 @@ function prier(lanceur: string, sort: string, cible: string, de: number): void {
 /** Joue chaque Round selon `plan`, la main rendue à chaque héros une fois ; rend le Round atteint. */
 function jouer(plan: Record<string, ((round: number) => void) | undefined>): number {
   for (let i = 0; i < 400 && g().battle && !g().battle!.over; i++) {
+
     const actif = activeCombatant(g().battle!);
     if (actif?.kind === 'heros' && !g().pendingCascade) {
       plan[actif.id]?.(g().battle!.round);
@@ -94,7 +95,7 @@ it('en trois Rounds, une Action par prêtre : chaque avertissement, son Péché,
         mener();
         expect(etape()).toMatchObject({ kind: 'choixDeclenche', actorId: HEROS.sigmar });
         expect(etape()!.options!.map((o) => o.detail)).toEqual([
-          'Test de Prière Accessible (+20). Réussi : Si la marge est au moins 4 DR, perd 2 Points de Péché ; sinon perd 1 Point de Péché. Raté : rien. Avec 2 Points de Péché, un Test de Prière dont le dé des unités vaut 2 ou moins appelle la Colère des dieux. La pénitence de la semaine est dépensée, le Test réussi ou raté.',
+          'Test de Prière Accessible (+20). Réussi : Si la marge est au moins 4 DR, perd 2 points de Péché ; sinon perd 1 point de Péché. Raté : rien. Avec 2 Points de Péché, un Test de Prière dont le dé des unités vaut 2 ou moins appelle la Colère des dieux. La pénitence de la semaine est dépensée, le Test réussi ou raté.',
           'La pénitence de la semaine n’est pas dépensée.',
         ]);
         avanceEtapeCascade(g, undefined, () => 'oui');

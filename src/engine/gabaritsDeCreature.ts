@@ -20,11 +20,16 @@ import {
 } from './trappingChoices';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, specsLuesSous } from '../data/schemas/catalogue/ids';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
 import type { SkillRef, TalentRef } from '../data/schemas/catalogue/refFormatLivre';
 import type { ChoixDeGabarit, GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 import type { InventaireDAuteur, ObjetsLibres } from '../data/schemas/defs-scenes/scene';
-import type { OptionalSwap } from './statEntry';
+import { SIZE_ORDER } from './size';
+import { traitLisible } from './traits/dispatch';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { tailleDuProfil } from '../data/schemas/catalogue/porteurs';
+import { designationDuTrait, type OptionalSwap } from './statEntry';
 import { CLES_DE_VALEUR_DU_TRAIT, type TraitPose } from '../data/schemas/grammaire/reference';
 
 type Gabarit = EntreeDuDataset<'creatureTemplates'>;
@@ -76,14 +81,22 @@ const lesMontures = (gabarits: readonly GabaritApplique[], cat: Catalogue) => ga
 /** Les groupes de Compétences du gabarit `def` appliqué par `g` : les siens, puis ceux de ses options prises. */
 const competencesDe = (gabarit: Gabarit, g: GabaritApplique) => [...gabarit.competences ?? [], ...optionsPrises(gabarit, g).flatMap((o) => o.competences ?? [])];
 
-/** Le nom de l'option `o` d'un gabarit : sa monture, ses objets, puis ses Compétences à leur bonus. TT 03 l.425, l.443, l.537-565 ;
+/** Les Traits que pose le gabarit `def` appliqué par `g` : les siens, puis ceux de ses options prises. TNP 06 l.17 */
+const traitsPosesPar = (gabarit: Gabarit, g: GabaritApplique): TraitPose[] => [...gabarit.ajouteTraits ?? [], ...optionsPrises(gabarit, g).flatMap((o) => o.ajouteTraits ?? [])];
+
+/** Les Talents du gabarit `def` appliqué par `g` : les siens, puis ceux de ses options prises. TOS 17 l.107-119 */
+const talentsDe = (gabarit: Gabarit, g: GabaritApplique) => [...gabarit.talents ?? [], ...optionsPrises(gabarit, g).flatMap((o) => o.talents ?? [])];
+
+/** Le nom de l'option `o` d'un gabarit : sa monture, ses objets, ses Traits, ses Compétences à leur bonus, puis ses Talents. TT 03 l.425, l.443, l.537-565 ;
  *  MyEdO/game#6016 */
 export function libelleDeLOption(o: NonNullable<Gabarit['options']>[number], cat: Catalogue): string {
   const monture = o.monture === undefined ? [] : [entreeDe('creatures', o.monture.id, cat)?.label ?? o.monture.id];
   const objets = (o.dotations ?? []).flatMap((d) => ('id' in d && typeof d.id === 'string' ? [entreeDe('trappings', d.id, cat)?.label ?? d.id] : []));
+  const traits = (o.ajouteTraits ?? []).map((x) => dataLabel(traitLisible(x, undefined, cat)));
   const competences = (o.competences ?? []).flatMap(({ plus, emplacements }) => emplacements.flatMap((e) =>
     ('id' in e ? [`${entreeDe('skills', e.id, cat)?.label ?? e.id}${e.spec ? ` (${e.spec})` : ''} +${plus}`] : [])));
-  return [...monture, ...objets, ...competences].join(', ');
+  const talents = (o.talents ?? []).flatMap((x) => ('id' in x ? [refLabel('talents', x, undefined, cat)] : []));
+  return [...monture, ...objets, ...traits, ...competences, ...talents].join(', ');
 }
 
 /** Le gabarit `id` du catalogue ; lève s'il en est absent. */
@@ -145,9 +158,18 @@ export function choixParDefautDuGabarit(id: string, porteur: PorteurDArme, cat: 
   return { ...(competences.length ? { competences } : {}), ...(talents.length ? { talents } : {}), ...(Object.keys(dotations).length ? { dotations } : {}) };
 }
 
+/** La créature `id` porte-t-elle, imprimé ou facultatif, l'un des Traits de `admet`, à une Taille d'au plus la sienne ?
+ *  TNP 12 l.7 */
+function admise(admet: NonNullable<Gabarit['admet']>, id: string, cat: Catalogue): boolean {
+  const creature = entreeDe('creatures', id, cat);
+  if (!creature) return true;
+  const portes = [...creature.traits, ...creature.optionals.filter((o): o is Extract<typeof o, { id: string }> => 'id' in o)];
+  return portes.some((x) => admet.traits.some((a) => a === x.id)) && SIZE_ORDER[tailleDuProfil(creature, cat)] <= SIZE_ORDER[admet.tailleMax];
+}
+
 /** Les fautes des gabarits `gabarits` appliqués à la créature `creature` (absente : un statbloc) : un emplacement de
  *  Compétence, de Talent ou de dotation sans désignation, une créature que le gabarit exclut (TT 03 l.110, l.220, l.276, l.324) ou
- *  qu'il n'admet pas (TT 10 l.97), deux gabarits d'un groupe exclusif, un gabarit sans celui qu'il requiert
+ *  qu'il n'admet pas (TT 10 l.97 ; TNP 12 l.7), deux gabarits d'un groupe exclusif, un gabarit sans celui qu'il requiert
  *  avant lui (TT 10 l.111), une option inconnue, répétée ou sans celle qu'elle requiert (TT 03 l.425, l.443), une option qui n'admet pas
  *  la créature (TT 03 l.537-565), une seconde monture (TT 03 l.343). */
 export function refusDesGabarits(gabarits: readonly GabaritApplique[], creature: string | undefined, cat: Catalogue): string[] {
@@ -157,6 +179,7 @@ export function refusDesGabarits(gabarits: readonly GabaritApplique[], creature:
     const fautes: string[] = [];
     if (creature !== undefined && gabarit.exclut?.some((x) => x === creature)) fautes.push(t('gabarits.refus.exclu', { gabarit: g.id, creature }));
     if (creature !== undefined && gabarit.seulement && !gabarit.seulement.some((x) => x === creature)) fautes.push(t('gabarits.refus.seulement', { gabarit: g.id, creatures: gabarit.seulement.join(', ') }));
+    if (creature !== undefined && gabarit.admet && !admise(gabarit.admet, creature, cat)) fautes.push(t('gabarits.refus.admet', { gabarit: g.id, creature, traits: gabarit.admet.traits.join(', '), taille: gabarit.admet.tailleMax }));
     const autre = gabarit.exclusif === undefined ? undefined : gabarits.slice(0, rang).find((x) => entreeDe('creatureTemplates', x.id, cat)?.exclusif === gabarit.exclusif);
     if (autre) fautes.push(t('gabarits.refus.exclusif', { gabarit: g.id, autre: autre.id, exclusif: gabarit.exclusif! }));
     if (gabarit.requiert !== undefined && !gabarits.slice(0, rang).some((x) => x.id === gabarit.requiert)) fautes.push(t('gabarits.refus.requiert', { gabarit: g.id, requis: gabarit.requiert }));
@@ -173,7 +196,7 @@ export function refusDesGabarits(gabarits: readonly GabaritApplique[], creature:
       const d = designer(e as Emplacement, g.choix?.competences ?? [], 'skills', cat);
       if ('faute' in d) fautes.push(t('gabarits.refus.competence', { gabarit: g.id, faute: d.faute }));
     }
-    for (const e of gabarit.talents ?? []) {
+    for (const e of talentsDe(gabarit, g)) {
       const d = designer(e as Emplacement, g.choix?.talents ?? [], 'talents', cat);
       if ('faute' in d) fautes.push(t('gabarits.refus.talent', { gabarit: g.id, faute: d.faute }));
     }
@@ -185,11 +208,17 @@ export function refusDesGabarits(gabarits: readonly GabaritApplique[], creature:
   });
 }
 
-/** Ce que les gabarits ajoutent au profil d'un individu : ses Augmentations, son Mouvement, ses Compétences (valeur de
+/** Ce que les gabarits ajoutent au profil d'un individu : ses Augmentations, ses Caractéristiques fixées, son Mouvement, ses Compétences (valeur de
  *  Test sur `base`), ses Talents, ses notes « swap » de Traits retirés, ses Traits ajoutés (le dernier gabarit qui pose
- *  un id l'emporte). */
+ *  un même Trait, `memePose`, l'emporte). */
 export interface DepliageDuProfil {
   charAdvances: Partial<Record<CharKey, number>>;
+  /** EERC 027 l.17 */
+  caracteristiquesFixees: Partial<Record<CharKey, number>>;
+  /** TNP 12 l.7 ; TNP 14 l.5 */
+  traitsAMoitie: string[];
+  /** WBM 14 l.5 */
+  traitsRemplaces: string[];
   mouvement: number;
   skills: SkillRef[];
   talents: TalentRef[];
@@ -197,13 +226,19 @@ export interface DepliageDuProfil {
   traits: TraitPose[];
 }
 
+/** `a` et `b` posent-elles le même Trait ? Une Immunité (Type) par sa désignation (`designationDuTrait`), tout autre Trait
+ *  par son id. LDB 85 l.174 */
+export const memePose = (a: TraitPose, b: TraitPose, cat: Catalogue): boolean =>
+  a.id === b.id && (!entreeDe('traits', a.id, cat)?.capabilities?.damageImmunityByArg || designationDuTrait(a) === designationDuTrait(b));
+
 /** Le Trait `imprime` que la pose d'un gabarit `pose` complète : les champs que `pose` porte l'emportent, ceux qu'elle
- *  tait restent ceux d'`imprime` ; une valeur posée, sous l'une de ses clés, remplace toute la valeur imprimée.
- *  TT 10 l.117-227 ; MyEdO/game#6109 */
+ *  tait restent ceux d'`imprime` ; une valeur posée, sous l'une de ses clés, remplace toute la valeur imprimée, sauf un
+ *  Indice imprimé supérieur. TT 10 l.117-227 ; TNP 13 l.13 ; EERC 027 l.19 ; MyEdO/game#6109 */
 export function completerLaPose<T extends TraitPose>(imprime: T, pose: TraitPose): T | TraitPose {
   const garde: Partial<TraitPose> = { ...imprime };
   if (CLES_DE_VALEUR_DU_TRAIT.some((k) => pose[k] !== undefined)) for (const k of CLES_DE_VALEUR_DU_TRAIT) delete garde[k];
-  return { ...garde, ...pose };
+  const indice = typeof imprime.value === 'number' && typeof pose.value === 'number' ? { value: Math.max(imprime.value, pose.value) } : {};
+  return { ...garde, ...pose, ...indice };
 }
 
 /** Le dépliage des gabarits `gabarits` sur le profil `base` (celui où se lisent les avances des Compétences d'auteur),
@@ -219,6 +254,9 @@ export function deplierLeProfil(
   const fautes = refusDesGabarits(gabarits, undefined, cat);
   if (fautes.length) throw new Error(`gabarits de créature : ${fautes.join(' ; ')} (#6005)`);
   const charAdvances: Partial<Record<CharKey, number>> = {};
+  const caracteristiquesFixees: Partial<Record<CharKey, number>> = {};
+  const traitsAMoitie: string[] = [];
+  const traitsRemplaces: string[] = [];
   const skills: SkillRef[] = [...auteur];
   const talents: TalentRef[] = [];
   const optionals: OptionalSwap[] = [];
@@ -235,6 +273,9 @@ export function deplierLeProfil(
   for (const g of gabarits) {
     const def = gabaritDe(g.id, cat);
     for (const [k, n] of Object.entries(def.caracteristiques)) charAdvances[k as CharKey] = (charAdvances[k as CharKey] ?? 0) + n!;
+    Object.assign(caracteristiquesFixees, def.caracteristiquesFixees);
+    for (const k of def.moitie?.caracteristiques ?? []) charAdvances[k] = (charAdvances[k] ?? 0) + Math.floor(baseDuLivre[k] / 2) - baseDuLivre[k];
+    traitsAMoitie.push(...def.moitie?.traits ?? []);
     mouvement += def.mouvement ?? 0;
     for (const { plus, emplacements } of competencesDe(def, g)) {
       for (const e of emplacements) {
@@ -249,7 +290,7 @@ export function deplierLeProfil(
         }
       }
     }
-    for (const e of def.talents ?? []) {
+    for (const e of talentsDe(def, g)) {
       const d = designer(e as Emplacement, g.choix?.talents ?? [], 'talents', cat);
       if ('faute' in d) continue;
       for (const x of d.designations) {
@@ -260,14 +301,18 @@ export function deplierLeProfil(
         else talents.push(ref);
       }
     }
-    if (def.retireTraits) optionals.push({ note: 'swap', label: def.label, remove: [...def.retireTraits], grant: [] });
-    for (const pose of def.ajouteTraits ?? []) {
-      const i = traits.findIndex((x) => x.id === pose.id);
+    const poses = traitsPosesPar(def, g);
+    const reposes = (id: string) => poses.some((p) => p.id === id);
+    const retires = (def.retireTraits ?? []).filter((id) => !reposes(id));
+    traitsRemplaces.push(...(def.retireTraits ?? []).filter(reposes));
+    if (retires.length) optionals.push({ note: 'swap', label: def.label, remove: retires, grant: [] });
+    for (const pose of poses) {
+      const i = traits.findIndex((x) => memePose(x, pose, cat));
       if (i >= 0) traits[i] = completerLaPose(traits[i], pose);
       else traits.push(pose);
     }
   }
-  return { charAdvances, mouvement, skills, talents, optionals, traits };
+  return { charAdvances, caracteristiquesFixees, traitsAMoitie, traitsRemplaces, mouvement, skills, talents, optionals, traits };
 }
 
 /** Ce que les dotations des gabarits `gabarits` et de leurs options prises ajoutent à l'inventaire d'auteur `inventaire`

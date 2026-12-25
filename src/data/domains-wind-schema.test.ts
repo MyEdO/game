@@ -2,7 +2,7 @@
  * Le champ `windModifiers` (`schemas/defs/domains.ts`) est conçu sur les HUIT rubriques de Vent des
  * Vents de Magie, pas sur la seule Hysh : les sept autres Vents sont curés par leurs lots respectifs
  * et doivent entrer TELS QUELS, sans nouvelle forme de schéma. Ce module le prouve trois fois :
- *  1. les sept rubriques restantes PARSENT contre le schéma réel ;
+ *  1. les sept rubriques restantes PARSENT contre le schéma réel, leur prose adressée comme au catalogue ;
  *  2. chaque `desc` transcrite ici est retrouvée VERBATIM dans le span du folio déclaré du Source
  *     (`auditFolio`, même mécanique que `book-source-integrity.test.ts`) — le folio est LU, pas deviné.
  *  3. tout Vent DÉJÀ curé dans `domains.json` porte EXACTEMENT la rubrique transcrite ici.
@@ -20,16 +20,16 @@ const BOOK = 'vents-de-la-magie';
 
 /** VDM 05 l.42 (Chamon, folio 67). */
 const CHAMON_EQUATEUR =
-  "Ainsi, les Personnages qui voyagent en direction de l'équateur subissent un malus de −1 DR aux Tests de Focalisation (*Chamon*).";
+  "Dans le Vieux Monde, les sorciers Dorés ont accès à *Chamon* la plupart du temps. Comme c'est un vent lourd, il a tendance à se déposer près des pôles. Ainsi, les Personnages qui voyagent en direction de l'équateur subissent un malus de −1 DR aux Tests de Focalisation (*Chamon*).";
 /** VDM 05 l.44. */
 const CHAMON_METAUX =
   "Dans les endroits où l'on trouve des métaux en grande quantité (comme les mines des régions riches en gisements, les salles du trésor, les navires à vapeur des nains…), les Personnages reçoivent un bonus de +1 DR aux Tests de Focalisation (*Chamon*).";
 /** VDM 06 l.36 (Ghyran, folio 79). */
 const GHYRAN_EAU =
-  "Les Tests de Focalisation (*Ghyran*) ont un bonus de +1 DR là où l'eau est abondante (un ruisseau ne sera pas suffisant, contrairement aux fleuves, lacs et océans), mais subissent un malus de −1 DR dans les milieux secs.";
+  "Les énergies magiques de *Ghyran* tombent à la surface du sol comme de la pluie et forment des étangs que seuls ceux capables de détecter les Vents de Magie peuvent voir. Ces réservoirs magiques s'écoulent dans des cours d'eau naturels. C'est pour cela qu'ils sont étroitement liés au pouvoir de *Ghyran*, à l'instar de toute végétation et chose vivante. Les Tests de Focalisation (*Ghyran*) ont un bonus de +1 DR là où l'eau est abondante (un ruisseau ne sera pas suffisant, contrairement aux fleuves, lacs et océans), mais subissent un malus de −1 DR dans les milieux secs.";
 /** VDM 06 l.38. */
 const GHYRAN_SAISONS =
-  "Les Tests de Focalisation (*Ghyran*) bénéficient de +1 DR pendant les mois de Sommerzeit et de Vorgeheim, mais subissent un malus de −1 DR durant ceux de Ulriczeit et Vorhexen.";
+  "Les pouvoirs des sorciers de Jade ont tendance à croître et à décroître selon les saisons, étant intimement liés à celui de la nature : ils sont vigoureux au printemps, puissants pendant l'été, diminués en automne et affaiblis durant l'hiver. Les Tests de Focalisation (*Ghyran*) bénéficient de +1 DR pendant les mois de Sommerzeit et de Vorgeheim, mais subissent un malus de −1 DR durant ceux de Ulriczeit et Vorhexen.";
 /** VDM 07 l.48 (Azyr, folio 91). */
 const AZYR_HAUTEUR =
   "Les lanceurs de sorts qui se servent du Domaine des Cieux obtiennent un bonus de +1 DR aux Tests de Focalisation lorsqu'ils se trouvent dans des tours ou sur des collines élevées. S'ils sont au sommet de hautes montagnes ou à bord d'un appareil en plein vol, ce bonus passe à +2 DR.";
@@ -47,7 +47,7 @@ const GHUR_SAUVAGE =
   "*Ghur* n'occupe pas facilement les environnements urbains, les Tests de Focalisation (*Ghur*) subissent donc −1 DR dans les villes et −2 DR dans les cités. Le Vent d'Ambre est plus facile à percevoir dans les régions sauvages du Vieux Monde où les Tests de Focalisation (*Ghur*) ont un bonus de +1 DR en pleine nature. Dans les régions vraiment reculées où de nombreuses bêtes chassent ou se rassemblent, il est de +2 DR.";
 /** VDM 11 l.44. */
 const GHUR_MIDDENHEIM =
-  "La cité de Middenheim est une exception notable puisqu'une puissante Source de *Ghur* émane des profondeurs du rocher du Fauschlag. Les Tests de Focalisation (*Ghur*) qui y sont effectués ont un bonus de +2 DR.";
+  "La cité de Middenheim est une exception notable puisqu'une puissante Source de *Ghur* émane des profondeurs du rocher du Fauschlag. Les Tests de Focalisation (*Ghur*) qui y sont effectués ont un bonus de +2 DR. Pour plus d'informations, consultez **Middenheim - La Cité du Loup Blanc**.";
 
 const foc = ['focalisation'] as const;
 const mod = (dr: number, when: string[], page: number, desc: string) => ({
@@ -143,7 +143,10 @@ const SEPT_VENTS = [
 
 describe('windModifiers — le champ accueille les HUIT Vents sans modification du schéma (#729)', () => {
   it('les 7 rubriques restantes parsent contre le schéma réel de domains.json', () => {
-    const r = parserSousCatalogue(schema, SEPT_VENTS, catalogueDuProcessus());
+    const adressees = SEPT_VENTS.map((v) => ({
+      ...v, windModifiers: v.windModifiers.map(({ desc: _transcrite, ...m }, i) => ({ ...m, descRef: findDomainById(v.id)?.windModifiers?.[i]?.descRef })),
+    }));
+    const r = parserSousCatalogue(schema, adressees, catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`)).toEqual([]);
   });
 
@@ -155,7 +158,7 @@ describe('windModifiers — le champ accueille les HUIT Vents sans modification 
     const cures = SEPT_VENTS.filter((v) => findDomainById(v.id)?.windModifiers);
     expect(cures.map((v) => v.id)).toEqual(['metal', 'vie', 'cieux', 'ombres', 'mort', 'feu', 'bete']);
     for (const v of cures) {
-      expect(findDomainById(v.id)?.windModifiers).toEqual(v.windModifiers);
+      expect(findDomainById(v.id)?.windModifiers?.map(({ descRef: _adresse, ...m }) => m)).toEqual(v.windModifiers);
     }
   });
 

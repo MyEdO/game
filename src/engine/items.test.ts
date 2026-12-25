@@ -304,7 +304,7 @@ describe('ensureDefaultLoadout', () => {
     expect(c.activeLoadoutId).toBe(lo.id);
   });
 
-  it('crée TOUJOURS deux sets : le 2nd porte la 1re arme à distance (sinon vide)', () => {
+  it('un porteur d’arme a deux sets : le 2nd porte la 1re arme à distance (sinon vide)', () => {
     const c = hero([
       w('e', 'Epee', { subType: 'Base', hands: 1 }),
       w('arc', 'Arc', { kind: 'distance', subType: 'Arc', hands: 2, equipped: true, damage: { plusBF: false, flat: 9 } }),
@@ -315,6 +315,12 @@ describe('ensureDefaultLoadout', () => {
     const soloMelee = hero([w('e', 'Epee', { subType: 'Base', hands: 1 })]);
     ensureDefaultLoadout(soloMelee, CAT);
     expect(soloMelee.loadouts!.map((l) => l.main)).toEqual(['e', undefined]);
+  });
+
+  it('sans aucune arme, un seul set, vide', () => {
+    const c = hero([]);
+    ensureDefaultLoadout(c, CAT);
+    expect([c.loadouts!.map((l) => loadoutLabel(l, c, CAT)), c.activeLoadoutId]).toEqual([['Mains nues'], c.loadouts![0].id]);
   });
 
   it('héros sans arme distance équipée : actif = Set I ; sans mêlée : actif = Set II', () => {
@@ -792,5 +798,13 @@ describe('un contenant quitte le sac (LDB 64 l.5)', () => {
     const c = garni();
     retirerLesUnites(c, prisesEntieres(c, [c.items![0]]), [], undefined, CAT);
     expect(c.items!.map((i) => i.uid)).toEqual(['gourde']);
+  });
+});
+
+describe('Ithilmar : Encombrement 1 au moins hors du port (HEPG 09 l.74)', () => {
+  it('le heaume en ithilmar compte 1 transporté, 0 porté', () => {
+    const heaume = itemFromTrappingById('heaume-en-ithilmar', idsDeTest)!;
+    expect(totalEncumbrance({ items: [heaume] } as unknown as Combatant)).toBe(1);
+    expect(totalEncumbrance({ items: [{ ...heaume, equipped: true }] } as unknown as Combatant)).toBe(0);
   });
 });

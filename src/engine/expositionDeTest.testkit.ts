@@ -1,10 +1,12 @@
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { TAILLES_DU_BANC } from './tailles.testkit';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
 
 /** Ce que lit l'Exposition (`engine/exposure`) : sa règle, déclarée des deux côtés du cœur, ses États, le jet de
  *  Résistance, la pénalité sans Manteau et la dissipation de ses pénalités. LDB 18 l.326-334 ; CRB 037 l.55-59 */
 export const LIVRE_D_EXPOSITION = {
+  'sizes.json': TAILLES_DU_BANC,
   'regles.json': [{ id: 'exposition', type: 'regles', label: 'Exposition', source, desc: 'Exposition du témoin.',
     penaliteDEchec: 'caracteristiques', chuteSansCritique: false,
     variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 170 }, penaliteDEchec: 'desavantage', chuteSansCritique: true, rangees: [
