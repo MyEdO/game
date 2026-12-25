@@ -74,9 +74,10 @@ export function solDEtage(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue
   return undefined;
 }
 
-/** Le sol (m) sous un décor : celui de l'étage de maison où il est posé (`solDEtage`), sinon celui de sa case. */
+/** Le sol (m) sous un décor : celui de l'étage de maison où il est posé (`solDEtage`), sinon celui de sa case, ou de la rue
+ *  sur une scène sans cases. */
 export const solDuDecor = (scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number =>
-  solDEtage(scene, ent, cat) ?? heightAt(scene, ent.pos.x, ent.pos.y, ent.z ?? 0);
+  solDEtage(scene, ent, cat) ?? (scene.deplacement === 'libre' ? 0 : heightAt(scene, ent.pos.x, ent.pos.y, ent.z ?? 0));
 
 /** Le PIED d'un décor, en mètres : le dessus de son support à l'aplomb de son ancre quand son appui tient, sinon le sol
  *  sous lui (`solDuDecor`). */

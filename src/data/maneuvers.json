@@ -5599,6 +5599,60 @@
     ]
   },
   {
+    "id": "pluie-de-braises",
+    "type": "maneuvers",
+    "label": "Pluie de braises",
+    "kind": "souffle",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "surLeTrajet",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "esquive"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "en-flammes"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 83,
+      "note": "SWC 06 l.83"
+    },
+    "stake": "Un Test d’Esquive Intermédiaire (+0) raté donne 1 État En flammes.",
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "souffle-de-feu"
+    }
+  },
+  {
     "id": "s-essuyer-les-yeux",
     "type": "maneuvers",
     "label": "S’essuyer les yeux",

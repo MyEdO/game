@@ -655,19 +655,22 @@ export const franchirLaGardeSchema = nommerChamps(z.strictObject({ type: z.liter
 export const leverLeBlocusSchema = nommerChamps(z.strictObject({ type: z.literal('leverLeBlocus'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
 
 /** Un Effet `engendrer` désigne ce que rend son générateur, et rien d'autre : un personnage pour un PNJ, un lieu, facultatif,
- *  pour un établissement ; ses dés imposés sont ceux d'étapes du générateur, dans l'étendue de leur table ; les étapes qu'il
- *  relance (`relance`), celles d'un générateur d'établissement.
+ *  pour un établissement, un compagnon pour un tirage qui lie deux héros ; ses dés imposés sont ceux d'étapes du générateur,
+ *  dans l'étendue de leur table ; les étapes qu'il relance (`relance`), celles d'un générateur d'établissement.
  *  MyEdO/game#7489 */
-const controleDeLaSortieEngendree = raffinementDeCatalogue<{ generateur: { id: string }; entityId?: unknown; lieu?: unknown; des?: Readonly<Record<string, number>>; relance?: readonly string[] }>((lire) => {
+const controleDeLaSortieEngendree = raffinementDeCatalogue<{ generateur: { id: string }; entityId?: unknown; lieu?: unknown; avec?: unknown; des?: Readonly<Record<string, number>>; relance?: readonly string[] }>((lire) => {
   const cat = lire.catalogueLu('generateur', 'table', 'especesAleatoires', 'carrieresAleatoires', 'species');
-  return ({ generateur, entityId, lieu, des, relance }, ctx) => {
+  return ({ generateur, entityId, lieu, avec, des, relance }, ctx) => {
     const gen = entreeDe('generateurs', generateur.id, cat());
     if (!gen) return;
     const dire = (path: string[], message: string) => ctx.addIssue({ code: 'custom', path, message: `engendrer : « ${gen.id} » ${message}` });
     const { genre } = gen.sortie;
+    const lie = genre === 'heros' && gen.sortie.avec === true;
     if (genre === 'pnj' && entityId === undefined) dire(['entityId'], 'rend un PNJ, « entityId » nomme le personnage qui le devient');
     if (genre !== 'pnj' && entityId !== undefined) dire(['entityId'], 'ne rend pas un PNJ, « entityId » est refusé');
     if (genre !== 'etablissement' && lieu !== undefined) dire(['lieu'], 'ne rend pas un établissement, « lieu » est refusé');
+    if (lie && avec === undefined) dire(['avec'], 'lie deux héros, « avec » nomme le compagnon');
+    if (!lie && avec !== undefined) dire(['avec'], 'ne lie pas deux héros, « avec » est refusé');
     if (genre !== 'etablissement' && relance !== undefined) dire(['relance'], 'ne rend pas un établissement, « relance » est refusé');
     for (const [i, id] of (relance ?? []).entries()) if (!gen.etapes.some((e) => e.id === id)) dire(['relance', String(i)], `n’a pas d’étape « ${id} »`);
     for (const { chemin, message } of fautesDesDesImposes(gen, des ?? {}, cat())) ctx.addIssue({ code: 'custom', path: ['des', ...chemin], message });
@@ -677,19 +680,22 @@ const controleDeLaSortieEngendree = raffinementDeCatalogue<{ generateur: { id: s
 /** Tire les étapes du générateur `generateur` (`generateurs.json`), une à une à la porte des jets, hors celles que `des`
  *  impose, et en écrit la sortie : le personnage `entityId` de la scène devient le PNJ tiré ; une affaire se pose en
  *  objectif, d'id celui du générateur ; un établissement réécrit celui que `lieu` désigne, ou s'ajoute au lieu, par défaut
- *  celui du groupe. `relance` garde le tirage de l'établissement et n'en rejette que ces étapes ; l'offre d'un établissement
- *  l'écrit sans `lieu`, que sa prise remplit (`avecLEtablissement`). MyEdO/game#7489 */
+ *  celui du groupe ; un tirage de héros se garde sur la fiche du porteur, lié au compagnon `avec`. `relance` garde le tirage
+ *  de l'établissement et n'en rejette que ces étapes ; l'offre d'un établissement l'écrit sans `lieu`, que sa prise remplit
+ *  (`avecLEtablissement`). MyEdO/game#7489 */
 export const engendrerSchema = nommerChamps(z.strictObject({
   type: z.literal('engendrer'),
   generateur: ref('generateur'),
   entityId: ref(PERSONNAGES_DE_LA_SCENE).optional(),
   lieu: refDeLieuSchema.optional(),
+  avec: z.string().min(1).optional(),
   des: desDesEtapesSchema.optional(),
   relance: z.array(z.string().min(1)).min(1).optional(),
 }).check(controleDeLaSortieEngendree), {
   type: { label: "type" }, generateur: { label: "générateur", texte: { regime: "technique" } },
   entityId: { label: "personnage", texte: { regime: "technique" }, hint: "Celui que le générateur réécrit, pour une sortie « PNJ »" },
   lieu: { label: "lieu", hint: "Pour une sortie « Établissement » : le lieu qui le reçoit, ou celui de ses établissements qui le devient ; absent, le lieu du groupe" },
+  avec: { label: "compagnon", texte: { regime: "technique" }, hint: "Pour une sortie « Héros » qui lie deux personnages : l’id de l’autre" },
   des: { label: "dés imposés", texte: { regime: "technique" }, hint: "Le dé naturel des étapes que l’auteur fixe ; les autres se tirent" },
   relance: { label: "étapes relancées", texte: { regime: "technique" }, hint: "Pour un établissement déjà tiré : les seules étapes qui se tirent de nouveau, les autres gardent leur dé" },
 });

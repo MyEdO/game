@@ -32,6 +32,7 @@
  *     DÉJÀ CHIFFRÉS par le flux propriétaire via `meta` NEUTRE (`aggregateFlatDR`/`aggregateCapTo`/
  *     `aggregateOpposeSl`, `CascadeStepMeta`) ; par défaut 0/absent.
  */
+import type { Weather } from '../engine/travelStages';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { IconId } from '../data/schemas/icons';
 import type { Get, Set } from './flowTypes';
@@ -102,6 +103,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { memeSource } from '../engine/suspension';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import { piloteTientLeMonde } from './netOwnership';
 import { tenuParUnHumain, seatOwns, conduitParLeSiegeDuMonde } from './sieges';
 import { tirageVisible } from './netOwnership';
 import { porteurParId } from './monde/combatants';
@@ -389,8 +391,9 @@ export function surfaceDesEtapes(get: Get, steps: readonly CascadeStep[]): Surfa
  * ELLE EST KEYÉE PAR LE PORTEUR (#1426), jamais par son TYPE — un héros (en combat comme hors
  * combat), un ennemi, le MONDE passent par le MÊME appel, et la RÉSOLUTION du porteur comme celle du
  * siège qui le tient appartiennent au module de tenue (`sieges.tenuParUnHumain`, qui y
- * route la sentinelle du monde). Cette fonction n'ajoute donc QUE la cadence : la fenêtre s'ouvre si
- * un siège humain tient le porteur et que la cadence n'est pas déférée à un automate. L'option de
+ * route la sentinelle du monde). Cette fonction n'ajoute donc QUE la cadence et le pilote : la fenêtre s'ouvre si
+ * un siège humain tient le porteur, que la cadence n'est pas déférée à un automate, et que le PILOTE IA ne joue pas
+ * le geste du monde pour lui (`piloteTientLeMonde`, MyEdO/game#7625). L'option de
  * confort « Dés fixés » n'entre PAS dans la surface : elle ne gate que la POSE du dé
  * (`netOwnership.canFixDie`), jamais le fait de VOIR le jet.
  *
@@ -398,7 +401,7 @@ export function surfaceDesEtapes(get: Get, steps: readonly CascadeStep[]): Surfa
  * au site ; les sites divergent (#1265).
  */
 export function surfaceOf(get: Get<Jeu>, porteurId: string | undefined): boolean {
-  if (cadenceAuto()) return false;
+  if (cadenceAuto() || piloteTientLeMonde(porteurId)) return false;
   return tenuParUnHumain(get(), porteurId);
 }
 
@@ -662,7 +665,7 @@ export interface GroupeDuTest extends Omit<OptionsDuGroupe, 'extraMod' | 'sense'
 }
 
 /** Ce que la ligne de chaque candidat déclare : sa Difficulté, la même pour tous ou la sienne, le sens sollicité, les
- *  modificateurs du Test et le monde où ils se jugent, son contexte, sa menace, ceux posés sur la cible, ses sources d'Avantage et de Désavantage et le pont (`RollLineSpec`). */
+ *  modificateurs du Test et le monde où ils se jugent, son contexte, sa menace, ceux posés sur la cible, ses sources d'Avantage et de Désavantage, le pont et le temps (`RollLineSpec`). */
 export interface LigneDuGroupe {
   difficulty: Difficulty | ((actor: Combatant) => Difficulty);
   sources?: (actor: Combatant) => readonly LigneDeSource[];
@@ -676,6 +679,7 @@ export interface LigneDuGroupe {
   vsStatus?: SujetContextualise['vsStatus'];
   surLaCible?: ModLine[];
   pont?: string;
+  temps?: (actor: Combatant) => Weather | undefined;
   whenHolds?: RollLineSpec['whenHolds'];
   /** Le canal de combat du Test d'un jeteur SEUL : sa valeur suit le canal, qu'aucun Soutien ne fond. */
   combat?: Extract<RollLineCombat, { kind: 'test' }>;
@@ -695,7 +699,7 @@ export function candidatsDuTest(
 ): { propose: JetDuGroupe; acteur: Combatant; candidats: CandidatDuTest[]; voie?: IdDeVoie; voies?: CascadeStep['voies'] } | null {
   if (Array.isArray(voies) && voies.length > 1) {
     const { impose } = groupe;
-    const tentables = impose ? (voies as readonly VoieDuTest[]).filter((v) => peutTenter(impose, v.test, cat)) : voies;
+    const tentables = impose ? (voies as readonly VoieDuTest[]).filter((v) => peutTenter(impose, { ...v.test, contexte: ligne.contexte }, cat)) : voies;
     const parVoie = new Map<IdDeVoie, NonNullable<ReturnType<typeof candidatsDuTest>>>();
     // LDB 12 l.195
     for (const v of tentables.length ? tentables : voies) {
@@ -752,6 +756,7 @@ export function candidatsDuTest(
         ...(sources.length ? { sources } : {}),
         ...(surLeDR.length ? { surLeDR } : {}),
         ...(ligne.pont !== undefined ? { pont: ligne.pont } : {}),
+        temps: ligne.temps?.(actor),
         whenHolds: ligne.whenHolds,
       }, cat);
       return { value, base: montee.base, ...(montee.mods ? { mods: montee.mods } : {}), ...(montee.modsDR ? { modsDR: montee.modsDR } : {}), ...cibleMesuree(montee), ...(soutien && (soutien.count > 0 || soutien.avantage) ? { support: soutien } : {}) };
@@ -980,19 +985,19 @@ export function ouvrirLEtape(get: Get, set: Set, step: CascadeStep, title: strin
 }
 
 /** Le Test du GROUPE (#6561) : le proposé de `candidatsDuTest` jette, les joueurs retiennent d'autres participants
- *  (réglage `participants`). `sansSoutien` : LDB 12 l.197. */
+ *  (réglage `participants`). `sansSoutien` : LDB 12 l.197. `membres` : ceux de la compagnie qui le passe, le groupe par défaut. */
 export function openPartyTest(
   get: Get, set: Set,
-  spec: { skill: RefDesignee; characteristic?: CharKey; sansSoutien?: boolean; sense?: PairedSense; menace?: MenaceId; actionLabel: string; difficulty: LigneDuGroupe['difficulty']; stake: StakeRef | undefined },
+  spec: { skill: RefDesignee; characteristic?: CharKey; sansSoutien?: boolean; sense?: PairedSense; menace?: MenaceId; contexte?: ContexteDeTest; membres?: readonly Combatant[]; actionLabel: string; difficulty: LigneDuGroupe['difficulty']; stake: StakeRef | undefined },
   kind: GenreDEtape,
   meta?: CascadeStepMeta,
 ): void {
-  const { skill, characteristic, sansSoutien, sense, menace, actionLabel, difficulty, stake } = spec;
+  const { skill, characteristic, sansSoutien, sense, menace, contexte, actionLabel, difficulty, stake } = spec;
   const cat = catalogueDu(get());
   const step = monoStep({
     id: idDansLaSequence(get, kind, 'test'), kind, label: composeRollLabel(undefined, actionLabel, { skill, characteristic }, cat), difficulty, stake,
-    ...(menace ? { menace } : {}), ...(meta ? { meta } : {}),
-    groupe: { membres: get().party, ...(sansSoutien ? { sansSoutien } : {}) }, test: { skill, characteristic }, ligne: { sense, whenHolds: conditionsTenues(get()) },
+    ...(menace ? { menace } : {}), ...(contexte ? { contexte } : {}), ...(meta ? { meta } : {}),
+    groupe: { membres: spec.membres ?? get().party, ...(sansSoutien ? { sansSoutien } : {}) }, test: { skill, characteristic }, ligne: { sense, whenHolds: conditionsTenues(get()) },
   }, cat);
   if (step) ouvrirLEtape(get, set, step, actionLabel);
 }
@@ -1705,10 +1710,14 @@ export type PolitiqueDeGarde = (get: Get, etape: TableSpec, jets: DeuxJets) => 0
 export type GardeImposee = (get: Get, etape: unknown, jets: readonly [{ roll: number }, { roll: number }]) => 0 | 1;
 
 /** La politique par défaut : le dé naturel le plus haut, le premier à égalité. */
-export const plusHaut = (_get: Get, _etape: unknown, [a, b]: readonly [{ roll: number }, { roll: number }]): 0 | 1 => (b.roll > a.roll ? 1 : 0);
+export function plusHaut(_get: Get, _etape: unknown, [a, b]: readonly [{ roll: number }, { roll: number }]): 0 | 1 {
+  return b.roll > a.roll ? 1 : 0;
+}
 
 /** Le dé naturel le plus bas, le premier à égalité. CRB 086 l.304 */
-export const plusBas = (_get: Get, _etape: unknown, [a, b]: readonly [{ roll: number }, { roll: number }]): 0 | 1 => (b.roll < a.roll ? 1 : 0);
+export function plusBas(_get: Get, _etape: unknown, [a, b]: readonly [{ roll: number }, { roll: number }]): 0 | 1 {
+  return b.roll < a.roll ? 1 : 0;
+}
 
 /**
  * CONSTRUCTEUR de l'étape de GARDE (#6002) : l'étape à table ou à dé nu `etape` est DOUBLÉE. Ses deux jets sont tirés AU
@@ -1942,7 +1951,7 @@ export interface DieStepSpec {
   seuil?: SeuilDeSauvegarde;
   /** LECTURE DÉ PAR DÉ d'un lot (`CascadeDeDecl.chacunSous`). MDG 14 l.187-202 */
   chacunSous?: number;
-  /** Tirage que seul le siège MJ lit (`CascadeDeDecl.auMJ`). MyEdO/game#7472 */
+  /** Tirage que seul le siège MJ lit (`CascadeDeTirage.auMJ`). MyEdO/game#7472 */
   auMJ?: true;
   /** CHARGE de l'étape de sauvegarde (#1508) : les seuils restants + la suite du coup suspendu, que
    *  l'applier ré-entre : la donnée vit SUR l'étape. */
@@ -2180,11 +2189,6 @@ export function pushChoice(set: Set, spec: Declaree<ChoiceSpec>): void {
 /** APPEND d'un jet mono à la séquence de combat. */
 export function pushMono(set: Set, spec: Declaree<MonoSpec>, cat: Catalogue = catalogueDuProcessus()): void {
   pushStep(set, (index) => monoStep(declare(spec, index), cat), 'combat');
-}
-
-/** APPEND d'un tirage À POSER à la séquence de combat. */
-export function pushTable(set: Set, spec: Declaree<TableSpec>): void {
-  pushStep(set, (index) => tableStep(declare(spec, index)), 'combat');
 }
 
 /** APPEND d'un tirage DÉJÀ RÉSOLU à la séquence de combat. */

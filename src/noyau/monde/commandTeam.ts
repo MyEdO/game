@@ -26,6 +26,7 @@ import { maxBy } from '../../engine/pick';
 import type { Combatant, Difficulty, LigneDeDR, Weapon } from '../../engine/types';
 import type { BattleState } from '../etat';
 import { sourcesEnVue } from './porteurs';
+import type { VoileDeVue } from './lineOfSight';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { combatConditionCtx } from '../combat/flowEval';
@@ -116,9 +117,9 @@ const CHEF_DE_GUERRE: CapaciteDeChef = {
 /** Le DR que prête à `allie` le plus haut Chef de guerre de son camp qu'il voit, en action, au Test de la seule
  *  Caractéristique `niveauAuDR` de sa forme : son Niveau, au nom de son Talent, tant que `allie` ne l'a pas pris ce Round
  *  (`chefDeGuerreRound`) ; `undefined` sinon. LDB 10 l.1085 ; maison de Seigneur de guerre. PURE. */
-export function drDuChefDeGuerreEnVue(battle: BattleState, scene: Scene | null, allie: Combatant, test: SujetContextualise, cat: Catalogue): LigneDeDR | undefined {
+export function drDuChefDeGuerreEnVue(battle: BattleState, scene: Scene | null, voile: VoileDeVue, allie: Combatant, test: SujetContextualise, cat: Catalogue): LigneDeDR | undefined {
   if (!scene || test.skill || !test.characteristic || allie.chefDeGuerreRound === battle.round) return undefined;
-  const prets = [...sourcesEnVue(battle, scene, allie, (s) => campOf(s) === campOf(allie) && !isOutOfAction(s, cat), cat)]
+  const prets = [...sourcesEnVue(battle, scene, voile, allie, (s) => campOf(s) === campOf(allie) && !isOutOfAction(s, cat), cat)]
     .flatMap((s): LigneDeDR[] => {
       const porte = chefDeGuerreDe(s, cat, 'niveauAuDR');
       return porte?.niveau && porte.def.niveauAuDR === test.characteristic

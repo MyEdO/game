@@ -19,7 +19,7 @@ import { poserBanniere } from './bannieres';
 import { poserPortail } from './portail';
 import { poseDesAppliques } from './appliques';
 import { poserLesAppuis } from './encorbellement';
-import { encombrementDHabillage, estHabillageDeMur } from '../../../data/schemas/grammaire/bati';
+import { encombrementDHabillage, estHabillageDeMur } from '../../../data/schemas/grammaire/encombrementDesAjouts';
 import type { MaisonMarchande } from './comble';
 
 type SceneDuReleve = Pick<Scene, 'metresPerTile' | 'origineDuReleve'>;
@@ -179,7 +179,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
   function shutter(x: number, y: number, z: number, w: number, h: number, bar = false) {
     if (!bar) {
       const [ox, , oz] = pt(0, 0, 0);
-      detail.windowAt(x, y, z, w, h, 0x76513b, Math.floor(ox + oz + x + y), false);
+      detail.windowAt(x, y, z, w, h, 0x76513b, Math.floor(ox + oz + x + y), undefined);
       return;
     }
     box(x, y, z, w + 0.21, h + 0.24, 0.14, 'oak', 0x584730);
@@ -240,7 +240,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
         for (let i = debut; i < atelier.pieces.length; i++) atelier.pieces[i].ornement = true;
       } else if (partie === 'etageNeuf') {
         boards(-1.549, 4.642, 4.946, 5.975, 2.122, 12, 0x9b6946);
-        if (!sansFenetres) for (const x of [-3.02, 0]) detail.windowAt(X(x), 4.69, Z(5.021), L(1.95), 1.543, 0x46584b, 6, false);
+        if (!sansFenetres) for (const x of [-3.02, 0]) detail.windowAt(X(x), 4.69, Z(5.021), L(1.95), 1.543, 0x46584b, 6, undefined);
         for (const x of [-4.354, -1.519, 1.4]) box(X(x), 4.617, Z(5.039), L(0.213), 2.283, 0.251, 'oak', oak);
         box(X(-1.509), 5.811, Z(4.886), L(6.156), 0.22, 1.146, 'oak', sombre);
       } else {
@@ -559,7 +559,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
               else box(b, 1.61 + t * 0.107, 0.119, largeur - 0.081, 0.068, 0.109, 'ash', chene);
             }
             for (const s of [-1, 1]) box(b, 1.61 + s * 0.458, 0.119, largeur + 0.179, 0.118, 0.218, mat, nain ? pierre : bois);
-          } else if (pas > 1.4) windowAt(b, 1.59, 0, Math.min(pas - 0.79, 1.29), riche ? 1.36 : 0.97, teinte, id + k, false, fenetreDuRez(maison.fenetres));
+          } else if (pas > 1.4) windowAt(b, 1.59, 0, Math.min(pas - 0.79, 1.29), riche ? 1.36 : 0.97, teinte, id + k, undefined, fenetreDuRez(maison.fenetres));
         }
         if (maison.sansFenetres || maison.fenetresManuelles) continue;
         for (let f = 1; f < floors; f++) {
@@ -567,7 +567,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
           if (y < bas || y >= haut) continue;
           if (pas > 1.43) {
             const w = Math.min(pas - 0.84, riche ? 1.41 : 1.14);
-            windowAt(b, y + 1.29, 0, w, riche ? 1.59 : 1.17, teinte, id + j + k + f, pas > 2 * w + 0.42 && !quai, maison.fenetres);
+            windowAt(b, y + 1.29, 0, w, riche ? 1.59 : 1.17, teinte, id + j + k + f, pas > 2 * w + 0.42 && !quai ? 'ouverts' : undefined, maison.fenetres);
           }
         }
       }

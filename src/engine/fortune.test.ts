@@ -1,4 +1,5 @@
 import { elanFixe } from './elan.testkit';
+import { BLESSURES_DU_BANC } from './tailles.testkit';
 import { describe, it, expect } from 'vitest';
 import { fateSaveOptions, survivreParLeDestin } from './fortune';
 import { evaluateTest, cibleDuTest } from './tests';
@@ -18,7 +19,7 @@ import { depense, reserve } from '../data/catalogueAvec.testkit';
 const neutre = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
 const CAT = catalogueDeTest({
   ...LIVRE_D_INCANTATION,
-  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du tir', cranCRB: neutre, compteAuSurnombre: neutre, shipboardEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
+  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du tir', blessures: BLESSURES_DU_BANC, cranCRB: neutre, compteAuSurnombre: neutre, shipboardEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
   'regles.json': [...LIVRE_D_INCANTATION['regles.json'], {
     id: 'taille-cible-au-tir', type: 'regles', label: 'Taille de la cible au tir', desc: '', source: { book: 'livre-de-base', page: 162 },
     rangees: RANGEES_DE_REGLE['taille-cible-au-tir'].map((id) => ({ id, label: id, valeur: 0, famille: 'circonstance' as const })),

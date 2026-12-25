@@ -1777,7 +1777,10 @@
                             }
                           },
                           "ignoreTB": false,
-                          "ignoreAP": true
+                          "ignoreAP": true,
+                          "typeDeDegats": {
+                            "id": "feu"
+                          }
                         },
                         {
                           "op": "condition",
@@ -1811,7 +1814,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "L'Égide d'Aqshy : Vous êtes complètement immunisé aux Dégâts de feu non magiques, y compris les attaques de souffle des monstres et ignorez tout État En flammes que vous subissez. Vous recevez le Trait de créature Protection (9+) (voir page 341) contre les attaques de feu magiques, y compris les Sorts du Domaine du Feu."
+                  "text": "L'Égide d'Aqshy : Vous êtes complètement immunisé aux Dégâts de feu non magiques, y compris les attaques de souffle des monstres et ignorez tous les États Enflammé que vous subissez. Vous recevez le Trait de créature Protection (9+) (voir page 341) contre les attaques de feu magiques, y compris les Sorts du Domaine du Feu."
                 }
               ]
             }
@@ -7064,6 +7067,9 @@
                     "perSL": {
                       "every": 1,
                       "amount": 1
+                    },
+                    "typeDeDegats": {
+                      "id": "feu"
                     }
                   },
                   {
@@ -7117,6 +7123,9 @@
                       "n": 1,
                       "sides": 10
                     }
+                  },
+                  "typeDeDegats": {
+                    "id": "feu"
                   }
                 },
                 {
@@ -13832,7 +13841,10 @@
                     "amount": 1
                   },
                   "ignoreTB": false,
-                  "ignoreAP": false
+                  "ignoreAP": false,
+                  "typeDeDegats": {
+                    "id": "feu"
+                  }
                 }
               ]
             }
@@ -13888,7 +13900,10 @@
                                 "de": "incantation"
                               },
                               "ignoreTB": false,
-                              "ignoreAP": false
+                              "ignoreAP": false,
+                              "typeDeDegats": {
+                                "id": "feu"
+                              }
                             }
                           ]
                         }
@@ -13966,7 +13981,10 @@
                   "op": "wounds",
                   "amount": 6,
                   "ignoreTB": false,
-                  "ignoreAP": true
+                  "ignoreAP": true,
+                  "typeDeDegats": {
+                    "id": "feu"
+                  }
                 }
               ]
             }
@@ -14343,7 +14361,10 @@
                                       "de": "incantation"
                                     },
                                     "ignoreTB": false,
-                                    "ignoreAP": true
+                                    "ignoreAP": true,
+                                    "typeDeDegats": {
+                                      "id": "feu"
+                                    }
                                   }
                                 ]
                               }

@@ -50,7 +50,8 @@ const feu = (creature, count, { maison, causes }) => ({
     })),
   }],
 });
-const explosion = (plus = {}) => ops({ op: 'wounds', amount: { sum: [1, { bonusOf: 'force-mentale' }] }, ...plus, ignoreTB: false, ignoreAP: false, localisationAuHasard: true });
+const FEU = { typeDeDegats: { id: 'feu' } };
+const explosion = (plus = {}) => ops({ op: 'wounds', amount: { sum: [1, { bonusOf: 'force-mentale' }] }, ...plus, ignoreTB: false, ignoreAP: false, localisationAuHasard: true, ...FEU });
 
 /** La forme d'après de chaque Sort. */
 const APRES = {
@@ -67,7 +68,7 @@ const APRES = {
     effects: suite(test({ skill: { id: 'resistance' }, difficulty: 'complexe' }, suite(ops(
       etat('aveugle', { value: 2 }),
       { op: 'effetsDeclenches', jusquALaFinDuTourDuPorteur: true, effects: [
-        { trigger: 'onTurnStart', on: 'soi', flow: ops({ op: 'wounds', amount: 10, perSL: { every: 1, amount: 1, de: 'incantation' }, ignoreTB: false, ignoreAP: true }) },
+        { trigger: 'onTurnStart', on: 'soi', flow: ops({ op: 'wounds', amount: 10, perSL: { every: 1, amount: 1, de: 'incantation' }, ignoreTB: false, ignoreAP: true, ...FEU }) },
       ] },
     )))),
     declenches: [{

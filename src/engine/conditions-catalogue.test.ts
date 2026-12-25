@@ -1,3 +1,4 @@
+import { BLESSURES_DU_BANC } from './tailles.testkit';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -37,7 +38,7 @@ function livre(membre: NonNullable<GroupeDeTest['inclut']>[number], resolveHeals
     ...LIVRE_DE_LA_PSYCHOLOGIE,
     'sizes.json': {
       id: 'sizes', type: 'sizes', label: 'Tailles de test', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' },
-      cranCRB: tailles, compteAuSurnombre: tailles, shipboardEnc: tailles, footprintSide: tailles,
+      blessures: BLESSURES_DU_BANC, cranCRB: tailles, compteAuSurnombre: tailles, shipboardEnc: tailles, footprintSide: tailles,
     },
     'groups.json': [
       ...LIVRE_DE_LA_PSYCHOLOGIE['groups.json'], { id: groupe, type: 'groups', label: 'Groupe du verrou', inclut: [membre] },

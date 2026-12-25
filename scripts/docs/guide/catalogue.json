@@ -1,0 +1,74 @@
+[
+  {"titre": "Sorts", "de": ["spells"], "parSousTitre": true, "nom": "Sort", "groupes": ["Magie", "Rituel"]},
+  {"titre": "Bénédictions et Miracles", "de": ["spells"], "parSousTitre": true, "nom": "Sort", "groupes": ["Béni", "Invocation"]},
+  {
+    "titre": "Créatures et PNJ",
+    "de": ["creatures"],
+    "nom": "Créature",
+    "familles": {
+      "Animaux": {"groupes": ["Les bêtes du Reikland", "Animaux et véhicules", "Chiens", "Loups", "Ours", "Sangliers", "Rats Géants", "Araignées Géantes", "Faucons de chasse"], "fiches": ["chauves-souris-ordinaire", "chauve-souris-geantes", "chats-domestiques", "scarabees-geants", "scorpions-geants", "bison", "hiboux-ordinaire", "hiboux-geants", "aigle", "renard", "grenouille", "faucon", "loutre", "lapin", "corneille", "ecureuil", "hermine", "nuees", "gorilles", "castors-geants", "escargots-geants", "vautours", "vers-lanternes", "grignoteurs", "grand-cerf", "l-ombre-du-fleuve", "grand-loup", "loup-blanc", "grand-aigle", "aigle-geant", "faucon-des-montagnes-grises", "heomreth-hibou-geant", "chat-sauvage", "lion-de-guerre-de-chrace", "macareux-a-bec-tranchant", "volee-de-noctecorbes", "arachnarok", "mangeuse-d-hommes-de-la-drakwald-araignee-geante", "jaguars", "tigres-a-dents-de-sabre"]},
+      "Montures et bêtes de trait": {"groupes": ["Montures de guerre", "Montures et bêtes de trait", "Chevaux"], "fiches": ["cheval", "rhinox", "coursier-noir"]},
+      "Monstres": {"groupes": ["Les bêtes monstrueuses du Reikland", "Zoo Impérial", "Créatures d'autrefois", "Monstres répugnants", "Trolls", "Bestiaire des karaks"], "fiches": ["phenix-de-flamme", "phenix-de-givre", "drake-infernal", "jeune-drake-infernal"]},
+      "Créatures de l'eau": {"groupes": ["Bestiaire de la Mer des Griffes", "Bestiaire fluvial"], "fiches": ["pieuvre-des-tourbieres", "brochet-du-stir", "sangsue-cameleon", "leviathan", "il-potente-granchio", "sirene", "wyrm-des-mers", "dragon-barbele", "le-fantasma", "vivaneau-carnivore", "palourde-des-sables", "tortues-dragon", "crabes-geants", "crabe-prometheen", "crocodiles", "serpents-de-mer", "requins", "kraken", "dragon-des-mers"]},
+      "Esprits, élémentaires et créatures de magie": {"groupes": ["Créatures magiques (Les Vents de Magie)", "Familiers animaux", "Objets et carcasses animés"], "fiches": ["naiade", "elementaire-de-mer", "predateur-sanglant", "grain-d-achillee", "elementaire-monstrueuse", "elementaire-enorme", "elementaire-grande", "elementaire-moyenne", "elementaire-petite", "homme-arbre", "licornes", "zoats", "armure-animee", "dryades", "gargouilles", "gardiens-runiques", "farfadets", "treekin", "choses-du-bois-mort"]},
+      "Plantes et champignons": {"groupes": [], "fiches": ["ronce-de-sang", "vers-vegetaux", "corail-des-cavernes", "nuage-de-spores-avide-de-sang", "liane-vipere", "liane-etrangleuse", "epineuse-empaleuse", "monstres-de-la-pourriture"]},
+      "Gobelins, orcs et autres peaux-vertes": {"groupes": ["Les hordes de peaux-vertes", "Gobelins", "Snotlings", "Orcs", "Squigs"], "fiches": ["squig-des-cavernes", "squig-colossal", "gobelin-des-forets", "chamane-gobelin-des-forets", "nuee-de-squigs-des-cavernes", "gobelin-de-la-nuit", "orc-sauvage", "chef-orc-sauvage", "chamane-orc-sauvage", "squig-bondissant", "squig-geant", "idole-sauvage"]},
+      "Morts-vivants": {"groupes": ["Les morts sans repos", "Nécromanciens", "Goules", "Zombies", "Squelettes", "Fantômes & Spectres", "Créatures d’Outre-Tombe", "Vampires"], "fiches": ["mourngul", "chevalier-mort-vivant-revenant", "spectre-middenheim", "hydre-d-os", "momies", "zombie-fongique", "cauchemars", "dragons-zombies", "syrene-bleue"]},
+      "Hommes-bêtes, mutants et guerriers du Chaos": {"groupes": ["Hommes-bêtes, les enfants du Chaos", "Cultistes, les égarés et les damnés", "Ungors, Gors & Bestigors", "Maraudeurs du Chaos", "Guerriers du Chaos", "Sorcier du Chaos"], "fiches": ["ettin-maudit", "molosse-du-chaos-a-trois-tetes", "razorgor", "le-vieux-dos-de-pus", "cultiste-de-la-lune-imprevisible", "peau-de-loup", "centigors", "chien-du-chaos", "tzaangors", "destrier-du-chaos", "acolytes-kairic"]},
+      "Démons": {"groupes": ["Démons, les armées baragouinantes", "Princes démons", "Némésis magiques (Les Vents de Magie)", "Démons du Chaos", "Démons de Khorne", "Démons de Slaanesh", "Démons de Nurgle", "Démons de Tzeentch", "Les perdus et les damnés"], "fiches": []},
+      "Hommes-rats": {"groupes": ["Les ignobles hommes-rats", "Esclaves Skavens", "Membre de Clans Mineurs", "Vermines de Choc", "Clan Skryre", "Clan Eshin", "Clan Pestilens", "Clan Moulder", "Rat Ogre", "Prophète Gris", "Les enfants du Rat Cornu"], "fiches": ["chef-de-meute-du-clan-moulder", "rat-ogre-briseur-d-os", "rat-loup", "experience-unique-du-clan-moulder", "technomage-du-clan-skryre", "prototype-du-clan-skryre", "gnawretch-skrray", "maitre-moulder-skree", "vrisk-gratte-le-fer", "lord-skrolk"]},
+      "Hommes-lézards et bêtes de Lustrie": {"groupes": ["Les bêtes de Lustrie", "Bestiaire lustrien"], "fiches": ["stegadon", "cornu", "carnosaure", "hommes-lezards", "tzku-ta", "crotaz-l"]},
+      "Elfes": {"groupes": ["Peuples d'Ulthuan", "Peuples de Naggaroth"], "fiches": []},
+      "Ogres et géants": {"groupes": ["Ogres (ADE II)"], "fiches": ["ogre", "geant", "gnoblar"]},
+      "Gens ordinaires": {"groupes": ["Les peuples du Reikland", "Citadins", "Juge", "Avocat", "Apothicaire", "Médecin", "Artisan", "Marchand", "Érudit", "Détective", "Villageois", "Batelier", "Riverain", "Herboriste", "Rebouteux"], "fiches": ["marin", "mousse", "officier-mer-des-griffes", "nautonier-mer-des-griffes", "medecin-de-bord", "athlete"]},
+      "Gardes, soldats et chasseurs": {"groupes": ["Hommes du Guet (Villes)", "Gardes (Villages)", "Patrouilleurs Ruraux", "Embarcation de Patrouilleurs Fluviaux", "Répurgateurs", "Soldats & Mercenaires"], "fiches": ["chevalier", "chevalier-commandeur", "soldat", "sergent", "soldat-de-l-avant-garde", "soldat-ostlander-imperial", "humain-guet", "mercenaire-experimente", "chasseur-de-primes-dslf", "garde-noir-de-morr", "fausse-garde-d-honneur"]},
+      "Voleurs et hors-la-loi": {"groupes": ["Jeune Délinquant", "Racoleur", "Protagoniste", "Voyou", "Charlatan", "Faussaire", "Voleur", "Pilleur de Tombes", "Brigands & Hors-la-Loi", "Contrebandiers & Trafiquants", "Naufrageurs & Pirates Fluviaux", "Pègre, guet et chasseurs de primes", "Créanciers", "Naufrageurs, contrebandiers et pirates"], "fiches": ["humain-malfrat", "halfling-voleur", "altdorfer-meurtrier", "brute", "agent-du-spionwerber", "membre-des-neuf-yeux"]},
+      "Religieux et sorciers": {"groupes": ["Religieuse de Shallya", "Moine de Sigmar", "Moine d’Ulric", "Religieuse de Verena", "Prêtre-Voleur de Ranald", "Sorcière", "Druide de la Foi Antique", "Religieuse Novice de Rhya", "Prêtresse de Rhya", "Moine Novice de Taal", "Prêtre-Rôdeur de Taal"], "fiches": ["fanatique-religieux", "enfant-d-ulric", "enfant-d-ulric-humain"]},
+      "Personnages nommés": {"groupes": ["Bestiaire de Middenheim", "Lord Adalbert Knopp-Inzel", "Personnalités de Lustrie"], "fiches": ["bella-la-noire", "pol-dankels", "eusapia-balacanon", "jaego-roth", "long-drong-silver", "wulfrik", "olg-blodsalt", "august-sternwachter", "pere-pedragar", "brunner", "albrecht-le-poisson", "gunna-von-sperren"]}
+    }
+  },
+  {"titre": "Carrières", "de": ["careers"], "nom": "Carrière"},
+  {"titre": "Toutes les Compétences", "de": ["skills"], "nom": "Compétence"},
+  {"titre": "Tous les Talents", "de": ["talents"], "nom": "Talent"},
+  {"titre": "Races", "de": ["especes"], "en5e": "especesCrb", "sans5e": ["Destin", "Résilience"], "nom": "Race", "groupes": ["Humains", "Halflings", "Nains", "Gnomes", "Ogres", "Hauts elfes", "Elfes sylvains"], "lue": true},
+  {"titre": "Armes, armures et objets", "de": ["trappings", "siegeEngines"], "parSousTitre": true, "nom": "Objet"},
+  {"titre": "Atouts et Défauts des objets", "de": ["qualities"], "nom": "Atout ou Défaut"},
+  {"titre": "États", "de": ["etats"], "nom": "État", "lue": true},
+  {"titre": "Psychologie", "de": ["psychologies"], "nom": "Psychologie", "lue": true},
+  {"titre": "Maladies et Symptômes", "de": ["maladies", "symptoms"], "nom": "Maladie", "lue": true},
+  {"titre": "Blessures durables", "de": ["traumas"], "nom": "Blessure durable", "lue": true},
+  {"titre": "Mutations", "de": ["mutations"], "nom": "Mutation", "lue": true},
+  {"titre": "Traits de créature", "de": ["traits", "maneuvers"], "nom": "Trait de créature"},
+  {"titre": "Tous les autres dieux", "de": ["gods"], "nom": "Dieu"},
+  {"titre": "Domaines de magie", "de": ["domains"], "nom": "Domaine de magie", "lue": true},
+  {"titre": "Transports", "de": ["montures", "vehicles"], "nom": "Transport", "lue": true},
+  {"titre": "Traits de navire", "de": ["navalTraits"], "nom": "Trait de navire", "lue": true},
+  {"titre": "Ports et marchandises", "de": ["navalPorts", "cargoes"], "nom": "Commerce"},
+  {"titre": "Jeux de taverne", "de": ["tavernGames"], "nom": "Jeu de taverne", "lue": true},
+  {
+    "titre": "Coups critiques",
+    "nom": "Table",
+    "tables": {
+      "Critique à la tête": ["criticalsTete", "aaCriticalsTete", "crbCriticalsTete"],
+      "Critique au bras": ["criticalsBras", "aaCriticalsBras", "crbCriticalsBras"],
+      "Critique au corps": ["criticalsCorps", "aaCriticalsCorps", "crbCriticalsCorps"],
+      "Critique à la jambe": ["criticalsJambe", "aaCriticalsJambe", "crbCriticalsJambe"]
+    },
+    "lue": true
+  },
+  {"titre": "Panne de vapeur", "nom": "Table", "tables": {"Panne de vapeur": ["steamBreakdowns"]}, "lue": true},
+  {"titre": "Corruption et mutations", "nom": "Table", "de": ["mutationTables"], "deplie": "mutations", "lue": true},
+  {"titre": "Création de personnage", "nom": "Table", "de": ["especesAleatoires", "carrieresAleatoires", "talentsAleatoires"], "lue": true},
+  {
+    "titre": "En mer et sur les fleuves",
+    "nom": "Table",
+    "tables": {
+      "Événements à bord": ["seaBoardEvents"],
+      "Événements au port": ["seaPortEvents"],
+      "Voyage rapide en mer": ["seaFastVoyage"]
+    },
+    "lue": true
+  },
+  {"titre": "Critiques de navire", "nom": "Table", "de": ["critiquesDeCoque"], "rangees": "rangeesDeCritiqueDeCoque", "lue": true},
+  {"titre": "Événements et découvertes", "nom": "Table", "de": ["effectTables"], "rangees": "effectTableRows", "lue": true, "finit": {"vdm-incantateur-hasardeux-domaine": "traits/incantateur-hasardeux", "visions-amanite-mauve-eerc": "trappings/amanite-mauve"}}
+]

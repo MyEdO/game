@@ -43,7 +43,7 @@ const bourseDans = (s: Jeu, id: string): number => toBrass(bourseOf(garanti(plac
 /** Un groupe `g` (son meneur) et `r` de la compagnie, aux bourses `bourses` (en sous), devant le tronc `tronc` qui vend
  *  son service `offrir` au prix de `payeur` ; `r` est réserviste, ou au groupe (`auGroupe`). */
 function auTronc(payeur: PrixSansTirage['payeur'], bourses: { g: number; r: number }, auGroupe = false) {
-  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 2, tientUneReserve: true } });
+  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 2 } });
   banc.getState().creerLaCompagnie('Candidats');
   banc.getState().recruterLeHeros(engage('g'));
   banc.getState().recruterLeHeros(engage('r'));

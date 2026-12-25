@@ -17,7 +17,7 @@ import { pettySpellQuotaFor } from '../../engine/creation';
 import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type CharKey, type Combatant } from '../../engine/types';
 import { armourCastDRPenalty, knowsCastingSkill, castingValue, incantationArcane } from '../../engine/magic';
 import { armourPhysiqueAt, sourcesDArmureA } from '../../engine/armourBypass';
-import { effectiveArmourAt } from '../../engine/characteristics';
+import { effectiveArmourAt, effectiveChar } from '../../engine/characteristics';
 import { domainMissileMods } from '../../engine/domainAttributes';
 import { deFixe } from '../../engine/dice.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -27,7 +27,7 @@ import { woundsFromHit } from '../../engine/woundsCalc';
 import { ficheDEntite, nomDEntite } from './sceneNpc';
 import { actorStatus } from '../../engine/social';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
-import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
+import { sceneEntitySchema, type InventaireDAuteur } from '../../data/schemas/defs-scenes/scene';
 import type { PresetPnj } from '../../data/schemas/defs-scenes/narratif';
 import { emptyScene, type SceneEntity } from './scene';
 import { poserUneTroupe } from '../sceneEdit';
@@ -99,10 +99,9 @@ describe('spawnEnemy — l’objet réel fait céder le Trait qui le résumait (
     { id: 'a-distance', value: 9, arg: 'arbalete', range: 60 }, { id: 'arme', value: 7, arg: 'arme-simple' }, { id: 'armure', value: 2 },
   ] };
 
-  it('une cotte de mailles portée donne ses PA, et le Trait Armure cède', () => {
+  it('une cotte de mailles portée donne ses PA, et le Trait Armure cède là où elle couvre (#7798)', () => {
     const c = spawnEnemy({ ref: 'gobelin' }, 'g-maille', { x: 0, y: 0 }, sourceDeLaGraine, { inventaire: { 'cotte-de-mailles': true } }, cat);
-    expect(paDuCombattant(c)).toEqual({ tete: 0, brasG: 2, brasD: 2, corps: 2, jambeG: 0, jambeD: 0 });
-    expect(c.traits?.some((t) => t.id === 'armure')).toBe(false);
+    expect(paDuCombattant(c)).toEqual({ tete: 1, brasG: 2, brasD: 2, corps: 2, jambeG: 1, jambeD: 1 });
   });
 
   it('une cotte de mailles NON portée ne fait pas céder le Trait Armure', () => {
@@ -167,6 +166,70 @@ describe('spawnEnemy — l’objet réel fait céder le Trait qui le résumait (
   });
 });
 
+it('le Trait que l’auteur précise prend la place du choix imprimé, et de lui seul (#7800)', () => {
+  const base = entreeDe('creatures', 'humain', cat)!;
+  const ne = (optionals?: SpawnExtras['optionals'], arg = 'un au choix') => spawnEnemy({
+    presetCreature: { ...base, traits: [{ id: 'prejuge', arg }, { id: 'peur', value: 1 }], trappings: [] } as CreatureData, presetId: 'pnj',
+  }, 'pnj', undefined, sourceDeLaGraine, { optionals }, cat);
+  const traits = (...args: Parameters<typeof ne>) => ne(...args).traits?.map((t) => [t.id, t.arg]);
+  expect(traits()).toEqual([['prejuge', 'un au choix'], ['peur', undefined]]);
+  expect(traits([{ id: 'prejuge' }])).toEqual([['prejuge', 'un au choix'], ['peur', undefined], ['prejuge', undefined]]);
+  expect(traits([{ id: 'prejuge', arg: 'elfes' }])).toEqual([['peur', undefined], ['prejuge', 'elfes']]);
+  const [elfes, nains] = ['elfes', 'nains'].map((arg) => ({ id: 'prejuge' as const, arg }));
+  expect(traits([elfes], 'deux au choix')).toEqual([['prejuge', 'deux au choix'], ['peur', undefined], ['prejuge', 'elfes']]);
+  expect(traits([elfes, nains], 'deux au choix')).toEqual([['peur', undefined], ['prejuge', 'elfes'], ['prejuge', 'nains']]);
+  const seul = ne([{ id: 'elite' }]);
+  const avec = ne([{ id: 'elite' }, elfes]);
+  expect([effectiveChar(avec, 'capacite-de-combat'), avec.wounds]).toEqual([effectiveChar(seul, 'capacite-de-combat'), seul.wounds]);
+  const sb: CustomStatblock = { type: 'statblock', label: 'Copie', char: { B: 12 }, traits: [{ id: 'prejuge', arg: 'un au choix' }] };
+  expect(spawnEnemy({ statblock: sb }, 'copie', undefined, sourceDeLaGraine, { optionals: [elfes] }, cat).traits?.map((t) => t.arg)).toEqual(['elfes']);
+});
+
+describe('le PNJ joue l’Armure que son livre imprime, pièces comprises (LDB 85 l.39 ; #7798)', () => {
+  const base = entreeDe('creatures', 'humain', cat)!;
+  const ne = (pieces: readonly string[], value: number, inventaire?: InventaireDAuteur, matiere?: 'peau') => spawnEnemy({
+    presetCreature: { ...base, traits: [{ id: 'armure', value, ...(matiere ? { matiere } : {}) }], trappings: pieces.map((id) => ({ id })) } as CreatureData, presetId: 'pnj',
+  }, 'pnj', undefined, sourceDeLaGraine, inventaire && { inventaire }, cat);
+  const partout = (pa: number) => tableTotale(LOCALISATIONS_DE_COUP, () => pa);
+
+  it('ses pièces sont portées, et le Trait garde ce qui leur manque à chaque Localisation', () => {
+    const c = ne(['cotte-de-mailles', 'heaume'], 4);
+    expect(c.items?.map((i) => [i.trappingId, i.equipped])).toEqual([['cotte-de-mailles', true], ['heaume', true]]);
+    expect(paDuCombattant(c)).toEqual(partout(4));
+    expect(c.traits?.filter((t) => t.id === 'armure')).toEqual([
+      { id: 'armure', parLocalisation: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 4, jambeD: 4 } },
+    ]);
+  });
+
+  it('deux pièces de même épaisseur au même endroit ne se comptent qu’une fois', () => {
+    expect(paDuCombattant(ne(['cotte-de-mailles', 'chemise-de-mailles'], 4))).toEqual(partout(4));
+  });
+
+  it('des pièces qui valent l’Indice ou plus ne laissent rien au Trait', () => {
+    const c = ne(['cotte-de-mailles', 'chausses-de-mailles', 'coiffe-de-mailles', 'plastron'], 2);
+    expect(paDuCombattant(c)).toEqual({ ...partout(2), corps: 4 });
+    expect(c.traits?.some((t) => t.id === 'armure')).toBe(false);
+  });
+
+  it('une pièce que l’auteur ajoute remplace le reste du Trait là où elle couvre', () => {
+    expect(paDuCombattant(ne(['cotte-de-mailles'], 4, { heaume: true }))).toEqual({ ...partout(4), tete: 2 });
+  });
+
+  it('une pièce que l’auteur retire emporte ses PA, et une arme retirée son Trait (#7800)', () => {
+    expect(paDuCombattant(ne(['cotte-de-mailles'], 4, { 'cotte-de-mailles': { nombre: 0 } }))).toEqual({ tete: 4, brasG: 2, brasD: 2, corps: 2, jambeG: 4, jambeD: 4 });
+    const arme = (inventaire?: Record<string, { nombre: number }>) => spawnEnemy({
+      presetCreature: { ...base, traits: [{ id: 'arme', arg: 'epee', value: 7 }], trappings: [{ id: 'epee' }] } as CreatureData, presetId: 'pnj',
+    }, 'pnj', undefined, sourceDeLaGraine, inventaire && { inventaire }, cat);
+    expect(arme().weapons.map((w) => w.trappingId)).toEqual(['epee']);
+    const desarme = arme({ epee: { nombre: 0 } });
+    expect([desarme.items, desarme.traits, desarme.weapons.map((w) => w.trappingId)]).toEqual([[], [], [undefined]]);
+  });
+
+  it('une armure de peau s’ajoute entière aux pièces', () => {
+    expect(paDuCombattant(ne(['cotte-de-mailles'], 1, undefined, 'peau'))).toEqual({ tete: 1, brasG: 3, brasD: 3, corps: 3, jambeG: 1, jambeD: 1 });
+  });
+});
+
 describe('possessions de fiche à l’apparition (#4348)', () => {
   const armePerforante = buildWeapon({
     uid: 'perforante', label: 'Perforante', damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'perforante' }],
@@ -214,26 +277,29 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
   });
 
   it.each([
-    { loc: 'tete', pieces: ['heaume'], pa: 2 },
-    { loc: 'corps', pieces: ['cotte-de-mailles', 'plastron'], pa: 4 },
-  ] as const)('MDG 16 l.497/499/506 : les pièces de Vrisk donnent $pa PA métalliques à la Localisation $loc', ({
-    loc, pieces, pa,
+    { loc: 'tete', pieces: ['heaume'], pa: 2, reste: 2 },
+    { loc: 'corps', pieces: ['cotte-de-mailles', 'plastron'], pa: 4, reste: 0 },
+  ] as const)('MDG 16 l.497/499/506 : les pièces de Vrisk donnent $pa PA métalliques à la Localisation $loc, le Trait le reste', ({
+    loc, pieces, pa, reste,
   }) => {
     const vrisk = spawnEnemy({ ref: 'vrisk-gratte-le-fer' }, 'vrisk', undefined, sourceDeLaGraine, undefined, cat);
     expect(piecesPorteesA(vrisk, loc).map((item) => item.trappingId)).toEqual(pieces);
-    expect(sourcesDArmureA(vrisk, loc, cat)).toEqual(pieces.map(() => ({ pa: 2, matiere: 'metal', portee: true })));
-    expect(effectiveArmourAt(vrisk, loc, cat)).toBe(pa);
+    expect(sourcesDArmureA(vrisk, loc, cat)).toEqual([
+      ...pieces.map(() => ({ pa: 2, matiere: 'metal', portee: true })),
+      ...(reste ? [{ pa: reste, matiere: undefined, portee: false }] : []),
+    ]);
+    expect(effectiveArmourAt(vrisk, loc, cat)).toBe(4);
 
     const sansPerforante = woundsFromHit(undefined, vrisk, loc, 30, 0, 1, undefined, cat);
     const avecPerforante = woundsFromHit(armePerforante, vrisk, loc, 30, 0, 1, undefined, cat);
     expect(avecPerforante - sansPerforante).toBe(1);
-    expect(domainMissileMods(vrisk, { domainId: { id: 'cieux' } }, loc, pa, cat)).toEqual({ apIgnored: pa, bonusDamage: 0 });
-    expect(domainMissileMods(vrisk, { domainId: { id: 'metal' } }, loc, pa, cat)).toEqual({ apIgnored: pa, bonusDamage: pa });
+    expect(domainMissileMods(vrisk, { domainId: { id: 'cieux' } }, loc, 4, cat)).toEqual({ apIgnored: pa, bonusDamage: 0 });
+    expect(domainMissileMods(vrisk, { domainId: { id: 'metal' } }, loc, 4, cat)).toEqual({ apIgnored: pa, bonusDamage: pa });
   });
 
-  it('MDG 16 l.464 : Wulfrik porte plates et mailles à 4 PA sur les zones couvertes', () => {
+  it('MDG 16 l.464 : Wulfrik joue 4 PA partout, plates et mailles sur les zones qu’elles couvrent', () => {
     const wulfrik = spawnEnemy({ ref: 'wulfrik' }, 'wulfrik', undefined, sourceDeLaGraine, undefined, cat);
-    expect(sourcesDArmureA(wulfrik, 'tete', cat)).toEqual([]);
+    expect(sourcesDArmureA(wulfrik, 'tete', cat)).toEqual([{ pa: 4, matiere: 'metal', portee: true }]);
     for (const loc of LOCALISATIONS_DE_COUP.filter((loc) => loc !== 'tete')) {
       expect(effectiveArmourAt(wulfrik, loc, cat)).toBe(4);
       expect(sourcesDArmureA(wulfrik, loc, cat)).toEqual([

@@ -1,7 +1,10 @@
 import type {
   CharKey,
+  LigneDeDR,
   LigneDeModificateur,
 } from './types';
+import type { ModLine } from './combat';
+import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset,
@@ -10,7 +13,7 @@ import { methodeDeFourrageSchema, saisonSchema } from '../data/schemas/grammaire
 import type { Id } from '../data/schemas/grammaire/ref';
 import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
 import type { ExposureSeverity } from './exposure';
-import { periodeALaDate } from './clock';
+import { dansLeCreneau, periodeALaDate } from './clock';
 import { garanti } from '../lib/garanti';
 import { ligneDeRegle } from './reglesChiffrees';
 import { estRegleAUneRangee, RANGEES_DE_REGLE, type CodexTarget } from './ruleRefs';
@@ -144,6 +147,23 @@ export function weatherVisibiliteM(w: Weather, cat: Catalogue): number | undefin
 /** EDOC 08 l.86, l.127 */
 export function weatherMovementWalkOnly(w: Weather, cat: Catalogue): boolean {
   return !!weatherCondition(w, cat).movementWalkOnly;
+}
+
+/** Les lignes qu'ajoute le temps `w` au Test pour éviter une maladie, sur la cible ou au DR, nommées par lui. Lustria 83 l.52, l.56 */
+export function lignesDeContractionDuTemps(w: Weather | undefined, cat: Catalogue): { mods: ModLine[]; modsDR: LigneDeDR[] } {
+  if (!w) return { mods: [], modsDR: [] };
+  const { label, contraction } = weatherCondition(w, cat);
+  const ligne = { label: t('tp.modWeather', { weather: label }), famille: 'circonstance', ref: weatherRef(w) } as const;
+  return {
+    mods: contraction?.cible === undefined ? [] : [{ ...ligne, value: contraction.cible }],
+    modsDR: contraction?.dr === undefined ? [] : [{ ...ligne, dr: contraction.dr }],
+  };
+}
+
+/** Le temps `w` pénalise-t-il à la minute `gameTime` (`creneau`) ? Lustria 83 l.48 */
+export function tempsPenalise(w: Weather, gameTime: number, cat: Catalogue): boolean {
+  const { creneau } = weatherCondition(w, cat);
+  return !creneau || dansLeCreneau(gameTime, creneau);
 }
 
 /** La ligne de la règle d'attaque du temps `w` pour une attaque de portée `canal`. LDB 14 l.76 ; EDOC 08 l.76, l.82 ;

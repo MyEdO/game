@@ -25,6 +25,9 @@ const bonusSchema = z.number().int().refine((n) => n !== 0, 'bonus nul : omets l
 export const file = 'creatureTemplates.json';
 export const famille = 'entite';
 
+/** Les champs qu'une variante republie : le même gabarit imprimé par un livre de chaque cœur. CCF 06-13 ; TOS 17 */
+export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'maison', 'caracteristiques', 'competences', 'talents', 'dotations', 'sorts', 'options'] as const;
+
 const doc = document(
   'creatureTemplates',
   famille,
@@ -80,23 +83,30 @@ const doc = document(
     edit: { dataset: 'creatureTemplates' },
   },
   {
+    variantes: VARIANT_RESOLVED_FIELDS,
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const g = v as { id: string; caracteristiques: object; caracteristiquesFixees?: object; options?: readonly { id: string; dotations?: readonly unknown[]; competences?: readonly unknown[]; ajouteTraits?: readonly unknown[]; monture?: unknown; requiert?: string }[] };
+        type Options = readonly { id: string; dotations?: readonly unknown[]; competences?: readonly unknown[]; talents?: readonly unknown[]; ajouteTraits?: readonly unknown[]; monture?: unknown; requiert?: string }[];
+        const g = v as { id: string; caracteristiques: object; caracteristiquesFixees?: object; options?: Options; variants?: readonly { options?: Options }[] };
         for (const k of Object.keys(g.caracteristiquesFixees ?? {})) {
           if (k in g.caracteristiques) ctx.addIssue({ code: 'custom', path: ['caracteristiquesFixees', k], message: `creatureTemplates.json : « ${g.id} » fixe et augmente la même Caractéristique « ${k} ».` });
         }
-        const ids = (g.options ?? []).map((o) => o.id);
-        for (const [i, o] of (g.options ?? []).entries()) {
-          if (ids.indexOf(o.id) !== i) ctx.addIssue({ code: 'custom', path: ['options', i, 'id'], message: `creatureTemplates.json : « ${g.id} » porte deux options « ${o.id} ».` });
-          if (!o.dotations?.length && !o.competences?.length && !o.ajouteTraits?.length && !o.monture) ctx.addIssue({ code: 'custom', path: ['options', i], message: `creatureTemplates.json : l’option « ${o.id} » de « ${g.id} » n’ajoute rien.` });
-          if (o.requiert !== undefined && (o.requiert === o.id || !ids.includes(o.requiert))) ctx.addIssue({ code: 'custom', path: ['options', i, 'requiert'], message: `creatureTemplates.json : l’option « ${o.id} » de « ${g.id} » requiert « ${o.requiert} », qui n’est aucune autre de ses options.` });
-        }
+        const juger = (options: Options, chemin: (string | number)[]): void => {
+          const ids = options.map((o) => o.id);
+          for (const [i, o] of options.entries()) {
+            if (ids.indexOf(o.id) !== i) ctx.addIssue({ code: 'custom', path: [...chemin, i, 'id'], message: `creatureTemplates.json : « ${g.id} » porte deux options « ${o.id} ».` });
+            if (!o.dotations?.length && !o.competences?.length && !o.talents?.length && !o.ajouteTraits?.length && !o.monture) ctx.addIssue({ code: 'custom', path: [...chemin, i], message: `creatureTemplates.json : l’option « ${o.id} » de « ${g.id} » n’ajoute rien.` });
+            if (o.requiert !== undefined && (o.requiert === o.id || !ids.includes(o.requiert))) ctx.addIssue({ code: 'custom', path: [...chemin, i, 'requiert'], message: `creatureTemplates.json : l’option « ${o.id} » de « ${g.id} » requiert « ${o.requiert} », qui n’est aucune autre de ses options.` });
+          }
+        };
+        juger(g.options ?? [], ['options']);
+        for (const [i, variante] of (g.variants ?? []).entries()) juger(variante.options ?? [], ['variants', i, 'options']);
       }),
   },
 );
 
 export const schema = doc.schema;
 export const meta = doc.meta;
+export const cles = doc.cles;
 
 export const exposition = doc.exposition;

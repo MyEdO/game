@@ -107,7 +107,7 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   renforcerCompetence(greta, 'survie-en-exterieur', 0, undefined, cat);
   greta.wounds.current = Math.max(1, greta.wounds.max - 6);
   greta.nightmares = true;
-  greta.diseases = [contractDisease('verole-urticante', { incubation: 0, duration: 5 })!];
+  greta.diseases = [contractDisease('verole-urticante', { incubation: 'instant', duration: { dice: { n: 0, sides: 0, plus: 5 }, unit: 'days' } })!];
   greta.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
   bjorn.wounds.current = Math.max(1, bjorn.wounds.max - 8); // un blessé de plus → jet de Récupération de nuit
 

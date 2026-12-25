@@ -14,7 +14,8 @@ import { VERBES_DES_FENETRES } from '../noyau/fenetres.testkit';
 import type { Forme } from './formes';
 import { CHOIX, FORMES, REGLAGES, VERBES } from './verbes.generated';
 import { GUEST_INTENTS } from '../noyau/intentionsDeSiege';
-import type { FlowKey } from '../noyau/index';
+import type { FlowKey, GesteDuJeu } from '../noyau/index';
+import { parametresDuGeste } from './gestes';
 import { catalogueDuBanc, catalogueDuJeu5e } from '../noyau/banc.testkit';
 
 const CATALOGUE_4E = catalogueDuBanc();
@@ -124,6 +125,17 @@ describe('un argument qui désigne un élément de l’état se choisit parmi se
     expect(membres.flatMap((m) => (m.genre === 'chaine' && m.designe ? [m.designe.cle] : []))).toEqual([cle]);
   });
 
+});
+
+describe('la rangée (`pid`) d’un choix ou d’un réglage est requise quand il en vise une, absente sinon (MyEdO/game#7625)', () => {
+  it.each<[GesteDuJeu, boolean[]]>([
+    [{ verbe: VERBE_DE_CHOIX, fenetre: 'butin', axe: 'ligne' }, [false]],
+    [{ verbe: VERBE_DE_CHOIX, fenetre: 'preparatifs', axe: 'epargne' }, []],
+    [{ verbe: VERBE_DE_REGLAGE, flux: 'enfoncerLaPorte', reglage: 'arme' }, [false]],
+    [{ verbe: VERBE_DE_REGLAGE, flux: 'soins', reglage: 'fourniture' }, []],
+  ])('%o', (geste, attendu) => {
+    expect(parametresDuGeste(geste).filter((p) => p.nom === 'pid').map((p) => p.optionnel)).toEqual(attendu);
+  });
 });
 
 describe('aucun intent invité ne prend de siège en argument : le siège vient du transport (`decidingSeat`, #2439)', () => {

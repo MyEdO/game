@@ -155,6 +155,14 @@ export function passer(racine: Element): boolean {
   return !!rond;
 }
 
+/** Où le champ de l'écran de combat `ecran` montre le pied du pion `id`, en pixels depuis son coin. */
+export function piedAuChamp(ecran: Element, id: string): [number, number] {
+  const [champ, cadre, pion] = ['.champ-de-bataille', '.plateau-cadre', `.pion[data-id="${CSS.escape(id)}"]`].map((s) => ecran.querySelector<HTMLElement>(s)!);
+  const k = Number(cadre.style.getPropertyValue('--k'));
+  const [, x, y] = /translate\((\S+)px, (\S+)px\)/.exec(cadre.querySelector<HTMLElement>('.plateau')!.style.transform)!.map(Number);
+  return [(Number(pion.dataset.px) + x) * k - champ.scrollLeft, (Number(pion.dataset.py) + y) * k - champ.scrollTop];
+}
+
 /** Règle la réglette du curseur `id` des options posées à la valeur `valeur`. */
 export function reglerLaReglette(racine: Element, id: string, valeur: number) {
   const prise = racine.querySelector<HTMLInputElement>(`.pause [data-id="${id}"] .reglette > input`)!;

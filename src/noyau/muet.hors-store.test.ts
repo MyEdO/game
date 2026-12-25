@@ -19,6 +19,7 @@ import { garanti } from '../lib/garanti';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { offresDeLActif, refusDeFocalisation } from './actionRegistry';
 import { counterspellCandidates, refusDuLancer } from './combatFlow';
+import { voileDuLieu } from './meteoDuLieu';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 
 const SORT = sortDeTest('sort-du-muet', { cn: 2 });
@@ -47,7 +48,7 @@ function pouvoirs(a: Combatant) {
   const e = s.battle!.combatants[1];
   const sort = garanti(entreeDe('spells', SORT.id, cat()), SORT.id, 'sort de fixture');
   const offre = offresDeLActif({ state: s, active: a, battle: s.battle!, scene: s.scene, gameTime: s.gameTime }).some((o) => o.actionId === 'dissipation-sort');
-  const contre = counterspellCandidates(s.battle, null, e, a, cat()).some((c) => c.id === 'a');
+  const contre = counterspellCandidates(s.battle, null, voileDuLieu(s), e, a, cat()).some((c) => c.id === 'a');
   const refusDeDissiper = ditParLeGeste(banc, () => s.dissiperLeSort('a', SORT.id, 'e')).refus;
   return { lancer: refusDuLancer(s, a, e, sort), contre, offre, refusDeDissiper, focaliser: refusDeFocalisation(a, sort, cat()) };
 }

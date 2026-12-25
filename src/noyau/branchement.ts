@@ -1,6 +1,6 @@
 /**
  * LE BRANCHEMENT DU JEU (#2889, D7, #4862) — ce qui ferme sur le propriétaire de l'état branché (la partie, le
- * banc) : le hook `onGainCondition` du moteur, le nommeur du texte du moteur (#4017), le lecteur de faction des Groupes
+ * banc) : les hooks `onGainCondition` et `onEtatPsychologique` du moteur, le nommeur du texte du moteur (#4017), le lecteur de faction des Groupes
  * (#5474), le lecteur de l'élan en selle (#6388), l'observateur des jets (#4848), la lecture de leur porteur, la clôture de cascade et les tables du jeu. Un seul propriétaire branché par contexte JS : une seconde pose sans
  * retrait LÈVE. D'autres propriétaires peuvent être ouverts, suspendus : `suspendreLeJeuBranche` débranche celui qui
  * l'est, après qu'il a gardé ce qu'il pose (`Branchement.suspendre`).
@@ -9,7 +9,13 @@
  * qui garantit la pose, ici.
  */
 import type { Get, Set } from './flowTypes';
-import { setConditionGainedHook, setWoundsLostHook, finDEffet, removeActiveEffects } from '../engine/conditions';
+import {
+  poserLaReactionPsychologique,
+  setConditionGainedHook,
+  finDEffet,
+  removeActiveEffects,
+  setWoundsLostHook,
+} from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
@@ -37,7 +43,11 @@ import { nomEnVue } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
-import { handleConditionGained, handleWoundsLost } from './combat/triggeredTest';
+import {
+  handleConditionGained,
+  jouerLEtatPsychologique,
+  handleWoundsLost,
+} from './combat/triggeredTest';
 import { interrompreParUnePerte } from './combatFlow';
 import { apportsDuPorteur, lireLePorteur, porteurDuJet } from './soldeDuJet';
 import { engagerLUsage, usageDeLIA } from './usagesDeSeanceDuJet';
@@ -60,9 +70,10 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   const { get, set } = b;
   poserLesTables(tables);
   setConditionGainedHook((c, name, faits) => handleConditionGained(get, set, c, name, faits));
-  setWoundsLostHook((c, perdues) => {
+  poserLaReactionPsychologique((c, type) => jouerLEtatPsychologique(get, set, c, type));
+  setWoundsLostHook((c, perdues, types) => {
     interrompreParUnePerte(get, set, c);
-    handleWoundsLost(get, set, c, perdues);
+    handleWoundsLost(get, set, c, perdues, types);
   });
   poserLeNommeur((id) => nomEnVue(get(), id));
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));
@@ -96,22 +107,23 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, lance: number, cible: 
   }
   const usage = c && usageDeLIA(s, c, jet, cible);
   if (usage) engagerLUsage(get, set, c.id, 'reussite' in usage ? usage.reussite.de : { category: 'talents', id: usage.id });
-  const { cible: cibleM, q, echec, prochains, de } = apportsDuPorteur(s, { ...jet, teste }, c, usage && 'levee' in usage ? avecSource(cible, usage.levee) : cible, !!relance);
+  const { cible: cibleM, q, dr, echec, prochains, de } = apportsDuPorteur(s, { ...jet, teste }, c, usage && 'levee' in usage ? avecSource(cible, usage.levee) : cible, !!relance);
   if (c && !relance) entamer(get, set, c, prochains);
   if (usage && 'reussite' in usage) return { roll: lance, dr: 0, solde: 0, reussite: usage.reussite.sl };
   const roll = deModifie(lance, de);
   const changee = cibleM === cible ? {} : { cible: cibleM };
   if (echec) return { roll, dr: 0, solde: 0, echec: true, ...changee };
-  const m = avantageDuTest(c, q, roll, cibleM, s.catalogue);
+  const m = avantageDuTest(c, q, roll, cibleM, s.catalogue, dr);
   if (!m) return cibleM === cible && roll === lance ? undefined : { roll, dr: 0, solde: 0, ...changee };
-  const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));
-  if (c && consommes.size) {
+  for (const porteurDuJeton of new Set(m.consommes.map(({ porteur }) => porteur))) {
+    const { id, activeEffects } = porteurDuJeton;
+    const siens = new Set(m.consommes.filter(({ porteur }) => porteur === porteurDuJeton).map(({ effet }) => (activeEffects ?? []).indexOf(effet)));
     let dit: Applique = [];
-    set(ecrireActeur(get(), c.id, (x) => {
+    set(ecrireActeur(get(), id, (x) => {
       const porteur = structuredClone(x);
       const effets = porteur.activeEffects ?? [];
       const portes: Applique = [];
-      const echus = removeActiveEffects(porteur, (e) => consommes.has(effets.indexOf(e)), portes, s.catalogue);
+      const echus = removeActiveEffects(porteur, (e) => siens.has(effets.indexOf(e)), portes, s.catalogue);
       dit = [...echus.map((e) => finDEffet(porteur, e)), ...portes];
       return porteur;
     }));
@@ -141,6 +153,7 @@ export function debrancherLeJeu(): void {
   branche = null;
   retirerLesTables();
   setConditionGainedHook(undefined);
+  poserLaReactionPsychologique(undefined);
   setWoundsLostHook(undefined);
   poserLeNommeur(undefined);
   poserLeNommeurDeLieu(undefined);

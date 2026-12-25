@@ -157,6 +157,17 @@ for (const [mode, sig] of [['normal', 'SIGINT'], ['normal', 'SIGTERM'], ['tranch
   })
 }
 
+test('lancerTests : sous PARTIE, un Vitest muet s’arrête en nommant ses fichiers sans verdict (#5041)', { timeout: 30000 }, async (t) => {
+  const p = fixtureDeTranche(t)
+  writeFileSync(join(p.racine, 'node_modules/vitest/vitest.mjs'),
+    "process.stdout.write(' ✓ moteur.test.ts (3 tests) 12ms 245 MB heap used\\n')\nsetInterval(() => {}, 1000)\n")
+  const code = await lancerTests({ ...p, argv: [], silenceMaxMs: 2000 })
+  assert.equal(code, 1)
+  const capture = readFileSync(join(p.racine, 'node_modules/.cache', `vitest-run-${process.pid}.txt`), 'utf8')
+  assert.match(capture, /^\[partie\] Vitest muet depuis \d+ min, fichier\(s\) sans verdict : hote[^,\n]*$/m)
+  assert.equal(existsSync(p.verrou.chemin), false)
+})
+
 test('lancerTests : une suite qu’on ne peut énumérer, VIDE comprise, est un REFUS (code 1) sans aucun Vitest lancé (#2651)', async (t) => {
   const p = fixtureRun(t)
   const git = gitDe(p.racine)

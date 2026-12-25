@@ -76,6 +76,9 @@ export type RuleId =
   | 'climat-extreme'
   | 'tir-sous-la-pluie'
   | 'tir-sous-la-pluie-diluvienne'
+  /** Lustria 83 l.48, l.52 */
+  | 'tirer-dans-les-vapeurs'
+  | 'attaquer-sous-les-averses'
   | 'neige-eau-terrain-difficile'
   | 'espace-clos'
   | 'allure-forcee-attelage'
@@ -101,6 +104,7 @@ export type RuleId =
   | 'exposition-hydrique'
   /** Précipitations de la Mer des Griffes, qui modulent les Tests en mer (`MDG 13`). */
   | 'meteo-maritime'
+  | 'navigation-maritime'
   | 'echouer-en-mer'
   | 'navigation-echouage'
   | 'lieu-de-l-entretien-du-navire'
@@ -108,6 +112,8 @@ export type RuleId =
   | 'cout-de-la-guerre'
   /** VDM 12 l.23 ; CRB 099 l.9 */
   | 'objet-d-un-autre-domaine'
+  /** DSLF 060 l.49-51 */
+  | 'bras-de-fer-en-ville'
   | 'statut'
   /** Métier (Charpentier) au lieu de Métier (Constructeur de navires) pour réparer un navire (`MDG 13 l.641`). */
   | 'reparer-les-navires'
@@ -146,6 +152,8 @@ export const RANGEES_DE_REGLE = {
   'climat-extreme': ['climat-extreme'],
   'tir-sous-la-pluie': ['pluie'],
   'tir-sous-la-pluie-diluvienne': ['pluie-diluvienne'],
+  'tirer-dans-les-vapeurs': ['vapeurs-persistantes'],
+  'attaquer-sous-les-averses': ['averses'],
   'cible-sous-couverture': ['imparfaite', 'moyenne', 'totale', 'couvert-ou-a-terre'],
   'taille-cible-au-tir': ['minuscule', 'tresPetite', 'petite', 'moyenne', 'grande', 'enorme', 'monstrueuse', 'plus-grand', 'monstrueux', 'plus-petit'],
   'neige-eau-terrain-difficile': ['profond', 'boue', 'esquive-en-terrain-profond'],
@@ -167,6 +175,7 @@ export const RANGEES_DE_REGLE = {
   'cout-de-la-guerre': ['demi-solde', 'solde-impayee'],
   'repousser-les-vents': ['tenue-inappropriee'],
   'objet-d-un-autre-domaine': ['domaine-non-pratique'],
+  'bras-de-fer-en-ville': ['plus-nombreux', 'deux-fois-plus-nombreux'],
   statut: [
     'mendicite', 'charme-au-dessus', 'charme-au-dessous', 'standing-au-dessus', 'standing-au-dessous', 'intimidation-au-dessus', 'ragot-autre-echelon',
     'commandement-deux-echelons', 'commandement-un-echelon', 'commandement-au-dessus', 'intimidation-or', 'deux-echelons', 'un-echelon',
@@ -216,8 +225,12 @@ export const TESTS_DE_REGLE = {
   'temps-de-voyage': ['marche-forcee'],
   'bras-de-fer-en-ville': ['initier', 'tenir-tete'],
   'cout-de-la-guerre': ['retenir'],
-  'peser-sur-un-conseil': ['charme', 'intimidation'],
+  'peser-sur-un-conseil': ['charme', 'intimidation', 'subornation', 'mensonge'],
+  'parler-en-public': ['conseil'],
   'chasse-a-l-homme': ['sommer', 'sommer-sous-termes-favorables', 'refuser-de-se-rendre', 'poursuivre', 'fuir'],
+  'prisonniers-de-guerre': ['enroler', 'refuser'],
+  'loyaute-des-chefs': ['suivre', 'parler'],
+  diplomatie: ['negocier'],
   'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
   detroussement: ['menacer', 'tenir-bon'],
   poursuite: ['a-pied', 'en-selle', 'a-l-attelage'],
@@ -256,6 +269,7 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   'apprentissage-particulier': { category: 'activities', id: 'learn' },
   'exposition-hydrique': { category: 'regles', id: 'exposition-hydrique' },
   'meteo-maritime': { category: 'seaWeather', id: 'seaWeather' },
+  'navigation-maritime': { category: 'seaNavigation', id: 'seaNavigation' },
   'echouer-en-mer': { category: 'seaPerils', id: 'seaPerils' },
   'navigation-echouage': { category: 'regles', id: 'navigation-echouage' },
   'reparer-les-navires': { category: 'regles', id: 'reparer-les-navires' },

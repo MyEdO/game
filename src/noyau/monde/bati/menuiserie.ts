@@ -99,7 +99,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
     const hasDoor = w > 3.01 && seed % 3 === 0;
     box(0, 0.224, 0.056, w - 0.04, 0.448, 0.184, 'stone', pale);
     if (hasDoor) porteDeFacade(seed % 2 ? 'coupee' : 'linteau', { x: 0, z: 0.09, largeur: 1.16, hauteur: 2.1, pierre: pale, bois: colour });
-    else if (w > 2.31) windowAt(0, 1.653, 0.095, Math.min(w * 0.425, 1.51), 1.102, colour, seed, false, fenetreDuRez(fenetres));
+    else if (w > 2.31) windowAt(0, 1.653, 0.095, Math.min(w * 0.425, 1.51), 1.102, colour, seed, undefined, fenetreDuRez(fenetres));
     for (const s of sides) box(s * half, h / 2, 0.095, 0.135, h, 0.203, 'ash', timber);
     for (let i = 1; i < floors; i++) {
       const y = story * i + 0.23, top = i === floors - 1 ? h : y + story;
@@ -110,7 +110,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
           rod([a, y + 0.107, 0.067], [s * 0.55, top - 0.097, 0.067], 0.121, 0.133, timber);
         }
       }
-      if (w > 2.28) windowAt(0, story * i + 1.695, 0.109, 0.816, 1.19, colour, seed + i, w > 3.35 && (seed + i) % 3 !== 0, fenetres);
+      if (w > 2.28) windowAt(0, story * i + 1.695, 0.109, 0.816, 1.19, colour, seed + i, w > 3.35 && (seed + i) % 3 !== 0 ? 'ouverts' : undefined, fenetres);
       else {
         panel('lattice', (seed + i) % 3 ? 0xb89264 : 0x493c30, 0, story * i + 1.115, 0.1, 0.699, 1.145);
         box(0, story * i + 1.062, 0.129, 1.032, 0.094, 0.302, 'ash', timber);
@@ -139,7 +139,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
       box(wx, 2.542, 0.259, glassW + 0.397, 0.111, 0.749, 'ash', post);
     }
     const offset = model === 1 && shop ? 0.485 : 0.124;
-    windowAt(wx, shop ? 1.646 : 1.79, offset, glassW, shop ? 1.54 : 1.214, paint, seed, !shop && w > 4.77);
+    windowAt(wx, shop ? 1.646 : 1.79, offset, glassW, shop ? 1.54 : 1.214, paint, seed, !shop && w > 4.77 ? 'ouverts' : undefined);
     if (shop) {
       box(wx, 0.841, 0.507, glassW + 0.416, 0.129, 0.888, 'ash', wood);
       for (const s of sides) rod([wx + s * glassW * 0.36, 0.246, 0.116], [wx + s * glassW * 0.36, 0.832, 0.802], 0.116, 0.123, post);
@@ -251,7 +251,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
         const arch = oriel || (merchant && (seed + j * 2) % 4 === 1) || (artisan && variant === 5);
         const twin = ww > 1.003 && arch;
         if (fenetres && !oriel) {
-          (arch ? fenetreCintree : windowAt)(u, b + wh / 2, z, ww, wh, paint, seed + k + j, span > ww + 1.191, fenetres);
+          (arch ? fenetreCintree : windowAt)(u, b + wh / 2, z, ww, wh, paint, seed + k + j, span > ww + 1.191 ? 'ouverts' : undefined, fenetres);
           continue;
         }
         if (arch) {
@@ -377,7 +377,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
       box(0, h, z, len, 0.177, 0.322, 'ash', oak);
       for (let j = 1; j < profil.length - 1; j++) {
         const baie = baieDePignon(profil, j, h);
-        if (baie && !sansFenetres) windowAt(abscisse(profil[j].p), baie.bas + baie.hauteur / 2, z + 0.057, baie.largeur, baie.hauteur, oak, seed, false, fenetres);
+        if (baie && !sansFenetres) windowAt(abscisse(profil[j].p), baie.bas + baie.hauteur / 2, z + 0.057, baie.largeur, baie.hauteur, oak, seed, undefined, fenetres);
       }
       return;
     }
@@ -397,7 +397,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
     box(x, y - rise * 0.197, offset + 0.041, 0.135, rise * 0.39, 0.193, 'ash', oak);
     const v = sill + wh + 0.121;
     box(x, v, offset + 0.064, Math.min(span * 1.41, wid + 1.452), 0.162, 0.224, 'ash', oak);
-    if (!sansFenetres) windowAt(x, sill + wh * 0.5, offset + 0.068, wid, wh, 0x694932, seed, seed % 3 === 1 && span > wid + 0.25, fenetres);
+    if (!sansFenetres) windowAt(x, sill + wh * 0.5, offset + 0.068, wid, wh, 0x694932, seed, seed % 3 === 1 && span > wid + 0.25 ? 'ouverts' : undefined, fenetres);
   }
 
   return { windowAt, fenetreCintree, porteDeFacade, narrow, bay, verge, comet, lantern, auvent, fascia };

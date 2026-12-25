@@ -315,6 +315,16 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
     expect(porterAuNiveau(porte, 2, IDS, sourceDeLaGraine).items).toEqual(porte.items);
   });
 
+  it('une arme abîmée compte encore pour le plan ; réduite à l’état improvisé, le plan en attend une autre (LDB 62 l.135)', () => {
+    brancher({ 1: [{ id: 'hallebarde' }] });
+    const porteur = (damageTaken: number): Combatant => {
+      const arme = { ...itemFromTrappingById('hallebarde', IDS)!, damageTaken };
+      return { ...chasseur('4e'), items: [arme] };
+    };
+    expect(ids(equipementManquant(porteur(1)))).toEqual([]);
+    expect(ids(equipementManquant(porteur(99)))).toEqual(['hallebarde']);
+  });
+
   const prix = (id: string) => toBrass(prixDAchat(id)!);
 
   it('porterParLeBudget achète dans l’ordre du plan et garde le reliquat en Bourse ; il s’arrête au premier objet trop cher', () => {

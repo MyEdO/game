@@ -5,6 +5,7 @@ import type { Applique } from './faits';
 import { reconcilierLesBlessures } from './conditions';
 import { objetAgissant } from './passifsDObjet';
 import { magieDeFicheEndormie } from './qualities/dispatch';
+import { effetChangeLesArmes, recomputeLoadout } from './items';
 import { effetAgissant, effetAgit } from './suspension';
 
 /** CRB 047 l.41 */
@@ -41,5 +42,6 @@ export function applyActiveEffect(target: Combatant, effect: ActiveEffect, a: Ap
     ? e.spell?.spellId === sp.spellId && e.spell.casterId === sp.casterId && (lancement === undefined || e.lancement !== lancement)
     : sansCumul && !!src && e.source?.kind === src.kind && e.source.id === src.id);
   target.activeEffects = [...(target.activeEffects ?? []).filter((e) => !remplace(e)), effect];
+  if (effetChangeLesArmes(effect, cat)) recomputeLoadout(target, cat);
   reconcilierLesBlessures(target, a, cat);
 }

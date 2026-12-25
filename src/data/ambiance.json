@@ -111,6 +111,112 @@
           ],
           "povTightenK": 0.5
         }
+      },
+      "averses": {
+        "tint": "#3b4657",
+        "alpha": 0.13,
+        "precip": {
+          "density": 0.3,
+          "fallMs": 9,
+          "windMs": {
+            "x": 1.2,
+            "z": 0.5
+          },
+          "widthM": 0.03,
+          "lengthM": 0.45,
+          "ceilingM": 9,
+          "color": "#aebfd0",
+          "opacity": 0.45
+        },
+        "son": {
+          "id": "pluie"
+        }
+      },
+      "pluie-torrentielle": {
+        "tint": "#232a35",
+        "alpha": 0.3,
+        "precip": {
+          "density": 0.55,
+          "fallMs": 13,
+          "windMs": {
+            "x": 6.5,
+            "z": 2.6
+          },
+          "widthM": 0.035,
+          "lengthM": 0.8,
+          "ceilingM": 10,
+          "color": "#9fb0c4",
+          "opacity": 0.5
+        },
+        "brume": {
+          "color": "#6d7887",
+          "layers": [
+            {
+              "hM": 1.2,
+              "alpha": 0.1
+            },
+            {
+              "hM": 5,
+              "alpha": 0.07
+            }
+          ],
+          "povTightenK": 0.7
+        },
+        "son": {
+          "id": "orage"
+        }
+      },
+      "tempete-tropicale": {
+        "tint": "#232a35",
+        "alpha": 0.3,
+        "precip": {
+          "density": 0.55,
+          "fallMs": 13,
+          "windMs": {
+            "x": 6.5,
+            "z": 2.6
+          },
+          "widthM": 0.035,
+          "lengthM": 0.8,
+          "ceilingM": 10,
+          "color": "#9fb0c4",
+          "opacity": 0.5
+        },
+        "brume": {
+          "color": "#6d7887",
+          "layers": [
+            {
+              "hM": 1.2,
+              "alpha": 0.1
+            },
+            {
+              "hM": 5,
+              "alpha": 0.07
+            }
+          ],
+          "povTightenK": 0.7
+        },
+        "son": {
+          "id": "orage"
+        }
+      },
+      "vapeurs-persistantes": {
+        "tint": "#b4bdc5",
+        "alpha": 0.14,
+        "brume": {
+          "color": "#b4bdc5",
+          "layers": [
+            {
+              "hM": 0.8,
+              "alpha": 0.16
+            },
+            {
+              "hM": 3,
+              "alpha": 0.1
+            }
+          ],
+          "povTightenK": 0.7
+        }
       }
     },
     "visibilite": {

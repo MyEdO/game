@@ -14,17 +14,18 @@ import { Combatant, estLigneDeDR, ItemInstance, UpkeepDeferTest, type TestIds } 
 import type { DiceSpec } from './dice';
 import { bonus, effectiveChar } from './characteristics';
 import { hasActiveFlag } from './activeFlags';
+import { effetsAgissants } from './suspension';
 import { itemCapability } from './capabilities';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import {
-  effetActif,
-  perteSansCritique,
+  isOutOfAction,
   reconcilierLesBlessures,
   removeActiveEffects,
+  effetActif,
   syncDerivedConditions,
-  isOutOfAction,
+  perteSansCritique,
 } from './conditions';
 import { suspendSource } from './suspension';
 import { qualitesQuiServent } from './pieceDArmure';
@@ -37,6 +38,7 @@ import { dayIndex, MINUTES_PER_DAY } from './clock';
 import { ligneDeRegle } from './reglesChiffrees';
 import { momentDeLaRecuperation } from './regimeDesBlessures';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { TrappingData } from '../data/schemas/trappings.types';
 import type { PorteurDeMaladies } from './disease';
 import { t } from '../i18n';
 import type { EntreeDuJournal, SourceDuFait } from './journal';
@@ -309,10 +311,10 @@ export type GardeManger = (besoin: number, a: Applique) => RepasDuJour | null;
  *  repas, sans rien prendre. Lustria 88 l.68 ; LDB 10 l.864, l.915 */
 export const vivresDuGroupe: GardeManger = () => 'repas';
 
-/** Le sac du héros : ses objets `isRations`, dans l'ordre de l'inventaire. LDB 66 l.20 */
-export function rationsDuSac(c: Combatant, cat: Catalogue = catalogueDuProcessus()): GardeManger {
+/** Le sac du héros : ses objets `isRations` (`uids` : ceux-là seuls), dans l'ordre de l'inventaire. LDB 66 l.20 */
+export function rationsDuSac(c: Combatant, cat: Catalogue = catalogueDuProcessus(), uids?: readonly string[]): GardeManger {
   return (besoin, a) => {
-    const prises = (c.items ?? []).filter(isRation).slice(0, besoin);
+    const prises = (c.items ?? []).filter((i) => isRation(i) && (!uids || uids.includes(i.uid))).slice(0, besoin);
     if (prises.length < besoin) return null;
     const vivres = new Set(prises.map((it) => it.trappingId));
     const [seul] = vivres;
@@ -321,8 +323,38 @@ export function rationsDuSac(c: Combatant, cat: Catalogue = catalogueDuProcessus
   };
 }
 
+/** Le fourrage qui nourrit `c` pour l'Étape : ses rations `uids`, puis un repas chaque jour, sans rien prendre. Lustria 83 l.76 */
+export function fourrageDeLEtape(c: Combatant, uids: readonly string[], cat: Catalogue): GardeManger {
+  const sac = rationsDuSac(c, cat, uids);
+  return (besoin, a) => {
+    const repas = sac(besoin, a);
+    return repas === null ? 'repas' : repas;
+  };
+}
+
 /** Les vivres sont-ils assurés à tous ceux de `membres` par l'un d'eux, vivant (`vivresAssures`) ? Lustria 88 l.68 */
-export const vivresAssuresParmi = (membres: readonly Combatant[]): boolean => membres.some((h) => !h.dead && hasActiveFlag(h, 'vivresAssures'));
+export const vivresAssuresParmi = (membres: readonly Combatant[]): boolean => etapesAssurees(membres) > 0;
+
+/** Les vivres assurés que portent les vivants de `membres`. */
+const vivresAssuresDe = (membres: readonly Combatant[]) => membres.filter((h) => !h.dead).flatMap((h) => effetsAgissants(h).flatMap((e) => e.vivresAssures ?? []));
+
+/** Les Étapes d'expédition que les vivres assurés de `membres` couvrent encore, chacun les siennes ; `Infinity` : toutes ;
+ *  0 : sans vivres assurés. Lustria 88 l.68 */
+export const etapesAssurees = (membres: readonly Combatant[]): number => vivresAssuresDe(membres).reduce((n, v) => n + (v.etapes ?? Infinity), 0);
+
+/** Une Étape d'expédition passée, les vivres assurés de `membres` en couvrent une de moins, au premier qui en porte ; à la
+ *  dernière, leur effet finit, ce que dit `recueil`. Lustria 88 l.68 */
+export function entamerLesVivresAssures(membres: readonly Combatant[], recueil: Applique, cat: Catalogue): void {
+  if (!Number.isFinite(etapesAssurees(membres))) return;
+  for (const h of membres) {
+    const entame = h.dead ? undefined : effetsAgissants(h).find((e) => e.vivresAssures);
+    if (!entame) continue;
+    const reste = entame.vivresAssures!.etapes! - 1;
+    if (reste > 0) h.activeEffects = h.activeEffects!.map((e) => (e === entame ? { ...e, vivresAssures: { etapes: reste } } : e));
+    else removeActiveEffects(h, (e) => e === entame, recueil, cat);
+    return;
+  }
+}
 
 /** L'eau est-elle assurée à tous ceux de `membres` par l'un d'eux, vivant (`eauAssuree`) ? LSS 36 l.15 */
 export const eauAssureeParmi = (membres: readonly Combatant[]): boolean => membres.some((h) => !h.dead && hasActiveFlag(h, 'eauAssuree'));
@@ -335,6 +367,18 @@ export function joursDeVivres(c: Combatant, cat: Catalogue): number {
   const rations = rationCount(c);
   return (Math.floor(rations / due) + Math.floor((rations % due) / normale)) * (subsisteAvecPeu(c, cat) ? 2 : 1) + (c.hunger?.coveredDay ? 1 : 0);
 }
+
+/** Les rations dont le sac de `c` nourrit `jours` jours, l'inverse de `joursDeVivres` ; 0 : il ne connaît pas la faim.
+ *  LDB 10 l.139 ; LDB 48 l.762 ; ADE II 02 l.751 */
+export function rationsPour(c: Combatant, jours: number, cat: Catalogue): number {
+  if (hasActiveFlag(c, 'noHunger')) return 0;
+  const repas = Math.ceil(Math.max(0, jours - (c.hunger?.coveredDay ? 1 : 0)) / (subsisteAvecPeu(c, cat) ? 2 : 1));
+  return Math.ceil(repas * traitConsumptionFactor(c, cat));
+}
+
+/** Ceux de `membres` dont le sac ne couvre pas `jours` jours à nourrir (`joursDeVivres`). LDB 18 l.338 */
+export const aCourtDeVivres = (membres: readonly Combatant[], jours: number, cat: Catalogue): Combatant[] =>
+  membres.filter((h) => !h.dead && joursDeVivres(h, cat) < jours);
 
 /** LDB 10 l.139 */
 const subsisteAvecPeu = (c: Combatant, cat: Catalogue): boolean => passiveMods(c, cat).some((m) => m.op.op === 'subsisterAvecPeu');
@@ -517,7 +561,16 @@ export function noterLeRepas(
     joursSansVivreFrais: frais ? 0 : (r?.joursSansVivreFrais ?? 0) + 1,
     joursDeSoupe: frais ? 0 : (r?.joursDeSoupe ?? 0) + (soupe ? 1 : 0),
     ...(auFrais ? { minutesAuFrais: auFrais } : {}),
+    ...(repas !== undefined && repas !== 'repas' && entreeDe('trappings', repas, cat)?.lassitude
+      ? { vivreSeul: { vivre: repas, jours: r?.vivreSeul?.vivre === repas ? r.vivreSeul.jours + 1 : 1 } } : {}),
   };
+}
+
+/** La lassitude du vivre dont `c` se nourrit seul, le jour où elle le menace ; `undefined` les autres jours. SYL 16 l.72 */
+export function lassitudeDuJour(c: Pick<Combatant, 'regimeDeBord'>, cat: Catalogue): TrappingData['lassitude'] {
+  const seul = c.regimeDeBord?.vivreSeul;
+  const lassitude = seul && entreeDe('trappings', seul.vivre, cat)?.lassitude;
+  return lassitude && seul.jours === lassitude.apresJours + 1 ? lassitude : undefined;
 }
 
 /** MDG 14 l.166, l.171, l.238, l.263 */

@@ -22,15 +22,16 @@ export const activiteEnGeoleSchema = structureDuDomaine(
 );
 
 /** L'évasion : la table de ses issues, lue par valeur (1 l'évadé, 2 le complice reconnu, 3 le complice pris, 4 le
- *  complice resté dans l'ombre), et en prison, par gravité du délit, la Difficulté (`difficultes`) et le total de DR à
+ *  complice resté dans l'ombre), celle d'un prisonnier de guerre (`captif`, MyEdO/game#7707), et en prison, par gravité du délit, la Difficulté (`difficultes`) et le total de DR à
  *  atteindre (`cibles`) en `tentativesMax` Rounds ; aux cellules d'un poste, les Tests de l'Activité, une fois.
  *  DSLF 095 l.7-17 */
 export const evasionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   table: ref('table', undefined, 'parValeur'),
+  captif: ref('table', undefined, 'parValeur'),
   tentativesMax: z.number().int().min(1),
   difficultes: z.record(graviteSchema, difficultySchema),
   cibles: z.record(graviteSchema, z.number().int().min(1)),
-}), { table: { label: 'table des issues', texte: { regime: 'technique' } }, tentativesMax: { label: 'Rounds' }, difficultes: { label: 'Difficulté en prison, par gravité du délit' }, cibles: { label: 'DR à atteindre en prison, par gravité du délit' } }), D_UNE_ACTIVITE);
+}), { table: { label: 'table des issues', texte: { regime: 'technique' } }, captif: { label: 'table des issues d’un prisonnier de guerre', texte: { regime: 'technique' } }, tentativesMax: { label: 'Rounds' }, difficultes: { label: 'Difficulté en prison, par gravité du délit' }, cibles: { label: 'DR à atteindre en prison, par gravité du délit' } }), D_UNE_ACTIVITE);
 
 const duMonde = mecaniqueDe(REGIMES_DU_MONDE);
 

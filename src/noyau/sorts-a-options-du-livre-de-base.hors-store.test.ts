@@ -40,7 +40,7 @@ import {
 } from './optionsDeSurincantation.testkit';
 
 /** Une maladie contractée et déclarée, neuve à chaque appel. */
-const malade = (): Partial<Combatant> => ({ diseases: [contractDisease('fievre-du-rongeur', { incubation: 0 })!] });
+const malade = (): Partial<Combatant> => ({ diseases: [contractDisease('fievre-du-rongeur', { incubation: 'instant' })!] });
 
 /** Les Traits facultatifs imprimés de la créature `id`, en options. */
 const FACULTATIFS = (id: string) => entreeDe('creatures', id, CAT)!.optionals.flatMap((o) => ('id' in o ? [[o.id, o.arg].filter(Boolean).join('-')] : []));

@@ -24,7 +24,7 @@ const PORTEURS = [
 
 const document = (on: string, op: object, champs: object = {}) => [{
   id: ID, type: 'spells', label: 'S', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: null,
-  duration: { kind: 'rounds', value: 2 }, desc: 'Prose de test.', source: { book: 'livre-de-base', page: 1 },
+  duration: { kind: 'rounds', value: 2 }, desc: 'Prose de test.', source: { book: 'guide-frenchy', page: 1 },
   effects: { kind: 'effet', effet: { type: 'ops', on, ops: [op] } }, ...champs,
 }];
 const juger = (on: string, op: object, champs?: object) => validateDataset('spells.json', document(on, op, champs), catalogueDuProcessus());

@@ -1,8 +1,10 @@
+import { entreeDePiste } from '../engine/journal';
 import { estUnHeros } from '../engine/relations';
 import type { Combatant, Destinee } from '../engine/types';
 import type { PlayerText } from '../i18n/playerText';
 import { siegeDuHeros } from './sieges';
 import type { Jeu } from './etat';
+import type { Get, Set } from './flowTypes';
 import { idDeRosterDuMembre } from './persistance/roster';
 import {
   inscrireLeNouveauParticipant,
@@ -11,7 +13,7 @@ import {
 } from './participantsDeCampagne';
 
 /** Ce qu'un joueur tient d'un héros sorti pour son prochain : un Point de Destin (CRB 021 l.203), des PX (LDB 05 l.800,
- *  l.842 ; DPG 22 l.73), ou les Ambitions que reprend un parent (`ambitions`), offertes au successeur une fois (`offerte`,
+ *  l.842 ; LDB 10 l.315 ; DPG 22 l.73), ou les Ambitions que reprend un parent (`ambitions`), offertes au successeur une fois (`offerte`,
  *  `proposerLesReprises`, DPG 22 l.73). */
 type DonDeSuccession = { don: 'destin' } | { don: 'px'; px: number } | { don: 'ambitions'; nom: PlayerText; ambitions: string[]; offerte?: true };
 
@@ -33,6 +35,15 @@ export function ouvrirLeDroit(s: EtatDeSuccession, sortantId: string, don: DonDe
   const participantId = joueurDe(s, sortantId);
   if (participantId === undefined || s.droits.some((d) => d.sortantId === sortantId && d.don === don.don)) return s;
   return { ...s, droits: [...s.droits, { sortantId, participantId, ...don }] };
+}
+
+/** La part des PX gagnés par `h` qui revient au prochain héros de son joueur. LDB 05 l.800, l.842 ; LDB 10 l.315 ; DPG 22 l.73 */
+export const partDuSuccesseur = (h: Combatant): number => Math.floor((h.xpGagnes ?? 0) / 2);
+
+/** Ouvre au joueur de `heros`, sorti par `sortie`, son droit à `px` PX pour son prochain héros, et le dit au journal. */
+export function transmettre(get: Get, set: Set, heros: { id: string; nom: PlayerText }, sortie: 'retraite' | 'mort', px: number): void {
+  set((s) => ({ succession: ouvrirLeDroit(s.succession, heros.id, { don: 'px', px }) }));
+  get().ecrireAuJournal(entreeDePiste({ genre: 'succession', sortie, heros, px }));
 }
 
 /** Le joueur qui a joué le héros `id` le premier. CRB 021 l.203 */

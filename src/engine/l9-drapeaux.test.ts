@@ -11,6 +11,7 @@ import { findSpellById } from '../data';
 import { spellOps } from './flowCore';
 import { ciblePsy } from './psych/ciblage';
 import { contractDisease } from './disease';
+import { enJours } from './maladie.testkit';
 import { effectivePsychTraits, isFrenzyCapable, sourceCombattant, targetedTrigger } from './psychology';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
@@ -159,7 +160,7 @@ describe('Baume pour un esprit blessé — « Tous les Traits Psychologiques son
     expect(lines).toEqual([]);
   });
   it('Traits psy DÉRIVÉS (Talent, maladie) : l’effet se pose, même vide, et les masque', () => {
-    const dz = contractDisease('verole-cerebrale-a-taches-vertes', { incubation: 0, duration: 1 })!;
+    const dz = contractDisease('verole-cerebrale-a-taches-vertes', { incubation: 'instant', duration: enJours(1) })!;
     const c = mk({ talents: [{ talentId: 'haine', spec: 'peau-verte', times: 1 }], diseases: [dz] });
     const orque = sourceCombattant(mk({ id: 'orque', groups: ['peau-verte'] }));
     expect(effectivePsychTraits(c)).toContainEqual({ type: 'haine', cible: ciblePsy.groupe('peau-verte') });
@@ -219,6 +220,13 @@ describe('Putréfaction : le cuir porté perd 1 PA à une Localisation', () => {
     expect(c.items![0].usure).toEqual({ corps: 1 });
     expect(lines.map((e) => e.sorte), 'le fait est la seule voix de l’usure').toEqual(['fait']);
     expect(faitsDe(lines)).toEqual([{ genre: 'objet', cible: c.id, camp: campOf(c), objet: { armure: 'corps' }, valeur: -1, issue: 'usee' }]);
+  });
+  it('un objet nommé s’use, de toute matière, et lui seul (TOS 20 l.9)', () => {
+    const c = mk({ items: [leather(), leather({ uid: 'a2', trappingId: 'heaume-elfe-noir', subType: 'plate', locs: ['tete'] } as Partial<ItemInstance>)] });
+    const op = { op: 'damageArmour', objet: { id: 'heaume-elfe-noir' } } as const;
+    applyOps(c, [op, op], { auteurId: null, idNeuf: idsDeTest, label: 'Usure' });
+    expect(c.items!.map((i) => i.usure)).toEqual([undefined, { tete: 1 }]);
+    expect(opSansObjet(c, op, {})).toEqual({ op: 'damageArmour' });
   });
   it('sans cuir porté : l’op est sans objet, `applyOps` la tait et n’endommage rien', () => {
     const c = mk();

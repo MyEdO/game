@@ -18,6 +18,8 @@ import { citedEntriesOf, auditFolio } from '../../scripts/guards/lib/folioIntegr
 import * as talentsDef from './schemas/defs/talents';
 import * as traitsDef from './schemas/defs/traits';
 import * as spellsDef from './schemas/defs/spells';
+import * as siegeEnginesDef from './schemas/defs/siege-engines';
+import * as creatureTemplatesDef from './schemas/defs/creatureTemplates';
 import * as trappingsDef from './schemas/defs/trappings';
 import * as creaturesDef from './schemas/defs/creatures';
 import * as weaponGroupsDef from './schemas/defs/weaponGroups';
@@ -79,8 +81,10 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [talentsDef.file, [...talentsDef.cles]],
   [traitsDef.file, [...traitsDef.cles]],
   [spellsDef.file, [...spellsDef.cles]],
+  [siegeEnginesDef.file, [...siegeEnginesDef.cles]],
   [trappingsDef.file, [...trappingsDef.cles]],
   [creaturesDef.file, [...creaturesDef.cles]],
+  [creatureTemplatesDef.file, [...creatureTemplatesDef.cles]],
   [weaponGroupsDef.file, [...weaponGroupsDef.cles]],
   [maneuversDef.file, [...maneuversDef.cles]],
   [miscastDef.file, [...miscastDef.cles]],
@@ -314,8 +318,10 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [speciesDef.file, speciesDef.VARIANT_RESOLVED_FIELDS],
   [traitsDef.file, traitsDef.VARIANT_RESOLVED_FIELDS],
   [spellsDef.file, spellsDef.VARIANT_RESOLVED_FIELDS],
+  [siegeEnginesDef.file, siegeEnginesDef.VARIANT_RESOLVED_FIELDS],
   [trappingsDef.file, trappingsDef.VARIANT_RESOLVED_FIELDS],
   [creaturesDef.file, creaturesDef.VARIANT_RESOLVED_FIELDS],
+  [creatureTemplatesDef.file, creatureTemplatesDef.VARIANT_RESOLVED_FIELDS],
   [weaponGroupsDef.file, weaponGroupsDef.VARIANT_RESOLVED_FIELDS],
   [maneuversDef.file, maneuversDef.VARIANT_RESOLVED_FIELDS],
   [miscastDef.file, miscastDef.VARIANT_RESOLVED_FIELDS],

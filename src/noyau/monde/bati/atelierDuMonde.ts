@@ -1,13 +1,11 @@
-import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
-import { EYE_H } from '../relief';
 import type { Scene } from '../scene';
-import { contoursDesDecors, departsDeFumee, type DecorsDuBati } from '../volume/partsDesCases';
+import type { DecorsDuBati } from '../volume/partsDesCases';
 import { altitudeDeLaScene } from '../altitude';
 import { atelierDeBati, flush, fondreLesLots, porteeDe, type LotDeBati, type PieceDeBati, type UsureDuBati } from './atelier';
 import { leverLesPieces } from './etager';
 import { morceauxDuBati, type MorceauDeBati } from './morceaux';
 import { merchantHouse } from './maison';
-import { lotDe } from './lot';
+import { couleur, lotDe } from './lot';
 import { devantures } from './devantures';
 import { porteAPoser } from './modelesDePorte';
 import { roofscape } from './toiture';
@@ -26,9 +24,6 @@ import { portailsDesClotures, poserClotures } from './clotures';
 import { batirMonument } from './monument';
 import { batirLeDedans, portesDuDedans } from '../batiment/batir';
 import { dedansDesMaisons, dedansDesTours } from '../batiment/corps';
-
-/** Les décors du sol que lit `atelierDuMonde`. */
-export const decorsDuBati = (scene: Scene, cat: Catalogue): DecorsDuBati => ({ auSol: contoursDesDecors(scene, cat, 0, EYE_H), foyers: departsDeFumee(scene, cat) });
 
 type Batisseur = NonNullable<NonNullable<Scene['emprises']>[number]['batisseur']>;
 /** Ce que bâtit `atelierDuMonde` ; les autres emprises vont au volume et aux toits. */
@@ -88,7 +83,10 @@ function batirLesMaisons(scene: Scene, habiller: boolean) {
         const [x, , z] = atelier.pt((u + U) / 2, 0, (v + V) / 2);
         atelier.base(x, z, repere.a + Math.atan2(v - V, u - U));
         if (p.type === 'porteDeFacade') devanture.menuiserie.porteDeFacade(p.modele, porteAPoser(p));
-        else if (p.type === 'fenetre') atelier.panel('baie', 0, p.x, p.y - p.h / 2, 0.02, p.w, p.h);
+        else if (p.type === 'fenetre') {
+          const clos = p.volets === 'clos';
+          atelier.panel(clos ? 'worn' : 'baie', clos ? couleur(p.couleur) : 0, p.x, p.y - p.h / 2, clos ? 0.08 : 0.02, p.w, p.h);
+        }
       }
       continue;
     }
@@ -113,8 +111,9 @@ export function ebaucheDuMorceau([scene, , enFace, voisines]: MorceauDeBati, por
   poserOuvragesFluviaux(dehors, scene, { ...ronde, travees: travees.filter((t) => sienne(t.emprise)) });
   salir(atelier.pieces, scene);
   const emprises = emprisesDuBati(scene);
+  const penchees = silhouettesDe({ ...scene, emprises: scene.emprises?.filter(({ batisseur: b }) => b?.type === 'maisonMarchande' && b.devers) }, []);
   const pieces = [...atelier.pieces, ...toiture.souches.flatMap((s) => s.dessiner().pieces), ...dehors.pieces]
-    .filter((p) => sienne(p.emprise) && porteeDe(p) === 'loin').map((p) => ({ ...p, tranche: 0, faces: p.faces.flatMap((f) => (f.mat === 'baie' ? vitreAuLoin(f, p, emprises.get(p.emprise)) : f)) }));
+    .filter((p) => sienne(p.emprise) && porteeDe(p) === 'loin').map(penchees.piece).map((p) => ({ ...p, tranche: 0, faces: p.faces.flatMap((f) => (f.mat === 'baie' ? vitreAuLoin(f, p, emprises.get(p.emprise)) : f)) }));
   return dessiner(pieces, scene, portes, () => 'loin');
 }
 

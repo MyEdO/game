@@ -50,7 +50,7 @@ const LIVRE: LivreDeTest = {
     { id: CIBLE, type: 'weaponGroups', label: 'Groupe cible de test', kind: 'weapon', combat: 'melee', source, variants: [{ when: { rule: idDeFixtureSousCatalogue('regleOptionnelle', 'combat-aa-armement', undefined, BANC) }, source, manieAussi: { base: {} } }] },
   ],
   'trappings.json': [...trappings, { ...modele, id: ARME, label: 'Arme du Groupe lu de test', subType: { id: LU }, variants: undefined }],
-  'creatures.json': [...creatures, { ...creatures[0]!, id: CREATURE, label: 'Créature de test', skills: [{ id: 'corps-a-corps', spec: CIBLE, value: 80 }, { id: 'corps-a-corps', spec: LU, value: 75 }] }],
+  'creatures.json': [...creatures, { ...creatures[0]!, id: CREATURE, label: 'Créature de test', variants: undefined, skills: [{ id: 'corps-a-corps', spec: CIBLE, value: 80 }, { id: 'corps-a-corps', spec: LU, value: 75 }] }],
   'careerLevels.json': [...niveaux, { ...niveaux[0]!, id: NIVEAU, skills: [{ id: 'corps-a-corps', spec: LU }] }],
   'creatureTemplates.json': [
     ...((DOCUMENTS['creatureTemplates.json'] as LivreDeTest['creatureTemplates.json']) ?? []),

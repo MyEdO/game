@@ -21,6 +21,7 @@ import {
   advanceTurn, buildAiInput, castTargetBlock, cleaveTargets, firedAttackBlock, frenzyTarget, resolveAttack, runEnemyAI,
 } from './combatFlow';
 import { ciblesDeManoeuvre, freeAttackTargetOk, refusDeCibleDeManoeuvre } from './combatManeuvers';
+import { voileDuLieu } from './meteoDuLieu';
 import { combatAdvanceBlocked } from './combatGate';
 import { DUEL_4E, DUEL_5E, MORSURE, combatDeLElan, herosDeLElan } from './elanDuDuel.testkit';
 import { initialNet } from './etat';
@@ -66,8 +67,8 @@ describe('Emprise sur les animaux en combat', () => {
   }
   const offre = (c: Combatant, cible: Combatant) => {
     const s = banc.getState();
-    const ctx = { scene: s.scene, active: vif(c), battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, catalogue: s.catalogue };
-    return offresDeLActif({ ...ctx, state: s }).some((o) => o.actionId === EMPRISE) ? actionGate(EMPRISE, { ...ctx, args: { targetId: cible.id } }).ok : undefined;
+    const ctx = { scene: s.scene, active: vif(c), battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, catalogue: s.catalogue, state: s };
+    return offresDeLActif(ctx).some((o) => o.actionId === EMPRISE) ? actionGate(EMPRISE, { ...ctx, args: { targetId: cible.id } }).ok : undefined;
   };
   const auTourDe = (c: Combatant): void => {
     banc.setState({ battle: { ...bataille(), turn: bataille().order.indexOf(c.id), acted: false, action: null, movementUsed: 0 }, refus: null });
@@ -194,9 +195,9 @@ describe('Emprise sur les animaux en combat', () => {
       expect([H, A].map((c) => !!resolveAttack(banc.getState, vif(bete), vif(c), arme))).toEqual([false, true]);
       expect([H, A].map((c) => freeAttackTargetOk(scene, b, vif(bete), MORSURE, vif(c), cat))).toEqual([false, true]);
       const morsure = (cat['maneuvers.json'] as readonly { id: string }[]).find((m) => m.id === MORSURE)!;
-      expect([H, A].map((c) => refusDeCibleDeManoeuvre(scene, b, vif(bete), morsure as never, vif(c), cat))).toEqual(['interdite', null]);
+      expect([H, A].map((c) => refusDeCibleDeManoeuvre(scene, b, voileDuLieu(banc.getState()), vif(bete), morsure as never, vif(c), cat))).toEqual(['interdite', null]);
       const zone = { ...morsure, ciblage: 'zone', range: { plus: 20 }, blast: { plus: 1 } } as never;
-      expect(ciblesDeManoeuvre(scene, b, vif(bete), zone, vif(H), cat).center?.id).toBe(A.id);
+      expect(ciblesDeManoeuvre(scene, b, voileDuLieu(banc.getState()), vif(bete), zone, vif(H), cat).center?.id).toBe(A.id);
       expect(cleaveTargets(objetDuNarratif(campaignNarratif, cat), scene, b, vif(bete), [], cat).map((c) => c.id)).toEqual([A.id]);
       expect(ciblesDeLaMonture(scene, b, vif(bete), cat).map((c) => c.id)).toEqual([A.id]);
     });

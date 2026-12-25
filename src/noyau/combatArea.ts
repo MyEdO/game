@@ -47,12 +47,13 @@ import { paIgnoresParLaTouche, porteeDeTir, type JetPourToucher } from '../engin
 import { resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';
 import { porteeEnCases, rayonDuDisque } from '../engine/grid';
 import type { Scene } from './monde/scene';
-import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
+import { cibleDegagee, makeLosMemo, pointDeVueDe } from './monde/lineOfSight';
 import { isOutOfAction } from '../engine/conditions';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import type { EntreeDuJournal } from '../engine/journal';
 import { exposedCrew } from '../engine/shipCritical';
-import { combatantsWithinRadius, smokeOf } from './monde/combatGeometry';
+import { combatantsWithinRadius } from './monde/combatGeometry';
+import { voileDuLieu } from './meteoDuLieu';
 import type { Pt } from './monde/path';
 
 /** Contexte d'une touche à résoudre en aire — commun au tir individuel, à la bordée ET au pilonnage
@@ -186,7 +187,7 @@ export function resolveWeaponArea(
 ): { lines: EntreeDuJournal[] } {
   const lines: EntreeDuJournal[] = [];
   const { primaryTarget: target, weapon } = hit;
-  const { catalogue: cat, campaignNarratif, scene, battle } = get();
+  const { catalogue: cat, campaignNarratif, scene } = get();
   const quals = resolveQualities(weapon, cat);
 
   // ── Tir de zone (Aux Armes p.89 / MDG 12) ──────────────────────────────────────────────────────────
@@ -199,8 +200,8 @@ export function resolveWeaponArea(
     if (band !== 'bout-portant' || !target) {
       // Les Indice plus proches VISIBLES du tireur ; sur une cible, l'arme porte déjà sa bande (`armeALaBandeDuTir`). AA 08 l.93-95 ; MDG 12 l.471-472
       const dmg = band === 'extreme' && !target ? hit.damage - indice : hit.damage;
-      const depuis = hit.attacker.pos;
-      const voit = scene && depuis ? makeLosMemo(scene, battle ? smokeOf(battle) : [], cat).clear : undefined;
+      const depuis = hit.attacker.pos && pointDeVueDe(hit.attacker, hit.attacker.pos);
+      const voit = scene && depuis ? makeLosMemo(scene, voileDuLieu(get()), cat).clear : undefined;
       const visibles = targetsFor(tz)(hit, cat).filter((c) => !voit || !scene || !depuis || cibleDegagee(scene, depuis, c, voit, cat));
       for (const sec of visibles.slice(0, indice))
         lines.push(...hitSecondary(get, set, hit, sec, dmg, tz.id));
@@ -212,7 +213,7 @@ export function resolveWeaponArea(
   if (expl) {
     const aire = targetsFor(expl)(hit, cat).slice(0, hit.ciblesPayees);
     if (hit.attaque && enJet(weapon, cat)) {
-      lines.push(...prendreDansLeJet(get, set, hit, [...aire, ...(scene ? surLeTrajet(scene, battle?.combatants ?? [], hit, aire, cat) : [])], hit.attaque, expl.id));
+      lines.push(...prendreDansLeJet(get, set, hit, [...aire, ...(scene ? surLeTrajet(scene, get().battle?.combatants ?? [], hit, aire, cat) : [])], hit.attaque, expl.id));
       return { lines };
     }
     for (const victim of aire)

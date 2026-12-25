@@ -24,14 +24,11 @@ import {
   CHAR_KEYS,
   type Combatant,
   type CharKey,
-  characteristics,
-  findCreatureById,
-  findSpellById,
   entreeDe,
   type EntreeDuDataset,
   ligneDuHeros,
-  refLabel,
-  spells,
+  collectionDuCatalogue,
+  refLabelSousCatalogue,
   memeSpecialisation,
   buildAdvancementView,
   simulerAchatsDeProgression,
@@ -83,8 +80,8 @@ export {
 
 
 /** Abréviation et libellé d'une Caractéristique, tels que la donnée les porte (`characteristics.json`). */
-export function libelleDeCarac(k: CharKey): { abr: string; label: string } {
-  const d = characteristics.find((x) => x.id === k);
+export function libelleDeCarac(k: CharKey, cat: Catalogue): { abr: string; label: string } {
+  const d = entreeDe('characteristics', k, cat);
   return { abr: d?.abr ?? k, label: d?.label ?? k };
 }
 
@@ -104,34 +101,34 @@ export interface Progression {
 
 type VueDAvancement = ReturnType<typeof buildAdvancementView>;
 
-/** Les offres de progression du noyau avec les valeurs affichées par le roguelite. */
-export function progression(c: Combatant): Progression {
-  const vue = buildAdvancementView(HORS_COMBAT, c);
+/** Les offres de progression du noyau sous le catalogue `cat`, avec les valeurs affichées par le roguelite. */
+export function progression(c: Combatant, cat: Catalogue): Progression {
+  const vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, c);
   const prochain = niveauSuivant(vue);
   return {
-    niveau: vue.careerLevel, titre: vue.levelLabel, exigence: exigenceDuNiveau(c), complet: vue.completed,
+    niveau: vue.careerLevel, titre: vue.levelLabel, exigence: exigenceDuNiveau(c, cat), complet: vue.completed,
     suivant: prochain ? { niveau: prochain.level, titre: prochain.label, cout: prochain.cost, refus: prochain.refus } : null,
-    conditions: conditionsDuNiveau(c, vue),
+    conditions: conditionsDuNiveau(c, vue, cat),
     caracs: offresDeCarac(vue),
     competences: offresDeCompetence(vue).map(({ ref, label, points, cout, caracteristique, geste }) => ({
-      ref, label, points, cout, caracteristique, valeur: testValue(c, { skill: ref }), geste,
+      ref, label, points, cout, caracteristique, valeur: testValue(c, { skill: ref }, undefined, cat), geste,
     })),
     talents: offresDeTalent(vue),
   };
 }
 
-function simulerLePas(c: Combatant, vue: VueDAvancement, cible: CibleDuPas) {
+function simulerLePas(c: Combatant, vue: VueDAvancement, cible: CibleDuPas, cat: Catalogue) {
   const offre = offreDuPas(vue, cible);
   if (!offre) return null;
   const avant = pointsDe(c, cible);
   const but = butDuPas(avant);
-  const r = simulerUnPas(c, offre.geste, avant, but);
+  const r = simulerUnPas(c, offre.geste, avant, but, cat);
   return { ...r, points: pointsDe(r.heros, cible) - avant, but };
 }
 
-export function prochainPas(c: Combatant, cible: CibleDuPas): { fois: number; points: number; but: number; cout: number } | null {
+export function prochainPas(c: Combatant, cible: CibleDuPas, cat: Catalogue): { fois: number; points: number; but: number; cout: number } | null {
   const devis = budgetDeDevis(c);
-  const r = simulerLePas(devis, buildAdvancementView(HORS_COMBAT, devis), cible);
+  const r = simulerLePas(devis, buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, devis), cible, cat);
   return r?.refus === null ? { fois: r.fois, points: r.points, but: r.but, cout: r.cout } : null;
 }
 
@@ -148,10 +145,10 @@ const estTestDAttaque = (id: string | undefined): boolean => id === weaponSkillI
 
 /** Les Compétences de combat (`COMPETENCES_DU_COMBAT`) hors Test d'attaque que `c` peut tenter (`peutTenter`) : les
  *  siennes, spécialisation comprise, ou la Compétence de base qu'il n'a pas apprise. */
-function competencesDeCombat(c: Combatant): { id: string; spec?: string }[] {
+function competencesDeCombat(c: Combatant, cat: Catalogue): { id: string; spec?: string }[] {
   return [...COMPETENCES_DU_COMBAT].filter((id) => !estTestDAttaque(id)).flatMap((id) => {
     const siennes = c.skills.filter((s) => s.id === id).map((s) => ({ id, ...(s.spec ? { spec: s.spec } : {}) }));
-    return siennes.length ? siennes : peutTenter(c, { skill: { id } }) ? [{ id }] : [];
+    return siennes.length ? siennes : peutTenter(c, { skill: { id } }, cat) ? [{ id }] : [];
   });
 }
 
@@ -165,11 +162,12 @@ export function effetEnCombat(
 ): { tests: EcartDeTest[]; bonus: (AvantApres & { id: CharKey })[]; blessures: AvantApres } | null {
   const cat = etat.catalogue;
   const devis = budgetDeDevis(c);
-  const vue = buildAdvancementView(HORS_COMBAT, devis);
+  const horsCombat = { ...HORS_COMBAT, catalogue: cat };
+  const vue = buildAdvancementView(horsCombat, devis);
   const talent = achat.genre === 'talent' ? talentDeLaVue(vue, achat.ref) : null;
   const r = achat.genre === 'talent'
-    ? talent && simulerAchatsDeProgression(HORS_COMBAT, devis, [talent.geste])
-    : simulerLePas(devis, vue, achat);
+    ? talent && simulerAchatsDeProgression(horsCombat, devis, [talent.geste])
+    : simulerLePas(devis, vue, achat, cat);
   if (!r || r.refus !== null) return null;
   const copie = r.heros;
   const chances = (heros: Combatant, teste: TestDesigne, attaque: boolean, valeur: number): number =>
@@ -183,11 +181,11 @@ export function effetEnCombat(
   const tenues = armes.map((id) => ({ id, m: maniement(c, id, cat) }));
   const attaques = tenues.map(({ id, m }) => ecart(`${articleDuCatalogue(id).label} · ${m.test}`, true, duManiement(m), duManiement(maniement(copie, id, cat))));
   const achetee = achat.genre === 'competence' && !tenues.some(({ m }) => m.designe.skill?.id === achat.ref.id && memeSpecialisation(m.designe.skill.spec, achat.ref.spec)) ? [achat.ref] : [];
-  const competences = [...achetee, ...competencesDeCombat(copie).filter((r) => !achetee.some((a) => a.id === r.id && memeSpecialisation(a.spec, r.spec)))];
+  const competences = [...achetee, ...competencesDeCombat(copie, cat).filter((r) => !achetee.some((a) => a.id === r.id && memeSpecialisation(a.spec, r.spec)))];
   return {
-    tests: [...attaques, ...competences.map((ref) => ecart(refLabel('skills', ref), false, { teste: { skill: ref }, valeur: testValue(c, { skill: ref }) }, { teste: { skill: ref }, valeur: testValue(copie, { skill: ref }) }))],
-    bonus: CHAR_KEYS.map((id) => ({ id, avant: bonusDe(c, id), apres: bonusDe(copie, id) })),
-    blessures: { avant: effectiveMaxWounds(c), apres: effectiveMaxWounds(copie) },
+    tests: [...attaques, ...competences.map((ref) => ecart(nomDeCompetence(ref, cat), false, { teste: { skill: ref }, valeur: testValue(c, { skill: ref }, undefined, cat) }, { teste: { skill: ref }, valeur: testValue(copie, { skill: ref }, undefined, cat) }))],
+    bonus: CHAR_KEYS.map((id) => ({ id, avant: bonusDe(c, id, undefined, cat), apres: bonusDe(copie, id, undefined, cat) })),
+    blessures: { avant: effectiveMaxWounds(c, cat), apres: effectiveMaxWounds(copie, cat) },
   };
 }
 
@@ -213,32 +211,32 @@ export function talentDeCombat(id: string, cat: Catalogue): boolean {
 
 /** Les Talents que porte le héros : id, libellé, nombre de fois, et s'il agit en combat automatique (`talentDeCombat`). */
 export const talentsAcquis = (c: Combatant, cat: Catalogue): { id: string; label: string; fois: number; combat: boolean }[] =>
-  c.talents.map((t) => ({ id: t.talentId, label: refLabel('talents', { id: t.talentId, ...(t.spec ? { spec: t.spec } : {}) }), fois: t.times, combat: talentDeCombat(t.talentId, cat) }));
+  c.talents.map((t) => ({ id: t.talentId, label: nomDeTalent({ id: t.talentId, ...(t.spec ? { spec: t.spec } : {}) }, cat), fois: t.times, combat: talentDeCombat(t.talentId, cat) }));
 
 /** Libellé d'une Compétence, sa spécialisation comprise (`skills.json`). */
-export const nomDeCompetence = (ref: { id: string; spec?: string }): string => refLabel('skills', ref);
+export const nomDeCompetence = (ref: { id: string; spec?: string }, cat: Catalogue): string => refLabelSousCatalogue('skills', ref, undefined, cat);
 
 /** Libellé d'un Talent, sa spécialisation comprise (`talents.json`). */
-export const nomDeTalent = (ref: { id: string; spec?: string }): string => refLabel('talents', ref);
+export const nomDeTalent = (ref: { id: string; spec?: string }, cat: Catalogue): string => refLabelSousCatalogue('talents', ref, undefined, cat);
 
-/** Ce qu'un sort ou une prière est (`spells.json`) : son libellé, sa nature (école, dieu, NI). */
-export function ficheDuSort(id: string): { label: string; nature: string } {
-  const s = findSpellById(id);
+/** Ce qu'un sort ou une prière est sous le catalogue `cat` (`spells.json`) : son libellé, sa nature (école, dieu, NI). */
+export function ficheDuSort(id: string, cat: Catalogue): { label: string; nature: string } {
+  const s = entreeDe('spells', id, cat);
   const nature = s ? [`${s.ecole}${s.subType ? ` (${s.subType})` : ''}`, s.cn != null ? `NI ${s.cn}` : ''].filter(Boolean).join(' · ') : '';
   return { label: s?.label ?? id, nature };
 }
 
-/** Ce que le sort `id` coûte à `c` en PX, `null` s'il ne peut pas l'apprendre. */
-export const prixDuSort = (c: Combatant, id: string): number | null => { const s = findSpellById(id); return s ? spellCost(c, s) : null; };
+/** Ce que le sort `id` coûte à `c` en PX sous le catalogue `cat`, `null` s'il ne peut pas l'apprendre. */
+export const prixDuSort = (c: Combatant, id: string, cat: Catalogue): number | null => { const s = entreeDe('spells', id, cat); return s ? spellCost(c, s, cat) : null; };
 
 /** Libellé du Bestiaire d'une créature. */
-export const nomDeCreature = (id: string): string => findCreatureById(id)?.label ?? id;
+export const nomDeCreature = (id: string, cat: Catalogue): string => entreeDe('creatures', id, cat)?.label ?? id;
 
 /** Les sorts ou miracles que le Talent `talent` spécialisé en `spec` ouvre (`talentOuvre`), du domaine ou culte `spec`
  *  ou des Arcanes communs à tous les domaines, et que le moteur joue (`spellSupportOf` mécanique ou partiel). LDB 47 l.309 */
-export const sortsDeLaVoie = (talent: 'magie-des-arcanes' | 'invocation', spec: string): string[] => {
-  const kind = castingKindOf(talent)!;
-  return spells.filter((s) => talentOuvre({ kind, spec }, s) && !s.vents && (s.family !== 'arcane' || !s.domainId || s.domainId.id === spec) && spellSupportOf(s) !== 'narratif').map((s) => s.id);
+export const sortsDeLaVoie = (talent: 'magie-des-arcanes' | 'invocation', spec: string, cat: Catalogue): string[] => {
+  const kind = castingKindOf(talent, cat)!;
+  return collectionDuCatalogue('spells', cat).filter((s) => talentOuvre({ kind, spec }, s, cat) && !s.vents && (s.family !== 'arcane' || !s.domainId || s.domainId.id === spec) && spellSupportOf(s) !== 'narratif').map((s) => s.id);
 };
 
 /** Les sorts de la voie du Talent `talent` spécialisé en `spec` (`sortsDeLaVoie`) au plan de carrière de `c` sous le
@@ -247,7 +245,7 @@ export const sortsDeLaVoie = (talent: 'magie-des-arcanes' | 'invocation', spec: 
 export function sortsDuPlan(c: Pick<Combatant, 'career' | 'planDeCarriere'>, talent: 'magie-des-arcanes' | 'invocation', spec: string, cat: Catalogue): { id: string; niveau: number }[] {
   const plan = planDe(c, cat);
   const pas = plan ? pasDuPlan(plan) : [];
-  const ouverts = sortsDeLaVoie(talent, spec);
+  const ouverts = sortsDeLaVoie(talent, spec, cat);
   const nommes = pas.flatMap(({ niveau, achat }) => (achat.genre === 'sort' && ouverts.includes(achat.id) ? [{ id: achat.id, niveau }] : []));
   if (nommes.length) return nommes;
   const niveau = pas.find(({ achat }) => achat.genre === 'talent' && achat.ref.id === talent)?.niveau;
@@ -260,7 +258,7 @@ export function dotationsDeCarriere(c: Combatant, niveaux: readonly number[], gr
   const rng = makeRNG(graine);
   const choix: ChoixDeDotation = {};
   for (const e of emplacementsDeDotation(dotations)) {
-    const valeurs = e.sorte === 'branches' ? valeursDeLEmplacement(e, c) : [];
+    const valeurs = e.sorte === 'branches' ? valeursDeLEmplacement(e, c, cat) : [];
     if (valeurs.length) choix[e.adresse] = valeurs[rng.int(0, valeurs.length - 1)];
   }
   return preparerLesObjetsDuCatalogue(dotations, choix, rng);

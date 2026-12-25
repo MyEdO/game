@@ -6,6 +6,8 @@ import type { PairedSense } from './ops';
 import { brasDeLaMain, mainDuBras } from './localisations';
 import { partieDuBrasInutilisable, prosthesisCancels } from './bras';
 import { piedDuTest, sansEsquive } from './jambes';
+import { passivePartLine, passiveMods } from './trauma';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 function sequelle(c: Combatant, atteinte: NonNullable<Trauma['atteinte']>): Trauma | undefined {
   return c.traumas?.find((t) => t.crb && t.atteinte === atteinte && !prosthesisCancels(c, t, 'all'));
@@ -32,10 +34,12 @@ export function cibleSansVue(c: Combatant): LigneDeSource[] {
 }
 
 /** Désavantage lié à la perte du sens sollicité par le Test. */
-export function atteinteDuSens(c: Combatant, skill: SkillData | undefined, sense: PairedSense): LigneDeSource[] {
+export function atteinteDuSens(c: Combatant, skill: SkillData | undefined, sense: PairedSense, cat: Catalogue): LigneDeSource[] {
   const perte = sense === 'vue' ? perteDouble(c, 'yeux')
     : sense === 'odorat' ? sequelle(c, 'nez') : skill?.senses?.includes('ouie') ? perteDouble(c, 'oreilles') : undefined;
-  return perte ? [source(perte)] : [];
+  if (perte) return [source(perte)];
+  const effet = passiveMods(c, cat).find(({ op }) => op.op === 'senseLoss' && op.entier && op.sense === sense);
+  return effet ? [{ label: passivePartLine(effet, 0, cat).label, famille: 'jet', ref: effet.src, cause: `sens/${sense}`, sens: 'desavantage' }] : [];
 }
 
 function premierePhase(t: Trauma): boolean {
@@ -66,7 +70,7 @@ export function drDePrise(c: Combatant, arme: Pick<Weapon, 'hand' | 'hands'>): L
 }
 
 /** Effet des séquelles sur le Test selon les facultés sollicitées. */
-export function sequellesDuTest(c: Combatant, skill: SkillData | undefined, cle: CharKey | undefined, combat: boolean) {
+export function sequellesDuTest(c: Combatant, skill: SkillData | undefined, cle: CharKey | undefined, combat: boolean, cat: Catalogue) {
   const sources: LigneDeSource[] = [];
   const usage = skill?.sollicitation;
   const langue = usage === 'parole';
@@ -91,7 +95,7 @@ export function sequellesDuTest(c: Combatant, skill: SkillData | undefined, cle:
       if (t.fractureMalRessoudee) peser(t, t.fractureMalRessoudee === 'majeur' ? -2 : -1);
     }
   }
-  if (esquive || cle === 'capacite-de-tir' || cle === 'capacite-de-combat') sources.push(...atteinteDuSens(c, skill, 'vue'));
+  if (esquive || cle === 'capacite-de-tir' || cle === 'capacite-de-combat') sources.push(...atteinteDuSens(c, skill, 'vue', cat));
   if (esquive || usage === 'appuis') {
     const membre = piedDuTest(c);
     if (membre) sources.push(source(membre));

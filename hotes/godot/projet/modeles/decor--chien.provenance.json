@@ -1,0 +1,13 @@
+{
+  "model": "decor--chien.glb",
+  "model_sha256": "75f3144d1867acad14279fcc7bf39247d5a3630c10a100903ea0dc66b370ffc6",
+  "importe_le": "2026-12-24",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}
