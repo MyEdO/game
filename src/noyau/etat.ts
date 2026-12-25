@@ -1188,6 +1188,10 @@ export interface EtatDeJeu {
   /** Ce que les factions pensent des compagnies de la partie que leurs actes ont fait bouger, par id de compagnie (`noyau/ententes.ts`) ; le
    *  reste vaut leur faction (`attitudeEntre`). MyEdO/game#7712 */
   reputations: import('../engine/factions').ReputationsPosees;
+  /** Les accords en cours entre les factions, et avec les compagnies de la partie (`noyau/accords.ts`). MyEdO/game#7712 */
+  accords: readonly import('../engine/accords').AccordConclu[];
+  /** Les propositions d'accord faites il y a peu, celles qui attendent leur réponse et celles qu'on a refusées (`noyau/accords.ts`). MyEdO/game#7712 */
+  pourparlers: readonly import('../engine/accords').Pourparler[];
   /** Le fret des lieux de la carte, par id de lieu : les lots que l'op `apporterDuFret` y a posés et que les prix en fret y
    *  prennent (`noyau/etatsDesLieux.ts`). Lustria 86 l.40 ; MyEdO/game#5480 */
   fretDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, import('../engine/cargo').CargoLot[]>;
@@ -1316,7 +1320,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     worldMap: null,
     tenants: {},
     entreprises: {},
-    ententes: {}, reputations: {},
+    ententes: {}, reputations: {}, accords: [], pourparlers: [],
     fretDesLieux: {},
     ravitaillementEchange: {},
     mecenes: {},

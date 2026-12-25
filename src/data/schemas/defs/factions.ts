@@ -34,6 +34,8 @@ const doc = document(
     /** Ce que la faction fait de ses prisonniers au bout du temps qu'elle attend leur rançon (`noyau/captifs.ts`) : les enrôler, ou les
      *  renvoyer ; absente : elle n'en fait pas, et n'en est pas faite. DSLF 086 l.11 ; MyEdO/game#7707 */
     captifs: enumNomme({ rancon: 'Les renvoyer', enrolement: 'Les enrôler' }).optional(),
+    /** Les accords que la faction passe (`noyau/accords.ts`) ; absente : elle ne traite avec personne. LDB 54 l.84-86 ; MSR 10 l.243 ; MyEdO/game#7712 */
+    traite: enumNomme({ accords: 'Tout, sauf un mariage', mariages: 'Tout, mariages compris' }).optional(),
     /** L'emblème de la faction (`emblemeDe`), porté par ses membres et montré sur la carte. MyEdO/game#5638 */
     embleme: emblemeSchema.optional(),
     /** La couleur d'affichage de la faction sur la carte : la zone d'une région qu'elle tient (`decorDuPlan`), l'écu de ses
@@ -47,6 +49,7 @@ const doc = document(
     justice: { label: 'Fait la loi', hint: 'La table jouée pour chaque criminel que ses compagnies battent' },
     delits: { label: 'Délits', hint: 'La table que tire sa compagnie quand elle sévit ; vide, la faction ne relève pas de la justice' },
     captifs: { label: 'Prisonniers', hint: 'Ce qu’elle fait de ceux que nul ne rachète ; vide, elle ne prend personne et nul ne la prend' },
+    traite: { label: 'Traite', hint: 'Les accords qu’elle passe avec d’autres ; vide, elle ne traite avec personne' },
     embleme: { label: 'Emblème', hint: 'Emblème de la garde-robe que portent les membres de la faction' },
     couleur: { label: 'Couleur d’affichage', hint: 'Teinte `#rrggbb` de la faction sur la carte : la zone de ses régions, l’écu de ses lieux et le pion de ses compagnies ; vide, l’écu et le pion prennent une teinte du kit' },
   },

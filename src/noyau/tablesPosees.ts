@@ -73,6 +73,7 @@ import type * as shipManeuver from './shipManeuver';
 import type * as shipwreck from './shipwreck';
 import type * as siegerEnVille from './siegerEnVille';
 import type * as chefs from './chefs';
+import type * as accords from './accords';
 import type * as sortDesCaptifs from './sortDesCaptifs';
 import type * as tourDeCampagne from './tourDeCampagne';
 import type * as tavernFlow from './tavernFlow';
@@ -161,6 +162,7 @@ export type GenreDEtape =
   | (typeof shipwreck.GENRES_D_ETAPE)[number]
   | (typeof siegerEnVille.GENRES_D_ETAPE)[number]
   | (typeof chefs.GENRES_D_ETAPE)[number]
+  | (typeof accords.GENRES_D_ETAPE)[number]
   | (typeof sortDesCaptifs.GENRES_D_ETAPE)[number]
   | (typeof tourDeCampagne.GENRES_D_ETAPE)[number]
   | (typeof tavernFlow.GENRES_D_ETAPE)[number]

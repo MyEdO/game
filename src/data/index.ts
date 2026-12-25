@@ -155,6 +155,7 @@ import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
 import type * as generateursDef from './schemas/defs/generateurs';
 import type * as croissancesDef from './schemas/defs/croissances';
 import type * as affairesDeVilleDef from './schemas/defs/affaires-de-ville';
+import type * as accordsDef from './schemas/defs/accords';
 import type * as artefactsDef from './schemas/defs/artefacts';
 import type * as astresDef from './schemas/defs/astres';
 import type * as jaugesDef from './schemas/defs/jauges';
@@ -281,6 +282,7 @@ import profilsDeVoyageJson from './profils-de-voyage.json';
 import generateursJson from './generateurs.json';
 import croissancesJson from './croissances.json';
 import affairesDeVilleJson from './affaires-de-ville.json';
+import accordsJson from './accords.json';
 import artefactsJson from './artefacts.json';
 import astresJson from './astres.json';
 import jaugesJson from './jauges.json';
@@ -1158,6 +1160,8 @@ export const generateurs = datasetDe<typeof generateursDef>(generateursJson);
 export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
 /** Les affaires d'une ville (`affaires-de-ville.json`, MyEdO/game#7769). */
 export const affairesDeVille = datasetDe<typeof affairesDeVilleDef>(affairesDeVilleJson);
+/** Les accords entre factions (`accords.json`, MyEdO/game#7712). */
+export const accords = datasetDe<typeof accordsDef>(accordsJson);
 /** Les genres d'artefact magique (`artefacts.json`, MyEdO/game#738). */
 export const artefacts = datasetDe<typeof artefactsDef>(artefactsJson);
 /** Les astres d'où un objet magique tire sa puissance (`astres.json`, MyEdO/game#738). */

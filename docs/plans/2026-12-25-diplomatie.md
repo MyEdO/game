@@ -60,7 +60,7 @@ aucun bras de fer ne s'y joue tant qu'elle y est. Les alliés de l'attaquant res
 
 ## Les accords
 
-Parmi les factions, une partie est une faction qui traite (`factions.traite` : `accords`, ou `mariages` pour les maisons nobles ; absent : gobelins, hommes-bêtes, skinks ne traitent avec personne). Du côté d'un joueur, c'est sa compagnie. La marque `treve` d'un établissement (DSLF 060 l.51) est autre chose : elle vaut pour
+Parmi les factions, une partie est une faction qui traite (`factions.traite` : `accords`, ou `mariages` pour les maisons nobles ; absent : gobelins, hommes-bêtes, skinks ; ni les services impériaux, l'armée, le Guet d'Ubersreik, les veilles et les bandes de passage, qui ne décident pas pour elles : aucun ne traite). Du côté d'un joueur, c'est sa compagnie. La marque `treve` d'un établissement (DSLF 060 l.51) est autre chose : elle vaut pour
 ses murs, pas entre deux parties.
 
 `accords.json` : cinq natures. `cran` : celui que l'accord tient dans les deux sens tant qu'il court. `rupture` : celui où tombe, au moins, qui est trahi.
@@ -85,11 +85,11 @@ quatre fois cette somme, une fois. EDOC 05 l.240 donne l'échelle d'un impôt de
 
 **Serment.** Une compagnie sans faction, ou déjà dans celle du seigneur : elle entre dans sa faction (op `changerDeFaction`). Refusé à qui en sert une autre.
 
-**Fief.** Un vassal qui a versé son dû deux fois, que son seigneur estime (entente ≥ 60) et qui ne tient aucun lieu demande un fief, un seul par serment : le lieu du seigneur le moins peuplé, hors d'une ville gouvernée, si ce n'est pas son dernier. Il le tient
+**Fief.** Un vassal qui a versé son dû deux fois, que son seigneur estime (entente ≥ 60) et qui ne tient aucun lieu demande un fief, un seul par serment : le lieu du seigneur le moins gardé, hors d'une ville gouvernée, si ce n'est pas son dernier. Il le tient
 en son nom (`{ compagnie }`). Les soldats du seigneur le quittent pour son autre lieu le plus proche ; le Guet et la milice restent.
 
 **Rompre.** `denoncer`, après huit semaines et rien dû : le fief est rendu, l'accord finit sans suite. Un mariage ne se dénonce pas, il finit avec l'époux. `trahir`, à tout moment : le fief est gardé, l'entente tombe au moins au cran `rupture` dans les deux sens, et toute faction
-qui traite note `parjure`. Tant que l'accord court, l'autre partie n'est ni une proie ni une ennemie : l'attaquer demande d'abord de trahir. La compagnie qui rompt son serment quitte la faction du seigneur. Une trêve arrivée à son terme finit sans suite.
+qui traite note `parjure` ; les deux parties ne se reparlent qu'après le délai d'un refus. Tant que l'accord court, l'autre partie n'est ni une proie ni une ennemie : l'attaquer demande d'abord de trahir. La compagnie qui rompt son serment quitte la faction du seigneur. Une trêve arrivée à son terme finit sans suite.
 
 **L'ordinateur.** Une fois par semaine, après le compte, chaque faction qui traite, dans l'ordre du catalogue, un accord au plus par paire :
 1. trahit, jamais avant huit semaines, un accord si l'autre est trois fois moins fort et que son entente propre est au plus `rival` ;

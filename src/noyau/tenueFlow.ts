@@ -47,7 +47,7 @@ const refusDeLaFaction = (s: Partial<CatalogueDeLaPartie>, id: Id<'faction'>): R
   (entreeDe('factions', id, catalogueDu(s)) ? null : { motif: 'factionInconnue', id });
 
 /** Les tenants `tenants` où le nœud `ref` est tenu par `tenant` (`null` : personne) : l'unique écriture de `Jeu.tenants`. */
-const avecLeTenant = (tenants: TenantsPoses, ref: RefDeLieu, tenant: Tenant | null): TenantsPoses => ({ ...tenants, [cleDuNoeud(ref)]: tenant });
+export const avecLeTenant = (tenants: TenantsPoses, ref: RefDeLieu, tenant: Tenant | null): TenantsPoses => ({ ...tenants, [cleDuNoeud(ref)]: tenant });
 
 /** Le tenant que pose `o` sur l'état `s` ; `null` : il retire le tenant ; `undefined` : la désignation ne résout pas. */
 const tenantPose = (o: ChangerDeTenant, s: Pick<Jeu, 'etats' | 'compagnieDuGroupe'>): Tenant | null | undefined =>

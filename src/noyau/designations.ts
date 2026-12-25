@@ -106,6 +106,10 @@ export type IdDeChef = string;
 export type IdDeSiege = string;
 /** Une affaire du catalogue que son conseil tranche. MyEdO/game#7769 */
 export type IdDAffaireDeVille = string;
+/** Un accord que passent les factions (`accords.json`). MyEdO/game#7712 */
+export type IdDAccord = string;
+/** Une faction du catalogue. MyEdO/game#7712 */
+export type IdDeFaction = string;
 /** Un héros du groupe (`party`). */
 export type IdDeHeros = string;
 /** Un membre de la compagnie du groupe : un héros engagé, de sa réserve ou détenu (`membresEtDetenusDuGroupe`),
@@ -357,7 +361,7 @@ const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.c
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
 const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'traits' | 'careers' | 'careerLevels' | 'plansDeCarriere' | 'skills' |
-  'tavernGames' | 'shipStations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'groups' | 'affairesDeVille'): Pick<Designation, 'lire' | 'nom'> => ({
+  'tavernGames' | 'shipStations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'groups' | 'affairesDeVille' | 'accords' | 'factions'): Pick<Designation, 'lire' | 'nom'> => ({
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
 });
@@ -469,6 +473,8 @@ export const DESIGNATIONS = {
   IdDeChef: { mot: 'id de chef', lire: (s) => sansDoublon(ids(lesChefsEnJeu(s))), nom: (s) => parLabel(lesChefsEnJeu(s)) },
   IdDeSiege: { mot: 'id de siège', lire: (s) => sansDoublon(ids(lesSieges(s))), nom: (s) => parLabel(lesSieges(s)) },
   IdDAffaireDeVille: { mot: 'id d’affaire de ville', ...designationDeCollection('affairesDeVille') },
+  IdDAccord: { mot: 'id d’accord', ...designationDeCollection('accords') },
+  IdDeFaction: { mot: 'id de faction', ...designationDeCollection('factions') },
   IdDeProfil: { mot: 'id de profil', lire: (s) => Object.keys(s.profilsDeCompagnie), nom: (_s) => sansNom },
   IdDeLieu: { mot: 'id de lieu', lire: (s) => ids(s.worldMap?.places ?? []), nom: (s) => parLabel(s.worldMap?.places ?? []) },
   IdDeRegion: { mot: 'id de région', lire: (s) => ids(s.worldMap?.regions ?? []), nom: (s) => parLabel(s.worldMap?.regions ?? []) },

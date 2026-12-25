@@ -8,11 +8,12 @@ import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
+import type { Attitude } from '../data/schemas/grammaire/faction';
 import type { ConstatDeRelation } from '../data/schemas/grammaire/jauge';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
-import { attitudeDuScore, ententeComptee, ententeNotee, pireEntente, scoreDeLAttitude } from '../engine/entente';
+import { attitudeDuScore, ententeComptee, ententeNotee, ententePosee, estNote, pireEntente, scoreDeLAttitude } from '../engine/entente';
 import { attitudeDeclaree, cranEntre, noeudsDuLieu, relationsDe, tenantDe, type Partie } from '../engine/factions';
 import { jaugeDuCatalogue, palierDeLaJauge, type EtatDeJauge } from '../engine/jauges';
 import { garanti } from '../lib/garanti';
@@ -25,7 +26,7 @@ type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 type IdDeFaction = Id<'faction'>;
 
 /** La partie que juge une faction : la compagnie d'un joueur, elle-même, ou une faction. */
-type Jugee = { readonly id: IdDeCompagnie; readonly faction?: IdDeFaction | undefined } | { readonly id?: undefined; readonly faction: IdDeFaction };
+export type Jugee = { readonly id: IdDeCompagnie; readonly faction?: IdDeFaction | undefined } | { readonly id?: undefined; readonly faction: IdDeFaction };
 
 /** Qui répond des actes de la compagnie `c` : elle-même quand un joueur la mène, le joueur que sert une garde, sinon sa faction ; `undefined` : personne. PUR. */
 function repond(c: Compagnie): Jugee | undefined {
@@ -50,6 +51,20 @@ function naturelDe(s: EnJeu, de: IdDeFaction, p: Jugee): number {
   const cat = catalogueDu(s);
   if (p.faction === undefined) return scoreDeLAttitude('neutre', cat);
   return (p.id === undefined ? undefined : s.ententes[de]?.[p.faction]?.score) ?? scoreDeLAttitude(attitudeDeclaree(cat, de, p.faction), cat);
+}
+
+/** Le score de ce que la faction `de` pense de la partie `p`, posé en partie ou naturel (`naturelDe`). PUR. */
+export const ententeEnvers = (s: EnJeu, de: IdDeFaction, p: Jugee): number => posee(s, de, p)?.score ?? naturelDe(s, de, p);
+
+/** La faction `de` a-t-elle noté cette semaine le constat `fait` de la partie `p`. PUR. */
+export const aDejaNote = (s: EnJeu, de: IdDeFaction, p: Jugee, fait: ConstatDeRelation): boolean => estNote(posee(s, de, p), fait, catalogueDu(s));
+
+/** L'entente de la faction `de` envers la partie `p` tombe à l'attitude `a`, si elle n'est déjà pire. */
+export function faireTomberLEntente(get: Get, set: Ecrire, de: IdDeFaction, p: Jugee, a: Attitude): void {
+  const s: EnJeu = get();
+  const cat = catalogueDu(s);
+  const bas = ententePosee(a, s.gameTime, cat);
+  if (ententeEnvers(s, de, p) > bas.score) ecrireLEntente(set, de, p, bas);
 }
 
 /** Écrit l'entente de la faction `de` envers `p` ; absente : elle revient à son naturel (`naturelDe`). */

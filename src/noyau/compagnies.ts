@@ -417,7 +417,7 @@ export const compagniesQuiTiennent = (s: Parameters<typeof compagnieQuiTientLeNo
  *  replie et recrute, non sa place (`estUnePlaceDeLaCompagnie`) ; sans faction, ceux de ses alliées. Lu par le but `replier`
  *  (`CANDIDATS`, `tourDeCampagne.ts`) et le recrutement du pilote (`piloteDesCompagnies.ts`). MyEdO/game#5959 ;
  *  MyEdO/game#7129 */
-export const estUnLieuDeSaFaction = (s: Pick<Jeu, 'worldMap' | 'tenants' | 'ententes' | 'reputations'> & { readonly catalogue?: Catalogue }, c: Pick<Compagnie, 'id' | 'faction'>, lieu: IdDeLieu): boolean =>
+export const estUnLieuDeSaFaction = (s: Pick<Jeu, 'worldMap' | 'tenants' | 'ententes' | 'reputations' | 'accords'> & { readonly catalogue?: Catalogue }, c: Pick<Compagnie, 'id' | 'faction'>, lieu: IdDeLieu): boolean =>
   lieuDeLaFaction({ worldMap: s.worldMap, tenants: s.tenants, ...relationsDe(s) }, c, lieu);
 
 /** La compagnie tenue par l'IA (`Compagnie.pilotage`) qui tient `id` : la compagnie `id` elle-même, sinon la compagnie de

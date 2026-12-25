@@ -8,7 +8,7 @@ import type { ConstatDeRelation } from '../data/schemas/grammaire/jauge';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { DiceSpec } from './dice';
-import { compterAuxEcheances, facteurDeLaJauge, jaugeDuCatalogue, noterLeFacteur, palierDeLaJauge, type EtatDeJauge, type Jauge } from './jauges';
+import { compterAuxEcheances, dejaCompte, facteurDeLaJauge, jaugeDuCatalogue, noterLeFacteur, palierDeLaJauge, type EtatDeJauge, type Jauge } from './jauges';
 
 const jaugeDEntente = (cat: Catalogue): Jauge => jaugeDuCatalogue('entente', cat);
 
@@ -34,6 +34,12 @@ export const ententePosee = (a: Attitude, now: number, cat: Catalogue): EtatDeJa
 
 /** Les facteurs (ids) que suscite le constat `fait`. */
 const suscites = (jauge: Jauge, fait: ConstatDeRelation): string[] => (jauge.circonstances ?? []).filter((c) => c.fait === fait).map((c) => c.facteur.id);
+
+/** Le constat `fait` est-il noté à l'entente `etat`, en attente du compte de la semaine. */
+export const estNote = (etat: EtatDeJauge | undefined, fait: ConstatDeRelation, cat: Catalogue): boolean => {
+  const jauge = jaugeDEntente(cat);
+  return etat !== undefined && suscites(jauge, fait).some((id) => dejaCompte(etat, jauge, id));
+};
 
 /** L'entente `etat`, le constat `fait` noté. CRB 028 l.158 */
 export function ententeNotee(etat: EtatDeJauge, fait: ConstatDeRelation, cat: Catalogue): EtatDeJauge {

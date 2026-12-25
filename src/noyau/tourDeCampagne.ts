@@ -195,6 +195,8 @@ import { entrainerLesPostes, pourvoirLesPostes, remplacerLesMorts } from './chef
 import { suivreLesChefs } from './chefs';
 import { compterLHumeur, suivreLHumeur } from './humeurDesLieux';
 import { jugerLaRencontre } from './viesDesChefs';
+import { suivreLesAccords } from './accords';
+import { menerLaDiplomatie } from './diplomatieDeLIA';
 import { compterLesEntentes, noterEntreLesCamps, unionDesVilles } from './ententes';
 import { connaitLesPrisonniers } from './captifs';
 import { passerALaFaction } from './priseDuLieu';
@@ -2706,7 +2708,7 @@ export const TABLES = {
     solderLesTroupes: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : solderLesTroupes(get, set, get().tourDeCampagne!.debut)),
     /** L'humeur des habitants des lieux au terme d'un tour (`noyau/humeurDesLieux.ts`) — verbe de CLÔTURE (#1508). MyEdO/game#7672 */
     compterLHumeur: (get, set) => compterLHumeur(get, set),
-    /** Ce que l'humeur comptée fait au tour, les affaires des villes (`noyau/affairesDeVille.ts`), les travaux que les factions ordonnent, les chefs qui servent encore ou s'en vont (`noyau/chefs.ts`), puis l'entente des factions (`noyau/ententes.ts`) — verbe de CLÔTURE (#1508). MyEdO/game#7672 */
+    /** Ce que l'humeur comptée fait au tour, les affaires des villes (`noyau/affairesDeVille.ts`), les travaux que les factions ordonnent, les chefs qui servent encore ou s'en vont (`noyau/chefs.ts`), puis l'entente des factions (`noyau/ententes.ts`), leurs accords (`noyau/accords.ts`) et ce qu'elles proposent (`noyau/diplomatieDeLIA.ts`) — verbe de CLÔTURE (#1508). MyEdO/game#7672 */
     suivreLHumeur: (get, set) => {
       suivreLHumeur(get, set);
       const menacee = (garde: Compagnie, lieu: IdDeLieu) => forcesHostiles(get(), garde).compagnies.has(lieu);
@@ -2717,6 +2719,8 @@ export const TABLES = {
       ordonnerLesTravaux(get, set, menacee);
       suivreLesChefs(get, set);
       compterLesEntentes(get, set);
+      suivreLesAccords(get, set);
+      menerLaDiplomatie(get, set);
     },
     /** Des compagnies à lever, l'une après l'autre — verbe de CLÔTURE (#1508). MyEdO/game#7467 */
     leverDesCompagnies: (get, set, levee) => leverDesCompagnies(get, set, levee),

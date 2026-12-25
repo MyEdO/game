@@ -81,6 +81,7 @@ import { creerActionsDesChefsDePoste } from './chefsDePoste';
 import { creerActionsDuConseil } from './siegerEnVille';
 import { creerActionsDesCaptifs } from './sortDesCaptifs';
 import { creerActionsDesChefs } from './chefs';
+import { creerActionsDesAccords } from './accords';
 import { creerActionsDeLaSolde } from './soldeDesTroupes';
 import { creerActionsDeLHumeur } from './humeurDesLieux';
 import { creerActionsDesSites } from './sites';
@@ -483,7 +484,9 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'delestage'
   | 'delit'
   | 'demande'
+  | 'demander'
   | 'demarquer'
+  | 'denoncer'
   | 'depart'
   | 'depecer'
   | 'depense'
@@ -650,6 +653,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'fer'
   | 'fermee'
   | 'feu'
+  | 'fief'
   | 'file'
   | 'fin'
   | 'financee'
@@ -702,6 +706,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'hauteur'
   | 'hemorragie'
   | 'heros'
+  | 'hommes'
   | 'hors'
   | 'hostile'
   | 'hote'
@@ -884,6 +889,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'negatif'
   | 'negatifs'
   | 'neglige'
+  | 'negociation'
   | 'neutre'
   | 'niveau'
   | 'nocturne'
@@ -1286,6 +1292,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'tout'
   | 'toutes'
   | 'trace'
+  | 'trahir'
   | 'train'
   | 'trait'
   | 'traits'
@@ -1586,6 +1593,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDuConseil(get, set),
     ...creerActionsDesCaptifs(get, set),
     ...creerActionsDesChefs(get, set),
+    ...creerActionsDesAccords(get, set),
     ...creerActionsDeLaSolde(get, set),
     ...creerActionsDeLHumeur(get, set),
     ...creerActionsDesSites(get, set),

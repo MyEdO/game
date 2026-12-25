@@ -812,6 +812,8 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'modeles-de-batiment.json · source',
     // Chaque table d'Imparfaites cite son tableau (LDB 46 ; VDM 02 ; CRB 070).
     'miscast.json · source',
+    // accords entre factions, MyEdO/game#7712
+    'accords.json · source',
   ];
 
   it('la 1ʳᵉ entrée réelle de chaque def adopté est ACCEPTÉE — témoin positif de chaque paire', () => {

@@ -2268,6 +2268,16 @@ const CODEX_SPECS = {
       sections: sections({ title: tr('codex.fiche.affaireIssues'), rows: a.issues.map((i): CodexRow => ({ t: 'kv', k: i.label, v: i.coute === undefined ? '' : tr('codex.fiche.affaireCoute', { n: i.coute }) })) }),
     }, cat)),
   },
+  accords: {
+    label: 'codex.fiche.accords', genre: 'codex.genre.accords', group: 'monde',
+    // Ce que l'accord tient, ce que coûte sa trahison, et ce qu'il demande. MyEdO/game#7712
+    build: (_bibliotheque, cat) => collectionDuCatalogue('accords', cat).map((a) => depuisEnveloppe(a, {
+      meta: facts(
+        fact(tr('codex.fiche.accordCran'), libelleDeValeur(attitudeSchema, a.cran)), fact(tr('codex.fiche.accordRupture'), libelleDeValeur(attitudeSchema, a.rupture)),
+        fact(tr('codex.fiche.accordEntente'), String(a.entente)), fact(tr('codex.fiche.accordDuree'), a.semaines === undefined ? null : tr('codex.fiche.accordSemaines', { n: a.semaines })),
+      ),
+    }, cat)),
+  },
   milieux: {
     label: 'codex.fiche.milieux', genre: 'codex.genre.milieux', group: 'monde',
     // Les milieux fils, les herbes, les potions et les créatures qui nomment le milieu, en références inverses. MyEdO/game#5491 ; MyEdO/game#6550

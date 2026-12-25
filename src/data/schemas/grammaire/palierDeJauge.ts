@@ -5,7 +5,7 @@ import { structureDuDomaine } from './interne/domaine';
 import { listeSansCle } from './liste-sans-cle';
 import { passifsDe } from './mecanique';
 import { metaDesChamps, nommerChamps } from './meta';
-import { META_PROSE, proseAdressable } from './prose';
+import { champAdapteDe, META_ADAPTE_DE, META_PROSE, proseAdressable, refineAdapteDe } from './prose';
 import { ref } from './ref';
 import { enumNomme, plageOuverteSchema, sourceRefSchema } from './valeurs';
 
@@ -40,8 +40,12 @@ export const palierDeJaugeSchema = structureDuDomaine(nommerChamps(proseAdressab
   parAge: listeSansCle(z.array(passifsDeLAgeSchema).min(2)).optional(),
   conduite: conduiteDeChefSchema.optional(),
   attitude: attitudeSchema.optional(),
-  source: sourceRefSchema,
-}), { type: 'jauges', exigeProse: true }), {
+  source: sourceRefSchema.optional(),
+  ...champAdapteDe(),
+}), { type: 'jauges', exigeProse: true }).superRefine((p, ctx) => {
+  refineAdapteDe(p, ctx);
+  if (!p.source && !p.adapteDe) ctx.addIssue({ code: 'custom', path: ['source'], message: 'Un palier cite sa source, ou le passage dont son texte est adapté.' });
+}), {
   ...metaDesChamps(plageOuverteSchema, { exigees: true }),
   id: { label: 'Identifiant' },
   label: { label: 'Libellé' },
@@ -52,4 +56,5 @@ export const palierDeJaugeSchema = structureDuDomaine(nommerChamps(proseAdressab
   conduite: { label: 'Conduite du chef' },
   attitude: { label: 'Attitude entre factions' },
   source: { label: 'Source' },
+  ...META_ADAPTE_DE,
 }), { raison: 'l’effet passif d’une jauge selon son score : seul le catalogue des jauges (`jauges.json`) déclare des paliers', ticket: 7488 });

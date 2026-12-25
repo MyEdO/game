@@ -41,6 +41,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/faits.ts', 'Faits appliqués par les ops : conséquences en données et leur texte de journal'],
   ['src/engine/factions.ts', "Factions : tenant et présences d'un lieu, attitude d'une faction envers une autre"],
   ['src/engine/vieDeChef.ts', "Vie d'un chef : caractère, loyauté, estime, compte à la semaine, hommes qui le suivent"],
+  ['src/engine/accords.ts', "Accords entre factions : parties, cran tenu, dû, ce qui décide à accepter"],
   ['src/engine/entente.ts', "Entente de deux factions : le score que dit une attitude, les actes notés, le compte à la semaine"],
   ['src/engine/effectifs.ts', "Effectifs d'un lieu : hommes en armes par poste, milice en saison, levée et pertes"],
   ['src/engine/metierDesHommes.ts', "Métier des hommes en nombre : la recrue d'un profil, le niveau de carrière d'après"],

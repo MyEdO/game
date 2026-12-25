@@ -236,9 +236,9 @@ export const compteLesSiens = (s: EtatDesGardes, faction: Id<'faction'> | undefi
   !!s.worldMap?.places.some((p) => postesDeLaFaction(s, faction, p.id).length > 0);
 
 /** Le lieu où la faction `faction` compte les siens (`postesDeLaFaction`), le plus proche de `depuis` par les routes, lui
- *  compris (`lieuxParDistance`) ; `undefined` : aucun. PUR. */
-const refugeDe = (s: EtatDesGardes, faction: Id<'faction'> | undefined, depuis: IdDeLieu): IdDeLieu | undefined =>
-  (faction === undefined || !s.worldMap ? undefined : lieuxParDistance(s.worldMap, depuis).find((l) => postesDeLaFaction(s, faction, l).length > 0));
+ *  compris (`lieuxParDistance`), hors de `sauf` ; `undefined` : aucun. PUR. */
+const refugeDe = (s: EtatDesGardes, faction: Id<'faction'> | undefined, depuis: IdDeLieu, sauf?: IdDeLieu): IdDeLieu | undefined =>
+  (faction === undefined || !s.worldMap ? undefined : lieuxParDistance(s.worldMap, depuis).find((l) => l !== sauf && postesDeLaFaction(s, faction, l).length > 0));
 
 /** Les hommes `hommes` de la faction `faction`, chacun à son poste au lieu `lieu` si elle l'y compte, sinon au premier des
  *  siens. PUR. */
@@ -263,10 +263,10 @@ const mortsEnFiches = (c: Compagnie): EffectifDuLieu =>
   c.reserve.reduce<EffectifDuLieu>((e, { heros, homme }) => (homme && heros.dead ? avecLesHommes(e, homme, 1) : e), {});
 
 /** Les hommes `hommes` de la faction `faction`, partis de `depuis`, rejoignent le plus proche par les routes, `depuis`
- *  compris (`refugeDe`), des lieux où elle compte les siens, chacun à son poste (`aLeurPoste`) ; rend ce lieu, `undefined` : aucun, ils se dispersent. Valeur maison : la route ne se joue pas. */
-export function rejoindreUnLieu(get: Get, set: Set, faction: Id<'faction'> | undefined, depuis: IdDeLieu, hommes: EffectifDuLieu): IdDeLieu | undefined {
+ *  compris (`refugeDe`), des lieux où elle compte les siens, hors du fief `sauf`, chacun à son poste (`aLeurPoste`) ; rend ce lieu, `undefined` : aucun, ils se dispersent. Valeur maison : la route ne se joue pas. */
+export function rejoindreUnLieu(get: Get, set: Set, faction: Id<'faction'> | undefined, depuis: IdDeLieu, hommes: EffectifDuLieu, sauf?: IdDeLieu): IdDeLieu | undefined {
   const s = get();
-  const lieu = refugeDe(s, faction, depuis);
+  const lieu = refugeDe(s, faction, depuis, sauf);
   if (lieu !== undefined) ecrireLEffectif(get, set, lieu, (e) => reunis(e, aLeurPoste(s, faction, lieu, hommes)));
   return lieu;
 }

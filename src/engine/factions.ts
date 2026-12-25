@@ -12,6 +12,7 @@ import type { StatusTier } from './money';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from './catalogueDu';
+import { attitudeSousAccord, type AccordConclu, type PartieDAccord } from './accords';
 import { attitudeDuScore, gravite } from './entente';
 import type { EtatDeJauge } from './jauges';
 import { etablissementsBatis, type EtablissementCompte, type LieuQuiCroit, type VueDuRavitaillement } from './croissances';
@@ -40,7 +41,7 @@ export type ReputationsPosees = Readonly<Partial<Record<string, Readonly<Partial
 /** Une partie d'une relation : une compagnie, la garde d'un lieu de la compagnie `sert`, ou une faction seule. */
 export interface Partie { readonly id?: string; readonly sert?: string; readonly faction?: Id<'faction'> }
 /** Ce que les relations lisent du monde. */
-export type MondeDesRelations = Pick<MondeEnLecture, 'ententes' | 'reputations' | 'cat'>;
+export type MondeDesRelations = Pick<MondeEnLecture, 'ententes' | 'reputations' | 'accords' | 'cat'>;
 
 /** Ce qu'une lecture des factions présentes lit d'une compagnie : sa position (`null` en route ou hors carte), sa
  *  faction, et si elle se cache. */
@@ -62,6 +63,7 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly tenants: TenantsPoses;
   readonly ententes: EntentesPosees;
   readonly reputations: ReputationsPosees;
+  readonly accords: readonly AccordConclu[];
   readonly compagnieDuGroupe: string;
   readonly positionDuGroupe: RefDeLieu | null;
   readonly lieuEvalue?: IdDeLieu;
@@ -247,8 +249,14 @@ export function attitudeEnvers(monde: Pick<MondeEnLecture, 'ententes' | 'cat'>, 
 }
 
 /** Ce que la partie `de` pense de la partie `envers` : sans faction, neutre ; de la compagnie, ce que ses actes lui valent, sinon ce que
- *  vaut sa faction ; des siens, neutre. MyEdO/game#7712 */
-export function attitudeEntre(monde: MondeDesRelations, de: Partie, envers: Partie): Attitude {
+ *  vaut sa faction ; des siens, neutre ; jamais moins que ne le tient un accord entre elles, ou entre leurs factions. MyEdO/game#7712 */
+export const attitudeEntre = (monde: MondeDesRelations, de: Partie, envers: Partie): Attitude =>
+  attitudeSousAccord(attitudeSansAccord(monde, de, envers), monde.accords, ({ entre: [a, b] }) => (enEst(a, de) && enEst(b, envers)) || (enEst(b, de) && enEst(a, envers)), monde.cat);
+
+/** La partie `x` est-elle celle d'un accord, ou de sa faction. */
+const enEst = (p: PartieDAccord, x: Partie): boolean => ('compagnie' in p ? p.compagnie.id === (x.sert ?? x.id) : p.faction.id === x.faction);
+
+function attitudeSansAccord(monde: MondeDesRelations, de: Partie, envers: Partie): Attitude {
   if (de.faction === undefined) return 'neutre';
   const reputation = monde.reputations[envers.sert ?? envers.id ?? '']?.[de.faction];
   if (reputation) return attitudeDuScore(reputation.score, monde.cat);
@@ -259,8 +267,8 @@ export function attitudeEntre(monde: MondeDesRelations, de: Partie, envers: Part
 export const estAllieDe = (monde: MondeDesRelations, a: Partie, b: Partie): boolean => attitudeEntre(monde, a, b) === 'allie';
 
 /** Les relations du monde `s`, au catalogue de la partie. */
-export const relationsDe = (s: Pick<MondeEnLecture, 'ententes' | 'reputations'> & Parameters<typeof catalogueDu>[0]): MondeDesRelations =>
-  ({ ententes: s.ententes, reputations: s.reputations, cat: catalogueDu(s) });
+export const relationsDe = (s: Pick<MondeEnLecture, 'ententes' | 'reputations' | 'accords'> & Parameters<typeof catalogueDu>[0]): MondeDesRelations =>
+  ({ ententes: s.ententes, reputations: s.reputations, accords: s.accords, cat: catalogueDu(s) });
 
 /** Le cran entre les parties `a` et `b` : le plus grave des deux sens (`attitudeEntre`), dans l'ordre de `attitudeSchema`. MyEdO/game#7191 */
 export function cranEntre(monde: MondeDesRelations, a: Partie, b: Partie): Attitude {

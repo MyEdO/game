@@ -288,6 +288,7 @@ const LIVRE_TESTS: Required<TestsDuCoeur> = {
     enroler: { skill: 'commandement', difficulty: 'intermediaire', ref: 'LDB 09 l.124 ; LDB 12 l.166 (maison)' },
     refuser: { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 09 l.124 ; LDB 12 l.166 (maison)' },
   },
+  diplomatie: { negocier: { skill: 'charme', difficulty: 'intermediaire', ref: 'CRB 028 l.150-152 (maison)' } },
   'loyaute-des-chefs': {
     suivre: { skill: 'commandement', difficulty: 'intermediaire', ref: 'ADE II 08 l.56 (maison)' },
     parler: { skill: 'charme', difficulty: 'intermediaire', ref: 'LDB 09 l.87 ; LDB 12 l.9 (maison)' },
