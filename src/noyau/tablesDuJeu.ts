@@ -225,7 +225,7 @@ function assembler() {
     critiques: disjointes('critiques', combatFlow.critiques),
     politiquesDeGarde: disjointes('politiquesDeGarde', corruptionFlow.politiquesDeGarde),
     reglesDeSucces: disjointes('reglesDeSucces', seaVoyageFlow.reglesDeSucces),
-    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu),
+    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu, combatEffects.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', combatFlow.tablesTirables),
     famillesTirables: [
       ...airVoyageFlow.famillesTirables,

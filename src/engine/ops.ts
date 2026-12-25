@@ -137,7 +137,7 @@ import {
 } from '../data/schemas/catalogue/mutations';
 import { easeExposure, corruptionEaseSteps, recoitLaCorruption, tablesDeCiblesDe } from './corruption';
 import { jouerLOpDeJauge } from './faitsDeJauge';
-import { dejaCompte, etatDeLaJauge, jaugeDuCatalogue, passifsDesJaugesDuPersonnage, tientLaJauge } from './jauges';
+import { dejaCompte, etatDeLaJauge, jaugeDuCatalogue, tientLaJauge } from './jauges';
 import { etatsSansEffetSurLAttaque } from './combatFeatures/dispatch';
 import { catalogueDu } from './catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -622,7 +622,7 @@ export const drDesEffetsDansLaCible = (cat: Catalogue): boolean => getTestPolicy
  *  objets possédés : ses séquelles et ses jauges, et au cœur dont le DR juge la réussite ses autres passifs (`passiveMods` : maladies,
  *  mutations, Talents, Traits reçus). LDB 18 l.61, l.72 ; CRB 039 l.153-197 */
 function passifsADR(c: Combatant, cat: Catalogue): PassiveMod[] {
-  if (!drDesEffetsDansLaCible(cat)) return [...traumaPassiveMods(c, cat), ...passifsDesJaugesDuPersonnage(c, cat)];
+  if (!drDesEffetsDansLaCible(cat)) return [...traumaPassiveMods(c, cat), ...passiveMods(c, cat).filter((m) => m.src?.category === 'jauges')];
   return passiveMods(c, cat).filter((m) => m.src?.category !== 'trappings' && !(m.src?.category === 'traits' && c.traits?.some((t) => t.id === m.src?.id)));
 }
 
@@ -1740,10 +1740,13 @@ function vientDeLObjet(id: string, cat: Catalogue): (e: Parameters<typeof effect
   return (e) => memeSource(effectRef(e), origine) && (!fiche?.preparations || empoisonne(e.source?.preparation));
 }
 
+/** Les ops viennent-elles d'un Sort, de son effet ou de son contrecoup ? HEPG 47 l.73 */
+const dUnSort = (ctx: OpsCtx): boolean => (ctx.sortDuContrecoup ?? ctx.sourceSpellId) !== undefined;
+
 /** Les effets actifs que lève l'op `o` : l'effet durable qu'elle nomme, ou tout effet que son objet d'origine
  *  (`vientDeLObjet`) ou son Sort a posé sur le porteur ; l'enduit d'une arme (`enchantRef`) vise qui elle touche et reste. CRB 047 l.89 ; ZI 13 l.519 */
 function effetVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, cat: Catalogue): (e: ActiveEffect) => boolean {
-  if (o.effet) return (e) => e.effectId === o.effet;
+  if (o.effet) return (e) => e.effectId === o.effet && (!o.surLeSort || e.surLeSort === o.surLeSort.id);
   if (o.sort) return (e) => e.sourceSpellId === o.sort.id;
   const deLui = vientDeLObjet(o.origine.id, cat);
   return (e) => !e.enchantRef && deLui(e);
@@ -2297,6 +2300,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           const before = target.corruption ?? 0;
           target.corruption = Math.max(0, before + amount);
           emettre(target, { genre: 'corruption', ...sur(target), valeur: target.corruption - before, total: target.corruption });
+        } else if (dUnSort(ctx) && !recoitLaCorruption(target, cat, true)) {
+          break;
         } else if (ctx.onCorruption) {
           absorber(ctx.onCorruption(target, amount, o.align));
         } else if (recoitLaCorruption(target, cat)) {
@@ -2332,6 +2337,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         }
         // LDB 19 l.29 ; VDM 05 l.269
         const niveau = o.level ?? 'mineure';
+        if (dUnSort(ctx) && !recoitLaCorruption(target, cat, true)) break;
         if (ctx.onCorruptionExposure) {
           lines.push(...ctx.onCorruptionExposure(target, { niveau, entite: ctx.source, auteurId: ctx.auteurId, sort: ctx.sortDuContrecoup ?? ctx.sourceSpellId }, o.nature, o.difficulty));
           break;
@@ -3574,7 +3580,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'effetDurable': {
         const duration = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
         const memeFin = (d: Duration): boolean => d.scale === duration.scale && (d.scale !== 'tours' || (duration.scale === 'tours' && d.par === duration.par));
-        const pose = (target.activeEffects ?? []).filter((e) => e.effectId === o.effet && memeFin(e.duration));
+        const pose = (target.activeEffects ?? []).filter((e) => e.effectId === o.effet && e.surLeSort === o.surLeSort?.id && memeFin(e.duration));
         if (duration.scale === 'permanent' && pose.length && !o.surPlace) break;
         const remplaces: Applique = [];
         removeActiveEffects(target, (e) => pose.includes(e), remplaces, cat);
@@ -3583,7 +3589,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           duration.scale === 'permanent' ? undefined : dureeDuFait(duration).duree);
         applyActiveEffect(target, {
           ...(mutation ? { grantedMutation: mutation } : {}),
-          label: libelleDeValeur(effetDurableSchema, o.effet), bonus: 0, duration, effectId: o.effet, ...(o.passive ? { passive: structuredClone(o.passive) } : {}),
+          label: libelleDeValeur(effetDurableSchema, o.effet), bonus: 0, duration, effectId: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort.id } : {}), ...(o.passive ? { passive: structuredClone(o.passive) } : {}),
           ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}), ...(o.finDeScene ? { finDeScene: true } : {}), ...(o.surPlace && target.pos ? { surPlace: { ...target.pos } } : {}),
         }, remplaces, cat);
         absorber(remplaces);
@@ -3596,7 +3602,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const portes: Applique = [];
         const leves = removeActiveEffects(target, effetVise(o, cat), portes, cat);
         for (const e of leves) sortie.push(o.effet
-          ? entreeDeFait(target, { genre: 'effet', ...sur(target), op: { op: 'effetDurable', effet: o.effet }, valeur: -1 }, { libelle: dataLabel(e.label) })
+          ? entreeDeFait(target, { genre: 'effet', ...sur(target), op: { op: 'effetDurable', effet: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort } : {}) }, valeur: -1 }, { libelle: dataLabel(e.label) })
           : finDEffet(target, e));
         const contrecoups = (target.castPenalties ?? []).filter(contrecoupVise(o, cat));
         if (contrecoups.length) {

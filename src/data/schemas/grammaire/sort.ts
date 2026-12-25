@@ -11,6 +11,7 @@ import { listeSansCle } from './liste-sans-cle';
 import { ref, refs } from './ref';
 import { CIBLE_D_APPARTENANCE } from './sousListes';
 import { structureDuDomaine } from './interne/domaine';
+import { estOpABord } from '../../../engine/faitsDOp';
 import { isEffectOp, isFlowNode, opsRetenues, walkConditionLeaves, walkFlow, type Flow } from '../../../engine/flowCore';
 
 /** Portée d'un Sort (`SpellRange` en dérive, `engine/spellRange.ts`). */
@@ -69,7 +70,9 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     kind: z.literal('special'), text: z.string(),
     /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */
     surUnObjet: z.literal(true).optional(),
-  }), { kind: { label: 'Type' }, text: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
+    /** Le Sort vise un navire : celui de la cible, sinon le navire de campagne (`noyau/navireOps.ts`). HEPG 46 l.137, l.175 */
+    surUnNavire: z.literal(true).optional(),
+  }), { kind: { label: 'Type' }, text: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' }, surUnNavire: { label: 'Vise un navire' } }, { label: 'Spéciale' }),
   /** VDM 02 l.336 */
   nommerChamps(z.strictObject({ kind: z.literal('bete'), traits: refs('trait', { min: 1 }), text: z.string() }), {
     kind: { label: 'Type' }, traits: { label: 'Traits admis' }, text: { label: 'Texte' },
@@ -112,6 +115,19 @@ function refuserLesOpsDuLancerHorsDuLanceur(flow: Flow<unknown>, ctx: z.Refineme
   });
 }
 
+/** Un sort frappe la coque qu'il vise, amie ou ennemie (`appliquerAuNavire`, `noyau/navireOps.ts`) : la seule op de navire
+ *  qui s'y joue sur toute coque est `shipCritical`, d'un nombre fixe ; les autres règlent le voyage du navire de campagne.
+ *  HEPG 46 l.123 */
+function refuserLesOpsDuVoyage(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
+  walkFlow(flow, (noeud, chemin) => {
+    if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet) || noeud.effet.on !== 'navire') return;
+    noeud.effet.ops.forEach((o, i) => {
+      if (o.op === 'shipCritical' ? typeof o.count === 'number' : !estOpABord(o)) return;
+      ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'ops', i], message: 'un sort ne porte à la coque visée qu’un effet ordinaire, ou « shipCritical » d’un nombre fixe.' });
+    });
+  });
+}
+
 /** Le Flow des effets d'un Sort. Famille des sorts : le Trait psy d'un sort vise une personne choisie, à durée d'horloge
  *  (VDM 10 l.327-330) ; l'op différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`), comme se jouent les ops
  *  des autres crochets du walker ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
@@ -122,6 +138,7 @@ export const effetsDeSortSchema = mecaniqueDe({
   'grantPsychTrait.durationWeeks': 'admis',
   opsDifferees: 'admis',
   zones: 'admis',
+  opsDuNavire: 'admis',
   opsDuWalkerDeCombat: 'admis',
   poussees: 'admis',
   teleportations: 'admis',
@@ -129,7 +146,7 @@ export const effetsDeSortSchema = mecaniqueDe({
   jeteurDuTest: 'admis',
   dureeDeLaSource: 'admis',
 }).flow
-  .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLesOpsDuLancerHorsDuLanceur(v, ctx); });
+  .superRefine((v, ctx) => { if (isFlowNode(v)) { refuserLesOpsDuLancerHorsDuLanceur(v, ctx); refuserLesOpsDuVoyage(v, ctx); } });
 
 // ── Options de Surincantation. LDB 47 l.17 ──────────────────────────────────────────────────────────────────────────
 

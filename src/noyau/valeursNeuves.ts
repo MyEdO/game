@@ -165,6 +165,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'sbBonus': return { op: 'sbBonus', amount: 1 };
     case 'castingNumberMod': return { op: 'castingNumberMod', modificateur: { delta: -1, min: 0, source: { book: '', page: 1 } } };
     case 'multiplieLesSorts': return { op: 'multiplieLesSorts', axe: 'portee', facteur: 2 };
+    case 'magieSure': return { op: 'magieSure', contre: 'interruption' };
     case 'imparfaiteMineureIgnoree': return { op: 'imparfaiteMineureIgnoree' };
     case 'ventsSurLesSorts': return { op: 'ventsSurLesSorts', radiusMeters: 10 };
     case 'blessuresContreDR': return { op: 'blessuresContreDR', plafond: 1 };

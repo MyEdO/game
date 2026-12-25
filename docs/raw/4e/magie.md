@@ -81,6 +81,8 @@
   - [Domaine de la Haute Magie (HEPG)](#domaine-de-la-haute-magie-hepg) — `HEPG 42 l.5-247`
   - [Prêtres elfes et sanctuaires (HEPG)](#prêtres-elfes-et-sanctuaires-hepg) — `HEPG 44 l.195`, `HEPG 44 l.207-228`
   - [Prêtre-forgeron de Vaul (HEPG)](#prêtre-forgeron-de-vaul-hepg) — `HEPG 45 l.3-77`, `HEPG 45 l.85-242`
+  - [Tisseur de tempêtes, prêtre de Mathlann (HEPG)](#tisseur-de-tempêtes-prêtre-de-mathlann-hepg) — `HEPG 46 l.3-83`, `HEPG 46 l.87-243`
+  - [Maître du savoir de Hoeth (HEPG)](#maître-du-savoir-de-hoeth-hepg) — `HEPG 47 l.3-75`, `HEPG 47 l.87-244`
   - [Robes de sorcier et bâtons enchantés](#robes-de-sorcier-et-bâtons-enchantés) — `VDM 12 l.7-52`, `HEPG 41 l.27-35`
   - [Surincantation révisée + Tableau de Surincantation (VDM)](#surincantation-révisée--tableau-de-surincantation-vdm) — `VDM 02 l.194-215`
   - [Tableau des Incantations Imparfaites Mineures — révision VDM (d100 verbatim)](#tableau-des-incantations-imparfaites-mineures--révision-vdm-d100-verbatim) — `VDM 02 l.220-240`
@@ -1339,6 +1341,68 @@ Haut elfe ou elfe sylvain. Neuf Sorts, dont six jouent sur un **objet en cours d
 **Voir aussi :** [Prêtres elfes et sanctuaires (HEPG)](#prêtres-elfes-et-sanctuaires-hepg), [Domaine de la Haute Magie (HEPG)](#domaine-de-la-haute-magie-hepg)
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagiepretre-forgeron-de-vaul-hepg)
+
+---
+
+## Tisseur de tempêtes, prêtre de Mathlann (HEPG)
+
+**Sources RAW :** `HEPG 46 l.3-83`, `HEPG 46 l.87-243`
+
+**Sacrifices** : payés à l'incantation, en États *Exténué* et en Blessures ; ils ouvrent les options, qui demandent un Yenlui Clair.
+
+***Eye of the Storm*** (max 3) : 20 minutes de contemplation puis un Test de **Prière Intermédiaire (+0)** ; les effets durent 1d10 heures, plus autant de d10 que de DR. Niveau 1, rien n'interrompt la Focalisation ; niveau 2, *Exténué* se récupère en deux fois moins de temps et ne pénalise ni la Focalisation ni l'Incantation ; niveau 3, ±1 aux dés des tables de météo.
+
+**À bord** : un Tisseur de tempêtes au Yenlui Clair ou Équilibré ajoute +5 + 1d10 à l'Humeur de Manann.
+
+| Sort | NI | Effet | Sacrifice | Options (Yenlui Clair) |
+|---|---|---|---|---|
+| *Fishbonding* | 0 | se lie à un poisson ni magique ni prédateur, attitude améliorée d'un cran | — | — |
+| *Stormsense* | 0 | connaît les tempêtes alentour | — | — |
+| *Ocean's Fury* | 8 | tempête croissante, non magique, trois fois BFM minutes | — | — |
+| *Spirits of the Waves* | 5 | élémentaire errant ; un navire touché subit un Critique de gréement | — | +3 DR un élémentaire de plus |
+| *Armour of Mathlann* | 10 | navire à un mât : Armure 2 | 2 *Exténué* | +2 DR un mât ; +4 DR Armure 3 ; +6 DR gréement et équipage |
+| *Call of the Seas* | 14 | appelle un wyrm des mers, neutre et sans maître | 2 *Exténué*, 2 Blessures | +5 DR amical ; +8 DR il ne repart pas, Yenlui vers Sombre |
+| *Cloak of Mathlann* | 11 | navire à un mât : −3 DR pour le voir ou lui tirer dessus | 2 *Exténué*, 1 Blessure | +2 DR un mât ; +8 DR arches noires et monstres, Yenlui vers Sombre |
+| *Mistress of the Deep* | 9 | océanide : à 20 mètres, **Calme Complexe (−10)** ou envoûté, *Sans défense* et attiré vers elle | 1 *Exténué*, 1 Blessure | +3 DR elle se déplace à 6 ; +5 DR le lanceur est sourd à l'appel |
+| *Waterlungs* | 7 | la cible respire sous l'eau | 1 *Exténué* | +4 DR sens intacts ; +4 DR elle se noie à l'air, Yenlui vers Sombre |
+| *Writhing Mists* | 6 | alliés : −20 aux tirs qui les visent, +20 en Discrétion | 1 *Exténué* | +3 DR la brume se déplace ; +3 DR *Peur 1* aux alliés |
+
+> **Verbatim** (HEPG 46 l.83) : « While aboard a ship, Storm Weavers add +5 + 1d10 to Manann's Mood (see **Sea of Claws**, page 130) while their Yenlui State is Light or Balanced. »
+> **Verbatim** (HEPG 46 l.71) : « You are immune to any distractions that would normally interrupt Channelling. »
+
+**Voir aussi :** [Prêtres elfes et sanctuaires (HEPG)](#prêtres-elfes-et-sanctuaires-hepg), [Domaine de la Haute Magie (HEPG)](#domaine-de-la-haute-magie-hepg)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagietisseur-de-tempetes-pretre-de-mathlann-hepg)
+
+---
+
+## Maître du savoir de Hoeth (HEPG)
+
+**Sources RAW :** `HEPG 47 l.3-75`, `HEPG 47 l.87-244`
+
+**Sacrifices** : un Test étendu de Recherche, propre à chaque Sort, réussi dans la semaine qui précède l'incantation. Passé ce délai, un Test de **Recherche Très difficile (−30)** remémore l'étude sur-le-champ ; raté, tout est à refaire. Une bibliothèque de sorcier bien garnie donne +2 DR, celles de la Tour blanche +5 DR.
+
+***Sanctuary of the Mind*** (max 3) : 20 minutes de contemplation puis un Test de **Prière Intermédiaire (+0)** ; les effets durent 1d10 heures, plus autant de d10 que de DR. Niveau 1, aucun Point de Corruption dû à l'incantation ; niveau 2, +1 DR en Recherche ; niveau 3, aucun malus dû à l'état de Yenlui.
+
+| Sort | NI | Effet | Étude | Options (Yenlui Clair et étude) |
+|---|---|---|---|---|
+| *Divine Stylus* | 0 | écrit en caractères de lumière | — | — |
+| *Enlightenment* | 0 | animal : +20 Intelligence et Force Mentale, perd *Bestial* et *Nerveux* | — | — |
+| *Arcane Insight* | 8 | pouvoirs et malédictions d'un objet ; Test d'Intelligence pour sa création | — | — |
+| *Greater Spirit Bond* | 4 | porte le lien avec un familier à Force Mentale milles | — | — |
+| *Crucible of Light* | 6 | épée magique et *Rapide* | −10, 10 DR | +3 DR *Défensive* ou *Précise* ; +5 DR trois Talents ; +7 DR permanent, à la forge |
+| *Mnemonic Control* | 6 | le prochain Test de Savoir ou de Langue réussit | −10, 10 DR | +2 DR vaut pour l'Incantation ; +3 DR efface un souvenir |
+| *Psychic Sending* | 7 | message d'une minute au loin | −10, 10 DR | +3 DR image ; +4 DR inconnu dont on sait le nom |
+| *Sacred Wards* | 11 | zone : un effet parmi quatre | −10, 20 DR | +6 DR semaines au lieu d'heures |
+| *Soulcraft* | 10 | lie un Fantôme à une pierre gardienne ou à une ligne tellurique | — | — |
+| *The Primary Words* | 15 | communique avec toute créature mortelle | −20, 20 DR | +2 DR espèces aînées ; +4 DR esprits et Démons |
+
+> **Verbatim** (HEPG 47 l.63) : « If you fail, you may not access the Overcasting options until you make the required sacrifice again. »
+> **Verbatim** (HEPG 47 l.73) : « You are immune to any Corruption points that result from spellcasting. »
+
+**Voir aussi :** [Prêtres elfes et sanctuaires (HEPG)](#prêtres-elfes-et-sanctuaires-hepg), [Domaine de la Haute Magie (HEPG)](#domaine-de-la-haute-magie-hepg)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagiemaitre-du-savoir-de-hoeth-hepg)
 
 ---
 

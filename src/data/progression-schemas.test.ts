@@ -253,6 +253,20 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
     expect({ couvertes: a.couvertes, nonCouvertes: a.nonCouvertes, violations: a.violations }).toEqual({ couvertes: 1, nonCouvertes: {}, violations: [] });
   });
 
+  it('la prose titrée d’une race, que plusieurs schémas impriment, nomme la Carrière par la section qui l’enclot', () => {
+    const { careers: [career], careerLevels } = donneeDeFixture();
+    const section = (slug: string, title: string, level: number) => ({ slug, occ: 1, title, level, line: 1, folio: 40, blocks: [] });
+    const descRef = { book: LIVRE, ch: CHAPITRE_FORGE.slice(0, 2), parts: [{ kind: 'blocs', sec: 'humain', secOcc: 1, b0: 0, b1: 0, sum: '' }] };
+    const [schema] = duForge.schemas.filter((s) => s.titres.includes('ARPENTEUR'));
+    const a = auditProgressionSchemas({
+      schemas: [{ ...schema, titres: ['ARPENTEUR', 'Humain'] }, { ...schema, titres: ['AUTRE', 'Humain'], legendes: [], ligne: 99 }],
+      careers: [{ ...career, label: 'Géomètre', descRef }],
+      careerLevels,
+      lecteur: { ...forge.lecteur, lire: () => ({ sections: [section('arpenteur', 'ARPENTEUR', 2), section('humain', 'Humain', 4)] }) },
+    });
+    expect({ couvertes: a.couvertes, ambigus: a.ambigus, nonCouvertes: a.nonCouvertes }).toEqual({ couvertes: 1, ambigus: [], nonCouvertes: {} });
+  });
+
   it('le folio DÉCLARÉ par careers.json est celui de la table au Source/ (#1640)', () => {
     expect(
       audit.folioEcarts.map((e) => `${e.career} (${e.book}) déclare p.${e.declare}, table au folio ${e.imprime}`),

@@ -1288,8 +1288,10 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // `src` (séquelles) ne sont pas suspendables : rien ne les nomme.
   // (#1695) Une fenêtre de Détermination NOMME l'État qu'elle écarte (LDB 17 l.61, « Retirez un État ») :
   // le mod interrogé porte son id quand c'est une op `condition`, et lui seul tombe.
-  const ignores = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.etats && (!op.enCombat || c.initiative !== undefined) ? op.etats : [])));
-  return out.filter((m) => !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined));
+  // Un État ignoré à certains Tests seulement se retire au Test (`gagnantsDesEtats`). HEPG 46 l.72
+  const ignores = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.etats && !op.skills && !op.contexte && (!op.enCombat || c.initiative !== undefined) ? op.etats : [])));
+  const jauges = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.jauges ? op.jauges : [])));
+  return out.filter((m) => !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !(m.src?.category === 'jauges' && jauges.has(m.src.id)) && !sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined));
 }
 
 /** Les passifs de `c` avec ceux de TOUS ses Traits, inhérents compris (`passiveMods` ne rend que ceux de `liveTraits`) :

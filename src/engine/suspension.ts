@@ -66,12 +66,12 @@ export function effetsAgissants<E extends EffetSuspendable>(c: { readonly active
   return effets.filter((e) => e.suppressedSource || !sourceSuspended(c, effectRef(e)));
 }
 
-/** L'effet d'id `effectId` qui agit chez `c` (`effetsAgissants`). */
-export const effetAgissant = <E extends EffetSuspendable & Pick<ActiveEffect, 'effectId'>>(c: { readonly activeEffects?: readonly E[]; readonly pos?: ActiveEffect['surPlace'] }, effectId: string): E | undefined =>
-  effetsAgissants(c).find((e) => e.effectId === effectId);
+/** L'effet d'id `effectId` qui agit chez `c` (`effetsAgissants`), celui qui désigne le Sort `surLeSort` quand il est dit. */
+export const effetAgissant = <E extends EffetSuspendable & Pick<ActiveEffect, 'effectId' | 'surLeSort'>>(c: { readonly activeEffects?: readonly E[]; readonly pos?: ActiveEffect['surPlace'] }, effectId: string, surLeSort?: string): E | undefined =>
+  effetsAgissants(c).find((e) => e.effectId === effectId && (!surLeSort || e.surLeSort === surLeSort));
 
 /** Un effet d'id `effectId` agit-il chez `c` (`effetAgissant`) ? */
-export const effetAgit = (c: Parameters<typeof effetAgissant>[0], effectId: string): boolean => effetAgissant(c, effectId) !== undefined;
+export const effetAgit = (c: Parameters<typeof effetAgissant>[0], effectId: string, surLeSort?: string): boolean => effetAgissant(c, effectId, surLeSort) !== undefined;
 
 /** POSEUR UNIQUE de la suspension — miroir de `sourceSuspended`. `effectId` (facultatif) REMPLACE
  *  l'effet de même id : un porteur qui ne doit jamais empiler deux fenêtres concurrentes le nomme.

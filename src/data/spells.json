@@ -62075,17 +62075,41 @@
             "label": "Forger un objet magique en ithilmar",
             "dr": 6,
             "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "ouvrageEnCours",
-                    "sur": "magique",
-                    "enc": -2
-                  }
-                ]
+              "kind": "si",
+              "condition": {
+                "kind": "has",
+                "who": "caster",
+                "what": "possession",
+                "ref": {
+                  "id": "minerai-d-ithilmar"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "ouvrageEnCours",
+                      "sur": "magique",
+                      "enc": -2
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "narrative",
+                      "text": "You can make an item of ithilmar using a *Crafting* Endeavour, provided you have the required ore and other rare minerals."
+                    }
+                  ]
+                }
               }
             },
             "remplace": true
@@ -62094,17 +62118,41 @@
       }
     ],
     "effects": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "on": "caster",
-        "ops": [
-          {
-            "op": "ouvrageEnCours",
-            "sur": "ordinaire",
-            "enc": -2
-          }
-        ]
+      "kind": "si",
+      "condition": {
+        "kind": "has",
+        "who": "caster",
+        "what": "possession",
+        "ref": {
+          "id": "minerai-d-ithilmar"
+        }
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "ouvrageEnCours",
+              "sur": "ordinaire",
+              "enc": -2
+            }
+          ]
+        }
+      },
+      "sinon": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "narrative",
+              "text": "You can make an item of ithilmar using a *Crafting* Endeavour, provided you have the required ore and other rare minerals."
+            }
+          ]
+        }
       }
     },
     "descRef": {
@@ -62359,6 +62407,2422 @@
       "book": "guide-des-hauts-elfes",
       "page": 103,
       "note": "HEPG 45 l.217"
+    }
+  },
+  {
+    "id": "lien-avec-les-poissons",
+    "type": "spells",
+    "label": "Lien avec les poissons",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "You befriend a non-magical, non-predatory fish of any Size (assume any fish that would not normally attack an Elf to be non-predatory). Hostile creatures become neutral and will not attack you (but they might still attack your allies). Neutral creatures become friendly and protect you if possible. Friendly creatures can be mounted using the appropriate *Ride* Skill."
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-willpower-minutes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "152282c665c17e15"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 106,
+      "note": "HEPG 46 l.89"
+    }
+  },
+  {
+    "id": "sens-des-tempetes",
+    "type": "spells",
+    "label": "Sens des tempêtes",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "special",
+      "text": "(Initiative) milles"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Spécial"
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "You receive knowledge of all nearby storms. Information includes direction and speed of movement, storm intensity, whether it is gathering or subsiding, and storm duration. You can also discern if a storm is magical."
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8ffaf3e4f4f1b26b"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 106,
+      "note": "HEPG 46 l.101"
+    }
+  },
+  {
+    "id": "fureur-de-l-ocean",
+    "type": "spells",
+    "label": "Fureur de l’océan",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 8,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "special",
+      "text": "ZdE (Bonus de Force Mentale) milles"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "times": {
+          "of": {
+            "bonusOf": "force-mentale"
+          },
+          "factor": 3
+        }
+      },
+      "unit": "minutes"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "You summon a storm in the region. For the first Willpower Bonus minutes, the storm's intensity is a *Near Gale* (**Sea of Claws**, page 107). It then builds to a *Strong Gale* for the next WPB minutes, and finally a *Violent Storm* for the remainder of the spell's duration. The storm is non-magical and cannot be Dispelled."
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "target-aoe-willpower-bonus-miles",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "459c23a6e179c3c9"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 106,
+      "note": "HEPG 46 l.113"
+    }
+  },
+  {
+    "id": "esprits-des-vagues",
+    "type": "spells",
+    "label": "Esprits des vagues",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 5,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "times": {
+          "of": {
+            "charOf": "sociabilite"
+          },
+          "factor": 2
+        }
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "times": {
+          "of": {
+            "bonusOf": "sociabilite"
+          },
+          "factor": 2
+        }
+      }
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "minutes"
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "navire",
+            "who": "target"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "navire",
+              "ops": [
+                {
+                  "op": "shipCritical",
+                  "location": {
+                    "id": "greement"
+                  },
+                  "count": 1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "mouvement": {
+                  "table": {
+                    "id": "vdm-mouvements-du-vortex"
+                  }
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "You can move the elemental 2d10 yards per Round while concentrating, otherwise it moves like a *random vortex* spell (see **Winds of Magic**, page 21)."
+              },
+              {
+                "op": "narrative",
+                "text": "Within 50 yards of the elemental, Visibility improves one level, and Wind intensity drops one level (**Sea of Claws**, page 106). For every +3 SL, you may summon one extra elemental."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cn-5",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "9d3e9db0daedc729"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 106,
+      "note": "HEPG 46 l.123"
+    }
+  },
+  {
+    "id": "armure-de-mathlann",
+    "type": "spells",
+    "label": "Armure de Mathlann",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 10,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "1 bateau ou navire",
+      "surUnNavire": true
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "surincantation": [
+      {
+        "condition": {
+          "kind": "compare",
+          "subject": {
+            "who": "caster",
+            "jauge": {
+              "id": "yenlui"
+            }
+          },
+          "op": ">=",
+          "value": 1
+        },
+        "prix": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 2
+          }
+        ],
+        "options": [
+          {
+            "id": "dr-2",
+            "label": "Un navire à un mât de plus",
+            "dr": 2,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "navire",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "For every +2 SL, you can armour a larger ship, equivalent to one additional mast in size."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-4",
+            "label": "Armure 3",
+            "dr": 4,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "navire",
+                "ops": [
+                  {
+                    "op": "ap",
+                    "amount": 3
+                  }
+                ]
+              }
+            },
+            "remplace": true
+          },
+          {
+            "id": "dr-6",
+            "label": "Protéger aussi le gréement et l’équipage des tirs",
+            "dr": 6,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "navire",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Against missile attacks, the rigging and crew are also protected."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "navire",
+        "ops": [
+          {
+            "op": "ap",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cn-10",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 1,
+          "finSec": "overcasting",
+          "finSecOcc": 1,
+          "sum": "f9e2e8868a609e7d"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 106,
+      "note": "HEPG 46 l.137"
+    }
+  },
+  {
+    "id": "appel-des-mers",
+    "type": "spells",
+    "label": "Appel des mers",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 14,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Spécial"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "surincantation": [
+      {
+        "condition": {
+          "kind": "compare",
+          "subject": {
+            "who": "caster",
+            "jauge": {
+              "id": "yenlui"
+            }
+          },
+          "op": ">=",
+          "value": 1
+        },
+        "prix": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 2
+          },
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "options": [
+          {
+            "id": "dr-5",
+            "label": "Un wyrm amical",
+            "dr": 5,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "summon",
+                    "creature": {
+                      "id": "wyrm-des-mers"
+                    },
+                    "count": 1,
+                    "camp": "lanceur"
+                  }
+                ]
+              }
+            },
+            "remplace": true
+          },
+          {
+            "id": "dr-8",
+            "label": "Le wyrm ne repart pas",
+            "dr": 8,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "summon",
+                    "creature": {
+                      "id": "wyrm-des-mers"
+                    },
+                    "count": 1,
+                    "camp": "neutre",
+                    "demeure": true
+                  },
+                  {
+                    "op": "jauge",
+                    "jauge": {
+                      "id": "yenlui"
+                    },
+                    "delta": {
+                      "sign": -1,
+                      "dice": {
+                        "n": 0,
+                        "sides": 10,
+                        "plus": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "remplace": true
+          }
+        ]
+      }
+    ],
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "wyrm-des-mers"
+            },
+            "count": 1,
+            "camp": "neutre"
+          },
+          {
+            "op": "narrative",
+            "text": "The monster takes 1 full Round to emerge from the churning waves (not counted towards the spell's duration). You cannot communicate with the monster or control its actions. The **Merwyrm** counts as a non-predatory fish and neutral for purposes of casting *Fishbonding* during the duration of this spell."
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-willpower-bonus-rounds",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "finSec": "overcasting",
+          "finSecOcc": 2,
+          "sum": "0127d003024e9a70"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 106,
+      "note": "HEPG 46 l.157"
+    }
+  },
+  {
+    "id": "brume-de-mathlann",
+    "type": "spells",
+    "label": "Brume de Mathlann",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 11,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "1 bateau ou navire",
+      "surUnNavire": true
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "surincantation": [
+      {
+        "condition": {
+          "kind": "compare",
+          "subject": {
+            "who": "caster",
+            "jauge": {
+              "id": "yenlui"
+            }
+          },
+          "op": ">=",
+          "value": 1
+        },
+        "prix": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 2
+          },
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "options": [
+          {
+            "id": "dr-2",
+            "label": "Un navire à un mât de plus",
+            "dr": 2,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "navire",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "For every +2 SL, you can cloak a larger ship, equivalent to one additional mast in size."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-8",
+            "label": "Voiler une arche noire ou un monstre marin",
+            "dr": 8,
+            "effects": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "navire",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Black arks and sea monsters can be cloaked."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "jauge",
+                        "jauge": {
+                          "id": "yenlui"
+                        },
+                        "delta": {
+                          "sign": -1,
+                          "dice": {
+                            "n": 0,
+                            "sides": 10,
+                            "plus": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "navire",
+        "ops": [
+          {
+            "op": "incomingAttackMod",
+            "mode": "distance",
+            "amount": -3,
+            "unite": "dr"
+          },
+          {
+            "op": "narrative",
+            "text": "Tests made to perceive the ship or target it with ranged attacks suffer from –3 SL. Cloaked ships still leave a wake behind them and create eddies in the fog, which might be noticed with a **Challenging (+0) Perception** Test."
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-willpower-minutes",
+          "secOcc": 2,
+          "b0": 1,
+          "b1": 3,
+          "sum": "bb5fe330918c79e7"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 107,
+      "note": "HEPG 46 l.175"
+    }
+  },
+  {
+    "id": "maitresse-des-profondeurs",
+    "type": "spells",
+    "label": "Maîtresse des profondeurs",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 9,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Spécial"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "surincantation": [
+      {
+        "condition": {
+          "kind": "compare",
+          "subject": {
+            "who": "caster",
+            "jauge": {
+              "id": "yenlui"
+            }
+          },
+          "op": ">=",
+          "value": 1
+        },
+        "prix": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          },
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "options": [
+          {
+            "id": "dr-3",
+            "label": "Guider l’océanide, Mouvement 6",
+            "dr": 3,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "summon",
+                    "creature": {
+                      "id": "naiade"
+                    },
+                    "count": 1,
+                    "addTraits": [
+                      {
+                        "id": "chant-des-profondeurs"
+                      },
+                      {
+                        "id": "chanteuse-guidee"
+                      }
+                    ],
+                    "camp": "lanceur"
+                  }
+                ]
+              }
+            },
+            "remplace": true
+          },
+          {
+            "id": "dr-5",
+            "label": "Rester sourd à son chant",
+            "dr": 5,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "sourd-au-chant"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "naiade"
+            },
+            "count": 1,
+            "addTraits": [
+              {
+                "id": "chant-des-profondeurs"
+              },
+              {
+                "id": "simple-chanteuse"
+              }
+            ],
+            "camp": "lanceur"
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-fellowship-bonus-rounds",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "0efe88027d844d1f"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 107,
+      "note": "HEPG 46 l.193"
+    }
+  },
+  {
+    "id": "poumons-marins",
+    "type": "spells",
+    "label": "Poumons marins",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 7,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "surincantation": [
+      {
+        "condition": {
+          "kind": "compare",
+          "subject": {
+            "who": "caster",
+            "jauge": {
+              "id": "yenlui"
+            }
+          },
+          "op": ">=",
+          "value": 1
+        },
+        "prix": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          }
+        ],
+        "options": [
+          {
+            "id": "sens-sous-l-eau",
+            "label": "Des sens intacts sous l’eau",
+            "dr": 4,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "The target's senses (sight, hearing, and smell) also work underwater as if they were in air."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "noyade-a-l-air",
+            "label": "L’air noie la cible",
+            "dr": 4,
+            "effects": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "suffocate"
+                      },
+                      {
+                        "op": "narrative",
+                        "text": "In air, the target is subject to **Drowning and Suffocation** (**WFRP**, page 181). The target feels drawn to water and requires only a bucketful for breathing."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "jauge",
+                        "jauge": {
+                          "id": "yenlui"
+                        },
+                        "delta": {
+                          "sign": -1,
+                          "dice": {
+                            "n": 0,
+                            "sides": 10,
+                            "plus": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "remplace": true
+          }
+        ]
+      }
+    ],
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "noBreath"
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "target-1",
+          "secOcc": 2,
+          "b0": 2,
+          "b1": 1,
+          "finSec": "overcasting",
+          "finSecOcc": 3,
+          "sum": "3589984462d24635"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 107,
+      "note": "HEPG 46 l.211"
+    }
+  },
+  {
+    "id": "brumes-tournoyantes",
+    "type": "spells",
+    "label": "Brumes tournoyantes",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 6,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "surincantation": [
+      {
+        "condition": {
+          "kind": "compare",
+          "subject": {
+            "who": "caster",
+            "jauge": {
+              "id": "yenlui"
+            }
+          },
+          "op": ">=",
+          "value": 1
+        },
+        "prix": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          }
+        ],
+        "options": [
+          {
+            "id": "brume-mobile",
+            "label": "Une brume qui se déplace",
+            "dr": 3,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "You can move the mist's Area of Effect up to your Willpower Bonus yards every Round."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "peur",
+            "label": "Une brume qui effraie",
+            "dr": 3,
+            "effects": {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "relation",
+                  "who": "target",
+                  "is": "adversaire"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "grantTrait",
+                      "trait": {
+                        "id": "peur",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "relation",
+              "who": "target",
+              "is": "adversaire"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "incomingAttackMod",
+                  "mode": "distance",
+                  "amount": -20
+                },
+                {
+                  "op": "skillMod",
+                  "skill": {
+                    "id": "discretion"
+                  },
+                  "mod": 20
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Targets who leave the Area of Effect lose its protection. The mist does not move and dissipates if you stop concentrating."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cn-6",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "ca034a9bdac5c292"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 107,
+      "note": "HEPG 46 l.231"
+    }
+  },
+  {
+    "id": "stylet-divin",
+    "type": "spells",
+    "label": "Stylet divin",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "light",
+            "radiusM": 10,
+            "tone": {
+              "id": "chandelle"
+            }
+          },
+          {
+            "op": "narrative",
+            "text": "Your fingertip can scribe characters with light. You can write in any languages you know but cannot draw pictures. Characters can be scribed on a solid surface or in mid-air, their illumination is equivalent to candlelight, and they last for Willpower Bonus hours."
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-willpower-bonus-minutes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0c406eb836d6177f"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 110,
+      "note": "HEPG 47 l.87"
+    }
+  },
+  {
+    "id": "illumination-de-hoeth",
+    "type": "spells",
+    "label": "Illumination de Hoeth",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "bete",
+      "traits": [
+        "bestial"
+      ],
+      "text": "1 animal"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "intelligence"
+      },
+      "unit": "minutes"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "charMod",
+            "characteristic": "intelligence",
+            "mod": 20
+          },
+          {
+            "op": "charMod",
+            "characteristic": "force-mentale",
+            "mod": 20
+          },
+          {
+            "op": "effetDurable",
+            "effet": "sagesse-de-hoeth",
+            "passive": [
+              {
+                "op": "traitSuspendu",
+                "trait": {
+                  "id": "bestial"
+                }
+              },
+              {
+                "op": "traitSuspendu",
+                "trait": {
+                  "id": "nerveux"
+                }
+              }
+            ]
+          },
+          {
+            "op": "narrative",
+            "text": "Enlightened animals can understand and communicate more complex concepts, but they might not retain everything they have been told after the spell expires."
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cn-0",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 3,
+          "sum": "010d01c072211555"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 110,
+      "note": "HEPG 47 l.99"
+    }
+  },
+  {
+    "id": "perspicacite-arcanique",
+    "type": "spells",
+    "label": "Perspicacité arcanique",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 8,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "special",
+      "text": "1 objet",
+      "surUnObjet": true
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "reveler",
+                "quoi": "objetsMagiques"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Its abilities, curses, and bound entities (e.g. elementals, Daemons, spirits) become known."
+              }
+            ]
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "characteristic": "intelligence",
+            "difficulty": "intermediaire",
+            "jeteur": "auteur",
+            "label": "Perspicacité arcanique"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "You learn how the item was created. Bonus SL reveals information about the item's creator."
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "target-1-object",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "752fe6b977a82f42"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 110,
+      "note": "HEPG 47 l.111"
+    }
+  },
+  {
+    "id": "lien-spirituel-superieur",
+    "type": "spells",
+    "label": "Lien spirituel supérieur",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 4,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Spécial"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "This spell increases the normal 4-yard range of *Animal Telepathy* and Companion Traits (see **Archives of the Empire Vol. III**, pages 81–82) to Willpower miles. Familiars cannot assist spellcasting through a long-range bond."
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "target-special",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "83c4786e50d63ee5"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 110,
+      "note": "HEPG 47 l.127"
+    }
+  },
+  {
+    "id": "creuset-de-lumiere",
+    "type": "spells",
+    "label": "Creuset de lumière",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 6,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "special",
+      "text": "1 épée",
+      "surUnObjet": true
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "intelligence"
+      },
+      "unit": "minutes"
+    },
+    "surincantation": [
+      {
+        "condition": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "caster",
+                "jauge": {
+                  "id": "yenlui"
+                }
+              },
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "effet",
+              "effet": "etude-de-hoeth",
+              "surLeSort": {
+                "id": "creuset-de-lumiere"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "effet",
+              "effet": "etude-recente",
+              "surLeSort": {
+                "id": "creuset-de-lumiere"
+              }
+            }
+          ]
+        },
+        "options": [
+          {
+            "id": "dr-3",
+            "label": "Défensive ou Précise",
+            "dr": 3,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "augmentWeapon",
+                    "requiresWeapon": [
+                      "epee"
+                    ],
+                    "auChoix": [
+                      "defensive",
+                      "precise"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-5",
+            "label": "Une épée qui a son esprit propre",
+            "dr": 5,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "vigilance"
+                    }
+                  },
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "frappe-reactive"
+                    }
+                  },
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "riposte"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-7",
+            "label": "Des Atouts permanents, à la forge",
+            "dr": 7,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "ouvrageEnCours",
+                    "sur": "ordinaire",
+                    "categories": [
+                      "melee"
+                    ],
+                    "qualites": [
+                      "rapide"
+                    ]
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Only one attempt is allowed per sword."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "augmentWeapon",
+            "requiresWeapon": [
+              "epee"
+            ],
+            "addQualities": [
+              "magique",
+              "rapide"
+            ]
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "target-1-sword",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "finSec": "overcasting",
+          "finSecOcc": 1,
+          "sum": "aa558194fa204609"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 110,
+      "note": "HEPG 47 l.139"
+    }
+  },
+  {
+    "id": "maitrise-mnemonique",
+    "type": "spells",
+    "label": "Maîtrise mnémonique",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 6,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "surincantation": [
+      {
+        "condition": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "caster",
+                "jauge": {
+                  "id": "yenlui"
+                }
+              },
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "effet",
+              "effet": "etude-de-hoeth",
+              "surLeSort": {
+                "id": "maitrise-mnemonique"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "effet",
+              "effet": "etude-recente",
+              "surLeSort": {
+                "id": "maitrise-mnemonique"
+              }
+            }
+          ]
+        },
+        "options": [
+          {
+            "id": "dr-2",
+            "label": "Le prochain Test d’Incantation aussi",
+            "dr": 2,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "The target can use the auto-success on their next Casting Test."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-3",
+            "label": "Effacer un souvenir",
+            "dr": 3,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "The spell can be used to erase one specific memory from the target. You cannot erase the memory of skills or spells."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "The target's next Lore or non-magical Language Test automatically succeeds with +SL equal to your Casting Test. There must be a reasonable in-game explanation for having been exposed to the knowledge in question."
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "finSec": "overcasting",
+          "finSecOcc": 2,
+          "sum": "1ade42392bd58ec2"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 110,
+      "note": "HEPG 47 l.163"
+    }
+  },
+  {
+    "id": "envoi-psychique",
+    "type": "spells",
+    "label": "Envoi psychique",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 7,
+    "range": {
+      "kind": "special",
+      "text": "(Force Mentale) milles"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "surincantation": [
+      {
+        "condition": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "caster",
+                "jauge": {
+                  "id": "yenlui"
+                }
+              },
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "effet",
+              "effet": "etude-de-hoeth",
+              "surLeSort": {
+                "id": "envoi-psychique"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "effet",
+              "effet": "etude-recente",
+              "surLeSort": {
+                "id": "envoi-psychique"
+              }
+            }
+          ]
+        },
+        "options": [
+          {
+            "id": "dr-3",
+            "label": "Joindre une image",
+            "dr": 3,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "You can transmit a mental image along with your message."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-4",
+            "label": "Un inconnu dont on sait le nom",
+            "dr": 4,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "You can communicate with a stranger provided you know their full name."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "You mentally transmit a long-distance verbal message. The recipient must be someone with whom you've previously met or corresponded. Messages can be up to a minute in length and are heard in your speaking voice."
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 3,
+          "sum": "97801de09180f747"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 111,
+      "note": "HEPG 47 l.183"
+    }
+  },
+  {
+    "id": "protections-sacrees",
+    "type": "spells",
+    "label": "Protections sacrées",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 11,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "intelligence"
+      }
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "intelligence"
+      },
+      "unit": "hours"
+    },
+    "surincantation": [
+      {
+        "condition": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "caster",
+                "jauge": {
+                  "id": "yenlui"
+                }
+              },
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "effet",
+              "effet": "etude-de-hoeth",
+              "surLeSort": {
+                "id": "protections-sacrees"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "effet",
+              "effet": "etude-recente",
+              "surLeSort": {
+                "id": "protections-sacrees"
+              }
+            }
+          ]
+        },
+        "options": [
+          {
+            "id": "dr-6",
+            "label": "Des semaines au lieu d’heures",
+            "dr": 6,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Duration can be increased to Intelligence Bonus weeks."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "effects": {
+      "kind": "choix",
+      "invite": "La zone reçoit l’un de ces effets : oubli, pureté, surveillance ou franchise",
+      "alternative": true,
+      "oui": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "narrative",
+              "text": "**Forgetfulness:** Memories from the last 24 hours are lost."
+            }
+          ]
+        }
+      },
+      "non": {
+        "kind": "choix",
+        "invite": "La zone reçoit l’un de ces effets : oubli, pureté, surveillance ou franchise",
+        "alternative": true,
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "**Purity:** Suffer (Mutations x 6) Damage ignoring Toughness Bonus and Armour Points. Daemons cannot enter the Area of Effect."
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "choix",
+          "invite": "La zone reçoit l’un de ces effets : oubli, pureté, surveillance ou franchise",
+          "alternative": true,
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "**Surveillance:** You can see the space within the Area of Effect by spending a Round to concentrate."
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "**Truthfulness:** No lies can be spoken within the Area of Effect."
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-intelligence-bonus-hours",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "6db91829409d78e8"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 111,
+      "note": "HEPG 47 l.201"
+    }
+  },
+  {
+    "id": "facon-d-ame",
+    "type": "spells",
+    "label": "Façon d’âme",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 10,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "opposed": {
+      "skill": {
+        "id": "calme"
+      }
+    },
+    "maison": "HEPG 47 l.228 : le Fantôme qui refuse oppose son Calme à l’Incantation, et chacun de ses DR relève le NI de 1 ; lecture maison révisable : il refuse toujours, et l’opposition ordinaire d’un sort compare ses DR à ceux du lanceur.",
+    "effects": {
+      "kind": "si",
+      "condition": {
+        "kind": "has",
+        "who": "target",
+        "what": "trait",
+        "ref": {
+          "id": "ethere"
+        }
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "banish"
+            },
+            {
+              "op": "narrative",
+              "text": "You bind a Ghost into a waystone or leyline. The entity and vessel must both be within range when the spell is cast."
+            }
+          ]
+        }
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 3,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5e8b5963909b5b28"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 111,
+      "note": "HEPG 47 l.218"
+    }
+  },
+  {
+    "id": "mots-primordiaux",
+    "type": "spells",
+    "label": "Les Mots primordiaux",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 15,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "intelligence"
+      },
+      "unit": "hours"
+    },
+    "surincantation": [
+      {
+        "condition": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "caster",
+                "jauge": {
+                  "id": "yenlui"
+                }
+              },
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "effet",
+              "effet": "etude-de-hoeth",
+              "surLeSort": {
+                "id": "mots-primordiaux"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "effet",
+              "effet": "etude-recente",
+              "surLeSort": {
+                "id": "mots-primordiaux"
+              }
+            }
+          ]
+        },
+        "options": [
+          {
+            "id": "dr-2",
+            "label": "Converser avec les espèces aînées",
+            "dr": 2,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Allows advanced communication with elder species that predated the Old Ones, such as Dragons, Great Eagles, Fimir, and most animals."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-4",
+            "label": "Converser avec les esprits et les Démons",
+            "dr": 4,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Allows basic communication with any spirit, elemental, or Daemon."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "You can communicate on a basic level with any mortal creature or animal. Conveying or understanding advanced concepts might require an **Intelligence** Test by one or both parties. The exchange sounds like gibberish to bystanders unless they know Anoqeyån, in which case an **Average (+20) Language** (**Magick)** Test allows them to comprehend the gist of it."
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-intelligence-bonus-hours",
+          "secOcc": 2,
+          "b0": 1,
+          "b1": 2,
+          "sum": "2011dfff497729ba"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 111,
+      "note": "HEPG 47 l.230"
     }
   }
 ]

@@ -439,6 +439,46 @@
           "page": 130,
           "note": "ch.15 « Longs voyages » — table EFFET SUR L’HUMEUR DE MANANN (l.97-124)."
         }
+      },
+      {
+        "id": "pretre-de-mathlann-a-bord",
+        "label": "Un Tisseur de tempêtes à bord, au yenlui clair ou équilibré",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10,
+            "plus": 5
+          }
+        },
+        "aBord": {
+          "quand": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "career",
+                "id": "tisseur-de-tempetes"
+              },
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "caster",
+                  "jauge": {
+                    "id": "yenlui"
+                  }
+                },
+                "op": ">=",
+                "value": 0
+              }
+            ]
+          },
+          "min": 1
+        },
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 105,
+          "note": "HEPG 46 l.83"
+        }
       }
     ],
     "maison": "Les sacrifices ne sont pas cumulatifs (MDG 15 l.85) ; le livre ne dit pas lequel compte : le meilleur effet obtenu, seul.",

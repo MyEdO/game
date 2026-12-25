@@ -105,10 +105,11 @@ import { TEMPO } from './monde/tempo';
 import { beatHold } from './combatDirector';
 import { programmer } from './plateforme';
 import { directionVers, facingToward, secteurDe, DELTA_DIR8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
-import { setVesselHull, activeSeaPrecipitation, coqueDuNavireDeCampagne } from './seaVoyageFlow';
+import { setVesselHull, activeSeaPrecipitation, coqueDuNavireDeCampagne, ecrireLesEffetsDuNavire } from './seaVoyageFlow';
 import { visibilityTestDRMods } from '../engine/seaWeather';
 import { tableDeLaCoque } from '../engine/shipBuild';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
+import { refusDuNavireVise } from './navireOps';
 import {
   causeDuCoupCritique,
   resolveMelee,
@@ -826,6 +827,7 @@ import {
   poserDesSequellesPassageres,
   poserLesSequelles,
   maxFingersLostForWeapon,
+  opsDuPorteur,
   plaiesDuCoup,
   reinjuryBleed,
 } from '../engine/trauma';
@@ -5663,6 +5665,7 @@ function maladresseDuDefenseur(get: Get, set: SetFn, target: Combatant, res: Att
  */
 export function checkFocusInterruption(get: Get, set: SetFn, target: Combatant): void {
   if (!target.focus || target.focus.dr <= 0 || target.focus.roundsLeft) return; // LDB 46 l.144 : seul celui qui focalise
+  if (opsDuPorteur(target, 'magieSure', get().catalogue).some((o) => o.contre === 'interruption')) return; // HEPG 46 l.71
   if (!eprouverUneFois(target.id)) return;
   // Branche d'échec : marqueur `interruptFocus` sur la cible (le focaliseur) → hook injecté. Succès = rien
   // (concentration maintenue, DR conservés). Le nœud `test` est résolu cadence-aware par `runCombatFlow`.
@@ -7963,7 +7966,7 @@ const autresSujets = (caster: Combatant, sujets: readonly string[] | undefined):
 
 /** La Corruption que chaque jet sur une table d'Incantation Imparfaite coûte au lanceur, relances comprises. LDB 49 l.5 ; #4096 */
 function corruptionDuTirage(get: Get, set: SetFn, caster: Combatant, ctx: PendingMiscastStep): Applique {
-  return ctx.corruptionParTirage && recoitLaCorruption(caster, get().catalogue) ? gainCorruption(get, set, caster, ctx.corruptionParTirage) : [];
+  return ctx.corruptionParTirage && recoitLaCorruption(caster, get().catalogue, true) ? gainCorruption(get, set, caster, ctx.corruptionParTirage) : [];
 }
 
 /** Ceux que `compte` retient à `metres` de `centre`, et cette aire : les combattants du champ de bataille, ou le groupe
@@ -8161,6 +8164,8 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
     return { reason: 'cible-invalide', refus: { motif: 'corpsConsacre', qui: nomDe(target), sort: { id: spell.id } } };
   }
   if (caster.id !== target.id && estDisparu(s.battle, target.id)) return { reason: 'los', refus: { motif: 'sansLigneDeVue', sort: { id: spell.id } } };
+  const sansNavire = spell.target?.kind === 'special' && spell.target.surUnNavire ? refusDuNavireVise(s, target) : null;
+  if (sansNavire) return { reason: 'cible-invalide', refus: sansNavire };
   if (!viseSaBete(s, caster, spell, target)) return { reason: 'cible-invalide', refus: { motif: 'cibleHorsDesBetes', sort: { id: spell.id } } };
   if (!s.battle || !caster.pos || !target.pos || caster.id === target.id) return null;
   if (spell.cibleObjet && !objetsDeMetal(target, spell.cibleObjet, cat).length) return { reason: 'cible-invalide', refus: { motif: 'sansObjetVise', sort: { id: spell.id } } };
@@ -10543,7 +10548,7 @@ function jouerLeMouvement(get: Get, set: SetFn, zoneId: string, total: number): 
     battle.zones = battle.zones?.filter((z) => z !== zone);
     return { applique: [entreeDeZone(zone, 'dissipee')] };
   }
-  const cap = ops.flatMap((o) => (o.op === 'push' && o.direction !== undefined && o.direction !== 'auChoix' ? [o.direction] : []))[0];
+  const cap = ops.flatMap((o) => (o.op === 'push' && o.direction !== undefined && o.direction !== 'auChoix' && o.direction !== 'versLAuteur' ? [o.direction] : []))[0];
   if (cap) return { applique: [], insert: deDuMouvement(get, zoneId, cap) };
   deplacerLaZone(get, set, zoneId, 'N', 0);
   return { applique: [] };
@@ -10963,8 +10968,8 @@ export function crochetDeLaTerreur(get: Get, set: SetFn): Required<Pick<OpsCtx, 
 }
 
 /** Le crochet d'`applyOps` qui JOUE l'op `push` (`OpsCtx.onPoussee`) : la cible recule en ligne à l'opposé du lanceur, ou
- *  vers le cap que l'op fixe (`pushAway`, `poserLeRecul`). Hors grille, ou porté par la scène (`porteParLaScene`), rien ne
- *  bouge ni n'est heurté. LDB 47 l.479 ; VDM 06 l.427 ; VDM 07 l.465 */
+ *  vers le cap que l'op fixe (`pushAway`, `poserLeRecul`) ; sous `versLAuteur`, elle vient à lui (`pullToward`). Hors grille, ou porté par la scène (`porteParLaScene`), rien ne
+ *  bouge ni n'est heurté. LDB 47 l.479 ; VDM 06 l.427 ; VDM 07 l.465 ; HEPG 46 l.205 */
 export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onPoussee'>> {
   return {
     onPoussee: (op, metres, cible, ctx) => {
@@ -10973,10 +10978,17 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
       const immobile = { parcourus: 0, heurte: null };
       const corps = battle && corpsQuiRecule(battle.combatants, cible);
       if (!battle || !scene || !corps?.pos || isOutOfAction(cible, get().catalogue) || porteParLaScene(corps, get().catalogue)) return immobile;
+      const cases = casesDansLaPortee(metres, echelleDe(scene));
+      const env = moveEnv(scene, battle, corps, get().catalogue);
+      if (op.direction === 'versLAuteur') {
+        if (!ctx.caster?.pos) return immobile;
+        const { pulled, ...r } = pullToward(scene, ctx.caster.pos, corps.pos, cases, env, get().catalogue);
+        return { ...immobile, parcourus: pulled > 0 && poserLeRecul(get, set, cible, r).bouge ? pulled * sceneMetresPerTile(scene) : 0 };
+      }
       const sens = op.direction && op.direction !== 'auChoix' ? DIR8_DELTA[op.direction]
         : ctx.caster?.pos ? sensDepuis(ctx.caster.pos, corps.pos, echelleDe(scene)) : null;
       if (!sens) return immobile;
-      const r = pushAway(scene, sens, corps.pos, casesDansLaPortee(metres, echelleDe(scene)), moveEnv(scene, battle, corps, get().catalogue), get().catalogue);
+      const r = pushAway(scene, sens, corps.pos, cases, env, get().catalogue);
       const bouge = r.pushed > 0 && poserLeRecul(get, set, cible, r).bouge;
       return { parcourus: bouge ? r.pushed * sceneMetresPerTile(scene) : 0, heurte: r.heurte };
     },
@@ -11758,6 +11770,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   const hull = battle.combatants.find((c) => estLeNavireDeCampagne(c, vessel));
   if (vessel && hull) {
     setVesselHull(get, set, hull.wounds.current, hull.wounds.max);
+    ecrireLesEffetsDuNavire(get, set, hull);
     const coqueDeTrajet = coqueDuNavireDeCampagne(get().travelPlan, vessel);
     if (coqueDeTrajet) synchroniserLesEtatsNavals(coqueDeTrajet, hull, cat);
   }

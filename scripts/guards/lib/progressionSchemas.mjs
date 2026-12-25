@@ -17,8 +17,8 @@
 //
 // JOINTURE : par TITRE imprimé, dans le livre des NIVEAUX de la Carrière (celui qui imprime son Schéma),
 // sous son `label`, son `labelF`, la `quote` de son emplacement `alsoIn` dans ce livre, ou, si aucun schéma du
-// livre n'imprime ces noms, le titre de la section qu'adresse son `descRef` dans ce livre (`sectionDe`, le titre
-// imprimé d'une Carrière d'un livre VO au label FR). Les titres d'une table sont sa bannière, sa section, les sections du même chapitre au folio de la table, et la Carrière
+// livre n'imprime ces noms, le titre de la section qu'adresse son `descRef` dans ce livre, ou de la plus proche qui
+// l'enclot, qu'un seul schéma imprime (`titreDeLaProse`, le titre imprimé d'une Carrière d'un livre VO au label FR). Les titres d'une table sont sa bannière, sa section, les sections du même chapitre au folio de la table, et la Carrière
 // que nomme sa légende imprimée (`titresDeTable`), comparés à l'égalité après `normTitle` ; une table dont le folio
 // titre plusieurs Carrières revient à la seule que nomme sa légende (VDM `13` l.565, l.597) ; deux tables
 // qui réclament la même Carrière sont départagées par le titre imprimé, qui prime la légende. Le folio
@@ -178,13 +178,21 @@ export function schemasDuSource(lecteur = LECTEUR_DU_DISQUE) {
   return lu
 }
 
-/** Le titre de la section qu'adresse le `descRef` d'une Carrière dans le livre `book`, lu au `lecteur`, ou `undefined`.
- *  @param {any} career @param {string} book @param {Parameters<typeof chapitresDuLecteur>[1]} lecteur @returns {string | undefined} */
-function titreDeLaProse(career, book, lecteur) {
+/** Le titre de la section qu'adresse le `descRef` d'une Carrière dans le livre `book`, lu au `lecteur`, ou de la plus proche
+ *  section qui l'enclot, qu'un seul schéma imprime (`compte`) : une race titre la prose de plusieurs Carrières (HEPG 46 l.5 ;
+ *  HEPG 47 l.5) ; `undefined` sans titre propre.
+ *  @param {any} career @param {string} book @param {Parameters<typeof chapitresDuLecteur>[1]} lecteur @param {(titre: string) => number} compte
+ *  @returns {string | undefined} */
+function titreDeLaProse(career, book, lecteur, compte) {
   const ref = career.descRef
   if (ref?.book !== book) return undefined
   const chapitre = lecteur.lire(ref.book, ref.ch)
-  return chapitre ? sectionDe(chapitre, ref.parts[0])?.title : undefined
+  let section = chapitre && sectionDe(chapitre, ref.parts[0])
+  while (section && compte(section.title) !== 1) {
+    const { level } = section
+    section = chapitre.sections.slice(0, chapitre.sections.indexOf(section)).findLast((s) => s.level < level)
+  }
+  return section?.title
 }
 
 /**
@@ -230,7 +238,7 @@ export function auditProgressionSchemas(sources = {}) {
     // La prose peut suivre le titre d'un NIVEAU, que d'autres Carrières impriment aussi (AA `03` l.187) : sa section
     // ne nomme la Carrière que si aucun schéma du livre n'imprime ses noms.
     const imprimee = labels.some((l) => titresImprimes.has(`${book}::${normTitle(l)}`))
-    const prose = imprimee ? undefined : titreDeLaProse(c, book, lecteur)
+    const prose = imprimee ? undefined : titreDeLaProse(c, book, lecteur, (titre) => schemas.filter((s) => s.book === book && [...s.titres, ...s.legendes].some((t) => normTitle(t) === normTitle(titre))).length)
     for (const label of prose === undefined ? labels : [...labels, prose]) {
       const key = `${book}::${normTitle(label)}`
       const bucket = byBookTitle.get(key) ?? []
