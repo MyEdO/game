@@ -159,7 +159,7 @@ function blocs(e: Entite, tenue: { choisi?: string; voie?: Bouton }, auJet: bool
       rendus.push(x.texte === undefined ? { soude: true, html: `<div class="combien"><span class="r">${esc(x.libelle)}</span>${compter(x, d)}</div>` } : { html: quantite(x, d) });
     } else if (x.type === 'formulaire') rendus.push({ html: dessinerLesElements([x], d) });
   }
-  if (tenue.voie?.page) rendus.push({ html: dessinerLesElements(tenue.voie.page.elements, d) });
+  if (tenue.voie?.page?.elements.length) rendus.push({ html: dessinerLesElements(tenue.voie.page.elements, d) });
   if (total) table('compte', puces);
   return rendus.map((b, k) => (b.sansFilet || rendus[k - 1]?.soude ? '' : filet()) + b.html).join('');
 }
@@ -187,10 +187,12 @@ function page(e: Entite, tenue: TenueDuCommerce, { auJet, ailleurs, avis }: { au
   const gestes = auJet ? [] : [...(prise && !prise.page ? [prise] : []), ...de(e.elements, 'bouton')], [premier] = gestes;
   const refus = premier?.refus ?? null, note = texte(e, 'note');
   const geste = gestes.map((b) => plaque(esc(b.libelle), gesteDuBouton(b), { armee: b === premier && b.refus === null, fermee: b.refus !== null, titre: esc(b.refus ?? '') })).join('');
+  const pied = de(e.elements, 'ligne').filter((l) => l.ton === 'alerte').map((l) => `<div>${glose({ texte: esc(l.texte), variante: 'avertissement' })}</div>`).join('') + bourses(e, d);
   return cadre(colonneAuxPlaces('page', {
     tete: `<div class="tete">${titre({ texte: esc(e.nom), cle: 'page' })}${sousTitre({ texte: texte(e, 'sous') })}</div>`,
     corps: avis + blocs(e, { choisi: tenue.choisi, voie: prise }, auJet, d),
-    pied: de(e.elements, 'ligne').filter((l) => l.ton === 'alerte').map((l) => `<div>${glose({ texte: esc(l.texte), variante: 'avertissement' })}</div>`).join('') + bourses(e, d),
+    // Une page aux voies nombreuses, où rien ne se paie, leur donne aussi la place du pied.
+    ...(pied || voies.length < 5 ? { pied } : {}),
     geste: gestes.length > 1 ? `<div class="deux">${geste}</div>` : geste,
     note: refus !== null ? `<div class="note refus">${ailleurs ? sceau(d.icone('navigation/en-ligne'), 'menu') : ''}${glose({ texte: esc(refus), variante: 'avertissement', cle: 'refus' })}</div>` : note && !auJet ? `<div class="note">${glose({ texte: note })}</div>` : '',
   }), { fond: 'parchemin', ruban: texte(e, 'titre'), classe: 'page', attrs: `id="page" data-piece="page" ${place(CADRES.page)}` });

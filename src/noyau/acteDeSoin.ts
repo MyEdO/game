@@ -383,8 +383,8 @@ export function refusDuPatient(s: EtatDesPatients, patientId: string, tenue: Pic
   const patient = patientDe(s, patientId);
   if (!patient) return { motif: 'patientIntrouvable' };
   const remede = aUnRemede(s, patient);
-  if (!isHealable(patient, catalogueDu(s), remede)) return actesDeSoin(catalogueDu(s)).map((act) => raisonDeModeDeSoin(patient, act, catalogueDu(s), remede)).find((r) => r?.motif === 'soinMagiqueSeul')
-    ?? { motif: 'rienASoigner', qui: nomDe(patient) }; // VDM 13 l.548
+  if (!isHealable(patient, catalogueDu(s), remede)) return actesDeSoin(catalogueDu(s)).map((act) => raisonDeModeDeSoin(patient, act, catalogueDu(s), remede)).find((r) => r?.motif === 'soinMagiqueSeul' || r?.motif === 'guerisonReservee')
+    ?? { motif: 'rienASoigner', qui: nomDe(patient) }; // VDM 13 l.548 ; CRB 115 l.366
   const infirmerie = { ...s, medic: { ...tenue, patientId }, pendingSurgery: null };
   const refus = actesDeSoin(catalogueDu(s)).filter((act) => besoinDuMode(patient, act, catalogueDu(s), remede)).map((act) => refusDeLActeALInfirmerie(infirmerie, act));
   return refus.includes(null) ? null : refus[0];

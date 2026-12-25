@@ -1,6 +1,6 @@
 /**
  * CE QUI ARRIVE LOIN DU GROUPE (`ailleurs`, MyEdO/game#7574) : le puits du journal (`ecrireAuJournal`) marque l'entrée d'une
- * compagnie que l'IA mène sans le groupe et le tirage d'une levée (`leverLeBrouillon`), d'après leur porteur ; jamais une
+ * compagnie que l'IA mène sans le groupe et les tirages de sa recrue (`leverUneRecrue`), d'après leur porteur ; jamais une
  * nouvelle du tour, ni ce que vit la compagnie qui emploie un héros du groupe. Carte et compagnie CONSTRUITES, banc de
  * l'expédition (`bancDeLExpedition.testkit.ts`).
  */
@@ -95,11 +95,16 @@ describe('le puits du journal marque ce qui arrive loin du groupe (MyEdO/game#75
     expect(journal).toContainEqual(vecu);
   }));
 
-  it('les dés d’une levée', () => dansLaPartie((o) => {
-    const avant = o.partie.etat().lignesAuJournal;
-    expect(o.partie.leverLeBrouillon(newDraft(7, o.partie.etat().catalogue), 'presentation')).not.toHaveProperty('refus');
-    const { journal, lignesAuJournal } = o.partie.etat();
-    expect(lignesAuJournal, 'la levée a tiré').toBeGreaterThan(avant);
-    expect(journal.slice(-(lignesAuJournal - avant)).filter((e) => !e.ailleurs)).toEqual([]);
+  it('les dés d’une levée : loin quand la recrue rejoint une compagnie de l’IA, au journal du joueur sans destination, au groupe ou auprès de lui (MyEdO/game#7529)', () => dansLaPartie((o) => {
+    const c = defricheurs(o, false);
+    const levee = (compagnie?: string) => {
+      const avant = o.partie.etat().lignesAuJournal;
+      expect(o.partie.leverUneRecrue(() => o.partie.leverLeBrouillon(newDraft(7, o.partie.etat().catalogue), 'presentation'), compagnie)).not.toHaveProperty('refus');
+      const { journal, lignesAuJournal } = o.partie.etat();
+      return journal.slice(avant - lignesAuJournal).map((e) => [e.sorte, e.ailleurs === true]);
+    };
+    expect([levee(c), levee(), levee(o.partie.etat().compagnieDuGroupe)]).toEqual([[['tirages', true]], [['tirages', false]], [['tirages', false]]]);
+    detacher(o);
+    expect(levee(c), 'la compagnie qui emploie un héros du groupe').toEqual([['tirages', false]]);
   }));
 });

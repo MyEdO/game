@@ -1,0 +1,51 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "portrait-au-mur"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    },
+    {
+      "nom": "fond",
+      "palette": "vegetal",
+      "matiere": "prop--drap-terne"
+    },
+    {
+      "nom": "peau",
+      "palette": "corps",
+      "matiere": "prop--albatre"
+    },
+    {
+      "nom": "habit",
+      "palette": "accent",
+      "matiere": "prop--velours"
+    },
+    {
+      "nom": "nuit",
+      "palette": "corne",
+      "matiere": "prop--encre-noire"
+    },
+    {
+      "nom": "ecru",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "poil",
+      "palette": "cuir",
+      "matiere": "prop--cuir-tanne"
+    }
+  ],
+  "glb": {
+    "sha256": "2fb2134f686e7c56dff24dbf0163301ee6746a21a62dfd3105987739af7d4196",
+    "octets": 58436
+  }
+}

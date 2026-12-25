@@ -4,7 +4,7 @@
  *  MyEdO/game#5705, MyEdO/game#5706, MyEdO/game#5814, MyEdO/game#5817, MyEdO/game#6541, MyEdO/game#6549 */
 import { memoParIdentite } from '../../src/lib/memoParIdentite';
 import {
-  pageDAtelier, type ProjetDAtelier, type BaseDuPersonnage, type DonneesDuCatalogue, type EncadreDAtelier,
+  motsDuFiltre, pageDAtelier, pourLeFiltre, type ProjetDAtelier, type BaseDuPersonnage, type DonneesDuCatalogue, type EncadreDAtelier,
   type OngletDAtelier, type SaisieDAtelier, type SourceDeListe,
   type BilanDeLaRencontre, type LieuDAtelier,
 } from '../../hotes/pions/pageDAtelier';
@@ -13,7 +13,6 @@ import { pluriel, t } from '../../src/i18n';
 import { makeRNG, newDraft, parseRefKey, recrueDeLaCarriere, refKey, type CreatorDraft } from '../../src/noyau';
 import { memeJsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import { numerote } from '../../src/lib/numerote';
-import { replier } from '../../src/lib/ordre.mjs';
 import type { Aide } from './aides';
 import {
   aidesDeCreation,
@@ -172,11 +171,13 @@ import {
   identiteDuBrouillon,
   lireLeDocument,
   type Cadenas,
+  texteDeMesPnj,
   type PnjGarde,
   type Lecture,
   type RencontreGardee,
 } from './mesPnj';
 import { gestesDesRencontres } from './gestesDesRencontres';
+import { reunir } from './reunion';
 
 /** Les modes de création d'un PNJ, ses bases : chacune son libellé et sa glose. MyEdO/game#6541 */
 type Mode = 'profil' | 'carriere' | 'heros' | 'statbloc';
@@ -233,6 +234,8 @@ interface Etat {
   ent: SceneEntity;
   /** Le personnage tel qu'à l'ouverture de ses réglages, que « Annuler les changements » rend. */
   avant?: PnjGarde;
+  /** Le personnage neuf ouvert, tel que son dernier tirage l'a laissé. MyEdO/game#7794 */
+  ne?: PnjGarde;
   mode: Mode;
   /** Le profil du bestiaire repris en quittant la façon PJ. */
   profil: string;
@@ -279,6 +282,8 @@ interface Etat {
   brouillon?: BrouillonSuivi;
 }
 
+/** Les gestes d'où sort un personnage neuf. MyEdO/game#7794 */
+const NAISSANCES: ReadonlySet<string> = new Set(['auHasard', 'unAutre', 'partirDeRien', 'quelPnj']);
 /** Les ordres de Mes personnages, et leur titre. MyEdO/game#5817 */
 type Tri = 'ajout' | 'nom' | 'carriere';
 const TRIS: [Tri, string][] = [['ajout', 'Ajout'], ['nom', 'Nom'], ['carriere', 'Carrière']];
@@ -401,10 +406,11 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     e.ent = aLIdentifiant(e.ent, `pnj-${e.tirage}`);
   }
 
-  const { pnj: enCours, refus: ditDuPnjEnCours } = chargerLePnjEnCours();
+  const { pnj: enCours, ne, refus: ditDuPnjEnCours } = chargerLePnjEnCours();
   e.message = [...new Set([...lu.refus, ...ditDuPnjEnCours])].join('\n');
   if (enCours) {
     ouvrir(enCours);
+    e.ne = ne ?? enCours;
     const garde = e.mes[rangOuvert()];
     if (garde && !memeJsonCanonique(garde, { ...enCours, entite: auNomFixe(enCours.entite) })) aUnIdLibre();
   }
@@ -416,10 +422,39 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     return dieu !== undefined && carriere !== undefined && divinitesOffertes(carriere).some((d) => d.id === dieu) ? dieu : undefined;
   };
 
-  /** Garde le document : Mes personnages, et les rencontres ; faux, dit, si le stockage est indisponible.
-   *  MyEdO/game#6549 */
+  /** Le texte du document tel que cet onglet l'a lu ou écrit la dernière fois, et ce que sa lecture écarte. */
+  let vu = texteDeMesPnj();
+  let { ecartes } = lu;
+  /** Le personnage ouvert suit ce que Mes personnages en garde. MyEdO/game#7794, MyEdO/game#7796 */
+  function suivreLeGarde(): void {
+    const garde = e.mes[rangOuvert()];
+    if (garde && !memeJsonCanonique(garde, aGarder())) ouvrir(garde);
+  }
+  /** Reprend ce qu'un autre onglet a gardé depuis (`reunir`) ; vrai s'il y en avait. Le personnage gardé qui est ouvert
+   *  suit ; la sélection se défait. MyEdO/game#7794 */
+  function reprendre(): boolean {
+    const texte = texteDeMesPnj();
+    if (texte === null || texte === vu) return false;
+    const autre = lireLeDocument(texte);
+    if ('erreur' in autre) return false;
+    const base = vu === null ? undefined : lireLeDocument(vu);
+    const { pnj, rencontres } = reunir({ pnj: e.mes, rencontres: e.rencontres }, autre, base && 'erreur' in base ? undefined : base);
+    Object.assign(e, { mes: pnj.liste, rencontres: rencontres.liste, choisis: undefined });
+    vu = texte;
+    ecartes = autre.ecartes;
+    suivreLeGarde();
+    pageDesRencontres.verifier();
+    return true;
+  }
+
+  /** Garde le document : Mes personnages, et les rencontres, réunis à ce qu'un autre onglet a gardé (`reprendre`) ; faux,
+   *  dit, si le stockage est indisponible. MyEdO/game#6549 */
   function enregistrer(): boolean {
-    if (garderMesPnj(e.mes, e.rencontres)) return true;
+    reprendre();
+    suivreLeGarde();
+    const garde = garderMesPnj(e.mes, e.rencontres, ecartes);
+    vu = texteDeMesPnj();
+    if (garde) return true;
     e.message = 'Le stockage du navigateur est indisponible : exportez vos PNJ pour les garder.';
     return false;
   }
@@ -604,7 +639,10 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
 
   function traits(): DonneesDuCatalogue<'traits'> | undefined {
     if (e.ent.heros) return undefined;
-    return [traitsDAuteur(e.ent), arbre(traitsDuCatalogue()), traitsAProposer(e.ent)];
+    return [traitsDAuteur(e.ent).map((x) => {
+      const specs = specialisationsDe('traits', x.id);
+      return specs ? { ...x, precisions: { options: arbre(specs), libre: specialisationLibre('traits', x.id) } } : x;
+    }), arbre(traitsDuCatalogue()), traitsAProposer(e.ent)];
   }
 
   function talentsDeCarriere(): DonneesDuCatalogue<'talentsDeCarriere'> | undefined {
@@ -658,7 +696,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       return {
         titre: categorie, colonnes: colonnes.map((c) => c === 'Enc' ? 'Enc.' : c),
         lignes: liste.map((p) => ({
-          cle: cleDePossession(p), libelle: p.libelle, cellules: colonnes.map((c) => cellule(p, c)), nombre: p.nombre, retirable: p.deLAuteur,
+          cle: cleDePossession(p), libelle: p.libelle, cellules: colonnes.map((c) => cellule(p, c)), nombre: p.nombre, retirable: !!p.id || p.deLAuteur,
         })),
       };
     });
@@ -717,9 +755,9 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     const ouvert = rangOuvert();
     const lignes = e.mes.map((p, rang) => ({ ...presenter(p), rang, notes: p.notes, ouvert: rang === ouvert, choisi: !!e.choisis?.has(rang) }));
     if (e.mes.length < SEUIL_DU_FILTRE) return lignes;
-    const mots = replier(e.recherche).split(/\s+/).filter(Boolean);
+    const mots = motsDuFiltre(e.recherche);
     const montres = lignes.filter((l) => {
-      const texte = replier([l.nom, l.sousTitre, l.notes ?? ''].join(' '));
+      const texte = pourLeFiltre([l.nom, l.sousTitre, l.notes ?? ''].join(' '));
       return mots.every((m) => texte.includes(m));
     });
     if (e.tri === 'ajout') return montres;
@@ -745,7 +783,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
 
   /** Le document à télécharger : les seuls personnages choisis, ou, `tout`, le document entier. */
   function exporter(tout: boolean) {
-    if (tout) return { nom: 'Atelier des PNJ', contenu: ecrireLeDocument(e.mes, e.rencontres) };
+    if (tout) return { nom: 'Atelier des PNJ', contenu: ecrireLeDocument(e.mes, e.rencontres, ecartes) };
     const pnj = selection();
     return { nom: pnj.length === 1 ? nomDe(pnj[0].entite) : `Mes personnages (${pnj.length})`, contenu: ecrireLeDocument(pnj, []) };
   }
@@ -813,8 +851,17 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     return { ent, mode: 'statbloc', aides: { base, choisies }, notes };
   }
 
-  /** Un PNJ neuf, d'id libre : la saisie vidée, ses descriptions gardées, au premier profil du bestiaire. */
+  /** Garde le personnage neuf qu'un autre remplace, s'il a changé depuis sa naissance (`e.ne`), et le dit. MyEdO/game#7794 */
+  function garderLeRemplace(): void {
+    if (!e.ouvert || rangOuvert() >= 0) return;
+    const p = aGarder();
+    const { cadenas: _c, ...ne } = e.ne!;
+    if (!memeJsonCanonique({ ...ne, entite: aLIdentifiant(auNomFixe(ne.entite), e.ent.id) }, p) && garder([p])) e.message = `La fiche que vous aviez modifiée est gardée dans Mes personnages : ${nomDe(p.entite)}.`;
+  }
+
+  /** Un PNJ neuf, d'id libre, à la place du personnage ouvert (`garderLeRemplace`) : la saisie vidée, ses descriptions gardées, au premier profil du bestiaire. */
   function nouveau(): void {
+    garderLeRemplace();
     Object.assign(e, { mode: 'profil', profil: premier, ignorer: false, notes: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, bourseDansLEncadre: false, ouvert: true, cadenas: undefined, aides: undefined, aSpecialiser: undefined, aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1 });
     e.ent = personnageDuProfil(premier, e.ent.id);
     aUnIdLibre();
@@ -904,11 +951,19 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   /** Joue le geste `a`, puis enregistre ce qu'il change au personnage gardé qui est ouvert. */
   function jouer(a: string, saisie: SaisieDAtelier): void {
     geste(a, saisie);
+    if (NAISSANCES.has(a)) e.ne = courant();
     enregistrerLesReglages();
   }
 
   /** Les personnages gardés que vise un geste (« Supprimer », « Dans une rencontre ») : les choisis, ou celui qui est ouvert. */
   const vises = (choisies: boolean): PnjGarde[] => (choisies ? selection() : e.mes.slice(rangOuvert(), rangOuvert() + 1));
+
+  /** Les Augmentations ou le rang que dit la saisie `valeur`, jamais sous 0, et le dit. */
+  function augmentation(valeur: string): number {
+    const n = Number(valeur) || 0;
+    if (n < 0) e.message = 'Une valeur sous 0 revient à 0.';
+    return Math.max(0, n);
+  }
 
   function geste(a: string, saisie: SaisieDAtelier): void {
     const { valeur, i } = saisie;
@@ -929,7 +984,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         break;
       case 'modifier': e.avant = courant(); return;
       case 'annulerLesChangements': ouvrir(e.avant!); break;
-      case 'quelPnj': prendre(valeur); e.message = `Voici ${auNomFixe(e.ent).label}.`; return;
+      case 'quelPnj': prendre(valeur); e.message = [e.message, `Voici ${auNomFixe(e.ent).label}.`].filter(Boolean).join(' '); return;
       case 'cadenas': {
         const k = saisie.k as Cadenas;
         const cadenas = e.cadenas!;
@@ -1077,10 +1132,16 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       case 'ajouterTrait': if (valeur) e.ent = avecLeTrait(e.ent, { id: valeur }); break;
       case 'traitFacultatif': e.ent = avecLeTrait(e.ent, traitsAProposer(e.ent).facultatifs[i].pose); break;
       case 'traitStandard': e.ent = avecLeTrait(e.ent, { id: saisie.k! }); break;
-      case 'rangTalent': case 'retirerTalent': e.ent = auRangDuTalent(e.ent, parseRefKey(saisie.k!), a === 'retirerTalent' ? 0 : Math.max(0, Number(valeur) || 0)); break;
-      case 'augmCar': e.ent = aLAugmentationDeCaracteristique(e.ent, saisie.k as CharKey, Math.max(0, Number(valeur) || 0)); break;
+      case 'rangTalent': case 'retirerTalent': {
+        const rang = a === 'retirerTalent' ? 0 : augmentation(valeur);
+        e.ent = auRangDuTalent(e.ent, parseRefKey(saisie.k!), rang);
+        const reste = talentsDuPersonnage(e.ent).find((x) => refKey(x.id, x.spec) === saisie.k);
+        if (!rang) e.message = reste ? `${reste.libelle} vient de son profil : il y reste au rang ${reste.rang}.` : 'Talent retiré.';
+        break;
+      }
+      case 'augmCar': e.ent = aLAugmentationDeCaracteristique(e.ent, saisie.k as CharKey, augmentation(valeur)); break;
       case 'blessuresCalculees': e.ent = blessuresCalculees(e.ent, saisie.cochee); break;
-      case 'augmComp': e.ent = aLAugmentationDeCompetence(e.ent, parseRefKey(saisie.k!), Math.max(0, Number(valeur) || 0)); break;
+      case 'augmComp': e.ent = aLAugmentationDeCompetence(e.ent, parseRefKey(saisie.k!), augmentation(valeur)); break;
       case 'specialisation': e.ent = aLaSpecialisation(e.ent, saisie.sorte as 'skills' | 'talents', parseRefKey(saisie.ref!), valeur); break;
       case 'retirerComp': e.ent = sansLaCompetence(e.ent, parseRefKey(saisie.k!)); break;
       case 'varier': case 'revenir': e.ent = varie(e.ent, a === 'varier', tirerUneGraine()); break;
@@ -1101,8 +1162,11 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         e.ent = avecLaPossession(e.ent, auCatalogue('trappings', texte) ? { id: texte } : { texte });
         break;
       }
-      case 'qte': e.ent = aLaQuantite(e.ent, possessionDeCle(saisie.k!), Number(valeur)); break;
-      case 'retirerPossession': e.ent = sansLaPossession(e.ent, possessionDeCle(saisie.k!)); break;
+      case 'qte': case 'retirerPossession': {
+        const p = possessionDeCle(saisie.k!);
+        e.ent = a === 'retirerPossession' || valeur.trim() === '0' ? sansLaPossession(e.ent, p) : aLaQuantite(e.ent, p, Number(valeur));
+        break;
+      }
       case 'bourse': {
         const lu = (k: keyof Money) => saisie.montants![k];
         const n = (k: keyof Money) => Math.max(0, Math.trunc(Number(lu(k))) || 0);
@@ -1126,7 +1190,12 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         if (saisie.cochee) e.choisis!.add(i);
         else e.choisis!.delete(i);
         return;
-      case 'ouvrir': if (e.mes[i]) ouvrir(e.mes[i]); return;
+      case 'ouvrir': {
+        const p = e.mes[i];
+        if (!p) return;
+        garderLeRemplace();
+        return ouvrir(p);
+      }
       case 'confirmerSuppression': {
         const otes = new Set(vises(saisie.k === 'selection').map((p) => p.entite.id));
         if (rangOuvert() >= 0 && otes.has(e.ent.id)) e.ouvert = false;
@@ -1171,27 +1240,26 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     e.message ||= `Troupe de ${nombre} gardée.`;
   }
 
-  /** Garde les personnages et les rencontres lus, une rencontre d'un nom déjà pris laissée ; dit combien sont entrés, au
-   *  participe `fait`, ce que la lecture dit, puis chaque rencontre laissée. Le personnage ouvert, remplacé, se rouvre ;
-   *  neuf, il cède son id. Des rencontres seules mènent à Rencontres, la seule entrée ouverte. */
+  /** Fait entrer les personnages et les rencontres lus (`reunir`) ; dit combien sont entrés, au participe `fait`, combien
+   *  y étaient, ce que la lecture dit, puis chaque homonyme. Le personnage ouvert, neuf, cède son id. Des rencontres seules
+   *  mènent à Rencontres, la seule entrée ouverte. MyEdO/game#7794 */
   function garderLaLecture(lu: Lecture, fait: 'importé' | 'converti'): LieuDAtelier | undefined {
-    const prises = lu.rencontres.filter((r) => e.rencontres.some((x) => x.nom === r.nom));
-    const entrees = lu.rencontres.filter((r) => !prises.includes(r));
-    const [p, r] = [lu.pnj.length, entrees.length];
-    e.rencontres.push(...entrees);
+    e.message = '';
+    const { pnj, rencontres } = reunir({ pnj: e.mes, rencontres: e.rencontres }, lu);
+    const [p, r] = [pnj.entres.length, rencontres.entres.length];
+    const la = lu.pnj.length + lu.rencontres.length - p - r;
     const neuf = rangOuvert() < 0;
-    garder(lu.pnj);
-    if (r && !p) pageDesRencontres.ouvrir(r === 1 ? entrees[0].nom : undefined);
+    e.mes = pnj.liste;
+    e.rencontres = rencontres.liste;
+    enregistrer();
+    if (r && !p) pageDesRencontres.ouvrir(r === 1 ? rencontres.entres[0].element.nom : undefined);
     const compte = enListe([...(p ? [`${p} personnage${pluriel(p)}`] : []), ...(r ? [`${r} rencontre${pluriel(r)}`] : [])]);
     e.message = [
-      compte ? `${compte} ${fait}${p ? '' : 'e'}${pluriel(p + r)}.` : `Rien n’est ${fait}.`,
-      ...lu.refus, ...prises.map((x) => `Rencontre « ${x.nom} » : déjà dans le document, laissée telle quelle.`),
-    ].join('\n');
-    const garde = e.mes[rangOuvert()];
-    if (garde) {
-      if (neuf) aUnIdLibre();
-      else ouvrir(garde);
-    }
+      e.message, compte ? `${compte} ${fait}${p ? '' : 'e'}${pluriel(p + r)}.` : `Rien n’est ${fait}.`,
+      la ? `${la} y ${la > 1 ? 'étaient' : 'était'} déjà.` : '', ...lu.refus,
+      ...rencontres.entres.filter((x) => x.element.nom !== x.de).map((x) => `Rencontre « ${x.de} » : ce nom est pris, elle entre sous « ${x.element.nom} ».`),
+    ].filter(Boolean).join('\n');
+    if (neuf && rangOuvert() >= 0) aUnIdLibre();
     return p ? 'personnages' : r ? 'rencontres' : undefined;
   }
 
@@ -1230,7 +1298,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     saisie, saisir: jouer,
     memoriser() {
       const p = e.ouvert ? e.mes[rangOuvert()] ?? courant() : undefined;
-      if (!p || !fautesDuPersonnage(p.entite).length) garderLePnjEnCours(p);
+      if (!p || !fautesDuPersonnage(p.entite).length) garderLePnjEnCours(p, rangOuvert() < 0 ? e.ne : undefined);
     },
     message: (texte) => { e.message = texte; },
     fiche: ficheDeLaListe, consulter: (categorie, id) => ficheDuCodex(categorie as CleDuCodex, id),
@@ -1252,7 +1320,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         garder: (rendu) => garderLaCreation(rendu, avant),
       };
     },
-    rencontre, importer, convertir, exporter,
+    rencontre, importer, convertir, exporter, reprendre,
     fiches: (choisies) => (choisies ? selection() : e.ouvert ? [courant()] : []).map(encadreDe),
   };
 };

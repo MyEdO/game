@@ -5,7 +5,7 @@
  */
 import { expect } from 'vitest';
 import { ameliorer, identiteDuProfil, nouvellePartie, recrue, PROFILS, type PartieDuRoguelite, type Heros } from './index';
-import { JEU_DU_ROGUELITE, libelleDEspece, offreDAchat, progression, type CibleDuPas, type EtapeDuPlan } from '../noyau';
+import { JEU_DU_ROGUELITE, libelleDEspece, offreDAchat, progression, type CibleDuPas, type Coeur, type EtapeDuPlan } from '../noyau';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { byId, fabriqueLocale, type Combatant, type Intention } from '../../../../src/noyau';
 import { ouvrirLeBancDesAchats } from '../../recette/noyau.testkit';
@@ -23,8 +23,11 @@ export function recrue5e(xp: number): { e: PartieDuRoguelite; h: Heros } {
   return { e, h };
 }
 
+/** Le jeu du roguelite sous le cœur 4e. */
+export const JEU_4E = composerLeJeu({ ...JEU_DU_ROGUELITE.composition, coeur: '4e' });
+
 function optionsDuHeros4e(carriere: string, graine: number) {
-  const { identite } = identiteDuProfil(PROFILS.find((x) => x.id === carriere)!, composerLeJeu({ ...JEU_DU_ROGUELITE.composition, coeur: '4e' }));
+  const { identite } = identiteDuProfil(PROFILS.find((x) => x.id === carriere)!, JEU_4E);
   return {
     idNeuf: fabriqueLocale(`v${graine}`), speciesId: 'humains-reiklander', careerId: carriere, label: carriere, seed: graine, careerTalent: identite.talent,
     ...(identite.sortsMineurs ? { pettySpells: [...identite.sortsMineurs] } : {}),
@@ -47,7 +50,7 @@ export function alchimiste4eAvecMetiers(pointsDesMetiers: number, createHero: Cr
   c.careerLevel = 2;
   c.careerSlotChoices = {};
   c.talents = [{ talentId: 'detection-d-artefact', times: 1 }];
-  c.charAdvances = Object.fromEntries(progression(c).caracs.map((k) => [k.id, 10]));
+  c.charAdvances = Object.fromEntries(progression(c, JEU_4E).caracs.map((k) => [k.id, 10]));
   const explicites = [
     { id: 'evaluation' }, { id: 'intuition' }, { id: 'perception' }, { id: 'marchandage' },
     { id: 'savoir', spec: 'magie' }, { id: 'langue', spec: 'magick' },
@@ -62,8 +65,8 @@ export function alchimiste4eAvecMetiers(pointsDesMetiers: number, createHero: Cr
 type SerieDAchats = (CibleDuPas | { genre: 'talent'; ref: { id: string; spec?: string } } | { genre: 'sort'; id: string } | { genre: 'niveau' }) & { fois: number };
 
 /** Joue chaque achat dans une partie et mesure le débit par étape. */
-export function jouerLesAchatsAuNoyau(c: Combatant, etapes: readonly SerieDAchats[]) {
-  const partie = ouvrirLeBancDesAchats(c);
+export function jouerLesAchatsAuNoyau(c: Combatant, etapes: readonly SerieDAchats[], coeur?: Coeur) {
+  const partie = ouvrirLeBancDesAchats(c, coeur);
   const couts: number[] = [];
   const heros = () => partie.etat().party[0];
   try {
@@ -92,9 +95,9 @@ export function jouerLesAchatsAuNoyau(c: Combatant, etapes: readonly SerieDAchat
 }
 
 /** Vérifie le prix de chaque étape annoncé par le plan. */
-export function verifierLePrixDuPlan(c: Combatant, etapes: readonly Exclude<EtapeDuPlan, { genre: 'objet' }>[]) {
+export function verifierLePrixDuPlan(c: Combatant, etapes: readonly Exclude<EtapeDuPlan, { genre: 'objet' }>[], coeur?: Coeur) {
   const total = etapes.reduce((s, x) => s + x.cout, 0);
-  const joue = jouerLesAchatsAuNoyau({ ...c, xp: total }, etapes);
+  const joue = jouerLesAchatsAuNoyau({ ...c, xp: total }, etapes, coeur);
   expect(joue.refus).toBeNull();
   expect(joue.couts).toEqual(etapes.map((x) => x.cout));
   expect(joue.heros.xp).toBe(0);

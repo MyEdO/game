@@ -18,6 +18,7 @@ import { fenetreDIncantation } from './fenetreDIncantation';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { jetsEnVue } from './jetsEnVue';
 import { emptyScene } from './monde/scene';
+import { sourceDeLaGraine } from './rollSeam';
 import { spawnEnemy } from './monde/spawn';
 import { FLOWS } from './rollFlowSpecs';
 import { fermeturesDuFlux } from './verbesOuverts';
@@ -72,7 +73,7 @@ const offre = (h: Combatant, item: ItemInstance) => gestesDeLObjet(etat(), h.id,
 /** `h` à son tour, face à un ennemi à deux cases. */
 function auCombat(h: Combatant) {
   h.pos = { x: 5, y: 5 };
-  const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 7, y: 5 });
+  const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 7, y: 5 }, sourceDeLaGraine);
   e.skills = [];
   const order = [h.id, e.id];
   const battle: BattleState = {

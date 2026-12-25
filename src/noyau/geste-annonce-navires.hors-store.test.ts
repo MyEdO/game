@@ -167,10 +167,9 @@ describe('le fleuve sans barreur : les Tests non tentés se disent par leur refu
   it('un péril à détecter, un barreur du groupe : son Test d’Agilité s’ouvre à la porte, la coque attend son issue (MSRC 07 l.136)', () => {
     surLaBarque('calme', 'arriere');
     const s = marin('s', 'Griet');
-    banc.setState({ party: [s] });
-    const barre = { id: 'barre', kind: 'fleuveNavigation' as const, actorId: s.id, label: fixtureText('Barre') };
+    banc.setState(({ travelPlan }) => ({ party: [s], travelPlan: { ...travelPlan, river: { ...travelPlan!.river, day: { timonier: s.id } } } as unknown as TravelPlan }));
     const step = { id: 'river-peril-0', kind: 'fleuveTestDePeril' as const, label: fixtureText('Péril'), meta: { perilId: ROCHERS, chancePct: 100 } };
-    const issue = appliquerEnChaine(g, banc.setState, step as never, deMin, { avant: [barre as never] });
+    const issue = appliquerEnChaine(g, banc.setState, step as never, deMin);
     expect(issue).toMatchObject({ applique: [], ouvertes: [{ kind: 'fleuveDetectionDePeril', actorId: s.id, teste: { characteristic: 'agilite' }, meta: { perilId: ROCHERS } }] });
     expect(g().travelPlan!.vehicle!.wounds.current).toBe(30);
   });

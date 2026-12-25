@@ -417,7 +417,7 @@ function voletDeLaCarriere(r: Renvoyable, achats: AchatsDuHeros | null, cat: Cat
     gestes: [
       ...(suivant ? [achatAuVolet('niveau', t('ecran.progression.passer', { niveau: suivant.label }), { ...suivant, cout: suivant.cost }, cat)] : []),
       ...(vue.mainSecondaire && malus ? [achatAuVolet('main-secondaire', t('ecran.progression.mainSecondaire', { rang: vue.mainSecondaire.rang, malus: montantAffiche(malus) }), vue.mainSecondaire, cat)] : []),
-      ...vue.aQuitter.map((q) => achatAuVolet(`quitter/${q.cle}`, t('ecran.progression.seDefaire', { talent: q.label }), q, cat)),
+      ...vue.aQuitter.map((q) => achatAuVolet(`quitter/${q.cle}`, t(q.colere ? 'ecran.progression.seDefaireSousLaColere' : 'ecran.progression.seDefaire', { talent: q.label }), q, cat)),
     ],
     parts: [
       ...(conditions.length ? [passageDuNiveau(achats, cat)] : []),
@@ -545,6 +545,7 @@ const SECTIONS_DU_STATBLOC = {
   competences: 'ecran.statbloc.competences',
   talents: 'ecran.statbloc.talents',
   destinee: 'ecran.statbloc.destinee',
+  caractere: 'ecran.statbloc.caractere',
   sorts: 'ecran.statbloc.sorts',
   prieres: 'ecran.statbloc.prieres',
   possessions: 'ecran.statbloc.possessions',
@@ -652,6 +653,11 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
       })),
     ],
     destinee: elementsDeLaDestinee(f.destinee, cat),
+    caractere: [
+      ...(f.caractere?.rangees ?? []).map(({ id, etape, avec, rangee }) =>
+        ouvrir(terme(puce(`caractere/${id}`, etape, rangee.libelle, avec), rangee, cat), () => voletDuTerme(`caractere/${id}`, rangee, ICONE_DE_REGLE, cat))),
+      ...(f.caractere?.tirages ?? []).map(({ id, ...tirage }) => boutonDuNoyau(`caractere/tirer/${id}`, tirage, cat)),
+    ],
     sorts: [
       ...f.sorts.map((x, i) => {
         const id = `sort/${i}`;
@@ -915,7 +921,7 @@ function expertDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPor
 
 function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee'], cat: Catalogue): Element[] {
   if (!destinee) return [];
-  const { prediction, proposer, decision } = destinee;
+  const { prediction, proposer, tirer, decision } = destinee;
   return [
     ...(prediction ? [puce('destinee/statut', t(`ecran.destinee.${prediction.nature}`), null)] : []),
     ...(prediction?.ligne ? boutonDuRenvoi(prediction.ligne) : []),
@@ -927,6 +933,7 @@ function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee'], cat: Catalog
         valeur: '', ton: 'neutre', optionnel: false,
       }],
     }], cat)] : []),
+    ...(tirer ? [boutonDuNoyau('destinee/tirer', { ...tirer, libelle: t('ecran.destinee.tirer') }, cat)] : []),
     ...(decision ? (['accepter', 'refuser'] as const).map((sens) => boutonDuNoyau(
       `destinee/${sens}`, { ...decision[sens], libelle: t(`ecran.destinee.${sens}`) }, cat,
     )) : []),

@@ -35,7 +35,7 @@ const documents = {
     { ...etat, id: 'inconscient', label: 'Inconscient de test', nonCumulable: true },
   ],
   'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance de test', characteristic: 'endurance', acces: 'base', source }],
-  'stakes.json': ['combat-crb-hemorragie', 'combat-aa-hemorragie'].map((id) => ({
+  'stakes.json': ['combat-crb-hemorragie', 'combat-crb-agonie', 'combat-agonie', 'combat-aa-hemorragie'].map((id) => ({
     id, type: 'stakes' as const, label: id, cascade: 'combat' as const, template: 'Résister au saignement.', form: 'descripteur' as const, source,
   })),
 } satisfies LivreDeTest;
@@ -160,6 +160,7 @@ describe('Résister au saignement (CRB 042 l.53-55)', () => {
     actif('h').roundsAvantMortParCritiques = 1;
     deDeCombat(2);
     avancer();
+    draineCascade(getState);
     expect(getState().pendingFateSave).toMatchObject({ heroId: 'h', cause: { genre: 'agonie' } });
     getState().fenetreChoisir('destin', 'issue', 'survivre');
     const h = actif('h');
@@ -172,6 +173,7 @@ describe('Résister au saignement (CRB 042 l.53-55)', () => {
     const { avancer, actif, tests, getState } = duel(2, { inconscient: true });
     deDeCombat(de);
     avancer();
+    draineCascade(getState);
     expect([actif('h').wounds.current, tests().length]).toEqual([0, 0]);
     if (de === 2) {
       expect(getState().pendingFateSave).toMatchObject({ heroId: 'h', cause: { genre: 'hemorragie' } });

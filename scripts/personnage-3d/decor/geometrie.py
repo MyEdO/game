@@ -5,7 +5,7 @@ repère normal à un axe, le point d'une boîte de la recette compté en demi-c�
 plan à un angle, les normales d'une tangente, le point d'un chemin à une hauteur, la courbe lissée par des points, le
 facteur d'un relief, l'anneau régulier, la section bosselée et la coque close d'une suite d'anneaux ; les pièces que
 les familles partagent
-(coque bosselée, pièce équarrie, planche, planche rampante, pièce profilée, son profil de poteau à chanfreins arrêtés
+(coque bosselée, pièce fuselée et bête, pièce équarrie, planche, planche rampante, pièce profilée, son profil de poteau à chanfreins arrêtés
 et la pièce profilée dans une boîte de la recette, pièce tournée, son profil droit, le fil droit et la pièce tournée
 dans un cylindre de la recette, prolongée dans ses voisines, étoffe froncée et le point de sa surface, pièce ronde
 courbée, feuille en lame, cheville et ses cotes, clou, anneau plat de section rectangulaire, chaîne pendue, bougie sur
@@ -185,6 +185,30 @@ def bossue(m, a, b, section, rayon, profil, mat, pointe):
     anneaux = [section(a.lerp(b, t), rayon * part) for t, part in profil]
     coque(m, anneaux, mat, pointe)
     return anneaux
+
+
+def fuselee(m, points, rayons, cotes, mat, pointe=None):
+    """Une pièce fuselée le long de `points`, ses sections ovales de `rayons` [(en travers, sur l'horizontale normale
+    au fil ; dans le plan vertical du fil)], fermée à plat, ou en cône vers `pointe`."""
+    dernier = len(points) - 1
+    anneaux = []
+    for i, (p, (ru, rv)) in enumerate(zip(points, rayons)):
+        t = (points[min(i + 1, dernier)] - points[max(i - 1, 0)] if dernier else pointe - p).normalized()
+        u = (Y - t * Y.dot(t)).normalized()
+        v = u.cross(t)
+        anneaux.append([p + u * (ru * math.cos(2 * math.pi * j / cotes)) + v * (rv * math.sin(2 * math.pi * j / cotes))
+                        for j in range(cotes)])
+    coque(m, anneaux, mat, pointe)
+
+
+def bete(m, lieu, demi, B, mat):
+    """Une bête d'après `B` : ses `pieces` fuselées (`fuselee`), leurs positions rendues par `lieu` (`cadre`), leurs
+    rayons en parts de `demi`, les pièces `paires` de chaque côté de son axe."""
+    for nom, (stations, pointe) in B["pieces"].items():
+        for cote in COTES if nom in B["paires"] else (1,):
+            fuselee(m, [lieu((x, cote * y, z)) for (x, y, z), _, _ in stations],
+                    [(ru * demi, rv * demi) for _, ru, rv in stations], B["cotes"], mat,
+                    pointe and lieu((pointe[0], cote * pointe[1], pointe[2])))
 
 
 def octogone(c, u, v, du, dv, chanfrein):

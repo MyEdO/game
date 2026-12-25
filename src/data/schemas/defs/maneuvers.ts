@@ -43,10 +43,10 @@ export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage'
 
 /** Les ciblages qui rendent plusieurs cibles, sous lesquels l'auteur ne jette pas le Test (`jeteur`) et n'accorde de
  *  frappe que contre chaque adversaire Engagé (`flowHasFreeAttack`). #7491 */
-const CIBLAGES_A_PLUSIEURS: readonly unknown[] = ['zone', 'adversairesAutour', 'toutAutour'];
+const CIBLAGES_A_PLUSIEURS: readonly unknown[] = ['zone', 'adversairesAutour', 'toutAutour', 'surLeTrajet'];
 
-/** Les sujets que `ouverte` lit en plus de la vue de l'acteur : l'Engagement où son Tour l'a trouvé
- *  (`refusDeLaManoeuvre`, `noyau/combatManeuvers.ts`). CRB 115 l.374 */
+/** Les sujets que `ouverte` lit en plus de la vue de l'acteur : son Engagement, du moment ou du début de son Tour
+ *  (`refusDeLaManoeuvre`, `noyau/combatManeuvers.ts`). HEPG 30 l.33 ; CRB 115 l.374 */
 const SUJETS_DE_L_OUVERTURE: ReadonlySet<string> = new Set(['engaged']);
 
 const doc = document(
@@ -66,7 +66,7 @@ const doc = document(
     /** LDB 85 l.445 ; CRB 115 l.374 */
     difficulty: difficultySchema.optional(),
     defense: enumNomme({ esquive: 'Esquive', parade: 'Parade', init: 'Initiative', resist: 'Résistance (cible)', auto: 'Meilleure (auto)' }).optional(),
-    ciblage: enumNomme({ melee: 'Mêlée', distance: 'Distance', zone: 'Zone, tout camp', adversairesAutour: 'Tous les ennemis', toutAutour: 'Tout le monde alentour', soi: 'Sur soi' }),
+    ciblage: enumNomme({ melee: 'Mêlée', distance: 'Distance', zone: 'Zone, tout camp', adversairesAutour: 'Tous les ennemis', toutAutour: 'Tout le monde alentour', surLeTrajet: 'Tout le monde sous son Mouvement du tour', soi: 'Sur soi' }),
     range: maneuverMeasure.optional(),
     blast: maneuverMeasure.nullable().optional(),
     /** LDB 85 l.213 ; CRB 115 l.328 */
@@ -95,7 +95,7 @@ const doc = document(
   },
   {
     kind: { label: 'Type d’attaque', hint: 'Anime et illustre la manœuvre, et range la file des attaques gratuites de l’IA' },
-    ouverte: { label: 'Ouverture', hint: 'Condition sur le porteur, « Engagé » jugé au début de son tour ; tant qu’elle est fausse, la manœuvre se montre fermée avec sa raison' },
+    ouverte: { label: 'Ouverture', hint: 'Condition sur le porteur, « Engagé » jugé au moment de la jouer, ou au début de son tour si elle le dit ; tant qu’elle est fausse, la manœuvre se montre fermée avec sa raison' },
     activation: { label: 'Activation', hint: 'Action / gratuite / charge' },
     coutEnAvantage: { label: 'Coût en Avantage' },
     mouvement: { label: 'Mouvement', hint: 'Le Mouvement que la manœuvre prend en plus de son activation' },

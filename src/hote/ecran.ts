@@ -127,7 +127,6 @@ import {
   lieuDeLActivite,
   banqueDInterlude,
   type LieuDInterlude,
-  porteurOuQuIlSoit,
   porteurParId,
   locationLabel,
   refLabel,
@@ -209,6 +208,7 @@ import {
   libelleDeLObjetPossede,
   libelleDuStupefiant,
   libelleDuTraumatisme,
+  detailDeLEntree,
   redigerLEntree,
   texteAuJournal,
   texteAuSiege,
@@ -746,13 +746,16 @@ function ecartsDesPoursuivis(etat: Jeu, course: CourseEnPoints): Element[] {
   }));
 }
 
+/** Les étapes d'une manche de Poursuite en mer. MDG 13 l.376 */
+const MANCHE_EN_MER: ReadonlySet<string> = new Set(['equipage-poursuite', 'mer-voile-du-poursuivant']);
+
 // Seule la distance publique est projetée. Les tests adverses restent ceux de la cascade.
 function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
   if (cle !== 'cascade' && cle !== 'voyage') return [];
   const mer = etat.travelPlan?.sea?.crisis;
   if (mer?.kind === 'poursuite') {
     return [{ ...jauge('poursuite/mer', mer.label, [Math.max(0, mer.distance), mer.escapeAt]), course: { role: t('pursuit.poursuivant'), nom: mer.label, issues: [t('pursuit.abordage'), t('pursuit.semes')],
-      ...(etapeEnCours(etat)?.kind === 'equipage-poursuite' ? {} : { horsManche: true as const }) } }];
+      ...(MANCHE_EN_MER.has(etapeEnCours(etat)?.kind ?? '') ? {} : { horsManche: true as const }) } }];
   }
   const enPoints = courseEnPointsOf(etat);
   if (enPoints) return ecartsDesPoursuivis(etat, enPoints);
@@ -1904,7 +1907,7 @@ function victoire(etat: Jeu): Element[] {
  *  le coup ou le sort avant les Dégâts), et ses Points de Destin. */
 function destinEnJeu(etat: Jeu, cle: string): Element[] {
   const p = etat.pendingFateSave;
-  const heros = p && porteurOuQuIlSoit(etat, p.heroId);
+  const heros = p && porteurParId(etat, p.heroId);
   if (!heros) return [];
   const [enjeu, refus] = p.source === 'avantLesDegats'
     ? [t(`ecran.destin.avantLesDegats.${p.suite.mode}`), t(`ecran.destin.refus.avantLesDegats.${p.suite.mode}`)]
@@ -1999,8 +2002,8 @@ export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, to
     case 'peche': return puce(`${cle}/peche/${i}`, t('ecran.peche'), avecSigne(f.valeur), null, ton);
     case 'px': return puce(`${cle}/px/${i}`, t('ecran.experience'), avecSigne(f.valeur), null, ton);
     case 'activites': return puce(`${cle}/activites/${i}`, t('ecran.activites'), avecSigne(f.valeur), null, ton);
-    case 'ouvrage': return puce(`${cle}/ouvrage/${f.etape}/${i}`, refLabel('trappings', f.ouvrage),
-      f.etape === 'engage' ? t('ecran.ouvrage.engage', { dr: f.dr }) : f.valeur === 1 ? avecSigne(f.bonus) : t('ecran.jet.echec'), null, ton);
+    case 'ouvrage': return puce(`${cle}/ouvrage/${f.etape}/${i}`, 'ouvrage' in f ? refLabel('trappings', f.ouvrage) : refLabel('activities', f.activite),
+      f.etape === 'abandonne' ? t('ecran.ouvrage.abandonne') : f.etape === 'engage' || f.etape === 'commence' ? t('ecran.ouvrage.engage', { dr: f.dr }) : f.valeur === 1 ? avecSigne(f.bonus) : t('ecran.jet.echec'), null, ton);
     case 'depot': return puce(`${cle}/depot/${f.depot}/${i}`, t(`interlude.genre.${f.depot}`),
       f.valeur === 0 ? t('ecran.depot.solde') : avecSigne(f.valeur * f.montant, (v) => formatMoney(fromBrass(v))), null, ton);
     case 'effet': {
@@ -2294,26 +2297,27 @@ function rapidesDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }): (Bouto
 /** La garniture de l'emplacement rapide `id` (celui de sa case, `rapidesDuCombat`) d'une barre ouverte, que l'hôte ouvre sur
  *  lui : ce que la case tait (son refus, sinon son détail), le bouton qui la vide si elle est pleine, puis tout ce que
  *  l'actif peut y ranger (`garnituresDe`), les modèles d'abord, groupés par leur action, puis les actions par leur part de
- *  l'économie du tour ; pressé, ce qui l'occupe ; détaillé, ce qu'une autre case porte déjà. `null` hors de la barre
- *  ouverte. MyEdO/game#7778 */
+ *  l'économie du tour ; pressé, ce qui l'occupe ; détaillé, ce qu'une autre case porte déjà ; refusé, ce qui ne se joue pas
+ *  à cet instant, au bas de son groupe, et qui se range quand même. `null` hors de la barre ouverte. MyEdO/game#7778 */
 export function garnitureDuRapide(etat: Jeu & { readonly catalogue?: Catalogue }, id: string): Entite | null {
   const barre = etatDeLaBarre(etat);
   const cases = rapidesDuCombat(etat);
   const k = cases.findIndex((e) => e.id === id);
   if (barre.forme !== 'ouverte' || k < 0) return null;
   const occupant = cases[k];
+  const cat = catalogueDu(etat);
   const rang = RANGS_RAPIDES[k];
   const rangs = emplacementsRapides(etat, barre.active).map((r) => r && cleEntree(r.entree));
   const poser = (nom: string, libelle: string, garniture: string | null): Pick<Bouton, 'type' | 'id' | 'libelle' | 'jeu' | 'focus' | 'touche' | 'refus'> => ({
     type: 'bouton', id: `${id}/${nom}`, libelle, jeu: { type: NOM_DE_VERBE.garnirLEmplacement, args: [barre.active.id, rang, garniture] }, focus: false, touche: null, refus: null,
   });
   const groupes = new Map<string, Choix>();
-  const [modeles, uniques] = [false, true].map((unique) => garnituresDe(etat, barre.active).filter((g) => (g.entree.cle === g.entree.actionId) === unique).map((g) => ({ ...g, unique })));
+  const [modeles, uniques] = [false, true].map((unique) => garnituresDe(etat, barre.active).filter((g) => (g.entree.cle === g.entree.actionId) === unique).sort((x, y) => Number(!!x.refus) - Number(!!y.refus)).map((g) => ({ ...g, unique })));
   for (const { unique, ...g } of [...modeles, ...uniques]) {
     const cle = unique ? `economie/${g.def.coutAction}` : g.def.id;
     const groupe = groupes.get(cle) ?? { type: 'liste', id: `${id}/${cle}`, ton: 'neutre', libelle: unique ? t(`ecran.economie.${g.def.coutAction}`) : nomDePastille(g.def.id), focus: false, refus: null, valeurs: [] };
     const autre = rangs.indexOf(g.id);
-    groupe.valeurs.push({ ...poser(g.id, g.label, g.id), presse: autre === k, detail: autre < 0 || autre === k ? null : t('ecran.rapide.echange', { n: autre + 1 }), icone: g.def.icon });
+    groupe.valeurs.push({ ...poser(g.id, g.label, g.id), presse: autre === k, detail: autre < 0 || autre === k ? null : t('ecran.rapide.echange', { n: autre + 1 }), refus: humanizeRefus(g.refus, cat), icone: g.def.icon });
     groupes.set(cle, groupe);
   }
   return {
@@ -2727,8 +2731,8 @@ const tonDeLEvenement = (etat: Jeu, e: CombatEvent): Ton => {
 
 /** Les lignes que le journal ajoute, numérotées à la suite des `avant` lignes déjà écrites : une par événement, son
  *  ton dit ce qu'il pèse ; les sous-lignes d'un événement (`detail`) vont au détail de la ligne qui les précède dans
- *  l'appel, montré à la demande ; le début d'un round, à son rang sous `journal/round/`. Un événement sans texte
- *  (`texteAuJournal`) n'en écrit aucune. Chaque jour de jeu s'ouvre sur sa date, en
+ *  l'appel, montré à la demande, comme les tirages d'une entrée (`detailDeLEntree`) ; le début d'un round, à son rang
+ *  sous `journal/round/`. Un événement sans texte (`texteAuJournal`) n'en écrit aucune. Chaque jour de jeu s'ouvre sur sa date, en
  *  alerte, dès qu'une ligne s'écrit un autre jour que `veille` (le jour de la dernière ligne déjà écrite, `null` avant
  *  la première) ; `jour` est celui de la dernière ligne de l'appel. */
 export function lignesDuJournal(etat: Jeu & { readonly catalogue?: Catalogue }, avant: number, journal: readonly LigneDuJournal[], veille: number | null): { lignes: Ligne[]; jour: number | null } {
@@ -2746,7 +2750,7 @@ export function lignesDuJournal(etat: Jeu & { readonly catalogue?: Catalogue }, 
     const date = ce === jour ? [] : [{ ...ligne(`journal/jour/${ce}`, formatJourImperial(l.heure), 'alerte'), ...sensDeLaDate(toDate(l.heure), catalogueDu(etat), { semaine: true }) }];
     jour = ce;
     const id = l.de === 'combat' && l.evenement.kind === 'round' ? `journal/round/${avant + i}` : `journal/${avant + i}`;
-    return [...lignes, ...date, ligne(id, texte, l.de === 'journal' ? 'neutre' : tonDeLEvenement(etat, l.evenement), proseDeLaRangee(entree))];
+    return [...lignes, ...date, ligne(id, texte, l.de === 'journal' ? 'neutre' : tonDeLEvenement(etat, l.evenement), proseDeLaRangee(entree) ?? detailDeLEntree(entree))];
   }, []);
   return { lignes, jour };
 }

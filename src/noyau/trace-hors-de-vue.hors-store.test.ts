@@ -12,7 +12,7 @@ import { resolveActGates } from './combat/turnHooks';
 import { resolveFlowTest, runCombatFlow } from './combat/triggeredTest';
 import { jetsEnVue } from './jetsEnVue';
 import { openAttackCascade, openRoundEndCascade, ouvrirLaRecharge, retenuParLaPeur } from './combatFlow';
-import { avanceEtapeCascade, draineCascade, draineEtLit } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, draineEtLit, draineEtapes } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
 import { texteRedige } from '../hote/journal.testkit';
 import { EMPTY_FLOW, type Flow } from '../engine/flowCore';
@@ -46,6 +46,7 @@ const INCONNU = t('vision.horsDeVue');
 function siege() {
   const banc = ouvrirLeBanc();
   lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((s) => s.id === 'siege-enceinte')!, idsDeTest, banc.getState().catalogue));
+  draineEtapes(banc.getState);
   const etat = banc.getState() as unknown as Jeu;
   const ennemis = etat.battle!.combatants.filter((c) => c.kind === 'ennemi');
   const cache = ennemis.find((c) => !combattantEnVue(etat, c));

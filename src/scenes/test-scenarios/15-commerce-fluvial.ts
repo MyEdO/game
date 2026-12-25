@@ -14,7 +14,8 @@
  * (l.139 : « les hameaux n'ont généralement aucune demande de biens ») — ils restent dans les données.
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { createHero } from '../../engine/character';
+import { withBourseMoney } from '../../engine/bourse';
+import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
 import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
 import type { Combatant, ItemInstance } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
@@ -23,15 +24,73 @@ import { carteEcrite, type CarteEcrite, type WorldMap } from '../../noyau/worldM
 import { renforcerCompetence, type TestScenario } from './_shared';
 import { REIK_INDEX, hasTradeGoods, reikMarket, type ReikEntry } from './_reik-index';
 import { especeDApparence } from '../../engine/authoringAppearance';
-import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
+
+const FICHES = {
+  berta: {
+    speciesId: 'humains-reiklander',
+    parcours: { carrieres: { marchand: 1 } },
+    id: 'com-berta',
+    label: 'Berta Kaufmann',
+    initiales: { 'capacite-de-combat': 30, 'capacite-de-tir': 31, force: 27, endurance: 28, initiative: 24, agilite: 36, dexterite: 34, intelligence: 36, 'force-mentale': 30, sociabilite: 42 },
+    charAdvances: { 'force-mentale': 2, agilite: 2, sociabilite: 1 },
+    skills: [{ id: 'charme', advances: 5 }, { id: 'conduite-d-attelage', advances: 5 }, { id: 'marchandage', advances: 8 }, { id: 'pari', advances: 5 }, { id: 'ragot', advances: 5 }, { id: 'resistance-a-l-alcool', advances: 5 }, { id: 'soin-aux-animaux', advances: 5 }, { id: 'subornation', advances: 5 }, { id: 'commandement', advances: 5 }, { id: 'corps-a-corps', spec: 'base', advances: 5 }, { id: 'evaluation', advances: 5 }, { id: 'projectiles', spec: 'arc', advances: 3 }, { id: 'langue', spec: 'wastelander', advances: 3 }],
+    talents: [{ id: 'perspicace', times: 1 }, { id: 'destinee', times: 1 }, { id: 'doigts-de-fee', times: 1 }, { id: 'dur-a-cuire', times: 1 }, { id: 'tres-fort', times: 1 }, { id: 'affable', times: 1 }],
+    trappings: [{ id: 'cape', qte: 1 }, { id: 'vetements', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'chapeau', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'besace', qte: 1 }, { id: 'dejeuner', qte: 1 }, { id: 'boulier', qte: 1 }, { id: 'bache-de-toile', qte: 1 }],
+    spells: [],
+    fate: 4,
+    resilience: 2,
+  },
+  // Voile (Chaland), Spécialisation au choix : valeur d’ADAPTATION du scénario. LDB 09 l.40
+  gunnar: {
+    speciesId: 'humains-reiklander',
+    parcours: { carrieres: { batelier: 1 } },
+    id: 'com-gunnar',
+    label: 'Gunnar le Batelier',
+    initiales: { 'capacite-de-combat': 34, 'capacite-de-tir': 28, force: 31, endurance: 39, initiative: 32, agilite: 25, dexterite: 35, intelligence: 38, 'force-mentale': 35, sociabilite: 37 },
+    charAdvances: { force: 2, endurance: 2, agilite: 1 },
+    skills: [{ id: 'corps-a-corps', spec: 'bagarre', advances: 5 }, { id: 'esquive', advances: 5 }, { id: 'natation', advances: 5 }, { id: 'ragot', advances: 5 }, { id: 'ramer', advances: 5 }, { id: 'resistance', advances: 5 }, { id: 'resistance-a-l-alcool', advances: 5 }, { id: 'voile', spec: 'chaland', advances: 5 }, { id: 'corps-a-corps', spec: 'base', advances: 5 }, { id: 'savoir', spec: 'reikland', advances: 5 }, { id: 'projectiles', spec: 'arc', advances: 5 }, { id: 'charme', advances: 3 }, { id: 'calme', advances: 3 }, { id: 'marchandage', advances: 3 }],
+    talents: [{ id: 'affable', times: 1 }, { id: 'destinee', times: 1 }, { id: 'affinite-avec-les-animaux', times: 1 }, { id: 'imitation', times: 1 }, { id: 'imperturbable', times: 1 }, { id: 'combat-deloyal', times: 1 }],
+    trappings: [{ id: 'cape', qte: 1 }, { id: 'vetements', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'besace', qte: 1 }, { id: 'flasque', spec: 'Alcool', qte: 1 }, { id: 'arme-simple', spec: 'Gaffe', qte: 1 }, { id: 'veste-de-cuir', qte: 1 }, { id: 'perche', qte: 1 }],
+    spells: [],
+    fate: 4,
+    resilience: 2,
+  },
+  otto: {
+    speciesId: 'humains-reiklander',
+    parcours: { carrieres: { garde: 1 } },
+    id: 'com-otto',
+    label: 'Otto le Garde',
+    initiales: { 'capacite-de-combat': 39, 'capacite-de-tir': 33, force: 26, endurance: 30, initiative: 26, agilite: 32, dexterite: 32, intelligence: 35, 'force-mentale': 24, sociabilite: 32 },
+    charAdvances: { 'capacite-de-combat': 2, endurance: 2, agilite: 1 },
+    skills: [{ id: 'corps-a-corps', spec: 'base', advances: 5 }, { id: 'divertissement', spec: 'narration', advances: 5 }, { id: 'intuition', advances: 5 }, { id: 'pari', advances: 5 }, { id: 'perception', advances: 5 }, { id: 'ragot', advances: 10 }, { id: 'resistance', advances: 5 }, { id: 'resistance-a-l-alcool', advances: 5 }, { id: 'soin-aux-animaux', advances: 5 }, { id: 'savoir', spec: 'reikland', advances: 5 }, { id: 'charme', advances: 3 }, { id: 'evaluation', advances: 3 }, { id: 'commandement', advances: 3 }],
+    talents: [{ id: 'affable', times: 1 }, { id: 'destinee', times: 1 }, { id: 'reflexes-foudroyants', times: 1 }, { id: 'tireur-de-precision', times: 1 }, { id: 'guerrier-ne', times: 1 }, { id: 'maitrise-des-des', times: 1 }],
+    trappings: [{ id: 'vetements', qte: 1 }, { id: 'arme-simple', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'bouclier-targe', qte: 1 }, { id: 'veste-de-cuir', qte: 1 }, { id: 'lampe-tempete', qte: 1 }, { id: 'huile-de-lampe', qte: 1 }],
+    spells: [],
+    fate: 4,
+    resilience: 2,
+  },
+  lise: {
+    speciesId: 'humains-reiklander',
+    parcours: { carrieres: { erudit: 1 } },
+    id: 'com-lise',
+    label: 'Lise la Scribe',
+    initiales: { 'capacite-de-combat': 33, 'capacite-de-tir': 36, force: 28, endurance: 33, initiative: 39, agilite: 28, dexterite: 32, intelligence: 22, 'force-mentale': 31, sociabilite: 33 },
+    charAdvances: { endurance: 2, intelligence: 2, 'force-mentale': 1 },
+    skills: [{ id: 'divertissement', spec: 'narration', advances: 5 }, { id: 'langue', spec: 'classique', advances: 5 }, { id: 'marchandage', advances: 5 }, { id: 'pari', advances: 5 }, { id: 'ragot', advances: 10 }, { id: 'recherche', advances: 5 }, { id: 'resistance-a-l-alcool', advances: 5 }, { id: 'savoir', spec: 'tzeentch', advances: 5 }, { id: 'soin-aux-animaux', advances: 5 }, { id: 'langue', spec: 'wastelander', advances: 5 }, { id: 'corps-a-corps', spec: 'base', advances: 3 }, { id: 'evaluation', advances: 3 }, { id: 'charme', advances: 3 }],
+    talents: [{ id: 'affable', times: 1 }, { id: 'destinee', times: 1 }, { id: 'chanceux', times: 1 }, { id: 'lire-ecrire', times: 1 }, { id: 'ame-pure', times: 1 }, { id: 'noctambule', times: 1 }],
+    trappings: [{ id: 'vetements', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'besace', qte: 1 }, { id: 'necessaire-d-ecriture', qte: 1 }, { id: 'parchemin', qte: 3 }, { id: 'alcool', qte: 1 }, { id: 'livre', qte: 1 }, { id: 'lettre-de-recommandation', qte: 1 }, { id: 'necessaire-d-ecriture', qte: 1 }],
+    spells: [],
+    fate: 4,
+    resilience: 2,
+  },
+} satisfies Record<string, FicheDeHeros>;
 
 /** Quatre marchands ambulants. Berta tient le commerce : Marchandage (négocier l'achat/la vente),
  *  Ragot (dénicher une rumeur commerciale au marché, l.180) et Évaluation + Résistance à l'alcool
  *  (jauger la qualité secrète d'une cargaison de vin, l.95). Les trois autres sont l'équipage de barge. */
 function traders(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
-  const berta = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Berta Kaufmann', seed: 1501, id: 'com-berta' });
+  const berta = withBourseMoney(heroDeFiche(FICHES.berta, idNeuf), { gold: 0, silver: 14, brass: 0 }, idNeuf, cat);
   renforcerCompetence(berta, 'marchandage', 65, undefined, cat);
   renforcerCompetence(berta, 'ragot', 55, undefined, cat);
   renforcerCompetence(berta, 'evaluation', 50, undefined, cat);
@@ -41,20 +100,18 @@ function traders(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   berta.items = [...(berta.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(berta))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(berta))!, convoi];
   berta.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 
-  // Spécialisation Chaland de la Voile (Au choix) du Batelier : valeur d'ADAPTATION du scénario. LDB 09 l.40
-  const voileDeCarriere = adresseDeCreation.carriereCompetence(levelsForCareer('batelier', cat)[0]!.skills.findIndex((r) => 'id' in r && r.id === 'voile'));
-  const gunnar = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar le Batelier', seed: 1502, id: 'com-gunnar', specChoices: { [voileDeCarriere]: 'chaland' } });
+  const gunnar = heroDeFiche(FICHES.gunnar, idNeuf);
   renforcerCompetence(gunnar, 'ramer', 50, undefined, cat);
   renforcerCompetence(gunnar, 'voile', 40, 'chaland', cat);
   // Adaptation du scénario. Gunnar a 40 Avancements de Charpentier. MSRC 7 l.109
   renforcerCompetence(gunnar, 'metier', 40, 'charpentier', cat);
   gunnar.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
-  const otto = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Otto le Garde', seed: 1503, id: 'com-otto' });
+  const otto = heroDeFiche(FICHES.otto, idNeuf);
   renforcerCompetence(otto, 'intimidation', 40, undefined, cat);
   otto.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
-  const lise = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'erudit', label: 'Lise la Scribe', seed: 1504, id: 'com-lise' });
+  const lise = heroDeFiche(FICHES.lise, idNeuf);
   renforcerCompetence(lise, 'metier', 40, 'cartographe', cat);
   lise.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 

@@ -37,9 +37,10 @@ import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { pnjAuPreset } from './monde/sceneNpc';
-import type { CascadeSecondRead, CascadeStepMeta, PendingCascade } from './pendings';
+import { ouvrirLesNaissancesPuis } from './naissances';
+import type { CascadeSecondRead, CascadeStepMeta, Cloture, PendingCascade } from './pendings';
 import { jouerLaRangee } from './rangeesDeTable';
-import { choiceStep, dieStep, idDansLaSequence, libelleDuTeste, monoStep, openSequence, rollStep, stepDetail, tableStep } from './rollSeam';
+import { choiceStep, dieStep, idDansLaSequence, libelleDuTeste, monoStep, openSequence, rollStep, sourceAuxFaces, stepDetail, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
@@ -95,10 +96,12 @@ function aEncoreASolder(s: Etat, o: Objective): boolean {
 const reecrire = (set: Set, cle: CleDObjectif, patch: (etat: EtatDIntrigue) => EtatDIntrigue): void =>
   set((s: Jeu) => ({ objectives: s.objectives.map((o) => (o.intrigue && memeCleDObjectif(o, cle) ? { ...o, intrigue: { ...o.intrigue, ...patch(o.intrigue) } } : o)) }));
 
-/** La fiche de la cible, hors de toute scène (`pnjAuPreset`). */
+const idDeLaCible = (o: Objective): string => `${o.id}-cible`;
+
+/** La fiche de la cible, hors de toute scène (`pnjAuPreset`), aux faces tombées de sa naissance. */
 const cibleDe = (s: Etat, { o, etat }: IntrigueLue): Combatant => {
   const cat = catalogueDu(s);
-  return garanti(pnjAuPreset(etat.cible.presetId, `${o.id}-cible`, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif, cat), cat), etat.cible.presetId, 'cible de l’intrigue');
+  return garanti(pnjAuPreset(etat.cible.presetId, idDeLaCible(o), presetDuNarratif(s.campaignNarratif), sourceAuxFaces(new Map(Object.entries(etat.cible.faces ?? {}))).des, objetDuNarratif(s.campaignNarratif, cat), cat), etat.cible.presetId, 'cible de l’intrigue');
 };
 
 const MOTIF_DU_REFUS = {
@@ -217,7 +220,8 @@ const voiesDe = (s: Etat, lue: IntrigueLue): VoieDuTest[] => lue.methode.tactiqu
   surLeDR: (actor) => lignesDe(s, lue, id, actor.id).map(({ contrecoup: pct, ...ligne }) => (pct ? { ...ligne, label: t('intrigue.levierAuContrecoup', { label: ligne.label, pct }) } : ligne)),
 })));
 
-/** Ouvre le Test de l'acte `jeu` : par le groupe, par un seul quand il est combiné, contre la cible quand il est opposé.
+/** Ouvre le Test de l'acte `jeu` : par le groupe, par un seul quand il est combiné, contre la cible quand il est opposé, sa
+ *  fiche née au premier de ces actes (`opposerLaCible`).
  *  HEPG 51 l.137, l.174-219 ; LDB 12 l.160, l.187-206 */
 function ouvrirLActe(get: Get, set: Set, jeu: ActeEnJeu): EntreeDuJournal[] {
   const s = get();
@@ -250,11 +254,21 @@ function ouvrirLActe(get: Get, set: Set, jeu: ActeEnJeu): EntreeDuJournal[] {
     etape = actor && monoStep({ ...commun, actor, ligne: { test }, second: secondeLecture(actor, second as TestDesigne, acte, cat) }, cat);
   } else etape = monoStep({ ...commun, groupe: { membres }, test: acte.parTactique ? voiesDe(s, lue) : test }, cat);
   if (!etape) return refuser();
+  if (acte.opposition && !lue.etat.cible.faces) {
+    ouvrirLesNaissancesPuis(get, set, { individus: [{ id: idDeLaCible(lue.o), preset: lue.etat.cible.presetId }] }, { verbe: 'opposerLaCible', jeu });
+    return [];
+  }
   const opposee = acte.opposition && garanti(monoStep({
     id: idDe(get, CIBLE), kind: CIBLE, label: nomDe(cible), actor: cible, difficulty: 'intermediaire', ligne: { test: acte.opposition }, stake: enjeu(lue, cat), meta: metaDe(jeu),
   }, cat), acte.id, 'Test opposé de la cible');
   ouvrir(get, set, lue, [etape, ...(opposee ? [opposee] : [])]);
   return [];
+}
+
+/** Garde les faces de la cible sur l'intrigue, puis ouvre l'acte `jeu`. #7589 */
+function opposerLaCible(get: Get, set: Set, { jeu, faces }: Extract<Cloture, { verbe: 'opposerLaCible' }>): void {
+  reecrire(set, jeu.objectif, (etat) => ({ ...etat, cible: { ...etat.cible, faces } }));
+  ouvrirLActe(get, set, jeu);
 }
 
 /** La seconde lecture du Test combiné de `acte`. LDB 12 l.202-208 */
@@ -532,5 +546,6 @@ export const TABLES = {
       return jouerLesEffets(get, set, { ...jeu, source: { de: 'complication', rang } });
     }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  clotures: { opposerLaCible },
   famillesTirables: [tablesDesMethodes],
 } satisfies FragmentDeTables;

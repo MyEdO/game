@@ -5,13 +5,12 @@
  * dans les closures `run()` (au RUNTIME, quand `runCombatHooks` se déclenche) → pas de souci de cycle à
  * l'import. Le golden `roundBoundary.golden.hors-store.test.ts` fige l'ordre + les tirages RNG byte-pour-byte.
  */
-import { campOf, type Camp } from '../../engine/relations';
-import { surfaceOf, monoStep, choiceStep, pousseSi, type RollRequest } from '../rollSeam';
+import { campOf } from '../../engine/relations';
+import { dieStep, idDansLaSequence, jouerLaSequence, surfaceOf, monoStep, choiceStep, pousseSi, type RollRequest } from '../rollSeam';
 import { purposeDeLaCascadeEnCours, pushStep } from '../cascade';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
-import { rollTest } from '../../engine/tests';
-import { getTestPolicy } from '../../engine/testPolicy';
+import { ev, journaliser } from '../combatLog';
 import { testValue, type TestDesigne } from '../../engine/skills';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import {
@@ -20,12 +19,15 @@ import {
   isOutOfAction,
   COND,
   tickDeath,
-  bleedDeathRoll,
+  hemorragieImmediate,
   endOfRound,
   pendingPlusExtensions,
   resolvePlusExtension,
   type ProlongationEnAttente,
+  removeActiveEffects,
 } from '../../engine/conditions';
+import type { OpsCtx } from '../../engine/ops';
+import { findTableEntry } from '../../engine/tables';
 import { suffocationTick } from '../../engine/suffocation';
 import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
@@ -33,20 +35,32 @@ import { prisesDuRound } from '../monde/zones';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { purgeExpiredSummons } from '../summonFlow';
 import { rollSansPilote } from '../testSansFenetre';
-import { fireConditionEffects, fireTriggers, jouerLIssueDuTest, sourcesDEtats, type IssueDuTest } from '../triggeredEffects';
+import {
+  fireTriggers,
+  sourcesDEtats,
+  fireConditionEffects,
+} from '../triggeredEffects';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { drainPendingLog } from '../combatEffects';
 import { emitCombatEvent } from '../combatEvents';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
+import { runPureFlowLines } from './flowEval';
 import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouerLaPriseDeZone, jouerLesFinsDEffet } from './triggeredTest';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
 import { attendSonDestin } from './hitModifiers';
 import { crochetsDeBlessure } from './perteHorsCoup';
 import { ouvrirLesTestsDuRound } from './turnHooks';
-import { regle, regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { rollWindsOfMagic, hasSecondeVue } from '../../engine/windsOfMagic';
+import { etapeDAgonie } from './agonie';
+import {
+  collectionDuCatalogue,
+  regle,
+  type Catalogue,
+  regleActive,
+} from '../../data/schemas/catalogue/catalogue';
+import { windsModFromRoll, hasSecondeVue } from '../../engine/windsOfMagic';
+import { deDesVents } from '../../data/schemas/catalogue/vents-tourbillonnants';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { elanDe, partenaireDElan, perdreLElan, porteLaReserve } from '../../engine/elan';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -102,21 +116,41 @@ export function fireRoundStartTriggers(get: Get, set: SetFn, sink: CombatHookCtx
   }
 }
 
-/** Tire la force des Vents Tourbillonnants de `battle`, puis le Test de Perception Facile de chaque combattant en
- *  action à Seconde vue, dont une réussite la dit à son camp ; rend le jet de chacun et son issue. LDB 46 l.179-190 */
-export function tirerLesVents(battle: BattleState, catalogue: Catalogue): { entree: EntreeDuJournal; porteur: Combatant; issue: IssueDuTest }[] {
-  const { roll, mod } = rollWindsOfMagic(battleRng(), catalogue);
-  const jets: ReturnType<typeof tirerLesVents> = [];
-  const connusDe = new Set<Camp>();
+/** Sur chaque porteur d'un Trait que la table des Vents nomme, lève les effets du tirage précédent et joue ceux de la rangée
+ *  de `roll`. SWC 06 l.69-79 */
+function effetsDesVents(battle: BattleState, roll: number, catalogue: Catalogue, idNeuf: OpsCtx['idNeuf']): { entree: EntreeDuJournal; porteur: Combatant }[] {
+  const rangees = collectionDuCatalogue('ventsTourbillonnants', catalogue);
+  const tiree = findTableEntry(rangees, roll);
+  const nommes = new Set(rangees.flatMap((r) => (r.effets ?? []).map((e) => e.trait.id)));
+  return battle.combatants.flatMap((c) => [...nommes].filter((id) => c.traits?.some((tr) => tr.id === id)).flatMap((id) => {
+    const lignes: EntreeDuJournal[] = [];
+    removeActiveEffects(c, (e) => e.source?.kind === 'trait' && e.source.id === id, lignes, catalogue);
+    for (const { trait, ops } of tiree.effets ?? []) {
+      if (trait.id === id) lignes.push(...runPureFlowLines(c, c, { kind: 'effet', effet: { type: 'ops', ops } }, { idNeuf, auteurId: c.id, catalogue, source: { kind: 'trait', id } }));
+    }
+    return lignes.map((entree) => ({ entree, porteur: c }));
+  }));
+}
+
+/** Joue la force des Vents Tourbillonnants du combat, un dé du monde que le MJ seul lit, puis le Test de Perception Facile de
+ *  chaque combattant en action à Seconde vue, dont une réussite la dit à son camp. LDB 46 l.179-190 */
+export function tirerLesVents(get: Get, set: SetFn): void {
+  const { battle, catalogue } = get();
+  if (!battle) return;
+  const icon = 'magie/puissance';
+  const steps: BuiltCascadeStep[] = [];
+  pousseSi(steps, dieStep({
+    id: idDansLaSequence(get, 'forceDesVents', 'combat'), kind: 'forceDesVents', worldOwner: true, auMJ: true, icon, label: t('step.ventsDuLancement'),
+    spec: deDesVents(catalogue), stake: combatStakeRef('vents-tourbillonnants-table', undefined, catalogue), meta: { differeLaSuite: true },
+  }));
   for (const c of battle.combatants) {
     if (isOutOfAction(c, catalogue) || !hasSecondeVue(c, catalogue)) continue;
-    const jet = { porteur: c.id, teste: PERCEPTION };
-    const res = rollTest(jet, testValue(c, PERCEPTION, undefined, catalogue), 'facile', battleRng(), 0, getTestPolicy(catalogue), catalogue);
-    if (res.success) connusDe.add(campOf(c));
-    jets.push({ entree: { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: PERCEPTION, difficulte: 'facile' }, res), reussi: res.success, contexte: { id: 'secondeVue' } }, porteur: c, issue: { reussi: res.success, sl: res.sl, jet } });
+    pousseSi(steps, monoStep({
+      id: idDansLaSequence(get, `ventsReperes-${c.id}`, 'combat'), kind: 'ventsReperes', actor: c, icon, label: t('step.ventsReperes'), difficulty: 'facile',
+      ligne: { test: PERCEPTION }, stake: combatStakeRef('vents-reperes', undefined, catalogue), meta: { differeLaSuite: true },
+    }, catalogue));
   }
-  battle.windsOfMagic = { roll, mod, connusDe: [...connusDe] };
-  return jets;
+  jouerLaSequence(get, set, { title: t('step.ventsDuLancement'), icon, purpose: 'combat', steps });
 }
 
 /** Seuil de la règle optionnelle « Se fatiguer » (LDB 16 l.97). Inerte tant que `combat-se-fatiguer` est
@@ -231,7 +265,7 @@ function prolongerSansPilote(get: Get, set: SetFn, c: Combatant, offres: readonl
       : rollSansPilote(get, c, TEST_PROLONGATION, testValue(c, TEST_PROLONGATION, undefined, catalogue), 'intermediaire', battleRng(), (jet) => [
         { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: TEST_PROLONGATION, difficulte: 'intermediaire' }, jet), reussi: jet.success },
         ...trancher(jet.success),
-      ], 0, getTestPolicy(catalogue))));
+      ])));
   }
   return lignes;
 }
@@ -262,9 +296,9 @@ function findAwaitingExtension(hero: Combatant, step: CascadeStep): Prolongation
 export function jouerLEscaladeDesTraumas(get: Get, set: SetFn, c: Combatant, phase: 'combat' | 'horsCombat' = 'combat'): EntreeDuJournal[] {
   const { catalogue, forgerUnId } = get();
   const lignes = tickTraumaEscalation(c, catalogue, phase);
-  for (const { flow, critiqueId, location } of prendreEpreuvesDuCumul(c)) {
+  for (const { flow, critiqueId, regenerable, location } of prendreEpreuvesDuCumul(c)) {
     routeTriggeredTest(get, set, c, c, flow, {
-      idNeuf: forgerUnId, auteurId: null,
+      idNeuf: forgerUnId, auteurId: null, regenerable,
       ...(critiqueId ? { critiqueId, location, origineDuCoup: 'critique' } : {}),
     }, true);
   }
@@ -272,11 +306,26 @@ export function jouerLEscaladeDesTraumas(get: Get, set: SetFn, c: Combatant, pha
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['fatigue', 'sortProlongeChoix', 'sortProlongeTest'] as const;
+export const GENRES_D_ETAPE = ['forceDesVents', 'ventsReperes', 'fatigue', 'sortProlongeChoix', 'sortProlongeTest'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
+    /** LDB 46 l.183-190 ; SWC 06 l.69-79 */
+    forceDesVents: (get, set, step) => {
+      const { battle, catalogue, forgerUnId } = get();
+      const roll = step.de?.result?.total;
+      if (!battle || roll === undefined) return;
+      const lignes = effetsDesVents(battle, roll, catalogue, forgerUnId);
+      set({ battle: { ...battle, windsOfMagic: { roll, mod: windsModFromRoll(roll, catalogue), connusDe: [] } } });
+      journaliser(get, set, [], 'etat', { extra: lignes.map(({ entree, porteur }) => ev('etat', entree, porteur.id)) });
+    },
+    /** LDB 46 l.181 */
+    ventsReperes: (get, set, step, porteur) => {
+      const { battle } = get();
+      const vents = battle?.windsOfMagic;
+      if (vents && porteur && step.result?.success) set({ battle: { ...battle, windsOfMagic: { ...vents, connusDe: [...new Set([...vents.connusDe, campOf(porteur)])] } } });
+    },
     fatigue: (get, set, step, hero) => {
       if (!hero || !step.result) return;
       const applique = fatigueApply(hero, step.result.success, step.result.sl, get().catalogue);
@@ -352,13 +401,8 @@ export const TABLES = {
       id: 'winds-of-magic-round',
       phase: 'onRoundEnd',
       order: 21,
-      run: ({ get, set, battle, sink }) => {
-        const { catalogue } = get();
-        if (regleActive('vents-tourbillonnants', catalogue) !== 'round') return;
-        for (const { entree, porteur, issue } of tirerLesVents(battle, catalogue)) {
-          sink(entree, porteur);
-          for (const e of jouerLIssueDuTest(get, porteur, { ...issue, set })) sink(e, porteur);
-        }
+      run: ({ get, set }) => {
+        if (regleActive('vents-tourbillonnants', get().catalogue) === 'round') tirerLesVents(get, set);
       },
     },
     {
@@ -403,16 +447,12 @@ export const TABLES = {
       id: 'bleed-death',
       phase: 'onRoundEnd',
       order: 77,
-      run: ({ get, battle, sink }) => {
+      run: ({ get, set, battle }) => {
         // LDB 16 l.105 ; AA 07 l.7 ; #1595 c.6240485441
         const { catalogue } = get();
-        const doomed: { id: string; annonce?: EntreeDuJournal }[] = [];
-        for (const c of battle.combatants) {
-          const bd = bleedDeathRoll(c, battleRng(), catalogue);
-          if (bd.died) doomed.push({ id: c.id, ...(bd.log[0] ? { annonce: bd.log[0] } : {}) }); // annonce différée (après le jet de Destin)
-          else bd.log.forEach((e) => sink(e, c)); // survie ou coagulation (double : retrait + éventuel Exténué), visible de suite
-        }
-        battle.bleedDoomed = doomed.length ? doomed : undefined;
+        battle.bleedDoomed = battle.combatants.filter((c) => hemorragieImmediate(c, catalogue)).map((c) => c.id);
+        const steps = battle.combatants.map((c) => etapeDAgonie(get, c)).filter((e) => e !== undefined);
+        jouerLaSequence(get, set, { title: t('fenetre.agonie'), icon: steps[0]?.icon, purpose: 'combat', steps });
       },
     },
     {
@@ -485,7 +525,7 @@ export const TABLES = {
           for (const e of rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), (jet) => [
             { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: RESISTANCE, difficulte: 'intermediaire' }, jet), reussi: jet.success },
             ...fatigueApply(c, jet.success, jet.sl, catalogue),
-          ], 0, getTestPolicy(catalogue))) sink(e, c);
+          ])) sink(e, c);
         }
       },
     },

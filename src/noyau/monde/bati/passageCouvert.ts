@@ -2,7 +2,8 @@
 import type { Emprise } from '../scene';
 import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
 import { couleur } from './lot';
-import { panDeBois, type MaisonMarchande } from './maison';
+import type { MaisonMarchande } from './comble';
+import { panDeBois } from './maison';
 import type { Menuiserie } from './menuiserie';
 
 type PassageCouvert = Extract<NonNullable<Emprise['ajouts']>[number], { type: 'passageCouvert' }>;
@@ -69,7 +70,7 @@ export function poserPassageCouvert(atelier: AtelierDeBati, menuiserie: Pick<Men
     panDeBois(atelier, { ...maison, ossatureBois: maison.ossatureBois ?? 'mortar', soubassementM: 0 }, L, false, [], { bas: plancher, haut: egout });
     const baie = { x: L / 2 + 0.14 * L * sin(graine + s), y: plancher + 0.5 * logis, w: 0.76, h: 1 };
     panel('worn', 0x241c17, baie.x, baie.y - baie.h / 2, 0.02, baie.w, baie.h);
-    menuiserie.windowAt(baie.x, baie.y, 0.105, baie.w, baie.h, 0x6b4a35, graine + s, false, 'pignon');
+    menuiserie.windowAt(baie.x, baie.y, 0.105, baie.w, baie.h, 0x6b4a35, graine + s, undefined, 'pignon');
     panel('oak', BOIS, L / 2, plancher - 0.02, 0.09, L, 0.16);
   }
   base(o[0], o[2], angle);

@@ -1,7 +1,7 @@
 /**
  * LES DÉS D'UNE MALADIE À LA PORTE : l'incubation, la Durée et ce qui l'allonge, une étape par temps dû
- * (`engine/disease.TempsDu`), et l'épreuve que certaines maladies tirent avant leur Test. LDB 20 l.10-14, l.200 ;
- * EDOC 08 l.92 ; Lustria 79 l.111-126 ; #6539
+ * (`engine/disease.TempsDu`), l'épreuve que certaines maladies tirent avant leur Test, et le d100 d'un vivre qui lasse.
+ * LDB 20 l.10-14, l.200 ; EDOC 08 l.92 ; Lustria 79 l.111-126 ; SYL 16 l.72 ; #6539
  */
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -9,7 +9,7 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { dayIndex } from '../engine/clock';
 import {
-  differerLeTestDeFinTire, epreuveAuDe, poserLeTemps, tempsALEntretien, type OuvreurDeTemps,
+  contractDiseaseOnce, differerLeTestDeFinTire, epreuveAuDe, poserLeTemps, tempsALEntretien, type OuvreurDeTemps,
 } from '../engine/disease';
 import type { Applique } from '../engine/faits';
 import type { OpsCtx } from '../engine/ops';
@@ -25,6 +25,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { accueilDuMonde, compteurDeSequence, ouvrirAuSlotLibre, pushStep, type TableStepDef } from './cascade';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import type { ContractionEntry } from './combatFlow';
+import { hebergerLePnjGarde } from './combatPlacement';
 import { touchActors } from './combatOrParty';
 import { ligneDeContraction } from './contraction';
 import { tempsSubiPar } from './meteoDuLieu';
@@ -34,14 +35,14 @@ import type { Get, Set } from './flowTypes';
 import { nightBands } from './nightBands';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
 import { deferredUpkeepSteps } from './restFlow';
-import { buildBand, dieStep, openSequence, stepPrecision, tableStep, type BandPorteur, type BandRowsSpec } from './rollSeam';
+import { buildBand, dieStep, openSequence, stepPrecision, tableStep, worldStep, type BandPorteur, type BandRowsSpec } from './rollSeam';
 import { porteursABord, type PorteurABord } from './shipCrew';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { differe, type DeferredUpkeepTest } from './upkeep';
+import { differe, enfilerLEntretien, type DeferredUpkeepTest } from './upkeep';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['temps-de-maladie', 'epreuve-de-maladie'] as const;
+export const GENRES_D_ETAPE = ['temps-de-maladie', 'epreuve-de-maladie', 'risque-de-maladie'] as const;
 
 type DeDuTemps = Extract<Parameters<UpkeepDeferTest>[0], { kind: 'temps-de-maladie' }>;
 
@@ -54,25 +55,54 @@ export const etapeDuTemps = (id: string, porteurId: string, temps: Pick<DeDuTemp
     spec: temps.de.spec, unite: temps.de.unite, meta: { ...temps.meta, ...meta },
   });
 
-/** Joue `geste`, puis ouvre à la porte, dans l'ordre, chaque temps de maladie qu'il s'est mis à devoir : l'état du porteur
- *  est écrit avant que son dé ne tombe. La suite de l'appelant attend ces dés. */
-export function avecLesTemps<T>(get: Get, set: Set, geste: (ouvrir: OuvreurDeTemps) => T): T {
+/** L'étape du d100 `risque`, qui dit si `porteurId` contracte la maladie qu'il nomme. SYL 16 l.72 */
+export const etapeDuRisque = (id: string, porteurId: string, risque: Pick<Extract<DeferredUpkeepTest, { kind: 'risque-de-maladie' }>, 'label' | 'pourcent' | 'meta' | 'day'>, cat: Catalogue): BuiltCascadeStep =>
+  worldStep({
+    id, kind: 'risque-de-maladie', actorId: porteurId, icon: 'medical/infection', label: stepPrecision(t('step.risqueDeMaladie', { pourcent: String(risque.pourcent) }), dataLabel(risque.label)),
+    cible: risque.pourcent, verdict: { reussite: t('seuil.contractee'), echec: t('seuil.nonContractee') }, stake: stakeRef('nuit', 'risque-de-maladie', undefined, cat), meta: { ...risque.meta, day: risque.day },
+  });
+
+/** Joue `geste`, puis ouvre à la porte, dans l'ordre, ce que des maladies s'y sont mises à devoir : l'état du porteur est écrit
+ *  avant que son dé ne tombe. `ouvrir` reçoit un temps à tirer ; `defer`, ce que doit la fiche d'un porteur que l'horloge suit,
+ *  celle d'un PNJ gardée sous `sceneId` comprise : ses étapes sont celles de l'entretien, en file jusqu'à la fin d'une bataille
+ *  (#253), d'office pour un membre hors du groupe (`differe`). La suite de l'appelant attend les étapes ouvertes. LDB 20 l.10-14,
+ *  l.200 ; MSRC 16 l.140 */
+export function avecLesDus<T>(
+  get: Get, set: Set, geste: (ouvrir: OuvreurDeTemps, defer: (porteur: Combatant, sceneId?: string) => UpkeepDeferTest) => T,
+): T {
   const { catalogue } = get();
-  const dus: { porteurId: string; temps: DeDuTemps }[] = [];
-  const rendu = geste((p, maladieId, du) => tempsALEntretien((spec) => dus.push({ porteurId: p.id, temps: spec as DeDuTemps }), catalogue)(p, maladieId, du));
-  if (dus.length) {
+  const temps: { porteurId: string; temps: DeDuTemps }[] = [];
+  const dus: { porteur: Combatant; sceneId?: string; du: Parameters<UpkeepDeferTest> }[] = [];
+  const rendu = geste(
+    (p, maladieId, du) => tempsALEntretien((spec) => temps.push({ porteurId: p.id, temps: spec as DeDuTemps }), catalogue)(p, maladieId, du),
+    (porteur, sceneId) => (...du) => { dus.push({ porteur, sceneId, du }); },
+  );
+  if (temps.length) {
     ouvrirAuSlotLibre(get, set, () => {
-      for (const { porteurId, temps } of dus) {
-        pushStep(set, (index) => etapeDuTemps(`temps-de-maladie-${porteurId}-${index}`, porteurId, temps, { differeLaSuite: true }), accueilDuMonde);
+      for (const { porteurId, temps: du } of temps) {
+        pushStep(set, (index) => etapeDuTemps(`temps-de-maladie-${porteurId}-${index}`, porteurId, du, { differeLaSuite: true }), accueilDuMonde);
       }
     });
   }
+  const tests: DeferredUpkeepTest[] = [];
+  for (const { porteur, sceneId, du } of dus) {
+    const h = sceneId === undefined ? porteur : hebergerLePnjGarde(get, set, sceneId, porteur);
+    differe(get, set, h, dayIndex(get().gameTime), (test) => { tests.push(test); }, catalogue)(...du);
+  }
+  if (!tests.length) return rendu;
+  const { battle, deferredUpkeepQueue: { length: rangEnFile } } = get();
+  if (battle) enfilerLEntretien(get, set, nightBands(deferredUpkeepSteps(get(), tests, rangEnFile, catalogue), get));
+  else ouvrirAuSlotLibre(get, set, () => {
+    const tenant = tests.map((test) => ({ ...test, meta: { ...test.meta, differeLaSuite: true } }));
+    const rang = compteurDeSequence(get(), accueilDuMonde(get()));
+    for (const etape of nightBands(deferredUpkeepSteps(get(), tenant, rang, catalogue), get)) pushStep(set, etape, accueilDuMonde);
+  });
   return rendu;
 }
 
 /** L'ouvreur que les ops d'une maladie reçoivent (`OpsCtx.onTempsDeMaladie`) : chaque temps dû s'ouvre à la porte. */
 export const crochetDeMaladie = (get: Get, set: Set): Required<Pick<OpsCtx, 'onTempsDeMaladie'>> => ({
-  onTempsDeMaladie: (porteur, maladieId, du) => avecLesTemps(get, set, (ouvrir) => ouvrir(porteur, maladieId, du)),
+  onTempsDeMaladie: (porteur, maladieId, du) => avecLesDus(get, set, (ouvrir) => ouvrir(porteur, maladieId, du)),
 });
 
 /** L'équipage collectif du navire de campagne, s'il est à bord. */
@@ -146,14 +176,12 @@ function contractionTiree(get: Get, set: Set, step: CascadeStep, maladieId: stri
   ));
 }
 
-/** Les Tests que la fiche `hero` se met à devoir pendant `geste`, en étapes à insérer : au jour de l'étape `step`, plus ceux
- *  que la maladie qu'elle nomme attendait (`Disease.attente`) et que `geste` lui a fait vivre. */
+/** Les Tests que la fiche `hero` se met à devoir pendant `geste`, en étapes à insérer : à la minute où chacun est dû, sinon au
+ *  jour de l'étape `step`. */
 function testsDus(get: Get, set: Set, step: CascadeStep, hero: Combatant, rang: number, geste: (defer: UpkeepDeferTest) => void): BuiltCascadeStep[] {
   const { catalogue: cat } = get();
-  const joursEnAttente = () => hero.diseases?.find((d) => d.id === step.meta?.diseaseName)?.attente?.length ?? 0;
-  const dernierJour = Number(step.meta?.day ?? dayIndex(get().gameTime)) + joursEnAttente();
   const dus: DeferredUpkeepTest[] = [];
-  geste((spec) => differe(get, set, hero, dernierJour - joursEnAttente(), (test) => { dus.push(test); }, cat)(spec));
+  geste(differe(get, set, hero, Number(step.meta?.day ?? dayIndex(get().gameTime)), (test) => { dus.push(test); }, cat));
   return nightBands(deferredUpkeepSteps(get(), dus, rang, cat), get);
 }
 
@@ -169,7 +197,7 @@ export const TABLES = {
       const sur = garanti(step.meta?.tempsDe, step.id, 'temps de la maladie');
       if (step.worldOwner) {
         const equipage = equipageCollectif(get, set);
-        return equipage && { applique: avecLesTemps(get, set, (ouvrir) => {
+        return equipage && { applique: avecLesDus(get, set, (ouvrir) => {
           const lignes = poserLeTemps(equipage.porteur, maladieId, sur, total, ouvrir, undefined, cat);
           equipage.ecrire();
           return lignes;
@@ -194,6 +222,17 @@ export const TABLES = {
         return { insert: bande ? [bande] : [] };
       }
       return hero && { insert: testsDus(get, set, step, hero, ctx.steps.length, (defer) => differerLeTestDeFinTire(hero, maladieId, total, defer, get().catalogue)) };
+    },
+    // SYL 16 l.72
+    'risque-de-maladie': (get, set, step, hero, ctx) => {
+      if (!step.result?.success || !hero || hero.dead) return;
+      const { catalogue: cat } = get();
+      let applique: Applique = [];
+      const insert = testsDus(get, set, step, hero, ctx.steps.length, (defer) => {
+        applique = contractDiseaseOnce(hero, String(step.meta?.diseaseName), tempsALEntretien(defer, cat), undefined, cat);
+      });
+      set(touchActors(get()));
+      return { applique, insert };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDesEpreuves],

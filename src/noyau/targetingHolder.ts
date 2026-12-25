@@ -13,6 +13,7 @@
  */
 import type { Jeu } from './etat';
 import type { HorsModalCoveredKey } from './modalArbiter';
+import type { CascadeStep } from './pendings';
 import { enchainementOuvert, sansCorps } from './slotsDeJet';
 
 type PendingCastEnCours = NonNullable<Jeu['pendingCast']>;
@@ -34,12 +35,22 @@ export function zoneEnPose(s: Pick<Jeu, 'pendingCast' | 'pendingSiegeAim'>): Zon
   return null;
 }
 
+/** Le genre de l'étape où l'auteur d'une manœuvre désigne un adversaire (`combat/triggeredTest.ts`). HEPG 30 ; TOS 29 */
+export const CIBLE_CHOISIE_KIND = 'cibleChoisie';
+
+/** L'étape de désignation qui attend au curseur, dont le clic de carte choisit l'option. */
+export function designationOuverte(s: Partial<Pick<Jeu, 'pendingCascade'>>): CascadeStep | null {
+  const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
+  return etape?.kind === CIBLE_CHOISIE_KIND && !etape.committed ? etape : null;
+}
+
 /** Ce qui DÉTIENT le ciblage carte, dans l'ORDRE de priorité de l'aiguilleur. `null` = ciblage libre
  *  (attaque/sort/soin…, que l'aiguilleur départage par `battle.action`). */
 export type DetenteurDuCiblage =
   | { genre: 'pendingCleave' }
   | { genre: 'pendingDualStrike' }
   | { genre: 'surincantation' }
+  | { genre: 'designation' }
   | { genre: 'zone'; zone: ZoneEnPose };
 
 type EtatDuCiblage = Pick<Jeu, 'pendingCleave' | 'pendingDualStrike' | 'pendingAttack' | 'pendingCast' | 'pendingSiegeAim' | 'pendingCascade'>;
@@ -48,6 +59,7 @@ export function detenteurDuCiblage(s: EtatDuCiblage): DetenteurDuCiblage | null 
   if (s.pendingCleave && !s.pendingAttack && coupFerme(s)) return { genre: 'pendingCleave' };
   if (s.pendingDualStrike && !s.pendingAttack && coupFerme(s)) return { genre: 'pendingDualStrike' };
   if (s.pendingCast?.pickingTargets) return { genre: 'surincantation' };
+  if (designationOuverte(s)) return { genre: 'designation' };
   const zone = zoneEnPose(s);
   return zone ? { genre: 'zone', zone } : null;
 }
@@ -55,11 +67,12 @@ export function detenteurDuCiblage(s: EtatDuCiblage): DetenteurDuCiblage | null 
 /** Projection TOTALE de `detenteurDuCiblage` sur la possession : le pending HORS-modale
  *  (`modalArbiter.HORS_MODAL`) qui porte chaque genre, et chaque source de zone. `undefined` = la
  *  possession reste celle de la fenêtre du registre des MODALES (`pendingCast` : Surincantation, pose
- *  de zone d'un sort). Un genre ou une source sans entrée, ou une entrée sans genre, casse la compilation. */
+ *  de zone d'un sort ; `pendingCascade` : adversaire à désigner). Un genre ou une source sans entrée, ou une entrée sans genre, casse la compilation. */
 const PORTEUR_PAR_GENRE = {
   pendingCleave: 'pendingCleave',
   pendingDualStrike: 'pendingDualStrike',
   surincantation: undefined,
+  designation: undefined,
 } as const satisfies Record<Exclude<DetenteurDuCiblage['genre'], 'zone'>, HorsModalCoveredKey | undefined>;
 const PORTEUR_PAR_ZONE = {
   incantation: undefined,
@@ -99,8 +112,8 @@ export function coupFerme(s: Partial<Jeu>): boolean {
 }
 
 /** Le champ de combat attend-il sa fenêtre ? Vrai quand le coup est ouvert (`coupFerme`) et qu'aucune
- *  zone n'est en pose (`zoneEnPose`) : la pose d'une zone EST le geste de carte de la fenêtre. Lu par
+ *  zone n'est en pose (`zoneEnPose`) ni adversaire à désigner (`designationOuverte`) : ces gestes de carte SONT ceux de la fenêtre. Lu par
  *  `cliquerLaCaseDuCombat`, `cliquerLeCombattant` et `combatantClickActs`. */
 export function champAttendSaFenetre(s: Partial<Jeu>): boolean {
-  return !coupFerme(s) && !zoneEnPose({ pendingCast: s.pendingCast ?? null, pendingSiegeAim: s.pendingSiegeAim ?? null });
+  return !coupFerme(s) && !designationOuverte(s) && !zoneEnPose({ pendingCast: s.pendingCast ?? null, pendingSiegeAim: s.pendingSiegeAim ?? null });
 }

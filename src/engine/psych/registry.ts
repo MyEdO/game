@@ -11,7 +11,7 @@ import type { TraitList } from '../statEntry';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, entreeOfferteDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { IdsParEspace } from '../../data/schemas/_ids.generated';
-import { ARG_JOKER } from '../../data/schemas/grammaire/reference';
+import { choixDeLArg } from '../../data/schemas/grammaire/reference';
 import { cibleDeLArg, ciblePsyLue, estCibleType, type CiblePsy } from './ciblage';
 
 export type { PsychParse } from './types';
@@ -39,7 +39,8 @@ function ciblesDeLInstance(x: { id: string; arg?: string }, psychCible: string |
   if (x.arg === undefined) return [psychCible === undefined ? undefined : ciblePsyLue(psychCible, cat)];
   const id = x.arg.trim();
   if (!id) return [undefined];
-  if (ARG_JOKER.test(id)) return /^deux /i.test(id) ? [undefined, undefined] : [undefined];
+  const choix = choixDeLArg(id);
+  if (choix) return Array.from({ length: choix }, () => undefined);
   return [cibleDeLArg(x.id, id, cat)];
 }
 

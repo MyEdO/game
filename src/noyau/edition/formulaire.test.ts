@@ -101,6 +101,7 @@ import { nommerChamps } from '../../data/schemas/grammaire/meta';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { sourceDeLaGraine } from '../rollSeam';
 
 /** Le catalogue sous lequel le formulaire juge chaque parse. */
 const CAT = catalogueDuProcessus();
@@ -236,10 +237,10 @@ describe('la description du formulaire d’une zone d’effet', () => {
     expect(champ(formulaire, z, 'onCross', 0, 'amount')).toMatchObject({ kind: 'number' });
   });
 
-  it('conserve les deux formes des opérations de jauge et de tirage sur table', () => {
-    for (const noeud of [OP_DEFS.jauge, OP_DEFS.rollTable]) {
+  it('conserve les formes des opérations de jauge et de tirage sur table', () => {
+    for (const [noeud, formes] of [[OP_DEFS.jauge, 3], [OP_DEFS.rollTable, 2]] as const) {
       const variantes = unionDuNoeud(noeud)?.variantes;
-      expect(variantes).toHaveLength(2);
+      expect(variantes).toHaveLength(formes);
       expect(variantes?.every((v) => v.libelle && v.noeud !== undefined)).toBe(true);
     }
   });
@@ -255,10 +256,14 @@ describe('la référence au catalogue d’un type', () => {
 describe('`newOp`', () => {
   it('sans fabrique dédiée, le brouillon se tire du schéma avec les références à choisir', () => {
     expect(newOp('incomingAttackMod')).toEqual(valeurNeuveDe(OP_DEFS.incomingAttackMod));
-    expect(newOp('contractDisease'), 'aucune Maladie élue à la place de l’auteur').toEqual({ op: 'contractDisease', disease: { id: '' } });
+    expect(newOp('exposeDisease')).toEqual({ op: 'exposeDisease', disease: { id: '' } });
     expect(newOp('incomingAttackMod')).toMatchObject({ op: 'incomingAttackMod' });
     expect(newOp('intoxicate')).toEqual({ op: 'intoxicate' });
     expect(() => newOp('pas-une-op')).toThrow(/pas-une-op/);
+  });
+
+  it('la maladie que contracte l’op neuve se choisit, aucune élue à la place de l’auteur', () => {
+    expect(newOp('contractDisease')).toEqual({ op: 'contractDisease', disease: { id: '' } });
   });
 });
 
@@ -560,7 +565,7 @@ describe('une union se lit à la présence de son discriminant : les options d�
 describe('une union sans discriminant se lit à la forme de ses branches : la référence d’une possession (#3606 M2e2)', () => {
   it('la référence d’une possession offre « Créature ou véhicule », elle-même union discriminée, et « profil personnalisé » ; la courante est celle dont la valeur a la forme', () => {
     const effet = newEffect('givePossession') as Extract<ReturnType<typeof newEffect>, { type: 'givePossession' }>;
-    const statbloc = { custom: statblockDeLaCreature(findCreatureById(creatureSemee())!, 'possession') };
+    const statbloc = { custom: statblockDeLaCreature(findCreatureById(creatureSemee())!, 'possession', sourceDeLaGraine) };
     const parStatbloc = { ...effet, ref: statbloc };
     const d = (e: unknown) => ({ ...declencheur(), flow: { kind: 'effet', effet: e } } as Declencheur);
     const noeud = (e: unknown) => champ(formulaireDe('declencheur', d(e), CADRE_VIDE), d(e), 'flow', 'effet', 'ref').noeud;
@@ -1055,7 +1060,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     const lieuDeLaCarte = CARTE.places[0];
     const champsDuLieu = (lieu: MapPlace) => cles(formulaireDe('lieu', lieu, cadre));
     const champsDeBase = champsDuLieu(lieuDeLaCarte);
-    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'assaut', 'motif', 'embleme', 'taille', 'richesse', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'octroi', 'presences', 'compagnies', 'effectif', 'chefs', 'region', 'croissance', 'site', 'presenceDuGuet', 'guet', 'controle', 'rapporte', 'prose', 'source', 'adapteDe', 'poi']);
+    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'assaut', 'motif', 'embleme', 'taille', 'richesse', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'octroi', 'presences', 'compagnies', 'effectif', 'chefs', 'gouvernement', 'region', 'croissance', 'site', 'presenceDuGuet', 'guet', 'controle', 'rapporte', 'prose', 'source', 'adapteDe', 'poi']);
     expect(champsDuLieu({ ...lieuDeLaCarte, amarrage: 'simple' })).toEqual(champsDeBase);
     const avecSite = { ...lieuDeLaCarte, site: {} };
     expect(avecLaValeurDuPorteur('lieu', lieuDeLaCarte, ['site'], {}, cadre)).toEqual({ ok: true, valeur: avecSite });

@@ -68,7 +68,7 @@ import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polari
 import { campOf, type Relation } from '../engine/relations';
 import { corpsQuiPorte, depenserLeMouvement, segmentJoue, prendreToutLeMouvement, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
 import { acteursEnJeu, actorIn, inBattleId } from './monde/combatants';
-import { detenteurDuCiblage } from './targetingHolder';
+import { designationOuverte, detenteurDuCiblage } from './targetingHolder';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { ouvrirLEtape } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -808,9 +808,9 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
   const horsAtteinte = spell ? castTargetBlock(get, active, spell, target) : null;
   if (horsAtteinte) return void refuserGeste(get, set, horsAtteinte.refus);
   // Sort de ZONE : un token n'est pas une cible (la zone se pose après le jet) → modale.
-  if (castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid)) return;
+  if (castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid, battle.sortLibre)) return;
   // L'incantation peut viser un allié, un ennemi ou soi-même.
-  castSpell(get, set, active, target, battle.selectedSpellId, battle.selectedSupportUid);
+  castSpell(get, set, active, target, battle.selectedSpellId, battle.selectedSupportUid, undefined, battle.sortLibre);
 }
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -829,8 +829,8 @@ function pushCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
  *  Sort non-zone : clic-sol sans effet en mode cast. */
 function castCommitTile(get: Get, set: Set, active: Combatant, _pt: Pt): void {
   const battle = get().battle;
-  if (battle && battle.action === 'incantation' && battle.selectedSpellId && !battle.acted && !get().pendingCast) {
-    castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid);
+  if (battle && battle.action === 'incantation' && battle.selectedSpellId && (battle.sortLibre || !battle.acted) && !get().pendingCast) {
+    castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid, battle.sortLibre);
   }
 }
 
@@ -906,6 +906,9 @@ const OVERCAST_MODE = {
   },
   commitCombatant: (get, _set, _active, id) => { get().jetRegler('incantation', 'ciblesSupplementaires', ciblesBasculees(get().pendingCast?.extraTargetIds, id)); },
 } satisfies TargetingMode;
+/** Les adversaires que l'étape de désignation ouverte offre (`designationOuverte`). */
+const adversairesEnOption = (get: Get<Jeu>): Combatant[] =>
+  (designationOuverte(get())?.options ?? []).flatMap((o) => { const c = inBattleId(get().battle, o.key); return c ? [c] : []; });
 const CLEAVE_MODE = {
   id: 'frappeMortelle', label: 'Frappe Mortelle', consigne: 'consigne.frappeMortelle', affordance: cleaveAffordance, anneauCandidats: 'hostile',
   candidates: (get) => ciblesDuBalayage(get()),
@@ -915,6 +918,15 @@ const DUAL_MODE = {
   id: 'deuxArmes', label: 'Des deux armes', consigne: 'consigne.deuxArmes', affordance: dualAffordance, anneauCandidats: 'hostile',
   candidates: (get) => ciblesDeLaDoubleFrappe(get()),
   commitCombatant: (get, _set, _active, id) => { get().frapperDeLaSecondeArme(id); },
+} satisfies TargetingMode;
+const DESIGNATION_MODE = {
+  id: 'designation', label: 'Adversaire à désigner', consigne: 'consigne.designation', anneauCandidats: 'hostile',
+  affordance: (get, _active, target) => (adversairesEnOption(get).some((c) => c.id === target.id) ? { kind: 'ok', line: 'dashed', title: 'Désigner', base: 0, mod: 0, dmg: null } : { kind: 'none' }),
+  candidates: (get) => adversairesEnOption(get),
+  commitCombatant: (get, _set, _active, id) => {
+    const etape = designationOuverte(get());
+    if (etape?.options?.some((o) => o.key === id)) get().jetRegler('cascade', 'choix', id, etape.id);
+  },
 } satisfies TargetingMode;
 const TELEPORT_MODE = {
   id: 'teleportation', label: 'Téléportation', consigne: 'consigne.teleportation',
@@ -959,7 +971,7 @@ export const TILE_MODES: readonly TileTargetingMode[] = [TELEPORT_MODE, PUSH_MOD
  *  L'aiguilleur ci-dessous garde SA priorité : cette table ne décide de rien. */
 const MODE_PAR_ID: { readonly [M in IdDeModeDeCiblage]: TargetingMode & { readonly id: M } } = {
   attaque: ATTACK_MODE, incantation: CAST_MODE, bordee: BATTERY_MODE, soins: HEAL_MODE, dissipation: DISPEL_MODE,
-  surincantation: OVERCAST_MODE, frappeMortelle: CLEAVE_MODE, deuxArmes: DUAL_MODE, teleportation: TELEPORT_MODE,
+  surincantation: OVERCAST_MODE, frappeMortelle: CLEAVE_MODE, deuxArmes: DUAL_MODE, designation: DESIGNATION_MODE, teleportation: TELEPORT_MODE,
   poussee: PUSH_MODE, poseDeLaZone: PLACING_MODE,
 };
 
@@ -986,7 +998,7 @@ export function ciblesHorsDeVue(get: Get): globalThis.Set<string> {
 /**
  * Aiguilleur UNIQUE — extrait factuellement des priorités de `cliquerLeCombattant`/`hoverAim` :
  *   pendingCleave > pendingDualStrike > pendingCast.pickingTargets (Surincantation) >
- *   zoneEnPose (cast-zone OU siège) > battle.action ∈ {cast, heal, dispel, battery, teleport} > attack.
+ *   designationOuverte > zoneEnPose (cast-zone OU siège) > battle.action ∈ {cast, heal, dispel, battery, teleport} > attack.
  * `battle.action` (string) et les `pending*` RESTENT l'état sous-jacent (ils gatent aussi mouvement/
  * fin de tour ailleurs) — on n'en DÉRIVE que le mode de ciblage.
  * La TÊTE de cette priorité (les fenêtres qui DÉTIENNENT le ciblage) est la projection de
@@ -1000,6 +1012,7 @@ export function currentTargetingMode(get: Get<Jeu>): TargetingMode {
     case 'pendingCleave': return CLEAVE_MODE;
     case 'pendingDualStrike': return DUAL_MODE;
     case 'surincantation': return OVERCAST_MODE;
+    case 'designation': return DESIGNATION_MODE;
     case 'zone': return PLACING_MODE;
     case undefined: break;
     default: return d satisfies never;

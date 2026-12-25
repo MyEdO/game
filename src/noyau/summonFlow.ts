@@ -34,6 +34,7 @@ import { mirrorPools } from '../engine/advantagePool';
 import { nomDe } from '../engine/nom';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { sourceSansDe } from './rollSeam';
 import { bienDuHeros } from './bourseFlow';
 import { aguerrirLesRecrues } from './marques';
 import { sourdsALAppel } from './personnel';
@@ -42,8 +43,8 @@ import { sourdsALAppel } from './personnel';
  *  le discriminant `op` est superflu pour cette fonction dédiée → l'op complète s'assigne quand même. */
 type Summon = Omit<Extract<GameOp, { op: 'summon' }>, 'op'>;
 /** Ce qu'`applySummon` invoque : l'op `summon` (réf. du bestiaire), ou la fiche d'un défunt qui se
- *  reconstitue (`ScheduledRespawn`, #1882). */
-export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: PorteurDeFiche });
+ *  reconstitue (`ScheduledRespawn`, #1882), le premier à la place et sous l'id de ce défunt s'il est encore en bataille. */
+export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: PorteurDeFiche; blessures?: number });
 
 /** Cases d'ancrage LIBRES autour de `center`, en anneaux croissants (≤8), sur l'ÉTAGE de `center` (z-aware, #802) : chaque
  *  case de l'empreinte de `pose` (`footprintN`, LDB 15 l.12) y tient debout (`tientDebout` : marchable, joignable à pied
@@ -100,6 +101,10 @@ export interface SummonOpts extends DrsDuCtx {
   spellId?: string;
 }
 
+/** Le `kind` de ce que `caster` invoque au camp `camp`, le sien sans lui. */
+export const kindDeLInvoque = (caster: Pick<Combatant, 'kind'>, camp: Invocation['camp']): Combatant['kind'] =>
+  camp === 'neutre' ? 'pnj' : camp === 'adverse' ? (caster.kind === 'heros' ? 'ennemi' : 'heros') : caster.kind;
+
 /**
  * Invoque la/les créature(s) de `summon` près du lanceur : mute la bataille (combattants et ordre) et rend l'entrée en
  * rencontre de chacune, sous le sort qui l'invoque ; les gens d'un poste de l'établissement du héros viennent moins nombreux
@@ -118,14 +123,19 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   if (!battle || !scene || !caster.pos) {
     return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
   }
-  const kind: Combatant['kind'] = summon.camp === 'neutre' ? 'pnj' : summon.camp === 'adverse' ? (caster.kind === 'heros' ? 'ennemi' : 'heros') : caster.kind;
+  const kind = kindDeLInvoque(caster, summon.camp);
   const base = battle.combatants.length;
+  // SWC 06 l.89
+  const defunt = 'porteur' in summon ? inBattleId(battle, caster.id) : undefined;
   const invoquer = (i: number): Combatant => {
-    const id = `summon-${caster.id}-${battle.round}-${base + i}-${i}`;
-    const c = spawnEnemy(porteur, id, undefined, undefined, cat);
+    const revient = i === 0 ? defunt : undefined;
+    const id = revient?.id ?? `summon-${caster.id}-${battle.round}-${base + i}-${i}`;
+    const c = spawnEnemy(porteur, id, undefined, sourceSansDe, undefined, cat);
+    if (revient) c.label = revient.label;
     c.kind = kind;
     if (summon.size) c.size = summon.size;
-    for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, { dejaPortes: c.traits })) grantTrait(c, t, undefined, cat);
+    for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, sourceSansDe, { dejaPortes: c.traits }, cat)) grantTrait(c, t, undefined, cat);
+    if ('blessures' in summon && summon.blessures !== undefined) c.wounds.current = Math.min(c.wounds.max, summon.blessures);
     return c;
   };
   const premier = invoquer(0);
@@ -134,6 +144,11 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   tiles.forEach((pos, i) => {
     const c = i === 0 ? premier : invoquer(i);
     c.pos = pos;
+    if (defunt && i === 0) {
+      battle.combatants[battle.combatants.indexOf(defunt)] = c;
+      placed.push(c);
+      return;
+    }
     const cercle = summon.cercle && {
       centre: pos, rayonM: valeurSansTirage(summon.cercle.diametre, caster, cat) / 2, sursis: Math.max(1, valeurSansTirage(summon.cercle.sursis, c, cat)),
     };

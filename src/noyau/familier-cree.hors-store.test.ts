@@ -125,7 +125,7 @@ describe('les suites d’un mal magique en viennent aussi (VDM 13 l.514, l.518)'
   it('le Malaise d’une maladie magique le laisse Exténué', () => {
     const id = collectionDuCatalogue('maladies', CAT).find((m) => m.symptoms.some((s) => s.symptomId === 'malaise'))!.id;
     const c = bete(FICHES[0]);
-    jouer(c, [{ op: 'contractDisease', disease: { id } }], SORT);
+    jouer(c, [{ op: 'contractDisease', disease: { id }, incubation: 'instant' }], SORT);
     syncDerivedConditions(c, CAT);
     expect(pions(c, 'extenue')).toBeGreaterThan(0);
   });

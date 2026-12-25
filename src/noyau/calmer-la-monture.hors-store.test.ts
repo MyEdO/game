@@ -19,6 +19,7 @@ import { mountUp } from './mount';
 import { solDuTour } from './targeting';
 import { dansLeContour } from '../geometry/contour';
 import { seedBattleRng } from './battleRng';
+import { sourceDeLaGraine } from './rollSeam';
 
 const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]];
 const EPEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
@@ -33,15 +34,15 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 09 l.61-63)', (coeur,
   const bris = () => stacks(monture, COND.brise, cat);
 
   function selle(kind: 'heros' | 'ennemi', brise: number, { ecart = 6, libre = false } = {}) {
-    cavalier = kind === 'heros' ? tousLesHerosDeScenario(idsDeTest)[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', CENTRE, undefined, cat);
+    cavalier = kind === 'heros' ? tousLesHerosDeScenario(idsDeTest)[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', CENTRE, sourceDeLaGraine, undefined, cat);
     cavalier.pos = { ...CENTRE };
     cavalier.weapons = [EPEE];
     cavalier.talents = [];
     cavalier.skills = [...cavalier.skills.filter((s) => s.id !== 'chevaucher'), { id: 'chevaucher', spec: 'cheval', advances: 30 }] as never;
-    monture = spawnEnemy({ ref: 'destrier-cheval-de-guerre-lourd' }, 'monture', CENTRE, undefined, cat);
+    monture = spawnEnemy({ ref: 'destrier-cheval-de-guerre-lourd' }, 'monture', CENTRE, sourceDeLaGraine, undefined, cat);
     monture.kind = cavalier.kind;
     monture.traits = [{ id: 'taille', arg: 'grande' }, { id: 'dresse-monture' }, { id: 'nerveux' }];
-    adversaire = kind === 'heros' ? spawnEnemy({ ref: 'humain' }, 'adversaire', CENTRE, undefined, cat) : tousLesHerosDeScenario(idsDeTest)[0];
+    adversaire = kind === 'heros' ? spawnEnemy({ ref: 'humain' }, 'adversaire', CENTRE, sourceDeLaGraine, undefined, cat) : tousLesHerosDeScenario(idsDeTest)[0];
     adversaire.pos = { x: CENTRE.x + ecart, y: CENTRE.y };
     const combatants = [cavalier, monture, adversaire];
     const order = [cavalier.id, adversaire.id];

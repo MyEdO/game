@@ -293,6 +293,13 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
     'tenir-tete': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166' },
   },
   'cout-de-la-guerre': { retenir: { skill: 'commandement', difficulty: 'intermediaire', ref: 'ADE II 08 l.56' } },
+  'peser-sur-un-conseil': {
+    charme: { skill: 'charme', difficulty: 'accessible', ref: 'EERC 100 l.63' },
+    intimidation: { skill: 'intimidation', difficulty: 'accessible', ref: 'EERC 100 l.63' },
+    subornation: { skill: 'subornation', difficulty: 'intermediaire', ref: 'LDB 09 l.541 ; LDB 12 l.148' },
+    mensonge: { skill: 'charme', difficulty: 'intermediaire', ref: 'CRB 028 l.38 ; LDB 12 l.166' },
+  },
+  'parler-en-public': { conseil: { skill: 'charme', difficulty: 'accessible', ref: 'LDB 09 l.91-93 ; EERC 100 l.63' } },
   'chasse-a-l-homme': {
     sommer: { skill: 'intimidation', difficulty: 'tresDifficile', ref: 'DSLF 104 l.19' },
     'sommer-sous-termes-favorables': { skill: 'intimidation', difficulty: 'intermediaire', ref: 'DSLF 104 l.19' },
@@ -368,7 +375,7 @@ describe('valeurs chiffrées des entités — la donnée porte le nombre du livr
     expect(findTraitById('parasite')?.passive).toContainEqual({ op: 'incomingAttackMod', mode: 'melee', amount: -10 });
   });
   it('Salve : −10 par tir suivant (AA 10 l.262) ; Arme d’équipe : −10 par Défaut redoublé (MDG 12 l.460)', () => {
-    expect(findQualityById('salve')?.capabilities?.salvo).toBe(-10);
+    expect(findQualityById('salve')?.capabilities?.salvo).toEqual({ parTirSuivant: -10 });
     expect(findQualityById('arme-d-equipe')?.capabilities?.crewedTeam).toBe(-10);
   });
   it('Maniement de deux armes : −10 aux défenses après la double frappe (LDB 10 l.773)', () => {

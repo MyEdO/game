@@ -3,7 +3,15 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, fireScheduledEffects, MAIN_RENDUE, pushReveal } from './combatEffects';
 import { echeancesDuPas, type EcheanceDHorloge, type ExpositionRetenue, jouerLEcheance, jouerLesExpositions, releverLesCadences } from './clockHooks';
 import { touchActors } from './combatOrParty';
-import { dissipationsEnAttente, purgerLHorlogeAuRound, purgeSurAvanceDHorloge, vieillirAuNouvelAn } from './upkeep';
+import {
+  dissipationsEnAttente,
+  enfilerLEntretien,
+  purgerLHorlogeAuRound,
+  purgeSurAvanceDHorloge,
+  vieillirAuNouvelAn,
+  vivreLesMaladiesDuPas,
+  prochaineAubeDuCamp,
+} from './upkeep';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { isWeatherWarded } from '../engine/exposure';
 import { temperatureDef, weatherCondition } from '../engine/travelStages';
@@ -20,8 +28,10 @@ import { releaseSeatsOfDowned } from './combatFlow';
 import { type DeferredUpkeepTest, runDailyUpkeep } from './upkeep';
 import { nightBands } from './nightBands';
 import { etapesDeContagion, type ContagionSpec } from './contagion';
+import { calculerLesTestsDExposition, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';
 import * as restFlow from './restFlow';
 import { openSequence } from './rollSeam';
+import type { BuiltCascadeStep } from './stepBrand';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { attendSonDestin } from './combat/hitModifiers';
 import { checkPartyWiped } from './partyWipe';
@@ -41,11 +51,12 @@ export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees)
   return {
     avancerLHorloge: (minutes) => {
       const echeances = echeancesDuPas(get, minutes);
-      const avant = comptePorteursDeSuite(get());
       const depuis = get().gameTime;
       tenirLExpositionDesEtapes(get(), depuis + minutes);
       set({ gameTime: depuis + minutes });
       vieillirAuNouvelAn(get, set, depuis);
+      vivreLesMaladiesDuPas(get, set, depuis);
+      const avant = comptePorteursDeSuite(get());
       fireScheduledEffects(get, set);
       if (echeances.length && comptePorteursDeSuite(get()) > avant) confierLaSuite(set, [{ verbe: 'echeancesDHorloge', restantes: echeances, minutes, retenues: [] }]);
       else jouerLesEcheances(get, set, echeances, minutes, []);
@@ -85,14 +96,16 @@ function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], mi
   releverLesCadences(get);
 }
 
-/** Prépare l'entretien quotidien du pas d'horloge après les Rounds. */
-export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number) {
+/** Prépare l'entretien quotidien du pas d'horloge après les Rounds, et les Tests d'`exposition` que le pas a fait devoir. */
+export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number, exposition: readonly ContagionSpec[] = []) {
   if (!get().battle && minutes >= TIME_COST.combatRound) releaseSeatsOfDowned(get, set);
   const deferred: DeferredUpkeepTest[] = [];
-  const contagion: ContagionSpec[] = [];
-  const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) }).flatMap(({ entree, repas }) => repas ? [] : [entree]);
+  const contagion = [...exposition];
+  const camps: BuiltCascadeStep[] = [];
+  const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c),
+    onCamp: (campeurs, day) => camps.push(...restFlow.etapesDuCampDuGroupe(get, campeurs, day)) }).flatMap(({ entree, repas }) => repas ? [] : [entree]);
   const s = get();
-  return { steps: [...nightBands(restFlow.deferredUpkeepSteps(s, deferred, 0, s.catalogue), get), ...etapesDeContagion(get, set, contagion)], log };
+  return { steps: [...nightBands([...restFlow.deferredUpkeepSteps(s, deferred, 0, s.catalogue), ...camps], get), ...etapesDeContagion(get, set, contagion)], log };
 }
 
 /** CRB 038 l.13+31, CRB 039 l.173-175. Une avance directe (chantier naval, par
@@ -110,26 +123,33 @@ function jouerLesPasDHorloge(get: Get, set: Set, restantes: number, reprise?: Ex
     const avant = comptePorteursDeSuite(s);
     const entretien = compteurDeSequence(s, 'upkeep');
     const jour = dayIndex(s.gameTime);
-    // Un remède encore actif à minuit peut expirer avant l’arrivée, même en une journée.
+    // Un remède encore actif à minuit peut expirer avant l’arrivée, même en une journée ; le camp d'une aube nourrit le
+    // minuit suivant (LDB 09 l.554 ; MyEdO/game#5859).
     const minuit = (jour + 1) * MINUTES_PER_DAY;
-    const couper = !s.battle && s.gameTime + restantes > minuit && momentDeLaRecuperation(s.catalogue) === 'finDuJour';
-    const minutes = reprise?.minutes ?? (couper ? minuit - s.gameTime : restantes);
+    const aube = prochaineAubeDuCamp(s);
+    const coupes = s.battle ? [] : [
+      ...(momentDeLaRecuperation(s.catalogue) === 'finDuJour' ? [minuit] : []), ...(aube === undefined ? [] : [aube]),
+    ];
+    const minutes = reprise?.minutes ?? Math.min(restantes, ...coupes.map((coupe) => coupe - s.gameTime));
+    // LDB 20 l.206 ; MSR 08 l.72
+    const contagion = reprise ? reprise.contagion ?? [] : calculerLesTestsDExposition(get, set, minutes, [groupeAuMemeLieu(get, set)], incubationPendantLeVoyage(get));
+    const suite = { verbe: 'reprendreEntretienDeLHorloge', minutes, ...(contagion.length ? { contagion } : {}) } as const;
     if (!reprise) {
       restantes -= minutes;
       if (jouerLEntretienDesRoundsEcoules(get, set, minutes, s.gameTime + minutes) === MAIN_RENDUE) {
-        confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes, ...(restantes ? { restantes } : {}) }]);
+        confierLaSuite(set, [{ ...suite, ...(restantes ? { restantes } : {}) }]);
         return;
       }
     }
     if (!reprise?.apresLHorloge) {
       get().avancerLHorloge(minutes);
       if (comptePorteursDeSuite(get()) > avant) {
-        confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes, apresLHorloge: true, ...(restantes ? { restantes } : {}) }]);
+        confierLaSuite(set, [{ ...suite, apresLHorloge: true, ...(restantes ? { restantes } : {}) }]);
         return;
       }
     }
     reprise = undefined;
-    terminerLePasDHorloge(get, set, minutes);
+    terminerLePasDHorloge(get, set, minutes, contagion);
     if (restantes > 0 && (comptePorteursDeSuite(get()) > avant || compteurDeSequence(get(), 'upkeep') > entretien)) {
       confierLaSuite(set, [{ verbe: 'avancerHorloge', minutes: restantes }]);
       return;
@@ -137,12 +157,12 @@ function jouerLesPasDHorloge(get: Get, set: Set, restantes: number, reprise?: Ex
   }
 }
 
-function terminerLePasDHorloge(get: Get, set: Set, minutes: number): void {
-  const { steps, log } = preparerLEntretienQuotidien(get, set, minutes);
+function terminerLePasDHorloge(get: Get, set: Set, minutes: number, contagion: readonly ContagionSpec[]): void {
+  const { steps, log } = preparerLEntretienQuotidien(get, set, minutes, contagion);
   if (get().battle) {
     // #253
     if (log.length) pushReveal(get, set, { kind: 'round', title: 'Entretien quotidien', lines: log });
-    if (steps.length) set({ deferredUpkeepQueue: [...get().deferredUpkeepQueue, ...steps] });
+    enfilerLEntretien(get, set, steps);
   } else {
     if (steps.length) openSequence(get, set, { title: 'Entretien quotidien', icon: 'temps/nuit', purpose: 'upkeep', steps: [...steps, ...etapesDuTrainDeVie(get)] });
     else {
@@ -224,7 +244,7 @@ function poursuivreLAttente(get: Get, set: Set, minutes: number, echeance?: Eche
     if (echeance) {
       const { heros } = echeance;
       const vivants = groupeEnJeu(get()).filter((h) => heros.includes(h.id));
-      const { bande, applique } = restFlow.buildExposureBand(get, vivants.map((h) => h.id), echeance, 1, true);
+      const { bande, applique } = restFlow.buildExposureBand(get, vivants.map((h) => h.id), echeance, 1, { attente: true });
       for (const ligne of applique) get().ecrireAuJournal(ligne);
       const titre = echeance.temperature.volet === 'froid' ? 'eff.expoFroidTitre' : 'eff.expoChaleurTitre';
       openSequence(get, set, { title: t(titre), icon: 'repos/froid', purpose: 'upkeep', steps: bande });

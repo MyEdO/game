@@ -7,7 +7,7 @@
 import { travelActivitySpec, type ActivityDef } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, joursParSemaine, semainesCompletes } from '../engine/clock';
-import { hashSeed, makeRNG } from '../engine/dice';
+import { hashSeed } from '../engine/dice';
 import { fabriqueLocale } from '../engine/fabriqueDId';
 import { memeVille } from '../engine/factions';
 import { gagesConvenus, gagesHebdo } from '../engine/gages';
@@ -26,7 +26,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { cotisationQuiPaieLeHeros, refusDuMontant } from './bourseFlow';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { especesQuiOffrent, newDraft } from './creation/brouillon';
-import { herosDeLEngagement, type HerosEngage } from './creation/engagement';
+import { herosDeLEngagement, type RemplacantEngage } from './creation/engagement';
 import type { IdDeCandidat, IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -34,13 +34,14 @@ import { etablissementDuLieu } from './justiceFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { recruterLeHeros, refusDeRecruter } from './partyFlow';
 import { engagementDeLaRecrue } from './piloteDesCompagnies';
+import { sourceDeLaGraine } from './rollSeam';
 import { designeLeLieu, villeDuLieu } from './worldMap';
 
 type Poste = ActivityDef['id'];
 
 /** Quelqu'un prêt à partir du lieu `lieu` pour y tenir le poste `poste`, jusqu'au jour `jusqua` : le héros qu'il sera ;
  *  `affiche` : la compagnie dont l'affiche l'amène, `promis` : les gages qu'elle annonce, en sous de cuivre par semaine ; `engage` : il l'est déjà. */
-export interface CandidatALaRoute { id: IdDeCandidat; lieu: IdDeLieu; poste: Poste; engagement: HerosEngage; jusqua: number; affiche?: IdDeCompagnie; promis?: number; engage?: true }
+export interface CandidatALaRoute { id: IdDeCandidat; lieu: IdDeLieu; poste: Poste; engagement: RemplacantEngage; jusqua: number; affiche?: IdDeCompagnie; promis?: number; engage?: true }
 
 /** Une affiche de recrutement au lieu `lieu` : la compagnie qui cherche, le poste, le lieu où elle va, les gages qu'elle
  *  offre, en sous de cuivre par semaine, le jour de sa pose et le dernier jour où elle a été lue. EDO 01 l.204-218 */
@@ -103,19 +104,19 @@ export function lieuDeRecrutement(s: Pick<Jeu, 'worldMap'> & Partial<CatalogueDe
 }
 
 /** Le héros que sera l'engagé `engagement`, une fois par référence. */
-const futurHeros = memoParIdentite((cat: Catalogue) => memoParIdentite((engagement: HerosEngage): Combatant => herosDeLEngagement(engagement, fabriqueLocale('candidat'), makeRNG(0), cat)));
+const futurHeros = memoParIdentite((cat: Catalogue) => memoParIdentite((engagement: RemplacantEngage): Combatant => herosDeLEngagement(engagement, fabriqueLocale('candidat'), cat)));
 
 /** Le candidat de clé `cle` au poste `poste` du lieu `lieu`, d'un des `metiers`, levé des seuls dés de cette clé dans la
  *  partie (`Jeu.suiteDesBrouillons`) ; aucun si aucune espèce n'offre sa carrière. */
 function leverLeCandidat(lire: Get, cle: string, metiers: readonly MetierDuPoste[], c: Omit<CandidatALaRoute, 'id' | 'engagement'>): CandidatALaRoute[] {
-  const graine = hashSeed(`${lire().suiteDesBrouillons.graine}/${cle}`);
-  const { carriere, niveau } = metiers[makeRNG(graine).int(0, metiers.length - 1)];
+  const flux = `${lire().suiteDesBrouillons.graine}/${cle}`, graine = hashSeed(flux);
+  const { carriere, niveau } = sourceDeLaGraine(flux).parmi(metiers, t('recrutement.metier'))!;
   const engagement = engagementDeLaRecrue(lire, { carriere, niveau }, graine);
   return engagement ? [{ ...c, id: cle, engagement: structuredClone(engagement) }] : [];
 }
 
 /** Le hasard de la clé `cle` dans la partie : vrai à la chance `chance`, en pour cent. */
-const hasard = (s: Pick<Jeu, 'suiteDesBrouillons'>, cle: string, chance: number): boolean => makeRNG(hashSeed(`hasard/${s.suiteDesBrouillons.graine}/${cle}`)).int(1, 100) <= chance;
+const hasard = (s: Pick<Jeu, 'suiteDesBrouillons'>, cle: string, chance: number): boolean => sourceDeLaGraine(`hasard/${s.suiteDesBrouillons.graine}/${cle}`)({ n: 1, sides: 100 }, t('recrutement.present')) <= chance;
 
 /** Cherche au lieu de recrutement `lieu` (`lieuDeRecrutement`) qui tiendrait le poste `poste` cette semaine : les mêmes à chaque fois qu'on demande. */
 export function sonderLeLieu(get: Get, set: Set, lieu: IdDeLieu, poste: Poste): void {

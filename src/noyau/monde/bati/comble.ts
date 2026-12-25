@@ -11,7 +11,7 @@ import type { Emprise } from '../scene';
 import type { PointDeBati, UvDeBati } from './atelier';
 import type { Plan } from './lot';
 
-type MaisonMarchande = Extract<NonNullable<Emprise['batisseur']>, { type: 'maisonMarchande' }>;
+export type MaisonMarchande = Extract<NonNullable<Emprise['batisseur']>, { type: 'maisonMarchande' }>;
 
 /** L'écart sous lequel deux points ou deux plans du comble sont confondus (m). */
 const EPS = 1e-9;

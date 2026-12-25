@@ -1,0 +1,13 @@
+{
+  "model": "decor--alambic.glb",
+  "model_sha256": "2c913b10ba08f0bc98b3d0cd5bbc2ab083a5eb1e819e5fcb76b80049632bff9f",
+  "importe_le": "2026-12-24",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

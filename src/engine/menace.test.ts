@@ -12,7 +12,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 /** Les spécialisations dont l'usage décide un Test contre `menace`. */
-const offertes = (c: Combatant, menace: string, sous = cat) => issuesOffertes(c, { menace }, sous).map((o) => o.de.spec);
+const offertes = (c: Combatant, menace: string, sous = cat) => issuesOffertes(c, { menace }, sous).map((o) => o.de?.spec);
 
 /**
  * Talent « Résistance (Menace) » — LDB 10 l.1016-1020 : « Vous pouvez réussir automatiquement le

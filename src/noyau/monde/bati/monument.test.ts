@@ -45,7 +45,7 @@ describe('le monument', () => {
     const neufs = variantesAChoisir(champsDesValeursDeMonument.volumes.element, undefined, cat)!;
     expect(neufs.length).toBe(10);
     for (const { valeur } of neufs) {
-      const ecrite = ecritureDEmprise(e, ['batisseur', 'volumes', (e.batisseur as Monument).volumes.length], valeur, cat);
+      const ecrite = ecritureDEmprise(e, ['batisseur', 'volumes', (e.batisseur as Monument).volumes.length], valeur, cat, 2);
       if (!('valeur' in ecrite)) throw new Error(JSON.stringify([valeur, ecrite]));
       e = ecrite.valeur;
     }

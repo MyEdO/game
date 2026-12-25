@@ -24,6 +24,7 @@ import { openCastCascade } from './combatFlow';
 import { texteRedige } from '../hote/journal.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 poserLesSorts(PROJECTILE_DE_ZONE);
 
@@ -52,7 +53,7 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
   const okCast = () => ({ cast: true, roll: 11, target: 80, sl: 4, isCritical: false, isFumble: false });
 
   function setupZoneAwaitingCounter() {
-    const e = spawnEnemy({ ref: 'humain' }, 'caster', { x: 5, y: 5 });
+    const e = spawnEnemy({ ref: 'humain' }, 'caster', { x: 5, y: 5 }, sourceDeLaGraine);
     e.kind = 'ennemi';
     e.characteristics.intelligence = 60; e.characteristics['force-mentale'] = 60;
     e.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 } as never];
@@ -135,7 +136,7 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
     const spell = PROJECTILE_DE_ZONE;
     const w = dispeller(2, 2, 'wiz'); // héros lanceur (kind hero → non aiDriven en cadence manuelle)
     w.spells = [spell.id, ...(w.spells ?? [])];
-    const t1 = spawnEnemy({ ref: 'humain' }, 't1', { x: 8, y: 8 });
+    const t1 = spawnEnemy({ ref: 'humain' }, 't1', { x: 8, y: 8 }, sourceDeLaGraine);
     const battle = {
       combatants: [w, t1], order: [w.id, 't1'], baseOrder: [w.id, 't1'],
       turn: 0, round: 1, action: 'incantation', selectedSpellId: spell.id, reachable: new Map(),

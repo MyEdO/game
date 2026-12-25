@@ -8,7 +8,7 @@
 import * as J from '../jeu';
 import {
   deElide, encombrement, formatMoney, fromBrass, maniement, nomDeCreature, protection, refusDuMontant, talentsAcquis, toBrass, apercuDuRenvoyable, renvoyable,
-  type IconId, type Money,
+  type Catalogue, type IconId, type Money,
 } from '../noyau';
 import {
   apercuDesPaliers, cadreDeService, carteDArticle, carteDeRecrue, carteDeRoute, carteDeService, enseigneDeRoute, enseigneDeService,
@@ -33,7 +33,7 @@ export type Service = J.IdEtablissement | 'depart' | 'chronique';
 const SERVENT_UN_HEROS: ReadonlySet<Service> = new Set(['relais', 'forge', 'hospice', 'salle']);
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 /** Le maître d'une route et sa suite, chaque créature dite une fois avec son nombre. */
-const maitres = (d: J.Destination) => [...new Set(d.boss)].map((id) => { const n = d.boss.filter((x) => x === id).length; return `${n > 1 ? `${n} × ` : ''}${nomDeCreature(id)}`; }).join(', ');
+const maitres = (d: J.Destination, cat: Catalogue) => [...new Set(d.boss)].map((id) => { const n = d.boss.filter((x) => x === id).length; return `${n > 1 ? `${n} × ` : ''}${nomDeCreature(id, cat)}`; }).join(', ');
 
 /** Ce qui manque pour bâtir le palier suivant d'un établissement (or, trophées), ou rien. */
 function manqueAuPalier(e: J.PartieDuRoguelite, b: J.Etablissement): string | null {
@@ -220,7 +220,7 @@ function pageDeLaChapelle({ e, servi: h }: Lecture): Page {
     type: 'soins', porteur: herosEnTete(h, e.etat.catalogue, 'soins'), etats: etats(h.c, e.etat.catalogue), sequelles: etiquettesDeSequelles(h.c),
     sejours: e.roster.some((x) => x.sejour) ? sejours(e) : undefined, remedes: provisions(e, h, J.provisionsEnVente(e)),
     soins: [
-      soin({ icone: 'journal/soin', nom: 'Soigner', effet: 'Les sœurs soignent les Blessures, arrêtent le saignement, retirent une munition logée, donnent l’Aide Médicale qu’attend une Blessure critique.', duree: test, gestes: [acte('blessures', 'Blessures'), acte('hemorragique', 'Hémorragie'), acte('munition-logee', 'Munition'), acte('aideMedicale', 'Aide Médicale')] }),
+      soin({ icone: 'journal/soin', nom: 'Soigner', effet: 'Les sœurs pansent et donnent l’Aide Médicale.', duree: test, gestes: [acte('blessures', 'Blessures'), acte('hemorragique', 'Hémorragie'), acte('munition-logee', 'Munition'), acte('aideMedicale', 'Aide Médicale')] }),
       soin({ icone: 'medical/dechirure', nom: 'Soigner la déchirure', effet: 'Une déchirure mineure guérit plus vite, une fracture est réduite.', duree: test, gestes: [acte('traumatisme', 'Soigner')] }),
       soin({ icone: 'medical/scalpel', nom: 'Opérer', effet: 'Le chirurgien opère les blessures qui l’exigent : plaie d’amputation, fracture majeure, artère.', duree: `Test de Guérison du chirurgien (${J.CHIRURGIEN_DE_L_HOSPICE.guerison}), une semaine à l’hospice`, gestes: [acte('chirurgie', 'Opérer')] }),
       soin({ icone: 'foi/priere', nom: 'Larmes de Shallya', effet: 'Le miracle guérit une Blessure critique de convalescence, jamais une amputation.', duree: `Test de Prière des sœurs (${J.SOEUR_DE_L_HOSPICE.priere})`, gestes: [{ verbe: 'Prier', prix: J.prixDesLarmes(e), geste: { action: 'larmes', id: h.c.id }, refus: J.refusDesLarmes(e, h) }] }),
@@ -240,7 +240,7 @@ function pageDuCartographe({ e }: Lecture): Page {
   return {
     type: 'cartes',
     cartes: J.DESTINATIONS.map((d) => carteDeRoute({
-      id: d.id, nom: d.nom, recit: d.recit, salles: d.salles, maitres: maitres(d), purgee: e.bossVaincus.includes(d.id),
+      id: d.id, nom: d.nom, recit: d.recit, salles: d.salles, maitres: maitres(d, e.etat.catalogue), purgee: e.bossVaincus.includes(d.id),
       refus: d.palier > e.niveaux.cartographe ? 'Le Cartographe agrandi ouvrira cette route.' : undefined,
     })),
   };
@@ -292,7 +292,7 @@ export function panneauDeService(ctx: Contexte, service: Service): PanneauDeServ
     ? { heros: e.roster, geste: 'choisir', choisi: (h) => ctx.choix.has(h.c.id), refus: J.refusDeDepart, consigne: `Choisir le groupe · ${ctx.choix.size} / ${J.TAILLE_DU_GROUPE}` }
     : pourQui ? { heros: e.roster, refus: (h) => (h.sejour && service !== 'hospice' ? J.sejourDit(h) : null), geste: 'client', choisi: (h) => h.c.id === pourQui.c.id, progresse, consigne: 'Choisir le héros à servir' } : { heros: e.roster, geste: 'heros', choisi: () => false, progresse };
   const tete = b ? teteDeLEtablissement(e, b)
-    : destination ? enseigneDeRoute(destination.salles, maitres(destination), destination.recit) : enseigneDuJournal(e.jour);
+    : destination ? enseigneDeRoute(destination.salles, maitres(destination, e.etat.catalogue), destination.recit) : enseigneDuJournal(e.jour);
   return {
     cadre: cadreDeService({
       titre: b?.nom ?? destination?.nom ?? 'Chronique', tete, page,

@@ -3,6 +3,7 @@
  * sous un catalogue passé (MyEdO/game#5776).
  */
 import { describe, expect, it } from 'vitest';
+import { BLESSURES_DU_BANC } from '../engine/tailles.testkit';
 import { parseSkillRef, parseTalentRef, parseTraitInstance } from './index';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -16,7 +17,7 @@ const livre = catalogueDeTest({
   'traits.json': [{ id: 'trait-de-taille-de-la-saisie', type: 'traits', label: 'Taille de la saisie', desc: '', source, specsSource: 'sizes' },
     { id: 'trait-de-mutation-de-la-saisie', type: 'traits', label: 'Mutation de la saisie', desc: '', source, specsSource: 'mutations' }],
   'mutations.json': [{ id: 'mutation-de-la-saisie', type: 'mutations', label: 'Excroissance de la saisie', desc: '', kind: 'physique', source }],
-  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de la saisie', cranCRB: cotes, compteAuSurnombre: cotes, shipboardEnc: cotes, footprintSide: cotes },
+  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de la saisie', blessures: BLESSURES_DU_BANC, cranCRB: cotes, compteAuSurnombre: cotes, shipboardEnc: cotes, footprintSide: cotes },
 });
 
 describe('saisie « format livre » à la porte, sous le catalogue passé (#5776)', () => {

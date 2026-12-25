@@ -55,13 +55,13 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
 
     banc.actions.fenetreChoisir('interlude', 'pratiquer', true, id);
     expect(dernier(), 'l’ouvrage laissé vide est refusé, dit').toEqual({ motif: 'choixAFaire', choix: 'ouvrage' });
-    expect(banc.getState().party[0].craft, 'rien d’engagé').toBeUndefined();
+    expect(banc.getState().party[0].ouvrages, 'rien d’engagé').toBeUndefined();
 
     banc.actions.fenetreChoisir(...(ouvert.geste.args as ['interlude', 'ouvrage', string, string]));
     banc.actions.fenetreChoisir(...(atout.geste.args as ['interlude', 'ajouterLaQualite', string, string]));
     expect(choix('retirerLaQualite')!.valeurs.map((v) => v.geste.args[2]), 'la qualité visée se retire').toEqual([atout.geste.args[2]]);
     banc.actions.fenetreChoisir('interlude', 'pratiquer', true, id);
-    expect(banc.getState().party[0].craft, 'l’ouvrage est engagé, sa qualité visée').toMatchObject({ trappingId: ouvert.geste.args[2], atouts: [atout.geste.args[2]] });
+    expect(banc.getState().party[0].ouvrages, 'l’ouvrage est engagé, sa qualité visée').toMatchObject([{ objet: { id: ouvert.geste.args[2], atouts: [atout.geste.args[2]] } }]);
     expect(choix('ouvrage'), 'l’ouvrage engagé ne s’offre plus').toBeUndefined();
     expect(vue().pratiquer, 'l’Artisanat en cours se poursuit').toMatchObject({ refus: null });
   });
@@ -132,7 +132,7 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
 
   it('la fenêtre de l’interlude ne redit aucun de ses choix : la vue les porte', () => {
     const { banc, id } = forge();
-    banc.actions.fenetreChoisir('interlude', 'activite', activiteDe('craftExtended'), id);
+    banc.actions.fenetreChoisir('interlude', 'activite', 'craft', id);
     const choix = fenetreADessiner(banc.getState())!.gestes.filter((g) => g.cle.startsWith('fenetreChoisir@interlude#'));
     expect(choix.length, 'la fenêtre porte les choix de l’interlude').toBeGreaterThan(0);
     expect(choix.map((g) => [g.cle, g.ouvert, g.arguments.find((a) => a.nom === 'valeur')?.valeurs?.length]), 'chacun fermé, sans valeur : la vue porte les valeurs et leur coût').toEqual(choix.map((g) => [g.cle, false, 0]));

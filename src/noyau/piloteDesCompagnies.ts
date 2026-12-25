@@ -15,10 +15,13 @@ import type { IdDeCompagnie } from './designations';
 import type { TermeDeBareme } from '../engine/modeleDeProgression';
 import type { ProfilDeCompagnie, RecrueDeCarriere, RecrueDuProfil } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
-import { niveauDeLEngagement, type HerosEngage } from './creation/engagement';
+import { auxDesDuPlan, niveauDeLEngagement, type RemplacantEngage } from './creation/engagement';
 import { tirerLaBourse } from './creation/vueDeLaCreation';
 import type { Combatant } from '../engine/types';
+import type { PorteurDeFiche } from '../engine/statblock';
 import { hashSeed } from '../engine/dice';
+import { idDuGenre } from '../engine/fabriqueDId';
+import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
 import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie, estUnLieuDeSaFaction, membreParId, videeParLaMort } from './compagnies';
 import { jouerPourLIA } from './cascade';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
@@ -56,10 +59,13 @@ type JouerPourLIA = (acteurId: string, geste: (actions: ActionsDuNoyau) => void)
  *  (`refusDuProfil`). #1816 */
 const carriereDeLaRecrue = (r: Pick<RecrueDeCarriere<Livre>, 'carriere'>, cat: Catalogue): string => carriereSousLEdition(r.carriere, cat) ?? r.carriere;
 
+/** Les ids des gabarits de créature de la fiche `f`, dans leur ordre. */
+const gabaritsDe = (f: Pick<PorteurDeFiche, 'gabarits'> | undefined): string => (f?.gabarits ?? []).map((g) => g.id).join(' ');
+
 /** Ce qui apparie un membre à la recrue `r` : la carrière d'une recrue de la création (`carriereDeLaRecrue`), la créature
- *  d'une recrue de la donnée (`Combatant.creatureId`). MyEdO/game#5958 */
+ *  d'une recrue de la donnée (`Combatant.creatureId`) et les gabarits de sa fiche, dans leur ordre. MyEdO/game#5958 ; CRB 113 ; MyEdO/game#7495 */
 const appariement = (r: RecrueDuProfil<Livre>, cat: Catalogue): ((h: Combatant) => boolean) =>
-  'fiche' in r ? (h) => h.creatureId === r.fiche.ref : (h) => h.career === carriereDeLaRecrue(r, cat);
+  'fiche' in r ? (h) => h.creatureId === r.fiche.ref && gabaritsDe(h.porteurDeFiche) === gabaritsDe(r.fiche) : (h) => h.career === carriereDeLaRecrue(r, cat);
 
 /** Les recrues du profil `p` qui manquent à l'effectif vivant `vivants`, dans leur ordre : celles qu'aucun membre ne
  *  couvre, chaque membre vivant couvrant une recrue qui l'apparie (`appariement`) ; aucune si l'effectif est complet.
@@ -104,17 +110,19 @@ function sortsDuPlan(d: CreatorDraft, r: RecrueAuNiveau, cat: Catalogue): Creato
   return vises.filter(({ id }) => ouverts.includes(id)).reduce<CreatorDraft>((b, { id }) => withPettySpellToggled(b, id, cat), { ...d, pettySpells: [] });
 }
 
-/** L'engagement de la recrue `r` sous la graine `graine` : la fiche d'une recrue de la donnée ; pour une recrue de la
- *  création, un brouillon de création de cette graine, d'un PNJ important ou non selon elle (`CreatorDraft.pnj`,
+/** Une recrue de la création : toute recrue d'un profil sans fiche de la donnée. */
+type RecrueDeLaCreation = Exclude<RecrueDuProfil<Livre>, { fiche: unknown }>;
+
+/** L'engagement de la recrue de la création `r` sous la graine `graine` : un brouillon de création de cette graine, d'un PNJ important ou non selon elle (`CreatorDraft.pnj`,
  *  LDB 17 l.9), à sa carrière et à l'espèce qu'elle fixe, levé dans la partie
  *  (`MachinerieDuNoyau.leverLeBrouillon`) jusqu'à l'étape des Compétences, son espèce sinon tirée par la porte parmi
  *  celles qui offrent sa carrière, puis son Talent de carrière celui que vise son plan (`talentDuPlan`), ses sorts de
  *  Magie mineure ceux qu'il vise sous son quota (`sortsDuPlan`), levé jusqu'à sa présentation, sous le plan et le budget
- *  de la recrue, ou au niveau où elle entre, les dés de sa bourse tirés au Statut de ce niveau (`tirerLaBourse`) ; aucun si aucune
+ *  de la recrue, ou au niveau où elle entre, les dés de ce plan tirés aux flux de l'id que la partie forgera à la recrue
+ *  (`auxDesDuPlan`), puis ceux de sa bourse au Statut du niveau qu'elle atteint (`tirerLaBourse`) ; aucun si aucune
  *  espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des règles maison changées depuis (`Partie.recomposer`). CRB 006 l.5-17 ;
  *  MyEdO/game#5958 ; #6118 */
-export function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre> | (RecrueAuNiveau & { niveau: number }), graine: number): HerosEngage | undefined {
-  if ('fiche' in r) return { fiche: r.fiche };
+export function engagementDeLaRecrue(lire: Get, r: RecrueDeLaCreation | (RecrueAuNiveau & { niveau: number }), graine: number): RemplacantEngage | undefined {
   const cat = lire().catalogue;
   const vierge: CreatorDraft = { ...newDraft(graine, cat), pnj: r.important ? { important: true } : {} };
   const carriere = carriereDeLaRecrue(r, cat);
@@ -123,9 +131,9 @@ export function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre> | (Recr
   const vise = withCareerTalent(doue, talentDuPlan(doue, r, cat) ?? doue.careerTalent);
   const brouillon = lire().leverLeBrouillon(sortsDuPlan(vise, r, cat), 'presentation');
   if ('refus' in brouillon) return undefined;
-  const engagement = { brouillon, ...('niveau' in r ? { niveau: r.niveau } : { budget: r.budget }), ...(r.plan !== undefined ? { plan: r.plan } : {}) };
+  const engagement = auxDesDuPlan({ brouillon, ...('niveau' in r ? { niveau: r.niveau } : { budget: r.budget }), ...(r.plan !== undefined ? { plan: r.plan } : {}) }, idDuGenre(GENRE_DU_HEROS, lire().prochainId), lire().leverLeTirage, cat);
   const niveau = niveauDeLEngagement(engagement, cat);
-  return ilManqueUnDe(brouillon, niveau, cat) ? { ...engagement, brouillon: lire().leverLeTirage(brouillon, tirerLaBourse(niveau)) } : engagement;
+  return ilManqueUnDe(engagement.brouillon, niveau, cat) ? { ...engagement, brouillon: lire().leverLeTirage(engagement.brouillon, tirerLaBourse(niveau)) } : engagement;
 }
 
 /** Engage au siège du monde, la décision de groupe qu'est un engagement par budget, la recrue `r` du profil `p` à la
@@ -133,7 +141,7 @@ export function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre> | (Recr
  *  celui que la save garde), la compagnie, le marqueur `marque` et le rang de la recrue dérivent (`hashSeed`) ; rend si le
  *  recrutement l'admet. Un refus se tait, il se lit à l'état inchangé, comme celui du pilote IA en combat. */
 function engagerLaRecrue(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, r: RecrueDuProfil<Livre>, graine: number, marque: string): boolean {
-  const engagement = engagementDeLaRecrue(lire, r, hashSeed(`recrue/${graine}/${compagnie}/${marque}/${p.recrues.indexOf(r)}`));
+  const engagement = lire().leverUneRecrue(() => 'fiche' in r ? { fiche: r.fiche } : engagementDeLaRecrue(lire, r, hashSeed(`recrue/${graine}/${compagnie}/${marque}/${p.recrues.indexOf(r)}`)), compagnie);
   return engagement !== undefined && jouer(WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros(engagement, compagnie)) === null;
 }
 

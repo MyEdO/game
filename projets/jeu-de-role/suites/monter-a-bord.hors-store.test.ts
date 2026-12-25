@@ -5,7 +5,7 @@
  * fabriquée : `hotes/godot/pont/monter-a-bord.hors-store.test.ts`.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { drainer, enFocus, suiteDe, table } from '../../../hotes/godot/pont/pont.testkit';
+import { drainer, fenetresVidees, suiteDe, table } from '../../../hotes/godot/pont/pont.testkit';
 import type { Bouton } from '../../../src/hote/elements';
 import type { Pont, VueDuPont } from '../../../hotes/godot/pont/pont';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
@@ -25,9 +25,8 @@ describe('« Monter à bord » s’offre et se joue par le pont dans La Diligenc
     ouvert = pont;
     let s = suiteDe(appel('ouvrir', { graine: 7 }));
     const recruter = s.vue.zones['groupe.pretires'][0].elements.find((x): x is Bouton => x.type === 'bouton')!;
-    appel('jouer', recruter.jeu);
-    s = drainer(appel, appel('lancer', { lancer: 'la-diligence' })).suite;
-    while (s.vue.projection.fenetre) s = drainer(appel, appel('jouer', (enFocus(s.vue) as Bouton).jeu)).suite;
+    fenetresVidees(appel, suiteDe(appel('jouer', recruter.jeu)));
+    s = fenetresVidees(appel, drainer(appel, appel('lancer', { lancer: 'la-diligence' })).suite);
     expect(s.vue.projection.scene?.id).toBe('la-diligence');
     expect(offreDeMonter(s.vue), 'hors de portée, rien à offrir').toBeUndefined();
 

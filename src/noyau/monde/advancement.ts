@@ -28,6 +28,7 @@ import {
 } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { domainesPratiques, learnableSpells } from '../../engine/grimoire';
+import { competencesDuTalent } from '../../engine/skills';
 import { caracDeProfil } from '../../engine/characteristics';
 import { skillCharacteristicById } from '../../engine/character';
 import {
@@ -38,7 +39,7 @@ import {
 } from '../../engine/talentEffects';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { careerLabelFor, displayLabelForSex, refLabel, sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
-import { entreesDeNiveau, premierNiveau, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
+import { entreesDeNiveau, niveauDuPorteur, premierNiveau, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
 import { careersForSpecies } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -172,7 +173,7 @@ export interface AdvancementView {
   /** Rachat du prochain DR de mêlée après perte de la main principale. CRB 038 l.280 */
   mainSecondaire: (GesteFermable & { cout: number; rang: number }) | null;
   /** Les Talents dont le héros peut se défaire. CRB 021 l.171 */
-  aQuitter: (GesteFermable & { cout: number; label: PlayerText; cle: string })[];
+  aQuitter: (GesteFermable & { cout: number; label: PlayerText; cle: string; colere: boolean })[];
   xp: number;
   career: string;
   careerLevel: number;
@@ -257,7 +258,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     return slot.needsChoice ? [] : candidatsDuSlot(slot, cat).map(parseRefKey);
   });
   const refsProjetees = new Set(skills.map(({ skill }) => refKey(skill.id, skill.spec)));
-  for (const skill of [...competencesDeCarriere, ...competencesAjouteesALaCarriere(hero, cat, ici)]) {
+  for (const skill of [...competencesDeCarriere, ...competencesAjouteesALaCarriere(hero, cat, ici), ...competencesDuTalent(hero, cat)]) {
     const cle = refKey(skill.id, skill.spec);
     if (refsProjetees.has(cle) || interditALEspece(hero, 'skill', skill, cat)) continue;
     refsProjetees.add(cle);
@@ -354,7 +355,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
   const gmJump = regleDeProgression(hero, 'progression-saut-de-niveau', cat);
   const targets: CareerTarget[] = [];
   const tenue = (l: NiveauDeCarriere) => levels.find((x) => x.level === l.level)?.id === l.id;
-  for (const l of [...entreesDeNiveau(career, cat)].sort((a, b) => a.level - b.level || Number(tenue(b)) - Number(tenue(a)))) {
+  for (const l of entreesDeNiveau(career, cat).map((n) => niveauDuPorteur(n, hero, cat)).sort((a, b) => a.level - b.level || Number(tenue(b)) - Number(tenue(a)))) {
     if (l.id === cur?.id || niveauFerme(hero, l, cat)) continue;
     if (!gmJump && l.level > careerLevel + 1) continue; // pas de saut de niveau sans l'accord du MJ
     const alternatif = l.alternatifA ? l.id : undefined;
@@ -373,7 +374,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     mainSecondaire: main ? { geste: { verbe: 'entrainerLaMainSecondaire', args: [hero.id] },
       cout: main.cout, rang: main.rang, refus: refus ?? main.refus } : null,
     aQuitter: talentsAQuitter(hero, cat).map((o) => ({
-      geste: { verbe: 'quitterLeTalent', args: [hero.id, o.talent] }, cout: o.cout, label: refLabel('talents', o.talent, undefined, cat), cle: refKey(o.talent.id, o.talent.spec), refus: refus ?? o.refus,
+      geste: { verbe: 'quitterLeTalent', args: [hero.id, o.talent] }, cout: o.cout, label: refLabel('talents', o.talent, undefined, cat), cle: refKey(o.talent.id, o.talent.spec), colere: o.colere === true, refus: refus ?? o.refus,
     })),
     xp,
     career,
@@ -400,7 +401,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
  *  rang, son nom, son Statut, et si c'est un `alternatif`. #7492 */
 export function niveauxDeLaCarriere(hero: Combatant, career: string, cat: Catalogue) {
   const sex = sexeDuPorteur(hero, cat);
-  return entreesDeNiveau(career, cat).filter((l) => !l.alternatifA || !niveauFerme(hero, l, cat)).map((l) => ({ id: l.id, level: l.level, alternatif: l.alternatifA !== undefined, label: displayLabelForSex(sex, l.label, l.labelF), statut: libelleDuStatut(l.status) }));
+  return entreesDeNiveau(career, cat).filter((l) => !l.alternatifA || !niveauFerme(hero, l, cat)).map((n) => niveauDuPorteur(n, hero, cat)).map((l) => ({ id: l.id, level: l.level, alternatif: l.alternatifA !== undefined, label: displayLabelForSex(sex, l.label, l.labelF), statut: libelleDuStatut(l.status) }));
 }
 
 /** Le changement du héros vers le niveau `level` de la carrière `career`, à l'entrée `alternatif` s'il est donné : son coût (`validateCareerChange`), son geste

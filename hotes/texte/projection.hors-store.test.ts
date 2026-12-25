@@ -20,6 +20,7 @@ import {
   CLIC_DU_CHAMP,
   cleDuGeste,
   entreeDeNarration,
+  type EntreeDuJournal,
   type GesteDuJeu,
 } from '../../src/noyau/index';
 import { lireLeFichier, rejouer, type LigneNumerotee, type PartieRejouee } from './partieTexte';
@@ -36,9 +37,11 @@ import { fixtureText } from '../../src/i18n/fixtureText';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
-/** La partie du scénario, sa pause de Round confirmée, puis `gestes` ; fermée après `faire`. */
+/** La partie du scénario, son Initiative départagée, sa pause de Round confirmée, puis `gestes` ; fermée après `faire`. */
 function auPremierTour(scenario: string, faire: (r: PartieRejouee) => void, ...gestes: Geste[]) {
-  const r = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, nouvelEntete(CATALOGUE, scenario, { graine: 7 }), [{ type: 'fenetreValider', args: ['debutDuRound'] }, ...gestes]);
+  const { entete, gestes: ouverture } = lireLeFichier(CATALOGUE, contenuDuCommun.campagnes, partie(scenario, verbe('fenetreValider', 'debutDuRound')).fichier());
+  fermerLaTable();
+  const r = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, entete, [...ouverture, ...gestes]);
   enPartie(r, faire);
 }
 
@@ -201,6 +204,11 @@ describe('le journal', () => {
     const lues = [`${loin} [pas 1] l${loin}`, `${loin + 1} [pas 1] l${loin + 1}`];
     expect([rendreLeJournal(SEUL, journal, 0), rendreLeJournal(SEUL, journal)]).toEqual([lues, lues]);
     expect(rendreLeJournal(SEUL, journal.slice(0, loin))).toEqual(['journal vide']);
+  });
+  it('les dés d’une levée se lisent sous leur entrée, un par ligne (MyEdO/game#7529)', () => {
+    const de = (roll: number): EntreeDuJournal => ({ sorte: 'de', nom: null, roll, total: roll });
+    const journal: LigneNumerotee[] = [{ n: 0, pas: 1, ligne: { de: 'journal', entree: { sorte: 'tirages', qui: fixtureText('Elsa'), entrees: [de(3), de(8)] }, heure: 0 }, differee: false }];
+    expect(rendreLeJournal(SEUL, journal)).toEqual(['0 [pas 1] Elsa : 2 tirages de création.', 'Tirage : dé 3, soit 3.', 'Tirage : dé 8, soit 8.']);
   });
   it('un saut de ligne interne se coupe comme une ligne', () => {
     expect(borner(['un\ndeux', 'trois'], 'journal')).toEqual(['un', 'deux', 'trois']);

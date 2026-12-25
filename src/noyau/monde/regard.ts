@@ -17,7 +17,7 @@ import { EYE_H, RAYON_DE_L_OEIL_M } from './relief';
 import { reperesDuReleve } from './reperesDuReleve';
 import type { Emprise, Scene } from './scene';
 import { empriseResolue } from './volume/emprises';
-import { prismesDesDecors } from './volume/partsDesCases';
+import { prismesDesDecors } from './volume/passagesDuCorps';
 
 type Point = { x: number; y: number };
 /** Les parts d'un segment du plan que quelque chose couvre, en fractions de son départ vers son arrivée. */

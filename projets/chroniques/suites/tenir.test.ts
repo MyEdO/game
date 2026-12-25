@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** L'écran « Tenir un lieu » à la partie joueur : la plaque du lieu l'ouvre, un ordre s'y joue, son retour rend le lieu. MyEdO/game#7672 */
 import { afterEach, expect, it } from 'vitest';
-import { partieJoueurA } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { partieJoueurA, recruterUnPretire } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { demarrer } from '../page';
@@ -13,9 +13,9 @@ const SAUVEGARDE = 'wfrp4.save.chroniques-joueur.auto';
 it('le lieu d’un autre se lit ; chef de sa garnison, le groupe y lève des hommes, puis revient au lieu', () => {
   const stockage = stockageEnMemoire();
   const { page, $, clic } = partieJoueurA(demarrer, 'Grünburg', stockage);
-  clic('[data-jeu*="recruterLeHeros"]:enabled');
+  recruterUnPretire(page);
   clic('[data-geste=commencer]:enabled');
-  $('[data-tenir]')!.click();
+  $('[data-page-du-lieu=tenir]')!.click();
   expect($('[data-piece=page] .note.refus')?.textContent).toContain('ne commandent pas');
   $('[data-piece=retour]')!.click();
   expect($('.lieu-ouvert')).toBeTruthy();
@@ -33,7 +33,7 @@ it('le lieu d’un autre se lit ; chef de sa garnison, le groupe y lève des hom
     e!.click();
   };
   Array.from(reprise.querySelectorAll('button')).find((b) => b.textContent?.includes('Continuer'))!.click();
-  presser('[data-tenir]');
+  presser('[data-page-du-lieu=tenir]');
   const nombre = (sel: string) => Number(reprise.querySelector(`[data-commerce-choisi^="${sel}"] .nombre`)?.textContent);
   const avant = nombre('poste/garnison/');
   presser('[data-piece=page] .combien [data-jeu]:last-of-type');

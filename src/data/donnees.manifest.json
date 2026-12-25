@@ -471,6 +471,12 @@
         },
         {
           "files": [
+            "affaires-de-ville.json"
+          ],
+          "desc": "Affaires d'une ville (`quand` : ce qui en fait naître une au lieu ; `issues` : ce que son gouvernement tranche, chacune à ses thèmes, son coût et ses effets ; `sinon` : ce qui vaut sans décision) ; toute ville gouvernée (`MapPlace.gouvernement`) y puise"
+        },
+        {
+          "files": [
             "milieux.json"
           ],
           "desc": "Milieux où poussent herbes et ingrédients (`parent` : le milieu plus large qui le contient ; `motif` : le motif de zone qui le dessine) ; désignés par `ref('milieu')` depuis les herbes, les potions, les régions de la carte et son décor"

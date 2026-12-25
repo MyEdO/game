@@ -4,10 +4,11 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { betesHorsRencontre } from './monde/combatants';
+import { lesDesA } from './battleRng.testkit';
 import { sleepParty, buildNightCascade } from './restFlow';
 import { runCascadeImmediate } from './cascade';
 import { createHero } from '../engine/character';
@@ -20,6 +21,7 @@ import { avecLaPosition } from './compagnies';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { constaterLesMisesHorsDeCombat } from './combatFlow';
+import { draineEtapes } from './cascade.testkit';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
@@ -35,17 +37,21 @@ const blessuresDe = (ps: readonly Possession[], max: number) => {
   const p = ps.find((x) => x.uid === 'pos-mule');
   return p?.nature === 'bete' ? (p.blessures ?? max) : -1;
 };
+/** Joue les `nuits` nuits du groupe de `banc`, nourri ; rend le nombre des Tests de récupération de la mule. */
+const recuperationsDeLaMule = (banc: Banc, nuits: number): number => {
+  sleepParty(banc.getState, banc.setState, nuits, { fedDaily: 'offert' });
+  return draineEtapes(banc.getState).filter((e) => e.kind === 'recuperation' && e.participants?.some((r) => r.id === 'pos-mule')).length;
+};
 const pendingDe = (heroId: string) => ({ places: { auberge: true }, quality: 'normale', days: 1, phase: 'setup', perHero: { [heroId]: { lodging: 'chambre-1', food: 'repas' } } }) as never;
 
 describe('repos des bêtes possédées (#4804, LDB 18 l.296)', () => {
-  it('sleepParty : un Test de récupération par jour pour la bête blessée, au bilan, et ses Blessures gardées', () => {
+  it('sleepParty : un Test de récupération par jour pour la bête blessée, et ses Blessures gardées', () => {
     const h = heros();
     const bete = mule(h.id);
     const { max, be } = profil(bete);
     expect(1 + 2 * be, 'prémisse : deux jours de repos ne la remettent pas au maximum par le seul BE').toBeLessThan(max);
     const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [bete] } });
-    const bilan = sleepParty(banc.getState, banc.setState as never, 2, { fedDaily: 'offert' });
-    expect(bilan.filter((e) => e.actorId === 'pos-mule' && e.reKind === 'recuperation')).toHaveLength(2);
+    expect(recuperationsDeLaMule(banc, 2)).toBe(2);
     expect(blessuresDe(banc.getState().possessions, max)).toBeGreaterThanOrEqual(1 + 2 * be);
   });
 
@@ -63,14 +69,13 @@ describe('repos des bêtes possédées (#4804, LDB 18 l.296)', () => {
   });
 
   it.each([
-    ['laissée au lieu', { location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } } }],
-    ['détruite', { destroyed: true }],
-  ] as const)('une bête %s ne se repose pas avec le groupe', (_cas, extra) => {
+    ['laissée au lieu, dort là-bas à l’aube, pas avec le groupe (LDB 18 l.296)', { location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } }, convalescente: 'rangee-de-test' }, 2],
+    ['détruite, ne se repose nulle part', { destroyed: true }, 0],
+  ] as const)('une bête %s', (_cas, extra, nuits) => {
     const h = heros();
     const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [mule(h.id, extra as Partial<Possession & { nature: 'bete' }>)] } });
-    const bilan = sleepParty(banc.getState, banc.setState as never, 2, { fedDaily: 'offert' });
-    expect(bilan.filter((e) => e.actorId === 'pos-mule')).toEqual([]);
-    expect(blessuresDe(banc.getState().possessions, 99)).toBe(1);
+    lesDesA(5, 1, () => { expect(recuperationsDeLaMule(banc, 2)).toBe(nuits); });
+    expect(blessuresDe(banc.getState().possessions, 99) > 1).toBe(nuits > 0);
   });
 });
 
@@ -100,7 +105,7 @@ describe('la bête qui passe la nuit là où est le groupe (#6144, LDB 18 l.296)
     const h = heros();
     const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [barge(h.id, hote), mule(h.id, { location: { kind: 'embarquee', hostUid: 'pos-barge' } })] } });
     banc.setState(avecLaPosition(banc.getState(), ici));
-    return sleepParty(banc.getState, banc.setState as never, 1, { fedDaily: 'offert' }).filter((e) => e.actorId === 'pos-mule' && e.reKind === 'recuperation').length;
+    return recuperationsDeLaMule(banc, 1);
   };
 
   it('à bord d’un hôte qui suit le groupe, la bête se repose', () => {
@@ -111,8 +116,8 @@ describe('la bête qui passe la nuit là où est le groupe (#6144, LDB 18 l.296)
     expect(recupere({ kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } }, { lieu: lieuDeTest('ubersreik') })).toBe(1);
   });
 
-  it('à bord d’un hôte laissé ailleurs, elle ne se repose pas avec le groupe', () => {
-    expect(recupere({ kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } })).toBe(0);
+  it('à bord d’un hôte laissé ailleurs, elle dort là-bas à l’aube, une seule fois (#7726)', () => {
+    expect(recupere({ kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } })).toBe(1);
   });
 });
 
@@ -135,7 +140,7 @@ describe('état de corps d’une bête hors combat (#6143)', () => {
     const bete = mule(h.id, { blessures: undefined, corps: { conditions: [{ id: 'extenue', value: 1 }] } });
     const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [bete] } });
     expect(hasCondition(betesHorsRencontre(banc.getState())[0], 'extenue'), 'prémisse').toBe(true);
-    sleepParty(banc.getState, banc.setState as never, 1, { fedDaily: 'offert' });
+    sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' });
     expect(corpsDe(banc.getState().possessions)).not.toHaveProperty('corps');
   });
 

@@ -151,13 +151,22 @@ describe('attackKeyword / mitigateIncoming — Magique & Éthéré (LDB 85)', ()
 });
 
 describe('skillDRBonus — bonus borné à un terrain (LDB 85 l.29 ; DSLF 125 l.16)', () => {
-  const dr = (c: Combatant, milieux?: readonly string[]) => skillDRBonus(c, { id: 'discretion' }, { milieux }, cat);
+  const dr = (c: Combatant, milieux?: readonly string[]) => skillDRBonus(c, { id: 'discretion' }, milieux ? { milieux: () => milieux } : {}, cat);
   const objet = (trappingId: string, over: object = {}) => ({ uid: `${trappingId}-${JSON.stringify(over)}`, trappingId, label: trappingId, kind: 'misc', passive: [enForet(2)], ...over });
   const avec = (...items: object[]) => mk({ items: items as never });
 
   it('vaut dans un milieu demandé ou dans un milieu qu’il contient, jamais ailleurs ni sans milieu connu', () => {
     const c = mk({ traits: [{ id: 'des-bois' }] });
     expect([[FORET], [CONIFERES], [PRAIRIE, CONIFERES], [PRAIRIE], [], undefined].map((m) => dr(c, m))).toEqual([4, 4, 4, 0, 0, 0]);
+  });
+
+  it('ne lit les milieux du Test que pour un bonus qui en nomme (#5982)', () => {
+    const lectures = (c: Combatant): number => {
+      let n = 0;
+      skillDRBonus(c, { id: 'discretion' }, { milieux: () => { n++; return [FORET]; } }, cat);
+      return n;
+    };
+    expect([lectures(mk()), lectures(mk({ traits: [{ id: 'des-bois' }] })) > 0]).toEqual([0, true]);
   });
 
   it('se lit de même sur un objet, une aura et un effet actif', () => {

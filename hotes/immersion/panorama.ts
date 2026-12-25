@@ -102,6 +102,8 @@ export function piloterLePanorama(camera: PerspectiveCamera, toile: HTMLCanvasEl
   window.addEventListener('keyup', (e) => { tenues.delete(e.code); }, { signal });
   const appui = (...codes: string[]) => Number(codes.some((code) => tenues.has(code)));
   return {
+    /** Le point regardé, au plan du relevé. */
+    centre: () => ({ x: o.x, y: o.z }),
     demonter() {
       vie.abort();
       liberer();

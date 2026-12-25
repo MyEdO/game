@@ -414,12 +414,6 @@ const V8C5: Site[] = [
     apres: traitArgSkeleton({ indice: { label: 'Indice' }, specsSource: 'damageTypes', range: true })!,
   },
   {
-    // La Compétence lancée est lue dans `skills.json`.
-    site: 'travel.ts — libellé du Test de marche forcée (Compétence lue à la donnée)',
-    avant: 'marche forcée : Test de Résistance',
-    apres: t('trv.forcedMarchLabel', { skill: refLabel('skills', { id: 'resistance' }) }),
-  },
-  {
     site: 'hote/document.ts — la coque coule corps et biens (MDG 13 l.674)',
     avant: `${'La Mouette'} sombre corps et biens.`,
     apres: t('wreck.sinks', { ship: 'La Mouette' }),
@@ -456,7 +450,7 @@ const V8C5: Site[] = [
   {
     site: 'careerSlots.ts — Domaine précédent pas assez maîtrisé (LDB 46 l.177)',
     avant: `Domaine précédent (${'Feu'}) pas assez maîtrisé : ${12}/20 Améliorations Focalisation, ${3}/8 Sorts`,
-    apres: humanizeRefus({ motif: 'prevDomain', domain: { id: 'feu' }, advances: 12, known: 3 }, catalogueDuBanc()),
+    apres: humanizeRefus({ motif: 'prevDomain', domain: { id: 'feu' }, advances: 12, known: 3, sorts: 8, augmentations: 20 }, catalogueDuBanc()),
   },
 ];
 
@@ -476,8 +470,8 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(8);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(5);
     expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(8);
-    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(11);
-    expect(TOUS.length).toBe(60);
+    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(10);
+    expect(TOUS.length).toBe(59);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

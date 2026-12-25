@@ -38,7 +38,7 @@ function avecLObjet(trappingId: string, equipped = false): Banc {
 }
 /** Le héros reprend des poux et use de l'objet ; rend le motif du refus, `null` s'il s'est joué. */
 function user(banc: Banc): unknown {
-  banc.getState().party[0].diseases = [contractDisease(poux, { incubation: 0 }, catalogue)!];
+  banc.getState().party[0].diseases = [contractDisease(poux, { incubation: 'instant' }, catalogue)!];
   return ditParLeGeste(banc, () => banc.actions.utiliserLObjet('objet')).refus;
 }
 

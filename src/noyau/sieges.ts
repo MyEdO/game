@@ -6,7 +6,16 @@ import type { Intention } from './partie';
 import type { Combatant } from '../engine/types';
 import type { IdDeCompagnie } from './designations';
 import { estMembreHorsGroupe, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
-import { compagnieDeTenue, compagnieParId, compagnieTenante, detachesDeLaCompagnie, effectifDeLaCompagnie, placeDuHeros, refusDeLaTenue } from './compagnies';
+import {
+  compagnieDeTenue,
+  compagnieParId,
+  compagnieTenante,
+  detachesDeLaCompagnie,
+  effectifDeLaCompagnie,
+  placeDuHeros,
+  placeDuPorteur,
+  refusDeLaTenue,
+} from './compagnies';
 import { WORLD_STEP_OWNER } from './pendings';
 import { participantDuSiege, participantsConnus, sansParticipantDuSiege, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import { t } from '../i18n';
@@ -350,14 +359,13 @@ export function conduitParLeSiegeDuMonde(s: Pick<Jeu, 'battle' | 'net' | 'compag
 type TenueDesCombattants = Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>;
 
 /** Le siège qui possède ce combattant : une possession en jeu (`possessionEnJeu`) est au siège de son propriétaire
- *  (LDB 75 l.11) ; un héros placé (`placeDuHeros`) que tient la compagnie du groupe (`compagnieDeTenue`) au sien
+ *  (LDB 75 l.11) ; un héros placé (`placeDuPorteur`) que tient la compagnie du groupe (`compagnieDeTenue`) au sien
  *  (`siegeDuHeros`), que tient une autre compagnie au siège de celle-ci (`siegeDeLaCompagnie`, MyEdO/game#5221,
  *  MyEdO/game#7015) ; personne, ou ce que personne ne possède (PNJ, équipage), au siège du monde (#5287). */
 export function siegeDe(s: TenueDesCombattants, combatantId: string | undefined): number {
   if (!combatantId || conduitParLeSiegeDuMonde(s, combatantId)) return worldSeat(s);
-  const proprietaire = possessionEnJeu(s, combatantId)?.ownerId ?? combatantId;
-  const place = placeDuHeros(s, proprietaire);
-  if (!place) return s.net.ownership[proprietaire] ?? worldSeat(s);
+  const place = placeDuPorteur(s, combatantId);
+  if (!place) return s.net.ownership[possessionEnJeu(s, combatantId)?.ownerId ?? combatantId] ?? worldSeat(s);
   const compagnie = compagnieDeTenue(s, place);
   return compagnie === s.compagnieDuGroupe ? siegeDuHeros(s.net, place.heros) : siegeDeLaCompagnie(s, compagnie);
 }
@@ -381,7 +389,7 @@ export function seatOwns(s: TenueDesCombattants, seat: number, combatantId: stri
  * déclarations de Contre-sort comprises (#1028).
  */
 export function jetSurfaced(s: Jeu, c: Combatant): boolean {
-  if (c.kind === 'heros') return !c.aiControlled && !(estMembreHorsGroupe(s, c.id) && compagnieDeTenue(s, placeDuHeros(s, c.id)!) !== s.compagnieDuGroupe) && !compagnieTenante(s, c.id);
+  if (c.kind === 'heros') return !c.aiControlled && !(estMembreHorsGroupe(s, c.id) && compagnieDeTenue(s, placeDuPorteur(s, c.id)!) !== s.compagnieDuGroupe) && !compagnieTenante(s, c.id);
   if (c.kind === 'ennemi') return s.net.gmSeat != null && !compagnieTenante(s, c.id);
   return false;
 }

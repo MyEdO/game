@@ -1,9 +1,11 @@
-.atelier-emprises {
+.atelier-emprises, .ae-catalogue {
   --ae-cuivre: #d7a563;
   --ae-bord: #614930;
   --ae-fond: #211e1a;
   --ae-craie: #f5e2bd;
   --ae-bleu: #7ce1dd;
+}
+.atelier-emprises {
   position: absolute; inset: 0; isolation: isolate; display: grid;
   grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 260px;
   background: #191714; color: var(--ae-craie);
@@ -115,6 +117,9 @@
 .atelier-emprises .ae-volee.ae-calculee { fill: #a7baff2e; stroke: #a7baff; }
 .atelier-emprises .ae-volee.ae-arrivee { fill: none; stroke-dasharray: 3 3; }
 .atelier-emprises .ae-montee { stroke: #fffaca; stroke-width: 1.5px; }
+.atelier-emprises .ae-meuble { fill: #d9b36c8c; stroke: #fff0cf; stroke-width: 1.2px; }
+.atelier-emprises .ae-meuble.ae-genant { fill: #d2452e99; stroke: #ff9d7a; stroke-width: 2px; }
+.atelier-emprises .ae-meuble.ae-ouverte { stroke: white; stroke-width: 2px; }
 .atelier-emprises .ae-signalements { margin: 0; padding-left: 16px; display: grid; gap: 4px; font-size: 13px; color: #ffc9a3; }
 .atelier-emprises .ae-signalements:empty { display: none; }
 .atelier-emprises .ae-calcul { font-size: 13px; color: #a7baff; }
@@ -174,6 +179,15 @@ main[data-theme="atelier-de-ville"] > .atelier-emprises[hidden] { display: none;
 .atelier-emprises .ae-formulaire { border: 0; margin: 0; padding: 0; min-width: 0; }
 .atelier-emprises .ae-formulaire :is(button, button span, .rubrique) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .atelier-emprises .ae-formulaire .champ > .rubrique { color: #cabb9c; }
+.ae-catalogue { font: 15px/1.35 "Alegreya Sans", sans-serif; }
+.ae-catalogue .dialogue { width: min(1180px, 100%); }
+.ae-champ-du-catalogue { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.ae-images { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.ae-images button { cursor: pointer; font: inherit; display: grid; gap: 4px; padding: 6px; background: var(--ae-fond); color: var(--ae-craie); border: 1px solid var(--ae-bord); text-align: center; white-space: normal; }
+.ae-images canvas { width: 100%; height: auto; opacity: 0.25; }
+.ae-images [data-prete] canvas { opacity: 1; }
+.ae-images [data-refus] { opacity: 0.45; }
+.ae-images [aria-pressed="true"] { outline: 2px solid var(--ae-cuivre); }
 .atelier-emprises .ae-ajouts { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; max-height: 14em; overflow: auto; }
 .atelier-emprises .ae-ajouts li { content-visibility: auto; contain-intrinsic-size: auto 32px; }
 .atelier-emprises .ae-ajouts button { width: 100%; text-align: start; }

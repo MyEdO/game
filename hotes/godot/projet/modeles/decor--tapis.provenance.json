@@ -1,0 +1,13 @@
+{
+  "model": "decor--tapis.glb",
+  "model_sha256": "6e887f2881e1a26d13cc240fc1b4f8a4e191d7cebe231c294e8ad84aa71382e0",
+  "importe_le": "2026-12-24",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

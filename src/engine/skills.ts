@@ -64,7 +64,8 @@ import { valeurSansTirage } from './formule';
 import { REGLE_DU_STATUT, type CodexTarget } from './ruleRefs';
 import { ligneDeRegle, premiereLigne, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
 import { coteDesStatuts, ecartDeStatuts, statutPourLInterlocuteur, type IssueDeReaction } from './social';
-import { introduitAupres } from './combatFeatures/dispatch';
+import { castingKindOf, introduitAupres } from './combatFeatures/dispatch';
+import { effectiveTalents } from './talentsPossedes';
 import { hasActiveFlag } from './activeFlags';
 import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psychology';
 import { maxBy } from './pick';
@@ -73,7 +74,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { issueDeReactionSchema } from '../data/schemas/defs/reaction-au-statut';
 import { t } from '../i18n';
 import { caracteristiqueSubstituee } from './traits/dispatch';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, passifsPosesSur } from './suspension';
 
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
  *  règle ↔ compétence ↔ Caractéristique vit ENTIÈREMENT sur l'entrée de `skills.json`
@@ -143,7 +144,7 @@ export function competenceEmployee(c: Combatant, sujet: SujetContextualise, cat:
   if (!offertes.length) return undefined;
   const contexte = contexteDuNiveau(c, sujet, undefined, cat);
   const meilleure = maxBy(offertes, (o) => niveauAuTest(c, { skill: o.skill }, contexte, cat));
-  return meilleure && ((skill && !tientEnPropre(c, skill, cat)) || meilleure.value > niveauAuTest(c, sujet, contexte, cat)) ? meilleure.item : undefined;
+  return meilleure && ((skill && !tientEnPropre(c, skill, cat, sujet.contexte)) || meilleure.value > niveauAuTest(c, sujet, contexte, cat)) ? meilleure.item : undefined;
 }
 
 /** Ce que `c` teste vraiment au `sujet` : la Compétence qu'il emploie à sa place (`competenceEmployee`), sinon lui-même. */
@@ -321,10 +322,10 @@ export function actorHasSkill(c: Pick<Combatant, 'skills'>, ref: RefDesignee, ca
   return c.skills.some((s) => competenceCouverte(ref, s, cat));
 }
 
-/** Le personnage peut-il user de la Compétence : il la tient en propre (`tientEnPropre`), ou en emploie une autre à sa place
- *  (`competenceEmployee`) ? */
-export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return tientEnPropre(c, ref, cat) || competenceEmployee(c, { skill: ref }, cat) !== undefined;
+/** Le personnage peut-il user de la Compétence, au contexte `contexte` du Test : il la tient en propre (`tientEnPropre`), ou
+ *  en emploie une autre à sa place (`competenceEmployee`) ? */
+export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus(), contexte?: ContexteDeTest): boolean {
+  return tientEnPropre(c, ref, cat, contexte) || competenceEmployee(c, { skill: ref, contexte }, cat) !== undefined;
 }
 
 /** Le personnage POSSÈDE-t-il la Compétence (Base = toujours ; Avancée = au moins une Augmentation) ?
@@ -333,20 +334,39 @@ export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catal
  *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571 ; une Spécialisation isolée (`specIsolee`) ne s'ouvre
  *  que par ses propres Augmentations et n'ouvre aucune sœur : DPG 21 l.31-33. Une op `competenceDeBase` la rend de Base au
  *  porteur : Lustria 86 l.82 ; CRB 115 l.11, l.280. Une Spécialisation de `specsDeBase` est de Base pour tous : LDB 09 l.312. */
-function tientEnPropre(c: Combatant, ref: RefDesignee, cat: Catalogue): boolean {
+function tientEnPropre(c: Combatant, ref: RefDesignee, cat: Catalogue, contexte?: ContexteDeTest): boolean {
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
   const augmentee = (c.skills?.find((s) => competenceCouverte(ref, s, cat))?.advances ?? 0) > 0;
-  if (augmentee || competencesDeBase(c, ref, cat).length > 0) return true;
+  if (augmentee || competencesDeBase(c, ref, cat, contexte).length > 0) return true;
   if (specIsolee(ref.id, ref.spec, cat)) return false;
   const soeurAugmentee = sd.specsSoeursDeBase === true && (c.skills ?? []).some((s) => competenceCouverte({ id: ref.id }, s, cat) && (s.advances ?? 0) > 0);
   return sd.acces === 'base' || (ref.spec !== undefined && sd.specsDeBase?.includes(ref.spec) === true) || soeurAugmentee;
 }
 
-/** Les ops `competenceDeBase` du porteur, Trait ou effet, qui lui donnent la Compétence `ref`. Lustria 86 l.82 ;
- *  CRB 115 l.33, l.280, l.288 */
-export function competencesDeBase(c: Combatant, ref: RefDesignee, cat: Catalogue): Extract<GameOp, { op: 'competenceDeBase' }>[] {
-  return passifsAvecLesTraits(c, cat).flatMap(({ op }) => (op.op === 'competenceDeBase' && (competenceCouverte(op.skill, ref, cat) || competenceCouverte(ref, op.skill, cat)) ? [op] : []));
+type CompetenceDeBase = Extract<GameOp, { op: 'competenceDeBase' }>;
+
+/** Les ops `competenceDeBase` du porteur, Trait, Talent ou effet, qui lui donnent la Compétence `ref` ; celles d'un
+ *  `contexte` au seul Test de ce contexte. Lustria 86 l.82 ; CRB 115 l.33, l.280, l.288 ; CRB 021 l.688, l.744 */
+export function competencesDeBase(c: Combatant, ref: RefDesignee, cat: Catalogue, contexte?: ContexteDeTest): CompetenceDeBase[] {
+  return passifsAvecLesTraits(c, cat)
+    .flatMap(({ op }) => (op.op === 'competenceDeBase' && (!op.contexte || op.contexte === contexte) ? auxVentsDesSorts(c, op, cat) : []))
+    .filter((op) => competenceCouverte(op.skill, ref, cat) || competenceCouverte(ref, op.skill, cat));
+}
+
+/** Les Compétences que les Talents de `c` lui rendent de Base à tout Test. CRB 021 l.744 */
+export const competencesDuTalent = (c: Combatant, cat: Catalogue): RefDesignee[] =>
+  passifsAvecLesTraits(c, cat).flatMap(({ op, src }) => (op.op === 'competenceDeBase' && !op.contexte && src?.category === 'talents' ? auxVentsDesSorts(c, op, cat).map((o) => o.skill) : []));
+
+/** L'op `op`, ou (`desSortsAppris`) une par Domaine des Sorts connus de `c` qu'aucun de ses Talents ne pratique. CRB 021 l.744 */
+function auxVentsDesSorts(c: Combatant, op: CompetenceDeBase, cat: Catalogue): CompetenceDeBase[] {
+  if (!op.desSortsAppris) return [op];
+  const pratiques = effectiveTalents(c, cat).flatMap((x) => (x.spec && castingKindOf(x.talentId, cat) === 'arcane' ? [x.spec] : []));
+  const vents = (c.spells ?? []).flatMap((id) => {
+    const sp = entreeDe('spells', id, cat);
+    return sp?.family === 'arcane' && !sp.commun && !sp.ritual && sp.domainId ? [sp.domainId.id] : [];
+  });
+  return [...new Set(vents)].filter((d) => !pratiques.includes(d)).map((spec) => ({ ...op, skill: { id: op.skill.id, spec } }));
 }
 
 /** Les Augmentations de `c` dans la Compétence `ref` : celles de la première instance qu'il porte, sinon les plus hautes que
@@ -360,9 +380,9 @@ export function augmentationsDe(c: Combatant, ref: RefDesignee, cat: Catalogue):
  *  Contrat : Test ACTIF seulement ; un Test SUBI (LDB 16 l.74) ne le lit pas. Le porteur doit pouvoir lancer
  *  le Test (`peutLancerLeTest` : un objet inanimé ne lance que celui de sa Caractéristique d'objet) ; sans
  *  `skill` (Test de Caractéristique), seule la mise hors d'action compte en plus. */
-export function peutTenter(c: Combatant, sujet: SujetDuJet = {}, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function peutTenter(c: Combatant, sujet: SujetDuJet & Pick<PorteeDuSujet, 'contexte'> = {}, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (entreeDe('skills', sujet.skill?.id, cat)?.sollicitation === 'appuisIndispensables' && sansEsquive(c)) return false;
-  return !isOutOfAction(c, cat) && peutLancerLeTest(c, sujet) && (!sujet.skill || possesses(c, sujet.skill, cat));
+  return !isOutOfAction(c, cat) && peutLancerLeTest(c, sujet) && (!sujet.skill || possesses(c, sujet.skill, cat, sujet.contexte));
 }
 
 /** Refus NOMMÉ du Test (par Compétence) ou de l'action que personne dans le groupe ne peut tenter
@@ -457,7 +477,8 @@ export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut
     return { lignes: [...(nommee ? [source ? sansPenalite(nommee) : nommee] : []), ...(source ? [source] : [])] };
   });
   const { lignes } = parStatut.reduce((a, b) => (faveurDe(b.lignes) > faveurDe(a.lignes) ? b : a));
-  verser(m, ...lignes.map((l) => (ignoree ? sansPenalite(l) : l)));
+  const double = passifsPosesSur(testeur).some((o) => o.op === 'statutDouble');
+  verser(m, ...lignes.map((l) => (double ? doublee(l) : l)).map((l) => (ignoree ? sansPenalite(l) : l)));
   return m;
 }
 
@@ -473,6 +494,12 @@ function sousUneOpinionExtreme(ligne: LigneDeModificateur | null, test: TestFace
   const avis = { favorable: 1, hostile: -1, 'non-renseigne': 0 }[test.avisSurLeStatut ?? regleActive('social-opinions-extremes-avis-par-defaut', cat) ?? 'non-renseigne'];
   const value = viseLaCompetence(opinionsExtremes.inverse, test) ? -base : base + avis * opinionsExtremes.avis;
   return value ? { label: libelleDeValeur(issueDeReactionSchema, 'opinions-extremes'), famille: 'jet', ref: refDeRegle(REGLE_DU_STATUT), value } : null;
+}
+
+/** ADE3 17 l.19 */
+function doublee(ligne: LigneDeModificateur): LigneDeModificateur {
+  if ('value' in ligne) return { ...ligne, value: 2 * ligne.value };
+  return 'dr' in ligne ? { ...ligne, dr: 2 * ligne.dr } : ligne;
 }
 
 /** ADE3 17 l.33 */

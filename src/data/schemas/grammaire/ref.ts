@@ -133,6 +133,7 @@ export const TYPES = {
   characteristic: { espace: 'characteristics.json', catalogue: 'caractéristiques' },
   steamBreakdown: { espace: 'steam-breakdown.json#entries', catalogue: 'pannes de navire à vapeur' },
   // MDG 13 l.475-499, l.514-537 : le péril d'une op `perilDeMer` et l'évitement d'une op `navireMod` résolvent AU PARSE.
+  riverPeril: { espace: 'river-perils.json#perils', catalogue: 'périls fluviaux' },
   seaHazard: { espace: 'sea-perils.json#hazards', catalogue: 'périls en mer' },
   fallHeightTable: { espace: 'tables-de-coque.json#[navire].tablesDeChute', catalogue: 'tables de hauteur de chute' },
   // EDOC 07 l.157-174 : la séquelle d'une monte (`Possession.mountInjury`) et l'op `sequelleDeMonte` résolvent AU PARSE.
@@ -228,6 +229,8 @@ export const TYPES = {
   sorteDAmbition: { espace: 'sortesDAmbition.json', catalogue: 'sortes d’Ambition' },
   // Lustria 86 l.64 ; MyEdO/game#5480
   croissance: { espace: 'croissances.json', catalogue: 'croissances' },
+  // MyEdO/game#7769
+  affaireDeVille: { espace: 'affaires-de-ville.json', catalogue: 'affaires d’une ville' },
   jauge: { espace: 'jauges.json', catalogue: 'jauges' },
   // EERC 103 l.11-41 ; EERC 104 l.25
   travail: { espace: 'mass-battle.json#travaux', catalogue: 'travaux de défense' },

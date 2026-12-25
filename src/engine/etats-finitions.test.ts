@@ -1,11 +1,9 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { poserLEtat, testStatePenalty, combatTestPenalty, endOfRound, hasCondition, bleedDeathRoll, recoveredStacks } from './conditions';
+import { poserLEtat, testStatePenalty, combatTestPenalty, endOfRound, deDAgonie, hasCondition, lireLeDeDAgonie, recoveredStacks } from './conditions';
 import { applyOps } from './ops';
-import type { RNG } from './dice';
 import type { Combatant } from './types';
-import { deFixe } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil, profilDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -62,9 +60,7 @@ describe('Finitions d\'États (LDB 16)', () => {
 
   it('Hémorragique : coagulation (double) du dernier État → 1 Exténué (l.109)', () => {
     const c = C({ wounds: blessuresDeBase(20, 0), conditions: [{ id: 'hemorragique', value: 1 }, { id: 'inconscient', value: 1 }] }); // porteur éligible : LDB 16 l.105
-    const dbl: RNG = deFixe(11); // jet 11 = double → coagule
-    const out = bleedDeathRoll(c, dbl, cat);
-    expect(out.died).toBe(false);
+    expect(lireLeDeDAgonie(c, 11, deDAgonie(c, cat)!.seuil, cat).mort, '11, double, coagule').toBe(false);
     expect(hasCondition(c, 'hemorragique', cat)).toBe(false);
     expect(hasCondition(c, 'extenue', cat)).toBe(true);
   });

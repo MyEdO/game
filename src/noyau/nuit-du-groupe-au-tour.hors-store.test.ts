@@ -19,6 +19,8 @@ import { itemFromTrappingById } from '../engine/items';
 import type { PartieAuGroupe } from '../hote/partie';
 import type { WorldMap } from './worldMap';
 import { engage } from './creation/engagement.testkit';
+import { rationsRecues } from './banc.testkit';
+import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { compagnieAuMonde, compagnieParId } from './compagnies';
 import { REGLAGE, jeu } from './tourDeCampagne.testkit';
@@ -52,15 +54,16 @@ const haltePar = (site: boolean): WorldMap => ({
 const m1 = (o: PartieAuGroupe) => o.partie.etat().party.find((h) => h.id === 'm1')!;
 
 describe('la nuit du groupe au monde sous le tour de campagne (MyEdO/game#7163 ; plan § 3.15)', () => {
-  it('des tours d’un jour : le groupe posé dort à chaque aube, aucun Exténué de privation, `lastNightDay` à la dernière aube franchie', () => {
+  it('des tours d’un jour : le groupe posé dort et campe à chaque aube (LDB 09 l.554, MyEdO/game#5859), aucun Exténué de privation, `lastNightDay` à la dernière aube franchie', () => {
     const o = groupePose({ ...REGLAGE, duree: MINUTES_PER_DAY });
     try {
       const s0 = o.partie.etat();
       expect(compagnieAuMonde(s0, compagnieParId(s0, s0.compagnieDuGroupe)!), 'le groupe au monde').toBe(true);
       o.partie.etat().ouvrirLeLieu();
       const depart = dayIndex(s0.gameTime);
-      for (let i = 0; i < JOURS; i++) resoudreLeTour(o);
+      lesDesA(5, 1, () => { for (let i = 0; i < JOURS; i++) resoudreLeTour(o); });
       const s = o.partie.etat();
+      expect(rationsRecues(s.journal), 'le Test du camp réussi à chaque aube').toEqual(Array(JOURS).fill(['m1', 1]));
       expect(dayIndex(s.gameTime) - depart, 'les jours du tour franchis').toBe(JOURS);
       expect(stacks(m1(o), 'extenue'), 'aucun Exténué de privation').toBe(0);
       expect(s.lastNightDay, 'la dernière aube franchie, dormie').toBe(dayIndex(s.gameTime - dawnMinute(s.catalogue)));
