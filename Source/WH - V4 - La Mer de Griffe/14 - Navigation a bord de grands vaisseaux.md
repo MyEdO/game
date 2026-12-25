@@ -175,8 +175,8 @@ Par ailleurs, le tableau qui suit est calibré sur les coutumes et les attentes 
 | Le capitaine est incompétent et/ou prend de<br>mauvaises décisions                                     | –2d10 |
 | La paie est chiche                                                                                     | –2d10 |
 | Pas de paie                                                                                            | –3d10 |
-|                                                                                                        |       |
 | Moins d'un officier pour 50 membres d'équipage                                                         | –3d10 |
+| L'équipage souffre de la famine                                                                        | –4d10 |
 
 Le prochain tableau résume les effets que le Moral d'un navire a sur les Tests de Compétence de l'équipage et sur la difficulté à le motiver avec des Tests de Commandement.
 

@@ -188,7 +188,7 @@ export function domainSpellsKnown(c: Combatant, domainId: string, cat: Catalogue
  * Domaines ADMIS par une entrée d'Arcane — LISTE, jamais un Domaine unique. Un Rituel imprime sa
  * rubrique **Type** (`VDM 02 l.381` : « Un lanceur de sorts qui ne pratique pas l'un des Domaines
  * listés ne peut pas y prendre part »), qui admet de UN à HUIT Domaines ; un Sort ordinaire admet son
- * `domainId` et les Domaines qui le listent (`extraSpells`, LRCC 23 l.105, VDM 15 l.404). `null` = aucune
+ * `domainId` et les Domaines qui le listent (`extraSpells`, LRCC 23 l.105, VDM 15 l.409). `null` = aucune
  * restriction : Sort d'Arcane commun (`commun`, LDB 47 l.309), ou Rituel ouvert à tout Domaine (liste vide).
  * Liste vide = aucun Domaine ne l'ouvre. Un Sort à plusieurs Vents admet chacun des siens (`vents`), qu'il exige
  * ensemble (`canaliseSesVents`). MyEdO/game#5868 ; HEPG 37 l.5
@@ -285,7 +285,7 @@ export function magieMineureOuverte(c: Combatant, cat: Catalogue = catalogueDuPr
 
 /**
  * Les Domaines où `c` peut lancer `spell`, parmi ceux qu'il pratique : un Sort qu'un Domaine liste (`arcaneDomainsOf`) est
- * un sort de CE Domaine à tous égards (LRCC 23 l.105, VDM 15 l.404), son `domainId` d'abord ; un Sort d'Arcane commun se
+ * un sort de CE Domaine à tous égards (LRCC 23 l.105, VDM 15 l.409), son `domainId` d'abord ; un Sort d'Arcane commun se
  * lance dans ceux où il est retenu, dans tous sans inscription (LDB 47 l.309, HEPG 35 l.27-29) ; un Sort à plusieurs
  * Vents, dans l'un des siens (HEPG 37 l.11). Aucun pour un Rituel, qui garde le sien. MyEdO/game#5888
  */

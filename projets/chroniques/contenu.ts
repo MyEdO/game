@@ -181,7 +181,7 @@ const RYTHME = { pillard: { semaines: 1 }, gardien: { semaines: 2 }, culte: { se
 
 /** La levée de chaque faction qui a des compagnies de départ, sous le profil de celles-ci, au plafond de ses compagnies de
  *  départ plus une ; l'armée, dont les hommes tiennent leurs places (`MapPlace.effectif`), en mobilise trois patrouilles au
- *  plus (MyEdO/game#7672) ; les Wittgenstein, dont les vingt-cinq gardes sont comptés, patrouille comprise, n'ont qu'elle (MSR 09 l.14) ; les morts
+ *  plus (MyEdO/game#7672) ; les Wittgenstein, dont les vingt-cinq gardes sont comptés, patrouille comprise, n'ont qu'elle (MSR 09 l.16) ; les morts
  *  sans repos lèvent des morts errants, la Parade ses traînards ; les chasseurs de primes chaque quinzaine, deux compagnies ; un recherché de plus chaque semaine, quatre
  *  au plus, caché à l'entour d'un tableau d'annonces sous un mandat tiré (DSLF 104 l.67-90). Valeur d'adaptation
  *  MyEdO/game#5959, MyEdO/game#7467, MyEdO/game#7495 */

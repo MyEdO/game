@@ -526,7 +526,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Le héros vote l'issue `issue` de la délibération `deliberation`, de son siège, ou en seigneur du lieu. Refus DIT (`refusDeVoter`). EERC 102 l.17 ;
    *  MyEdO/game#7769 */
   voterAuConseil: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, deliberation: IdDeDeliberation, issue: IdDIssue) => void;
-  /** Le héros se présente au siège `placeVisee` : l'élection s'ouvre. Refus DIT (`refusDeBriguer`). MSR 04 l.303 ; MyEdO/game#7769 */
+  /** Le héros se présente au siège `placeVisee` : l'élection s'ouvre. Refus DIT (`refusDeBriguer`). MSR 04 l.323 ; MyEdO/game#7769 */
   briguerUnSiege: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, placeVisee: IdDeSiege) => void;
   /** Le héros qui siège, ou le seigneur du lieu, propose au conseil l'affaire `affaire` du catalogue, et y défend l'issue `issue`. Refus DIT (`refusDeProposer`). EDO 10 l.27 ;
    *  MyEdO/game#7769 */

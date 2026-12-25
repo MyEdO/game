@@ -151,6 +151,18 @@ Depuis la trappe de l'entrepôt, des marches en pierre mènent à une pièce som
 
 Les escaliers mènent au laboratoire de Bhar, une combinaison insensée d'équipements nécromantiques et démonologiques. Ce rectangle de 9 mètres sur 12, avec un sol en pierre grise et des murs épais, dévoile trois tables de dissection où sont attachés des cadavres écorchés, l'un d'eux luttant faiblement pour se libérer. Les tables de travail débordent d'équipements alchimiques remplis de liquides colorés et bouillonnants. Au fond de la pièce se trouve un octogramme d'invocation, dessiné avec du sang et entouré d'un grand anneau de cuivre.
 
+#### PLAN DE L'ENTREPÔT
+
+1. Escalier qui descend
+2. Escalier qui monte
+3. Chambre froide
+4. Quartiers de Bhar
+5. Tunnel secret
+6. Laboratoire
+7. Cercle d'invocation
+8. Quartiers de Theodor
+9. Trappe
+
 Si Theodor avertit Bhar, celui-ci invoque l'horreur bleue liée à l'octogramme et libère les zombies enfermés dans la chambre froide. Après avoir lancé une première série de sorts, il s'enfuit dans sa chambre avant de se dérober par une porte secrète pour rejoindre la ville souterraine de Middenheim, afin de trouver refuge auprès de ses alliés skavens.
 
 S'il ne le prévient pas, l'horreur se forme de son propre chef et attaque, tandis que les zombies attendent les ordres de Bhar. Lorsque ce dernier se rend compte du danger, il s'enfuit et sacrifie son démon pour gagner du temps.

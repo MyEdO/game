@@ -137,7 +137,7 @@ function lesVoix(conseil: AuConseil, cle: string, d: Deliberation, pour: string,
   };
 }
 
-/** Les sièges du conseil, ceux en élection puis ceux à prendre d'abord, qui les tient, l'élection qui y court, et le héros qui se présenterait à celui que l'on regarde. MSR 04 l.303 */
+/** Les sièges du conseil, ceux en élection puis ceux à prendre d'abord, qui les tient, l'élection qui y court, et le héros qui se présenterait à celui que l'on regarde. MSR 04 l.323 */
 function lesCharges({ s, place, g, joue, siens, miens }: AuConseil, compose: CompositionAuConseil) {
   const { scrutins = {} } = villeDe(s, place.id, g);
   const nom = (id: string) => siens.find((h) => h.id === id);
