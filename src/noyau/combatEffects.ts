@@ -77,6 +77,7 @@ import {
   estLigneDeDR,
   type Difficulty,
   type DiseaseExposure,
+  type ShipPoste,
   type EffectSource,
   type LigneDeModificateur,
   type ModificateursDuTest,
@@ -128,6 +129,7 @@ import {
   type FaitApplique,
 } from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
+import { bordQuiSepare } from './monde/shipPostes';
 import { estOpAChoix, resoudreLeChoixDOp, type OpAChoix } from '../engine/opAChoix';
 import { corruptionTarget, crochetsDeCorruption } from './corruptionFlow';
 import {
@@ -209,7 +211,8 @@ import type { TenantDAuteur } from '../data/schemas/grammaire/faction';
 import { ambitionsDeLaPartie, documentDuNarratif, indiceDuNarratif, objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { revealClue, discreditClue } from './monde/clues';
 import { jaugeDuMoral, scoreDuMoral } from '../engine/crewMorale';
-import { etatDeLaJauge, jaugesNeuves, jaugesTenues } from '../engine/jauges';
+import { etatAZeroTenu } from '../engine/shipBuild';
+import { etatDeLaJauge, jaugeDuCatalogue, jaugesNeuves, jaugesTenues, sureteDe } from '../engine/jauges';
 import { emitCombatEvent } from './combatEvents';
 import {
   varierLaJaugeDuNavire,
@@ -1094,27 +1097,37 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   return MAIN_RENDUE;
 }
 
-/** Applique `ops` à `c`, puis juge la réserve qu'elles déplacent (`emettreHorsSurete`), leurs lignes déjà au journal. */
+/** Applique `ops` à `c`, puis juge la réserve ou la plage sûre qu'elles déplacent (`emettreHorsSurete`), leurs lignes déjà au journal. */
 function appliquerLesOps(get: Get, set: SetFn, c: Combatant, ops: GameOp[], ctx: OpsCtx): EntreeDuJournal[] {
-  const reserve = jaugesTenues(c, catalogueDu(ctx)).find((j) => j.surete);
-  const avant = reserve && etatDeLaJauge(c.jauges, reserve).score;
+  const avant = ecartALaSurete(c, catalogueDu(ctx)) === undefined ? undefined : photoDeLaReserve(c);
   const lignes = applyOps(c, ops, ctx);
-  if (avant === undefined || ctx.horsDuTour || avant === etatDeLaJauge(c.jauges, reserve!).score) return lignes;
+  if (!avant || ctx.horsDuTour || ecartALaSurete({ ...c, ...avant }, catalogueDu(ctx)) === ecartALaSurete(c, catalogueDu(ctx))) return lignes;
   enfilerAuJournal(get, set, lignes, c.id);
-  emettreHorsSurete(get, set, c, { score: avant, dUnServant: !!ctx.caster && ctx.caster.id !== c.id });
+  emettreHorsSurete(get, set, c, { etat: avant, dUnServant: !!ctx.caster && ctx.caster.id !== c.id });
   return [];
 }
 
+/** Ce qu'il faut du véhicule `c` pour juger sa réserve après coup (`emettreHorsSurete`). */
+const photoDeLaReserve = ({ conditions, jauges }: Combatant): Pick<Combatant, 'conditions' | 'jauges'> => structuredClone({ conditions, jauges });
+
+/** De combien la réserve du véhicule `c` sort de sa plage sûre (`sureteDe`) ; `undefined` sans réserve à plage. EW 18 l.13-15 */
+function ecartALaSurete(c: Combatant, cat: Catalogue): number | undefined {
+  const jauge = jaugesTenues(c, cat).find((j) => j.surete);
+  const surete = jauge && sureteDe(c, jauge, cat);
+  if (!surete) return undefined;
+  const { score } = etatDeLaJauge(c.jauges, jauge);
+  return Math.max(0, surete.min - score, score - surete.max);
+}
+
 /** ÉMETTEUR UNIQUE d'`onHorsSurete`, sur le véhicule `c` dont la réserve est hors de sa plage sûre (`Jauge.surete`) : au début du
- *  Round (sans `avant`) ; pendant un Tour, quand elle en sort, ou quand le geste d'un servant l'en éloigne. EW 18 l.13-15 */
-export function emettreHorsSurete(get: Get, set: SetFn, c: Combatant, avant?: { score: number; dUnServant: boolean }): void {
+ *  Round (sans `avant`) ; pendant un Tour, quand elle en sort, le score ou la borne déplacés, ou quand le geste d'un servant l'en
+ *  éloigne. Une épave n'en émet pas (`etatAZeroTenu`). EW 17 l.28 ; EW 18 l.13-15 ; EW 19 l.122 */
+export function emettreHorsSurete(get: Get, set: SetFn, c: Combatant, avant?: { etat: Pick<Combatant, 'conditions' | 'jauges'>; dUnServant: boolean }): void {
   const { battle, catalogue } = get();
-  const jauge = jaugesTenues(c, catalogue).find((j) => j.surete);
-  if (!battle || !jauge?.surete || isOutOfAction(c, catalogue)) return;
-  const { min, max } = jauge.surete;
-  const ecart = (score: number) => Math.max(0, min - score, score - max);
-  const dehors = ecart(etatDeLaJauge(c.jauges, jauge).score);
-  if (!dehors || (avant && (dehors <= ecart(avant.score) || (ecart(avant.score) > 0 && !avant.dUnServant)))) return;
+  if (!battle || isOutOfAction(c, catalogue) || etatAZeroTenu(c, catalogue)) return;
+  const dehors = ecartALaSurete(c, catalogue);
+  const deja = avant && (ecartALaSurete({ ...c, ...avant.etat }, catalogue) ?? 0);
+  if (!dehors || (deja !== undefined && (dehors <= deja || (deja > 0 && !avant?.dUnServant)))) return;
   emitCombatEvent('onHorsSurete', { get, set, battle, audience: [c], sink: (e, porteur) => enfilerAuJournal(get, set, [e], (porteur ?? c).id) });
 }
 
@@ -1125,6 +1138,10 @@ export function jouerDesOps(get: Get, set: SetFn, cible: Combatant, ops: readonl
   const issue = applyLeafOps(get, set, cible, { type: 'ops', ops: [...ops] }, base);
   return issue === MAIN_RENDUE ? [] : issue;
 }
+
+/** Prend `cout` à la réserve de `coque`, au nom de `auteur`. EW 16 l.17-31 ; EW 18 l.31 ; EW 19 l.7 */
+export const payerDeLaReserve = (get: Get, set: SetFn, auteur: Combatant, coque: Combatant, { en, points }: NonNullable<ShipPoste['cout']>): EntreeDuJournal[] =>
+  jouerDesOps(get, set, coque, [{ op: 'jauge', jauge: { id: jaugeDuCatalogue(en.id, get().catalogue).id }, delta: -points }], { idNeuf: get().forgerUnId, auteurId: auteur.id, caster: auteur });
 
 /** L'acteur `c` relu de l'état quand une op de `ops` s'est jouée sur les héros visés, dont le geste écrit un acteur neuf
  *  (`ecrireActeur`) ; `c` sinon. */
@@ -3024,7 +3041,7 @@ function apprentiDuSort(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string
 
 /** Les cibles du souffle `e` dans le disque (`combatantsWithinRadius`) : en combat par position de chaque
  *  combattant ; hors combat, le groupe entier est à partyPos. PUR. */
-function ciblesDuSouffle(s: Jeu, e: Extract<Effect, { type: 'zoneBlast' }>): Combatant[] {
+function ciblesDuSouffle(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'zoneBlast' }>): Combatant[] {
   const pp = s.partyPos;
   // Hors combat : on positionne virtuellement les héros à partyPos pour la géométrie d'aire partagée.
   const pool: Combatant[] = s.battle ? s.battle.combatants : s.party.filter((c) => c.kind === 'heros').map((c) => ({ ...c, pos: pp }));
@@ -3034,7 +3051,7 @@ function ciblesDuSouffle(s: Jeu, e: Extract<Effect, { type: 'zoneBlast' }>): Com
   // le groupe dès que `pp.z` n'est pas 0 (bombe posée à l'étage, #opera). En combat, le centre
   // reste tel qu'authoré (les combattants réels portent chacun leur propre étage).
   const center = s.battle ? e.center : { ...e.center, z: pp.z };
-  return combatantsWithinRadius(s.scene, center, e.radius, pool, (c) => !c.dead);
+  return combatantsWithinRadius(s.scene, center, e.radius, pool, (c) => !c.dead && !bordQuiSepare(pool, undefined, c, catalogueDu(s)));
 }
 
 /** Le héros de l'effet `inflictDisease` porte-t-il déjà la maladie ? */
@@ -3741,7 +3758,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (e.to && !surLaFile) poserLeGroupe(env.get, env.set, e.to);
       if (targets.length) {
         env.set(touchActors(env.get()));
-        for (const c of targets) ouvrirChute(env.get, env.set, c, m);
+        if (m > 0) for (const c of targets) ouvrirChute(env.get, env.set, c, m);
       }
     },
     refs: (e, ctx) => {

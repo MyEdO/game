@@ -3656,6 +3656,21 @@
     }
   },
   {
+    "id": "vehicule-coup-aux-siens",
+    "type": "stakes",
+    "label": "Problème de véhicule — coup à ceux qu’il porte ou qui le tirent",
+    "cascade": "combat",
+    "rule": {
+      "id": "conduite-de-coque",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 78,
+      "note": "SWC 05 l.95, l.165"
+    }
+  },
+  {
     "id": "navire-localisation",
     "type": "stakes",
     "label": "Localisation d’un Critique de véhicule",

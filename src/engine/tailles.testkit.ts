@@ -22,7 +22,7 @@ export const TAILLES_DU_BANC = {
   id: 'sizes', type: 'sizes', label: 'Tailles de test', source: { book: 'livre-de-test' }, valeur: {},
   provenanceDeLaValeur: { maison: 'fixture' },
   blessures: BLESSURES_DU_BANC, cranCRB: { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
-  compteAuSurnombre: PAR_TAILLE, shipboardEnc: PAR_TAILLE, footprintSide: PAR_TAILLE,
+  compteAuSurnombre: PAR_TAILLE, shipboardEnc: PAR_TAILLE, vehicleEnc: PAR_TAILLE, footprintSide: PAR_TAILLE,
 } satisfies NonNullable<LivreDeTest['sizes.json']>;
 
 export const TAILLES_DOSEES = {
@@ -35,7 +35,7 @@ export const TAILLES_DOSEES = {
 export const TAILLES_DU_COUP = {
   id: 'sizes', type: 'sizes', label: 'Dégâts de test', source: { book: 'livre-de-test' }, valeur: {},
   provenanceDeLaValeur: { maison: 'fixture' },
-  blessures: BLESSURES_DU_BANC, cranCRB: TAILLES_DOSEES.cranCRB, compteAuSurnombre: PAR_TAILLE, shipboardEnc: PAR_TAILLE, footprintSide: PAR_TAILLE,
+  blessures: BLESSURES_DU_BANC, cranCRB: TAILLES_DOSEES.cranCRB, compteAuSurnombre: PAR_TAILLE, shipboardEnc: PAR_TAILLE, vehicleEnc: PAR_TAILLE, footprintSide: PAR_TAILLE,
   degatsDeTaille: { parEcart: [{ ecart: 1, atouts: ['devastatrice'] }, { ecart: 2, atouts: ['devastatrice', 'percutante'] }], frappeMortelle: 1 },
   variants: [{ when: { coeur: '5e' }, source: { book: 'livre-de-test' }, degatsDeTaille: { enBonusDeForce: { grande: 1, enorme: 1, monstrueuse: 2 } } }],
 } satisfies NonNullable<LivreDeTest['sizes.json']>;

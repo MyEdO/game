@@ -60,6 +60,7 @@ import type {
   RollBreakdown,
   RollMask,
   AttackOptions,
+  DerivationDeTouche,
 } from '../engine/combat';
 import type { ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CauseCoupCritique, CriticalResolved, OrigineCritique } from '../engine/critical';
@@ -403,8 +404,8 @@ export type PendingAttack = {
   attackerId: string;
   targetId: string;
   location: HitLocation | null;
-  /** Emplacement de coque visé (`localisations-de-coque.json`). EDOC 07 l.314 */
-  emplacement?: string;
+  /** Emplacement de coque visé (`localisations-de-coque.json`), et la pièce choisie. EDOC 07 l.314 ; EW 19 l.126-131 */
+  emplacement?: DerivationDeTouche['emplacement'];
   /** Arme choisie pour cette attaque (uid d'ItemInstance du loadout actif) ; absent = auto-choix. */
   weaponUid?: string;
   /** AA 08 l.69-77 */
@@ -1016,6 +1017,8 @@ export interface SuiteDeCoup {
   /** Ce coup est la 2ᵉ frappe du Maniement de deux armes, qui n'existe que si la 1ʳᵉ a touché : sa touche
    *  donne l'Avantage des deux frappes (`applyAttackResult`). LDB 10 l.773 */
   secondeFrappe?: true;
+  /** Le coup d'un engin sur qui il traverse : ni Avantage gagné par lui, ni Engagement. EW 18 l.39 */
+  eperonnage?: true;
   /** Réaction de Porte-Bouclier DÉCLARÉE par le défenseur qui a paré (variante `AA 13 l.84`) : jouée
    *  au temps `reaction` de l'après-coup, APRÈS l'application — suspendue ou non. */
   reaction?: ReactionDeBouclier;
@@ -1259,6 +1262,8 @@ export interface PendingBladeTrap {
 export interface PendingDefense {
   attackerId: string; // ennemi
   defenderId: string; // héros
+  /** Le véhicule que frappe le coup et que `defenderId` conduit (`quiDefend`) ; absent : le coup vise `defenderId`. EW 19 l.116 */
+  vehiculeId?: string;
   weapon: Weapon; // arme active de l'attaquant, figée
   location: HitLocation | null; // visée par l'IA (absente tant qu'aucune localisation choisie → null)
   atk: TestResult; // jet d'attaque figé (rollMeleeAttacker)
@@ -1710,6 +1715,8 @@ export interface OpposedFreeze {
   /** Bonus de DR ajouté au jet du DÉFENSEUR avant l'opposition (Piège-lame, LDB 62 l.280) — `FlowTest.
    *  opposed.bonusSL` figé : chaque (re)résolution oppose `def.sl + bonusSL` à `aT`. Absent/0 = Assommante. */
   bonusSL?: number;
+  /** Les lignes de DR ajoutées au jet figé de l'attaquant, déjà comptées dans `aT` (`FlowTest.opposed.attackerBonusSL`). SWC 05 l.125 */
+  modsDR?: LigneDeDR[];
   /** Difficulté DÉCLARÉE de l'opposition (LDB 12 l.166) — celle du pré-jet de l'attaquant, que sa ligne
    *  LIT ; le défenseur jette la sienne, résolue (`resoudreFlowTest`). Absente pour un freeze réhydraté
    *  sans elle. */
@@ -1822,6 +1829,8 @@ export interface BladeTrapFreeze {
 export type Cloture =
   /** Avancée du dialogue (nœud suivant, ou fermeture) — la clôture du choix `dialogue.reponse`/de `jetValider('test')`. */
   | { verbe: 'dialogueSuivant'; transition: DialogueTransition }
+  /** L'Esquive de `corpsId` sur la route de l'engin `coqueId`, contre le jet `jet` de la marche (`conduiteDeCoque.ts`). EW 18 l.37-41 */
+  | { verbe: 'subirLEperonnage'; coqueId: string; corpsId: string; jet: TestResult }
   /** Avancée d'horloge d'un verbe (fouille, dialogue) : `avancerLeTemps` (`avancerLHorloge`) en tire
    *  les effets PROGRAMMÉS et les ticks — donc APRÈS le dé, sur des Blessures encaissées. */
   | { verbe: 'avancerHorloge'; minutes: number }
@@ -1948,6 +1957,12 @@ export type Cloture =
   /** Le Test de la Compétence `teste` joué sur la coque `coqueId`, que son dé `roll` éprouve au moteur (`critiqueDeNavire.ts`).
    *  MDG 12 l.313 ; MSRC 12 l.255 */
   | { verbe: 'eprouverLeMoteur'; coqueId: string; teste: RefDesignee; reussi: boolean; sl: number; roll: number }
+  /** L'épreuve `test` d'un coup à plusieurs `victimes`, une fois tombés les dés de ses Dégâts (`problemeDeVehicule.ts`).
+   *  SWC 05 l.95, l.173-174 */
+  | { verbe: 'eprouverLesVictimes'; id: string; victimes: string[]; test: import('../engine/flowCore').FlowTestNode; ctx: OpsCtxPorte; horsOrdres?: true }
+  /** Un coup a brisé en marche le véhicule `coqueId` : qui le conduit l'éprouve (`problemeDeVehicule.ts`). SWC 05 l.55 ;
+   *  EDOC 07 l.334 */
+  | { verbe: 'eprouverLaConduite'; coqueId: string }
   /** La manche que l'équipage joue contre les États de la coque `meta.hullId`, en voyage (`combatFlow.ts`). MDG 13 l.672-676 ;
    *  MDG 12 l.329-348 */
   | { verbe: 'secourirLaCoque'; meta: CascadeStepMeta }
@@ -2123,6 +2138,8 @@ type OptionAuJet = { id: string; rangee?: string };
 /** Le lancer garanti d'un Sort que le dé de sa durée fait attendre (`dureeDuSort`). */
 export type SortGaranti = { casterId: string; targetId: string; spellId: string };
 
+/** L'engin que mène un Test de Conduite et ceux qu'il traverse, dans l'ordre de sa route. EW 18 l.37 */
+interface EperonnageEnRoute { coqueId: string; corps: string[] }
 
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
  *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
@@ -2156,6 +2173,7 @@ export interface CascadeStepMeta {
     | [import('./combatEffects').EffetATirer]
     | EffectSource
     | EtapeDeVortex
+    | EperonnageEnRoute
     | import('./recolte').EtatDeRecolte
     | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>
     | Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>
@@ -2513,6 +2531,8 @@ export interface CascadeStepMeta {
    *  sérialisable, restauré en `ctx.target` par l'applier. Absent ⇒ la cible = le porteur (Frappe réactive : Test sur
    *  soi, le tiers voyage dans `freeAttack`). */
   choiceTargetId?: string;
+  /** Le dé que vaut l'étape, sans jet (`FlowTest.deImpose`). SWC 05 l.125 */
+  deImpose?: 100;
   /** CONTINUATION reprise APRÈS la branche d'un `testDeclenche`/`choixDeclenche` enfoui dans un Flow (le
    *  reste du `seq` qui suivait le nœud). Pur-donnée (voyage en coop) ; rejouée par l'applier via
    *  `runCombatFlow`. Absent (= EMPTY_FLOW) pour un nœud top-level (Mâchoires) → aucune suite. */
@@ -2541,6 +2561,8 @@ export interface CascadeStepMeta {
   defenseDeManoeuvre?: ManeuverDefenseFreeze;
   /** Ce que prend chaque rangée qui n'esquive pas un jet (applier `esquiveDuJet`) ; le jet d'attaque voyage dans `opposed.aT`. */
   esquiveDuJet?: ToucheDuJet;
+  /** L'éperonnage que joue ce Test de Conduite. */
+  eperonnage?: EperonnageEnRoute;
   /** RÉFÉRENT des Formules de la branche (« votre Force Mentale » — Forêt d'épines LDB 48 l.749) quand
    *  il DIFFÈRE du combattant qui jette (`hero`) — le LANCEUR d'un effet posé par un tiers (zone de
    *  Sort, Trait déclenché d'un attaquant). Id sérialisable : la bande (`testDeclencheEnBande`) le résout

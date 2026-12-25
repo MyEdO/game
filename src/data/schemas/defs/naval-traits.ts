@@ -3,7 +3,7 @@ import { nommerChamps, nommerNoeud } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { passifsDe } from '../grammaire/mecanique';
-import { propulsionApporteeSchema } from '../grammaire/deplacement';
+import { chocAmelioreSchema, propulsionApporteeSchema } from '../grammaire/deplacement';
 import { ref, refs } from '../grammaire/ref';
 import {
   dureeEnJoursSchema,
@@ -82,6 +82,8 @@ const doc = document(
     apporte: propulsionApporteeSchema.optional(),
     /** MDG 12 l.221 */
     ram: nommerChamps(z.strictObject({ ic: z.number(), ap: z.number() }), { ic: { label: 'Indice de Critique' }, ap: { label: 'Points d’Armure' } }).optional(),
+    /** SWC 05 l.81-83 */
+    choc: chocAmelioreSchema.optional(),
     /** MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111 ; AA 10 l.23 */
     structure: ref('structure').optional(),
     /** MSRC 12 l.111 ; LDB 15 l.55 */
@@ -105,6 +107,7 @@ const doc = document(
     },
     apporte: { label: 'Propulsion apportée', hint: 'La propulsion que l’Amélioration ajoute au bateau, et son Mouvement sur les voies qui le fixent ; ailleurs, celui du bateau' },
     ram: { label: 'Bélier', hint: 'Bonus de collision (IC + PA), sous-système collision hors vocabulaire combattant' },
+    choc: { label: 'Choc', hint: 'Ce que l’Amélioration change au choc du véhicule qui heurte' },
     structure: {
       label: 'Structure de pont',
       hint: 'La Structure que l’Amélioration installe ; sa Pénalité de Couvert est le couvert de qui se tient sur le pont',

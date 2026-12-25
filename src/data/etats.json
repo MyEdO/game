@@ -145,6 +145,7 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -245,6 +246,7 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -322,6 +324,7 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -495,6 +498,7 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -809,6 +813,7 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": null,
         "aLaSortie": [],
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -929,6 +934,7 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -1379,6 +1385,7 @@
             "effet": "venin-qui-endort"
           }
         ],
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -1558,6 +1565,7 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": [
@@ -1653,6 +1661,7 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -1766,6 +1775,7 @@
         },
         "passive": [],
         "aLaSortie": [],
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "condition": true,
@@ -1845,6 +1855,7 @@
             }
           }
         ],
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "condition": null,
@@ -2004,6 +2015,7 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": 3,
         "aLaSortie": [],
+        "aLEcheance": null,
         "revientSiSaCauseTient": true,
         "retireAvec": null,
         "grantGroups": null,
@@ -2305,6 +2317,7 @@
             "durationMinutes": 5
           }
         ],
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -2478,6 +2491,7 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -3590,7 +3604,141 @@
         }
       ]
     },
+    "effects": [
+      {
+        "trigger": "onAllureForcee",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "vehicule-force"
+                },
+                "durationRounds": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "unlessCondition": {
+                  "id": "vehicule-force"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
     "marqueCouleur": "#9a7a5a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true
+  },
+  {
+    "id": "vehicule-force",
+    "type": "etats",
+    "label": "Véhicule près de casser",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 28,
+      "note": "EDOC 07 l.280"
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "endommage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4b46677ad691af4f"
+        }
+      ]
+    },
+    "maison": "Le délai court du premier départ à une allure plus vive que le pas ; ralentir ensuite ne l’arrête pas, le livre ne le dit pas.",
+    "aLEcheance": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "subirUnProbleme",
+            "id": {
+              "id": "casse"
+            }
+          }
+        ]
+      }
+    },
+    "marqueCouleur": "#8a5a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "retireAvec": [
+      "vehicule-endommage"
+    ]
+  },
+  {
+    "id": "vehicule-incontrolable",
+    "type": "etats",
+    "label": "Véhicule incontrôlable",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 28,
+      "note": "EDOC 07 l.284-286"
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "incontrolable",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "c5a8f94eccf2fc3f"
+        }
+      ]
+    },
+    "maison": "Un obstacle qui arrête le véhicule vaut l’échéance ; à l’arrêt sans dommage, il n’est plus incontrôlable.",
+    "gating": {
+      "action": "none"
+    },
+    "recover": {
+      "skill": {
+        "id": "conduite-d-attelage"
+      },
+      "difficulty": "intermediaire",
+      "enjeu": "Test de Conduite d’attelage Intermédiaire (+0), par qui conduit le véhicule : réussi, il le reprend. Jusque-là, le véhicule file droit devant à son allure, et aucune manœuvre ne se tente.",
+      "form": "descripteur",
+      "stations": [
+        "conduite"
+      ]
+    },
+    "aLEcheance": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "subirUnProbleme",
+            "id": {
+              "id": "incontrolable"
+            },
+            "nonMaitrise": true
+          }
+        ]
+      }
+    },
+    "marqueCouleur": "#a8503a",
     "nonCumulable": true
   },
   {
@@ -3628,7 +3776,301 @@
       "movement": "none"
     },
     "marqueCouleur": "#6a4a3a",
-    "nonCumulable": true
+    "nonCumulable": true,
+    "persistsAfterCombat": true
+  },
+  {
+    "id": "vehicule-renverse",
+    "type": "etats",
+    "label": "Renversé",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.343"
+    },
+    "alsoIn": [
+      {
+        "book": "sea-wardens-of-cothique",
+        "page": 78,
+        "note": "SWC 05 l.95",
+        "quote": "The chariot topples over."
+      }
+    ],
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "roues",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "77fb5cd47250a499"
+        }
+      ]
+    },
+    "marqueCouleur": "#5a4632",
+    "nonCumulable": true,
+    "persistsAfterCombat": true
+  },
+  {
+    "id": "emballement",
+    "type": "etats",
+    "label": "Emballement",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 22,
+      "note": "EW 17 l.20"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "out-of-control",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "078a87d421d00799"
+        }
+      ]
+    },
+    "marqueCouleur": "#b05a2a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onRoundEnd",
+        "on": {
+          "station": {
+            "id": "locomotion"
+          },
+          "vacante": true
+        },
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "shipCritical",
+                    "location": "aleatoire",
+                    "count": {
+                      "minimum": 0,
+                      "of": {
+                        "sum": [
+                          1,
+                          {
+                            "times": {
+                              "of": {
+                                "minimum": 0,
+                                "of": {
+                                  "reserve": "score"
+                                }
+                              },
+                              "factor": -1
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "avancerLaCoque",
+                    "direction": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 8
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "recover": {
+      "skill": {
+        "id": "conduite-d-attelage"
+      },
+      "difficulty": "intermediaire",
+      "stations": [
+        "locomotion"
+      ],
+      "enjeu": "Test de Conduite Intermédiaire (+0) : le véhicule obéit de nouveau à son conducteur.",
+      "form": "descripteur"
+    },
+    "maison": "EW 17 l.20 laisse au MJ la direction : un dé la tire parmi les huit caps, et l’engin y va tout droit. Sans conducteur en fin de Round, il s’emballe là, même si un conducteur parti l’a vu courir dans ce Round. Un engin déjà emballé ne s’emballe pas davantage : l’incident se relance."
+  },
+  {
+    "id": "fuite-de-vapeur",
+    "type": "etats",
+    "label": "Fuite de vapeur",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 22,
+      "note": "EW 17 l.24"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "leaking-steam",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2b42c0066f95b03f"
+        }
+      ]
+    },
+    "marqueCouleur": "#8fb0b8",
+    "perStack": true,
+    "persistsAfterCombat": true,
+    "effects": [
+      {
+        "trigger": "onRoundEnd",
+        "on": "sonVehicule",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "jauge",
+                "jauge": {
+                  "id": "points-de-vapeur"
+                },
+                "delta": {
+                  "times": {
+                    "of": {
+                      "stacks": "self"
+                    },
+                    "factor": -1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "surchauffe",
+    "type": "etats",
+    "label": "Surchauffe",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 22,
+      "note": "EW 17 l.28"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "overheating",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "48adfd2c7270a133"
+        }
+      ]
+    },
+    "marqueCouleur": "#c8502a",
+    "perStack": true,
+    "persistsAfterCombat": true,
+    "passive": [
+      {
+        "op": "jaugeSurete",
+        "jauge": {
+          "id": "points-de-vapeur"
+        },
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "epave",
+    "type": "etats",
+    "label": "Épave",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.122"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "battling-against-a-steam-tank",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "fb89b2342e6da971"
+        }
+      ]
+    },
+    "marqueCouleur": "#4a4040",
+    "nonCumulable": true,
+    "persistsAfterCombat": true
+  },
+  {
+    "id": "acces-detruit",
+    "type": "etats",
+    "label": "Accès détruit",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.131"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "battling-against-a-steam-tank",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "9e62b5ffac49e7ea"
+        }
+      ]
+    },
+    "marqueCouleur": "#8a5a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true
   },
   {
     "id": "digere",
@@ -3739,6 +4181,7 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,

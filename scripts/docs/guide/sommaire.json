@@ -441,6 +441,7 @@
           "5e/elfes-noirs#atouts-taillade-slash-et-trait-barbelé-barbed-bolt",
           "5e/elfes-noirs#armures-des-elfes-noirs-et-cape-de-dragon-des-mers",
           "5e/elfes-noirs#venins-potions-et-breuvages-druchii",
+          "4e/combat-naval#navires-menés-par-une-bête-temple-of-spite",
           "5e/elfes-noirs#chars-des-elfes-noirs",
           "5e/elfes-noirs#voiliers-des-elfes-noirs",
           "5e/elfes-noirs#navires-tirés-par-une-bête",
@@ -619,10 +620,19 @@
           "4e/combat#se-battre-en-char--swc-05"
         ],
         "dites": [
-          "4e/elfes#chars--profils-et-allure",
-          "4e/elfes#chars--attaques-reçues-et-choc",
-          "4e/elfes#chars--manœuvres-du-conducteur",
-          "4e/elfes#chars--plate-forme-de-combat-et-mort-dun-attelage"
+          "4e/chars#véhicules-et-profil-dun-char",
+          "4e/chars#allure-dun-char",
+          "4e/chars#attaques-contre-un-char-et-lieux-touchés",
+          "4e/chars#choc-dun-char",
+          "4e/chars#faux-de-roue",
+          "4e/chars#test-de-manœuvre",
+          "4e/chars#manœuvres-du-conducteur",
+          "4e/chars#manœuvres-de-combat",
+          "4e/chars#piétiner-et-écraser",
+          "4e/chars#attaque-de-passage",
+          "4e/chars#chars-volants-et-chars-de-mer",
+          "4e/chars#plate-forme-de-combat",
+          "4e/chars#mort-dune-bête-de-trait"
         ]
       },
       {
@@ -1648,6 +1658,9 @@
           "4e/deplacement#montures",
           "4e/deplacement#véhicules",
           "4e/deplacement#dégâts-infligés-aux-véhicules-edoc"
+        ],
+        "dites": [
+          "4e/deplacement#sauter-sur-un-véhicule-ou-une-monture-en-mouvement-edoc"
         ]
       },
       {
@@ -1658,7 +1671,11 @@
         "dites": [
           "4e/aeronefs#profils-des-aéronefs",
           "4e/aeronefs#gyrocoptères--pointe-de-vitesse-et-variantes",
-          "4e/aeronefs#bombes-aériennes"
+          "4e/aeronefs#bombes-aériennes",
+          "4e/submersible#profil-dun-submersible",
+          "4e/submersible#plonger-et-remonter",
+          "4e/submersible#air-dun-submersible",
+          "4e/submersible#pression-sur-la-coque"
         ]
       },
       {
@@ -2122,6 +2139,19 @@
         "titre": "Tank à vapeur",
         "sections": [
           "4e/combat#tank-à-vapeur--ew-16-à-20"
+        ],
+        "dites": [
+          "4e/tank-a-vapeur#places-et-charge-dun-tank",
+          "4e/tank-a-vapeur#systèmes-dun-tank",
+          "4e/tank-a-vapeur#points-de-vapeur",
+          "4e/tank-a-vapeur#servir-la-chaudière",
+          "4e/tank-a-vapeur#marche-dun-tank-en-combat",
+          "4e/tank-a-vapeur#route-dun-tank",
+          "4e/tank-a-vapeur#incidents-dun-tank",
+          "4e/tank-a-vapeur#armes-dun-tank",
+          "4e/tank-a-vapeur#combattre-un-tank",
+          "4e/tank-a-vapeur#réparer-un-tank",
+          "4e/tank-a-vapeur#modifications-dun-tank"
         ]
       },
       {

@@ -14,11 +14,12 @@ import {
   conditionSurLaVue,
   executeesDe,
   jetSchema,
+  mecaniqueDe,
   passifsDe,
   perSLSchema,
   refuserLesDes,
+  REGIMES_DES_EFFETS_DECLENCHES,
   retireParSoinsSchema,
-  triggeredEffectSchema,
 } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
@@ -45,6 +46,8 @@ const recoverSchema = nommerChamps(z.strictObject({
   rounds: z.number().int().min(1).optional(),
   /** MDG 12 l.329-348 ; MSRC 12 l.262-264 */
   ensuite: executeesDe().optional(),
+  /** SWC 05 l.101 ; EDOC 07 l.284 ; EW 17 l.20 */
+  stations: refs('station', { min: 1 }).optional(),
 }), {
   ...metaDesChamps(jetSchema, { exigees: true }),
   opposedBy: { label: 'opposition' },
@@ -56,6 +59,7 @@ const recoverSchema = nommerChamps(z.strictObject({
   ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
   rounds: { label: 'Rounds consacrés avant le Test', hint: 'Absent : aucun' },
   ensuite: { label: 'ensuite', hint: 'Effets joués sur le porteur quand un Test réussi retire l’État entier, avec les DR de ce Test' },
+  stations: { label: 'stations qui le tentent', hint: 'Sur un véhicule, qui tient l’une d’elles passe seul le Test ; absent : tout l’équipage' },
 });
 
 const doc = document(
@@ -67,7 +71,7 @@ const doc = document(
     localisation: ref('localisationDeCoque').optional(),
     /** CRB 042 l.15-29 */
     condition: z.literal(true).optional(),
-    effects: z.array(triggeredEffectSchema).optional(),
+    effects: z.array(mecaniqueDe({ ...REGIMES_DES_EFFETS_DECLENCHES, critiquesDeCoque: 'admis' }).triggeredEffect).optional(),
     gating: gatingDeStatutSchema.optional(),
     severity: z.number().optional(),
     aiThreat: z.number().optional(),
@@ -93,6 +97,8 @@ const doc = document(
     heuresParDefaut: formulaSchema.optional(),
     /** LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 07 l.11. */
     aLaSortie: executeesDe().optional(),
+    /** EDOC 07 l.280, l.284 */
+    aLEcheance: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow.optional(),
     /** CRB 042 l.137 */
     revientSiSaCauseTient: z.literal(true).optional(),
     /** EER 084 l.77-85 */
@@ -133,6 +139,7 @@ const doc = document(
     persistsAfterCombat: { label: 'Persiste hors combat' },
     heuresParDefaut: { label: 'Durée par défaut (heures)', hint: 'Un pion posé sans durée, sans verrou et hors d’un Critique tombe après ce nombre d’heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     aLaSortie: { label: 'À la sortie', hint: 'Effets joués quand le dernier pion de cet État quitte son porteur, quelle que soit la voie, sans tirer de dé' },
+    aLEcheance: { label: 'À l’échéance', hint: 'Effets joués quand la durée en Rounds de l’État s’achève, et elle seule ; demande un État qui ne se cumule pas' },
     revientSiSaCauseTient: { label: 'Revient si sa cause tient', hint: 'Retiré par une dépense de réserve à fenêtre, l’État revient à la fin de la fenêtre si son verrou tient encore' },
     retireAvec: { label: 'Retiré avec', hint: 'Ce qui retire l’un de ces États retire aussi celui-ci, que le porteur ait l’autre ou non' },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes du porteur tant qu’il porte l’État' },
@@ -147,8 +154,9 @@ const doc = document(
     exiges: ['desc', 'source'],
     variantes: 'completes',
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
-      const e = v as { aLaSortie?: readonly unknown[]; variants?: readonly { aLaSortie?: readonly unknown[] | null; when?: { coeur?: Coeur }; passive?: readonly { op: string; unite?: string }[] | null }[] };
+      const e = v as { aLEcheance?: unknown; nonCumulable?: boolean; aLaSortie?: readonly unknown[]; variants?: readonly { aLaSortie?: readonly unknown[] | null; when?: { coeur?: Coeur }; passive?: readonly { op: string; unite?: string }[] | null }[] };
       refuserLesDes(e.aLaSortie, ctx, 'aLaSortie');
+      if (e.aLEcheance && !e.nonCumulable) ctx.addIssue({ code: 'custom', path: ['aLEcheance'], message: 'Un État à échéance porte une seule durée : « nonCumulable » manque.' });
       (e.variants ?? []).forEach((variante, i) => {
         refuserLesDes(variante.aLaSortie ?? undefined, ctx, `variants.${i}.aLaSortie`);
         const coeur = variante.when?.coeur;

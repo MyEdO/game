@@ -27,7 +27,7 @@ describe('valeur d’un Trait, d’une Taille, d’une Caractéristique et d’u
   const COMPTE = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
   const caracteristique = { id: 'force', type: 'characteristics', label: 'Force', abr: 'F', nature: 'roll', desc: 'Caractéristique de fixture.', source, compteALaValeur: true };
   const competence = { id: idDeFixture('skill', 'competence-de-fixture'), type: 'skills', label: 'Compétence de fixture', characteristic: 'force', acces: 'base', desc: 'Compétence de fixture.', source, compteALaValeur: true };
-  const tailles = { id: 'sizes', type: 'sizes', label: 'Tailles de fixture', source, blessures: BLESSURES_DU_BANC, cranCRB: TABLE, compteAuSurnombre: COMPTE, shipboardEnc: TABLE, footprintSide: TABLE, valeur: { grande: 100 } };
+  const tailles = { id: 'sizes', type: 'sizes', label: 'Tailles de fixture', source, blessures: BLESSURES_DU_BANC, cranCRB: TABLE, compteAuSurnombre: COMPTE, shipboardEnc: TABLE, vehicleEnc: TABLE, footprintSide: TABLE, valeur: { grande: 100 } };
 
   it.each([
     ['un Trait', traits, [trait], '0.provenanceDeLaValeur'],

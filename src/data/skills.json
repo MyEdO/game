@@ -355,7 +355,15 @@
     "desc": "La Conduite d'attelage vous permet de conduire les véhicules – le plus souvent de simples chariots et de lourdes diligences, sans parler des créations plus « expérimentales » des Ingénieurs impériaux – sur les routes de l'Empire avec aussi peu d'incidents que possible.\n\nDans des circonstances normales, si vous possédez la Compétence Conduite d'attelage, aucun Test n'est nécessaire. Si les conditions sont moins idéales – peut-être la route est-elle en mauvais état ou si la météo est détestable –, un Test de Conduite d'attelage est nécessaire. Si vous ne possédez pas la Compétence Conduite d'attelage, un Test sera peut-être nécessaire pour effectuer des manœuvres même basiques. Un Échec Stupéfiant à un Test de Conduite d'attelage signifie que quelque chose de grave s'est produit. Faites un lancer sur le tableau suivant :\n\n| 1d10 | Résultat |\n| --- | --- |\n| 1–2 | Harnais cassé : un cheval (ou équivalent) se libère ; réduisez la vitesse en fonction. |\n| 3–5 | Cahots de la route : les passagers subissent 1 Point de Blessure et la marchandise fragile pourrait être endommagée. |\n| 6–8 | Roue brisée : réussissez un Test de Conduite d'attelage à chaque Round pour éviter l'accident. Les véhicules à deux roues avec une Roue brisée se retrouvent automatiquement Accidentés. |\n| 9–10 | Essieu cassé : le véhicule devient incontrôlable et se retrouve Accidenté. |\n\nAccident : Les occupants de véhicules Accidentés subissent généralement 2d10 Points de Blessure modifiées par le Bonus d'Endurance et les PA, sauf si le véhicule roulait doucement (déterminé par le MJ). Les véhicules Accidentés doivent être réparés par quelqu'un possédant la Compétence de Métier appropriée, comme Métier (Charpentier) ou Métier (Charron). Une roue de secours peut être installée par n'importe qui avec un Test de Conduite d'attelage ou un Test du Métier approprié.\n\nEn combat, la Conduite d'attelage peut être utilisée si les circonstances le permettent – par exemple, si le groupe se trouve dans une diligence attaquée par des hors-la-loi, et que vous souhaitiez percuter un ennemi ou les distancer (voir page 165).",
     "source": {
       "book": "livre-de-base",
-      "page": 120
+      "page": 120,
+      "note": "LDB 09 l.136-154 ; EDOC 07 l.314"
+    },
+    "combatSubstitute": {
+      "role": "defense",
+      "gate": "enMarche",
+      "station": {
+        "id": "conduite"
+      }
     }
   },
   {

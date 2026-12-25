@@ -14,7 +14,7 @@ import { oupsTable, oupsMisfire, incidentDeTirDuCoeur, tableDIncidentDeTir, type
 import type { QualityCapabilities } from '../data/schemas/defs/qualities';
 import { resolveQualities, hasQuality, isUnbreakable, qualiteACapacite } from './qualities/dispatch';
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
-import { TABLE_SALVE_MISFIRE } from './artilleryMisfire';
+import { lireSalveMisfire, TABLE_SALVE_MISFIRE } from './artilleryMisfire';
 import type { DemandeDe } from './ops';
 import type { SourceDeSauvegarde } from './traits/dispatch';
 import { t } from '../i18n';
@@ -114,6 +114,9 @@ export function lireLesOups(die: number, tableau: TableauDeMaladresse, cat: Cata
  *  CRB 036 l.92 ; AA 10 l.274-276 */
 export const jetDuTest = (r: Pick<OupsResolved, 'roll' | 'jetDuTest'>): number => r.jetDuTest ?? r.roll;
 
+/** La clé du dé de la table des Incidents par Salve. AA 10 l.270 */
+export const CLE_DE_LA_TABLE_DE_SALVE = 'salve-table';
+
 /** La clé du dé de la table de la Maladresse, le premier de sa grappe (`desDOups`). */
 export const CLE_TIRAGE = 'tirage';
 
@@ -180,7 +183,7 @@ export function desDOups(c: Combatant, weapon: Weapon, m: Maladresse, des: Reado
   if (estATirer(m) && !des.has(CLE_TIRAGE)) return [{ cle: CLE_TIRAGE, libelle: t('step.maladresse'), lecture: { kind: 'table', tableId: m.tableau } }];
   const r = garanti(oupsTire(m, des, cat), c.id, 'tirage de la Maladresse');
   const out: DemandeDeCasse[] = [];
-  const indice = casseSurMaladresse(weapon, r, cat) ? seuilSolide(c, weapon, cat) : null;
+  const indice = casseSurMaladresse(weapon, r, cat, des) ? seuilSolide(c, weapon, cat) : null;
   if (indice != null) out.push(deSolide(CLE_SOLIDE, indice, weapon.label));
   if (r.kind === 'misfire' && qualiteACapacite(weapon, 'salvo', cat) && !exploseDeSaSalve(weapon, cat)) out.push({ cle: CLE_DE_LA_TABLE_DE_SALVE, libelle: t('step.salveMisfire', { weapon: weapon.label }), lecture: { kind: 'table', tableId: TABLE_SALVE_MISFIRE } });
   if (r.longFeu) out.push({ cle: CLE_LONG_FEU, spec: { n: 1, sides: 100 }, libelle: t('step.longFeu', { weapon: weapon.label, chance: r.longFeu }), lecture: { kind: 'rang' } });
@@ -205,15 +208,13 @@ export const touchesDeLExplosion = (r: OupsResolved, salveRestante: number): num
 export const exploseAuHasard = (arme: Weapon, r: OupsResolved, cat: Catalogue): boolean =>
   !!r.explosion && !!incidentDeTirDuCoeur(cat).equipeAuHasard && !!qualiteACapacite(arme, 'crewedTeam', cat);
 
-/** La clé du dé de la table des Incidents par Salve. AA 10 l.270 */
-export const CLE_DE_LA_TABLE_DE_SALVE = 'salve-table';
-
 /** La clé de LA Sauvegarde Solide d'une Maladresse — celle que chaque cause de cassure lit. */
 export const CLE_SOLIDE = 'solide';
 
-/** LDB 60 l.50 ; LDB 14 l.34 ; CRB 036 l.113 */
-export function casseSurMaladresse(weapon: Weapon, r: OupsResolved, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return hasQuality(weapon, 'bacle', cat) || !!r.explosion;
+/** LDB 60 l.50 ; LDB 14 l.34 ; CRB 036 l.113 ; AA 10 l.274-276 ; EW 19 l.99-101 */
+export function casseSurMaladresse(weapon: Weapon, r: OupsResolved, cat: Catalogue = catalogueDuProcessus(), des?: ReadonlyMap<string, number>): boolean {
+  const salve = des?.get(CLE_DE_LA_TABLE_DE_SALVE);
+  return hasQuality(weapon, 'bacle', cat) || !!r.explosion || (salve !== undefined && lireSalveMisfire(salve, 0, cat).destroyed);
 }
 
 /** LDB 60 l.30 ; LDB 62 l.280 */

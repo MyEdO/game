@@ -1593,6 +1593,8 @@ export interface ShipPoste extends Omit<AuthoredShipPoste, 'engin' | 'ammo' | 's
    *  recharge, consommée au tir. La munition se fixe AU CHARGEMENT : changer la sélection d'une pièce chargée la
    *  DÉCHARGE (arbitrage utilisateur 2026-08-16, AskUserQuestion). */
   loadedAmmoUid?: string;
+  /** La pièce ne tire plus (`refusDeLaPiece`). EW 17 l.32 */
+  horsService?: true;
 }
 
 /** Set d'armes nommé (les 2 mains). `secondaire` ignoré si l'arme `main` est à 2 mains. uids → ItemInstance. */
@@ -1916,9 +1918,9 @@ export interface Combatant {
    *  le joueur l'épingle (`affecterALaStation`) ou la prend (`prendreLaStation`). Orthogonale à `shipRole`. */
   station?: string;
   /** L'état d'une COQUE que des bêtes tirent, d'un Tour à l'autre : son allure en points de Mouvement, le Round de sa
-   *  dernière avance et, tant qu'elle n'est pas finie, les cases qu'elle y a parcourues (`noyau/conduiteDeCoque.ts`).
-   *  SWC 05 l.101, l.141 */
-  conduite?: { allure: number; avanceAuRound?: number; parcouru?: number };
+   *  dernière avance et, tant qu'elle n'est pas finie, les cases qu'elle y a parcourues ; celui d'un engin que meut sa réserve :
+   *  ce Round, et le `trace` que son conducteur lui fait jouer (`noyau/conduiteDeCoque.ts`). SWC 05 l.101, l.141 ; EW 18 l.31-35 */
+  conduite?: { allure: number; avanceAuRound?: number; parcouru?: number; trace?: string };
   /** File transitoire d'attaques gratuites de créature restant à résoudre ce tour (ids de
    *  manœuvre) — pilotée par aiCreatureFreeAttacks à travers la modale de défense. */
   pendingFreeAttacks?: string[];
@@ -1943,7 +1945,7 @@ export interface Combatant {
    *  par `clé:cible` (une fois par chargeur). Posé par `applyTalentFreeAttack`, purgé au franchissement de Round.
    *  CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.500 */
   freeAttacksThisRound?: Partial<Record<string, number>>;
-  /** Les stations de ce VÉHICULE qu'un geste a servies ce ROUND, par id de `stations.json` (`unParRound`) ; purgé avec
+  /** Les stations et les pièces de ce VÉHICULE qu'un geste ou un tir a servies ce ROUND, par id de `stations.json` ou par uid (`unParRound`) ; purgé avec
    *  `freeAttacksThisRound`. EW 16 l.17-31 */
   servisCeRound?: string[];
   /** Dissipation (LDB 46 l.156 : « un seul Sort chaque Round ») — Contre-sort déjà tenté ce Round. */

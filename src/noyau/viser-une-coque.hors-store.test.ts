@@ -136,9 +136,9 @@ describe('la coque offre ses emplacements à la visée', () => {
     viser('essieu');
     viser('nacelle');
     expect(etat().refus?.raison).toMatchObject({ motif: 'choixInconnu', cle: 'nacelle', voies: ['essieu', 'plateau'] });
-    expect(etat().pendingAttack).toMatchObject({ emplacement: 'essieu', location: null });
+    expect(etat().pendingAttack).toMatchObject({ emplacement: { id: 'essieu' }, location: null });
     viser('tete');
-    expect(etat().pendingAttack).toMatchObject({ emplacement: 'essieu', location: null });
+    expect(etat().pendingAttack).toMatchObject({ emplacement: { id: 'essieu' }, location: null });
   });
 });
 

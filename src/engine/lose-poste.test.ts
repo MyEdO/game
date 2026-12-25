@@ -1,7 +1,7 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyCrewHit } from './shipCritical';
+import { applyCrewHit, exposedCrew } from './shipCritical';
 import { applyOps, type GameOp } from './ops';
 import type { Combatant, ShipPoste } from './types';
 import type { ShipCrewHit } from '../data/schemas/catalogue/shipCriticals';
@@ -165,7 +165,7 @@ describe('applyCrewHit — Canon détaché (data-driven, MDG 13 l.763-764)', () 
     const { hull } = hullWith(['mort', 'ko']);
     const mort = sailor('mort', { dead: true });
     const ko = sailor('ko', { wounds: blessuresDeBase(13, 0) });
-    expect(applyCrewHit(hull, [mort, ko], detachTest, undefined, cat).victims).toEqual([]);
+    expect(applyCrewHit(hull, exposedCrew([mort, ko]), detachTest, undefined, cat).victims).toEqual([]);
   });
 
   it('coup CERTAIN (`ops`, MSRC 07 l.82) : ses ops sont rendues pour le rameur ÉPINGLÉ, aucun nœud à ouvrir', () => {

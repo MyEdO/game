@@ -116,6 +116,7 @@ import { hasActiveFlag } from './activeFlags';
 import { applyActiveEffect } from './effetsActifs';
 import { isFromSpell } from './dispel';
 import { isVehicle } from './coque';
+import { tableDeLaCoque } from './shipBuild';
 import { groupMatch } from './groups';
 import { applyOps, resolveWindowDuration } from './ops';
  // cycle runtime (ops→conditions) : appelés au tick/à la dépense, jamais à l'init du module
@@ -1879,6 +1880,7 @@ export function ecoulerLeTourDe(c: Combatant, parId: string, moment: 'debut' | '
  * Décrément des DURÉES à la frontière de Round — SOURCE UNIQUE (effets magiques temporisés, États de
  * sort, contrecoups d'incantation en Rounds, réserve de Focalisation aboutie) : un SEUL point décrémente les
  * `roundsLeft`, appelé par `endOfRound` (hook `end-of-round`, order 10, après les ops récurrentes).
+ * L'État à durée dont l'entrée déclare `aLEcheance` rend sa fin parmi les effets échus.
  * RNG-FREE (décrément + filtre + retraits) → n'altère pas le flux déterministe.
  * Rejoué hors combat par `outOfCombatUpkeep` (les durées en Rounds tickent aussi à l'horloge).
  */
@@ -1909,6 +1911,11 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
     for (const x of inscriptible(c).conditions) if (x.roundsLeft != null) x.roundsLeft -= 1;
     const echu = (x: ConditionInstance) => x.roundsLeft != null && x.roundsLeft <= 0;
     differerReveilDuDormeur(c, echu, cat);
+    // EDOC 07 l.280, l.284
+    for (const { id } of c.conditions.filter(echu)) {
+      const etat = entreeDe('etats', id, cat);
+      if (etat?.aLEcheance) echus.push({ label: etat.label, bonus: 0, duration: { scale: 'rounds', left: 0 }, source: { kind: 'etat', id }, flowAtExpiry: etat.aLEcheance });
+    }
     log.push(...purgerLesEtats(c, echu, cat));
   }
   // Contrecoups d'incantation à durée en Rounds (tables d'Imparfaites/Colère, LDB 46/40).
@@ -2092,9 +2099,14 @@ export function inDeathCondition(c: Combatant, cat: Catalogue = catalogueDuProce
 export const causeDeLaMortLente = (c: Combatant): Extract<CauseDuDeces, { genre: 'agonie' | 'suffocation' }> =>
   (c.suffocationCountdown != null && c.suffocationCountdown <= 0 ? { genre: 'suffocation' } : { genre: 'agonie' });
 
-/** LDB 18 l.15 ; LDB 16 l.105 ; AA 07 l.5 ; AA 10 l.114 ; MDG 13 l.656. */
+/** LDB 18 l.15 ; LDB 16 l.105 ; AA 07 l.5 ; AA 10 l.114 ; MDG 13 l.656 ; EW 19 l.122. */
 export function applyZeroWounds(c: Combatant, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus(), source?: EffectSource): void {
-  if (isInanimate(c) || c.wounds.current > 0) return;
+  if (c.wounds.current > 0) return;
+  if (isInanimate(c)) {
+    const etat = isVehicle(c) ? tableDeLaCoque(c, cat)?.etatAZero?.id : undefined;
+    if (etat && !porteEtat(c, etat)) a.push(...poserLEtat(c, etat, 1, cat, { auteur }));
+    return;
+  }
   const { tablesDuCoeur, regime } = regimeDesBlessures(cat);
   // CRB 038 l.9 et l.96-98 ; CRB 042 l.53-55.
   if (REGIMES_DE_CRITIQUE[tablesDuCoeur].aZero === 'critiquesSeules') {

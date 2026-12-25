@@ -44,7 +44,10 @@ const LIVRE: Required<TableDuCoeur> = {
     'tenue-inappropriee': { mod: -1, echelle: 'dr', ref: 'LDB 46 l.150' },
   },
   viser: { viser: { mod: 20, ref: 'LDB 14 l.52-86' } },
-  'viser-une-localisation': { localisation: { mod: -20, ref: 'LDB 14 l.52-86' } },
+  'viser-une-localisation': {
+    localisation: { mod: -20, ref: 'LDB 14 l.52-86' },
+    'vehicule-en-marche': { mod: -20, ref: 'EDOC 07 l.314 ; SWC 05 l.49' },
+  },
   'superiorite-numerique': {
     'deux-contre-un': { mod: 20, seuil: 2, ref: 'LDB 14 l.110' },
     'trois-contre-un': { mod: 40, seuil: 3, ref: 'LDB 14 l.110' },
@@ -85,6 +88,7 @@ const LIVRE: Required<TableDuCoeur> = {
     'cibler-le-cavalier': { mod: -10, ref: 'LDB 14 l.181' },
   },
   'esquive-montee': { 'esquive-montee': { mod: -20, ref: 'LDB 14 l.184' } },
+  'plate-forme-de-combat': { 'cible-plus-petite': { mod: 2, echelle: 'dr', ref: 'SWC 05 l.157' } },
   'possession-pas-a-sa-taille': { 'possession-pas-a-sa-taille': { mod: -20, ref: 'ADE II 2 l.753' } },
   'cible-dissimulee': {
     penombre: { mod: -20, ref: 'LDB 14 l.75' },
@@ -170,7 +174,10 @@ const CRB: TableDuCoeur = {
     extreme: { mod: -2, echelle: 'dr', plafond: 3, ref: 'CRB 036 l.158' },
   },
   viser: { viser: { mod: 1, echelle: 'dr', ref: 'CRB 036 l.160' } },
-  'viser-une-localisation': { localisation: { mod: -2, echelle: 'dr', ref: 'CRB 036 l.179' } },
+  'viser-une-localisation': {
+    localisation: { mod: -2, echelle: 'dr', ref: 'CRB 036 l.179' },
+    'vehicule-en-marche': { mod: -2, echelle: 'dr', ref: 'EDOC 07 l.314 ; CRB 036 l.179' },
+  },
   'superiorite-numerique': {
     'deux-contre-un': { mod: 1, echelle: 'dr', seuil: 2, ref: 'CRB 036 l.167' },
     encercle: { mod: 2, echelle: 'dr', ref: 'CRB 036 l.167' },
@@ -290,6 +297,12 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
     'avec-elan': { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.76' },
     'sans-elan': { skill: 'athletisme', difficulty: 'intermediaire', ref: 'LDB 15 l.76' },
   },
+  'sauter-en-marche': {
+    'meme-allure': { skill: 'athletisme', difficulty: 'intermediaire', ref: 'EDOC 07 l.328' },
+    'allure-differente': { skill: 'athletisme', difficulty: 'difficile', ref: 'EDOC 07 l.330' },
+  },
+  eperonner: { esquiver: { skill: 'esquive', difficulty: 'intermediaire', ref: 'EW 18 l.37' } },
+  'grimper-sur-un-engin': { grimper: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'EW 19 l.13' } },
   fuite: { 'touche-en-fuyant': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 15 l.66' } },
   'calme-d-approche': {
     'se-rapprocher': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 21 l.27' },

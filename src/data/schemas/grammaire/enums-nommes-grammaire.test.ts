@@ -56,7 +56,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['Condition.who (acteur désigné)', actorRefSchema, { target: 'la cible', caster: 'le lanceur', victime: 'la victime' }],
   ['Condition compare.subject.field', actorFieldSchema, {
     woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche',
-    armureDuCorps: 'Armure portée au corps', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin',
+    armureDuCorps: 'Armure portée au corps', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', piecesEnEtat: 'Pièces en état', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', mouvement: 'Mouvement',
   }],
   ['Condition has.what', hasWhatSchema, {
     group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', arme: 'l’arme tenue', skill: 'la Compétence', objet: 'l’effet de l’objet',
@@ -88,7 +88,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onAttackResolved: 'Après une attaque résolue', onCastResolved: 'Après une incantation résolue',
     onMiscast: 'Sur une Imparfaite', onDistraction: 'En distrayant un adversaire',
     onBattement: 'En battant la lame d’un adversaire', onProtectionPretee: 'En prêtant la protection de son bouclier',
-    onHorsSurete: 'Sa réserve hors de sa plage sûre',
+    onHorsSurete: 'Sa réserve hors de sa plage sûre', onVehiculeBrise: 'Son véhicule brisé en marche', onAllureForcee: 'Lancé plus vite que le pas',
     onDesarmement: 'En désarmant un adversaire', onSaisieEnLAir: 'En saisissant au vol l’arme d’un adversaire désarmé',
     onToucheMalgreLaDefense: 'Touché malgré sa défense réussie', onOwnTestFailed: 'En échouant à un Test', onOwnTestPassed: 'En réussissant un Test',
     onObjetUtilise: 'En utilisant l’objet',

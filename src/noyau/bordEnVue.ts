@@ -9,7 +9,7 @@ import { estUnAeronef } from '../engine/airNavigation';
 import { catalogueDu } from '../engine/catalogueDu';
 import { commerceDOpportunite } from '../engine/seaVoyage';
 import { scoreDuMoral } from '../engine/crewMorale';
-import { etatDeLaJauge, jaugesTenues, palierDeLaJauge } from '../engine/jauges';
+import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, sureteDe } from '../engine/jauges';
 import { vesselNavalTraits } from '../engine/navalTraits';
 import { rationsDeCale } from '../engine/provisions';
 import { stationOuverte, tireLaCoque } from '../engine/shipCritical';
@@ -73,12 +73,13 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
   });
   const activites = semaine ? seaActivitiesCatalog(s.pendingSeaActivities?.escale, cat) : [];
   const jauge = jaugesTenues({ creatureId: v.vehicleId }, cat).find((j) => j.surete);
+  const surete = jauge && (vehicule ? sureteDe(vehicule, jauge, cat) : jauge.surete);
   const { crew: marins, troupe } = shipboardSouls(s);
   return {
     catalogue: cat, nom: nomDuNavire(v, cat), marins, troupe,
     coque, immobile, journee, encLibre: encLibreNominale(s, cat), moral: enVol ? null : scoreDuMoral(v.jauges, cat), eau: v.waterLitres,
     // DPG 30 l.117
-    reserve: jauge?.surete ? { libelle: jauge.label, score: etatDeLaJauge(v.jauges, jauge).score, surete: jauge.surete, bas: palierDeLaJauge(jauge, jauge.surete.min - 1)?.label } : null,
+    reserve: surete ? { libelle: jauge.label, score: etatDeLaJauge(v.jauges, jauge).score, surete, bas: palierDeLaJauge(jauge, surete.min - 1)?.label } : null,
     vivres: v.provisions == null ? null : rationsDeCale(v.provisions),
     roles, stations, attelages, repos: reposAsPoste(),
     // TOS 24 l.9-11 ; MSRC 07 l.38

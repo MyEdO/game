@@ -42,10 +42,11 @@ import { parseRefKey, refKey } from '../engine/careerSlots';
 import { estNeeEnPersonnage } from '../engine/possession';
 import { nomDeLOption, nomDeLOuvrage, ouvrageFixeDe } from '../engine/ouvrages';
 import { locationLabel, type Combatant, type OuvrageEnCours } from '../engine/types';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { cleDuTravail } from '../engine/repair';
 import { competencesDeLAtelier } from './entreprises';
 import { testeDeLaCle } from '../engine/skills';
-import { libelleDuTeste } from './rollSeam';
+import { libelleDuTeste, stepPrecision } from './rollSeam';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { travelModeLabels, travelVehicles, vehicleTravel } from '../engine/travel';
 import { actionsDe, libelleDAction } from './monde/usable';
@@ -422,10 +423,12 @@ const lesAmbitions = (s: JeuDesDesignations) => [...ambitionsDeLaPartie(s.campai
 const lieuxDeLattaque = (s: Parameters<Designation['lire']>[0]) => {
   const cat = catalogueDu(s);
   const cible = inBattleId(s.battle, s.pendingAttack?.targetId);
-  const lieux = cible ? lieuxVisables(cible, cat) : LOCALISATIONS_A_L_ECRAN.map((location) => ({ location, emplacement: undefined }));
-  return lieux.map((l) => l.location !== undefined
-    ? { id: l.location, label: locationLabel(l.location, cible?.bodyShape) }
-    : { id: l.emplacement, label: refLabel('localisationsDeCoque', { id: l.emplacement }, undefined, cat) });
+  const lieux = cible ? lieuxVisables(cible, cat) : LOCALISATIONS_A_L_ECRAN.map((location) => ({ location }));
+  return lieux.map((l) => {
+    if (l.location !== undefined) return { id: l.location, label: locationLabel(l.location, cible?.bodyShape) };
+    const lieu = refLabel('localisationsDeCoque', { id: l.emplacement }, undefined, cat);
+    return l.piece ? { id: l.piece.uid, label: stepPrecision(lieu, dataLabel(l.piece.label)) } : { id: l.emplacement, label: lieu };
+  });
 };
 /** Les combattants ; hors combat, le groupe et les bêtes qui y agissent (`betesActrices`). VDM 02 l.511 */
 const lesCombattants = (s: Jeu) => avecLaBataille(s, s.battle ? s.party : [...s.party, ...betesActrices(s)]);

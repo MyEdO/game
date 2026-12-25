@@ -439,8 +439,10 @@ describe('à l’attelage (AA 10 l.328 ; EDOC 07 l.253-286)', () => {
   it('au pas, un élément cassé n’est pas un Accident ; Endommagé au départ, le véhicule va au pas (EDOC 07 l.276-284)', () => {
     cocher();
     ecrire({ evasion: 13, auPas: ['a'] });
-    round({ dr: () => -7, adverse: () => -3, de: (e) => (e.table ? 85 : 1) });
+    const vues = round({ dr: () => -7, adverse: () => -3, de: (e) => (e.table ? 85 : 1) });
     expect(acteur('b').wounds.max - acteur('b').wounds.current, 'une Blessure à chaque occupant').toBe(1);
+    expect(vues.filter((e) => e.kind === 'testDeclencheEnBande').map((e) => e.participants!.map((r) => [r.id, r.teste, r.difficulty])), 'le cocher seul tâche de ne pas tomber (EDOC 07 l.268)')
+      .toEqual([[['a', { skill: { id: 'athletisme' } }, 'intermediaire']]]);
     cocher();
     const { travelPlan } = banc.getState();
     poserLEtat(travelPlan!.vehicle!, 'vehicule-endommage', 1, catalogue);

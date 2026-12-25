@@ -161,9 +161,17 @@
 | *Steam Gun* | 50 CO | 10 | Exotique | 20 | +6 | *Dangerous, Blast 5* |
 | *Helblaster Tri-Gun* | 500 CO | 75 | Exotique | 130 | +9 | *Blackpowder, Dangerous, Reload 4, Salvo 3* |
 
-- ***Steam Gun*** : tous à 5 yards de la cible et entre elle et le tank ; un seul Test opposé à l’Esquive de chacun ; +6 Dégâts, PA ignorés, sans Avantage (l.66).
+- ***Steam Gun*** : une cible à 20 yards au plus ; tous les Personnages à 5 yards d’elle, ou entre elle et le tank, sont frappés. Un seul jet de Projectiles (Ingénierie), opposé à l’Esquive de chacun ; qui n’esquive pas subit +6 et le DR, moins son Bonus d’Endurance, sans ses PA ; le tireur ne gagne ni ne perd d’Avantage (l.66).
 - ***Crewed*** : l’équipe possède la Compétence ; sous l’effectif, recharge doublée, puis *Imprecise*, puis *Dangerous* (l.68-89).
-- ***Salvo*** : autant de tirs que l’indice, −10 cumulé par tir de plus au même Tour ; une recharge rend un tir ; un raté tire sa table au d10 (l.91-110).
+- ***Salvo*** : autant de tirs que l’indice, −10 cumulé par tir de plus au même Tour ; elle se recharge à 0 (l.93, l.104, l.110).
+- Un raté d’une arme à *Salvo* joue d’abord son effet, puis cette table (l.97-102, l.106) ; le chiffre des unités du tir y sert de DR :
+
+| d10 | Effet |
+|---|---|
+| 1-4 | tous les servants subissent les Dégâts entiers au bras principal ; l’arme est détruite |
+| 5-7 | de même, à une Localisation au hasard |
+| 8-9 | de même, une fois par point de *Salvo* restant |
+| 10 | un tir par point de *Salvo* restant, dans une direction au hasard, à d100 yards : qui se trouve entre l’arme et ses points de chute fait un Test d’Esquive Très Difficile (−30) ou est touché |
 
 > **Verbatim** (`EW 19 l.7`) : « A gunner cannot choose to use a Steam Tank weapon if attacking would reduce the vehicle to below 0 Steam Points. »
 
@@ -182,7 +190,11 @@
 - Taille *Énorme* : +40 aux tirs, +10 en mêlée à qui est *Grand* ou plus petit (l.118).
 - Endurance 80, Blessures 80, ni Localisation ni Critique ordinaire (l.120). À 0 Blessure, il est détruit (l.122).
 - Un incident se tire à 20 Blessures ou plus d’une seule attaque, ou à un Critique qui en inflige une au moins (l.124).
-- Attaque ciblée (−20) : roues, arme, chaudière ou accès, qui changent l’incident tiré (l.126-131).
+- Attaque ciblée (−20), qui change l’incident qu’elle cause (l.126) :
+  - les **roues** : *Weapon Disabled* devient *Immobilised* (l.128) ;
+  - une **arme** au choix : *Out of Control* et *Immobilised* deviennent *Weapon Disabled* (l.129) ;
+  - la **chaudière** : *Leaking Steam* et *Overheating* s’appliquent deux fois (l.130) ;
+  - un **accès**, trappe ou porte : aucun incident, l’accès est détruit et l’équipage se frappe directement (l.131).
 
 > **Verbatim** (`EW 19 l.120`) : « For purposes of absorbing Damage, Steam Tanks have 80 Toughness (reducing all incoming Damage by their Toughness Bonus of 8), and 80 Wounds. »
 

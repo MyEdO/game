@@ -63,7 +63,7 @@ import { targetArc } from './monde/fireArc';
 import type { routeVers } from './conduiteDeCoque';
 import { capEnCombat } from './planDeNavire';
 import { bearingPostes } from './monde/shipBattery';
-import { serveTargetPoste, isPosteManned, vehiculeDeBord } from './monde/shipPostes';
+import { bordQuiSepare, serveTargetPoste, isPosteManned, vehiculeDeBord } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
 import { opsContreUnAdversaire, spellOps, spellOpsVisees, testDeLAuteur, walkFlow } from '../engine/flowCore';
 import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
@@ -297,7 +297,7 @@ function piecesQuiVoient(get: Get, ship: Combatant, side: ShipPoste['side'], tar
   return piecesQuiTirent(get, ship, side).filter((p) => {
     const chef = p.crewIds?.length ? inBattleId(battle, p.crewIds[0]) : undefined;
     const tireur = chef?.pos && !chef.outOfRencontre && !isOutOfAction(chef, cat) ? chef : ship;
-    return !castTargetSightBlocked(get, pointDeVueDe(tireur, tireur.pos!), target);
+    return !castTargetSightBlocked(get, tireur, pointDeVueDe(tireur, tireur.pos!), target, p.item.uid);
   });
 }
 
@@ -470,6 +470,8 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   if (horsDAtteinte) {
     return { reason: horsDAtteinte === 'horsDeLaRoute' ? 'range' : horsDAtteinte, raison: horsDAtteinte === 'interdite' ? { motif: 'cibleNonVivante', qui: nomDe(target), attaque: dataLabel(option.label) } : horsDAtteinte === 'horsDeLaRoute' ? { motif: 'horsDeLaRoute', qui: nomDe(target) } : { motif: horsDAtteinte === 'range' ? 'cibleHorsDePortee' : 'ligneDeVueMasquee' } };
   }
+  const piece = option.def?.arme === undefined ? null : firedAttackBlock(get, active, target, option.def.arme); // EW 19 l.5-7, l.66
+  if (piece) return { reason: piece.motif, raison: piece };
   if (!plan) return null;
   // Le Mouvement paie l'attaque : aucun ne reste pour l'approche. LDB 85 l.314 ; CRB 115 l.374
   if (option.cost.movement && plan.kind !== 'attaque' && plan.kind !== 'bloque') return { reason: 'range', raison: { motif: 'meleeOutOfRange' } };
@@ -652,7 +654,7 @@ function dualAffordance(get: Get, _active: Combatant, target: Combatant): HoverT
 /** Le Test que jette `active` pour la manœuvre `option`, nommé : son attaque (`testDeLAttaquant`), à défaut le Test de l'auteur
  *  que porte son Flow (`testDeLAuteur`), sinon aucun. #7491 */
 function testDeLaManoeuvre(active: Combatant, { id, def }: AttackOption, cat: Catalogue): { skill?: string } {
-  const a = attaqueDeCle(traitsPortes(active, cat), id, cat);
+  const a = attaqueDeCle(traitsPortes(active, cat), id, cat, active);
   const test = a?.def.stat ? testDeLAttaquant(active, a, 0, cat).teste : def?.effects.map((e) => testDeLAuteur(e.flow)).find(Boolean);
   return test ? { skill: testSkillLabel(test, cat) } : {};
 }
@@ -719,12 +721,12 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     return;
   }
   if (!plan || plan.kind === 'bloque') return lancerLaManoeuvre(get, set, active, option, target);
-  // Tap 2 : COMMIT. Choix parmi les corps de la case (LDB 14 l.181) AVANT toute résolution — on n'ouvre la
+  // Tap 2 : COMMIT. Choix parmi les corps de la case qu'aucun bord fermé ne cache (LDB 14 l.181 ; EW 16 l.11) AVANT toute résolution — on n'ouvre la
   // modale qu'une fois (skipMountChoice évite la ré-entrée après le choix).
   if (!opts?.skipMountChoice) {
     const porteur = corpsQuiPorte(battle.combatants, target);
     const ids = [...battle.combatants.filter((c) => c !== porteur && corpsQuiPorte(battle.combatants, c) === porteur), porteur]
-      .filter((c) => c.kind !== 'heros' && !isOutOfAction(c, cat)).map((c) => c.id);
+      .filter((c) => c.kind !== 'heros' && !isOutOfAction(c, cat) && !bordQuiSepare(battle.combatants, active, c, cat)).map((c) => c.id);
     if (ids.length > 1) {
       set({ pendingMountTarget: { ids, intentionId: opts?.intentionId } });
       return;

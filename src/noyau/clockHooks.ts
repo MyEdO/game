@@ -20,8 +20,8 @@ import { TIME_COST } from '../engine/timeCost';
 import { catalogueDu } from '../engine/catalogueDu';
 import { isVehicle } from '../engine/coque';
 import { flattenFlow, isEffectOp, walkFlow } from '../engine/flowCore';
-import { etatDeLaJauge, jaugesTenues, varier, type Jauge, type JaugesPortees } from '../engine/jauges';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { etatDeLaJauge, jaugesTenues, sureteDe, varier, type Jauge } from '../engine/jauges';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import { EXPOSURE_LADDER } from '../engine/corruption';
 import type { OpsCtx, SourceDExposition } from '../engine/ops';
@@ -124,16 +124,16 @@ type JeuAuCatalogue = Jeu & Partial<CatalogueDeLaPartie>;
 const reserveSousHorloge = (coque: Combatant, s: JeuAuCatalogue): Jauge | undefined =>
   jaugesTenues(coque, catalogueDu(s)).find((j) => j.surete && j.effects?.some((e) => e.trigger === 'onHorloge'));
 
-/** Le score de `jauge` parmi les jauges `portees` est-il hors de sa plage sûre ? */
-function horsSurete(jauge: Jauge, portees: JaugesPortees | undefined): boolean {
-  const { score } = etatDeLaJauge(portees, jauge);
-  return !!jauge.surete && (score < jauge.surete.min || score > jauge.surete.max);
+/** Le score de la `jauge` de `coque` est-il hors de sa plage sûre (`sureteDe`) ? */
+function horsSurete(coque: Combatant, jauge: Jauge, cat: Catalogue): boolean {
+  const { score } = etatDeLaJauge(coque.jauges, jauge), surete = sureteDe(coque, jauge, cat);
+  return !!surete && (score < surete.min || score > surete.max);
 }
 
 /** Une coque hors bataille a-t-elle sa réserve hors de sa plage sûre, l'horloge la déplaçant (`reserveSousHorloge`) ? */
 export const reserveEpuisee = (s: JeuAuCatalogue): boolean => coquesHorsBataille(s).some((c) => {
   const jauge = reserveSousHorloge(c, s);
-  return !!jauge && horsSurete(jauge, c.jauges);
+  return !!jauge && horsSurete(c, jauge, catalogueDu(s));
 });
 
 /** Les minutes d'un pas de `minutes` que l'horloge avance d'un trait hors combat : jusqu'à celle où une réserve quitte sa plage
@@ -148,7 +148,7 @@ export function pasDeLaReserve(get: Get, minutes: number): number {
   for (const coque of coquesHorsBataille(s)) {
     const jauge = coque.dead ? undefined : reserveSousHorloge(coque, s);
     if (!jauge) continue;
-    if (horsSurete(jauge, coque.jauges)) return Math.min(pas, TIME_COST.combatRound);
+    if (horsSurete(coque, jauge, cat)) return Math.min(pas, TIME_COST.combatRound);
     const essai = structuredClone(coque);
     const sources = sourcesACadence(get, essai);
     for (const { minute, cle, rang } of echeancesDuPorteur(get, essai, pas).sort((a, b) => a.minute - b.minute)) {
@@ -159,7 +159,7 @@ export function pasDeLaReserve(get: Get, minutes: number): number {
         if (o.op !== 'jauge' || o.jauge.id !== jauge.id || typeof o.delta !== 'number') continue;
         essai.jauges = { ...essai.jauges, [jauge.id]: varier(etatDeLaJauge(essai.jauges, jauge), jauge, o.delta).etat };
       }
-      if (!horsSurete(jauge, essai.jauges)) continue;
+      if (!horsSurete(essai, jauge, cat)) continue;
       pas = minute - s.gameTime;
       break;
     }

@@ -17,6 +17,7 @@ import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type 
 import { t } from '../i18n';
 import { reecrireFlow } from './flowCore';
 import type { TraitInstance, TraitList } from './statEntry';
+import { effectiveWeaponDamage } from './weaponDamage';
 import { libelleDeDifficulte, type Combatant, type Difficulty, type Weapon } from './types';
 
 type BreathTypeData = EntreeDuDataset<'breathTypes'>;
@@ -44,6 +45,8 @@ export interface EtatDeComposition {
   roundsDeFumee?: number;
   /** La fumée fait suffoquer. CRB 070 l.453 ; CRB 115 l.48 */
   suffocation?: true;
+  /** L'uid de la pièce servie d'où part la manœuvre (`attaqueDeLaPiece`). EW 19 l.7 */
+  arme?: string;
 }
 
 /** Une manœuvre telle que la joue le résolveur : son entrée de catalogue, et l'état de sa composition. */
@@ -251,17 +254,28 @@ function clesDesAttaques(attaques: CreatureAttack[]): CreatureAttack[] {
   });
 }
 
-/** L'attaque naturelle de clé `cle` parmi celles que les Traits octroient. */
-export const attaqueDeCle = (traits: TraitList, cle: string, cat: Catalogue = catalogueDuProcessus()): CreatureAttack | undefined =>
-  creatureAttacks(traits, cat).find((a) => a.cle === cle);
+/** L'attaque que lance la pièce que sert `servant`, quand sa fiche porte une manœuvre : ses Dégâts en sont l'Indice. EW 19 l.66 */
+function attaqueDeLaPiece(servant: Pick<Combatant, 'weapons' | 'mannedPoste'>, cat: Catalogue): CreatureAttack | undefined {
+  const piece = servant.weapons.find((w) => w.uid !== undefined && w.uid === servant.mannedPoste?.item.uid);
+  const def = piece && entreeDe('maneuvers', entreeDe('siegeEngines', piece.trappingId, cat)?.manoeuvre?.id, cat);
+  if (!piece || !def) return undefined;
+  const indice = effectiveWeaponDamage(piece, { bf: 0, passif: 0 }, cat);
+  return { ...attaqueSansTrait({ ...def, arme: piece.uid }), cle: CLE_DE_LA_PIECE, bonus: indice, indice };
+}
+
+/** La clé de l'attaque de la pièce servie, celle de son offre (`availableAttacks`). */
+const CLE_DE_LA_PIECE = 'poste';
+
+/** L'attaque de clé `cle` parmi celles que les Traits octroient, ou celle de la pièce que sert `servant`. */
+export const attaqueDeCle = (traits: TraitList, cle: string, cat: Catalogue = catalogueDuProcessus(), servant?: Pick<Combatant, 'weapons' | 'mannedPoste'>): CreatureAttack | undefined =>
+  (cle === CLE_DE_LA_PIECE ? servant && attaqueDeLaPiece(servant, cat) : creatureAttacks(traits, cat).find((a) => a.cle === cle));
 
 /** L'Avantage que débite `def` sur `elan` dépensable : tout en mode `tout`, son prix sinon. LDB 85 l.170, l.282 */
 export const prixSurLElan = (def: Pick<ManeuverDef, 'coutEnAvantage' | 'modeDAvantage'>, elan: number): number =>
   (def.modeDAvantage === 'tout' ? elan : def.coutEnAvantage);
 
-/** Attaque d'une manœuvre ouverte par l'écart de Taille (`ecartDeTailleMin`) : aucun trait ne la porte,
- *  aucune instance n'en module l'Indice. LDB 85 l.387 ; LDB 85 l.344 */
-function attaqueDEcart(def: ManeuverDef): CreatureAttack {
+/** Attaque d'une manœuvre qu'aucun trait ne porte : aucune instance n'en module l'Indice. LDB 85 l.387 ; LDB 85 l.344 */
+function attaqueSansTrait(def: ManoeuvreComposee): CreatureAttack {
   return {
     cle: def.id, kind: def.kind, label: def.label, bonus: 0, indice: 0, def, trigger: def.activation, avantage: def.coutEnAvantage,
     ...(def.stat ? { stat: def.stat } : {}), ...(def.modeDAvantage ? { modeDAvantage: def.modeDAvantage } : {}),
@@ -272,7 +286,7 @@ function attaqueDEcart(def: ManeuverDef): CreatureAttack {
  *  chaque manœuvre d'écart de Taille, une fois par DÉFINITION — tout combattant y a droit, héros compris.
  *  Lue par la barre d'attaques, la file de l'IA, le coût, l'arme et les effets d'une gratuite. LDB 85 l.387 */
 export function attaquesNaturelles(traits: TraitList, cat: Catalogue = catalogueDuProcessus()): CreatureAttack[] {
-  return [...creatureAttacks(traits, cat), ...collectionDuCatalogue('maneuvers', cat).filter((d) => d.ecartDeTailleMin != null).map(attaqueDEcart)];
+  return [...creatureAttacks(traits, cat), ...collectionDuCatalogue('maneuvers', cat).filter((d) => d.ecartDeTailleMin != null).map(attaqueSansTrait)];
 }
 
 /** L'attaque naturelle de la manœuvre `maneuverId` dans la liste unique (`attaquesNaturelles`). */

@@ -374,8 +374,8 @@ const NOMMES = [
   'toujours|competenceAvancee',
   // `testType` d'un `skillDRBonus` : tous les Tests d'équipage (MDG 14 l.189, l.200).
   'tous',
-  'tous|un',
   'tous|unSuffit|pourSoi|compter',
+  'tous|un|attelageCompris',
   'intermedeOuTrahison|prochainRegain',
   'toutes|longues|flancs|devant',
   'intermediaire|complexe|difficile|tresDifficile',
@@ -529,8 +529,8 @@ const NOMMES = [
   'soi|allie|adversaire|groupe|neutre|hostile',
   'target|caster|victime',
   'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|terrainsDElection|astres|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
-  'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|armureDeMetal|enCourse|meilleureArme|armesAPoudre|joursSansManger|initiativeDeCombat|age|blessuresCritiques|destin',
-  'onHit|onCrit|onCritSubi|onWoundLoss|onSlain|onDeath|onZeroWounds|onMutation|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onEtatPsychologique|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onHorsSurete|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption|onBoisson|onIssueChoisie',
+  'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|armureDeMetal|enCourse|meilleureArme|armesAPoudre|piecesEnEtat|joursSansManger|initiativeDeCombat|age|blessuresCritiques|destin|mouvement',
+  'onHit|onCrit|onCritSubi|onWoundLoss|onSlain|onDeath|onZeroWounds|onMutation|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onEtatPsychologique|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onHorsSurete|onVehiculeBrise|onAllureForcee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption|onBoisson|onIssueChoisie',
   'soi|victime|engages|empoigne|maitre|cavalier|temoins|invocation|aBord|sonVehicule',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
@@ -639,7 +639,8 @@ const NOMMES = [
   '$indice',
   // `grantFreeAttack.frappeurs`, `.contre` et `pourChaque.qui` (#7491) : ceux du bord de l'auteur, le corps que choisit leur
   // riposte, et les adversaires Engagés, SWC 05, HEPG 30.
-  'aBord',
+  'aBord|attelage',
+  'choc',
   'sonBord',
   'engages',
   // `cleDeTableDuDomaineSchema` (`defs/domains.ts`) : la clé de rôle d'une table d'un Domaine (`tables`), visée par
@@ -662,6 +663,8 @@ const NOMMES = [
   'heros|groupe',
   // `ActivityDef` › `contre` (#7672) : contre qui se joue le combat d'une Activité de round de bataille (ADE II 08).
   'troupe|chef',
+  // `combatSubstitute.gate` (`defs/skills.ts`, #7491) : l'accès de la substitution, LDB 09 l.204-207 ; EDOC 07 l.314.
+  'peur|enMarche',
   // `posteDuLieuSchema` (#7672) : le poste d'un homme dans l'effectif d'un lieu.
   'garnison|guet|milice',
   // La gravité d'une table d'Incantations Imparfaites et d'une relance : LDB 46 l.34, l.58 ; LDB 40 l.54.

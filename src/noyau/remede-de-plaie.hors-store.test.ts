@@ -33,7 +33,7 @@ const livre = {
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'regles.json': REGLES_DE_GUERISON,
   'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du témoin',
-    blessures: BLESSURES_DU_BANC, cranCRB: neutre, compteAuSurnombre: neutre, shipboardEnc: neutre, footprintSide: neutre },
+    blessures: BLESSURES_DU_BANC, cranCRB: neutre, compteAuSurnombre: neutre, shipboardEnc: neutre, vehicleEnc: neutre, footprintSide: neutre },
   'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],
   'symptoms.json': [{ id: symptome, type: 'symptoms', label: 'Symptôme du témoin', source, capabilities: { infectionDePlaie: { id: maladie } } }],
   'maladies.json': [{ type: 'maladies', id: maladie, label: 'Maladie du témoin', source, contractDifficulty: 'intermediaire',

@@ -90,7 +90,6 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/dispel.ts', 'Dissipation de magie'],
   ['src/engine/disponibilite.ts', 'Disponibilité des objets (achat)'],
   ['src/engine/domainAttributes.ts', 'Attributs de domaine de magie'],
-  ['src/engine/drivingMishap.ts', 'Mésaventure de conduite (véhicule)'],
   ['src/engine/drunkenness.ts', 'Ivresse, alcool'],
   ['src/engine/duration.ts', "Durée d'effet"],
   ['src/engine/effetsActifs.ts', 'Pose et remplacement des effets actifs'],

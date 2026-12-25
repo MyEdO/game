@@ -515,9 +515,17 @@ export type RaisonDuRefus =
   | { motif: 'manoeuvreFermee'; manoeuvre: NomDeDonnee; condition: Condition }
   /** `minute` : celle de `gameTime` où elle rouvre. */
   | { motif: 'manoeuvreEnDelai'; manoeuvre: NomDeDonnee; minute: number }
-  | { motif: 'attelageIncomplet' | 'vehiculeALArret' | 'vehiculeDejaAvance' }
+  | { motif: 'attelageIncomplet' | 'vehiculeHorsDUsage' | 'vehiculeALArret' | 'vehiculeDejaAvance' | 'vehiculeSansChoc' }
+  /** L'État `etat` du véhicule arrête sa marche. EW 17 l.20 */
+  | { motif: 'vehiculeArrete'; etat: NomDeDonnee }
+  /** L'État `etat` du véhicule en fait une épave. EW 19 l.122 */
+  | { motif: 'vehiculeEpave'; etat: NomDeDonnee }
   | { motif: 'stationDejaServie'; station: NomDeDonnee }
-  /** Le véhicule n'a que `reserve` points de `jauge`, la manœuvre en coûte `cout`. */
+  | { motif: 'bordFerme' }
+  | { motif: 'pieceDejaTiree' | 'pieceHorsService'; arme: NomDeDonnee }
+  | { motif: 'tropGrandPourLaPlace'; qui: NomDeDonnee; vehicule: NomDeDonnee }
+  | { motif: 'allieRetenu'; qui: NomDeDonnee }
+  /** Le véhicule n'a que `reserve` points de `jauge`, le geste en coûte `cout`. */
   | { motif: 'reserveDuVehicule'; jauge: NomDeDonnee; cout: number; reserve: number }
   | { motif: 'horsDeLaRoute'; qui: NomDeDonnee }
   | { motif: 'bourseInsuffisante'; cout: Money }
@@ -1198,7 +1206,7 @@ export type GesteJoue =
   | { verbe: 'agirEnDernier' }
   | { verbe: 'franchir'; passage: 'escalade' | 'rebord' }
   | { verbe: 'virerDeBord'; cap: Dir8 }
-  | { verbe: 'avancer' | 'secarter'; cases: number; echelle?: Echelle; cap: Dir8 }
+  | { verbe: 'avancer' | 'reculer' | 'secarter'; cases: number; echelle?: Echelle; cap: Dir8 }
   | { verbe: 'accepterLOffre'; offre: PlayerText; lieu?: PlayerText }
   | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'seMenager' | 'continuerAPied' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' }
   | { verbe: 'prendreLeNavire'; navire: Designe }

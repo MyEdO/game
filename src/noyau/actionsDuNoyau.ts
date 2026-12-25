@@ -162,8 +162,9 @@ export interface VerbesDeLaBarre {
   /** Entrée en Frénésie d'un héros (LDB 21 l.31) : ouvrir la modale, lancer le Test de FM, Chance/Résilience, appliquer. */
   entrerEnFrenesie: () => void;
   /** Capacité SUR SOI octroyée par un trait (Métamorphose humain↔hybride de l'Enfant d'Ulric) : résout la
-   *  manœuvre `ciblage:'soi'` sur l'acteur et consomme l'Action (la 2ᵉ vient du `loseTurn` de ses effets). */
-  manoeuvrerSurSoi: (maneuverId: IdDeManoeuvre) => void;
+   *  manœuvre `ciblage:'soi'` sur l'acteur et consomme l'Action (la 2ᵉ vient du `loseTurn` de ses effets). Celle qui mène un
+   *  engin montre d'abord la route de `trace` (`battle.preview`), un pas par point ; le même tracé rejoué l'engage. EW 18 l.31-35 */
+  manoeuvrerSurSoi: (maneuverId: IdDeManoeuvre, trace?: HorsDesignation<string>) => void;
   /** Combat monté (cadre : LDB 14 l.175-187) : enfourcher une monture libre adjacente / en descendre.
    *  Coût = MOUVEMENT sans jet ni Action — MAISON [entériné 2026-07-17] (« Met les en Maison pour le
    *  moment », #526 ; aucune clause de coût citable, LDB 14/15/09 + AA 9 fouillés en entier) ;
@@ -177,7 +178,7 @@ export interface VerbesDeLaBarre {
   calmerLaMonture: (etat: IdDeCondition) => void;
   /** Le cavalier actif fait attaquer sa monture. AA 09 l.27-30 */
   dirigerLaMonture: (cibleId: IdDeCombattant) => void;
-  /** L'actif, à bord ou au contact du véhicule `vehiculeId` de son camp, y prend la station `station` (`stationsAPrendre`) ;
+  /** L'actif, à bord ou au contact du véhicule `vehiculeId`, y prend la station `station` (`stationsAPrendre`) ;
    *  en changer est le même geste. Refusée quand elle est pleine (`vehicles.json › stations[].nombre`). Même coût que
    *  `monterEnSelle` : le Mouvement, sans jet ni Action. */
   prendreLaStation: (vehiculeId: IdDeCombattant, station: IdDeStation) => void;

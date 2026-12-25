@@ -934,7 +934,7 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
     for (const arme of armes) {
       const cible = champ(formulaireDe('zone', arme, CADRE_VIDE), arme, 'onCross', 0, 'onHitEffects', 0, 'on');
       const variantes = unionDuNoeud(cible.noeud)?.variantes;
-      expect(variantes).toHaveLength(3);
+      expect(variantes).toHaveLength(4);
       expect(choixDuNoeud(variantes?.find((v) => v.libelle === 'Cible désignée')?.noeud)?.map((c) => c.valeur)).toContain('victime');
     }
     const horsObjet = ['zone/onCross/0<op=condition>/resolveWindow', 'declencheur/flow<kind=effet>/effet<type=ops>/ops/0<op=navireMod>/jusqua'];

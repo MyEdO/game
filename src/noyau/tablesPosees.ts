@@ -45,6 +45,7 @@ import type * as cibleAcquise from './cibleAcquise';
 import type * as combatEffects from './combatEffects';
 import type * as combatFlow from './combatFlow';
 import type * as critiqueDeNavire from './critiqueDeNavire';
+import type * as problemeDeVehicule from './problemeDeVehicule';
 import type * as ventVariable from './ventVariable';
 import type * as jaugesALaPorte from './jaugesALaPorte';
 import type * as maladiesALaPorte from './maladiesALaPorte';
@@ -146,6 +147,7 @@ export type GenreDEtape =
   | (typeof combatEffects.GENRES_D_ETAPE)[number]
   | (typeof combatFlow.GENRES_D_ETAPE)[number]
   | (typeof critiqueDeNavire.GENRES_D_ETAPE)[number]
+  | (typeof problemeDeVehicule.GENRES_D_ETAPE)[number]
   | (typeof ventVariable.GENRES_D_ETAPE)[number]
   | (typeof jaugesALaPorte.GENRES_D_ETAPE)[number]
   | (typeof maladiesALaPorte.GENRES_D_ETAPE)[number]

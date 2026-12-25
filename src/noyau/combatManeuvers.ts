@@ -14,13 +14,15 @@ import { traitsPortes } from '../engine/talentsPossedes';
 import { campOf, type Camp } from '../engine/relations';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
-import { Combatant, DIFFICULTE_PAR_DEFAUT, type CharKey, type Difficulty, type Weapon, CHAR_LABELS } from '../engine/types';
+import { Combatant, DIFFICULTE_PAR_DEFAUT, type CharKey, type Difficulty, type ShipPoste, type Weapon, CHAR_LABELS } from '../engine/types';
 import { elanDe, poserLElan, regleDElanJoue } from '../engine/elan';
 import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
-import { attelageComplet, routeVers } from './conduiteDeCoque';
-import { stationTenue, vehiculeDeBord } from './monde/shipPostes';
+import { attelageComplet, marcheDe, routeDuTrace, routeVers } from './conduiteDeCoque';
+import { bordQuiSepare, posteDeLaBataille, stationTenue, vehiculeDeBord } from './monde/shipPostes';
+import { vehiculeHorsDUsage } from './problemeDeVehicule';
+import { etatAZeroTenu } from '../engine/shipBuild';
 import { etatDeLaJauge, jaugeDuCatalogue, tientLaJauge } from '../engine/jauges';
 import { contexteDeQuiSOppose, rollFrozenOpposedAttacker } from './combat/triggeredTest';
 import { gacherLaVisee } from './visee';
@@ -33,10 +35,13 @@ import {
 import { conditionsTenues } from './soldeDuJet';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
 import {
+  type DefenseMode,
+  type ModeDeDefenseArmee,
   defenseValue,
   defenseBaseValue,
   DEFENSE_LABEL,
   baseTestModLines,
+  lignesDuRound,
   weaponSkillId,
   attackTestOf,
   freeAttackWeapon,
@@ -46,10 +51,11 @@ import {
   armeDeLaParadeOuDeLaMain,
   armeDeMainPrincipale,
 } from '../engine/combat';
+import { defenseDuVehicule, seDeplace } from '../engine/coque';
 import { isInanimate, peutLancerLeTest, vivante } from '../engine/structures';
 import { estJete, type TestResult } from '../engine/tests';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
-import { hasSkillAdvance, meilleurTestDe, membreAuTest, testValue, possesses, peutTenter, type TestDesigne } from '../engine/skills';
+import { effectiveSkillCharKey, hasSkillAdvance, meilleurTestDe, membreAuTest, testValue, possesses, peutTenter, type TestDesigne } from '../engine/skills';
 import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend, effetActif } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { tetesDe } from '../engine/tetesMultiples';
@@ -109,9 +115,9 @@ import {
 } from './monde/footprint';
 import { type Scene } from './monde/scene';
 import type { IdDIntimidation } from './designations';
-import type { PlayerText } from '../i18n/playerText';
+import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import { profilDuPorteur } from '../engine/statblock';
-import { fearsBy } from '../engine/skillCombatApps';
+import { combatSubstitute, fearsBy } from '../engine/skillCombatApps';
 import { valeurDuChefDeGuerre } from './monde/commandTeam';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { tileKey, type Pt } from './monde/path';
@@ -320,6 +326,37 @@ function stationAUnGeste(battle: BattleState, c: Combatant, def: Pick<ManeuverDe
   return coque && station && donnee && entreeDe('vehicles', coque.creatureId, cat)?.stations?.some((s) => s.unParRound && s.station.id === station.id) ? { coque, station } : undefined;
 }
 
+/** Pourquoi la réserve de `coque` ne paie pas `cout` : elle y passerait sous 0. Lu par l'offre, le geste, le tir et l'IA.
+ *  EW 16 l.17-31 ; EW 19 l.7 */
+function refusDuPrix(coque: Combatant | undefined, { en, points }: NonNullable<ShipPoste['cout']>, cat: Catalogue): RaisonDuRefus & { motif: 'reserveDuVehicule' } | null {
+  const jauge = jaugeDuCatalogue(en.id, cat);
+  const reserve = coque && tientLaJauge(coque, jauge, cat) ? etatDeLaJauge(coque.jauges, jauge).score : 0;
+  return reserve < points ? { motif: 'reserveDuVehicule', jauge: dataLabel(jauge.label), cout: points, reserve } : null;
+}
+
+/** L'État de `coque` qui ferme sa conduite, par son nom : elle va sans son conducteur (`gating`) ou ne va plus (`moveScale` nulle).
+ *  EDOC 07 l.284 ; EW 17 l.20 */
+const etatQuiFerme = (coque: Combatant | undefined, cat: Catalogue): NomDeDonnee | undefined =>
+  coque?.conditions.flatMap(({ id }) => { const e = entreeDe('etats', id, cat); return e?.gating?.action === 'none' || e?.passive?.some((o) => o.op === 'moveScale' && o.num === 0) ? [dataLabel(e.label)] : []; })[0];
+
+/** Pourquoi `coque` ne sert plus : l'État que lui a posé sa dernière Blessure (`etatAZeroTenu`). EW 19 l.122 */
+function refusDeLEpave(coque: Combatant | undefined, cat: Catalogue): RaisonDuRefus & { motif: 'vehiculeEpave' } | null {
+  const etat = coque && entreeDe('etats', etatAZeroTenu(coque, cat), cat);
+  return etat ? { motif: 'vehiculeEpave', etat: dataLabel(etat.label) } : null;
+}
+
+/** Pourquoi la pièce d'uid `uid` ne tire pas : son porteur est une épave (`refusDeLEpave`), elle est hors service ou détruite, elle a tiré ce Round (`unParRound`), ou la réserve de son porteur est sous son
+ *  prix (`refusDuPrix`) ; `null` hors d'une pièce. EW 16 l.29 ; EW 17 l.32 ; EW 19 l.5-7, l.122 */
+export function refusDeLaPiece(combatants: Combatant[], uid: string | undefined, cat: Catalogue): RaisonDuRefus & { motif: 'pieceDejaTiree' | 'pieceHorsService' | 'vehiculeEpave' | 'reserveDuVehicule' } | null {
+  const { porteur, poste } = (uid !== undefined && posteDeLaBataille(uid, combatants)) || {};
+  if (!poste) return null;
+  const epave = refusDeLEpave(porteur, cat);
+  if (epave) return epave;
+  if (poste.horsService || poste.item.destroyed) return { motif: 'pieceHorsService', arme: dataLabel(poste.item.label) };
+  if (poste.unParRound && porteur!.servisCeRound?.includes(poste.item.uid)) return { motif: 'pieceDejaTiree', arme: dataLabel(poste.item.label) };
+  return poste.cout ? refusDuPrix(porteur, poste.cout, cat) : null;
+}
+
 /** Suspend chez `c` la manœuvre `def` qu'il joue, le temps de son délai (`delaiHeures`), et compte servie pour ce Round la station
  *  qui la lui donne (`stationAUnGeste`). CRB 115 l.374 ; EW 16 l.17-31 */
 export function poserLeDelai(get: Get, c: Combatant, def: ManeuverDef): void {
@@ -329,42 +366,64 @@ export function poserLeDelai(get: Get, c: Combatant, def: ManeuverDef): void {
   if (def.delaiHeures) suspendSource(c, sourceDeLaManoeuvre(def), { scale: 'clock', until: get().gameTime + def.delaiHeures * 60 }, def.label);
 }
 
-/** Pourquoi la manœuvre `def` est fermée à `c` : sa Condition d'ouverture (`ouverte`), jugée sur la vue de `c`
- *  (`conditionLockCtx`), son Engagement et celui où son Tour l'a trouvé (`engageAuDebutDuTour`), est fausse ; son délai court
- *  (`poserLeDelai`) ; la station qui la donne a servi ce Round (`stationAUnGeste`) ; la réserve du véhicule est sous son prix (`cout`) ; elle suit la route d'un véhicule sans attelage en ligne, à l'arrêt ou déjà avancé (`routeVers`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
- *  verbe, d'`availableAttacks` et de la file des gratuites. #7491 ; CRB 115 l.374 ; SWC 05 l.141 */
-export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  if (def.ouverte && !evalCondition(def.ouverte, { ...conditionLockCtx(c, cat), engaged: adversairesEngages({ active: c, battle }, cat).length > 0, engageAuDebutDuTour: battle.engageAuDebutDuTour === c.id }, cat))
-    return { motif: 'manoeuvreFermee', manoeuvre: dataLabel(def.label), condition: def.ouverte };
-  const delai = suspensionDe(c, sourceDeLaManoeuvre(def))?.duration;
-  if (delai?.scale === 'clock') return { motif: 'manoeuvreEnDelai', manoeuvre: dataLabel(def.label), minute: delai.until };
-  const servie = stationAUnGeste(battle, c, def, cat);
-  if (servie?.coque.servisCeRound?.includes(servie.station.id)) return { motif: 'stationDejaServie', station: dataLabel(servie.station.label) };
-  if (def.cout) {
-    const { en, points } = def.cout;
-    const coque = vehiculeDeBord(battle.combatants, c, cat);
-    const jauge = jaugeDuCatalogue(en.id, cat);
-    const reserve = coque && tientLaJauge(coque, jauge, cat) ? etatDeLaJauge(coque.jauges, jauge).score : 0;
-    if (reserve < points) return { motif: 'reserveDuVehicule', jauge: dataLabel(jauge.label), cout: points, reserve };
-  }
-  if (def.ciblage === 'surLaRoute') {
-    const coque = vehiculeDeBord(battle.combatants, c, cat);
-    if (!coque || !attelageComplet(battle, coque, cat)) return { motif: 'attelageIncomplet' };
-    if (!coque.conduite?.allure) return { motif: 'vehiculeALArret' };
-    if (coque.conduite.avanceAuRound === battle.round) return { motif: 'vehiculeDejaAvance' };
-  }
-  if (def.ciblage === 'surLeTrajet' && !battle.trajetDuTour?.length) return { motif: 'sansCandidatDuContexte' };
-  return def.mouvement ? refusSansMouvementIntact(scene, battle, c, cat) : null;
-}
+/** L'op `o` conduit-elle un véhicule ? SWC 05 l.103-111 ; EW 18 l.31-35 */
+const seConduitPar = (o: GameOp): boolean => o.op === 'avancerLaCoque' || o.op === 'conduire';
 
 /** Toutes les branches d'un nœud, d'où naissent tous les chemins d'un Flow (`issuesDuFlow`). */
 const toutesLesBranches = (n: NoeudABranches): BrancheOuverte[] =>
   (n.kind === 'pourChaque' ? [undefined] : n.kind === 'repartition' ? repartitionHorsDuLancer() : n.kind === 'quantite' ? [n.puis] : n.kind === 'si' ? [n.alors, n.sinon] : n.kind === 'test' ? [n.reussite, n.echec] : n.options.map((o) => o.flow)).map((flow) => ({ flow, poids: 1 }));
 
+/** Les ops de chaque issue d'une manœuvre aux effets `effets` (`maneuverEffects`). */
+const issuesDesEffets = (effets: ReturnType<typeof maneuverEffects>): GameOp[][] =>
+  issuesDuFlow({ kind: 'sequence', etapes: effets.map((e) => e.flow) }, toutesLesBranches).map((i) => i.feuilles.flatMap((f) => f.effet.ops));
+
+/** L'engin que `c` mène par la manœuvre `def`, et sa marche (`marcheDe`) ; `undefined` quand elle ne trace aucune route. EW 18 l.31-35 */
+export function enginMene(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue): { coque: Combatant; marche: NonNullable<ReturnType<typeof marcheDe>> } | undefined {
+  const coque = vehiculeDeBord(battle.combatants, c, cat), marche = marcheDe(coque, cat);
+  return coque && marche && issuesDesEffets(maneuverEffects(def)).some((ops) => ops.some((o) => o.op === 'avancerLaCoque')) ? { coque, marche } : undefined;
+}
+
+/** Pourquoi la manœuvre `def` est fermée à `c` : sa Condition d'ouverture (`ouverte`), jugée sur la vue de `c`
+ *  (`conditionLockCtx`), son Engagement et celui où son Tour l'a trouvé (`engageAuDebutDuTour`), est fausse ; son délai court
+ *  (`poserLeDelai`) ; la station qui la donne a servi ce Round (`stationAUnGeste`) ; la réserve du véhicule est sous son prix (`refusDuPrix`) ; elle conduit un véhicule hors d'usage (`vehiculeHorsDUsage`) ou dont un État ferme la conduite (`etatQuiFerme`) ; elle conduit une épave ou touche à sa réserve (`refusDeLEpave`) ; elle suit la route d'un véhicule sans attelage en ligne, à l'arrêt ou déjà avancé (`routeVers`), ou frappe du choc d'un véhicule qui n'en a pas (`vehicles.json › choc`) ; elle mène un engin (`enginMene`) déjà avancé, dont la réserve ne paie pas chaque point de `trace`, ou qu'elle ne peut pas suivre (`routeDuTrace`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
+ *  verbe, d'`availableAttacks` et de la file des gratuites. #7491 ; CRB 115 l.374 ; SWC 05 l.141 ; EW 18 l.31-35 */
+export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus(), trace = ''): RaisonDuRefus | null {
+  if (def.ouverte && !evalCondition(def.ouverte, { ...conditionLockCtx(c, cat), engaged: adversairesEngages({ active: c, battle }, cat).length > 0, engageAuDebutDuTour: battle.engageAuDebutDuTour === c.id }, cat))
+    return { motif: 'manoeuvreFermee', manoeuvre: dataLabel(def.label), condition: def.ouverte };
+  const delai = suspensionDe(c, sourceDeLaManoeuvre(def))?.duration;
+  if (delai?.scale === 'clock') return { motif: 'manoeuvreEnDelai', manoeuvre: dataLabel(def.label), minute: delai.until };
+  const coque = vehiculeDeBord(battle.combatants, c, cat);
+  const joue = (quoi: (o: GameOp) => boolean): boolean => issuesDesEffets(maneuverEffects(def)).some((ops) => ops.some(quoi));
+  const epave = refusDeLEpave(coque, cat);
+  if (epave && (def.cout || joue((o) => o.op === 'jauge' || seConduitPar(o)))) return epave;
+  if (vehiculeHorsDUsage(coque, cat) && joue(seConduitPar)) return { motif: 'vehiculeHorsDUsage' };
+  const ferme = etatQuiFerme(coque, cat);
+  if (ferme && joue(seConduitPar)) return { motif: 'vehiculeArrete', etat: ferme };
+  const servie = stationAUnGeste(battle, c, def, cat);
+  if (servie?.coque.servisCeRound?.includes(servie.station.id)) return { motif: 'stationDejaServie', station: dataLabel(servie.station.label) };
+  const cher = def.cout && refusDuPrix(coque, def.cout, cat);
+  if (cher) return cher;
+  const engin = enginMene(battle, c, def, cat);
+  if (engin?.coque.conduite?.avanceAuRound === battle.round) return { motif: 'vehiculeDejaAvance' };
+  const route = engin && routeDuTrace(scene, battle, engin.coque, trace, cat);
+  if (route === null || (trace && !engin)) return { motif: 'sansCandidatDuContexte' };
+  const pas = engin && refusDuPrix(engin.coque, { en: engin.marche.reserve, points: Math.max(1, route!.points) }, cat);
+  if (pas) return pas;
+  if (def.ciblage === 'surLaRoute') {
+    if (!coque || !attelageComplet(battle, coque, cat)) return { motif: 'attelageIncomplet' };
+    if (!entreeDe('vehicles', coque.creatureId, cat)?.choc && issuesDesEffets(maneuverEffects(def)).some((ops) => ops.some((o) => o.op === 'grantFreeAttack' && o.weapon === 'choc'))) return { motif: 'vehiculeSansChoc' };
+    if (!seDeplace(coque)) return { motif: 'vehiculeALArret' };
+    if (coque.conduite?.avanceAuRound === battle.round) return { motif: 'vehiculeDejaAvance' };
+  }
+  if (def.ciblage === 'surLeTrajet' && !battle.trajetDuTour?.length) return { motif: 'sansCandidatDuContexte' };
+  return def.mouvement ? refusSansMouvementIntact(scene, battle, c, cat) : null;
+}
+
+
 /** `c` peut-il jouer la manœuvre sur soi `def` dans `battle` ? Son Avantage en paie le prix (`avantageDebite`), une
  *  gratuite sans prix lui reste ce tour (`gratuitesRestantes`), et une de ses issues au moins (`issuesDuFlow`) n'a que des ops
  *  avec objet, ou l'une vise des adversaires (`pourChaque`) : aucune sans objet pour qui la reçoit, lui ou son véhicule (`opSansObjet`), la Cible de chaque pose psychologique ayant un membre en action, une au moins des ops de conduite d'un véhicule attelé
- *  (`attelageComplet`) y changeant quelque chose. Prédicat UNIQUE de l'offre, du verbe et, par l'offre, de l'IA. LDB 21 l.39 ; LDB 85 l.282 */
+ *  (`attelageComplet`) y changeant quelque chose, ou menant un engin que meut sa réserve (`enginMene`), ou qu'il ne se conduit plus, que `refusDeLaManoeuvre` dit. Prédicat UNIQUE de l'offre, du verbe et, par l'offre, de l'IA. LDB 21 l.39 ; LDB 85 l.282 */
 export function manoeuvreSurSoiJouable(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (avantageDebite(battle, c, def) == null) return false;
   if (def.activation === 'free' && def.coutEnAvantage === 0 && gratuitesRestantes(c, { def }, cat) === 0) return false; // LDB 85 l.237
@@ -377,14 +436,13 @@ export function manoeuvreSurSoiJouable(battle: BattleState, c: Combatant, def: M
   const aObjet = (o: GameOp): boolean => (auVehicule.has(o) ? !!coque && !opSansObjet(coque, o, { catalogue: cat }) : !opSansObjet(c, o, { catalogue: cat }))
     && (o.op !== 'beginPsych' || o.cible === undefined || battle.combatants.some((f) => !isOutOfAction(f, cat) && vise(cibleDeRef(o.cible!), sourceCombattant(f), 'appartenance', c, cat)));
   const attele = !!coque && attelageComplet(battle, coque, cat);
-  const lancee = !!coque?.conduite?.allure;
+  const lancee = seDeplace(coque), fermee = vehiculeHorsDUsage(coque, cat) || !!etatQuiFerme(coque, cat);
   const seConduit = (ops: readonly GameOp[]): boolean => {
-    const conduites = ops.filter((o) => o.op === 'avancerLaCoque' || o.op === 'conduire');
-    return !conduites.length || (attele && conduites.some((o) => (o.op === 'conduire' && (o.virage || o.allure || o.ecart || (lancee && o.arret)))
+    const conduites = ops.filter(seConduitPar);
+    return !conduites.length || fermee || !!enginMene(battle, c, def, cat) || (attele && conduites.some((o) => (o.op === 'conduire' && (o.virage || o.allure || o.ecart || (lancee && o.arret)))
       || (o.op === 'avancerLaCoque' && lancee && coque!.conduite!.avanceAuRound !== battle.round)));
   };
-  const issues = issuesDuFlow(flow, toutesLesBranches).map((i) => i.feuilles.flatMap((f) => f.effet.ops));
-  const jouees = issues.filter((ops) => ops.length);
+  const jouees = issuesDesEffets(effets).filter((ops) => ops.length);
   return !jouees.length || jouees.some((ops) => ops.every(aObjet) && seConduit(ops));
 }
 
@@ -486,7 +544,7 @@ export interface AttackOption {
   /** Pièce d'artillerie SERVIE à TIR INDIRECT (mortier/catapulte, `Weapon.indirect`) : le tir vise une CASE
    *  au sol (placeur de zone) au lieu d'un combattant. Absent/false = tir DIRECT (cible = combattant). */
   indirect?: boolean;
-  def?: ManeuverDef;
+  def?: ManoeuvreComposee;
   modeDAvantage?: ManeuverDef['modeDAvantage'];
   /** Ce qui ferme l'attaque (`refusDeLaManoeuvre`) : elle se montre avec sa raison, et ne se joue pas. */
   refus?: RaisonDuRefus;
@@ -575,9 +633,12 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
   //     au CHEF (`crewIds[0]`) : les membres SUPPORT (Arme d'équipe) occupent la pièce mais ne tirent pas.
   if (active.mannedPoste && active.mannedPoste.crewIds?.[0] === active.id && actionDispo) {
     const w = active.weapons.find((x) => x.uid === active.mannedPoste!.item.uid);
+    const piece = attaqueDeCle(traitsPortes(active, cat), 'poste', cat, active); // EW 19 l.66
     // Pièce INDIRECTE (mortier/catapulte, `w.indirect`) : vise une CASE (placeur de zone), pas un combattant
     // (AA 10 l.169/171). DIRECTE (canon/baliste) : ciblage de combattant classique. Flag DONNÉE, zéro liste en dur.
-    if (w) out.push({ id: 'poste', label: `Servir ${w.label}`, icon: 'action/servir-l-engin', targeting: 'melee', weaponUid: w.uid, cost: { action: true, advantage: 0 }, ...(w.indirect ? { indirect: true } : {}) });
+    const { cout } = active.mannedPoste;
+    const refus = w && refusDeLaPiece(battle.combatants, w.uid, cat);
+    if (w) out.push({ id: 'poste', label: `Servir ${w.label}${cout ? ` (${cout.points} ${jaugeDuCatalogue(cout.en.id, cat).label})` : ''}`, icon: 'action/servir-l-engin', ...(piece ? { targeting: 'zone', kind: piece.kind, def: piece.def, modeDAvantage: piece.modeDAvantage } : { targeting: 'melee' }), weaponUid: w.uid, ...(refus ? { refus } : {}), cost: { action: true, advantage: piece?.avantage ?? 0 }, ...(w.indirect && !piece ? { indirect: true } : {}) });
   }
   // (3) « Au Contact » (LDB 62 l.176, Option « Longueur d'arme », règle optionnelle `combat-longueur-arme`) :
   //     Test opposé de Corps à corps pour entrer dans la longueur d'arme. Dispo si la règle est ON, l'Action
@@ -617,12 +678,18 @@ export function selectedAttackOption(scene: Scene | null, active: Combatant, bat
 // TEST de l'attaquant d'une manœuvre, et des Tests de combat sans Atout d'arme
 // ---------------------------------------------------------------------------
 
+/** `c` tel que le lit son Test quand son geste engage `elanEngage` de son Avantage. LDB 85 l.290 */
+function sansLElanEngage(c: Combatant, elanEngage: number): Combatant {
+  const lu = { ...c };
+  if (elanEngage) poserLElan(lu, Math.max(0, elanDe(c) - elanEngage));
+  return lu;
+}
+
 /** Le Test de combat « brut » de `c` à `weapon` : ce qu'il teste, et sa ligne avec l'Avantage et les États
  *  (`baseTestModLines`). `elanEngage` : l'Avantage que le geste dépense, qui n'y compte plus. SEUL constructeur des Tests de
  *  Battement, de Désarmer et d'attaquant d'une manœuvre. LDB 14 l.215 ; LDB 16 l.90 ; CRB 115 l.58 */
 export function testDeCombatBrut(c: Combatant, kind: 'melee' | 'distance', weapon: Weapon | undefined, cat: Catalogue, elanEngage = 0) {
-  const lu = { ...c };
-  if (elanEngage) poserLElan(lu, Math.max(0, elanDe(c) - elanEngage));
+  const lu = sansLElanEngage(c, elanEngage);
   return {
     teste: attackTestOf(c, weapon, kind, { cat }),
     ligne: {
@@ -632,10 +699,15 @@ export function testDeCombatBrut(c: Combatant, kind: 'melee' | 'distance', weapo
   };
 }
 
-/** Le Test de l'attaquant `attacker` à la manœuvre `a`, `avantage` dépensé : CC ou CT (`stat`), sur le Groupe de la manœuvre
- *  quand elle en nomme un (`subType`). LDB 85 l.170, l.290, l.318, l.320 ; CRB 115 l.58 */
+/** Le Test de l'attaquant `attacker` à la manœuvre `a`, `avantage` dépensé : la Compétence de son `stat`, sinon CC ou CT, sur le
+ *  Groupe de la manœuvre quand elle en nomme un (`subType`). LDB 85 l.170, l.290, l.318, l.320 ; CRB 115 l.58 ; EW 19 l.66 */
 export function testDeLAttaquant(attacker: Combatant, a: CreatureAttack, avantage: number, cat: Catalogue) {
-  return testDeCombatBrut(attacker, a.stat === 'capacite-de-combat' ? 'melee' : 'distance', a.def.subType ? freeAttackWeapon(a, cat) : undefined, cat, avantage);
+  const { stat } = a;
+  if (typeof stat === 'object') {
+    const teste: TestDesigne = { skill: structuredClone(stat) };
+    return { teste, ligne: { test: teste, combat: { kind: 'test' as const }, surLaCible: lignesDuRound(sansLElanEngage(attacker, avantage), effectiveSkillCharKey(attacker, teste, undefined, cat), stat.id, cat) } };
+  }
+  return testDeCombatBrut(attacker, stat === 'capacite-de-combat' ? 'melee' : 'distance', a.def.subType ? freeAttackWeapon(a, cat) : undefined, cat, avantage);
 }
 
 /** L'étape du Test d'attaquant de la manœuvre `attaque` (clé d'`attaqueDeCle`) de `attacker` sur `cible`, `avantage`
@@ -643,11 +715,12 @@ export function testDeLAttaquant(attacker: Combatant, a: CreatureAttack, avantag
  *  LDB 85 l.290, l.318, l.445 ; CRB 115 l.374 */
 export function etapeDeManoeuvre(get: Get, attacker: Combatant, { attaque, cible, avantage }: { attaque: string; cible?: string; avantage: number }, id = idDansLaSequence(get, 'manoeuvre')): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  const a = garanti(attaqueDeCle(traitsPortes(attacker, cat), attaque, cat), attacker.id, 'manœuvre armée');
+  const a = garanti(attaqueDeCle(traitsPortes(attacker, cat), attaque, cat, attacker), attacker.id, 'manœuvre armée');
   const source = { kind: 'manoeuvre', id: a.def.id } as const;
+  const { teste, ligne } = testDeLAttaquant(attacker, a, avantage, cat);
   return monoStep({
     id, kind: 'manoeuvre', label: dataLabel(a.def.label), actor: attacker,
-    ...testDeLAttaquant(attacker, a, avantage, cat), difficulty: a.def.difficulty ?? DIFFICULTE_PAR_DEFAUT,
+    ...('test' in ligne ? { ligne } : { teste, ligne }), difficulty: a.def.difficulty ?? DIFFICULTE_PAR_DEFAUT,
     stake: derivedStake(source, cat),
     meta: { source, attaque, ...(cible ? { cible } : {}), avantage },
     annulable: {},
@@ -677,15 +750,16 @@ function routeDeLaManoeuvre(scene: Scene | null, battle: BattleState, attacker: 
 }
 
 /** Ce qui écarte `c` de la manœuvre `def` de `attacker` : la cible dont il est détourné (`detourneDe`) ; une cible non vivante quand elle n'en vise que de vivantes
- *  (`cibleVivante`) ; en mêlée, hors de contact (`distanceDeContact`) ; à distance, hors de sa Portée (`range`, en mètres depuis l'attaquant), ou hors de sa Ligne de Vue
- *  dégagée, `voile` compris ; hors de la route de son véhicule (`routeVers`).
- *  LDB 09 l.219 ; LDB 85 l.138 ; LDB 85 l.170 ; LDB 85 l.213 ; CRB 115 l.198 ; CRB 115 l.328 */
-export function refusDeCibleDeManoeuvre(scene: Scene | null, battle: BattleState, voile: VoileDeVue, attacker: Combatant, def: ManeuverDef, c: Combatant, cat: Catalogue): 'interdite' | 'range' | 'los' | 'horsDeLaRoute' | null {
+ *  (`cibleVivante`) ; en mêlée, hors de contact (`distanceDeContact`) ; à distance ou de la pièce servie (`arme`), hors de sa Portée (`range`, en mètres depuis l'attaquant), ou hors de sa Ligne de Vue
+ *  dégagée, `voile` et bord fermé (`bordQuiSepare`) compris⟧ ; hors de la route de son véhicule (`routeVers`).
+ *  LDB 09 l.219 ; LDB 85 l.138 ; LDB 85 l.170 ; LDB 85 l.213 ; CRB 115 l.198 ; CRB 115 l.328 ; EW 19 l.66 */
+export function refusDeCibleDeManoeuvre(scene: Scene | null, battle: BattleState, voile: VoileDeVue, attacker: Combatant, def: ManoeuvreComposee, c: Combatant, cat: Catalogue): 'interdite' | 'range' | 'los' | 'horsDeLaRoute' | null {
   if (detourneDe(attacker, c, battle.combatants, cat)) return 'interdite';
+  if (bordQuiSepare(battle.combatants, attacker, c, cat, def.arme)) return 'los';
   if (def.cibleVivante && !vivante(c, cat)) return 'interdite';
   if (def.ciblage === 'surLaRoute') return routeDeLaManoeuvre(scene, battle, attacker, def, c, cat) ? null : 'horsDeLaRoute';
   if (def.ciblage === 'melee') return auContact(scene, attacker, c, cat) ? null : 'range';
-  if (def.ciblage !== 'distance' || !attacker.pos || !c.pos) return null;
+  if ((def.ciblage !== 'distance' && def.arme === undefined) || !attacker.pos || !c.pos) return null;
   const portee = measureMeters(def.range, attacker, cat);
   if (portee != null && distanceDeContact(scene, attacker, c, cat) * sceneMetresPerTile(scene) > portee) return 'range';
   return scene && !cibleDegagee(scene, pointDeVueDe(attacker, attacker.pos), c, makeLosMemo(scene, voile, cat).clear, cat) ? 'los' : null;
@@ -722,15 +796,19 @@ const casesDuTrajet = (battle: BattleState, attacker: Combatant, cat: Catalogue)
 interface CiblesDeManoeuvre { affected: Combatant[]; center: Combatant | null; blast?: number; radius?: number; route?: ReturnType<typeof routeVers> }
 export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voile: VoileDeVue, attacker: Combatant, def: ManoeuvreComposee, chosenTarget: Combatant | undefined, cat: Catalogue): CiblesDeManoeuvre {
   const echelle = echelleDe(scene);
-  const alive = (c: Combatant) => campOf(c) !== campOf(attacker) && !isOutOfAction(c, cat) && !!c.pos;
-  const inPlay = (c: Combatant) => c.id !== attacker.id && !isOutOfAction(c, cat) && !!c.pos; // population SANS camp (`zone`, `toutAutour`)
+  // La pièce souffle du dehors de son porteur : ni lui, ni ceux de son bord fermé. EW 19 l.66
+  const porteur = def.arme === undefined ? undefined : posteDeLaBataille(def.arme, battle.combatants)?.porteur;
+  const atteignable = (c: Combatant) => !isOutOfAction(c, cat) && !!c.pos && c.id !== porteur?.id && !bordQuiSepare(battle.combatants, porteur ? undefined : attacker, c, cat);
+  const alive = (c: Combatant) => campOf(c) !== campOf(attacker) && atteignable(c);
+  const inPlay = (c: Combatant) => c.id !== attacker.id && atteignable(c); // population SANS camp (`zone`, `toutAutour`)
   const nearest = (cands: Combatant[]) => cands.reduce((p, c) => (distanceEntre(echelle, attacker.pos!, p.pos!) <= distanceEntre(echelle, attacker.pos!, c.pos!) ? p : c));
   if (def.ciblage === 'soi') return { affected: [], center: null };
   if (def.ciblage === 'zone') {
     const rangeTiles = porteeEnCases(measureMeters(def.range, attacker, cat) ?? bonus(effectiveChar(attacker, 'endurance', cat)), echelle);
     const visable = (c: Combatant) => alive(c) && !detourneDe(attacker, c, battle.combatants, cat);
     const foes = combatantsWithinRadius(scene, attacker.pos!, rangeTiles, battle.combatants, visable);
-    const center = chosenTarget && visable(chosenTarget) && distanceEntre(echelle, attacker.pos!, chosenTarget.pos!) <= rangeTiles
+    const aPortee = (c: Combatant) => (def.arme === undefined ? distanceEntre(echelle, attacker.pos!, c.pos!) <= rangeTiles : !refusDeCibleDeManoeuvre(scene, battle, voile, attacker, def, c, cat));
+    const center = chosenTarget && visable(chosenTarget) && aPortee(chosenTarget)
       ? chosenTarget : foes[0] ?? null; // `foes` est trié par distance (combatantsWithinRadius) → le plus proche d'abord
     if (!center) return { affected: [], center: null };
     // LDB 85 l.318, l.443 ; CRB 115 l.41, l.374
@@ -772,7 +850,7 @@ const roundsDeLaFumee = (attacker: Combatant, def: ManoeuvreComposee, cat: Catal
 export function valeurDeLaZone(scene: Scene | null, battle: BattleState, voile: VoileDeVue, attacker: Combatant, def: ManoeuvreComposee, indice: number, cible: Combatant, cat: Catalogue): number | undefined {
   const { affected, center } = ciblesDeManoeuvre(scene, battle, voile, attacker, def, cible, cat);
   if (center?.id !== cible.id) return undefined;
-  const attaque = combatValue(attacker, def.stat === 'capacite-de-combat' ? 'melee' : 'distance', undefined, cat);
+  const attaque = typeof def.stat === 'object' ? testValue(attacker, { skill: def.stat }, undefined, cat) : combatValue(attacker, def.stat === 'capacite-de-combat' ? 'melee' : 'distance', undefined, cat);
   const oppose = def.defense && def.defense !== 'resist' ? def.defense : undefined;
   const enfume = roundsDeLaFumee(attacker, def, cat) > 0;
   return affected.reduce((s, t) => s + (campOf(t) === campOf(attacker) ? -FRIENDLY_FIRE_AVERSION : 1) * (malDeLaManoeuvre(attacker, def, t, indice, cat)
@@ -840,6 +918,14 @@ export function resolveManeuver(
     bus.emit(EVT.SCENE_DIRTY);
   };
 
+  /** Une fenêtre qu'un effet a ouverte tient la main : sa fermeture reprend le tour (`maneuverResume`). */
+  const rendreLaMain = (): boolean => {
+    const p = get().pendingCascade;
+    if (!p || p.purpose !== 'combat' || p.maneuverResume) return false;
+    set({ pendingCascade: { ...p, maneuverResume: { attackerId: attacker.id } } });
+    return true;
+  };
+
   const accordeDesFrappes = maneuverEffects(def).some((e) => flowHasFreeAttack(e.flow));
 
   /** Chemin SILENCIEUX (défenseur NON influençable — cible non-héros / Surpris / sans opposition) : la réaction du
@@ -876,7 +962,7 @@ export function resolveManeuver(
     const contexte = { victim: attacker, indice, set };
     lines.push(...applyTriggeredEffects(get, attacker, maneuverEffects(def), 'onHit', contexte));
     flushLog();
-    if (!accordeDesFrappes) return false;
+    if (!accordeDesFrappes) return rendreLaMain();
     lines.push(...applyTriggeredEffects(get, attacker, maneuverEffects(def).filter((e) => flowHasFreeAttack(e.flow)), 'onHit', { ...contexte, frappes }));
     flushLog();
     return !!get().pendingDefense || comptePorteursDeSuite(get()) > frappes.porteurs;
@@ -941,12 +1027,7 @@ export function resolveManeuver(
   // `applyManeuverEffects` → `applyTriggeredEffects` → `routeTriggeredTest` cadence-aware). On la TAGUE `maneuverResume`
   // pour que sa fermeture reprenne le tour de la créature — MÊME mécanisme que la défense de zone
   // (dispatchCascadeDone → resumeManeuverDefense), sans `defenseDeManoeuvre` bidon pour un Test simple.
-  const p = get().pendingCascade;
-  if (p && p.purpose === 'combat' && !p.maneuverResume) {
-    set({ pendingCascade: { ...p, maneuverResume: { attackerId: attacker.id } } });
-    return true; // tour SUSPENDU : le Test de Résistance influençable tient la main
-  }
-  return false;
+  return rendreLaMain();
 }
 
 /** Valeur de Test de la RÉACTION opposée à une manœuvre pour `tgt` (lue par `reactionDe`) : Initiative
@@ -979,7 +1060,7 @@ function openManeuverDefenseCascade(
   const cat = get().catalogue;
   const attackerLabel = dataLabel(def.label);
   const arme = creatureAttacks(traitsPortes(attacker, cat), cat).find((a) => a.def.id === def.id && !!def.subType);
-  const test = attackTestOf(attacker, arme && freeAttackWeapon(arme, cat), def.stat === 'capacite-de-combat' ? 'melee' : 'distance', { cat });
+  const test: TestDesigne = typeof def.stat === 'object' ? { skill: structuredClone(def.stat) } : attackTestOf(attacker, arme && freeAttackWeapon(arme, cat), def.stat === 'capacite-de-combat' ? 'melee' : 'distance', { cat });
   const steps: CascadeStep[] = heroes.map((h) => {
     const base = maneuverDefenseValue(h, def.defense!, cat);
     return {
@@ -1007,17 +1088,28 @@ function openManeuverDefenseCascade(
 
 /** Le défenseur choisit sa meilleure réaction : Parade (Corps à corps) ou Esquive (Agilité + avances,
  *  pénalité d'Encombrement incluse) — la plus haute valeur ; l'Esquive seule quand il ne pare pas
- *  (`esquiveSeule`). Vit ICI (feuille) : SOURCE UNIQUE, importée par combatFlow/rollFlowSpecs sans cycle. */
-export function bestDefenseMode(defender: Combatant, cat: Catalogue = catalogueDuProcessus()): 'parade' | 'esquive' {
-  if (sansEsquive(defender)) return 'parade';
-  if (esquiveSeule(defender, cat)) return 'esquive';
-  return defenseValue(defender, 'esquive', undefined, undefined, cat) > defenseValue(defender, 'parade', undefined, undefined, cat) ? 'esquive' : 'parade';
+ *  (`esquiveSeule`). Avec `combatants`, la Compétence que lui ouvre sa station d'un véhicule en marche
+ *  (`substitutDeLaStation`) quand elle vaut mieux. EDOC 07 l.314. Vit ICI (feuille) : SOURCE UNIQUE, importée par
+ *  combatFlow/rollFlowSpecs sans cycle. */
+export function bestDefenseMode(defender: Combatant, cat?: Catalogue): 'parade' | 'esquive';
+export function bestDefenseMode(defender: Combatant, cat: Catalogue, combatants: readonly Combatant[]): DefenseMode;
+export function bestDefenseMode(defender: Combatant, cat: Catalogue = catalogueDuProcessus(), combatants: readonly Combatant[] = []): DefenseMode {
+  if (esquiveSeule(defender, cat)) return sansEsquive(defender) ? 'parade' : 'esquive';
+  const valeur = (mode: ModeDeDefenseArmee) => defenseValue(defender, mode, undefined, undefined, cat);
+  const mode = !sansEsquive(defender) && valeur('esquive') > valeur('parade') ? 'esquive' : 'parade';
+  const station = substitutDeLaStation(defender, combatants, cat);
+  return station && station.value > valeur(mode) ? 'social' : mode;
 }
+
+/** La Compétence en laquelle la station que `defender` tient d'un véhicule en marche lui permet de se défendre
+ *  (`combatSubstitute`), sa valeur jointe. EDOC 07 l.314 */
+const substitutDeLaStation = (defender: Combatant, combatants: readonly Combatant[], cat: Catalogue): ReturnType<typeof combatSubstitute> =>
+  combatSubstitute(defender, null, 'defense', cat, vehiculeDeBord(combatants, defender, cat));
 
 /** La Compétence en laquelle `defender` défend la Melee Attack de `attacker` qui le feinte : celle du Talent de
  *  `attacker` (`feinteDe`), quand `attacker` a le Momentum et `defender` non ; `undefined` sinon. CRB 021 l.262 */
 export function feinteOfferte(battle: Parameters<typeof spendableAdvantage>[0], attacker: Combatant, defender: Combatant, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
-  const competence = feinteDe(attacker, cat);
+  const competence = defenseDuVehicule(defender, cat) ? undefined : feinteDe(attacker, cat);
   return competence && spendableAdvantage(battle, attacker) > 0 && spendableAdvantage(battle, defender) <= 0 ? competence : undefined;
 }
 
@@ -1040,9 +1132,15 @@ const reactionsDeMelee = (defender: Combatant, cat: Catalogue): Pick<PendingDefe
 
 /** La défense que la fenêtre de Défense de `defender` ouvre contre une Melee Attack : la Compétence `feinte` seule quand
  *  l'attaquant le feinte (`feinteOfferte`), sinon sa meilleure (`bestDefenseMode`) parmi ses réactions
- *  (`reactionsDeMelee`). CRB 021 l.262 ; CRB 021 l.63 */
-export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue): Pick<PendingDefense, 'mode' | 'modes' | 'substituteSkillId' | 'feinte'> =>
-  (feinte ? { mode: 'social', substituteSkillId: feinte.id, feinte: true } : { mode: bestDefenseMode(defender, cat), ...reactionsDeMelee(defender, cat) });
+ *  (`reactionsDeMelee`) et celle de sa station parmi `combatants` ; pour un véhicule qui se défend, la Compétence de son
+ *  conducteur (`quiDefend`), seule. CRB 021 l.262 ; CRB 021 l.63 ; EDOC 07 l.314 ; EW 19 l.116 */
+export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue, combatants: readonly Combatant[]): Pick<PendingDefense, 'mode' | 'modes' | 'substituteSkillId' | 'feinte'> => {
+  const conduite = defenseDuVehicule(defender, cat);
+  if (conduite) return { mode: 'social', modes: [], substituteSkillId: conduite.competence.id };
+  if (feinte) return { mode: 'social', substituteSkillId: feinte.id, feinte: true };
+  const mode = bestDefenseMode(defender, cat, combatants);
+  return { mode, ...(mode === 'social' ? { substituteSkillId: substitutDeLaStation(defender, combatants, cat)?.skillId } : {}), ...reactionsDeMelee(defender, cat) };
+};
 
 // ---------------------------------------------------------------------------
 // Manœuvres de TALENT liées à l'Avantage (Battement / Distraire) — LDB 10 / AA

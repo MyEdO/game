@@ -18,6 +18,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { activitiesFor } from '../engine/activities';
 import { describe, it, expect, beforeEach, afterEach, vi, onTestFinished } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { avecLesProfils, saisonsDuCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { battleRng, seedBattleRng } from './battleRng';
@@ -997,6 +998,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     return get().journal.slice(avant);
   }
   const etatsDe = (c: Combatant) => c.conditions.map((e) => e.id);
+  const etapeEnCours = () => get().pendingCascade?.participants[get().pendingCascade!.cursor];
 
   it('EDOC 07 l.253 — un Échec ordinaire du conducteur ne tire aucun Problème de véhicule', () => {
     ouvreJournee();
@@ -1042,6 +1044,22 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     for (let pas = 0; pas < 10 && desOuverts().length; pas++) avanceEtapeCascade(get, () => 20);
     draineCascade(get);
     get().party.forEach((h, i) => expect(h.wounds.current, h.id).toBeLessThan(indemnes[i]));
+  });
+
+  describe('« Cassé » sans l’Accident de la course (EDOC 07 l.268)', () => {
+    poserLeDataset('problemesVehicule', (l) => l.map((r) => (r.id === 'casse' ? { ...r, plusViteQueLaMarche: undefined } : r)) as never);
+    it.each([[95, true], [1, false]])('qui mène l’attelage, seul, tâche de ne pas tomber de 2 mètres : au dé %i, chute %s', (d100, chute) => {
+      raterLeKm(80);
+      const [avant, roulante] = [get().party.map((h) => h.wounds.current), coque()];
+      const epreuves: unknown[] = [];
+      for (let e = etapeEnCours(); e && ['operationsDe', 'testDeclencheEnBande', 'chuteDe'].includes(e.kind); e = etapeEnCours()) {
+        if (e.kind === 'testDeclencheEnBande') epreuves.push(...e.participants!.map((r) => [r.id, r.teste, r.difficulty]));
+        avanceEtapeCascade(get, (x) => (x.de ? 5 : d100));
+      }
+      expect(epreuves).toEqual([['lead', { skill: { id: 'athletisme' } }, 'intermediaire']]);
+      const perdues = get().party.map((h, k) => avant[k] - h.wounds.current);
+      expect([perdues[0] > 0, perdues[1], etatsDe(roulante)], 'la Blessure de chacun déjà prise').toEqual([chute, 0, ['vehicule-hors-d-usage']]);
+    });
   });
 
   it('la journée ne s’achève qu’une fois tombé le dernier dé de l’accident (EDOC 07 l.229, l.284)', () => {

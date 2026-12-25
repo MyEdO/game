@@ -20,6 +20,7 @@ import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { pruneSeatAssignments } from '../monde/seating';
 import { rencontreEngagee } from '../monde/combatants';
+import { servantsALeurPiece } from '../monde/shipPostes';
 import { narratifDuPaquet } from '../monde/registreDesScenes';
 import { combattantsReecrits } from '../combattantsDeLEtat';
 import { competencesDeLAtelier, refusDeLEntrepriseDeDepart } from '../entreprises';
@@ -1021,6 +1022,7 @@ export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcess
     ...etatInitialDuJeu(save.gameTime),
     ...data,
     ...(scene ? { scene } : {}),
+    ...(data.battle ? { battle: servantsALeurPiece(data.battle) } : {}),
     vessel: data.vessel ?? null,
     pendingCouncil: data.pendingCouncil ?? null,
     screen: 'campaign',

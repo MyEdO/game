@@ -31,6 +31,7 @@ import {
   enTeteDuPorteur,
   etatDeLaJauge,
   jaugesTenues,
+  sureteDe,
   isEngagedWith,
   offreArmee,
   mouvementDuTour,
@@ -771,6 +772,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
   const corps = garanti(actorIn(etat, c.id), c.id, 'corps du combattant projeté');
   const vehicule = vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat);
   const reserve = jaugesTenues(corps, cat).find((j) => j.surete);
+  const surete = reserve && sureteDe(corps, reserve, cat);
   return {
     id: c.id,
     nom: garanti(nomEnVue(etat, c.id), c.id, 'nom du combattant projeté'),
@@ -788,7 +790,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     ...apparenceDuCombattant(corps, cat),
     vehicule,
     vue: vehicule && vueDuVehicule(vehicule, cat),
-    ...(reserve?.surete && { reserve: { id: reserve.id, libelle: reserve.label, score: etatDeLaJauge(corps.jauges, reserve).score, surete: [reserve.surete.min, reserve.surete.max] as [number, number] } }),
+    ...(surete && { reserve: { id: reserve.id, libelle: reserve.label, score: etatDeLaJauge(corps.jauges, reserve).score, surete: [surete.min, surete.max] as [number, number] } }),
     empreinte: footprintN(c, cat),
     ...(etat.scene?.deplacement === 'libre' && { rayonM: rayonDuCorps(c, sceneMetresPerTile(etat.scene), cat) }),
     creature: c.creatureId ?? null,

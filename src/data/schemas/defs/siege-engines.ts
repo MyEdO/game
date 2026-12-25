@@ -25,6 +25,8 @@ const doc = document(
     siegeFootprint: z.number().optional(),
     /** La famille qu'une règle lit (`removeShipPoste`). MDG 12 l.385, l.393 */
     famille: familleDEnginSchema.optional(),
+    /** EW 19 l.66 */
+    manoeuvre: ref('maneuver').optional(),
     enc: z.number().optional(),
     /** TOS 19 l.46 */
     degatsSansAtout: z.number().int().optional(),
@@ -43,6 +45,7 @@ const doc = document(
     },
     siegeFootprint: { label: 'Empreinte au sol' },
     famille: { label: 'Famille' },
+    manoeuvre: { label: 'Manœuvre', hint: 'La manœuvre que l’arme joue à la place d’un tir ordinaire ; ses Dégâts en sont l’Indice' },
     enc: { label: 'Encombrement' },
     degatsSansAtout: { label: 'Dégâts sans Atout au choix', hint: 'Dégâts que gagne le coup qui ne prend aucun des Atouts au choix' },
     availability: { label: 'Disponibilité' },

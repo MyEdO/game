@@ -169,11 +169,25 @@
     "bloque": "Test d'Agilité du jour (MSRC 7 l.17) sans mécanique : le barreur-poste et le barreur sans Voile se modélisent au système de voyage sur l'eau unique (#2588 Q2/Q3). #2589 réécrit l'étape du jour et son applier `riverAgility` (facteur posé sur `river.dayAgilityFactor`), les facteurs d'échec et d'Échec spectaculaire, leur donnée `river-navigation.json › rowingAgility` et son schéma, l'enjeu `stakes.json › river-agility`, la fiche `regles.json › navigation-agilite-de-rame` et la section Codex de la Navigation fluviale"
   },
   {
+    "id": "4e/deplacement#tableau-des-problemes-de-vehicule-1d100",
+    "type": "raw.manifest",
+    "label": "Tableau des Problèmes de Véhicule (1d100)",
+    "ticket": "#4884",
+    "bloque": "Cassé (EDOC 07 l.274) : « peut-être » *Traîné au sol*, « selon le problème rencontré », n’est pas joué. Le livre n’en donne ni la condition ni l’effet pour un conducteur : sa règle (l.176-182) est celle du pied pris à l’étrier d’une monture."
+  },
+  {
     "id": "4e/deplacement#degats-infliges-aux-vehicules-edoc",
     "type": "raw.manifest",
     "label": "Dégâts infligés aux véhicules (EDOC)",
     "ticket": "#673",
-    "bloque": "Harnachement visé (EDOC 07 l.338) : la rangée du Critique se mémorise, son Problème Incontrôlable n'est pas joué, aucune coque routière ne bouge au combat. Sièges/chargement (EDOC 07 l.347) : la part infligée à un élément du chargement n'est pas jouée, seul un occupant l'encaisse. Test de Conduite d'attelage Difficile (-20) du conducteur d'un véhicule en mouvement après un Critique ou à 0 Blessures (EDOC 07 l.334) : aucun état « en mouvement » d'une coque routière au combat."
+    "bloque": "Sièges/chargement (EDOC 07 l.347) : la part infligée à un élément du chargement n'est pas jouée, seul un occupant l'encaisse."
+  },
+  {
+    "id": "4e/deplacement#sauter-sur-un-vehicule-ou-une-monture-en-mouvement-edoc",
+    "type": "raw.manifest",
+    "label": "Sauter sur un véhicule ou une monture en mouvement (EDOC)",
+    "ticket": "#4884",
+    "bloque": "Reste le saut sur une monture en mouvement (EDOC 07 l.328) : `boardMovingMount` n’a pas de geste."
   },
   {
     "id": "4e/maladies#maladie-type",
@@ -376,42 +390,7 @@
     "type": "raw.manifest",
     "label": "Véhicules et profil d’un char",
     "ticket": "#7491",
-    "bloque": "Restent au catalogue les cinq chars de la table (SWC 05 l.25-29) et la colonne du Choc (*Strike*, l.21-29) ; charrette et chariots y sont, au profil d’EDOC."
-  },
-  {
-    "id": "4e/chars#attaques-contre-un-char-et-lieux-touches",
-    "type": "raw.manifest",
-    "label": "Attaques contre un char et lieux touchés",
-    "ticket": "#7491",
-    "bloque": "Restent la touche d’office à l’arrêt et l’attaque ciblée à −20 (SWC 05 l.49), la défense du conducteur à la Conduite d’attelage (l.49), le Test de contrôle au Critique (l.55), le −4 DR du harnais (l.63) et la roue qui renverse le véhicule lancé (l.67) ; les Critiques d’un véhicule terrestre suivent les tables d’EDOC."
-  },
-  {
-    "id": "4e/chars#choc-d-un-char",
-    "type": "raw.manifest",
-    "label": "Choc d’un char",
-    "ticket": "#7491",
-    "bloque": "Reste tout le topic : aucune arme de choc portée par un véhicule."
-  },
-  {
-    "id": "4e/chars#faux-de-roue",
-    "type": "raw.manifest",
-    "label": "Faux de roue",
-    "ticket": "#7491",
-    "bloque": "Reste tout le topic : aucun équipement de véhicule ne change sa frappe."
-  },
-  {
-    "id": "4e/chars#test-de-man-uvre",
-    "type": "raw.manifest",
-    "label": "Test de manœuvre",
-    "ticket": "#7491",
-    "bloque": "Reste le renversement à −6 DR ou moins (SWC 05 l.95) : un tel échec se lit comme les autres."
-  },
-  {
-    "id": "4e/chars#pietiner-et-ecraser",
-    "type": "raw.manifest",
-    "label": "Piétiner et écraser",
-    "ticket": "#7491",
-    "bloque": "Reste tout le topic : la manœuvre, son opposition au DR gardé et sa table (SWC 05 l.125, l.131-135)."
+    "bloque": "Reste le dixième d’Encombrement que se partage l’attelage (SWC 05 l.13), au voyage."
   },
   {
     "id": "4e/chars#chars-volants-et-chars-de-mer",
@@ -425,42 +404,35 @@
     "type": "raw.manifest",
     "label": "Plate-forme de combat",
     "ticket": "#7491",
-    "bloque": "Restent le +2 DR contre plus petit que la plate-forme, le −10 à qui vise le passager et le −20 à l’Esquive à bord (SWC 05 l.157) ; seul le Tour de la bête dressée à la guerre est joué."
+    "bloque": "Reste la Course du conducteur à la Conduite d’attelage (SWC 05 l.157)."
   },
   {
     "id": "4e/chars#mort-d-une-bete-de-trait",
     "type": "raw.manifest",
     "label": "Mort d’une bête de trait",
     "ticket": "#7491",
-    "bloque": "Restent le Test du conducteur à la mort d’une bête et sa table (SWC 05 l.163-174) : le véhicule s’arrête, sans Test ni Dégâts."
+    "bloque": "Reste la bête à remplacer pour repartir (SWC 05 l.172-173)."
   },
   {
     "id": "4e/tank-a-vapeur#places-et-charge-d-un-tank",
     "type": "raw.manifest",
     "label": "Places et charge d’un tank",
     "ticket": "#7491",
-    "bloque": "Reste tout le topic : le tank n’est pas au catalogue des véhicules."
-  },
-  {
-    "id": "4e/tank-a-vapeur#systemes-d-un-tank",
-    "type": "raw.manifest",
-    "label": "Systèmes d’un tank",
-    "ticket": "#7491",
-    "bloque": "Restent les systèmes de la locomotion et de l’armement, et le Mouvement que prend un changement de système (EW 16 l.23-25, l.31) ; la chaudière et son geste unique par Round sont joués."
+    "bloque": "Restent la charge transportée (EW 16 l.17) et le tank lui-même, qui n’est pas au catalogue des véhicules ; les places d’un bord et la Taille qui y monte sont jouées."
   },
   {
     "id": "4e/tank-a-vapeur#points-de-vapeur",
     "type": "raw.manifest",
     "label": "Points de Vapeur",
     "ticket": "#7491",
-    "bloque": "Reste ce qui change la Pression maximale (EW 18 l.11), avec les incidents et les modifications qui la changent."
+    "bloque": "Reste ce que les modifications changent à la Pression maximale (EW 18 l.11) ; la réserve, sa plage sûre, l’incident qu’elle ouvre et le maximum qu’une Surchauffe réduit sont joués."
   },
   {
     "id": "4e/tank-a-vapeur#marche-d-un-tank-en-combat",
     "type": "raw.manifest",
     "label": "Marche d’un tank en combat",
     "ticket": "#7491",
-    "bloque": "Reste tout le topic : aucune marche ne se paie en Points de Vapeur."
+    "bloque": "Restent les clôtures, murs et feuillages que le tank abattrait sans ralentir (EW 18 l.35), au jugement du MJ : aucun décor ne se détruit ainsi. La marche payée en Points de Vapeur, ses virages, son recul, le terrain qui gêne et l’attaque de qui se trouve sur la route, ennemi ou allié (l.37-41), sont joués."
   },
   {
     "id": "4e/tank-a-vapeur#route-d-un-tank",
@@ -474,28 +446,28 @@
     "type": "raw.manifest",
     "label": "Incidents d’un tank",
     "ticket": "#7491",
-    "bloque": "Reste la table (EW 17 l.9-40) : la réserve hors de sa plage sûre appelle l’incident que déclare sa jauge, et les Points de Vapeur n’en déclarent aucun."
+    "bloque": "Restent le mille à l’heure que Fuite et Surchauffe retirent en route (EW 17 l.24, l.28), et la réparation de chaque incident hors combat ; la table, ses six effets, leurs victimes, leurs relances et la course d’un tank emballé sont joués."
   },
   {
     "id": "4e/tank-a-vapeur#armes-d-un-tank",
     "type": "raw.manifest",
     "label": "Armes d’un tank",
     "ticket": "#7491",
-    "bloque": "Reste tout le topic : aucune arme de tank ni son prix en Points de Vapeur."
+    "bloque": "Restent les armes au catalogue (EW 19 l.25-110) ; le prix d’un tir, direct ou indirect, son refus sous 0, le tir unique par Round, la trappe et l’équipage atteint par elle (l.13-15), l’arme démontée ou la chaudière à l’arrêt (l.19), le jet de vapeur (l.66) et la table des ratés d’une Salve (l.97-106) sont joués."
   },
   {
     "id": "4e/tank-a-vapeur#combattre-un-tank",
     "type": "raw.manifest",
     "label": "Combattre un tank",
     "ticket": "#7491",
-    "bloque": "Reste tout le topic : le profil du tank, la défense à la Conduite et l’attaque ciblée d’un composant."
+    "bloque": "Reste la fiche du tank au catalogue des véhicules ; la Terreur et la Taille d’une coque (l.114, l.118), la défense à la Conduite et l’abordage (l.116), l’incident ouvert par un coup (l.124), l’attaque ciblée d’un composant (l.126-131) et l’épave à 0 Blessure (l.122) sont joués."
   },
   {
     "id": "4e/tank-a-vapeur#reparer-un-tank",
     "type": "raw.manifest",
     "label": "Réparer un tank",
     "ticket": "#7491",
-    "bloque": "Reste tout le topic : aucune réparation d’un tank ni de ses incidents."
+    "bloque": "Reste tout le topic, hors l’Action qui reprend un tank emballé (EW 17 l.20) : aucune réparation d’un tank, de ses incidents ni de son épave."
   },
   {
     "id": "4e/tank-a-vapeur#modifications-d-un-tank",
@@ -576,34 +548,6 @@
     "bloque": "contenu de scénario (PNJ nommé, sa potion et son artefact, SWC 04 l.101-127) : ils entrent avec l’adaptation de ce scénario"
   },
   {
-    "id": "4e/elfes#chars-profils-et-allure",
-    "type": "raw.manifest",
-    "label": "Chars : profils et allure",
-    "ticket": "#7491",
-    "bloque": "SWC 05 l.19-45 : aucun des cinq chars au catalogue, ni malus de Conduite selon l'allure"
-  },
-  {
-    "id": "4e/elfes#chars-attaques-recues-et-choc",
-    "type": "raw.manifest",
-    "label": "Chars : attaques reçues et choc",
-    "ticket": "#7491",
-    "bloque": "SWC 05 l.49-83 : tir visé d'un emplacement de char, choc au Mouvement parcouru et faux de roue, sans char au catalogue pour les jouer"
-  },
-  {
-    "id": "4e/elfes#chars-man-uvres-du-conducteur",
-    "type": "raw.manifest",
-    "label": "Chars : manœuvres du conducteur",
-    "ticket": "#7491",
-    "bloque": "SWC 05 l.91-141 : actions du conducteur, table du Test de Manœuvre, *Trample and Crush* et *Hit and Run*, sans char au catalogue pour les jouer"
-  },
-  {
-    "id": "4e/elfes#chars-plate-forme-de-combat-et-mort-d-un-attelage",
-    "type": "raw.manifest",
-    "label": "Chars : plate-forme de combat et mort d'un attelage",
-    "ticket": "#7491",
-    "bloque": "SWC 05 l.157-174 : bénéfices de la plate-forme et table de la mort d'une bête d'attelage, sans char au catalogue pour les jouer"
-  },
-  {
     "id": "4e/elfes#navire-corbeau-et-equipage-du-raptor-s-talon-4e",
     "type": "raw.manifest",
     "label": "Navire corbeau et équipage du Raptor's Talon (4e)",
@@ -626,13 +570,6 @@
     "type": "raw.manifest",
     "label": "Événements à bord (1d100)",
     "bloque": "contenu de scénario (table d’événements de l’arche, TOS 10 l.103-124) : elle entre avec l’adaptation du lieu, aucune règle à implémenter"
-  },
-  {
-    "id": "5e/elfes-noirs#chars-des-elfes-noirs",
-    "type": "raw.manifest",
-    "label": "Chars des Elfes noirs",
-    "ticket": "#7491",
-    "bloque": "TOS 24 l.27-30 : ni le char Fouetteur ni le char à sang-froid au catalogue"
   },
   {
     "id": "5e/elfes-noirs#navires-tires-par-une-bete",

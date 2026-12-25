@@ -1719,7 +1719,24 @@
       {
         "id": "harnachement-rompu",
         "label": "Harnachement",
-        "note": "Les brancards sont brisés, les brides coupées, ou les bêtes sont séparées du véhicule d'une autre manière. Traitez cela comme un Problème de véhicule Incontrôlable."
+        "passive": [
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "conduite-d-attelage"
+            },
+            "bonus": -4
+          }
+        ],
+        "note": "Les brancards sont brisés, les brides coupées, ou les bêtes sont séparées du véhicule d'une autre manière."
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "sea-wardens-of-cothique",
+        "page": 77,
+        "note": "SWC 05 l.63",
+        "quote": "Drive Tests suffer from –4 SL from now on."
       }
     ]
   },
@@ -1751,6 +1768,9 @@
             "value": 1
           }
         ],
+        "problemeEnMarche": {
+          "id": "renverse"
+        },
         "note": "Une roue se casse ou tombe, nécessitant des réparations avant que le véhicule ne puisse poursuivre sa route."
       }
     ]
@@ -1795,6 +1815,9 @@
               }
             }
           ]
+        },
+        "problemeEnMarche": {
+          "id": "renverse"
         },
         "note": "Une roue se casse ou tombe, nécessitant des réparations avant que le véhicule ne puisse poursuivre sa route. Un véhicule à deux roues se renverse, se débarrasse de son chargement et projette ses passagers au sol dans une chute d'1 mètre."
       }
@@ -1891,6 +1914,436 @@
           ]
         },
         "note": "L'attaque touche l'endroit où les gens sont assis ou bien là où les marchandises sont stockées, occasionnant un trou important dans le véhicule. La moitié des Dégâts de l'attaque est également infligée à un élément aléatoire du chargement ou à un passager à l'intérieur du véhicule. Une chaise ou une litière a l'un de ses brancards brisé, tombe au sol et demeure immobilisée."
+      }
+    ]
+  },
+  {
+    "id": "engin-a-vapeur-rouages",
+    "type": "critiques-de-coque",
+    "label": "Incidents d’un engin à vapeur",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 22,
+      "note": "EW 17 l.7-40"
+    },
+    "localisation": {
+      "id": "rouages"
+    },
+    "tables": [
+      "engin-a-vapeur"
+    ],
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 24,
+        "id": "engin-emballement",
+        "label": "Emballement",
+        "descRef": {
+          "book": "emperors-wrath",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "out-of-control",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "078a87d421d00799"
+            }
+          ]
+        },
+        "siVise": [
+          {
+            "localisation": {
+              "id": "piece"
+            },
+            "par": "engin-piece-hors-service"
+          }
+        ],
+        "relanceSi": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "condition": "vehicule-hors-d-usage"
+              },
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "condition": "emballement"
+              },
+              "op": ">=",
+              "value": 1
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "emballement"
+            },
+            "value": 1
+          }
+        ],
+        "sansAvarie": true
+      },
+      {
+        "min": 25,
+        "max": 49,
+        "id": "engin-fuite",
+        "label": "Fuite de vapeur",
+        "descRef": {
+          "book": "emperors-wrath",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "leaking-steam",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2b42c0066f95b03f"
+            }
+          ]
+        },
+        "siVise": [
+          {
+            "localisation": {
+              "id": "chaudiere"
+            },
+            "fois": 2
+          }
+        ],
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "fuite-de-vapeur"
+            },
+            "value": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "occupants": "un",
+            "bord": "dedans"
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "sansAvarie": true
+      },
+      {
+        "min": 50,
+        "max": 74,
+        "id": "engin-surchauffe",
+        "label": "Surchauffe",
+        "descRef": {
+          "book": "emperors-wrath",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "overheating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "48adfd2c7270a133"
+            }
+          ]
+        },
+        "siVise": [
+          {
+            "localisation": {
+              "id": "chaudiere"
+            },
+            "fois": 2
+          }
+        ],
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "surchauffe"
+            },
+            "value": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "occupants": "tous"
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "sansAvarie": true
+      },
+      {
+        "min": 75,
+        "max": 94,
+        "id": "engin-piece-hors-service",
+        "label": "Pièce hors service",
+        "descRef": {
+          "book": "emperors-wrath",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "weapon-disabled",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "dd3f95db237fdc04"
+            }
+          ]
+        },
+        "siVise": [
+          {
+            "localisation": {
+              "id": "roues"
+            },
+            "par": "engin-immobilise"
+          }
+        ],
+        "relanceSi": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "field": "piecesEnEtat"
+          },
+          "op": "<=",
+          "value": 0
+        },
+        "crewHit": {
+          "crewTarget": {
+            "poste": {
+              "horsService": true
+            }
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "sansAvarie": true
+      },
+      {
+        "min": 95,
+        "max": 99,
+        "id": "engin-immobilise",
+        "label": "Immobilisé",
+        "descRef": {
+          "book": "emperors-wrath",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "immobilised",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bda5a0fb416c9114"
+            }
+          ]
+        },
+        "siVise": [
+          {
+            "localisation": {
+              "id": "piece"
+            },
+            "par": "engin-piece-hors-service"
+          }
+        ],
+        "relanceSi": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "condition": "vehicule-hors-d-usage"
+          },
+          "op": ">=",
+          "value": 1
+        },
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "vehicule-hors-d-usage"
+            },
+            "value": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "locomotion",
+              "chaudiere"
+            ]
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "sansAvarie": true
+      },
+      {
+        "min": 100,
+        "max": 100,
+        "id": "engin-fusion",
+        "label": "Fusion",
+        "descRef": {
+          "book": "emperors-wrath",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "meltdown",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3b985747799fba00"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "points-de-vapeur"
+            },
+            "delta": {
+              "times": {
+                "of": {
+                  "reserve": "score"
+                },
+                "factor": -1
+              }
+            }
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "epave"
+            },
+            "value": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "occupants": "tous"
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "dice": {
+                  "n": 2,
+                  "sides": 10
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "sansAvarie": true
+      }
+    ]
+  },
+  {
+    "id": "engin-a-vapeur-acces",
+    "type": "critiques-de-coque",
+    "label": "Accès d’un engin à vapeur",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.131"
+    },
+    "localisation": {
+      "id": "acces"
+    },
+    "tables": [
+      "engin-a-vapeur"
+    ],
+    "entries": [
+      {
+        "id": "engin-acces-detruit",
+        "label": "Accès détruit",
+        "descRef": {
+          "book": "emperors-wrath",
+          "ch": "19",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "battling-against-a-steam-tank",
+              "secOcc": 1,
+              "b0": 7,
+              "b1": 7,
+              "sum": "9e62b5ffac49e7ea"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "acces-detruit"
+            },
+            "value": 1
+          }
+        ],
+        "sansAvarie": true
       }
     ]
   }

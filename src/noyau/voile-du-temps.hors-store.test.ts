@@ -77,7 +77,7 @@ function combatSous(temps: string, { heure = 6, arme = CORDE, camp = 'heros', ge
 describe('un temps qui réduit la visibilité borne la vue du combat', () => {
   const vus = ({ banc, c }: ReturnType<typeof combatSous>) => ['pres', 'loin'].map((id) => ({
     tir: previewAttack(banc.getState, c('tireur'), c(id)).blocked,
-    sort: castTargetSightBlocked(banc.getState, pointDeVueDe(c('tireur'), c('tireur').pos!), c(id)),
+    sort: castTargetSightBlocked(banc.getState, c('tireur'), pointDeVueDe(c('tireur'), c('tireur').pos!), c(id)),
     groupe: computeStateVisible(banc.getState()).has(`${c(id).pos!.x},0,0`),
     ennemi: perceivedTiles(banc.getState(), c(id)).has('0,0,0'),
   }));
@@ -119,7 +119,7 @@ describe('un temps qui réduit la visibilité borne la vue du combat', () => {
       const etat = banc.getState();
       expect([x, footprintChebyshev(petit.pos, 1, corps.pos, cote) <= 3]).toEqual([x, vu]);
       const enVue = (de: typeof petit) => [...sourcesEnVue(etat.battle!, etat.scene!, voileDuLieu(etat), de, () => true, etat.catalogue)].map(({ id }) => id);
-      expect([x, castTargetSightBlocked(banc.getState, pointDeVueDe(petit, petit.pos), corps), previewAttack(banc.getState, petit, corps).blocked, enVue(petit), enVue(corps), perceivedTiles(etat, corps).has(`${x},0,0`)])
+      expect([x, castTargetSightBlocked(banc.getState, petit, pointDeVueDe(petit, petit.pos), corps), previewAttack(banc.getState, petit, corps).blocked, enVue(petit), enVue(corps), perceivedTiles(etat, corps).has(`${x},0,0`)])
         .toEqual(vu ? [x, false, null, ['geant'], ['tireur'], true] : [x, true, 'ligneDeVue', [], [], false]);
     }
   });

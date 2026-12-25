@@ -383,8 +383,9 @@ export interface BattleState {
   endTurnArmed?: string;
   /** Aperçu « tap 1 » du modèle de clic implicite (tap aperçu → tap confirme). Purgé au commit,
    *  à chaque changement de Tour/Round, et remplacé par tout nouveau tap. `cap` : celui que prend le véhicule sur la route qui
-   *  mène à la cible. */
+   *  mène à la cible. `marche` : le tracé que son conducteur prépare à un engin (`routeDuTrace`), arrivée et route. */
   preview?:
+    | { kind: 'marche'; maneuverId: string; trace: string; tile: Pt; path: Pt[] }
     | { kind: 'deplacement'; tile: Pt; path: Pt[]; cost: number }
     | { kind: 'course'; tile: Pt; path: Pt[]; cost: number }
     | { kind: 'attaque'; targetId: string }

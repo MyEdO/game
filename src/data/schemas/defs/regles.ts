@@ -191,6 +191,8 @@ const doc = document(
     /** LDB 15 l.82 ; CRB 032 l.43 */
     reductionDeChute: quantiteDuTestSchema.optional(),
     degatsDeChute: degatsDeChuteSchema.optional(),
+    /** EDOC 07 l.328 */
+    chuteDuSautManque: z.number().int().positive().optional(),
     /** CRB 032 l.23, l.39 */
     sautAuMouvement: sautAuMouvementSchema.optional(),
     /** AA 09 l.114, l.124-136 */
@@ -316,6 +318,7 @@ const doc = document(
     chuteSansCritique: { label: 'Chute sans Coup critique', hint: 'Vrai : à 0 Blessure, la privation n’inflige aucun Coup critique mais sa conséquence propre, chaque échec retirant ses Blessures à mesure' },
     reductionDeChute: { label: 'Réduction de la chute', hint: 'Les mètres que retire de la hauteur effective le Test d’une chute volontaire' },
     degatsDeChute: { label: 'Dégâts de chute', hint: 'Les Dégâts d’une chute, réduits par le seul Bonus d’Endurance, et ce qui suit une perte plus grande que lui' },
+    chuteDuSautManque: { label: 'Chute du saut manqué (m)', hint: 'La hauteur dont tombe qui manque son saut vers un véhicule en marche, ou hors de lui' },
     sautAuMouvement: { label: 'Saut au Mouvement', hint: 'La distance que couvre le Test de saut réussi et sa Difficulté selon le Mouvement ; vide : un tiers du Mouvement sans Test' },
     desarconnement: { label: 'Désarçonnement', hint: 'La hauteur dont tombe le cavalier, et les États qui le font tomber' },
     tirEnSelle: { label: 'Tir en selle', hint: 'Les côtés où tire un cavalier, selon les mains de son arme' },

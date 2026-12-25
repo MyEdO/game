@@ -55,6 +55,7 @@ import { TABLES as combatFlow } from './combatFlow';
 import { TABLES as reparationFlow } from './reparationFlow';
 import { TABLES as ecritureDeParchemin } from './ecritureDeParchemin';
 import { TABLES as critiqueDeNavire } from './critiqueDeNavire';
+import { TABLES as problemeDeVehicule } from './problemeDeVehicule';
 import { TABLES as ventVariable } from './ventVariable';
 import { TABLES as jaugesALaPorte } from './jaugesALaPorte';
 import { TABLES as maladiesALaPorte } from './maladiesALaPorte';
@@ -186,6 +187,7 @@ function assembler() {
     poursuiteDuCombat.appliers,
     poursuiteDuDesengage.appliers,
     poursuiteParObstacles.appliers,
+    problemeDeVehicule.appliers,
     pursuitFlow.appliers,
     rencontresDeVoyage.appliers,
     restFlow.appliers,
@@ -221,6 +223,7 @@ function assembler() {
     combatFlow.clotures,
     combatManeuvers.clotures,
     combatSlice.clotures,
+    conduiteDeCoque.clotures,
     consumableFlow.clotures,
     controleDeCargaison.clotures,
     critiqueDeNavire.clotures,
@@ -238,6 +241,7 @@ function assembler() {
     partyFlow.clotures,
     poursuiteComplexe.clotures,
     poursuiteDuCombat.clotures,
+    problemeDeVehicule.clotures,
     pursuitFlow.clotures,
     restFlow.clotures,
     rituelFlow.clotures,
@@ -273,6 +277,7 @@ function assembler() {
       ...maladiesALaPorte.famillesTirables,
       ...massBattleFlow.famillesTirables,
       ...partyFlow.famillesTirables,
+      ...problemeDeVehicule.famillesTirables,
       ...rencontresDeVoyage.famillesTirables,
       ...restFlow.famillesTirables,
       ...riverVoyageFlow.famillesTirables,

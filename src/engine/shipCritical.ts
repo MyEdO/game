@@ -26,6 +26,7 @@ import {
   type OpsCtx,
 } from './ops';
 import { catalogueDu } from './catalogueDu';
+import { objetTenu } from './items';
 import { demandesDeDes, type DemandeDe } from './faitsDOp';
 import { poserEnjeu, type FlowTestNode } from './flowCore';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -33,7 +34,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { drDuTypeDeTest, hullNavalTraits, shipHasNavalTrait } from './navalTraits';
-import type { Combatant, ConditionInstance, LigneDeDR, NavalTraitRef } from './types';
+import type { ObjetTenu } from './faits';
+import type { Combatant, ConditionInstance, LigneDeDR, NavalTraitRef, ShipPoste } from './types';
 import { propulsionsDuNavire, type PropulsionDuNavire } from './shipBuild';
 import { postesDeLaFamille } from './coque';
 import {
@@ -47,23 +49,23 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { CodexTarget } from './ruleRefs';
 import type { PlayerText } from '../i18n/playerText';
-import type { FamilleDEngin } from '../data/schemas/grammaire/valeurs';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 
 /** Catégorie Codex des rangées de Critique de coque. */
 const CATEGORIE_DES_RANGEES = 'rangeesDeCritiqueDeCoque';
 
-/** MDG 13 l.763 ; MSRC 07 l.78/82/86/94 */
-function coupDeRangee(hit: ShipCrewHit | undefined, rangee: CodexTarget, cat: Catalogue): ShipCrewHit | undefined {
-  if (!hit?.test) return hit;
-  const enjeu = combatStakeRef('bateau-coup-equipage', { entryId: rangee.id, entryCategory: rangee.category }, cat);
+/** Le coup `hit` de la rangée `rangee`, l'enjeu de son épreuve à elle. MDG 13 l.763 ; MSRC 07 l.78/82/86/94 ; SWC 05 l.95 */
+export function coupDeRangee(hit: ShipCrewHit, rangee: CodexTarget, enjeuDuCoup: 'bateau-coup-equipage' | 'vehicule-coup-aux-siens', cat: Catalogue): ShipCrewHit {
+  if (!hit.test) return hit;
+  const enjeu = combatStakeRef(enjeuDuCoup, { entryId: rangee.id, entryCategory: rangee.category }, cat);
   return { ...hit, test: { ...hit.test, test: poserEnjeu(hit.test.test, enjeu) } };
 }
 
 /** Un Critique de coque tel que le journal le dit : sa localisation (`localisations-de-coque.json`) et sa rangée désignée
  *  au Codex (#4574). `eclats` : l'Indice d'Éclats, posé sur le seul Critique dont les Éclats s'appliquent
  *  (`appliquerCritiqueDeNavire`). `repliSansExpose` : le coup à l'Équipage retombé sur cette Localisation, faute de marin
- *  exposé (MDG 13 l.584 ; MSRC 07 l.70). `stationsFermees` : les stations visées que la coque n'a pas (MSRC 07 l.94).
+ *  exposé (MDG 13 l.584 ; MSRC 07 l.70). `stationsFermees` : les stations visées que la coque n'a pas (MSRC 07 l.94). `piece` : celle
+ *  que la rangée met hors service (EW 17 l.32).
  *  MDG 13 l.664/696 ; MSRC 07 l.72-94 */
 export interface CritiqueDeCoque {
   localisation: string;
@@ -71,6 +73,7 @@ export interface CritiqueDeCoque {
   eclats?: number;
   repliSansExpose?: true;
   stationsFermees?: readonly string[];
+  piece?: ObjetTenu;
   marin?: never;
 }
 
@@ -93,8 +96,18 @@ export interface ShipCriticalResolved {
   critiquesA?: ShipCritEntry['critiquesA'];
   /** MDG 12 l.347 ; MSRC 12 l.265 */
   detruitLeMoteur?: true;
-  /** « Canon détaché » : ce que la rangée fait à l'ÉQUIPAGE (DATA — cible, épreuve ou ops certaines). */
+  /** « Canon détaché » : ce que la rangée fait à l'ÉQUIPAGE (DATA — cible, ops certaines, épreuve). */
   crewHit?: ShipCrewHit;
+  /** Le problème que la coque en marche subit à la place. SWC 05 l.67 */
+  problemeEnMarche?: ShipCritEntry['problemeEnMarche'];
+  /** Ce qui, vrai de la coque, relance le dé. EW 17 l.32, l.36 */
+  relanceSi?: ShipCritEntry['relanceSi'];
+  /** La rangée que le dé a lue, et que la visée du coup remplace. EW 19 l.128-129 */
+  remplacee?: string;
+  /** La visée du coup joue la rangée deux fois. EW 19 l.130 */
+  deuxFois?: true;
+  /** La pièce visée (`ItemInstance.uid`). EW 19 l.129 */
+  pieceVisee?: string;
 }
 
 /** La marque d'un Critique de voilure sous voile improvisée, après l'id de sa rangée. MDG 13 l.718 */
@@ -109,7 +122,8 @@ function entreeDuCritiqueDeNavire(cle: string, cat: Catalogue): { entree: ShipCr
 }
 
 export function noteDuCritiqueDeNavire(cle: string, cat: Catalogue = catalogueDuProcessus()): string {
-  return entreeDuCritiqueDeNavire(cle, cat).entree.note;
+  const { note, label } = entreeDuCritiqueDeNavire(cle, cat).entree;
+  return note ?? label;
 }
 
 export function opsDuCritiqueDeNavire(cle: string, cat: Catalogue = catalogueDuProcessus()): readonly GameOp[] {
@@ -231,12 +245,14 @@ export function drDuCritiqueAuTestDEquipage(navire: PorteurDAvaries | undefined,
 const passifsDesCritiques = (navire: PorteurDAvaries | undefined, cat: Catalogue): OpPassive[] =>
   (navire?.critEntriesSuffered ?? []).flatMap((cle) => entreeDuCritiqueDeNavire(cle, cat).entree.passive ?? []);
 
-/** La rangée que le dé `de` lit dans la table `table` ; `null` : l'effet certain d'une table sans dé.
- *  MDG 13 l.664, l.696 ; MSRC 07 l.72-94 */
+/** La rangée que le dé `de` lit dans la table `table`, celle que `lieu` lui substitue s'il est visé (`siVise`) ; `null` :
+ *  l'effet certain d'une table sans dé. MDG 13 l.664, l.696 ; MSRC 07 l.72-94 ; EW 19 l.126-130 */
 export function lireCritiqueDeNavire(
-  { document, tirage }: ShipCritTable, de: number | null, cat: Catalogue = catalogueDuProcessus(),
+  { document, tirage }: ShipCritTable, de: number | null, cat: Catalogue = catalogueDuProcessus(), lieu?: { readonly id: string; readonly piece?: string },
 ): ShipCriticalResolved {
-  const entry = structuredClone(tirage ? findTableEntry(tirage.rows, garanti(de, document.id, 'dé du Critique de coque')) : document.entries[0]); // #2097
+  const lue = tirage ? findTableEntry(tirage.rows, garanti(de, document.id, 'dé du Critique de coque')) : document.entries[0];
+  const visee = lue.siVise?.find((v) => v.localisation.id === lieu?.id);
+  const entry = structuredClone(visee?.par === undefined ? lue : garanti(document.entries.find((r) => r.id === visee.par), visee.par, 'rangée de la visée')); // #2097
   const rangee: CodexTarget = { category: CATEGORIE_DES_RANGEES, id: entry.id };
   return {
     critique: { localisation: document.localisation.id, rangee },
@@ -246,7 +262,12 @@ export function lireCritiqueDeNavire(
     ...(entry.hullCrits ? { hullCrits: entry.hullCrits } : {}),
     ...(entry.critiquesA ? { critiquesA: entry.critiquesA } : {}),
     ...(entry.detruitLeMoteur ? { detruitLeMoteur: entry.detruitLeMoteur } : {}),
-    crewHit: coupDeRangee(entry.crewHit, rangee, cat),
+    ...(entry.problemeEnMarche ? { problemeEnMarche: entry.problemeEnMarche } : {}),
+    ...(entry.relanceSi ? { relanceSi: entry.relanceSi } : {}),
+    ...(entry.id === lue.id ? {} : { remplacee: lue.id }),
+    ...(visee?.fois ? { deuxFois: true } : {}),
+    ...(lieu?.piece === undefined ? {} : { pieceVisee: lieu.piece }),
+    crewHit: entry.crewHit && coupDeRangee(entry.crewHit, rangee, 'bateau-coup-equipage', cat),
   };
 }
 
@@ -260,12 +281,12 @@ export const DE_DES_CRITIQUES_DE_COQUE = 'coque.critiques';
 type DesDuCritique = ReadonlyMap<string, number>;
 
 /** LES DÉS que la rangée `crit` demande avant de s'appliquer à `hull` : ceux de ses ops (`demandesDeDes`), le poste visé
- *  quand la coque en porte plusieurs, l'occupant touché parmi plusieurs exposés, le nombre de Critiques de Coque en plus. PUR.
+ *  parmi plusieurs (même `equipageEpargne`, s'il passe `horsService`), l'occupant touché parmi plusieurs exposés, le nombre de Critiques de Coque en plus. PUR.
  *  MDG 13 l.702, l.763, l.765 ; EDOC 07 l.347 */
 export function demandesDuCritique(crit: ShipCriticalResolved, hull: Combatant, equipageEpargne: boolean | undefined, ctx: OpsCtx): DemandeDe[] {
   const cible = crit.crewHit?.crewTarget;
-  const postes = cible && 'poste' in cible && !equipageEpargne ? postesDeLaFamille(hull, cible.poste.familles, catalogueDu(ctx)).length : 0;
-  const occupants = cible && 'occupants' in cible && cible.occupants === 'un' && !equipageEpargne ? occupantsExposes(ctx.crew ?? [], catalogueDu(ctx)).length : 0;
+  const postes = cible && 'poste' in cible && (!equipageEpargne || cible.poste.horsService) ? postesVises(hull, cible.poste, catalogueDu(ctx), crit.pieceVisee).length : 0;
+  const occupants = cible && 'occupants' in cible && cible.occupants === 'un' && !equipageEpargne ? occupantsDuBord(hull, exposedCrew(ctx.crew ?? []), cible.bord, catalogueDu(ctx)).length : 0;
   return [
     ...demandesDeDes(crit.ops, hull, ctx),
     ...(postes > 1 ? [{ cle: DE_DU_POSTE, spec: { n: 1, sides: postes }, libelle: t('op.posteDeNavire.de') }] : []),
@@ -285,8 +306,19 @@ export function exposedCrew(crew: Combatant[]): Combatant[] {
 export const tireLaCoque = (c: Pick<Combatant, 'station'>, cat: Catalogue): boolean =>
   c.station !== undefined && collectionDuCatalogue('propulsions', cat).some((p) => p.station?.id === c.station);
 
-/** L'équipage exposé (`exposedCrew`) que porte la coque, sans ceux qui la tirent (`tireLaCoque`). EDOC 07 l.343, l.347 */
-export const occupantsExposes = (crew: Combatant[], cat: Catalogue): Combatant[] => exposedCrew(crew).filter((c) => !tireLaCoque(c, cat));
+/** Ceux d'`exposes` que porte la coque, sans ceux qui la tirent (`tireLaCoque`) ni leurs cavaliers. EDOC 07 l.343, l.347 */
+export const occupantsExposes = (exposes: Combatant[], cat: Catalogue): Combatant[] => {
+  const attelage = new Set(exposes.filter((c) => tireLaCoque(c, cat)).map((c) => c.id));
+  return exposes.filter((c) => !attelage.has(c.id) && !(c.mountId && attelage.has(c.mountId)));
+};
+
+/** Ceux d'`exposes` que porte la coque (`occupantsExposes`), à une station du `bord` quand la rangée le nomme. EW 17 l.24 */
+const occupantsDuBord = (hull: Combatant, exposes: Combatant[], bord: string | undefined, cat: Catalogue): Combatant[] => {
+  const occupants = occupantsExposes(exposes, cat);
+  if (bord === undefined) return occupants;
+  const stations = entreeDe('vehicles', hull.creatureId, cat)?.stations?.filter((s) => s.bord?.id === bord).map((s) => s.station.id) ?? [];
+  return occupants.filter((c) => stations.some((id) => id === c.station));
+};
 
 /** Les marins ÉPINGLÉS au rôle `roleId` (`Combatant.shipRole`, jamais une inférence par Compétence) : la cible
  *  `{ role }` d'un coup d'équipage et d'une feuille de scène. MSRC 07 l.86 ; MDG 15 l.174 */
@@ -303,23 +335,30 @@ export interface HullCriticalOutcome {
   lines: EntreeDuJournal[];
 }
 
-/** Équipage EXPOSÉ d'un poste d'une des `familles` que porte la coque : celui que `de` désigne parmi plusieurs, l'unique
- *  sinon ; personne sans poste. PUR. MDG 13 l.763 */
-function posteCrew(hull: Combatant, crew: Combatant[], familles: readonly FamilleDEngin[], de: number | undefined, cat: Catalogue): Combatant[] {
-  const postes = postesDeLaFamille(hull, familles, cat);
-  if (!postes.length) return [];
-  const poste = postes[postes.length > 1 ? garanti(de, DE_DU_POSTE, 'dé du poste touché') - 1 : 0];
-  return exposedCrew((poste.crewIds ?? []).flatMap((id) => crew.find((c) => c.id === id) ?? []));
+type PosteVise = Extract<CrewTarget, { poste: unknown }>['poste'];
+
+/** Les pièces de `hull` parmi lesquelles la rangée frappe : de la première de ses `familles`, toutes sans elles ; en état
+ *  seulement quand elle en met une hors service ; la seule `visee` tant qu'elle en est. MDG 13 l.763 ; EW 17 l.32 ; EW 19 l.129 */
+export function postesVises(hull: Combatant, { familles, horsService }: PosteVise, cat: Catalogue, visee?: string): ShipPoste[] {
+  const postes = (familles ? postesDeLaFamille(hull, familles, cat) : hull.postes ?? []).filter((p) => !horsService || !(p.horsService || p.item.destroyed));
+  const choisie = postes.filter((p) => p.item.uid === visee);
+  return choisie.length ? choisie : postes;
+}
+
+/** La pièce de `hull` que la rangée frappe : celle que le dé désigne parmi plusieurs, l'unique sinon. PUR. MDG 13 l.763 */
+function posteVise(hull: Combatant, vise: PosteVise, des: DesDuCritique | undefined, cat: Catalogue, visee: string | undefined): ShipPoste | undefined {
+  const postes = postesVises(hull, vise, cat, visee);
+  return postes[postes.length > 1 ? garanti(des?.get(DE_DU_POSTE), DE_DU_POSTE, 'dé du poste touché') - 1 : 0];
 }
 
 /** Issue d'un coup à l'ÉQUIPAGE : QUI est visé, et ce que `noyau` lui joue par la porte, une ÉPREUVE ou des ops CERTAINES. */
 export interface CrewHitOutcome {
   /** Ids des marins VISÉS par le coup (`crewTarget`) — l'ordre est celui de la sélection. */
   victims: string[];
-  /** Nœud `test` de la rangée, ENJEU POSÉ : la couche `noyau` l'OUVRE (une bande de N rangées, une
+  /** Nœud `test` de la rangée, ENJEU POSÉ : la couche `noyau` l'OUVRE après les `ops` (une bande de N rangées, une
    *  par siège). Absent quand la rangée n'appelle aucun jet. */
   testFlow?: FlowTestNode;
-  /** Les ops de la conséquence CERTAINE, à jouer sur chaque victime ; vide quand la rangée appelle un jet. */
+  /** Les ops de la conséquence CERTAINE, à jouer sur chaque victime. */
   ops: readonly GameOp[];
   /** Stations VISÉES que cette coque n'a pas (`stationOuverte` ; MSRC 07 l.94) : personne n'y est touché, et l'entrée du Critique les porte (`appliquerCritiqueDeNavire`). */
   stationsFermees: string[];
@@ -342,47 +381,49 @@ export function stationOuverte(vehicleId: string | undefined, traits: NavalTrait
  * QUI encaisse — les désignations de `crewTarget`, résolues sur l'ÉPINGLAGE du joueur, jamais
  * sur une inférence par Compétence (le livre demande qui « se trouve » à un poste, pas qui SAIT y
  * servir) :
- *  - `{poste}` : l'équipage d'un poste d'une famille d'engins (`MDG 13 l.763`), celui que le dé `de` désigne ;
+ *  - `{poste}` : l'équipage du poste que désigne `posteVise` (`MDG 13 l.763` ; `EW 17 l.32`) ;
  *  - `{stations}` : `Combatant.station` STRICTEMENT égal à l'une des stations OUVERTES à bord
  *    (`MDG 13 l.680/l.714/l.730/l.751`, `MSRC 07 l.78/l.82/l.94`) ;
  *  - `{role}` : `Combatant.shipRole` STRICTEMENT égal (`MSRC 07 l.86` « au timonier », singulier) — une
  *    affectation déduite des Compétences en désignerait autant que de marins à Voile, là où le livre
  *    n'en frappe qu'UN ;
- *  - `{occupants}` : tous ceux que porte la coque (`occupantsExposes`), ou celui que le dé désigne (`EDOC 07 l.343, l.347`).
+ *  - `{occupants}` : tous ceux que porte la coque (`occupantsDuBord`), ou celui que le dé désigne (`EDOC 07 l.343, l.347`),
+ *    ou tous et ceux qui la tirent (`SWC 05 l.165`).
  * PUR.
  */
-function crewHitVictims(hull: Combatant, crew: Combatant[], crewTarget: CrewTarget, des: DesDuCritique | undefined, cat: Catalogue): { victims: Combatant[]; fermees: string[] } {
-  if ('poste' in crewTarget) return { victims: posteCrew(hull, crew, crewTarget.poste.familles, des?.get(DE_DU_POSTE), cat), fermees: [] };
-  if ('role' in crewTarget) return { victims: marinsDuRole(exposedCrew(crew), crewTarget.role.id), fermees: [] };
+function crewHitVictims(hull: Combatant, exposes: Combatant[], crewTarget: CrewTarget, des: DesDuCritique | undefined, cat: Catalogue, visee: string | undefined): { victims: Combatant[]; fermees: string[] } {
+  if ('poste' in crewTarget) return { victims: (posteVise(hull, crewTarget.poste, des, cat, visee)?.crewIds ?? []).flatMap((id) => exposes.find((c) => c.id === id) ?? []), fermees: [] };
+  if ('role' in crewTarget) return { victims: marinsDuRole(exposes, crewTarget.role.id), fermees: [] };
   if ('occupants' in crewTarget) {
-    const occupants = occupantsExposes(crew, cat);
+    if (crewTarget.occupants === 'attelageCompris') return { victims: exposes, fermees: [] };
+    const occupants = occupantsDuBord(hull, exposes, crewTarget.bord, cat);
     if (crewTarget.occupants === 'tous' || occupants.length < 2) return { victims: occupants, fermees: [] };
     return { victims: [occupants[garanti(des?.get(DE_DE_L_OCCUPANT), DE_DE_L_OCCUPANT, 'dé de l’occupant touché') - 1]], fermees: [] };
   }
   const ouvertes: string[] = crewTarget.stations.filter((id) => stationOuverte(hull.creatureId, hullNavalTraits(hull, cat), id, cat));
   return {
-    victims: exposedCrew(crew).filter((c) => c.station !== undefined && ouvertes.includes(c.station)),
+    victims: exposes.filter((c) => c.station !== undefined && ouvertes.includes(c.station)),
     fermees: crewTarget.stations.filter((id) => !ouvertes.includes(id)),
   };
 }
 
 /**
- * Coup à l'ÉQUIPAGE consécutif à un Critique de coque, data-driven (`ShipCrewHit`) :
+ * Coup à ceux que porte la coque (`exposes`, ceux qui peuvent l'encaisser), data-driven (`ShipCrewHit`) :
  *  - `crewTarget` (REQUIS) dit QUI encaisse — cf. `crewHitVictims` ;
- *  - `test` PRÉSENT → le nœud est RENDU (jamais roulé ici) : la porte canonique décide de la surface ;
- *  - `ops` à la place → conséquence CERTAINE, RENDUE elle aussi (MSRC 07 l.82).
+ *  - `ops` → conséquence CERTAINE, RENDUE (MSRC 07 l.82) ;
+ *  - `test` → le nœud est RENDU (jamais roulé ici) : la porte canonique décide de la surface.
  * La branche d'ÉCHEC porte seule la conséquence (une réussite n'applique rien), verrouillé par
  * `echecSeulServi` (`grammaire/mecanique.ts`) ; c'est la porte qui la joue. PUR ; `des` désigne le poste ou l'occupant
  * parmi plusieurs (MDG 13 l.763 ; EDOC 07 l.347).
  */
 export function applyCrewHit(
-  hull: Combatant, crew: Combatant[], crewHit: ShipCrewHit, des: DesDuCritique | undefined, cat: Catalogue = catalogueDuProcessus(),
+  hull: Combatant, exposes: Combatant[], crewHit: ShipCrewHit, des: DesDuCritique | undefined, cat: Catalogue = catalogueDuProcessus(), visee?: string,
 ): CrewHitOutcome {
-  const { victims, fermees } = crewHitVictims(hull, crew, crewHit.crewTarget, des, cat);
+  const { victims, fermees } = crewHitVictims(hull, exposes, crewHit.crewTarget, des, cat, visee);
   return { victims: victims.map((c) => c.id), ...(crewHit.test ? { testFlow: crewHit.test } : {}), ops: crewHit.ops ?? [], stationsFermees: fermees };
 }
 
-/** APPLIQUE la rangée `crit` à la coque et à son équipage : ses ops, le coup à l'équipage, puis les Éclats sur autant de
+/** APPLIQUE la rangée `crit` à la coque et à son équipage : ses ops, le coup à l'équipage, la pièce mise hors service, puis les Éclats sur autant de
  *  marins exposés que l'Indice, à l'effet `shrapnelHit` de la table de coque. `des` : les dés tombés de `demandesDuCritique` ; `crochets` : ce que le noyau branche sur les ops des marins. PUR (mute la coque et les marins).
  *  MDG 13 l.664-668 ; MDG 15 l.49-51 ; MSRC 07 l.72-94 */
 export function appliquerCritiqueDeNavire(
@@ -397,9 +438,12 @@ export function appliquerCritiqueDeNavire(
   const perdues = crit.detruitLeMoteur ? ameliorationsDuMoteur(hull, crit.critique.localisation, cat) : [];
   if (perdues.length) hull.upgrades = (hull.upgrades ?? []).filter((u) => !perdues.includes(u));
   const duMoteur = crit.detruitLeMoteur ? purgerLesEtats(hull, ({ id }) => entreeDe('etats', id, cat)?.localisation?.id === crit.critique.localisation, cat) : [];
-  const crewHit = crit.crewHit && !equipageEpargne ? applyCrewHit(hull, crew, crit.crewHit, des, cat) : undefined;
+  const crewHit = crit.crewHit && !equipageEpargne ? applyCrewHit(hull, exposed, crit.crewHit, des, cat, crit.pieceVisee) : undefined;
+  const cible = crit.crewHit?.crewTarget;
+  const piece = cible && 'poste' in cible && cible.poste.horsService ? posteVise(hull, cible.poste, des, cat, crit.pieceVisee) : undefined;
+  if (piece) piece.horsService = true;
   const eclats = exposed.slice(0, crit.shrapnel).flatMap((marin) => applyOps(marin, garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque'), { idNeuf, auteurId: auteur, catalogue: cat, ...crochets }));
-  const critique: CritiqueDeCoque = { ...tete, ...(crewHit?.stationsFermees.length ? { stationsFermees: crewHit.stationsFermees } : {}) };
+  const critique: CritiqueDeCoque = { ...tete, ...(crewHit?.stationsFermees.length ? { stationsFermees: crewHit.stationsFermees } : {}), ...(piece ? { piece: objetTenu(piece.item) } : {}) };
   return {
     perdues,
     lines: [{ sorte: 'critiqueDeNavire', critique }, ...surLaCoque, ...duMoteur, ...eclats],

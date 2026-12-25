@@ -298,7 +298,7 @@ it('au siège d’un joueur, la quantité se pose par qui tient la chaudière, e
   g().manoeuvrerSurSoi('chauffer');
   const etape = enCours()!;
   expect(etape.actorId).toBe('h0');
-  banc.setState((s) => ({ net: { ...s.net, mode: 'host', mySeat: 0, seats: [{ id: 0, label: 'A', connected: true }, { id: 1, label: 'B', connected: true }, { id: 2, label: 'C', connected: true }], heroSeat: { h0: 1, h1: 2 }, ownership: { h0: 1, h1: 2 } } }) as never);
+  banc.setState((s) => ({ net: { ...s.net, mode: 'hote', mySeat: 0, seats: [{ id: 0, label: 'A', connected: true }, { id: 1, label: 'B', connected: true }, { id: 2, label: 'C', connected: true }], heroSeat: { h0: 1, h1: 2 }, ownership: { h0: 1, h1: 2 } } }) as never);
   const regleParLe = (siege: number, n: number) => { appliquerLIntentionDUnSiege(g, siege, 'jetRegler', ['cascade', 'quantite', n, etape.id]); return enCours()!.amount; };
   expect([regleParLe(2, 6), regleParLe(1, 4)]).toEqual([7, 4]);
 });

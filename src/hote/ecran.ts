@@ -35,7 +35,13 @@ import {
   armeDeLaRecharge,
   armesDuCombattant,
   iconeDeLObjet,
+  sureteDe,
   rechargeDuTour,
+  refusDeLaPiece,
+  vehiculeDeBord,
+  activeCombatant,
+  marcheDe,
+  routeDuTrace,
   reloadProgressOf,
   seuilDeRecharge,
   attackTestOf,
@@ -120,6 +126,7 @@ import {
   infirmerieEnVue,
   type HealMode,
   type Combatant,
+  type RaisonDuRefus,
   type RollVerb,
   enTeteDuPorteur,
   fenetreDesParticipants,
@@ -532,6 +539,7 @@ function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | unde
     ligne('arme', a.arme),
     a.degats === null ? null : puce('degats', t('ecran.degats'), avecSigne(a.degats)),
     ligne('cible', t('ecran.attaque.cible', { cible: cible.qui ?? '' })),
+    a.toucheDOffice === null ? null : ligne('toucheDOffice', a.toucheDOffice),
     a.sansEquipe === null ? null : ligne('sansEquipe', a.sansEquipe, 'alerte'),
     posture('tirDansLeTas', a.tirDansLeTas, 'attaque.tas.noteSansObjet'),
     posture('tirImmobile', a.tirImmobile, 'attaque.immobile.noteSansObjet'),
@@ -2106,16 +2114,40 @@ const mouvementEnJetons = ([restant, total]: readonly [number, number], echelle:
   ],
 });
 
-/** La réserve du véhicule qu'est `porteur`, ou qui le porte, parmi `combattants` : hors de sa plage sûre, en `alerte` ; en détail,
+/** La réserve du véhicule qu'est `porteur`, ou qui le porte, parmi `combattants` : sur son maximum en vigueur (`sureteDe`), hors de sa plage sûre, en `alerte` ; en détail,
  *  le palier sous elle. EW 18 l.7-15 ; DPG 30 l.117 */
 function reserveDeLActif(combattants: readonly Combatant[], porteur: Combatant, cat: Catalogue): Puce[] {
   const coque = shipOfCrew(combattants, porteur.id) ?? porteur;
   const reserve = jaugesTenues(coque, cat).find((j) => j.surete);
-  if (!reserve?.surete) return [];
-  const { min, max } = reserve.surete;
+  const surete = reserve && sureteDe(coque, reserve, cat);
+  if (!surete) return [];
+  const { min, max } = surete;
   const { score } = etatDeLaJauge(coque.jauges, reserve);
   const bas = palierDeLaJauge(reserve, min - 1);
   return [puce('reserve', reserve.label, t('ecran.jauge', { courant: score, max }), bas ? t('ecran.reserve.auBas', { score: min - 1, palier: bas.label }) : null, score < min || score > max ? 'alerte' : 'neutre')];
+}
+
+/** Le véhicule où l'actif `c` est à bord : chacun de ses États, ce qui en reste et ce qui
+ *  le lève, les places tenues de chaque bord, ses pièces hors service, puis celle qu'il sert, son prix, et pourquoi elle ne tire
+ *  pas (`refusDeLaPiece`). EW 16 l.11-31 ; EW 18 l.7-15 ; EW 19 l.5-9 */
+function vehiculeDeLActif(combatants: Combatant[], c: Combatant, cat: Catalogue): Element[] {
+  const coque = vehiculeDeBord(combatants, c, cat);
+  if (!coque) return [];
+  const fiche = entreeDe('vehicles', coque.creatureId, cat);
+  const tenues = (id: string) => combatants.filter((x) => coque.crewIds?.includes(x.id) && fiche?.stations?.some((s) => s.bord?.id === id && s.station.id === x.station)).length;
+  const piece = coque.postes?.find((p) => p.item.uid === c.mannedPoste?.item.uid);
+  const refus = humanizeRefus(refusDeLaPiece(combatants, piece?.item.uid, cat), cat);
+  return [
+    ...etatsEnPuces(coque.conditions.map((e) => ({ id: e.id, valeur: e.value })), cat).map((p, i) => {
+      const { id, roundsLeft: n } = coque.conditions[i];
+      const dits = [n && t('ecran.vehicule.etat.rounds', { n, s: n > 1 ? 's' : '' }), entreeDe('etats', id, cat)?.recover?.enjeu].filter(Boolean);
+      return { ...p, id: `vehicule/${p.id}`, detail: dits.length ? dits.join(' ') : null };
+    }),
+    ...(fiche?.bords ?? []).map((b) => puce(`bord/${b.id}`, t(b.ferme ? 'ecran.bord.ferme' : 'ecran.bord.ouvert'), t('ecran.jauge', { courant: tenues(b.id), max: b.places }))),
+    ...(coque.postes ?? []).filter((p) => p.horsService).map((p) => puce(`horsService/${p.item.uid}`, p.item.label, t('ecran.piece.horsService'), null, 'alerte')),
+    ...(piece?.cout ? [puce('piece', piece.item.label, `${piece.cout.points} ${entreeDe('jauges', piece.cout.en.id, cat)?.label}`, null, refus ? 'alerte' : 'neutre')] : []),
+    ...(refus ? [ligne('piece/refus', refus, 'alerte')] : []),
+  ];
 }
 
 /** L'actif du combat : son nom, son portrait, ses Blessures en jauge tant qu'il n'a pas ses emplacements rapides
@@ -2141,6 +2173,7 @@ function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: No
       puce('action', t('ecran.action'), t(`ecran.action.${actif.action}`), null, actif.action === 'libre' ? 'reussite' : 'neutre'),
       ...reserveDeLActif(b.combatants, porteur, cat),
       ...etatsEnPuces(actif.etats, cat),
+      ...vehiculeDeLActif(b.combatants, porteur, cat),
     ],
     ...(arme.length ? { arme } : {}),
     reserves: reservesDuPorteur(porteur, 'test'),
@@ -2148,6 +2181,21 @@ function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: No
       charge: jauge('charge', t('ecran.jauge.charge'), [reloadProgressOf(recharge.porteur, recharge.arme), seuilDeRecharge(recharge.porteur, vers, cat).seuil]),
     } : {}),
   };
+}
+
+/** La ligne de l'aperçu d'une marche (`routeDuTrace`) : ce qu'elle parcourt, le cap d'arrivée, son prix et ce qui reste à la réserve, ce
+ *  qui l'arrête et ceux qu'il éperonne ; l'invite tant qu'aucun pas n'est tracé. EW 18 l.31-41 */
+function apercuDeLaMarche(etat: Jeu & { readonly catalogue?: Catalogue }, { trace }: Extract<NonNullable<NonNullable<Jeu['battle']>['preview']>, { kind: 'marche' }>): Ligne | null {
+  const cat = catalogueDu(etat), b = etat.battle, actif = b ? activeCombatant(b) : undefined;
+  const coque = b && actif ? vehiculeDeBord(b.combatants, actif, cat) : undefined, marche = marcheDe(coque, cat);
+  const route = b && coque && routeDuTrace(etat.scene, b, coque, trace, cat);
+  if (!marche || !route) return null;
+  if (!route.points) return ligne('apercu', t('ecran.apercu.marche.vide', { points: marche.points, jauge: marche.jauge }));
+  const dite = t(route.arrete ? 'ecran.apercu.marche.arrete' : 'ecran.apercu.marche', {
+    distance: distanceEnMots(route.cases, echelleDe(etat.scene)), cap: t(`incantation.direction.${route.cap}`), points: route.points, jauge: marche.jauge, reste: marche.points - route.points,
+  });
+  const noms = listeEt(route.traverses.flatMap((c) => nomEnVue(etat, c.id) ?? []));
+  return ligne('apercu', noms ? t('ecran.apercu.marche.eperonne', { route: dite, noms }) : dite, route.arrete || noms ? 'alerte' : 'neutre');
 }
 
 /** La ligne de l'aperçu du premier clic : le Mouvement qu'il coûte, ou la cible qu'il vise (`nomEnVue`), ouverte sur
@@ -2161,6 +2209,7 @@ function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Li
   if (enRoute?.kind === 'deplacementEtAttaque' && enRoute.cap) {
     return ligne('apercu', t('ecran.apercu.route', { cap: t(`incantation.direction.${enRoute.cap}`), distance: distanceEnMots(enRoute.cost, echelleDe(etat.scene)) }));
   }
+  if (enRoute?.kind === 'marche') return apercuDeLaMarche(etat, enRoute);
   if (a.cout !== null) return ligne('apercu', t('ecran.apercu', { cout: estContinue(echelleDe(etat.scene)) ? distanceEnMots(a.cout, echelleDe(etat.scene)) : a.cout }));
   const cible = a.cible === null ? null : nomEnVue(etat, a.cible);
   if (!cible) return null;
@@ -2185,6 +2234,9 @@ function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Li
     ] } } : {}),
   };
 }
+
+/** Les refus qui ferment un candidat sans le retirer de la barre : il y reste, sa raison dite. EW 16 l.29-31 ; EW 19 l.5-7 */
+const REFUS_DITS: ReadonlySet<RaisonDuRefus['motif']> = new Set(['pieceDejaTiree', 'pieceHorsService', 'vehiculeEpave', 'reserveDuVehicule', 'stationDejaServie', 'vehiculeArrete', 'vehiculeDejaAvance', 'tropGrandPourLaPlace', 'allieRetenu', 'embarquementCapacite']);
 
 /** Les parts de l'économie du tour montrées en emplacements fixes : les plaques de l'Action et le coin du tour. */
 const EMPLACEMENTS_FIXES: ReadonlySet<string> = new Set(['action', 'aucun']);
@@ -2253,7 +2305,7 @@ function finDuTourFermee(raison: string): Choix {
  *  elles. Une offre qui s'offre par candidat (le sort, l'arme, l'attaque de trait) est un choix à elle, au dessin de son
  *  action, de son nom court (`nomDePastille`), ouvert sur une page au nom de son action (ce que la liste demande), en `alerte` quand l'un de ses candidats est armé, sous sa part, en liste au-delà de `CHOIX_EN_BOUTONS`
  *  candidats ouverts : chaque candidat ouvert un bouton qui le nomme et joue son geste, ouvert sur la page de son sort
- *  (`ficheDuSort`) ou de sa munition, son stock (`unitesDeLObjet`) en exemplaires comme un objet du héros (`nombre`) ; sans candidat ouvert, elle n'est
+ *  (`ficheDuSort`) ou de sa munition, son stock (`unitesDeLObjet`) en exemplaires comme un objet du héros (`nombre`) ; sans candidat ouvert, ni fermé d'un refus dit (`REFUS_DITS`), elle n'est
  *  pas projetée. Une offre sans geste, dont la case attend un paramètre que seule la console choisit, n'a pas de bouton.
  *  Chaque offre porte la place de la barre où se dessine son action (`PLACE_DE_LA_SURFACE`), et le candidat d'une
  *  pastille du champ l'entité qui le porte (`sur`).
@@ -2285,9 +2337,9 @@ function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c: Comba
     return { page: voletDuTerme(`munition/${munition.uid}`, r, iconeDeLObjet(munition, cat), cat, { parts: stock === null ? [] : [puce('nombre', stock, null)] }).page, detail: null };
   };
   const parCandidat = (o: (typeof offres)[number]): Choix[] => {
-    const valeurs = o.candidats.flatMap((k): Bouton[] => (k.geste && k.refus === null ? [{
+    const valeurs = o.candidats.flatMap((k): Bouton[] => (k.geste && (k.refus === null || REFUS_DITS.has(k.refus.motif)) ? [{
       type: 'bouton', id: `${o.id}/${Object.values(k.ctx).join('/')}`, libelle: k.nom, jeu: jeuDe(k.geste), presse: k.armee, focus: false,
-      touche: null, refus: null, ...pageDuCandidat(o, k),
+      touche: null, refus: humanizeRefus(k.refus, cat), ...pageDuCandidat(o, k),
       ...(['champ', 'etat'].includes(PLACE_DE_LA_SURFACE[action(o).surface]) && k.porteur !== undefined ? { sur: k.porteur } : {}),
     }] : []));
     return valeurs.length ? [{

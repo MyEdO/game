@@ -40,6 +40,7 @@ export type { Jeton } from './plateforme';
 export { horlogeVirtuelle, PLAFOND_DE_REPRISES, type Programme } from './horlogeVirtuelle';
 export { integritesDeLieu } from './integrite';
 export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
+export { marcheDe, routeDuTrace } from './conduiteDeCoque';
 export { previewAttack, activeCombatant, ordreDuRoundSuivant } from './combatFlow';
 export {
   AVAILABILITIES,
@@ -146,7 +147,12 @@ export { currentSeason } from '../engine/travelStages';
 export { dailyWaterLitres, seaWeatherLabel, type SeaWeather, type WindDirection } from '../engine/seaWeather';
 export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
-export { etatDeLaJauge, jaugesTenues, palierDeLaJauge } from '../engine/jauges';
+export {
+  etatDeLaJauge,
+  jaugesTenues,
+  palierDeLaJauge,
+  sureteDe,
+} from '../engine/jauges';
 export {
   makeRNG,
   type RNG,
@@ -171,7 +177,14 @@ export { domainesPratiques, spellCost, talentOuvre } from '../engine/grimoire';
 export { spellSupportOf } from '../engine/spellspec';
 export { castingKindOf } from '../engine/combatFeatures/dispatch';
 export { reloadProgressOf } from '../engine/weaponLoad';
-export { shipOfCrew, armeDeLaRecharge, rechargeDuTour, seuilDeRecharge } from './monde/shipPostes';
+export {
+  shipOfCrew,
+  armeDeLaRecharge,
+  rechargeDuTour,
+  seuilDeRecharge,
+  vehiculeDeBord,
+} from './monde/shipPostes';
+export { refusDeLaPiece } from './combatManeuvers';
 export { armesDuCombattant } from './equipementDessine';
 export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
 export {

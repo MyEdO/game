@@ -5,19 +5,32 @@ import { nommerChamps, nommerNoeud } from '../grammaire/meta';
  * clé d'ENVELOPPE, posée par la fabrique.
  */
 import { z } from 'zod';
-import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, posteDeSerieSchema } from '../grammaire/valeurs';
+import {
+  availabilitySchema,
+  couvertDifficultySchema,
+  enumNomme,
+  formuleSansTirageSchema,
+  moneySchema,
+  posteDeSerieSchema,
+  sizeCategorySchema,
+} from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import {
   profilDePropulsionSchema,
   profilDeTractionSchema,
   savoirDuPiloteSchema,
+  BORDS_DU_VEHICULE,
+  bordDuVehiculeSchema,
+  defenseDuVehiculeSchema,
+  marcheDuVehiculeSchema,
   stationDuVehiculeSchema,
   voieDuVehiculeSchema,
 } from '../grammaire/deplacement';
+import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 import { tractionSchema } from '../grammaire/route';
-import { navalTraitRefSchema } from '../grammaire/reference';
+import { navalTraitRefSchema, traitDeVehiculeSchema } from '../grammaire/reference';
 import { coqueDesPonts, defautsDesPonts, grilleDesPonts } from '../grammaire/carte-ascii';
 import { cadreDeLaCoque, refusDeSvg } from '../grammaire/svg';
 import { capDuDessin, champsDesVues, metaDesVues, refuserLesVues } from '../grammaire/vues';
@@ -98,7 +111,8 @@ const doc = document(
     traction: tractionSchema.optional(),
     /** Disponibilité : LDB 70 l.7-14 ; MSRC 07 l.172-178. */
     purchase: nommerChamps(z.strictObject({
-      price: moneySchema,
+      /** Absent : le livre n'en imprime aucun, le marché ne le vend pas. TOS 24 l.27-30 */
+      price: moneySchema.optional(),
       availability: availabilitySchema.optional(),
     }), { price: { label: "prix" }, availability: { label: "disponibilité" } }).optional(),
     /** Passage payant (LDB 51 l.178-189). */
@@ -117,10 +131,18 @@ const doc = document(
     /** MDG 13 l.568-582, l.656-756 ; MSRC 07 l.48-94 */
     tableDeCoque: ref('tableDeCoque').optional(),
     stations: z.array(stationDuVehiculeSchema).min(1).optional(),
+    /** EW 16 l.11-15 */
+    bords: listeCle(bordDuVehiculeSchema, 'id', { min: { taille: 1, message: 'au moins un bord' } }).optional(),
     /** EW 18 l.7-15 */
     reserve: ref('jauge', undefined, 'vehicule').optional(),
+    /** EW 18 l.31-35 */
+    marche: marcheDuVehiculeSchema.optional(),
     /** MDG 12 l.50 ; SWC 05 l.45 */
     manoeuvre: z.number().int().optional(),
+    /** SWC 05 l.19-29, l.73-77 */
+    choc: formuleSansTirageSchema.optional(),
+    /** EW 19 l.116 */
+    defense: defenseDuVehiculeSchema.optional(),
     /** Facette COQUE (entité à PV, `bodyShape` toujours `'vehicule'` dans les 22 entrées observées). */
     hull: nommerChamps(z.strictObject({
       char: nommerChamps(z.strictObject({ endurance: z.number(), B: z.number() }), { endurance: { label: "Endurance" }, B: { label: "Blessures" } }),
@@ -131,7 +153,11 @@ const doc = document(
       couvertPenalty: couvertDifficultySchema.optional(),
       /** L'État qu'un Coup Critique laisse à la coque d'un véhicule routier. DPG 28 l.49, l.61 */
       critique: ref('etat').optional(),
-    }), { char: { label: "caractéristiques" }, bodyShape: { label: "forme" }, footprint: { label: "emprise" }, couvertPenalty: { label: 'Pénalité de Couvert' }, critique: { label: 'État d’un Coup Critique' } }).optional(),
+      /** EW 19 l.118 ; EDOC 07 l.332 */
+      taille: sizeCategorySchema.optional(),
+      /** EW 19 l.114 */
+      traits: z.array(traitDeVehiculeSchema).optional(),
+    }), { char: { label: "caractéristiques" }, bodyShape: { label: "forme" }, footprint: { label: "emprise" }, couvertPenalty: { label: 'Pénalité de Couvert' }, critique: { label: 'État d’un Coup Critique' }, taille: { label: 'Taille' }, traits: { label: 'Traits' } }).optional(),
     /** Facette NAVIRE (profil naval MDG 12). */
     ship: nommerChamps(z.strictObject({
       crew: z.number(),
@@ -169,21 +195,25 @@ const doc = document(
     enc: { label: 'Encombrement (objet)', hint: 'Encombrement propre du véhicule, vide : inconnu, ou il ne se porte pas' },
     chargement: {
       label: 'Chargement',
-      hint: 'Points d’Encombrement que la section bagages contient (véhicules terrestres)',
+      hint: 'Points d’Encombrement que contient un véhicule terrestre ; en combat, les gens à bord y pèsent selon leur Taille',
     },
     traction: { label: 'Mode', hint: 'Animaux qui tirent le véhicule ou porteurs qui le mènent, de combien à combien' },
-    purchase: { label: 'Facette Achat', hint: 'Prix, et Disponibilité quand le livre en imprime une' },
+    purchase: { label: 'Facette Achat', hint: 'Prix et Disponibilité quand le livre les imprime ; sans prix, il ne se vend pas' },
     travel: { label: 'Facette Voyage', hint: 'Passage payant : vitesse du trajet, classes de passage' },
     voies: { label: 'Voies', hint: 'Ce que le véhicule parcourt, la première hors d’un trajet et pour son quai ; Mouvement et longueur là où le livre les fixe', inverseCodex: true },
     propulsions: { label: 'Propulsions', hint: 'Ce qui le meut, de la préférée à la dernière : Mouvement et équipage minimum, ou nombre de bêtes, et Spécialisation', inverseCodex: true },
     tableDeCoque: { label: 'Table de coque', hint: 'Où porte un coup sur sa coque, et ses Blessures critiques ; vide : celle de sa voie' },
     postes: { label: 'Artillerie de série', hint: 'Les pièces montées à chaque bord, que porte le navire placé sans les siennes', inverseCodex: true },
     stations: { label: 'Stations', hint: 'Où l’on se tient à son bord, et combien y tiennent ; vide : sans limite', inverseCodex: true },
+    bords: { label: 'Places à bord', hint: 'Combien de personnes de Taille Moyenne ou moins tiennent à l’intérieur et à l’extérieur ; vide : sans limite' },
     reserve: { label: 'Réserve', hint: 'La jauge que ses servants montent et descendent, et dont ses gestes se paient', inverseCodex: true },
+    marche: { label: 'Marche', hint: 'Ce que son conducteur parcourt pour chaque point de sa réserve ; vide : elle ne se paie pas ainsi' },
     manoeuvre: { label: 'Manœuvrabilité', hint: 'Le DR du véhicule aux Tests de qui le manœuvre ; exigé d’un navire' },
+    choc: { label: 'Choc', hint: 'Les Dégâts qu’il inflige à ce qu’il heurte ; le Mouvement y est celui de son Tour, 2 mètres pour 1', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    defense: { label: 'Défense', hint: 'Comment il se défend en mêlée ; vide : il ne se défend pas, et se touche d’office à l’arrêt' },
     hull: {
       label: 'Facette Coque',
-      hint: 'Profil à PV de la coque : Endurance et Blessures, emprise et couvert',
+      hint: 'Profil à PV de la coque : Endurance et Blessures, emprise et couvert, Taille et Traits quand elle en a',
     },
     ship: { label: 'Facette Navire', hint: 'Équipage, longueur et capacité du profil naval' },
     ponts: { label: 'Ponts', hint: 'Les cartes box-drawing des ponts, du plus bas au plus haut, puis la hauteur au-dessus de la flottaison de chaque glyphe de case' },
@@ -205,7 +235,7 @@ const doc = document(
     espace: { marqueurs: ['ship'] },
     /** MDG 12 l.131, l.195-199, l.311 */
     affinerEntree: (entree) =>
-      affinerAvecCatalogues(entree.superRefine((v, ctx) => {
+      ouvrirPortees(affinerAvecCatalogues(entree.superRefine((v, ctx) => {
         const { id, ship: navire, manoeuvre, propulsions, voies, stations, ponts, dessins, vues, sommetDesVues, hull, amenagement } = v as { id: string; ship?: unknown; manoeuvre?: number; propulsions?: unknown; voies: { voie: { id: string } }[]; stations?: { station: { id: string } }[]; ponts?: [string[], Record<string, number>]; dessins?: Partial<Record<'S' | 'N', string>>; vues?: Partial<Record<'S' | 'N', string>>; sommetDesVues?: number; hull?: { footprint?: number }; amenagement?: Amenagement };
         if (amenagement && !ponts) ctx.addIssue({ code: 'custom', path: ['amenagement'], message: `${id} : un aménagement sans ponts` });
         else if (amenagement && ponts)
@@ -220,6 +250,16 @@ const doc = document(
           }
         }
         refuserLesVues({ id, vues, sommetDesVues }, hull?.footprint ?? 1, ctx);
+        const { marche, reserve } = v as { marche?: unknown; reserve?: unknown };
+        if (marche && !reserve) ctx.addIssue({ code: 'custom', path: ['marche'], message: `${id} : une marche sans la réserve qui la paie` });
+        if (marche && propulsions) ctx.addIssue({ code: 'custom', path: ['marche'], message: `${id} : un véhicule que meut sa réserve n’a pas d’autre propulsion` });
+        const { bords, defense } = v as { bords?: { id: string; ferme?: true; trappe?: { id: string } }[]; defense?: { station: { id: string } } };
+        const declaree = (s: { id: string } | undefined) => !s || !!stations?.some(({ station }) => station.id === s.id);
+        if (marche && (v as { choc?: unknown }).choc && !defense) ctx.addIssue({ code: 'custom', path: ['defense'], message: `${id} : un engin qui éperonne dit qui le conduit` });
+        if (!declaree(defense?.station)) ctx.addIssue({ code: 'custom', path: ['defense', 'station'], message: `${id} : sa défense nomme une station qu’il n’a pas` });
+        bords?.forEach(({ ferme, trappe }, i) => {
+          if (trappe && (!ferme || !declaree(trappe))) ctx.addIssue({ code: 'custom', path: ['bords', i, 'trappe'], message: `${id} : la trappe d’un bord fermé est une de ses stations` });
+        });
         if (navire && !propulsions) ctx.addIssue({ code: 'custom', path: ['propulsions'], message: `${id} : navire sans propulsion` });
         if (navire && manoeuvre === undefined) ctx.addIssue({ code: 'custom', path: ['manoeuvre'], message: `${id} : navire sans Manœuvrabilité` });
         voies.forEach(({ voie }, i) => {
@@ -254,7 +294,7 @@ const doc = document(
               ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'spec'], message: `${id} : la propulsion « ${propulsion.id} » exige la Spécialisation de sa Compétence` });
           });
         };
-      }),
+      }), [BORDS_DU_VEHICULE]),
   },
 );
 

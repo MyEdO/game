@@ -727,13 +727,13 @@ export function deciderLEtape(jet: JetDeTest, p: Parameters<typeof drDuJetDeCasc
 }
 
 /**
- * LE ROULAGE d'un dé d'étape — UN d100 dans les deux modes (parité de flux RNG garantie), puis
- * `lireDeEtape`. En mode `'test'` la cible passe par `rollTest` (qui l'écrête aux bornes de
+ * LE ROULAGE d'un dé d'étape — UN d100 dans les deux modes (parité de flux RNG garantie), aucun quand l'étape
+ * porte son dé (`meta.deImpose`), puis `lireDeEtape`. En mode `'test'` la cible passe par `rollTest` (qui l'écrête aux bornes de
  * `TestPolicy`) ; en mode `'seuil'` le dé est NU et la cible intacte.
  */
 export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
   if (st.evaluation === 'seuil') return lireDeEtape(d100(rng), st.target, st.evaluation);
-  return drDuJetDeCascade(st, jeterLEtape(jetDeLEtape(st), st, d100(rng)), stepOpposedFreeze(st));
+  return drDuJetDeCascade(st, jeterLEtape(jetDeLEtape(st), st, st.meta?.deImpose ?? d100(rng)), stepOpposedFreeze(st));
 }
 
 /** Jet d'UN participant batch — GÉNÉRIQUE : d100 contre sa cible EFFECTIVE (`target`, difficulté déjà

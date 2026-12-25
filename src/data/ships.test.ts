@@ -78,7 +78,7 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
 
   it('Bateau-trésor cathayen : ligne verbatim de la table (MDG 12 l.103)', () => {
     const bt = ships.find((s) => s.id === 'bateau-tresor-cathayen')!;
-    expect(bt.purchase!.price.gold).toBe(10000);
+    expect(bt.purchase!.price!.gold).toBe(10000);
     expect(bt.hull!.char).toEqual({ endurance: 50, B: 400 });
     expect(rigDuNavire(bt, catalogueDuProcessus())).toBe('voile');
     expect(bt).toMatchObject({ manoeuvre: 0, ship: { crew: 220, lengthM: 130, capacity: 4000 } });
@@ -119,9 +119,9 @@ describe('Tables d’une COQUE — chaque voie cite la sienne, chaque localisati
     expect(sous('navire').error?.issues.map((i) => i.message)).toEqual([expect.stringContaining('aucune des siennes n\'a de colonne')]);
   });
 
-  it('la localisation par défaut d’une table a son document (MDG 13 l.584 ; MSRC 07 l.70)', () => {
+  it('la localisation par défaut d’une table a son document (MDG 13 l.584 ; MSRC 07 l.70 ; EW 19 l.124)', () => {
     expect(tables.flatMap(({ id, parDefaut }) => (parDefaut ? [[id, critiquesDeLaTable(id, parDefaut.id, cat)?.document.id]] : [])))
-      .toEqual([['navire', 'navire-coque'], ['navire-fluvial', 'navire-fluvial-coque']]);
+      .toEqual([['navire', 'navire-coque'], ['navire-fluvial', 'navire-fluvial-coque'], ['engin-a-vapeur', 'engin-a-vapeur-rouages']]);
   });
 });
 

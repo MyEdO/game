@@ -44,7 +44,7 @@ function rendu() {
   // ---------------------------------------------------------------------------
   const CONCEPTS = [
     ['Bêtes possédées : incidents, séquelles de monte, naissance, lien', /^(?:incidentDeBete|sequelleDeMonte|lierLaBete|naitreLeFamilier|desapprendreLeTrait)\b/i],
-    ['Véhicule attelé : son avance, son allure, son cap', /^(?:avancerLaCoque|conduire)\b/i],
+    ['Véhicule attelé : son avance, son allure, son cap', /^(?:avancerLaCoque|conduire|subirUnProbleme)\b/i],
     ['Combat monté : tomber de selle, s\'y tenir, quitter la rencontre, ralentir la Charge, jouer un effet sur le cavalier', /^(?:desarconner|tenirEnSelle|quitterLaRencontre|ralentirLaCharge|auCavalier)\b/i],
     ['Ambitions : en recevoir une, l\'accomplir', /\bAmbition\b/i],
     ['Armure, Points d\'Armure, protection', /\bPA\b|armure|bouclier|d[ôo]me|prot[ée]ction|prot[ée]g/i],

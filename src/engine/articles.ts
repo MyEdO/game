@@ -64,7 +64,7 @@ export function catalogEntryOf(cle: string, cat: Catalogue = catalogueDuProcessu
     return { label: spec ? refLabel('trappings', { id, spec }, undefined, cat) : fiche.label, price: moneyOf(prixDeFicheDeLObjet({ spec }, fiche, cat)), availability: classOf(fiche.availability), qualities: fiche.qualities };
   }
   const veh = entreeDe('vehicles', id, cat);
-  if (veh?.purchase && !veh.ship) return { label: veh.label, price: veh.purchase.price, availability: classOf(veh.purchase.availability), unit: { kind: 'vehicule-terrestre', id } };
+  if (veh?.purchase?.price && !veh.ship) return { label: veh.label, price: veh.purchase.price, availability: classOf(veh.purchase.availability), unit: { kind: 'vehicule-terrestre', id } };
   const cre = entreeDe('creatures', id, cat);
   const achat = cre?.purchase;
   if (cre && achat?.jeune && spec === JEUNE) return { label: t('article.jeune', { nom: cre.label }), price: achat.jeune.price, availability: classOf(achat.availability), unit: { kind: 'bete', id, jeune: true } };
@@ -81,5 +81,5 @@ export function unitIdsOfKind(kind: UniteAchetable, cat: Catalogue): string[] {
   if (kind === 'bete') return collectionDuCatalogue('creatures', cat).filter((c) => c.purchase).flatMap((c) => [c.id, ...(c.purchase?.jeune ? [refKey(c.id, JEUNE)] : [])]);
   if (kind === 'engin') return collectionDuCatalogue('siegeEngines', cat).map((e) => e.id);
   // `vehicule-terrestre` = sans coque (`!v.ship`, #748).
-  return collectionDuCatalogue('vehicles', cat).filter((v) => v.purchase && !v.ship).map((v) => v.id);
+  return collectionDuCatalogue('vehicles', cat).filter((v) => v.purchase?.price && !v.ship).map((v) => v.id);
 }

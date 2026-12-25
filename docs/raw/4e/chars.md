@@ -25,10 +25,10 @@
 
 ## Véhicules et profil d’un char
 
-**Sources RAW :** `SWC 05 l.7-15` · `SWC 05 l.17-29` (table)
+**Sources RAW :** `SWC 05 l.7-15` · `SWC 05 l.17-29` (table) · `TOS 24 l.25-30` (table)
 
 - Les règles des chars adaptent celles des véhicules d’EDOC et valent aussi pour charrettes, chariots et diligences ; le livre invite alors le MJ à les modérer ou à les pénaliser (l.9).
-- **Charge utile** (*Carries*, l.11) : en points d’Encombrement ; un corps de Taille *Petite* y compte 2 (*Little*) ou 5 (*Small*), *Moyenne* 10, *Grande* 30. Ce que porte un Personnage n’y compte pas, sauf objet très volumineux.
+- **Charge utile** (*Carries*, l.11) : en points d’Encombrement ; un corps de Taille *Très petite* (*Little*) y compte 2, *Petite* (*Small*) 5, *Moyenne* 10, *Grande* 30. Ce que porte un Personnage n’y compte pas, sauf objet très volumineux.
 - **Traction** (*Motive Power*, l.13) : le nombre de bêtes. L’Encombrement du véhicule, de ses occupants et de sa cargaison se réduit au dixième, réparti sur l’attelage.
 
 | Véhicule | Prix | Enc | Charge | Disponibilité | Traction | E | B | Choc |
@@ -42,6 +42,8 @@
 | *Tiranoc Chariot* | 440 CO | 15 | 24 | Exotique | 2 | 50 | 20 | M + 1 |
 | *White Lion Chariot* | 440 CO | 25 | 24 | Exotique | 2 | 50 | 20 | M + 1 |
 | *Heavy Chariot* | 150 CO | 50 | 32 | Exotique | 4 | 50 | 30 | M |
+| *Scourgerunner* (TOS) | aucun | 15 | 26 | Exotique | 2 | 50 | 18 | M |
+| *Cold One Chariot* (TOS) | aucun | 20 | 30 | Limitée | 2 | 60 | 20 | M + 1 |
 
 > **Verbatim** (`SWC 05 l.9`) : « If other vehicles are used to do the job of a chariot, the GM should consider moderating these rules or imposing significant additional penalties to Tests. »
 
@@ -80,17 +82,18 @@ L’allure d’un Round est la distance parcourue, 1 M valant 2 yards par Tour (
 **Sources RAW :** `SWC 05 l.49-55` · `SWC 05 l.57-67`
 
 - En mêlée, un char à l’arrêt est touché d’office ; en mouvement, ou pour un point précis, l’attaque est une attaque ciblée à −20 (l.49).
-- Le conducteur d’un char en mouvement attaqué en mêlée peut opposer sa **Conduite d’attelage** (l.49).
+- Le conducteur d’un char en mouvement attaqué en mêlée peut opposer sa **Conduite d’attelage** (l.49), comme à EDOC 07 l.314 et AA 10 l.96 ; à l’arrêt, non.
 - À distance, l’attaque suit la règle ordinaire ; un char est en général de Taille *Grande* (+20). Les traits abîment peu bois et toile ; une attaque ciblée sur une pièce fragile peut en déclencher l’effet, au MJ (l.51).
 - Un véhicule n’a pas de Blessure critique : une attaque ciblée sur un lieu, qui y obtient un Critique, en produit l’effet ; en mouvement, le conducteur passe aussi un Test de manœuvre **Difficile (−20)** (l.55).
 - **Plate-forme** : un trou, et la moitié des Dégâts à un passager au hasard (l.59). **Harnais** : −4 DR à la Conduite d’attelage (l.63). **Roues** : plus d’avance avant réparation ; en mouvement, c’est un renversement (l.67).
 
 > **Verbatim** (`SWC 05 l.49`) : « melee attacks made against a stationary chariot automatically hit. If the chariot is moving, or a creature wishes to attack a specific, difficult-to-hit spot, count the attack as a Called Shot at –20. »
+> **Verbatim** (`SWC 05 l.55`) : « if the vehicle is in motion when a Critical Hit is suffered, the driver must make a **Hard (–20) Manoeuvre** Test to retain control. »
 > **Verbatim** (`SWC 05 l.63`) : « The shafts are shattered, the traces cut, or the team is separated from the vehicle in some other way. Drive Tests suffer from –4 SL from now on. »
 
 **Implémente :** [État calculé](../implemente.generated.md#4echarsattaques-contre-un-char-et-lieux-touches)
 
-**Voir aussi :** [Test de manœuvre](#test-de-manœuvre), [Véhicules et profil d’un char](#véhicules-et-profil-dun-char)
+**Voir aussi :** [Dégâts infligés aux véhicules (EDOC)](deplacement.md#dégâts-infligés-aux-véhicules-edoc), qui étend le Test à qui tombe à 0 Blessure et où le harnais rompu vaut un *Incontrôlable*, [Test de manœuvre](#test-de-manœuvre), [Véhicules et profil d’un char](#véhicules-et-profil-dun-char)
 
 ---
 

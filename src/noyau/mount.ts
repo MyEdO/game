@@ -7,17 +7,19 @@
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import type { Combatant, Weapon } from '../engine/types';
-import { armeTientUnPion, conditionGating, isOutOfAction } from '../engine/conditions';
+import { armeTientUnPion, conditionGating, hasCondition, isOutOfAction } from '../engine/conditions';
 import { combinerLElan, partenaireDElan, priveDElan, quitterLaReserve, type ElanEnSelle } from '../engine/elan';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { hasSkillAdvance, possesses } from '../engine/skills';
 import { effectiveMovement, mouvementDeVol } from '../engine/encumbrance';
-import { tireLaCoque } from '../engine/shipCritical';
+import { hullNavalTraits } from '../engine/navalTraits';
+import { RANGEES_DE_REGLE, estRegleAUneRangee, type RegleChiffree } from '../engine/ruleRefs';
+import { stationOuverte, tireLaCoque } from '../engine/shipCritical';
 import { sizeGap, type SizeCategory } from '../engine/size';
 import { dirigeSansAction, fearSizeAsMount, fleeMovementBonus, reglesIgnorees, runMovementBonus, verseUnMoveDeFuite } from '../engine/combatFeatures/dispatch';
 import type { AttackOptions } from '../engine/combat';
 import type { LigneDeModificateur, LigneDeSource } from '../engine/types';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { bonusDeForce } from '../engine/characteristics';
 import { assertAttackWeapon } from '../engine/combat';
@@ -43,7 +45,12 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { placeCombatant } from './monde/spawn';
 import { accepteUnCavalier, hasNoRun, isSkittishMount, multiplicateurDeFoulee, runMultiplier } from '../engine/traits/dispatch';
 import { meleeWarMachineHullOf } from './siegePush';
-import { shipOfCrew, stationTenue, vehiculeDeBord } from './monde/shipPostes';
+import {
+  shipOfCrew,
+  stationTenue,
+  vehiculeDeBord,
+  bordDe,
+} from './monde/shipPostes';
 import { structureImmune } from '../engine/structures';
 import {
   approcheUtile,
@@ -576,14 +583,33 @@ export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Ech
 export const peutTournerSaMonture = (battle: BattleState, c: Combatant, echelle: Echelle, immobile: boolean, cat: Catalogue): boolean =>
   !immobile && battle.order[battle.turn] === c.id && refusDuMouvement(battle, c, echelle, cat) === null;
 
-/** Les lignes de Combat monté de l'attaque de `attacker` sur `target` avec `weapon`, sur le canal de l'arme : la cible plus
- *  petite que la monture du cavalier, bornée au Groupe `armeDuGroupe` de sa rangée ; le cavalier ciblé par plus petit que
- *  sa monture, sauf l'arme d'Allonge `exempteDesLAllonge` ou plus longue. LDB 14 l.180-181 ; CRB 036 l.240-241 */
+/** Ce que donne à `c`, sans monture et parmi les gens d'un véhicule (`bordDe`), la station de celui-ci qui porte une
+ *  `regle` : la coque, les bêtes en état qui la tirent, et la règle, absente quand `c` ou la coque porte un État de
+ *  `perdueSous`. SWC 05 l.95, l.157, l.165 */
+function plateFormeDe(combatants: readonly Combatant[], c: Combatant, cat: Catalogue): { coque: Combatant; betes: Combatant[]; regle?: RegleChiffree } | undefined {
+  const bord = c.mountId ? undefined : bordDe(combatants, c, cat);
+  if (!bord?.gens.some((x) => x.id === c.id)) return undefined;
+  const { vehicule: coque, betes } = bord;
+  const station = collectionDuCatalogue('stations', cat).find((s) => s.regle && stationOuverte(coque.creatureId, hullNavalTraits(coque, cat), s.id, cat));
+  if (!station?.regle) return undefined;
+  const { regle: { id }, perdueSous } = station;
+  const perdue = perdueSous?.some((etat) => hasCondition(c, etat, cat) || hasCondition(coque, etat, cat));
+  return { coque, betes: betes.filter((b) => !isOutOfAction(b, cat)), ...(!perdue && estRegleAUneRangee(id) ? { regle: id } : {}) };
+}
+
+/** Les lignes de l'attaque de `attacker` sur `target` avec `weapon` quand l'un ou l'autre est porté, sur le canal de l'arme.
+ *  Qui frappe plus petit que ce qui le porte : sa monture, dans le Groupe `armeDuGroupe` de la rangée, sinon la
+ *  plate-forme (`plateFormeDe`). Qui vise une cible portée en étant plus petit que sa monture, ou qu'une bête en état du
+ *  véhicule dont elle tient la plate-forme, sauf l'arme d'Allonge `exempteDesLAllonge` ou plus longue.
+ *  LDB 14 l.180-181 ; CRB 036 l.240-241 ; SWC 05 l.157 */
 export function mountedAttackMods(battle: BattleState, attacker: Combatant, target: Combatant | null, weapon: Weapon, cat: Catalogue): LigneDeModificateur[] {
   if (!target) return [];
   const canal = weapon.type === 'distance' ? 'distance' : 'melee';
   const attMount = mountOf(battle, attacker);
+  const attPlateForme = plateFormeDe(battle.combatants, attacker, cat);
   const tgtMount = mountOf(battle, target);
+  const tgtPlateForme = plateFormeDe(battle.combatants, target, cat);
+  const porteurs = tgtMount ? [tgtMount] : tgtPlateForme?.regle ? tgtPlateForme.betes : [];
   const duGroupe = (): boolean => {
     const groupe = rangeeDeRegle('combat-monte', 'cible-plus-petite', cat)?.armeDuGroupe;
     return !groupe || groupeDeLArme(weapon, cat) === groupe.id;
@@ -596,15 +622,16 @@ export function mountedAttackMods(battle: BattleState, attacker: Combatant, targ
   };
   return [
     attMount && sizeGap(attMount.size, target.size, cat) >= 1 && duGroupe() ? ligneDeRegle('combat-monte', 'cible-plus-petite', { canal }, cat) : null,
-    tgtMount && sizeGap(attacker.size, tgtMount.size, cat) <= -1 && !exempteParLAllonge() ? ligneDeRegle('combat-monte', 'cibler-le-cavalier', { canal }, cat) : null,
+    attPlateForme?.regle && sizeGap(attPlateForme.coque.size, target.size, cat) >= 1 ? ligneDeRegle(attPlateForme.regle, RANGEES_DE_REGLE[attPlateForme.regle][0], { canal }, cat) : null,
+    porteurs.some((p) => sizeGap(attacker.size, p.size, cat) <= -1) && !exempteParLAllonge() ? ligneDeRegle('combat-monte', 'cibler-le-cavalier', { canal }, cat) : null,
   ].filter((l): l is LigneDeModificateur => l !== null);
 }
 
-/** La ligne d'Esquive d'un cavalier, sauf qui ignore la règle `esquive-montee` ; aucune à pied. Producteur de l'Esquive
- *  de `defenseEnv`, que lisent le jet résolu, la défense réactive et le pré-jet (#1153 L4). LDB 14 l.184 ; LDB 10 l.30 ;
- *  CRB 036 l.244 ; CRB 021 l.698-700 */
-export function mountedDodgeMods(defender: Combatant, cat: Catalogue): LigneDeModificateur[] {
-  const l = defender.mountId && !reglesIgnorees(defender, undefined, cat).has('esquive-montee') ? ligneDeRegle('esquive-montee', 'esquive-montee', undefined, cat) : null;
+/** La ligne d'Esquive d'un cavalier ou des gens d'un véhicule à plate-forme, même perdue (`plateFormeDe`), sauf qui ignore la
+ *  règle `esquive-montee` ; aucune à pied. Producteur de l'Esquive de `defenseEnv`, que lisent le jet résolu, la défense
+ *  réactive et le pré-jet (#1153 L4). LDB 14 l.184 ; LDB 10 l.30 ; CRB 036 l.244 ; CRB 021 l.698-700 ; SWC 05 l.157 */
+export function mountedDodgeMods(combatants: readonly Combatant[], defender: Combatant, cat: Catalogue): LigneDeModificateur[] {
+  const l = (defender.mountId || plateFormeDe(combatants, defender, cat)) && !reglesIgnorees(defender, undefined, cat).has('esquive-montee') ? ligneDeRegle('esquive-montee', 'esquive-montee', undefined, cat) : null;
   return l ? [l] : [];
 }
 

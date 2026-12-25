@@ -2494,6 +2494,8 @@ Yenlui becomes Balanced : `HEPG 09 l.157`.
 |---|---|---|---|---|---|---|---|---|
 | Cold One Chariot | 20 | 30 | Scarce | 2 A | 60 | 20 | M+1 | TOS 24 l.30 |
 
+Les règles qui jouent ces chars : [`chars.md`](chars.md#véhicules-et-profil-dun-char).
+
 | Ravenship | 65 | 10 (18) | 4 (30) | + 1 SL | 50 | 75 | 180 | 350 | Armoured, Flying Jib | TOS 24 l.36 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Storm Barque | 80 | 11 (35) | – | – | 60 | 75 | 210 | 450 | Armoured, Flying Jib | TOS 24 l.37 |

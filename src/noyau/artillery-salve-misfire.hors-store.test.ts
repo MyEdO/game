@@ -80,7 +80,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
         ],
       },
     }));
-    const arme = { ...salveGun, chambered: 5 };
+    const arme = { ...salveGun, chambered: 0 };
     expect(applyOups(get, set, chef, arme, { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } })).toBe(MAIN_RENDUE);
     expect(tableStepDef(TABLE_SALVE_MISFIRE, get().catalogue)?.die).toEqual({ n: 1, sides: 6 });
     expect(tableStepDef(TABLE_SALVE_MISFIRE, avant)?.die).toEqual({ n: 1, sides: 10 });

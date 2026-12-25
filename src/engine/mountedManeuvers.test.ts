@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { RNG } from './dice';
 import {
-  boardMovingVehicle,
   boardMovingMount,
   boardingDifficulty,
   resolveDraggedByStirrup,
@@ -20,20 +19,6 @@ describe('« ON NE S\'ARRÊTE PAS ! » — embarquement en mouvement (EDOC 07 l.
   it('Difficulté : Intermédiaire à vitesse égale, Difficile (−20) depuis l\'arrêt', () => {
     expect(boardingDifficulty(false)).toBe('intermediaire');
     expect(boardingDifficulty(true)).toBe('difficile');
-  });
-
-  it('véhicule : Athlétisme réussi → à bord, aucune chute', () => {
-    const r = boardMovingVehicle({ porteur: null, valeurAthletisme: 50, rng: script(30) });
-    expect(r.athletisme.target).toBe(50);
-    expect(r.aBord).toBe(true);
-    expect(r.chuteM).toBeUndefined();
-  });
-
-  it('véhicule depuis l\'arrêt : cible à −20, échec → chute de 2 m', () => {
-    const r = boardMovingVehicle({ porteur: null, valeurAthletisme: 50, depuisArret: true, rng: script(40) });
-    expect(r.athletisme.target).toBe(30);
-    expect(r.aBord).toBe(false);
-    expect(r.chuteM).toBe(CHUTE_SELLE_M);
   });
 
   it('monture sans cavalier NI Trait Nerveux : le seul Test d\'Athlétisme suffit', () => {

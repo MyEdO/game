@@ -25,6 +25,7 @@
 - [Montures : allures, endurance, incidents, sellerie](#montures)
 - [Véhicules tirés : conduite, incidents, tableau](#véhicules)
 - [Dégâts infligés aux véhicules (EDOC)](#dégâts-infligés-aux-véhicules-edoc)
+- [Sauter sur un véhicule ou une monture en mouvement (EDOC)](#sauter-sur-un-véhicule-ou-une-monture-en-mouvement-edoc)
 - [Encombrement et fatigue de voyage](#encombrement-et-fatigue-de-voyage)
 - [Se repérer, camper et trouver à manger](#se-repérer-camper-et-trouver-à-manger)
 - [Nager](#nager)
@@ -681,17 +682,22 @@ Endommagé (pas) ou Accident (plus vite). EDOC 07 l.282-286.
 plus vite : Cassé après 1d10 rounds. EDOC 07 l.278-280.
 
 **Cassé** : harnais/roue/essieu brisé. Véhicule immobilisé. Conducteur : Test **Athlétisme
-Intermédiaire (+0)** pour ne pas être arraché ; échec = chute (+ éventuellement Traîné au sol).
+Intermédiaire (+0)** pour ne pas être arraché ; échec = chute, « et peut-être d'être *Traîné au sol*, selon le
+problème rencontré ».
 EDOC 07 l.270-276.
 
 **Accident** : collision violente. Occupants : 2d10 Blessures (−BE, −PA, min 1). Véhicule : 2d10
 Blessures (−BE, min 1). Réparation obligatoire avant usage. EDOC 07 l.266-268.
 
+**Implémente :** [État calculé](../implemente.generated.md#4edeplacementtableau-des-problemes-de-vehicule-1d100)
+
 ---
 
 ## Dégâts infligés aux véhicules (EDOC)
 
-**Source :** EDOC 07 l.332-347 ; aiguillage AA 10 l.13-14
+**Source :** EDOC 07 l.314, l.332-347 ; aiguillage AA 10 l.13-14
+
+> « toute attaque au corps à corps contre un véhicule immobile est considérée comme touchant automatiquement. Si le véhicule se déplace, ou si un Personnage souhaite attaquer un endroit spécifique, difficile à atteindre, comptez l'attaque comme un tir ciblé à -20. Si le conducteur d'un véhicule en mouvement est attaqué en mêlée, résolvez cela comme un Test opposé de **Corps à Corps**, mais le conducteur peut utiliser une Compétence de conduite appropriée, s'il le souhaite. » — `EDOC 07 l.314`
 
 ### Règle
 
@@ -737,11 +743,35 @@ valeurs maison, écrites au champ `maison` des entrées de `src/data/critiques-d
 
 > « mieux vaut utiliser les règles de **L'Ennemi dans l'Ombre - Compagnon** (pour les Dégâts infligés aux véhicules) et de **Mort sur le Reik - Compagnon** (pour les Dégâts infligés aux navires). » — `AA 10 l.13-14`
 
-Navires : MDG 13 l.656.
+Navires : MDG 13 l.656. Chars, charrettes et diligences en combat : [Attaques contre un char et lieux touchés](chars.md#attaques-contre-un-char-et-lieux-touchés).
 
 **Voir aussi :** [Tableau des Problèmes de Véhicule (1d100)](#tableau-des-problèmes-de-véhicule-1d100).
 
 **Implémente :** [État calculé](../implemente.generated.md#4edeplacementdegats-infliges-aux-vehicules-edoc)
+
+---
+
+## Sauter sur un véhicule ou une monture en mouvement (EDOC)
+
+**Source :** EDOC 07 l.326-330 (« On ne s'arrête pas ! »)
+
+| Situation | Test |
+|---|---|
+| Vers un véhicule ou une monture sans cavalier, depuis un véhicule ou une monture de même vitesse | **Athlétisme Intermédiaire (+0)** (l.328, l.330) |
+| Depuis une position à l'arrêt | le même, à **−20** (l.330) |
+| Vers une monture au Trait *Nerveux* | suivi de **Chevaucher Intermédiaire (+0)** (l.328) |
+| Vers une monture qui a un cavalier | Test opposé de **Chevaucher** en plus ; le perdant est éjecté et chute de 2 mètres (l.328) |
+
+> « Sauter sur un véhicule en mouvement nécessite un Test d'**Athlétisme Intermédiaire (+0)**. Si le Personnage échoue, il manque sa cible et subit une chute de 2 mètres. » — `EDOC 07 l.328`
+
+> « Ces règles supposent que vous sautez d'une monture ou d'un véhicule dont la vitesse correspond à celle de votre cible. Sinon, tenter l'une ou l'autre de ces manœuvres depuis une position à l'arrêt augmente le malus de Difficulté à -20. » — `EDOC 07 l.330`
+
+Le livre ne chiffre pas la vitesse qui « correspond », et ne dit rien de qui quitte un véhicule en marche : deux valeurs maison,
+écrites au champ `maison` de l'entrée `sauter-en-marche` de `src/data/regles.json`.
+
+**Voir aussi :** [Montures](#montures), [Dégâts infligés aux véhicules (EDOC)](#dégâts-infligés-aux-véhicules-edoc).
+
+**Implémente :** [État calculé](../implemente.generated.md#4edeplacementsauter-sur-un-vehicule-ou-une-monture-en-mouvement-edoc)
 
 ---
 
@@ -1456,7 +1486,7 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 | `src/engine/weatherTestMod.ts` | Canal unique des Tests physiques sous la météo (`weatherTestMods`, EDOC 8 l.82) ; le calcul brut y est privé (#2724). |
 | `src/engine/provisions.ts` | Faim (LDB 18 l.337-343) : consommation/jour, Test Résistance, malus, Brouet. |
 | `src/engine/encumbrance.ts` | `effectiveMovement(c)` (M après pénalités Enc), `encumbrancePenalties()` (tiers + travelFatigue). |
-| `src/noyau/travelFlow.ts` | Verdict unique d'un trajet du groupe ou d'une compagnie du tour (`refusDuTrajet`) et son devis (`devisDeTrajet`) : passage payé par passager, à sa part du passage contre travail (`partsDuPassage`, LDB 51 l.172, règle `passage-contre-travail`). Voyage jour par jour, `TravelPlan` + reprise, `TravelRecap`, cascade influençable de marche forcée, sous-système Étapes optionnel (`etapesDuJour` : chaque Étape s'ouvre et se clôt sur sa part du trajet) ; attelage forcé au pas de course (étapes `rythmeForceATerre*` : Test de Conduite d'attelage par km, Échec Stupéfiant → tirage des Problèmes de véhicule, `vehicleOps` et `occupantOps` en GameOp). |
+| `src/noyau/travelFlow.ts` | Verdict unique d'un trajet du groupe ou d'une compagnie du tour (`refusDuTrajet`) et son devis (`devisDeTrajet`) : passage payé par passager, à sa part du passage contre travail (`partsDuPassage`, LDB 51 l.172, règle `passage-contre-travail`). Voyage jour par jour, `TravelPlan` + reprise, `TravelRecap`, cascade influençable de marche forcée, sous-système Étapes optionnel (`etapesDuJour` : chaque Étape s'ouvre et se clôt sur sa part du trajet) ; attelage forcé au pas de course (étapes `rythmeForceATerre*` : Test de Conduite d'attelage par km, Échec Stupéfiant → tirage des Problèmes de véhicule, `vehicleOps` et `victimes`, jouées par `src/noyau/problemeDeVehicule.ts`). |
 | `src/data/vehicles.json` | Table des transports payants RAW (Diligence/Barge/Fiacre/Ferry, et la Barque au prix des modèles plus lents, LDB 51 l.178), éditable au Compendium. |
 | `src/data/montures.json` | Table « Mouvement pour les montures » + Endurance des profils (verbatim EDOC 07), liée aux trappings `animaux-et-vehicules`. |
 | `src/data/tables.json` › `peripeties` | Table des péripéties de voyage (`nature: rencontre`, LDB 51 l.210-221), tirée au seuil du jour par `src/noyau/rencontresDeVoyage.ts`. |
@@ -4004,6 +4034,8 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 - **Un équipage formé** peut sentir la limite et remonter à temps, par des Tests de Voile (Nautilus) et de Métier (Ingénieur). (DPG 30 l.119)
 
 ### Preuves
+
+Mécanique et état du code, règle par règle : [`submersible.md`](submersible.md).
 
 > « The Skycraft Specialisation is used to fly gyrocopters, airships, war balloons and other flying machines. Like the normal Sail Skill, it is not just used for piloting the vehicle, but for other activities related to the routine operation of the vehicle, like tying knots, or refuelling under fire. Tests of Sail (Skycraft) are only necessary when pushing a machine beyond its usual capabilities, but the experimental nature of skycraft could mean that Tests are necessary more often than for tried-and-true naval designs. Take-off and landing always require an **Average (+20)** Test, with failed Tests delaying departure, or inflicting damage on the vehicle, its occupants, or the landing zone. » — DPG 21 l.31
 

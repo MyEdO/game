@@ -19,9 +19,10 @@ import { t as tr } from '../i18n';
 import { elanDe } from '../engine/elan';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { bordDe, shipOfCrew, vehiculeDeBord } from './monde/shipPostes';
+import { bordDe, shipOfCrew, bordQuiSepare, vehiculeDeBord } from './monde/shipPostes';
 import { tireLaCoque } from '../engine/shipCritical';
-import { isVehicle } from '../engine/coque';
+import { isVehicle, seDeplace } from '../engine/coque';
+import { etatAZeroTenu } from '../engine/shipBuild';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { qualityRefLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -383,6 +384,9 @@ function vivantsABord(s: Jeu, coque: Combatant, cat: Catalogue): Combatant[] {
     : s.travelPlan?.vehicle?.id === coque.id ? porteursDuGroupe(s) : [];
   return gens.filter((c) => !c.dead);
 }
+/** Le véhicule d'un effet à `on: 'sonVehicule'` : celui où `acteur` est à bord, ou lui-même s'il en est un. EW 17 l.24 ; EW 18 l.9 */
+const vehiculeDeLActeur = (combatants: Combatant[], acteur: Combatant, cat: Catalogue): Combatant | undefined =>
+  (isVehicle(acteur) ? acteur : vehiculeDeBord(combatants, acteur, cat));
 
 /** Combattants visés par `eff` selon son `on` (le porteur, la victime touchée, ou TOUS ceux Engagés
  *  avec lui — Sang corrosif : « tous ceux qui sont Engagés avec elle », alliés compris). PUR : les dés du rayon et de la
@@ -392,11 +396,12 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
   if (on === 'soi') return { cibles: [actor] };
   if (on === 'victime') return { cibles: victim ? [victim] : [] };
   if (on === 'maitre') return { cibles: possessionEnJeu(get(), actor.id) ? autresDuLien(get(), actor) : [] };
-  if (isVehicle(actor)) { // DPG 30 l.117
-    if (on === 'aBord') return { cibles: vivantsABord(get(), actor, cat) };
-    if (on === 'sonVehicule') return { cibles: [actor] };
-  }
+  if (on === 'aBord' && isVehicle(actor)) return { cibles: vivantsABord(get(), actor, cat) }; // DPG 30 l.117
   const battle = get().battle;
+  if (on === 'sonVehicule') { // EW 18 l.9 ; EW 19 l.122 ; DPG 30 l.117
+    const vehicule = vehiculeDeLActeur(battle?.combatants ?? [], actor, cat);
+    return { cibles: vehicule && !etatAZeroTenu(vehicule, cat) ? [vehicule] : [] };
+  }
   if (!battle) return { cibles: [] };
   if (on === 'cavalier') return { cibles: battle.combatants.filter((c) => c.id === actor.riderId) };
   if (on === 'empoigne') { // les adversaires EMPOIGNÉS par le porteur (`grapplingWith`) — la victime absorbée
@@ -405,10 +410,6 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
   }
   if (on === 'aBord') { // SWC 05 l.107
     return { cibles: bordDe(battle.combatants, actor, cat)?.gens.filter((c) => c.id !== actor.id) ?? [] };
-  }
-  if (on === 'sonVehicule') { // EW 18 l.9
-    const vehicule = vehiculeDeBord(battle.combatants, actor, cat);
-    return { cibles: vehicule ? [vehicule] : [] };
   }
   if (on === 'invocation') { // LSS 55 l.49
     return { cibles: battle.combatants.filter((c) => c.summon?.byId === actor.id && source?.kind === 'sort' && c.summon.spellId === source.id) };
@@ -419,6 +420,12 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
       && !sourcesEnVue(battle, scene, voileDuLieu(get()), f, (c) => c.id === actor.id, cat).next().done) : [] };
   }
   if (typeof on === 'object') {
+    if ('station' in on) { // SWC 05 l.163
+      const bord = bordDe(battle.combatants, actor, cat);
+      if (!bord || (on.enMarche && !seDeplace(bord.vehicule))) return { cibles: [] };
+      const tenants = bord.corps.filter((c) => c.station === on.station.id && !isOutOfAction(c, cat));
+      return { cibles: on.vacante ? (tenants.length ? [] : [bord.vehicule]) : tenants };
+    }
     if ('pick' in on) {
       // SÉLECTION d'un nombre LIMITÉ d'adversaires Engagés à engloutir (Absorption : « UN adversaire de taille
       // égale ou inférieure », un à la fois). Capacité restante = `max` − empoignés déjà tenus (un seul à la
@@ -459,7 +466,7 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
     // de GameOps à TOUTES les cibles du rayon — MÊME collecte que munitions/zoneBlast/manœuvres.
     const { parmi } = on;
     const candidats = combatantsWithinRadius(get().scene, center.pos, radius, battle.combatants,
-      (c) => (c.id === inclus || (c.id !== center.id && c.id !== actor.id)) && !isOutOfAction(c, cat)
+      (c) => (c.id === inclus || (c.id !== center.id && c.id !== actor.id)) && !isOutOfAction(c, cat) && !bordQuiSepare(battle.combatants, center.id !== actor.id && isVehicle(center) ? undefined : center, c, cat)
         && (inner === undefined || dist(c) > inner)
         && (!parmi || evalCondition(parmi, combatConditionCtx(c, { caster: actor, catalogue: cat }), cat)),
       (_ctr, c) => dist(c));
@@ -928,7 +935,7 @@ export function applyTriggeredEffects(
       const battle = get().battle;
       // L'échéance « fin du prochain Tour de l'auteur » se lit au Tour courant, pour les seuls effets qui la posent. CRB 021 l.63 ; CRB 021 l.199
       const tourDeLAuteur = flowPorteUneOp(eff.flow, (o) => 'jusquALaFinDuProchainTour' in o && !!o.jusquALaFinDuProchainTour) && tientLeTour(battle, auteurId);
-      const hull = battle && eff.on === 'sonVehicule' ? vehiculeDeBord(battle.combatants, actor, cat) : undefined;
+      const hull = battle && eff.on === 'sonVehicule' ? vehiculeDeLActeur(battle.combatants, actor, cat) : undefined;
       const horsDuTour = trigger === 'onCombatStart' || trigger === 'onRoundStart' || trigger === 'onRoundEnd';
       return { catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: ctx.lanceur ?? actor, ...(hull ? { hull } : {}), ...(horsDuTour ? { horsDuTour } : {}), ...(ctx.victim ? { victime: ctx.victim } : {}), auteurId, round: battle?.round, now: ctx.now ?? get().gameTime, tourDeLAuteur, issue: ctx.margin === undefined ? undefined : issueDeMarge(ctx.margin), source: eff.source, causeDeLEvenement: ctx.cause, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, ...(ctx.drDIncantation !== undefined ? { drDIncantation: ctx.drDIncantation } : {}), jet: ctx.jet, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, enPleineLumiere, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, typesDesDegats: ctx.typesDesDegats, ...(ctx.maladresse ? { maladresse: ctx.maladresse } : {}), armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
         ...(ctx.sort && flowLitLaCondition(eff.flow, 'sortEnJeu') ? ctx.sort() : {}),

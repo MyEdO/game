@@ -8,7 +8,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sizeGap, type SizeCategory } from './size';
 import { actorStatus } from './social';
-import { etatDeLaJauge, jaugesTenues } from './jauges';
+import { etatDeLaJauge, jaugesTenues, sureteDe } from './jauges';
 import { garanti } from '../lib/garanti';
 import { niveauDuTalent } from './talentsPossedes';
 import { formatDice, type DiceSpec } from './dice';
@@ -66,7 +66,7 @@ export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuPr
     const jauge = jaugesTenues(ref, cat).find((j) => j.porteur === 'vehicule');
     if (!jauge) return 0;
     const { score } = etatDeLaJauge(ref.jauges, jauge);
-    return quoi === 'score' ? score : garanti(jauge.surete, jauge.id, 'plage sûre d’une réserve').max - score;
+    return quoi === 'score' ? score : garanti(sureteDe(ref, jauge, cat), jauge.id, 'plage sûre d’une réserve').max - score;
   },
 });
 

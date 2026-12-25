@@ -34,9 +34,7 @@ const membre = (id: string, kind: Combatant['kind'], x: number, over: Partial<Co
   combattantDeTest({ id, label: id, kind, characteristics: { ...CARACS }, wounds: blessuresDeBase(40), advantage: elanFixe(0), conditions: [],
     skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }, { id: 'projectiles', spec: 'ingenierie', characteristic: 'capacite-de-tir', advances: 0 }, { id: 'metier', spec: 'ingenierie', characteristic: 'dexterite', advances: 0 }],
     talents: [], weapons: [], armour: { ...NU }, movement: 4, pos: { x, y: 5 }, ...over });
-const terrain = (): Scene =>
-  ({ id: 's', name: 's', dimensions: { w: 40, h: 40 }, ambiance: 'jour', metresPerTile: 2,
-    layers: [{ z: 0, tiles: new Array(40 * 40).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
+const terrain = (): Scene => ({ ...emptyScene('s', 40, 40), metresPerTile: 2 });
 
 let banc: Banc;
 
@@ -141,18 +139,42 @@ describe('table des Incidents de Tir du Dwarf Player’s Guide (DPG 27 l.11-18)'
     expect(recharge()).toEqual({ seuil: 3, parTest: false });
   });
 
-  it('46-85, à la suite d’un tir : le coup resté en chambre ne coûte qu’une munition, tiré au Round suivant', () => {
-    const { vif, arme, poste, declarer } = servir('canon-de-campagne-nain', avecLaTable());
-    const boulets = () => vif('chef').mannedPoste!.ammo!.reduce((n, a) => n + (a.qty ?? 0), 0);
-    expect([poste.ammo!.length, boulets()]).toEqual([1, 5]);
+  /** Le chef tire sur la cible, un 88 validé. */
+  function tirerRate(declarer: () => boolean) {
     declarer();
     banc.jusquA((st) => !!st.pendingAttack);
     banc.getState().jetLancer('attaque');
     banc.getState().jetImposerLeResultat('attaque', 88);
     banc.getState().jetValider('attaque');
+  }
+
+  it('46-85, à la suite d’un tir : le coup resté en chambre ne coûte qu’une munition, tiré au Round suivant', () => {
+    const { vif, arme, poste, declarer } = servir('canon-de-campagne-nain', avecLaTable());
+    const boulets = () => vif('chef').mannedPoste!.ammo!.reduce((n, a) => n + (a.qty ?? 0), 0);
+    expect([poste.ammo!.length, boulets()]).toEqual([1, 5]);
+    tirerRate(declarer);
     expect(boulets(), 'le tir décompte sa munition').toBe(4);
     for (const de of [60, 50]) avanceEtapeCascade(banc.getState, () => de);
     expect([weaponLoaded(vif('chef'), arme()), boulets()], 'le long feu la garde').toEqual([true, 5]);
+  });
+
+  it('46-85, la partie rechargée : le long feu garde la charge et rend la munition à la pièce, le raté la dégage', () => {
+    const relu = (...des: number[]) => {
+      const { vif, declarer } = servir('canon-de-campagne-nain', avecLaTable());
+      const texte = sauverLeBanc(banc);
+      banc = ouvrirLeBanc({ catalogue: avecLaTable() });
+      chargerSurLeBanc(banc, texte);
+      tirerRate(declarer);
+      const piece = () => vif('affut').postes![0];
+      const boulets = () => piece().ammo!.reduce((n, a) => n + (a.qty ?? 0), 0);
+      const apresLeTir = boulets();
+      for (const de of des) avanceEtapeCascade(banc.getState, () => de);
+      return { chargee: piece().loaded, boulets: [apresLeTir, boulets()], degagement: (piece() as WeaponLoadState).degagement };
+    };
+    expect([relu(60, 50), relu(60, 51, 3)]).toEqual([
+      { chargee: true, boulets: [4, 5], degagement: undefined },
+      { chargee: false, boulets: [4, 4], degagement: 3 },
+    ]);
   });
 
   it('86-00 : l’arme explose, au plus de ses Dégâts, sur chacun de ses servants, chacun à sa Localisation tirée (DPG 24 l.9)', () => {

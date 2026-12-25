@@ -14,6 +14,7 @@ import { ELAN_NUL } from './elan';
 import type { Combatant, Characteristics, BodyShape, CharKey } from './types';
 import type { TraitList } from './statEntry';
 import { emptyArmour } from './items';
+import { parsePsychTraits } from './psych/registry';
 import { blessuresPosees } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -39,8 +40,10 @@ export interface InanimateSpec {
   bodyShape: BodyShape;
   /** PRÉSENT ⇒ destructible (encaisse les Dégâts) ; ABSENT ⇒ engin inerte (Blessures 0, immune). */
   hull?: HullProfile;
-  /** Atouts d'objet (Résistant/Impénétrable d'une structure) — réfs par id. Omis pour un véhicule/engin. */
+  /** Atouts d'une structure, Traits d'une coque (`hull.traits`), dont la Peur et la Terreur se lisent comme d'un corps. EW 19 l.114 */
   traits?: TraitList;
+  /** La Taille que la coque déclare (`hull.taille`). EW 19 l.118 */
+  size?: Combatant['size'];
   /** Empreinte de grille (`footprintN`) : coque (`hull.footprint`), engin qui en déclare une (`siegeFootprint`). Posée
    *  seulement si fournie. */
   footprint?: number;
@@ -68,8 +71,9 @@ export function inanimateCombatant(s: InanimateSpec, cat: Catalogue = catalogueD
     psychImmune: true, // un objet inerte ignore la Psychologie
     movement: 0,
   };
+  if (s.traits) Object.assign(sansBlessures, parsePsychTraits(s.traits, cat), { traits: s.traits });
+  if (s.size) sansBlessures.size = s.size;
   const c: Combatant = { ...sansBlessures, wounds: blessuresPosees(sansBlessures, s.hull?.woundsB ?? 0, undefined, cat) };
-  if (s.traits) c.traits = s.traits;
   if (s.footprint != null) c.footprint = s.footprint;
   if (s.inert) c.inert = true;
   return c;

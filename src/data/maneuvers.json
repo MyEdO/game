@@ -1633,7 +1633,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 78,
-      "note": "SWC 05 l.101-111, l.137-141"
+      "note": "SWC 05 l.101-111, l.121-141"
     },
     "stake": "Le véhicule avance de son allure, le long de son cap, au prix du Mouvement : l’Action reste au conducteur.",
     "stakeForm": "descripteur",
@@ -1675,7 +1675,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 78,
-      "note": "SWC 05 l.101-111, l.137-141"
+      "note": "SWC 05 l.101-111, l.121-141"
     },
     "stake": "Le véhicule avance de son allure, le long de son cap, puis le conducteur change une chose : virer de 90° au plus, accélérer, ou l’arrêter.",
     "stakeForm": "descripteur",
@@ -1744,7 +1744,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 78,
-      "note": "SWC 05 l.101-111, l.137-141"
+      "note": "SWC 05 l.101-111, l.121-141"
     },
     "stake": "Le véhicule s’arrête net. Ses autres occupants passent un Test d’Athlétisme Intermédiaire (+0) ; l’échec les laisse À Terre.",
     "stakeForm": "descripteur",
@@ -1795,15 +1795,34 @@
                       }
                     ]
                   }
-                },
-                "sinon": {
-                  "kind": "sequence",
-                  "etapes": []
                 }
               },
               "echec": {
                 "kind": "sequence",
                 "etapes": []
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": "<=",
+                "value": -6
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "subirUnProbleme",
+                      "id": {
+                        "id": "renverse"
+                      }
+                    }
+                  ]
+                }
               }
             },
             {
@@ -1825,9 +1844,9 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 78,
-      "note": "SWC 05 l.101-111, l.137-141"
+      "note": "SWC 05 l.101-111, l.121-141"
     },
-    "stake": "Test de Conduite d’attelage Accessible (+20), au DR de l’allure et du véhicule. Réussi, le conducteur vire de 90° au plus et règle l’allure, puis le véhicule avance ; manqué, il avance au même cap, à la même allure.",
+    "stake": "Test de Conduite d’attelage Accessible (+20), au DR de l’allure et du véhicule. Réussi, le conducteur vire de 90° au plus et règle l’allure, puis le véhicule avance ; manqué, il avance au même cap, à la même allure ; à −6 DR ou moins, il se renverse.",
     "stakeForm": "descripteur",
     "rendu": null
   },
@@ -1853,7 +1872,7 @@
                 "skill": {
                   "id": "conduite-d-attelage"
                 },
-                "difficulty": "difficile",
+                "difficulty": "complexe",
                 "contexte": "conduite"
               },
               "reussite": {
@@ -1877,15 +1896,34 @@
                       }
                     ]
                   }
-                },
-                "sinon": {
-                  "kind": "sequence",
-                  "etapes": []
                 }
               },
               "echec": {
                 "kind": "sequence",
                 "etapes": []
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": "<=",
+                "value": -6
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "subirUnProbleme",
+                      "id": {
+                        "id": "renverse"
+                      }
+                    }
+                  ]
+                }
               }
             },
             {
@@ -1907,10 +1945,10 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 78,
-      "note": "SWC 05 l.101-111, l.137-141"
+      "note": "SWC 05 l.101-111, l.121-141"
     },
     "maison": "L’écart est un pas de côté d’une largeur du véhicule, au même cap, avant qu’il avance, si la place est libre : le livre ne dit pas de combien il contourne un obstacle.",
-    "stake": "Test de Conduite d’attelage Difficile (-10), au DR de l’allure et du véhicule. Réussi, le conducteur fait demi-tour ou s’écarte d’une largeur, et règle l’allure, puis le véhicule avance ; manqué, il avance au même cap, à la même allure.",
+    "stake": "Test de Conduite d’attelage Complexe (-10), au DR de l’allure et du véhicule. Réussi, le conducteur fait demi-tour ou s’écarte d’une largeur, et règle l’allure, puis le véhicule avance ; manqué, il avance au même cap, à la même allure ; à −6 DR ou moins, il se renverse.",
     "stakeForm": "descripteur",
     "rendu": null
   },
@@ -1928,101 +1966,133 @@
         "trigger": "onHit",
         "on": "victime",
         "flow": {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "conduite-d-attelage"
-            },
-            "difficulty": "intermediaire",
-            "contexte": "conduite",
-            "jeteur": "auteur"
-          },
-          "reussite": {
-            "kind": "si",
-            "condition": {
-              "kind": "slThreshold",
-              "op": ">=",
-              "value": 0
-            },
-            "alors": {
-              "kind": "sequence",
-              "etapes": [
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "avancerLaCoque",
-                        "vers": "flanc"
-                      }
-                    ]
-                  }
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "conduite-d-attelage"
                 },
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "grantFreeAttack",
-                        "weapon": "held",
-                        "when": "immediate",
-                        "frappeurs": "aBord",
-                        "sansAction": true,
-                        "enCharge": true
-                      }
-                    ]
-                  }
+                "difficulty": "intermediaire",
+                "contexte": "conduite",
+                "jeteur": "auteur"
+              },
+              "reussite": {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 0
                 },
-                {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "compare",
-                    "subject": {
-                      "who": "target",
-                      "field": "initiativeDeCombat"
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "avancerLaCoque",
+                            "vers": "flanc"
+                          }
+                        ]
+                      }
                     },
-                    "op": ">=",
-                    "value": {
-                      "who": "caster",
-                      "field": "initiativeDeCombat"
-                    }
-                  },
-                  "alors": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "grantFreeAttack",
-                          "weapon": "held",
-                          "when": "immediate",
-                          "contre": "sonBord"
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "avancerLaCoque",
-                        "reste": true
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "grantFreeAttack",
+                            "weapon": "held",
+                            "when": "immediate",
+                            "frappeurs": "aBord",
+                            "sansAction": true,
+                            "enCharge": true
+                          }
+                        ]
                       }
-                    ]
-                  }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "initiativeDeCombat"
+                        },
+                        "op": ">=",
+                        "value": {
+                          "who": "caster",
+                          "field": "initiativeDeCombat"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "grantFreeAttack",
+                              "weapon": "held",
+                              "when": "immediate",
+                              "contre": "sonBord"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "avancerLaCoque",
+                            "reste": true
+                          }
+                        ]
+                      }
+                    }
+                  ]
                 }
-              ]
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
             },
-            "sinon": {
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": "<=",
+                "value": -6
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "subirUnProbleme",
+                      "id": {
+                        "id": "renverse"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
               "kind": "effet",
               "effet": {
                 "type": "ops",
@@ -2034,31 +2104,354 @@
                 ]
               }
             }
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "avancerLaCoque"
-                }
-              ]
-            }
-          }
+          ]
         }
       }
     ],
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 78,
-      "note": "SWC 05 l.101-111, l.137-141"
+      "note": "SWC 05 l.101-111, l.121-141"
     },
-    "stake": "Test de Conduite d’attelage Intermédiaire (+0), au DR de l’allure et du véhicule. Réussi, le véhicule passe au flanc de la cible : chacun de ceux à bord qui n’a pas agi ce Round peut la frapper comme en Charge, au prix de son Action, elle riposte si son Initiative vaut au moins celle du conducteur, et le véhicule finit sa course ; manqué, il avance au même cap, à la même allure, sans que personne frappe.",
+    "stake": "Test de Conduite d’attelage Intermédiaire (+0), au DR de l’allure et du véhicule. Réussi, le véhicule passe au flanc de la cible : chacun de ceux à bord qui n’a pas agi ce Round peut la frapper comme en Charge, au prix de son Action, elle riposte si son Initiative vaut au moins celle du conducteur, et le véhicule finit sa course ; manqué, il avance au même cap, à la même allure, sans que personne frappe ; à −6 DR ou moins, il se renverse.",
     "stakeForm": "descripteur",
     "rendu": null,
     "maison": "La frappe au passage prend l’Action de qui la porte : qui a déjà agi ce Round ne frappe pas. Le véhicule prend le plus petit virage, 90° au plus, qui le mène au flanc de la cible, et ne la recouvre pas : le livre ne dit ni l’un ni l’autre."
+  },
+  {
+    "id": "pietiner-et-ecraser",
+    "type": "maneuvers",
+    "label": "Piétiner et écraser",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "mouvement": "entier",
+    "ciblage": "surLaRoute",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "conduite-d-attelage"
+                },
+                "difficulty": "intermediaire",
+                "contexte": "conduite",
+                "jeteur": "auteur"
+              },
+              "reussite": {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 0
+                },
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "avancerLaCoque",
+                            "vers": "contact"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "esquive"
+                        },
+                        "difficulty": "intermediaire",
+                        "deImpose": {
+                          "when": {
+                            "kind": "compare",
+                            "subject": {
+                              "who": "target",
+                              "field": "mouvement"
+                            },
+                            "op": "<=",
+                            "value": 0
+                          },
+                          "de": 100
+                        },
+                        "opposed": {
+                          "attacker": "agilite",
+                          "attackerSkill": {
+                            "id": "conduite-d-attelage"
+                          },
+                          "attackerBonusSL": "choc"
+                        }
+                      },
+                      "reussite": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "slThreshold",
+                          "op": ">=",
+                          "value": 3
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "subirUnProbleme",
+                                "id": {
+                                  "id": "renverse"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "sinon": {
+                          "kind": "sequence",
+                          "etapes": [
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "loseTurn",
+                                    "what": "movement"
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "caster",
+                                "ops": [
+                                  {
+                                    "op": "grantFreeAttack",
+                                    "weapon": "held",
+                                    "when": "immediate",
+                                    "frappeurs": "aBord"
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "grantFreeAttack",
+                                    "weapon": "held",
+                                    "when": "immediate",
+                                    "contre": "sonBord"
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "slThreshold",
+                          "op": "<=",
+                          "value": -3
+                        },
+                        "alors": {
+                          "kind": "sequence",
+                          "etapes": [
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "caster",
+                                "ops": [
+                                  {
+                                    "op": "grantFreeAttack",
+                                    "weapon": "choc",
+                                    "when": "immediate"
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kind": "si",
+                              "condition": {
+                                "kind": "slThreshold",
+                                "op": "<=",
+                                "value": -6
+                              },
+                              "alors": {
+                                "kind": "sequence",
+                                "etapes": [
+                                  {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "condition",
+                                          "id": {
+                                            "id": "a-terre"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "caster",
+                                      "ops": [
+                                        {
+                                          "op": "grantFreeAttack",
+                                          "weapon": "held",
+                                          "when": "immediate",
+                                          "frappeurs": "attelage"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "caster",
+                                "ops": [
+                                  {
+                                    "op": "grantFreeAttack",
+                                    "weapon": "held",
+                                    "when": "immediate",
+                                    "frappeurs": "aBord"
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        "sinon": {
+                          "kind": "sequence",
+                          "etapes": [
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "loseTurn"
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "caster",
+                                "ops": [
+                                  {
+                                    "op": "grantFreeAttack",
+                                    "weapon": "held",
+                                    "when": "immediate",
+                                    "frappeurs": "aBord"
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "avancerLaCoque",
+                            "reste": true
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": "<=",
+                "value": -6
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "subirUnProbleme",
+                      "id": {
+                        "id": "renverse"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "avancerLaCoque"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 78,
+      "note": "SWC 05 l.101-111, l.121-141"
+    },
+    "stake": "Test de Conduite d’attelage Intermédiaire (+0), au DR de l’allure et du véhicule. Réussi, le véhicule va droit sur la cible, qui oppose son Esquive au DR obtenu : à +6 DR ou plus, il l’écrase et la jette À Terre, et les bêtes la frappent ; à +3 DR ou plus, il la heurte ; de peu, elle s’écarte et perd son prochain Mouvement et sa prochaine Action. Esquivé, elle perd son prochain Mouvement et riposte contre qui elle veut du bord ; à −3 DR ou moins, le véhicule se renverse. Sauf alors, chacun de ceux à bord la frappe sans dépenser son Action, et le véhicule finit sa course. Test manqué, il avance au même cap, à la même allure ; à −6 DR ou moins, il se renverse.",
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "maison": "Le véhicule prend le plus petit virage, 90° au plus, qui le mène à la cible, et finit sa course après l’avoir heurtée ou manquée : le livre ne dit ni l’un ni l’autre."
   },
   {
     "id": "chauffer",
@@ -2259,6 +2652,42 @@
     },
     "maison": "EW 18 l.19 ne borne pas la hausse annoncée : l’écran offre jusqu’à dix points au-delà du maximum sûr. EW 18 l.23 laisse au MJ le sens de l’écart d’un Échec : la règle optionnelle « Chaudière : Test manqué » le fixe.",
     "stake": "Test de Métier (Ingénieur) Intermédiaire (+0). Réussi, la réserve monte de la quantité annoncée, à un écart d’un point par DR au plus, au choix ; manqué, la hausse s’écarte de l’annonce d’autant de points que de DR négatifs, un au moins, sans jamais devenir une baisse. Hors de sa plage sûre, la réserve cause un incident.",
+    "stakeForm": "descripteur",
+    "rendu": null
+  },
+  {
+    "id": "mener-l-engin",
+    "type": "maneuvers",
+    "label": "Mener l’engin",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "avancerLaCoque"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "emperors-wrath",
+      "page": 23,
+      "note": "EW 18 l.31-35"
+    },
+    "maison": "EW 18 l.33 compte en yards : un yard vaut un mètre. Les mètres des points annoncés s’additionnent, et l’engin avance de chaque case qu’ils paient. EW 18 l.35 : un terrain difficile coûte le double de mètres, pour cette marche seule. Un mur ou une autre coque sur la route arrête l’engin, une personne aussi quand il n’éperonne pas ; les points annoncés sont dépensés.",
+    "stake": "Chaque point de la réserve mène l’engin tout droit, en avant ou, moins loin, en arrière ; après chaque point, il peut virer. Un mur ou un véhicule lui barre la route : il s’y arrête, et les points annoncés sont dépensés. Un engin armé pour cela éperonne qui se trouve sur sa route.",
     "stakeForm": "descripteur",
     "rendu": null
   },

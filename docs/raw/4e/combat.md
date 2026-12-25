@@ -8660,6 +8660,8 @@ Le conducteur dépense son Mouvement et son Action : (SWC 05 l.139)
 
 ### Preuves
 
+Mécanique et état du code, règle par règle : [`chars.md`](chars.md).
+
 > « **Carries:** This refers to the number of Encumbrance points the vehicle can comfortably fit in its cargo area. In the case of crew, a creature of *Little* Size counts as 2 Enc, a creature of *Small* Size counts as 5 Enc, a creature of *Average* Size counts as 10 Enc, and a creature of *Large* Size counts as 30 Enc. Items worn or carried by a character do not count against the Carries limit of a chariot unless they are very bulky and weighty. » — SWC 05 l.11
 
 > « **Motive Power:** This refers to the number of creatures needed to pull the vehicle. When determining whether a creature is encumbered when pulling or pushing a wheeled vehicle, the combined Encumbrance of the vehicle, its occupants, and its cargo is reduced to one tenth (this number is then shared between the team). » — SWC 05 l.13
@@ -9111,6 +9113,8 @@ Barak Varr makes use of a somewhat larger version on its heavy ships, called the
 (EW 20 l.26-38, EW 20 l.11, EW 20 l.15, EW 20 l.44, EW 20 l.48, EW 20 l.54, EW 20 l.58, EW 20 l.66, EW 20 l.72, EW 20 l.76)
 
 ### Preuves
+
+Mécanique et état du code, règle par règle : [`tank-a-vapeur.md`](tank-a-vapeur.md).
 
 > « The first step in learning to pilot a Steam Tank is coaxing the boiler's steam pressure to propel locomotive systems. Outside of battle this is far less taxing, but never without risk, even for veteran engineers. » — EW 16 l.9
 

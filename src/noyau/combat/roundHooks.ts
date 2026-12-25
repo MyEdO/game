@@ -31,6 +31,7 @@ import { findTableEntry } from '../../engine/tables';
 import { suffocationTick } from '../../engine/suffocation';
 import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
+import { bordQuiSepare } from '../monde/shipPostes';
 import { prisesDuRound } from '../monde/zones';
 import { losClear, pointDeVueDe } from '../monde/lineOfSight';
 import { voileDuLieu } from '../meteoDuLieu';
@@ -497,8 +498,11 @@ export const TABLES = {
         const { scene, catalogue } = get();
         const voile = voileDuLieu(get());
         const voit = (c: Combatant, p: Pt): boolean => !!scene && !!c.pos && losClear(scene, pointDeVueDe(c, c.pos), p, voile, catalogue);
-        for (const zone of battle.zones ?? []) for (const prise of prisesDuRound(zone, battle.combatants, scene, catalogue, voit))
-          for (const e of jouerLaPriseDeZone(get, set, prise)) sink(e.entree, prise.cible);
+        for (const zone of battle.zones ?? []) {
+          const auteur = inBattleId(battle, zone.casterId);
+          const aDecouvert = battle.combatants.filter((c) => !bordQuiSepare(battle.combatants, auteur, c, get().catalogue)); // EW 19 l.11-15
+          for (const prise of prisesDuRound(zone, aDecouvert, scene, catalogue, voit)) for (const e of jouerLaPriseDeZone(get, set, prise)) sink(e.entree, prise.cible);
+        }
       },
     },
     {

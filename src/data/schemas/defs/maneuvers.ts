@@ -11,12 +11,13 @@ import {
   weaponDamageSpecSchema,
   difficultySchema,
 } from '../grammaire/valeurs';
-import { ref } from '../grammaire/ref';
+import { ref, refOuSpec } from '../grammaire/ref';
 import { document } from '../grammaire/document';
 import {
   conditionSurLaVue,
   coutEnReserveSchema,
   effetDeclencheDeManoeuvreSchema,
+  variante,
 } from '../grammaire/mecanique';
 import { flowHasFreeAttack, flowJeteParLAuteur, flowPorteUneOp, isFlowNode, type Flow } from '../../../engine/flowCore';
 import { estNomDOpDuWalkerDeCombat } from '../../../engine/faitsDOp';
@@ -54,7 +55,7 @@ const SUJETS_DE_L_OUVERTURE: ReadonlySet<string> = new Set(['engaged']);
 /** Les ops de conduite que porte `flow`. */
 function conduitesDe(flow: Flow): GameOp[] {
   const ops: GameOp[] = [];
-  flowPorteUneOp(flow, (o) => { if (o.op === 'avancerLaCoque' || o.op === 'conduire') ops.push(o); return false; });
+  flowPorteUneOp(flow, (o) => { if (o.op === 'avancerLaCoque' || o.op === 'conduire' || o.op === 'subirUnProbleme') ops.push(o); return false; });
   return ops;
 }
 
@@ -73,7 +74,11 @@ const doc = document(
     /** CRB 115 l.374 */
     delaiHeures: z.number().int().positive().optional(),
     modeDAvantage: enumNomme({ fixe: 'Coût fixe', variable: 'Au choix (+1 DR/Av)', tout: 'Tout l’Avantage' }).optional(),
-    stat: enumNomme({ 'capacite-de-combat': 'CC (mêlée)', 'capacite-de-tir': 'CT (distance)' }).optional(),
+    /** LDB 85 l.170 ; EW 19 l.66 */
+    stat: z.union([
+      variante('Caractéristique', enumNomme({ 'capacite-de-combat': 'CC (mêlée)', 'capacite-de-tir': 'CT (distance)' })),
+      variante('Compétence', refOuSpec('skill')),
+    ]).optional(),
     /** LDB 85 l.445 ; CRB 115 l.374 */
     difficulty: difficultySchema.optional(),
     defense: enumNomme({ esquive: 'Esquive', parade: 'Parade', init: 'Initiative', resist: 'Résistance (cible)', auto: 'Meilleure (auto)' }).optional(),
@@ -113,7 +118,7 @@ const doc = document(
     mouvement: { label: 'Mouvement', hint: 'Le Mouvement que la manœuvre prend en plus de son activation' },
     delaiHeures: { label: 'Délai (heures)', hint: 'Heures de jeu entre deux emplois' },
     modeDAvantage: { label: 'Mode de coût', hint: 'Fixe / variable / tout l’Avantage' },
-    stat: { label: 'Caractéristique de test' },
+    stat: { label: 'Test de l’attaquant', hint: 'La Caractéristique ou la Compétence qu’il jette une seule fois ; vide : aucun Test' },
     difficulty: { label: 'Difficulté', hint: 'Difficulté du Test de l’attaquant, à défaut Intermédiaire' },
     defense: { label: 'Défense opposée' },
     ciblage: { label: 'Ciblage' },

@@ -55,9 +55,15 @@
       "page": 343,
       "note": "LDB 85 l.391-401",
       "quote": "Les créatures plus grandes encaissent plus de Blessures."
+    },
+    {
+      "book": "sea-wardens-of-cothique",
+      "page": 76,
+      "note": "SWC 05 l.11",
+      "quote": "This refers to the number of Encumbrance points the vehicle can comfortably fit in its cargo area."
     }
   ],
-  "maison": "côté d'empreinte (`footprintSide`) : LDB 15 l.12 dit seulement « 2, 4 ou même plus de cases » selon la Taille, sans barème — la barre par Taille est un arbitrage maison ; rayon du corps sans cases (`rayonM`) : LDB 15 l.12 ne donne que des cases ; jusqu'à Moyenne, celui du corps qui marche dans les villes ; compte au Surnombre (`compteAuSurnombre`) des Tailles Minuscule et Très petite, absentes des cinq crans du CRB (CRB 115 l.206-216) : 1, comme la plus petite (CRB 115 l.248) ; familles sans version de Taille (`versionDePossession.sauf`) : ADE II 02 l.751 dit « la plupart des possessions » et règle à part la nourriture (deux fois plus) et les doses de drogues et de poisons (deux fois la dose) ; les herbes et potions suivent les doses, et ne changent pas non plus le matériel fait à la taille de l'animal, les livres et documents ni les munitions de siège, qu'un engin tire ; objets impossibles hors de sa Taille (`versionDePossession.impossiblesHorsDeTaille`) : ADE II 02 l.753 laisse ouvertes « certaines choses impossibles à faire » et n'en nomme qu'un exemple, le pistolet à répétition, seul retenu ; Groupes impossibles quand ils sont trop petits (`versionDePossession.groupesImpossiblesTropPetits`) : ADE II 04 l.306 réserve la plate à qui a la bonne taille et laisse le reste au MJ, dont l’armure trop grande, qu’un plus petit porte au prix de son Encombrement et de la pénalité d’ADE II 02 l.753 ; doses d'un poison comptées à une Taille (`dosage`) : CRB 040 l.15-21 compte des doses entières et ne dit rien d'une fraction (Grande frappée d'une seule dose) ; arrondi à l'inférieur, car une dose est ce qu'il faut pour forcer un Test (CRB 040 l.11) ; la table (CRB 040 l.17, Petite : une dose en vaut 4) l'emporte sur « Small or Average » (CRB 040 l.11) ; la Difficulté qu'aggrave chaque dose de plus (CRB 040 l.11) continue sous Very Hard, dernier cran de la table du CRB (CRB 024 l.75), à −1 DR par cran, sur l'échelle du jeu, jusqu'à −5 DR ; Blessures (`blessures`) des Tailles Minuscule et Très petite, absentes des cinq crans du CRB : celles de Small (CRB 115 l.268), dont ses exemples sont faits (CRB 115 l.210) ; cran de Petite (`cranCRB`) : Small, comme l'impriment les profils du livre (araignée géante, chien, rat géant : CRB 105 l.73, l.119, l.159 ; snotling : CRB 107 l.133), alors que la table d'exemples range le rat géant dans Average (CRB 115 l.212) : la description gagne sur le résumé ; au moins 1 Blessure sous Moyenne en 5e (`blessures.*.plancher`) : « 2 × Toughness Bonus » (CRB 115 l.268) en donnerait 0 à qui a moins de 10 en Endurance, et l'être naîtrait à terre",
+  "maison": "côté d'empreinte (`footprintSide`) : LDB 15 l.12 dit seulement « 2, 4 ou même plus de cases » selon la Taille, sans barème — la barre par Taille est un arbitrage maison ; rayon du corps sans cases (`rayonM`) : LDB 15 l.12 ne donne que des cases ; jusqu'à Moyenne, celui du corps qui marche dans les villes ; compte au Surnombre (`compteAuSurnombre`) des Tailles Minuscule et Très petite, absentes des cinq crans du CRB (CRB 115 l.206-216) : 1, comme la plus petite (CRB 115 l.248) ; familles sans version de Taille (`versionDePossession.sauf`) : ADE II 02 l.751 dit « la plupart des possessions » et règle à part la nourriture (deux fois plus) et les doses de drogues et de poisons (deux fois la dose) ; les herbes et potions suivent les doses, et ne changent pas non plus le matériel fait à la taille de l'animal, les livres et documents ni les munitions de siège, qu'un engin tire ; objets impossibles hors de sa Taille (`versionDePossession.impossiblesHorsDeTaille`) : ADE II 02 l.753 laisse ouvertes « certaines choses impossibles à faire » et n'en nomme qu'un exemple, le pistolet à répétition, seul retenu ; Groupes impossibles quand ils sont trop petits (`versionDePossession.groupesImpossiblesTropPetits`) : ADE II 04 l.306 réserve la plate à qui a la bonne taille et laisse le reste au MJ, dont l’armure trop grande, qu’un plus petit porte au prix de son Encombrement et de la pénalité d’ADE II 02 l.753 ; doses d'un poison comptées à une Taille (`dosage`) : CRB 040 l.15-21 compte des doses entières et ne dit rien d'une fraction (Grande frappée d'une seule dose) ; arrondi à l'inférieur, car une dose est ce qu'il faut pour forcer un Test (CRB 040 l.11) ; la table (CRB 040 l.17, Petite : une dose en vaut 4) l'emporte sur « Small or Average » (CRB 040 l.11) ; la Difficulté qu'aggrave chaque dose de plus (CRB 040 l.11) continue sous Very Hard, dernier cran de la table du CRB (CRB 024 l.75), à −1 DR par cran, sur l'échelle du jeu, jusqu'à −5 DR ; Blessures (`blessures`) des Tailles Minuscule et Très petite, absentes des cinq crans du CRB : celles de Small (CRB 115 l.268), dont ses exemples sont faits (CRB 115 l.210) ; cran de Petite (`cranCRB`) : Small, comme l'impriment les profils du livre (araignée géante, chien, rat géant : CRB 105 l.73, l.119, l.159 ; snotling : CRB 107 l.133), alors que la table d'exemples range le rat géant dans Average (CRB 115 l.212) : la description gagne sur le résumé ; au moins 1 Blessure sous Moyenne en 5e (`blessures.*.plancher`) : « 2 × Toughness Bonus » (CRB 115 l.268) en donnerait 0 à qui a moins de 10 en Endurance, et l'être naîtrait à terre ; charge à bord d’un véhicule attelé (`vehicleEnc`) : SWC 05 l.11 chiffre les Tailles de Très petite à Grande ; Minuscule ne pèse rien, Énorme et Monstrueuse triplent à chaque cran, comme à bord d’un bateau (MDG 12 l.25-33)",
   "cranCRB": {
     "minuscule": 0,
     "tresPetite": 0,
@@ -84,6 +90,15 @@
     "grande": 18,
     "enorme": 54,
     "monstrueuse": 162
+  },
+  "vehicleEnc": {
+    "minuscule": 0,
+    "tresPetite": 2,
+    "petite": 5,
+    "moyenne": 10,
+    "grande": 30,
+    "enorme": 90,
+    "monstrueuse": 270
   },
   "footprintSide": {
     "minuscule": 1,
