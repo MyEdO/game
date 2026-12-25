@@ -12,7 +12,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { attackModesFor } from '../engine/combatFeatures/dispatch';
 import { FLOWS, parryWeaponOf, refusDAnnulerLAttaque } from './rollFlowSpecs';
-import { composeRollLabel, type RollLabelRef } from './rollSeam';
+import { composeRollLabel, stepPrecision, type RollLabelRef } from './rollSeam';
 import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId } from './monde/combatants';
@@ -34,6 +34,7 @@ import {
   type LigneDeDR,
   type ModLine,
   type Weapon,
+  type ShipPoste,
 } from '../engine/types';
 import type { RollBreakdown } from '../engine/combat';
 import type { CibleMesuree } from '../engine/tests';
@@ -53,19 +54,22 @@ import {
   type SubstitutionJetee,
   localisationRelanceeDe,
 } from '../engine/combat';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { isUnarmed } from '../engine/items';
 import { isInanimate, toucheeDOffice } from '../engine/structures';
+import { etatNonCumulable, hasCondition } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
+import { postesVises } from '../engine/shipCritical';
 import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
-import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
+import { critiquesDeLaTable, documentsDeCritiques, type ShipCritEntry } from '../data/schemas/catalogue/shipCriticals';
 import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
 import { peutEtreEmpoigne } from '../engine/grapple';
 import { itemCapability } from '../engine/capabilities';
 import { objetSourceDeLArme } from '../engine/weaponLoad';
 import { retraitsDits } from '../engine/weaponDamage';
 import { qualityRefLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
 import { t } from '../i18n';
 import { difficultyText } from './difficultyText';
@@ -88,11 +92,21 @@ const [tete, brasG, brasD, corps, jambeG, jambeD] = LOCALISATIONS_DE_COUP;
 export const LOCALISATIONS_A_L_ECRAN: readonly HitLocation[] = [tete, corps, brasD, brasG, jambeD, jambeG];
 
 /** Un lieu qu'une attaque peut viser : la Localisation d'un corps, ou l'emplacement d'une coque. */
-type LieuVisable = { location: HitLocation; emplacement?: undefined } | { location?: undefined; emplacement: EntreeDuDataset<'localisationsDeCoque'>['id'] };
+type LieuVisable = { location: HitLocation; emplacement?: undefined; piece?: undefined } | { location?: undefined; emplacement: EntreeDuDataset<'localisationsDeCoque'>['id']; piece?: ShipPoste['item'] };
+
+/** Une rangée de Critique qui ne change rien à `coque` : rien d'autre que des États non cumulables qu'elle porte déjà.
+ *  EW 19 l.131 */
+function rangeeDejaSubie(coque: Combatant, rangee: ShipCritEntry, cat: Catalogue): boolean {
+  const { id: _id, label: _label, note: _note, desc: _desc, descRef: _descRef, sansAvarie, ops, ...autres } = rangee;
+  return !!sansAvarie && !!ops?.length && !Object.keys(autres).length
+    && ops.every((op) => op.op === 'condition' && etatNonCumulable(op.id.id, cat) && hasCondition(coque, op.id.id, cat));
+}
 
 /** Les lieux qu'une attaque peut viser sur `cible` : les Localisations d'un corps, ou les emplacements dont la table de la
- *  coque écrit les Critiques, à la colonne de sa propulsion quand elle se tire, hors d'une localisation `nonVisable` ; aucun sur un autre objet inanimé ni sur
- *  l'équipage. LDB 14 l.73 ; EDOC 07 l.314, l.334-347 ; MDG 13 l.571-584 */
+ *  coque écrit les Critiques, à la colonne de sa propulsion quand elle se tire, hors d'une localisation `nonVisable`
+ *  ou dont la coque a déjà tout subi (`rangeeDejaSubie`), et ceux que nomme une rangée de sa localisation par défaut
+ *  (`siVise`), un par pièce qu'elle peut mettre hors service ; aucun sur un autre objet inanimé ni sur l'équipage.
+ *  LDB 14 l.73 ; EDOC 07 l.314, l.334-347 ; MDG 13 l.571-584 ; EW 19 l.126-131 */
 export function lieuxVisables(cible: Combatant, cat: Catalogue): readonly LieuVisable[] {
   if (!isInanimate(cible)) return LOCALISATIONS_A_L_ECRAN.map((location) => ({ location }));
   const table = isVehicle(cible) ? tableDeLaCoque(cible, cat) : undefined;
@@ -100,10 +114,18 @@ export function lieuxVisables(cible: Combatant, cat: Catalogue): readonly LieuVi
   const vehicule = entreeDe('vehicles', cible.creatureId, cat);
   const tirage = tableDeLocalisationDeNavire(table, vehicule ? rigDuNavire(vehicule, cat) : null);
   const tirees = table.tirage && ((tirage && tablesDeLocalisationDeNavire(cat).get(tirage)?.rows) || []);
-  return documentsDeCritiques(cat).filter(({ document: { tables, localisation: { id } } }) => {
+  const rangees = (table.parDefaut && critiquesDeLaTable(table.id, table.parDefaut.id, cat)?.document.entries) || [];
+  const visees = collectionDuCatalogue('localisationsDeCoque', cat).flatMap(({ id }): LieuVisable[] => {
+    const parLaVisee = rangees.flatMap((r) => r.siVise?.filter((v) => v.localisation.id === id) ?? []);
+    const pose = rangees.find((r) => parLaVisee.some((v) => v.par === r.id))?.crewHit?.crewTarget;
+    if (!pose || !('poste' in pose) || !pose.poste.horsService) return parLaVisee.length ? [{ emplacement: id }] : [];
+    return postesVises(cible, pose.poste, cat).map(({ item }) => ({ emplacement: id, piece: item }));
+  });
+  return [...visees, ...documentsDeCritiques(cat).filter(({ document: { tables, entries, localisation: { id } } }) => {
     const lieu = entreeDe('localisationsDeCoque', id, cat);
-    return tables.some((t) => t === table.id) && (!tirees || tirees.some((r) => r.id === id)) && !lieu?.frappeEquipage && !lieu?.nonVisable;
-  }).map(({ document }) => ({ emplacement: document.localisation.id }));
+    return tables.some((t) => t === table.id) && (!tirees || tirees.some((r) => r.id === id)) && !lieu?.frappeEquipage && !lieu?.nonVisable
+      && !entries.every((r) => rangeeDejaSubie(cible, r, cat));
+  }).map(({ document }) => ({ emplacement: document.localisation.id }))];
 }
 
 /** Une posture de tir, AFFICHÉE en lecture seule (son contrôle vit dans la console, spec HUD §1a G5) : armée sur ce
@@ -274,11 +296,12 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const bascule = (reglage: ReglageDu<'attaque'>, active: boolean, note: string | null): BasculeNommee => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), active, note });
   const choix = <V extends string>(reglage: ReglageDu<'attaque'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), choisie, options });
   const lieux = res ? [] : lieuxVisables(cible, cat);
-  const visee = pa.emplacement ?? (isInanimate(cible) ? null : localisationDuCoup(attaquant, arme, pa.location) ?? null);
-  const optionDuLieu = ({ location, emplacement }: LieuVisable): ChoixNomme['options'][number] => {
-    const lieu = location ? locationLabel(location, cible.bodyShape) : refLabel('localisationsDeCoque', { id: emplacement }, undefined, cat);
+  const visee = pa.emplacement?.piece ?? pa.emplacement?.id ?? (isInanimate(cible) ? null : localisationDuCoup(attaquant, arme, pa.location) ?? null);
+  const optionDuLieu = ({ location, emplacement, piece }: LieuVisable): ChoixNomme['options'][number] => {
+    const nom = location ? locationLabel(location, cible.bodyShape) : refLabel('localisationsDeCoque', { id: emplacement }, undefined, cat);
+    const lieu = piece ? stepPrecision(nom, dataLabel(piece.label)) : nom;
     const viser = ligneDeLocalisationVisee(attaquant, cible, arme, location ?? emplacement, apercu?.soldeAttendu, cat);
-    return { valeur: location ?? emplacement, libelle: viser ? t('attaque.lieuVise', { lieu, montant: montantAffiche(viser) }) : lieu };
+    return { valeur: location ?? piece?.uid ?? emplacement, libelle: viser ? t('attaque.lieuVise', { lieu, montant: montantAffiche(viser) }) : lieu };
   };
 
   return {

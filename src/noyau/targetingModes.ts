@@ -448,6 +448,8 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   if (horsDAtteinte) {
     return { reason: horsDAtteinte === 'horsDeLaRoute' ? 'range' : horsDAtteinte, raison: horsDAtteinte === 'interdite' ? { motif: 'cibleNonVivante', qui: nomDe(target), attaque: dataLabel(option.label) } : horsDAtteinte === 'horsDeLaRoute' ? { motif: 'horsDeLaRoute', qui: nomDe(target) } : { motif: horsDAtteinte === 'range' ? 'cibleHorsDePortee' : 'ligneDeVueMasquee' } };
   }
+  const piece = option.def?.arme === undefined ? null : firedAttackBlock(get, active, target, option.def.arme); // EW 19 l.5-7, l.66
+  if (piece) return { reason: piece.motif, raison: piece };
   if (!plan) return null;
   // Le Mouvement paie l'attaque : aucun ne reste pour l'approche. LDB 85 l.314 ; CRB 115 l.374
   if (option.cost.movement && plan.kind !== 'attaque' && plan.kind !== 'bloque') return { reason: 'range', raison: { motif: 'meleeOutOfRange' } };
@@ -633,7 +635,7 @@ function dualAffordance(get: Get, _active: Combatant, target: Combatant): HoverT
 /** Le Test que jette `active` pour la manœuvre `option`, nommé : son attaque (`testDeLAttaquant`), à défaut le Test de l'auteur
  *  que porte son Flow (`testDeLAuteur`), sinon aucun. #7491 */
 function testDeLaManoeuvre(active: Combatant, { id, def }: AttackOption, cat: Catalogue): { skill?: string } {
-  const a = attaqueDeCle(traitsPortes(active, cat), id, cat);
+  const a = attaqueDeCle(traitsPortes(active, cat), id, cat, active);
   const test = a?.def.stat ? testDeLAttaquant(active, a, 0, cat).teste : def?.effects.map((e) => testDeLAuteur(e.flow)).find(Boolean);
   return test ? { skill: testSkillLabel(test, cat) } : {};
 }

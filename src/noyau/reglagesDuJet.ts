@@ -234,7 +234,7 @@ const offreDeLAvantage = (s: Jeu & Partial<CatalogueDeLaPartie>): FermetureDuJet
   const pc = s.pendingCascade;
   const e = pc?.participants[pc.cursor];
   const attaquant = e?.kind === 'manoeuvre' ? inBattleId(s.battle, e.actorId) : undefined;
-  return attaquant && attaqueDeCle(traitsPortes(attaquant, catalogueDu(s)), String(e?.meta?.attaque), catalogueDu(s))?.modeDAvantage === 'variable' ? null : 'nonOffert';
+  return attaquant && attaqueDeCle(traitsPortes(attaquant, catalogueDu(s)), String(e?.meta?.attaque), catalogueDu(s), attaquant)?.modeDAvantage === 'variable' ? null : 'nonOffert';
 };
 
 /** Une issue ne se retient que sur l'étape courante jetée qui en porte une hors de son défaut (`MonoSpec.issues`). */

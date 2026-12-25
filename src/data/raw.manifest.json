@@ -420,14 +420,14 @@
     "type": "raw.manifest",
     "label": "Armes d’un tank",
     "ticket": "#7491",
-    "bloque": "Restent les armes au catalogue (EW 19 l.25-110), l’arme démontée et la chaudière à l’arrêt (l.19), la mise en batterie d’un tir indirect payée en Points de Vapeur, et l’équipage atteint par la trappe (l.15) ; le prix d’un tir, son refus sous 0, le tir unique par Round et la trappe sont joués."
+    "bloque": "Restent les armes au catalogue (EW 19 l.25-110) et l’équipage atteint par la trappe (l.15) ; le prix d’un tir, direct ou indirect, son refus sous 0, le tir unique par Round, la trappe, l’arme démontée ou la chaudière à l’arrêt (l.19), le jet de vapeur (l.66) et la table des ratés d’une Salve (l.97-106) sont joués."
   },
   {
     "id": "4e/tank-a-vapeur#combattre-un-tank",
     "type": "raw.manifest",
     "label": "Combattre un tank",
     "ticket": "#7491",
-    "bloque": "Restent le profil du tank et sa Terreur (EW 19 l.114-120), la défense à la Conduite (l.116) et l’attaque ciblée d’un composant (l.126-131) ; l’incident ouvert par un coup (l.124) et l’épave à 0 Blessure (l.122) sont joués."
+    "bloque": "Restent le profil du tank et sa Terreur (EW 19 l.114-120) et la défense à la Conduite (l.116) ; l’incident ouvert par un coup (l.124), l’attaque ciblée d’un composant (l.126-131) et l’épave à 0 Blessure (l.122) sont joués."
   },
   {
     "id": "4e/tank-a-vapeur#reparer-un-tank",
