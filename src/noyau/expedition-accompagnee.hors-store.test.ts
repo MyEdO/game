@@ -30,6 +30,11 @@ import { intentAllowedFor } from './netOwnership';
 import { jetSurfaced, siegeDe } from './sieges';
 import { poursuitesEnVue, refusDeFouillerLeSite, siteDuLieuEnVue, siteEnVue } from './sites';
 import { snapshotSave } from './persistance/save';
+import { jeuBranche } from './branchement';
+import { conditionCtxDe } from './bourseFlow';
+import { runFlow } from './combatEffects';
+import { evalCondition } from '../engine/flowCore';
+import { garanti } from '../lib/garanti';
 import { partieDeLaRencontre, rapportDeLaRencontre, rencontreAuxDesDuMonde, refusDeLaRencontreDistante, type RencontreDuTour } from './tourDeCampagne';
 import { BETE_DE_FIXTURE, livreDeLaBete } from './betesDeFixture.testkit';
 import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
@@ -119,6 +124,33 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       resoudreLeTour(o);
       const [rentree] = leFait(o, 'expedition-rentree');
       expect(rentree?.fait, 'au tour suivant, les Défricheurs se replient').toMatchObject({ compagnie: { id: c }, lieu: { id: COMPTOIR } });
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  /** MUTATIONS (`noyau/tourDeCampagne.ts`) : `flags: data.flags` à `partieDeLaRencontre` ; `rapport.flags` non écrit à la
+   *  compagnie en visite par `rendreLaRencontre` — rouges. */
+  it('la scène de la visite lit les drapeaux des Défricheurs, pas ceux du groupe ; celui qu’elle pose revient aux Défricheurs seuls (#7122)', () => {
+    const drapeau = (flag: string) => ({ kind: 'effet', effet: { type: 'setFlag', flag, value: true } }) as const;
+    const lire = (flag: string) => ({ kind: 'si', condition: { kind: 'flag', expr: flag }, alors: drapeau(`lu-${flag}`), sinon: drapeau(`pas-lu-${flag}`) }) as const;
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    try {
+      const c = defricheurs(o);
+      const { get, set } = garanti(jeuBranche(), c, 'partie branchée');
+      runFlow(get, set, drapeau('savoir'), 'drapeau', { heroId: 'd1' });
+      expect(o.partie.jouerLeFlowDeScene({ flow: drapeau('du-groupe') }).issue).toBe('appliquee');
+      const duGroupe = o.partie.etat().flags;
+      resoudreLeTour(o);
+      const { derivee } = enScene(o, () => {
+        const scene = garanti(jeuBranche(), c, 'partie dérivée branchée');
+        runFlow(scene.get, scene.set, { kind: 'sequence', etapes: [lire('savoir'), lire('du-groupe')] }, 'scène');
+      });
+      rendreLaRencontreJouee(o, derivee);
+      const s = o.partie.etat();
+      expect(compagnieParId(s, c)!.flags, 'les Défricheurs').toEqual({ savoir: true, 'lu-savoir': true, 'pas-lu-du-groupe': true });
+      expect(s.flags, 'le groupe, inchangé').toEqual(duGroupe);
+      expect([c, undefined].map((id) => evalCondition({ kind: 'flag', expr: 'lu-savoir' }, conditionCtxDe(s, id), s.catalogue))).toEqual([true, false]);
     } finally {
       o.partie.fermer();
     }

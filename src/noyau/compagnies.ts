@@ -182,6 +182,16 @@ export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, ve
 export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): Compagnie[] =>
   compagnies.map((c) => (c.id === id ? changer(c) : c));
 
+/** Les drapeaux de la partie (`EtatDeJeu.flags`) et les compagnies de `s` quand `compagnie` y devient celle du groupe :
+ *  l'ancienne reprend ceux de la partie (`Compagnie.flags`), `compagnie` y porte les siens. PUR. MyEdO/game#7122 */
+export function drapeauxALaBascule(s: Pick<Jeu, 'flags' | 'compagnies' | 'compagnieDuGroupe'>, compagnie: IdDeCompagnie): Pick<Jeu, 'flags' | 'compagnies'> {
+  const compagnies = avecLaCompagnie(s.compagnies, s.compagnieDuGroupe, (c) => ({ ...c, flags: s.flags }));
+  return {
+    flags: compagnieParId({ compagnies }, compagnie)?.flags ?? {},
+    compagnies: avecLaCompagnie(compagnies, compagnie, ({ flags: _flags, ...c }) => c),
+  };
+}
+
 /** Les équipes du repaire `ref` (`Compagnie.pilotage.equipe`) qui ont un homme vivant et libre, dans l'ordre des compagnies. PUR. */
 export const equipesDe = (s: Pick<Jeu, 'compagnies'>, ref: RefDeLieu): Compagnie[] =>
   s.compagnies.filter(({ pilotage, reserve }) => pilotage?.equipe && cleDuNoeud(pilotage.equipe) === cleDuNoeud(ref) && reserve.some((m) => !m.heros.dead));
