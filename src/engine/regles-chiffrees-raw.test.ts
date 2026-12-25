@@ -37,6 +37,9 @@ const LIVRE: Required<TableDuCoeur> = {
     'plus-nombreux': { mod: 1, echelle: 'dr', ref: 'DSLF 060 l.51' },
     'deux-fois-plus-nombreux': { mod: 2, echelle: 'dr', ref: 'DSLF 060 l.51' },
   },
+  'repousser-les-vents': {
+    'tenue-inappropriee': { mod: -1, echelle: 'dr', ref: 'LDB 46 l.150' },
+  },
   viser: { viser: { mod: 20, ref: 'LDB 14 l.52-86' } },
   'viser-une-localisation': { localisation: { mod: -20, ref: 'LDB 14 l.52-86' } },
   'superiorite-numerique': {
@@ -72,6 +75,8 @@ const LIVRE: Required<TableDuCoeur> = {
   },
   'tir-sous-la-pluie': { pluie: { mod: -10, ref: 'EDOC 08 l.76' } },
   'tir-sous-la-pluie-diluvienne': { 'pluie-diluvienne': { mod: -20, ref: 'EDOC 08 l.82' } },
+  'tirer-dans-les-vapeurs': { 'vapeurs-persistantes': { mod: -20, ref: 'Lustria 83 l.48' } },
+  'attaquer-sous-les-averses': { averses: { mod: -10, ref: 'Lustria 83 l.52' } },
   'combat-monte': {
     'cible-plus-petite': { mod: 20, ref: 'LDB 14 l.180' },
     'cibler-le-cavalier': { mod: -10, ref: 'LDB 14 l.181' },

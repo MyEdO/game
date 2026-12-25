@@ -1,0 +1,51 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "eventaire-d-herbes"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "corde",
+      "palette": "cuir",
+      "matiere": "prop--corde"
+    },
+    {
+      "nom": "drap",
+      "palette": "vet1",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "vert",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "sec",
+      "palette": "vet2",
+      "matiere": "prop--paille"
+    },
+    {
+      "nom": "fleur",
+      "palette": "corps",
+      "matiere": "prop--petale"
+    },
+    {
+      "nom": "gres",
+      "palette": "accent",
+      "matiere": "prop--terre-cuite"
+    }
+  ],
+  "glb": {
+    "sha256": "2ff5b9814109bf6a60a262f27cf8b5d8a2f6171fb1b248fafe4d779bd8be8573",
+    "octets": 187056
+  }
+}

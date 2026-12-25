@@ -95,9 +95,9 @@ describe('chemins nommés par leur schéma', () => {
     const lieux = lieuxDeJournaux({ kind: 'si', condition: { kind: 'always' }, alors: journalVide(), sinon: journalVide() });
     expect(lieux).toEqual(['déclencheur « trig-0 » › alors › effet Journal › texte', 'déclencheur « trig-0 » › sinon › effet Journal › texte']);
   });
-  it('distingue les deux réponses de choix des vrais Journal vides', () => {
-    const lieux = lieuxDeJournaux({ kind: 'choix', invite: 'Choisir', oui: journalVide(), non: journalVide() });
-    expect(lieux).toEqual(['déclencheur « trig-0 » › oui › effet Journal › texte', 'déclencheur « trig-0 » › non › effet Journal › texte']);
+  it('distingue les options d’un choix des vrais Journal vides', () => {
+    const lieux = lieuxDeJournaux({ kind: 'choix', invite: 'Choisir', options: [{ id: 'oui', label: 'Oui', flow: journalVide() }, { id: 'non', label: 'Non', flow: journalVide() }] });
+    expect(lieux).toEqual(['déclencheur « trig-0 » › option 1 › effet Journal › texte', 'déclencheur « trig-0 » › option 2 › effet Journal › texte']);
   });
   it('conserve la déclaration de prose composée', () => {
     const schema = proseNommee(nommerChamps(z.strictObject({ id: z.string() }), { id: { label: 'identifiant' } }), 'narratif.documents[].prose');

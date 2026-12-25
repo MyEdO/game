@@ -550,12 +550,8 @@
         "label": "Propos ésotériques",
         "ops": [
           {
-            "op": "castPenalty",
-            "skill": {
-              "id": "langue"
-            },
-            "blocked": true,
-            "rounds": {
+            "op": "sansVoix",
+            "durationRounds": {
               "dice": {
                 "n": 1,
                 "sides": 10
@@ -1345,12 +1341,8 @@
         "label": "Propos ésotériques",
         "ops": [
           {
-            "op": "castPenalty",
-            "skill": {
-              "id": "langue"
-            },
-            "blocked": true,
-            "rounds": {
+            "op": "sansVoix",
+            "durationRounds": {
               "dice": {
                 "n": 1,
                 "sides": 10

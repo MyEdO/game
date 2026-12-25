@@ -1,9 +1,7 @@
 /**
- * QUI SE BAT AVEC QUI (MyEdO/game#7191) : l'hostilité de deux parties dans le monde, et celle qui les mène au combat à un
- * endroit de la carte.
+ * QUI SE BAT AVEC QUI (MyEdO/game#7191) : l'hostilité qui mène deux parties au combat à un endroit de la carte.
  */
 import { catalogueDu } from '../engine/catalogueDu';
-import { gravite } from '../engine/entente';
 import { cranEntre, estAllieDe, relationsDe, type Partie } from '../engine/factions';
 import { enLice } from './compagnies';
 import { unionDesVilles } from './ententes';
@@ -12,11 +10,6 @@ import { reclame } from './griefs';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { compagniesQuiRefusent } from './mandats';
 import { enVille, type OuSurLaCarte } from './worldMap';
-
-/** Les parties `a` et `b` sont-elles ennemies dans le monde `s`, quel que soit l'endroit : leur cran (`cranEntre`)
- *  est `hostile` ou plus grave. Lu pour le tenant d'un lieu (`hostileAuLieu`). PUR. MyEdO/game#5958 ; MyEdO/game#7191 */
-export const ennemis = (s: Jeu & Partial<CatalogueDeLaPartie>, a: Partie, b: Partie): boolean =>
-  gravite(cranEntre(relationsDe(s), a, b)) >= gravite('hostile');
 
 /** Les parties `a` et `b` (une compagnie, ou la seule faction d'une compagnie à venir) se battent-elles à l'endroit `ou`
  *  du monde `s` : la faction de l'une réclame un objet à l'autre (`reclame`), même sans faction ; un

@@ -72,6 +72,13 @@ export function effectifDeLaCompagnie(s: EtatDesCompagnies, id: IdDeCompagnie): 
   return id === s.compagnieDuGroupe ? [...s.party, ...reserve] : reserve;
 }
 
+/** L'état tel que le lit la compagnie `id` quand elle agit : ses membres vivants y sont le groupe engagé, sans navire de
+ *  campagne ; celui du groupe, l'état lui-même. PUR. MyEdO/game#7625 */
+export const vueDeLaCompagnie = <S extends EtatDesCompagnies & Pick<Jeu, 'vessel'>>(s: S, id: IdDeCompagnie): S => (id === s.compagnieDuGroupe ? s : {
+  ...s, party: effectifDeLaCompagnie(s, id).filter((h) => !h.dead), compagnieDuGroupe: id, vessel: null,
+  compagnies: s.compagnies.map((c) => (c.id === id ? { ...c, reserve: [] } : c)),
+});
+
 /** Les membres vivants de la compagnie `id` de `s` détachés d'une autre (`Combatant.gages`) : ceux qu'elle emploie. Lus
  *  par les sièges d'une affaire (`siegesDeLaRencontre`) et la tenue d'une compagnie de l'IA (`tientAuMonde`). PUR.
  *  MyEdO/game#7015 ; MyEdO/game#7022 */
@@ -212,10 +219,10 @@ export const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagni
   avecLaCompagnie(compagnies, id, (c) => ({ ...c, reserve: changer(c.reserve) }));
 
 /** Le patch qui pose `position` à la compagnie `compagnie`, par défaut celle du groupe, seule changée, sa défaite
- *  (`Compagnie.vaincue`), sa cachette (`Compagnie.cachee`) et son siège (`Compagnie.assiege`) retirés : l'écriture unique de la position d'une compagnie ; son travail se quitte avant
+ *  (`Compagnie.vaincue`), sa cachette (`Compagnie.cachee`), son siège (`Compagnie.assiege`) et son offre de service (`Compagnie.disponible`) retirés : l'écriture unique de la position d'une compagnie ; son travail se quitte avant
  *  (`quitterLeTravail`). MyEdO/game#5474 ; MyEdO/game#5753 ; MyEdO/game#5906 ; MyEdO/game#7147 */
 export const avecLaPosition = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, position: RefDeLieu | null, compagnie: IdDeCompagnie = s.compagnieDuGroupe): Pick<Jeu, 'compagnies'> =>
-  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, ({ vaincue: _vaincue, cachee: _cachee, assiege: _assiege, ...c }) => ({ ...c, position })) });
+  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, ({ vaincue: _vaincue, cachee: _cachee, assiege: _assiege, disponible: _disponible, ...c }) => ({ ...c, position })) });
 
 /** Le patch où la compagnie `compagnie` garde la route `route` qu'elle vient de finir à la minute `fin`
  *  (`Compagnie.routesFinies`), et au tour ses heures à pied du jour, sans celles dont l'entretien a jugé le jour
@@ -317,6 +324,18 @@ export function placeDuHeros(s: EtatDesPlaces, id: string): PlaceDuHeros | undef
   return detenu && { ou: 'geole', compagnie: detenu.compagnie, heros: detenu.heros };
 }
 
+/** Ceux qui peuvent agir auprès du porteur `id`, lui compris : le groupe pour un engagé ou une bête, sinon les membres vivants
+ *  de sa réserve au même logement que lui, ou sans logement comme lui ; personne en geôle. MyEdO/game#7616 */
+export function aupresDe(s: EtatDesPlaces, id: string): Combatant[] {
+  const place = placeDuHeros(s, id);
+  if (!place || place.ou === 'groupe') return s.party;
+  if (place.ou === 'geole') return [];
+  const reserve = compagnieParId(s, place.compagnie)!.reserve;
+  const noeud = (m: Compagnie['reserve'][number] | undefined) => m?.lieu && cleDuNoeud(m.lieu.noeud);
+  const sien = noeud(reserve.find((m) => m.heros.id === id));
+  return reserve.filter((m) => !m.heros.dead && noeud(m) === sien).map((m) => m.heros);
+}
+
 /** La place du porteur `id` : celle du héros (`placeDuHeros`), ou, pour une possession, celle de son propriétaire. LDB 75 l.11 ; #7726 */
 export const placeDuPorteur = (s: EtatDesPlaces & Pick<Jeu, 'possessions'>, id: string): PlaceDuHeros | undefined =>
   placeDuHeros(s, s.possessions.find((p) => p.uid === id)?.ownerId ?? id);
@@ -335,13 +354,16 @@ export const compagnieDeLaPlace = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: Pla
 export const compagnieDeTenue = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: PlaceDuHeros): IdDeCompagnie =>
   place.heros.gages?.detacheDe ?? compagnieDeLaPlace(s, place);
 
-/** Le porteur d'une donnée qu'écrit un Flow porté par le héros `porteurId` : la compagnie de sa place, absent (la partie)
- *  pour la compagnie du groupe, sans porteur ou pour un héros sans place. Lu par les Effets `setFlag`, `setObjective` et
+/** Le porteur des données de la compagnie `id` : elle, absent (la partie) pour la compagnie du groupe. PUR. MyEdO/game#7012 */
+export const porteurDeLaCompagnie = (s: Pick<Jeu, 'compagnieDuGroupe'>, id: IdDeCompagnie): Extract<PorteurDObjectif, { compagnie: IdDeCompagnie }> | undefined =>
+  (id === s.compagnieDuGroupe ? undefined : { compagnie: id });
+
+/** Le porteur d'une donnée qu'écrit un Flow porté par le héros `porteurId` : celui de la compagnie de sa place
+ *  (`porteurDeLaCompagnie`), absent sans porteur ou pour un héros sans place. Lu par les Effets `setFlag`, `setObjective` et
  *  `sessionEnd` et par la prise d'une offre. MyEdO/game#7012 ; MyEdO/game#7017 ; MyEdO/game#7093 */
 export function porteurDuFlow(s: EtatDesCompagniesEtPlaces, porteurId: string | undefined): Extract<PorteurDObjectif, { compagnie: IdDeCompagnie }> | undefined {
   const place = porteurId === undefined ? undefined : placeDuHeros(s, porteurId);
-  const compagnie = place && compagnieDeLaPlace(s, place);
-  return compagnie === undefined || compagnie === s.compagnieDuGroupe ? undefined : { compagnie };
+  return place && porteurDeLaCompagnie(s, compagnieDeLaPlace(s, place));
 }
 
 /** La compagnie qui porte l'objectif `o`, celle du groupe pour la partie. */

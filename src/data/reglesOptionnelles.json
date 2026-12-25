@@ -1308,6 +1308,20 @@
     "hint": "Quantité disponible d’un objet en stock dans une cité. La valeur par défaut de 99 représente un stock pratiquement illimité. Réduisez-la pour représenter le rationnement."
   },
   {
+    "id": "marche-route-stock",
+    "type": "reglesOptionnelles",
+    "label": "Vivres et Bandages : quantité en stock",
+    "ref": "LDB 59 l.34",
+    "maison": "LDB 59 l.34 laisse au MJ le nombre de pièces en stock et ne donne qu’une règle générale, 1 objet dans un village et 1d10 dans une ville, doublée pour un objet commun. Un voyageur mange une ration par jour (LDB 18 l.338) et use un Bandage par plaie (CRB 100 l.44) : à ce compte, un village n’équipe personne.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 200,
+    "min": 1,
+    "max": 999,
+    "step": 1,
+    "hint": "Quantité minimale de Bandages et de chaque sorte de rations de voyage qu’un marchand a en stock, quelle que soit la taille du lieu. La valeur par défaut de 200 nourrit quatre voyageurs pendant cinquante jours. À 1, la règle générale du livre s’applique."
+  },
+  {
     "id": "atelier-a-la-taille",
     "type": "reglesOptionnelles",
     "label": "Ateliers à louer selon la Taille",
@@ -1946,6 +1960,18 @@
     "hint": "Points de Péché du lanceur pour chaque cible qu’une même Prière réussie a déjà visée dans la rencontre. À 0, la répétition est sans conséquence."
   },
   {
+    "id": "magie-tenue-du-vent",
+    "type": "reglesOptionnelles",
+    "label": "Tenue appropriée au Vent (maison)",
+    "ref": "LDB 46 l.150",
+    "maison": "Le livre laisse au MJ de dire si la tenue convient au Vent (LDB 46 l.150). Est vêtu de façon appropriée qui porte une robe de sorcier liée au Domaine de ce Vent (VDM 12 l.25). Les Domaines sans Vent et la Magie mineure n’en demandent aucune. Le malus ne se cumule pas avec celui de la robe d’un Domaine non pratiqué (VDM 12 l.23), dont la cause est la même. Désactivée par défaut : les Sorciers débutants et la plupart des lanceurs du bestiaire n’ont pas de robe. Valeur maison révisable.",
+    "group": "Magie",
+    "kind": "flag",
+    "default": false,
+    "coeur": "4e",
+    "hint": "Activée, un lanceur qui ne porte pas de robe de sorcier liée au Vent qu’il attire subit −1 DR à ses Tests d’Incantation et de Focalisation, en plus du malus d’armure. Désactivée par défaut."
+  },
+  {
     "id": "magie-sorcellerie",
     "type": "reglesOptionnelles",
     "label": "Sorcellerie",
@@ -1974,6 +2000,20 @@
     "default": false,
     "coeur": "4e",
     "hint": "Les Vents de Magie révisent les règles d’incantation du Livre de base : « Elles remplacent celles du Livre de Règles de WFJDR » (VDM 02 l.5), « Bien entendu, vous êtes libre d’utiliser celles que vous souhaitez » (l.7). Activé : les Dégâts d’un Projectile magique valent Dégâts du Sort + Bonus de Force Mentale du lanceur, sans le DR du Test d’Incantation (l.68) ; « Puissance totale », sur une Incantation Critique, ajoute le chiffre des dizaines du lancer d’Incantation au DR pour obtenir une Surincantation (l.55) ; les Incantations Imparfaites se tirent sur les tableaux des Vents de Magie (l.218-263) — dont la rangée « Marqué par la Magie », qui tire sur les Marques arcaniques du Vent du lanceur, ou relance sur le tableau Majeur si sa tradition n’en a pas ; la Surincantation suit le Tableau de Surincantation par palier de DR (l.194-215), les DR au-delà du NI étant dépensables un par un ; près d’une Influence corruptrice, tout lancer d’Incantation ou de Focalisation raté impose une Imparfaite Mineure — Majeure si une Mineure était déjà due (l.157-159) ; et le Sorcier du Chaos (Talent Magie du Chaos) ignore les armures du Chaos pour « Repousser les Vents » (VDM 02 l.169) ; la Focalisation amasse une réserve d’énergie du Vent canalisé, « Chaque DR obtenu de cette manière réduit le NI d'un Sort de 1, jusqu'à un minimum de 0 », pour tout Sort de ce Vent (l.131-133) ; dépenser son Action à autre chose avec une réserve en cours est une Interruption (l.139), qu’une Action en début de tour évite en évacuant l’énergie (l.141). Désactivé par défaut (règles du Livre de base)."
+  },
+  {
+    "id": "grimoire-rituel-pourcent",
+    "type": "reglesOptionnelles",
+    "label": "Grimoires qui contiennent un Rituel (%)",
+    "ref": "VDM 12 l.645-653",
+    "maison": "Le livre dit qu’un grimoire contient quatre Sorts ou un Rituel, sans dire lequel est le plus courant. Par défaut, un grimoire sur dix contient un Rituel. Valeur maison révisable.",
+    "group": "Magie",
+    "kind": "param",
+    "default": 10,
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "hint": "Chance, en pour cent, qu’un grimoire trouvé, acheté ou fabriqué contienne un Rituel plutôt que quatre Sorts d’un même Domaine (VDM 12 l.645-653, VDM 02 l.23)."
   },
   {
     "id": "magie-vdm-environnementale",
@@ -2063,21 +2103,31 @@
         "flow": {
           "kind": "choix",
           "invite": "Cette mort est-elle héroïque ?",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "compagnonsTemoins",
-              "ops": [
-                {
-                  "op": "testMod",
-                  "amount": 20,
-                  "contexte": "psych",
-                  "groupesAdverses": true
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "compagnonsTemoins",
+                  "ops": [
+                    {
+                      "op": "testMod",
+                      "amount": 20,
+                      "contexte": "psych",
+                      "groupesAdverses": true
+                    }
+                  ]
                 }
-              ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         }
       }
     ],

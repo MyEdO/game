@@ -53,11 +53,11 @@ const deux = (coeur: Coeur, brass = BOURSE): Combatant[] => ([[HERTA, 11], [BRUN
   ...withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: coeur === '5e' ? 'soldat-5e' : 'soldat', label: id, seed }), fromBrass(brass), idsDeTest),
   id, ...(coeur === '5e' ? { progression: '5e' as const } : {}),
 }));
-interface Montage { ici?: typeof VILLAGE; brass?: number; taille?: number; reserve?: boolean; herta?: Partial<Combatant>; party?: Combatant[] }
+interface Montage { ici?: typeof VILLAGE; brass?: number; taille?: number; herta?: Partial<Combatant>; party?: Combatant[] }
 /** Le groupe `party`, par défaut `deux`, en interlude à `ici` : un village (Taille 2) ou une grande ville (Taille 4), chacun
  *  à sa taverne. */
-function monter(coeur: Coeur, { ici = VILLAGE, brass, taille = 4, reserve = true, herta = {}, party = deux(coeur, brass) }: Montage = {}): Banc {
-  const banc = ouvrirLeBanc({ graine: 7489, desFixes: false, catalogue: coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc(), etat: { tailleDuGroupe: taille, tientUneReserve: reserve, party: structuredClone(party).map((h) => (h.id === HERTA ? { ...h, ...herta } : h)), bank: [] } });
+function monter(coeur: Coeur, { ici = VILLAGE, brass, taille = 4, herta = {}, party = deux(coeur, brass) }: Montage = {}): Banc {
+  const banc = ouvrirLeBanc({ graine: 7489, desFixes: false, catalogue: coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc(), etat: { tailleDuGroupe: taille, party: structuredClone(party).map((h) => (h.id === HERTA ? { ...h, ...herta } : h)), bank: [] } });
   const lieu = (id: typeof VILLAGE, cran: number) => ({ id, label: id, pos: { x: 0, y: 0 }, scene: { id }, taille: cran, services: [{ id: etablissementDeTest(`taverne-${id}`), kind: { id: 'taverne' } }] });
   banc.setState({ worldMap: { id: 'w', label: 'W', routes: [], places: [lieu(VILLAGE, 2), lieu(VILLE, 4)] } as never });
   interludeAuLieu(banc, ici, 3);
@@ -153,7 +153,7 @@ describe('engager son expert (LDB 75 l.5-7 ; CRB 101 l.5-13)', () => {
 
   it.each([
     ['sans expert', {}, { motif: 'sansExpert', qui: HERTA }],
-    ['groupe plein', { taille: 2, reserve: false, herta: { expertConnu: expertDeTest() } }, { motif: 'partyFull', max: 2 }],
+    ['groupe plein', { taille: 2, herta: { expertConnu: expertDeTest() } }, { motif: 'partyFull', max: 2 }],
     ['bourse trop courte', { brass: 1, herta: { expertConnu: expertDeTest() } }, { motif: 'bourseInsuffisante' }],
   ] satisfies [string, Montage, object][])('%s : l’offre dit pourquoi, rien ne se débite', (_cas, montage, attendu) => {
     for (const { coeur, engager } of EDITIONS) {

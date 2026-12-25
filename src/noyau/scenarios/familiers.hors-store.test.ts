@@ -56,7 +56,7 @@ function ouvrirLIntermede(b: Banc): void {
 /** Liese crée son familier de combat à l'intermède ouvert. */
 function creerLeFamilier(b: Banc): Bete {
   pratiquer(b.getState, LIESE, 'accomplir-un-rituel', { spellId: 'creer-un-familier' });
-  for (const [genre, choix] of [['categorieDuRituel', 'familier-de-combat'], ['receptacleDuRituel', undefined], ['traitsDuRituel', 'commencer'], ['choixDeclenche', 'non.oui']] as const) {
+  for (const [genre, choix] of [['categorieDuRituel', 'familier-de-combat'], ['receptacleDuRituel', undefined], ['traitsDuRituel', 'commencer'], ['choixDeclenche', 'destin']] as const) {
     expect(etape(b)?.kind).toBe(genre);
     jouer(b, choix ?? etape(b)!.options!.find((o) => !o.refus)!.key);
   }

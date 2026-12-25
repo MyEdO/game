@@ -39,7 +39,12 @@ import { catalogueDuBanc } from './banc.testkit';
 import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
 import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type StakeRef, TAVERN_GAMES, breathTypes, findManeuverById } from '../data';
 import { souffleDuType } from '../engine/creatureAttacks';
-import { ACTIVITIES, lieuxServices, profilsDeVoyage, rangeesNommees } from '../data';
+import {
+  ACTIVITIES,
+  profilsDeVoyage,
+  rangeesNommees,
+  lieuxServices,
+} from '../data';
 import { avecLEtablissement } from './lieuFlow';
 import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 import { consequenceDeLaRangee, flowDeLActivite } from './verdictsDInterlude';
@@ -90,9 +95,9 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // `orientation` d'un profil de voyage (EDOC 08 l.27) : même raison — le foyer est le PROFIL, que l'enjeu authoré nomme ;
   // `etapeOrientation` (`travelPostes.ts`) le passe tel quel à `runFlow`.
   'profils-de-voyage.json': () => profilsDeVoyage.flatMap((p) => noeudsTestDe(p.orientation).map((n) => ({ entryId: p.id, stake: n.test.stake }))),
-  // `epreuve` d'un temps d'Étape (EDOC 08 l.86 ; LSS 35 l.65) : le foyer est le TEMPS, que l'enjeu authoré nomme ;
-  // `etapeEpreuve` (`travelPostes.ts`) le passe tel quel à `runFlow`.
-  'weather.json': () => catalogueNaval['weather.json'].conditions.flatMap((c) => noeudsTestDe(c.epreuve).map((n) => ({ entryId: c.id, stake: n.test.stake }))),
+  // `epreuve` et `consequence` d'un temps d'Étape (EDOC 08 l.86 ; LSS 35 l.65 ; Lustria 83 l.56) : le foyer est le TEMPS, que
+  // l'enjeu authoré nomme ; `etapeEpreuve` et `etapeSuiteDuTemps` (`travelPostes.ts`) les passent tels quels à `runFlow`.
+  'weather.json': () => catalogueNaval['weather.json'].conditions.flatMap((c) => [c.epreuve, c.consequence].flatMap((f) => noeudsTestDe(f)).map((n) => ({ entryId: c.id, stake: n.test.stake }))),
   // `flow` d'une entrée d'offre d'Activité (#5477), à l'ancre et à chaque variante : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
   // passe tel quel à `conclureLaPrise`.
@@ -155,7 +160,8 @@ function noeudsTestDe(f: Flow | undefined): Extract<Flow, { kind: 'test' }>[] {
     case 'sequence': return f.etapes.flatMap(noeudsTestDe);
     case 'si': return [...noeudsTestDe(f.alors), ...noeudsTestDe(f.sinon)];
     case 'test': return [f, ...noeudsTestDe(f.reussite), ...noeudsTestDe(f.echec)];
-    case 'choix': return [...noeudsTestDe(f.oui), ...noeudsTestDe(f.non)];
+    case 'choix': return f.options.flatMap((o) => noeudsTestDe(o.flow));
+    case 'repartition': return noeudsTestDe(f.effets);
     case 'pourChaque': return noeudsTestDe(f.faire);
     case 'effet': return [];
   }
@@ -266,7 +272,7 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
       // L'enjeu se mesure sur chaque nœud : la porte (`gate`, Groupes) se juge à `resoudreFlowTest`.
       const { gate: _gate, onlyGroups: _seuls, exceptGroups: _sauf, ...ouvert } = n.ft;
       const ft = withDerivedStake(ouvert, { kind, id: n.entryId });
-      const step = simpleTriggeredTestStep(hero(), ft, combatConditionCtx(hero(), kind === 'sort' ? { drDOption: 0 } : {}), BRANCHES, EMPTY_FLOW, () => false);
+      const step = simpleTriggeredTestStep(hero(), ft, combatConditionCtx(hero(), kind === 'sort' ? { drDOption: 0, drDIncantation: 0 } : {}), BRANCHES, EMPTY_FLOW, () => false);
       if (!step?.stake) { muets.push(`${n.fichier}:${n.entryId} — étape sans enjeu`); continue; }
       const resolu = resolveStake(step.stake);
       const label = findById(CATEGORY_BY_SOURCE_KIND[kind], n.entryId)?.label;

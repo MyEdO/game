@@ -1,12 +1,11 @@
 /**
- * DISSIPATION DE SORTS PERMANENTS (LDB 46 l.158-162) — partie PURE.
+ * LES SORTS ACTIFS (LDB 46 l.119) et leur DISSIPATION (LDB 46 l.158-162) — partie PURE.
  *
  * Réfs : LDB 46 l.160 (le Test et sa condition d'aboutissement), LDB 46 l.162 (pluralité de
  * dissipateurs).
  *
  * Le CUMUL du DR → NI est porté par `extendedTestStep` (engine/tests, mutualisé), le bonus de coopération
- * par `assistedTest`. Ici : ÉNUMÉRER les sorts permanents actifs (effets marqués `ActiveEffect.spell` à
- * l'incantation, cf. Stage 1) et les RETIRER proprement à la dissipation (réversion des octrois via
+ * par `assistedTest`. Ici : ÉNUMÉRER les sorts actifs (`sortsActifs` : effets portés, invocations, zones) et RETIRER leurs effets portés proprement à la dissipation (réversion des octrois via
  * `removeActiveEffects`) en rendant ce qui part, dont le noyau joue la fin (`flowAtExpiry`). NB : ne couvre que les imprints portés par `ActiveEffect` (buffs/débuffs, traits
  * octroyés, armes invoquées, ops `perRound`, États PORTÉS `passive`/`carried` — #1695, LDB 48 l.495 : ils
  * partent avec l'effet, par la réconciliation que `removeActiveEffects` clôt) — un État pur à durée
@@ -14,42 +13,72 @@
  */
 import { Combatant, ActiveEffect } from './types';
 import type { Applique } from './faits';
-import { finDEffet, removeActiveEffects } from './conditions';
+import { finDEffet, isOutOfAction, removeActiveEffects } from './conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
-/** Un Sort PERMANENT actif et dissipable : identité + NI (le DR à atteindre) + porteurs de ses effets. */
-export interface DispellableSpell {
+/** Un Sort ou une Prière en vigueur : son identité, le NI qu'un de ses effets porte, et ses supports. */
+export interface SortActif {
   spellId: string;
   casterId: string;
   label: string;
-  ni: number;
-  /** ids des combattants portant ≥ 1 effet actif de ce sort (un sort de zone touche plusieurs cibles). */
+  ni?: number;
+  /** ids des combattants qui le portent : l'affecté, la créature invoquée, le lanceur d'une zone. */
   carriers: string[];
 }
 
-/** Énumère les Sorts permanents actifs sur un ensemble de combattants (effets durables marqués à
- *  l'incantation), REGROUPÉS par (sort, lanceur) — un même sort sur plusieurs cibles = UNE entrée. */
-export function dispellableSpellsOn(combatants: Combatant[]): DispellableSpell[] {
-  const byKey = new Map<string, DispellableSpell>();
-  for (const c of combatants) {
-    for (const e of c.activeEffects ?? []) {
-      if (!e.spell) continue;
-      const key = `${e.spell.spellId}@${e.spell.casterId}`;
-      let d = byKey.get(key);
-      if (!d) {
-        d = { spellId: e.spell.spellId, casterId: e.spell.casterId, label: e.spell.label, ni: e.spell.ni, carriers: [] };
-        byKey.set(key, d);
-      }
-      if (!d.carriers.includes(c.id)) d.carriers.push(c.id);
-    }
-  }
-  return [...byKey.values()];
+/** Un Sort actif et dissipable : son NI est le DR à atteindre. LDB 46 l.160 */
+export type DispellableSpell = SortActif & { ni: number };
+
+/** Ce qu'un lancement laisse en jeu et qui le nomme : un effet porté, une zone. */
+type TraceDeLancer = Pick<ActiveEffect, 'spell' | 'source'>;
+
+/** Le lancer (sort, lanceur) dont `trace` est l'œuvre. */
+function lancerDe({ spell, source }: TraceDeLancer): Pick<SortActif, 'spellId' | 'casterId'> | undefined {
+  if (spell) return spell;
+  return source?.lancer && (source.kind === 'sort' || source.kind === 'priere') ? { spellId: source.id, casterId: source.lancer.parId } : undefined;
 }
 
-/** Vrai si l'effet appartient au sort (sort, lanceur) donné. */
-export function isFromSpell(e: ActiveEffect, spellId: string, casterId: string): boolean {
-  return e.spell?.spellId === spellId && e.spell?.casterId === casterId;
+/** Les Sorts et Prières actifs, un par (sort, lanceur) : SEULE lecture de « ce Sort de ce lanceur est actif », par les effets
+ *  portés de `combatants`, leurs invocations en jeu et `zones`. LDB 46 l.119 ; LDB 40 l.17 */
+export function sortsActifs(combatants: readonly Combatant[], zones: readonly (TraceDeLancer & { label: string })[], cat: Catalogue = catalogueDuProcessus()): SortActif[] {
+  const actifs = new Map<string, SortActif>();
+  const compter = (lancer: Pick<SortActif, 'spellId' | 'casterId'> | undefined, label: string, support: string, ni?: number): void => {
+    if (!lancer) return;
+    const { spellId, casterId } = lancer;
+    const cle = `${spellId}@${casterId}`;
+    const actif = actifs.get(cle) ?? { spellId, casterId, label, carriers: [] };
+    actifs.set(cle, actif);
+    if (ni !== undefined) actif.ni ??= ni;
+    if (!actif.carriers.includes(support)) actif.carriers.push(support);
+  };
+  for (const c of combatants) {
+    for (const e of c.activeEffects ?? []) compter(lancerDe(e), e.spell?.label ?? e.label, c.id, e.spell?.ni);
+    const { summon } = c;
+    if (summon?.spellId && !isOutOfAction(c, cat)) compter({ spellId: summon.spellId, casterId: summon.byId }, summon.label ?? summon.spellId, c.id);
+  }
+  for (const z of zones) {
+    const lancer = lancerDe(z);
+    if (lancer) compter(lancer, z.label, lancer.casterId);
+  }
+  return [...actifs.values()];
+}
+
+/** Les Sorts actifs qui se dissipent : ceux dont un effet porte le NI, ou à qui `niDe` en donne un. LDB 46 l.160 */
+export function dispellableSpellsOn(
+  combatants: readonly Combatant[], zones: Parameters<typeof sortsActifs>[1],
+  niDe: (sort: SortActif) => number | undefined, cat: Catalogue = catalogueDuProcessus(),
+): DispellableSpell[] {
+  return sortsActifs(combatants, zones, cat).flatMap((sort) => {
+    const ni = sort.ni ?? niDe(sort);
+    return ni === undefined ? [] : [{ ...sort, ni }];
+  });
+}
+
+/** `trace` est-elle l'œuvre du sort (sort, lanceur) donné ? */
+export function isFromSpell(trace: TraceDeLancer, spellId: string, casterId: string): boolean {
+  const lancer = lancerDe(trace);
+  return lancer?.spellId === spellId && lancer.casterId === casterId;
 }
 
 /** Les effets qu'un retrait a ôtés à `porteur`, que l'appelant passe au collecteur des fins (`jouerLesFinsDEffet`). */

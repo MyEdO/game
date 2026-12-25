@@ -8,7 +8,7 @@ import { activitiesFor, type ActivityContext } from './activities';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
-const CONTEXTS: ActivityContext[] = ['interlude', 'voyage', 'mer', 'bataille', 'bataille-round', 'auberge'];
+const CONTEXTS: ActivityContext[] = ['interlude', 'voyage', 'mer', 'bataille', 'bataille-round', 'auberge', 'convoi'];
 const source = { book: 'livre-de-test', page: 1 };
 const cat = catalogueDeTest({
   'activities.json': [

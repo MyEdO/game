@@ -204,7 +204,7 @@ describe('Résistance en fin de journée', () => {
 
   it('le PNJ hébergé et le réserviste nourri conservent chacun leur solde, le réserviste affamé ne récupère pas', () => {
     const catalogue = composer(livre, { coeur: '5e', regles: { 'voyage-privation-de-sommeil': false } });
-    const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true, etat: { tientUneReserve: true } });
+    const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
     const h = blesse();
     h.wounds.current = h.wounds.max;
     feedFromMeal(h);

@@ -25,10 +25,13 @@ export const modesDeVoyageReservesSchema = enumNomme({ pied: 'À pied', monture:
 /** Le catalogue vivant peut recevoir de nouveaux véhicules en cours de session. */
 export const travelModeSchema = ouReserve(idDe('vehicle', undefined, { nue: true }), modesDeVoyageReservesSchema);
 
-/** Mode d'un véhicule terrestre : ce qui le tire ou le porte, et de combien à combien. EDOC 07 l.231-243 */
+/** Mode d'un véhicule terrestre : ce qui le tire ou le porte, de combien à combien, et la part de son Encombrement et de sa
+ *  charge qui pèse à ses porteurs. EDOC 07 l.231-249 */
 export const tractionSchema = structureDuDomaine(nommerChamps(
-  z.strictObject({ ...plageEntiereSchema.shape, par: enumNomme({ animaux: 'Animaux', porteurs: 'Porteurs' }) }).refine((x) => x.min >= 1 && x.min <= x.max, { path: ['max'], message: 'le maximum est sous le minimum' }),
-  { ...metaDesChamps(plageEntiereSchema, { exigees: true }), par: { label: 'tiré ou porté par' } },
+  z.strictObject({ ...plageEntiereSchema.shape, par: enumNomme({ animaux: 'Animaux', porteurs: 'Porteurs' }), part: z.number().positive().max(1).optional() })
+    .refine((x) => x.min >= 1 && x.min <= x.max, { path: ['max'], message: 'le maximum est sous le minimum' })
+    .refine((x) => (x.par === 'porteurs') === (x.part !== undefined), { path: ['part'], message: 'des porteurs déclarent la part du poids qu’ils portent, eux seuls' }),
+  { ...metaDesChamps(plageEntiereSchema, { exigees: true }), par: { label: 'tiré ou porté par' }, part: { label: 'part du poids portée' } },
 ), { raison: 'le Mode de la table des véhicules : seul un véhicule le déclare', ticket: 7196 });
 
 /** Prix d'un passage par classe du véhicule (`vehicles.json` `travel.classes[].id`), en sous par passager. */

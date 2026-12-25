@@ -468,11 +468,11 @@ function fermetureDeLEtape(p: PendingCascade, s: Jeu): FermetureDuJet | null {
 const remplacerLEtape = (p: PendingCascade, etapes: CascadeStep[]): PendingCascade =>
   ({ ...p, participants: p.participants.map((x) => etapes.find((e) => e.id === x.id) ?? x) });
 
-/** Le Test qu'une inversion vise sur une étape de cascade : la Compétence que la rangée teste (`teste`) et le contexte
- *  que l'étape déclare (`CascadeStepCore.contexte`). */
-function requeteDEtape(st: CascadeStep, rangee: { teste?: CeQueTeste }): ReverseQuery {
+/** Le Test qu'une inversion vise sur une étape de cascade : la Compétence que la rangée teste (`teste`), le contexte
+ *  que l'étape déclare (`CascadeStepCore.contexte`) et le Trait Psychologique que la rangée résiste. */
+function requeteDEtape(st: CascadeStep, rangee: { teste?: CeQueTeste; psych?: string }): ReverseQuery {
   const t = rangee.teste;
-  return { skill: t && 'skill' in t ? t.skill : undefined, ...(st.contexte ? { contexte: st.contexte } : {}) };
+  return { skill: t && 'skill' in t ? t.skill : undefined, ...(st.contexte ? { contexte: st.contexte } : {}), ...(rangee.psych ? { psych: rangee.psych } : {}) };
 }
 
 // ── Les verbes de jet du noyau : un par verbe de `VERBES_DE_JET`, le flux en premier argument ──
@@ -607,9 +607,10 @@ function testeDuRole(r: ShipManeuverParticipant, crew: Combatant | undefined, ca
   return used && { skill: used };
 }
 
-/** Lecture du dé `tr` de l'Activité `p`, son DR (`p.dr`) compté, SOURCE UNIQUE du dé jeté, fixé, choisi et inversé. */
-function lireDeDActivite(p: PendingActivity, tr: JetPose): IssueDuDe & CibleMesuree {
-  return patchDeLIssue(bumpSL(tr, drCompte(tr, p.dr ?? 0)));
+/** L'issue du dé `tr` de l'Activité `p`, les DR de la période (`p.dr`) comptés : SOURCE UNIQUE du dé jeté, fixé, choisi,
+ *  forcé et inversé. CRB 046 l.29 */
+function lireDeDActivite(s: Partial<CatalogueDeLaPartie>, p: PendingActivity, tr: JetPose): IssueDuDe & CibleMesuree {
+  return patchDeLIssue(bumpSL(tr, drCompte(tr, p.dr ?? 0), getTestPolicy(catalogueDu(s))));
 }
 
 // ── Fabriques d'ISSUE CANONIQUE (cf. `TestOutcome`) — les DEUX formes récurrentes, écrites UNE fois.
@@ -881,8 +882,8 @@ export function incantationAvecDR(s: Jeu & Partial<CatalogueDeLaPartie>, p: Pend
   const spell = sortDuJet(s, p);
   const courant = p.result;
   if (!target || !spell || !courant || courant.target <= 0) return null;
-  const { missile, env } = jetNaturelDIncantation(s, p, actor, target, spell, cat);
-  const result = rederiveCastSL(actor, target, spell, courant, missile, n, env, cat, p.rituel?.niMods);
+  const { sea, env, missile } = jetNaturelDIncantation(s, p, actor, target, spell, cat);
+  const result = rederiveCastSL(actor, target, spell, courant, missile, n, sea, env, cat, p.rituel?.niMods);
   return castRelance(s, p, courant.slPropre == null ? result : { ...result, slPropre: courant.slPropre + n });
 }
 
@@ -920,8 +921,8 @@ function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p: Pendin
   const adj = withCastTestDRMods(actor, 'incantation', tr, { spell, sea, env }, cat);
   const malepierreConsumed = adj.success ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(actor, cat)) : 0;
   const jet = malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj;
-  const plancher = resilience && castInfo(spell).requireNI ? Math.max(0, castingNumberOf(spell, env, p.rituel?.niMods, actor, cat) - reserveAuDr(actor, spell, cat) - jet.sl) : 0;
-  return castRelance(s, p, rederiveCastSL(actor, t, spell, lancerRepose(jet, p.result.base, malepierreConsumed), missile, plancher, env, cat, p.rituel?.niMods));
+  const plancher = resilience && castInfo(spell).requireNI ? Math.max(0, garanti(castingNumberOf(spell, env, p.rituel?.niMods, actor, cat), spell.id, 'NI du Sort incanté') - reserveAuDr(actor, spell, cat) - jet.sl) : 0;
+  return castRelance(s, p, rederiveCastSL(actor, t, spell, lancerRepose(jet, p.result.base, malepierreConsumed), missile, plancher, sea, env, cat, p.rituel?.niMods));
 }
 
 /** Pourquoi l'Annuler d'avant le jet est refusé, `null` s'il est offert : la 2ᵉ frappe d'un Maniement de deux armes
@@ -1258,7 +1259,7 @@ export const FLOWS = paresseux({
       const { difficulty, extraMod, sources, sea, env, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
       if (forced) {
         // — Résilience « Je ne faillirai pas ! » (LDB 17 l.68) —
-        const ni = castInfo(spell).requireNI ? castingNumberOf(spell, env, p.rituel?.niMods, actor, catalogueDu(s)) - reserveAuDr(actor, spell, catalogueDu(s)) : 0;
+        const ni = castInfo(spell).requireNI ? garanti(castingNumberOf(spell, env, p.rituel?.niMods, actor, catalogueDu(s)), spell.id, 'NI du Sort incanté') - reserveAuDr(actor, spell, catalogueDu(s)) : 0;
         const cible = p.result && p.result.target <= 0 ? null : castTestTarget(actor, spell, difficulty, extraMod, catalogueDu(s), sources);
         if (!cible) return null; // Compétence d'incantation non maîtrisée : rien à forcer
         const tgt = clampTarget(cible).target;
@@ -1273,7 +1274,7 @@ export const FLOWS = paresseux({
         const force = malepierreConsumed ? bumpSL(choisi, malepierreConsumed) : choisi;
         // `Math.max(0, …)` : le DR du MEILLEUR dé suffit — un +1 fantôme au-dessus du maximum
         // nourrirait la Surincantation (LDB 47) sans rien dans la source pour le justifier.
-        return castRelance(s, p, rederiveCastSL(actor, target, spell, lancerRepose(force, p.result?.base, p.result ? p.result.malepierreConsumed : malepierreConsumed), missile, Math.max(0, ni - force.sl), env, catalogueDu(s), p.rituel?.niMods));
+        return castRelance(s, p, rederiveCastSL(actor, target, spell, lancerRepose(force, p.result?.base, p.result ? p.result.malepierreConsumed : malepierreConsumed), missile, Math.max(0, ni - force.sl), sea, env, catalogueDu(s), p.rituel?.niMods));
       }
       // — Jet NORMAL (relance Chance/Pacte) : re-jet complet. LDB 17 l.23 —
       const res = missile
@@ -1888,8 +1889,8 @@ export const FLOWS = paresseux({
   activite: () => makeRollFlow<PendingActivity>({
     issueDejaJouee: () => true,
     die: {
-      read: (p) => (p.roll == null ? null : deDuJet({ roll: p.roll, ...cibleMesuree(p) })),
-      write: (_s, p, _a, _g, tr) => lireDeDActivite(p, tr),
+      read: (p) => (p.roll == null ? null : deDuJet({ roll: p.roll, ...cibleMesuree(p.ligne) })), // `lireDeDActivite` recompte ses DR
+      write: (s, p, _a, _g, tr) => lireDeDActivite(s, p, tr),
       floorSL: (p) => 1 - drCompte(p, p.dr ?? 0),
       teste: (_s, p) => p.teste,
     },
@@ -1900,7 +1901,7 @@ export const FLOWS = paresseux({
     // « +1 DR ». Le dé se CHOISIT (LDB 17 l.68) via l'accesseur déclaré plus haut — `critable` reste faux : un Test
     // d'Activité n'a AUCUN Coup Critique (concept de COMBAT seul).
     caps: { forcer: true },
-    resolve: (_s, p, _actor, _get, forced) => {
+    resolve: (s, p, _actor, _get, forced) => {
       // Cible EFFECTIVE : celle de la ligne montée à l'ouverture (`p.ligne`, `rollLine`, `preJetDActivite`), que la
       // fenêtre rend.
       const effTarget = p.ligne.target;
@@ -1910,10 +1911,10 @@ export const FLOWS = paresseux({
         if (p.success) return null; // rien à forcer si DÉJÀ réussie
         // Résilience « vous choisissez le résultat » (LDB 17 l.68) : LE MEILLEUR dé (`bestForcedRoll`) → DR MAXIMUM.
         const die = bestForcedRoll(effTarget);
-        return lireDeDActivite(p, forcedTR(jet, die, cible, { plancher: 1 - drCompte(p, p.dr ?? 0) }));
+        return lireDeDActivite(s, p, forcedTR(jet, die, cible, { plancher: 1 - drCompte(p, p.dr ?? 0) }));
       }
       // d100 vs la cible EFFECTIVE (mod inclus) — renseigne `p.target` sans jamais l'écraser par une cible SANS mod.
-      return lireDeDActivite(p, jeterLeTest(jet, cible, battleRng()));
+      return lireDeDActivite(s, p, jeterLeTest(jet, cible, battleRng(), undefined, undefined, catalogueDu(s)));
     },
     outcome: (p) => testOutcome(p),
     bonus: {
@@ -1928,9 +1929,10 @@ export const FLOWS = paresseux({
     // aucun jeton « pour votre prochaine aventure » n'y vaut (LDB 23 l.209/218).
     reverse: {
       skillOf: (_s, p) => ({ skill: 'skill' in p.teste ? p.teste.skill : undefined, horsAventure: true as const }),
-      current: (p) => (p.roll != null ? { roll: p.roll, ...cibleMesuree({ ...p, target: p.target ?? 0 }) } : null),
-      evaluate: (_s, p, _a, _g, tr) => {
-        const patch = lireDeDActivite(p, tr);
+      // Sans les DR de la période, que `lireDeDActivite` recompte.
+      current: (p, _p, s) => (p.roll != null ? bumpSL({ ...cibleMesuree({ ...p, target: p.target ?? 0 }), roll: p.roll, sl: p.sl ?? 0, success: p.success }, -drCompte(p, p.dr ?? 0), getTestPolicy(catalogueDu(s))) : null),
+      evaluate: (s, p, _a, _g, tr) => {
+        const patch = lireDeDActivite(s, p, tr);
         return { patch, issue: patch };
       },
     },

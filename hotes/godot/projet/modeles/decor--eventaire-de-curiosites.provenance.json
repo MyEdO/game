@@ -1,0 +1,13 @@
+{
+  "model": "decor--eventaire-de-curiosites.glb",
+  "model_sha256": "7cf54c440d2e18a0af76ae8f29fc9a036d93aefc549619d358bb77f8038279d7",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

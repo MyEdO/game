@@ -281,6 +281,11 @@ export function cranEntre(monde: MondeDesRelations, a: Partie, b: Partie): Attit
   return gravite(ab) >= gravite(ba) ? ab : ba;
 }
 
+/** Les parties `a` et `b` sont-elles ennemies dans le monde `monde`, quel que soit l'endroit : leur cran (`cranEntre`)
+ *  est `hostile` ou plus grave. PUR. MyEdO/game#5958 ; MyEdO/game#7191 */
+export const ennemies = (monde: MondeDesRelations, a: Partie, b: Partie): boolean =>
+  gravite(cranEntre(monde, a, b)) >= gravite('hostile');
+
 /** Le lieu `lieu` est-il un lieu de la faction `faction` sur la carte du monde `monde` : elle tient le lieu ou l'un de
  *  ses établissements (`tenantDe`, tenant posé ou d'auteur), une faction qui la tient pour alliée (`attitudeEnvers`,
  *  `allie`) les tient, ou le lieu la déclare présente (`presences`, le lieu seul). Les compagnies posées n'y entrent pas :

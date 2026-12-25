@@ -1,8 +1,15 @@
 import { nommerChamps } from '../grammaire/meta';
-/** MSRC 7 l.119-166 ; SYL 09 l.137-139 */
+/** MSRC 7 l.119-166 ; MSRC 06 l.69-85 ; SYL 09 l.137-139 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { difficultySchema, enumNomme, sourceRefSchema, tirageSchema } from '../grammaire/valeurs';
+import {
+  maisonSchema,
+  sourceRefSchema,
+  tirageSchema,
+  difficultySchema,
+  enumNomme,
+} from '../grammaire/valeurs';
+import { ecluseSchema } from '../grammaire/ecluse';
 import { ref } from '../grammaire/ref';
 import { marquerCollection, marqueDeListe } from '../grammaire/collection-cle';
 
@@ -18,7 +25,7 @@ const doc = document(
       nommerChamps(z.strictObject({
         id: z.string(),
         label: z.string(),
-        kind: enumNomme({ navigation: 'Évité par la navigation', obstacle: 'Barre le passage', perception: 'Connu ou repéré par le timonier', certain: 'Subi sans Test' }),
+        kind: enumNomme({ navigation: 'Évité par la navigation', obstacle: 'Barre le passage', perception: 'Connu ou repéré par le timonier', certain: 'Subi sans Test', ecluse: 'Une écluse de la route' }),
         /** La Difficulté du Test d'évitement, celle de la navigation sinon ; `manoeuvre` y ajoute les DR de Manœuvre du bateau.
          *  SYL 09 l.138 */
         difficulty: difficultySchema.optional(),
@@ -59,8 +66,11 @@ const doc = document(
           echouageChancePct: { label: 'Risque d’échouage (%)' },
         })
           .optional(),
+        /** Écluse : posée par le nombre d'écluses de sa route (`MapRoute.ecluses`), jamais par un tirage. */
+        ecluse: ecluseSchema.optional(),
         ref: z.string(),
         source: sourceRefSchema,
+        maison: maisonSchema.optional(),
       }), {
         id: { label: 'Identifiant' },
         label: { label: 'Libellé' },
@@ -73,8 +83,10 @@ const doc = document(
         obstacle: { label: 'Obstacle' },
         clear: { label: 'Dégagement' },
         onHit: { label: 'À l’impact' },
+        ecluse: { label: 'Écluse' },
         ref: { label: 'Référence' },
         source: { label: 'Source' },
+        maison: { label: 'arbitrage maison' },
       }),
     ).superRefine((perils, ctx) => {
       // Un péril qui fait LANCER dit ce que l'échec coûte : sans `onFail`, l'enjeu du Test d'évitement

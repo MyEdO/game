@@ -6,6 +6,7 @@
 import type { Combatant } from '../../engine/types';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { FicheDeHeros } from '../../engine/heroDeFiche';
+import { ecrireLesGrimoires } from '../../engine/grimoire';
 import { heroDeFiche } from '../../engine/heroDeFiche';
 
 export const HEROS_DE_SCENARIO = {
@@ -147,7 +148,11 @@ const ORDRE = ['soldat', 'tueur', 'sorcier', 'pretre', 'chasseur', 'apothicaire'
 export const idDuHerosDeScenario = (role: RoleDeScenario): string => HEROS_DE_SCENARIO[role].id;
 
 /** Le héros de scénario `role`, copie fraîche. */
-export const herosDeScenario = (idNeuf: FabriqueDId, role: RoleDeScenario): Combatant => heroDeFiche(HEROS_DE_SCENARIO[role], idNeuf);
+export function herosDeScenario(idNeuf: FabriqueDId, role: RoleDeScenario): Combatant {
+  const heros = heroDeFiche(HEROS_DE_SCENARIO[role], idNeuf);
+  ecrireLesGrimoires(heros);
+  return heros;
+}
 
 /** Les héros de scénario `roles`, dans l'ordre des arguments. */
 export const groupeDeScenario = (idNeuf: FabriqueDId, ...roles: RoleDeScenario[]): Combatant[] => roles.map((r) => herosDeScenario(idNeuf, r));

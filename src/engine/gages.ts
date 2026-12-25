@@ -4,7 +4,7 @@ import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { catalogueDu } from './catalogueDu';
 import { dayIndex, semainesCompletes } from './clock';
-import { fromBrass, statusBudgetBrass, type Money, type Status } from './money';
+import { fromBrass, statusBudgetBrass, toBrass, type Money, type Status } from './money';
 import type { Combatant } from './types';
 
 /** CRB 101 l.13 */
@@ -27,6 +27,10 @@ export function gagesHebdo({ tier, standing }: Status, cat: Catalogue = catalogu
   return fromBrass(Math.round(TRAVAUX_RAPIDES_PAR_SEMAINE * statusBudgetBrass(tier, standing) * part * regle('gages-taux-pct', cat) / 100));
 }
 
+/** La semaine de gages d'un engagé au Statut `statut` à qui l'on a promis `promis` sous de cuivre : la plus haute des deux.
+ *  LDB 75 l.5 ; valeur maison MyEdO/game#5602 */
+export const gagesConvenus = (statut: Status, promis = 0, cat: Catalogue = catalogueDuProcessus(), conscience?: string): Money =>
+  fromBrass(Math.max(toBrass(gagesHebdo(statut, cat, conscience)), promis));
 /** `h`, à la tête de sa compagnie, sans contrat (`Combatant.gages`) ; un détaché garde le sien. LDB 75 l.5 ; MyEdO/game#7018 */
 export function sansSesGages(h: Combatant): Combatant {
   if (!h.gages || h.gages.detacheDe !== undefined) return h;

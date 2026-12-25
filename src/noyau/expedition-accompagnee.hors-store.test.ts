@@ -17,6 +17,7 @@ import { ouvrirLaRencontre, rendreLaRencontreJouee } from '../hote/tour';
 import { jouerLeCombat } from '../hote/combat';
 import { choisirSansJoueur } from '../hote/rencontre';
 import { projeter, PROJECTION_SANS_BORNE } from '../hote/projection';
+import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { tenantDe } from '../engine/factions';
@@ -79,7 +80,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       resoudreLeTour(o);
       let s = o.partie.etat();
       const [arrivee] = leFait(o, 'arrivee');
-      expect(s.tourDeCampagne!.rencontres, 'la visite attend, au rang de son arrivée').toEqual([{ visite: c, lieu: { lieu: RUINES }, fait: arrivee.rang }]);
+      expect(s.tourDeCampagne!.rencontres, 'la visite attend, au rang de son arrivée').toEqual([{ visite: c, lieu: { lieu: RUINES }, minute: s.gameTime, fait: arrivee.rang }]);
       expect(s.gameTime, 'le pas arrêté à la minute de l’arrivée').toBe(arriveeDe(o, c));
       expect(s.gameTime).toBeLessThan(debut + REGLAGE.duree);
       expect({ site: s.sitesVisites[RUINES], butin: effectifDeLaCompagnie(s, c).flatMap(objets).filter((x) => (Object.values(OBJETS) as (string | undefined)[]).includes(x)) }, 'aucun tirage hors scène')
@@ -322,6 +323,8 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
         expect(entree.issue).toBe('appliquee');
         const garde = siteEnVue(d.partie.etat())!.fouilles.find((f) => f.activite === FOUILLES.defense)!;
         expect(garde.combat, 'les deux membres debout contre la garde (MyEdO/game#7560)').toEqual({ engages: 2, adversaires: [{ creature: BETE_DE_FIXTURE, nom: 'Bête de fixture', nombre: 2 }], geste: { verbe: 'affronterLaGarde', args: [FOUILLES.defense] }, refus: null });
+        const semaineApres = { ...d.partie.etat(), gameTime: d.partie.etat().gameTime + joursParSemaine(d.partie.etat().catalogue) * MINUTES_PER_DAY };
+        expect(siteEnVue(semaineApres)!.fouilles.find((f) => f.activite === FOUILLES.defense)!.combat?.refus, 'la semaine passée (MyEdO/game#7024)').toEqual({ motif: 'semaineDeVisitePassee' });
         expect(d.partie.etat().party.map((h) => h.id).sort(), 'le membre et le détaché').toEqual(['d1', 'r1']);
         const { issue, engages } = combattre(d, FOUILLES.defense, [entree]);
         expect([issue, engages]).toEqual(['victoire', ['ennemi', 'ennemi', 'heros', 'heros']]);
@@ -445,7 +448,7 @@ describe('le prédicat de l’affaire (MyEdO/game#7015)', () => {
         o.partie.etat().affecterLaCompagnieAuSiege(anna, 1);
       }
       const s = o.partie.etat();
-      return [issueDe(s, { lieu: { lieu: COMPTOIR }, camps: [[c], [anna]], fait: 0 }), issueDe(s, { visite: c, lieu: { lieu: COMPTOIR }, fait: 0 })];
+      return [issueDe(s, { lieu: { lieu: COMPTOIR }, camps: [[c], [anna]], fait: 0 }), issueDe(s, { visite: c, lieu: { lieu: COMPTOIR }, minute: s.gameTime, fait: 0 })];
     } finally {
       o.partie.fermer();
     }
@@ -467,7 +470,7 @@ describe('le prédicat de l’affaire (MyEdO/game#7015)', () => {
       o.partie.etat().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: null, seatNames: { 0: 'Hôte', 1: 'Anna' }, presence: { 1: 'absent' }, ownership: { r1: 1 } });
       o.partie.etat().affecterLaCompagnieAuSiege(origine, 1);
       const s = o.partie.etat();
-      expect([s.compagnieDuGroupe, issueDe(s, { visite: c, lieu: { lieu: COMPTOIR }, fait: 0 })], 'la Relève jouée ; l’origine de r1 au siège absent').toEqual([releve, 'des']);
+      expect([s.compagnieDuGroupe, issueDe(s, { visite: c, lieu: { lieu: COMPTOIR }, minute: s.gameTime, fait: 0 })], 'la Relève jouée ; l’origine de r1 au siège absent').toEqual([releve, 'des']);
     } finally {
       o.partie.fermer();
     }

@@ -30,9 +30,9 @@ export function actionPrise(battle: BattleState, pendingCleave: PendingCleave | 
   return pendingCleave?.restitution ? pendingCleave.restitution.prevActed : battle.acted;
 }
 
-/** L'Action de `active` prise, un passif lui en offre-t-il une de plus à ce Round ? ADE II 04 l.238 */
+/** L'Action de `active` prise, un passif lui en offre-t-il une de plus à ce Round ? ADE II 04 l.238 ; LDB 50 l.81 */
 export function actionDePlusOfferte(active: Combatant, battle: BattleState, cat: Catalogue): boolean {
-  const offertes = passiveMods(active, cat).filter(({ op }) => op.op === 'actionSupplementaire' && op.round === battle.round).length;
+  const offertes = passiveMods(active, cat).filter(({ op }) => op.op === 'actionSupplementaire' && (op.round ?? battle.round) === battle.round).length;
   return battle.acted && offertes > (battle.actionsDePlus ?? 0) && canTakeAction(active, cat);
 }
 

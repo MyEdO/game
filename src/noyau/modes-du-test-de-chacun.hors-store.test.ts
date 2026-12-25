@@ -89,7 +89,7 @@ describe('le Flow que porte un héros', () => {
 
   it.each([['sans bien de prix, laisser son bien est fermé', [], true], ['avec un bien de prix, le choix est ouvert', [{ valeurDeMarche: { gold: 1, silver: 0, brass: 0 } }], false]] as const)('%s (Lustria 83 l.116-117)', (_, biens, ferme) => {
     banc.setState({ party: banc.getState().party.map((h) => ({ ...h, items: biens.map((b, i) => ({ uid: `bien-${i}`, label: 'Bien', kind: 'misc', qualities: [], enc: 1, equipped: false, ...b })) })) } as never);
-    porte({ kind: 'choix', invite: 'Encaisser ?', oui: EMPTY_FLOW, non: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'objetPerdu', tirage: 'plusPrecieux' }] } } } as never);
+    porte({ kind: 'choix', invite: 'Encaisser ?', options: [{ id: 'oui', label: 'Oui' }, { id: 'non', label: 'Non', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'objetPerdu', tirage: 'plusPrecieux' }] } } }] } as never);
     const etape = banc.getState().pendingCascade?.participants.find((e) => e.kind === 'choixDeFlux');
     expect(etape?.options?.map((x) => x.refus !== undefined)).toEqual([false, ferme]);
   });

@@ -49,16 +49,14 @@ const tenu = (niveau?: number) => ({ kind: 'etablissements', sortes: [REPAIRE], 
 const verse = (brass: number) => ops('heros', { op: 'money', montant: { brass }, pourLaProchaineAventure: 'pendant' });
 const activite = (id: string, flow: object, when: object) => ({ type: 'activities', id, label: id, contexts: ['interlude'], source, temps: { activites: 1 }, flow, when, refus: { texte: `Refus ${id}` } });
 /** L'appel promis à la prochaine aventure : offert au début d'un combat dans la ville du repaire, il se lève une fois pris. */
-const APPEL = { op: 'effetsDeclenches', effet: 'gros-bras', pourLaProchaineAventure: 'pendant', effects: [{ trigger: 'onCombatStart', on: 'soi', flow: { kind: 'si', condition: tenu(), alors: {
-  kind: 'choix', invite: 'Appeler ?', oui: ops('target', { op: 'condition', id: { id: 'extenue' } }, { op: 'leverLEffetDurable', effet: 'gros-bras' }), non: RIEN } } }] };
+const APPEL = { op: 'effetsDeclenches', effet: 'gros-bras', pourLaProchaineAventure: 'pendant', effects: [{ trigger: 'onCombatStart', on: 'soi', flow: { kind: 'si', condition: tenu(), alors: { kind: 'choix', invite: 'Appeler ?', options: [{ id: 'oui', label: 'Oui', flow: ops('target', { op: 'condition', id: { id: 'extenue' } }, { op: 'leverLEffetDurable', effet: 'gros-bras' }) }, { id: 'non', label: 'Non', flow: RIEN }] } } }] };
 const CATALOGUE = catalogueAvec({
   'lieux-services.json': [{ id: REPAIRE, type: 'lieux-services', label: 'Repaire de fixture', icon: 'objet/dague', source,
     niveaux: COUTS.map((brass) => ({ cout: { montant: { brass }, payeur: 'heros' }, source })), bienDeHeros: true, entretien: [TENIR] } as never],
   'activities.json': [
     activite(FONDER, { kind: 'effet', effet: { type: 'batir', sortes: [REPAIRE] } }, { kind: 'not', of: tenu() }),
     activite(AGRANDIR, { kind: 'test', test: TEST, reussite: { kind: 'effet', effet: { type: 'developper', sorte: { id: REPAIRE } } }, echec: RIEN }, tenu()),
-    activite(TENIR, { kind: 'test', test: TEST, echec: ops('heros', { op: 'niveauPerdu', sorte: { id: REPAIRE } }), reussite: {
-      kind: 'choix', invite: 'Appel ou somme ?', oui: ops('heros', APPEL), non: { kind: 'si', condition: tenu(2), alors: verse(GAINS[1]), sinon: verse(GAINS[0]) } } }, tenu()),
+    activite(TENIR, { kind: 'test', test: TEST, echec: ops('heros', { op: 'niveauPerdu', sorte: { id: REPAIRE } }), reussite: { kind: 'choix', invite: 'Appel ou somme ?', options: [{ id: 'oui', label: 'Oui', flow: ops('heros', APPEL) }, { id: 'non', label: 'Non', flow: { kind: 'si', condition: tenu(2), alors: verse(GAINS[1]), sinon: verse(GAINS[0]) } }] } }, tenu()),
   ] as never,
 }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 const SORTE = idDeFixtureSousCatalogue('serviceDeLieu', REPAIRE, undefined, CATALOGUE);

@@ -87,6 +87,7 @@ import { creerActionsDeLaSolde } from './soldeDesTroupes';
 import { creerActionsDeLHumeur } from './humeurDesLieux';
 import { creerActionsDesSites } from './sites';
 import { creerFabriqueDIds } from './idsDuMonde';
+import { choixDesPreparatifs, creerActionsDesPreparatifs, sortiesDesPreparatifs, validationsDesPreparatifs } from './preparerLeDepart';
 import { creerActionsDuVoyage, sortiesDuVoyage, validationsDuVoyage } from './travelFlow';
 import { choixDuLieu, creerActionsDuLieu, sortiesDuLieu } from './lieuFlow';
 import { creerActionsDesPostesDeVoyage } from './travelPostes';
@@ -371,6 +372,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'campement'
   | 'camps'
   | 'canons'
+  | 'cap'
   | 'capacite'
   | 'car'
   | 'caracteristique'
@@ -386,6 +388,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'caudale'
   | 'cavalier'
   | 'certain'
+  | 'cessible'
   | 'chacun'
   | 'chaine'
   | 'chance'
@@ -404,6 +407,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'chercher'
   | 'chirurgie'
   | 'choc'
+  | 'choisi'
   | 'choisie'
   | 'choix'
   | 'chute'
@@ -537,6 +541,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'desengagement'
   | 'desertion'
   | 'designation'
+  | 'designe'
   | 'dessoulage'
   | 'destin'
   | 'destinee'
@@ -564,6 +569,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'disponibilite'
   | 'dissipation'
   | 'distance'
+  | 'distinctes'
   | 'distraire'
   | 'divin'
   | 'divinite'
@@ -590,6 +596,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'echelle'
   | 'echelon'
   | 'echouage'
+  | 'ecluse'
   | 'ecouler'
   | 'ecran'
   | 'editeur'
@@ -625,6 +632,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'enrolement'
   | 'ensanglantee'
   | 'entier'
+  | 'entiere'
   | 'entite'
   | 'entrainement'
   | 'entree'
@@ -655,6 +663,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'etat'
   | 'etendu'
   | 'etendue'
+  | 'etouffe'
   | 'etreinte'
   | 'etrier'
   | 'evacuation'
@@ -674,6 +683,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'exploration'
   | 'expose'
   | 'exposition'
+  | 'expulse'
   | 'extermination'
   | 'f'
   | 'facade'
@@ -683,6 +693,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'faillite'
   | 'faim'
   | 'familier'
+  | 'fatal'
   | 'fatigue'
   | 'faveur'
   | 'feinte'
@@ -749,6 +760,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'hauteur'
   | 'hemorragie'
   | 'heros'
+  | 'heures'
   | 'hommes'
   | 'hors'
   | 'hostile'
@@ -790,6 +802,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'interdite'
   | 'interdits'
   | 'interet'
+  | 'interieur'
   | 'interlude'
   | 'intermede'
   | 'interrompue'
@@ -904,6 +917,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'metier'
   | 'milice'
   | 'milieu'
+  | 'min'
   | 'mineur'
   | 'mineure'
   | 'mise'
@@ -992,6 +1006,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'pa'
   | 'paie'
   | 'palier'
+  | 'paliers'
   | 'panier'
   | 'panne'
   | 'panoplie'
@@ -1089,6 +1104,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'precedente'
   | 'precieux'
   | 'premier'
+  | 'preparatifs'
   | 'preparation'
   | 'presence'
   | 'present'
@@ -1196,6 +1212,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'renoncement'
   | 'renvoi'
   | 'reparation'
+  | 'repartie'
   | 'repartition'
   | 'repas'
   | 'reperes'
@@ -1251,6 +1268,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'salissures'
   | 'sans'
   | 'saturation'
+  | 'sauf'
   | 'saut'
   | 'sauvegarde'
   | 'scene'
@@ -1297,6 +1315,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'sortie'
   | 'sorts'
   | 'souffle'
+  | 'soulever'
   | 'source'
   | 'sous'
   | 'soutenu'
@@ -1334,6 +1353,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'suspendre'
   | 'suspendu'
   | 'suspendue'
+  | 'suspendus'
   | 'suspension'
   | 'symptome'
   | 'systeme'
@@ -1382,6 +1402,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'train'
   | 'trait'
   | 'traits'
+  | 'trajectoire'
   | 'trajet'
   | 'transformation'
   | 'transmise'
@@ -1389,6 +1410,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'traumatisme'
   | 'travail'
   | 'travailler'
+  | 'travaux'
   | 'tribut'
   | 'troc'
   | 'troquer'
@@ -1434,6 +1456,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'vivres'
   | 'voie'
   | 'voile'
+  | 'voit'
   | 'voix'
   | 'vol'
   | 'volee'
@@ -1442,6 +1465,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'volontaires'
   | 'volonte'
   | 'vomi'
+  | 'vortex'
   | 'vote'
   | 'voyage'
   | 'vue'
@@ -1585,6 +1609,7 @@ function choixDesFenetres(get: Get, set: SetDesClesReservees): CorpsDesChoix {
     ...choixDeLaBataille(get, set),
     ...choixDesMarches(get, set),
     ...choixDuLieu(get, set),
+    ...choixDesPreparatifs(get, set),
   } satisfies CorpsDesChoix;
 }
 
@@ -1604,6 +1629,7 @@ function sortiesDeFenetre(get: Get, set: SetDesClesReservees): SortiesDeFenetre 
     ...sortiesDuRepos(get, set),
     ...sortiesDeLEquipage(get, set),
     ...sortiesDuVoyage(get, set),
+    ...sortiesDesPreparatifs(get, set),
     ...sortiesDuLieu(get, set),
     ...sortiesDuPort(get, set),
     ...sortiesDuMarcheTerrestre(get, set),
@@ -1620,6 +1646,7 @@ function validationsDeFenetre(get: Get, set: SetDesClesReservees): ValidationsDe
     ...validationsDuMarchand(get, set),
     ...validationsDuRepos(get, set),
     ...validationsDuVoyage(get, set),
+    ...validationsDesPreparatifs(get, set),
     ...validationsDeLaSemaineEnMer(get, set),
     ...validationsDeLaCreation(get, set),
     ...validationsDeBatailleDeMasse(get, set),
@@ -1690,6 +1717,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDeLHumeur(get, set),
     ...creerActionsDesSites(get, set),
     ...creerActionsDuVoyage(get, set),
+    ...creerActionsDesPreparatifs(get, set),
     ...creerActionsDuLieu(get, set),
     ...creerActionsDesPostesDeVoyage(get, set),
     ...creerActionsDuBillet(get, set),

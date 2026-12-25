@@ -27,6 +27,7 @@ import { grantTrait } from '../engine/grantedTraits';
 import { resolveFormula, type GameOp } from '../engine/ops';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
 import { indiceSurLeProfil, slBonus, valeurSansTirage, type DrsDuCtx } from '../engine/formule';
+import { suspendSource } from '../engine/suspension';
 import { isOutOfAction, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
 import { chebyshev, distanceEntre, enUnites } from '../engine/grid';
 import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
@@ -99,6 +100,8 @@ export interface SummonOpts extends DrsDuCtx {
   label?: string;
   /** Id du sort source (absent pour un death-spawn de trait). */
   spellId?: string;
+  /** La case autour de laquelle elle surgit ; le lanceur sans elle. EDOC 13 l.443 */
+  autourDe?: Pt;
 }
 
 /** Le `kind` de ce que `caster` invoque au camp `camp`, le sien sans lui. */
@@ -120,7 +123,8 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   const count = Math.max(0, resolveFormula(summon.count, caster, undefined, undefined, undefined, undefined, undefined, opts, cat) + slBonus(opts, summon.countPerSL) - manque);
   if (poste && bien && battle) aguerrirLesRecrues(get, set, bien, poste.id);
   if (count === 0) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque })];
-  if (!battle || !scene || !caster.pos) {
+  const centre = opts.autourDe ?? caster.pos;
+  if (!battle || !scene || !centre) {
     return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
   }
   const kind = kindDeLInvoque(caster, summon.camp);
@@ -133,20 +137,24 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     const c = spawnEnemy(porteur, id, undefined, sourceSansDe, undefined, cat);
     if (revient) c.label = revient.label;
     c.kind = kind;
+    if (summon.aiControlled) c.aiControlled = true;
     if (summon.size) c.size = summon.size;
     for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, sourceSansDe, { dejaPortes: c.traits }, cat)) grantTrait(c, t, undefined, cat);
     if ('blessures' in summon && summon.blessures !== undefined) c.wounds.current = Math.min(c.wounds.max, summon.blessures);
     return c;
   };
   const premier = invoquer(0);
-  const tiles = freeTilesNear(scene, battle, caster.pos, count, premier, cat);
-  const placed: Combatant[] = [];
+  const tiles = freeTilesNear(scene, battle, centre, count, premier, cat);
+  const venues: EntreeDuJournal[] = [];
+  const source = sourceDuLot({ ...(opts.spellId ? { source: { kind: 'sort', id: opts.spellId } } : {}), ...(opts.label ? { label: opts.label } : {}) });
+  const entrer = (c: Combatant): EntreeDuJournal[] =>
+    [entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source), ...(summon.etats ?? []).flatMap((etat) => poserLEtat(c, etat, 1, cat, { auteur: caster.id, source }))];
   tiles.forEach((pos, i) => {
     const c = i === 0 ? premier : invoquer(i);
     c.pos = pos;
     if (defunt && i === 0) {
       battle.combatants[battle.combatants.indexOf(defunt)] = c;
-      placed.push(c);
+      venues.push(...entrer(c));
       return;
     }
     const cercle = summon.cercle && {
@@ -155,21 +163,17 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     c.summon = {
       byId: caster.id,
       ...(opts.label ? { label: opts.label } : {}),
-      ...(cercle ? { cercle } : opts.rounds != null ? { expiresAtRound: battle.round + opts.rounds } : {}),
+      ...(cercle ? { cercle } : opts.rounds != null && !summon.traitsSuspendus ? { expiresAtRound: battle.round + opts.rounds } : {}),
       ...(summon.despawnIfCasterDown ? { despawnIfSummonerDown: true } : {}),
       ...(opts.spellId ? { spellId: opts.spellId } : {}),
       ...(poste && bien ? { poste: { bien, id: poste.id } } : {}),
     };
+    for (const id of summon.traitsSuspendus ?? []) suspendSource(c, { category: 'traits', id }, opts.rounds != null ? { scale: 'rounds', left: opts.rounds } : { scale: 'permanent' }, opts.label ?? invoque);
     inscrireEnBataille(battle, c, caster.id);
-    placed.push(c);
+    venues.push(...entrer(c));
   });
   set({ battle: { ...battle } });
-  if (!placed.length) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) })];
-  const source = sourceDuLot({ ...(opts.spellId ? { source: { kind: 'sort', id: opts.spellId } } : {}), ...(opts.label ? { label: opts.label } : {}) });
-  return placed.flatMap((c) => [
-    entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source),
-    ...(summon.etats ?? []).flatMap((id) => poserLEtat(c, id, 1, cat, { auteur: caster.id })),
-  ]);
+  return venues.length ? venues : [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) })];
 }
 
 /**
@@ -186,7 +190,7 @@ export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, r
     if (!cercle || expiresAtRound !== undefined || !c.pos || distanceEntre(echelle, c.pos, cercle.centre) <= enUnites(cercle.rayonM, echelle, Math.floor)) continue;
     c.summon!.expiresAtRound = round + cercle.sursis;
   }
-  const gone = battle.combatants.filter((c) => {
+  return retirerLesInvocations(get, set, battle, (c) => {
     if (!c.summon) return false;
     if (c.summon.expiresAtRound != null && round >= c.summon.expiresAtRound) return true;
     if (c.summon.despawnIfSummonerDown) {
@@ -195,6 +199,12 @@ export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, r
     }
     return false;
   });
+}
+
+/** Retire de `battle` les invocations que `partie` désigne et rend leurs sorties. LDB 46 l.93, l.160 */
+export function retirerLesInvocations(get: Get, set: SetFn, battle: BattleState, partie: (c: Combatant) => boolean): EntreeDuJournal[] {
+  const cat = get().catalogue;
+  const gone = battle.combatants.filter(partie);
   if (!gone.length) return [];
   const a: Applique = [];
   for (const c of gone) sortirDeLaRencontre(c, 'finDInvocation', null, a, cat);

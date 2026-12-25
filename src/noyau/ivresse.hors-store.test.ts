@@ -58,7 +58,7 @@ const TABLEAU: NonNullable<LivreDeTest['drunkenness.json']> = {
   variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e' }, gueuleDeBois: GUEULE_5E, entries: RANGEES }],
 };
 /** `fond` et le Tableau d'Ivresse du témoin. */
-const avecLeTableau = (fond: Catalogue): Catalogue => catalogueDeTest({ ...livreDe(fond), coeur: fond.composition.coeur, 'drunkenness.json': TABLEAU });
+const avecLeTableau = (fond: Catalogue): Catalogue => catalogueDeTest({ ...livreDe(fond), 'drunkenness.json': TABLEAU });
 
 let banc: Banc;
 afterEach(() => setCadence('manuel'));

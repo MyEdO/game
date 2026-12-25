@@ -1,4 +1,4 @@
-import { INDICE_TEMPLATE, litLIndiceDeLInstance } from '../../../engine/indiceDeLInstance';
+import { ARG_TEMPLATE, INDICE_TEMPLATE, litLIndiceDeLInstance } from '../../../engine/indiceDeLInstance';
 import { matiereDOuvrageSchema } from '../grammaire/fabrication';
 import { nommerChamps } from '../grammaire/meta';
 /** LDB 62-63 ; AA ; MDG */
@@ -9,7 +9,7 @@ import {
   mecaniqueDe,
   REGIMES_DES_EFFETS_DECLENCHES,
 } from '../grammaire/mecanique';
-import { ARG_TEMPLATE, litLArgumentDeLInstance } from '../../../engine/flowCore';
+import { litLArgumentDeLInstance } from '../../../engine/flowCore';
 import { contreSchema } from '../grammaire/reference';
 import {
   enumNomme,
