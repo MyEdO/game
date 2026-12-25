@@ -9,7 +9,7 @@
  * entrée dans `CODEX_SPECS`**, que `satisfies Record<CleCodex, …>` exige ; enrichir = ajouter des
  * sections (data), pas un composant.
  */
-import { LIBELLE_DE_GRAVITE } from '../../engine/miscast';
+import { LIBELLE_DE_GRAVITE, type OpAuPeche } from '../../engine/miscast';
 import { avecSigne } from '../../lib/avecSigne';
 import { composeRollLabel } from '../rollSeam';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -114,6 +114,7 @@ import {
 import { graviteSchema } from '../../data/schemas/grammaire/campagne';
 import { trappingCategorieSchema } from '../../data/schemas/defs/trappings';
 import type { TrappingData } from '../../data/schemas/trappings.types';
+import { commandementsDe, penitencesDe } from '../../engine/magic';
 import { carriereActuelle } from '../../engine/pnjDeCarriere';
 import { garanti } from '../../lib/garanti';
 import { rangeeDuSigne } from '../../engine/creation';
@@ -150,7 +151,7 @@ import { file as fichierEvenementsMaritimes } from '../../data/schemas/defs/sea-
 import { isEchangeable } from '../../engine/cargo';
 import type { EffetDuVentEnVol } from '../../engine/airNavigation';
 import type { RiverWindEffect } from '../../engine/riverNavigation';
-import type { Formula } from '../../engine/ops';
+import type { Formula, GameOp } from '../../engine/ops';
 import { libelleDesPAIgnores } from '../../engine/armourBypass';
 import { HEAL_SKILL } from '../../engine/healing';
 import { oupsDie, tableDIncidentDeTir } from '../../data/schemas/catalogue/oups';
@@ -1351,10 +1352,9 @@ function miscastAmountLabel(a: unknown): string {
   return String(a);
 }
 
-/** Le texte général d'une op de rangée que `miscastOpRow` ne met pas en forme elle-même. */
-const texteDeLOp = humanizeOp as (o: Record<string, unknown>, cat: Catalogue) => string;
+/** Une op d'une rangée ou de son Test imbriqué ; `formuleEnMots` dit le terme de Péché de celles qu'`humanizeOp` rend. */
+function miscastOpRow(o: GameOp | OpAuPeche, cat: Catalogue): CodexRow {
 
-function miscastOpRow(o: Record<string, unknown>, cat: Catalogue): CodexRow {
   switch (o.op) {
     case 'condition': {
       const { id } = o.id as { id: string };
@@ -1387,11 +1387,8 @@ function miscastOpRow(o: Record<string, unknown>, cat: Catalogue): CodexRow {
         ? { t: 'ref', category: 'skills', id: skillId, label: refLabelAuCatalogue('skills', skill!, undefined, cat), show: `${eff}${dur ? ` (${dur})` : ''}` }
         : { t: 'kv', k: tr('codex.fiche.magie'), v: `${eff}${dur ? ` (${dur})` : ''}` };
     }
-    case 'suppressTalents':
-      if (!o.talents || o.durationDays == null) return { t: 'text', text: texteDeLOp(o, cat) };
-      return { t: 'kv', k: tr('codex.fiche.talentsSuspendus'), v: tr('codex.fiche.jourS2', { v: (o.talents as { id: string }[]).map((x) => refLabelAuCatalogue('talents', x, undefined, cat)).join(', '), v2: miscastAmountLabel(o.durationDays) }) };
     case 'deitySkillMod': {
-      const dur = o.durationHours != null ? tr('codex.fiche.heureS', { v: miscastAmountLabel(o.durationHours) }) : tr('codex.fiche.jourS', { v: miscastAmountLabel(o.durationDays) });
+      const dur = 'durationHours' in o ? tr('codex.fiche.heureS', { v: miscastAmountLabel(o.durationHours) }) : tr('codex.fiche.jourS', { v: miscastAmountLabel(o.durationDays) });
       const qui = o.pick === 'all' ? tr('codex.fiche.toutes') : tr('codex.fiche.uneTireeAuHasard');
       return { t: 'kv', k: tr('codex.fiche.competencesAssocieesAuDieu'), v: `${o.unite === 'dr' ? montantAffiche({ dr: o.mod as number }) : (o.mod as number)} (${qui} ; ${dur})` };
     }
@@ -1400,7 +1397,7 @@ function miscastOpRow(o: Record<string, unknown>, cat: Catalogue): CodexRow {
     case 'prayerForAction':
       return { t: 'kv', k: tr('codex.fiche.action'), v: tr('codex.fiche.testDePriereImposeRoundS', { v: miscastAmountLabel(o.durationRounds) }) };
     default:
-      return { t: 'text', text: texteDeLOp(o, cat) };
+      return { t: 'text', text: humanizeOp(o as GameOp, cat) };
   }
 }
 
@@ -2496,12 +2493,19 @@ const CODEX_SPECS = {
     label: 'codex.fiche.dieux', genre: 'codex.genre.dieux', group: 'magie',
     build: (_bibliotheque, cat) => collectionDuCatalogue('gods', cat).map((c) => depuisEnveloppe(c, {
       sub: c.title,
+      meta: facts(
+        fact(tr('codex.fiche.commandements'), commandementsDe(c.id, cat).map((k) => `${k.label} (${tr('codex.fiche.peche', { n: k.peche, s: pluriel(k.peche) })})`).join(' ; ')),
+        fact(tr('codex.fiche.penitences'), penitencesDe(c.id, cat).map((p) => p.label).join(' ; ')),
+      ),
       sections: sections(
         chips(tr('codex.fiche.aspectDe'), c.aspectDe ? [idRefRow('gods', c.aspectDe.id, undefined, undefined, cat)] : []),
+        chips(tr('codex.fiche.serviteurDivin'), c.serviteur ? [idRefRow('creatures', c.serviteur.id, undefined, undefined, cat)] : []),
+        chips(tr('codex.fiche.cadenceDesActesDeFoi'), commandementsDe(c.id, cat).length || penitencesDe(c.id, cat).length ? [idRefRow('regles', 'actes-de-foi', undefined, undefined, cat)] : []),
         chips(tr('codex.fiche.benedictions'), c.blessings.map((id) => idRefRow('spells', id, undefined, undefined, cat))),
+        chips(tr('codex.fiche.benedictionsAuChoix'), c.prieresAuChoix ? [{ t: 'text', text: tr('codex.fiche.parTalentDePriere', c.prieresAuChoix) }] : []),
         chips(tr('codex.fiche.miracles'), c.miracles.map((id) => idRefRow('spells', id, undefined, undefined, cat))),
         chips(tr('codex.fiche.sortsDuChaos'), (c.chaosSpells ?? []).map((id) => idRefRow('spells', id, undefined, undefined, cat))),
-        chips(tr('codex.fiche.competencesAssociees'), (c.associatedSkills ?? []).map((id) => idRefRow('skills', id, undefined, undefined, cat))),
+        chips(tr('codex.fiche.competencesAssociees'), c.associatedSkills.map((id) => idRefRow('skills', id, undefined, undefined, cat))),
       ),
     }, cat)),
   },

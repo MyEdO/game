@@ -15,6 +15,7 @@
 //     seulement un filet mort : un motif de cette liste sans AUCUNE correspondance est une erreur
 //     (motif obsolète, cf. la même règle sur `CONCEPTS` de `build-vocabulaire.mjs`).
 export const FILE_CONCEPTS = new Map([
+  ['src/engine/actesReconnus.ts', 'Actes reconnus : ce qu\'un fait accompli vérifie (Motivation, commandements d\'un dieu), et sa période'],
   ['src/engine/acquisitionTalents.ts', 'Acquisition et retrait des Talents, Maxi'],
   ['src/engine/activeFlags.ts', "Drapeaux d'effet actif : consommation, relance gratuite"],
   ['src/engine/activities.ts', 'Activités hors combat : contexte, issues, bandes de résultat'],

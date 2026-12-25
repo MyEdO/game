@@ -93,6 +93,8 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onToucheMalgreLaDefense: 'Touché malgré sa défense réussie', onOwnTestFailed: 'En échouant à un Test', onOwnTestPassed: 'En réussissant un Test',
     onObjetUtilise: 'En utilisant l’objet',
     onGainDeCorruption: 'En gagnant un Point de Corruption',
+    onAgression: 'En s’en prenant à quelqu’un', onPort: 'En portant ou prenant en main un objet',
+    onActivite: 'En accomplissant une Activité', onAugmentation: 'En augmentant une Caractéristique',
     onBoisson: 'En buvant de l’alcool', onIssueChoisie: 'Après un Test dont il a décidé l’issue',
   }],
   ['op corruption.align', chaosAlignSchema, {

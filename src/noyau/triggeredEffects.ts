@@ -27,6 +27,7 @@ import { refKey } from '../engine/careerSlots';
 import {
   CATEGORY_BY_SOURCE_KIND,
   memeLancer,
+  type CharKey,
   type Combatant,
   type Weapon,
   type HitLocation,
@@ -40,10 +41,18 @@ import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { auteurDeLEffet, cleDeDe, type DemandeDe, type OpsCtx, type PassiveMod } from '../engine/ops';
+import {
+  auteurDeLEffet,
+  cleDeDe,
+  type DemandeDe,
+  type GameOp,
+  type OpsCtx,
+  type PassiveMod,
+} from '../engine/ops';
 import type { PouvoirRechargeable } from '../engine/recharge';
 import { nomDeSource } from '../engine/faits';
 import { garanti } from '../lib/garanti';
+import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { libelleDeLEntite } from './codex/humanize';
 import { onLabel } from './codex/triggerLabels';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -88,21 +97,36 @@ import {
   combatTestPenalty,
   difficulteDeLEtat,
   pionsRetirables,
+  effetsAPenitence,
   pionsQuiBlessent,
 } from '../engine/conditions';
 import { passiveMods } from '../engine/trauma';
 import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
-import { echeancesFranchies, estPeriodeDHorloge } from '../engine/clock';
+import { estPeriodeDHorloge } from '../engine/clock';
+import {
+  accomplirEnConscience,
+  acteDejaPaye,
+  acteVise,
+  cleDuConsentement,
+  estUnGesteFerme,
+  periodeEcoulee,
+  type FaitAccompli,
+  type LaissezPasser,
+} from '../engine/actesReconnus';
+import { actesDeFoiDe, aUneFauteARacheter, commandementsDe, penitencesDe, culteDe, TEST_DE_PRIERE } from '../engine/magic';
 import { modeleDe } from '../engine/modeleDeProgression';
-import { viseLeTest } from '../engine/talentsPossedes';
 import { lieuDuGroupe } from './worldMap';
 import { pushDie, surfaceOf } from './rollSeam';
 import { ouiOuNon } from './noeudDeChoix';
 import { rollSansPilote } from './testSansFenetre';
 import { battleRng } from './battleRng';
+import { getTestPolicy } from '../engine/testPolicy';
 import type { CodexTarget } from '../engine/ruleRefs';
 import { jaugesDuPorteur, tientLaJauge } from '../engine/jauges';
-import { autresDuLien, porteurParId, possessionEnJeu, tientLeTour } from './monde/combatants';
+import { auteurDeLActe } from './mount';
+import { autresDuLien, actorIn, inBattleId, porteurParId, possessionEnJeu, tientLeTour } from './monde/combatants';
+import { touchActors } from './combatOrParty';
+
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, isEngaged, resteEngageAuRoundSuivant } from '../engine/engagement';
 import { cranDeTaille } from '../engine/size';
@@ -118,6 +142,10 @@ import { echelleDe } from '../geometry/grid';
 import { isHeld } from '../engine/capabilities';
 import { activeSymptoms } from '../engine/disease';
 import type { TraitInstance } from '../engine/statEntry';
+import { matchOutcomes } from '../engine/activities';
+import { isFumble } from '../engine/oups';
+import { viseLeTest } from '../engine/talentsPossedes';
+import { tablesPosees } from './tablesPosees';
 import { contexteDuJet, difficulteDeLArg, type JetDeTest } from '../engine/tests';
 import { contexteDesEtats, rawCombatTestBase } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
@@ -125,7 +153,6 @@ import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { cibleEnVue, isAfflictionActive, type CibleEnVue, type PsychAffliction } from '../engine/psychology';
 import { estCibleType } from '../engine/psych/ciblage';
 import { sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
-import type { GameOp } from '../engine/ops';
 import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
 import { determinationDe, effectiveTalents, resolveMax } from '../engine/talentEffects';
 import { niveauDuTalent } from '../engine/talentsPossedes';
@@ -202,7 +229,7 @@ function sourceDeFiche(c: Combatant, it: ItemInstance, agit: boolean, resolveTra
 /**
  * SOURCE UNIQUE d'énumération des sources d'effet DÉCLENCHÉ d'un combattant — TOUS les KINDS en UN endroit :
  * Atouts d'arme (`weapon.onHitEffects`), objets portés ou tenus (`TrappingData.effects`) et leurs Qualités, Traits, Qualités de l'arme du coup, Talents, symptômes, MUTATIONS,
- * effets actifs (`ActiveEffect.effects`), effets d'un passif ou d'une aura (op `effetsDeclenches`), JAUGES tenues, règles optionnelles actives, Motivation, ÉTATS,
+ * effets actifs (`ActiveEffect.effects`), effets d'un passif ou d'une aura (op `effetsDeclenches`), JAUGES tenues, règles optionnelles actives, Motivation, foi, ÉTATS,
  * états PSY. Chaque source
  * est taguée `key`/`cap`/`label` (+ `stacks` pour les statuts, pions réduits d'une capacité de la cible).
  * TOUT le reste en DÉRIVE (zéro énumérateur parallèle) : `fireTriggers` (via `sourcesHorsStatut` +
@@ -210,7 +237,7 @@ function sourceDeFiche(c: Combatant, it: ItemInstance, agit: boolean, resolveTra
  * COLLECTEUR jumeau de fin de Round (`collectRoundEndTestSteps`, combat/triggeredTest — les Tests d'un
  * héros MANUEL deviennent des étapes de cascade au lieu d'être joués inline). AJOUTER UN
  * KIND = ICI seulement. Ordre FIGÉ (enchant → objets portés et leurs Qualités → traits → atouts → talents → symptômes → mutations →
- * effets actifs → passifs → jauges → règles optionnelles → Motivation → États → psy) = déroulé RNG déterministe. */
+ * effets actifs → passifs → jauges → règles optionnelles → Motivation → foi → États → psy) = déroulé RNG déterministe. */
 export function effectSourcesOf(
   actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
@@ -258,7 +285,7 @@ export function effectSourcesOf(
     if (m.src && effects.length) out.push({ effects, cap: 1, key: `passif:${i}:${refKey(m.src.category, m.src.id)}`, label: refLabel(m.src.category, { id: m.src.id }, undefined, cat) });
   }
   for (const j of jaugesDuPorteur('personnage', cat)) if (j.effects?.length && tientLaJauge(actor, j, cat)) out.push({ effects: withSource(j.effects, { kind: 'jauge', id: j.id }), cap: 1, key: `jauge:${j.id}`, label: j.label });
-  out.push(...sourcesDesRegles(actor, cat), ...sourceDeLaMotivation(actor, cat), ...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
+  out.push(...sourcesDesRegles(actor, cat), ...sourceDeLaMotivation(actor, cat), ...sourceDeLaFoi(actor, cat), ...sourceDesPenitences(actor, cat), ...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
   return out;
 }
 
@@ -274,47 +301,116 @@ function sourcesDesRegles(actor: Combatant, cat: Catalogue): TriggerSource[] {
     ? [{ effects: withSource(r.effects, { kind: 'regleOptionnelle', id: r.id }), cap: 1, key: `regle:${r.id}`, label: r.label }] : []));
 }
 
-/** La Motivation de `actor` : chaque acte où le jeu la reconnaît lui rend la Détermination de la règle `motivation` ; ruineuse,
- *  sous sa règle optionnelle, le joueur peut en prendre de plus contre de la Corruption, tant que sa réserve en a la place.
- *  LDB 17 l.81-83 ; GMB 30 l.129-131 */
-function sourceDeLaMotivation(actor: Combatant, cat: Catalogue): TriggerSource[] {
+/** La Motivation de `actor` sous son modèle, ce que rend un de ses actes et ces actes. LDB 17 l.81-83 */
+function motivationDe(actor: Combatant, cat: Catalogue): { id: string; label: string; ruineuse?: true; determination: number; actes: ActeReconnu[] } | undefined {
   const m = actor.motivation && modeleDe(actor).motivation ? entreeDe('motivations', actor.motivation, cat) : undefined;
-  if (!m) return [];
-  const reglage = entreeDe('regles', 'motivation', cat);
-  const { determination, uneFoisPar } = garanti(reglage?.acteReconnu, 'motivation', 'Détermination d’un acte reconnu');
-  const gain = flowFromEffects<EffectOp>([{ type: 'ops', ops: [{ op: 'gainResource', resource: 'determination', amount: determination }] }]);
-  const echange = m.ruineuse && regleActive('motivations-ruineuses', cat) && determinationDe(actor) + determination < resolveMax(actor, cat)
-    ? garanti(reglage?.acteRuineux, 'motivation', 'échange d’un acte ruineux') : undefined;
+  if (!m) return undefined;
+  const { determination, uneFoisPar } = garanti(entreeDe('regles', 'motivation', cat)?.acteReconnu, 'motivation', 'Détermination d’un acte reconnu');
+  return { id: m.id, label: m.label, ...(m.ruineuse ? { ruineuse: true as const } : {}), determination, actes: m.reconnue.map(({ id, label: _label, maison: _maison, ...acte }) => ({ ...acte, cle: `${m.id}/${id}`, uneFoisPar })) };
+}
+
+/** Le Flow qui ne joue que `ops`. */
+const flowDeSesOps = (ops: GameOp[]): TriggeredEffect['flow'] => flowFromEffects<EffectOp>([{ type: 'ops', ops }]);
+
+/** L'effet d'un acte reconnu : `flow` sur le porteur, à chaque acte. */
+const effetDeLActe = (acte: ActeReconnu, flow: TriggeredEffect['flow']): TriggeredEffect => ({ trigger: acte.trigger, on: 'soi', flow, acte });
+
+/** La Motivation de `actor` : chaque acte où le jeu la reconnaît lui rend la Détermination de la règle `motivation`, tant
+ *  qu'elle n'est pas à son maximum ; ruineuse, sous sa règle optionnelle, le joueur peut en prendre de plus contre de la
+ *  Corruption, tant que sa réserve en a la place. LDB 17 l.81-83 ; GMB 30 l.129-131 */
+function sourceDeLaMotivation(actor: Combatant, cat: Catalogue): TriggerSource[] {
+  const m = motivationDe(actor, cat);
+  if (!m || determinationDe(actor) >= resolveMax(actor, cat)) return [];
+  const gain = flowDeSesOps([{ op: 'gainResource', resource: 'determination', amount: m.determination }]);
+  const echange = m.ruineuse && regleActive('motivations-ruineuses', cat) && determinationDe(actor) + m.determination < resolveMax(actor, cat)
+    ? garanti(entreeDe('regles', 'motivation', cat)?.acteRuineux, 'motivation', 'échange d’un acte ruineux') : undefined;
   const flow: TriggeredEffect['flow'] = echange ? { kind: 'sequence', etapes: [gain, {
     kind: 'choix', auJoueur: true, invite: tr('eff.motivationRuineuse', { ...echange }),
-    options: ouiOuNon(flowFromEffects<EffectOp>([{ type: 'ops', ops: [{ op: 'gainResource', resource: 'determination', amount: echange.determination }, { op: 'corruption', amount: echange.corruption }] }])),
+    options: ouiOuNon(flowDeSesOps([{ op: 'gainResource', resource: 'determination', amount: echange.determination }, { op: 'corruption', amount: echange.corruption }])),
   }] } : gain;
+  return [{ key: `motivation:${m.id}`, cap: 1, label: m.label, effects: withSource(m.actes.map((acte) => effetDeLActe(acte, flow)), { kind: 'motivation', id: m.id }) }];
+}
+
+/** La foi de `actor` : chaque commandement de son dieu qu'il a consenti à enfreindre lui vaut ses Points de Péché.
+ *  LDB 40 l.25-31 */
+function sourceDeLaFoi(actor: Combatant, cat: Catalogue): TriggerSource[] {
+  const commandements = commandementsDe(culteDe(actor, cat), cat);
+  if (!commandements.length) return [];
+  const [{ dieu }] = commandements;
   return [{
-    key: `motivation:${m.id}`, cap: 1, label: m.label,
-    effects: withSource(m.reconnue.map(({ id, trigger, test, parLieu }) => ({ trigger, on: 'soi', flow, acte: { cle: `${m.id}/${id}`, uneFoisPar, test, parLieu } })), { kind: 'motivation', id: m.id }),
+    key: `dieu:${dieu}`, cap: 1, label: refLabel('gods', { id: dieu }, undefined, cat),
+    effects: withSource(commandements.map(({ id: _id, label: _label, maison: _maison, dieu: _dieu, peche, ...acte }) => effetDeLActe({ ...acte, consenti: true }, flowDeSesOps([{ op: 'sinMod', amount: peche }]))), { kind: 'dieu', id: dieu }),
+  }];
+}
+
+/** Le Test d'absolution qu'offre un acte de pénitence : celui de l'Activité `penitence`, ses issues de réussite par palier.
+ *  LDB 40 l.50, l.100 ; ACE 12 l.15 */
+function flowDAbsolution(cat: Catalogue): TriggeredEffect['flow'] {
+  const activite = garanti(entreeDe('activities', 'penitence', cat), 'penitence', 'Activité');
+  const { paliers } = getTestPolicy(cat);
+  // Sans Pénitence due, rien à achever.
+  const ops = (sl: number) => matchOutcomes(activite, { issue: issueDeMarge(sl), roll: null }, cat).flatMap((b) => b.ops ?? []).filter(({ op }) => op !== 'penitenceAchevee');
+  const issue = (sl: number): TriggeredEffect['flow'] => flowDeSesOps(ops(sl));
+  const seuils = [0, paliers.normal, paliers.impressionnant, paliers.stupefiant];
+  const reussite = seuils.slice(1).filter((sl, i) => !memeJsonCanonique(ops(sl), ops(seuils[i]))).reduce<TriggeredEffect['flow']>(
+    (dessous, value) => ({ kind: 'si', condition: { kind: 'slThreshold', op: '>=', value }, alors: issue(value), sinon: dessous }), issue(0));
+  return { kind: 'test', test: { ...garanti(activite.tests?.[0], activite.id, 'Test'), label: activite.label }, reussite, echec: EMPTY_FLOW };
+}
+
+/** Les pénitences de `actor` : chaque acte de son culte achève les Pénitences qu'il doit, ou, sans aucune due, lui offre de se
+ *  faire absoudre du Péché qu'il porte. LDB 40 l.50, l.81-86, l.100 */
+function sourceDesPenitences(actor: Combatant, cat: Catalogue): TriggerSource[] {
+  const penitences = penitencesDe(culteDe(actor, cat), cat);
+  const due = effetsAPenitence(actor).length > 0;
+  if (!penitences.length || !aUneFauteARacheter(actor)) return [];
+  const [{ dieu, cle }] = penitences;
+  return [{
+    key: cle, cap: 1, label: refLabel('gods', { id: dieu }, undefined, cat),
+    effects: withSource(penitences.map(({ id: _id, label: _label, maison: _maison, dieu: _dieu, ...acte }): TriggeredEffect => (due
+      ? effetDeLActe(acte, flowDeSesOps([{ op: 'penitenceAchevee' }]))
+      : { trigger: acte.trigger, on: 'soi', flow: flowDAbsolution(cat), acte, optional: true })), { kind: 'dieu', id: dieu }),
   }];
 }
 
 /** La clé de l'acte `acte` à la scène, ou hors scène au lieu du groupe, quand il compte par lieu. LDB 17 l.83 */
 const cleDeLActe = (s: Jeu, { cle, parLieu }: ActeReconnu): string => (parLieu ? `${cle}@${s.scene?.id ?? lieuDuGroupe(s)?.id ?? ''}` : cle);
 
-/** La période `uneFoisPar` a-t-elle tourné depuis la minute `depuis` ? */
-const periodeEcoulee = (depuis: number, now: number, uneFoisPar: ActeReconnu['uneFoisPar'], cat: Catalogue): boolean =>
-  echeancesFranchies(depuis, now, uneFoisPar, depuis, cat).length > 0;
+/** L'acte `acte` a-t-il déjà payé `c` de la période, au lieu où il compte ? LDB 17 l.83 */
+const dejaPaye = (s: Jeu, c: Combatant, acte: ActeReconnu, cat: Catalogue): boolean => acteDejaPaye(c, { ...acte, cle: cleDeLActe(s, acte) }, s.gameTime, cat);
 
-/** L'acte `acte` de `c` paie-t-il : le Test joué est celui qu'il exige, et il n'a pas payé de la période. LDB 17 l.81-83 */
-function acteAPayer(s: Jeu, c: Combatant, acte: ActeReconnu, jet: JetDeTest | undefined, cat: Catalogue): boolean {
-  if (acte.test && !(jet && viseLeTest(acte.test, { ...jet, ...jet.teste }, cat))) return false;
-  const paye = c.actesReconnus?.[cleDeLActe(s, acte)];
-  return determinationDe(c) < resolveMax(c, cat) && (paye === undefined || periodeEcoulee(paye, s.gameTime, acte.uneFoisPar, cat));
+/** Une offre de l'acte `acte` attend-elle la réponse de `c`, à la fenêtre ou dans la pile ? LDB 40 l.100 */
+const offreSansReponse = (s: Jeu, c: Combatant, { cle }: ActeReconnu): boolean =>
+  [s.pendingCascade, ...s.suspendedCascades].some((k) => k?.participants.some((e, i) => i >= k.cursor && e.actorId === c.id && e.meta?.acteOffert?.cle === cle));
+
+/** `c` accepte ce qu'offre l'acte `acte` : il le paie, et le rend `true`, sauf s'il a déjà payé de la période. LDB 40 l.100 */
+export function prendreLActe(get: Get, c: Combatant, acte: ActeReconnu): boolean {
+  const s = get();
+  const cat = catalogueDu(s);
+  if (dejaPaye(s, c, acte, cat)) return false;
+  payerLActe(s, c, acte, cat);
+  return true;
 }
 
-/** Note sur `c` que l'acte `acte` vient de payer, et oublie ceux dont la période a tourné. LDB 17 l.83 */
+/** L'acte `acte` de `c` paie-t-il : il n'a pas payé de la période, et le fait accompli est celui qu'il vise ; un acte à
+ *  consentir, celui auquel `c` a consenti, sa victime jugée à la porte (`franchirLaPorte`), car le coup la change.
+ *  LDB 17 l.81-83 ; LDB 40 l.25-31 */
+function acteAPayer(s: Jeu, c: Combatant, acte: ActeReconnu, fait: FaitAccompli, cat: Catalogue): boolean {
+  if (dejaPaye(s, c, acte, cat)) return false;
+  if (!acte.consenti) return acteVise(acte, c, fait, cat);
+  return !!c.infractionsConsenties?.includes(cleDuConsentement(acte.cle, fait.victime)) && acteVise({ ...acte, cible: undefined }, c, fait, cat);
+}
+
+/** Note sur `c` que l'acte `acte` vient de payer, consentement consommé, et oublie ceux dont la période a tourné.
+ *  LDB 17 l.83 ; LDB 40 l.25-31 */
 function payerLActe(s: Jeu, c: Combatant, acte: ActeReconnu, cat: Catalogue): void {
-  c.actesReconnus = {
-    ...Object.fromEntries(Object.entries(c.actesReconnus ?? {}).filter(([, paye]) => !periodeEcoulee(paye, s.gameTime, acte.uneFoisPar, cat))),
-    [cleDeLActe(s, acte)]: s.gameTime,
+  const culte = culteDe(c, cat);
+  const periodes = new Map([...motivationDe(c, cat)?.actes ?? [], ...commandementsDe(culte, cat), ...penitencesDe(culte, cat)].map((a) => [a.cle, a.uneFoisPar]));
+  const court = ([cle, paye]: [string, number]): boolean => {
+    const uneFoisPar = estUnGesteFerme(cle) ? actesDeFoiDe(cat).gesteFerme : periodes.get(cle.split('@')[0]);
+    return uneFoisPar !== undefined && !periodeEcoulee(paye, s.gameTime, uneFoisPar, cat);
   };
+  c.actesReconnus = { ...Object.fromEntries(Object.entries(c.actesReconnus ?? {}).filter(court)), [cleDeLActe(s, acte)]: s.gameTime };
+  if (acte.consenti) c.infractionsConsenties = c.infractionsConsenties?.filter((cle) => cle !== acte.cle && !cle.startsWith(`${acte.cle}@`));
 }
 
 /** `c` porte-t-il ce qui l'expose chaque jour à une Influence corruptrice : une source dont l'effet `onHorloge` quotidien sur `soi`
@@ -577,6 +673,10 @@ export interface TriggerCtx {
   exercices?: { n: number };
   /** Le Test dont l'issue se joue (`jouerLIssueDuTest`). */
   test?: JetDeTest;
+  /** Ce que met en usage, accomplit ou augmente le porteur (`onPort`, `onActivite`, `onAugmentation`). */
+  objets?: FaitAccompli['objets'];
+  activite?: FaitAccompli['activite'];
+  caracteristique?: FaitAccompli['caracteristique'];
   /** Pose le drapeau `deferInteractiveTest` sur la résolution d'un Test routé : un porteur SURFACÉ
    *  (`surfaceOf` — un siège humain QUELCONQUE le tient, cadence manuelle) ne pousse PAS son étape ICI
    *  (la cascade n'est pas ouverte au moment où le hook `end-of-round` diffuse) — elle est COLLECTÉE par
@@ -654,7 +754,7 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
       : runPureFlowLines(c, porteur, branch, { ...ctx, caster: porteur, issue }, () => conditionCtxDe(get()).monde))];
   }, {
     modifier: combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill?.id }, cat) + apports.value,
-    dr: apports.dr, ...contexteDuJet(ft),
+    dr: apports.dr, ...contexteDuJet(ft), set, tue: ctx.issueTue,
   });
 }
 
@@ -756,7 +856,7 @@ export function ciblesDeLEffet(
   if (eff.coupCritique && !estUnCoupCritique(ctx.origine)) return aucune;
   if (ctx.sansBlessureCritique && !eff.coupCritique) return aucune;
   const cat = catalogueDu(get());
-  if (eff.acte && !acteAPayer(get(), actor, eff.acte, ctx.test, cat)) return aucune;
+  if (eff.acte && !acteAPayer(get(), actor, eff.acte, { trigger, victime: ctx.victim, objets: ctx.objets, activite: ctx.activite, caracteristique: ctx.caracteristique, test: ctx.test }, cat)) return aucune;
   const ciblage = targetsFor(get, actor, eff, ctx, cat);
   if ('demande' in ciblage) return ciblage;
   const cibles = ciblage.cibles.filter((t) =>
@@ -775,8 +875,9 @@ export function ciblesDeLEffet(
     // `collectRoundEndTestSteps`). IA / cadence auto ne l'exercent JAMAIS — ni décision silencieuse ni
     // jet caché (la sortie rationnelle de l'IA — plus d'ennemi en vue — est déjà l'effet AUTO de
     // psychology.json). MÊME prédicat que la porte du choix (`resolveFlowChoice`) et que celle du Test
-    // (`resolveFlowTest`) : décider, dépenser et rouler appartiennent au MÊME siège.
-    && !(eff.optional && !surfaceOf(get, t.id)));
+    // (`resolveFlowTest`) : décider, dépenser et rouler appartiennent au MÊME siège. L'offre d'un acte reconnu se prend
+    // d'office hors combat.
+    && !(eff.optional && !surfaceOf(get, t.id) && !(eff.acte && !inBattleId(get().battle, t.id))));
   return cibles.length ? lierLesValeurs(actor, eff, cibles, ctx, cat) : aucune;
 }
 
@@ -842,6 +943,9 @@ export function figerLEvenement(s: ReturnType<Get>, porteur: Combatant, eff: Tri
   });
   return walkFlow(fige, (n) => (n.kind === 'effet' ? 'stop' : undefined)) ? undefined : { ...eff, flow: fige };
 }
+
+/** `eff` attend-il la réponse de son porteur (`flowOffert`) ? */
+const estOffert = (eff: TriggeredEffect): boolean => !!eff.optional && flowHasTest(eff.flow);
 
 /** Le Flow qu'un porteur SURFACÉ joue pour `eff` : un effet OPT-IN est emballé dans un nœud `choix`
  *  (Oui/Renoncer) — le « Vous pouvez » RAW devient une étape de choix. */
@@ -918,7 +1022,7 @@ export function applyTriggeredEffects(
     const frappes = flowHasFreeAttack(declare.flow) ? ctx.frappes : undefined;
     if (declare.trigger !== trigger || (flowHasFreeAttack(declare.flow) && !frappes)) continue;
     const eff = figerLEvenement(get(), actor, declare);
-    if (!eff) continue;
+    if (!eff || (eff.acte && estOffert(eff) && offreSansReponse(get(), actor, eff.acte))) continue;
     const ciblage = ciblesDeLEffet(get, actor, eff, trigger, { ...ctx, engagedAdvantageGap: gap });
     if ('cibles' in ciblage && !ciblage.cibles.length) continue;
     // Le contexte de la touche (`woundsDealt`/`margin→sl`/`location`/`attackKind`) voyage dans l'opsCtx pour les Conditions `si`.
@@ -945,7 +1049,7 @@ export function applyTriggeredEffects(
     }
     for (const t of ciblage.cibles) {
       if (ctx.exercices) ctx.exercices.n++;
-      if (eff.acte) payerLActe(etat, actor, eff.acte, cat);
+      if (eff.acte && !estOffert(eff)) payerLActe(etat, actor, eff.acte, cat);
       if (frappes && ctx.set) {
         const flowCtx = contexte();
         const [freeAttack, label] = [{ key: frappes.key }, nomDeSource(flowCtx)];
@@ -982,7 +1086,7 @@ export function exercerSurLaCible(
     // Le gain et l'entretien des États confient leur suite à la cascade pendant le Test.
     // Les effets opt-in passent par le même Flow de choix.
     if (set) {
-      routeTriggeredTest(get, set, t, actor, flowOffert(eff), flowCtx, eff.trigger === 'onGainCondition' || eff.trigger === 'onEtatPsychologique' || eff.trigger === 'onRoundEnd' || eff.trigger === 'onHorloge');
+      routeTriggeredTest(get, set, t, actor, flowOffert(eff), flowCtx, eff.trigger === 'onGainCondition' || eff.trigger === 'onEtatPsychologique' || eff.trigger === 'onRoundEnd' || eff.trigger === 'onHorloge', estOffert(eff) ? eff.acte : undefined);
       return designee;
     }
     return eff.optional ? designee : [...designee, ...resoudreSansRouteur(t, actor, eff.flow, flowCtx, get, set)];
@@ -1045,31 +1149,37 @@ let issueEnCours = false;
  *  (`src/test-setup.ts`, `isolate:false`). */
 export function resetIssueDuTest(): void { issueEnCours = false; }
 
-/** L'issue d'un Test joué : réussi ou non, son DR, le Test. */
-export interface IssueDuTest { reussi: boolean; sl: number; jet: JetDeTest }
+/** L'issue d'un Test joué : réussi ou non, son DR, son dé naturel (`null` : aucun dé, ou un dé dont la Colère s'est jouée au
+ *  corps du geste), le Test, `tue` : elle naît d'une issue de Test, seule sa Colère se joue, comme à l'égalité d'un Test
+ *  opposé (`statuQuo`) ; `peche` : les Points de Péché d'avant le Test, absents quand rien n'a pu les changer depuis.
+ *  LDB 40 l.36, l.46 */
+export interface IssueDuTest { reussi: boolean; sl: number; de: number | null; jet: JetDeTest; tue?: boolean; peche?: number; statuQuo?: true }
 
 /**
  * ÉMETTEUR UNIQUE de l'issue d'un Test du porteur (`DECLENCHEURS_DE_L_ISSUE_D_UN_TEST`) : `onOwnTestPassed` s'il est
- * réussi, `onOwnTestFailed` sinon ; un statu quo n'est ni l'un ni l'autre, et n'appelle pas. `sl`, le DR du Test, alimente
+ * réussi, `onOwnTestFailed` sinon ; un statu quo n'est ni l'un ni l'autre. `sl`, le DR du Test, alimente
  * `ctx.margin`→`ctx.issue` des paliers `slThreshold` ; `jet`, le Test joué. Garde-fous : (a) EARLY-OUT si
- * l'acteur est mort ou ne porte aucune source de ce déclencheur ; (b) RÉ-ENTRANCE : inerte si déjà en cours d'émission. `actor` : le Combatant ou son id. CADENCE-AWARE : `set` fourni ⇒ un
- * sous-Test est routé (héros → modale influençable ; PNJ → inline) ; absent ⇒ inline. La ré-entrance tient dans les deux
+ * l'acteur est mort ou ne porte aucune source de ce déclencheur ; (b) RÉ-ENTRANCE : inerte si déjà en cours d'émission. La Colère d'un
+ * Test de Prière se joue hors de ces deux garde-fous (`jouerLaColereDuTest`), dès que `set` est fourni. LDB 40 l.36, l.46. `actor` : le Combatant ou son id. CADENCE-AWARE : `set` fourni ⇒ un
+ * sous-Test est routé (héros → modale influençable ; PNJ → inline) ; absent, ou `enLigne` ⇒ inline. La ré-entrance tient dans les deux
  * cadences (drapeau module pour l'inline synchrone, tampon `issueTue` sur l'étape de cascade).
  */
 export function jouerLIssueDuTest(
-  get: Get, actor: Combatant | string, opts: IssueDuTest & { set?: SetFn },
+  get: Get, actor: Combatant | string, opts: IssueDuTest & { set?: SetFn; enLigne?: true },
 ): EntreeDuJournal[] {
-  if (issueEnCours) return [];
   const a = typeof actor === 'string' ? porteurParId(get(), actor) : actor;
   if (!a || a.dead) return [];
+  const colere = opts.set && viseLeTest(TEST_DE_PRIERE, opts.jet.teste, catalogueDu(get()))
+    ? tablesPosees().jouerLaColereDuTest(get, opts.set, a, { de: opts.de, maladresse: opts.de !== null && isFumble(opts.de, opts.reussi), peche: opts.peche }) : [];
+  if (issueEnCours || opts.tue || opts.statuQuo) return colere;
   const etat = get();
   const cat = catalogueDu(etat);
   const trigger = opts.reussi ? 'onOwnTestPassed' : 'onOwnTestFailed';
-  if (!effectSourcesOf(a, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat).some((s) => s.effects.some((e) => e.trigger === trigger))) return [];
+  if (!effectSourcesOf(a, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat).some((s) => s.effects.some((e) => e.trigger === trigger))) return colere;
   issueEnCours = true;
   try {
-    const ctx = { margin: opts.sl, test: opts.jet, set: opts.set };
-    return opts.reussi ? fireTriggers(get, a, 'onOwnTestPassed', ctx) : fireTriggers(get, a, 'onOwnTestFailed', ctx);
+    const ctx = { margin: opts.sl, test: opts.jet, set: opts.enLigne ? undefined : opts.set };
+    return [...colere, ...(opts.reussi ? fireTriggers(get, a, 'onOwnTestPassed', ctx) : fireTriggers(get, a, 'onOwnTestFailed', ctx))];
   } finally {
     issueEnCours = false;
   }
@@ -1096,6 +1206,34 @@ export function jouerLIssueChoisie(get: Get, set: SetFn, actorId: string, de: Co
     .find(({ effects: [{ source: s }] }) => !!s && CATEGORY_BY_SOURCE_KIND[s.kind] === de.category && s.id === de.id);
   return source ? applyTriggeredEffects(get, c, source.effects, 'onIssueChoisie', { set, stacks: source.stacks }) : [];
 }
+
+/** Joue `emettre` sur le membre `heroId` relu de l'état, ses lignes au journal, et propage ce qu'il a changé. */
+export function accomplirLActe(get: Get, set: SetFn, heroId: string, emettre: (heros: Combatant) => EntreeDuJournal[]): void {
+  const heros = actorIn(get(), heroId);
+  if (!heros) return;
+  const lignes = emettre(heros);
+  set(touchActors(get()));
+  if (lignes.length) get().ecrireAuJournal(lignes);
+}
+
+/** ÉMETTEUR UNIQUE d'un acte admis (`passe`), celui de `c` (`auteurDeLActe`), par lequel `porteur` s'en prend à `victime`, à sa résolution. LDB 40 l.25-31 */
+export const jouerLAgression = (get: Get, set: SetFn, _passe: LaissezPasser, porteur: Combatant, victime: Combatant): EntreeDuJournal[] => {
+  const c = auteurDeLActe(get().battle, porteur, catalogueDu(get()));
+  accomplirEnConscience(c, victime);
+  return fireTriggers(get, c, 'onAgression', { victim: victime, set });
+};
+
+/** ÉMETTEUR UNIQUE des objets `objets` que `c`, admis (`passe`), vient de porter ou de prendre en main. LDB 40 l.25-31 */
+export const jouerLePort = (get: Get, set: SetFn, _passe: LaissezPasser, c: Combatant, objets: readonly ItemInstance[]): EntreeDuJournal[] => {
+  accomplirEnConscience(c, undefined);
+  return fireTriggers(get, c, 'onPort', { objets, set });
+};
+
+/** ÉMETTEUR UNIQUE de l'Activité `activite` que `c` vient d'accomplir. LDB 40 l.25-31 */
+export const jouerLActivite = (get: Get, set: SetFn, c: Combatant, activite: string): EntreeDuJournal[] => fireTriggers(get, c, 'onActivite', { activite, set });
+
+/** ÉMETTEUR UNIQUE de l'Augmentation de `caracteristique` que `c` vient d'acheter. MDG 11 l.72-74 */
+export const jouerLAugmentation = (get: Get, set: SetFn, c: Combatant, caracteristique: CharKey): EntreeDuJournal[] => fireTriggers(get, c, 'onAugmentation', { caracteristique, set });
 
 /** CŒUR GÉNÉRIQUE du folding des STATUTS portés (États OU psy) : applique les `effects` de
  *  chaque statut pour `trigger`, avec son nombre de pions (`stacks`). SOURCE UNIQUE — `fireConditionEffects`

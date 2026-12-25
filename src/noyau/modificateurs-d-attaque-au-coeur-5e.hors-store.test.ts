@@ -369,7 +369,7 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     const tiers = mk('tiers', 10, { kind: 'pnj', engagedWith: ['c'] });
     const tir = tirer(etat(CAT_5E, [t, c, tiers]), t, c, 19);
     expect(tir.victim?.id).toBe('tiers');
-    expect(tir.res.incidents).toEqual([{ id: 'tirDevieDansLaMelee' }]);
+    expect(tir.res.incidents).toEqual([{ id: 'tirDevieDansLaMelee', visee: 'c' }]);
     expect([tir.res.attackerDetail?.roll, tir.res.attackerDetail?.success, tir.res.attackerDetail?.sources], 'le jet sans la source').toEqual([19, true, undefined]);
     const rate = tirer(etat(CAT_5E, [t, c, tiers]), t, c, 60);
     expect([rate.victim, rate.res.hit], 'raté sans le Désavantage aussi : aucun dévié').toEqual([undefined, false]);

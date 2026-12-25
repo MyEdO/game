@@ -695,7 +695,8 @@ export type RaisonDuRefus =
       | 'bourse' | 'planDeCarriere' | 'nom' | 'age' }
   | { motif: 'carriereSansNiveau1' | 'carriereHorsEspece' | 'reassignationUnique' | 'competenceDEspeceDouble' }
   | { motif: 'dotationsDuNiveauSuivant' | 'augmentationsDeCaracteristiques' | 'bonusDeCaracteristiques' | 'destinEtResilience'
-      | 'augmentationsDeCarriere' | 'sortsDeMagieMineure'; n: number; actuel: number }
+      | 'augmentationsDeCarriere'; n: number; actuel: number }
+  | { motif: 'sortsAChoisir'; liste: NomDeDonnee; n: number; actuel: number }
   | { motif: 'optionAChoisir'; option: NomDeDonnee }
   | { motif: 'competencesDEspece'; plus5: number; plus3: number }
   | { motif: 'specialisationAChoisir'; competence: NomDeDonnee }
@@ -716,13 +717,13 @@ export type RaisonDuRefus =
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
       | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansRachat' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
       | 'prone' | 'cannotRun' | 'courseDejaCourue' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' | 'esquiveInterdite' | 'aucunPassageBas' | 'accule' | 'aucunGouffre' }
-  | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'actionDeLaMonturePrise' | 'montureASonTour' | 'approcheNonArmee'; qui: NomDeDonnee }
+  | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'actionDeLaMonturePrise' | 'montureASonTour' | 'approcheNonArmee' | 'cibleDeSonCamp'; qui: NomDeDonnee }
   | { motif: 'frenzyMustAttack' | 'engageAilleurs'; qui: NomDeDonnee; cible: NomDeDonnee }
   | { motif: 'detourneDeLaCible'; qui: NomDeDonnee; cible: NomDeDonnee }
   | { motif: 'cibleGratuiteInterdite' | 'cibleNonVivante'; qui: NomDeDonnee; attaque: NomDeDonnee }
   | { motif: 'binomeAuBouclier'; bouclier: NomDeDonnee; tientLeBouclier: boolean }
   | { motif: 'bordeeNoArc'; navire: NomDeDonnee; cote: FireArc }
-  | { motif: 'bordeeHorsPortee'; navire: NomDeDonnee }
+  | { motif: 'bordeeHorsPortee' | 'bordeeSansServant'; navire: NomDeDonnee }
   | { motif: 'defenseNonGagnee'; geste: 'riposte' | 'degats' | 'repousser' }
   | { motif: 'ripostesPortees'; n: number; plafond: number }
   | { motif: 'elanInsuffisant'; qui: NomDeDonnee; cout: number; avantage: number }
@@ -788,6 +789,9 @@ export type RaisonDuRefus =
   | { motif: 'talentManquant'; qui: NomDeDonnee; talent: { id: string } }
   | { motif: 'talentRetireParLePeche'; qui: NomDeDonnee; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }
   | { motif: 'priereImposee'; qui: NomDeDonnee; source: NomDeDonnee }
+  /** Un geste que retient un Test de Conscience raté, `jusqua` sa fin, ou, sans terme, le culte de qui le ferait.
+   *  LDB 40 l.25-31 ; LDB 41 l.76 ; CRB 066 l.77 */
+  | { motif: 'gesteFerme'; qui: NomDeDonnee; culte: { id: string }; jusqua?: 'tour' | 'jour' }
   | { motif: 'soinsParLaBarre' | 'personneASoigner' | 'patientIntrouvable' | 'infirmerieFermee' | 'jetDeSoinEnCours'
       | 'operationEnCours' | 'acteAuDelaDuRound' | 'soigneursDuRoundPris' | 'aideMedicaleRequise' | 'aucunChirurgien' | 'aucunSoigneurDAnimal' }
   | { motif: 'sansFournitures' | 'poseSansTest' | 'bandageAEngager' | 'exigeSoinAuxAnimaux' | 'sansGuerison'
@@ -1031,7 +1035,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'sansObjet'; nom: PlayerText; raison: RaisonSansObjet }
   /** Le fait sur `nom` qui n'est posé qu'à son `echeance`. LDB 23 l.168-172, l.182, l.191, l.228-234 ; CRB 048 l.188 ;
    *  Middenheim 04 p.115 ; SWC 06 l.85 */
-  | { sorte: 'differe'; echeance: EcheanceDuFait; fait: FaitApplique; nom: PlayerText }
+  | { sorte: 'differe'; echeance: EcheanceDuFait; fait: FaitApplique; nom: PlayerText; source?: SourceDuFait }
   | { sorte: 'refus'; raison: RaisonDuRefus }
   /** Les runes de `objet` s'endorment, ou se réveillent (`null`). DPG 33 l.37, l.43 */
   | { sorte: 'sommeilDeRune'; objet: PlayerText; sommeil: SommeilDeRune | null }
@@ -1056,8 +1060,9 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'piste'; piste: Piste }
 );
 
-/** Quand un fait différé se pose : à la clôture de l'interlude, à l'ouverture du prochain, dans `jours` jours ou dans `rounds` Rounds. */
-export type EcheanceDuFait = 'cloture' | 'prochainInterlude' | { jours: number } | { rounds: number };
+/** Quand un fait différé se pose : à la clôture de l'interlude, à l'ouverture du prochain, à la prochaine Scène, dans `jours` jours
+ *  ou dans `rounds` Rounds. */
+export type EcheanceDuFait = 'cloture' | 'prochainInterlude' | 'prochaineScene' | { jours: number } | { rounds: number };
 
 /** Une piste du groupe que le journal garde. */
 export type Piste =

@@ -137,7 +137,10 @@ import {
   verdictApprentissage,
   retenirLeSort,
 } from '../engine/grimoire';
-import { attaqueSaCible } from '../engine/magic';
+import {
+  culteDe,
+  attaqueSaCible,
+} from '../engine/magic';
 import { degatsDeChute, fallFromTest } from '../engine/movement';
 import { chuteToujoursDeliberee, lanceDeuxFois } from '../engine/combatFeatures/dispatch';
 import { bonus, bonusDe, effectiveChar } from '../engine/characteristics';
@@ -1120,6 +1123,7 @@ export const apresLesOpsDuMonde = <C extends Combatant | undefined>(get: Get, c:
 function inviteDuChoixDOp(o: OpAChoix, cat: Catalogue): Pick<Parameters<typeof choiceStep>[0], 'label' | 'icon'> {
   if (o.op === 'grantTrait') return { label: t('step.choixDOp.trait', { trait: refLabel('traits', o.trait, undefined, cat) }), icon: 'magie/puissance' };
   if (o.op === 'augmentWeapon') return { label: t('step.choixDOp.arme'), icon: 'objet/arme' };
+  if (o.op === 'grantPsychTrait') return { label: t('step.choixDOp.psychologie'), icon: 'interface/reflexion' };
   return { label: t(o.auChoix === 'atout' ? 'step.choixDOp.atout' : 'step.choixDOp.defaut'), icon: 'objet/divers' };
 }
 
@@ -1129,8 +1133,9 @@ export const crochetDeLOccupant = (get: Get, set: SetFn): Required<Pick<OpsCtx, 
   onOccupant: (op, cible, { source, now }) => (source?.kind === 'qualite' ? tablesPosees().jouerLOccupant(get, set, cible, op, source.id, now ?? get().gameTime) : []),
 });
 
-/** EDOC 13 l.245, l.276 ; LDB 85 l.207 ; ADE II 04 l.109, l.113, l.249 */
-function crochetDuChoixDOp(get: Get, set: SetFn): NonNullable<OpsCtx['onChoixDOp']> {
+/** Le crochet d'`applyOps` qui ouvre à l'humain qui tient la cible le choix qu'une op lui laisse (`OpsCtx.onChoixDOp`).
+ *  EDOC 13 l.245, l.276 ; LDB 85 l.207 ; ADE II 04 l.109, l.113, l.249 ; LDB 40 l.83 */
+export function crochetDuChoixDOp(get: Get, set: SetFn): NonNullable<OpsCtx['onChoixDOp']> {
   return (cible, op, options, ctx) => {
     if (!tenuParUnHumain(get(), cible.id)) return false;
     pushStep(set, (index) => choiceStep({
@@ -1526,7 +1531,9 @@ export function refuserUnSecondGeste(s: Jeu, geste: (typeof PORTEURS_DE_GESTE)[n
   if (ouvert) throw new Error(`#2689 — « ${geste} » s'ouvre alors que « ${ouvert} » tient la main : sa suite serait perdue.`);
 }
 
-const attend = (p: { meta?: CascadeStepMeta }): boolean => p.meta?.differeLaSuite === true;
+/** L'étape `p` fait-elle attendre ce qui la suit : elle le déclare (`differeLaSuite`), ou retient un coup (`coupRetenu`), dont
+ *  la suite attend l'issue. LDB 40 l.25-31 ; LDB 41 l.76, l.142 ; AA 07 l.117 */
+const attend = (p: { meta?: CascadeStepMeta }): boolean => p.meta?.differeLaSuite === true || !!p.meta?.coupRetenu;
 
 /** Le rang de la dernière étape de `c` qui fait attendre sa conséquence, hors l'étape `enValidation` et celles que le
  *  curseur a passées, dont la suite est rendue ; -1 sans elle. */
@@ -1534,8 +1541,8 @@ const derniereQuiAttend = (c: PendingCascade, enValidation: string | null): numb
   c.participants.map((x, k) => k >= c.cursor && x.id !== enValidation && attend(x)).lastIndexOf(true);
 
 /**
- * NOMBRE de porteurs qui tiennent une suite : les étapes qui font attendre leur conséquence (`meta.differeLaSuite` :
- * dé à la porte, étape-hôte d'un geste) — dans la séquence au slot, dans les séquences PARQUÉES (une ouverture d'un
+ * NOMBRE de porteurs qui tiennent une suite : les étapes qui font attendre leur conséquence (`attend` : dé à la porte,
+ * étape-hôte d'un geste, coup retenu) — dans la séquence au slot, dans les séquences PARQUÉES (une ouverture d'un
  * autre `purpose` parque celle en vol sans la clore) et dans la fenêtre d'insertion —, et le geste hors cascade
  * ouvert. Les walkers s'en servent tous de la MÊME façon : si ce nombre a AUGMENTÉ pendant qu'ils appliquaient,
  * l'application a rendu la main — le reste de leur lot/pile est la suite du porteur, pas la suite immédiate. Lu sur
@@ -1629,7 +1636,7 @@ function indexDeLEtapeQuiAttend(p: PendingCascade): number {
       throw new Error(`#1508 — identité d'étape AMBIGUË : ${porteurs.length} étapes portent l'id « ${pousse} » `
         + '(indices ' + porteurs.join(', ') + '). Le compteur `PendingCascade.seq` doit donner un id NEUF à chaque poussée.');
     }
-    if (porteurs.length === 1 && p.participants[porteurs[0]].meta?.differeLaSuite === true) return porteurs[0];
+    if (porteurs.length === 1 && attend(p.participants[porteurs[0]])) return porteurs[0];
   }
   return derniereQuiAttend(p, idDeLEtapeEnValidation());
 }
@@ -2079,6 +2086,8 @@ function preparerLeTestDeScene(
     return { test, difficulty: (acteur: Combatant) => decisionDe(acteur, test).difficulty };
   });
   const { regarde } = spec;
+  const entite = isSocialTest(spec, cat) ? entiteInterlocutrice(s) : undefined;
+  const pnj = entite && ficheDuPnjDeScene(s, entite.id, accueilDuGroupe(s));
   const duRegard = (acteur: Combatant) => (regarde ? lignesDuRegard(s, regarde, acteur, cat) : []);
   const jeu = candidatsDuTest({
     membres,
@@ -2093,7 +2102,7 @@ function preparerLeTestDeScene(
     difficulty: (acteur) => decisionDe(acteur).difficulty,
     sources: (acteur: Combatant) => [...duRegard(acteur).filter((l) => 'sens' in l), ...sociauxPsy(acteur).sources, ...duStatut(acteur).sources],
     surLeDR: (acteur: Combatant) => [...duRegard(acteur).filter(estLigneDeDR), ...sociauxPsy(acteur).modsDR, ...duStatut(acteur).modsDR, ...lignesDuJeteur(spec, acteur, ccDuTesteur(cc, acteur, cat), cat).surLeDR],
-    sense: spec.sense, modificateurs: spec.modificateurs, contexte: spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups, vsStatus: spec.vsStatus, monde: cc.monde, pont: activeSeaPrecipitation(() => s), temps: (acteur: Combatant) => tempsSubiPar(s, acteur.id), // MDG 13 l.185 ; EDOC 08 l.82
+    sense: spec.sense, modificateurs: spec.modificateurs, contexte: spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups, ...(pnj ? { vsCulte: culteDe(pnj, cat) } : {}), vsStatus: spec.vsStatus, monde: cc.monde, pont: activeSeaPrecipitation(() => s), temps: (acteur: Combatant) => tempsSubiPar(s, acteur.id), // MDG 13 l.185 ; EDOC 08 l.82
     whenHolds: conditionsTenues(s),
   }, cat);
   if (!jeu) return undefined;
@@ -2429,7 +2438,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
 
 /** Ce que fait une branche de choix, en prose joueur : la conséquence chiffrée (valeurs liées déjà tirées) se
  *  lit avant de trancher. MDG 15 l.246 */
-const detailDeBranche = (f: Flow | undefined, cat: Catalogue): { detail?: string } => {
+export const detailDeBranche = (f: Flow | undefined, cat: Catalogue): { detail?: string } => {
   const detail = f ? humanizeFlowSentence(f, [], cat) : '';
   return detail ? { detail } : {};
 };

@@ -43,7 +43,7 @@ import {
   flowPorteUneOp,
 } from './flowCore';
 import { conditionLockCtx } from './actorView';
-import { tickRound, tickTurn, type Duration } from './duration';
+import { tickPenitence, tickRound, tickTurn, type Duration } from './duration';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
 import {
@@ -1465,6 +1465,8 @@ export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: st
   domaine?: string;
   /** Les Groupes de l'interlocuteur du Test (`FlowTest.vsGroups`). */
   vsGroups?: readonly string[];
+  /** Le dieu que sert l'interlocuteur du Test (`culteDe`). LDB 40 l.86 */
+  vsCulte?: string;
   /** Les Groupes de la source du Trait Psychologique auquel le Test résiste. GMB 23 l.23 */
   psychGroups?: readonly string[];
   /** La menace à laquelle le Test résiste (`FlowTest.menace`). LDB 10 l.1016-1020 */
@@ -1866,6 +1868,19 @@ export function ecoulerLeTourDe(c: Combatant, parId: string, moment: 'debut' | '
   }
   const porte: Applique = [];
   const { echus } = echoirLesEffets(c, (e) => e.duration.scale === 'tours' && e.duration.left <= 0, porte, cat);
+  return { journal: [...echus.map((e) => finDEffet(c, e)), ...porte], echus };
+}
+
+/** Les effets de `c` que lèvera une Pénitence achevée, ou plusieurs. LDB 40 l.78-88 */
+export const effetsAPenitence = (c: Pick<Combatant, 'activeEffects'>): ActiveEffect[] =>
+  (c.activeEffects ?? []).filter((e) => e.duration.scale === 'penitences');
+
+/** Une Pénitence que `c` achève : chaque effet à cette échéance en passe une (`tickPenitence`) et échoit à la dernière.
+ *  LDB 40 l.81, l.85-86 */
+export function acheverUnePenitence(c: Combatant, cat: Catalogue): RetraitDEffets {
+  for (const e of effetsAPenitence(c)) e.duration = tickPenitence(e.duration);
+  const porte: Applique = [];
+  const { echus } = echoirLesEffets(c, (e) => e.duration.scale === 'penitences' && e.duration.left <= 0, porte, cat);
   return { journal: [...echus.map((e) => finDEffet(c, e)), ...porte], echus };
 }
 

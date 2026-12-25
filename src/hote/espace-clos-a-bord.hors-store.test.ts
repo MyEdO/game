@@ -13,6 +13,7 @@ import { seedBattleRng } from '../noyau/battleRng';
 import { maybeOpenDefense, openAttackCascade } from '../noyau/combatFlow';
 import type { BattleState, Jeu } from '../noyau/etat';
 import type { FlowKey } from '../noyau/flowVerbs';
+import { PASSE } from '../noyau/laissezPasser.testkit';
 import { estUnEspaceClos } from '../noyau/monde/path';
 import { poserLesNavires } from '../noyau/planDeNavire';
 import { scenario } from '../scenes/test-scenarios/a-bord-de-la-caraque';
@@ -55,7 +56,7 @@ describe.each([['4e', catalogueDuBanc(), -20, [-20]], ['5e', catalogueDuJeu5e(),
   };
   const parer = (talents: Combatant['talents']) => {
     const { banc, heros, adverse } = abord(cat, talents);
-    expect(maybeOpenDefense(banc.getState, banc.setState, adverse, heros, adverse.weapons[0]), 'la fenêtre s’ouvre').toBe(true);
+    expect(maybeOpenDefense(banc.getState, banc.setState, adverse, heros, adverse.weapons[0], { passe: PASSE }), 'la fenêtre s’ouvre').toBe(true);
     banc.getState().jetRegler('defense', 'reaction', 'parade');
     return closEnVue(banc.getState(), 'defense', 'h');
   };

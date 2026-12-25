@@ -66,6 +66,28 @@ describe('acheterLeSort', () => {
     expect(banc.getState().party[0].xp).toBe(0);
   });
 
+  it('Béni de la Vieille Foi acheté : aucune Bénédiction d’office, six au choix à 0 PX, une septième avec Invocation (ADE3 53 l.13-15)', () => {
+    const p = herosDeScenario(idsDeTest, 'pretre');
+    p.careerSlotChoices = {};
+    p.talents = [];
+    p.spells = [];
+    p.xp = 200;
+    banc.setState({ party: [p] as Combatant[] });
+    const culte = 'vieille-foi';
+    const prieres = entreeDe('gods', culte, banc.getState().catalogue)!.blessings;
+    const etat = () => { const h = banc.getState().party[0]; return [h.xp, h.spells]; };
+    const acheter = (ids: readonly string[]) => ids.forEach((id) => banc.getState().acheterLeSort(p.id, id));
+    banc.getState().acheterLeTalent(p.id, { id: 'beni', spec: culte });
+    expect(etat()).toEqual([100, []]);
+    expect(banc.getState().journal.map(donneeDe)).toContainEqual(faitDAcquis(p, { quoi: 'talent', talent: { id: 'beni', spec: culte }, sortsOfferts: 6 }, false));
+    acheter(prieres.slice(0, 7));
+    expect(etat()).toEqual([100, prieres.slice(0, 6)]);
+    banc.setState({ party: [{ ...banc.getState().party[0], careerLevel: 2 }] });
+    banc.getState().acheterLeTalent(p.id, { id: 'invocation', spec: culte });
+    acheter(prieres.slice(6, 8));
+    expect(etat()).toEqual([0, prieres.slice(0, 7)]);
+  });
+
   it('Magie du Chaos : le Sort de la prise est inclus, le suivant coûte 100 PX et une prise de plus, +1 Corruption chacun (LDB 10 l.704-708)', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 });

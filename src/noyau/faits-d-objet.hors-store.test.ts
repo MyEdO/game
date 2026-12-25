@@ -28,6 +28,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { Maladresse } from '../engine/oups';
 import { OUPS_DE_TEST } from '../engine/oups.testkit';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -70,7 +71,7 @@ describe('la Déviation de l’automate (LDB 63 l.30)', () => {
     const h = mk('heros', 'h1', { aiControlled: true, armour: { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 } });
     setBattle([e, h]);
     applyAttackResult(g, banc.setState, e, h, gourdin,
-      { hit: true, attackerRoll: 44, netSL: 2, location: 'corps', critLocation: 'corps', damage: 5, woundsLost: 1, critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST });
+      { hit: true, attackerRoll: 44, netSL: 2, location: 'corps', critLocation: 'corps', damage: 5, woundsLost: 1, critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, { suite: { passe: PASSE } });
     const armure = { genre: 'objet', cible: 'h1', camp: 'groupe', objet: { armure: 'corps' }, forme: 'humanoide', valeur: -1, issue: 'usee' };
     const revelation = etapes().find((s) => s.reveal?.kind === 'critique' && s.faits?.some((f) => f.genre === 'objet'));
     expect(revelation?.faits).toEqual([{ genre: 'localisation', cible: 'h1', camp: 'groupe', valeur: 'corps' }, armure]);
@@ -89,7 +90,7 @@ describe('l’Atout Taille (LDB 62 l.307)', () => {
     setBattle([e, h]);
     const res = { hit: true, attackerRoll: 45, netSL: 2, location: 'corps', damage: 9, woundsLost: 1, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST } as const;
     const prevu = faitsAuJet(g(), res as never, hache, e, h, false, false).filter((f) => f.genre === 'objet');
-    applyAttackResult(g, banc.setState, e, h, hache, res as never);
+    applyAttackResult(g, banc.setState, e, h, hache, res as never, { suite: { passe: PASSE } });
     const armure = { genre: 'objet', cible: 'h1', camp: 'groupe', objet: { armure: 'corps' }, forme: 'humanoide', valeur: -1, issue: 'usee' };
     expect(prevu).toEqual([armure]);
     expect(objetsAuJournal()).toEqual([armure]);

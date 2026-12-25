@@ -1523,7 +1523,7 @@ Le chapitre de magie mobilise l'aide sur un cas précis : plusieurs spellcasters
 - fiche [`magie`](magie.md) — `Assistance` au dispel, même Lore requise
 - [Outnumbering — Outnumbering et Surrounded](combat.md#outnumbering--outnumbering-et-surrounded), [MOMENTUM — gagner, perdre et dépenser le Momentum](combat.md#momentum--gagner-perdre-et-dépenser-le-momentum)
 - [Fear (Rating) — la Peur](psychologie.md#fear-rating--la-peur) — résistance à `Fear`, elle-même un Extended Test
-- [Poison](maladies.md) — résistance à `poison` ; `disease` : `CRB 039`, à extraire sous #1825
+- [Poison](maladies.md) — résistance à `poison` ; `disease` : `CRB 039`, à extraire
 
 **Implémente :** [État calculé](../implemente.generated.md#5etestsce-qui-n-est-pas-getting-help)
 

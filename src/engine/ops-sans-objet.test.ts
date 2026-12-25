@@ -81,6 +81,7 @@ const FICHES: Record<string, () => Combatant> = {
   aTerreVerrouille: () => { const c = FICHES.vierge(); c.wounds = { ...c.wounds, current: 0 }; poserLEtat(c, 'a-terre', 1, catalogueDeLaMatrice); return c; },
   aTerre: () => { const c = FICHES.vierge(); poserLEtat(c, 'a-terre', 1, catalogueDeLaMatrice); return c; },
   traitAccorde: () => { const c = FICHES.vierge(); applyOps(c, [{ op: 'grantTrait', trait: { id: 'amphibie' } } as GameOp], ctx()); return c; },
+  enPenitence: () => ({ ...FICHES.vierge(), activeEffects: [{ label: 'Excommunié', bonus: 0, duration: { scale: 'penitences' as const, left: 1 } }] }),
   malade: () => ({ ...FICHES.vierge(), diseases: [maladie(5 * MINUTES_PER_DAY)] }),
   maladeAuDernierJour: () => ({ ...FICHES.vierge(), diseases: [maladie(MINUTES_PER_DAY)] }),
   maladeDepuisDesHeures: () => ({ ...FICHES.vierge(), diseases: [maladie(6 * 60)] }),
@@ -92,7 +93,7 @@ const FICHES: Record<string, () => Combatant> = {
 };
 
 const OPS: GameOp[] = [
-  { op: 'sinMod', amount: -2 }, { op: 'sinMod', amount: 0 }, { op: 'sinMod', amount: 1 },
+  { op: 'sinMod', amount: -2 }, { op: 'sinMod', amount: 0 }, { op: 'sinMod', amount: 1 }, { op: 'penitenceAchevee' },
   { op: 'removePsychTrait' }, { op: 'removePsychTrait', psychType: { id: 'peur' } }, { op: 'removePsychTrait', psychType: { id: 'haine' } },
   { op: 'removePsychTrait', psychType: { id: 'haine' }, cible: { id: 'elfe' } }, { op: 'removePsychTrait', psychType: { id: 'haine' }, cible: { id: 'gobelin' } },
   { op: 'endPsych', type: { id: 'peur' } }, { op: 'endPsych', type: { id: 'haine' } },
@@ -120,6 +121,7 @@ describe('opSansObjet rend la raison typée, op par op', () => {
     ['vierge', QUITTER_LA_FORME, { op: 'endTransform' }],
     ['vierge', { op: 'removePsychTrait' }, { op: 'removePsychTrait' }],
     ['vierge', { op: 'sinMod', amount: -2 }, { op: 'sinMod' }],
+    ['vierge', { op: 'penitenceAchevee' }, { op: 'penitenceAchevee' }],
     ['vierge', { op: 'cureDisease' }, { op: 'cureDisease' }],
     ['vierge', { op: 'cureCriticalWound' }, { op: 'cureCriticalWound' }],
     ['vierge', { op: 'convalescenceAbregee', lesions: ['fracture'], jours: 1 }, { op: 'convalescenceAbregee' }],

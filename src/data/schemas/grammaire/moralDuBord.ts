@@ -1,4 +1,4 @@
-/** Les paies et les constats du bord qui déplacent la jauge du Moral d'équipage (`crew-morale.json`). MDG 14 l.151-179 */
+/** Les paies et les constats du bord qui déplacent la jauge du Moral d'équipage (`crew-morale.json`). MDG 14 l.151-178 */
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { facteurDeLaJaugeSchema } from './jauge';

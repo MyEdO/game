@@ -123,7 +123,7 @@ const activityResolverSchema = z.enum([
   'income', 'learnTalent', 'identify', 'entrainement', 'mecenat',
   // Interlude — bespoke
   'ritualFocus', 'masterWeapon', 'identifyByResearch', 'memorizeDiscount', 'combatTraining',
-  'punchausen', 'knowledgeResearch', 'reputation', 'wrathOfTheGods', 'dissensionScout',
+  'punchausen', 'knowledgeResearch', 'reputation', 'dissensionScout',
   'dissensionEmeute', 'invention', 'dressageAnimal', 'reparationDArmure',
   // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
   'passageDeNiveau', 'changementDeCarriere', 'commande', 'rachatDeFaveur',

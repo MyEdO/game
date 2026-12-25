@@ -13,6 +13,7 @@ import type { PerSL } from '../../engine/ops';
 import type { CastResult } from '../../engine/magic';
 import type { Combatant } from '../../engine/types';
 import { drFixe } from '../../engine/tests.testkit';
+import { PASSE } from '../laissezPasser.testkit';
 
 /**
  * Le DR du Test d'Incantation reste lisible dans la branche d'un Test de cible (LRCC 23 l.235), pendant que `sl`
@@ -80,7 +81,7 @@ const sort = (id: string) => entreeDe('spells', id, banc.getState().catalogue)!;
 
 /** Lance `id` au DR d'Incantation `k` sur `cible` ; en cascade, lance et valide le Test de la cible. Rend son DR `m`. */
 function jouer(lanceur: Combatant, cible: Combatant, id: string, k: number): number | undefined {
-  applyCast(banc.getState, banc.setState, lanceur, [cible], sort(id), lancer(k), false);
+  applyCast(banc.getState, banc.setState, PASSE, lanceur, [cible], sort(id), lancer(k), false);
   const etape = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'testDeclenche' && s.actorId === cible.id);
   if (!etape) return undefined;
   banc.getState().jetLancer('cascade', etape.id);

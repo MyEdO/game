@@ -36,6 +36,7 @@ import { positionPosee } from './monde/spawn';
 import { casesCouvrent, casesDeLaZdE, clampZoneTiles, discTiles, wallTiles, zoneTraversee, type BattleZone } from './monde/zones';
 import { connaissanceDuGroupe, corpsEnVue } from './visionDuGroupe';
 import { computeStateVisible, exploreAvec, type VisionInput } from './visionState';
+import { PASSE } from './laissezPasser.testkit';
 
 const libre = (s: Scene): Scene => ({ ...s, deplacement: 'libre', encounters: testScene().encounters });
 const bati = (...args: Parameters<typeof villeDe>) => libre(villeDe(...args));
@@ -211,7 +212,7 @@ describe('la Dispersion', () => {
     const fin = bus.on(EVT.ANIM_FLOAT, ({ pos, kind }) => { if (kind === 'rate' && pos) chutes.push(pos); });
     seedBattleRng(20260627);
     const [lanceur, cible] = banc.getState().battle!.combatants;
-    applyAttackResult(banc.getState, banc.setState, lanceur, cible, arme, { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST });
+    applyAttackResult(banc.getState, banc.setState, lanceur, cible, arme, { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST }, { suite: { passe: PASSE } });
     draineEtapes(banc.getState, 20, poseSurDeNonTombe(4));
     fin();
     expect(chutes).toHaveLength(1);

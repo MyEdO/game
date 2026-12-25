@@ -78,6 +78,7 @@ import { TABLES as gainDesRevenus } from './gainDesRevenus';
 import { TABLES as objetsEnCombat } from './combat/objetsEnCombat';
 import { jouerLOccupant } from './combat/occupant';
 import { TABLES as deroute } from './deroute';
+import { TABLES as infraction } from './infraction';
 import { TABLES as integrite } from './integrite';
 import { TABLES as grappins } from './grappins';
 import { TABLES as sequenceCore } from './sequenceCore';
@@ -161,6 +162,7 @@ function assembler() {
     engendrer.appliers,
     gages.appliers,
     gesteDArete.appliers,
+    infraction.appliers,
     initiativeDeCombat.appliers,
     innFlow.appliers,
     instructionDeDestinee.appliers,
@@ -291,6 +293,7 @@ function assembler() {
     lancerLeSort: combatFlow.lancerLeSort,
     lancerLeSortGaranti: combatFlow.lancerLeSortGaranti,
     jouerLOccupant,
+    jouerLaColereDuTest: combatFlow.jouerLaColereDuTest,
     projeterLaBeteHorsRencontre: laBeteHorsRencontre,
     apresToucheDeManoeuvre: combatFlow.apresToucheDeManoeuvre,
     sequences: disjointes('sequences', tavernFlow.sequences, poursuiteComplexe.sequences, poursuiteParObstacles.sequences, pursuitFlow.sequences) satisfies TablesDuJeu['sequences'],

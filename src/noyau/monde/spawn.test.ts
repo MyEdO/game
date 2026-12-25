@@ -13,7 +13,7 @@ import { harnacher } from '../mount';
 import { careerLabelFor, refLabel } from '../../data/schemas/catalogue/libelles';
 import type { CreatureData } from '../../data/schemas/creatures.types';
 import { porteeDuCombattant } from '../apparence/combattant';
-import { pettySpellQuotaFor } from '../../engine/creation';
+import { bonus, caracDeProfil } from '../../engine/characteristics';
 import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type CharKey, type Combatant } from '../../engine/types';
 import { armourCastDRPenalty, knowsCastingSkill, castingValue, incantationArcane } from '../../engine/magic';
 import { armourPhysiqueAt, sourcesDArmureA } from '../../engine/armourBypass';
@@ -1080,12 +1080,12 @@ describe('les sorts d’un PNJ au spawn : choisis par l’auteur, complétés au
   it('un PNJ du Bestiaire à Magie des Arcanes et Magie mineure : les sorts choisis, et les Sorts mineurs du quota tirés (Yanni Weber)', () => {
     const c = spawnEnemy({ ref: 'yanni-weber' }, 'yanni', at, sourceDeLaGraine, { spells: ['la-lance-d-ambre'] }, cat);
     expect(c.spells?.[0]).toBe('la-lance-d-ambre');
-    expect(c.spells?.slice(1).map(famille)).toEqual(Array(pettySpellQuotaFor(c, cat)).fill('mineure'));
+    expect(c.spells?.slice(1).map(famille)).toEqual(Array(bonus(caracDeProfil(c, 'force-mentale', cat))).fill('mineure'));
   });
 
   it('un PNJ de carrière : Magie mineure prise au Niveau 1 donne ses Sorts mineurs, Magie des Arcanes aucun (Pyromancien 2)', () => {
     const c = ficheDEntite({ id: 'pyro', kind: 'personnage', pos: at, creature: { id: 'humain' }, carrieres: { pyromancien: 2 }, talentsDeCarriere: { pyromancien: [{ id: 'magie-mineure' }, { id: 'magie-des-arcanes', spec: 'feu' }] } }, sansPreset, sourceDeLaGraine, undefined, cat);
-    expect(c.spells?.map(famille)).toEqual(Array(pettySpellQuotaFor(c, cat)).fill('mineure'));
+    expect(c.spells?.map(famille)).toEqual(Array(bonus(caracDeProfil(c, 'force-mentale', cat))).fill('mineure'));
   });
 
   it('un PNJ de carrière : Invocation prise au Niveau 2 donne un Miracle du culte (Prêtre de Myrmidia 2)', () => {

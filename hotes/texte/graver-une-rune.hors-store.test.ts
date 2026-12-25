@@ -17,7 +17,7 @@ it('l’interlude du graveur se compose et se lit au texte seul', () => {
   const fiche = () => p.lire('fiche', { id: 'snorri' }).texte.split('\n  ').join(' ');
   const uid = (nom: string) => new RegExp(`(\\S+) ${nom} \\[`).exec(fiche())![1];
   expect(p.lire('vue').texte).toContain('Disculper l’allié (trois Activités du groupe)');
-  expect(choix()).toBe('oui = Oui\nnon = Non');
+  expect(choix()).toBe('oui = Oui · Le groupe dépense 3 Activités ; gagne une Faveur majeure\nnon = Non');
   expect(fiche()).toContain('Marteau nain [Rune de Tranchant] (dort · Règle de l’Orgueil : Hache naine (Durin (forgeron)) porte les mêmes runes, gravées plus tôt.)');
   expect(fiche()).toContain('Magie des runes (Rune de Pierre)');
 

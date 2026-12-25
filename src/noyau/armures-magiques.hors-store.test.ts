@@ -25,6 +25,7 @@ import { emptyScene } from './monde/scene';
 import { refusDePorter } from './partyFlow';
 import { fireTriggers } from './triggeredEffects';
 import { purgeClockEffects } from './upkeep';
+import { PASSE } from './laissezPasser.testkit';
 import { capacitesDeLOuvrage } from './verdictsDInterlude';
 
 const porter = (qualite: string, ...ids: string[]): ItemInstance[] =>
@@ -108,7 +109,7 @@ describe('un coup entier contre une pièce magique (ADE II 04 l.343, l.364-370, 
   function coup(items: ItemInstance[], { critique = false, faces = [50], blessures }: { critique?: boolean; faces?: number[]; blessures?: number }) {
     const m = banc(items, blessures);
     poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
-    applyAttackResult(m.banc.getState, m.banc.setState, m.a, m.c, arme, touche(critique));
+    applyAttackResult(m.banc.getState, m.banc.setState, m.a, m.c, arme, touche(critique), { suite: { passe: PASSE } });
     const etapes = draineEtapes(m.banc.getState, 50);
     return { perdues: (blessures ?? 20) - m.c.wounds.current, critiques: m.c.criticalWounds ?? 0, etapes };
   }
@@ -122,7 +123,7 @@ describe('un coup entier contre une pièce magique (ADE II 04 l.343, l.364-370, 
       const m = banc(porter('bouclier-de-sort', 'bouclier').map((i) => ({ ...i, equipped: false })));
       const sort = garanti(findSpellById('flechette'), 'flechette', 'Projectile magique');
       poserBattleRng(deDeLaPartie(desEnSuite([de], { ensuite: 50 })));
-      applyCast(m.banc.getState, m.banc.setState, m.a, [m.c], sort, evaluateMissile(m.a, m.c, sort, { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false }), true, undefined, undefined);
+      applyCast(m.banc.getState, m.banc.setState, PASSE, m.a, [m.c], sort, evaluateMissile(m.a, m.c, sort, { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false }), true, undefined, undefined);
       draineEtapes(m.banc.getState, 50);
       return m.c.wounds.current;
     };
