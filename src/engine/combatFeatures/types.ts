@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { Combatant, EffectSource } from '../types';
+import type { EffectSource } from '../types';
 import type { castingKindSchema, combatFeatureSchema, genreDeDeuxJetsSchema } from '../../data/schemas/grammaire/valeurs';
 
 /** Famille d'incantation conférée par un Talent de lanceur (LDB 10) — pilote l'apprentissage
@@ -13,7 +13,6 @@ export function isPrayerFamily(family: string | undefined): boolean {
 
 /** Contexte lecture seule d'un hook de capacité (level = times du talent / Indice du trait). */
 export interface CombatFeatureCtx {
-  combatant: Combatant;
   /** le talent qui confère la capacité. */
   source: EffectSource;
   level: number;

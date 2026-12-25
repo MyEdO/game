@@ -25,12 +25,13 @@ import {
   refusDeLaTenue,
   refusEnRoute,
 } from './compagnies';
+import { lieuAffame } from './etatsDesLieux';
 import type { IdDeCompagnie } from './designations';
 import type { RaisonDuRefus } from '../engine/journal';
 import { controlerALEntree } from './controleDeCargaison';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
-import { quitterLaCompagnie, rejoindreLaCompagnie } from './compagnieRejointe';
+import { declinerLaProposition, quitterLaCompagnie, rejoindreLaCompagnie, repondreALAffiche, seDirePret } from './compagnieRejointe';
 import {
   lieuDuGroupe,
   refusDuNoeud,
@@ -164,13 +165,17 @@ export function servicesDuLieu(s: EtatDesServices & Partial<Pick<Jeu, 'entrepris
   }) : [];
 }
 
-/** La raison de la fermeture du service `svc` du lieu à la compagnie `compagnie`, par défaut celle du groupe : établissement
+/** La raison de la fermeture du service `svc` du lieu à la compagnie `compagnie`, par défaut celle du groupe : elle assiège ce lieu
+ *  (`Compagnie.assiege`), ou, d'une auberge, il est affamé (`lieuAffame`) ; établissement
  *  vacant (`enFonction`), échoppe (`merchantArchetype`) tenue par une faction (`tenantDe`) sans compagnie qui la tienne
  *  au lieu (`compagnieQuiTientLeNoeud`), puis son accès réservé (`refusDAcces`), sous la `conditionCtxDe` de la
- *  compagnie ; `null` : il lui est ouvert. MyEdO/game#5214 ; Lustria 86 l.30 ; MyEdO/game#7129 */
+ *  compagnie ; `null` : il lui est ouvert. MyEdO/game#7708 ; MyEdO/game#5214 ; Lustria 86 l.30 ; MyEdO/game#7129 */
 export function refusDuService(s: Jeu, svc: ResolvedPlaceService, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
   const ctx = conditionCtxDe(s, compagnie);
   const ici = lieuDuGroupe(s, compagnie);
+  const c = compagnieParId(s, compagnie ?? s.compagnieDuGroupe);
+  if (c?.assiege !== undefined) return { motif: 'devantLaPlace', compagnie: dataLabel(c.label) };
+  if (ici && svc.category === 'auberge' && lieuAffame(s, ici.id)) return { motif: 'placeAffamee' };
   const etablissement = ici?.services?.find((e) => e.id === svc.id);
   if (ici && etablissement && ctx.monde && !enFonction(ici, etablissement, ctx.monde)) return { motif: 'etablissementVacant', qui: dataLabel(svc.label) };
   const noeud = ici && etablissement && { lieu: ici.id, etablissement: etablissement.id };
@@ -219,15 +224,13 @@ export function entreesDuLieu(s: EtatDesServices): EntreeDuLieu[] {
 /** Refus d'un choix de l'écran du lieu tant qu'une autre fenêtre tient la main : la raison, ou `null`. */
 const refusHorsDeLEcran = (s: Jeu): RaisonDuRefus | null => (fenetreDuJeu(s)?.cle === 'ecranDuLieu' ? null : { motif: 'ecranDuLieuFerme' });
 
-/** Raison du refus de JOUER la compagnie `compagnie` : hors de l'écran du lieu (`refusHorsDeLEcran`), jeu sans réserve
- *  (le groupe engagé y passe), compagnie tenue par l'IA (`refusDeLaTenue`) ou par un autre siège que celui du monde
+/** Raison du refus de JOUER la compagnie `compagnie` : hors de l'écran du lieu (`refusHorsDeLEcran`), compagnie tenue par l'IA (`refusDeLaTenue`) ou par un autre siège que celui du monde
  *  (`siegeDeLaCompagnie`), entretien dû (`refusDEntretienDu`), compagnie à aucun lieu de la carte ; `null` si elle se
  *  joue. MyEdO/game#5474 ; MyEdO/game#5214 ; MyEdO/game#5221 */
 export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): RaisonDuRefus | null {
   const c = compagnieParId(s, compagnie);
   const siege = siegeDeLaCompagnie(s, compagnie);
   return refusHorsDeLEcran(s)
-    ?? (s.tientUneReserve ? null : { motif: 'sansReserve' })
     ?? refusDeLaTenue(compagnieTenante(s, compagnie))
     ?? (siege === worldSeat(s) ? null : { motif: 'compagnieDUnSiege', compagnie: dataLabel(c?.label, compagnie), siege: nomDuSiege(s.net, siege) })
     ?? refusDEntretienDu(s)
@@ -618,7 +621,7 @@ export const TABLES = {
 } satisfies FragmentDeTables;
 
 /** Entre au point d'intérêt du lieu : l'écran se ferme sur la scène où il mène ; ou joue une autre compagnie
- *  (`jouerLaCompagnie`), l'écran ouvert sur son lieu ; ou part avec une compagnie du lieu, et la quitte
+ *  (`jouerLaCompagnie`), l'écran ouvert sur son lieu ; ou part avec une compagnie du lieu, de lui-même ou en réponse à son affiche, qu'il peut décliner, se dit prêt à partir, et la quitte
  *  (`compagnieRejointe.ts`). */
 export function choixDuLieu(get: Get, set: Set) {
   return {
@@ -630,6 +633,9 @@ export function choixDuLieu(get: Get, set: Set) {
       },
       jouer: (compagnie) => jouerLaCompagnie(get, set, compagnie),
       rejoindre: (compagnie) => rejoindreLaCompagnie(get, set, compagnie),
+      engager: (affiche) => repondreALAffiche(get, set, affiche),
+      refuser: (affiche) => declinerLaProposition(get, set, affiche),
+      offrir: (pret) => seDirePret(set, pret),
       quitter: (compagnie) => quitterLaCompagnie(get, set, compagnie),
     },
   } satisfies Partial<CorpsDesChoix>;

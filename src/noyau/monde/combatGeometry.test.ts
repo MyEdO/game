@@ -26,6 +26,12 @@ describe('combatantsWithinRadius — défaut Z-AWARE (#798)', () => {
     const found = combatantsWithinRadius(null, { x: 5, y: 5, z: 1 }, 3, [upper, ground]);
     expect(found.map((c) => c.id)).toEqual(['u']);
   });
+
+  it('une grande créature est dans l’aire par toute case de son empreinte (LDB 47 l.28)', () => {
+    const geant = { ...mk('geant', 1, 1), footprint: 4 };
+    const trouves = (x: number) => combatantsWithinRadius(null, { x, y: 4 }, 2, [geant]).map((c) => c.id);
+    expect([trouves(6), trouves(7)]).toEqual([['geant'], []]);
+  });
 });
 
 describe('occupied — bloqueurs ET barrières séparés par étage (#799)', () => {

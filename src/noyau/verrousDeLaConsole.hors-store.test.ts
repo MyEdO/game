@@ -67,7 +67,7 @@ function auTour(id: string, tenu: (c: Combatant) => boolean): Partie {
 
 const contexte = (partie: Partie): ActionCtx => {
   const s = partie.etat();
-  return { scene: s.scene, active: activeCombatant(s.battle!)!, battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime };
+  return { scene: s.scene, active: activeCombatant(s.battle!)!, battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, state: s };
 };
 
 /** L'attendu par entrée : `true` = un gate de l'entrée se FERME sous l'État, avec la raison de l'État ; `false` = aucun
@@ -89,6 +89,7 @@ const MATRICE: Record<string, { brise: boolean; sonne: boolean }> = {
   'attaque-zone': { brise: true, sonne: true },
   incantation: { brise: true, sonne: true },
   'lecture-de-parchemin': { brise: true, sonne: true },
+  'frappe-de-rune': { brise: true, sonne: true },
   'manoeuvre-du-navire': { brise: true, sonne: true },
   'attaque-trait': { brise: true, sonne: true },
   'pied-a-terre': { brise: true, sonne: false },

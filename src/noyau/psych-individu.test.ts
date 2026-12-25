@@ -33,6 +33,7 @@ import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { blessuresDeBase, blessuresSurLeProfil, profilDeTest } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { sourceDeLaGraine } from './rollSeam';
 import { elanFixe } from '../engine/elan.testkit';
 
 /** Le texte brut des documents du catalogue, par chemin relatif (`../data/<file>`). */
@@ -138,8 +139,8 @@ describe('le statbloc de scène à `@id` (EDOC 11 l.648), jusqu’à la rencontr
       { id: 'p', kind: 'personnage', pos: { x: 2, y: 1 }, statblock: { type: 'statblock', label: 'Nommé', char: {}, groups: [groupe.id] } },
     );
     const presetDe = presetDuNarratif(undefined);
-    const pnj = ficheDEntite(scene.entities[0], presetDe);
-    const nomme = ficheDEntite(scene.entities[1], presetDe);
+    const pnj = ficheDEntite(scene.entities[0], presetDe, sourceDeLaGraine);
+    const nomme = ficheDEntite(scene.entities[1], presetDe, sourceDeLaGraine);
     expect(encounterPsych(pnj, [sourceCombattant(nomme)])).toMatchObject({ sourceId: 'p', cible: ciblePsy.individu('p') });
     expect(encounterPsych(pnj, [sourceCombattant(mk('autre', 'heros', { groups: [groupe.id] }))])).toBeNull();
   });
@@ -270,7 +271,7 @@ describe('le vivier de l’IA : la pulsion vise l’individu, de tout `kind`', (
     const allie = mk('allie', 'ennemi', { characteristics, pos: { x: 5, y: 12 } });
     const h = mk('h', 'heros', { characteristics, pos: { x: 30, y: 30 } });
     const entree: EnemyTurnInput = { enemy: e, heroes: [h], ciblesDePulsion: [allie], scene: loin, env: { blocked: new Set(['5,12', '30,30']) }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] };
-    const r = aiApproachPlan(entree, chooseEnemyAction(entree), { charge: 8, course: 12 });
+    const r = aiApproachPlan(entree, chooseEnemyAction(entree), { charge: 8, course: 12 }, () => 8);
     expect((r.plan as { thenTargetId?: string }).thenTargetId).toBe('allie');
     expect(r.allure).toBe('charge');
   });

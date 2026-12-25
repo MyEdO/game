@@ -1,4 +1,4 @@
-/** LDB 48 l.11, l.106, l.203, l.302, l.399, l.501, l.588, l.690 */
+/** LDB 48 l.9, l.106, l.203, l.302, l.399, l.501, l.588, l.690 */
 import type {
   Combatant,
   EffectSource,

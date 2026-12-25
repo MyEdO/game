@@ -7,10 +7,11 @@ import { describe, expect, it } from 'vitest';
 import { composer, entreeDuCoeurDe, entreeDe, offertASonEdition, type Catalogue } from './catalogue';
 import { composerLaComposition, texteDuRefus, type CompositionDeclaree, type Livre, type ModificationDe, type Modifications } from './composition';
 import { bibliothequeDe } from './catalogue';
-import { catalogueDeTest, documentDeRaceDeTest } from './catalogueDeTest.testkit';
+import { catalogueDeTest, documentDeRaceDeTest, livreDe, type LivreDeTest } from './catalogueDeTest.testkit';
 import { gabaritDObjet } from '../../../engine/items';
 import { idDeFixture } from '../../idDeFixture.testkit';
 import type { SourceRef } from '../grammaire/valeurs';
+import { TAILLES_DU_BANC } from '../../../engine/tailles.testkit';
 
 const ID_DU_LIVRE = 'livre-de-la-composition';
 const LIVRE = idDeFixture('book', ID_DU_LIVRE);
@@ -21,9 +22,11 @@ const OBJET = 'objet-de-la-composition';
 const COMPETENCE = 'competence-de-la-composition';
 const SPECIALISATION = 'specialisation-de-la-composition';
 const GARDEE = { id: 'specialisation-gardee-de-la-composition', label: 'Spécialisation gardée' };
+const TAILLES = { ...TAILLES_DU_BANC, source: SOURCE };
 
 /** La bibliothèque des documents du livre de test. */
 const BIB = bibliothequeDe(catalogueDeTest({
+  'sizes.json': TAILLES,
   'books.json': [{ id: ID_DU_LIVRE, type: 'books', label: 'Livre de la composition', abbr: 'LDC', language: null, folder: null }],
   'races.json': [documentDeRaceDeTest('humain', SOURCE)],
   'reglesOptionnelles.json': [
@@ -110,6 +113,15 @@ describe('composerLaComposition — une composition incohérente est refusée, l
   });
 });
 
+describe('livreDe — le livre d’un catalogue le recompose', () => {
+  it('sous ses règles et son cœur', () => {
+    const compositions: LivreDeTest[] = [{ regles: { 'priere-conviction': true } }, { regles: {}, coeur: '5e' }];
+    for (const composition of compositions) {
+      expect(catalogueDeTest(livreDe(catalogueDeTest(composition))).composition).toEqual(composition);
+    }
+  });
+});
+
 describe('la fiche du cœur d’une entrée modifiée porte la modification, sans figer de variante', () => {
   it('l’objet né sous la variante active porte la modification ; la règle coupée, il garde la modification', () => {
     const modifications = { trappings: { [OBJET]: { label: 'Objet renommé' } } };
@@ -157,6 +169,7 @@ const espece = (id: string, source: SourceRef) => ({
 /** La bibliothèque d'un jeu à livre : celle du livre de test, une colonne de carrières, une espèce, une créature de cette
  *  espèce et une carrière. */
 const BASE_DU_PROJET = { ...BIB, ...bibliothequeDe(catalogueDeTest({
+  'sizes.json': TAILLES,
   'carrieres-aleatoires.json': [{
     id: 'humain', type: 'carrieres-aleatoires', kind: 'colonne', label: 'Colonne de la composition', source: SOURCE,
     tableauDuLdb: true, die: { n: 1, sides: 10 }, entries: [{ id: CARRIERE, min: 1, max: 10 }],

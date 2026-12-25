@@ -22,6 +22,7 @@ import { imposerLesD100, lesDesA } from '../battleRng.testkit';
 import { combatReduit, donnerUnTourNeuf, reluDans } from '../combatDeTest.testkit';
 import { availableAttacks, ciblesDeManoeuvre } from '../combatManeuvers';
 import { cliquerSurLeCombattant } from '../combatOrParty';
+import { SANS_VOILE } from '../monde/lineOfSight';
 import { humanizeRefus } from '../codex/refus';
 import { footprintN } from '../monde/footprint';
 import { mountMovement } from '../mount';
@@ -217,7 +218,7 @@ describe('un jet contre tous ceux d’alentour', () => {
     expect(n).toBeGreaterThan(1);
     const atteint = (x: number, y: number) => {
       H[0].pos = { x, y };
-      return ciblesDeManoeuvre(null, g().battle!, E[0], MANOEUVRES.autour as never, undefined, g().catalogue).affected.some((c) => c.id === H[0].id);
+      return ciblesDeManoeuvre(null, g().battle!, SANS_VOILE, E[0], MANOEUVRES.autour as never, undefined, g().catalogue).affected.some((c) => c.id === H[0].id);
     };
     expect([atteint(9, 9), atteint(10 + n, 10), atteint(10, 10 + n), atteint(10 + n, 10 + n)]).toEqual([true, true, true, true]);
     expect(atteint(10 + n + 2, 10)).toBe(false);
@@ -238,7 +239,6 @@ describe('le Vomissement de chaque édition', () => {
     const verbe = g().lancerLAttaqueDeZone;
     banc.setState({ lancerLAttaqueDeZone: (id) => { vomis.push(id); verbe(id); } });
     for (const h of H) setEngaged(E[0], h);
-    E[0].weapons = [];
     lesDesA(5, 30, () => jouerLeTourDeLIA(banc, H[0].id, E[0].id));
     return vomis;
   }

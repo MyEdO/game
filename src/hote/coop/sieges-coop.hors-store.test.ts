@@ -12,6 +12,7 @@ import { ouvrirLeBanc, TAILLE_DU_GROUPE_DE_TEST } from '../../noyau/banc.testkit
 import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { emplacementsDuGroupe } from '../../noyau/sieges';
+import { draineEtapes } from '../../noyau/cascade.testkit';
 import { refusDeLancer } from '../../noyau/partyFlow';
 import { tousLesHerosDeScenario } from '../../scenes/test-scenarios/_heros';
 import { idDuPretire } from '../../lib/idDeHerosDuRoster';
@@ -51,6 +52,8 @@ describe('Sièges en coop : la même lecture chez l’hôte et chez l’invité'
     host.broadcastSnapshot();
     expect(emplacementsDuGroupe(invite.etat)).toEqual(emplacementsDuGroupe(hote.getState()));
     expect(emplacementsDuGroupe(hote.getState())[2]).toEqual({ rang: 2, siege: 1, heroId: idDuPretire(PRETIRE_DE_TEST.id), proprietaire: 1 });
+    expect(refusDeLancer(hote.getState()), 'les dés de sa dotation attendent l’invité').toEqual({ motif: 'mainTenue' });
+    draineEtapes(hote.getState, 20);
     expect(refusDeLancer(hote.getState())).toBeNull();
     expect(refusDeLancer(invite.etat), 'son emplacement rempli, l’invité ne lance toujours pas').toEqual({ motif: 'lancementParLHote' });
   });

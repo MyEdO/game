@@ -6,7 +6,7 @@ import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { teteDeLaFigurine } from './figures';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
-import { ouvrirLesOptions, cliquer, fermerLesOptions, GESTE_DU_RECIT, passer, reglerLaReglette } from './ecranDeCombat.testkit';
+import { ouvrirLesOptions, cliquer, fermerLesOptions, GESTE_DU_RECIT, passer, piedAuChamp, reglerLaReglette } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
 import {
   combatOuvert,
@@ -449,6 +449,24 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     vi.advanceTimersByTime(1);
     expect(textes(pion(b.id))).toEqual(['-4']);
     expect(dureeDesEffets([tir])).toBeGreaterThan(dureeS * 1000);
+  });
+
+  it('un coup porté hors du champ y amène sa cible avant d’arriver, et l’y garde tant que ses effets jouent (MyEdO/game#7797)', () => {
+    const CHAMP = 300;
+    for (const cote of ['clientWidth', 'clientHeight'] as const) vi.spyOn(Element.prototype, cote, 'get').mockReturnValue(CHAMP);
+    const auChamp = (id: string) => piedAuChamp(ecran, id).every((v) => v >= 0 && v <= CHAMP);
+    const tir = coup({ trajet: { projectile: 'fleche', dureeS: 0.5, hauteurM: 0 } });
+    const loin = (p: Pas): Pas => ({ ...p, actif: a.id, plateau: p.plateau.map((c) => (c.id === b.id ? { ...c, pos: [a.pos![0] + 12, a.pos![1], a.pos![2]] } : c)) });
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [pasAvec([]), pasAvec([tir]), pasAvec([])].map(loin) }, suite: '', fin: () => {}, gloser: () => {} });
+    expect([auChamp(a.id), auChamp(b.id)], 'à l’ouverture').toEqual([true, false]);
+    while (!textes(pion(b.id)).length) vi.advanceTimersToNextTimer();
+    expect(auChamp(b.id), 'à l’impact').toBe(true);
+    while (textes(pion(b.id)).length) {
+      expect(auChamp(b.id), 'tant que le flottant monte').toBe(true);
+      vi.advanceTimersToNextTimer();
+    }
   });
 });
 

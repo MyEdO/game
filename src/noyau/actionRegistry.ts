@@ -14,7 +14,7 @@
  * candidats (`Offre.gate`), plus
  * jamais par des closures anonymes publiées positionnellement.
  */
-import { elanDe } from '../engine/elan';
+import { elanDe, regleDElanJoue } from '../engine/elan';
 import { campOf } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IconId } from '../data/schemas/icons';
@@ -41,8 +41,10 @@ import type {
   IdDeStation,
   IdDAffliction,
   IdDUsage,
+  IdDeRuneDormante,
 } from './designations';
 import { refuserGesteDuSiege } from './refusVisible';
+import { fermetureDuReveil, runesDormantesDe } from './defautsDeRune';
 import { entityPickables } from './combatEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { currentTargetingMode, teleporteDe } from './targetingModes';
@@ -72,7 +74,7 @@ import { rachatsPortes, refusDeRachat, type RachatPorte } from '../engine/rachat
 import { subitLIvresse } from '../engine/passifsDIvresse';
 import { libelleDeLUsage, refusDeConsommer } from './verdictDeConsommation';
 import {
-  adversairesADesarmer, adversairesAIntimider, animauxADresser, battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, refusDeLaManoeuvre, type AttackOption,
+  adversairesADesarmer, adversairesAIntimider, animauxADresser, animauxAdversesEnVue, animauxAInfluencer, adversairesSensibles, sensiblesACharmer, battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, refusDeLaManoeuvre, type AttackOption,
 } from './combatManeuvers';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { possesses } from '../engine/skills';
@@ -85,12 +87,14 @@ import { alliesSansBouclier, pousseeAuBouclierPayable, prixDeLaReaction, reactio
 import { controlsCombatant, decidingSeat, unSiegeAgit } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
 import { ciblesDeLaVisee, gacherLaVisee } from './visee';
-import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
+import type { DispellableSpell } from '../engine/dispel';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { parcheminsDe, type ParcheminPorte } from '../engine/lecture';
 import { nomDuSort, refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
 import { combatAdvantageSkills } from '../engine/skillCombatApps';
-import { activeCombatant, placingZoneOf, STANCE_BLOCK } from './combatFlow';
+import { activeCombatant, placingZoneOf, runesAPortee, sortsDissipables, STANCE_BLOCK } from './combatFlow';
+import { voileDuLieu } from './meteoDuLieu';
+import type { VoileDeVue } from './monde/lineOfSight';
 import { stationsAPrendre, type StationAPrendre } from './stationABord';
 import {
   corpsQuiPorte,
@@ -105,6 +109,9 @@ import {
   coutDeLAction,
   hasFreeWeaponAttack,
   refusActionDepensee,
+  refusDeMagieDuTour,
+  refusDIncantationLibre,
+  sIncanteEnActionGratuite,
   refusDeDirigerLaMonture,
   refusCoque,
   refusDeCharge,
@@ -118,7 +125,7 @@ import {
 } from './refusDuTour';
 import { refusDeSaut, sautsDuTour } from './saut';
 import { actionDePlusOfferte } from './endTurnGuard';
-import { servablePostes, crewPosteOf, shipOfCrew, rechargeDuTour } from './monde/shipPostes';
+import { objetsUtilisables, servablePostes, crewPosteOf, shipOfCrew, rechargeDuTour } from './monde/shipPostes';
 import { chanteurDuNavire, quartChante } from './shipCrew';
 import { type ItemInstance, type ShipPoste, type Weapon, type WeaponLoadout } from '../engine/types';
 import { pushSlot } from './siegePush';
@@ -127,6 +134,7 @@ import { collectionDuCatalogue, depenseOfferteDe, entreeDe, type Catalogue, type
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { BattleActionMode, GateDAction, RunDAction, SelecteurDAction } from '../data/schemas/defs/actions';
 import { garanti } from '../lib/garanti';
+import { influenceOuverte } from '../engine/influence';
 import { tableTotale } from '../lib/tableTotale';
 import {
   isArcaneSpell,
@@ -135,8 +143,7 @@ import {
   auDomaineDeFocalisation,
   canauxDuSort,
   focusSkillFor,
-  incantationArcane,
-  knowsCastingSkill,
+  peutDissiper,
   reserveDUnAutreVent,
   reserveAEvacuer,
   type SpellLike,
@@ -174,9 +181,12 @@ export interface ActionCtx extends Partial<CatalogueDeLaPartie>, Partial<Pick<Je
   /** L'heure de jeu (`Jeu.gameTime`) : le quart de veille (`chanteur-disponible`) s'y lit. Chaque surface la
    *  prend à SON état. */
   gameTime: number;
-  /** L'état lu par un gate dont le verdict porte sur le groupe (`consommable-prenable`) ; `offresDeLActif` le pose toujours. */
+  /** L'état lu par un gate dont le verdict porte sur le groupe (`consommable-prenable`) ou sur la vue du lieu (`voileDuLieu`). */
   state?: Jeu & Partial<CatalogueDeLaPartie>;
 }
+
+/** Le voile du lieu (`voileDuLieu`) où `ctx` se juge. */
+const voileDuContexte = (ctx: ActionCtx): VoileDeVue => voileDuLieu(garanti(ctx.state, ctx.def?.id ?? ctx.active.id, 'état du lieu'), ctx.active);
 
 /** Le gate qui désigne une entrée comme REMÈDE de l'État qu'elle déclare : deux lecteurs le nomment,
  *  la donnée (`actions.json`) et `remedesPertinents`. */
@@ -281,12 +291,13 @@ function refusSansFocalisation(lanceur: Combatant, spell: SpellLike & { id: stri
 }
 
 /** Raison pour laquelle `lanceur` ne peut pas focaliser `spell`, sinon `null`. Lue par la gate `sort-focalisable`,
- *  `focaliserLeSort` hors combat et l'offre de l'IA (`buildAiInput`). LDB 46 l.128-132 ; LDB 09 l.30 ; VDM 02 l.131 */
+ *  `focaliserLeSort` hors combat et l'offre de l'IA (`buildAiInput`). LDB 46 l.128-132 ; LDB 09 l.30 ; VDM 02 l.131, l.567, l.620, l.718 ; VDM 15 l.402 */
 export function refusDeFocalisation(lanceur: Combatant, spell: SpellLike & { id: string }, cat: Catalogue): RaisonDuRefus | null {
   if (!isArcaneSpell(spell)) return { motif: 'spellNotFocusable' };
+  if (spell.cn === null) return { motif: 'rituelNoFormula', sort: { id: spell.id } };
   const sansCompetence = refusSansFocalisation(lanceur, spell, cat);
   if (sansCompetence) return sansCompetence;
-  const bloque = castBlockedBy(lanceur, 'focalisation', cat);
+  const bloque = castBlockedBy(lanceur, 'focalisation', cat, spell.id);
   if (bloque) return { motif: 'focusBlocked', par: dataLabel(bloque) };
   const vent = reserveDUnAutreVent(lanceur, auDomaineDeFocalisation(lanceur, spell, cat), cat);
   return vent ? { motif: 'reserveDUnAutreVent', vent: dataLabel(vent) } : null;
@@ -415,13 +426,20 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     return refus ? no(refus) : ok;
   },
   /** Le consommable et son usage viennent des ARGS de l'alvéole ; verdict de `refusDeConsommer`. LDB 72 l.22-30 ; MSRC 04 l.77-93 */
-  'consommable-prenable': ({ active, state, args }) => {
-    const objet = active.items?.find((i) => i.uid === args?.itemUid);
+  'consommable-prenable': ({ active, battle, state, args }) => {
+    const objet = objetsUtilisables(active, battle.combatants).find((i) => i.uid === args?.itemUid);
     if (!state || !objet) return ok;
     const resoudre = objetDuNarratif(state.campaignNarratif, catalogueDu(state));
     const vu = usageDeLObjet(objet, resoudre, catalogueDu(state), args?.usage);
     const flow = vu && consommableDe(objet, resoudre, catalogueDu(state), vu.vise);
     return flow ? verdict(refusDeConsommer(state, active, objet, flow, vu.vise)) : ok;
+  },
+  /** Le Tour de l'actif lui laisse un Test de magie. CRB 021 l.728 */
+  'magie-du-tour-ouverte': (ctx) => verdict(refusDeMagieDuTour(ctx.battle, entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx)))),
+  /** Le Sort de la case s'incante en Action gratuite. CRB 021 l.728 */
+  'incantation-libre-ouverte': (ctx) => {
+    const spell = entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx));
+    return verdict(spell ? refusDIncantationLibre(ctx.battle, ctx.active, spell, catalogueDu(ctx)) : null);
   },
   /** Les mains que prend le Sort de la case s'il se lit au grimoire (`refusDeLireAuGrimoire`). LDB 47 l.21 */
   'mains-pour-le-grimoire': (ctx) => {
@@ -455,10 +473,16 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   // ── PERTINENCE (#2911) : l'entrée a-t-elle lieu d'être offerte à CE porteur (`GATES_DE_PERTINENCE`) ?
   fantassin,
   /** Déjà en joue : Viser n'a pas lieu d'être offert, sauf vers une autre cible (`ciblesDeLaVisee`). LDB 14 l.61 ; CRB 036 l.175 */
-  'pas-deja-en-joue': (ctx) => (ctx.active.aiming && !ciblesDeLaVisee(ctx.battle, ctx.scene, ctx.active, catalogueDu(ctx))?.length ? no({ motif: 'alreadyAiming' }) : ok),
+  'pas-deja-en-joue': (ctx) => (ctx.active.aiming && !ciblesDeLaVisee(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx))?.length ? no({ motif: 'alreadyAiming' }) : ok),
   /** Un adversaire en vue, quand la visée retient sa cible (`ciblesDeLaVisee`). CRB 036 l.175 */
-  'cible-a-viser': (ctx) => (ciblesDeLaVisee(ctx.battle, ctx.scene, ctx.active, catalogueDu(ctx))?.length === 0 ? no({ motif: 'noAimTarget' }) : ok),
+  'cible-a-viser': (ctx) => (ciblesDeLaVisee(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx))?.length === 0 ? no({ motif: 'noAimTarget' }) : ok),
   'set-de-melee': (ctx) => et(fantassin, ({ active }) => (setDeMelee(active) ? ok : no({ motif: 'noMeleeSet' })))(ctx),
+  /** Une rune capricieuse dort sur ce que l'actif porte ou sert, et il a la Chance de la réveiller. DPG 33 l.60 */
+  'rune-a-reveiller': (ctx) => {
+    if (!runesDormantesDe(ctx.active).length) return no({ motif: 'runeEveillee' });
+    const fermeture = fermetureDuReveil(ctx.active, catalogueDu(ctx));
+    return fermeture ? no({ motif: 'jetFerme', fermeture }) : ok;
+  },
   'casque-a-visiere': (ctx) => (casqueAVisiere(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noVisor' })),
   tireur: ({ active }) => (armesADistance(active).length > 0 ? ok : no({ motif: 'noRangedWeapon' })),
   /** Une arme Perturbante, ou la réaction de Porte-Bouclier payable après un Test opposé de Corps à corps gagné contre
@@ -489,7 +513,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'adversaire-a-desarmer': (ctx) => adversairesADesarmer(ctx.active, ctx.battle.combatants, objetDuNarratif(ctx.campaignNarratif, catalogueDu(ctx)), catalogueDu(ctx))
     .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'aucuneArmeADesarmer' }),
   /** Un adversaire en vue à intimider (`adversairesAIntimider`). CRB 037 l.33 */
-  'adversaire-a-intimider': (ctx) => adversairesAIntimider(ctx.battle, ctx.scene, ctx.active, catalogueDu(ctx))
+  'adversaire-a-intimider': (ctx) => adversairesAIntimider(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx))
     .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noIntimiderTarget' }),
   /** Une Compétence possédée dont la substitution en combat tient à la Peur que cause cette action. LDB 09 l.204-207 ;
    *  CRB 020 l.61-65 */
@@ -498,8 +522,20 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     return cause !== undefined && cause.id === ctx.def?.id && possesses(ctx.active, { id: s.id, spec: s.spec }, catalogueDu(ctx));
   }) ? ok : no({ motif: 'noDressageEnCombat' })),
   /** Un animal en vue à dresser (`animauxADresser`). LDB 09 l.204 */
-  'animal-a-dresser': (ctx) => animauxADresser(ctx.battle, ctx.scene, ctx.active, catalogueDu(ctx))
+  'animal-a-dresser': (ctx) => animauxADresser(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx))
     .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noDresserTarget' }),
+  /** LDB 09 l.219 */
+  'emprise-en-combat': (ctx) => (regleDElanJoue('empriseDuLDB', catalogueDu(ctx)) && animauxAdversesEnVue(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx)).length ? ok : no({ motif: 'noEmpriseTarget' })),
+  /** Un adversaire en vue sensible au Charme (`adversairesSensibles`). LDB 09 l.103 */
+  'charme-en-combat': (ctx) => (adversairesSensibles(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx)).length ? ok : no({ motif: 'noCharmerTarget' })),
+  /** L'un d'eux, que rien ne détourne du porteur (`sensiblesACharmer`). LDB 09 l.108 */
+  'adversaire-a-charmer': (ctx) => sensiblesACharmer(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx))
+    .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noCharmerTarget' }),
+  /** L'influence de l'action tient encore dans la rencontre (`influenceOuverte`). LDB 09 l.108, l.219 */
+  'influence-ouverte': (ctx) => (influenceOuverte(ctx.active, garanti(ctx.def, 'influence-ouverte', 'entrée d’action').id) ? ok : no({ motif: 'influencePerdue' })),
+  /** Un animal adverse en vue à influencer (`animauxAInfluencer`). LDB 09 l.217-219 */
+  'animal-a-influencer': (ctx) => animauxAInfluencer(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx))
+    .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noEmpriseTarget' }),
   engage: (ctx) => (adversairesEngages(ctx, catalogueDu(ctx)).length ? ok : no({ motif: 'notEngaged' })),
   'battement-connu': (ctx) => (hasBattement(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noBattement' })),
   'distraire-connu': (ctx) => (meilleurTestDuDistraire(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDistraire' })),
@@ -549,8 +585,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
 /** Les gates de PERTINENCE (#2911) : une entrée dont l'un refuse n'a pas lieu d'être pour ce porteur, et
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
-  'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'dressage-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
+  'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'rune-a-reveiller', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
+  'dressage-en-combat', 'emprise-en-combat', 'charme-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -604,10 +640,11 @@ function catalogueDuSelecteur(ctx: Pick<ActionSelectorCtx, 'state' | 'catalogue'
   return ctx.catalogue ?? catalogueDu(ctx.state ?? ctx);
 }
 
-/** Les Sorts que le porteur peut dissiper (`dispellableSpellsOn`), s'il peut tenter Langue (Magick) (`knowsCastingSkill`).
- *  LDB 46 l.158-162 */
-function sortsDissipables(ctx: ActionSelectorCtx): DispellableSpell[] {
-  return knowsCastingSkill(ctx.active, incantationArcane().skill, catalogueDuSelecteur(ctx)) ? dispellableSpellsOn(ctx.battle.combatants) : [];
+/** Les Sorts que le porteur peut dissiper (`sortsDissipables`), s'il le peut (`peutDissiper`).
+ *  LDB 46 l.158-162 ; ADE3 56 l.137 ; DPG 34 l.361 */
+function sortsADissiper(ctx: ActionSelectorCtx): DispellableSpell[] {
+  const cat = catalogueDuSelecteur(ctx);
+  return peutDissiper(ctx.active, cat, true) ? sortsDissipables(ctx.state) : [];
 }
 
 /** Les manœuvres sur soi d'`activation` que `active` peut jouer dans `battle` (`manoeuvreSurSoiJouable`). */
@@ -643,9 +680,9 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'cibles-de-la-monture': (ctx) => ciblesDirigees(ctx.scene, ctx.battle, ctx.active, catalogueDuSelecteur(ctx)),
   /** Dissiper est un Test de Langue (Magick) (`LDB 46 l.158-162`) : qui ne peut la tenter (`knowsCastingSkill`) n'a rien
    *  à dissiper. Le mode Dissiper (`dissipation`) s'offre une fois s'il en existe un. */
-  'sorts-dissipables': sortsDissipables,
+  'sorts-dissipables': sortsADissiper,
   /** Les MÊMES Sorts, chacun le candidat de son geste (`dissipation-sort` → `dissiperLeSort`, `ACTION_PORTEURS`). */
-  'sorts-a-dissiper': sortsDissipables,
+  'sorts-a-dissiper': sortsADissiper,
   /** Méthodes d'Avantage POSSÉDÉES (dédupliquées par Compétence : un Savoir groupé = une case). Le
    *  PLAFOND ne filtre plus ici : il est le verdict d'offre `avantage-sous-plafond`, qui laisse la case
    *  dessinée fermée avec sa raison — une seule source, jamais un filtre muet doublé d'un gate. */
@@ -663,7 +700,17 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     const cat = catalogueDuSelecteur(ctx);
     return [...sortsDisponibles(ctx.active, cat), ...sortsDuGrimoire(ctx.active, cat)].map((id) => ({ id, label: nomDuSort(ctx.active, id, cat) }));
   },
+  /** Ceux des `sorts-du-heros` que l'actif incante en Action gratuite. CRB 021 l.728 */
+  'sorts-en-action-gratuite': (ctx) => {
+    const cat = catalogueDuSelecteur(ctx);
+    return ACTION_CANDIDATES['sorts-du-heros'](ctx).filter((c) => {
+      const spell = entreeDe('spells', (c as { id: string }).id, cat);
+      return !!spell && sIncanteEnActionGratuite(ctx.active, spell, cat);
+    });
+  },
   parchemins: (ctx) => parcheminsDe(ctx.active, objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx))),
+  /** Les runes que l'actif frappe sur les objets posés à portée de main (`runesAPortee`). DPG 34 l.441-443 */
+  'runes-a-frapper': (ctx) => (ctx.state ? runesAPortee({ ...ctx.state, catalogue: catalogueDuSelecteur(ctx) }, ctx.active) : []),
   /** Les États PORTÉS, au catalogue `etats` : un marqueur narratif (`NARRATIVE_MARKERS`) n'en est pas un. La réserve de
    *  Détermination est le verdict d'offre (`determination-en-reserve`), qui dit son refus. LDB 17 l.61 ; LDB 85 */
   'etats-retirables': (ctx) => ctx.active.conditions.filter((c) => entreeDe('etats', c.id, catalogueDuSelecteur(ctx))),
@@ -671,7 +718,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'rachats-portes': ({ active }) => rachatsPortes(active),
   consommables: (ctx) => {
     const resolveTrapping = objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx));
-    return (ctx.active.items ?? []).filter((item) => isConsumable(item, resolveTrapping, catalogueDuSelecteur(ctx))).flatMap((objet): UsageOffert[] => {
+    return objetsUtilisables(ctx.active, ctx.battle.combatants).filter((item) => isConsumable(item, resolveTrapping, catalogueDuSelecteur(ctx))).flatMap((objet): UsageOffert[] => {
       const usages = usagesAuChoix(objet, resolveTrapping, catalogueDuSelecteur(ctx));
       return usages.length ? usages.map((usage) => ({ objet, usage })) : [{ objet }];
     });
@@ -683,6 +730,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'armes-a-recharge': ({ active }) => armesADistance(active).filter((w) => (w.reload ?? 0) > 0),
   /** Les armes de l'actif qui tiennent un pion (`armeTientUnPion`) : celles dont `mettreFinALEntrave` lève l'entrave. */
   'armes-qui-entravent': ({ active, battle }) => active.weapons.filter((w) => !!w.uid && armeTientUnPion(battle.combatants, w.uid)),
+  /** Les runes capricieuses qui dorment sur ce que l'actif porte ou sert (`reveillerLaRune`). DPG 33 l.60 */
+  'runes-a-reveiller': ({ active }) => runesDormantesDe(active),
   /** Les munitions compatibles de l'arme visée, ou de chaque arme à distance quand aucune n'est visée : la paire de
    *  l'arme et de sa munition, que `approvisionnerLArme` reçoit. */
   'munitions-compatibles': (ctx) => {
@@ -747,6 +796,12 @@ const porteurDArme = declarerPorteur(['weaponUid'], (c) => {
   return { porteurId: w.uid, args: { weaponUid: w.uid }, label: w.label };
 });
 
+/** Le porteur d'un Sort du héros : son id. */
+const porteurDeSort = declarerPorteur(['spellId'], (c) => {
+  const { id, label } = c as { id: string; label: string };
+  return { porteurId: id, args: { spellId: id }, label };
+});
+
 /** Le porteur d'une manœuvre sur soi : elle-même, désignée par son id. */
 const porteurDeManoeuvreSurSoi = declarerPorteur(['maneuverId'], (c) => {
   const m = c as ManeuverDef;
@@ -782,19 +837,27 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
   }),
   /** Un SORT du héros, nommé avec le Domaine où il le retient (`nomDuSort`) : c'est son id que porte
    *  l'alvéole du sort, et lui que le geste secondaire de Focalisation paramètre. */
-  'sorts-du-heros': declarerPorteur(['spellId'], (c) => {
-    const { id, label } = c as { id: string; label: string };
-    return { porteurId: id, args: { spellId: id }, label };
-  }),
+  'sorts-du-heros': porteurDeSort,
+  'sorts-en-action-gratuite': porteurDeSort,
   /** Un parchemin du porteur et le Sort qu'il porte (`incanterLeSort`). ADE II 04 l.420 */
   parchemins: declarerPorteur(['spellId', 'itemUid'], (c, cat) => {
     const { item, sort } = c as ParcheminPorte;
     return { porteurId: item.uid, args: { spellId: sort, itemUid: item.uid }, label: itemLabel(item, cat) };
   }),
+  /** Une rune et l'objet posé où elle se frappe (`incanterLeSort`). DPG 34 l.441-443 */
+  'runes-a-frapper': declarerPorteur(['spellId', 'itemUid'], (c, cat) => {
+    const { item, sort } = c as ParcheminPorte;
+    return { porteurId: `${item.uid}/${sort}`, args: { spellId: sort, itemUid: item.uid }, label: garanti(entreeDe('spells', sort, cat), sort, 'rune').label };
+  }),
   /** Une ARME à distance : son `uid` porte le candidat (l'alvéole de recharge en est paramétrée). */
   'armes-a-distance': porteurDArme,
   'armes-a-recharge': porteurDArme,
   'armes-qui-entravent': porteurDArme,
+  /** Une rune endormie et l'objet qui la porte (`reveillerLaRune`). DPG 33 l.60 */
+  'runes-a-reveiller': declarerPorteur(['itemUid', 'qualityId'], (c, cat) => {
+    const { item, rune } = c as ReturnType<typeof runesDormantesDe>[number];
+    return { porteurId: `${item.uid}/${rune}`, args: { itemUid: item.uid, qualityId: rune }, label: garanti(entreeDe('qualities', rune, cat), rune, 'rune').label };
+  }),
   /** Une ATTAQUE de trait : son id porte le candidat, et c'est lui que `armerLAttaque` arme. */
   'attaques-de-trait': declarerPorteur(['attackId'], (c) => {
     const a = c as AttackOption;
@@ -880,7 +943,7 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
 export function offreArmee(etat: Pick<Jeu, 'battle' | 'localIntent'>, def: ActionDef, args: ContexteDOffre = {}): boolean {
   const b = etat.battle;
   if (def.intent && etat.localIntent?.actionId === def.id) return true;
-  return !!def.armed && !!b && b.action === def.mode && (!args.spellId || (b.selectedSpellId === args.spellId && b.selectedSupportUid === args.itemUid));
+  return !!def.armed && !!b && b.action === def.mode && (!args.spellId || (b.selectedSpellId === args.spellId && b.selectedSupportUid === args.itemUid && !!b.sortLibre === (def.run === 'incanterEnActionGratuite')));
 }
 
 /** Ce que l'acte prend dans l'économie du tour, en toutes lettres, dit à l'endroit du geste (spec HUD zone 4 :
@@ -899,6 +962,7 @@ export interface ContexteDOffre {
   casterId?: IdDeCombattant;
   skillId?: IdDeCompetence;
   itemUid?: IdDObjet;
+  qualityId?: IdDeRuneDormante;
   usage?: IdDUsage;
   loadoutId?: IdDePanoplie;
   conditionId?: IdDeCondition;
@@ -1098,6 +1162,7 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
   incanterLeSort: duTour((o) => avec(o.args.spellId, (sort) => (o.args.itemUid === undefined
     ? geste('incanterLeSort', idDeLActif(o), sort)
     : geste('incanterLeSort', idDeLActif(o), sort, idDeLActif(o), o.args.itemUid)))),
+  incanterEnActionGratuite: duTour((o) => avec(o.args.spellId, (sort) => geste('incanterEnActionGratuite', idDeLActif(o), sort))),
   focaliserLeSort: duTour((o) => avec(o.args.spellId, (sort) => geste('focaliserLeSort', idDeLActif(o), sort))),
   quitterLaFocalisation: duTour((o) => geste('quitterLaFocalisation', idDeLActif(o))),
   /** L'affliction est l'État que l'ENTRÉE déclare, ou l'effet porté que sa case désigne (`candidates`). */
@@ -1105,6 +1170,7 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
   dissiperLeSort: duTour((o) => (o.args.spellId && o.args.casterId ? geste('dissiperLeSort', idDeLActif(o), o.args.spellId, o.args.casterId) : null)),
   prendreLaPanoplie: duTour((o) => avec(o.args.loadoutId, (id) => geste('prendreLaPanoplie', idDeLActif(o), id))),
   basculerLaVisiere: duTour((o) => avec(o.active && casqueAVisiere(o.active, catalogueDu(o.etat))?.uid, (uid) => geste('basculerLaVisiere', uid))),
+  reveillerLaRune: duTour((o) => (o.args.itemUid && o.args.qualityId ? geste('reveillerLaRune', idDeLActif(o), o.args.itemUid, o.args.qualityId) : null)),
   immuniserALaPsychologie: duTour((o) => geste('depenserLaDetermination', idDeLActif(o), 'immuniserALaPsychologie')),
   ignorerLesCritiques: duTour((o) => geste('depenserLaDetermination', idDeLActif(o), 'ignorerLesCritiques')),
   ignorerLIvresse: duTour((o) => geste('depenserLaDetermination', idDeLActif(o), 'ignorerLIvresse')),
@@ -1179,7 +1245,7 @@ export function refusDeLOffreHorsDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, a
   const b = s.battle && !s.battle.over ? s.battle : undefined;
   const active = b && (activeCombatant(b) ?? b.combatants[0]);
   if (!b || !active) return { motif: 'personneNAgit' };
-  const gate = actionGate(actionId, { active, battle: b, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, catalogue: s.catalogue, campaignNarratif: s.campaignNarratif });
+  const gate = actionGate(actionId, { active, battle: b, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s, catalogue: s.catalogue, campaignNarratif: s.campaignNarratif });
   return gate.ok ? null : garanti(gate.reason, actionId, 'raison du refus de l’offre');
 }
 
@@ -1200,6 +1266,8 @@ const CLES_DES_PREALABLES: Readonly<Record<string, readonly (keyof ContexteDOffr
   'adversaire-a-desarmer': ['targetId'],
   'adversaire-a-intimider': ['targetId'],
   'animal-a-dresser': ['targetId'],
+  'animal-a-influencer': ['targetId'],
+  'adversaire-a-charmer': ['targetId'],
 };
 
 /** Les clés de case que l'entrée `def` désigne par un candidat (celles que son porteur DÉCLARE) ou par un préalable qui

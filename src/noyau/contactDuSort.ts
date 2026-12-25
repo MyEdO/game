@@ -22,7 +22,7 @@ import { reachTiles } from '../engine/engagement';
 import { objetsDeMetal, objetViseDOffice, unarmedWeapon } from '../engine/items';
 import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
-import { castAfterCrit, evaluateMissile, type CastResult } from '../engine/magic';
+import { castAfterCrit, sousLaResistance, evaluateMissile, type CastResult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import { incomingAttackLines } from '../engine/ops';
 import { overcastDurationParts, overcastSourceOf } from '../engine/overcast';
@@ -42,7 +42,7 @@ import {
   applyCast,
   armeDeLaParade,
   attackEnv,
-  castExtraTargets,
+  ciblesDeLIncantation,
   defenseEnv,
   departagerLElan,
   ecrireLaMaladresse,
@@ -191,12 +191,13 @@ function choixDu(get: Get, pc: PendingCast, caster: Combatant, cible: Combatant,
  *  CRB 071 l.65, l.444 */
 export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
   const { catalogue: cat, battle } = get();
-  const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
   const enIncantation = { ...get(), pendingCast: pc };
   const lanceur = garanti(actorIn(enIncantation, pc.casterId), pc.casterId, 'lanceur');
-  const cibles = [garanti(actorIn(enIncantation, pc.targetId), pc.targetId, 'cible du sort'), ...castExtraTargets(get, pc)];
   const spell = garanti(effectiveSpellOf(pc, lanceur, cat), pc.spellId, 'sort'); // LDB 47 l.21
-  const exposees = battle && castAfterCrit(lance, pc.critChoice) && !isOutOfAction(lanceur, cat) ? cibles.filter((c) => !pc.opposedOutcome?.[c.id]?.resisted) : [];
+  const cibles = ciblesDeLIncantation(enIncantation, pc, spell);
+  garanti(cibles[0], pc.targetId, 'cible du sort');
+  const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
+  const exposees = battle && castAfterCrit(sousLaResistance(lance, cibles, spell, cat).res, pc.critChoice) && !isOutOfAction(lanceur, cat) ? cibles.filter((c) => !pc.opposedOutcome?.[c.id]?.resisted) : [];
   for (const cible of exposees) {
     if (pc.contacts?.[cible.id]) continue;
     const contact = contactDu(get, pc, lanceur, cible, spell);
@@ -214,6 +215,7 @@ export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
     drDOption: pc.overcast?.option ?? 0,
     overcastDamageSteps: pc.overcast?.damage ?? 0,
     overcastZoneSteps: pc.overcast?.zone ?? 0,
+    overcastRangeSteps: pc.overcast?.range ?? 0,
     optionsDeSurincantation: pc.optionsDeSurincantation,
     chosenTableRolls: pc.chosenTableRolls,
     formeChoisie: pc.formeChoisie,
@@ -222,6 +224,7 @@ export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
     localisations: pc.localisations,
     objetsVises: pc.objetsVises,
     rituel: pc.rituel,
+    libre: pc.libre,
     aidants: pc.soutien?.ids,
     drDeSurincantation: drDeSurincantation(lanceur, pc, spell, cat),
   }), true);

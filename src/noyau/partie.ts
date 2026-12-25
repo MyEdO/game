@@ -41,7 +41,9 @@ import { patchDeLEquipement } from './monde/carrier';
 import { detientLAutoriteDuJeu } from './netOwnership';
 import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
 import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './combatEffects';
+import { acheverLesEffetsSansEtat } from './combat/triggeredTest';
 import { constaterLesMisesHorsDeCombat } from './combatFlow';
+import { travailEnCours } from './reprises';
 import { franchirLesCoutures } from './cascade';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refusComposition, refusDEntretienDu, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
@@ -55,6 +57,7 @@ import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { rendreLaRencontre, type RapportDeRencontre } from './tourDeCampagne';
 import type { CreatorDraft, StepId } from './creation/brouillon';
 import type { GesteDuBrouillon } from './creation/vueDeLaCreation';
+import type { MachinerieDuNoyau } from './machinerieDuNoyau';
 
 function refusDeGererUnLieuDeReserve(s: Jeu): RaisonDuRefus | null {
   if (!detientLAutoriteDuJeu(s)) return { motif: 'jetFerme', fermeture: 'horsSiege' };
@@ -132,6 +135,10 @@ export interface Partie {
   leverLeBrouillon: (depart: CreatorDraft, jusqua: StepId) => CreatorDraft | { refus: RaisonDuRefus };
   /** Le brouillon `depart` après le seul tirage `tirage` levé dans la partie (`MachinerieDuNoyau.leverLeTirage`). #6121 */
   leverLeTirage: (depart: CreatorDraft, tirage: GesteDuBrouillon) => CreatorDraft;
+  /** Ce que rend `mener`, dont les levées bâtissent une même recrue (`MachinerieDuNoyau.leverUneRecrue`). MyEdO/game#7529 */
+  leverUneRecrue: MachinerieDuNoyau['leverUneRecrue'];
+  /** La face du dé d'un plan que suit le canal d'un projet (`MachinerieDuNoyau.leverLeDeDuPlan`). #7589 */
+  leverLeDeDuPlan: MachinerieDuNoyau['leverLeDeDuPlan'];
   /** Remplace le catalogue de la partie par `catalogue` (#5069). */
   recomposer: (catalogue: Catalogue) => void;
   /** Relance les automates de la partie à la cadence choisie par son hôte. */
@@ -299,8 +306,9 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     enAppel = proprietaire;
     try {
       const issue = jouer();
-      if (!englobant) {
+      if (!englobant && !travailEnCours(get)) {
         if (detientLAutoriteDuJeu(get())) franchirLesCoutures(get, set);
+        acheverLesEffetsSansEtat(get, set);
         constaterLesMisesHorsDeCombat(get, set);
         relireLesConditionsDEtat(get, set);
         rattraperLesInstructionsDeDestinee(get(), set);
@@ -361,6 +369,14 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     leverLeTirage: (depart, tirage) => {
       brancheePour('leverLeTirage');
       return get().leverLeTirage(depart, tirage);
+    },
+    leverUneRecrue: (mener, compagnie) => {
+      brancheePour('leverUneRecrue');
+      return get().leverUneRecrue(mener, compagnie);
+    },
+    leverLeDeDuPlan: (heroId, jet) => {
+      brancheePour('leverLeDeDuPlan');
+      return get().leverLeDeDuPlan(heroId, jet);
     },
     recomposer: (catalogue) => {
       brancheePour('recomposer');

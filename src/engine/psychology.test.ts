@@ -40,6 +40,7 @@ describe('Psychologie (pur)', () => {
   it('parsePsychTraits : « Peur N » / « Terreur N » / Immunité', () => {
     expect(parsePsychTraits([{ id: 'peur', value: 4 }, { id: 'arme', value: 7 }], cat)).toEqual({ causesPeur: 4 });
     expect(parsePsychTraits([{ id: 'terreur', value: 3 }], cat)).toEqual({ causesTerreur: 3 });
+    expect(parsePsychTraits([{ id: 'peur', value: 4 }, { id: 'peur', value: 2 }, { id: 'peur', value: 1, sAjoute: true }], cat)).toEqual({ causesPeur: 4 });
     expect(parsePsychTraits([{ id: 'immunite-psychologique' }], cat)).toEqual({ psychImmune: true });
     expect(parsePsychTraits([{ id: 'arme', value: 7 }], cat)).toEqual({});
   });
@@ -255,5 +256,18 @@ describe('Les lectures de Psychologie suivent le catalogue de leur partie', () =
       { calmeDR: 0, surmontee: false, echoue: false },
     ]);
     expect(lireC).not.toHaveBeenCalled();
+  });
+});
+
+describe('ignoreAnimosity nomme ses psychologies (palliatif viridescent, HEPG 09 l.154-160)', () => {
+  it('tait la Haine et la Frénésie qu’il nomme, l’Animosité qu’il ne nomme pas reste', () => {
+    const c = {
+      psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }, { type: 'haine', cible: ciblePsy.groupe('skaven') }, { type: 'frenesie' }],
+      activeEffects: [],
+    } as unknown as Combatant;
+    expect(isFrenzyCapable(c, cat)).toBe(true);
+    c.activeEffects = [{ label: 'Palliatif', bonus: 0, ignoreAnimosity: ['haine', 'frenesie'] }] as never;
+    expect(effectivePsychTraits(c, cat).map((p) => p.type)).toEqual(['animosite']);
+    expect(isFrenzyCapable(c, cat)).toBe(false);
   });
 });

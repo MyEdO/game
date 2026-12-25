@@ -198,7 +198,7 @@ describe('la clôture se CONSOMME : « Terminer la séance » ferme le chapitre 
   });
 
   it('le récap ne montre que les objectifs atteints de la partie ; « Terminer la séance » ne vide que la partie (MyEdO/game#7017)', () => {
-    banc.setState({ party: [hero('h1', 10)], tientUneReserve: true });
+    banc.setState({ party: [hero('h1', 10)] });
     get().creerLaCompagnie('Bande');
     get().recruterLeHeros(engage('b1'), get().compagnies[get().compagnies.length - 1]!.id);
     runFlow(get, set, { kind: 'sequence', etapes: [

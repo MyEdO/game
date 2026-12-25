@@ -21,18 +21,17 @@ import { CHAR_LABELS, type CharKey, type Combatant } from './types';
 import { bonus, caracDeProfil } from './characteristics';
 import { advancementLabel, refLabel, type AdvancementRef } from '../data/schemas/catalogue/libelles';
 import { entreesDeNiveau, niveauDuPorteur, niveauxProlonges, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
-import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
 import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { poolDeSpecs, refLueSous, refusDeSpec, specCatalogOf, specsLuesSous } from '../data/schemas/catalogue/ids';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { poolDeSpecs, refLueSous, refusDeSpec, specCatalogOf, specsBornees, specsLuesSous } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { domainSpellsKnown } from './grimoire';
-import { t } from '../i18n';
+import { deElide, t } from '../i18n';
 import type { RaisonDuRefus } from './journal';
 
-import { refusDeLaPrise, type PorteurDeTalents } from './acquisitionTalents';
-import { tirerUn, type RNG } from './dice';
+import { interditALEspece, refusDeLaPrise, type PorteurDeTalents } from './acquisitionTalents';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 
 export {
@@ -41,6 +40,7 @@ export {
   refusDeLaPrise,
   talentAcquisitions,
   talentMaxById,
+  interditALEspece,
   talentMaxReached,
   type PorteurDeTalents,
 } from './acquisitionTalents';
@@ -58,7 +58,7 @@ export interface SlotOption {
   wildcard: boolean;
   /** Joker RESTREINT : specs autorisées (« Fléau ou À deux mains »). */
   specOptions?: string[];
-  /** Joker qui couvre CHAQUE spécialisation de son pool sans désignation (`choix: 'toutes'`). CRB 018 l.107 */
+  /** Joker qui couvre CHAQUE spécialisation de son pool, ou de `specOptions`, sans désignation (`choix: 'toutes'`). CRB 018 l.107 ; DPG 21 l.173 */
   toutes?: true;
 }
 
@@ -118,7 +118,8 @@ export function slotOptionsFromRef(category: 'skills' | 'talents', a: Advancemen
         : specCatalogOf(entreeDe(category, a.id, cat) ?? {}, cat);
       return [{ label, optionId: a.id, wildcard: true, specOptions }];
     }
-    return [{ label, optionId: a.id, wildcard: true, ...(Array.isArray(lue.choix) ? { specOptions: lue.choix } : {}), ...(lue.choix === 'toutes' ? { toutes: true as const } : {}) }];
+    const bornees = specsBornees(category, a, cat);
+    return [{ label, optionId: a.id, wildcard: true, ...(bornees ? { specOptions: bornees } : {}), ...(lue.choix === 'toutes' ? { toutes: true as const } : {}) }];
   }
   if ('of' in a) return a.of.flatMap((x) => slotOptionsFromRef(category, x, cat, maitre));
   return [{ label: advancementLabel(category, a, cat), wildcard: false }]; // tirage aléatoire (« N Talent aléatoire »)
@@ -196,25 +197,18 @@ export function slotCovers(slot: CareerSlot, optionId: string, spec: string | un
   });
 }
 
-/** L'espèce de `porteur` s'interdit-elle d'apprendre la Compétence ou le Talent `ref` (`SpeciesData.interdits`) ?
- *  VDM 13 l.440, l.532 ; VDM 02 l.788 */
-export function interditALEspece(porteur: Pick<Combatant, 'species'>, quoi: 'skill' | 'talent', ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const interdits = entreeDe('species', porteur.species, cat)?.interdits;
-  return interdits?.[quoi === 'skill' ? 'skills' : 'talents'].some((r) => refCouvre(r, ref)) ?? false;
-}
-
 /** Les Compétences ou Talents concrets (`refKey`) qu'un emplacement peut désigner : chaque option à id, chaque
  *  spécialisation de son pool pour un joker (`wildcardSpecs`). */
 export function candidatsDuSlot(slot: CareerSlot, cat: Catalogue = catalogueDuProcessus()): string[] {
   return slot.options.flatMap((o) => (o.optionId === undefined ? [] : (o.wildcard ? wildcardSpecs(o, slot.kind, cat) : [o.spec]).map((spec) => refKey(o.optionId!, spec))));
 }
 
-/** Un Talent tiré sur `rng` parmi les emplacements `slots` d'un Niveau et les Talents `ajoutes` aux carrières : une
+/** Un Talent tiré par `prendre` parmi les emplacements `slots` d'un Niveau et les Talents `ajoutes` aux carrières : une
  *  liste (un emplacement, ou les ajouts) qui en offre un que `porteur` peut prendre
- *  (`refusDeLaPrise`) et que son espèce ne s'interdit pas (`interditALEspece`), puis l'un de ceux-là. LDB 05 l.535 ; LDB 07 l.124 ; EDO 11 l.19 */
-export function talentTire(porteur: PorteurDeTalents & Pick<Combatant, 'species'>, slots: CareerSlot[], ajoutes: readonly RefDesignee[], rng: RNG, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
-  const offerts = [...slots.map((s) => candidatsDuSlot(s, cat).map(parseRefKey)), [...ajoutes]].map((l) => l.filter((r) => !refusDeLaPrise(porteur, r, cat) && !interditALEspece(porteur, 'talent', r, cat))).filter((l) => l.length);
-  return tirerUn(tirerUn(offerts, rng) ?? [], rng);
+ *  (`refusDeLaPrise`), puis l'un de ceux-là. LDB 05 l.535 ; LDB 07 l.124 ; EDO 11 l.19 */
+export function talentTire(porteur: PorteurDeTalents, slots: CareerSlot[], ajoutes: readonly RefDesignee[], prendre: <T>(liste: readonly T[]) => T | undefined, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
+  const offerts = [...slots.map((s) => candidatsDuSlot(s, cat).map(parseRefKey)), [...ajoutes]].map((l) => l.filter((r) => !refusDeLaPrise(porteur, r, cat))).filter((l) => l.length);
+  return prendre(prendre(offerts) ?? []);
 }
 
 /** Désignations d'un héros pour une carrière : slotKey → clé d'identité `refKey(id, spec)`
@@ -364,10 +358,9 @@ export function talentMaxLabel(max: EntreeDuDataset<'talents'>['max']): string {
   if (max == null) return t('slot.maxNone');
   if (typeof max === 'number') return String(max);
   if (max === 'sortsDuDomaine') return t('slot.maxSortsDuDomaine');
-  return [
-    ...('bonusOf' in max ? [t('slot.maxBonusOf', { char: CHAR_LABELS[max.bonusOf] })] : []),
-    ...('parSpecialisation' in max ? [t('slot.maxParSpecialisation', { n: max.parSpecialisation })] : []),
-  ].join(', ');
+  const somme = (termes: readonly { bonusOf: CharKey }[]) => termes.map(({ bonusOf }) => t('slot.maxBonusOf', { char: deElide(CHAR_LABELS[bonusOf]) })).join(' + ');
+  if (!('parSpecialisation' in max)) return somme([max]);
+  return [...(max.sum ? [somme(max.sum)] : []), t('slot.maxParSpecialisation', { n: max.parSpecialisation })].join(', ');
 }
 
 /** `VDM 02 l.190-192` (texte identique `LDB 46 l.177`). Voir `arcaneDomainCap`/`arcaneDomainGate`. */
@@ -394,26 +387,33 @@ export function arcaneDomainCap(hero: Combatant, cat: Catalogue = catalogueDuPro
   return bonusOf ? Math.max(1, bonus(caracDeProfil(hero, bonusOf, cat))) : 1;
 }
 
+/** Le barème du Talent qui octroie un Domaine (`grantsArcaneDomain`) : ce qu'il exige du suivant, sauf seuils de la carrière suivie. LDB 46 l.177 ; CRB 021 l.35 ;
+ *  CRB 070 l.159 */
+const baremeDuDomaine = (cat: Catalogue) =>
+  collectionDuCatalogue('talents', cat).find((t) => t.grantsArcaneDomain)?.combat?.apprentissage;
+
 /** Achat d'un NOUVEAU Domaine (spec d'un Talent `grantsArcaneDomain`) : autorisé/refusé avec raison
  *  LISIBLE (`LDB 46 l.177`, repris `VDM 02 l.190-192`). `domainId` déjà possédé → toujours autorisé
- *  (relève de `talentMaxReached`, pas de ce gate). */
+ *  (relève de `refusDeLaPrise`, pas de ce gate). */
 export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus()): { ok: true } | { ok: false; reason: RaisonDuRefus } {
   const held = heldArcaneDomains(hero, cat);
+  const bareme = baremeDuDomaine(cat);
   if (held.normal.includes(domainId) || held.dark.includes(domainId)) return { ok: true };
   if (entreeDe('domains', domainId, cat)?.dark) {
     if (held.dark.length > 0) return { ok: false, reason: { motif: 'darkOnlyOne' } };
-    if (held.normal.length === 0) return { ok: false, reason: { motif: 'darkNeedsNormal' } };
+    if (held.normal.length === 0 && !bareme?.domaineSombreSeul) return { ok: false, reason: { motif: 'darkNeedsNormal' } };
     return { ok: true };
   }
   const cap = arcaneDomainCap(hero, cat);
   if (held.normal.length >= cap) return { ok: false, reason: { motif: 'domainCap', cap } };
-  if (held.normal.length > 0) {
+  const seuils = entreeDe('careers', hero.career, cat)?.seuilsDesDomaines ?? bareme?.domaineSuivant;
+  if (held.normal.length > 0 && seuils) {
     const prev = held.normal[held.normal.length - 1];
     const advances = hero.skills.find((s) => s.id === 'focalisation' && (s.spec ?? '') === prev)?.advances ?? 0;
     const known = domainSpellsKnown(hero, prev, cat, held.normal.slice(0, -1)); // HEPG 35 l.25
-    const seuils = entreeDe('careers', hero.career, cat)?.seuilsDesDomaines ?? entreeDe('species', hero.species, cat)?.seuilsDesDomaines;
-    if (seuils && (advances < seuils.augmentations || known < seuils.sorts)) {
-      return { ok: false, reason: { motif: 'prevDomain', domain: { id: prev }, advances, known, seuils } };
+    const { sorts, augmentations = 0 } = seuils;
+    if (advances < augmentations || known < sorts) {
+      return { ok: false, reason: { motif: 'prevDomain', domain: { id: prev }, advances, known, sorts, augmentations } };
     }
   }
   return { ok: true };

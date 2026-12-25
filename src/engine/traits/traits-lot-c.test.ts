@@ -10,7 +10,7 @@ import {
 import { contreSurDefenseGagnee } from '../combatFeatures/dispatch';
 import { traitSpellDRMod } from '../magic';
 import { isPsychImmune } from '../psychology';
-import { inversionDeTalent, reverseAvailable } from '../reverseToken';
+import { inversionDOffice, reverseAvailable } from '../reverseToken';
 import { attackModifiers } from '../combat';
 import { ligneDe } from '../modLine.testkit';
 import { traumaCharPenalties } from '../trauma';
@@ -21,6 +21,7 @@ import { statblockToCombatant, creatureToCombatant } from '../../noyau/monde/spa
 import { findCreatureById } from '../../data';
 import { blessuresSurLeProfil, blessuresDeBase } from '../combattantDeTest.testkit';
 import { cibleDuTest } from '../tests';
+import { sourceDeLaGraine } from '../../noyau/rollSeam';
 
 /** Lot C — Traits de créature (LDB 85). Tests PURS des helpers + dérivation de profil au spawn. */
 
@@ -88,7 +89,7 @@ describe('dispatch — parsing et prédicats (LDB 85)', () => {
 
 describe('spawn — profil dérivé des statblocks d’éditeur (LDB 77 « ajoutez les Traits »)', () => {
   it('Élite +20 CC/CT/FM, Brutal −1 M — appliqués en DIRECT (characteristics = base, effectiveChar = final)', () => {
-    const c = statblockToCombatant({ name: 'Vétéran', char: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, 'force-mentale': 30, M: 4 }, traits: [{ id: 'elite' }, { id: 'brutal' }] } as any, 'e1', { x: 0, y: 0 });
+    const c = statblockToCombatant({ name: 'Vétéran', char: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, 'force-mentale': 30, M: 4 }, traits: [{ id: 'elite' }, { id: 'brutal' }] } as any, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
     expect(c.characteristics['capacite-de-combat']).toBe(30); // BASE (les traits ne sont plus cuits dans characteristics)
     expect(c.liveTraits).toEqual([{ id: 'elite' }, { id: 'brutal' }]);
     expect(effectiveChar(c, 'capacite-de-combat')).toBe(50); // 30 + Élite 20 (en direct via le collecteur passif)
@@ -97,25 +98,25 @@ describe('spawn — profil dérivé des statblocks d’éditeur (LDB 77 « ajout
     expect(effectiveMovement(c)).toBe(3); // Brutal −1 M
   });
   it('Endurant : +BE Blessures (formule)', () => {
-    const sans = statblockToCombatant({ name: 'A', char: { endurance: 30 }, traits: [] } as any, 'e2', { x: 0, y: 0 });
-    const avec = statblockToCombatant({ name: 'B', char: { endurance: 30 }, traits: [{ id: 'endurant' }] } as any, 'e3', { x: 0, y: 0 });
+    const sans = statblockToCombatant({ name: 'A', char: { endurance: 30 }, traits: [] } as any, 'e2', sourceDeLaGraine, { x: 0, y: 0 });
+    const avec = statblockToCombatant({ name: 'B', char: { endurance: 30 }, traits: [{ id: 'endurant' }] } as any, 'e3', sourceDeLaGraine, { x: 0, y: 0 });
     expect(avec.wounds.max - sans.wounds.max).toBe(3);
   });
   it('bestiaire : trait de profil INHÉRENT non ré-appliqué (profil imprimé FINAL → zéro double-compte)', () => {
     // Le bonus de profil d'un trait INHÉRENT (Bella la Noire : Brutal +10 F) est déjà cuit dans creatures.json ;
     // un spawn normal ne met PAS les traits inhérents dans `liveTraits` → le collecteur ne les ré-applique pas.
     const def = findCreatureById('bella-la-noire')!;
-    const c = creatureToCombatant(def, 'b', { x: 0, y: 0 });
+    const c = creatureToCombatant(def, 'b', sourceDeLaGraine, { x: 0, y: 0 });
     expect(c.liveTraits).toBeUndefined(); // traits inhérents PAS « en direct »
     expect(effectiveChar(c, 'force')).toBe(def.char.force as number); // 41 = imprimé ; Brutal +10 NON re-compté (sinon 51)
   });
   it('Fabriqué → immunité psychologique ; Mutation → mutation tirée (graine stable)', () => {
-    const c = statblockToCombatant({ name: 'Golem', char: {}, traits: [{ id: 'fabrique' }, { id: 'mutation' }] } as any, 'e4', { x: 0, y: 0 });
+    const c = statblockToCombatant({ name: 'Golem', char: {}, traits: [{ id: 'fabrique' }, { id: 'mutation' }] } as any, 'e4', sourceDeLaGraine, { x: 0, y: 0 });
     expect(c.psychImmune).toBe(true);
     expect(c.mutations?.length).toBe(1);
     expect(c.mutations![0].kind).toBe('physique');
     // Déterminisme : même id → même mutation.
-    const c2 = statblockToCombatant({ name: 'Golem', char: {}, traits: [{ id: 'fabrique' }, { id: 'mutation' }] } as any, 'e4', { x: 0, y: 0 });
+    const c2 = statblockToCombatant({ name: 'Golem', char: {}, traits: [{ id: 'fabrique' }, { id: 'mutation' }] } as any, 'e4', sourceDeLaGraine, { x: 0, y: 0 });
     expect(c2.mutations![0].label).toBe(c.mutations![0].label);
   });
 });
@@ -129,11 +130,11 @@ describe('câblages moteur', () => {
   });
   it('À sang-froid (LDB 85 l.13) : un Test de Force Mentale raté est inversé s’il devient réussi', () => {
     const froid = mk({ traits: [{ id: 'a-sang-froid' }] });
-    expect(inversionDeTalent(froid, { skill: { id: 'calme' } }, 91, cibleDuTest(40))).toEqual({ roll: 19, sl: 3, success: true }); // 91 → 19
-    expect(inversionDeTalent(froid, { characteristic: 'force-mentale' }, 91, cibleDuTest(40))).toEqual({ roll: 19, sl: 3, success: true });
-    expect(inversionDeTalent(froid, { skill: { id: 'calme' } }, 99, cibleDuTest(40))).toBeNull(); // 99 → 99
+    expect(inversionDOffice(froid, { skill: { id: 'calme' } }, 91, cibleDuTest(40))).toEqual({ roll: 19, sl: 3, success: true }); // 91 → 19
+    expect(inversionDOffice(froid, { characteristic: 'force-mentale' }, 91, cibleDuTest(40))).toEqual({ roll: 19, sl: 3, success: true });
+    expect(inversionDOffice(froid, { skill: { id: 'calme' } }, 99, cibleDuTest(40))).toBeNull(); // 99 → 99
     expect(reverseAvailable(froid, { skill: { id: 'athletisme' } }, 91, cibleDuTest(40))).toBe(false); // pas un Test de Force Mentale
-    expect(inversionDeTalent(mk({}), { skill: { id: 'calme' } }, 91, cibleDuTest(40))).toBeNull();
+    expect(inversionDOffice(mk({}), { skill: { id: 'calme' } }, 91, cibleDuTest(40))).toBeNull();
   });
   it('Belliqueux : immunité psy si plus d’Avantages que l’adversaire', () => {
     const c = mk({ traits: [{ id: 'belliqueux' }], advantage: elanFixe(2)});

@@ -5,12 +5,17 @@
  */
 import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
-import { attitudeSchema, type Attitude, type Tenant, type TenantDAuteur } from '../data/schemas/grammaire/faction';
+import type { Attitude, Tenant, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { TenantDesigne } from '../data/schemas/grammaire/mecanique';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { EffetsDuPays } from '../data/schemas/grammaire/palierDeJauge';
 import type { StatusTier } from './money';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
-import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDu } from './catalogueDu';
+import { attitudeSousAccord, type AccordConclu, type PartieDAccord } from './accords';
+import { attitudeDuScore, gravite } from './entente';
+import type { EtatDeJauge } from './jauges';
 import { etablissementsBatis, type EtablissementCompte, type LieuQuiCroit, type VueDuRavitaillement } from './croissances';
 import type { LieuAGuet } from './effectifs';
 import type { VueDesFaveurs } from './favor';
@@ -31,15 +36,21 @@ export interface CarteTenue {
 /** Les tenants que les ops `changerDeTenant` ont posés en partie, par clé de nœud (`cleDuNoeud`) ; `null` : personne. */
 export type TenantsPoses = Readonly<Partial<Record<string, Tenant | null>>>;
 
-/** Les attitudes que les ops `poserAttitude` ont posées en partie : par faction, puis par faction envers qui. */
-export type AttitudesPosees = Readonly<Partial<Record<Id<'faction'>, Readonly<Partial<Record<Id<'faction'>, Attitude>>>>>>;
+/** L'entente de chaque faction qui a bougé en partie : par faction, puis par faction envers qui, l'état de sa jauge (`engine/entente.ts`). MyEdO/game#7194 */
+export type EntentesPosees = Readonly<Partial<Record<Id<'faction'>, Readonly<Partial<Record<Id<'faction'>, EtatDeJauge>>>>>>;
+/** Ce que chaque faction pense d'une compagnie de la partie, que ses actes ont fait bouger : par id de compagnie, puis par faction. MyEdO/game#7712 */
+export type ReputationsPosees = Readonly<Partial<Record<string, Readonly<Partial<Record<Id<'faction'>, EtatDeJauge>>>>>>;
+/** Une partie d'une relation : une compagnie, la garde d'un lieu de la compagnie `sert`, ou une faction seule. */
+export interface Partie { readonly id?: string; readonly sert?: string; readonly faction?: Id<'faction'> }
+/** Ce que les relations lisent du monde. */
+export type MondeDesRelations = Pick<MondeEnLecture, 'ententes' | 'reputations' | 'accords' | 'cat'>;
 
 /** Ce qu'une lecture des factions présentes lit d'une compagnie : sa position (`null` en route ou hors carte), sa
  *  faction, et si elle se cache. */
 interface CompagniePosee { readonly id: string; readonly position: RefDeLieu | null; readonly faction?: Id<'faction'>; readonly cachee?: true }
 
 /** La vue du monde que lisent les Conditions de campagne : la carte de l'état, les compagnies, les tenants et les
- *  attitudes posés, le catalogue de la partie, la compagnie du groupe et sa position (`null` en route ou hors carte), et
+ *  ententes posés, le catalogue de la partie, la compagnie du groupe et sa position (`null` en route ou hors carte), et
  *  le lieu évalué, que lisent les Conditions de lieu sans `lieu` (`etablissements`, `croissance`) : celui de la position
  *  du groupe (`conditionCtxDe`), ou le lieu dont se lit la valeur en jeu (`tailleDuLieu`) ; l'échange de ravitaillement
  *  les mécènes, les blocus et la jungle de chaque lieu, l'interlude ouvert, l'Encombrement libre des coques au lieu du groupe
@@ -52,7 +63,9 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly worldMap: CarteTenue | null;
   readonly compagnies: readonly CompagniePosee[];
   readonly tenants: TenantsPoses;
-  readonly attitudes: AttitudesPosees;
+  readonly ententes: EntentesPosees;
+  readonly reputations: ReputationsPosees;
+  readonly accords: readonly AccordConclu[];
   readonly compagnieDuGroupe: string;
   readonly positionDuGroupe: RefDeLieu | null;
   readonly lieuEvalue?: IdDeLieu;
@@ -63,6 +76,8 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly mecenes: Readonly<Partial<Record<IdDeLieu, MeceneDuLieu>>>;
   readonly blocus: Readonly<Partial<Record<IdDeLieu, true>>>;
   readonly jungle: Readonly<Partial<Record<IdDeLieu, number>>>;
+  /** Ce que la guerre a fait de chaque lieu (`paysDuLieu`). MyEdO/game#7713 */
+  readonly pays: (lieu: IdDeLieu) => EffetsDuPays;
   readonly enInterlude: boolean;
   /** Les ids des rangées d'Événement que les héros ont tirées cet interlude. LSS 41 l.9 */
   readonly rangeesTirees: readonly string[];
@@ -104,7 +119,7 @@ export function memeVille(monde: Pick<MondeEnLecture, 'villeDuLieu'>, a: IdDeLie
 }
 
 /** Ce qui dit si un tenant est la compagnie évaluée (`tenuParLeGroupe`). */
-type VueDuGroupe = Pick<MondeEnLecture, 'compagnies' | 'compagnieDuGroupe' | 'attitudes' | 'cat'>;
+type VueDuGroupe = Pick<MondeEnLecture, 'compagnies' | 'compagnieDuGroupe'> & MondeDesRelations;
 type VilleEnLecture = Pick<MondeEnLecture, 'worldMap' | 'tenants' | 'cat' | 'villeDuLieu'>;
 
 /** Les établissements bâtis de l'une des `sortes`, sur toute la carte ou dans la ville du lieu `lieu` (`memeVille`). */
@@ -230,20 +245,49 @@ export function enTeteDesLieux(monde: Pick<MondeEnLecture, 'worldMap' | 'tenants
   return egales.every((f) => monde.valeurDeLaFaction(f) < valeur);
 }
 
-/** Ce que la faction `de` pense de la faction `envers` : l'attitude posée en partie, sinon la relation que `de` déclare
- *  au catalogue, sinon `neutre`. Lue dans un seul sens. */
-export function attitudeEnvers(monde: Pick<MondeEnLecture, 'attitudes' | 'cat'>, de: Id<'faction'>, envers: Id<'faction'>): Attitude {
-  return monde.attitudes[de]?.[envers]
-    ?? entreeDe('factions', de, monde.cat)?.relations?.find((r) => r.faction.id === envers)?.attitude
-    ?? 'neutre';
+/** L'attitude que la faction `de` déclare au catalogue envers la faction `envers`, sinon `neutre`. */
+export const attitudeDeclaree = (cat: Catalogue, de: Id<'faction'>, envers: Id<'faction'>): Attitude =>
+  entreeDe('factions', de, cat)?.relations?.find((r) => r.faction.id === envers)?.attitude ?? 'neutre';
+
+/** Ce que la faction `de` pense de la faction `envers` : le palier de son entente posée en partie, sinon la relation que `de` déclare
+ *  au catalogue. Lue dans un seul sens. */
+export function attitudeEnvers(monde: Pick<MondeEnLecture, 'ententes' | 'cat'>, de: Id<'faction'>, envers: Id<'faction'>): Attitude {
+  const posee = monde.ententes[de]?.[envers];
+  return posee ? attitudeDuScore(posee.score, monde.cat) : attitudeDeclaree(monde.cat, de, envers);
 }
 
-/** Le cran entre les factions `a` et `b` : le plus grave des deux sens (`attitudeEnvers`), dans l'ordre de
- *  `attitudeSchema`. MyEdO/game#7191 */
-export function cranEntre(monde: Pick<MondeEnLecture, 'attitudes' | 'cat'>, a: Id<'faction'>, b: Id<'faction'>): Attitude {
-  const [ab, ba] = [attitudeEnvers(monde, a, b), attitudeEnvers(monde, b, a)];
-  return attitudeSchema.options.indexOf(ab) >= attitudeSchema.options.indexOf(ba) ? ab : ba;
+/** Ce que la partie `de` pense de la partie `envers` : sans faction, neutre ; de la compagnie, ce que ses actes lui valent, sinon ce que
+ *  vaut sa faction ; des siens, neutre ; jamais moins que ne le tient un accord entre elles, ou entre leurs factions. MyEdO/game#7712 */
+export const attitudeEntre = (monde: MondeDesRelations, de: Partie, envers: Partie): Attitude =>
+  attitudeSousAccord(attitudeSansAccord(monde, de, envers), monde.accords, ({ entre: [a, b] }) => (enEst(a, de) && enEst(b, envers)) || (enEst(b, de) && enEst(a, envers)), monde.cat);
+
+/** La partie `x` est-elle celle d'un accord, ou de sa faction. */
+const enEst = (p: PartieDAccord, x: Partie): boolean => ('compagnie' in p ? p.compagnie.id === (x.sert ?? x.id) : p.faction.id === x.faction);
+
+function attitudeSansAccord(monde: MondeDesRelations, de: Partie, envers: Partie): Attitude {
+  if (de.faction === undefined) return 'neutre';
+  const reputation = monde.reputations[envers.sert ?? envers.id ?? '']?.[de.faction];
+  if (reputation) return attitudeDuScore(reputation.score, monde.cat);
+  return envers.faction === undefined ? 'neutre' : attitudeEnvers(monde, de.faction, envers.faction);
 }
+
+/** La partie `a` tient-elle la partie `b` pour alliée (`attitudeEntre`), dans ce seul sens. */
+export const estAllieDe = (monde: MondeDesRelations, a: Partie, b: Partie): boolean => attitudeEntre(monde, a, b) === 'allie';
+
+/** Les relations du monde `s`, au catalogue de la partie. */
+export const relationsDe = (s: Pick<MondeEnLecture, 'ententes' | 'reputations' | 'accords'> & Parameters<typeof catalogueDu>[0]): MondeDesRelations =>
+  ({ ententes: s.ententes, reputations: s.reputations, accords: s.accords, cat: catalogueDu(s) });
+
+/** Le cran entre les parties `a` et `b` : le plus grave des deux sens (`attitudeEntre`), dans l'ordre de `attitudeSchema`. MyEdO/game#7191 */
+export function cranEntre(monde: MondeDesRelations, a: Partie, b: Partie): Attitude {
+  const [ab, ba] = [attitudeEntre(monde, a, b), attitudeEntre(monde, b, a)];
+  return gravite(ab) >= gravite(ba) ? ab : ba;
+}
+
+/** Les parties `a` et `b` sont-elles ennemies dans le monde `monde`, quel que soit l'endroit : leur cran (`cranEntre`)
+ *  est `hostile` ou plus grave. PUR. MyEdO/game#5958 ; MyEdO/game#7191 */
+export const ennemies = (monde: MondeDesRelations, a: Partie, b: Partie): boolean =>
+  gravite(cranEntre(monde, a, b)) >= gravite('hostile');
 
 /** Le lieu `lieu` est-il un lieu de la faction `faction` sur la carte du monde `monde` : elle tient le lieu ou l'un de
  *  ses établissements (`tenantDe`, tenant posé ou d'auteur), une faction qui la tient pour alliée (`attitudeEnvers`,
@@ -251,12 +295,13 @@ export function cranEntre(monde: Pick<MondeEnLecture, 'attitudes' | 'cat'>, a: I
  *  une compagnie ne fait pas un lieu de sa faction en s'y tenant. Répond au repli et à la levée, alliées comprises ; la
  *  place d'une compagnie, sans alliée, est `estUnePlaceDeLaCompagnie` (`src/noyau/compagnies.ts`). MyEdO/game#5959 ;
  *  MyEdO/game#7016 ; MyEdO/game#7129 */
-export function lieuDeLaFaction(monde: Pick<MondeEnLecture, 'worldMap' | 'tenants' | 'attitudes' | 'cat'>, faction: Id<'faction'>, lieu: IdDeLieu): boolean {
+export function lieuDeLaFaction(monde: Pick<MondeEnLecture, 'worldMap' | 'tenants'> & MondeDesRelations, partie: Partie, lieu: IdDeLieu): boolean {
+  const { faction } = partie;
   const noeud = monde.worldMap?.places.find((p) => p.id === lieu);
   const noeuds = noeud ? noeudsDuLieu(noeud) : [];
   const tenuParElle = (tenant: Tenant | null) => tenant !== null && 'faction' in tenant
-    && (tenant.faction.id === faction || attitudeEnvers(monde, tenant.faction.id, faction) === 'allie');
-  return noeuds.some((ref) => tenuParElle(tenantDe(monde, ref))) || (noeud?.presences?.includes(faction) ?? false);
+    && (tenant.faction.id === faction || estAllieDe(monde, { faction: tenant.faction.id }, partie));
+  return noeuds.some((ref) => tenuParElle(tenantDe(monde, ref))) || (faction !== undefined && (noeud?.presences?.includes(faction) ?? false));
 }
 
 /** Le tenant `tenant` est-il le groupe : la compagnie du groupe (`compagnieDuGroupe`), sa faction, ou une faction qui la
@@ -264,8 +309,8 @@ export function lieuDeLaFaction(monde: Pick<MondeEnLecture, 'worldMap' | 'tenant
  *  Lustria 86 l.100 ; Lustria 87 l.139 */
 export function tenuParLeGroupe(monde: VueDuGroupe, tenant: Tenant | null): boolean {
   if (tenant !== null && 'compagnie' in tenant) return tenant.compagnie.id === monde.compagnieDuGroupe;
-  const groupe = monde.compagnies.find((c) => c.id === monde.compagnieDuGroupe)?.faction;
-  return groupe !== undefined && tenant !== null && 'faction' in tenant && (tenant.faction.id === groupe || attitudeEnvers(monde, tenant.faction.id, groupe) === 'allie');
+  const groupe = monde.compagnies.find((c) => c.id === monde.compagnieDuGroupe);
+  return groupe !== undefined && tenant !== null && 'faction' in tenant && (tenant.faction.id === groupe.faction || estAllieDe(monde, { faction: tenant.faction.id }, groupe));
 }
 
 /** Le tenant `a` (`null` : personne) est-il le tenant `b` ? */

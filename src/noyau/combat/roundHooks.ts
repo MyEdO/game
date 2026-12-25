@@ -10,6 +10,7 @@ import { dieStep, idDansLaSequence, jouerLaSequence, surfaceOf, monoStep, choice
 import { purposeDeLaCascadeEnCours, pushStep } from '../cascade';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
+import { ev, journaliser } from '../combatLog';
 import { testValue, type TestDesigne } from '../../engine/skills';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import {
@@ -23,14 +24,20 @@ import {
   pendingPlusExtensions,
   resolvePlusExtension,
   type ProlongationEnAttente,
+  removeActiveEffects,
 } from '../../engine/conditions';
+import type { OpsCtx } from '../../engine/ops';
+import { findTableEntry } from '../../engine/tables';
 import { suffocationTick } from '../../engine/suffocation';
 import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
 import { prisesDuRound } from '../monde/zones';
+import { losClear, pointDeVueDe } from '../monde/lineOfSight';
+import { voileDuLieu } from '../meteoDuLieu';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { purgeExpiredSummons } from '../summonFlow';
 import { rollSansPilote } from '../testSansFenetre';
+import type { Pt } from '../monde/path';
 import {
   fireTriggers,
   sourcesDEtats,
@@ -41,6 +48,7 @@ import { drainPendingLog } from '../combatEffects';
 import { emitCombatEvent } from '../combatEvents';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
+import { runPureFlowLines } from './flowEval';
 import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouerLaPriseDeZone, jouerLesFinsDEffet } from './triggeredTest';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
@@ -48,7 +56,12 @@ import { attendSonDestin } from './hitModifiers';
 import { crochetsDeBlessure } from './perteHorsCoup';
 import { ouvrirLesTestsDuRound } from './turnHooks';
 import { etapeDAgonie } from './agonie';
-import { regle, regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import {
+  collectionDuCatalogue,
+  regle,
+  type Catalogue,
+  regleActive,
+} from '../../data/schemas/catalogue/catalogue';
 import { windsModFromRoll, hasSecondeVue } from '../../engine/windsOfMagic';
 import { deDesVents } from '../../data/schemas/catalogue/vents-tourbillonnants';
 import { groupAdvantage } from '../../engine/advantagePool';
@@ -56,12 +69,14 @@ import { elanDe, partenaireDElan, perdreLElan, porteLaReserve } from '../../engi
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t, deElide } from '../../i18n';
 import type { Combatant } from '../../engine/types';
+import type { BattleState } from '../etat';
 import type { CascadeStep } from '../pendings';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { stepProlonger } from '../rollSeam';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
+import { attirerLesSuspendus } from '../combatPlacement';
 import { nomDe } from '../../engine/nom';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
 import { type Applique, entreeDeFait } from '../../engine/faits';
@@ -96,6 +111,8 @@ function effetsDuPorteurEnFinDeRound(get: Get, set: SetFn, c: Combatant): Entree
  *  mises en file différée (`enfilerAuJournal`) — le journal suit l'ordre des porteurs. Un hors-combat n'y réagit pas : le
  *  dispatcher autorise `on:'soi'` sur un hors-combat. */
 export function fireRoundStartTriggers(get: Get, set: SetFn, sink: CombatHookCtx['sink']): void {
+  const { battle: ouvert, scene, catalogue: cat } = get();
+  if (ouvert) attirerLesSuspendus(ouvert, scene, cat);
   for (const { id } of get().battle?.combatants ?? []) {
     const { battle, catalogue } = get();
     const c = inBattleId(battle, id);
@@ -103,6 +120,22 @@ export function fireRoundStartTriggers(get: Get, set: SetFn, sink: CombatHookCtx
     emitCombatEvent('onRoundStart', { get, set, battle, audience: [c], sink });
     for (const e of drainPendingLog(get, set)) sink(e.entree, inBattleId(battle, e.actorId ?? '') ?? c);
   }
+}
+
+/** Sur chaque porteur d'un Trait que la table des Vents nomme, lève les effets du tirage précédent et joue ceux de la rangée
+ *  de `roll`. SWC 06 l.69-79 */
+function effetsDesVents(battle: BattleState, roll: number, catalogue: Catalogue, idNeuf: OpsCtx['idNeuf']): { entree: EntreeDuJournal; porteur: Combatant }[] {
+  const rangees = collectionDuCatalogue('ventsTourbillonnants', catalogue);
+  const tiree = findTableEntry(rangees, roll);
+  const nommes = new Set(rangees.flatMap((r) => (r.effets ?? []).map((e) => e.trait.id)));
+  return battle.combatants.flatMap((c) => [...nommes].filter((id) => c.traits?.some((tr) => tr.id === id)).flatMap((id) => {
+    const lignes: EntreeDuJournal[] = [];
+    removeActiveEffects(c, (e) => e.source?.kind === 'trait' && e.source.id === id, lignes, catalogue);
+    for (const { trait, ops } of tiree.effets ?? []) {
+      if (trait.id === id) lignes.push(...runPureFlowLines(c, c, { kind: 'effet', effet: { type: 'ops', ops } }, { idNeuf, auteurId: c.id, catalogue, source: { kind: 'trait', id } }));
+    }
+    return lignes.map((entree) => ({ entree, porteur: c }));
+  }));
 }
 
 /** Joue la force des Vents Tourbillonnants du combat, un dé du monde que le MJ seul lit, puis le Test de Perception Facile de
@@ -251,7 +284,7 @@ export function offrirLesProlongations(get: Get, set: SetFn, c: Combatant, offre
   return [];
 }
 
-/** Clé d'id d'étape d'UN Sort (sort, lanceur), au séparateur de `dispellableSpellsOn` (`engine/dispel`). */
+/** Clé d'id d'étape d'UN Sort (sort, lanceur), au séparateur de `sortsActifs` (`engine/dispel`). */
 function cleDuSort(o: ProlongationEnAttente): string {
   return o.casterId !== undefined ? `${o.sourceSpellId}@${o.casterId}` : o.sourceSpellId;
 }
@@ -269,9 +302,9 @@ function findAwaitingExtension(hero: Combatant, step: CascadeStep): Prolongation
 export function jouerLEscaladeDesTraumas(get: Get, set: SetFn, c: Combatant, phase: 'combat' | 'horsCombat' = 'combat'): EntreeDuJournal[] {
   const { catalogue, forgerUnId } = get();
   const lignes = tickTraumaEscalation(c, catalogue, phase);
-  for (const { flow, critiqueId, location } of prendreEpreuvesDuCumul(c)) {
+  for (const { flow, critiqueId, regenerable, location } of prendreEpreuvesDuCumul(c)) {
     routeTriggeredTest(get, set, c, c, flow, {
-      idNeuf: forgerUnId, auteurId: null,
+      idNeuf: forgerUnId, auteurId: null, regenerable,
       ...(critiqueId ? { critiqueId, location, origineDuCoup: 'critique' } : {}),
     }, true);
   }
@@ -284,11 +317,14 @@ export const GENRES_D_ETAPE = ['forceDesVents', 'ventsReperes', 'fatigue', 'sort
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** LDB 46 l.183-190 */
+    /** LDB 46 l.183-190 ; SWC 06 l.69-79 */
     forceDesVents: (get, set, step) => {
-      const { battle, catalogue } = get();
+      const { battle, catalogue, forgerUnId } = get();
       const roll = step.de?.result?.total;
-      if (battle && roll !== undefined) set({ battle: { ...battle, windsOfMagic: { roll, mod: windsModFromRoll(roll, catalogue), connusDe: [] } } });
+      if (!battle || roll === undefined) return;
+      const lignes = effetsDesVents(battle, roll, catalogue, forgerUnId);
+      set({ battle: { ...battle, windsOfMagic: { roll, mod: windsModFromRoll(roll, catalogue), connusDe: [] } } });
+      journaliser(get, set, [], 'etat', { extra: lignes.map(({ entree, porteur }) => ev('etat', entree, porteur.id)) });
     },
     /** LDB 46 l.181 */
     ventsReperes: (get, set, step, porteur) => {
@@ -452,11 +488,13 @@ export const TABLES = {
       },
     },
     {
-      id: 'zones-round-tick', // zones perRound (Grands feux d'U'Zhul, LDB 47 : « au début d'un Round »)
+      id: 'zones-round-tick', // VDM 10 l.278, l.481 ; VDM 15 l.353 ; LDB 48 l.100 ; EDOC 13 l.321-325
       phase: 'onRoundEnd',
-      order: 79,
+      order: 77, // avant la Suffocation du Round, qu'une zone peut poser sur ses occupants. VDM 09 l.299
       run: ({ get, set, battle, sink }) => {
-        for (const zone of battle.zones ?? []) for (const prise of prisesDuRound(zone, battle.combatants, get().scene, get().catalogue))
+        const { scene, catalogue } = get();
+        const voit = (c: Combatant, p: Pt): boolean => !!scene && !!c.pos && losClear(scene, pointDeVueDe(c, c.pos), p, voileDuLieu(get(), c), catalogue);
+        for (const zone of battle.zones ?? []) for (const prise of prisesDuRound(zone, battle.combatants, scene, catalogue, voit))
           for (const e of jouerLaPriseDeZone(get, set, prise)) sink(e.entree, prise.cible);
       },
     },

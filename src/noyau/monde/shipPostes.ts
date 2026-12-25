@@ -11,11 +11,18 @@ import { mannedPosteWeapon, loadWeapon, lacherLArme, selectedAmmo, unloadWeapon,
 import { hasWeaponGroupSkill } from '../../engine/combat';
 import { hullNavalTraits } from '../../engine/navalTraits';
 import { exposedCrew, stationOuverte } from '../../engine/shipCritical';
+import { perdreLElanDePoste } from '../../engine/elan';
 import { canTakeAction, isOutOfAction } from '../../engine/conditions';
 import { aRecharger, loadRegister } from '../../engine/weaponLoad';
 import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
 import { indiceDeRecharge } from '../../engine/crewedWeapon';
-import { coupsRestants, crewedTeamIndice, indiceDeRepetition, type QualityCarrier } from '../../engine/qualities/dispatch';
+import {
+  coupsRestants,
+  crewedTeamIndice,
+  indiceDeRepetition,
+  type QualityCarrier,
+  resolveQualities,
+} from '../../engine/qualities/dispatch';
 import { warMachineCrewRequired } from '../../engine/warMachineCrew';
 import { auContact, footprintN, footprintTiles, porteParLaScene, rayonDuCorps } from './footprint';
 import { espaceDeLaScene } from './espaceDeLaScene';
@@ -28,8 +35,15 @@ import { casesTenues, corpsEnPlace, findFreeTile } from './combatGeometry';
 import { placeCombatant, placerLeCouple } from './spawn';
 import type { CarteDeCases } from '../translationDeLaScene';
 import { bus, EVT } from '../bus';
-import type { Combatant, ShipPoste, FireArc, Weapon } from '../../engine/types';
-import { corpsDuCouple } from './combatants';
+import type {
+  Combatant,
+  ItemInstance,
+  ShipPoste,
+  FireArc,
+  Weapon,
+  ContexteDeTest,
+} from '../../engine/types';
+import { corpsEntraines } from './combatants';
 
 
 type Pt = { x: number; y: number };
@@ -69,10 +83,10 @@ type TranslationDeFormation = { mobile: Combatant; depart: NonNullable<Combatant
  *  arrive au coin nord-ouest de ses cases portées, un cavalier sur sa monture (`mountId`) ; un corps que la scène
  *  porte (`porteParLaScene`) ne se porte pas. ADE II 08 l.258 ; MDG 13. */
 export function planifierTranslationFormation(combatants: Combatant[], scene: Scene | null | undefined, ids: Iterable<string>): (carte: CarteDeCases) => TranslationDeFormation[] | null {
-  // Le couple d'un mobile part avec lui (`corpsDuCouple`). LDB 14 l.179
+  // Les corps qu'un mobile emmène partent avec lui (`corpsEntraines`). LDB 14 l.179 ; VDM 04 l.316
   const corps = [...new Set(ids)].flatMap((id) => {
     const c = combatants.find((x) => x.id === id);
-    return c ? corpsDuCouple({ combatants }, c) : [];
+    return c ? corpsEntraines({ combatants }, c) : [];
   });
   const mobiles = [...new Set(corps)]
     .filter((c): c is Combatant & { pos: NonNullable<Combatant['pos']> } => !!c?.pos);
@@ -123,6 +137,13 @@ export function emettreLaFormation(deplaces: readonly { mobile: Combatant; depar
  *  servant. KIND-AGNOSTIQUE (ne regarde pas le `kind` : héros/allié/ennemi indifférent). PUR. */
 export function shipOfCrew<C extends Pick<Combatant, 'crewIds'>>(combatants: readonly C[], crewId: string): C | undefined {
   return combatants.find((c) => c.crewIds?.includes(crewId));
+}
+
+/** Le contexte d'un Test de `de` envers `vers` : `contexte` quand la même coque de `combatants` les porte, sinon aucun.
+ *  MDG 09 l.240, l.252 */
+export function contexteDeBord(combatants: Combatant[], de: string, vers: string, contexte: 'equipage' | 'apaiserLEquipage'): { contexte?: ContexteDeTest } {
+  const coque = shipOfCrew(combatants, de);
+  return coque?.crewIds?.includes(vers) ? { contexte } : {};
 }
 
 /** Ce qu'un corps, combattant ou personnage de scène, dit de son bord. */
@@ -379,6 +400,7 @@ export function serveChef(chef: Combatant, poste: ShipPoste, cat: Catalogue = ca
 export function leaveChef(actor: Combatant, poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
   const wasChef = poste.crewIds?.[0] === actor.id;
   delete actor.mannedPoste;
+  perdreLElanDePoste(actor, cat);
   poste.crewIds = (poste.crewIds ?? []).filter((id) => id !== actor.id);
   const piece = actor.weapons?.find((w) => w.uid === poste.item.uid);
   if (piece) lacherLArme(actor, piece, cat);
@@ -416,6 +438,17 @@ export function isPosteManned(poste: ShipPoste, combatants: Combatant[]): boolea
   return !!chef && !isOutOfAction(chef) && chef.mannedPoste?.item.uid === poste.item.uid;
 }
 
+/** `c` est-il une pièce inerte que cache à ses ennemis une Qualité `invisibleJusquAuTir`, tant qu'elle n'a pas tiré ?
+ *  DPG 34 l.425 */
+export const pieceInvisible = (c: Combatant, cat: Catalogue): boolean =>
+  !!c.inert && !c.aTire && !!c.postes?.some((p) => resolveQualities(p.item, cat).some((q) => q.data?.passive?.some((op) => op.op === 'invisibleJusquAuTir')));
+
+/** La pièce inerte qui porte le poste `uid` a tiré : elle paraît pour la rencontre (`pieceInvisible`). DPG 34 l.425 */
+export function revelerLaPiece(uid: string, combatants: Combatant[]): void {
+  const piece = posteDeLaBataille(uid, combatants)?.porteur;
+  if (piece?.inert) piece.aTire = true;
+}
+
 /** Le poste d'uid `uid` et le Combattant qui le porte (coque ou emplacement), parmi `combatants` : l'uid d'une pièce
  *  est sa place sur son porteur, unique dans la bataille (`hydratePoste`, #2907). `undefined` hors de la bataille. */
 export function posteDeLaBataille(uid: string, combatants: Combatant[]): { porteur: Combatant; poste: ShipPoste } | undefined {
@@ -437,6 +470,12 @@ export function crewPosteOf(id: string, combatants: Combatant[]): { hull: Combat
     for (const poste of hull.postes ?? []) if ((poste.crewIds ?? []).includes(id)) return { hull, poste };
   }
   return undefined;
+}
+
+/** Les objets dont `c` peut se servir à son Tour : les siens, puis la pièce qu'il sert (`crewPosteOf`). DPG 34 l.431 */
+export function objetsUtilisables(c: Combatant, combatants: Combatant[]): ItemInstance[] {
+  const piece = crewPosteOf(c.id, combatants)?.poste.item;
+  return [...(c.items ?? []), ...(piece ? [piece] : [])];
 }
 
 /** L'arme que recharge `porteur` : `arme` fusionnée avec la munition que la recharge charge (`selectedAmmo`), la pièce

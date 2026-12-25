@@ -267,8 +267,8 @@ describe('les Obstacles (AA 10 l.355-406)', () => {
     vers('ouvrier-sur-une-echelle');
     round({ dr: (e) => (e.kind === 'courseRound' ? 0 : -1), adverse: () => -3 });
     const [passant] = course().figurants;
-    expect(course().fiches?.find((f) => f.id === passant)?.creatureId).toBe('citadin');
-    expect(banc.getState().journal.some((e) => e.sorte === 'jet' && e.camp.nom === 'Citadin')).toBe(true);
+    expect(course().fiches?.find((f) => f.id === passant)?.creatureId).toBe('jeune-citadin');
+    expect(banc.getState().journal.some((e) => e.sorte === 'jet' && e.camp.nom === 'Jeune Citadin')).toBe(true);
   });
 
   it('les sables mouvants resserrent leur étreinte chaque Round, puis étouffent qui perd son calme', () => {
@@ -340,7 +340,7 @@ describe('créer un Obstacle (AA 10 l.365-376)', () => {
 
   it('un objet lâché dont la règle fait un Obstacle se dépense', () => {
     const [objet] = REGLE.obstacles.find((o) => o.objets)!.objets!;
-    const a = heros('a', { items: [{ uid: 'i1', trappingId: objet, label: objet, qty: 2, kind: 'autre' }] as never });
+    const a = heros('a', { items: [{ uid: 'i1', trappingId: objet, label: objet, qty: 2, kind: 'autre', qualities: [] }] as never });
     ouvrir('fleeing', [a], { milieu: 'desert', champs: { positions: { a: 4, x: 0 } } });
     const vues = round({ dr: () => 0, adverse: () => -3, choisir: (e) => (e.kind === 'courseCreer' ? 'lacher:a:i1' : undefined) });
     expect(vues.find((e) => e.kind === 'courseCreer')?.options?.map((o) => o.key), 'le désert n’offre rien d’autre').toEqual(['rien', 'lacher:a:i1']);

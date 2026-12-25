@@ -24,7 +24,7 @@ et 71 (cargaison, vente, événements, rumeurs) ; MSRC 13 (règles du commerce q
 | Lot en soute, transfert, save | `CargoLot` (`engine/cargo.ts`), `bulkCarriers`, `persistCarriersCargo`, `faitsDeCargaison` (`carriers.ts`) |
 | Rumeur qui désigne un acheteur | `TradeRumour`, `generateTradeRumour` |
 | Un contrôle a-t-il lieu | table tirée à `modDuLieu: presenceDuGuet` (`auTraitDuLieu`, `opsDuMonde.ts`), comme `presence-du-guet` |
-| Soudoyer | tables `integrite-du-guet` et `pot-de-vin` (#7420) |
+| Soudoyer | table `integrite` (#7420, #7791) |
 | Être arrêté, jugé, détenu, récidiviste | ops `delit`, `delitSolde`, table `sanction-du-guet`, Condition `casier` (#7420) |
 | Difficulté selon ce qu'on transporte | `difficultyBy` du Test |
 | Événements des Revenus | ops `revenusDIntermede`, `revenusInterdits`, `money` ; tables tirées, `tirageCommun` |
@@ -79,8 +79,8 @@ soit 50 % et 10 de plus par point de présence, comme DSLF 084 l.27-33. La fouil
 dès `interdite`, odieux dès `subversive` (DSLF 091 l.25, l.63-67, l.75), puis, si le casier est de
 `contrebande`, le choix ; sinon, un autre délit attend, et c'est `sanction-du-guet` 1 :
 
-- **soudoyer** : Subornation à la Difficulté de la nature ; réussie, `integrite-du-guet` dit si l'homme s'achète et
-  `pot-de-vin` à quel prix ; ratée, on plaide. Son refus, ou celui de payer, mène à `sanction-du-guet` 1 : la protection d'un gang y joue
+- **soudoyer** : Subornation à la Difficulté de la nature ; réussie, `integrite` dit si l'homme s'achète et
+  à quel prix ; ratée, on plaide. Son refus, ou celui de payer, mène à `sanction-du-guet` 1 : la protection d'un gang y joue
   d'abord, puis, si le casier est de `contrebande`, on plaide au lieu d'être arrêté (branche de la rangée 1 seule : à la 2, elle bouclerait) ;
 - **plaider**, table `plaidoyer-de-contrebande` : Charme ou Savoir (Loi), au choix, à la Difficulté de la nature.
   - Réussi : 10 % de la valeur en amende achètent les papiers, et le délit s'éteint ; qui ne paie pas est saisi et

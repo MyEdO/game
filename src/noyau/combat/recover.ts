@@ -136,23 +136,23 @@ export function appliquerLaRecuperation(get: Get, set: Set, porteur: Combatant, 
   return ops.length ? applyOps(porteur, ops, { idNeuf: forgerUnId, caster: porteur, auteurId: sourceId, catalogue, source: geste, ...crochetsDeBlessure(get, set) }) : [];
 }
 
-/** L'étape du Test qui retire l'État `etat` de `porteur`, lu de la donnée (`resolveRecoverTest`), sur la carte `carte`. Le jet
+/** L'étape du Test d'`acteur` qui retire l'État `etat` de `porteur`, lu de la donnée (`resolveRecoverTest`), sur la carte `carte`. Le jet
  *  de l'entrave s'y fige à l'ouverture : sa valeur figée sans porteur, sinon celui de sa source vivante. LDB 16 l.66, l.84 ;
  *  LDB 12 l.160, l.166 */
 export function etapeDeRecuperation(
-  get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'kind' | 'label' | 'icon' | 'meta' | 'annulable'>,
+  get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'kind' | 'label' | 'icon' | 'meta' | 'annulable'>, acteur: Combatant = porteur,
 ): BuiltCascadeStep | undefined {
   const { battle } = get();
   const cat = get().catalogue;
   const rt = garanti(resolveRecoverTest(porteur, etat, battle ?? undefined, cat), etat, 'Test de récupération admis');
   const entrave = rt.opposition;
   const source = entrave?.jet.porteur ? garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave') : undefined;
-  const selonLaTaille = source && issuesSelonLaTaille(source, corpsQuiForce(battle, porteur), cat);
+  const selonLaTaille = source && issuesSelonLaTaille(source, corpsQuiForce(battle, acteur), cat);
   const aT = entrave && (entrave.value !== undefined
     ? { ...jetSansPorteur(get, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base }
     : rollFrozenOpposedAttacker(garanti(source, etat, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), cat));
   return monoStep({
-    ...carte, actor: porteur, ligne: { test: { ...rt.teste, contexte: 'etat' } }, difficulty: rt.difficulty, stake: derivedStake({ kind: 'etat', id: etat }, cat),
+    ...carte, actor: acteur, ligne: { test: { ...rt.teste, contexte: 'etat' } }, difficulty: rt.difficulty, stake: derivedStake({ kind: 'etat', id: etat }, cat),
     ...(rt.requireSL ? { requireSL: rt.requireSL } : {}),
     meta: { ...carte.meta, etat, ...(entrave && aT ? { opposed: { aT, ...(entrave.jet.porteur ? { attackerId: entrave.jet.porteur } : {}), attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true, ...(selonLaTaille ? { selonLaTaille } : {}) } } : {}) },
   }, cat);

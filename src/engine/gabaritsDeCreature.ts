@@ -20,14 +20,15 @@ import {
 } from './trappingChoices';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, specsLuesSous } from '../data/schemas/catalogue/ids';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import { matiereDArmureSchema } from '../data/schemas/grammaire/valeurs';
 import type { SkillRef, TalentRef } from '../data/schemas/catalogue/refFormatLivre';
 import type { ChoixDeGabarit, GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 import type { InventaireDAuteur, ObjetsLibres } from '../data/schemas/defs-scenes/scene';
 import { SIZE_ORDER } from './size';
 import { traitLisible } from './traits/dispatch';
-import { dataLabel } from '../data/schemas/dataLabel';
-import { refLabel } from '../data/schemas/catalogue/libelles';
 import { domaineOuvertAuxGroupes, groupsFor } from './groups';
 import { tailleDuProfil } from '../data/schemas/catalogue/porteurs';
 import { designationDuTrait, type OptionalSwap } from './statEntry';
@@ -80,7 +81,7 @@ const lesMontures = (gabarits: readonly GabaritApplique[], cat: Catalogue) => ga
   return gabarit ? optionsPrises(gabarit, g).flatMap((o) => (o.monture === undefined ? [] : [{ gabarit: g.id, monture: o.monture.id }])) : [];
 });
 
-/** Les Talents du gabarit `def` appliqué par `g` : les siens, puis ceux de ses options prises. TT 11 l.57 */
+/** Les Talents du gabarit `def` appliqué par `g` : les siens, puis ceux de ses options prises. TT 11 l.57 ; TOS 17 l.107-119 */
 const talentsDe = (gabarit: Gabarit, g: GabaritApplique) => [...gabarit.talents ?? [], ...optionsPrises(gabarit, g).flatMap((o) => o.talents ?? [])];
 
 /** Les groupes de Compétences du gabarit `def` appliqué par `g` : les siens, puis ceux de ses options prises. */
@@ -89,16 +90,16 @@ const competencesDe = (gabarit: Gabarit, g: GabaritApplique) => [...gabarit.comp
 /** Les Traits que pose le gabarit `def` appliqué par `g` : les siens, puis ceux de ses options prises. TNP 06 l.17 */
 const traitsPosesPar = (gabarit: Gabarit, g: GabaritApplique): TraitPose[] => [...gabarit.ajouteTraits ?? [], ...optionsPrises(gabarit, g).flatMap((o) => o.ajouteTraits ?? [])];
 
-/** Le nom de l'option `o` d'un gabarit : sa monture, ses objets, ses Traits, ses Talents, puis ses Compétences à leur bonus. TT 03 l.425, l.443, l.537-565 ;
+/** Le nom de l'option `o` d'un gabarit : sa monture, ses objets, ses Traits, ses Compétences à leur bonus, puis ses Talents. TT 03 l.425, l.443, l.537-565 ;
  *  MyEdO/game#6016 */
 export function libelleDeLOption(o: NonNullable<Gabarit['options']>[number], cat: Catalogue): string {
   const monture = o.monture === undefined ? [] : [entreeDe('creatures', o.monture.id, cat)?.label ?? o.monture.id];
   const objets = (o.dotations ?? []).flatMap((d) => ('id' in d && typeof d.id === 'string' ? [entreeDe('trappings', d.id, cat)?.label ?? d.id] : []));
-  const traits = (o.ajouteTraits ?? []).map((x) => dataLabel(traitLisible(x, undefined, cat)));
-  const talents = (o.talents ?? []).flatMap((x) => ('pick' in x ? [] : [dataLabel(refLabel('talents', x, undefined, cat))]));
+  const traits = (o.ajouteTraits ?? []).map((x) => `${traitLisible(x, undefined, cat)}${x.matiere ? ` (${libelleDeValeur(matiereDArmureSchema, x.matiere)})` : ''}`);
   const competences = (o.competences ?? []).flatMap(({ plus, emplacements }) => emplacements.flatMap((e) =>
-    ('id' in e ? [`${entreeDe('skills', e.id, cat)?.label ?? e.id}${e.spec ? ` (${e.spec})` : ''} +${plus}`] : [])));
-  return [...monture, ...objets, ...traits, ...talents, ...competences].join(', ');
+    ('id' in e ? [`${refLabel('skills', { id: e.id, spec: e.spec }, undefined, cat)} +${plus}`] : [])));
+  const talents = (o.talents ?? []).flatMap((x) => ('id' in x ? [refLabel('talents', x, undefined, cat)] : []));
+  return [...monture, ...objets, ...traits, ...competences, ...talents].join(', ');
 }
 
 /** Le gabarit `id` du catalogue ; lève s'il en est absent. */

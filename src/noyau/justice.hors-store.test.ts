@@ -7,7 +7,6 @@
  * Carte (`tourDeCampagne.testkit.ts`), sortes d'établissement, tables et factions DÉCLARÉES.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { auSiege } from '../hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { ouvrirLeLancement, type PartieAuGroupe } from '../hote/partie';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -51,6 +50,7 @@ import {
   poserSous,
   sceneDu,
 } from './tourDeCampagne.testkit';
+import { resoudreAuSiege } from '../tourAuSiege.testkit';
 import type { FaitDuTour } from '../engine/journal';
 import type { GameOp } from '../engine/ops';
 import type { IdDeCompagnie } from './designations';
@@ -100,7 +100,7 @@ const PATROUILLE = { ...CONQUERANTS, ordres: { buts: { chasser: 1 }, portee: 10 
  *  son lieu et ses membres. */
 function ouvrir(worldMap: WorldMap = carteAGeoles(), ...troupes: readonly (readonly ['sevissants' | 'patrouille', string, string, ...string[]])[]): { banc: Banc; ids: IdDeCompagnie[] } {
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE, cadence: 'auto', etat: {
-    tientUneReserve: true, tailleDuGroupe: 4, worldMap, profilsDeCompagnie: { sevissants: SEVISSANTS, patrouille: PATROUILLE }, reglageDuTour: { ...REGLAGE, rencontres: 'resumees' }
+    tailleDuGroupe: 4, worldMap, profilsDeCompagnie: { sevissants: SEVISSANTS, patrouille: PATROUILLE }, reglageDuTour: { ...REGLAGE, rencontres: 'resumees' }
   } });
   banc.setState((s) => ({ tourDeCampagne: premierTour(s.gameTime, 7420) }));
   const ids = troupes.map(([profil, faction, lieu, ...membres]) => {
@@ -208,7 +208,7 @@ describe('la geôle', () => {
   });
 
   it('du groupe, il quitte les engagés et y revient ; son dernier héros vivant ne se prend qu’au tour de campagne (MyEdO/game#7658)', () => {
-    const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true, tailleDuGroupe: 4, worldMap: carteAGeoles() } });
+    const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tailleDuGroupe: 4, worldMap: carteAGeoles() } });
     for (const id of ['g1', 'g2']) banc.getState().recruterLeHeros(engage(id));
     banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, position: { lieu: A } } : c)) }));
     const peine: GameOp = { op: 'emprisonner', geole: 'poste', terme: { jours: 1, puis: [LIBERE_AU_TERME] } };
@@ -226,7 +226,7 @@ describe('la geôle', () => {
   });
 
   it('au tour de campagne, un mort engagé et un vivant en geôle ne perdent pas la partie ; le captif mort la perd (MyEdO/game#7658)', () => {
-    const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true, tailleDuGroupe: 4, worldMap: carteAGeoles() } });
+    const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tailleDuGroupe: 4, worldMap: carteAGeoles() } });
     for (const id of ['g1', 'g2']) banc.getState().recruterLeHeros(engage(id));
     banc.setState((s) => ({ tourDeCampagne: premierTour(s.gameTime, 7658), compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, position: { lieu: A } } : c)) }));
     jouer(banc, 'g1', { op: 'emprisonner', geole: 'prison' });
@@ -357,7 +357,7 @@ describe('le tour de campagne', () => {
     try { corps(o); } finally { o.partie.fermer(); }
   }
   const poser = (o: PartieAuGroupe, profil: 'sevissants' | 'patrouille', faction: string, lieu: string, ...membres: string[]) => poserSous(o, profil, membres, lieu, faction, profil, o.partie.etat().catalogue);
-  const tour = (o: PartieAuGroupe) => auSiege(o, 'resoudreLeTour');
+  const tour = (o: PartieAuGroupe) => resoudreAuSiege(o);
   const delits = (o: PartieAuGroupe) => faitsDuTour(o).filter((f): f is Extract<FaitDuTour, { genre: 'delit' }> => f.genre === 'delit');
 
   it('la compagnie à délits sévit au lieu où le Guet est le plus rare, dans l’ombre ; la garde y vient, et elle s’en va', () => {

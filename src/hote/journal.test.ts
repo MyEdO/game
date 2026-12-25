@@ -50,7 +50,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { effetDurableSchema } from '../data/schemas/grammaire/valeurs';
-import { careers, regles, refLabel, species, talents } from '../data';
+import { careers, mutations, regles, refLabel, species, talents } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { humanizeRefus, jourImperial, libelleDeLEntite, riverForceLabel, seaWeatherLabel, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
@@ -135,6 +135,19 @@ describe('le journal rédige la possession et la donnée désignée', () => {
       const entree = entreeDeDonnee({ category: 'careers', id: c.id }, { nature: 'carriereTiree', jet: 47 });
       expect(redigerLEntree(entree), c.id).toBe(t('crea.journal.carriereTiree', { jet: 47, carriere: refLabel('careers', { id: c.id }) }));
     }
+  });
+
+  it('un signe, un ascendant, une demeure céleste et une mutation tirés se disent par leur jet (ADE II 03 l.36-63, l.496, l.514 ; LDB 85 l.245)', () => {
+    const signe = { category: 'stars', id: 'le-danseur' } as const;
+    expect([
+      redigerLEntree(entreeDeDonnee(signe, { nature: 'signeTire', jet: 51 })),
+      redigerLEntree(entreeDeDonnee(signe, { nature: 'astreTire', jet: 52 })),
+      redigerLEntree(entreeDeDonnee(signe, { nature: 'astreTire', jet: 53, demeure: 'demeure-du-sens' })),
+      redigerLEntree(entreeDeDonnee({ category: 'mutations', id: mutations[0]!.id }, { nature: 'mutationTiree', jet: 54 })),
+    ]).toEqual([
+      'Signe astral tiré (51) : Le Danseur', 'Ascendant tiré (52) : Le Danseur', 'Demeure du Sens, signe tiré (53) : Le Danseur',
+      `Mutation tirée (54) : ${refLabel('mutations', { id: mutations[0]!.id })}`,
+    ]);
   });
 
   it('un Talent tiré se dit par son jet et le libellé du Talent qu’il désigne (LDB 05 l.484)', () => {
@@ -827,7 +840,7 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     const route = [{ id: 'a', nom: 'Altdorf' }, { id: 'o', nom: 'Onling' }] as const;
     const camps = [[{ id: 'l', nom: 'Les Loups' }], [{ id: 'u', nom: 'Les Ours' }]] as const;
     const minute = 2 * 1440 + 300;
-    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, minute, camps }))).toBe(`Sur la route d’Altdorf à Onling, le ${jourImperial(toDate(minute))}, Les Loups rencontre Les Ours.`);
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, idDeRoute: 'altdorf-onling', minute, camps }))).toBe(`Sur la route d’Altdorf à Onling, le ${jourImperial(toDate(minute))}, Les Loups rencontre Les Ours.`);
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: null, origine: 0 }))).toBe('Sur la route d’Altdorf à Onling, la rencontre reste sans issue.');
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route: [route[1], { id: 'k', nom: 'Kemperbad' }], vainqueurs: camps[0], origine: 0 }))).toBe('Sur la route d’Onling à Kemperbad, Les Loups l’emporte.');
   });
@@ -853,7 +866,7 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     const le = `le ${jourImperial(toDate(minute))}`;
     expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, camps: [loups, ours] }))).toBe('À Kemperbad, Les Loups, Les Renards rencontrent Les Ours.');
     expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, camps: [ours, loups] }))).toBe('À Kemperbad, Les Ours rencontre Les Loups, Les Renards.');
-    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, minute, camps: [loups, ours] }))).toBe(`Sur la route d’Altdorf à Onling, ${le}, Les Loups, Les Renards rencontrent Les Ours.`);
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, idDeRoute: 'altdorf-onling', minute, camps: [loups, ours] }))).toBe(`Sur la route d’Altdorf à Onling, ${le}, Les Loups, Les Renards rencontrent Les Ours.`);
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', lieu, vainqueurs: loups, origine: 0 }))).toBe('À Kemperbad, Les Loups, Les Renards l’emportent.');
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: loups, origine: 0 }))).toBe('Sur la route d’Altdorf à Onling, Les Loups, Les Renards l’emportent.');
   });
@@ -967,6 +980,8 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
   const sur = { cible: 'h', camp: 'groupe' } as const;
   const ouvrage = { genre: 'ouvrage', ...sur, ouvrage: { id: 'ouvrage-du-banc' } } as const;
   const label = refLabel('trappings', { id: 'ouvrage-du-banc' });
+  const gravure = { ...ouvrage, ouvrage: { id: 'ouvrage-du-banc', rune: { id: 'rune-du-banc' } } } as const;
+  const rune = refLabel('qualities', { id: 'rune-du-banc' });
   const depot = { genre: 'depot', ...sur, montant: 1100 } as const;
   const M = formatMoney(fromBrass(1100));
   it.each<[string, EntreeDuJournal, string]>([
@@ -974,6 +989,9 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
     ['plan manqué', entreeDeFait(heros(), { ...ouvrage, etape: 'planifie', valeur: -1 }), `Cobaye ne parvient pas à achever les plans : ${label}.`],
     ['ouvrage installé', entreeDeFait(heros(), { ...ouvrage, etape: 'engage', valeur: 1, dr: 10, metier: { id: 'metier-du-banc', spec: 'forge' } }),
       `Cobaye installe son ouvrage : ${label} (10 DR à atteindre, ${refLabel('skills', { id: 'metier-du-banc', spec: 'forge' })}).`],
+    ['gravure installée', entreeDeFait(heros(), { ...gravure, etape: 'engage', valeur: 1, dr: 10, metier: { id: 'metier-du-banc', spec: 'forge' } }),
+      `Cobaye installe son ouvrage : ${label}, ${rune} (10 DR à atteindre, ${refLabel('skills', { id: 'metier-du-banc', spec: 'forge' })}).`],
+    ['gravure abandonnée', entreeDeFait(heros(), { ...gravure, etape: 'abandonne', valeur: -1 }), `Cobaye abandonne son ouvrage : ${label}, ${rune}.`],
     ['placement posé', entreeDeFait(heros(), { ...depot, depot: 'investir', indice: 4, valeur: 1 }), `Cobaye investit ${M} (Indice d'intérêts 4 — 4 % de gains, faillite sur ≤ 4).`],
     ['planque posée', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: 1 }), `Cobaye planque ${M} (retrait libre — découverte sur ≤ 10).`],
     ['planque dessinée sur une carte', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: 1, decouverte: 50 }), `Cobaye planque ${M} (retrait libre — découverte sur ≤ 50).`],
@@ -1198,16 +1216,23 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     suppressSymptom: [[{ op: 'suppressSymptom' }, t('op.sansInfectionATraiter', { name: 'Cobaye' })]],
     augmentWeapon: [[{ op: 'augmentWeapon' }, t('op.sansArmeAEnchanter', { name: 'Cobaye' })]],
     grantTalent: [[{ op: 'grantTalent', talent: { id: 'affable' } }, t('op.talentAccorde.maximum', { name: 'Cobaye', talent: refLabel('talents', { id: 'affable' }) })]],
-    damageArmour: [[{ op: 'damageArmour' }, t('op.sansArmureAEntamer', { name: 'Cobaye' })]],
     suspendreLObjet: [[{ op: 'suspendreLObjet' }, t('op.rienASuspendre', { name: 'Cobaye' })]],
+    effetDurable: [[{ op: 'effetDurable', objet: 'epee' }, t('op.sansObjetAEnduire', { name: 'Cobaye', objet: refLabel('trappings', { id: 'epee' }) })]],
+    echecDExposition: [[{ op: 'echecDExposition', volet: 'froid' }, t('op.sansEchecDExposition', { name: 'Cobaye', volet: t('step.froid') })]],
+    damageArmour: [
+      [{ op: 'damageArmour' }, t('op.sansArmureAUser', { name: 'Cobaye' })],
+      [{ op: 'damageArmour', loc: 'tete' }, 'Cobaye n’a plus de Point d’Armure à perdre (Tête).'],
+      [{ op: 'damageArmour', loc: null }, t('op.paSansLocalisation', { name: 'Cobaye' })],
+    ],
+    ap: [[{ op: 'ap' }, 'Cobaye ne porte pas d’armure à renforcer.']],
     taillerLObjet: [[{ op: 'taillerLObjet' }, 'Cobaye n’a aucune armure à rajuster.']],
     suppressPsych: [[{ op: 'suppressPsych' }, t('op.sansPsychologieASuspendre', { name: 'Cobaye' })]],
+    interruptFocus: [[{ op: 'interruptFocus' }, t('op.sansFocalisationAInterrompre', { name: 'Cobaye' })]],
     deitySkillMod: [[{ op: 'deitySkillMod' }, t('op.modificateurDeCompetenceDivine.sansListe', { name: 'Cobaye' })]],
     disarm: [
       [{ op: 'disarm' }, t('op.desarmementVain', { name: 'Cobaye' })],
       [{ op: 'disarm', fixee: { id: 'gantelet', nom: fixtureText('Gantelet fixé') } }, t('op.desarmementImmunise', { name: 'Cobaye', item: fixtureText('Gantelet fixé') })],
     ],
-    ap: [[{ op: 'ap' }, t('op.paSansLocalisation', { name: 'Cobaye' })]],
     leverLEffetDurable: [
       [{ op: 'leverLEffetDurable', effet: 'accuse-de-sorcellerie' }, t('op.sansEffetDurableALever', { name: 'Cobaye', effet: libelleDeValeur(effetDurableSchema, 'accuse-de-sorcellerie') })],
       [{ op: 'leverLEffetDurable', sort: 'garde-du-wyrd' }, t('op.sansEffetDOrigine', { name: 'Cobaye', objet: refLabel('spells', { id: 'garde-du-wyrd' }) })],
@@ -1264,6 +1289,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ motif: 'imparfaiteAbsorbee' }, t('cf.composanteAbsorbe', { name: 'Cobaye' })],
       [{ motif: 'imparfaiteAbsorbee', par: { kind: 'talent', id: 'talent-du-banc' } }, `Cobaye : ${libelleDeLEntite({ kind: 'talent', id: 'talent-du-banc' })}, aucune Incantation Imparfaite.`],
     ],
+    vapeurPercee: [[{ motif: 'vapeurPercee', etat: 'aveugle' }, t('cf.vapeurPercee', { name: 'Cobaye', etat: 'Aveuglé' })]],
     etatEcarte: [[{ motif: 'etatEcarte', etat: 'en-flammes', localisation: 'corps' }, t('cf.etatEcarteParLArmure', { name: 'Cobaye', loc: locationLabel('corps'), etat: 'En flammes' })]],
     immuniteAuxSorts: [[{ motif: 'immuniteAuxSorts', sort: 'sort-du-banc' }, t('cf.immuniteAuxSorts', { name: 'Cobaye', spell: sort('sort-du-banc') })]],
     priereInterdite: [[{ motif: 'priereInterdite', sort: 'sort-du-banc' }, t('cf.priereInterdite', { name: 'Cobaye', spell: sort('sort-du-banc') })]],
@@ -1283,6 +1309,10 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     invocationSansCase: [[{ motif: 'invocationSansCase' }, 'Cobaye ne trouve aucune place libre pour son invocation.']],
     invocationSansRenfort: [[{ motif: 'invocationSansRenfort', invoque: 'Racketteur' }, 'Cobaye appelle : Racketteur. Personne ne vient.']],
     surpriseDejouee: [[{ motif: 'surpriseDejouee', objet: fixtureText('Crâne du banc') }, 'Cobaye n’est pas pris par surprise : Crâne du banc donne l’alerte.']],
+    graveurPrevenu: [
+      [{ motif: 'graveurPrevenu', objet: fixtureText('Relique du banc') }, t('sansObjet.graveurPrevenu', { name: 'Cobaye', objet: 'Relique du banc', phrase: '' })],
+    ],
+    intrusSignale: [[{ motif: 'intrusSignale', objet: fixtureText('Relique du banc') }, 'Cobaye entre dans la portée : Relique du banc donne l’alerte.']],
     sansPersonneADesigner: [[{ motif: 'sansPersonneADesigner' }, 'Cobaye : aucune personne à désigner, sans effet.']],
     cibleAcquiseAbsente: [[{ motif: 'cibleAcquiseAbsente' }, 'Cobaye : aucune Cible retenue pour son Trait psychologique acquis, sans effet.']],
     roleSansTitulaire: [[{ motif: 'roleSansTitulaire', role: 'role-du-banc' }, `Cobaye : aucun marin ne tient le rôle « ${refLabel('crewRoles', { id: 'role-du-banc' })} », sans effet.`]],
@@ -1295,6 +1325,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     sansRumeurNeuve: [[{ motif: 'sansRumeurNeuve' }, 'Cobaye n’apprend aucune rumeur neuve sur un marché connu.']],
     marinSansFiche: [[{ motif: 'marinSansFiche' }, 'Cobaye tombe sur un marin de l’équipage, qui n’a pas de fiche : sans effet.']],
     chuteSansDegat: [[{ motif: 'chuteSansDegat' }, t('fall.jumpSafe', { name: 'Cobaye' })]],
+    guerisonReservee: [[{ motif: 'guerisonReservee' }, 'Cobaye ne se soigne pas ainsi : sa nature le lui interdit.']],
     soinMagiqueSeul: [[{ motif: 'soinMagiqueSeul' }, 'Seule la magie peut soigner Cobaye.']],
     evenementDePortEcarte: [
       [{ motif: 'evenementDePortEcarte', cause: 'relacheRefusee' }, t('sv.relacheRefusee', { label: 'Cobaye' })],

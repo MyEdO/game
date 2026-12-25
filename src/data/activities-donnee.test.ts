@@ -2,22 +2,23 @@
  * Gardes GÉNÉRIQUES du catalogue d'Activités livré (`activities.json`), jouées sur toutes ses entrées.
  *
  * Une Activité consomme un créneau du budget d'Activités (LDB 23 l.5). Une entrée sans issue mécanique — ni
- * `resolver`, ni `onSuccess`, ni bande d'`outcomes`, ni effet d'Étape/de Scène, ni effet dans le Flow d'une entrée
+ * `resolver`, ni ouvrage à faire, ni `onSuccess`, ni bande d'`outcomes`, ni effet d'Étape/de Scène, ni effet dans le Flow d'une entrée
  * d'offre — dépense donc ce créneau contre rien : ou l'entrée porte son issue, ou elle porte sa dette `blocked`, que
  * `activitiesFor` retire de tous les catalogues jouables (#735).
  */
 import { describe, it, expect } from 'vitest';
 import { activitiesFor, STAGE_OUTCOME_AGG, type ActivityContext, type ActivityDef } from '../engine/activities';
 import { walkFlow } from '../engine/flowCore';
+import type { SLTier } from '../engine/tests';
 import { ACTIVITIES, byId, rangeesDesSites, regles } from './index';
 
-const CONTEXTS: ActivityContext[] = ['interlude', 'voyage', 'mer', 'bataille', 'bataille-round', 'auberge'];
+const CONTEXTS: ActivityContext[] = ['interlude', 'voyage', 'mer', 'bataille', 'bataille-round', 'auberge', 'convoi'];
 
 /** L'Activité porte-t-elle une issue que le moteur sait jouer ? (issue de Personnage, d'Étape ou de
- *  Scène de bataille — `sceneKind`/`grantsFlag` sont résolus par `massBattleFlow` ; effet du Flow d'une entrée d'offre.) */
+ *  Scène de bataille — `sceneKind`/`grantsFlag` sont résolus par `massBattleFlow` ; effet du Flow d'une entrée d'offre ; part d'un convoi, lue par `besoinsDeLaCargaison`.) */
 function produitQuelqueChose(def: ActivityDef): boolean {
   if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'effet' ? 'stop' : undefined));
-  return !!(def.ouvrage || def.resolver || def.onSuccess?.length || def.outcomes?.length || def.stageOutcome || def.sceneKind || def.grantsFlag);
+  return !!(def.ouvrage || def.resolver || def.onSuccess?.length || def.outcomes?.length || def.stageOutcome || def.sceneKind || def.grantsFlag || def.convoi);
 }
 
 describe('catalogue d’Activités livré', () => {
@@ -47,11 +48,12 @@ describe('catalogue d’Activités livré', () => {
     }
   });
 
-  it('chaque Activité de voyage a un mode de Test cohérent : une Activité sans Test ne déclare pas `failExtenue`', () => {
+  it('chaque Activité de voyage à Test inflige un État à chaque palier d’échec, par `failExtenue` ou par ses bandes ; une Activité sans Test, aucun ; EDOC 08 l.133 ; Lustria 83 l.66, l.76', () => {
+    const paliers = ['minime', 'normal', 'impressionnant', 'stupefiant'] satisfies SLTier[];
     for (const a of activitiesFor('voyage')) {
       const hasTest = (a.tests?.length ?? 0) > 0 || (a.freeSkill?.length ?? 0) > 0;
       if (!hasTest) expect(a.failExtenue, a.id).toBeUndefined();
-      else expect(a.failExtenue, a.id).toBe(true);
+      else if (!a.failExtenue) expect(paliers.filter((p) => !a.outcomes?.some((o) => o.on === 'echec' && o.palier === p && o.ops?.some((op) => op.op === 'condition'))), a.id).toEqual([]);
     }
   });
 

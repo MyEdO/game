@@ -37,7 +37,7 @@ const carteAuSelInterdit = (): WorldMap => {
 /** Le héros g1 et sa charrette au lieu `ici`, avec un navire de campagne dès que `cale` est donnée. */
 function monter({ charrette = [], cale, ici = A }: { charrette?: CargoLot[]; cale?: CargoLot[]; ici?: typeof A | null }): Banc {
   const banc = ouvrirLeBanc({ etat: {
-    party: [combattantDeTest({ id: 'g1', label: 'g1', kind: 'heros' })], tientUneReserve: false, worldMap: carteAuSelInterdit(),
+    party: [combattantDeTest({ id: 'g1', label: 'g1', kind: 'heros' })], worldMap: carteAuSelInterdit(),
     possessions: [{ uid: CHARRETTE, ownerId: 'g1', nature: 'vehicule', vehicleId: 'charrette', location: { kind: 'avec-son-proprietaire' }, items: [] }],
     ...(cale ? { vessel: { uid: NAVIRE, vehicleId: 'cogue', jauges: moralDeTest() } } : {}),
   } });

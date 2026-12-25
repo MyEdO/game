@@ -697,6 +697,23 @@
     "maison": "Groupe composite (#6147) : il tranche LDB 09 l.535, les créatures que soigne Soin aux animaux. Il vise les animaux domestiques et dressés (Trait Dressé), les créatures sans raison (Trait Bestial, LDB 85 l.59) et les sujets de Dressage (LDB 09 l.211), hormis les démons et les morts-vivants. Une créature douée de raison (Dragon, Grand aigle, Géant…) n'en est pas, sauf dressée. Lecture révisable."
   },
   {
+    "id": "insensibles-au-charme",
+    "type": "groups",
+    "label": "Insensibles au Charme",
+    "inclut": [
+      "animaux-a-soigner",
+      "sans-raison",
+      "demon",
+      "peau-verte"
+    ],
+    "source": {
+      "book": "livre-de-base",
+      "page": 119,
+      "note": "LDB 09 l.103"
+    },
+    "maison": "Groupe composite (#7822) : LDB 09 l.103 laisse au MJ de dire quels ennemis sont sensibles au Charme en combat. Y sont insensibles les peaux-vertes (« bonne chance pour charmer un gobelin »), les animaux, que vise Emprise sur les animaux (LDB 09 l.217), les créatures sans langage rationnel (LDB 85 l.59) et les démons. Les hommes-bêtes, les skavens et les morts-vivants doués de parole y restent sensibles. Lecture révisable."
+  },
+  {
     "id": "hors-la-loi",
     "type": "groups",
     "label": "Hors-la-loi",
@@ -1104,6 +1121,56 @@
       "book": "empire-en-ruine",
       "page": 18,
       "note": "EER 010 l.35"
+    }
+  },
+  {
+    "id": "asur-de-caledor",
+    "type": "groups",
+    "label": "Asur de Caledor",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.5"
+    }
+  },
+  {
+    "id": "asur-d-ellyrion",
+    "type": "groups",
+    "label": "Asur d’Ellyrion",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.13"
+    }
+  },
+  {
+    "id": "asur-d-avelorn",
+    "type": "groups",
+    "label": "Asur d’Avelorn",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.25"
+    }
+  },
+  {
+    "id": "asur-de-saphery",
+    "type": "groups",
+    "label": "Asur de Saphery",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.33"
+    }
+  },
+  {
+    "id": "monstres-marins",
+    "type": "groups",
+    "label": "Monstres marins",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 72,
+      "note": "HEPG 32 l.31"
     }
   },
   {
@@ -1572,6 +1639,26 @@
     "maison": "Groupe composite (#7502) : les bandits, les monstres et pire que la route abrite (EDOC 08 l.227), qu’une embuscade sans participants nommés oppose au groupe. Lecture révisable."
   },
   {
+    "id": "khaine",
+    "type": "groups",
+    "label": "Suivants de Khaine",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 51,
+      "note": "TOS 16 l.41"
+    }
+  },
+  {
+    "id": "heritiers-de-mathlann",
+    "type": "groups",
+    "label": "Héritiers de Mathlann",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 31,
+      "note": "SWC 03 l.418"
+    }
+  },
+  {
     "id": "morts-vivants-de-chair",
     "type": "groups",
     "label": "Morts-vivants de chair et d’os",
@@ -1596,6 +1683,26 @@
       "book": "tribes-and-tribulations",
       "page": 95,
       "note": "TT 11 l.41-45"
+    }
+  },
+  {
+    "id": "middenheimers",
+    "type": "groups",
+    "label": "Middenheimers",
+    "source": {
+      "book": "salzenmund",
+      "page": 111,
+      "note": "Salzenmund 56 l.61"
+    }
+  },
+  {
+    "id": "nordlanders",
+    "type": "groups",
+    "label": "Nordlanders",
+    "source": {
+      "book": "salzenmund",
+      "page": 111,
+      "note": "Salzenmund 56 l.61"
     }
   },
   {

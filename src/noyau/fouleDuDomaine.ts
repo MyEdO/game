@@ -16,6 +16,7 @@ import { t } from '../i18n';
 import { accueilDuGroupe } from './accueil';
 import { sceneFearSources } from './encounterPsychFlow';
 import type { Jeu } from './etat';
+import { sceneDuLieu } from './magieDuLieu';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { echelleDe } from '../geometry/grid';
 
@@ -32,13 +33,14 @@ const membreDe = (c: Combatant, groupe: string, cat: Catalogue): boolean => grou
 /** Les autres que `lanceur`, chacun à sa distance de lui : les combattants, ou hors combat le groupe, à ses côtés, et les
  *  personnages de la scène. */
 function autresPresents(s: Jeu, lanceur: Combatant, cat: Catalogue): { c: Combatant; distance: number }[] {
-  const { battle, scene } = s;
+  const { battle } = s;
   const autres = (tous: readonly Combatant[]): Combatant[] => tous.filter((c) => c.id !== lanceur.id);
-  if (battle) return autres(battle.combatants).map((c) => ({ c, distance: distanceDeCombat(scene, lanceur, c, cat) }));
+  if (battle) return autres(battle.combatants).map((c) => ({ c, distance: distanceDeCombat(s.scene, lanceur, c, cat) }));
+  const scene = sceneDuLieu(s);
   const ici = { ...lanceur, pos: s.partyPos };
   return [
     ...autres(s.party).map((c) => ({ c, distance: 0 })),
-    ...autres(sceneFearSources(s, accueilDuGroupe(s))).map((c) => ({ c, distance: distanceDeCombat(scene, ici, c, cat) })),
+    ...(scene ? autres(sceneFearSources(s, accueilDuGroupe(s))) : []).map((c) => ({ c, distance: distanceDeCombat(scene, ici, c, cat) })),
   ];
 }
 

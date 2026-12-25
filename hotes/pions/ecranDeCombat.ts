@@ -12,7 +12,8 @@
  * d'un combat déjà joué, close par le récit de son issue (`recitDeLIssue`) ; vivante, la rencontre ouverte d'une partie,
  * ses pas relevés à mesure que chaque résultat tombe (`releveDuCombat`, écoute de `jouerLeJeu`), la queue qu'un résultat fusionne dans le pas déjà posé
  * jouée à sa suite, la main du joueur posée quand la file est rattrapée (`poserLaMain`), la cadence au menu, la main
- * rendue au projet avec l'issue du combat à la sortie de l'écran de fin du noyau (`temoinDeLaRencontre`). Le projet lui donne ses mots, le
+ * rendue au projet avec l'issue du combat à la sortie de l'écran de fin du noyau (`temoinDeLaRencontre`), ou sans elle
+ * quand le joueur quitte le combat (`SourceVivante.quitter`). Le projet lui donne ses mots, le
  * stockage de ses préférences et sa fin. Aucune règle n'y entre.
  */
 import { offreDePasser, recitDeLIssue, releveDuCombat, type Coup, type IssueDuCombat, type Pas } from '../../src/hote/combat';
@@ -32,8 +33,9 @@ import { idDuRang, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJou
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import { portesDuTour, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
-import { esc, jauge, portrait, rondsDuZoom, ruban } from '../kit/kit';
+import { esc, jauge, plaque, portrait, rondsDuZoom, ruban } from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
+import { poserLeDialogue } from '../kit/pose';
 import { TH, TW } from '../../src/geometry/iso';
 import {
   calqueDEffets,
@@ -71,7 +73,7 @@ import { ErreurDeGeste } from '../../src/hote/partie';
 import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { lecteurDeSons, type Son } from '../kit/sons';
-import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, REPRENDRE, repriseDuMenu, type OptionsTenues } from './pause';
+import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, refermeLeMenu, repriseDuMenu, type OptionsTenues } from './pause';
 import { t } from '../../src/i18n';
 
 /** Le lecteur des sons de l'écran de combat, au gain que les préférences du joueur donnent à chacun (`gainDuSon`). */
@@ -281,12 +283,13 @@ export interface SourceFigee {
 
 /** La source vivante : la `partie` dont la rencontre est ouverte, les résultats `recus` de son lancement, pas encore
  *  repris (aucun : l'écran relève l'état de la partie, `Partie.relever`) ; les `dessins` des éléments de la main ; `fin`, qui reprend la main avec l'issue du combat, la rencontre close
- *  et ses pas relevés (`releveDuCombat`). */
+ *  et ses pas relevés (`releveDuCombat`) ; `quitter`, qui la reprend du combat laissé sans issue, quand le projet l'offre. */
 export interface SourceVivante {
   partie: PartieDeLHote;
   recus: CoupJoue['resultats'];
   dessins: DessinsDeLHote;
   fin: (issue: IssueDuCombat & RencontreClose) => void;
+  quitter?: () => void;
 }
 
 /** Ce que le projet donne à l'écran de combat : sa source, et ce qu'il surcharge des défauts de l'hôte (`DEFAUTS_DE_L_ECRAN`) :
@@ -325,13 +328,13 @@ interface Vus { pas: Pas | null; journal: number; coups: number; effets: number 
 const RIEN_DE_VU: Vus = { pas: null, journal: 0, coups: 0, effets: 0 };
 
 /** L'écran de combat ouvert : ses défauts surchargés, sa file de pas et sa source, figée ou vivante, le rang du pas posé et ce
- *  qui en est posé, le journal ouvert en entier (`journalOuvert`), la pause (`pause` : le menu de la partie, ou les options qu'il ouvre, telles qu'il les tient), le minuteur du pas suivant, tous ses minuteurs en vol (`differer`), que
+ *  qui en est posé, le journal ouvert en entier (`journalOuvert`), la pause (`pause` : le menu de la partie, ou les options qu'il ouvre, telles qu'il les tient), le minuteur du pas suivant, celui qui rend la vue tenue sur un impact (`tenirLaVue`, 0 sans), tous ses minuteurs en vol (`differer`), que
  *  `arreterLesEffets` annule ensemble, l'avis posé tant que le sol se dresse (`attente`, `dresserLeSol`), le calque qui peint les effets sur le plateau, les animations des pions arrêtées
  *  sur image, l'arrêt du son en boucle de chaque marque qui dure, par sa clé (`bouclerLesMarques`) ; au sol d'un combat sans
  *  cases, ses dessins en train (`dessinerParACoups`), ce que l'actif du joueur peut en faire (`porterLeTour`) et le point visé
  *  (`viserLeSol`). */
 let enCours: (Required<Pick<CombatDuProjet, 'gloser' | 'stockage'>> & {
-  scene: HTMLElement; pas: Pas[]; fige: SourceFigee | null; vivant: Vivant | null; i: number; vus: Vus; journalOuvert: boolean; pause: 'menu' | OptionsTenues | null; minuteur: number;
+  scene: HTMLElement; pas: Pas[]; fige: SourceFigee | null; vivant: Vivant | null; i: number; vus: Vus; journalOuvert: boolean; pause: 'menu' | OptionsTenues | null; minuteur: number; impact: number;
   minuteurs: Set<number>; attente: HTMLElement | null; calque: CalqueDEffets | null; figees: Animation[]; boucles: Map<string, () => void>;
   travaux: Map<string, Iterator<void, void>>; tour: SolDuTourEnVue | null; vise: { x: number; y: number } | null;
 }) | null = null;
@@ -444,21 +447,65 @@ function gaucheCouverte(champ: HTMLElement): number {
   return ordre && ordre.width && ordre.width < cadre.width / 2 ? Math.max(0, ordre.right - cadre.left) : 0;
 }
 
-// Le terrain se prolonge sous les surimpressions. Viser le centre de sa partie dégagée,
-// y compris lorsque la figurine est au bord de la carte.
-function garderLActifEnVue(anime = false) {
-  const actif = scene?.querySelector<HTMLElement>('.pion.actif');
-  if (!actif || !plateau) return;
-  const champ = $('.champ-de-bataille');
-  const k = echelleDuCadre();
-  const [px, py] = piedDe(actif);
-  const cadre = $('.plateau-cadre');
+/** Amène les pieds `pieds` (`piedDe`) au milieu de ce que la main laisse voir du champ : l'ensemble s'il y tient, sinon le
+ *  premier. */
+function amenerEnVue(pieds: readonly Point[], anime: boolean) {
+  const champ = $('.champ-de-bataille'), cadre = $('.plateau-cadre');
   if (!champ.clientWidth) return;
+  const k = echelleDuCadre(), bas = basDegage(champ), couverte = gaucheCouverte(champ), largeur = champ.clientWidth - couverte, { x, y } = plateau!.cadrage;
+  const { emprise: e } = ouvertureDuPlateau(pieds, { largeur, hauteur: bas });
+  if (pieds.length > 1 && (e.largeur * k > largeur || e.hauteur * k > bas)) return amenerEnVue([pieds[0]], anime);
   champ.scrollTo({
-    left: cadre.offsetLeft + (px - plateau.cadrage.x) * k - champ.clientWidth / 2,
-    top: cadre.offsetTop + (py - TETE / 2 - plateau.cadrage.y) * k - basDegage(champ) / 2,
-    behavior: anime ? 'smooth' : 'auto',
+    left: cadre.offsetLeft + (e.x + e.largeur / 2 - x) * k - couverte - largeur / 2,
+    top: cadre.offsetTop + (e.y + e.hauteur / 2 - y) * k - bas / 2,
+    behavior: anime && !mouvementReduit() ? 'smooth' : 'auto',
   });
+}
+
+/** Le milieu de la figurine de pied `pied` est-il dans ce que la main laisse voir du champ ? */
+function enVue([px, py]: Point): boolean {
+  const champ = $('.champ-de-bataille'), cadre = $('.plateau-cadre'), k = echelleDuCadre(), { x, y } = plateau!.cadrage;
+  const gauche = cadre.offsetLeft + (px - x) * k - champ.scrollLeft, haut = cadre.offsetTop + (py - TETE / 2 - y) * k - champ.scrollTop;
+  return gauche >= gaucheCouverte(champ) && gauche <= champ.clientWidth && haut >= 0 && haut <= basDegage(champ);
+}
+
+const pionActif = () => scene?.querySelector<HTMLElement>('.pion.actif') ?? null;
+
+function garderLActifEnVue(anime = false) {
+  const actif = pionActif();
+  if (actif && plateau) amenerEnVue([piedDe(actif)], anime);
+}
+
+/** Garde en vue ce que la barre demande : l'actif, ou les cibles du geste armé (ce que `desarmerLeMode` désarme), la plus
+ *  proche de lui en premier, amenées quand le champ n'en montre aucune. Une fenêtre qui tient la main, ou un impact, laisse la vue où elle est. */
+function suivreLaMain(anime = false) {
+  if (enCours!.impact || !scene!.querySelector('.main #barre')) return;
+  const { battle, localIntent } = enCours!.vivant!.partie.partie.etat();
+  const arme = localIntent !== null || battle!.action !== null;
+  const cibles = arme ? [...$('.pions').querySelectorAll<HTMLElement>('.pion.ciblable')].map(piedDe) : [];
+  if (!cibles.length) return garderLActifEnVue(anime);
+  if (cibles.some(enVue)) return;
+  const actif = pionActif();
+  const [ax, ay] = actif ? piedDe(actif) : cibles[0];
+  const loin = ([x, y]: Point) => Math.hypot(x - ax, y - ay);
+  amenerEnVue(cibles.sort((a, b) => loin(a) - loin(b)), true);
+}
+
+/** Rend la vue tenue sur un impact, là où elle est. */
+function lacherLaVue() {
+  const r = enCours!;
+  clearTimeout(r.impact);
+  r.minuteurs.delete(r.impact);
+  r.impact = 0;
+}
+
+/** Tient la vue aux impacts d'un pas pendant `ms` millisecondes de l'écran de combat, puis la rend à la main. */
+function tenirLaVue(ms: number) {
+  lacherLaVue();
+  enCours!.impact = differer(() => {
+    enCours!.impact = 0;
+    suivreLaMain(true);
+  }, ms / vitesseDuCombat());
 }
 
 /** Cadre le plateau `plateau` dans son cadre `cadrePlateau` au zoom `zoom` de son champ : à l'échelle de son ouverture
@@ -541,7 +588,7 @@ const branches = new WeakSet<HTMLElement>();
 
 /** Branche une fois sur `ecran` les clics de l'écran de combat qui s'y ouvre : ses commandes (`cliquer`), le jeu de chaque
  *  élément de la main, du récit et de la pause (`brancherLesElements`) : les options que le menu ouvre et que leur croix
- *  referme, un réglage pressé dans les options (`regler`), la fin du combat qui le ferme ou le passe (`fermerLeCombat`), tout autre
+ *  referme, la demande de quitter le combat (`demanderDeQuitter`), un réglage pressé dans les options (`regler`), la fin du combat qui le ferme ou le passe (`fermerLeCombat`), tout autre
  *  joué dans la partie de la source vivante ; aucun clic ni changement n'en remonte. Au redimensionnement, les scènes fixes
  *  suivent (`ajusterLaScene`), le récit posé avec elles (`ajusterLeRecit`). */
 function brancherLesClics(ecran: HTMLElement) {
@@ -556,9 +603,11 @@ function brancherLesClics(ecran: HTMLElement) {
     ev.preventDefault();
     garnir(rapide);
   });
+  addEventListener('keydown', (ev) => { if (enCours?.scene === ecran) auClavier(ev); });
   brancherLesElements(ecran, (jeu) => {
     if (enCours?.scene !== ecran) return;
     if ('reglages' in jeu) return tenirLaPause(jeu.reglages ? { rangs: [0] } : null);
+    if ('quitter' in jeu) return demanderDeQuitter(true);
     if (enCours.pause !== null) return 'type' in jeu ? regler(jeu) : undefined;
     if ('finDuCombat' in jeu) return fermerLeCombat();
     const v = enCours.vivant;
@@ -596,6 +645,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     <div class="chrome-du-combat"><div class="scene-fixe"></div></div>
     ${vivante ? '<div class="main"></div><div class="attente-du-tour"></div>' : ''}
     <div class="pause" hidden></div>
+    <div class="dialogues"></div>
   </div>`;
   const champ = ecran.querySelector<HTMLElement>('.champ-de-bataille')!;
   const cadrePlateau = champ.querySelector<HTMLElement>('.plateau-cadre')!;
@@ -614,15 +664,18 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     },
   });
   champ.addEventListener('scroll', montrerLeChamp);
+  // Un doigt qui glisse : le navigateur défile et reprend le pointeur.
+  champ.addEventListener('pointercancel', lacherLaVue);
   suivreLeCurseur(champ);
   reconnaitreLesGestes(champ, {
     glisser: (dx, dy) => {
+      lacherLaVue();
       champ.scrollLeft -= dx;
       champ.scrollTop -= dy;
     },
     zoomer: zoom.zoomer,
   });
-  const etat = { scene: ecran, gloser, stockage, i: 0, vus: RIEN_DE_VU, journalOuvert: false, pause: null, minuteur: 0, minuteurs: new Set<number>(), attente: null, calque: null, figees: [], boucles: new Map(), travaux: new Map(), tour: null, vise: null };
+  const etat = { scene: ecran, gloser, stockage, i: 0, vus: RIEN_DE_VU, journalOuvert: false, pause: null, minuteur: 0, impact: 0, minuteurs: new Set<number>(), attente: null, calque: null, figees: [], boucles: new Map(), travaux: new Map(), tour: null, vise: null };
   if (!vivante) {
     enCours = { ...etat, pas: source.issue.pas, fige: source, vivant: null };
     poserLeRondDuMenu();
@@ -674,8 +727,13 @@ function jouerDansLaPartie(coup: () => CoupJoue | null) {
 const dessinsDeLaPause = (): DessinsDeLHote => enCours!.vivant?.dessins ?? DESSINS_DE_L_ISSUE;
 
 /** Le menu de la partie pendant le combat ouvert (`menuDeLaPage`) : les options seules, aucune sauvegarde ne s'y lit ;
- *  l'instant de la partie de la source vivante sous « Reprendre », rien pour un combat rejoué hors d'elle. */
-const menuDuCombat = () => menuDeLaPage(enCours!.stockage, null, enCours!.vivant?.partie.partie.etat() ?? null, () => false);
+ *  l'instant de la partie de la source vivante sous « Reprendre », rien pour un combat rejoué hors d'elle ; « Quitter le
+ *  combat » quand la source l'offre (`SourceVivante.quitter`). */
+const menuDuCombat = () => {
+  const { stockage, vivant } = enCours!;
+  const menu = menuDeLaPage(stockage, null, vivant?.partie.partie.etat() ?? null, (jeu) => 'quitter' in jeu && !!vivant?.quitter);
+  return { ...menu, zones: { ...menu.zones, 'partie.gestes': menu.zones['partie.gestes']?.map((b) => ('quitter' in b.jeu ? { ...b, libelle: t('ecran.combat.quitter') } : b)) } };
+};
 
 /** Pose à la tête de l'écran de combat le rond qui ouvre le menu de la partie (`rondDuMenu`). */
 function poserLeRondDuMenu() {
@@ -690,7 +748,7 @@ function tenirLaPause(pause: NonNullable<typeof enCours>['pause']) {
   r.pause = pause;
   const place = $('.pause');
   place.hidden = pause === null;
-  for (const el of $('.combat-ecran').children) if (el !== place) (el as HTMLElement).inert = pause !== null;
+  for (const el of $('.combat-ecran').children) if (el !== place && el !== $('.dialogues')) (el as HTMLElement).inert = pause !== null;
   if (pause === null) place.replaceChildren();
   planifier();
   if (pause === null) return;
@@ -699,6 +757,18 @@ function tenirLaPause(pause: NonNullable<typeof enCours>['pause']) {
   poserLeMenu(place, menuDuCombat(), dessinsDeLaPause());
   ajuster();
   repriseDuMenu(place)?.focus();
+}
+
+/** Les gestes de la confirmation : rester au combat, le quitter. */
+const RESTER = 'rester', QUITTER = 'quitterLeCombat';
+
+/** Demande devant la pause s'il faut quitter le combat, ou, `ouverte` fausse, referme la demande. */
+function demanderDeQuitter(ouverte: boolean) {
+  const rester = `data-geste="${RESTER}"`;
+  poserLeDialogue($('.dialogues'), ouverte ? {
+    titre: t('ecran.combat.quitter.titre'), fermer: rester, corps: `<p>${t('ecran.combat.quitter.perte')}</p>`,
+    pied: plaque(t('verbe.annuler'), rester) + plaque(t('ecran.combat.quitter'), `data-geste="${QUITTER}"`, { armee: true }),
+  } : undefined, $('.pause'));
 }
 
 /** Joue le réglage `reglage` pressé dans les options de la pause, persisté au stockage de l'écran (`jouerUnReglage`), un
@@ -719,11 +789,14 @@ function regler(reglage: Appel) {
   tenirLaPause(r.pause);
 }
 
+/** Le temps d'un pas après ses effets. */
+const SUITE_DES_EFFETS_MS = 380;
+
 /** La durée d'un pas : le temps de ses effets, un mouvement, ou un battement bref. */
 function dureeDuPas(p: Pas, avant: Pas | null): number {
   const bouge = !!avant && pionsDuPlateau(p).some((q) => { const a = pionsDuPlateau(avant).find((x) => x.id === q.id); return a && (a.x !== q.x || a.y !== q.y || a.z !== q.z); });
   const effets = dureeDesEffets(p.effets, !!p.terrain.libre);
-  const base = effets ? 380 + effets : bouge ? 520 : p.actif !== avant?.actif ? 420 : 160;
+  const base = effets ? SUITE_DES_EFFETS_MS + effets : bouge ? 520 : p.actif !== avant?.actif ? 420 : 160;
   return base / vitesseDuCombat();
 }
 
@@ -868,7 +941,7 @@ function rattraper() {
     }
     poserLesInsecables($('.main'));
     ajusterLaScene(HAUTEUR_DE_LA_SCENE);
-    if ($('.plateau').querySelector('.pion.actif')) garderLActifEnVue();
+    if ($('.plateau').querySelector('.pion.actif')) suivreLaMain();
     else cadrerLePlateau($('.plateau-cadre'), plateau!, zoom!);
     return ajusterLeRecit();
   }
@@ -1197,13 +1270,32 @@ function suivreLeChemin(e: DuDeplacement, t0: number, depuisLeDepart: boolean) {
   }
 }
 
+/** Où porte l'effet `e` et d'où il part, `null` pour celui qui ne porte sur personne. */
+function impactDe(e: Effet): Point[] | null {
+  if (e.quoi !== 'coup' && e.quoi !== 'incantation' && e.quoi !== 'zone') return null;
+  const pied = (id: string | null): Point[] => {
+    const figure = id === null ? null : figureDe(id);
+    return figure ? [piedDe(figure)] : [];
+  };
+  const sur = e.quoi === 'zone' ? [plateau!.centre(e.centre.x, e.centre.y, 1, e.centre.z ?? 0)] : pied(e.vers);
+  return sur.length ? [...sur, ...pied(e.de)] : null;
+}
+
+/** Amène l'impact `impact` (`impactDe`) en vue s'il n'y est pas, tant que la vue est tenue. */
+function montrerLImpact(impact: readonly Point[]) {
+  if (enCours!.impact && !enVue(impact[0])) amenerEnVue(impact, true);
+}
+
 /** Joue les effets d'un pas, chacun dans son créneau, à la suite. */
 function jouerLesEffets(effets: readonly Effet[]) {
   let t = 0;
   const libre = !!plateau!.terrain.libre;
   const partis = new Set<string>();
+  if (effets.some((e) => impactDe(e))) tenirLaVue(dureeDesEffets(effets, libre) + SUITE_DES_EFFETS_MS);
   effets.forEach((e, i) => {
     const graine = (enCours!.i + 1) * 101 + i * 7;
+    const impact = impactDe(e);
+    if (impact) plusTard(t, () => montrerLImpact(impact));
     if (e.quoi === 'coup') jouerLeCoup(e, t, graine);
     else if (e.quoi === 'incantation') jouerLIncantation(e, t, graine);
     else if (e.quoi === 'zone') jouerLaZone(e, t, graine);
@@ -1268,8 +1360,11 @@ function poserLesMarquesDuPas(p: Pas, pions: readonly PionDuPlateau[]) {
   voilerLesNomsCoupes($('.champ-de-bataille'));
 }
 
+/** L'actif du pas `p` et sa case. */
+const placeDeLActif = (p: Pas | null): string => `${p?.actif}@${p?.plateau.find((c) => c.id === p.actif)?.pos}`;
+
 /** Pose un pas de l'écran de combat ouvert (`poserLePas`), les marques durables de chaque pion (`poserLesMarquesDuPas`) et
- *  le chrome du combat (`poserLeChrome`) ; `anime` faux le pose sans jouer ses effets ni ses sons (« Passer »). */
+ *  le chrome du combat (`poserLeChrome`), l'actif amené en vue quand il change ou change de case, l'impact à sa place (`montrerLImpact`) ; `anime` faux le pose sans jouer ses effets ni ses sons (« Passer »). */
 function poserLePasALEcran(p: Pas, anime = true) {
   const r = enCours!;
   const pions = pionsDuPlateau(p);
@@ -1280,7 +1375,9 @@ function poserLePasALEcran(p: Pas, anime = true) {
   if (plateau.libre) dessinerParACoups('sol', plateau.libre.peindre($('.plateau')));
   poserLesMarquesDuPas(p, pions);
   const actif = pions.find((q) => q.id === p.actif);
-  if (actif) garderLActifEnVue(anime);
+  const joue = anime && !r.attente;
+  lacherLaVue();
+  if (actif && !(joue && p.effets.some((e) => impactDe(e))) && placeDeLActif(p) !== placeDeLActif(r.vus.pas)) garderLActifEnVue(anime);
   $('.annonce-du-coup').replaceChildren();
   if (r.vivant) {
     const rang = p['combat.ordre'].find((e): e is Entite => e.type === 'entite' && e.id === `ordre/${p.actif}`);
@@ -1291,7 +1388,7 @@ function poserLePasALEcran(p: Pas, anime = true) {
       'combat.offres': offres.length ? offres : [choix('deroule', t('raccourci.finDeTour'), [{ ...bouton('fin-de-tour', t('raccourci.finDeTour'), { suite: [] }, false, annonce), icone: 'interface/attendre', place: 'fin' }])],
     }, dessinsDuPas(p))}</div>` : '';
   }
-  if (anime && !r.attente) {
+  if (joue) {
     bouclerLesMarques(p, pions);
     jouerLesEffets(p.effets);
     annoncerLesCoupsSurUnAllie(p.coups);
@@ -1325,7 +1422,8 @@ function dessinsDuPas(p: Pas): DessinsDeLHote {
 
 /** Pose dans sa scène fixe le chrome du combat (`chromeDuCombat`) du pas posé : son round, son ordre du tour, le journal de
  *  la file jusqu'à lui, entier quand le joueur l'ouvre (`journalOuvert`), « Passer » à la place de la fin du tour tant que l'issue figée se déroule (`offresDuDeroule` ; la source vivante le porte au tour de l'actif qu'elle pose sans main), les portraits tirés des pions du pas (`dessinsDuPas`) ; chaque
- *  ligne du journal glosée (`gloser`), la scène ajustée (`ajusterLaScene`), le journal et l'ordre du tour lus de leur pied (`defilerAuPied`). */
+ *  ligne du journal glosée (`gloser`), la scène ajustée (`ajusterLaScene`), le journal et l'ordre du tour lus de leur pied (`defilerAuPied`), le journal entier
+ *  amené en vue là où le chrome défile (au téléphone). */
 function poserLeChrome() {
   const r = enCours!;
   const p = r.pas[r.i];
@@ -1336,6 +1434,7 @@ function poserLeChrome() {
   ajusterLaScene(HAUTEUR_DE_LA_SCENE);
   poserLeChampSousLOrdre();
   defilerAuPied(chrome);
+  if (r.journalOuvert) chrome.querySelector('#journal-entier')?.scrollIntoView?.({ block: 'nearest' });
 }
 
 /** Le récit de la fin du combat (`GABARITS.recit`) est-il posé sur l'écran de combat ouvert ? */
@@ -1373,6 +1472,7 @@ function arreterLesEffets() {
   const r = enCours!;
   r.minuteurs.forEach(clearTimeout);
   r.minuteurs.clear();
+  r.impact = 0;
   sons.couper();
   r.boucles.clear();
   relancer();
@@ -1394,10 +1494,11 @@ function passer() {
   planifier();
 }
 
-/** Referme la pause si elle est posée ; sinon ferme l'écran de combat de source figée depuis son issue ; avant elle, ou en
+/** Referme la demande de quitter, ou la pause, si elle est posée ; sinon ferme l'écran de combat de source figée depuis son issue ; avant elle, ou en
  *  source vivante, passe (`passer`) : « Échap » ne fait jamais manquer l'issue, ni ne quitte une rencontre ouverte. */
 export function fermerLeCombat() {
   if (!enCours) return;
+  if ($('.dialogues').firstChild) return demanderDeQuitter(false);
   if (enCours.pause !== null) return tenirLaPause(null);
   const f = enCours.fige;
   if (!f || !recitPose()) return passer();
@@ -1416,14 +1517,19 @@ function retirerLEcran() {
 }
 
 /** Les clics des commandes de l'écran de combat ouvert : le rond qui ouvre le menu de la partie, « Reprendre » qui le
- *  referme, ce qu'un clic change aux options tenues (`clicAuxOptions`), le zoom, l'onglet et la liste de la barre de l'actif
+ *  referme, la réponse à la demande de quitter (`demanderDeQuitter`), ce qu'un clic change aux options tenues (`clicAuxOptions`), le zoom, l'onglet et la liste de la barre de l'actif
  *  (`barre`), l'emplacement rapide qu'on garnit (`garnir`), le journal ouvert en entier ou refermé (`poserLeChrome`). */
 function cliquer(ev: MouseEvent) {
   const r = enCours!;
   const cible = ev.target as Element;
   const geste = cible.closest<HTMLButtonElement>('[data-geste]:enabled')?.dataset.geste;
   if (geste === OUVRIR_LE_MENU) return tenirLaPause('menu');
-  if (geste === REPRENDRE) return tenirLaPause(null);
+  if (refermeLeMenu(geste)) return tenirLaPause(null);
+  if (geste === RESTER || cible.classList.contains('voile-du-dialogue')) return demanderDeQuitter(false);
+  if (geste === QUITTER) {
+    retirerLEcran();
+    return r.vivant!.quitter!();
+  }
   if (r.pause !== null) {
     const suite = r.pause === 'menu' ? null : clicAuxOptions(r.pause, ev);
     if (suite) tenirLaPause(suite);
@@ -1445,6 +1551,22 @@ function cliquer(ev: MouseEvent) {
   if (!cible.closest('.chrome-du-combat [data-element="entite"][data-id="journal"]')) return;
   r.journalOuvert = !r.journalOuvert;
   poserLeChrome();
+}
+
+/** Les touches de l'écran de combat ouvert : 1 à 6 pressent la case de ce rang (`TOUCHES_RAPIDES`), à sa place au clavier quelle
+ *  que soit la langue ; Échap referme la liste ouverte, sinon reprend la partie en pause. MyEdO/game#7796 */
+function auClavier(ev: KeyboardEvent) {
+  const r = enCours!;
+  if (ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey || (ev.target as Element).closest?.('input, select, textarea')) return;
+  if (ev.key === 'Escape') {
+    if (r.pause !== null) return tenirLaPause(null);
+    const barre = r.vivant?.barre;
+    if (!barre || (barre.liste === null && barre.garnie === null)) return;
+    Object.assign(barre, { liste: null, garnie: null });
+    return montrerLaListe();
+  }
+  const rang = r.pause === null ? /^(?:Digit|Numpad)([1-6])$/.exec(ev.code)?.[1] : undefined;
+  if (rang) $('.main').querySelector<HTMLElement>(`#rapides .case-r:nth-child(${rang}) .plaque`)?.click();
 }
 
 /** Ouvre l'emplacement rapide `rapide` de l'actif sur ce qu'on y range, à la place de la liste ouverte, ou le referme (`null`). */

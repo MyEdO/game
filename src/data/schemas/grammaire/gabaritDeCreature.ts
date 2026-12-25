@@ -63,10 +63,10 @@ export const moitieDeGabaritSchema = structureDuDomaine(nommerNoeud(nommerChamps
 /** Les dotations d'un gabarit, forme d'un Niveau de Carrière. TT 03 l.341 */
 export const dotationsDeGabaritSchema = listeSansCle(z.array(trappingRefSchema));
 
-/** Une option d'un gabarit, que l'auteur prend ou non : ses dotations, ses Compétences au bonus, ses Talents, ses Traits,
- *  ses sorts par Domaine en plus des quotas du gabarit (`parDomaine`), l'option du même
- *  gabarit qu'elle requiert (`requiert`, par son `id`), la monture qu'elle donne (`monture`) et les créatures de base
- *  qui la prennent (`pour`). TT 03 l.425, l.443, l.537-565 ; TT 11 l.57 ; TNP 06 l.17 ; MyEdO/game#6016 */
+/** Une option d'un gabarit, que l'auteur prend ou non : ses dotations, ses Compétences au bonus, ses Traits, ses Talents,
+ *  ses sorts par Domaine en plus des quotas du gabarit (`parDomaine`), l'option du même gabarit qu'elle requiert (`requiert`,
+ *  par son `id`), la monture qu'elle donne (`monture`) et les créatures de base qui la prennent (`pour`). TT 03 l.425, l.443,
+ *  l.537-565 ; TT 11 l.57 ; TNP 06 l.17 ; TOS 17 l.107-119 ; MyEdO/game#6016 */
 export const optionDeGabaritSchema = structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   dotations: dotationsDeGabaritSchema.optional(),

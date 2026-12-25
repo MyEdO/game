@@ -3,32 +3,44 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, fireScheduledEffects, MAIN_RENDUE, pushReveal } from './combatEffects';
 import { echeancesDuPas, type EcheanceDHorloge, type ExpositionRetenue, jouerLEcheance, jouerLesExpositions, releverLesCadences } from './clockHooks';
 import { touchActors } from './combatOrParty';
-import { dissipationsEnAttente, prochaineAubeDuCamp, purgerLHorlogeAuRound, purgeSurAvanceDHorloge, vieillirAuNouvelAn } from './upkeep';
+import {
+  dissipationsEnAttente,
+  enfilerLEntretien,
+  purgerLHorlogeAuRound,
+  purgeSurAvanceDHorloge,
+  vieillirAuNouvelAn,
+  vivreLesMaladiesDuPas,
+  prochaineAubeDuCamp,
+} from './upkeep';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { isWeatherWarded } from '../engine/exposure';
 import { temperatureDef, weatherCondition } from '../engine/travelStages';
 import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { meteoDuLieu } from './meteoDuLieu';
+import { tenirLExpositionDesEtapes } from './voyageursDuTrajet';
 import { groupeEnJeu, porteurParId } from './monde/combatants';
 import type { Cloture } from './pendings';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { compteurDeSequence } from './cascade';
+import { compteurDeSequence, ouvertureAuSlotLibre } from './cascade';
 import { TIME_COST } from '../engine/timeCost';
 import { jouerLEntretienDesRoundsEcoules, reprendreEntretienDesRounds } from './outOfCombatUpkeep';
 import { releaseSeatsOfDowned } from './combatFlow';
 import { type DeferredUpkeepTest, runDailyUpkeep } from './upkeep';
 import { nightBands } from './nightBands';
 import { etapesDeContagion, type ContagionSpec } from './contagion';
+import { calculerLesTestsDExposition, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';
 import * as restFlow from './restFlow';
 import { openSequence } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { attendSonDestin } from './combat/hitModifiers';
 import { checkPartyWiped } from './partyWipe';
-import { jouerLesToursDesCompagnies } from './piloteDesCompagnies';
+import { toursDesCompagnies } from './piloteDesCompagnies';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
+import { jusquAuBout } from '../lib/jusquAuBout';
 import { t } from '../i18n';
+import { arreterLesDefautsEchus } from './defautsDeRune';
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
@@ -41,10 +53,13 @@ export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees)
   return {
     avancerLHorloge: (minutes) => {
       const echeances = echeancesDuPas(get, minutes);
-      const avant = comptePorteursDeSuite(get());
       const depuis = get().gameTime;
+      arreterLesDefautsEchus(get, set, depuis + minutes);
+      tenirLExpositionDesEtapes(get(), depuis + minutes);
       set({ gameTime: depuis + minutes });
       vieillirAuNouvelAn(get, set, depuis);
+      vivreLesMaladiesDuPas(get, set, depuis);
+      const avant = comptePorteursDeSuite(get());
       fireScheduledEffects(get, set);
       if (echeances.length && comptePorteursDeSuite(get()) > avant) confierLaSuite(set, [{ verbe: 'echeancesDHorloge', restantes: echeances, minutes, retenues: [] }]);
       else jouerLesEcheances(get, set, echeances, minutes, []);
@@ -84,11 +99,11 @@ function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], mi
   releverLesCadences(get);
 }
 
-/** Prépare l'entretien quotidien du pas d'horloge après les Rounds. */
-export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number) {
+/** Prépare l'entretien quotidien du pas d'horloge après les Rounds, et les Tests d'`exposition` que le pas a fait devoir. */
+export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number, exposition: readonly ContagionSpec[] = []) {
   if (!get().battle && minutes >= TIME_COST.combatRound) releaseSeatsOfDowned(get, set);
   const deferred: DeferredUpkeepTest[] = [];
-  const contagion: ContagionSpec[] = [];
+  const contagion = [...exposition];
   const camps: BuiltCascadeStep[] = [];
   const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c),
     onCamp: (campeurs, day) => camps.push(...restFlow.etapesDuCampDuGroupe(get, campeurs, day)) }).flatMap(({ entree, repas }) => repas ? [] : [entree]);
@@ -99,8 +114,14 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number)
 /** CRB 038 l.13+31, CRB 039 l.173-175. Une avance directe (chantier naval, par
  *  exemple) ne doit pas préparer deux clôtures sur la même fiche. Les Rounds,
  *  puis les effets programmés, peuvent rendre la main avant l'entretien du jour.
- *  La reprise distingue les minutes déjà avancées de celles encore à jouer. */
-function avancerAvecEntretien(get: Get, set: Set, restantes: number, reprise?: Extract<Cloture, { verbe: 'reprendreEntretienDeLHorloge' }>): void {
+ *  La reprise distingue les minutes déjà avancées de celles encore à jouer. La séquence qu'un pas ouvre et qu'aucun
+ *  siège ne tient se joue d'office (`ouvertureAuSlotLibre`) ; son terme reprend l'avance. Cède après chaque tour de
+ *  compagnie (`avancerAvecEntretien` avance d'une traite). MyEdO/game#5982 */
+export function* avanceAvecEntretien(get: Get, set: Set, restantes: number, reprise?: Extract<Cloture, { verbe: 'reprendreEntretienDeLHorloge' }>): Generator<void, void> {
+  yield* ouvertureAuSlotLibre(get, set, pasDHorloge(get, set, restantes, reprise));
+}
+
+function* pasDHorloge(get: Get, set: Set, restantes: number, reprise?: Extract<Cloture, { verbe: 'reprendreEntretienDeLHorloge' }>): Generator<void, void> {
   while (reprise || restantes > 0) {
     const s = get();
     const avant = comptePorteursDeSuite(s);
@@ -114,22 +135,26 @@ function avancerAvecEntretien(get: Get, set: Set, restantes: number, reprise?: E
       ...(momentDeLaRecuperation(s.catalogue) === 'finDuJour' ? [minuit] : []), ...(aube === undefined ? [] : [aube]),
     ];
     const minutes = reprise?.minutes ?? Math.min(restantes, ...coupes.map((coupe) => coupe - s.gameTime));
+    // LDB 20 l.206 ; MSR 08 l.72
+    const contagion = reprise ? reprise.contagion ?? [] : calculerLesTestsDExposition(get, set, minutes, [groupeAuMemeLieu(get, set)], incubationPendantLeVoyage(get));
+    const suite = { verbe: 'reprendreEntretienDeLHorloge', minutes, ...(contagion.length ? { contagion } : {}) } as const;
     if (!reprise) {
       restantes -= minutes;
       if (jouerLEntretienDesRoundsEcoules(get, set, minutes, s.gameTime + minutes) === MAIN_RENDUE) {
-        confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes, ...(restantes ? { restantes } : {}) }]);
+        confierLaSuite(set, [{ ...suite, ...(restantes ? { restantes } : {}) }]);
         return;
       }
     }
     if (!reprise?.apresLHorloge) {
       get().avancerLHorloge(minutes);
       if (comptePorteursDeSuite(get()) > avant) {
-        confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes, apresLHorloge: true, ...(restantes ? { restantes } : {}) }]);
+        confierLaSuite(set, [{ ...suite, apresLHorloge: true, ...(restantes ? { restantes } : {}) }]);
         return;
       }
     }
     reprise = undefined;
-    terminerLePasDHorloge(get, set, minutes);
+    terminerLePasDHorloge(get, set, minutes, contagion);
+    yield* toursDesCompagnies(get, set);
     if (restantes > 0 && (comptePorteursDeSuite(get()) > avant || compteurDeSequence(get(), 'upkeep') > entretien)) {
       confierLaSuite(set, [{ verbe: 'avancerHorloge', minutes: restantes }]);
       return;
@@ -137,12 +162,14 @@ function avancerAvecEntretien(get: Get, set: Set, restantes: number, reprise?: E
   }
 }
 
-function terminerLePasDHorloge(get: Get, set: Set, minutes: number): void {
-  const { steps, log } = preparerLEntretienQuotidien(get, set, minutes);
+const avancerAvecEntretien = (...args: Parameters<typeof avanceAvecEntretien>): void => jusquAuBout(avanceAvecEntretien(...args));
+
+function terminerLePasDHorloge(get: Get, set: Set, minutes: number, contagion: readonly ContagionSpec[]): void {
+  const { steps, log } = preparerLEntretienQuotidien(get, set, minutes, contagion);
   if (get().battle) {
     // #253
     if (log.length) pushReveal(get, set, { kind: 'round', title: 'Entretien quotidien', lines: log });
-    if (steps.length) set({ deferredUpkeepQueue: [...get().deferredUpkeepQueue, ...steps] });
+    enfilerLEntretien(get, set, steps);
   } else {
     if (steps.length) openSequence(get, set, { title: 'Entretien quotidien', icon: 'temps/nuit', purpose: 'upkeep', steps: [...steps, ...etapesDuTrainDeVie(get)] });
     else {
@@ -151,7 +178,6 @@ function terminerLePasDHorloge(get: Get, set: Set, minutes: number): void {
     }
   }
   checkPartyWiped(get, set);
-  jouerLesToursDesCompagnies(get, set);
 }
 
 /** Refus du verbe `laisserPasserLeTemps` : en combat (le temps s'y compte en Rounds), sous un tour de campagne (le temps
@@ -190,7 +216,7 @@ function pasDeLAttente(get: Get, minutes: number): { duree: number; echeance?: E
   // L'entretien du jour précède le prochain Test d'Exposition, même à heure égale.
   let fin = borne;
   for (const h of groupe) {
-    if (isWeatherWarded(h)) {
+    if (isWeatherWarded(h, def.exposure, s.catalogue)) {
       delete h.attenteExposee;
       for (const e of h.activeEffects ?? []) {
         if (e.weatherImmune && e.duration.scale === 'clock' && e.duration.until > s.gameTime) fin = Math.min(fin, e.duration.until);

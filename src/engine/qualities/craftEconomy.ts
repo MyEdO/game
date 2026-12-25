@@ -2,7 +2,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { qualitesDArtisanat } from '../../data/schemas/catalogue/objets';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import type { ClasseDeQualite } from '../../data/schemas/grammaire/reference';
+import type { ClasseDeQualite, ClasseDeRune } from '../../data/schemas/grammaire/reference';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import { encDeLObjet, qualitesDeLObjet, type QualityCarrier } from './dispatch';
 import { AVAILABILITIES, type Availability, type QualityInstance } from '../types';
@@ -21,9 +21,9 @@ export function craftDefautCount(c: QualityCarrier | undefined, cat: Catalogue =
   return craftDefs(c, cat).filter((r) => r.data?.polarite === 'defaut').length;
 }
 
-/** LDB 60 l.11, l.42 */
+/** LDB 60 l.11, l.42 ; HEPG 09 l.76, l.89 */
 export function craftPriceFactor(c: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return 2 ** craftAtoutCount(c, cat) * 0.5 ** craftDefautCount(c, cat);
+  return qualitesDeLObjet(c, cat).reduce((f, r) => f * (r.caps?.facteurDePrix ?? 1), 1) * 2 ** craftAtoutCount(c, cat) * 0.5 ** craftDefautCount(c, cat);
 }
 
 /** Prix de la fiche `t` (son prix × sa qualité d'artisanat, `craftPriceFactor`) × le facteur `facteur`, arrondi au sou
@@ -35,13 +35,20 @@ export function prixDeLaFiche(t: { price: Partial<Money> | 'ND' | null; qualitie
   return Number.isFinite(brass) ? fromBrass(Math.round(brass)) : null;
 }
 
+/** Ce dont se tire une matière d'ouvrage : des pièces d'une des créatures, ou un objet. ZI 13 l.763-773 ; HEPG 09 l.186 */
+export type OrigineDeLaMatiere = { creatures: Id<'creature'>[]; objet?: undefined } | { objet: { id: Id<'trapping'> }; creatures?: undefined };
+
+/** Le DR que les matières `qualites` d'un ouvrage ajoutent à chacun de ses Tests. HEPG 09 l.186 */
+export const drDesMatieres = (qualites: readonly string[], cat: Catalogue): number =>
+  qualites.reduce((n, id) => n + (entreeDe('qualities', id, cat)?.matiere?.dr ?? 0), 0);
+
 /** Les matières employées à l'objet `i` (`qualities.json`, `matiere`), chacune aux unités que demande son Encombrement, une au
- *  moins, et leur prix en sous de cuivre. ZI 13 l.763-773, l.808-818, l.855 */
-export function matieresEmployees(i: Parameters<typeof encDeLObjet>[0], cat: Catalogue): { creatures: Id<'creature'>[]; unites: number; prix: number }[] {
+ *  moins, ou un exemplaire de l'objet dont elle se tire, et leur prix en sous de cuivre. ZI 13 l.763-773, l.808-818, l.855 */
+export function matieresEmployees(i: Parameters<typeof encDeLObjet>[0], cat: Catalogue): (OrigineDeLaMatiere & { unites: number; prix: number })[] {
   const unites = Math.max(1, encDeLObjet(i, cat));
   return (i.qualities ?? []).flatMap((q) => {
     const m = entreeDe('qualities', q.id, cat)?.matiere;
-    return m ? [{ creatures: m.creatures, unites, prix: m.prixParEnc ? toBrass(m.prixParEnc) * unites : 0 }] : [];
+    return m ? [{ ...(m.objet ? { objet: m.objet, unites: 1 } : { creatures: m.creatures ?? [], unites }), prix: m.prixParEnc ? toBrass(m.prixParEnc) * unites : 0 }] : [];
   });
 }
 
@@ -83,7 +90,7 @@ export function qualitesAuChoix(polarite: 'atout' | 'defaut', c: QualityCarrier,
 /** Le nombre minimal d'Atouts de Fabrication d'une Possession de la classe `classe` et d'Encombrement `enc`.
  *  LDB 60 l.7 ; LDB 60 l.11 */
 export function atoutsMinimaux(classe: 'qualite'): number;
-export function atoutsMinimaux(classe: ClasseDeQualite, enc: number): number;
-export function atoutsMinimaux(classe: ClasseDeQualite, enc = 0): number {
+export function atoutsMinimaux(classe: Exclude<ClasseDeQualite, ClasseDeRune>, enc: number): number;
+export function atoutsMinimaux(classe: Exclude<ClasseDeQualite, ClasseDeRune>, enc = 0): number {
   return classe === 'haute' ? enc + 1 : 1;
 }

@@ -1,26 +1,28 @@
 /** L'approche d'un combattant vers sa cible et la frappe qui la suit : les deux temps d'une attaque de mêlée hors d'atteinte. LDB 15 l.35-41 */
 import { isHelplessTarget } from '../../engine/combat';
 import type { Combatant } from '../../engine/types';
+import { garanti } from '../../lib/garanti';
 import { armerLaSuite, emettreLApproche, journaliserLEscalade } from '../combatFlow';
 import { applyZoneCrossings, displaceSmaller } from '../combatPlacement';
 import type { Get, Set } from '../flowTypes';
-import { corpsDuCouple } from '../monde/combatants';
+import { corpsEntraines } from '../monde/combatants';
 import type { Pt } from '../monde/path';
 import { placerLeCouple } from '../monde/spawn';
 import { mountOf } from '../mount';
 import { pilotedByHuman } from '../netOwnership';
 import type { PendingAttack } from '../pendings';
 
-/** Mène `mobile` et son couple au bout de `chemin` : les plus petits dégagés, les corps orientés, les zones traversées. Rend les corps
+/** Mène `mobile` et les corps qu'il emmène au bout de `chemin` : les plus petits dégagés, les corps orientés, les zones traversées. Rend les corps
  *  dont le glissé est à attendre. LDB 14 l.179 ; LDB 85 l.373-374 */
 export function menerAuBout(get: Get, set: Set, mobile: Combatant, dest: Pt, chemin: Pt[], allure?: 'charge'): readonly string[] | undefined {
   const { battle, scene, catalogue: cat } = get();
   if (!battle) return undefined;
+  const depart = { ...garanti(mobile.pos, mobile.id, 'case du mobile') };
   placerLeCouple(battle, scene, mobile, dest, cat);
-  displaceSmaller(get, mountOf(battle, mobile) ?? mobile);
-  for (const c of corpsDuCouple(battle, mobile)) get().orienterSelonLeChemin(c.id, chemin);
+  displaceSmaller(get, set, mountOf(battle, mobile) ?? mobile);
+  for (const c of corpsEntraines(battle, mobile)) get().orienterSelonLeChemin(c.id, chemin);
   const glisses = emettreLApproche(battle, mobile, chemin, allure);
-  applyZoneCrossings(get, set, mobile, chemin);
+  applyZoneCrossings(get, set, mobile, depart, chemin);
   journaliserLEscalade(get, mobile, chemin);
   return glisses;
 }

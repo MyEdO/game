@@ -8,7 +8,7 @@
  * Le trait `Souffle` octroie la manœuvre `souffle`, que `souffleDuType` compose avec les règles de son
  * Type (`breath-types.json`).
  */
-import { libelleDesPAIgnores, type ArmourBypass } from './armourBypass';
+import { libelleDesPAIgnores } from './armourBypass';
 import { activeSymptoms } from './passifsDeMaladie';
 import { traitsPortes } from './talentsPossedes';
 import { traitLisible } from './traits/dispatch';
@@ -61,6 +61,8 @@ export interface CreatureAttack {
   bonus: number;
   /** L'Indice `bonus` inclut déjà le BF du porteur (`TraitData.bfInclus`), lu par `freeAttackWeapon`. */
   bfInclus?: true;
+  /** `TraitInstance.talentsInclus`, lu par `freeAttackWeapon`. */
+  talentsInclus?: number;
   /** Alias explicite de `bonus` pour la résolution de Dégâts (`{indiceOf}`) — l'Indice de la manœuvre. */
   indice: number;
   /** Comment l'attaque se déclenche (dérivé de `def.activation`). */
@@ -80,6 +82,10 @@ export interface CreatureAttack {
   perTentacle?: boolean;
   /** Nombre porté EN TÊTE du trait (« 8 Tentacules +9 » → 8). */
   count?: number;
+  /** Les Atouts et Défauts que l'instance donne à l'attaque (`profilDArme.qualites`). ZI 05 l.357 ; SWC 06 l.19 */
+  qualites?: NonNullable<TraitInstance['profilDArme']>['qualites'];
+  /** La valeur de Test que l'instance imprime pour l'attaque (`profilDArme.valeur`). TOS 15 l.57, l.157-159 */
+  valeur?: number;
   /** Aspect/Type entre parenthèses (Souffle : Feu/Froid/… ; affiché au feed). */
   type?: string;
   /** Les ajustements d'arme de l'instance du Trait (`TraitPose.profilDArme`), lus par `freeAttackWeapon`. LDB 85 l.9 */
@@ -103,11 +109,11 @@ function opsDeLaRegle(r: BreathTypeData, difficulte: Difficulty | undefined): Op
 }
 
 /** Les PA que les règles `regles` ignorent ensemble : toute l'armure dès que l'une l'ignore. LDB 85 l.326-328 ; CRB 115 l.45 */
-const paIgnores = (regles: readonly BreathTypeData[]): ArmourBypass | undefined =>
+const paIgnores = (regles: readonly BreathTypeData[]): BreathTypeData['bypass'] =>
   regles.find((r) => r.bypass === 'all')?.bypass ?? regles.find((r) => r.bypass !== undefined)?.bypass;
 
 /** Les PA ignorés, en clair, dans l'enjeu du Souffle. */
-function enjeuDesPA(bypass: ArmourBypass | undefined): string {
+function enjeuDesPA(bypass: BreathTypeData['bypass']): string {
   if (bypass === undefined) return '';
   return bypass === 'all' ? t('souffle.enjeu.pa') : t('souffle.enjeu.paDe', { pa: libelleDesPAIgnores(bypass) });
 }
@@ -176,7 +182,7 @@ export function souffleDuType(
     : degats);
   const effets = (base.effects ?? []).map((e) => ({ ...e, flow: reecrireFlow(e.flow, (n) => (n.kind === 'effet' && n.effet.ops.some((o) => o.op === 'wounds')
     ? sousTest(feuilleTypee({ ...n, effet: n.effet }, [
-      { ops: n.effet.ops.map((o) => (o.op === 'wounds' && bypass ? { ...o, ...(bypass === 'all' ? { ignoreAP: true } : { bypassArmour: bypass }) } : o)), typeDeDegats: type?.typeDeDegats },
+      { ops: n.effet.ops.map((o) => (o.op === 'wounds' ? { ...o, ...(bypass === 'all' ? { ignoreAP: true } : bypass ? { bypassArmour: bypass } : {}), ...(type?.typeDeDegats ? { typeDeDegats: type.typeDeDegats } : {}) } : o)), typeDeDegats: type?.typeDeDegats },
       ...regles.map((r) => ({ ops: opsDeLaRegle(r, difficulte), effets: r === eprouve ? undefined : r.effets, typeDeDegats: r.typeDeDegats })),
     ]))
     : n)) }));
@@ -223,7 +229,10 @@ export function creatureAttacks(traits: TraitList, cat: Catalogue = catalogueDuP
         ...(inst.count != null ? { count: inst.count } : {}),
         ...(def.ciblage === 'zone' ? { aoe: true } : {}), ...(def.magic ? { magic: true } : {}),
         ...(def.kind === 'tentacules' ? { perTentacle: true } : {}),
+        ...(inst.profilDArme?.qualites ? { qualites: inst.profilDArme.qualites } : {}),
+        ...(inst.profilDArme?.valeur !== undefined ? { valeur: inst.profilDArme.valeur } : {}),
         ...(inst.value != null && trait.bfInclus ? { bfInclus: true as const } : {}),
+        ...(inst.talentsInclus ? { talentsInclus: inst.talentsInclus } : {}),
         ...(inst.profilDArme ? { profilDArme: inst.profilDArme } : {}),
       });
     }

@@ -22,6 +22,7 @@ import type { EtatDeJeu, Jeu } from './etat';
 import { combatGeomOfList } from './mount';
 import { inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
 import { pointsDuCorps } from './monde/footprint';
+import { pieceInvisible } from './monde/shipPostes';
 import { abordsDeLaPart, discTiles, type PartDeZone } from './monde/zones';
 import { dansLaZoneJouable, wallOnSight, type Scene, type SceneEntity } from './monde/scene';
 import { memoByRefDeps } from './monde/sceneMemo';
@@ -36,6 +37,7 @@ import { RAYON_DE_L_OEIL_M } from './monde/relief';
 import { coquesDeLaScene, estPoseParSesPonts, type CoqueDeLaScene } from './planDeNavire';
 import { garanti } from '../lib/garanti';
 import { computeStateVisible, duCampDuGroupe, type VisionInput } from './visionState';
+import { sourceDeLaGraine } from './rollSeam';
 
 /** La tranche d'état que lisent les lecteurs : les entrées de la vue du groupe et la mémoire de carte. */
 export type EntreesDeLaConnaissance = VisionInput & Pick<EtatDeJeu, 'explored'>;
@@ -88,10 +90,10 @@ export function corpsEnVue(etat: EntreesDeLaConnaissance, c: Combatant, ancre?: 
 
 /** `c` est-il en vue du groupe : tout combattant l'est sans héros au groupe (`party` vide, la partie dérivée d'une
  *  rencontre du tour, plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16), et un navire posé par ses ponts, qui est
- *  le plateau (`coquesEnVue`) ; sinon du camp du groupe (`duCampDuGroupe`), ou son corps (`corpsEnVue`). */
+ *  le plateau (`coquesEnVue`) ; sinon du camp du groupe (`duCampDuGroupe`), ou son corps (`corpsEnVue`), hors une pièce que sa rune cache (`pieceInvisible`). */
 export function combattantEnVue(etat: EntreesDeLaConnaissance, c: Combatant): boolean {
   return etat.party?.length === 0 || estPoseParSesPonts(etat.scene, c.id, etat.catalogue ?? catalogueDuProcessus())
-    || duCampDuGroupe(etat, c) || corpsEnVue(etat, c);
+    || duCampDuGroupe(etat, c) || (!pieceInvisible(c, etat.catalogue ?? catalogueDuProcessus()) && corpsEnVue(etat, c));
 }
 
 /** Le porteur `id` est-il en vue : un combattant du champ (`inBattleId`) l'est par `combattantEnVue`, tout autre
@@ -167,7 +169,7 @@ export function nomEnVue(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): 
   if (employe) return employe;
   const entite = entiteEnVue(etat, id);
   // eslint-disable-next-line murs/marques -- #4017 #6853 : minteur de `NomDeDonnee` — l'entité de la scène que le groupe connaît.
-  return (entite && nomDEntite(entite, presetDuNarratif(etat.campaignNarratif), catalogueDu(etat)) as NomDeDonnee) || null;
+  return (entite && nomDEntite(entite, presetDuNarratif(etat.campaignNarratif), sourceDeLaGraine, catalogueDu(etat)) as NomDeDonnee) || null;
 }
 
 /** Le nom du membre `h` de la compagnie du groupe : `nomEnVue`, sinon, en réserve, son nom (`nomObserve`).
@@ -210,7 +212,7 @@ export function memoriserLesPersonnesVues(etat: EtatDesPersonnesVues): EtatDeJeu
     const cat = etat.catalogue ?? catalogueDuProcessus();
     for (const e of scene.entities) {
       if (e.kind !== 'personnage' || !entiteConnue(etat, e)) continue;
-      const nom = nomDEntite(e, presetDe, cat);
+      const nom = nomDEntite(e, presetDe, sourceDeLaGraine, cat);
       if (nom !== undefined) noter(e.id, dataLabel(nom));
     }
   }

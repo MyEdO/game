@@ -10,7 +10,7 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { effectOpDeSceneSchema } from '../data/schemas/grammaire/mecanique';
 import { createHero } from '../engine/character';
-import { desDuTest } from '../engine/dice.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import { buyTalent } from '../engine/advancement';
@@ -76,7 +76,7 @@ const animauxOrdinaires = (ownerId: string): Bete[] => {
   const fiche = collectionDuCatalogue('creatures', cat()).find((c) => c.especeDeNaissance && c.specialisationDeDressage)!;
   const lien = collectionDuCatalogue('traits', cat()).find((x) => x.capabilities?.lienDeVie)!.id;
   const bete = (uid: string, id: string, learnedTraits: string[]): Bete => ({ uid, nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id }, learnedTraits });
-  const lie = naitreEnPersonnage(bete('lie', fiche.id, [lien]), choixParDefaut(entreeDe('species', fiche.especeDeNaissance!.id, cat())!, cat()), desDuTest, cat()) as Bete;
+  const lie = naitreEnPersonnage(bete('lie', fiche.id, [lien]), choixParDefaut(entreeDe('species', fiche.especeDeNaissance!.id, cat())!, cat()), sourceDeLaGraine, cat()) as Bete;
   return [lie, bete('chien', 'chien', ['dresse-garde'])];
 };
 const ameliorer = (maitre: Combatant, animalUid: string, reussi = true) => {
@@ -329,7 +329,7 @@ describe('ce qui ferme l’Activité du familier', () => {
   it.each([COMBAT, SORTS, POUVOIR] as const)('%s : ses interdits, au Talent et à la Compétence (VDM 02 l.788 ; VDM 13 l.440, l.532)', (fiche) => {
     const { uid } = offrir(fiche);
     const { interdits } = entreeDe('species', betes()[0].corps!.species, cat())!;
-    for (const { id } of interdits!.talents) expect([id, refus(uid, { talentId: id })]).toEqual([id, expect.objectContaining({ motif: 'talentNonApprenable' })]);
+    for (const { id } of interdits!.talents) expect([id, refus(uid, { talentId: id })]).toEqual([id, expect.objectContaining({ motif: 'progressionRefusee', raison: { motif: 'interditALEspece' } })]);
     const offertes = entrainementOptions(familier(), cat());
     for (const { id, ...r } of interdits!.skills) expect(offertes.filter((o) => o.id === id && (!('spec' in r) || o.spec === r.spec))).toEqual([]);
   });

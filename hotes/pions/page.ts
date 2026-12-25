@@ -3,8 +3,8 @@
  * ou n'emploie pas. Les dessins des éléments (`dessinsDeLaPage`) : l'icône du catalogue, le portrait d'un combattant au
  * buste de son pion, les symboles des plans et le cadre de leur décor ; le glossaire des abréviations du livre, en bulle
  * au survol (`gloserLeLivre`) ; son stockage, le stockage local du navigateur (`STOCKAGE_DE_LA_PAGE`) ; et l'installation
- * de la page (`installerLaPage`) : ses préférences, les textures du kit, ses survols, puis, à chaque vue rendue, son glossaire et sa scène
- * posée à l'écran.
+ * de la page (`installerLaPage`) : ses préférences, les textures du kit, ses survols, son signalement
+ * (`installerLeSignalement`), puis, à chaque vue rendue, son glossaire et sa scène posée à l'écran.
  */
 import { apparenceDuCombattant, combattantDeLEcran, dessinDuPaysage } from '../../src/hote/projection';
 import { motifsDesPlans } from '../../src/hote/elements';
@@ -24,6 +24,7 @@ import { poserLeTheme, themePose, THEMES_DU_KIT, type ThemeDuKit } from '../kit/
 import { texteDuLivre } from './bulles';
 import { pionDeCarriere } from '../../src/hote/galerieDesPions';
 import { buste, DEGRADES_DES_FIGURINES, figurine } from './figures';
+import { installerLeSignalement } from './signalement';
 
 /** Le conteneur monté par `construireUnePage`, commun aux thèmes ordinaires et au jeu en plein écran. */
 export function racineDeLaPage(): HTMLElement {
@@ -60,10 +61,13 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
     return figurine(apparenceDuCombattant(c), c.kind === 'heros' ? 'heros' : 'ennemi');
   },
   pnj: figurant,
-  motifs: motifsDesPlans(),
+  get motifs() { return motifsDesPlans(); },
   decor: { largeur: 100, hauteur: 64 },
   table: tableDuLivre,
 });
+
+/** Les dessins d'une page qui n'a pas de partie à lire. */
+export const dessinsSansPartie = (): DessinsDeLHote => dessinsDeLaPage(() => { throw new Error('écran hors de la partie : aucun combattant à dessiner'); });
 
 /** Le stockage d'une page : le stockage local du navigateur, où persistent ses préférences (#6000) et ses sauvegardes,
  *  comprimées (`quiComprime`). */
@@ -94,7 +98,7 @@ export const gloserLeLivre = gloserAvec(GLOSSAIRE);
 
 /** Pose le thème choisi, `theme` par défaut (`themeGarde`), les préférences que garde le stockage de la page (`chargerLesPreferences`) et les textures du kit
  *  (`poserLesTextures`), installe les survols de la page (`installerLesSurvols`), le texte d'un aperçu rendu en texte du
- *  livre (`texteDuLivre`) ; rend ce qui pose une vue rendue sous `racine` : sa scène posée à l'écran à la hauteur
+ *  livre (`texteDuLivre`) et son signalement (`installerLeSignalement`) ; rend ce qui pose une vue rendue sous `racine` : sa scène posée à l'écran à la hauteur
  *  `hauteur` d'un gabarit (`ajusterLaScene`), puis ses abréviations du livre glosées (`gloserLeLivre`), ses lignes de liste
  *  pliées (`plierLesLignes`), ce qui ne défile qu'au besoin défilant s'il déborde (`defilerAuBesoin`), la ligne cochée de
  *  chaque liste défilante en vue (`montrerLesCochees`) et ce qui se lit de son pied à sa fin (`defilerAuPied`). */
@@ -104,6 +108,7 @@ export function installerLaPage(theme: ThemeDuKit = 'bois'): (racine: ParentNode
   poserLesTextures();
   document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
   installerLesSurvols(texteDuLivre);
+  installerLeSignalement(dessinsSansPartie());
   return (racine, hauteur) => {
     if (hauteur !== undefined) ajusterLaScene(hauteur);
     gloserLeLivre(racine);
@@ -111,5 +116,23 @@ export function installerLaPage(theme: ThemeDuKit = 'bois'): (racine: ParentNode
     defilerAuBesoin(racine);
     montrerLesCochees(racine);
     defilerAuPied(racine);
+  };
+}
+
+/** Joue `calcul` une fois peint ce que la page montre ; sans `Worker` (jsdom), sur-le-champ. Son échec rejette la promesse,
+ *  qu'une page attend à son démarrage pour dire qu'elle n'a pas pu ouvrir. MyEdO/game#7392, #7810 */
+export async function apresLaPeinture(calcul: () => void): Promise<void> {
+  if (typeof Worker !== 'undefined') await new Promise<void>((peinte) => { requestAnimationFrame(() => setTimeout(peinte)); });
+  calcul();
+}
+
+/** Joue `faire` au premier appel, puis plus rien ; un échec laisse l'appel suivant le rejouer. La partie neuve s'ouvre
+ *  ainsi derrière l'écran titre une fois peint (`apresLaPeinture`), ou au premier geste s'il le devance. #7810 */
+export function uneFois(faire: () => void): () => void {
+  let fait = false;
+  return () => {
+    if (fait) return;
+    faire();
+    fait = true;
   };
 }

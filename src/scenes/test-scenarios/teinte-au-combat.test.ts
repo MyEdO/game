@@ -6,6 +6,7 @@ import { piecesDeLObjet } from '../../data/schemas/catalogue/garde-robe';
 import { spawnEnemy } from '../../noyau/monde/spawn';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../../noyau/banc.testkit';
+import { sourceDeLaGraine } from '../../noyau/rollSeam';
 
 const CAT = catalogueDuBanc();
 
@@ -21,7 +22,7 @@ describe('scénario « Teinte et armure au combat » (#3456)', () => {
   });
 
   it('l’orc de la rencontre revêt les pièces de son armure de statbloc déclarée portée', () => {
-    const orc = spawnEnemy({ presetCreature: entreeDe('creatures', 'orc', CAT)!, presetId: 'orc' }, 'orc-1', { x: 0, y: 0 });
+    const orc = spawnEnemy({ presetCreature: entreeDe('creatures', 'orc', CAT)!, presetId: 'orc' }, 'orc-1', { x: 0, y: 0 }, sourceDeLaGraine);
     expect(orc.appearanceOverride?.armurePortee ?? entreeDe('creatures', 'orc', CAT)?.appearance?.armurePortee).toBe(true);
     expect(porteeDuCombattant(orc)!.portees.some((p) => p.cle.champ === 'piece' && p.par === undefined)).toBe(true);
   });

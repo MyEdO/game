@@ -144,21 +144,54 @@ const champVarie = (hero: Combatant, reserve: ReserveVariee): ChampDeReserve =>
 /** Ce que porte la réserve `reserve` de `hero`, lu sur le champ que `varierLaReserve` fait varier. CRB 116 l.35 ; #6017 */
 export const valeurDeLaReserve = (hero: Combatant, reserve: ReserveVariee): number => hero[champVarie(hero, reserve)] ?? 0;
 
+/** Le champ d'effet actif qui compte les points que l'effet accorde le temps qu'il dure et qui ne sont pas encore
+ *  dépensés, par réserve. LDB 48 l.165, l.175 ; HEPG 49 l.45 */
+export const POINTS_ACCORDES: Partial<Record<ReserveVariee, 'grantedFortune' | 'grantedFate' | 'grantedDetermination'>> = { fortune: 'grantedFortune', fate: 'grantedFate', determination: 'grantedDetermination' };
+/** Les réserves dont des points s'accordent pour un temps, et leur champ (`POINTS_ACCORDES`). */
+export const reservesAccordees = () => Object.entries(POINTS_ACCORDES) as [ReserveVariee, NonNullable<(typeof POINTS_ACCORDES)[ReserveVariee]>][];
+
+/** `n` points dépensés du champ `champ` de `hero` se prennent d'abord sur ceux que ses effets accordent. */
+function entamerLesPointsAccordes(hero: Combatant, champ: ChampDeReserve, n: number): void {
+  let reste = n;
+  hero.activeEffects = hero.activeEffects?.map((e) => {
+    let suivant = e;
+    for (const [reserve, cle] of reservesAccordees()) {
+      const pris = champVarie(hero, reserve) === champ ? Math.min(reste, suivant[cle] ?? 0) : 0;
+      if (pris <= 0) continue;
+      suivant = { ...suivant, [cle]: (suivant[cle] ?? 0) - pris };
+      reste -= pris;
+    }
+    return suivant;
+  });
+}
+
 /** Le champ `champ` de `hero` est-il une réserve qui ne se regagne pas (`reserveFermee`) ? RM 48 l.313 */
 export const reserveEstFermee = (hero: Combatant, champ: ChampDeReserve, cat: Catalogue): boolean =>
   opsDuPorteur(hero, 'reserveFermee', cat).some((o) => champVarie(hero, o.reserve) === champ);
 
-/** Variation `delta` de la réserve `reserve` de `hero`, plancher 0, la Détermination regagnée au plus à son maximum
- *  (`resolveMax`), aucune hausse d'une réserve fermée (`reserveFermee`) ; le fait de la variation RÉELLE, `null` sans
- *  variation. LDB 17 l.81 ; CRB 116 l.35 ; RM 48 l.313 */
+/** Le plus que `hero` peut regagner d'un coup de la réserve `reserve` : la Détermination jusqu'à son maximum (`resolveMax`),
+ *  la Chance sous le plafond de ses effets (`regainDeFortune`). LDB 17 l.81 ; CRB 070 l.206 */
+function regainPermis(hero: Combatant, reserve: ReserveVariee, cat: Catalogue): number {
+  if (reserve === 'determination') return Math.max(0, resolveMax(hero, cat) - valeurDeLaReserve(hero, reserve));
+  if (champVarie(hero, reserve) !== 'fortune') return Infinity;
+  return Math.min(...effetsAgissants(hero).flatMap((e) => (e.regainDeFortune?.jusqua === 'intermedeOuTrahison' ? [e.regainDeFortune.plafond] : [])));
+}
+
+/** Variation `delta` de la réserve `reserve` de `hero` (`ecrireLaReserve`), un regain au plus à `regainPermis` ; une perte
+ *  entame d'abord les points que ses effets accordent. LDB 17 l.81 ; CRB 116 l.35 ; HEPG 49 l.45 ; RM 48 l.313 */
 export function varierLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number, cat: Catalogue = catalogueDuProcessus()): FaitDeReserve | null {
+  const fait = ecrireLaReserve(hero, reserve, delta > 0 ? Math.min(delta, regainPermis(hero, reserve, cat)) : delta, cat);
+  if (fait && fait.valeur < 0) entamerLesPointsAccordes(hero, champVarie(hero, reserve), -fait.valeur);
+  return fait;
+}
+
+/** Variation `delta` de la réserve `reserve` de `hero`, plancher 0, aucune hausse d'une réserve fermée (`reserveFermee`) ; le
+ *  fait de la variation RÉELLE, `null` sans variation. LDB 17 ; CRB 116 l.35 ; RM 48 l.313 */
+export function ecrireLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number, cat: Catalogue): FaitDeReserve | null {
   const champ = champVarie(hero, reserve);
   if (delta > 0 && reserveEstFermee(hero, champ, cat)) return null;
   const avant = hero[champ] ?? 0;
-  // CRB 070 l.206
-  const borne = champ === 'fortune' ? Math.min(...effetsAgissants(hero).flatMap((e) => (e.regainDeFortune?.jusqua === 'intermedeOuTrahison' ? [e.regainDeFortune.plafond] : []))) : Infinity;
-  const plafond = reserve === 'determination' && delta > 0 ? Math.max(avant, resolveMax(hero, cat)) : Infinity;
-  const total = Math.min(plafond, Math.max(0, avant + Math.min(delta, borne)));
+  const total = Math.max(0, avant + delta);
   if (total === avant) return null;
   hero[champ] = total;
   return { genre: 'reserve', cible: hero.id, camp: campOf(hero), champ, valeur: total - avant, total };

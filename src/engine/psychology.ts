@@ -6,7 +6,7 @@
  */
 import type { IconId } from '../data/schemas/icons';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type EffectSource, type TerreurSubie } from './types';
-import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
+import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
 import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
 import { extendedTestStep } from './tests';
@@ -40,7 +40,11 @@ import { bellicosePsychImmune, immunitesPsyAvecElan, traitCapability } from './t
 import { elanDe } from './elan';
 import { featuresOf, talentFearIndice } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
-import { traitsPortes, varierLaReserve } from './talentEffects';
+import {
+  effectiveTalents,
+  varierLaReserve,
+  traitsPortes,
+} from './talentEffects';
 import { opsDuPorteur, passiveMods } from './trauma';
 import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
@@ -217,11 +221,14 @@ export function agressifEnvers(
     || !!source.attackedThisRound?.includes(cible.id);
 }
 
+const porteLeTalent = (c: Combatant, ref: RefDesignee, cat: Catalogue): boolean =>
+  effectiveTalents(c, cat).some((x) => refCouvre(ref, { id: x.talentId, spec: x.spec }));
+
 /** Source de Peur/Terreur que la source `s` représente pour `self` — TROIS portes distinctes : la Taille
  *  (LDB 85 l.381-383), l'Indice inspiré au statbloc (`causesPeur`/`causesTerreur`, Trait « Peur (Indice) »
  *  LDB 85 l.264-266 : « engendre de la Peur surnaturelle chez les autres créatures »), et le Trait psy CIBLÉ de
  *  `self` déclaré `targetCauses` (Phobie, LDB 21 l.87). Elles DIFFÈRENT : le Trait de statbloc ne connaît ni
- *  camp ni condition, la Taille passe par `agressifEnvers`, la Phobie vit sur l'OBSERVATEUR et matche le
+ *  camp ni condition, la Taille et le Talent Effrayant (LDB 10 l.398 ; CRB 021 l.290) passent par `agressifEnvers`, la Phobie vit sur l'OBSERVATEUR et matche le
  *  Groupe de `s`. Terreur prime ; sinon le plus haut Indice. Pur. Sans Peur se lit au Test (`sansPeurVs`). LDB 10 l.1051 */
 export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: SizeCategory | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { kind: string; indice: number } | null {
   const cands: { kind: string; indice: number }[] = [];
@@ -229,11 +236,13 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
   if (s.genre === 'combattant') {
     const foe = s.c;
     // AA 13 l.25
-    const size = agressifEnvers(foe, self) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
+    const agressif = agressifEnvers(foe, self);
+    const size = agressif ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
     const inspire = foe.traits?.some((t) => traitSuspendu(foe, t.id)) ? parsePsychTraits(foe.traits.filter((t) => !traitSuspendu(foe, t.id)), cat) : foe;
     if (inspire.causesTerreur) cands.push({ kind: PSY.terreur, indice: inspire.causesTerreur });
-    const peur = Math.max(inspire.causesPeur ?? 0, talentFearIndice(foe, cat), ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && estUneDesCreatures(self.creatureId, op.creatures, cat) ? op.indice : 0))); // ZI 13 l.933
+    const peur = Math.max(inspire.causesPeur ?? 0, agressif ? talentFearIndice(foe, cat) : 0, ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && (!op.creatures || estUneDesCreatures(self.creatureId, op.creatures, cat)) && !(op.saufTalent && porteLeTalent(self, op.saufTalent, cat)) ? op.indice : 0))) // ZI 13 l.933 ; VDM 11 l.275
+      + (foe.traits ?? []).reduce((n, t) => (t.sAjoute && entreeDe('traits', t.id, cat)?.capabilities?.psychType === PSY.peur ? n + (t.value ?? 0) : n), 0); // DPG 34 l.33
     if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }
   // Trait psy ciblé `targetCauses` de l'observateur. LDB 21 l.87
@@ -565,10 +574,15 @@ export function cibleEnVue(porteur: Combatant, affliction: PsychAffliction, sour
   return { present: membres.length > 0, hostile: membres.some((s) => hostile(s, porteur, cat)) };
 }
 
+/** Les psychologies que taisent les effets `ignoreAnimosity` de `c`. LDB 09 l.480 ; HEPG 09 l.154-160 */
+export function psychologiesIgnorees(c: Combatant): readonly string[] {
+  return effetsAgissants(c).flatMap((e) => (e.ignoreAnimosity === true ? [PSY.animosite, PSY.prejuge] : (e.ignoreAnimosity ?? [])));
+}
+
 /** Le combattant peut-il entrer en Frénésie : Trait porté (`traitsPortes`), ou Trait psy effectif ; jamais
  *  sous un effet de suppression des Traits psy. LDB 21 l.31 ; LDB 10 l.506 ; LDB 43 l.70 */
 export function isFrenzyCapable(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (psySuspendue(c)) return false;
+  if (psySuspendue(c) || psychologiesIgnorees(c).includes(PSY.frenesie)) return false;
   return traitCapability(traitsPortes(c, cat), 'frenzyCapable', cat)
     || effectivePsychTraits(c, cat).some((p) => p.type === PSY.frenesie);
 }
@@ -650,7 +664,7 @@ const horsDe = (traits: PsychTrait[], deja: readonly PsychTrait[]): PsychTrait[]
 
 /** Traits psy EFFECTIFS de `c`, seul point de lecture : ceux de sa fiche (`c.psychTraits`), plus ceux DÉRIVÉS à
  *  la lecture des maladies actives (`diseasePsychTraits`) et des Talents (`traitsPortes`) et des auras subies (`traitsPsyProjetes`), que masque un effet
- *  de suppression actif ; sans Animosité ni Préjugé sous `ignoreAnimosity`, ni Trait hors de l'édition de la partie
+ *  de suppression actif ; sans les psychologies que tait `ignoreAnimosity`, ni Trait hors de l'édition de la partie
  *  (`psychologieOfferte`) ; un Trait qu'un effet change (`psychDevient`) y est celui qu'il devient. LDB 43 l.70 ; LDB 09 l.480 ; LDB 10 l.548 ; #1816 ; RM 48 l.19 */
 export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PsychTrait[] {
   const propres = psySuspendue(c) ? [] : [...diseasePsychTraits(c, cat), ...(parsePsychTraits(traitsPortes(c, cat).filter((t) => !c.traits?.includes(t)), cat).psychTraits ?? [])];
@@ -663,10 +677,8 @@ export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuP
   };
   const portes = derived.length || projetes.length ? [...(c.psychTraits ?? []), ...derived, ...projetes] : (c.psychTraits ?? []);
   const all = (devenus.length ? portes.map(joue) : portes).filter((p) => psychologieOfferte(p.type, cat));
-  if (effetsAgissants(c).some((e) => e.ignoreAnimosity)) {
-    return all.filter((p) => p.type !== PSY.animosite && p.type !== PSY.prejuge);
-  }
-  return all;
+  const ignores = psychologiesIgnorees(c);
+  return ignores.length ? all.filter((p) => !ignores.includes(p.type)) : all;
 }
 
 /** Un combattant `v` qu'un TIERS de `visible` (ni `self`, ni une étiquette) menace ; une étiquette n'est jamais
@@ -849,6 +861,10 @@ export function ciblesDAnimositeAcquise(porteur: PorteurDeGroupes, tueur: Porteu
   return ciblesOrdonnees(percus, races[0], cat);
 }
 
+/** Les Cibles contre qui `c` tient une Rancune de sang : celles de ses Haines, Talents compris. PUR. DPG 22 l.49 ; DPG 34 l.53 */
+export const ciblesDeRancune = (c: Combatant, cat: Catalogue): CiblePsy[] =>
+  [...new Set(effectivePsychTraits(c, cat).flatMap((p) => (p.type === PSY.haine && p.cible !== undefined ? [p.cible] : [])))];
+
 /** Les Cibles de la Phobie du noir au cumul des `terreurs` subies, lues sur les Groupes perçus de leurs causes
  *  que connaît `groups.json` ; `undefined` sans Phobie. PUR. ADE II 09 l.9 ; #3045 */
 export function ciblesDePhobieDuNoir(c: Combatant, terreurs: readonly TerreurSubie[], cat: Catalogue = catalogueDuProcessus()): CiblesAcquises | undefined {
@@ -881,12 +897,23 @@ export const traitsPsyPossedes = (c: Pick<Combatant, 'psychTraits' | 'activeEffe
 
 /** Le type du Trait que `c` acquiert envers `cible`, et les Traits possédés (`traitsPsyPossedes`) qu'il
  *  `remplace`. PUR. ADE II 09 l.15 */
-export function traitAcquis(c: Pick<Combatant, 'psychTraits' | 'activeEffects'>, type: TypeAcquis, cible: CiblePsy): { type: TypeAcquis; remplace: readonly PsychTrait[] } {
-  if (type !== PSY.animosite) return { type, remplace: [] };
-  const animosite = identiteDeCiblage(PSY.animosite, cible);
-  const possedees = traitsPsyPossedes(c).filter((p) => identiteDeCiblage(p.type, p.cible) === animosite);
-  return possedees.length ? { type: PSY.haine, remplace: possedees } : { type, remplace: [] };
+export const traitAcquis = (c: Pick<Combatant, 'psychTraits' | 'activeEffects'>, type: TypeAcquis, cible: CiblePsy) =>
+  traitOuRemplacant(c, type, type === PSY.animosite ? PSY.haine : undefined, cible);
+
+/** Le Trait que `c` reçoit envers `cible` : `type`, ou son `remplacant` quand il possède déjà `type` envers elle, à la place
+ *  des Traits qu'il `remplace`. PUR. ADE II 09 l.15 ; HEPG 49 l.45 */
+export function traitOuRemplacant<T extends string>(c: Pick<Combatant, 'psychTraits' | 'activeEffects'>, type: T, remplacant: T | undefined, cible: CiblePsy | undefined): { type: T; remplace: readonly PsychTrait[] } {
+  const possedees = remplacant === undefined ? [] : traitsPsyDIdentite(c, type, cible);
+  return remplacant !== undefined && possedees.length ? { type: remplacant, remplace: possedees } : { type, remplace: [] };
 }
+
+/** Les Traits `type` envers `cible` que `c` possède (`traitsPsyPossedes`). */
+const traitsPsyDIdentite = (c: Pick<Combatant, 'psychTraits' | 'activeEffects'>, type: string, cible: CiblePsy | undefined): PsychTrait[] =>
+  traitsPsyPossedes(c).filter((p) => identiteDeCiblage(p.type, p.cible) === identiteDeCiblage(type, cible));
+
+/** `c` possède-t-il le Trait `type` envers `cible` ? */
+export const possedeLeTraitPsy = (c: Pick<Combatant, 'psychTraits' | 'activeEffects'>, type: string, cible: CiblePsy): boolean =>
+  traitsPsyDIdentite(c, type, cible).length > 0;
 
 /** Un porteur PERSISTÉ, tel qu'il arrive du stockage : ses Traits psy, ceux que suspendent ses effets, ses
  *  afflictions. */

@@ -255,19 +255,36 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'torche-plantee', 'paletuvier', 'nid-de-rapace', 'mais',
       // #7553 — les décors qui manquaient aux plateaux du duché d'Ubersreik.
       'chevalement-de-mine', 'wagonnet-de-mine', 'tas-de-charbon', 'gibier-pendu', 'affut-de-chasse',
+      // MyEdO/game#7464 : l'Enclume du Destin, au corps de l'enclume.
+      'enclume-du-destin',
+      // #7260 — la nef du Grand Temple de Sigmar, à Ubersreik.
+      'pilier-de-nef',
+      // #7260 — les boutiques d'Ubersreik.
+      'alambic', 'etagere-a-fioles', 'etagere-a-tissus', 'mur-de-masques', 'presentoir-d-expedition', 'poteau-de-halle',
+      // #7260 — les demeures et les comptoirs d'Ubersreik.
+      'comptoir-de-marchand', 'portrait-au-mur',
+      // #7264 — les bêtes des rues, du marché et de l'arène d'Ubersreik.
+      'chien', 'chat', 'rat', 'cochon', 'mouton', 'ours',
+      // #7264 — le chevalet des tables de Morgenseite et des quais, les éventaires du Chemin du Magicien.
+      'chevalet-de-menu', 'eventaire-de-livres', 'eventaire-d-herbes', 'eventaire-de-curiosites',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
-    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'cheval', 'boeuf', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'tapis', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe'], () => ({ ns: [2, 1], eo: [1, 2] })),
     ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc'], () => ({ ns: [2, 2], eo: [2, 2] })),
     ...tableTotale(['tribune', 'balustrade-bois', 'drakkar'], () => ({ ns: [3, 1], eo: [1, 3] })),
     // #7260 — le foyer rond de 2,40 m de la Hache et le Marteau.
     'foyer-central': { ns: [2, 2], eo: [2, 2] },
     // #7142 — le socle de la statue d'Ulric, à Ubersreik.
     'statue-d-ulric': { ns: [3, 3], eo: [3, 3] },
-    // #7264 — la Marktplatz d'Ubersreik : étals de 3,90 × 2,30 m, tentes de 5,40 × 4 m, souche de 4,10 m, socle de 5,40 × 4,40 m.
-    ...tableTotale(['etal-de-primeurs', 'etal-de-drapier', 'etal-de-charcutier', 'etal-de-potier'], () => ({ ns: [2, 2], eo: [2, 2] })),
+    // #7264 — la Marktplatz d'Ubersreik : étals de 3,90 × 2,30 m et de 3,62 m de côté, tentes de 5,40 × 4 m, souche de 4,10 m, socle de 5,40 × 4,40 m.
+    ...tableTotale(['etal-de-primeurs', 'etal-de-drapier', 'etal-de-charcutier', 'etal-de-potier', 'etal-pavillon'], () => ({ ns: [2, 2], eo: [2, 2] })),
     'grande-tente-de-marche': { ns: [3, 2], eo: [2, 3] },
+    // #7264 — le chapiteau du marché aux bestiaux et ses haubans.
+    'chapiteau-de-marche': { ns: [11, 11], eo: [11, 11] },
     'souche-geante': { ns: [3, 3], eo: [3, 3] },
+    'autel-de-sigmar': { ns: [2, 2], eo: [2, 2] },
+    'banc-d-eglise': { ns: [2, 1], eo: [1, 2] },
+    'pile-de-sacs': { ns: [1, 1], eo: [1, 1] },
     'statue-de-magnus': { ns: [3, 3], eo: [3, 3] },
     'banniere-au-laurier': { ns: [1, 1], eo: [1, 1] },
     // #7264 — le coin du Soleil, à Ubersreik : la charrette chargée de la charrette à bras, la table nappée.

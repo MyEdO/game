@@ -17,17 +17,18 @@ const DATA = __dirname;
 
 /** Le champ porteur → sa racine. L'ordre compte : le plus spécifique d'abord. */
 const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fichier?: string }[] = [
-  { racine: 'declenche', champ: /\.ops\[\d+\]\.effects\[\d+\]\.flow[.[]/ },
+  { racine: 'declenche', champ: /\.(ops|passive)\[\d+\]\.effects\[\d+\]\.flow[.[]/ },
   { racine: 'critiqueDeCoque', champ: /\.crewHit\.test[.[]/ },
-  { racine: 'maladie', champ: /\.((onTick|dailyTest)\.test|aLaFin|perteLocalisee\.(aLaPerte|aLaLocalisation))[.[]/ },
+  { racine: 'maladie', champ: /\.((onTick|dailyTest)\.test|aLaFin|persistance|perteLocalisee\.(aLaPerte|aLaLocalisation))[.[]/ },
   { racine: 'consommable', champ: /^(\.variants\[\d+\])?(\.preparations\[\d+\])?\.consumable[.[]/ },
   { racine: 'consommable', champ: /^\.lecture\.effets[.[]/, fichier: 'trappings.json' },
-  { racine: 'sort', champ: /^(\.variants\[\d+\])?\.((voisins\.|surincantation\[\d+\]\.options\[\d+\]\.(epreuve\.)?)?effects|surincantation\[\d+\]\.options\[\d+\]\.epreuve\.echec|ritual\.(sacrifice|echec))[.[]/, fichier: 'spells.json' },
+  { racine: 'sort', champ: /^(\.variants\[\d+\])?(\.surincantation\[\d+\]\.options\[\d+\](\.epreuve)?)?\.((voisins\.)?effects|echec|(sort\.)?target\.structures|ritual\.(sacrifice|echec))[.[]/, fichier: 'spells.json' },
   { racine: 'critique', champ: /^\.entries\[\d+\]\.(test|amputation\.flow|escalation\.(onNextCritWhileCondition\.test|perRound\.testAuCumul))[.[]/, fichier: 'criticals.json' },
-  { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(effects|onHitEffects)\[\d+\]\.flow[.[]/ },
+  { racine: 'declenche', champ: /^(\.(variants|selonLObjet)\[\d+\]|\.faveurDuPacte)?\.(effects|declenches|onHitEffects)\[\d+\]\.flow[.[]/ },
+  { racine: 'declenche', champ: /^\.selonLObjet\[\d+\]\.capabilities\.projection\.effects[.[]/, fichier: 'qualities.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(effets|testDesDegats)[.[]/, fichier: 'breath-types.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(gueuleDeBois|entries\[\d+\]\.ops\[\d+\]\.flow)[.[]/, fichier: 'drunkenness.json' },
-  { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.entries\[\d+\]\.ops\[\d+\]\.flow[.[]/, fichier: 'miscast.json' },
+  { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.entries\[\d+\]\.ops\[\d+\]\.(flow|perRound)[.[]/, fichier: 'miscast.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.degatsDeChute\.auDelaDuBE\.test[.[]/, fichier: 'regles.json' },
   { racine: 'declenche', champ: /^\.(integrite\.(eboulement|effondrement)\.flow|tenebres\.course)[.[]/, fichier: 'regles.json' },
   { racine: 'declenche', champ: /^\.surmenage\.(temporaire|definitif|marque)[.[]/, fichier: 'domains.json' },
@@ -38,7 +39,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'consequenceDeRangee', champ: /^\.entries\[\d+\](\.enGeole)?\.consequence[.[]/, fichier: 'tables.json' },
   { racine: 'consequenceDeRangee', champ: /^\.evenements\[\d+\]\.consequence[.[]/, fichier: 'lieux-services.json' },
   { racine: 'consequenceDeRangee', champ: /^\.orientation[.[]/, fichier: 'profils-de-voyage.json' },
-  { racine: 'consequenceDeRangee', champ: /^\.(temperatures\[\d+\]\.consequence|conditions\[\d+\]\.epreuve)[.[]/, fichier: 'weather.json' },
+  { racine: 'consequenceDeRangee', champ: /^\.(conditions|temperatures)\[\d+\]\.(consequence|epreuve)[.[]/, fichier: 'weather.json' },
   { racine: 'consequenceDeRangee', champ: /^\.complications\[\d+\]\.consequence[.[]/, fichier: 'methodes-d-intrigue.json' },
   { racine: 'consequenceDeRangee', champ: /^\.outcomes\[\d+\]\.consequence[.[]/, fichier: 'activities.json' },
   { racine: 'offre', champ: /^((\.variants\[\d+\])?\.flow|\.ouvrage(\.options\[\d+\]\.valeurs\[\d+\])?\.acheve)[.[]/, fichier: 'activities.json' },
@@ -84,7 +85,7 @@ const horsTable = (fs: Feuille[]): string[] =>
  *  feuille. Tout autre que `sequence`/`effet` est rendu, nommé : `spellOps` (`engine/flowCore.ts`) l'aplatit. */
 const blocsAplatis = (fs: Feuille[]): string[] =>
   fs.filter((f) => f.racine === 'maladie').flatMap((f) => {
-    // Le Test à la fin d'un symptôme (`aLaFin`) lit son échec par `flattenFlow`, qui évalue ses `si`.
+    // Le Test à la fin d'un symptôme (`aLaFin`) et la `persistance` se lisent par `flattenFlow`, qui évalue leurs `si`.
     const porteur = f.blocs.findIndex((b) => /\.(onTick|dailyTest)\.test$/.test(b.chemin));
     return porteur < 0 ? [] : f.blocs.slice(porteur + 1).filter((b) => b.kind !== 'sequence' && b.kind !== 'effet')
       .map((b) => `${f.site} — bloc \`${b.kind}\` à ${b.chemin} : \`spellOps\` (\`engine/flowCore.ts\`) l’aplatit`);

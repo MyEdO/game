@@ -2343,7 +2343,7 @@
             {
               "op": "summon",
               "creature": {
-                "id": "horreur-rose-de-tzeentch"
+                "id": "horreur-rose"
               },
               "count": 1,
               "camp": "adverse"

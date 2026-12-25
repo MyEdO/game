@@ -6,7 +6,7 @@
  * Le prédicat de jet est celui du moteur (`activityRolls`), pas un grep : une Activité LANCE si elle
  * déclare des `tests`/`freeSkill`, ou si son résolveur dérive la compétence du héros
  * (Revenus, Artisanat, Apprentissage, Réputation). Symétrie EXIGÉE dans les deux sens :
- *  - une Activité qui LANCE et qui est JOUABLE porte son enjeu (stock restant nominatif, décroissant) ;
+ *  - une Activité qui LANCE porte son enjeu (stock restant nominatif, décroissant) ;
  *  - une Activité SANS Test n'en porte AUCUN (pas de zone d'enjeu muette au pied du volet).
  */
 import { describe, it, expect } from 'vitest';
@@ -25,15 +25,14 @@ const ISSUES_DE_REGLE = new Map(regles.flatMap((r) => (r.creationDArtefact ? [[r
 
 describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
   const aJet = ACTIVITIES.filter((a) => activityRolls(a));
-  const jouables = aJet.filter((a) => !a.blocked);
 
   it('le prédicat de jet classe le catalogue réel : Mendier lance et se joue, Récupérer ne lance pas', () => {
-    expect(jouables.map((a) => a.id)).toContain('mendier'); // LDB 09 l.97
+    expect(aJet.map((a) => a.id)).toContain('mendier'); // LDB 09 l.97
     expect(aJet.map((a) => a.id)).not.toContain('recuperer'); // EDOC 8 l.176
   });
 
-  it('toute Activité JOUABLE qui lance porte son enjeu (stock restant EXACTEMENT celui énuméré)', () => {
-    const sans: string[] = jouables.filter((a) => !a.stake).map((a) => a.id).sort();
+  it('toute Activité qui lance porte son enjeu (stock restant EXACTEMENT celui énuméré)', () => {
+    const sans: string[] = aJet.filter((a) => !a.stake).map((a) => a.id).sort();
     const neufs = sans.filter((id) => !(id in SANS_ENJEU));
     expect(neufs, 'Activité à jet SANS enjeu — le joueur doit savoir ce que son Test met en jeu (`stake`, activities.json)').toEqual([]);
     const perimes = Object.keys(SANS_ENJEU).filter((id) => !sans.includes(id));
@@ -68,12 +67,13 @@ describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
     expect(creuses, 'enjeu renvoyant à une fiche d’Activité SANS desc verbatim — le ⓘ n’ouvrirait sur aucune règle').toEqual([]);
     // Les foyers DÉPORTÉS mesurés : l'Augure, dont la règle jouée est la table des Symboles ; chaque fouille d'une rangée
     // de site, dont la règle jouée est la table des défenses et du butin (Lustria 84 l.40-51) ; la réparation d'une
-    // armure, dont la règle est au livre en VO seule (ADE3 24 l.26-30) ; l'issue que désigne une règle ;
+    // armure, dont la règle est au livre en VO seule (ADE3 24 l.26-30) ; les postes d'un convoi, tenus par qui s'engage (LDB 75 l.5) ; l'issue que désigne une règle ;
     // l'Activité de fourrage qui tient sa règle de l'option « Trouver de la nourriture et des herbes » (LDB 09 l.558-565).
     const fouilles = new Set(rangeesDesSites.flatMap((r) => r.fouilles));
+    const convois = ACTIVITIES.filter((a) => a.convoi).map((a) => `${a.id} → regle:mercenaires`);
     const fourrages = ACTIVITIES.filter((a) => a.fourrage && a.rule).map((a) => `${a.id} → regle:trouver-de-la-nourriture`);
     expect(ACTIVITIES.flatMap((a) => (a.rule ? [`${a.id} → ${a.rule.type}:${a.rule.id}`] : [])).sort())
-      .toEqual(['augure → regle:tableau-augure', 'reparer-une-armure → regle:reparer-une-armure-en-activite', ...fourrages, ...[...fouilles].map((id) => `${id} → regle:defenses-et-butin-des-cites-temples`), ...[...ISSUES_DE_REGLE].map(([id, regle]) => `${id} → regle:${regle}`)].sort());
+      .toEqual(['augure → regle:tableau-augure', 'reparer-une-armure → regle:reparer-une-armure-en-activite', ...convois, ...fourrages, ...[...fouilles].map((id) => `${id} → regle:defenses-et-butin-des-cites-temples`), ...[...ISSUES_DE_REGLE].map(([id, regle]) => `${id} → regle:${regle}`)].sort());
   });
 
   it('FAIL-CLOSED : la porte refuse une Activité sans enjeu et un id inconnu', () => {

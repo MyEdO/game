@@ -123,7 +123,7 @@ interface SansFourchette {
 
 /** Trait posé dont la fourchette est tirée et l'Indice évalué : ce que `resoudreTrait` résout. Une `TraitPose`
  *  n'y passe que par `traitsDuPorteur`, ou quand sa forme littérale n'a ni fourchette ni formule. */
-export type PoseTiree = Omit<TraitPose, 'plage' | 'value' | 'confere'> & SansFourchette & { value?: number; confere?: readonly PoseTiree[] };
+export type PoseTiree = Omit<TraitPose, 'plage' | 'value' | 'confere'> & Pick<TraitInstance, 'talentsInclus'> & SansFourchette & { value?: number; confere?: readonly PoseTiree[] };
 
 /**
  * Trait RÉSOLU, l'instance que le jeu lit (`Combatant.traits`) : rendu d'un Trait posé (`TraitPose`,
@@ -158,6 +158,8 @@ export interface TraitInstance extends SansFourchette {
   src?: EffectSource;
   /** L'objet porté ou tenu qui confère le Trait (`ItemInstance.uid`, `synchroniserLesTraitsDesObjets`). ADE II 04 l.482 */
   objet?: string;
+  /** L'Indice s'ajoute à celui que le porteur inspire déjà (`grantTrait.sAjoute`). DPG 34 l.33 */
+  sAjoute?: true;
   /** Identité de l'instance qui porte un état d'équipement. #3693 */
   uid?: string;
   /** État du Trait qui tient lieu d'arme. LDB 62 l.135, l.280, l.335 */
@@ -176,6 +178,9 @@ export interface TraitInstance extends SansFourchette {
   confere?: TraitInstance[];
   /** ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
   profilDArme?: TraitPose['profilDArme'];
+  /** Les Dégâts en plus des Talents que l'Indice imprimé compte déjà, posés à la naissance (`posesAuxTalentsInclus`,
+   *  `noyau/monde/spawn.ts`). LDB 85 l.35 ; MyEdO/game#7793 */
+  talentsInclus?: number;
 }
 
 /**
@@ -186,8 +191,8 @@ export function tirerLaFourchette(plage: Plage, graine: string): number {
   return makeRNG(hashSeed(`fourchette:${graine}`)).int(plage.min, plage.max);
 }
 
-/** La valeur d'une fourchette pour la graine d'une pose : `tirerLaFourchette`, ou un refus. */
-type Fourchette = (plage: Plage, graine: string) => number;
+/** La valeur d'une fourchette du Trait `trait` pour la graine d'une pose : `tirerLaFourchette`, un jet, ou un refus. */
+type Fourchette = (plage: Plage, graine: string, trait: string) => number;
 
 /** Le porteur des Traits que `traitsDuPorteur` résout : son id (graine des fourchettes) et la lecture de
  *  ses Indices formulés sur leur référent (`indiceSurLeProfil`, `engine/formule.ts`). */
@@ -198,14 +203,14 @@ export interface PorteurDeTraits {
 
 /** Les poses résolues pour `porteur` : fourchette rendue par `fourchette` sur la graine `graine:id#rang`, Indice formulé
  *  évalué, Traits conférés résolus à leur tour sous la graine de l'attaque qui les confère. */
-function poserPour(poses: readonly TraitPose[], porteur: PorteurDeTraits, fourchette: Fourchette, graine: string, dejaPortes: TraitsDesignes): PoseTiree[] {
+function poserPour(poses: readonly (TraitPose & Pick<TraitInstance, 'talentsInclus'>)[], porteur: PorteurDeTraits, fourchette: Fourchette, graine: string, dejaPortes: TraitsDesignes): PoseTiree[] {
   const rangs = new Map<string, number>();
   for (const t of dejaPortes) rangs.set(t.id, (rangs.get(t.id) ?? 0) + 1);
   return poses.map(({ plage, value, confere, ...pose }) => {
     const rang = rangs.get(pose.id) ?? 0;
     rangs.set(pose.id, rang + 1);
     const ici = `${graine}:${pose.id}#${rang}`;
-    const indice = plage ? fourchette(plage, ici) : value === undefined ? undefined : porteur.indice(value);
+    const indice = plage ? fourchette(plage, ici, pose.id) : value === undefined ? undefined : porteur.indice(value);
     return {
       ...pose,
       ...(indice === undefined ? {} : { value: indice }),

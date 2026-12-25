@@ -26,7 +26,7 @@ const LIEN = sortEnCombat('lien', surLaCible({ op: 'testDAgir', skill: CALME, di
 const TRAIT = sortEnCombat('trait', RIEN, { missile: true, damage: 6, ...INSTANT });
 const SOUS_LE_JOUG = { op: 'testDAgir', skill: CALME, difficulty: 'tresDifficile', echec: [{ op: 'loseTurn' }] };
 const JOUG = sortEnCombat('joug', surLaCible(SOUS_LE_JOUG));
-const DOMAINE_DU_JOUG = sortEnCombat('domaine-du-joug', feuilleDOps('caster', { op: 'zone', shape: 'disc', gate: 'adversaire', perRound: [{ ...SOUS_LE_JOUG, durationRounds: 1 }] }),
+const DOMAINE_DU_JOUG = sortEnCombat('domaine-du-joug', feuilleDOps('caster', { op: 'zone', shape: 'disc', gate: 'adversaire', perRound: feuilleDOps('target', { ...SOUS_LE_JOUG, durationRounds: 1 }) }),
   { target: { kind: 'area', span: 'diameter', meters: 12 } });
 const RONGE = sortEnCombat('ronge', surLaCible({ op: 'damageArmour', bypass: 'nonMagic', detruit: true }), INSTANT);
 const VOLE = sortEnCombat('vole', surLaCible({ op: 'lifeSteal', num: 1, den: 2, maximum: true }), { missile: true, damage: 6, bypass: 'all', ignoreBE: true, ...INSTANT });
@@ -67,6 +67,17 @@ describe('Le Test avant un acte hostile (TOS 28 l.13, l.190)', () => {
       return [...nuire(banc, de), a(acteur('lanceur'), 'surpris')];
     };
     expect([jouer(1), jouer(99)]).toEqual([[['protection'], true, false], [['protection'], false, true]]);
+  });
+
+  it('lancé en Action gratuite, il le reste une fois le Test réussi (CRB 021 l.728)', () => {
+    const jeu = ouvrir().banc;
+    incanterEnCombat(jeu, LIEN);
+    jeu.setState((e) => ({ battle: { ...e.battle!, acted: false, action: 'incantation', selectedSpellId: TRAIT.id, sortLibre: true } }));
+    cliquerSurLeCombattant(jeu.getState, 'cible', { confirm: true });
+    expect(jeu.getState().pendingCast).toBeNull();
+    avanceEtapeCascade(jeu.getState, () => 1);
+    jeu.jusquA((e) => !!e.pendingCast, 5);
+    expect(jeu.getState().pendingCast).toMatchObject({ spellId: TRAIT.id, libre: true });
   });
 
   it('contre l’auteur : son porteur seul se teste, contre lui seul', () => {
@@ -110,13 +121,13 @@ describe('Le tour sous le joug (TOS 28 l.89)', () => {
 
 describe('Ce que le Sort prend à sa cible', () => {
   poserLesSorts(...SORTS);
-  it('l’armure sans magie est détruite, la magique reste (TOS 28 l.57)', () => {
+  it('l’armure sans magie est détruite, la magique et l’Incassable restent (TOS 28 l.57 ; LDB 62 l.262)', () => {
     const jouer = (...qualities: object[]) => {
       const { banc, acteur } = ouvrir({ items: [{ uid: 'plastron', label: 'Plastron', kind: 'armor', equipped: true, pa: 2, locs: ['corps'], enc: 0, qualities } as never] });
       incanterEnCombat(banc, RONGE);
       return acteur('cible').items![0]!.usure !== undefined;
     };
-    expect([jouer(), jouer({ id: 'magique' })]).toEqual([true, false]);
+    expect([jouer(), jouer({ id: 'magique' }), jouer({ id: 'incassable' })]).toEqual([true, false, false]);
   });
 
   it('par deux Blessures, un point de maximum passe au lanceur avec la Blessure (TOS 28 l.172)', () => {

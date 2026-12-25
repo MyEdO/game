@@ -184,6 +184,28 @@
     "rendu": null
   },
   {
+    "id": "reveil-de-rune",
+    "type": "actions",
+    "label": "Réveiller une rune",
+    "icon": "ressource/chance",
+    "surface": "situation",
+    "gate": "rune-a-reveiller",
+    "run": "reveillerLaRune",
+    "candidates": "runes-a-reveiller",
+    "coutAction": "gratuit",
+    "maison": "DPG 33 l.60 : la Chance réveille une rune capricieuse jusqu’à la fin du combat, hors Action et Mouvement.",
+    "rule": {
+      "id": "runes-naines-regles",
+      "type": "regle"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 126,
+      "note": "DPG 33 l.60"
+    },
+    "rendu": null
+  },
+  {
     "id": "rechargement",
     "type": "actions",
     "label": "Recharger",
@@ -543,6 +565,7 @@
     "surface": "gestes",
     "gate": [
       "action-libre-hors-frenesie",
+      "magie-du-tour-ouverte",
       "mains-pour-le-grimoire"
     ],
     "run": "incanterLeSort",
@@ -553,12 +576,41 @@
     "rendu": null
   },
   {
+    "id": "incantation-gratuite",
+    "type": "actions",
+    "label": "Lancer ce sort en Action gratuite",
+    "icon": "action/incanter",
+    "surface": "gestes",
+    "gate": [
+      "incantation-libre-ouverte",
+      "mains-pour-le-grimoire"
+    ],
+    "run": "incanterEnActionGratuite",
+    "armed": true,
+    "mode": "incantation",
+    "candidates": "sorts-en-action-gratuite",
+    "coutAction": "gratuit",
+    "rule": {
+      "id": "mage-de-guerre",
+      "type": "talent"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 128,
+      "note": "CRB 021 l.728"
+    },
+    "rendu": null
+  },
+  {
     "id": "lecture-de-parchemin",
     "type": "actions",
     "label": "Lire un parchemin",
     "icon": "action/incanter",
     "surface": "gestes",
-    "gate": "action-libre-hors-frenesie",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "magie-du-tour-ouverte"
+    ],
     "run": "incanterLeSort",
     "armed": true,
     "mode": "incantation",
@@ -568,6 +620,25 @@
       "book": "archives-de-l-empire-2",
       "page": 65,
       "note": "ADE II 04 l.420-422"
+    },
+    "rendu": null
+  },
+  {
+    "id": "frappe-de-rune",
+    "type": "actions",
+    "label": "Frapper une rune",
+    "icon": "action/incanter",
+    "surface": "gestes",
+    "gate": "action-libre-hors-frenesie",
+    "run": "incanterLeSort",
+    "armed": true,
+    "mode": "incantation",
+    "candidates": "runes-a-frapper",
+    "coutAction": "action",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 132,
+      "note": "DPG 34 l.441-443"
     },
     "rendu": null
   },
@@ -582,6 +653,7 @@
     },
     "gate": [
       "action-libre-hors-frenesie",
+      "magie-du-tour-ouverte",
       "sort-focalisable",
       "mains-pour-le-grimoire"
     ],
@@ -625,7 +697,10 @@
     "label": "Dissiper",
     "icon": "action/dissiper",
     "surface": "gestes",
-    "gate": "action-libre-hors-frenesie",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "magie-du-tour-ouverte"
+    ],
     "run": "armerLeMode",
     "armed": true,
     "mode": "dissipation",
@@ -648,7 +723,10 @@
     "label": "Dissiper ce sort",
     "icon": "action/dissiper",
     "surface": "gestes",
-    "gate": "action-libre-hors-frenesie",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "magie-du-tour-ouverte"
+    ],
     "run": "dissiperLeSort",
     "candidates": "sorts-a-dissiper",
     "coutAction": "action",
@@ -1320,7 +1398,7 @@
     "icon": "drapeau/peur",
     "surface": "situation",
     "gate": [
-      "action-libre",
+      "action-libre-hors-frenesie",
       "adversaire-a-intimider"
     ],
     "run": "tenterDIntimider",
@@ -1357,7 +1435,7 @@
     "icon": "drapeau/peur",
     "surface": "situation",
     "gate": [
-      "action-libre",
+      "action-libre-hors-frenesie",
       "dressage-en-combat",
       "animal-a-dresser"
     ],
@@ -1372,6 +1450,58 @@
       "book": "livre-de-base",
       "page": 121,
       "note": "LDB 09 l.204"
+    },
+    "rendu": null
+  },
+  {
+    "id": "emprise-sur-les-animaux",
+    "type": "actions",
+    "label": "Emprise sur les animaux",
+    "icon": "voyage/dresse",
+    "surface": "situation",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "emprise-en-combat",
+      "influence-ouverte",
+      "animal-a-influencer"
+    ],
+    "run": "tenterDIntimider",
+    "coutAction": "action",
+    "rule": {
+      "id": "emprise-en-combat",
+      "type": "regle"
+    },
+    "maison": "Un seul Test opposé, contre la meilleure Force Mentale des animaux en vue ; il touche jusqu’à Bonus de Force Mentale + DR d’entre eux, l’animal choisi d’abord, puis les plus proches (LDB 09 l.217-219). Est un animal ce que soigne Soin aux animaux. Un animal en Frénésie s’en détourne aussi. L’IA ne l’emploie pas ; un animal déjà détourné de l’auteur n’est pas offert.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 122,
+      "note": "LDB 09 l.217-219"
+    },
+    "rendu": null
+  },
+  {
+    "id": "charmer",
+    "type": "actions",
+    "label": "Charmer",
+    "icon": "journal/dialogue",
+    "surface": "situation",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "charme-en-combat",
+      "influence-ouverte",
+      "adversaire-a-charmer"
+    ],
+    "run": "tenterDIntimider",
+    "coutAction": "action",
+    "rule": {
+      "id": "charme-en-combat",
+      "type": "regle"
+    },
+    "maison": "Un seul Test opposé, contre le Calme le plus proche de la moyenne des adversaires sensibles en vue et à portée de voix (LDB 09 l.91) ; il touche jusqu’à Bonus de Sociabilité + DR d’entre eux, multiplié par Orateur (LDB 09 l.93), la plus faible Force Mentale d’abord, puis les plus proches. Une égalité parfaite ne change rien (LDB 12 l.160). L’IA ne l’emploie ni en Action ni en défense. La cible favorable, au Test incontesté (LDB 09 l.101), est sans objet entre adversaires. Un adversaire déjà détourné de l’auteur n’est pas visé.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 119,
+      "note": "LDB 09 l.101-108"
     },
     "rendu": null
   },

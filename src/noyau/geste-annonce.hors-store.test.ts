@@ -35,6 +35,7 @@ import type { AttackResult } from '../engine/combat';
 import type { Weapon } from '../engine/types';
 import type { Combatant, EffectSource, ItemInstance } from '../engine/types';
 import type { PendingTest } from './pendings';
+import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 
 const EPEE = 'epee-de-la-fixture-6998';
 const DAGUE = 'dague-de-la-fixture-6998';
@@ -48,6 +49,7 @@ const arme = (id: string, categorie: 'melee' | 'distance'): ArmeDuBanc => ({
 } as ArmeDuBanc);
 
 const catalogue = catalogueDeTest({
+  'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
     { type: 'reglesOptionnelles', id: 'combat-sur-la-defensive', label: 'Sur la Défensive', ref: 'LDB 13 l.118', group: 'Combat', kind: 'flag', default: true },
     { type: 'reglesOptionnelles', id: 'combat-plafond-avantage-bi', label: 'Plafond d’Avantage en BI', ref: 'LDB 14 l.197', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
@@ -401,7 +403,7 @@ describe('la traversée d’une zone se dit par les faits de ses ops, sourcés p
     poser(banc, [h], 'h');
     banc.setState({ battle: { ...g().battle!, zones: [{ label: 'Zone (fixture)', tiles: [{ x: 3, y: 4 }], rounds: 3, onCross: [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }] }] } });
     const n = g().battle!.log.length;
-    applyZoneCrossings(g, banc.setState, g().battle!.combatants[0]!, [{ x: 3, y: 4 }]);
+    applyZoneCrossings(g, banc.setState, g().battle!.combatants[0]!, { x: 2, y: 4 }, [{ x: 3, y: 4 }]);
     expect(g().battle!.log.slice(n).map((l) => l.entree)).toEqual([
       { sorte: 'fait', fait: { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -1, mitigation: 'sans' }, nom: 'Hans', source: { libelle: 'Zone (fixture)' } },
     ]);

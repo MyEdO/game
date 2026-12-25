@@ -65,6 +65,9 @@ describe('tilesBetween — cases strictement entre deux points', () => {
   it('diagonal', () => {
     expect(tilesBetween({ x: 0, y: 0 }, { x: 2, y: 2 })).toEqual([{ x: 1, y: 1 }]);
   });
+  it('garde l’étage du départ', () => {
+    expect(tilesBetween({ x: 0, y: 0, z: 1 }, { x: 3, y: 0, z: 1 })).toEqual([{ x: 1, y: 0, z: 1 }, { x: 2, y: 0, z: 1 }]);
+  });
   it('adjacent → aucune case intermédiaire', () => {
     expect(tilesBetween({ x: 0, y: 0 }, { x: 1, y: 0 })).toEqual([]);
   });
@@ -132,19 +135,19 @@ describe('portes dynamiques (ouvert / fermé) — vue ET passage', () => {
 describe('lineOfSightCover — Fumée (Souffle (Fumée)) bloque la vue', () => {
   it('fumée INTERCALÉE sur la ligne → bloquée (totale)', () => {
     const smoke = [{ x: 2, y: 0 }];
-    expect(lineOfSightCover(scene(5, 1), { x: 0, y: 0 }, { x: 4, y: 0 }, [], smoke, CAT)).toEqual({ blocked: true, cover: 'totale' });
+    expect(lineOfSightCover(scene(5, 1), { x: 0, y: 0 }, { x: 4, y: 0 }, [], { fumee: smoke }, CAT)).toEqual({ blocked: true, cover: 'totale' });
   });
   it('cible DANS la fumée (extrémité) → bloquée', () => {
     const smoke = [{ x: 4, y: 0 }];
-    expect(lineOfSightCover(scene(5, 1), { x: 0, y: 0 }, { x: 4, y: 0 }, [], smoke, CAT).blocked).toBe(true);
+    expect(lineOfSightCover(scene(5, 1), { x: 0, y: 0 }, { x: 4, y: 0 }, [], { fumee: smoke }, CAT).blocked).toBe(true);
   });
   it('tireur DANS la fumée (extrémité source) → bloqué (aveuglé)', () => {
     const smoke = [{ x: 0, y: 0 }];
-    expect(lineOfSightCover(scene(5, 1), { x: 0, y: 0 }, { x: 4, y: 0 }, [], smoke, CAT).blocked).toBe(true);
+    expect(lineOfSightCover(scene(5, 1), { x: 0, y: 0 }, { x: 4, y: 0 }, [], { fumee: smoke }, CAT).blocked).toBe(true);
   });
   it('fumée HORS de la ligne → aucun effet', () => {
     const smoke = [{ x: 2, y: 3 }];
-    expect(lineOfSightCover(scene(5, 5), { x: 0, y: 0 }, { x: 4, y: 0 }, [], smoke, CAT)).toEqual({ blocked: false, cover: 'none' });
+    expect(lineOfSightCover(scene(5, 5), { x: 0, y: 0 }, { x: 4, y: 0 }, [], { fumee: smoke }, CAT)).toEqual({ blocked: false, cover: 'none' });
   });
   it('sans argument fumée → comportement inchangé (rétro-compatible)', () => {
     expect(lineOfSightCover(scene(5, 1), { x: 0, y: 0 }, { x: 4, y: 0 }, [], undefined, CAT)).toEqual({ blocked: false, cover: 'none' });
@@ -186,6 +189,16 @@ describe('lineOfSightCover — murs d\'arête (Scene.walls) bloquent la vue', ()
   });
 });
 
+describe('lineOfSightCover — la portée du voile (EDOC 08 l.76, l.82 ; Lustria 83 l.48)', () => {
+  const vu = (porteeM: number, x: number) => !lineOfSightCover({ ...scene(9, 1), metresPerTile: 2 }, { x: 0, y: 0 }, { x, y: 0 }, [], { fumee: [], porteeM }, CAT).blocked;
+  it('rien ne se voit au-delà de la portée, en mètres à l’échelle de la scène', () => {
+    expect([3, 4].map((x) => vu(7, x))).toEqual([true, false]);
+  });
+  it('la case au contact se voit sous le voile le plus court', () => {
+    expect([1, 2].map((x) => vu(1, x))).toEqual([true, false]);
+  });
+});
+
 describe('smokeZone — emprise d\'un nuage de Souffle (Fumée)', () => {
   it('disque de Chebyshev `radius` autour du centre', () => {
     const z = smokeZone({ x: 0, y: 5 }, { x: 5, y: 5 }, 1, true);
@@ -222,12 +235,12 @@ describe('lineOfSightCover — fumée Z-AWARE (#805)', () => {
   it('une fumée à l’étage 1 ne bloque PAS un tir au sol (étage 0)', () => {
     const s = scene(6, 6);
     const smoke = smokeZone({ x: 3, y: 0, z: 1 } as never, { x: 3, y: 5, z: 1 } as never, 0, true); // étage 1, sur le trajet
-    expect(lineOfSightCover(s, { x: 0, y: 5 }, { x: 5, y: 5 }, [], smoke, CAT).blocked).toBe(false);
+    expect(lineOfSightCover(s, { x: 0, y: 5 }, { x: 5, y: 5 }, [], { fumee: smoke }, CAT).blocked).toBe(false);
   });
   it('une fumée au sol (étage 0) bloque bien un tir au sol (non-régression)', () => {
     const s = scene(6, 6);
     const smoke = smokeZone({ x: 3, y: 0 }, { x: 3, y: 5 }, 0, true); // sur le trajet du tir, même étage
-    expect(lineOfSightCover(s, { x: 0, y: 5 }, { x: 5, y: 5 }, [], smoke, CAT).blocked).toBe(true);
+    expect(lineOfSightCover(s, { x: 0, y: 5 }, { x: 5, y: 5 }, [], { fumee: smoke }, CAT).blocked).toBe(true);
   });
 });
 

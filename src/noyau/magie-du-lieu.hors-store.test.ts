@@ -20,7 +20,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { sortirDeLHote } from './cascade';
-import { buildAiInput, castSpell, etapeDeDissipation, openCastCascade, pousserLeContreSort } from './combatFlow';
+import { buildAiInput, castSpell, ouvertureDeLaDissipation, openCastCascade, pousserLeContreSort } from './combatFlow';
 import { applyEffects } from './combatEffects';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
@@ -197,7 +197,7 @@ describe('Incantation : chaque voie du jet lit le lieu', () => {
 const mageEnArmure = (id = 'm', kind: Combatant['kind'] = 'heros'): Combatant => {
   const nu = mage(id, kind);
   return { ...nu, talents: [...nu.talents, { talentId: 'diction-instinctive', times: 1 }],
-    items: [{ id: 'plastron', kind: 'armor', label: 'Plastron', equipped: true, pa: 2, locs: ['corps'] }] as unknown as Combatant['items'] };
+    items: [{ id: 'plastron', kind: 'armor', label: 'Plastron', equipped: true, pa: 2, locs: ['corps'], qualities: [] }] as unknown as Combatant['items'] };
 };
 const CHATEAU_DE_GHUR: MagicEnvironment = { phenomena: [{ id: 'chateau-reiksguard' }, { id: 'empreint-de-ghur' }] };
 const lues = (lignes: readonly LigneDeDR[] | undefined) => (lignes ?? []).map((l) => [l.label, l.dr]);
@@ -228,16 +228,15 @@ describe('les DR propres au Test se lisent à l’écran', () => {
     };
     const nus = aChaqueDe(NUE, mage('m'));
     const jets = aChaqueDe(CHATEAU_DE_GHUR, mageEnArmure());
-    /** Au 5e, le DR d'un Talent entre dans la cible, à la réussite comme à l'échec. CRB 024 l.61 */
-    const DU_PORTEUR = coeur === '5e' ? [['Diction instinctive', 1]] : [];
+    // Au 5e, Diction instinctive ne donne aucun DR. CRB 021 l.344
     const A_LA_REUSSITE: [string, number][] = [...(coeur === '4e' ? [['Diction instinctive', 1] as [string, number]] : []), ['Empreint de *Ghur*', 1]];
-    expect(jets[0].avant).toEqual([...DU_PORTEUR, ...DU_LIEU, ...A_LA_REUSSITE.map(([nom, dr]) => [`${nom}, si le Test réussit`, dr])]);
+    expect(jets[0].avant).toEqual([...DU_LIEU, ...A_LA_REUSSITE.map(([nom, dr]) => [`${nom}, si le Test réussit`, dr])]);
     expect(nus.every((n) => n.avant.length === 0 && n.apres.length === 0), 'prémisse : sans armure ni lieu, aucune ligne').toBe(true);
     for (const [i, { apres, somme, jet }] of jets.entries()) {
       // Au 5e, un double borne le DR au palier Stupéfiant, lignes comptées. CRB 024 l.43-48
       if (coeur === '4e' || !isDoubleRoll(i + 1)) expect(jet.dr, `dé ${i + 1}`).toBe(garanti(nus[i].jet.dr, 'm', 'DR du dé') + somme);
       else expect(Math.abs(garanti(jet.dr, 'm', 'DR affiché')), `double ${i + 1}`).toBeGreaterThanOrEqual(STUPEFIANT);
-      expect(apres, `dé ${i + 1}`).toEqual([...DU_PORTEUR, ...DU_LIEU, ...(jet.reussi ? A_LA_REUSSITE : [])]);
+      expect(apres, `dé ${i + 1}`).toEqual([...DU_LIEU, ...(jet.reussi ? A_LA_REUSSITE : [])]);
     }
     expect(new Set(jets.map(({ jet }) => jet.reussi)), 'prémisse : réussites et échecs').toEqual(new Set([true, false]));
   }, 60_000);
@@ -390,7 +389,7 @@ describe('Dissipation étendue (LDB 46 l.158-162)', () => {
     const dissiper = (magie: MagicEnvironment) => {
       const cible = combattantDeTest({ id: 'c', label: 'c', kind: 'pnj', activeEffects: [{ label: 'Maléfice', bonus: 0, duration: { scale: 'permanent' }, spell: { spellId: BETE.id, ni: 9, casterId: 'x', label: 'Maléfice' } }] });
       entrer(magie, mage('m'), cible);
-      const etape = garanti(etapeDeDissipation(g, vivant('m'), { spellId: BETE.id, casterId: 'x', ni: 9, label: 'Maléfice', carriers: ['c'] }), 'dissipation', 'étape');
+      const etape = garanti(ouvertureDeLaDissipation(g, vivant('m'), { spellId: BETE.id, casterId: 'x', ni: 9, label: 'Maléfice', carriers: ['c'] }), 'dissipation', 'étape');
       g().dissiperLeSort('m', BETE.id, 'x');
       avanceEtapeCascade(g, () => DE);
       return { modsDR: etape.modsDR, dr: vivant('m').dispel?.total };

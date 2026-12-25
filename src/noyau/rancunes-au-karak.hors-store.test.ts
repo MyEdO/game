@@ -21,6 +21,7 @@ import { nourri } from '../engine/privation.testkit';
 import { activityById } from '../engine/activities';
 import { testValue, testValueParts } from '../engine/skills';
 import { fortuneMax } from '../engine/talentEffects';
+import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
@@ -92,6 +93,13 @@ describe('les Événements de karak', () => {
     expect(banc.getState().placesDAmbition).toEqual([{ sortes: ['rancune'], porteur: { heros: 'A' } }]);
     for (const id of ['r2', 'r3', 'r4']) banc.getState().fixerLAmbition(id, 'A');
     expect([enCours(banc), banc.getState().placesDAmbition]).toEqual([['A:r1', 'A:r2', 'A:r3', 'A:r4'], []]);
+  });
+
+  it.each([[0, 1], [1, 2]])('Des jours bien sombres : %i niveau de Vision nocturne, %i à la prochaine aventure (LSS 41 l.77)', (possede, attendu) => {
+    const banc = ouvrir([{ ...nain('A'), talents: possede ? [{ talentId: 'vision-nocturne', times: possede }] : [] }]);
+    interlude(banc, 'karak-jours-sombres');
+    clore(banc);
+    expect(effectiveTalents(heros(banc, 'A')).filter((x) => x.talentId === 'vision-nocturne').map((x) => x.times)).toEqual([attendu]);
   });
 
   it('à qui poursuit une Ambition ordinaire, aucune', () => {

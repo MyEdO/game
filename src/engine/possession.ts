@@ -6,10 +6,18 @@
  * discriminée par `nature` (§4.1 « pas de God-object » — arbitrage user 2026-07-19).
  */
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
-import type { Combatant, ItemInstance, Characteristics, NavalTraitRef, QualityInstance } from './types';
+import { contenanceDuNavire } from './navalTraits';
+import type {
+  Characteristics,
+  Combatant,
+  ItemInstance,
+  NavalTraitRef,
+  QualityInstance,
+} from './types';
+import type { FacesDeNaissance } from './dice';
 import type { CargoLot } from './cargo';
 import { cargoTotalEnc } from './cargo';
-import { itemsEncumbrance } from './items';
+import { itemLabel, itemsEncumbrance } from './items';
 import { mountProfileForCreature } from './mountTravel';
 import type { MountInjury } from './mountTravel';
 import { mountIncidentEffects } from './travelTables';
@@ -59,7 +67,8 @@ export type Possession = PossessionCommon &
     | {
         nature: 'bete';
         ref: LivingRef;
-        charsRolled?: Characteristics; // LDB 77 l.108 — tiré UNE fois, seedé sur l'UID, FIGÉ
+        faces?: FacesDeNaissance; // LDB 77 l.108 ; #7589
+        charsRolled?: Characteristics; // née en Personnage (`naitreEnPersonnage`), ADE3 68 l.14-31
         appearanceSeed?: string;
         blessures?: number; // Blessures courantes, absentes = au maximum du profil (`projeterLaBete`) ; #4804
         corps?: CorpsDeLaBete; // #6143
@@ -77,7 +86,6 @@ export type Possession = PossessionCommon &
         // T3 (LDB 75 + AA 09, #453 prérequis)
         nature: 'serviteur';
         ref: LivingRef; // dont statblocs GÉNÉRÉS carrière+espèce (le générateur produit un CustomStatblock)
-        charsRolled?: Characteristics;
         appearanceSeed?: string;
         wounds?: { current: number; max: number };
       }
@@ -100,7 +108,7 @@ export type Possession = PossessionCommon &
     | {
         // Engin de siège possédé, servi en poste, jamais un objet de sac (#4143). AA 02 l.335-339
         nature: 'engin';
-        trappingId: string; // siege-engines.json
+        exemplaire: ItemInstance; // sa pièce, que le combat prend et rend (`finalizeBattle`), fiche de siege-engines.json. MyEdO/game#7464
       }
   );
 
@@ -108,9 +116,10 @@ export type Possession = PossessionCommon &
  *  — `Possession extends unknown ? … : …` sans paramètre générique NE distribue PAS, cf. incident
  *  #617/#618 Lot 1 : les literals `{vehicleId}`/`{ref}` échouaient le typecheck, collapsés vers
  *  l'intersection des clés communes). */
-type Distribute<U> = U extends unknown ? Omit<U, 'uid'> : never;
+type Distribute<U> = U extends { nature: 'engin' } ? Omit<U, 'uid' | 'exemplaire'> & { trappingId: string } : Omit<U, 'uid'>;
 /** `Omit` DISTRIBUTIF sur l'union discriminée `Possession` — `Omit<Possession,'uid'>` nu perdrait les
  *  champs propres à chaque `nature` (keyof d'une union = intersection des clés communes seulement).
+ *  Un engin y nomme sa fiche : son exemplaire naît avec son uid (`ajouterLaPossession`).
  *  SOURCE UNIQUE (#617/#618 Lot 1) — `noyau/possessionsFlow.ts` la ré-exporte pour ses appelants. */
 export type PossessionInput = Distribute<Possession>;
 
@@ -126,7 +135,7 @@ export function possessionCapacity(p: Possession, cat: Catalogue = catalogueDuPr
     case 'vehicule':
       return entreeDe('vehicles', p.vehicleId, cat)?.chargement;
     case 'navire':
-      return entreeDe('vehicles', p.vehicleId, cat)?.ship?.capacity;
+      return entreeDe('vehicles', p.vehicleId, cat)?.ship && contenanceDuNavire(p.vehicleId, p.upgrades, cat);
     case 'engin':
       return undefined;
   }
@@ -251,7 +260,7 @@ export function ecrireLeCorpsDeLaBete(p: Possession & { nature: 'bete' }, c: Pic
 
 /** Libellé affiché : `label` d'instance (« Marguerite ») sinon le libellé du catalogue de sa nature
  *  (doctrine id/label, AGENTS.md règle stricte). PUR. */
-export function possessionLabel(p: PossessionInput, cat: Catalogue = catalogueDuProcessus()): string {
+export function possessionLabel(p: Possession | PossessionInput, cat: Catalogue = catalogueDuProcessus()): string {
   if (p.label) return p.label;
   switch (p.nature) {
     case 'bete':
@@ -261,12 +270,15 @@ export function possessionLabel(p: PossessionInput, cat: Catalogue = catalogueDu
     case 'navire':
       return entreeDe('vehicles', p.vehicleId, cat)?.label ?? p.vehicleId;
     case 'engin':
-      return entreeDe('siegeEngines', p.trappingId, cat)?.label ?? p.trappingId;
+      return 'exemplaire' in p ? itemLabel(p.exemplaire, cat) : entreeDe('siegeEngines', p.trappingId, cat)?.label ?? p.trappingId;
   }
 }
 
+/** Les exemplaires de la possession `p` : ce qu'elle porte, et la pièce qu'est un engin. PUR. MyEdO/game#7464 */
+export const exemplairesDeLaPossession = (p: Possession): ItemInstance[] => (p.nature === 'engin' ? [p.exemplaire, ...p.items] : p.items);
+
 /** L'id de catalogue d'une possession (créature, véhicule, engin), `undefined` pour un statbloc custom. PUR. */
-export function idDuCatalogue(p: PossessionInput): string | undefined {
+export function idDuCatalogue(p: Possession | PossessionInput): string | undefined {
   switch (p.nature) {
     case 'bete':
     case 'serviteur':
@@ -275,7 +287,7 @@ export function idDuCatalogue(p: PossessionInput): string | undefined {
     case 'navire':
       return p.vehicleId;
     case 'engin':
-      return p.trappingId;
+      return 'exemplaire' in p ? p.exemplaire.trappingId : p.trappingId;
   }
 }
 
@@ -287,8 +299,7 @@ function livingSize(ref: LivingRef, cat: Catalogue): SizeCategory {
 
 /** Poids PROPRE d'une possession (hors items/cargo/embarquées) — véhicule/navire : `enc` du catalogue
  *  (`vehicles.json`, LDB 70/MDG 12) ; bête/serviteur : Enc qu'occupe un ÊTRE selon sa Taille à bord
- *  (`sizeShipboardEnc`, MDG 12 l.25-33) ; engin : `enc` numérique de `siege-engines.json` (AA 10 l.175-193),
- *  0 sans lui. */
+ *  (`sizeShipboardEnc`, MDG 12 l.25-33) ; engin : celui de son exemplaire (AA 10 l.175-193). */
 export function ownEnc(p: Possession, cat: Catalogue): number {
   switch (p.nature) {
     case 'vehicule':
@@ -298,10 +309,8 @@ export function ownEnc(p: Possession, cat: Catalogue): number {
       return sizeShipboardEnc(cat)[tailleDeLaBete(p, cat)];
     case 'serviteur':
       return sizeShipboardEnc(cat)[livingSize(p.ref, cat)];
-    case 'engin': {
-      const enc = entreeDe('siegeEngines', p.trappingId, cat)?.enc;
-      return typeof enc === 'number' ? enc : 0;
-    }
+    case 'engin':
+      return p.exemplaire.enc;
   }
 }
 

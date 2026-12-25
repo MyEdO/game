@@ -21,7 +21,7 @@ import { esc, plaque, type GesteEnRond } from '../kit/kit';
 import { cartesDesHeros } from '../kit/lieuOuvert';
 import { poserLEcran } from '../kit/pose';
 import { glose, nom as nomDuKit } from '../kit/textes';
-import { dessinsDeLaPage, type installerLaPage } from './page';
+import { apresLaPeinture, dessinsDeLaPage, type installerLaPage } from './page';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
 import { ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert } from './ecranDeLaCarte';
 import { monterLaGestion, noteDuLieu } from './pageDeGestion';
@@ -33,12 +33,6 @@ const EN_MEMOIRE = 'Sauvegarde en mémoire uniquement, jusqu’au rechargement.'
 /** Ce que dure au moins (ms) un à-coup d'un calcul long du tour : entre deux images de la page à l'écran, ou d'une page
  *  cachée, que le navigateur ne réveille qu'une fois par seconde. */
 const A_COUP_MS = { visible: 40, hidden: 1000 };
-
-/** Joue `calcul` une fois peint ce que la page montre ; sans `Worker` (jsdom), sur-le-champ. MyEdO/game#7392 */
-function apresLaPeinture(calcul: () => void): void {
-  if (typeof Worker === 'undefined') return calcul();
-  requestAnimationFrame(() => setTimeout(calcul, 0));
-}
 
 /** D'où la page ouvre la partie du groupe, et où sa sortie ramène : son libellé, et ce que la composition du groupe en dit. */
 const SORTIES = {
@@ -52,12 +46,12 @@ interface Promenade {
 }
 
 /** La partie du groupe d'un jeu de campagne : son jeu (`jeu`) et sa garde, que lit l'écran titre ; `lancer`, qui l'ouvre
- *  de cet écran, neuve ou de sa `reprise` ; `depuisLaCarte`, qui l'offre au lieu choisi sur la carte. MyEdO/game#7541 */
-export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSesSauvegardes, stockage: Stockage | null, poser: ReturnType<typeof installerLaPage>, promenade?: Promenade) {
+ *  de cet écran, neuve à la graine que `tirerUneGraine` rend, ou de sa `reprise` ; `depuisLaCarte`, qui l'offre au lieu choisi sur la carte. MyEdO/game#7541 */
+export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSesSauvegardes, stockage: Stockage | null, poser: ReturnType<typeof installerLaPage>, tirerUneGraine: () => number, promenade?: Promenade) {
   const projet = { ...jeu, id: jeu.id + '-joueur' };
   const garde = avecLaMemoire(stockage);
   const session = (section: HTMLElement, depart: string, retour: () => void, reprise: ReturnType<PartieDeCampagne['sauver']> | null, sortie: typeof SORTIES[keyof typeof SORTIES]) => {
-    let joueur = ouvrirLaPartieJoueur(campagne, depart, reprise);
+    let joueur = ouvrirLaPartieJoueur(campagne, depart, reprise ?? tirerUneGraine());
     let { o } = joueur;
     // La visite du site où le groupe est arrivé avec son employeur, jouée dans sa partie dérivée.
     let visite: Extract<AffaireOuverte, { visite: string }> | null = null;
@@ -127,6 +121,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     /** Pourquoi la visite ne se quitte pas : le site ouvert, ou dont la rangée ne se connaît qu'à l'entrée. */
     const refusDeRepartir = (): string | null => (visite ? refusDeRendreLaVisite(etat(), visite.visite) : null);
     const rendre = () => {
+      section.setAttribute('aria-busy', String(calculDu));
       const s = etat();
       const { lieu, disposition, monde, commerce, pagesDuLieu, duJet, zones: vue } = vueDeGestion(table(), panneau, () => null);
       const { ici, employeur } = groupeALaTable(table());
@@ -187,7 +182,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       const recu = auLieu ? gainsDuGroupe(s, recus.flatMap((r) => r.journal)).map((e) =>
         noteDuLieu(dessins, 'Reçu', nomDuKit({ texte: esc(e.nom), taille: 'petit' }) + dessinerLesElements(e.elements, dessins))).join('') : '';
       recusDits ||= auLieu || !sequence;
-      if (!commencee && !panneau) return afficher({
+      // Les dés d'un héros qui vient d'entrer au groupe tiennent la main, devant la page qui le compose (#7589).
+      if (!commencee && !panneau && !sequence) return afficher({
         type: 'gestion', refus, zones: { ...zones, 'groupe.avis': [...retirees, ...zones['groupe.avis']] },
         depart: abandon ? { nom: joueur.depart, desc: 'Abandonner la préparation du groupe ?', attend: true, gestes: [{ id: 'continuer', libelle: 'Continuer', refus: null }, { id: 'abandonner', libelle: 'Abandonner', refus: null, icone: 'interface/sortir' }] }
           : { nom: joueur.depart, desc: sortie.aide, gestes: [{ id: 'commencer', libelle: 'Commencer', refus: joueur.refusDuDepart() }] },
@@ -221,6 +217,10 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       if (recusDits) { recus = []; recusDits = false; }
       recus.push(...c.resultats);
       recevoir(c.resultats);
+    };
+    /** Joue le tour du monde, par à-coups. MyEdO/game#5982 */
+    const jouerLeTour = function* (): Generator<void, void> {
+      poserLeCoup(yield* joueur.tourSuivant(panneau));
     };
     /** Joue la première affaire du tour en attente : une rencontre aux dés du monde ou, le groupe s'y battant, dans l'écran
      *  de combat, qui en rend l'issue au monde ; ou la visite de site que la page ouvre. MyEdO/game#7024 */
@@ -266,17 +266,17 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     };
     /** Joue `agir`, un calcul long du tour, une fois peinte la carte qui l'annonce : par à-coups, entre lesquels la page
      *  reste vivante, d'une traite sans `Worker` (jsdom). MyEdO/game#7392 ; MyEdO/game#7689 */
-    const calculer = (agir: () => Iterator<void, void> | void) => {
-      let travail: Iterator<void, void> | void;
+    const calculer = (agir: () => Iterator<void, void>) => {
+      let travail: Iterator<void, void> | undefined;
       calculDu = true;
-      rendre();
+      if (section.getAttribute('aria-busy') !== 'true') rendre();
       const suivre = () => {
         const fin = typeof Worker === 'undefined' ? Infinity : performance.now() + A_COUP_MS[document.visibilityState];
         let suite: (() => void) | null = null;
         calculDu = false;
         try {
           travail ??= agir();
-          do if (!travail || travail.next().done) suite = () => {};
+          do if (travail.next().done) suite = () => {};
           while (!suite && performance.now() < fin);
         } catch (e) {
           suite = () => { throw e; };
@@ -285,7 +285,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         calculDu = true;
         setTimeout(suivre);
       };
-      apresLaPeinture(suivre);
+      void apresLaPeinture(suivre);
     };
     /** Mène le geste `geste` du joueur quand il a la main. */
     const prendre = (geste: () => void) => {
@@ -331,7 +331,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       if ('refus' in demande) throw new Error(demande.refus);
       balade?.controle.fermer();
       o.partie.fermer();
-      joueur = ouvrirLaPartieJoueur(campagne, depart, null, jeu.coeur);
+      joueur = ouvrirLaPartieJoueur(campagne, depart, tirerUneGraine(), jeu.coeur);
       ({ o } = joueur);
       panneau = null;
       journal.length = enVisite.length = 0;
@@ -359,7 +359,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         joueur.commencer(poserLeCoup);
         commencee = true;
       });
-      if (cible.closest('[data-tour]')) return prendre(() => calculer(() => poserLeCoup(joueur.tourSuivant(panneau))));
+      if (cible.closest('[data-tour]')) return prendre(() => calculer(jouerLeTour));
       if (cible.closest('[data-repartir]:enabled')) return tenter(repartir);
       if (cible.closest('[data-interlude]')) tenter(() => {
         if (fermerLeLieu) poserLeCoup(jouerLeJeu(o, fermerLeLieu, panneau));

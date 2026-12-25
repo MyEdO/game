@@ -11,7 +11,7 @@ import { CHAR_LABELS } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { careerLabelFor, ouListe, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
+import { careerLabelFor, groupesLabel, ouListe, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { libelleEffet } from '../../data/schemas/defs-scenes/effets';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { reserveVarieeSchema } from '../../data/schemas/grammaire/mecanique';
@@ -137,9 +137,12 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'mecenatMin': return { min: formatMoney(r.min) };
     case 'outilManquant': return { qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat) };
     case 'equipementInconnu': case 'artefactSansTarif': case 'inventionSansRecette': case 'ouvrageHorsDuRegistre': case 'artefactSansCeGroupe': return { objet: refLabel('trappings', r.objet, undefined, cat) };
+    case 'sansRancuneDeSang': return { qui: r.qui, qualite: refLabel('qualities', r.qualite, undefined, cat) };
+    case 'qualiteInadmise': case 'qualiteDejaLa': case 'runeHorsForme': return { qualite: refLabel('qualities', r.qualite, undefined, cat) };
     case 'reserveInsuffisante': return { qui: r.qui, reserve: libelleDeValeur(reserveVarieeSchema, r.reserve), n: r.n, stock: r.stock };
     case 'orderInShops': return { objet: r.objet, disponibilite: libelleDeValeur(availabilitySchema, r.disponibilite) };
-    case 'rituelNoFormula': return { sort: refLabel('spells', r.sort, undefined, cat), formule: entreeDe('spells', r.sort.id, cat)?.ritual?.cnFrom ?? '?' };
+    case 'rituelNoFormula':
+    case 'sortDejaActif': return { sort: refLabel('spells', r.sort, undefined, cat) };
     case 'composantRequis': return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'composantTropCher': return { sort: refLabel('spells', r.sort, undefined, cat), cout: formatMoney(r.cout) };
     case 'ecartDeTailleImpayable': case 'ecartDeTailleIrremboursable': return { objet: r.objet, cout: formatMoney(r.cout) };
@@ -153,6 +156,8 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'advancedSkillOutOfCareer': case 'skillNotAcquirable': return { qui: r.qui, competence: refLabel('skills', r.competence, undefined, cat) };
     case 'sansOutils': case 'sansAtelier': return { qui: r.qui, metier: refLabel('skills', r.metier, undefined, cat) };
     case 'metierHorsDeLOuvrage': return { qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat), metiers: r.metiers.map((m) => refLabel('skills', m, undefined, cat)).join(', ') };
+    case 'objetReserveAuxGroupes': return { objet: r.objet, groupes: groupesLabel(r.groupes, cat) };
+    case 'matiereManquante': return { objet: refLabel('trappings', r.objet, undefined, cat), matiere: refLabel('trappings', r.matiere, undefined, cat), qui: r.qui };
     case 'composantManquant': return {
       qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat), n: r.unites, s: pluriel(r.unites),
       creatures: r.creatures.map((c) => refLabel('creatures', { id: c }, undefined, cat)).join(t('refus.composantManquant.ou')),
@@ -188,6 +193,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'rituelBeteDejaLiee': case 'rituelBeteSansTrait': return { animal: r.animal, trait: refLabel('traits', r.trait, undefined, cat) };
     case 'traitContraireAuFamilier': return { trait: refLabel('traits', r.trait, undefined, cat), familier: refLabel('creatures', r.creature, undefined, cat) };
     case 'componentAlreadyBound': return { objet: r.objet, sort: refLabel('spells', r.sort, undefined, cat) };
+    case 'domaineNonPratique': return { qui: r.qui, domaine: refLabel('domains', r.domaine, undefined, cat) };
     case 'quota': return { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n };
     case 'corpsConsacre': case 'sortDejaConnu': case 'rituelSansBete': case 'rituelSansFamilier': case 'rituelDUnFamilier': case 'sortInapprenable': case 'sortInconnuDuMaitre': case 'grimoireRefuse': case 'grimoireMainsPrises': case 'supportSansCeSort': case 'spellUnknown':
       return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
@@ -237,14 +243,14 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'incompatible': return { avec: refLabel({ talent: 'talents', trait: 'traits', skill: 'skills' }[r.avec.type], r.avec, undefined, cat) };
     case 'conditionsManquantes': return { texte: r.texte, manque: r.manque.map((c) => humanizeCondition(c, [], true, cat)).join(t('refus.conditionsManquantes.puis')) };
     case 'plafondDeFocalisation': return { domaine: refLabel('domains', r.domaine, undefined, cat), n: r.augmentations };
-    case 'prevDomain': return { domain: refLabel('domains', r.domain, undefined, cat), advances: r.advances, known: r.known, augmentations: r.seuils.augmentations, sorts: r.seuils.sorts };
+    case 'prevDomain': return { domain: refLabel('domains', r.domain, undefined, cat), augmentations: r.augmentations ? t('refus.prevDomain.augmentations', { advances: r.advances, augmentations: r.augmentations }) : '', known: r.known, sorts: r.sorts };
     case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent':
     case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
     case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue': case 'etablissementInconnu':
     case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement': case 'regleOptionnelleInconnue':
     case 'ficheInconnue': case 'pretireInconnu': case 'actionInconnue':
     case 'rangeeInconnue': case 'indiceInconnu': case 'jeuInconnu':
-    case 'carriereInconnue': case 'especeInconnue': case 'enginInconnu':
+    case 'carriereInconnue': case 'especeInconnue': case 'enginInconnu': case 'vehiculeInconnu':
       return { id: r.id };
     case 'equipeSansPoste': case 'leveeFactionInconnue': case 'leveeProfilInconnu': case 'leveeRythmeNonEntier': case 'leveePlafondNonEntier':
     case 'reponseActiviteInconnue': case 'reponseProfilInconnu': case 'routeSansPlateau': case 'billetASuite':
@@ -253,10 +259,11 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
       return r;
     case 'parcoursNiveauInconnu': case 'parcoursCarriereAProlonger': case 'parcoursTalentsHorsParcours': case 'parcoursCompetencesHorsParcours':
     case 'parcoursTalentNonOffert': case 'parcoursCompetenceSansEmplacement': case 'parcoursDotationSansEmplacement':
-    case 'parcoursDotationHorsValeurs': case 'ficheEspeceInconnue': case 'ficheVarianteNonOfferte': case 'ficheOptionNonOfferte': case 'ficheTalentAuDelaDuMaxi': case 'ficheTalentIncompatible':
+    case 'parcoursDotationHorsValeurs': case 'ficheEspeceInconnue': case 'ficheVarianteNonOfferte': case 'ficheOptionNonOfferte': case 'ficheTalentAuDelaDuMaxi': case 'ficheTalentInterditALEspece': case 'ficheTalentIncompatible':
     case 'baremePosteFixe': case 'baremeHorsFourchette': case 'ordresPoids':
       return r;
     case 'valeurNonConforme': return { id: r.id, valeur: r.valeur };
+    case 'gabaritsRefuses': return { id: r.id, fautes: r.fautes.join(' ') };
     case 'membreHorsReserve': return { id: r.id, compagnie: r.compagnie };
     case 'autreEtape': return { vise: r.vise, etape: r.etape, id: r.id, attendu: t(`cascade.attend.${r.attendu}`) };
     case 'pasCetteInteraction': return { etape: r.etape, id: r.id, attendu: t(`cascade.attend.${r.attendu}`), sert: t(`cascade.attend.${r.sert}`) };

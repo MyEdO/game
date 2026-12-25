@@ -66,7 +66,7 @@ const RANGEES = {
   aide: [{ op: 'modificateurDActivite', mod: 10, dr: 1 }],
   aideUneFois: [{ op: 'modificateurDActivite', activites: [METIER], mod: 10, uneFois: true }],
   horsClasse: [{ op: 'modificateurDActivite', sansMalusDeClasse: true, uneFois: true }],
-  amende: { kind: 'choix', invite: 'Payer ?', prix: { montant: { deLEntreprise: { base: 'dernierCout', pct: 10, sorte } }, payeur: 'heros' }, oui: RIEN, non: ops({ op: 'activitesDIntermede', delta: -1 }) },
+  amende: { kind: 'choix', invite: 'Payer ?', options: [{ id: 'oui', label: 'Oui', prix: { montant: { deLEntreprise: { base: 'dernierCout', pct: 10, sorte } }, payeur: 'heros' }, flow: RIEN }, { id: 'non', label: 'Non', flow: ops({ op: 'activitesDIntermede', delta: -1 }) }] },
   guerre: { kind: 'sequence', etapes: [
     ops(marquer('guerre')),
     { kind: 'test', test: { skill: { id: 'intimidation' }, difficulty: 'intermediaire', difficultyBy: [{ cond: marque('levable'), difficulty: 'difficile' }], opposed: {

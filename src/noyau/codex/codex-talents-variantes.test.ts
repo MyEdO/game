@@ -26,7 +26,7 @@ describe('provenance 2 — affichage CODEX (le registre RÉEL noyau/codex/regist
       setRule(ruleOf(id), true);
       const v = talentEffectif(id);
       expect(v.desc).toBeTruthy();
-      expect(v.desc).not.toBe(t.desc); // la variante diffère toujours du texte de base
+      expect(v.desc !== t.desc, `${id} : la forme change de texte quand sa variante le republie`).toBe(t.variants!.some((x) => x.when.rule === ruleOf(id) && x.when.coeur === undefined && x.desc !== undefined));
       expect(codexTalent(id).desc).toBe(v.desc);
       expect(codexTalent(id).source?.page).toBe(v.source.page);
       resetRule(ruleOf(id));

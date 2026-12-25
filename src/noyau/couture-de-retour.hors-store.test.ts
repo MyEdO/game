@@ -35,7 +35,7 @@ import { learnableSpells } from '../engine/grimoire';
 import { itemFromTrappingById } from '../engine/items';
 import { careers } from '../data';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
-import { desDuTest } from '../engine/dice.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import type { Possession } from '../engine/possession';
 
@@ -293,7 +293,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     const cat = banc.getState().catalogue;
     const fiche = collectionDuCatalogue('creatures', cat).find((c) => c.especeDeNaissance && c.specialisationDeDressage)!;
     const nue: Possession & { nature: 'bete' } = { uid: FAMILIER, nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: fiche.id } };
-    const nee = naitreEnPersonnage(nue, choixParDefaut(entreeDe('species', fiche.especeDeNaissance!.id, cat)!, cat), desDuTest, cat);
+    const nee = naitreEnPersonnage(nue, choixParDefaut(entreeDe('species', fiche.especeDeNaissance!.id, cat)!, cat), sourceDeLaGraine, cat);
     return { ...nee, corps: { ...nee.corps, xp: 5000 } };
   };
 
@@ -347,6 +347,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
   const ECRITURES_XP: Record<string, 'depense' | 'moteur' | 'gain' | 'creation' | 'fixture' | 'type' | 'lecture'> = {
     'src/data/schemas/defs/spells.ts | xp: z.number(),': 'type',
     'src/noyau/monde/advancement.ts | xp: number;': 'type',
+    'src/noyau/monde/advancement.ts | xp: () => xp,': 'lecture',
     'src/noyau/pendings.ts | xp: Readonly<Record<string, number>>;': 'type',
     'src/engine/persistence.ts | xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE, choixDeDotation: PERSISTE,': 'type',
     'src/noyau/combatFlow.ts | xp: Object.fromEntries(herosPlaces(get()).flatMap((h) => {': 'lecture',
@@ -358,9 +359,10 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     "src/data/schemas/defs/pregens.ts | xp: { label: 'Expérience actuelle' },": 'type',
     'src/engine/heroDeFiche.ts | xp: fiche.xp ?? 0,': 'creation',
     'src/engine/naissanceDuFamilier.ts | xp: 0,': 'creation',
-    'src/scenes/test-scenarios/_heros.ts | xp: 0,': 'fixture',
     'src/scenes/test-scenarios/magie.ts | sorc.xp = 300;': 'fixture',
     'src/scenes/test-scenarios/voyage.ts | aldric.xp = 300;': 'fixture',
+    'src/scenes/test-scenarios/familiers.ts | h.xp = 2000;': 'fixture',
+    'src/scenes/test-scenarios/entre-deux-aventures.ts | xp: 200,': 'fixture',
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - cost;': 'moteur',
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - v.cost;': 'moteur',
     'src/noyau/monde/planDuNiveau.ts | const credite: Combatant = { ...porte, xp: xp + cout };': 'lecture',

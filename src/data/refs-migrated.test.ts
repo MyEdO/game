@@ -105,7 +105,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
   type Graphie = Record<string, unknown>;
   /** Graphie CIBLE → graphie d'ORIGINE. */
   const versOrigine = (n: Graphie): Graphie => {
-    if ('table' in n || 'connueDuMaitre' in n) return n;
+    if ('table' in n || 'connueDuMaitre' in n || 'formes' in n) return n;
     if ('of' in n) return { choice: (n.of as Graphie[]).map(versOrigine) };
     if ('id' in n) {
       if (n.choix === undefined) return n.spec === undefined ? { ref: { id: n.id } } : { ref: { id: n.id, spec: n.spec } };
@@ -115,7 +115,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
   };
   /** Graphie d'ORIGINE → graphie CIBLE, ENVELOPPE SEULE (la valeur de spéc n'est pas touchée). */
   const versCible = (n: Graphie): Graphie => {
-    if ('table' in n || 'connueDuMaitre' in n) return n;
+    if ('table' in n || 'connueDuMaitre' in n || 'formes' in n) return n;
     if ('choice' in n) return { pick: 1, of: (n.choice as Graphie[]).map(versCible) };
     if ('ref' in n) {
       const r = n.ref as Graphie;

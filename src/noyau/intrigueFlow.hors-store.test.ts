@@ -61,10 +61,10 @@ const poser = (id: string, intrigue: Partial<Intrigue> = {}, plus: Partial<Pose>
   } as Pose]);
 };
 
-function ouvrir(catalogue = CAT, party = [heros(INTRIGANT, HABILE), heros(COMPAGNON)]): void {
+function ouvrir(catalogue = CAT, party = [heros(INTRIGANT, HABILE), heros(COMPAGNON)], cible = 'humain'): void {
   banc = ouvrirLeBanc({ catalogue, graine: 7489, desFixes: true });
   banc.setState({ party });
-  s().chargerLeProjet({ scenes: [scene()], entryId: 'cour', worldMap: null, projet: null, narratif: { ...emptyNarratif(), presetsPnj: [{ id: 'dame', base: { id: 'humain' }, profil: { label: 'Dame Elviel' } }] } });
+  s().chargerLeProjet({ scenes: [scene()], entryId: 'cour', worldMap: null, projet: null, narratif: { ...emptyNarratif(), presetsPnj: [{ id: 'dame', base: { id: cible }, profil: { label: 'Dame Elviel' } }] } });
 }
 beforeEach(() => ouvrir());
 
@@ -158,6 +158,19 @@ describe('en cours de jeu', () => {
     expect(etatDe()).toBe('en-cours');
     denouement();
     expect(etatDe()).toBe('rempli');
+  });
+
+  it('la fiche de la cible naît à la porte des dés au premier acte opposé, et garde ses faces', () => {
+    ouvrir(CAT, undefined, 'bourgmestre');
+    observer(4);
+    persuader(1);
+    expect(intrigue()?.cible.faces, 'aucun acte opposé encore').toBeUndefined();
+    const genres = jouer('sonder', { dr: { acteDIntrigue: -9 } });
+    expect([genres[0], genres.slice(-1)[0]]).toEqual(['naissance', 'acteDIntrigue']);
+    const faces = intrigue()?.cible.faces;
+    expect(Object.keys(faces ?? {})).toHaveLength(genres.filter((k) => k === 'naissance').length);
+    expect(jouer('sonder', { dr: { acteDIntrigue: -9 } }), 'née, elle ne renaît pas').not.toContain('naissance');
+    expect(intrigue()?.cible.faces).toEqual(faces);
   });
 
   it('deux intrigues ouvertes : le joueur choisit celle que l’acte mène', () => {

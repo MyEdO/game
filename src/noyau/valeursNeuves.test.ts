@@ -67,6 +67,7 @@ const CAT = catalogueDeTest({
     id: 'atout-de-l-atelier', type: 'qualities', label: 'Atout de l’atelier', polarite: 'atout', subType: 'arme',
     indice: { label: 'Indice' }, source,
   }],
+  'regles.json': [{ id: 'regle-de-l-atelier', type: 'regles', label: 'Règle de l’atelier', desc: 'Règle de test.', source }],
   'etats.json': [{ id: 'etat-de-l-atelier', type: 'etats', label: 'État de l’atelier', marqueCouleur: '#775533', source }],
   'groups.json': [{ id: 'groupe-de-l-atelier', type: 'groups', label: 'Groupe de l’atelier' }],
   'factions.json': [{ id: 'faction-de-l-atelier', type: 'factions', label: 'Faction de l’atelier', source }],
@@ -250,7 +251,7 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
         ['effet', 'Effet', { kind: 'effet', effet: effet }],
         ['si', 'Si', { kind: 'si', condition: { kind: 'always' }, alors: vide }],
         ['test', 'Test', { kind: 'test', test: {}, reussite: vide, echec: vide }],
-        ['choix', 'Choix', { kind: 'choix', oui: vide, invite: '' }],
+        ['choix', 'Choix', { kind: 'choix', invite: '', options: [{ id: 'oui', label: 'Oui' }, { id: 'non', label: 'Non' }] }],
       ]);
       for (const v of variantes) expect(refusHorsSentinelle(schema, v.valeur, CAT), v.cle).toEqual([]);
     }

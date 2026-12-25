@@ -26,6 +26,7 @@ import { avecLaCompagnie, compagnieParId, designeLaCompagnie, membresDebout } fr
 import { compteLesSiens, rejoindreUnLieu } from './garde';
 import { refuserGeste } from './refusVisible';
 import { monoStep, openSequence } from './rollSeam';
+import { constater } from './viesDesChefs';
 import { designeLeLieu } from './worldMap';
 
 /** La règle de la solde, enjeu de son Test et source de ses lignes. ADE II 08 l.55-56 */
@@ -80,13 +81,14 @@ function laisserPartirLaTroupe(get: Get, set: Set, id: IdDeCompagnie): void {
   const c = garanti(compagnieParId(s, id), id, 'compagnie impayée');
   const depuis = c.position?.lieu ?? s.tourDeCampagne!.trajets[id]?.vers.lieu;
   const hommes = nombreDHommes(c.effectif);
+  constater(get, set, { compagnie: id }, 'sansGages');
   const refuge = depuis === undefined ? undefined : rejoindreUnLieu(get, set, c.faction, depuis, c.effectif!);
   set((x: Jeu) => ({ compagnies: avecLaCompagnie(x.compagnies, id, ({ effectif: _effectif, solde: _solde, ...reste }) => reste) }));
   dire(get, { genre: 'troupe-partie', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, id), hommes, ...(refuge === undefined ? {} : { refuge: designeLeLieu(s.worldMap, refuge) }) });
 }
 
 /** La solde des jours franchis depuis la minute `debut`, à la clôture d'un tour, sous la règle `cout-de-la-guerre` : chaque compagnie hors
- *  d'une garde paie ses hommes en nombre, entiers ou à demi ; une compagnie de l'IA dont la faction compte des hommes à un lieu (`compteLesSiens`)
+ *  d'une garde, et de la faction des déserteurs, qui vit de ce qu'elle prend (`ReglageDuTour.deserteurs`), paie ses hommes en nombre, entiers ou à demi ; une compagnie de l'IA dont la faction compte des hommes à un lieu (`compteLesSiens`)
  *  est payée par lui, valeur maison. Impayés deux jours, ils partent, sauf si son meilleur commandant debout réussit le Test qui les retient
  *  autant de jours que son DR (`retenirLaTroupe`), posé en une séquence. ADE II 08 l.55-56 */
 export function solderLesTroupes(get: Get, set: Set, debut: number): void {
@@ -99,7 +101,7 @@ export function solderLesTroupes(get: Get, set: Set, debut: number): void {
   for (const { id, garde } of get().compagnies) {
     const s = get();
     const c = compagnieParId(s, id)!;
-    if (garde || nombreDHommes(c.effectif) === 0) continue;
+    if (garde || nombreDHommes(c.effectif) === 0 || (c.faction !== undefined && c.faction === s.reglageDuTour?.deserteurs?.faction)) continue;
     const { demie, impayee } = c.solde ?? {};
     const du = fromBrass(Math.ceil((toBrass(soldeDuJour(c, cat)) * jours) / (demie ? 2 : 1)));
     if ((c.pilotage && compteLesSiens(s, c.faction)) || payerLesGages(get, set, du, { compagnie: id }) === null) {
@@ -111,6 +113,7 @@ export function solderLesTroupes(get: Get, set: Set, debut: number): void {
     if (manques < JOURS_SANS_SOLDE || (impayee?.tenueJusquA ?? -1) >= jour) {
       ecrireLaSolde(set, id, { ...c.solde, impayee: { ...impayee, jours: manques } });
       dire(get, { genre: 'solde', numero, compagnie: designeLaCompagnie(s, id), etat: 'impayee', jours: manques });
+      constater(get, set, { compagnie: id }, 'sansGages');
     } else if (impayee?.tenueJusquA !== undefined || !debout.length) laisserPartirLaTroupe(get, set, id);
     else {
       ecrireLaSolde(set, id, { ...c.solde, impayee: { jours: manques } });

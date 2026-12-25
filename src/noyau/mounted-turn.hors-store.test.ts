@@ -12,6 +12,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
 import { testScene } from '../scenes/test-fixture';
 import { nomDe } from '../engine/nom';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -20,13 +21,13 @@ function setup() {
   const hero = tousLesHerosDeScenario(idsDeTest)[0];
   hero.pos = { x: 5, y: 5 };
   hero.initiative = 50;
-  const horse = spawnEnemy({ ref: 'cheval' }, 'horse', { x: 6, y: 5 });
+  const horse = spawnEnemy({ ref: 'cheval' }, 'horse', { x: 6, y: 5 }, sourceDeLaGraine);
   horse.traits = [{ id: 'nerveux' }, { id: 'taille', arg: 'Grande' }, { id: 'dresse-monture' }] as never; // LDB 14 l.182 ; AA 09 l.23
   horse.size = 'grande';
   horse.mountable = true;
   horse.kind = 'heros'; // monture ALLIÉE (on n'enfourche que sa propre équipe)
   horse.initiative = 30;
-  const other = spawnEnemy({ ref: 'humain' }, 'other', { x: 1, y: 1 });
+  const other = spawnEnemy({ ref: 'humain' }, 'other', { x: 1, y: 1 }, sourceDeLaGraine);
   other.initiative = 40;
   const battle = {
     combatants: [hero, horse, other], order: [hero.id, 'other', 'horse'], baseOrder: [hero.id, 'other', 'horse'],

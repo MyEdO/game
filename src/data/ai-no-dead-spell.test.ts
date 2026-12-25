@@ -34,10 +34,11 @@ const caster = (): Combatant => (blessuresSurLeProfil({
 }) as Combatant);
 
 /** Cible ennemie de référence — porte les `onlyGroups` requis par les ops de dégâts du sort, de la Corruption et une
- *  armure de cuir portée, que des Dégâts lus sur la cible et une armure à racornir comptent, un objet magique à suspendre
- *  et une Compétence à voler (placement pertinent ; ISS 09 l.49, Lustria 53 l.73, HEPG 42 l.81, TOS 28 l.115). */
+ *  armure de cuir portée, que des Dégâts lus sur la cible et une armure à racornir comptent, un objet magique à suspendre,
+ *  une Compétence à voler, et focalise (placement pertinent ; ISS 09 l.49, Lustria 53 l.73, HEPG 42 l.81, TOS 28 l.115 ;
+ *  VDM 02 l.326). */
 const enemyTarget = (groups: string[]): Combatant => (blessuresSurLeProfil({
-  id: 'foe', label: 'Cible', kind: 'heros', characteristics: { ...chars(30) }, corruption: 3,
+  id: 'foe', label: 'Cible', kind: 'heros', characteristics: { ...chars(30) }, corruption: 3, focus: { spell: 'dard', dr: 2 },
   wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [MELEE], armour: { ...ARM0 },
   traits: [{ id: 'armure', value: 2, matiere: 'leather' }],
   items: [{ ...itemFromTrappingById('plastron', idsDeTest, undefined, undefined, catalogue)!, equipped: true }, itemFromTrappingById('dague-voleuse-de-chance', idsDeTest, undefined, undefined, catalogue)!],

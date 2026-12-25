@@ -27,8 +27,10 @@ import type { Combatant } from '../../engine/types';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { purgerLHorlogeAuRound } from '../upkeep';
 import { applyTriggeredEffects } from '../triggeredEffects';
+import { TAILLES_DU_BANC } from '../../engine/tailles.testkit';
 
 const livre = {
+  'sizes.json': TAILLES_DU_BANC,
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'etats.json': [COND.inconscient, COND.hemorragique, 'munition-logee'].map((id) => ({
     id, type: 'etats' as const, label: id, nonCumulable: id === COND.inconscient, persistsAfterCombat: true,

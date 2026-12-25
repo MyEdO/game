@@ -66,7 +66,6 @@ function consommer(id: string, trapping: string, d10?: number, d100?: number): {
   const avant = bourse(banc, SOLDAT);
   prendre(id);
   jouer(() => s().fenetreChoisir('butin', 'ligne', garanti(s().pendingLoot, id, 'butin').gear[0].uid, SOLDAT));
-  jouer(() => s().fenetreFermer('butin'));
   const [objet] = objets(SOLDAT, trapping);
   expect(gestesDeLObjet(s(), SOLDAT, objet.uid)?.utiliser, 'le joueur peut le consommer').toMatchObject({ refus: null });
   const usage = jouer(() => s().utiliserLObjet(objet.uid), d10, d100);
@@ -147,7 +146,7 @@ describe('les offres de la taverne', () => {
   it('le guérisseur s’engage aux gages que montre son offre et quitte la taverne ; attendre quatre heures fait venir d’autres clients', () => {
     const [groupe, avant, enseigne] = [s().party.map((h) => h.id), bourse(banc, SOLDAT) + bourse(banc, CHASSEUR), taverne().label];
     const montre = lieuEnVue(s())!.services[0].gestes.find((g) => g.id === 'engager-exotique-guerisseur')?.engage?.gages;
-    expect(prendre('engager-exotique-guerisseur')).toEqual([]);
+    expect(new Set(prendre('engager-exotique-guerisseur').map((e) => e.kind)), 'les dés de sa richesse, eux seuls').toEqual(new Set(['dotationDeLEngage']));
     const guerisseur = garanti(s().party.find((h) => !groupe.includes(h.id)), 'guérisseur', 'engagé');
     expect([guerisseur.kind, guerisseur.gages !== undefined]).toEqual(['heros', true]);
     expect(avant - bourse(banc, SOLDAT) - bourse(banc, CHASSEUR)).toBe(montre);
@@ -175,7 +174,7 @@ describe('les offres de la taverne', () => {
   });
 });
 
-it('anti-grind : tout le chemin nominal tient en dix-sept gestes et neuf étapes', () => {
+it('anti-grind : tout le chemin nominal tient en quinze gestes et neuf étapes', () => {
   tirerLaTaverne();
   consommer('boire-biere', 'biere-pinte');
   consommer('manger-repas-mauvais', 'repas-mauvais');
@@ -187,5 +186,5 @@ it('anti-grind : tout le chemin nominal tient en dix-sept gestes et neuf étapes
   prendre('dormir');
   jouer(() => s().fenetreValider('repos'));
   expect(s().gameTime).toBeGreaterThan(soir);
-  expect([gestes, etapes]).toEqual([17, 9]);
+  expect([gestes, etapes]).toEqual([15, 9]);
 });

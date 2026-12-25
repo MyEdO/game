@@ -1,6 +1,6 @@
 /**
- * Les mécanismes que la Haute Magie apporte aux Sorts : option sous un Test, dissipation, aura qui se renforce, zone errante,
- * quantité tirée une fois, errance, relance gardée d'un Domaine. HEPG 40 ; HEPG 42 ; VDM 02 l.70-97 ; #7492
+ * Les mécanismes que la Haute Magie apporte aux Sorts : option sous un Test, dissipation, aura qui se renforce, zone qui se
+ * déplace, quantité tirée une fois, errance, relance gardée d'un Domaine. HEPG 40 ; HEPG 42 ; VDM 02 l.70-97 ; #7492
  */
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
@@ -11,8 +11,9 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { applyOps, type GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
+import { garanti } from '../lib/garanti';
 import type { Banc } from './banc.testkit';
-import { draineEtapes, type PoseDe } from './cascade.testkit';
+import { draineEtapes } from './cascade.testkit';
 import { risquerLeSurmenage } from './surmenage';
 import { placeCombatant } from './monde/spawn';
 import { enSequence, feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
@@ -30,20 +31,17 @@ const FAVEUR = sortEnCombat('faveur', feuilleDOps('target', { ...affaiblir, mod:
 const PRIERE = sortEnCombat('priere', feuilleDOps('target', { ...affaiblir, characteristic: 'agilite', mod: 10 }), { family: 'invocation', cn: null });
 const DISSIPE_LES_SORTS = sortEnCombat('dissipe-les-sorts', feuilleDOps('target', { op: 'dissiper', sorts: 'tous' }), { duration: { kind: 'instant' } });
 const DISSIPE_LES_PRIERES = sortEnCombat('dissipe-les-prieres', feuilleDOps('target', { op: 'dissiper', prieres: true }), { duration: { kind: 'instant' } });
-const DISSIPE_LA_RESERVE = sortEnCombat('dissipe-la-reserve', feuilleDOps('target', { op: 'dissiper', focalisation: true }), { duration: { kind: 'instant' } });
+const DISSIPE_LA_RESERVE = sortEnCombat('dissipe-la-reserve', feuilleDOps('target', { op: 'interruptFocus', sansContrecoup: true }), { duration: { kind: 'instant' } });
 const AURA = sortEnCombat('aura', enSequence(feuilleDOps('target', { op: 'grantTrait', trait: { id: 'protection', value: 9 } }),
   feuilleDOps('caster', { op: 'effetsDeclenches', effects: [{ trigger: 'onCastResolved', on: 'porteurs', domaines: [HAUTE], flow: feuilleDOps('target', { op: 'indiceMod', trait: { id: 'protection' }, amount: -1 }) }] })), { domainId: { id: HAUTE } });
 const HAUT = sortEnCombat('haut', feuilleDOps('target', AVEUGLE), { domainId: { id: HAUTE } });
-const ERRANT = (nom: string, mouvement: object) => sortEnCombat(nom, enSequence(feuilleDOps('target', AVEUGLE), feuilleDOps('caster', { op: 'zone', shape: 'disc', mouvement })),
-  { target: { kind: 'area', span: 'radius', meters: 2 } });
-const TABLE = { id: 'vdm-mouvements-du-vortex' };
-const VORTEX = ERRANT('vortex', { table: TABLE, trajectoire: { characteristic: 'force-mentale', difficulty: 'accessible' } });
-const TEMPETE = ERRANT('tempete', { table: TABLE });
+const TEMPETE = sortEnCombat('tempete', enSequence(feuilleDOps('target', AVEUGLE),
+  feuilleDOps('caster', { op: 'zone', shape: 'disc', vortex: { mouvements: { id: 'vdm-mouvements-du-vortex' }, auPoint: true } })), { target: { kind: 'area', span: 'radius', meters: 2 } });
 const PARTAGE = sortEnCombat('partage', feuilleDOps('target', { ...affaiblir, mod: 0, tirage: { tire: 'gain', de: { dice: { n: 3, sides: 10 } } } }, { ...affaiblir, characteristic: 'agilite', mod: 0, tirage: { tire: 'gain' } }));
 const pousser = (direction: string) => ({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [{ op: 'push', meters: 4, direction }] }] });
 const errer = (nom: string, direction: string) => sortEnCombat(nom, feuilleDOps('target', { op: 'effetsDeclenches', effects: [{ trigger: 'onTurnStart', on: 'soi', flow: feuilleDOps('target', pousser(direction), { op: 'loseTurn', what: 'movement' }) }] }));
 const ERRE_A_L_EST = errer('erre-a-l-est', 'E');
-const SORTS = [EPROUVE, MALEFICE, FAVEUR, PRIERE, DISSIPE_LES_SORTS, DISSIPE_LES_PRIERES, DISSIPE_LA_RESERVE, AURA, HAUT, VORTEX, TEMPETE, PARTAGE, ERRE_A_L_EST];
+const SORTS = [EPROUVE, MALEFICE, FAVEUR, PRIERE, DISSIPE_LES_SORTS, DISSIPE_LES_PRIERES, DISSIPE_LA_RESERVE, AURA, HAUT, TEMPETE, PARTAGE, ERRE_A_L_EST];
 
 const ouvrirLeCombat = (cible: SurchargeDeCombattant = {}, autres: Combatant[] = []) => ouvrirLeCombatDeSorts(SORTS, cible, autres);
 const portes = (c: Combatant) => (c.activeEffects ?? []).map((e) => e.sourceSpellId);
@@ -68,8 +66,8 @@ describe('Mécanismes de la Haute Magie', () => {
     incanterEnCombat(banc, DISSIPE_LES_PRIERES);
     expect(portes(acteur('cible'))).toEqual([MALEFICE.id]);
     acteur('cible').focus = { spell: MALEFICE.id, dr: 5 };
-    incanterEnCombat(banc, DISSIPE_LA_RESERVE);
-    expect(acteur('cible').focus).toBeUndefined();
+    const vues = incanterEnCombat(banc, DISSIPE_LA_RESERVE).map((e) => e.kind);
+    expect([acteur('cible').focus, vues]).toEqual([undefined, []]);
   });
 
   it('l’aura se renforce à chaque autre Sort du Domaine, jamais à elle-même ni à un Sort d’ailleurs (HEPG 42 l.197)', () => {
@@ -92,36 +90,19 @@ describe('Mécanismes de la Haute Magie', () => {
   });
 });
 
-describe('Zone errante (VDM 02 l.70-97)', () => {
+describe('Zone posée où le Sort est lancé, puis déplacée comme un vortex (HEPG 42 l.225)', () => {
   poserLesSorts(...SORTS);
-  const zone = (banc: Banc) => banc.getState().battle?.zones?.[0];
-  const parGenre = (des: Record<string, number>): PoseDe => (e) => des[e.kind];
+  const vortex = (banc: Banc) => garanti(banc.getState().battle?.zones?.[0]?.vortex, TEMPETE.id, 'vortex');
 
-  it('le Test de trajectoire réussi, elle part au cap choisi et frappe ce qu’elle balaie', () => {
+  it('sans Test ni touche à la pose, elle part à la direction tirée dès la fin du tour de son lanceur', () => {
     const { banc, acteur } = ouvrirLeCombat();
-    incanterEnCombat(banc, VORTEX, { poser: parGenre({ trajectoireDeZone: 1, mouvementDeZone: 10 }) });
-    expect([zone(banc)?.errance?.centre.y, zone(banc)!.errance!.centre.x > 9, stacks(acteur('cible'), 'aveugle'), stacks(acteur('lanceur'), 'aveugle')]).toEqual([6, true, 1, 0]);
-  });
-
-  it('le Test raté, la table donne son cap : 1 la défait, 5 la fait frapper sur place, 9 la ramène sur le lanceur', () => {
-    const jouer = (direction: number) => {
-      const { banc, acteur } = ouvrirLeCombat();
-      let n = 0;
-      incanterEnCombat(banc, VORTEX, { poser: (e) => (e.kind === 'trajectoireDeZone' ? 99 : e.kind === 'mouvementDeZone' ? (n++ ? 10 : direction) : undefined) });
-      return [!!zone(banc), stacks(acteur('cible'), 'aveugle'), stacks(acteur('lanceur'), 'aveugle')];
-    };
-    expect([jouer(1), jouer(5), jouer(9)]).toEqual([[false, 0, 0], [true, 1, 0], [true, 1, 1]]);
-  });
-
-  it('sans trajectoire, elle ne bouge qu’à la fin du Tour de son lanceur (HEPG 42 l.225)', () => {
-    const { banc, acteur } = ouvrirLeCombat();
-    incanterEnCombat(banc, TEMPETE);
-    expect(stacks(acteur('cible'), 'aveugle')).toBe(0);
-    const depart = { ...zone(banc)!.errance!.centre };
+    const vues = incanterEnCombat(banc, TEMPETE);
+    expect([vues.filter((v) => v.kind.startsWith('vortex')), stacks(acteur('cible'), 'aveugle')]).toEqual([[], 0]);
+    const depart = { ...vortex(banc).centre };
+    expect(depart).toMatchObject({ x: 9, y: 6 });
     banc.getState().terminerLeTour();
-    let n = 0;
-    draineEtapes(banc.getState, 40, (e) => (e.kind === 'mouvementDeZone' ? (n++ ? 10 : 4) : undefined));
-    expect([zone(banc)!.errance!.centre.x > depart.x, stacks(acteur('cible'), 'aveugle')]).toEqual([true, 1]);
+    draineEtapes(banc.getState, 40, (e) => ({ vortexDirection: 4, vortexDistance: 10 })[e.kind as string]);
+    expect([vortex(banc).centre.x > depart.x, stacks(acteur('cible'), 'aveugle')]).toEqual([true, 1]);
   });
 });
 
@@ -157,8 +138,8 @@ describe('Relances gardées pour un Domaine (HEPG 40)', () => {
     const lanceur = acteur('lanceur');
     tracer(lanceur, 6);
     expect(runes(lanceur)).toBe(4);
-    expect([consommerLaRelance(lanceur, 'langue', true, 'feu'), consommerLaRelance(lanceur, 'langue', true), runes(lanceur)]).toEqual([null, null, 4]);
-    expect([!!consommerLaRelance(lanceur, 'langue', true, HAUTE), runes(lanceur)]).toEqual([true, 3]);
+    expect([consommerLaRelance(lanceur, 'langue', true, { domaine: 'feu' }), consommerLaRelance(lanceur, 'langue', true), runes(lanceur)]).toEqual([null, null, 4]);
+    expect([!!consommerLaRelance(lanceur, 'langue', true, { domaine: HAUTE }), runes(lanceur)]).toEqual([true, 3]);
   });
 
   it('perdues hors de portée de bras, gardées à un pas', () => {

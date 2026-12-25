@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { joueurDeCampagne } from '../../../hotes/pions/joueurDeCampagne';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
-import { partieJoueurA, verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { partieJoueurA, recruterUnPretire, verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { flowFromEffects } from '../../../src/noyau/index';
 import type { GameOp } from '../../../src/engine/ops';
@@ -34,8 +34,8 @@ describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {
     const clic = (sel: string) => section.querySelector<HTMLElement>(sel)!.click();
     const depart = campagne.ouvrir(1).partie.etat().worldMap!.places.find((l) => l.label === 'Roche Noire')!;
     ouverte!.partie.fermer();
-    joueurDeCampagne(campagne, contenu, null, () => {}).depuisLaCarte(section, depart.id, depart.label, () => {});
-    clic('[data-jeu*="recruterLeHeros"]:enabled');
+    joueurDeCampagne(campagne, contenu, null, () => {}, () => 1).depuisLaCarte(section, depart.id, depart.label, () => {});
+    recruterUnPretire(section);
     clic('[data-geste=commencer]:enabled');
     const etat = () => ouverte.partie.etat();
     const cat = etat().catalogue;
@@ -55,7 +55,7 @@ describe('La promenade de la partie joueur', () => {
   it('à l’écran du lieu, le groupe parti peut parcourir la ville à pied (#7142)', () => {
     const { page, clic } = partieJoueurA(demarrer, 'Roche Noire');
     expect(page.querySelector('[data-parcourir]'), 'fermée tant que le groupe se compose').toBeNull();
-    clic('[data-jeu*="recruterLeHeros"]:enabled');
+    recruterUnPretire(page);
     clic('[data-geste=commencer]:enabled');
     expect(page.querySelector('.lieu-ouvert [data-parcourir]')).not.toBeNull();
     page.remove();
@@ -77,8 +77,8 @@ describe('Le groupe tombé hors combat, à la partie joueur', () => {
     const depart = campagne.ouvrir(1).partie.etat().worldMap!.places.find((l) => l.label === 'Roche Noire')!;
     ouverte!.partie.fermer();
     const retour = vi.fn();
-    joueurDeCampagne(campagne, contenu, stockage, () => {}).depuisLaCarte(section, depart.id, depart.label, retour);
-    $('[data-jeu*="recruterLeHeros"]:enabled')!.click();
+    joueurDeCampagne(campagne, contenu, stockage, () => {}, () => 1).depuisLaCarte(section, depart.id, depart.label, retour);
+    recruterUnPretire(section);
     $('[data-geste=commencer]:enabled')!.click();
     const avant = stockage.getItem(cle);
     expect(avant, 'témoin : le groupe sauvé').toBeTruthy();

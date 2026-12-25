@@ -22,6 +22,7 @@ import {
 import { livrerBataille } from '../bataille';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { sceneDuPaquet } from '../contenu';
+import { SIGNALEMENT } from '../../../hotes/kit/signalement';
 import { pageDeGestion, vueDeGestion } from '../../../hotes/pions/partieDeGestion';
 import { demarrer, gestion } from '../page';
 import { entreeDeLAccueil, quitterLAccueil } from '../../../hotes/pions/accueil.testkit';
@@ -309,8 +310,8 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
 
   it('la bataille contre une bande adverse levée se joue dans l’écran de combat et se solde ; le mort du groupe renvoyé, son bien à la compagnie ; puis une nuit', () => {
     let mort = '';
-    // La graine 1 : le chef, qui prend le butin, survit à la bataille.
-    const stockage = stockageDUneBande(1, MEMBRES_POUR_LIVRER + 1, (o) => {
+    // La graine 3 : le chef, qui prend le butin, survit à la bataille.
+    const stockage = stockageDUneBande(3, MEMBRES_POUR_LIVRER + 1, (o) => {
       expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
       const h = o.partie.etat().party[1]!;
       mort = h.id;
@@ -534,7 +535,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(livrer(p)?.disabled).toBe(false);
     expect(p.$('.pause [data-piece="entrees"]'), 'le menu de la partie reste fermé').toBeNull();
     p.cliquer(p.$('.vue .coin-de-partie [data-geste="menu"]'));
-    expect([...p.racine.querySelectorAll('.pause [data-piece="entrees"] button')].map((b) => b.textContent), 'le menu de la partie voile la page : reprendre, puis ce que la page sert').toEqual([t('ecran.partie.reprendre'), t('ecran.partie.sauvegardes'), t('ecran.partie.reglages'), t('ecran.partie.quitter')]);
+    expect([...p.racine.querySelectorAll('.pause [data-piece="entrees"] button')].map((b) => b.textContent), 'le menu de la partie voile la page : reprendre, puis ce que la page sert').toEqual([t('ecran.partie.reprendre'), t('ecran.partie.sauvegardes'), t('ecran.partie.reglages'), SIGNALEMENT.cadres[0].ruban, t('ecran.partie.quitter')]);
     p.cliquer(p.$('.pause [data-id="sauvegardes"]'));
     expect(p.$('.pause [data-piece="entrees"]'), 'un geste joué referme le menu').toBeNull();
     p.cliquer(p.$('.vue [data-id="sauvegarder/2"]'));
@@ -612,6 +613,20 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     const touche = o.partie.etat().party.find((x) => x.id === h.id)!;
     expect([!!touche.dead, touche.wounds.current], 'témoin : le membre vivant, à 0 Blessure').toEqual([false, 0]);
     expect(refusDeLivrer(o.partie.etat())).toBe(t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER }));
+    o.partie.fermer();
+  });
+
+  it('un objet posé au bourg y est encore quand la bande revient des ruines (#7589)', () => {
+    const o = ouvrir(3);
+    leverLaBande(o, MEMBRES_POUR_LIVRER);
+    expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
+    const porteur = o.partie.etat().party.find((h) => h.items?.length)!;
+    const { uid } = porteur.items![0];
+    const auSol = () => Object.values(o.partie.etat().objetsAuSol).flat().map((i) => i.uid);
+    jouerLeJeu(o, { type: 'poserLObjet', args: [uid] }, null);
+    expect(auSol()).toEqual([uid]);
+    for (const id of ['ruines', 'bourg'] as const) expect(o.partie.entrer({ scene: sceneDuPaquet(id) }).issue).toBe('appliquee');
+    expect([auSol(), Object.keys(o.partie.etat().objetsAuSol).every((id) => o.partie.etat().scene?.entities.some((e) => e.id === id))]).toEqual([[uid], true]);
     o.partie.fermer();
   });
 
@@ -752,8 +767,15 @@ it('le journal d’une bande reprise garde la date de chaque jour (MyEdO/game#71
   o.partie.fermer();
 });
 
-/** De quoi tuer chaque membre du groupe, tous ses Points de Destin dépensés. */
-const MORT_DU_GROUPE = { type: 'ops' as const, on: 'groupe' as const, ops: Array.from({ length: 6 }, () => ({ op: 'kill' as const })) };
+/** De quoi tuer chaque membre du groupe, à bout de Points de Destin. LDB 17 l.29-32 */
+const MORT_DU_GROUPE = { type: 'ops' as const, on: 'groupe' as const, ops: [{ op: 'kill' as const }] };
+
+describe('la bande qui ne s’ouvre pas (MyEdO/game#7810)', () => {
+  it('le démarrage échoue, que la page construite dit au joueur', async () => {
+    const ouvrirEnEchec = () => { throw new Error('coupure'); };
+    await expect(pageDeGestion({ ...gestion, ouvrir: ouvrirEnEchec })(document.createElement('main'), stockageEnMemoire(), 1)).rejects.toThrow('coupure');
+  });
+});
 
 describe('la bande anéantie hors combat (MyEdO/game#7160)', () => {
   it('la bannière « Le groupe a péri » tient l’écran ; « Retour au menu » rend l’écran titre, la sauvegarde reste celle d’avant la mort', () => {
@@ -788,6 +810,7 @@ describe('la bande tuée jusqu’au dernier en bataille (MyEdO/game#6891)', () =
     for (const h of o.partie.etat().party) h.fate = 0;
     const { entree, terminer } = gestion.bataille.ouvrir(o);
     jouerLeCombat(o, [entree]);
+    for (const h of o.partie.etat().party) h.fate = 0;
     o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([MORT_DU_GROUPE]) });
     expect(o.partie.etat().partyWiped, 'témoin : rien n’a encore constaté la bande').toBeFalsy();
     terminer(() => {});
@@ -801,7 +824,7 @@ describe('le seul survivant d’une bataille, un homme de main Inconscient (#716
   sousLaCadence('auto');
 
   it('prend la tête de la bande : l’interlude ne le congédie pas, faute de paie, et s’ouvre sur lui', () => {
-    const o = ouvrir(12);
+    const o = ouvrir(1);
     leverLaBande(o, MEMBRES_POUR_LIVRER);
     const party = o.partie.etat().party;
     const seul = party[party.length - 1].id;

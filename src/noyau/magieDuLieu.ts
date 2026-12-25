@@ -24,18 +24,25 @@ function dansSonRayon(etat: Pick<Jeu, 'scene' | 'battle' | 'partyPos'> & { reado
   return !!ici && !!occ.case && combatantsWithinRadius(etat.scene, occ.case, porteeEnCases(valeurSansTirage(rayon, lanceur, cat), echelleDe(etat.scene)), [{ ...lanceur, pos: ici }], () => true).length > 0;
 }
 
+type EtatDuLieu = Pick<Jeu, 'scene' | 'interlude' | 'enSceneDepuis' | 'travelPlan' | 'travelRecap'>;
+
 /**
- * L'état magique du lieu de `etat`, vide en intermède (LDB 23 l.5) et hors de toute scène. La scène quittée reste en état
+ * La scène où se tient le groupe de `etat`, `null` en intermède (LDB 23 l.5) et hors de toute scène. La scène quittée reste en état
  * pendant le trajet et jusqu'à l'écran du lieu d'arrivée (`enSceneDepuis` nul) : elle n'y vaut pas. La scène d'une
- * péripétie s'ouvre en plein voyage (`TravelPlan.interrupted`), une fois son récit acquitté (`travelRecap`). S'y ajoutent
- * les phénomènes que l'op `phenomene` a posés ou neutralisés pour `lanceur`, ou pour tout le lieu sur l'un des présents ; un
- * phénomène à `rayon` n'y vaut que pour un lanceur qui se tient dans ce rayon de sa case. TT 11 l.444
+ * péripétie s'ouvre en plein voyage (`TravelPlan.interrupted`), une fois son récit acquitté (`travelRecap`).
  */
-export function magieDuLieu(
-  etat: Pick<Jeu, 'scene' | 'interlude' | 'enSceneDepuis' | 'travelPlan' | 'travelRecap' | 'battle' | 'party' | 'partyPos'> & { readonly catalogue?: Catalogue }, lanceur: Combatant,
-): MagicEnvironment {
+export function sceneDuLieu(etat: EtatDuLieu): Jeu['scene'] {
   const enScene = etat.enSceneDepuis !== null || (etat.travelPlan?.interrupted === true && !etat.travelRecap);
-  const declare: MagicEnvironment = (enScene && !etat.interlude && etat.scene?.magie) || {};
+  return enScene && !etat.interlude ? etat.scene : null;
+}
+
+/**
+ * L'état magique du lieu de `etat`, vide hors de toute scène (`sceneDuLieu`). S'y ajoutent les phénomènes que l'op `phenomene` a posés ou
+ * neutralisés pour `lanceur`, ou pour tout le lieu sur l'un des présents ; un phénomène à `rayon` n'y vaut que pour un lanceur qui se
+ * tient dans ce rayon de sa case. TT 11 l.444
+ */
+export function magieDuLieu(etat: EtatDuLieu & Pick<Jeu, 'battle' | 'party' | 'partyPos'> & { readonly catalogue?: Catalogue }, lanceur: Combatant): MagicEnvironment {
+  const declare = sceneDuLieu(etat)?.magie ?? {};
   const lieu = declare.phenomena ? { ...declare, phenomena: declare.phenomena.filter((o) => dansSonRayon(etat, o, lanceur)) } : declare;
   const presents = etat.battle?.combatants ?? etat.party;
   const effets = [

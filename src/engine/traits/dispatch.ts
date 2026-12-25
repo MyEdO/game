@@ -126,6 +126,8 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   metiers: 'specSrc.metier',
   lieuxDeLaCarte: 'specSrc.lieu',
   creatures: 'specSrc.creature',
+  runes: 'specSrc.rune',
+  runesMajeures: 'specSrc.runeMajeure',
 };
 
 /** Le nom de ce que désigne la source de spécialisations `src` (« Potion »). */
@@ -166,7 +168,9 @@ export function traitPassiveMods(traits: TraitsDesignes | undefined, cat: Catalo
     // `src` = LE trait émetteur : c'est lui qui NOMME la composante d'un détail de jet (« +10 Dressé
     // pour divertir ») et ouvre sa fiche — jamais le repli de famille (`passivePartLine`).
     const src = { category: 'traits', id: t.id } as const;
+    const indice = 'value' in t && typeof t.value === 'number' ? t.value : 0;
     for (const brut of def?.passive ?? []) {
+      if ('indiceMin' in brut && indice < (brut.indiceMin ?? 0)) continue;
       const op = selonLArg(brut, t, cat);
       if (op) out.push({ op, kind: 'intrinseque', src });
     }

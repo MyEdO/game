@@ -44,9 +44,9 @@ describe('displaceSmaller — ne dégage que sur SON étage (#802)', () => {
     const sameFloor = mk('s', 5, 5, undefined, { size: 'petite' });
     const upperFloor = mk('u', 5, 5, 1, { size: 'petite' });
     const b = battle([sameFloor, upperFloor]);
-    const get: Get = () => ({ scene, battle: b }) as unknown as JeuDuNoyau;
+    const get: Get = () => ({ scene, battle: b, possessions: [] }) as unknown as JeuDuNoyau;
 
-    const moved = displaceSmaller(get, mover);
+    const moved = displaceSmaller(get, () => {}, mover);
 
     expect(moved).toBe(true);
     expect(upperFloor.pos).toEqual({ x: 5, y: 5, z: 1 }); // intact : autre étage, hors d'atteinte
@@ -81,7 +81,7 @@ describe('le grand corps prend la case d’une cible tuée sans sortir du platea
     const d = dragon();
     const petit = mk('g', 2, 10, undefined, { size: 'grande' });
     const b = battle([d, petit]);
-    expect(displaceSmaller((() => ({ scene, battle: b, catalogue: cat })) as unknown as Get, d)).toBe(true);
+    expect(displaceSmaller((() => ({ scene, battle: b, possessions: [], catalogue: cat })) as unknown as Get, () => {}, d)).toBe(true);
     expect(footprintsOverlap(d.pos!, 3, petit.pos!, 2)).toBe(false);
     expect(petit.pos!.y).toBeLessThanOrEqual(10);
   });

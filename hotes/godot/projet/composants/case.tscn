@@ -57,6 +57,11 @@ offset_right = 9.0
 offset_bottom = 9.0
 mouse_filter = 2
 
+[node name="touche" type="Node" parent="Presser/Rang"]
+script = ExtResource("1_liaison")
+champ = "touche"
+propriete = &"visible"
+
 [node name="Disque" type="Panel" parent="Presser/Rang"]
 offset_right = 34.0
 offset_bottom = 34.0

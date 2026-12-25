@@ -16,6 +16,7 @@ import { findSpellById } from '../../data';
 import type { Scene } from '../monde/scene';
 import type { Weapon } from '../../engine/types';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from '../sortDeTest.testkit';
+import { voileDuLieu } from '../meteoDuLieu';
 
 /**
  * #4127 : les mesures du combat lisent l'échelle de la scène (`sceneMetresPerTile`). LDB 15 l.12 ; LDB 46 l.156 ; LDB 62 l.163.
@@ -86,7 +87,7 @@ describe('#4127 — une scène à 10 m par case', () => {
     poser(H, { x: 2, y: 2 });
     poser(T!, { x: 5, y: 5 });
     poser(E, { x: 5 + portee, y: 5 });
-    const candidats = () => counterspellCandidates(banc.getState().battle, banc.getState().scene, H, T!, banc.getState().catalogue).map((c) => c.id);
+    const candidats = () => counterspellCandidates(banc.getState().battle, banc.getState().scene, (c) => voileDuLieu(banc.getState(), c), H, T!, banc.getState().catalogue).map((c) => c.id);
     expect(candidats()).toContain(E.id);
     poser(E, { x: 5 + portee + 1, y: 5 });
     expect(candidats()).not.toContain(E.id);

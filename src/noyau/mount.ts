@@ -21,7 +21,7 @@ import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { bonusDeForce } from '../engine/characteristics';
 import { assertAttackWeapon } from '../engine/combat';
 import { ligneDeRegle, rangeeDeRegle } from '../engine/reglesChiffrees';
-import { cibleDeMeleeOuverte, disengageFrom, isEngagedWith, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
+import { cibleDeMeleeOuverte, detourneDe, disengageFrom, isEngagedWith, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
 import { Scene, heightAt, isWalkable } from './monde/scene';
 import { gradeBetween } from './monde/relief';
 import { gacherLaVisee } from './visee';
@@ -98,11 +98,11 @@ export function courtSansAction(battle: BattleState, c: Combatant, cat: Catalogu
 
 /** Les adversaires que `monture` peut frapper à son Allonge, moins `exclus`. Dressée pour la guerre, ou de tour
  *  propre (`isControlledMount`), tous ; sinon ceux qui se sont Engagés avec elle, à défaut tous, à défaut aucun si elle est
- *  Nerveuse. AA 09 l.44-53 ; LDB 13 l.169-171 */
+ *  Nerveuse. AA 09 l.44-53 ; LDB 13 l.169-171 ; LDB 09 l.219 */
 export function ciblesDeLaMonture(scene: Scene | null, battle: BattleState, monture: Combatant, cat: Catalogue, exclus: readonly string[] = []): Combatant[] {
   const allonge = meleeReachTiles(monture.weapons, echelleDe(scene));
   const aPortee = battle.combatants.filter((c) => campOf(c) !== campOf(monture) && !isOutOfAction(c, cat) && !!c.pos && !exclus.includes(c.id)
-    && cibleDeMeleeOuverte(monture, c, battle.combatants, cat) && distanceDeContact(scene, monture, c, cat) <= allonge);
+    && !detourneDe(monture, c, battle.combatants, cat) && cibleDeMeleeOuverte(monture, c, battle.combatants, cat) && distanceDeContact(scene, monture, c, cat) <= allonge);
   if (!montureNonDressee(monture, cat) || !isControlledMount(monture, cat)) return aPortee;
   const assaillants = aPortee.filter((c) => isEngagedWith(monture, c, cat));
   return assaillants.length || isSkittishMount(monture.traits, cat) ? assaillants : aPortee;

@@ -23,7 +23,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { narratifSchema, type Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { traitsPsyPossedes } from '../engine/psychology';
+import { ciblesDeRancune, traitsPsyPossedes } from '../engine/psychology';
 import type { Combatant } from '../engine/types';
 import { lireSave, snapshotSave } from './persistance/save';
 import { garanti } from '../lib/garanti';
@@ -57,7 +57,7 @@ const AMBITIONS = [
 /** Le banc au cœur 5e, `e1`, `e2` et `h1`, elfes ceux d'`elfes`. */
 function ouvrir(elfes: readonly string[] = ['e1', 'e2']): Banc {
   resetSceneRegistry();
-  const banc = ouvrirLeBanc({ etat: { tientUneReserve: true }, catalogue: CAT, graine: 3, desFixes: true });
+  const banc = ouvrirLeBanc({ catalogue: CAT, graine: 3, desFixes: true });
   const scene = emptyScene('scene', 12, 12);
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
   banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'scene', worldMap: null, narratif: { ...emptyNarratif(), ambitions: AMBITIONS }, projet: null });
@@ -87,6 +87,15 @@ describe('l’offenseur mort, son héritier (DPG 22 l.53)', () => {
     expect(cibles(banc, 'e1')).toEqual(['@fils']);
     lever(banc, 'fils-mort');
     expect(cibles(banc, 'e1')).toEqual(['@petit-fils']);
+  });
+
+  it('la rune de Rancune se renomme contre l’offenseur du moment (DPG 34 l.53)', () => {
+    const banc = ouvrir(), renommables = () => ciblesDeRancune(heros(banc, 'e1'), CAT);
+    expect(renommables()).toEqual([]);
+    prendre(banc, 'e1', 'affront');
+    relire(banc);
+    lever(banc, 'pere-mort');
+    expect(renommables()).toEqual(['@fils']);
   });
 
   it('refusés : un héritier sans Cible, et celui que sa mort ne règle pas quand celle de la Cible règle', () => {
@@ -306,7 +315,7 @@ describe('le sang versé (DPG 22 l.53)', () => {
       const banc = ouvrir();
       const achats = [{ talentId: TALENT, spec: 'peau-verte', times: 1 }, { talentId: TALENT, spec: TRIBU, times: 1 }];
       banc.setState((s) => ecrireActeur(s, 'e1', (h) => ({ ...h, talents: achats } as typeof h)));
-      const achat = (spec: string) => refusDAcquerirLeTalent(heros(banc, 'e1'), TALENT, spec, CAT)?.motif;
+      const achat = (spec: string) => refusDAcquerirLeTalent({ ...heros(banc, 'e1'), species: 'nains' }, TALENT, spec, CAT)?.motif;
       expect([achat('peau-verte'), achat('mort-vivant')]).toEqual(['progressionRefusee', undefined]);
       vaincre(banc, ...['x0', 'x1', 'x2'].map((id) => ({ id, groups: ['peau-verte', TRIBU] })));
       expect(xp(banc)).toEqual([70, 0, 0]);

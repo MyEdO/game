@@ -2,13 +2,15 @@
 // fois dans la page construite, son état de module compris ; seul le module d'entrée de la page en est le point
 // d'entrée (`import.meta.main`) ; la page est un document complet, en mode standard et en UTF-8. #5547 ;
 // MyEdO/game#6695, MyEdO/game#5742
+import { randomBytes } from 'node:crypto'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { construireUnePage, construireUnePlanche, deposerLesRessourcesDImmersion } from './construire-une-page.mjs'
+import { clotureDImports } from '../guards/lib/importGraph.mjs'
 import { cheminDuDepot, fichiersAdresses } from '../source/adresses.mjs'
 import { auChemin } from '../../src/lib/objet.mjs'
 
@@ -26,7 +28,7 @@ test('la page et la façade lisent le même état d’un module qu’elles tiren
     const html = readFileSync(join(sortie, 'index.html'), 'utf8')
     assert.ok(html.includes('<title>A &amp; &lt;B&gt;</title>'))
     assert.match(html, /^<!doctype html><html lang="fr"><head><meta charset="utf-8">/)
-    assert.deepEqual([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['kit.css', 'pions.css'])
+    assert.deepEqual([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['kit.css', 'pions.css', 'noyau.js'])
     const styles = readFileSync(join(sortie, 'pions.css'), 'utf8')
     assert.match(styles, /\.page-de-campagne/)
     assert.match(styles, /main\[data-theme="gestion"\]/)
@@ -65,6 +67,59 @@ test('la page sert la prose adressée de la donnée qu’elle tire, chaque adres
     const { donnee } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
     const sansProse = adresses.filter(({ chemin }) => typeof auChemin(donnee, [...pasDuChemin(chemin), 'desc']) !== 'string').map(({ id }) => id)
     assert.deepEqual(sansProse, [], `${fichier} : prose adressée absente de la page`)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
+test('les longs textes et les dessins de la donnée sortent du paquet, et se lisent à leur place (#7810)', async () => {
+  const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
+  try {
+    const source = cheminDuDepot('src/data/garde-robe.json')
+    writeFileSync(join(racine, 'page.ts'), `export { default as donnee } from ${JSON.stringify(source)};\n`)
+    writeFileSync(join(racine, 'facade.ts'), 'export const facade = true;\n')
+    const sortie = join(racine, 'dist')
+    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Dessins', theme: 'gestion' })
+    const attendue = JSON.parse(readFileSync(source, 'utf8'))
+    const dessins = attendue.flatMap((e) => (e.svg ? [e.svg] : []))
+    assert.ok(dessins.length > 50)
+    const paquet = ['noyau.js', 'jeu.js'].map((f) => readFileSync(join(sortie, f), 'utf8')).join('')
+    assert.deepEqual(dessins.filter((svg) => svg.length > 160 && paquet.includes(JSON.stringify(svg).slice(1, 80))), [])
+    const { donnee } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
+    assert.deepEqual(Object.keys(donnee[0]), Object.keys(attendue[0]))
+    assert.deepEqual(donnee, attendue)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
+test('une page dont l’entrée attend un paquet trop lourd ne se construit pas (#7810)', async () => {
+  const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
+  try {
+    writeFileSync(join(racine, 'lourd.ts'), `export const lourd = ${JSON.stringify(randomBytes(5_000_000).toString('base64'))};\n`)
+    writeFileSync(join(racine, 'page.ts'), "export { lourd } from './lourd';\n")
+    writeFileSync(join(racine, 'index.html'), '')
+    writeFileSync(join(racine, 'page.css'), '')
+    const page = { racine, sortie: join(racine, 'dist'), entree: 'page.ts', feuilles: ['page.css'] }
+    await assert.rejects(construireUnePlanche(page), /octets sous gzip à télécharger avant le premier écran/)
+    writeFileSync(join(racine, 'page.ts'), "export const ouvrir = () => import('./lourd');\n")
+    await construireUnePlanche(page)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
+test('toute page qui porte l’écran de combat porte les feuilles du menu qu’il ouvre', async () => {
+  const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
+  try {
+    for (const f of ['page.ts', 'facade.ts']) writeFileSync(join(racine, f), 'export const rien = true;\n')
+    for (const theme of ['edition', 'gestion', 'atelier', 'aventure']) {
+      const sortie = join(racine, theme)
+      await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: theme, theme })
+      const styles = readFileSync(join(sortie, 'pions.css'), 'utf8')
+      const portees = ['pions/pions.css', 'kit/ouverture.css', 'kit/options.css'].filter((f) => styles.includes(readFileSync(cheminDuDepot(`hotes/${f}`), 'utf8').trim()))
+      assert.equal(portees.length, 3, `${theme} : ${portees.join(', ')}`)
+    }
   } finally {
     rmSync(racine, { recursive: true, force: true })
   }
@@ -147,4 +202,15 @@ test('un habitant dont l’index ne porte pas `redistribution: true` fait échou
       rmSync(source, { recursive: true, force: true })
     }
   }
+})
+
+test('le fil de fond du bâti se charge sans aucune donnée de règles : chaque fil la garderait en mémoire (#7374)', () => {
+  const modules = [...clotureDImports(['hotes/immersion/filDuBati.ts'], { racine: fileURLToPath(new URL('../..', import.meta.url)), typesEffaces: true })]
+  assert.ok(modules.includes('src/noyau/monde/bati/maison.ts'))
+  assert.deepEqual(modules.filter((m) => m.endsWith('.json') || m === 'src/data/catalogueDuProcessus.ts' || m === 'src/data/index.ts'), [])
+})
+
+test('le fil des dessins servis ne charge du noyau que leur lecture (#7374)', () => {
+  const modules = [...clotureDImports(['hotes/immersion/filDesDessins.ts'], { racine: fileURLToPath(new URL('../..', import.meta.url)), typesEffaces: true })]
+  assert.deepEqual(modules.filter((m) => !m.startsWith('hotes/immersion/')), ['src/noyau/monde/bati/dessinsServis.ts'])
 })

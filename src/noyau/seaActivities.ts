@@ -1,6 +1,6 @@
 /** MDG 15 l.266-272 */
 import { activityById, activitiesFor, travelActivitySpec, type ActivityDef } from '../engine/activities';
-import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIssue';
+import { appliquerIssueActivite, applyOpsDeLActivite } from './activityIssue';
 import { issueDeTest } from '../engine/issueDeTest';
 import { pushStep } from './cascade';
 import { peutTenter, refusNePeutTenter } from '../engine/skills';
@@ -383,7 +383,7 @@ function suiteDEntretien(step: CascadeStep): SuiteDEntretien | undefined {
 }
 
 function refusDesTestsDEntretien(hero: Combatant, def: ActivityDef, cat: Catalogue): RaisonDuRefus | undefined {
-  const spec = travelActivitySpec(hero, def);
+  const spec = travelActivitySpec(hero, def, { contexte: 'reparation' }, cat);
   return spec?.refus ?? (spec?.target == null || !texteDeLEnjeu({ dataset: 'activite', kind: def.id }, cat) ? { motif: 'entretienIndisponible' } : undefined);
 }
 
@@ -458,13 +458,13 @@ function testDEntretien(
   get: Get, hero: Combatant, def: ActivityDef, kind: 'merEntretienUsure' | 'merEntretienCritique',
   etat: EtatDEntretien, meta: CascadeStep['meta'],
 ): BuiltCascadeStep | undefined {
-  const spec = travelActivitySpec(hero, def, { mods: etat.mod.mods }, get().catalogue);
+  const spec = travelActivitySpec(hero, def, { mods: etat.mod.mods, contexte: 'reparation' }, get().catalogue);
   const modificateurDR = sommeDesModificateursDR(etat.mod.modsDR);
   if (!spec || spec.target == null || spec.refus) return undefined;
   const label = kind === 'merEntretienUsure'
     ? t('sact.entretienUsure') : t('sact.entretienCritique', { note: noteDuCritiqueDeNavire(String(meta?.cibleCritique), get().catalogue) });
   return monoStep({
-    id: idDansLaSequence(get, kind, 'seaActivities'), kind, actor: hero, icon: ICONE_ENTRETIEN,
+    id: idDansLaSequence(get, kind, 'seaActivities'), kind, actor: hero, icon: ICONE_ENTRETIEN, contexte: 'reparation',
     label: composeRollLabel(hero, label, spec.test, get().catalogue),
     difficulty: kind === 'merEntretienCritique' ? 'difficile' : spec.difficulty,
     ligne: { test: spec.test, surLaCible: spec.mods },
@@ -678,7 +678,7 @@ function appliquerEntretien(get: Get, set: Set, step: CascadeStep, hero: Combata
   }
   if (!step.result?.success) return repriseDEntretien(get, set, hero, def, suite, { motif: 'testDeReparationManque' });
   const skill = step.teste?.skill;
-  if (skill && !peutTenter(hero, { skill }, get().catalogue)) {
+  if (skill && !peutTenter(hero, { skill, contexte: 'reparation' }, get().catalogue)) {
     return repriseDEntretien(get, set, hero, def, suite, refusNePeutTenter(hero, { skill }));
   }
   if (step.kind === 'merEntretienUsure') {
@@ -713,7 +713,7 @@ export const TABLES = {
       if (step.result.success) {
         const def = garanti(typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined, String(step.meta?.activityId), 'Activité de cartographie en mer');
         const valeur = Math.max(0, step.result.sl);
-        applique.push(...appliquerLesOpsDeLActivite(get, set, hero, def, [{ op: 'giveTrapping', objet: { id: 'carte-marine' }, price: { gold: valeur, silver: 0, brass: 0 } }], issueDeTest(step.result, { requis: 0 }, get().catalogue)));
+        applique.push(...applyOpsDeLActivite(get, set, hero, def, [{ op: 'giveTrapping', objet: { id: 'carte-marine' }, price: { gold: valeur, silver: 0, brass: 0 } }], issueDeTest(step.result, { requis: 0 }, get().catalogue)));
         if (stashGold > 0) {
           const stashBrass = stashGold * PA_PER_CO;
           const debits = soloPayer(hero.id, fromBrass(stashBrass));

@@ -35,9 +35,9 @@ type Geste = (id: string, libelle: string, g: GesteFermable) => Bouton;
 const SERVICES = { affaires: 'fichier/document', voix: 'journal/dialogue', charges: 'objet/couronne', ville: 'scenario/village' } as const satisfies Record<string, IconId>;
 /** Le dessin d'une règle de la ville, par ce qu'elle touche. */
 const DESSINS_DES_REGLES = { impot: 'ressource/bourse', guet: 'interface/oeil', portes: 'interface/verrou', rues: 'objet/marteau' } as const satisfies Record<string, IconId>;
-const DESSINS_DES_FACONS = { charme: 'journal/dialogue', intimidation: 'melee/poing' } as const satisfies Record<Voix['peser'][number]['facon'], IconId>;
+const DESSINS_DES_FACONS = { charme: 'journal/dialogue', intimidation: 'melee/poing', subornation: 'scenario/tresor', mensonge: 'objet/masque', discours: 'action/commander' } as const satisfies Record<Voix['peser'][number]['facon'] | 'discours', IconId>;
 
-const enSuite = (dits: readonly (string | null)[]) => dits.filter((x) => x !== null && x !== '').join(t('ecran.separateur'));
+const enSuite = (dits: readonly (string | false | null)[]) => dits.filter(Boolean).join(t('ecran.separateur'));
 const voixDites = (n: number) => t('ecran.gouverner.nVoix', { n });
 const enJours = (n: number) => (n ? t('ecran.gouverner.jours', { n, s: pluriel(n) }) : t('ecran.gouverner.ceTour'));
 const argent = (sous: number) => formatMoney(fromBrass(Math.abs(Math.round(sous))));
@@ -66,6 +66,7 @@ const aChoisir = (geste: (i: Issue) => Bouton, libelle: string, issues: readonly
 const conseiller = (x: Voix['tous'][number]): Entite => avecIcone(entite(x.id, x.nom, [
   ligne('sous', x.corps ?? ''), puce('penche', t('ecran.gouverner.penche'), x.penche ?? t('ecran.gouverner.indecis')),
   puce('attitude', t('ecran.gouverner.enversVous'), t(x.hostile ? 'ecran.gouverner.hostile' : x.lassitude ? 'ecran.gouverner.lasse' : 'ecran.gouverner.neutre')),
+  ...(x.integrite ? [puce('integrite', t('ecran.gouverner.enversLArgent'), x.integrite)] : []),
 ]), 'journal/dialogue');
 /** Les deux voix qu'il reste à gagner à l'issue regardée, des plus lourdes aux plus légères. */
 const aGagner = ({ tous }: Voix): Entite[] => {
@@ -102,11 +103,11 @@ function lesVoix(v: Ville, geste: Geste): Service {
   ]), SERVICES.charges);
   return { elements: [tete, ...(voix.vue ? [conseiller(voix.vue)] : [])], page: page(v.nom, t('ecran.gouverner.service.voix'), vue.nom, [
     ...voix.tous.map((x) => entite(`voix/${x.id}`, x.nom, [ligne('sous', x.penche ?? t('ecran.gouverner.indecis')), puce('prix', '', x.poids === null ? '' : String(x.poids))])),
-    choix('voies', t('ecran.gouverner.peser'), voix.peser.map((p, k): Bouton => ({
-      ...geste(p.facon, t(`ecran.gouverner.facon.${p.facon}`), p), presse: k === 0, dessin: DESSINS_DES_FACONS[p.facon], exige: enSuite([p.heros, p.test]), prix: t('ecran.gouverner.chance', { n: p.chance }),
+    choix('voies', t('ecran.gouverner.peser'), [...voix.peser, ...(voix.parler ? [voix.parler] : [])].map((p, k): Bouton => ({
+      ...geste(p.facon, t(`ecran.gouverner.facon.${p.facon}`), p), presse: k === 0, dessin: DESSINS_DES_FACONS[p.facon], exige: enSuite([p.heros, !p.sansTest && p.test]),
+      prix: p.prix !== null ? argent(p.prix) : p.sansTest ? t('ecran.gouverner.sansTest') : p.contre ? t('ecran.gouverner.contre', { n: p.chance, m: p.contre.valeur }) : t('ecran.gouverner.chance', { n: p.chance }),
       detail: t(`ecran.gouverner.aide.${p.facon}`),
     }))),
-    ...(voix.peser[0]?.refus ? [ligne('avis/peser', geste('', '', voix.peser[0]).refus!, 'alerte')] : []),
   ], commentTranche(v)) };
 }
 

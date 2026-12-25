@@ -347,7 +347,7 @@ describe('ce qu’un Trait d’accueil fait aux Tests des gens (LDB 21 l.19, l.4
 
     it.each([
       ['étendu', { type: 'extendedTest', characteristic: 'force', difficulty: 'intermediaire', label: 'Tenir', drCible: 3, flag: 'tenu' }, ['gueux', 'noble']],
-      ['opposé', { skill: { id: 'calme' }, stake: { authored: 'Tenir son regard.' }, opposed: { attacker: 'force-mentale', attackerSkill: 'calme', adversaire: { id: 'humain' } } }, ['gueux']],
+      ['opposé', { skill: { id: 'calme' }, stake: { authored: 'Tenir son regard.' }, opposed: { attacker: 'force-mentale', attackerSkill: { id: 'calme' }, adversaire: { id: 'humain' } } }, ['gueux']],
       ['de chacun', { characteristic: 'force', chacun: 'pourSoi' }, ['gueux', 'noble']],
     ])('Test %s : le noble seul', (_, test, sansHaine) => {
       expect(nommes(test, {}), 'sans Haine').toEqual(sansHaine);

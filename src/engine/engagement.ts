@@ -12,8 +12,10 @@ import { casesDansLaPortee, porteeEnCases } from './grid';
 import type { Echelle } from '../geometry/grid';
 import { isOutOfAction } from './conditions';
 import { sizeGap } from './size';
+import { perdreLElanDePoste } from './elan';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { effetsAgissants } from './suspension';
 
 /** Portée d'ENGAGEMENT / d'attaque d'une arme de MÊLÉE, en CASES à l'échelle de la scène (`echelle`), plancher
  *  d'une case (`casesDansLaPortee`). LDB 62 l.163-164 ; CRB 086 l.42-43 ; LDB 15 l.12 */
@@ -80,6 +82,14 @@ export function cibleDeMeleeOuverte(a: Combatant, cible: Combatant, roster: read
   return !engages.length || engages.some((f) => f.id === cible.id) || departSansDesengagement(a, engages, cat);
 }
 
+/** `a` est-il détourné de `cible` : aucune attaque de sa part ne la vise, tant que l'effet dure et que tient, dans `roster`,
+ *  l'adversaire sur qui il s'est reporté (`ActiveEffect.detournement`). Prédicat UNIQUE de l'interdit, joueur comme IA.
+ *  LDB 09 l.219 ; RM 48 l.257-259 */
+export function detourneDe(a: Combatant, cible: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
+  return effetsAgissants(a).some(({ detournement: d }) => d?.de === cible.id
+    && (d.vers === undefined || roster.some((c) => c.id === d.vers && !isOutOfAction(c, cat))));
+}
+
 /** Pose Engagé symétriquement ET marque le coup échangé ce Round (les deux côtés).
  *  Idempotent (LDB 13 l.169-171). À appeler sur TOUTE attaque de mêlée résolue
  *  (touche ou non : « ou que vous êtes attaqué » LDB 13 l.171). */
@@ -91,11 +101,12 @@ export function engage(a: Combatant, b: Combatant): void {
   }
 }
 
-/** Pose le lien Engagé symétriquement, sans marquer de coup échangé (LDB 13 l.169-171). Idempotent. */
+/** Pose le lien Engagé symétriquement, sans marquer de coup échangé (LDB 13 l.169-171 ; DPG 34 l.407). Idempotent. */
 export function setEngaged(a: Combatant, b: Combatant): void {
   for (const [x, y] of [[a, b], [b, a]] as const) {
     x.engagedWith ??= [];
     if (!x.engagedWith.includes(y.id)) x.engagedWith.push(y.id);
+    perdreLElanDePoste(x);
   }
 }
 
@@ -103,11 +114,12 @@ export function setEngaged(a: Combatant, b: Combatant): void {
  *  d'attaque (mêlée/tir `applyAttackResult`, manœuvres de créature `resolveManeuver`, Projectile magique
  *  `applyCast`), touche ou non. Idempotente. À la différence d'`engage` (symétrique, LDB 13 l.169-171),
  *  elle n'écrit QUE le côté attaquant : hors mêlée aucun texte ne pose de réciprocité. Purgée avec
- *  `meleeThisRound` par `decayEngagement`. Une créature détournée du lanceur y fixe sa nouvelle cible (`detourneVers`). Lue par `agressifEnvers` (LDB 85 l.383). */
+ *  `meleeThisRound` par `decayEngagement`. Une créature détournée jusqu'à la chute de sa nouvelle cible l'y fixe (`detournement.vers`). Lue par `agressifEnvers` (LDB 85 l.383). */
 export function markAttacked(a: Combatant, b: Combatant): void {
   a.attackedThisRound ??= [];
   if (a.id !== b.id && !a.attackedThisRound.includes(b.id)) a.attackedThisRound.push(b.id);
-  for (const e of a.activeEffects ?? []) if (e.passive?.some((o) => o.op === 'detourneDuLanceur')) e.detourneVers ??= b.id; // RM 48 l.257
+  for (const { detournement, passive } of a.activeEffects ?? [])
+    if (detournement && passive?.some((o) => o.op === 'detourneDeLAuteur' && o.jusquALaChute)) detournement.vers ??= b.id; // RM 48 l.257
 }
 
 /** Retire le lien Engagé A↔B des deux côtés (désengagement réussi, ou cible hors d'action). Le lien

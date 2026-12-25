@@ -29,7 +29,7 @@ const ENTREES = {
 export function avecLesMaladiesASoigner(fond: Catalogue): Catalogue {
   const livre = livreDe(fond);
   const plus = catalogueDeTest({
-    ...livre, coeur: fond.composition.coeur,
+    ...livre,
     'maladies.json': [...(livre['maladies.json'] ?? []), ...ENTREES['maladies.json']],
     'symptoms.json': [...(livre['symptoms.json'] ?? []), ...ENTREES['symptoms.json']],
   });
@@ -37,4 +37,4 @@ export function avecLesMaladiesASoigner(fond: Catalogue): Catalogue {
 }
 
 /** La maladie `id` de fixture, déclarée. */
-export const maladieDeclareeDeTest = (id: string, cat: Catalogue): Disease => garanti(maladieAuxDes(id, desDuTest, { incubation: 0 }, cat), id, 'maladie de fixture');
+export const maladieDeclareeDeTest = (id: string, cat: Catalogue): Disease => garanti(maladieAuxDes(id, desDuTest, { incubation: 'instant' }, cat), id, 'maladie de fixture');

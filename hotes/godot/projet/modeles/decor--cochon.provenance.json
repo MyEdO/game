@@ -1,0 +1,13 @@
+{
+  "model": "decor--cochon.glb",
+  "model_sha256": "f8cb55bbb925721afae805d7ba0606869d39d02a45a9b669d8e75468b9629bf6",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -9,7 +9,7 @@ import { capaciteDObjetSchema, charKeySchema, enumNomme, specsSchema, specsSourc
 import { document, exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { senseSchema } from '../grammaire/mecanique';
-import { ref } from '../grammaire/ref';
+import { ref, refs } from '../grammaire/ref';
 
 export const file = 'skills.json';
 export const famille = 'entite';
@@ -21,6 +21,10 @@ const doc = document(
     characteristic: charKeySchema,
     /** LDB 09 l.25/l.30 */
     acces: enumNomme({ base: 'Base', avancee: 'Avancée' }),
+    /** DPG 21 l.5 */
+    races: refs('race').optional(),
+    /** DPG 32 l.17 */
+    secretDuMetier: z.literal(true).optional(),
     specs: specsSchema.optional(),
     specsSource: specsSourceSchema.optional(),
     specsOpen: z.boolean().optional(),
@@ -28,7 +32,7 @@ const doc = document(
     specsSoeursDeBase: z.boolean().optional(),
     /** LDB 09 l.312 */
     specsDeBase: z.array(z.string()).optional(),
-    /** CRB 038 l.218-302. Sollicitation particulière, en plus de movement et senses. */
+    /** CRB 038 l.218-302 ; VDM 04 l.428. Sollicitation particulière, en plus de movement et senses. */
     sollicitation: enumNomme({
       appuis: 'Appuis au sol', appuisIndispensables: 'Évitement sur les deux appuis', priseDouble: 'Prise des deux mains',
       parole: 'Parole', menace: 'Inspiration de la peur', attrait: 'Attrait personnel',
@@ -51,14 +55,16 @@ const doc = document(
     }).optional(),
     combatAdvantage: nommerChamps(z.strictObject({ cap: charKeySchema }), { cap: { label: 'Plafond' } }).nullable().optional(),
     /** `gate` : l'adversaire a Peur du porteur, celle que l'action `peurDeLAction` du porteur a causée quand elle est
-     *  nommée ; `leveSurEchec` : la défense perdue dans la Compétence lève, chez tous, la Peur que cette action du porteur
-     *  a causée. LDB 09 l.204-207, l.287 */
+     *  nommée, ou il est sensible à ses paroles (`sensibleAuCharme`) ; `joueLAction` : la défense dans la
+     *  Compétence joue cette action sur l'attaquant, du verdict du Test ; `leveSurEchec` : la défense perdue lève, chez tous,
+     *  la Peur que cette action du porteur a causée. LDB 09 l.103-108, l.204-207, l.287 */
     combatSubstitute: nommerChamps(z.strictObject({
       role: z.enum(['defense', 'attaque', 'lesDeux']),
-      gate: z.literal('peur'),
+      gate: enumNomme({ peur: 'A peur du porteur', sensible: 'Sensible à ses paroles' }),
       peurDeLAction: ref('action').optional(),
+      joueLAction: ref('action').optional(),
       leveSurEchec: ref('action').optional(),
-    }), { role: { label: 'Rôle' }, gate: { label: 'Condition d’accès' }, peurDeLAction: { label: 'Peur causée par l’action' }, leveSurEchec: { label: 'Peur levée sur un échec' } }).nullable().optional(),
+    }), { role: { label: 'Rôle' }, gate: { label: 'Condition d’accès' }, peurDeLAction: { label: 'Peur causée par l’action' }, joueLAction: { label: 'Action que joue la défense' }, leveSurEchec: { label: 'Peur levée sur un échec' } }).nullable().optional(),
     /** `capability` = une clé des capacités d'objet (`capabilities`, `schemas/defs/trappings.ts`). */
     tool: nommerChamps(z.strictObject({ capability: capaciteDObjetSchema, withoutMod: z.number() }), { capability: { label: 'Capacité' }, withoutMod: { label: 'Modificateur sans outil' } }).optional(),
     /** Compétence que compte la valeur d'un combattant (`valeurDuCombattant`). MyEdO/game#6609 */
@@ -71,6 +77,8 @@ const doc = document(
       label: 'Accès',
       hint: 'De base (testable sans formation) ou Avancée : sans Augmentation, aucun Test n’est possible',
     },
+    races: { label: 'Races', hint: 'Seules ces races l’apprennent ; vide : toutes' },
+    secretDuMetier: { label: 'Secret du métier', hint: 'Un tuteur ne l’enseigne qu’à qui porte ou a porté une Carrière qui l’ouvre' },
     specs: { label: 'Spécialisations', hint: 'Liste fermée de spécialisations proposées' },
     specsSource: { label: 'Registre de spécialisations' },
     specsOpen: { label: 'Spécialisation ouverte' },
@@ -95,7 +103,7 @@ const doc = document(
     },
     combatSubstitute: {
       label: 'Substitution sociale en combat',
-      hint: 'Compétence sociale substituable à une Compétence de combat contre une cible qui craint le porteur',
+      hint: 'Compétence sociale substituable à une Compétence de combat contre une cible qui craint le porteur, ou sensible à ses paroles',
     },
     tool: { label: 'Outil requis', hint: 'Capacité d’objet requise, avec pénalité si absente' },
     compteALaValeur: { label: 'Comptée dans la valeur', hint: 'Les Augmentations de la Compétence pèsent sur la valeur d’un combattant' },

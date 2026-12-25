@@ -4249,6 +4249,126 @@
           }
          }
         ]
+       },
+       {
+        "espece": "elfe-noir",
+        "sexe": "M",
+        "valeurs": [
+         {
+          "repere": "nom-complet",
+          "valeur": "Karthir Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.154 · l.127"
+          }
+         },
+         {
+          "repere": "salutation",
+          "valeur": "Cher Herr Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.139 · l.127"
+          }
+         },
+         {
+          "repere": "heritier",
+          "valeur": "le dernier parent vivant de feu le baronet Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.141 · l.127"
+          }
+         },
+         {
+          "repere": "manoir",
+          "valeur": "manoir de Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.127"
+          }
+         },
+         {
+          "repere": "civilite",
+          "valeur": "Herr Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+          }
+         },
+         {
+          "repere": "nom",
+          "valeur": "Karthir Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+          }
+         }
+        ]
+       },
+       {
+        "espece": "elfe-noir",
+        "sexe": "F",
+        "valeurs": [
+         {
+          "repere": "nom-complet",
+          "valeur": "Karithra Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.154 · l.127"
+          }
+         },
+         {
+          "repere": "salutation",
+          "valeur": "Chère Frau Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.139 · l.127"
+          }
+         },
+         {
+          "repere": "heritier",
+          "valeur": "la dernière parente vivante de feu le baronet Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.141 · l.127"
+          }
+         },
+         {
+          "repere": "manoir",
+          "valeur": "manoir de Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.127"
+          }
+         },
+         {
+          "repere": "civilite",
+          "valeur": "Frau Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+          }
+         },
+         {
+          "repere": "nom",
+          "valeur": "Karithra Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+          }
+         }
+        ]
        }
       ]
      }
@@ -50941,6 +51061,9 @@
     },
     "motif": "lieu/capitale",
     "taille": 4,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "prose": "Les murs blancs d’Altdorf, capitale de l’Empire, la plus grande et la plus riche de ses cités. Le Palais Impérial se dresse près du Reik et domine toute la ville. Dans les rues, on repeint une façade tandis que sa voisine tombe en ruine, et des agitateurs réclament par dizaines la venue d’un ordre nouveau. Tout le monde a quelque part où aller, et personne n’y arrive assez vite.",
     "adapteDe": {
      "book": "ennemi-dans-l-ombre",
@@ -50973,6 +51096,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "billets": {
      "diligence": {
       "prix": {
@@ -51066,6 +51192,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "speed": {
      "diligence": 15
     },
@@ -51124,6 +51253,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "speed": {
      "diligence": 15
     },

@@ -4,7 +4,7 @@
  * (`perdreUnAcquis`), son Mouvement (`moveMod`) ; et les champs que plusieurs ops partagent, leur milieu et leur échéance. Lus par `mecanique.ts`.
  */
 import { z } from 'zod';
-import { ARG_TEMPLATE } from '../../../engine/flowCore';
+import { ARG_TEMPLATE } from '../../../engine/indiceDeLInstance';
 import { nommerChamps, variante } from './meta';
 import {
   charKeySchema,
@@ -60,11 +60,19 @@ export const attenuationSubieSchema = z.discriminatedUnion('mode', [
     ...champsDeLAttenuation, mode: z.literal('nullify'), unlessKeyword: motCleDAttaqueSchema.optional(),
   }), { ...metaDeLAttenuation, unlessKeyword: { label: 'sauf mot-clé' } })),
   variante('Dégâts en moins', nommerChamps(z.strictObject({
-    ...champsDeLAttenuation, mode: z.literal('degats'), amount: z.int().min(1),
-  }), { ...metaDeLAttenuation, amount: { label: 'Dégâts en moins' } })),
+    ...champsDeLAttenuation, mode: z.literal('degats'), amount: z.int().min(1), coupNulSansBlessure: z.literal(true).optional(),
+    /** DPG 34 l.149 */
+    contre: enumNomme({ distanceOuSort: 'à distance ou par un Sort' }).optional(),
+    /** DPG 34 l.201 */
+    typeDeDegats: ref('damageType').optional(),
+  }), { ...metaDeLAttenuation, amount: { label: 'Dégâts en moins' }, coupNulSansBlessure: { label: 'un coup à 0 Dégât ne blesse pas' }, contre: { label: 'contre ce qui blesse', hint: 'Absent : toute attaque' }, typeDeDegats: { label: 'Type de Dégâts', hint: 'Absent : tout Type' } })),
   variante('Blessures en moins', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('blessures'), dice: diceSpecSchema,
   }), { ...metaDeLAttenuation, dice: { label: 'Blessures en moins' } })),
+  /** DPG 34 l.173 */
+  variante('Blessures plafonnées', nommerChamps(z.strictObject({
+    ...champsDeLAttenuation, mode: z.literal('plafond'), blessures: z.int().min(1),
+  }), { ...metaDeLAttenuation, blessures: { label: 'Blessures au plus, à chaque fois' } })),
   variante('Blessures divisées', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('diviser'), par: z.int().min(2), groupe: ref(ouReserve(idDe('groupe', CIBLE_D_APPARTENANCE, { nue: true }), ARG_TEMPLATE)),
   }), { ...metaDeLAttenuation, par: { label: 'Blessures divisées par' }, groupe: { label: 'infligées par' } })),
@@ -85,7 +93,9 @@ export const premierEviteSchema = z.discriminatedUnion('quoi', [
     ...champsDuPremierEvite, quoi: z.literal('testDePsy'), psych: ref('psychology'),
   }), { ...metaDuPremierEvite, psych: { label: 'Trait psychologique résisté' } })),
 ]);
-export const modDAttributPassifSchema = z.discriminatedUnion('attr', [...autresModsDAttribut, modDesBlessuresPassifSchema]);
+/** Les Activités que le porteur prend de plus à chaque interlude. DPG 34 l.243 */
+export const modDesActivitesSchema = variante('Activités', nommerChamps(z.strictObject({ ...champsDuModDAttribut, attr: z.literal('activites') }), metaDuModDAttribut));
+export const modDAttributPassifSchema = z.discriminatedUnion('attr', [...autresModsDAttribut, modDesActivitesSchema, modDesBlessuresPassifSchema]);
 export const modDAttributExecuteSchema = z.discriminatedUnion('attr', [...autresModsDAttributExecutes, modDesBlessuresExecuteSchema]);
 
 /** Une perte PERMANENTE de Caractéristique. MSRC 16 l.94-103 */

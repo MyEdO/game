@@ -17,7 +17,7 @@ import {
   type QuiValideLaFenetre,
 } from './modalArbiter';
 import { inBattleId, porteurParId } from './monde/combatants';
-import { porteurDeLObjet } from './monde/carrier';
+import { porteurDeLObjet, utilisateurDeLObjet } from './monde/carrier';
 import { nomDuSiege, seatOwns, jetSurfaced, siegeDeLaCompagnie, siegeDuHeros, tenuParUnHumain, worldSeat } from './sieges';
 import type { RaisonDuRefus } from '../engine/journal';
 import { testDeSortie } from './sortieDeLEtat';
@@ -137,9 +137,9 @@ export function quorumAtteint(s: Pick<Jeu, 'party' | 'net'>, readyBySeat: Record
 interface RetourDuSiege {
   get: Get;
   refuser: (raison: RaisonDuRefus) => void;
-  /** Le PILOTE IA (#5042) : l'IA joue le geste d'un combattant qu'elle conduit (`aiDriven`), par le verbe du joueur.
+  /** Le PILOTE IA (#5042) : l'IA joue le geste de ce combattant qu'elle conduit (`aiDriven`), ou du monde (`WORLD_STEP_OWNER`), par le verbe du joueur.
    *  Posé par le tour de l'IA au siège qui le tient (`siegeDe`), jamais par le transport (`appliquerLIntentionDUnSiege`). */
-  pilote?: 'ia';
+  pilote?: string;
 }
 
 let actionDuSiege: { siege: number; retour?: RetourDuSiege } | null = null;
@@ -159,10 +159,14 @@ export function withActingSeat<T>(seat: number, fn: () => T, retour?: RetourDuSi
   }
 }
 
-/** Le PILOTE IA (`RetourDuSiege.pilote`) joue-t-il MAINTENANT le geste du siège agissant (`withActingSeat`) ? #5042 */
-export function piloteIAAgit(): boolean {
-  return actionDuSiege?.retour?.pilote === 'ia';
+/** Le PILOTE IA (`RetourDuSiege.pilote`) joue-t-il MAINTENANT le geste du siège agissant (`withActingSeat`), et celui de `acteurId` s'il est donné ? #5042 */
+export function piloteIAAgit(acteurId?: string): boolean {
+  const pilote = actionDuSiege?.retour?.pilote;
+  return pilote !== undefined && (acteurId === undefined || pilote === acteurId);
 }
+
+/** Le porteur `porteurId` est-il le monde, dont le pilote IA joue MAINTENANT le geste (`piloteIAAgit`) ? MyEdO/game#7625 */
+export const piloteTientLeMonde = (porteurId: string | undefined): boolean => porteurId === WORLD_STEP_OWNER && piloteIAAgit(WORLD_STEP_OWNER);
 
 /** Un tirage du monde se montre-t-il à la table, ou tombe-t-il en silence ? Un siège MJ est présent et le pilote IA ne joue
  *  pas le geste (`piloteIAAgit`). #273 ; MyEdO/game#5214 ; MyEdO/game#7472 */
@@ -500,13 +504,16 @@ const porteurDeLArg0 = (s: Jeu, args: unknown[]): string | undefined => {
   return uid ? porteurDeLObjet(s, uid) : undefined;
 };
 /** Possession du porteur de l'objet désigné par le 1ᵉʳ argument ; objet sans porteur → personne. */
-const PAR_PORTEUR_DE_L_OBJET: Route = {
+const parQui = (quiDeLArg0: typeof porteurDeLArg0): Route => ({
   rule: (s, seat, args) => {
-    const porteur = porteurDeLArg0(s, args);
-    return !!porteur && seatOwns(s, seat, porteur);
+    const qui = quiDeLArg0(s, args);
+    return !!qui && seatOwns(s, seat, qui);
   },
-  sujets: (s, args) => [porteurDeLArg0(s, args)],
-};
+  sujets: (s, args) => [quiDeLArg0(s, args)],
+});
+const PAR_PORTEUR_DE_L_OBJET = parQui(porteurDeLArg0);
+/** Possession de qui se sert de l'objet désigné par le 1ᵉʳ argument (`utilisateurDeLObjet`). */
+const PAR_UTILISATEUR_DE_L_OBJET = parQui((s, args) => { const uid = idArg(args[0]); return uid ? utilisateurDeLObjet(s, uid) : undefined; });
 
 /**
  * CLIC DE CARTE pendant un ciblage détenu par une fenêtre HORS registre de modales (#1016) — c'est
@@ -686,6 +693,7 @@ const ROUTE_DU_CHOIX: Route = {
 /** Les sujets de chaque verbe de la classe `monde`. MyEdO/game#5214 */
 const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   ouvrirLaCarte: null,
+  ouvrirLesPreparatifs: null,
   changerDeCadre: null,
   ouvrirLeLieu: null,
   prendreLOffre: (_s, args) => [idArg(args[2])],
@@ -771,7 +779,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // Le lien d'un Homme de main à son patron : le siège qui tient l'Homme de main (1ᵉʳ argument), le verdict du geste
     // refusant un patron d'un autre siège (`refusDAffecterAuPatron`, `partyFlow.ts`).
     ['affecterAuPatron', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
-    // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande, leur solde, l'indemnité qu'elle paie, et le poste que prend un des siens : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
+    // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande, leur solde, l'indemnité qu'elle paie, ses captifs et les siens, la place qu'elle assiège ou défend, et le poste que prend un des siens : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
     // (MyEdO/game#5221).
     ['ordonner', PAR_LA_COMPAGNIE_ARG0],
     ['affecterDesHommes', PAR_LA_COMPAGNIE_ARG0],
@@ -779,8 +787,18 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['indemniserLesHabitants', PAR_LA_COMPAGNIE_ARG0],
     ['prendreLePoste', PAR_LA_COMPAGNIE_ARG0],
     ['quitterLeCommandement', PAR_LA_COMPAGNIE_ARG0],
+    ['deciderDuCaptif', PAR_LA_COMPAGNIE_ARG0],
+    ['echangerDesCaptifs', PAR_LA_COMPAGNIE_ARG0],
+    ['racheterLeSien', PAR_LA_COMPAGNIE_ARG0],
+    ['tenterLEvasion', PAR_LA_COMPAGNIE_ARG0],
+    ['traiterAvecLeChef', PAR_LA_COMPAGNIE_ARG0],
+    ['proposerUnAccord', PAR_LA_COMPAGNIE_ARG0],
+    ['traiterAvecUneFaction', PAR_LA_COMPAGNIE_ARG0],
+    ['sommerLaPlace', PAR_LA_COMPAGNIE_ARG0],
+    ['rendreLaPlace', PAR_LA_COMPAGNIE_ARG0],
     // Un héros au conseil d'une ville : le siège qui le tient. EERC 102 l.17
     ['peserSurUneVoix', PAR_LE_HEROS_ARG1],
+    ['parlerAuConseil', PAR_LE_HEROS_ARG1],
     ['voterAuConseil', PAR_LE_HEROS_ARG1],
     ['briguerUnSiege', PAR_LE_HEROS_ARG1],
     ['proposerUneAffaire', PAR_LE_HEROS_ARG1],
@@ -806,6 +824,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     }],
     // Les gestes d'un LANCEUR, en combat comme hors combat : le siège du lanceur (1ᵉʳ argument).
     ['incanterLeSort', PAR_ARG0],
+    ['incanterEnActionGratuite', PAR_ARG0],
     ['focaliserLeSort', PAR_ARG0],
     ['quitterLaFocalisation', PAR_ARG0],
     // Celui qui se remet d'un État ou d'un effet (1ᵉʳ argument).
@@ -815,22 +834,23 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // le siège qui influence ce combattant (`seatInfluences`), jamais celui qui tient la main.
     ['depenserLaDetermination', { rule: (s, seat, [id]) => typeof id === 'string' && seatInfluences(s, seat, id), sujets: PAR_ARG0.sujets }],
     // Les gestes d'un PORTEUR, en combat comme hors combat : le siège du porteur de l'objet, lu dans l'état.
-    ['utiliserLObjet', PAR_PORTEUR_DE_L_OBJET],
+    ['utiliserLObjet', PAR_UTILISATEUR_DE_L_OBJET],
     ['poserLObjet', PAR_PORTEUR_DE_L_OBJET],
     ['basculerLaVisiere', PAR_PORTEUR_DE_L_OBJET],
+    ['reveillerLaRune', PAR_ARG0],
     // Ce que possède un héros (#5287) : sa progression, son historique, ses faveurs et ses panoplies (le héros, 1ᵉʳ
     // argument), ses objets (leur porteur ; le donneur transmet) et ses possessions (leur propriétaire, `siegeDe` ;
     // l'embarquée décide de son embarquement, dont l'hôte, 2ᵉ argument, est aussi le sujet), au siège de son propriétaire.
     ['embarquer', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
     ...([
       'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'quitterLeTalent', 'acheterLeTrait', 'donnerDesPx', 'acheterLeSort', 'entrainerLaMainSecondaire', 'acheterLaComposante', 'prendreDansSesPoches',
-      'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'rompreLaFaveur', 'creerLaPanoplie',
+      'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'tirerLaDestinee', 'tirerSurLaFiche', 'rompreLaFaveur', 'creerLaPanoplie',
       'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'garnirLEmplacement', 'renommerLaPossession', 'remiserLaPossession',
       'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'cederLaPossession',
       'suivreLePlanDuHeros',
     ] as const).map((a) => [a, PAR_ARG0] as const),
     ...([
-      'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'ecrireLeParchemin', 'nourrirLObjet', 'libererLOccupant', 'poserLApparence', 'designerLeComposant', 'entrainerLaProthese', 'transmettreLObjet',
+      'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'ecrireLeParchemin', 'nourrirLObjet', 'libererLOccupant', 'poserLApparence', 'designerLObjet', 'entrainerLaProthese', 'transmettreLObjet',
       'reparerParLeMetier', 'reparerLeMecanisme', 'forcerLeMecanisme',
     ] as const).map((a) => [a, PAR_PORTEUR_DE_L_OBJET] as const),
     // L'évaluation d'un objet porté : son porteur ; d'une ligne de butin en fenêtre de partage (à tous), tout siège, le

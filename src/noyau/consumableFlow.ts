@@ -15,28 +15,46 @@
  * IMPURES `delayed` (Bonnet de fou/Délice de Ranald/Belladone) sont PROGRAMMÉES (`scheduleDelayedOps`).
  */
 import type { EntreeDuJournal } from '../engine/journal';
+import { usageCapricieux } from '../engine/defautDeRune';
+import { depenserLaChance } from './corruptionFlow';
+import { revelerLesDefauts } from './defautsDeRune';
 import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
 import {
   flowDUsage,
   dureeDeLUsage,
   bakeConsumableFlow,
+  cleDeDose,
+  compterLUsage,
+  epuiserUneDose,
   pouvoirDeLObjet,
   compterLaDose,
   prendreLaDose,
   usageBrutDe,
   usageConsommeLObjet,
   usageDeLObjet,
+  type OpChargee,
   type UsageVise,
+  usagePermanent,
 } from '../engine/consumables';
+import type { OpPassive } from '../engine/ops';
 import { decharger } from '../engine/recharge';
 import type { Applique } from '../engine/faits';
 import { entiteDAction } from './combatLog';
 import { catalogueDu } from '../engine/catalogueDu';
 import { testDeSoinDe } from '../engine/healing';
 import type { RachatPorte } from '../engine/rachat';
-import { retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { ficheDObjetPorte, retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import type { TrappingData } from '../data/schemas/trappings.types';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
-import { executerFlow, spellEffectOps, type ArretDeFlow, type Flow as FlowDuMoteur } from '../engine/flowCore';
+import {
+  EMPTY_FLOW,
+  executerFlow,
+  optionDOffice,
+  repartitionHorsDuLancer,
+  type ArretDeFlow,
+  type Flow as FlowDuMoteur,
+  spellEffectOps,
+} from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import { doseDe, drinkerCtx, sourceDeLUsage, type EtatDeConsommation } from './verdictDeConsommation';
@@ -111,7 +129,7 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
       const ft = { ...withDerivedStake(node.test, source), noSupport: true };
       // Modale RESTREINTE au buveur. Elle tient la main : le reste de la pile est sa suite ; impossible (mort) ou
       // résolue aussitôt → continuation directe.
-      if (!ouvrirEtConfier(get, set, () => openSkillTest(get, set, ft, cc, node.reussite, node.echec, { actorId: hero.id }), after, label, porteur, issue)) {
+      if (!ouvrirEtConfier(get, set, () => openSkillTest(get, set, ft, cc, node.reussite, node.echec, { actorId: hero.id, porteur }), after, label, porteur, issue)) {
         jouerFlowEntier(runFlow(get, set, after, label, porteur, issue));
       }
       return fini;
@@ -119,22 +137,38 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
     choix: (node, reste) => {
       const after = reste();
       let ouverte = false;
-      if (!ouvrirEtConfier(get, set, () => { ouverte = ouvrirLeChoixDuFlow(get, set, node, label, porteur, issue); }, after, label, porteur, issue)) {
-        jouerFlowEntier(runFlow(get, set, ouverte || !node.non ? after : { kind: 'sequence', etapes: [node.non, after] }, label, porteur, issue));
+      if (!ouvrirEtConfier(get, set, () => { ouverte = ouvrirLeChoixDuFlow(get, set, node, label, { ...drinkerCtx(get(), hero), ...duTest }, porteur, issue); }, after, label, porteur, issue)) {
+        jouerFlowEntier(runFlow(get, set, ouverte ? after : { kind: 'sequence', etapes: [optionDOffice(node.options).flow ?? EMPTY_FLOW, after] }, label, porteur, issue));
       }
       return fini;
     },
+    repartition: repartitionHorsDuLancer,
     fin: () => undefined,
   });
 }
 
-/** Consigne sur `hero` la dose de `item` qu'il prend dans son usage `vise`, quand cet usage en porte une. LDB 72 l.22-30 ;
- *  MSRC 04 l.148, l.171, l.241 */
+/** Consigne sur `hero` la dose de `item` qu'il prend dans son usage `vise`, quand cet usage en porte une, et compte l'usage
+ *  par défaut d'un objet aux effets un jour permanents. LDB 72 l.22-30 ; MSRC 04 l.148, l.171, l.241 ; TOS 21 l.23 */
 export function consignerLaDose(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, vise?: UsageVise): void {
   const dose = doseDe(s, item, vise);
   if (dose) prendreLaDose(hero, dose.cle, dose.periode, dose.jour);
   else if (item.trappingId && usageDeLObjet(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s)), catalogueDu(s), vise)?.usage.dose === 'comptee') compterLaDose(hero, item.trappingId);
+  const compte = usageCompteDe(s, item, vise);
+  if (compte) compterLUsage(hero, compte.cle, compte.fiche);
 }
+
+/** La clé et la fiche de l'usage par défaut de `item`, seul compté vers des effets permanents ; `undefined` d'un autre usage. TOS 21 l.23 */
+function usageCompteDe(s: EtatDeConsommation, item: ItemInstance, vise: UsageVise | undefined): { cle: string; fiche: TrappingData } | undefined {
+  const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
+  const fiche = ficheDObjetPorte(item, resoudre);
+  const { trappingId } = item;
+  if (!fiche?.permanentAuNiemeUsage || trappingId === undefined || usageDeLObjet(item, resoudre, catalogueDu(s), vise)?.usage.preparation) return undefined;
+  return { cle: cleDeDose({ ...item, trappingId }), fiche };
+}
+
+/** Prend à `porteur` le point de Chance d'un usage capricieux (`usageCapricieux`), une fois l'usage joué. DPG 33 l.60 */
+const payerLeCaprice = (get: Get, set: SetFn, porteur: Combatant): void =>
+  depenserLaChance(porteur, get, set, (depense) => { depense(); set(touchActors(get())); });
 
 /** PAIE l'usage de `item` `vise` par `hero`, PORTE UNIQUE de l'usage d'un objet : l'objet à `consumable`
  *  quitte son porteur sauf s'il lui reste (`usageConsommeLObjet`), une pièce récoltée pour les unités de son usage (`usageBrutDe`), son pouvoir entre en recharge et la dose de cet usage se
@@ -144,13 +178,29 @@ export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemIns
   const s = get();
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
   const perdu: Applique = [];
-  if (usageConsommeLObjet(item, resoudre)) {
-    retirerLesUnites(hero, { [item.uid]: usageBrutDe(item, catalogueDu(s), vise)?.unites ?? unitesDeLObjet(item) }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
+  if (usageConsommeLObjet(item, resoudre, catalogueDu(s)) && epuiserUneDose(item, resoudre)) {
+    const unites = ficheDObjetPorte(item, resoudre)?.doses ? 1 : usageBrutDe(item, catalogueDu(s), vise)?.unites ?? unitesDeLObjet(item);
+    retirerLesUnites(hero, { [item.uid]: unites }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
   }
-  const pouvoir = pouvoirDeLObjet(item, resoudre);
+  const pouvoir = pouvoirDeLObjet(item, resoudre, catalogueDu(s));
+  const capricieux = !!pouvoir && usageCapricieux(item, pouvoir, s.gameTime);
   if (pouvoir) decharger(item, pouvoir, s.gameTime);
   consignerLaDose(s, hero, item, vise);
-  return { perdu, suites: utiliserLObjetPorte(get, set, hero, item) };
+  const suites = [...utiliserLObjetPorte(get, set, hero, item, pouvoir), ...(pouvoir ? revelerLesDefauts(get, set, hero, item, 'usage', pouvoir.src.id) : [])];
+  if (capricieux) payerLeCaprice(get, set, hero);
+  return { perdu, suites };
+}
+
+/** PAIE l'op `charge` (`objetChargeDe`) dont `porteur` use : le pouvoir d'une fiche par l'usage de l'objet (`payerLUsage`), celui
+ *  d'une Qualité par lui seul. Rend les suites. ADE II 04 l.450 ; DPG 34 l.219, l.383, l.437 */
+export function payerLaCharge(get: Get, set: SetFn, porteur: Combatant, { objet, pouvoir }: Pick<OpChargee<OpPassive['op']>, 'objet' | 'pouvoir'>): EntreeDuJournal[] {
+  if (!pouvoir) return [];
+  if (pouvoir.src.kind === 'objet') return payerLUsage(get, set, porteur, objet).suites;
+  const capricieux = usageCapricieux(objet, pouvoir, get().gameTime);
+  decharger(objet, pouvoir, get().gameTime);
+  const suites = revelerLesDefauts(get, set, porteur, objet, 'usage', pouvoir.src.id);
+  if (capricieux) payerLeCaprice(get, set, porteur);
+  return suites;
 }
 
 /** Exécute le Flow d'un consommable, dans son usage `vise`, sur son buveur (durée résolue + bake, puis la voie du
@@ -166,7 +216,8 @@ export function runConsumable(
   // DPG 21 l.127
   if (estUnVerre(spellEffectOps(flow))) for (const l of fireBoisson(get, hero)) get().ecrireAuJournal(l);
   const vu = usageDeLObjet(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue, vise);
-  const duree = dureeDeLUsage(vu?.usage ?? item);
+  const compte = usageCompteDe(get(), item, vise);
+  const duree = compte && usagePermanent(hero, compte.cle, compte.fiche) ? undefined : dureeDeLUsage(vu?.usage ?? item);
   const source = sourceDeLUsage(item, vise, get().catalogue);
   const lie = lierLaSuite(get, set, {
     verbe: 'jouerLUsage', heroId: hero.id, flow, ...(duree === undefined ? {} : { duree: { tire: DUREE_DE_L_USAGE, de: duree } }), label: item.label,

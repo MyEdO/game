@@ -122,8 +122,9 @@ describe('la fiche en données (#4574)', () => {
       const de = (id: string) => itemFromTrappingById(id, fab, undefined, undefined, fixe)!;
       const h = structuredClone(etat.party[0]);
       const [tenue, rangee, besace, lie, aLier] = [de('arme-simple'), de('dague'), { ...de('besace'), equipped: true }, { ...de('composant-d-incantation'), sortLie: 'mur-de-feu' }, de('composant-d-incantation')];
+      const [ecrit, vierge] = [{ ...de('grimoire'), sortsEcrits: ['mur-de-feu'] }, de('grimoire')];
       const vrac = { ...de('bourse'), trappingId: undefined, subType: undefined, shape: undefined };
-      h.items = [tenue, rangee, besace, lie, aLier, vrac];
+      h.items = [tenue, rangee, besace, lie, aLier, vrac, ecrit, vierge];
       h.loadouts = [{ id: 'l1', main: tenue.uid }, { id: 'l2', main: rangee.uid }];
       h.activeLoadoutId = 'l1';
       recomputeLoadout(h, fixe);
@@ -131,6 +132,9 @@ describe('la fiche en données (#4574)', () => {
       const par = new Map(f.possessions.map((p) => [p.uid, p]));
       expect([tenue, rangee, besace, lie, aLier, vrac].map((x) => par.get(x.uid)?.etat)).toEqual([
         { sorte: 'enMain' }, { sorte: 'autrePanoplie' }, { sorte: 'portee' }, { sorte: 'composant', lie: 'Mur de feu' }, { sorte: 'composant', lie: null }, null,
+      ]);
+      expect([ecrit, vierge].map((x) => par.get(x.uid)?.etat), 'le contenu d’un grimoire (VDM 12 l.645-653)').toEqual([
+        { sorte: 'grimoire', sorts: [expect.objectContaining({ libelle: 'Mur de feu', renvoi: expect.objectContaining({ categorie: 'spells', id: 'mur-de-feu' }) })] }, { sorte: 'grimoire', sorts: [] },
       ]);
       expect([tenue, rangee, besace, vrac].map((x) => par.get(x.uid)?.icone), 'le Groupe, la forme, la fiche, le repli')
         .toEqual(['objet/fleau', 'objet/masque', 'objet/couronne', 'objet/divers']);

@@ -855,9 +855,8 @@
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 87,
-      "note": "Tableau des Classes et Carrières aléatoires, NADJ 14 l.81-125 (couvre 01-96, sans Villageois) ; Villageois 97-100 maison : place déduite du trou de la VF, largeur prise à la VO, qui imprime Villager sur 4 valeurs dans une autre numérotation (Rough Nights 08 l.98, « 59–62 »)"
+      "note": "Tableau des Classes et Carrières aléatoires, NADJ 14 l.81-126"
     },
-    "maison": "Villageois 97-100 : la VF s’arrête à Mineur 89-96 (NADJ 14 l.125) ; rangée déduite, proposée au ticket #3578 (https://github.com/MyEdO/game/issues/3578#issuecomment-6783883265)",
     "entries": [
       {
         "id": "agitateur",
@@ -3710,6 +3709,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 5
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 6,
+        "max": 7
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 8,
         "max": 9
       },
       {
@@ -3725,6 +3734,11 @@
       {
         "id": "scribe-des-runes",
         "min": 14,
+        "max": 16
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 17,
         "max": 18
       },
       {
@@ -3920,6 +3934,11 @@
       {
         "id": "voleur",
         "min": 81,
+        "max": 81
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 82,
         "max": 83
       },
       {
@@ -4021,6 +4040,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 5
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 6,
+        "max": 7
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 8,
         "max": 9
       },
       {
@@ -4036,6 +4065,11 @@
       {
         "id": "scribe-des-runes",
         "min": 13,
+        "max": 14
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 15,
         "max": 15
       },
       {
@@ -4231,6 +4265,11 @@
       {
         "id": "voleur",
         "min": 83,
+        "max": 83
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 84,
         "max": 85
       },
       {
@@ -4332,6 +4371,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 5
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 6,
+        "max": 8
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 9,
         "max": 10
       },
       {
@@ -4347,6 +4396,11 @@
       {
         "id": "scribe-des-runes",
         "min": 14,
+        "max": 15
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 16,
         "max": 17
       },
       {
@@ -4542,6 +4596,11 @@
       {
         "id": "voleur",
         "min": 82,
+        "max": 82
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 83,
         "max": 84
       },
       {
@@ -4643,6 +4702,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 5
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 6,
+        "max": 7
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 8,
         "max": 9
       },
       {
@@ -4658,6 +4727,11 @@
       {
         "id": "scribe-des-runes",
         "min": 12,
+        "max": 13
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 14,
         "max": 14
       },
       {
@@ -4853,6 +4927,11 @@
       {
         "id": "voleur",
         "min": 77,
+        "max": 77
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 78,
         "max": 79
       },
       {
@@ -4954,6 +5033,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 5
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 6,
+        "max": 7
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 8,
         "max": 9
       },
       {
@@ -4969,6 +5058,11 @@
       {
         "id": "scribe-des-runes",
         "min": 13,
+        "max": 14
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 15,
         "max": 15
       },
       {
@@ -5164,6 +5258,11 @@
       {
         "id": "voleur",
         "min": 78,
+        "max": 78
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 79,
         "max": 82
       },
       {
@@ -5265,6 +5364,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 7
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 8,
+        "max": 10
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 11,
         "max": 12
       },
       {
@@ -5280,6 +5389,11 @@
       {
         "id": "scribe-des-runes",
         "min": 16,
+        "max": 17
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 18,
         "max": 19
       },
       {
@@ -5475,6 +5589,11 @@
       {
         "id": "voleur",
         "min": 83,
+        "max": 83
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 84,
         "max": 85
       },
       {
@@ -5576,6 +5695,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 5
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 6,
+        "max": 7
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 8,
         "max": 9
       },
       {
@@ -5591,6 +5720,11 @@
       {
         "id": "scribe-des-runes",
         "min": 13,
+        "max": 14
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 15,
         "max": 15
       },
       {
@@ -5786,6 +5920,11 @@
       {
         "id": "voleur",
         "min": 83,
+        "max": 83
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 84,
         "max": 85
       },
       {
@@ -5887,6 +6026,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 5
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 6,
+        "max": 7
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 8,
         "max": 9
       },
       {
@@ -5902,6 +6051,11 @@
       {
         "id": "scribe-des-runes",
         "min": 13,
+        "max": 14
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 15,
         "max": 15
       },
       {
@@ -6097,6 +6251,11 @@
       {
         "id": "voleur",
         "min": 83,
+        "max": 83
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 84,
         "max": 85
       },
       {
@@ -6198,6 +6357,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 5
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 6,
+        "max": 7
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 8,
         "max": 9
       },
       {
@@ -6213,6 +6382,11 @@
       {
         "id": "scribe-des-runes",
         "min": 13,
+        "max": 14
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 15,
         "max": 15
       },
       {
@@ -6408,6 +6582,11 @@
       {
         "id": "voleur",
         "min": 82,
+        "max": 82
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 83,
         "max": 84
       },
       {
@@ -6509,6 +6688,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 3
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 4,
+        "max": 5
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 6,
         "max": 7
       },
       {
@@ -6524,6 +6713,11 @@
       {
         "id": "scribe-des-runes",
         "min": 10,
+        "max": 10
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 11,
         "max": 11
       },
       {
@@ -6719,6 +6913,11 @@
       {
         "id": "voleur",
         "min": 80,
+        "max": 80
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 81,
         "max": 82
       },
       {
@@ -6820,6 +7019,16 @@
       {
         "id": "ingenieur",
         "min": 2,
+        "max": 4
+      },
+      {
+        "id": "pretre-de-la-forge",
+        "min": 5,
+        "max": 5
+      },
+      {
+        "id": "pretre-du-foyer",
+        "min": 6,
         "max": 6
       },
       {
@@ -6835,6 +7044,11 @@
       {
         "id": "scribe-des-runes",
         "min": 10,
+        "max": 11
+      },
+      {
+        "id": "forgeron-des-runes",
+        "min": 12,
         "max": 12
       },
       {
@@ -7030,6 +7244,11 @@
       {
         "id": "voleur",
         "min": 84,
+        "max": 84
+      },
+      {
+        "id": "pretre-du-destin",
+        "min": 85,
         "max": 85
       },
       {
@@ -7105,6 +7324,1243 @@
         "id": "naufrageur-cotier",
         "min": 78,
         "max": 78
+      }
+    ]
+  },
+  {
+    "id": "haut-elfe-exterieurs",
+    "type": "carrieres-aleatoires",
+    "kind": "colonne",
+    "label": "Tableau des Classes et Carrières aléatoires — Haut elfe (Royaumes extérieurs)",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 59,
+      "note": "Random Class and Career Table, HEPG 25 l.33-76"
+    },
+    "maison": "HEPG 25 imprime le 91 à la fois au Garde (89-91) et au Chevalier (91-92) : le 91 reste au Garde, première rangée qui le porte.",
+    "entries": [
+      {
+        "id": "apothicaire",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "id": "juriste",
+        "min": 4,
+        "max": 5
+      },
+      {
+        "id": "sorcier",
+        "min": 6,
+        "max": 8
+      },
+      {
+        "id": "medecin",
+        "min": 9,
+        "max": 12
+      },
+      {
+        "id": "erudit",
+        "min": 13,
+        "max": 16
+      },
+      {
+        "id": "artisan",
+        "min": 17,
+        "max": 19
+      },
+      {
+        "id": "enqueteur",
+        "min": 20,
+        "max": 21
+      },
+      {
+        "id": "marchand",
+        "min": 22,
+        "max": 24
+      },
+      {
+        "id": "marchand-aventurier",
+        "min": 25,
+        "max": 26
+      },
+      {
+        "id": "bourgeois",
+        "min": 27,
+        "max": 29
+      },
+      {
+        "id": "milicien",
+        "min": 30,
+        "max": 30
+      },
+      {
+        "id": "conseiller",
+        "min": 31,
+        "max": 32
+      },
+      {
+        "id": "esthete",
+        "min": 33,
+        "max": 34
+      },
+      {
+        "id": "artiste",
+        "min": 35,
+        "max": 35
+      },
+      {
+        "id": "duelliste",
+        "min": 36,
+        "max": 36
+      },
+      {
+        "id": "emissaire",
+        "min": 37,
+        "max": 39
+      },
+      {
+        "id": "noble",
+        "min": 40,
+        "max": 42
+      },
+      {
+        "id": "serviteur",
+        "min": 43,
+        "max": 44
+      },
+      {
+        "id": "espion",
+        "min": 45,
+        "max": 46
+      },
+      {
+        "id": "intendant",
+        "min": 47,
+        "max": 51
+      },
+      {
+        "id": "herboriste",
+        "min": 52,
+        "max": 52
+      },
+      {
+        "id": "chasseur",
+        "min": 53,
+        "max": 55
+      },
+      {
+        "id": "eclaireur",
+        "min": 56,
+        "max": 60
+      },
+      {
+        "id": "villageois",
+        "min": 61,
+        "max": 63
+      },
+      {
+        "id": "chasseur-de-primes",
+        "min": 64,
+        "max": 66
+      },
+      {
+        "id": "saltimbanque",
+        "min": 67,
+        "max": 67
+      },
+      {
+        "id": "messager",
+        "min": 68,
+        "max": 69
+      },
+      {
+        "id": "batelier",
+        "min": 70,
+        "max": 71
+      },
+      {
+        "id": "nautonier",
+        "min": 72,
+        "max": 73
+      },
+      {
+        "id": "marin",
+        "min": 74,
+        "max": 77
+      },
+      {
+        "id": "contrebandier",
+        "min": 78,
+        "max": 78
+      },
+      {
+        "id": "entremetteur",
+        "min": 79,
+        "max": 79
+      },
+      {
+        "id": "charlatan",
+        "min": 80,
+        "max": 81
+      },
+      {
+        "id": "hors-la-loi",
+        "min": 82,
+        "max": 84
+      },
+      {
+        "id": "cavalier",
+        "min": 85,
+        "max": 88
+      },
+      {
+        "id": "garde",
+        "min": 89,
+        "max": 91
+      },
+      {
+        "id": "chevalier",
+        "min": 92,
+        "max": 92
+      },
+      {
+        "id": "garde-maritime",
+        "min": 93,
+        "max": 93
+      },
+      {
+        "id": "gladiateur",
+        "min": 94,
+        "max": 95
+      },
+      {
+        "id": "spadassin",
+        "min": 96,
+        "max": 96
+      },
+      {
+        "id": "soldat",
+        "min": 97,
+        "max": 99
+      },
+      {
+        "id": "maitre-des-epees",
+        "min": 100,
+        "max": 100
+      }
+    ]
+  },
+  {
+    "id": "cotiers-haut-elfe-exterieurs",
+    "type": "carrieres-aleatoires",
+    "kind": "portion",
+    "label": "Côtiers — Haut elfe (Royaumes extérieurs)",
+    "colonne": "haut-elfe-exterieurs",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 58,
+      "note": "Seafaring Asur, HEPG 25 l.27 ; MDG 09 l.9, l.21-30"
+    },
+    "maison": "Le livre renvoie les Asurs de cette table aux carrières maritimes des Hauts elfes (MDG 09 l.21-30) sans en donner les plages : elles prennent la place des Riverains de la colonne, à la proportion de la table de La Mer des Griffes.",
+    "entries": [
+      {
+        "id": "artilleur-de-navire",
+        "min": 70,
+        "max": 70
+      },
+      {
+        "id": "chansonnier",
+        "min": 71,
+        "max": 71
+      },
+      {
+        "id": "marin-cotier",
+        "min": 72,
+        "max": 76
+      },
+      {
+        "id": "nautonier-cotier",
+        "min": 77,
+        "max": 77
+      },
+      {
+        "id": "officier",
+        "min": 78,
+        "max": 78
+      }
+    ]
+  },
+  {
+    "id": "haut-elfe-nagarythe",
+    "type": "carrieres-aleatoires",
+    "kind": "colonne",
+    "label": "Tableau des Classes et Carrières aléatoires — Haut elfe (Nagarythe)",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 59,
+      "note": "Random Class and Career Table, HEPG 25 l.33-76"
+    },
+    "entries": [
+      {
+        "id": "apothicaire",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "id": "sorcier",
+        "min": 4,
+        "max": 5
+      },
+      {
+        "id": "medecin",
+        "min": 6,
+        "max": 7
+      },
+      {
+        "id": "erudit",
+        "min": 8,
+        "max": 9
+      },
+      {
+        "id": "artisan",
+        "min": 10,
+        "max": 12
+      },
+      {
+        "id": "enqueteur",
+        "min": 13,
+        "max": 15
+      },
+      {
+        "id": "marchand",
+        "min": 16,
+        "max": 16
+      },
+      {
+        "id": "marchand-aventurier",
+        "min": 17,
+        "max": 18
+      },
+      {
+        "id": "conseiller",
+        "min": 19,
+        "max": 19
+      },
+      {
+        "id": "esthete",
+        "min": 20,
+        "max": 20
+      },
+      {
+        "id": "artiste",
+        "min": 21,
+        "max": 21
+      },
+      {
+        "id": "duelliste",
+        "min": 22,
+        "max": 24
+      },
+      {
+        "id": "emissaire",
+        "min": 25,
+        "max": 27
+      },
+      {
+        "id": "noble",
+        "min": 28,
+        "max": 29
+      },
+      {
+        "id": "serviteur",
+        "min": 30,
+        "max": 32
+      },
+      {
+        "id": "espion",
+        "min": 33,
+        "max": 37
+      },
+      {
+        "id": "intendant",
+        "min": 38,
+        "max": 39
+      },
+      {
+        "id": "herboriste",
+        "min": 40,
+        "max": 43
+      },
+      {
+        "id": "chasseur",
+        "min": 44,
+        "max": 48
+      },
+      {
+        "id": "eclaireur",
+        "min": 49,
+        "max": 56
+      },
+      {
+        "id": "villageois",
+        "min": 57,
+        "max": 59
+      },
+      {
+        "id": "chasseur-de-primes",
+        "min": 60,
+        "max": 64
+      },
+      {
+        "id": "saltimbanque",
+        "min": 65,
+        "max": 67
+      },
+      {
+        "id": "messager",
+        "min": 68,
+        "max": 70
+      },
+      {
+        "id": "guerrier-fantome",
+        "min": 71,
+        "max": 74
+      },
+      {
+        "id": "batelier",
+        "min": 75,
+        "max": 75
+      },
+      {
+        "id": "contrebandier",
+        "min": 76,
+        "max": 76
+      },
+      {
+        "id": "entremetteur",
+        "min": 77,
+        "max": 78
+      },
+      {
+        "id": "charlatan",
+        "min": 79,
+        "max": 82
+      },
+      {
+        "id": "hors-la-loi",
+        "min": 83,
+        "max": 86
+      },
+      {
+        "id": "cavalier",
+        "min": 87,
+        "max": 90
+      },
+      {
+        "id": "garde",
+        "min": 91,
+        "max": 91
+      },
+      {
+        "id": "chevalier",
+        "min": 92,
+        "max": 93
+      },
+      {
+        "id": "gladiateur",
+        "min": 94,
+        "max": 95
+      },
+      {
+        "id": "spadassin",
+        "min": 96,
+        "max": 97
+      },
+      {
+        "id": "soldat",
+        "min": 98,
+        "max": 99
+      },
+      {
+        "id": "maitre-des-epees",
+        "min": 100,
+        "max": 100
+      }
+    ]
+  },
+  {
+    "id": "cotiers-haut-elfe-nagarythe",
+    "type": "carrieres-aleatoires",
+    "kind": "portion",
+    "label": "Côtiers — Haut elfe (Nagarythe)",
+    "colonne": "haut-elfe-nagarythe",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 58,
+      "note": "Seafaring Asur, HEPG 25 l.27 ; MDG 09 l.9, l.21-30"
+    },
+    "maison": "Le livre renvoie les Asurs de cette table aux carrières maritimes des Hauts elfes (MDG 09 l.21-30) sans en donner les plages : elles prennent la place des Riverains de la colonne, à la proportion de la table de La Mer des Griffes.",
+    "entries": [
+      {
+        "id": "marin-cotier",
+        "min": 75,
+        "max": 75
+      },
+      {
+        "id": "officier",
+        "min": 76,
+        "max": 76
+      }
+    ]
+  },
+  {
+    "id": "haut-elfe-interieurs",
+    "type": "carrieres-aleatoires",
+    "kind": "colonne",
+    "label": "Tableau des Classes et Carrières aléatoires — Haut elfe (Royaumes intérieurs)",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 59,
+      "note": "Random Class and Career Table, HEPG 25 l.33-76"
+    },
+    "entries": [
+      {
+        "id": "apothicaire",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "id": "juriste",
+        "min": 4,
+        "max": 6
+      },
+      {
+        "id": "sorcier",
+        "min": 7,
+        "max": 9
+      },
+      {
+        "id": "medecin",
+        "min": 10,
+        "max": 11
+      },
+      {
+        "id": "erudit",
+        "min": 12,
+        "max": 14
+      },
+      {
+        "id": "artisan",
+        "min": 15,
+        "max": 17
+      },
+      {
+        "id": "enqueteur",
+        "min": 18,
+        "max": 19
+      },
+      {
+        "id": "marchand",
+        "min": 20,
+        "max": 25
+      },
+      {
+        "id": "marchand-aventurier",
+        "min": 26,
+        "max": 27
+      },
+      {
+        "id": "bourgeois",
+        "min": 28,
+        "max": 29
+      },
+      {
+        "id": "milicien",
+        "min": 30,
+        "max": 31
+      },
+      {
+        "id": "conseiller",
+        "min": 32,
+        "max": 33
+      },
+      {
+        "id": "esthete",
+        "min": 34,
+        "max": 36
+      },
+      {
+        "id": "artiste",
+        "min": 37,
+        "max": 38
+      },
+      {
+        "id": "duelliste",
+        "min": 39,
+        "max": 41
+      },
+      {
+        "id": "emissaire",
+        "min": 42,
+        "max": 45
+      },
+      {
+        "id": "noble",
+        "min": 46,
+        "max": 47
+      },
+      {
+        "id": "serviteur",
+        "min": 48,
+        "max": 50
+      },
+      {
+        "id": "espion",
+        "min": 51,
+        "max": 53
+      },
+      {
+        "id": "intendant",
+        "min": 54,
+        "max": 55
+      },
+      {
+        "id": "herboriste",
+        "min": 56,
+        "max": 56
+      },
+      {
+        "id": "chasseur",
+        "min": 57,
+        "max": 57
+      },
+      {
+        "id": "eclaireur",
+        "min": 58,
+        "max": 59
+      },
+      {
+        "id": "villageois",
+        "min": 60,
+        "max": 60
+      },
+      {
+        "id": "chasseur-de-primes",
+        "min": 61,
+        "max": 61
+      },
+      {
+        "id": "saltimbanque",
+        "min": 62,
+        "max": 64
+      },
+      {
+        "id": "messager",
+        "min": 65,
+        "max": 66
+      },
+      {
+        "id": "batelier",
+        "min": 67,
+        "max": 69
+      },
+      {
+        "id": "nautonier",
+        "min": 70,
+        "max": 72
+      },
+      {
+        "id": "marin",
+        "min": 73,
+        "max": 77
+      },
+      {
+        "id": "contrebandier",
+        "min": 78,
+        "max": 80
+      },
+      {
+        "id": "entremetteur",
+        "min": 81,
+        "max": 83
+      },
+      {
+        "id": "charlatan",
+        "min": 84,
+        "max": 85
+      },
+      {
+        "id": "cavalier",
+        "min": 86,
+        "max": 87
+      },
+      {
+        "id": "garde",
+        "min": 88,
+        "max": 89
+      },
+      {
+        "id": "chevalier",
+        "min": 90,
+        "max": 91
+      },
+      {
+        "id": "garde-maritime",
+        "min": 92,
+        "max": 95
+      },
+      {
+        "id": "gladiateur",
+        "min": 96,
+        "max": 96
+      },
+      {
+        "id": "spadassin",
+        "min": 97,
+        "max": 97
+      },
+      {
+        "id": "soldat",
+        "min": 98,
+        "max": 99
+      },
+      {
+        "id": "maitre-des-epees",
+        "min": 100,
+        "max": 100
+      }
+    ]
+  },
+  {
+    "id": "cotiers-haut-elfe-interieurs",
+    "type": "carrieres-aleatoires",
+    "kind": "portion",
+    "label": "Côtiers — Haut elfe (Royaumes intérieurs)",
+    "colonne": "haut-elfe-interieurs",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 58,
+      "note": "Seafaring Asur, HEPG 25 l.27 ; MDG 09 l.9, l.21-30"
+    },
+    "maison": "Le livre renvoie les Asurs de cette table aux carrières maritimes des Hauts elfes (MDG 09 l.21-30) sans en donner les plages : elles prennent la place des Riverains de la colonne, à la proportion de la table de La Mer des Griffes.",
+    "entries": [
+      {
+        "id": "artilleur-de-navire",
+        "min": 67,
+        "max": 67
+      },
+      {
+        "id": "chansonnier",
+        "min": 68,
+        "max": 68
+      },
+      {
+        "id": "marin-cotier",
+        "min": 69,
+        "max": 76
+      },
+      {
+        "id": "nautonier-cotier",
+        "min": 77,
+        "max": 77
+      },
+      {
+        "id": "officier",
+        "min": 78,
+        "max": 80
+      }
+    ]
+  },
+  {
+    "id": "haut-elfe-avelorn",
+    "type": "carrieres-aleatoires",
+    "kind": "colonne",
+    "label": "Tableau des Classes et Carrières aléatoires — Haut elfe (Avelorn)",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 59,
+      "note": "Random Class and Career Table, HEPG 25 l.33-76"
+    },
+    "maison": "HEPG 25 imprime les 18 et 19 à la fois à l’Érudit (13-19) et à l’Artisan (18-21) : ils restent à l’Érudit, première rangée qui les porte.",
+    "entries": [
+      {
+        "id": "apothicaire",
+        "min": 1,
+        "max": 4
+      },
+      {
+        "id": "sorcier",
+        "min": 5,
+        "max": 9
+      },
+      {
+        "id": "medecin",
+        "min": 10,
+        "max": 12
+      },
+      {
+        "id": "erudit",
+        "min": 13,
+        "max": 19
+      },
+      {
+        "id": "artisan",
+        "min": 20,
+        "max": 21
+      },
+      {
+        "id": "marchand",
+        "min": 22,
+        "max": 22
+      },
+      {
+        "id": "marchand-aventurier",
+        "min": 23,
+        "max": 23
+      },
+      {
+        "id": "conseiller",
+        "min": 24,
+        "max": 25
+      },
+      {
+        "id": "esthete",
+        "min": 26,
+        "max": 28
+      },
+      {
+        "id": "artiste",
+        "min": 29,
+        "max": 33
+      },
+      {
+        "id": "duelliste",
+        "min": 34,
+        "max": 35
+      },
+      {
+        "id": "emissaire",
+        "min": 36,
+        "max": 38
+      },
+      {
+        "id": "noble",
+        "min": 39,
+        "max": 41
+      },
+      {
+        "id": "serviteur",
+        "min": 42,
+        "max": 43
+      },
+      {
+        "id": "espion",
+        "min": 44,
+        "max": 45
+      },
+      {
+        "id": "intendant",
+        "min": 46,
+        "max": 47
+      },
+      {
+        "id": "herboriste",
+        "min": 48,
+        "max": 51
+      },
+      {
+        "id": "chasseur",
+        "min": 52,
+        "max": 55
+      },
+      {
+        "id": "eclaireur",
+        "min": 56,
+        "max": 59
+      },
+      {
+        "id": "villageois",
+        "min": 60,
+        "max": 62
+      },
+      {
+        "id": "chasseur-de-primes",
+        "min": 63,
+        "max": 63
+      },
+      {
+        "id": "saltimbanque",
+        "min": 64,
+        "max": 69
+      },
+      {
+        "id": "messager",
+        "min": 70,
+        "max": 73
+      },
+      {
+        "id": "batelier",
+        "min": 74,
+        "max": 74
+      },
+      {
+        "id": "marin",
+        "min": 75,
+        "max": 77
+      },
+      {
+        "id": "contrebandier",
+        "min": 78,
+        "max": 79
+      },
+      {
+        "id": "entremetteur",
+        "min": 80,
+        "max": 83
+      },
+      {
+        "id": "charlatan",
+        "min": 84,
+        "max": 86
+      },
+      {
+        "id": "hors-la-loi",
+        "min": 87,
+        "max": 87
+      },
+      {
+        "id": "cavalier",
+        "min": 88,
+        "max": 91
+      },
+      {
+        "id": "garde",
+        "min": 92,
+        "max": 93
+      },
+      {
+        "id": "chevalier",
+        "min": 94,
+        "max": 95
+      },
+      {
+        "id": "spadassin",
+        "min": 96,
+        "max": 96
+      },
+      {
+        "id": "soldat",
+        "min": 97,
+        "max": 99
+      },
+      {
+        "id": "maitre-des-epees",
+        "min": 100,
+        "max": 100
+      }
+    ]
+  },
+  {
+    "id": "cotiers-haut-elfe-avelorn",
+    "type": "carrieres-aleatoires",
+    "kind": "portion",
+    "label": "Côtiers — Haut elfe (Avelorn)",
+    "colonne": "haut-elfe-avelorn",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 58,
+      "note": "Seafaring Asur, HEPG 25 l.27 ; MDG 09 l.9, l.21-30"
+    },
+    "maison": "Le livre renvoie les Asurs de cette table aux carrières maritimes des Hauts elfes (MDG 09 l.21-30) sans en donner les plages : elles prennent la place des Riverains de la colonne, à la proportion de la table de La Mer des Griffes.",
+    "entries": [
+      {
+        "id": "artilleur-de-navire",
+        "min": 74,
+        "max": 74
+      },
+      {
+        "id": "chansonnier",
+        "min": 75,
+        "max": 75
+      },
+      {
+        "id": "marin-cotier",
+        "min": 76,
+        "max": 77
+      },
+      {
+        "id": "nautonier-cotier",
+        "min": 78,
+        "max": 78
+      },
+      {
+        "id": "officier",
+        "min": 79,
+        "max": 79
+      }
+    ]
+  },
+  {
+    "id": "haut-elfe-des-mers",
+    "type": "carrieres-aleatoires",
+    "kind": "colonne",
+    "label": "Tableau des Classes et Carrières aléatoires — Haut elfe (Elfes des mers)",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 59,
+      "note": "Random Class and Career Table, HEPG 25 l.33-76"
+    },
+    "entries": [
+      {
+        "id": "apothicaire",
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "juriste",
+        "min": 3,
+        "max": 4
+      },
+      {
+        "id": "sorcier",
+        "min": 5,
+        "max": 7
+      },
+      {
+        "id": "medecin",
+        "min": 8,
+        "max": 11
+      },
+      {
+        "id": "erudit",
+        "min": 12,
+        "max": 14
+      },
+      {
+        "id": "artisan",
+        "min": 15,
+        "max": 17
+      },
+      {
+        "id": "enqueteur",
+        "min": 18,
+        "max": 20
+      },
+      {
+        "id": "marchand",
+        "min": 21,
+        "max": 25
+      },
+      {
+        "id": "marchand-aventurier",
+        "min": 26,
+        "max": 27
+      },
+      {
+        "id": "bourgeois",
+        "min": 28,
+        "max": 28
+      },
+      {
+        "id": "milicien",
+        "min": 29,
+        "max": 29
+      },
+      {
+        "id": "conseiller",
+        "min": 30,
+        "max": 32
+      },
+      {
+        "id": "esthete",
+        "min": 33,
+        "max": 33
+      },
+      {
+        "id": "artiste",
+        "min": 34,
+        "max": 34
+      },
+      {
+        "id": "duelliste",
+        "min": 35,
+        "max": 35
+      },
+      {
+        "id": "emissaire",
+        "min": 36,
+        "max": 39
+      },
+      {
+        "id": "noble",
+        "min": 40,
+        "max": 42
+      },
+      {
+        "id": "serviteur",
+        "min": 43,
+        "max": 44
+      },
+      {
+        "id": "espion",
+        "min": 45,
+        "max": 48
+      },
+      {
+        "id": "eclaireur",
+        "min": 49,
+        "max": 51
+      },
+      {
+        "id": "chasseur-de-primes",
+        "min": 52,
+        "max": 55
+      },
+      {
+        "id": "saltimbanque",
+        "min": 56,
+        "max": 58
+      },
+      {
+        "id": "messager",
+        "min": 59,
+        "max": 61
+      },
+      {
+        "id": "batelier",
+        "min": 62,
+        "max": 65
+      },
+      {
+        "id": "nautonier",
+        "min": 66,
+        "max": 69
+      },
+      {
+        "id": "marin",
+        "min": 70,
+        "max": 74
+      },
+      {
+        "id": "contrebandier",
+        "min": 75,
+        "max": 77
+      },
+      {
+        "id": "debardeur",
+        "min": 78,
+        "max": 79
+      },
+      {
+        "id": "entremetteur",
+        "min": 80,
+        "max": 82
+      },
+      {
+        "id": "charlatan",
+        "min": 83,
+        "max": 86
+      },
+      {
+        "id": "hors-la-loi",
+        "min": 87,
+        "max": 87
+      },
+      {
+        "id": "cavalier",
+        "min": 88,
+        "max": 88
+      },
+      {
+        "id": "garde",
+        "min": 89,
+        "max": 90
+      },
+      {
+        "id": "chevalier",
+        "min": 91,
+        "max": 91
+      },
+      {
+        "id": "garde-maritime",
+        "min": 92,
+        "max": 94
+      },
+      {
+        "id": "gladiateur",
+        "min": 95,
+        "max": 95
+      },
+      {
+        "id": "spadassin",
+        "min": 96,
+        "max": 96
+      },
+      {
+        "id": "soldat",
+        "min": 97,
+        "max": 100
+      }
+    ]
+  },
+  {
+    "id": "cotiers-haut-elfe-des-mers",
+    "type": "carrieres-aleatoires",
+    "kind": "portion",
+    "label": "Côtiers — Haut elfe (Elfes des mers)",
+    "colonne": "haut-elfe-des-mers",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 58,
+      "note": "Seafaring Asur, HEPG 25 l.27 ; MDG 09 l.9, l.21-30"
+    },
+    "maison": "Le livre renvoie les Asurs de cette table aux carrières maritimes des Hauts elfes (MDG 09 l.21-30) sans en donner les plages : elles prennent la place des Riverains de la colonne, à la proportion de la table de La Mer des Griffes.",
+    "entries": [
+      {
+        "id": "artilleur-de-navire",
+        "min": 62,
+        "max": 62
+      },
+      {
+        "id": "chansonnier",
+        "min": 63,
+        "max": 63
+      },
+      {
+        "id": "marin-cotier",
+        "min": 64,
+        "max": 74
+      },
+      {
+        "id": "nautonier-cotier",
+        "min": 75,
+        "max": 75
+      },
+      {
+        "id": "officier",
+        "min": 76,
+        "max": 79
       }
     ]
   }

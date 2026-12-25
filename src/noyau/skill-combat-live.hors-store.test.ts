@@ -56,7 +56,7 @@ describe('Substitution sociale en défense LIVE (LDB 09 l.287)', () => {
     E.psychState = [{ type: 'peur', sourceId: H.id, indice: 2, calmeDR: 0 } as never]; // l'attaquant a peur de H
     seedBattleRng(1);
     setDefense(H, E);
-    banc.getState().jetRegler('defense', 'reaction', 'social');
+    banc.getState().jetRegler('defense', 'reaction', 'social:intimidation');
     banc.getState().jetLancer('defense');
     const dd = banc.getState().pendingDefense!.result!.defenderDetail!;
     expect(dd.mode).toBe('social');
@@ -76,8 +76,8 @@ describe('Substitution sociale en défense LIVE (LDB 09 l.287)', () => {
     setDefense(H, E);
 
     const fenetre = fenetreDeDefense(banc.getState())!;
-    expect(fenetre.reaction?.options.find((option) => option.valeur === 'social')?.cible).toBe(66);
-    banc.getState().jetRegler('defense', 'reaction', 'social');
+    expect(fenetre.reaction?.options.find((option) => option.valeur === 'social:intimidation')?.cible).toBe(66);
+    banc.getState().jetRegler('defense', 'reaction', 'social:intimidation');
     banc.getState().jetLancer('defense');
     expect(banc.getState().pendingDefense?.result?.defenderDetail?.base).toBe(66);
   });

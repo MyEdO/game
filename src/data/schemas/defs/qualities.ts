@@ -1,4 +1,4 @@
-import { INDICE_TEMPLATE, litLIndiceDeLInstance } from '../../../engine/indiceDeLInstance';
+import { ARG_TEMPLATE, INDICE_TEMPLATE, litLIndiceDeLInstance } from '../../../engine/indiceDeLInstance';
 import { matiereDOuvrageSchema } from '../grammaire/fabrication';
 import { nommerChamps } from '../grammaire/meta';
 /** LDB 62-63 ; AA ; MDG */
@@ -6,10 +6,8 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import {
   conditionDeMagieSchema,
-  mecaniqueDe,
-  REGIMES_DES_EFFETS_DECLENCHES,
 } from '../grammaire/mecanique';
-import { ARG_TEMPLATE, litLArgumentDeLInstance } from '../../../engine/flowCore';
+import { litLArgumentDeLInstance } from '../../../engine/flowCore';
 import { contreSchema } from '../grammaire/reference';
 import {
   enumNomme,
@@ -18,13 +16,17 @@ import {
   coucheDArmureSchema,
   polariteSchema,
   specsSourceSchema,
+  rechargeSchema,
 } from '../grammaire/valeurs';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import {
+  armeDeJetSchema,
+  baisseDIndiceSchema,
   entretienDObjetSchema,
   griefDeQualiteSchema,
   protectriceMajoreeSchema,
   porteeDeLaQualiteSchema,
+  projectionSchema,
   sauvegardeSchema,
   clauseDObjetDe,
   donsDeLaQualite,
@@ -32,9 +34,12 @@ import {
   severiteDesCritiquesSchema,
   voleeSchema,
 } from '../grammaire/objetMagique';
+import type { OpPassive } from '../grammaire/mecanique';
+import { runeSchema } from '../grammaire/fabrication';
 import { particulariteDeBoissonSchema } from '../grammaire/boisson';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { visiereSchema } from '../grammaire/casque';
+import { salveSchema } from '../grammaire/salve';
 import { entreeDe } from '../catalogue/catalogue';
 
 
@@ -78,16 +83,22 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansObservateur: z.number().int().optional(),
   /** Portée par une arme, ce qu'elle inflige ; par une armure, ce qui frappe où elle est portée. CRB 086 l.304 ; ADE II 04 l.364 */
   critiqueAuPlusBas: z.boolean().optional(),
-  /** ADE II 04 l.248 */
-  critiqueInversible: z.boolean().optional(),
   /** ADE II 04 l.287 */
   volee: voleeSchema.optional(),
   /** ADE II 04 l.269 */
   echelonAuDessus: refs('skill', { min: 1 }).optional(),
+  /** DPG 34 l.45 */
+  compteDouble: z.boolean().optional(),
+  /** DPG 34 l.91 */
+  armeDeJet: armeDeJetSchema.optional(),
+  /** DPG 34 l.39 */
+  projection: projectionSchema.optional(),
+  /** DPG 34 l.395 */
+  baisseDIndice: baisseDIndiceSchema.optional(),
   /** À Répétition : chargeur (Indice). */
   magazine: z.boolean().optional(),
-  /** Salve : chargeur (Indice), pénalité de chaque tir suivant du Round. */
-  salvo: z.number().optional(),
+  /** Salve : chargeur (Indice). AA 10 l.260-264 ; Lustria 38 l.31 */
+  salvo: salveSchema.optional(),
   /** Tir de zone : nuage de projectiles (Indice). */
   areaFire: z.boolean().optional(),
   /** À Explosion : l'Indice chiffre le rayon ou le diamètre de l'aire autour du point visé. LDB 62 l.254 ; CRB 086 l.212 */
@@ -138,6 +149,12 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   vuParLeTalent: ref('talent').optional(),
   /** LDB 60 l.62 ; CRB 084 l.39 */
   encPorteeUn: z.boolean().optional(),
+  /** HEPG 09 l.74 */
+  encTransporteMin: z.number().int().min(0).optional(),
+  /** HEPG 09 l.76, l.89 */
+  facteurDePrix: z.number().positive().optional(),
+  /** HEPG 09 l.80-85 */
+  resisteAuxDegats: refs('damageType', { min: 1 }).optional(),
   /** LDB 60 l.62 ; LDB 61 l.38-39 */
   fatigueDuVoyageDoublee: z.boolean().optional(),
   /** Flexible : superposition sous une couche non Flexible. LDB 63 */
@@ -164,12 +181,18 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   ram: z.boolean().optional(),
   /** Incassable : insensible aux dégâts et à la destruction. */
   unbreakable: z.boolean().optional(),
+  /** DPG 34 l.167 */
+  paIrreductibles: z.boolean().optional(),
   /** Attaques magiques, lues par `estMagique`. LRCC 21 l.19 ; LDB 85 l.134 */
   magic: z.boolean().optional(),
   /** Objet magique, lu par `estQualiteMagique` ; ses attaques sont magiques. ADE II 04 l.214 ; VDM 12 l.788 */
   objetMagique: z.boolean().optional(),
+  /** DPG 33 l.31, 34 l.119 */
+  matiereSeule: z.literal(true).optional(),
   /** LDB 60 l.26 ; LDB 60 l.30 */
   repetable: z.boolean().optional(),
+  /** Sa Cible (`specsSource: ciblesPsy`) se renomme à la fin de l'aventure. DPG 34 l.53 */
+  cibleRenommable: z.literal(true).optional(),
   /** Retirée quand on Retient ses coups. AA 07 l.61 */
   withheldOnRestraint: z.boolean().optional(),
   /** Préséance : cette qualité l'emporte sur les `beats` présentes (Imprécise > Précise, Lente > Rapide). */
@@ -192,11 +215,14 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   explosionDeSalve: { label: 'Explosion de toute la Salve', hint: 'Sous une table de l’Incident de Tir, un Incident sur 00 inflige autant de touches que la Salve restante, une au moins' },
   sansObservateur: { label: 'Modificateur sans observateur', hint: 'Ce que perd le tir quand aucun allié hors des servants ne voit la cible' },
   critiqueAuPlusBas: { label: 'Critique au plus bas', hint: 'La Blessure critique infligée par l’arme, ou subie où l’armure est portée, se tire deux fois, le résultat le plus bas gardé' },
-  critiqueInversible: { label: 'Critique inversible', hint: 'Le porteur peut inverser les chiffres du jet de Blessure critique et garder l’un des deux résultats' },
   volee: { label: 'Volée', hint: 'Le projectile tiré se divise en vol ; chacun a son jet d’attaque et de dégâts' },
   echelonAuDessus: { label: 'Un Échelon de Statut au-dessus', hint: 'Aux Tests de ces Compétences, l’interlocuteur traite le porteur comme s’il était d’un Échelon au-dessus du sien' },
+  compteDouble: { label: 'Compte pour deux armes', hint: 'Une dans chaque main, pour le Talent qui frappe des deux armes' },
+  armeDeJet: { label: 'Se lance', hint: 'L’arme tenue offre aussi ce profil d’arme lancée' },
+  projection: { label: 'Tir sans Dégâts', hint: 'L’arme tenue offre aussi ce tir' },
+  baisseDIndice: { label: 'Baisse d’un Indice', hint: 'Chaque exemplaire baisse l’Indice d’une autre Qualité de l’objet' },
   magazine: { label: 'Chargeur' },
-  salvo: { label: 'Salve', hint: 'Pénalité de chaque tir suivant du Round' },
+  salvo: { label: 'Salve', hint: 'L’arme tire Indice fois avant de se recharger, plusieurs fois dans la même Action' },
   areaFire: { label: 'Tir de zone' },
   explosion: { label: 'Explosion', hint: 'Ce que l’Indice chiffre de l’aire : son rayon ou son diamètre' },
   jet: { label: 'Jet', hint: 'L’aire prend aussi ce qui se tient entre le tireur et la cible, et chacun l’esquive' },
@@ -222,6 +248,9 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   consumptionFactor: { label: 'Facteur de consommation', hint: 'Se multiplie à celui des Traits du porteur ; la part manquante retombe à celle de ses Traits' },
   vuParLeTalent: { label: 'Vu par le Talent', hint: 'Qui a ce Talent voit le porteur : ni sa Discrétion contre lui, ni surprise de sa part' },
   encPorteeUn: { label: 'Encombrement 1 même portée' },
+  encTransporteMin: { label: 'Encombrement transporté minimal', hint: 'Encombrement au moins compté quand la pièce n’est pas portée' },
+  facteurDePrix: { label: 'Facteur de prix', hint: 'Multiplie le prix de l’objet, en plus de ses Atouts et Défauts de Fabrication' },
+  resisteAuxDegats: { label: 'Résiste aux Dégâts de type', hint: 'Contre ces Types, la pièce n’est jamais ignorée, ses PA sont doublés et l’État de ce Type n’est pas infligé à la Localisation couverte' },
   fatigueDuVoyageDoublee: { label: 'Fatigue du voyage doublée', hint: 'Portée, la pièce double les États Exténué de la Fatigue du voyage due à l’Encombrement' },
   layerable: { label: 'Superposable' },
   pardessus: { label: 'Se porte par-dessus', hint: 'La pièce se porte sur toute couche inférieure, malgré les couches admises de son type' },
@@ -235,9 +264,12 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   siege: { label: 'Siège' },
   ram: { label: 'Éperonnage' },
   unbreakable: { label: 'Incassable' },
+  paIrreductibles: { label: 'PA irréductibles', hint: 'Ni un Talent ni un Atout de l’attaquant ne réduisent les PA de la pièce ; ce qui ignore toute l’armure les ignore' },
   magic: { label: 'Attaques magiques' },
   objetMagique: { label: 'Objet magique' },
+  matiereSeule: { label: 'Matière, non enchantement', hint: 'L’objet que sa seule matière rend magique reçoit encore une rune naine' },
   repetable: { label: 'Peut être pris plusieurs fois' },
+  cibleRenommable: { label: 'Cible parmi les Rancunes de sang', hint: 'Choisie par le graveur, elle se renomme en fin d’aventure' },
   withheldOnRestraint: { label: 'Neutralisé pendant la retenue' },
   beats: { label: 'Qualités supplantées' },
 });
@@ -245,7 +277,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
 export type QualityCapabilities = z.output<typeof qualityCapabilitiesSchema>;
 
 type Conferees = readonly { id: string }[];
-type DonsLus = { confere?: Conferees; selonLObjet?: readonly { confere?: Conferees }[] };
+type DonsLus = { confere?: Conferees; selonLObjet?: readonly { confere?: Conferees; exemplaires?: number }[] };
 
 const doc = document(
   'qualities',
@@ -255,12 +287,10 @@ const doc = document(
     polarite: polariteSchema,
     /** Id de `qualitySubtypes.json` ; `null` = aucun sous-type. */
     subType: z.enum(['arme', 'armure', 'objet', 'particularite', 'boisson']).nullable(),
-    /** ADE II 04 l.266-270 */
-    effects: z.array(mecaniqueDe({ 'grantPsychTrait.envers': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
-    /** ADE II 04 l.216, l.239 */
+    /** ADE II 04 l.216, l.239, l.266-270 */
     ...donsDeLaQualite(),
-    /** Ce que la Qualité ajoute à un objet de ce type ou de ces Groupes, déplié par `resolveQualities`. ADE II 04 l.224,
-     *  l.228, l.233, l.343, l.365 */
+    /** Ce que la Qualité ajoute à un objet de ce type, de ces Groupes ou de ce nombre d'exemplaires, déplié par
+     *  `resolveQualities`. ADE II 04 l.224, l.228, l.233, l.343, l.365 ; DPG 33 l.19 */
     selonLObjet: listeSansCle(z.array(clauseDObjetDe(qualityCapabilitiesSchema)).min(1)).optional(),
     capabilities: qualityCapabilitiesSchema.optional(),
     /** EER 010 l.539 */
@@ -281,6 +311,10 @@ const doc = document(
     agit: porteeDeLaQualiteSchema.optional(),
     /** La magie de l'objet ne s'éveille que sous cette Condition (`synchroniserLaMagieDesObjets`). ADE II 04 l.159-161, l.167 */
     magieSi: conditionDeMagieSchema.optional(),
+    /** `Recharge` (`src/engine/recharge.ts`), multipliée par les exemplaires de la Qualité sur l'objet. DPG 34 l.219, l.383, l.437 ; LSS 09 l.59 */
+    recharge: rechargeSchema.optional(),
+    /** Les groupes dont un membre use du pouvoir (`refusDUsage`). DPG 34 l.431 */
+    reserveeAuxGroupes: refs('groupe', { min: 1 }).optional(),
     /** ADE II 04 l.172 */
     entretien: entretienDObjetSchema.optional(),
     /** Lu par `griefsDeLObjet`. ADE II 04 l.160, l.361 */
@@ -288,15 +322,16 @@ const doc = document(
     /** Lu par `libererLOccupant`. ADE II 04 l.179 */
     liberation: ref('table', undefined, 'tiree').optional(),
     matiere: matiereDOuvrageSchema.optional(),
+    /** DPG 33, 34 */
+    rune: runeSchema.optional(),
     /** Composé au Flow de l'objet bu (`flowDUsage`). LSS 42 l.52-73 */
     boisson: particulariteDeBoissonSchema.optional(),
   },
   {
     polarite: { label: 'Polarité', hint: 'Atout ou Défaut' },
     subType: { label: 'Sous-type', hint: 'Arme, armure, objet, ou Particularité, Malédiction et histoire d’un artefact, ou boisson' },
-    effects: { label: 'Effets déclenchés' },
     ...LIBELLES_DES_DONS,
-    selonLObjet: { label: 'Selon l’objet', inverseCodex: { type: 'quality', detail: 'Selon l’objet' }, hint: 'Ce que la Qualité ajoute ou retire à un objet de ce type ou de ces Groupes' },
+    selonLObjet: { label: 'Selon l’objet', inverseCodex: { type: 'quality', detail: 'Selon l’objet' }, hint: 'Ce que la Qualité ajoute ou retire à un objet de ce type, de ces Groupes ou de ce nombre d’exemplaires' },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
     contre: { label: 'Contre un Groupe', hint: 'Atouts et Dégâts de l’arme quand sa cible appartient à l’un des Groupes visés' },
     indice: {
@@ -310,10 +345,13 @@ const doc = document(
     exclut: { label: 'Qualités exclues', hint: 'Un objet qui en a une ne peut pas recevoir la Qualité' },
     agit: { label: 'Agit', hint: 'Vide : l’objet porté ou tenu ; au fourreau : l’arme rangée comprise ; au sac : où que le porteur l’ait' },
     magieSi: { label: 'Magie éveillée si', hint: 'Sans elle, la magie de l’objet dort' },
+    recharge: { label: 'Recharge', hint: 'Usages du pouvoir de la Qualité par période ou par aventure, pour chacun de ses exemplaires sur l’objet' },
+    reserveeAuxGroupes: { label: 'Réservée aux groupes', hint: 'Les seuls groupes dont un membre peut user du pouvoir de la Qualité' },
     entretien: { label: 'Entretien', hint: 'Ce que l’objet prend chaque matin pour que sa magie persiste' },
     grief: { label: 'Grief', hint: 'Le peuple qui tient le porteur de l’objet pour un voleur, et sa visite' },
     liberation: { label: 'Libération', hint: 'La table tirée quand le porteur libère ce que l’objet retient ; la Qualité quitte l’objet' },
     matiere: { label: 'Matière d’ouvrage', hint: 'L’artisan peut l’employer à l’objet qu’il engage : elle ne compte pas parmi ses Atouts' },
+    rune: { label: 'Rune naine', hint: 'La capacité se grave sur un support de sa forme' },
     boisson: { label: 'Particularité de boisson' },
   },
   {
@@ -321,20 +359,39 @@ const doc = document(
     edit: { dataset: 'qualities' },
   },
   {
-    exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['aspect'] },
+    exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['aspect', 'rune.dr', 'rune.majeure'] },
     // MyEdO/game#6968
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree, (lire) => {
         const cat = lire.catalogueLu('book');
         const qualites = lire.catalogueLu('quality');
+        const genres = lire.catalogueLu('artefact');
         return (v, ctx) => {
           const { variants, capabilities, confere, selonLObjet } = v as DonsLus & { variants?: readonly { when?: { coeur?: string } }[]; capabilities?: QualityCapabilities };
-          if (!v.indice && litLIndiceDeLInstance([v.effects, v.passive, variants]))
+          if (!v.indice && litLIndiceDeLInstance([v.effects, v.passive, selonLObjet, variants]))
             ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
-          if (!v.specsSource && litLArgumentDeLInstance([v.effects, v.passive, v.magieSi, variants]))
+          if (!v.specsSource && litLArgumentDeLInstance([v.effects, v.passive, selonLObjet, v.magieSi, variants]))
             ctx.addIssue({ code: 'custom', path: ['specsSource'], message: `Qualité « ${v.id} » : un effet lit l’argument de l’instance (${ARG_TEMPLATE}) ; la Qualité déclare sa « specsSource ».` });
+          (selonLObjet ?? []).forEach((c, i) => {
+            if ((c.exemplaires ?? 1) > 1 && !capabilities?.repetable)
+              ctx.addIssue({ code: 'custom', path: ['selonLObjet', i, 'exemplaires'], message: `Qualité « ${v.id} » : seule une Qualité répétable a plusieurs exemplaires.` });
+          });
           if (v.artefacts && !capabilities?.objetMagique)
             ctx.addIssue({ code: 'custom', path: ['artefacts'], message: `Qualité « ${v.id} » : seule une capacité magique (« objetMagique ») nomme des genres d’artefact.` });
+          const rune = v.rune as z.output<typeof runeSchema> | undefined;
+          const artefacts = v.artefacts as readonly string[] | undefined;
+          if (rune && !(capabilities?.objetMagique && artefacts))
+            ctx.addIssue({ code: 'custom', path: ['rune'], message: `Qualité « ${v.id} » : une rune est une capacité magique (« objetMagique ») et nomme ses genres d’artefact.` });
+          artefacts?.forEach((id, i) => {
+            const genre = entreeDe('artefacts', id, genres());
+            if (genre && !genre.runique === !!rune)
+              ctx.addIssue({ code: 'custom', path: ['artefacts', i], message: `Qualité « ${v.id} » : ${rune ? `« ${id} » n’est pas un genre runique` : `seule une rune se grave sur le genre runique « ${id} »`}.` });
+          });
+          if (rune?.majeure && capabilities?.repetable)
+            ctx.addIssue({ code: 'custom', path: ['capabilities', 'repetable'], message: `Qualité « ${v.id} » : une rune maîtresse ne se répète pas sur un objet.` });
+          const passifs = [v, ...(selonLObjet ?? [])].flatMap((d) => (d as { passive?: OpPassive[] }).passive ?? []);
+          if (passifs.some((op) => op.op === 'aura' && op.rayonRunique) && !artefacts?.every((id) => entreeDe('artefacts', id, genres())?.runique?.rayonMeters))
+            ctx.addIssue({ code: 'custom', path: ['passive'], message: `Qualité « ${v.id} » : une aura au rayon du genre runique exige que chacun de ses genres en ait un.` });
           const conferees = [
             { path: ['confere'], refs: confere }, ...(selonLObjet ?? []).map((c, i) => ({ path: ['selonLObjet', i, 'confere'], refs: c.confere })),
           ];

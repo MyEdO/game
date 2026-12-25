@@ -689,7 +689,7 @@ Toutefois, les ogres forgent et utilisent leurs propres armes et armures, notamm
 | Balle crache-plomb (12) | 4/-   | 0    | Limitée       | Moitié de l'arme | —      | Explosion 3                       |
 | Boulet crache-plomb (1) | 1 CO* | 0    | Limitée       | Comme l'arme     | +4     | Empaleuse, Percutante, Perforante |
 
-<sup>\*</sup>Fondamentalement, il s'agit d'un boulet de canon. Le prix indiqué pour un boulet crache-plomb comprend 2/- pour la quantité de poudre suffisante pour tirer un seul coup. Le boulet peut souvent être récupéré. En le tirant à nouveau, vous dépensez uniquement le prix de la poudre.
+\* Fondamentalement, il s'agit d'un boulet de canon. Le prix indiqué pour un boulet crache-plomb comprend 2/- pour la quantité de poudre suffisante pour tirer un seul coup. Le boulet peut souvent être récupéré. En le tirant à nouveau, vous dépensez uniquement le prix de la poudre.
 
 #### ARMURES DES OGRES
 
@@ -698,9 +698,9 @@ Toutefois, les ogres forgent et utilisent leurs propres armes et armures, notamm
 | PLATE          |       |      |               |          |              |    |                   |  |  |  |
 | Pansière ogre* | 20 CO | 4    | Rare          | –        | Corps        | 3  | Impénétrable      |  |  |  |
 
-<sup>\*</sup>Les pansières des ogres sont particulièrement adaptées à leur anatomie. Même si elles étaient réduites, elles n'offriraient qu'une protection partielle aux races dont les organes vitaux ne se trouvent pas dans leur ventre.
+\* Les pansières des ogres sont particulièrement adaptées à leur anatomie. Même si elles étaient réduites, elles n'offriraient qu'une protection partielle aux races dont les organes vitaux ne se trouvent pas dans leur ventre.
 
-<sup>\*\*</sup>Les massues des ogres sont toujours personnalisées en fonction des préférences de leur utilisateur. Voir la description des armes.
+\*\* Les massues des ogres sont toujours personnalisées en fonction des préférences de leur utilisateur. Voir la description des armes.
 
 
 ## <span id="page-31-0" data-folio="30"></span>**Description des Armes**

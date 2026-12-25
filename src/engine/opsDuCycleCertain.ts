@@ -8,7 +8,7 @@ type OpDe<K extends GameOp['op']> = Extract<GameOp, { op: K }>;
 export type OpDuCycleCertain =
   | (OpDe<'aggravateSymptom'> & { otherwise?: OpDuCycleCertain[] })
   | (OpDe<'grantSymptom'> & { disease: NonNullable<OpDe<'grantSymptom'>['disease']> })
-  | (Pick<OpDe<'contractDisease'>, 'op'> & { disease: NonNullable<OpDe<'contractDisease'>['disease']> })
+  | (Omit<OpDe<'contractDisease'>, 'contraction' | 'parLAuteur'> & { disease: NonNullable<OpDe<'contractDisease'>['disease']> })
   | OpDe<'kill'>
   | (Pick<OpDe<'wounds'>, 'op'> & { amount: number; ignoreTB: true; ignoreAP: true })
   | (Pick<OpDe<'charDamage'>, 'op' | 'characteristic'> & { amount: number })
@@ -18,7 +18,7 @@ export type OpDuCycleCertain =
 const CHAMPS_LUS: { readonly [K in OpDuCycleCertain['op']]: readonly string[] } = {
   aggravateSymptom: ['op', 'disease', 'symptom', 'severity', 'otherwise'],
   grantSymptom: ['op', 'disease', 'symptom', 'severity'],
-  contractDisease: ['op', 'disease'],
+  contractDisease: ['op', 'disease', 'incubation', 'duration'],
   kill: ['op'],
   wounds: ['op', 'amount', 'ignoreTB', 'ignoreAP'],
   charDamage: ['op', 'characteristic', 'amount'],

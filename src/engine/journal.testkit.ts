@@ -72,6 +72,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'opposition': return `${campEnClair(e.attaquant)} ${campEnClair(e.defenseur)}`;
     case 'de': return [e.nom, e.libelle].filter((x) => x != null).join(' ');
     case 'dePose': return e.nom ?? '';
+    case 'tirages': return [e.qui ?? '', ...e.entrees.map(texteOuNomDe)].filter(Boolean).join(' ');
     case 'lotDeDes': return e.libelle;
     case 'testDEquipage': return e.libelle;
     case 'coup': return 'cible' in e.issue ? `${e.issue.attaquant} ${e.issue.cible}` : e.issue.attaquant;
@@ -88,6 +89,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'faveur': return `${e.nom} ${e.owedTo}`;
     case 'etendu': return 'porteur' in e ? `${e.porteur} ${e.objet}` : e.objet;
     case 'mefiance': return e.marchand;
+    case 'sommeilDeRune': return e.objet;
     case 'jetCache': return e.nom;
     case 'recolteVide': return e.preneur;
     case 'repasDuTalent': return [e.porteur, ...e.siens].join(' ');

@@ -85,7 +85,7 @@ describe('Lot 4b — Sort à Test interne (Chute) cadence-aware en contexte d’
     expect(step.actorId).toBe(A.id);                         // c'est la VICTIME (héros) qui jette
     expect(step.result).toBeFalsy();                         // pas encore lancé → influençable (Chance/Pacte/Résilience)
     expect(step.meta?.onFail).toBeTruthy();                  // la branche échec voyage dans le meta (sérialisable, coop)
-    expect(banc.getState().pendingCast).toBeNull();       // le JET d'incantation est clos (CastModal éteint)
+    expect(banc.getState().pendingCast).toBeNull();       // le JET d'incantation est clos (sa fenêtre éteinte)
   });
 
   it('VICTIME ennemi → jet INLINE + branche honorée + ligne de parité au journal (aucune cascade)', () => {

@@ -208,6 +208,11 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
   return cur?.kind;
 }
 
+/** Fait naître les PNJ de la scène à la face de leur graine, dés fixés ou non ; sans naissance ouverte, rien. #7589 */
+export function naitreDOffice(get: () => Jeu): void {
+  while (get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind === 'naissance') avanceEtapeCascade(get);
+}
+
 /** Applique `step` puis, dans l'ordre, chaque étape de MONDE que ses appliers insèrent, ses dés lus sur `rng` (derrière
  *  les étapes `avant` du jour) ; rend les étapes résolues, ce que leurs applications ont dit, et les étapes insérées
  *  qui attendent un joueur. */
@@ -363,15 +368,4 @@ export function spyApplier<T>(
 export function deAuDR(st: { target?: number }, dr: number) {
   if (st.target == null) throw new Error('Test de Course sans cible');
   return (Math.floor(st.target / 10) - dr) * 10 + 5;
-}
-
-/** Joue `jouer` ; la séquence qui l'arrête, l'Étape d'un trajet ou l'Entretien d'un jour, est drainée, chaque dé de table
- *  d'effets qui a une rangée sans effet posé sur elle (`poseSansEffet`), les autres et les Tests tirés. MyEdO/game#7221 */
-export function drainerCeQuiArrete(get: Get, jouer: () => void): void {
-  try {
-    jouer();
-  } catch (erreur) {
-    if (!get().pendingCascade) throw erreur;
-    draineCascade(get, 200, poseSansEffet);
-  }
 }

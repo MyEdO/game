@@ -81,7 +81,7 @@ describe('la file à l’ouverture de l’interlude', () => {
       { kind: 'test', test: { characteristic: 'force', difficulty: 'intermediaire' }, reussite: drapeau('jete'), echec: drapeau('jete') },
       drapeau('apres-le-test'),
     ] };
-    const choix: FlowDeScene = { kind: 'sequence', etapes: [{ kind: 'choix', invite: 'Suivre l’espion', oui: drapeau('suivi'), non: drapeau('renonce') }, drapeau('apres-le-choix')] };
+    const choix: FlowDeScene = { kind: 'sequence', etapes: [{ kind: 'choix', invite: 'Suivre l’espion', options: [{ id: 'oui', label: 'Oui', flow: drapeau('suivi') }, { id: 'non', label: 'Non', flow: drapeau('renonce') }] }, drapeau('apres-le-choix')] };
     const banc = auMercenaire(differe(aide));
     jouer(banc, differe(test), 'a');
     jouer(banc, differe(test), 'b');

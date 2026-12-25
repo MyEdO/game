@@ -17,7 +17,7 @@ import { isOutOfAction, stacks } from '../../engine/conditions';
 import { opSansObjet } from '../../engine/ops';
 import { isInanimate } from '../../engine/structures';
 import { rule } from '../../engine/policy';
-import { sansVoix } from '../../engine/voix';
+import { sansVoix, sonParvient } from '../../engine/voix';
 import { distanceEntre } from '../../engine/grid';
 import { evalCondition } from '../../engine/flowCore';
 import { effectiveTalents } from '../../engine/talentsPossedes';
@@ -26,6 +26,7 @@ import { maxBy } from '../../engine/pick';
 import type { Combatant, Difficulty, LigneDeDR, Weapon } from '../../engine/types';
 import type { BattleState } from '../etat';
 import { sourcesEnVue } from './porteurs';
+import type { VoileDeVue } from './lineOfSight';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { combatConditionCtx } from '../combat/flowEval';
@@ -41,9 +42,9 @@ export function voiceCommandRangeM(): number {
   return rule('combat-portee-voix-m') as number;
 }
 
-/** Deux combattants sont-ils à portée de voix l'un de l'autre ? (géométrie d'aura : `distanceEntre` × `sceneMetresPerTile`). */
-function withinVoice(scene: Scene | null, a: Combatant, b: Combatant): boolean {
-  return !!a.pos && !!b.pos && distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM();
+/** La voix de `a` parvient-elle à `b` : à portée, et qu'aucune aura n'étouffe (`sonParvient`) ? (géométrie d'aura : `distanceEntre` × `sceneMetresPerTile`). */
+export function withinVoice(scene: Scene | null, a: Combatant, b: Combatant): boolean {
+  return !!a.pos && !!b.pos && distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM() && sonParvient(a, b);
 }
 
 /** Le combattant SERT-il une Arme d'équipe (chef de pièce d'une arme au Défaut `arme-d-equipe`) ? On lit la
@@ -89,7 +90,7 @@ interface CapaciteDeChef {
 /** Le Commandant d'équipe se tient à portée de voix de la pièce. AA 13 l.29-35 */
 const COMMANDANT_D_EQUIPE: CapaciteDeChef = {
   porte: (c, cat) => hasCommandTeam(c, cat),
-  tient: (chef, commande, scene) => withinVoice(scene, commande, chef),
+  tient: (chef, commande, scene) => withinVoice(scene, chef, commande),
 };
 
 type ChefDeGuerre = NonNullable<EntreeDuDataset<'talents'>['chefDeGuerre']>;
@@ -116,9 +117,9 @@ const CHEF_DE_GUERRE: CapaciteDeChef = {
 /** Le DR que prête à `allie` le plus haut Chef de guerre de son camp qu'il voit, en action, au Test de la seule
  *  Caractéristique `niveauAuDR` de sa forme : son Niveau, au nom de son Talent, tant que `allie` ne l'a pas pris ce Round
  *  (`chefDeGuerreRound`) ; `undefined` sinon. LDB 10 l.1085 ; maison de Seigneur de guerre. PURE. */
-export function drDuChefDeGuerreEnVue(battle: BattleState, scene: Scene | null, allie: Combatant, test: SujetContextualise, cat: Catalogue): LigneDeDR | undefined {
+export function drDuChefDeGuerreEnVue(battle: BattleState, scene: Scene | null, voile: VoileDeVue, allie: Combatant, test: SujetContextualise, cat: Catalogue): LigneDeDR | undefined {
   if (!scene || test.skill || !test.characteristic || allie.chefDeGuerreRound === battle.round) return undefined;
-  const prets = [...sourcesEnVue(battle, scene, allie, (s) => campOf(s) === campOf(allie) && !isOutOfAction(s, cat), cat)]
+  const prets = [...sourcesEnVue(battle, scene, voile, allie, (s) => campOf(s) === campOf(allie) && !isOutOfAction(s, cat), cat)]
     .flatMap((s): LigneDeDR[] => {
       const porte = chefDeGuerreDe(s, cat, 'niveauAuDR');
       return porte?.niveau && porte.def.niveauAuDR === test.characteristic

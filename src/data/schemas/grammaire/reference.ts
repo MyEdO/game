@@ -54,6 +54,7 @@ import {
   type Parmi,
 } from './ref';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
+import { runesDeDotation } from '../catalogue/ids';
 
 import { CIBLE_D_APPARTENANCE, RACINE_D_APPARENCE } from './sousListes';
 import { porteLeMarqueur, type FormeDeMarqueur } from '../catalogue/marqueurs';
@@ -102,6 +103,8 @@ export function refusDeCapaciteDeTrait(id: string, champ: CapaciteDuTrait, admet
 /** Joker d'un `arg` de Trait d'un statbloc RAW (« Animosité (un au choix) », « Peur (Au choix) ») : il
  *  désigne un choix, jamais une entrée du registre. */
 export const ARG_JOKER = /^(un |une |deux )?au choix$/i;
+/** Combien de Précisions l'`arg` d'un Trait laisse à choisir (`ARG_JOKER`). */
+export const choixDeLArg = (arg: string | undefined): 0 | 1 | 2 => (!ARG_JOKER.test(arg ?? '') ? 0 : /^deux /i.test(arg!) ? 2 : 1);
 
 /**
  * Refus de l'`arg` `arg` sur le Trait `id` quand `refusDeSpec` le refuse parce qu'il ne résout aucune entrée
@@ -194,17 +197,15 @@ export const gibierSchema = nommerChamps(z.strictObject({
 });
 
 /** Une pénalité de port d'armure à une Compétence, d'une pièce ou de son type d'armure : en pourcentage (`valeur`) ou
- *  en DR (`dr`), comptée par pièce, ou une fois par type porté (`parType`). LDB 63 l.12, l.92 ; CRB 087 l.15, l.85 */
+ *  en DR (`dr`). LDB 63 l.12, l.92 ; CRB 087 l.15, l.85 */
 export const penaliteDePortSchema = nommerChamps(
   z.strictObject({
     competence: ref('skill'),
     valeur: z.number().int().negative().optional(),
     dr: z.number().int().negative().optional(),
-    parType: z.literal(true).optional(),
   }).refine((p) => (p.valeur === undefined) !== (p.dr === undefined), { message: 'une pénalité de port porte une valeur ou un DR, un seul des deux' }),
   {
     competence: { label: 'Compétence' }, valeur: { label: 'Pénalité', hint: 'En pourcentage' }, dr: { label: 'Pénalité en DR' },
-    parType: { label: 'Par type d’armure', hint: 'Comptée une fois par type d’armure porté, quel que soit le nombre de pièces' },
   },
 );
 
@@ -216,6 +217,7 @@ const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   ajusteeAuPorteur: z.literal(true).optional(),
   groupesDeManiement: refs('weaponGroup', { sousListe: 'melee', min: 1 }).optional(),
   sansSpecialisation: z.literal(true).optional(),
+  valeur: z.number().int().positive().optional(),
 }).refine((p) => Object.values(p).some((v) => v !== undefined), {
   message: 'Indiquer au moins un écart au profil de l’arme.',
 }), {
@@ -225,6 +227,7 @@ const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   ajusteeAuPorteur: { label: 'Ajustée au porteur' },
   groupesDeManiement: { label: 'Groupes de maniement alternatifs' },
   sansSpecialisation: { label: 'Compétence sans spécialisation imprimée' },
+  valeur: { label: 'Valeur du Test d’attaque', hint: 'Celle que la fiche imprime pour cette attaque, à la place de sa Compétence de combat' },
 });
 
 /** Les clés qui disent la valeur d'un Trait posé : une seule par pose. AA 09 l.184 ; ZI 13 l.31 */
@@ -365,25 +368,6 @@ const swapGrantSchema = z.union([
  *  TT 03 l.485-487 ; MyEdO/game#6005 */
 export const traitsRetiresSchema = z.array(idDe('trait', undefined, { nue: true }));
 
-/** La note « swap » (`OptionalSwap`, `engine/statEntry.ts`, en dérive) d'un statbloc (Grand Loup ZI 1 l.229, Griffon ZI) : son
- *  `label` source VERBATIM et ses champs d'application. Composée par les `optionals` du Bestiaire (`defs/creatures.ts`)
- *  et par ceux d'une entité de scène (`defs-scenes/scene.ts`). */
-export const optionalSwapSchema = nommerNoeud(nommerChamps(z.strictObject({
-  note: z.literal('swap'),
-  label: z.string(),
-  remove: traitsRetiresSchema,
-  /** Un ou plusieurs octrois (Vouivre ZI : 4 — 3 caractéristiques + 1 compétence). */
-  grant: listeSansCle(z.array(swapGrantSchema)),
-  /** Les Traits que la note pose à la place des retirés. TNP 23 l.31-33 */
-  ajouteTraits: listeSansCle(z.array(traitInstanceSchema)).optional(),
-  size: sizeCategorySchema.optional(),
-  wounds: z.number().optional(),
-}), { note: { label: "note" }, label: { label: "libellé" }, remove: { label: "retirer" }, grant: { label: "ajouts" }, ajouteTraits: { label: "Traits posés" }, size: { label: "Taille" }, wounds: { label: "Blessures" } }), { label: 'remplacement de Traits' });
-
-/** Le Trait posé du statbloc d'une SCÈNE : la Cible d'un Trait psy y est aussi un individu (`@id`,
- *  EDOC 11 l.648), dont `validateScene` juge l'existence. #3045 */
-export const traitPoseDeSceneSchema = poseDeTrait('scene');
-
 /** `TalentRef` (`src/data/index.ts`) — référence au catalogue (`idDe`) + niveau facultatif (« Maîtrise du combat 2 »).
  *  Porte UNIQUE de la forme `{id, spec?, times?}` : `creatures`, le statbloc de scène et le profil de
  *  PNJ embarqué en dépendent. `refusDeSpec` juge sa spécialisation. Un Talent sans catalogue peut
@@ -400,6 +384,27 @@ export const talentRefSchema = nommerChamps(affinerAvecCatalogues(z.strictObject
     ctx.addIssue({ code: 'custom', path: ['spec'], message: specialisations.message(r.id, r.spec, refus, false) });
   };
 }), { id: { label: "identifiant" }, spec: { label: "spécialisation" }, times: { label: "multiplicateur" } });
+
+/** La note « swap » (`OptionalSwap`, `engine/statEntry.ts`, en dérive) d'un statbloc (Grand Loup ZI 1 l.229, Griffon ZI) : son
+ *  `label` source VERBATIM et ses champs d'application. Composée par les `optionals` du Bestiaire (`defs/creatures.ts`)
+ *  et par ceux d'une entité de scène (`defs-scenes/scene.ts`). */
+export const optionalSwapSchema = nommerNoeud(nommerChamps(z.strictObject({
+  note: z.literal('swap'),
+  label: z.string(),
+  remove: traitsRetiresSchema,
+  /** Un ou plusieurs octrois (Vouivre ZI : 4 — 3 caractéristiques + 1 compétence). */
+  grant: listeSansCle(z.array(swapGrantSchema)),
+  /** Les Traits que la note pose à la place des retirés. TNP 23 l.31-33 */
+  ajouteTraits: listeSansCle(z.array(traitInstanceSchema)).optional(),
+  /** Les Talents facultatifs de la note. SYL 19 l.39 */
+  ajouteTalents: listeSansCle(z.array(talentRefSchema)).optional(),
+  size: sizeCategorySchema.optional(),
+  wounds: z.number().optional(),
+}), { note: { label: "note" }, label: { label: "libellé" }, remove: { label: "retirer" }, grant: { label: "ajouts" }, ajouteTraits: { label: "Traits posés" }, ajouteTalents: { label: "Talents posés" }, size: { label: "Taille" }, wounds: { label: "Blessures" } }), { label: 'remplacement de Traits' });
+
+/** Le Trait posé du statbloc d'une SCÈNE : la Cible d'un Trait psy y est aussi un individu (`@id`,
+ *  EDOC 11 l.648), dont `validateScene` juge l'existence. #3045 */
+export const traitPoseDeSceneSchema = poseDeTrait('scene');
 
 /** `NavalTraitRef` (`src/data/index.ts`) — Trait ou Amélioration de navire (MDG 12), + Indice éventuel. Son
  *  foyer est `naval-traits.json`, jamais `traits.json` : `traitInstanceSchema` ouvrirait les Traits de
@@ -527,9 +532,17 @@ export const armureDecriteParLeTraitSchema = nommerNoeud(ref('trapping', {
   decritLeTraitArmure: nommerNoeud(z.literal(true), { nom: 'Décrit le Trait Armure' }),
 }, 'armor'), { label: 'pièce de l’armure décrite par le Trait' });
 
-/** La classe de qualité d'un objet doté dont les Atouts sont au choix. LDB 60 l.7 ; LDB 60 l.11 */
-export const classeDeQualiteSchema = enumNomme({ qualite: 'de qualité', haute: 'de Haute Qualité' });
+/** La classe de qualité d'un objet doté dont les Atouts, ou la rune qu'il porte gravée, sont au choix. LDB 60 l.7 ; LDB 60 l.11 ; DPG 20 l.476, l.769 */
+const CLASSES_DE_RUNE = { rune: 'à rune', runeMaitresse: 'à rune maîtresse' } as const;
+const classeDeRuneSchema = enumNomme(CLASSES_DE_RUNE);
+export const classeDeQualiteSchema = enumNomme({ qualite: 'de qualité', haute: 'de Haute Qualité', ...CLASSES_DE_RUNE });
 export type ClasseDeQualite = z.infer<typeof classeDeQualiteSchema>;
+export type ClasseDeRune = z.infer<typeof classeDeRuneSchema>;
+/** La classe `c` donne-t-elle une rune, et non des Atouts de Fabrication ? */
+export const estClasseDeRune = (c: ClasseDeQualite): c is ClasseDeRune => c in CLASSES_DE_RUNE;
+
+/** Le refus d'une dotation à rune dont aucune forme n'admet les objets `quoi`. */
+const SANS_RUNE = (quoi: string) => `« ${quoi} » : aucune forme de rune n'admet cette dotation (« runique », artefacts.json).`;
 
 /** Dotation d'un objet du catalogue : l'objet, et son emplacement « Atouts au choix » (`qualityChoice`), sa classe de
  *  qualité, ou son emplacement « spécialisation au choix » (`choix`), parmi le pool de la source que déclare son objet
@@ -538,7 +551,8 @@ const formeDObjetDote = <S extends typeof objetDeCatalogueSansApparence.shape>(o
   return marquerProduit(z.strictObject({ ...objet.shape, id, qualityChoice: classeDeQualiteSchema.optional(), choix: z.literal(true).optional() }).check(raffinementDeCatalogue((lire) => {
     const cat = lire.catalogueLu('trapping');
     return (valeur, ctx) => {
-      const v = valeur as { id: string; spec?: string; choix?: true };
+      const v = valeur as { id: string; spec?: string; choix?: true; qualityChoice?: ClasseDeQualite };
+      if (v.qualityChoice && estClasseDeRune(v.qualityChoice) && !runesDeDotation(v.qualityChoice, [v.id], cat()).length) ctx.addIssue({ code: 'custom', path: ['qualityChoice'], message: SANS_RUNE(v.id) });
       if (!v.choix) return;
       if (v.spec !== undefined) ctx.addIssue({ code: 'custom', path: ['choix'], message: `« ${v.id} » : une spécialisation au choix ne porte pas de précision (« spec »).` });
       if (!entreeDe('trappings', v.id, cat())?.specsSource) ctx.addIssue({ code: 'custom', path: ['choix'], message: `« ${v.id} » : l'objet ne déclare aucune source de spécialisations (« specsSource ») où choisir.` });
@@ -578,11 +592,11 @@ export type DotationDeMention = z.infer<typeof dotationDeMentionSchema>;
 export const dotationDeTexteSchema = nommerNoeud(nommerChamps(z.strictObject({ text: z.string(), count: countSpecSchema.optional() }), { text: { label: "texte" }, count: { label: "nombre" } }), { label: 'ligne de texte' });
 
 /** Un objet de l'inventaire d'auteur d'un personnage de scène : vrai s'il le porte, ou son port, le nombre d'exemplaires
- *  qu'il en tient et la somme que l'objet tient (`ItemInstance.money`, celle de la Bourse) ; le nombre d'une munition
+ *  qu'il en tient, zéro pour celui de sa fiche que l'auteur lui retire, et la somme que l'objet tient (`ItemInstance.money`, celle de la Bourse) ; le nombre d'une munition
  *  compte ses unités. MyEdO/game#5816 */
 export const objetDAuteurSchema = z.union([
   nommerNoeud(z.boolean(), { nom: 'porté', label: 'porté seulement' }),
-  structureDuDomaine(nommerChamps(z.strictObject({ porte: z.literal(true).optional(), nombre: z.number().int().min(1).optional(), money: moneySchema.optional() }), {
+  structureDuDomaine(nommerChamps(z.strictObject({ porte: z.literal(true).optional(), nombre: z.number().int().nonnegative().optional(), money: moneySchema.optional() }), {
     porte: { label: 'porté' }, nombre: { label: 'nombre d’exemplaires' }, money: { label: 'somme tenue' },
   }, { label: 'avec nombre ou somme' }), { raison: 'l’objet tenu par un personnage de scène, dont seul l’inventaire d’auteur de l’entité porte le port, le nombre et la somme', ticket: 5816 }),
 ]);
@@ -605,6 +619,8 @@ type FormeSansTexte<O = ObjetDeCatalogue> =
   | (O & { qualityChoice?: ClasseDeQualite; choix?: true })
   | DotationDePossession
   | Somme;
+/** Plusieurs objets dotés gravés de la même rune au choix. DPG 20 l.608 ; DPG 34 l.119 */
+type LotGrave = { lot: ObjetDeCreature[]; qualityChoice: ClasseDeRune };
 type LotDeDotation = { lot: (ObjetDeCreature | DotationDePossession)[] };
 type DotationSansTexte = FormeSansTexte | Parmi<1, FormeSansTexte>;
 type DotationDeTexte = z.infer<typeof dotationDeTexteSchema>;
@@ -623,6 +639,18 @@ type JokerDeDotation = z.infer<typeof jokerDeDotationSchema>;
 const lotDeDotationSchema = nommerNoeud(nommerChamps(z.strictObject({
   lot: listeSansCle(z.array(z.union([objetDeCatalogueSansApparence, dotationDePossessionSchema], { error: messageDeFormes })).min(2)),
 }), { lot: { label: 'lot' } }), { label: 'lot' });
+
+const lotGraveSchema: z.ZodType<LotGrave> = nommerNoeud(nommerChamps(z.strictObject({
+  lot: listeSansCle(z.array(objetDeCatalogueSansApparence).min(2)),
+  qualityChoice: classeDeRuneSchema,
+}).check(raffinementDeCatalogue((lire) => {
+  const cat = lire.catalogueLu('trapping');
+  return (valeur, ctx) => {
+    const { lot, qualityChoice } = valeur as LotGrave;
+    const ids = lot.map((o) => o.id);
+    if (!runesDeDotation(qualityChoice, ids, cat()).length) ctx.addIssue({ code: 'custom', path: ['qualityChoice'], message: SANS_RUNE(ids.join(', ')) });
+  };
+})), { lot: { label: 'lot' }, qualityChoice: { label: 'rune au choix' } }), { label: 'lot gravé' });
 
 /** Les formes d'une dotation et son « 1 parmi ». HCVM p.265 ; #4210. */
 function formesDeDotation<F, O = never, D = never>(
@@ -646,7 +674,7 @@ export const dotationSansTexteSchema: z.ZodType<DotationSansTexte> = formesDeDot
  *  par `careerLevels`/`creatures` ; `classes` compose `dotationSansTexteSchema`, sans texte, mention, joker ni lot. Sa `spec` est la PRÉCISION imprimée d'un
  *  objet, que le pool de son trapping (`specsSource`) ne juge pas ; seul l'objet donné (`objetDonneSpecialisableSchema`)
  *  y désigne une entrée de ce pool. */
-export type TrappingRef = FormeDeDotation | Parmi<1, FormeDeDotation | LotDeDotation>;
+export type TrappingRef = FormeDeDotation | LotGrave | Parmi<1, FormeDeDotation | LotGrave | LotDeDotation>;
 /** Un échange de dotations : ce qu'il vise (des objets, les armes de Groupes, des bêtes), et ce que le joueur peut
  *  recevoir à la place, une arme et sa munition en lot. DPG 20 l.31-43 */
 export const echangeDeDotationSchema = structureDuDomaine(nommerChamps(z.strictObject({
@@ -663,8 +691,8 @@ const autresFormesDesPossessions = [
   dotationDeTexteSchema, dotationDeMentionSchema, dotationDePossessionSchema, sommeSchema, jokerDeDotationSchema,
 ];
 /** Dotation de `careerLevels.json`. */
-export const trappingRefSchema: z.ZodType<TrappingRef> = formesDeDotation<FormeDeDotation, LotDeDotation>(
-  [dotationDeCatalogueSchema, ...autresFormesDesPossessions], [lotDeDotationSchema],
+export const trappingRefSchema: z.ZodType<TrappingRef> = formesDeDotation<FormeDeDotation | LotGrave, LotDeDotation>(
+  [dotationDeCatalogueSchema, ...autresFormesDesPossessions, lotGraveSchema], [lotDeDotationSchema],
 );
 
 const dotationDObjetDeCreature = dotationDObjet(objetDeCatalogueSansApparence);

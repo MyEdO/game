@@ -4,6 +4,7 @@ import { zonesDeLArrivee } from '../../src/hote/arrivee';
 import { recitDeLaFenetre } from '../../src/hote/recit';
 import { zonesDuCommerce, type TenueAuCommerce } from '../../src/hote/commerce';
 import { zonesDuLieuTenu } from '../../src/hote/lieuTenu';
+import { zonesDesPrisonniers } from '../../src/hote/prisonniers';
 import { zonesDeLaVille } from '../../src/hote/villeGouvernee';
 import { refaireLesZones, zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
 import { bouton, choix, type Element, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
@@ -31,7 +32,7 @@ import { t, type MsgKey } from '../../src/i18n';
 import { dansLaCarte } from '../kit/elements';
 import type { Entite } from '../../src/hote/elements';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
-import { dessinsDeLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
+import { apresLaPeinture, dessinsDeLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE, uneFois } from './page';
 import { monterLaGestion, vueDeLAccueil, vueDesSauvegardes } from './pageDeGestion';
 import { menuDeLaPage } from './pause';
 import { demarrerLaColonie, type Colonie } from './colonie';
@@ -107,6 +108,10 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
         const ville = panneau ? null : zonesDeLaVille(etat, tenue);
         return ville && fermer(ville);
       },
+      garder: (tenue: TenueAuCommerce) => {
+        const captifs = panneau ? null : zonesDesPrisonniers(etat, tenue);
+        return captifs && fermer(captifs);
+      },
     },
   };
 }
@@ -117,10 +122,10 @@ export function pageDeGestion(config: GestionDeCompagnie) {
 }
 
 /** Les commandes de la vue ne survivent pas au rechargement. Seul l'état fourni par la partie fait foi. */
-function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, graine: number, config: GestionDeCompagnie): void {
+function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, graine: number, config: GestionDeCompagnie): Promise<void> {
   chargerLesPreferences(stockage);
-  let o = config.ouvrir(graine);
-  let lignes = config.candidats(o);
+  let o: Partie;
+  let lignes: Ligne[];
   // L'écran titre, montré d'abord : « Jouer » le quitte pour la partie neuve, une sauvegarde chargée pour la sienne.
   let accueil = true;
   // La partie ouverte a déjà pris l'emplacement automatique : une partie neuve ne le prend qu'au premier geste qui la change.
@@ -129,16 +134,21 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
   let accepte = false;
   let panneau: PanneauDeLHote = null;
   let onglet = 'partie';
-  let fonder = config.fondation(o.partie.etat());
+  let fonder: boolean;
   let sauvegardes = false;
   let confirmation = '';
   let refus: string | null = null;
-  const dessins = dessinsDeLaPage(() => o.partie.etat());
+  const ouvrirLaPartie = uneFois(() => {
+    o = config.ouvrir(graine);
+    lignes = config.candidats(o);
+    fonder = config.fondation(o.partie.etat());
+  });
+  const dessins = dessinsDeLaPage(() => { ouvrirLaPartie(); return o.partie.etat(); });
   const { afficher, combat, brancher, ecouter } = monterLaGestion(racine, dessins);
   const rendre = (): void => {
+    if (accueil && !sauvegardes) return afficher({ ...vueDeLAccueil(stockage, config.jeu, config.accueil), refus });
     const etat = o.partie.etat();
     if (sauvegardes) return afficher({ ...vueDesSauvegardes(stockage, config.jeu, accueil ? null : etat), confirmation, refus });
-    if (accueil) return afficher({ ...vueDeLAccueil(stockage, config.jeu, config.accueil), refus });
     const recit = recitDeLaFenetre(etat);
     if (recit) return afficher({ type: 'recit', refus, zones: recit });
     const menu = menuDeLaPage(stockage, config.jeu, etat, (jeu) => 'sauvegardes' in jeu || 'quitter' in jeu);
@@ -146,7 +156,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
       const { lieu, zones, disposition, monde, commerce, pagesDuLieu, duJet } = vueDeGestion(o, panneau, config.refusDuJeu);
       return { disposition, monde, commerce, pagesDuLieu, duJet, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
     };
-    if (etat.interlude || (fonder && panneau)) return afficher({ ...vue(), menu, refus });
+    if (etat.interlude || (fonder && (panneau || etat.pendingCascade))) return afficher({ ...vue(), menu, refus });
     const bande = config.bande(etat);
     const geste = ({ id, titre, refus: raison }: Action) => ({ id, libelle: t(titre), refus: raison(etat) });
     if (fonder) {
@@ -201,6 +211,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
   };
   const tenter = (faire: () => void, automatique = true): void => {
     if (combatOuvert()) return;
+    ouvrirLaPartie();
     refus = null;
     confirmation = '';
     const avant = o.partie.etat();
@@ -310,6 +321,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     }),
   });
   rendre();
+  return apresLaPeinture(ouvrirLaPartie);
 }
 
 /** Le même hôte local avec une carte, un comptoir et le cycle des expéditions. MyEdO/game#6497 */
