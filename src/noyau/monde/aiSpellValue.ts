@@ -579,7 +579,7 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
       return 0;
     case 'ranimer':
       return subject.dead ? Math.max(1, finite(formulaExpectation(op.blessures, caster, cat, subject), 1)) : 0;
-    case 'castPenalty': case 'interruptFocus': case 'suffocate': case 'damageArmour': case 'damageWornGear':
+    case 'castPenalty': case 'oublierLeSort': case 'charDamage': case 'interruptFocus': case 'suffocate': case 'damageArmour': case 'damageWornGear':
       return 2.5;
     case 'echecDExposition':
       return op.retire ? 0 : 2.5;

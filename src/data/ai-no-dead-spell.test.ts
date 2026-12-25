@@ -34,10 +34,10 @@ const caster = (): Combatant => (blessuresSurLeProfil({
 }) as Combatant);
 
 /** Cible ennemie de référence — porte les `onlyGroups` requis par les ops de dégâts du sort, de la Corruption et une
- *  armure de cuir portée, que des Dégâts lus sur la cible et une armure à racornir comptent, focalise, et tient une épée que la
- *  rouille ou les ans défont (placement pertinent ; ISS 09 l.49, Lustria 53 l.73 ; VDM 02 l.326 ; VDM 05 l.326, l.411). */
+ *  armure de cuir portée, que des Dégâts lus sur la cible et une armure à racornir comptent, focalise, connaît un Sort, et tient une épée que la
+ *  rouille ou les ans défont (placement pertinent ; ISS 09 l.49, Lustria 53 l.73 ; VDM 02 l.326 ; VDM 05 l.326, l.411 ; EDOC 13 l.507). */
 const enemyTarget = (groups: string[]): Combatant => (blessuresSurLeProfil({
-  id: 'foe', label: 'Cible', kind: 'heros', characteristics: { ...chars(30) }, corruption: 3, focus: { spell: 'dard', dr: 2 },
+  id: 'foe', label: 'Cible', kind: 'heros', characteristics: { ...chars(30) }, corruption: 3, focus: { spell: 'dard', dr: 2 }, spells: ['alerte'],
   wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [{ ...MELEE, uid: 'epee' }], armour: { ...ARM0 },
   traits: [{ id: 'armure', value: 2, matiere: 'leather' }],
   items: ['plastron', 'epee'].map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, catalogue)!, equipped: true, uid: id })),
