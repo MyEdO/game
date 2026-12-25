@@ -32,6 +32,7 @@ import { optionsDuLancement, type GroupeDuLancement } from '../engine/optionsDuL
 import { spellHasOvercastTableRoll } from '../engine/overcast';
 import { getTestPolicy } from '../engine/testPolicy';
 import { t } from '../i18n';
+import { faitsDuLieu } from './faitsDuLieu';
 import { DIR8_ORDER } from '../geometry/dir8';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -103,7 +104,7 @@ export function optionsDuSortEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const pc = s.pendingCast;
   const cat = catalogueDu(s);
   const choix = choixDuLancement(sortARegler(pc, cat)?.effects);
-  return choix ? optionsAdmises(choix.noeud.options, actorIn(s, pc!.casterId), actorIn(s, pc!.targetId), cat) : [];
+  return choix ? optionsAdmises(choix.noeud.options, actorIn(s, pc!.casterId), actorIn(s, pc!.targetId), cat, faitsDuLieu(() => s)) : [];
 }
 
 /** Les caps d'une poussée au choix : à l'opposé du lanceur, puis les huit caps de la grille. VDM 06 l.427 */

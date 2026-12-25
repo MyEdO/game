@@ -60,9 +60,9 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
   };
 }
 
-/** Les options d'un `choix` de sort sur sa cible (`deployerLesOptions`), dont la Condition `quand` tient sur elle et son lanceur. */
-export const optionsAdmises = <E>(options: readonly OptionDeChoix<E>[], lanceur: Combatant | undefined, cible: Combatant | undefined, cat: Catalogue): OptionDeChoix<E>[] =>
-  deployerLesOptions(options, cible, cat).filter((o) => !o.quand || evalCondition(o.quand, combatConditionCtx(cible, { caster: lanceur, catalogue: cat }), cat));
+/** Les options d'un `choix` de sort sur sa cible (`deployerLesOptions`), dont la Condition `quand` tient sur elle, son lanceur et leur `lieu`. */
+export const optionsAdmises = <E>(options: readonly OptionDeChoix<E>[], lanceur: Combatant | undefined, cible: Combatant | undefined, cat: Catalogue, lieu: ReturnType<typeof faitsDuLieu> | undefined): OptionDeChoix<E>[] =>
+  deployerLesOptions(options, cible, cat).filter((o) => !o.quand || evalCondition(o.quand, combatConditionCtx(cible, { caster: lanceur, catalogue: cat }, lieu), cat));
 
 /** L'option que `cible` prend d'elle-même d'un choix que `lanceur` lui laisse (`choix.par`) : un adversaire, la première qui lui ouvre
  *  un Test ou qu'il paie de sa Détermination, tout autre la première qui n'en ouvre pas ; la dernière quand aucune ne l'emporte. LDB 43 l.70 ; ADE2 02 l.808 ; EDOC 13 l.430 */

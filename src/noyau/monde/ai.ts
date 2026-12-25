@@ -1325,7 +1325,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // meilleure place où se poser au-delà d'un adversaire. SWC 06 l.83
   if (!frenzied && !input.sansAction) for (const { id, def, indice, cibles } of input.attaquesDeZone ?? []) {
     const valeurSur = (atteints: readonly Combatant[]): number => (atteints.length
-      ? valeurDeLaManoeuvre(def, enemy, atteints, { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, indice }) : 0);
+      ? valeurDeLaManoeuvre(def, enemy, atteints, { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, lieu: input.lieu, indice }) : 0);
     // Pesée comme une frappe (`attackUtility`) : le tort et la menace de chaque adversaire atteint.
     const utiliteSur = (valeur: number, atteints: readonly Combatant[]): number =>
       Weff.damageDealt * valeur + atteints.reduce((n, c) => n + (heroes.includes(c) ? Weff.threat * threatOf(c) : 0), 0);

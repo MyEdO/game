@@ -2257,6 +2257,11 @@ export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, ges
 const sourceDeLInstance = (inst: ConditionInstance | undefined): string | null =>
   inst?.sourceId ?? inst?.pionsLies?.flatMap(({ entrave }) => entrave?.sourceId ?? []).pop() ?? null;
 
+/** Les auteurs des États de `c` sous lesquels le frapper est un délit (`delitDeLeFrapper`), `null` pour celui qui n'en nomme pas.
+ *  LDB 43 l.281 */
+export const auteursDeSaVulnerabilite = (c: Combatant, cat: Catalogue): (string | null)[] =>
+  c.conditions.filter((x) => entreeDe('etats', x.id, cat)?.delitDeLeFrapper).map(sourceDeLInstance);
+
 /** La source de l'État `id` que `c` porte (`sourceDeLInstance`), `null` sans source. #5347 */
 export const sourceDeLEtat = (c: Combatant, id: ConditionId): string | null => sourceDeLInstance(c.conditions.find((x) => x.id === id));
 

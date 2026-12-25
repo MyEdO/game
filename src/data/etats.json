@@ -146,6 +146,7 @@
         "heuresParDefaut": null,
         "aLaSortie": null,
         "revientSiSaCauseTient": null,
+        "delitDeLeFrapper": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
@@ -245,6 +246,7 @@
         "heuresParDefaut": null,
         "aLaSortie": null,
         "revientSiSaCauseTient": null,
+        "delitDeLeFrapper": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
@@ -321,6 +323,7 @@
         "heuresParDefaut": null,
         "aLaSortie": null,
         "revientSiSaCauseTient": null,
+        "delitDeLeFrapper": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
@@ -493,6 +496,7 @@
         "heuresParDefaut": null,
         "aLaSortie": null,
         "revientSiSaCauseTient": null,
+        "delitDeLeFrapper": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
@@ -806,6 +810,7 @@
         "heuresParDefaut": null,
         "aLaSortie": [],
         "revientSiSaCauseTient": null,
+        "delitDeLeFrapper": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
@@ -925,6 +930,7 @@
         "heuresParDefaut": null,
         "aLaSortie": null,
         "revientSiSaCauseTient": null,
+        "delitDeLeFrapper": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
@@ -1374,6 +1380,7 @@
           }
         ],
         "revientSiSaCauseTient": null,
+        "delitDeLeFrapper": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
@@ -1552,6 +1559,7 @@
         "heuresParDefaut": null,
         "aLaSortie": null,
         "revientSiSaCauseTient": null,
+        "delitDeLeFrapper": null,
         "retireAvec": null,
         "grantGroups": [
           "feu"
@@ -1646,6 +1654,7 @@
         "heuresParDefaut": null,
         "aLaSortie": null,
         "revientSiSaCauseTient": null,
+        "delitDeLeFrapper": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
@@ -1758,6 +1767,7 @@
         "passive": [],
         "aLaSortie": [],
         "revientSiSaCauseTient": null,
+        "delitDeLeFrapper": null,
         "retireAvec": null,
         "condition": true,
         "effects": [
@@ -1836,6 +1846,7 @@
           }
         ],
         "revientSiSaCauseTient": null,
+        "delitDeLeFrapper": null,
         "retireAvec": null,
         "condition": null,
         "effects": [
@@ -1898,6 +1909,7 @@
       "page": 169
     },
     "persistsAfterCombat": true,
+    "delitDeLeFrapper": true,
     "aLaSortie": [
       {
         "op": "condition",
@@ -1994,6 +2006,7 @@
         "heuresParDefaut": 3,
         "aLaSortie": [],
         "revientSiSaCauseTient": true,
+        "delitDeLeFrapper": true,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
@@ -2294,6 +2307,7 @@
           }
         ],
         "revientSiSaCauseTient": null,
+        "delitDeLeFrapper": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
@@ -2466,6 +2480,7 @@
         "heuresParDefaut": null,
         "aLaSortie": null,
         "revientSiSaCauseTient": null,
+        "delitDeLeFrapper": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
@@ -3076,6 +3091,7 @@
         "heuresParDefaut": null,
         "aLaSortie": null,
         "revientSiSaCauseTient": null,
+        "delitDeLeFrapper": null,
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null

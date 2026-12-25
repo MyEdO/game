@@ -1059,7 +1059,7 @@ function designerLesAdversaires(ctx: ExecCtx, auteur: Combatant, qui: AuChoixDeL
   const quantite = (f: FormuleAuDR): number => Math.max(0, Math.round(valeurAuDR(f, auteur, oc, cat)));
   const candidats = !battle ? [] : parValeurAttendue(faire as Parameters<typeof parValeurAttendue>[0], auteur, adversairesADesigner(
     { scene, combatants: battle.combatants, voile: voileDuLieu(ctx.get(), auteur) }, auteur, { ...qui, portee: qui.portee === undefined ? undefined : quantite(qui.portee) }, cat,
-  ), { catalogue: cat, combatants: battle.combatants, scene });
+  ), { catalogue: cat, combatants: battle.combatants, scene, lieu: faitsDuLieu(ctx.get) });
   const nombre = quantite(qui.nombre);
   if (candidats.length <= nombre || nombre === 0 || !surfaceOf(ctx.get, auteur.id)) { jouerContreLesDesignes(ctx, candidats.slice(0, nombre), faire, oc, after); return; }
   ouvrirLaDesignation(ctx.set, auteur, candidats, {
@@ -1343,11 +1343,11 @@ export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow
     const payables = ouvertes.filter(({ option }) => {
       const chiffre = coutChiffre(option.cout);
       if (decider && (refusDuCout(ctx.get, decider, chiffre) || refusDeLaBranche(option.flow, decider, cat))) return false;
-      return chiffre?.en !== 'fortune' || (!!decider && vautSaChance(option as Parameters<typeof vautSaChance>[0], derniere as Parameters<typeof vautSaChance>[1], chiffre.points, decider, ctx.target ?? decider, spendableAdvantage(battle, decider), { combatants: battle?.combatants, scene }, cat));
+      return chiffre?.en !== 'fortune' || (!!decider && vautSaChance(option as Parameters<typeof vautSaChance>[0], derniere as Parameters<typeof vautSaChance>[1], chiffre.points, decider, ctx.target ?? decider, spendableAdvantage(battle, decider), { combatants: battle?.combatants, scene, lieu: faitsDuLieu(ctx.get) }, cat));
     });
     const genre = ctx.opsCtx?.source?.kind;
     return decider && ctx.target && payables.length && (genre === 'sort' || genre === 'priere')
-      ? meilleureOption(decider, payables, ({ option }) => option.flow, [ctx.target], { refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat })
+      ? meilleureOption(decider, payables, ({ option }) => option.flow, [ctx.target], { refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, lieu: faitsDuLieu(ctx.get) })
       : payables[0];
   };
   const surface = !!decider && surfaceOf(ctx.get, decider.id);
@@ -1462,7 +1462,7 @@ function jouerLaDesignation(ctx: ExecCtx, { noeud, groupes }: RepartitionEnCours
 
 /** La désignation qui vaut le plus pour `lanceur` parmi `cibles`, à égalité la première ; aucune si aucune ne vaut rien. */
 function designationDOffice(ctx: ExecCtx, lanceur: Combatant, { noeud, groupes }: RepartitionEnCours, cibles: readonly Combatant[]): Combatant | undefined {
-  const evalue = { refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: ctx.get().catalogue, drDOption: ctx.opsCtx?.drDOption };
+  const evalue = { refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: ctx.get().catalogue, drDOption: ctx.opsCtx?.drDOption, lieu: faitsDuLieu(ctx.get) };
   if (!groupes) return meilleureCible(lanceur, garanti(noeud.effets, lanceur.id, 'effets de la répartition'), cibles, evalue);
   const mieux = meilleurGroupe(lanceur, groupes.lancer.spell, cibles.map((c) => ({ centre: c, couverts: groupes.couverts[c.id].flatMap((id) => actorIn(ctx.get(), id) ?? []) })), { ...evalue, landProb: 1 });
   return mieux?.item.centre;

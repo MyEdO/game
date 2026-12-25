@@ -1080,8 +1080,8 @@ export function jouerLIssueChoisie(get: Get, set: SetFn, actorId: string, de: Co
   return source ? applyTriggeredEffects(get, c, source.effects, 'onIssueChoisie', { set, stacks: source.stacks }) : [];
 }
 
-/** ÉMETTEUR UNIQUE du délit que commet `c` (`commettre`, `noyau/justiceFlow.ts`), ou dont il répond : l'attaque d'un inconscient, à son
- *  auteur et à qui l'a rendu inconscient (`appliquerLaTouche`). GF p.120 ; LDB 43 l.281 */
+/** ÉMETTEUR UNIQUE du délit que commet `c` (`commettre`, `noyau/justiceFlow.ts`), ou dont il répond : l'attaque d'un porteur d'État
+ *  à `delitDeLeFrapper`, à son auteur et à celui de l'État (`appliquerLaTouche`). GF p.120 ; LDB 43 l.281 */
 export const jouerLeDelit = (get: Get, set: SetFn, c: Combatant): EntreeDuJournal[] =>
   entreesDe(get, set, () => fireTriggers(get, c, 'onDelit', { set }));
 

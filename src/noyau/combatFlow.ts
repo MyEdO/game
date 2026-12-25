@@ -516,6 +516,7 @@ import {
 } from '../engine/flowCore';
 import type { Duration } from '../engine/duration';
 import { combatConditionCtx, optionsAdmises, projectileFrappe } from './combat/flowEval';
+import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { caseDuCorps, faitsDuLieu } from './faitsDuLieu';
 import { ouiOuNon } from './noeudDeChoix';
 import {
@@ -762,6 +763,7 @@ import {
   partiDebout,
   reviendraDansLaRencontre,
   sortirDeLaRencontre,
+  auteursDeSaVulnerabilite,
   sourceDeLEtat,
   poserLEtat,
   armeTientUnPion,
@@ -5379,7 +5381,7 @@ function appliquerLaTouche(
 ): AttackResult | null {
   const { critiques: decides = [], suite } = coup;
   const deferAttackerAdvantage = suite?.deferAttackerAdvantage;
-  const inconscient = hasCondition(target, COND.inconscient) ? [attacker.id, sourceDeLEtat(target, COND.inconscient)] : [];
+  const vulnerable = auteursDeSaVulnerabilite(target, get().catalogue);
   leverParLaTrahison(get, set, attacker, target);
   // SEAM du télégraphe (#1143) : cette fonction est l'entonnoir UNIQUE de résolution d'une attaque —
   // toutes ses sorties écrivent la ligne de journal du geste, que le bandeau prend alors. Le réticule
@@ -5630,7 +5632,7 @@ function appliquerLaTouche(
   // Le visé réagit à l'attaque, touché ou non, l'attaquant en `victim`, les faits de son arme à plat. LDB 48 l.134
   emitCombatEvent('onAttacked', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue) } });
   // LDB 43 l.281
-  for (const id of new Set(inconscient)) {
+  for (const id of new Set(vulnerable.length ? [attacker.id, ...vulnerable] : [])) {
     const delinquant = inBattleId(battle, id ?? undefined);
     if (delinquant) enfilerAuJournal(get, set, jouerLeDelit(get, set, delinquant), delinquant.id);
   }
@@ -8970,18 +8972,18 @@ function poseAttendue(s: JeuAvecCatalogue, caster: Combatant, spell: SpellData):
   if (!s.battle || !caster.pos || forme?.kind !== 'disque') return undefined;
   const range = effectiveSpellRangeTiles(spell, caster, 0, echelle, cat);
   return meilleurePose({ ...caster, pos: caster.pos }, spell, forme.rayon, s.battle.combatants.filter((c) => !isOutOfAction(c, cat)),
-    (c) => aPorteeEnVue(s.scene, caster, c, range, spellSightOf(() => s), cat), s.scene, { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat }, cat);
+    (c) => aPorteeEnVue(s.scene, caster, c, range, spellSightOf(() => s), cat), s.scene, { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, lieu: faitsDuLieu(() => s) }, cat);
 }
 
 /** L'option du choix de lancement (`choixDuLancement`) retenue à l'ouverture de l'incantation : la première admise, la meilleure
  *  pour un lanceur que le moteur conduit (`meilleureOption`, `meilleurePose`). VDM 09 l.311 ; VDM 07 l.465 */
 function optionDeDepart(s: JeuAvecCatalogue, caster: Combatant, target: Combatant, spell: SpellData): Pick<PendingCast, 'effetAuChoix'> {
-  const choix = choixDuLancement(spell.effects);
+  const choix = choixDuLancement(spell.effects), lieu = faitsDuLieu(() => s);
   if (!choix) return {};
-  const admises = optionsAdmises(choix.noeud.options, caster, target, catalogueDu(s));
+  const admises = optionsAdmises(choix.noeud.options, caster, target, catalogueDu(s), lieu);
   const pose = aiDriven(s, caster) && toucheApresSaPose(choix.noeud) ? poseAttendue(s, caster, spell)?.option : undefined;
   if (pose !== undefined) return { effetAuChoix: pose };
-  const retenue = aiDriven(s, caster) ? meilleureOption(caster, admises, (o) => o.flow, [target], { refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: catalogueDu(s) }) : admises[0];
+  const retenue = aiDriven(s, caster) ? meilleureOption(caster, admises, (o) => o.flow, [target], { refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: catalogueDu(s), lieu }) : admises[0];
   return { effetAuChoix: retenue.id };
 }
 
@@ -10584,7 +10586,7 @@ function rendreLaTouche(step: CascadeStep, reprise: () => ReturnType<CascadeAppl
 export const crochetDuProjectile = (get: Get, set: SetFn): Required<Pick<OpsCtx, 'onProjectile'>> => ({
   onProjectile: (cible, op, { degats, lieu }, ctx, sortie) => {
     const cat = get().catalogue;
-    const lancer = garanti(lancerDe({ spell: ctx.sourceSpell, source: ctx.source }), ctx.label, 'Sort qui émet le Projectile');
+    const lancer = garanti(lancerDe({ spell: ctx.sourceSpell, source: ctx.source }), ctx.sourceSpellId, 'Sort qui émet le Projectile');
     const sort = garanti(resolveSpell(lancer.spellId, cat), lancer.spellId, 'Sort qui émet le Projectile');
     const caster = actorIn(get(), lancer.casterId);
     if (!caster) {
@@ -14111,7 +14113,7 @@ function techniqueVoulue(get: Get, enemy: Combatant, cible: Combatant, offres: r
   const arme = enemy.weapons.find((w) => w.uid !== undefined && w.uid === weaponUid);
   const kind = (arme ? arme.type === 'melee' : contact <= meleeReachTiles(enemy.weapons, sceneMetresPerTile(scene))) ? 'melee' : 'tir';
   const frappe = frappeEsperee(buildAiInput(enemy, get), { kind, targetId: cible.id, ...(weaponUid ? { weaponUid } : {}) });
-  const ctx = { elan: spendableAdvantage(battle, enemy), refEnemy: cible, horizon: HORIZON_DE_BENEFICE, catalogue: cat, combatants: battle.combatants, scene };
+  const ctx = { elan: spendableAdvantage(battle, enemy), refEnemy: cible, horizon: HORIZON_DE_BENEFICE, catalogue: cat, combatants: battle.combatants, scene, lieu: faitsDuLieu(get) };
   const meilleure = maxBy(atteignent, ({ offre, def, affected }) => {
     const avecIndice = { ...ctx, indice: attaqueDeCle(traitsPortes(enemy, cat), offre.id, cat)?.indice };
     return valeurDeLaManoeuvre(def, enemy, affected, avecIndice);
@@ -15015,7 +15017,7 @@ function immuniseALaPeurDe(battle: BattleState, c: Combatant, source: Combatant,
  *  VDM 11 l.386 */
 function peursDe(battle: BattleState, c: Combatant, cat: Catalogue): PsychAffliction[] {
   return (c.psychState ?? []).filter((p) => {
-    const source = p.sourceId === undefined ? undefined : battle.combatants.find((x) => x.id === p.sourceId);
+    const source = inBattleId(battle, p.sourceId);
     return sousPeur(p) && !(source && psychImmuneToFrom(c, sourceCombattant(source), PSY.peur, cat));
   });
 }
@@ -15635,7 +15637,7 @@ function manoeuvreGratuiteVoulue(get: Get, enemy: Combatant, input: EnemyTurnInp
     const reste = elan - garanti(avantageDebite(battle, enemy, def), def.id, 'prix de la manœuvre offerte');
     let frappe: number | null = 0;
     let frenetique = false;
-    for (const { poids, ops } of issuesDeLaManoeuvre(def, enemy, enemy, reste, cat, { combatants: battle.combatants, scene: s.scene })) {
+    for (const { poids, ops } of issuesDeLaManoeuvre(def, enemy, enemy, reste, cat, { combatants: battle.combatants, scene: s.scene, lieu: input.lieu })) {
       const clone = cloneSousLesOps(enemy, ops.map((o) => o.op), { kind: 'manoeuvre', id: def.id }, cat);
       poserLElan(clone, reste);
       const entre = isFrenzied(clone) && !isFrenzied(enemy);
@@ -15646,7 +15648,7 @@ function manoeuvreGratuiteVoulue(get: Get, enemy: Combatant, input: EnemyTurnInp
       frappe = frappe == null || sienne == null ? null : frappe + poids * sienne;
     }
     if (frappe == null || frappe < sB) continue;
-    const valeur = valeurDeLaManoeuvre(def, enemy, [enemy], { elan, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: cat, combatants: battle.combatants, scene: s.scene });
+    const valeur = valeurDeLaManoeuvre(def, enemy, [enemy], { elan, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: cat, combatants: battle.combatants, scene: s.scene, lieu: input.lieu });
     if (frappe === sB && !frenetique && valeur <= 0) continue;
     if (!meilleure || frappe > meilleure.frappe || (frappe === meilleure.frappe && valeur > meilleure.valeur)) meilleure = { id: def.id, frappe, valeur };
   }
@@ -15684,7 +15686,7 @@ function valeurDuConsommable(get: Get, enemy: Combatant, input: EnemyTurnInput, 
   const ops = flow && opsDeLUsage(s, enemy, flow, 'reussite');
   const toutes = flow && opsDeLUsage(s, enemy, flow, 'toutes');
   if (!ops || !toutes) return 0;
-  const ctx = { refEnemy: adversairesDe(input)[0] ?? null, horizon: HORIZON_DE_BENEFICE, catalogue: cat };
+  const ctx = { refEnemy: adversairesDe(input)[0] ?? null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, lieu: input.lieu };
   const notees = ops.filter((o) => !opIsDamage(o) && !opIsHostileControl(o, cat)).map((op) => ({ op, valeur: opChiffree(op, enemy, enemy, ctx) ?? 0 }));
   const subies = campOf(enemy) === 'groupe' ? toutes.flatMap((op) => (op.op === 'delayed' ? op.ops : [op])) : toutes;
   const gache = usageConsommeLObjet(item, objetDuNarratif(s.campaignNarratif, cat), cat) ? soinPerdu(ops, enemy, cat) : 0;
@@ -15832,7 +15834,10 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
     const env = moveEnv(scene, { ...battle, zones: fermees }, geom, get().catalogue);
     const parContournement = decisionNotee({ ...entree, env, zonePosee: undefined, memoDeLaDecision: nouveauMemoDeLaDecision() });
     const autre = consumeAiRanking();
-    const chance = Math.min(...tests.map(({ test, caster }) => chanceDuTest(test, enemy, caster ?? enemy, test.difficulty ?? DIFFICULTE_PAR_DEFAUT, get().catalogue)));
+    const chance = Math.min(...tests.map(({ test, caster = enemy }) => {
+      const { joue, difficulty } = resoudreFlowTest(test, { cc: combatConditionCtx(enemy, { caster, catalogue: get().catalogue }), sujet: enemy, catalogue: get().catalogue });
+      return joue ? chanceDuTest(test, enemy, caster, difficulty, get().catalogue) : 1;
+    }));
     if (chance * ouverte.utilite >= parContournement.utilite) return ouverte.action;
     contourne = env;
     classement = autre;

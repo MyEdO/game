@@ -653,10 +653,10 @@ function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 're
       return !option.prix && typeof points === 'number'
         && (option.cout?.en === 'fortune' ? vautSaChance(option, optionDOffice(n.options), points, auteur, cible, elan, plateau, cat) : points <= reserve);
     };
-    return [{ flow: optionsAdmises(n.options, auteur, cible, cat).find(payable)?.flow, poids: 1 }];
+    return [{ flow: optionsAdmises(n.options, auteur, cible, cat, plateau.lieu).find(payable)?.flow, poids: 1 }];
   }
   if (n.kind === 'repeter') return [{ flow: { kind: 'sequence', etapes: passagesDuFlow(n, valeurAuDR(n.fois, auteur, drsMedians(cat), cat)) }, poids: 1 }];
-  const cc = combatConditionCtx(cible, { caster: auteur, catalogue: cat });
+  const cc = combatConditionCtx(cible, { caster: auteur, catalogue: cat }, plateau.lieu);
   if (n.kind === 'si') return [{ flow: evalCondition(n.condition, cc, cat) ? n.alors : n.sinon, poids: 1 }];
   const jeteur = jeteurDuTest(n.test, cible, auteur);
   const { joue, difficulty } = resoudreFlowTest(n.test, { cc, sujet: jeteur, catalogue: cat });
@@ -690,20 +690,20 @@ function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur
 }
 
 /** Le plateau où l'IA cherche les adversaires d'un nœud `pourChaque`. */
-type PlateauDeLIA = Pick<OpEvalCtx, 'combatants' | 'scene'>;
+type PlateauDeLIA = Pick<OpEvalCtx, 'combatants' | 'scene' | 'lieu'>;
 
 /** Les adversaires que le nœud `pourChaque` `n` d'`auteur` atteint : les Engagés, ou les meilleurs que son choix désigne
  *  (`parValeurAttendue`), au DR médian. HEPG 30 */
-function visesParLeNoeud(n: Extract<Flow, { kind: 'pourChaque' }>, auteur: Combatant, { combatants = [], scene = null }: PlateauDeLIA, cat: Catalogue): Combatant[] {
+function visesParLeNoeud(n: Extract<Flow, { kind: 'pourChaque' }>, auteur: Combatant, { combatants = [], scene = null, lieu }: PlateauDeLIA, cat: Catalogue): Combatant[] {
   if (typeof n.qui !== 'object') return adversairesEngages({ active: auteur, battle: { combatants } }, cat).filter((c) => !isOutOfAction(c, cat));
   const { nombre, portee, ...qui } = n.qui.auChoix;
   const quantite = (f: Formula): number => Math.max(0, Math.round(valeurAuxDes(f, auteur, (de) => totalDuDe(de, de.n * (de.sides + 1) / 2), cat, undefined, undefined, undefined, undefined, drsMedians(cat))));
   const designables = adversairesADesigner({ scene, combatants, voile: SANS_VOILE }, auteur, { ...qui, portee: portee === undefined ? undefined : quantite(portee) }, cat);
-  return parValeurAttendue(n.faire, auteur, designables, { catalogue: cat, combatants, scene }).slice(0, quantite(nombre));
+  return parValeurAttendue(n.faire, auteur, designables, { catalogue: cat, combatants, scene, lieu }).slice(0, quantite(nombre));
 }
 
 /** Les `candidats` de la meilleure à la moins bonne valeur attendue du sous-Flow `faire` d'`auteur` joué contre chacun. */
-export function parValeurAttendue(faire: Flow, auteur: Combatant, candidats: readonly Combatant[], ctx: Pick<OpEvalCtx, 'catalogue' | 'combatants' | 'scene'>): Combatant[] {
+export function parValeurAttendue(faire: Flow, auteur: Combatant, candidats: readonly Combatant[], ctx: PlateauDeLIA & Pick<OpEvalCtx, 'catalogue'>): Combatant[] {
   const cat = catalogueDu(ctx);
   return candidats.map((c) => {
     const mesure = valeurDUneOp(auteur, { ...ctx, refEnemy: c, horizon: HORIZON_DE_BENEFICE });
@@ -897,7 +897,7 @@ export function meilleureOption<O>(caster: Combatant, options: readonly O[], flo
 function effetsDecides<F extends FlowDeSort>(caster: Combatant, flow: F | undefined, sujets: readonly Combatant[], ctx: OpEvalCtx): F | undefined {
   return flow && reecrireFlow(flow as FlowDeSort, (n) => {
     if (n.kind !== 'choix') return n;
-    const admises = optionsAdmises(n.options, caster, sujets[0], catalogueDu(ctx));
+    const admises = optionsAdmises(n.options, caster, sujets[0], catalogueDu(ctx), ctx.lieu);
     return (n.par && sujets[0] ? reponseDeLaCible(admises, caster, sujets[0]) : meilleureOption(caster, admises, (o) => o.flow, sujets, ctx)).flow ?? EMPTY_FLOW;
   }) as F;
 }
