@@ -18,7 +18,7 @@ import { fireTriggers } from './triggeredEffects';
 import { carteEcrite } from './worldMap';
 import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { absentDuMonde, canTakeAction, removeActiveEffects, stacks, toursImposes } from '../engine/conditions';
+import { absentDuMonde, canTakeAction, projeterLesEtats, removeActiveEffects, stacks, toursImposes } from '../engine/conditions';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
@@ -113,7 +113,7 @@ function tester(b: Banc, skill: string, de: number, auChoix = false): number {
   imposerLesD100(de);
   b.getState().jetLancer('test');
   const sl = b.getState().pendingTest!.sl!;
-  b.getState().fenetreValider('test');
+  b.getState().jetValider('test');
   return sl;
 }
 afterEach(() => { vi.restoreAllMocks(); });
@@ -145,7 +145,7 @@ describe('Magie naturelle (RM 48)', () => {
   it('Fléau des esprits, étalé sur un seuil : l’esprit y passe un Test de Force Mentale Difficile, un vivant entre', () => {
     const b = ouvrir('4e', [mage(), ennemi()]);
     lancer(b, 'fleau-des-esprits', { choix: 'seuil' });
-    const z = b.getState().battle!.zones!.at(-1)!;
+    const z = b.getState().battle!.zones!.slice(-1)[0];
     expect([b.getState().battle!.zones!.length, z.barriere, z.tiles.some((t) => t.x === 5 && t.y === 5)]).toEqual([1, { test: { characteristic: 'force-mentale', difficulty: 'difficile' } }, true]);
     expect(effetsDe(lu(b, 'mage'), 'fleau-des-esprits')).toEqual([]);
   });
@@ -288,7 +288,7 @@ describe('Magie du Chaos (EDOC 13)', () => {
     const b = ouvrir('4e', [mage(carac({ intelligence: 80 })), pion('h', 'heros', 7, carac({ intelligence: 30, endurance: 40 })), loin()]);
     lancer(b, 'parole-de-tzeentch', { sur: ['h'], test: 50 });
     expect([etats(b, 'h', 'sonne', 'inconscient'), corruptionDe(b, 'h')]).toEqual([[6, 0], 0]);
-    lu(b, 'h').conditions = [];
+    projeterLesEtats(lu(b, 'h'), []);
     finDuRound(b, 85);
     expect([corruptionDe(b, 'h'), effetsDe(lu(b, 'h'), 'parole-de-tzeentch').length]).toEqual([1, 0]);
     const m = ouvrir('4e', [mage(carac({ intelligence: 80 })), pion('h', 'heros', 7, carac({ intelligence: 30 })), loin()]);

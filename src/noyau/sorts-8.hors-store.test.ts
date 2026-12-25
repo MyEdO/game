@@ -103,7 +103,7 @@ function tester(b: Banc, skill: string, de: number, auChoix = false): number {
   imposerLesD100(de);
   b.getState().jetLancer('test');
   const sl = b.getState().pendingTest!.sl!;
-  b.getState().fenetreValider('test');
+  b.getState().jetValider('test');
   return sl;
 }
 afterEach(() => { vi.restoreAllMocks(); });
@@ -151,7 +151,7 @@ describe('Le Domaine de Slaanesh (PDTC 27)', () => {
   });
   it('Don 7 : +10 par DR en Initiative et en Agilité', () => {
     const b = don(7, [], 3);
-    expect([testValue(lu(b, 'mage'), { characteristic: 'initiative' }, cat(b)), testValue(lu(b, 'mage'), { characteristic: 'agilite' }, cat(b)) - lu(b, 'mage').characteristics.agilite]).toEqual([70, 30]);
+    expect([testValue(lu(b, 'mage'), { characteristic: 'initiative' }, undefined, cat(b)), testValue(lu(b, 'mage'), { characteristic: 'agilite' }, undefined, cat(b)) - lu(b, 'mage').characteristics.agilite]).toEqual([70, 30]);
   });
   it.each([[0, 0], [1, 1], [3, 3]])('Engeance du Chaos : à %i DR, %i Corruption', (dr, n) => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7, { species: 'humains-reiklander' } as never)]);
