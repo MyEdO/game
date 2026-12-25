@@ -21,7 +21,7 @@ import type {
   SommeilDeRune,
   IssueDeDefaut,
 } from './types';
-import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
+import type { AttackResult, IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
 import type { CritChoice } from './magic';
 import type { CritiqueDuCombattant } from './critical';
@@ -134,6 +134,8 @@ export type DetailDeDonnee =
   | { nature: 'etablissementDetruit'; lieu: PlayerText }
   | { nature: 'ravitaillementEnPlus'; lieu: PlayerText }
   | { nature: 'coqueSinistree'; nom: PlayerText }
+  /** `nom` finit dans les branches, à `hauteur` mètres du sol, jusqu'à la fin du combat, ou en `redescend`. EER 014 l.109 */
+  | { nature: 'perche'; nom: PlayerText; hauteur: number; redescend: boolean }
   /** La dette d'une Entreprise remboursée de `montant` sous de cuivre par le héros `nom`, `reste` dû. ADE3 07 l.15 */
   | { nature: 'detteRemboursee'; nom: PlayerText; montant: number; reste: number }
   /** L'ouvrage que le héros `nom` attend `semaines` semaines : commandé, recommencé par son artisan, ou en retard.
@@ -296,9 +298,9 @@ export type ContexteDuJet =
   | { id: 'seuil'; verdict: PlayerText }
   | { id: 'testDAgir' };
 
-/** Les chiffres d'une touche : Localisation (relancée ou non), marque Critique, Dégâts bruts et Blessures ; une nouvelle
- *  Localisation encore à tirer tait le lieu, et ses Blessures sont celles de la touche. LDB 18 l.53, l.55 */
-export interface ChiffresDuCoup { lieu?: HitLocation; relance: boolean | 'aTirer'; critique: boolean; degats: number; blessures: number }
+/** Les chiffres d'une touche : Localisation (relancée ou non) ou emplacement de coque, marque Critique, Dégâts bruts et Blessures ; une nouvelle
+ *  Localisation encore à tirer tait le lieu, et ses Blessures sont celles de la touche. LDB 18 l.53, l.55 ; EER 014 l.49 */
+export interface ChiffresDuCoup extends Pick<AttackResult, 'emplacement'> { lieu?: HitLocation; relance: boolean | 'aTirer'; critique: boolean; degats: number; blessures: number }
 
 type Incidents = { incidents?: readonly IncidentDuCoup[] };
 
@@ -727,6 +729,7 @@ export type RaisonDuRefus =
       | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansRachat' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
       | 'prone' | 'cannotRun' | 'courseDejaCourue' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' | 'esquiveInterdite' | 'aucunPassageBas' | 'accule' | 'aucunGouffre' }
   | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'actionDeLaMonturePrise' | 'montureASonTour' | 'approcheNonArmee' | 'cibleDeSonCamp'; qui: NomDeDonnee }
+  | { motif: 'enVol' | 'auSol' | 'appareilDejaManoeuvre'; qui: NomDeDonnee }
   | { motif: 'frenzyMustAttack' | 'engageAilleurs'; qui: NomDeDonnee; cible: NomDeDonnee }
   | { motif: 'detourneDeLaCible'; qui: NomDeDonnee; cible: NomDeDonnee }
   | { motif: 'cibleGratuiteInterdite' | 'cibleNonVivante'; qui: NomDeDonnee; attaque: NomDeDonnee }
@@ -824,11 +827,12 @@ export type RaisonDuRefus =
   | { motif: 'milieuDejaCherche' }
   | { motif: 'roleSansSolde' | 'aucunABord' | 'roleHorsDuProfil'; role: { id: string } }
   | { motif: 'vivreHorsVente'; vivre: { id: string } }
+  | { motif: 'sansMaterielDeBord'; objet: { id: string } }
   | { motif: 'aucunMarinAEntrainer' | 'navireSansEncLibre' | 'entretienSansUsure' | 'entretienMatATerre' | 'entretienTravauxCaducs'
       | 'entretienVoileSansEquipage' | 'testDeReparationManque' }
   | { motif: 'entretienSansPieces' | 'entretienSansMateriaux' | 'sansPiecesDetachees'; enc: number }
   | { motif: 'activitesDuGroupeManquantes'; total: number; n: number }
-  | { motif: 'aucunNavireEnEtat' | 'immobile' | 'navireSansCoque' | 'hullIntact' | 'hullClean' | 'sansReparateurEnMer' | 'sansCaleSeche'
+  | { motif: 'aucunNavireEnEtat' | 'immobile' | 'plafondNul' | 'navireSansCoque' | 'hullIntact' | 'hullClean' | 'sansReparateurEnMer' | 'sansCaleSeche' | 'sansAtelierDAppareil'
       | 'reparationEnCours' | 'upgradeNotFound' | 'paieHorsBourse' }
   | { motif: 'caleSurchargee'; pct: number }
   | { motif: 'equipageSousLeMinimum'; n: number; minimum: number }
@@ -840,6 +844,7 @@ export type RaisonDuRefus =
   | { motif: 'potSansMise'; qui: NomDeDonnee }
   | { motif: 'horsDuTour' | 'consommableHorsDuTour' | 'ramasserHorsDuTour' | 'siegeSansCible' | 'patientHorsDeContact'
       | 'soigneurPnj' | 'consommableHorsRencontre' | 'corpsImmobile' | 'renoncementEngage' | 'castCancelLocked'; qui: NomDeDonnee }
+  | { motif: 'largageTropHaut' | 'largageHorsDeLAppareil' }
   | { motif: 'caseHorsDAtteinte' | 'caseSansChemin' | 'courseNonArmee' | 'determinationHorsCombat' | 'determinationSansMalusPsy'
       | 'soinNonArme' | 'cannotDispel' | 'cibleRepetee' | 'cibleIneligible' | 'plusEnMain' }
   | { motif: 'frenesieDoitCharger'; qui: NomDeDonnee; cible: NomDeDonnee }
@@ -1126,6 +1131,8 @@ export type JalonDeFlux =
   | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<ProcedureDeVoie, 'fleuve' | 'air'> }
   | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux: Extract<ProcedureDeVoie, 'mer'>; jours?: number }
   | { flux: 'voyage'; moment: 'naufrage' }
+  /** EER 014 l.109 */
+  | { flux: 'voyage'; moment: 'ecrasement'; lieu: Designe | null }
   | { flux: 'naufrage'; moment: 'ouverture' }
   | { flux: 'naufrage'; moment: 'cloture'; rescapes: readonly Designe[]; rivage: Designe }
   | { flux: 'poursuite'; moment: 'ouverture'; role: RoleDansLaPoursuite; distance: number; evasion: number }
@@ -1281,6 +1288,8 @@ export type GesteJoue =
   | { verbe: 'deblayer'; obstacle: CodexTarget }
   /** `critique` : la note du Critique de navire réparé ; `pieces` et `bois`, l'Enc consommé. MDG 15 l.306 */
   | { verbe: 'reparerLeCritique'; critique: PlayerText; pieces: number; bois: number }
+  /** `materiel` : la pièce du matériel de bord usée et ce qu'il en reste ; absent, la réparation est de fortune. EER 014 l.115 ; DPG 28 l.25 */
+  | { verbe: 'remettreEnEtat'; critique: PlayerText; materiel?: { objet: { id: string }; restants: number } }
   | { verbe: 'poursuite'; choix: 'faireFace' | 'abandonner' | 'ignorer' | 'affronter'; camp: 'groupe' | 'adversaires'; retardataire: Designe }
   /** LDB 15 l.117 */
   | { verbe: 'gener'; cible: Designe; dr: number }

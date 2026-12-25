@@ -13,10 +13,13 @@ import type { TravelPlan } from './travelFlow';
 import { etatInitialDuJeu } from './etat';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { applyShipPostes } from './monde/shipPostes';
 import { resolveVolley } from '../engine/volley';
 import { jouerLesTirsDeBordee } from './combatFlow';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { redigerLEntree } from '../hote/journal';
+import { findVehicleById } from '../data';
+import { vehicleCombatant } from '../engine/vehicle';
 import { deFixe } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -66,7 +69,7 @@ describe('bordée — la portée se juge aux BANDES, jamais à la Portée moyenn
 
   it('120 m (bande LONGUE) : le tir PART — la bande porte son malus, elle ne refuse pas', () => {
     monter(enemyHull({ x: 5 + 60, y: 5 })); // 60 cases × 2 m = 120 m
-    expect(rangeBandName(60, canon, sceneMetresPerTile(banc.getState().scene)), 'témoin : 120 m avec Portée 75 est bien la bande Longue').toBe('Longue');
+    expect(rangeBandName(60, canon, sceneMetresPerTile(banc.getState().scene), {}, {}), 'témoin : 120 m avec Portée 75 est bien la bande Longue').toBe('Longue');
     banc.getState().ouvrirLaBordee('ship', 'target');
     expect(banc.getState().pendingShipBattery, 'un tir à portée Longue doit ouvrir son Test d’équipage').not.toBeNull();
     expect(banc.getState().refus).toBeNull();
@@ -74,7 +77,7 @@ describe('bordée — la portée se juge aux BANDES, jamais à la Portée moyenn
 
   it('230 m (au-delà d’Extrême = 225 m) : refus DIT, aucun Test ouvert', () => {
     monter(enemyHull({ x: 5 + 115, y: 5 })); // 115 cases × 2 m = 230 m
-    expect(rangeBandName(115, canon, sceneMetresPerTile(banc.getState().scene)), 'témoin : 230 m est hors de toute bande').toBeNull();
+    expect(rangeBandName(115, canon, sceneMetresPerTile(banc.getState().scene), {}, {}), 'témoin : 230 m est hors de toute bande').toBeNull();
     banc.getState().ouvrirLaBordee('ship', 'target');
     expect(banc.getState().pendingShipBattery, 'aucune volée hors de portée').toBeNull();
     expect(banc.getState().refus?.raison, 'et le refus se dit au point du geste').toBeTruthy();
@@ -123,7 +126,9 @@ describe('flux tirDeBatterie (store) — bordée jouable bout-en-bout (MDG 14 l.
   it('l’Artilleur prêtre est averti avant de tirer sur un navire neutre, jamais sur l’ennemi (LDB 40 l.31)', () => {
     const artilleur = () => ({ ...gunnerPJ(), talents: [{ talentId: 'beni', spec: 'shallya', times: 1 }] }) as Combatant;
     const face = (cible: Combatant) => {
-      banc.setState({ battle: { combatants: [firingShip(), artilleur(), cible], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never, party: [artilleur()], facing: { ship: 'N' }, pendingShipBattery: null, pendingCascade: null, scene: null as never });
+      const combatants = [firingShip(), artilleur(), cible];
+      applyShipPostes(combatants);
+      banc.setState({ battle: { combatants, order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never, party: [artilleur()], facing: { ship: 'N' }, pendingShipBattery: null, pendingCascade: null, scene: null as never });
       banc.getState().ouvrirLaBordee('ship', 'target');
       return [banc.getState().pendingCascade?.participants[0].kind ?? null, banc.getState().pendingShipBattery !== null];
     };
@@ -317,6 +322,16 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
     expect(jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'target', actedAvant: false, tirs: tirs(ship, 33) })).toBe(false);
     expect(cible().wounds.current).toBeLessThan(90);
     expect(critiquesDites()).toEqual(['Chariot n’a pas de table de Critiques : il ne subit pas de Blessure critique.']);
+  });
+
+  it('dirigeable : chaque pièce porte où son dé inversé tombe, au côté d’où vient la bordée (EER 014 l.49)', () => {
+    const ship = monter({ ...vehicleCombatant(findVehicleById('dirigeable-moyen')!, 'target')!, kind: 'ennemi', pos: { x: 9, y: 5 } });
+    const battle = banc.getState().battle!;
+    banc.setState({ battle: { ...battle, combatants: [...battle.combatants, { ...sailor('pilote'), kind: 'ennemi' }] }, facing: { ship: 'N', target: 'O' } });
+    jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'target', actedAvant: false, tirs: [...tirs(ship, 12), ...tirs(ship, 17)] });
+    draineCascade(banc.getState, 10);
+    const portees = banc.getState().battle!.log.flatMap(({ entree: e }) => (e.sorte === 'coup' && 'chiffres' in e ? [e.chiffres.emplacement] : []));
+    expect(portees).toEqual(['coque', 'ballon']);
   });
 
   it('suspension : un coup qui ouvre une sauvegarde suspend, le coup suivant attend sa fermeture', () => {

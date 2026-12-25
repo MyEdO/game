@@ -33,6 +33,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { MoveSnapshot } from './monde/combatGeometry';
 import type {
   BattleZone,
+  PoseDeZone,
   PartDeZone,
   Teleportation,
 } from './monde/zones';
@@ -126,7 +127,7 @@ export type GesteDeSuite =
   | { kind: 'frappe'; cibleId: string; weaponUid?: string; deuxArmes?: true; charge?: true }
   | { kind: 'poursuivre' }
   | { kind: 'sort'; spellId: string; cibleId: string; supportUid?: string; libre?: true }
-  | { kind: 'zone'; spellId: string; centre: Pt; supportUid?: string; libre?: true }
+  | { kind: 'zone'; spellId: string; centre: PoseDeZone['centre']; supportUid?: string; libre?: true }
   | { kind: 'deplacer'; vers: Pt; thenTargetId?: string; allure: Exclude<AllureDeLIA, 'charge'>; mouvementAvant: number };
 
 /** L'allure que la décision de l'IA porte à son approche (`aiApproachPlan`) : la Marche ou la Course, jouées par le
@@ -223,8 +224,15 @@ export interface BattleState {
   round: number;
   /** Marins ayant déjà contribué à un Test d'équipage CE ROUND, par navire (`shipId → crewId[]`). Réinitialisé au début de
    *  chaque Round (`enterRoundStartPause`) ; un marin déjà listé qui contribue à un 2e Test (manœuvre + bordée) → cumul à
-   *  +2 crans de Difficulté (Manque de bras, MDG 14 l.53). */
+   *  +2 crans de Difficulté (Manque de bras, MDG 14 l.53). Un aéronef s'y inscrit lui-même une fois sa manœuvre du Round
+   *  faite (`appareilAManoeuvre`). DPG 28 l.19 */
   crewActed?: Record<string, string[]>;
+  /** Par aéronef, les cases de son ancre au long de ses manœuvres de ce Round, vidées avec `crewActed`. DPG 27 l.115 */
+  survolees?: Record<string, Pt[]>;
+  /** Les coques qui ont quitté une case au moins au Round d'avant (`survolees`), écrites au changement de Round. DPG 28 l.23 */
+  enMarche?: string[];
+  /** Le navire de campagne a brûlé son carburant de combat ce Round (`brulerAuCombat`) ; vidé avec `crewActed`. EER 014 l.43 */
+  carburantBrule?: true;
   /** Mode d'action À BOUTON en cours (panneau ouvert). Le déplacement et l'attaque n'ont PAS de mode :
    *  ils sont implicites au clic (sol/ennemi) quand `action === null` — cf. `cliquerLaCaseDuCombat`/`cliquerLeCombattant`.
    *  La Focalisation / l'usage d'objet / le ramassage NE sont PAS des modes : ils passent par
@@ -509,7 +517,8 @@ export interface CampaignVessel {
   /** MDG 15 l.159 */
   usure?: number;
   /** Ses pièces telles que son dernier combat les a rendues (`rendreLesPieces`), la pièce perdue `destroyed` ; absent, celles
-   *  des postes de la scène. MyEdO/game#7464 */
+   *  de ses postes (`postesDeLaCoque`). L'avitaillement rend ce qui manque à l'armement de sa fiche. MyEdO/game#7464 ;
+   *  MDG 12 l.412-426 ; MDG 13 l.765 ; AA 10 l.270-277 ; DPG 34 l.431 */
   pieces?: Pick<import('../engine/types').ShipPoste, 'item' | 'ammo' | 'ammoUid'>[];
   /** Améliorations d'INSTANCE posées au chantier (MDG 12 — Clinfoc, Blindage, Ancre…), recopiées
    *  sur la coque au départ (`voyageShip`). */
@@ -528,6 +537,11 @@ export interface CampaignVessel {
   /** SABOTAGE authoré sur cette coque (MDG 14 l.45-47) — clampé [-5,0] par `shipSaboteurDR`,
    *  recopié sur la coque de trajet (`voyageShip`) comme `upgrades`/`wounds`. */
   saboteurDR?: number;
+  /** Les usages pris de son matériel de bord (`Combatant.materielUse`), rendus par l'avitaillement. EER 014 l.79 */
+  materielUse?: Combatant['materielUse'];
+  /** Celles de ses Blessures que rend une réparation de fortune, perdues de nouveau à la fin de l'aventure
+   *  (`purgeAdventureEffects`). DPG 28 l.25 */
+  blessuresRafistolees?: number;
   /** Cargaison en cale (commerce maritime, MDG 15) — perdue avec le navire (abandon/capture). */
   cargo?: import('../engine/cargo').CargoLot[];
   /** MDG 13 l.692, l.710-718 */

@@ -53,6 +53,8 @@ import { isInanimate, isStructure, structureImmune } from '../engine/structures'
 import { tileKey, type Pt } from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import {
+  corpsDe,
+  directionDesCorps,
   distanceDeContact,
   footprintN,
   occupiesTile,
@@ -313,7 +315,7 @@ export function piecesQuiVoient(get: Get, ship: Combatant, side: ShipPoste['side
 export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { reason: 'arc' | 'range' | 'los' | 'tirEmpecheParLeTemps'; refus: RaisonDuRefus } | null {
   const s = get();
   const cat = catalogueDu(s);
-  const side = targetArc(capEnCombat(s, ship.id) ?? 'N', ship.pos!, target.pos!);
+  const side = targetArc(capEnCombat(s, ship.id) ?? 'N', directionDesCorps(s.scene, corpsDe(ship)!, corpsDe(target)!, cat));
   const chargees = bearingPostes(ship, side); // sur ce bord ET chargées (pas en cours de recharge, ch.12)
   if (!chargees.length) return { reason: 'arc', refus: { motif: 'bordeeNoArc', navire: nomDe(ship), cote: side } };
   const postes = piecesQuiTirent(get, ship, side);
@@ -326,7 +328,7 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { re
   const voient = piecesQuiVoient(get, ship, side, target);
   const maxRange = Math.max(...(voient.length ? voient : postes).map((p) => effectiveRange(p.item.range, gbf) ?? 0)); // mètres — la plus longue pièce du bord
   const distance = distanceDeCombat(s.scene, ship, target, cat);
-  if (maxRange && rangeBandId(distance, maxRange, mpt, cat) == null)
+  if (maxRange && rangeBandId(distance, maxRange, mpt, ship, target, cat) == null)
     return { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
   if (!voient.length) return { reason: 'los', refus: { motif: 'ligneDeVueMasquee' } };
   // MDG 14 l.39
@@ -340,7 +342,7 @@ function batteryAffordance(get: Get, active: Combatant, target: Combatant): Hove
   if (campOf(target) === campOf(active) || isOutOfAction(target, catalogueDu(get()))) return { kind: 'none' };
   const block = batteryBlock(get, active, target);
   if (block) return { kind: 'invalid', reason: block.reason };
-  const side = targetArc(capEnCombat(get(), active.id) ?? 'N', active.pos!, target.pos!);
+  const side = targetArc(capEnCombat(get(), active.id) ?? 'N', directionDesCorps(get().scene, corpsDe(active)!, corpsDe(target)!, catalogueDu(get())));
   return { kind: 'ok', line: 'dashed', title: `Bordée ${side}`, skill: 'Tir de batterie', base: 0, mod: 0, dmg: null };
 }
 

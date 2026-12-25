@@ -37,7 +37,7 @@ import {
   possessionsDesBetesTouchees,
   acteursEnJeu,
 } from './monde/combatants';
-import { combatantAtTile } from './monde/combatGeometry';
+import { combatantAtTile, combatantsWithinRadius } from './monde/combatGeometry';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { pointDeCase, type Pt } from './monde/path';
 import { champAttendSaFenetre } from './targetingHolder';
@@ -90,7 +90,7 @@ export function ventsDuLancement(s: Pick<Jeu, 'battle'>, pc: Pick<PendingCast, '
 export function exposeAuxVents(s: Jeu, lanceur: Combatant, cat: Catalogue): boolean {
   return acteursEnJeu(s).some((w) => passifsDesObjetsPortes(w, cat).some(({ ops }) => ops.some((op) => op.op === 'ventsSurLesSorts'
     && (!s.battle || w.id === lanceur.id
-      || (!!w.pos && !!lanceur.pos && distanceDeCombat(s.scene, w, lanceur, cat) <= porteeEnCases(op.radiusMeters, sceneMetresPerTile(s.scene)))))));
+      || (!!w.pos && combatantsWithinRadius(s.scene, w.pos, w.altitude, porteeEnCases(op.radiusMeters, sceneMetresPerTile(s.scene)), [lanceur], undefined, (_centre, c) => distanceDeCombat(s.scene, w, c, cat)).length > 0)))));
 }
 
 /** Modificateur de `vents` au Test de `lanceur`, lu par le jet naturel d'Incantation (`jetNaturelDIncantation`) et l'étape

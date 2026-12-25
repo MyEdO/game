@@ -59,6 +59,8 @@ const doc = document(
     shipParts: z.literal(true).optional(),
     /** MDG 13 l.672 ; MSRC 7 l.105 */
     etanche: z.literal(true).optional(),
+    /** MDG 13 l.592 */
+    resisteAuFeu: z.literal(true).optional(),
     /** Qualificatif d'affichage ÉDITABLE d'un marqueur, entre parenthèses après son `label`. MSRC 13 l.28 ; MSRC 13 l.119 */
     hint: z.string().optional(),
     /** MDG 15 l.321 ; MSRC 13 l.24-28 */
@@ -72,6 +74,7 @@ const doc = document(
     wine: { label: 'Vin', hint: 'Prix tiré à la table de qualité secrète du Vin/Eau-de-vie' },
     shipParts: { label: 'Pièces détachées de navire', hint: 'Le lot de cale paie la réparation du navire par le groupe' },
     etanche: { label: 'Étanche', hint: 'Le lot de cale garde sa valeur quand le bateau prend l’eau' },
+    resisteAuFeu: { label: 'Résiste au feu', hint: 'Un incendie dans la cale ne gâte pas ce lot' },
     hint: { label: 'Aide' },
     tradeHub: { label: 'Centre de commerce' },
   },
@@ -88,6 +91,7 @@ const doc = document(
         .refine((e): e is Marchandise | (Marqueur & { aliment?: undefined }) => !estMarqueur(e) || e.aliment === undefined, verdict('aliment', 'marqueur', 'refusée'))
         .refine((e): e is Marchandise | (Marqueur & { wine?: undefined }) => !estMarqueur(e) || e.wine === undefined, verdict('wine', 'marqueur', 'refusée'))
         .refine((e): e is Marchandise | (Marqueur & { etanche?: undefined }) => !estMarqueur(e) || e.etanche === undefined, verdict('etanche', 'marqueur', 'refusée'))
+        .refine((e): e is Marchandise | (Marqueur & { resisteAuFeu?: undefined }) => !estMarqueur(e) || e.resisteAuFeu === undefined, verdict('resisteAuFeu', 'marqueur', 'refusée'))
         .refine((e): e is Marqueur | (Marchandise & { hint?: undefined }) => estMarqueur(e) || e.hint === undefined, verdict('hint', 'marchandise', 'refusée'))
         .refine((e): e is Marqueur | (Marchandise & { tradeHub?: undefined }) => estMarqueur(e) || e.tradeHub === undefined, verdict('tradeHub', 'marchandise', 'refusée'))
         .refine((e): e is Marqueur | (Marchandise & { price: object }) => estMarqueur(e) || e.price !== undefined, verdict('price', 'marchandise', 'exigée')),

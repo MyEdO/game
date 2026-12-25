@@ -318,7 +318,7 @@ describe('les variantes du jet de combat', () => {
   });
 
   describe('la Défense avant le dé', () => {
-    const reaction = axe('defense', 'reaction', 'Réaction', [['Parade', 'parade'], ['Esquive', 'esquive'], ['Intimidation', 'social:intimidation']]);
+    const reaction = axe('defense', 'reaction', 'Réaction', [['Parade', 'parade'], ['Esquive', 'esquive'], ['Intimidation', 'substituee:intimidation']]);
     reaction.valeurs.forEach((b, k) => { b.detail = ['≤ 41', '≤ 34', '≤ 38'][k]; });
     const attaque: Jet = { ...jet, id: 'attaque', combattant: 'kurt', qui: 'Kurt', resultat: '24' };
     const corps = [ligne('arme', 'Hache'), ligne('cible', 'Cible : Mira'), ligne('sorte', 'Test opposé'), avant, attaque];

@@ -201,13 +201,15 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
 
 const enPlus = (n: number, suite: string): string[] => (n > 0 ? [`+${n} ${suite}`] : []);
 
-/** Une ligne de combattant : id, nom, camp, PB, position, distance, engagement, États. */
+/** Une ligne de combattant : id, nom, camp, PB, position, distance, engagement, hauteur de vol, États, Critiques de coque. */
 export function ligneDeCombattant(c: CombattantProjete): string {
   const parts = [`${c.id} ${c.nom}`, c.camp, `PB ${c.pb[0]}/${c.pb[1]}`, pos(c.pos)];
   if (c.distance !== null) parts.push(`d${c.distance}`);
   if (c.engage) parts.push('engagé');
   if (c.horsCombat) parts.push('hors combat');
+  if (c.altitude) parts.push(t('ecran.enVol', { altitude: c.altitude }));
   if (c.etats.length) parts.push(`[${c.etats.map((e) => etatEcrit(e.id, e.valeur)).join(', ')}]`);
+  if (c.critiques.length) parts.push(`critiques : ${c.critiques.join(', ')}`);
   return parts.join(' · ');
 }
 

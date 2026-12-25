@@ -1543,6 +1543,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'critOnRoll': return t('codex.op.critiqueSurJet');
     case 'spendAdvantage': return o.amount == null ? libelleDElan('depenseTotale', undefined, cat) : libelleDElan('depense', { n: o.amount, s: plural(o.amount, '', 's') }, cat);
     case 'light': return t('codex.op.lumiere', { n: o.radiusM });
+    case 'fuiteDeCargaison': return t('codex.op.fuiteDeCargaison', { enc: o.encParRound });
+    case 'plafondDeVol': return t('codex.op.plafondDeVol', { num: o.num, den: o.den });
     case 'percerLesVapeurs': return t(o.magiques ? 'codex.op.percerLesVapeurs.magiques' : 'codex.op.percerLesVapeurs');
     case 'visionLointaine': return t('codex.op.visionLointaine', { n: o.porteeM });
     case 'traverserLesObstacles': return t('codex.op.traverserLesObstacles');

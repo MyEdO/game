@@ -28,8 +28,9 @@ import {
   emplacementDArmure,
   emplacementDeCape,
   enTeteDuPorteur,
-  etatDeLaBarre,
+  entreeDuCritiqueDeNavire,
   estEquipee,
+  estRafistole,
   favorRequiredActivities,
   ficheDuPorteur,
   formatMoney,
@@ -61,7 +62,7 @@ import {
   refKey,
   refusDeSupprimerSet,
   humanizeOp,
-  jusquAuxPenitences,
+  isVehicle,
   humanizeRefus,
   ligneDuHeros,
   setADeuxMains,
@@ -90,9 +91,11 @@ import {
   designationsOffertes,
   niveauxDeLaCarriere,
   essaiPour,
+  etatDeLaBarre,
+  jusquAuxPenitences,
 } from '../noyau/index';
 import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
-import { careerLabelFor } from '../data/schemas/catalogue/libelles';
+import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
 import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas/grammaire/contacts';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { NOM_DE_VERBE } from './verbes.generated';
@@ -337,13 +340,29 @@ const augmentationsEcrites = (n: number, pas: number): string | null => (n === 0
 /** Un nombre d'exemplaires, dit quand il y en a plusieurs. */
 export const nombre = (n: number): string | null => (n > 1 ? t('ecran.fiche.nombre', { nombre: n }) : null);
 
-/** Chaque État en puce, en `alerte`, à son dessin au catalogue `cat` s'il en a un, qui ouvre le Compendium sur lui
- *  (`terme`). */
-export const etatsEnPuces = (etats: FicheDuPorteur['etats'], cat: Catalogue): Puce[] => etats.map((e) => {
-  const libelle = conditionLabel(e.id);
-  const icone = entreeDe('etats', e.id, cat)?.icon;
-  return terme({ ...puce(`etat/${e.id}`, libelle, String(e.valeur), null, 'alerte'), ...(icone ? { icone } : {}) }, renvoyable('etats', e.id, libelle, cat), cat);
-});
+/** Chaque État de `c` en puce, en `alerte`, à son dessin au catalogue `cat` s'il en a un, qui ouvre le Compendium sur lui
+ *  (`terme`) ; d'une coque (`isVehicle`), sa hauteur en vol, puis chacun de ses Critiques à son emplacement, une puce par
+ *  rangée, sa valeur au nombre de fois qu'il l'a frappée. EER 014 l.45-103 ; MDG 13 l.656-702 */
+export function etatsEnPuces(c: Pick<Combatant, 'conditions' | 'bodyShape' | 'altitude' | 'critEntriesSuffered'>, cat: Catalogue): Puce[] {
+  const etats = c.conditions.map((e) => {
+    const libelle = conditionLabel(e.id);
+    const icone = entreeDe('etats', e.id, cat)?.icon;
+    return terme({ ...puce(`etat/${e.id}`, libelle, String(e.value), null, 'alerte'), ...(icone ? { icone } : {}) }, renvoyable('etats', e.id, libelle, cat), cat);
+  });
+  if (!isVehicle(c)) return etats;
+  const critiques = (c.critEntriesSuffered ?? []).map((cle) => ({ ...entreeDuCritiqueDeNavire(cle, cat), rafistole: estRafistole(cle) }));
+  const memeCritique = (a: (typeof critiques)[number], b: (typeof critiques)[number]) => a.entree.id === b.entree.id && a.rafistole === b.rafistole;
+  return [
+    ...etats,
+    ...(c.altitude ? [{ ...puce('etat/altitude', t('ecran.enVol', { altitude: c.altitude }), null), icone: 'nautique/vent' }] : []),
+    ...critiques.filter((c, i) => critiques.findIndex((x) => memeCritique(x, c)) === i).map((c) => {
+      const { entree, localisation, rafistole } = c;
+      const critique = t('shipCrit.line', { loc: refLabel('localisationsDeCoque', { id: localisation }, undefined, cat), label: entree.label });
+      const libelle = rafistole ? t('shipCrit.rafistole', { critique }) : critique;
+      return terme({ ...puce(`etat/critique/${entree.id}${rafistole ? '/rafistole' : ''}`, libelle, String(critiques.filter((x) => memeCritique(x, c)).length), null, rafistole ? 'neutre' : 'alerte'), icone: 'journal/critique' }, renvoyable('rangeesDeCritiqueDeCoque', entree.id, libelle, cat), cat);
+    }),
+  ];
+}
 
 /** Les réserves de Points de `c`, une puce par champ (`reserve/<champ>`, `RESERVES`), sans double, celles qu'il a : sur
  *  un Test (`test`), la Chance et les champs que son modèle lit pour la Résilience et la Détermination ; sur sa fiche, le
@@ -492,7 +511,7 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       ...reservesDuPorteur(f.reserves, 'fiche'),
       ...(etat.party.some((h) => h.id === f.id) ? [puceDeBourse(f.bourse)] : []),
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
-      ...etatsEnPuces(f.etats, cat).map((p, i) => ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat))),
+      ...etatsEnPuces(porteurDeLaFiche(etat, f.id)!, cat).map((p, i) => ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat))),
       ...f.gardes.map((g, i) => {
         const p = terme(puce(`garde/${i}`, g.libelle, g.dieu, g.detail), g, cat);
         return ouvrir({ ...p, ...(p.apercu ? { apercu: { ...p.apercu, texte: g.detail } } : {}) }, () => voletDuTerme(p.id, g, ICONE_DE_REGLE, cat, { sous: g.dieu, texte: g.detail }));

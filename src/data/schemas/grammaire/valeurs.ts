@@ -212,6 +212,7 @@ export const contexteDeTestSchema = enumNomme({
   foule: 'pour parler à une foule',
   potDeVin: 'pour verser un pot-de-vin',
   reparation: 'pour réparer un objet',
+  pointeDeVitesse: 'pour pousser un appareil à sa pointe de vitesse',
 } satisfies Record<ContexteDeTest, string>);
 
 /** L'issue d'un Test. LDB 12 l.11 ; MDG 15 l.274-286 ; HEPG 51 l.197-208 */
@@ -1694,16 +1695,6 @@ export const posteSideSchema = enumNomme({ proue: 'Proue', tribord: 'Tribord', p
 
 /** Le coffre d'une pièce : chaque munition du catalogue par son id, sa quantité. MDG 12 l.412-426 */
 export const coffreDePieceSchema = recordDIds('trapping', nommerNoeud(z.number().int().min(1), { nom: 'quantité' }), 'ammunition');
-
-/** Les pièces de conception d'un navire à un bord : l'engin, leur nombre, le coffre de chacune. HEPG 11 l.52-76 ; HEPG 13 l.13-17 ;
- *  TOS 23 l.9-17 */
-export const posteDeSerieSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  engin: ref('engin'),
-  side: posteSideSchema,
-  nombre: z.number().int().min(1),
-  ammo: coffreDePieceSchema.optional(),
-}), { engin: { label: 'pièce' }, side: { label: 'côté' }, nombre: { label: 'nombre' }, ammo: { label: 'munitions par pièce', texte: { regime: 'technique' } } }),
-{ raison: 'les pièces de conception, qu’un seul document porte : le navire est seul à avoir des bords à armer', ticket: 7494 });
 
 /** Axes de la MÉTÉO MARINE (`SeaWeather`, `engine/seaWeather.ts`) : une rangée de sa table, ou le climat
  *  qu'un événement impose. MDG 13 l.170 */

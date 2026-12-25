@@ -39,7 +39,7 @@ import {
 } from './monde/combatants';
 import { tablesPosees } from './tablesPosees';
 import { siegeDuHeros } from './sieges';
-import { passifsDesRolesABord } from './shipCrew';
+import { passifsDesCoques, passifsDesRolesABord } from './shipCrew';
 import { passifsDuVoyage } from './voyageursDuTrajet';
 import type { PassiveMod } from '../engine/ops';
 import { passifsDesAvantages, passifsDuPersonnel } from './entreprises';
@@ -153,8 +153,8 @@ function runesSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
  * les auras (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411 ; DPG 34 l.265) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
  * (déplacement, lancer, dissipation, fin de Round), et les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 14 l.187-202),
  * du voyage (`passifsDuVoyage` ; LSS 35 l.55), du porteur de la seule lumière (`passifsDuSeulPorteur` ; LSS 38 l.76), des
- * passages (`passifsDesPassages` ; LSS 38 l.13-27), du facteur environnemental d'une bataille de masse (`passifsDeLAlea` ; ADE II 08 l.311-322) et des avantages d'une Entreprise (`passifsDesAvantages` ; ADE3 10 à 19). Les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
- * un combattant le garde. Le combat n'est rendu, copié en surface sans
+ * passages (`passifsDesPassages` ; LSS 38 l.13-27), du facteur environnemental d'une bataille de masse (`passifsDeLAlea` ; ADE II 08 l.311-322), de la coque qui porte (`passifsDesCoques` ; DPG 29 l.66) et des avantages d'une Entreprise (`passifsDesAvantages` ; ADE3 10 à 19). Les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
+ * un combattant le garde, l'aura changeant à chaque pas près d'une source. Le combat n'est rendu, copié en surface sans
  * copier son tableau `combatants` (à la différence de `touchActors`), que si un passif a bougé ; rejouée sans changement,
  * l'observation ne rend rien (réentrance structurelle).
  * Chaque héros placé hors de la file, ou reporté d'elle (`apresLeReport`), reçoit l'aura de ses bêtes liées qui sont avec
@@ -177,8 +177,9 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
   if (battle) {
     const auras = aurasDuCombat(scene, battle.combatants, possessions, poses, battle.zones, cat);
     const desPassages = passifsDesPassages(scene, battle.combatants, cat);
+    const desCoques = passifsDesCoques(battle.combatants, cat);
     for (const c of battle.combatants) {
-      const voulus = voulusPour(c, auras, desPassages);
+      const voulus = voulusPour(c, auras, desPassages, desCoques);
       if (memes(c, voulus)) continue;
       c.passifsProjetes = voulus;
       change = true;

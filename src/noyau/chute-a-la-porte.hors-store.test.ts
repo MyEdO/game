@@ -1061,7 +1061,7 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
   const monteLeCombat = (victimes: Combatant[], sieges: Combatant[] = victimes): void => {
     seedBattleRng(3);
     banc.setState({
-      battle: { combatants: [...victimes, coqueMoyenne()], log: [], round: 1, turn: 0, over: false } as never,
+      battle: { combatants: [...victimes, coqueMoyenne()], order: [], log: [], round: 1, turn: 0, over: false } as never,
       pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null, party: sieges,
     } as never);
   };

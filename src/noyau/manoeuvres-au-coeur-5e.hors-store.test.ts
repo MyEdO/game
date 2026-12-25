@@ -226,7 +226,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       banc.getState().jetLancer('attaque');
       vi.restoreAllMocks();
       const res = banc.getState().pendingAttack?.result;
-      expect([res?.hit, res?.defenderDetail?.substituteSkillId], 'prémisse : la défense en Intuition battue').toEqual([true, INTUITION.id]);
+      expect([res?.hit, res?.defenderDetail?.competenceSubstituee?.id], 'prémisse : la défense en Intuition battue').toEqual([true, INTUITION.id]);
       banc.getState().jetValider('attaque');
       banc.jusquA((s) => !s.pendingAttack);
       expect((vif(H).psychState ?? []).map((p) => [p.sourceId, p.cause])).toEqual([[E.id, 'intimider']]);
@@ -254,7 +254,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       for (let i = 0; i < 6 && banc.enAttente() && !banc.getState().pendingDefense; i++) banc.reprendreLesEnAttente();
       const pd = banc.getState().pendingDefense;
       expect(pd, 'prémisse : la fenêtre de Défense de H').not.toBeNull();
-      expect([pd?.feinte, pd?.feinte ? pd.substituteSkillId : undefined]).toEqual(feinte ? [true, INTUITION.id] : [undefined, undefined]);
+      expect([pd?.feinte, pd?.feinte ? pd.competenceSubstituee?.id : undefined]).toEqual(feinte ? [true, INTUITION.id] : [undefined, undefined]);
     });
   });
 

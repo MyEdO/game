@@ -50,7 +50,7 @@ function maladresse(banc: Banc, poste: ShipPoste, cible: string): string[] {
   const chef = enJeu(banc, garanti(poste.crewIds?.[0], poste.item.uid, 'chef de pièce'));
   const arme = garanti(chef.weapons.find((w) => w.uid === poste.item.uid), poste.item.uid, 'arme de la pièce');
   const { catalogue } = banc.getState();
-  const res = resolveRanged(() => undefined, chef, enJeu(banc, cible), arme, desEnSuite([99], { ensuite: 50 }), 4, 'corps', undefined, undefined, 2, false, undefined, undefined, false, catalogue);
+  const res = resolveRanged(() => undefined, chef, enJeu(banc, cible), arme, desEnSuite([99], { ensuite: 50 }), 4, 'corps', undefined, undefined, 2, false, undefined, undefined, { deFace: false }, catalogue);
   applyAttackResult(banc.getState, banc.setState, chef, enJeu(banc, cible), arme, res, { suite: { passe: PASSE } });
   return draineCascade(banc.getState, 30, () => 5, (e) => (e.kind === 'maladresseAAnnuler' ? 'annuler' : undefined)).filter((k) => k !== 'sauvegarde');
 }

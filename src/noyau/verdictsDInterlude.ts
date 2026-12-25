@@ -29,7 +29,7 @@ import {
   savoirsDuLieu,
   type PlaceService,
   lieuDuHeros,
-  tailleDuLieu,
+  atteintLaColonne,
   villeDuLieu,
   type MapPlace,
 } from './worldMap';
@@ -42,7 +42,7 @@ import { fretDuLieu } from './etatsDesLieux';
 import { nomDeLaSourceDeSpecs } from '../engine/traits/dispatch';
 import { facteurDePrixALaNaissance } from '../engine/size';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
-import { settlementSchema, type Settlement, type SpecsSource } from '../data/schemas/grammaire/valeurs';
+import { settlementSchema, type SpecsSource } from '../data/schemas/grammaire/valeurs';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
   capacitesMagiques,
@@ -227,7 +227,7 @@ import {
 import { dettesDe } from '../engine/dettes';
 import { carriereOfferte } from '../data/schemas/catalogue/carrieresAleatoires';
 import type { IdDeRegion } from '../lib/idDeLieu';
-import { colonneDeLaTaille, isTradable } from '../engine/disponibilite';
+import { isTradable } from '../engine/disponibilite';
 import {
   fromBrass,
   toBrass,
@@ -1126,13 +1126,6 @@ function meilleureVoie<V extends TestDesigne & { mods?: readonly ModLine[] }>(s:
   return maxBy(lues, ({ test, mods }) => mods.reduce((n, m) => n + m.value, testValue(h, test, undefined, catalogueDu(s))))?.item;
 }
 
-/** Le lieu `p` est-il au moins de la Taille `seuil` ? LDB 59 l.25 */
-function atteintLaTaille(p: MapPlace, seuil: Settlement, ctx: ConditionCtx, cat: Catalogue): boolean {
-  const taille = tailleDuLieu(p, ctx);
-  const rang = (x: Settlement) => settlementSchema.options.indexOf(x);
-  return taille !== undefined && rang(colonneDeLaTaille(taille, cat)) >= rang(seuil);
-}
-
 /** L'atelier du Métier `metier` où le héros `h` fait l'Activité `activiteId` : `libre`, le sien, où qu'il soit, ou celui du maître
  *  qui l'accueille (`atelierOffert`) ; `dAutrui`, dans la ville où il se tient, celui d'un établissement bâti en fonction (`ateliers` de sa sorte), ou d'un lieu de la Taille que fixe la règle
  *  `atelier-a-la-taille` ; `null`, aucun ; hors de tout lieu, l'atelier ne se juge pas et reste `libre`.
@@ -1144,10 +1137,10 @@ function atelierAccessible(s: EtatDInterlude, h: Combatant, activiteId: string, 
   const { monde } = ctx;
   if (!ici || !monde || (h.items ?? []).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'atelier', metier, cat))) return 'libre';
   if (modificateursDeLActivite(s, h.id, activiteId).some((m) => m.atelierOffert)) return 'libre';
-  const seuil = settlementSchema.options.find((x) => x === regle('atelier-a-la-taille', cat));
+  const seuil = settlementSchema.parse(regle('atelier-a-la-taille', cat));
   const sortes = collectionDuCatalogue('lieuxServices', cat).filter((x) => x.ateliers?.some((id) => sertLeMetier({ id }, 'atelier', metier, cat))).map((x) => x.id);
   return (s.worldMap?.places ?? []).filter((p) => memeVille(monde, p.id, ici.id)).some((p) =>
-    (seuil !== undefined && atteintLaTaille(p, seuil, ctx, cat)) || etablissementsBatis(p, sortes, cat).some((x) => enFonction(p, x, monde))) ? 'dAutrui' : null;
+    atteintLaColonne(p, ctx, seuil, cat) || etablissementsBatis(p, sortes, cat).some((x) => enFonction(p, x, monde))) ? 'dAutrui' : null;
 }
 
 /** Le Métier d'un ouvrage : la Compétence de son Test, ce que la forme préparée, l'atelier de l'Entreprise de l'artisan et un objet de son sac ou de la scène y ajoutent (`mods`), et
@@ -1643,7 +1636,7 @@ function objetsAEcouler(s: EtatDInterlude, h: Combatant, def: ActivityDef): Item
   const objets = objetsAPrix(h, cat);
   if (!o.clientele) return objets;
   const lieu = lieuDuHeros(s, h.id);
-  const grand = lieu !== undefined && atteintLaTaille(lieu, o.clientele, conditionCtxDe(s), cat);
+  const grand = lieu !== undefined && atteintLaColonne(lieu, conditionCtxDe(s), o.clientele, cat);
   return objets.filter((i) => { const c = entreeDe('trappings', i.trappingId, cat)?.clientele; return c !== undefined && (grand || c.partout === true); });
 }
 /** Le Flow de `def` joue-t-il une mise, que la composition choisit (`montant`) ? DSLF 040 l.17-19 */

@@ -577,7 +577,7 @@
       "page": 343,
       "note": "LDB 85 l.439"
     },
-    "maison": "Le jeu ne suit pas l’altitude : est en vol, à son tir, la créature ailée qui a volé ou garde son Mouvement pour voler à ce Tour ; immobile, elle est posée.",
+    "maison": "Est en vol, à son tir : tout combattant en altitude, à bord d’un appareil ou non ; et la créature ailée qui a volé ou garde son Mouvement pour voler à ce Tour. Immobile, celle-ci est posée. DPG 29 l.58 ne renvoie au Vol que pour le gyrocoptère ; le jeu l’étend à tout aéronef. #7421",
     "rangees": [
       {
         "id": "tir-en-vol",
@@ -3899,6 +3899,39 @@
         "id": "equipe-incomplete",
         "label": "Équipe incomplète",
         "valeur": -20,
+        "famille": "jet"
+      }
+    ]
+  },
+  {
+    "id": "servants-manquants",
+    "type": "regles",
+    "label": "Servants manquants (artillerie naine)",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarf-artillery",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "08f452cec1247bf1"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 98,
+      "note": "DPG 27 l.7"
+    },
+    "maison": "DPG 27 l.7 demande trois servants à toutes les pièces, et leur tableau un Indice d’Arme d’équipe à chacune. Le jeu retient l’Indice de la pièce, et un seul servant quand elle n’en a pas : DPG 29 l.52 donne au gyrocoptère un pilote qui tire seul. #7421",
+    "rangees": [
+      {
+        "id": "par-servant",
+        "label": "Par servant manquant ou sans la Compétence",
+        "valeur": -10,
         "famille": "jet"
       }
     ]

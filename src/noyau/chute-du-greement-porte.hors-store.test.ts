@@ -227,7 +227,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
 
     // Le PNJ est ENREGISTRÉ à la file de combat (il est en jeu), mais absent du groupe : personne ne le
     // tient. La chute doit donc l'ATTEINDRE — un porteur en jeu n'encaisse pas dans le vide.
-    set({ battle: { combatants: [...party, gabier, coque], log: [], round: 1, turn: 0, over: false } } as never);
+    set({ battle: { combatants: [...party, gabier, coque], order: [], log: [], round: 1, turn: 0, over: false } } as never);
 
     const bande = bandeTriggeredTest(get, set, [...party, gabier], noeudMatBrise(), 'sonde-inline', { auteurId: null, idNeuf: idsDeTest, label: 'Mât brisé', hull: coque });
     expect(bande!.participants!.map((p) => p.id), 'le PNJ ne prend PAS de rangée').toEqual(party.map((h) => h.id));
