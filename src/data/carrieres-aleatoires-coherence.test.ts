@@ -10,6 +10,8 @@
 import { describe, expect, it } from 'vitest';
 import { careers, carrieresAleatoires } from './index';
 import { tableDeCarrieres } from './schemas/defs/carrieres-aleatoires';
+import { bibliothequeDe, collectionDuCatalogue, composer } from './schemas/catalogue/catalogue';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
 
 type Colonne = (typeof carrieresAleatoires)[number];
 type Carriere = (typeof careers)[number];
@@ -46,8 +48,9 @@ const DOCUMENTS = carrieresAleatoires;
 const CARRIERES = careers;
 
 describe('portions du Tableau des Classes et Carrières aléatoires — remplacement d’une Classe (MDG 09 l.9)', () => {
-  it('chaque portion est d’une Classe, et remplace une étendue d’une seule autre Classe', () => {
-    expect(ecartsDeSens(DOCUMENTS, CARRIERES)).toEqual([]);
+  it.each(['4e', '5e'] as const)('sous le cœur %s, chaque portion est d’une Classe, et remplace une étendue d’une seule autre Classe', (coeur) => {
+    const documents = collectionDuCatalogue('carrieresAleatoires', composer(bibliothequeDe(catalogueDuBanc()), { regles: {}, coeur }));
+    expect(ecartsDeSens(documents, CARRIERES)).toEqual([]);
   });
 
   it('nomme une portion à deux Classes', () => {
