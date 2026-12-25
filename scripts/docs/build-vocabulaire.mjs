@@ -53,6 +53,7 @@ function rendu() {
     ['Blessures, dégâts, Coups Critiques', /blessur|d[ée]g[âa]ts?\b|critiques?\b|h[ée]morrag|\bamput(?:er|ations?)\b|\bPB\b|^(?:fracturer|poserLaSequelle|premierCoupAmorti)\b/i],
     ['Caractéristiques et attributs (max de Blessures, Chance…)', /caract[ée]ristique|attribut secondaire|bonus de force|^initiativeContre\b/i],
     ['Compagnies : position sur la carte et faction', /compagnie/i],
+    ['Alliés : en perdre un', /^alliePerdu\b/i],
     ['Compétences, Talents, Carrières : octroyer, modifier', /^px\b|comp[ée]tence|talent|carri[èe]re/i],
     ['Composition : séquence d\'ops, palier, tableau, récurrence', /tableau|\btable\b|paliers?\b|jet [àa] paliers|r[ée]current|tirage sur|^parChance\b/i],
     ['Contacts d\'un héros', /^(?:etablirUnContact|contactEvolue|contact)\b/i],
