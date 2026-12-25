@@ -70,6 +70,7 @@ import {
   type GameOp,
   type OpsCtx,
   incomingTestLines,
+  requiredTerrains,
 } from '../../engine/ops';
 import { entreeDeFait, nomDeSource, sourceDuLot, type Applique } from '../../engine/faits';
 import { areGrappling } from '../../engine/grapple';
@@ -163,7 +164,10 @@ import {
   desDeLaGrappe,
   groupeDe,
   apresLesOpsDuMonde,
+  openWaterExposure,
 } from '../combatEffects';
+import { placeCombatant, terrainSousLeCorps } from '../monde/spawn';
+import { terrainEntree } from '../monde/terrain';
 import { ev, journaliser, type CombatEvent } from '../combatLog';
 import { poursuivreLeFranchissement, reposerLeSuspendu } from '../combatPlacement';
 import type { PriseDeZone } from '../monde/zones';
@@ -769,6 +773,7 @@ export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: re
     if (battle.advantagePools) mirrorPools(battle.advantagePools, [c]);
   }
   const fins = echus.flatMap((e) => (e.flowAtExpiry && (dissipe || !e.surDissipation) ? [{ e, flow: e.flowAtExpiry }] : []));
+  quitterSonTerrain(get, set, c, echus);
   const partage = [...revenirEnJeu(get, set, c, echus), ...partagerLaChance(ensemble, acteursEnJeu(get()), get().catalogue)]; // LDB 48 l.157
   if (!fins.length) return partage;
   const { scene, catalogue } = get();
@@ -778,6 +783,18 @@ export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: re
     jouerLeFlowDeLEffet(get, set, c, e, flow);
   }
   return [...partage, ...drainPendingLog(get, set).map((e) => e.entree)];
+}
+
+/** Un effet d'`echus` ouvrait à `c` le terrain infranchissable (`offTerrainMod`) où il se tient, et rien d'autre ne le lui
+ *  ouvre : ses drapeaux de position se reposent (`placeCombatant`), et il y est immergé. LDB 42 l.33 ; MSRC 16 l.7-9 */
+function quitterSonTerrain(get: Get, set: SetFn, c: Combatant, echus: readonly ActiveEffect[]): void {
+  const { scene, catalogue: cat } = get();
+  const ouverts: readonly string[] = echus.flatMap((e) => (e.passive ?? []).flatMap((o) => (o.op === 'offTerrainMod' ? [o.terrain.id] : [])));
+  if (!scene || !c.pos || !ouverts.length) return;
+  placeCombatant(c, scene, c.pos, cat);
+  const sol = terrainSousLeCorps(scene, c.pos, cat);
+  if (!ouverts.includes(sol) || terrainEntree(sol, cat)?.walkable || requiredTerrains(c, cat).includes(sol)) return;
+  openWaterExposure(get, set, [c], { mode: 'immersion' });
 }
 
 /** Joue sur `c` le Flow `flow` que son effet `e` porte, au nom de cet effet et de son lanceur. */

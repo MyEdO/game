@@ -194,6 +194,7 @@ import {
   rituelJouable,
   sortAccessible,
 } from '../engine/grimoire';
+import { sortsConnus } from '../engine/sortsDuPnj';
 import { refusDuRituel } from './rituelFlow';
 import { sortDeLaFiche, sortsLiables } from '../engine/lecture';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
@@ -1473,7 +1474,7 @@ export function ciblesDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDe
       ? items.flatMap((item) => [{ cle: cleDuTravail(item.uid, false), item }, { cle: cleDuTravail(item.uid, true), item, pour: h }].filter((x) => reparationParUnHeros(item, cat, x.pour) !== undefined))
       : [],
     sorts: def.resolver === 'memorizeDiscount' ? learnableSpells(h, cat).filter((x) => x.cost > 0)
-      : def.resolver === 'ritualFocus' ? collectionDuCatalogue('spells', cat).filter((spell) => spell.isRitual && (h.spells?.includes(spell.id) || (rituelJouable(spell) && canCastFromGrimoire(h, spell, cat)))).map((spell) => ({ spell }))
+      : def.resolver === 'ritualFocus' ? collectionDuCatalogue('spells', cat).filter((spell) => spell.isRitual && (sortsConnus(h, cat).includes(spell.id) || (rituelJouable(spell) && canCastFromGrimoire(h, spell, cat)))).map((spell) => ({ spell }))
         : [],
     traitsPsy: retireUnTraitAuChoix(def) ? traitsPsyChoisissables(h) : [],
     aEcouler: ecouleUnObjet(def) ? objetsAPrix(h, cat) : [],

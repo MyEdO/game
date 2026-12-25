@@ -16,6 +16,7 @@ import {
   sortDeLEdition,
   canaliseSesVents,
 } from './grimoire';
+import { castInfoIsPrayer } from './magic';
 import { groupesDe } from './groups';
 import { pettySpellQuotaFor } from './creation';
 import type { SourceDeDes } from './dice';
@@ -107,9 +108,24 @@ function traitsOctroyesTemporairement(c: Combatant): TraitInstance[] {
     grantedTrait && duration.scale !== 'permanent' ? [grantedTrait] : []);
 }
 
-/** Les sorts que `c` connaît, hors de ceux qu'un effet `sortOuvert` lui ouvre (`sortsOuverts`). EDOC 13 l.245, l.276 ;
+/** Les sorts que `c` connaît, hors de ceux qu'un effet `sortOuvert` lui ouvre (`sortsOuverts`) ou qu'il a oubliés (`sortsOublies`). EDOC 13 l.245, l.276 ;
  *  LDB 85 l.207 ; Lustria 86 l.82 */
 export function sortsConnus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
+  const oublies = sortsOublies(c);
+  const appris = sortsAppris(c, cat);
+  return oublies.size ? appris.filter((id) => !oublies.has(id)) : appris;
+}
+
+/** Les sorts dont un effet prive `c` jusqu'à son terme (`ActiveEffect.sortOublie`), grimoire compris. EDOC 13 l.507 */
+export const sortsOublies = (c: Combatant): ReadonlySet<string> => new Set(effetsAgissants(c).flatMap((e) => (e.sortOublie === undefined ? [] : [e.sortOublie])));
+
+/** Les Sorts que `c` peut oublier au hasard : ceux qu'il connaît, hors de ses Prières. EDOC 13 l.507 */
+export const sortsAOublier = (c: Combatant, cat: Catalogue): string[] => sortsConnus(c, cat).filter((id) => {
+  const sort = entreeDe('spells', id, cat);
+  return !!sort && !castInfoIsPrayer(sort);
+});
+
+function sortsAppris(c: Combatant, cat: Catalogue): string[] {
   const connus = c.spells ?? [];
   const domaines = traitsOctroyesTemporairement(c).flatMap((trait) => {
     const admet = ouvertureDuDomaine(trait, cat);
@@ -134,7 +150,8 @@ export function sortsOuverts(c: Combatant): NonNullable<ActiveEffect['sortOuvert
 
 /** Les sorts que `c` lance : ceux qu'il connaît (`sortsConnus`) et ceux qu'un effet lui ouvre (`sortsOuverts`). */
 export function sortsDisponibles(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return [...new Set([...sortsConnus(c, cat), ...sortsOuverts(c).map((o) => o.spell)])];
+  const oublies = sortsOublies(c);
+  return [...new Set([...sortsConnus(c, cat), ...sortsOuverts(c).map((o) => o.spell).filter((id) => !oublies.has(id))])];
 }
 
 /** La clé de la liste de sorts d'un Talent de lanceur (`listesDeSorts`). */

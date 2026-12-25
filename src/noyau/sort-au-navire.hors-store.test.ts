@@ -11,7 +11,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { navalTestTypeDR } from '../engine/navalTraits';
+import { navalSkillTestDR, navalTestTypeDR } from '../engine/navalTraits';
 import { etatDeLaJauge } from '../engine/jauges';
 import type { Combatant } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -20,7 +20,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { castTargetBlock } from './combatFlow';
+import { castTargetBlock, sortsDissipables } from './combatFlow';
 import { shipManeuverParams } from './shipManeuver';
 import { propulsionEnJeu, ventSurLaCoque } from './shipCrew';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
@@ -32,13 +32,19 @@ const surLaCoque = (nom: string, ...ops: object[]) => sortDeTest(nom, {
 const COURANTS = surLaCoque('courants', { op: 'moveMod', mod: -1 }, { op: 'skillDRBonus', testType: { id: 'manoeuvre' }, bonus: -1 });
 const VOIE = { ...surLaCoque('voie', { op: 'condition', id: { id: 'voie-d-eau' }, value: { surLaCible: { condition: 'voie-d-eau' } } }), target: { kind: 'navire', affects: { kind: 'compare', subject: { who: 'target', condition: 'voie-d-eau' }, op: '>=', value: 1 } } } as typeof COURANTS;
 const HUMEUR = sortDeTest('humeur', { effects: feuille('navire', { op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: 1, dice: { n: 0, sides: 10, plus: 3 } } }) });
-poserLesSorts(COURANTS, VOIE, HUMEUR);
+/** Un Sort à plusieurs cibles dont la feuille du navire lit le DR, et une avarie tirée au dé. */
+const BENIE = sortDeTest('benie', { target: { kind: 'targets', n: 3 }, effects: { kind: 'sequence', etapes: [
+  feuille('navire', { op: 'navireMod', m: 1, jusqua: { jours: { sum: [2, { sl: true }] } } }),
+  feuille('navire', { op: 'meteoImposee', jours: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { sl: true }, factor: 100 } }] }, ventInverse: true }),
+] } } as never);
+const VOILES = { ...surLaCoque('voiles', { op: 'moveMod', mod: 1 }, { op: 'skillDRBonus', skill: { id: 'voile' }, bonus: 1 }), target: { kind: 'navire', affects: { kind: 'navire', who: 'target', voiles: true } } } as typeof COURANTS;
+poserLesSorts(COURANTS, VOIE, HUMEUR, BENIE, VOILES);
 
 let banc: Banc;
 const g = () => banc.getState();
 const mage = (): Combatant => {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Mage', seed: 1, careerTalent: { id: 'magie-mineure' } }, g().catalogue);
-  return { ...h, characteristics: { ...h.characteristics, intelligence: 60, 'force-mentale': 50 }, spells: [COURANTS.id, VOIE.id, HUMEUR.id],
+  return { ...h, characteristics: { ...h.characteristics, intelligence: 60, 'force-mentale': 50 }, spells: [COURANTS.id, VOIE.id, HUMEUR.id, BENIE.id, VOILES.id],
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] as Combatant['skills'], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
 };
 /** Le mage au port, puis en mer par la route de fixture ; `vent` d'ouest, cap à l'est. */
@@ -166,5 +172,52 @@ describe('Régime du navire', () => {
     expect(humeur()).toBe(avant + 3);
     banc.setState({ travelPlan: null, vessel: null });
     expect(lancer(HUMEUR.id)).toEqual({ motif: 'sansNavire' });
+  });
+
+  it('plusieurs cibles : la feuille du navire se joue une fois, au DR du lancer, son dé tombé compris', () => {
+    const second = { ...mage(), id: 'second' }, troisieme = { ...mage(), id: 'troisieme' };
+    banc.setState({ party: [...g().party, second, troisieme] });
+    const depart = g().gameTime;
+    expect(lancer(BENIE.id, second.id)).toBeNull();
+    const { modificateurs, meteosImposees } = g().vessel!;
+    expect([modificateurs?.length, meteosImposees?.length]).toEqual([1, 1]);
+    const jours = (jusqua: unknown) => Math.floor((Number(jusqua) - depart) / 1440);
+    const dr = jours(modificateurs![0].jusqua) - 2;
+    expect(dr).toBeGreaterThan(0);
+    expect(Math.floor(jours(meteosImposees![0].jusqua) / 100)).toBe(dr);
+  });
+});
+
+describe('Voilier, Compétence et dissipation (LDB 42 l.17, l.51 ; LDB 46 l.119, l.158)', () => {
+  it('« voiles » admet le voilier, refuse la galère sans voile ni la barque', () => {
+    expect(lancer(VOILES.id)).toBeNull();
+    const sansVoiles = g().catalogue['vehicles.json']!.find((v) => (v.propulsions ?? []).length > 0 && v.propulsions!.every((p) => entreeDe('propulsions', p.propulsion.id, g().catalogue)?.colonne === 'avirons'))!;
+    embarquer('legere-brise', sansVoiles.id);
+    expect(lancer(VOILES.id)).toMatchObject({ motif: 'conditionDeLancement' });
+  });
+  it('le DR d’une Compétence posé sur la coque se lit à la manœuvre', () => {
+    const dr = () => navalSkillTestDR(coque(), 'voile', g().catalogue);
+    const avant = dr();
+    lancer(VOILES.id);
+    expect(dr()).toBe(avant + 1);
+    expect(navalSkillTestDR(coque(), 'ramer', g().catalogue)).toBe(avant);
+  });
+  it('en voyage, le Sort posé sur la coque se dissipe, sauvegarde comprise', () => {
+    lancer(COURANTS.id);
+    const [mien] = sortsDissipables(g());
+    expect(mien).toMatchObject({ spellId: COURANTS.id });
+    const avant = g().travelPlan;
+    g().dissiperLeSort(g().party[0].id, COURANTS.id, g().party[0].id);
+    expect(g().refus).toBeNull();
+    imposerLesD100(1);
+    for (let k = 0; k < 12 && coque().activeEffects?.length; k++) {
+      if (!g().pendingCascade) g().dissiperLeSort(g().party[0].id, COURANTS.id, g().party[0].id);
+      draineEtapes(g);
+    }
+    expect([coque().activeEffects ?? [], sortsDissipables(g()), g().travelPlan === avant]).toEqual([[], [], false]);
+  });
+  it('en voyage, un Sort actif sur la coque ne se relance pas', () => {
+    expect(lancer(COURANTS.id)).toBeNull();
+    expect(lancer(COURANTS.id)).toMatchObject({ motif: 'sortDejaActif' });
   });
 });

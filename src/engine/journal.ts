@@ -83,7 +83,15 @@ export type FaitRevele =
   | { quoi: 'intention'; nom: PlayerText; intention: IntentionRevelee }
   | { quoi: 'presences'; noms: readonly PlayerText[]; metres: number }
   | { quoi: 'direction'; /** Absent : le Nord. */ nom?: PlayerText; /** Le cap sur le plan ; absent, la cible n'y est pas. */ cap?: Dir8 }
-  | { quoi: 'objetSansSecret' | 'aucunIndice' };
+  /** La mort de `nom`, ou de chacun de ceux d'un rayon, sans leur nom. */
+  | { quoi: 'mort'; nom: PlayerText; mort?: MortRevelee }
+  | { quoi: 'morts'; morts: readonly MortRevelee[]; metres: number }
+  /** Le temps prévu : l'Étape de rang `etape` (1 la première à venir) et son temps (`weather.json`). */
+  | { quoi: 'meteo'; etape: number; temps: string }
+  | { quoi: 'objetSansSecret' | 'aucunIndice' | 'aucuneMeteo' };
+
+/** Ce qui se dit d'une mort : sa cause et qui l'a donnée, sa minute de jeu, l'espèce du mort. ADE II 02 l.829 ; VDM 09 l.465 */
+export interface MortRevelee { cause?: { genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }; a?: number; espece?: CodexTarget }
 
 type DetailDeDonnee =
   | { nature: 'prose' }
@@ -713,7 +721,7 @@ export type RaisonDuRefus =
   | { motif: 'preparationPerimee'; objet: NomDeDonnee; preparation: PreparationId }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }
   | { motif: 'sansApprenti'; sort: { id: string } }
-  | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'sortInconnuDuMaitre' | 'grimoireRefuse' | 'grimoireMainsPrises' | 'supportSansCeSort' | 'spellUnknown'; qui: NomDeDonnee; sort: { id: string } }
+  | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'sortInconnuDuMaitre' | 'sortOublie' | 'grimoireRefuse' | 'grimoireMainsPrises' | 'supportSansCeSort' | 'spellUnknown'; qui: NomDeDonnee; sort: { id: string } }
   | { motif: 'sortsDuMaitreAtteints'; qui: NomDeDonnee; n: number }
   | { motif: 'sansPriant' | 'poursuiteSansParticipant' }
   /** HEPG 51 l.170, l.187, l.210 ; SWC 07 l.177 */

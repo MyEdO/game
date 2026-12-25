@@ -5,15 +5,19 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Condition } from '../data/schemas/grammaire/mecanique';
 import { lancerDe } from '../engine/dispel';
 import { entreeDeFait, faitDeConnaissance } from '../engine/faits';
+import { auteurDeLaCause, entiteDeLaCause } from '../engine/fortune';
+import { rangDuMois } from '../engine/clock';
+import { prevoirLaMeteo } from './travelFlow';
+import { garanti } from '../lib/garanti';
 import { opsRetenues, evalCondition } from '../engine/flowCore';
 import { porteeEnCases } from '../engine/grid';
 import { objetTenu, revelerLObjet } from '../engine/items';
-import type { EntreeDuJournal, FaitRevele, IntentionRevelee } from '../engine/journal';
+import type { EntreeDuJournal, FaitRevele, IntentionRevelee, MortRevelee } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import type { GameOp, OpsCtx } from '../engine/ops';
 import { effectivelyHostile } from '../engine/relations';
 import type { SpellData } from '../data';
-import type { Combatant } from '../engine/types';
+import { CATEGORY_BY_SOURCE_KIND, type Combatant } from '../engine/types';
 import { facingToward, rotateDir8 } from '../geometry/dir8';
 import { echelleDe } from '../geometry/grid';
 import { t } from '../i18n';
@@ -69,7 +73,27 @@ function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: Ch
       return { quoi: champ, nom, ...(texte === null ? {} : { prediction: texte }) };
     }
     case 'intention': return { quoi: champ, nom, intention: intentionDe(s, lanceur, c) };
+    default: throw new Error(`reveler : « ${champ} » ne se dit pas d'une personne.`);
   }
+}
+
+/** Ce que `champs` disent de la mort de `c`. ADE II 02 l.829 ; VDM 09 l.465 */
+function mortDe(s: EtatLu, c: Combatant, champs: Revelation['champs'] = []): MortRevelee {
+  const deces = garanti(c.deces, c.id, 'décès');
+  const auteurId = auteurDeLaCause(deces), entite = entiteDeLaCause(deces), auteur = auteurId ? acteursEnJeu(s).find((x) => x.id === auteurId) : undefined;
+  return {
+    ...(champs.includes('cause') ? { cause: { genre: deces.genre, ...(auteur ? { auteur: nomDe(auteur) } : {}), ...(entite ? { source: { category: CATEGORY_BY_SOURCE_KIND[entite.kind], id: entite.id } } : {}) } } : {}),
+    ...(champs.includes('date') ? { a: deces.a ?? s.gameTime } : {}),
+    ...(champs.includes('espece') && (c.species || c.creatureId) ? { espece: c.species ? { category: 'species', id: c.species } : { category: 'creatures', id: c.creatureId! } } : {}),
+  };
+}
+
+/** Les morts à `metres` au plus de `porteur`, tombés depuis `mois` mois au plus. VDM 09 l.465 */
+function mortsAutour(s: EtatLu, porteur: Combatant, metres: number, mois: number): Combatant[] {
+  const { scene, catalogue } = s, centre = caseDuRegard(s, porteur);
+  if (!scene || !centre) return [];
+  return acteursEnJeu(s).filter((c) => c.dead && c.deces && c.pos && rangDuMois(s.gameTime, catalogue) - rangDuMois(c.deces.a ?? s.gameTime, catalogue) <= mois
+    && distanceDeCombat(scene, { ...porteur, pos: centre }, c, catalogue) <= porteeEnCases(metres, echelleDe(scene)));
 }
 
 /** Les êtres vivants à `metres` au plus de `porteur` que retient `parmi`, embusqués compris ; `lanceur` : qui les cherche. */
@@ -161,6 +185,9 @@ export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, '
           return [];
         }
         case 'direction': return [dire(directionRevelee(s, lanceur, cible, op.vers))];
+        case 'mort': return [dire(op.radiusMeters === undefined ? { quoi: 'mort', nom: nomDe(cible), ...(cible.deces ? { mort: mortDe(s, cible, op.champs) } : {}) }
+          : { quoi: 'morts', metres: quantite, morts: mortsAutour(s, cible, quantite, Number(op.nombre)).map((c) => mortDe(s, c, op.champs)) })];
+        case 'meteo': return prevoirLaMeteo(get, set, quantite, lanceur) ? [] : [dire({ quoi: 'aucuneMeteo' })];
         case 'presences': {
           const noms = presencesAutour(s, cible, lanceur, quantite, op.parmi).map((p) => p.nom);
           return [dire({ quoi: 'presences', noms, metres: quantite })];

@@ -299,6 +299,7 @@ import {
   bouclierUtilisable,
   refusDuMecanisme,
 } from '../engine/items';
+import { decorVise } from './monde/decorVise';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { hasCommandTeam, frenesieMaitrisee } from '../engine/combatFeatures/dispatch';
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandTargets } from './monde/commandTeam';
@@ -470,7 +471,7 @@ import {
   formesEnAttente,
 } from './reglagesDIncantation';
 import { optionsPrises } from '../engine/optionsDuLancement';
-import { sortDeDomaineAccessibleParTrait, sortsDisponibles } from '../engine/sortsDuPnj';
+import { sortDeDomaineAccessibleParTrait, sortsDisponibles, sortsOublies } from '../engine/sortsDuPnj';
 import { canCastFromGrimoire, refusDeLireAuGrimoire } from '../engine/grimoire';
 import { tileKey, Pt } from './monde/path';
 import { chebyshev, distanceEntre } from '../engine/grid';
@@ -596,7 +597,8 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
  *  la bête `cibleId`, la première admise par défaut ; pour un Sort qui vise un navire, la coque du trajet (`refusDeLaCibleNommee`).
  *  Un Sort qui révèle une personne vise aussi un PNJ de la scène (`pnjsAReveler`). VDM 02 l.336 ; MDG 10 l.262 */
 function cibleHorsCombat(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: SpellData, cibleId: string | undefined): Combatant | undefined {
-  const nommees = spell.target?.kind === 'bete' ? autresDuLien(s, lanceur) : spell.target?.kind === 'navire' && s.travelPlan?.vehicle ? [s.travelPlan.vehicle] : [];
+  const nommees = spell.target?.kind === 'bete' ? autresDuLien(s, lanceur) : spell.target?.kind === 'navire' && s.travelPlan?.vehicle ? [s.travelPlan.vehicle]
+    : spell.target?.kind === 'decor' ? (s.scene?.entities ?? []).flatMap((e) => decorVise(s.scene, e.id, catalogueDu(s)) ?? []) : [];
   const admises = nommees.filter((c) => !refusDeLaCibleNommee(s, lanceur, spell, c));
   return cibleId === undefined ? admises[0] ?? lanceur : [...admises, ...s.party, lanceur, ...pnjsAReveler(s, spell)].find((c) => c.id === cibleId);
 }
@@ -627,6 +629,7 @@ export function gesteDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur
  *  (`sortsDisponibles`) et ne lit pas à son grimoire (`canCastFromGrimoire`). LDB 46 l.20 ; LDB 47 l.21 ; VDM 02 l.567 */
 function refusDuSortIndisponible(lanceur: Combatant, sort: SpellData, cat: Catalogue): RaisonDuRefus | null {
   if (!castInfoIsPrayer(sort) && sort.cn === null) return { motif: 'rituelNoFormula', sort: { id: sort.id } };
+  if (sortsOublies(lanceur).has(sort.id)) return { motif: 'sortOublie', qui: nomDe(lanceur), sort: { id: sort.id } };
   if (sortsDisponibles(lanceur, cat).includes(sort.id) || canCastFromGrimoire(lanceur, sort, cat)) return null;
   return sort.family === 'arcane' || sortDeDomaineAccessibleParTrait(sort, cat) ? { motif: 'grimoireRefuse', qui: nomDe(lanceur), sort: { id: sort.id } } : null;
 }

@@ -41,6 +41,7 @@ import {
   type Designe,
   type FaitRevele,
   type IntentionRevelee,
+  type MortRevelee,
   type DureeDuFait,
   type EntreeDuCoup,
   type EntreeDuJournal,
@@ -277,6 +278,19 @@ function texteDeLIntention(nom: string, i: IntentionRevelee): string {
   return t(i.nature === 'attaque' ? 'journal.revelation.intention.attaque' : 'journal.revelation.intention.rien', { nom });
 }
 
+/** La cause d'une mort. */
+function texteDeLaCause({ genre, auteur, source }: NonNullable<MortRevelee['cause']>): string {
+  const nom = source && refLabel(source.category, { id: source.id });
+  if (genre === 'coup' && auteur) return t('instructionDestinee.coupAuteur', { auteur });
+  if (genre === 'maladie') return t('instructionDestinee.maladie', { nom: nom ?? '' });
+  return genre === 'effet' && nom ? t('instructionDestinee.effetSource', { nom }) : t(`instructionDestinee.${genre}`);
+}
+
+/** Ce qui se dit d'une mort : l'espèce du mort, la cause et la date. ADE II 02 l.829 ; VDM 09 l.465 */
+const texteDeLaMort = ({ espece, cause, a }: MortRevelee): string => [
+  espece && refLabel(espece.category, { id: espece.id }), cause && t('journal.revelation.mort.cause', { cause: texteDeLaCause(cause) }), a !== undefined && t('journal.revelation.mort.date', { date: jourImperial(toDate(a)) }),
+].filter(Boolean).join(', ') || t('journal.revelation.mort.muette');
+
 /** La phrase de ce que l'op `reveler` dit au lanceur. */
 function texteDeLaRevelation(r: FaitRevele): string {
   switch (r.quoi) {
@@ -288,6 +302,10 @@ function texteDeLaRevelation(r: FaitRevele): string {
     case 'direction': return r.cap === undefined ? t('journal.revelation.direction.aucune', { nom: r.nom ?? '' })
       : r.nom === undefined ? t('journal.revelation.direction.nord', { cap: libelleDeValeur(dir8Schema, r.cap) })
         : t('journal.revelation.direction', { nom: r.nom, cap: libelleDeValeur(dir8Schema, r.cap) });
+    case 'mort': return r.mort ? t('journal.revelation.mort', { nom: r.nom, dits: texteDeLaMort(r.mort) }) : t('journal.revelation.mort.vivant', { nom: r.nom });
+    case 'morts': return r.morts.length ? t('journal.revelation.morts', { n: r.morts.length, metres: r.metres, morts: r.morts.map(texteDeLaMort).join(' ; ') }) : t('journal.revelation.morts.aucun', { metres: r.metres });
+    case 'meteo': return t('journal.revelation.meteo', { n: r.etape, temps: refLabel('weatherConditions', { id: r.temps }) });
+    case 'aucuneMeteo': return t('journal.revelation.aucuneMeteo');
     case 'objetSansSecret': return t('journal.revelation.objetSansSecret');
     case 'aucunIndice': return t('journal.revelation.aucunIndice');
   }
@@ -1057,14 +1075,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'talentTire': return t('crea.journal.talentTire', { jet: detail.jet, talent: refLabel(cible.category, { id: cible.id, spec: detail.spec }) });
     case 'destinee': return t('if.destineePredite', { name: detail.nom, label: libelle() });
     case 'prophetieDeDestinee': return t('instructionDestinee.prophetie', { prediction: detail.prediction });
-    case 'causeDeDestinee': {
-      const source = detail.source && refLabel(detail.source.category, { id: detail.source.id });
-      const { genre, auteur } = detail;
-      const cause = genre === 'coup' && auteur ? t('instructionDestinee.coupAuteur', { auteur })
-        : genre === 'maladie' ? t('instructionDestinee.maladie', { nom: source ?? '' })
-          : genre === 'effet' && source ? t('instructionDestinee.effetSource', { nom: source }) : t(`instructionDestinee.${genre}`);
-      return t('instructionDestinee.cause', { cause });
-    }
+    case 'causeDeDestinee': return t('instructionDestinee.cause', { cause: texteDeLaCause(detail) });
     case 'disciplineApprise': return t('if.disciplineApprise', { animal: detail.animal, discipline: libelle() });
     case 'disciplinePerdue': return t('if.disciplinePerdue', { animal: detail.animal, discipline: libelle() });
     case 'beteLiee': return t('if.beteLiee', { animal: detail.animal, maitre: detail.maitre, lien: libelle(), caracteristiques: caracteristiquesTirees(detail.caracteristiques) });

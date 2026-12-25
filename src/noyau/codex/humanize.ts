@@ -630,7 +630,8 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'casterChaosDomain': return t(neg ? 'codex.c.casterChaosDomain.non' : 'codex.c.casterChaosDomain', { dieu: libelleDeValeur(domaineDuChaosSchema, c.is) });
     case 'domaineDeLObjet': return t(neg ? 'codex.c.domaineDeLObjet.non' : 'codex.c.domaineDeLObjet', { domaines: c.parmi.map((d) => refLabel('domains', { id: d }, undefined, cat)).join(', ') });
     case 'visiblePassive': return t(neg ? 'codex.c.visiblePassive.non' : 'codex.c.visiblePassive', { qui: who(c.who) });
-    case 'navire': return t(neg ? 'codex.c.navire.non' : 'codex.c.navire', { qui: who(c.who) });
+    case 'navire': return t(c.voiles ? (neg ? 'codex.c.navire.voiles.non' : 'codex.c.navire.voiles') : neg ? 'codex.c.navire.non' : 'codex.c.navire', { qui: who(c.who) });
+    case 'structure': return t(neg ? 'codex.c.structure.non' : 'codex.c.structure', { qui: who(c.who) });
     case 'personnageJoueur': return t(neg ? 'codex.c.personnageJoueur.non' : 'codex.c.personnageJoueur', { qui: who(c.who) });
     case 'profane': return t(neg ? 'codex.c.profane.non' : 'codex.c.profane', { qui: who(c.who) });
     case 'immunitePsychologique': return t(neg ? 'codex.c.immunitePsychologique.non' : 'codex.c.immunitePsychologique', { qui: who(c.who) });
@@ -899,6 +900,11 @@ function revelation(o: Extract<GameOp, { op: 'reveler' }>, cat: Catalogue): stri
     case 'presences': return t(o.parmi ? 'codex.op.reveler.presences.parmi' : 'codex.op.reveler.presences', { n: humanizeFormula(o.radiusMeters ?? 0, cat), condition: o.parmi ? humanizeCondition(o.parmi, [], false, cat) : '' });
     case 'direction': return t(o.vers === 'cible' ? 'codex.op.reveler.direction.cible' : 'codex.op.reveler.direction');
     case 'objet': return t('codex.op.reveler.objet');
+    case 'mort': {
+      const champs = listeEt((o.champs ?? []).map((c) => libelleDeValeur(champsRevelesSchema, c)));
+      return o.radiusMeters === undefined ? t('codex.op.reveler.mort', { champs }) : t('codex.op.reveler.morts', { champs, n: humanizeFormula(o.radiusMeters, cat), mois: humanizeFormula(o.nombre ?? 1, cat) });
+    }
+    case 'meteo': return t('codex.op.reveler.meteo', { n: humanizeFormula(o.nombre ?? 1, cat) });
     case 'indice': return t('codex.op.reveler.indice', { n: humanizeFormula(o.nombre ?? 1, cat) });
   }
 }
@@ -1013,7 +1019,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'suppressTalents': return o.talents === 'tous' ? t('codex.op.suppressionDeTalents.tous', { duree: pendant(o, cat) }) : 'talentDuSort' in o ? t('codex.op.suppressionDeTalents.duSort', { duree: pendant(o, cat) }) : t('codex.op.suppressionDeTalents', { noms: o.talents.map((x) => refLabel('talents', x, undefined, cat)).join(', '), duree: pendant(o, cat) });
     case 'regainDeFortune': return t(`codex.op.regainDeFortune.${o.jusqua}`, { n: o.plafond });
     case 'fortuneCorruptrice': return t('codex.op.fortuneCorruptrice');
-    case 'oublierLeSort': return t('codex.op.oublierLeSort');
+    case 'oublierLeSort': return o.tire ? t('codex.op.oublierLeSort.tire', { duree: pendant(o, cat) }) : t('codex.op.oublierLeSort');
     case 'deityBan': return t('codex.op.interditDivin', { duree: pendant(o, cat) });
     case 'prayerForAction': return t('codex.op.priereContreAction', { duree: pendant(o, cat) });
     case 'frappeEnDernier': return t('codex.op.frappeEnDernier', { etat: stateItal(o.tantQue.id, cat), dr: avecSigne(o.drAdverse) });
@@ -1954,7 +1960,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'suppressPsych': return t('op.sansPsychologieASuspendre', { name });
     case 'interruptFocus': return t('op.sansFocalisationAInterrompre', { name });
     case 'deitySkillMod': return t('op.modificateurDeCompetenceDivine.sansListe', { name });
-    case 'oublierLeSort': return t('op.sortNonOublie', { name });
+    case 'oublierLeSort': return t('tire' in r ? 'op.aucunSortAOublier' : 'op.sortNonOublie', { name });
     case 'suppressTalents': return t('op.talentDuSortAbsent', { name });
     case 'disarm': return r.fixee ? t('op.desarmementImmunise', { name, item: r.fixee.nom }) : t('op.desarmementVain', { name });
     case 'deityBan': return t('op.interditDivin.sansDivinite', { name });

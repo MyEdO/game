@@ -29,7 +29,8 @@ import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique';
 import { quantiteParDR, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import { EMPTY_FLOW, evalCondition, flowHasTest, type Condition, type Flow } from '../../engine/flowCore';
 import { tickRound, type Duration } from '../../engine/duration';
-import { isDescriptiveZone, type Scene, type ZoneArea, type SceneEffectZone } from './scene';
+import { isDescriptiveZone, poserLesSols, type Scene, type SolPose, type ZoneArea, type SceneEffectZone } from './scene';
+import { memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { isOutOfAction } from '../../engine/conditions';
 import { immuniseAuSort } from '../../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -76,6 +77,8 @@ export interface BattleZone {
   lumiere?: { centre: Pt; radiusM: number; tone?: string } | 'tenebres';
   /** Ce que la zone projette sur ceux qu'elle couvre (`aurasDuCombat`). VDM 02 l.349-351 */
   passive?: OpPassive[];
+  /** Le sol qu'elle pose sous ses cases, élévation résolue (m) (`solsDesZones`). VDM 04 l.262, l.329 */
+  sol?: { terrain?: { id: string }; hauteurM?: number };
   /** Référent des formules de l'effet (« votre BFM » = le lanceur) — résolu à l'application. */
   casterId?: string;
   /** DR obtenu au Test d'Incantation qui a posé la zone, que `perRound` et `onCross` lisent réduit pour chaque visé (`spellSLFor`) ;
@@ -511,6 +514,18 @@ export const entreeDeZone = (z: BattleZone, ...[issue, now]: ['dissipee' | 'tomb
     ...(d.scale === 'rounds' ? { duree: { rounds: d.left } } : d.scale === 'clock' ? { duree: { minutes: d.until - now } } : {}), ...(z.blocksLoS ? { bloqueLaVue: true } : {}),
   };
 };
+
+/** La pose de sol de l'élévation et du terrain `sol` sous les cases `tiles`, tenue par la zone `zone`. VDM 04 l.262, l.329 */
+export const solPose = ({ terrain, hauteurM }: NonNullable<BattleZone['sol']>, tiles: readonly PartDeZone[], zone?: string): SolPose => ({
+  cases: tiles.map(({ x, y, z }) => ({ x, y, ...(z ? { z } : {}) })), ...(terrain ? { terrain: terrain.id } : {}), ...(hauteurM ? { hauteurM } : {}), ...(zone ? { zone } : {}),
+});
+
+/** `scene` aux sols que tiennent les zones `zones`, ceux d'aucune zone gardés ; la même scène si rien ne change. PUR. */
+export function solsDesZones<S extends Pick<Scene, 'dimensions' | 'layers' | 'solsPoses'>>(scene: S, zones: readonly BattleZone[] | undefined): S {
+  const posees = scene.solsPoses?.poses ?? [];
+  const poses = [...posees.filter((p) => p.zone === undefined), ...(zones ?? []).flatMap((z) => (z.sol ? [solPose(z.sol, z.tiles, z.id)] : []))];
+  return memeJsonCanonique(posees, poses) ? scene : poserLesSols(scene, poses);
+}
 
 /** La zone `z` est-elle épuisée à l'heure `now` ? */
 export const zoneEpuisee = ({ duration: d }: Pick<BattleZone, 'duration'>, now: number): boolean =>

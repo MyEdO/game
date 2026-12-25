@@ -26,7 +26,7 @@ import type { BatchParticipant } from './pendings';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
 import { findTableEntry, tableOuverte } from '../engine/tables';
-import { stageWeatherRows } from './travelFlow';
+import { prevoirLaMeteo, stageWeatherRows } from './travelFlow';
 import { voyageEnVue } from './voyageEnVue';
 import { recitEnVue } from './recitEnVue';
 import { garanti } from '../lib/garanti';
@@ -63,7 +63,7 @@ import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { etapeDeLEpreuve, buildStageSteps } from './travelPostes';
-import { currentSeason, weatherFromRoll, type Season, type Weather } from '../engine/travelStages';
+import { currentSeason, saisonDuProfil, weatherFromRoll, type Season, type Weather } from '../engine/travelStages';
 import { creditBourse } from './bourseFlow';
 import { modificateurDeDifficulte, montantDe, type Combatant, type ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
@@ -1670,6 +1670,49 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
       { mod: 20, id: 'pluie', die: 90 },
       { mod: -20, id: 'beau', die: 50 },
     ]);
+  });
+
+  it('le temps prévu tombe à l’Étape prévue, quel que soit le dé posé alors, et s’arrête à la saison (ISS 12 l.33-35)', () => {
+    partir(200);
+    const auxPrevues = (naturel: number): PoseDe => (etape, rangee) => (etape.kind === 'meteoPrevue' ? naturel : poser(() => 4)(etape, rangee));
+    jouer(poser(() => 4), () => meteos.length >= 1 && !get().pendingCascade);
+    const ouvertes = get().travelPlan!.etapesOuvertes!;
+    banc.setState({ gameTime: get().gameTime - 20 * 24 * 60 });
+    expect(prevoirLaMeteo(get, set, 400, get().party[0])).toBe(true);
+    jouer(auxPrevues(95), () => !get().pendingCascade);
+    const prevues = get().travelPlan!.meteosPrevues!;
+    expect([Object.keys(prevues).map(Number)[0], new Set(Object.values(prevues).map((p) => p.roll))]).toEqual([ouvertes, new Set([95])]);
+    expect(get().journal.filter((e) => e.sorte === 'revelation')).toHaveLength(Object.keys(prevues).length);
+    expect(prevoirLaMeteo(get, set, 400, get().party[0])).toBe(true);
+    jouer(auxPrevues(10), () => !get().pendingCascade);
+    expect(get().travelPlan!.meteosPrevues, 'un temps prévu ne se retire pas').toEqual(prevues);
+    const deja = meteos.length;
+    jouer(poser(() => 4), () => meteos.length > deja);
+    expect(meteos[deja].id).toBe('blizzard');
+  });
+
+  it('la prévision ne passe ni ses jours, ni la saison, ni un trajet sans route (ISS 12 l.35)', () => {
+    partir(200);
+    jouer(poser(() => 4), () => meteos.length >= 1 && !get().pendingCascade);
+    const compter = (jours: number, gameTime: number) => {
+      const avant = { travelPlan: get().travelPlan, gameTime: get().gameTime };
+      banc.setState({ gameTime });
+      prevoirLaMeteo(get, set, jours, get().party[0]);
+      jouer((etape) => (etape.kind === 'meteoPrevue' ? 50 : undefined), () => !get().pendingCascade);
+      const n = Object.keys(get().travelPlan!.meteosPrevues ?? {}).length;
+      banc.setState(avant);
+      return n;
+    };
+    const jour = 24 * 60, ici = get().gameTime - 20 * jour;
+    const saison = (minute: number) => saisonDuProfil(minute, get().catalogue['profils-de-voyage.json']![0], () => false, get().catalogue).id;
+    let veille = ici;
+    while (saison(veille + jour) === saison(ici)) veille += jour;
+    const tout = compter(400, ici);
+    expect(tout).toBeGreaterThan(1);
+    expect(compter(1, ici)).toBeLessThan(tout);
+    expect(compter(400, veille)).toBeLessThan(tout);
+    banc.setState({ travelPlan: null });
+    expect(prevoirLaMeteo(get, set, 3, get().party[0])).toBe(false);
   });
 
   it('un trajet qui arrive emporte le modificateur : le trajet suivant tire sa première Météo à +0', () => {

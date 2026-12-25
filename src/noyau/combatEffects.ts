@@ -113,7 +113,8 @@ import {
   tablesDepliees,
   DECISION_DE_RELANCE,
 } from '../engine/faitsDOp';
-import { referentDuLancer, valeurAuxDes, valeurSansTirage, type Referent } from '../engine/formule';
+import type { PerSL } from '../engine/ops';
+import { drLu, referentDuLancer, valeurAuxDes, valeurSansTirage, type DrsDuCtx, type Referent } from '../engine/formule';
 import {
   entreeDeFait,
   faitDAcquis,
@@ -480,7 +481,7 @@ import { actionsAuthorees, libelleDAction, objetDuSol, type Drapeaux } from './m
 import type { SceneEntity } from './monde/scene';
 import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantagePool';
 import { poserLeGroupe } from './marcheDuGroupe';
-import { emporterLesObjets, normaliserLesAppuis } from './monde/poseDuDecor';
+import { deplacerLEntite } from './monde/decorVise';
 import { nomDe } from '../engine/nom';
 import {
   avecLaCompagnie,
@@ -1906,9 +1907,18 @@ function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<string, nu
 }
 
 /** Joue la feuille `e` (`on: 'navire'`) d'un Flow de combat ou de Sort, sous son contexte `ctx` et au nom de `porteurId`, comme
- *  celle d'une scène (`jouerLaFeuille`). MDG 10 l.284 */
+ *  celle d'une scène (`jouerLaFeuille`), les DR que lisent ses formules liés à ceux de `ctx` (`lierLesDR`). MDG 10 l.284 */
 export function jouerSurLeNavire(get: Get, set: SetFn, e: EffectOp, ctx: OpsCtx, porteurId: string | undefined): void {
-  jouerLaFeuille(makeEffectEnv(get, set, ctx.issue, nomDeSource(ctx), porteurId === undefined ? undefined : { heroId: porteurId }), e);
+  jouerLaFeuille(makeEffectEnv(get, set, ctx.issue, nomDeSource(ctx), porteurId === undefined ? undefined : { heroId: porteurId }), lierLesDR(e, ctx));
+}
+
+/** `v` où chaque terme `{sl}` d'une formule vaut le DR qu'il lit dans `drs` (`drLu`), à toute profondeur ; une feuille du navire se
+ *  rejoue sans ce contexte quand son dé tombe (`effetDe`). Immuable. */
+function lierLesDR<T>(v: T, drs: DrsDuCtx): T {
+  if (Array.isArray(v)) return v.map((x) => lierLesDR(x, drs)) as T;
+  if (!v || typeof v !== 'object') return v;
+  if ('sl' in v && Object.keys(v).length === 1) return (drLu(drs, v.sl === true ? undefined : v.sl as PerSL['de']) ?? 0) as T;
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, lierLesDR(x, drs)])) as T;
 }
 
 /** Le contexte d'ops d'une feuille jouée par le marcheur de scène. */
@@ -3400,9 +3410,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // qui ne tient plus sur elle (une autre couche) retombe au sol.
       if (e.to && estEntiteDeNavire(ent, env.get().catalogue)) porterLeNavire(env.get, env.set, ent.id, { pos: { x: e.to.x, y: e.to.y }, facing: ent.facing });
       else if (e.to) {
-        const cat = env.get().catalogue;
-        const pose = { ...sc, entities: sc.entities.map((x) => (x.id === e.id.id ? { ...x, pos: { x: e.to!.x, y: e.to!.y }, z: e.to!.z ?? x.z } : x)) };
-        env.set({ scene: normaliserLesAppuis(emporterLesObjets(sc, pose, e.id.id, cat), cat) });
+        env.set({ scene: deplacerLEntite(sc, e.id.id, e.to, env.get().catalogue) });
       }
       if (e.remove) removeEntity(env.get, env.set, e.id.id); // APRÈS le repositionnement (fuite-puis-disparition)
     },
@@ -4251,7 +4259,7 @@ export function etapesDExpositionHydrique(heroes: readonly Combatant[], e: { mod
   });
 }
 
-function openWaterExposure(get: Get, set: SetFn, heroes: readonly Combatant[], e: { mode: WaterExposureMode; source?: string }): void {
+export function openWaterExposure(get: Get, set: SetFn, heroes: readonly Combatant[], e: { mode: WaterExposureMode; source?: string }): void {
   const steps = etapesDExpositionHydrique(heroes, e, 'expositionHydrique', get().catalogue);
   if (steps.length) openSequence(get, set, { title: t('eff.titreDeLEau'), icon: 'voyage/vague', purpose: 'test', steps });
 }

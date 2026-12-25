@@ -293,7 +293,7 @@ const NOMMES = [
   'corps|least|membreAttaquant|jambe',
   // `armeAdverseSchema` (#6026) : ce qui touche le porteur, lu par la Condition `armeAdverse`.
   'corps|metal|leather|chaos|peau',
-  'corruption|motivation|destinee|intention',
+  'corruption|motivation|destinee|intention|cause|date|espece',
   // `reserveVarieeSchema` (#6166) : la réserve que débite une dépense de `characteristics.options`, ou que varie l'op `gainResource`.
   'fortune|fate|determination|resilience|perteDeResilience',
   // `momentDuDestinSchema` (#6166) : le moment où une dépense de Destin s'offre (`characteristics.options[].moments`).
@@ -547,7 +547,11 @@ const NOMMES = [
   // `cibleObjet` d'un Sort (`defs/spells.ts`) : où sont les objets qu'il vise. CRB 071 l.444
   'tenus|possessions',
   // `matiereViseeSchema` (`grammaire/valeurs.ts`) : la matière de l'objet que vise un Sort. VDM 05 l.409
-  'metal|leather|chaos|peau|nonMetal',
+  'metal|leather|chaos|peau|verre|organique|nonMetal',
+  // Cible `decor` (`grammaire/sort.ts`) : ce qu'un Sort vise du décor. Lustria 53 l.151 ; LDB 47 l.392
+  'structure|batiment|objet',
+  // `matiereDObjetSchema` (`grammaire/valeurs.ts`) : la matière d'un objet (`trappings.matiere`). LDB 47 l.238
+  'metal|leather|chaos|peau|verre|organique',
   // Payloads d'`OP_DEFS` : `loseTurnWhatSchema`, `zoneShapeSchema`
   // (`grammaire/mecanique.ts`) ;
   // `porteeDAssautSchema` (`grammaire/valeurs.ts`), source du type moteur `PorteeDAssaut`.
@@ -656,7 +660,7 @@ const NOMMES = [
   domaineDuChaosSchema.options.join('|'),
   // `natureDeMentionSchema` (`grammaire/valeurs.ts`, #4053) : la nature d'une mention de dotation.
   'personne|bete|vehicule|immeuble|titre|intangible',
-  'personne|presences|objet|indice|direction',
+  'personne|presences|objet|indice|direction|mort|meteo',
   // `reveler.vers`. LDB 47 l.241-247 ; RM 48 l.315
   'nord|cible',
   // `topUpAdvantage.amount` (`grammaire/mecanique.ts`, `ouReserve`) : le gabarit d'instance `INDICE_TEMPLATE`

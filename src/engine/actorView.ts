@@ -9,6 +9,7 @@
  * `noyau/combat/flowEval.ts` compose ce constructeur et l'enrichit du contexte de RÉSOLUTION (DR,
  * localisation, géométrie d'arène) que seul le combat connaît.
  */
+import { isStructure } from './structures';
 import { elanDe } from './elan';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -29,6 +30,7 @@ import { isProfane } from './corruption';
 import type { ActorView, ConditionCtx } from './flowCore';
 import { effectiveTalents } from './talentEffects';
 import { estNavire } from './coque';
+import { estAVoiles } from './shipBuild';
 import { competencesTenues } from './competencesTenues';
 import { possesses, skillBaseValue } from './skills';
 import { sourcesDArmureA } from './armourBypass';
@@ -73,6 +75,8 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     psych: afflictionsDe(c, cat).filter((p) => (p.type === PSY.peur ? sousPeur(p) : p.active !== false)).map((p) => p.type),
     chars: tableTotale(CHAR_KEYS, (k) => effectiveChar(c, k, cat)),
     navire: estNavire(c, cat),
+    voiles: estAVoiles(c, cat),
+    structure: isStructure(c),
     personnageJoueur: estUnHeros(c),
     horsDeSonTerrain: c.offTerrain === true,
     ...(c.dosesDuJour ? { dosesDuJour: c.dosesDuJour } : {}),

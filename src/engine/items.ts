@@ -65,7 +65,14 @@ import {
   estMention,
 } from '../data/schemas/catalogue/objets';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { coucheDArmureSchema, etatDeRecolteSchema, type CoucheDArmure, type EssaiDArmure, type MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import {
+  coucheDArmureSchema,
+  etatDeRecolteSchema,
+  type CoucheDArmure,
+  type EssaiDArmure,
+  type MatiereDArmure,
+  type MatiereDObjet,
+} from '../data/schemas/grammaire/valeurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import type { ArmeDerivee, ConsequenceDeManiement, TrappingData, TrappingResolver } from '../data/schemas/trappings.types';
@@ -2494,13 +2501,17 @@ export interface ObjetVise {
 }
 type FiltreDObjet = NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>;
 
+/** La matière `m` d'un objet est-elle de celle que vise un sort ? Le cuir et la peau sont organiques. LDB 47 l.238 ; VDM 05 l.409 */
+const deLaMatiereVisee = (m: MatiereDObjet | undefined, visee: NonNullable<FiltreDObjet['matiere']>): boolean =>
+  visee === 'nonMetal' ? m !== 'metal' : m === visee || (visee === 'organique' && (m === 'leather' || m === 'peau'));
+
 /** Les objets de `c` qu'admet le filtre `vise` d'un sort : tenus, puis portés, puis ses autres possessions, les plus
  *  précieuses d'abord ; les deux bras, ou les deux jambes, sont une seule partie du corps. `encMax` : l'Encombrement que le
  *  lanceur atteint, sans limite avant son jet ; `brises` : les objets détruits aussi. Un contenant pèse ce qu'il pèse vide,
  *  comme un seul objet. LDB 48 l.423 ; VDM 05 l.314, l.409 ; VDM 08 l.482 ; CRB 071 l.444 */
 export function objetsVisables(c: Combatant, vise: FiltreDObjet, cat: Catalogue, { encMax = Infinity, brises = false }: { encMax?: number; brises?: boolean } = {}): ObjetVise[] {
   const parties = (it: ItemInstance): number => new Set((it.locs ?? []).map(critTableKeyFor)).size;
-  const deLaMatiere = (m: MatiereDArmure | undefined): boolean => vise.matiere === undefined || (vise.matiere === 'nonMetal' ? m !== 'metal' : m === vise.matiere);
+  const deLaMatiere = (m: MatiereDObjet | undefined): boolean => vise.matiere === undefined || deLaMatiereVisee(m, vise.matiere);
   const admis = (it: ItemInstance): boolean => (brises || !it.destroyed) && it.money === undefined && !it.horsDuMonde
     && deLaMatiere(it.matiere ?? matiereDuGroupe(it.subType, cat)) && (vise.magique === undefined || !estMagique(it, cat))
     && (!vise.unePartie || parties(it) <= 1) && encDeLObjet(it, cat) <= encMax;

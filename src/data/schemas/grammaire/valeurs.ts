@@ -1946,8 +1946,13 @@ export const hitLocationSchema = z.enum(LOCALISATIONS_DE_COUP);
 const LIBELLES_DES_MATIERES = { metal: 'métal', leather: 'cuir', chaos: 'armure du Chaos', peau: 'peau' } as const;
 export const matiereDArmureSchema = enumNomme(LIBELLES_DES_MATIERES);
 export type MatiereDArmure = z.infer<typeof matiereDArmureSchema>;
-/** Matière d'un objet que vise un sort (`cibleObjet`) ; `nonMetal` : toute autre que le métal. VDM 05 l.409 */
-export const matiereViseeSchema = enumNomme({ ...LIBELLES_DES_MATIERES, nonMetal: 'autre que le métal' });
+const LIBELLES_DES_MATIERES_D_OBJET = { ...LIBELLES_DES_MATIERES, verre: 'verre', organique: 'matière organique' } as const;
+/** Matière d'un objet (`trappings.matiere`). LDB 47 l.238 ; VDM 07 l.186 */
+export const matiereDObjetSchema = enumNomme(LIBELLES_DES_MATIERES_D_OBJET);
+export type MatiereDObjet = z.infer<typeof matiereDObjetSchema>;
+/** Matière d'un objet que vise un sort (`cibleObjet`) ; `nonMetal` : toute autre que le métal ; `organique` : le cuir et la peau
+ *  compris (`deLaMatiereVisee`). VDM 05 l.409 ; LDB 47 l.238 */
+export const matiereViseeSchema = enumNomme({ ...LIBELLES_DES_MATIERES_D_OBJET, nonMetal: 'autre que le métal' });
 
 /** Catégorie d'armure ignorée d'un `ArmourBypass` (`engine/armourBypass.bypassedAP`) ; `nonMetal` : LDB 62 l.270 ;
  *  `pointsFaibles` : ADE II 04 l.139. */

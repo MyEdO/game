@@ -64,6 +64,8 @@ import {
 } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { targetArc } from './monde/fireArc';
+import { decorsEnCaseEtage } from './monde/decorIndex';
+import { decorVise } from './monde/decorVise';
 import { capEnCombat } from './planDeNavire';
 import { bearingPostes } from './monde/shipBattery';
 import { serveTargetPoste, isPosteManned } from './monde/shipPostes';
@@ -811,7 +813,10 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
 // ───────────────────────────────────────────────────────────────────────────
 
 /** Le combattant que le mode `teleportation` déplace (`crochetDeTeleportation`). */
-export const teleporteDe = (s: Pick<Jeu, 'battle'>): Combatant | undefined => inBattleId(s.battle, s.battle?.teleportes?.[0]?.id);
+export const teleporteDe = (s: Pick<Jeu, 'battle' | 'scene'>): Combatant | undefined => {
+  const id = s.battle?.teleportes?.[0]?.id;
+  return id === undefined ? undefined : inBattleId(s.battle, id) ?? decorVise(s.scene, id);
+};
 
 function pushCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
   if (!get().battle?.reachable.has(tileKey(pt.x, pt.y, pt.z))) return;
@@ -819,9 +824,13 @@ function pushCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
 }
 
 /** Sort de ZONE sélectionné : le clic-case OUVRE la modale — le centre se choisit APRÈS le jet.
- *  Sort non-zone : clic-sol sans effet en mode cast. */
-function castCommitTile(get: Get, set: Set, active: Combatant, _pt: Pt): void {
-  const battle = get().battle;
+ *  Sort qui vise un objet : celui de la case cliquée. Tout autre : clic-sol sans effet en mode cast. */
+function castCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
+  const { battle, scene, catalogue: cat } = get();
+  const cible = entreeDe('spells', battle?.selectedSpellId ?? undefined, cat)?.target;
+  const decor = scene && cible?.kind === 'decor' && cible.quoi.includes('objet') ? decorsEnCaseEtage(scene, pt.x, pt.y, pt.z ?? 0, cat)[0] : undefined;
+  const vise = decor && decorVise(scene, decor.id, cat);
+  if (vise && battle?.selectedSpellId && !battle.acted && !get().pendingCast) return castSpell(get, set, active, vise, battle.selectedSpellId, battle.selectedSupportUid);
   if (battle && battle.action === 'incantation' && battle.selectedSpellId && !battle.acted && !get().pendingCast) {
     castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid);
   }

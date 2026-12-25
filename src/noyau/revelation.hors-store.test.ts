@@ -16,6 +16,9 @@ import { purgeClockEffects } from './upkeep';
 import { entiteConnue } from './visionDuGroupe';
 import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';
 import type { SpellData } from '../data';
+import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
+import { mecaniqueDe, passifsDe } from '../data/schemas/grammaire/mecanique';
+import { effetsDeSortSchema } from '../data/schemas/grammaire/sort';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
@@ -40,7 +43,10 @@ const TOUT_DIRE = sortQui('tout-dire', { op: 'reveler', quoi: 'personne', champs
 const PISTER = sortQui('pister', { op: 'reveler', quoi: 'indice' });
 const VEILLER = sortQui('veiller', { op: 'reveler', quoi: 'presences', radiusMeters: 6 }, { duration: { kind: 'rounds', n: 2 } });
 const VEILLER_LES_BETES = sortQui('veiller-les-betes', { op: 'reveler', quoi: 'presences', radiusMeters: 6, parmi: { kind: 'has', who: 'target', what: 'trait', ref: { id: 'bestial' } } });
-poserLesSorts(DORER, TERNIR, RANGER, SONDER, TOUT_DIRE, PISTER, VEILLER, VEILLER_LES_BETES);
+const GOUTER = sortQui('gouter', { op: 'reveler', quoi: 'mort', champs: ['cause', 'date'] });
+const EXHUMER = sortQui('exhumer', { op: 'reveler', quoi: 'mort', champs: ['date', 'espece'], radiusMeters: 6, nombre: 1 });
+const GIROUETTE = sortQui('girouette-de-test', { op: 'reveler', quoi: 'meteo', nombre: 2 });
+poserLesSorts(GOUTER, EXHUMER, GIROUETTE, DORER, TERNIR, RANGER, SONDER, TOUT_DIRE, PISTER, VEILLER, VEILLER_LES_BETES);
 
 const jet = (over: Partial<CastResult> = {}): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0, ...over });
 const objet = (id: string, over: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...over });
@@ -115,7 +121,7 @@ describe('un objet au sol, à portée du lanceur qui se prend pour cible', () =>
   };
   it.each([true, false])('il s’offre, à défaut de toute possession, et le sort le change où il est (combat %s)', (enCombat) => {
     const banc = pose(enCombat);
-    expect(objetsQueViseLeSort(banc.getState(), lu(banc, 'mage'), lu(banc, 'mage'), sort(banc, DORER), undefined).map((o) => [o.uid, o.lieu])).toEqual([['dague', 'sol']]);
+    expect(objetsQueViseLeSort(banc.getState(), lu(banc, 'mage'), lu(banc, 'mage'), sort(banc, DORER), undefined).map((o) => [o.uid, o.lieu])).toEqual([['dague', 'auSol']]);
     expect(castTargetBlock(banc.getState, lu(banc, 'mage'), sort(banc, DORER), lu(banc, 'mage'))).toBeNull();
     expect(castTargetBlock(banc.getState, lu(banc, 'mage'), sort(banc, DORER), lu(banc, 'a'))).toMatchObject({ refus: { motif: 'sansObjetVise' } });
     lancer(banc, lu(banc, 'mage'), DORER, 'dague');
@@ -252,5 +258,40 @@ describe('`reveler` un indice', () => {
     lancer(banc, lu(banc, 'mage'), PISTER);
     expect(banc.getState().clues).toBe(clues);
     expect(dites(banc)).toContain(t('journal.revelation.aucunIndice'));
+  });
+});
+
+describe('`mort` et `meteo` : ADE II 02 l.829 ; VDM 09 l.465 ; ISS 12 l.33-35', () => {
+  const MOIS = 40 * 24 * 60;
+  const defunt = (id: string, x: number, a: number, over: Partial<Combatant> = {}) =>
+    pion(id, 'ennemi', x, { dead: true, deces: { genre: 'coup', assaillantId: 'tueur', a }, species: 'nain', ...over });
+  it('la cause et la date du mort touché ; un vivant n’en a pas', () => {
+    const banc = ouvrir([pion('mage', 'heros', 0), defunt('feu', 1, 600), pion('tueur', 'ennemi', 3)], true);
+    banc.setState({ net: { ...netDuTest('hote', 1, 'mage'), gmSeat: undefined } });
+    lancer(banc, lu(banc, 'feu'), GOUTER);
+    lancer(banc, lu(banc, 'tueur'), GOUTER);
+    const cause = t('instructionDestinee.coupAuteur', { auteur: 'tueur' });
+    expect([dites(banc, 1).filter((l) => l.includes(cause)).length, dites(banc, 1).includes(t('journal.revelation.mort.vivant', { nom: 'tueur' }))]).toEqual([1, true]);
+    expect(dites(banc, 0).some((l) => l.includes(cause))).toBe(false);
+  });
+  it('les morts du rayon, tombés dans le mois, à leur espèce et leur date, sans leur nom', () => {
+    const banc = ouvrir([pion('mage', 'heros', 0), defunt('proche', 3, 10 * MOIS), defunt('ancien', 4, 7 * MOIS), defunt('loin', 20, 10 * MOIS)], true);
+    banc.setState({ gameTime: 10 * MOIS + 60 });
+    lancer(banc, lu(banc, 'mage'), EXHUMER);
+    const dit = dites(banc).find((l) => l.toLowerCase().includes('nain')) ?? '';
+    expect([dit.includes('(1)'), dit.toLowerCase().includes('nain'), dit.includes('proche')]).toEqual([true, true, false]);
+  });
+  it('sans trajet par Étapes, aucun temps à prévoir', () => {
+    const banc = ouvrir([pion('mage', 'heros', 0)]);
+    lancer(banc, lu(banc, 'mage'), GIROUETTE);
+    expect(dites(banc)).toContain(t('journal.revelation.aucuneMeteo'));
+  });
+  it('le schéma tient chaque champ à ce qu’il révèle ; un passif ne révèle que les présences', () => {
+    const lu5 = (op: object) => jugerSousCatalogue(catalogueDuJeu5e(), () => effetsDeSortSchema.safeParse(surLaCible(op)).success);
+    const passifsLus = (op: object) => jugerSousCatalogue(catalogueDuJeu5e(), () => passifsDe(mecaniqueDe({ opsDuWalkerDeCombat: 'admis' }).gameOp).safeParse([op]).success);
+    const mort = { op: 'reveler', quoi: 'mort', champs: ['cause'] }, presences = { op: 'reveler', quoi: 'presences', radiusMeters: 6 };
+    expect([lu5(mort), lu5({ ...mort, champs: ['corruption'] }), lu5({ ...mort, nombre: 1 }), lu5({ op: 'reveler', quoi: 'meteo' }), lu5({ op: 'reveler', quoi: 'personne', champs: ['date'] })]).toEqual([true, false, false, false, false]);
+    const passifs = [presences, { op: 'reveler', quoi: 'indice' }, mort].map((op) => passifsLus(op));
+    expect(passifs).toEqual([true, false, false]);
   });
 });

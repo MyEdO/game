@@ -329,7 +329,7 @@ export type FaitDEffet = FaitSurUneCible & {
   genre: 'effet';
   /** Durée de la pose, quand elle est bornée. */
   duree?: DureeDuFait;
-  /** L'arme que l'op vise : celle qu'elle enchante, ou celle qu'elle invoque. */
+  /** Ce que l'op vise chez son porteur : l'arme qu'elle enchante ou invoque, ou le Sort qu'elle lui ôte. */
   arme?: ObjetTenu;
   /** Le lieu que l'op vise : le port d'une commission. MDG 15 l.260 */
   lieu?: Designe;

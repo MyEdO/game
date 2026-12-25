@@ -322,6 +322,18 @@ export function isDescriptiveZone(ez: SceneEffectZone): boolean {
   return !ez.onCross && !ez.perRound && !ez.crossTest && !ez.barriere && !ez.blocksLoS;
 }
 
+/** Un sol changé en jeu : le terrain ou l'élévation (m, ajoutée à la hauteur nue) de `cases`. `zone` : il dure ce que dure la
+ *  zone de cet id ; absente, il reste. VDM 04 l.262, l.329 */
+export interface SolPose {
+  cases: { x: number; y: number; z?: number }[];
+  terrain?: Terrain;
+  hauteurM?: number;
+  zone?: string;
+}
+
+/** Un bâtiment changé de place en jeu : son corps d'architecture et son décalage en cases. VDM 08 l.402 */
+export interface BatimentDeplace { corps: string; dx: number; dy: number }
+
 /** RESTE MANUSCRIT : le SEAM diverge en OPTIONALITÉ. `sceneSchema` voit le document AVANT
  *  `normalizeScene` — `layers`/`entities`/`dialogues`/`triggers`/`encounters`/`flags` y sont
  *  optionnels (un document ancien n'en porte pas), REQUIS ici (après normalisation, tout
@@ -413,6 +425,10 @@ export interface Scene {
    *  superposées (ponts, passerelles, étages) : on marche DESSUS et DESSOUS. Le franchissement vertical
    *  s'auto-dérive du delta de hauteur entre voisines (`surfaceLink`) — aucun escalier explicite. */
   layers: Layer[];
+  /** Les sols changés en jeu (`poserLesSols`) et les couches nues qu'ils couvrent ; absent, `layers` est nu. */
+  solsPoses?: { couches: Layer[]; poses: SolPose[] };
+  /** Les bâtiments changés de place en jeu, dans l'ordre (`deplacerLeBatiment`) ; absent, aucun. */
+  batimentsDeplaces?: BatimentDeplace[];
   /** Murs sur ARÊTES de case (cloisons fines entre deux cases adjacentes) — bloquent le passage sans
    *  occuper de tuile, contrairement au terrain `mur`. Forme canonique : `side:'N'` = arête entre (x,y)
    *  et (x,y-1) ; `side:'E'` = arête entre (x,y) et (x+1,y). `door` = arête franchissable (porte). */
@@ -570,6 +586,26 @@ export function startOf(scene: Scene): Pt | null {
   const e = scene.entities.find((e) => e.kind === 'heroStart');
   if (!e) return null;
   return e.z ? { x: e.pos.x, y: e.pos.y, z: e.z } : { x: e.pos.x, y: e.pos.y };
+}
+
+/** `scene` aux sols `poses`, la dernière pose d'une case l'emportant pour son terrain, les élévations s'ajoutant ; sans pose, ses
+ *  couches nues, à l'identique. Seule écriture de `Scene.solsPoses`. PUR. */
+export function poserLesSols<S extends Pick<Scene, 'dimensions' | 'layers' | 'solsPoses'>>(scene: S, poses: readonly SolPose[]): S {
+  const { solsPoses, ...nue } = scene;
+  const couches = solsPoses?.couches ?? scene.layers;
+  if (!poses.length) return solsPoses ? { ...nue, layers: couches } as S : scene;
+  const { w, h } = scene.dimensions;
+  const layers = couches.map((couche): Layer => {
+    const siennes = poses.flatMap((p) => p.cases.flatMap((c) => ((c.z ?? 0) === couche.z && c.x >= 0 && c.y >= 0 && c.x < w && c.y < h ? [{ i: c.y * w + c.x, p }] : [])));
+    if (!siennes.length) return couche;
+    const tiles = [...couche.tiles], height = [...(couche.height ?? new Array<number>(w * h).fill(0))];
+    for (const { i, p } of siennes) {
+      if (p.terrain !== undefined) tiles[i] = p.terrain;
+      height[i] += p.hauteurM ?? 0;
+    }
+    return { ...couche, tiles, ...(couche.height || siennes.some(({ p }) => p.hauteurM) ? { height } : {}) };
+  });
+  return { ...scene, layers, solsPoses: { couches, poses: [...poses] } };
 }
 
 export function tileAt(scene: Pick<Scene, 'dimensions' | 'layers'>, x: number, y: number, z = 0, cat: Catalogue = catalogueDuProcessus()): Terrain {

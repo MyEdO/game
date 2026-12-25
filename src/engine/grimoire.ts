@@ -32,7 +32,7 @@ import { itemCapability } from './capabilities';
 import type { CastingNumberMod } from './castingNumber';
 import { flowPorteUneOp } from './flowCore';
 import { groupesDe, groupMatch } from './groups';
-import { sortsDisponibles, sortsOuverts } from './sortsDuPnj';
+import { sortsDisponibles, sortsOublies, sortsOuverts } from './sortsDuPnj';
 import { activeLoadout, canauxDuDomaine, deuxMainsUtilisables } from './items';
 import type { RaisonDuRefus } from './journal';
 import { garanti } from '../lib/garanti';
@@ -523,15 +523,16 @@ export function ecrireLesGrimoires(c: Combatant, cat: Catalogue = catalogueDuPro
 }
 
 /** Le prédicat « `c` lit ce Sort à son grimoire », ses sorts, Groupes et Talents lus une fois : un Sort d'Arcane à NI
- *  imprimé, qu'un de ses grimoires contient (`ItemInstance.sortsEcrits`), hors de ceux qu'il lance sans livre (`sortsDisponibles`), qu'un de ses Talents ouvre (`talentOuvre`).
+ *  imprimé, qu'un de ses grimoires contient (`ItemInstance.sortsEcrits`), hors de ceux qu'il lance sans livre (`sortsDisponibles`) ou qu'il a oubliés (`sortsOublies`), qu'un de ses Talents ouvre (`talentOuvre`).
  *  LDB 46 l.95-97 ; LDB 47 l.19-21 ; VDM 12 l.644-652 */
 function lectureAuGrimoire(c: Combatant, cat: Catalogue): (spell: SpellData) => boolean {
   const ecrits = new Set(grimoiresPortes(c).flatMap((i) => i.sortsEcrits ?? []));
   if (!ecrits.size) return () => false;
   const disponibles = new Set(sortsDisponibles(c, cat));
+  const oublies = sortsOublies(c);
   const groupes = groupesDe(c, cat);
   const talents = casterTalents(c, cat);
-  return (spell) => ecrits.has(spell.id) && spell.family === 'arcane' && spell.cn != null && !disponibles.has(spell.id)
+  return (spell) => ecrits.has(spell.id) && spell.family === 'arcane' && spell.cn != null && !disponibles.has(spell.id) && !oublies.has(spell.id)
     && talents.some((ct) => talentOuvre(ct, spell, cat)) && sortAccessible(groupes, spell, cat) && canaliseSesVents(c, spell, cat);
 }
 

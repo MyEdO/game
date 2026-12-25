@@ -49,7 +49,7 @@ import type {
   testDeSceneSchema,
   TestVise,
 } from '../data/schemas/grammaire/mecanique';
-import type { MatiereDArmure, PeriodeDHorloge } from '../data/schemas/grammaire/valeurs';
+import type { MatiereDObjet, PeriodeDHorloge } from '../data/schemas/grammaire/valeurs';
 import type { Offre } from '../data/schemas/grammaire/offre';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
@@ -252,6 +252,10 @@ export interface ActorView {
   visiblePassive?: boolean;
   /** L'acteur est-il un NAVIRE (`estNavire`) ? Lu par la Condition `navire`. */
   navire?: boolean;
+  /** L'acteur est-il un navire dont la conception porte des voiles (`rigDuNavire`) ? Lu par la Condition `navire`. LDB 42 l.17, l.51 */
+  voiles?: boolean;
+  /** L'acteur est-il une structure de siège (`isStructure`) ? Lu par la Condition `structure`. */
+  structure?: boolean;
   /** L'acteur est-il un héros (`estUnHeros`) ? Lu par la Condition `personnageJoueur`. */
   personnageJoueur?: boolean;
   /** L'acteur ignore-t-il la Psychologie (`isPsychImmune`) ? Lu par la Condition `immunitePsychologique`. CRB 115 l.136 */
@@ -412,7 +416,7 @@ export interface ConditionCtx {
   /** KIND de l'attaque courante (`creatureAttackKind` : 'morsure'/'cornes'/…) — lu par la Condition `attackKind`. */
   attackKind?: string;
   /** Matière de l'arme qui touche le porteur (`onHitTaken`, `onAttacked`) — lue par la Condition `armeAdverse`. */
-  matiereAdverse?: MatiereDArmure;
+  matiereAdverse?: MatiereDObjet;
   /** L'attaque qui touche le porteur est un contact du corps (`onHitTaken`, `onAttacked`) — lue par la Condition `armeAdverse`. */
   contactDuCorps?: boolean;
   /** Groupe de l'arme du coup (`groupeDeLArme` ; `onHitTaken`, `onAttacked`, `onCrit`) — lu par la Condition `armeDuGroupe`. */
@@ -820,8 +824,9 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     // Résolue par `avecLArgument` ; hors d'un objet, fausse.
     case 'domaineDeLObjet': return false;
     case 'visiblePassive': return ctx[cond.who]?.visiblePassive === true;
+    case 'structure': return ctx[cond.who]?.structure === true;
     case 'personnageJoueur': return ctx[cond.who]?.personnageJoueur === true;
-    case 'navire': return ctx[cond.who]?.navire === true;
+    case 'navire': return ctx[cond.who]?.navire === true && (!cond.voiles || ctx[cond.who]?.voiles === true);
     case 'immunitePsychologique': return ctx[cond.who]?.immunitePsychologique === true;
     case 'profane': return ctx[cond.who]?.profane === true;
     case 'skill':
@@ -883,7 +888,7 @@ export function cibleLue(cond: Condition): 'corps' | 'case' | undefined {
     case 'not': return cibleLue(cond.of);
     case 'eclairage': case 'terrain': return cond.who === 'caster' ? undefined : 'case';
     case 'compare': return luDuLanceurSeul(cond.subject) && (typeof cond.value === 'number' || luDuLanceurSeul(cond.value)) ? undefined : 'corps';
-    case 'capability': case 'has': case 'visiblePassive': case 'personnageJoueur': case 'navire': case 'immunitePsychologique': case 'profane': return cond.who === 'caster' ? undefined : 'corps';
+    case 'capability': case 'has': case 'visiblePassive': case 'personnageJoueur': case 'navire': case 'structure': case 'immunitePsychologique': case 'profane': return cond.who === 'caster' ? undefined : 'corps';
     default: return KINDS_SANS_CORPS.has(cond.kind) ? undefined : 'corps';
   }
 }

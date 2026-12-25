@@ -1286,10 +1286,10 @@ function evenementsDeRoute(evenements: Voyage['evenements']): Ligne[] {
 }
 
 /** Instantané de la journée close. La variation de coque est celle de cette journée, indépendamment de toute
- *  réparation ultérieure. */
-function detailsDeLaJournee(j: Recit['journees'][number]): Ligne[] {
+ *  réparation ultérieure. Une ligne réservée à un siège ne se lit qu'à lui (`texteAuSiege`). */
+function detailsDeLaJournee(etat: Jeu, j: Recit['journees'][number]): Ligne[] {
   const lignes = j.lignes.flatMap((l, k) => {
-    const texte = redigerLEntree(l.entree);
+    const texte = texteAuSiege(l.entree, etat);
     return texte === null ? [] : [ligne(String(k), texte, tonDeLEntree(l.entree), proseDeLaRangee(l.entree))];
   });
   return [...navigationDuJour(j), ...evenementsDeRoute(j.evenements), ...lignes];
@@ -1369,7 +1369,7 @@ function recitDuVoyage(etat: Jeu, p: Projection): Element[] {
       return [{
         type: 'entite', id: `recit/jour/${i}`, ton: 'neutre',
         nom: t('trm.jour', { n: i + 1, distance: libelleDeDistance({ valeur: j.jusqua - j.depuis, unite: r.distance.unite }), heures: Math.round(j.heures) }),
-        elements: detailsDeLaJournee(j),
+        elements: detailsDeLaJournee(etat, j),
       }];
     }),
     ...(suite ? [ligne('recit/suite', t(suite))] : []),
