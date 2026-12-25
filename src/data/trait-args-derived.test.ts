@@ -126,7 +126,7 @@ describe('schéma d\'argument des traits — chaque instance est COUVERTE par la
   });
 });
 
-/** LDB 85 l.322 ; LDB 79 l.207-209 ; #3038 */
+/** LDB 85 l.322 ; LDB 79 l.209-211 ; #3038 */
 describe('Souffle — son Type est un id du registre des Types de Souffle', () => {
   const statblocAvecSouffle = (arg: string) => ({ type: 'statblock', label: 'Wyrm de sonde', char: {}, traits: [{ id: 'souffle', value: 5, arg }] });
 

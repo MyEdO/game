@@ -151,6 +151,8 @@ Le « château » Saponatheim est tout sauf un château. Ce manoir a été modif
 
 La maison demeure inoccupée une grande partie de l'année, car le graf Wilhelm von Saponatheim ne daigne que rarement se rendre à Bögenhafen. Il ferme les yeux sur le commerce qui règne sans entrave dans la ville. Toute tentative de limiter l'influence des Guildes entraînerait, il le sait, des troubles civils et une perturbation de ses finances, ce qu'il peut difficilement se permettre en ces temps troublés. Malgré cette prise de conscience pragmatique, le graf Wilhelm n'apprécie pas les « parvenus » (et sa dépendance à leur égard) et évite autant que possible de venir en ville.
 
+- Le cousin du graf Wilhelm, le seigneur Siegfried von Saponatheim fait une visite rare et inopinée à la propriété de son cousin, et arrive dans un carrosse ornementé, accompagné d'un entourage affairé composé de serviteurs et de gardes. Une fois installé, il envoie un mot aux Personnages, les invitant à lui rendre visite. Ils ont attiré son attention, d'une manière ou d'une autre, et il a besoin de leurs services pour localiser un certain apothicaire à la morale douteuse qui se cache quelque part à Bögenhafen, car il souhaite lui acheter une poudre « émétique » bien particulière.
+
 - Le cousin du graf Wilhelm, le seigneur Siegfried von Saponatheim fait une visite rare et inopinée à la propriété de son cousin, et arrive dans un carrosse ornementé, accompagné d'un entourage affairé composé de serviteurs et de gardes. Une fois installé, il envoie un mot aux Personnages, les invitant à lui rendre visite. Ils ont attiré
 
 <span id="page-122-0" data-folio="123"></span>
@@ -570,8 +572,6 @@ Les portes sont gardées par des soldats de l'armée régulière, sous le comman
 - Le sergent Franz Haller est victime d'un chantage de la part de contrebandiers, qui ont enlevé sa fille, menaçant de la tuer s'il ne permet pas à une cargaison d'entrer par la Porte Est sans taxes ni délai. Les contrebandiers ne savent ni ne se soucient que toute irrégularité de sa part sera forcément rapportée par l'un de ses subordonnés. Fou d'inquiétude, Haller se met à boire plus que de raison. Les Personnages le rencontrent dans la taverne du Génie noir, et sa triste histoire éclate au grand jour.
 
 - Comme dans beaucoup de villes, la coutume veut que les cadavres des criminels pendus soient exposés au-dessus des Portes comme un avertissement pour les autres. Celui de Hans Tarmun le Rouge, un bandit local notoire qui a semé la terreur sur la route de Helmgart pendant des années, est actuellement suspendu, entravé par des fers, au-dessus de la Porte Ouest. Une nuit, alors que Morrslieb croît, le cadavre commence à s'agiter et à bouger, ses bras se tendent
-
-
 
 vers ceux d'en bas, attrapant les corbeaux qui cherchent à se régaler de sa chair, pour les écraser et les jeter au sol. Comme mère Carlitz, la Grande Prêtresse de Morr locale, est loin de la ville pour diriger des rites funéraires dans un village voisin, il incombe aux Personnages de s'occuper des morts agités, et de la femme vengeresse de Hans, la sorcière Felda Tarmun.
 

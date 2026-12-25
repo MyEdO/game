@@ -371,12 +371,15 @@ Par ailleurs, si les Personnages ont impressionné dame Nacht, leur destin pourr
 
 Les Ambosstein mis à part, trois factions principales s'affrontent au bal. De plus, quelques nobles non engagés sont présents, ainsi que nombre des principaux bourgeois de la ville.
 
+#### **Le Héraut impérial**
+
+Dame Emmanuelle Nacht est le Héraut impérial, la représentante de l'Empereur à Ubersreik, et actuellement le véritable pouvoir dans la ville-forteresse. Mesurant plus d'un mètre quatre-vingt, elle est déguisée en Chevalier Panthère gardant le Général von Dabernick, afin de mieux surveiller tranquillement la politique locale. Elle est impatiente de voir si elle peut trouver une solution pour un gouvernement de la ville qui obtiendrait un large soutien.
+
 Nacht ne possède pas de statistiques dans cette aventure car elle n'interagit pas directement, mais elle pourrait faire partie de la suite des aventures après la fin de *Seigneur d'Ubersreik*, surtout si elle repère un groupe d'aventuriers qu'elle pourrait engager...
 
 ### QUE S'EST-IL PASSÉ À UBERSREIK ?
 
 Au début de 2512 CI, l'Empereur a secrètement fait passer un édit par la Diète du Reikland (**WFJDR**, page 277) pour ôter le contrôle d'Ubersreik à la Maison Jungfreud, la famille noble qui y régnait depuis des siècles. En quelques heures, des troupes sous le commandement du général von Dabernick ont envahi la ville-forteresse, tuant tous ceux qui osaient se mettre sur leur chemin. Cette décision brutale a provoqué une vague de troubles qui s'est propagée à partir d'Ubersreik. Après tout, si l'Empereur peut bannir les Jungfreud, l'une des lignées les plus puissantes de l'Empire, aussi facilement, qui sont les prochains ? Dans tout le Reikland, les grandes Maisons nobles débattent de cette question en public tout en rassemblant leurs armées en privé. Pour en savoir plus sur cet événement de mauvais augure, consultez la **Boîte d'Initiation de WFJDR**.
-
 
 ### <span id="page-81-0" data-folio="80"></span>**Maison Ambosstein**
 
@@ -423,7 +426,6 @@ SIEGFRIED VON SAPONATHEIM – NOBLE (OR 2)
 Noblesse, Suborneur
 
 **Traits :** Arme (Fleuret) +6, Préjugé (Rivaux politiques)
-
 
 ### <span id="page-82-0" data-folio="81"></span>**Maison Aschaffenberg**
 
@@ -477,7 +479,6 @@ Noblesse, Savoir-vivre (Nobles) 3
 
 **Traits :** Arme (Poings) +3
 
-
 #### <span id="page-83-0" data-folio="82"></span>**Baron Heinrich von Falkenhayn**
 
 Heinrich est originaire de la ville de Stimmingen dans le duché de Falkenhayn, au sud. Il est âgé d'une quarantaine d'années et garde un œil attentif sur le déroulement de la soirée qu'il rapportera à son père, le graf Wolfgang von Falkenhayn. Heinrich fait preuve d'un esprit vif et d'un humour grinçant.
@@ -522,7 +523,6 @@ Malheureusement pour le graf Bruno, et toute personne associée aux Pfeifraucher
 Résistance à l'alcool 37
 
 **Talents :** Noblesse, Noctambule 2 **Traits :** Arme (Poings) +3
-
 
 ### <span id="page-84-0" data-folio="83"></span>**Éminents citadins**
 

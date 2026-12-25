@@ -1,4 +1,4 @@
-/** Les paies et les constats du bord qui déplacent la jauge du Moral d'équipage (`crew-morale.json`). MDG 14 l.151-179 */
+/** Les paies et les constats du bord qui déplacent la jauge du Moral d'équipage (`crew-morale.json`). MDG 14 l.151-178 */
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { facteurDeLaJaugeSchema } from './jauge';
@@ -44,13 +44,13 @@ export const circonstanceSchema = structureDuDomaine(nommerChamps(z.strictObject
   ...facteur,
 }), admission);
 
-/** Combien de membres d'équipage mène chaque officier, arrondi au-dessus, et le facteur que ce nombre suscite, s'il en suscite un. MDG 14 l.154, l.169, l.179 */
+/** Combien de membres d'équipage mène chaque officier, arrondi au-dessus, et le facteur que ce nombre suscite, s'il en suscite un. MDG 14 l.154, l.169, l.178 */
 const palierDEncadrementSchema = structureDuDomaine(nommerChamps(z.strictObject({ ...plageOuverteSchema.shape, facteur: facteurDeLaJaugeSchema.optional() }), {
   ...metaDesChamps(plageOuverteSchema, { exigees: true }),
   ...facteur,
 }), admission);
 
-/** Les officiers du bord, et ce que leur nombre fait au Moral. MDG 14 l.143, l.154, l.169, l.179 */
+/** Les officiers du bord, et ce que leur nombre fait au Moral. MDG 14 l.143, l.154, l.169, l.178 */
 export const encadrementSchema = structureDuDomaine(nommerChamps(z.strictObject({
   officier: ref('creature'),
   paliers: listeSansCle(z.array(palierDEncadrementSchema)),

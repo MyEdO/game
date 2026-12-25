@@ -1,5 +1,5 @@
 /** Les runes naines d'arme et d'armure du catalogue, une par famille d'effet, jouées par le noyau. DPG 34 l.11-173 ;
- *  MDG 06 l.249-255 ; LRCC 71 l.27 ; EER 010 l.541 ; MyEdO/game#7464 */
+ *  MDG 06 l.251-257 ; LRCC 71 l.27 ; EER 010 l.541 ; MyEdO/game#7464 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -79,11 +79,11 @@ describe('les runes répétables d’une arme se cumulent (DPG 33 l.19)', () => 
     const blinde = () => cible({ armour: { tete: 7, corps: 7, brasG: 7, brasD: 7, jambeG: 7, jambeD: 7 } });
     expect(ecarts('rune-de-tranchant', (c) => attaquer(c, blinde(), 1).woundsLost!)).toEqual([2, 6]);
   });
-  it('Frappe : +10 par rune au Test d’attaque de cette arme, non à la Capacité de Combat (MDG 06 l.255)', () => {
+  it('Frappe : +10 par rune au Test d’attaque de cette arme, non à la Capacité de Combat (MDG 06 l.257)', () => {
     expect(ecarts('rune-de-frappe', (c) => attaquer(c, cible(), 12).attackerDetail!.target)).toEqual([10, 30]);
     expect(ecarts('rune-de-frappe', (c) => effectiveChar(c, 'capacite-de-combat', cat))).toEqual([0, 0]);
   });
-  it('Vitesse : +10 par rune à l’Initiative en combat, rien hors de lui (MDG 06 l.251)', () => {
+  it('Vitesse : +10 par rune à l’Initiative en combat, rien hors de lui (MDG 06 l.253)', () => {
     expect(ecarts('rune-de-vitesse', (c) => initiativeEnCombat(c, [c], cat))).toEqual([10, 30]);
     expect(ecarts('rune-de-vitesse', (c) => effectiveChar(c, 'initiative', cat))).toEqual([0, 0]);
   });

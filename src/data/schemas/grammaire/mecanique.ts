@@ -1057,7 +1057,7 @@ export const compagnieDeLaPartieSchema = ref(z.string());
 /** Une formule, ou l'Indice de l'instance porteuse (`INDICE_TEMPLATE`), substitué par `avecLArgument` (`engine/flowCore`). */
 const formuleOuIndice = ouReserve(formuleNommee, nommerNoeud(enumNomme({ [INDICE_TEMPLATE]: 'valeur de l’indice' }), { label: 'valeur de l’indice' }));
 
-/** L'op `jauge`, d'une jauge que tient `porteur`, de toute jauge sans lui. MDG 14 l.143-179 ; MDG 15 l.97-124 ; HEPG 09 l.143-150 */
+/** L'op `jauge`, d'une jauge que tient `porteur`, de toute jauge sans lui. MDG 14 l.143-178 ; MDG 15 l.97-124 ; HEPG 09 l.143-150 */
 const opJaugeDe = <P extends 'personnage' | undefined = undefined>(porteur?: P) => z.union([
   marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), delta: effetSigneSchema }), { op: { label: "opération"  }, jauge: { label: "jauge" }, delta: { label: "variation" } }), 'opJaugeDe', 'variation'),
   marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), score: z.number().int() }), { op: { label: "opération"  }, jauge: { label: "jauge" }, score: { label: "score atteint" } }), 'opJaugeDe', 'score'),
@@ -1652,10 +1652,10 @@ const DECLARATIONS_D_OPS = {
    *  `extensionM` mètres le rayon de toute source de lumière, répété par Niveau. `LDB 11 l.176` ; `CRB 021 l.432` */
   visionNocturne: nommerChamps(z.strictObject({ op: z.literal('visionNocturne'), porteeM: z.number().min(0), extensionM: z.number().min(0) }), { op: { label: "opération" }, porteeM: { label: "portée claire (m)" }, extensionM: { label: "extension des lumières (m)" } }),
   /** `percerLesVapeurs` — passif : le regard du porteur traverse le brouillard, la brume et la fumée ; `magiques`, celles d'un
-   *  Sort aussi. MDG 06 l.259 ; DPG 34 l.183 */
+   *  Sort aussi. MDG 06 l.261 ; DPG 34 l.183 */
   percerLesVapeurs: nommerChamps(z.strictObject({ op: z.literal('percerLesVapeurs'), magiques: z.literal(true).optional() }), { op: { label: "opération" }, magiques: { label: "vapeurs magiques comprises" } }),
   /** `visionLointaine` : passif, le porteur voit jusqu'à `porteeM` mètres sous une lumière ambiante pleine (`spectateurDe`).
-   *  MDG 06 l.263 ; DPG 34 l.195 */
+   *  MDG 06 l.265 ; DPG 34 l.195 */
   visionLointaine: nommerChamps(z.strictObject({ op: z.literal('visionLointaine'), porteeM: z.number().min(1) }), { op: { label: "opération" }, porteeM: { label: "portée (m)" } }),
   /** `traverserLesObstacles` : passif, à la Marche, le porteur passe les obstacles solides (`moveEnv`). DPG 34 l.255 */
   traverserLesObstacles: nommerChamps(z.strictObject({ op: z.literal('traverserLesObstacles') }), { op: { label: "opération" } }),
@@ -1713,7 +1713,7 @@ const DECLARATIONS_D_OPS = {
     id: refDEtatSchema,
     value: formulaSchema.optional(),
     valuePerSL: perSLSchema.optional(),
-    /** L'État que donne une vapeur magique au regard qui ne la perce pas. MDG 06 l.259 ; DPG 34 l.183 */
+    /** L'État que donne une vapeur magique au regard qui ne la perce pas. MDG 06 l.261 ; DPG 34 l.183 */
     vapeur: z.literal(true).optional(),
     perRound: z.boolean().optional(),
     durationRounds: formulaSchema.optional(),
@@ -2623,7 +2623,7 @@ const DECLARATIONS_D_OPS = {
     op: { label: "opération" }, durationRounds: META_D_ECHEANCE.durationRounds,
   }),
   /** `offTerrainMod` — passif POSITIONNEL : hors de son terrain d'ÉLECTION, le porteur subit un M
-   *  IMPOSÉ (`mSet`, Créature marine MDG 16 l.17 « son M tombe à 1 » ; Aquatique MSRC 15 l.139 → 0),
+   *  IMPOSÉ (`mSet`, Créature marine MDG 16 l.17 « son M tombe à 1 » ; Aquatique MSRC 15 l.150 → 0),
    *  un malus de DR à TOUS ses Tests (`testDR`) et/ou la suffocation (`suffocates`). Le terrain se
    *  désigne par `ref('terrain')` : un terrain inconnu est refusé AU PARSE. */
   offTerrainMod: nommerChamps(z.strictObject({
@@ -4642,7 +4642,7 @@ const champsDuTestAvantLaDecision = {
   vsStatus: statutSchema.optional(),
   /** LDB 08 l.46/50. */
   avisSurLeStatut: enumNomme({ favorable: 'Favorable', hostile: 'Hostile' }).optional(),
-  /** MSRC 15 l.149-159 */
+  /** MSRC 15 l.160-170 */
   vsCapricieux: z.boolean().optional(),
 };
 

@@ -9948,11 +9948,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.307) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.309) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
     "source": {
       "book": "mer-des-griffes",
       "page": 149,
-      "note": "MDG 16 l.307"
+      "note": "MDG 16 l.309"
     }
   },
   {
@@ -10584,11 +10584,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.411) : Encombrement posé sur le repère Spiritueux, pinte, Enc 0 (LDB 66 l.17). Arbitrage du 2026-11-16 (#4202) : « Un Test, l'échec vaut deux verres ». Difficulté de consommation Intermédiaire retenue pour le Test unique (LDB 09 l.475, MDG 16 l.411).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.413) : Encombrement posé sur le repère Spiritueux, pinte, Enc 0 (LDB 66 l.17). Arbitrage du 2026-11-16 (#4202) : « Un Test, l'échec vaut deux verres ». Difficulté de consommation Intermédiaire retenue pour le Test unique (LDB 09 l.475, MDG 16 l.413).",
     "source": {
       "book": "mer-des-griffes",
       "page": 152,
-      "note": "MDG 16 l.411"
+      "note": "MDG 16 l.413"
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -12740,11 +12740,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.364) : Encombrement posé sur le repère Télescope, Enc 0 (LDB 67 l.61).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.366) : Encombrement posé sur le repère Télescope, Enc 0 (LDB 67 l.61).",
     "source": {
       "book": "mer-des-griffes",
       "page": 151,
-      "note": "MDG 16 l.364"
+      "note": "MDG 16 l.366"
     }
   },
   {
@@ -24271,7 +24271,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 15,
-      "note": "ZI 01 l.153"
+      "note": "ZI 01 l.175"
     },
     "shape": {
       "id": "lance"
@@ -24297,7 +24297,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 15,
-      "note": "ZI 01 l.167"
+      "note": "ZI 01 l.189"
     },
     "shape": {
       "id": "baton"
@@ -25008,7 +25008,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 149,
-      "note": "MDG 16 l.321-327"
+      "note": "MDG 16 l.323-329"
     },
     "shape": {
       "id": "pertuisane"
@@ -25074,7 +25074,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 157,
-      "note": "MDG 16 l.508-513"
+      "note": "MDG 16 l.510-515"
     },
     "shape": {
       "id": "pistolet_griffon"
@@ -41948,7 +41948,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 99,
-      "note": "ZI 13 l.276-316"
+      "note": "ZI 13 l.275-316"
     },
     "specsSource": "creatures"
   },

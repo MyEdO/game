@@ -1,6 +1,6 @@
 /**
  * Un objet inanimé (`isInanimate` : structure, véhicule, objet, pièce inerte) ne lance que le Test de sa
- * Caractéristique d'objet, l'Endurance, sans Compétence (MDG 12 l.85 ; MDG 13 l.125, l.651 ; MDG 16 l.327) ; un
+ * Caractéristique d'objet, l'Endurance, sans Compétence (MDG 12 l.85 ; MDG 13 l.125, l.651 ; MDG 16 l.329) ; un
  * Test opposé exige que les deux adversaires fassent un Test (LDB 12 l.160) ; une attaque contre le bateau hors
  * équipage touche automatiquement (MDG 13 l.612). Ni Distraire, ni Intimider, ni Commandement ne visent une coque ;
  * un `choix` qui ouvre un Test que la coque ne lance pas n'est ni offert ni pris ; une coque ne se défend pas d'une
@@ -40,7 +40,7 @@ const RIEN: Flow = { kind: 'sequence', etapes: [] };
 const RENVERSER: Flow = { kind: 'choix', invite: 'Renverser', options: [{ id: 'oui', label: 'Oui', cout: { en: 'avantage', points: 2 }, flow: { kind: 'test', test: { characteristic: 'force', skill: { id: 'athletisme' }, opposed: { attacker: 'force', attackerSkill: { id: 'athletisme' }, attackerLabel: 'Force/Athlétisme' } }, reussite: RIEN, echec: poser('a-terre') } }, { id: 'non', label: 'Non' }] };
 /** Un Test de Résistance subi par la victime (lotus noir, LDB 71 l.31). */
 const RESISTER: Flow = { kind: 'test', test: { characteristic: 'endurance', skill: { id: 'resistance' }, difficulty: 'complexe' }, reussite: RIEN, echec: poser('empoisonne') };
-/** Le Test d'Endurance d'une coque (trident de Triton, MDG 16 l.327). */
+/** Le Test d'Endurance d'une coque (trident de Triton, MDG 16 l.329). */
 const ENDURER: Flow = { kind: 'test', test: { characteristic: 'endurance', difficulty: 'complexe' }, reussite: RIEN, echec: poser('a-terre') };
 
 /** Un sort que sa cible oppose par sa Force Mentale (Fauche-démon, LDB 48 l.331). */
@@ -138,7 +138,7 @@ describe('un objet inanimé ne lance que le Test de sa Caractéristique d’obje
     expect([stacks(lu(coqueEnnemie.id), 'empoisonne', cat), stacks(lu(e2.id), 'empoisonne', cat)]).toEqual([0, 1]);
   });
 
-  it('témoin : le Test d’Endurance sans Compétence (MDG 16 l.327) se jette toujours par la coque', () => {
+  it('témoin : le Test d’Endurance sans Compétence (MDG 16 l.329) se jette toujours par la coque', () => {
     const { e, coqueEnnemie, lu } = terrain();
     imposerLesD100(100);
     jouer(e, coqueEnnemie, ENDURER);

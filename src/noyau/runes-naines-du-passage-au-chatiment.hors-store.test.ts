@@ -151,7 +151,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     expect([cas(), cas(CACHE)]).toEqual([[CLAIR, CLAIR, CLAIR], [MASQUE, CLAIR, CLAIR]]);
   });
 
-  it('Vision lointaine : 1,5, 2 puis 4 milles au jour, rien de plus la nuit (MDG 06 l.263 ; l.195)', () => {
+  it('Vision lointaine : 1,5, 2 puis 4 milles au jour, rien de plus la nuit (MDG 06 l.265 ; l.197)', () => {
     const rayon = (n: number, heure: number) => spectateurDe({ ...emptyScene('lande', 40, 3), metresPerTile: 2 }, heure, [corps('h', 0, { items: n ? [grave(LOIN, n)] : [] })], { x: 0, y: 0 }, cat).radiusTiles;
     expect([1, 2, 3].map((n) => rayon(n, JOUR))).toEqual([1200, 1600, 3200]);
     expect([rayon(3, 0), rayon(0, JOUR)]).toEqual([rayon(0, 0), 40]);
