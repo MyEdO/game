@@ -3,9 +3,9 @@
 import { z } from 'zod';
 import { COUCHES_DE_PAYSAGE } from '../paysages';
 import { structureDuDomaine } from './interne/domaine';
-import { nommerChamps } from './meta';
+import { nommerChamps, nommerNoeud } from './meta';
 import { entreeDe } from '../catalogue/catalogue';
-import { affinerAvecCatalogues, recordDIds, ref, refOuSpec } from './ref';
+import { affinerAvecCatalogues, idDe, recordDIds, ref, refOuSpec } from './ref';
 import { difficultySchema, enumNomme, maisonSchema, sourceRefSchema, tirageSchema } from './valeurs';
 
 /** Une voie d'un véhicule, et le Mouvement et la longueur qu'elle lui fixe. MSRC 07 l.172-182 ; MDG 13 l.9 */
@@ -26,6 +26,20 @@ export const materielDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strict
   objet: ref('trapping'),
   nombre: z.number().int().positive(),
 }), { objet: { label: 'objet' }, nombre: { label: 'nombre' } }), { raison: 'le matériel de bord d’un véhicule du catalogue', ticket: 7421 });
+
+/** Le bord où siège une pièce d'artillerie montée. MDG 12 */
+export const posteSideSchema = enumNomme({ proue: 'Proue', tribord: 'Tribord', poupe: 'Poupe', babord: 'Bâbord' });
+
+/** Une pièce d'artillerie montée : l'engin, son bord, son coffre. MDG 12-13 */
+export const pieceMonteeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  engin: ref(idDe('engin', undefined, { nue: true })),
+  /** Absent : pivot libre (`inFireArc`). */
+  side: posteSideSchema.optional(),
+  /** Le coffre de la pièce : chaque munition du catalogue par son id, sa quantité. MDG 12 l.410-424 */
+  ammo: recordDIds('trapping', nommerNoeud(z.number().int().min(1), { nom: 'quantité' }), 'ammunition').optional(),
+}), { engin: { label: 'pièce' }, side: { label: 'côté' }, ammo: { label: 'munitions', texte: { regime: 'technique' } } }), { raison: 'les pièces d’artillerie montées de série sur un véhicule du catalogue', ticket: 7421 });
+
+export type PieceMontee = z.output<typeof pieceMonteeSchema>;
 
 /** La propulsion qu'une Amélioration ajoute au bateau. MDG 12 l.311 ; MSRC 12 l.255 */
 export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strictObject({

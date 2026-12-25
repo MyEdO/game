@@ -11,6 +11,7 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { critiquesDeLaTable } from '../data/schemas/catalogue/shipCriticals';
 import { isOutOfAction, poserLEtat, recoveredStacks, retirerLesPions, retirerLEtat } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
+import type { CampaignVessel } from './etat';
 import { feuDeLaCoque, foyersDeLaCoque, gestesDExtinction, intensiteDuFoyer, particularitesDuFoyer, type GesteDExtinction } from '../engine/feuDeCoque';
 import { entreeDeSansObjet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
@@ -196,7 +197,7 @@ function eteindre(get: Get, set: Set, step: CascadeStep, i: Incendie & { geste: 
     return [...(objet ? [] : etouffer(get, coque, lieu, recoveredStacks(sl, intensiteDuFoyer(coque, lieu), success))), ...apresLeGeste(get, set, i, coque)];
   }
   coque.materielUse = { ...coque.materielUse, [objet]: (coque.materielUse?.[objet] ?? 0) + 1 };
-  if (estLeNavireDeCampagne(coque, get().vessel)) fixerLUsureDuMateriel(get, set, coque.materielUse);
+  if (estLeNavireDeCampagne(coque, get().vessel)) fixerLUsureDuMateriel(get, set, { materielUse: coque.materielUse });
   pushStep(set, () => dieStep({
     id: idDansLaSequence(get, `de-d-extinction-${step.actorId}`), kind: 'deDExtinction', icon: 'navigation/des', actorId: step.actorId,
     label: stepPrecision(t('step.extinction'), nomDuLieu(get, lieu)), spec: extinction.retire.dice,
@@ -205,10 +206,10 @@ function eteindre(get: Get, set: Set, step: CascadeStep, i: Incendie & { geste: 
   return [];
 }
 
-/** L'usure `materielUse` du matériel de bord, écrite au navire de campagne. EER 014 l.79 */
-export function fixerLUsureDuMateriel(get: Get, set: Set, materielUse: Combatant['materielUse']): void {
+/** L'`usure` du matériel de bord ou de l'armement, écrite au navire de campagne. EER 014 l.79 ; MDG 12 l.410-424 */
+export function fixerLUsureDuMateriel(get: Get, set: Set, usure: Pick<CampaignVessel, 'materielUse' | 'armement'>): void {
   const { vessel } = get();
-  if (vessel) set({ vessel: { ...vessel, materielUse } });
+  if (vessel) set({ vessel: { ...vessel, ...usure } });
 }
 
 /** Plus rien ne brûle à bord de `coque`. */

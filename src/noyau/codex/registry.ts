@@ -246,6 +246,7 @@ import { terrainStopsOrdonnes } from '../monde/terrain';
 import { pluriel, t as tr, type MsgKey } from '../../i18n'; // alias : `t` est un identifiant local très fréquent ici (traits, talents, tables)
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import { libelleDElan } from '../../engine/elan';
+import { libelleDuBord } from '../monde/fireArc';
 
 /** Les états de campagne du Codex : aucun. Le Codex ne projette que `src/data`, jamais une couche de
  *  campagne (#767) — ses conditions `etat` se disent par leur id. */
@@ -3102,6 +3103,13 @@ const CODEX_SPECS = {
       ),
       // EER 014 l.43 ; DPG 29 l.52, l.66
       sections: sections({
+        title: tr('codex.vehicule.armement'), layout: 'list',
+        rows: (v.armement ?? []).map(({ engin, side, ammo }): CodexRow => {
+          const nom = libelleDUnEnginAuCodex(engin.id, cat);
+          const coffre = Object.entries(ammo ?? {}).map(([id, n]) => `${n} ${refLabelAuCatalogue('trappings', { id }, undefined, cat)}`);
+          return { t: 'ref', category: 'siegeEngines', id: engin.id, label: nom, show: nom, badge: join(side && libelleDuBord(side), ...coffre) ?? undefined };
+        }),
+      }, {
         title: tr('codex.vehicule.carburant'), layout: 'list',
         rows: (v.propulsions ?? []).flatMap(({ propulsion, carburant }) => (carburant ? [{
           t: 'kv', k: refLabelAuCatalogue('propulsions', propulsion, undefined, cat),

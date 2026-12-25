@@ -1026,6 +1026,16 @@ export function ligneDeLocalisationVisee(
   return l && montantDe(l) ? l : null;
 }
 
+/** Les lignes que le service d'une pièce pose à son tir (`armeServie`), seul ou en bordée. MDG 12 l.460 ; ADE II 08 l.233 ; DPG 27 l.7 */
+export function lignesDuService(weapon: Weapon, cat: Catalogue): LigneDeModificateur[] {
+  const { crewedTohitPenalty, crewTeamIncomplete, servantsManquants } = weapon;
+  return [
+    crewedTohitPenalty ? { label: 'Sous-effectif (Défaut redoublé)', value: crewedTohitPenalty, famille: 'jet', ref: { category: 'qualities', id: 'arme-d-equipe' } } satisfies ModLine : null,
+    crewTeamIncomplete ? ligneDeRegle('equipe-incomplete-machine-de-guerre', 'equipe-incomplete', undefined, cat) : null,
+    servantsManquants ? ligneDeRegle('servants-manquants', 'par-servant', { ajuste: (parServant) => parServant * servantsManquants }, cat) : null,
+  ].filter((l) => l !== null);
+}
+
 /**
  * Modificateurs étiquetés d'un Test d'attaque (source UNIQUE : le moteur les somme pour le jet,
  * l'UI les affiche), rangés par colonne : la valeur et le DR. Les valeurs des règles chiffrées se lisent dans leur
@@ -1089,11 +1099,7 @@ export function attackModifiers(
     const q = attackModQualityIds(weapon, cat);
     out.mods.push({ label: 'Précise', value: precise, famille: 'jet', ref: q.length === 1 ? { category: 'qualities', id: q[0] } : undefined });
   }
-  // Arme d'équipe en sous-effectif re-recevant un Défaut déjà porté (MDG 12 l.460), baké sur l'arme tirée
-  // par `crewedFireWeapon` (≠ le −1 DR d'Imprécise, qui reste sur la qualité).
-  if (weapon.crewedTohitPenalty) out.mods.push({ label: 'Sous-effectif (Défaut redoublé)', value: weapon.crewedTohitPenalty, famille: 'jet', ref: { category: 'qualities', id: 'arme-d-equipe' } });
-  // Machine de guerre en Équipe incomplète (ADE II 8 l.233), baké par `warMachineFireWeapon`.
-  if (weapon.crewTeamIncomplete) verser(out, ligneDeRegle('equipe-incomplete-machine-de-guerre', 'equipe-incomplete', undefined, cat));
+  verser(out, ...lignesDuService(weapon, cat));
   const visee = opts.emplacement ?? localisationDuCoup(attacker, weapon, opts.location);
   if (visee) verser(out, ligneDeLocalisationVisee(attacker, target, weapon, visee, opts.solde, cat));
   verser(out, ligneDArmeHorsDeSaTaille(attacker, weapon, cat));

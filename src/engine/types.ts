@@ -455,6 +455,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
    *  DISTINCTE de `crewedTohitPenalty` (AA, Défaut redoublé). Posé par `warMachineFireWeapon`
    *  (engine/warMachineCrew.ts) ; `attackModifiers` en lit la pénalité dans la fiche de la règle. */
   crewTeamIncomplete?: true;
+  /** Servants qui manquent à une pièce `malusParServant`, ou sans sa Compétence (`firedWeapon`). DPG 27 l.7 */
+  servantsManquants?: number;
   /** Entité SOURCE de cette arme (sort, talent, trait, objet, maladie…) — ancrage de règle GÉNÉRAL,
    *  au-delà du seul cas des sorts (`sourceSpellId`). Absent = source non propagée par le déclencheur :
    *  la pastille s'affiche alors nue (cf. `chipCodex`), régime RÉSIDUEL gardé par
@@ -2165,7 +2167,7 @@ export interface Combatant {
   modeDeTouche?: ModeDeTouche;
   /** Les passifs qu'un AUTRE porteur projette sur ce combattant (`passifsProjetesSuivis`, `noyau/transitionDuJeu.ts`) : ceux
    *  des AURAS à portée desquelles il se trouve (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411 ; ADE3 71 l.15), et ceux que les paliers des jauges
-   *  du navire donnent au rôle qu'il tient à bord (`passifsDesRolesABord` ; MDG 14 l.187-202). Lu par `combatTestPenaltyParts` (pool des auras,
+   *  du navire donnent au rôle qu'il tient à bord (`passifsDesRolesABord` ; MDG 14 l.187-202), et ceux de la coque qui le porte (`passifsDesCoques` ; DPG 29 l.66). Lu par `combatTestPenaltyParts` (pool des auras,
    *  LDB 85 l.262), par `drPassifs` (`testMod` en DR) et par `skillDRBonus`/`charDRBonusOf`, ses Talents octroyés par
    *  `effectiveTalents`. Dérivés, jamais persistés (`snapshotSave`). Chaque op voyage
    *  emballée en `PassiveMod` : son `src` porte le trait, l'effet ou la jauge émetteurs, ce qui NOMME la chip du jet. */

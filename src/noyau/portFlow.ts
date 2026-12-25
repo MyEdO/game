@@ -23,6 +23,7 @@ import { ouvrirEtal, ouvrirLeLot, rangerLEtal, type ContextesDeLot, type EtatDeL
 import { accosteEnToutLieu, commerceDuLieu, lieuDuGroupe, placeById, portDuLieu, visiblePlaces, type MapPlace } from './worldMap';
 import { materielDeBord } from '../engine/feuDeCoque';
 import { fixerLUsureDuMateriel } from './incendieDeCoque';
+import { regarnirLArmement } from './monde/coqueDeCampagne';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { bumpSL, estJete } from '../engine/tests';
 import { entreeDeFait, faitDEquipage, type Applique } from '../engine/faits';
@@ -758,20 +759,30 @@ function carburantsAchetables(s: Jeu, vessel: CampaignVessel, cat: Catalogue): {
   });
 }
 
-/** Le matériel de bord entamé qui se remplace (`materielDeBord`), au prix du catalogue, `max` pièces au plus. EER 014 l.79 */
-const materielARemplacer = (vessel: CampaignVessel, cat: Catalogue): DevisDAvitaillement['materiel'] =>
-  materielDeBord({ creatureId: vessel.vehicleId, materielUse: vessel.materielUse }, cat).flatMap(({ objet: id, usages, total, restants }) => {
-    const max = Math.ceil((total - restants) / usages);
-    return max ? [{ id, max, prix: priceToMoney(entreeDe('trappings', id, cat)?.price ?? null) }] : [];
-  });
+/** Le matériel de bord entamé (`materielDeBord`), les pièces d'artillerie perdues et les munitions qui manquent aux coffres
+ *  (`regarnirLArmement`), qui se remplacent, au prix du catalogue, `max` unités au plus. EER 014 l.79 ; MDG 12 l.410-424 */
+const materielARemplacer = (vessel: CampaignVessel, quantites: QuantitesDeVivres, cat: Catalogue): MaterielARemplacer[] => {
+  const { pieces, munitions } = regarnirLArmement(vessel, quantites, cat);
+  const objets = (id: Id<'trapping'>, max: number): MaterielARemplacer[] =>
+    (max ? [{ categorie: 'trappings', id, max, prix: priceToMoney(entreeDe('trappings', id, cat)?.price ?? null) }] : []);
+  return [
+    ...materielDeBord({ creatureId: vessel.vehicleId, materielUse: vessel.materielUse }, cat)
+      .flatMap(({ objet, usages, total, restants }) => objets(objet, Math.ceil((total - restants) / usages))),
+    ...[...pieces].map(([id, max]): MaterielARemplacer => ({ categorie: 'siegeEngines', id, max, prix: garanti(entreeDe('siegeEngines', id, cat), id, 'pièce de série').price })),
+    ...[...munitions].flatMap(([id, max]) => objets(id, max)),
+  ];
+};
+
+/** Un article que le quai remplace, dans son catalogue. EER 014 l.79 ; MDG 12 l.410-424 */
+export type MaterielARemplacer = { prix: Money; max: number } & ({ categorie: 'trappings'; id: Id<'trapping'> } | { categorie: 'siegeEngines'; id: Id<'engin'> });
 
 /** Devis d'AVITAILLEMENT de la cale à quai : `quantites` rations-jour par vivre (`vivresAchetables`), `tonneaux`
- *  tonneaux d'eau douce au prix du catalogue, et, dans un lieu qui commerce (`commerceDuLieu`), les pièces du matériel de
- *  bord (`materielARemplacer`), prises dans `quantites`, et `carburants` (`carburantsAchetables`) ; `refus` est `null` quand l'achat passe, `refusDuCarburant` avant toute quantité.
+ *  tonneaux d'eau douce au prix du catalogue, et, dans un lieu qui commerce (`commerceDuLieu`), le matériel de bord et
+ *  l'armement (`materielARemplacer`), prises dans `quantites`, et `carburants` (`carburantsAchetables`) ; `refus` est `null` quand l'achat passe, `refusDuCarburant` avant toute quantité.
  *  SOURCE UNIQUE d'`avitaillerLeNavire` et de l'écran d'escale. PUR.
  *  LDB 22 l.64 ; CRB 046 l.89 ; MDG 14 l.238, l.248-252 ; MDG 15 l.261 ; EER 014 l.43, l.79 */
 export interface DevisDAvitaillement {
-  vivres: { id: Id<'trapping'>; prix: Money }[]; tonneau: Money; materiel: { id: Id<'trapping'>; prix: Money; max: number }[]; carburants: { id: Id<'cargo'>; prixGold: number }[]; total: Money;
+  vivres: { id: Id<'trapping'>; prix: Money }[]; tonneau: Money; materiel: MaterielARemplacer[]; carburants: { id: Id<'cargo'>; prixGold: number }[]; total: Money;
   refus: RaisonDuRefus | null; refusDuCarburant: RaisonDuRefus | null;
 }
 
@@ -781,7 +792,7 @@ export function devisDAvitaillement(s: Jeu & Partial<CatalogueDeLaPartie>, quant
   const { id } = navigationMaritime(cat).longsVoyages.tonneauDeCale;
   const tonneau = priceToMoney(garanti(entreeDe('trappings', id, cat), id, 'objet de cale').price ?? null);
   const vivres = vessel ? vivresAchetables(vessel, facteurDuPrixDesAliments(s), cat) : [];
-  const materiel = vessel ? materielARemplacer(vessel, cat) : [];
+  const materiel = vessel ? materielARemplacer(vessel, quantites, cat) : [];
   const demandes = (Object.entries(quantites) as [Id<'trapping'>, number][]).map(([id, n]) => {
     const piece = materiel.find((m) => m.id === id);
     const prix = piece && n > piece.max ? undefined : (piece ?? vivres.find((v) => v.id === id))?.prix;
@@ -810,26 +821,28 @@ export function devisDAvitaillement(s: Jeu & Partial<CatalogueDeLaPartie>, quant
   return { vivres, tonneau, materiel, carburants: enVente, total, refus, refusDuCarburant };
 }
 
-/** Chaque pièce achetée rend ses usages au matériel de bord. EER 014 l.79 */
+/** Chaque article acheté rend ses usages au matériel de bord, ou sa place à l'armement. EER 014 l.79 ; MDG 12 l.410-424 */
 function remplacerLeMateriel(get: Get, set: Set, quantites: QuantitesDeVivres): void {
   const { vessel, catalogue } = get();
-  if (!vessel?.materielUse) return;
-  fixerLUsureDuMateriel(get, set, Object.fromEntries(materielDeBord({ creatureId: vessel.vehicleId, materielUse: vessel.materielUse }, catalogue)
-    .map(({ objet, usages, total, restants }) => [objet, Math.max(0, total - restants - (quantites[objet] ?? 0) * usages)])));
+  if (!vessel) return;
+  fixerLUsureDuMateriel(get, set, {
+    ...(vessel.materielUse ? { materielUse: Object.fromEntries(materielDeBord({ creatureId: vessel.vehicleId, materielUse: vessel.materielUse }, catalogue)
+      .map(({ objet, usages, total, restants }) => [objet, Math.max(0, total - restants - (quantites[objet] ?? 0) * usages)])) } : {}),
+    ...(vessel.armement ? { armement: regarnirLArmement(vessel, quantites, catalogue).armement } : {}),
+  });
 }
 
 /** AVITAILLEMENT de la cale à quai : le groupe paie le devis (`devisDAvitaillement`), chaque vivre va à sa part des
- *  vivres de la cale, les tonneaux à son eau douce, chaque carburant à sa cargaison, chaque pièce à son matériel de bord. Renvoie le journal.
+ *  vivres de la cale, les tonneaux à son eau douce, chaque carburant à sa cargaison, chaque article à son matériel de bord ou à l'armement. Renvoie le journal.
  *  MDG 14 l.238-252 ; MDG 15 l.261 ; EER 014 l.43, l.79 */
 export function avitaillerLeNavire(get: Get, set: Set, quantites: QuantitesDeVivres, tonneaux: number, carburants: QuantitesDeCarburant = {}): EntreeDuJournal[] {
   const devis = devisDAvitaillement(get(), quantites, tonneaux, carburants);
   if (devis.refus) { refuserGeste(get, set, devis.refus); return []; }
   const debits = garanti(payFromGroup(get, set, devis.total, { motif: 'avitaillement' }), 'avitaillement', 'débit de l’avitaillement que le devis couvre');
-  const achats = (Object.entries(quantites) as [Id<'trapping'>, number][]).filter(([id, n]) => n > 0 && !devis.materiel.some((m) => m.id === id));
   remplacerLeMateriel(get, set, quantites);
   const source = { libelle: t('ecran.escale.avitailler') };
   const lines = [
-    ...achats.flatMap(([id, n]) => ajouterDesRations(get, set, n, id, source)),
+    ...devis.vivres.flatMap(({ id }) => (quantites[id] ? ajouterDesRations(get, set, quantites[id], id, source) : [])),
     ...(tonneaux > 0 ? ajouterDeLEau(get, set, tonneaux, source) : []),
     ...devis.carburants.flatMap(({ id, prixGold }) => {
       const enc = carburants[id];

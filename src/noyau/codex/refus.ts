@@ -225,7 +225,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
       return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat), jour: formatJourImperial(r.jour * MINUTES_PER_DAY, cat) };
     case 'bradageRefuse': case 'dumpRefused': case 'carburantHorsVente': case 'cargaisonIllicite': return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat) };
     case 'sansMaterielDeBord': return { objet: refLabel('trappings', r.objet, undefined, cat) };
-    case 'vivreHorsVente': return { vivre: refLabel('trappings', r.vivre, undefined, cat) };
+    case 'vivreHorsVente': return { vivre: refLabel(entreeDe('siegeEngines', r.vivre.id, cat) ? 'siegeEngines' : 'trappings', r.vivre, undefined, cat) };
     case 'upgradeIsTrait': case 'upgradeNoPrice': case 'upgradeEmbedded': case 'upgradeNeedsShipyard':
       return { amelioration: refLabel('navalTraits', r.amelioration, undefined, cat) };
     case 'challengerAbsent': case 'adversaireAbsent': case 'equipeSansCoequipier': case 'coequipierHorsEquipe':

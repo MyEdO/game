@@ -42,6 +42,7 @@ import {
 } from '../worldMap';
 import { allureRefusee, type OrdreDeCampagne } from '../tourDeCampagne';
 import { z } from 'zod';
+import { pieceMonteeSchema } from '../../data/schemas/grammaire/deplacement';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import {
@@ -519,6 +520,10 @@ function lotsAdmis(lots: unknown, cat: Catalogue): boolean {
 const cargaisonsRefusees = (data: DonneesDeSave, cat: Catalogue): boolean =>
   [data.vessel?.cargo, ...(data.possessions ?? []).map((p) => p.cargo)].some((lots) => lots !== undefined && !lotsAdmis(lots, cat));
 
+/** L'armement du navire de campagne de `data` est-il refusé (`pieceMonteeSchema`) ? MDG 12 l.410-424 */
+const armementRefuse = ({ vessel }: DonneesDeSave, cat: Catalogue): boolean =>
+  vessel?.armement !== undefined && !parserSousCatalogue(z.array(pieceMonteeSchema), vessel.armement, cat).success;
+
 /** L'échange de ravitaillement d'un lieu (`EtatDeJeu.ravitaillementEchange`) à la frontière de la save : un entier non
  *  nul. Lustria 86 l.37, l.40 ; MyEdO/game#5480 */
 const echangeDuLieuSchema = z.int().refine((n) => n !== 0);
@@ -841,7 +846,7 @@ function detenusRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean
  *  tenue (`Objective.tenue`) hors de sa forme ou datée à venir (MyEdO/game#7216), son tirage ou celui d'un établissement (`Objective.tirage`, `PlaceService.tirage`) par sa porte
  *  (`tirageDuGenerateurSchema`), une
  *  expédition de compagnie (`Compagnie.pilotage.expedition`) dont le site ne résout pas ou dont le fait de départ manque à
- *  l'archive des faits du tour (MyEdO/game#7014), un objet (`objetsRefuses`), la cargaison d'un porteur (`cargaisonsRefusees`), une rumeur commerciale (`rumeursRefusees`), le grief qui a levé une compagnie
+ *  l'archive des faits du tour (MyEdO/game#7014), un objet (`objetsRefuses`), la cargaison d'un porteur (`cargaisonsRefusees`), l'armement du navire (`armementRefuse`), une rumeur commerciale (`rumeursRefusees`), le grief qui a levé une compagnie
  *  (`Compagnie.pilotage.grief`) hors de sa forme (MyEdO/game#6501) ou dont le foyer ne résout pas (MyEdO/game#7224), le repaire dont elle est une équipe (`Compagnie.pilotage.equipe`) hors de sa forme (MyEdO/game#7728), la minute depuis laquelle elle ne tient rien
  *  (`Compagnie.pilotage.libreDepuis`) hors de sa forme ou à venir (MyEdO/game#7022), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
@@ -862,7 +867,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     ...Object.values(data.tenants ?? {}).flatMap((tenant) => (tenant && 'faction' in tenant ? [tenant.faction.id] : [])),
     ...Object.entries(data.attitudes ?? {}).flatMap(([de, envers]) => [de, ...Object.keys(envers ?? {})]),
   ];
-  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsDEtapeRefuses(data) || etatsParLieuRefuses(data, cat) || sitesRefuses(data, cat) || objetsRefuses(data, cat) || cargaisonsRefusees(data, cat) || rumeursRefusees(data, cat)
+  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsDEtapeRefuses(data) || etatsParLieuRefuses(data, cat) || sitesRefuses(data, cat) || objetsRefuses(data, cat) || cargaisonsRefusees(data, cat) || armementRefuse(data, cat) || rumeursRefusees(data, cat)
     || evenementsDInterludeRefuses(data, cat) || entreprisesRefusees(data, cat)
     || entreprisesDeDepartRefusees(data, cat)) return true;
   if (!services.every((sv) => parserSousCatalogue(tenueDuNoeudSchema, sv, cat).success)

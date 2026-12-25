@@ -42,6 +42,7 @@ import { scenario as conditionsEtendues } from '../../scenes/test-scenarios/98-c
 import { composerLeJeu } from '../../hote/catalogue';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { moralDeTest } from '../../engine/moralDeTest.testkit';
+import { sauverLeBanc } from './save.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -390,4 +391,13 @@ describe('le point de reprise — l’arrivée dans une autre scène d’une cam
     expect(pointDeRepriseAGarder({ ...calme, campaignDoc: { ...campagne, projet: null } }, 0), 'un scénario de test').toBe(false);
     expect(pointDeRepriseAGarder({ ...calme, campaignDoc: null }, 0), 'aucun paquet').toBe(false);
   });
+});
+
+it('une pièce, un bord ou une munition inconnus à l’armement du navire refusent la save (MDG 12 l.410-424)', () => {
+  const lue = (plus: object) => {
+    const banc = ouvrirLeBanc({ etat: { vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), armement: [{ engin: { id: 'canon-moyen' }, side: 'tribord', ammo: { 'boulet-et-poudre': 3 }, ...plus }] } as never } });
+    const save = lireSave(sauverLeBanc(banc), null, banc.getState().catalogue);
+    return typeof save === 'string' ? save : save.data.vessel!.armement!.length;
+  };
+  expect([{}, { engin: { id: 'inconnu' } }, { side: 'inconnu' }, { ammo: { inconnu: 1 } }, { ammo: { 'boulet-et-poudre': 0 } }].map(lue)).toEqual([1, ...Array(4).fill('sceneInvalide')]);
 });

@@ -112,6 +112,7 @@ const LIVRE: Required<TableDuCoeur> = {
   },
   'allonge-longueur-d-arme': { 'arme-plus-longue': { mod: -10, ref: 'LDB 62 l.172' } },
   'equipe-incomplete-machine-de-guerre': { 'equipe-incomplete': { mod: -20, ref: 'ADE II 8 l.233' } },
+  'servants-manquants': { 'par-servant': { mod: -10, ref: 'DPG 27 l.7' } },
   avantage: { 'par-point': { mod: 10, ref: 'LDB 14 l.215' } },
   'allure-forcee-attelage': { 'par-km': { mod: -10, ref: 'EDOC 07 l.229' } },
   'faim-et-soif': { 'test-suivant': { mod: -10, ref: 'LDB 18 l.338' } },

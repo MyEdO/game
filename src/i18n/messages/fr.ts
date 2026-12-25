@@ -8049,6 +8049,7 @@ export const fr = {
   'codex.vehicule.cargaisonBrulee': '{enc} Enc de {cargaison} par {heures} h',
   'codex.vehicule.reservoir': 'Réservoir de {heures} h',
   'codex.vehicule.carburant': 'Carburant',
+  'codex.vehicule.armement': 'Armement',
   'codex.vehicule.savoirDuPilote': 'Savoir du pilote',
   'codex.vehicule.sansSavoir': '{dr} DR sans {competence}',
   'codex.riviere.vitesse': '{pct} % vitesse',

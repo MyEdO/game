@@ -185,7 +185,7 @@ function changerLeCritique(get: Get, set: Set, cle: string, suite: readonly stri
 function userLeMateriel(get: Get, set: Set, objet: string): number {
   const coque = garanti(navireVise(get())?.coque, 'navire', 'coque réparée');
   coque.materielUse = { ...coque.materielUse, [objet]: (coque.materielUse?.[objet] ?? 0) + 1 };
-  fixerLUsureDuMateriel(get, set, coque.materielUse);
+  fixerLUsureDuMateriel(get, set, { materielUse: coque.materielUse });
   return garanti(materielDeBord(coque, get().catalogue).find((m) => m.objet === objet), objet, 'matériel de bord').restants;
 }
 

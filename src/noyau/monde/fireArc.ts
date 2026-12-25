@@ -1,7 +1,7 @@
 /** Les arcs de tir d'un navire, par côté relatif à son cap. MDG 12 l.410, l.428 ; MDG 13 l.262-271 */
 import { rotateDir8, secteurDe, DIR8_ORDER, type Dir8 } from '../../geometry/dir8';
 import type { FireArc } from '../../engine/types';
-import { posteSideSchema } from '../../data/schemas/defs-scenes/scene';
+import { posteSideSchema } from '../../data/schemas/grammaire/deplacement';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 
 /** Le libellé du bord `bord` d'un poste (`posteSideSchema`). */

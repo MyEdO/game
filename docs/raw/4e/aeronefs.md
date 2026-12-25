@@ -11,6 +11,7 @@
 ## Sommaire
 
 - [Profils des aéronefs](#profils-des-aéronefs)
+- [Armement d'un aéronef](#armement-dun-aéronef)
 - [Piloter un aéronef](#piloter-un-aéronef)
 - [Surcharge d'un aéronef](#surcharge-dun-aéronef)
 - [Le vent en vol](#le-vent-en-vol)
@@ -44,6 +45,40 @@ EER imprime le dirigeable moyen au même profil, avec deux Mouvements, 2 ou 6 (E
 yards par Tour au combat et en miles par heure en voyage (DPG 28 l.19).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefsprofils-des-aeronefs)
+
+---
+
+## Armement d'un aéronef
+
+**Source :** DPG 27 l.7 · DPG 29 l.40, l.52-58, l.66 · LDB 85 l.439
+
+> « Small airships […] are often surprisingly well-armed for their size, packing a pair of prow-mounted Breaker Cannons. » — DPG 29 l.40
+
+> « The largest Airships […] are equipped with Organ Gun broadsides. » — DPG 29 l.40
+
+> « Most are equipped with a Steam Gun, but some variants replace this weapon with a Brimstone Gun, or strip out the weapon entirely » — DPG 29 l.54
+
+> « a lighter Clattergun in place of the Gyrocopter's main weapon » — DPG 29 l.56
+
+Toute pièce d'artillerie naine demande ses servants :
+
+> « For each crew member lacking the appropriate skill, or for every skilled crew member below the required number, the Test is made at a (-10) penalty. » — DPG 27 l.7
+
+Le ballon de guerre se voit mal :
+
+> « painted in neutral colours that blend into the sky, imposing a –20 modifier on enemy Perception Tests to spot them » — DPG 29 l.66
+
+**Lecture du jeu** (maison, révisable, #7421). Un appareil porte ses pièces de série tant que sa scène ne lui en donne pas
+d'autres : le petit dirigeable, deux canons Briseurs à dix boulets ; le grand, un canon orgue par bord ; le dirigeable moyen et
+le ballon de guerre, rien. Seul à bord, le pilote en est le premier servant. Premier servant de plusieurs pièces, il passe de l'une
+à l'autre sans Action. L'équipe demandée est l'Indice d'Arme d'équipe de la pièce, un seul servant quand elle n'en a pas ; ce
+malus s'ajoute à ceux du Défaut, à terre comme à bord. Tout combattant en altitude tire « en vol », au −20 du Trait Vol
+(LDB 85 l.439), que DPG 29 l.58 n'écrit que pour le gyrocoptère. Le −20 du ballon de guerre vaut contre la Perception du Test de
+Surprise, pour lui et ceux qu'il porte. Une pièce détruite ou perdue, une munition tirée manquent à la bataille suivante ;
+l'avitaillement les revend, la pièce à son bord, coffre vide. La bordée (MDG 14 l.128) porte les mêmes malus en DR : le −20 du
+tir en vol retire 2 DR au Test d'équipage, chaque servant manquant 1 DR à sa pièce.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eaeronefsarmement-d-un-aeronef)
 
 ---
 

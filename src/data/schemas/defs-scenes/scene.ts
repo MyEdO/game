@@ -97,7 +97,8 @@ import { provenanceDeValeurSchema } from '../grammaire/route';
 import { porteurDuProfil } from '../../../engine/trappingChoices';
 import { refusDesGabarits } from '../../../engine/gabaritsDeCreature';
 import { gabaritAppliqueSchema, type GabaritApplique } from '../grammaire/gabaritDeCreature';
-import { chargeLArme } from '../../../engine/items';
+import { munitionsRefusees } from '../../../engine/items';
+import { pieceMonteeSchema } from '../grammaire/deplacement';
 import { estUnAeronef } from '../../../engine/airNavigation';
 import { capDecorAdmis } from '../props.types';
 import { estUnNavireAPonts, refusDePoseDesPonts } from '../catalogue/poseDesPonts';
@@ -131,14 +132,9 @@ export const rectSchema = nommerChamps(z.strictObject({ x: z.number(), y: z.numb
 /** Offre de couchage d'une scène/zone (`RestPlaces` sans `bord`, réservé au navire de campagne). */
 export const restPlacesSchema = nommerChamps(z.strictObject({ auberge: z.boolean().optional(), maison: z.boolean().optional(), camp: z.boolean().optional() }), { auberge: { label: "auberge" }, maison: { label: "chez soi" }, camp: { label: "camp" } });
 
-/** BORD du pont où siège un poste d'équipage (MDG 12) — affiché par la fiche de navire. */
-export const posteSideSchema = enumNomme({ proue: 'Proue', tribord: 'Tribord', poupe: 'Poupe', babord: 'Bâbord' });
-
 /** `AuthoredShipPoste` (`engine/types.ts`) — pièce d'artillerie MONTÉE, hydratée au spawn (`hydratePoste`, #222). MDG 12-13 */
 export const authoredShipPosteSchema = nommerChamps(z.strictObject({
-  engin: ref(idDe('engin', undefined, { nue: true })),
-  /** Absent : pivot libre (`inFireArc`). */
-  side: posteSideSchema.optional(),
+  ...pieceMonteeSchema.shape,
   cover: deckCoverSchema.optional(),
   /** `crewIds[0]` : le chef de pièce ; un personnage de la scène ou un héros du groupe (`idDActeur`, #5403). */
   crewIds: z.array(idDActeur(PERSONNAGES_DE_LA_SCENE)).optional(),
@@ -148,12 +144,10 @@ export const authoredShipPosteSchema = nommerChamps(z.strictObject({
   loaded: z.boolean().optional(),
   /** LDB 62 l.335 */
   reloadProgress: z.number().optional(),
-  /** Le coffre de la pièce : chaque munition du catalogue par son id, sa quantité. MDG 12 l.410-424 */
-  ammo: recordDIds('trapping', nommerNoeud(z.number().int().min(1), { nom: 'quantité' }), 'ammunition').optional(),
   /** L'une des munitions du coffre. MDG 12 l.410-424 */
   selectedAmmo: ref('trapping', undefined, 'ammunition').optional(),
   anchor: ptSchema.optional(),
-}), { engin: { label: "pièce" }, side: { label: "côté" }, cover: { label: "couvert" }, crewIds: { label: "servants", texte: { regime: "technique" } }, chambered: { label: "munitions chambrées" }, loaded: { label: "chargée" }, reloadProgress: { label: "progression de la recharge" }, ammo: { label: "munitions", texte: { regime: "technique" } }, selectedAmmo: { label: "munition choisie" }, anchor: { label: "ancre" } });
+}), { ...metaDesChamps(pieceMonteeSchema, { exigees: true }), cover: { label: "couvert" }, crewIds: { label: "servants", texte: { regime: "technique" } }, chambered: { label: "munitions chambrées" }, loaded: { label: "chargée" }, reloadProgress: { label: "progression de la recharge" }, selectedAmmo: { label: "munition choisie" }, anchor: { label: "ancre" } });
 /** `SeatOccupant` (`noyau/monde/seating.ts`) — un RANG du groupe (jamais un id de héros) ou un PNJ de la scène. */
 export const seatOccupantSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('groupe'), rang: z.number() }), { kind: { label: "type"  }, rang: { label: "rang" } }),
@@ -363,7 +357,7 @@ export type EntiteAJuger = PnjAJuger & Pick<z.output<typeof baseDEntiteSchema>, 
  *  personnage, un corps au plus, une fiche de héros seule, qu'`heroDeFiche` assemble (`refusDeLaFiche`) et sans les champs
  *  de combat qu'elle ne lit pas (`HORS_DE_LA_FICHE_DE_HEROS`), le parcours de carrière au profil de sa créature de `cat` (`refusDuPnjDeCarriere`), le
  *  cap cardinal d'un navire à ponts de `cat` (`estUnNavireAPonts`, #3772), l'altitude d'un aéronef seul (`estUnAeronef`) et chaque munition du coffre d'un poste que sa
- *  pièce de `cat` charge (`chargeLArme`) ; d'un décor, son calage dans sa case (#3731), le cap d'un décor volumique
+ *  pièce de `cat` charge (`munitionsRefusees`) ; d'un décor, son calage dans sa case (#3731), le cap d'un décor volumique
  *  (#1680 ligne 3 : `capDecorAdmis`, le marqueur `volume` de son type sous `cat`, `porteLeMarqueur`).
  *  Source unique. */
 export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[] {
@@ -396,11 +390,9 @@ export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[
       fautes.push({ chemin: ['facing'], message: `navire « ${ent.vehicule?.id} » au cap ${ent.facing} — un navire à ponts ne prend qu'un cap cardinal (N/E/S/O)` });
     if (ent.vehicule && ent.altitude && !estUnAeronef(ent.vehicule.id, cat))
       fautes.push({ chemin: ['altitude'], message: `véhicule « ${ent.vehicule.id} » à ${ent.altitude} pieds — seul un véhicule qui voyage par les airs commence en vol` });
-    const objetDe = (id: string) => entreeDe('trappings', id, cat);
     ent.postes?.forEach((p, rang) => {
-      const piece = { trappingId: p.engin.id, subType: entreeDe('siegeEngines', p.engin.id, cat)?.subType?.id };
-      for (const id of Object.keys(p.ammo ?? {})) {
-        if (!chargeLArme(objetDe, { trappingId: id, subType: objetDe(id)?.subType?.id }, piece, cat)) fautes.push({ chemin: ['postes', rang, 'ammo', id], message: `munition « ${id} » que la pièce « ${p.engin.id} » ne charge pas` });
+      for (const id of munitionsRefusees(p, cat)) {
+        fautes.push({ chemin: ['postes', rang, 'ammo', id], message: `munition « ${id} » que la pièce « ${p.engin.id} » ne charge pas` });
       }
       if (p.selectedAmmo && !(p.selectedAmmo.id in (p.ammo ?? {}))) fautes.push({ chemin: ['postes', rang, 'selectedAmmo'], message: `munition choisie « ${p.selectedAmmo.id} » hors du coffre du poste` });
     });

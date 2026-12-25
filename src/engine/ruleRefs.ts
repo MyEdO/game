@@ -82,6 +82,7 @@ export type RuleId =
   | 'combat-monte'
   | 'esquive-montee'
   | 'equipe-incomplete-machine-de-guerre'
+  | 'servants-manquants'
   | 'possession-pas-a-sa-taille'
   | 'tests-opposes'
   | 'rapide'
@@ -158,6 +159,7 @@ export const RANGEES_DE_REGLE = {
   'defense-contre-les-grosses-creatures': ['ecart-1', 'ecart-2', 'ecart-3', 'ecart-4', 'ecart-5', 'ecart-6'],
   'allonge-longueur-d-arme': ['arme-plus-longue', 'parade-arme-plus-longue'],
   'equipe-incomplete-machine-de-guerre': ['equipe-incomplete'],
+  'servants-manquants': ['par-servant'],
   avantage: ['par-point'],
   soutien: ['aide'],
   desengagement: ['en-surnombre'],

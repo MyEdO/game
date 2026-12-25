@@ -2142,6 +2142,7 @@
       "boulet-et-poudre"
     ],
     "indirect": true,
+    "malusParServant": true,
     "enc": 30,
     "availability": "rare",
     "reach": null,
@@ -2205,6 +2206,7 @@
       "boulet-et-poudre",
       "mitraille-et-poudre"
     ],
+    "malusParServant": true,
     "enc": 50,
     "availability": "rare",
     "reach": null,
@@ -2266,6 +2268,7 @@
     },
     "munitions": [],
     "indirect": true,
+    "malusParServant": true,
     "enc": 60,
     "availability": "rare",
     "reach": null,
@@ -2325,6 +2328,7 @@
       "carreau-de-baliste",
       "carreau-nain-norse"
     ],
+    "malusParServant": true,
     "enc": 30,
     "availability": "limitee",
     "reach": null,
@@ -2383,6 +2387,7 @@
       "id": "canon-a-flammes"
     },
     "munitions": [],
+    "malusParServant": true,
     "enc": 5,
     "availability": "rare",
     "reach": null,
@@ -2470,6 +2475,7 @@
       "id": "canon-a-flammes"
     },
     "munitions": [],
+    "malusParServant": true,
     "enc": 75,
     "availability": "exotique",
     "reach": null,
@@ -2560,6 +2566,7 @@
       "id": "canon-a-repetition"
     },
     "munitions": [],
+    "malusParServant": true,
     "enc": 5,
     "availability": "exotique",
     "reach": null,
@@ -2626,6 +2633,7 @@
       "id": "canon-a-repetition"
     },
     "munitions": [],
+    "malusParServant": true,
     "enc": 60,
     "availability": "exotique",
     "reach": null,
@@ -2690,6 +2698,7 @@
       "id": "baliste"
     },
     "munitions": [],
+    "malusParServant": true,
     "enc": 50,
     "availability": "exotique",
     "reach": null,
@@ -2751,6 +2760,7 @@
       "id": "canon-a-repetition"
     },
     "munitions": [],
+    "malusParServant": true,
     "enc": 5,
     "availability": "rare",
     "reach": null,
@@ -2814,6 +2824,7 @@
       "boulet-et-poudre",
       "mitraille-et-poudre"
     ],
+    "malusParServant": true,
     "enc": 40,
     "availability": "rare",
     "reach": null,
@@ -2875,6 +2886,7 @@
       "boulet-et-poudre",
       "mitraille-et-poudre"
     ],
+    "malusParServant": true,
     "enc": 60,
     "availability": "exotique",
     "reach": null,
@@ -2936,6 +2948,7 @@
       "boulet-et-poudre",
       "mitraille-et-poudre"
     ],
+    "malusParServant": true,
     "enc": 100,
     "availability": "exotique",
     "reach": null,
@@ -2996,6 +3009,7 @@
       "id": "canon"
     },
     "munitions": [],
+    "malusParServant": true,
     "enc": 10,
     "availability": "rare",
     "reach": null,
@@ -3056,6 +3070,7 @@
       "id": "canon-a-repetition"
     },
     "munitions": [],
+    "malusParServant": true,
     "enc": 10,
     "availability": "rare",
     "reach": null,

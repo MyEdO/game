@@ -503,6 +503,9 @@ export interface CampaignVessel {
   saboteurDR?: number;
   /** Les usages pris de son matériel de bord (`Combatant.materielUse`), rendus par l'avitaillement. EER 014 l.79 */
   materielUse?: Combatant['materielUse'];
+  /** Les pièces qui lui restent, à leur bord, et ce que tient leur coffre (`armementRestant`) ; absent : l'armement de
+   *  série de sa fiche. L'avitaillement rend ce qui y manque. MDG 12 l.410-424 ; MDG 13 l.765 ; AA 10 l.270-277 */
+  armement?: import('../data/schemas/grammaire/deplacement').PieceMontee[];
   /** Celles de ses Blessures que rend une réparation de fortune, perdues de nouveau à la fin de l'aventure
    *  (`purgeAdventureEffects`). DPG 28 l.25 */
   blessuresRafistolees?: number;

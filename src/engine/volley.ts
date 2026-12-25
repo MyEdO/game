@@ -7,13 +7,15 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { d100, type RNG } from './dice';
-import type { JetDePiece } from './combat';
+import { lignesDuService, type JetDePiece } from './combat';
 import { issueAgregee } from './tests';
-import { attackDRAdjust, crewedTeamIndice } from './qualities/dispatch';
+import { attackDRAdjust } from './qualities/dispatch';
 import { mannedPosteWeapon, loadedAmmo, weaponWithAmmo } from './items';
-import { crewedFireWeapon } from './crewedWeapon';
+import { ligneAuDR } from './reglesChiffrees';
+import { armeServie, equipeDeLaPiece, serviceDeLaPiece } from './warMachineCrew';
 import { armeSousLaConsequence, sansEquipe } from './weaponDamage';
 import { exposedCrew } from './shipCritical';
+import { sommeDesModificateursDR } from './types';
 import type { Combatant, ShipPoste, Weapon, ItemInstance } from './types';
 
 export interface VolleyShot {
@@ -54,12 +56,14 @@ export function resolveVolley(
     let weapon = mannedPosteWeapon(firingShip, poste, cat);
     if (!weapon) continue;
     const tireur = byId.get((poste.crewIds ?? [])[0]) ?? (abstract ? shipCrew[0] : servants[0]);
-    const ammo = loadedAmmo((id) => entreeDe('trappings', id, cat), tireur, weapon, cat);
+    const servant = tireur.id === poste.crewIds?.[0] ? { ...tireur, mannedPoste: poste } : tireur;
+    const ammo = loadedAmmo((id) => entreeDe('trappings', id, cat), servant, weapon, cat);
     if (ammo) weapon = weaponWithAmmo(weapon, ammo, cat);
-    const presents = abstract ? crewedTeamIndice(weapon, cat) : servants.length;
-    weapon = crewedFireWeapon(weapon, presents, cat);
-    if (sansEquipe(presents)) weapon = armeSousLaConsequence(weapon, weapon.perteSansEquipe); // AA 10 l.148
-    const gunDR = dr + attackDRAdjust(weapon, success, cat); // LDB 62 l.288, l.323
+    const plein = equipeDeLaPiece(weapon, cat);
+    const service = abstract ? { aptes: plein, qualifies: plein } : serviceDeLaPiece(poste, tireur, servants, cat);
+    weapon = armeServie(weapon, service, cat);
+    if (sansEquipe(service.qualifies)) weapon = armeSousLaConsequence(weapon, weapon.perteSansEquipe); // AA 10 l.148
+    const gunDR = dr + attackDRAdjust(weapon, success, cat) + sommeDesModificateursDR(lignesDuService(weapon, cat).map(ligneAuDR)); // LDB 62 l.288, l.323
     const jet: JetDePiece = { piece: true, label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll: d100(rng), ...issueAgregee(gunDR, success) };
     shots.push({ tireur, weapon, ammo, jet, posteUid: poste.item.uid, reload: weapon.reload ?? 0 });
   }

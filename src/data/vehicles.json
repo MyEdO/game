@@ -5002,7 +5002,7 @@
         "quote": "the engine is primed with enough coal to last eight hours"
       }
     ],
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 1500 pieds, DPG 29 l.66 dit seulement que le ballon de guerre vole bien plus haut. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 1500 pieds, DPG 29 l.66 dit seulement que le ballon de guerre vole bien plus haut. Sa pièce de série est le canon à vapeur, DPG 29 l.52-54 ; le canon à soufre de certaines variantes se pose par une scène. #7421",
     "purchase": {
       "price": {
         "gold": 250,
@@ -5043,6 +5043,13 @@
         "nombre": 1
       }
     ],
+    "armement": [
+      {
+        "engin": {
+          "id": "canon-a-vapeur-nain"
+        }
+      }
+    ],
     "hull": {
       "char": {
         "endurance": 40,
@@ -5070,7 +5077,7 @@
       "page": 108,
       "note": "DPG 29 l.32"
     },
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Son autonomie est celle du gyrocoptère, DPG 29 l.52. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 1500 pieds, celle du gyrocoptère. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Son autonomie est celle du gyrocoptère, DPG 29 l.52. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 1500 pieds, celle du gyrocoptère. Sa pièce de série est la crépiteuse, DPG 29 l.56. #7421",
     "purchase": {
       "price": {
         "gold": 350,
@@ -5109,6 +5116,13 @@
           "id": "pont"
         },
         "nombre": 1
+      }
+    ],
+    "armement": [
+      {
+        "engin": {
+          "id": "crepiteuse"
+        }
       }
     ],
     "hull": {
@@ -5223,7 +5237,11 @@
       "manoeuvre": 0,
       "lengthM": 15,
       "capacity": 60,
-      "traits": []
+      "traits": [
+        {
+          "id": "peinture-de-camouflage"
+        }
+      ]
     }
   },
   {
@@ -5236,7 +5254,7 @@
       "page": 108,
       "note": "DPG 29 l.34"
     },
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 7 Enc par 6 heures, réduits de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Matériel contre le feu et matériaux de réparation : ceux du Loup du Ciel, EER 014 l.79, l.115. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 7 Enc par 6 heures, réduits de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Matériel contre le feu et matériaux de réparation : ceux du Loup du Ciel, EER 014 l.79, l.115. Ses deux canons Briseurs sont à la proue, DPG 29 l.40 ; leur coffre, dix boulets chacun, est une valeur du jeu. #7421",
     "purchase": {
       "price": {
         "gold": 1000,
@@ -5304,6 +5322,26 @@
           "id": "lot-de-materiaux-d-aeronef"
         },
         "nombre": 3
+      }
+    ],
+    "armement": [
+      {
+        "engin": {
+          "id": "canon-briseur"
+        },
+        "side": "proue",
+        "ammo": {
+          "boulet-et-poudre": 10
+        }
+      },
+      {
+        "engin": {
+          "id": "canon-briseur"
+        },
+        "side": "proue",
+        "ammo": {
+          "boulet-et-poudre": 10
+        }
       }
     ],
     "hull": {
@@ -5451,7 +5489,7 @@
       "page": 108,
       "note": "DPG 29 l.36"
     },
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 14 Enc par 6 heures, accrus de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Matériel contre le feu et matériaux de réparation : ceux du Loup du Ciel, EER 014 l.79, l.115. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 14 Enc par 6 heures, accrus de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Matériel contre le feu et matériaux de réparation : ceux du Loup du Ciel, EER 014 l.79, l.115. DPG 29 l.40 lui donne des bordées de canons orgues, sans nombre : un par bord. #7421",
     "purchase": {
       "price": {
         "gold": 5000,
@@ -5519,6 +5557,20 @@
           "id": "lot-de-materiaux-d-aeronef"
         },
         "nombre": 3
+      }
+    ],
+    "armement": [
+      {
+        "engin": {
+          "id": "canon-orgue-nain"
+        },
+        "side": "babord"
+      },
+      {
+        "engin": {
+          "id": "canon-orgue-nain"
+        },
+        "side": "tribord"
       }
     ],
     "hull": {

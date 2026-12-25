@@ -163,6 +163,8 @@ import {
   type RaisonDuRefus,
 } from '../engine/journal';
 import type { TrappingResolver } from '../engine/items';
+import { mannedPosteWeapon } from '../engine/items';
+import { piecesDuChef } from './monde/shipPostes';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
 type ManeuverDef = EntreeDuDataset<'maneuvers'>;
@@ -416,6 +418,8 @@ export interface AttackOption {
   forceMelee?: boolean;
   cost: { action: boolean; advantage: number; movement?: boolean };
   weaponUid?: string;
+  /** La pièce que l'attaquant laisse la sienne pour tenir (`tenirLaPiece`). DPG 29 l.40 */
+  pieceATenir?: string;
   freeManeuverId?: string;
   /** Pièce d'artillerie SERVIE à TIR INDIRECT (mortier/catapulte, `Weapon.indirect`) : le tir vise une CASE
    *  au sol (placeur de zone) au lieu d'un combattant. Absent/false = tir DIRECT (cible = combattant). */
@@ -507,11 +511,15 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
   //     l'Action ; `targeting:'melee'` = chemin approche-puis-frappe commun (une arme à distance y tire en
   //     place, comme l'option 'arme'). KIND-AGNOSTIQUE côté donnée (l'IA ennemie a son propre chemin). RÉSERVÉ
   //     au CHEF (`crewIds[0]`) : les membres SUPPORT (Arme d'équipe) occupent la pièce mais ne tirent pas.
-  if (active.mannedPoste && active.mannedPoste.crewIds?.[0] === active.id && actionDispo) {
-    const w = active.weapons.find((x) => x.uid === active.mannedPoste!.item.uid);
+  //     Premier servant de plusieurs pièces : une option par pièce, la tenue sous l'id `poste`. DPG 29 l.40
+  const pieces = actionDispo ? piecesDuChef(scene, active, battle.combatants) : [];
+  for (const [i, { poste }] of pieces.entries()) {
+    const tenue = poste.item.uid === active.mannedPoste?.item.uid;
+    const w = tenue ? active.weapons.find((x) => x.uid === poste.item.uid) : mannedPosteWeapon(active, poste, cat);
+    const rang = pieces.length > 1 ? ` (${i + 1})` : '';
     // Pièce INDIRECTE (mortier/catapulte, `w.indirect`) : vise une CASE (placeur de zone), pas un combattant
     // (AA 10 l.169/171). DIRECTE (canon/baliste) : ciblage de combattant classique. Flag DONNÉE, zéro liste en dur.
-    if (w) out.push({ id: 'poste', label: `Servir ${w.label}`, icon: 'action/servir-l-engin', targeting: 'melee', weaponUid: w.uid, cost: { action: true, advantage: 0 }, ...(w.indirect ? { indirect: true } : {}) });
+    if (w) out.push({ id: tenue ? 'poste' : `poste:${poste.item.uid}`, label: `Servir ${w.label}${rang}`, icon: 'action/servir-l-engin', targeting: 'melee', weaponUid: w.uid, ...(tenue ? {} : { pieceATenir: poste.item.uid }), cost: { action: true, advantage: 0 }, ...(w.indirect ? { indirect: true } : {}) });
   }
   // (3) « Au Contact » (LDB 62 l.176, Option « Longueur d'arme », règle optionnelle `combat-longueur-arme`) :
   //     Test opposé de Corps à corps pour entrer dans la longueur d'arme. Dispo si la règle est ON, l'Action

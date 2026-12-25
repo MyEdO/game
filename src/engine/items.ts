@@ -1979,6 +1979,10 @@ export function hydratePoste(a: AuthoredShipPoste, uidDeLaPlace: string, cat: Ca
   return poste;
 }
 
+/** Les `pieces` de la coque `idDeLaCoque`, chacune hydratée à son rang (`hydratePoste`). #222 */
+export const hydraterLesPostes = (pieces: readonly AuthoredShipPoste[], idDeLaCoque: string, cat: Catalogue): ShipPoste[] =>
+  pieces.map((a, i) => hydratePoste(a, `${idDeLaCoque}-poste-${i}`, cat));
+
 /** Génère les DEUX sets d'armes par défaut d'un héros qui n'en a pas, parmi ses objets qui peuvent occuper
  *  un slot (`objetDeSlot`, seul filtre) : le 1er = meilleure arme de mêlée, et sous une arme à 1 main un
  *  bouclier en secondaire, sinon une 2e arme éligible (`isOffHandEligible`) ; le 2nd = 1re arme à distance
@@ -2796,6 +2800,13 @@ export function chargeLArme(
   if (!famille || ammoFamily(munition.subType, cat) !== famille) return false;
   if (entreeDe('trappings', munition.trappingId, cat)?.qualitesHorsArme) return true; // ADE I 08 l.99
   return typeof munitions === 'string' && !munitionsReservees(cat).has(munition.trappingId ?? '');
+}
+
+/** Les munitions du coffre d'une pièce montée qu'elle ne charge pas. MDG 12 l.410-424 */
+export function munitionsRefusees(piece: Pick<AuthoredShipPoste, 'engin' | 'ammo'>, cat: Catalogue): string[] {
+  const objetDe = (id: string) => entreeDe('trappings', id, cat);
+  const arme = { trappingId: piece.engin.id, subType: entreeDe('siegeEngines', piece.engin.id, cat)?.subType?.id };
+  return Object.keys(piece.ammo ?? {}).filter((id) => !chargeLArme(objetDe, { trappingId: id, subType: objetDe(id)?.subType?.id }, arme, cat));
 }
 
 /** Ce que la munition donne à une arme de sa famille qui ne la nomme pas (`TrappingData.qualitesHorsArme`). ADE I 08 l.99 */

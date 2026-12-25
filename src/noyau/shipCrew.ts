@@ -90,7 +90,7 @@ import {
 } from '../engine/jauges';
 import { desDuRecalcul, ouvrirLeRecalculDuNavire, type DeDuRecalcul } from './jaugesALaPorte';
 import { faitDuDeplacement, faitsDuRecalcul } from '../engine/faitsDeJauge';
-import { drDuTypeDeTest, hullNavalTraits, navalTestTypeDR, shipHasNavalTrait } from '../engine/navalTraits';
+import { drDuTypeDeTest, hullNavalTraits, navalTestTypeDR, shipHasNavalTrait, navalPassiveOps } from '../engine/navalTraits';
 import { catalogueDu } from '../engine/catalogueDu';
 import { applyOps } from '../engine/ops';
 import { estUnAeronef } from '../engine/airNavigation';
@@ -505,6 +505,18 @@ export function passifsDesRolesABord(s: EtatDeJeu & Partial<CatalogueDeLaPartie>
     if (marin) parMarin.set(marin.id, [...(parMarin.get(marin.id) ?? []), ...passifs]);
   }
   return parMarin;
+}
+
+/** Ce que les Traits navals de chaque coque de `combatants` changent aux Tests contre elle et contre ceux qu'elle porte, par
+ *  id. DPG 29 l.66 */
+export function passifsDesCoques(combatants: readonly Combatant[], cat: Catalogue): Map<string, PassiveMod[]> {
+  const parCorps = new Map<string, PassiveMod[]>();
+  for (const coque of combatants.filter((c) => estNavire(c, cat))) {
+    const passifs = hullNavalTraits(coque, cat).flatMap((trait) => navalPassiveOps([trait], cat)
+      .flatMap((op): PassiveMod[] => (op.op === 'incomingTestMod' ? [{ op: structuredClone(op), src: { category: 'navalTraits', id: trait.id } }] : [])));
+    if (passifs.length) for (const id of [coque.id, ...coque.crewIds ?? []]) parCorps.set(id, passifs);
+  }
+  return parCorps;
 }
 
 /**

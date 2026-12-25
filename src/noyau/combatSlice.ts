@@ -46,7 +46,7 @@ import {
   continueAirDayAfterHealth,
   prendreLeMouvementDuPilote,
 } from './airVoyageFlow';
-import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc, type RangRapide } from '../engine/types';
+import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc, type LigneDeDR, type RangRapide } from '../engine/types';
 import { hostStep, idDansLaSequence, ouvrirLEtape, pushDisplay, pushHost, temoinSiSansJet } from './rollSeam';
 import { depenserLaChance } from './rollFlowFactory';
 import { selfManeuversOf } from '../engine/creatureAttacks';
@@ -290,6 +290,7 @@ import {
   objetTenu,
   bouclierUtilisable,
   refusDuMecanisme,
+  hydraterLesPostes,
 } from '../engine/items';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { hasCommandTeam, frenesieMaitrisee } from '../engine/combatFeatures/dispatch';
@@ -357,6 +358,7 @@ import {
   vehiculeDeBord,
   servablePostes,
   serveAtPoste,
+  tenirLaPiece,
   leaveChef,
   rechargeDuTour,
   dechargerApresUsage,
@@ -421,6 +423,7 @@ import { capEnCombat } from './planDeNavire';
 import { DIR8_DELTA, secteurDe, type Dir8 } from '../geometry/dir8';
 import { bearingPostes, mostArmedSide } from './monde/shipBattery';
 import { resolveVolley } from '../engine/volley';
+import { ligneAuDR, ligneDeRegle } from '../engine/reglesChiffrees';
 import type { ShipManeuverParticipant } from './pendings';
 import { estUnAeronef } from '../engine/airNavigation';
 import { estNavire, isVehicle, voieEnVigueur } from '../engine/coque';
@@ -757,9 +760,12 @@ function openCrewTestPending(get: Get, ship: Combatant, testTypeId: string): {
   };
 }
 
-function visibiliteDeLaBordee(get: Get, ship: Combatant, target: Combatant) {
-  const { scene } = get();
-  return modificateursDeVisibiliteDuTir(get, distanceDeCombat(scene, ship, target, get().catalogue) * sceneMetresPerTile(scene));
+/** Les lignes de DR que les circonstances du tir posent au Test d'équipage d'une bordée : la visibilité, le tir en vol.
+ *  MDG 14 l.128 ; LDB 85 l.439 ; CRB 115 l.110 */
+function circonstancesDeLaBordee(get: Get, ship: Combatant, target: Combatant): LigneDeDR[] {
+  const { scene, catalogue } = get();
+  const enVol = ship.altitude ? ligneDeRegle('tir-en-vol', 'tir-en-vol', undefined, catalogue) : null;
+  return [...modificateursDeVisibiliteDuTir(get, distanceDeCombat(scene, ship, target, catalogue) * sceneMetresPerTile(scene)), ...(enVol ? [ligneAuDR(enVol)] : [])];
 }
 
 /** Le membre du groupe qui tient le rôle d'Artilleur de `ship` et dirige sa batterie. MDG 14 l.9, l.39 */
@@ -1596,12 +1602,16 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active) return;
       // Arme une attaque pour le clic-ennemi (mode neutre : `action===null`). Re-sélectionner revient à l'Arme.
-      const next = battle.selectedAttack === attaqueId ? 'arme' : attaqueId;
+      // L'offre d'une autre pièce de l'actif la lui fait tenir : c'est elle que `poste` nomme alors. DPG 29 l.40
+      const aTenir = availableAttacks(get().scene, active, battle, get().catalogue).find((o) => o.id === attaqueId)?.pieceATenir;
+      tenirLaPiece(active, aTenir, battle.combatants, get().catalogue);
+      const armee = aTenir ? 'poste' : attaqueId;
+      const next = !aTenir && battle.selectedAttack === attaqueId ? 'arme' : armee;
       set({ battle: { ...battle, action: null, selectedAttack: next, selectedSpellId: null, selectedSupportUid: undefined, preview: null }, pendingSiegeAim: null });
       // Pièce INDIRECTE servie (mortier/catapulte, AA 10 l.169/171) : ARMER l'option « Servir … » ouvre le PLACEUR
       // DE CASE (le tir vise un point au sol, pas un combattant) ; le désarmer (retour à 'arme') le referme.
-      if (next === attaqueId) {
-        const opt = availableAttacks(get().scene, active, battle, get().catalogue).find((o) => o.id === attaqueId);
+      if (next === armee) {
+        const opt = availableAttacks(get().scene, active, battle, get().catalogue).find((o) => o.id === armee);
         if (opt?.indirect && opt.weaponUid) {
           const w = active.weapons.find((x) => x.uid === opt.weaponUid);
           if (w?.uid) set({ pendingSiegeAim: { gunnerId: active.id, weaponUid: w.uid, radius: siegeBlastRadiusTiles(objetDuNarratif(get().campaignNarratif, get().catalogue), active, w, get().scene, get().catalogue), rangeTiles: null } });
@@ -1712,7 +1722,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const side = targetArc(capEnCombat(get(), ship.id) ?? 'N', directionDesCorps(get().scene, corpsDe(ship)!, corpsDe(target)!, get().catalogue)); // bord qui porte (auto-dérivé de la cible)
       const opened = openCrewTestPending(get, ship, 'batterie'); // Artilleurs (UN jet/poste)
       if (!opened) return; // aucun Artilleur apte → pas de bordée
-      const modsDR = visibiliteDeLaBordee(get, ship, target);
+      const modsDR = circonstancesDeLaBordee(get, ship, target);
       const extraDR = (opened.extraDR ?? 0) + sommeDesModificateursDR(modsDR);
       set({
         pendingShipBattery: { shipId: ship.id, targetId: target.id, side, ...opened, ...(modsDR.length ? { modsDR, extraDR } : {}) },
@@ -1736,8 +1746,8 @@ export function createCombatSlice(get: Get, set: Set) {
       const navigation = navigationDuNavire(get, ship);
       const assignments = shipCrewAssignments(ship, battle.combatants, 'batterie', navigation, get().catalogue); // équipage abstrait → rôles tenus (Artilleur ★)
       const undercrew = shipUndercrew(get, ship, battle.combatants);
-      const visibilityDR = sommeDesModificateursDR(visibiliteDeLaBordee(get, ship, target));
-      const extraDR = drPlatsDEquipage(get, ship, 'batterie') + visibilityDR;
+      const circonstances = sommeDesModificateursDR(circonstancesDeLaBordee(get, ship, target));
+      const extraDR = drPlatsDEquipage(get, ship, 'batterie') + circonstances;
       // DR partagé calé sur le chemin JOUEUR (`maneuverCrewTotal`) : Σ contributions (essentiel ×2) +
       // Manque de bras (−2/tranche) + DR plats du navire ; plafonné à un Succès Minime dès qu'une tranche manque (l.55).
       const crewTest = resolveCrewTestByRoles(assignments, 'batterie', 'intermediaire', navigation, battleRng(), {
@@ -2411,6 +2421,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const coqueDeCampagne = coquesDesignees.length === 1 ? coquesDesignees[0] : undefined;
       if (surLeNavireDeCampagne && vessel0 && coqueDeCampagne?.kind === 'heros'
         && estNavire(coqueDeCampagne, cat) && lierLaCoqueDeCampagne(coqueDeCampagne, vessel0)) {
+        if (vessel0.armement && !roster[enemies.indexOf(coqueDeCampagne)].ent.postes) coqueDeCampagne.postes = hydraterLesPostes(vessel0.armement, coqueDeCampagne.id, cat); // MDG 12 l.410-424 ; MDG 13 l.765
         rechargerLesAvariesDuNavire(coqueDeCampagne, vessel0, cat);
         if (travelPlan?.vehicle && estLeNavireDeCampagne(travelPlan.vehicle, vessel0)) synchroniserLesEtatsNavals(coqueDeCampagne, travelPlan.vehicle, cat);
         if (vessel0.label) coqueDeCampagne.label = vessel0.label;

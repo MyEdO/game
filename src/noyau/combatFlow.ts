@@ -108,7 +108,7 @@ import { secteurDe, DELTA_DIR8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geo
 import { setVesselHull, activeSeaPrecipitation, coqueDuNavireDeCampagne } from './seaVoyageFlow';
 import { visibilityTestDRMods } from '../engine/seaWeather';
 import { localisationDeLaCoque, tableDeLaCoque } from '../engine/shipBuild';
-import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
+import { armementRestant, estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import {
   causeDuCoupCritique,
   resolveMelee,
@@ -572,7 +572,7 @@ import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { file as fichierDesActions } from '../data/schemas/defs/actions';
 import { exposedCrew, synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
-import { brulerHorsDuRound, eteindreLeFeu } from './incendieDeCoque';
+import { brulerHorsDuRound, eteindreLeFeu, fixerLUsureDuMateriel } from './incendieDeCoque';
 import { endShanty, membreDuBord, monterLesVagues, resolveShipUnits, withCrewActed } from './shipCrew';
 import { beginShipwreck } from './shipwreck';
 import { isInanimate, isStructure, peutLancerLeTest, ramVsNonDoor } from '../engine/structures';
@@ -968,6 +968,7 @@ import {
   armeDeLaRecharge,
   dechargerApresUsage,
   seuilDeRecharge,
+  piecesDuChef, tenirLaPiece,
 } from './monde/shipPostes';
 import { isVehicle, estNavire } from '../engine/coque';
 import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
@@ -980,7 +981,7 @@ import { distanceMaximaleEnVol, entreeDeManoeuvre, manoeuvrerParLeBarreur, virag
 import { altitudeDuDecollage, appareilAuxCommandes, estMeneeParSonPilote, prendreLeMouvementDuPilote } from './airVoyageFlow';
 import { estUnAeronef } from '../engine/airNavigation';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
-import { warMachineFireWeapon, warMachineCrewRequired } from '../engine/warMachineCrew';
+import { armeServie, serviceDeLaPiece } from '../engine/warMachineCrew';
 import { machineEnMarche, machineSansEmploi, pushCrewOk } from './siegePush';
 import { executerPoussee, preparerPoussee } from './pousseeDeCombat';
 import {
@@ -1283,6 +1284,7 @@ import type {
   CascadeStepMeta,
   ChaineDeBalayage,
   EnchainementDuCoup,
+  DepenseDuTir,
   TirsDeBordee,
   ToucheDeTourbillon,
   RebondDeChaine,
@@ -1467,22 +1469,8 @@ export function firedWeapon(
   const base = appliquerAtoutOptionnel(arme, atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined, cat);
   const ammo = base.type === 'distance' && tireSesMunitions(attacker) ? loadedAmmo(resolveTrapping, attacker, base, cat) : undefined;
   let w = ammo ? weaponWithAmmo(base, ammo, cat, atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined) : base;
-  // Pièce SERVIE en sous-effectif (poste) : bake les Défauts d'Arme d'équipe selon les servants APTES présents
-  // (MDG 12 l.448-460) — recharge ×2 / Imprécise / Dangereuse, effectif COMPLET → tir net. `combatants` n'est
-  // fourni QUE par les chemins de tir réels (résolution / aperçu / modale / re-jet) ; un chef sans poste → inchangé.
-  if (combatants && attacker.mannedPoste) {
-    const present = servingCrewPresent(attacker, combatants, cat);
-    if (present != null) w = crewedFireWeapon(w, present, cat);
-    // Machine de guerre ADE II (Qualité `equipe`, ch.08 l.233) : effectif BRUT du poste — le RAW ne pose
-    // ICI aucune exigence de Compétence pour compter dans l'Équipe (≠ AA 10 l.230/MDG 12 l.442 ci-dessus) — 3ᵉ courbe,
-    // jamais mêlée à celle d'AA (`warMachineFireWeapon` ne touche QUE `crewTeamIncomplete`, pas la Recharge).
-    if (warMachineCrewRequired(w, cat) > 0) {
-      const crew = (attacker.mannedPoste.crewIds ?? [])
-        .map((id) => combatants.find((c) => c.id === id))
-        .filter((c): c is Combatant => !!c);
-      w = warMachineFireWeapon(w, exposedCrew(crew).length, cat);
-    }
-  }
+  // MDG 12 l.448-460 ; ADE II 08 l.233 ; DPG 27 l.7
+  if (combatants && attacker.mannedPoste) w = armeServie(w, serviceDeLaPiece(attacker.mannedPoste, attacker, combatants, cat), cat);
   // Règles d'arme CONTEXTUELLES de Groupe (LDB 62) repliées sur le profil : Lance de cavalerie hors Charge
   // → improvisée (l.59) ; Fléau sans la Spécialisation → Dangereuse + aucun Atout (l.146-147). Liées ICI —
   // funnel UNIQUE attaquant ⊕ arme ⊕ contexte — donc la MÊME arme transformée sert la touche/les Dégâts
@@ -1946,7 +1934,7 @@ export function attackEnv(
       ? (battle.movementUsed > 0 || (mountMovement(battle, attacker, echelleDe(scene), cat) > 0 && !opts?.tirImmobile))
       : battle.movementUsed > 0));
     if (mobileShot) poser(ligneDeRegle('tir-en-mouvement', 'tir-en-mouvement', undefined, cat));
-    if (mobileShot && mouvementDeVol(attacker, cat) != null && !reglesIgnorees(attacker, weapon, cat).has('tir-en-vol')) poser(ligneDeRegle('tir-en-vol', 'tir-en-vol', undefined, cat));
+    if ((attacker.altitude || (mobileShot && mouvementDeVol(attacker, cat) != null)) && !reglesIgnorees(attacker, weapon, cat).has('tir-en-vol')) poser(ligneDeRegle('tir-en-vol', 'tir-en-vol', undefined, cat));
     // Tir dans la mêlée : sa ligne, quand la cible a des engagés qui la font ; sans eux, ni pénalité NI tir dévié.
     // LDB 14 l.112-116 ; CRB 036 l.203
     const inMelee = engagesDuTirDansLaMelee(battle, attacker, target, cat);
@@ -5101,7 +5089,7 @@ function appliquerLaTouche(
   }
   const objetDuCoup = suite?.volee ? undefined : attacker.items?.find((it) => it.uid === weapon.uid);
   // Un projectile de volée naît du tir : il ne charge, ne décharge ni ne consomme rien. ADE II 04 l.287
-  const { firedAmmo, ciblesPayees }: DepenseDuTir = suite?.volee ? {} : depenserLeTir(get, set, attacker, target, weapon, res, critLog);
+  const { firedAmmo, ciblesPayees }: DepenseDuTir = suite?.volee ? {} : suite?.depense ?? depenserLeTir(get, set, attacker, target, weapon, res, critLog);
   // LDB 62 l.335 ; CRB 086 l.296
   if (res.hit && res.woundsLost && entreeDe('regles', 'rechargement', cat)?.rechargeParTestEtendu) {
     for (const w of target.weapons ?? []) if (reloadProgressOf(target, w) > 0) setReloadProgress(target, w, 0);
@@ -5211,13 +5199,10 @@ function appliquerLaTouche(
   return res; // non suspendu : application complète terminée
 }
 
-/** Ce qu'un tir a dépensé : la munition tirée, et les cibles que l'Atout payant du coup touche. */
-interface DepenseDuTir { firedAmmo?: ItemInstance; ciblesPayees?: number }
-
 /** Ce que le tir de `attacker` à `weapon` dépense, touché ou non : la charge de l'arme et les munitions de qui tire les
- *  siennes, notées sur `res` ; une munition magique qui manque s'offre à la récupération. Écriture unique du coup et du
- *  pilonnage. LDB 62 l.229, l.231, l.335 ; ADE I 08 l.80 */
-function depenserLeTir(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, log: EntreeDuJournal[]): DepenseDuTir {
+ *  siennes, notées sur `res` ; une munition magique qui manque s'offre à la récupération. Écriture unique du coup, de la
+ *  bordée et du pilonnage. LDB 62 l.229, l.231, l.335 ; ADE I 08 l.80 */
+function depenserLeTir(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, res: Pick<AttackResult, 'hit' | 'munition'>, log: EntreeDuJournal[]): DepenseDuTir {
   const { battle, catalogue: cat } = get();
   // Munition du coup : CELLE QUI ÉTAIT DANS L'ARME (`loadedAmmo`), lue AVANT que le tir ne décharge.
   const firedAmmo = weapon.type === 'distance' && tireSesMunitions(attacker) ? loadedAmmo(objetDuNarratif(get().campaignNarratif, cat), attacker, weapon, cat) : undefined;
@@ -6865,27 +6850,41 @@ export function fermerLaSerieSubie(get: Get, set: SetFn): void {
   jouerLesClotures(get, set, serie.apresSuite ?? []);
 }
 
+/** Ce que dépense la pièce de `tir`, que son tireur sert (`tenirLaPiece`). MDG 14 l.128 ; MDG 12 l.410-424 */
+function depenserLeTirDeBordee(get: Get, set: SetFn, battle: BattleState, targetId: string, tir: TirsDeBordee['tirs'][number]): DepenseDuTir {
+  const tireur = inBattleId(battle, tir.tireurId);
+  const cible = inBattleId(battle, targetId);
+  if (!tireur || !cible) return {};
+  tenirLaPiece(tireur, tir.weapon.uid, battle.combatants, get().catalogue);
+  const lignes: EntreeDuJournal[] = [];
+  const depense = depenserLeTir(get, set, tireur, cible, tir.weapon, { hit: tir.jet.success }, lignes);
+  journaliser(get, set, lignes, 'tir', { actorId: tireur.id });
+  return depense;
+}
+
 /**
  * Fait naître le coup du PREMIER tir restant sur la cible vivante (`toucheAuJetPose`), puis l'applique par
  * la couture du coup (MDG 14 l.128) ; les suivants voyagent dans sa suite (`enchainement: 'bordee'`), si
  * bien qu'une fenêtre ouverte par un coup (sauvegarde, Critique) les reprend à sa fermeture. Une cible
- * hors de combat ne reçoit plus rien.
+ * hors de combat ne reçoit plus rien. Toutes les pièces ont fait feu : chaque tir dépense sa munition avant le premier coup.
  * Rend `true` quand un coup a suspendu.
  */
 export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee): boolean {
-  const [tir, ...tirs] = bordee.tirs;
   const battle = get().battle;
-  if (!tir || !battle || battle.over) return false;
+  if (!battle || battle.over) return false;
+  const [tir, ...tirs] = bordee.tirs.map((t) => (t.depense ? t : { ...t, depense: depenserLeTirDeBordee(get, set, battle, bordee.targetId, t) }));
+  if (!tir) return false;
   const tireur = inBattleId(battle, tir.tireurId);
   const cible = inBattleId(battle, bordee.targetId);
   if (!tireur || !cible || isOutOfAction(cible, get().catalogue)) return false;
+  tenirLaPiece(tireur, tir.weapon.uid, battle.combatants, get().catalogue);
   const { scene, campaignNarratif, catalogue: cat } = get();
   const weapon = armeALaBandeDuTir(tir.weapon, {
     distanceTiles: distanceDeCombat(scene, tireur, cible, cat), rangeMeters: porteeDeTir(objetDuNarratif(campaignNarratif, cat), tireur, tir.weapon, cat), metresPerTile: sceneMetresPerTile(scene), ignorees: reglesIgnorees(tireur, tir.weapon, cat), tireur, cible,
   }, cat);
   const res = toucheAuJetPose(tireur, cible, weapon, tir.jet, tir.jet.sl, { ...provenanceDuCoup(get(), tireur, cible), catalogue: cat });
   return applyAttackResult(get, set, tireur, cible, weapon, res,
-    { suite: { enchainement: { mode: 'bordee', targetId: bordee.targetId, actedAvant: bordee.actedAvant, tirs } } }) === MAIN_RENDUE;
+    { suite: { depense: tir.depense, enchainement: { mode: 'bordee', targetId: bordee.targetId, actedAvant: bordee.actedAvant, tirs } } }) === MAIN_RENDUE;
 }
 
 /** La touche du tourbillon de `attacker` sur le PREMIER Engagé restant encore en action (`toucheAuJetPose`), par la couture du
@@ -11560,6 +11559,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   const hull = battle.combatants.find((c) => estLeNavireDeCampagne(c, vessel));
   if (vessel && hull) {
     setVesselHull(get, set, hull.wounds.current, hull.wounds.max);
+    if (hull.postes && !get().scene?.entities.find((e) => e.id === hull.id)?.postes) fixerLUsureDuMateriel(get, set, { armement: armementRestant(hull.postes) });
     const coqueDeTrajet = coqueDuNavireDeCampagne(get().travelPlan, vessel);
     eteindreLeFeu(get, hull);
     if (coqueDeTrajet) {
@@ -13982,9 +13982,9 @@ function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant):
   if (estAmarree(battle, ship.id)) return false; // MSRC 14 l.161
   const equipage = surTerre ? battle.combatants.filter((c) => ship.crewIds?.includes(c.id) && campOf(c) === campOf(ship) && !isOutOfAction(c, cat)) : [];
   const porteeDeLEquipage = Math.max(0, ...equipage.flatMap((c) => c.weapons.filter((w) => w.type === 'distance').map((w) => porteeDeTir(objetDuNarratif(get().campaignNarratif, cat), c, w, cat) ?? 0)));
-  if (surTerre && !ship.postes?.length && distMetres <= porteeDeLEquipage) return false;
   // 2) MANŒUVRE : aligner le bord le plus armé (si à portée) ou fermer la distance (hors portée).
   const primary = mostArmedSide(ship);
+  if (surTerre && !primary && distMetres <= Math.max(shipMaxPosteRange(ship), porteeDeLEquipage)) return false;
   const inRange = shipMaxPosteRange(ship) > 0 && distMetres <= shipMaxPosteRange(ship);
   const desired = inRange && primary ? headingToBear(primary, secteurDe(vers)) : secteurDe(vers);
   const virage = shipTurnToward(viragesAdmis(scene, ship.id, get().catalogue), heading, desired);
@@ -14017,6 +14017,17 @@ function prendreSaPosture(get: Get, c: Combatant, cibles: readonly Combatant[]):
     return;
   }
   if (passageARamper(scene, c, cat) && !rejointUneCible(scene, battle, c, cibles, false, cat) && rejointUneCible(scene, battle, c, cibles, true, cat)) jouerSousLePiloteIA(get, c, (a) => a.seMettreATerre());
+}
+
+/** Premier servant de plusieurs pièces, `c` tient celle qui est chargée et porte sur une de `cibles`, la sienne d'abord. DPG 29 l.40 */
+function tenirUnePiecePrete(get: Get, c: Combatant, cibles: readonly Combatant[]): void {
+  const { scene, battle, catalogue: cat } = get();
+  if (!scene || !battle || !c.mannedPoste) return;
+  const prete = ({ hull, poste }: ReturnType<typeof piecesDuChef>[number]): boolean => poste.loaded !== false
+    && cibles.some((f) => f.pos && mountedWeaponBears({ mountSide: poste.side }, capEnCombat(get(), hull.id), directionDesCorps(scene, corpsDe(hull)!, corpsDe(f)!, cat)));
+  const pieces = piecesDuChef(scene, c, battle.combatants);
+  const pretes = pieces.length > 1 ? pieces.filter(prete) : [];
+  if (!pretes.some(({ poste }) => poste === c.mannedPoste)) tenirLaPiece(c, pretes[0]?.poste.item.uid, battle.combatants, cat);
 }
 
 export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
@@ -14071,6 +14082,7 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   const servie = enemy.mannedPoste && assiege(battle, enemy) ? posteDeLaBataille(enemy.mannedPoste.item.uid, battle.combatants) : undefined;
   if (servie?.poste.item.kind === 'melee' && servie.porteur.pos && machineSansEmploi(battle, scene, servie.porteur.pos, heroes, get().catalogue)) jouerSousLePiloteIA(get, enemy, (a) => a.quitterLePoste());
   const moi = inBattleId(get().battle!, enemy.id) ?? enemy;
+  tenirUnePiecePrete(get, moi, heroes);
   // Sélection de loadout (avant de bâtir l'entrée IA) : dégaine l'arme à distance hors de portée de mêlée,
   // l'arme de mêlée au contact — pour que `buildAiInput` voie le bon `weapons` (le tireur tire sa fronde).
   aiSelectLoadout(get, set, moi, get().battle!);

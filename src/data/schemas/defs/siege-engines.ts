@@ -20,6 +20,8 @@ const doc = document(
     siegeFootprint: z.number().optional(),
     /** La famille qu'une règle lit (`removeShipPoste`). MDG 12 l.385, l.393 */
     famille: familleDEnginSchema.optional(),
+    /** DPG 27 l.7 */
+    malusParServant: z.literal(true).optional(),
     enc: z.number().optional(),
     availability: availabilitySchema,
     price: moneySchema,
@@ -36,6 +38,7 @@ const doc = document(
     },
     siegeFootprint: { label: 'Empreinte au sol' },
     famille: { label: 'Famille' },
+    malusParServant: { label: 'Malus par servant manquant', hint: 'Chaque servant qui manque, ou sans la Compétence de la pièce, pèse sur le tir' },
     enc: { label: 'Encombrement' },
     availability: { label: 'Disponibilité' },
     price: { label: 'Prix' },
