@@ -4,6 +4,9 @@
  * (`avancerLesCoquesLancees`), et reçoit de lui un virage, une allure, un écart ou l'arrêt (op `conduire`). Le déplacement et
  * le virage sont ceux du navire posé (`avancerLeNavire`, `virerLeNavire`, `shipManeuver.ts`). SWC 05 l.31-43, l.101-111,
  * l.141, l.161 ; #7491
+ *
+ * L'engin que meut sa réserve (`vehicles.json › marche`) suit le tracé de son conducteur (`suivreLeTrace`), un pas par point, ou
+ * court tout droit de toute sa réserve (`direction` de l'op). EW 17 l.20 ; EW 18 l.31-35
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isOutOfAction, retirerLEtat } from '../engine/conditions';
@@ -13,7 +16,8 @@ import { buildWeapon } from '../engine/items';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { nomDe } from '../engine/nom';
 import { effectiveMovement } from '../engine/encumbrance';
-import { casesDansLaPortee } from '../engine/grid';
+import { casesDansLaPortee, distanceEntre } from '../engine/grid';
+import { etatDeLaJauge, jaugeDuCatalogue } from '../engine/jauges';
 import type { GameOp } from '../engine/ops';
 import { rangeesDeRegle } from '../engine/reglesChiffrees';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
@@ -29,16 +33,18 @@ import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
 import { humanizeFlow } from './codex/humanize';
 import { runCombatFlow } from './combat/triggeredTest';
-import { enfilerAuJournal } from './combatEffects';
+import { enfilerAuJournal, payerDeLaReserve } from './combatEffects';
 import { evDuGeste, journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import type { BattleState } from './etat';
 import type { Get, Set } from './flowTypes';
-import { auContact, footprintN } from './monde/footprint';
+import { auContact, footprintN, footprintTiles } from './monde/footprint';
 import type { Pt } from './monde/path';
 import type { Scene } from './monde/scene';
 import { inBattleId } from './monde/combatants';
 import { vehiculeDeBord } from './monde/shipPostes';
+import { terrainSousLeCorps } from './monde/spawn';
+import { terrainEntree } from './monde/terrain';
 import { corpsQuiPorte } from './mount';
 import { capEnCombat } from './planDeNavire';
 import { auPasEnCombat, vehiculeHorsDUsage } from './problemeDeVehicule';
@@ -223,13 +229,143 @@ function finirLAvance(get: Get, set: Set, coque: Combatant, cible: Combatant | u
   acheverLAvance(get, set, coque, battle.round, allure, parcourues < reste);
 }
 
-/** Le véhicule où `conducteur` tient une station avance (op `avancerLaCoque`) : de son allure, jusqu'à `cible` (`vers`), ou de ce
- *  qui lui reste (`reste`). SWC 05 l.103-105, l.141 */
+/** Ce que la réserve de `coque` lui fait parcourir (`vehicles.json › marche`), ses points et la jauge qui les tient ; `undefined`
+ *  pour un véhicule que sa réserve ne meut pas. EW 18 l.31-35 */
+export function marcheDe(coque: Combatant | undefined, cat: Catalogue) {
+  const fiche = entreeDe('vehicles', coque?.creatureId, cat);
+  if (!coque || !fiche?.marche || !fiche.reserve) return undefined;
+  const { reserve } = fiche, jauge = jaugeDuCatalogue(reserve.id, cat);
+  return { ...fiche.marche, reserve, jauge: dataLabel(jauge.label), points: Math.max(0, etatDeLaJauge(coque.jauges, jauge).score) };
+}
+type Marche = NonNullable<ReturnType<typeof marcheDe>>;
+
+/** Un pas d'un tracé : le sens où son point mène l'engin, puis son virage, en crans d'octant signés. Un tracé s'écrit
+ *  `sens:virage`, un pas par point, séparés d'une virgule. EW 18 l.33 */
+interface Pas { sens: 'avant' | 'arriere'; virage: number }
+const ecrirePas = ({ sens, virage }: Pas): string => `${sens}:${virage}`;
+
+/** Le tracé `trace` lu pas à pas, `null` s'il est vide ou qu'un pas n'est pas de ceux que `admis` contient. */
+function lireLeTrace(trace: string, admis: readonly Pas[]): Pas[] | null {
+  const pas = trace.split(',').map((ecrit) => admis.find((p) => ecrirePas(p) === ecrit));
+  return pas.every((p) => p !== undefined) ? pas : null;
+}
+
+/** Chaque pas que `coque` peut faire : en avant ou en arrière, puis un virage admis par sa pose (`viragesAdmis`) et sa marche. EW 18 l.33 */
+const pasAdmis = (scene: Scene, coque: Combatant, { virage }: Marche, cat: Catalogue): Pas[] =>
+  (['avant', 'arriere'] as const).flatMap((sens) => viragesAdmis(scene, coque.id, cat, virage * DIR8_ORDER.length / 360).map((n) => ({ sens, virage: n })));
+
+/** Où un tracé a mené un engin : sa case, son cap, les mètres payés qu'aucune case n'a pris, chaque déplacement et chaque virage
+ *  joués, les ancres passées ; `arrete` : ce qui barre la route l'y retient. */
+interface Etape { pos: Pt; cap: Dir8; reste: number; cases: number; gestes: (Pas & { cases: number })[]; chemin: Pt[]; arrete: boolean }
+
+/** `coque` entrerait-elle, l'ancre en `pos`, sur un terrain qui gêne (`terrains.json › difficulte`) ? EW 18 l.35 */
+const terrainGenant = (scene: Scene, coque: Combatant, pos: Pt, cat: Catalogue): boolean =>
+  footprintTiles(pos, footprintN(coque, cat)).some(({ x, y }) => !!terrainEntree(terrainSousLeCorps(scene, { x, y, z: coque.pos?.z }, cat), cat)?.difficulte);
+
+/** `etape`, un pas plus loin : les mètres de son point s'ajoutent au reste et paient chaque case, au double sur un terrain qui
+ *  gêne ; un mur, une coque ou un corps l'arrête (`laCoqueTient`), le pas non viré. EW 18 l.33-35 */
+function pasSuivant(scene: Scene, battle: BattleState, coque: Combatant, marche: Marche, etape: Etape, pas: Pas, cat: Catalogue): Etape {
+  if (etape.arrete) return etape;
+  const { gx, gy } = DIR8_DELTA[pas.sens === 'avant' ? etape.cap : rotateDir8(etape.cap, 4)];
+  const libre = scene.deplacement === 'libre', unite = libre ? 1 / Math.hypot(gx, gy) : 1;
+  let { pos, reste } = etape, cases = 0, arrete = false;
+  const chemin = [...etape.chemin];
+  for (reste += marche[pas.sens]; ;) {
+    const vers = (n: number): Pt => ({ ...pos, x: pos.x + gx * unite * n, y: pos.y + gy * unite * n });
+    const prix = sceneMetresPerTile(scene) * (terrainGenant(scene, coque, vers(1), cat) ? 2 : 1);
+    const part = libre ? Math.min(1, reste / prix) : Math.floor(Math.min(1, reste / prix));
+    if (part < 1e-9) break;
+    arrete = !laCoqueTient(scene, battle, coque, pos, vers(part), cat);
+    if (arrete) break;
+    pos = vers(part);
+    reste -= part * prix;
+    cases += part;
+    chemin.push(pos);
+  }
+  const dernier = etape.gestes[etape.gestes.length - 1], virage = arrete ? 0 : pas.virage;
+  const gestes = dernier?.sens === pas.sens && !dernier.virage
+    ? [...etape.gestes.slice(0, -1), { ...dernier, virage, cases: dernier.cases + cases }] : [...etape.gestes, { ...pas, virage, cases }];
+  return { pos, reste, cases: etape.cases + cases, cap: rotateDir8(etape.cap, virage), gestes, chemin, arrete };
+}
+
+/** `coque` avant son premier pas ; `null` hors d'une scène ou sans cap. */
+function departDuTrace(scene: Scene | null, coque: Combatant, cat: Catalogue): Etape | null {
+  const cap = capEnCombat({ scene, catalogue: cat }, coque.id);
+  return scene && cap && coque.pos ? { pos: coque.pos, cap, reste: 0, cases: 0, gestes: [], chemin: [coque.pos], arrete: false } : null;
+}
+
+/** La route du tracé `trace` de `coque`, vide compris, et ce que son point suivant peut lui ajouter (`suites`), rien une fois arrêtée ;
+ *  `null` quand un de ses pas n'est pas admis (`pasAdmis`). Lue par l'offre, le refus, l'écran et le geste. EW 18 l.31-35 */
+export function routeDuTrace(scene: Scene | null, battle: BattleState, coque: Combatant, trace: string, cat: Catalogue): Etape & { points: number; suites: string[] } | null {
+  const marche = marcheDe(coque, cat), depart = departDuTrace(scene, coque, cat);
+  if (!scene || !marche || !depart) return null;
+  const admis = pasAdmis(scene, coque, marche, cat), pas = trace ? lireLeTrace(trace, admis) : [];
+  if (!pas) return null;
+  const fin = pas.reduce((etape, p) => pasSuivant(scene, battle, coque, marche, etape, p, cat), depart);
+  return { ...fin, points: pas.length, suites: fin.arrete ? [] : admis.map((p) => (trace ? `${trace},` : '') + ecrirePas(p)) };
+}
+
+/** Combien de routes la machine garde à chaque point qu'elle dépense (`traceVers`). */
+const ROUTES_GARDEES = 8;
+
+/** Le tracé par lequel `coque` s'approche le plus de l'un des `cibles` pour `points` au plus, le moins cher à distance égale : tout
+ *  droit ou en virant, jamais au contact de ce qui l'arrêterait ; `null` sans route qui l'en rapproche. EW 18 l.31-35 */
+export function traceVers(scene: Scene | null, battle: BattleState, coque: Combatant, cibles: readonly Combatant[], points: number, cat: Catalogue): string | null {
+  const marche = marcheDe(coque, cat), depart = departDuTrace(scene, coque, cat);
+  if (!scene || !marche || !depart) return null;
+  const distance = ({ pos }: Etape): number => Math.min(...cibles.flatMap((c) => (c.pos ? [distanceEntre(echelleDe(scene), pos, c.pos)] : [])));
+  const avant = pasAdmis(scene, coque, marche, cat).filter((p) => p.sens === 'avant').sort((a, b) => Math.abs(a.virage) - Math.abs(b.virage));
+  let routes = [{ etape: depart, trace: '', loin: distance(depart) }], meilleure = routes[0];
+  for (let n = 0; n < points && routes.length; n++) {
+    routes = routes.flatMap((r) => avant.flatMap((p) => {
+      const etape = pasSuivant(scene, battle, coque, marche, r.etape, p, cat);
+      return etape.arrete ? [] : [{ etape, trace: (r.trace ? `${r.trace},` : '') + ecrirePas(p), loin: distance(etape) }];
+    })).sort((a, b) => a.loin - b.loin).slice(0, ROUTES_GARDEES);
+    if (routes.length && routes[0].loin < meilleure.loin) meilleure = routes[0];
+  }
+  return meilleure.trace || null;
+}
+
+/** `coque` paie et suit le tracé `trace` : chaque point annoncé est dépensé, même arrêtée en route (`maison`, `mener-l-engin`). EW 18 l.31-35 */
+function suivreLeTrace(get: Get, set: Set, coque: Combatant, trace: string, auteur: Combatant): void {
+  const { battle, scene, catalogue: cat } = get(), marche = marcheDe(coque, cat);
+  const route = battle && routeDuTrace(scene, battle, coque, trace, cat);
+  if (!marche || !route?.points || route.points > marche.points || coque.conduite?.avanceAuRound === battle?.round) return;
+  journaliser(get, set, payerDeLaReserve(get, set, auteur, coque, { en: marche.reserve, points: route.points }), 'detail', { actorId: coque.id });
+  for (const { sens, virage, cases } of route.gestes) {
+    if (cases > 0) get().avancerLeNavire(coque.id, cases, undefined, sens === 'arriere');
+    if (virage) get().virerLeNavire(coque.id, virage);
+  }
+  coque.conduite = { allure: 0, avanceAuRound: battle!.round };
+  set(touchActors(get()));
+}
+
+/** `coque` a-t-elle de quoi courir d'elle-même ce Round (`courir`) ? Ni à sec, ni hors d'usage, ni déjà avancée. EW 17 l.20 */
+export const peutCourir = ({ battle, catalogue: cat }: Pick<ReturnType<Get>, 'battle' | 'catalogue'>, coque: Combatant): boolean =>
+  !!marcheDe(coque, cat)?.points && !vehiculeHorsDUsage(coque, cat) && coque.conduite?.avanceAuRound !== battle?.round;
+
+/** `coque` court d'elle-même au cap de rang `direction`, tout droit, de toute sa réserve (`maison`, `emballement`). EW 17 l.20 */
+function courir(get: Get, set: Set, coque: Combatant, direction: number): void {
+  const marche = marcheDe(coque, get().catalogue), cap = capEnCombat(get(), coque.id);
+  if (!marche || !cap || !peutCourir(get(), coque)) return;
+  get().virerLeNavire(coque.id, (direction - 1 - DIR8_ORDER.indexOf(cap) + DIR8_ORDER.length) % DIR8_ORDER.length);
+  suivreLeTrace(get, set, coque, Array(marche.points).fill(ecrirePas({ sens: 'avant', virage: 0 })).join(','), coque);
+}
+
+/** `coque` se déplace-t-elle ce Round : lancée, ou déjà avancée ? SWC 05 l.101 ; EW 19 l.116 */
+export const seDeplace = (battle: Pick<BattleState, 'round'>, coque: Combatant): boolean =>
+  !!coque.conduite?.allure || coque.conduite?.avanceAuRound === battle.round;
+
+/** Le véhicule où `conducteur` tient une station, ou qu'il est lui-même, avance (op `avancerLaCoque`) : de son allure, jusqu'à
+ *  `cible` (`vers`), ou de ce qui lui reste (`reste`) ; un engin que meut sa réserve suit son tracé, ou court (`direction`).
+ *  SWC 05 l.103-105, l.141 ; EW 17 l.20 ; EW 18 l.31 */
 export function avancerLaCoque(get: Get, set: Set, conducteur: Combatant, op: Extract<GameOp, { op: 'avancerLaCoque' }>, cible: Combatant | undefined): void {
   const { battle, catalogue: cat } = get();
-  const coque = battle && vehiculeDeBord(battle.combatants, conducteur, cat);
+  const coque = battle && (isVehicle(conducteur) ? conducteur : vehiculeDeBord(battle.combatants, conducteur, cat));
   if (!coque) return;
-  if (op.reste) finirLAvance(get, set, coque, cible);
+  if (typeof op.direction === 'number') courir(get, set, coque, op.direction);
+  else if (marcheDe(coque, cat)) suivreLeTrace(get, set, coque, coque.conduite?.trace ?? '', conducteur);
+  else if (op.reste) finirLAvance(get, set, coque, cible);
   else if (!op.vers) avancer(get, set, coque);
   else if (cible) commencerLAvance(get, set, coque, cible, op.vers);
 }

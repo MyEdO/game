@@ -25,6 +25,13 @@ export const bordDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObje
   ferme: z.literal(true).optional(),
 }), { id: { label: 'identifiant', texte: { regime: 'technique' } }, places: { label: 'places' }, ferme: { label: 'fermé' } }), { raison: 'les places à bord d’un véhicule du catalogue', ticket: 7491 });
 
+/** Ce que chaque point de sa réserve fait parcourir à un véhicule. EW 18 l.31-35 */
+export const marcheDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  avant: z.number().positive(),
+  arriere: z.number().positive(),
+  virage: z.union([z.literal(45), z.literal(90), z.literal(180)]),
+}), { avant: { label: 'mètres en avant par point' }, arriere: { label: 'mètres en arrière par point' }, virage: { label: 'virage après chaque pas (degrés au plus)' } }), { raison: 'la marche d’un véhicule que meut sa réserve', ticket: 7491 });
+
 /** Une station à bord d'un véhicule, et combien s'y tiennent. */
 export const stationDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   station: ref('station'),

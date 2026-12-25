@@ -39,6 +39,9 @@ import {
   rechargeDuTour,
   refusDeLaPiece,
   vehiculeDeBord,
+  activeCombatant,
+  marcheDe,
+  routeDuTrace,
   reloadProgressOf,
   seuilDeRecharge,
   attackTestOf,
@@ -2011,6 +2014,19 @@ function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: No
   };
 }
 
+/** La ligne de l'aperçu d'une marche (`routeDuTrace`) : ce qu'elle parcourt, le cap d'arrivée, son prix et ce qui reste à la réserve, et ce
+ *  qui l'arrête ; l'invite tant qu'aucun pas n'est tracé. EW 18 l.31-35 */
+function apercuDeLaMarche(etat: Jeu & { readonly catalogue?: Catalogue }, { trace }: Extract<NonNullable<NonNullable<Jeu['battle']>['preview']>, { kind: 'marche' }>): Ligne | null {
+  const cat = catalogueDu(etat), b = etat.battle, actif = b ? activeCombatant(b) : undefined;
+  const coque = b && actif ? vehiculeDeBord(b.combatants, actif, cat) : undefined, marche = marcheDe(coque, cat);
+  const route = b && coque && routeDuTrace(etat.scene, b, coque, trace, cat);
+  if (!marche || !route) return null;
+  if (!route.points) return ligne('apercu', t('ecran.apercu.marche.vide', { points: marche.points, jauge: marche.jauge }));
+  return ligne('apercu', t(route.arrete ? 'ecran.apercu.marche.arrete' : 'ecran.apercu.marche', {
+    distance: distanceEnMots(route.cases, echelleDe(etat.scene)), cap: t(`incantation.direction.${route.cap}`), points: route.points, jauge: marche.jauge, reste: marche.points - route.points,
+  }), route.arrete ? 'alerte' : 'neutre');
+}
+
 /** La ligne de l'aperçu du premier clic : le Mouvement qu'il coûte, ou la cible qu'il vise (`nomEnVue`), ouverte sur
  *  les Blessures de la cible en vue (`porteurEnVue`) en jauge, l'arme et le jet d'attaque qu'il prépare (`apercuDuPreview`) : son Test, le
  *  nombre à atteindre, ses modificateurs et la composition de sa cible (`jetDuDuel`), avant le dé, ses Dégâts
@@ -2022,6 +2038,7 @@ function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Li
   if (enRoute?.kind === 'deplacementEtAttaque' && enRoute.cap) {
     return ligne('apercu', t('ecran.apercu.route', { cap: t(`incantation.direction.${enRoute.cap}`), distance: distanceEnMots(enRoute.cost, echelleDe(etat.scene)) }));
   }
+  if (enRoute?.kind === 'marche') return apercuDeLaMarche(etat, enRoute);
   if (a.cout !== null) return ligne('apercu', t('ecran.apercu', { cout: estContinue(echelleDe(etat.scene)) ? distanceEnMots(a.cout, echelleDe(etat.scene)) : a.cout }));
   const cible = a.cible === null ? null : nomEnVue(etat, a.cible);
   if (!cible) return null;
@@ -2048,7 +2065,7 @@ function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Li
 }
 
 /** Les refus qui ferment un candidat sans le retirer de la barre : il y reste, sa raison dite. EW 16 l.29-31 ; EW 19 l.5-7 */
-const REFUS_DITS: ReadonlySet<RaisonDuRefus['motif']> = new Set(['pieceDejaTiree', 'pieceHorsService', 'vehiculeEpave', 'reserveDuVehicule', 'tropGrandPourLaPlace', 'allieRetenu']);
+const REFUS_DITS: ReadonlySet<RaisonDuRefus['motif']> = new Set(['pieceDejaTiree', 'pieceHorsService', 'vehiculeEpave', 'reserveDuVehicule', 'stationDejaServie', 'vehiculeArrete', 'vehiculeDejaAvance', 'tropGrandPourLaPlace', 'allieRetenu']);
 
 /** Les parts de l'économie du tour montrées en emplacements fixes : les plaques de l'Action et le coin du tour. */
 const EMPLACEMENTS_FIXES: ReadonlySet<string> = new Set(['action', 'aucun']);

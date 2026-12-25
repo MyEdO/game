@@ -1802,9 +1802,9 @@ export interface Combatant {
    *  le joueur l'épingle (`affecterALaStation`) ou la prend (`prendreLaStation`). Orthogonale à `shipRole`. */
   station?: string;
   /** L'état d'une COQUE que des bêtes tirent, d'un Tour à l'autre : son allure en points de Mouvement, le Round de sa
-   *  dernière avance et, tant qu'elle n'est pas finie, les cases qu'elle y a parcourues (`noyau/conduiteDeCoque.ts`).
-   *  SWC 05 l.101, l.141 */
-  conduite?: { allure: number; avanceAuRound?: number; parcouru?: number };
+   *  dernière avance et, tant qu'elle n'est pas finie, les cases qu'elle y a parcourues ; celui d'un engin que meut sa réserve :
+   *  ce Round, et le `trace` que son conducteur lui fait jouer (`noyau/conduiteDeCoque.ts`). SWC 05 l.101, l.141 ; EW 18 l.31-35 */
+  conduite?: { allure: number; avanceAuRound?: number; parcouru?: number; trace?: string };
   /** File transitoire d'attaques gratuites de créature restant à résoudre ce tour (ids de
    *  manœuvre) — pilotée par aiCreatureFreeAttacks à travers la modale de défense. */
   pendingFreeAttacks?: string[];

@@ -11196,5 +11196,108 @@
       }
     ],
     "rendu": null
+  },
+  {
+    "id": "conduite-d-engin",
+    "type": "traits",
+    "label": "Conduite d’engin",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 23,
+      "note": "EW 18 l.31-35"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "combat-movement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "e2404baf48ff1bec"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onTurnStart",
+        "on": "sonVehicule",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "condition": "emballement"
+            },
+            "op": ">=",
+            "value": 1
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "shipCritical",
+                      "location": "aleatoire",
+                      "count": {
+                        "minimum": 0,
+                        "of": {
+                          "sum": [
+                            1,
+                            {
+                              "times": {
+                                "of": {
+                                  "minimum": 0,
+                                  "of": {
+                                    "reserve": "score"
+                                  }
+                                },
+                                "factor": -1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "avancerLaCoque",
+                      "direction": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 8
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "grantsManeuvers": [
+      {
+        "id": "mener-l-engin"
+      }
+    ],
+    "rendu": null
   }
 ]

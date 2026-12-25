@@ -75,8 +75,10 @@ import { rachatsPortes, refusDeRachat, type RachatPorte } from '../engine/rachat
 import { subitLIvresse } from '../engine/passifsDIvresse';
 import { libelleDeLUsage, refusDeConsommer } from './verdictDeConsommation';
 import {
-  adversairesADesarmer, adversairesAIntimider, animauxADresser, battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, refusDeLaManoeuvre, type AttackOption,
+  adversairesADesarmer, adversairesAIntimider, animauxADresser, battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, enginMene, manoeuvreSurSoiJouable, refusDeLaManoeuvre, type AttackOption,
 } from './combatManeuvers';
+import { routeDuTrace } from './conduiteDeCoque';
+import { DIR8_ORDER, rotateDir8 } from '../geometry/dir8';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { peutTenter, possesses, refusPersonneNePeutTenter } from '../engine/skills';
 import { estUneOuverture, ouvertureDuSoin } from './soin';
@@ -353,10 +355,10 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** La manœuvre de la case est ouverte (`refusDeLaManoeuvre`, porté par l'offre d'une attaque). */
   'manoeuvre-ouverte': (ctx) => {
     const cat = catalogueDu(ctx);
-    const { attackId, maneuverId } = ctx.args ?? {};
+    const { attackId, maneuverId, trace } = ctx.args ?? {};
     const def = entreeDe('maneuvers', maneuverId, cat);
     const attaque = attackId ? availableAttacks(ctx.scene, ctx.active, ctx.battle, cat).find((o) => o.id === attackId) : undefined;
-    return verdict(attaque?.refus ?? (def ? refusDeLaManoeuvre(ctx.scene, ctx.battle, ctx.active, def, cat) : null));
+    return verdict(attaque?.refus ?? (def ? refusDeLaManoeuvre(ctx.scene, ctx.battle, ctx.active, def, cat, trace) : null));
   },
   'set-commutable': ({ active, battle }) => ((active.loadouts?.length ?? 0) < 2 ? no({ motif: 'singleLoadout' }) : verdict(refusSetDejaChange(battle))),
   /** PERTINENCE d'un remède : le porteur a l'État que l'entrée déclare. */
@@ -651,9 +653,38 @@ function sortsDissipables(ctx: ActionSelectorCtx): DispellableSpell[] {
   return knowsCastingSkill(ctx.active, incantationArcane().skill, catalogueDuSelecteur(ctx)) ? dispellableSpellsOn(ctx.battle.combatants) : [];
 }
 
-/** Les manœuvres sur soi d'`activation` que `active` peut jouer dans `battle` (`manoeuvreSurSoiJouable`). */
-const manoeuvresSurSoiJouables = (battle: BattleState, active: Combatant, activation: ManeuverDef['activation'], cat: Catalogue): ManeuverDef[] =>
-  selfManeuversOf(traitsPortes(active, cat), cat).filter((m) => m.activation === activation && manoeuvreSurSoiJouable(battle, active, m, cat));
+/** Une manœuvre sur soi à offrir, ou celle qui mène un engin sur le tracé `trace` (`tracesAOffrir`). */
+type ManoeuvreSurSoi = ManeuverDef & { trace?: string };
+
+/** Les tracés qui s'offrent sous l'aperçu de la marche de `def` (`battle.preview`) : partir sur celui qu'il montre, son prix et ce
+ *  qui reste dits, l'allonger d'un pas, ou en reprendre le dernier. EW 18 l.31-35 */
+function tracesAOffrir({ battle, scene, active }: ActionSelectorCtx, def: ManeuverDef, cat: Catalogue): ManoeuvreSurSoi[] {
+  const apercu = battle.preview?.kind === 'marche' && battle.preview.maneuverId === def.id ? battle.preview : undefined;
+  const engin = apercu && enginMene(battle, active, def, cat);
+  const route = engin && routeDuTrace(scene, battle, engin.coque, apercu.trace, cat);
+  if (!apercu || !engin || !route) return [];
+  const { points, cap, suites } = route, { marche } = engin;
+  const pas = suites.map((trace): ManoeuvreSurSoi => {
+    const [sens, virage] = trace.slice(trace.lastIndexOf(',') + 1).split(':') as ['avant' | 'arriere', string], n = Number(virage);
+    const distance = t('distance.metres', { m: marche[sens] });
+    return { ...def, trace, label: n
+      ? t(`offre.marche.${sens}.virer`, { distance, n: Math.abs(n) * 360 / DIR8_ORDER.length, cap: t(`incantation.direction.${rotateDir8(cap, n)}`) })
+      : t(`offre.marche.${sens}`, { distance }) };
+  });
+  return [
+    ...(points ? [{ ...def, trace: apercu.trace, label: t('offre.marche.partir', { points, jauge: marche.jauge, reste: marche.points - points }) }] : []),
+    ...pas,
+    ...(points ? [{ ...def, trace: apercu.trace.split(',').slice(0, -1).join(','), label: t('offre.marche.reprendre') }] : []),
+  ];
+}
+
+/** Les manœuvres sur soi d'`activation` que l'actif peut jouer (`manoeuvreSurSoiJouable`), chacune suivie des tracés qu'elle offre
+ *  (`tracesAOffrir`). */
+const manoeuvresSurSoiJouables = (ctx: ActionSelectorCtx, activation: ManeuverDef['activation']): ManoeuvreSurSoi[] => {
+  const cat = catalogueDuSelecteur(ctx);
+  return selfManeuversOf(traitsPortes(ctx.active, cat), cat).filter((m) => m.activation === activation && manoeuvreSurSoiJouable(ctx.battle, ctx.active, m, cat))
+    .flatMap((def) => [def, ...tracesAOffrir(ctx, def, cat)]);
+};
 
 /** Les SÉLECTEURS de candidats, par id (`candidates` de `actions.json`) — enveloppes nommées des
  *  fonctions déjà écrites. */
@@ -739,8 +770,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   },
   /** Les manœuvres sur soi jouables (`manoeuvreSurSoiJouable`), celles qui prennent l'Action, puis les gratuites : leur
    *  `activation` fixe la part du tour qu'elles prennent. */
-  'manoeuvres-sur-soi': (ctx) => manoeuvresSurSoiJouables(ctx.battle, ctx.active, 'action', catalogueDuSelecteur(ctx)),
-  'manoeuvres-sur-soi-gratuites': (ctx) => manoeuvresSurSoiJouables(ctx.battle, ctx.active, 'free', catalogueDuSelecteur(ctx)),
+  'manoeuvres-sur-soi': (ctx) => manoeuvresSurSoiJouables(ctx, 'action'),
+  'manoeuvres-sur-soi-gratuites': (ctx) => manoeuvresSurSoiJouables(ctx, 'free'),
   /** Les sets d'armes du porteur, chacun nommé par son contenu (`loadoutLabel`). */
   'sets-d-armes': (ctx) =>
     (ctx.active.loadouts ?? []).map((set) => ({ set, label: loadoutLabel(set, ctx.active, catalogueDuSelecteur(ctx)) })),
@@ -792,10 +823,10 @@ const porteurDArme = declarerPorteur(['weaponUid'], (c) => {
   return { porteurId: w.uid, args: { weaponUid: w.uid }, label: w.label };
 });
 
-/** Le porteur d'une manœuvre sur soi : elle-même, désignée par son id. */
-const porteurDeManoeuvreSurSoi = declarerPorteur(['maneuverId'], (c) => {
-  const m = c as ManeuverDef;
-  return { porteurId: m.id, args: { maneuverId: m.id }, label: m.label };
+/** Le porteur d'une manœuvre sur soi : elle-même, désignée par son id et son tracé. */
+const porteurDeManoeuvreSurSoi = declarerPorteur(['maneuverId', 'trace'], (c) => {
+  const { id, label, trace } = c as ManoeuvreSurSoi;
+  return { porteurId: trace === undefined ? id : `${id}/${trace}`, args: { maneuverId: id, ...(trace === undefined ? {} : { trace }) }, label };
 });
 
 /** Le porteur d'une pièce à servir : sa coque, la pièce désignée par son uid. */
@@ -935,9 +966,10 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
 
 /** L'offre de `def` sur `args` est-elle armée ? Son intention est celle que vise le siège (`localIntent`), ou le mode
  *  qu'elle arme (`armed`, son `mode`) est celui du combat, sur le sort élu (`selectedSpellId`) et l'objet où il se lit
- *  (`selectedSupportUid`) quand elle en désigne un. */
+ *  (`selectedSupportUid`) quand elle en désigne un ; ou l'aperçu de marche est celui de sa manœuvre. */
 export function offreArmee(etat: Pick<Jeu, 'battle' | 'localIntent'>, def: ActionDef, args: ContexteDOffre = {}): boolean {
   const b = etat.battle;
+  if (b?.preview?.kind === 'marche' && args.maneuverId === b.preview.maneuverId && args.trace === undefined) return true;
   if (def.intent && etat.localIntent?.actionId === def.id) return true;
   return !!def.armed && !!b && b.action === def.mode && (!args.spellId || (b.selectedSpellId === args.spellId && b.selectedSupportUid === args.itemUid));
 }
@@ -964,6 +996,8 @@ export interface ContexteDOffre {
   /** L'effet dont l'actif se remet (`seRemettre`), par sa source. */
   afflictionId?: IdDAffliction;
   maneuverId?: IdDeManoeuvre;
+  /** Le tracé d'un engin mené par `maneuverId` (`routeDuTrace`). */
+  trace?: string;
   attackId?: IdDAttaque;
   entityId?: IdDEntiteDeScene;
   pickKey?: IdDObjetRamassable;
@@ -1057,7 +1091,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   tenterDeDistraire: { args: [{ cle: 'targetId', omissible: true }] },
   tenterDeDesarmer: { args: [{ cle: 'targetId', omissible: true }] },
   entrerEnFrenesie: {},
-  manoeuvrerSurSoi: { args: [{ cle: 'maneuverId' }], requis: ['maneuverId'] },
+  manoeuvrerSurSoi: { args: [{ cle: 'maneuverId' }, { cle: 'trace', omissible: true }], requis: ['maneuverId'] },
   monterEnSelle: { args: [{ cle: 'targetId', defaut: ({ active, battle, scene, state }) => mountablesNear(state, battle, scene, active)[0]?.id, omissible: true }] },
   mettrePiedATerre: {},
   calmerLaMonture: { args: [{ entree: etatDeclare }] },

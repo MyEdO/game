@@ -154,8 +154,10 @@ import {
   battementFoes,
   distraireFoes,
   alliesDuRang,
+  enginMene,
   etapeDeManoeuvre,
 } from './combatManeuvers';
+import { routeDuTrace } from './conduiteDeCoque';
 import { resolveWeaponArea } from './combatArea';
 import { removeEntity } from './combatPlacement';
 import { qualiteACapacite } from '../engine/qualities/dispatch';
@@ -1581,11 +1583,22 @@ export function createCombatSlice(get: Get, set: Set) {
     },
     // L'entrée qui l'admet (`refusDuGeste`) a jugé sa porte et son candidat (`manoeuvreSurSoiJouable`) ; son `activation`
     // dit si elle prend l'Action.
-    manoeuvrerSurSoi: (maneuverId: string) => {
+    manoeuvrerSurSoi: (maneuverId: string, trace?: string) => {
       const battle = get().battle!;
       const active = activeCombatant(battle)!;
       const def = garanti(selfManeuversOf(traitsPortes(active, get().catalogue), get().catalogue).find((m) => m.id === maneuverId), maneuverId, 'manœuvre sur soi admise');
-      set({ battle: { ...battle, action: null } }); // referme le menu
+      const engin = enginMene(battle, active, def, get().catalogue);
+      if (engin) {
+        const { preview } = battle;
+        if (!trace || preview?.kind !== 'marche' || preview.maneuverId !== maneuverId || preview.trace !== trace) {
+          const { pos, chemin } = garanti(routeDuTrace(get().scene, battle, engin.coque, trace ?? '', get().catalogue), maneuverId, 'route du tracé admis');
+          set({ battle: { ...battle, action: null, preview: { kind: 'marche', maneuverId, trace: trace ?? '', tile: pos, path: chemin } } });
+          bus.emit(EVT.SCENE_DIRTY);
+          return;
+        }
+        engin.coque.conduite = { allure: 0, ...engin.coque.conduite, trace };
+      }
+      set({ battle: { ...battle, action: null, preview: null } }); // referme le menu
       jouerLaManoeuvre(get, set, active, { def, indice: 0 }, null, garanti(avantageDebite(battle, active, def), maneuverId, 'prix de la manœuvre admise'), active);
     },
 

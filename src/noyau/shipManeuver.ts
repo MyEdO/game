@@ -453,12 +453,13 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
       journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: ship.id, nom: nomDe(ship) }, { verbe: 'virerDeBord', cap: next })] });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    avancerLeNavire: (shipId, cases, traverseId) => {
+    avancerLeNavire: (shipId, cases, traverseId, aReculons) => {
       const etat = get();
       const { battle, scene, catalogue: cat } = etat;
-      const dir = capEnCombat(etat, shipId);
+      const cap = capEnCombat(etat, shipId);
       const hull = inBattleId(battle, shipId);
-      if (!battle || !hull?.pos || !dir) return 0;
+      if (!battle || !hull?.pos || !cap) return 0;
+      const dir = aReculons ? rotateDir8(cap, 4) : cap;
       const d = DIR8_DELTA[dir];
       let moved = 0;
       let victim: Combatant | undefined;
@@ -467,7 +468,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
         // Pas à pas le long du cap : le dernier pas libre (`refusDeLaPose`), avant ce qui l'arrête.
         const ent = garanti(scene!.entities.find((e) => e.id === shipId), shipId, 'entité du navire');
         const auteur = garanti(sceneAuteurDuRegistre(scene!.id), scene!.id, 'scène auteur du navire posé');
-        const vers = (n: number): PoseDemandee => ({ pos: { x: ent.pos.x + d.gx * n, y: ent.pos.y + d.gy * n }, facing: dir });
+        const vers = (n: number): PoseDemandee => ({ pos: { x: ent.pos.x + d.gx * n, y: ent.pos.y + d.gy * n }, facing: cap });
         let refus: RefusDePose | null = null;
         for (let step = 1; step <= Math.max(0, cases) && !refus; step++) {
           refus = refusDeLaPose(scene!, auteur, shipId, vers(step), battle.combatants, cat);
@@ -489,7 +490,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
         const cible = traverseId === undefined ? undefined : inBattleId(battle, traverseId), traverse = cible && corpsQuiPorte(battle.combatants, cible);
         const obstacles = { combatants: battle.combatants.filter((c) => !traverse || corpsQuiPorte(battle.combatants, c) !== traverse) };
         while (moved < cases && laCoqueTient(scene, obstacles, hull, a(moved), a(Math.min(cases, moved + 1)), cat)) moved = Math.min(cases, moved + 1);
-        if (moved > 0 && !porterLaCoque(get, set, shipId, { pos: a(moved), facing: dir }, traverse)) {
+        if (moved > 0 && !porterLaCoque(get, set, shipId, { pos: a(moved), facing: cap }, traverse)) {
           moved = 0;
           refuserGeste(get, set, { motif: 'formationBloquee' });
         }
@@ -522,7 +523,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
         emettreLaFormation(deplaces ?? [], hull.id);
         if (moved === 0 && voulu > 0) refuserGeste(get, set, { motif: 'formationBloquee' });
       }
-      if (moved > 0) journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: hull.id, nom: nomDe(hull) }, { verbe: 'avancer', cases: moved, ...echelleDuFait(scene), cap: dir })] });
+      if (moved > 0) journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: hull.id, nom: nomDe(hull) }, { verbe: aReculons ? 'reculer' : 'avancer', cases: moved, ...echelleDuFait(scene), cap: dir })] });
       if (victim) percuter(get, set, hull, victim, dir, struck);
       if (moved > 0 || victim) { set({ battle: { ...get().battle! } }); bus.emit(EVT.SCENE_DIRTY); }
       return moved;

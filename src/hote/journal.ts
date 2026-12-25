@@ -283,6 +283,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'franchir': return t(`journal.geste.franchir.${g.passage}`, { name });
     case 'virerDeBord': return t('journal.geste.virerDeBord', { name, cap: g.cap });
     case 'avancer':
+    case 'reculer':
     case 'secarter': return t(`journal.geste.${g.verbe}`, { name, distance: distanceEnMots(g.cases, g.echelle), cap: g.cap });
     case 'accepterLOffre': return g.lieu
       ? t('journal.geste.accepterLOffre.lieu', { name, offre: g.offre, lieu: g.lieu })
