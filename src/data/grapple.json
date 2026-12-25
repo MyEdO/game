@@ -24,7 +24,8 @@
           "amount": 1
         },
         "ignoreTB": false,
-        "ignoreAP": true
+        "ignoreAP": true,
+        "weaponHit": true
       }
     ],
     "empetrer": [

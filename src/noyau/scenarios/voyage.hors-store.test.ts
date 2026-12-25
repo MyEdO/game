@@ -4,7 +4,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { distributeCredit } from '../../noyau/bourseFlow';
 import { interludeCatalog } from '../../noyau/interludeFlow';
-import { draineCascade, type PoseDe } from '../../noyau/cascade.testkit';
+import { draineCascade, naitreDOffice, type PoseDe } from '../../noyau/cascade.testkit';
 import { AUTHOR_PERIL_KIND } from '../../noyau/authorPerils';
 import { poserLeGroupe } from '../../noyau/marcheDuGroupe';
 import { setDesFixes, resetDesFixes } from '../../engine/fixedDie';
@@ -118,6 +118,7 @@ describe('16-voyage — la piste de Federholz mène à l’embuscade du sous-boi
     expect(banc.getState().travelRecap?.then?.kind).toBe('effects');
     banc.getState().fenetreFermer('recitDeVoyage');
     expect(banc.getState().scene?.id).toBe('test-voyage-embuscade');
+    naitreDOffice(banc.getState);
     expect(banc.getState().battle).toBeNull();
     poserLeGroupe(banc.getState, banc.setState, { x: 5, y: 4 });
     const ennemis = banc.getState().battle?.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.id);

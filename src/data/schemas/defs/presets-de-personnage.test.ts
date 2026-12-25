@@ -41,7 +41,8 @@ describe('presets-de-personnage.json — preset de personnage entier (#3086)', (
   });
 
   it('un objet non instanciable (un service) n’est ni porté ni tenu', () => {
-    const service = trappings.find((t) => !trappingsInstanciables().includes(t))!;
+    const instanciables = new Set(trappingsInstanciables().map((t) => t.id));
+    const service = trappings.find((t) => !instanciables.has(t.id))!;
     expect(service, 'aucun trapping hors de la sous-liste instanciable').toBeDefined();
     expect(issues(avec({ objets: ['heaume', 'plastron', service.id] })).map((i) => i.path)).toEqual(['0.objets.2']);
     expect(issues(avec({ prises: { main: { id: service.id } } })).map((i) => i.path)).toEqual(['0.prises.main.id']);

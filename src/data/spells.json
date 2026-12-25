@@ -9266,7 +9266,8 @@
                 "op": "grantTalent",
                 "talent": {
                   "id": "coude-a-coude"
-                }
+                },
+                "enPlus": 1
               },
               {
                 "op": "grantTalent",
@@ -9278,7 +9279,8 @@
                 "op": "grantTalent",
                 "talent": {
                   "id": "coeur-vaillant"
-                }
+                },
+                "enPlus": 1
               }
             ]
           }
@@ -9505,17 +9507,18 @@
                 }
               },
               {
-                "op": "grantTalent",
-                "talent": {
-                  "id": "seigneur-de-guerre"
-                }
-              },
-              {
                 "op": "castPenalty",
                 "mod": 10,
                 "domaine": {
                   "id": "feu"
                 }
+              },
+              {
+                "op": "grantTalent",
+                "talent": {
+                  "id": "seigneur-de-guerre"
+                },
+                "enPlus": 1
               }
             ]
           }
@@ -10628,27 +10631,14 @@
     "bypass": "all",
     "effects": {
       "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Broyeur d'os : De plus, si votre attaque inflige une Blessure Critique, ajoutez +20 au lancer sur le Tableau des Blessures Critiques approprié, pour en déterminer la gravité."
-              }
-            ]
-          }
-        }
-      ]
+      "etapes": []
     },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 32
     },
-    "family": "arcane"
+    "family": "arcane",
+    "severiteDesCritiques": 20
   },
   {
     "id": "festin-des-damnes",
@@ -11280,6 +11270,19 @@
       "kind": "sequence",
       "etapes": [
         {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "leverLEffetDurable",
+                "effet": "marque-du-mutin"
+              }
+            ]
+          }
+        },
+        {
           "kind": "si",
           "condition": {
             "kind": "compare",
@@ -11857,6 +11860,19 @@
             "on": "target",
             "ops": [
               {
+                "op": "leverLEffetDurable",
+                "effet": "marque-du-mutin"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
                 "op": "heal",
                 "amount": {
                   "bonusOf": "intelligence"
@@ -11933,6 +11949,19 @@
         "effects": {
           "kind": "sequence",
           "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "leverLEffetDurable",
+                    "effet": "marque-du-mutin"
+                  }
+                ]
+              }
+            },
             {
               "kind": "effet",
               "effet": {
@@ -20494,7 +20523,7 @@
     },
     "target": {
       "kind": "area",
-      "span": "diameter",
+      "span": "radius",
       "meters": {
         "bonusOf": "initiative"
       }
@@ -20543,7 +20572,7 @@
     "family": "chaos",
     "missile": true,
     "damage": 3,
-    "maison": "Horreurs du camp du lanceur, jouées par l’IA, sans durée ; elles sortent si la Cible est réduite à 0 Blessure par ce Sort, ou sous l’État En flammes dû à ce Sort. Valeur maison révisable (#6249).",
+    "maison": "Horreurs du camp du lanceur, jouées par l’IA, sans durée. Valeur maison révisable (#6249).",
     "declenches": [
       {
         "trigger": "onZeroWounds",
@@ -20563,18 +20592,13 @@
                 "value": 2
               },
               {
-                "kind": "any",
-                "of": [
-                  {
-                    "kind": "parCeSort"
-                  },
-                  {
-                    "kind": "parCeSort",
-                    "etat": {
-                      "id": "en-flammes"
-                    }
-                  }
-                ]
+                "kind": "parCeSort"
+              },
+              {
+                "kind": "parCeSort",
+                "etat": {
+                  "id": "en-flammes"
+                }
               }
             ]
           },
@@ -20690,7 +20714,7 @@
     "family": "chaos",
     "missile": true,
     "damage": 6,
-    "maison": "Horreurs du camp du lanceur, jouées par l’IA, sans durée ; elles sortent si la Cible est réduite à 0 Blessure par ce Sort, ou sous l’État En flammes dû à ce Sort. Valeur maison révisable (#6249).",
+    "maison": "Horreurs du camp du lanceur, jouées par l’IA, sans durée. Valeur maison révisable (#6249).",
     "declenches": [
       {
         "trigger": "onZeroWounds",
@@ -20710,18 +20734,13 @@
                 "value": 2
               },
               {
-                "kind": "any",
-                "of": [
-                  {
-                    "kind": "parCeSort"
-                  },
-                  {
-                    "kind": "parCeSort",
-                    "etat": {
-                      "id": "en-flammes"
-                    }
-                  }
-                ]
+                "kind": "parCeSort"
+              },
+              {
+                "kind": "parCeSort",
+                "etat": {
+                  "id": "en-flammes"
+                }
               }
             ]
           },
@@ -23344,7 +23363,8 @@
                 "op": "grantTalent",
                 "talent": {
                   "id": "coude-a-coude"
-                }
+                },
+                "enPlus": 1
               }
             ]
           }
@@ -23379,6 +23399,26 @@
           "book": "core-rulebook-5e",
           "page": 224,
           "note": "CRB 067 l.131"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "coude-a-coude"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
         },
         "target": {
           "kind": "area",
@@ -24055,24 +24095,30 @@
             }
           },
           "flow": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "sans-peur",
-                    "choix": true
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Dévotion de la Vierge Guerrière : Cet ennemi peut être soit un individu en particulier, soit une espèce en particulier."
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "grantTalent",
+                      "talent": {
+                        "id": "sans-peur",
+                        "choix": true
+                      },
+                      "enPlus": 1
+                    },
+                    {
+                      "op": "narrative",
+                      "text": "Dévotion de la Vierge Guerrière : Cet ennemi peut être soit un individu en particulier, soit une espèce en particulier."
+                    }
+                  ]
                 }
-              ]
-            }
+              }
+            ]
           }
         }
       ]
@@ -24261,17 +24307,18 @@
                 "mod": 10
               },
               {
-                "op": "grantTalent",
-                "talent": {
-                  "id": "souplesse-feline"
-                }
-              },
-              {
                 "op": "skillMod",
                 "skill": {
                   "id": "discretion"
                 },
                 "mod": 10
+              },
+              {
+                "op": "grantTalent",
+                "talent": {
+                  "id": "souplesse-feline"
+                },
+                "enPlus": 1
               }
             ]
           }
@@ -24997,10 +25044,16 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "heal",
-                      "amount": {
-                        "bonusOf": "sociabilite"
-                      }
+                      "op": "delayed",
+                      "afterMinutes": 10,
+                      "ops": [
+                        {
+                          "op": "heal",
+                          "amount": {
+                            "bonusOf": "sociabilite"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -25016,8 +25069,14 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "cureDisease",
-                      "count": 1
+                      "op": "delayed",
+                      "afterMinutes": 10,
+                      "ops": [
+                        {
+                          "op": "cureDisease",
+                          "count": 1
+                        }
+                      ]
                     }
                   ]
                 }
@@ -25033,7 +25092,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Caresse de Rhya : Ce Miracle est lent, et les résultats mettent au moins 10 minutes à se manifester. S'il est interrompu, le Miracle devra être invoqué de nouveau."
+                "text": "Caresse de Rhya : S'il est interrompu, le Miracle devra être invoqué de nouveau."
               }
             ]
           }
@@ -25070,10 +25129,16 @@
                           "on": "target",
                           "ops": [
                             {
-                              "op": "heal",
-                              "amount": {
-                                "bonusOf": "sociabilite"
-                              }
+                              "op": "delayed",
+                              "afterMinutes": 10,
+                              "ops": [
+                                {
+                                  "op": "heal",
+                                  "amount": {
+                                    "bonusOf": "sociabilite"
+                                  }
+                                }
+                              ]
                             }
                           ]
                         }
@@ -25089,8 +25154,14 @@
                           "on": "target",
                           "ops": [
                             {
-                              "op": "cureDisease",
-                              "count": 1
+                              "op": "delayed",
+                              "afterMinutes": 10,
+                              "ops": [
+                                {
+                                  "op": "cureDisease",
+                                  "count": 1
+                                }
+                              ]
                             }
                           ]
                         }
@@ -26890,14 +26961,15 @@
                 "mod": 1
               },
               {
+                "op": "narrative",
+                "text": "Bondissant comme un cerf : De plus, vous réussissez automatiquement tous les Tests d'Athlétisme pour sauter avec au moins 0 DR ; si vous obtenez moins, augmentez le DR à 0."
+              },
+              {
                 "op": "grantTalent",
                 "talent": {
                   "id": "bonnes-jambes"
-                }
-              },
-              {
-                "op": "narrative",
-                "text": "Bondissant comme un cerf : De plus, vous réussissez automatiquement tous les Tests d'Athlétisme pour sauter avec au moins 0 DR ; si vous obtenez moins, augmentez le DR à 0."
+                },
+                "enPlus": 1
               }
             ]
           }
@@ -27211,17 +27283,44 @@
       "kind": "sequence",
       "etapes": [
         {
+          "kind": "choix",
+          "invite": "Sens aiguisé : quel sens ?",
+          "options": [
+            {
+              "id": "sens",
+              "label": "Sens",
+              "parmi": {
+                "de": "specialisations",
+                "talent": {
+                  "id": "sens-aiguise"
+                }
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "grantTalent",
+                      "talent": {
+                        "id": "sens-aiguise",
+                        "choix": true
+                      },
+                      "enPlus": 1
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
           "kind": "effet",
           "effet": {
             "type": "ops",
             "on": "target",
             "ops": [
-              {
-                "op": "grantTalent",
-                "talent": {
-                  "id": "sens-aiguise"
-                }
-              },
               {
                 "op": "narrative",
                 "text": "Instincts animaux : si vous vous reposez, vous êtes automatiquement réveillé si des menaces se présentent dans un rayon de (Initiative) mètres."
@@ -28807,13 +28906,16 @@
                 "op": "grantTalent",
                 "talent": {
                   "id": "menacant"
-                }
+                },
+                "enPlus": 1
               },
               {
                 "op": "grantTalent",
                 "talent": {
-                  "id": "sens-aiguise"
-                }
+                  "id": "sens-aiguise",
+                  "spec": "vue"
+                },
+                "enPlus": 1
               }
             ]
           }
@@ -28867,20 +28969,23 @@
                     "op": "grantTalent",
                     "talent": {
                       "id": "menacant"
-                    }
+                    },
+                    "enPlus": 1
                   },
                   {
                     "op": "grantTalent",
                     "talent": {
                       "id": "sens-aiguise",
                       "spec": "vue"
-                    }
+                    },
+                    "enPlus": 1
                   },
                   {
                     "op": "grantTalent",
                     "talent": {
                       "id": "vision-nocturne"
-                    }
+                    },
+                    "enPlus": 1
                   }
                 ]
               }
@@ -30989,6 +31094,10 @@
                   "de": "option"
                 },
                 "max": 10
+              },
+              {
+                "op": "narrative",
+                "text": "Crevasse : Les chevaux et les véhicules y tombent automatiquement, et les structures touchées peuvent en partie s'effondrer."
               }
             ]
           }
@@ -31007,36 +31116,52 @@
             "etapes": []
           },
           "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "atExpiry",
-                  "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "ops": [
-                        {
-                          "op": "wounds",
-                          "amount": 20,
-                          "ignoreTB": false,
-                          "ignoreAP": false
-                        },
-                        {
-                          "op": "suffocate"
-                        }
-                      ]
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": -2
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "fall",
+                    "hauteur": {
+                      "metres": 3,
+                      "perSL": {
+                        "every": 2,
+                        "formule": 1,
+                        "de": "option"
+                      },
+                      "max": 10
+                    }
+                  },
+                  {
+                    "op": "atExpiry",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 20,
+                            "ignoreTB": false,
+                            "ignoreAP": false
+                          },
+                          {
+                            "op": "suffocate"
+                          }
+                        ]
+                      }
                     }
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Crevasse : Un Échec Minime permet à une cible de s'accrocher à son bord. Les chevaux et les véhicules y tombent automatiquement, et les structures touchées peuvent en partie s'effondrer."
-                }
-              ]
+                ]
+              }
             }
           }
         }
@@ -33567,12 +33692,10 @@
                 "bonus": -1
               },
               {
-                "op": "skillDRBonus",
-                "skill": {
-                  "id": "langue",
-                  "spec": "magick"
-                },
-                "bonus": -1
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "contexte": "incantation"
               }
             ]
           }
@@ -35304,7 +35427,6 @@
                     "id": "bon-marcheur",
                     "spec": "regions-boisees"
                   },
-                  "enPlus": 1,
                   "perSL": {
                     "every": 2,
                     "formule": 1,
@@ -35313,22 +35435,23 @@
                 }
               ]
             }
-          },
-          "sinon": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "bon-marcheur",
-                    "spec": "regions-boisees"
-                  }
-                }
-              ]
-            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantTalent",
+                "talent": {
+                  "id": "bon-marcheur",
+                  "spec": "regions-boisees"
+                },
+                "enPlus": 1
+              }
+            ]
           }
         },
         {
@@ -35841,67 +35964,6 @@
               }
             ]
           }
-        },
-        {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": ">=",
-            "value": 6,
-            "de": "option"
-          },
-          "alors": {
-            "kind": "choix",
-            "invite": "Lancer la variante Destin fatal (la cible perd définitivement un Point de Destin)",
-            "options": [
-              {
-                "id": "oui",
-                "label": "Oui",
-                "flow": {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "compare",
-                    "subject": {
-                      "who": "target",
-                      "field": "destin"
-                    },
-                    "op": ">=",
-                    "value": 1
-                  },
-                  "alors": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "gainResource",
-                          "resource": "fate",
-                          "amount": -1
-                        }
-                      ]
-                    }
-                  },
-                  "sinon": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "critiqueFatal"
-                        }
-                      ]
-                    }
-                  }
-                }
-              },
-              {
-                "id": "non",
-                "label": "Non"
-              }
-            ]
-          }
         }
       ]
     },
@@ -35914,7 +35976,63 @@
       "id": "cieux"
     },
     "family": "arcane",
-    "plusieursExemplaires": true
+    "plusieursExemplaires": true,
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "destin-fatal",
+            "label": "Destin fatal : la cible, jusqu’à 1 mille, perd définitivement un Point de Destin",
+            "dr": 6,
+            "sort": {
+              "range": {
+                "kind": "distance",
+                "value": 1.5,
+                "unit": "km"
+              }
+            },
+            "effects": {
+              "kind": "si",
+              "condition": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "destin"
+                },
+                "op": ">=",
+                "value": 1
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "gainResource",
+                      "resource": "fate",
+                      "amount": -1
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "critiqueFatal"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "miroir-mystique",
@@ -36673,8 +36791,15 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "(Bonus d'Initiative × 2) ou (Bonus d'Initiative)"
+      "kind": "count",
+      "n": {
+        "times": {
+          "of": {
+            "bonusOf": "initiative"
+          },
+          "factor": 2
+        }
+      }
     },
     "duration": {
       "kind": "instant"
@@ -36709,10 +36834,6 @@
                 "id": {
                   "id": "sonne"
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Tempête de Shemtek : Un nombre d'éclairs égal à votre (Bonus d'Initiative) × 2 s'échappent de votre corps craquelé. Chaque éclair est un *Projectile magique* de Dégâts +6 que vous pouvez diriger contre des cibles distinctes devant vous."
               },
               {
                 "op": "narrative",
@@ -38362,37 +38483,49 @@
             "etapes": []
           },
           "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "atExpiry",
-                  "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "ops": [
-                        {
-                          "op": "wounds",
-                          "amount": 20,
-                          "ignoreTB": false,
-                          "ignoreAP": false,
-                          "bypassArmour": "nonMagic"
-                        },
-                        {
-                          "op": "suffocate"
-                        }
-                      ]
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": -2
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "fall",
+                    "hauteur": {
+                      "metres": {
+                        "bonusOf": "force-mentale"
+                      }
+                    }
+                  },
+                  {
+                    "op": "atExpiry",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 20,
+                            "ignoreTB": false,
+                            "ignoreAP": false,
+                            "bypassArmour": "nonMagic"
+                          },
+                          {
+                            "op": "suffocate"
+                          }
+                        ]
+                      }
                     }
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Puits de Tarnus : Un Échec Minime permet à la victime de s'accrocher au bord."
-                }
-              ]
+                ]
+              }
             }
           }
         }
@@ -42648,207 +42781,43 @@
         {
           "kind": "si",
           "condition": {
-            "kind": "slThreshold",
-            "op": ">=",
-            "value": 4,
-            "de": "option"
-          },
-          "alors": {
-            "kind": "choix",
-            "invite": "Bête indomptée : que devient la cible ?",
-            "options": [
+            "kind": "all",
+            "of": [
               {
-                "id": "humain",
-                "label": "Un humain soumis à la transformation répugnante (+4 DR)",
-                "flow": {
-                  "kind": "test",
-                  "test": {
-                    "characteristic": "force-mentale",
-                    "difficulty": "complexe",
-                    "label": "Bête indomptée",
-                    "menace": "magie"
-                  },
-                  "reussite": {
-                    "kind": "sequence",
-                    "etapes": []
-                  },
-                  "echec": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "sansVoix"
-                        },
-                        {
-                          "op": "effetsDeclenches",
-                          "sansEcheance": true,
-                          "effects": [
-                            {
-                              "trigger": "onRoundStart",
-                              "on": "soi",
-                              "flow": {
-                                "kind": "effet",
-                                "effet": {
-                                  "type": "ops",
-                                  "on": "target",
-                                  "ops": [
-                                    {
-                                      "op": "rollTable",
-                                      "die": {
-                                        "n": 1,
-                                        "sides": 10
-                                      },
-                                      "entries": [
-                                        {
-                                          "min": 1,
-                                          "max": 3,
-                                          "ops": [
-                                            {
-                                              "op": "loseTurn",
-                                              "what": "action"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "min": 4,
-                                          "max": 6,
-                                          "ops": [
-                                            {
-                                              "op": "push",
-                                              "meters": 8,
-                                              "direction": "auHasard",
-                                              "impact": {
-                                                "degats": "distance",
-                                                "attaque": true
-                                              }
-                                            },
-                                            {
-                                              "op": "loseTurn"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "min": 7,
-                                          "max": 9,
-                                          "ops": [
-                                            {
-                                              "op": "push",
-                                              "meters": 8,
-                                              "direction": "versLePlusProche"
-                                            },
-                                            {
-                                              "op": "loseTurn"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "min": 10,
-                                          "max": 10,
-                                          "ops": [
-                                            {
-                                              "op": "effetDurable",
-                                              "effet": "cri-bestial",
-                                              "durationRounds": 1,
-                                              "passive": [
-                                                {
-                                                  "op": "peurInspiree",
-                                                  "indice": 1,
-                                                  "saufTalent": {
-                                                    "id": "magie-des-arcanes",
-                                                    "spec": "bete"
-                                                  }
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "op": "loseTurn",
-                                              "what": "action"
-                                            }
-                                          ]
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                }
-                              }
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  }
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "animaux-domestiques"
                 }
               },
               {
-                "id": "animal",
-                "label": "Un animal domestique féroce et entêté",
-                "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "auCavalier",
-                        "flow": {
-                          "kind": "test",
-                          "test": {
-                            "skill": {
-                              "id": "chevaucher"
-                            },
-                            "difficulty": "difficile",
-                            "menace": "magie"
-                          },
-                          "reussite": {
-                            "kind": "sequence",
-                            "etapes": []
-                          },
-                          "echec": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "target",
-                              "ops": [
-                                {
-                                  "op": "desarconner"
-                                },
-                                {
-                                  "op": "fall",
-                                  "hauteur": {
-                                    "metres": 2
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        }
-                      },
-                      {
-                        "op": "effetDurable",
-                        "effet": "bete-en-fuite",
-                        "passive": [
-                          {
-                            "op": "condition",
-                            "id": {
-                              "id": "brise"
-                            },
-                            "value": 1
-                          }
-                        ]
-                      },
-                      {
-                        "op": "narrative",
-                        "text": "Bête indomptée : La Compétence Emprise sur les animaux ne peut pas dompter la cible, mais simplement la dissuader d'attaquer."
+                "kind": "not",
+                "of": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "telepathie-animale"
                       }
-                    ]
-                  }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "familier-lie"
+                      }
+                    }
+                  ]
                 }
               }
             ]
           },
-          "sinon": {
+          "alors": {
             "kind": "effet",
             "effet": {
               "type": "ops",
@@ -42907,6 +42876,148 @@
                   "text": "Bête indomptée : La Compétence Emprise sur les animaux ne peut pas dompter la cible, mais simplement la dissuader d'attaquer."
                 }
               ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "humain"
+                  }
+                },
+                {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 4,
+                  "de": "option"
+                }
+              ]
+            },
+            "alors": {
+              "kind": "test",
+              "test": {
+                "characteristic": "force-mentale",
+                "difficulty": "complexe",
+                "label": "Bête indomptée",
+                "menace": "magie"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "sansVoix"
+                    },
+                    {
+                      "op": "effetsDeclenches",
+                      "sansEcheance": true,
+                      "effects": [
+                        {
+                          "trigger": "onRoundStart",
+                          "on": "soi",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "rollTable",
+                                  "die": {
+                                    "n": 1,
+                                    "sides": 10
+                                  },
+                                  "entries": [
+                                    {
+                                      "min": 1,
+                                      "max": 3,
+                                      "ops": [
+                                        {
+                                          "op": "loseTurn",
+                                          "what": "action"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "min": 4,
+                                      "max": 6,
+                                      "ops": [
+                                        {
+                                          "op": "push",
+                                          "meters": 8,
+                                          "direction": "auHasard",
+                                          "impact": {
+                                            "degats": "distance",
+                                            "attaque": true
+                                          }
+                                        },
+                                        {
+                                          "op": "loseTurn"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "min": 7,
+                                      "max": 9,
+                                      "ops": [
+                                        {
+                                          "op": "push",
+                                          "meters": 8,
+                                          "direction": "versLePlusProche"
+                                        },
+                                        {
+                                          "op": "loseTurn"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "min": 10,
+                                      "max": 10,
+                                      "ops": [
+                                        {
+                                          "op": "effetDurable",
+                                          "effet": "cri-bestial",
+                                          "durationRounds": 1,
+                                          "passive": [
+                                            {
+                                              "op": "peurInspiree",
+                                              "indice": 1,
+                                              "saufTalent": {
+                                                "id": "magie-des-arcanes",
+                                                "spec": "bete"
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "op": "loseTurn",
+                                          "what": "action"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
             }
           }
         }
@@ -43973,7 +44084,6 @@
                         "talent": {
                           "id": "grimpeur"
                         },
-                        "enPlus": 1,
                         "perSL": {
                           "every": 2,
                           "formule": 1,
@@ -43982,21 +44092,22 @@
                       }
                     ]
                   }
-                },
-                "sinon": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "grantTalent",
-                        "talent": {
-                          "id": "grimpeur"
-                        }
-                      }
-                    ]
-                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "grantTalent",
+                      "talent": {
+                        "id": "grimpeur"
+                      },
+                      "enPlus": 1
+                    }
+                  ]
                 }
               },
               {
@@ -44022,27 +44133,10 @@
                           "id": "bon-marcheur",
                           "choix": true
                         },
-                        "enPlus": 1,
                         "perSL": {
                           "every": 2,
                           "formule": 1,
                           "de": "option"
-                        }
-                      }
-                    ]
-                  }
-                },
-                "sinon": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "grantTalent",
-                        "talent": {
-                          "id": "bon-marcheur",
-                          "choix": true
                         }
                       }
                     ]
@@ -44055,6 +44149,14 @@
                   "type": "ops",
                   "on": "caster",
                   "ops": [
+                    {
+                      "op": "grantTalent",
+                      "talent": {
+                        "id": "bon-marcheur",
+                        "choix": true
+                      },
+                      "enPlus": 1
+                    },
                     {
                       "op": "moveMod",
                       "mod": 1
@@ -44888,12 +44990,10 @@
                     "sens": "entree"
                   },
                   {
-                    "op": "skillDRBonus",
-                    "skill": {
-                      "id": "langue",
-                      "spec": "magick"
-                    },
-                    "bonus": -3
+                    "op": "testMod",
+                    "amount": -3,
+                    "unite": "dr",
+                    "contexte": "incantation"
                   }
                 ]
               }
@@ -49676,7 +49776,9 @@
             },
             "opposed": {
               "attacker": "initiative",
-              "attackerSkill": "intuition"
+              "attackerSkill": {
+                "id": "intuition"
+              }
             },
             "menace": "magie"
           },
@@ -52215,11 +52317,8 @@
                 "op": "grantTalent",
                 "talent": {
                   "id": "charge-berserk"
-                }
-              },
-              {
-                "op": "narrative",
-                "text": "Si vous le possédez déjà, vous le gagnez à nouveau et ignorez le maximum normal si nécessaire."
+                },
+                "enPlus": 1
               }
             ]
           }
@@ -52276,8 +52375,8 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "à chaque Blessure que vous infligez, ajoutez +20 au lancer sur le Tableau des Critique."
+                "op": "augmentWeapon",
+                "severiteDesCritiques": 20
               }
             ]
           }
@@ -58966,6 +59065,9 @@
     "domainId": {
       "id": "haute-magie"
     },
+    "onlyGroups": [
+      "hommes-lezards"
+    ],
     "cn": 10,
     "range": {
       "kind": "special",
@@ -59057,6 +59159,9 @@
     "domainId": {
       "id": "haute-magie"
     },
+    "onlyGroups": [
+      "hommes-lezards"
+    ],
     "cn": 12,
     "range": {
       "kind": "special",
@@ -59151,6 +59256,9 @@
     "domainId": {
       "id": "haute-magie"
     },
+    "onlyGroups": [
+      "hommes-lezards"
+    ],
     "cn": 7,
     "range": {
       "kind": "special",
@@ -60743,11 +60851,14 @@
                 }
               },
               {
-                "op": "skillDRBonus",
-                "skill": {
-                  "id": "corps-a-corps"
-                },
-                "bonus": 2
+                "op": "testMod",
+                "amount": 2,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "corps-a-corps"
+                  }
+                ]
               },
               {
                 "op": "charDRBonus",
@@ -63288,7 +63399,9 @@
                     },
                     "opposed": {
                       "attacker": "force-mentale",
-                      "attackerSkill": "calme"
+                      "attackerSkill": {
+                        "id": "calme"
+                      }
                     },
                     "menace": "magie"
                   },
@@ -64588,5 +64701,917 @@
       "note": "RM 48 l.421"
     },
     "maison": "Le Test de Calme est celui du lanceur : la cible du Sort est lui, l’espace préparé à portée tient en récit."
+  },
+  {
+    "id": "bannissement-mineur",
+    "type": "spells",
+    "label": "Bannissement mineur",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": null,
+    "vents": [
+      "lumiere",
+      "mort"
+    ],
+    "cn": 4,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "37",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cn-4",
+          "secOcc": 2,
+          "b0": 4,
+          "b1": 4,
+          "sum": "5ba176f88fdce7e7"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "ethere"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "demoniaque"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "opposed": {
+                "attacker": "force-mentale"
+              },
+              "menace": "magie"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "banish"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "This spell does not affect powerful entities such as Wraiths or Greater Daemons."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 81,
+      "note": "HEPG 37 l.31"
+    }
+  },
+  {
+    "id": "alarme-magique",
+    "type": "spells",
+    "label": "Alarme magique",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": null,
+    "vents": [
+      "cieux",
+      "ombres"
+    ],
+    "cn": 5,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "initiative"
+      }
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "37",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "winds-azyr-ulgu",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1c6e7066a20d84eb"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "onCross": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "If any creature or spirit Size *Tiny* or larger enters the alarmed area, you are immediately aware of it."
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "If you are sleeping, you instantly awaken. You can detect disturbances at any range and know the exact number of creatures but not their types."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 82,
+      "note": "HEPG 37 l.45"
+    }
+  },
+  {
+    "id": "voix-de-fer",
+    "type": "spells",
+    "label": "Voix de fer",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": null,
+    "vents": [
+      "feu",
+      "metal"
+    ],
+    "cn": 4,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "charOf": "sociabilite"
+      },
+      "unit": "minutes"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "37",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "winds-aqshy-chamon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "08a33171160f8fb2"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "skillMod",
+                "skill": {
+                  "id": "intimidation"
+                },
+                "mod": 10
+              },
+              {
+                "op": "skillMod",
+                "skill": {
+                  "id": "commandement"
+                },
+                "mod": 10
+              },
+              {
+                "op": "narrative",
+                "text": "Normal or shouted speech carries for triple its natural range, cannot be dampened by obstacles or other noises"
+              },
+              {
+                "op": "narrative",
+                "text": "This bonus may be lost against listeners who are disposed against you if they pass a **Difficult (–10) Perception** Test to notice the unnatural cadences in your voice. This spell does not affect whispered speech."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 82,
+      "note": "HEPG 37 l.103"
+    }
+  },
+  {
+    "id": "zone-de-confort",
+    "type": "spells",
+    "label": "Zone de confort",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": null,
+    "vents": [
+      "feu",
+      "bete"
+    ],
+    "cn": 2,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "37",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "range-you",
+          "secOcc": 3,
+          "b0": 3,
+          "b1": 3,
+          "sum": "730d1301d581d372"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "weatherWard"
+              },
+              {
+                "op": "narrative",
+                "text": "Creatures with the *Size* (*Tiny*  or *Little*) Trait and the *Swarm* Trait cannot attack you."
+              },
+              {
+                "op": "narrative",
+                "text": "suffer –1 Damage from cold-based or heat-based attacks."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 82,
+      "note": "HEPG 37 l.117"
+    }
+  },
+  {
+    "id": "benir-une-fleche",
+    "type": "spells",
+    "label": "Bénir une flèche",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": null,
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "augmentWeapon",
+                "requiresWeapon": [
+                  "arc",
+                  "arc_court",
+                  "arc_elfique",
+                  "arc_long"
+                ],
+                "magie": "absente",
+                "addQualities": [
+                  "magique"
+                ],
+                "damageBonus": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cn-0",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "62a79cae4e513b63"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 80,
+      "note": "HEPG 36 l.7"
+    }
+  },
+  {
+    "id": "oter-la-salete",
+    "type": "spells",
+    "label": "Ôter la saleté",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": null,
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "leverLEffetDurable",
+                "effet": "souille"
+              },
+              {
+                "op": "narrative",
+                "text": "If cast on a surface, you clean an area equal to your Willpower Bonus yards in diameter."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 3,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7308be2f7e6d29c6"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 81,
+      "note": "HEPG 36 l.55"
+    }
+  },
+  {
+    "id": "reveler-la-magie",
+    "type": "spells",
+    "label": "Révéler la magie",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": null,
+    "cn": 0,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "grantTalent",
+                "talent": {
+                  "id": "seconde-vue"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "Magical objects and creatures within range glow brightly enough to be seen, even if they're hidden."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-willpower-bonus-rounds",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5d44ca4732bc4662"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 81,
+      "note": "HEPG 36 l.67"
+    }
+  },
+  {
+    "id": "masquer-l-esprit",
+    "type": "spells",
+    "label": "Masquer l'esprit",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": null,
+    "vents": [
+      "mort",
+      "ombres"
+    ],
+    "cn": 4,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "incomingTestMod",
+                "skills": [
+                  {
+                    "id": "intuition"
+                  }
+                ],
+                "amount": -30
+              },
+              {
+                "op": "narrative",
+                "text": "Casting Tests for mind-reading or scrying spells targeted on you are also Very Hard (–30)."
+              },
+              {
+                "op": "narrative",
+                "text": "you cannot be forced to tell the truth."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "37",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "winds-shyish-ulgu",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "d1328c46a8818607"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 82,
+      "note": "HEPG 37 l.59"
+    }
+  },
+  {
+    "id": "parler-aux-animaux",
+    "type": "spells",
+    "label": "Parler aux animaux",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": null,
+    "vents": [
+      "cieux",
+      "bete"
+    ],
+    "cn": 3,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "charOf": "intelligence"
+      },
+      "unit": "minutes"
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "competenceALaPlace",
+                "skill": {
+                  "id": "charme"
+                },
+                "tests": [
+                  {
+                    "skill": {
+                      "id": "emprise-sur-les-animaux"
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "narrative",
+                "text": "The language spoken is unintelligible to everyone else, although characters who know Anoqeyån can attempt an **Average (+20) Language (Magick)** Test to understand the exchange."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "37",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "winds-azyr-ghur",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1399c4f1c8d283a2"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 82,
+      "note": "HEPG 37 l.89"
+    }
+  },
+  {
+    "id": "apaiser",
+    "type": "spells",
+    "label": "Apaiser",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": null,
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "target-1",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "dbb1191f0ea5786e"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "characteristic": "sociabilite",
+            "difficulty": "intermediaire",
+            "jeteur": "auteur"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "endPsych",
+                  "type": {
+                    "id": "prejuge"
+                  }
+                },
+                {
+                  "op": "endPsych",
+                  "type": {
+                    "id": "animosite"
+                  }
+                },
+                {
+                  "op": "endPsych",
+                  "type": {
+                    "id": "peur"
+                  }
+                },
+                {
+                  "op": "endPsych",
+                  "type": {
+                    "id": "frenesie"
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 80,
+      "note": "HEPG 36 l.19"
+    }
+  },
+  {
+    "id": "purifier-le-corps",
+    "type": "spells",
+    "label": "Purifier le corps",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": null,
+    "vents": [
+      "vie",
+      "lumiere"
+    ],
+    "cn": 6,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "37",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "range-touch",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "4713e3a6580d12b1"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire",
+            "jeteur": "auteur"
+          },
+          "reussite": {
+            "kind": "choix",
+            "invite": "Que purger ?",
+            "options": [
+              {
+                "id": "poison",
+                "label": "Un poison",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "removeCondition",
+                        "id": {
+                          "id": "empoisonne"
+                        },
+                        "all": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "maladie",
+                "label": "Une maladie",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "cureDisease",
+                        "count": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "maladresse"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "If you Fumble the Test, you contract the disease or poison yourself."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 82,
+      "note": "HEPG 37 l.75"
+    }
   }
 ]

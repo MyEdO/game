@@ -9,13 +9,13 @@ import {
   plageOuverteSchema,
   plageSchema,
   prixSaisonnierSchema,
-  profilDePropulsionSchema,
   secondarySourceRefSchema,
   sinPointsSchema,
   sourceRefSchema,
   surchargePaletteSchema,
   weaponDamageSpecSchema,
 } from '../valeurs';
+import { profilDePropulsionSchema } from '../deplacement';
 import { CHAMPS_PROSE_DE_SCENE, PROSES_NOMMEES } from '../champs-prose-de-scene';
 import { marchandageDeBilletSchema, palierDeBilletSchema, provenanceDeValeurSchema, provenancesDeRouteSchema, routeBilletSchema } from '../route';
 import {

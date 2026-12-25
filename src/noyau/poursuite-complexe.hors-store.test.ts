@@ -273,8 +273,8 @@ describe('les Obstacles (AA 10 l.355-406)', () => {
     vers('ouvrier-sur-une-echelle');
     round({ dr: (e) => (e.kind === 'courseRound' ? 0 : -1), adverse: () => -3 });
     const [passant] = course().figurants;
-    expect(course().fiches?.find((f) => f.id === passant)?.creatureId).toBe('citadin');
-    expect(banc.getState().journal.some((e) => e.sorte === 'jet' && e.camp.nom === 'Citadin')).toBe(true);
+    expect(course().fiches?.find((f) => f.id === passant)?.creatureId).toBe('jeune-citadin');
+    expect(banc.getState().journal.some((e) => e.sorte === 'jet' && e.camp.nom === 'Jeune Citadin')).toBe(true);
   });
 
   it('les sables mouvants resserrent leur étreinte chaque Round, puis étouffent qui perd son calme', () => {

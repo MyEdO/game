@@ -21,6 +21,7 @@ import {
   ACTIONS,
   cleDuGeste,
   lieuDuGroupe,
+  placeById,
   trajetsDepuis,
   libelleDeDistance,
   CADENCES_AU_CHOIX,
@@ -30,8 +31,6 @@ import {
   fenetreDIncantation,
   fenetreDuJeu,
   tenueDuLieu,
-  placeServices,
-  visiteursEnVue,
   type ConsequenceEnVue,
   type TenantEnVue,
   type GesteDExploration,
@@ -50,21 +49,23 @@ import {
   montantAffiche,
   uniteDElan,
   carnetEnVue,
-  lieuEnVue,
-  type EngagementDeLOffre,
-  type IntrigueEnVue,
   formatMoney,
   fromBrass,
   humanizeRefus,
+  type EntreeDuJournal,
   type RaisonDuRefus,
-  placeById,
+  placeServices,
+  visiteursEnVue,
+  lieuEnVue,
+  type EngagementDeLOffre,
+  type IntrigueEnVue,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
 import { formeEcrite, signature, type ParametreDeVerbe } from '../../src/hote/formes';
 import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
-import { libelleDuStupefiant, texteAuJournal } from '../../src/hote/journal';
+import { detailDeLEntree, libelleDuStupefiant, texteAuJournal } from '../../src/hote/journal';
 import { detailDeLAccueil, libelleDuMode } from '../../src/hote/ecran';
 import {
   apercuDe,
@@ -363,8 +364,11 @@ function lignesDuSite(v: SiteEnVue): string[] {
 
 /** Ce qu'il faut de l'état pour lire le journal du siège local. */
 type EtatDuJournal = Parameters<typeof texteAuJournal>[1];
+/** L'entrée que porte une ligne de journal. */
+const entreeDeLaLigne = (l: LigneNumerotee): EntreeDuJournal => (l.ligne.de === 'journal' ? l.ligne.entree : l.ligne.evenement.entree);
+
 /** Le texte d'une ligne de journal pour le siège local de `s` ; `null` pour une entrée muette. */
-const texteDe = (s: EtatDuJournal, l: LigneNumerotee): string | null => texteAuJournal(l.ligne.de === 'journal' ? l.ligne.entree : l.ligne.evenement.entree, s);
+const texteDe = (s: EtatDuJournal, l: LigneNumerotee): string | null => texteAuJournal(entreeDeLaLigne(l), s);
 
 /** Une page d'une liste : `BORNES.page` éléments depuis `depuis` (par défaut la fin, ou le début), et la suite. */
 function page<T>(liste: readonly T[], depuis: number | undefined, defaut: 'debut' | 'fin', suite: (k: number) => string): { elements: T[]; suite: string[] } {
@@ -382,10 +386,14 @@ export function rendreLesChoix(p: ProjectionTexte, depuis?: number): string[] {
   return borner([...elements.map(ligneDOption), ...suite], 'choix');
 }
 
-/** Le journal : une page de ce qu'il donne à lire, les dernières lignes, ou celles depuis le rang `depuis`. */
+/** Le journal : une page de ce qu'il donne à lire, les dernières lignes, ou celles depuis le rang `depuis`, chaque tirage
+ *  d'une entrée à sa ligne (`detailDeLEntree`). */
 export function rendreLeJournal(s: EtatDuJournal, journal: readonly LigneNumerotee[], depuis?: number, ligne = 0): string[] {
   const lisibles = journal.filter((l) => depuis === undefined || l.n >= depuis)
-    .flatMap((l) => { const redige = texteDe(s, l); return redige === null ? [] : [{ n: l.n, pas: l.pas, redige }]; });
+    .flatMap((l) => {
+      const redige = texteDe(s, l);
+      return redige === null ? [] : [{ n: l.n, pas: l.pas, redige: [redige, detailDeLEntree(entreeDeLaLigne(l)) ?? []].flat().join('\n') }];
+    });
   const debut = depuis === undefined ? Math.max(0, lisibles.length - BORNES.page) : 0;
   const place = BORNES.lignes.journal - 1;
   // Une entrée à saut de ligne prend plusieurs lignes : la page s'arrête avant de déborder, la suite comprise. Une entrée
@@ -633,8 +641,8 @@ function lignesDeLIntrigue(i: IntrigueEnVue): string[] {
 
 /** `carnet` (`BORNES.lignes.carnet`) : les trois parts de `carnetEnVue`, par page de `BORNES.page` lignes (`depuis`) ;
  *  chaque affaire et ses indices, chaque rumeur, chaque objectif du groupe (son poseur, son échéance, son montant, son
- *  état) et chaque Ambition, accomplie ou non, ses étapes franchies ou à faire, puis
- *  chaque Ambition offerte et le verbe qui la choisit. Les noms sont ceux que le noyau désigne. MyEdO/game#7231 */
+ *  état) et chaque Ambition, accomplie ou non, ses étapes franchies ou à faire et le verbe qui en déclare une, puis
+ *  chaque Ambition offerte et le verbe qui la choisit, à sa sorte ou comme une autre. Les noms sont ceux que le noyau désigne. MyEdO/game#7231 */
 export function rendreLeCarnet(etat: Jeu, depuis?: number): string[] {
   const { affaires, rumeurs, objectifs, choix } = carnetEnVue(etat);
   const lignes = [
@@ -642,9 +650,9 @@ export function rendreLeCarnet(etat: Jeu, depuis?: number): string[] {
     ...rumeurs.map((r) => `rumeur ${r.lieu.nom} · jour ${r.jour}${r.biens.length ? ` · ${r.biens.map((b) => b.nom).join(', ')}` : ''} : ${r.texte}`),
     ...objectifs.flatMap((o) => o.nature === 'objectif'
       ? [`objectif ${o.objectif.nom} (${o.objectif.id})${o.poseur ? ` · poseur ${o.poseur.nom}` : ''}${o.echeance === undefined ? '' : ` · échéance jour ${o.echeance}`}${o.montantAuSolde === undefined ? '' : ` · ${formatMoney(fromBrass(o.montantAuSolde))}`} · ${o.etat}`, ...(o.intrigue ? lignesDeLIntrigue(o.intrigue) : [])]
-      : [`ambition ${o.ambition.nom} (${o.ambition.id})${o.porteur ? ` · ${o.porteur.nom}` : ''}${o.accomplie ? ' · accomplie' : ''}`, ...o.etapes.map((e) => `  étape ${e.etape.nom} (${e.etape.id}) · ${e.franchie ? 'franchie' : 'à faire'}`)]),
+      : [`ambition ${o.ambition.nom} (${o.ambition.id})${o.porteur ? ` · ${o.porteur.nom}` : ''}${o.comme ? ` · prise comme ${o.comme.nom}` : ''}${o.accomplie ? ' · accomplie' : ''}`, ...o.etapes.map((e) => `  étape ${e.etape.nom} (${e.etape.id}) · ${e.franchie ? 'franchie' : 'à faire'}${e.declarer ? ` · ${e.declarer.verbe}(${e.declarer.args.join(', ')})` : ''}`)]),
     ...choix.flatMap((c) => [`choix d’Ambition · ${c.heros?.nom ?? 'groupe'} · ${c.place.nom}${c.tenue ? ` · à la place de ${c.tenue}` : ''}${c.prochaine ? ` · coûte ${c.prochaine} Chance à la séance suivante` : ''}${c.refus ? ` · ${humanizeRefus(c.refus)}` : ''}`,
-      ...c.offertes.map((o) => `  ${o.ambition.nom} : ${o.etapes.map((e) => e.nom).join(' ')} · ${o.choisir.verbe}(${o.choisir.args.join(', ')})`)]),
+      ...c.offertes.map((o) => `  ${o.ambition.nom} : ${o.etapes.map((e) => e.nom).join(' ')} · ${[o, ...o.comme].map(({ choisir }) => `${choisir.verbe}(${choisir.args.join(', ')})`).join(' · ')}`)]),
   ].flatMap((ligne) => ligne.length > BORNES.largeur ? replier(ligne) : [ligne]);
   if (!lignes.length) return ['carnet vide'];
   const { elements, suite } = page(lignes, depuis, 'debut', (k) => appelEcrit('lire', { quoi: 'carnet', depuis: k }));

@@ -16,7 +16,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { castCommitZone, constaterLesMisesHorsDeCombat } from './combatFlow';
+import { castCommitZone, checkBattleOver, constaterLesMisesHorsDeCombat } from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { actionDePlusOfferte } from './endTurnGuard';
 import type { BattleState } from './etat';
@@ -237,6 +237,10 @@ describe('Mourir d’une Caractéristique à 0 (LRCC 23 l.301)', () => {
   ])('%s', (_nom, plus, attendu) => {
     const { banc, qui } = auCombat({ id: 'cible', x: 5, plus });
     jouer(banc, qui('cible'), ...FLETRIR);
+    if (qui('cible').mortEnSuspens) {
+      checkBattleOver(banc.getState, banc.setState);
+      banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
+    }
     const c = qui('cible');
     expect([!!c.dead, c.characteristics.endurance]).toEqual(attendu);
     if (!c.dead) expect([c.fate, c.wounds.current, !!c.outOfRencontre]).toEqual([0, 0, false]);

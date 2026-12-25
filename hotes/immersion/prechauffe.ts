@@ -10,8 +10,8 @@ const MAILLAGES_PAR_ENVOI = 24;
  *  par matière, dessinés dans une cible d'un pixel, `respirer` entre deux envois. `avancer` reçoit la part faite. #7374 */
 export async function prechauffer(rendu: WebGLRenderer, scene: Scene, monde: Object3D, respirer: () => Promise<void>, avancer: (part: number) => void) {
   const parMatiere = new Map<Material, Mesh[]>();
-  monde.traverse((o) => {
-    if (!(o instanceof Mesh) || !o.visible) return;
+  monde.traverseVisible((o) => {
+    if (!(o instanceof Mesh)) return;
     const [m] = [o.material].flat() as Material[];
     const maillages = parMatiere.get(m);
     if (maillages) maillages.push(o);

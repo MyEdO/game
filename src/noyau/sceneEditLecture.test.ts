@@ -16,6 +16,8 @@ import { ficheDeHerosDuPretire } from '../data/schemas/catalogue/valeursNeuves';
 import { OBJET_DE_L_ATELIER } from '../data/schemas/catalogue/valeursNeuves.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { AFFAIRE, LIVRE_DU_GENERATEUR, TAVERNE } from '../data/schemas/defs/generateurDeTest.testkit';
+import type { z } from 'zod';
+import type { conditionSchema } from '../data/schemas/grammaire/mecanique';
 import type { FicheDeHerosEcrite } from '../data/schemas/grammaire/ficheDeHeros';
 
 const VIDE = catalogueDeTest({});
@@ -95,7 +97,7 @@ describe('les lectures de l’édition', () => {
   it('copie uniquement la part mécanique du prétiré sans reconstruire ses références', () => {
     const [pretire] = collectionDuCatalogue('pregens', CAT);
     const fiche = ficheDeHerosDuPretire(pretire);
-    expect(fiche).toStrictEqual({ ...FICHE, variante: undefined, options: undefined });
+    expect(fiche).toStrictEqual({ ...FICHE, sortsParDomaine: undefined, variante: undefined, options: undefined });
     expect(fiche).not.toBe(pretire);
     expect(fiche.species).toBe(pretire.species);
     expect(fiche.carrieres).toBe(pretire.carrieres);
@@ -126,6 +128,17 @@ describe('les lectures de l’édition', () => {
       usable: { actions: [{ id: 'tirer', label: 'Tirer', flow: { kind: 'effet', effet: { type: 'engendrer', generateur: { id }, des: {} } } }] },
     }, ['usable', 'actions', 0, 'flow', 'effet', 'des'], cadre);
     for (const gen of [TAVERNE, AFFAIRE]) expect(choix(gen)).toEqual(gen.etapes.map((e) => ({ valeur: e.id, libelle: e.label, refus: null })));
+  });
+
+  it('sous la clé `etat`, une Condition offre les états de campagne où elle en lit un, et ceux du catalogue où elle désigne un État', () => {
+    const narratif = { ...emptyNarratif(), etats: [{ id: 'issue', label: 'Issue du procès', forme: { kind: 'enum' as const, valeurs: [{ id: 'relache', label: 'Relâché' }] } }] };
+    const cadre = { scene: emptyScene('atelier-de-lecture', 4, 4, CAT), projet: { scenes: [], narratif }, source: sourceServie(null), catalogue: CAT };
+    const choix = (condition: z.output<typeof conditionSchema>) => choixDuChamp('entite', {
+      id: 'comptoir', kind: 'prop', pos: { x: 1, y: 1 },
+      usable: { actions: [{ id: 'lire', label: 'Lire', flow: { kind: 'si', condition, alors: { kind: 'sequence', etapes: [] } } }] },
+    }, ['usable', 'actions', 0, 'flow', 'condition', 'etat'], cadre);
+    expect(choix({ kind: 'etat', etat: '', value: '' })).toEqual([{ valeur: 'issue', libelle: 'Issue du procès', refus: null }]);
+    expect(choix({ kind: 'parCeSort' })).toBeUndefined();
   });
 
   it('projette dans les réglages du projet ses seuls axes actifs, et les y réécrit', () => {

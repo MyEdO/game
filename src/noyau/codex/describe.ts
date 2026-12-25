@@ -37,6 +37,7 @@ import {
   humanizeFormula,
   libelleDuCout,
   precisionsDuJet,
+  adversairesAuChoixDits,
 } from './humanize';
 
 /** Octrois de carrière (`grantCareerSkill`/`grantCareerTalent`) — affichés à part (cross-réf cliquable),
@@ -84,7 +85,10 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
       }).join(' / ') });
     }
     case 'repartition': return t('codex.tech.repartition', { ...repartitionDite(f, etats, cat), effet: f.effets ? flowSummary(f.effets, etats, cat) : t('codex.flow.repartition.effetsDuSort') });
-    case 'pourChaque': return t(f.aPortee ? 'codex.tech.pourChaque.aPortee' : 'codex.tech.pourChaque', { faire: flowSummary(f.faire, etats, cat) });
+    case 'pourChaque': {
+      const faire = flowSummary(f.faire, etats, cat);
+      return typeof f.qui === 'object' ? t('codex.tech.pourChaque.auChoix', { qui: adversairesAuChoixDits(f.qui.auChoix, cat), faire }) : t(f.aPortee ? 'codex.tech.pourChaque.aPortee' : 'codex.tech.pourChaque', { faire });
+    }
     case 'repeter': return t('codex.tech.repeter', { n: humanizeFormula(f.fois, cat), faire: flowSummary(f.faire, etats, cat) });
   }
 }

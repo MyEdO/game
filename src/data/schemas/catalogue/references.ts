@@ -65,9 +65,12 @@ export function cibleCodex(r: RefTypee): { category: string; id: string } {
 }
 
 /** Index inverse de `grantsManeuvers`, mémoïsé par catalogue. */
-const traitParManoeuvreOctroyee = memoParIdentite((cat: Catalogue) => new Map<string, EntreeDuDataset<'traits'>>(
-  collectionDuCatalogue('traits', cat).flatMap((t) => (t.grantsManeuvers ?? []).map((r) => [r.id, t] as const)),
+const porteurParManoeuvreOctroyee = memoParIdentite((cat: Catalogue) => new Map<string, PorteurDeManoeuvre>(
+  [...collectionDuCatalogue('traits', cat), ...collectionDuCatalogue('symptoms', cat)]
+    .flatMap((p) => (p.grantsManeuvers ?? []).map((r) => [r.id, p] as const)),
 ));
-export function traitProjectingManeuver(id: string, cat: Catalogue): EntreeDuDataset<'traits'> | undefined {
-  return traitParManoeuvreOctroyee(cat).get(id);
+/** L'entrée qui octroie une Manœuvre et en porte la prose : un Trait, ou un symptôme. */
+export type PorteurDeManoeuvre = EntreeDuDataset<'traits'> | EntreeDuDataset<'symptoms'>;
+export function porteurDeLaManoeuvre(id: string, cat: Catalogue): PorteurDeManoeuvre | undefined {
+  return porteurParManoeuvreOctroyee(cat).get(id);
 }

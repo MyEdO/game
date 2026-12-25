@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
-import { draineCascade } from '../../../src/noyau/cascade.testkit';
+import { draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
 import { clore, confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
 import { equipesEnCampagne, mefaits, ouvrirLeTour, passerLeTour } from '../../../src/noyau/equipes.testkit';
 import { activiteDuVerbe } from '../../../src/noyau/verdictsDInterlude';
@@ -30,6 +30,7 @@ const BANDIT = 'hors-la-loi';
 function ouvrir(graine = 7): Banc {
   const banc = ouvrirLeBanc({ graine, desFixes: true, etat: { profilsDeCompagnie: contenu.profilsDeCompagnie as never } });
   const h = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: BANDIT, label: 'Bandit', seed: 1, careerLevel: 4 }), careerLevel: 2, xp: 5000 };
+  Object.assign(h, withBourseMoney(h, fromBrass(4800), idsDeTest)); // de quoi payer son gîte jusqu'au dernier interlude
   banc.actions.fixerLeGroupe([h]);
   expect(poserLaCampagne(banc.getState, campagneDuJeu(chroniques))).toBeNull();
   banc.setState((s) => ({ compagnies: s.compagnies.filter((c) => c.id === s.compagnieDuGroupe) }));
@@ -134,6 +135,7 @@ describe('une vie de bandit dans Chroniques (MyEdO/game#7467)', () => {
     clore(banc);
     expect([lui(banc).casier?.gravite, lui(banc).casier?.mandats?.length]).toEqual(['grave', 1]);
     banc.actions.lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     banc.actions.lancerLeCombat('enc-mutants');
     draineCascade(banc.getState);
     const { combatants } = banc.getState().battle!;

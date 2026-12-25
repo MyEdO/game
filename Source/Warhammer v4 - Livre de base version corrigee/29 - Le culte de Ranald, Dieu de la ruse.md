@@ -4,17 +4,17 @@
 
 <span id="page-209-0" data-folio="208"></span>**Siège du Pouvoir :** Aucun officiel
 
-**Chef du Culte :** Aucun officiel, bien que courent des rumeurs
+**Chef du Culte :** Aucun officiel, bien que courent des rumeurs sur un chef marqué de dix croix
 
-sur un chef marqué de dix croix
+
 
 **Principaux ordres :** Les Croix, la Confrérie, les Doigts crochus
 
 **Festivités majeures :** le Jour de la Folie
 
-**Livres sacrés populaires :** *Les Mystères des Dix, Minuit et le* 
+**Livres sacrés populaires :** *Les Mystères des Dix, Minuit et le Chat noir, La Grande Farce*
 
-*Chat noir, La Grande Farce*
+
 
 **Symboles sacrés courants :** Doigts croisés, chats, pies
 
@@ -35,7 +35,7 @@ Ranald ne possède aucune organisation formelle, bien que le culte entretienne d
 # **Pénitences**
 
 Les pénitences de Ranald impliquent généralement un vol dans des endroits verrouillés et gardés pour récupérer des objets précieux ou laisser une preuve de leur présence. Humilier les oppresseurs des pauvres est aussi courant – peut-être en accusant un capitaine brutal de la Garde d'un crime ridicule, par exemple, ou en l'enfermant dans ses propres geôles. Ranald envoie souvent des adeptes, qu'ils soient riches ou défavorisés à un « Pèlerinage des Doigts », un ensemble de tâches visant à prouver leurs capacités et leur loyauté.
-
+# COMMANDEMENTS
 - Une pièce sur dix appartient à Ranald.
 - Ne jamais trahir quelqu'un auprès des autorités ; il n'y a pas plus grand péché que de dénoncer.
 - La violence est prohibée sauf pour la légitime défense.

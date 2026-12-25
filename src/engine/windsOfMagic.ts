@@ -1,26 +1,9 @@
-/**
- * Option : Vents Tourbillonnants (LDB 46 l.179-190) — « Avant chaque scène – ou même à chaque Round
- * dans des zones de turbulences magiques –, le MJ peut effectuer un lancer concernant la force des
- * Vents relatifs à la scène […]. Le modificateur peut être ajouté à vos Tests d'Incantation et de
- * Focalisation. » Table verbatim (l.183-190), tirage au dé du document (`die`), lookup `findTableEntry`.
- *
- * « Si vous possédez le Talent Seconde vue, un Test de Perception Facile (+40) repérera de telles
- * perturbations. » (l.181) — le prédicat `hasSecondeVue` compare l'id du Talent DIRECTEMENT (patron
- * `talentId === 'beni'`, cf. combat-hardcode-guard.test.ts) : ni `hasTalent()` (littéral flaggé par la
- * garde) ni dispatch de capability (pas un pouvoir de combat).
- *
- * Module PUR : le grain (scène/Round) et la couture combat (tirage à l'ouverture, re-tirage au
- * Round, câblage à l’Incantation et à la Focalisation) vivent au noyau — cf.
- * `src/noyau/combatFlow.ts` (`windsOfMagicAtCombatStart`) et `src/noyau/combat/roundHooks.ts`.
- */
-import type { RNG } from './dice';
-import { rollDice } from './dice';
+/** La force des Vents Tourbillonnants et qui la repère. LDB 46 l.179-190 */
 import { findTableEntry } from './tables';
 import type { Combatant } from './types';
 import type { ModLine } from './combat';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { deDesVents } from '../data/schemas/catalogue/vents-tourbillonnants';
 import { effectiveTalents } from './talentEffects';
 
 /** Modificateur (LDB 46 l.183-190) pour un jet donné — lecture LIVE de la donnée éditable. */
@@ -38,12 +21,6 @@ export function windsModLine(winds: WindsRoll | null | undefined, cat: Catalogue
   if (!winds?.mod) return null;
   const e = findTableEntry(collectionDuCatalogue('ventsTourbillonnants', cat), winds.roll);
   return { label: e.label, value: winds.mod, famille: 'jet', ref: { category: 'ventsTourbillonnants', id: e.id } };
-}
-
-/** Tirage de la force des Vents (LDB 46 l.183-190). */
-export function rollWindsOfMagic(rng: RNG, cat: Catalogue = catalogueDuProcessus()): WindsRoll {
-  const roll = rollDice(deDesVents(cat), rng);
-  return { roll, mod: windsModFromRoll(roll, cat) };
 }
 
 /** Le personnage possède-t-il le Talent Seconde vue (id direct, pas de `hasTalent()` littéral) ? */

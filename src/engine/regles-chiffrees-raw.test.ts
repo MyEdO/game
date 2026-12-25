@@ -20,6 +20,7 @@ const CAT_4E: Catalogue = composer(BIBLIOTHEQUE, { regles: {} });
 const CAT_5E: Catalogue = composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' });
 
 const LIVRE: Required<TableDuCoeur> = {
+  'objet-d-un-autre-domaine': { 'domaine-non-pratique': { mod: -1, echelle: 'dr', ref: 'VDM 12 l.23' } },
   'lieu-de-l-entretien-du-navire': {
     'en-mer': { mod: -20, ref: 'MDG 15 l.302-306' },
     'chantier-specialise': { mod: 20, ref: 'MDG 15 l.302-306' },
@@ -29,7 +30,6 @@ const LIVRE: Required<TableDuCoeur> = {
     'solde-impayee': { mod: -20, ref: 'ADE II 08 l.56' },
   },
   'repousser-les-vents': {
-    'robe-d-un-autre-domaine': { mod: -1, echelle: 'dr', ref: 'VDM 12 l.23' },
     'tenue-inappropriee': { mod: -1, echelle: 'dr', ref: 'LDB 46 l.150' },
   },
   viser: { viser: { mod: 20, ref: 'LDB 14 l.52-86' } },
@@ -47,6 +47,8 @@ const LIVRE: Required<TableDuCoeur> = {
   'attaque-de-flanc-ou-de-dos': { 'flanc-ou-dos': { mod: 20, ref: 'LDB 14 l.52-86' } },
   fuite: { 'dos-tourne': { mod: 20, ref: 'LDB 15 l.63-66' } },
   'tir-en-mouvement': { 'tir-en-mouvement': { mod: -10, ref: 'LDB 14 l.52-86' } },
+  'tir-en-vol': { 'tir-en-vol': { mod: -20, ref: 'LDB 85 l.439' } },
+  'tir-indirect': { 'cible-hors-de-vue': { mod: -30, ref: 'DPG 27 l.38' } },
   'tir-dans-un-combat-au-corps-a-corps': { 'tir-dans-la-melee': { mod: -20, ref: 'LDB 14 l.116' } },
   'cible-en-contrebas': { 'en-contrebas': { mod: -10, ref: 'LDB 14 l.52-86' } },
   'cible-sous-couverture': {
@@ -136,6 +138,8 @@ const LIVRE: Required<TableDuCoeur> = {
 };
 
 const CRB: TableDuCoeur = {
+  /** CRB 099 l.9 */
+  'objet-d-un-autre-domaine': {},
   statut: {
     'commandement-au-dessus': { mod: 0, echelle: 'source', sens: 'avantage', ref: 'CRB 028 l.82' },
     'intimidation-or': { mod: 0, echelle: 'source', sens: 'avantage', ref: 'CRB 028 l.80' },
@@ -161,6 +165,7 @@ const CRB: TableDuCoeur = {
     encercle: { mod: 2, echelle: 'dr', ref: 'CRB 036 l.167' },
   },
   'tir-en-mouvement': { 'tir-en-mouvement': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.161' } },
+  'tir-en-vol': { 'tir-en-vol': { mod: -2, echelle: 'dr', ref: 'CRB 115 l.110' } },
   'cible-en-contrebas': {
     'en-hauteur': { mod: 1, echelle: 'dr', ref: 'CRB 036 l.169' },
     'en-contrebas': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.171' },
@@ -292,6 +297,10 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
     'tenir-tete': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166' },
   },
   'cout-de-la-guerre': { retenir: { skill: 'commandement', difficulty: 'intermediaire', ref: 'ADE II 08 l.56' } },
+  'peser-sur-un-conseil': {
+    charme: { skill: 'charme', difficulty: 'accessible', ref: 'EERC 100 l.63' },
+    intimidation: { skill: 'intimidation', difficulty: 'accessible', ref: 'EERC 100 l.63' },
+  },
   'chasse-a-l-homme': {
     sommer: { skill: 'intimidation', difficulty: 'tresDifficile', ref: 'DSLF 104 l.19' },
     'sommer-sous-termes-favorables': { skill: 'intimidation', difficulty: 'intermediaire', ref: 'DSLF 104 l.19' },
@@ -315,6 +324,7 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
     'en-selle': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'LDB 15 l.92' },
     'a-l-attelage': { skill: 'conduite-d-attelage', difficulty: 'intermediaire', ref: 'LDB 15 l.92' },
   },
+  'guerison-des-blessures': { 'aide-medicale': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 18 l.306-312 ; CRB 038 l.82 (maison)' } },
   'traitement-des-maladies': { 'protection-du-soignant': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 09 l.265, l.269 (maison)' } },
   'creation-d-artefact': {
     enchanter: { skill: 'savoir', difficulty: 'tresDifficile', ref: 'ADE II 04 l.94' },
@@ -329,6 +339,7 @@ const CRB_TESTS: TestsDuCoeur = {
   'interruption-de-focalisation': { maintenir: { skill: 'calme', difficulty: 'difficile', ref: 'CRB 070 l.65' } },
   'garde-de-la-focalisation': { garder: { skill: 'resistance', difficulty: 'accessible', ref: 'CRB 070 l.59' } },
   chute: { tenter: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'CRB 032 l.43' } },
+  'guerison-des-blessures': { 'aide-medicale': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 18 l.306-312 ; CRB 038 l.82 (maison)' } },
   'traitement-des-maladies': { 'protection-du-soignant': { skill: 'guerison', difficulty: 'intermediaire', ref: 'CRB 039 l.201' } },
 };
 

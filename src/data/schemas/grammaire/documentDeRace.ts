@@ -12,18 +12,31 @@ import { refuserSansProvenance } from './document';
 import { maisonSchema, plageEntiereSchema, sourceRefSchema, tirageSchema } from './valeurs';
 import { structureDuDomaine } from './interne/domaine';
 import { ref } from './ref';
+import { echangeDeDotationSchema } from './reference';
 
 const DU_DOCUMENT_DE_RACE = { raison: 'une sous-table du document de race, que seul le document de race compose', ticket: 5892 } as const;
 
 const PROVENANCE = { source: { label: 'source' }, maison: { label: 'maison', texte: { regime: 'technique' } } } as const;
 
+/** Le dé en plus d'un jet dont l'un des dés tombe sur `face`, sous sa règle optionnelle. LDB 05 l.724 */
+const deEnPlusSchema = structureDuDomaine(nommerChamps(z.strictObject({ gatedByRule: ref('regleOptionnelle'), face: z.number().int().positive() }), {
+  gatedByRule: { label: 'Règle optionnelle requise', hint: 'Règle optionnelle dont l’activation ajoute le dé' },
+  face: { label: 'Face', hint: 'La face qui ajoute le dé, sur l’un des dés du jet' },
+}), DU_DOCUMENT_DE_RACE);
+
 /** Jet d'Âge ou de Taille d'une race, à sa provenance. */
 export const jetDeRaceSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ...tirageSchema.shape,
+  deEnPlus: deEnPlusSchema.optional(),
   source: sourceRefSchema.optional(),
   maison: maisonSchema.optional(),
-}).superRefine((jet, ctx) => refuserSansProvenance(jet, ctx, 'du jet')), {
+}).superRefine((jet, ctx) => {
+  refuserSansProvenance(jet, ctx, 'du jet');
+  if (jet.deEnPlus && jet.deEnPlus.face > jet.dice.sides)
+    ctx.addIssue({ code: 'custom', path: ['deEnPlus', 'face'], message: `la face ${jet.deEnPlus.face} n'est pas sur un dé à ${jet.dice.sides} faces.` });
+}), {
   ...metaDesChamps(tirageSchema, { exigees: true }),
+  deEnPlus: { label: 'dé en plus' },
   ...PROVENANCE,
 }), DU_DOCUMENT_DE_RACE);
 
@@ -76,3 +89,13 @@ export const suffixesPatronymiquesSchema = structureDuDomaine(nommerChamps(z.str
   M: z.array(z.string()),
   F: z.array(z.string()),
 }), { M: { label: 'Masculin' }, F: { label: 'Féminin' } }), DU_DOCUMENT_DE_RACE);
+
+/** DPG 20 l.31-45 */
+export const echangesDeRaceSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  gatedByRule: ref('regleOptionnelle').optional(),
+  source: sourceRefSchema,
+  maison: z.string().min(1).optional(),
+  lignes: z.array(echangeDeDotationSchema).min(1),
+}), {
+  gatedByRule: { label: 'règle optionnelle requise' }, source: { label: 'source' }, maison: { label: 'maison' }, lignes: { label: 'échanges' },
+}), { raison: 'les échanges de dotations d’une race, sous une seule règle et une seule source', ticket: 7493 });

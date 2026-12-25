@@ -7,6 +7,7 @@ import { ficheDEntite } from '../noyau/monde/sceneNpc';
 import { presetDuNarratif } from '../noyau/monde/resolveursDuNarratif';
 import type { Scene } from '../noyau/monde/scene';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 const MOTS_MAX = 3;
 const ARTICLE = /^(?:les?|la|l[’'])\s*/i;
@@ -24,7 +25,7 @@ export function enroles(paquets: readonly PaquetDeScenes[]): Enrole[] {
       for (const m of enc.members ?? []) {
         const ent = sc.entities.find((e) => e.id === m.entityId.id && e.kind === 'personnage');
         if (!ent?.label) continue;
-        out.push({ site: `${sc.id}|${ent.id}`, label: ent.label, nomDeFiche: ficheDEntite({ ...ent, label: undefined }, presetPnjById).label });
+        out.push({ site: `${sc.id}|${ent.id}`, label: ent.label, nomDeFiche: ficheDEntite({ ...ent, label: undefined }, presetPnjById, sourceDeLaGraine).label });
       }
   }
   return out;

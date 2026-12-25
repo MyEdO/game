@@ -69,5 +69,32 @@
       "avant": [],
       "equipage": "navire"
     }
+  },
+  {
+    "id": "aerien",
+    "type": "voies-de-deplacement",
+    "label": "Aérienne",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.11"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 107,
+        "quote": "Skycraft"
+      }
+    ],
+    "procedure": "air",
+    "decor": {
+      "relief": [
+        "relief-montagnes",
+        "brume-haute",
+        "relief-collines",
+        "brume-basse"
+      ],
+      "avant": []
+    }
   }
 ]

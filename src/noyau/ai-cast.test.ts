@@ -13,6 +13,7 @@ import type { CastResult } from '../engine/magic';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 /**
  * IA — ÉVALUATEUR DE SORT op-driven (remplace `aiBestMissile`/`aiFocusPlan`/`aiAreaSpell`, supprimés).
@@ -248,7 +249,7 @@ const jetDuCarreau = (cast: boolean, sl: number): CastResult =>
   ({ cast, sl: drFixe(sl), niRequired: findSpellById('carreau')!.cn!, roll: 50, target: 60, isCritical: false, isFumble: false });
 
 describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-31)', () => {
-  const eusapia = () => creatureToCombatant(findCreatureById('eusapia-balacanon')!, 'e1', { x: 0, y: 0 });
+  const eusapia = () => creatureToCombatant(findCreatureById('eusapia-balacanon')!, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
   const carreau = findSpellById('carreau')!; // NI 4, Portée (Force Mentale) mètres → FM 53 → 26 cases
 
   it('surplus de 4 DR au-dessus du NI → 2 cibles supplémentaires, les plus proches À PORTÉE', () => {
@@ -278,7 +279,7 @@ describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-3
 // ════════════════════════════════════════════════════════════════════════════════════════════════
 describe('aiOvercastPlan — axe Dégâts (VDM 02 l.198, option `magie-vdm-incantation`)', () => {
   afterEach(() => retablirLaPartie('magie-vdm-incantation'));
-  const eusapia = () => creatureToCombatant(findCreatureById('eusapia-balacanon')!, 'e1', { x: 0, y: 0 });
+  const eusapia = () => creatureToCombatant(findCreatureById('eusapia-balacanon')!, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
   const carreau = findSpellById('carreau')!; // NI 4, Projectile magique
 
   it('option ON, aucune cible neuve à portée → le reliquat ENTIER rejoint l’axe Dégâts (jamais gaspillé)', () => {

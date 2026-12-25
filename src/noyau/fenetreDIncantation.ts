@@ -11,17 +11,24 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FermeturesDuJet } from './rollFlowFactory';
 import { REGLAGE_DE_L_AXE, type ReglageDu } from './reglagesDuJet';
-import type { IdDeCapDePoussee, IdDeChoixDeCibles, IdDeFormeConjuree, IdDOptionDuSort } from './designations';
+import type {
+  IdDeCapDePoussee,
+  IdDeChoixDeCibles,
+  IdDeFormeConjuree,
+  IdDOptionDuSort,
+  IdDeDomaineDuLancement,
+} from './designations';
 import {
-  blessuresContreDREnAttente,
   capsDePousseeEnAttente,
   choixDeCiblesEnAttente,
   choixDeCiblesRetenu,
+  domainesEnAttente,
   estCapDePoussee,
   optionsDeSurincantationEnAttente,
   optionsDuSortEnAttente,
   sortARegler,
   formesEnAttente,
+  blessuresContreDREnAttente,
 } from './reglagesDIncantation';
 import { acteursEnJeu, actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
@@ -134,6 +141,8 @@ export interface FenetreDIncantation {
   /** Le Test du lanceur ; `null` quand le Sort part sans Test. ADE II 04 l.459, l.465 */
   ligne: LigneDIncantation | null;
   ton: ChoixNomme<boolean> | null;
+  /** Le Domaine où le Sort est lancé, parmi ceux que le lanceur peut retenir (`domaine`). HEPG 35 l.29 ; HEPG 37 l.11 */
+  domaine: ChoixNomme | null;
   /** L'effet retenu d'un Sort dont l'effet racine est un `choix`, nommé par son invite (`effetAuChoix`). VDM 09 l.311 */
   effet: ChoixNomme | null;
   /** Le cap des poussées au choix du Sort : à l'opposé du lanceur, ou l'un des huit caps (`directionDePoussee`). VDM 06 l.427 */
@@ -193,6 +202,11 @@ export function refusDuChoixDeCibles(s: EtatDIncantation, id: IdDeChoixDeCibles)
 export function refusDeLOptionDuSort(s: EtatDIncantation, id: IdDOptionDuSort): RaisonDuRefus | null {
   return refusDuReglage(s, 'effetAuChoix')
     ?? (optionsDuSortEnAttente(s).some((option) => option.id === id) ? null : { motif: 'optionDuSortNonOfferte' });
+}
+
+/** Refus du Domaine dans la phase ou hors de ceux offerts (`domainesEnAttente`). HEPG 35 l.29 */
+export function refusDuDomaine(s: EtatDIncantation, id: IdDeDomaineDuLancement): RaisonDuRefus | null {
+  return refusDuReglage(s, 'domaine') ?? (domainesEnAttente(s).some((d) => d.id === id) ? null : { motif: 'domaineNonOffert' });
 }
 
 /** Refus du cap de poussée dans la phase ou hors des caps offerts. VDM 06 l.427 */
@@ -403,6 +417,9 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
           { valeur: false, libelle: t('incantation.ton.aVoixHaute'), refus: refusDuReglage(s, 'discret') },
           { valeur: true, libelle: t('incantation.ton.discretement'), refus: refusDuReglage(s, 'discret') },
         ])
+      : null,
+    domaine: montre('domaine')
+      ? choix('domaine', sort.domainId?.id ?? null, domainesEnAttente(s).map((d) => ({ valeur: d.id, libelle: d.label, refus: refusDuReglage(s, 'domaine') })))
       : null,
     effet: montre('effetAuChoix') && auLancement
       ? { ...choix('effetAuChoix', pc.effetAuChoix ?? optionsDuSortEnAttente(s)[0]?.id ?? null, optionsDuSortEnAttente(s).map((option) => ({

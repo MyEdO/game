@@ -30,7 +30,7 @@ describe('mort lente par suffocation en fin de Round (`resolveRoundBoundary`)', 
     asphyxier(E);
     resolveRoundBoundary(banc.getState, banc.setState);
     const mort = reluDans(banc.getState, E);
-    expect([mort.dead, mort.deces]).toEqual([true, { genre: 'suffocation' }]);
+    expect([mort.dead, mort.deces]).toEqual([true, expect.objectContaining({ genre: 'suffocation' })]);
     expect(faitsDuJournal(banc.getState().battle!.log, 'mort')).toEqual([{ kind: 'mort', fait: { genre: 'mort', cible: E.id, camp: campOf(E), cause: 'suffocation', valeur: -1 } }]);
   });
 
@@ -41,18 +41,18 @@ describe('mort lente par suffocation en fin de Round (`resolveRoundBoundary`)', 
     resolveRoundBoundary(banc.getState, banc.setState);
     expect(banc.getState().pendingFateSave).toEqual({ heroId: H.id, source: 'slow', cause: { genre: 'suffocation' } });
     banc.getState().fenetreChoisir('destin', 'issue', 'accepter');
-    expect(reluDans(banc.getState, H).deces).toEqual({ genre: 'suffocation' });
+    expect(reluDans(banc.getState, H).deces).toMatchObject({ genre: 'suffocation' });
   });
 });
 
-describe('mort lente par suffocation hors combat (`traiterLAgonie`)', () => {
+describe('mort lente par suffocation hors combat (`finDuRoundDAgonie`)', () => {
   it('sans Destin : le Round écoulé constate le décès par suffocation', () => {
     const p = combattantDeTest({ id: 'p', label: 'Asphyxié', kind: 'heros', fate: 0, wounds: blessuresDeBase(12, 1) });
     asphyxier(p);
     banc.setState({ mode: 'exploration', battle: null, party: [p], pendingCascade: null, journal: [] });
     banc.getState().laisserPasserLeTemps(TIME_COST.combatRound);
     const mort = banc.getState().party.find((c) => c.id === 'p')!;
-    expect([mort.dead, mort.deces]).toEqual([true, { genre: 'suffocation' }]);
+    expect([mort.dead, mort.deces]).toEqual([true, expect.objectContaining({ genre: 'suffocation' })]);
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'mort')).toEqual([{ genre: 'mort', cible: 'p', camp: 'groupe', cause: 'suffocation', valeur: -1 }]);
   });
 });

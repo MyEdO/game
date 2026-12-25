@@ -1,14 +1,16 @@
 /** La rencontre tirée au hasard : la bande tient sous la valeur visée et l'effectif, d'un seul peuple, la même à la même
  *  graine ; les profils d'un milieu, ceux de ses parents compris ; la valeur d'un camp. MyEdO/game#6553 */
 import { describe, expect, it } from 'vitest';
-import { EFFECTIF_MAX, entreeDe, isNamed, makeRNG, tirerUn, tirerUneBande, type Candidat } from '../../../src/noyau';
+import { EFFECTIF_MAX, entreeDe, isNamed, sourceDeLaGraine, tirerUneBande, type Candidat } from '../../../src/noyau';
 import { catalogue, entreesDuCodex, especesDuProfil, personnageDuProfil, valeurDuPersonnage } from '../atelier';
 import { rencontreNeuve } from '../mesPnj';
+import { fixtureText } from '../../../src/i18n/fixtureText';
 import { candidatsDuMilieu, milieuxATirer, valeurDUnGroupeNeuf, valeurDuCamp } from '../tirage';
 
 const cat = catalogue();
 const milieux = milieuxATirer();
 const GRAINES = [1, 2, 3, 4, 5];
+const flux = (graine: number) => sourceDeLaGraine(`bande:${graine}`);
 const valeurDe = (candidats: readonly Candidat[], bande: ReturnType<typeof tirerUneBande>) =>
   bande.reduce((s, b) => s + b.effectif * candidats.find((c) => c.profil === b.profil)!.valeur, 0);
 
@@ -16,7 +18,7 @@ describe('la bande tirée', () => {
   it.each(milieux.map((m) => [m.id, m] as const))('%s : sous la valeur et l’effectif, d’un seul peuple, complète, la même à la même graine', (_, m) => {
     const candidats = candidatsDuMilieu(m.id);
     for (const valeur of [1000, 2000, 4000, 8000]) for (const graine of GRAINES) {
-      const tirer = () => tirerUneBande(makeRNG(graine), candidats, { valeur, effectifMax: EFFECTIF_MAX });
+      const tirer = () => tirerUneBande(flux(graine), candidats, { valeur, effectifMax: EFFECTIF_MAX });
       const bande = tirer();
       const effectif = bande.reduce((s, b) => s + b.effectif, 0);
       const reste = valeur - valeurDe(candidats, bande);
@@ -32,22 +34,22 @@ describe('la bande tirée', () => {
 
   it('une bande loin de la valeur se retire', () => {
     const candidats = [{ profil: 'faible', valeur: 10, peuple: 'a' }, { profil: 'juste', valeur: 100, peuple: 'b' }];
-    for (let graine = 1; graine <= 50; graine++) expect(tirerUneBande(makeRNG(graine), candidats, { valeur: 100, effectifMax: 1 })).toEqual([{ profil: 'juste', effectif: 1 }]);
+    for (let graine = 1; graine <= 50; graine++) expect(tirerUneBande(flux(graine), candidats, { valeur: 100, effectifMax: 1 })).toEqual([{ profil: 'juste', effectif: 1 }]);
   });
 
   it('si aucune n’en approche, la plus proche reste', () => {
     const candidats = [{ profil: 'loin', valeur: 30, peuple: 'a' }, { profil: 'moinsLoin', valeur: 50, peuple: 'b' }];
-    for (let graine = 1; graine <= 50; graine++) expect(tirerUneBande(makeRNG(graine), candidats, { valeur: 100, effectifMax: 1 })).toEqual([{ profil: 'moinsLoin', effectif: 1 }]);
+    for (let graine = 1; graine <= 50; graine++) expect(tirerUneBande(flux(graine), candidats, { valeur: 100, effectifMax: 1 })).toEqual([{ profil: 'moinsLoin', effectif: 1 }]);
   });
 
   it('le premier tiré vient en tête, à chance égale', () => {
     const candidats = ['un', 'deux', 'trois'].map((profil) => ({ profil, valeur: 10, peuple: 'a' }));
-    const tetes = Array.from({ length: 50 }, (_, graine) => [tirerUneBande(makeRNG(graine), candidats, { valeur: 100, effectifMax: 12 })[0].profil, tirerUn(candidats, makeRNG(graine))!.profil]);
+    const tetes = Array.from({ length: 50 }, (_, graine) => [tirerUneBande(flux(graine), candidats, { valeur: 100, effectifMax: 12 })[0].profil, flux(graine).parmi(candidats, fixtureText('tête'))!.profil]);
     expect(tetes.map(([tete]) => tete)).toEqual(tetes.map(([, premier]) => premier));
   });
 
   it('sans candidat sous la valeur, elle est vide', () => {
-    expect(tirerUneBande(makeRNG(1), [{ profil: 'fort', valeur: 200, peuple: 'a' }], { valeur: 100, effectifMax: 12 })).toEqual([]);
+    expect(tirerUneBande(flux(1), [{ profil: 'fort', valeur: 200, peuple: 'a' }], { valeur: 100, effectifMax: 12 })).toEqual([]);
   });
 });
 

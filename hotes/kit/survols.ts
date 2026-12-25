@@ -134,7 +134,8 @@ const JOUABLE = 'button, summary, a[href], [role="button"], [data-jeu], [data-a]
 /** Un appui du doigt est long au bout de `duree` ms ; au-delà de `glisse` px, il défile ou glisse et ne montre rien. */
 const APPUI_LONG = { duree: 450, glisse: 10 };
 
-/** Montre au doigt ce que la souris montre au survol ; rend ce que le clic qui suit devient : `jouer`, `garder` ce que
+/** Montre au doigt ce que la souris montre au survol, et rend à ce qui s'ouvre au clic droit (`data-menu`) ce clic droit
+ *  pour un appui long ; rend ce que le clic qui suit devient : `jouer`, `garder` ce que
  *  le toucher a montré, ou `retenir` le geste que l'appui long a montré. */
 function brancherLeToucher(survols: Survols): () => 'jouer' | 'garder' | 'retenir' {
   let appui: { id: number; x: number; y: number; minuteur: ReturnType<typeof setTimeout> } | null = null;
@@ -150,7 +151,9 @@ function brancherLeToucher(survols: Survols): () => 'jouer' | 'garder' | 'reteni
     cacher(survols);
     if (!ev.isPrimary) return;
     appui = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, minuteur: setTimeout(() => {
-      if (montrer(survols, ev.target)) suite = 'retenir';
+      const menu = ev.target instanceof Element ? ev.target.closest('[data-menu]') : null;
+      menu?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+      if (menu || montrer(survols, ev.target)) suite = 'retenir';
     }, APPUI_LONG.duree) };
   }, true);
   document.addEventListener('pointermove', (ev) => {

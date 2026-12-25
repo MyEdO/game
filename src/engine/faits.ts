@@ -281,13 +281,13 @@ export interface FaitDeDesignation extends FaitSurUneCible {
 /** Ce qu'un achat de progression acquiert : une Augmentation de Caractéristique ou de Compétence, un Talent ou l'abandon
  *  d'un Talent, un Sort (la remise de PX qu'il a reçue, ou inclus au Talent sans PX), un rang de rééducation de la main secondaire, la maîtrise
  *  d'une arme, un Niveau de carrière (son libellé à la naissance du fait) ou un palier d'entraînement d'une prothèse.
- *  LDB 07 l.91-148 ; LDB 09 l.40-44 ; LDB 46 l.14-20 ; ACE 12 l.55 ; CRB 021 l.171 ; CRB 038 l.280 ; LDB 73 l.19, l.23 */
+ *  LDB 07 l.91-148 ; LDB 09 l.40-44 ; LDB 46 l.14-20 ; ACE 12 l.55 ; LDB 18 l.263 ; CRB 021 l.171 ; CRB 038 l.280 ; LDB 73 l.19, l.23 */
 export type Acquis =
   | { quoi: 'caracteristique'; caracteristique: { id: CharKey } }
   | { quoi: 'competence'; competence: RefDesignee }
   | { quoi: 'talent'; talent: RefDesignee; sortsMineurs?: number }
   | { quoi: 'talentQuitte'; talent: RefDesignee }
-  | { quoi: 'sort'; sort: { id: string }; remise?: number; inclus?: true }
+  | { quoi: 'sort'; sort: RefDesignee; remise?: number; inclus?: true }
   | { quoi: 'main' }
   | { quoi: 'maitrise'; objet: ObjetTenu }
   | { quoi: 'carriere'; carriere: Designe; niveau: number }
@@ -598,11 +598,14 @@ export interface FaitDeChute extends FaitSurUneCible {
   table?: { id: string };
 }
 
-/** Un ouvrage d'Artisanat : le plan de son invention achevé (`valeur` 1, `bonus` de DR à sa Construction) ou manqué
- *  (−1), l'ouvrage installé, `dr` à atteindre au Test étendu de son `metier`, ou l'ouvrage perdu avant d'être achevé.
- *  CRB 048 l.163-169 ; LDB 23 l.76 ; CRB 021 l.149 */
-export type FaitDOuvrage = FaitSurUneCible & { genre: 'ouvrage'; ouvrage: { id: string } }
-  & ({ etape: 'plan'; valeur: 1; bonus: number } | { etape: 'plan'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee } | { etape: 'perdu'; valeur: -1 });
+/** Un ouvrage qui fait un objet du catalogue (`ouvrage`) ou mène un travail (`activite`) : le plan d'une invention achevé
+ *  (`valeur` 1, `bonus` de DR à sa Construction) ou manqué (−1), l'Artisanat installé, `dr` à atteindre au Test étendu de son
+ *  `metier`, ou perdu avant d'être achevé (−1), le travail commencé, l'un ou l'autre abandonné (−1). CRB 048 l.163-169 ;
+ *  LDB 23 l.76 ; LSS 42 l.15-73 ; CRB 021 l.149 */
+export type FaitDOuvrage = FaitSurUneCible & { genre: 'ouvrage' } & (
+  | { ouvrage: { id: string } } & ({ etape: 'planifie'; valeur: 1; bonus: number } | { etape: 'planifie'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee } | { etape: 'abandonne' | 'perdu'; valeur: -1 })
+  | { activite: { id: string } } & ({ etape: 'commence'; valeur: 1; dr: number } | { etape: 'abandonne'; valeur: -1 })
+);
 
 /** Un dépôt de `montant` sous de cuivre posé (`valeur` 1), retiré (0) ou perdu (−1) ; un placement porte son `indice`
  *  d'intérêts, une planque dessinée sur une carte sa `decouverte`, le seuil où elle est trouvée. LDB 23 l.164-172 ;

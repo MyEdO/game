@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { dansLeContour, tileKey, porteesDuTour, etatInitialDuJeu, type Jeu } from '../noyau/index';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../noyau/coop';
+import { naitreDOffice } from '../noyau/cascade.testkit';
 import { casesDeLaFuite } from '../noyau/combatFlow';
 import { computeStateVisible } from '../noyau/visionState';
 import { effetsDeLAppel } from '../noyau/effetsDeLAppel';
@@ -111,6 +112,7 @@ describe('la zone d’un sort en pose', () => {
     const sorcier: typeof scenario = { ...scenario, construire: (idNeuf, cat) => ({ ...scenario.construire(idNeuf, cat), party: groupeDeScenario(idNeuf, 'sorcier').map((h) => ({ ...h, spells: ['explosion'] })) }) };
     const { partie: jeu } = ouvrirLaPartie([sorcier], contenu, nouvelEntete([sorcier], sorcier.id, { graine: 1, cadence: 'manuel', desFixes: true }), () => {});
     const jouer = (type: string, ...args: unknown[]) => jeu.envoyer({ type, args } as never);
+    naitreDOffice(() => jeu.etat());
     jouer('fenetreValider', 'debutDuRound');
     jouer('incanterLeSort', jeu.etat().battle!.combatants[0].id, 'explosion');
     jouer('jetLancer', 'incantation');

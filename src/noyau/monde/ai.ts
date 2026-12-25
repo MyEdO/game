@@ -22,7 +22,6 @@
  * ÉVITEMENT du DANGER (`dangerAt` : danger-map des héros, l'ennemi fuit les cases exposées) et COHÉSION
  * légère (ne pas s'isoler de l'escouade). Aucun nouveau MODIFICATEUR de combat n'est inventé.
  */
-import { traitsPortes } from '../../engine/talentsPossedes';
 import { apercoit } from '../../engine/perception';
 import { campOf } from '../../engine/relations';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -1272,13 +1271,13 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
 
   // === FORME DE COMBAT (op `transform`) — capacité SUR SOI octroyée par un trait (Métamorphose lycanthrope,
   // Middenheim p.116). La forme alternative est un buff PERSISTANT : utilité = `valeurDeLaManoeuvre` (le
-  // `transform` mesure le gain de combat réel du clone transformé). Seules les manœuvres que la barre du joueur
+  // `transform` mesure le gain de combat réel du clone transformé), à l'unité d'`attackUtility`. Seules les manœuvres que la barre du joueur
   // offre ouvertes et qui prennent l'Action concourent (`manoeuvresSurSoiOffertes`) ; l'argmax décide vs frapper. Une
   // gratuite ne remplace aucune Action : la boucle de dépense de `deciderLeTour` la joue.
-  for (const def of selfManeuversOf(traitsPortes(enemy, input.catalogue), input.catalogue)) {
+  for (const def of selfManeuversOf(enemy, input.catalogue)) {
     if (def.activation !== 'action' || !input.manoeuvresSurSoiOffertes.includes(def.id)) continue;
-    const v = valeurDeLaManoeuvre(def, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, lieu: input.lieu });
-    if (v > 0) candidates.push({ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, kind: 'manoeuvreSurSoi', utility: v, targetId: enemy.id, coord: pos });
+    const v = valeurDeLaManoeuvre(def, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, lieu: input.lieu });
+    if (v > 0) candidates.push({ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, kind: 'manoeuvreSurSoi', utility: Weff.damageDealt * v + (refEnemy ? Weff.threat * threatOf(refEnemy) : 0), targetId: enemy.id, coord: pos });
   }
 
   // === GESTES OFFERTS par ses effets (op `gesteOffert`) : ce que l'adversaire choisi en subit, compté comme un coup, et ce
@@ -1291,7 +1290,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     if (cibleId !== undefined && !cible) continue;
     const mal = cible ? harmOfOps(enemy, cible, spellOpsVisees(flow, 'target'), cat) : 0;
     const gain = cible ? gainSurSoi(spellOps(flow, 'caster'))
-      : valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, lieu: input.lieu });
+      : valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, lieu: input.lieu });
     const v = gain + (cible && mal > 0 ? attackUtility(cible, { kind: 'spell', value: mal }) : 0);
     if (v > 0) candidates.push({ action: { kind: 'gesteOffert', gesteId, ...(cible ? { cibleId: cible.id } : {}) }, kind: 'gesteOffert', utility: v, targetId: (cible ?? enemy).id, coord: pos });
     else if (v === 0 && !cible && !cout) fauteDeMieux ??= { kind: 'gesteOffert', gesteId };

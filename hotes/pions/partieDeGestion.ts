@@ -3,6 +3,8 @@
 import { zonesDeLArrivee } from '../../src/hote/arrivee';
 import { recitDeLaFenetre } from '../../src/hote/recit';
 import { zonesDuCommerce, type TenueAuCommerce } from '../../src/hote/commerce';
+import { zonesDuLieuTenu } from '../../src/hote/lieuTenu';
+import { zonesDeLaVille } from '../../src/hote/villeGouvernee';
 import { refaireLesZones, zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
 import { bouton, choix, type Element, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import {
@@ -72,7 +74,8 @@ const REPONSES_A_L_AVIS = [{ id: 'remplacer', accepte: true }, { id: 'annuler', 
 
 /** L'interlude garde seulement les liens vers les fiches. Ses panneaux, dont l'échoppe, couvrent le lieu. `commerce` : les
  *  zones de la halle, du port et du jet qui s'y joue, sur ce que la page en tient ; `null` ailleurs. `duJet` : la fenêtre
- *  d'un jet, aux places du kit (`fenetreDuCombat`) ; `null` sans dé. */
+ *  d'un jet, aux places du kit (`fenetreDuCombat`) ; `null` sans dé. `tenir` : les zones du lieu dont le groupe voit les hommes, sur ce
+ *  que la page en tient ; `null` où il n'en compte pas. */
 export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: GestionDeCompagnie['refusDuJeu'], montrerGroupe = false) {
   const etat = o.partie.etat();
   const fenetre = etat.interlude && panneau ? null : fenetreADessiner(etat);
@@ -94,6 +97,16 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
     commerce: (tenue: TenueAuCommerce) => {
       const duCommerce = panneau ? null : zonesDuCommerce(etat, projection, fenetre, zones, tenue);
       return duCommerce && fermer(duCommerce);
+    },
+    pagesDuLieu: {
+      tenir: (tenue: TenueAuCommerce) => {
+        const tenu = panneau ? null : zonesDuLieuTenu(etat, tenue);
+        return tenu && fermer(tenu);
+      },
+      gouverner: (tenue: TenueAuCommerce) => {
+        const ville = panneau ? null : zonesDeLaVille(etat, tenue);
+        return ville && fermer(ville);
+      },
     },
   };
 }
@@ -130,10 +143,10 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     if (recit) return afficher({ type: 'recit', refus, zones: recit });
     const menu = menuDeLaPage(stockage, config.jeu, etat, (jeu) => 'sauvegardes' in jeu || 'quitter' in jeu);
     const vue = () => {
-      const { lieu, zones, disposition, monde, commerce, duJet } = vueDeGestion(o, panneau, config.refusDuJeu);
-      return { disposition, monde, commerce, duJet, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
+      const { lieu, zones, disposition, monde, commerce, pagesDuLieu, duJet } = vueDeGestion(o, panneau, config.refusDuJeu);
+      return { disposition, monde, commerce, pagesDuLieu, duJet, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
     };
-    if (etat.interlude || (fonder && panneau)) return afficher({ ...vue(), menu, refus });
+    if (etat.interlude || (fonder && (panneau || etat.pendingCascade))) return afficher({ ...vue(), menu, refus });
     const bande = config.bande(etat);
     const geste = ({ id, titre, refus: raison }: Action) => ({ id, libelle: t(titre), refus: raison(etat) });
     if (fonder) {

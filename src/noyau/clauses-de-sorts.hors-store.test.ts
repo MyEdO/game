@@ -87,7 +87,7 @@ const DEMI = { ...INDEMNE, esquive: -20, mouvement: Math.floor(INDEMNE.mouvement
 describe('Membre flétri', () => {
   it.each([
     ['bras-gauche', { ...INDEMNE, secondaire: -20, deuxMains: -20 }],
-    ['bras-droit', { ...INDEMNE, main: -20, secondaire: -20, deuxMains: -40 }],
+    ['bras-droit', { ...INDEMNE, main: -20, deuxMains: -20 }],
     ['jambe-gauche', DEMI],
     ['jambe-droite', DEMI],
   ])('%s : amputé de ce seul côté, sans plaie, puis indemne à l’échéance', (effet, attendu) => {

@@ -314,9 +314,9 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
       expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
       const h = o.partie.etat().party[1]!;
       mort = h.id;
-      const coups = Array.from({ length: (h.fate ?? 0) + 1 }, () => ({ op: 'kill' as const }));
-      o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: h.id, ops: coups }]) });
-      expect(o.partie.etat().party.find((x) => x.id === mort)?.dead, 'le membre mort, son Destin brûlé').toBe(true);
+      o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: h.id, ops: [{ op: 'kill' }] }]) });
+      if (o.partie.etat().pendingFateSave) o.partie.envoyer({ type: 'fenetreChoisir', args: ['destin', 'issue', 'accepter'] });
+      expect(o.partie.etat().party.find((x) => x.id === mort)?.dead, 'le membre mort, son Destin refusé').toBe(true);
     });
     const p = page(stockage);
     const avant = p.gardee();
@@ -348,7 +348,8 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('au bourg la bande vend, livre deux batailles ; chaque bande adverse quitte le monde, l’interlude mené jusqu’à sa clôture n’en nomme aucun', () => {
-    const stockage = stockageDUneBande(3, 6);
+    // La graine 5 : la première bataille ne laisse aucun mort au groupe.
+    const stockage = stockageDUneBande(5, 5);
     let p = page(stockage);
     p.geste('bourg');
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);
@@ -614,6 +615,20 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     o.partie.fermer();
   });
 
+  it('un objet posé au bourg y est encore quand la bande revient des ruines (#7589)', () => {
+    const o = ouvrir(3);
+    leverLaBande(o, MEMBRES_POUR_LIVRER);
+    expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
+    const porteur = o.partie.etat().party.find((h) => h.items?.length)!;
+    const { uid } = porteur.items![0];
+    const auSol = () => Object.values(o.partie.etat().objetsAuSol).flat().map((i) => i.uid);
+    jouerLeJeu(o, { type: 'poserLObjet', args: [uid] }, null);
+    expect(auSol()).toEqual([uid]);
+    for (const id of ['ruines', 'bourg'] as const) expect(o.partie.entrer({ scene: sceneDuPaquet(id) }).issue).toBe('appliquee');
+    expect([auSol(), Object.keys(o.partie.etat().objetsAuSol).every((id) => o.partie.etat().scene?.entities.some((e) => e.id === id))]).toEqual([[uid], true]);
+    o.partie.fermer();
+  });
+
   it('au bourg, la tavernière vend une ration à la bande (#5742)', () => {
     const o = ouvrir(3);
     leverLaBande(o, MEMBRES_POUR_LIVRER);
@@ -758,6 +773,7 @@ describe('la bande anéantie hors combat (MyEdO/game#7160)', () => {
   it('la bannière « Le groupe a péri » tient l’écran ; « Retour au menu » rend l’écran titre, la sauvegarde reste celle d’avant la mort', () => {
     const stockage = stockageDUneBande(1, MEMBRES_POUR_LIVRER, (o) => {
       expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
+      for (const h of o.partie.etat().party) h.fate = 0;
     });
     let reprise: PartieDeLHote | null = null;
     const racine = document.createElement('main');
@@ -783,6 +799,7 @@ describe('la bande tuée jusqu’au dernier en bataille (MyEdO/game#6891)', () =
   it('la bataille soldée, la bande est constatée anéantie, ses morts au groupe : « Le groupe a péri » prend la main, jamais une bande vide', () => {
     const o = ouvrir(12);
     leverLaBande(o, MEMBRES_POUR_LIVRER);
+    for (const h of o.partie.etat().party) h.fate = 0;
     const { entree, terminer } = gestion.bataille.ouvrir(o);
     jouerLeCombat(o, [entree]);
     o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([MORT_DU_GROUPE]) });
@@ -849,7 +866,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
   /** Une graine où la bataille menée au clic est courte. */
   const GRAINE_COURTE = 2;
   /** Une graine où la bataille basculée en auto ne laisse aucun mort au groupe. */
-  const GRAINE_SANS_MORT = 9;
+  const GRAINE_SANS_MORT = 5;
 
   /** La page d'une bande prête à la graine `graine`, la bataille livrée ; `remontes`, les clics de l'écran de combat que la page a reçus. */
   function livree(graine: number) {

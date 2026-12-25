@@ -13,6 +13,7 @@ import { unionDuNoeud } from '../../../noyau/codex/editFields';
 import {
   applyOps,
   estNomDAttaquesSubies,
+  estNomDAlteration,
   estNomDOpACrochet,
   estNomDOpDifferee,
   estNomDOpDuMonde,
@@ -353,9 +354,9 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 
   it.each([
-    { famille: 'fermée', regimes: {}, offertes: (op: string) => !estNomDOpACrochet(op) && !estNomDOpDuMonde(op) && !deScene(op) },
-    { famille: 'du monde', regimes: REGIMES_DU_MONDE, offertes: (op: string) => !estNomDOpACrochet(op) && !deScene(op) },
-    { famille: 'de scène', regimes: REGIMES_DE_SCENE, offertes: (op: string) => estNomDOpDifferee(op) || !estNomDOpACrochet(op) },
+    { famille: 'fermée', regimes: {}, offertes: (op: string) => !estNomDAlteration(op) && !estNomDOpACrochet(op) && !estNomDOpDuMonde(op) && !deScene(op) },
+    { famille: 'du monde', regimes: REGIMES_DU_MONDE, offertes: (op: string) => !estNomDAlteration(op) && !estNomDOpACrochet(op) && !deScene(op) },
+    { famille: 'de scène', regimes: REGIMES_DE_SCENE, offertes: (op: string) => estNomDOpDifferee(op) || !estNomDAlteration(op) && !estNomDOpACrochet(op) },
   ])('le parse de la famille $famille expose chaque charge stricte qu’elle admet sous son discriminant', ({ regimes, offertes }) => {
     const { gameOp, opDefs } = mecaniqueDe(regimes);
     const catalogue = unionDuNoeud(gameOp);

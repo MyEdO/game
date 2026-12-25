@@ -38,7 +38,7 @@ import type { Combatant } from '../engine/types';
 import { surLeDRDuJeteur } from './combat/triggeredTest';
 import { caracDuCombattant, type Referent } from '../engine/formule';
 import { profilNavalDe } from '../engine/coque';
-import { cargoBasePrice, cargoTotalEnc, spoilCargoByEnc, spoilCargoByPct, valeurDeLaCargaison } from '../engine/cargo';
+import { cargoBasePrice, cargoTotalEnc, spoilCargoByEnc, spoilCargoByPct, valeurDeLaCargaison, type CargoLot } from '../engine/cargo';
 import {
   meteosActives,
   modificateursActifs,
@@ -216,10 +216,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
       }
       const enc = Math.max(0, Math.round(quantite(o.enc)));
       if (!enc) return [];
-      const { cargoId, basePriceGold } = tombe(cargaisonTrouvee(get(), ctx.des), o.op);
-      const cale = [...(vessel.cargo ?? []), { uid: get().forgerUnId('it'), cargoId, enc, basePriceGold }];
-      set({ vessel: { ...vessel, cargo: cale } });
-      return faitsDeCargaison(get(), vessel.uid, [{ cargoId, enc }], cargoTotalEnc(cale), source);
+      return embarquerLaCargaison(get, set, { ...tombe(cargaisonTrouvee(get(), ctx.des), o.op), enc }, source);
     }
     case 'provisions':
       if (o.gateesPct !== undefined) return gaterLesProvisions(get, set, coque, o.gateesPct, source, cat);
@@ -420,6 +417,14 @@ export function ajouterDesRations(get: Get, set: Set, n: number, vivre: Id<'trap
   return faitsDesVivres(garanti(navireVise(get()), vessel.uid, 'coque du navire de campagne').coque, vessel.provisions, provisions, source, get().catalogue);
 }
 
+/** Embarque le lot `lot` à la cale, son fait dit sous `source`. MDG 15 l.319-331 */
+export function embarquerLaCargaison(get: Get, set: Set, lot: Omit<CargoLot, 'uid'>, source: SourceDuFait | undefined): EntreeDuJournal[] {
+  const vessel = garanti(get().vessel, 'cargo', 'navire de campagne de la coque visée');
+  const cale = [...(vessel.cargo ?? []), { uid: get().forgerUnId('it'), ...lot }];
+  set({ vessel: { ...vessel, cargo: cale } });
+  return faitsDeCargaison(get(), vessel.uid, [{ cargoId: lot.cargoId, enc: lot.enc }], cargoTotalEnc(cale), source);
+}
+
 /** Embarque `n` tonneaux d'eau douce, leur fait dit sous `source`. MDG 15 l.155 ; MDG 14 l.242 */
 export function ajouterDeLEau(get: Get, set: Set, n: number, source: SourceDuFait | undefined): EntreeDuJournal[] {
   const vessel = garanti(get().vessel, 'provisions', 'navire de campagne de la coque visée');
@@ -439,8 +444,9 @@ export function ajouterDeLEau(get: Get, set: Set, n: number, source: SourceDuFai
 export function ouvrirLeTestDEquipage(get: Get, set: Set, node: Extract<Flow, { kind: 'test' }>, label: string, porteur?: PorteurDuFlow): boolean {
   const { crewTestType, stake } = node.test;
   const type = garanti(crewTestType, label, 'type de Test d’équipage');
-  const { difficulty } = resoudreFlowTest(node.test, { cc: condCtx(get) });
-  const st = etapeDEquipage(get, type, 'testDEquipage', garanti(stake, label, 'enjeu du Test d’équipage'), { difficulty, ...surLeDRDuJeteur(node.test) });
+  const cc = condCtx(get);
+  const { difficulty } = resoudreFlowTest(node.test, { cc });
+  const st = etapeDEquipage(get, type, 'testDEquipage', garanti(stake, label, 'enjeu du Test d’équipage'), { difficulty, ...surLeDRDuJeteur(node.test, cc, get().catalogue) });
   if (!st) return false;
   // MDG 13 l.651
   const reparation = entreeDe('crewTestTypes', type, get().catalogue)?.steering ? reparationTemporaireDuNavire(get, get().travelPlan?.vehicle, st.id) : undefined;

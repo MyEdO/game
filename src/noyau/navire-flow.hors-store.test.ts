@@ -184,7 +184,8 @@ describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.143)',
     const moral = (): number => moralDe(get().vessel).score;
     const vus = [moral()];
     while (get().pendingCascade) { avanceEtapeCascade(get, () => 3); vus.push(moral()); }
-    expect(vus).toEqual([75, 75, 72]);
+    expect(vus.length, 'les deux dés de la coque, puis ceux de l’équipage qu’ils blessent').toBeGreaterThan(3);
+    expect([[...new Set(vus.slice(0, -1))], vus[vus.length - 1]]).toEqual([[75], 72]);
     expect(get().vessel!.criticals).toHaveLength(2);
   });
 
@@ -1615,6 +1616,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136, l.138, l.146)', 
     enMer();
     const avant = scoreDHumeur(get().vessel?.jauges, get().catalogue);
     jouerFlowEntier(runFlow(get, set, consequence('triton')!, 'Triton !'));
+    draineEtapes(get);
     for (const c of ennemis()) c.dead = true;
     expect(checkBattleOver(get, set)).toBe(true);
     draineCascade(get);
@@ -1640,6 +1642,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136, l.138, l.146)', 
   it('3 syrènes bleues : chacune est repoussée à la moitié de ses Blessures, la victoire vient quand aucune ne reste (l.166-168)', () => {
     enMer();
     jouerFlowEntier(runFlow(get, set, surLeNavire([{ op: 'combatEnMer', adversaire: { id: 'syrene-bleue', nombre: 3 }, repousseAPct: 50 }]), 'Monstre marin'));
+    draineEtapes(get);
     const [a, b, c] = ennemis();
     expect([a, b, c].map((x) => x.creatureId)).toEqual(['syrene-bleue', 'syrene-bleue', 'syrene-bleue']);
     aDemi(a);

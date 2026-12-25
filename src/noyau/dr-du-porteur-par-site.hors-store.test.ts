@@ -30,7 +30,8 @@ import { flowStakeRef } from '../data';
 import { jetsEnVue } from './jetsEnVue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { chancesDuJet } from './soldeDuJet';
-import { forceCrewRole, rollCrewRole } from './shipManeuver';
+import { rollCrewRole } from '../engine/crewMorale';
+import { forceCrewRole } from './shipManeuver';
 import { tableTotale } from '../lib/tableTotale';
 
 type Coeur = '4e' | '5e';
@@ -299,7 +300,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, l’armure d’un lanceur ne 
       items: ids.map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, equipped: true })),
     });
     const [nu, arme] = [mage([]), mage(['heaume', 'plastron', 'jambieres-d-acier'])];
-    expect([armourCastDRPenalty(nu, undefined, cat), armourCastDRPenalty(arme, undefined, cat)]).toEqual([0, 2]);
+    expect([armourCastDRPenalty(nu, undefined, undefined, cat), armourCastDRPenalty(arme, undefined, undefined, cat)]).toEqual([0, 2]);
     const valeurs = (c: Combatant) => [castingValue(c, incantationArcane(), cat), focalisationValue(c, { id: 'focalisation' }, cat)];
     expect(valeurs(arme)).toEqual(valeurs(nu));
   });

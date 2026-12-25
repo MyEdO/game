@@ -2,7 +2,6 @@
  *  dans une scène construite en gardant le monde (`entrerDansLaScene`). */
 import { registerScene, sceneAuteurDuRegistre, sceneDuRegistre, sceneOuLOnEntre } from './monde/registreDesScenes';
 import { rectJouable, startOf, type Scene } from './monde/scene';
-import type { SceneEnJeu } from './lisiere';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { findFreeTile } from './monde/combatGeometry';
 import { spawnFacing } from './monde/exploreNav';
@@ -17,7 +16,7 @@ import { pushReveal } from './combatEffects';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { garanti } from '../lib/garanti';
 import { refuserGeste } from './refusVisible';
-import { suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences, resumeSuspendedCascade } from './cascade';
+import { reprendreLePilote, suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences, resumeSuspendedCascade } from './cascade';
 import { cloreLeCombatQuitte } from './combatFlow';
 import * as partyFlow from './partyFlow';
 import { premierJeuDuGroupe } from './succession';
@@ -31,10 +30,14 @@ import { refusDuProfil } from './profilsDeCompagnie';
 import { avecLaCompagnie, avecLaPosition, herosPlaces } from './compagnies';
 import { poserLEntrepriseDeDepart, poserLesBiensDuHeros } from './tenueFlow';
 import { poserLesContactsDeDepart } from './contacts';
-import type { Get, SetDesClesReservees } from './flowTypes';
+import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import { ambitionsDeLaPartie } from './monde/resolveursDuNarratif';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { compteursDeRencontreRemis } from '../engine/persistence';
+import { confierAuxNaissances, ouvrirLesNaissances } from './naissances';
+import type { FragmentDeTables } from './tablesPosees';
+import type { Pt } from './monde/path';
 
 /** La BORNE hors combat des compteurs de rencontre (`compteursDeRencontreRemis`) : la scène quittée `sceneId` les remet
  *  aux héros du groupe et aux fiches gardées de ses PNJ (`fichesDesPnj`). #2333 ; LDB 41 l.17 ; LDB 09 l.260 ; #5056 */
@@ -55,9 +58,133 @@ export const refusDeQuitterLaScene = (sceneId: string): RaisonDuRefus | null =>
  *  font naître. PUR. MyEdO/game#7148 */
 const departPose = (s: Pick<Jeu, 'compagnies'>): boolean => s.compagnies.some((c) => c.pilotage !== undefined);
 
+/** Avant la première scène de la partie, les séquences ouvertes (les dés d'un héros entré au groupe, `recruterLeHeros`, et
+ *  ce qu'ils ouvrent) se résolvent d'office : l'état neuf du lancement ne les garde pas. #7589 */
+function solderAvantLaPremiereScene(get: Get, set: SetDesClesReservees): void {
+  if (get().scene) return;
+  for (let c = get().pendingCascade; c; c = get().pendingCascade) {
+    set({ pendingCascade: null });
+    reprendreLePilote(get, set, { ...c, piloteImmediat: {} });
+    resumeSuspendedCascade(get, set);
+  }
+}
+
+/** L'accueil du groupe dans sa scène : la Psychologie à la rencontre des PNJ présents, puis la carte d'entrée de zone, une
+ *  étape d'affichage poussée en séquence PROPRE (`own`) : elle passe devant les Tests de Sang-froid, parqués par la doctrine
+ *  du slot et repris à sa clôture ; le journal garde l'archive. */
+function accueillirEnScene(get: Get, set: Set): void {
+  openEncounterPsych(get, set);
+  const { scene } = get();
+  if (scene?.startMessage) pushReveal(get, set, { kind: 'entreeEnScene', title: scene.label, lines: [entreeDeNarration(dataLabel(scene.startMessage.texte))], sceneId: scene.id }, { own: true });
+}
+
+/** Le groupe arrive dans sa scène : ses PNJ naissent (`ouvrirLesNaissances`), `EVT.ARRIVEE_EN_SCENE`, puis l'accueil, qu'une
+ *  naissance encore ouverte joue à sa clôture ; le point de reprise de l'hôte garde l'une et l'autre. Rend l'accueil qui reste
+ *  à jouer. #7589 */
+function arriverEnScene(get: Get, set: Set, neuve: boolean): () => void {
+  ouvrirLesNaissances(get, set);
+  const attend = confierAuxNaissances(get, set, [{ verbe: 'accueillirEnScene' }]);
+  bus.emit(EVT.ARRIVEE_EN_SCENE, { sceneId: garanti(get().scene, 'scene', 'scène d’arrivée').id, neuve });
+  return () => { if (!attend) accueillirEnScene(get, set); };
+}
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  clotures: { accueillirEnScene },
+} satisfies FragmentDeTables;
+
+/** Ce que la partie garde d'une scène construite `id` d'une entrée précédente, retiré : ses PNJ renaissent, sans fiche ni
+ *  instance gardée. */
+function sansLaScenePrecedente(s: Pick<Jeu, 'sceneInstances' | 'fichesDesPnj' | 'scenesNees' | 'objetsAuSol'>, id: string): Pick<Jeu, 'sceneInstances' | 'fichesDesPnj' | 'scenesNees' | 'objetsAuSol'> {
+  const { [id]: precedente, ...sceneInstances } = s.sceneInstances;
+  const partis = precedente?.entitesChangees?.map((e) => e.id) ?? [];
+  return {
+    sceneInstances,
+    fichesDesPnj: s.fichesDesPnj.filter((g) => g.sceneId !== id),
+    scenesNees: s.scenesNees.filter((x) => x !== id),
+    objetsAuSol: Object.fromEntries(Object.entries(s.objetsAuSol).filter(([x]) => !partis.includes(x))),
+  };
+}
+
 export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
-  /** Pose la scène auteur `authored` sur une partie neuve, sous son `narratif`, à l'`heure` du premier jour, et la rend entrée en jeu. */
-  const poserLaScene = (authored: Scene, narratif?: NarratifBlock | null, heure?: number): SceneEnJeu => {
+  /** Le changement de scène de `quitterLaScene` ; `construite` : la scène d'arrivée entre neuve (`sansLaScenePrecedente`). */
+  const changerDeScene = (sceneId: string, entry?: string, pos?: Pt, construite = false): void => {
+    const refus = refusDeQuitterLaScene(sceneId);
+    if (refus) return void refuserGeste(get, set, refus);
+    const target = garanti(sceneDuRegistre(sceneId), sceneId, 'scène d’arrivée');
+    const heroStart = target.entities.find((e) => e.kind === 'heroStart');
+    const start = pos || (entry && target.entryPoints?.[entry]) || startOf(target) || findFreeTile(target);
+    // Orientation d'ENTRÉE : authorée SEULEMENT si on spawne réellement au heroStart (ni `pos` forcé
+    // ni point d'entrée nommé) ; sinon vers le CONTENU de la NOUVELLE carte (le cap hérité de
+    // l'ancienne scène n'a aucun sens ici — en POV il peut regarder le vide hors-carte).
+    const authored = !pos && !(entry && target.entryPoints?.[entry]) ? heroStart?.facing : undefined;
+    // La bataille QUITTÉE tombe ci-dessous (`battle: null`) : ses séquences partent avec elle (`dropBattleSequences`), puis,
+    // sans issue, elle se clôt (`cloreLeCombatQuitte`) — sa fin de rencontre ouvre sa propre séquence et le groupe en
+    // reçoit le report AVANT la capture de la scène quittée. LDB 18 l.171 ; LDB 20 l.25, l.90 ; #5612
+    if (get().battle) dropBattleSequences(get, set);
+    const close = cloreLeCombatQuitte(get, set);
+    // Couture UNIVERSELLE de suspension (noyau/cascade.ts) : une cascade active PARQUÉE au lieu d'être
+    // perdue par `resetFields('scene')` ci-dessous (la fin de rencontre de la bataille quittée, ou la séquence
+    // qu'un appelant ouvre avant de transitionner).
+    suspendActiveCascade(get, set);
+    // …puis la pile parquée perd les cartes d'entrée de la scène QUITTÉE (`dropSceneEntrySteps`) :
+    // elles narrent un lieu qu'on ne joue plus, et resurgiraient par-dessus la scène d'arrivée. Le
+    // reste de la pile (jour de voyage, Tests de rencontre) traverse la transition intact.
+    dropSceneEntrySteps(get, set);
+    // Persistance d'INSTANCE de scène (#707) : capture le delta de la scène qu'on QUITTE (entités
+    // retirées — décor consommé, PNJ tué par `removeEntity`/réconciliation de combat — et flags
+    // runtime de portes/structures/tuiles) vs sa base aux poses de ses navires (`mutationDeLaScene`), puis applique l'instance stockée
+    // de la scène CIBLE (si déjà visitée) au clone frais ci-dessous — SEULE couture, aucun site de
+    // mutation (`removeEntity`, `setDoorOpen`…) n'est instrumenté.
+    // Le GROUPE quitte la scène : plus personne du groupe n'y tient de place (une scène quittée ne
+    // garde pas un héros absent). Libéré AVANT la capture, sinon l'instance persistée rappellerait le
+    // meneur à sa chaise au revisit — et l'assise des PNJ authorés, elle, s'y capture normalement.
+    const leaving = partyFlow.releaseHeroSeats(get().scene);
+    const sceneInstances = { ...get().sceneInstances };
+    if (leaving) {
+      const leavingAuthored = sceneAuteurDuRegistre(leaving.id);
+      const mut = leavingAuthored ? mutationDeLaScene(leaving, leavingAuthored, get().catalogue) : undefined;
+      if (mut) sceneInstances[leaving.id] = mut;
+      else delete sceneInstances[leaving.id];
+    }
+    // Le groupe est passé : l'assise superposée est élaguée au moment même où la scène entre en état
+    // (meuble retiré par la mutation, slot disparu du catalogue, emplacement de héros que le groupe
+    // courant n'atteint pas).
+    if (leaving) set((s) => compteursDeRencontreBornesALaScene(s, leaving.id, get().catalogue));
+    const gardees = construite ? sansLaScenePrecedente({ ...get(), sceneInstances }, sceneId) : { sceneInstances };
+    const scene = garanti(sceneOuLOnEntre({ ...get(), ...gardees }, sceneId), sceneId, 'scène auteur d’arrivée');
+    set((s) => ({
+      ...gardees,
+      scene,
+      mode: 'exploration',
+      partyPos: { ...start },
+      facing: poserCapDuGroupe(s.facing, authored ?? spawnFacing(start, rectJouable(target))),
+      lightLevel: null, // nouvelle scène → lumière auto (un setLight ne se propage pas d'une scène à l'autre)
+      // flags persistants : on conserve l'état narratif et on ajoute les
+      // valeurs par défaut de la nouvelle scène pour les clés absentes.
+      flags: { ...target.flags, ...s.flags },
+      // Reset des champs transitoires du changement de scène (manifeste UNIQUE, scope 'scene') :
+      // tous les pending* d'exploration/combat + `document`. `dialogue`/`battle` (état coeur) restent
+      // explicites ci-dessous.
+      ...resetFields('scene'),
+      dialogue: null,
+      battle: null,
+      campaignSceneId: target.id,
+      enSceneDepuis: s.travelPlan ? null : s.gameTime,
+    }));
+    if (target.startMessage) get().ecrireAuJournal(entreeDeNarration(dataLabel(target.startMessage.texte)));
+    get().avancerLeTemps(TIME_COST.sceneTransition); // seam « tout est horodaté » : 0 en intérieur (paramétrable, #T2 extérieur/voyage)
+    bus.emit(EVT.SCENE_DIRTY);
+    // Point de reprise de l'hôte (`EVT.ARRIVEE_EN_SCENE`) AVANT qu'une rencontre ne démarre le combat.
+    arriverEnScene(get, set, false)();
+    // Teardown de la bataille close sans issue (couture UNIVERSELLE, noyau/cascade.ts), comme les sorties d'issue de
+    // combat (`sortiesDIssueDeCombat`) : la pile parquée reprend, slot libre ; sinon à la clôture de ce qui le tient.
+    if (close) resumeSuspendedCascade(get, set);
+  };
+  /** Pose la scène auteur `authored` sur une partie neuve, sous son `narratif`, à l'`heure` du premier jour, et rend l'accueil
+   *  du groupe qui reste à jouer (`arriverEnScene`). */
+  const poserLaScene = (authored: Scene, narratif?: NarratifBlock | null, heure?: number): (() => void) => {
+    solderAvantLaPremiereScene(get, set);
     const s = get();
     const scene = registerScene(authored, s.catalogue);
     const start = scene.entities.find((e) => e.kind === 'heroStart');
@@ -98,7 +225,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       campaignNarratif: narratif ?? null,
     });
     for (const entree of journal) bus.emit(EVT.LIGNE_AU_JOURNAL, { entree });
-    bus.emit(EVT.ARRIVEE_EN_SCENE, { sceneId: scene.id, neuve: true });
+    const accueillir = arriverEnScene(get, set, true);
     // Semis des Possessions de dotation (#617/#618) — ICI, jamais `loadGame` (qui restaure
     // `data.possessions` de la save) : `poserLaScene` est le SEUL seam qui repart d'un registre
     // `possessions` vidé (le reset ci-dessus), pour toute partie neuve (créateur → campagne,
@@ -106,27 +233,18 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // n'y repasse pas, `party` déjà doté n'est jamais re-semé (garde de la fonction).
     possessionsFlow.seedStartingPossessions(get, set);
     bus.emit(EVT.SCENE_DIRTY);
-    return scene;
-  };
-  /** Le groupe rencontre la scène posée `scene` : ses Psychologies, puis sa carte d'entrée. LDB 21 l.9 */
-  const rencontrerLaScene = (scene: SceneEnJeu): void => {
-    openEncounterPsych(get, set); // couture C : Peur/Terreur/trait ciblé à la rencontre des PNJ présents
-    // N1 : l'entrée de zone remonte en MODALE (« le Journal n'est pas lu ») — étape d'AFFICHAGE
-    // skippable ; le Journal garde l'archive consultable. Poussée APRÈS `openEncounterPsych` et en
-    // séquence PROPRE (`own`) : la carte passe DEVANT les Tests de Sang-froid de la rencontre, qui
-    // sont parqués par la doctrine du slot et repris à la clôture de la carte — jamais perdus.
-    if (scene.startMessage) pushReveal(get, set, { kind: 'entreeEnScene', title: scene.label, lines: [entreeDeNarration(dataLabel(scene.startMessage.texte))], sceneId: scene.id }, { own: true });
+    return accueillir;
   };
   return {
     lancerLaScene: (authored, narratif, heure) => {
-      rencontrerLaScene(poserLaScene(authored, narratif, heure));
+      poserLaScene(authored, narratif, heure)();
     },
     chargerLeProjet: ({ scenes, entryId, worldMap, narratif, projet }) => {
       // Enregistre toutes les scènes du projet (pour que les portes reveal:'door'
       // résolvent leurs intérieurs), puis démarre la scène d'entrée.
       const entry = scenes.find((s) => s.id === entryId);
       if (!entry) throw new Error(`chargerLeProjet : scène d’entrée « ${entryId} » absente (${scenes.map((s) => s.id).join(', ')})`);
-      const refusDesCompagnies = worldMap ? refusDesCompagniesDeDepart(worldMap, get().profilsDeCompagnie, narratif?.ambitions ?? [], get().catalogue) : null;
+      const refusDesCompagnies = worldMap ? refusDesCompagniesDeDepart(worldMap, get().profilsDeCompagnie, [...ambitionsDeLaPartie(narratif, get().catalogue).values()], get().catalogue) : null;
       if (refusDesCompagnies) throw new Error(`chargerLeProjet : ${JSON.stringify(refusDesCompagnies)}`);
       for (const [id, profil] of Object.entries(get().profilsDeCompagnie)) {
         const refus = refusDuProfil(profil, get().catalogue, worldMap ?? null);
@@ -137,7 +255,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       if (refusDuReglage) throw new Error(`chargerLeProjet : ${JSON.stringify(refusDuReglage)}`);
       const cat = get().catalogue;
       for (const s of scenes) registerScene(s, cat);
-      const scene = poserLaScene(entry, narratif);
+      const accueillir = poserLaScene(entry, narratif);
       // La carte du PROJET remplace la carte vide de l'état de départ (remise par le reset de
       // `poserLaScene`) ; un projet sans carte n'offre pas de voyage. Le départ de la carte se pose à la scène d'entrée
       // (`poserLeDepart`) avant que le groupe ne la rencontre (`accueilDuGroupe`, #7489), puis chaque héros placé pose ses
@@ -146,7 +264,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         set({ worldMap });
         get().poserLeDepart(entry.id);
       }
-      rencontrerLaScene(scene);
+      accueillir();
       if (worldMap !== undefined) {
         for (const heros of herosPlaces(get())) {
           poserLesBiensDuHeros(get, set, heros);
@@ -167,83 +285,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     },
     /** Transition vers une autre scène (conserve groupe, flags, inventaire, argent).
      *  `pos` force la case d'arrivée (utilisé par `transitionBack`). */
-    quitterLaScene: (sceneId, entry, pos) => {
-      const refus = refusDeQuitterLaScene(sceneId);
-      if (refus) return void refuserGeste(get, set, refus);
-      const target = garanti(sceneDuRegistre(sceneId), sceneId, 'scène d’arrivée');
-      const heroStart = target.entities.find((e) => e.kind === 'heroStart');
-      const start = pos || (entry && target.entryPoints?.[entry]) || startOf(target) || findFreeTile(target);
-      // Orientation d'ENTRÉE : authorée SEULEMENT si on spawne réellement au heroStart (ni `pos` forcé
-      // ni point d'entrée nommé) ; sinon vers le CONTENU de la NOUVELLE carte (le cap hérité de
-      // l'ancienne scène n'a aucun sens ici — en POV il peut regarder le vide hors-carte).
-      const authored = !pos && !(entry && target.entryPoints?.[entry]) ? heroStart?.facing : undefined;
-      // La bataille QUITTÉE tombe ci-dessous (`battle: null`) : ses séquences partent avec elle (`dropBattleSequences`), puis,
-      // sans issue, elle se clôt (`cloreLeCombatQuitte`) — sa fin de rencontre ouvre sa propre séquence et le groupe en
-      // reçoit le report AVANT la capture de la scène quittée. LDB 18 l.171 ; LDB 20 l.25, l.90 ; #5612
-      if (get().battle) dropBattleSequences(get, set);
-      const close = cloreLeCombatQuitte(get, set);
-      // Couture UNIVERSELLE de suspension (noyau/cascade.ts) : une cascade active PARQUÉE au lieu d'être
-      // perdue par `resetFields('scene')` ci-dessous (la fin de rencontre de la bataille quittée, ou la séquence
-      // qu'un appelant ouvre avant de transitionner).
-      suspendActiveCascade(get, set);
-      // …puis la pile parquée perd les cartes d'entrée de la scène QUITTÉE (`dropSceneEntrySteps`) :
-      // elles narrent un lieu qu'on ne joue plus, et resurgiraient par-dessus la scène d'arrivée. Le
-      // reste de la pile (jour de voyage, Tests de rencontre) traverse la transition intact.
-      dropSceneEntrySteps(get, set);
-      // Persistance d'INSTANCE de scène (#707) : capture le delta de la scène qu'on QUITTE (entités
-      // retirées — décor consommé, PNJ tué par `removeEntity`/réconciliation de combat — et flags
-      // runtime de portes/structures/tuiles) vs sa base aux poses de ses navires (`mutationDeLaScene`), puis applique l'instance stockée
-      // de la scène CIBLE (si déjà visitée) au clone frais ci-dessous — SEULE couture, aucun site de
-      // mutation (`removeEntity`, `setDoorOpen`…) n'est instrumenté.
-      // Le GROUPE quitte la scène : plus personne du groupe n'y tient de place (une scène quittée ne
-      // garde pas un héros absent). Libéré AVANT la capture, sinon l'instance persistée rappellerait le
-      // meneur à sa chaise au revisit — et l'assise des PNJ authorés, elle, s'y capture normalement.
-      const leaving = partyFlow.releaseHeroSeats(get().scene);
-      const sceneInstances = { ...get().sceneInstances };
-      if (leaving) {
-        const leavingAuthored = sceneAuteurDuRegistre(leaving.id);
-        const mut = leavingAuthored ? mutationDeLaScene(leaving, leavingAuthored, get().catalogue) : undefined;
-        if (mut) sceneInstances[leaving.id] = mut;
-        else delete sceneInstances[leaving.id];
-      }
-      // Le groupe est passé : l'assise superposée est élaguée au moment même où la scène entre en état
-      // (meuble retiré par la mutation, slot disparu du catalogue, emplacement de héros que le groupe
-      // courant n'atteint pas).
-      const scene = garanti(sceneOuLOnEntre({ ...get(), sceneInstances }, sceneId), sceneId, 'scène auteur d’arrivée');
-      set((s) => ({
-        ...(leaving ? compteursDeRencontreBornesALaScene(s, leaving.id, get().catalogue) : {}),
-        scene,
-        sceneInstances,
-        mode: 'exploration',
-        partyPos: { ...start },
-        facing: poserCapDuGroupe(s.facing, authored ?? spawnFacing(start, rectJouable(target))),
-        lightLevel: null, // nouvelle scène → lumière auto (un setLight ne se propage pas d'une scène à l'autre)
-        // flags persistants : on conserve l'état narratif et on ajoute les
-        // valeurs par défaut de la nouvelle scène pour les clés absentes.
-        flags: { ...target.flags, ...s.flags },
-        // Reset des champs transitoires du changement de scène (manifeste UNIQUE, scope 'scene') :
-        // tous les pending* d'exploration/combat + `document`. `dialogue`/`battle` (état coeur) restent
-        // explicites ci-dessous.
-        ...resetFields('scene'),
-        dialogue: null,
-        battle: null,
-        campaignSceneId: target.id,
-        enSceneDepuis: s.travelPlan ? null : s.gameTime,
-      }));
-      if (target.startMessage) get().ecrireAuJournal(entreeDeNarration(dataLabel(target.startMessage.texte)));
-      get().avancerLeTemps(TIME_COST.sceneTransition); // seam « tout est horodaté » : 0 en intérieur (paramétrable, #T2 extérieur/voyage)
-      bus.emit(EVT.SCENE_DIRTY);
-      // Point de reprise de l'hôte AVANT qu'une rencontre ne démarre le combat.
-      bus.emit(EVT.ARRIVEE_EN_SCENE, { sceneId: target.id, neuve: false });
-      openEncounterPsych(get, set); // couture C : Psychologie à la rencontre dans la nouvelle scène
-      // N1 : entrée de zone (transition) en MODALE — étape d'AFFICHAGE skippable (Journal = archive),
-      // poussée APRÈS `openEncounterPsych` et en séquence PROPRE (`own`), pour la même raison qu'à
-      // `rencontrerLaScene` : la carte passe devant, les Tests de rencontre sont parqués puis repris.
-      if (target.startMessage) pushReveal(get, set, { kind: 'entreeEnScene', title: target.label, lines: [entreeDeNarration(dataLabel(target.startMessage.texte))], sceneId: target.id }, { own: true });
-      // Teardown de la bataille close sans issue (couture UNIVERSELLE, noyau/cascade.ts), comme les sorties d'issue de
-      // combat (`sortiesDIssueDeCombat`) : la pile parquée reprend, slot libre ; sinon à la clôture de ce qui le tient.
-      if (close) resumeSuspendedCascade(get, set);
-    },
+    quitterLaScene: (sceneId, entry, pos) => changerDeScene(sceneId, entry, pos),
     poserLeDepart: (entree) => {
       const { worldMap } = get();
       const lieu = lieuDeLaScene(worldMap, entree)?.id ?? worldMap?.depart?.id;
@@ -252,7 +294,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     },
     entrerDansLaScene: (scene, combat, entree) => {
       registerScene(scene, get().catalogue);
-      get().quitterLaScene(scene.id, entree);
+      changerDeScene(scene.id, entree, undefined, !get().campaignDoc?.scenes.some((x) => x.id === scene.id));
       set({ screen: 'campaign' });
       if (combat) get().lancerLeCombat(...combat);
     },

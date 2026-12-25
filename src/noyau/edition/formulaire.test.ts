@@ -87,7 +87,7 @@ import { VOCABULAIRES } from '../../data/schemas/grammaire/vocabulaires';
 import { CONDITION_TOUJOURS, recast } from '../../data/valeursNeuves';
 import { statblockDeLaCreature } from '../monde/spawn';
 import { DIFFICULTY_NAMES } from '../../engine/types';
-import { estNomDAttaquesSubies, estNomDOpACrochet, estNomDOpDuMonde, estNomDOpDuNavire, type GameOp } from '../../engine/ops';
+import { estNomDAlteration, estNomDAttaquesSubies, estNomDOpACrochet, estNomDOpDuMonde, estNomDOpDuNavire, type GameOp } from '../../engine/ops';
 import { choixDeLaSpec, choixDeLaFeuilleDId, creatureSemee, findCreatureById, seaPerils } from '../../data';
 import { especeDApparenceSchema, tenueFermeeSchema } from '../../data/schemas/grammaire/valeurs';
 import { optionalEntrySchema } from '../../data/schemas/defs/creatures';
@@ -101,6 +101,7 @@ import { nommerChamps } from '../../data/schemas/grammaire/meta';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { sourceDeLaGraine } from '../rollSeam';
 
 /** Le catalogue sous lequel le formulaire juge chaque parse. */
 const CAT = catalogueDuProcessus();
@@ -213,7 +214,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
     const op = champ(champs, z, 'onCross', 0);
     expect(op).toMatchObject({ key: '0', label: 'à la traversée 1', nullable: false });
     const variantes = variantesAChoisir(op.noeud, z.onCross![0])!;
-    expect(variantes.map((v) => v.cle).sort(), 'une zone ne joue ni op du monde, ni op de navire, ni attaques subies, ni op à crochet').toEqual(Object.keys(OP_DEFS).filter((o) => !estNomDOpDuMonde(o) && !estNomDOpDuNavire(o) && !estNomDAttaquesSubies(o) && !estNomDOpACrochet(o)).sort());
+    expect(variantes.map((v) => v.cle).sort(), 'une zone ne joue ni op du monde, ni op de navire, ni attaques subies, ni op à crochet, ni altération d’un objet visé').toEqual(Object.keys(OP_DEFS).filter((o) => !estNomDOpDuMonde(o) && !estNomDOpDuNavire(o) && !estNomDAttaquesSubies(o) && !estNomDOpACrochet(o) && !estNomDAlteration(o)).sort());
     expect(unionDuNoeud(op.noeud)?.variantes.every((v) => v.noeud !== undefined)).toBe(true);
     for (const v of variantes) expect(v.libelle, v.cle).toBe(OP_LABEL[v.cle as GameOp['op']]);
     expect(variantes.find((v) => v.cle === 'corruption')!.valeur).toEqual(newOp('corruption'));
@@ -287,7 +288,7 @@ describe('la description de la condition d’entrée d’un déclencheur', () =>
     const interne = varianteCourante(unionDuNoeud(noeud)!, has)!.noeud;
     const u = unionDuNoeud(interne)!;
     expect(u.discriminant).toBe('what');
-    expect(u.variantes.map((v) => v.cle)).toEqual(['group', 'talent', 'trait', 'psych', 'immunity', 'skill', 'arme', 'objet']);
+    expect(u.variantes.map((v) => v.cle)).toEqual(['group', 'talent', 'trait', 'psych', 'immunity', 'arme', 'skill', 'objet']);
     expect(u.variantes.every((v) => v.libelle.length > 0)).toBe(true);
     const forme = formeAuPoint(noeud, has)!;
     expect(forme.tenus).toEqual(['kind', 'what']);
@@ -559,7 +560,7 @@ describe('une union se lit à la présence de son discriminant : les options d�
 describe('une union sans discriminant se lit à la forme de ses branches : la référence d’une possession (#3606 M2e2)', () => {
   it('la référence d’une possession offre « Créature ou véhicule », elle-même union discriminée, et « profil personnalisé » ; la courante est celle dont la valeur a la forme', () => {
     const effet = newEffect('givePossession') as Extract<ReturnType<typeof newEffect>, { type: 'givePossession' }>;
-    const statbloc = { custom: statblockDeLaCreature(findCreatureById(creatureSemee())!, 'possession') };
+    const statbloc = { custom: statblockDeLaCreature(findCreatureById(creatureSemee())!, 'possession', sourceDeLaGraine) };
     const parStatbloc = { ...effet, ref: statbloc };
     const d = (e: unknown) => ({ ...declencheur(), flow: { kind: 'effet', effet: e } } as Declencheur);
     const noeud = (e: unknown) => champ(formulaireDe('declencheur', d(e), CADRE_VIDE), d(e), 'flow', 'effet', 'ref').noeud;
@@ -574,6 +575,15 @@ describe('une union sans discriminant se lit à la forme de ses branches : la r�
       if (!ecrite.ok) throw new Error(`${vers} : ${ecrite.refus}`);
       expect([varianteCourante(u, ecrite.valeur.ref)?.cle, parserSousCatalogue(givePossessionSchema, ecrite.valeur, catalogueDuProcessus()).success], `${vers} : courante et admise par le parse`).toEqual([vers, true]);
     }
+  });
+
+  it('un contenu inachevé garde ouverts les champs de sa variante : les points du coût d’une option neuve, sous une table en ligne', () => {
+    const table = (cout: object) => ({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [{ op: 'atExpiry', flow: { kind: 'choix', invite: '', options: [{ id: 'oui', label: 'Oui', cout }, { id: 'non', label: 'Non' }] } }] }] });
+    const d = (op: object) => ({ ...declencheur(), flow: { kind: 'effet', effet: { type: 'ops', ops: [op] } } } as unknown as Declencheur);
+    const points = (cout: object) => champ(formulaireDe('declencheur', d(table(cout)), CADRE_VIDE), d(table(cout)), 'flow', 'effet', 'ops', 0, 'entries', 0, 'ops', 0, 'flow', 'options', 0, 'cout', 'points');
+    expect(points({ en: 'avantage' }).noeud).toBe(points({ en: 'avantage', points: 1 }).noeud);
+    const { noeud } = champ(formulaireDe('declencheur', d({ op: 'rollTable' }), CADRE_VIDE), d({ op: 'rollTable' }), 'flow', 'effet', 'ops', 0);
+    expect(formeAuPoint(noeud, { op: 'rollTable' }), 'des clés que deux variantes portent n’en désignent aucune').toBeUndefined();
   });
 });
 
@@ -1054,7 +1064,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     const lieuDeLaCarte = CARTE.places[0];
     const champsDuLieu = (lieu: MapPlace) => cles(formulaireDe('lieu', lieu, cadre));
     const champsDeBase = champsDuLieu(lieuDeLaCarte);
-    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'assaut', 'motif', 'embleme', 'taille', 'richesse', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'presences', 'compagnies', 'effectif', 'chefs', 'region', 'croissance', 'site', 'presenceDuGuet', 'guet', 'controle', 'rapporte', 'prose', 'source', 'adapteDe', 'poi']);
+    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'assaut', 'motif', 'embleme', 'taille', 'richesse', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'presences', 'compagnies', 'effectif', 'chefs', 'gouvernement', 'region', 'croissance', 'site', 'presenceDuGuet', 'guet', 'controle', 'rapporte', 'prose', 'source', 'adapteDe', 'poi']);
     expect(champsDuLieu({ ...lieuDeLaCarte, amarrage: 'simple' })).toEqual(champsDeBase);
     const avecSite = { ...lieuDeLaCarte, site: {} };
     expect(avecLaValeurDuPorteur('lieu', lieuDeLaCarte, ['site'], {}, cadre)).toEqual({ ok: true, valeur: avecSite });

@@ -41,6 +41,7 @@ import { nomDe } from '../engine/nom';
 import { campOf } from '../engine/relations';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { sourceSansDe } from './rollSeam';
 import { bienDuHeros } from './bourseFlow';
 import { aguerrirLesRecrues } from './marques';
 import { sourdsALAppel } from './personnel';
@@ -139,13 +140,13 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   const caracteristiquesFixees = Object.fromEntries(Object.entries(summon.caracteristiques ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
   const invoquer = (i: number): Combatant => {
     const id = `summon-${caster.id}-${battle.round}-${base + i}-${i}`;
-    const c = spawnEnemy(porteur, id, undefined, { caracteristiquesFixees }, cat);
+    const c = spawnEnemy(porteur, id, undefined, sourceSansDe, { caracteristiquesFixees }, cat);
     c.kind = kind;
     if (summon.conduite === 'soi') c.aiControlled = true;
     if (summon.size) c.size = summon.size;
     if (summon.mouvement) c.movement = effectiveMovement(caster, cat);
     const poses = (summon.addTraits ?? []).flatMap(({ indicePerSL, ...trait }) => posesOctroyees({ trait, indicePerSL }, c, [], opts, cat));
-    for (const t of traitsDeLIndividu(poses, { id, indice: indiceSurLeProfil(c, cat) }, { dejaPortes: c.traits })) grantTrait(c, t, undefined, cat);
+    for (const t of traitsDeLIndividu(poses, { id, indice: indiceSurLeProfil(c, cat) }, sourceSansDe, { dejaPortes: c.traits }, cat)) grantTrait(c, t, undefined, cat);
     return c;
   };
   const premier = invoquer(0);

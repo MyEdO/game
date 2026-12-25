@@ -158,6 +158,7 @@
 .ecran-de-la-bande .rang > .qui { flex: 1; }
 .carte-du-monde { display: block; width: 100%; height: auto; }
 .sol-de-la-carte .route { stroke: var(--laiton); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.sol-de-la-carte .route[data-voie="air"] { stroke-dasharray: 10 8; }
 .carte-du-monde .lieu circle { fill: var(--rouille); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .carte-du-monde .lieu.ici > circle:not([class]) { fill: var(--or-eclat); }
 .carte-du-monde .lieu .sortie line { stroke: var(--rouille); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }

@@ -19,6 +19,7 @@ import { dismount, mountUp } from './mount';
 import { TABLES } from './combat/roundHooks';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { seedBattleRng } from './battleRng';
+import { sourceDeLaGraine } from './rollSeam';
 
 const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]];
 const EPEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
@@ -42,10 +43,10 @@ describe.each(COEURS)('L’Avantage en selle, au cœur %s (AA 09 l.56-59)', (coe
     cavalier.fate = 0;
     cavalier.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     cavalier.skills = [...cavalier.skills.filter((s) => s.id !== 'chevaucher'), { id: 'chevaucher', spec, advances: augmentations }] as never;
-    monture = spawnEnemy({ ref: 'destrier-cheval-de-guerre-lourd' }, 'monture', CENTRE, undefined, cat);
+    monture = spawnEnemy({ ref: 'destrier-cheval-de-guerre-lourd' }, 'monture', CENTRE, sourceDeLaGraine, undefined, cat);
     monture.kind = cavalier.kind;
     monture.traits = [{ id: 'taille', arg: 'grande' }, { id: 'dresse-monture' }, ...(guerre ? [GUERRE] : [])];
-    ennemi = spawnEnemy({ ref: 'humain' }, 'ennemi', { x: CENTRE.x + 2, y: CENTRE.y }, undefined, cat);
+    ennemi = spawnEnemy({ ref: 'humain' }, 'ennemi', { x: CENTRE.x + 2, y: CENTRE.y }, sourceDeLaGraine, undefined, cat);
     const combatants = [cavalier, monture, ennemi];
     const order = combatants.map((c) => c.id);
     banc.setState({

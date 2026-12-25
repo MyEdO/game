@@ -52,6 +52,7 @@ import {
 import { jouerPourLIA } from './cascade';
 import { WORLD_STEP_OWNER } from './pendings';
 import { spawnEnemy } from './monde/spawn';
+import { sourceDeLaGraine } from './rollSeam';
 import { designeLeLieu, ecrireLaCarte, lieuxParDistance, placeById } from './worldMap';
 import { ecrireAuLieu } from './etatsDesLieux';
 import { applyVesselCrewLoss } from './shipCrew';
@@ -152,14 +153,14 @@ export function rappelerLesEquipes(get: Get, set: Set, lieu: IdDeLieu, postes: r
   }
 }
 
-/** Le chef du poste `poste` du lieu `lieu` ne le tient plus, fait `poste-vacant` au journal du tour ; rien où le poste n'a
+/** Le chef du poste `poste` du lieu `lieu`, `mort` ou parti, ne le tient plus, fait `poste-vacant` au journal du tour ; rien où le poste n'a
  *  pas de chef, ou l'a déjà perdu. */
-export function viderLePoste(get: Get, set: Set, lieu: IdDeLieu, poste: PosteDuLieu): void {
+export function viderLePoste(get: Get, set: Set, lieu: IdDeLieu, poste: PosteDuLieu, mort = false): void {
   const s = get();
   const chef = chefDuPoste(s, lieu, poste);
   if (!chef || chef.vacantDepuis !== undefined) return;
   const tenu = chef.heros ? placeDuHeros(s, chef.heros.id)?.heros.label : chef.nom;
-  nommerLeChef(get, set, lieu, poste, { id: chef.id, vacantDepuis: s.gameTime });
+  nommerLeChef(get, set, lieu, poste, { id: chef.id, vacantDepuis: s.gameTime, ...(mort ? { mort } : {}) });
   if (s.tourDeCampagne) s.ecrireAuJournal({ sorte: 'tour', fait: { genre: 'poste-vacant', numero: s.tourDeCampagne.numero, lieu: designeLeLieu(s.worldMap, lieu), poste, ...(tenu === undefined ? {} : { chef: tenu }) } });
 }
 
@@ -190,9 +191,9 @@ function engagerEnFiche(get: Get, set: Set, id: IdDeCompagnie, ref: HommeDuLieu[
   return true;
 }
 
-/** Les hommes en nombre des compagnies `ids` de `s`, un combattant de chaque profil et combien il en vaut. */
+/** Les hommes en nombre des compagnies `ids` de `s`, un combattant de chaque profil aux faces de sa graine, et combien il en vaut. */
 export const hommesEnNombre = (s: Pick<Jeu, 'compagnies'>, ids: readonly IdDeCompagnie[], cat: Catalogue): { homme: Combatant; nombre: number }[] =>
-  ids.flatMap((id) => troupesDe(compagnieParId(s, id)?.effectif)).map(({ id: ref, nombre }) => ({ homme: spawnEnemy({ ref }, ref, undefined, undefined, cat), nombre }));
+  ids.flatMap((id) => troupesDe(compagnieParId(s, id)?.effectif)).map(({ id: ref, nombre }) => ({ homme: spawnEnemy({ ref }, ref, undefined, sourceDeLaGraine, undefined, cat), nombre }));
 
 /** Engage en fiches, au siège du monde, les hommes en nombre de chaque compagnie de `camps`, si aucun des deux camps ne passe
  *  `HOMMES_AU_PLATEAU` ; un homme que le recrutement refuse y reste en nombre. */
@@ -264,7 +265,7 @@ export function rendreLaGarde(get: Get, set: Set, id: IdDeCompagnie): { hommes: 
   const chefs = garde.reserve.flatMap((m) => (m.chef ? [{ poste: m.chef, mort: m.heros.dead === true }] : []));
   const membres = new Set<string>(garde.reserve.map((m) => m.heros.id));
   set((s: Jeu) => ({ compagnies: s.compagnies.filter((c) => c.id !== id), possessions: s.possessions.filter((p) => !membres.has(p.ownerId)) }));
-  for (const { poste, mort } of chefs) if (mort) viderLePoste(get, set, lieu, poste);
+  for (const { poste, mort } of chefs) if (mort) viderLePoste(get, set, lieu, poste, mort);
   compterLesMorts(get, set, garde, mortsEnFiches(garde));
   const conserve = factionDuTenant(get(), lieu) === garde.faction;
   const capitaine = !conserve && chefs.some((c) => c.poste === 'garnison' && !c.mort) ? chefDuPoste(get(), lieu, 'garnison') : undefined;

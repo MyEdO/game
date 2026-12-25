@@ -104,7 +104,7 @@ function avantageDuPorteur(get: Get, set: Set, jet: JetDeTest, lance: number, ci
     return undefined;
   }
   const usage = c && usageDeLIA(s, c, jet, cible);
-  if (usage) engagerLUsage(get, set, c.id, 'reussite' in usage ? usage.reussite.usage : { id: usage.id });
+  if (usage) engagerLUsage(get, set, c.id, 'reussite' in usage ? usage.reussite.de : { category: 'talents', id: usage.id });
   const { cible: cibleM, q, echec, prochains, de } = apportsDuPorteur(s, { ...jet, teste }, c, usage && 'levee' in usage ? avecSource(cible, usage.levee) : cible, !!relance);
   if (c && !relance) entamer(get, set, c, prochains);
   if (usage && 'reussite' in usage) return { roll: lance, dr: 0, solde: 0, reussite: usage.reussite.sl };

@@ -15,6 +15,7 @@ import { spawnEnemy } from './monde/spawn';
 import { mergeCreatureProfile } from './monde/resolveursDuNarratif';
 import { findCreatureById } from '../data';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 /**
  * Trait Gardien éternel (Prédateur sanglant — Bestiaire de Middenheim, #19) : « si l'élémentaire incarné
@@ -149,7 +150,7 @@ describe("Gardien éternel — `ref:'self'` reconstitue la FICHE du défunt, que
 
   it('un preset de PNJ nommé revient avec SA fiche : son libellé et sa CC surchargée, pas la base', () => {
     const preset = mergeCreatureProfile(findCreatureById(GUARD_CREATURE)!, { label: 'Gardien nommé', char: { 'capacite-de-combat': 99 } });
-    const defunt = spawnEnemy({ presetCreature: preset, presetId: 'gardien-nomme' }, 'gardien-nomme', { x: 6, y: 6 });
+    const defunt = spawnEnemy({ presetCreature: preset, presetId: 'gardien-nomme' }, 'gardien-nomme', { x: 6, y: 6 }, sourceDeLaGraine);
     expect(defunt.characteristics['capacite-de-combat']).toBe(99);
     const revenu = reconstitue(defunt);
     expect(revenu.label).toBe('Gardien nommé');
@@ -157,7 +158,7 @@ describe("Gardien éternel — `ref:'self'` reconstitue la FICHE du défunt, que
   });
 
   it('un statbloc d’auteur portant le Trait revient avec SON statbloc', () => {
-    const defunt = spawnEnemy({ statblock: { type: 'statblock', label: 'Gardien de statbloc', char: { 'capacite-de-combat': 42, B: 20 }, traits: [{ id: 'gardien-eternel' }] } }, 'gardien-sb', { x: 6, y: 6 });
+    const defunt = spawnEnemy({ statblock: { type: 'statblock', label: 'Gardien de statbloc', char: { 'capacite-de-combat': 42, B: 20 }, traits: [{ id: 'gardien-eternel' }] } }, 'gardien-sb', { x: 6, y: 6 }, sourceDeLaGraine);
     const revenu = reconstitue(defunt);
     expect(revenu.label).toBe('Gardien de statbloc');
     expect(revenu.characteristics['capacite-de-combat']).toBe(42);

@@ -151,7 +151,7 @@ export function testDePerteDeSang(get: Get, c: Combatant, regime: 'aa' | 'crb'):
     ];
     appliquerLeTestDePerteDeSang(c, resultat.success, a, catalogue);
     return a;
-  }, 0, getTestPolicy(catalogue));
+  });
 }
 
 /** Les Tests de perte de sang de `porteurs` : ceux d'un pilote en étapes, les autres joués sur place, leurs jets rendus à
@@ -260,7 +260,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
       if (!res.success && echec !== 'choix') out.loseAction = true;
       if (!res.success && echec !== 'action') out.loseMovement = true;
       return [{ sorte: 'jet', camp: campDuJet(nomDe(c), sujet, res), reussi: res.success, contexte: { id: 'testDAgir' } }];
-    }, combatTestPenalty(c, { characteristic: teste.characteristic, skill: teste.skill?.id }, cat), getTestPolicy(cat)));
+    }, { modifier: combatTestPenalty(c, { characteristic: teste.characteristic, skill: teste.skill?.id }, cat) }));
   }
   return out;
 }

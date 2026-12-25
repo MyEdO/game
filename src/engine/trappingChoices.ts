@@ -13,12 +13,13 @@ import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import {
   armesChoisissables,
   DEFAULT_FABRICATION_ATOUT,
-  fabricationAtoutQuality,
   fabricationAtouts,
+  qualitesALaNaissance,
   idDObjet,
   type BrancheDeDotation,
   type JokerDArme,
 } from '../data/schemas/catalogue/objets';
+import { dotationsEchangeables, type DotationAuChoix, type PorteurDEchange } from '../data/schemas/catalogue/echanges';
 import { levelsForCareer, speciesSize, tailleDuProfil } from '../data/schemas/catalogue/porteurs';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { QualityRef, TrappingRef } from '../data/schemas/grammaire/reference';
@@ -37,7 +38,7 @@ export type ChoixDeDotation = Record<AdresseDeCreation, number | string>;
 type Situe<T> = { adresse: AdresseDeCreation; chemin: readonly number[] } & T;
 /** Un emplacement que porte une dotation elle-même (`emplacement`). */
 type EmplacementPorte = Situe<
-  | { sorte: 'branches'; ref: Extract<TrappingRef, { pick: 1 }> }
+  | { sorte: 'branches'; ref: DotationAuChoix }
   | { sorte: 'joker'; ref: JokerDArme }
   | { sorte: 'atout'; ref: Extract<TrappingRef, { id: string; type?: never }> }
   | { sorte: 'specialisation'; ref: Extract<TrappingRef, { id: string; type?: never }> }
@@ -55,9 +56,9 @@ export function dotationsDeLaClasse(careerId: string, cat: Catalogue = catalogue
   return entreeDe('classes', entreeDe('careers', careerId, cat)?.class.id, cat)?.trappings ?? [];
 }
 
-/** LDB 05 l.552, l.572 ; EDO 11 l.19 */
-export function dotationsDuHeros(careerId: string, careerLevel: number = 1, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
-  return [...dotationsDeLaClasse(careerId, cat), ...dotationsDuPnj(careerId, careerLevel, cat)];
+/** Les dotations de Classe et de Carrière du héros `p`, échangeables selon sa race. LDB 05 l.552, l.572 ; EDO 11 l.19 ; DPG 20 l.31-43 */
+export function dotationsDuHeros(p: PorteurDEchange, careerId: string, careerLevel: number = 1, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
+  return dotationsEchangeables([...dotationsDeLaClasse(careerId, cat), ...dotationsDuPnj(careerId, careerLevel, cat)], p, cat);
 }
 
 /** EDO 11 l.19 */
@@ -136,9 +137,16 @@ export function emplacementsOuverts(dotations: readonly TrappingRef[], choices: 
   return emplacementsDeDotation(dotations).filter(estEmplacementRacine).flatMap(suite);
 }
 
-/** La branche choisie d'un `{pick, of}`, si `choices` en désigne une qui existe. */
+/** La branche que l'emplacement `e` retient sans choix : la sienne, ou celle que retient la dotation qui le précède. */
+function brancheParDefaut(e: EmplacementABranches, choices: ChoixDeDotation): number | string | undefined {
+  if (e.ref.parDefaut !== 'commeLaPrecedente') return e.ref.parDefaut;
+  const [rang] = e.chemin;
+  return choices[adresseDeCreation.dotation([rang - 1])] ?? 0;
+}
+
+/** La branche choisie d'un `{pick, of}`, si `choices` en désigne une qui existe, sinon celle qu'il retient sans choix. */
 export function brancheChoisie(e: EmplacementABranches, choices: ChoixDeDotation): number | undefined {
-  const j = choices[e.adresse];
+  const j = choices[e.adresse] ?? brancheParDefaut(e, choices);
   return typeof j === 'number' && j >= 0 && j < e.ref.of.length ? j : undefined;
 }
 
@@ -158,7 +166,7 @@ export function emplacementTranche(e: EmplacementDeDotation, choices: ChoixDeDot
 }
 
 /** Une combinaison d'Atouts de Fabrication qu'offre un emplacement `atout` : sa clé (ses ids triés par id, joints par
- *  `+`), ses ids et les `qualities` qu'elle pose (`fabricationAtoutQuality`). */
+ *  `+`), ses ids et les `qualities` qu'elle pose (`qualitesALaNaissance`). */
 type CombinaisonDAtouts = { cle: string; ids: string[]; qualities: QualityRef[] };
 
 /** Le nombre d'Atouts de l'emplacement `atout` `e` (`atoutsMinimaux`), sur l'Encombrement de l'objet doté. */
@@ -183,7 +191,7 @@ function combinaisonsDAtouts(e: EmplacementAtout, cat: Catalogue): CombinaisonDA
   return multiEnsembles(fabricationAtouts(cat), nombreDAtouts(e, cat), 0, cat).map((ids) => ({
     cle: [...ids].sort().join('+'),
     ids,
-    qualities: [...new Set(ids)].flatMap((id) => fabricationAtoutQuality(id, ids.filter((x) => x === id).length, cat)),
+    qualities: qualitesALaNaissance(ids, cat),
   }));
 }
 

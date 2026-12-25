@@ -170,7 +170,7 @@ describe('la Condition de lancement ferme le sort avant son jet (LDB 43 l.115)',
   });
 
   it('un sort qui vise un point lit la case visée', () => {
-    const lire = (est: 'noir' | 'plein') => placedZoneValidAt(banc.getState, { casterId: H.id, rangeTiles: 20, sort: { ...SORTS.auPoint, conditionDeLancement: { kind: 'eclairage', who: 'target', est: [est] } } }, { x: 12, y: 10 });
+    const lire = (est: 'noir' | 'plein') => placedZoneValidAt(banc.getState, { casterId: H.id, aVue: true, rangeTiles: 20, sort: { ...SORTS.auPoint, conditionDeLancement: { kind: 'eclairage', who: 'target', est: [est] } } }, { x: 12, y: 10 });
     enInterieur(false);
     expect([lire('noir'), lire('plein')]).toEqual([false, true]);
     expect(castZoneSpell(banc.getState, banc.setState, H, SORTS.auPoint.id) && s().pendingCast?.spellId).toBe(SORTS.auPoint.id);

@@ -26,12 +26,12 @@ import {
   refusDOter,
   refusDuMecanisme,
   visiereEstOuverte,
-  seLieAUnDomaine,
+  estLieAUnDomaine,
   seMetEnUsage,
 } from '../engine/items';
 import { qualiteACapacite } from '../engine/qualities/dispatch';
 import { reparationParUnHeros } from '../engine/repair';
-import { domainesPratiques } from '../engine/talentsPossedes';
+import { domainesPratiques } from '../engine/grimoire';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import {
   attendUnPoison,
@@ -181,7 +181,7 @@ export function gestesDeLObjet(
       return { cible: id, libelle: libelleDeLUsage(id, cat), ...sur('utiliserLObjet', [uid, id], refusDeConsommer(s, h, it, garanti(consommableDe(it, resoudre, cat, vise), id, 'usage de l’objet'), vise)) };
     }) };
   };
-  const liens = !hero ? null : seLieAUnDomaine(it, cat)
+  const liens = !hero ? null : estLieAUnDomaine(it, cat)
     ? { collection: 'domains' as const, ids: domainesPratiques(hero, cat).filter((d) => d !== it.spec) }
     : { collection: 'spells' as const, ids: hero.spells ?? [] };
   const aLier = liens?.ids.filter((id) => !refusDeDesignation(hero!, uid, id, cat)) ?? [];

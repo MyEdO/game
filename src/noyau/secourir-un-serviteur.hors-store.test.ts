@@ -2,7 +2,7 @@
  * #7465 — « Secourir un serviteur magique » ne vise qu'une bête possédée du lanceur, familier créé ou Fabriqué, en combat
  * comme hors combat, et lui rend son Bonus d'Endurance, le double à +3 DR. VDM 02 l.332-342
  */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -28,13 +28,14 @@ const mage = (label: string, seed: number): Combatant => {
 };
 const bete = (uid: string, ownerId: string, id: string): Possession => ({ uid, nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id } } as Possession);
 const poser = (enCombat: boolean) => {
+  vi.restoreAllMocks();
   const [maitre, autre] = [mage('Maître', 1), mage('Autre', 2)];
   const possessions = [bete('sien', maitre.id, 'familier-de-combat'), bete('chat', maitre.id, 'chat-familier'), bete('leur', autre.id, 'familier-de-combat')];
   banc.setState({ party: [maitre, autre] });
   if (enCombat) g().lancerLaScene({ ...testScene(), metresPerTile: 1 });
   banc.setState({ possessions });
   if (enCombat) {
-    g().lancerLeCombat('enc-mutants'); g().fenetreValider('debutDuRound'); banc.abandonner();
+    g().lancerLeCombat('enc-mutants'); draineEtapes(g); g().fenetreValider('debutDuRound'); banc.abandonner();
     const battle = g().battle!;
     const { x, y } = inBattleId(battle, maitre.id)!.pos!;
     ['sien', 'chat', 'leur', autre.id].forEach((id, i) => { inBattleId(battle, id)!.pos = { x: x + (i % 2 ? -1 : 1), y: y + (i > 1 ? 1 : 0) }; });

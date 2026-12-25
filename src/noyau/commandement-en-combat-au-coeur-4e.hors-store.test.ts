@@ -18,7 +18,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { runCascadeImmediate } from './cascade';
 import { cleDeFixture } from './noyau.testkit';
 import type { CascadeStep } from './pendings';
-import { cibleDuTest, evaluateTest } from '../engine/tests';
+import { cibleDuTest, contexteTenu, evaluateTest } from '../engine/tests';
 import { fixtureText } from '../i18n/fixtureText';
 import { applyOps } from '../engine/ops';
 import { indiceDePeur, sousPeur } from '../engine/psychology';
@@ -31,6 +31,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { IdDIntimidation } from './designations';
+import { startIntimider } from './combatManeuvers';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -44,6 +45,20 @@ const TALENT_SEIGNEUR = {
 };
 const SEIGNEUR_4E = catalogueDuDuel({ regles: {} }, { talents: [TALENT_SEIGNEUR] });
 const SEIGNEUR_5E = catalogueDuDuel({ regles: {}, coeur: '5e' }, { talents: [TALENT_SEIGNEUR] });
+
+/** Un Talent de fixture qui décide une fois par séance l'issue d'un Test contre un Trait Psychologique. HEPG 17 l.21 */
+const IMPERTURBABLE = idDeFixture('talent', 'imperturbable');
+const TALENT_IMPERTURBABLE = {
+  id: IMPERTURBABLE, type: 'talents', label: 'Imperturbable de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
+  passive: [{ op: 'issueDeSeance', issues: ['reussite', 'echec'], moment: 'toutMoment', contexte: 'psych' }],
+};
+const SENSIBLE = idDeFixture('talent', 'sensible');
+const TALENT_SENSIBLE = {
+  id: SENSIBLE, type: 'talents', label: 'Sensible de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
+  passive: [{ op: 'testMod', amount: -2, unite: 'dr', contexte: 'psych' }],
+};
+const IMPERTURBABLE_4E = catalogueDuDuel({ regles: {} }, { talents: [TALENT_IMPERTURBABLE, TALENT_SENSIBLE] });
+const IMPERTURBABLE_5E = catalogueDuDuel({ regles: {}, coeur: '5e' }, { talents: [TALENT_IMPERTURBABLE] });
 
 describe('Commandement et Intimidation en combat au cœur 4e', () => {
   let banc: Banc;
@@ -154,8 +169,93 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       const { H: [H], E: [C] } = combat([herosDeLElan()], 1);
       Object.assign(vif(C).characteristics, { force: 70, 'capacite-de-combat': 10 });
       tourDeLIA(C, 1);
+      const [defense] = banc.getState().pendingCascade!.participants;
+      expect([defense.kind, defense.actorId, defense.result, peurs(H)], 'le tour attend le Calme du héros').toEqual(['defenseDIntimidation', H.id, null, []]);
+      banc.getState().jetLancer('cascade', defense.id);
+      banc.getState().jetValider('cascade');
+      banc.jusquA((s) => !tientLeTour(s.battle, C.id));
+      expect(tientLeTour(banc.getState().battle, C.id), 'puis la main passe').toBe(false);
       banc.abandonner();
       expect(peurs(H).map(([source]) => source)).toEqual([C.id]);
+    });
+
+    /** Le héros tenu par un siège que l'ennemi intimide : sa rangée de Calme, avant l'opposition, que `jouer` joue ; puis les
+     *  dés `suite` de l'intimidateur. Rend ceux dont il a Peur. */
+    const heroIntimide = (cat: Catalogue, suite: number, jouer: (id: string) => void) => {
+      const { H: [H], E: [C] } = combat([herosDeLElan()], 1, cat);
+      Object.assign(vif(H), { fortune: 1, talents: [{ talentId: IMPERTURBABLE, times: 1 }] });
+      Object.assign(vif(C).characteristics, { force: 70, 'capacite-de-combat': 10 });
+      const b = banc.getState().battle!;
+      banc.setState({ battle: { ...b, turn: b.order.indexOf(C.id), acted: false, movementUsed: 0 } });
+      startIntimider(banc.getState, banc.setState, vif(C), 'intimider', H.id);
+      const etapes = banc.getState().pendingCascade?.participants ?? [];
+      const [defense] = etapes;
+      expect([defense.kind, defense.actorId, contexteTenu('psych', defense, cat), 'teste' in defense && defense.teste, defense.result, etapes.length], 'sa rangée, seule, non jetée')
+        .toEqual(['defenseDIntimidation', H.id, true, { skill: { id: 'calme' } }, null, 1]);
+      jouer(defense.id);
+      imposerLesD100(suite);
+      banc.getState().jetValider('cascade');
+      expect(banc.getState().pendingCascade, 'l’opposition s’est jouée').toBeNull();
+      return { H, peur: peurs(H).map(([source]) => source === C.id) };
+    };
+
+    it('4e : le Calme de l’adversaire que l’IA tient se jette contre un Trait Psychologique', () => {
+      const calme = (talents: Combatant['talents']): number => {
+        const { E: [E] } = combat([herosDeLElan()], 1, IMPERTURBABLE_4E);
+        vif(E).talents = talents;
+        imposerLesD100(11, 50);
+        banc.getState().tenterDIntimider('intimider', E.id);
+        const [etape] = banc.getState().pendingCascade!.participants;
+        expect([etape.kind, etape.meta?.opposed?.aT.roll], 'prémisse : son dé figé').toEqual(['intimider', 11]);
+        return etape.meta!.opposed!.aT.sl;
+      };
+      expect(calme([{ talentId: SENSIBLE, times: 1 }]) - calme([])).toBe(-2);
+    });
+
+    it('4e : le Calme opposé à Intimider résiste aussi à une Compétence d’influence, aux deux voies (VDM 04 l.428)', () => {
+      const INFLUENCE = { op: 'testMod', amount: 2, unite: 'dr', contexte: 'influence' };
+      const deLIA = (ops: object[]): number => {
+        const { E: [E] } = combat([herosDeLElan()], 1, IMPERTURBABLE_4E);
+        poser(E, ops);
+        imposerLesD100(11, 50);
+        banc.getState().tenterDIntimider('intimider', E.id);
+        return banc.getState().pendingCascade!.participants[0].meta!.opposed!.aT.sl;
+      };
+      expect(deLIA([INFLUENCE]) - deLIA([])).toBe(2);
+      const duHeros = (ops: object[]): number => {
+        const { H: [H], E: [C] } = combat([herosDeLElan()], 1, IMPERTURBABLE_4E);
+        poser(H, ops);
+        startIntimider(banc.getState, banc.setState, vif(C), 'intimider', H.id);
+        imposerLesD100(11);
+        const { id } = banc.getState().pendingCascade!.participants[0];
+        banc.getState().jetLancer('cascade', id);
+        return banc.getState().pendingCascade!.participants[0].result!.sl;
+      };
+      expect(duHeros([INFLUENCE]) - duHeros([])).toBe(2);
+    });
+
+    it('4e : un jeton contre un Trait Psychologique inverse le Calme du héros intimidé (ADE II 09 l.33)', () => {
+      const { H: [H], E: [C] } = combat([herosDeLElan()], 1, IMPERTURBABLE_4E, true);
+      poser(H, [{ op: 'grantReverseToken', skill: { id: 'calme' }, contexte: 'psych' }]);
+      startIntimider(banc.getState, banc.setState, vif(C), 'intimider', H.id);
+      const { id } = banc.getState().pendingCascade!.participants[0];
+      banc.getState().jetLancer('cascade', id);
+      banc.getState().jetImposerLeResultat('cascade', 91, id);
+      banc.getState().jetInverser('cascade', id);
+      expect(banc.getState().pendingCascade!.participants[0].result).toMatchObject({ roll: 19, success: true });
+    });
+
+    it.each([['4e', () => IMPERTURBABLE_4E], ['5e', () => IMPERTURBABLE_5E]] as const)('%s : le héros intimidé jette son Calme et l’influence avant l’opposition (HEPG 17 l.38)', (_coeur, cat) => {
+      const rate = (id: string): void => { imposerLesD100(97, 1); banc.getState().jetLancer('cascade', id); };
+      expect(heroIntimide(cat(), 60, rate).peur, 'le Calme raté').toEqual([true]);
+      const { H, peur } = heroIntimide(cat(), 60, (id) => { rate(id); banc.getState().jetRelancer('cascade', id); });
+      expect([vif(H).fortune, peur], 'le Calme relancé').toEqual([0, []]);
+    });
+
+    it.each([['reussite', 1, []], ['echec', 96, [true]]] as const)('4e : l’issue que le héros décide tranche l’opposition, quel que soit le dé de l’intimidateur (%s ; HEPG 17 l.21)', (issue, de, attendu) => {
+      const { H, peur } = heroIntimide(IMPERTURBABLE_4E, de, (id) => banc.getState().jetDeciderLIssue('cascade', issue, id));
+      expect(vif(H).usagesDeSeance).toEqual({ [IMPERTURBABLE]: 1 });
+      expect(peur).toEqual(attendu);
     });
 
     it('4e : la cible immunisée à la Psychologie ne prend aucune Peur, et l’IA ne l’intimide pas (#6929)', () => {

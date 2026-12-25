@@ -47,7 +47,11 @@ import { bourseCouvre, payerLesGages, porteursDeLaCotisation, refusDesPorteurs }
 import { navireVise } from './navireOps';
 import { tonDuFait } from './recapLine';
 import { cadenceAuto } from '../engine/cadence';
-import type { DiceSpec } from '../engine/dice';
+import type {
+  DiceSpec,
+  SourceDeDes,
+} from '../engine/dice';
+import type { PorteurDeFiche } from '../engine/statblock';
 import {
   REGISTRES_DU_BORD,
   type BattleState,
@@ -129,6 +133,7 @@ import {
   entreeEnPresence,
 } from '../engine/faits';
 import { nomDe } from '../engine/nom';
+import { sourceSansDe } from './rollSeam';
 
 /** Marqueur « au repos » : valeur de `shipRole` qui dit « ce marin ne tient AUCUN rôle ». Épinglée comme un
  *  poste (ligne « Repos » du roster, `noyau/poste.reposAsPoste`), elle est respectée telle quelle par
@@ -234,14 +239,15 @@ export function ventSurLaCoque(s: EtatDuVent, ship: Combatant): WindEffectCell |
 type EtatDuVent = Pick<JeuDuNoyau, 'travelPlan' | 'catalogue'> & Partial<Pick<JeuDuNoyau, 'battle' | 'scene' | 'facing'>>;
 
 /** La propulsion en vigueur de la coque `ship` sur sa voie (`voieEnVigueur`), que le schéma de véhicule garantit à un
- *  navire. Le navire de campagne en mer garde celle du jour (`modeToday`) ; encalminé (`ventSurLaCoque`), un navire laisse ses voiles pour sa
+ *  navire. Le navire de campagne en mer garde celle du jour (`modeToday`), en vol celle qui marche (`AirVoyageState.propulsion`) ; encalminé (`ventSurLaCoque`), un navire laisse ses voiles pour sa
  *  propulsion suivante. MSRC 07 l.11-17 ; MDG 13 l.17-24, l.296-298, l.715-718, l.751-756 */
 export function propulsionEnJeu(get: () => Pick<JeuDuNoyau, 'vessel'> & EtatDuVent, ship: Combatant): PropulsionEnVigueur {
   const { travelPlan, vessel, catalogue: cat } = get();
-  const sea = travelPlan?.sea && (travelPlan.vehicle === ship || estLeNavireDeCampagne(ship, vessel)) ? travelPlan.sea : undefined;
+  const enTrajet = travelPlan && (travelPlan.vehicle === ship || estLeNavireDeCampagne(ship, vessel)) ? travelPlan : undefined;
+  const sea = enTrajet?.sea;
   const encalmine = ventSurLaCoque(get(), ship)?.encalmine;
   return garanti(
-    propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, voieEnVigueur(ship, travelPlan, cat), ship.critEntriesSuffered, sea?.modeToday, cat,
+    propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, voieEnVigueur(ship, travelPlan, cat), ship.critEntriesSuffered, sea?.modeToday ?? enTrajet?.air?.propulsion, cat,
       encalmine ? (p) => p.vent === 'voiles' : undefined),
     ship.creatureId, 'propulsion du navire',
   );
@@ -645,7 +651,7 @@ export function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogu
     if (!hull.crewIds.every((id) => { const c = inBattleId(battle, id); return !c || isOutOfAction(c); })) continue;
     const base = battle.combatants.length;
     const marin = (i: number): Combatant => {
-      const c = spawnEnemy({ ref: r.ref }, `${hull.id}-vague-${base}-${i}`, undefined, undefined, cat);
+      const c = spawnEnemy({ ref: r.ref }, `${hull.id}-vague-${base}-${i}`, undefined, sourceSansDe, undefined, cat);
       c.kind = hull.kind;
       return c;
     };
@@ -1046,12 +1052,17 @@ export function engagerLesRecueillis(get: Get, set: SetFn, echu: (jusqua: number
   return coque && n ? [entreeDeFait(coque, faitDEquipage(coque, 'engage', n, espacesDEquipageOccupes(get(), apres, catalogue), effectifNominal(vessel, catalogue)))] : [];
 }
 
-/** Le membre du bord au `poste` comme combattant, en camp `pnj`, sans case : un inscrit au profil de son rôle
- *  (`CrewRoleData.profil`), nommé par lui ; un homme de la troupe à son propre profil. MDG 14 l.305-380 */
-export function membreDuBord(poste: PosteDuBord, id: string, cat: Catalogue = catalogueDuProcessus()): Combatant {
-  if ('homme' in poste) return pnjSansCase({ ref: poste.homme.id }, id, garanti(entreeDe('creatures', poste.homme.id, cat), poste.homme.id, 'profil d’un homme de la troupe').label, cat);
+/** Le porteur de la fiche d'un membre du bord au `poste` : le profil de son rôle (`CrewRoleData.profil`), ou celui de l'homme
+ *  de la troupe. MDG 14 l.305-380 */
+export const porteurDuPoste = (poste: PosteDuBord, cat: Catalogue): PorteurDeFiche =>
+  ({ ref: 'homme' in poste ? poste.homme.id : garanti(entreeDe('crewRoles', poste.roleId, cat), poste.roleId, 'rôle d’équipage').profil.id });
+
+/** Le membre du bord au `poste` comme combattant, aux dés de `des`, en camp `pnj`, sans case, au profil de `porteurDuPoste` : un
+ *  inscrit nommé par son rôle, un homme de la troupe par son profil. MDG 14 l.305-380 */
+export function membreDuBord(poste: PosteDuBord, id: string, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): Combatant {
+  if ('homme' in poste) return pnjSansCase(porteurDuPoste(poste, cat), id, garanti(entreeDe('creatures', poste.homme.id, cat), poste.homme.id, 'profil d’un homme de la troupe').label, des, cat);
   const role = garanti(entreeDe('crewRoles', poste.roleId, cat), poste.roleId, 'rôle d’équipage');
-  return pnjSansCase({ ref: role.profil.id }, id, role.label, cat);
+  return pnjSansCase(porteurDuPoste(poste, cat), id, role.label, des, cat);
 }
 
 /** Un membre du bord au `poste` meurt : son registre perd une personne à son rôle (`applyVesselCrewLoss`), ou la troupe du

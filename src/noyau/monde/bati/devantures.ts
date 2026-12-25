@@ -20,7 +20,7 @@ import { poserPortail } from './portail';
 import { poseDesAppliques } from './appliques';
 import { poserLesAppuis } from './encorbellement';
 import { encombrementDHabillage, estHabillageDeMur } from '../../../data/schemas/grammaire/bati';
-import type { MaisonMarchande } from './maison';
+import type { MaisonMarchande } from './comble';
 
 type SceneDuReleve = Pick<Scene, 'metresPerTile' | 'origineDuReleve'>;
 
@@ -66,16 +66,6 @@ export interface Devantures {
   dressLanes(emprise: Emprise, scene: SceneDuReleve): void;
   /** `habillerAiles` pour une maison marchande d'annexe `aile`. */
   habillerAiles(emprise: Emprise, scene: SceneDuReleve): void;
-  streetFront(type: string, len: number, story: number, h: number, seed: number): void;
-  oriel(x: number, y: number, span: number, paint: number): void;
-  canvasRoof(x: number, y: number, z: number, w: number, drop: number, reach: number, stripes: number, tint: number): void;
-  awning(x: number, y: number, z: number, w: number, color: number, modele?: MaisonMarchande['auvents']): void;
-  shutter(x: number, y: number, z: number, w: number, h: number, bar?: boolean): void;
-  /** Les `parties` de `site(48)`, un point (x, y, z) du POC posé en (xk + s·(x − xP), y, z − f) : s met à l'échelle les
-   *  positions et les largeurs en x, ni les rayons ni les hauteurs. */
-  partiesDuChantier(parties: PartiesDuChantier, xk: number, xP: number, s: number, f: number): void;
-  /** Le linteau de `site(48)`, de centre `xk` et de largeur `w`, à la profondeur du POC moins `f`. */
-  linteau(xk: number, w: number, f: number): void;
   readonly menuiserie: Menuiserie;
 }
 
@@ -209,6 +199,8 @@ export function devantures(atelier: AtelierDeBati): Devantures {
   /** `dark` de `guilds.js`, le bois sombre du linteau et de la poutre d'étage. */
   const sombre = 0x513627;
 
+  /** Les `parties` de `site(48)`, un point (x, y, z) du POC posé en (xk + s·(x − xP), y, z − f) : s met à l'échelle les
+   *  positions et les largeurs en x, ni les rayons ni les hauteurs. */
   function partiesDuChantier(parties: PartiesDuChantier, xk: number, xP: number, s: number, f: number, sansFenetres?: boolean) {
     const { rod, hoop } = atelier;
     const oak = 0x90613e, pine = 0xc99a67, tar = 0x382c23, brass = 0xe9b657, sides = [-1, 1];
@@ -289,7 +281,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
       else if (ajout.type === 'porteDeFacade') detail.porteDeFacade(ajout.modele, porteAPoser(ajout));
       else if (ajout.type === 'portail') poserPortail(atelier, ajout, h);
       else if (ajout.type === 'mascaron') poserMascaron(atelier, ajout);
-      else if (ajout.type === 'applique') appliques.applique(ajout.modele, ajout);
+      else if (ajout.type === 'applique') appliques.applique(ajout.modele, { ...ajout, pierre: couleur(maison.pierre) });
       else if (ajout.type === 'etai') appliques.etai(ajout);
       else if (ajout.type === 'cabane') appliques.cabane(ajout);
       else if (ajout.type === 'traverse') appliques.traverse(ajout);
@@ -375,14 +367,14 @@ export function devantures(atelier: AtelierDeBati): Devantures {
       }
       poserLesAjouts(ajouts, h, maison, ancrer);
       if (annexe) continue;
+      /** Le retrait du niveau `n` de ce côté, en son milieu. */
+      const retrait = (n: number) => maison.retraitsDeNiveau?.reduce((somme, r) => r.niveau === n && r.cote === j ? somme + r.retraitM + (r.biaisM ?? 0) / 2 : somme, 0) ?? 0;
       if (maison.appuis) {
         const prises = ajouts.filter(estHabillageDeMur).map((p) => ({ p, e: encombrementDHabillage(p, maison) }));
         const pris = (x: number, demi: number, bas: number, haut: number) => prises.some(({ p, e }) =>
           Math.abs(p.x + (e.decalage ?? 0) - x) < e.demi + demi && e.bas < haut && e.haut > bas);
         for (let f = 1; f < floors; f++) {
-          const dessous = maison.retraitsDeNiveau?.find((r) => r.niveau === f - 1 && r.cote === j)?.retraitM ?? 0;
-          const dessus = maison.retraitsDeNiveau?.find((r) => r.niveau === f && r.cote === j)?.retraitM ?? 0;
-          poserLesAppuis(atelier, maison.appuis, niveaux ? placer(niveaux[f - 1].anneau) : len, f * maison.story, dessous - dessus, pris, seed + 7 * j + f);
+          poserLesAppuis(atelier, maison.appuis, niveaux ? placer(niveaux[f - 1].anneau) : len, f * maison.story, retrait(f - 1) - retrait(f), pris, seed + 7 * j + f);
         }
       }
       if (niveaux) placer(ring);
@@ -411,7 +403,6 @@ export function devantures(atelier: AtelierDeBati): Devantures {
       }
       const longueur = (f: number) => niveaux ? placer(niveaux[f].anneau) : len;
       if (floors > 1 && !maison.sansFenetres) {
-        const retrait = (niveau: number) => maison.retraitsDeNiveau?.find((r) => r.niveau === niveau && r.cote === j)?.retraitM ?? 0;
         streetFront(type, longueur(type === 'artisan' || type === 'dawi' ? 0 : 1), story, h, Math.abs(Math.floor(X + Z + j)),
           type === 'dawi' && retrait(1) > retrait(0));
       }
@@ -583,5 +574,5 @@ export function devantures(atelier: AtelierDeBati): Devantures {
     }
   }
 
-  return { dressLanes, habillerAiles, streetFront, oriel, canvasRoof, awning, shutter, partiesDuChantier, linteau, menuiserie };
+  return { dressLanes, habillerAiles, menuiserie };
 }

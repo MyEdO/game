@@ -140,8 +140,6 @@ export const STRUCTURES_LOCALES = [
   { fichier: 'src/data#sea-cargo', ref: '.achat.competenceGrandPort', occurrence: 1 },
   { fichier: 'src/data#sea-cargo', ref: '.opportunite', occurrence: 1 },
   { fichier: 'src/data#sea-cargo', ref: '.opportunite.outcomes[]', occurrence: 1 },
-  { fichier: 'src/data#sea-cargo', ref: '.surcharge', occurrence: 1 },
-  { fichier: 'src/data#sea-cargo', ref: '.surcharge.paliers[]', occurrence: 1 },
   { fichier: 'src/data#sea-cargo', ref: '.vente', occurrence: 1 },
   { fichier: 'src/data#sea-cargo', ref: '.vente.drDuVendeur', occurrence: 1 },
   { fichier: 'src/data#sea-cargo', ref: '.vente.prixDOffre[]', occurrence: 1 },

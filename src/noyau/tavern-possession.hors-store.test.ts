@@ -1,9 +1,7 @@
 /**
  * #1279 S1 — POSSESSION d'une partie de taverne HÉROS contre HÉROS. Les acquis #1262 couvraient
- * héros-contre-monde ; la taverne, elle, roulait l'adversaire HÉROS côté monde et le FIGEAIT
- * (`meta.opposed.aT`) : le second héros n'avait jamais de jet à jouer, quel que soit le siège qui le
- * tenait. L'invariant posé ici : tout jeu qui oppose deux héros ouvre sa manche en BANDE, une rangée
- * par camp, chacune à jouer par le siège qui possède son porteur (patron `pursuitFlow`, LDB 15 l.92).
+ * héros-contre-monde. L'invariant posé ici : tout jeu opposé ouvre sa manche en BANDE, une rangée par
+ * camp, chacune à jouer par le siège qui possède son porteur (patron `pursuitFlow`, LDB 15 l.92).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -14,6 +12,7 @@ import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
 import type { Combatant } from '../engine/types';
 import { initialNet } from './etat';
+import { HABITUE } from './tavernFlow';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -54,14 +53,12 @@ describe('#1279 S1 — la manche héros-vs-héros appartient AUX DEUX sièges', 
     expect(seatOwns(g(), 0, a.id), 'le challenger reste à l’hôte').toBe(true);
   });
 
-  it('contre la SALLE (adversaire abstrait), la manche reste MONO : un seul porteur, un seul siège', () => {
+  it('contre la SALLE (adversaire abstrait), l’habitué a sa rangée, déjà tombée : un seul siège à jouer', () => {
     const [a] = deuxSieges();
     g().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
 
     const step = g().pendingCascade!.participants[0];
-    expect(step.participants, 'aucune bande : personne d’autre ne joue').toBeUndefined();
-    expect(step.actorId).toBe(a.id);
-    expect(step.meta?.opposed?.aT, 'la salle roule côté monde, figée avant le jet du joueur (#579)').toBeTruthy();
-    expect(modalOwnerOf(g())).toBe(a.id);
+    expect(step.participants!.map((r) => [r.id, r.interactive !== false, r.result !== null])).toEqual([[a.id, true, false], [HABITUE, false, true]]);
+    expect([0, 1].map((siege) => seatOwns(g(), siege, a.id)), 'le jet du challenger n’est qu’à son siège').toEqual([true, false]);
   });
 });

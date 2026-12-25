@@ -11,9 +11,10 @@ import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { unarmedWeapon } from '../engine/items';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
+import { sourceDeLaGraine } from './rollSeam';
 
 const creature = (weapons: Combatant['weapons']): Combatant => {
-  const c = spawnEnemy({ ref: 'humain' }, 'e1', { x: 0, y: 0 });
+  const c = spawnEnemy({ ref: 'humain' }, 'e1', { x: 0, y: 0 }, sourceDeLaGraine);
   return { ...c, loadouts: undefined, activeLoadoutId: undefined, weapons };
 };
 const gate = (active: Combatant) => ACTION_GATES['set-de-melee']({ scene: null, active, battle: { combatants: [active] } as unknown as BattleState, gameTime: 0 } satisfies ActionCtx);

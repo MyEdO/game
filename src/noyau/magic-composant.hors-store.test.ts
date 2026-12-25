@@ -31,6 +31,7 @@ import { entreeDEtapeDuSort, type EntreeDuJournal } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nomDe } from '../engine/nom';
 import { drFixe } from '../engine/tests.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => {
@@ -113,7 +114,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
   });
 
   it('tout lanceur : une créature du bestiaire consume son composant lié', () => {
-    const orc = creatureToCombatant(findCreatureById('orc')!, 'e1', { x: 0, y: 0 });
+    const orc = creatureToCombatant(findCreatureById('orc')!, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
     orc.items = [...(orc.items ?? []), lie(SPELL)];
     expect(useSpellComponent(orc, SPELL, [], banc.getState().catalogue)).toBe(true);
     expect(composants(orc)).toEqual([]);
@@ -227,7 +228,7 @@ describe('liaison d’un PNJ au spawn : ses Sorts connus dans l’ordre, en cycl
 
   it('Boucher ogre (Niveau 3) : ses 10 composants de dotation liés en cycle', () => {
     const parcours = { carrieres: { 'boucher-ogre': 3 }, talentsDeCarriere: { 'boucher-ogre': [{ id: 'magie-des-arcanes', spec: 'gueule' }] } };
-    const c = spawnEnemy({ ref: 'ogre', parcours }, 'e1', { x: 0, y: 0 }, { spells: ['goutemort', 'bouf-crane', 'trollboyaux'] });
+    const c = spawnEnemy({ ref: 'ogre', parcours }, 'e1', { x: 0, y: 0 }, sourceDeLaGraine, { spells: ['goutemort', 'bouf-crane', 'trollboyaux'] });
     const sorts = sortsAComposant(c);
     expect(sorts.length, `sorts connus : ${c.spells?.join(', ')}`).toBeGreaterThan(0);
     expect(composants(c).map((it) => it.sortLie)).toEqual(Array.from({ length: 10 }, (_, i) => sorts[i % sorts.length]));

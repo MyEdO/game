@@ -28,6 +28,7 @@ import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
+import { sourceDeLaGraine } from './rollSeam';
 
 const JEZAIL = 'jezail-a-malepierre';
 const BOUCLIER = 'bouclier-de-jezail';
@@ -46,7 +47,7 @@ function porteur(id: string, kind: Combatant['kind'], pos: { x: number; y: numbe
 
 /** Le Technomage du bestiaire, armé de son jezaïl. */
 function technomage(pos: { x: number; y: number }): Combatant {
-  return spawnEnemy({ presetCreature: findCreatureById('technomage')!, presetId: 'technomage' }, 'technomage-1', pos);
+  return spawnEnemy({ presetCreature: findCreatureById('technomage')!, presetId: 'technomage' }, 'technomage-1', pos, sourceDeLaGraine);
 }
 
 const tenu = (c: Combatant, trappingId: string): Weapon => c.weapons.find((w) => w.trappingId === trappingId)!;
@@ -128,7 +129,7 @@ describe.each([
   it('le servant d’une baliste avec ce bouclier n’est pas en binôme', () => {
     const servant = combattantDeTest({ id: 'servant', kind, pos: { x: 5, y: 5 } });
     const P = porteur('partenaire', kind, { x: 6, y: 5 }, [BOUCLIER]);
-    const affut = spawnEnemy({ engin: 'baliste' }, 'affut', { x: 5, y: 4 }, {
+    const affut = spawnEnemy({ engin: 'baliste' }, 'affut', { x: 5, y: 4 }, sourceDeLaGraine, {
       postes: [{ engin: { id: 'baliste' }, crewIds: [servant.id] }],
     });
     const tous = [affut, servant, P];

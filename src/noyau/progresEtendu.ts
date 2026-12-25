@@ -23,6 +23,7 @@ import { garanti } from '../lib/garanti';
 import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
 import { capaciteSurLaCompetence, reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import {
+  auDomaineDeFocalisation,
   critiqueEtMaladresseDeFocalisation,
   dispelOwnSpellDR,
   focalisationPour,
@@ -136,15 +137,16 @@ export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 's
   return extendedTestStep(prev, { success: res.success, sl: res.success ? res.dr : res.sl ?? 0, isDouble: isDoubleRoll(res.roll) }, ni, getTestPolicy(cat));
 }
 
-/** Le nombre MOYEN de Rounds de Focalisation qui portent la réserve de `lanceur` au NI de `sort`, sous le contexte `ctx` du
+/** Le nombre MOYEN de Rounds de Focalisation qui portent la réserve de `lanceur` au NI de `spell`, sous le contexte `ctx` du
  *  jet, son Soutien (`soutien`) compris : les cent dés de chaque Round (`issueModulee`), depuis chaque réserve atteinte, au pas que le jeu joue (`drDuJetDeFocalisation`,
  *  `progresDeFocalisation`, puis `focusCriticalDR` sur un Critique), la malepierre portée consommée Round par Round
  *  (`consumeMalepierre`). `null` sans Compétence Focalisation, ou quand une réserve atteinte ne mène jamais au NI.
  *  `modulation` : comme `castLandProbability`. LDB 46 l.128-136 ; LDB 12 l.174 ; VDM 02 l.131, l.145, l.163-165 */
 export function roundsDeFocalisationAttendus(
-  lanceur: Combatant, sort: SpellLike & { id: string }, ctx: Omit<CastTestModsContext, 'spell'>, cat: Catalogue = catalogueDuProcessus(),
+  lanceur: Combatant, spell: SpellLike & { id: string }, ctx: Omit<CastTestModsContext, 'spell'>, cat: Catalogue = catalogueDuProcessus(),
   modulation?: ModulationDuJet | null,
 ): number | null {
+  const sort = auDomaineDeFocalisation(lanceur, spell, cat);
   const skill = focalisationTestee(lanceur, sort, cat);
   if (!skill) return null;
   const policy = getTestPolicy(cat);
@@ -185,7 +187,7 @@ export function roundsDeFocalisationAttendus(
       const dr = issue.critique ? focusCriticalDR(lanceur, total, ni, cat) : total;
       if (dr >= ni) continue;
       const cle = `${issue.etage}|${dr}`;
-      const rang = rangs.get(cle) ?? porteurs.push({ c: { ...lanceur, items: issue.items, focus: { spell: sort.id, dr } }, etage: issue.etage }) - 1;
+      const rang = rangs.get(cle) ?? porteurs.push({ c: { ...lanceur, items: issue.items, focus: { spell: sort.id, ...(sort.domainId ? { domaine: sort.domainId.id } : {}), dr } }, etage: issue.etage }) - 1;
       rangs.set(cle, rang);
       if (!pas.has(issue.etage)) pas.set(issue.etage, pasDeLEtage(issue.items));
       chances.set(rang, (chances.get(rang) ?? 0) + issue.poids);

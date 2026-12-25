@@ -8,6 +8,7 @@ import { runEnemyAI } from './combatFlow';
 import { mountableNear } from './mount';
 import { placeCombatant } from './monde/spawn';
 import type { Combatant } from '../engine/types';
+import { draineEtapes } from './cascade.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -29,6 +30,7 @@ function auContactDuCheval(rider: 'heros' | 'allie'): { cavalier: Combatant; che
   banc.setState({ screen: 'campaign', party: contenu.party });
   banc.getState().lancerLaScene(contenu.scene);
   banc.getState().lancerLeCombat('enc-entrainement');
+  draineEtapes(banc.getState);
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;

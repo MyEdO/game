@@ -190,6 +190,7 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
         const e = partie.etat();
         const intentions: Intention[] = e.pendingDefense
           ? [{ type: 'jetLancer', args: ['defense'] }, { type: 'jetValider', args: ['defense'] }]
+          : e.pendingCascade ? [{ type: 'jetLancer', args: ['cascadeEnBande'] }, { type: 'jetValider', args: ['cascade'] }]
           : activeCombatant(e.battle!) ? [{ type: 'terminerLeTour', args: [] }] : [{ type: 'fenetreValider', args: ['debutDuRound'] }];
         for (const intention of intentions) jouer(partie, partie.envoyer(intention));
       }

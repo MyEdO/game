@@ -31,9 +31,9 @@ import { EMPTY_FLOW, evalCondition, flowHasTest, type Condition, type Flow } fro
 import { tickRound, type Duration } from '../../engine/duration';
 import { isDescriptiveZone, type Scene, type ZoneArea, type SceneEffectZone } from './scene';
 import { isOutOfAction } from '../../engine/conditions';
-import { immuneToSpellDomain } from '../../engine/traits/dispatch';
+import { immuniseAuSort } from '../../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { sourceDuLot } from '../../engine/faits';
 import { tempsSuspendu } from '../../engine/suspension';
@@ -183,12 +183,11 @@ export const zoneTargets = (z: Pick<BattleZone, 'qui'>, c: Combatant, caster: Co
 export const poseurDeLaZone = (z: Pick<BattleZone, 'casterId'>, combatants: readonly Combatant[]): Combatant | undefined =>
   z.casterId === undefined ? undefined : combatants.find((c) => c.id === z.casterId);
 
-/** Pourquoi la zone est sans effet sur `c` : posée par un Sort d'un Domaine auquel il est immunisé
- *  (`immuneToSpellDomain`) ; `null` sinon. SEUL prédicat de la traversée, du Test de traversée et du Round.
- *  VDM 13 l.24, l.61 ; ZI 08 l.28 */
-export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = catalogueDuProcessus()): Extract<RaisonSansObjet, { motif: 'immuniteAuDomaine' }> | null =>
-  z.source?.kind === 'sort' && immuneToSpellDomain(c.traits, z.domainId?.id, cat)
-    ? { motif: 'immuniteAuDomaine', sort: z.source.id } : null;
+/** Pourquoi la zone est sans effet sur `c` : posée par un Sort auquel il est immunisé (`immuniseAuSort`) ; `null` sinon.
+ *  SEUL prédicat de la traversée, du Test de traversée et du Round. VDM 13 l.24, l.61 ; ZI 08 l.28 ; RM 06 l.119-121 */
+export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = catalogueDuProcessus()): Extract<RaisonSansObjet, { motif: 'immuniteAuxSorts' }> | null =>
+  z.source?.kind === 'sort' && immuniseAuSort(c.traits, { family: entreeDe('spells', z.source.id, cat)?.family, domaine: z.domainId?.id }, cat)
+    ? { motif: 'immuniteAuxSorts', sort: z.source.id } : null;
 
 /** Ce dont l'appartenance d'un corps à une zone se lit : son ancre, et son empreinte ou son rayon. */
 type CorpsDeZone = Pick<Combatant, 'pos' | 'size' | 'footprint'>;
@@ -528,7 +527,7 @@ export const ctxDuPoseur = (z: BattleZone, vise: Combatant, presents: Combatant[
 export type PriseDeZone = {
   zone: BattleZone; cible: Combatant; caster?: Combatant; flow: Flow;
   ctx: ReturnType<typeof ctxDuPoseur> & Pick<OpsCtx, 'drDOption' | 'centreDeZone' | 'defaultDurationRounds' | 'defaultUntilTime' | 'defaultDuree' | 'sourceSpellId' | 'franchissement'>;
-  sansEffet?: Extract<RaisonSansObjet, { motif: 'immuniteAuDomaine' }>;
+  sansEffet?: Extract<RaisonSansObjet, { motif: 'immuniteAuxSorts' }>;
 };
 
 /** Traversée : ce que la zone `z` fait à `mover` dont le `corps` la traverse par son CHEMIN (`zoneTraversee`), ou en franchit le bord

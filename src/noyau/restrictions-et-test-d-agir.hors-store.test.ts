@@ -28,7 +28,7 @@ import { humanizeOp } from './codex/humanize';
 import { accorderLAttaqueGratuite, applyCast, applySurprise, computeChargeReach, firedAttackBlock, maybeRunEnemyTurn } from './combatFlow';
 import { combatReduit, donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { availableAttacks } from './combatManeuvers';
-import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
+import { deDeCombat, franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { refusDeCharge } from './refusDuTour';
 
 type Gating = Extract<GameOp, { op: 'restriction' }>['gating'];
@@ -91,13 +91,11 @@ describe('un sort qui interdit d’attaquer', () => {
   it('l’échéance le rend', () => {
     lancer('paix-breve', 'h1');
     expect(firedAttackBlock(banc.getState, lu('h1'), lu(e1), 'epee')).toEqual(REFUS('paix-breve'));
-    for (let i = 0; i < 12 && conditionGating(lu('h1'), CAT).interdit.size; i++) {
-      s().terminerLeTour();
-      if (s().pendingRoundStart) s().fenetreValider('debutDuRound');
+    for (let i = 0; i < 3 && conditionGating(lu('h1'), CAT).interdit.size; i++) {
+      franchirLeRound(banc, [e1, 'h1']);
+      lancerLeRoundDu(banc);
       banc.abandonner();
-      ouvrirLeTourSuivant(banc, e1, 'h1');
     }
-    s().avancerLeTemps(1);
     expect(firedAttackBlock(banc.getState, lu('h1'), lu(e1), 'epee')).toBeNull();
   });
 

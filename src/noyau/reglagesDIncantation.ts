@@ -16,7 +16,14 @@ import { choixDuLancement } from '../engine/spellRange';
 import { optionsAdmises } from './combat/flowEval';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { castInfoIsPrayer, incantationCritique, issueDuJetDIncantation } from '../engine/magic';
+import {
+  castInfoIsPrayer,
+  domainesDeFocalisation,
+  incantationCritique,
+  issueDuJetDIncantation,
+} from '../engine/magic';
+import { domainesDuLancement } from '../engine/grimoire';
+import { garanti } from '../lib/garanti';
 import { objetChargeDe } from '../engine/consumables';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { spellEffectOps, type Condition } from '../engine/flowCore';
@@ -36,9 +43,11 @@ export const sortInscrit = (spell: SpellData, uid: string): SortJoue => ({
   ...spell, inscription: uid, effects: undefined, echec: undefined, conditionDeLancement: undefined, uneFois: undefined, missile: undefined, breathAttack: undefined, range: SUR_SOI, target: SUR_SOI, duration: null, surincantation: undefined,
 });
 
-/** Le Sort de l'incantation `pc` avant les choix de son lanceur : son entrée, ou elle qui s'inscrit (`sortInscrit`). */
-export function sortARegler(pc: Pick<PendingCast, 'spellId' | 'support'> | null, cat: Catalogue): SortJoue | undefined {
-  const sort = pc ? entreeDe('spells', pc.spellId, cat) : undefined;
+/** Le Sort de l'incantation `pc` avant les choix de son lanceur : son entrée, au Domaine choisi (`pc.domaine`), ou elle
+ *  qui s'inscrit (`sortInscrit`). */
+export function sortARegler(pc: Pick<PendingCast, 'spellId' | 'support' | 'domaine'> | null, cat: Catalogue): SortJoue | undefined {
+  const imprime = pc ? entreeDe('spells', pc.spellId, cat) : undefined;
+  const sort: SortJoue | undefined = imprime && pc?.domaine ? { ...imprime, domainId: { id: pc.domaine } as SpellData['domainId'] } : imprime;
   return sort && pc?.support && 'inscription' in pc.support ? sortInscrit(sort, pc.support.uid) : sort;
 }
 
@@ -109,6 +118,19 @@ export function capsDePousseeEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
   return auChoix ? CAPS_DE_POUSSEE.map((id) => ({ id, label: t(`incantation.direction.${id}`) })) : [];
 }
 
+/** Les Domaines offerts au sort en attente : ceux où son lanceur peut le lancer (`domainesDuLancement`), ou, à l'étape
+ *  courante d'une Focalisation, ceux où il peut le focaliser (`domainesDeFocalisation`). HEPG 35 l.29 ; HEPG 37 l.11 */
+export function domainesEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): { id: string; label: string }[] {
+  const cat = catalogueDu(s);
+  const pc = s.pendingCast;
+  const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
+  const lanceur = actorIn(s, pc?.casterId ?? etape?.actorId ?? '');
+  const sort = entreeDe('spells', pc?.spellId ?? (etape?.kind === 'focalisation' ? String(etape.meta?.sort) : undefined), cat);
+  if (!lanceur || !sort) return [];
+  const offerts = pc ? domainesDuLancement(lanceur, sort, cat) : domainesDeFocalisation(lanceur, sort, cat);
+  return offerts.map((id) => ({ id, label: garanti(entreeDe('domains', id, cat), id, 'Domaine du lancement').label }));
+}
+
 /** L'objet chargé par lequel le lanceur d'un Sort échoué peut perdre des Blessures contre des DR, et combien au plus ;
  *  `undefined` quand il n'y peut rien : Sort lancé ou dissipé, ou Test raté qu'aucun DR ne réussit (`TestPolicy.verdict`).
  *  ADE II 04 l.452 ; LDB 46 l.156 */
@@ -145,7 +167,7 @@ export function formesEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): FormeAuC
 
 /** Les réglages de l'incantation qu'une offre ferme. */
 export type ReglageOffertDeLIncantation = Extract<
-  ReglageDu<'incantation'>, 'effetCritique' | 'formeConjuree' | 'choixDeCibles' | 'effetAuChoix' | 'directionDePoussee' | 'discret' | 'jetsDeTable' | 'blessuresContreDR'
+  ReglageDu<'incantation'>, 'effetCritique' | 'domaine' | 'formeConjuree' | 'choixDeCibles' | 'effetAuChoix' | 'directionDePoussee' | 'discret' | 'jetsDeTable' | 'blessuresContreDR'
 >;
 
 /** Ce qui ferme le réglage `reglage` de l'incantation en attente là où il ne change rien au Sort ou que le moteur règle
@@ -165,6 +187,8 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
   const offert = {
     // LDB 46 l.26-32
     effetCritique: () => !!jet && incantationCritique(jet, sort, cat),
+    // HEPG 35 l.29 ; HEPG 37 l.11
+    domaine: () => domainesEnAttente(s).length > 1,
     // LDB 47
     formeConjuree: () => formesEnAttente(s).length > 0,
     choixDeCibles: () => choixDeCiblesEnAttente(s).length > 0,

@@ -4,7 +4,7 @@
  * un autre sur le même stockage (`charger`), et le point de reprise gardé à l'emplacement automatique en quittant.
  */
 import { afterEach, describe, it, expect } from 'vitest';
-import { boursesDuGroupe, drainer, erreurDe, suiteDe, table } from './pont.testkit';
+import { boursesDuGroupe, drainer, erreurDe, fenetresVidees, suiteDe, table } from './pont.testkit';
 import { t } from '../../../src/i18n';
 import { AUTO_SLOT, cleDEmplacement, lireLaSauvegarde, nomDEmplacement, type AnySlot } from '../../../src/hote/sauvegardes';
 import { battleRng } from '../../../src/noyau/battleRng';
@@ -26,7 +26,7 @@ const fiche = (e: Entite): string => (e.elements.find((x) => x.id === 'fiche') a
 function lancee(appel: Appel): Suite {
   const s = suiteDe(appel('ouvrir', { graine: 7 }));
   const recruter = s.vue.zones['groupe.pretires'][0].elements.find((x): x is Bouton => x.type === 'bouton')!;
-  appel('jouer', recruter.jeu);
+  fenetresVidees(appel, suiteDe(appel('jouer', recruter.jeu)));
   return drainer(appel, appel('lancer', { lancer: campagneDeTest.id })).suite;
 }
 

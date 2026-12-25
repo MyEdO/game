@@ -17,6 +17,7 @@
  */
 import { effectRef, type Combatant, type ActiveEffect, type ConditionInstance } from './types';
 import type { Duration } from './duration';
+import type { GameOp } from './ops';
 import type { CodexTarget } from './ruleRefs';
 import type { PassiveMod } from './ops';
 
@@ -42,10 +43,10 @@ export function suspensionDe<E extends EffetSuspendable>(c: { readonly activeEff
     && (e.suppressedCondition == null || e.suppressedCondition === conditionId));
 }
 
-/** Le Trait `traitId` de `c` est-il suspendu par un passif qu'un autre porteur lui projette (op `traitSuspendu`) ?
- *  TNP 23 l.25 */
-export function traitSuspendu(c: Pick<Combatant, 'passifsProjetes'>, traitId: string): boolean {
-  return passifsRecus(c).some(({ op }) => op.op === 'traitSuspendu' && op.trait.id === traitId);
+/** Le Trait `traitId` de `c` est-il suspendu (op `traitSuspendu`), par un passif qu'un autre porteur lui projette ou par un
+ *  de ses effets ? TNP 23 l.25 ; FOB 23 l.15 */
+export function traitSuspendu(c: Pick<Combatant, 'passifsProjetes' | 'activeEffects'>, traitId: string): boolean {
+  return passifsPosesSur(c).some((op) => op.op === 'traitSuspendu' && op.trait.id === traitId);
 }
 
 /** Les passifs que `c` tient sous Condition : ceux de chaque `tantQue` que la projection lui dit tenu (`passifsProjetes`,
@@ -59,13 +60,18 @@ export const passifsRecus = (c: { readonly passifsProjetes?: readonly PassiveMod
   [...(c.passifsProjetes ?? []).filter((m) => m.op.op !== 'tantQue'), ...passifsSousCondition(c)];
 
 /** Ce qu'un effet actif dit de sa source et de celle qu'il suspend. */
-export type EffetSuspendable = Partial<Pick<ActiveEffect, 'suppressedSource' | 'suppressedCondition' | 'source' | 'spell' | 'sourceSpellId'>>;
+export type EffetSuspendable = Partial<Pick<ActiveEffect, 'suppressedSource' | 'suppressedCondition' | 'source' | 'spell' | 'sourceSpellId' | 'surPlace'>>;
 
-/** Les effets actifs de `c` qui agissent : tous, hors ceux dont la source est suspendue (`sourceSuspended`) ; l'effet qui
- *  porte la suspension agit. Porte UNIQUE de ce qu'un effet donne au porteur, chiffre, État ou capacité ; seuls les lecteurs de
+/** L'effet `e` agit-il où se tient `c` : partout, ou sur la seule case où il fut posé (`surPlace`). DPG 26 l.31 */
+export const effetEnPlace = (c: { readonly pos?: ActiveEffect['surPlace'] }, e: Pick<ActiveEffect, 'surPlace'>): boolean =>
+  !e.surPlace || (!!c.pos && c.pos.x === e.surPlace.x && c.pos.y === e.surPlace.y && (c.pos.z ?? 0) === (e.surPlace.z ?? 0));
+
+/** Les effets actifs de `c` qui agissent : tous, hors ceux qui ne sont plus en place (`effetEnPlace`) et ceux dont la
+ *  source est suspendue (`sourceSuspended`) ; l'effet qui porte la suspension agit. Porte UNIQUE de ce qu'un effet donne au porteur, chiffre, État ou capacité ; seuls les lecteurs de
  *  sa vie (échéance, retrait, identité, pastille) lisent `activeEffects`. MSRC 04 l.211 ; LDB 40 l.80 */
-export function effetsAgissants<E extends EffetSuspendable>(c: { readonly activeEffects?: readonly E[] }): readonly E[] {
-  const effets = c.activeEffects ?? [];
+export function effetsAgissants<E extends EffetSuspendable>(c: { readonly activeEffects?: readonly E[]; readonly pos?: ActiveEffect['surPlace'] }): readonly E[] {
+  const poses = c.activeEffects ?? [];
+  const effets = poses.some((e) => e.surPlace) ? poses.filter((e) => effetEnPlace(c, e)) : poses;
   if (!effets.some((e) => e.suppressedSource)) return effets;
   return effets.filter((e) => e.suppressedSource || !sourceSuspended(c, effectRef(e)));
 }
@@ -79,7 +85,7 @@ export function parLancement<T extends { lancement?: string }>(poses: readonly T
 }
 
 /** L'effet d'id `effectId` qui agit chez `c` (`effetsAgissants`). */
-export const effetAgissant = <E extends EffetSuspendable & Pick<ActiveEffect, 'effectId'>>(c: { readonly activeEffects?: readonly E[] }, effectId: string): E | undefined =>
+export const effetAgissant = <E extends EffetSuspendable & Pick<ActiveEffect, 'effectId'>>(c: { readonly activeEffects?: readonly E[]; readonly pos?: ActiveEffect['surPlace'] }, effectId: string): E | undefined =>
   effetsAgissants(c).find((e) => e.effectId === effectId);
 
 /** Un effet d'id `effectId` agit-il chez `c` (`effetAgissant`) ? */
@@ -118,3 +124,8 @@ export function quiSEcoule(c: Pick<Combatant, 'activeEffects'>): { effet: (e: Ac
  *  ou sans horloge à la pose. */
 export const suiviDeLaSuspension = (c: Pick<Combatant, 'activeEffects'>): number | undefined =>
   effetsAgissants(c).flatMap((e) => (suspendLeTemps(e) && e.suspenduJusqua !== undefined ? [e.suspenduJusqua] : [])).reduce<number | undefined>((a, b) => Math.max(a ?? b, b), undefined);
+
+/** Les ops passives que posent sur `c` les effets qu'il porte (`ActiveEffect.passive`) et d'autres porteurs
+ *  (`passifsProjetes`). Salzenmund 65 l.90 ; ADE3 17 l.19 */
+export const passifsPosesSur = (c: Pick<Combatant, 'activeEffects' | 'passifsProjetes'>): GameOp[] =>
+  [...effetsAgissants(c).flatMap((e) => e.passive ?? []), ...passifsRecus(c).map((m) => m.op)];

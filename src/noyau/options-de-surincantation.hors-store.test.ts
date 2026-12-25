@@ -21,7 +21,14 @@ import { composerLeJeu } from '../hote/catalogue';
 import { elementsDesGestes } from '../hote/elements';
 import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { aiOvercastPlan, applyCast, applyCounterspellOutcome, effectiveSpellOf } from './combatFlow';
+import { draineEtapes } from './cascade.testkit';
+import {
+  aiOvercastPlan,
+  applyCast,
+  applyCounterspellOutcome,
+  effectiveSpellOf,
+  drDeSurincantation,
+} from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { etatInitialDuJeu, type BattleState } from './etat';
@@ -59,6 +66,10 @@ const PROJECTILE = sort('projectile', [{ options: [option('degats', 2, { sort: {
 const EN_ZONE = sort('en-zone', [{ options: [option('nuee', 1, { remplace: true, effects: ops('caster', ZONE) })] }],
   { domainId: { id: 'feu' }, duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle')) });
 const CHER = sort('cher', [{ options: [option('hors', 9, { effects: ops('target', etat('aveugle')) })] }], { cn: 7 });
+/** Une option dont le lanceur jette le Test. HEPG 42 l.35 */
+const A_EPREUVE = sort('a-epreuve', [{ options: [option('eprouver', 2, { effects: {
+  kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', jeteur: 'auteur' }, reussite: ops('target', etat('assourdi')), echec: { kind: 'sequence', etapes: [] },
+} })] }], { effects: ops('target', etat('extenue')) });
 const SANS_OPTION = sort('sans-option', []);
 const ROUNDS = { duration: { kind: 'rounds', value: 3 } };
 const FORCE = { op: 'charMod', characteristic: 'force', mod: 10 };
@@ -80,7 +91,7 @@ const CUMULE = (nom: string, champs: object = {}) => sort(nom, [{ options: [
 const CUMUL = CUMULE('cumul');
 const CUMUL_PRIERE = CUMULE('cumul-priere', { family: 'invocation' });
 const CONDITIONNE = sort('conditionne', [{ condition: AVEUGLE_AU_LANCEUR, options: [option('ferme', 1, { chaque: true, effects: ops('target', etat('sonne')) })] }]);
-const SORTS = [CUMUL_PRIERE, CONDITIONNE, REPETE, PAR_CIBLE, PAR_ROUND, EN_AURA, CUMUL, SANS_OPTION, PAYANT, A_ECHELLE, CHANGEANT, DUREE, PROJECTILE, EN_ZONE, CHER];
+const SORTS = [CUMUL_PRIERE, CONDITIONNE, REPETE, PAR_CIBLE, PAR_ROUND, EN_AURA, CUMUL, SANS_OPTION, PAYANT, A_ECHELLE, CHANGEANT, DUREE, PROJECTILE, EN_ZONE, CHER, A_EPREUVE];
 const TALENT = 'fixture-pacte';
 const cle = (s: EntreeVivante<SpellData>, ...ids: string[]) => ids.map((id) => `spells:${s.id}:${id}`);
 const CLE_DU_TALENT = `talents:${TALENT}:brasier`;
@@ -155,6 +166,20 @@ describe('Prendre et rendre une option', () => {
     expect(fenetreDIncantation(banc.getState())!.surincantation!.axes.map((a) => a.axe)).not.toContain('option');
     banc.getState().jetValider('incantation');
     expect(['aveugle', 'assourdi'].map((id) => stacks(acteur('cible'), id))).toEqual([0, 1]);
+  });
+});
+
+describe('Une option à Test du lanceur (HEPG 42 l.35)', () => {
+  poserLesFixtures();
+
+  it.each([[1, 1], [99, 0]])('au dé %i, l’option joue %i fois ; ses DR sont dépensés dans les deux cas', (de, joue) => {
+    const { banc, acteur } = ouvrirSur(A_EPREUVE);
+    prendre(banc, ...cle(A_EPREUVE, 'eprouver'));
+    expect(drDeSurincantation(acteur('lanceur'), banc.getState().pendingCast!, A_EPREUVE as SpellData, banc.getState().catalogue)).toBe(2);
+    banc.getState().jetValider('incantation');
+    const tests = draineEtapes(banc.getState, 10, (s) => (s.kind === 'testDeclenche' ? de : undefined)).filter((s) => s.kind === 'testDeclenche');
+    expect(tests.map((s) => s.actorId)).toEqual(['lanceur']);
+    expect(['extenue', 'assourdi'].map((id) => stacks(acteur('cible'), id))).toEqual([1, joue]);
   });
 });
 

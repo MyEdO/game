@@ -316,6 +316,8 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
   // Le geste que joue Entrée reste aussi le premier à l’écran, sans déplacer les autres entre eux.
   if (gestes.some((g) => verbeDeJetDe(g.verbe))) gestes.sort((a, b) => Number(b.attendu) - Number(a.attendu));
   const doc = documentEnVue(etat);
-  const ne = fenetre.etape?.meta?.naissance && porteurParId(etat, fenetre.etape.meta.naissance.bete);
+  const deDuNe = fenetre.etape?.meta?.deDeNaissance;
+  const naissance = fenetre.etape?.meta?.naissance ?? (deDuNe && 'naissance' in deDuNe ? deDuNe.naissance : undefined);
+  const ne = naissance && porteurParId(etat, naissance.bete);
   return { disposition, titre: ne ? t('step.naissanceDuFamilier', { animal: dataLabel(ne.label) }) : pc?.title ?? (doc && redigerLeDocument(doc).titre) ?? lieuEnVue(etat)?.nom ?? garanti(libelleDeLaFenetre(fenetre.cle), fenetre.cle, 'titre de la fenêtre'), etape, proprietaire: proprietaireDeLaFenetre(etat, fenetre.proprietaire), gestes };
 }

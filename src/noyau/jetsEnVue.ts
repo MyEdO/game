@@ -622,13 +622,15 @@ export type DetailDeConsequence =
   | DetailDeLogement
   /** Genre `ouvrage`. CRB 048 l.163-169 ; LDB 23 l.76 */
   | {
-    /** L'objet que l'ouvrage produit. */
-    ouvrage: { id: string };
-    /** `plan` : le plan de l'invention, achevé (`valeur` 1) ou manqué (−1) ; `engage` : l'ouvrage installé ; `perdu` : l'ouvrage perdu inachevé. */
+    /** L'objet que l'ouvrage produit ; absent, l'Activité du travail qu'il mène. */
+    ouvrage?: { id: string };
+    activite?: { id: string };
+    /** `plan` : le plan de l'invention, achevé (`valeur` 1) ou manqué (−1) ; `engage` : l'Artisanat installé ; `commence` : le
+     *  travail commencé ; `abandonne` : l'un ou l'autre abandonné ; `perdu` : l'Artisanat perdu inachevé. */
     etape: Extract<FaitApplique, { genre: 'ouvrage' }>['etape'];
     /** Le bonus de DR à la Construction, quand le plan est achevé. */
     bonus?: number;
-    /** Les DR à atteindre au Test étendu de l'ouvrage installé. */
+    /** Les DR à atteindre au Test étendu de l'ouvrage installé ou commencé. */
     dr?: number;
     /** La Compétence Métier de l'ouvrage installé. */
     metier?: RefDesignee;
@@ -1272,11 +1274,7 @@ function opposeDEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
   const naturel = r && jetDeReponse && jetPropre(r, true, jetDeReponse.forcee, cat);
   const test = naturel && hydrateTR({ ...naturel, base });
   const opposition = revele && test && !jetDeReponse.forcee ? oppositionEnVue(resoudreOppositionDeCascade(test, fige, base)) : null;
-  const taverne = mancheOpposeeDeTaverneEnVue(s, step, cat);
-  const issue = taverne?.issue;
-  const gagnante = issue?.gagnant === 'joueur' ? 1 : issue?.gagnant === 'adversaire' ? 0 : null;
-  const duel = vue(flux, [adversaire, reponse, ...seconde], revele && issue ? { gagnante, drNet: issue.drNet } : opposition, undefined,
-    estEtendue(step) ? 'etendu' : 'oppose');
+  const duel = vue(flux, [adversaire, reponse, ...seconde], opposition, undefined, estEtendue(step) ? 'etendu' : 'oppose');
   if (s.pendingCascade?.participants[s.pendingCascade.cursor] === step && !step.participants) {
     const marchandage = marchandageEnVue(s, step, revele && !!r, cat);
     if (marchandage) duel.marchandage = marchandage;

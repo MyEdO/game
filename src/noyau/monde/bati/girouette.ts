@@ -1,6 +1,5 @@
 import type { AtelierDeBati, PointDeBati } from './atelier';
-import type { Comble } from './comble';
-import type { MaisonMarchande } from './maison';
+import type { Comble, MaisonMarchande } from './comble';
 
 type Section = [avance: number, bas: number, haut: number];
 

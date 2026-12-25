@@ -37,8 +37,8 @@ function niveauBorne(t: Pick<TalentInstance, 'talentId' | 'times'>, cat: Catalog
   return max != null && typeof max === 'object' && 'parSpecialisation' in max ? Math.min(t.times, max.parSpecialisation) : t.times;
 }
 
-/** Un Talent octroyé ; `enPlus`, les niveaux ajoutés à celui que le porteur possède, sans l'octroyer ; `lancement`, le lancer
- *  qui l'octroie. LSS 50 l.47 */
+/** Un Talent octroyé ; `enPlus`, les niveaux gagnés, qu'il soit possédé ou non ; `lancement`, le lancer qui l'octroie.
+ *  LDB 42 l.136 ; LSS 41 l.77 */
 type Octroi = RefDesignee & { enPlus?: number; lancement?: string };
 
 /** Ce que les Talents `talents`, au niveau borné (`niveauBorne`), ajoutent au profil de leur porteur : la somme de leurs
@@ -125,27 +125,27 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): Octro
  *  suspension n'y touche pas, le Talent revient sans PX à l'échéance de l'effet. Dédoublonne par
  *  `(talentId, spec)` — un porteur qui possède AUSSI le talent en propre n'est compté qu'une fois
  *  (l'entrée structurelle prime sur l'octroi). Seul lieu où le Niveau se lit, borné (`niveauBorne`) ; le plus haut
- *  `enPlus` d'un Talent, sommé sur son lancer (`parLancement`), s'ajoute au Niveau borné. LSS 50 l.47 ; LDB 47 l.17 */
+ *  `enPlus` d'un Talent, sommé sur son lancer (`parLancement`), s'ajoute au Niveau borné, nul à qui n'a pas le Talent.
+ *  LDB 40 l.19 ; LDB 46 l.119 ; LDB 47 l.17 */
 export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'spec'> = TalentInstance>(
   c: PorteurDeTalents<T>,
   cat: Catalogue = catalogueDuProcessus(),
 ): (T | TalentInstance)[] {
   const own = effetsAgissants(c).some((e) => e.formeEntiere) ? [] : c.talents ?? []; // VDM 11 l.459
-  const granted: Octroi[] = [];
+  const granted: (Octroi & { times: number })[] = [];
   const desObjets = passifsDesObjetsPortes(c, cat);
   const parLesAuras = passifsRecus(c).flatMap(({ op }): Octroi[] => (op.op === 'grantTalent' ? [{ ...op.talent, ...(typeof op.enPlus === 'number' ? { enPlus: op.enPlus } : {}) }] : []));
   const parUnPassif = talentsSuspendusParUnPassif(c, desObjets, cat);
   const suspendu = (id: string): boolean => sourceSuspended(c, { category: 'talents', id }) || parUnPassif.has(id);
   const parLesTalents = talentGrantedTalents(own.filter((t) => !suspendu(t.talentId)), cat);
   const octrois: Octroi[] = [...talentsOctroyes(c, cat, desObjets), ...effectGrantedTalents(c), ...parLesAuras, ...parLesTalents];
-  for (const g of octrois) {
-    if (g.enPlus) continue;
+  const enPlus = octrois.filter((o) => o.enPlus);
+  for (const g of [...octrois.filter((o) => !o.enPlus), ...enPlus]) {
     const already = own.some((t) => t.talentId === g.id && memeSpecialisation(t.spec, g.spec))
       || granted.some((k) => k.id === g.id && memeSpecialisation(k.spec, g.spec));
-    if (!already) granted.push(g);
+    if (!already) granted.push({ ...g, times: g.enPlus ? 0 : 1 });
   }
-  const enPlus = octrois.filter((o) => o.enPlus);
-  return [...own, ...granted.map((g) => ({ talentId: g.id, spec: g.spec, times: 1 }))]
+  return [...own, ...granted.map((g) => ({ talentId: g.id, spec: g.spec, times: g.times }))]
     .filter((t) => !suspendu(t.talentId))
     .map((t) => {
       const n = Math.max(0, ...parLancement(enPlus.filter((o) => o.id === t.talentId && memeSpecialisation(t.spec, o.spec))).map((lancer) => lancer.reduce((s, o) => s + (o.enPlus ?? 0), 0)));
@@ -155,10 +155,10 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
     });
 }
 
-/** Les Domaines arcaniques que `c` pratique : la spécialisation de chacun de ses Talents de lanceur `arcane`, dans leur ordre.
- *  LDB 46 l.12-14 */
-export const domainesPratiques = (c: PorteurDeTalents, cat: Catalogue): string[] =>
-  effectiveTalents(c, cat).flatMap((t) => (t.spec && entreeDe('talents', t.talentId, cat)?.combat?.castingKind === 'arcane' ? [t.spec] : []));
+/** Le niveau auquel `c` porte le Talent `id`, toutes ses spécialisations comprises ; 0 sans lui. DPG 21 l.55, l.79 */
+export function niveauDuTalent(c: Combatant, id: string, cat: Catalogue): number {
+  return effectiveTalents(c, cat).reduce((n, t) => n + (t.talentId === id ? t.times ?? 1 : 0), 0);
+}
 
 /** Le juge des Conditions `when` d'une ligne « Tests », pour le porteur du Talent. */
 export type JugeDesConditions = (cond: Condition, porteur: Combatant) => boolean;

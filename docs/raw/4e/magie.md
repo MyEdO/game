@@ -73,6 +73,11 @@
   - [Repousser les Vents (ajouts VDM)](#repousser-les-vents-ajouts-vdm) — `VDM 02 l.169`
   - [Dissipation (ajouts VDM)](#dissipation-ajouts-vdm) — `VDM 02 l.186`
   - [Domaines magiques multiples (nouveau — VDM)](#domaines-magiques-multiples-nouveau--vdm) — `VDM 02 l.190-192`
+  - [Plusieurs Domaines (HEPG)](#plusieurs-domaines-hepg) — `HEPG 35 l.23-31`, `HEPG 41 l.11-15`
+  - [Sorts à deux Vents (HEPG)](#sorts-à-deux-vents-hepg) — `HEPG 37 l.5-11`, `HEPG 35 l.33-35`
+  - [Haute Magie : apprentissage et incantation (HEPG)](#haute-magie--apprentissage-et-incantation-hepg) — `HEPG 35 l.17-57`, `HEPG 38 l.5-45`, `HEPG 39 l.5-7`, `HEPG 42 l.21-37`, `HEPG 43 l.11-57`
+  - [Surmenage magique (HEPG)](#surmenage-magique-hepg) — `HEPG 39 l.9-17`, `HEPG 41 l.19-21`
+  - [Robes de sorcier et bâtons enchantés](#robes-de-sorcier-et-bâtons-enchantés) — `VDM 12 l.7-52`, `HEPG 41 l.27-35`
   - [Surincantation révisée + Tableau de Surincantation (VDM)](#surincantation-révisée--tableau-de-surincantation-vdm) — `VDM 02 l.194-215`
   - [Tableau des Incantations Imparfaites Mineures — révision VDM (d100 verbatim)](#tableau-des-incantations-imparfaites-mineures--révision-vdm-d100-verbatim) — `VDM 02 l.220-240`
   - [Tableau des Incantations Imparfaites Majeures — révision VDM (d100 verbatim)](#tableau-des-incantations-imparfaites-majeures--révision-vdm-d100-verbatim) — `VDM 02 l.243-263`
@@ -1109,6 +1114,125 @@ Nouveauté VDM. Un lanceur **elfe** peut apprendre un nombre de **Domaines magiq
 > **Verbatim** (l.192) : « N'importe quel lanceur de sorts peut apprendre un unique Domaine sombre en plus d'un autre Domaine. »
 
 **Voir aussi :** [Magie Elfique (Qhaysh)](#magie-elfique-qhaysh), [Magie Noire (Dhar)](#magie-noire-dhar)
+
+---
+
+## Plusieurs Domaines (HEPG)
+
+**Sources RAW :** `HEPG 35 l.23-31`, `HEPG 41 l.11-15`
+
+Un mage elfe pratique plusieurs *Magie des Arcanes*. Un Sort d'Arcane commun se retient **sous un Domaine**, celui où il est acheté :
+
+- il prend l'attribut de ce Domaine, et se focalise par la Compétence *Focalisation* qui le canalise ;
+- retenu sous deux Domaines, il s'achète deux fois : chaque achat compte pour le **prix** du suivant, mais le seuil de sorts d'un nouveau Domaine demande des sorts **différents** ;
+- au lancement, le mage choisit entre les attributs des Domaines où il l'a retenu.
+
+Seuils avant un nouveau Domaine : 10 Augmentations de Focalisation et 4 sorts du Domaine précédent en Ulthuan, 20 et 8 ailleurs. L'exemption d'armure (métal pour le Métal, cuir pour la Bête) ne vaut qu'au Sort lancé dans ce seul Domaine.
+
+> **Verbatim** (HEPG 35 l.25) : « However, if you later went on to learn spells from the Lore of Heavens, they would need to be new, different spells. »
+> **Verbatim** (HEPG 35 l.27) : « if you learn the Arcane Lore spell *Bolt* as part of your training in the Lore of Fire you ought to record it as *Bolt (Fire)* »
+> **Verbatim** (HEPG 35 l.27) : « it would be *Bolt (Heavens)* and count as a new spell in terms of calculating how much XP it costs to learn. »
+> **Verbatim** (HEPG 35 l.29) : « you could select from several Lore Attributes when casting it. »
+> **Verbatim** (HEPG 41 l.11) : « these exceptions only apply if the caster is solely using the particular Wind of Magic and Lore of Magic that the exception would normally apply to. »
+
+**Voir aussi :** [Domaines magiques multiples](#domaines-magiques-multiples-nouveau--vdm), [Repousser les Vents](#repousser-les-vents-armure-et-tenue), [Sorts à deux Vents (HEPG)](#sorts-à-deux-vents-hepg)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagieplusieurs-domaines-hepg)
+
+---
+
+## Sorts à deux Vents (HEPG)
+
+**Sources RAW :** `HEPG 37 l.5-11`, `HEPG 35 l.33-35`
+
+Un Sort d'Arcane elfique réunit plusieurs Vents. Il s'achète quand on pratique le Domaine de **chacun** et qu'on en a chaque Focalisation, et il se compte au dernier Domaine appris. À l'usage :
+
+- **Focalisation** : la Compétence la plus faible des Vents réunis ;
+- **abondance ou rareté d'un Vent** : la condition la moins favorable ;
+- **attribut de Domaine** : au choix parmi ses Vents, le premier listé à défaut ;
+- **armure** : aucune exemption (`HEPG 41 l.13`).
+
+> **Verbatim** (HEPG 37 l.5) : « These Elven Arcane spells may be purchased once you are capable of channelling all the Winds of Magic required to power the spell and once you have purchased all the *Arcane Magic (Lore)* Talents pertaining to those Winds. »
+> **Verbatim** (HEPG 37 l.7) : « should any modifiers apply due to the abundance or scarcity of a particular Wind of Magic in a particular circumstance, the least favourable condition is applied. »
+> **Verbatim** (HEPG 37 l.11) : « you may choose a Lore Attribute from either of their listed Winds' Lores. »
+
+**Voir aussi :** [Plusieurs Domaines (HEPG)](#plusieurs-domaines-hepg), [Test de Focalisation révisé](#test-de-focalisation-révisé-réserve-dénergie)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagiesorts-a-deux-vents-hepg)
+
+---
+
+## Haute Magie : apprentissage et incantation (HEPG)
+
+**Sources RAW :** `HEPG 35 l.17-57`, `HEPG 38 l.5-45`, `HEPG 39 l.5-7`, `HEPG 42 l.21-37`, `HEPG 43 l.11-57`
+
+La Haute Magie s'apprend par la Carrière de **Mage** (haut elfe), prise au Niveau 1, jamais par celle de Sorcier. Ses étapes :
+
+- **Niveau 2** (Étudiant mage) : quatre des sorts de Magie mineure elfiques (`HEPG 36`) au moins, même pour qui maîtrise déjà des Domaines ;
+- ***Béni d'Isha*** : *Magie mineure* et ces quatre sorts, le Niveau 2 achevé, une Force Mentale d'au moins 80 et, pour **chacun** des huit Vents, 10 Augmentations de Focalisation, *Magie des Arcanes* et quatre sorts du Domaine ;
+- ***Haute Magie*** : *Focalisation (Qhaysh)* et *Béni d'Isha*.
+
+**Focalisation (Qhaysh)** : jamais plus d'Augmentations que la plus faible des huit Focalisations. Un PNJ dont le profil ne donne qu'elle canalise tout Vent à son Niveau. Quand plusieurs Vents sont affaiblis, −1 ou −2 DR à la Focalisation, à la main du MJ ; bonus équivalents quand plusieurs soufflent fort.
+
+**Talent *Haute Magie*** : l'inaccessibilité d'un Vent ne gêne plus l'incantation des Sorts des huit Domaines ; ses Niveaux s'ajoutent aux DR de Surincantation d'un Sort de Haute Magie lancé ; ses Sorts coûtent 200 PX par bande du Bonus d'Intelligence (200, 400, 600…).
+
+***Bénédiction de Lileath*** : +1 DR par Niveau à la Focalisation (*Qhaysh*), et un sort d'aura de plus en jeu par Niveau.
+
+**Options de Surincantation** : certaines demandent en plus un Test du lanceur (`HEPG 42 l.35`) ; raté, l'option ne joue pas et ses DR sont dépensés.
+
+**Incantation** : l'exigence verbale habituelle ; aucun composant ne protège d'une Imparfaite.
+
+**Cinquième Niveau** d'une Carrière : achevé à 25 Augmentations dans ses sept Caractéristiques et dans huit de ses Compétences, avec un Talent du Niveau.
+
+> **Verbatim** (HEPG 35 l.19) : « At least four of these spells must be learned. »
+> **Verbatim** (HEPG 38 l.9) : « You may never have more Advances in Channelling (Qhaysh) than you do in Channelling (Aqshy), Channelling (Azyr), »
+> **Verbatim** (HEPG 38 l.21) : « lack of access to a particular Wind does not impact spellcasting. »
+> **Verbatim** (HEPG 39 l.7) : « material ingredients provide no safety benefits for High Magic spells. »
+> **Verbatim** (HEPG 42 l.35) : « If you pass an **Average (+20) Dexterity** Test, all magic items carried by the target are revealed to you »
+
+**Voir aussi :** [Magie Elfique (Qhaysh)](#magie-elfique-qhaysh), [Plusieurs Domaines (HEPG)](#plusieurs-domaines-hepg), [Surmenage magique (HEPG)](#surmenage-magique-hepg)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagiehaute-magie-apprentissage-et-incantation-hepg)
+
+---
+
+## Surmenage magique (HEPG)
+
+**Sources RAW :** `HEPG 39 l.9-17`, `HEPG 41 l.19-21`
+
+Un **elfe** qui surincante un Sort de Haute Magie risque le surmenage dès que les DR dépensés, toutes options comprises, dépassent son Bonus de Force Mentale : **1 % par DR au-delà**. Le d100 se jette juste après le Sort, qui prend effet dans tous les cas.
+
+- **Surmené** : plus aucune incantation pendant autant de **jours** que le nombre tiré ; les Talents des sens restent.
+- **Double** : définitif.
+- **Rachat** : un point de Chance efface un surmenage temporaire, un point de Destin un surmenage définitif.
+- **Marque arcanique** : l'elfe qui en tirerait une sur un Sort de Haute Magie subit à la place 1d10 jours de surmenage.
+
+> **Verbatim** (HEPG 39 l.13) : « The likelihood of burnout is a % chance equal to the excess number of SL used in Overcasting. »
+> **Verbatim** (HEPG 39 l.15) : « If the number rolled is a double, Burnout is permanent. »
+> **Verbatim** (HEPG 41 l.21) : « they suffer 1d10 days of Magical Burnout instead. »
+
+**Voir aussi :** [Haute Magie : apprentissage et incantation (HEPG)](#haute-magie--apprentissage-et-incantation-hepg)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagiesurmenage-magique-hepg)
+
+---
+
+## Robes de sorcier et bâtons enchantés
+
+**Sources RAW :** `VDM 12 l.7-52`, `HEPG 41 l.27-35`
+
+**Robes** : +1 DR (fonctionnelle), +2 DR (ordinaire) ou +3 DR (élaborée) à la Focalisation. Une robe est liée à un Domaine : un Sorcier de Collège, de village ou dissident qui n'en pratique pas le Domaine subit −1 DR à ses Tests d'Incantation et de Focalisation. Celle d'un elfe ne sert qu'un Vent, jamais *Qhaysh*.
+
+**Bâton enchanté** : −1 au NI, minimum 0, des Sorts du Domaine associé et de tout Sort d'Arcane. Un bâton de *Dhar* est une source d'Exposition Mineure à la Corruption, testée chaque jour. Le **bâton de Lileath** des mages de la Tour Blanche vaut pour chaque Domaine des Couleurs et la Haute Magie.
+
+> **Verbatim** (VDM 12 l.23) : « Un Sorcier de Collège, de village ou dissident qui porte une robe liée à un Domaine de Magie qu'il ne pratique pas subit −1 DR à tous ses Tests d'Incantation et de Focalisation. »
+> **Verbatim** (VDM 12 l.48) : « Tant qu'un lanceur de sorts porte un bâton enchanté, il réduit de 1 le NI des Sorts du Domaine associé, jusqu'à un minimum de 0. Ceci s'applique également à n'importe quel Sort d'Arcane qu'il lance. »
+> **Verbatim** (HEPG 41 l.29) : « such robes will only provide a benefit to a single Wind of Magic, and no single set of robes will help to channel *Qhaysh*. »
+> **Verbatim** (HEPG 41 l.35) : « Such staffs reduce the CN of spells from any Colour Magic Lore and the Lore of High Magic by 1. »
+
+**Voir aussi :** [Sorts de Contact — bâton enchanté](#sorts-de-contact--bâton-enchanté-ajout-vdm), [Repousser les Vents](#repousser-les-vents-armure-et-tenue)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagierobes-de-sorcier-et-batons-enchantes)
 
 ---
 

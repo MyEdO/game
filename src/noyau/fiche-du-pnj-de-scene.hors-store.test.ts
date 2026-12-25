@@ -182,7 +182,7 @@ describe('la prière de la sœur se garde sur sa fiche', () => {
     prier();
     expect(journal()).toContain(COLERE.avertissement);
     s().entrerDansLaScene(AILLEURS);
-    s().entrerDansLaScene(sceneDeLaSoeur());
+    s().quitterLaScene('chez-la-soeur');
     expect(soeur().prieresDeRencontre).toEqual({});
     imposerLesD100(44);
     prier();

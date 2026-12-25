@@ -9,11 +9,12 @@ import { bonusDe, entreeDe, fautesDeLEntite, ficheEditee, emptyNarratif, statblo
 import { aidesDeCreation, caracteristiqueDeLaCompetence, personnageDuProfil, profilsDuBestiaire, type Statbloc } from '../atelier';
 import type { Aide } from '../aides';
 import { cat, choisir, cles, ecrite, ficheDuNoyau, montreLaFiche, page, POS, presser } from './page.testkit';
+import { sourceDeLaGraine } from '../../../src/noyau/rollSeam';
 
 /** Le personnage `id` du profil `profil` au statbloc `statblock`, nommé de son libellé. */
 const auStatbloc = (profil: string, statblock: Statbloc, id = 'pnj-0'): SceneEntity => ({ id, kind: 'personnage', pos: POS, creature: { id: profil }, statblock, label: statblock.label });
 /** Le statbloc copié du profil `profil`. */
-const copie = (profil: string): Statbloc => statblockDeLaCreature(entreeDe('creatures', profil, cat)!, 'pnj-0');
+const copie = (profil: string): Statbloc => statblockDeLaCreature(entreeDe('creatures', profil, cat)!, 'pnj-0', sourceDeLaGraine);
 /** Les profils dont le statbloc copié est un personnage sans faute. */
 const profils = profilsDuBestiaire().filter((p) => !fautesDeLEntite(auStatbloc(p.id, copie(p.id)), cat).length);
 /** Un profil sans faute dont le statbloc a des Compétences et un Trait Arme chiffré sans argument. */

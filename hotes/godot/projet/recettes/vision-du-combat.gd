@@ -291,7 +291,7 @@ func _clore(combat: Node) -> void:
 ## Chaque fenêtre ouverte passée par le geste en focus de son pied.
 func _passer_les_fenetres(combat: Node) -> void:
 	while combat.get("_vue").projection.get("fenetre") != null:
-		_jouer(combat, combat.get("_vue").zones["fenetre.gestes"].filter(func(g: Dictionary) -> bool: return g.focus)[0].jeu)
+		_jouer(combat, PontEspion.geste_au_focus(combat.get("_vue")).jeu)
 
 
 ## L'intention `jeu` jouée comme un geste du joueur (`combat.gd`, `_jouer`).

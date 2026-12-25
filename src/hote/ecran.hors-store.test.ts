@@ -16,6 +16,7 @@ import {
   formatSpellRange,
   formatSpellTarget,
   entreeDeNarration,
+  type EntreeDuJournal,
   type Jeu,
   type LigneDuJournal,
 } from '../noyau/index';
@@ -39,12 +40,13 @@ import { adversaireDeCourse } from '../noyau/pursuit.testkit';
 import { ouvrirLaPoursuite } from '../noyau/pursuitFlow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
-import { avanceEtapeCascade } from '../noyau/cascade.testkit';
+import { avanceEtapeCascade, naitreDOffice } from '../noyau/cascade.testkit';
 import { auContact, combatReduit, heroDuDuel, reluDans } from '../noyau/combatDeTest.testkit';
 import { setEngaged } from '../engine/engagement';
 import { applyOps } from '../engine/ops';
 
 import type { CampaignVessel } from '../noyau/etat';
+import type { TravelRecapDay } from '../noyau/travelFlow';
 import { resetSceneRegistry } from '../noyau/monde/registreDesScenes';
 import { AUBERGE, LIVRE_DU_GENERATEUR, TAVERNE } from '../data/schemas/defs/generateurDeTest.testkit';
 import { emptyScene } from '../noyau/monde/scene';
@@ -115,6 +117,14 @@ describe('le journal de l’écran (`journal.lignes`)', () => {
       ]);
       expect(dernier, 'le jour de la dernière ligne').toBe(jour);
       expect(lignesDuJournal(etat, 0, [combat('detail', 'Seule')], jour).lignes, 'une sous-ligne sans ligne avant elle dans l’appel reste une ligne').toMatchObject([{ texte: 'Seule', detail: null }]);
+      const de = (roll: number): EntreeDuJournal => ({ sorte: 'de', nom: null, roll, total: roll });
+      expect(lignesDuJournal(etat, 0, [
+        { de: 'journal', entree: { sorte: 'tirages', qui: fixtureText('Elsa'), entrees: [de(3), de(8)] }, heure },
+        { de: 'journal', entree: { sorte: 'tirages', qui: null, entrees: [de(3)] }, heure },
+      ], jour).lignes.map(({ texte, detail }) => [texte, detail]), 'les dés d’une levée sous leur ligne (MyEdO/game#7529)').toEqual([
+        ['Elsa : 2 tirages de création.', 'Tirage : dé 3, soit 3.\nTirage : dé 8, soit 8.'],
+        ['1 tirage de création.', 'Tirage : dé 3, soit 3.'],
+      ]);
       const lendemain = heure + MINUTES_PER_DAY;
       expect(lignesDuJournal(etat, 0, [{ de: 'journal', entree: entreeDeNarration(fixtureText('Premier mot.')), heure }, { de: 'journal', entree: entreeDeNarration(fixtureText('Au matin.')), heure: lendemain }], null), 'chaque jour s’ouvre sur sa date, le premier compris').toMatchObject({
         lignes: [
@@ -578,6 +588,58 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     ]]);
   });
 
+  const air = (): NonNullable<TravelRecapDay['air']> => ({
+    tranches: [
+      { debut: 360, minutes: 360, vent: { force: 'fort', direction: 'arriere' }, propulsion: 'turbine-aeronautique' as never, km: 86.4 },
+      { debut: 720, minutes: 390, vent: { force: 'tres-fort', direction: 'contraire' }, propulsion: 'ailettes' as never, km: -20, tempete: 'fuir' },
+      { debut: 1110, minutes: 330, vent: { force: 'tres-fort', direction: 'cote' }, propulsion: 'ailettes' as never, km: 0, tempete: 'tenir' },
+      { debut: 1440, minutes: 360, vent: { force: 'modere', direction: 'cote' }, km: 0 },
+    ],
+    carburant: { cargaison: 'charbon' as never, brule: 10, reste: 25 }, altitude: 100,
+  });
+  const deLAir = [
+    [expect.stringMatching(/^06:00 · .*vent arrière/), 'neutre'], ['Turbines à vapeur : 86 km en 6 h.', 'neutre'],
+    [expect.stringMatching(/^12:00 · .*vent contraire/), 'neutre'], ['Ailettes et ailerons : 20 km perdus en 6 h 30 min.', 'alerte'], [t('recap.air.tempete.fuir'), 'alerte'],
+    [expect.stringMatching(/^18:30 · .*vent de côté/), 'neutre'], ['Ailettes et ailerons : 0 km en 5 h 30 min.', 'neutre'], [t('recap.air.tempete.tenir'), 'alerte'],
+    [expect.stringMatching(/^00:00 · .*vent de côté/), 'neutre'], ['Au sol pendant 6 h.', 'neutre'],
+    ['Charbon : 10 Enc brûlés, 25 Enc en cale.', 'neutre'], ['Altitude : 100 pieds.', 'neutre'],
+  ];
+
+  it('le jour de vol dit chaque tranche, son vent, sa tempête, le carburant et l’altitude, à l’arrivée aussi (EER 014 l.7-45)', () => {
+    expect(recit({ ...base, status: 'arrived', km: 66, kmDone: 66, days: [{ ...jour, air: air(), lines: [] }] }).slice(-1)).toEqual([['recit/jour/0', expect.any(String), deLAir]]);
+    const [, , pose] = recit({ ...base, status: 'arrived', km: 66, kmDone: 66, days: [{ ...jour, air: { tranches: [], altitude: 0 }, lines: [] }] }).find(([id]) => id === 'recit/jour/0')!;
+    expect(pose).toEqual([['L’appareil est posé.', 'neutre']]);
+  });
+
+  it('en vol, l’écran montre la dernière tranche close, un paysage sans attelage ni bateau, et la route à sa voie ; la nuit à bord se dessine', () => {
+    const banc = ouvrirLeBanc();
+    const catalogue = banc.getState().catalogue;
+    const aeronef = catalogue['vehicles.json']!.find((v) => v.voies[0].voie.id === 'aerien')!.id;
+    banc.setState({
+      party: [combattantDeTest({ id: 'pilote', kind: 'heros' })], scene: emptyScene('bourg', 2, 2), mode: 'exploration', battle: null,
+      worldMap: {
+        id: 'carte', label: 'Carte',
+        places: [
+          { id: lieuDeTest('pa'), label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'bourg' } },
+          { id: lieuDeTest('pb'), label: 'Bourg B', pos: { x: 10, y: 0 }, scene: { id: 'bourg' } },
+        ],
+        routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 300, modes: [aeronef], voie: { id: 'aerien' } }],
+      },
+      travelPlan: { routeId: 'r1', fromPlaceId: lieuDeTest('pa'), toPlaceId: lieuDeTest('pb'), mode: aeronef, departAt: 0, hoursPerDay: 24, km: 300, kmDone: 66, interrupted: false, log: [{ ...jour, air: air(), lines: [] }] },
+    });
+    const corps = (etat: Jeu) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
+    const etape = choiceStep({ id: 'choix', kind: 'fleuveChoixDObstacle', actorId: 'pilote', label: 'Choix', options: [{ key: 'oui', label: 'Oui' }] } as never)!;
+    const elements = corps({ ...banc.getState(), pendingCascade: { title: 'Vol', icon: 'voyage/navire-a-voile', purpose: 'travelDay', cursor: 0, participants: [etape], seq: 1 } });
+    expect(elements.flatMap((e) => (e.type === 'ligne' && e.id.startsWith('air/') ? [e.texte] : []))).toEqual(deLAir.slice(-4).map(([texte]) => texte));
+    const paysage = elements.find((e) => e.id === 'scene/paysage');
+    expect(paysage?.type === 'paysage' && [paysage.voie, paysage.paysage.filter((c) => c.startsWith('equipage-'))]).toEqual(['air', []]);
+    const carte = elements.find((e) => e.id === 'voyage/carte');
+    expect(carte?.type === 'plan' && carte.traits.map((tr) => [tr.id, tr.voie])).toEqual([['reste', 'air'], ['fait', 'air']]);
+    const nuit = corps({ ...banc.getState(), pendingRest: { places: { bord: true }, lieu: { nom: 'Bord' }, quality: 'normale', days: 1, couchages: [], perHero: { pilote: { lodging: 'bord', food: 'rien' } }, phase: 'setup' } as never });
+    const halte = nuit.find((e) => e.id === 'scene/paysage');
+    expect(halte?.type === 'paysage' && [halte.paysage[0], halte.paysage.filter((c) => c.startsWith('equipage-'))]).toEqual(['ciel-nuit', []]);
+  });
+
   it('le jour de mer donne le cap, la cause de sa Progression, la panne, la variation de coque, le moral et l’eau même épuisée', () => {
     const cat = ouvrirLeBanc().getState().catalogue;
     const meteo = cat['sea-weather.json']!.table.entries[0];
@@ -986,11 +1048,12 @@ describe('les lignes du journal sur deux combats d’une partie (`journal.lignes
 
 describe('la phase d’Initiative à l’écran (CRB 033 l.29)', () => {
   it('le dé montre sa face et dit son total ; toutes ses étapes jouées, la fenêtre garde son titre', () => {
-    const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), etat: { party: [heroDuDuel()] } });
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), desFixes: true, etat: { party: [heroDuDuel()] } });
     const jouer = banc.getState;
     jouer().ensemencerLeTirage(11);
     jouer().lancerLaScene(testScene());
     jouer().lancerLeCombat('enc-mutants');
+    naitreDOffice(jouer);
     const lire = () => {
       const etat = jouer();
       const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);

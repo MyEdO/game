@@ -25,7 +25,7 @@ import { jetsEnVue } from './jetsEnVue';
 import { testFlow } from './monde/flow';
 import { intentAllowedFor } from './netOwnership';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
-import { rollCrewRole } from './shipManeuver';
+import { rollCrewRole } from '../engine/crewMorale';
 import { fermeturesDuFlux } from './verbesOuverts';
 
 let banc: Banc;
@@ -83,8 +83,8 @@ describe('le contexte que pose chaque site', () => {
   it('percevoir les Vents par la Seconde vue (LDB 46 l.179-190)', () => {
     const cible = () => {
       lu('h1').talents = [{ talentId: 'seconde-vue', times: 1 }];
-      const jet = tirerLesVents(s().battle!, s().catalogue).find((j) => j.porteur.id === 'h1')!;
-      return (jet.entree as { camp: { cible: number } }).camp.cible;
+      tirerLesVents(banc.getState, banc.setState);
+      return s().pendingCascade!.participants.find((p) => p.kind === 'ventsReperes')!.target!;
     };
     expect(ecart(cible, () => poser('h1', contre('secondeVue')))).toBe(10);
   });

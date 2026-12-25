@@ -1,37 +1,30 @@
-import { describe, it, expect, afterEach } from 'vitest';
-import { rollInitiative } from './combatSetup';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { makeRNG } from '../engine/dice';
-import { setRule, resetRule } from '../engine/policy';
-import type { Combatant } from '../engine/types';
+import { describe, it, expect } from 'vitest';
+import { combatOrder, comparerLInitiative, initiativeDue } from './combatSetup';
+import { catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
-describe('combatSetup — rollInitiative : DÉFAUT RAW = fixed-i (LDB 13 l.29, tri par Initiative sans dé)', () => {
-  const c = (over: Partial<Combatant> = {}) =>
-    ({ characteristics: { initiative: 40 }, liveTraits: [], talents: [], weapons: [], ...over }) as unknown as Combatant;
+const c = (id: string, initiative: number, agilite: number) => combattantDeTest({ id, kind: 'ennemi', initiative, characteristics: { initiative, agilite } });
 
-  it('= Initiative de base (profil+traits), SANS dé + Combat instinctif (0 sans le talent)', () => {
-    expect(rollInitiative(c(), makeRNG(5), catalogueDuProcessus())).toBe(40);
+describe('initiativeDue — ce que l’Initiative de combat demande (LDB 13 l.29, l.35-43 ; CRB 033 l.29)', () => {
+  it.each([
+    ['fixed-i', { par: 'valeur', valeur: 45 }],
+    ['test-i', { par: 'test', ajout: 0 }],
+    ['roll-i', { par: 'de', mod: 45 }],
+    ['roll-bi', { par: 'de', mod: 4 + 3 }],
+  ] as const)('4e, %s', (methode, due) => {
+    expect(initiativeDue(c('a', 45, 30), [], catalogueDuBanc({ 'combat-methode-initiative': methode }))).toEqual(due);
   });
 
-  it('ne consomme AUCUN tirage du RNG (ordre stable d’un Round à l’autre)', () => {
-    const rng = makeRNG(9);
-    rollInitiative(c(), rng, catalogueDuProcessus());
-    expect(rng.int(1, 10)).toBe(makeRNG(9).int(1, 10)); // RNG intact : aucun tirage consommé
+  it('5e : un d10 et le Bonus d’Initiative', () => {
+    expect(initiativeDue(c('a', 45, 30), [], catalogueDuJeu5e())).toEqual({ par: 'de', mod: 4 });
   });
 });
 
-describe('rollInitiative — méthodes ALÉATOIRES optionnelles (combat-methode-initiative, LDB 13 l.40)', () => {
-  afterEach(() => resetRule('combat-methode-initiative'));
-  const ci = () => ({ characteristics: { initiative: 45, agilite: 30 }, liveTraits: [], talents: [], weapons: [], activeEffects: [] }) as unknown as Combatant;
+describe('comparerLInitiative et combatOrder (LDB 13 l.31)', () => {
+  const cat = catalogueDuBanc();
 
-  it('roll-i (option aléatoire) : 1d10 + Initiative', () => {
-    setRule('combat-methode-initiative', 'roll-i');
-    const d = makeRNG(3).int(1, 10);
-    expect(rollInitiative(ci(), makeRNG(3), catalogueDuProcessus())).toBe(45 + d);
-  });
-  it('roll-bi : 1d10 + Bonus d’Initiative (4) + Bonus d’Agilité (3)', () => {
-    setRule('combat-methode-initiative', 'roll-bi');
-    const d = makeRNG(3).int(1, 10);
-    expect(rollInitiative(ci(), makeRNG(3), catalogueDuProcessus())).toBe(d + 4 + 3);
+  it('l’Initiative décroissante, puis l’Agilité ; l’égalité exacte rend 0', () => {
+    expect(combatOrder([c('a', 40, 30), c('b', 50, 30), c('c', 40, 40)], false, cat)).toEqual(['b', 'c', 'a']);
+    expect(comparerLInitiative(c('a', 40, 30), c('b', 40, 30), [], cat)).toBe(0);
   });
 });

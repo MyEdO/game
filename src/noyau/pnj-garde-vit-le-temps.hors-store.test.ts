@@ -90,6 +90,7 @@ describe('la nuit de la sœur gardée blessée : son Test de récupération, une
     const avant = soeur();
     imposerLesD100(cibleDeRecuperation(avant));
     sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' });
+    draineCascade(s);
     expect(soeur().wounds.current).toBe(avant.wounds.current + be(avant));
     expect(faitsDe(s().journal)).toContainEqual({ genre: 'blessures', cible: avant.id, camp: campOf(avant), valeur: be(avant) });
     expect(s().pnjsHeberges).toEqual([]);
@@ -156,7 +157,7 @@ describe('les Rounds écoulés de la sœur gardée', () => {
     imposerLesD100(13);
     s().avancerLeTemps(TIME_COST.combatRound);
     expect(s().fichesDesPnj).toEqual([]);
-    s().entrerDansLaScene(sceneDeLaSoeur());
+    s().quitterLaScene(CHEZ_LA_SOEUR);
     expect(s().scene?.entities.map((e) => e.id)).toEqual([depart().id, 'brute']);
     expect(ficheDuPnjDeScene(s(), 'soeur', null)).toBeUndefined();
   });

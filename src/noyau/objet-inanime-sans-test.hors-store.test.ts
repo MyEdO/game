@@ -35,7 +35,7 @@ const coque = (id: string, kind: Combatant['kind'], pos: Combatant['pos']): Comb
 const poser = (id: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id }, value: 1 }] } });
 const RIEN: Flow = { kind: 'sequence', etapes: [] };
 /** Déstabilisante (AA 08 l.83) : 2 Avantages, puis un Test opposé Force/Athlétisme lancé par la victime. */
-const RENVERSER: Flow = { kind: 'choix', invite: 'Renverser', options: [{ id: 'oui', label: 'Oui', cout: { en: 'avantage', points: 2 }, flow: { kind: 'test', test: { characteristic: 'force', skill: { id: 'athletisme' }, opposed: { attacker: 'force', attackerSkill: 'athletisme', attackerLabel: 'Force/Athlétisme' } }, reussite: RIEN, echec: poser('a-terre') } }, { id: 'non', label: 'Non' }] };
+const RENVERSER: Flow = { kind: 'choix', invite: 'Renverser', options: [{ id: 'oui', label: 'Oui', cout: { en: 'avantage', points: 2 }, flow: { kind: 'test', test: { characteristic: 'force', skill: { id: 'athletisme' }, opposed: { attacker: 'force', attackerSkill: { id: 'athletisme' }, attackerLabel: 'Force/Athlétisme' } }, reussite: RIEN, echec: poser('a-terre') } }, { id: 'non', label: 'Non' }] };
 /** Un Test de Résistance subi par la victime (lotus noir, LDB 71 l.31). */
 const RESISTER: Flow = { kind: 'test', test: { characteristic: 'endurance', skill: { id: 'resistance' }, difficulty: 'complexe' }, reussite: RIEN, echec: poser('empoisonne') };
 /** Le Test d'Endurance d'une coque (trident de Triton, MDG 16 l.327). */

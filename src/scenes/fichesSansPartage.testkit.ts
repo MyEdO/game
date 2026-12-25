@@ -6,6 +6,7 @@ import { presetDuNarratif } from '../noyau/monde/resolveursDuNarratif';
 import type { Scene } from '../noyau/monde/scene';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { atteignables, objetsDuCatalogue } from './partage.testkit';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 /** Un lot de scènes et le narratif qui résout ses presets. */
 export type LotDeScenes = { nom: string; scenes: readonly Scene[]; narratif: NarratifBlock | null };
@@ -25,7 +26,7 @@ export function partagesDesFiches(lots: readonly LotDeScenes[]): { fiches: numbe
       geler(scene);
       if (!Object.isFrozen(scene)) fautes.push(`${lot.nom} / ${scene.id} : non gelée par memoByRef`);
       for (const ent of scene.entities.filter((e) => e.kind === 'personnage')) {
-        for (const [porte, c] of [['ficheDEntite', ficheDEntite(ent, presetPnjById)], ['sceneNpc', sceneNpc(scene, ent.id, presetPnjById)]] as const) {
+        for (const [porte, c] of [['ficheDEntite', ficheDEntite(ent, presetPnjById, sourceDeLaGraine)], ['sceneNpc', sceneNpc(scene, ent.id, presetPnjById, sourceDeLaGraine)]] as const) {
           fiches++;
           for (const [o, chemin] of atteignables(c, ent.id)) {
             const ou = Object.isFrozen(o) ? 'scène gelée' : catalogue.has(o) ? 'catalogue' : narratif.has(o) ? 'narratif' : null;

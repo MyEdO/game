@@ -17,6 +17,7 @@ import type { Combatant } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 const soigneur = (skills: string[]): Combatant => {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'S', seed: 2 });
@@ -39,7 +40,7 @@ describe('Soin aux animaux (LDB 09 l.521-528)', () => {
   it('toute créature que nomme une Spécialisation de Dressage en est un (LDB 09 l.202, l.211)', () => {
     const cat = catalogueDuProcessus();
     const horsDuSoin = collectionDuCatalogue('creatures', cat)
-      .filter((c) => c.specialisationDeDressage && !estUnAnimal(spawnEnemy({ ref: c.id }, `x-${c.id}`, undefined, undefined, cat)))
+      .filter((c) => c.specialisationDeDressage && !estUnAnimal(spawnEnemy({ ref: c.id }, `x-${c.id}`, undefined, sourceDeLaGraine, undefined, cat)))
       .map((c) => c.id);
     expect(horsDuSoin).toEqual([]);
   });

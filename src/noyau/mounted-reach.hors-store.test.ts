@@ -20,6 +20,7 @@ import { testScene } from '../scenes/test-fixture';
 import { surLOccupant, traverseeGardee } from './monde/zones.testkit';
 import type { GameOp } from '../engine/ops';
 import type { BattleZone } from './monde/zones';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -27,10 +28,10 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 function setup() {
   const hero = tousLesHerosDeScenario(idsDeTest)[0];
   hero.weapons = [{ name: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never; // Allonge 1
-  const mount = spawnEnemy({ ref: 'cheval' }, 'mount-1', { x: 11, y: 9 });
+  const mount = spawnEnemy({ ref: 'cheval' }, 'mount-1', { x: 11, y: 9 }, sourceDeLaGraine);
   mount.size = 'grande'; // empreinte 2×2 → couvre (11,9)(12,9)(11,10)(12,10)
   mountUp(hero, mount, []); // appairage : hero.pos := (11,9), hero.mountId/mount.riderId
-  const foe = spawnEnemy({ ref: 'humain' }, 'foe', { x: 13, y: 10 }); // adjacent à la monture, à 2 du cavalier
+  const foe = spawnEnemy({ ref: 'humain' }, 'foe', { x: 13, y: 10 }, sourceDeLaGraine); // adjacent à la monture, à 2 du cavalier
   const battle = {
     combatants: [hero, mount, foe], order: [hero.id, 'mount-1', 'foe'], baseOrder: [hero.id, 'mount-1', 'foe'],
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),

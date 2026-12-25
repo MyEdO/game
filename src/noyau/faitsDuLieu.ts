@@ -7,7 +7,6 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { isOutOfAction } from '../engine/conditions';
 import { isEngaged } from '../engine/engagement';
 import { distanceEntre } from '../engine/grid';
-import type { CirconstancesDeLaMagie } from '../engine/magieDesObjets';
 import { apercoit } from '../engine/perception';
 import { campOf } from '../engine/relations';
 import type { Combatant } from '../engine/types';
@@ -15,12 +14,12 @@ import { echelleDe } from '../geometry/grid';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { placeDuHeros, porteurDuFlow } from './compagnies';
 import type { EtatDeJeu } from './etat';
+import { circonstancesDuGroupe } from './meteoDuLieu';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { smokeOf } from './monde/combatGeometry';
 import { tileSeenByFoe } from './monde/lineOfSight';
 import { estUnEspaceClos } from './monde/path';
 import { sourcesEnVue } from './monde/porteurs';
-import { isIndoor } from './monde/scene';
 import { terrainSousLeCorps } from './monde/spawn';
 import { eclairageDeLaCase } from './monde/vision';
 import { caseDuRegard, sceneLightField, type VisionInput } from './visionState';
@@ -28,10 +27,6 @@ import { ouSeTient } from './worldMap';
 
 /** La tranche d'état que lisent les faits du lieu : le monde, et ce qui décide de la vue. */
 export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatDeJeu, 'battle' | 'travelPlan' | 'tourDeCampagne' | 'worldMap'>;
-
-/** L'heure, et si le groupe est en plein air : en voyage hors d'un combat, ou là où aucune scène n'est un intérieur. ADE II 04 l.167 */
-export const circonstancesDuGroupe = (s: Pick<EtatDeJeu, 'gameTime' | 'travelPlan' | 'battle' | 'scene'>): CirconstancesDeLaMagie =>
-  ({ gameTime: s.gameTime, pleinAir: (s.travelPlan !== null && !s.battle) || !s.scene || !isIndoor(s.scene) });
 
 /** Le monde (`conditionCtxDe`) et le lieu de chaque corps, lus sur l'état que rend `get`. L'éclairage est celui de la
  *  case, quel que soit le regard ; les milieux, ceux du site où se tient la compagnie du corps. LDB 16 l.54-56 ;

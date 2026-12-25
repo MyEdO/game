@@ -40,8 +40,8 @@ import { overcastSourceOf } from '../engine/overcast';
 import { bonusDeForce } from '../engine/characteristics';
 import { effectiveRange } from '../engine/weaponDamage';
 import {
+  inattaquable,
   isOutOfAction,
-  peutPrendrePourCible,
   refusVerrouDAction,
 } from '../engine/conditions';
 import { cibleImposee, refusActionDepensee, refusDAttaquer, refusHorsDEtatDAgir, refusHorsDeLaCibleImposee, refusPriereImposee } from './refusDuTour';
@@ -70,10 +70,11 @@ import { serveTargetPoste, isPosteManned } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
 import { opsContreUnAdversaire, spellOps, spellOpsVisees, testDeLAuteur, walkFlow } from '../engine/flowCore';
 import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
+import { apercoit } from '../engine/perception';
 import { campOf, type Relation } from '../engine/relations';
 import { corpsQuiPorte, depenserLeMouvement, segmentJoue, prendreToutLeMouvement, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
 import { acteursEnJeu, actorIn, inBattleId } from './monde/combatants';
-import { detenteurDuCiblage } from './targetingHolder';
+import { designationOuverte, detenteurDuCiblage } from './targetingHolder';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { ouvrirLEtape } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -486,10 +487,12 @@ function planDuGeste(get: Get, active: Combatant, target: Combatant, option: Att
     : null;
 }
 
-/** `target` est-il une cible d'attaque de `active` : le camp ADVERSE (camp relatif ; soin et sort ont leurs modes), ou un
- *  combattant que vise sa pulsion d'attaque (`ciblesDePulsion`). LDB 21 l.21 ; #3045 */
+/** `target` est-il une cible d'attaque de `active`, hors de combat compris : le camp ADVERSE (camp relatif ; soin et sort ont
+ *  leurs modes), ou un combattant que vise sa pulsion d'attaque (`ciblesDePulsion`), que rien ne rend inattaquable et qu'il
+ *  aperçoit. LDB 17 l.68 ; LDB 21 l.21 ; #3045 */
 function cibleDAttaque(battle: Pick<BattleState, 'combatants'>, active: Combatant, target: Combatant, cat: Catalogue): boolean {
-  return peutPrendrePourCible(active, target, cat, ciblesDePulsion(active, battle.combatants, cat));
+  return (campOf(target) !== campOf(active) || ciblesDePulsion(active, battle.combatants, cat).some((c) => c.id === target.id))
+    && !inattaquable(target, cat) && apercoit(active, target, cat, 'adversaire');
 }
 
 function attackAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
@@ -896,6 +899,9 @@ const OVERCAST_MODE = {
   },
   commitCombatant: (get, _set, _active, id) => { get().jetRegler('incantation', 'ciblesSupplementaires', ciblesBasculees(get().pendingCast?.extraTargetIds, id)); },
 } satisfies TargetingMode;
+/** Les adversaires que l'étape de désignation ouverte offre (`designationOuverte`). */
+const adversairesEnOption = (get: Get<Jeu>): Combatant[] =>
+  (designationOuverte(get())?.options ?? []).flatMap((o) => { const c = inBattleId(get().battle, o.key); return c ? [c] : []; });
 const CLEAVE_MODE = {
   id: 'frappeMortelle', label: 'Frappe Mortelle', consigne: 'consigne.frappeMortelle', affordance: cleaveAffordance, anneauCandidats: 'hostile',
   candidates: (get) => ciblesDuBalayage(get()),
@@ -905,6 +911,15 @@ const DUAL_MODE = {
   id: 'deuxArmes', label: 'Des deux armes', consigne: 'consigne.deuxArmes', affordance: dualAffordance, anneauCandidats: 'hostile',
   candidates: (get) => ciblesDeLaDoubleFrappe(get()),
   commitCombatant: (get, _set, _active, id) => { get().frapperDeLaSecondeArme(id); },
+} satisfies TargetingMode;
+const DESIGNATION_MODE = {
+  id: 'designation', label: 'Adversaire à désigner', consigne: 'consigne.designation', anneauCandidats: 'hostile',
+  affordance: (get, _active, target) => (adversairesEnOption(get).some((c) => c.id === target.id) ? { kind: 'ok', line: 'dashed', title: 'Désigner', base: 0, mod: 0, dmg: null } : { kind: 'none' }),
+  candidates: (get) => adversairesEnOption(get),
+  commitCombatant: (get, _set, _active, id) => {
+    const etape = designationOuverte(get());
+    if (etape?.options?.some((o) => o.key === id)) get().jetRegler('cascade', 'choix', id, etape.id);
+  },
 } satisfies TargetingMode;
 const TELEPORT_MODE = {
   id: 'teleportation', label: 'Téléportation', consigne: 'consigne.teleportation',
@@ -949,7 +964,7 @@ export const TILE_MODES: readonly TileTargetingMode[] = [TELEPORT_MODE, PUSH_MOD
  *  L'aiguilleur ci-dessous garde SA priorité : cette table ne décide de rien. */
 const MODE_PAR_ID: { readonly [M in IdDeModeDeCiblage]: TargetingMode & { readonly id: M } } = {
   attaque: ATTACK_MODE, incantation: CAST_MODE, bordee: BATTERY_MODE, soins: HEAL_MODE, dissipation: DISPEL_MODE,
-  surincantation: OVERCAST_MODE, frappeMortelle: CLEAVE_MODE, deuxArmes: DUAL_MODE, teleportation: TELEPORT_MODE,
+  surincantation: OVERCAST_MODE, frappeMortelle: CLEAVE_MODE, deuxArmes: DUAL_MODE, designation: DESIGNATION_MODE, teleportation: TELEPORT_MODE,
   poussee: PUSH_MODE, poseDeLaZone: PLACING_MODE,
 };
 
@@ -976,7 +991,7 @@ export function ciblesHorsDeVue(get: Get): globalThis.Set<string> {
 /**
  * Aiguilleur UNIQUE — extrait factuellement des priorités de `cliquerLeCombattant`/`hoverAim` :
  *   pendingCleave > pendingDualStrike > pendingCast.pickingTargets (Surincantation) >
- *   zoneEnPose (cast-zone OU siège) > battle.action ∈ {cast, heal, dispel, battery, teleport} > attack.
+ *   designationOuverte > zoneEnPose (cast-zone OU siège) > battle.action ∈ {cast, heal, dispel, battery, teleport} > attack.
  * `battle.action` (string) et les `pending*` RESTENT l'état sous-jacent (ils gatent aussi mouvement/
  * fin de tour ailleurs) — on n'en DÉRIVE que le mode de ciblage.
  * La TÊTE de cette priorité (les fenêtres qui DÉTIENNENT le ciblage) est la projection de
@@ -990,6 +1005,7 @@ export function currentTargetingMode(get: Get<Jeu>): TargetingMode {
     case 'pendingCleave': return CLEAVE_MODE;
     case 'pendingDualStrike': return DUAL_MODE;
     case 'surincantation': return OVERCAST_MODE;
+    case 'designation': return DESIGNATION_MODE;
     case 'zone': return PLACING_MODE;
     case undefined: break;
     default: return d satisfies never;
