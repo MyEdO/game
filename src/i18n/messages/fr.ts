@@ -5036,6 +5036,8 @@ export const fr = {
   'step.animalNeglige': 'Bête négligée',
   'step.animalSansPitance': 'Bête sans sa pitance',
   'step.animalNegligeSuite': 'Suites de la négligence',
+  'step.voleursDeLaChambreCommune': 'Voleurs de la chambre commune',
+  'step.dormeurVise': 'Dormeur que viserait un voleur : {dormeurs}',
   'step.soinDesAnimaux': 'Soin des animaux',
   'step.recuperation': 'Récupération',
   'step.cauchemars': 'Cauchemars',
