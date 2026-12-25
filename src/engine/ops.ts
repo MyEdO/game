@@ -498,6 +498,8 @@ export type FormuleDe<J> =
   | { parTranche: number; of: FormuleDe<J> }
   /** CORRUPTION du référent, ses points (`Combatant.corruption`). ISS 09 l.49 ; AU2 05 l.205 */
   | { corruption: true }
+  /** Le nombre de mutations (`mutationsComptees`). HEPG 47 l.212 */
+  | { mutations: true }
   /** DOSES de l'objet nommé que le référent a prises ce jour (`Combatant.dosesDuJour`). MSRC 04 l.171 */
   | { dosesDuJour: { id: string } }
   /** PA PORTÉS par le référent, sommés sur ses Localisations (`paPortes`, `engine/armourBypass`). Lustria 53 l.73 */
@@ -559,7 +561,7 @@ export function avantageDeCampSansFiche(avant: Elan, ops: readonly GameOp[], pla
 /** Clés reconnues d'une `Formula` OBJET — SOURCE UNIQUE, alignée sur l'union `Formula` et sur les
  *  branches de `resolveFormula`. Réutilisée par le garde-fou d'intégrité des données
  *  (`src/data/data-wellformed.test.ts`) pour valider les champs Formula des `GameOp` sans re-coder la liste. */
-export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'degatsDuCoup', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'dosesDuJour', 'paPortes', 'paDuBouclier', 'mouvement', 'cransSousLaTaille', 'niveauDuTalent', 'tailleDuLieu', 'mise', 'standing', 'surLaCible'] as const;
+export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'degatsDuCoup', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'mutations', 'dosesDuJour', 'paPortes', 'paDuBouclier', 'mouvement', 'cransSousLaTaille', 'niveauDuTalent', 'tailleDuLieu', 'mise', 'standing', 'surLaCible'] as const;
 
 /** Une valeur est-elle une `Formula` VALIDE — résoluble par `resolveFormula` sans planter ? `number` FINI,
  *  ou objet portant exactement une clé connue (`sum` récursif). PUR. Rejette une string (un `'$indice'`
@@ -2556,6 +2558,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(sansDuree(o), duree.scale === 'adventure' ? undefined : duree);
         break;
       }
+      // Sans `prochainTest`, passif lu par `issuesOffertes` ; avec lui, posé jusqu'au Test qui le prend (`prochainTestDOffice`). HEPG 47 l.175
+      case 'reussiteDOffice': {
+        if (!o.prochainTest) break;
+        const posee = { ...o, prochainTest: { ...o.prochainTest, dr: formuleDuCtx(o.prochainTest.dr, sujets, ctx) } };
+        (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: { scale: 'permanent' }, passive: [structuredClone(posee)] });
+        appliquer(posee);
+        break;
+      }
       case 'grantTrait': {
         if (!viseLeGroupe(o, target, cat)) break; // « les Mort-vivant/Démoniaque gagnent Instable » (Bannissement)
         if (estOpAChoix(o) && ctx.onChoixDOp?.(target, o, choixDuTrait(o.trait.id, target, cat), ctx)) break;
@@ -3672,7 +3682,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         applyActiveEffect(target, {
           ...(mutation ? { grantedMutation: mutation } : {}),
           label: libelleDeValeur(effetDurableSchema, o.effet), bonus: 0, duration, effectId: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort.id } : {}), ...(o.passive ? { passive: structuredClone(o.passive) } : {}),
-          ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}), ...(o.finDeScene ? { finDeScene: true } : {}), ...(o.surPlace && target.pos ? { surPlace: { ...target.pos } } : {}),
+          ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}), ...(o.finDeScene ? { finDeScene: true } : {}), ...(o.surPlace && target.pos ? { surPlace: { ...target.pos } } : {}), ...(o.dansLAire && ctx.aire ? { aire: ctx.aire } : {}),
         }, remplaces, cat);
         absorber(remplaces);
         const { durationRounds: _rounds, durationMinutes: _minutes, durationHours: _heures, jusquALaFinDuProchainTour: _tour, finDeRencontre: _rencontre, ...posee } = o;
@@ -3940,7 +3950,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'statutAuxTests':
       case 'statutDouble':
       case 'disponibilite':
-      case 'reussiteDOffice':
+      case 'decalageDeMeteo':
+      case 'determinationAuTestEtendu':
       case 'desertionALaRelache':
       case 'refusDeServir':
       case 'visionNocturne':
@@ -3958,7 +3969,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `etatTenace` : lu par le retrait au repos (`pionsRetirables`) et le verrou d'État (`raisonVerrouEtat`).
         // `marcheSousEtat` : lu par `partSousLesEtats` ; `esquiveInterdite` : lu par `sansEsquive`.
         // `statutDouble` : lu par `modificateursDeStatut` (`engine/skills.ts`) ; `disponibilite` : par `noyau/merchantFlow.ts`.
-        // `reussiteDOffice` : lu par `issuesOffertes` (`engine/issueDeSeance.ts`).
+        // `decalageDeMeteo` : lu par `decalageDeMeteoDesVoyageurs` (`noyau/compagnies.ts`) ; `determinationAuTestEtendu` : par `noyau/determinationDuJet.ts`.
         // `statutAuxTests` : lu par `statutAuTest` (`engine/social.ts`).
         // `issueDeSeance` : lu par `issuesOffertes` (`engine/issueDeSeance.ts`).
         // `jetDeTraitDivise` : lu par `rollThreshold` (`diviseurDuJetDeTrait`).

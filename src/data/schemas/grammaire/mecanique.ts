@@ -338,6 +338,9 @@ const MESSAGE_DUREE_DE_DIVINITE = 'durée EXCLUSIVE : « durationHours » (heure
 
 /** Forme d'une `zone`. */
 export const zoneShapeSchema = enumNomme({ disc: 'disque', wall: 'mur' });
+/** La barrière d'une zone, de Sort ou de scène : elle arrête les Groupes `blockGroups`, ou tout le monde sans eux
+ *  (`barrierTilesFor`, `noyau/monde/zones.ts`). HEPG 47 l.212 */
+export const barriereDeZoneSchema = nommerChamps(z.strictObject({ blockGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional() }), { blockGroups: { label: "groupes bloqués", texte: { regime: "technique" } } });
 
 /** Le DR qu'une échelle ou un palier lit ; absent : celui du Test courant. LRCC 23 l.235 ; LDB 47 l.17 ; LDB 42 l.13 */
 const DRS_DU_LANCER = { incantation: "du Test d'Incantation", option: 'alloué à l’option du Sort' } as const;
@@ -2487,8 +2490,22 @@ const DECLARATIONS_D_OPS = {
    *  `engine/skills.ts`). ADE3 17 l.19 */
   statutDouble: nommerChamps(z.strictObject({ op: z.literal('statutDouble') }), { op: { label: "opération" } }),
   /** `reussiteDOffice` — passif : le porteur réussit d'office, opposé ou non, un Test des Compétences `skills` qu'il a raté ou
-   *  n'a pas encore lancé, sans usage compté (`issuesOffertes`, `engine/issueDeSeance.ts`). ADE3 16 l.19 */
-  reussiteDOffice: nommerChamps(z.strictObject({ op: z.literal('reussiteDOffice'), skills: refs('skill', { min: 1 }) }), { op: { label: "opération" }, skills: { label: "Compétences", texte: { regime: "technique" } } }),
+   *  n'a pas encore lancé, sans usage compté (`issuesOffertes`, `engine/issueDeSeance.ts`). ADE3 16 l.19
+   *  `prochainTest` : posée, elle ne vaut que pour le premier Test qu'elle couvre, réussi avec son `dr`, une fois (`prochainTestDOffice`) :
+   *  de ses `skills`, hors de `sauf`, ou du contexte `ouContexte`. HEPG 47 l.175, l.181 */
+  reussiteDOffice: nommerChamps(z.strictObject({
+    op: z.literal('reussiteDOffice'), skills: refs('skill', { min: 1 }),
+    prochainTest: nommerChamps(z.strictObject({ dr: formulaSchema, sauf: listeSansCle(z.array(refOuSpec('skill')).min(1)).optional(), ouContexte: contexteDeTestSchema.optional() }), {
+      dr: { label: 'DR de la réussite', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
+      sauf: { label: 'sauf ces Compétences' }, ouContexte: { label: 'ou un Test de ce contexte' },
+    }).optional(),
+  }), { op: { label: "opération" }, skills: { label: "Compétences", texte: { regime: "technique" } }, prochainTest: { label: 'au prochain Test seulement' } }),
+  /** `decalageDeMeteo` — passif : ce que le porteur ajoute à chaque dé des tables de météo, en mer comme à terre
+   *  (`decalageDeMeteoDesVoyageurs`, `noyau/compagnies.ts`). HEPG 46 l.73 */
+  decalageDeMeteo: nommerChamps(z.strictObject({ op: z.literal('decalageDeMeteo'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "décalage du dé" } }),
+  /** `determinationAuTestEtendu` — passif : le porteur peut dépenser sa Détermination pour ignorer les pénalités de ses Blessures
+   *  critiques à un Test étendu (`refusDeDepenserLaDetermination`, `noyau/determinationDuJet.ts`). HEPG 45 l.73 */
+  determinationAuTestEtendu: nommerChamps(z.strictObject({ op: z.literal('determinationAuTestEtendu') }), { op: { label: "opération" } }),
   /** `disponibilite` — passif : ce modificateur s'ajoute aux Tests de Disponibilité que fait le groupe du porteur
    *  (`noyau/merchantFlow.ts`). ADE3 16 l.19 */
   disponibilite: nommerChamps(z.strictObject({ op: z.literal('disponibilite'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "modificateur" } }),
@@ -3182,7 +3199,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     onCross: executeesDe(liens.op()).optional(),
     perRound: executeesDe(liens.op()).optional(),
     crossTest: z.lazy(() => flowTestSchema).optional(),
-    barrier: z.boolean().optional(),
+    barrier: barriereDeZoneSchema.optional(),
     gate: z.literal('profane').optional(),
     noCorruption: z.boolean().optional(),
     durationRounds: formulaSchema.optional(),
@@ -3196,16 +3213,17 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
    *  jusqu'à ce que `leverLEffetDurable` le lève, sinon pour `durationRounds` Rounds ou jusqu'à la fin du prochain Turn de
    *  l'auteur des ops (`jusquALaFinDuProchainTour`) ; le même effet de même échéance est remplacé. `finDeRencontre` : il
    *  ne sort pas de la rencontre, comme toute échéance au Turn. `finDeScene` : il ne sort pas de la
-   *  scène. `surPlace` : il n'agit que sur la case où il fut posé. `passive` : ce que le porteur en tient tant qu'il dure.
+   *  scène. `surPlace` : il n'agit que sur la case où il fut posé. `dansLAire` : il prend fin hors de l'aire de
+   *  son Sort (HEPG 46 l.243). `passive` : ce que le porteur en tient tant qu'il dure.
    *  `surLeSort` : le Sort que l'effet désigne ; chaque Sort a le sien. HEPG 47 l.59 ;
    *  CRB 047 l.89 ; DPG 26 l.31 ; CRB 021 l.63 ; CRB 021 l.199 ; LDB 10 l.364 ; Salzenmund 65 l.90 ; HEPG 44 l.195 */
   effetDurable: marquerProduit(nommerChamps(z.strictObject({
-    op: z.literal('effetDurable'), effet: effetDurableSchema, ...CHAMPS_D_ECHEANCE, durationMinutes: formulaSchema.optional(), durationHours: formulaSchema.optional(), finDeRencontre: z.literal(true).optional(), finDeScene: z.literal(true).optional(), surPlace: z.literal(true).optional(), passive: liens.passifs().optional(),
+    op: z.literal('effetDurable'), effet: effetDurableSchema, ...CHAMPS_D_ECHEANCE, durationMinutes: formulaSchema.optional(), durationHours: formulaSchema.optional(), finDeRencontre: z.literal(true).optional(), finDeScene: z.literal(true).optional(), surPlace: z.literal(true).optional(), dansLAire: z.literal(true).optional(), passive: liens.passifs().optional(),
     /** La mutation que l'effet porte, détachée avec lui. SKC 23 l.67 */
     mutation: ref('mutation').optional(),
     surLeSort: ref('spell').optional(), ...champsDuModExecute,
   }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE), {
-    op: { label: "opération" }, effet: { label: "effet durable" }, surLeSort: { label: 'Sort que l’effet désigne', texte: { regime: 'technique' } }, mutation: { label: "mutation portée", texte: { regime: "technique" } }, ...META_D_ECHEANCE, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' }, finDeScene: { label: 'jusqu’à la sortie de la scène' }, surPlace: { label: 'sur place', hint: 'Il n’agit que tant que le porteur reste sur la case où il fut posé' }, passive: { label: "passifs" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' },
+    op: { label: "opération" }, effet: { label: "effet durable" }, surLeSort: { label: 'Sort que l’effet désigne', texte: { regime: 'technique' } }, mutation: { label: "mutation portée", texte: { regime: "technique" } }, ...META_D_ECHEANCE, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' }, finDeScene: { label: 'jusqu’à la sortie de la scène' }, surPlace: { label: 'sur place', hint: 'Il n’agit que tant que le porteur reste sur la case où il fut posé' }, dansLAire: { label: 'tant que la cible reste dans l’aire' }, passive: { label: "passifs" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' },
   }), 'declarationsDOpsRecursives', 'effetDurable'),
   augmentWeapon: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('augmentWeapon'),
@@ -4613,8 +4631,9 @@ export const extendedTestSchema = nommerChamps(z.strictObject({
   /** ENJEU du Test (#1117) — l'enjeu d'un document (`stakeRefSchema`), résolu par `resolveStake` et
    *  affiché par la modale du Round. Authorable par site ; à défaut, l'applier pose celui du Test étendu. */
   stake: stakeRefSchema.optional(),
+  ...champsDuDRAjoute,
   reussite: executeesDe(z.lazy((): z.ZodType<GameOpAuteur> => gameOpSchema)).optional(),
-}).refine((e) => !e.flag || !e.reussite, { path: ['reussite'], message: 'le drapeau est au groupe, `reussite` au porteur : l’un ou l’autre' }).superRefine(nommerCeQueTesteLeJet), { reussite: { label: 'à la réussite' }, type: { label: "type"  }, ...metaDesChamps(jetSchema, { exigees: true }), ...metaDesChamps(decisionDuTestSchema, { exigees: true }), label: { label: "libellé" , texte: { regime: "designation"} }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), flag: { label: "drapeau" , texte: { regime: "technique"} }, stake: { label: "enjeu" } });
+}).refine((e) => !e.flag || !e.reussite, { path: ['reussite'], message: 'le drapeau est au groupe, `reussite` au porteur : l’un ou l’autre' }).superRefine(nommerCeQueTesteLeJet), { reussite: { label: 'à la réussite' }, ...metaDuDRAjoute, type: { label: "type"  }, ...metaDesChamps(jetSchema, { exigees: true }), ...metaDesChamps(decisionDuTestSchema, { exigees: true }), label: { label: "libellé" , texte: { regime: "designation"} }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), flag: { label: "drapeau" , texte: { regime: "technique"} }, stake: { label: "enjeu" } });
 
 /** Options de `noeudTest` — ce qu'un document RESSERRE sur le nœud partagé, jamais un spread. */
 export interface OptionsNoeudTest {
@@ -4954,6 +4973,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   offTerrainMod: 'Hors de son terrain (M imposé, ±DR)',
   statutDouble: 'Bonus et pénalités de Statut doublés',
   reussiteDOffice: 'Réussite d’office à des Tests',
+  decalageDeMeteo: 'Décaler les dés de météo',
+  determinationAuTestEtendu: 'Détermination contre les Critiques à un Test étendu',
   disponibilite: 'Modif. des Tests de Disponibilité',
   statutAuxTests: 'Échelons de Statut en plus à des Tests sociaux',
   issueDeSeance: 'Issue d’un Test au choix, une fois par séance',

@@ -199,7 +199,7 @@ describe('Chaque refus est nommé', () => {
     const { banc, acteur } = ouvrirSur(EN_ZONE);
     const [nuee] = cle(EN_ZONE, 'nuee');
     prendre(banc, nuee);
-    expect(refusDesOptionsDeSurincantation(banc.getState(), [nuee, CLE_DU_TALENT])).toEqual({ motif: 'poseEnDouble', pose: 'zone' });
+    expect(refusDesOptionsDeSurincantation(banc.getState(), [nuee, CLE_DU_TALENT])).toEqual({ motif: 'poseEnDouble', pose: 'remplace' });
     prendre(banc, CLE_DU_TALENT);
     expect(prises(banc)).toEqual([CLE_DU_TALENT]);
     banc.getState().jetValider('incantation');

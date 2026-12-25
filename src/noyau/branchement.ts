@@ -11,6 +11,8 @@
 import type { Get, Set } from './flowTypes';
 import { setConditionGainedHook, setWoundsLostHook, finDEffet, removeActiveEffects } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
+import { prochainTestDOffice } from '../engine/issueDeSeance';
+import type { ActiveEffect } from '../engine/types';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
@@ -77,9 +79,26 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   setClotureDeCascade((done) => dispatchCascadeDone(get, set, done));
 }
 
+/** Retire à l'acteur `id` ceux de ses effets `pris` qu'un jet vient de consommer, leur fin dite au journal. CRB 024 l.50-54 ; HEPG 47 l.175 */
+function consommerLesEffets(get: Get, set: Set, id: string, effets: readonly ActiveEffect[] | undefined, pris: readonly ActiveEffect[]): void {
+  const rangs = new Set(pris.map((e) => (effets ?? []).indexOf(e)));
+  if (!rangs.size) return;
+  let dit: Applique = [];
+  set(ecrireActeur(get(), id, (x) => {
+    const porteur = structuredClone(x);
+    const siens = porteur.activeEffects ?? [];
+    const portes: Applique = [];
+    const echus = removeActiveEffects(porteur, (e) => rangs.has(siens.indexOf(e)), portes, get().catalogue);
+    dit = [...echus.map((e) => finDEffet(porteur, e)), ...portes];
+    return porteur;
+  }));
+  get().ecrireAuJournal(dit);
+}
+
 /** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), et les sources qu'il y apporte (`apportsDuPorteur`),
  *  lus sur l'état sous son catalogue ; les jetons à usage unique qui ont servi lui sont retirés (`removeActiveEffects`),
- *  leur fin dite au journal. Les sources du porteur restent sur le jet, même à solde nul. Un porteur qu'aucun siège humain
+ *  leur fin dite au journal (`consommerLesEffets`) ; un Test dont la réussite lui est acquise la prend, sans rien d'autre
+ *  (`prochainTestDOffice`, HEPG 47 l.175). Les sources du porteur restent sur le jet, même à solde nul. Un porteur qu'aucun siège humain
  *  ne tient y engage ses usages de séance (`usageDeLIA`). CRB 024 l.50-54 ; CRB 021 l.514, l.652 */
 function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible): ReturnType<ModulateurDesJets> {
   const { teste } = jet;
@@ -87,6 +106,11 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   const s = get();
   const c = porteurDuJet(s, jet);
   if (!c && !cible.sources.length) return undefined;
+  const acquise = c && prochainTestDOffice(c, { skill: teste.skill, contexte: jet.contexte }, s.catalogue);
+  if (acquise) {
+    consommerLesEffets(get, set, c.id, c.activeEffects, acquise.effets);
+    return { roll, dr: 0, solde: 0, reussite: acquise.dr };
+  }
   const usage = c && usageDeLIA(s, c, jet, cible);
   if (usage) engagerLUsage(get, set, c.id, 'reussite' in usage ? usage.reussite.de : { category: 'talents', id: usage.id });
   if (usage && 'reussite' in usage) return { roll, dr: 0, solde: 0, reussite: usage.reussite.sl };
@@ -95,19 +119,7 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   if (echec || (c && isDoubleRoll(roll) && rateSurDouble(c, jet, s.catalogue))) return { roll, dr: 0, solde: 0, echec: true, ...changee };
   const m = avantageDuTest(c, q, roll, cibleM, s.catalogue);
   if (!m) return cibleM === cible ? undefined : { roll, dr: 0, solde: 0, ...changee };
-  const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));
-  if (c && consommes.size) {
-    let dit: Applique = [];
-    set(ecrireActeur(get(), c.id, (x) => {
-      const porteur = structuredClone(x);
-      const effets = porteur.activeEffects ?? [];
-      const portes: Applique = [];
-      const echus = removeActiveEffects(porteur, (e) => consommes.has(effets.indexOf(e)), portes, s.catalogue);
-      dit = [...echus.map((e) => finDEffet(porteur, e)), ...portes];
-      return porteur;
-    }));
-    get().ecrireAuJournal(dit);
-  }
+  if (c) consommerLesEffets(get, set, c.id, c.activeEffects, m.consommes);
   return { roll: m.roll, dr: m.dr, solde: m.solde, ...changee };
 }
 

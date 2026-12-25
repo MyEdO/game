@@ -1247,6 +1247,8 @@ export interface PendingActivity extends PendingBase, CibleMesuree, MetaDuPrix {
   /** Son Test étendu : progression (avant ce jet) et cible. */
   drBefore?: number;
   drTarget?: number;
+  /** Le héros y ignore ses pénalités de Critique (`testEtenduSansCritiques`). HEPG 45 l.73 */
+  critiquesIgnorees?: true;
   /** Apprentissage particulier (LDB 23 l.66-72) : clé du Talent visé (`cleDuTalentAApprendre`) + coûts (débités MÊME sur échec), le prix
    *  du tuteur porté en `MetaDuPrix`. */
   talent?: IdDeTalentAApprendre;

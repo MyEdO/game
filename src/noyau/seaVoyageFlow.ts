@@ -41,7 +41,7 @@ import { preparerLEntretienQuotidien } from './horloge';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { calculerLePasDExposition } from './expositionAMaladie';
 import { etapesDeContagion } from './contagion';
-import { avecLaRouteFinie } from './compagnies';
+import { avecLaRouteFinie, decalageDeMeteoDesVoyageurs } from './compagnies';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import {
   caleSecheDuLieu,
@@ -1423,6 +1423,7 @@ function etapesDeLaMeteo(get: Get): BuiltCascadeStep[] {
   const { seasonMod, warmSeaMod, windTickThreshold, windTicksPerDay } = meteoDeMer(catalogue);
   const saison = seasonMod.saisons[currentSeason(gameTime, catalogue)];
   const merChaude = merChaudeSurLaRoute(worldMap, plan.routeId) ? warmSeaMod : 0;
+  const duBord = decalageDeMeteoDesVoyageurs(get(), 'groupe');
   const stake = stakeRef('voyage', METEO_EN_MER, undefined, catalogue);
   const commun = { worldOwner: true, icon: 'voyage/vague' } as const;
   const steps: BuiltCascadeStep[] = [];
@@ -1431,7 +1432,7 @@ function etapesDeLaMeteo(get: Get): BuiltCascadeStep[] {
     if (axe === 'vent' && plan.sea?.weather) { steps.push(etapeDuVentVariable(windTickThreshold, windTicksPerDay)); continue; }
     pousseSi(steps, tableStep({
       ...commun, id: tableDeLAxe(axe), kind: METEO_EN_MER, label: t(`step.seaWeather.${axe}`), stake,
-      table: { tableId: tableDeLAxe(axe), mod: saison + (AXES_D_UNE_MER_CHAUDE.has(axe) ? merChaude : 0), clamp: 'plage' },
+      table: { tableId: tableDeLAxe(axe), mod: saison + duBord + (AXES_D_UNE_MER_CHAUDE.has(axe) ? merChaude : 0), clamp: 'plage' },
     }));
   }
   imposees.forEach(({ aggravation }, rang) => aggravation && pousseSi(steps, dieStep({

@@ -3,6 +3,7 @@ import { apportsDeLaFiche, type ApportsDuPorteur, type JetDUneFiche, type Partie
 import { isEngaged } from '../engine/engagement';
 import { evalCondition } from '../engine/flowCore';
 import { soldeDuTest } from '../engine/reverseToken';
+import { prochainTestDOffice } from '../engine/issueDeSeance';
 import { possesses } from '../engine/skills';
 import type { JugeDesConditions } from '../engine/talentsPossedes';
 import {
@@ -126,8 +127,10 @@ export function modulationDuJet(s: PartieLue, jet: JetDuPorteur, cible: Cible): 
 export const soldeAttendu = (s: PartieLue, jet: JetDuPorteur, cible: Cible): number => jetModule(s, jet, cible).modulation.solde;
 
 /** La probabilité (0 à 1) de réussite du jet neuf `jet` contre `cible` (`jetModule`) : la fréquence que rendrait le dé.
- *  CRB 024 l.50-54 */
+ *  CRB 024 l.50-54 ; HEPG 47 l.175 */
 export function chancesDuJet(s: PartieLue, jet: JetDuPorteur, cible: Cible): number {
+  const porteur = porteurDuJet(s, jet);
+  if (porteur && prochainTestDOffice(porteur, { skill: jet.teste.skill, contexte: jet.contexte }, catalogueDu(s))) return 1;
   const j = jetModule(s, jet, cible);
   return j.echec ? 0 : probabiliteDeReussite(j.cible, undefined, catalogueDu(s), j.modulation);
 }

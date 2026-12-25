@@ -1057,6 +1057,8 @@ export interface SortSurLaCible {
   chosenTableRolls?: number;
   formeChoisie?: string;
   sourceSpell?: OpsCtx['sourceSpell'];
+  /** L'aire du Sort (`aireDuSort`). HEPG 46 l.243 */
+  aire?: OpsCtx['aire'];
   /** Blessure Critique choisie par le lanceur. LDB 46 l.30 */
   critWound: boolean;
   /** Le dé qui fait échouer le Sort sur la cible, déjà tombé, jumeau d'`AttackResult.sauvegarde`. ADE II 04 l.479 */
@@ -1644,6 +1646,8 @@ export interface PendingExtendedTest extends PendingBase, Omit<CibleMesuree, 'fo
   /** Le temps que prend chaque Round, en minutes, compté à la clôture ; l'arrêt en joue alors l'issue et le temps.
    *  ADE3 24 l.17 */
   minutesParRound?: number;
+  /** Le meneur y ignore ses pénalités de Critique (`testEtenduSansCritiques`). HEPG 45 l.73 */
+  critiquesIgnorees?: true;
 }
 
 /** Jet ATTAQUANT FIGÉ d'une étape `testDeclenche` OPPOSÉE (Assommante : Force du porteur vs Résistance

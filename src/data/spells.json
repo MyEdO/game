@@ -11881,7 +11881,7 @@
               {
                 "op": "zone",
                 "shape": "disc",
-                "barrier": true,
+                "barrier": {},
                 "gate": "profane",
                 "noCorruption": true,
                 "perRound": [
@@ -62832,6 +62832,195 @@
       },
       "unit": "minutes"
     },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "elementaires-2",
+            "label": "Deux élémentaires",
+            "dr": 3,
+            "remplace": true,
+            "effects": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "navire",
+                    "who": "target"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "navire",
+                      "ops": [
+                        {
+                          "op": "shipCritical",
+                          "location": {
+                            "id": "greement"
+                          },
+                          "count": 1
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "zone",
+                        "shape": "disc",
+                        "mouvement": {
+                          "table": {
+                            "id": "vdm-mouvements-du-vortex"
+                          },
+                          "nombre": 2
+                        }
+                      },
+                      {
+                        "op": "narrative",
+                        "text": "You can move the elemental 2d10 yards per Round while concentrating, otherwise it moves like a *random vortex* spell (see **Winds of Magic**, page 21)."
+                      },
+                      {
+                        "op": "narrative",
+                        "text": "Within 50 yards of the elemental, Visibility improves one level, and Wind intensity drops one level (**Sea of Claws**, page 106)."
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "elementaires-3",
+            "label": "Trois élémentaires",
+            "dr": 6,
+            "remplace": true,
+            "effects": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "navire",
+                    "who": "target"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "navire",
+                      "ops": [
+                        {
+                          "op": "shipCritical",
+                          "location": {
+                            "id": "greement"
+                          },
+                          "count": 1
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "zone",
+                        "shape": "disc",
+                        "mouvement": {
+                          "table": {
+                            "id": "vdm-mouvements-du-vortex"
+                          },
+                          "nombre": 3
+                        }
+                      },
+                      {
+                        "op": "narrative",
+                        "text": "You can move the elemental 2d10 yards per Round while concentrating, otherwise it moves like a *random vortex* spell (see **Winds of Magic**, page 21)."
+                      },
+                      {
+                        "op": "narrative",
+                        "text": "Within 50 yards of the elemental, Visibility improves one level, and Wind intensity drops one level (**Sea of Claws**, page 106)."
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "elementaires-4",
+            "label": "Quatre élémentaires",
+            "dr": 9,
+            "remplace": true,
+            "effects": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "navire",
+                    "who": "target"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "navire",
+                      "ops": [
+                        {
+                          "op": "shipCritical",
+                          "location": {
+                            "id": "greement"
+                          },
+                          "count": 1
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "zone",
+                        "shape": "disc",
+                        "mouvement": {
+                          "table": {
+                            "id": "vdm-mouvements-du-vortex"
+                          },
+                          "nombre": 4
+                        }
+                      },
+                      {
+                        "op": "narrative",
+                        "text": "You can move the elemental 2d10 yards per Round while concentrating, otherwise it moves like a *random vortex* spell (see **Winds of Magic**, page 21)."
+                      },
+                      {
+                        "op": "narrative",
+                        "text": "Within 50 yards of the elemental, Visibility improves one level, and Wind intensity drops one level (**Sea of Claws**, page 106)."
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -62879,7 +63068,7 @@
               },
               {
                 "op": "narrative",
-                "text": "Within 50 yards of the elemental, Visibility improves one level, and Wind intensity drops one level (**Sea of Claws**, page 106). For every +3 SL, you may summon one extra elemental."
+                "text": "Within 50 yards of the elemental, Visibility improves one level, and Wind intensity drops one level (**Sea of Claws**, page 106)."
               }
             ]
           }
@@ -63039,9 +63228,9 @@
           "sec": "cn-10",
           "secOcc": 1,
           "b0": 4,
-          "b1": 1,
           "finSec": "overcasting",
           "finSecOcc": 1,
+          "b1": 1,
           "sum": "f9e2e8868a609e7d"
         }
       ]
@@ -63203,9 +63392,9 @@
           "sec": "duration-willpower-bonus-rounds",
           "secOcc": 1,
           "b0": 0,
-          "b1": 1,
           "finSec": "overcasting",
           "finSecOcc": 2,
+          "b1": 1,
           "sum": "0127d003024e9a70"
         }
       ]
@@ -63679,9 +63868,9 @@
           "sec": "target-1",
           "secOcc": 2,
           "b0": 2,
-          "b1": 1,
           "finSec": "overcasting",
           "finSecOcc": 3,
+          "b1": 1,
           "sum": "3589984462d24635"
         }
       ]
@@ -63786,11 +63975,18 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "grantTrait",
-                      "trait": {
-                        "id": "peur",
-                        "value": 1
-                      }
+                      "op": "effetDurable",
+                      "effet": "brume-effrayante",
+                      "dansLAire": true,
+                      "passive": [
+                        {
+                          "op": "grantTrait",
+                          "trait": {
+                            "id": "peur",
+                            "value": 1
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -63820,16 +64016,23 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "incomingAttackMod",
-                  "mode": "distance",
-                  "amount": -20
-                },
-                {
-                  "op": "skillMod",
-                  "skill": {
-                    "id": "discretion"
-                  },
-                  "mod": 20
+                  "op": "effetDurable",
+                  "effet": "brumes-tournoyantes",
+                  "dansLAire": true,
+                  "passive": [
+                    {
+                      "op": "incomingAttackMod",
+                      "mode": "distance",
+                      "amount": -20
+                    },
+                    {
+                      "op": "skillMod",
+                      "skill": {
+                        "id": "discretion"
+                      },
+                      "mod": 20
+                    }
+                  ]
                 }
               ]
             }
@@ -63843,7 +64046,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Targets who leave the Area of Effect lose its protection. The mist does not move and dissipates if you stop concentrating."
+                "text": "The mist does not move and dissipates if you stop concentrating."
               }
             ]
           }
@@ -64362,9 +64565,9 @@
           "sec": "target-1-sword",
           "secOcc": 1,
           "b0": 2,
-          "b1": 3,
           "finSec": "overcasting",
           "finSecOcc": 1,
+          "b1": 3,
           "sum": "aa558194fa204609"
         }
       ]
@@ -64441,6 +64644,7 @@
             "id": "dr-2",
             "label": "Le prochain Test d’Incantation aussi",
             "dr": 2,
+            "remplace": true,
             "effects": {
               "kind": "effet",
               "effet": {
@@ -64448,8 +64652,27 @@
                 "on": "target",
                 "ops": [
                   {
+                    "op": "reussiteDOffice",
+                    "skills": [
+                      "savoir",
+                      "langue"
+                    ],
+                    "prochainTest": {
+                      "dr": {
+                        "sl": true
+                      },
+                      "sauf": [
+                        {
+                          "id": "langue",
+                          "spec": "magick"
+                        }
+                      ],
+                      "ouContexte": "incantation"
+                    }
+                  },
+                  {
                     "op": "narrative",
-                    "text": "The target can use the auto-success on their next Casting Test."
+                    "text": "There must be a reasonable in-game explanation for having been exposed to the knowledge in question."
                   }
                 ]
               }
@@ -64483,8 +64706,26 @@
         "on": "target",
         "ops": [
           {
+            "op": "reussiteDOffice",
+            "skills": [
+              "savoir",
+              "langue"
+            ],
+            "prochainTest": {
+              "dr": {
+                "sl": true
+              },
+              "sauf": [
+                {
+                  "id": "langue",
+                  "spec": "magick"
+                }
+              ]
+            }
+          },
+          {
             "op": "narrative",
-            "text": "The target's next Lore or non-magical Language Test automatically succeeds with +SL equal to your Casting Test. There must be a reasonable in-game explanation for having been exposed to the knowledge in question."
+            "text": "There must be a reasonable in-game explanation for having been exposed to the knowledge in question."
           }
         ]
       }
@@ -64498,9 +64739,9 @@
           "sec": "duration-instant",
           "secOcc": 1,
           "b0": 1,
-          "b1": 1,
           "finSec": "overcasting",
           "finSecOcc": 2,
+          "b1": 1,
           "sum": "1ade42392bd58ec2"
         }
       ]
@@ -64672,6 +64913,54 @@
     },
     "surincantation": [
       {
+        "options": [
+          {
+            "id": "purete",
+            "label": "Pureté",
+            "dr": 0,
+            "remplace": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "onCross": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "times": {
+                            "of": {
+                              "surLaCible": {
+                                "mutations": true
+                              }
+                            },
+                            "factor": 6
+                          }
+                        },
+                        "onlyGroups": [
+                          "mutants"
+                        ],
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      }
+                    ],
+                    "barrier": {
+                      "blockGroups": [
+                        "demon"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
         "condition": {
           "kind": "all",
           "of": [
@@ -64730,7 +65019,7 @@
     ],
     "effects": {
       "kind": "choix",
-      "invite": "La zone reçoit l’un de ces effets : oubli, pureté, surveillance ou franchise",
+      "invite": "La zone reçoit l’un de ces effets : oubli, surveillance ou franchise",
       "alternative": true,
       "oui": {
         "kind": "effet",
@@ -64747,7 +65036,7 @@
       },
       "non": {
         "kind": "choix",
-        "invite": "La zone reçoit l’un de ces effets : oubli, pureté, surveillance ou franchise",
+        "invite": "La zone reçoit l’un de ces effets : oubli, surveillance ou franchise",
         "alternative": true,
         "oui": {
           "kind": "effet",
@@ -64757,40 +65046,22 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "**Purity:** Suffer (Mutations x 6) Damage ignoring Toughness Bonus and Armour Points. Daemons cannot enter the Area of Effect."
+                "text": "**Surveillance:** You can see the space within the Area of Effect by spending a Round to concentrate."
               }
             ]
           }
         },
         "non": {
-          "kind": "choix",
-          "invite": "La zone reçoit l’un de ces effets : oubli, pureté, surveillance ou franchise",
-          "alternative": true,
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "**Surveillance:** You can see the space within the Area of Effect by spending a Round to concentrate."
-                }
-              ]
-            }
-          },
-          "non": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "**Truthfulness:** No lies can be spoken within the Area of Effect."
-                }
-              ]
-            }
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "**Truthfulness:** No lies can be spoken within the Area of Effect."
+              }
+            ]
           }
         }
       }

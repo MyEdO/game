@@ -46,7 +46,16 @@ import {
   settlementSchema,
 } from '../grammaire/valeurs';
 import { joursDeReassortSchema, licencesDeGuildeSchema, majorationDAchatSchema, tauxDeRachatSchema } from '../defs/merchants';
-import { conditionSchema, executeesDe, lecturesDuDR, porteeDeCotisationSchema, prixSchema, testDeSceneSansVoiesSchema, variante } from '../grammaire/mecanique';
+import {
+  barriereDeZoneSchema,
+  conditionSchema,
+  executeesDe,
+  lecturesDuDR,
+  porteeDeCotisationSchema,
+  prixSchema,
+  testDeSceneSansVoiesSchema,
+  variante,
+} from '../grammaire/mecanique';
 import {
   dotationDeTexteSchema,
   navalTraitRefSchema,
@@ -88,7 +97,7 @@ import { parcoursDe, refusDuParcours, type ParcoursDeCarriere } from '../../../e
 import { texteDeLaFaute } from '../../../engine/fauteDeDonnee';
 import { refusDeLaFiche } from '../../../engine/heroDeFiche';
 import { ficheDeHerosSchema, partDeLaFiche, type FicheDeHerosEcrite } from '../grammaire/ficheDeHeros';
-import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID } from '../grammaire/sousListes';
+import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID } from '../grammaire/sousListes';
 import { listeCle, marquerCollection, marqueDeRecord, ouvrirPortees } from '../grammaire/collection-cle';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { proseNommee } from '../grammaire/prose';
@@ -851,8 +860,7 @@ export const sceneEffectZoneSchema = nommerChamps(z.strictObject({
   onCross: executeesDe().optional(),
   perRound: executeesDe().optional(),
   crossTest: testDeSceneSansVoiesSchema.optional(),
-  /** BARRIÈRE : `blockGroups` vide/absent = bloque tout le monde ; sinon ids de Groupes. */
-  barrier: nommerChamps(z.strictObject({ blockGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional() }), { blockGroups: { label: "groupes bloqués" , texte: { regime: "technique"} } }).optional(),
+  barrier: barriereDeZoneSchema.optional(),
   z: z.number().optional(),
   couvre: couvreSchema.optional(),
   /** #3834 : le rendu qui la montre tant qu'elle dure ; absent, la zone ne se voit pas (un piège caché). */

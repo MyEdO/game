@@ -243,12 +243,13 @@ export const surincantationSchema = listeSansCle(z.array(groupeDeSurincantationS
 }));
 
 /** Refuse, sous `chemin`, un rebond en trop entre les effets `deBase` et les `options`, et la zone d'une option qui s'ajoute à
- *  celle du sort. Deux options à zone s'excluent au lancement (`poseEnDouble`). HEPG 42 l.53 */
+ *  celle du sort. Deux options à zone, ou qui remplacent l'effet du sort, s'excluent au lancement (`optionsEnTrop`).
+ *  HEPG 42 l.53 ; HEPG 46 l.133 */
 export function refuserLesPosesEnTrop(ctx: z.RefinementCtx, chemin: (string | number)[], deBase: unknown, options: readonly { remplace?: true; effects?: unknown; epreuve?: { effects?: unknown } }[]): void {
   for (const [op, nom] of [['zone', 'une zone'], ['chain', 'un rebond']] as const) {
     const porte = (effets: unknown): boolean => !opsRetenues(effets, (n) => n.op === op).next().done;
     const porteuses = options.filter((o) => porte([o.effects, o.epreuve?.effects]));
-    if ((porteuses.length > 1 && (op === 'chain' || porte(deBase))) || (porte(deBase) && porteuses.some((o) => !o.remplace)))
+    if ((porteuses.length > 1 && op === 'chain') || (porte(deBase) && porteuses.some((o) => !o.remplace)))
       ctx.addIssue({ code: 'custom', path: chemin, message: `le sort et ses options jouent au plus ${nom} : une seule option en pose, avec « remplace » si le sort en pose déjà.` });
   }
 }

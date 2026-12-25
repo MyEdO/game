@@ -131,7 +131,15 @@ import { COND } from '../engine/conditions';
 import type { ConditionId } from '../engine/types';
 import { entreeDeFait } from '../engine/faits';
 import { t } from '../i18n';
-import { avecLaRouteFinie, effectifDeLaCompagnie, effectifDesVoyageurs, enPartance, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
+import {
+  avecLaRouteFinie,
+  decalageDeMeteoDesVoyageurs,
+  effectifDeLaCompagnie,
+  effectifDesVoyageurs,
+  enPartance,
+  positionDuGroupe,
+  type VoyageursDuTrajet,
+} from './compagnies';
 import {
   dureParSesEtapes,
   ecrireLEtatDEtape,
@@ -1029,7 +1037,7 @@ function etapeDeMeteo(get: Get, voyageurs: VoyageursDuTrajet, index: number, kmF
   pousseSi(steps, tableStep({
     id: `${STAGE_WEATHER_STEP_ID}${suffixeDEtape(index)}`, kind: STAGE_WEATHER_KIND, worldOwner: true, icon: 'voyage/vague',
     label: t('step.stageWeather'),
-    table: { tableId: stageWeatherTableId(saison.id), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(worldMap, routeId, catalogue) + (travelPlan?.prochaineMeteo?.mod ?? 0)) },
+    table: { tableId: stageWeatherTableId(saison.id), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(worldMap, routeId, catalogue) + (travelPlan?.prochaineMeteo?.mod ?? 0) + decalageDeMeteoDesVoyageurs(get(), voyageurs)) },
     stake: stakeRef('voyage', STAGE_WEATHER_KIND, undefined, catalogue),
     meta: { ...metaDeLEtape(get, voyageurs, index, kmFin), saison: saison.id },
   }));

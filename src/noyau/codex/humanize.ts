@@ -299,6 +299,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('degatsDuCoup' in f) return t('codex.f.degatsDuCoup');
   if ('blessuresMax' in f) return t('codex.f.blessuresMax');
   if ('corruption' in f) return t('codex.f.corruption');
+  if ('mutations' in f) return t('codex.f.mutations');
   if ('dosesDuJour' in f) return t('codex.f.dosesDuJour', { objet: refLabel('trappings', f.dosesDuJour, undefined, cat) });
   if ('paPortes' in f) return t('codex.f.paPortes');
   if ('paDuBouclier' in f) return t('codex.f.paDuBouclier');
@@ -1257,6 +1258,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         + (o.finDeRencontre ? t('codex.op.effetDurable.finDeRencontre') : '')
         + (o.finDeScene ? t('codex.op.effetDurable.finDeScene') : '')
         + (o.surPlace ? t('codex.op.effetDurable.surPlace') : '')
+        + (o.dansLAire ? t('codex.op.dansLAire') : '')
         + (o.mutation ? t('codex.op.effetDurable.mutation', { mutation: refLabel('mutations', o.mutation, undefined, cat) }) : '')
         + (o.passive?.length ? t('codex.op.effetDurable.passif', { effets: o.passive.map((op) => humanizeOp(op, cat)).join(' ; ') }) : '')
         + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
@@ -1358,7 +1360,15 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'marcheSousEtat': return t('codex.op.marcheSousEtat', { etat: refLabel('etats', o.etat, undefined, cat) });
     case 'esquiveInterdite': return t('codex.op.esquiveInterdite');
     case 'statutDouble': return t('codex.op.statutDouble');
-    case 'reussiteDOffice': return t('codex.op.reussiteDOffice', { competences: o.skills.map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') });
+    case 'reussiteDOffice': {
+      const competences = o.skills.map((id) => refLabel('skills', { id }, undefined, cat)).join(', ');
+      return !o.prochainTest ? t('codex.op.reussiteDOffice', { competences })
+        : t('codex.op.reussiteDOffice.prochain', { competences, dr: humanizeFormula(o.prochainTest.dr, cat) })
+          + (o.prochainTest.sauf ? t('codex.op.reussiteDOffice.sauf', { competences: o.prochainTest.sauf.map((s) => refLabel('skills', s, undefined, cat)).join(', ') }) : '')
+          + (o.prochainTest.ouContexte ? t('codex.op.reussiteDOffice.ouContexte', { contexte: libelleDeValeur(contexteDeTestSchema, o.prochainTest.ouContexte) }) : '');
+    }
+    case 'decalageDeMeteo': return t('codex.op.decalageDeMeteo', { mod: avecSigne(o.mod) });
+    case 'determinationAuTestEtendu': return t('codex.op.determinationAuTestEtendu');
     case 'disponibilite': return t('codex.op.disponibilite', { mod: avecSigne(o.mod) });
     case 'statutAuxTests': return t('codex.op.statutAuxTests', { echelons: o.echelons, s: plural(o.echelons, '', 's'), competences: o.competences.map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') });
     case 'traitSuspendu': return t('codex.op.traitSuspendu', { trait: refLabel('traits', o.trait, undefined, cat) });

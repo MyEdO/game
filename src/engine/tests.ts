@@ -659,9 +659,9 @@ export function issueAgregee(sl: number, success: boolean): Pick<TestResult, 'sl
   return { sl: enDR(sl), success: enVerdict(success) };
 }
 
-/** La `cible` décalée de `modifier` sur sa valeur : ce qu'elle aurait été sans (ou avec) un modificateur. */
-export function avecModificateur(cible: Cible, modifier: number): Cible {
-  return fabriquerCible({ ...cible, valeur: cible.valeur + modifier });
+/** La `cible` décalée de `modifier` sur sa valeur, de `dr` sur son DR : ce qu'elle aurait été sans (ou avec) un modificateur. */
+export function avecModificateur(cible: Cible, modifier: number, dr = 0): Cible {
+  return fabriquerCible({ ...cible, valeur: cible.valeur + modifier, dr: cible.dr + dr });
 }
 
 /** Le verdict NATUREL d'un jet rangé (son dé contre sa cible ; un jet forcé est réussi), quand sa rangée en porte un

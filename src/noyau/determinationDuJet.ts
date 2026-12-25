@@ -13,9 +13,17 @@ import type { OptionDeDetermination } from './combatSlice';
 import type { ChoixNomme } from './reglages';
 import type { IdDeCombattant } from './designations';
 import { fenetreDuJeu } from './combatAuto';
-import { bandeCourante } from './rollFlowSpecs';
+import { bandeCourante, testeDuTestEtendu } from './rollFlowSpecs';
 import { actorIn } from './monde/combatants';
-import { refusDeDetermination } from '../engine/conditions';
+import { poseDeterminationCanceller, refusDeDetermination } from '../engine/conditions';
+import { passifsPosesSur } from '../engine/suspension';
+import { testValue } from '../engine/skills';
+import { avecModificateur, cibleDe, clampTarget, contexteDuJet, sansCibleMesuree, type CibleMesuree } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
+import { RULE_REF } from '../engine/ruleRefs';
+import type { JetDUneFiche } from '../engine/apportsDeLaFiche';
+import { apportsDuPorteur } from './soldeDuJet';
+import { rangeesDuRoundCourant } from './progresEtendu';
 import { subitLIvresse } from '../engine/passifsDIvresse';
 import { catalogueDu } from '../engine/catalogueDu';
 import { depenseOfferteDe, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -25,6 +33,7 @@ import { nomEnVue } from './visionDuGroupe';
 import { testDeSortie } from './sortieDeLEtat';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 
 const DEPENSER = 'depenserLaDetermination';
 
@@ -49,6 +58,52 @@ export function refusDImmunite(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: C
   return refusDeDetermination(porteur, undefined, catalogueDu(s)) ?? (jet || s.battle ? undefined : { motif: 'determinationHorsCombat' });
 }
 
+/** Le Test étendu ouvert de `porteur` dont sa Détermination ignore les pénalités de Critique (op passive
+ *  `determinationAuTestEtendu`) : celui d'une scène ou la séance d'un ouvrage ; `null` sans lui. HEPG 45 l.73 */
+function testEtenduDuPorteur(s: Jeu, porteur: Combatant): { lance: boolean } | null {
+  if (!passifsPosesSur(porteur).some((o) => o.op === 'determinationAuTestEtendu')) return null;
+  const { pendingExtendedTest: scene, pendingActivity: seance } = s;
+  if (scene?.actorId === porteur.id) return { lance: !!rangeesDuRoundCourant(scene)[0]?.result };
+  return seance?.drTarget != null && seance.heroId === porteur.id ? { lance: seance.roll != null } : null;
+}
+
+/** Le Test étendu ouvert de `porteur` (`testEtenduDuPorteur`) sans les pénalités de ses Blessures critiques : ce qu'elles ôtent à
+ *  sa valeur et à son DR (`poseDeterminationCanceller`) rendu à sa cible, pour tous ses Rounds, le jeteur arrêté comme par
+ *  `jetImmunise` ; `null` quand elles n'y pèsent pas ou s'y ignorent déjà. PUR. HEPG 45 l.73 */
+export function testEtenduSansCritiques(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant): Partial<Pick<Jeu, 'pendingExtendedTest' | 'pendingActivity' | 'pendingCascade'>> | null {
+  if (!testEtenduDuPorteur(s, porteur)) return null;
+  const cat = catalogueDu(s);
+  const libre = structuredClone(porteur);
+  poseDeterminationCanceller(libre, { scale: 'rounds', left: 1 }, porteur.label, [], cat);
+  const { pendingExtendedTest: scene, pendingActivity: seance, pendingCascade: pc } = s;
+  const rendre = (p: CibleMesuree, jet: JetDUneFiche): { valeur: number; mesure: CibleMesuree } | null => {
+    const cible = cibleDe(p);
+    const lue = (c: Combatant) => ({ valeur: testValue(c, jet.teste, undefined, cat), dr: apportsDuPorteur(s, jet, c, cible).dr });
+    const [avec, sans] = [lue(porteur), lue(libre)];
+    const valeur = Math.max(0, sans.valeur - avec.valeur);
+    const dr = Math.max(0, sans.dr - avec.dr);
+    if (!valeur && !dr) return null;
+    return { valeur, mesure: clampTarget(avecModificateur(cible, valeur, dr), getTestPolicy(cat), cat) };
+  };
+  if (scene?.actorId === porteur.id) {
+    const rendu = scene.critiquesIgnorees ? null : rendre(scene, { teste: testeDuTestEtendu(scene) });
+    if (!rendu) return null;
+    const fige = pc && { ...pc, participants: pc.participants.map((st, i) => (i === pc.cursor ? (({ candidats: _candidats, voie: _voie, voies: _voies, ...reste }) => reste)(st) : st)) };
+    return { pendingExtendedTest: { ...sansCibleMesuree(scene), ...rendu.mesure, critiquesIgnorees: true }, ...(fige ? { pendingCascade: fige } : {}) };
+  }
+  const rendu = !seance || seance.critiquesIgnorees ? null : rendre(seance.ligne, { teste: seance.teste, ...contexteDuJet(seance) });
+  if (!seance || !rendu) return null;
+  const source = RULE_REF.determination;
+  const mods = [...seance.ligne.mods, ...(rendu.valeur ? [{ label: refLabel(source.category, source, undefined, cat), value: rendu.valeur, famille: 'jet' as const, ref: source }] : [])];
+  return { pendingActivity: { ...seance, target: rendu.mesure.target, ligne: { ...sansCibleMesuree(seance.ligne), ...rendu.mesure, mods }, critiquesIgnorees: true } };
+}
+
+/** Le refus d'ignorer les Critiques au Test étendu `test` de `porteur` : avant son dé, quand ils y pèsent, une fois. HEPG 45 l.73 */
+function refusAuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, { lance }: { lance: boolean }): RaisonDuRefus | null {
+  if (lance) return { motif: 'jetFerme', fermeture: 'jetLance' };
+  return refusDeDetermination(porteur, undefined, catalogueDu(s)) ?? (testEtenduSansCritiques(s, porteur) ? null : { motif: 'jetFerme', fermeture: 'nonOffert' });
+}
+
 /** Les étapes à venir, au slot ou parquées, dont `acteur` décide ou lance. */
 export const etapesQuiAttendent = (s: Jeu, acteur: Combatant) =>
   [...(s.pendingCascade ? [s.pendingCascade] : []), ...s.suspendedCascades].flatMap((c) => c.participants.slice(c.cursor)).filter((e) => e.actorId === acteur.id);
@@ -56,8 +111,11 @@ export const etapesQuiAttendent = (s: Jeu, acteur: Combatant) =>
 /** Refus de dépenser la Détermination de `porteur` pour `option` (l'État `etat` à retirer) : verdict UNIQUE du verbe
  *  `depenserLaDetermination` et de son offre `gesteDeDetermination`, d'abord l'offre de la dépense par l'édition de la
  *  partie (`characteristics.options`), puis le choix dû qui attend `porteur` (`CascadeStepMeta.alternative`), dont il est
- *  peut-être le prix. LDB 17 l.59-61 ; LDB 09 l.487 ; CRB 025 l.11 ; VDM 02 l.612 */
+ *  peut-être le prix ; au Test étendu ouvert de qui le peut, les Critiques s'ignorent en toute édition et hors combat
+ *  (`testEtenduDuPorteur`, HEPG 45 l.73). LDB 17 l.59-61 ; LDB 09 l.487 ; CRB 025 l.11 ; VDM 02 l.612 */
 export function refusDeDepenserLaDetermination(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, option: OptionDeDetermination, etat?: string): RaisonDuRefus | null {
+  const etendu = option === 'ignorerLesCritiques' ? testEtenduDuPorteur(s, porteur) : null;
+  if (etendu) return refusAuTestEtendu(s, porteur, etendu);
   if (!depenseOfferteDe('determination', option, catalogueDu(s))) return { motif: 'jetFerme', fermeture: 'nonOffert' };
   if (etapesQuiAttendent(s, porteur).some((e) => e.meta?.alternative)) return { motif: 'mainTenue' };
   return (option === 'immuniserALaPsychologie' ? refusDImmunite(s, porteur)
@@ -68,7 +126,8 @@ export function refusDeDepenserLaDetermination(s: Jeu & Partial<CatalogueDeLaPar
 
 /** L'offre de la Détermination dans la fenêtre d'un jet : contre la Psychologie qui s'y joue, le porteur, chacun fermé par
  *  son refus (`refusDImmunite`), l'immunité pour seule option, sans État ; au Test de sortie d'un État (`testDeSortie`),
- *  son porteur, le retrait pour seule option, cet État. */
+ *  son porteur, le retrait pour seule option, cet État ; au Test étendu de qui le peut (`testEtenduDuPorteur`), lui, les
+ *  Critiques ignorés pour seule option. */
 export interface FenetreDeDetermination {
   porteur: ChoixNomme<IdDeCombattant>;
   option: ChoixNomme<OptionDeDetermination>;
@@ -78,14 +137,17 @@ export interface FenetreDeDetermination {
 const libelle = (parametre: string): string => garanti(libelleDuParametre(DEPENSER, parametre), parametre, 'libellé de la dépense de Détermination');
 
 /** La fenêtre de la Détermination quand l'étape d'un Test de scène, d'une bande ou d'une sortie d'État tient la main : ses
- *  porteurs sont le testeur, chaque rangée de la bande ; `null` hors d'elles. PUR. */
+ *  porteurs sont le testeur, chaque rangée de la bande ; celle d'un Test étendu ou d'une séance d'ouvrage, pour qui y ignore ses
+ *  Critiques ; `null` hors d'elles. PUR. */
 export function fenetreDeDetermination(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreDeDetermination | null {
-  const etape = fenetreDuJeu(s)?.etape;
-  if (!etape) return null;
+  const { etape, cle } = fenetreDuJeu(s) ?? {};
+  const etendu = etape?.jet === 'testEtendu' ? s.pendingExtendedTest?.actorId : cle === 'activite' ? s.pendingActivity?.heroId : undefined;
+  const auTestEtendu = etendu === undefined ? undefined : actorIn(s, etendu);
+  if (auTestEtendu ? !testEtenduDuPorteur(s, auTestEtendu) : !etape) return null;
   const sortie = testDeSortie(s);
-  const ids = sortie ? [sortie.porteur.id] : etape.jet === 'test' ? [s.pendingTest?.actorId] : bandeCourante(s) === etape ? (etape.participants ?? []).filter((p) => p.interactive !== false).map((p) => p.id) : null;
+  const ids = auTestEtendu ? [auTestEtendu.id] : sortie ? [sortie.porteur.id] : !etape ? null : etape.jet === 'test' ? [s.pendingTest?.actorId] : bandeCourante(s) === etape ? (etape.participants ?? []).filter((p) => p.interactive !== false).map((p) => p.id) : null;
   if (!ids) return null;
-  const option: OptionDeDetermination = sortie ? 'retirerUnEtat' : 'immuniserALaPsychologie';
+  const option: OptionDeDetermination = auTestEtendu ? 'ignorerLesCritiques' : sortie ? 'retirerUnEtat' : 'immuniserALaPsychologie';
   const options = ids.flatMap((id) => {
     const c = id ? actorIn(s, id) : undefined;
     return c ? [{ valeur: c.id, libelle: garanti(nomEnVue(s, c.id), c.id, 'porteur de la Détermination'), refus: refusDeDepenserLaDetermination(s, c, option, sortie?.etat) }] : [];

@@ -15784,6 +15784,25 @@
             },
             "difficulty": "complexe",
             "drCible": 10,
+            "bonusSL": [
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "entreprise-temple",
+                    "entreprise-ordre",
+                    "entreprise-domaine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "bibliotheque"
+                  }
+                },
+                "dr": 2,
+                "label": "Bibliothèque"
+              }
+            ],
             "reussite": [
               {
                 "op": "effetDurable",
@@ -15928,6 +15947,25 @@
             },
             "difficulty": "complexe",
             "drCible": 10,
+            "bonusSL": [
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "entreprise-temple",
+                    "entreprise-ordre",
+                    "entreprise-domaine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "bibliotheque"
+                  }
+                },
+                "dr": 2,
+                "label": "Bibliothèque"
+              }
+            ],
             "reussite": [
               {
                 "op": "effetDurable",
@@ -16072,6 +16110,25 @@
             },
             "difficulty": "complexe",
             "drCible": 10,
+            "bonusSL": [
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "entreprise-temple",
+                    "entreprise-ordre",
+                    "entreprise-domaine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "bibliotheque"
+                  }
+                },
+                "dr": 2,
+                "label": "Bibliothèque"
+              }
+            ],
             "reussite": [
               {
                 "op": "effetDurable",
@@ -16216,6 +16273,25 @@
             },
             "difficulty": "complexe",
             "drCible": 20,
+            "bonusSL": [
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "entreprise-temple",
+                    "entreprise-ordre",
+                    "entreprise-domaine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "bibliotheque"
+                  }
+                },
+                "dr": 2,
+                "label": "Bibliothèque"
+              }
+            ],
             "reussite": [
               {
                 "op": "effetDurable",
@@ -16360,6 +16436,25 @@
             },
             "difficulty": "difficile",
             "drCible": 20,
+            "bonusSL": [
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "entreprise-temple",
+                    "entreprise-ordre",
+                    "entreprise-domaine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "bibliotheque"
+                  }
+                },
+                "dr": 2,
+                "label": "Bibliothèque"
+              }
+            ],
             "reussite": [
               {
                 "op": "effetDurable",
@@ -18608,16 +18703,15 @@
                       "etats": [
                         "aveugle"
                       ]
+                    },
+                    {
+                      "op": "determinationAuTestEtendu"
                     }
                   ]
                 },
                 {
                   "op": "narrative",
                   "text": "You gain divine sight. You can see the shapes of objects or creatures in your mind's eye, but not colours, facial expressions, or fine details, save in crafted objects."
-                },
-                {
-                  "op": "narrative",
-                  "text": "You can use Resolve to ignore Critical Wound penalties on Extended Tests (such as *Crafting* Endeavours)."
                 }
               ]
             }
@@ -18969,63 +19063,128 @@
             "difficulty": "intermediaire"
           },
           "reussite": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "ops": [
-                {
-                  "op": "effetDurable",
-                  "effet": "oeil-de-la-tempete",
-                  "durationHours": {
-                    "sum": [
-                      {
-                        "dice": {
-                          "n": 1,
-                          "sides": 10
+            "kind": "choix",
+            "invite": "Ajouter 1 à chaque dé de météo, ou le retrancher",
+            "alternative": true,
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "oeil-de-la-tempete",
+                    "durationHours": {
+                      "sum": [
+                        {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        {
+                          "dice": {
+                            "n": {
+                              "sl": true
+                            },
+                            "sides": 10
+                          }
                         }
+                      ]
+                    },
+                    "passive": [
+                      {
+                        "op": "magieSure",
+                        "contre": "interruption"
                       },
                       {
-                        "dice": {
-                          "n": {
-                            "sl": true
-                          },
-                          "sides": 10
-                        }
+                        "op": "ignoreStatePenalties",
+                        "etats": [
+                          "extenue"
+                        ],
+                        "skills": [
+                          "focalisation"
+                        ]
+                      },
+                      {
+                        "op": "ignoreStatePenalties",
+                        "etats": [
+                          "extenue"
+                        ],
+                        "contexte": "incantation"
+                      },
+                      {
+                        "op": "decalageDeMeteo",
+                        "mod": 1
                       }
                     ]
                   },
-                  "passive": [
-                    {
-                      "op": "magieSure",
-                      "contre": "interruption"
-                    },
-                    {
-                      "op": "ignoreStatePenalties",
-                      "etats": [
-                        "extenue"
-                      ],
-                      "skills": [
-                        "focalisation"
+                  {
+                    "op": "narrative",
+                    "text": "You recover *Fatigued* Conditions in half the normal time that has been decided by the GM"
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "oeil-de-la-tempete",
+                    "durationHours": {
+                      "sum": [
+                        {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        {
+                          "dice": {
+                            "n": {
+                              "sl": true
+                            },
+                            "sides": 10
+                          }
+                        }
                       ]
                     },
-                    {
-                      "op": "ignoreStatePenalties",
-                      "etats": [
-                        "extenue"
-                      ],
-                      "contexte": "incantation"
-                    }
-                  ]
-                },
-                {
-                  "op": "narrative",
-                  "text": "You recover *Fatigued* Conditions in half the normal time that has been decided by the GM"
-                },
-                {
-                  "op": "narrative",
-                  "text": "When rolling on a Weather table (see **Sea of Claws**, page 106 or **Deft Steps Light Fingers**, page 114), you may add or subtract 1 from all die rolls."
-                }
-              ]
+                    "passive": [
+                      {
+                        "op": "magieSure",
+                        "contre": "interruption"
+                      },
+                      {
+                        "op": "ignoreStatePenalties",
+                        "etats": [
+                          "extenue"
+                        ],
+                        "skills": [
+                          "focalisation"
+                        ]
+                      },
+                      {
+                        "op": "ignoreStatePenalties",
+                        "etats": [
+                          "extenue"
+                        ],
+                        "contexte": "incantation"
+                      },
+                      {
+                        "op": "decalageDeMeteo",
+                        "mod": -1
+                      }
+                    ]
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "You recover *Fatigued* Conditions in half the normal time that has been decided by the GM"
+                  }
+                ]
+              }
             }
           },
           "echec": {
