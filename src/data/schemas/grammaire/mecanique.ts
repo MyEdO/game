@@ -3541,7 +3541,13 @@ const compareSubjectSchema = z.union([
   nommerChamps(z.strictObject({ who: actorRefSchema, dosesDuJour: ref('trapping') }), { who: { label: "acteur" }, dosesDuJour: { label: "doses prises ce jour" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, ecart: ecartDeStatutSchema }), { who: { label: "acteur" }, ecart: { label: "écart de Statut avec l’autre acteur" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, ecartAvecLeLieu: z.literal('echelon') }), { who: { label: "acteur" }, ecartAvecLeLieu: { label: "écart d’Échelon avec l’établissement où se tient le groupe" } }),
-  nommerChamps(z.strictObject({ who: actorRefSchema, jauge: ref('jauge', undefined, 'personnage') }), { who: { label: "acteur" }, jauge: { label: "score de la jauge" } }),
+  nommerChamps(z.strictObject({ who: actorRefSchema, jauge: ref('jauge') }).check(raffinementDeCatalogue((lire) => {
+    const catalogue = lire.catalogueLu('jauge');
+    return ({ jauge: { id } }, ctx) => {
+      const jauge = entreeDe('jauges', id, catalogue());
+      if (jauge?.porteur === 'navire' || jauge?.porteur === 'lieu') ctx.addIssue({ code: 'custom', path: ['jauge', 'id'], message: `« ${jauge.label} » n’est pas une jauge d’acteur.` });
+    };
+  })), { who: { label: "acteur" }, jauge: { label: "score de la jauge" } }),
 ]);
 /** La valeur d'une Caractéristique (ou de son Bonus) d'un acteur, à son `factor`. */
 const valeurDeCaracteristiqueSchema = nommerChamps(z.strictObject({ who: actorRefSchema, characteristic: charKeySchema, bonus: z.boolean().optional(), factor: z.number().optional() }), { who: { label: "acteur"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" }, factor: { label: "facteur" } });
@@ -4521,7 +4527,7 @@ export const effectOnSchema = enumNomme({
   temoins: 'les adversaires qui le voient',
   invocation: 'les créatures que le même sort a invoquées',
   aBord: 'les autres occupants de son véhicule',
-  sonVehicule: 'le véhicule dont il tient une station',
+  sonVehicule: 'le véhicule dont il tient une station, ou lui-même s’il en est un',
 });
 
 /** CIBLE(S) d'un effet déclenché : le porteur (`soi`), l'autre partie de l'événement (`victime` : la victime touchée,
@@ -4530,7 +4536,8 @@ export const effectOnSchema = enumNomme({
  *  `grapplingWith` — la « victime absorbée » de l'Absorption pour la digestion/redirection), les adversaires qui le voient
  *  (`temoins`, ADE II 04 l.256), les créatures que le porteur
  *  a invoquées par le sort source de l'effet (`invocation`, LSS 55 l.49), ceux qui tiennent une station à bord du véhicule du
- *  porteur, sauf lui et les bêtes qui le tirent (`aBord`, SWC 05 l.107), ce véhicule lui-même (`sonVehicule`, EW 18 l.9), ou —
+ *  porteur, sauf lui et les bêtes qui le tirent (`aBord`, SWC 05 l.107), ce véhicule lui-même (`sonVehicule`, EW 18 l.9) — d'un porteur qui est un véhicule,
+ *  ses gens et lui (DPG 30 l.117) —, ou —
  *  géométrie — TOUS les combattants à `radiusMeters` d'un centre (l'arc d'Azyr :
  *  `{ near: 'victime', radiusMeters: 2 }`). Le centre lui-même et le porteur sont exclus, sauf
  *  `centreCompris` qui inclut le CENTRE seul : avec `near:'soi'` le centre est le porteur, avec

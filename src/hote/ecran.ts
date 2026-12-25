@@ -171,6 +171,10 @@ import {
   libelleDeLUnite,
   depenseOfferteDe,
   verbeDeJetDe,
+  etatDeLaJauge,
+  jaugesTenues,
+  palierDeLaJauge,
+  shipOfCrew,
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { avecSigne, enScore } from '../lib/avecSigne';
@@ -1947,9 +1951,21 @@ const mouvementEnJetons = ([restant, total]: readonly [number, number], echelle:
   ],
 });
 
+/** La réserve du véhicule qu'est `porteur`, ou qui le porte, parmi `combattants` : hors de sa plage sûre, en `alerte` ; en détail,
+ *  le palier sous elle. EW 18 l.7-15 ; DPG 30 l.117 */
+function reserveDeLActif(combattants: readonly Combatant[], porteur: Combatant, cat: Catalogue): Puce[] {
+  const coque = shipOfCrew(combattants, porteur.id) ?? porteur;
+  const reserve = jaugesTenues(coque, cat).find((j) => j.surete);
+  if (!reserve?.surete) return [];
+  const { min, max } = reserve.surete;
+  const { score } = etatDeLaJauge(coque.jauges, reserve);
+  const bas = palierDeLaJauge(reserve, min - 1);
+  return [puce('reserve', reserve.label, t('ecran.jauge', { courant: score, max }), bas ? t('ecran.reserve.auBas', { score: min - 1, palier: bas.label }) : null, score < min || score > max ? 'alerte' : 'neutre')];
+}
+
 /** L'actif du combat : son nom, son portrait, ses Blessures en jauge tant qu'il n'a pas ses emplacements rapides
  *  (`avecRapides` : ses Blessures se lisent alors sous son portrait dans l'ordre du tour, #6296), son Mouvement en
- *  jetons (`mouvementEnJetons`), puis son Avantage, son Action et chacun de ses États en puces ; les armes qu'il tient
+ *  jetons (`mouvementEnJetons`), puis son Avantage, son Action, la réserve du véhicule qu'il est ou qui le porte et chacun de ses États en puces ; les armes qu'il tient
  *  (`armesDuCombattant`), chacune à sa main et à son dessin, ses réserves sur un Test (`reservesDuPorteur`), et le
  *  rechargement de l'arme que son tour recharge (`rechargeDuTour`) : le cumul de son porteur sur le seuil que le flux
  *  vise (`seuilDeRecharge`). LDB 62 l.335 ; CRB 086 l.296 */
@@ -1968,6 +1984,7 @@ function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: No
       mouvementEnJetons(actif.mouvement, echelleDe(etat.scene)),
       puce('avantage', libelleDeLUnite('nom', undefined, actif.uniteDElan), String(actif.avantage)),
       puce('action', t('ecran.action'), t(`ecran.action.${actif.action}`), null, actif.action === 'libre' ? 'reussite' : 'neutre'),
+      ...reserveDeLActif(b.combatants, porteur, cat),
       ...etatsEnPuces(actif.etats, cat),
     ],
     ...(arme.length ? { arme } : {}),

@@ -268,7 +268,7 @@ export interface ActorView {
   age?: number;
   /** Points de Destin (`Combatant.fate`), absents d'un porteur qui n'en a pas. LDB 17 l.9 */
   destin?: number;
-  /** Score de chaque jauge de personnage (`jauges.json`), sa base sans état, lu par `compare` via `{who, jauge}`. */
+  /** Score de chaque jauge que tient l'acteur, personnage ou véhicule (`jauges.json`), sa base sans état, lu par `compare` via `{who, jauge}`. */
   jauges?: Readonly<Record<string, number>>;
   /** Statut effectif devant un public, les ids de ses Groupes (`actorStatus`), lu par `compare` via `{who, ecart}`. Absent sans
    *  carrière. LDB 08 l.9-11 ; DPG 19 l.101 */

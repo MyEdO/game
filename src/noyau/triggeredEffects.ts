@@ -16,7 +16,9 @@ import { t as tr } from '../i18n';
 import { elanDe } from '../engine/elan';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { bordDe, vehiculeDeBord } from './monde/shipPostes';
+import { bordDe, shipOfCrew, vehiculeDeBord } from './monde/shipPostes';
+import { tireLaCoque } from '../engine/shipCritical';
+import { isVehicle } from '../engine/coque';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { qualityRefLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -94,7 +96,7 @@ import { lieuDuGroupe } from './worldMap';
 import { pushDie, surfaceOf } from './rollSeam';
 import { battleRng } from './battleRng';
 import { jaugesTenues } from '../engine/jauges';
-import { autresDuLien, porteurParId, possessionEnJeu, tientLeTour } from './monde/combatants';
+import { autresDuLien, porteurParId, porteursDuGroupe, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, isEngaged, resteEngageAuRoundSuivant } from '../engine/engagement';
 import { cranDeTaille } from '../engine/size';
@@ -349,6 +351,14 @@ export function freeAttackSourcesOf(
  *  les ids que ce dé départage, sa face `n` désignant le `n`-ième. */
 type Ciblage = { cibles: Combatant[] } | { demande: DemandeDe; candidats?: string[] };
 
+/** Les gens vivants à bord de la coque `coque` : son équipage en bataille, sauf qui la tire (`tireLaCoque`) ; ceux du groupe pour
+ *  celle du trajet ; personne pour une autre. */
+function vivantsABord(s: Jeu, coque: Combatant, cat: Catalogue): Combatant[] {
+  const gens = s.battle?.combatants.some((c) => c.id === coque.id) ? s.battle.combatants.filter((c) => shipOfCrew(s.battle!.combatants, c.id)?.id === coque.id && !tireLaCoque(c, cat))
+    : s.travelPlan?.vehicle?.id === coque.id ? porteursDuGroupe(s) : [];
+  return gens.filter((c) => !c.dead);
+}
+
 /** Combattants visés par `eff` selon son `on` (le porteur, la victime touchée, ou TOUS ceux Engagés
  *  avec lui — Sang corrosif : « tous ceux qui sont Engagés avec elle », alliés compris). PUR : les dés du rayon et de la
  *  cible au hasard se lisent dans `ctx.des`, le premier qui manque est rendu en demande. Un seul candidat ne se tire pas. */
@@ -357,6 +367,10 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
   if (on === 'soi') return { cibles: [actor] };
   if (on === 'victime') return { cibles: victim ? [victim] : [] };
   if (on === 'maitre') return { cibles: possessionEnJeu(get(), actor.id) ? autresDuLien(get(), actor) : [] };
+  if (isVehicle(actor)) { // DPG 30 l.117
+    if (on === 'aBord') return { cibles: vivantsABord(get(), actor, cat) };
+    if (on === 'sonVehicule') return { cibles: [actor] };
+  }
   const battle = get().battle;
   if (!battle) return { cibles: [] };
   if (on === 'empoigne') { // les adversaires EMPOIGNÉS par le porteur (`grapplingWith`) — la victime absorbée
@@ -712,7 +726,8 @@ export function ciblesDeLEffet(
     // d'`onKill`, hors de combat par définition. Les déclencheurs
     // de FRONTIÈRE de round (`onRoundEnd`/`onRoundStart`) filtrent eux-mêmes les hors-combat côté appelant.
     // Le `maitre` éprouvé l'est jusqu'à sa mort (`autresDuLien`). ADE3 70 l.49
-    && !(isOutOfAction(t, cat) && t.id !== actor.id && eff.on !== 'maitre' && trigger !== 'onKill')
+    // Les gens d'une coque (`vivantsABord`) le subissent évanouis. LDB 18 l.346
+    && !(isOutOfAction(t, cat) && t.id !== actor.id && eff.on !== 'maitre' && trigger !== 'onKill' && !(eff.on === 'aBord' && isVehicle(actor)))
     // Effet OPT-IN (`optional`, RAW « Vous pouvez… » — Contrôle de la Frénésie LDB 10) : seul un porteur
     // SURFACÉ décide (`surfaceOf` — le siège qui le tient, quel qu'il soit, en cadence manuelle ; fin de
     // Round : sauté par le bus, COLLECTÉ en étape de CHOIX par

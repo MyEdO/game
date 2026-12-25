@@ -1,7 +1,18 @@
 /** Horloge de jeu : l'avance du temps et ce qui la suit hors combat (#668, #T2, #T3). */
 import type { RaisonDuRefus } from '../engine/journal';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, fireScheduledEffects, MAIN_RENDUE, pushReveal } from './combatEffects';
-import { echeancesDuPas, type EcheanceDHorloge, type ExpositionRetenue, jouerLEcheance, jouerLesExpositions, releverLesCadences } from './clockHooks';
+import {
+  echeancesDuPas,
+  type EcheanceDHorloge,
+  type ExpositionRetenue,
+  jouerLEcheance,
+  jouerLesExpositions,
+  pasDeLaReserve,
+  porteurDeLEcheance,
+  releverLesCadences,
+  reserveEpuisee,
+} from './clockHooks';
+import { persistHullWounds } from './seaVoyageFlow';
 import { touchActors } from './combatOrParty';
 import { dissipationsEnAttente, purgerLHorlogeAuRound, purgeSurAvanceDHorloge, vieillirAuNouvelAn } from './upkeep';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
@@ -9,7 +20,7 @@ import { isWeatherWarded } from '../engine/exposure';
 import { temperatureDef, weatherCondition } from '../engine/travelStages';
 import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { meteoDuLieu } from './meteoDuLieu';
-import { groupeEnJeu, porteurParId } from './monde/combatants';
+import { groupeEnJeu } from './monde/combatants';
 import type { Cloture } from './pendings';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { compteurDeSequence } from './cascade';
@@ -56,7 +67,7 @@ export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees)
 function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], minutes: number, dejaRetenues: readonly ExpositionRetenue[]): void {
   let retenues = [...dejaRetenues];
   for (const [i, echeance] of echeances.entries()) {
-    const h = porteurParId(get(), echeance.porteur);
+    const { h, coque } = porteurDeLEcheance(get, echeance.porteur);
     const suivante: EcheanceDHorloge | undefined = echeances[i + 1];
     const derniere = suivante?.porteur !== echeance.porteur || suivante.minute !== echeance.minute;
     if (!h || h.dead) {
@@ -73,6 +84,7 @@ function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], mi
     }
     if (derniere && !purgeSuspendue) retenues = [];
     set(touchActors(get()));
+    if (coque) persistHullWounds(get, set, coque);
     if (comptePorteursDeSuite(get()) > avant) {
       confierLaSuite(set, [{ verbe: 'echeancesDHorloge', restantes: echeances.slice(purgeSuspendue ? i : i + 1), minutes, retenues }]);
       return;
@@ -105,7 +117,7 @@ function avancerAvecEntretien(get: Get, set: Set, restantes: number, reprise?: E
     // Un remède encore actif à minuit peut expirer avant l’arrivée, même en une journée.
     const minuit = (jour + 1) * MINUTES_PER_DAY;
     const couper = !s.battle && s.gameTime + restantes > minuit && momentDeLaRecuperation(s.catalogue) === 'finDuJour';
-    const minutes = reprise?.minutes ?? (couper ? minuit - s.gameTime : restantes);
+    const minutes = reprise?.minutes ?? pasDeLaReserve(get, couper ? minuit - s.gameTime : restantes);
     if (!reprise) {
       restantes -= minutes;
       get().avancerLHorloge(minutes);
@@ -206,7 +218,8 @@ function pasDeLAttente(get: Get, minutes: number): { duree: number; echeance?: E
   return { duree: fin - s.gameTime, ...(heros.length ? { echeance: { heros, temperature } } : {}) };
 }
 
-/** CRB 037 l.55-59. Résoudre chaque bande à son heure, avant de courir le délai mortel. */
+/** CRB 037 l.55-59. Résoudre chaque bande à son heure, avant de courir le délai mortel. L'attente s'arrête à la minute où la
+ *  réserve d'une coque s'épuise (`pasDeLaReserve`) : le reste n'est pas joué. DPG 30 l.117 */
 function poursuivreLAttente(get: Get, set: Set, minutes: number, echeance?: EcheanceDExposition): void {
   while (minutes > 0 || echeance) {
     const avant = comptePorteursDeSuite(get());
@@ -220,8 +233,9 @@ function poursuivreLAttente(get: Get, set: Set, minutes: number, echeance?: Eche
       openSequence(get, set, { title: t(titre), icon: 'repos/froid', purpose: 'upkeep', steps: bande });
       echeance = undefined;
     } else {
-      const pas = pasDeLAttente(get, minutes);
-      minutes -= pas.duree;
+      const sure = reserveEpuisee(get()) ? minutes : pasDeLaReserve(get, minutes);
+      const pas = pasDeLAttente(get, sure);
+      minutes = sure < minutes && pas.duree === sure ? 0 : minutes - pas.duree;
       echeance = pas.echeance;
       get().avancerLeTemps(pas.duree);
     }

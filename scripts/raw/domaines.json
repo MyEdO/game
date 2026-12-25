@@ -38,7 +38,8 @@
     { "cle": "hors-la-loi", "titre": "Hors-la-loi et chasseurs de primes (Deft Steps, Light Fingers)" },
     { "cle": "batiments", "titre": "Bâtiments : murs, étages et usages" },
     { "cle": "forteresses-naines", "titre": "Forteresses naines (Lords of Stone and Steel)" },
-    { "cle": "artillerie-naine", "titre": "Artillerie naine (Dwarf Player's Guide)" }
+    { "cle": "artillerie-naine", "titre": "Artillerie naine (Dwarf Player's Guide)" },
+    { "cle": "submersible", "titre": "Submersible (Dwarf Player's Guide)" }
   ],
   "5e": [
     { "cle": "creation", "titre": "Création de Personnage" },

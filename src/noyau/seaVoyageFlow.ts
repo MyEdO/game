@@ -29,6 +29,8 @@
  * l'effectif minimal → Manque de bras (MDG 14 l.55). En combat, l'équipage est réel
  * (`battle.combatants`) et le Manque de bras s'applique aussi (`shipCrew.ts`).
  */
+import { TIME_COST } from '../engine/timeCost';
+import { pasDeLaReserve, reserveEpuisee } from './clockHooks';
 import { journaliser } from './combatLog';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
@@ -177,7 +179,7 @@ import {
   hullNavalTraits,
   vesselNavalTraits,
 } from '../engine/navalTraits';
-import { etatDeLaJauge, facteurDeLaJauge, noterLeFacteur, oublierLesFacteurs } from '../engine/jauges';
+import { etatDeLaJauge, facteurDeLaJauge, jaugesTenues, noterLeFacteur, oublierLesFacteurs, type JaugesPortees } from '../engine/jauges';
 import { navigationFluviale } from '../engine/riverNavigation';
 import { type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
@@ -516,11 +518,17 @@ export function syncHullWoundsFromVessel(hull: Combatant, vessel: Pick<CampaignV
   if (vessel.wounds) hull.wounds = blessuresPosees(hull, vessel.wounds.max, Math.min(vessel.wounds.current, vessel.wounds.max), cat);
 }
 
-/** MDG 13 l.651, l.692, l.710-718 ; MSRC 7 l.117 */
-export function synchroniserAvariesDuNavire(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds' | 'criticals' | 'conditions'>, cat: Catalogue): void {
+/** La réserve (`VehicleData.reserve`) de la coque `hull`, à son état parmi les jauges `portees`. */
+const reserveDeLaCoque = (hull: Combatant, portees: JaugesPortees | undefined, cat: Catalogue): JaugesPortees =>
+  Object.fromEntries(jaugesTenues(hull, cat).filter((j) => j.porteur === 'vehicule').map((j) => [j.id, etatDeLaJauge(portees, j)]));
+
+/** MDG 13 l.651, l.692, l.710-718 ; MSRC 7 l.117 ; DPG 30 l.117 */
+export function synchroniserAvariesDuNavire(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds' | 'criticals' | 'conditions' | 'jauges'>, cat: Catalogue): void {
   syncHullWoundsFromVessel(hull, vessel, cat);
   hull.critEntriesSuffered = vessel.criticals ? [...vessel.criticals] : undefined;
   synchroniserLesEtatsNavals(hull, { conditions: vessel.conditions ?? [] }, cat);
+  const reserve = reserveDeLaCoque(hull, vessel.jauges, cat);
+  if (Object.keys(reserve).length) hull.jauges = reserve;
 }
 
 const REPARATION_TEMPORAIRE = 'reparation-temporaire';
@@ -594,16 +602,26 @@ function avecBlessuresDeCoque(vessel: CampaignVessel, current: number, max: numb
   return { ...vessel, wounds: { current, max }, ...(vessel.usure === undefined ? {} : { usure: usure || undefined }) };
 }
 
-/** Montre au jeu la coque de trajet mutée en place, puis PERSISTE les Blessures et les États persistants de `coque`, celle du
- *  trajet par défaut, sur le navire de campagne (#30) — l'UNIQUE écriture `vessel.wounds` (#296) et `vessel.conditions`.
+/** Montre au jeu la coque de trajet mutée en place, puis PERSISTE les Blessures, les États persistants et la réserve de `coque`,
+ *  celle du trajet par défaut, sur le navire de campagne (#30) — l'UNIQUE écriture `vessel.wounds` (#296), `vessel.conditions` et,
+ *  pour une jauge de véhicule, `vessel.jauges`. La coque du trajet reçoit la réserve et les cadences d'une autre `coque`.
  *  Rien à persister si `coque` n'est pas le navire de campagne (bateau de route fluviale sans navire de campagne). */
 export function persistHullWounds(get: Get, set: Set, coque: CombattantDeRencontreOuTrajet | undefined = get().travelPlan?.vehicle): void {
   const { travelPlan, vessel, catalogue } = get();
-  if (travelPlan) set({ travelPlan: { ...travelPlan } });
-  if (!vessel || !coque || !estLeNavireDeCampagne(coque, vessel)) return;
+  const montre = { travelPlan: travelPlan && { ...travelPlan } };
+  if (!vessel || !coque || !estLeNavireDeCampagne(coque, vessel)) return set(montre);
   const etats = { conditions: vessel.conditions ?? [] };
   synchroniserLesEtatsNavals(etats, coque, catalogue);
-  set({ vessel: { ...avecBlessuresDeCoque(vessel, coque.wounds.current, coque.wounds.max), conditions: etats.conditions.length ? etats.conditions : undefined } });
+  const reserve = reserveDeLaCoque(coque, coque.jauges, catalogue);
+  const trajet = coqueDuNavireDeCampagne(travelPlan, vessel);
+  if (trajet && trajet !== coque) {
+    if (coque.cadences) trajet.cadences = { ...coque.cadences };
+    if (Object.keys(reserve).length) trajet.jauges = { ...reserve };
+  }
+  set({ ...montre, vessel: {
+    ...avecBlessuresDeCoque(vessel, coque.wounds.current, coque.wounds.max), conditions: etats.conditions.length ? etats.conditions : undefined,
+    ...(Object.keys(reserve).length ? { jauges: { ...vessel.jauges, ...reserve } } : {}),
+  } });
 }
 
 const NAUFRAGE = 'naufrage';
@@ -1682,7 +1700,9 @@ function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: num
   const plan = get().travelPlan;
   const sea = plan?.sea;
   const finDuJour = momentDeLaRecuperation(get().catalogue) === 'finDuJour';
-  if (sea && (sea.fast || finDuJour) && minutes > 0 && !apresLesRounds
+  // Hors de sa plage sûre, la réserve se compte au Round (`pasDeLaReserve`) : ses gens le vivent. LDB 18 l.346
+  const epuisee = reserveEpuisee(get()) && minutes === TIME_COST.combatRound;
+  if (sea && (sea.fast || finDuJour || epuisee) && minutes > 0 && !apresLesRounds
     && jouerLEntretienDesRoundsEcoules(get, set, minutes, borneDuPas) === MAIN_RENDUE) {
     suspendreLePasEnMer(get, set, borneDuPas, minutes, true);
     return false;
@@ -1705,14 +1725,17 @@ function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: num
   return !checkPartyWiped(get, set);
 }
 
-/** LDB 20 l.12-13, l.206 ; MDG 14 l.208, l.230 ; MDG 15 l.25 */
+/** Le temps de mer s'interrompt à la minute où la réserve de la coque s'épuise (`reserveEpuisee`) : le récit rend la main, et
+ *  `reprendreLeVoyage` le poursuit. LDB 20 l.12-13, l.206 ; MDG 14 l.208, l.230 ; MDG 15 l.25 ; DPG 30 l.117 */
 export function continuerLeTempsEnMer(get: Get, set: Set, doneSteps?: CascadeStep[]): void {
   if (doneSteps && !get().travelPlan?.sea?.fast) noteSeaLine(get, set, lignesResolues(doneSteps));
   for (;;) {
     const plan = get().travelPlan;
     const sea = plan?.sea;
     const temps = sea?.tempsEnMer;
-    if (!plan || !sea || !temps || temps.repriseApresEffet !== undefined || (sea.fast && plan.interrupted) || get().battle) return;
+    if (!plan || !sea || !temps || temps.repriseApresEffet !== undefined || get().battle) return;
+    if (plan.interrupted && reserveEpuisee(get())) return finishRecap(get, set, segmentDuVoyage(plan, []), 'interrupted');
+    if (sea.fast && plan.interrupted) return;
     const debut = get().gameTime;
     if (debut >= temps.fin) {
       patchSea(get, set, { tempsEnMer: undefined });
@@ -1732,7 +1755,7 @@ export function continuerLeTempsEnMer(get: Get, set: Set, doneSteps?: CascadeSte
       const avantEntretien = bornerAuJour ? minutesUntilNext(debut, 0) || MINUTES_PER_DAY : restantes;
       const avantEcheance = prochaineEcheance(get(), restantes);
       const avantScorbut = sea.fast ? avantLeProchainMoisSansFrais(porteurs, debut) : restantes;
-      const maximum = bornerParLeCycleDeLEquipage(porteurs, debut, Math.min(restantes, avantEntretien, avantEcheance, avantScorbut), catalogue);
+      const maximum = bornerParLeCycleDeLEquipage(porteurs, debut, pasDeLaReserve(get, Math.min(restantes, avantEntretien, avantEcheance, avantScorbut)), catalogue);
       const pas = calculerLePasDExposition(get, set, maximum, [exposes]);
       fin = debut + pas.minutes;
       const steps = etapesDeContagion(get, set, pas.tests);
@@ -1750,6 +1773,7 @@ export function continuerLeTempsEnMer(get: Get, set: Set, doneSteps?: CascadeSte
     const minutes = fin - debut;
     if (sea.fast) log(get, set, consumeCrewProvisions(get, set, dayIndex(fin) - dayIndex(debut)));
     const avant = comptePorteursDeSuite(get());
+    if (!reserveEpuisee(get()) && pasDeLaReserve(get, minutes + 1) === minutes) set({ travelPlan: { ...garanti(get().travelPlan, plan.routeId, 'traversée en cours'), interrupted: true } });
     if (minutes > 0) get().avancerLHorloge(minutes);
     else fireScheduledEffects(get, set);
     if (comptePorteursDeSuite(get()) > avant) {

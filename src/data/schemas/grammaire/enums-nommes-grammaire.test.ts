@@ -75,7 +75,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['TriggeredEffect.on (cible simple)', effectOnSchema, {
     soi: 'soi-même', victime: 'l’autre partie de l’événement', engages: 'les adversaires engagés',
     empoigne: 'la victime empoignée (absorbée)', maitre: 'le propriétaire de la bête, où qu’il soit', temoins: 'les adversaires qui le voient',
-    invocation: 'les créatures que le même sort a invoquées', aBord: 'les autres occupants de son véhicule', sonVehicule: 'le véhicule dont il tient une station',
+    invocation: 'les créatures que le même sort a invoquées', aBord: 'les autres occupants de son véhicule', sonVehicule: 'le véhicule dont il tient une station, ou lui-même s’il en est un',
   }],
   ['TriggeredEffect.trigger', effectTriggerSchema, {
     onHit: 'À la touche', onCrit: 'Sur un Critique', onWoundLoss: 'En perdant des PB',

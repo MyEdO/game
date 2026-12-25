@@ -1843,5 +1843,89 @@
         }
       ]
     }
+  },
+  {
+    "id": "air",
+    "type": "jauges",
+    "label": "Minutes d’air",
+    "porteur": "vehicule",
+    "base": 60,
+    "surete": {
+      "min": 1,
+      "max": 60
+    },
+    "facteurs": [],
+    "paliers": [
+      {
+        "min": 0,
+        "max": 0,
+        "id": "epuise",
+        "label": "Le bord suffoque",
+        "descRef": {
+          "book": "guide-des-nains",
+          "ch": "30",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "nautilus-submersible",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 4,
+              "sum": "47eea18458d55db9"
+            }
+          ]
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 115,
+          "note": "DPG 30 l.117"
+        }
+      },
+      {
+        "min": 1,
+        "max": 60,
+        "id": "respirable",
+        "label": "Air respirable",
+        "descRef": {
+          "book": "guide-des-nains",
+          "ch": "30",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "nautilus-submersible",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "b273959222074191"
+            }
+          ]
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 115,
+          "note": "DPG 30 l.115"
+        }
+      }
+    ],
+    "maison": "Le livre donne une heure sous l’eau, et trois heures de surface pour la retrouver (DPG 30 l.115-117) : le score compte les minutes d’air, et la surface en rend une par trois minutes quand elle dure moins. Valeur maison révisable.",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 115,
+      "note": "DPG 30 l.115-117"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nautilus-submersible",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "f73856342d7f7477"
+        }
+      ]
+    }
   }
 ]

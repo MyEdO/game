@@ -18,6 +18,8 @@
  * Une péripétie qui déclenche un combat/une transition INTERROMPT le voyage : `travelPlan` mémorise
  * la progression (`kmDone`) et la carte propose « Reprendre le voyage » (`reprendreLeVoyage`).
  */
+import { pasDeLaReserve, reserveEpuisee } from './clockHooks';
+import { checkPartyWiped } from './partyWipe';
 import { fatigueDuJourEnSelle } from './journeeEnSelle';
 import { poursuitesEnVue } from './sites';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -105,7 +107,7 @@ import {
 } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
 import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef, type TableStepRow } from './cascade';
-import { monoStep, coutureStep, displayStep, tableStep, pousseSi, testeurDOffice } from './rollSeam';
+import { choiceStep, monoStep, coutureStep, displayStep, tableStep, pousseSi, testeurDOffice } from './rollSeam';
 import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
 import { avecLaRouteFinie, effectifDeLaCompagnie, effectifDesVoyageurs, enPartance, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
@@ -1267,22 +1269,33 @@ type Trajet = 'terrestre' | 'fleuve' | 'naufrage';
 
 /** LDB 20 l.206, EDOC 09 l.21, CRB 038 l.13+31. Récupération en fin de jour : les Tests du jour
  *  se jouent avant le reliquat de trajet. L’étape de reprise reste dans la
- *  séquence du voyage, y compris si la table est sauvée à minuit. */
+ *  séquence du voyage, y compris si la table est sauvée à minuit. Une réserve que l'horloge épuise coupe le trajet à sa minute, et
+ *  un choix rend la main avant le reste ; épuisée, chaque Round se joue à la sienne (`pasDeLaReserve`). DPG 30 l.117 */
 export function avancerLeTrajet(get: Get, set: Set, minutes: number, trajet: Trajet = 'terrestre'): BuiltCascadeStep[] {
   const { catalogue, gameTime } = get();
-  if (momentDeLaRecuperation(catalogue) !== 'finDuJour') return avancerAvecExposition(get, set, minutes, trajet);
-  if (minutes <= 0) return [];
+  const quotidien = momentDeLaRecuperation(catalogue) === 'finDuJour';
+  if (minutes <= 0) return quotidien ? [] : avancerAvecExposition(get, set, minutes, trajet);
+  const epuisee = reserveEpuisee(get());
+  const sure = pasDeLaReserve(get, minutes);
+  if (!quotidien && !epuisee && sure === minutes) return avancerAvecExposition(get, set, minutes, trajet);
   const minuit = minutesUntilNext(gameTime, 0) || MINUTES_PER_DAY;
-  const duree = Math.min(minutes, minuit);
+  const duree = Math.min(sure, quotidien ? minuit : minutes);
   // Chaque étape peut rendre la main. Le pilote conserve les suivantes sous le jet
   // de l'effet programmé ou sous la reprise de l'entretien des Rounds.
-  const phase = (phaseDuTrajet: 'horloge' | 'rounds' | 'jour' | 'reprise', temps = duree) => displayStep({
-    id: `${phaseDuTrajet}-trajet-${gameTime + duree}`, kind: 'suiteDuTrajet', worldOwner: true,
-    label: t('tf.titreDuJour'), meta: { trajet, minutes: temps, phaseDuTrajet },
+  const etape = (phaseDuTrajet: 'horloge' | 'rounds' | 'jour' | 'reprise', temps = duree) => ({
+    id: `${phaseDuTrajet}-trajet-${gameTime + duree}`, kind: 'suiteDuTrajet' as const, meta: { trajet, minutes: temps, phaseDuTrajet },
   });
-  const etapes = [phase('horloge'), phase('rounds')];
-  if (duree === minuit) etapes.push(phase('jour'));
-  if (minutes > duree) etapes.push(phase('reprise', minutes - duree));
+  const phase = (...args: Parameters<typeof etape>) => (epuisee ? coutureStep : displayStep)({ ...etape(...args), worldOwner: true, label: t('tf.titreDuJour') });
+  const etapes = [phase('horloge')];
+  if (quotidien || epuisee) etapes.push(phase('rounds'));
+  if (quotidien && duree === minuit) etapes.push(phase('jour'));
+  if (minutes > duree) {
+    const { meta, ...reprise } = etape('reprise', minutes - duree);
+    const decideur = !epuisee && duree === sure ? get().party.find((h) => !h.dead)?.id : undefined;
+    pousseSi(etapes, decideur ? choiceStep({
+      ...reprise, meta: { ...meta, horsOrdres: true }, actorId: decideur, label: t('tf.reserveEpuisee'), options: [{ key: 'reprise', label: t('trm.continuer') }],
+    }) : phase('reprise', minutes - duree));
+  }
   return etapes;
 }
 
@@ -1434,7 +1447,7 @@ export const TABLES = {
           jouerLEntretienDesRoundsEcoules(get, set, minutes, get().gameTime);
           return;
         case 'jour': return { insert: preparerLEntretienQuotidien(get, set, minutes).steps };
-        default: return { insert: avancerLeTrajet(get, set, minutes, trajet) };
+        default: return reserveEpuisee(get()) && checkPartyWiped(get, set) ? undefined : { insert: avancerLeTrajet(get, set, minutes, trajet) };
       }
     },
     [STAGE_WEATHER_KIND]: (get, set, step) => {

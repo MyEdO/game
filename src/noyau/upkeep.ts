@@ -75,7 +75,6 @@ import {
 } from '../engine/provisions';
 import { faitsDesVivres, navireVise } from './navireOps';
 import { persistHullWounds } from './seaVoyageFlow';
-import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import {
@@ -110,7 +109,7 @@ import { t } from '../i18n';
 import { tickTraumaRecovery } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
 import { traitCapability } from '../engine/traits/dispatch';
-import { fireWakeTriggers } from './clockHooks';
+import { coquesHorsBataille, fireWakeTriggers } from './clockHooks';
 import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { bus, EVT } from './bus';
@@ -230,14 +229,6 @@ function surLesPorteursDHorloge(get: Get, set: Set, geste: (h: Combatant) => boo
     garderSousLeursScenes(get, set, gardees);
     for (const coque of coques) persistHullWounds(get, set, coque);
   }
-}
-
-/** La coque du trajet et celle du navire de campagne qui porte des États, hors de la bataille où l'une se bat. */
-function coquesHorsBataille(s: Jeu): Combatant[] {
-  const enBataille = s.battle?.combatants.some((c) => estLeNavireDeCampagne(c, s.vessel));
-  const trajet = s.travelPlan?.vehicle;
-  const campagne = s.vessel?.conditions?.length && !enBataille ? navireVise(s)?.coque : undefined;
-  return [...new Set([trajet && !(enBataille && estLeNavireDeCampagne(trajet, s.vessel)) ? trajet : undefined, campagne])].flatMap((c) => c ?? []);
 }
 
 /** Au jour neuf, les objets de `h` ignorent de nouveau leur premier Dégât ; rend si l'un l'avait fait. ADE II 04 l.349 */
