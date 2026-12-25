@@ -4,27 +4,18 @@
 import { createHash } from 'node:crypto'
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs'
-import { sectionsDeLAtlas } from './fiches.mjs'
 import { CHARTE } from './charte.mjs'
-import { listesDuCatalogue } from './catalogue.mjs'
 import { compendiumParEdition } from './compendium.mjs'
-import { lecteurDesDonnees } from './donnees.mjs'
-import { chapitresDe, pageDuGuide } from './page.mjs'
-import { avecLesProfils } from './profils.mjs'
-import CATALOGUE from './catalogue.json' with { type: 'json' }
-import VF from './vf.json' with { type: 'json' }
+import { composerLeGuide } from './composer.mjs'
+import { pageDuGuide } from './page.mjs'
 import MOTS from './mots-de-joueur.json' with { type: 'json' }
 import SYNONYMES from './synonymes.json' with { type: 'json' }
-import SOMMAIRE from './sommaire.json' with { type: 'json' }
 
 const DOSSIER = process.argv[2] ?? 'dist/guide-des-regles'
 const CIBLE = `${DOSSIER}/index.html`
 const SQUELETTE = readFileSync(new URL('./page.html', import.meta.url), 'utf8').replace('/* __CHARTE__ */', () => CHARTE)
 
-const compendium = avecLesProfils(await compendiumParEdition(), LECTEUR_DU_DISQUE)
-const chapitres = chapitresDe(sectionsDeLAtlas(), SOMMAIRE, LECTEUR_DU_DISQUE, lecteurDesDonnees(compendium))
-const citees = new Set(chapitres.flatMap(([, sujets]) => sujets.flatMap(([, blocs]) => blocs.flatMap(({ r }) => r.flatMap(({ t }) => t ?? [])))))
-const listes = listesDuCatalogue(compendium, CATALOGUE, VF, citees)
+const { chapitres, listes } = composerLeGuide(await compendiumParEdition(), LECTEUR_DU_DISQUE)
 const page = (jour, version) => pageDuGuide(SQUELETTE, { chapitres, listes, motsDeJoueur: MOTS, synonymes: SYNONYMES, jour, version })
 const jour = new Date().toISOString().slice(0, 10)
 const version = createHash('sha256').update(page('', '')).digest('hex').slice(0, 12) // le contenu seul : une page refaite à l'identique n'est pas neuve
