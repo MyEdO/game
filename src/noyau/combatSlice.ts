@@ -233,6 +233,7 @@ import { appliquerLeSoin, ouvrirLaMaladresseDeSoin, reprendreLOperationApresLeDe
 import { courseArmee, intentionDuClic, intentionDuProprietaire, sautArme } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { lieuxVisables } from './fenetreDAttaque';
+import { fenetreDeDefense } from './fenetreDeDefense';
 import type { GesteFermable } from './actionsDuNoyau';
 import { refuseSi } from './verrousDeFiche';
 import { lacherLeBouclierDuBinome, ramasserDuSol, ramasserHorsCombat } from './objetsAuSol';
@@ -262,7 +263,6 @@ import {
   coupAuJet,
   coupAApplique,
   type AttackResult,
-  defenseRenoncable,
 } from '../engine/combat';
 import {
   engagesDe,
@@ -275,7 +275,7 @@ import { avantageDiffere, campGain, cederLeMomentum, spendableAdvantage, startAd
 import { gacherLaVisee } from './visee';
 import { alliesSansBouclier, payerLaReaction, prixDeLaReaction, reactionsDuBouclier } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/surnombre';
-import { combatSubstitute, skillAdvantageCap } from '../engine/skillCombatApps';
+import { skillAdvantageCap } from '../engine/skillCombatApps';
 import {
   reserveAEvacuer,
   attaqueSaCible,
@@ -3121,18 +3121,14 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       },
     },
     defense: {
-      reaction: (mode) => {
-        const { pendingDefense: pd, battle, catalogue: cat } = get();
-        if (mode === 'renoncement') {
-          if (pd && !pd.cibleId && defenseRenoncable(cat)) set({ pendingDefense: { ...pd, renonce: true } });
-          return;
-        }
-        if (!pd || !battle || pd.feinte || pd.cibleId || (mode !== 'substituee' && pd.modes && !pd.modes.includes(mode))) return;
-        const defenseur = inBattleId(battle, pd.defenderId);
-        const attaquant = inBattleId(battle, pd.attackerId);
-        // LDB 09 l.207, l.287
-        const substitut = mode === 'substituee' && defenseur && attaquant ? combatSubstitute(defenseur, attaquant, 'defense', cat)?.skillId : undefined;
-        set({ pendingDefense: { ...pd, mode, competenceSubstituee: substitut === undefined ? undefined : { id: substitut }, renonce: undefined } });
+      // Jugée par les options que la fenêtre offre.
+      reaction: (reaction) => {
+        const pd = get().pendingDefense;
+        const fenetre = fenetreDeDefense(get());
+        if (!pd || !fenetre?.reaction?.options.some((o) => o.valeur === reaction)) return;
+        if (reaction === 'renoncement') return set({ pendingDefense: { ...pd, renonce: true } });
+        const mode = reaction === 'parade' || reaction === 'esquive' ? reaction : 'substituee';
+        set({ pendingDefense: { ...pd, mode, competenceSubstituee: fenetre.substituees.find((o) => o.valeur === reaction)?.competence, renonce: undefined } });
       },
       // L'arme déclarée est une entrée des lignes de contexte de la Parade (`defenseEnv`) : elles se recalculent pour elle.
       armeDeParade: (uid) => {

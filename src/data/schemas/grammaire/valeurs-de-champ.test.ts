@@ -86,6 +86,8 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 const NOMMES = [
+  // `combatSubstitute.gate` : ce qui ouvre une Compétence sociale à la place de la Compétence de combat. LDB 09 l.103, l.287
+  'peur|sensible',
   // `directionDePousseeSchema` : le cap que l'op `push` ne fixe pas. LDB 47 l.479 ; VDM 11 l.273-274 ; TOS 19 l.60
   'auChoix|auHasard|versLePlusProche|lanceur',
   // `gateDeZoneSchema` : ceux qu'une zone concerne. LDB 48 l.387-393 ; EDOC 13 l.325
@@ -231,8 +233,8 @@ const NOMMES = [
   // `windAspectSchema` (MDG 13 l.267-270).
   'arriere|lateral|face',
   'atout|defaut',
-  // `constat` d'un facteur de Moral (`crew-morale.json`, MDG 14 l.143-178).
-  'maladie|manqueDeBras|disette|relacheAccordee|relacheRefusee',
+  // `constat` d'un facteur de Moral (`crew-morale.json`, MDG 14 l.143-179).
+  'maladie|manqueDeBras|disette|famine|relacheAccordee|relacheRefusee',
   // `accord` d'un libellé, clé d'enveloppe des documents (#6916).
   'masculin|feminin|masculinPluriel|femininPluriel',
   // `voie` du catalogue des cargaisons (#1684) : la table du livre qui porte l'entrée (MDG 15, MSRC 13).

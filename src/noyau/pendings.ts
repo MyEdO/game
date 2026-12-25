@@ -1283,7 +1283,7 @@ export interface PendingDefense {
   /** Arme de parade choisie (uid d'ItemInstance) ; absent = main principale (weapons[0]). */
   parryWeaponUid?: string;
   /** La Compétence substituée à Corps à corps (`mode: 'substituee'`), figée à l'ouverture ou au choix de l'option ; sa valeur
-   *  se relit au jet (`defenseSubOf`). LDB 09 l.207, l.287 ; CRB 021 l.262 ; DPG 28 l.23 */
+   *  se relit au jet (`defenseSubOf`). LDB 09 l.105, l.207, l.287 ; CRB 021 l.262 ; DPG 28 l.23 */
   competenceSubstituee?: RefDesignee;
   /** Modes de réaction AUTORISÉS — limite le segmented control de la modale : contre un tir (LDB 14 l.40/44, 62 l.307 :
    *  Esquive seule à Bout Portant, Parade seule avec bouclier Protectrice 2+), ou en mêlée pour un défenseur battu

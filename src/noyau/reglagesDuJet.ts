@@ -12,7 +12,7 @@ import { traitsPortes } from '../engine/talentsPossedes';
 import type { HitLocation } from '../engine/types';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import type { TestDeSoin } from '../engine/healing';
-import type { DefenseMode } from '../engine/combat';
+import type { ModeDeDefenseArmee } from '../engine/combat';
 import type { OvercastAxis } from '../engine/overcast';
 import type { FermetureDuJet } from '../engine/journal';
 import type { FlowKey } from './flowVerbs';
@@ -28,6 +28,7 @@ import type {
   IdDeChoixDeCibles,
   IdDOptionDuSort,
   IdDeCombattant,
+  IdDeDefenseSubstituee,
   IdDeFormeConjuree,
   IdDeHeros,
   IdDeRangee,
@@ -76,8 +77,8 @@ export interface ReglagesDuJet {
     tourbillon: boolean;
   };
   defense: {
-    /** `renoncement` : aucune défense, où la règle l'offre (`defenseRenoncable`). LDB 13 l.123 ; LDB 09 l.207, l.287 ; CRB 036 l.187 */
-    reaction: DefenseMode | 'renoncement';
+    /** `renoncement` : aucune défense, où la règle l'offre (`defenseRenoncable`). LDB 13 l.123 ; LDB 09 l.105, l.207, l.287 ; CRB 036 l.187 */
+    reaction: ModeDeDefenseArmee | IdDeDefenseSubstituee | 'renoncement';
     /** `null` : la main principale. */
     armeDeParade: IdDObjet | null;
     /** AA 13 l.84 ; `null` : aucune. */

@@ -8,12 +8,6 @@
       "pdfChars": 436
     },
     {
-      "fichier": "Source/WH - V4 - Aux Armes/03 - LES CHEVALIERS DE L'EMPIRE.md",
-      "ref": "AA 3 folio 39",
-      "occurrence": 1,
-      "pdfChars": 1498
-    },
-    {
       "fichier": "Source/WH - V4 - Le zoo imperial/00 - Index.md",
       "ref": "ZI 0 folio -1",
       "occurrence": 1,
@@ -24,48 +18,6 @@
       "ref": "ZI 0 folio 0",
       "occurrence": 1,
       "pdfChars": 1480
-    },
-    {
-      "fichier": "Source/WH - V4 - Le zoo imperial/01 - TROIS EXPEDITIONS.md",
-      "ref": "ZI 1 folio 9",
-      "occurrence": 1,
-      "pdfChars": 809
-    },
-    {
-      "fichier": "Source/WH - V4 - Le zoo imperial/04 - L'abominable Halagrundsor.md",
-      "ref": "ZI 4 folio 40",
-      "occurrence": 1,
-      "pdfChars": 1677
-    },
-    {
-      "fichier": "Source/WH - V4 - Le zoo imperial/04 - L'abominable Halagrundsor.md",
-      "ref": "ZI 4 folio 42",
-      "occurrence": 1,
-      "pdfChars": 875
-    },
-    {
-      "fichier": "Source/WH - V4 - Le zoo imperial/04 - L'abominable Halagrundsor.md",
-      "ref": "ZI 4 folio 43",
-      "occurrence": 1,
-      "pdfChars": 835
-    },
-    {
-      "fichier": "Source/WH - V4 - Le zoo imperial/07 - Chimere.md",
-      "ref": "ZI 7 folio 72",
-      "occurrence": 1,
-      "pdfChars": 1800
-    },
-    {
-      "fichier": "Source/WH - V4 - Le zoo imperial/07 - Chimere.md",
-      "ref": "ZI 7 folio 73",
-      "occurrence": 1,
-      "pdfChars": 608
-    },
-    {
-      "fichier": "Source/WH - V4 - Le zoo imperial/13 - Sirene.md",
-      "ref": "ZI 13 folio 97",
-      "occurrence": 1,
-      "pdfChars": 437
     }
   ]
 }
