@@ -231,7 +231,7 @@ const LIBELLE_DU_CHOIX: Readonly<Record<string, MsgKey>> = {
 };
 
 /** Le libellé d'un choix : ce qu'il règle (une Caractéristique, le jet écarté, son Augmentation, une Compétence, sa spécialisation,
- *  un Talent, son utilisation, les sorts et leur quota, une branche, un emplacement de dotation), sinon son id
+ *  un Talent, son utilisation, son abandon contre une Compétence, les sorts et leur quota, une branche, un emplacement de dotation), sinon son id
  *  (`LIBELLE_DU_CHOIX`). */
 function libelleDuChoixDeCreation(r: Rubrique<'choix'>, cat: Catalogue): string {
   const s = r.sujet;
@@ -244,6 +244,7 @@ function libelleDuChoixDeCreation(r: Rubrique<'choix'>, cat: Catalogue): string 
     case 'competence': case 'talent': case 'dotation': return s.nom;
     case 'specialite': return t('crea.vue.specialite', { nom: deElide(s.competence.nom) });
     case 'utilisation': return t('crea.vue.utilisation', { nom: s.talent.nom });
+    case 'echange': return t('crea.vue.echange');
     case 'sorts': return t(s.prieres ? 'crea.vue.prieresDuTalent' : 'crea.vue.sortsDuTalent', { liste: s.liste, n: s.quota, s: pluriel(s.quota) });
     case 'dotationsDuNiveauSuivant': return t('crea.vue.dotationsDuNiveauSuivant', { n: s.quota });
     case 'branche': return t('crea.vue.auChoix');

@@ -814,7 +814,7 @@ describe('les acquis du brouillon : chaque page jusqu’à l’ouverte, au rang 
     const augmentees = (page: PageDeCreation, prefixe: string) => rubriquesDeLaPage(d, page, undefined, cat)
       .filter((r) => r.id.startsWith(prefixe) && options(r).some((o) => o.choisie && (o.genre === 'palier' || o.genre === 'nombre') && o.n > 0)).length;
     const talents = rubriquesDeLaPage(d, 'skills.talents', undefined, cat);
-    const nTalents = talents.filter((r) => r.genre === 'valeur').length + talents.filter((r) => r.genre === 'choix' && r.id !== 'sorts').length;
+    const nTalents = talents.filter((r) => r.genre === 'valeur').length + talents.filter((r) => r.genre === 'choix' && r.id !== 'sorts' && !r.id.startsWith('echange/')).length;
     expect(augmentees('skills.race', 'palier/')).toBeGreaterThan(0);
     expect(retenu('skills.race')).toEqual({ page: 'skills.race', retenu: { genre: 'augmentees', n: augmentees('skills.race', 'palier/') }, gain: {} });
     expect(retenu('skills.career')).toEqual({ page: 'skills.career', retenu: { genre: 'augmentees', n: augmentees('skills.career', 'competence/') }, gain: {} });
