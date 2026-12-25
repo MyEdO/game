@@ -1,9 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { inflateSync } from 'fflate';
 import { ecrireLeTexte, lesChaines, lireDictionnaire, lireLeTexte, lireTableau, quiComprime, retirerLaCle, type Stockage } from './stockage';
 import { stockageEnMemoire, stockageQuiLeve } from './stockage.testkit';
-
-vi.mock('fflate', { spy: true });
 
 const avec = (raw: string | null): Stockage => ({ getItem: () => raw, setItem: () => {}, removeItem: () => {} });
 
@@ -19,12 +16,14 @@ describe('quiComprime — les textes longs gardés comprimés (MyEdO/game#7716)'
 
   it('relit sans le décomprimer le dernier texte écrit, tant que le stockage le garde (MyEdO/game#5982)', () => {
     const s = stockageEnMemoire(), c = quiComprime(s)!;
-    vi.mocked(inflateSync).mockClear();
+    const lireBase64 = vi.spyOn(globalThis, 'atob');
     expect(ecrireLeTexte(c, 'k', long)).toBe(true);
     expect(c.getItem('k')).toBe(long);
-    expect(inflateSync).not.toHaveBeenCalled();
+    expect(lireBase64).not.toHaveBeenCalled();
     quiComprime(s)!.setItem('k', long + long);
     expect(c.getItem('k')).toBe(long + long);
+    expect(lireBase64).toHaveBeenCalledOnce();
+    lireBase64.mockRestore();
     s.removeItem('k');
     expect(c.getItem('k')).toBeNull();
   });
