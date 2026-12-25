@@ -64,14 +64,14 @@ describe('transitionDuJeu — le maximum des Blessures suit ses porteurs', () =>
   });
 
   describe.each(CHEMINS_NOMMES)('%s', (_, chemin) => {
-    it.each(PORTEURS)('%s posé sans réconciliation : le maximum et le courant suivent, sans toucher l’écrit', (_n, _champ, poserLePorteur) => {
+    it.each(PORTEURS)('%s posé sans réconciliation : le maximum et le courant suivent, sur l’objet écrit', (_n, _champ, poserLePorteur) => {
       const prev = etatInitialDuJeu();
       const c = blesse();
       poserLePorteur(c, plus3());
       const s = { ...prev, ...poserAuChemin(prev, chemin, c) };
       const apres = { ...s, ...transitionDuJeu(prev, s) };
       expect(lireAuChemin(apres, chemin).wounds).toMatchObject({ max: 15, current: 13 });
-      expect(c.wounds).toMatchObject({ max: 12, current: 10 });
+      expect(lireAuChemin(apres, chemin), 'un flux qui tient le combattant le garde').toBe(c);
       expect(transitionDuJeu(s, apres), 'la réconciliation rendue se rejoue').toBeNull();
     });
 
@@ -100,7 +100,7 @@ describe('transitionDuJeu — le maximum des Blessures suit ses porteurs', () =>
     expect(ecriture?.party?.[0].wounds).toMatchObject({ max: 15, current: 13 });
   });
 
-  it('seul le combattant qui bouge est copié : les autres, et les champs voisins, gardent leur objet', () => {
+  it('le combattant qui bouge garde son objet dans une file neuve ; les autres et les champs voisins gardent le leur', () => {
     const [a, b] = [blesse('a'), blesse('b')];
     PORTEURS[0][2](b, plus3());
     const prev = etatInitialDuJeu();
@@ -108,7 +108,8 @@ describe('transitionDuJeu — le maximum des Blessures suit ses porteurs', () =>
     const ecriture = transitionDuJeu(prev, { ...prev, battle })!;
     expect(Object.keys(ecriture)).toEqual(['battle']);
     expect(ecriture.battle!.combatants[0]).toBe(a);
-    expect(ecriture.battle!.combatants[1]).not.toBe(b);
+    expect(ecriture.battle!.combatants[1]).toBe(b);
+    expect(ecriture.battle!.combatants).not.toBe(battle.combatants);
     expect(ecriture.battle!.log).toBe(battle.log);
   });
 

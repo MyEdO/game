@@ -7,9 +7,10 @@ import {
   bourseDeLaCompagnie, brouillonDeLaPartie, careersForSpecies, carriereSousLEdition, especesOffertes, paquetDuJeu, rencontreAuxDesDuMonde,
   siteEnVue, toBrass, withCareer, withSpecies,
 } from '../../../src/noyau';
-import { draineCascade, drainerCeQuiArrete, poseSansEffet } from '../../../src/noyau/cascade.testkit';
+import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
 import { bus, EVT } from '../../../src/noyau/bus';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros, positionDuGroupe } from '../../../src/noyau/compagnies';
+import { refusHorsDEtatDAgir } from '../../../src/noyau/refusDuTour';
 import { placesOffertes } from '../../../src/noyau/creation/engagement';
 import { activityById, aggregateActivityOutcomes, travelActivitySpec } from '../../../src/engine/activities';
 import { bourseOf } from '../../../src/engine/bourse';
@@ -18,6 +19,7 @@ import { weatherCondition, type Weather } from '../../../src/engine/travelStages
 import type { EntreeDuJournal } from '../../../src/engine/journal';
 import { gagesHebdo } from '../../../src/engine/gages';
 import { ouvrirLaRencontre } from '../../../src/hote/tour';
+import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { RATION } from '../colons';
 import { contenu, partie } from '../skeggi';
 import { actorStatus } from '../../../src/engine/social';
@@ -85,7 +87,7 @@ function leverLeHeros(x: Partie, carriere: string): string {
 }
 
 /** Un tour de `x` (`partie.jouerLeTour`), sa séquence qui l'arrête drainée (`drainerCeQuiArrete`). MyEdO/game#7221 */
-const jouerUnTour = (x: Partie): void => drainerCeQuiArrete(x.partie.etat, () => partie.jouerLeTour(x));
+const jouerUnTour = (x: Partie): void => drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
 
 /** Le groupe de `x` mené à `lieu` par la route qui l'y relie, à l'écran de son lieu, en un tour. */
 function allerA(x: Partie, lieu: string): void {
@@ -175,11 +177,12 @@ function suivreLExpedition(graine: number, cas: Cas & { employeur: string }) {
   expect(PAQUET.worldMap!.places.find((p) => p.id === visite.lieu.lieu)?.site, 'un site au lieu visité').toBeDefined();
   const suivies = [...etapes.values()];
   if (role && suivies.some((s) => s.tourDeCampagne!.trajets[cie]!.postes?.[h]?.activityId !== role)) throw new Error('le héros hors de combat ne tient pas son poste');
+  if (refusHorsDEtatDAgir(placeDuHeros(x.partie.etat(), h)!.heros, x.partie.etat().catalogue)) throw new Error('le héros arrive hors d’état au site');
   return { x, h, cie, etapes: suivies };
 }
 
 /** La première expédition (`suivreLExpedition`), de `GRAINE` en montant, qui arrive à son site sans que la jungle
- *  l'anéantisse, le héros à son poste jusque-là. MyEdO/game#7188 */
+ *  l'anéantisse, le héros en état d'agir, à son poste jusque-là. MyEdO/game#7188 */
 function aLExpedition(cas: Cas & { employeur: string }) {
   let cause: unknown;
   for (let graine = GRAINE; graine < GRAINE + GRAINES; graine++) {
