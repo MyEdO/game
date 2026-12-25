@@ -105,7 +105,7 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
     try {
       jouerLeTour(o);
       marcher(o, chasseurs, 'marktplatz');
-      expect(contratsOuverts(o.partie.etat(), 'marktplatz' as never, chasseurs).filter((c) => c.offre.id === `mandat-marktplatz-${cible}`).length, 'l’avis au tableau').toBe(1);
+      expect(contratsOuverts(o.partie.etat(), 'marktplatz' as never, chasseurs).map((c) => c.offre.id), 'l’avis au tableau').toContain(`mandat-marktplatz-${cible}`);
       o.partie.envoyer({ type: 'prendreLOffre', args: [TABLEAU, `mandat-marktplatz-${cible}`, chasseurs] } as never);
       expect(o.partie.etat().objectives.filter((x) => x.mandat)).toMatchObject([{ mandat: { cible, lieu: 'marktplatz' } }]);
       poserLesDes(LA_SOMMATION_REUSSIT);

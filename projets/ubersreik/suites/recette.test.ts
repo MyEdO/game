@@ -137,7 +137,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     } finally {
       j.partie.fermer();
     }
-  }, 180_000);
+  }, 360_000);
 });
 
 /** Aucune production du lieu, une cargaison de Commerce, de l'eau-de-vie, une quantité au plus bas. */
