@@ -40,6 +40,7 @@ import {
   type FaitsDeLaPose,
   applyZeroWounds,
   isOutOfAction,
+  stacks,
   cransPassifs,
   drDesEffets,
 } from '../../engine/conditions';
@@ -209,11 +210,13 @@ import { campSpend, spendableAdvantage } from './advantagePool';
 import { adversairesEngages } from './surnombre';
 import { adversairesADesigner, smokeOf } from '../monde/combatGeometry';
 import { parValeurAttendue, vautSaChance } from '../monde/aiSpellValue';
+import { corpsDuCouple } from '../monde/combatants';
 import { CIBLE_CHOISIE_KIND } from '../targetingHolder';
 import { distanceDeContact } from '../monde/footprint';
 import { vehiculeDeBord } from '../monde/shipPostes';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { reachTiles } from '../../engine/engagement';
+import { porteeEnCases } from '../../engine/grid';
 import { valeurAuDR, valeurSansTirage } from '../../engine/formule';
 import { t } from '../../i18n';
 import { libelleDuCout } from '../codex/humanize';
@@ -231,6 +234,7 @@ import {
   resolveFreeAttacks,
   activeCombatant,
   poursuivreLesFrappes,
+  taireLesDons,
 } from '../combatFlow';
 import { ralentirLaCharge } from './chargeDeChoc';
 import { desarconner, quitterLaRencontre, sAccrocher, subirEnSelle } from './desarconnement';
@@ -756,13 +760,14 @@ function bordDe(combatants: readonly Combatant[], c: Combatant, cat: Catalogue):
 }
 
 /**
- * LES FRAPPES QU'ACCORDE UNE MANŒUVRE, mises en file (`poursuivreLesFrappes`), ce qui suit la feuille devenant la suite de la
+ * LES FRAPPES QU'ACCORDE UNE MANŒUVRE OU UN SORT, mises en file (`poursuivreLesFrappes`), ce qui suit la feuille devenant la suite de la
  * file. L'unité du `on` de la feuille frappe l'autre pôle, ou, `frappeurs`, ceux du bord de l'auteur frappent la cible,
  * `sansAction` écartant ceux qui ont eu leur Action ce Round ; `contre` offre à la riposte les corps du bord de l'auteur. Une feuille
- * à plusieurs ops se scinde, pour que chacune se joue à son rang. SWC 05 ; HEP 30 ; TOS 29 ; #7491
+ * à plusieurs ops se scinde, pour que chacune se joue à son rang. `aLaRonde`, l'unité frappe chacun de ceux qui l'entourent ;
+ * `nue`, ses Traits et ses Talents se taisent jusqu'au bout de la file. SWC 05 ; HEP 30 ; TOS 28 l.73 ; TOS 29 ; #7491
  */
 function mettreLesFrappesEnFile(ctx: ExecCtx, { key: cle, designee }: FrappesDeManoeuvre, unit: Combatant, effet: EffectOp, oc: OpsCtx, reste: Flow[]): PasDeFlow<Effect, void> {
-  const { battle, catalogue: cat } = ctx.get();
+  const { battle, scene, catalogue: cat } = ctx.get();
   const rang = effet.ops.findIndex((o) => o.op === 'grantFreeAttack');
   if (effet.ops.length > 1) {
     const etapes = [effet.ops.slice(0, rang), [effet.ops[rang]], effet.ops.slice(rang + 1)].filter((ops) => ops.length)
@@ -780,14 +785,16 @@ function mettreLesFrappesEnFile(ctx: ExecCtx, { key: cle, designee }: FrappesDeM
   const aAgi = (c: Combatant): boolean => aAgiCeRound(battle, c.id) || (battle.acted && activeCombatant(battle)?.id === c.id);
   const frappeurs = (op.frappeurs ? bord?.gens ?? [] : [unit]).filter((c) => !op.sansAction || !aAgi(c));
   const vises = op.contre ? (bord ? [bord.vehicule, ...bord.gens] : []) : [op.frappeurs || unit.id === auteur.id ? cible : auteur];
-  const { frappeurs: _f, sansAction: _s, contre: _c, bonusDegats, ...frappe } = op;
+  const { frappeurs: _f, sansAction: _s, contre: _c, aLaRonde, bonusDegats, ...frappe } = op;
+  const ronde = aLaRonde === undefined || !unit.pos ? undefined : battle.combatants.filter((c) => c.pos && !corpsDuCouple(battle, unit).includes(c) && !isOutOfAction(c, cat) && distanceDeContact(scene, unit, c, cat) <= Math.max(1, porteeEnCases(aLaRonde, echelleDe(scene))));
+  if (op.nue) for (const c of frappeurs) taireLesDons(c, ctx.label, cat);
   const figee: GameOp = { ...frappe, ...(bonusDegats === undefined ? {} : { bonusDegats: valeurSansTirage(bonusDegats, auteur, cat) }) };
   poursuivreLesFrappes(ctx.get, ctx.set, {
-    frappes: frappeurs.map((c) => ({
-      frappeurId: c.id, cibles: vises.map((v) => v.id), cle, label: ctx.label,
+    frappes: frappeurs.flatMap((c) => (ronde ? ronde.map((v) => [v]) : [vises]).map((contre) => ({
+      frappeurId: c.id, cibles: contre.map((v) => v.id), cle, label: ctx.label,
       flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [figee] } }, ...(designee ? { designee } : {}), ...(oc.jetDeLAuteur ? { jetDeLAuteur: oc.jetDeLAuteur } : {}),
-    })),
-    fin: reste.length ? [suiteDeCombat(ctx, unit, oc, { kind: 'sequence', etapes: reste })] : [],
+    }))),
+    fin: [...(op.nue ? [{ verbe: 'rendreLesDons' as const, frappeurs: frappeurs.map((c) => c.id) }] : []), ...(reste.length ? [suiteDeCombat(ctx, unit, oc, { kind: 'sequence', etapes: reste })] : [])],
   });
   return FIN_DU_FLOW;
 }
@@ -879,6 +886,12 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
     },
     test: (node, reste) => {
       const suite = reste();
+      const { parPion, ...test } = node.test;
+      if (parPion) {
+        const n = vivant.target ? stacks(vivant.target, parPion.id, catalogue) : 0;
+        runCombatFlow(vivant, { kind: 'sequence', etapes: [...Array.from({ length: n }, () => ({ ...node, test })), ...seuils, ...suite.etapes] });
+        return FIN_DU_FLOW;
+      }
       resolveFlowTest(vivant, node, seuils.length ? { kind: 'sequence', etapes: [...seuils, ...suite.etapes] } : suite);
       return FIN_DU_FLOW;
     },
@@ -909,26 +922,32 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
 
 /** Les adversaires que `auteur` désigne une fois son Test réussi (`pourChaque.qui.auChoix`) : tous quand le nombre les couvre,
  *  d'office les meilleurs (`parValeurAttendue`) sans siège qui surface l'auteur ; sinon une étape par adversaire, le premier
- *  au réticule de la carte (`DESIGNATION_MODE`). HEPG 30 ; TOS 29 */
+ *  au réticule de la carte (`DESIGNATION_MODE`). Autour de la cible du Flow, elle subit la première, et l'auteur peut s'arrêter là.
+ *  HEPG 30 ; TOS 28 l.180 ; TOS 29 */
 function designerLesAdversaires(ctx: ExecCtx, auteur: Combatant, qui: AuChoixDeLAuteur, faire: Flow, oc: OpsCtx, after: Flow): void {
   const { battle, scene, catalogue: cat } = ctx.get();
   const quantite = (f: FormuleAuDR): number => Math.max(0, Math.round(valeurAuDR(f, auteur, oc, cat)));
   const candidats = !battle ? [] : parValeurAttendue(faire as Parameters<typeof parValeurAttendue>[0], auteur, adversairesADesigner(
-    { scene, combatants: battle.combatants, fumees: smokeOf(battle) }, auteur, { ...qui, portee: qui.portee === undefined ? undefined : quantite(qui.portee) }, cat,
+    { scene, combatants: battle.combatants, fumees: smokeOf(battle) }, auteur, { ...qui, portee: qui.portee === undefined ? undefined : quantite(qui.portee) }, ctx.target, cat,
   ), { catalogue: cat, combatants: battle.combatants, scene });
   const nombre = quantite(qui.nombre);
-  if (candidats.length <= nombre || nombre === 0 || !surfaceOf(ctx.get, auteur.id)) { jouerContreLesDesignes(ctx, candidats.slice(0, nombre), faire, oc, after); return; }
+  const centre = qui.autourDeLaCible && ctx.target ? [ctx.target] : [];
+  const facultatif = !!centre.length && !!candidats.length;
+  if ((candidats.length <= nombre && !facultatif) || nombre === 0 || !surfaceOf(ctx.get, auteur.id)) { jouerContreLesDesignes(ctx, [...centre, ...candidats.slice(0, nombre)], faire, oc, after); return; }
   ouvrirLaDesignation(ctx.set, auteur, candidats, {
-    designation: { faire, choisis: [], reste: nombre }, after, opsDeCtx: porterOpsCtx(oc), ...(ctx.freeAttack ? { freeAttack: ctx.freeAttack } : {}), differeLaSuite: true,
+    designation: { faire, choisis: centre.map((c) => c.id), reste: nombre, ...(facultatif ? { facultatif: true as const } : {}) }, after, opsDeCtx: porterOpsCtx(oc), ...(ctx.freeAttack ? { freeAttack: ctx.freeAttack } : {}), differeLaSuite: true,
   }, nomDeSource(oc));
 }
+
+/** L'option d'une désignation facultative qui la clôt. TOS 28 l.180 */
+const PERSONNE_D_AUTRE = 'personneDAutre';
 
 /** L'étape où `auteur` désigne l'un des `candidats` pour le sous-Flow que porte `meta.designation`. */
 function ouvrirLaDesignation(set: SetFn, auteur: Combatant, candidats: readonly Combatant[], meta: CascadeStepMeta & Required<Pick<CascadeStepMeta, 'designation'>>, src: string): void {
   pushChoice(set, (i) => ({
     id: `${CIBLE_CHOISIE_KIND}-${auteur.id}-${i}`, kind: CIBLE_CHOISIE_KIND, actorId: auteur.id, icon: 'action/attaque-gratuite',
     label: t('step.cibleChoisie', { src, n: meta.designation.reste }),
-    options: candidats.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: candidats[0].id, meta,
+    options: [...candidats.map((c) => ({ key: c.id, label: nomDe(c) })), ...(meta.designation.facultatif ? [{ key: PERSONNE_D_AUTRE, label: t('step.cibleChoisie.personne') }] : [])], defaultChoice: candidats[0].id, meta,
   }));
 }
 
@@ -1546,10 +1565,11 @@ export const TABLES = {
       if (!auteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const oc = ctxRepris(get, set, opsDeCtx);
       if (!oc) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
-      const choisis = [...designation.choisis, garanti(step.chosen ?? step.defaultChoice, step.id, 'adversaire désigné')];
+      const designe = garanti(step.chosen ?? step.defaultChoice, step.id, 'adversaire désigné');
+      const choisis = designe === PERSONNE_D_AUTRE ? designation.choisis : [...designation.choisis, designe];
       const enJeu = (id: string): Combatant[] => { const c = actorIn(get(), id); return c && !isOutOfAction(c, get().catalogue) ? [c] : []; };
       const restants = (step.options ?? []).filter((o) => !choisis.includes(o.key)).flatMap((o) => enJeu(o.key));
-      if (designation.reste > 1 && restants.length) {
+      if (designe !== PERSONNE_D_AUTRE && designation.reste > 1 && restants.length) {
         ouvrirLaDesignation(set, auteur, restants, { ...step.meta, designation: { ...designation, choisis, reste: designation.reste - 1 } }, nomDeSource(oc));
         return;
       }

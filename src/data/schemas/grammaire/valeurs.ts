@@ -1626,6 +1626,9 @@ export const meteoImposeeSchema = nommerChamps(z.strictObject({
   vent: AXES_DE_LA_METEO_MARINE.vent.optional(),
 }).refine((m) => Object.keys(m).length > 0, { message: 'météo imposée VIDE : nommer au moins un axe (précipitations, température, visibilité, vent).' }), META_DE_LA_METEO_MARINE);
 export type MeteoImposee = z.output<typeof meteoImposeeSchema>;
+/** Les axes du ciel qu'une météo imposée laisse à son auteur : le temps à terre, puis ceux de la météo marine. TOS 28 l.164 */
+export const axeDuCielSchema = enumNomme({ temps: 'le temps', precipitations: 'les précipitations', temperature: 'la température', visibilite: 'la visibilité', vent: 'le vent' });
+export type AxeDuCiel = z.output<typeof axeDuCielSchema>;
 
 /** Les noms de `saisonSchema` et de `parSaison` : leurs saisons se nomment par `weather.json › seasons[]`. Le type
  *  déclaré `NomDeNoeud` garde leur inférence hors du type du `Catalogue`, qui les compose. */
@@ -2136,6 +2139,8 @@ export const periodeDeDoseSchema = enumNomme({
   blessureCritique: 'Une par Blessure Critique',
   comptee: 'Sans limite, comptées dans la journée',
 });
+
+export const motCleDAttaqueSchema = enumNomme({ magic: 'magique' });
 
 /** La période d'un « premier » évité (`eviterLePremier`). CRB 021 l.624 ; ADE II 04 l.485 */
 export const periodeDuPremierEviteSchema = enumNomme({ rencontre: 'de la rencontre', jour: 'du jour', aube: 'jusqu’à l’aube, l’effet dissipé' });

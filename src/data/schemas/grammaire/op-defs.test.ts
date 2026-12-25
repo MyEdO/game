@@ -13,6 +13,7 @@ import { unionDuNoeud } from '../../../noyau/codex/editFields';
 import {
   applyOps,
   estNomDAttaquesSubies,
+  estNomDeMeteo,
   estNomDOpACrochet,
   estNomDOpDifferee,
   estNomDOpDuMonde,
@@ -37,7 +38,7 @@ import { qualityRefSchema, traitInstanceSchema } from './reference';
 import { resoudreTrait } from '../../../engine/statEntry';
 
 /** Une op que seule la famille de scène admet (#5663). */
-const deScene = (op: string): boolean => estNomDOpDuNavire(op) || estNomDAttaquesSubies(op);
+const deScene = (op: string): boolean => estNomDOpDuNavire(op) || estNomDAttaquesSubies(op) || estNomDeMeteo(op);
 
 /** Première op `condition` d'un document `miscast.json` — FAIL-FAST : sans elle, la sonde ne mesure rien. */
 const premiereCondition = (doc: Catalogue['miscast.json']) => {

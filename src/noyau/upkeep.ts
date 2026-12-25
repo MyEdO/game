@@ -39,7 +39,7 @@ import { fateSaveOrDie } from '../engine/fortune';
 import { attendSonDestin } from './combat/hitModifiers';
 import { severiteDExposition } from '../engine/travelStages';
 import { isIndoor } from './monde/scene';
-import { meteoDuLieu } from './meteoDuLieu';
+import { meteoDuLieu, rendreLeCiel } from './meteoDuLieu';
 import { engagerLesRecueillis, porteursABord, tickCampaignVesselWeek } from './shipCrew';
 import { jugerLesTrainsDeVie } from './trainDeVie';
 import { reglerLesGages } from './gages';
@@ -325,6 +325,7 @@ export function dissipationsEnAttente(get: Get): LigneDEntretien[] {
  *  mer diffèrent l'entretien à la cascade de nuit). Les lignes attendent le prochain bilan. */
 export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): void {
   rouvrirLesPremiersDuJour(get, set, minutes);
+  rendreLeCiel(get, set);
   dissipationsEnAttente(get).push(
     ...purgeClockEffects(get, set, minutes),
     ...lignesDEntretien(jeterLesVivresPourris(get, set)),

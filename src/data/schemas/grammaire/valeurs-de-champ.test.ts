@@ -86,6 +86,10 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 const NOMMES = [
+  // `sorteDAcquisSchema` : ce que perd l'op `perdreUnAcquis`. TOS 28 l.115 ; EDOC 13 l.295
+  'talent|competence',
+  // `axeDuCielSchema` : ce que compose l'auteur d'une météo imposée. TOS 28 l.164
+  'temps|precipitations|temperature|visibilite|vent',
   // `lesionEnConvalescenceSchema` : les lésions dont l'op `convalescenceAbregee` raccourcit la convalescence. MSRC 04 l.116
   'fracture|dechirure|luxation',
   // `champsDAura.affects` : qui l'aura touche. LDB 85 l.262 ; ADE3 71 l.15

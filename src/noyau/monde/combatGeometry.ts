@@ -4,6 +4,7 @@
  * les gestes qui écrivent la bataille vivent dans `combatPlacement.ts`.
  */
 import { campOf, effectivelyHostile } from '../../engine/relations';
+import { garanti } from '../../lib/garanti';
 import type { BattleState } from '../etat';
 import type { Combatant, EffectSource } from '../../engine/types';
 import { DIR8_DELTA, secteurDe, type Dir8 } from '../../geometry/dir8';
@@ -442,15 +443,16 @@ export function combatantsWithinRadius(
     .sort((a, b) => dist(center, a) - dist(center, b));
 }
 
-/** Les adversaires en action d'`auteur` que son choix peut désigner : Engagés avec lui, à `portee` mètres, en Ligne de Vue à
- *  travers `fumees`. HEPG 30 ; TOS 29 ; SWC 04 l.147 */
-export function adversairesADesigner({ scene, combatants, fumees }: { scene: Scene | null; combatants: readonly Combatant[]; fumees: readonly PartDeZone[] }, auteur: Combatant, { engages, portee, enVue }: { engages?: true; portee?: number; enVue?: true }, cat: Catalogue): Combatant[] {
+/** Les adversaires en action d'`auteur` que son choix peut désigner : Engagés avec lui, à `portee` mètres de lui ou de la
+ *  `cible` qu'ils entourent, en Ligne de Vue à travers `fumees`. HEPG 30 ; TOS 28 l.180 ; TOS 29 ; SWC 04 l.147 */
+export function adversairesADesigner({ scene, combatants, fumees }: { scene: Scene | null; combatants: readonly Combatant[]; fumees: readonly PartDeZone[] }, auteur: Combatant, { engages, portee, enVue, autourDeLaCible }: { engages?: true; portee?: number; enVue?: true; autourDeLaCible?: true }, cible: Combatant | undefined, cat: Catalogue): Combatant[] {
   const depuis = auteur.pos;
+  const centre = autourDeLaCible ? garanti(cible, 'autourDeLaCible', 'cible du Flow') : auteur;
   const voit = (de: PiedPose, vers: CorpsVise): boolean => !scene || losClear(scene, de, vers, fumees, cat);
   const auContactDe = engages && adversairesEngages({ active: auteur, battle: { combatants } }, cat);
-  return !depuis ? [] : combatants.filter((c) => c.pos && !isOutOfAction(c, cat) && effectivelyHostile(auteur, c)
+  return !depuis ? [] : combatants.filter((c) => c.pos && c !== (autourDeLaCible && cible) && !isOutOfAction(c, cat) && effectivelyHostile(auteur, c)
     && (!auContactDe || auContactDe.includes(c))
-    && (portee === undefined || distanceDeContact(scene, auteur, c, cat) * sceneMetresPerTile(scene) <= portee)
+    && (portee === undefined || distanceDeContact(scene, centre, c, cat) * sceneMetresPerTile(scene) <= portee)
     && (!enVue || !scene || voit(depuis, pointVise(scene, depuis, c, voit, cat))));
 }
 

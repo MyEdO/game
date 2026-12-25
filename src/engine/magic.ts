@@ -107,7 +107,7 @@ import {
 import type { WindContext } from './domainAttributes';
 import { lignesDuLieu, environmentWidensCrit, environmentNIMods } from './magicEnvironment';
 import type { MagicEnvironment } from './magicEnvironment';
-import { contrecoupsDuTest, pasSousLeContrecoup, type ContrecoupDuDomaine } from './contrecoup';
+import { contrecoupDuChaos, contrecoupsDuTest, pasSousLeContrecoup, type ContrecoupEnJeu } from './contrecoup';
 import { issueDeMarge } from './issueDeTest';
 import { castingNumberScopeMatches, effectiveCastingNumber } from './castingNumber';
 import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
@@ -608,8 +608,8 @@ export function domaineQuiRegit(c: Combatant, spell: SpellLike, cat: Catalogue):
 }
 
 /** Les contrecoups que court `c` au Test `test` de `spell` (`contrecoupsDuTest`) ; aucun pour une Prière. EDOC 13 l.228-232 */
-export const contrecoupsDuSort = (c: Combatant, spell: SpellLike, test: 'incantation' | 'focalisation', cat: Catalogue = catalogueDuProcessus()): ContrecoupDuDomaine[] =>
-  (castInfoIsPrayer(spell) ? [] : contrecoupsDuTest(domaineQuiRegit(c, spell, cat), canauxEmployes(c, spell, test, cat), test, cat));
+export const contrecoupsDuSort = (c: Combatant, spell: SpellLike, test: 'incantation' | 'focalisation', cat: Catalogue = catalogueDuProcessus()): ContrecoupEnJeu[] =>
+  (castInfoIsPrayer(spell) ? [] : [...contrecoupsDuTest(domaineQuiRegit(c, spell, cat), canauxEmployes(c, spell, test, cat), test, cat), ...contrecoupDuChaos(spell, cat)]);
 
 /** Le Vent du Domaine `spec`, son libellé à défaut. */
 export function ventDuDomaine(spec: string | undefined, cat: Catalogue): string | undefined {

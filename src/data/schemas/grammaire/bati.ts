@@ -6,9 +6,8 @@
  * Structures du domaine (`structureDuDomaine`) : les nœuds qu'un seul de ces documents compose.
  */
 import { z } from 'zod';
-import { metaDesChamps, nommerChamps, type MetaDesChamps } from './meta';
+import { metaDesChamps, nommerChamps, variante, type MetaDesChamps } from './meta';
 import { couleurHexSchema, emblemeSchema, enumNomme, plageEntiereSchema, plageSchema, sourceRefSchema } from './valeurs';
-import { variante } from './mecanique';
 import { ref } from './ref';
 import { contourSimpleSchema } from './decor';
 import { champsDesValeursDeMonument, libellesDesValeursDeMonument } from './monument';

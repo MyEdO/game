@@ -19152,6 +19152,7 @@
                   {
                     "trigger": "onMiscast",
                     "on": "soi",
+                    "surLeSortOuvert": true,
                     "flow": {
                       "kind": "effet",
                       "effet": {
@@ -19163,6 +19164,13 @@
                             "sort": {
                               "id": "avantage-de-tzeentch"
                             }
+                          },
+                          {
+                            "op": "oublierLeSort",
+                            "sort": {
+                              "id": "avantage-de-tzeentch"
+                            },
+                            "ecrits": true
                           }
                         ]
                       }
@@ -19179,8 +19187,7 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 81
     },
-    "family": "chaos",
-    "maison": "Toute Incantation Imparfaite du lanceur chasse le Sort reçu, quel que soit celui qui la cause ; l’effacement du grimoire n’est pas joué. Lecture révisable."
+    "family": "chaos"
   },
   {
     "id": "eclair-du-changement",
@@ -65669,94 +65676,184 @@
                 "trigger": "onTurnStart",
                 "on": "soi",
                 "flow": {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "compare",
-                    "subject": {
-                      "who": "target",
-                      "condition": "empetre"
-                    },
-                    "op": ">",
-                    "value": 0
-                  },
-                  "alors": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "push",
-                          "meters": {
-                            "times": {
-                              "of": {
-                                "mouvement": true
-                              },
-                              "factor": 2
-                            }
-                          },
-                          "direction": "auChoix"
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "characteristic": "force"
                         },
-                        {
-                          "op": "testMod",
-                          "amount": -2,
-                          "unite": "dr",
-                          "characteristic": "capacite-de-combat",
-                          "durationRounds": 1
-                        },
-                        {
-                          "op": "testMod",
-                          "amount": -2,
-                          "unite": "dr",
-                          "characteristic": "capacite-de-tir",
-                          "durationRounds": 1
-                        },
-                        {
-                          "op": "testMod",
-                          "amount": -2,
-                          "unite": "dr",
+                        "op": ">",
+                        "value": {
+                          "who": "target",
+                          "characteristic": "force-mentale"
+                        }
+                      },
+                      "alors": {
+                        "kind": "test",
+                        "test": {
                           "characteristic": "force",
-                          "durationRounds": 1
-                        },
-                        {
-                          "op": "testMod",
-                          "amount": -2,
-                          "unite": "dr",
-                          "characteristic": "endurance",
-                          "durationRounds": 1
-                        },
-                        {
-                          "op": "testMod",
-                          "amount": -2,
-                          "unite": "dr",
-                          "characteristic": "agilite",
-                          "durationRounds": 1
-                        },
-                        {
-                          "op": "testMod",
-                          "amount": -2,
-                          "unite": "dr",
-                          "characteristic": "dexterite",
-                          "durationRounds": 1
-                        }
-                      ]
-                    }
-                  },
-                  "sinon": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "leverLEffetDurable",
-                          "sort": {
-                            "id": "emprise-des-tenebres"
+                          "difficulty": "intermediaire",
+                          "menace": "magie",
+                          "parPion": {
+                            "id": "empetre"
+                          },
+                          "opposed": {
+                            "attacker": "force-mentale",
+                            "defenderMustWin": true
                           }
+                        },
+                        "reussite": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "removeCondition",
+                                "id": {
+                                  "id": "empetre"
+                                },
+                                "value": 1
+                              }
+                            ]
+                          }
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": []
                         }
-                      ]
+                      },
+                      "sinon": {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "force-mentale",
+                          "difficulty": "intermediaire",
+                          "menace": "magie",
+                          "parPion": {
+                            "id": "empetre"
+                          },
+                          "opposed": {
+                            "attacker": "force-mentale",
+                            "defenderMustWin": true
+                          }
+                        },
+                        "reussite": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "removeCondition",
+                                "id": {
+                                  "id": "empetre"
+                                },
+                                "value": 1
+                              }
+                            ]
+                          }
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": []
+                        }
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "condition": "empetre"
+                        },
+                        "op": ">",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "push",
+                              "meters": {
+                                "times": {
+                                  "of": {
+                                    "mouvement": true
+                                  },
+                                  "factor": 2
+                                }
+                              },
+                              "direction": "auChoixAChaqueFois"
+                            },
+                            {
+                              "op": "testMod",
+                              "amount": -2,
+                              "unite": "dr",
+                              "characteristic": "capacite-de-combat",
+                              "durationRounds": 1
+                            },
+                            {
+                              "op": "testMod",
+                              "amount": -2,
+                              "unite": "dr",
+                              "characteristic": "capacite-de-tir",
+                              "durationRounds": 1
+                            },
+                            {
+                              "op": "testMod",
+                              "amount": -2,
+                              "unite": "dr",
+                              "characteristic": "force",
+                              "durationRounds": 1
+                            },
+                            {
+                              "op": "testMod",
+                              "amount": -2,
+                              "unite": "dr",
+                              "characteristic": "endurance",
+                              "durationRounds": 1
+                            },
+                            {
+                              "op": "testMod",
+                              "amount": -2,
+                              "unite": "dr",
+                              "characteristic": "agilite",
+                              "durationRounds": 1
+                            },
+                            {
+                              "op": "testMod",
+                              "amount": -2,
+                              "unite": "dr",
+                              "characteristic": "dexterite",
+                              "durationRounds": 1
+                            }
+                          ]
+                        }
+                      },
+                      "sinon": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "emprise-des-tenebres"
+                              }
+                            }
+                          ]
+                        }
+                      }
                     }
-                  }
+                  ]
                 }
               }
             ]
@@ -65783,7 +65880,7 @@
       "page": 66,
       "note": "TOS 28 l.105"
     },
-    "maison": "Le lanceur choisit en lançant le Sort la direction où sa victime Empêtrée marche au début de chacun de ses Tours, de deux mètres par point de Mouvement. Les Tests physiques sont ceux de Capacité de Combat, Capacité de Tir, Force, Endurance, Agilité et Dextérité. Lecture révisable."
+    "maison": "Au début de son Tour, la victime se débat une fois par pion Empêtré, à la plus forte de sa Force et de sa Force Mentale ; ce qu’il en reste, le lanceur la fait marcher de deux mètres par point de Mouvement dans la direction de son choix, ou la laisse sur place. Les Tests physiques sont ceux de Capacité de Combat, Capacité de Tir, Force, Endurance, Agilité et Dextérité. Lecture révisable."
   },
   {
     "id": "cauchemars-paralysants",
@@ -66255,188 +66352,71 @@
         "bonusOf": "force-mentale"
       }
     },
-    "surincantation": [
-      {
-        "options": [
-          {
-            "id": "voix-des-allies",
-            "label": "Étouffer aussi des adversaires proches",
-            "dr": 0,
-            "remplace": true,
-            "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "suffocate"
-                  },
-                  {
-                    "op": "effetsDeclenches",
-                    "effects": [
-                      {
-                        "trigger": "onTurnStart",
-                        "on": "soi",
-                        "flow": {
-                          "kind": "test",
-                          "test": {
-                            "skill": {
-                              "id": "resistance"
-                            },
-                            "difficulty": "complexe",
-                            "menace": "magie"
-                          },
-                          "reussite": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "target",
-                              "ops": [
-                                {
-                                  "op": "leverLEffetDurable",
-                                  "sort": {
-                                    "id": "voix-etranglees"
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "echec": {
-                            "kind": "sequence",
-                            "etapes": []
-                          }
-                        }
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            "attribut": [
-              {
-                "trigger": "onCastResolved",
-                "on": "soi",
-                "flow": {
-                  "kind": "pourChaque",
-                  "qui": {
-                    "auChoix": {
-                      "nombre": {
-                        "bonusOf": "force-mentale"
-                      },
-                      "portee": {
-                        "charOf": "force-mentale"
-                      }
-                    }
-                  },
-                  "faire": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "suffocate"
-                        },
-                        {
-                          "op": "effetsDeclenches",
-                          "effects": [
-                            {
-                              "trigger": "onTurnStart",
-                              "on": "soi",
-                              "flow": {
-                                "kind": "test",
-                                "test": {
-                                  "skill": {
-                                    "id": "resistance"
-                                  },
-                                  "difficulty": "complexe",
-                                  "menace": "magie"
-                                },
-                                "reussite": {
-                                  "kind": "effet",
-                                  "effet": {
-                                    "type": "ops",
-                                    "on": "target",
-                                    "ops": [
-                                      {
-                                        "op": "leverLEffetDurable",
-                                        "sort": {
-                                          "id": "voix-etranglees"
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "echec": {
-                                  "kind": "sequence",
-                                  "etapes": []
-                                }
-                              }
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        ]
-      }
-    ],
     "missile": true,
     "damage": 0,
     "bypass": "all",
     "effects": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "on": "target",
-        "ops": [
-          {
-            "op": "suffocate"
+      "kind": "pourChaque",
+      "qui": {
+        "auChoix": {
+          "nombre": {
+            "bonusOf": "force-mentale"
           },
-          {
-            "op": "effetsDeclenches",
-            "effects": [
-              {
-                "trigger": "onTurnStart",
-                "on": "soi",
-                "flow": {
-                  "kind": "test",
-                  "test": {
-                    "skill": {
-                      "id": "resistance"
+          "portee": {
+            "bonusOf": "force-mentale"
+          },
+          "autourDeLaCible": true
+        }
+      },
+      "faire": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "suffocate"
+            },
+            {
+              "op": "effetsDeclenches",
+              "effects": [
+                {
+                  "trigger": "onTurnStart",
+                  "on": "soi",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "complexe",
+                      "menace": "magie"
                     },
-                    "difficulty": "complexe",
-                    "menace": "magie"
-                  },
-                  "reussite": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "leverLEffetDurable",
-                          "sort": {
-                            "id": "voix-etranglees"
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "voix-etranglees"
+                            }
                           }
-                        }
-                      ]
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
                     }
-                  },
-                  "echec": {
-                    "kind": "sequence",
-                    "etapes": []
                   }
                 }
-              }
-            ]
-          }
-        ]
+              ]
+            }
+          ]
+        }
       }
     },
     "descRef": {
@@ -66458,7 +66438,7 @@
       "page": 67,
       "note": "TOS 28 l.180"
     },
-    "maison": "Les autres victimes se désignent parmi les adversaires à portée du Sort. Lecture révisable."
+    "maison": "Les autres victimes se désignent parmi les adversaires. Lecture révisable."
   },
   {
     "id": "aspect-vole",
@@ -67142,63 +67122,34 @@
                     }
                   },
                   {
-                    "kind": "si",
-                    "condition": {
-                      "kind": "slThreshold",
-                      "op": ">=",
-                      "value": 0
-                    },
-                    "alors": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "testMod",
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "testMod",
+                          "amount": 0,
+                          "unite": "dr",
+                          "perSL": {
+                            "every": 1,
                             "amount": -1,
-                            "unite": "dr",
-                            "characteristic": "capacite-de-combat"
+                            "onFailure": true
                           },
-                          {
-                            "op": "testMod",
+                          "characteristic": "capacite-de-combat"
+                        },
+                        {
+                          "op": "testMod",
+                          "amount": 0,
+                          "unite": "dr",
+                          "perSL": {
+                            "every": 1,
                             "amount": -1,
-                            "unite": "dr",
-                            "characteristic": "capacite-de-tir"
-                          }
-                        ]
-                      }
-                    },
-                    "sinon": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "testMod",
-                            "amount": 0,
-                            "unite": "dr",
-                            "perSL": {
-                              "every": 1,
-                              "amount": -1,
-                              "onFailure": true
-                            },
-                            "characteristic": "capacite-de-combat"
+                            "onFailure": true
                           },
-                          {
-                            "op": "testMod",
-                            "amount": 0,
-                            "unite": "dr",
-                            "perSL": {
-                              "every": 1,
-                              "amount": -1,
-                              "onFailure": true
-                            },
-                            "characteristic": "capacite-de-tir"
-                          }
-                        ]
-                      }
+                          "characteristic": "capacite-de-tir"
+                        }
+                      ]
                     }
                   }
                 ]
@@ -67208,5 +67159,510 @@
         }
       }
     ]
+  },
+  {
+    "id": "porte-dimensionnelle-d-arnzipal",
+    "type": "spells",
+    "label": "Porte dimensionnelle d’Arnzipal",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 10,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "imparfaite": {
+      "id": "manifestation-de-demon-mineur"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "disc",
+            "jumelle": true
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "arnzipal-s-dimensional-door",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "2005d2feff5ef8a7"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 64,
+      "note": "TOS 28 l.33"
+    },
+    "maison": "La porte lointaine s’ouvre au point visé, l’autre devant le lanceur, du même côté. Qui y entre en se déplaçant ou y est poussé ressort par l’autre ; qui s’y tenait déjà, ou attaque au bout de son chemin, ne la passe pas. L’Incantation Imparfaite, de quelque gravité, amène le Démon mineur près du lanceur, où s’ouvre la porte la plus proche. Lecture révisable."
+  },
+  {
+    "id": "spasme-de-mort",
+    "type": "spells",
+    "label": "Spasme de mort",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 6,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "missile": true,
+    "damage": 4,
+    "bypass": "all",
+    "effects": {
+      "kind": "si",
+      "condition": {
+        "kind": "woundsDealt",
+        "op": ">",
+        "value": 0
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "grantFreeAttack",
+              "weapon": "mainHand",
+              "when": "immediate",
+              "aLaRonde": 1,
+              "nue": true
+            }
+          ]
+        }
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "death-spasm",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "d558a1f90b48b5d4"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 65,
+      "note": "TOS 28 l.73"
+    },
+    "maison": "La cible frappe tour à tour chacun de ceux qui l’entourent, amis ou ennemis, qui se défendent comme d’ordinaire ; sans arme de mêlée en main, elle ne frappe pas. Lecture révisable."
+  },
+  {
+    "id": "sangsue-de-memoire",
+    "type": "spells",
+    "label": "Sangsue de mémoire",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 10,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "special",
+      "text": "Permanente"
+    },
+    "effects": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "calme"
+        },
+        "difficulty": "complexe",
+        "menace": "magie"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "perdreUnAcquis",
+              "parmi": [
+                "talent",
+                "competence"
+              ],
+              "auHasard": true,
+              "aNu": true,
+              "perSL": {
+                "every": 1,
+                "amount": 1,
+                "onFailure": true
+              },
+              "ouvreALAuteur": true
+            }
+          ]
+        }
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "memory-leech",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "b5cd6a3ebdf495c3"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 66,
+      "note": "TOS 28 l.115"
+    },
+    "maison": "Un Talent se perd en entier, une Compétence retombe à sa Caractéristique. Le personnage qui lance le Sort peut acheter ensuite ce qu’il a volé comme s’il était de sa Carrière ; un personnage non joueur le possède sur-le-champ. Lecture révisable."
+  },
+  {
+    "id": "murmures-empoisonnes",
+    "type": "spells",
+    "label": "Murmures empoisonnés",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 8,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "effects": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "calme"
+        },
+        "difficulty": "intermediaire",
+        "menace": "magie",
+        "opposed": {
+          "attacker": "force-mentale",
+          "attackerSkill": {
+            "id": "calme"
+          },
+          "defenderMustWin": true
+        }
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "choix",
+        "alternative": true,
+        "invite": "Faire de la cible l’objet d’un Trait psychologique de ceux qui l’approchent, plutôt que de lui en donner un ?",
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "aura",
+                "rangeChar": "force-mentale",
+                "affects": "tous",
+                "passive": [
+                  {
+                    "op": "grantPsychTrait",
+                    "psychType": {
+                      "id": "haine"
+                    },
+                    "auChoix": [
+                      "phobie",
+                      "animosite",
+                      "prejuge",
+                      "amour",
+                      "camaraderie"
+                    ],
+                    "envers": "porteur"
+                  }
+                ]
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onWake",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "calme"
+                        },
+                        "difficulty": "complexe",
+                        "menace": "magie"
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "murmures-empoisonnes"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": []
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantPsychTrait",
+                "psychType": {
+                  "id": "haine"
+                },
+                "auChoix": [
+                  "phobie",
+                  "animosite",
+                  "prejuge",
+                  "amour",
+                  "camaraderie",
+                  "frenesie"
+                ],
+                "envers": "personneChoisie",
+                "durationRounds": {
+                  "bonusOf": "sociabilite"
+                }
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onWake",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "calme"
+                        },
+                        "difficulty": "complexe",
+                        "menace": "magie"
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "murmures-empoisonnes"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": []
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poisoned-whispers",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "6ac19dee85903055"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 66,
+      "note": "TOS 28 l.127"
+    },
+    "maison": "Les Rounds bornent la forme choisie ; un Test de Calme réussi au réveil y met fin plus tôt. Seule la cible du Sort oppose son Calme : ceux qui l’approchent n’y résistent pas. La Peur s’y prend sous la forme d’une Phobie. Lecture révisable."
+  },
+  {
+    "id": "cieux-asservis",
+    "type": "spells",
+    "label": "Cieux asservis",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 10,
+    "range": {
+      "kind": "special",
+      "text": "Spéciale"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Spéciale"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "meteoImposee",
+            "heures": {
+              "bonusOf": "force-mentale"
+            },
+            "auChoix": [
+              "temps",
+              "precipitations",
+              "temperature",
+              "visibilite",
+              "vent"
+            ]
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "skies-made-subservient",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "eb51d4917a76def4"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 67,
+      "note": "TOS 28 l.162"
+    },
+    "maison": "En mer, le lanceur compose chaque colonne de la météo de la Mer des Griffes, vent compris ; à terre, le temps qu’il fait et la visibilité, le vent n’y ayant pas de règle. La météo d’un jour de voyage terrestre déjà jouée ne change pas. Lecture révisable."
   }
 ]

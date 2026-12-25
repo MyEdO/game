@@ -792,6 +792,9 @@ export interface EtatDeJeu {
   /** La compagnie dont le groupe engagé (`party`) fait partie, née avec l'état (`ID_DE_LA_COMPAGNIE_DU_GROUPE`) ; sa
    *  `position` est celle du groupe (`positionDuGroupe`). MyEdO/game#5251 ; MyEdO/game#5474 */
   compagnieDuGroupe: IdDeCompagnie;
+  /** Les météos qu'un Sort impose au ciel du lieu, où que soit le groupe, dans leur ordre de pose (op `meteoImposee`) ; retirées à
+   *  leur échéance (`rendreLeCiel`). TOS 28 l.164 */
+  meteosDuCiel: import('./meteoDuLieu').MeteoDuCiel[];
   /** Le jeu tient-il une réserve, déclaration que l'hôte pose à chaque ouverture de la partie (`ouvrirAuGroupe`) :
    *  sans réserve, une recrue au groupe plein est refusée et nul héros ne passe dans la réserve de la compagnie du groupe. MyEdO/game#5474 */
   tientUneReserve: boolean;
@@ -1339,6 +1342,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     contenuDuProjet: null,
     compagnies: [{ id: ID_DE_LA_COMPAGNIE_DU_GROUPE, label: t('compagnie.duGroupe'), reserve: [], position: null }],
     compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE,
+    meteosDuCiel: [],
     tientUneReserve: false,
     offreLesPretires: false,
     richesseDeDepartDeCompagnie: null,

@@ -18,30 +18,36 @@ type Severite = NonNullable<RangeeDeChiffres['imparfaite']>;
 /** Des rangées de chiffres et l'entité qui les porte. */
 export interface PorteurDeChiffres { chiffres: readonly RangeeDeChiffres[]; source: EffectSource }
 
-/** Un contrecoup en jeu et le Domaine qui le porte. */
-export interface ContrecoupDuDomaine { id: string; contrecoup: NonNullable<EntreeDuDataset<'domains'>['contrecoup']> }
+/** Un contrecoup en jeu et l'entité qui le porte : un Domaine, ou l'option des Sorts du Chaos. */
+export interface ContrecoupEnJeu { source: EffectSource; contrecoup: NonNullable<EntreeDuDataset<'domains'>['contrecoup']> }
 
 /** Les contrecoups que court un Test de `test` sur un Sort du Domaine `domaine`, canalisé par `canaux` : celui du Domaine, et
  *  ceux des Vents canalisés, au lancer les seuls qui valent pour tout Sort. EDOC 13 l.230 ; TOS 27 l.11 */
-export function contrecoupsDuTest(domaine: string | undefined, canaux: readonly string[], test: 'incantation' | 'focalisation', cat: Catalogue = catalogueDuProcessus()): ContrecoupDuDomaine[] {
+export function contrecoupsDuTest(domaine: string | undefined, canaux: readonly string[], test: 'incantation' | 'focalisation', cat: Catalogue = catalogueDuProcessus()): ContrecoupEnJeu[] {
   return [...new Set([...(domaine === undefined ? [] : [domaine]), ...canaux])].flatMap((id) => {
     const contrecoup = entreeDe('domains', id, cat)?.contrecoup;
     if (!contrecoup || !ouvertParSaRegle(contrecoup, cat)) return [];
-    return test === 'focalisation' || id === domaine || contrecoup.toutSortCanalise ? [{ id, contrecoup }] : [];
+    return test === 'focalisation' || id === domaine || contrecoup.toutSortCanalise ? [{ source: { kind: 'domaine' as const, id }, contrecoup }] : [];
   });
 }
 
+/** Le contrecoup d'un Sort du Chaos, sous son option (`regles.incantation.contrecoupDuChaos`). EDOC 13 l.293-295 */
+export function contrecoupDuChaos(sort: { family?: string }, cat: Catalogue = catalogueDuProcessus()): ContrecoupEnJeu[] {
+  const contrecoup = sort.family === 'chaos' ? entreeDe('regles', 'incantation', cat)?.contrecoupDuChaos : undefined;
+  return contrecoup?.gatedByRule && ouvertParSaRegle(contrecoup, cat) ? [{ source: { kind: 'regleOptionnelle', id: contrecoup.gatedByRule.id }, contrecoup }] : [];
+}
+
 /** Le coût en DR d'un pas de Surincantation sous `contrecoups`, `pas` sans eux : le plus bas. EDOC 13 l.230 */
-export const pasSousLeContrecoup = (contrecoups: readonly ContrecoupDuDomaine[], pas: number): number =>
+export const pasSousLeContrecoup = (contrecoups: readonly ContrecoupEnJeu[], pas: number): number =>
   Math.min(pas, ...contrecoups.flatMap(({ contrecoup }) => contrecoup.pasDeSurincantation ?? []));
 
 /** Ce que `contrecoups` font de chaque Imparfaite de `c`, son composant utilisé (`composant`) ou non. LDB 46 l.111 ;
  *  LDB 49 l.5 ; CRB 072 l.81 ; TOS 27 l.11 ; TT 11 l.23 */
-export function regimeDeLImparfaite(c: Pick<Combatant, 'talents'>, contrecoups: readonly ContrecoupDuDomaine[], composant: boolean, jetMax?: number) {
+export function regimeDeLImparfaite(c: Pick<Combatant, 'talents'>, contrecoups: readonly ContrecoupEnJeu[], composant: boolean, jetMax?: number) {
   const tous = contrecoups.map((x) => x.contrecoup);
   const protege = composant && !tous.some((x) => x.composantSansEffet);
   const jusqua = protege ? jetMax : undefined;
-  const tiree = contrecoups.find((x) => x.contrecoup.imparfaites)?.id;
+  const tiree = contrecoups.find((x) => x.source.kind === 'domaine' && x.contrecoup.imparfaites)?.source.id;
   const corruption = tous.reduce((n, x) => n + (x.corruptionParTirage ?? 0), 0);
   return {
     componentDowngrade: protege && jusqua === undefined,
@@ -73,7 +79,7 @@ export interface TirageDu { severite: Severite; zone?: ZoneDuContrecoup; sansRem
  */
 export function suitesDuDe(
   test: { propre: Severite | null; roll: number; reussi: boolean; composant: boolean; impose?: Severite },
-  contrecoups: readonly ContrecoupDuDomaine[], porteurs: readonly PorteurDeChiffres[],
+  contrecoups: readonly ContrecoupEnJeu[], porteurs: readonly PorteurDeChiffres[],
 ): { tirages: TirageDu[]; ops: { ops: GameOp[]; zone?: ZoneDuContrecoup; source: EffectSource }[] } {
   const due = test.propre ?? (test.composant ? undefined : contrecoups.find((x) => x.contrecoup.sansComposant)?.contrecoup.sansComposant);
   const tirages: TirageDu[] = test.impose ? [{ severite: due === 'majeure' ? due : test.impose, sansRemede: true }] : due ? [{ severite: due }] : [];
@@ -107,5 +113,5 @@ export function epargnerLaCorruption(ops: readonly GameOp[], points: number): { 
 }
 
 /** Les chiffres que portent `contrecoups`. */
-export const chiffresDesContrecoups = (contrecoups: readonly ContrecoupDuDomaine[]): PorteurDeChiffres[] =>
-  contrecoups.flatMap(({ id, contrecoup }) => (contrecoup.chiffres ? [{ chiffres: contrecoup.chiffres, source: { kind: 'domaine', id } }] : []));
+export const chiffresDesContrecoups = (contrecoups: readonly ContrecoupEnJeu[]): PorteurDeChiffres[] =>
+  contrecoups.flatMap(({ source, contrecoup }) => (contrecoup.chiffres ? [{ chiffres: contrecoup.chiffres, source }] : []));

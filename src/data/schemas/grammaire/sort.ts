@@ -126,7 +126,9 @@ function refuserLesOpsDuLancerHorsDuLanceur(flow: Flow<unknown>, ctx: z.Refineme
  *  des autres crochets du walker ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
 export const effetsDeSortSchema = mecaniqueDe({
   'grantPsychTrait.envers': 'admis',
+  'grantPsychTrait.auChoix': 'admis',
   'grantPsychTrait.resistanceSiAmis': 'admis',
+  'grantPsychTrait.durationRounds': 'admis',
   'grantPsychTrait.durationHours': 'admis',
   'grantPsychTrait.durationWeeks': 'admis',
   opsDifferees: 'admis',
@@ -134,8 +136,13 @@ export const effetsDeSortSchema = mecaniqueDe({
   opsDuWalkerDeCombat: 'admis',
   poussees: 'admis',
   teleportations: 'admis',
+  meteos: 'admis',
   rebonds: 'admis',
   jeteurDuTest: 'admis',
+  parAdversaireEngage: 'admis',
+  attaquesGratuites: 'admis',
+  'grantFreeAttack.aLaRonde': 'admis',
+  'grantFreeAttack.nue': 'admis',
   dureeDeLaSource: 'admis',
 }).flow
   .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLesOpsDuLancerHorsDuLanceur(v, ctx); });
@@ -370,13 +377,13 @@ export const foulePorteeSchema = nommerChamps(z.strictObject({
 });
 
 /** La table des Imparfaites d'un Domaine, et ce que chaque unité de sa foule ajoute au jet. TT 11 l.23 */
-const imparfaitesDuDomaineSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const imparfaitesDuDomaineSchema = nommerChamps(z.strictObject({
   table: ref('tableDImparfaite'),
-  foule: structureDuDomaine(nommerChamps(z.strictObject({ rayon: formuleSansTirageSchema, mod: z.number().int() }), { rayon: { label: 'rayon (m)' }, mod: { label: 'ajout au jet, par unité' } }), FOULE_D_UN_DOMAINE).optional(),
-}), { table: { label: 'Table' }, foule: { label: 'Ajout de la foule', hint: 'Les unités que compte le Domaine (`castBonus`)' } }), FOULE_D_UN_DOMAINE);
+  foule: nommerChamps(z.strictObject({ rayon: formuleSansTirageSchema, mod: z.number().int() }), { rayon: { label: 'rayon (m)' }, mod: { label: 'ajout au jet, par unité' } }).optional(),
+}), { table: { label: 'Table' }, foule: { label: 'Ajout de la foule', hint: 'Les unités que compte le Domaine (`castBonus`)' } });
 
 /** Ce que canaliser un Vent, ou lancer dans un Domaine, fait risquer au lanceur. EDOC 13 l.228-232 ; LDB 49 l.5 ; TOS 27 l.11-13 ; TT 11 l.23 */
-export const contrecoupSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const contrecoupSchema = nommerChamps(z.strictObject({
   gatedByRule: ref('regleOptionnelle').optional(),
   toutSortCanalise: z.literal(true).optional(),
   pasDeSurincantation: z.number().int().min(1).optional(),
@@ -396,4 +403,4 @@ export const contrecoupSchema = structureDuDomaine(nommerChamps(z.strictObject({
   corruptionParTirage: { label: 'Corruption par tirage', hint: 'Points de Corruption gagnés à chaque jet sur une table d’Incantation Imparfaite' },
   chiffres: { label: 'Chiffres du dé' },
   imparfaites: { label: 'Table des Imparfaites', hint: 'Tirée à la place de la Mineure et de la Majeure' },
-}), { raison: 'le contrecoup d’un Vent : seul le def des Domaines le compose', ticket: 7492 });
+});

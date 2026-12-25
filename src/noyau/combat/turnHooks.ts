@@ -20,7 +20,7 @@ import { cleDuTeste, contexteDesEtats, rawCombatTestBase, testValue, type TestDe
 import { applyOps } from '../../engine/ops';
 import { CHAR_LABELS, CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePool';
-import { combatGeomOf, mouvementDonne } from '../mount';
+import { combatGeomOf, crochetDuTourPerdu, mouvementDonne } from '../mount';
 import { auContact } from '../monde/footprint';
 import { tientLeTour } from '../monde/combatants';
 import { materialiserLaBarre } from '../dispositionConsole';
@@ -191,7 +191,7 @@ function appliquerLeTestDePerteDeSang(c: Combatant, success: boolean, a: Appliqu
 //    replié par `ouvrirLeTour` dans le budget du tour.
 // ============================================================================================
 
-export interface ActGateOutcome { loseMovement: boolean; loseAction: boolean; lines: EntreeDuJournal[] }
+export interface ActGateOutcome { loseMovement: boolean; lines: EntreeDuJournal[] }
 
 /** L'étape de choix entre l'Action et le Mouvement du tour de `actorId`. LDB 71 l.35 ; LDB 09 l.481 ; CRB 028 l.222 */
 const choixDAgir = (actorId: string) => ({
@@ -206,19 +206,13 @@ const choixDAgir = (actorId: string) => ({
 
 type PartDuTour = 'action' | 'movement';
 
-/** L'échec `echec` d'un Test du tour de `c` : le tour perdu, pris sur celui qui s'ouvre, et ses autres ops appliquées. TOS 28 l.89 */
-function subirLEchec(get: Get, c: Combatant, { ops, source }: EchecDuTestDAgir): { perdus: PartDuTour[]; lignes: Applique } {
+/** L'échec `echec` d'un Test du tour de `c`. TOS 28 l.89 */
+function subirLEchec(get: Get, c: Combatant, { ops, source }: EchecDuTestDAgir): Applique {
   const { catalogue, forgerUnId, gameTime } = get();
-  const pertes = ops.flatMap((o) => (o.op === 'loseTurn' ? [o] : []));
-  const autres = ops.filter((o) => o.op !== 'loseTurn');
-  const lignes = [
-    ...pertes.map((op) => entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op, valeur: 1 })),
-    ...(autres.length ? applyOps(c, autres, { idNeuf: forgerUnId, auteurId: null, ...(source ? { source } : {}), now: gameTime, catalogue }) : []),
-  ];
-  return { perdus: pertes.flatMap((o): PartDuTour[] => (o.what ? [o.what] : ['action', 'movement'])), lignes };
+  return applyOps(c, ops, { idNeuf: forgerUnId, auteurId: null, ...(source ? { source } : {}), now: gameTime, catalogue });
 }
 
-/** Retire `part` du tour en cours de `hero`. LDB 71 l.35 ; TOS 28 l.89 */
+/** Retire `part` du tour en cours de `hero`. LDB 71 l.35 */
 function perdreDuTour(get: Get, set: SetFn, hero: Combatant, part: PartDuTour): void {
   const { battle, scene, catalogue } = get();
   if (!battle) return;
@@ -229,7 +223,7 @@ function perdreDuTour(get: Get, set: SetFn, hero: Combatant, part: PartDuTour): 
  *  Round (LDB 71 l.35 ; VDM 08 l.344) ; un effet `mouvementOuAction` ouvre le choix sans Test, et s'il porte aussi un gate
  *  à Test, le choix l'emporte (LDB 09 l.481 ; CRB 028 l.222). */
 export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutcome {
-  const out: ActGateOutcome = { loseMovement: false, loseAction: false, lines: [] };
+  const out: ActGateOutcome = { loseMovement: false, lines: [] };
   const etat = get();
   const cat = catalogueDu(etat);
   if (isOutOfAction(c, cat) || !etat.battle) return out;
@@ -261,10 +255,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
       const jet: EntreeDuJournal = { sorte: 'jet', camp: campDuJet(nomDe(c), sujet, res), reussi: res.success, ...(echec ? {} : { contexte: { id: 'testDAgir' } }) };
       if (res.success) return [jet];
       if (!echec) { out.loseMovement = true; return [jet]; }
-      const { perdus, lignes } = subirLEchec(get, c, { ops: echec, ...(src ? { source: src } : {}) });
-      out.loseMovement ||= perdus.includes('movement');
-      out.loseAction ||= perdus.includes('action');
-      return [jet, ...lignes];
+      return [jet, ...subirLEchec(get, c, { ops: echec, ...(src ? { source: src } : {}) })];
     }, { modifier: combatTestPenalty(c, { ...contexteDesEtats(c, teste, undefined, cat), skill: teste.skill?.id }, cat) }));
   }
   return out;
@@ -288,8 +279,8 @@ export const TABLES = {
       if (!hero || !step.result) return;
       if (step.result.success) return {};
       if (step.meta?.echec) {
-        const { perdus, lignes } = subirLEchec(get, hero, step.meta.echec);
-        if (tientLeTour(get().battle, hero.id)) for (const part of perdus) perdreDuTour(get, set, hero, part);
+        const lignes = subirLEchec(get, hero, step.meta.echec);
+        crochetDuTourPerdu(get, set).onTourPerdu(hero);
         set(touchActors(get()));
         return { applique: lignes };
       }

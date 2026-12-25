@@ -164,9 +164,10 @@ import {
   evenementsDeBord, deDesEvenementsDeBord, evenementsDePort, deDesEvenementsDePort, modDeLEvenementDePort,
   HEURES_AVANT_L_EVENEMENT_DE_PORT, JOURS_ENTRE_EVENEMENTS_DE_BORD, paliersDeVoyageRapide, deDuVoyageRapide, modDuVoyageRapide,
   scoreDHumeur, seaBoardEventById, cargoOverload,
-  meteosActives, modificateursAuCarenage, modificateursApresUnEvenement, evitementDuPeril, sommeDesModificateurs,
+  modificateursAuCarenage, modificateursApresUnEvenement, evitementDuPeril, sommeDesModificateurs,
   type SeaEventDef,
 } from '../engine/seaVoyage';
+import { figerLeCielDuJour, meteosDuJourDeMer } from './meteoDuLieu';
 import {
   navalMoveMod,
   navalTraitsDe,
@@ -1390,9 +1391,9 @@ const tableDeLAxe = (axe: keyof SeaWeather) => `${METEO_EN_MER}-${axe}`;
  *  jour, le dé de chaque météo qui peut empirer, puis la direction du vent, qui ouvre la journée.
  *  MDG 13 l.164-182, l.250-272 ; MDG 15 l.153, l.156, l.158, l.166, l.170, l.248, l.256 */
 function etapesDeLaMeteo(get: Get): BuiltCascadeStep[] {
-  const { travelPlan, vessel, gameTime, catalogue, worldMap } = get();
+  const { travelPlan, gameTime, catalogue, worldMap } = get();
   const plan = garanti(travelPlan, METEO_EN_MER, 'traversée en cours');
-  const imposees = meteosActives(vessel?.meteosImposees, gameTime);
+  const imposees = meteosDuJourDeMer(get());
   const { seasonMod, warmSeaMod, windTickThreshold, windTicksPerDay } = meteoDeMer(catalogue);
   const saison = seasonMod.saisons[currentSeason(gameTime, catalogue)];
   const merChaude = merChaudeSurLaRoute(worldMap, plan.routeId) ? warmSeaMod : 0;
@@ -1417,9 +1418,9 @@ function etapesDeLaMeteo(get: Get): BuiltCascadeStep[] {
 
 /** La météo que les dés de l'aube `steps` et les météos imposées au navire donnent à la journée. */
 function meteoTiree(get: Get, steps: readonly CascadeStep[]): { weather: SeaWeather; windFrom: WindDirection } {
-  const { travelPlan, vessel, gameTime, catalogue } = get();
+  const { travelPlan, catalogue } = get();
   const { table, roseDesVents } = meteoDeMer(catalogue);
-  const imposees = meteosActives(vessel?.meteosImposees, gameTime);
+  const imposees = meteosDuJourDeMer(get());
   const de = (tableId: string) => steps.find((s) => s.table?.tableId === tableId)?.table?.result?.die;
   const rangee = (axe: keyof SeaWeather) => {
     const die = de(tableDeLAxe(axe));
@@ -3496,6 +3497,7 @@ export const TABLES = {
     /** Le dernier dé de l'aube : la météo du jour se pose, la journée s'ouvre. MDG 13 l.164, l.250-272 */
     [DIRECTION_DU_VENT]: (get, set, _step, _hero, ctx) => {
       patchSea(get, set, { ...meteoTiree(get, ctx.steps), meteoDue: undefined });
+      figerLeCielDuJour(get, set);
       return { insert: ouvrirLaJournee(get, set) };
     },
     /** Le délai du prochain événement de bord, ce jour compté. MDG 15 l.89 */

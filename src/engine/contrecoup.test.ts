@@ -35,7 +35,7 @@ const influence = (cat: typeof LDB): PorteurDeChiffres[] => {
 };
 
 describe('contrecoups d’un Test', () => {
-  const ids = (...args: Parameters<typeof contrecoups>) => contrecoups(...args).map((x) => x.id);
+  const ids = (...args: Parameters<typeof contrecoups>) => contrecoups(...args).map((x) => x.source.id);
   it('le Domaine du Sort, et le Vent qu’il canalise', () => {
     expect(ids('feu-temoin', ['feu-temoin'], 'incantation')).toEqual([]);
     expect(ids('feu-temoin', ['noir-temoin'], 'incantation')).toEqual(['noir-temoin']);

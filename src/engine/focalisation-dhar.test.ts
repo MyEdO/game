@@ -21,7 +21,7 @@ it('un Sort du Feu ne se focalise pas par Dhar', () => {
 });
 
 const CONTRECOUPS = (c: Combatant, s: Parameters<typeof contrecoupsDuSort>[1]) =>
-  (['incantation', 'focalisation'] as const).map((test) => contrecoupsDuSort(c, s, test, cat).map((x) => x.id).filter((id) => id === 'dhar'));
+  (['incantation', 'focalisation'] as const).map((test) => contrecoupsDuSort(c, s, test, cat).map((x) => x.source.id).filter((id) => id === 'dhar'));
 const LANCEUR = (talents: { talentId: string; spec?: string }[] = []) => ({ ...avec('dhar'), talents }) as Combatant;
 
 it('tout Domaine que Dhar canalise en court le contrecoup, au lancer comme en Focalisation, et surincante à 1 DR', () => {

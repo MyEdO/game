@@ -8,8 +8,8 @@ import { sceneFlowSchema } from '../defs-scenes/effets';
 import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from './acces';
 import { listeCle } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
-import { sujetDuJetSchema, variante } from './mecanique';
-import { nommerChamps } from './meta';
+import { sujetDuJetSchema } from './mecanique';
+import { nommerChamps, variante } from './meta';
 import { ref } from './ref';
 import { availabilitySchema, difficultySchema, echelonDeStatutSchema, moneyPartialSchema } from './valeurs';
 
