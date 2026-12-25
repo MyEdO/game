@@ -11,6 +11,7 @@ import { contractDisease } from '../engine/disease';
 import { castInfo, castPenaltyLine, castPenaltyMod, castingValue, focalisationValue, priereFeraitPecher, type CastResult } from '../engine/magic';
 import { liveMorphRef } from '../engine/polymorph';
 import { tailleCourante } from '../engine/size';
+import { actorStatus } from '../engine/social';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
@@ -249,7 +250,8 @@ describe('Chaque prise joue la clause', () => {
     prendre(banc, 'riche-pauvre-mendiant-voleur', 'effet', 'effet');
     valider(banc);
     repondre(banc, 'bourse-vide', 'tenue-riche', 'objet-cache');
-    for (const texte of ['semble vide', 'riche et bien taillée', 'impossible à percevoir']) expect(dits(banc)).toContain(texte);
+    for (const texte of ['semble vide', 'impossible à percevoir']) expect(dits(banc)).toContain(texte);
+    expect(['c', 'l'].map((id) => actorStatus(qui(id), CAT).tier)).toEqual(['or', 'bronze']);
   });
 
   it.each([

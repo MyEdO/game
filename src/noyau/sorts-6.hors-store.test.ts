@@ -1,0 +1,399 @@
+/**
+ * LES MIRACLES DU LIVRE DE BASE, joués au cœur 4 et au cœur 5 : chacun fait ce que son livre annonce. LDB 42 ; LDB 43 ; LDB 51 l.33 ;
+ * CRB 067
+ */
+import { describe, expect, it } from 'vitest';
+import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineCascade } from './cascade.testkit';
+import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
+import { advanceTurn, applyCast, castCommitZone, castTargetBlock, effectiveSpellOf, etatDeTourNeuf, refusDIncanter } from './combatFlow';
+import { combatConditionCtx } from './combat/flowEval';
+import { avecLaPosition } from './compagnies';
+import { faitsDuLieu } from './faitsDuLieu';
+import { moveEnv, occupied } from './monde/combatGeometry';
+import { emptyScene, type Scene } from './monde/scene';
+import { discTiles } from './monde/zones';
+import { ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
+import { reachable } from './monde/path';
+import { presencesRevelees } from './revelation';
+import { ventSurLaCoque } from './shipCrew';
+import { shipManeuverParams } from './shipManeuver';
+import { fireTriggers } from './triggeredEffects';
+import { yeuxDe } from './visionState';
+import { carteEcrite } from './worldMap';
+import { effectiveChar } from '../engine/characteristics';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { hasCondition, issuesDuTest, removeActiveEffects, stacks } from '../engine/conditions';
+import { evalCondition } from '../engine/flowCore';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import type { CastResult } from '../engine/magic';
+import { incomingDamageNullified } from '../engine/mitigation';
+import { navalTestTypeDR } from '../engine/navalTraits';
+import { apercoit } from '../engine/perception';
+import { testValue } from '../engine/skills';
+import { actorStatus } from '../engine/social';
+import { tempsSuspendu } from '../engine/suspension';
+import { careerTalentAdditions } from '../engine/talentEffects';
+import { drFixe } from '../engine/tests.testkit';
+import type { Combatant, ItemInstance } from '../engine/types';
+import { texteAuJournal } from '../hote/journal';
+
+type Coeur = '4e' | '5e';
+const COEURS: Coeur[] = ['4e', '5e'];
+const FM = 40;
+const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
+const pion = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, kind, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { 'force-mentale': FM, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 }, ...plus,
+} as Partial<Combatant>);
+const INVOCATION = [{ talentId: 'invocation', times: 1 }] as never;
+/** Un adversaire hors de cause : le combat ne finit pas sans lui. */
+const loin = () => pion('loin', 'ennemi', 29);
+const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'heros', 5, { talents: INVOCATION, ...plus });
+const objet = (id: string): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id });
+
+function ouvrir(coeur: Coeur, tous: Combatant[], scene: Partial<Scene> = {}, enCombat = true): Banc {
+  const catalogue = coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc(SANS_DEROUTE);
+  const banc = ouvrirLeBanc({ catalogue, ...(coeur === '5e' ? { jeu: JEU_DE_TEST_5E } : {}), desFixes: true });
+  for (const c of tous) if (c.items?.length) recomputeLoadout(c, catalogue);
+  const order = tous.map((c) => c.id);
+  banc.setState({
+    mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1, ...scene }, gameTime: 720, journal: [], partyPos: { x: 5, y: 5 },
+    party: tous.filter((c) => c.kind === 'heros'),
+    battle: enCombat ? { ...etatDeTourNeuf(), combatants: tous, order, baseOrder: order, turn: 0, round: 1, log: [], over: null } : null,
+  });
+  return banc;
+}
+const lu = (b: Banc, id: string): Combatant => (b.getState().battle?.combatants ?? b.getState().party).find((c) => c.id === id)!;
+const cat = (b: Banc) => b.getState().catalogue;
+interface Lancer { sur?: string[]; decor?: string; choix?: string; centre?: { x: number; y: number }; rayon?: number; dr?: number; option?: number; objet?: string; cap?: string }
+/** `mage` lance `id`, réussi à `dr` DR, et joue ses étapes. */
+function lancer(b: Banc, id: string, { sur = ['mage'], decor, choix, centre, rayon = 2, dr = 0, option, objet: uid, cap }: Lancer = {}): void {
+  const auteur = lu(b, 'mage');
+  const spell = effectiveSpellOf({ spellId: id, effetAuChoix: choix, directionDePoussee: cap } as Parameters<typeof effectiveSpellOf>[0], auteur, cat(b))!;
+  const cibles = decor ? [decorVise(b.getState().scene, decor, cat(b))!] : sur.map((x) => lu(b, x));
+  applyCast(b.getState, b.setState, auteur, cibles, spell, jet(dr), false, undefined, {
+    ...(option ? { drDOption: option } : {}),
+    ...(uid ? { objetsVises: { [cibles[0].id]: uid } } : {}),
+    ...(centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {}),
+  });
+  draineCascade(b.getState, 200, undefined, (e) => (e.options?.some((o) => o.key === choix) ? choix : undefined));
+}
+const dites = (b: Banc): string => {
+  const s = b.getState();
+  return [...s.journal, ...(s.battle?.log ?? []).map((e) => e.entree)].flatMap((e) => texteAuJournal(e, s) ?? []).join('\n');
+};
+/** Le Round finit et le suivant s'ouvre, les dés de Test posés à `de`. */
+const finDuRound = (b: Banc, de?: number, choix?: string): void => {
+  b.setState((s) => ({ battle: { ...s.battle!, turn: s.battle!.order.length - 1 } }));
+  advanceTurn(b.getState, b.setState);
+  draineCascade(b.getState, 40, (e) => (e.target != null ? de : undefined), (e) => (e.options?.some((o) => o.key === choix) ? choix : undefined));
+  if (b.getState().pendingRoundStart) b.getState().fenetreValider('debutDuRound');
+};
+/** Le geste que `id` offre au mage, son Test au dé `de`. */
+function jouerLeGeste(b: Banc, id: string, cible?: string, de = 1): void {
+  if (b.getState().battle) donnerUnTourNeuf(b, 'mage');
+  b.getState().jouerLeGesteOffert('mage', `spells/${id}`, cible);
+  draineCascade(b.getState, 20, (e) => (e.target != null ? de : undefined));
+}
+/** Le tour de `id` s'ouvre après celui de l'actif d'avant lui, les dés de Test posés à `de`. */
+function ouvrirLeTour(b: Banc, id: string, de = 99, choix?: string): void {
+  ouvrirLeTourSuivant(b, 'mage', id);
+  draineCascade(b.getState, 40, (e) => (e.target != null ? de : undefined), (e) => (e.options?.some((o) => o.key === choix) ? choix : undefined));
+  if (b.getState().pendingRoundStart) b.getState().fenetreValider('debutDuRound');
+}
+const sort = (b: Banc, id: string) => effectiveSpellOf({ spellId: id } as never, lu(b, 'mage'), cat(b))!;
+const refus = (b: Banc, id: string, sur = 'mage') => (refusDIncanter(b.getState(), lu(b, 'mage'), sort(b, id) as never) ?? castTargetBlock(b.getState, lu(b, 'mage'), sort(b, id) as never, lu(b, sur))?.refus)?.motif;
+/** Le groupe se tient en un lieu dont la région est de `milieu`. */
+const auSite = (b: Banc, milieu: string): void => {
+  const id = 'site', provenanceDesMilieux = { maison: 'fixture' };
+  const worldMap = carteEcrite({ id: 'carte', label: 'Carte', regions: [{ id, label: id, milieux: [milieu], provenanceDesMilieux }], places: [{ id, label: id, pos: { x: 0, y: 0 }, scene: { id }, region: { id } }], routes: [] } as never);
+  b.setState({ worldMap, ...avecLaPosition(b.getState(), { lieu: lieuDeTest(id) }) });
+};
+const traits = (...ids: string[]) => ({ traits: ids.map((id) => ({ id })) }) as Partial<Combatant>;
+const effetsDe = (c: Combatant, id: string) => (c.activeEffects ?? []).filter((e) => e.sourceSpellId === id);
+const echoir = (b: Banc, id: string, sortId: string): void => {
+  const c = lu(b, id);
+  jouerLesFinsDEffet(b.getState, b.setState, c, removeActiveEffects(c, (e) => e.sourceSpellId === sortId, [], cat(b)));
+  draineCascade(b.getState, 40);
+};
+
+describe('Slaanesh', () => {
+  it('Consentement abaisse l’Initiative à 10, jamais ne la remonte, fait errer et prend l’Action sur un Calme raté (4e)', () => {
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 12), pion('lent', 'ennemi', 20, { characteristics: { initiative: 6 } as never })]);
+    lancer(b, 'consentement', { sur: ['e'] });
+    lancer(b, 'consentement', { sur: ['lent'] });
+    expect(['e', 'lent'].map((x) => effectiveChar(lu(b, x), 'initiative', cat(b)))).toEqual([10, 6]);
+  });
+  it.each([[99, true], [1, false]] as const)('Consentement, le Calme au dé %i : Action perdue %s, déplacement au hasard', (de, perdue) => {
+    const b = ouvrir('4e', [mage(), pion('h', 'heros', 12), loin()]);
+    lancer(b, 'consentement', { sur: ['h'] });
+    ouvrirLeTour(b, 'h', de);
+    expect([b.getState().battle!.acted, lu(b, 'h').pos!.x === 12 && lu(b, 'h').pos!.y === 5]).toEqual([perdue, false]);
+  });
+});
+
+describe('Manann', () => {
+  const coque = (id = 'cogue') => combattantDeTest({ id: 'nef', label: 'nef', kind: 'ennemi', bodyShape: 'vehicule', creatureId: id, pos: { x: 9, y: 5 }, conditions: [], weapons: [] });
+  it('Encalminé arrête le voilier, et ne vise ni un corps ni une coque sans voiles', () => {
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 8), coque()]);
+    expect([refus(b, 'encalmine', 'e'), refus(b, 'encalmine', 'nef')]).toEqual(['conditionDeLancement', undefined]);
+    lancer(b, 'encalmine', { sur: ['nef'] });
+    expect(shipManeuverParams(lu(b, 'nef'), 'maritime', cat(b), undefined, ventSurLaCoque(b.getState(), lu(b, 'nef'))).propulsionBloquee).toBe(true);
+  });
+  it('Vents favorables ôte tout vent contraire et donne +1 DR à la manœuvre', () => {
+    const b = ouvrir('4e', [mage(), coque()]);
+    const avant = navalTestTypeDR(lu(b, 'nef'), 'manoeuvre', cat(b));
+    lancer(b, 'vents-favorables', { sur: ['nef'] });
+    expect([ventSurLaCoque(b.getState(), lu(b, 'nef')), navalTestTypeDR(lu(b, 'nef'), 'manoeuvre', cat(b)) - avant]).toEqual([{ pctSail: 0, pctOther: 0 }, 1]);
+  });
+  it.each([['mer', 0, 2], ['mer', 4, 4], ['lac', 0, 1], ['riviere', 2, 2]] as const)('Générosité de Manann, en %s, %i DR en options : %i rations', (milieu, option, n) => {
+    const b = ouvrir('4e', [mage()], {}, false);
+    auSite(b, milieu);
+    expect(refus(b, 'generosite-de-manann')).toBeUndefined();
+    lancer(b, 'generosite-de-manann', { option });
+    expect(lu(b, 'mage').items!.filter((i) => i.trappingId === 'ration').reduce((s, i) => s + (i.qty ?? 1), 0)).toBe(n);
+  });
+  it('Générosité de Manann se refuse loin de l’eau', () => {
+    const b = ouvrir('4e', [mage()], {}, false);
+    auSite(b, 'colline');
+    expect(refus(b, 'generosite-de-manann')).toBe('conditionDeLancement');
+  });
+  it('Marcher sur les eaux ouvre l’eau à qui l’invoque', () => {
+    const vide = emptyScene('gue', 30, 11);
+    const b = ouvrir('4e', [mage(), loin()], { layers: [{ ...vide.layers[0], tiles: vide.layers[0].tiles.map((t, i) => (i % 30 >= 7 && i % 30 <= 9 ? 'eau' : t)) }] } as never);
+    const passe = () => reachable(b.getState().scene!, lu(b, 'mage').pos!, 20, moveEnv(b.getState().scene, b.getState().battle!, lu(b, 'mage'), cat(b))).has('10,5');
+    expect(passe()).toBe(false);
+    lancer(b, 'marcher-sur-les-eaux');
+    expect(passe()).toBe(true);
+  });
+  it.each([['bouger', 99, true, true], ['bouger', 1, false, false], ['rester', 99, false, true]] as const)('Mer déchaînée, « %s » au dé %i : À Terre %s, Mouvement perdu %s', (choix, de, tombe, perdu) => {
+    const b = ouvrir('4e', [mage(), pion('h', 'heros', 12), loin()]);
+    lancer(b, 'mer-dechainee', { sur: ['h'] });
+    finDuRound(b, de, choix);
+    ouvrirLeTour(b, 'h', de);
+    const s = b.getState().battle!;
+    expect([hasCondition(lu(b, 'h'), 'a-terre'), !!s.movementLost || s.movementUsed > 0]).toEqual([tombe, perdu]);
+  });
+});
+
+describe('Morr', () => {
+  it('Condamné dit la Destinée et l’ouvre à la Carrière, une seule fois par Personnage', () => {
+    const b = ouvrir('4e', [mage(), pion('h', 'heros', 6)], {}, false);
+    lancer(b, 'condamne', { sur: ['h'] });
+    expect(careerTalentAdditions(lu(b, 'h'), cat(b))).toEqual([{ id: 'destinee' }]);
+    expect(dites(b)).toMatch(/destin/i);
+    expect(refus(b, 'condamne', 'h')).toBeDefined();
+  });
+  const mourant = () => pion('h', 'heros', 6, { wounds: blessuresDeBase(12, 0) });
+  it.each(COEURS)('Main de Morr garde le mourant hors du temps ; une guérison y met fin (%s)', (c) => {
+    const b = ouvrir(c, [mage(), mourant(), pion('sain', 'heros', 7), pion('e', 'ennemi', 6, { wounds: blessuresDeBase(12, 0) })]);
+    expect(['h', 'sain', 'e'].map((x) => refus(b, 'main-de-morr', x))).toEqual([undefined, 'conditionDeLancement', 'conditionDeLancement']);
+    lancer(b, 'main-de-morr', { sur: ['h'] });
+    expect([hasCondition(lu(b, 'h'), 'inconscient'), tempsSuspendu(lu(b, 'h'))]).toEqual([true, true]);
+    lu(b, 'h').wounds.current = 3;
+    finDuRound(b);
+    expect([hasCondition(lu(b, 'h'), 'inconscient'), tempsSuspendu(lu(b, 'h'))]).toEqual([false, false]);
+  });
+  it.each([['4e', true], ['4e', false], ['5e', true], ['5e', false]] as const)('Main de Morr : les rites laissent passer l’âme, et consacrent le corps (%s, en combat %s)', (c, enCombat) => {
+    const b = ouvrir(c, [mage(), mourant(), pion('x', 'heros', 9), ...(enCombat ? [loin()] : [])], {}, enCombat);
+    lancer(b, 'main-de-morr', { sur: ['h'] });
+    jouerLeGeste(b, 'main-de-morr', 'h');
+    expect([!!lu(b, 'h').dead, lu(b, 'h').corpsConsacre, !!lu(b, 'x').dead, !!lu(b, 'mage').dead]).toEqual([true, ['necromancie'], false, false]);
+  });
+  it('Seuil du Portail : 8 mètres, fermés au mort-vivant Fabriqué, tenus à un Test par les autres morts-vivants, ouverts aux vivants', () => {
+    const b = ouvrir('4e', [mage(), pion('mv', 'ennemi', 14, traits('mort-vivant')), pion('fab', 'ennemi', 15, traits('mort-vivant', 'fabrique')), pion('v', 'ennemi', 16)]);
+    b.setState({ battle: { ...b.getState().battle!, action: 'incantation', selectedSpellId: 'seuil-du-portail' }, pendingCast: { casterId: 'mage', targetId: 'mage', spellId: 'seuil-du-portail', missile: false, result: jet(0), zone: { center: null, placing: true } } as never });
+    castCommitZone(b.getState, b.setState, { x: 6, y: 5 });
+    const zones = b.getState().battle!.zones!;
+    expect(zones.map((z) => z.tiles.length)).toEqual([8, 8]);
+    const [{ x, y }] = zones[0].tiles;
+    const ferme = (id: string) => occupied(b.getState().scene, b.getState().battle!, lu(b, id), cat(b)).has(`${x},${y}`);
+    expect(['fab', 'mv', 'v'].map(ferme)).toEqual([true, false, false]);
+    expect(zones[1].barriere!.test).toMatchObject({ characteristic: 'force-mentale', difficulty: 'intermediaire' });
+  });
+});
+
+describe('les serviteurs divins', () => {
+  it.each([['oeil-de-l-aigle', 'aigle-spectral'], ['yeux-de-chat', 'chats-domestiques']])('%s : le lanceur voit par lui seul, ses Talents des sens éteints, le temps du Miracle', (id, creature) => {
+    const b = ouvrir('4e', [mage({ talents: [{ talentId: 'vision-nocturne', times: 1 }] as never }), pion('e', 'ennemi', 20)]);
+    lancer(b, id);
+    const envoye = b.getState().battle!.combatants.find((c) => c.summon?.spellId === id)!;
+    expect([envoye.creatureId ?? envoye.refId, yeuxDe(b.getState(), lu(b, 'mage'), cat(b)).map((c) => c.id)]).toEqual([creature, [envoye.id]]);
+    expect(incomingDamageNullified(envoye, lu(b, 'e'), false, cat(b))).toBe(true);
+    for (let i = 0; i < 5; i++) finDuRound(b);
+    expect(yeuxDe(b.getState(), lu(b, 'mage'), cat(b)).map((c) => c.id)).toEqual(['mage']);
+  });
+  it('l’aigle spectral n’a pas de quoi frapper', () => {
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 20)]);
+    lancer(b, 'oeil-de-l-aigle');
+    expect(b.getState().battle!.combatants.find((c) => c.summon)!.weapons.filter((w) => w.natural)).toEqual([]);
+  });
+});
+
+describe('Myrmidia et Ranald', () => {
+  it('Soleil flamboyant n’aveugle que les non-Myrmidiens qui regardent le lanceur, +1 par +2 DR', () => {
+    const b = ouvrir('4e', [mage(), pion('face', 'ennemi', 10), pion('dos', 'ennemi', 11), pion('fidele', 'heros', 12, { groups: ['myrmidien'] as never })]);
+    b.setState({ facing: { face: 'O', dos: 'E', fidele: 'O' } });
+    const cible = sort(b, 'soleil-flamboyant').target as { affects: never };
+    const lieu = faitsDuLieu(b.getState);
+    const touches = ['face', 'dos', 'fidele'].filter((x) => evalCondition(cible.affects, combatConditionCtx(lu(b, x), { label: '', caster: lu(b, 'mage'), now: 0, catalogue: cat(b) }, lieu), cat(b)));
+    expect(touches).toEqual(['face']);
+    lancer(b, 'soleil-flamboyant', { sur: touches, option: 2 });
+    expect(stacks(lu(b, 'face'), 'aveugle')).toBe(2);
+  });
+  it('Que la chance persiste donne sa Chance, se refuse ensuite, et se rouvre une fois la Chance à 0', () => {
+    const b = ouvrir('4e', [mage({ fortune: 1 }), pion('e', 'ennemi', 20)]);
+    lancer(b, 'que-la-chance-persiste', { option: 2 });
+    expect([lu(b, 'mage').fortune, refus(b, 'que-la-chance-persiste')]).toEqual([3, 'sortDejaActif']);
+    finDuRound(b);
+    expect(refus(b, 'que-la-chance-persiste')).toBe('sortDejaActif');
+    lu(b, 'mage').fortune = 0;
+    finDuRound(b);
+    lu(b, 'mage').fortune = 2;
+    expect(refus(b, 'que-la-chance-persiste')).toBeUndefined();
+  });
+  it.each(COEURS)('Riche, pauvre, mendiant, voleur : la tenue change le Statut montré (%s)', (c) => {
+    const vu = (choix: string) => { const b = ouvrir(c, [mage({ status: { tier: 'argent', standing: 3 } as never })], {}, false); lancer(b, 'riche-pauvre-mendiant-voleur', { choix }); return actorStatus(lu(b, 'mage'), cat(b)); };
+    expect(vu('tenue-riche')).toMatchObject({ tier: 'or', standing: 1 });
+    expect(vu('tenue-pauvre')).not.toEqual(vu('bourse-vide'));
+  });
+  it.each(['onAttackResolved', 'onCastResolved'] as const)('Vous ne m’avez pas vu : la cible n’est plus prise pour un adversaire, jusqu’à ce qu’elle agisse (%s)', (trigger) => {
+    const b = ouvrir('4e', [mage(), pion('h', 'heros', 6), pion('e', 'ennemi', 12)]);
+    const vise = () => apercoit(lu(b, 'e'), lu(b, 'h'), cat(b), 'adversaire');
+    lancer(b, 'vous-ne-m-avez-pas-vu-n-est-ce-pas', { sur: ['h'] });
+    expect(vise()).toBe(false);
+    fireTriggers(b.getState, lu(b, 'h'), trigger, { set: b.setState });
+    expect(vise()).toBe(true);
+  });
+});
+
+describe('Rhya', () => {
+  it.each(['abri-de-rhya', 'enfants-de-rhya', 'comete-a-deux-queues'])('%s se refuse sous un toit', (id) => {
+    const b = (ambiance: string, milieu = 'foret') => { const x = ouvrir('4e', [mage(), pion('e', 'ennemi', 8)], { ambiance } as never); auSite(x, milieu); return x; };
+    const motif = (x: Banc) => refusDIncanter(x.getState(), lu(x, 'mage'), sort(x, id) as never)?.motif;
+    expect([motif(b('exterieur')), motif(b('interieur'))]).toEqual([undefined, 'conditionDeLancement']);
+    if (id !== 'comete-a-deux-queues') expect(motif(b('exterieur', 'ville'))).toBe('conditionDeLancement');
+  });
+  it('Enfants de Rhya révèle les créatures conscientes à (Sociabilité) mètres, pas la bête', () => {
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 25), pion('loup', 'ennemi', 9, traits('bestial'))], { ambiance: 'exterieur' });
+    lancer(b, 'enfants-de-rhya');
+    expect(presencesRevelees(b.getState()).map((p) => p.id)).toEqual(['e']);
+    lu(b, 'mage').activeEffects = [];
+    lu(b, 'mage').characteristics.sociabilite = 10;
+    lancer(b, 'enfants-de-rhya');
+    expect(presencesRevelees(b.getState())).toEqual([]);
+  });
+  it.each([[0, 0, 0], [1, 0, 10], [2, 1, 0]])('Secours de Rhya sur %i États : il en reste %i, et +%i à tous les Tests', (pions, reste, bonus) => {
+    const b = ouvrir('4e', [mage(), pion('h', 'heros', 6)]);
+    const calme = () => testValue(lu(b, 'h'), { skill: { id: 'calme' } } as never, undefined, cat(b));
+    const nu = calme();
+    lu(b, 'h').conditions = pions ? [{ id: 'assourdi', value: pions }] as never : [];
+    lancer(b, 'secours-de-rhya', { sur: ['h'] });
+    expect([stacks(lu(b, 'h'), 'assourdi'), calme() - nu]).toEqual([reste, bonus]);
+  });
+  it.each([['4e', 'oui', 1], ['4e', 'non', 0], ['5e', 'oui', 1]] as const)('Union de Rhya : le couple qui dit « %s » conçoit (%s) : %i enfant', (c, reponse, n) => {
+    const parent = (id: string, sex: string) => pion(id, 'heros', 6, { species: 'humains-reiklander', appearance: { sex } } as never);
+    const b = ouvrir(c, [mage(), parent('p', 'M'), parent('m', 'F')], {}, false);
+    lancer(b, 'union-de-rhya', { sur: ['p', 'm'], choix: reponse });
+    expect(['p', 'm'].map((x) => lu(b, x).enfants?.length ?? 0)).toEqual([n, n]);
+  });
+});
+
+describe('Shallya', () => {
+  it.each([['heros', 99, true], ['ennemi', 99, true]] as const)('Baume pour un esprit blessé endort %s à la fin du Miracle, et ce qui le dérange l’éveille', (kind) => {
+    const b = ouvrir('4e', [mage(), pion('c', kind, 6, { characteristics: { 'force-mentale': -200 } as never })]);
+    lancer(b, 'baume-pour-un-esprit-blesse', { sur: ['c'] });
+    expect(hasCondition(lu(b, 'c'), 'inconscient')).toBe(false);
+    echoir(b, 'c', 'baume-pour-un-esprit-blesse');
+    expect(hasCondition(lu(b, 'c'), 'inconscient')).toBe(true);
+    fireTriggers(b.getState, lu(b, 'c'), 'onStartled', { set: b.setState });
+    expect([hasCondition(lu(b, 'c'), 'inconscient'), effetsDe(lu(b, 'c'), 'baume-pour-un-esprit-blesse')]).toEqual([false, []]);
+  });
+  it('Baume : l’adversaire qui réussit son Calme ne s’endort pas', () => {
+    const b = ouvrir('4e', [mage(), pion('c', 'ennemi', 6, { characteristics: { 'force-mentale': 200 } as never })]);
+    lancer(b, 'baume-pour-un-esprit-blesse', { sur: ['c'] });
+    echoir(b, 'c', 'baume-pour-un-esprit-blesse');
+    expect(hasCondition(lu(b, 'c'), 'inconscient')).toBe(false);
+  });
+  it('Innocence immaculée ne vise qu’une Corruption de moins d’une heure', () => {
+    const b = ouvrir('4e', [mage(), pion('h', 'heros', 6, { corruption: 3 } as never)], {}, false);
+    const il_y_a = (minutes?: number) => { lu(b, 'h').derniereCorruption = minutes === undefined ? undefined : 720 - minutes; return refus(b, 'innocence-immaculee', 'h'); };
+    expect([il_y_a(), il_y_a(61), il_y_a(60)]).toEqual(['conditionDeLancement', 'conditionDeLancement', undefined]);
+    lancer(b, 'innocence-immaculee', { sur: ['h'], option: 2 });
+    expect(lu(b, 'h').corruption).toBe(1);
+  });
+  it.each([[true, true], [false, false]])('Innocence immaculée, Maladresse %s : Corruption au lanceur et à la cible %s', (isFumble, gagnee) => {
+    const b = ouvrir('4e', [mage({ corruption: 0 } as never), pion('h', 'heros', 6, { corruption: 1 } as never)]);
+    applyCast(b.getState, b.setState, lu(b, 'mage'), [lu(b, 'h')], sort(b, 'innocence-immaculee'), { ...jet(-3), cast: false, roll: 99, isFumble }, false, undefined, {});
+    draineCascade(b.getState, 80);
+    expect([lu(b, 'mage').corruption! > 0, lu(b, 'h').corruption! > 1]).toEqual([gagnee, gagnee]);
+  });
+});
+
+describe('Sigmar et Taal', () => {
+  it('Flambeau de Vertu rend courage aux alliés seuls, et fait peur aux peaux-vertes seules', () => {
+    const b = ouvrir('4e', [mage(), pion('h', 'heros', 8, { conditions: [{ id: 'brise', value: 3 }] as never }), pion('gob', 'ennemi', 10, { groups: ['peau-verte'] as never }), pion('e', 'ennemi', 11)]);
+    const cible = sort(b, 'flambeau-de-vertu').target as { affects: never };
+    const touches = ['mage', 'h', 'gob', 'e'].filter((x) => evalCondition(cible.affects, combatConditionCtx(lu(b, x), { label: '', caster: lu(b, 'mage'), now: 0, catalogue: cat(b) }), cat(b)));
+    expect(touches).toEqual(['h']);
+    lancer(b, 'flambeau-de-vertu', { sur: touches });
+    expect([stacks(lu(b, 'h'), 'brise'), lu(b, 'h').activeEffects!.flatMap((e) => e.grantedTalent?.talentId ?? [])]).toEqual([0, ['sans-peur']]);
+    expect(lu(b, 'mage').activeEffects!.flatMap((e) => e.passive ?? [])).toContainEqual({ op: 'peurInspiree', indice: 1, groupes: ['peau-verte'] });
+  });
+  it('Bondissant comme un cerf : l’Athlétisme pour sauter ne descend pas sous 0 DR, une autre Athlétisme si', () => {
+    const b = ouvrir('4e', [mage()]);
+    lancer(b, 'bondissant-comme-un-cerf');
+    const plancher = (contexte?: string) => issuesDuTest(lu(b, 'mage'), { teste: { skill: { id: 'athletisme' } }, ...(contexte ? { contexte } : {}) } as never, cat(b)).length;
+    expect([plancher('saut'), plancher('course'), plancher()]).toEqual([1, 0, 0]);
+  });
+});
+
+describe('Ulric et Verena', () => {
+  it.each(COEURS)('Frisson du givre prend 1 Avantage à chacun, au début de chaque Round (%s)', (c) => {
+    const b = ouvrir(c, [mage({ advantage: 3 }), pion('e', 'ennemi', 9, { advantage: 3 }), pion('h', 'heros', 8, { advantage: 3 })]);
+    const zone = sort(b, 'frisson-du-givre').target;
+    expect(zone).toMatchObject({ kind: 'area', excludesCaster: true });
+    lancer(b, 'frisson-du-givre', { sur: ['e', 'h'] });
+    finDuRound(b);
+    if (c === '4e') expect(['mage', 'e', 'h'].map((x) => lu(b, x).advantage)).toEqual([2, 1, 1]);
+    expect(lu(b, 'mage').activeEffects!.length).toBeGreaterThan(0);
+  });
+  it.each([true, false])('Entraves à la vérité, cible criminelle %s : Empêtrée, ou un Péché et la Colère des dieux', (criminel) => {
+    const b = ouvrir('4e', [mage({ sinPoints: 0 }), pion('e', 'ennemi', 9, criminel ? { groups: ['criminel'] as never } : {})]);
+    lancer(b, 'entraves-a-la-verite', { sur: ['e'] });
+    expect(hasCondition(lu(b, 'e'), 'empetre')).toBe(criminel);
+    expect([/\+1 Point de Péché/.test(dites(b)), /colère des dieux/i.test(dites(b))]).toEqual([!criminel, !criminel]);
+  });
+  it.each([['4e', 1, true], ['4e', 99, false], ['5e', 1, true], ['5e', 99, false]] as const)('Justice aveugle (%s) perce les illusions au prix d’une Perception, et l’intention d’une Intuition du lanceur, au dé %i : %s', (c, de, dite) => {
+    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 9)]);
+    lancer(b, 'justice-aveugle');
+    expect(lu(b, 'mage').activeEffects!.flatMap((e) => e.passive ?? [])).toContainEqual({ op: 'percer', quoi: ['illusion'], test: { skill: { id: 'perception' }, difficulty: 'intermediaire' } });
+    jouerLeGeste(b, 'justice-aveugle', 'e', de);
+    expect(dites(b).includes('e veut votre perte')).toBe(dite);
+  });
+  it.each(COEURS)('Épée de justice : qui frappe le criminel Inconscient coûte un Péché au lanceur, une fois debout il n’en coûte plus (%s)', (c) => {
+    const b = ouvrir(c, [mage({ sinPoints: 0, items: [{ ...objet('rapiere'), equipped: true }] }), pion('h', 'heros', 7), pion('e', 'ennemi', 6, { groups: ['criminel'] as never })]);
+    lancer(b, 'epee-de-justice');
+    fireTriggers(b.getState, lu(b, 'mage'), 'onHit', { set: b.setState, weapon: lu(b, 'mage').weapons.find((w) => w.uid === 'rapiere'), victim: lu(b, 'e'), woundsDealt: 1 });
+    draineCascade(b.getState, 40, (e) => (e.target != null ? 99 : undefined));
+    expect(hasCondition(lu(b, 'e'), 'inconscient')).toBe(true);
+    const frappe = () => { fireTriggers(b.getState, lu(b, 'e'), 'onAttacked', { set: b.setState, victim: lu(b, 'h') }); return ['mage', 'h', 'e'].map((x) => lu(b, x).sinPoints ?? 0); };
+    expect(frappe()).toEqual([1, 0, 0]);
+    lu(b, 'e').conditions = [];
+    expect(frappe()).toEqual([1, 0, 0]);
+  });
+  it.each([['4e', 1, true], ['4e', 60, false], ['5e', 1, true], ['5e', 60, false]] as const)('La Vérité éclatera, %s, Force Mentale %i : la cible répond %s', (c, fm, dit) => {
+    const b = ouvrir(c, [mage({ characteristics: { sociabilite: 90 } as never }), pion('e', 'ennemi', 6, { characteristics: { 'force-mentale': fm } as never }), loin()]);
+    lancer(b, 'la-verite-eclatera', { sur: ['e'] });
+    expect(/Le sort ne révèle rien de neuf/.test(dites(b))).toBe(dit);
+  });
+  it.each(COEURS)('Verena est mon témoin : dire la vérité convainc toujours, rien d’autre (%s)', (c) => {
+    const b = ouvrir(c, [mage()]);
+    lancer(b, 'verena-est-mon-temoin');
+    const sur = (contexte: string) => issuesDuTest(lu(b, 'mage'), { teste: { skill: { id: 'charme' } }, contexte } as never, cat(b)).length;
+    expect([sur('veracite'), sur('mensonge')]).toEqual([1, 0]);
+  });
+});
