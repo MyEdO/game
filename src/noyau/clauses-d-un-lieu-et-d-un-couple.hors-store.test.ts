@@ -37,7 +37,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import { finDeSaison } from '../engine/travelStages';
-import type { ItemInstance } from '../engine/types';
+import { AVAILABILITIES, type ItemInstance } from '../engine/types';
 
 const CAT = catalogueDuProcessus();
 const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: CAT };
@@ -130,6 +130,7 @@ it.each([['terre', STERILISER], ['geste', SOURCIER], ['union', UNIR]])('l’effe
 });
 
 describe('`disponibiliteAuTroc` (ADE3 34 l.47)', () => {
+  const [COMMUNE, LIMITEE] = AVAILABILITIES;
   const [DAGUE, HALLEBARDE, ARC] = ['dague', 'hallebarde', 'arc-long'].map((id) => findTrappingById(id)!);
   const monter = (...ops: GameOp[]): Banc => {
     const hero = heros('h', { items: ['hallebarde', 'hallebarde', 'hallebarde', 'hallebarde'].map((id) => itemFromTrappingById(id, idsDeTest) as ItemInstance) });
@@ -146,10 +147,10 @@ describe('`disponibiliteAuTroc` (ADE3 34 l.47)', () => {
   };
 
   it('un cran de moins à l’article acquis, un cran de plus au bien cédé, bornés à l’échelle', () => {
-    expect(cote(monter(), 'arc-long')).toEqual(['commune', 'limitee']);
-    expect(cote(monter({ op: 'disponibiliteAuTroc', crans: -1 }), 'arc-long')).toEqual(['commune', 'commune']);
-    expect(cote(monter({ op: 'disponibiliteAuTroc', crans: 1 }), 'arc-long')).toEqual(['limitee', 'limitee']);
-    expect(cote(monter({ op: 'disponibiliteAuTroc', crans: -1 }), 'dague'), 'déjà la plus courante').toEqual(['commune', 'commune']);
+    expect(cote(monter(), 'arc-long')).toEqual([COMMUNE, LIMITEE]);
+    expect(cote(monter({ op: 'disponibiliteAuTroc', crans: -1 }), 'arc-long')).toEqual([COMMUNE, COMMUNE]);
+    expect(cote(monter({ op: 'disponibiliteAuTroc', crans: 1 }), 'arc-long')).toEqual([LIMITEE, LIMITEE]);
+    expect(cote(monter({ op: 'disponibiliteAuTroc', crans: -1 }), 'dague'), 'déjà la plus courante').toEqual([COMMUNE, COMMUNE]);
     expect(barterQuote(HALLEBARDE, ARC, 1, undefined, CAT, undefined, {}, { donne: 0, recu: -1 })!.giveCount).toBe(barterQuote(HALLEBARDE, { ...ARC, availability: DAGUE.availability }, 1)!.giveCount);
   });
 
@@ -157,14 +158,14 @@ describe('`disponibiliteAuTroc` (ADE3 34 l.47)', () => {
     const banc = monter({ op: 'disponibiliteAuTroc', crans: 1 }, { op: 'disponibiliteAuTroc', crans: -1 });
     troquer(banc.getState, { giveHeroId: 'h', giveArticle: 'hallebarde', getStockId: 'dague', getCount: 1 });
     expect(membre(banc, 'h').activeEffects?.map((e) => e.disponibiliteAuTroc)).toEqual([{ crans: 1, article: 'hallebarde' }, { crans: -1, article: 'dague' }]);
-    expect(cote(banc, 'arc-long')).toEqual(['limitee', 'limitee']);
-    expect([findTrappingById('hallebarde')!.availability, membre(banc, 'h').items?.filter((i) => i.trappingId === 'dague').length]).toEqual(['commune', 1]);
+    expect(cote(banc, 'arc-long')).toEqual([LIMITEE, LIMITEE]);
+    expect([findTrappingById('hallebarde')!.availability, membre(banc, 'h').items?.filter((i) => i.trappingId === 'dague').length]).toEqual([COMMUNE, 1]);
   });
 
   it('l’effet fini, plus rien', () => {
     const banc = monter({ op: 'disponibiliteAuTroc', crans: 1 });
     banc.getState().avancerLeTemps(61);
-    expect(cote(banc, 'arc-long')).toEqual(['commune', 'limitee']);
+    expect(cote(banc, 'arc-long')).toEqual([COMMUNE, LIMITEE]);
   });
 });
 
