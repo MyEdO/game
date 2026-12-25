@@ -12813,7 +12813,10 @@
                     "ops": [
                       {
                         "op": "narrative",
-                        "text": "Bête indomptée : Si elle échoue, sa pilosité corporelle pousse de façon drue et elle perd sa capacité à parler."
+                        "text": "Bête indomptée : sa pilosité corporelle pousse de façon drue"
+                      },
+                      {
+                        "op": "sansVoix"
                       },
                       {
                         "op": "effetsDeclenches",
@@ -12859,10 +12862,6 @@
                                                 "op": "effetDurable",
                                                 "effet": "pris-de-panique",
                                                 "durationRounds": 1
-                                              },
-                                              {
-                                                "op": "narrative",
-                                                "text": "Bête indomptée : Paniquée : sur son chemin se heurte aux obstacles ou attaque les créatures qui s'y trouvent."
                                               }
                                             ]
                                           },
@@ -12931,6 +12930,31 @@
                                   }
                                 }
                               ]
+                            }
+                          },
+                          {
+                            "trigger": "onHeurt",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "si",
+                              "condition": {
+                                "kind": "effetDurable",
+                                "id": "pris-de-panique"
+                              },
+                              "alors": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "grantFreeAttack",
+                                      "weapon": "held",
+                                      "when": "immediate"
+                                    }
+                                  ]
+                                }
+                              }
                             }
                           }
                         ]

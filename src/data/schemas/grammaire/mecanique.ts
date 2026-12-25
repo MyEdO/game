@@ -14,6 +14,7 @@ import {
   avecApparenceDObjetDonne,
   blessureNommeeSchema,
   effetDurableSchema,
+  ouvrageSchema,
   echelonDeStatutSchema,
   familleDEnginSchema,
   favorLevelSchema,
@@ -2193,8 +2194,11 @@ const DECLARATIONS_D_OPS = {
   gainFocus: nommerChamps(z.strictObject({ op: z.literal('gainFocus'), amount: formulaSchema }), { op: { label: "opération"  }, amount: { label: "DR gagnés" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   topUpAdvantage: nommerChamps(z.strictObject({ op: z.literal('topUpAdvantage'), amount: formuleOuIndice, feedOpposingPool: z.boolean().optional() }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, feedOpposingPool: { label: "réserve adverse" } }),
   spendAdvantage: nommerChamps(z.strictObject({ op: z.literal('spendAdvantage'), amount: z.number().optional() }), { op: { label: "opération"  }, amount: { label: "quantité" } }),
-  /** Aucun Sort du Domaine `domaine` ne vise plus le corps. LDB 42 l.78, l.94, l.110 ; LDB 48 l.546 ; CRB 067 l.77, l.93, l.107 ; CRB 071 l.139 */
-  consacrerLeCorps: nommerChamps(z.strictObject({ op: z.literal('consacrerLeCorps'), domaine: ref('domain') }), { op: { label: "opération" }, domaine: { label: "Domaine écarté" } }),
+  /** Aucun Sort du Domaine `domaine` ne vise plus le corps. Sans `domaine`, le corps d'un mort est perdu, à jamais ou `jours` jours :
+   *  aucun Sort ne le vise ni ne le relève, et rien ne le reconstitue. LDB 42 l.78, l.94, l.110 ; LDB 48 l.546 ; CRB 067 l.77, l.93, l.107 ; CRB 071 l.139 ;
+   *  HEPG 42 l.151, l.213 */
+  consacrerLeCorps: nommerChamps(z.strictObject({ op: z.literal('consacrerLeCorps'), domaine: ref('domain').optional(), jours: z.number().int().positive().optional() })
+    .refine((o) => !o.domaine || o.jours === undefined, { path: ['jours'], message: '`jours` borne la perte du corps, sans `domaine`.' }), { op: { label: "opération" }, domaine: { label: "Domaine écarté", hint: 'Vide : le corps est perdu pour tout Sort' }, jours: { label: "jours" } }),
   kill: nommerChamps(z.strictObject({ op: z.literal('kill') }), { op: { label: "opération"  } }),
   /** LDB 09 l.260 */
   preventInfection: nommerChamps(z.strictObject({ op: z.literal('preventInfection') }), { op: { label: "opération"  } }),
@@ -3114,8 +3118,10 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
    *  pose dure `minutes`, sans survivre à l'effet, et résolu il ne se rejoue pas pendant elles. MSRC 04 l.211 */
   rachat: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('rachat'), flow: liens.flow().refine((f: unknown) => (f as { kind: string }).kind === 'test', 'le rachat s’ouvre par un Test'), minutes: z.number().int().positive().optional(), sansEcheance: z.literal(true).optional() }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, flow: { label: "pour s’en remettre" }, minutes: { label: "durée en minutes" }, sansEcheance: { label: "à volonté", hint: "Ouvert tant que dure l’effet, et rejoué aussitôt" } }), 'declarationsDOpsRecursives', 'rachat'),
   /** Les effets déclenchés que le porteur porte pour la durée du contexte ; `effet` : l'effet durable qui les porte, que
-   *  `leverLEffetDurable` lève, une seule pose à la fois. LRCC 23 l.245 ; DSLF 059 l.29 */
-  effetsDeclenches: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(liens.declenche()).min(1), effet: effetDurableSchema.optional(), sansEcheance: z.literal(true).optional(), degatsParRound: z.number().int().min(1).optional(), ...champsDuModExecute }), { op: { label: "opération" }, effects: { label: "effets déclenchés" }, degatsParRound: { label: "Dégâts de plus à chaque Round écoulé" }, sansEcheance: { label: "jusqu’à ce qu’on les lève" }, effet: { label: "effet durable" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }), 'declarationsDOpsRecursives', 'effetsDeclenches'),
+   *  `leverLEffetDurable` lève, une seule pose à la fois ; `commeLEffet` : le Sort et l'échéance de cet effet qu'il porte déjà.
+   *  LRCC 23 l.245 ; DSLF 059 l.29 ; HEPG 42 l.137-139 */
+  effetsDeclenches: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(liens.declenche()).min(1), effet: effetDurableSchema.optional(), commeLEffet: effetDurableSchema.optional(), durationRounds: formulaSchema.optional(), durationHours: formulaSchema.optional(), sansEcheance: z.literal(true).optional(), degatsParRound: z.number().int().min(1).optional(), ...champsDuModExecute })
+    .refine((o) => [o.durationRounds, o.durationHours, o.sansEcheance, o.pourLaProchaineAventure].filter((d) => d !== undefined).length <= 1, { path: ['durationHours'], message: 'Des effets déclenchés ont une seule échéance.' }), { commeLEffet: { label: "au Sort et à l’échéance de" }, durationRounds: META_D_ECHEANCE.durationRounds, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, op: { label: "opération" }, effects: { label: "effets déclenchés" }, degatsParRound: { label: "Dégâts de plus à chaque Round écoulé" }, sansEcheance: { label: "jusqu’à ce qu’on les lève" }, effet: { label: "effet durable" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }), 'declarationsDOpsRecursives', 'effetsDeclenches'),
   /** LRCC 23 l.411 */
   aura: marquerProduit(champsDAura(liens.passifs(), { op: z.literal('aura') }, { op: { label: "opération" } }), 'declarationsDOpsRecursives', 'aura'),
   /** `tirageDeDivinite` — op du MONDE : un dieu tiré UNE fois parmi `dieux` (dé demandé à la porte, `DES_DUNE_OP_DU_MONDE`,
@@ -3339,7 +3345,7 @@ type FlowDeSceneAuteur = ArbreDeFlow<FeuilleDeSceneAuteur, TestDeFluxLePlusLarge
 /** Le Flow d'auteur d'un effet déclenché que `figerLEvenement` relève : son `testMod` y lit les Groupes adverses. GMB 23 l.23 */
 type OpDeclencheeAuteur = Exclude<GameOpAuteur, { op: 'testMod' }> | FermerOp<SortiesDOps<Pick<typeof REGIMES_DES_EFFETS_DECLENCHES, 'testMod.groupesAdverses'>>['testMod'], true>;
 type FeuilleDeclencheeAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<OpDeclencheeAuteur>>>>;
-type FlowDeclencheAuteur = ArbreDeFlow<FeuilleDeclencheeAuteur, z.output<typeof flowTestSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsCommuns>;
+type FlowDeclencheAuteur = ArbreDeFlow<FeuilleDeclencheeAuteur, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsCommuns>;
 type SchemaDEffetDeclencheAuteur = ReturnType<typeof effetDeclencheSur<z.ZodType<FlowDeclencheAuteur>>>;
 type SchemaDEffetDeclencheHorsSourcesAuteur = ReturnType<typeof effetDeclencheSur<z.ZodType<FlowAuteur>>>;
 type EffetDeclencheAuteur = z.output<SchemaDEffetDeclencheAuteur>;
@@ -3477,8 +3483,9 @@ type RegimeDuPassif = typeof SUSPENSIONS_PASSIVES;
 /** Régime d'un Flow dont le Test porte des voies au choix (`flowTestAVoiesSchema`) : celui d'un consommable, que le combat
  *  (`resolveFlowTest`) et la scène (`openSkillTest`) jouent sur la voie retenue. CRB 040 l.5 */
 const VOIES_DU_TEST = 'voiesDuTest';
-/** Régime d'un Flow dont l'auteur peut jeter le Test (`flowTestAJeteurSchema`) : celui d'un Sort ou d'une manœuvre.
- *  CRB 071 l.408 ; HEPG 36 l.29 ; HEPG 37 l.87 ; #7491 */
+/** Régime d'un Flow dont l'auteur peut jeter le Test (`flowTestAJeteurSchema`) : celui d'un Sort, d'une manœuvre ou d'un
+ *  effet déclenché.
+ *  CRB 071 l.408 ; HEPG 36 l.29 ; HEPG 37 l.87 ; HEPG 42 l.137 ; #7491 */
 const JETEUR_DU_TEST = 'jeteurDuTest';
 type RegimeDuTest = typeof VOIES_DU_TEST | typeof JETEUR_DU_TEST;
 
@@ -3545,9 +3552,10 @@ export const REGIMES_DE_SCENE = { ...REGIMES_DU_MONDE, opsDuNavire: 'admis', att
 /** Les régimes d'un effet déclenché dont la source est énumérée par `effectSourcesOf` (`noyau/triggeredEffects.ts`) : la
  *  zone, posée à sa durée par le walker de combat (`crochetDeZone`), et les ops de ses autres crochets, hors des
  *  déclencheurs tirés hors du combat (`DECLENCHEURS_HORS_COMBAT`), et l'attaque gratuite, que `resolveFreeAttacks` joue aux
- *  déclencheurs `DECLENCHEURS_D_ATTAQUE_GRATUITE`, les témoins et les Groupes adverses que fige `figerLEvenement`. Les
+ *  déclencheurs `DECLENCHEURS_D_ATTAQUE_GRATUITE`, les témoins et les Groupes adverses que fige `figerLEvenement`, le Test que jette
+ *  son auteur, le lanceur du Sort qui l'a posé ou son porteur. Les
  *  effets des manœuvres et des Domaines, joués hors de cette énumération, restent à la famille fermée. #5676 #5698 */
-export const REGIMES_DES_EFFETS_DECLENCHES = { 'testMod.groupesAdverses': 'admis', compagnonsTemoins: 'admis', zones: 'admis', opsDuWalkerDeCombat: 'admis', poussees: 'admis', attaquesGratuites: 'admis' } as const satisfies Regimes;
+export const REGIMES_DES_EFFETS_DECLENCHES = { jeteurDuTest: 'admis', 'testMod.groupesAdverses': 'admis', compagnonsTemoins: 'admis', zones: 'admis', opsDuWalkerDeCombat: 'admis', poussees: 'admis', attaquesGratuites: 'admis' } as const satisfies Regimes;
 
 /** Les régimes des effets d'une manœuvre : l'auteur peut y jeter le Test, y accorder des frappes (`FileDeFrappes`,
  *  `noyau/pendings.ts`), à chaque adversaire Engagé compris, s'y déplacer, et y poser une op de crochet. #7491 #7526 */
@@ -3571,7 +3579,7 @@ export const OPS_NON_TYPEES: readonly string[] = [];
 
 /** Familles de `Condition` que la VUE d'un acteur GARANTIT — elles ne lisent que `buildActorView`. Tout le reste
  *  (drapeaux de scène, horloge, bourse, inventaire de groupe, contexte de résolution d'une touche) en est absent. */
-const SUJETS_DE_VERROU = new Set(['always', 'compare', 'capability', 'has', 'relation', 'casterChaosDomain', 'visiblePassive', 'navire', 'personnageJoueur', 'immunitePsychologique', 'horsDeSonTerrain'] as const);
+const SUJETS_DE_VERROU = new Set(['always', 'compare', 'capability', 'has', 'relation', 'casterChaosDomain', 'visiblePassive', 'navire', 'ouvrage', 'personnageJoueur', 'immunitePsychologique', 'horsDeSonTerrain'] as const);
 
 /** Les `kind` d'une Condition que ni la vue d'un acteur ni `enPlus` ne garantissent (récursif sur `all`/`any`/`not`). */
 function sujetsNonGarantis(cond: unknown, enPlus: ReadonlySet<string>): string[] {
@@ -3885,6 +3893,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Ennemi en Ligne de Vue', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('foeInLoS') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.foeInLoS')),
     variante('Caché de l’ennemi (hors de vue)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('hiddenFromFoes') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.hiddenFromFoes')),
     // ADE II 04 l.367
+    variante('Sur un terrain', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('surLeTerrain'), terrains: refs('terrain', { min: 1 }) }), { kind: { label: "type"  }, terrains: { label: "terrains", texte: { regime: "technique" } } }), 'conditionDe', 'condition.surLeTerrain')),
     variante('En pleine lumière', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('enPleineLumiere') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.enPleineLumiere')),
     variante('En espace clos', reservee('enEspaceClos', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('enEspaceClos') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.enEspaceClos'))),
     variante('Engagé avec un ennemi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('engaged'), auDebutDuTour: z.literal(true).optional() }), { kind: { label: "type"  }, auDebutDuTour: { label: 'au début de son Tour', hint: 'Lu par la seule ouverture d’une manœuvre' } }), 'conditionDe', 'condition.engaged')),
@@ -3916,6 +3925,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     /** VDM 12 l.50 */
     variante('Domaine de l’objet', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('domaineDeLObjet'), parmi: refs('domain', { min: 1 }) }), { kind: { label: "type" }, parmi: { label: "domaines", texte: { regime: "technique" } } }), 'conditionDe', 'condition.domaineDeLObjet')),
     variante('Atteinte VISIBLE (apparence)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('visiblePassive'), who: actorRefSchema }), { kind: { label: "type"  }, who: { label: "acteur"  } }), 'conditionDe', 'condition.visiblePassive')),
+    variante('Est un ouvrage de guerre', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('ouvrage'), who: actorRefSchema, sortes: z.array(ouvrageSchema).min(1) }), { kind: { label: "type"  }, who: { label: "acteur"  }, sortes: { label: "sortes" } }), 'conditionDe', 'condition.ouvrage')),
     variante('Est un NAVIRE', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('navire'), who: actorRefSchema }), { kind: { label: "type"  }, who: { label: "acteur"  } }), 'conditionDe', 'condition.navire')),
     variante('Est un personnage joueur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('personnageJoueur'), who: actorRefSchema }), { kind: { label: "type" }, who: { label: "acteur" } }), 'conditionDe', 'condition.personnageJoueur')),
     // CRB 115 l.136, l.308 ; LDB 85 l.179
@@ -4756,6 +4766,8 @@ export const effectTriggerSchema = enumNomme({
   onKill: 'En tuant un adversaire',
   onCorpseFound: 'En tombant sur un cadavre récent',
   onCharged: 'Quand Chargé',
+  /** Le PORTEUR, poussé (op `push`), vient d'être arrêté par la victime, qui occupe la case suivante (`crochetDePoussee`). VDM 11 l.276 */
+  onHeurt: 'En heurtant une créature',
   onHitTaken: 'Quand touché',
   onAttacked: 'Quand attaqué',
   onGainCondition: 'En gagnant un État',
@@ -5584,6 +5596,8 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) {
     attackType: genreDArmeSchema.optional(),
     /** Filtre d'`onCastResolved` : un autre Sort que la source de l'effet, abouti, d'un de ces Domaines. HEPG 42 l.197 */
     domaines: refs('domain', { min: 1 }).optional(),
+    /** Filtre par l'AUTEUR : l'autre partie de l'événement est le lanceur du Sort qui a posé l'effet. HEPG 42 l.151, l.213 */
+    parLeLanceur: z.literal(true).optional(),
     /** Filtre `onCrit` : le seul Coup Critique (`estUnCoupCritique(ctx.origine)`). LDB 62 l.248-250 ; VDM 12 l.910. */
     coupCritique: z.boolean().optional(),
     /** Effet OPT-IN (LDB 10 l.251-255) : le porteur CHOISIT de le déclencher. Héros en cadence MANUELLE →
@@ -5623,6 +5637,8 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) {
     if (!isFlowNode(arbre)) return;
     if (flowJeteParLAuteur(arbre) && !viseAuPlusUn(v.on))
       ctx.addIssue({ code: 'custom', path: ['on'], message: '`jeteur` : l’auteur jette un Test contre une seule cible, jamais sous un `on` qui en rend plusieurs.' });
+    if (trigger === 'onRoundEnd' && flowJeteParLAuteur(arbre))
+      ctx.addIssue({ code: 'custom', path: ['trigger'], message: '`jeteur` au déclencheur « onRoundEnd » : le collecteur des Tests différés ne les ouvre qu’au porteur.' });
     if (enFile && flowHasFreeAttack(arbre, true) && !viseAuPlusUn(v.on))
       ctx.addIssue({ code: 'custom', path: ['on'], message: '« grantFreeAttack » oppose l’auteur à une seule cible : sous un `on` qui en rend plusieurs, la frappe s’écrit sous « pourChaque ».' });
     if (!enFile && flowHasFreeAttack(arbre) && !(DECLENCHEURS_D_ATTAQUE_GRATUITE as readonly string[]).includes(trigger))
@@ -5634,7 +5650,7 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) {
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.` });
     if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && !walkFlow(arbre, (n) => (n.kind === 'effet' && isEffectOp(n.effet) && n.effet.on === TEMOINS_DE_L_EVENEMENT ? 'stop' : undefined)))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `cible « compagnonsTemoins » au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun témoin ne se relève.` });
-  }), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, condition: { label: "condition" , texte: { regime: "technique"} }, attackType: { label: "type d’attaque"  }, domaines: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
+  }), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, condition: { label: "condition" , texte: { regime: "technique"} }, attackType: { label: "type d’attaque"  }, domaines: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, parLeLanceur: { label: "du fait du lanceur" }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
 }
 
 const CIBLES_UNIQUES: readonly unknown[] = ['heros', 'membreAuHasard'] satisfies z.infer<typeof cibleDeFeuilleSchema>[];

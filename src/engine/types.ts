@@ -2152,6 +2152,9 @@ export interface Combatant {
   cadavresRencontres?: string[];
   /** Les Domaines dont aucun Sort ne vise plus son corps (op `consacrerLeCorps`). LDB 42 l.110 ; CRB 067 l.93 */
   corpsConsacre?: string[];
+  /** Son corps est perdu (op `consacrerLeCorps` sans Domaine) : aucun Sort ne le vise ni ne le relève, rien ne le reconstitue, jusqu'à la minute de
+   *  jeu `jusqua`, à jamais sans elle. HEPG 42 l.151, l.213 */
+  corpsPerdu?: { jusqua?: number };
   /** PNJ important : utilise le système complet de critiques au lieu de la Mort Subite. */
   important?: boolean;
   /** Sorti vivant de la rencontre (`sortirDeLaRencontre`). */

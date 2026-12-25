@@ -1058,6 +1058,7 @@ function inviteDuChoixDOp(o: OpAChoix, cat: Catalogue): Pick<Parameters<typeof c
   if (o.op === 'grantTrait') return { label: t('step.choixDOp.trait', { trait: refLabel('traits', o.trait, undefined, cat) }), icon: 'magie/puissance' };
   if (o.op === 'augmentWeapon') return { label: t('step.choixDOp.arme'), icon: 'objet/arme' };
   if (o.op === 'suspendreLObjet') return { label: t('step.choixDOp.suspension'), icon: 'magie/puissance' };
+  if (o.op === 'effetsDeclenches') return { label: t('step.choixDOp.cap'), icon: 'voyage/boussole' };
   if (o.op === 'objetPerdu') return { label: t('step.choixDOp.objetPerdu'), icon: 'objet/divers' };
   return { label: t(o.auChoix === 'atout' ? 'step.choixDOp.atout' : 'step.choixDOp.defaut'), icon: 'objet/divers' };
 }

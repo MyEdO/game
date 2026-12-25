@@ -38749,7 +38749,10 @@
                   "ops": [
                     {
                       "op": "narrative",
-                      "text": "Bête indomptée : Si elle échoue, sa pilosité corporelle pousse de façon drue et elle perd sa capacité à parler."
+                      "text": "Bête indomptée : sa pilosité corporelle pousse de façon drue"
+                    },
+                    {
+                      "op": "sansVoix"
                     },
                     {
                       "op": "effetsDeclenches",
@@ -38795,10 +38798,6 @@
                                               "op": "effetDurable",
                                               "effet": "pris-de-panique",
                                               "durationRounds": 1
-                                            },
-                                            {
-                                              "op": "narrative",
-                                              "text": "Bête indomptée : Paniquée : sur son chemin se heurte aux obstacles ou attaque les créatures qui s'y trouvent."
                                             }
                                           ]
                                         },
@@ -38867,6 +38866,31 @@
                                 }
                               }
                             ]
+                          }
+                        },
+                        {
+                          "trigger": "onHeurt",
+                          "on": "soi",
+                          "flow": {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "effetDurable",
+                              "id": "pris-de-panique"
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "caster",
+                                "ops": [
+                                  {
+                                    "op": "grantFreeAttack",
+                                    "weapon": "held",
+                                    "when": "immediate"
+                                  }
+                                ]
+                              }
+                            }
                           }
                         }
                       ]
@@ -62251,45 +62275,72 @@
                     "trigger": "onRoundStart",
                     "on": "soi",
                     "flow": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "wounds",
-                            "amount": {
-                              "sum": [
-                                5,
-                                {
-                                  "bonusOf": "force-mentale"
-                                }
-                              ]
-                            },
-                            "perSL": {
-                              "every": 1,
-                              "amount": 1,
-                              "de": "incantation"
-                            },
-                            "ignoreTB": false,
-                            "ignoreAP": false,
-                            "localisationAuHasard": true
-                          },
-                          {
-                            "op": "condition",
-                            "id": {
-                              "id": "en-flammes"
-                            }
-                          }
+                      "kind": "si",
+                      "condition": {
+                        "kind": "surLeTerrain",
+                        "terrains": [
+                          "eau"
                         ]
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "removeCondition",
+                              "id": {
+                                "id": "en-flammes"
+                              },
+                              "all": true
+                            },
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "conflagration"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "sinon": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "wounds",
+                              "amount": {
+                                "sum": [
+                                  5,
+                                  {
+                                    "bonusOf": "force-mentale"
+                                  }
+                                ]
+                              },
+                              "perSL": {
+                                "every": 1,
+                                "amount": 1,
+                                "de": "incantation"
+                              },
+                              "ignoreTB": false,
+                              "ignoreAP": false,
+                              "localisationAuHasard": true
+                            },
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "en-flammes"
+                              }
+                            }
+                          ]
+                        }
                       }
                     }
                   }
                 ]
-              },
-              {
-                "op": "narrative",
-                "text": "Effects can be voided by full immersion in water or sand."
               }
             ]
           }
@@ -62343,45 +62394,72 @@
                             "trigger": "onRoundStart",
                             "on": "soi",
                             "flow": {
-                              "kind": "effet",
-                              "effet": {
-                                "type": "ops",
-                                "on": "target",
-                                "ops": [
-                                  {
-                                    "op": "wounds",
-                                    "amount": {
-                                      "sum": [
-                                        5,
-                                        {
-                                          "bonusOf": "force-mentale"
-                                        }
-                                      ]
-                                    },
-                                    "perSL": {
-                                      "every": 1,
-                                      "amount": 1,
-                                      "de": "incantation"
-                                    },
-                                    "ignoreTB": false,
-                                    "ignoreAP": false,
-                                    "localisationAuHasard": true
-                                  },
-                                  {
-                                    "op": "condition",
-                                    "id": {
-                                      "id": "en-flammes"
-                                    }
-                                  }
+                              "kind": "si",
+                              "condition": {
+                                "kind": "surLeTerrain",
+                                "terrains": [
+                                  "eau"
                                 ]
+                              },
+                              "alors": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "removeCondition",
+                                      "id": {
+                                        "id": "en-flammes"
+                                      },
+                                      "all": true
+                                    },
+                                    {
+                                      "op": "leverLEffetDurable",
+                                      "sort": {
+                                        "id": "conflagration"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "sinon": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "wounds",
+                                      "amount": {
+                                        "sum": [
+                                          5,
+                                          {
+                                            "bonusOf": "force-mentale"
+                                          }
+                                        ]
+                                      },
+                                      "perSL": {
+                                        "every": 1,
+                                        "amount": 1,
+                                        "de": "incantation"
+                                      },
+                                      "ignoreTB": false,
+                                      "ignoreAP": false,
+                                      "localisationAuHasard": true
+                                    },
+                                    {
+                                      "op": "condition",
+                                      "id": {
+                                        "id": "en-flammes"
+                                      }
+                                    }
+                                  ]
+                                }
                               }
                             }
                           }
                         ]
-                      },
-                      {
-                        "op": "narrative",
-                        "text": "Effects can be voided by full immersion in water or sand."
                       }
                     ]
                   }
@@ -62454,7 +62532,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 87,
       "note": "HEPG 42 l.97"
-    }
+    },
+    "maison": "L’immersion se constate au début du Round : la cible qui se tient dans l’eau y est entière. Lecture révisable."
   },
   {
     "id": "fortune-capricieuse",
@@ -62665,17 +62744,158 @@
                         },
                         {
                           "op": "loseTurn"
+                        },
+                        {
+                          "op": "effetsDeclenches",
+                          "effects": [
+                            {
+                              "trigger": "onTurnStart",
+                              "on": "soi",
+                              "flow": {
+                                "kind": "test",
+                                "test": {
+                                  "skill": {
+                                    "id": "orientation"
+                                  },
+                                  "difficulty": "tresDifficile",
+                                  "menace": "magie"
+                                },
+                                "reussite": {
+                                  "kind": "sequence",
+                                  "etapes": []
+                                },
+                                "echec": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "rollTable",
+                                        "table": {
+                                          "id": "errance"
+                                        }
+                                      },
+                                      {
+                                        "op": "loseTurn"
+                                      },
+                                      {
+                                        "op": "effetsDeclenches",
+                                        "effects": [
+                                          {
+                                            "trigger": "onTurnStart",
+                                            "on": "soi",
+                                            "flow": {
+                                              "kind": "si",
+                                              "condition": {
+                                                "kind": "not",
+                                                "of": {
+                                                  "kind": "effetDurable",
+                                                  "id": "mene-dans-un-mirage"
+                                                }
+                                              },
+                                              "alors": {
+                                                "kind": "effet",
+                                                "effet": {
+                                                  "type": "ops",
+                                                  "on": "target",
+                                                  "ops": [
+                                                    {
+                                                      "op": "rollTable",
+                                                      "table": {
+                                                        "id": "errance"
+                                                      }
+                                                    },
+                                                    {
+                                                      "op": "loseTurn"
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "trigger": "onTurnEnd",
+                                            "on": "soi",
+                                            "flow": {
+                                              "kind": "test",
+                                              "test": {
+                                                "skill": {
+                                                  "id": "commandement"
+                                                },
+                                                "difficulty": "accessible",
+                                                "jeteur": "auteur"
+                                              },
+                                              "reussite": {
+                                                "kind": "effet",
+                                                "effet": {
+                                                  "type": "ops",
+                                                  "on": "target",
+                                                  "ops": [
+                                                    {
+                                                      "op": "effetsDeclenches",
+                                                      "effects": [
+                                                        {
+                                                          "trigger": "onTurnStart",
+                                                          "on": "soi",
+                                                          "flow": {
+                                                            "kind": "effet",
+                                                            "effet": {
+                                                              "type": "ops",
+                                                              "on": "target",
+                                                              "ops": [
+                                                                {
+                                                                  "op": "push",
+                                                                  "meters": {
+                                                                    "times": {
+                                                                      "of": {
+                                                                        "mouvement": true
+                                                                      },
+                                                                      "factor": 2
+                                                                    }
+                                                                  },
+                                                                  "direction": "auChoix"
+                                                                },
+                                                                {
+                                                                  "op": "loseTurn"
+                                                                }
+                                                              ]
+                                                            }
+                                                          }
+                                                        }
+                                                      ],
+                                                      "effet": "mene-dans-un-mirage",
+                                                      "commeLEffet": "egare-dans-un-mirage"
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "echec": {
+                                                "kind": "sequence",
+                                                "etapes": []
+                                              }
+                                            }
+                                          }
+                                        ],
+                                        "effet": "egare-dans-un-mirage",
+                                        "commeLEffet": "egare-dans-un-mirage"
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          ],
+                          "effet": "egare-dans-un-mirage",
+                          "commeLEffet": "egare-dans-un-mirage"
                         }
                       ]
                     }
                   }
                 }
               }
-            ]
-          },
-          {
-            "op": "narrative",
-            "text": "If a target fails 3 Tests, you may control their direction for the remainder of the spell's duration by passing an **Average (+20) Leadership** Test. Every time you want to change a target's movement direction, you must pass a new Leadership Test."
+            ],
+            "effet": "egare-dans-un-mirage"
           }
         ]
       }
@@ -62710,12 +62930,198 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "The spell's effects last for Intelligence Bonus hours for targets who fail three Navigation Tests."
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onTurnStart",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "test",
+                          "test": {
+                            "skill": {
+                              "id": "orientation"
+                            },
+                            "difficulty": "tresDifficile",
+                            "menace": "magie"
+                          },
+                          "reussite": {
+                            "kind": "sequence",
+                            "etapes": []
+                          },
+                          "echec": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "rollTable",
+                                  "table": {
+                                    "id": "errance"
+                                  }
+                                },
+                                {
+                                  "op": "loseTurn"
+                                },
+                                {
+                                  "op": "effetsDeclenches",
+                                  "effects": [
+                                    {
+                                      "trigger": "onTurnStart",
+                                      "on": "soi",
+                                      "flow": {
+                                        "kind": "test",
+                                        "test": {
+                                          "skill": {
+                                            "id": "orientation"
+                                          },
+                                          "difficulty": "tresDifficile",
+                                          "menace": "magie"
+                                        },
+                                        "reussite": {
+                                          "kind": "sequence",
+                                          "etapes": []
+                                        },
+                                        "echec": {
+                                          "kind": "effet",
+                                          "effet": {
+                                            "type": "ops",
+                                            "on": "target",
+                                            "ops": [
+                                              {
+                                                "op": "rollTable",
+                                                "table": {
+                                                  "id": "errance"
+                                                }
+                                              },
+                                              {
+                                                "op": "loseTurn"
+                                              },
+                                              {
+                                                "op": "effetsDeclenches",
+                                                "effects": [
+                                                  {
+                                                    "trigger": "onTurnStart",
+                                                    "on": "soi",
+                                                    "flow": {
+                                                      "kind": "si",
+                                                      "condition": {
+                                                        "kind": "not",
+                                                        "of": {
+                                                          "kind": "effetDurable",
+                                                          "id": "mene-dans-un-mirage"
+                                                        }
+                                                      },
+                                                      "alors": {
+                                                        "kind": "effet",
+                                                        "effet": {
+                                                          "type": "ops",
+                                                          "on": "target",
+                                                          "ops": [
+                                                            {
+                                                              "op": "rollTable",
+                                                              "table": {
+                                                                "id": "errance"
+                                                              }
+                                                            },
+                                                            {
+                                                              "op": "loseTurn"
+                                                            }
+                                                          ]
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "trigger": "onTurnEnd",
+                                                    "on": "soi",
+                                                    "flow": {
+                                                      "kind": "test",
+                                                      "test": {
+                                                        "skill": {
+                                                          "id": "commandement"
+                                                        },
+                                                        "difficulty": "accessible",
+                                                        "jeteur": "auteur"
+                                                      },
+                                                      "reussite": {
+                                                        "kind": "effet",
+                                                        "effet": {
+                                                          "type": "ops",
+                                                          "on": "target",
+                                                          "ops": [
+                                                            {
+                                                              "op": "effetsDeclenches",
+                                                              "effects": [
+                                                                {
+                                                                  "trigger": "onTurnStart",
+                                                                  "on": "soi",
+                                                                  "flow": {
+                                                                    "kind": "effet",
+                                                                    "effet": {
+                                                                      "type": "ops",
+                                                                      "on": "target",
+                                                                      "ops": [
+                                                                        {
+                                                                          "op": "push",
+                                                                          "meters": {
+                                                                            "times": {
+                                                                              "of": {
+                                                                                "mouvement": true
+                                                                              },
+                                                                              "factor": 2
+                                                                            }
+                                                                          },
+                                                                          "direction": "auChoix"
+                                                                        },
+                                                                        {
+                                                                          "op": "loseTurn"
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  }
+                                                                }
+                                                              ],
+                                                              "effet": "mene-dans-un-mirage",
+                                                              "commeLEffet": "egare-dans-un-mirage"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "echec": {
+                                                        "kind": "sequence",
+                                                        "etapes": []
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "effet": "egare-dans-un-mirage",
+                                                "commeLEffet": "egare-dans-un-mirage",
+                                                "durationHours": {
+                                                  "bonusOf": "intelligence"
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "effet": "egare-dans-un-mirage",
+                                  "commeLEffet": "egare-dans-un-mirage"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "effet": "egare-dans-un-mirage"
                   }
                 ]
               }
-            }
+            },
+            "remplace": true
           }
         ]
       },
@@ -62780,7 +63186,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 88,
       "note": "HEPG 42 l.127"
-    }
+    },
+    "maison": "Le livre ne dit ni la distance ni le moment : la cible que le lanceur dirige avance à la marche, deux mètres par point de Mouvement, et il peut changer son cap à la fin de chacun de ses Tours. Lecture révisable."
   },
   {
     "id": "grand-bannissement",
@@ -62929,16 +63336,123 @@
           }
         },
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Daemons destroyed by this spell cannot be resummoned for 1,001 days. Destroyed Undead can never be resummoned."
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "mort-vivant"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onSlain",
+                      "on": "soi",
+                      "parLeLanceur": true,
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "consacrerLeCorps"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "trigger": "onDeath",
+                      "on": "soi",
+                      "parLeLanceur": true,
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "consacrerLeCorps"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "has",
+              "who": "target",
+              "what": "trait",
+              "ref": {
+                "id": "demoniaque"
               }
-            ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onSlain",
+                        "on": "soi",
+                        "parLeLanceur": true,
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "consacrerLeCorps",
+                                "jours": 1001
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "trigger": "onDeath",
+                        "on": "soi",
+                        "parLeLanceur": true,
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "consacrerLeCorps",
+                                "jours": 1001
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
           }
         }
       ]
@@ -63682,8 +64196,44 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "The bodies of targets who are killed crumble to dust."
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onSlain",
+                        "on": "soi",
+                        "parLeLanceur": true,
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "consacrerLeCorps"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "trigger": "onDeath",
+                        "on": "soi",
+                        "parLeLanceur": true,
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "consacrerLeCorps"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ],
+                    "durationRounds": 1
                   }
                 ]
               }
@@ -63933,8 +64483,15 @@
                             "on": "target",
                             "ops": [
                               {
-                                "op": "narrative",
-                                "text": "Flying targets that fail this Test immediately fall at a speed of 50 yards per Round."
+                                "op": "fall",
+                                "hauteur": {
+                                  "metres": {
+                                    "dice": {
+                                      "n": 1,
+                                      "sides": 10
+                                    }
+                                  }
+                                }
                               }
                             ]
                           }
@@ -63964,18 +64521,31 @@
             "id": "dr-5",
             "label": "Bâtiments et machines de guerre frappés",
             "dr": 5,
-            "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "every Round the tempest inflicts a *magic missile* hit with Damage +15 against buildings and war machines within the Area of Effect."
-                  }
-                ]
-              }
+            "sort": {
+              "degatsContre": [
+                {
+                  "contre": {
+                    "kind": "ouvrage",
+                    "who": "target",
+                    "sortes": [
+                      "structure",
+                      "engin"
+                    ]
+                  },
+                  "damage": 15
+                },
+                {
+                  "contre": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "vol"
+                    }
+                  },
+                  "damage": 5
+                }
+              ]
             }
           },
           {
@@ -64042,7 +64612,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 89,
       "note": "HEPG 42 l.215"
-    }
+    },
+    "maison": "Le livre dit la vitesse de la chute, pas sa hauteur, que le livre de base laisse au MJ (LDB 85 l.435) : 1d10 mètres. Lecture révisable."
   },
   {
     "id": "main-verte",

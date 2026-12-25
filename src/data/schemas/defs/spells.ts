@@ -305,7 +305,7 @@ const doc = document(
           // #6043
           if (!opsRetenues(forme.effects, (n) => n.op === 'atExpiry').next().done) refuser('op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.');
           // LRCC 23 l.245 ; un Rituel sans durée pose ses effets à demeure (LSS 55 l.49)
-          if (!(e.isRitual && forme.duration == null) && !opsRetenues(forme.effects, (n) => n.op === 'effetsDeclenches' && !n.sansEcheance).next().done) refuser('op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment.');
+          if (!(e.isRitual && forme.duration == null) && !opsRetenues(forme.effects, (n) => n.op === 'effetsDeclenches' && [n.sansEcheance, n.durationRounds, n.durationHours, n.commeLEffet].every((d) => d === undefined)).next().done) refuser('op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment.');
           // #1695 ; #6723
           for (const message of portesSansDuree(forme.effects)) refuser(message);
         }
