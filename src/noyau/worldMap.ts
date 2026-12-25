@@ -74,7 +74,7 @@ import {
   marquesActives,
   tenuALOeuvre,
 } from '../engine/croissances';
-import type { Settlement } from '../data/schemas/grammaire/valeurs';
+import { settlementSchema, type Settlement } from '../data/schemas/grammaire/valeurs';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { ChefsDuLieu, EffectifDuLieu } from '../data/schemas/grammaire/effectif';
@@ -85,7 +85,8 @@ export type MarcheDAuteur = z.output<typeof landMarketProfileSchema>;
 
 type ChampsDAmarrage = Pick<z.output<typeof mapPlaceSchema>, 'amarrage' | 'constructeurDeBateaux' | 'materiauxCaleSeche'>;
 
-export interface CaleSecheFluviale {
+/** Qui répare une coque au lieu, et ce qu'il fournit au groupe qui la répare. MSRC 7 l.109-111 */
+export interface InstallationsDuLieu {
   constructeur?: ChampsDAmarrage['constructeurDeBateaux'];
   materiauxPourLeGroupe?: ChampsDAmarrage['materiauxCaleSeche'];
 }
@@ -453,9 +454,24 @@ export function commerceDuLieu(place: MapPlace, ctx: ConditionCtx): boolean {
  *  paliers atteints de sa croissance ; `undefined` hors agglomération. SEUL lecteur de la Taille jouée d'un lieu. */
 export const tailleDuLieu = (place: MapPlace, ctx: ConditionCtx): number | undefined => valeurEnJeu(place, ctx, 'taille', tailleEcrite(place));
 
+/** Le lieu `place` atteint-il sous `ctx`, à sa Taille en jeu, la colonne `seuil` (`colonneDeLaTaille`) ? LDB 59 l.25-34 */
+export function atteintLaColonne(place: MapPlace, ctx: ConditionCtx, seuil: Settlement, cat: Catalogue): boolean {
+  const taille = tailleDuLieu(place, ctx);
+  const rang = (colonne: Settlement) => settlementSchema.options.indexOf(colonne);
+  return taille !== undefined && rang(colonneDeLaTaille(taille, cat)) >= rang(seuil);
+}
+
+/** Le lieu `place` est-il sous `ctx` au moins une ville, et commerce-t-il ? EDOC 07 l.355 */
+export const villeQuiCommerce = (place: MapPlace, ctx: ConditionCtx, cat: Catalogue): boolean =>
+  commerceDuLieu(place, ctx) && atteintLaColonne(place, ctx, 'ville', cat);
+
 /** La Richesse EN JEU du lieu `place` sous `ctx`, MSRC 13 l.52-60 : sa Richesse écrite (`richesseEcrite`) relevée par les
- *  paliers atteints de sa croissance. SEUL lecteur de la Richesse jouée d'un lieu. */
-export const richesseDuLieu = (place: MapPlace, ctx: ConditionCtx): number | undefined => valeurEnJeu(place, ctx, 'richesse', richesseEcrite(place));
+ *  paliers atteints de sa croissance, moins ce que la guerre lui a pris (`MondeEnLecture.pays`), sans descendre sous un. SEUL lecteur de la Richesse jouée d'un lieu. */
+export function richesseDuLieu(place: MapPlace, ctx: ConditionCtx): number | undefined {
+  const enPaix = valeurEnJeu(place, ctx, 'richesse', richesseEcrite(place));
+  const perdue = ctx.monde?.pays(place.id).richesse ?? 0;
+  return enPaix === undefined || perdue === 0 ? enPaix : Math.max(Math.min(enPaix, 1), enPaix - perdue);
+}
 
 /** La colonne de Disponibilité d'un marchand, LDB 59 l.25-34 : la `surcharge` de son entité, sinon la colonne de la Taille
  *  `taille` du lieu où il se tient (`colonneDeLaTaille`) ; `undefined` hors de tout lieu de taille connue, la faute
@@ -684,7 +700,7 @@ export const estHabite = (carte: WorldMap | null | undefined, lieu: MapPlace, ca
   estUneAgglomeration(lieu) || enVille(carte, { lieu: lieu.id }, cat);
 
 /** MSRC 7 l.109-111 */
-export function caleSecheDuLieu(lieu: MapPlace | undefined): CaleSecheFluviale | undefined {
+export function caleSecheDuLieu(lieu: MapPlace | undefined): InstallationsDuLieu | undefined {
   if (lieu?.amarrage !== 'cale-seche') return undefined;
   return { constructeur: lieu.constructeurDeBateaux, materiauxPourLeGroupe: lieu.materiauxCaleSeche };
 }

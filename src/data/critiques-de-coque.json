@@ -38,7 +38,10 @@
             "id": {
               "id": "en-flammes-navire"
             },
-            "value": 1
+            "value": 1,
+            "emplacement": {
+              "id": "cargaison"
+            }
           }
         ],
         "sansAvarie": true,
@@ -71,7 +74,10 @@
             "id": {
               "id": "en-flammes-navire"
             },
-            "value": 3
+            "value": 3,
+            "emplacement": {
+              "id": "cargaison"
+            }
           }
         ],
         "hullCrits": {
@@ -2344,6 +2350,166 @@
           }
         ],
         "sansAvarie": true
+      }
+    ]
+  },
+  {
+    "id": "aeronef-coque",
+    "type": "critiques-de-coque",
+    "label": "Critiques d’aéronef — Coque",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.64-66"
+    },
+    "maison": "EER 014 l.66 vide la cale de l’appareil touché : le jeu ne tient de cale que pour l’appareil du groupe, et la brèche d’une coque ennemie ne vide rien. #7421",
+    "localisation": {
+      "id": "coque"
+    },
+    "tables": [
+      "dirigeable",
+      "gyrocoptere"
+    ],
+    "entries": [
+      {
+        "id": "coque-aerien",
+        "label": "Coque",
+        "passive": [
+          {
+            "op": "fuiteDeCargaison",
+            "encParRound": 1
+          }
+        ],
+        "note": "Les Coups Critiques ouvrent des brèches dans la coque et la cargaison commence à se déverser vers le sol en dessous. Elle sort des cales à un rythme d'1 Enc par Round par Coup Critique que la coque a subi."
+      }
+    ]
+  },
+  {
+    "id": "aeronef-ballon",
+    "type": "critiques-de-coque",
+    "label": "Critiques d’aéronef — Ballon",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 39,
+      "note": "EER 014 l.101-103"
+    },
+    "maison": "EER 014 l.103 ôte 150 mètres par Coup Critique à un dirigeable qui monte à 600 mètres : un quart de l’altitude maximum. Ce quart vaut pour le ballon de guerre, dont le livre ne dit rien. #7421",
+    "localisation": {
+      "id": "ballon"
+    },
+    "tables": [
+      "dirigeable"
+    ],
+    "entries": [
+      {
+        "id": "ballon-aerien",
+        "label": "Ballon",
+        "passive": [
+          {
+            "op": "plafondDeVol",
+            "num": 1,
+            "den": 4
+          }
+        ],
+        "note": "Pour chaque Coup Critique que subit le ballon, l'altitude maximum qu'il peut atteindre est réduite de 150 mètres. Ce qui signifie qu'après quatre Coups Critiques, le ballon redescend jusqu'au sol."
+      }
+    ]
+  },
+  {
+    "id": "aeronef-moteur",
+    "type": "critiques-de-coque",
+    "label": "Critiques d’aéronef — Moteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 39,
+      "note": "EER 014 l.97-99"
+    },
+    "maison": "EER 014 l.99 ne dit pas comment deux Coups Critiques au moteur se cumulent : leurs réductions de vitesse se multiplient, comme toute échelle de Mouvement. #7421",
+    "localisation": {
+      "id": "moteur"
+    },
+    "tables": [
+      "dirigeable",
+      "gyrocoptere"
+    ],
+    "entries": [
+      {
+        "id": "moteur-aerien",
+        "label": "Moteur",
+        "passive": [
+          {
+            "op": "moveScale",
+            "num": 3,
+            "den": 4
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "voile"
+            },
+            "bonus": -1
+          }
+        ],
+        "note": "Les Coups Critiques infligés au moteur réduisent la vitesse du dirigeable de 25 % et imposent –1 DR à tous les Tests de Voile ultérieurs."
+      }
+    ]
+  },
+  {
+    "id": "aeronef-pont",
+    "type": "critiques-de-coque",
+    "label": "Critiques d’aéronef — Pont",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 39,
+      "note": "EER 014 l.81-83"
+    },
+    "localisation": {
+      "id": "pont"
+    },
+    "tables": [
+      "dirigeable",
+      "gyrocoptere"
+    ],
+    "entries": [
+      {
+        "id": "pont-aerien",
+        "label": "Pont",
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "pont"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": 6,
+                    "ignoreTB": false,
+                    "ignoreAP": false
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        },
+        "note": "Des éclats de bois volent dans tous les sens, car le pont cède. Les Personnages qui se tiennent dessus doivent réussir un Test d'**Athlétisme Intermédiaire (+0)** sous peine de subir une attaque infligeant Dégâts +6 à cause des échardes projetées."
       }
     ]
   }

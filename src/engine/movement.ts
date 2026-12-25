@@ -13,6 +13,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { issueDeMarge } from './issueDeTest';
 import { slBonus } from './formule';
+import { blessuresInfligeesPar } from './mitigation';
 import { hasLeap } from './traits/dispatch';
 import { sizeGap, type SizeCategory } from './size';
 
@@ -38,10 +39,12 @@ export function distanceDeCourse(metresDuMouvement: number, course: number, runM
 /**
  * Portée d'une CHARGE, en cases : la Course `4·M` mètres (× `runMult`), plancher d'une case, à l'échelle
  * `echelle`. LDB 15 l.35-37 ; LDB 15 l.18-31. `runMult` = multiplicateur de Course dû aux Traits
- * (`runMultiplier`, Bond/Foulée/Rampant), passé par l'appelant pour garder ce module libre de la donnée.
+ * (`runMultiplier`, Bond/Foulée/Rampant), passé par l'appelant pour garder ce module libre de la donnée. `perdusM`
+ * mètres ôtés, sans descendre sous la Marche. DPG 34 l.325
  */
-export function chargeReach(movement: number, runMult: number, echelle: Echelle): number {
-  return casesDansLaPortee(METRES_PAR_POINT.course * movement * runMult, echelle);
+export function chargeReach(movement: number, runMult: number, echelle: Echelle, perdusM = 0): number {
+  const course = METRES_PAR_POINT.course * movement * runMult;
+  return casesDansLaPortee(Math.max(Math.min(course, METRES_PAR_POINT.marche * movement), course - perdusM), echelle);
 }
 
 /** Mètres ajoutés au saut libre pour la distance MAXIMALE qu'on peut tenter au prix du Test de la fiche `saut`
@@ -131,6 +134,6 @@ export function applyFall(
   const { parMetre, auDelaDuBE } = degatsDeChute(cat);
   const be = Math.floor(effectiveChar(c, 'endurance', cat) / 10);
   const blessures = Math.max(0, parMetre * Math.floor(Math.max(0, metres) + EPSILON_M) + de - be);
-  perdre(blessures, { pa: 'ignores', be: 'deduit' });
+  perdre(blessuresInfligeesPar(undefined, c, blessures, cat), { pa: 'ignores', be: 'deduit' });
   return blessures > be ? auDelaDuBE : null;
 }

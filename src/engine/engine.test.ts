@@ -28,12 +28,12 @@ import {
 describe('Portée des tirs (table des Difficultés, 14 - Critiques et Maladresses.md l.82-118 ; 1 case = 2 m)', () => {
   it('Bout portant +40, Courte +20, Moyenne +0, Longue −10, Extrême −30, au-delà = null', () => {
     const R = 50; // Arc : Portée 50 m
-    expect(rangeBandId(2, R, 2)).toBe('bout-portant'); // 4 m ≤ 5 (÷10) — Bout portant
-    expect(rangeBandId(10, R, 2)).toBe('courte'); // 20 m ≤ 25 (÷2) — Courte
-    expect(rangeBandId(24, R, 2)).toBe('moyenne'); // 48 m ≤ 50 (×1) — Moyenne
-    expect(rangeBandId(40, R, 2)).toBe('longue'); // 80 m ≤ 100 (×2) — Longue (l.99)
-    expect(rangeBandId(70, R, 2)).toBe('extreme'); // 140 m ≤ 150 (×3) — Extrême (l.118)
-    expect(rangeBandId(80, R, 2)).toBeNull(); // 160 m > 150 → hors de portée
+    expect(rangeBandId(2, R, 2, {}, {})).toBe('bout-portant'); // 4 m ≤ 5 (÷10) — Bout portant
+    expect(rangeBandId(10, R, 2, {}, {})).toBe('courte'); // 20 m ≤ 25 (÷2) — Courte
+    expect(rangeBandId(24, R, 2, {}, {})).toBe('moyenne'); // 48 m ≤ 50 (×1) — Moyenne
+    expect(rangeBandId(40, R, 2, {}, {})).toBe('longue'); // 80 m ≤ 100 (×2) — Longue (l.99)
+    expect(rangeBandId(70, R, 2, {}, {})).toBe('extreme'); // 140 m ≤ 150 (×3) — Extrême (l.118)
+    expect(rangeBandId(80, R, 2, {}, {})).toBeNull(); // 160 m > 150 → hors de portée
   });
 });
 
@@ -717,8 +717,8 @@ describe('Magie — compétences Avancées (gating)', () => {
     const sans = caster({ intelligence: 80 }, skills);
     const avec = caster({ intelligence: 80 }, skills);
     avec.talents = [{ talentId: 'diction-instinctive', times: 2 }];
-    expect(sommeDesModificateursDR(castTestTalentDR(avec, { id: 'langue', spec: 'magick' }, 'reussite'))).toBe(2);
-    expect(sommeDesModificateursDR(castTestTalentDR(sans, { id: 'langue', spec: 'magick' }, 'reussite'))).toBe(0);
+    expect(sommeDesModificateursDR(castTestTalentDR(avec, { skill: { id: 'langue', spec: 'magick' } }, 'reussite'))).toBe(2);
+    expect(sommeDesModificateursDR(castTestTalentDR(sans, { skill: { id: 'langue', spec: 'magick' } }, 'reussite'))).toBe(0);
     // même graine = même d100 : sur un jet RÉUSSI, le DR final diffère exactement du niveau du Talent
     for (let seed = 1; seed <= 6; seed++) {
       const a = resolveCasting(sans, FLECHETTE, makeRNG(seed), undefined, undefined, undefined, undefined, {});
@@ -730,7 +730,7 @@ describe('Magie — compétences Avancées (gating)', () => {
   it('un Talent lié à une AUTRE Langue ne booste pas l’incantation (Langue (Magick) exigé)', () => {
     const c = caster({ intelligence: 80 });
     c.talents = [{ talentId: 'linguistique', times: 3 }]; // test data : « Langue (Toutes) » ? — ne doit pas matcher Magick
-    expect(sommeDesModificateursDR(castTestTalentDR(c, { id: 'langue', spec: 'magick' }, 'reussite'))).toBe(0);
+    expect(sommeDesModificateursDR(castTestTalentDR(c, { skill: { id: 'langue', spec: 'magick' } }, 'reussite'))).toBe(0);
   });
 
   it('Harmonisation aethyrique ×N : +N DR aux Tests de Focalisation réussis (LDB 10 l.19)', () => {

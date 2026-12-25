@@ -37,6 +37,7 @@ import { pruneSeatAssignments } from './monde/seating';
 import { combatantsWithinRadius, moveEnv, occupied, premiereCaseEnAnneaux, corpsEnPlace, placesEnCercles, seChevauchent } from './monde/combatGeometry';
 import { trajetSubi } from './monde/lineOfSight';
 import { jouerLaPriseDeZone } from './combat/triggeredTest';
+import { franchirLesAuras } from './combat/entreeDansLAura';
 import { toucherQuiEntre } from './combat/vortex';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
 import { placerLeCouple } from './monde/spawn';
@@ -94,14 +95,14 @@ export function degagerDeDessous(get: Get, set: SetFn, mover: Combatant, c: Comb
   if (!c.pos || !libre) return false;
   const depart = { ...c.pos };
   placerLeCouple(battle, scene, c, libre);
-  applyZoneCrossings(get, set, c, trajetSubi(scene, depart, libre));
+  applyZoneCrossings(get, set, c, depart, trajetSubi(scene, depart, libre));
   return true;
 }
 
 /** La place la plus proche de `centre`, à son étage, où le corps de `c` tient hors de tout autre (anneaux de 1 à 6, d'abord
  *  les cases qu'aucune falaise ne sépare de `centre`, `gradeBetween` ; au déplacement libre `placesEnCercles`) ; `undefined` si aucune. */
 export function caseLibreAutourDe(scene: Scene, battle: BattleState, c: Combatant, centre: Pt, cat: Catalogue): Pt | undefined {
-  if (scene.deplacement === 'libre') return placesEnCercles(scene, centre, [rayonDe(scene, c, cat)], corpsEnPlace(scene, battle.combatants, (o) => o.id !== c.id && o.id !== c.riderId, cat), cat)[0];
+  if (scene.deplacement === 'libre') return placesEnCercles(scene, centre, [rayonDe(scene, c, cat)], corpsEnPlace(scene, battle.combatants, c.altitude, (o) => o.id !== c.id && o.id !== c.riderId, cat), cat)[0];
   const blocked = occupied(scene, battle, c.id, cat); // Taille de `c` non prise en compte ici ⇒ TOUTES les empreintes bloquent (placement)
   const z = centre.z ?? 0;
   const foot = footprintN(c, cat);
@@ -240,15 +241,17 @@ export function removeEntity(get: Get, set: SetFn, id: string) {
 /** Lève de `mover`, à sa case d'arrivée, les effets dont il a quitté l'aire (`ActiveEffect.aire`). CRB 070 l.173 */
 function quitterLesAires(get: Get, set: SetFn, mover: Combatant): void {
   const portes: Applique = [];
-  const leves = removeActiveEffects(mover, (e) => !!e.aire && !combatantsWithinRadius(get().scene, e.aire, e.aire.rayon, [mover]).length, portes, get().catalogue);
+  const leves = removeActiveEffects(mover, (e) => !!e.aire && !combatantsWithinRadius(get().scene, e.aire, e.aire.altitude, e.aire.rayon, [mover]).length, portes, get().catalogue);
   if (leves.length) journaliser(get, set, [...leves.map((e) => finDEffet(mover, e)), ...portes], 'etat', { actorId: mover.id });
 }
 
 /** Traversée de zones persistantes au terme d'un déplacement : chacune prend une fois chaque corps du couple de `mover`, à
  *  l'empreinte de sa monture (`priseDeLaTraversee`, `combatGeomOf`), celles qu'un Test garde après les vortex où il entre
  *  (`toucherQuiEntre`) ; la Téléportation, qui est une apparition, n'en traverse aucune. Le lanceur se résout par `actorIn`
- *  (combat ou groupe) : mort ou inconscient, il reste le référent des formules. LDB 47 ; LDB 48 l.749 ; #211 */
-export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path: Pt[]): void {
+ *  (combat ou groupe) : mort ou inconscient, il reste le référent des formules. Les auras où ce déplacement fait entrer se
+ *  jouent d'abord (`franchirLesAuras`), depuis la case `depart`. LDB 47 ; LDB 48 l.749 ; DPG 34 l.277 ; #211 */
+export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, depart: Pt, path: Pt[]): void {
+  franchirLesAuras(get, set, mover, depart, path);
   const { battle } = get();
   if (!battle) return;
   const couple = corpsDuCouple(battle, mover);

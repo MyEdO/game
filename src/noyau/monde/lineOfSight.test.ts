@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { tilesBetween, lineOfSightCover, couvertDArete, couvertDuTir, smokeZone } from './lineOfSight';
+import { tilesBetween, lineOfSightCover, makeLosMemo, couvertDArete, couvertDuTir, smokeZone } from './lineOfSight';
 import type { Pt } from './path';
 import { cranDeCouvertEnMoins } from '../../engine/cover';
 import {
@@ -136,6 +136,11 @@ describe('lineOfSightCover — Fumée (Souffle (Fumée)) bloque la vue', () => {
   it('fumée INTERCALÉE sur la ligne → bloquée (totale)', () => {
     const smoke = [{ x: 2, y: 0 }];
     expect(lineOfSightCover(scene(5, 1), { x: 0, y: 0 }, { x: 4, y: 0 }, [], { fumee: smoke }, CAT)).toEqual({ blocked: true, cover: 'totale' });
+  });
+  it('le mémo de vue tient deux altitudes de la même case pour deux regards (LDB 85 l.437)', () => {
+    const { clear } = makeLosMemo(scene(5, 1), { fumee: [{ x: 2, y: 0 }] }, CAT);
+    const vers = (altitude: number) => clear({ x: 0, y: 0, altitude }, { x: 4, y: 0, altitude });
+    expect([vers(0), vers(30), vers(0)]).toEqual([false, true, false]);
   });
   it('cible DANS la fumée (extrémité) → bloquée', () => {
     const smoke = [{ x: 4, y: 0 }];

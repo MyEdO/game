@@ -319,7 +319,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   porte la Compétence et son seuil. Pas de « Parer avec » ni de Porte-bouclier : ils ne s'offrent qu'à la Parade.
   Sous les cartes, « À la place de Corps à corps » (mots du livre) et ce qui ouvre la substitution : « Orc a peur de
   Berta ».
-- Verbes : `jetRegler('defense', 'reaction', 'social')`, `jetLancer('defense')`, `jetForcerLaReussite('defense')`.
+- Verbes : `jetRegler('defense', 'reaction', 'substituee')`, `jetLancer('defense')`, `jetForcerLaReussite('defense')`.
 - Réfs : LDB 09 l.287 (Intimidation), LDB 09 l.207 (Dressage) ; offerte en mêlée à qui possède la Compétence, face à
   qui a peur de lui (`combatSubstitute`, `src/engine/skillCombatApps.ts:54-66` ; `src/noyau/fenetreDeDefense.ts:71-87`).
 - À valider : trois cartes serrées à la mesure de leur nom ; la raison de l'offre en étiquette ; seuil 38 d'exemple

@@ -10,4 +10,4 @@ export const demarrer = pageDeColonie({
   ouvrir, garder, reprendre, cycle, apres,
 });
 
-if (import.meta.main) demarrer();
+if (import.meta.main) await demarrer();

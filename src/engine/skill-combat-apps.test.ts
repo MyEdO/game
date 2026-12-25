@@ -93,30 +93,30 @@ describe('Applications de combat — substitution sociale (LDB 09 l.204-207, l.2
   });
 });
 
-describe('Mode de défense « social » branché dans le moteur (LDB 09 l.287)', () => {
+describe('Mode de défense « substituee » branché dans le moteur (LDB 09 l.287)', () => {
   const fist: Weapon = { label: 'Mains nues', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] };
   const defender = () => mk({ id: 'def', weapons: [fist], skills: [{ id: 'intimidation', advances: 4 } as never], dualStrikeDefensePenalty: -10 });
   const attacker = () => mk({ id: 'atk', weapons: [fist], psychState: [{ type: 'peur', sourceId: 'def', indice: 2, calmeDR: 0 } as never] });
 
-  it('defenseValue(social) renvoie la base sociale fournie, pas Corps à corps ni Agilité', () => {
-    expect(defenseValue(defender(), 'social', undefined, 44, cat)).toBe(44);
-    expect(defenseValue(defender(), 'social', undefined, undefined, cat)).toBe(0);
+  it('defenseValue(substituee) renvoie la valeur de la Compétence substituée, pas Corps à corps ni Agilité', () => {
+    expect(defenseValue(defender(), 'substituee', undefined, { base: 44, label: 'Intimidation', competence: { id: 'intimidation' } }, cat)).toBe(44);
+    expect(defenseValue(defender(), 'substituee', undefined, undefined, cat)).toBe(0);
   });
-  it('defenseModifiers(social) : ni « Main secondaire », ni ligne de contexte de Parade ou d’Esquive, ni « Maniement deux armes »', () => {
+  it('defenseModifiers(substituee) : ni « Main secondaire », ni ligne de contexte de Parade ou d’Esquive, ni « Maniement deux armes »', () => {
     const contexte: ModLine = { label: 'Esquive en neige épaisse, dans l’eau ou en terrain difficile', value: -30, famille: 'circonstance', ref: refDeRegle('neige-eau-terrain-difficile') };
-    const mods = defenseModifiers(defender(), 'social', { parade: [contexte], esquive: [contexte] }, defender().weapons[0], cat).mods;
+    const mods = defenseModifiers(defender(), 'substituee', { parade: [contexte], esquive: [contexte] }, defender().weapons[0], cat).mods;
     expect(ligneDe(mods, RULE_REF['combat-deux-armes'])).toBeUndefined();
     expect(ligneDe(mods, refDeRegle('main-secondaire'))).toBeUndefined();
     expect(ligneDe(mods, contexte.ref!)).toBeUndefined();
   });
-  it('finishMelee(social) : le breakdown défenseur porte le libellé, la base et l’id de la Compétence', () => {
+  it('finishMelee(substituee) : le breakdown défenseur porte le libellé, la base et l’id de la Compétence', () => {
     const def = defender(); const atk = attacker();
     const sub = combatSubstitute(def, atk, 'defense', cat)!;
-    const dRoll = rollMeleeDefender(def, 'social', makeRNG(1), undefined, undefined, atk.weapons[0], { base: sub.value, label: 'Intimidation', skillId: 'intimidation' }, cat);
+    const dRoll = rollMeleeDefender(def, 'substituee', makeRNG(1), undefined, undefined, atk.weapons[0], { base: sub.value, label: 'Intimidation', competence: { id: 'intimidation' } }, cat);
     const aRoll = { roll: 55, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false };
-    const res = finishMelee(atk, def, atk.weapons[0], aRoll, dRoll, 'social', {}, undefined, [], undefined, undefined, undefined, false, { base: sub.value, label: 'Intimidation', skillId: 'intimidation' }, undefined, undefined, cat);
-    expect(res.defenderDetail?.mode).toBe('social');
-    expect(res.defenderDetail?.substituteSkillId).toBe('intimidation');
+    const res = finishMelee(atk, def, atk.weapons[0], aRoll, dRoll, 'substituee', {}, undefined, [], undefined, undefined, undefined, false, { base: sub.value, label: 'Intimidation', competence: { id: 'intimidation' } }, undefined, undefined, cat);
+    expect(res.defenderDetail?.mode).toBe('substituee');
+    expect(res.defenderDetail?.competenceSubstituee).toEqual({ id: 'intimidation' });
     expect(res.defenderDetail?.label).toBe('Intimidation');
     expect(res.defenderDetail?.base).toBe(sub.value); // = F + Augmentations d'Intimidation
   });

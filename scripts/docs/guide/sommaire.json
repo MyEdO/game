@@ -36,7 +36,8 @@
           "5e/creation#oh-fickle-fate--1-fate",
           "5e/creation#6-personnalité-et-histoire",
           "5e/creation#créer-un-magicien-ou-un-prêtre",
-          "4e/carrieres#classe-côtier-mdg"
+          "4e/carrieres#classe-côtier-mdg",
+          "4e/creation#caractères-liens-et-emplois-tirés-au-sort-gmb-gmi~Liens au sort"
         ],
         "dites": [
           "4e/creation#résumé-des-9-étapes",
@@ -65,8 +66,7 @@
           "5e/carrieres#index-des-carrières-du-livre-de-base",
           "5e/carrieres#dotations-des-carrières-absentes-de-la-v4",
           "5e/creation#random-class-and-career-table--table-verbatim",
-          "4e/lustrie#table-lustrienne-des-classes-et-carrières",
-          "4e/creation#caractères-liens-et-emplois-tirés-au-sort-gmb-gmi"
+          "4e/lustrie#table-lustrienne-des-classes-et-carrières"
         ],
         "renvois": {
           "1. Race": {
@@ -117,7 +117,8 @@
         "titre": "Talents",
         "sections": [
           "4e/talents#gagner-un-talent",
-          "5e/competences#talents--les-gagner-et-les-prendre-plusieurs-fois"
+          "5e/competences#talents--les-gagner-et-les-prendre-plusieurs-fois",
+          "4e/creation#destinées-dexemple-gmb"
         ],
         "dites": [
           "4e/talents#section-a-----ldb-talents-livre-de-base",
@@ -125,8 +126,7 @@
           "4e/talents#section-c-----refs-ldb-dans-talenteffectsts",
           "4e/talents#section-e-----voir-aussi",
           "4e/talents#section-f-----implémente",
-          "4e/elfes#talent-arts-martiaux-martial-arts",
-          "4e/creation#destinées-dexemple-gmb"
+          "4e/elfes#talent-arts-martiaux-martial-arts"
         ],
         "liste": "Tous les Talents"
       },
@@ -244,9 +244,7 @@
       {
         "titre": "Elfes noirs",
         "sections": [
-          "5e/elfes-noirs#compétences-et-talents-despèce-des-elfes-noirs"
-        ],
-        "dites": [
+          "5e/elfes-noirs#compétences-et-talents-despèce-des-elfes-noirs",
           "5e/elfes-noirs#aspect-et-langue-des-elfes-noirs",
           "5e/elfes-noirs#noms-des-elfes-noirs"
         ]
@@ -1415,13 +1413,20 @@
         "titre": "Runes naines",
         "sections": [
           "4e/forteresses-naines#savoir-runes",
-          "4e/objets-magiques#forger-une-rune--dpg-21-dpg-32-dpg-33-dpg-26",
-          "4e/objets-magiques#runes-darme--dpg-34",
-          "4e/objets-magiques#runes-darmure--dpg-34",
-          "4e/objets-magiques#talismans-runiques--dpg-34",
-          "4e/objets-magiques#runes-de-protection--dpg-34",
-          "4e/objets-magiques#runes-dingénierie--dpg-34",
-          "4e/objets-magiques#runes-du-destin--dpg-34-dpg-26"
+          "4e/runes-naines#compétences-et-talents-du-graveur-de-runes",
+          "4e/runes-naines#carrière-de-maître-des-runes-runesmith",
+          "4e/runes-naines#maîtres-des-runes-propriété-des-objets-et-runes-temporaires",
+          "4e/runes-naines#forger-une-rune-crafting-runes",
+          "4e/runes-naines#défauts-runiques-flawed-creations",
+          "4e/runes-naines#règles-des-runes--trois-forme-orgueil-jalousie-rules-of-the-runes",
+          "4e/runes-naines#runes-darmes-weapon-runes",
+          "4e/runes-naines#runes-darmures-armour-runes",
+          "4e/runes-naines#talismans-runiques-runic-talismans",
+          "4e/runes-naines#runes-de-protection-protection-runes",
+          "4e/runes-naines#runes-dingénierie-engineering-runes",
+          "4e/runes-naines#enclume-du-destin-et-ses-trois-runes-anvil-of-doom",
+          "4e/runes-naines#runes-nommées-par-les-livres-vf",
+          "4e/runes-naines#runes-de-lords-of-stone-and-steel"
         ]
       }
     ]
@@ -1547,36 +1552,22 @@
       {
         "titre": "Gabarits d'adversaires",
         "sections": [
-          "5e/bestiaire#gabarits-de-créature"
+          "5e/bestiaire#gabarits-de-créature",
+          "4e/bestiaire#gabarits-dorques-et-de-gobelins--tt-03",
+          "4e/bestiaire#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm",
+          "5e/elfes-noirs#gabarits-delfe-noir-templates",
+          "4e/elfes#corsaires-de-flariel--profil-et-gabarits",
+          "4e/bestiaire#gabarits-desprits-des-bois-salzenmund"
         ],
         "dites": [
-          "5e/elfes-noirs#gabarits-delfe-noir-templates",
-          "4e/elfes#corsaires-de-flariel--profil-et-gabarits"
-        ]
+          "4e/bestiaire#gabarits-de-trolls--tt-10"
+        ],
+        "liste": "Gabarits de créature"
       },
       {
         "titre": "Orques et Gobelins",
         "sections": [
-          "4e/bestiaire#quand-les-peaux-vertes-se-disputent--tt-03",
-          "4e/bestiaire#gabarits-dorques-et-de-gobelins--tt-03"
-        ]
-      },
-      {
-        "titre": "Gabarits de trolls",
-        "sections": [
-          "4e/bestiaire#gabarits-de-trolls--tt-10"
-        ]
-      },
-      {
-        "titre": "Morts-vivants et charrettes à cadavres",
-        "sections": [
-          "4e/bestiaire#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm~Gabarits de morts-vivants"
-        ]
-      },
-      {
-        "titre": "Guerriers et sorciers du Chaos",
-        "sections": [
-          "4e/bestiaire#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm~Gabarits du Chaos"
+          "4e/bestiaire#quand-les-peaux-vertes-se-disputent--tt-03"
         ]
       }
     ]
@@ -1670,6 +1661,7 @@
         ],
         "dites": [
           "4e/aeronefs#profils-des-aéronefs",
+          "4e/aeronefs#armement-dun-aéronef",
           "4e/aeronefs#gyrocoptères--pointe-de-vitesse-et-variantes",
           "4e/aeronefs#bombes-aériennes",
           "4e/submersible#profil-dun-submersible",
@@ -2122,7 +2114,9 @@
       {
         "titre": "Les sièges",
         "sections": [
-          "4e/combat#aa--structures-et-armes-de-siège"
+          "4e/combat#aa--structures-et-armes-de-siège",
+          "4e/combat#aa-eer-et-eerc--affamer-une-place-assiégée",
+          "4e/combat#aa-eer-et-eerc--un-pays-qui-souffre-de-la-guerre"
         ],
         "dites": [
           "4e/combat#eerc--préparer-une-ville-à-un-siège"
@@ -2291,7 +2285,8 @@
           "5e/activites#common-endeavours~Argent et réputation",
           "4e/activites#mécénat-ace",
           "4e/activites#activités-de-guerrier--aa-annexe-ii~Argent et réputation",
-          "4e/crime-organise#activités-criminelles-criminal-endeavours~Argent et réputation"
+          "4e/crime-organise#activités-criminelles-criminal-endeavours~Argent et réputation",
+          "4e/creation#caractères-liens-et-emplois-tirés-au-sort-gmb-gmi~Emploi au sort"
         ]
       },
       {

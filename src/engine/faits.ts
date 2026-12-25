@@ -29,6 +29,7 @@ import type {
   ConditionId,
   HitLocation,
   ItemInstance,
+  ObjetOuvre,
   EffectSource,
   RaisonDeLEntree,
   RaisonDuRetrait,
@@ -208,8 +209,8 @@ export interface FaitDePeche extends FaitSurUneCible {
  *  saboteurs retirent à ses Tests d'équipage. MDG 14 l.141-143 ; MDG 15 l.83-125 ; MDG 13 l.148 ; MDG 14 l.45-47 */
 export interface FaitDeJauge extends FaitSurUneCible {
   genre: 'jauge';
-  /** Une jauge du catalogue (`jauges`), ou les Salissures et le sabotage par leur clé. */
-  jauge: Designe | 'salissures' | 'sabotage';
+  /** Une jauge du catalogue (`jauges`), ou les Salissures, le sabotage, l'altitude (en pieds) et l'autonomie (en minutes) par leur clé. */
+  jauge: Designe | 'salissures' | 'sabotage' | 'altitude' | 'autonomie';
   /** Variation signée du fait, jamais 0 : celle d'un facteur au recalcul est la sienne, avant les bornes de la jauge. */
   valeur: number;
   /** La jauge après le fait, bornée. */
@@ -600,10 +601,10 @@ export interface FaitDeChute extends FaitSurUneCible {
 
 /** Un ouvrage qui fait un objet du catalogue (`ouvrage`) ou mène un travail (`activite`) : le plan d'une invention achevé
  *  (`valeur` 1, `bonus` de DR à sa Construction) ou manqué (−1), l'Artisanat installé, `dr` à atteindre au Test étendu de son
- *  `metier`, ou perdu avant d'être achevé (−1), le travail commencé, l'un ou l'autre abandonné (−1). CRB 048 l.163-169 ;
- *  LDB 23 l.76 ; LSS 42 l.15-73 ; CRB 021 l.149 */
+ *  `metier`, ou perdu avant d'être achevé (−1), le travail commencé, l'un ou l'autre abandonné (−1) ; `rune`, celle qu'il grave sur l'objet. CRB 048 l.163-169 ;
+ *  DPG 33 l.7 ; LDB 23 l.76 ; LSS 42 l.15-73 ; CRB 021 l.149 */
 export type FaitDOuvrage = FaitSurUneCible & { genre: 'ouvrage' } & (
-  | { ouvrage: { id: string } } & ({ etape: 'planifie'; valeur: 1; bonus: number } | { etape: 'planifie'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee } | { etape: 'abandonne' | 'perdu'; valeur: -1 })
+  | { ouvrage: Partial<ObjetOuvre> & Pick<ObjetOuvre, 'id'> & { rune?: RefDesignee } } & ({ etape: 'planifie'; valeur: 1; bonus: number } | { etape: 'planifie'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee } | { etape: 'abandonne' | 'perdu'; valeur: -1 })
   | { activite: { id: string } } & ({ etape: 'commence'; valeur: 1; dr: number } | { etape: 'abandonne'; valeur: -1 })
 );
 

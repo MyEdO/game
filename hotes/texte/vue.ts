@@ -59,6 +59,8 @@ import {
   lieuEnVue,
   type EngagementDeLOffre,
   type IntrigueEnVue,
+  ficheDuPorteur,
+  refLabelSousCatalogue,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
@@ -67,6 +69,7 @@ import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
 import { detailDeLEntree, libelleDuStupefiant, texteAuJournal } from '../../src/hote/journal';
 import { detailDeLAccueil, libelleDuMode } from '../../src/hote/ecran';
+import { avecCout } from '../../src/hote/elements';
 import {
   apercuDe,
   combattantsTries,
@@ -91,7 +94,7 @@ import { appelEcrit, RENDRE_LA_VISITE } from './outils';
  *  chaque liste de la vue a son nombre d'éléments au plus, le reste se dit « +N ». */
 export const BORNES = {
   largeur: 160,
-  lignes: { vue: 15, choix: 16, jouer: 28, offres: 16, carte: 16, journal: 16, carnet: 16, fiche: 8, nouvelle: 16, cases: 10, verbes: 16, erreur: 16 },
+  lignes: { vue: 15, choix: 16, jouer: 28, offres: 16, carte: 16, journal: 16, carnet: 16, fiche: 24, nouvelle: 16, cases: 10, verbes: 16, erreur: 16 },
   /** Combattants listés par la vue après l'actif et ses engagés. */
   autresEnVue: 5,
   /** Offres ouvertes que la vue nomme (une par action, ses candidats comptés). */
@@ -157,34 +160,46 @@ const BORNES_DE_LA_PROJECTION: BornesDeLaProjection = {
  *  que son clic pose et son refus. */
 interface SelectionTexte { libelle: string; choisies: string[]; options: { libelle: string; valeur: string[]; refus: RaisonDuRefus | null }[] }
 
-type FenetreTexte = NonNullable<Projection['fenetre']> & { choixNommes?: { key: string; label: string }[]; selection?: SelectionTexte };
+type FenetreTexte = NonNullable<Projection['fenetre']> & { question?: string; choixNommes?: { key: string; label: string }[]; selection?: SelectionTexte };
 /** Une projection de l'hôte texte, et la visite du tour en cours : son site, et ce qui la retient (`refusDeRendreLaVisite`). */
 type ProjectionTexte = Projection & { fenetre: FenetreTexte | null; visite?: { nom: string; refus: string | null } | null };
 
 /** La projection de l'état après `pas` gestes, sur un journal de `journal` lignes, aux bornes de l'hôte texte, et la visite
  *  du tour `visite` que la partie joue. */
-export function projeter(etat: Jeu, pas: number, journal: number, visite: IdDeLieu | null = null): ProjectionTexte {
+export function projeter(etat: EtatPourLaProjection, pas: number, journal: number, visite: IdDeLieu | null = null): ProjectionTexte {
   const projection = { ...projeterAuxBornes(etat, pas, journal, BORNES_DE_LA_PROJECTION), visite: visite && { nom: placeById(etat.worldMap!, visite)!.label, refus: refusDeRendreLaVisite(etat, visite) } };
   const { fenetre } = projection;
   const selection = fenetre && (fenetreDesParticipants(etat)?.participants ?? fenetreDIncantation(etat)?.options);
   if (fenetre && selection) return { ...projection, fenetre: { ...fenetre, selection } };
-  if (fenetre?.etape?.genre !== 'personneChoisie') return projection;
+  const { interlude } = projection;
+  if (fenetre && interlude) {
+    const choixNommes = interlude.heros.flatMap(({ id, composition, pratiquer }) => {
+      const composes = composition.filter((c) => c.axe !== 'activite');
+      const vues = [...composes.flatMap((c) => c.valeurs.map((v) => ({ ...v, libelle: `${c.libelle}, ${v.libelle}${v.choisie ? ' (choisi)' : ''}` }))), ...(composes.length && pratiquer ? [pratiquer] : [])];
+      return vues.map((v) => ({ key: `${id} · ${v.geste.args[1]} ${v.geste.args[2]}`, label: `${avecCout(v.libelle, v.cout)}${v.refus ? ` · fermé : ${humanizeRefus(v.refus, catalogueDu(etat))}` : ''}` }));
+    });
+    return { ...projection, fenetre: { ...fenetre, choixNommes } };
+  }
+  if (!fenetre?.etape?.choix.length) return projection;
+  const etape = fenetreDuJeu(etat)?.etape;
   const cles = new Set(fenetre.etape.choix);
-  const choixNommes = fenetreDuJeu(etat)?.etape?.options
+  const choixNommes = etape?.options
     ?.filter(({ key }) => cles.has(key))
-    .map(({ key, label }) => ({ key, label }));
-  return { ...projection, fenetre: { ...fenetre, choixNommes } };
+    .map(({ key, label, refus }) => ({ key, label: `${label}${refus ? ` · fermé : ${humanizeRefus(refus, catalogueDu(etat))}` : ''}` }));
+  return { ...projection, fenetre: { ...fenetre, question: etape?.label, choixNommes } };
 }
 
 const enPlus = (n: number, suite: string): string[] => (n > 0 ? [`+${n} ${suite}`] : []);
 
-/** Une ligne de combattant : id, nom, camp, PB, position, distance, engagement, États. */
+/** Une ligne de combattant : id, nom, camp, PB, position, distance, engagement, hauteur de vol, États, Critiques de coque. */
 export function ligneDeCombattant(c: CombattantProjete): string {
   const parts = [`${c.id} ${c.nom}`, c.camp, `PB ${c.pb[0]}/${c.pb[1]}`, pos(c.pos)];
   if (c.distance !== null) parts.push(`d${c.distance}`);
   if (c.engage) parts.push('engagé');
   if (c.horsCombat) parts.push('hors combat');
+  if (c.altitude) parts.push(t('ecran.enVol', { altitude: c.altitude }));
   if (c.etats.length) parts.push(`[${c.etats.map((e) => etatEcrit(e.id, e.valeur)).join(', ')}]`);
+  if (c.critiques.length) parts.push(`critiques : ${c.critiques.join(', ')}`);
   return parts.join(' · ');
 }
 
@@ -203,7 +218,7 @@ const quiTientLaFenetre = (p: ProprietaireDeLaFenetre): string =>
 
 const ligneDeFenetre = (f: FenetreTexte): string => {
   const e = f.etape;
-  const choix = !f.choixNommes && e?.choix.length ? ` [${e.choix.join(' | ')}]` : '';
+  const choix = e?.choix.length && e.genre !== 'personneChoisie' ? ` [${e.choix.join(' | ')}]` : '';
   const consequences = e?.consequences ? ` ⇒ ${e.consequences.map(texteDeConsequence).join(', ')}` : '';
   const etape = e ? ` · étape ${e.id} ${e.genre}, ${e.interaction}${choix}${consequences}` : '';
   return `fenêtre ${f.cle} (à ${quiTientLaFenetre(f.proprietaire)})${etape}`;
@@ -252,12 +267,11 @@ const lignesDeSelection = (sel: SelectionTexte): string[] => replier(`${sel.libe
   sel.options.map((o) => `${o.libelle.replace(/\s+/g, ' ').trim()} → ${o.refus === null ? `[${o.valeur.join(', ')}]` : `fermé : ${humanizeRefus(o.refus)}`}`).join(' · ')}`);
 
 function lignesDeFenetre(f: FenetreTexte): string[] {
-  const lignes = [ligneDeFenetre(f), ...ligneDeVerbes(f), ...(f.selection ? lignesDeSelection(f.selection) : [])];
-  if (f.choixNommes?.length) {
-    lignes.push(`${f.choixNommes.length} choix · ${appelEcrit('lire', { quoi: 'choix' })}`);
-    lignes.push(...f.choixNommes.slice(0, 2).map(ligneDOption));
-  }
-  return lignes;
+  return [
+    ligneDeFenetre(f), ...(f.question ? replier(f.question) : []),
+    ...(f.choixNommes?.length ? [`${f.choixNommes.length} choix · ${appelEcrit('lire', { quoi: 'choix' })}`, ...f.choixNommes.slice(0, 2).map(ligneDOption)] : []),
+    ...ligneDeVerbes(f), ...(f.selection ? lignesDeSelection(f.selection) : []),
+  ];
 }
 
 
@@ -375,12 +389,12 @@ function page<T>(liste: readonly T[], depuis: number | undefined, defaut: 'debut
   return { elements, suite: k < liste.length ? [`+${liste.length - k} : ${suite(k)}`] : [] };
 }
 
-/** Les choix nommés de la fenêtre courante, une option par ligne. */
+/** Les choix nommés de la fenêtre courante, une option par ligne, repliée ; à l'interlude, ceux que compose chaque héros. */
 export function rendreLesChoix(p: ProjectionTexte, depuis?: number): string[] {
   const choix = p.fenetre?.choixNommes ?? [];
   if (!choix.length) return ['aucun choix nommé dans la fenêtre courante'];
-  const { elements, suite } = page(choix, depuis, 'debut', (k) => appelEcrit('lire', { quoi: 'choix', depuis: k }));
-  return borner([...elements.map(ligneDOption), ...suite], 'choix');
+  const { elements, suite } = page(choix.flatMap((c) => replier(ligneDOption(c))), depuis, 'debut', (k) => appelEcrit('lire', { quoi: 'choix', depuis: k }));
+  return borner([...elements, ...suite], 'choix');
 }
 
 /** Le journal : une page de ce qu'il donne à lire, les dernières lignes, ou celles depuis le rang `depuis`, chaque tirage
@@ -548,7 +562,9 @@ export function rendreLaFiche(etat: EtatPourLaProjection, id: string): string[] 
     `armure (PA) : ${LOCALISATIONS_DE_COUP.map((loc) => `${loc} ${effectiveArmourAt(c, loc, cat)}`).join(' · ')}`,
     `États : ${c.conditions.map((e) => etatEcrit(e.id, e.value)).join(', ') || 'aucun'}`,
     `compétences : ${c.skills.map((s) => s.id).join(', ') || 'aucune'}`,
-    `talents : ${effectiveTalents(c, cat).map((t) => t.talentId).join(', ') || 'aucun'}`,
+    ...replier(`talents : ${effectiveTalents(c, cat).map((x) => refLabelSousCatalogue('talents', { id: x.talentId, spec: x.spec }, undefined, cat)).join(', ') || 'aucun'}`),
+    ...replier(`objets : ${(ficheDuPorteur(etat, id)?.possessions ?? []).map((o) => `${o.uid} ${o.libelle}${o.nombre > 1 ? ` ×${o.nombre}` : ''}${o.etat ? '*' : ''}${
+      o.runes.length ? ` [${o.runes.map((q) => `${q.libelle}${q.defaut ? `, défaut : ${t(`rune.defaut.${q.defaut}`)}` : ''}`).join(' ; ')}]` : ''}${o.dort ? ` (dort${o.dort.cause ? ` · ${o.dort.cause}` : ''})` : ''}`).join(' · ') || 'aucun'}`),
   ], 'fiche');
 }
 

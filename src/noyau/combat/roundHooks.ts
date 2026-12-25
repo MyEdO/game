@@ -496,8 +496,7 @@ export const TABLES = {
       order: 77, // avant la Suffocation du Round, qu'une zone peut poser sur ses occupants. VDM 09 l.299
       run: ({ get, set, battle, sink }) => {
         const { scene, catalogue } = get();
-        const voile = voileDuLieu(get());
-        const voit = (c: Combatant, p: Pt): boolean => !!scene && !!c.pos && losClear(scene, pointDeVueDe(c, c.pos), p, voile, catalogue);
+        const voit = (c: Combatant, p: Pt): boolean => !!scene && !!c.pos && losClear(scene, pointDeVueDe(c, c.pos), p, voileDuLieu(get(), c), catalogue);
         for (const zone of battle.zones ?? []) {
           const auteur = inBattleId(battle, zone.casterId);
           const aDecouvert = battle.combatants.filter((c) => !bordQuiSepare(battle.combatants, auteur, c, get().catalogue)); // EW 19 l.11-15

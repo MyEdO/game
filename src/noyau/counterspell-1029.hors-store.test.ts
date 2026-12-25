@@ -180,7 +180,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     expect(E2, 'la rencontre fournit un second ennemi').toBeTruthy();
     expect(effectivelyHostile(E2, E)).toBe(false);
     expect(effectivelyHostile(heroes[0], E)).toBe(true);
-    const ids = counterspellCandidates(banc.getState().battle, banc.getState().scene, voileDuLieu(banc.getState()), E, heroes[0], banc.getState().catalogue).map((c) => c.id);
+    const ids = counterspellCandidates(banc.getState().battle, banc.getState().scene, (c) => voileDuLieu(banc.getState(), c), E, heroes[0], banc.getState().catalogue).map((c) => c.id);
     expect(ids, 'un lanceur du même camp que le lanceur n’est pas candidat').not.toContain(E2.id);
     expect(ids).toContain(heroes[0].id);
   });

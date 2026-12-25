@@ -236,12 +236,11 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
     c.station = station;
     C.crewIds = [...(C.crewIds ?? []), c.id];
   }
-  it('les Blessures du choc, puis chaque occupant frappe, puis la cible riposte sur un seul corps du char', () => {
+  it('les Blessures du choc, puis chaque occupant frappe, puis la cible riposte sur un seul corps du char, qui ne jette rien', () => {
     const { E } = atteler(['H', 'P', 'E'], [40, 40], M.choc);
     expect(perdues(E)).toBeGreaterThan(3);
-    const [premiere, seconde, ...ripostes] = passes();
-    expect([premiere, seconde, ripostes]).toEqual([['H', 'E'], ['P', 'E'], []]);
-    expect(aFaire()).toEqual(['defense', 'char']);
+    expect(passes()).toEqual([['H', 'E'], ['P', 'E'], ['E', 'char']]);
+    expect(aFaire()).toBeUndefined();
   });
   it('la frappe comme en Charge, elle seule : l’arme Épuisante y ajoute ses unités', () => {
     /** Ce que perd E sous deux coups dont le dé des unités est 5, les armes portant `qualities`. */

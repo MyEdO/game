@@ -41,8 +41,13 @@ import type {
   IdDeStation,
   IdDAffliction,
   IdDUsage,
+  IdDeRuneDormante,
 } from './designations';
 import { refuserGesteDuSiege } from './refusVisible';
+import { appareilAuxCommandes } from './airVoyageFlow';
+import { appareilAManoeuvre } from './shipManeuver';
+import { estUnAeronef } from '../engine/airNavigation';
+import { fermetureDuReveil, runesDormantesDe } from './defautsDeRune';
 import { entityPickables } from './combatEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { designeGaranti } from './ligneDeJet';
@@ -58,6 +63,7 @@ import { plateauAQuitter, refusDeQuitterLeCombat } from './combat/sortieDuCombat
 import { isFrenzied, isFrenzyCapable } from '../engine/psychology';
 import { isVehicle, estNavire, seDeplace } from '../engine/coque';
 import { tireLaCoque } from '../engine/shipCritical';
+import { gestesDExtinction } from '../engine/feuDeCoque';
 import {
   compatibleAmmo,
   activeLoadout,
@@ -96,7 +102,7 @@ import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { parcheminsDe, type ParcheminPorte } from '../engine/lecture';
 import { nomDuSort, refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
 import { combatAdvantageSkills } from '../engine/skillCombatApps';
-import { activeCombatant, placingZoneOf, sortsDissipables, STANCE_BLOCK } from './combatFlow';
+import { activeCombatant, placingZoneOf, runesAPortee, sortsDissipables, STANCE_BLOCK } from './combatFlow';
 import { voileDuLieu } from './meteoDuLieu';
 import type { VoileDeVue } from './monde/lineOfSight';
 import { placeAPrendre, sautEnMarche, stationsAPrendre, type StationAPrendre } from './stationABord';
@@ -132,7 +138,16 @@ import {
 } from './refusDuTour';
 import { refusDeSaut, sautsDuTour } from './saut';
 import { actionDePlusOfferte } from './endTurnGuard';
-import { servablePostes, posteDeLaBataille, crewPosteOf, shipOfCrew, stationTenue, rechargeDuTour, vehiculeDeBord } from './monde/shipPostes';
+import {
+  servablePostes,
+  posteDeLaBataille,
+  crewPosteOf,
+  shipOfCrew,
+  stationTenue,
+  rechargeDuTour,
+  vehiculeDeBord,
+  objetsUtilisables,
+} from './monde/shipPostes';
 import { chanteurDuNavire, quartChante } from './shipCrew';
 import { type ItemInstance, type ShipPoste, type Weapon, type WeaponLoadout } from '../engine/types';
 import { pushSlot } from './siegePush';
@@ -151,8 +166,7 @@ import {
   auDomaineDeFocalisation,
   canauxDuSort,
   focusSkillFor,
-  incantationArcane,
-  knowsCastingSkill,
+  peutDissiper,
   reserveDUnAutreVent,
   reserveAEvacuer,
   type SpellLike,
@@ -195,7 +209,7 @@ export interface ActionCtx extends Partial<CatalogueDeLaPartie>, Partial<Pick<Je
 }
 
 /** Le voile du lieu (`voileDuLieu`) où `ctx` se juge. */
-const voileDuContexte = (ctx: ActionCtx): VoileDeVue => voileDuLieu(garanti(ctx.state, ctx.def?.id ?? ctx.active.id, 'état du lieu'));
+const voileDuContexte = (ctx: ActionCtx): VoileDeVue => voileDuLieu(garanti(ctx.state, ctx.def?.id ?? ctx.active.id, 'état du lieu'), ctx.active);
 
 /** Le gate qui désigne une entrée comme REMÈDE de l'État qu'elle déclare : deux lecteurs le nomment,
  *  la donnée (`actions.json`) et `remedesPertinents`. */
@@ -322,7 +336,7 @@ export function refusDeFocalisation(lanceur: Combatant, spell: SpellLike & { id:
   if (spell.cn === null) return { motif: 'rituelNoFormula', sort: { id: spell.id } };
   const sansCompetence = refusSansFocalisation(lanceur, spell, cat);
   if (sansCompetence) return sansCompetence;
-  const bloque = castBlockedBy(lanceur, 'focalisation', cat);
+  const bloque = castBlockedBy(lanceur, 'focalisation', cat, spell.id);
   if (bloque) return { motif: 'focusBlocked', par: dataLabel(bloque) };
   const vent = reserveDUnAutreVent(lanceur, auDomaineDeFocalisation(lanceur, spell, cat), cat);
   return vent ? { motif: 'reserveDUnAutreVent', vent: dataLabel(vent) } : null;
@@ -475,8 +489,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     return refus ? no(refus) : ok;
   },
   /** Le consommable et son usage viennent des ARGS de l'alvéole ; verdict de `refusDeConsommer`. LDB 72 l.22-30 ; MSRC 04 l.77-93 */
-  'consommable-prenable': ({ active, state, args }) => {
-    const objet = active.items?.find((i) => i.uid === args?.itemUid);
+  'consommable-prenable': ({ active, battle, state, args }) => {
+    const objet = objetsUtilisables(active, battle.combatants).find((i) => i.uid === args?.itemUid);
     if (!state || !objet) return ok;
     const resoudre = objetDuNarratif(state.campaignNarratif, catalogueDu(state));
     const vu = usageDeLObjet(objet, resoudre, catalogueDu(state), args?.usage);
@@ -526,6 +540,12 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** Un adversaire en vue, quand la visée retient sa cible (`ciblesDeLaVisee`). CRB 036 l.175 */
   'cible-a-viser': (ctx) => (ciblesDeLaVisee(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx))?.length === 0 ? no({ motif: 'noAimTarget' }) : ok),
   'set-de-melee': (ctx) => et(fantassin, ({ active }) => (setDeMelee(active) ? ok : no({ motif: 'noMeleeSet' })))(ctx),
+  /** Une rune capricieuse dort sur ce que l'actif porte ou sert, et il a la Chance de la réveiller. DPG 33 l.60 */
+  'rune-a-reveiller': (ctx) => {
+    if (!runesDormantesDe(ctx.active).length) return no({ motif: 'runeEveillee' });
+    const fermeture = fermetureDuReveil(ctx.active, catalogueDu(ctx));
+    return fermeture ? no({ motif: 'jetFerme', fermeture }) : ok;
+  },
   'casque-a-visiere': (ctx) => (casqueAVisiere(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noVisor' })),
   tireur: ({ active }) => (armesADistance(active).length > 0 ? ok : no({ motif: 'noRangedWeapon' })),
   /** Une arme Perturbante, ou la réaction de Porte-Bouclier payable après un Test opposé de Corps à corps gagné contre
@@ -598,11 +618,31 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     const place = placeVisee(ctx);
     return place && 'refus' in place ? no(place.refus) : ok;
   },
-  /** La barre d'un navire : le BARREUR la tient (`shipOfCrew`), et la COQUE elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre). */
+  /** La barre d'un navire, non d'un aéronef (`appareilAuxCommandes`) : le BARREUR la tient (`shipOfCrew`), et la COQUE elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre). */
   'a-la-barre': (ctx) => {
     const { active, battle } = ctx;
-    const navire = [active, shipOfCrew(battle.combatants, active.id)].some((c) => c && estNavire(c, catalogueDu(ctx)));
+    const navire = [active, shipOfCrew(battle.combatants, active.id)].some((c) => c && estNavire(c, catalogueDu(ctx)) && !estUnAeronef(c.creatureId, catalogueDu(ctx)));
     return navire ? ok : no({ motif: 'notAtHelm' });
+  },
+  /** L'aéronef que mène l'actif est au sol. DPG 29 l.58 */
+  'appareil-au-sol': (ctx) => {
+    const vol = appareilAuxCommandes(ctx.battle, ctx.active, catalogueDu(ctx));
+    return !vol ? no({ motif: 'notAtHelm' }) : vol.coque.altitude ? no({ motif: 'offreAbsente', action: ctx.def ? { id: ctx.def.id } : null }) : ok;
+  },
+  /** Il est en vol. DPG 29 l.58 */
+  'appareil-en-vol': (ctx) => {
+    const vol = appareilAuxCommandes(ctx.battle, ctx.active, catalogueDu(ctx));
+    return !vol ? no({ motif: 'notAtHelm' }) : vol.coque.altitude ? ok : no({ motif: 'auSol', qui: nomDe(vol.coque) });
+  },
+  /** `appareilAManoeuvre` : DPG 28 l.19. */
+  'appareil-a-manoeuvrer': (ctx) => {
+    const vol = appareilAuxCommandes(ctx.battle, ctx.active, catalogueDu(ctx));
+    return !vol ? no({ motif: 'notAtHelm' }) : appareilAManoeuvre(ctx.battle, vol.coque) ? no({ motif: 'appareilDejaManoeuvre', qui: nomDe(vol.coque) }) : ok;
+  },
+  /** La coque qui porte l'actif brûle, et il a de quoi l'éteindre (`gestesDExtinction`). EER 014 l.79, l.105 */
+  'bord-en-flammes': (ctx) => {
+    const coque = shipOfCrew(ctx.battle.combatants, ctx.active.id);
+    return coque && gestesDExtinction(coque, ctx.active, catalogueDu(ctx)).length ? ok : no({ motif: 'offreAbsente', action: ctx.def ? { id: ctx.def.id } : null });
   },
   navire: (ctx) => (estNavire(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'notAVessel' })),
   vehicule: ({ active }) => (isVehicle(active) ? ok : no({ motif: 'notAVehicle' })),
@@ -628,8 +668,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
 /** Les gates de PERTINENCE (#2911) : une entrée dont l'un refuse n'a pas lieu d'être pour ce porteur, et
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
-  'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'dressage-en-combat', 'emprise-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'poste-a-bord-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
+  'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'rune-a-reveiller', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
+  'dressage-en-combat', 'emprise-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'poste-a-bord-servi', 'a-la-barre', 'appareil-au-sol', 'appareil-en-vol', 'bord-en-flammes', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -690,11 +730,11 @@ function catalogueDuSelecteur(ctx: Pick<ActionSelectorCtx, 'state' | 'catalogue'
   return ctx.catalogue ?? catalogueDu(ctx.state ?? ctx);
 }
 
-/** Les Sorts que le porteur peut dissiper (`sortsDissipables`), s'il peut tenter Langue (Magick) (`knowsCastingSkill`) et que nul effet ne
- *  l'interdit (`castBlockedBy`). LDB 46 l.158-162 ; ADE3 56 l.137 */
+/** Les Sorts que le porteur peut dissiper (`sortsDissipables`), s'il le peut (`peutDissiper`).
+ *  LDB 46 l.158-162 ; ADE3 56 l.137 ; DPG 34 l.361 */
 function sortsADissiper(ctx: ActionSelectorCtx): DispellableSpell[] {
   const cat = catalogueDuSelecteur(ctx);
-  return knowsCastingSkill(ctx.active, incantationArcane().skill, cat) && !castBlockedBy(ctx.active, 'dissipation', cat) ? sortsDissipables(ctx.state) : [];
+  return peutDissiper(ctx.active, cat, true) ? sortsDissipables(ctx.state) : [];
 }
 
 /** Une manœuvre sur soi à offrir, ou celle qui mène un engin sur le tracé `trace` (`tracesAOffrir`). */
@@ -790,6 +830,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     });
   },
   parchemins: (ctx) => parcheminsDe(ctx.active, objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx))),
+  /** Les runes que l'actif frappe sur les objets posés à portée de main (`runesAPortee`). DPG 34 l.441-443 */
+  'runes-a-frapper': (ctx) => (ctx.state ? runesAPortee({ ...ctx.state, catalogue: catalogueDuSelecteur(ctx) }, ctx.active) : []),
   /** Les États PORTÉS, au catalogue `etats` : un marqueur narratif (`NARRATIVE_MARKERS`) n'en est pas un. La réserve de
    *  Détermination est le verdict d'offre (`determination-en-reserve`), qui dit son refus. LDB 17 l.61 ; LDB 85 */
   'etats-retirables': (ctx) => ctx.active.conditions.filter((c) => entreeDe('etats', c.id, catalogueDuSelecteur(ctx))),
@@ -799,7 +841,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'etats-de-la-coque': (ctx) => secoursALaCoque({ ...ctx, catalogue: catalogueDuSelecteur(ctx) }),
   consommables: (ctx) => {
     const resolveTrapping = objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx));
-    return (ctx.active.items ?? []).filter((item) => isConsumable(item, resolveTrapping, catalogueDuSelecteur(ctx))).flatMap((objet): UsageOffert[] => {
+    return objetsUtilisables(ctx.active, ctx.battle.combatants).filter((item) => isConsumable(item, resolveTrapping, catalogueDuSelecteur(ctx))).flatMap((objet): UsageOffert[] => {
       const usages = usagesAuChoix(objet, resolveTrapping, catalogueDuSelecteur(ctx));
       return usages.length ? usages.map((usage) => ({ objet, usage })) : [{ objet }];
     });
@@ -811,6 +853,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'armes-a-recharge': (ctx) => armesARecharge(ctx.active, catalogueDuSelecteur(ctx)),
   /** Les armes de l'actif qui tiennent un pion (`armeTientUnPion`) : celles dont `mettreFinALEntrave` lève l'entrave. */
   'armes-qui-entravent': ({ active, battle }) => active.weapons.filter((w) => !!w.uid && armeTientUnPion(battle.combatants, w.uid)),
+  /** Les runes capricieuses qui dorment sur ce que l'actif porte ou sert (`reveillerLaRune`). DPG 33 l.60 */
+  'runes-a-reveiller': ({ active }) => runesDormantesDe(active),
   /** Les munitions compatibles de l'arme visée, ou de chaque arme à distance quand aucune n'est visée : la paire de
    *  l'arme et de sa munition, que `approvisionnerLArme` reçoit. */
   'munitions-compatibles': (ctx) => {
@@ -836,7 +880,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     return (state.scene?.entities ?? [])
       // La portée se lit à la SOURCE UNIQUE (`exploreNav.aPorteeDe`, étage compris) : ce que l'alvéole
       // propose de ramasser est exactement ce que `ramasserLObjet` acceptera.
-      .filter((e) => e.kind === 'prop' && aPorteeDe(state.scene, active.pos!, e, cat))
+      .filter((e) => e.kind === 'prop' && aPorteeDe(state.scene, { ...active.pos!, altitude: active.altitude }, e, cat))
       // L'ÉPUISEMENT n'est pas une garde séparée : `entityPickables` ne rend que les feuilles des
       // actions ENCORE jouables (`actionsAuthorees` filtre les drapeaux), donc un décor épuisé sort
       // avec zéro candidat sans qu'une seconde garde ait à redire la même chose.
@@ -927,10 +971,20 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
     const { item, sort } = c as ParcheminPorte;
     return { porteurId: item.uid, args: { spellId: sort, itemUid: item.uid }, label: itemLabel(item, cat) };
   }),
+  /** Une rune et l'objet posé où elle se frappe (`incanterLeSort`). DPG 34 l.441-443 */
+  'runes-a-frapper': declarerPorteur(['spellId', 'itemUid'], (c, cat) => {
+    const { item, sort } = c as ParcheminPorte;
+    return { porteurId: `${item.uid}/${sort}`, args: { spellId: sort, itemUid: item.uid }, label: garanti(entreeDe('spells', sort, cat), sort, 'rune').label };
+  }),
   /** Une ARME à distance : son `uid` porte le candidat (l'alvéole de recharge en est paramétrée). */
   'armes-a-distance': porteurDArme,
   'armes-a-recharge': porteurDArme,
   'armes-qui-entravent': porteurDArme,
+  /** Une rune endormie et l'objet qui la porte (`reveillerLaRune`). DPG 33 l.60 */
+  'runes-a-reveiller': declarerPorteur(['itemUid', 'qualityId'], (c, cat) => {
+    const { item, rune } = c as ReturnType<typeof runesDormantesDe>[number];
+    return { porteurId: `${item.uid}/${rune}`, args: { itemUid: item.uid, qualityId: rune }, label: garanti(entreeDe('qualities', rune, cat), rune, 'rune').label };
+  }),
   /** Une ATTAQUE de trait : son id porte le candidat, et c'est lui que `armerLAttaque` arme. */
   'attaques-de-trait': declarerPorteur(['attackId'], (c) => {
     const a = c as AttackOption;
@@ -1064,6 +1118,7 @@ export interface ContexteDOffre {
   casterId?: IdDeCombattant;
   skillId?: IdDeCompetence;
   itemUid?: IdDObjet;
+  qualityId?: IdDeRuneDormante;
   usage?: IdDUsage;
   loadoutId?: IdDePanoplie;
   conditionId?: IdDeCondition;
@@ -1168,6 +1223,9 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   manoeuvrerSurSoi: { args: [{ cle: 'maneuverId' }, { cle: 'trace', omissible: true }], requis: ['maneuverId'] },
   monterEnSelle: { args: [{ cle: 'targetId', defaut: ({ active, battle, scene, state }) => mountablesNear(state, battle, scene, active)[0]?.id, omissible: true }] },
   mettrePiedATerre: {},
+  decoller: {},
+  sePoser: {},
+  eteindreLaCoque: {},
   calmerLaMonture: { args: [{ entree: etatDeclare }] },
   dirigerLaMonture: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
   prendreLaStation: { args: [{ cle: 'shipId' }, { cle: 'stationId' }], requis: ['shipId', 'stationId'] },
@@ -1275,6 +1333,7 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
   dissiperLeSort: duTour((o) => (o.args.spellId && o.args.casterId ? geste('dissiperLeSort', idDeLActif(o), o.args.spellId, o.args.casterId) : null)),
   prendreLaPanoplie: duTour((o) => avec(o.args.loadoutId, (id) => geste('prendreLaPanoplie', idDeLActif(o), id))),
   basculerLaVisiere: duTour((o) => avec(o.active && casqueAVisiere(o.active, catalogueDu(o.etat))?.uid, (uid) => geste('basculerLaVisiere', uid))),
+  reveillerLaRune: duTour((o) => (o.args.itemUid && o.args.qualityId ? geste('reveillerLaRune', idDeLActif(o), o.args.itemUid, o.args.qualityId) : null)),
   immuniserALaPsychologie: duTour((o) => geste('depenserLaDetermination', idDeLActif(o), 'immuniserALaPsychologie')),
   ignorerLesCritiques: duTour((o) => geste('depenserLaDetermination', idDeLActif(o), 'ignorerLesCritiques')),
   ignorerLIvresse: duTour((o) => geste('depenserLaDetermination', idDeLActif(o), 'ignorerLIvresse')),

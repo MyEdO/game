@@ -1,19 +1,14 @@
 /**
- * LA PARTIE D'UN SCÉNARIO DE TEST SUR LE CONTENU DU COMMUN (`src/scenes/fixtures/contenuDuCommun.ts`), qu'une page
- * ouvre sans déclarer de jeu. Module à part de `partieDeTest.ts` : seul celui qui l'importe porte le paquet de test.
+ * LA VISITE D'UNE VILLE SUR LE CONTENU DU COMMUN (`src/scenes/fixtures/contenuDuCommun.ts`), qu'une page ouvre sans
+ * déclarer de jeu, sur le document qu'elle a lu. Module à part de `partieDeTest.ts` : seul celui qui l'importe porte le
+ * paquet de test.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { basculerLaPorteBatie, gesteDeLaPorte, humanizeRefus, type EntreesDeLaPartie, type PorteDuBati, type Pt, type Scene } from '../noyau/index';
+import { basculerLaPorteBatie, gesteDeLaPorte, humanizeRefus, type PorteDuBati, type Pt, type Scene } from '../noyau/index';
 import { contenu } from '../scenes/fixtures/contenuDuCommun';
 import { lireVille, scenarioDeVille } from '../scenes/villes/ville';
-import { catalogueDeLaPartie } from './contenu';
 import type { PartieOuverte } from './partie';
-import { nouvelEntete, ouvrirLaPartie, type Entete } from './partieDeTest';
-
-/** Ouvre la partie de l'en-tête (`ouvrirLaPartie`) sur le contenu du commun, son scénario pris au catalogue de sa
- *  partie (`catalogueDeLaPartie`). */
-export const ouvrirLaPartieDuCommun = (entete: Entete, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros']): PartieOuverte =>
-  ouvrirLaPartie(catalogueDeLaPartie(contenu.scenarios), contenu, entete, persisterLeHeros);
+import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 
 export function preparerVilleDuCommun(brut: unknown) {
   const ville = lireVille(brut, catalogueDuProcessus());

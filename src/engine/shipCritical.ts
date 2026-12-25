@@ -113,10 +113,26 @@ export interface ShipCriticalResolved {
 /** La marque d'un Critique de voilure sous voile improvisée, après l'id de sa rangée. MDG 13 l.718 */
 const VOILE_IMPROVISEE = '/voile-improvisee';
 
+/** La marque d'un Critique rafistolé, après sa clé : il reste au registre, sans effet. DPG 28 l.25 */
+const RAFISTOLE = '/rafistole';
+
+/** Le Critique `cle` est-il rafistolé ? DPG 28 l.25 */
+export const estRafistole = (cle: string): boolean => cle.endsWith(RAFISTOLE);
+
+/** Le Critique `cle` rafistolé. DPG 28 l.25 */
+export const rafistoler = (cle: string): string => `${cle}${RAFISTOLE}`;
+
+/** Le Critique `cle` revenu, la marque ôtée. DPG 28 l.25 */
+export const defaireLeRafistolage = (cle: string): string => (estRafistole(cle) ? cle.slice(0, -RAFISTOLE.length) : cle);
+
+/** Ceux des Critiques `cles` qui font effet. DPG 28 l.25 */
+export const critiquesEnVigueur = (cles: readonly string[] | undefined): string[] => (cles ?? []).filter((cle) => !estRafistole(cle));
+
 /** La rangée d'un Critique mémorisé (`Combatant.critEntriesSuffered`), sa localisation, et la voile improvisée. */
-function entreeDuCritiqueDeNavire(cle: string, cat: Catalogue): { entree: ShipCritEntry; localisation: string; improvisee: boolean } {
-  const improvisee = cle.endsWith(VOILE_IMPROVISEE);
-  const id = improvisee ? cle.slice(0, -VOILE_IMPROVISEE.length) : cle;
+export function entreeDuCritiqueDeNavire(cle: string, cat: Catalogue): { entree: ShipCritEntry; localisation: string; improvisee: boolean } {
+  const tenue = defaireLeRafistolage(cle);
+  const improvisee = tenue.endsWith(VOILE_IMPROVISEE);
+  const id = improvisee ? tenue.slice(0, -VOILE_IMPROVISEE.length) : tenue;
   const { document, rangee } = garanti(rangeesDeCritiqueDeCoque(cat).find((r) => r.rangee.id === id), id, 'rangée de Critique de coque');
   return { entree: rangee, localisation: document.localisation.id, improvisee };
 }
@@ -127,7 +143,7 @@ export function noteDuCritiqueDeNavire(cle: string, cat: Catalogue = catalogueDu
 }
 
 export function opsDuCritiqueDeNavire(cle: string, cat: Catalogue = catalogueDuProcessus()): readonly GameOp[] {
-  return entreeDuCritiqueDeNavire(cle, cat).entree.ops ?? [];
+  return estRafistole(cle) ? [] : entreeDuCritiqueDeNavire(cle, cat).entree.ops ?? [];
 }
 
 /** Les États persistants de `source` (`isPersistentCondition`), hors ceux que borne la rencontre, remplacent ceux de `cible`.
@@ -176,7 +192,7 @@ export function avarieDeLaPropulsion(
   propulsion: PropulsionDuNavire['propulsion'], navire: PorteurDAvaries | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): AvarieDePropulsion {
   const frappee = (localisation: string) => propulsion.moteur?.id === localisation || propulsion.localisations.some((l) => l === localisation);
-  const siennes = (navire?.critEntriesSuffered ?? []).filter((cle) => frappee(entreeDuCritiqueDeNavire(cle, cat).localisation));
+  const siennes = critiquesEnVigueur(navire?.critEntriesSuffered).filter((cle) => frappee(entreeDuCritiqueDeNavire(cle, cat).localisation));
   const improvisation = facteurDeLaVoileImprovisee(siennes, cat);
   const ops = [
     ...siennes.flatMap((cle) => {
@@ -196,6 +212,14 @@ export function avarieDeLaPropulsion(
   }
   const facteurDeVitesse = improvisation ?? 1;
   return { bloque: facteur === 0, arret, mMod, facteur: facteur * facteurDeVitesse, facteurDeVitesse };
+}
+
+/** L'altitude maximum de la coque, en pieds : le plafond de son appareil, moins la part que chacun de ses Critiques lui ôte ;
+ *  jamais sous 0. EER 014 l.45, l.103. PUR. */
+export function plafondEnVigueur({ creatureId, critEntriesSuffered }: Pick<Combatant, 'creatureId' | 'critEntriesSuffered'>, cat: Catalogue = catalogueDuProcessus()): number {
+  const plafond = garanti(entreeDe('vehicles', creatureId, cat)?.plafond, creatureId, 'plafond de l’aéronef');
+  const reste = passifsDesCritiques(critEntriesSuffered, cat).reduce((part, op) => (op.op === 'plafondDeVol' ? part - op.num / op.den : part), 1);
+  return Math.max(0, Math.round(plafond * reste));
 }
 
 /** Le Mouvement `m` après l'avarie de sa propulsion. MDG 13 l.710-718, l.751-756. PUR. */
@@ -221,29 +245,33 @@ export type PropulsionEnVigueur = PropulsionDuNavire & { avarie: AvarieDePropuls
 export function propulsionAvarieeDuNavire(
   vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, voie: string | undefined,
   navire: PorteurDAvaries | undefined, retenue: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-  ecartee: ((propulsion: PropulsionDuNavire['propulsion']) => boolean) | undefined = undefined,
+  ecartee: ((propulsion: PropulsionDuNavire) => boolean) | undefined = undefined,
 ): PropulsionEnVigueur | null {
   const toutes = propulsionsDuNavire(vehicleId, upgrades, voie, cat).map((p) => ({ ...p, avarie: avarieDeLaPropulsion(p.propulsion, navire, cat) }));
   const mobiles = toutes.filter((p) => !p.avarie.bloque);
   return mobiles.find((p) => p.propulsion.id === retenue)
-    ?? mobiles.find((p) => !ecartee?.(p.propulsion))
+    ?? mobiles.find((p) => !ecartee?.(p))
     ?? mobiles[0] ?? toutes[0] ?? null;
 }
 
 /** Le DR que les Critiques et les États de `navire` retirent aux Tests de `skill`, Spécialisation comprise. MDG 13 l.672, l.710-714, l.751-756 */
 export function drDuCritiqueDeNavire(navire: PorteurDAvaries | undefined, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus()): number {
-  const desCritiques = passifsDesCritiques(navire, cat).reduce((dr, op) => (op.op === 'skillDRBonus' && typeof op.bonus === 'number' && op.skill && refCouvre(op.skill, skill) ? dr + op.bonus : dr), 0);
+  const desCritiques = passifsDesCritiques(navire?.critEntriesSuffered, cat).reduce((dr, op) => (op.op === 'skillDRBonus' && typeof op.bonus === 'number' && op.skill && refCouvre(op.skill, skill) ? dr + op.bonus : dr), 0);
   return navigationSousSesEtats(navire, skill, cat).reduce((dr, ligne) => dr + ligne.dr, desCritiques);
 }
 
 /** Le DR que les Critiques et les États de `navire` retirent au Test d'équipage `testTypeId`. MDG 13 l.754 */
 export function drDuCritiqueAuTestDEquipage(navire: PorteurDAvaries | undefined, testTypeId: string, cat: Catalogue = catalogueDuProcessus()): number {
-  return drDuTypeDeTest([...passifsDesCritiques(navire, cat), ...etatsAuCatalogue(navire, cat).flatMap(({ passive }) => passive ?? [])], testTypeId);
+  return drDuTypeDeTest([...passifsDesCritiques(navire?.critEntriesSuffered, cat), ...etatsAuCatalogue(navire, cat).flatMap(({ passive }) => passive ?? [])], testTypeId);
 }
 
-/** Les ops passives des Critiques de `navire`. */
-const passifsDesCritiques = (navire: PorteurDAvaries | undefined, cat: Catalogue): OpPassive[] =>
-  (navire?.critEntriesSuffered ?? []).flatMap((cle) => entreeDuCritiqueDeNavire(cle, cat).entree.passive ?? []);
+/** L'Enc que les Critiques `cles` font sortir de la cale à chaque Round. EER 014 l.66. PUR. */
+export const encPerduParRound = (cles: readonly string[] | undefined, cat: Catalogue = catalogueDuProcessus()): number =>
+  passifsDesCritiques(cles, cat).reduce((enc, op) => (op.op === 'fuiteDeCargaison' ? enc + op.encParRound : enc), 0);
+
+/** Les ops passives des Critiques `cles`. */
+const passifsDesCritiques = (cles: readonly string[] | undefined, cat: Catalogue): OpPassive[] =>
+  critiquesEnVigueur(cles).flatMap((cle) => entreeDuCritiqueDeNavire(cle, cat).entree.passive ?? []);
 
 /** La rangée que le dé `de` lit dans la table `table`, celle que `lieu` lui substitue s'il est visé (`siVise`) ; `null` :
  *  l'effet certain d'une table sans dé. MDG 13 l.664, l.696 ; MSRC 07 l.72-94 ; EW 19 l.126-130 */
@@ -306,10 +334,10 @@ export function exposedCrew(crew: Combatant[]): Combatant[] {
 export const tireLaCoque = (c: Pick<Combatant, 'station'>, cat: Catalogue): boolean =>
   c.station !== undefined && collectionDuCatalogue('propulsions', cat).some((p) => p.station?.id === c.station);
 
-/** Ceux d'`exposes` que porte la coque, sans ceux qui la tirent (`tireLaCoque`) ni leurs cavaliers. EDOC 07 l.343, l.347 */
-export const occupantsExposes = (exposes: Combatant[], cat: Catalogue): Combatant[] => {
-  const attelage = new Set(exposes.filter((c) => tireLaCoque(c, cat)).map((c) => c.id));
-  return exposes.filter((c) => !attelage.has(c.id) && !(c.mountId && attelage.has(c.mountId)));
+/** Ceux de l'équipage `crew` que porte la coque, exposés (`exposedCrew`), sans ceux qui la tirent (`tireLaCoque`) ni leurs cavaliers. EDOC 07 l.343, l.347 */
+export const occupantsExposes = (crew: Combatant[], cat: Catalogue): Combatant[] => {
+  const attelage = new Set(crew.filter((c) => tireLaCoque(c, cat)).map((c) => c.id));
+  return exposedCrew(crew).filter((c) => !attelage.has(c.id) && !(c.mountId && attelage.has(c.mountId)));
 };
 
 /** Ceux d'`exposes` que porte la coque (`occupantsExposes`), à une station du `bord` quand la rangée le nomme. EW 17 l.24 */

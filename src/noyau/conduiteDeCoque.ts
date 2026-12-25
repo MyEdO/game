@@ -9,8 +9,9 @@
  * court tout droit de toute sa réserve (`direction` de l'op). EW 17 l.20 ; EW 18 l.31-35
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDu } from '../engine/catalogueDu';
 import { cannotDefend, isOutOfAction, retirerLEtat } from '../engine/conditions';
-import { defenseDuVehicule, isVehicle, seDeplace } from '../engine/coque';
+import { defenseDuVehicule, isVehicle, metresParPoint, seDeplace, voieEnVigueur } from '../engine/coque';
 import { EMPTY_FLOW, flowFromEffects, testFlow } from '../engine/flowCore';
 import { caracDuCombattant, valeurSansTirage } from '../engine/formule';
 import { buildWeapon } from '../engine/items';
@@ -21,7 +22,6 @@ import { casesDansLaPortee, distanceEntre } from '../engine/grid';
 import { etatDeLaJauge, jaugeDuCatalogue } from '../engine/jauges';
 import type { GameOp } from '../engine/ops';
 import { rangeesDeRegle, testDeRegle } from '../engine/reglesChiffrees';
-import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
 import { campOf } from '../engine/relations';
 import { isInanimate } from '../engine/structures';
 import { estJete, hydrateTR, issueAgregee, type TestResult } from '../engine/tests';
@@ -43,10 +43,12 @@ import { rollFrozenOpposedAttacker, runCombatFlow } from './combat/triggeredTest
 import { comptePorteursDeSuite, enfilerAuJournal, jouerLesClotures, payerDeLaReserve } from './combatEffects';
 import { evDuGeste, journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
-import type { BattleState } from './etat';
+import { piloteQuiSOppose } from './airVoyageFlow';
+import type { BattleState, Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
 import { auContact, footprintN, footprintTiles } from './monde/footprint';
-import type { Pt } from './monde/path';
+import { tileKey, type Pt } from './monde/path';
 import type { Scene } from './monde/scene';
 import { inBattleId } from './monde/combatants';
 import {
@@ -58,13 +60,25 @@ import {
 import { terrainSousLeCorps } from './monde/spawn';
 import { terrainEntree } from './monde/terrain';
 import { corpsQuiPorte } from './mount';
-import { capEnCombat } from './planDeNavire';
+import { capEnCombat, provenanceDesNavires } from './planDeNavire';
 import { auPasEnCombat, vehiculeHorsDUsage } from './problemeDeVehicule';
 import { pushChoice, pushMono, surfaceOf } from './rollSeam';
 import { refuserGeste } from './refusVisible';
 import { laCoqueTient, porterLaCoque, viragesAdmis } from './shipManeuver';
 import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+
+/** Qui jette la défense quand `attaquant` frappe `cible` en mêlée : elle-même ; pour un véhicule, qui tient la station d'où il
+ *  se défend (`quiConduit`), à défaut le pilote qui s'y oppose (`piloteQuiSOppose`), sauf contre un assaillant à son bord,
+ *  équipier ou sur ses ponts ; personne pour tout autre objet. DPG 28 l.23 ; EW 19 l.116 */
+export function quiDefend(s: Pick<Jeu, 'scene' | 'battle'> & Partial<CatalogueDeLaPartie>, attaquant: Combatant, cible: Combatant): Combatant | undefined {
+  const { battle, scene } = s, cat = catalogueDu(s);
+  if (!isVehicle(cible)) return isInanimate(cible) ? undefined : cible;
+  if (!battle || cible.crewIds?.includes(attaquant.id)) return undefined;
+  const pont = attaquant.pos && scene ? provenanceDesNavires(scene, cat).cases.get(tileKey(attaquant.pos.x, attaquant.pos.y, attaquant.pos.z ?? 0)) : undefined;
+  if (pont === cible.id) return undefined;
+  return defenseDuVehicule(cible, cat) ? quiConduit(battle.combatants, cible, cat) : piloteQuiSOppose(s, cible);
+}
 
 /** L'attelage en ligne de `coque` : toutes les bêtes qui y tiennent la station d'une de ses propulsions par des bêtes, en
  *  état et au nombre que le véhicule demande ; aucune sinon. SWC 05 l.161 ; EDOC 07 l.233-243 */
@@ -89,9 +103,12 @@ const allureMaximale = (battle: Pick<BattleState, 'combatants'>, coque: Combatan
   return betes.length ? 2 * Math.min(...betes.map((c) => effectiveMovement(c, cat))) : 0;
 };
 
+/** Les mètres d'un point de Mouvement de `coque`, sur sa première voie (`metresParPoint`). SWC 05 l.33 */
+const metresDuPoint = ({ creatureId }: Combatant, cat: Catalogue): number => metresParPoint(voieEnVigueur({ creatureId, voie: undefined }, undefined, cat), cat);
+
 /** Les cases d'un véhicule de `scene` à l'allure `allure`. SWC 05 l.33 */
-const casesDeLAllure = (scene: Scene | null, allure: number): number =>
-  casesDansLaPortee(METRES_PAR_POINT_DE_MOUVEMENT * allure, echelleDe(scene));
+const casesDeLAllure = (scene: Scene | null, coque: Combatant, allure: number, cat: Catalogue): number =>
+  casesDansLaPortee(metresDuPoint(coque, cat) * allure, echelleDe(scene));
 
 /** L'allure de `coque`, ramenée à celle que son attelage tient (`allureMaximale`). */
 const allureTenue = (battle: Pick<BattleState, 'combatants'>, coque: Combatant, cat: Catalogue): number =>
@@ -147,7 +164,7 @@ function avancer(get: Get, set: Set, coque: Combatant): void {
   const { battle, catalogue: cat } = get();
   if (!battle || coque.conduite?.avanceAuRound === battle.round) return;
   const allure = allureTenue(battle, coque, cat);
-  const cases = casesDeLAllure(get().scene, allure);
+  const cases = casesDeLAllure(get().scene, coque, allure, cat);
   const parcourues = cases > 0 ? get().avancerLeNavire(coque.id, cases) : 0;
   acheverLAvance(get, set, coque, battle.round, allure, parcourues < cases);
 }
@@ -187,7 +204,7 @@ function routeAuCap(scene: Scene, battle: BattleState, coque: Combatant, cible: 
 export function routeVers(scene: Scene | null, battle: BattleState, coque: Combatant, cible: Combatant, vers: Visee, cat: Catalogue): { virage: number; cases: number; chemin: Pt[] } | null {
   const cap = capEnCombat({ scene, catalogue: cat }, coque.id);
   if (!scene || !cap || !coque.pos || !cible.pos || coque.conduite?.avanceAuRound === battle.round) return null;
-  const cases = casesDeLAllure(scene, allureTenue(battle, coque, cat));
+  const cases = casesDeLAllure(scene, coque, allureTenue(battle, coque, cat), cat);
   if (cases <= 0) return null;
   for (const virage of [...viragesAdmis(scene, coque.id, cat)].sort((x, y) => Math.abs(x) - Math.abs(y))) {
     const route = routeAuCap(scene, battle, coque, cible, rotateDir8(cap, virage), cases, vers, cat);
@@ -203,7 +220,7 @@ export function routeVers(scene: Scene | null, battle: BattleState, coque: Comba
 export function armeDeChoc({ scene, battle }: { scene: Scene | null; battle: BattleState | null }, coque: Combatant, cible: Combatant, cat: Catalogue): Weapon | undefined {
   const choc = entreeDe('vehicles', coque.creatureId, cat)?.choc, cap = capEnCombat({ scene, catalogue: cat }, coque.id);
   if (!choc || !scene || !battle || !cap) return undefined;
-  const cases = casesDeLAllure(scene, allureTenue(battle, coque, cat)), parcouru = coque.conduite?.parcouru, engin = !!marcheDe(coque, cat);
+  const cases = casesDeLAllure(scene, coque, allureTenue(battle, coque, cat), cat), parcouru = coque.conduite?.parcouru, engin = !!marcheDe(coque, cat);
   let courues: number;
   if (engin) courues = parcouru ?? 0;
   else if (parcouru === undefined) {
@@ -214,7 +231,7 @@ export function armeDeChoc({ scene, battle }: { scene: Scene | null; battle: Bat
     const reste = courseAuCap(scene, battle, coque, cible, cap, cases - parcouru, cat);
     courues = parcouru + reste[reste.length - 1].rang;
   }
-  const mouvement = Math.floor(courues * sceneMetresPerTile(scene) / METRES_PAR_POINT_DE_MOUVEMENT);
+  const mouvement = Math.floor(courues * sceneMetresPerTile(scene) / metresDuPoint(coque, cat));
   const arme = buildWeapon({
     label: t('arme.choc'), type: 'melee', uid: `choc:${coque.id}`, qualities: engin ? [] : [{ id: 'inoffensive' }],
     damage: { plusBF: false, flat: valeurSansTirage(choc, { ...caracDuCombattant(coque, cat), mouvement: () => mouvement }, cat) },
@@ -239,7 +256,7 @@ function commencerLAvance(get: Get, set: Set, coque: Combatant, cible: Combatant
 function finirLAvance(get: Get, set: Set, coque: Combatant, cible: Combatant | undefined): void {
   const { battle, scene, catalogue: cat } = get(), conduite = coque.conduite;
   if (!battle || conduite?.parcouru === undefined || conduite.avanceAuRound !== battle.round) return;
-  const allure = allureTenue(battle, coque, cat), reste = casesDeLAllure(scene, allure) - conduite.parcouru;
+  const allure = allureTenue(battle, coque, cat), reste = casesDeLAllure(scene, coque, allure, cat) - conduite.parcouru;
   const parcourues = reste > 0 ? get().avancerLeNavire(coque.id, reste, cible && [cible.id]) : 0;
   acheverLAvance(get, set, coque, battle.round, allure, parcourues < reste);
 }
@@ -501,7 +518,7 @@ function choixOuverts(get: Get, coque: Combatant, op: Extract<GameOp, { op: 'con
     ...ecarts.map((n) => ({ key: `ecart:${n}` as const, label: t('opt.conduite.ecart', { distance: t('distance.metres', { m: footprintN(coque, cat) * sceneMetresPerTile(scene) }), cap: versLe(2 * n) }) })),
   ];
   const aLAllureDe = (n: number, quoi: PlayerText): PlayerText => (auPasEnCombat({ conduite: { allure: n } }, cat) ? quoi : allurePayee(coque, quoi, cat));
-  const deLAllure: Option[] = bandes.map((b) => ({ key: `allure:${b.haut}` as const, label: aLAllureDe(b.haut, t('opt.conduite.accelerer', { bande: b.label, distance: t('distance.metres', { m: METRES_PAR_POINT_DE_MOUVEMENT * b.haut }) })) }));
+  const deLAllure: Option[] = bandes.map((b) => ({ key: `allure:${b.haut}` as const, label: aLAllureDe(b.haut, t('opt.conduite.accelerer', { bande: b.label, distance: t('distance.metres', { m: metresDuPoint(coque, cat) * b.haut }) })) }));
   const arret: Option[] = op.arret && allure > 0 ? [{ key: ARRET, label: t('opt.conduite.arret') }] : [];
   if (op.allure !== 'changer') return [[...deLAllure, ...duCap, ...arret]].filter((c) => c.length);
   return [

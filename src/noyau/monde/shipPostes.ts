@@ -10,9 +10,10 @@ import { inFireArc } from './fireArc';
 import { mannedPosteWeapon, loadWeapon, lacherLArme, selectedAmmo, unloadWeapon, weaponWithAmmo, type TrappingResolver } from '../../engine/items';
 import { hasWeaponGroupSkill } from '../../engine/combat';
 import { defenseDuVehicule, isVehicle } from '../../engine/coque';
-import { isInanimate } from '../../engine/structures';
 import { hullNavalTraits } from '../../engine/navalTraits';
+import { estUnAeronef } from '../../engine/airNavigation';
 import { exposedCrew, stationOuverte, tireLaCoque } from '../../engine/shipCritical';
+import { perdreLElanDePoste } from '../../engine/elan';
 import {
   canTakeAction,
   cannotDefend,
@@ -22,11 +23,16 @@ import {
 import { aRecharger, loadRegister } from '../../engine/weaponLoad';
 import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
 import { indiceDeRecharge } from '../../engine/crewedWeapon';
-import { coupsRestants, crewedTeamIndice, indiceDeRepetition, type QualityCarrier } from '../../engine/qualities/dispatch';
-import { warMachineCrewRequired } from '../../engine/warMachineCrew';
-import { auContact, footprintN, footprintTiles, porteParLaScene, rayonDuCorps } from './footprint';
+import {
+  coupsRestants,
+  indiceDeRepetition,
+  resolveQualities,
+} from '../../engine/qualities/dispatch';
+import { equipeDeLaPiece, serviceDeLaPiece } from '../../engine/warMachineCrew';
+import { auContact, EN_DECA_M, footprintN, footprintTiles, porteParLaScene, rayonDuCorps } from './footprint';
 import { espaceDeLaScene } from './espaceDeLaScene';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
+import { distanceEntre } from '../../engine/grid';
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, DELTA_DIR8, type Dir8 } from '../../geometry/dir8';
 import { dansLaZoneJouable, isMerScene, isWalkable, tileAt, type Scene } from './scene';
 import { footFits, pointDeCase, tileKey } from './path';
@@ -38,7 +44,14 @@ import { requiredTerrains } from '../../engine/ops';
 import { campOf, effectivelyHostile } from '../../engine/relations';
 import type { CarteDeCases } from '../translationDeLaScene';
 import { bus, EVT } from '../bus';
-import type { Combatant, ContexteDeTest, ShipPoste, FireArc, Weapon } from '../../engine/types';
+import type {
+  Combatant,
+  ItemInstance,
+  ShipPoste,
+  FireArc,
+  Weapon,
+  ContexteDeTest,
+} from '../../engine/types';
 import { corpsEntraines } from './combatants';
 
 
@@ -75,7 +88,8 @@ type TranslationDeFormation = { mobile: Combatant; depart: NonNullable<Combatant
 
 /** La formation des combattants `ids` de `combatants` portée d'un bloc par une application de cases, ou `null` si une
  *  arrivée est interdite : hors de la zone jouable de `scene`, sur une case absente ou tenue par un autre ; au déplacement
- *  libre, là où son corps ne tient pas à l'écart des autres (`MarcheDansLEspace.tient`). Chacun
+ *  libre, là où son corps ne tient pas à l'écart des autres (`MarcheDansLEspace.tient`). En vol, elle survole terrain, bâti
+ *  et corps d'une autre altitude (LDB 85 l.437). Chacun
  *  arrive au coin nord-ouest de ses cases portées, un cavalier sur sa monture (`mountId`) ; un corps que la scène
  *  porte (`porteParLaScene`) ne se porte pas. ADE II 08 l.258 ; MDG 13. */
 export function planifierTranslationFormation(combatants: Combatant[], scene: Scene | null | undefined, ids: Iterable<string>): (carte: CarteDeCases) => TranslationDeFormation[] | null {
@@ -87,12 +101,14 @@ export function planifierTranslationFormation(combatants: Combatant[], scene: Sc
   const mobiles = [...new Set(corps)]
     .filter((c): c is Combatant & { pos: NonNullable<Combatant['pos']> } => !!c?.pos);
   const parId = new Set(mobiles.map((m) => m.id));
-  const prises = casesTenues(combatants, (c) => !parId.has(c.id));
-  const autres = scene?.deplacement === 'libre' ? corpsEnPlace(scene, combatants, (c) => !parId.has(c.id), catalogueDuProcessus()) : [];
+  const altitude = mobiles[0]?.altitude ?? 0;
+  const autre = (c: Combatant) => !parId.has(c.id);
+  const prises = casesTenues(combatants, altitude, autre);
+  const autres = scene?.deplacement === 'libre' ? corpsEnPlace(scene, combatants, altitude, autre, catalogueDuProcessus()) : [];
   const caseValide = (x: number, y: number, z: number) => {
     if (prises.has(tileKey(x, y, z))) return false;
     if (!scene) return true;
-    return dansLaZoneJouable(scene, x, y) && !estAbsent(tileAt(scene, x, y, z));
+    return dansLaZoneJouable(scene, x, y) && (altitude > 0 || !estAbsent(tileAt(scene, x, y, z)));
   };
   return (carte) => {
     if (mobiles.some((mobile) => porteParLaScene(mobile))) return null; // `placeCombatant` ne les déplace pas
@@ -104,8 +120,14 @@ export function planifierTranslationFormation(combatants: Combatant[], scene: Sc
       const monture = mobile.mountId ? mobiles.find((m) => m.id === mobile.mountId) : undefined;
       return { mobile, depart: { ...mobile.pos }, arrivee: arriveeDe(monture ?? mobile) };
     });
+    const tientLibre = (libre: Scene, mobile: Combatant, arrivee: Pt) => {
+      const mpt = sceneMetresPerTile(libre), rayonM = rayonDuCorps(mobile, mpt);
+      return altitude > 0
+        ? dansLaZoneJouable(libre, arrivee.x, arrivee.y) && autres.every(({ p, rayonM: r }) => distanceEntre(echelleDe(libre), arrivee, p) * mpt >= rayonM + r - EN_DECA_M)
+        : espaceDeLaScene(libre).pour(rayonM).tient(arrivee, autres);
+    };
     return translation.every(({ mobile, arrivee }) => scene?.deplacement === 'libre'
-      ? espaceDeLaScene(scene).pour(rayonDuCorps(mobile, sceneMetresPerTile(scene))).tient(arrivee, autres)
+      ? tientLibre(scene, mobile, arrivee)
       : footprintTiles(arrivee, footprintN(mobile)).every(({ x, y }) => caseValide(x, y, arrivee.z ?? 0)),
     ) ? translation : null;
   };
@@ -133,6 +155,15 @@ export function emettreLaFormation(deplaces: readonly { mobile: Combatant; depar
  *  servant. KIND-AGNOSTIQUE (ne regarde pas le `kind` : héros/allié/ennemi indifférent). PUR. */
 export function shipOfCrew<C extends Pick<Combatant, 'crewIds'>>(combatants: readonly C[], crewId: string): C | undefined {
   return combatants.find((c) => c.crewIds?.includes(crewId));
+}
+
+/** Pose `vehicule` et tout son équipage (`crewIds`), station tenue ou non, à `pieds` du sol, 0 au sol : la seule écriture
+ *  de `Combatant.altitude` en combat. */
+export function poserLAltitude(combatants: readonly Combatant[], vehicule: Combatant, pieds: number): void {
+  for (const c of [vehicule, ...combatants.filter((x) => vehicule.crewIds?.includes(x.id))]) {
+    if (pieds) c.altitude = pieds;
+    else delete c.altitude;
+  }
 }
 
 /** Le contexte d'un Test de `de` envers `vers` : `contexte` quand la même coque de `combatants` les porte, sinon aucun.
@@ -168,15 +199,6 @@ export function bordDe(combatants: readonly Combatant[], c: Combatant, cat: Cata
   const vehicule = isVehicle(c) ? c : vehiculeDeBord(combatants, c, cat);
   const corps = vehicule && combatants.filter((x) => vehiculeDeBord(combatants, x, cat)?.id === vehicule.id);
   return corps && { vehicule, corps, gens: corps.filter((x) => !tireLaCoque(x, cat) && !effectivelyHostile(x, vehicule)), betes: corps.filter((x) => tireLaCoque(x, cat)) };
-}
-
-/** Qui se défend quand `attaquant` frappe `cible` en mêlée : elle-même ; pour un véhicule qui se défend
- *  (`defenseDuVehicule`), qui tient en état la station qu'il nomme, sauf contre un assaillant monté à son bord ; personne
- *  pour tout autre objet. EW 19 l.116 */
-export function quiDefend(combatants: readonly Combatant[], attaquant: Combatant, cible: Combatant, cat: Catalogue): Combatant | undefined {
-  const defense = defenseDuVehicule(cible, cat);
-  if (!defense) return isInanimate(cible) ? undefined : cible;
-  return vehiculeDeBord(combatants, attaquant, cat)?.id === cible.id ? undefined : quiConduit(combatants, cible, cat);
 }
 
 /** Qui tient en état, à bord de `vehicule`, la station d'où il se défend (`defenseDuVehicule`). EW 19 l.116 */
@@ -244,21 +266,8 @@ export function isPassengerInBattle(c: Combatant, combatants: Combatant[], merSc
  *  (`servablePostes`/`serveAtPoste`) reste, elle, kind- et compétence-AGNOSTIQUE (décision produit). */
 export function servingCrewPresent(chef: Combatant, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): number | undefined {
   const poste = chef.mannedPoste;
-  if (!poste) return undefined;
-  const crew = (poste.crewIds ?? [])
-    .map((id) => combatants.find((c) => c.id === id))
-    .filter((c): c is Combatant => !!c);
-  const apt = exposedCrew(crew);
-  // Groupe de Projectiles requis lu DIRECTEMENT sur la pièce (champ, pas d'arme dérivée) : pièce sans Groupe
-  // déclaré (générique / stub de test) → aucune exigence (tous les aptes comptent), sans construire d'arme.
-  if (!poste.item.weaponGroup) return apt.length;
-  const engine = mannedPosteWeapon(chef, poste, cat);
-  if (!engine) return apt.length;
-  return apt.filter((c) => hasWeaponGroupSkill(c, engine, 'distance')).length;
+  return poste && serviceDeLaPiece(poste, chef, combatants, cat).qualifies;
 }
-
-/** L'équipe que demande une pièce, au moins un homme. ADE II 08 l.233 ; AA 10 l.230 */
-export const equipeDeLaPiece = (piece: QualityCarrier, cat: Catalogue): number => Math.max(1, warMachineCrewRequired(piece, cat), crewedTeamIndice(piece, cat));
 
 /** Les servants aptes (`exposedCrew`) de `poste` parmi `combatants` font-ils toute son équipe (`equipeDeLaPiece`) ? PUR. */
 export const equipeComplete = (poste: ShipPoste, combatants: readonly Combatant[], cat: Catalogue): boolean =>
@@ -295,14 +304,14 @@ export function posteCrewSplit(poste: ShipPoste, combatants: Combatant[], cat: C
 }
 
 /**
- * Une pièce MONTÉE (`weapon.mountSide`) porte-t-elle sur `targetPos` ? `heading` = cap du support (coque), `supportPos`
- * = sa position. Aucune contrainte d'arc (→ true) si l'arme n'est PAS montée, ou si le cap/la position du support
- * ne sont pas résolus (pièce au sol sans support, setup partiel…). Réutilise `inFireArc` (déjà général). PUR.
+ * Une pièce MONTÉE (`weapon.mountSide`) porte-t-elle sur sa cible ? `heading` = cap du support (coque), `vers` = la
+ * direction du support à la cible (`directionDesCorps`). Aucune contrainte d'arc (→ true) si l'arme n'est PAS montée, ou si
+ * l'un des deux n'est pas résolu (pièce au sol sans support, setup partiel…). Réutilise `inFireArc` (déjà général). PUR.
  */
-export function mountedWeaponBears(weapon: { mountSide?: FireArc }, heading: Dir8 | undefined, supportPos: Pt | undefined, targetPos: Pt): boolean {
+export function mountedWeaponBears(weapon: { mountSide?: FireArc }, heading: Dir8 | undefined, vers: Pt | undefined): boolean {
   if (!weapon.mountSide) return true;
-  if (!heading || !supportPos) return true;
-  return inFireArc(weapon.mountSide, heading, supportPos, targetPos);
+  if (!heading || !vers) return true;
+  return inFireArc(weapon.mountSide, heading, vers);
 }
 
 /** Cap-MONDE (Dir8) vers lequel pointe un `FireArc` relatif au cap `heading` de la coque. PUR. */
@@ -417,8 +426,8 @@ function poserDevantLaProue(combatants: Combatant[], scene: Scene, hull: Combata
   return betes.flatMap((bete) => {
     const cote = footprintN(bete, cat), terrains = requiredTerrains(bete, cat), swim = terrains.length ? new Set(terrains) : undefined;
     const gene = (c: Combatant): boolean => c.id !== hull.id && !aPlacer.has(c) && !isPassengerInBattle(c, combatants, mer, cat);
-    const blocked = casesTenues(combatants, gene);
-    const corps = libre ? corpsEnPlace(scene, combatants, (c) => c.id === hull.id || gene(c), cat) : [];
+    const blocked = casesTenues(combatants, hull.altitude, gene);
+    const corps = libre ? corpsEnPlace(scene, combatants, hull.altitude, (c) => c.id === hull.id || gene(c), cat) : [];
     const horsDesPonts = (c: Pt): boolean => !flottaison.has(`${c.x},${c.y},${z}`) && tileAt(scene, c.x, c.y, z, cat) !== terrainDeCoque(cat);
     const auxSiens = (p: Pt, cases: readonly Pt[]): boolean => cases.every((c) => horsDesPonts(c) && (!swim || swim.has(tileAt(scene, c.x, c.y, z, cat)))) && footFits(scene, p.x, p.y, z, { blocked, foot: cote, ...(swim ? { swim } : {}) }, cat);
     const aLEau = (_: Pt, cases: readonly Pt[]): boolean => cases.every((c) => horsDesPonts(c) && dansLaZoneJouable(scene, c.x, c.y) && !estAbsent(tileAt(scene, c.x, c.y, z, cat)) && !blocked.has(tileKey(c.x, c.y, z)));
@@ -494,6 +503,8 @@ export function autoFormCrews(combatants: Combatant[], scene: Scene, facingOf?: 
  * (author-time, chef = `crewIds[0]`) ET `serveAtPoste` (runtime « Servir cette pièce »). Mute en place.
  */
 export function serveChef(chef: Combatant, poste: ShipPoste, cat: Catalogue = catalogueDuProcessus()): void {
+  const quittee = chef.mannedPoste?.item.uid;
+  if (quittee !== undefined && quittee !== poste.item.uid) chef.weapons = chef.weapons.filter((w) => w.uid !== quittee);
   chef.mannedPoste = poste;
   const w = mannedPosteWeapon(chef, poste, cat);
   if (w && !(chef.weapons ?? []).some((x) => x.uid === w.uid)) (chef.weapons ??= []).push(w);
@@ -514,6 +525,7 @@ export function serveChef(chef: Combatant, poste: ShipPoste, cat: Catalogue = ca
 export function leaveChef(actor: Combatant, poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
   const wasChef = poste.crewIds?.[0] === actor.id;
   delete actor.mannedPoste;
+  perdreLElanDePoste(actor, cat);
   poste.crewIds = (poste.crewIds ?? []).filter((id) => id !== actor.id);
   const piece = actor.weapons?.find((w) => w.uid === poste.item.uid);
   if (piece) lacherLArme(actor, piece, cat);
@@ -536,7 +548,8 @@ export function serveAtPoste(actor: Combatant, poste: ShipPoste, combatants: Com
     poste.crewIds = [...(poste.crewIds ?? []).filter((id) => id !== actor.id), actor.id];
     actor.mannedPoste = poste;
   } else {
-    poste.crewIds = [actor.id, ...(poste.crewIds ?? []).filter((id) => id !== actor.id)];
+    const ailleurs = (id: string) => (combatants.find((c) => c.id === id)?.mannedPoste ?? poste).item.uid !== poste.item.uid;
+    poste.crewIds = [actor.id, ...(poste.crewIds ?? []).filter((id) => id !== actor.id && !ailleurs(id))];
     serveChef(actor, poste, cat);
   }
 }
@@ -549,6 +562,17 @@ export function isPosteManned(poste: ShipPoste, combatants: Combatant[]): boolea
   if (!chefId) return false;
   const chef = combatants.find((c) => c.id === chefId);
   return !!chef && !isOutOfAction(chef) && chef.mannedPoste?.item.uid === poste.item.uid;
+}
+
+/** `c` est-il une pièce inerte que cache à ses ennemis une Qualité `invisibleJusquAuTir`, tant qu'elle n'a pas tiré ?
+ *  DPG 34 l.425 */
+export const pieceInvisible = (c: Combatant, cat: Catalogue): boolean =>
+  !!c.inert && !c.aTire && !!c.postes?.some((p) => resolveQualities(p.item, cat).some((q) => q.data?.passive?.some((op) => op.op === 'invisibleJusquAuTir')));
+
+/** La pièce inerte qui porte le poste `uid` a tiré : elle paraît pour la rencontre (`pieceInvisible`). DPG 34 l.425 */
+export function revelerLaPiece(uid: string, combatants: Combatant[]): void {
+  const piece = posteDeLaBataille(uid, combatants)?.porteur;
+  if (piece?.inert) piece.aTire = true;
 }
 
 /** Le poste d'uid `uid` et le Combattant qui le porte (coque ou emplacement), parmi `combatants` : l'uid d'une pièce
@@ -582,6 +606,12 @@ export function crewPosteOf(id: string, combatants: Combatant[]): { hull: Combat
     for (const poste of hull.postes ?? []) if ((poste.crewIds ?? []).includes(id)) return { hull, poste };
   }
   return undefined;
+}
+
+/** Les objets dont `c` peut se servir à son Tour : les siens, puis la pièce qu'il sert (`crewPosteOf`). DPG 34 l.431 */
+export function objetsUtilisables(c: Combatant, combatants: Combatant[]): ItemInstance[] {
+  const piece = crewPosteOf(c.id, combatants)?.poste.item;
+  return [...(c.items ?? []), ...(piece ? [piece] : [])];
 }
 
 /** L'arme que recharge `porteur` : `arme` fusionnée avec la munition que la recharge charge (`selectedAmmo`), la pièce
@@ -654,7 +684,7 @@ export function rechargeDuTour(
 
 /** Postes qu'un `actor` peut REJOINDRE maintenant : ceux d'un emplacement/coque ADJACENT (empreinte, ≤ 1 case)
  *  dont il ne fait PAS DÉJÀ partie de l'équipage ; une pièce qui nomme sa `station`, de son camp seul, s'il est à pied et
- *  libre de la sienne (`posee`). Une pièce déjà servie reste « rejoignable » en SUPPORT (Arme
+ *  libre de la sienne (`posee`) ; celle d'un aéronef, à qui est à son bord (DPG 29 l.40, l.52). Une pièce déjà servie reste « rejoignable » en SUPPORT (Arme
  *  d'équipe : on peut être plusieurs à servir) — `serveAtPoste` décide ensuite chef-vs-support ; aucun pour qui tire une
  *  coque (`tireLaCoque`). KIND-AGNOSTIQUE (héros/PNJ/ennemi) — SOURCE UNIQUE de la disponibilité « Servir cette pièce », consommée par l'affordance
  *  JOUEUR ET l'énumération IA. PUR. */
@@ -664,6 +694,7 @@ export function servablePostes(scene: Scene | null, actor: Combatant, combatants
   const corps = vehiculeDeBord(combatants, actor, cat) ?? actor;
   for (const hull of combatants) {
     if (!hull.postes?.length || !hull.pos || !auContact(scene, corps, hull)) continue;
+    if (estUnAeronef(hull.creatureId, cat) && !hull.crewIds?.includes(actor.id)) continue;
     const aBord = campOf(hull) === campOf(actor) && !actor.mountId && !actor.riderId && !stationTenue(combatants, actor, cat)?.posee;
     for (const poste of hull.postes) if (!(poste.crewIds ?? []).includes(actor.id) && (!poste.station || aBord)) out.push({ hull, poste });
   }
@@ -679,12 +710,28 @@ export function serveTargetPoste(scene: Scene | null, actor: Combatant, hull: Co
   return servablePostes(scene, actor, combatants, cat).find((sp) => sp.hull.id === hull.id)?.poste;
 }
 
+/** Les pièces dont `chef` est le premier servant, au contact de leur affût. DPG 29 l.40 */
+export function piecesDuChef(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[]): { hull: Combatant; poste: ShipPoste }[] {
+  return combatants.flatMap((hull) => (hull.postes ?? []).filter((p) => p.crewIds?.[0] === chef.id && (p === chef.mannedPoste || auContact(scene, chef, hull))).map((poste) => ({ hull, poste })));
+}
+
+/** `chef`, premier servant de la pièce `uid`, laisse celle qu'il tient pour elle, sans Action. LDB 13 l.106 ; DPG 29 l.40 */
+export function tenirLaPiece(chef: Combatant, uid: string | undefined, combatants: Combatant[], cat: Catalogue): void {
+  const poste = uid === undefined ? undefined : posteDeLaBataille(uid, combatants)?.poste;
+  if (!poste || poste === chef.mannedPoste || poste.crewIds?.[0] !== chef.id) return;
+  if (chef.mannedPoste && chef.mannedPoste.crewIds?.[0] !== chef.id) leaveChef(chef, chef.mannedPoste, combatants, cat);
+  serveChef(chef, poste, cat);
+}
+
 /**
  * Au DÉBUT du combat (après spawn) : pour chaque Combattant-coque portant des `postes`, SERT chaque poste à son
  * **chef de pièce** (`crewIds[0]`), parmi `combatants`. Le canon apparaît comme arme dérivée (via `serveChef`).
  * KIND-AGNOSTIQUE (ne regarde pas le `kind`). Mute en place. Chef de pièce introuvable / coque sans postes → ignoré.
  */
 export function applyShipPostes(combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
+  // DPG 29 l.52
+  for (const hull of combatants)
+    if (hull.crewIds?.length === 1 && estUnAeronef(hull.creatureId, cat)) for (const poste of hull.postes ?? []) poste.crewIds ??= [...hull.crewIds];
   const byId = new Map(combatants.map((c) => [c.id, c]));
   for (const hull of combatants)
     for (const poste of hull.postes ?? []) {

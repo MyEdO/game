@@ -41,6 +41,9 @@ export interface SelectionNommee<V extends string = string> {
  *  aucune). */
 export interface BasculeNommee { geste: GesteDuJeu; libelle: string; active: boolean; note: string | null }
 
+/** Une quantité d'une fenêtre : le geste qui la règle, son libellé, la valeur retenue et ses bornes. */
+export interface QuantiteNommee { geste: GesteDuJeu; libelle: string; courante: number; bornes: NonNullable<Reglage['bornes']> }
+
 /** Le réglage d'un argument d'un geste : le paramètre qu'il règle (absent : le premier argument libre du verbe), son
  *  libellé, la valeur courante de l'argument, ses valeurs (`null` : la forme de l'argument les dit), ses bornes
  *  (`null` : aucune), la note qui en dit l'effet. */
@@ -64,13 +67,14 @@ export const effetDuGeste = (g: GesteDuJeu): EffetDuChoix | null =>
 /** Le geste qui règle le réglage `reglage` du jet du flux `flux` (`jetRegler`). */
 export const gesteDuReglage = (flux: FluxRegle, reglage: ReglageDuJet): GesteDuJeu => ({ verbe: VERBE_DE_REGLAGE, flux, reglage });
 
-const estNomme = (e: unknown): e is ChoixNomme<string | number | boolean> | SelectionNommee | BasculeNommee => typeof e === 'object' && e !== null && 'geste' in e;
+const estNomme = (e: unknown): e is ChoixNomme<string | number | boolean> | SelectionNommee | BasculeNommee | QuantiteNommee => typeof e === 'object' && e !== null && 'geste' in e;
 
 /** Les réglages des éléments nommés d'une fenêtre lue (`fenetreDAttaque`, `fenetreDeDefense`) : chaque champ qui
  *  nomme son geste, ou chaque élément nommé d'un champ qui en liste (`FenetreDIncantation.crans`). */
 export function reglagesDesElements(fenetre: object | null): Reglage[] {
   return Object.values(fenetre ?? {}).flatMap((v: unknown) => (Array.isArray(v) ? v : [v])).filter(estNomme).map((e): Reglage => {
     if ('choisies' in e) return { geste: e.geste, libelle: e.libelle, courant: e.choisies, valeurs: e.options.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: o.refus })), bornes: null, note: null };
+    if ('bornes' in e) return { geste: e.geste, libelle: e.libelle, courant: e.courante, valeurs: null, bornes: e.bornes, note: null };
     return 'options' in e
       ? { geste: e.geste, ...(e.parametre ? { parametre: e.parametre } : {}), libelle: e.libelle, courant: e.choisie, valeurs: e.options.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: o.refus ?? null })), bornes: null, note: null }
       : { geste: e.geste, libelle: e.libelle, courant: e.active, valeurs: null, bornes: null, note: e.note };

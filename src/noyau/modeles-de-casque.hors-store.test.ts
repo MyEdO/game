@@ -21,7 +21,7 @@ import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
 import { battle as batailleDeTest } from './pionsEtages.testkit';
-import { vientDeFace } from './planDeNavire';
+import { provenanceDuCoup } from './planDeNavire';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -103,7 +103,7 @@ describe('le bassinet contre un tir de face (ADE3 27 l.15)', () => {
 
   it.each<[Dir8, boolean]>([['N', true], ['NE', true], ['E', false], ['S', false], ['SO', false], ['NO', true]])('cible tournée vers %s, tireur au nord : de face %s', (cap, attendu) => {
     const f = bataille([porte('bassinet')], { cap });
-    expect(vientDeFace(f.s(), f.e, f.lu())).toBe(attendu);
+    expect(provenanceDuCoup(f.s(), f.e, f.lu()).deFace).toBe(attendu);
   });
 
   /** Les Blessures d'une touche à la tête par `arme`, au même jet, `h` tourné vers `cap`. */

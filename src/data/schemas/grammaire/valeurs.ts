@@ -188,10 +188,16 @@ export const contexteDeTestSchema = enumNomme({
   tourbillonADeuxArmes: 'en tourbillon à deux armes',
   dissipation: 'pour dissiper un Sort',
   poison: 'pour éliminer un poison',
+  toxineAmbiante: 'contre une toxine de l’air ou de l’eau',
+  toxineSoporifique: 'contre une toxine de l’air qui endort',
   contraction: 'pour éviter de contracter une maladie',
   document: 'face à un document présenté',
   intrigue: 'dans une intrigue',
   contact: 'pour toucher un adversaire',
+  /** DPG 34 l.143 */
+  oppositionDeMelee: 'pour opposer une attaque de Corps à corps',
+  /** LDB 10 l.765 */
+  desDeuxArmes: 'en frappant des deux armes',
   etat: 'pour éviter ou retirer un État',
   froid: 'pour résister au froid',
   conduite: 'pour manœuvrer un véhicule attelé',
@@ -205,6 +211,7 @@ export const contexteDeTestSchema = enumNomme({
   foule: 'pour parler à une foule',
   potDeVin: 'pour verser un pot-de-vin',
   reparation: 'pour réparer un objet',
+  pointeDeVitesse: 'pour pousser un appareil à sa pointe de vitesse',
 } satisfies Record<ContexteDeTest, string>);
 
 /** L'issue d'un Test. LDB 12 l.11 ; MDG 15 l.274-286 ; HEPG 51 l.197-208 */
@@ -278,6 +285,8 @@ export const specsSourceSchema = enumNomme({
   exposureLevels: 'Degrés d’Exposition',
   terrainsDElection: 'Terrains d’élection',
   astres: 'Astres (soleil et lunes)',
+  runes: 'Runes naines',
+  runesMajeures: 'Runes naines maîtresses',
   ...LIBELLES_DES_SOURCES_D_OBJET,
 });
 /** Les sources de spécialisations d'un objet (`trappings.specsSource`) : un objet de `trappings.json`, que lisent l'axe
@@ -719,10 +728,12 @@ const specEntrySchema = nommerChamps(z.strictObject({
   source: sourceRefSchema.optional(),
   alsoIn: z.array(secondarySourceRefSchema).optional(),
   pool: z.literal(false).optional(),
+  /** DPG 21 l.5 */
+  races: refs('race', { min: 1 }).optional(),
   isolee: z.literal(true).optional(),
   horsDesMurs: z.literal(true).optional(),
   maison: maisonSchema.optional(),
-}), { id: { label: "identifiant" }, label: { label: "libellé" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, pool: { label: "réserve" }, isolee: { label: "isolée de ses sœurs" }, horsDesMurs: { label: "se joue hors des agglomérations" }, maison: { label: "arbitrage maison" } });
+}), { id: { label: "identifiant" }, label: { label: "libellé" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, pool: { label: "réserve" }, races: { label: "races", hint: "Seules ces races l’apprennent ; vide : toutes" }, isolee: { label: "isolée de ses sœurs" }, horsDesMurs: { label: "se joue hors des agglomérations" }, maison: { label: "arbitrage maison" } });
 
 /**
  * CATALOGUE DE SPÉCIALISATIONS d'une entrée (`specs[]`) : un ESPACE DE NOMS, clé `id`, désigné par
@@ -737,7 +748,7 @@ export const specsSchema = listeCle(specEntrySchema, 'id', { espace: {} });
 // (`src/engine/combatFeatures/types.ts`) est la sortie.
 // ============================================================================
 
-export const castingKindSchema = enumNomme({ mineure: 'Magie mineure', arcane: 'Magie des Arcanes', invocation: 'Invocation', beni: 'Béni', chaos: 'Magie du Chaos' });
+export const castingKindSchema = enumNomme({ mineure: 'Magie mineure', arcane: 'Magie des Arcanes', invocation: 'Invocation', beni: 'Béni', chaos: 'Magie du Chaos', runique: 'Rune' });
 
 /** Les dés qu'une capacité « lancez deux fois, gardez l'un » double (`deuxJets`). MSRC 17 l.307 ; CRB 021 l.141 ;
  *  LDB 41 l.170 ; AA 13 l.57 ; CRB 021 l.17 */
@@ -1671,16 +1682,6 @@ export const posteSideSchema = enumNomme({ proue: 'Proue', tribord: 'Tribord', p
 /** Le coffre d'une pièce : chaque munition du catalogue par son id, sa quantité. MDG 12 l.410-424 */
 export const coffreDePieceSchema = recordDIds('trapping', nommerNoeud(z.number().int().min(1), { nom: 'quantité' }), 'ammunition');
 
-/** Les pièces de conception d'un navire à un bord : l'engin, leur nombre, le coffre de chacune. HEPG 11 l.52-76 ; HEPG 13 l.13-17 ;
- *  TOS 23 l.9-17 */
-export const posteDeSerieSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  engin: ref('engin'),
-  side: posteSideSchema,
-  nombre: z.number().int().min(1),
-  ammo: coffreDePieceSchema.optional(),
-}), { engin: { label: 'pièce' }, side: { label: 'côté' }, nombre: { label: 'nombre' }, ammo: { label: 'munitions par pièce', texte: { regime: 'technique' } } }),
-{ raison: 'les pièces de conception, qu’un seul document porte : le navire est seul à avoir des bords à armer', ticket: 7494 });
-
 /** Axes de la MÉTÉO MARINE (`SeaWeather`, `engine/seaWeather.ts`) : une rangée de sa table, ou le climat
  *  qu'un événement impose. MDG 13 l.170 */
 const AXES_DE_LA_METEO_MARINE = {
@@ -2069,13 +2070,11 @@ export const messageDeTermeDeJet = (f: unknown): string | undefined => {
 /** Le terme « bonus de caractéristique » de la grammaire d'une quantité, que composent aussi les champs
  *  qui n'admettent que lui (`max` d'un Talent). */
 export const termeBonusDe = nommerChamps(z.strictObject({ bonusOf: charKeySchema }), { bonusOf: { label: "bonus de caractéristique" } });
-/** Le Maxi d'un Talent pris une fois par spécialisation. CRB 021 l.13 */
-export const maxiParSpecialisation = structureDuDomaine(nommerChamps(z.strictObject({ parSpecialisation: z.literal(1) }), { parSpecialisation: { label: 'Prises par spécialisation' } }), {
+/** Le Maxi d'un Talent pris une fois par spécialisation ; `sum` borne ses prises, toutes spécialisations comprises, à la
+ *  somme de ses Bonus. CRB 021 l.13 ; LDB 10 l.570 ; DPG 21 l.49, l.147-173 ;
+ *  MDG 09 l.34-36 */
+export const maxiParSpecialisation = structureDuDomaine(nommerChamps(z.strictObject({ parSpecialisation: z.literal(1), sum: z.array(termeBonusDe).min(1).optional() }), { parSpecialisation: { label: 'Prises par spécialisation' }, sum: { label: 'somme' } }), {
   raison: 'le Maxi « Specialisations only once each » n’appartient qu’à la fiche de Talent', ticket: 7376,
-});
-/** Le Maxi d'un Talent borné par un bonus, chaque prise sur une spécialisation différente. LDB 10 l.570 ; DPG 21 l.39, l.49 */
-export const maxiDuBonusParSpecialisation = structureDuDomaine(nommerChamps(z.strictObject({ ...termeBonusDe.shape, ...maxiParSpecialisation.shape }), { bonusOf: { label: 'bonus de caractéristique' }, parSpecialisation: { label: 'Prises par spécialisation' } }), {
-  raison: 'le Maxi « a different faction each time » n’appartient qu’à la fiche de Talent', ticket: 7490,
 });
 /** Le Maxi d'un Talent « Nombre de Sorts disponibles dans le Domaine de Magie du Chaos choisi » (`LDB 10 l.704`). */
 export const maxiSortsDuDomaine = nommerNoeud(z.literal('sortsDuDomaine'), { label: 'Sorts du Domaine' });
@@ -2218,19 +2217,26 @@ export const periodeDeDoseSchema = enumNomme({
 });
 
 /** La période d'un « premier » évité (`eviterLePremier`). CRB 021 l.624 ; ADE II 04 l.485 */
-export const periodeDuPremierEviteSchema = enumNomme({ rencontre: 'de la rencontre', jour: 'du jour', aube: 'jusqu’à l’aube, l’effet dissipé' });
+export const periodeDuPremierEviteSchema = enumNomme({ rencontre: 'de la rencontre', jour: 'du jour', aube: 'jusqu’à l’aube, l’effet dissipé', /** DPG 34 l.201 */ toujours: 'à chaque fois' });
 
 /** Le camp d'une créature invoquée, vu du lanceur ; absent, le sien. LDB 46 l.93 ; RM 48 l.443 */
 export const campDeLInvocationSchema = enumNomme({ lanceur: 'celui du lanceur', neutre: 'neutre', adverse: 'adverse' });
 
-/** `Recharge` (`src/engine/recharge.ts`). ADE II 04 l.465-468 */
-export const rechargeSchema = nommerChamps(z.strictObject({
+/** `Recharge` (`src/engine/recharge.ts`). ADE II 04 l.465-468 ; DPG 34 l.219, l.383, l.437 */
+export const rechargeSchema = z.union([nommerChamps(z.strictObject({
   usages: z.int().min(1).optional(),
   heures: z.int().min(1),
 }), {
   usages: { label: 'Usages', hint: 'Nombre d’usages par période ; un seul par défaut' },
   heures: { label: 'Période (heures)', hint: 'Durée que met un usage à se récupérer' },
-});
+}), nommerChamps(z.strictObject({
+  usages: z.int().min(1).optional(),
+  aventure: z.literal(true),
+}), {
+  usages: { label: 'Usages', hint: 'Nombre d’usages par aventure ; un seul par défaut' },
+  aventure: { label: 'Par aventure' },
+})]);
+
 /** `ExposureKind` (`src/engine/exposure.ts`). LDB 18 l.326-334 ; CRB 037 l.55-59 */
 export const genreDExpositionSchema = enumNomme({ chaleur: 'Chaleur', froid: 'Froid' });
 

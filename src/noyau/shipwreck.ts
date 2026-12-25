@@ -10,7 +10,6 @@ import { condCtx } from './bourseFlow';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { tireLaCoque } from '../engine/shipCritical';
 import { hasCondition, isOutOfAction, rentrerDansLaRencontre } from '../engine/conditions';
-import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 import { fateSaveOrDie } from '../engine/fortune';
 import { coeurDeLaPartie, regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -30,7 +29,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { campDuJet, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeJalon, type Designe, type EntreeDuJournal, type JalonDeFlux } from '../engine/journal';
 import type { Applique } from '../engine/faits';
 
 /** Libellé du Test de survie : la Compétence vient de `skills.json` (jamais bakée), sa difficulté de
@@ -82,7 +81,7 @@ function nearestPlaceTo(places: MapPlace[], pos: { x: number; y: number }): MapP
 
 /** Lieu d'échouage : le plus proche de la position estimée sur la traversée (`kmDone/km` interpolé entre
  *  départ et arrivée), sinon le lieu où se tient le groupe. `undefined` = pas de carte (on reste sur place). */
-function shorePlace(get: Get): MapPlace | undefined {
+export function shorePlace(get: Get): MapPlace | undefined {
   const map = get().worldMap as WorldMap | undefined;
   if (!map) return undefined;
   const plan = get().travelPlan;
@@ -98,12 +97,24 @@ function shorePlace(get: Get): MapPlace | undefined {
   return lieuDuGroupe(get());
 }
 
+/** LE TRAJET PERDU, au fleuve comme dans les airs : il s'efface, se dit par `jalon`, et les vivants gagnent à pied le lieu le
+ *  plus proche (`shorePlace`). EER 014 l.109 */
+export function cloreLeTrajetPerdu(get: Get, set: Set, jalon: (lieu: Designe | null) => JalonDeFlux): void {
+  const lieu = shorePlace(get);
+  set({ travelPlan: null });
+  if (checkPartyWiped(get, set)) return;
+  get().ecrireAuJournal([entreeDeJalon(jalon(lieu ? designeLeLieu(get().worldMap, lieu.id) : null))]);
+  if (lieu) arriverAuLieu(get, set, lieu);
+}
+
+const NAUFRAGE = 'naufrage';
+
 /** Le navire de campagne sombre : l'État Naufrage sur sa coque, à moins que l'Inondation ne l'y ait déjà posé.
  *  MDG 13 l.674 */
 function sombrerAvecLeNavire(get: Get, set: Set): Applique {
   const coque = navireVise(get())?.coque;
-  if (!coque || hasCondition(coque, ETATS_HORS_DE_COMBAT.vehicule, get().catalogue)) return [];
-  return appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'condition', id: { id: ETATS_HORS_DE_COMBAT.vehicule }, value: 1 }] }, {
+  if (!coque || hasCondition(coque, NAUFRAGE, get().catalogue)) return [];
+  return appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'condition', id: { id: NAUFRAGE }, value: 1 }] }, {
     idNeuf: get().forgerUnId, auteurId: null, label: t('wreck.title'),
   });
 }

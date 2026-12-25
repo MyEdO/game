@@ -70,6 +70,7 @@ import { TABLES as landMarketFlow } from './landMarketFlow';
 import { TABLES as innFlow } from './innFlow';
 import { TABLES as trainDeVie } from './trainDeVie';
 import { TABLES as conscience } from './conscience';
+import { TABLES as defautsDeRune } from './defautsDeRune';
 import { TABLES as amenagements } from './amenagements';
 import { TABLES as surmenage } from './surmenage';
 import { TABLES as personnel } from './personnel';
@@ -79,14 +80,19 @@ import { TABLES as gainDesRevenus } from './gainDesRevenus';
 import { TABLES as objetsEnCombat } from './combat/objetsEnCombat';
 import { jouerLOccupant } from './combat/occupant';
 import { TABLES as deroute } from './deroute';
+import { TABLES as ecrasement } from './ecrasement';
+import { TABLES as incendieDeCoque } from './incendieDeCoque';
+import { TABLES as reparationEnRoute } from './reparationEnRoute';
 import { TABLES as integrite } from './integrite';
 import { TABLES as grappins } from './grappins';
+import { TABLES as navireOps } from './navireOps';
 import { TABLES as sequenceCore } from './sequenceCore';
 import { TABLES as conversation } from './conversation';
 import { TABLES as horloge } from './horloge';
 import { TABLES as siegerEnVille } from './siegerEnVille';
 import { TABLES as chefs } from './chefs';
 import { TABLES as accords } from './accords';
+import { TABLES as siegesDuTour } from './siegesDuTour';
 import { TABLES as sortDesCaptifs } from './sortDesCaptifs';
 import { TABLES as tourDeCampagne } from './tourDeCampagne';
 import { TABLES as interactionsDExploration } from './interactionsDExploration';
@@ -155,6 +161,7 @@ function assembler() {
     corruptionFlow.appliers,
     creationEnCours.appliers,
     critiqueDeNavire.appliers,
+    defautsDeRune.appliers,
     delegationDuPlan.appliers,
     deroute.appliers,
     encounterPsychFlow.appliers,
@@ -165,6 +172,9 @@ function assembler() {
     innFlow.appliers,
     instructionDeDestinee.appliers,
     integrite.appliers,
+    ecrasement.appliers,
+    incendieDeCoque.appliers,
+    reparationEnRoute.appliers,
     interludeFlow.appliers,
     intrigueFlow.appliers,
     jaugesALaPorte.appliers,
@@ -204,6 +214,7 @@ function assembler() {
     siegerEnVille.appliers,
     chefs.appliers,
     accords.appliers,
+    siegesDuTour.appliers,
     sortDesCaptifs.appliers,
     tourDeCampagne.appliers,
     trainDeVie.appliers,
@@ -219,6 +230,7 @@ function assembler() {
     vortex.appliers,
   );
   const clotures = disjointes('clotures',
+    airVoyageFlow.clotures,
     combatEffects.clotures,
     combatFlow.clotures,
     combatManeuvers.clotures,
@@ -247,6 +259,7 @@ function assembler() {
     rituelFlow.clotures,
     seaVoyageFlow.clotures,
     sites.clotures,
+    siegesDuTour.clotures,
     sortDesCaptifs.clotures,
     testsDeScene.clotures,
     tourDeCampagne.clotures,
@@ -270,6 +283,7 @@ function assembler() {
       ...corruptionFlow.famillesTirables,
       ...creationEnCours.famillesTirables,
       ...critiqueDeNavire.famillesTirables,
+      ...incendieDeCoque.famillesTirables,
       ...integrite.famillesTirables,
       ...interludeFlow.famillesTirables,
       ...intrigueFlow.famillesTirables,
@@ -288,7 +302,7 @@ function assembler() {
       ...travelFlow.famillesTirables,
       ...usureDArmure.famillesTirables,
     ],
-    crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...integrite.crochetsDeCombat, ...grappins.crochetsDeCombat, ...objetsEnCombat.crochetsDeCombat]),
+    crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...integrite.crochetsDeCombat, ...grappins.crochetsDeCombat, ...navireOps.crochetsDeCombat, ...incendieDeCoque.crochetsDeCombat, ...objetsEnCombat.crochetsDeCombat]),
     modificateursDeTouche: uniques('modificateursDeTouche', hitModifiers.modificateursDeTouche),
     clotures,
     lancerLeSort: combatFlow.lancerLeSort,

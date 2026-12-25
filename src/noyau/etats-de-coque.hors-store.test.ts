@@ -60,7 +60,7 @@ const CAT = (() => {
     'vehicles.json': [...base['vehicles.json']!, {
       ...vehiculeDuLivreDeTest(NEF), voies: [{ voie: { id: 'maritime' } }, { voie: { id: 'fluvial' } }],
       hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' },
-      ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] },
+      manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] },
       propulsions: [{ propulsion: { id: 'voile' }, m: 8, crew: 2 }, { propulsion: { id: 'avirons' }, m: 4, crew: 1 }],
     }],
   } as never);

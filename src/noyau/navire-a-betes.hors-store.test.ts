@@ -520,7 +520,7 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
     const [h, b, d] = [en('coque-ennemie').pos!, en('leviathan').pos!, DIR8_DELTA[capEnCombat(get(), 'coque-ennemie')!]];
     expect(gestes().map((g) => g.verbe)).toContain('surgir');
     expect((b.x + 1 - h.x) * d.gx + (b.y + 1 - h.y) * d.gy).toBeGreaterThan(0);
-    expect(targetArc(capEnCombat(get(), 'coque-ennemie')!, h, en('coque-campagne').pos!), 'son bord le plus armé en batterie').toBe(mostArmedSide(postesPretsAFaireFeu(en('coque-ennemie'))));
+    expect(targetArc(capEnCombat(get(), 'coque-ennemie')!, { x: en('coque-campagne').pos!.x - h.x, y: en('coque-campagne').pos!.y - h.y }), 'son bord le plus armé en batterie').toBe(mostArmedSide(postesPretsAFaireFeu(en('coque-ennemie'))));
     expect(servablePostes(get().scene, en('leviathan'), get().battle!.combatants, CAT)).toEqual([]);
   });
 

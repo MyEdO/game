@@ -112,7 +112,7 @@ function lancer(w: Weapon, touche: boolean): { zones: ChargeDeZone[]; avant: num
   const avant = e.wounds.current;
   const res: AttackResult = touche
     ? resolveRanged(
-      (id) => entreeDe('trappings', id, cat()), h, e, w, deMin, 6, undefined, [], undefined, 1, false, undefined, undefined, false, cat(),
+      (id) => entreeDe('trappings', id, cat()), h, e, w, deMin, 6, undefined, [], undefined, 1, false, undefined, undefined, { deFace: false }, cat(),
     )
     : { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST };
   if (touche) expect(res.hit).toBe(true);
@@ -143,7 +143,7 @@ describe('Fumigène — le nuage naît du jet (#4202)', () => {
     expect(z.tiles).not.toContainEqual({ x: 5, y: 7 });
     expect(zones).toEqual([expect.objectContaining({ de: 'h1', centre: { x: 8, y: 7 }, rendu: 'souffle-de-fumee' })]);
     // Un tir qui traverse le nuage n'a plus de Ligne de Vue.
-    expect(losClear(banc.getState().scene!, { x: 2, y: 7 }, { x: 12, y: 7 }, voileDuLieu(banc.getState()))).toBe(false);
+    expect(losClear(banc.getState().scene!, { x: 2, y: 7 }, { x: 12, y: 7 }, voileDuLieu(banc.getState(), null))).toBe(false);
   });
 
   it('le dé de durée du nuage est présenté au lanceur, qui le pose (#1508)', () => {

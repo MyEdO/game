@@ -76,7 +76,7 @@ describe('la mêlée (EW 19 l.116)', () => {
   it('le conducteur oppose sa Conduite ; à l’arrêt, l’engin n’est pas touché d’office', () => {
     const banc = faceALEngin();
     expect(parts(banc).dr).toBe(0);
-    expect(attaquer(banc, 95)).toMatchObject({ hit: false, defenderDetail: { substituteSkillId: 'conduite-d-attelage', target: 50, roll: 95 } });
+    expect(attaquer(banc, 95)).toMatchObject({ hit: false, defenderDetail: { competenceSubstituee: { id: 'conduite-d-attelage' }, target: 50, roll: 95 } });
     expect(corpsDuBanc(banc, 'char').wounds.current).toBe(80);
   });
   it.each<[string, Mise]>([['personne au poste', { gens: [homme('pilote', 5, 10, 'chaudiere')] }], ['un conducteur hors de combat', {}]])('%s : −10 DR à la défense, sans jet', (_quoi, mise) => {
@@ -114,7 +114,7 @@ describe('la mêlée (EW 19 l.116)', () => {
     const banc = faceALEngin(MELEE, { type: 'tortue-de-test' });
     expect(parts(banc).dr, 'personne au poste de tir').toBe(6);
     corpsDuBanc(banc, 'pilote').station = 'tir';
-    expect([parts(banc).dr, attaquer(banc, 95)?.defenderDetail]).toMatchObject([0, { substituteSkillId: 'chevaucher' }]);
+    expect([parts(banc).dr, attaquer(banc, 95)?.defenderDetail]).toMatchObject([0, { competenceSubstituee: { id: 'chevaucher' } }]);
   });
 });
 
@@ -132,7 +132,7 @@ describe('la fenêtre du conducteur', () => {
   }
   it('sa Conduite est la seule défense offerte, et l’écran la nomme', () => {
     const banc = defendre();
-    expect(banc.getState().pendingDefense).toMatchObject({ defenderId: 'h0', vehiculeId: 'char', mode: 'social', modes: [], substituteSkillId: 'conduite-d-attelage' });
+    expect(banc.getState().pendingDefense).toMatchObject({ defenderId: 'h0', cibleId: 'char', mode: 'substituee', competenceSubstituee: { id: 'conduite-d-attelage' } });
     expect(JSON.stringify(zonesDeLEtat(banc.getState()))).toContain('Conduite d\'attelage');
   });
   it('la fenêtre d’attaque dit la défense de l’engin avant le dé', () => {

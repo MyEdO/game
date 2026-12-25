@@ -269,16 +269,36 @@ const LETTRES_DE_DEUX_VOISINS = 15;
 const serre = (noms: readonly string[], k: number) =>
   [k - 1, k + 1].some((v) => noms[v] !== undefined && noms[v].length + noms[k].length > LETTRES_DE_DEUX_VOISINS);
 
+/** Des cases d'emplacements rapides, rang par rang : la plaque du rang (`plaqueDe`) et, dessous, son nom sans ce qu'il répète
+ *  d'un autre (`sansDebutCommun`), vide pour une libre ; `attrs` : ceux de la case. */
+const casesRapides = (libelles: readonly string[], plaqueDe: (k: number) => string, attrs: (k: number) => string = () => '') => {
+  const noms = sansDebutCommun(libelles);
+  return noms.map((nom, k) => `<div class="case-r${serre(noms, k) ? ' serre' : ''}"${attrs(k)}>${plaqueDe(k)}<span class="rubrique">${esc(nom)}</span></div>`).join('');
+};
+
 /** Les emplacements rapides, toujours en vue à gauche de la barre : la touche, le dessin de ce qui l'occupe,
  *  son nom dessous, rien pour une case libre, sans ce qu'il répète d'un autre (`sansDebutCommun`) ; l'armé pressé, le refusé fermé, son refus en bulle.
  *  La libre se presse pour se garnir, toutes au clic droit et à l'appui long (`data-menu`) ; celle qu'on garnit (`garnie`) en
  *  lumière, sans bulle. */
 function rapidesDuTour(cases: readonly (Bouton | Ligne)[], garnie: string | undefined, d: DessinsDeLHote): string {
-  const noms = sansDebutCommun(cases.map((e) => (e.type === 'bouton' ? e.libelle : '')));
-  return `<div id="rapides">${cases.map((e, k) => `<div class="case-r${serre(noms, k) ? ' serre' : ''}" data-menu="${esc(e.id)}">${e.type === 'bouton'
-    ? plaque('', gesteDuBouton(e), { icone: e.icone ? d.icone(e.icone) : undefined, numero: String(k + 1), armee: e.presse, fermee: e.refus !== null, survol: e.id === garnie, titre: e.id === garnie ? '' : esc([e.refus ?? e.detail, MOTS.changer].filter(Boolean).join('\n')) })
-    : plaque('', `${designe('ligne', e.id)} data-a="garnir" aria-label="${MOTS.libre(k + 1)}"`, { numero: String(k + 1), vide: true, survol: e.id === garnie, titre: e.id === garnie ? '' : MOTS.garnir })}<span class="rubrique">${esc(noms[k])}</span></div>`).join('')}</div>`;
+  return `<div id="rapides">${casesRapides(cases.map((e) => (e.type === 'bouton' ? e.libelle : '')), (k) => {
+    const e = cases[k];
+    const survol = e.id === garnie;
+    return e.type === 'bouton'
+      ? plaque('', gesteDuBouton(e), { icone: e.icone ? d.icone(e.icone) : undefined, numero: String(k + 1), armee: e.presse, fermee: e.refus !== null, survol, titre: survol ? '' : esc([e.refus ?? e.detail, MOTS.changer].filter(Boolean).join('\n')) })
+      : plaque('', `${designe('ligne', e.id)} data-a="garnir" aria-label="${MOTS.libre(k + 1)}"`, { numero: String(k + 1), vide: true, survol, titre: survol ? '' : MOTS.garnir });
+  }, (k) => ` data-menu="${esc(cases[k].id)}"`)}</div>`;
 }
+
+/** Les emplacements rapides d'un héros à sa fiche (`fiche.rapides`), les cases de la barre du tour (`rapidesDuTour`) :
+ *  chacune se presse pour s'ouvrir au volet, l'ouverte en lumière ; la libre est celle sans dessin. */
+export const rapidesDeLaFiche = (cases: readonly Bouton[], d: DessinsDeLHote): string =>
+  casesRapides(cases.map((e) => (e.icone ? e.libelle : '')), (k) => {
+    const e = cases[k];
+    return plaque('', `${gesteDuBouton(e)} aria-pressed="${e.presse}" aria-label="${e.icone ? esc(e.libelle) : MOTS.libre(k + 1)}"`, {
+      icone: e.icone ? d.icone(e.icone) : undefined, numero: String(k + 1), vide: !e.icone, survol: e.presse, titre: e.presse || e.apercu ? '' : esc(e.detail ?? MOTS.garnir),
+    });
+  });
 
 /** Ce qu'on range dans un emplacement rapide (`g`, `garnitureDuRapide` de l'hôte), ouvert au-dessus de lui : ses lignes, ses
  *  gestes et ses groupes, qui défilent sous son nom et la croix qui le referme ; ce qui ne se joue pas à cet instant,
@@ -396,7 +416,7 @@ export const FENETRE_DE_COMBAT = {
         termes: { zone: 'fenetre.corps', ids: ['terme/'] },
         cartes: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('reaction'), REGLAGE('corruption')('nature')] },
         cartesAuSurvol: { zone: 'fenetre.reglages', ids: [REGLAGE('chansonDeMarin')('chanson')] },
-        equipage: { zone: 'fenetre.reglages', ids: [REGLAGE('manoeuvreDuNavire')('virage'), REGLAGE('tirDeBatterie')('munition')] },
+        equipage: { zone: 'fenetre.reglages', ids: [REGLAGE('manoeuvreDuNavire')('virage'), REGLAGE('manoeuvreDuNavire')('distance'), REGLAGE('tirDeBatterie')('munition')] },
         reglages: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('arme'), REGLAGE_D_ATTAQUE('atoutOptionnel'), REGLAGE('cascade')('voie'), REGLAGE('test')('voie')] },
         testeurs: { zone: 'fenetre.reglages', ids: [REGLAGE('cascade')('participants'), REGLAGE('test')('participants'), REGLAGE('testEtendu')('participants')] },
         parade: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('armeDeParade')] },
@@ -414,7 +434,7 @@ export const FENETRE_DE_COMBAT = {
         issue: { zone: 'fenetre.corps', ids: ['issue'] },
         choix: { zone: 'fenetre.reglages', ids: CHOIX_EN_CARTES },
         localisation: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique')] },
-        bascules: { zone: 'fenetre.reglages', ids: ['deuxArmes', 'retenirSesCoups', 'feinte', 'empoigner', 'tourbillon', 'sansLaCorde'].map(REGLAGE_D_ATTAQUE) },
+        bascules: { zone: 'fenetre.reglages', ids: ['deuxArmes', 'retenirSesCoups', 'feinte', 'imposerLeDe', 'empoigner', 'tourbillon', 'sansLaCorde'].map(REGLAGE_D_ATTAQUE) },
       },
     },
 

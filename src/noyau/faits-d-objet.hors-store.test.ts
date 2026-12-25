@@ -246,7 +246,7 @@ describe('la Maladresse tirée (LDB 14 l.21-30)', () => {
   it('Incident de tir d’une arme d’équipe (MDG 12 l.464) : la fenêtre prévoit les Blessures du porteur, puis du servant exposé, que la validation applique', () => {
     const arme = { ...gourdin, trappingId: 'gourdin', qualities: [{ id: 'arme-d-equipe' }] } as Weapon;
     auCoeur5e();
-    tirer(arme, EXPLOSION, { mannedPoste: { crewIds: ['hilda', 'aide'], item: { kind: 'ranged' } } as never }, [mk('heros', 'aide', { advantage: elanFixe(1) })], INCIDENT_A_TIRER);
+    tirer(arme, EXPLOSION, { mannedPoste: { crewIds: ['hilda', 'aide'], item: { uid: 'piece', kind: 'ranged', qualities: [] } } as never }, [mk('heros', 'aide', { advantage: elanFixe(1) })], INCIDENT_A_TIRER);
     const attendus = [['objet', -1], ['blessures', -1], ['blessures', -1], ['avantage', -1]];
     expect(prevus()?.map(({ genre, valeur }) => [genre, valeur])).toEqual(attendus);
     g().jetValider('cascade');

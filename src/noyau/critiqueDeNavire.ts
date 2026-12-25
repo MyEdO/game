@@ -1,7 +1,7 @@
 /**
  * LE CRITIQUE D'UN NAVIRE À LA PORTE : sa Localisation, sa rangée, puis chaque dé que la rangée demande, une étape par
  * dé ; la rangée s'applique au dernier tombé, et le Critique suivant de la file s'ouvre derrière elle. Une chaîne pour la
- * bataille, la traversée et l'escale. MDG 13 l.568-584, l.656-702 ; MSRC 07 l.48-94 ; #6389
+ * bataille, la traversée et l'escale. MDG 13 l.568-584, l.656-702 ; MSRC 07 l.48-94 ; EER 014 l.49-103 ; #6389
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { seDeplace } from '../engine/coque';
@@ -30,6 +30,7 @@ import type { OrigineCritique } from '../engine/critical';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import { altitudePerdue, perdreDeLAltitude } from './airVoyageFlow';
 import { accueilDuMonde, pushStep, type TableStepDef } from './cascade';
 import { cloturer, drainPendingLog, emettreHorsSurete } from './combatEffects';
 import { journaliser } from './combatLog';
@@ -39,7 +40,8 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { actorIn, coqueParId, equipageApte } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
-import { navireVise } from './navireOps';
+import { brulerHorsDuRound } from './incendieDeCoque';
+import { navireVise, viderLaCaleHorsBataille } from './navireOps';
 import type { CascadeStep, CascadeStepMeta, DeviationCtx } from './pendings';
 import { jouerLesVictimes, subirUnProbleme } from './problemeDeVehicule';
 import { dieStep, stepPrecision, tableStep, testeurDOffice } from './rollSeam';
@@ -67,6 +69,8 @@ export interface FileDeCritiques {
   auteurId?: string;
   /** `parDefaut` : la localisation par défaut de la table de la coque, celle de tout Critique `aTirer` sans tirage. */
   file: readonly (NonNullable<DerivationDeTouche['emplacement']> | 'aTirer' | 'parDefaut')[];
+  /** Le côté de la coque d'où vient l'attaque, quand l'auteur de la file le connaît. EER 014 l.49 */
+  cote?: Parameters<typeof tableDeLocalisationDeNavire>[2];
   /** L'équipage n'encaisse rien de cette file. MDG 15 l.49-51 */
   equipageEpargne?: true;
   coup?: CoupSurLaCoque;
@@ -105,18 +109,24 @@ function coqueDeLaFile(get: Get, { coqueId }: FileDeCritiques): { coque: Combata
 /** La coque `coqueId` tient-elle la scène ou la bataille ? Celle du trajet porte le groupe. */
 const enScene = (etat: Jeu, coqueId: string | undefined): coqueId is string => coqueId !== undefined && !!actorIn(etat, coqueId);
 
-const porteurDeLEtape = (etat: Jeu, { coqueId }: FileDeCritiques) => (enScene(etat, coqueId) ? { actorId: coqueId } : { worldOwner: true });
+type EtapeDeCoque = (commun: { meta: CascadeStepMeta; actorId?: string; worldOwner?: boolean }, index: number) => BuiltCascadeStep | undefined;
 
-function pousser(get: Get, set: Set, f: FileDeCritiques, etape: (commun: { meta: CascadeStepMeta; actorId?: string; worldOwner?: boolean }, index: number) => BuiltCascadeStep | undefined): void {
+/** Met à la porte l'`etape` d'un dé de la coque `coqueId` : à elle quand elle tient la scène ou la bataille, au monde sinon. */
+export function pousserPourLaCoque(get: Get, set: Set, coqueId: string | undefined, meta: CascadeStepMeta, etape: EtapeDeCoque): void {
+  const porteur = enScene(get(), coqueId) ? { actorId: coqueId } : { worldOwner: true };
+  pushStep(set, (index) => etape({ ...porteur, meta: { differeLaSuite: true, ...meta } }, index), accueilDuMonde);
+}
+
+function pousser(get: Get, set: Set, f: FileDeCritiques, etape: EtapeDeCoque): void {
   const critiquesDeNavire = { ...f, file: f.file.map((tete) => (typeof tete === 'string' ? tete : { id: tete.id, ...(tete.piece === undefined ? {} : { piece: tete.piece }) })) };
-  pushStep(set, (index) => etape({ ...porteurDeLEtape(get(), f), meta: { differeLaSuite: true, critiquesDeNavire } }, index), accueilDuMonde);
+  pousserPourLaCoque(get, set, f.coqueId, { critiquesDeNavire }, etape);
 }
 
 /** OUVRE la file `f` à la porte : le premier dé que sa tête attend, ou, quand elle n'en attend aucun, son application puis
  *  la suite. Rend les entrées de ce qui s'est appliqué sans dé. */
 export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Applique {
   const [tete, ...reste] = f.file;
-  if (!tete) return [];
+  if (!tete) return get().battle ? [] : brulerHorsDuRound(get, set);
   const visee = coqueDeLaFile(get, f);
   if (!visee) return [entreeDeConsequencePerdue({ libelle: t('step.critiqueNavire') }, 'navire')];
   const { coque, equipage } = visee;
@@ -128,7 +138,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   if (tete === 'aTirer' && !table?.tirage && table?.parDefaut) return ouvrirLesCritiques(get, set, { ...f, file: ['parDefaut', ...reste] });
   if (tete === 'aTirer') {
     const vehicule = entreeDe('vehicles', coque.creatureId, cat);
-    const tableId = tableDeLocalisationDeNavire(table, vehicule ? rigDuNavire(vehicule, cat) : null);
+    const tableId = tableDeLocalisationDeNavire(table, vehicule ? rigDuNavire(vehicule, cat) : null, f.cote);
     if (!tableId) return sansTable();
     pousser(get, set, f, (commun, index) => tableStep({
       ...commun, id: `localisation-de-navire-${index}`, kind: 'localisationDeNavire', icon: 'journal/critique',
@@ -178,9 +188,18 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   }
   const { vessel, travelPlan, battle } = get();
   const moteurAtteint = moteursDuNavire(coque, cat).some(({ moteur }) => moteur.id === tete.id);
-  const deCampagne = f.coqueId === undefined || estLeNavireDeCampagne(coque, vessel);
   if (f.coqueId === undefined) coque.critEntriesSuffered = vessel?.criticals;
-  else if (enScene(get(), f.coqueId)) coque.criticalWounds = (coque.criticalWounds ?? 0) + 1;
+  const frappee = { ...coque, critEntriesSuffered: [...(coque.critEntriesSuffered ?? []), crit.critique.rangee.id] };
+  if (!des.has('altitudePerdue') && altitudePerdue(get, frappee, { id: 'altitudePerdue', worldOwner: true })) {
+    pousser(get, set, f, ({ meta, ...commun }, index) => altitudePerdue(get, frappee, {
+      ...commun, id: `altitude-perdue-${crit.critique.rangee.id}-${index}`,
+      stake: combatStakeRef('navire-critique', { entryId: crit.critique.rangee.id, entryCategory: crit.critique.rangee.category }, cat),
+      meta: { ...meta, opsDeCle: 'altitudePerdue' },
+    }));
+    return [];
+  }
+  const deCampagne = f.coqueId === undefined || estLeNavireDeCampagne(coque, vessel);
+  if (enScene(get(), f.coqueId)) coque.criticalWounds = (coque.criticalWounds ?? 0) + 1;
   const dejaSubis = coque.critEntriesSuffered?.length ?? 0;
   const voiesAvant = stacks(coque, VOIE_D_EAU, cat);
   const auMoteur = mecanicienDOffice(coque, equipage, tete.id, cat);
@@ -193,7 +212,9 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
       ...vessel, criticals: [...(vessel.criticals ?? []), ...neufs],
       ...(issue.perdues.length ? { upgrades: (vessel.upgrades ?? []).filter(({ id }) => !issue.perdues.some((p) => p.id === id)) } : {}),
     } });
+    applique.push(...viderLaCaleHorsBataille(get, set, coque, neufs));
   }
+  applique.push(...perdreDeLAltitude(get, set, coque, des.get('altitudePerdue') ?? 0));
   set(touchActors(get()));
   if (!enScene(get(), f.coqueId)) persistHullWounds(get, set, coque);
   const { crewHit } = issue;
@@ -246,8 +267,8 @@ function eprouverLeMoteur(get: Get, set: Set, coqueId: string, teste: RefDesigne
 }
 
 /** La file `f` dont la tête est appliquée : le coup qui l'a causée ne vaut que pour elle. */
-const suiteDeLaFile = ({ coqueId, auteurId, equipageEpargne }: FileDeCritiques, file: FileDeCritiques['file']): FileDeCritiques => ({
-  file, ...(coqueId === undefined ? {} : { coqueId }), ...(auteurId === undefined ? {} : { auteurId }), ...(equipageEpargne ? { equipageEpargne } : {}),
+const suiteDeLaFile = ({ coqueId, auteurId, cote, equipageEpargne }: FileDeCritiques, file: FileDeCritiques['file']): FileDeCritiques => ({
+  file, ...(coqueId === undefined ? {} : { coqueId }), ...(auteurId === undefined ? {} : { auteurId }), ...(cote ? { cote } : {}), ...(equipageEpargne ? { equipageEpargne } : {}),
 });
 
 /** La tête de la file, tombée sur l'Équipage. MDG 13 l.584 ; MDG 15 l.49-51 ; MSRC 07 l.70 */

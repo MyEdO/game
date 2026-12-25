@@ -9,6 +9,9 @@ import { rigDuNavire } from '../engine/shipBuild';
 import { ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc, type Possession } from '../engine/possession';
 import { itemLabel } from '../engine/items';
 import { humanizeFormula } from './codex/humanize';
+import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
+import { resolveQualities } from '../engine/qualities/dispatch';
+import { degatsSubis } from '../engine/repair';
 import { bulkCarriers, chargeDuNavireDeCampagne, espacesDEquipageOccupes, nomDuNavire, planDeTransfert } from './carriers';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { nomDeLaMarchandise } from './etatsDesLieux';
@@ -72,6 +75,7 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
   const modele = p && 'vehicleId' in p ? p.vehicleId : v?.vehicleId;
   const vehicule = modele ? entreeDe('vehicles', modele, cat) : undefined;
   const creature = p?.nature === 'bete' && 'id' in p.ref ? entreeDe('creatures', p.ref.id, cat) : undefined;
+  const piece = p?.nature === 'engin' ? p.exemplaire : undefined;
   const coque = vehicule?.hull?.char;
   const navire = vehicule?.ship;
   const prive = p?.nature === 'navire' ? p : undefined;
@@ -117,7 +121,8 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
     vehicule, bete, coque, choc: vehicule?.choc === undefined ? undefined : humanizeFormula(vehicule.choc, cat), navire, greement: navire && vehicule ? rigDuNavire(vehicule, cat) : null, prix: vehicule?.purchase?.price ?? creature?.purchase?.price,
     blessures: bien.blessures ?? (coque && { current: coque.B, max: coque.B }),
     traits: bete?.traits.map((x) => ({ ...x, icone: x.renvoi ? entreeDe('traits', x.renvoi.id, cat)?.icon : undefined }))
-      ?? traitsNavals(navire?.traits ?? []),
+      ?? (piece ? resolveQualities(piece, cat).map(({ id, instance, data }) => ({ libelle: qualityRefLabel(instance, cat), desc: data?.desc, icone: entreeDe('qualities', id, cat)?.icon })) : traitsNavals(navire?.traits ?? [])),
+    degatsSubis: piece && degatsSubis(piece),
     ameliorations: traitsNavals(prive?.upgrades ?? v?.upgrades ?? []),
     equipage: (prive?.crew ?? v?.crew ?? []).map((r) => ({ nom: entreeDe('crewRoles', r.roleId, cat)?.label, nombre: r.count })),
     espacesOccupes: v && espacesDEquipageOccupes(s, v, cat), vivres: v?.provisions?.reduce((n, l) => n + l.rations, 0),

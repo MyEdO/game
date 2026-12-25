@@ -5216,7 +5216,7 @@
           {
             "op": "incomingSpellDRMod",
             "amount": -3,
-            "auTest": true
+            "auTest": "plusForte"
           }
         ],
         "incompatible": [
@@ -6264,6 +6264,7 @@
     "type": "traits",
     "label": "Vol",
     "icon": "nautique/vent",
+    "marqueCouleur": "#8ab8e0",
     "indice": {
       "label": "Indice"
     },
@@ -12987,7 +12988,8 @@
     },
     "aura": {
       "rangeMeters": 10,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "passive": [
         {
           "op": "castingNumberMod",

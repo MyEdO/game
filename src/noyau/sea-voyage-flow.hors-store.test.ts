@@ -1297,6 +1297,24 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     expect(masque.mods).toEqual([{ label, dr: value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
   });
 
+  it('l’Orientation perd le malus du brouillard quand la Vigie et le Navigateur le percent tous deux (DPG 34 l.183)', () => {
+    const malus = (porteurs: number) => {
+      freshLighthouseState(1000, 'phare', 'brouillard');
+      const [vigie, navigateur] = get().party;
+      const talisman = { ...itemFromTrappingById('amulette', idsDeTest)!, uid: 'talisman', equipped: true, qualities: [{ id: 'rune-de-clairvoyance' }] };
+      set({ party: [
+        { ...vigie, shipRole: 'vigie' as const },
+        { ...navigateur, shipRole: 'navigateur' as const, skills: [...navigateur.skills, { id: 'orientation', characteristic: 'intelligence' as const, advances: 20 }] },
+      ].map((h, i) => (i < porteurs ? { ...h, items: [...(h.items ?? []), talisman] } : h)) });
+      get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
+      const etape = () => { const p = get().pendingCascade!; return p.participants[p.cursor]; };
+      for (let i = 0; i < 30 && etape().kind !== 'equipage-orientation'; i++) avanceEtapeCascade(get, () => 29);
+      expect(etape().kind).toBe('equipage-orientation');
+      return (etape().meta?.aggregateDRMods ?? []).map((m) => m.dr);
+    };
+    expect([malus(0), malus(1), malus(2)]).toEqual([[-2], [-2], []]);
+  });
+
   it('clocher : le Test de Perception est AUDITIF — la Vigie SOURDE y est pénalisée (MDG 13 l.351)', () => {
     const { phare } = premierJourDeMer(1, 'clocher');
     expect(phare).toBeTruthy();
@@ -1809,6 +1827,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] } } as never); // lancerLaScene remet le vessel de campagne — repose-le
   }
 
+  /** Deux coques séparées de `ecartEnCases` cases de bord à bord, la première en x = 1. */
   function abordageAvecCoques(ecartEnCases: number, metresPerTile = 1, alliees: AuthoredEnemy[] = [
     { vehicule: { id: 'cogue' }, side: 'allie', navireDeCampagne: true, pos: { x: 1, y: 5 } },
   ]) {
@@ -1816,9 +1835,11 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     scene.metresPerTile = metresPerTile;
     return avecRencontres(scene, [{
       id: 'enc-abordage',
-      enemies: [...alliees, { vehicule: { id: 'cogue' }, pos: { x: 1 + ecartEnCases, y: 5 } }],
+      enemies: [...alliees, { vehicule: { id: 'cogue' }, pos: { x: 1 + (COTE_DE_LA_COGUE - 1) + ecartEnCases, y: 5 } }],
     }]);
   }
+
+  const COTE_DE_LA_COGUE = 3;
 
   function jourDAbordageAvecVisibilite(visibilite: NonNullable<MeteoImposee['visibilite']>['id'], scene = abordageScene()) {
     freshAmbush(abordageMap, scene);
@@ -1904,11 +1925,11 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       ],
     });
     const catB = catalogueDeTest({ ...livreDe(catA), 'vehicles.json': [hostile, repli, { ...designee, ship, propulsions, hull: undefined }] });
-    const scene = avecRencontres({ ...emptyScene('ls-abordage', 17, 10), metresPerTile: 1 }, [{
+    const scene = avecRencontres({ ...emptyScene('ls-abordage', 19, 10), metresPerTile: 1 }, [{
       id: 'enc-abordage', enemies: [
         { vehicule: { id: repli.id }, side: 'allie', pos: { x: 3, y: 5 } },
         { vehicule: { id: designee.id }, side: 'allie', navireDeCampagne: true, pos: { x: 2, y: 5 } },
-        { vehicule: { id: hostile.id }, pos: { x: 13, y: 5 } },
+        { vehicule: { id: hostile.id }, pos: { x: 15, y: 5 } },
       ],
     }]);
     for (const catalogue of [catA, catB, catA]) {

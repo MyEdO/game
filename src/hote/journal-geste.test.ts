@@ -41,6 +41,7 @@ const GESTES: readonly GesteJoue[] = [
   { verbe: 'demanderLaPause', levee: true }, { verbe: 'demanderLaPause', levee: false },
   { verbe: 'renoncer', dr: 2 }, { verbe: 'entonner', chanson: codex }, { verbe: 'deblayer', obstacle: { category: 'riverPerils', id: 'peril-de-la-fixture-6998' } },
   { verbe: 'reparerLeCritique', critique: fixtureText('Critique'), pieces: 8, bois: 17 },
+  { verbe: 'remettreEnEtat', critique: fixtureText('Critique') }, { verbe: 'remettreEnEtat', critique: fixtureText('Critique'), materiel: { objet: { id: 'corde' }, restants: 2 } },
   ...(['faireFace', 'abandonner', 'ignorer', 'affronter'] as const).flatMap((choix) =>
     (['groupe', 'adversaires'] as const).map((camp) => ({ verbe: 'poursuite' as const, choix, camp, retardataire: F }))),
   { verbe: 'gener', cible: F, dr: -1 }, { verbe: 'laisserLesSiens' }, { verbe: 'continuerSansLesSiens' },

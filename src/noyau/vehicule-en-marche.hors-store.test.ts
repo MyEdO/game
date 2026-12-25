@@ -185,13 +185,13 @@ describe('le conducteur attaqué en mêlée', () => {
     expect(g().pendingAttack!.targetId).toBe(id);
     lesDesA(5, 30, () => { g().jetLancer('attaque'); });
     const d = g().pendingAttack!.result!.defenderDetail;
-    expect(annoncee, 'annoncée comme elle se jette').toBe(d?.substituteSkillId !== undefined);
-    return d?.substituteSkillId ?? d?.mode;
+    expect(annoncee, 'annoncée comme elle se jette').toBe(d?.competenceSubstituee !== undefined);
+    return d?.competenceSubstituee?.id ?? d?.mode;
   }
 
   it.each([[4, 'cocher', 'conduite-d-attelage'], [4, 'voyageur', 'parade'], [0, 'cocher', 'parade']])('à l’allure %i, l’IA défend le %s par %s', (allure, id, attendue) => {
     face(allure);
-    expect(bestDefenseMode(lu(id), cat(), g().battle!.combatants)).toBe(attendue === 'parade' ? 'parade' : 'social');
+    expect(bestDefenseMode(lu(id), cat(), g().battle!.combatants)).toBe(attendue === 'parade' ? 'parade' : 'substituee');
     expect(defense(id)).toBe(attendue);
   });
 
@@ -212,13 +212,13 @@ describe('le conducteur attaqué en mêlée', () => {
     if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', hero());
     lesDesA(5, 20, () => { g().jetLancer('attaque'); g().jetValider('attaque'); });
     const f = garanti(fenetreDeDefense(g()), 'défense', 'fenêtre');
-    expect(f.reaction!.options.map((o) => o.valeur).includes('social')).toBe(offerte);
-    expect(f.reaction!.choisie === 'social').toBe(offerte);
+    expect(f.reaction!.options.map((o) => o.valeur).includes('substituee')).toBe(offerte);
+    expect(f.reaction!.choisie === 'substituee').toBe(offerte);
     if (!offerte) return;
     g().jetRegler('defense', 'reaction', 'esquive');
-    g().jetRegler('defense', 'reaction', 'social');
+    g().jetRegler('defense', 'reaction', 'substituee');
     lesDesA(5, 20, () => { g().jetLancer('defense'); });
-    expect(g().pendingDefense!.result!.defenderDetail!.substituteSkillId).toBe('conduite-d-attelage');
+    expect(g().pendingDefense!.result!.defenderDetail!.competenceSubstituee).toEqual({ id: 'conduite-d-attelage' });
   });
 });
 

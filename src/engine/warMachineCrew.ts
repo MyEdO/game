@@ -8,8 +8,13 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { Weapon } from './types';
-import { qualityIndice } from './qualities/dispatch';
+import type { Combatant, ShipPoste, Weapon } from './types';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { hasWeaponGroupSkill } from './combat';
+import { crewedFireWeapon } from './crewedWeapon';
+import { mannedPosteWeapon } from './items';
+import { crewedTeamIndice, qualityIndice, type QualityCarrier } from './qualities/dispatch';
+import { exposedCrew } from './shipCritical';
 
 /** Dégradation d'une machine de guerre ADE II en sous-effectif. */
 export interface WarMachineCrewPenalty {
@@ -38,4 +43,29 @@ export function warMachineFireWeapon(weapon: Weapon, present: number, cat: Catal
   const required = warMachineCrewRequired(weapon, cat);
   if (required <= 0) return weapon;
   return warMachineCrewPenalty(present, required).incomplete ? { ...weapon, crewTeamIncomplete: true } : weapon;
+}
+
+/** L'équipe que demande une pièce, au moins un homme. ADE II 08 l.233 ; AA 10 l.230 */
+export const equipeDeLaPiece = (piece: QualityCarrier, cat: Catalogue): number => Math.max(1, warMachineCrewRequired(piece, cat), crewedTeamIndice(piece, cat));
+
+/** Les servants d'une pièce en état d'agir (`exposedCrew`), et parmi eux ceux qui ont la Compétence de son Groupe.
+ *  AA 10 l.146, l.230 ; MDG 12 l.442 */
+export interface ServiceDeLaPiece {
+  aptes: number;
+  qualifies: number;
+}
+
+/** Le service de `poste`, que `chef` commande, parmi `combatants` ; une pièce sans Groupe n'exige aucune Compétence. PUR. */
+export function serviceDeLaPiece(poste: ShipPoste, chef: Combatant, combatants: readonly Combatant[], cat: Catalogue): ServiceDeLaPiece {
+  const aptes = exposedCrew((poste.crewIds ?? []).flatMap((id) => combatants.find((c) => c.id === id) ?? []));
+  const engin = poste.item.weaponGroup ? mannedPosteWeapon(chef, poste, cat) : undefined;
+  return { aptes: aptes.length, qualifies: engin ? aptes.filter((c) => hasWeaponGroupSkill(c, engin, 'distance')).length : aptes.length };
+}
+
+/** `weapon` telle que la tire ce service : l'Arme d'équipe, la machine de guerre et les servants manquants. Partagé par le
+ *  tir d'une pièce et la bordée. MDG 12 l.448-460 ; ADE II 08 l.233 ; DPG 27 l.7 */
+export function armeServie(weapon: Weapon, { aptes, qualifies }: ServiceDeLaPiece, cat: Catalogue): Weapon {
+  const manquants = entreeDe('siegeEngines', weapon.trappingId, cat)?.malusParServant ? equipeDeLaPiece(weapon, cat) - qualifies : 0;
+  const servie = warMachineFireWeapon(crewedFireWeapon(weapon, qualifies, cat), aptes, cat);
+  return manquants > 0 ? { ...servie, servantsManquants: manquants } : servie;
 }

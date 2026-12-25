@@ -63,6 +63,7 @@ import { bonus, effectiveChar } from '../../engine/characteristics';
 import { porteurDeCritique } from '../../engine/critical';
 import { isUnarmed, paIgnoresParLaTouche } from '../../engine/items';
 import { woundsFromHit } from '../../engine/woundsCalc';
+import { combatantsWithinRadius } from '../monde/combatGeometry';
 import { typesDeLArme } from '../../engine/typesDeDegats';
 import { porteeEnCases } from '../../engine/grid';
 import { reculPerturbant } from '../combatPlacement';
@@ -104,7 +105,8 @@ function aurasCouvrant<T extends { radiusMeters: number }>(
       const aura = lire(e);
       if (!aura) continue;
       const r = porteeEnCases(aura.radiusMeters, echelleDe(scene));
-      if (distanceDeCombat(scene, w, target) <= r && distanceDeCombat(scene, w, attacker) > r) out.push(aura);
+      const couverts = combatantsWithinRadius(scene, w.pos, w.altitude, r, [target, attacker], undefined, (_centre, c) => distanceDeCombat(scene, w, c));
+      if (couverts.includes(target) && !couverts.includes(attacker)) out.push(aura);
     }
   }
   return out;
@@ -263,7 +265,7 @@ function absorptionDeLaCible(etat: LectureDeTouche['etat'], cible: Combatant, ca
   const resoudre = objetDuNarratif(etat.campaignNarratif, cat);
   for (const { op, objet } of attenuationsSubies(cible, 'blessures', cat)) {
     if (!objet) continue;
-    const pouvoir = pouvoirDeLObjet(objet, resoudre);
+    const pouvoir = pouvoirDeLObjet(objet, resoudre, cat);
     if (!pouvoir || estCharge(objet, pouvoir, etat.gameTime)) return { objet, dice: op.dice };
   }
   return undefined;

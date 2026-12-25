@@ -153,10 +153,12 @@ describe('Empreint de (Vent) (VDM 13 l.463-469)', () => {
     expect(drDe(poser([COMBAT]).maitre.id, 95)).toBe(NU.rate);
   });
 
-  it('le porteur seul y gagne +1, son familier empreint n’y ajoute rien', () => {
+  it('un porteur sans familier y gagne +1, et le groupe avec lui ; son familier empreint n’y ajoute rien', () => {
     const { maitre, autre } = poser([]);
+    const drs = () => [drDe(maitre.id, 31), drDe(autre.id, 31)];
+    expect(drs()).toEqual([NU.reussi, NU.reussi]);
     empreint(maitre.id);
-    expect([drDe(maitre.id, 31), drDe(autre.id, 31)]).toEqual([NU.reussi + 1, NU.reussi]);
+    expect(drs()).toEqual([NU.reussi + 1, NU.reussi + 1]);
     const avec = poser([COMBAT]);
     empreint(avec.maitre.id);
     expect(drDe(avec.maitre.id, 31)).toBe(NU.reussi + 1);
@@ -218,7 +220,7 @@ describe('la Compétence à la place d’une autre (VDM 13 l.469-485)', () => {
     const c = porteur('empreint-de-shyish', 'mort');
     const effraye = { ...porteur('empreint-de-hysh', 'lumiere'), id: 'effraye', psychState: [{ type: 'peur', sourceId: c.id, cause: 'intimider' }] } as unknown as Combatant;
     expect(combatSubstitute(c, effraye, 'defense', cat())).toEqual({ skillId: 'intimidation', value: 50 });
-    expect(substitutionJetee(c, 'intimidation', cat())).toMatchObject({ base: 50, label: 'Focalisation (Shyish)' });
+    expect(substitutionJetee(c, { id: 'intimidation' }, cat())).toMatchObject({ base: 50, label: 'Focalisation (Shyish)' });
   });
 
   it('une valeur propre meilleure reste, un autre Test aussi', () => {
@@ -264,7 +266,7 @@ describe('la donnée', () => {
     expect(domaines).toHaveLength(8);
     for (const d of domaines) {
       expect(entreeDe('talents', d.empreinte!.id, cat())!.aura).toEqual({
-        rangeMeters: 8, affects: 'chacun', sourceUnique: true, passive: [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: d.id }, bonus: 1, surReussite: true }],
+        rangeMeters: 8, affects: 'tous', porteurCompris: true, sourceUnique: true, passive: [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: d.id }, bonus: 1, surReussite: true }],
       });
     }
   });
@@ -272,6 +274,6 @@ describe('la donnée', () => {
   it('le Codex dit les deux auras', () => {
     const dit = (id: string) => categoryByKey('talents')!.items.find((i) => i.id === id)!.sections!.flatMap((s) => s.rows ?? []);
     expect(dit('assistant-magique')).toContainEqual({ t: 'text', text: 'projette une aura à 4 mètres à la ronde sur son maître : reçoit son Soutien de +20 aux Tests de Focalisation, Savoir (Magie), Langue (Magick), même sans la Compétence' });
-    expect(JSON.stringify(dit('empreint-d-aqshy'))).toContain('à 8 mètres à la ronde sur chacun, lui compris, une seule fois quel que soit le nombre de sources : ');
+    expect(JSON.stringify(dit('empreint-d-aqshy'))).toContain('à 8 mètres à la ronde sur les autres et lui-même, une seule fois quel que soit le nombre de sources : ');
   });
 });

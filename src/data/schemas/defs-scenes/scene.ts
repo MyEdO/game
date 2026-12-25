@@ -24,8 +24,6 @@ import {
   ambianceSchema,
   OBJETS_DU_PROJET,
   ouReserve,
-  coffreDePieceSchema,
-  posteSideSchema,
   qualiteDeReposSchema,
   rectDeCasesSchema,
   roleAmbiantSchema,
@@ -115,7 +113,9 @@ import { porteurDuProfil } from '../../../engine/trappingChoices';
 import { refusDesGabarits } from '../../../engine/gabaritsDeCreature';
 import { barreSchema } from '../grammaire/barreDeCombat';
 import { gabaritAppliqueSchema, type GabaritApplique } from '../grammaire/gabaritDeCreature';
-import { chargeLArme } from '../../../engine/items';
+import { munitionsRefusees } from '../../../engine/items';
+import { pieceMonteeSchema } from '../grammaire/deplacement';
+import { estUnAeronef } from '../../../engine/airNavigation';
 import { capDecorAdmis } from '../props.types';
 import { estUnNavireAPonts, refusDePoseDesPonts } from '../catalogue/poseDesPonts';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
@@ -150,9 +150,7 @@ export const restPlacesSchema = nommerChamps(z.strictObject({ auberge: z.boolean
 
 /** `AuthoredShipPoste` (`engine/types.ts`) — pièce d'artillerie MONTÉE, hydratée au spawn (`hydratePoste`, #222). MDG 12-13 */
 export const authoredShipPosteSchema = nommerChamps(z.strictObject({
-  engin: ref(idDe('engin', undefined, { nue: true })),
-  /** Absent : pivot libre (`inFireArc`). */
-  side: posteSideSchema.optional(),
+  ...pieceMonteeSchema.shape,
   cover: deckCoverSchema.optional(),
   /** `crewIds[0]` : le chef de pièce ; un personnage de la scène ou un héros du groupe (`idDActeur`, #5403). */
   crewIds: z.array(idDActeur(PERSONNAGES_DE_LA_SCENE)).optional(),
@@ -162,7 +160,6 @@ export const authoredShipPosteSchema = nommerChamps(z.strictObject({
   loaded: z.boolean().optional(),
   /** LDB 62 l.335 */
   reloadProgress: z.number().optional(),
-  ammo: coffreDePieceSchema.optional(),
   /** L'une des munitions du coffre. MDG 12 l.410-424 */
   selectedAmmo: ref('trapping', undefined, 'ammunition').optional(),
   anchor: ptSchema.optional(),
@@ -172,7 +169,7 @@ export const authoredShipPosteSchema = nommerChamps(z.strictObject({
   unParRound: z.literal(true).optional(),
   /** La station du véhicule où ses servants se tiennent. EW 16 l.17-31 */
   station: ref('station').optional(),
-}), { engin: { label: "pièce" }, side: { label: "côté" }, cover: { label: "couvert" }, crewIds: { label: "servants", texte: { regime: "technique" } }, chambered: { label: "munitions chambrées" }, loaded: { label: "chargée" }, reloadProgress: { label: "progression de la recharge" }, ammo: { label: "munitions", texte: { regime: "technique" } }, selectedAmmo: { label: "munition choisie" }, anchor: { label: "ancre" }, cout: { label: "prix du tir" }, unParRound: { label: "un seul tir par Round" }, station: { label: "station" } });
+}), { ...metaDesChamps(pieceMonteeSchema, { exigees: true }), cover: { label: "couvert" }, crewIds: { label: "servants", texte: { regime: "technique" } }, chambered: { label: "munitions chambrées" }, loaded: { label: "chargée" }, reloadProgress: { label: "progression de la recharge" }, selectedAmmo: { label: "munition choisie" }, anchor: { label: "ancre" }, cout: { label: "prix du tir" }, unParRound: { label: "un seul tir par Round" }, station: { label: "station" } });
 /** `SeatOccupant` (`noyau/monde/seating.ts`) — un RANG du groupe (jamais un id de héros) ou un PNJ de la scène. */
 export const seatOccupantSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('groupe'), rang: z.number() }), { kind: { label: "type"  }, rang: { label: "rang" } }),
@@ -380,14 +377,14 @@ export interface FauteDEntite { chemin: readonly (string | number)[]; message: s
 export const HORS_DE_LA_FICHE_DE_HEROS = ['optionals', 'randomChars', 'graineDuTirage', 'skills', 'talents', 'charAdvances', 'gabarits'] as const;
 
 /** L'entité que jugent les fautes croisées (`refusDeLEntite`). */
-export type EntiteAJuger = PnjAJuger & Pick<z.output<typeof baseDEntiteSchema>, 'facing'> & { combat?: Partial<Record<(typeof HORS_DE_LA_FICHE_DE_HEROS)[number], unknown>> } & Partial<Record<CorpsDuPersonnage | 'decor', { id: string }>> & { kind: string; calage?: { x: number; y: number }; postes?: readonly Pick<z.input<typeof authoredShipPosteSchema>, 'engin' | 'ammo' | 'selectedAmmo'>[] };
+export type EntiteAJuger = PnjAJuger & Pick<z.output<typeof baseDEntiteSchema>, 'facing'> & { altitude?: number } & { combat?: Partial<Record<(typeof HORS_DE_LA_FICHE_DE_HEROS)[number], unknown>> } & Partial<Record<CorpsDuPersonnage | 'decor', { id: string }>> & { kind: string; calage?: { x: number; y: number }; postes?: readonly Pick<z.input<typeof authoredShipPosteSchema>, 'engin' | 'ammo' | 'selectedAmmo'>[] };
 
 /** Les fautes CROISÉES de l'entité `ent` sous `cat`, que le raffinement de sa branche de `sceneEntitySchema` dit au parse,
  *  et que l'éditeur refuse à l'écriture (`sceneAvecLEntite`) : le type NOMMÉ (`porteurAbsent`, #877, #1882) ; d'un
  *  personnage, un corps au plus, une fiche de héros seule, qu'`heroDeFiche` assemble (`refusDeLaFiche`) et sans les champs
  *  de combat qu'elle ne lit pas (`HORS_DE_LA_FICHE_DE_HEROS`), le parcours de carrière au profil de sa créature de `cat` (`refusDuPnjDeCarriere`), le
- *  cap cardinal d'un navire à ponts de `cat` (`estUnNavireAPonts`, #3772) et chaque munition du coffre d'un poste que sa
- *  pièce de `cat` charge (`chargeLArme`) ; d'un décor, son calage dans sa case (#3731), le cap d'un décor volumique
+ *  cap cardinal d'un navire à ponts de `cat` (`estUnNavireAPonts`, #3772), l'altitude d'un aéronef seul (`estUnAeronef`) et chaque munition du coffre d'un poste que sa
+ *  pièce de `cat` charge (`munitionsRefusees`) ; d'un décor, son calage dans sa case (#3731), le cap d'un décor volumique
  *  (#1680 ligne 3 : `capDecorAdmis`, le marqueur `volume` de son type sous `cat`, `porteLeMarqueur`).
  *  Source unique. */
 export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[] {
@@ -418,11 +415,11 @@ export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[
     if (carriere) fautes.push({ chemin: ['carrieres'], message: carriere });
     if (estUnNavireAPonts(ent.vehicule?.id, cat) && ent.facing && !estCardinal(ent.facing))
       fautes.push({ chemin: ['facing'], message: `navire « ${ent.vehicule?.id} » au cap ${ent.facing} — un navire à ponts ne prend qu'un cap cardinal (N/E/S/O)` });
-    const objetDe = (id: string) => entreeDe('trappings', id, cat);
+    if (ent.vehicule && ent.altitude && !estUnAeronef(ent.vehicule.id, cat))
+      fautes.push({ chemin: ['altitude'], message: `véhicule « ${ent.vehicule.id} » à ${ent.altitude} pieds — seul un véhicule qui voyage par les airs commence en vol` });
     ent.postes?.forEach((p, rang) => {
-      const piece = { trappingId: p.engin.id, subType: entreeDe('siegeEngines', p.engin.id, cat)?.subType?.id };
-      for (const id of Object.keys(p.ammo ?? {})) {
-        if (!chargeLArme(objetDe, { trappingId: id, subType: objetDe(id)?.subType?.id }, piece, cat)) fautes.push({ chemin: ['postes', rang, 'ammo', id], message: `munition « ${id} » que la pièce « ${p.engin.id} » ne charge pas` });
+      for (const id of munitionsRefusees(p, cat)) {
+        fautes.push({ chemin: ['postes', rang, 'ammo', id], message: `munition « ${id} » que la pièce « ${p.engin.id} » ne charge pas` });
       }
       if (p.selectedAmmo && !(p.selectedAmmo.id in (p.ammo ?? {}))) fautes.push({ chemin: ['postes', rang, 'selectedAmmo'], message: `munition choisie « ${p.selectedAmmo.id} » hors du coffre du poste` });
     });
@@ -441,7 +438,7 @@ export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[
 const avecSesFautes = <S extends z.ZodType<EntiteAJuger>>(branche: S): S =>
   affinerAvecCatalogues(branche, (lire) => {
     const cat = lire.catalogueLu(
-      'vehicle', 'engin', 'trapping', 'creature', 'prop', 'skill', 'talent', 'quality', 'species', 'careerLevels.json', 'reglesOptionnelles.json',
+      'vehicle', 'voieDeDeplacement', 'engin', 'trapping', 'creature', 'prop', 'skill', 'talent', 'quality', 'species', 'careerLevels.json', 'reglesOptionnelles.json',
     );
     return (ent, ctx) => {
       for (const f of refusDeLEntite(ent, cat())) ctx.addIssue({ code: 'custom', path: [...f.chemin], message: f.message });
@@ -453,7 +450,7 @@ const avecSesFautes = <S extends z.ZodType<EntiteAJuger>>(branche: S): S =>
  *  (`CLES_DU_CORPS`, #1882, #2968). Le raffinement d'une branche dit ses fautes CROSS-CHAMP (`refusDeLEntite`). */
 export const sceneEntitySchema = z.discriminatedUnion('kind', [
   brancheDEntite('heroStart', {}, {}),
-  avecSesFautes(brancheDEntite('personnage', { creature: ref('creature').optional(), vehicule: ref('vehicle').optional(), engin: ref('engin').optional(), heros: ficheDeHerosSchema.optional(), mutations: refs('mutation').optional(), veilleLesMalades: z.literal(true).optional(), faction: ref('faction').optional(), important: z.literal(true).optional(), station: ref('station').optional() }, { creature: { label: "créature", texte: { regime: 'technique' } }, vehicule: { label: "coque", texte: { regime: 'technique' } }, engin: { label: "engin de siège", texte: { regime: 'technique' } }, heros: { label: "fiche de héros", hint: "Un PNJ créé façon PJ : sa fiche entière, sans corps, statbloc ni preset" }, mutations: { label: "mutations", texte: { regime: 'technique' } }, veilleLesMalades: { label: "veille les malades" }, faction: { label: "faction", texte: { regime: 'technique' } }, important: { label: "PNJ important", hint: "Échappe à la Mort subite des figurants ; sans effet sous la règle d’Aux Armes, où le Talent Chanceux en décide" }, station: { label: "station à bord", hint: "Où il se tient à bord du véhicule dont il est membre d’équipage", texte: { regime: 'technique' } } })),
+  avecSesFautes(brancheDEntite('personnage', { creature: ref('creature').optional(), vehicule: ref('vehicle').optional(), engin: ref('engin').optional(), heros: ficheDeHerosSchema.optional(), mutations: refs('mutation').optional(), veilleLesMalades: z.literal(true).optional(), faction: ref('faction').optional(), important: z.literal(true).optional(), station: ref('station').optional(), altitude: z.number().min(0).optional() }, { creature: { label: "créature", texte: { regime: 'technique' } }, vehicule: { label: "coque", texte: { regime: 'technique' } }, engin: { label: "engin de siège", texte: { regime: 'technique' } }, heros: { label: "fiche de héros", hint: "Un PNJ créé façon PJ : sa fiche entière, sans corps, statbloc ni preset" }, mutations: { label: "mutations", texte: { regime: 'technique' } }, veilleLesMalades: { label: "veille les malades" }, faction: { label: "faction", texte: { regime: 'technique' } }, important: { label: "PNJ important", hint: "Échappe à la Mort subite des figurants ; sans effet sous la règle d’Aux Armes, où le Talent Chanceux en décide" }, station: { label: "station à bord", hint: "Où il se tient à bord du véhicule dont il est membre d’équipage", texte: { regime: 'technique' } }, altitude: { label: "altitude (pieds)", hint: "Hauteur de vol de l’appareil et de son équipage au début du combat ; vide ou 0 : au sol" } })),
   avecSesFautes(brancheDuDecor),
 ]);
 

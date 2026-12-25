@@ -11,7 +11,6 @@ import {
   enumNomme,
   formuleSansTirageSchema,
   moneySchema,
-  posteDeSerieSchema,
   sizeCategorySchema,
 } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
@@ -25,10 +24,13 @@ import {
   marcheDuVehiculeSchema,
   stationDuVehiculeSchema,
   voieDuVehiculeSchema,
+  materielDuVehiculeSchema,
+  posteDeSerieSchema,
 } from '../grammaire/deplacement';
 import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
+import { munitionsRefusees } from '../../../engine/items';
 import { tractionSchema } from '../grammaire/route';
 import { navalTraitRefSchema, traitDeVehiculeSchema } from '../grammaire/reference';
 import { coqueDesPonts, defautsDesPonts, grilleDesPonts } from '../grammaire/carte-ascii';
@@ -126,10 +128,13 @@ const doc = document(
     voies: z.array(voieDuVehiculeSchema).min(1),
     /** Les propulsions de conception, de la préférée à la dernière. MDG 12 l.131-133 ; MDG 13 l.17-19 ; EDOC 07 l.233-243 */
     propulsions: z.array(z.union([nommerNoeud(profilDePropulsionSchema, { label: 'Par un équipage' }), nommerNoeud(profilDeTractionSchema, { label: 'Par des bêtes' })])).min(1).optional(),
-    /** L'artillerie de conception, qu'une entité de scène sans `postes` porte telle quelle. HEPG 11 l.52-76 ; TOS 23 l.9-17 */
+    /** L'artillerie de conception, qu'une entité de scène sans `postes` porte telle quelle. HEPG 11 l.52-76 ; TOS 23 l.9-17 ;
+     *  DPG 29 l.40, l.52-56 */
     postes: z.array(posteDeSerieSchema).min(1).optional(),
     /** MDG 13 l.568-582, l.656-756 ; MSRC 07 l.48-94 */
     tableDeCoque: ref('tableDeCoque').optional(),
+    /** EER 014 l.45 ; DPG 29 l.27 */
+    plafond: z.number().int().min(1).optional(),
     stations: z.array(stationDuVehiculeSchema).min(1).optional(),
     /** EW 16 l.11-15 */
     bords: listeCle(bordDuVehiculeSchema, 'id', { min: { taille: 1, message: 'au moins un bord' } }).optional(),
@@ -143,21 +148,23 @@ const doc = document(
     choc: formuleSansTirageSchema.optional(),
     /** EW 19 l.116 */
     defense: defenseDuVehiculeSchema.optional(),
+    /** EER 014 l.79, l.115 */
+    materiel: z.array(materielDuVehiculeSchema).min(1).optional(),
     /** Facette COQUE (entité à PV, `bodyShape` toujours `'vehicule'` dans les 22 entrées observées). */
     hull: nommerChamps(z.strictObject({
       char: nommerChamps(z.strictObject({ endurance: z.number(), B: z.number() }), { endurance: { label: "Endurance" }, B: { label: "Blessures" } }),
       bodyShape: z.literal('vehicule'),
       /** Côté N de l'empreinte de grille N×N (`footprintN`, `src/noyau/monde/footprint.ts`) ; absent = 1. */
       footprint: z.number().int().positive().optional(),
+      /** DPG 28 l.23 ; LDB 85 l.342-344 ; EW 19 l.118 ; EDOC 07 l.332 */
+      size: sizeCategorySchema.optional(),
       /** AA 10 l.23 ; AA 10 l.28-39 */
       couvertPenalty: couvertDifficultySchema.optional(),
       /** L'État qu'un Coup Critique laisse à la coque d'un véhicule routier. DPG 28 l.49, l.61 */
       critique: ref('etat').optional(),
-      /** EW 19 l.118 ; EDOC 07 l.332 */
-      taille: sizeCategorySchema.optional(),
       /** EW 19 l.114 */
       traits: z.array(traitDeVehiculeSchema).optional(),
-    }), { char: { label: "caractéristiques" }, bodyShape: { label: "forme" }, footprint: { label: "emprise" }, couvertPenalty: { label: 'Pénalité de Couvert' }, critique: { label: 'État d’un Coup Critique' }, taille: { label: 'Taille' }, traits: { label: 'Traits' } }).optional(),
+    }), { char: { label: "caractéristiques" }, bodyShape: { label: "forme" }, footprint: { label: "emprise" }, size: { label: 'Taille' }, couvertPenalty: { label: 'Pénalité de Couvert' }, critique: { label: 'État d’un Coup Critique' }, traits: { label: 'Traits' } }).optional(),
     /** Facette NAVIRE (profil naval MDG 12). */
     ship: nommerChamps(z.strictObject({
       crew: z.number(),
@@ -203,7 +210,9 @@ const doc = document(
     voies: { label: 'Voies', hint: 'Ce que le véhicule parcourt, la première hors d’un trajet et pour son quai ; Mouvement et longueur là où le livre les fixe', inverseCodex: true },
     propulsions: { label: 'Propulsions', hint: 'Ce qui le meut, de la préférée à la dernière : Mouvement et équipage minimum, ou nombre de bêtes, et Spécialisation', inverseCodex: true },
     tableDeCoque: { label: 'Table de coque', hint: 'Où porte un coup sur sa coque, et ses Blessures critiques ; vide : celle de sa voie' },
-    postes: { label: 'Artillerie de série', hint: 'Les pièces montées à chaque bord, que porte le navire placé sans les siennes', inverseCodex: true },
+    plafond: { label: 'Altitude maximum', hint: 'En pieds, sans aucun Critique ; vide : le véhicule ne vole pas' },
+    materiel: { label: 'Matériel de bord', hint: 'Ce que le véhicule garde à bord contre le feu et pour ses réparations, à l’état neuf', inverseCodex: true },
+    postes: { label: 'Artillerie de série', hint: 'Les pièces montées, leur côté, leur nombre et les munitions de chacune ; sans côté, la pièce tire de tous côtés. Les postes d’une scène les remplacent', inverseCodex: true },
     stations: { label: 'Stations', hint: 'Où l’on se tient à son bord, et combien y tiennent ; vide : sans limite', inverseCodex: true },
     bords: { label: 'Places à bord', hint: 'Combien de personnes de Taille Moyenne ou moins tiennent à l’intérieur et à l’extérieur ; vide : sans limite' },
     reserve: { label: 'Réserve', hint: 'La jauge que ses servants montent et descendent, et dont ses gestes se paient', inverseCodex: true },
@@ -213,7 +222,7 @@ const doc = document(
     defense: { label: 'Défense', hint: 'Comment il se défend en mêlée ; vide : il ne se défend pas, et se touche d’office à l’arrêt' },
     hull: {
       label: 'Facette Coque',
-      hint: 'Profil à PV de la coque : Endurance et Blessures, emprise et couvert, Taille et Traits quand elle en a',
+          hint: 'Profil à PV de la coque : Endurance et Blessures, emprise, Taille et couvert, et Traits quand elle en a',
     },
     ship: { label: 'Facette Navire', hint: 'Équipage, longueur et capacité du profil naval' },
     ponts: { label: 'Ponts', hint: 'Les cartes box-drawing des ponts, du plus bas au plus haut, puis la hauteur au-dessus de la flottaison de chaque glyphe de case' },
@@ -270,9 +279,15 @@ const doc = document(
         });
       }), (lire) => {
         const cat = lire.catalogueLu('propulsion', 'voieDeDeplacement', 'tableDeCoque');
+        const pieces = lire.catalogueLu('engin', 'trapping', 'weaponGroup');
         const competences = lire.specialisations('skill');
         return (v, ctx) => {
-          const { id, propulsions, voies, stations, tableDeCoque, ship } = v as { id: string; propulsions?: { propulsion: { id: string }; betes?: unknown; m?: number; spec?: string }[]; ship?: unknown; stations?: { station: { id: string } }[]; voies: { voie: { id: string } }[]; tableDeCoque?: { id: string } };
+          const { id, propulsions, voies, stations, tableDeCoque, ship, plafond, postes } = v as { id: string; postes?: z.infer<typeof posteDeSerieSchema>[]; plafond?: number; propulsions?: { propulsion: { id: string }; betes?: unknown; m?: number; spec?: string }[]; ship?: unknown; stations?: { station: { id: string } }[]; voies: { voie: { id: string } }[]; tableDeCoque?: { id: string } };
+          if (plafond === undefined && voies.some(({ voie }) => entreeDe('voiesDeDeplacement', voie.id, cat())?.procedure === 'air'))
+            ctx.addIssue({ code: 'custom', path: ['plafond'], message: `${id} : un aéronef sans altitude maximum` });
+          postes?.forEach((piece, i) => {
+            for (const munition of munitionsRefusees(piece, pieces())) ctx.addIssue({ code: 'custom', path: ['postes', i, 'ammo', munition], message: `${id} : munition « ${munition} » que la pièce « ${piece.engin.id} » ne charge pas` });
+          });
           const tables = tableDeCoque ? [tableDeCoque.id] : voies.map(({ voie }) => entreeDe('voiesDeDeplacement', voie.id, cat())?.tableDeCoque?.id);
           const aColonnes = tables.find((t) => entreeDe('tablesDeCoque', t, cat())?.tirage?.selon === 'propulsion');
           if (aColonnes !== undefined && !propulsions?.some(({ propulsion }) => entreeDe('propulsions', propulsion.id, cat())?.colonne))

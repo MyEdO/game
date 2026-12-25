@@ -1502,6 +1502,8 @@ Les Talents *Ambidextrous* et *Dual Wielder* atténuent ces pénalités (`CRB 03
 
 Cible de la seconde attaque : le livre ne la nomme pas (`CRB 036 l.214`). Lecture maison (#6163) : elle vise la cible de la première, dont *Parry* suppose les défenses compromises (`CRB 086 l.246`) ; si l'arme de l'autre main ne l'atteint plus, l'attaque n'est pas offerte.
 
+Une arme qui en vaut deux (la *Rune of Fury*, #7464). Lecture maison : avec *Dual Wielder*, elle offre une fois, après un coup de cette arme, l'attaque de la seconde arme sans Momentum, contre la même cible et à –2 SL (`CRB 021 l.232`, `CRB 036 l.214-215`).
+
 **Sources RAW** :
 - `CRB 036 l.211-215` — deux armes à une main ; Momentum dépensé pour attaquer de l'autre main ; –2 SL en main secondaire
 - `CRB 036 l.217` — *Ambidextrous*, *Dual Wielder*

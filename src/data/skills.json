@@ -2855,8 +2855,11 @@
         "source": {
           "book": "guide-des-nains",
           "page": 80,
-          "note": "DPG 21 l.11"
-        }
+          "note": "DPG 21 l.5, l.11"
+        },
+        "races": [
+          "nain"
+        ]
       },
       {
         "id": "sylvanie",
@@ -3166,6 +3169,15 @@
           "note": "TOS 17 l.185"
         },
         "pool": false
+      },
+      {
+        "id": "confrerie-de-grimnir",
+        "label": "Confrérie de Grimnir",
+        "source": {
+          "book": "guide-des-nains",
+          "page": 60,
+          "note": "DPG 20 l.247"
+        }
       }
     ],
     "descRef": {
@@ -3665,7 +3677,41 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 47,
-      "note": "VDM 03 « PSYCHOMÉTRIE (INT) »"
-    }
+      "note": "VDM 03 l.585, l.611"
+    },
+    "races": [
+      "humain"
+    ]
+  },
+  {
+    "id": "forgeage-de-runes",
+    "type": "skills",
+    "label": "Forgeage de runes",
+    "characteristic": "dexterite",
+    "acces": "avancee",
+    "specs": [],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dex-advanced",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "966485d2a69760ad"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80,
+      "note": "DPG 21 l.19-25"
+    },
+    "races": [
+      "nain"
+    ],
+    "secretDuMetier": true
   }
 ]

@@ -50,6 +50,7 @@ import type {
   IdDePanoplie,
   IdDeGarniture,
   IdDeCondition,
+  IdDeRuneDormante,
   IdDeFaveur,
   IdDActivite,
   IdDApparence,
@@ -208,6 +209,12 @@ export interface VerbesDeLaBarre {
   transmettreLaProtection: (allieId: IdDeCombattant) => void;
   /** Manœuvre navale (MDG 13) : ouvre la modale du Test de Navigation pour le navire que sert `crewId`. */
   manoeuvrerLeNavire: (crewId: IdDeCombattant) => void;
+  /** Le pilote actif fait prendre l'air à son aéronef, de son Mouvement (`changerDAltitude`). DPG 29 l.21, l.58 */
+  decoller: () => void;
+  /** Il le pose. DPG 29 l.21, l.58 */
+  sePoser: () => void;
+  /** L'actif choisit un foyer de la coque qui le porte et de quoi l'éteindre, puis joue son Test (`etapeDExtinction`). EER 014 l.79, l.105 */
+  eteindreLaCoque: () => void;
   /** Chanson de marin (Talent, MDG 09 l.32-40) : ouvre la modale du chanteur (choix de chanson + Test de Chant). */
   chanterLaChanson: (shipId: IdDeCombattant) => void;
   /** Annule TOUT le déplacement décomposé du Tour (R6) tant qu'aucune Action n'a été prise :
@@ -349,6 +356,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Ouvre ou ferme la visière du casque `uid` de son porteur : en combat, au prix de l'Action de l'actif qui le porte
    *  (`visiere` de `actions.json`). ADE3 25 l.34 */
   basculerLaVisiere: (uid: IdDObjet) => void;
+  /** Réveille contre 1 point de Chance la rune capricieuse `rune` de l'objet `uid`, que `porteurId` porte ou sert, jusqu'à la fin du
+   *  combat : à la pause de son premier Round, puis au Tour du porteur. DPG 33 l.60 */
+  reveillerLaRune: (porteurId: IdDeCombattant, uid: IdDObjet, rune: IdDeRuneDormante) => void;
   /** Range (`containerUid`) ou sort (null) un objet de son porteur d'un contenant (LDB 64). */
   rangerLObjet: (uid: IdDObjet, containerUid: IdDObjet | null) => void;
   /** Verse dans le solvant `uid` d'un héros une dose de son poison `doseUid`, dont il devient l'antidote. ZI 13 l.548 */
@@ -547,6 +557,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   proposerUnAccord: (compagnie: IdDeCompagnie, faction: IdDeFaction, accord: IdDAccord, doit: boolean) => void;
   traiterAvecUneFaction: (compagnie: IdDeCompagnie, faction: IdDeFaction, geste: import('./accords').GesteEnversUneFaction) => void;
   traiterAvecLeChef: (compagnie: IdDeCompagnie, chef: IdDeChef, geste: import('./chefs').GesteEnversUnChef) => void;
+  /** La compagnie `compagnie`, qui mène le siège de la place où elle campe, la somme de se rendre à `condition`. Refus DIT (`refusDeSommer`). EERC 102 l.45 ; MyEdO/game#7708 */
+  sommerLaPlace: (compagnie: IdDeCompagnie, condition: import('../engine/siegeDUnePlace').ConditionDeReddition) => void;
+  /** Elle rend à `condition` la place assiégée où elle est et dont elle commande la garnison. Refus DIT (`refusDeRendre`). EER 071 l.33 ; MyEdO/game#7708 */
+  rendreLaPlace: (compagnie: IdDeCompagnie, condition: import('../engine/siegeDUnePlace').ConditionDeReddition) => void;
   /** Fixe la solde des hommes en nombre de la compagnie `compagnie`, à demi quand `demie` (noyau/soldeDesTroupes). Refus DIT
    *  (`refusDeFixerLaSolde`). ADE II 08 l.55-56 */
   fixerLaSolde: (compagnie: IdDeCompagnie, demie: boolean) => void;
@@ -615,10 +629,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   ouvrirLePort: () => void;
   /** MDG 15 l.302-306 */
   ouvrirEntretienDuNavire: () => void;
-  /** Répare la coque au chantier (1 CO/Blessure, MDG 13 l.643) — journalise le résultat. */
+  /** Confie la coque au chantier du lieu. MDG 13 l.643 ; MSRC 7 l.111 ; EDOC 07 l.351-355 */
   reparerLeNavire: () => void;
-  /** Le groupe répare lui-même la coque au chantier : un Test de Métier, des pièces détachées (MDG 13 l.641-643). */
+  /** Le groupe répare lui-même la coque au chantier du lieu, par un Test de Métier. MDG 13 l.641-643 ; MSRC 7 l.109-111 ; EDOC 07 l.351-355 */
   reparerParLeGroupe: () => void;
+  /** Le groupe répare son appareil avec les moyens du bord. EER 014 l.115 ; DPG 28 l.25 */
+  reparerEnRoute: () => void;
   /** Carène en cale sèche (Salissures, MDG 13 l.150-159). */
   carenerLeNavire: () => void;
   /** Installe une Amélioration navale (coût par bande de Taille, MDG 12). */

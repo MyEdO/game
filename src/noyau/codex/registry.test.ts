@@ -580,6 +580,38 @@ describe('Codex registry — LOT 1 #422 (famille NAVALE : Ports, Progression, Na
     expect(item.sections?.some((s) => s.title === 'Tourbillons')).toBe(true);
   });
 
+  it('la fiche d’une table de coque tirée selon le côté montre ses trois colonnes (EER 014 l.53-58)', () => {
+    const item = categoryByKey('tablesDeCoque')!.items.find((i) => i.id === 'dirigeable')!;
+    const tirage = item.sections?.find((s) => s.title === t('codex.fiche.tirageDeLaLocalisation'));
+    expect(tirage?.rows.map((r) => (r.t === 'kv' ? [r.k, r.v] : r))).toEqual([
+      ['01–50', 'Avant : coque · Côté : ballon · Arrière : moteur'],
+      ['51–60', 'Avant : pont · Côté : pont · Arrière : pont'],
+      ['61–70', 'Avant : moteur · Côté : moteur · Arrière : coque'],
+      ['71–00', 'Avant : ballon · Côté : coque · Arrière : ballon'],
+    ]);
+  });
+
+  it('la fiche d’une table de coque dit son feu : ce qui ne brûle pas, où il se répand, ce qu’il gâte (EER 014 l.68-105)', () => {
+    const feu = categoryByKey('tablesDeCoque')!.items.find((i) => i.id === 'dirigeable')!.sections?.find((s) => s.title === t('codex.feu.titre'));
+    expect(feu?.rows.map((r) => (r.t === 'kv' ? [r.k, r.v] : r))).toEqual([
+      ['Ne brûlent pas', 'moteur'],
+      ['coque', 'prend feu si : La cale porte ce qui y brûle · gagne : pont · gâte 1 Enc de Charbon par État et par Round'],
+      ['pont', '−1 au dé · gagne : coque (+1 État)'],
+      ['ballon', 'prend feu si : La partie a déjà un Critique · à atteindre : Athlétisme · Intermédiaire (+0) · −1 au dé · gagne : pont'],
+    ]);
+  });
+
+  it('la fiche d’une table de coque dit qui une Explosion prend, et l’Esquive selon son Indice (EER 014 l.85-93)', () => {
+    const souffle = (id: string) => categoryByKey('tablesDeCoque')!.items.find((i) => i.id === id)!.sections?.find((s) => s.title === t('codex.souffle.titre'));
+    expect(souffle('dirigeable')?.rows.map((r) => (r.t === 'kv' ? [r.k, r.v] : r))).toEqual([
+      ['Touche, au coup porté sur : pont', 'Pont'],
+      ['Esquive, Explosion 1–2', 'Accessible (+20)'],
+      ['Esquive, Explosion 3–4', 'Intermédiaire (+0)'],
+      ['Esquive, Explosion 5+', 'Complexe (−10)'],
+    ]);
+    expect(souffle('navire')).toBeUndefined();
+  });
+
   it('la fiche « Météo de la Mer des Griffes » (dataset-OBJET, MDG 13) projette le tirage quotidien + Vents', () => {
     const cat = categoryByKey('seaWeather')!;
     expect(cat.items).toHaveLength(1);
@@ -839,7 +871,8 @@ describe('Codex — Demeures célestes', () => {
 describe('la fiche d’un véhicule dit ce qu’il brûle et le savoir de son pilote (EER 014 l.7, l.43 ; DPG 29 l.52, l.66)', () => {
   it.each([
     ['dirigeable-petit', ['7 Enc de Charbon par 6 h'], '−3 DR sans Savoir (Ingénierie)'],
-    ['gyrocoptere', ['Réservoir de 8 h'], undefined],
+    ['gyrocoptere', ['Réservoir de 8 h, 4 h quand la pièce Canon à vapeur (DPG) tire à répétition'], undefined],
+    ['gyrocoptere-au-canon-a-soufre', ['Réservoir de 8 h'], undefined],
     ['diligence', undefined, undefined],
   ])('%s', (id, carburant, savoir) => {
     const fiche = codexLookupById('vehicles', id)!;

@@ -70,7 +70,7 @@ const coqueAvecPostes = ([un, deux]: string[]): Combatant => combattantDeTest({
 describe('coup à l’équipage — le JET vit dans le nœud `test` du Flow (#1657 B2c)', () => {
   it('les porteurs sont LUS par la grammaire partagée, et chacun dit ce qu’il est', () => {
     const tous = coups();
-    expect(tous.length, 'la sonde mesure quelque chose').toBe(28);
+    expect(tous.length, 'la sonde mesure quelque chose').toBe(29);
     expect(tous.filter((c) => c.hit.test).map((c) => c.id)).toEqual([
       // Les CINQ rangées du gréement MDG (l.711/l.714/l.715/l.717/l.718) : « sous peine de tomber »
       // — leur échec fait CHUTER (op `fall`, hauteur au livre l.684), #1657 B3-2b-c.
@@ -78,6 +78,7 @@ describe('coup à l’équipage — le JET vit dans le nœud `test` du Flow (#16
       'coque-degradee', 'gouvernail-endommage', 'quille-dechiquetee', 'gouvernail-brise',
       'bancs-disperses', 'bancs-fracasses', 'canon-detache', 'fuite-de-vapeur',
       'greement-fluvial', 'superstructure-fluvial', 'fuite-de-vapeur-fluvial',
+      'pont-aerien',
     ]);
     // Aucun Test appelé par le livre → pas de nœud : MSRC 07 l.82 « les échardes infligent +5 Dégâts
     // aux rameurs », MSRC 07 l.86 « … au timonier », EDOC 07 l.343, l.347, MDG 12 l.313-349, MSRC 12 l.255-265, EW 17 l.24-40.
@@ -156,7 +157,7 @@ describe('coup à l’équipage — le moteur DÉSIGNE et REND, il ne roule plus
 
   it('ENJEU posé par le producteur : chaque nœud renvoie à SA rangée, dans la catégorie des rangées de coque', () => {
     const mesures = coupsResolus().filter(({ resolu }) => resolu.crewHit?.test);
-    expect(mesures.length, 'la sonde du producteur n’a rien mesuré').toBe(16);
+    expect(mesures.length, 'la sonde du producteur n’a rien mesuré').toBe(17);
     for (const { fichier, id, resolu } of mesures) {
       const stake = resolu.crewHit!.test!.test.stake;
       if (!stake || !('key' in stake)) throw new Error(`${fichier}/${id} : nœud sans enjeu de catalogue`);

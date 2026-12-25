@@ -113,7 +113,7 @@ export function jouerLesVictimes(get: Get, set: Set, { id, victimes, ops, ctx, t
 function eprouver(get: Get, set: Set, id: string, victimes: readonly Combatant[], test: FlowTestNode, ctx: OpsCtx, horsOrdres: true | undefined): void {
   pushStep(set, (index) => {
     const bande = bandeTriggeredTest(get, set, [...victimes], test, `${id}-${index}`, ctx);
-    return horsOrdres && bande ? { ...bande, meta: { ...bande.meta, horsOrdres } } : bande; // MDG 12 l.326-328
+    return bande && { ...bande, meta: { ...bande.meta, differeLaSuite: true, ...(horsOrdres ? { horsOrdres } : {}) } }; // MDG 12 l.326-328
   }, accueilDuMonde);
 }
 

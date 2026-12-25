@@ -51,7 +51,7 @@ const CAT = (() => {
   const navire = (id: string, propulsions: { propulsion: { id: string }; m: number; crew: number }[]) => ({
     ...vehiculeDuLivreDeTest(id), voies: [{ voie: { id: 'maritime' } }, { voie: { id: 'fluvial' } }],
     hull: { char: { endurance: 30, B: 400 }, bodyShape: 'vehicule' },
-    ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 2000, traits: [] }, propulsions,
+    manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 2000, traits: [] }, propulsions,
   });
   return catalogueDeTest({
     ...base,

@@ -17,7 +17,6 @@ import { draineCascade } from './cascade.testkit';
 import { areaTargets } from './combatArea';
 import { donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { buildAiInput, castTargetSightBlocked, firedAttackBlock, previewAttack } from './combatFlow';
-import { pointDeVueDe } from './monde/lineOfSight';
 import { availableAttacks } from './combatManeuvers';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
@@ -252,7 +251,7 @@ describe('le bord fermé et la trappe (EW 16 l.11-15 ; EW 19 l.11-16)', () => {
       return [
         firedAttackBlock(banc.getState, a, h)?.motif ?? null,
         autourDe(h).includes('h0'),
-        castTargetSightBlocked(banc.getState, a, pointDeVueDe(a, a.pos!), h),
+        castTargetSightBlocked(banc.getState, a, h),
       ];
     };
     expect(bloque()).toEqual(['bordFerme', false, true]);

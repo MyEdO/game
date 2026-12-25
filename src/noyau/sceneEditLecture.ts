@@ -110,6 +110,7 @@ import { champsDeclares, choixDuNoeud, formeAuPoint, recordDuNoeud, type ChoixDu
 import { valeurNeuveDe, variantesAChoisir } from './valeursNeuves';
 import { cleDuTrait, isOptionalNote } from '../engine/statEntry';
 import { chargeLArme, gabaritDObjet } from '../engine/items';
+import { estUnAeronef } from '../engine/airNavigation';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { stationOuverte } from '../engine/shipCritical';
 import { shipOfCrew } from './monde/shipPostes';
@@ -759,7 +760,7 @@ function choixDuTirage(ent: SceneEntity, { projet: { narratif }, catalogue }: Ca
  *  (`dialoguesDeLaScene`) ; chaque objet de son inventaire d'auteur, à son port, son nombre et sa somme
  *  (`objetDAuteurSchema`, MyEdO/game#5816) ; ses sorts choisis s'il en porte, ou si sa fiche (`ficheEditee`)
  *  ouvre une liste de sorts (`listesDeSorts`) sans imprimer les siens (`sortsImprimes`) ; d'une coque, son véhicule,
- *  ses Améliorations et ses postes (MDG 12) ; d'un membre d'équipage, sa station ; d'un PNJ créé façon PJ, sa fiche de héros, sans ce qui en est exclu
+ *  ses Améliorations, ses postes (MDG 12) et, d'un aéronef ou s'il en porte une, son altitude ; d'un membre d'équipage, sa station ; d'un PNJ créé façon PJ, sa fiche de héros, sans ce qui en est exclu
  *  (`HORS_DU_FORMULAIRE_DU_HEROS`) ; d'un PNJ de carrière (`parcoursDe`), aucun de ses profils d'auteur (`PROFILS_D_AUTEUR`),
  *  et son apparence sans tenue (`APPARENCE_DU_PNJ_DE_CARRIERE`). */
 function champsDuPersonnage(ent: SceneEntity, { scene, projet: { narratif }, catalogue }: CadreDuPorteur): CheminsOfferts {
@@ -767,7 +768,8 @@ function champsDuPersonnage(ent: SceneEntity, { scene, projet: { narratif }, cat
   const dialogue = ent.dialogueId !== undefined || dialoguesDeLaScene(scene).size ? [['dialogueId']] : [];
   const fiche = ent.combat?.spells?.length ? undefined : ficheEditee(ent, narratif, catalogue);
   const sorts = ent.combat?.spells?.length || (fiche && !sortsImprimes(fiche.porteurDeFiche, catalogue) && listesDeSorts(fiche, catalogue).length) ? [SORTS_CHOISIS] : [];
-  const coque = ent.vehicule ? [['vehicule'], ['upgrades'], ['postes']] : [];
+  const vol = ent.vehicule && (ent.altitude !== undefined || estUnAeronef(ent.vehicule.id, catalogue)) ? [['altitude']] : [];
+  const coque = ent.vehicule ? [['vehicule'], ['upgrades'], ['postes'], ...vol] : [];
   const bord = ent.station || shipOfCrew(scene.entities, ent.id) ? [['station']] : [];
   const tenus = Object.keys(ent.inventaire ?? {}).map((id) => ['inventaire', id]);
   const champs = [...preset, ...dialogue, ...CHAMPS_DU_PERSONNAGE, ...tenus, ...sorts, ...coque, ...bord];

@@ -22,14 +22,14 @@ import { ecartsDeCouverture, enumNomme, periodeDHorlogeSchema, plageSchema } fro
 export const file = 'jauges.json';
 export const famille = 'entite';
 
-const porteurDeJaugeSchema = enumNomme({ navire: 'Navire', personnage: 'Personnage', lieu: 'Lieu', vehicule: 'Véhicule', chef: 'Chef', avisDeChef: 'Avis d’un chef sur une compagnie', relation: 'Une faction envers une autre' });
+const porteurDeJaugeSchema = enumNomme({ navire: 'Navire', personnage: 'Personnage', lieu: 'Lieu', pays: 'Pays d’un lieu', vehicule: 'Véhicule', chef: 'Chef', avisDeChef: 'Avis d’un chef sur une compagnie', relation: 'Une faction envers une autre' });
 
 /** Les porteurs qui lisent chaque champ réservé d'une jauge. */
 const RESERVES: Readonly<Record<string, readonly z.output<typeof porteurDeJaugeSchema>[]>> = {
-  gatedByRule: ['personnage', 'chef', 'avisDeChef', 'relation'], onlyGroups: ['personnage'], revueA: ['personnage'], effects: ['personnage', 'vehicule'], surete: ['vehicule'], remiseAuCombat: ['vehicule'],
+  gatedByRule: ['personnage', 'chef', 'avisDeChef', 'relation', 'pays'], onlyGroups: ['personnage'], revueA: ['personnage'], effects: ['personnage', 'vehicule'], surete: ['vehicule'], remiseAuCombat: ['vehicule'],
 };
 /** Les porteurs dont la partie constate ce qui leur arrive. */
-const CONSTATES = { lieu: 'lieu', chef: 'chef', avisDeChef: 'chef', relation: 'relation' } as const;
+const CONSTATES = { lieu: 'lieu', pays: 'lieu', chef: 'chef', avisDeChef: 'chef', relation: 'relation' } as const;
 
 /** L'effet déclenché d'une jauge : celle d'un véhicule y ouvre un Critique de coque. EW 18 l.13 */
 const effetDeJauge = mecaniqueDe({ ...REGIMES_DES_EFFETS_DECLENCHES, critiquesDeCoque: 'admis' }).triggeredEffect;
@@ -77,7 +77,7 @@ const doc = document(
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
       const { id, porteur, base, surete, uneFois, effects, cadence, revueA, facteurs, circonstances, paliers } = v as {
         id: string; porteur: z.output<typeof porteurDeJaugeSchema>; base: number; surete?: z.output<typeof plageSchema>; effects?: { trigger: string; on: unknown; flow: unknown }[]; uneFois?: true; cadence?: unknown; revueA?: unknown; facteurs: { id: string; groupe?: string }[]; circonstances?: { fait: ConstatDeJauge; caractere?: unknown; facteur: { id: string } }[];
-        paliers?: { id: string; min: number | null; max: number | null; passive?: unknown; parRole?: unknown; conduite?: unknown; attitude?: Attitude; parAge?: z.output<typeof palierDeJaugeSchema>['parAge'] }[];
+        paliers?: { id: string; min: number | null; max: number | null; passive?: unknown; parRole?: unknown; conduite?: unknown; attitude?: Attitude; pays?: unknown; parAge?: z.output<typeof palierDeJaugeSchema>['parAge'] }[];
       };
       for (const [champ, porteurs] of Object.entries(RESERVES)) {
         if (champ in v && !porteurs.includes(porteur)) ctx.addIssue({ code: 'custom', path: [champ], message: `Ce champ ne vaut que pour une jauge de ${porteurs.map((p) => libelleDeValeur(porteurDeJaugeSchema, p).toLowerCase()).join(' ou de ')}.` });
@@ -108,6 +108,7 @@ const doc = document(
         if (p.parRole && porteur !== 'navire') ctx.addIssue({ code: 'custom', path: ['paliers', i, 'parRole'], message: 'Seule une jauge de navire donne des effets aux titulaires de rôles.' });
         if (p.conduite && porteur !== 'chef' && porteur !== 'avisDeChef') ctx.addIssue({ code: 'custom', path: ['paliers', i, 'conduite'], message: 'Seule une jauge de chef règle la conduite d’un chef.' });
         if (p.attitude && porteur !== 'relation') ctx.addIssue({ code: 'custom', path: ['paliers', i, 'attitude'], message: 'Seule une jauge de relation dit une attitude entre factions.' });
+        if ((p.pays !== undefined) !== (porteur === 'pays')) ctx.addIssue({ code: 'custom', path: ['paliers', i, 'pays'], message: 'Chaque palier d’une jauge de pays, et lui seul, dit ce que la guerre fait du lieu.' });
         if (!p.parAge) return;
         const refuser = (message: string) => ctx.addIssue({ code: 'custom', path: ['paliers', i, 'parAge'], message });
         if (porteur !== 'personnage') refuser('Seul un personnage a un âge.');

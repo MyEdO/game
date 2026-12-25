@@ -83,7 +83,7 @@ import {
 import { effetsAgissants, memeSource } from './suspension';
 import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
-import { eviterLePremier } from './premierEvite';
+import { eviterLePremier, eviteToujours } from './premierEvite';
 import { featuresOf } from './combatFeatures/talents';
 import type {
   GameOp,
@@ -352,7 +352,7 @@ export function difficulteDeLEtat(inst: ConditionInstance, cat: Catalogue): Diff
   return rang(pire) > rang(defaut) ? pire : undefined;
 }
 
-export type PoseDEtat = Pick<ConditionInstance, 'derivedFrom'> & Omit<Entrave, 'sourceId'> & Pick<PionLie, 'armeQuiEntrave' | 'difficulte' | 'blesse'> & ConditionLocks & {
+export type PoseDEtat = Pick<ConditionInstance, 'derivedFrom'> & Omit<Entrave, 'sourceId'> & Pick<PionLie, 'armeQuiEntrave' | 'difficulte' | 'blesse' | 'emplacement'> & ConditionLocks & {
   critiqueId?: string;
   regenerable?: string;
   pionDistinct?: true;
@@ -422,9 +422,12 @@ function poserEtatSansBascule(
 }
 
 /** Les `value` pions de l'État `id` que gagne `c`, un de moins à chaque gain qu'une de ses capacités réduit (`gainReduit`),
- *  sinon au premier d'une période (`premierEvite`), puis multipliés (`gainMultiplie`). CRB 021 l.332, l.624 ; ADE II 04 l.485, l.503 ; RM 48 l.380 */
+ *  sinon au premier d'une période (`premierEvite`), puis multipliés (`gainMultiplie`) ; aucun d'un État
+ *  qu'il évite toujours. CRB 021 l.332, l.624 ; ADE II 04 l.485, l.503 ; DPG 34 l.201 ; RM 48 l.380 */
 function pionsDuGain(c: Combatant, id: string, value: number, pose: PoseDEtat, cat: Catalogue): number {
-  if (value <= 0 || pose.derivedFrom) return value;
+  if (value <= 0) return value;
+  if (eviteToujours(c, { quoi: 'etat', id }, cat)) return 0;
+  if (pose.derivedFrom) return value;
   const reduit = featuresOf(c, cat).some(({ def }) => def.gainReduit?.etats.some((r) => r === id)) || eviterLePremier(c, { quoi: 'etat', id }, cat);
   const facteur = opsDuPorteur(c, 'gainMultiplie', cat).reduce((n, o) => (o.etat.id === id ? n * o.facteur : n), 1);
   return (reduit ? value - 1 : value) * facteur;
@@ -483,7 +486,7 @@ function entraveDeLaPose({ escapeStrength, escapeThreshold, entangleOnFail, stru
 function poserLesPions(
   c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, dureeDeLaPose: DureeDeLaPose | undefined, cat: Catalogue, suites: Applique,
 ): void {
-  const { armeQuiEntrave, difficulte, derivedFrom, source, blesse, regenerable } = pose;
+  const { armeQuiEntrave, difficulte, derivedFrom, source, blesse, emplacement, regenerable } = pose;
   const etats = inscriptible(c).conditions;
   const existing = etats.find((x) => x.id === id);
   // CRB 038 l.111+114+117+155 ; LDB 18 l.74
@@ -528,12 +531,12 @@ function poserLesPions(
     if (!inst.critiquesLies?.includes(pose.critiqueId)) (inst.critiquesLies ??= []).push(pose.critiqueId);
   }
   if (!derivedFrom && etatNonCumulable(id, cat)) lierLePionUnique(existing ?? etats[etats.length - 1], source, partage, regenerable);
-  if (parPion && (echeance || verrou || pose.critiqueId || armeQuiEntrave != null || source || entrave || difficulte || blesse || regenerable)) {
+  if (parPion && (echeance || verrou || pose.critiqueId || armeQuiEntrave != null || source || entrave || difficulte || blesse || emplacement || regenerable)) {
     const inst = existing ?? etats[etats.length - 1];
     const fin = natifs(inst);
     for (let rang = fin - value + 1; rang <= fin; rang++) {
       (inst.pionsLies ??= []).push({ rang, ...(pose.critiqueId && { critiqueId: pose.critiqueId }), ...verrou, ...echeance,
-        ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source }), ...(entrave && { entrave }), ...(difficulte && { difficulte }), ...(blesse && { blesse }), ...(regenerable && { regenerable }) });
+        ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source }), ...(entrave && { entrave }), ...(difficulte && { difficulte }), ...(blesse && { blesse }), ...(emplacement && { emplacement }), ...(regenerable && { regenerable }) });
     }
   }
   if (id === COND.hemorragique || id === COND.inconscient) {
@@ -1358,7 +1361,7 @@ function dansSonTerrain(op: PassiveMod['op'], milieux: () => readonly string[], 
  *  les auras de Trait (`lignesDAura`). CRB 071 l.507 ; CRB 074 l.39 ; CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 ;
  *  CRB 115 l.11, l.96, l.292 */
 export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue, milieux: () => readonly string[] = () => []): LigneDeDR[] {
-  const passifs = [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? []).filter((m) => !estAuraDeTrait(m))].flatMap((m) => {
+  const passifs = [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? []).filter((m) => !m.kind && !estAuraDeTrait(m))].flatMap((m) => {
     if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || !etatScopeApplies(m.op, ctx, cat) || !dansSonTerrain(m.op, milieux, cat)) return [];
     const { label, ref } = passivePartLine(m, m.op.amount, cat);
     return [{ label, dr: m.op.amount, famille: 'jet' as const, ref }];
@@ -1374,7 +1377,7 @@ const estAuraDeTrait = (m: PassiveMod): boolean => m.src?.category === 'traits';
  *  LDB 85 l.262 ; CRB 115 l.96 */
 function lignesDAura(c: Combatant, unite: 'dr' | undefined, ctx: EtatTestCtx, cat: Catalogue): Extract<ModLine, { value: number }>[] {
   return retenirParPool((c.passifsProjetes ?? []).flatMap((m) =>
-    (m.op.op === 'testMod' && m.op.unite === unite && m.op.characteristic == null && (!unite || estAuraDeTrait(m)) && (!m.op.movementOnly || impliqueDeplacement(ctx, cat)) && etatScopeApplies(m.op, ctx, cat)
+    (!m.kind && m.op.op === 'testMod' && m.op.unite === unite && m.op.characteristic == null && (!unite || estAuraDeTrait(m)) && (!m.op.movementOnly || impliqueDeplacement(ctx, cat)) && etatScopeApplies(m.op, ctx, cat)
       ? [{ label: srcLabel(m.src, t('cond.natureAura'), cat), value: m.op.amount, famille: 'jet' as const, ref: m.src, pool: 'aura' }] : [])))
     .map(({ pool: _pool, ...ligne }) => ligne);
 }
@@ -2023,7 +2026,7 @@ export function horsDeCombatParMortSubite(c: Combatant, cat: Catalogue = catalog
  *  terrassé (LDB 18 l.15). Une Structure ou une coque à 0 reste en jeu (AA 10 l.114, MDG 13 l.656, MSRC 07 l.74). */
 export function estTerrasse(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (c.dead || c.inert) return c.dead === true;
-  if (isVehicle(c)) return porteEtat(c, ETATS_HORS_DE_COMBAT.vehicule); // MDG 13 l.674
+  if (isVehicle(c)) return ETATS_HORS_DE_COMBAT.vehicule.some((id) => porteEtat(c, id)); // MDG 13 l.674 ; EER 014 l.109
   if (isObjet(c)) return c.wounds.current <= 0;
   return porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat);
 }

@@ -42,11 +42,11 @@ export interface InanimateSpec {
   hull?: HullProfile;
   /** Atouts d'une structure, Traits d'une coque (`hull.traits`), dont la Peur et la Terreur se lisent comme d'un corps. EW 19 l.114 */
   traits?: TraitList;
-  /** La Taille que la coque déclare (`hull.taille`). EW 19 l.118 */
-  size?: Combatant['size'];
   /** Empreinte de grille (`footprintN`) : coque (`hull.footprint`), engin qui en déclare une (`siegeFootprint`). Posée
    *  seulement si fournie. */
   footprint?: number;
+  /** La Taille que la coque déclare (`hull.size`). DPG 28 l.23 ; EW 19 l.118 */
+  size?: Combatant['size'];
   /** Pièce SERVIE explicitement inerte (affût d'artillerie) : pas de tour propre, pas de PV. */
   inert?: boolean;
 }
@@ -70,9 +70,9 @@ export function inanimateCombatant(s: InanimateSpec, cat: Catalogue = catalogueD
     bodyShape: s.bodyShape,
     psychImmune: true, // un objet inerte ignore la Psychologie
     movement: 0,
+    ...(s.size ? { size: s.size } : {}),
   };
   if (s.traits) Object.assign(sansBlessures, parsePsychTraits(s.traits, cat), { traits: s.traits });
-  if (s.size) sansBlessures.size = s.size;
   const c: Combatant = { ...sansBlessures, wounds: blessuresPosees(sansBlessures, s.hull?.woundsB ?? 0, undefined, cat) };
   if (s.footprint != null) c.footprint = s.footprint;
   if (s.inert) c.inert = true;

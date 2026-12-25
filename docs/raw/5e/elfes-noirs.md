@@ -38,6 +38,18 @@ Cette fiche couvre *Temple of Spite* (TOS), supplément VO du cœur 5e. Les mont
 
 **Source :** TOS 13 l.5-9, l.29-39
 
+### Règle
+
+#### Être un Elfe noir › Aspect
+
+**Grand, mince, le teint d'une pâleur de mort** : les yeux bleu glacé, violets ou noirs, les cheveux sombres et longs, rarement blonds ou roux. Sous un climat plus sain cette pâleur s'efface, et tu peux passer pour un autre Elfe. (TOS 13 l.5, TOS 13 l.7, TOS 13 l.37)
+
+#### Être un Elfe noir › Langue
+
+**Tu parles le druhir, un dialecte de l'elthárin** : tu comprends les autres Elfes, et eux te suivent mal si tu épaissis ton accent. (TOS 13 l.31, TOS 13 l.33)
+
+### Preuves
+
 > « Elven eyes are large and oval, staring with a disturbing, otherworldly wisdom. Dark elves commonly have icy blue, violet, and jet black eye colours. All elves have pale skin, but Druchii flesh is unusually colourless, thanks to the thin sunlight of Naggaroth and the damaging effects of *Dhar* permeating their environs. This cadaverous pallor disappears in healthier climes, so a dark elf could conceivably pass for Asur, Asrai, or Eonir if they choose. Druchii hair tends toward darker tones, a legacy of their Nagarythe heritage. Blonde and auburn hair is rare, but not unknown. » — TOS 13 l.7
 
 Langue : le druhir, dialecte de l'elthárin que les autres Elfes comprennent s'il n'est pas épaissi (TOS 13 l.31-33).
@@ -53,6 +65,33 @@ Le reste du chapitre (psychologie, parure) est du décor, sans règle chiffrée 
 ## Noms des Elfes noirs
 
 **Source :** TOS 41 l.7-28
+
+### Règle
+
+#### Être un Elfe noir › Nom
+
+**Assemble deux ou trois morceaux** : un début, un milieu si tu veux, une fin. (TOS 41 l.9)
+
+| Début | Milieu | Fin |
+|---|---|---|
+| Aen, An, Cyn, Dran, Gh, Har, Hek, Hel, Jer, Kel, Kha, Khe, Khy, Lo, Mal, Mor, Na, Ne, Rae, Ra, Rhu, Sab, See, Sil, Vy, Ynn, Zel | ag, ar, br, da, dra, dy, el, er, eth, for, il, ir, is, kk, la, lir, na, nar, nel, rae, ris, sel, sha, ss, syl, ta, tar, th, tyr, ul, vel, vor, yl | ach, aen, agh, akh, ain, alla, anph, aria, arth, ath, del, ella, eth, hesh, ial, iel, illa, ion, khar, lath, lith, nar, nil, rith, ron, thir, url, us |
+
+(TOS 41 l.13)
+
+#### Être un Elfe noir › Nom de guerrier
+
+**Un Elfe noir qui s'est couvert de gloire prend un nom de guerrier**, fait le plus souvent de deux mots, comme Tranche-dépit ou Lame-rouge. (TOS 41 l.17, TOS 41 l.19)
+
+- **Couleurs** : noir, bleu, sombre, ébène, vert, gris, pâle, rouge, argent, blanc. (TOS 41 l.21)
+- **Actes cruels** : fendre, damner, écorcher, empoigner, taillader, nuire, tourmenter, tuer, mutiler, pleurer, piller, déchirer, trancher, occire, embrocher, traquer, murmurer, flétrir. (TOS 41 l.22)
+- **Corps** : sang, os, griffe, œil, croc, chair, main, cœur, écaille, échine, serre, venin, aile. (TOS 41 l.23)
+- **Nature** : cendre, frisson, froid, aube, crépuscule, flamme, bourrasque, brume, nuit, écharde, tempête, épine, vague, vent. (TOS 41 l.24)
+- **Sentiments** : rancœur, effroi, haine, vide, mépris, chagrin, dépit, malheur. (TOS 41 l.25)
+- **Qualités** : morne, cruel, lointain, sinistre, vif, austère, rapide. (TOS 41 l.26)
+- **Fléaux** : fléau, lame, destin, enfer, maléfice, poison, sorcière, ruine. (TOS 41 l.27)
+- **Autres** : vipère, faucon, capuche, manteau, masque, voile. (TOS 41 l.28)
+
+### Preuves
 
 > « Dark elf names bear some similarity to Asur names, but with subtly different elements that reflect Nagarythe culture and subsequent darker influences. First names can be built from 2–3 components like a high elf or wood elf name (see the **WFRP Core Rulebook**). » — TOS 41 l.9
 
@@ -249,6 +288,14 @@ Les quatre portent Haine (Hauts elfes) et Vision nocturne (TOS 14 l.21-23, l.45-
 ## Gabarits d'Elfe noir (Templates)
 
 **Source :** TOS 17 l.45-299, l.307-417
+
+### Règle
+
+#### Gabarits › Le profil à prendre
+
+- **Elfe noir** : n'importe lequel, de haute naissance, des cités ou des terres sauvages. (TOS 17 l.47)
+
+### Preuves
 
 > « To create a quick dark elf NPC, choose one of the profiles from page 44 and apply one of the following templates. » — TOS 17 l.47
 

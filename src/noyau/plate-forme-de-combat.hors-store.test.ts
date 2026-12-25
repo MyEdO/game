@@ -34,7 +34,7 @@ poserLeDataset('stations', (l) => [...l, { ...l.find((s) => s.id === 'toit')!, i
 poserLeDataset('talents', (l) => [...l, { id: ACROBATE, type: 'talents', label: 'Acrobate', source: SOURCE, max: 1, test: null, specs: [], combat: { reglesIgnorees: ['esquive-montee'] } }]);
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, ...charrette } = l.find((v) => v.id === 'charrette')!;
-  const avec = (id: string, station: string) => ({ ...charrette, id, label: id, chargement: 100, hull: { ...charrette.hull!, taille: 'grande' as const },
+  const avec = (id: string, station: string) => ({ ...charrette, id, label: id, chargement: 100, hull: { ...charrette.hull!, size: 'grande' as const },
     stations: [{ station: { id: 'conduite' as const }, nombre: 1 }, { station: { id: 'attelage' as const } }, { station: { id: station as 'toit' } }] });
   return [...l, avec('char-de-test', 'plate-forme'), avec('chariot-a-estrade', ESTRADE), avec('caisse-de-test', 'passager')];
 });

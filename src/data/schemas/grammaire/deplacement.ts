@@ -5,9 +5,25 @@ import { COUCHES_DE_PAYSAGE } from '../paysages';
 import { structureDuDomaine } from './interne/domaine';
 import { executeesDe } from './mecanique';
 import { metaDesChamps, nommerChamps } from './meta';
-import { raffinementDeCatalogue, recordDIds, ref, refOuSpec, type PorteeLocale } from './ref';
+import {
+  raffinementDeCatalogue,
+  recordDIds,
+  ref,
+  refOuSpec,
+  type PorteeLocale,
+  idDe,
+} from './ref';
 import { consequenceDeManiementSchema } from './reference';
-import { difficultySchema, enumNomme, maisonSchema, plageSchema, sourceRefSchema, tirageSchema } from './valeurs';
+import {
+  difficultySchema,
+  enumNomme,
+  maisonSchema,
+  plageSchema,
+  sourceRefSchema,
+  tirageSchema,
+  coffreDePieceSchema,
+  posteSideSchema,
+} from './valeurs';
 import { entreeDe } from '../catalogue/catalogue';
 
 /** Une voie d'un véhicule, et le Mouvement et la longueur qu'elle lui fixe. MSRC 07 l.172-182 ; MDG 13 l.9 */
@@ -37,16 +53,14 @@ export const marcheDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictOb
   virage: z.union([z.literal(45), z.literal(90), z.literal(180)]),
 }), { avant: { label: 'mètres en avant par point' }, arriere: { label: 'mètres en arrière par point' }, virage: { label: 'virage après chaque pas (degrés au plus)' } }), { raison: 'la marche d’un véhicule que meut sa réserve', ticket: 7491 });
 
-/** La défense d'un véhicule en mêlée : la Compétence de qui tient la station qui le conduit, et le DR qu'il oppose sans
- *  conducteur ou contre qui est monté à son bord. EW 19 l.116 */
+/** La défense d'un véhicule en mêlée : la Compétence de qui tient la station qui le conduit. Sans conducteur : le DR de sa table
+ *  de coque (`drDuDefenseurImmobile`). EW 19 l.116 */
 export const defenseDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   competence: ref('skill'),
   station: ref('station'),
-  drSansConducteur: z.number().int().max(-1),
 }), {
   competence: { label: 'Compétence' },
   station: { label: 'station du conducteur' },
-  drSansConducteur: { label: 'DR sans conducteur', hint: 'Compté d’office quand personne ne conduit, ou contre un assaillant monté à bord' },
 }), { raison: 'la défense d’un véhicule du catalogue', ticket: 7491 });
 
 /** Une station à bord d'un véhicule, et combien s'y tiennent. */
@@ -59,6 +73,29 @@ export const stationDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictO
   bord: ref(BORDS_DU_VEHICULE).optional(),
 }), { station: { label: 'station' }, nombre: { label: 'nombre de places' }, unParRound: { label: 'un seul geste par Round' }, bord: { label: 'bord' } }), { raison: 'les stations à bord d’un véhicule du catalogue', ticket: 7491 });
 
+/** Ce qu'un véhicule garde à bord, à l'état neuf. EER 014 l.79, l.115 */
+export const materielDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  objet: ref('trapping'),
+  nombre: z.number().int().positive(),
+}), { objet: { label: 'objet' }, nombre: { label: 'nombre' } }), { raison: 'le matériel de bord d’un véhicule du catalogue', ticket: 7421 });
+
+/** Une pièce d'artillerie montée : l'engin, son bord, son coffre. MDG 12-13 */
+export const pieceMonteeSchema = nommerChamps(z.strictObject({
+  engin: ref(idDe('engin', undefined, { nue: true })),
+  /** Absent : pivot libre (`inFireArc`). */
+  side: posteSideSchema.optional(),
+  ammo: coffreDePieceSchema.optional(),
+}), { engin: { label: 'pièce' }, side: { label: 'côté' }, ammo: { label: 'munitions', texte: { regime: 'technique' } } });
+
+export type PieceMontee = z.output<typeof pieceMonteeSchema>;
+
+/** Les pièces de conception d'un véhicule à un bord, ou sans bord : la pièce montée et leur nombre. HEPG 11 l.52-76 ; HEPG 13 l.13-17 ;
+ *  TOS 23 l.9-17 ; DPG 29 l.40, l.52-56 */
+export const posteDeSerieSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  ...pieceMonteeSchema.shape,
+  nombre: z.number().int().min(1),
+}), { ...metaDesChamps(pieceMonteeSchema, { exigees: true }), nombre: { label: 'nombre' } }), { raison: 'les pièces de conception, qu’un seul document porte : le véhicule est seul à avoir des bords à armer', ticket: 7494 });
+
 /** La propulsion qu'une Amélioration ajoute au bateau. MDG 12 l.311 ; MSRC 12 l.255 */
 export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   propulsion: ref('propulsion'),
@@ -66,14 +103,19 @@ export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strict
 }), { propulsion: { label: 'Propulsion' }, m: { label: 'Mouvement par voie' } }), { raison: 'la propulsion qu’une Amélioration de navire ajoute', ticket: 7491 });
 
 /** Ce que brûle une propulsion : `cargaison.enc` de cette marchandise de la cale par `heures`, ou, sans cargaison, un
- *  réservoir qui tient `heures`. EER 014 l.43 ; DPG 29 l.52, l.66 */
+ *  réservoir qui tient `heures`, ou `vapeurDUnePiece.heures` quand cette pièce, qui tire sa vapeur, sert à répétition.
+ *  EER 014 l.43 ; DPG 29 l.52, l.66 */
 const carburantSchema = nommerChamps(z.strictObject({
   heures: z.number().positive(),
   cargaison: nommerChamps(z.strictObject({ cargaison: ref('cargo'), enc: z.number().positive() }), {
     cargaison: { label: 'marchandise' },
     enc: { label: 'Encombrement brûlé' },
   }).optional(),
-}), { heures: { label: 'heures de marche' }, cargaison: { label: 'prise dans la cale' } });
+  vapeurDUnePiece: nommerChamps(z.strictObject({ engin: ref(idDe('engin', undefined, { nue: true })), heures: z.number().positive() }), {
+    engin: { label: 'pièce' },
+    heures: { label: 'heures de marche à l’usage répété' },
+  }).optional(),
+}), { heures: { label: 'heures de marche' }, cargaison: { label: 'prise dans la cale' }, vapeurDUnePiece: { label: 'pièce qui tire sa vapeur' } });
 
 /** La Spécialisation que le véhicule fixe à la Compétence de sa propulsion. MDG 13 l.18 ; LDB 09 l.571 */
 const refuserLaSpecDeLaPropulsion = raffinementDeCatalogue<{ propulsion: { id: string }; spec?: string }>((lire) => {
@@ -89,18 +131,19 @@ const refuserLaSpecDeLaPropulsion = raffinementDeCatalogue<{ propulsion: { id: s
 });
 
 /** Profil d'une propulsion : son entrée, Mouvement, équipage minimum et la Spécialisation que le bateau fixe à sa
- *  Compétence (MDG 12 l.41, l.114-133 ; MDG 13 l.18 ; LDB 09 l.571), le carburant qu'elle brûle — déclaré ICI une fois : `ship-construction` (tableau
+ *  Compétence (MDG 12 l.41, l.114-133 ; MDG 13 l.18 ; LDB 09 l.571), le facteur de sa pointe de vitesse (DPG 29 l.58), le carburant qu'elle brûle — déclaré ICI une fois : `ship-construction` (tableau
  *  standard) et `vehicles` le lisent. */
 export const profilDePropulsionSchema = nommerChamps(
-  z.strictObject({ propulsion: ref('propulsion'), m: z.number(), crew: z.number(), spec: z.string().min(1).optional(), carburant: carburantSchema.optional() }).check(refuserLaSpecDeLaPropulsion), {
+  z.strictObject({ propulsion: ref('propulsion'), m: z.number(), crew: z.number(), spec: z.string().min(1).optional(), pointe: z.number().int().min(2).optional(), carburant: carburantSchema.optional() }).check(refuserLaSpecDeLaPropulsion), {
   propulsion: { label: 'propulsion' },
   m: { label: 'Mouvement' },
   crew: { label: 'équipage' },
   spec: { label: 'Spécialisation de sa Compétence', texte: { regime: 'technique' } },
+  pointe: { label: 'pointe de vitesse, en fois son Mouvement' },
   carburant: { label: 'carburant' },
 });
 
-const { carburant: _carburant, ...metaDeLaPropulsion } = metaDesChamps(profilDePropulsionSchema, { exigees: true });
+const { carburant: _carburant, pointe: _pointe, ...metaDeLaPropulsion } = metaDesChamps(profilDePropulsionSchema, { exigees: true });
 
 /** Profil d'une propulsion par des bêtes (`propulsions.json › station`) : son entrée, combien de bêtes tirent le véhicule
  *  et la Spécialisation de sa Compétence ; celui d'un navire porte en plus son Mouvement, son équipage minimum et ce que la mort
@@ -179,6 +222,40 @@ export const tempeteEnVolSchema = structureDuDomaine(nommerChamps(z.strictObject
   source: { label: 'Source' },
   maison: { label: 'Arbitrage maison' },
 }), { raison: 'la tempête en vol', ticket: 7421 });
+
+/** Les DR d'échec dès lesquels une pointe de vitesse coûte de l'altitude. DPG 29 l.58 */
+export const pointeDeVitesseSchema = structureDuDomaine(nommerChamps(z.strictObject({ drDEchec: z.number().int().positive(), source: sourceRefSchema, maison: maisonSchema }), {
+  drDEchec: { label: 'DR d’échec' }, source: { label: 'Source' }, maison: { label: 'Arbitrage maison' },
+}), { raison: 'la pointe de vitesse ratée', ticket: 7421 });
+
+/** L'appareil qui s'écrase : jusqu'à quelle altitude, le Test de ses passagers, leur chute, ceux qu'il couvre. EER 014 l.109-111 */
+export const ecrasementSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  altitudeAuPlus: z.number().positive(), difficulty: difficultySchema, chute: z.number().positive(), branches: tirageSchema, sousLEpave: tirageSchema,
+  source: sourceRefSchema, maison: maisonSchema,
+}), {
+  altitudeAuPlus: { label: 'Altitude au plus (pieds)' },
+  difficulty: { label: 'Difficulté du Test de Dextérité' },
+  chute: { label: 'Chute (mètres)' },
+  branches: { label: 'Hauteur dans les branches (mètres)' },
+  sousLEpave: { label: 'Blessures sous l’épave' },
+  source: { label: 'Source' },
+  maison: { label: 'Arbitrage maison' },
+}), { raison: 'l’écrasement d’un aéronef', ticket: 7421 });
+
+/** Ce qu'un Round de combat brûle dans la cale. EER 014 l.43 */
+export const carburantAuCombatSchema = structureDuDomaine(nommerChamps(z.strictObject({ encParRound: z.number().positive(), source: sourceRefSchema, maison: maisonSchema }), {
+  encParRound: { label: 'Encombrement brûlé par Round' }, source: { label: 'Source' }, maison: { label: 'Arbitrage maison' },
+}), { raison: 'le carburant que brûle un combat en vol', ticket: 7421 });
+
+/** Le nombre de tirs dès lequel une pièce à vapeur sert à répétition. DPG 29 l.52 */
+export const usageRepeteSchema = structureDuDomaine(nommerChamps(z.strictObject({ tirs: z.number().int().min(2), source: sourceRefSchema, maison: maisonSchema }), {
+  tirs: { label: 'Tirs depuis le décollage' }, source: { label: 'Source' }, maison: { label: 'Arbitrage maison' },
+}), { raison: 'l’usage répété d’une pièce à vapeur', ticket: 7421 });
+
+/** Les Rounds de fuite que coûte une brèche ouverte hors bataille. EER 014 l.66 */
+export const brecheHorsBatailleSchema = structureDuDomaine(nommerChamps(z.strictObject({ rounds: z.number().int().positive(), source: sourceRefSchema, maison: maisonSchema }), {
+  rounds: { label: 'Rounds de fuite' }, source: { label: 'Source' }, maison: { label: 'Arbitrage maison' },
+}), { raison: 'la cale percée hors bataille', ticket: 7421 });
 
 /** Ce que coûte un décollage ou un atterrissage raté. DPG 29 l.21 */
 export const volRateSchema = structureDuDomaine(nommerChamps(z.strictObject({

@@ -43,8 +43,8 @@ const CAT = (() => {
       { id: PEDALES, type: 'propulsions', label: 'Pédales', source: SOURCE, competence: { id: 'athletisme' }, colonne: 'avirons', localisations: ['avirons'] },
     ],
     'voies-de-deplacement.json': [...base['voies-de-deplacement.json']!,
-      { id: CANAL, type: 'voies-de-deplacement', label: 'Canal', source: SOURCE, procedure: 'mer', tableDeCoque: { id: 'navire' }, decor: { relief: ['relief-fleuve'], avant: [], equipage: 'barge' } },
-      { id: RIVIERE, type: 'voies-de-deplacement', label: 'Rivière', source: SOURCE, procedure: 'fleuve', tableDeCoque: { id: 'navire-fluvial' }, decor: { relief: ['relief-fleuve'], avant: [], equipage: 'barge' } },
+      { id: CANAL, type: 'voies-de-deplacement', label: 'Canal', source: SOURCE, procedure: 'mer', metresParPoint: 2, tableDeCoque: { id: 'navire' }, decor: { relief: ['relief-fleuve'], avant: [], equipage: 'barge' } },
+      { id: RIVIERE, type: 'voies-de-deplacement', label: 'Rivière', source: SOURCE, procedure: 'fleuve', metresParPoint: 2, tableDeCoque: { id: 'navire-fluvial' }, decor: { relief: ['relief-fleuve'], avant: [], equipage: 'barge' } },
     ],
     'vehicles.json': [...base['vehicles.json']!, {
       ...vehiculeDuLivreDeTest(NACELLE), voies: [{ voie: { id: CANAL }, m: 7 }],

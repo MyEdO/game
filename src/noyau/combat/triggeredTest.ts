@@ -246,7 +246,7 @@ import { reachTiles } from '../../engine/engagement';
 import { caracDuCombattant, resolveFormula, valeurAuDR, valeurSansTirage, type Referent } from '../../engine/formule';
 import { etatDeLaJauge, jaugesTenues, sureteDe } from '../../engine/jauges';
 import { t } from '../../i18n';
-import { depenserLaChance } from '../rollFlowFactory';
+import { depenserLaChance } from '../corruptionFlow';
 import { valeurDeLaReserve } from '../../engine/talentEffects';
 import { conditionCtxDe, payerLePrix, prixDeLEtape } from '../bourseFlow';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
@@ -1060,7 +1060,7 @@ function designerLesAdversaires(ctx: ExecCtx, auteur: Combatant, qui: AuChoixDeL
   const { battle, scene, catalogue: cat } = ctx.get();
   const quantite = (f: FormuleAuDR): number => Math.max(0, Math.round(valeurAuDR(f, auteur, oc, cat)));
   const candidats = !battle ? [] : parValeurAttendue(faire as Parameters<typeof parValeurAttendue>[0], auteur, adversairesADesigner(
-    { scene, combatants: battle.combatants, voile: voileDuLieu(ctx.get()) }, auteur, { ...qui, portee: qui.portee === undefined ? undefined : quantite(qui.portee) }, cat,
+    { scene, combatants: battle.combatants, voile: voileDuLieu(ctx.get(), auteur) }, auteur, { ...qui, portee: qui.portee === undefined ? undefined : quantite(qui.portee) }, cat,
   ), { catalogue: cat, combatants: battle.combatants, scene });
   const nombre = quantite(qui.nombre);
   if (candidats.length <= nombre || nombre === 0 || !surfaceOf(ctx.get, auteur.id)) { jouerContreLesDesignes(ctx, candidats.slice(0, nombre), faire, oc, after); return; }

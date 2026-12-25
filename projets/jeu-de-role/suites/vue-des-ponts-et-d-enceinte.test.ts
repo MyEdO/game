@@ -58,7 +58,7 @@ describe('la vue et le tir sur les ponts et l’enceinte des scénarios livrés 
   it('embuscade-fluviale : de la rive (6,0,0), le pont pirate (6,3,1) se tire et se voit : le mur de cale s’arrête sous le pont (#5834)', () => {
     const [rive, pont] = [{ x: 6, y: 0, z: 0 }, { x: 6, y: 3, z: 1 }];
     expect(lineOfSightCover(fluviale, rive, pont, [], undefined, CAT)).toEqual({ blocked: false, cover: 'none' });
-    expect(computeVisible(fluviale, [{ pos: rive, z: 0, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR, undefined, undefined, CAT).has('6,3,1')).toBe(true);
+    expect(computeVisible(fluviale, [{ pos: rive, z: 0, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR, undefined, CAT).has('6,3,1')).toBe(true);
   });
 
   it('opera : une flamme sur l’estrade (2,13,0) n’éclaire pas le parterre (4,13,0) sous le balcon (#5843)', () => {
@@ -75,19 +75,19 @@ describe('la vue et le tir sur les ponts et l’enceinte des scénarios livrés 
 
   it('a-bord-de-la-barge : le spectateur sur le pont (6,2,1) voit le pont (7,2,1), pas la cale dessous, ni le pont (5,2,1) derrière la cloison du pont', () => {
     const barge = construite('a-bord-de-la-barge');
-    const vues = computeVisible(barge, [{ pos: { x: 6, y: 2 }, z: 1, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR, undefined, undefined, CAT);
+    const vues = computeVisible(barge, [{ pos: { x: 6, y: 2 }, z: 1, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR, undefined, CAT);
     expect([vues.has('7,2,1'), vues.has('7,2,0'), vues.has('5,2,1')]).toEqual([true, false, false]);
   });
 
   it('embuscade-fluviale : le spectateur ne voit pas la case sous le pont où il se tient', () => {
-    const vues = computeVisible(fluviale, [{ pos: { x: 5, y: 11 }, z: 1, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR, undefined, undefined, CAT);
+    const vues = computeVisible(fluviale, [{ pos: { x: 5, y: 11 }, z: 1, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR, undefined, CAT);
     expect([vues.has('4,11,1'), vues.has('5,11,0')]).toEqual([true, false]);
   });
 
   it('pont-vitrine : du sol à ciel ouvert, le tablier (7,6,1) est en vue ; sous le tablier, aucune case du tablier ne l’est (#5864)', () => {
     const pont = construite('pont-vitrine');
     const tablier = Array.from({ length: 18 }, (_, i) => `${5 + (i % 6)},${6 + Math.floor(i / 6)},1`);
-    const voit = (pos: { x: number; y: number }) => computeVisible(pont, [{ pos, z: 0, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR, undefined, undefined, CAT);
+    const voit = (pos: { x: number; y: number }) => computeVisible(pont, [{ pos, z: 0, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR, undefined, CAT);
     expect(voit({ x: 7, y: 2 }).has('7,6,1')).toBe(true);
     const dessous = voit({ x: 7, y: 7 });
     expect(dessous.has('9,7,0')).toBe(true);
@@ -99,7 +99,7 @@ describe('la vue et le tir sur les ponts et l’enceinte des scénarios livrés 
     for (const [a, b, ouvert] of [[[0, 7], [15, 7], false], [[0, 7], [4, 7], true], [[0, 11], [15, 11], true]] as const)
       for (const [[x, y], [vx, vy]] of [[a, b], [b, a]]) {
         const de = { x, y, z: 0 };
-        const vue = computeVisible(pont, [{ pos: de, z: 0, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR, undefined, undefined, CAT).has(`${vx},${vy},0`);
+        const vue = computeVisible(pont, [{ pos: de, z: 0, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR, undefined, CAT).has(`${vx},${vy},0`);
         expect([!lineOfSightCover(pont, de, { x: vx, y: vy, z: 0 }, [], undefined, CAT).blocked, vue], `${x},${y} → ${vx},${vy}`).toEqual([ouvert, ouvert]);
       }
   });
@@ -107,7 +107,7 @@ describe('la vue et le tir sur les ponts et l’enceinte des scénarios livrés 
   it('a-bord-de-la-caraque : la hune (10,4,2) couvre le pont (10,4,3) posé plus bas sur une couche d’index plus haut ; son spectateur voit le pont au loin, pas à travers son plancher', () => {
     const caraque = construite('a-bord-de-la-caraque');
     expect(plafondDe(caraque, { x: 10, y: 4, z: 3 }, CAT)).toBe(heightAt(caraque, 10, 4, 2));
-    const vues = computeVisible(caraque, [{ pos: { x: 10, y: 4 }, z: 2, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR, undefined, undefined, CAT);
+    const vues = computeVisible(caraque, [{ pos: { x: 10, y: 4 }, z: 2, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR, undefined, CAT);
     expect([vues.has('21,4,3'), vues.has('11,4,3')]).toEqual([true, false]);
   });
 
@@ -115,7 +115,7 @@ describe('la vue et le tir sur les ponts et l’enceinte des scénarios livrés 
     const caraque = construite('a-bord-de-la-caraque'), [de, vers] = [{ x: 16, y: 2, z: 3 }, { x: 15, y: 4, z: 3 }];
     for (const [a, b] of [[de, vers], [vers, de]]) {
       expect(lineOfSightCover(caraque, a, b, [], undefined, CAT)).toEqual({ blocked: true, cover: 'totale' });
-      expect(computeVisible(caraque, [{ pos: a, z: a.z, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR, undefined, undefined, CAT).has(`${b.x},${b.y},${b.z}`)).toBe(false);
+      expect(computeVisible(caraque, [{ pos: a, z: a.z, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR, undefined, CAT).has(`${b.x},${b.y},${b.z}`)).toBe(false);
     }
   });
 });

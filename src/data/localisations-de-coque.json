@@ -82,16 +82,6 @@
     }
   },
   {
-    "id": "moteur",
-    "type": "localisations-de-coque",
-    "label": "moteur",
-    "source": {
-      "book": "mer-des-griffes",
-      "page": 99,
-      "note": "MDG 12 l.313-349 ; MSRC 12 l.255-265"
-    }
-  },
-  {
     "id": "harnachement",
     "type": "localisations-de-coque",
     "label": "harnachement",
@@ -160,6 +150,46 @@
       "book": "emperors-wrath",
       "page": 27,
       "note": "EW 19 l.131"
+    }
+  },
+  {
+    "id": "pont",
+    "type": "localisations-de-coque",
+    "label": "pont",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.53-58"
+    }
+  },
+  {
+    "id": "moteur",
+    "type": "localisations-de-coque",
+    "label": "moteur",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.313-349 ; MSRC 12 l.255-265 ; EER 014 l.53-58"
+    },
+    "alsoIn": [
+      {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 69
+      },
+      {
+        "book": "empire-en-ruine",
+        "page": 38
+      }
+    ]
+  },
+  {
+    "id": "ballon",
+    "type": "localisations-de-coque",
+    "label": "ballon",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.53-58"
     }
   }
 ]

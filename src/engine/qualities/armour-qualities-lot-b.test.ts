@@ -4,6 +4,8 @@ import * as items from '../items';
 import { critiqueIgnore } from '../combat';
 import type { Combatant, HitLocation, ItemInstance } from '../types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../combattantDeTest.testkit';
+import { idsDeTest } from '../idsDeTest.testkit';
+import { wardSaves } from '../traits/dispatch';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 
 /**
@@ -146,5 +148,14 @@ describe('Impénétrable — Critiques impairs ignorés (LDB 63)', () => {
     expect(impairIgnore(wearer([usee]), 'tete')).toBe(true);
     usee.usure = { tete: 3 };
     expect(impairIgnore(wearer([usee]), 'tete')).toBe(false);
+  });
+});
+
+describe('Gardée — l’Indice de l’instance passe à la Protection (RM 05 l.235-237)', () => {
+  it.each([7, 8, 9])('l’armure portée à l’Indice %i donne Protection %i', (indice) => {
+    const plastron = items.itemFromTrappingById('plastron', idsDeTest)!;
+    const c = wearer([{ ...plastron, equipped: true, qualities: [...plastron.qualities, { id: 'gardee', value: indice }] }]);
+    items.recomputeLoadout(c);
+    expect(wardSaves(c.traits ?? [])).toEqual([indice]);
   });
 });

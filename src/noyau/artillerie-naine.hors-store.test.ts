@@ -265,7 +265,7 @@ describe('tir indirect (DPG 27 l.38, l.54 ; AA 10 l.169, l.171)', () => {
   it('le point d’impact se pose hors de vue', () => {
     servir('mortier-nain');
     banc.setState({ scene: { ...terrain(), walls: Array.from({ length: 40 }, (_, y) => ({ x: 10, y, side: 'E' as const })) } });
-    expect([false, true].map((aVue) => placedZoneValidAt(banc.getState, { casterId: 'chef', rangeTiles: null, aVue }, { x: 15, y: 5 }))).toEqual([true, false]);
+    expect([false, true].map((aVue) => placedZoneValidAt(banc.getState, { source: 'siege', casterId: 'chef', rangeTiles: null, aVue }, { x: 15, y: 5 }))).toEqual([true, false]);
   });
 });
 

@@ -68,7 +68,7 @@ describe('vue `trappingsInstanciables`', () => {
 
 describe('producteurs d’ids d’objet — aucun id hors de la vue', () => {
   const PRODUCTEURS: readonly (readonly [string, () => readonly { id: string }[]])[] = [
-    ['craftCatalog', craftCatalog],
+    ['craftCatalog', () => craftCatalog()],
     ['orderCatalog', () => orderCatalog().filter((o) => !catalogEntryOf(o.id)?.unit).map((o) => ({ id: parseRefKey(o.id).id }))],
     ['armesChoisissables', armesChoisissables],
   ];
@@ -182,7 +182,7 @@ describe('attaque magique sans objet magique : qualité `capabilities.magic` (LR
   const immateriel = () => combattant('d', { traits: [{ id: IMMATERIEL }] });
 
   it('un immatériel frappé par une arme à qualité d’attaque magique subit ses Dégâts', () => {
-    const res = resolveRanged(findTrappingById, combattant('a'), immateriel(), arme(ARME_DE_JET), des, undefined, undefined, undefined, undefined, 2, undefined, undefined, undefined, false);
+    const res = resolveRanged(findTrappingById, combattant('a'), immateriel(), arme(ARME_DE_JET), des, undefined, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false });
     expect(res.hit).toBe(true);
     expect(res.sansPrise).toBeUndefined();
     expect(res.woundsLost).toBeGreaterThan(0);

@@ -4590,11 +4590,13 @@
           {
             "op": "revenusDIntermede",
             "pct": -20,
+            "fausseMonnaie": true,
             "groupe": true
           },
           {
             "op": "depotsDIntermede",
             "pct": -20,
+            "fausseMonnaie": true,
             "groupe": true
           }
         ]
@@ -6122,11 +6124,13 @@
         "ops": [
           {
             "op": "revenusDIntermede",
-            "pct": -20
+            "pct": -20,
+            "fausseMonnaie": true
           },
           {
             "op": "depotsDIntermede",
-            "pct": -20
+            "pct": -20,
+            "fausseMonnaie": true
           }
         ]
       },
@@ -29673,7 +29677,24 @@
           ]
         },
         "ops": [],
-        "maison": "Auspicious Runes : aucune Activité Forger une rune n’est jouée, la rangée tient en une ligne de journal"
+        "pourTous": true,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "grantReverseToken",
+                "activite": {
+                  "id": "graver-une-rune"
+                },
+                "illimite": true,
+                "entreDeuxAventures": true
+              }
+            ]
+          }
+        }
       },
       {
         "id": "karak-vieux-mentor",
@@ -48368,6 +48389,84 @@
     ]
   },
   {
+    "id": "defauts-runiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Défauts runiques",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 126,
+      "note": "DPG 33 l.51-60"
+    },
+    "maison": "Le livre tire le défaut quand la rune « activates its effects » pour la première fois (DPG 33 l.51), sans dire quand agit une rune passive : au début du premier combat où l’objet est porté, tenu ou posé. Il ne dit pas ce que 1 point de Dégâts fait à un objet qui n’est ni arme ni armure (l.60) : il l’abîme, le suivant le détruit.",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "defaut-runique-consumee",
+        "min": 1,
+        "max": 1,
+        "label": "L’objet se consume",
+        "ops": [
+          {
+            "op": "revelerLeDefaut",
+            "issue": "consumee"
+          }
+        ]
+      },
+      {
+        "id": "defaut-runique-dissipee",
+        "min": 2,
+        "max": 3,
+        "label": "La rune se dissipe",
+        "ops": [
+          {
+            "op": "revelerLeDefaut",
+            "issue": "dissipee"
+          }
+        ]
+      },
+      {
+        "id": "defaut-runique-ephemere",
+        "min": 4,
+        "max": 5,
+        "label": "La rune ne tient qu’une aventure",
+        "ops": [
+          {
+            "op": "revelerLeDefaut",
+            "issue": "ephemere"
+          }
+        ]
+      },
+      {
+        "id": "defaut-runique-usure",
+        "min": 6,
+        "max": 8,
+        "label": "La rune use l’objet",
+        "ops": [
+          {
+            "op": "revelerLeDefaut",
+            "issue": "usure"
+          }
+        ]
+      },
+      {
+        "id": "defaut-runique-capricieuse",
+        "min": 9,
+        "max": 10,
+        "label": "La rune est capricieuse",
+        "ops": [
+          {
+            "op": "revelerLeDefaut",
+            "issue": "capricieuse"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "masque-enchante",
     "type": "tables",
     "kind": "tiree",
@@ -59108,6 +59207,92 @@
                 "id": "erudit"
               },
               "niveau": 3
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "intensite-du-feu",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Intensité du feu",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.594-601 ; EER 014 l.70-77"
+    },
+    "maison": "La bataille finie, le feu se joue encore au même rythme tant qu’un membre du groupe est debout à bord et qu’il reste des Blessures à la coque ; puis il est éteint. #7421",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "mourant",
+        "min": 1,
+        "max": 1,
+        "label": "Mourant",
+        "ops": [
+          {
+            "op": "removeCondition",
+            "id": {
+              "id": "en-flammes-navire"
+            },
+            "value": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "stable",
+        "min": 2,
+        "max": 4,
+        "label": "Stable",
+        "ops": []
+      },
+      {
+        "id": "intense",
+        "min": 5,
+        "max": 8,
+        "label": "Intense",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "en-flammes-navire"
+            },
+            "value": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "grandissant",
+        "min": 9,
+        "max": 10,
+        "label": "Grandissant",
+        "gagne": true,
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "en-flammes-navire"
+            },
+            "value": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
             }
           }
         ]

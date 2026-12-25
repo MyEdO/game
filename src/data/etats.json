@@ -150,7 +150,8 @@
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "localisation": null
+        "localisation": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -251,6 +252,7 @@
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
+        "surUneCoque": null,
         "blessureRetenueParPion": null,
         "localisation": null
       },
@@ -329,7 +331,8 @@
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "localisation": null
+        "localisation": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -503,7 +506,8 @@
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "localisation": null
+        "localisation": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -818,7 +822,8 @@
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "localisation": null
+        "localisation": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -939,7 +944,8 @@
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "localisation": null
+        "localisation": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -1486,7 +1492,8 @@
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "localisation": null
+        "localisation": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -1518,6 +1525,9 @@
     ],
     "typeDeDegats": {
       "id": "feu"
+    },
+    "surUneCoque": {
+      "id": "en-flammes-navire"
     },
     "effects": [
       {
@@ -1670,7 +1680,10 @@
         "typeDeDegats": {
           "id": "feu"
         },
-        "localisation": null
+        "localisation": null,
+        "surUneCoque": {
+          "id": "en-flammes-navire"
+        }
       }
     ]
   },
@@ -1762,7 +1775,8 @@
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "localisation": null
+        "localisation": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -1920,6 +1934,7 @@
         "heuresParDefaut": null,
         "grantGroups": null,
         "typeDeDegats": null,
+        "surUneCoque": null,
         "blessureRetenueParPion": null,
         "localisation": null
       },
@@ -2000,6 +2015,7 @@
         "heuresParDefaut": null,
         "grantGroups": null,
         "typeDeDegats": null,
+        "surUneCoque": null,
         "blessureRetenueParPion": null,
         "localisation": null
       }
@@ -2116,7 +2132,8 @@
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "localisation": null
+        "localisation": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -2418,7 +2435,8 @@
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "localisation": null
+        "localisation": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -2592,7 +2610,8 @@
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "localisation": null
+        "localisation": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -2646,14 +2665,7 @@
     "marqueSon": {
       "id": "crepitement"
     },
-    "persistsAfterCombat": true,
-    "recover": {
-      "skill": {
-        "id": "athletisme"
-      },
-      "enjeu": "Test d’Athlétisme — réussi : 1 pion En flammes retiré du navire, et 1 de plus par DR.",
-      "form": "descripteur"
-    }
+    "persistsAfterCombat": true
   },
   {
     "id": "voie-d-eau",
@@ -3838,6 +3850,32 @@
     "nonCumulable": true
   },
   {
+    "id": "ecrase",
+    "type": "etats",
+    "label": "Écrasé",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 39,
+      "note": "EER 014 l.109"
+    },
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "014",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "s-ecraser",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "eba3a2fffd2c1752"
+        }
+      ]
+    },
+    "marqueCouleur": "#6a4a3a",
+    "nonCumulable": true
+  },
+  {
     "id": "vehicule-hors-d-usage",
     "type": "etats",
     "label": "Véhicule hors d'usage",
@@ -4282,7 +4320,8 @@
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "localisation": null
+        "localisation": null,
+        "surUneCoque": null
       }
     ]
   },

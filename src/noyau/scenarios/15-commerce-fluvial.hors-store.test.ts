@@ -165,9 +165,9 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
   const ROUTE = 'r-grunburg-altdorf';
   const CRITIQUE = 'coque-abimee';
   const REPARATIONS = ['reparerLeNavire', 'reparerParLeGroupe'] as const;
-  const TEST = 'fleuve-reparation-permanente';
-  const DEGATS = 'fleuve-reparation-permanente-degats';
-  const DUREE = 'fleuve-reparation-permanente-duree';
+  const TEST = 'reparation-permanente';
+  const DEGATS = 'reparation-permanente-degats';
+  const DUREE = 'reparation-permanente-duree';
   const navigationReussie: PoseDe = (etape) => etape.kind === 'fleuveNavigation' ? 10 : undefined;
 
   beforeEach(() => {
@@ -187,7 +187,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
   function gestesDeLaCale() {
     const lieu = lieuEnVue(get());
     expect(lieu, 'écran du lieu ouvert').not.toBeNull();
-    return lieu!.services.find((s) => s.id === 'cale-seche')?.gestes ?? [];
+    return lieu!.services.find((s) => s.id === 'chantier')?.gestes ?? [];
   }
 
   function jouerLOffre(verbe: typeof REPARATIONS[number]) {

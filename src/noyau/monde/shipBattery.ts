@@ -1,5 +1,8 @@
 /** Les bords et les pièces d'un navire qui peuvent lâcher une bordée. MDG 14 l.126-130 */
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant, ShipPoste, FireArc } from '../../engine/types';
+import { seLargue } from '../../engine/weaponGroup';
 
 /** Ordre de préférence des bords pour « le plus armé » : les BORDÉES (travers) massent les pièces (MDG 12 l.428),
  *  la proue/poupe sont des postes de CHASSE étroits — départage stable à effectif égal. */
@@ -15,11 +18,12 @@ export function mostArmedSide(pieces: readonly ShipPoste[]): FireArc | null {
   return best;
 }
 
-/** Pièces d'un navire qui peuvent FAIRE FEU : **chargées** (`loaded !== false`, MDG 12 / LDB 62 l.333). PUR —
+/** Pièces d'un navire qui peuvent FAIRE FEU : **chargées** (`loaded !== false`, MDG 12 / LDB 62 l.333), hors de celles
+ *  qui se larguent (DPG 27 l.115). PUR —
  *  source unique lue par la bordée (`bearingPostes` → `batteryBlock`, commit de `ouvrirLaBordee`) et par
  *  le gate d'offre `pieces-au-navire`. */
-export function postesPretsAFaireFeu(ship: Combatant): ShipPoste[] {
-  return (ship.postes ?? []).filter((p) => p.loaded !== false);
+export function postesPretsAFaireFeu(ship: Combatant, cat: Catalogue = catalogueDuProcessus()): ShipPoste[] {
+  return (ship.postes ?? []).filter((p) => p.loaded !== false && !seLargue(p.item, cat));
 }
 
 /** Pièces prêtes à faire feu (`postesPretsAFaireFeu`) montées sur le bord `side` : « le bord qui peut lâcher

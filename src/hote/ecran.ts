@@ -48,9 +48,6 @@ import {
   objetDuNarratif,
   unitesDeLObjet,
   emplacementsRapides,
-  garnituresDe,
-  cleEntree,
-  RANGS_RAPIDES,
   etatDeLaBarre,
   batailleEnVue,
   intentionDeRenvoi,
@@ -123,12 +120,14 @@ import {
   fenetreDIncantation,
   fenetreDeDefense,
   fenetreDuSoin,
+  fenetreDeManoeuvre,
   infirmerieEnVue,
   type HealMode,
   type Combatant,
   type RaisonDuRefus,
   type RollVerb,
   enTeteDuPorteur,
+  porteurDeLaFiche,
   fenetreDesParticipants,
   libelleDuDepot,
   forcesAPreparer,
@@ -138,6 +137,7 @@ import {
   porteurParId,
   locationLabel,
   refLabel,
+  nomDeLObjetOuvre,
   traumaFicheById,
   type EtapeDeConvalescence,
   codexLookupById,
@@ -198,7 +198,14 @@ import {
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { avecSigne, enScore } from '../lib/avecSigne';
-import { compteEnLettres, deElide, estUneCle, listeEt, pluriel, t, type MsgKey } from '../i18n';
+import {
+  compteEnLettres,
+  deElide,
+  listeEt,
+  pluriel,
+  t,
+  type MsgKey,
+} from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
@@ -243,6 +250,7 @@ import { recitDeLaFenetre } from './recit';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
 import { apercuDuRenvoyable, sensDeLaDate, sensDuCalendrier } from './ficheDePnj';
 import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, nombre, reservesDuPorteur, voletDuTerme, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
+import { listesDeGarnitures, nomDePastille, viderLeRapide } from './rapides';
 import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
 import type { RosterMontre } from './roster';
@@ -353,7 +361,8 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
   /**
    * l'actif en entité : son portrait, ses Blessures en jauge quand `combat.rapides` est vide (sinon l'ordre du tour
    * les dit sous son portrait), son Avantage en puce, son Action en puce, en `reussite`
-   * tant qu'elle reste à jouer, chacun de ses États en puce.
+   * tant qu'elle reste à jouer, chacun de ses États en puce ; d'une coque, sa hauteur en vol (`etat/altitude`) et ses
+   * Critiques (`etat/critique/<id>`) aussi, comme à son rang de l'ordre et à l'aperçu de la cible.
    * son Mouvement en entité `mouvement` : un jeton par case (`jeton/<n>`), en `reussite` tant qu'il reste, sauf sur un plan sans cases, puis ce qui
    * reste sur le total en ligne `reste`.
    * aucune quand une fenêtre de jet tient la main : la fenêtre prend sa place.
@@ -672,6 +681,14 @@ export function faitsDuJet(etat: Jeu, cle: string, j: JetEnVue): { rang: number;
   }))).map(({ fait, ton }, i) => ({ rang: depuis + i, fait, puce: puceDuFait(etat, cle, fait, depuis + i, ton) }));
 }
 
+/** Ce que la fenêtre de la manœuvre dit d'une pointe de vitesse : son Test, ce qu'elle donne, ce que coûte un échec. DPG 29 l.58 */
+function pointeAnnoncee(id: string, etat: Jeu): Ligne[] {
+  const pointe = fenetreDeManoeuvre(etat)?.pointe;
+  if (!pointe) return [];
+  const { difficulte, metres, auPlus, drDEchec, altitude } = pointe;
+  return [ligne(`${id}/pointe`, t('ecran.manoeuvre.pointe', { difficulte: difficultyText(difficulte), metres, auPlus, dr: avecSigne(-drDEchec), des: formatDice(altitude) }))];
+}
+
 /** Le groupe est normalement la réponse. Quand son jet est figé et l'autre camp répond,
  * sa place et le verdict restent ceux du groupe, sans permuter les rangées du noyau. */
 function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnVue, i: number): Element[] {
@@ -683,7 +700,7 @@ function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnV
     ? jetDuDuel(etat, 'defense/jet', l) : jetDeLaLigne(etat, `${id}/${duel ? k === 0 ? 'fige' : 'reponse' : k}`, l));
   if (duel && gauche === 1) jets.reverse();
   if (j.marchandage) jets[0].marchandage = true;
-  const elements: Element[] = [...puces(id, catalogueDu(etat), undefined, j.modsDR), ...jets, ...termesDuJet(id, j)];
+  const elements: Element[] = [...puces(id, catalogueDu(etat), undefined, j.modsDR), ...jets, ...termesDuJet(id, j), ...(j.flux === 'manoeuvreDuNavire' ? pointeAnnoncee(id, etat) : [])];
   if (j.oppose) {
     if (duel) {
       const gagne = j.oppose.gagnante === gauche;
@@ -1121,9 +1138,9 @@ function gestesDActiviteDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogu
   const apercu = (categorie: string | undefined, id: unknown, nom: string) => (categorie && typeof id === 'string' ? apercuDuRenvoyable(renvoyable(categorie, id, nom, cat), cat) : undefined);
   const aSonLieu = (id: string, forces: ReturnType<typeof forcesAPreparer> = null) => ({ dessin: entreeDe('activities', id, cat)?.icon, ...lieuDUneActivite(etat, h.id, id, forces) });
   return [
-    ...h.composition.map((c): Choix | Formulaire => c.quantite ? formulaireDuNoyau(
+    ...h.composition.map((c): Choix | Formulaire => c.quantite || c.texte ? formulaireDuNoyau(
       `${c.axe}/${h.id}`, t('verbe.valider'), { geste: { verbe: VERBE_DE_CHOIX, args: ['interlude', c.axe] }, refus: null }, [
-        { type: 'saisieNombre', id: 'valeur', ton: 'neutre', nom: 'valeur', optionnel: false, libelle: c.libelle, ...c.quantite },
+        { id: 'valeur', ton: 'neutre', nom: 'valeur', optionnel: false, libelle: c.libelle, ...(c.quantite ? { type: 'saisieNombre', ...c.quantite } : { type: 'saisieTexte', valeur: c.texte?.valeur ?? '' }) },
         { type: 'fixe', id: 'pid', nom: 'pid', optionnel: false, valeur: h.id },
       ], cat,
     ) : ({
@@ -1133,7 +1150,7 @@ function gestesDActiviteDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogu
         ...(c.axe === 'activite' ? aSonLieu(String(v.geste.args[2])) : {}),
       })),
     })),
-    ...(h.pratiquer ? [boutonDuNoyau('pratiquer', h.pratiquer, cat)] : []),
+    ...(h.pratiquer ? [boutonDuNoyau('pratiquer', { ...h.pratiquer, libelle: avecCout(h.pratiquer.libelle, h.pratiquer.cout) }, cat)] : []),
     ...h.activites.map((a): Bouton | Choix => {
       const fiche = { apercu: apercu('activities', a.activite, a.libelle) };
       return a.cible
@@ -2022,7 +2039,7 @@ export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, to
     case 'peche': return puce(`${cle}/peche/${i}`, t('ecran.peche'), avecSigne(f.valeur), null, ton);
     case 'px': return puce(`${cle}/px/${i}`, t('ecran.experience'), avecSigne(f.valeur), null, ton);
     case 'activites': return puce(`${cle}/activites/${i}`, t('ecran.activites'), avecSigne(f.valeur), null, ton);
-    case 'ouvrage': return puce(`${cle}/ouvrage/${f.etape}/${i}`, 'ouvrage' in f ? refLabel('trappings', f.ouvrage) : refLabel('activities', f.activite),
+    case 'ouvrage': return puce(`${cle}/ouvrage/${f.etape}/${i}`, 'ouvrage' in f ? nomDeLObjetOuvre(f.ouvrage) : refLabel('activities', f.activite),
       f.etape === 'abandonne' ? t('ecran.ouvrage.abandonne') : f.etape === 'engage' || f.etape === 'commence' ? t('ecran.ouvrage.engage', { dr: f.dr }) : f.valeur === 1 ? avecSigne(f.bonus) : t('ecran.jet.echec'), null, ton);
     case 'depot': return puce(`${cle}/depot/${f.depot}/${i}`, t(`interlude.genre.${f.depot}`),
       f.valeur === 0 ? t('ecran.depot.solde') : avecSigne(f.valeur * f.montant, (v) => formatMoney(fromBrass(v))), null, ton);
@@ -2138,8 +2155,10 @@ function vehiculeDeLActif(combatants: Combatant[], c: Combatant, cat: Catalogue)
   const piece = coque.postes?.find((p) => p.item.uid === c.mannedPoste?.item.uid);
   const refus = humanizeRefus(refusDeLaPiece(combatants, piece?.item.uid, cat), cat);
   return [
-    ...etatsEnPuces(coque.conditions.map((e) => ({ id: e.id, valeur: e.value })), cat).map((p, i) => {
-      const { id, roundsLeft: n } = coque.conditions[i];
+    ...etatsEnPuces(coque, cat).map((p, i) => {
+      const etat = coque.conditions[i];
+      if (!etat) return p;
+      const { id, roundsLeft: n } = etat;
       const dits = [n && t('ecran.vehicule.etat.rounds', { n, s: n > 1 ? 's' : '' }), entreeDe('etats', id, cat)?.recover?.enjeu].filter(Boolean);
       return { ...p, id: `vehicule/${p.id}`, detail: dits.length ? dits.join(' ') : null };
     }),
@@ -2171,9 +2190,9 @@ function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: No
       mouvementEnJetons(actif.mouvement, echelleDe(etat.scene)),
       puce('avantage', libelleDeLUnite('nom', undefined, actif.uniteDElan), String(actif.avantage)),
       puce('action', t('ecran.action'), t(`ecran.action.${actif.action}`), null, actif.action === 'libre' ? 'reussite' : 'neutre'),
-      ...reserveDeLActif(b.combatants, porteur, cat),
-      ...etatsEnPuces(actif.etats, cat),
-      ...vehiculeDeLActif(b.combatants, porteur, cat),
+        ...reserveDeLActif(b.combatants, porteur, cat),
+        ...etatsEnPuces(porteur, cat),
+        ...vehiculeDeLActif(b.combatants, porteur, cat),
     ],
     ...(arme.length ? { arme } : {}),
     reserves: reservesDuPorteur(porteur, 'test'),
@@ -2199,7 +2218,7 @@ function apercuDeLaMarche(etat: Jeu & { readonly catalogue?: Catalogue }, { trac
 }
 
 /** La ligne de l'aperçu du premier clic : le Mouvement qu'il coûte, ou la cible qu'il vise (`nomEnVue`), ouverte sur
- *  les Blessures de la cible en vue (`porteurEnVue`) en jauge, l'arme et le jet d'attaque qu'il prépare (`apercuDuPreview`) : son Test, le
+ *  les Blessures de la cible en vue (`porteurEnVue`) en jauge et ses États en puces (`etatsEnPuces`), l'arme et le jet d'attaque qu'il prépare (`apercuDuPreview`) : son Test, le
  *  nombre à atteindre, ses modificateurs et la composition de sa cible (`jetDuDuel`), avant le dé, ses Dégâts
  *  (`AttackPreview.dmg`), ce que la cible y opposera (`defenseAttendueDe`), et l'élan qu'une Charge gagne (`chargeAdvantage`, `libelleDElan`) en note ; `null` sans aperçu. */
 function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Ligne | null {
@@ -2227,7 +2246,7 @@ function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Li
   return {
     ...ligne('apercu', t('ecran.apercu.cible', { cible })),
     ...(page ? { page: { type: 'entite', id: 'apercu', ton: 'neutre', nom: cible, elements: [
-      ...(visee ? [jauge('blessures', t('ecran.jauge.blessures'), [visee.wounds.current, visee.wounds.max])] : []),
+      ...(visee ? [jauge('blessures', t('ecran.jauge.blessures'), [visee.wounds.current, visee.wounds.max]), ...etatsEnPuces(visee, catalogueDu(etat))] : []),
       ligne('arme', attaque.weapon.label), page, puce('degats', t('ecran.degats'), avecSigne(attaque.dmg)),
       ...(opposee ? [puce('oppose', t('ecran.apercu.oppose', { cible }), opposee.label)] : []),
       ...(charge ? [ligne('note', t('ecran.apercu.charge', { gain: libelleDElan('fragmentDeGain', { n: charge }, catalogueDu(etat)) }))] : []),
@@ -2240,12 +2259,6 @@ const REFUS_DITS: ReadonlySet<RaisonDuRefus['motif']> = new Set(['pieceDejaTiree
 
 /** Les parts de l'économie du tour montrées en emplacements fixes : les plaques de l'Action et le coin du tour. */
 const EMPLACEMENTS_FIXES: ReadonlySet<string> = new Set(['action', 'aucun']);
-
-/** Le nom court de la pastille de l'offre par candidat d'action `id` : sa clé `ecran.offre.<id>`. */
-function nomDePastille(id: string): string {
-  const cle = `ecran.offre.${id}`;
-  return garanti(estUneCle(cle) ? t(cle) : null, id, 'nom court de l’offre');
-}
 
 /** La page du sort `id` sous le catalogue `cat`, ouverte par ce qui le lance (`voletDuTerme`) : la part de l'économie
  *  du tour `cout` qu'il prend d'abord, puis chaque fait que sa donnée porte ; son détail, montré au survol, en dit le
@@ -2380,36 +2393,20 @@ function rapidesDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }): (Bouto
 /** La garniture de l'emplacement rapide `id` (celui de sa case, `rapidesDuCombat`) d'une barre ouverte, que l'hôte ouvre sur
  *  lui : ce que la case tait (son refus, sinon son détail), le bouton qui la vide si elle est pleine, puis tout ce que
  *  l'actif peut y ranger (`garnituresDe`), les modèles d'abord, groupés par leur action, puis les actions par leur part de
- *  l'économie du tour ; pressé, ce qui l'occupe ; détaillé, ce qu'une autre case porte déjà ; refusé, ce qui ne se joue pas
- *  à cet instant, au bas de son groupe, et qui se range quand même. `null` hors de la barre ouverte. MyEdO/game#7778 */
+ *  l'économie du tour (`listesDeGarnitures`). `null` hors de la barre ouverte. MyEdO/game#7778 */
 export function garnitureDuRapide(etat: Jeu & { readonly catalogue?: Catalogue }, id: string): Entite | null {
   const barre = etatDeLaBarre(etat);
   const cases = rapidesDuCombat(etat);
   const k = cases.findIndex((e) => e.id === id);
   if (barre.forme !== 'ouverte' || k < 0) return null;
   const occupant = cases[k];
-  const cat = catalogueDu(etat);
-  const rang = RANGS_RAPIDES[k];
-  const rangs = emplacementsRapides(etat, barre.active).map((r) => r && cleEntree(r.entree));
-  const poser = (nom: string, libelle: string, garniture: string | null): Pick<Bouton, 'type' | 'id' | 'libelle' | 'jeu' | 'focus' | 'touche' | 'refus'> => ({
-    type: 'bouton', id: `${id}/${nom}`, libelle, jeu: { type: NOM_DE_VERBE.garnirLEmplacement, args: [barre.active.id, rang, garniture] }, focus: false, touche: null, refus: null,
-  });
-  const groupes = new Map<string, Choix>();
-  const [modeles, uniques] = [false, true].map((unique) => garnituresDe(etat, barre.active).filter((g) => (g.entree.cle === g.entree.actionId) === unique).sort((x, y) => Number(!!x.refus) - Number(!!y.refus)).map((g) => ({ ...g, unique })));
-  for (const { unique, ...g } of [...modeles, ...uniques]) {
-    const cle = unique ? `economie/${g.def.coutAction}` : g.def.id;
-    const groupe = groupes.get(cle) ?? { type: 'liste', id: `${id}/${cle}`, ton: 'neutre', libelle: unique ? t(`ecran.economie.${g.def.coutAction}`) : nomDePastille(g.def.id), focus: false, refus: null, valeurs: [] };
-    const autre = rangs.indexOf(g.id);
-    groupe.valeurs.push({ ...poser(g.id, g.label, g.id), presse: autre === k, detail: autre < 0 || autre === k ? null : t('ecran.rapide.echange', { n: autre + 1 }), refus: humanizeRefus(g.refus, cat), icone: g.def.icon });
-    groupes.set(cle, groupe);
-  }
   return {
     type: 'entite', id, ton: 'neutre', nom: t('ecran.rapide.titre', { n: k + 1 }),
     elements: [
       ...(occupant.type === 'bouton'
-        ? [ligne(`${id}/occupant`, [occupant.detail, occupant.refus].filter(Boolean).join('\n')), { ...poser('vider', t('ecran.rapide.vider'), null), presse: false, detail: null }]
+        ? [ligne(`${id}/occupant`, [occupant.detail, occupant.refus].filter(Boolean).join('\n')), viderLeRapide(barre.active, k, id)]
         : [ligne(`${id}/occupant`, t('ecran.rapide.changer'))]),
-      ...groupes.values(),
+      ...listesDeGarnitures(etat, barre.active, k, id),
     ],
   };
 }
@@ -2439,7 +2436,7 @@ function ordreDuTour(etat: Jeu & { readonly catalogue?: Catalogue }, c: Pick<Com
         jauge('blessures', t('ecran.jauge.blessures'), [x.wounds.current, x.wounds.max]),
         boutonDeFiche(famille === 'ordre' ? `fiche/${id}` : `fiche/suite/${id}`, t('ecran.fiche.ouvrir'), presse ? null : { porteur: id }, presse),
       ],
-      etats: etatsEnPuces(enTeteDuPorteur(etat, id)?.etats ?? [], cat),
+      etats: etatsEnPuces(x, cat),
     }];
   }).reverse();
   const suite = ordreDuRoundSuivant(b);
@@ -2548,7 +2545,7 @@ function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, roster: R
         ...(f.carriere === null ? [] : [ligne('carriere', f.carriere.libelle)]),
         jauge('blessures', t('ecran.jauge.blessures'), f.blessures),
         boutonDeFiche(`fiche/${h.id}`, t('ecran.fiche.ouvrir'), presse ? null : { porteur: h.id }, presse),
-        ...(h.dead ? [puce('mort', t('ecran.mort'), null, null, 'alerte')] : etatsEnPuces(f.etats, catalogueDu(etat))),
+        ...(h.dead ? [puce('mort', t('ecran.mort'), null, null, 'alerte')] : etatsEnPuces(garanti(porteurDeLaFiche(etat, h.id), h.id, 'héros du groupe'), catalogueDu(etat))),
         ...(captifs.has(h.id) ? [ligneDeLaGeole(etat, captifs.get(h.id)!)] : []),
         ...(parHeros.get(h.id) ?? []),
         ...(gestes.get(h.id) ?? []),

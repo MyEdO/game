@@ -117,9 +117,22 @@ describe('trappingRefSchema — branches de TrappingRef', () => {
   });
 
   it('refuse un lot hors d’un « 1 parmi », un lot d’un seul membre, un membre de lot à Atout au choix', () => {
-    expect(trappingRefSchema.safeParse({ lot: [{ id: 'arc' }, { id: 'fleche' }] }).success).toBe(false);
+    expect(parserSousCatalogue(trappingRefSchema, { lot: [{ id: 'arc' }, { id: 'fleche' }] }, catalogueDuProcessus()).success).toBe(false);
     expect(parserSousCatalogue(trappingRefSchema, { pick: 1, of: [{ id: 'dague' }, { lot: [{ id: 'arc' }] }] }, catalogueDuProcessus()).success).toBe(false);
     expect(parserSousCatalogue(trappingRefSchema, { pick: 1, of: [{ id: 'dague' }, { lot: [{ id: 'arc', qualityChoice: 'qualite' }, { id: 'fleche' }] }] }, catalogueDuProcessus()).success).toBe(false);
+  });
+
+  it.each([
+    [{ id: 'marteau-nain', qualityChoice: 'rune' }, true],
+    [{ id: 'marteau-nain', qualityChoice: 'runeMaitresse' }, true],
+    [{ lot: [{ id: 'plastron-en-gromril' }, { id: 'brassards-en-gromril' }], qualityChoice: 'rune' }, true],
+    [{ pick: 1, of: [{ id: 'dague' }, { lot: [{ id: 'plastron-en-gromril' }, { id: 'brassards-en-gromril' }], qualityChoice: 'rune' }] }, true],
+    [{ id: 'arc', qualityChoice: 'rune' }, false],
+    [{ lot: [{ id: 'plastron-en-gromril' }, { id: 'marteau-nain' }], qualityChoice: 'rune' }, false],
+    [{ lot: [{ id: 'plastron-en-gromril' }, { id: 'brassards-en-gromril' }], qualityChoice: 'qualite' }, false],
+    [{ wildcard: 'arme', qualityChoice: 'rune' }, false],
+  ])('la rune au choix d’une dotation demande une forme qui en admette chaque objet : %j → %s (DPG 34 l.9, l.119)', (ref, admis) => {
+    expect(parserSousCatalogue(trappingRefSchema, ref, catalogueDuProcessus()).success).toBe(admis);
   });
 
   it('accepte un joker d’arme restreint à un Groupe d’armes, et un joker à Atout au choix ; refuse un Groupe d’armure', () => {

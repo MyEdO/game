@@ -3,7 +3,7 @@
  *  Lustria 18 l.11, l.23, l.37 ; Lustria 21 l.69-71, l.91-93 ; DSLF 095 l.5-17 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { flowFromEffects, PA_PER_CO, toBrass } from '../../../src/noyau';
-import { draineCascade, drainerCeQuiArrete, poseSansEffet } from '../../../src/noyau/cascade.testkit';
+import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
 import { lesDesA } from '../../../src/noyau/battleRng.testkit';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { pratiquer } from '../../../src/noyau/interlude.testkit';
@@ -11,6 +11,7 @@ import { bourseOf } from '../../../src/engine/bourse';
 import { poserLesDes } from '../../../src/engine/desDesTests.testkit';
 import type { GameOp } from '../../../src/engine/ops';
 import type { Gravite } from '../../../src/data/schemas/grammaire/justice';
+import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { partie } from '../skeggi';
 import { leGroupeEnSceneALaTour, rechargerAvec, type Ouverte } from './skeggi.testkit';
 
@@ -18,7 +19,7 @@ const JOUR = 24 * 60;
 let x: Ouverte;
 afterEach(() => x.partie.fermer());
 const s = () => x.partie.etat();
-const jouerUnTour = () => drainerCeQuiArrete(x.partie.etat, () => partie.jouerLeTour(x));
+const jouerUnTour = () => drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
 const captif = () => s().detenus.find((d) => d.compagnie === s().compagnieDuGroupe);
 const jetOuvert = () => (s().pendingTest ? 'test' as const : s().pendingExtendedTest ? 'testEtendu' as const : null);
 /** Joue les Tests ouverts, aux dés posés. */

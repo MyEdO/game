@@ -17,10 +17,28 @@ import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId } from './monde/combatants';
 import {
-  attackWeaponOf, victimeDuCoup, crowdEligible, previewAttack, previewDefense, distanceDeLAttaque,
-  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, tourbillonOffert, defenseEnv, refusDeLApercu,
+  attackWeaponOf,
+  victimeDuCoup,
+  crowdEligible,
+  previewAttack,
+  previewDefense,
+  distanceDeLAttaque,
+  surfacedDefensePending,
+  heldGroundStanceBlock,
+  intoCrowdStanceBlock,
+  tireSansEquipe,
+  faitsAuJet,
+  feinteDuCoupEnAttente,
+  tourbillonOffert,
+  defenseEnv,
+  refusDeLApercu,
+  opposantDuCoup,
+  paireDeLaDoubleFrappe,
+  tirImposeEnAttente,
 } from './combatFlow';
 import { defenseDeMelee } from './combatManeuvers';
+import { defenseDuPilote } from './airVoyageFlow';
+import { quiDefend } from './conduiteDeCoque';
 import { tenuParUnHumain } from './sieges';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
 import { avantageDiffere, coupDApresLElan } from './combat/advantagePool';
@@ -36,7 +54,7 @@ import {
   type Weapon,
   type ShipPoste,
 } from '../engine/types';
-import type { RollBreakdown } from '../engine/combat';
+import type { AttackResult, RollBreakdown } from '../engine/combat';
 import type { CibleMesuree } from '../engine/tests';
 import {
   crowdMod,
@@ -60,10 +78,10 @@ import { isUnarmed } from '../engine/items';
 import { isInanimate, toucheeDOffice } from '../engine/structures';
 import { etatNonCumulable, hasCondition } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
-import { quiDefend } from './monde/shipPostes';
 import { postesVises } from '../engine/shipCritical';
 import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
 import { critiquesDeLaTable, documentsDeCritiques, type ShipCritEntry } from '../data/schemas/catalogue/shipCriticals';
+import { coteDeCoqueSchema } from '../data/schemas/grammaire/localisation';
 import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
 import { peutEtreEmpoigne } from '../engine/grapple';
 import { itemCapability } from '../engine/capabilities';
@@ -104,17 +122,20 @@ function rangeeDejaSubie(coque: Combatant, rangee: ShipCritEntry, cat: Catalogue
 }
 
 /** Les lieux qu'une attaque peut viser sur `cible` : les Localisations d'un corps, ou les emplacements dont la table de la
- *  coque écrit les Critiques, à la colonne de sa propulsion quand elle se tire, hors d'une localisation `nonVisable`
+ *  coque écrit les Critiques, à la colonne de sa propulsion ou à celles de tous ses côtés quand elle se tire, hors d'une localisation `nonVisable`
  *  ou dont la coque a déjà tout subi (`rangeeDejaSubie`), et ceux que nomme une rangée de sa localisation par défaut
  *  (`siVise`), un par pièce qu'elle peut mettre hors service ; aucun sur un autre objet inanimé ni sur l'équipage.
- *  LDB 14 l.73 ; EDOC 07 l.314, l.334-347 ; MDG 13 l.571-584 ; EW 19 l.126-131 */
+ *  LDB 14 l.73 ; EDOC 07 l.314, l.334-347 ; MDG 13 l.571-584 ; EER 014 l.49-58 ; EW 19 l.126-131 */
 export function lieuxVisables(cible: Combatant, cat: Catalogue): readonly LieuVisable[] {
   if (!isInanimate(cible)) return LOCALISATIONS_A_L_ECRAN.map((location) => ({ location }));
   const table = isVehicle(cible) ? tableDeLaCoque(cible, cat) : undefined;
   if (!table) return [];
   const vehicule = entreeDe('vehicles', cible.creatureId, cat);
-  const tirage = tableDeLocalisationDeNavire(table, vehicule ? rigDuNavire(vehicule, cat) : null);
-  const tirees = table.tirage && ((tirage && tablesDeLocalisationDeNavire(cat).get(tirage)?.rows) || []);
+  const greement = vehicule ? rigDuNavire(vehicule, cat) : null;
+  const tirees = table.tirage && coteDeCoqueSchema.options.flatMap((cote) => {
+    const tirage = tableDeLocalisationDeNavire(table, greement, cote);
+    return (tirage && tablesDeLocalisationDeNavire(cat).get(tirage)?.rows) || [];
+  });
   const rangees = (table.parDefaut && critiquesDeLaTable(table.id, table.parDefaut.id, cat)?.document.entries) || [];
   const visees = collectionDuCatalogue('localisationsDeCoque', cat).flatMap(({ id }): LieuVisable[] => {
     const parLaVisee = rangees.flatMap((r) => r.siVise?.filter((v) => v.localisation.id === id) ?? []);
@@ -151,7 +172,7 @@ interface AttaqueAJeter extends Pick<CibleMesuree, 'sources'> {
 
 /** La défense adverse annoncée avant le jet : la compétence probable et ses modificateurs, sans la valeur, et le texte
  *  de sa Difficulté (`difficultyText`). */
-type DefenseAnnoncee = ReturnType<typeof previewDefense> & { difficulte: string };
+type DefenseAnnoncee = NonNullable<ReturnType<typeof defenseAttendueDe>> & { difficulte: string };
 
 /** La vue désigne les combattants par id, comme `jetsEnVue` ; ses valeurs sont explicites (`null`, jamais une clé
  *  `undefined`) pour qu'elle traverse le JSON intacte. Chaque choix et chaque bascule nomme le verbe qui le règle
@@ -181,6 +202,8 @@ export interface FenetreDAttaque {
   retenirSesCoups: BasculeNommee | null;
   /** La feinte, offerte avant le jet (`feinteDuCoupEnAttente`), `null` sinon. CRB 021 l.262 */
   feinte: BasculeNommee | null;
+  /** Le dé imposé au tir, offert avant le jet (`tirImposeEnAttente`), `null` sinon. DPG 34 l.437 */
+  imposerLeDe: BasculeNommee | null;
   empoigner: BasculeNommee | null;
   /** Le tourbillon, offert avant le jet (`tourbillonOffert`), `null` sinon. DPG 21 l.203 */
   tourbillon: BasculeNommee | null;
@@ -228,22 +251,22 @@ function refDuNomDuJet(attaquant: Combatant, arme: Weapon | undefined, kind: 'me
 
 /** La défense que `cible` opposera au coup de `arme` que `attaquant` prépare (`previewDefense`, ses lignes de contexte
  *  comprises), `sub` la Compétence qu'une feinte lui impose, à défaut celle de sa station (`defenseDeMelee`) ;
- *  pour un véhicule, celle de son conducteur (`quiDefend`) ; `undefined` quand rien ne s'y oppose. LDB 13 l.135 ;
- *  EDOC 07 l.314 ; EW 19 l.116 */
-export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaquant: Combatant, cible: Combatant, arme: Weapon, sub?: SubstitutionJetee): ReturnType<typeof previewDefense> | undefined {
+ *  pour un véhicule, celle de qui se défend à sa place (`quiDefend`) ; `undefined` quand rien ne s'y oppose. LDB 13 l.135 ;
+ *  EDOC 07 l.314 ; DPG 28 l.23 ; EW 19 l.116 */
+export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaquant: Combatant, cible: Combatant, arme: Weapon, sub?: SubstitutionJetee): (ReturnType<typeof previewDefense> & Pick<AttackResult, 'opposant'>) | undefined {
   const cat = catalogueDu(s);
   const auTir = arme.type === 'distance'
     ? bestRangedDefense(objetDuNarratif(s.campaignNarratif, cat), attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat),
       true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
     : undefined;
-  const defenseur = auTir ? cible : quiDefend(s.battle?.combatants ?? [], attaquant, cible, cat);
+  const defenseur = auTir ? cible : quiDefend(s, attaquant, cible);
   if (arme.type === 'distance' ? !auTir : !defenseur) return undefined;
-  const jeteur = defenseur ?? cible;
-  const station = auTir || sub ? undefined : defenseDeMelee(cible, undefined, cat, s.battle?.combatants ?? []).substituteSkillId;
-  const substitut = sub ?? (station ? substitutionJetee(jeteur, station, cat, cible) : undefined);
-  return previewDefense(jeteur, {
+  if (defenseur && defenseur.id !== cible.id) return { ...previewDefense(defenseur, { vsWeapon: arme, sub: defenseDuPilote(s, defenseur, cible) }, cat), opposant: defenseur.id };
+  const station = auTir || sub ? undefined : defenseDeMelee(cible, undefined, cat, s.battle?.combatants ?? []).competenceSubstituee;
+  const substitut = sub ?? (station && substitutionJetee(cible, station, cat));
+  return previewDefense(cible, {
     ...(auTir && { mode: auTir.mode, parryWeapon: auTir.parryWeapon }), vsWeapon: arme, ...(substitut && { sub: substitut }),
-    defenseEnv: defenseEnv(s, jeteur, attaquant, parryWeaponOf(jeteur, { parryWeaponUid: auTir?.parryWeapon?.uid }, cat)),
+    defenseEnv: defenseEnv(s, cible, attaquant, parryWeaponOf(cible, { parryWeaponUid: auTir?.parryWeapon?.uid }, cat)),
   }, cat);
 }
 
@@ -272,7 +295,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const faits = res && !(pa.siege && pa.center) ? faitsAuJet(s, res, arme, attaquant, victime, pa.grapple, avantageDiffere(pa)) : [];
   const heros = attaquant.kind === 'heros';
   // LDB 10 l.767-773
-  const deuxArmesPossibles = !res && armeTenue && tenuParUnHumain(s, attaquant.id) && attackModesFor(attaquant, cat).includes('dual-wield') && !!paireDesDeuxArmes(get, attaquant)
+  const deuxArmesPossibles = !res && armeTenue && tenuParUnHumain(s, attaquant.id) && attackModesFor(attaquant, cat).includes('dual-wield') && !!paireDeLaDoubleFrappe(get, attaquant)
     && !pa.cleave && !pa.dualSecond;
   // LDB 14 l.106
   const auContact = !res && tir ? crowdEligible(s.scene, battle, attaquant, cible, cat) : [];
@@ -295,8 +318,9 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const apercu = !res ? previewAttack(get, attaquant, cible, pa.location ?? undefined, { dansLeTas: pa.dansLeTas, tirImmobile: pa.tirImmobile, weaponUid: pa.weaponUid, harpoonRopeCut: pa.harpoonRopeCut, weapon: arme, tirIndirect: pa.siege, emplacement: pa.emplacement }) : null;
   // CRB 021 l.262
   const feinte = !res && heros ? feinteDuCoupEnAttente(s) : undefined;
+  const impose = !res && heros ? tirImposeEnAttente(s) : undefined;
   const tourbillon = !res && heros ? tourbillonOffert(s) : undefined;
-  const annonce = res ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinte && pa.feinte && !tir ? substitutionJetee(cible, feinte.id, cat) : undefined);
+  const annonce = res ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinte && pa.feinte && !tir ? substitutionJetee(cible, feinte, cat) : undefined);
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
   const inversion = FLOWS.attaque.reverseAvailable(get) ? { apercu: FLOWS.attaque.reversePreview(get) } : null;
   const bloque = apercu && refusDeLApercu(apercu);
@@ -369,6 +393,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
       ? bascule('retenirSesCoups', !!pa.withhold, pa.withhold ? t(NOTE_DE_RETENUE[regimeDesBlessures(cat).regime]) : null)
       : null,
     feinte: feinte ? bascule('feinte', !!pa.feinte, null) : null,
+    imposerLeDe: impose ? bascule('imposerLeDe', pa.deImpose !== undefined, t('attaque.imposerLeDe.note', { de: String(impose.op.de).padStart(2, '0') })) : null,
     empoigner: empoigne ? bascule('empoigner', !!pa.grapple, pa.grapple ? t('attaque.empoigner.note') : null) : null,
     tourbillon: tourbillon === undefined ? null : bascule('tourbillon', !!pa.tourbillon, t('attaque.tourbillon.note', { prix: tourbillon })),
     bloque,
@@ -403,7 +428,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     },
     opposition: res ? oppositionDuCoup(res) : null,
     issue: res && coup && !defenseAttendue
-      ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : 'attaque', coup: coupDApresLElan(coup.entree, !res.hit, faits, victime), faits }
+      ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : 'attaque', coup: coupDApresLElan(coup.entree, !res.hit, faits, opposantDuCoup(s, victime, res)), faits }
       : null,
     defenseAttendue,
     attente: res && defenseAttendue ? t('defense.awaiting', { cible: garanti(nomEnVue(s, cible.id), cible.id, 'cible de l’attaque') }) : null,

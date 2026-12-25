@@ -400,9 +400,23 @@ export function datasetObjectFile(key: ObjectDatasetKey): string {
   return DATASET_FICHIER_DERIVE[key];
 }
 
-/** Seeds immuables (clone du JSON d'origine), capturés à l'init du module — pour `resetData()`. */
-const SEED = tableTotale(DATASET_KEYS, (k) => structuredClone(ARRAYS[k] as unknown[]));
-const OBJECT_SEED = tableTotale(OBJECT_DATASET_KEYS, (k): object => structuredClone(OBJECTS[k]));
+type GraineDeLaBase = {
+  readonly tableaux: Readonly<Record<DatasetKey, unknown[]>>;
+  readonly objets: Readonly<Record<ObjectDatasetKey, object>>;
+  /** L'en-tête de chaque fichier, par ancêtre objet, que `resetData` repose EN PLACE (`poserEnPlace`). */
+  readonly enTetes: ReadonlyMap<string, ReadonlyMap<string, Record<string, unknown>>>;
+};
+let graine: GraineDeLaBase | undefined;
+/** Le clone de la base d'origine, pour `resetData()`, pris avant la première écriture au seam : une page qui n'édite rien
+ *  ne copie rien. #7810 */
+const graineDeLaBase = (): GraineDeLaBase => graine ??= {
+  tableaux: tableTotale(DATASET_KEYS, (k) => structuredClone(ARRAYS[k] as unknown[])),
+  objets: tableTotale(OBJECT_DATASET_KEYS, (k): object => structuredClone(OBJECTS[k])),
+  enTetes: new Map([...ANCETRES_DU_FICHIER].map(([fichier, ancetres]) => [fichier, new Map([...ancetres].flatMap((ancetre) => {
+    const noeud = noeudAuPrefixe(fichier, ancetre);
+    return estObjet(noeud) ? [[ancetre, tableTotale(champsDEnTete(fichier, ancetre, noeud), (c) => structuredClone(noeud[c]))] as const] : [];
+  }))])),
+};
 
 /** GEL des ENTRÉES d'un dataset-tableau en développement (#2097) : au chargement, et à chaque entrée
  *  neuve (`setDataset`, `resetData`). Le tableau lui-même reste mutable (`splice` du seam). Les
@@ -418,6 +432,7 @@ for (const k of DATASET_KEYS) gelerLesEntrees(ARRAYS[k] as unknown[]);
  *  l'écriture — l'identité du tableau ne bougeant pas, la version est le seul témoin qu'un index
  *  mémoïsé (`indexParId`, `data/index.ts`) puisse consulter (#1692). */
 export function setDataset<K extends DatasetKey>(key: K, next: readonly EntreeVivante<(typeof ARRAYS)[K][number]>[]): void {
+  graineDeLaBase();
   const arr = ARRAYS[key] as unknown[];
   arr.splice(0, arr.length, ...(next as readonly unknown[]));
   gelerLesEntrees(arr);
@@ -569,17 +584,6 @@ function noeudDEnTete(cle: DatasetKey, ancetre: string, champ: string): Record<s
 const champsDEnTete = (fichier: string, ancetre: string, noeud: Record<string, unknown>): string[] =>
   Object.keys(noeud).filter((c) => !HORS_EN_TETE.get(fichier)?.get(ancetre)?.has(c));
 
-/** GRAINE de l'en-tête de chaque fichier, par ancêtre objet, pour `resetData()`, qui la repose EN PLACE (`poserEnPlace`). */
-const GRAINE_EN_TETE = new Map<string, Map<string, Record<string, unknown>>>();
-for (const [fichier, ancetres] of ANCETRES_DU_FICHIER) {
-  const graine = new Map<string, Record<string, unknown>>();
-  for (const ancetre of ancetres) {
-    const noeud = noeudAuPrefixe(fichier, ancetre);
-    if (estObjet(noeud)) graine.set(ancetre, tableTotale(champsDEnTete(fichier, ancetre, noeud), (c) => structuredClone(noeud[c])));
-  }
-  GRAINE_EN_TETE.set(fichier, graine);
-}
-
 /** Écrit EN PLACE un clone de chaque valeur (la porte ne garde aucune référence de l'appelant) dans des
  *  champs de l'EN-TÊTE de la catégorie de niche `cle` (#1667) et VERSIONNE l'écriture
  *  pour toutes les clés de son fichier — un champ d'une racine partagée par plusieurs catégories l'est
@@ -587,6 +591,7 @@ for (const [fichier, ancetres] of ANCETRES_DU_FICHIER) {
  *  la validation de la valeur reste à la transaction de l'atelier (`enregistrerEntree`). */
 export function setEnTete(cle: DatasetKey, ecritures: readonly EcritureDEnTete[]): void {
   const poses = ecritures.map((e) => [noeudDEnTete(cle, e.ancetre, e.champ), e] as const);
+  graineDeLaBase();
   for (const [noeud, { champ, valeur }] of poses) {
     if (valeur === undefined) delete noeud[champ];
     else noeud[champ] = structuredClone(valeur);
@@ -659,6 +664,7 @@ function poserEnPlace(target: Record<string, unknown>, k: string, v: unknown): v
 
 /** Remplace EN PLACE le contenu d'un dataset-objet (réf stable, jusqu'aux tables nichées). */
 export function setObjectDataset<K extends ObjectDatasetKey>(key: K, next: (typeof OBJECTS)[K]): void {
+  graineDeLaBase();
   mergeInPlace(OBJECTS[key] as Record<string, unknown>, next as Record<string, unknown>);
   bumperDataset(key);
 }
@@ -670,8 +676,9 @@ const versionAuSeed = new Map<DatasetKey, number>(DATASET_KEYS.map((k) => [k, ve
 /** Réinitialise tous les datasets (tableaux ET objets) au seed d'origine (JSON app-owned) ; un dataset-tableau
  *  qu'aucune écriture n'a versionné depuis sa dernière pose du seed le porte déjà, et reste en place. */
 export function resetData(): void {
-  for (const [fichier, graine] of GRAINE_EN_TETE)
-    for (const [ancetre, champs] of graine) {
+  const { tableaux, objets, enTetes } = graineDeLaBase();
+  for (const [fichier, parAncetre] of enTetes)
+    for (const [ancetre, champs] of parAncetre) {
       const noeud = noeudAuPrefixe(fichier, ancetre) as Record<string, unknown>;
       for (const c of champsDEnTete(fichier, ancetre, noeud)) if (!(c in champs)) delete noeud[c];
       for (const [c, v] of Object.entries(champs)) poserEnPlace(noeud, c, structuredClone(v));
@@ -679,10 +686,10 @@ export function resetData(): void {
   for (const k of DATASET_KEYS) {
     if (versionDuDataset(k) === versionAuSeed.get(k)) continue;
     const arr = ARRAYS[k] as unknown[];
-    arr.splice(0, arr.length, ...structuredClone(SEED[k]));
+    arr.splice(0, arr.length, ...structuredClone(tableaux[k]));
     gelerLesEntrees(arr);
     bumperDataset(k);
     versionAuSeed.set(k, versionDuDataset(k));
   }
-  for (const k of OBJECT_DATASET_KEYS) setObjectDataset(k, structuredClone(OBJECT_SEED[k]) as never);
+  for (const k of OBJECT_DATASET_KEYS) setObjectDataset(k, structuredClone(objets[k]) as never);
 }

@@ -5,6 +5,7 @@ import {
   footprintN,
   footprintTiles,
   occupiesTile,
+  directionDesCorps,
   footprintChebyshev,
   footprintsOverlap,
   decorFootGeometry,
@@ -17,6 +18,7 @@ import { entityBlockedAt } from './sceneRules';
 import { emptyScene, type Scene, type SceneEntity } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { chebyshev } from '../../engine/grid';
+import { facingToward, secteurDe } from '../../geometry/dir8';
 import type { Combatant } from '../../engine/types';
 import type { SizeCategory } from '../../engine/size';
 import { LIVRE_DE_SCENE } from './sceneCatalogue.testkit';
@@ -115,6 +117,32 @@ describe('footprint — empreinte N×N par Taille (donnée `sizes.json::footprin
     expect(distanceDeCombat(null, C(5, 5, 'grande'), C(7, 6), catTailles)).toBe(1); // 2×2 adjacent au bord est
     expect(distanceDeCombat(null, C(5, 5, 'grande'), C(8, 6), catTailles)).toBe(2); // une tuile de marge
     expect(distanceDeCombat(null, C(0, 0), {} as Combatant, catTailles)).toBe(Infinity); // cible non posée
+  });
+});
+
+// LDB 14 l.62 ; EER 014 l.49
+describe('directionDesCorps — de quel côté d’une empreinte se tient une autre', () => {
+  const corps = (x: number, y: number, footprint?: number) => ({ pos: { x, y }, footprint });
+  const vers = (de: ReturnType<typeof corps>, a: ReturnType<typeof corps>, scene: Parameters<typeof directionDesCorps>[0] = null) => directionDesCorps(scene, de, a, catTailles);
+  const coque = corps(5, 5, 3);
+
+  it('grille : en face de chaque colonne, le nord ; de chaque rangée, l’est ; au-delà du coin, la diagonale', () => {
+    expect([4, 5, 6, 7, 8].map((x) => secteurDe(vers(coque, corps(x, 1))))).toEqual(['NO', 'N', 'N', 'N', 'NE']);
+    expect([4, 5, 6, 7, 8].map((y) => secteurDe(vers(coque, corps(12, y))))).toEqual(['NE', 'E', 'E', 'E', 'SE']);
+    expect([4, 5, 6, 7, 8].map((x) => secteurDe(vers(corps(x, 1), coque)))).toEqual(['SE', 'S', 'S', 'S', 'SO']);
+    expect(secteurDe(vers(coque, corps(3, 1, 3)))).toBe('N');
+  });
+
+  it('deux corps d’une case : le cap de case à case', () => {
+    for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) expect(secteurDe(vers(corps(2, 2), corps(x, y))), `${x},${y}`).toBe(facingToward({ x: 2, y: 2 }, { x, y }));
+  });
+
+  it('deux empreintes qui se chevauchent : la case de l’autre', () => {
+    expect([corps(5, 5), corps(7, 5), corps(6, 7), corps(7, 7)].map((c) => secteurDe(vers(coque, c)))).toEqual(['S', 'E', 'SE', 'SE']);
+  });
+
+  it('déplacement libre : le vecteur de centre à centre', () => {
+    expect(vers(coque, corps(6, 1), { deplacement: 'libre', metresPerTile: 2 })).toEqual({ x: 1, y: -4 });
   });
 });
 

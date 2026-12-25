@@ -7,6 +7,7 @@
  * (`trajetsDepuis`). Lecteur PUR, lu par les hôtes du noyau
  * (`hote/ecran.ts`, `hotes/texte/vue.ts`).
  */
+import { refusDeReparerEnRoute, seRepareEnRoute } from './reparationEnRoute';
 import { visiteursEnVue, type VisiteurEnVue } from './accueil';
 import type { Compagnie, Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
@@ -32,7 +33,7 @@ import type { RecitEnVue } from './recitEnVue';
 import { marcheursEnVue, type MarcheurEnVue } from './travelPostes';
 import { expeditionsDepuis, type ExpeditionEnVue } from './preparerLeDepart';
 import { ECRAN_DU_PLAN_DU_LIEU, planDepuis, trajetsDepuis, type PlanMisEnPage, type TrajetEnVue } from './carteEnVue';
-import { offresDeLaCaleSeche } from './seaVoyageFlow';
+import { chantierEnVue } from './seaVoyageFlow';
 import { entreesDuLieu, offreTenue, refusDEntrerAuPoint, refusDePrendreLOffre, servicesDuLieu } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
 import { codexLookupById } from './codex/registry';
@@ -254,12 +255,16 @@ export function lieuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): LieuEnVue | nu
       };
     })
     .filter((svc) => svc.gestes.length || svc.visiteurs.length);
-  const offres = offresDeLaCaleSeche(s, catalogueDu(s));
-  if (offres.length) services.push({
-    id: 'cale-seche', nom: t('fleuve.caleSeche'), icone: 'voyage/reparer', fond: null, accueil: null, vues: [], visiteurs: [],
-    gestes: offres.map(({ voie, refus }): GesteDuService => (voie === 'constructeur'
-      ? { id: voie, libelle: t('fleuve.reparerParLeConstructeur'), geste: { verbe: 'reparerLeNavire', args: [] }, refus }
-      : { id: voie, libelle: t('fleuve.reparerParLeGroupe'), geste: { verbe: 'reparerParLeGroupe', args: [] }, refus })),
+  const chantier = chantierEnVue(s, catalogueDu(s));
+  if (chantier?.offres.length) services.push({
+    id: 'chantier', nom: chantier.nom, icone: 'voyage/reparer', fond: null, accueil: null, vues: [], visiteurs: [],
+    gestes: chantier.offres.map(({ voie, libelle, refus }): GesteDuService => ({
+      id: voie, libelle, geste: { verbe: voie === 'constructeur' ? 'reparerLeNavire' : 'reparerParLeGroupe', args: [] }, refus,
+    })),
+  });
+  if (s.vessel?.escale === ici.id && seRepareEnRoute(s)) services.push({
+    id: 'reparation-en-route', nom: t('step.reparation'), icone: 'voyage/reparer', fond: null, accueil: null, vues: [], visiteurs: [],
+    gestes: [{ id: 'groupe', libelle: t('reparation.enRoute'), geste: { verbe: 'reparerEnRoute', args: [] }, refus: refusDeReparerEnRoute(s) }],
   });
   const pointsDInteret = entreesDuLieu(s).map((p): PointDInteretEnVue => ({
     id: p.id, nom: p.label,

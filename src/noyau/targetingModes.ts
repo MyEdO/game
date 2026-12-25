@@ -53,6 +53,8 @@ import { tileKey, type Pt } from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { rotateDir8 } from '../geometry/dir8';
 import {
+  corpsDe,
+  directionDesCorps,
   distanceDeContact,
   footprintN,
   occupiesTile,
@@ -98,6 +100,7 @@ import {
   commitPlacedZone,
   overcastTargetCandidates,
   ciblesDuBalayage,
+  apercuDeLaSeconde,
   ciblesDeLaDoubleFrappe,
   etapeDeProtection,
   castZoneSpell,
@@ -121,7 +124,6 @@ import {
   effectiveSpellOf,
 } from './combatFlow';
 import { voileDuLieu } from './meteoDuLieu';
-import { pointDeVueDe } from './monde/lineOfSight';
 import {
   selectedAttackOption,
   freeAttackTargetOk,
@@ -297,7 +299,7 @@ function piecesQuiVoient(get: Get, ship: Combatant, side: ShipPoste['side'], tar
   return piecesQuiTirent(get, ship, side).filter((p) => {
     const chef = p.crewIds?.length ? inBattleId(battle, p.crewIds[0]) : undefined;
     const tireur = chef?.pos && !chef.outOfRencontre && !isOutOfAction(chef, cat) ? chef : ship;
-    return !castTargetSightBlocked(get, tireur, pointDeVueDe(tireur, tireur.pos!), target, p.item.uid);
+    return !castTargetSightBlocked(get, tireur, target, p.item.uid);
   });
 }
 
@@ -306,7 +308,7 @@ function piecesQuiVoient(get: Get, ship: Combatant, side: ShipPoste['side'], tar
  * MESURE UNIQUE du survol, du commit (`ouvrirLaBordee`, `tirerLaBordee`), de la volée et de l'IA de coque : chaque pièce
  * chargée du bord à sa portée (`porteeDeLaPiece`), dans les bandes de `portee-d-une-arme`. LDB 62 l.198-206 ; MDG 14 l.128
  */
-export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side: FireArc = targetArc(capEnCombat(get(), ship.id) ?? 'N', ship.pos!, target.pos!)):
+export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side: FireArc = targetArc(capEnCombat(get(), ship.id) ?? 'N', directionDesCorps(get().scene, corpsDe(ship)!, corpsDe(target)!, catalogueDu(get())))):
   { postes: ShipPoste[] } | { reason: 'arc' | 'range' | 'los' | 'tirEmpecheParLeTemps'; refus: RaisonDuRefus } {
   const s = get();
   const cat = catalogueDu(s);
@@ -319,7 +321,7 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side:
   const distance = distanceDeCombat(s.scene, ship, target, cat);
   const postes = (voient.length ? voient : quiTirent).filter((p) => {
     const portee = porteeDeLaPiece(ship, p, crew, { merScale: isMerScene(s.scene) }, cat);
-    return !portee || rangeBandId(distance, portee, sceneMetresPerTile(s.scene), cat) != null;
+    return !portee || rangeBandId(distance, portee, sceneMetresPerTile(s.scene), ship, target, cat) != null;
   });
   if (!postes.length) return { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
   return voient.length ? { postes } : { reason: 'los', refus: { motif: 'ligneDeVueMasquee' } };
@@ -331,7 +333,7 @@ function batteryAffordance(get: Get, active: Combatant, target: Combatant): Hove
   if (campOf(target) === campOf(active) || isOutOfAction(target, catalogueDu(get()))) return { kind: 'none' };
   const block = batteryBlock(get, active, target);
   if ('refus' in block) return { kind: 'invalid', reason: block.reason };
-  const side = targetArc(capEnCombat(get(), active.id) ?? 'N', active.pos!, target.pos!);
+  const side = targetArc(capEnCombat(get(), active.id) ?? 'N', directionDesCorps(get().scene, corpsDe(active)!, corpsDe(target)!, catalogueDu(get())));
   return { kind: 'ok', line: 'dashed', title: `Bordée ${side}`, skill: 'Tir de batterie', base: 0, mod: 0, dmg: null };
 }
 
@@ -466,7 +468,7 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   if (option.freeManeuverId && !freeAttackTargetOk(s.scene, battle, active, option.freeManeuverId, target, cat)) {
     return { reason: 'cible-gratuite', raison: { motif: 'cibleGratuiteInterdite', qui: nomDe(target), attaque: dataLabel(option.label) } };
   }
-  const horsDAtteinte = option.targeting === 'zone' && option.def && refusDeCibleDeManoeuvre(s.scene, battle, voileDuLieu(s), active, option.def, target, cat);
+  const horsDAtteinte = option.targeting === 'zone' && option.def && refusDeCibleDeManoeuvre(s.scene, battle, voileDuLieu(s, active), active, option.def, target, cat);
   if (horsDAtteinte) {
     return { reason: horsDAtteinte === 'horsDeLaRoute' ? 'range' : horsDAtteinte, raison: horsDAtteinte === 'interdite' ? { motif: 'cibleNonVivante', qui: nomDe(target), attaque: dataLabel(option.label) } : horsDAtteinte === 'horsDeLaRoute' ? { motif: 'horsDeLaRoute', qui: nomDe(target) } : { motif: horsDAtteinte === 'range' ? 'cibleHorsDePortee' : 'ligneDeVueMasquee' } };
   }
@@ -538,7 +540,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(intentionLocale(get)) });
   if (refus) return { kind: 'invalid', reason: refus.reason };
   if (option.targeting === 'zone') { // Souffle/Vomi/Langue/Regard/Étreinte : réticule simple
-    const route = option.def && ciblesDeManoeuvre(s.scene, battle, voileDuLieu(get()), active, option.def, target, cat).route;
+    const route = option.def && ciblesDeManoeuvre(s.scene, battle, voileDuLieu(get(), active), active, option.def, target, cat).route;
     return { kind: 'ok', line: route ? 'solid' : 'dashed', title: option.label, ...testDeLaManoeuvre(active, option, cat), base: 0, mod: 0, dmg: null, ...(route ? { path: route.chemin } : {}) };
   }
   if (option.targeting === 'aucontact') // « Au Contact » (LDB 62 l.176) : Test opposé de Corps à corps, pas une frappe
@@ -614,7 +616,7 @@ function overcastAffordance(get: Get, _active: Combatant, target: Combatant): Ho
   const caster = actorIn(s, pc.casterId);
   const cat = catalogueDu(s);
   const spell = effectiveSpellOf(pc, caster, cat);
-  if (!caster || !spell || !overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), cat).some((c) => c.id === target.id)) return { kind: 'none' };
+  if (!caster || !spell || !overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get, caster), cat).some((c) => c.id === target.id)) return { kind: 'none' };
   return { kind: 'ok', line: 'dashed', title: spell.label, skill: testSkillLabel(incantationArcane(), cat), base: 0, mod: 0, dmg: null };
 }
 
@@ -643,7 +645,7 @@ function dualAffordance(get: Get, _active: Combatant, target: Combatant): HoverT
   if (!atk || !off || !ciblesDeLaDoubleFrappe(s).some((c) => c.id === target.id)) return { kind: 'none' };
   // 2ᵉ frappe = une frappe : le réticule porte la valeur et la Difficulté de SON jet — celui de la main
   // SECONDAIRE (`LDB 14 l.181`, pénalité comprise), pas celui de l'arme principale déjà résolue.
-  const p = previewAttack(get, atk, target, undefined, { weaponUid: off.uid });
+  const p = apercuDeLaSeconde(get, atk, target, off);
   return { kind: 'ok', line: 'solid', title: 'Deux armes', skill: attackTestLabel(atk, off, p.kind, catalogueDu(s)), base: p.base, mod: p.target - p.base, dmg: p.dmg, ...(difficultyOf(p) ? { difficulty: difficultyOf(p)! } : {}) };
 }
 
@@ -706,7 +708,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   if (option.targeting === 'aucontact') return get().ouvrirLAuContact(target.id);
   // Empoignade (LDB 14 l.161) : action de Test opposé de Force entre deux Empoignés → flux dédié.
   if (option.targeting === 'grapple') return get().ouvrirLEmpoignade(target.id, option.kind);
-  const route = option.def && ciblesDeManoeuvre(scene, battle, voileDuLieu(get()), active, option.def, target, cat).route;
+  const route = option.def && ciblesDeManoeuvre(scene, battle, voileDuLieu(get(), active), active, option.def, target, cat).route;
   if (option.targeting === 'zone' && !route) return lancerLaManoeuvre(get, set, active, option, target);
   // === MÊLÉE : approche-puis-frappe (le SEUL exécuteur charge/moveAttack du jeu) ===
   const apercu = route ? apercuDeLaRoute(get, active, id, route) : !plan || plan.kind === 'bloque' ? null : plan.kind === 'attaque' ? { kind: plan.kind, targetId: id } : { ...plan, targetId: id };
@@ -918,7 +920,7 @@ const OVERCAST_MODE = {
     const cat = catalogueDu(s);
     const spell = pc && effectiveSpellOf(pc, caster ?? undefined, cat);
     if (!pc || !caster || !spell) return [];
-    return overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), cat);
+    return overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get, caster), cat);
   },
   commitCombatant: (get, _set, _active, id) => { get().jetRegler('incantation', 'ciblesSupplementaires', ciblesBasculees(get().pendingCast?.extraTargetIds, id)); },
 } satisfies TargetingMode;

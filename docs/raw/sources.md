@@ -56,7 +56,7 @@ donc une ref de l'Atlas pointe le **même** endroit que le code.
 | **HEPG** | *High Elf Player's Guide* — **VO** (#5400) | `High Elf Player's Guide/` | Haute Magie, prêtres elfes, yenlui, obsessions et rêves, elfes anciens, danse de l'épée, intrigue ; carrières, origines, armurerie, navires |
 | **DPG** | *Dwarf Player's Guide* — **VO** (#5400) | `Dwarf Player's Guide/` | forge runique, Rancunes, carrières et origines naines, artillerie, engins à vapeur, aéronefs, submersibles |
 | **Salzenmund** | *Salzenmund: City of Salt & Silver* — **VO** (#5400) | `Salzenmund - City Of Salt & Silver/` | mine, contrebande, carrière de contrebandier, esprits du Laurelorn |
-| **LSS** | *Lords of Stone and Steel* — **VO** (#5400) | `Lords of Stone and Steel/` | exploration souterraine, état des tunnels, combat souterrain, Activités naines, tatouages |
+| **LSS** | *Lords of Stone and Steel* — **VO** (#5400) | `Lords of Stone and Steel/` | exploration souterraine, état des tunnels, combat souterrain, Activités naines, tatouages · runes d'objets nommés |
 | **TOS** | *Temple of Spite* — **VO** (#5400) | `Temple of Spite/` | magie noire elfique, Dons de Khaine, navires tirés par une bête ; bestiaire et équipement elfes noirs |
 | **SWC** | *Sea Wardens of Cothique* — **VO** (#5400) | `Sea Wardens of Cothique/` | char de guerre en combat ; bestiaire d'Ulthuan |
 | **TAV** | *Taverns of the Old World* — **VO** (#5400) | `Taverns of the Old World/` | générateur de taverne |

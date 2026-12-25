@@ -34,6 +34,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { ciblePsy, ciblePsyLue, estCibleType, identiteDeCiblage, selonCible, varianteDe, type CiblePsy } from './psych/ciblage';
 import { opPsy } from './psych/opsPsy';
 import { SizeCategory, sizeGap } from './size';
+import { isInanimate } from './structures';
 import { COND, hasCondition, isOutOfAction, removeActiveEffects } from './conditions';
 import { groupMatch, groupesDe, groupesPercus, racesDe, selonLOrdreDesGroupes, type PorteurDeGroupes } from './groups';
 import { campOf, relationBetween } from './relations';
@@ -239,11 +240,12 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
     // AA 13 l.25
     // LDB 85 l.383 ; EW 19 l.114
     const agressif = agressifEnvers(foe, self), coque = isVehicle(foe);
-    const size = agressif && !coque ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
+    const size = agressif && !isInanimate(foe) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
     const inspire = foe.traits?.some((t) => traitSuspendu(foe, t.id)) ? parsePsychTraits(foe.traits.filter((t) => !traitSuspendu(foe, t.id)), cat) : foe;
     if (inspire.causesTerreur && (agressif || !coque)) cands.push({ kind: PSY.terreur, indice: inspire.causesTerreur });
-    const peur = Math.max(inspire.causesPeur ?? 0, agressif ? talentFearIndice(foe, cat) : 0, ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && (!op.creatures || estUneDesCreatures(self.creatureId, op.creatures, cat)) && !(op.saufTalent && porteLeTalent(self, op.saufTalent, cat)) ? op.indice : 0))); // ZI 13 l.933 ; VDM 11 l.275
+    const peur = Math.max(inspire.causesPeur ?? 0, agressif ? talentFearIndice(foe, cat) : 0, ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && (!op.creatures || estUneDesCreatures(self.creatureId, op.creatures, cat)) && !(op.saufTalent && porteLeTalent(self, op.saufTalent, cat)) ? op.indice : 0))) // ZI 13 l.933 ; VDM 11 l.275
+      + (foe.traits ?? []).reduce((n, t) => (t.sAjoute && entreeDe('traits', t.id, cat)?.capabilities?.psychType === PSY.peur ? n + (t.value ?? 0) : n), 0); // DPG 34 l.33
     if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }
   // Trait psy ciblé `targetCauses` de l'observateur. LDB 21 l.87
@@ -860,6 +862,10 @@ export function ciblesDAnimositeAcquise(porteur: PorteurDeGroupes, tueur: Porteu
   if (races.some((r) => racesDuPorteur.includes(r))) return ciblesDeGroupes(sousGroupes, cat) ?? seulIndividu(tueur.id);
   return ciblesOrdonnees(percus, races[0], cat);
 }
+
+/** Les Cibles contre qui `c` tient une Rancune de sang : celles de ses Haines, Talents compris. PUR. DPG 22 l.49 ; DPG 34 l.53 */
+export const ciblesDeRancune = (c: Combatant, cat: Catalogue): CiblePsy[] =>
+  [...new Set(effectivePsychTraits(c, cat).flatMap((p) => (p.type === PSY.haine && p.cible !== undefined ? [p.cible] : [])))];
 
 /** Les Cibles de la Phobie du noir au cumul des `terreurs` subies, lues sur les Groupes perçus de leurs causes
  *  que connaît `groups.json` ; `undefined` sans Phobie. PUR. ADE II 09 l.9 ; #3045 */

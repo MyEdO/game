@@ -47,7 +47,8 @@ const TABLE_DU_MANEGE = { id: 'manege-de-test', type: 'tables-de-coque', label: 
 
 poserLeDataset('etats', (l) => [...l, { id: 'manege-brise', type: 'etats', label: 'Manège brisé', desc: 'Fixture.', marqueCouleur: '#808080', nonCumulable: true, source: SOURCE }] as never);
 poserLeDataset('localisationsDeCoque', (l) => [...l, { id: 'ressort-de-test', type: 'localisations-de-coque', label: 'ressort', source: SOURCE, nonVisable: true }, { id: 'toile-de-test', type: 'localisations-de-coque', label: 'toile', source: SOURCE }] as never);
-poserLeDataset('tablesDeCoque', (l) => [...l, TABLE_DU_MANEGE] as never);
+/** Le coup se chiffre ici sans le DR du défenseur immobile, dont `defense-d-un-engin` répond. EW 19 l.116 */
+poserLeDataset('tablesDeCoque', (l) => [...l.map(({ drDuDefenseurImmobile: _dr, ...table }) => table), TABLE_DU_MANEGE] as never);
 poserLeDataset('critiquesDeCoque', (l) => [...l,
   { id: 'manege-ressort', type: 'critiques-de-coque', label: 'Ressort', source: SOURCE, localisation: { id: 'ressort-de-test' }, tables: ['manege-de-test'], entries: [{ id: 'ressort-rompu', label: 'Ressort rompu', note: 'Fixture.', sansAvarie: true, ops: [{ op: 'condition', id: { id: 'emballement' }, value: 1 }] }] },
   { id: 'manege-toile', type: 'critiques-de-coque', label: 'Toile', source: SOURCE, localisation: { id: 'toile-de-test' }, tables: ['manege-de-test'], entries: [{ id: 'toile-dechiree', label: 'Toile déchirée', note: 'Fixture.', sansAvarie: true }] },

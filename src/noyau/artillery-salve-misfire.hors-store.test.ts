@@ -112,7 +112,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
   });
 
   it('arme à Salve ET Arme d’équipe : le second servant (aide) encaisse aussi la Table par Salve', () => {
-    const chef = mkHero('chef', { mannedPoste: { crewIds: ['chef', 'aide'] } as never });
+    const chef = mkHero('chef', { mannedPoste: { crewIds: ['chef', 'aide'], item: { uid: 'piece', kind: 'ranged', qualities: [] } } as never });
     const aide = mkHero('aide');
     const { get, set } = setup(chef, aide);
     const issue = applyOups(get, set, chef, { ...salveGun, chambered: 0 }, { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } });
@@ -157,7 +157,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
   const poserEnSuite = (...des: number[]): void => { for (const de of des) avanceEtapeCascade(banc.getState, () => de); };
 
   it('rangée 5-7 (AA 10 l.275) : chaque servant tire sa Localisation, au DR des unités du Test (44 → 4)', () => {
-    const chef = mkHero('chef', { mannedPoste: { crewIds: ['chef', 'aide'] } as never });
+    const chef = mkHero('chef', { mannedPoste: { crewIds: ['chef', 'aide'], item: { uid: 'piece', kind: 'ranged', qualities: [] } } as never });
     const aide = mkHero('aide');
     const { get, set } = setup(chef, aide);
     applyOups(get, set, chef, { ...salveGun, chambered: 5 }, EXPLOSION_44);
@@ -172,7 +172,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
   });
 
   it('rangée 8-9 (AA 10 l.276) : une Localisation par servant et par charge restante', () => {
-    const chef = mkHero('chef', { mannedPoste: { crewIds: ['chef', 'aide'] } as never });
+    const chef = mkHero('chef', { mannedPoste: { crewIds: ['chef', 'aide'], item: { uid: 'piece', kind: 'ranged', qualities: [] } } as never });
     const aide = mkHero('aide');
     const { get, set } = setup(chef, aide);
     applyOups(get, set, chef, { ...salveGun, chambered: 2 }, EXPLOSION_44);

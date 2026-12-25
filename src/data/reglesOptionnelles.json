@@ -1371,6 +1371,28 @@
     "hint": "Les hommes en nombre d’une compagnie se paient chaque jour, la somme de leurs Statuts. À demi-solde, –10 aux Tests de Puissance ; impayés deux jours, ils partent."
   },
   {
+    "id": "affamer-une-place",
+    "type": "reglesOptionnelles",
+    "label": "Affamer une place",
+    "ref": "AA 04 l.318-320",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Devant une enceinte gardée, une compagnie campe et peut l’affamer, la sommer de se rendre ou lui donner l’assaut. Désactivée : arriver devant l’enceinte vaut assaut.",
+    "maison": "AA 04 l.318-320 oppose le siège qui affame à l’assaut, sans chiffrer ni les vivres, ni la maladie du camp, ni la reddition : ces valeurs sont une adaptation."
+  },
+  {
+    "id": "pays-qui-souffre",
+    "type": "reglesOptionnelles",
+    "label": "Un pays qui souffre",
+    "ref": "EERC 107 l.13",
+    "maison": "Les livres disent que la guerre appauvrit un pays, en chasse les habitants et y laisse des déserteurs (EERC 100 l.73 ; EERC 107 l.13-27 ; AA 02 l.103), sans rien chiffrer. Allumée par défaut, chaque lieu a une prospérité que la guerre entame et que la paix lui rend.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Au tour de campagne, un lieu pillé, assiégé ou aux routes peu sûres perd sa richesse et ses habitants, qui se réfugient ailleurs ; ses prix montent. Les soldats sans maître se font brigands. Désactivée : la guerre ne laisse pas de trace sur les lieux."
+  },
+  {
     "id": "remplacement-des-morts-pct",
     "type": "reglesOptionnelles",
     "label": "Relève des morts d’un lieu (%)",
@@ -2028,6 +2050,17 @@
     "kind": "flag",
     "default": false,
     "hint": "Activez cette option pour qu’un lanceur skaven puisse apprendre les Sorts d’Arcane communs et la Magie mineure ordinaire. Par défaut, il choisit ses sorts dans les listes skavens. La Magie mineure skaven reste réservée aux skavens."
+  },
+  {
+    "id": "resistance-a-la-magie-dissipe",
+    "type": "reglesOptionnelles",
+    "label": "Dissiper par la Résistance à la Magie (maison)",
+    "ref": "DPG 21 l.139 / DPG 34 l.219",
+    "maison": "Le Guide des nains parle de Tests de Force Mentale pour user de sa Résistance à la Magie (DPG 21 l.139, DPG 34 l.219), mais ni lui ni le Livre de base (LDB 10) ne disent comment. Par défaut, qui a ce Talent tente le Contre-sort par un Test de Force Mentale au lieu de Langue (Magick), dans la portée et au rythme du livre (LDB 46 l.156), sans dissiper un Sort déjà persistant (MyEdO/game#7464).",
+    "group": "Magie",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un Personnage qui a le Talent Résistance à la Magie peut tenter de dissiper un Sort lancé contre lui ou près de lui par un Test de Force Mentale, une fois par Round. Désactivez cette règle pour que seuls les lanceurs de sorts contrent, par Langue (Magick)."
   },
   {
     "id": "corruption-tables-edoc",

@@ -4,7 +4,15 @@
  * Round, Destin, magie de combat. Le propriétaire de l'état l'étale parmi ses actions.
  */
 import { jouerLeLancer } from './contactDuSort';
-import { accorderLaStation, descendreDuBord, placeAPrendre, prendreStation, sautEnMarche, stationsAPrendre } from './stationABord';
+import {
+  accorderLaStation,
+  descendreDuBord,
+  placeAPrendre,
+  prendreStation,
+  sautEnMarche,
+  stationsAPrendre,
+  logerLEquipageEnVol,
+} from './stationABord';
 import { accueilDuGroupe } from './accueil';
 import type { IdDIntimidation } from './designations';
 import { ancreDeLaZdE } from '../engine/spellRange';
@@ -37,16 +45,23 @@ import * as travelFlow from './travelFlow';
 import { groupeAuxAguets } from './travelPostes';
 import { continueRestNights } from './restFlow';
 import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from './riverVoyageFlow';
-import { continueAirDayAfterCascade, continueAirDayAfterHealth } from './airVoyageFlow';
-import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc, type RangRapide } from '../engine/types';
+import { etapeDExtinction } from './incendieDeCoque';
+import {
+  altitudeDuDecollage,
+  appareilAuxCommandes,
+  changerDAltitude,
+  continueAirDayAfterCascade,
+  continueAirDayAfterHealth,
+  prendreLeMouvementDuPilote,
+} from './airVoyageFlow';
+import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc, type LigneDeDR, type RangRapide } from '../engine/types';
 import { hostStep, idDansLaSequence, ouvrirLEtape, pushDisplay, pushHost, sourceSansDe, temoinSiSansJet } from './rollSeam';
-import { depenserLaChance } from './rollFlowFactory';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { battleRng } from './battleRng';
 import {
   activeCombatant,
   ouvrirLaRecharge,
-  etapeDeDissipation,
+  ouvertureDeLaDissipation,
   etapeDeFocalisation,
   etapeDeFrenesie,
   entrerEnFrenesieSansTest,
@@ -94,15 +109,17 @@ import {
   attackerFumbled,
   ciblesDuBalayage,
   frapperDeLaSeconde,
-  paireDesDeuxArmes,
+  paireDeLaDoubleFrappe,
   overcastTargetCandidates,
   overcastReset,
   attackWeaponOf,
+  tirImposeEnAttente,
   victimeDuCoup,
   jouerLaManoeuvre,
   spellSightOf,
   castZoneSpell,
   castCommitZone,
+  ancreDuLanceur,
   resoudreLeSortDeZone,
   contreSortAttendu,
   hoteDIncantation,
@@ -126,6 +143,7 @@ import {
   frenzyTarget,
   finishCombatEnd,
   pilonner,
+  refusDuLargage,
   siegeBlastRadiusTiles,
   startleOnStormAtCombatStart,
   stampEnvWeatherAtCombatStart,
@@ -142,6 +160,7 @@ import {
   reprendreLaRelance,
   coupDeFrenesie,
   coupPrincipal,
+  accorderLOrdreDesAppareils,
 } from './combatFlow';
 import {
   auContactEligible,
@@ -178,11 +197,11 @@ import { passageARamper, prendreLesPostures, seMettreATerreAuPassage } from './m
 import type { SautDuTour } from './saut';
 import {
   combatantsWithinRadius,
-  seChevauchent,
   captureMoveSnapshot,
   capDeLaFormation,
   formationDeCombat,
   campAuContact,
+  seChevauchent,
 } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
 import { runCombatFlow } from './combat/triggeredTest';
@@ -218,7 +237,8 @@ import {
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
-import { corrompreParLaChance } from './corruptionFlow';
+import { corrompreParLaChance, depenserLaChance } from './corruptionFlow';
+import { fermetureDuReveil, objetsEnMain, reveiller, runesDormantesDe } from './defautsDeRune';
 import { type CombatEvent, entiteDAction, ev, evDAction, evDuGeste, evLines, journaliser, prolonger } from './combatLog';
 import { auteurDeLaCause, constaterDeces, survivreParLeDestin } from '../engine/fortune';
 import { appliquerLeSoin, ouvrirLaMaladresseDeSoin, reprendreLOperationApresLeDestin } from './medicFlow';
@@ -272,10 +292,11 @@ import {
   reserveAEvacuer,
   attaqueSaCible,
   castAfterCrit,
-  castInfoIsPrayer,
+  peutDissiper,
   incantationArcane,
-  castBlockedBy,
   knowsCastingSkill,
+  castInfoIsPrayer,
+  castBlockedBy,
 } from '../engine/magic';
 import { SANS_SURINCANTATION, type OvercastAxis } from '../engine/overcast';
 import { ligneSansJet, ISSUE_AVANT_LE_JET } from '../engine/tests';
@@ -355,22 +376,36 @@ import { siegeEmplacementEntity } from './monde/siegeEmplacement';
 import {
   applyShipPostes,
   autoFormCrews,
+  poserLAltitude,
   shipOfCrew,
   vehiculeDeBord,
   servablePostes,
   serveAtPoste,
+  tenirLaPiece,
   leaveChef,
   rechargeDuTour,
   dechargerApresUsage,
+  planifierTranslationFormation,
+  translaterFormation,
   contexteDeBord,
   bordQuiSepare,
+  posteDeLaBataille,
 } from './monde/shipPostes';
+import { decalage } from './translationDeLaScene';
 import { preparerPoussee } from './pousseeDeCombat';
-import { applyShipManeuver, maneuverCrewTotal, deriveManeuverFromCrew, viragesAdmis } from './shipManeuver';
+import {
+  applyShipManeuver,
+  contexteDeLaManoeuvre,
+  entreeDeManoeuvre,
+  fenetreDeManoeuvre,
+  mouvementEnVol,
+  maneuverCrewTotal,
+  issueDeLaManoeuvre,
+  viragesAdmis,
+} from './shipManeuver';
 import {
   crewTestContributors,
   navigationDuNavire,
-  propulsionEnJeu,
   shipCrewAssignments,
   drPlatsDEquipage,
   shipUndercrew,
@@ -411,15 +446,23 @@ import {
 import { idDeLaStructure, isInanimate, structureCombatant } from '../engine/structures';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
-import { facingToward, type Dir8 } from '../geometry/dir8';
+import { DIR8_DELTA, facingToward, secteurDe, type Dir8 } from '../geometry/dir8';
 import { mostArmedSide } from './monde/shipBattery';
 import { resolveVolley } from '../engine/volley';
+import { ligneAuDR, ligneDeRegle } from '../engine/reglesChiffrees';
 import type { ShipManeuverParticipant } from './pendings';
-import { estNavire, isVehicle, seDeplace, voieEnVigueur } from '../engine/coque';
+import { estUnAeronef } from '../engine/airNavigation';
+import {
+  estNavire,
+  isVehicle,
+  seDeplace,
+} from '../engine/coque';
 import type { TestDe } from '../engine/ruleRefs';
 import { monterSur, sauterEnSelle } from './combat/desarconnement';
 import { estAmarree, poserLesGrappins } from './grappins';
-import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
+import { postesDeLaCoque } from '../engine/vehicle';
+import { estLeNavireDeCampagne, lierLaCoqueDeCampagne, prendreLesPieces } from './monde/coqueDeCampagne';
+import { chargeDuNavireDeCampagne } from './carriers';
 import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
 import { touchActors } from './combatOrParty';
@@ -434,11 +477,18 @@ import {
   betesHorsRencontre,
 } from './monde/combatants';
 import { poserDansBarre } from './dispositionConsole';
-import { garnituresDe } from './emplacementsRapides';
-import { effectifDeLaCompagnie, membreParId, possessionLaOuEstLeGroupe, rixeEnCours, type CampsDeLaRencontre } from './compagnies';
+import { aSaBarre, garnituresDe } from './emplacementsRapides';
+import {
+  effectifDeLaCompagnie,
+  membreParId,
+  possessionLaOuEstLeGroupe,
+  rixeEnCours,
+  type CampsDeLaRencontre,
+  placeDuHeros,
+} from './compagnies';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { etapesQuiAttendent, refusDeDepenserLaDetermination } from './determinationDuJet';
-import { ecrireLesPorteurs, objetsDuPorteur, porteurDeLObjet, resolveCarrier } from './monde/carrier';
+import { ecrireLesPorteurs, objetsDuPorteur, porteurDeLObjet, resolveCarrier, utilisateurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
 import { aPorteeDe } from './monde/exploreNav';
 import { aiDriven, controlsCombatant, decidingSeat } from './netOwnership';
@@ -475,10 +525,10 @@ import { optionsPrises } from '../engine/optionsDuLancement';
 import { sortDeDomaineAccessibleParTrait, sortsDisponibles } from '../engine/sortsDuPnj';
 import { canCastFromGrimoire, refusDeLireAuGrimoire } from '../engine/grimoire';
 import { tileKey, Pt } from './monde/path';
-import { chebyshev, distanceEntre } from '../engine/grid';
+import { distanceEntre } from '../engine/grid';
 import { maxBy } from '../engine/pick';
 import { tireLaCoque } from '../engine/shipCritical';
-import { coteDeLEmpreinte, footprintN, footprintTiles, porteParLaScene } from './monde/footprint';
+import { corpsDe, coteDeLEmpreinte, directionDesCorps, distanceAuSol, footprintN, footprintTiles, porteParLaScene } from './monde/footprint';
 import { combatOrder } from './combatSetup';
 import { ouvrirLaPhaseDInitiative, ouvrirLeDepartage } from './combat/initiativeDeCombat';
 import { dansLaZoneJouable, isMerScene, type Scene } from './monde/scene';
@@ -570,6 +620,19 @@ export function refusDeBasculerLaVisiere(s: Jeu & Partial<CatalogueDeLaPartie>, 
   }
   const it = objetsDuPorteur(garanti(resolveCarrier(s, porteurId), porteurId, 'porteur')).find((i) => i.uid === uid);
   return it && qualiteACapacite(it, 'visiere', cat) ? refusDuMecanisme(it, cat) : { motif: 'noVisor' };
+}
+
+/** Refus de réveiller la rune `rune` de l'objet `uid` que `porteurId` porte ou sert : hors d'un combat ou éveillée, aucune ne dort de
+ *  son caprice ; la pause du premier Round passée, le tour (`refusDuTourDe`) ; la Chance (`fermetureDuReveil`). Verdict UNIQUE de
+ *  `reveillerLaRune` et de son offre (`gestesDeLObjet`). DPG 33 l.60 */
+export function refusDeReveillerLaRune(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string, uid: string, rune: string): RaisonDuRefus | null {
+  const porteur = inBattleId(s.battle, porteurId);
+  if (!s.battle || !porteur || !runesDormantesDe(porteur).some((d) => d.item.uid === uid && d.rune === rune)) return { motif: 'runeEveillee' };
+  const ouverture = !!s.pendingRoundStart && s.battle.round === 1;
+  const tour = ouverture ? null : refusDuTourDe(s, porteurId, { motif: 'horsDuTour', qui: nomDe(porteur) });
+  if (tour) return tour;
+  const fermeture = fermetureDuReveil(porteur, catalogueDu(s));
+  return fermeture && { motif: 'jetFerme', fermeture };
 }
 
 /** Refus d'incanter `spell` de `lanceur`, lu sur l'objet `supportUid` s'il en désigne un. En combat : le tour (`refusDuTourDe`),
@@ -725,6 +788,23 @@ function reprendreApresLeDestin(get: Get, set: Set): void {
   if (!reprendreLaLimiteDuRound(get, set) && !checkBattleOver(get, set)) resumeEnemyTurn(get, set);
 }
 
+/** Le pilote actif fait prendre l'air à son appareil au sol (`envol`), ou le pose où il est, de son Mouvement ; ce qu'il
+ *  porte arrive avec lui, sur des cases libres au sol. DPG 29 l.21, l.58 */
+function piloterLAppareil(get: Get, set: Set, envol: boolean): void {
+  const { battle, scene, catalogue: cat } = get();
+  const active = battle && !battle.over ? activeCombatant(battle) : undefined;
+  const vol = battle && active && appareilAuxCommandes(battle, active, cat);
+  if (!vol || battle.movementUsed > 0 || envol === !!vol.coque.altitude) return;
+  const { coque, pilotes } = vol;
+  const pieds = envol ? altitudeDuDecollage(coque, cat) : 0;
+  if (envol && !pieds) return void refuserGesteDuSiege(get, set, { motif: 'plafondNul' });
+  const aBord = new Set([coque.id, ...(coque.crewIds ?? [])]);
+  const auSol = battle.combatants.map((c) => (aBord.has(c.id) ? { ...c, altitude: undefined } : c));
+  if (!envol && !planifierTranslationFormation(auSol, scene, aBord)((p) => p)) return void refuserGesteDuSiege(get, set, { motif: 'pose', pose: 'occupee', navire: nomDe(coque) });
+  set({ battle: { ...battle, ...prendreLeMouvementDuPilote(battle, active, echelleDe(scene), cat) } });
+  changerDAltitude(get, set, coque, pilotes, pieds);
+}
+
 /** OUVERTURE partagée d'un Test d'équipage MULTI (MDG 14) : contributeurs par rôle (`crewTestContributors` —
  *  UN jet par poste, PJ interactifs, l.9/39/41), Manque de bras (l.55) et DR plats (`drPlatsDEquipage`) dérivés du
  *  navire. SOURCE UNIQUE des flux jumeaux (manœuvre / bordée) — le pending appelant y ajoute ses champs propres
@@ -765,9 +845,13 @@ function openCrewTestPending(get: Get, ship: Combatant, testTypeId: string): {
   };
 }
 
-function visibiliteDeLaBordee(get: Get, ship: Combatant, target: Combatant) {
-  const { scene } = get();
-  return modificateursDeVisibiliteDuTir(get, distanceDeCombat(scene, ship, target, get().catalogue) * sceneMetresPerTile(scene));
+/** Les lignes de DR que les circonstances du tir posent au Test d'équipage d'une bordée : la visibilité, sous le regard du
+ *  chef de batterie, et le tir en vol. MDG 14 l.128 ; LDB 85 l.439 ; CRB 115 l.110 */
+function circonstancesDeLaBordee(get: Get, ship: Combatant, target: Combatant): LigneDeDR[] {
+  const { scene, battle, catalogue } = get();
+  const chef = battle && chefDeBatterie(get, ship, battle);
+  const enVol = ship.altitude ? ligneDeRegle('tir-en-vol', 'tir-en-vol', undefined, catalogue) : null;
+  return [...modificateursDeVisibiliteDuTir(get, chef ?? ship, distanceDeCombat(scene, ship, target, catalogue) * sceneMetresPerTile(scene)), ...(enVol ? [ligneAuDR(enVol)] : [])];
 }
 
 /** Le membre du groupe qui tient le rôle d'Artilleur de `ship` et dirige sa batterie. MDG 14 l.9, l.39 */
@@ -810,26 +894,32 @@ function applyBatteryVolley(get: Get, set: Set, ship: Combatant, target: Combata
  * placement authoré (~150 m, aucun avantage). Mute pos + facing.
  */
 function applyNavalSurprisePosition(get: Get, set: Set, surprisedSide: 'groupe' | 'ennemis'): void {
-  const { battle, scene } = get();
+  const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene) return;
   const campSurpris = surprisedSide === 'groupe' ? 'groupe' : 'hostile';
-  const ambushers = battle.combatants.filter((c) => estNavire(c, get().catalogue) && campOf(c) !== campSurpris && c.pos);
-  const victims = battle.combatants.filter((c) => estNavire(c, get().catalogue) && campOf(c) === campSurpris && c.pos);
+  const ambushers = battle.combatants.filter((c) => estNavire(c, cat) && campOf(c) !== campSurpris && c.pos);
+  const victims = battle.combatants.filter((c) => estNavire(c, cat) && campOf(c) === campSurpris && c.pos);
   if (!ambushers.length || !victims.length) return;
   const mpt = sceneMetresPerTile(scene);
   const gap = Math.max(1, Math.round(75 / mpt)); // ~portée moyenne du canon (MDG 12 l.401)
   const facing = { ...get().facing };
   for (const amb of ambushers) {
-    const victim = victims.reduce((a, b) => (chebyshev(amb.pos!, b.pos!) < chebyshev(amb.pos!, a.pos!) ? b : a));
+    const victim = victims.reduce((a, b) => (distanceAuSol(scene, corpsDe(amb)!, corpsDe(b)!, cat) < distanceAuSol(scene, corpsDe(amb)!, corpsDe(a)!, cat) ? b : a));
+    const vise = corpsDe(victim)!;
     // Rapprochement le long de l'axe ambusher→victime, arrêt à ~`gap` cases (jamais plus près, jamais hors de la zone jouable).
-    const dx = Math.sign(victim.pos!.x - amb.pos!.x), dy = Math.sign(victim.pos!.y - amb.pos!.y);
-    let nx = amb.pos!.x, ny = amb.pos!.y;
-    while (chebyshev({ x: nx + dx, y: ny + dy }, victim.pos!) >= gap
-      && dansLaZoneJouable(scene, nx + dx, ny + dy)) { nx += dx; ny += dy; }
-    if (nx !== amb.pos!.x || ny !== amb.pos!.y) placeCombatant(amb, scene, { x: nx, y: ny }, get().catalogue);
+    const depart = corpsDe(amb)!, arrivees: { x: number; y: number }[] = [];
+    let corps = depart;
+    for (;;) {
+      const { gx, gy } = DIR8_DELTA[secteurDe(directionDesCorps(scene, corps, vise, cat))];
+      const pas = { ...corps, pos: { x: corps.pos.x + gx, y: corps.pos.y + gy } };
+      if (distanceAuSol(scene, pas, vise, cat) < gap || !dansLaZoneJouable(scene, pas.pos.x, pas.pos.y)) break;
+      corps = pas;
+      arrivees.unshift(pas.pos);
+    }
+    arrivees.some((p) => translaterFormation(battle.combatants, scene, [amb.id, ...amb.crewIds ?? []], decalage(p.x - depart.pos.x, p.y - depart.pos.y)));
     // Bord le plus armé DÉJÀ aligné en batterie sur la victime (l'assaillant a choisi son bord d'attaque).
     const primary = mostArmedSide(piecesQuiTirent(get, amb));
-    if (primary) facing[amb.id] = headingToBear(primary, facingToward(amb.pos!, victim.pos!));
+    if (primary) facing[amb.id] = headingToBear(primary, secteurDe(directionDesCorps(scene, corpsDe(amb)!, vise, cat)));
     battle.log = prolonger(get(), battle.log, [evDuGeste('detail', { id: amb.id, nom: nomDe(amb) }, { verbe: 'surgir', cible: { id: victim.id, nom: nomDe(victim) } })]);
   }
   set({ facing, battle: { ...battle } });
@@ -1207,7 +1297,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
     // Maladresse de l'attaquant (LDB 14 l.19) : ÉCRITE par le temps `oupsAttaquant` de l'après-coup ;
     // mesurée ICI parce qu'elle exclut le balayage que ce site déclare ci-dessous.
     const fumbled = attackerFumbled(lance, weapon, attacker, get().catalogue);
-    const off = isDualMain ? paireDesDeuxArmes(get, attacker)?.secondaire : undefined;
+    const off = isDualMain ? paireDeLaDoubleFrappe(get, attacker)?.secondaire : undefined;
     // L'enchaînement se déclare par le conducteur du frappeur, partition de `aiDriven` (#5042) : la machine joue
     // son balayage et sa 2ᵉ frappe, le siège humain les choisit à la fenêtre.
     const machine = aiDriven(get(), attacker);
@@ -1381,7 +1471,8 @@ export function createCombatSlice(get: Get, set: Set) {
       const vehicule = vehiculeDeBord(battle.combatants, active, get().catalogue);
       if (vehicule) {
         const bord = descendreDuBord(battle, scene, active, { idNeuf: get().forgerUnId, catalogue: get().catalogue });
-        if (!bord) return void refuserGesteDuSiege(get, set, { motif: 'caseHorsDAtteinte' });
+        if (!bord) return void refuserGesteDuSiege(get, set, vehicule.altitude ? { motif: 'enVol', qui: nomDe(vehicule) } : { motif: 'caseHorsDAtteinte' });
+        accorderLOrdreDesAppareils(get, set);
         const descente = evDuGeste('deplacement', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'pied-a-terre' } });
         set({ battle: { ...battle, ...parti, log: prolonger(get(), battle.log, [descente, ...evLines(bord, 'etat', active.id)]) } });
         bus.emit(EVT.SCENE_DIRTY);
@@ -1394,6 +1485,21 @@ export function createCombatSlice(get: Get, set: Set) {
       if (mount) rentrerDansLOrdre(battle, mount.id);
       set({ battle: { ...battle, ...prendreToutLeMouvement(battle, active, echelleDe(get().scene), get().catalogue), action: null, reachable: new Map(), log: prolonger(get(), battle.log, lien.map((e) => evDAction('deplacement', 'pied-a-terre', e, active.id))) } });
       bus.emit(EVT.SCENE_DIRTY);
+    },
+
+    decoller: () => piloterLAppareil(get, set, true),
+    sePoser: () => piloterLAppareil(get, set, false),
+
+    // EER 014 l.79, l.105
+    eteindreLaCoque: () => {
+      const barre = barreDuGeste(get());
+      if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
+      const { active, battle } = barre;
+      const { catalogue } = get();
+      const action = garanti(actionDuVerbe(catalogue, 'eteindreLaCoque'), 'eteindreLaCoque', 'action d’extinction');
+      if (refuseParSonEntree(get, set, action, active, battle)) return;
+      const step = etapeDExtinction(get, active, garanti(shipOfCrew(battle.combatants, active.id), active.id, 'coque à éteindre'), entiteDAction(action));
+      if (step) ouvrirLEtape(get, set, step, t('step.feuABord'));
     },
 
     // AA 09 l.63
@@ -1445,6 +1551,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if ('refus' in place) return;
       const aCote = place.saut && scene ? (place.saut.chute ? nearestFreeFoot(battle, scene, choisie.vehicule, active) : { ...active.pos! }) : undefined;
       const faits = prendreStation(battle, scene, active, choisie, { idNeuf: get().forgerUnId, catalogue }, place.avec);
+      accorderLOrdreDesAppareils(get, set);
       const prise = evDuGeste('deplacement', { id: active.id, nom: nomDe(active) },
         { verbe: 'joue', entite: { kind: 'station', id: choisie.station.id }, cible: { id: vehiculeId, nom: nomDe(choisie.vehicule) } });
       set({ battle: { ...battle, ...prendreToutLeMouvement(battle, active, echelleDe(scene), catalogue), action: null, reachable: new Map(), log: prolonger(get(), battle.log, [prise, ...evLines(faits, 'etat', active.id)]) } });
@@ -1629,15 +1736,21 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active) return;
       // Arme une attaque pour le clic-ennemi (mode neutre : `action===null`). Re-sélectionner revient à l'Arme.
-      const next = battle.selectedAttack === attaqueId ? 'arme' : attaqueId;
+      // L'offre d'une autre pièce de l'actif la lui fait tenir : c'est elle que `poste` nomme alors. DPG 29 l.40
+      const aTenir = availableAttacks(get().scene, active, battle, get().catalogue).find((o) => o.id === attaqueId)?.pieceATenir;
+      tenirLaPiece(active, aTenir, battle.combatants, get().catalogue);
+      const armee = aTenir ? 'poste' : attaqueId;
+      const next = !aTenir && battle.selectedAttack === attaqueId ? 'arme' : armee;
       set({ battle: { ...battle, action: null, selectedAttack: next, selectedSpellId: null, selectedSupportUid: undefined, sortLibre: undefined, preview: null }, pendingSiegeAim: null });
       // Pièce INDIRECTE servie (mortier/catapulte, AA 10 l.169/171) : ARMER l'option « Servir … » ouvre le PLACEUR
       // DE CASE (le tir vise un point au sol, pas un combattant) ; le désarmer (retour à 'arme') le referme.
-      if (next === attaqueId) {
-        const opt = availableAttacks(get().scene, active, battle, get().catalogue).find((o) => o.id === attaqueId);
+      if (next === armee) {
+        const opt = availableAttacks(get().scene, active, battle, get().catalogue).find((o) => o.id === armee);
         if (opt?.indirect && opt.weaponUid) {
           const w = active.weapons.find((x) => x.uid === opt.weaponUid);
-          if (w?.uid) set({ pendingSiegeAim: { gunnerId: active.id, weaponUid: w.uid, radius: siegeBlastRadiusTiles(objetDuNarratif(get().campaignNarratif, get().catalogue), active, w, get().scene, get().catalogue), rangeTiles: null } });
+          const refus = w && refusDuLargage(get(), active, w);
+          if (refus) refuserGeste(get, set, refus);
+          else if (w?.uid) set({ pendingSiegeAim: { gunnerId: active.id, weaponUid: w.uid, radius: siegeBlastRadiusTiles(objetDuNarratif(get().campaignNarratif, get().catalogue), active, w, get().scene, get().catalogue), rangeTiles: null } });
         }
       }
     },
@@ -1717,23 +1830,22 @@ export function createCombatSlice(get: Get, set: Set) {
       if (step) ouvrirLEtape(get, set, step, t('fenetre.course'));
     },
 
-    // ── Manœuvre navale (MDG 13) : le barreur (héros ACTIF, à la barre) dépense son Action pour un Test
-    //    de Navigation → vire le cap (re-mappe les bordées) + avance la coque. « Un jet = une Action » : le
-    //    jet passe par pendingShipManeuver, `acted` consommé au confirm. La direction se choisit au pré-jet. ──
+    // MDG 13 l.49-75 ; MDG 14 l.13 ; DPG 29 l.52
     manoeuvrerLeNavire: (id: string) => {
       const battle = get().battle;
-      if (!battle || battle.over || battle.acted) return;
+      if (!battle || battle.over) return;
+      const { catalogue } = get();
       const active = activeCombatant(battle);
-      if (!active || active.id !== id || !canTakeAction(active, get().catalogue)) return;
-      // À l'échelle MER, le NAVIRE est l'acteur (`id` = la coque, barreur = meilleur de l'équipage) ; au person-scale,
-      // un héros-équipage prend la barre (`id` = le héros, navire dérivé via `shipOfCrew`).
-      const ship = [active, shipOfCrew(battle.combatants, id)].find((c) => c && estNavire(c, get().catalogue));
+      if (!active || active.id !== id) return;
+      const ship = [active, shipOfCrew(battle.combatants, id)].find((c) => c && estNavire(c, catalogue));
       if (!ship) return;
+      const aeronef = estUnAeronef(ship.creatureId, catalogue);
+      if (aeronef ? refuseParSonEntree(get, set, entreeDeManoeuvre(ship, catalogue), active, battle) : battle.acted || !canTakeAction(active, catalogue)) return;
       if (estAmarree(battle, ship.id)) return void refuserGesteDuSiege(get, set, { motif: 'navireAmarre', navire: nomDe(ship) }); // MSRC 14 l.161
       const opened = openCrewTestPending(get, ship, 'manoeuvre');
       if (!opened) return; // aucun rôle tenu → le navire ne peut pas manœuvrer
       set({
-        pendingShipManeuver: { shipId: ship.id, turnSteps: 0, ...opened },
+        pendingShipManeuver: { shipId: ship.id, turnSteps: 0, ...(aeronef ? { distance: mouvementEnVol(get, ship) } : {}), ...opened },
         battle: { ...battle, action: null, preview: null },
       });
       // Auto-roule les TÉMOINS (marins PNJ) — leur jet initial est résolu sans influence (cf. makeRollFlow).
@@ -1754,10 +1866,10 @@ export function createCombatSlice(get: Get, set: Set) {
       // clic tirait hors de portée, et l'arc ne se disait qu'au journal — invisible en combat.
       const block = batteryBlock(get, ship, target);
       if ('refus' in block) return void refuserGeste(get, set, block.refus);
-      const side = targetArc(capEnCombat(get(), ship.id) ?? 'N', ship.pos, target.pos); // bord qui porte (auto-dérivé de la cible)
+      const side = targetArc(capEnCombat(get(), ship.id) ?? 'N', directionDesCorps(get().scene, corpsDe(ship)!, corpsDe(target)!, get().catalogue)); // bord qui porte (auto-dérivé de la cible)
       const opened = openCrewTestPending(get, ship, 'batterie'); // Artilleurs (UN jet/poste)
       if (!opened) return; // aucun Artilleur apte → pas de bordée
-      const modsDR = visibiliteDeLaBordee(get, ship, target);
+      const modsDR = circonstancesDeLaBordee(get, ship, target);
       const extraDR = (opened.extraDR ?? 0) + sommeDesModificateursDR(modsDR);
       set({
         pendingShipBattery: { shipId: ship.id, targetId: target.id, side, ...opened, ...(modsDR.length ? { modsDR, extraDR } : {}) },
@@ -1776,13 +1888,13 @@ export function createCombatSlice(get: Get, set: Set) {
       const ship = inBattleId(battle, shipId);
       const target = inBattleId(battle, targetId);
       if (!ship || !target || !ship.pos || !target.pos || !estNavire(ship, get().catalogue)) return false; // MDG 14 l.128
-      const side = targetArc(capEnCombat(get(), ship.id) ?? 'N', ship.pos, target.pos); // bord qui porte (auto-dérivé de la cible)
+      const side = targetArc(capEnCombat(get(), ship.id) ?? 'N', directionDesCorps(get().scene, corpsDe(ship)!, corpsDe(target)!, get().catalogue)); // bord qui porte (auto-dérivé de la cible)
       if ('refus' in batteryBlock(get, ship, target, side)) return false;
       const navigation = navigationDuNavire(get, ship);
       const assignments = shipCrewAssignments(ship, battle.combatants, 'batterie', navigation, get().catalogue); // équipage abstrait → rôles tenus (Artilleur ★)
       const undercrew = shipUndercrew(get, ship, battle.combatants);
-      const visibilityDR = sommeDesModificateursDR(visibiliteDeLaBordee(get, ship, target));
-      const extraDR = drPlatsDEquipage(get, ship, 'batterie') + visibilityDR;
+      const circonstances = sommeDesModificateursDR(circonstancesDeLaBordee(get, ship, target));
+      const extraDR = drPlatsDEquipage(get, ship, 'batterie') + circonstances;
       // DR partagé calé sur le chemin JOUEUR (`maneuverCrewTotal`) : Σ contributions (essentiel ×2) +
       // Manque de bras (−2/tranche) + DR plats du navire ; plafonné à un Succès Minime dès qu'une tranche manque (l.55).
       const crewTest = resolveCrewTestByRoles(assignments, 'batterie', 'intermediaire', navigation, battleRng(), {
@@ -2085,7 +2197,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const scene = get().scene;
       const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, undefined, battle.combatants, undefined, undefined, get().catalogue);
       if (bordQuiSepare(battle.combatants, hero, target, get().catalogue, weapon.uid)) return void refuserGeste(get, set, { motif: 'bordFerme' });
-      const blocked = !!(hero.pos && target.pos && scene) && !cibleDegagee(scene, pointDeVueDe(hero, hero.pos), target, makeLosMemo(scene, voileDuLieu(get()), get().catalogue).clear, get().catalogue);
+      const blocked = !!(hero.pos && target.pos && scene) && !cibleDegagee(scene, pointDeVueDe(hero, hero.pos), target, makeLosMemo(scene, voileDuLieu(get(), hero), get().catalogue).clear, get().catalogue);
       // Chaque cause dit LA SIENNE : une cible hors de portée n'annonce pas un mur qui n'existe pas.
       if (weapon.type !== 'distance') return void refuserGeste(get, set, { motif: 'tirArmeDeMelee', arme: dataLabel(weapon.label) });
       if (!inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, weapon, get().catalogue)) return void refuserGeste(get, set, { motif: 'cibleHorsDePortee' });
@@ -2164,17 +2276,17 @@ export function createCombatSlice(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
 
-    /** Range `garniture` dans l'emplacement rapide `rang` de l'actif `heroId`, ou le vide : ce que sa barre offre
-     *  (`garnituresDe`) et rien d'autre. MyEdO/game#7778 */
+    /** Range `garniture` dans l'emplacement rapide `rang` de `heroId`, l'actif du combat ou, hors combat, un héros placé
+     *  (`placeDuHeros`), ou le vide : ce qui s'y offre (`garnituresDe`) et rien d'autre. MyEdO/game#7778 */
     garnirLEmplacement: (heroId: string, rang: RangRapide, garniture: string | null) => {
       const s = get();
-      const hero = actorIn(s, heroId);
+      const hero = s.battle ? actorIn(s, heroId) : placeDuHeros(s, heroId)?.heros;
       if (!hero) return;
-      const refus = refusDuTourDe(s, heroId, { motif: 'horsDuTour', qui: nomDe(hero) });
+      const refus = s.battle && refusDuTourDe(s, heroId, { motif: 'horsDuTour', qui: nomDe(hero) });
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       const entree = garniture === null ? null : garnituresDe(s, hero).find((g) => g.id === garniture)?.entree;
       if (entree === undefined) return void refuserGesteDuSiege(get, set, { motif: 'offreAbsente', action: null });
-      set(ecrireActeur(s, heroId, (c) => poserDansBarre(c, rang, entree)));
+      set(ecrireActeur(s, heroId, (c) => poserDansBarre(aSaBarre(s, c), rang, entree)));
     },
 
     /** Ouvre ou ferme la visière du casque `uid` : en combat, au prix de l'Action de l'actif. ADE3 25 l.34 */
@@ -2190,6 +2302,16 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!active) return;
       active.aiming = false; // une autre action que le tir gâche la visée
       set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'visiere' } })]) } });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+
+    /** Réveille contre 1 point de Chance la rune capricieuse `rune` de l'objet `uid`, jusqu'à la fin du combat. DPG 33 l.60 */
+    reveillerLaRune: (porteurId: string, uid: string, rune: string) => {
+      const s = get();
+      const refus = refusDeReveillerLaRune(s, porteurId, uid, rune);
+      if (refus) return void refuserGesteDuSiege(get, set, refus);
+      const porteur = garanti(inBattleId(s.battle, porteurId), porteurId, 'porteur de la rune');
+      reveiller(get, set, porteur, garanti(objetsEnMain(porteur).find((i) => i.uid === uid), uid, 'objet runique'), rune);
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -2308,7 +2430,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const objetDe = objetDuNarratif(s.campaignNarratif, s.catalogue);
       const pickable = ent && entityPickables(ent, s.flags, objetDe, s.objetsAuSol, s.catalogue).find((p) => p.key === key);
       if (!ent || !pickable) return void refuserGesteDuSiege(get, set, { motif: 'ramasserInconnu' });
-      if (!active.pos || !aPorteeDe(get().scene, active.pos, ent, get().catalogue)) return void refuserGesteDuSiege(get, set, { motif: 'ramasserHorsDePortee', objet: dataLabel(pickable.label) });
+      if (!active.pos || !aPorteeDe(get().scene, { ...active.pos, altitude: active.altitude }, ent, get().catalogue)) return void refuserGesteDuSiege(get, set, { motif: 'ramasserHorsDePortee', objet: dataLabel(pickable.label) });
       if (s.objetsAuSol[entityId]) {
         const faits = ramasserDuSol(get, set, entityId, active.id);
         set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, faits.map((e) => evDAction('objet', 'ramassage', e, active.id))) } });
@@ -2353,9 +2475,15 @@ export function createCombatSlice(get: Get, set: Set) {
       const { battle, pendingSiegeAim: sa } = get();
       if (!battle || battle.over || !sa) return;
       const gunner = inBattleId(battle, sa.gunnerId);
+      const piece = gunner?.weapons.find((w) => w.uid === sa.weaponUid);
+      const refus = gunner && piece && refusDuLargage(get(), gunner, piece, pt);
+      if (refus) {
+        if (controlsCombatant(get(), gunner)) refuserGeste(get, set, refus);
+        return;
+      }
       get().fenetreFermer('viseeDeSiege'); // referme le placeur — MÊME porte que la sortie d'interlude
       if (!gunner || isOutOfAction(gunner, get().catalogue) || !canTakeAction(gunner, get().catalogue) || battle.acted) return;
-      const aim = combatantsWithinRadius(get().scene, pt, sa.radius, battle.combatants, (c) => campOf(c) !== campOf(gunner) && !isOutOfAction(c, get().catalogue) && !refusDuDetourne(get, gunner, c))[0];
+      const [aim] = combatantsWithinRadius(get().scene, pt, 0, sa.radius, battle.combatants, (c) => campOf(c) !== campOf(gunner) && !isOutOfAction(c, get().catalogue) && !refusDuDetourne(get, gunner, c));
       if (!aim) {
         if (controlsCombatant(get(), gunner)) refuserGeste(get, set, { motif: 'siegeSansCible', qui: nomDe(gunner) });
         return;
@@ -2434,10 +2562,13 @@ export function createCombatSlice(get: Get, set: Set) {
       const effectifs = (liste: CampsDeLaRencontre['adverses']): Combatant[] => liste.flatMap(({ compagnie }) => effectifDeLaCompagnie(get(), compagnie));
       const heroes = camps?.groupe ? former(engages(camps.groupe), effectifs(camps.groupe), 'heros', depart) : former(party, party, 'heros', depart);
       const adverses = camps && ancre ? former(engages(camps.adverses), effectifs(camps.adverses), 'ennemi', ancre) : [];
-      // Chaque machine en batterie entre sous l'uid de sa possession, que `finalizeBattle` rend au registre. MyEdO/game#7632
+      // Chaque machine en batterie entre sous l'uid de sa possession, sa pièce avec elle, que `finalizeBattle` rend au
+      // registre. MyEdO/game#7632 ; MyEdO/game#7464
       const machines = batteries.map(({ kind, facing, mise: { machine, pos, servants } }): Combatant => {
-        const emplacement = garanti(siegeEmplacementEntity(machine.uid, machine.trappingId, pos, { crewIds: servants, facing }, cat), machine.trappingId, 'emplacement de la machine');
-        return { ...ficheDEntite(emplacement, presetDuNarratif(campaignNarratif), sourceSansDe, resolveTrapping, cat), kind, pos };
+        const engin = garanti(machine.exemplaire.trappingId, machine.uid, 'fiche de la machine');
+        const emplacement = garanti(siegeEmplacementEntity(machine.uid, engin, pos, { crewIds: servants, facing }, cat), engin, 'emplacement de la machine');
+        const affut = ficheDEntite(emplacement, presetDuNarratif(campaignNarratif), sourceSansDe, resolveTrapping, cat);
+        return { ...affut, postes: affut.postes?.map((poste) => ({ ...poste, item: structuredClone(machine.exemplaire) })), kind, pos };
       });
       // Chaque membre RÉFÉRENCE une entité de la scène. L'entité PORTE le profil/apparence/arme/traits
       // — on résout (membre + entité appariés), puis on spawne en CONSERVANT l'id de l'entité :
@@ -2470,6 +2601,9 @@ export function createCombatSlice(get: Get, set: Set) {
         && estNavire(coqueDeCampagne, cat) && lierLaCoqueDeCampagne(coqueDeCampagne, vessel0)) {
         synchroniserAvariesDuNavire(coqueDeCampagne, vessel0, cat);
         coqueDeCampagne.upgrades = vessel0.upgrades ? [...vessel0.upgrades] : undefined; // MDG 12 l.293-311
+        coqueDeCampagne.cargoEnc = chargeDuNavireDeCampagne(get(), cat);
+        const postes = postesDeLaCoque(roster[enemies.indexOf(coqueDeCampagne)].ent.postes, entreeDe('vehicles', vessel0.vehicleId, cat));
+        if (postes) prendreLesPieces(coqueDeCampagne, vessel0, postes, cat);
         if (travelPlan?.vehicle && estLeNavireDeCampagne(travelPlan.vehicle, vessel0)) {
           synchroniserLesEtatsNavals(coqueDeCampagne, travelPlan.vehicle, cat);
           coqueDeCampagne.cadences = structuredClone(travelPlan.vehicle.cadences);
@@ -2581,11 +2715,14 @@ export function createCombatSlice(get: Get, set: Set) {
         const bord = vehiculeDeBord(all, c, cat);
         if (bord?.pos) c.pos = { ...bord.pos };
       }
+      // L'altitude de chaque véhicule, à lui et à son équipage : celle du vol pour l'appareil du groupe, sinon celle de son entité.
+      for (const v of all.filter(isVehicle)) poserLAltitude(all, v, (estLeNavireDeCampagne(v, vessel0) ? travelPlan?.air?.altitude : undefined) ?? v.altitude ?? 0);
       // Hauteur métrique au SPAWN : stampe `pos.h` (relief de la scène) sur TOUS les combattants posés —
       // héros, ennemis, structures et montures — pour que la distance verticale et le −10 « en contrebas »
       // partent justes (RAFRAÎCHIE ensuite à chaque déplacement via `placeCombatant`).
       for (const c of all) if (c.pos) placeCombatant(c, scene, c.pos, cat);
-      for (const c of all) sortieALEntree.push(...accorderLaStation(all, c, { idNeuf: get().forgerUnId, catalogue: cat }));
+      const ctxDeStation = { idNeuf: get().forgerUnId, catalogue: cat };
+      for (const c of all) sortieALEntree.push(...accorderLaStation(all, c, ctxDeStation));
       // Surprise (LDB 13) : si l'encounter le déclare, le camp embusqué teste Perception vs Discrétion.
       // EDOC 08 l.157.
       const groupeProtege = enc.surprise === 'groupe'
@@ -2627,6 +2764,7 @@ export function createCombatSlice(get: Get, set: Set) {
         // Terrain (marqueurs éditables de la rencontre, AA 11 l.53-65).
         advantagePools: groupAdvantage(cat) ? startAdvantagePools(all, doSurprise, enc) : undefined,
       };
+      battle.log = prolonger(get(), battle.log, evLines(all.flatMap((v) => logerLEquipageEnVol(get(), battle, scene, v, ctxDeStation)), 'etat'));
       mettreAuContactDeLaProie(scene, battle, cat);
       if (battle.advantagePools) mirrorPools(battle.advantagePools, all); // projette la réserve de départ sur chaque combattant
       // Repart d'aucune modale de jet héritée d'un combat/contexte précédent.
@@ -2738,18 +2876,18 @@ export function createCombatSlice(get: Get, set: Set) {
       castSpell(get, set, lanceur, cible, spellId, supportUid); // pose `pendingCast` (missile:false)
     },
 
-    /** Le porteur de l'objet `uid` (`porteurDeLObjet`) l'utilise (potion, drogue, bandage, outil), dans son usage
+    /** Qui se sert de l'objet `uid` (`utilisateurDeLObjet`) l'utilise (potion, drogue, bandage, outil, pièce servie), dans son usage
      *  `vise`, celui par défaut sans lui (`usageDeLObjet`), Action gratuite
      *  (LDB 13 l.106) : consommé AVANT l'effet (dose unique) sauf s'il est réutilisable (`usageConsommeLObjet`), son Flow joué par la voie du contexte (`runConsumable` : un
      *  Test « au boire » devient en combat une étape de cascade influençable, hors combat il ouvre sa modale), et le Mouvement du Tour pris quand il s'en paie (`usagePayeDuMouvement`). En combat,
      *  l'actif à sa barre ; hors combat, un héros du groupe depuis sa fiche. */
     utiliserLObjet: (uid: string, vise?: UsageVise) => {
-      const porteurId = porteurDeLObjet(get(), uid);
+      const porteurId = utilisateurDeLObjet(get(), uid);
       if (!porteurId) return void refuserGesteDuSiege(get, set, { motif: 'objetSansPorteur' });
       const s = get();
       const battle = s.battle;
       const porteur = membreParId(s, porteurId);
-      const it = porteur?.items?.find((i) => i.uid === uid);
+      const it = porteur?.items?.find((i) => i.uid === uid) ?? posteDeLaBataille(uid, battle?.combatants ?? [])?.poste.item;
       if (!porteur || !it) return void refuserGesteDuSiege(get, set, { motif: 'objetHorsDesHeros' });
       if (refuseSi(get, set, (s) => refusHorsDuJeu(s, porteur))) return;
       if (battle) {
@@ -2860,7 +2998,7 @@ export function createCombatSlice(get: Get, set: Set) {
      *  aucune ressource : c'est un choix d'écran, annulable gratuitement. */
     designerLeSupport: (carrierId: string | null) => set({ dispelCarrierId: carrierId }),
     /** Dissipe le Sort permanent `spellId` que porte `porteurId` (LDB 46 l.158-160), pour l'Action de `lanceurId` et des
-     *  participants de son Test de groupe (`etapeDeDissipation`) : en combat comme hors combat (#461). Action RÉPÉTÉE
+     *  participants de son Test de groupe (`ouvertureDeLaDissipation`) : en combat comme hors combat (#461). Action RÉPÉTÉE
      *  chaque Round en combat ; le DR cumule sur le `dispel` de chaque participant jusqu'au NI. */
     dissiperLeSort: (lanceurId: string, spellId: string, porteurId: string) => {
       const s = get();
@@ -2873,12 +3011,13 @@ export function createCombatSlice(get: Get, set: Set) {
         if (refuseParSonEntree(get, set, 'dissipation', lanceur, battle)) return;
       } else if (refuseSi(get, set, () => refusHorsDEtatDAgir(lanceur, s.catalogue))) return;
       // LDB 46 l.160 ; LDB 09 l.30
-      if (!knowsCastingSkill(lanceur, incantationArcane().skill, s.catalogue)) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });
-      const interdit = castBlockedBy(lanceur, 'dissipation', s.catalogue); // ADE3 56 l.137
-      if (interdit) return void refuserGesteDuSiege(get, set, { motif: 'incantationBloquee', qui: nomDe(lanceur), par: dataLabel(interdit) });
+      if (!peutDissiper(lanceur, s.catalogue, true)) {
+        const interdit = knowsCastingSkill(lanceur, incantationArcane().skill, s.catalogue) ? castBlockedBy(lanceur, 'dissipation', s.catalogue) : null; // ADE3 56 l.137
+        return void refuserGesteDuSiege(get, set, interdit ? { motif: 'incantationBloquee', qui: nomDe(lanceur), par: dataLabel(interdit) } : { motif: 'cannotDispel' });
+      }
       const target = sortsDissipables(s).find((d) => d.spellId === spellId && d.casterId === porteurId);
       if (!target) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
-      const step = etapeDeDissipation(get, lanceur, target);
+      const step = ouvertureDeLaDissipation(get, lanceur, target);
       if (!step) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });
       // Le paramètre est choisi : le panneau borné qui l'a servi n'a plus lieu d'être.
       set({ dispelCarrierId: null });
@@ -3066,7 +3205,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       arme: (uid) => {
         const pa = get().pendingAttack;
         const weaponUid = uid ?? undefined;
-        if (pa) set({ pendingAttack: { ...pa, weaponUid, atoutChoisi: weaponUid === pa.weaponUid ? pa.atoutChoisi : undefined } });
+        if (pa) set({ pendingAttack: { ...pa, weaponUid, ...(weaponUid === pa.weaponUid ? {} : { atoutChoisi: undefined, deImpose: undefined }) } });
       },
       atoutOptionnel: (id) => {
         const { pendingAttack: pa, battle, scene } = get();
@@ -3083,14 +3222,19 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (!pa) return;
         // LDB 10 l.767-773 : l'Action frappe de la main principale, la 2ᵉ frappe suit.
         const a = inBattleId(get().battle, pa.attackerId);
-        const paire = a && attackModesFor(a, get().catalogue).includes('dual-wield') ? paireDesDeuxArmes(get, a) : undefined;
+        const paire = a && attackModesFor(a, get().catalogue).includes('dual-wield') ? paireDeLaDoubleFrappe(get, a) : undefined;
         if (on && !paire) return;
         const weaponUid = paire && on ? paire.principale.uid : pa.weaponUid;
-        set({ pendingAttack: { ...pa, dualMode: on, ...(on ? { tourbillon: false } : {}), weaponUid, atoutChoisi: weaponUid === pa.weaponUid ? pa.atoutChoisi : undefined } });
+        set({ pendingAttack: { ...pa, dualMode: on, ...(on ? { tourbillon: false } : {}), weaponUid, ...(weaponUid === pa.weaponUid ? {} : { atoutChoisi: undefined, deImpose: undefined }) } });
       },
       sansLaCorde: attaque('harpoonRopeCut'),
       retenirSesCoups: option('withhold'),
       feinte: option('feinte'),
+      imposerLeDe: (on) => {
+        const pa = get().pendingAttack;
+        const deImpose = on ? tirImposeEnAttente(get())?.op.de : undefined;
+        if (pa) set({ pendingAttack: { ...pa, deImpose } });
+      },
       empoigner: option('grapple'),
       tourbillon: (on) => {
         const pa = get().pendingAttack;
@@ -3114,15 +3258,15 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       reaction: (mode) => {
         const { pendingDefense: pd, battle, catalogue: cat } = get();
         if (mode === 'renoncement') {
-          if (pd && defenseRenoncable(cat)) set({ pendingDefense: { ...pd, renonce: true } });
+          if (pd && !pd.cibleId && defenseRenoncable(cat)) set({ pendingDefense: { ...pd, renonce: true } });
           return;
         }
-        if (!pd || !battle || pd.feinte || pd.vehiculeId || (mode !== 'social' && pd.modes && !pd.modes.includes(mode))) return;
+        if (!pd || !battle || pd.feinte || pd.cibleId || (mode !== 'substituee' && pd.modes && !pd.modes.includes(mode))) return;
         const defenseur = inBattleId(battle, pd.defenderId);
         const attaquant = inBattleId(battle, pd.attackerId);
         // LDB 09 l.207, l.287 ; EDOC 07 l.314
-        const substitut = mode === 'social' && defenseur && attaquant ? combatSubstitute(defenseur, attaquant, 'defense', cat, vehiculeDeBord(battle.combatants, defenseur, cat))?.skillId : undefined;
-        set({ pendingDefense: { ...pd, mode, substituteSkillId: substitut, renonce: undefined } });
+        const substitut = mode === 'substituee' && defenseur && attaquant ? combatSubstitute(defenseur, attaquant, 'defense', cat, vehiculeDeBord(battle.combatants, defenseur, cat))?.skillId : undefined;
+        set({ pendingDefense: { ...pd, mode, competenceSubstituee: substitut === undefined ? undefined : { id: substitut }, renonce: undefined } });
       },
       // L'arme déclarée est une entrée des lignes de contexte de la Parade (`defenseEnv`) : elles se recalculent pour elle.
       armeDeParade: (uid) => {
@@ -3258,7 +3402,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const caster = actorIn(get(), pc.casterId);
         const spell = effectiveSpellOf(pc, caster, get().catalogue);
         if (!caster || !spell) return;
-        const eligibles = new Set(overcastTargetCandidates(get().scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), get().catalogue).map((c) => c.id));
+        const eligibles = new Set(overcastTargetCandidates(get().scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get, caster), get().catalogue).map((c) => c.id));
         const cap = capaciteDeCibles(spell, pc.overcast?.targets ?? 0, caster, get().catalogue);
         const refus: RaisonDuRefus | null = ids.length > cap ? { motif: 'ciblesAuDela', cap }
           : new Set(ids).size < ids.length ? { motif: 'cibleRepetee' }
@@ -3426,6 +3570,14 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const p = get().pendingShipManeuver;
         if (p && viragesAdmis(get().scene, p.shipId, get().catalogue).includes(steps)) set({ pendingShipManeuver: { ...p, turnSteps: steps } });
       },
+      distance: (metres) => {
+        const p = get().pendingShipManeuver;
+        const bornes = fenetreDeManoeuvre(get())?.distance.bornes;
+        const coque = inBattleId(get().battle, p?.shipId);
+        if (!p || !coque || !bornes || !Number.isInteger(metres) || metres < bornes.min || metres > bornes.max) return;
+        const contexte = contexteDeLaManoeuvre(get, coque, metres);
+        set({ pendingShipManeuver: { ...p, distance: metres, participants: p.participants.map((r) => ({ ...r, contexte })) } });
+      },
     },
     chansonDeMarin: {
       chanson: (shantyId) => {
@@ -3549,14 +3701,19 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!battle || !p) return;
       const ship = inBattleId(battle, p.shipId);
       if (!ship) return;
-      const total = maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR); // Σ DR (essentiel ×2) + Manque de bras + DR plats du navire
-      const result = deriveManeuverFromCrew(ship, total, voieEnVigueur(ship, get().travelPlan, get().catalogue), get().catalogue, propulsionEnJeu(get, ship).propulsion.id); // virage si le Test d'équipage est réussi (MDG 14 l.13)
-      set({ pendingShipManeuver: null, battle: { ...battle, log: prolonger(get(), battle.log, [evDuGeste('deplacement', { id: ship.id, nom: nomDe(ship) }, { verbe: 'joue', entite: { kind: 'action', id: 'manoeuvre-du-navire' } })]) } });
-      journaliser(get, set, [{ sorte: 'testDEquipage', libelle: refLabel('actions', { id: 'manoeuvre-du-navire' }, undefined, get().catalogue), dr: result.dr, reussi: result.success }], 'information', { actorId: ship.id });
-      applyShipManeuver(get, set, p.shipId, result, p.turnSteps);
+      const result = issueDeLaManoeuvre(get, ship, p);
+      const { catalogue: cat, scene } = get();
+      const entree = entreeDeManoeuvre(ship, cat);
+      set({ pendingShipManeuver: null, battle: { ...battle, log: prolonger(get(), battle.log, [evDuGeste('deplacement', { id: ship.id, nom: nomDe(ship) }, { verbe: 'joue', entite: { kind: 'action', id: entree } })]) } });
+      journaliser(get, set, [{ sorte: 'testDEquipage', libelle: refLabel('actions', { id: entree }, undefined, cat), dr: result.dr, reussi: result.success }], 'information', { actorId: ship.id });
+      applyShipManeuver(get, set, p.shipId, result, p.turnSteps, p.distance);
       const bM = get().battle!;
-      set({ battle: { ...markActed(get, set), action: null, preview: null, crewActed: withCrewActed(bM.crewActed, p.shipId, p.participants.map((x) => x.id)) } }); // un jet = une Action ; marins engagés ce Round
-      p.participants.forEach((x) => gacherLaVisee(get().battle, inBattleId(get().battle, x.id), 'action', get().catalogue));
+        const actif = garanti(activeCombatant(bM), ship.id, 'actif de la manœuvre');
+        const aeronef = estUnAeronef(ship.creatureId, cat);
+        const paye = aeronef ? { ...bM, ...prendreLeMouvementDuPilote(bM, actif, echelleDe(scene), cat) } : markActed(get, set);
+        const engages = p.participants.flatMap(({ id }) => (aeronef && id === actif.id ? [] : [id]));
+        set({ battle: { ...paye, action: null, preview: null, crewActed: withCrewActed(bM.crewActed, p.shipId, engages) } }); // un jet = une Action, ou le Mouvement du pilote (DPG 29 l.52, l.58) ; marins engagés ce Round
+        engages.forEach((id) => gacherLaVisee(get().battle, inBattleId(get().battle, id), 'action', get().catalogue));
       bus.emit(EVT.SCENE_DIRTY);
     },
     tirDeBatterie: () => {
@@ -3601,7 +3758,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!pd) return;
       // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 15 l.145
       const attacker = porteurParId(get(), pd.attackerId);
-      const defender = porteurParId(get(), pd.vehiculeId ?? pd.defenderId);
+      const defender = porteurParId(get(), pd.cibleId ?? pd.defenderId);
       const lance = garanti(pd.renonce && attacker && defender ? coupSansOpposition(get(), attacker, defender, pd) : pd.result, pd.defenderId, 'issue de la défense');
       // CE QUE CETTE FENÊTRE FERA APRÈS LE COUP (#1858) : la DÉCLARATION de celui qui l'a ouverte, lue
       // ICI et nulle part ailleurs. Une sauvegarde « 1d10 ≥ Indice » (LDB 85 l.98) ou une Déviation
@@ -3675,7 +3832,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
           resoudreLeSortDeZone(get, set, pc, caster, spell, lance, []);
           return;
         }
-        const centre = ancreDeLaZdE(spell) === 'caster' ? caster.pos : aiDriven(get(), caster) ? pc.zone.autoCenter : undefined;
+        const centre = ancreDeLaZdE(spell) === 'caster' ? ancreDuLanceur(spell, caster) : aiDriven(get(), caster) && pc.zone.autoCenter ? { ...pc.zone.autoCenter, altitude: pc.zone.autoCenter.altitude ?? 0 } : undefined;
         if (centre && get().battle) castCommitZone(get, set, centre);
         else get().jetRegler('incantation', 'carte', 'zone');
         return;

@@ -25,7 +25,15 @@ import { pointeurDeplace, type BattleState, type Jeu } from './etat';
 import { possessionEnJeu } from './monde/combatants';
 import { distanceDeContact } from './monde/footprint';
 import type { Scene } from './monde/scene';
-import { bordDe, leaveChef, serveAtPoste, shipOfCrew, stationTenue, vehiculeDeBord } from './monde/shipPostes';
+import {
+  bordDe,
+  leaveChef,
+  serveAtPoste,
+  shipOfCrew,
+  stationTenue,
+  vehiculeDeBord,
+  poserLAltitude,
+} from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { insertByInitiative, mountMovement, nearestFreeFoot, sansTourPropre, sautVers } from './mount';
 
@@ -132,7 +140,7 @@ function lacherSaPiece(combatants: Combatant[], c: Combatant, vehicule: Combatan
   return poste;
 }
 
-/** `c` n'est plus à bord : il quitte l'équipage, la pièce qu'il y sert, sa station et l'effet qu'elle lui donnait ; une bête
+/** `c` n'est plus à bord : il quitte l'équipage, l'altitude du véhicule, la pièce qu'il y sert, sa station et l'effet qu'elle lui donnait ; une bête
  *  sans tour propre (`sansTourPropre`) retrouve le sien à son rang d'Initiative. */
 function quitterLeBord(battle: BattleState, c: Combatant, ctx: CtxDeStation): Applique {
   const { combatants } = battle;
@@ -142,6 +150,7 @@ function quitterLeBord(battle: BattleState, c: Combatant, ctx: CtxDeStation): Ap
   const muette = sansTourPropre(combatants, c, ctx.catalogue);
   vehicule.crewIds = vehicule.crewIds!.filter((id) => id !== c.id);
   delete c.station;
+  poserLAltitude(combatants, c, 0);
   if (muette && !sansTourPropre(combatants, c, ctx.catalogue)) {
     const actif = battle.order[battle.turn];
     if (battle.baseOrder) battle.baseOrder = insertByInitiative(battle.baseOrder, combatants, c.id);
@@ -162,7 +171,7 @@ function rentrerDeLaTrappe(combatants: readonly Combatant[], c: Combatant, vehic
   for (const x of combatants) if (x.station === c.station && vehicule.crewIds?.includes(x.id) && isOutOfAction(x, cat)) x.station = station.id;
 }
 
-/** `c` prend `station` à bord de `vehicule` : il en rejoint l'équipage et, sur un véhicule sans ponts, sa case ; il lâche la
+/** `c` prend `station` à bord de `vehicule` : il en rejoint l'équipage, l'altitude et, sur un véhicule sans ponts, sa case ; il lâche la
  *  pièce qui l'attachait à sa station, et l'échange, station et pièce, `avec` l'allié qui tient la place (`placeAPrendre`).
  *  EW 16 l.31 */
 export function prendreStation(battle: BattleState, scene: Scene | null, c: Combatant, { vehicule, station }: StationAPrendre, ctx: CtxDeStation, avec?: Combatant): Applique {
@@ -174,15 +183,31 @@ export function prendreStation(battle: BattleState, scene: Scene | null, c: Comb
   for (const [x, piece] of [[avec, sienne], [avec && c, autre]] as const) if (x && piece) serveAtPoste(x, piece, combatants, ctx.catalogue);
   vehicule.crewIds = [...new Set([...(vehicule.crewIds ?? []), c.id])];
   c.station = station.id;
+  poserLAltitude(battle.combatants, vehicule, vehicule.altitude ?? 0);
   if (vehicule.pos && vehiculeDeBord(battle.combatants, c, ctx.catalogue)) placeCombatant(c, scene, vehicule.pos, ctx.catalogue);
   for (const x of avec ? [c, avec] : [c]) a.push(...accorderLaStation(combatants, x, ctx));
   return a;
 }
 
-/** `c` descend de son véhicule (`vehiculeDeBord`) sur la case libre la plus proche ; `null` sans véhicule ni case. */
+/** Chaque équipier en état de l'appareil en vol `vehicule`, sans ponts, qui n'y tient pas de station en prend une, dans
+ *  l'ordre de `crewIds` : la première libre et sans couvert ; qui n'en trouve pas reste où il est. DPG 29 l.52 ; #7421 */
+export function logerLEquipageEnVol(jeu: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, vehicule: Combatant, ctx: CtxDeStation): Applique {
+  if (!isVehicle(vehicule) || !vehicule.altitude || entreeDe('vehicles', vehicule.creatureId, ctx.catalogue)?.ponts) return [];
+  const { combatants } = battle;
+  return (vehicule.crewIds ?? []).flatMap((id) => {
+    const c = combatants.find((x) => x.id === id);
+    if (!c || isOutOfAction(c, ctx.catalogue) || stationTenue(combatants, c, ctx.catalogue)) return [];
+    const libre = stationsAPrendre(battle, scene, c, ctx.catalogue)
+      .find((s) => s.vehicule === vehicule && !s.station.cover && !('refus' in placeAPrendre(jeu, battle, scene, c, s, ctx.catalogue)));
+    return libre ? prendreStation(battle, scene, c, libre, ctx) : [];
+  });
+}
+
+/** `c` descend de son véhicule (`vehiculeDeBord`) sur la case libre la plus proche ; `null` sans véhicule ni case, ou
+ *  d'un véhicule en vol (`Combatant.altitude`). */
 export function descendreDuBord(battle: BattleState, scene: Scene, c: Combatant, ctx: CtxDeStation): Applique | null {
   const vehicule = vehiculeDeBord(battle.combatants, c, ctx.catalogue);
-  const libre = vehicule && nearestFreeFoot(battle, scene, vehicule, c);
+  const libre = vehicule && !vehicule.altitude && nearestFreeFoot(battle, scene, vehicule, c);
   if (!libre) return null;
   const a = quitterLeBord(battle, c, ctx);
   placeCombatant(c, scene, libre, ctx.catalogue);

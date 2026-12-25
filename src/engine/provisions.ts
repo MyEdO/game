@@ -491,8 +491,9 @@ export const LITRES_PAR_TONNEAU = 145;
  *  embarqués à la minute `entre` (`gameTime`). MDG 14 l.238, l.245-252, l.263 */
 export interface LotDeVivres { vivre: Id<'trapping'>; entre: number; rations: number }
 
-/** Quantités de vivres demandées, en jours-homme par vivre (commande d'avitaillement). MDG 14 l.248-252 */
-export type QuantitesDeVivres = Partial<Record<Id<'trapping'>, number>>;
+/** Quantités demandées à l'avitaillement : jours-homme par vivre, unités par matériel, munition ou pièce d'artillerie.
+ *  MDG 14 l.248-252 ; EER 014 l.79 ; MDG 12 l.410-424 */
+export type QuantitesDeVivres = Partial<Record<Id<'trapping'> | Id<'engin'>, number>>;
 
 /** Quantités de carburant demandées, en Enc par marchandise (commande d'avitaillement). EER 014 l.43 */
 export type QuantitesDeCarburant = Partial<Record<Id<'cargo'>, number>>;

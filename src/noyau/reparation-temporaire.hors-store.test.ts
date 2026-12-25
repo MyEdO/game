@@ -483,7 +483,7 @@ it('la cale sèche applique le tarif, les Blessures et les heures du catalogue d
       const coque = voyageShip(get)!.hull;
       const ecrites = get().journal.length;
       get().reparerLeNavire();
-      const devis = get().pendingCascade?.participants.find((step) => step.kind === 'fleuve-reparation-permanente');
+      const devis = get().pendingCascade?.participants.find((step) => step.kind === 'reparation-permanente');
       expect(devis?.stake).toMatchObject({ values: { tarif } });
       draineCascade(get);
       expect(get().vessel?.wounds).toEqual({ current: 40 + n, max: 70 });

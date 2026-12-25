@@ -5,6 +5,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
+import { cargoTotalEnc, type CargoLot } from './cargo';
 import { dawnMinute, duskMinute, minutesUntilNext, MINUTES_PER_DAY } from './clock';
 import { premiereVoie, procedureDeLaVoie } from './coque';
 import type { DiceSpec } from './dice';
@@ -12,6 +13,7 @@ import { basculesDeForce } from './forceDuVent';
 import { riverForces } from './riverNavigation';
 import type { CargoOverload } from './seaVoyage';
 import type { PropulsionDuNavire } from './shipBuild';
+import { drDuCritiqueDeNavire, entreeDuCritiqueDeNavire, navigationSousSesEtats } from './shipCritical';
 import { possesses } from './skills';
 import { palierDuJet } from './tests';
 import type { Combatant, LigneDeDR } from './types';
@@ -75,17 +77,36 @@ export function autonomie(carburant: Carburant, deja: number, soute: number): nu
   return Math.max(0, total - deja);
 }
 
+/** `autonomie` sur la cale `cale` : ce qui y reste de la cargaison brûlée. EER 014 l.43. PUR. */
+export const autonomieDeLaCale = (carburant: Carburant, deja: number, cale: readonly CargoLot[] | undefined): number =>
+  autonomie(carburant, deja, carburant?.cargaison ? cargoTotalEnc(cale ?? [], carburant.cargaison.cargaison.id) : 0);
+
+/** Les minutes du réservoir que `tirs`, le nombre de tirs de la pièce qui en boit la vapeur, lui ôte après `deja` minutes de
+ *  marche : la part de l'usage répété, une seule fois, au tir qui le fait naître. DPG 29 l.52. PUR. */
+export function vapeurPerdue(carburant: Carburant, deja: number, tirs: number, cat: Catalogue): number {
+  if (!carburant?.vapeurDUnePiece || tirs !== navigationAerienne(cat).canonAVapeur.tirs) return 0;
+  return Math.round(autonomie(carburant, deja, 0) * (1 - carburant.vapeurDUnePiece.heures / carburant.heures));
+}
+
 // ── Pilotage ─────────────────────────────────────────────────────────────────────────────────────
 
-/** Les lignes de DR du pilote `pilote` de l'aéronef `vehicleId` sous la `surcharge` de sa cale. EER 014 l.7, l.37 ; DPG 28 l.19. PUR. */
-export function lignesDeDRDuPilote(pilote: Combatant, vehicleId: string, surcharge: CargoOverload, cat: Catalogue): LigneDeDR[] {
-  const savoir = entreeDe('vehicles', vehicleId, cat)?.ship?.savoirDuPilote;
+/** Les lignes de DR du pilote `pilote` de l'aéronef `coque` à son Test de la Compétence `competence`, sous la `surcharge` de sa
+ *  cale et ses Critiques. EER 014 l.7, l.37, l.99 ; DPG 28 l.19. PUR. */
+export function lignesDeDRDuPilote(
+  pilote: Combatant, coque: Pick<Combatant, 'creatureId' | 'critEntriesSuffered' | 'conditions'>, competence: string, surcharge: CargoOverload, cat: Catalogue,
+): LigneDeDR[] {
+  const savoir = entreeDe('vehicles', coque.creatureId, cat)?.ship?.savoirDuPilote;
   const lignes: LigneDeDR[] = [];
   if (savoir && !possesses(pilote, savoir.competence, cat))
     lignes.push({ label: t('air.sansLaCompetence', { competence: refLabel('skills', savoir.competence, undefined, cat) }), dr: savoir.dr, famille: 'circonstance', ref: { category: 'skills', id: savoir.competence.id } });
   if (surcharge.drDeManoeuvre !== 0)
     lignes.push({ label: surcharge.label, dr: surcharge.drDeManoeuvre, famille: 'circonstance', ref: { category: 'airNavigation', id: 'airNavigation' } });
-  return lignes;
+  for (const cle of coque.critEntriesSuffered ?? []) {
+    const dr = drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: competence }, cat);
+    const { id, label } = entreeDuCritiqueDeNavire(cle, cat).entree;
+    if (dr !== 0) lignes.push({ label, dr, famille: 'circonstance', ref: { category: 'rangeesDeCritiqueDeCoque', id } });
+  }
+  return [...lignes, ...navigationSousSesEtats(coque, { id: competence }, cat)];
 }
 
 /** Ce que coûte un décollage ou un atterrissage raté : les heures perdues, et à l'Échec stupéfiant le dé des Dégâts de
