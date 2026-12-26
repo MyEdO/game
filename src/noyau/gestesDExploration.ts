@@ -15,7 +15,7 @@ import { positionDuGroupe } from './compagnies';
 import { refusDOuvrirLaCarte } from './travelFlow';
 import { aretesUtilisables, casesADenivele, GESTES_DEPLACANTS, type ContexteAretes } from './aretes';
 import { aretesOffertes, gesteDArete, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
-import { cheminMarchable, gesteDeLaPorte, marcheOuverte, porteActionnable, portesDuMobile, refusDeLaPorte } from './marcheDuGroupe';
+import { cheminMarchable, gesteDeLaPorte, marcheOuverte, moyensDeLaPorte, porteActionnable, portesDuMobile, refusDeLaPorte } from './marcheDuGroupe';
 import { offresDesHeros, offresDExploration } from './interactionsDExploration';
 import { garanti } from '../lib/garanti';
 import { estDebout, meneurDuMonde } from './monde/combatants';
@@ -30,6 +30,8 @@ import { nomDe } from '../engine/nom';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { PorteDuBati } from './monde/bati/portesDuBati';
+import type { PorteBatie, RoomPortal } from './monde/roomPortals';
+import { MOYENS_D_OUVERTURE } from './monde/moyensDOuverture';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -68,6 +70,14 @@ function denivelesDuTour(s: Jeu & Partial<CatalogueDeLaPartie>): GesteDExplorati
   return denivelesBordes(ctx).map(({ arete, geste }) => ({ libelle: arete.libelle, gestes: [geste] }));
 }
 
+/** La porte tenue fermée `p` : un geste par moyen offert (`moyensDeLaPorte`), sinon la pousser, refusé. */
+function gestesDuVerrou(s: Jeu & Partial<CatalogueDeLaPartie>, p: RoomPortal | PorteBatie): GesteDExploration[] {
+  const moyens = moyensDeLaPorte(s, p);
+  return moyens.length
+    ? moyens.map((m) => ({ libelle: t('exploration.offre', { porteur: t('arete.porteVerrouillee'), action: t(MOYENS_D_OUVERTURE[m]) }), gestes: [gesteDeLaPorte(p.id, m)] }))
+    : [{ libelle: t('arete.porteVerrouillee'), gestes: [gesteDeLaPorte(p.id)], refus: { motif: 'porteVerrouillee' } }];
+}
+
 /** Les gestes d'arête du mobile du tour : ses dénivelés (`denivelesDuTour`), et les portes qu'il actionne
  *  (`portesDuMobile`, `refusDeLaPorte`) ; aucun hors combat. */
 export function gestesDuMobileDuTour(s: Jeu & Partial<CatalogueDeLaPartie>): GesteDExploration[] {
@@ -75,9 +85,11 @@ export function gestesDuMobileDuTour(s: Jeu & Partial<CatalogueDeLaPartie>): Ges
   const portes = s.dialogue || refusDeLaPorte(s) ? [] : portesDuMobile(s).filter((p) => porteActionnable(s.mode, p));
   return [
     ...denivelesDuTour(s),
-    ...portes.map((p): GesteDExploration => ({
-      libelle: t(p.kind === 'door-open' ? 'arete.porteOuverte' : 'arete.porteFermee'), gestes: [gesteDeLaPorte(p.id)], ...('edge' in p ? {} : { porte: p.porte }),
-    })),
+    ...portes.flatMap((p): GesteDExploration[] => {
+      const cote = 'edge' in p ? {} : { porte: p.porte };
+      return p.verrous ? gestesDuVerrou(s, p).map((g) => ({ ...g, ...cote }))
+        : [{ libelle: t(p.kind === 'door-open' ? 'arete.porteOuverte' : 'arete.porteFermee'), gestes: [gesteDeLaPorte(p.id)], ...cote }];
+    }),
   ];
 }
 
@@ -113,11 +125,13 @@ export function gestesDExploration(s: Jeu & Partial<CatalogueDeLaPartie>): Geste
   const z = partyPos.z ?? 0;
   const duGroupe = aretesUtilisables({ scene, visible, controleur: partyPos, corps: meneurDuMonde(s), activeZ: z, catalogue: cat });
   for (const arete of aretesOffertes(duGroupe, gestesDeplacantsOuverts(s))) {
+    if (arete.portail?.verrous && !s.dialogue) { out.push(...gestesDuVerrou(s, arete.portail)); continue; }
     const geste = gesteDeLArete(s, arete);
     if (!geste) continue;
     const marche = geste.verbe === 'cliquerLaCase' ? marcheVers(s, chemins, geste.args[0]) : { gestes: [geste] };
     if (marche) out.push({ libelle: arete.libelle, gestes: marche.gestes });
   }
+  if (!s.dialogue) for (const p of portesDuMobile(s)) if (!('edge' in p) && p.verrous) out.push(...gestesDuVerrou(s, p).map((g) => ({ ...g, porte: p.porte })));
   for (const a of marcheOuverte(s) ? atterrissagesDeSaut(scene, partyPos, optionsDeCheminDuGroupe(scene, s.party, cat), cat) : []) {
     if (chemins.vers(a)?.length !== 2) continue;
     out.push({ libelle: t('exploration.saut', { x: a.x, y: a.y }), gestes: [{ verbe: 'cliquerLaCase', args: [a] }] });

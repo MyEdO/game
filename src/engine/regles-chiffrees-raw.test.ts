@@ -367,6 +367,13 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
     'achever-la-magie': { skill: 'savoir', difficulty: 'intermediaire', ref: 'ADE II 04 l.104' },
     'achever-l-ouvrage': { skill: 'metier', difficulty: 'intermediaire', ref: 'ADE II 04 l.104' },
   },
+  serrures: {
+    loquet: { skill: 'crochetage', difficulty: 'accessible', ref: 'LDB 09 l.172' },
+    classique: { skill: 'crochetage', difficulty: 'intermediaire', ref: 'LDB 09 l.173' },
+    securisee: { skill: 'crochetage', difficulty: 'complexe', ref: 'LDB 09 l.174' },
+    coffre: { skill: 'crochetage', difficulty: 'difficile', ref: 'LDB 09 l.175' },
+    blindee: { skill: 'crochetage', difficulty: 'tresDifficile', ref: 'LDB 09 l.176' },
+  },
   'sort-de-contact': { toucher: { skill: 'corps-a-corps', difficulty: 'intermediaire', ref: 'LDB 46 l.105' } },
 };
 
@@ -377,6 +384,13 @@ const CRB_TESTS: TestsDuCoeur = {
   chute: { tenter: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'CRB 032 l.43' } },
   'guerison-des-blessures': { 'aide-medicale': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 18 l.306-312 ; CRB 038 l.82 (maison)' } },
   'traitement-des-maladies': { 'protection-du-soignant': { skill: 'guerison', difficulty: 'intermediaire', ref: 'CRB 039 l.201' } },
+  serrures: {
+    loquet: { skill: 'crochetage', difficulty: 'accessible', ref: 'CRB 027 l.163-170' },
+    classique: { skill: 'crochetage', difficulty: 'intermediaire', ref: 'CRB 027 l.163-170' },
+    securisee: { skill: 'crochetage', difficulty: 'complexe', ref: 'CRB 027 l.163-170' },
+    coffre: { skill: 'crochetage', difficulty: 'difficile', ref: 'LDB 09 l.175 (maison)' },
+    blindee: { skill: 'crochetage', difficulty: 'tresDifficile', ref: 'CRB 027 l.163-170' },
+  },
 };
 
 describe.each([

@@ -242,7 +242,7 @@ function jouerLeFoyer(get: Get, set: Set, i: Incendie): Applique {
 }
 
 const gaterLaCale = (get: Get, set: Set, coque: Combatant, perdueEnc: number): Applique =>
-  appliquerOpDuNavire(get, set, coque, { op: 'cargaison', perdueEnc, auFeu: true }, contexte(get), undefined);
+  appliquerOpDuNavire(get, set, coque, { op: 'cargaison', perdueEnc, auFeu: true }, contexte(get), undefined, undefined);
 
 /** Le dé d'intensité du foyer en tête. MDG 13 l.594-601 ; EER 014 l.70-77, l.95, l.105 */
 function eprouver(get: Get, set: Set, i: Incendie, coque: Combatant): Applique {

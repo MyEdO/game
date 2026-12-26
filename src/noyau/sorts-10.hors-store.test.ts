@@ -176,6 +176,16 @@ describe('Magie naturelle (RM 48)', () => {
     lancer(b, 'pacte-des-dieux', { choix: 'morock' });
     expect(dites(b)).toContain('Aucun mort à 40 m au plus.');
   });
+  it('Pacte des dieux : une grande tâche coûte bien plus, et rapporte plus (RM 48 l.199)', () => {
+    const b = ouvrir('4e', [mage()], {}, false);
+    setBourseBrass(lu(b, 'mage'), 300, idsDeTest, cat(b));
+    lancer(b, 'pacte-des-dieux', { choix: 'pie-grieche-grande', de: 6 });
+    auSite(b, 'riviere');
+    lancer(b, 'pacte-des-dieux', { choix: 'bruck-grande' });
+    auSite(b, 'cimetiere');
+    lancer(b, 'pacte-des-dieux', { choix: 'morock-grande' });
+    expect([blessuresPerdues(b, 'mage'), bourseBrass(lu(b, 'mage')), dites(b).includes('Aucun mort à 80 m au plus.'), /Exposition Mineure/.test(dites(b))]).toEqual([6, 60, true, true]);
+  });
 });
 
 describe('Sorcellerie (RM 48)', () => {
@@ -190,7 +200,7 @@ describe('Sorcellerie (RM 48)', () => {
     jouerLeGeste(b, 'aimant-de-sang', 'e');
     expect([n, vues()]).toEqual([1, 2]);
   });
-  it('Abîme du miroir garde qui le franchit, éprouvé chaque jour, jusqu’à la seconde incantation', () => {
+  it('Abîme du miroir garde qui le franchit, éprouvé chaque jour, son reflet le disant vivant, jusqu’à la seconde incantation (RM 48 l.343)', () => {
     for (const [test, mort] of [[10, false], [95, true]] as const) {
       const b = ouvrir('4e', [mage(), pion('h', 'heros', 11), loin()]);
       lancer(b, 'abime-du-miroir', { sur: [], centre: { x: 8, y: 5 }, rayon: 1 });
@@ -199,7 +209,7 @@ describe('Sorcellerie (RM 48)', () => {
       draineCascade(b.getState, 40);
       expect(absentDuMonde(lu(b, 'h'))).toBe(true);
       passer(b, 24, test);
-      expect(!!lu(b, 'h').dead).toBe(mort);
+      expect([!!lu(b, 'h').dead, JSON.stringify([...b.getState().journal, ...b.getState().battle!.log]).includes('"quoi":"sante"')]).toEqual([mort, !mort]);
       if (mort) continue;
       lancer(b, 'abime-du-miroir', { sur: [], centre: { x: 15, y: 5 }, rayon: 1 });
       expect([absentDuMonde(lu(b, 'h')), effetsDe(lu(b, 'h'), 'abime-du-miroir').length]).toEqual([false, 0]);
@@ -269,6 +279,8 @@ describe('Magie du Chaos (EDOC 13)', () => {
   });
   it('La Main Pourpre dure une heure par DR, une au moins', () => {
     const b = ouvrir('4e', [mage()]);
+    lancer(b, 'la-main-pourpre', { dr: 1 });
+    expect(lu(b, 'mage').activeEffects?.some((e) => e.effectId === 'paumes-violettes')).toBe(true);
     expect([0, 3].map((dr) => durationClockMinutes(sort(b, 'la-main-pourpre').duration, lu(b, 'mage'), 0, dr, cat(b)))).toEqual([60, 180]);
   });
   it('Malédiction de Tzeentch : un Sort au hasard manque à la cible, un jour par DR', () => {

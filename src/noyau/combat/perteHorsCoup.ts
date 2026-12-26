@@ -7,15 +7,14 @@
  * LDB 18 l.17 ; LDB 43 l.107 ; CRB 038 l.9 ; CRB 037 l.45 ; ADE3 27 l.21 ; CRB 021 l.109 ; EER 014 l.68
  */
 import type { OpsCtx } from '../../engine/ops';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { garanti } from '../../lib/garanti';
 import {
   dispellableSpellsOn,
   dissiperLesPrieres,
   isFromSpell,
   type DispellableSpell,
 } from '../../engine/dispel';
-import { spellIsOffensive } from '../../engine/polariteDesOps';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import { garanti } from '../../lib/garanti';
 import { ouvrirAuSlotLibre, pushStep } from '../cascade';
 import type { Get, Set } from '../flowTypes';
 import {
@@ -29,6 +28,7 @@ import {
 } from '../combatFlow';
 import { prendreFeu } from '../incendieDeCoque';
 import { ouvrirLUsure } from '../usureDArmure';
+import { estUnMalefice } from '../revelation';
 import { rattraperLaChute, revealPurpose } from '../combatEffects';
 import { crochetDeMaladie } from '../maladiesALaPorte';
 import { martyrGuardOf } from './hitModifiers';
@@ -48,13 +48,7 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
       const cat = get().catalogue;
       const duDomaine = (s: DispellableSpell): boolean => (!domaines && !chaos) || (!!chaos && entreeDe('spells', s.spellId, cat)?.family === 'chaos')
         || !!cible.activeEffects?.some((e) => isFromSpell(e, s.spellId, s.casterId) && domaines?.some((d) => d === e.spell?.domaine));
-      const vises = sorts ? dispellableSpellsOn([cible], [], () => undefined, cat).filter((s) => {
-        const { spellId } = s;
-        if (!duDomaine(s)) return false;
-        if (sorts === 'tous') return true;
-        const sort = garanti(entreeDe('spells', spellId, cat), spellId, 'Sort dissipé');
-        return !(sort.target?.kind === 'special' && sort.target.surUnObjet) && spellIsOffensive(sort, cat); // RM 48 l.45
-      }) : [];
+      const vises = sorts ? dispellableSpellsOn([cible], [], () => undefined, cat).filter((s) => duDomaine(s) && (sorts === 'tous' || estUnMalefice(s.spellId, cat))) : [];
       if (essai) {
         for (const s of auteur ? vises : []) {
           const etape = etapeDeDissipation(get, garanti(auteur, s.spellId, 'auteur de la dissipation'), s, { gratuite: true });

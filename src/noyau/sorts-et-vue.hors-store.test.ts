@@ -94,7 +94,7 @@ describe('la Condition `regarde`', () => {
     const banc = enCombat({ facing: { cible: 'O' } }, [corps('mage', 5), corps('cible', 8, {}, 'ennemi')]);
     const regarde = (point?: { x: number; y: number }) => {
       const faits = faitsDuLieu(banc.getState).duCorps(lu(banc, 'cible'), { lanceur: lu(banc, 'mage'), point });
-      return [faits.regarde('caster'), faits.regarde('point')];
+      return [faits.regarde({ vers: 'caster' }), faits.regarde({ vers: 'point' })];
     };
     expect([regarde({ x: 6, y: 5 }), regarde({ x: 12, y: 5 }), regarde()]).toEqual([[true, true], [true, false], [true, false]]);
     poser(banc, 'mage', { op: 'inapercu', forme: 'invisible' });

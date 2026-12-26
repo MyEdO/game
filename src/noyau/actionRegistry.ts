@@ -49,6 +49,8 @@ import { altitudeDuMouvement, appareilAManoeuvre } from './shipManeuver';
 import { estUnAeronef } from '../engine/airNavigation';
 import { fermetureDuReveil, runesDormantesDe } from './defautsDeRune';
 import { entityPickables } from './combatEffects';
+import { auContact } from './monde/footprint';
+import { effectSourcesOf } from './triggeredEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { currentTargetingMode, teleporteDe } from './targetingModes';
 import { armeTientUnPion, isOutOfAction, refusDeDetermination, raisonVerrouEtat, refusVerrouDAction } from '../engine/conditions';
@@ -70,11 +72,12 @@ import {
   itemLabel,
   loadoutLabel,
   isUnarmed,
+  allongeDeLaPrise,
 } from '../engine/items';
 import { canPushback } from '../engine/qualities/dispatch';
 import { armeLeModeDeTouche, hasBattement, hasDesarmer } from '../engine/combatFeatures/dispatch';
 import { consommableDe, isConsumable, usageDeLObjet, usagesAuChoix, type UsageVise } from '../engine/consumables';
-import { gestesDesEffets, refusDuGesteOffert, type GesteOffertPorte } from '../engine/gesteOffert';
+import { refusDuGesteOffert, type GesteOffertPorte } from '../engine/gesteOffert';
 import { subitLIvresse } from '../engine/passifsDIvresse';
 import { libelleDeLUsage, refusDeConsommer } from './verdictDeConsommation';
 import {
@@ -90,7 +93,7 @@ import { spendableAdvantage } from './combat/advantagePool';
 import { alliesSansBouclier, pousseeAuBouclierPayable, prixDeLaReaction, reactionDeBouclierPortee } from './combat/porteBouclier';
 import { controlsCombatant, decidingSeat, unSiegeAgit } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
-import { ciblesDeLaVisee, ciblesDuGesteOffert, gacherLaVisee } from './visee';
+import { ciblesDeLaVisee, ciblesDuGesteOffert, gacherLaVisee, gestesAuGreDe } from './visee';
 import type { DispellableSpell } from '../engine/dispel';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { parcheminsDe, type ParcheminPorte } from '../engine/lecture';
@@ -403,7 +406,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'etat-recuperable-par-test': (ctx) =>
     entreeDe('etats', etatDeclare(ctx.def), catalogueDu(ctx))?.recover ? ok : no({ motif: 'stateNoRecoverTest' }),
   /** Verdict `refusDuGesteOffert` de la source que sa case désigne, que lit aussi `jouerLeGesteOffert`. MSRC 04 l.211 */
-  'geste-offert-ouvert': (ctx) => verdict(refusDuGesteOffert(ctx.active, ctx.args?.gesteOffertId, ctx.gameTime, catalogueDu(ctx), ctx.battle.round) ?? null),
+  'geste-offert-ouvert': (ctx) => verdict(refusDuGesteOffert(ctx.active, gestesAuGreDe(ctx.battle.combatants, ctx.active, catalogueDu(ctx)), ctx.args?.gesteOffertId, ctx.gameTime, catalogueDu(ctx), ctx.battle.round) ?? null),
   /** PERTINENCE de la dépense contre l'ivresse. LDB 09 l.487 */
   'sous-l-ivresse': ({ active }) => (subitLIvresse(active) ? ok : no({ motif: 'sansMalusDIvresse' })),
   /** Cumuler l'Avantage (LDB 09 l.305-308) : chaque méthode a SON plafond (`skillAdvantageCap`), et
@@ -684,6 +687,15 @@ function catalogueDuSelecteur(ctx: Pick<ActionSelectorCtx, 'state' | 'catalogue'
   return ctx.catalogue ?? catalogueDu(ctx.state ?? ctx);
 }
 
+/** Ceux que l'actif, son contenant d'eau en main (`hasWaterContainer`), peut asperger à son contact : une Créature marine de son camp
+ *  hors de l'eau (`waterSprayCandidates`), et quiconque porte un effet `onAsperge`. MDG 16 l.19 ; VDM 10 l.314 */
+export function ciblesAAsperger({ active, battle, scene, campaignNarratif }: Pick<ActionCtx, 'active' | 'battle' | 'scene' | 'campaignNarratif'>, cat: Catalogue): Combatant[] {
+  if (!hasWaterContainer(active)) return [];
+  const marines = waterSprayCandidates(active, campAuContact(scene, battle, active), cat);
+  const craintLEau = (c: Combatant): boolean => effectSourcesOf(c, objetDuNarratif(campaignNarratif, cat), undefined, cat).some(({ effects }) => effects.some((e) => e.trigger === 'onAsperge'));
+  return battle.combatants.filter((c) => marines.includes(c) || (c.id !== active.id && !isOutOfAction(c, cat) && auContact(scene, active, c) && craintLEau(c)));
+}
+
 /** Les Sorts que le porteur peut dissiper (`sortsDissipables`), s'il le peut (`peutDissiper`).
  *  LDB 46 l.158-162 ; ADE3 56 l.137 ; DPG 34 l.361 */
 function sortsADissiper(ctx: ActionSelectorCtx): DispellableSpell[] {
@@ -699,8 +711,8 @@ const manoeuvresSurSoiJouables = (battle: BattleState, active: Combatant, activa
 interface GesteAuChoix { offert: GesteOffertPorte; cible: Combatant | undefined }
 /** Les gestes offerts à l'actif pour la part du tour `cout` (l'Action sans elle), chacun sur chacune de ses cibles. */
 const gestesOffertsAuCout = (ctx: ActionSelectorCtx, cout: GesteOffertPorte['effet']['gesteOffert']['cout']): GesteAuChoix[] =>
-  gestesDesEffets(ctx.active).filter((g) => g.effet.gesteOffert.cout === cout)
-    .flatMap((offert) => ciblesDuGesteOffert(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, offert, catalogueDuSelecteur(ctx)).map((cible) => ({ offert, cible })));
+  gestesAuGreDe(ctx.battle.combatants, ctx.active, catalogueDuSelecteur(ctx)).filter((g) => g.effet.gesteOffert.cout === cout)
+    .flatMap((offert) => ciblesDuGesteOffert(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, offert, catalogueDuSelecteur(ctx), ctx.gameTime).map((cible) => ({ offert, cible })));
 
 /** Les SÉLECTEURS de candidats, par id (`candidates` de `actions.json`) — enveloppes nommées des
  *  fonctions déjà écrites. */
@@ -724,7 +736,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     return campAuContact(ctx.scene, ctx.battle, ctx.active).filter((c) => estUneOuverture(ouvertureDuSoin(s, ctx.active, c)));
   },
   'cibles-aspersion': (ctx) =>
-    hasWaterContainer(ctx.active) ? waterSprayCandidates(ctx.active, campAuContact(ctx.scene, ctx.battle, ctx.active), catalogueDuSelecteur(ctx)) : [],
+    ciblesAAsperger(ctx, catalogueDuSelecteur(ctx)),
   'allies-a-portee-de-voix': ({ active, battle, scene }) => alliesAPorteeDeVoix(scene, active, battle.combatants),
   'allies-sans-bouclier-adjacents': (ctx) => alliesSansBouclier(ctx.scene, ctx.battle, ctx.active, catalogueDuSelecteur(ctx)),
   /** Les adversaires que sa monture frappe (`ciblesDirigees`). AA 09 l.48-53 */
@@ -811,11 +823,11 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     return (state.scene?.entities ?? [])
       // La portée se lit à la SOURCE UNIQUE (`exploreNav.aPorteeDe`, étage compris) : ce que l'alvéole
       // propose de ramasser est exactement ce que `ramasserLObjet` acceptera.
-      .filter((e) => e.kind === 'prop' && aPorteeDe(state.scene, { ...active.pos!, altitude: active.altitude }, e, cat))
+      .filter((e) => e.kind === 'prop' && aPorteeDe(state.scene, { ...active.pos!, altitude: active.altitude }, e, cat, allongeDeLaPrise(active, state.objetsAuSol[e.id]?.[0].enc ?? 0, cat)))
       // L'ÉPUISEMENT n'est pas une garde séparée : `entityPickables` ne rend que les feuilles des
       // actions ENCORE jouables (`actionsAuthorees` filtre les drapeaux), donc un décor épuisé sort
       // avec zéro candidat sans qu'une seconde garde ait à redire la même chose.
-      .flatMap((e) => entityPickables(e, flags, objetDe, state.objetsAuSol, cat).map((p) => ({ entityId: e.id, ...p })));
+      .flatMap((e) => entityPickables(state.scene, e, flags, objetDe, state.objetsAuSol, cat).map((p) => ({ entityId: e.id, ...p })));
   },
 };
 
@@ -1110,7 +1122,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   },
   basculerLeModeDeTouche: { args: [{ entree: (def) => def.modeDeTouche }] },
   basculerLaPosture: { args: [{ entree: (def) => def.stance }] },
-  aspergerDEau: { args: [{ cle: 'targetId', defaut: (ctx) => waterSprayCandidates(ctx.active, campAuContact(ctx.scene, ctx.battle, ctx.active), catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
+  aspergerDEau: { args: [{ cle: 'targetId', defaut: (ctx) => ciblesAAsperger(ctx, catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
   prendreLaDefensive: {},
   prendreLActionDePlus: {},
   rompreLEngagement: {},

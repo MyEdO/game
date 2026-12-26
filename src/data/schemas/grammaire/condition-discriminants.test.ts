@@ -53,6 +53,7 @@ function temoinsDe(kind: Condition['kind']): Condition[] {
         arme: [...idsDe('trapping', catalogueDuProcessus())],
         skill: [...idsDe('skill', catalogueDuProcessus())],
         objet: [...idsDe('trapping', catalogueDuProcessus())],
+        sort: [...idsDe('spell', catalogueDuProcessus())],
         possession: [...idsDe('trapping', catalogueDuProcessus())],
         sequelle: [...idsDe('trauma', catalogueDuProcessus())],
         effet: effetDurableSchema.options,

@@ -49,9 +49,7 @@ const APRES = {
       ops('caster', { op: 'zone', shape: 'disc', perRound: suite(
         ops('target', { ...degats(8, PAR_DR), ...DU_FEU }),
         test({ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, ops('target', etat('a-terre'))),
-      ), duLanceur: ops('caster', { op: 'rollTable', die: { n: 1, sides: 100 }, entries: [{ min: 1, max: 25, ops: [{ op: 'feuDuDecor', geste: 'allumer' }] }, { min: 26, max: 100, ops: [] }] }) }),
-      ops('caster',
-        { op: 'narrative', text: "Blizzard ardent d'Ygethmor : Seule une couverture totale permet de se protéger des effets du blizzard ardent." }),
+      ), duLanceur: ops('caster', { op: 'rollTable', die: { n: 1, sides: 100 }, entries: [{ min: 1, max: 25, ops: [{ op: 'feuDuDecor', geste: 'allumer' }] }, { min: 26, max: 100, ops: [] }] }), abri: 'couvertureTotale' }),
     ),
   }),
   'sang-bouillant': () => ({

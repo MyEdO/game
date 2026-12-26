@@ -13,7 +13,6 @@ import {
   monoStep,
   choiceStep,
   pousseSi,
-  type RollRequest,
   surfaceDuJet,
   surfaceDuChoix,
 } from '../rollSeam';
@@ -22,6 +21,7 @@ import { type BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
 import { ev, journaliser } from '../combatLog';
 import { testValue, type TestDesigne } from '../../engine/skills';
+import type { Difficulty } from '../../engine/types';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import {
   poserLEtat,
@@ -42,7 +42,7 @@ import { suffocationTick } from '../../engine/suffocation';
 import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
 import { prisesDuRound, zonesEnJeu } from '../monde/zones';
-import { losClear, pointDeVueDe } from '../monde/lineOfSight';
+import { aCouvertDuPoint, losClear, pointDeVueDe } from '../monde/lineOfSight';
 import { voileDuLieu } from '../meteoDuLieu';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { purgeExpiredSummons } from '../summonFlow';
@@ -60,6 +60,7 @@ import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
 import { runPureFlowLines } from './flowEval';
 import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouerLaPriseDeZone, jouerLesFinsDEffet } from './triggeredTest';
+import { jouerLesTourbillons } from './tourbillon';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
 import { attendSonDestin } from './hitModifiers';
@@ -70,6 +71,7 @@ import {
   collectionDuCatalogue,
   regle,
   type Catalogue,
+  entreeDe,
   regleActive,
 } from '../../data/schemas/catalogue/catalogue';
 import { windsModFromRoll, hasSecondeVue } from '../../engine/windsOfMagic';
@@ -92,9 +94,14 @@ import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { tempsSuspendu } from '../../engine/suspension';
 
-/** Test de prolongation d'un effet à Durée « + » (LDB 47 l.311) : SOURCE UNIQUE du jet PNJ inline, de
- *  l'étape héros (`sortProlongeTest`) et du libellé de son choix (`opt.tenterProlonger`). */
-const TEST_PROLONGATION = { characteristic: 'force-mentale' } as const satisfies RollRequest['test'];
+/** Test de prolongation de l'offre, celui que la Durée de son Sort nomme (`duration.plus`) ou celui de Force Mentale : SOURCE
+ *  UNIQUE du jet PNJ inline, de l'étape héros (`sortProlongeTest`) et du libellé de son choix (`opt.tenterProlonger`).
+ *  LDB 47 l.311 ; ADE3 56 l.21 */
+function testDeProlongation({ sourceSpellId }: ProlongationEnAttente, cat: Catalogue): { test: TestDesigne; difficulty: Difficulty } {
+  const duree = entreeDe('spells', sourceSpellId, cat)?.duration;
+  const plus = duree?.kind === 'rounds' || duree?.kind === 'clock' ? duree.plus : undefined;
+  return typeof plus === 'object' ? { test: { skill: plus.skill }, difficulty: plus.difficulty } : { test: { characteristic: 'force-mentale' }, difficulty: 'intermediaire' };
+}
 const PERCEPTION: TestDesigne = { skill: { id: 'perception' } };
 const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
 
@@ -259,7 +266,7 @@ function etapesDeProlongation(get: Get, c: Combatant, offres: readonly Prolongat
     pousseSi(steps, choiceStep({
       id: `sortProlongeChoix-${c.id}-${cleDuSort(offre)}`, kind: 'sortProlongeChoix', actorId: c.id,
       icon: 'interface/reflexion', label: stepProlonger(dataLabel(label), true),
-      options: [{ key: 'oui', label: t('opt.tenterProlonger', { de: deElide(testSkillLabel(TEST_PROLONGATION, catalogue)!), quoi: label }) }, { key: 'non', label: t('opt.renoncer') }],
+      options: [{ key: 'oui', label: t('opt.tenterProlonger', { de: deElide(testSkillLabel(testDeProlongation(offre, catalogue).test, catalogue)!), quoi: label }) }, { key: 'non', label: t('opt.renoncer') }],
       defaultChoice: 'non',
       meta: { sourceSpellId, casterId, differeLaSuite: true },
     }));
@@ -277,10 +284,11 @@ function prolongerSansPilote(get: Get, set: SetFn, c: Combatant, offres: readonl
       const { journal, echus } = resolvePlusExtension(c, offre, tenue, catalogue);
       return [...journal, ...jouerLesFinsDEffet(get, set, c, echus)];
     };
+    const { test, difficulty } = testDeProlongation(offre, catalogue);
     lignes.push(...(isOutOfAction(c, catalogue)
       ? trancher(false)
-      : rollSansPilote(get, c, TEST_PROLONGATION, testValue(c, TEST_PROLONGATION, undefined, catalogue), 'intermediaire', battleRng(), (jet) => [
-        { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: TEST_PROLONGATION, difficulte: 'intermediaire' }, jet), reussi: jet.success },
+      : rollSansPilote(get, c, test, testValue(c, test, undefined, catalogue), difficulty, battleRng(), (jet) => [
+        { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: test, difficulte: difficulty }, jet), reussi: jet.success },
         ...trancher(jet.success),
       ])));
   }
@@ -364,11 +372,11 @@ export const TABLES = {
       if (step.chosen === 'oui') {
         // Ligne montée par le MONTEUR CANONIQUE, canal HORS combat (`testValue`) comme son jumeau inline
         // (hook `end-of-round`) : les pénalités que le canal `combat` ajouterait visent les Tests de combat
-        // qui engagent la perception (`LDB 16 l.45`), ce qu'un Test de Force Mentale de prolongation n'est
-        // pas. Difficulté : aucune n'est indiquée (LDB 47 l.311) → Intermédiaire.
+        // qui engagent la perception (`LDB 16 l.45`), ce qu'un Test de prolongation n'est pas.
+        const { test, difficulty } = testDeProlongation(offre, catalogue);
         pushStep(set, (index) => monoStep({
           id: `sortProlongeTest-${hero.id}-${cleDuSort(offre)}-${index}`, kind: 'sortProlongeTest',
-          actor: hero, ligne: { test: TEST_PROLONGATION }, difficulty: 'intermediaire',
+          actor: hero, ligne: { test }, difficulty,
           icon: 'navigation/des', label: stepProlonger(dataLabel(offre.label)),
           meta: { sourceSpellId: spellId, casterId, differeLaSuite: true }, stake: combatStakeRef('combat-sort-prolonge', { entryId: spellId }, catalogue),
         }, catalogue), purposeDeLaCascadeEnCours);
@@ -511,8 +519,10 @@ export const TABLES = {
       run: ({ get, set, battle, sink }) => {
         const { scene, catalogue } = get();
         const voit = (c: Combatant, p: Pt): boolean => !!scene && !!c.pos && losClear(scene, pointDeVueDe(c, c.pos), p, voileDuLieu(get(), c), catalogue);
-        for (const zone of zonesEnJeu({ battle, scene })) for (const prise of prisesDuRound(zone, battle.combatants, scene, catalogue, voit))
+        const aCouvert = (c: Combatant, p: Pt): boolean => !!scene && aCouvertDuPoint(scene, c, p, catalogue);
+        for (const zone of zonesEnJeu({ battle, scene })) for (const prise of prisesDuRound(zone, battle.combatants, scene, catalogue, voit, aCouvert))
           for (const e of jouerLaPriseDeZone(get, set, prise)) sink(e.entree, prise.cible);
+        jouerLesTourbillons(get, set);
       },
     },
     {

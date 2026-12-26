@@ -1,5 +1,5 @@
 /** Le Bourg de l'Arène — TOUT-EN-SCÈNE, une seule scène. */
-import { scene, P, NPC, hero, resetIds, flowOf, flagWhen, testNode, remetLeDocument } from '../lib.mjs';
+import { scene, P, NPC, hero, resetIds, flowOf, flagWhen, testNode, fouille, remetLeDocument } from '../lib.mjs';
 import { effetDArgentDuGroupe } from '../../../../src/noyau/index.ts';
 
 /** Document du paquet (`narratif.documents`, #679) remis au sacre du champion. */
@@ -59,21 +59,6 @@ const dlgHub = {
       choices: [
         { id: 'echelle-arene', label: 'L’échelle de l’arène.', icon: 'action/attaquer', next: { id: 'echelle' } },
         { id: 'contrats-expedition', label: 'Les contrats d’expédition.', icon: 'fichier/document', next: { id: 'contrats' } },
-        {
-          id: 'crocheter-vieux-coffre',
-          label: 'Crocheter le vieux coffre du maître.',
-          icon: 'interface/verrou',
-          when: flagWhen('!coffre_pris'),
-          flow: testNode(
-            { skill: { id: 'crochetage' }, difficulty: 'intermediaire', label: 'Crocheter le coffre', stake: { authored: 'Forcer la serrure : 5 couronnes dans le coffre, sinon le mécanisme rouillé tient bon.' } },
-            [
-              { type: 'setFlag', flag: 'coffre_pris' },
-              effetDArgentDuGroupe({ gold: 5 }),
-              { type: 'journal', desc: 'Le coffre cède : 5 couronnes !' },
-            ],
-            [{ type: 'journal', desc: 'Le mécanisme rouillé résiste — peut-être plus tard.' }],
-          ),
-        },
         {
           id: 'reclamer-titre-champion',
           label: 'Réclamer ton titre de CHAMPION.',
@@ -512,7 +497,11 @@ export function makeHub() {
       NPC('villageois-1', 30, 22, 'Villageois', { anim: 'debout', appearance: { species: 'humains-reiklander', tenue: 'mendiant' } }),
       NPC('villageois-2', 29, 17, 'Badaud', { anim: 'tapi', facing: 'E', appearance: { species: 'humains-reiklander', tenue: 'bourgeois' } }),
       P(20, 18, 'puits'),
-      P(28, 16, 'coffre', { label: 'Le coffre du maître' }),
+      P(28, 16, 'coffre', {
+        label: 'Le coffre du maître',
+        verrous: [{ genre: 'serrure', qualite: 'classique' }],
+        ...fouille([effetDArgentDuGroupe({ gold: 5 }), { type: 'journal', desc: 'Le coffre cède : 5 couronnes !' }]),
+      }),
       P(19, 15, 'lampadaire'),
       P(32, 25, 'lampadaire'),
       P(22, 24, 'etal-marche'),

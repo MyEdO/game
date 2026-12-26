@@ -68,6 +68,7 @@ export const REPORT_DE_COMBATTANT = {
   offTerrain: rencontre(POSITION), surSesPonts: rencontre(POSITION), size: PERSISTE, footprint: PERSISTE, bodyShape: PERSISTE,
   structureEdge: rencontre(COQUE), inert: rencontre(COQUE), aTire: rencontre(COQUE), aiControlled: rencontre('pilotage d’un allié PNJ de la rencontre'),
   effondree: rencontre(REGLE), // AA 10 l.127
+  zoneTenue: rencontre(REGLE), // VDM 04 l.363
   causesPeur: PERSISTE, causesTerreur: PERSISTE, psychImmune: PERSISTE,
   psychState: rencontre(REGLE), // LDB 21 l.9
   groups: PERSISTE, aiDoctrine: PERSISTE, psychTraits: PERSISTE, terreursSubies: PERSISTE, traits: PERSISTE, liveTraits: PERSISTE, swarm: PERSISTE,
@@ -105,6 +106,8 @@ export const REPORT_DE_COMBATTANT = {
   attenteExposee: rencontre('Une rencontre interrompt la série d’attentes sous le même péril'), // CRB 037 l.55
   cadences: PERSISTE, actesReconnus: PERSISTE, appelsEnAttente: PERSISTE, infractionsConsenties: rencontre(TOUR),
   blessuresDExposition: PERSISTE, // MSRC 04 l.213
+  soinJusqua: PERSISTE, // LDB 43 l.20
+  caracteristiquesPerdues: PERSISTE, // LRCC 23 l.303
   recuperationsEnAttente: PERSISTE, // CRB 038 l.13, Tests reportés (#253)
   etapeDeRepos: PERSISTE, // EDOC 08 l.176
   guerisonDuJour: PERSISTE, // MSRC 04 l.279, l.303

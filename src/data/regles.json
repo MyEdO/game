@@ -6280,6 +6280,9 @@
             "value": 1
           }
         ]
+      },
+      "typeDeDegats": {
+        "id": "chute"
       }
     },
     "variants": [
@@ -6394,6 +6397,9 @@
                 ]
               }
             }
+          },
+          "typeDeDegats": {
+            "id": "chute"
           }
         }
       }
@@ -6584,6 +6590,264 @@
       "guerrier-du-chaos-chef-de-guerre"
     ],
     "motifExclusionDeCorruption": "Arbitrage #4096 du 2026-11-19 : exclure ces quatre profils du gain de Corruption personnelle et du jet de seuil."
+  },
+  {
+    "id": "serrures",
+    "type": "regles",
+    "label": "Serrures",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "serrures-et-outils-de-crochetage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "87d5e25ec45ed57b"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 121,
+      "note": "LDB 09 l.166-176"
+    },
+    "maison": "Serrure « suffisamment simple » : le loquet et la porte classique, un seul essai par porte. Le livre ne dit pas la solidité de chaque porte : celle du loquet et de la porte classique est la Porte, de la porte sécurisée et du coffre la Solide porte en bois, de la porte blindée la Porte blindée (EDO 11 l.89-95). Une corde ne se crochète pas ; elle cède comme un loquet.",
+    "tests": [
+      {
+        "id": "loquet",
+        "label": "Loquet",
+        "source": {
+          "book": "livre-de-base",
+          "page": 121,
+          "note": "LDB 09 l.170-176"
+        },
+        "test": {
+          "skill": {
+            "id": "crochetage"
+          },
+          "difficulty": "accessible",
+          "ou": [
+            {
+              "characteristic": "dexterite",
+              "difficulty": "tresDifficile"
+            }
+          ]
+        },
+        "drCible": 0,
+        "structure": {
+          "id": "porte"
+        }
+      },
+      {
+        "id": "classique",
+        "label": "Porte classique",
+        "source": {
+          "book": "livre-de-base",
+          "page": 121,
+          "note": "LDB 09 l.170-176"
+        },
+        "test": {
+          "skill": {
+            "id": "crochetage"
+          },
+          "difficulty": "intermediaire",
+          "ou": [
+            {
+              "characteristic": "dexterite",
+              "difficulty": "tresDifficile"
+            }
+          ]
+        },
+        "drCible": 2,
+        "structure": {
+          "id": "porte"
+        }
+      },
+      {
+        "id": "securisee",
+        "label": "Porte sécurisée",
+        "source": {
+          "book": "livre-de-base",
+          "page": 121,
+          "note": "LDB 09 l.170-176"
+        },
+        "test": {
+          "skill": {
+            "id": "crochetage"
+          },
+          "difficulty": "complexe"
+        },
+        "drCible": 2,
+        "structure": {
+          "id": "solide-porte-en-bois"
+        }
+      },
+      {
+        "id": "coffre",
+        "label": "Coffre au trésor",
+        "source": {
+          "book": "livre-de-base",
+          "page": 121,
+          "note": "LDB 09 l.170-176"
+        },
+        "test": {
+          "skill": {
+            "id": "crochetage"
+          },
+          "difficulty": "difficile"
+        },
+        "drCible": 5,
+        "structure": {
+          "id": "solide-porte-en-bois"
+        }
+      },
+      {
+        "id": "blindee",
+        "label": "Porte blindée",
+        "source": {
+          "book": "livre-de-base",
+          "page": 121,
+          "note": "LDB 09 l.170-176"
+        },
+        "test": {
+          "skill": {
+            "id": "crochetage"
+          },
+          "difficulty": "tresDifficile"
+        },
+        "drCible": 10,
+        "structure": {
+          "id": "porte-blindee"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "picking-locks",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "3e47f25b158c66c6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 136,
+          "note": "CRB 027 l.144-170"
+        },
+        "tests": [
+          {
+            "id": "loquet",
+            "label": "Loquet",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 137,
+              "note": "CRB 027 l.163-170"
+            },
+            "test": {
+              "skill": {
+                "id": "crochetage"
+              },
+              "difficulty": "accessible"
+            },
+            "drCible": 2,
+            "structure": {
+              "id": "porte"
+            }
+          },
+          {
+            "id": "classique",
+            "label": "Porte classique",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 137,
+              "note": "CRB 027 l.163-170"
+            },
+            "test": {
+              "skill": {
+                "id": "crochetage"
+              },
+              "difficulty": "intermediaire"
+            },
+            "drCible": 4,
+            "structure": {
+              "id": "porte"
+            }
+          },
+          {
+            "id": "securisee",
+            "label": "Porte sécurisée",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 137,
+              "note": "CRB 027 l.163-170"
+            },
+            "test": {
+              "skill": {
+                "id": "crochetage"
+              },
+              "difficulty": "complexe"
+            },
+            "drCible": 5,
+            "structure": {
+              "id": "solide-porte-en-bois"
+            }
+          },
+          {
+            "id": "coffre",
+            "label": "Coffre au trésor",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 137,
+              "note": "CRB 027 l.163-170"
+            },
+            "maison": "Le CRB n’a pas de coffre à sa table : Difficulté et DR du LDB 09 l.175.",
+            "test": {
+              "skill": {
+                "id": "crochetage"
+              },
+              "difficulty": "difficile"
+            },
+            "drCible": 5,
+            "structure": {
+              "id": "solide-porte-en-bois"
+            }
+          },
+          {
+            "id": "blindee",
+            "label": "Porte blindée",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 137,
+              "note": "CRB 027 l.163-170"
+            },
+            "test": {
+              "skill": {
+                "id": "crochetage"
+              },
+              "difficulty": "tresDifficile"
+            },
+            "drCible": 8,
+            "structure": {
+              "id": "porte-blindee"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "sort-de-contact",

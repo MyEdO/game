@@ -127,7 +127,7 @@ import { valeurDeLaReserve } from '../../engine/talentEffects';
 import { psychResolution } from '../../engine/psychology';
 import { elanDe, poserLElan } from '../../engine/elan';
 import { determinationDe } from '../../engine/talentEffects';
-import { deSaReserve } from '../../data/schemas/grammaire/mecanique';
+import { deSaReserve, type CoutDuChoix } from '../../data/schemas/grammaire/mecanique';
 import { prixSurLElan } from '../../engine/creatureAttacks';
 import { adversairesEngages } from '../combat/surnombre';
 import { adversairesADesigner } from './combatGeometry';
@@ -225,7 +225,7 @@ function blessuresDUneTouche(attacker: Combatant, target: Combatant, weapon: Wea
 }
 
 export function safeWounds(weapon: Weapon, target: Combatant, totalDamage: number, attaquant: Combatant | undefined, cat: Catalogue): number {
-  return finite(woundsFromHit(weapon, target, 'corps', totalDamage, 0, 1, attaquant, cat), 0);
+  return finite(woundsFromHit(weapon, target, 'corps', totalDamage, 0, 1, attaquant, cat, 0, AVG_DR), 0);
 }
 
 // Dangerosité d'un ÉTAT infligé (« Blessures espérées ») : lue en DONNÉE sur `etats.json` (`aiThreat`,
@@ -593,7 +593,7 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
     }
     case 'blessureCritique': case 'fracturer':
       return 4;
-    case 'kill':
+    case 'kill': case 'allegeance':
       return Math.max(1, subject.wounds.current);
     case 'consacrerLeCorps': case 'ouvrageEnCours':
       return 0;
@@ -621,7 +621,7 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
     // d'applicabilité (déjà transformé) empêche le spam. `endTransform` (reprendre sa forme) → jamais un gain.
     case 'transform':
       return marginalBuff(subject, op, ctx, cat) + op.ops.filter((o) => o.op === 'grantTrait').length * 2;
-    case 'endTransform': case 'deplacerLaZone': case 'reveler': case 'feuDuDecor': case 'poserLaTerre': case 'concevoir': case 'prixFeint': case 'horsDuMonde':
+    case 'endTransform': case 'deplacerLaZone': case 'donnerUnOrdre': case 'reveler': case 'bruit': case 'feuDuDecor': case 'agrandirLeDecor': case 'porteDuDecor': case 'poserLEtatDuLieu': case 'concevoir': case 'prixFeint': case 'horsDuMonde':
       return 0;
     default:
       return null;
@@ -662,6 +662,9 @@ export function vautSaChance(option: { flow?: Flow }, repli: { flow?: Flow }, po
   return valeur(option.flow) > valeur(repli.flow);
 }
 
+/** Les points de Destin ou de Détermination de `payeur`, dont se paie `cout` (`deSaReserve`). */
+const reserveDuCout = (payeur: Combatant, cout: CoutDuChoix | undefined): number => (cout?.en === 'fate' ? payeur.fate ?? 0 : determinationDe(payeur));
+
 /** Les branches que l'IA attend d'un nœud du Flow d'`auteur` joué sur `cible` : la Condition jugée, le Test à sa chance, la
  *  première option admise d'un choix que ses `elan` ou sa Détermination paient, ou que sa Chance paie (`vautSaChance`), et qui n'exige aucun
  *  autre prix, la dernière à défaut. #7491 */
@@ -669,7 +672,8 @@ function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 're
   if (n.kind === 'choix') {
     const payable = (option: (typeof n.options)[number]): boolean => {
       const points = option.cout?.points ?? 0;
-      const reserve = deSaReserve(option.cout) ? determinationDe(n.par ? cible : auteur) : elan;
+      const payeur = n.par ? cible : auteur;
+      const reserve = deSaReserve(option.cout) ? reserveDuCout(payeur, option.cout) : elan;
       return !option.prix && typeof points === 'number'
         && (option.cout?.en === 'fortune' ? vautSaChance(option, optionDOffice(n.options), points, auteur, cible, elan, plateau, cat) : points <= reserve);
     };
@@ -918,7 +922,8 @@ function effetsDecides<F extends FlowDeSort>(caster: Combatant, flow: F | undefi
   return flow && reecrireFlow(flow as FlowDeSort, (n) => {
     if (n.kind !== 'choix') return n;
     const admises = optionsAdmises(n.options, caster, sujets[0], catalogueDu(ctx), ctx.lieu);
-    return (n.par && sujets[0] ? reponseDeLaCible(admises, caster, sujets[0]) : meilleureOption(caster, admises, (o) => o.flow, sujets, ctx)).flow ?? EMPTY_FLOW;
+    const payable = ({ cout }: (typeof admises)[number]): boolean => !deSaReserve(cout) || (typeof cout?.points === 'number' && cout.points <= reserveDuCout(sujets[0], cout));
+    return (n.par && sujets[0] ? reponseDeLaCible(admises.filter(payable), caster, sujets[0]) : meilleureOption(caster, admises, (o) => o.flow, sujets, ctx)).flow ?? EMPTY_FLOW;
   }) as F;
 }
 

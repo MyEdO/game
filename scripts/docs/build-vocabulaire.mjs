@@ -46,7 +46,7 @@ function rendu() {
   // ---------------------------------------------------------------------------
   const CONCEPTS = [
     ['Bêtes possédées : incidents, séquelles de monte, naissance, lien', /^(?:incidentDeBete|sequelleDeMonte|lierLaBete|naitreLeFamilier|desapprendreLeTrait)\b/i],
-    ['Combat monté : tomber de selle, s\'y tenir, quitter la rencontre, ralentir la Charge, jouer un effet sur le cavalier', /^(?:desarconner|tenirEnSelle|quitterLaRencontre|ralentirLaCharge|auCavalier)\b/i],
+    ['Combat monté : tomber de selle, s\'y tenir, quitter la rencontre, ralentir la Charge, jouer un effet sur le cavalier ou la monture', /^(?:desarconner|tenirEnSelle|quitterLaRencontre|ralentirLaCharge|aLAutreEnSelle)\b/i],
     ['Ambitions : en recevoir une, l\'accomplir', /\bAmbition\b/i],
     ['Armure, Points d\'Armure, protection', /\bPA\b|armure|bouclier|d[ôo]me|prot[ée]ction|prot[ée]g/i],
     ['Armes : enchanter, altérer, invoquer, désarmer', /\barmes?\b|d'arme|lame|d[ée]sarm|\bl[âa]che l'objet|atout\/d[ée]faut|passif d'arme/i],
@@ -71,12 +71,12 @@ function rendu() {
     ['Justice : délit, casier, mandat, piste, confiscation, geôle', /^(?:delit|delitSolde|horsLaLoi|confisquer|emprisonner|liberer|renforcerLeGuet|mandat|pister|lotsIllicites)\b/i],
     ['Jauges nommées : variation, facteur, palier', /\bjauge\b/i],
     ['Lieu fragile : Intégrité, éboulement, effondrement', /^perilDuLieu\b/i],
-    ['Lumière, vision, invisibilité, brouillard de guerre', /^(?:inapercu|percer|revele|reveler|regardDepuis|feuDuDecor)\b|lumi[èe]re|\bvision\b|brouillard|^(?:visionLointaine|invisibleJusquAuTir|demasquerLeFaux)\b/i],
+    ['Lumière, vision, bruit, invisibilité, brouillard de guerre', /^(?:inapercu|percer|revele|reveler|regardDepuis|bruit|feuDuDecor)\b|lumi[èe]re|\bvision\b|brouillard|^(?:visionLointaine|invisibleJusquAuTir|demasquerLeFaux)\b/i],
     ['Magie, incantation, prière, miracle, contrecoup', /incantation|magi|\bsorts?\b|pri[èe]re|focalisation|imparfaite|mirac|b[ée]n[ée]diction|aethyr|sorci[èe]re|^(?:tirageDeDivinite|sansVoix|consacrerLeCorps|phenomene)\b/i],
     ['Maladies : exposer, contracter, guérir, symptômes', /maladies?\b|sympt[ôo]me|infect/i],
     ['Mort, retrait du jeu, bannissement', /\bmort\b|mourr|banni|retrait du jeu|[àa] la mort|^consacrerLeCorps\b/i],
     ['Monnaie, bourse, argent', /monnaie|bourse|sous? de cuivre|pistole|couronne d'or/i],
-    ['Mouvement, allonge, terrain', /mouvement|\bterrain\b|\bfuite\b|\bforbidFlee\b|^(?:esquiveInterdite|traverserLesObstacles)\b/i],
+    ['Mouvement, allonge, terrain', /mouvement|\bterrain\b|\bfuite\b|\bforbidFlee\b|^(?:esquiveInterdite|traverserLesObstacles|agrandirLeDecor)\b/i],
     ['Narration de campagne', /narrati/i],
     ['Navire, aéronef, coque, équipage, poste d\'artillerie', /navire|altitude|\bbateau\b|coque|[ée]quipage|pi[èe]ce d'artillerie|\bcommandant\b|\bposte\b|\bmer\b|\bcargaison\b|\btransport\b|\bport\b|\bescale\b|\bmanann\b/i],
     ['Objets, possessions, inventaire', /\bobjets?\b|\bouvrage\b|possession|inventaire|cr[ée]e un objet|^revelerLeDefaut\b/i],
@@ -93,7 +93,7 @@ function rendu() {
     ['Transformation, métamorphose, forme alternative', /m[ée]tamorphose|transformation|forme bestiale|forme alternative/i],
     ['Tour de jeu : gagner ou perdre son Action, son Mouvement', /^(?:actionSupplementaire|restriction|tourImpose|testDAgir|gesteOffert|fermerLeGesteOffert|retirerDuJeu)\b|perd(?:re| sa prochaine) (?:action|mouvement)|test par action|gate d'action|perte de tour/i],
     ['Enfants : consentir, concevoir', /^concevoir\b/i],
-    ['Invocation, créatures, bestiaire, reconstitution', /invocation|invoque|cr[ée]atures?\b|bestiaire|reconstitution|ré-invocation|^(?:detourneDeLAuteur|allegeance)\b/i],
+    ['Invocation, créatures, bestiaire, reconstitution', /invocation|invoque|cr[ée]atures?\b|bestiaire|reconstitution|ré-invocation|^(?:detourneDeLAuteur|allegeance|donnerUnOrdre)\b/i],
   ]
 
   // ---------------------------------------------------------------------------

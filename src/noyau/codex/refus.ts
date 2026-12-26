@@ -100,6 +100,7 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
     case 'choixAFaire': return `refus.choixAFaire.${r.choix}`;
     case 'poseEnDouble': return `refus.poseEnDouble.${r.pose}`;
     case 'sortDejaActif': return r.uneFois ? `refus.sortDejaActif.${r.uneFois}` : 'refus.sortDejaActif';
+    case 'detourneDeLaCible': return r.averti ? 'refus.detourneDeLaCible.averti' : 'refus.detourneDeLaCible';
     case 'cibleInattaquable': return r.sort ? 'refus.cibleInattaquable.sort' : 'refus.cibleInattaquable';
     case 'creationInachevee': return `refus.creationInachevee.${r.reste}`;
     case 'magieEndormie': return r.raison === null ? 'refus.magieEndormie' : 'refus.magieEndormie.raison';
@@ -198,8 +199,9 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'pointsManquants': return { car: CHAR_LABELS[r.car] };
     case 'pointsSousLeMinimum': return { car: CHAR_LABELS[r.car], min: r.min };
     case 'pointsAuDelaDuMaximum': return { car: CHAR_LABELS[r.car], max: r.max };
+    case 'detourneDeLaCible': return { qui: r.qui, cible: r.cible };
     case 'stateLockFlee': return { qui: r.qui, etat: refLabel('etats', r.etat, undefined, cat) };
-    case 'componentArcaneOnly': case 'horsListes': case 'horsImprimes': case 'sansApprenti': case 'projectileSansCible': case 'sansLigneDeVue': case 'sansObjetVise': case 'cibleHorsDesBetes': case 'rituelNonAppris': case 'rituelNonJouable': case 'rituelEnCombat': case 'sortHorsCommande':
+    case 'componentArcaneOnly': case 'horsListes': case 'horsImprimes': case 'sansApprenti': case 'projectileSansCible': case 'sansLigneDeVue': case 'sansObjetVise': case 'sansPorteVisee': case 'cibleHorsDesBetes': case 'rituelNonAppris': case 'rituelNonJouable': case 'rituelEnCombat': case 'sortHorsCommande':
       return { sort: refLabel('spells', r.sort, undefined, cat) };
     case 'rituelBeteDejaLiee': case 'rituelBeteSansTrait': return { animal: r.animal, trait: refLabel('traits', r.trait, undefined, cat) };
     case 'traitContraireAuFamilier': return { trait: refLabel('traits', r.trait, undefined, cat), familier: refLabel('creatures', r.creature, undefined, cat) };
@@ -210,7 +212,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'corpsConsacre': case 'sortDejaActif': case 'sortDejaConnu': case 'rituelSansBete': case 'rituelSansFamilier': case 'rituelDUnFamilier': case 'sortInapprenable': case 'sortInconnuDuMaitre': case 'sortOublie': case 'grimoireRefuse': case 'grimoireMainsPrises': case 'supportSansCeSort': case 'spellUnknown':
       return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'sortHorsDePortee': case 'zoneHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: distanceEnMots(r.portee, r.echelle) };
-    case 'magieEndormie': return { objet: r.objet, ...(r.raison !== null && { raison: refLabel('qualities', r.raison, undefined, cat) }) };
+    case 'magieEndormie': return { objet: r.objet, ...(r.raison !== null && { raison: refLabel(r.raison.category, r.raison, undefined, cat) }) };
     case 'enCombat': return { effet: libelleEffet(r.effet) };
     case 'regleEteinte': return { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) };
     case 'leveeAuPlafond':

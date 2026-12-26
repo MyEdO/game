@@ -318,6 +318,10 @@ export interface BattleState {
   tirsRapidesSuspendus?: string[];
   /** Les Actions de plus déjà prises ce Tour (`prendreLActionDePlus`). ADE II 04 l.238 */
   actionsDePlus?: number;
+  /** La file des Actions jouées hors du tour, par rang d'Initiative : une entrée, une Action, sans Mouvement ni déclencheur de
+   *  tour. `reprise` : celui après qui le tour reprend, posé tant que la première entrée se joue, `null` quand nul ne le précède ;
+   *  `mort` : celle qui se constate une fois l'Action jouée. VDM 04 l.349 ; VDM 09 l.501 */
+  actionsImmediates?: { file: { id: string; mort?: { cause: import('../engine/types').CauseDuDeces; auteur: string | null } }[]; reprise?: string | null };
   /** Le set d'armes a-t-il déjà été changé ce Tour ? Plafond MAISON 1×/tour (dégainer = Action gratuite,
    *  cadence laissée au MJ, LDB 13 l.106). Reset au tour. */
   loadoutSwapped?: boolean;
@@ -577,6 +581,8 @@ export interface CampaignVessel {
   jauges: import('../engine/jauges').JaugesPortees;
   /** MDG 15 l.15, l.19 */
   daysToEvent?: number;
+  /** L'Humeur de Manann se calcule : posé quand un Miracle s'offre avant le dé, levé au dé (`calculerLHumeur`). MDG 10 l.284 */
+  humeurACalculer?: true;
   /** SABOTAGE authoré sur cette coque (MDG 14 l.45-47) — clampé [-5,0] par `shipSaboteurDR`,
    *  recopié sur la coque de trajet (`voyageShip`) comme `upgrades`/`wounds`. */
   saboteurDR?: number;
@@ -599,6 +605,9 @@ export interface CampaignVessel {
   /** Eau douce embarquée (litres — tonneau : 145 L, MDG 14 l.242). Absent = eau non suivie, l'accès
    *  à l'eau suit la règle `penurie-d-eau` (`upkeep.ts`, `hasWater`). */
   waterLitres?: number;
+  /** Les tonneaux d'eau du bord, pleins et vides, notés quand on y boit (`boireLEauDuBord`) ; absent : ceux que `waterLitres` remplit.
+   *  MDG 14 l.242 ; MDG 02 l.213 */
+  tonneauxDEau?: number;
   /** VIVRES de bord embarqués, en lots datés de la cale (`LotDeVivres`), mangés en mer par l'équipage PNJ
    *  (`consumeCrewProvisions`, `seaVoyageFlow.ts`) et par les héros (`runDailyUpkeep`), le périssable pourri purgé
    *  par `purgeSurAvanceDHorloge`. MDG 14 l.171, l.238, l.245-252. Absent = vivres de bord non suivis, les héros
@@ -1437,9 +1446,9 @@ export interface EtatDeJeu {
   postesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, EtatDesPostes>;
   /** Les villes gouvernées telles que la partie les a changées, par id de lieu (`noyau/villes.ts`). MyEdO/game#7769 */
   villes: Record<import('../lib/idDeLieu').IdDeLieu, EtatDeVille>;
-  /** L'état de la terre des lieux de la carte, par id de lieu : la minute de jeu où finit chacun des siens, posé par l'op
-   *  `poserLaTerre`, lu par la récolte du lieu (`noyau/terreDesLieux.ts`). RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21 */
-  terresDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, Partial<Record<import('../data/schemas/grammaire/valeurs').EtatDeLaTerre, number>>>;
+  /** L'état posé aux lieux de la carte, par id de lieu : la minute de jeu où finit chacun des siens, posé par l'op
+   *  `poserLEtatDuLieu`, lu par la récolte, l'eau et les auberges du lieu (`noyau/etatsPosesDesLieux.ts`). RM 48 l.67 ; LDB 48 l.712 ; LDB 49 l.20 ; ADE3 64 l.21 */
+  etatsPosesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, Partial<Record<import('../data/schemas/grammaire/valeurs').EtatPoseAuLieu, number>>>;
   /** Le dernier jour de campagne (`dayIndex`) où le groupe a cherché la contrebande, par id de lieu
    *  (`chercherLaContrebande`). MyEdO/game#7473 */
   recherchesDuMilieu: Record<import('../lib/idDeLieu').IdDeLieu, number>;
@@ -1556,7 +1565,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     postesDesLieux: {},
     villes: {},
     recherchesDuMilieu: {},
-    terresDesLieux: {},
+    etatsPosesDesLieux: {},
     jungle: {},
     worldMapOpen: false,
     preparation: null,

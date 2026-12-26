@@ -18,7 +18,7 @@ import {
   refusHorsDuMonde,
   unitesDeLObjet,
 } from '../../engine/items';
-import { BOURSE_TRAPPING_ID, bourseOf } from '../../engine/bourse';
+import { BOURSE_TRAPPING_ID, bourseInstanceOf, bourseOf } from '../../engine/bourse';
 import { entreeDeFait, faitDArgent, faitDePossession, objetPossede } from '../../engine/faits';
 import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../../engine/journal';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -139,7 +139,7 @@ const arrive = ({ tenuDepuis: _, ...objet }: ItemInstance): ItemInstance => ({ .
  *  passe, car seule la première Bourse d'un porteur se lit (`bourseOf`, LDB 61 l.29). */
 function avecLeLot(items: readonly ItemInstance[], lot: readonly ItemInstance[], combattant: boolean): ItemInstance[] {
   const [objet, ...contenu] = lot;
-  const bourse = combattant && objet.trappingId === BOURSE_TRAPPING_ID ? items.find((i) => i.trappingId === BOURSE_TRAPPING_ID) : undefined;
+  const bourse = combattant && objet.trappingId === BOURSE_TRAPPING_ID ? bourseInstanceOf({ items: [...items] }) : undefined;
   if (!bourse) return [...items, { ...arrive(objet), inside: undefined }, ...contenu.map(arrive)];
   const brass = toBrass(bourse.money ?? fromBrass(0)) + toBrass(objet.money ?? fromBrass(0));
   return [...items.map((i) => (i === bourse ? { ...i, money: fromBrass(brass) } : i)), ...contenu.map((i) => ({ ...arrive(i), inside: bourse.uid }))];
@@ -224,7 +224,7 @@ function renduAuPorteur(s: Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'd
  *  deux porteurs d'un même propriétaire ; d'une Bourse versée dans celle du receveur, le receveur ne gagne que son
  *  contenu ; `argent`, l'écart de la bourse de chaque héros touché sur tout le transfert ; et les faits du tour de ses
  *  griefs déplacés ou éteints (`faitsDesGriefs`) ; et les lots de `mouvements`, l'armure que son propriétaire quitte
- *  faite pour lui (`quitterSonPorteur`). LDB 58 l.9 ; ADE3 22 l.11 ; MyEdO/game#6501 */
+ *  faite pour lui (`quitterSonPorteur`), chacun de la provenance de qui le tenait le premier (`ItemInstance.provenance`). LDB 58 l.9 ; ADE3 22 l.11 ; MyEdO/game#6501 */
 export function patchDuTransfert(
   s: Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tourDeCampagne'>,
   transferts: readonly { de?: string; vers?: string; lot: readonly ItemInstance[] }[],
@@ -237,7 +237,9 @@ export function patchDuTransfert(
   };
   const mouvements = transferts.map((m) => {
     const quitte = proprietaire(s, m.de) ?? inBattleId(s.battle, m.de);
-    return quitte && proprietaire(s, m.vers)?.id !== quitte.id ? { ...m, lot: m.lot.map((i) => quitterSonPorteur(i, quitte, cat)) } : m;
+    const vers = proprietaire(s, m.vers)?.id;
+    if (quitte && vers === quitte.id) return m;
+    return { ...m, lot: m.lot.map(({ provenance = quitte?.id, ...i }) => ({ ...(quitte ? quitterSonPorteur(i, quitte, cat) : i), ...(provenance === undefined || provenance === vers ? {} : { provenance }) })) };
   });
   const ecritures: Record<string, (items: ItemInstance[]) => ItemInstance[]> = {};
   for (const id of new Set(mouvements.flatMap((m) => [m.de, m.vers].filter((x) => x !== undefined)))) {

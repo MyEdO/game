@@ -86,7 +86,7 @@ describe('les visites que valent les objets portés', () => {
   it('une par table, l’armure de gromril sauf offerte, la magie endormie comprise', () => {
     expect(visites(RUNES, objet('g', [{ id: 'armure-en-gromril' }]))).toEqual(['reclamation-du-nain']);
     expect(visites(objet('g', [{ id: 'armure-en-gromril' }, { id: 'armure-offerte' }]))).toEqual([]);
-    expect(visites(objet('g', [{ id: 'armure-en-gromril' }], { magieEndormie: 'mot-de-commande' }))).toEqual(['reclamation-du-nain']);
+    expect(visites(objet('g', [{ id: 'armure-en-gromril' }], { magieEndormie: { category: 'qualities', id: 'mot-de-commande' } }))).toEqual(['reclamation-du-nain']);
     expect(visites(objet('e', [{ id: 'oeuvre-elfe' }, { id: 'solide' }]), objet('f', [{ id: 'oeuvre-elfe' }]))).toEqual(['visite-elfe']);
   });
 });

@@ -1,21 +1,26 @@
 /** Les Types de Dégâts (`damage-types.json`) d'un coup, lus de la donnée. LDB 85 l.174 ; ADE II 04 l.366 ; HEPG 09 l.80-85 */
+import type { SourceDeDegats } from './mitigation';
 import type { Combatant, HitLocation, Weapon } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { spellEffectOps, type EffectOp, type Flow } from './flowCore';
 import { capacitesDeLArmureA, paNette, piecesPorteesA, qualitesEnVigueur } from './pieceDArmure';
 import { LOCALISATIONS_DE_COUP } from './localisations';
-import { resolveQualities } from './qualities/dispatch';
+import { estMagique, resolveQualities } from './qualities/dispatch';
 
-/** Les Types des États que posent les flux `flux` : une flamme qui embrase brûle. */
-const typesDesFlux = (flux: readonly (Flow<EffectOp> | undefined)[], cat: Catalogue): string[] =>
-  flux.flatMap((flow) => spellEffectOps(flow).flatMap((o) => (o.op === 'condition' ? entreeDe('etats', o.id.id, cat)?.typeDeDegats?.id ?? [] : [])));
+/** Les Types des Blessures qu'infligent les flux `flux` et des États qu'ils posent : une flamme qui embrase brûle. */
+export const typesDesFlux = (flux: readonly (Flow<EffectOp> | undefined)[], cat: Catalogue): string[] =>
+  flux.flatMap((flow) => spellEffectOps(flow).flatMap((o) => (o.op === 'condition' ? entreeDe('etats', o.id.id, cat)?.typeDeDegats?.id ?? [] : o.op === 'wounds' ? o.typeDeDegats?.id ?? [] : [])));
 
-/** Les Types des Dégâts de l'arme `arme` : ceux des États qu'elle pose à la touche. */
+/** Les Types des Dégâts de l'arme `arme` : les siens, et ceux des États qu'elle pose à la touche. VDM 06 l.315, l.484 */
 export function typesDeLArme(arme: Weapon, cat: Catalogue = catalogueDuProcessus()): string[] {
   const deSesQualites = resolveQualities(arme, cat).flatMap((q) => q.effects.filter((e) => e.trigger === 'onHit').map((e) => e.flow));
-  return typesDesFlux([...(arme.onHitEffects ?? []).map((e) => e.flow), ...deSesQualites], cat);
+  return [...(arme.typesDeDegats ?? []), ...typesDesFlux([...(arme.onHitEffects ?? []).map((e) => e.flow), ...deSesQualites], cat)];
 }
+
+/** La source de Dégâts qu'est un coup de `arme` par `attaquant`, à mains nues sans elle. LDB 85 l.134 ; DPG 34 l.149 */
+export const sourceDuCoup = (arme: Weapon | undefined, attaquant: Combatant | undefined, cat: Catalogue): SourceDeDegats =>
+  ({ types: arme ? typesDeLArme(arme, cat) : [], magique: estMagique(arme, cat), provenance: arme?.type ?? 'melee', ...(attaquant ? { attaquant } : {}) });
 
 /** Les Types des Dégâts du Sort `sortId` lancé au Domaine `domaine` : ceux de ce Domaine, et ceux des États qu'il pose. */
 export function typesDuSort(sortId: string | undefined, domaine: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string[] {

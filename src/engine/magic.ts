@@ -23,6 +23,7 @@ import {
   incomingDamageNullified,
   degatsReduits,
   vientDUnSort,
+  type SourceDeDegats,
 } from './mitigation';
 import { maxBy } from './pick';
 import {
@@ -71,6 +72,7 @@ import { sortsConnus, sortsOuverts } from './sortsDuPnj';
 import { effectivelyHostile } from './relations';
 import { advantageModLine, type AttackResult, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
 import {
+  drContreLeSortQuiVise,
   drDesEffets,
   type EtatTestCtx,
   srcLabel,
@@ -90,7 +92,7 @@ import {
   drDesEffetsDansLaCible,
 } from './ops';
 import {
-  slBonus,
+  quantiteParDR,
   valeurSansTirage,
   valeurAuDR,
 } from './formule';
@@ -209,7 +211,7 @@ import { spellIsOffensive } from './polariteDesOps';
 import { campDuJet, entreeDEtapeDuSort, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { effetsAgissants } from './suspension';
+import { armureOtee, effetsAgissants, passifsRecus } from './suspension';
 import { sansVoix } from './voix';
 
 /** Sous-ensemble des champs de sort nécessaires au moteur (cf. src/data/spells.json). */
@@ -372,7 +374,7 @@ function passiveCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
     ...(c.mutations ?? []).map((m) => ({ label: m.label, ops: m.passive ?? [] })),
     ...(c.traumas ?? []).map((s) => ({ label: s.label, ops: s.ops ?? [] })),
     ...effetsAgissants(c).map((e) => ({ label: e.label, ops: e.passive ?? [] })),
-    ...(c.passifsProjetes ?? []).map((m) => ({ label: srcLabel(m.src, t('cond.natureAura'), cat), ops: [m.op] })), // DPG 34 l.301
+    ...passifsRecus(c).map((m) => ({ label: srcLabel(m.src, t('cond.natureAura'), cat), ops: [m.op] })), // DPG 34 l.301
   ];
   const out: CastPenalty[] = [];
   for (const { label, ops } of sources) {
@@ -581,6 +583,7 @@ export function armourCastDRPenalty(
   items: readonly GabaritDObjet[] = c.items ?? [],
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
+  if (armureOtee(c)) return 0;
   const ignorees = new Set<MatiereDArmure>([
     ...(entreeDe('domains', domaine, cat)?.armureIgnoree ?? []),
     ...(sorcierDuChaos(c, cat) ? ['chaos' as const] : []),
@@ -913,14 +916,20 @@ export function zdeDiameterMeters(spell: { target?: SpellTarget | null } & AuxVa
 
 /** Forme d'une Zone d'Effet en CASES, à l'échelle de la scène : un disque de Chebyshev de `rayon` cases autour de la
  *  visée, une ligne partie du lanceur vers la visée, bande de `largeur` cases (impaire) bornée à `longueur` cases de
- *  Chebyshev du lanceur, ou un mur de `longueur` cases en travers de la visée. Sa géométrie : `casesDeLaZdE` (`noyau/monde/zones.ts`). */
-export type FormeDeZdE = { kind: 'disque'; rayon: number } | { kind: 'ligne'; largeur: number; longueur: number } | { kind: 'mur'; longueur: number };
+ *  Chebyshev du lanceur, ou un mur de `longueur` cases en travers de la visée, large de `largeur` (une case sans elle), ou `dansLAxe` du lanceur à elle. Sa géométrie : `casesDeLaZdE` (`noyau/monde/zones.ts`). */
+export type FormeDeZdE = { kind: 'disque'; rayon: number } | { kind: 'ligne'; largeur: number; longueur: number } | { kind: 'mur'; longueur: number; largeur?: number; dansLAxe?: true };
 
 /** Une ligne de `largeurM` sur `longueurM` mètres en cases : la demi-largeur suit la règle de pose du disque
  *  (`rayonDuDisque`, bande de 2·hw+1 cases comme un disque a 2·r+1 cases de côté), la longueur celle
  *  de la portée (`casesDansLaPortee`), que mesure la visée. LRCC 23 l.191, l.381 */
 export const formeDeLigne = (largeurM: number, longueurM: number, echelle: Echelle): Extract<FormeDeZdE, { kind: 'ligne' }> =>
   ({ kind: 'ligne', largeur: enUnites(largeurM, echelle, (n) => 2 * Math.max(0, Math.floor(n / 2)) + 1), longueur: casesDansLaPortee(longueurM, echelle) });
+
+/** Le mur de l'op `mur`, long de `longueurM` mètres. LDB 48 l.286 ; LDB 47 l.471 */
+export const formeDuMur = (mur: Pick<Extract<GameOp, { op: 'zone' }>, 'largeurM' | 'dansLAxe'>, longueurM: number, caster: Combatant, echelle: Echelle, cat: Catalogue): Extract<FormeDeZdE, { kind: 'mur' }> => ({
+  kind: 'mur', longueur: porteeEnCases(longueurM, echelle),
+  ...(mur.largeurM === undefined ? {} : { largeur: Math.max(1, porteeEnCases(valeurSansTirage(mur.largeurM, caster, cat), echelle)) }), ...(mur.dansLAxe ? { dansLAxe: true } : {}),
+});
 
 /** La Portée chiffrée `range` du Sort `spell` en mètres, multipliée par ce que porte son lanceur ; `undefined` sinon. ADE II 04 l.448 */
 const metresDeLaPortee = (spell: { family?: string }, range: SpellRange | null | undefined, caster: Combatant, cat: Catalogue): number | undefined =>
@@ -938,13 +947,12 @@ export function formeDeLaZdE(
   const mur = murDuSort(spell);
   if (mur) {
     const base = valeurSurincantee('arcane', valeurSansTirage(garanti(mur.lengthMeters, 'lengthMeters', 'longueur du mur'), caster, cat), multiplicateurDeZone('arcane', paliers.zone, cat), cat);
-    const { lengthPerSL } = mur;
-    const ajout = lengthPerSL ? slBonus({ drDOption: paliers.option ?? 0 }, { ...lengthPerSL, amount: 1 }) * valeurSansTirage(lengthPerSL.formule, caster, cat) : 0;
-    return { kind: 'mur', longueur: porteeEnCases(base + ajout, echelle) };
+    return formeDuMur(mur, base + quantiteParDR(mur.lengthPerSL, { drDOption: paliers.option ?? 0 }, caster, cat), caster, echelle, cat);
   }
   const target = spell.target;
   if (target?.kind !== 'area') return null;
-  const m = metresDeLaZdE(target, spell.initiales, caster, paliers.zone, cat);
+  const allonge = spellOps(spell.effects, 'caster').find((o): o is Extract<GameOp, { op: 'zone' }> => o.op === 'zone' && o.shape === 'disc')?.lengthPerSL;
+  const m = metresDeLaZdE(target, spell.initiales, caster, paliers.zone, cat) + quantiteParDR(allonge, { drDOption: paliers.option ?? 0 }, caster, cat);
   switch (target.span) {
     case 'radius':
     case 'diameter': return { kind: 'disque', rayon: rayonDuDisque(target.span, m, echelle) };
@@ -1343,6 +1351,8 @@ export interface CastTestModsContext {
   env: MagieDuTest;
   /** Le Sort que ce Test dissipe. */
   dissipe?: SpellLike & Pick<SpellData, 'effects'>;
+  /** Le Sort que ce Test dissipe vise-t-il le jeteur ? VDM 05 l.269 */
+  vise?: boolean;
   /** Ce que teste la dissipation (`voieDuContreSort`) ; absent, Langue (Magick). */
   teste?: CeQueTeste;
   difficulty?: Difficulty;
@@ -1472,6 +1482,7 @@ export function lignesDuTestDeMagie(
     ...(kind === 'incantation' ? ctx.env.resistance ?? [] : []),
     ...(kind !== 'dissipation' && ctx.env.foule ? ctx.env.foule : []),
     ...(objet ? [{ label: itemLabel(objet.objet, cat), dr: objet.dr, famille: 'jet' as const, ref: { category: 'qualities', id: objet.qualite } }] : []),
+    ...(ctx.vise ? drContreLeSortQuiVise(caster, cat) : []),
     ...circonstances,
   ];
 }
@@ -1537,7 +1548,7 @@ export function resolveCasting(
   /** Les sources d'Avantage du Test (`SupportDetail.avantage`). CRB 024 l.144 */
   sources: readonly LigneDeSource[] = [],
 ): CastResult {
-  if (castInfo(spell).sansTest) return lancementSansTest(toucheParLIncantation(spell) ? deTombe(de, { porteur: null, teste: testDuLancement(caster, spell, cat).teste }, cibleDuTest(0)) : 0);
+  if (castInfo(spell).sansTest) return lancementSansTest(toucheParLIncantation(spell) ? deTombe(de, { porteur: null, teste: testDuLancement(caster, spell, cat).teste }, cibleDuTest(0)).roll : 0);
   const cible = castTestTarget(caster, spell, difficulty, extraMod, cat, sources);
   if (!cible) return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
   const jet = jeterLeDe({ porteur: caster.id, ...testDuLancement(caster, spell, cat) }, de, cible, undefined, getTestPolicy(cat), cat);
@@ -1703,17 +1714,17 @@ export const resistanceAuTest = (cibles: readonly Combatant[], sort: SpellLike, 
   sommeDesModificateursDR(lignesDeResistance(cibles, sort, cat));
 
 /** Les lignes de DR que `cibles` opposent au Test qui lance `sort` sur elles, chacune au nom de ce qui la porte (op passive
- *  `incomingSpellDRMod.auTest`) : la plus forte Résistance à la Magie, puis celles qui ne jouent que d'un Sort nuisible ; aucune pour une Prière. CRB 115 l.174 ;
- *  CRB 021 l.394 ; EER 084 l.453 */
+ *  `incomingSpellDRMod.auTest`) : la plus forte Résistance à la Magie, celles qui se cumulent, puis celles qui ne jouent que d'un Sort nuisible ; aucune pour une Prière. CRB 115 l.174 ;
+ *  CRB 021 l.394 ; EER 084 l.453 ; CRB 067 l.324 */
 export function lignesDeResistance(cibles: readonly Combatant[], sort: SpellLike, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
   if (castInfoIsPrayer(sort)) return [];
-  const au = (test: 'plusForte' | 'nuisible'): LigneDeDR[] => cibles.flatMap((c) => passifsAvecLesTraits(c, cat).flatMap((m) => {
+  const au = (test: NonNullable<OpDeResistance['auTest']>): LigneDeDR[] => cibles.flatMap((c) => [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? [])].flatMap((m) => {
     if (m.op.op !== 'incomingSpellDRMod' || m.op.auTest !== test || !viseLeSort(m.op, sort)) return [];
     const dr = valeurSansTirage(m.op.amount, c, cat);
     return dr ? [{ label: test === 'plusForte' ? t('incantation.dr.resistance') : passivePartLine(m, dr, cat).label, dr, famille: 'circonstance' as const, ref: m.src }] : [];
   }));
   const plusForte = maxBy(au('plusForte'), (l) => -l.dr)?.item;
-  return [...(plusForte ? [plusForte] : []), ...(spellIsOffensive(sort, cat) ? au('nuisible') : [])];
+  return [...(plusForte ? [plusForte] : []), ...au('chacune'), ...(spellIsOffensive(sort, cat) ? au('nuisible') : [])];
 }
 
 /** Le lancement `res` de `sort` une fois ses `cibles` connues : la part de leur résistance (`resistanceAuTest`) absente de son DR
@@ -2047,19 +2058,24 @@ export function castOvercastBudget(spell: SpellLike, res: CastResult, critChoice
 export function castAfterCrit(res: CastResult, critChoice: CritChoice | undefined): boolean {
   return !res.dispelled && (res.cast || fullPowerChosen(res, critChoice));
 }
+/** La source de Dégâts qu'est le Sort ou la Prière `spell` lancé par `caster`. LDB 46 l.101 ; LDB 85 l.134 ; DPG 34 l.149 */
+export const sourceDesDegatsDuSort = (caster: Combatant, spell: SortNomme, cat: Catalogue): SourceDeDegats => ({
+  types: typesDuSort(spell.id, auDomaineDuLancement(caster, spell, cat).domainId?.id, cat), magique: true, provenance: vientDUnSort(spell.id, cat) ? 'sort' : 'priere', attaquant: caster,
+});
 
 /** Les Blessures que `damage` Dégâts du Projectile magique `spell` infligent à `target` en `loc`, au moins `plancher`. LDB 46 l.101 ; LDB 48 l.106, l.399 ; LDB 13 l.159 */
 export function blessuresDuProjectile(caster: Combatant, target: Combatant, spell: SortNomme, damage: number, loc: HitLocation, cat: Catalogue = catalogueDuProcessus(), plancher = 1): number {
-  const spellDmg = missileDamage(spell, caster, cat);
+  const spellDmg = missileDamage(spell, caster, cat, target);
   const subi = auDomaineDuLancement(caster, spell, cat);
   const totalAP = effectiveArmourAt(target, loc, cat); // PA portés + temporisés (Armure Aethyrique)
   // Certains Projectiles ignorent le Bonus d'Endurance et/ou les PA (p.238 + sorts).
   const tb = spellDmg?.ignoreBE ? 0 : bonus(effectiveChar(target, 'endurance', cat));
-  const types = typesDuSort(spell.id, subi.domainId?.id, cat);
+  const source = sourceDesDegatsDuSort(caster, spell, cat);
+  const { types } = source;
   const ignores = Math.max(domainMissileMods(target, subi, loc, totalAP, cat).apIgnored, bypassedAP(target, loc, spellDmg?.bypass, totalAP, cat));
   const ap = paContreLesTypes(target, loc, { bruts: totalAP, restants: Math.max(0, totalAP - ignores) }, types, cat); // HEPG 09 l.82-85
-  const { degats, sansBlessure } = degatsReduits(target, degatsAttenues(target, loc, types, damage, cat), { types, distanceOuSort: vientDUnSort(spell.id, cat) }, cat);
-  return sansBlessure || incomingDamageNullified(target, caster, true, cat) ? 0 : blessuresInfligeesPar(caster, target, Math.max(plancher, degats - (tb + ap)), cat, spell.id);
+  const { degats, sansBlessure } = degatsReduits(target, degatsAttenues(target, loc, types, damage, cat), source, cat);
+  return sansBlessure || incomingDamageNullified(target, source, cat) ? 0 : blessuresInfligeesPar(caster, target, Math.max(plancher, degats - (tb + ap)), cat, spell.id);
 }
 
 /** Re-dérive les Dégâts d'un Projectile magique depuis un résultat d'incantation déjà obtenu. */

@@ -11,7 +11,7 @@ import type { SpellDuration } from './spellDuration';
 import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { ouListe } from '../data/schemas/catalogue/libelles';
+import { ouListe, refLabel } from '../data/schemas/catalogue/libelles';
 import { garanti } from '../lib/garanti';
 
 /** Une mesure en mots, sans ses parenthèses ; une moitié se lit « ÷ 2 ». */
@@ -76,8 +76,9 @@ function clockUnit(unit: Extract<SpellDuration, { kind: 'clock' }>['unit'], plur
   return plural ? t('spellFmt.jours') : t('spellFmt.jour');
 }
 
-/** Le fragment « + » de fin de Durée. LDB 47 l.311 */
-const fragmentPlus = (plus: true | undefined): string => (plus ? t('spellFmt.fragPlus') : '');
+/** Le fragment « + » de fin de Durée, ou le Test qui la prolonge. LDB 47 l.311 ; ADE3 56 l.21 */
+const fragmentPlus = (plus: Extract<SpellDuration, { kind: 'rounds' }>['plus'], cat: Catalogue): string =>
+  (!plus ? '' : plus === true ? t('spellFmt.fragPlus') : t('spellFmt.fragTest', { test: refLabel('skills', plus.skill, undefined, cat) }));
 
 /** La mesure d'une durée d'horloge, son dé compris. */
 function mesureDeLaDuree({ value, de }: Extract<SpellDuration, { kind: 'clock' }>): string {
@@ -88,8 +89,8 @@ function mesureDeLaDuree({ value, de }: Extract<SpellDuration, { kind: 'clock' }
 export function formatSpellDuration(d: SpellDuration, cat: Catalogue = catalogueDuProcessus()): string {
   switch (d.kind) {
     case 'instant': return t('spellFmt.instant');
-    case 'rounds': return t('spellFmt.rounds', { n: fmtMeasure(d.value), unit: d.value === 1 ? t('spellFmt.round') : t('spellFmt.roundsUnit'), plus: fragmentPlus(d.plus) });
-    case 'clock': return t('spellFmt.clock', { n: mesureDeLaDuree(d), unit: clockUnit(d.unit, d.value !== 1 || !!d.de), plus: fragmentPlus(d.plus) });
+    case 'rounds': return t('spellFmt.rounds', { n: fmtMeasure(d.value), unit: d.value === 1 ? t('spellFmt.round') : t('spellFmt.roundsUnit'), plus: fragmentPlus(d.plus, cat) });
+    case 'clock': return t('spellFmt.clock', { n: mesureDeLaDuree(d), unit: clockUnit(d.unit, d.value !== 1 || !!d.de), plus: fragmentPlus(d.plus, cat) });
     case 'untilDawn': return t('spellFmt.untilDawn');
     case 'prochaineFete': return t('spellFmt.prochaineFete', { fetes: ouListe(d.fetes.map((f) => garanti(entreeDe('calendarIntercalary', f, cat), f, 'jour intercalaire').label)) });
     case 'special': return d.text;

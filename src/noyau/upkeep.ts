@@ -37,6 +37,7 @@
  * `flowTypes`), les porteurs à bord (`shipCrew`), le train de vie (`trainDeVie`), les gages (`gages`), les exploitations (`exploitations`), le travail des compagnies (`travailDesCompagnies`), la bourse (`bourseFlow`), `pendings` et les PNJ de la scène (`monde/sceneNpc`,
  * `monde/resolveursDuNarratif`).
  */
+import { reunirLesBourses } from '../engine/bourse';
 import { isWeatherWarded, mettreALAbri, perilDExposition } from '../engine/exposure';
 import { fateSaveOrDie } from '../engine/fortune';
 import { attendSonDestin } from './combat/hitModifiers';
@@ -73,7 +74,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { aubeApresNuits, dawnMinute, dayIndex, joursParSemaine, MINUTES_PER_DAY, semainesCompletes, toDate } from '../engine/clock';
 import { faitsDuRecalcul } from '../engine/faitsDeJauge';
 import { desDuRecalcul, type DeDuRecalcul } from './jaugesALaPorte';
-import { jaugesTenues, reglerLesJauges, type Jauge } from '../engine/jauges';
+import { jaugesTenues, reglerLesJauges, relacherLesTenues, type Jauge } from '../engine/jauges';
 import {
   dailyFoodUpkeep,
   dailyWaterUpkeep,
@@ -111,7 +112,7 @@ import {
   finDEffet,
   suivreLaSuspension,
 } from '../engine/conditions';
-import { prisesEntieres, retirerLesUnites } from '../engine/items';
+import { prisesEntieres, recomputeLoadout, retirerLesUnites } from '../engine/items';
 import {
   type CastPenalty,
   type Combatant,
@@ -180,6 +181,8 @@ import {
   type ServiceDuLieu,
 } from './lieuDeLaReserve';
 import { cotisationDeLaCompagnie, faitsDuMouvement, payFromGroup, refusDuMontant, type Cotisation } from './bourseFlow';
+import { eauDuLieu } from './etatsPosesDesLieux';
+import { lieuDuFret } from './etatsDesLieux';
 import { contagionsDesCouchages, deferredUpkeepSteps, etapesDuCamp, serviceBrass, type PendingRest } from './restFlow';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { estVivante } from '../engine/possession';
@@ -365,11 +368,14 @@ const etatEchu = (a: number) => (x: ConditionInstance): boolean => x.untilTime !
 /** L'objet resté hors du monde à son échéance `jusquA`, passée à la minute `a`. VDM 08 l.484 */
 const horsDuMondeEchu = (a: number) => (i: ItemInstance): boolean => i.horsDuMonde?.jusquA !== undefined && i.horsDuMonde.jusquA <= a;
 
+/** L'état qu'un sort a posé sur l'objet (`ItemInstance.etat`) échoit-il à la minute `a` ? LDB 47 l.97 ; ISS 14 l.19 */
+const etatDObjetEchu = (a: number) => (i: ItemInstance): boolean => (i.etat?.jusquA ?? Infinity) <= a;
+
 /** Une purge d'horloge est-elle due chez `h` d'ici la minute `a` (`purgerLHorlogeDuPorteur`), lue sur ses prédicats
  *  d'échéance : contrecoup, effet, État ou pion lié échu, objet perdu hors du monde (`horsDuMondeEchu`), ou péril d'exposition à rejuger. #6400 */
 export function purgeDHorlogeDue(h: Readonly<Combatant>, a: number): boolean {
   return (h.castPenalties ?? []).some(contrecoupEchu(a))
-    || (h.items ?? []).some(horsDuMondeEchu(a))
+    || (h.items ?? []).some((i) => horsDuMondeEchu(a)(i) || etatDObjetEchu(a)(i))
     || (h.activeEffects ?? []).some((e) => echuAHorloge(a)(e) || perilDExposition(e))
     || h.conditions.some((x) => etatEchu(a)(x) || !!x.pionsLies?.some(pionLieEchu(a)));
 }
@@ -410,12 +416,19 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   const sortie: Applique = [];
   echoirPionsLies(h, a, sortie, cat);
   lignes.push(...sortie, ...purgerLesEtats(h, echu, cat));
+  // DSLF 018 l.51
+  const rendus = (h.items ?? []).filter((i) => i.horsDuMonde?.rendu && horsDuMondeEchu(a)(i));
+  for (const it of rendus) delete it.horsDuMonde;
+  if (rendus.length) reunirLesBourses(h);
+  if (rendus.length) recomputeLoadout(h, cat);
   for (const it of (h.items ?? []).filter(horsDuMondeEchu(a))) {
     if (h.items!.includes(it)) retirerLesUnites(h, prisesEntieres(h, [it]), lignes, { entite: { kind: 'sort', id: it.horsDuMonde!.sort } }, cat);
   }
+  const libres = (h.items ?? []).filter(etatDObjetEchu(a));
+  for (const it of libres) delete it.etat;
   // LDB 20 l.170
   lignes.push(...syncDerivedConditions(h, cat));
-  return { lignes, mute: repoussees || reveilDiffere || geles.length > 0 };
+  return { lignes, mute: repoussees || reveilDiffere || geles.length > 0 || rendus.length > 0 || libres.length > 0 };
 }
 
 /** La purge d'horloge de `h` à l'instant `a` d'un Round écoulé hors combat (`reprendreEntretienDesRounds`) ou d'une
@@ -456,6 +469,9 @@ export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): voi
     ...lignesDEntretien(jeterLesVivresPourris(get, set)),
     ...lignesDEntretien(engagerLesRecueillisEchus(get, set)),
   );
+  const { vessel, gameTime } = get();
+  const jauges = vessel && relacherLesTenues(vessel.jauges, gameTime);
+  if (vessel && jauges && jauges !== vessel.jauges) set({ vessel: { ...vessel, jauges } });
 }
 
 /** Dissipe les effets échus que porte le navire de campagne hors de la bataille, qui purge sa propre coque. HEPG 46 l.137 */
@@ -988,6 +1004,8 @@ export function runDailyUpkeep(
   const aBord = get().travelPlan?.sea != null;
   const waterLitres = aBord ? get().vessel?.waterLitres : undefined;
   const eauDuPays = regle('penurie-d-eau', cat) !== true;
+  /** L'eau que donne le lieu `lieu`, sinon le pays. LDB 48 l.712 ; LDB 49 l.20 */
+  const eauAuLieu = (lieu: IdDeLieu | undefined): boolean => (lieu === undefined ? undefined : eauDuLieu(etat, lieu)) ?? eauDuPays;
   // Lustria 88 l.68 ; LSS 36 l.15
   const auMonde = [...party, ...servicesDeLaReserve.map(({ membre }) => membre.heros).filter((h) => idsAuMonde.has(h.id))];
   const compagniesDe = (tient: (h: Combatant) => boolean): ReadonlySet<IdDeCompagnie | undefined> => new Set(auMonde.filter(tient).map((h) => compagnieParHeros.get(h.id)));
@@ -1209,7 +1227,7 @@ export function runDailyUpkeep(
         const defer = differe(get, set, h, d, opts.onDeferTest, cat);
         const lignesDuJour = journeeDuHeros(h, {
           gardeManger: jeune(h, minuit) ? AUCUNS_VIVRES : nourris.has(h.id) || assure(h) ? vivresDuGroupe : cale && duGroupe ? rationsDeLaCale(cale, minuit, cat) : vivresDuVoyageur(get, h, tableDe(h), cat),
-          hasWater: abreuvees.has(compagnie) || (duGroupe && waterLitres != null ? waterLitres > 0 : eauDuPays),
+          hasWater: abreuvees.has(compagnie) || (duGroupe && waterLitres != null ? waterLitres > 0 : duGroupe ? eauAuLieu(lieuDuFret(etat)) : eauDuPays),
           soigne: soigne(h, { bande: compagnie }, reposeDepuisLAube(d - 1, reposDepuis, cat)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),
           ...(incubation ? { peutDeclarer: (maladieId: string) => incubation(h.id, maladieId) } : {}),
@@ -1232,7 +1250,7 @@ export function runDailyUpkeep(
           for (const c of contagionsDesCouchages(service!.nuit, prise, h, dayIndex(debut), cat)) contagion(c);
         }
         const lignesDuJour = journeeDuHeros(h, {
-          gardeManger: nourris.has(h.id) || (!lieu && assure(h)) ? vivresDuGroupe : vivresDuVoyageur(get, h, tableDe(h), cat), hasWater: eauDuPays || (!lieu && assure(h)), soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)),
+          gardeManger: nourris.has(h.id) || (!lieu && assure(h)) ? vivresDuGroupe : vivresDuVoyageur(get, h, tableDe(h), cat), hasWater: eauAuLieu(borne?.noeud.lieu) || (!lieu && assure(h)), soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),
         }, d, gameTime, defer, cat, perdre);
         entretienDesPlaies(h, d, defer);

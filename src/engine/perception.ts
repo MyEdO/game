@@ -10,11 +10,16 @@ import { opsDuPorteur } from './trauma';
 import { effectiveTalents } from './talentsPossedes';
 import type { ActiveEffect, Combatant } from './types';
 
-type Cache = Extract<OpPassive, { op: 'inapercu' }>;
+type Inapercu = Extract<OpPassive, { op: 'inapercu' }>;
+/** L'op qui cache un corps. */
+type Cache = Inapercu & { forme: keyof typeof PERCE };
 type TestDeReperage = NonNullable<Cache['reperage']>;
 
-/** Ce que `percer` nomme pour chaque forme d'`inapercu`. */
+/** Ce que `percer` nomme pour chaque forme d'`inapercu` qui cache un corps. */
 const PERCE = { invisible: 'invisible', leurre: 'illusion' } as const;
+
+/** L'op `o` cache-t-elle le corps de son porteur, et non un de ses objets ou sa seule apparence ? */
+const cacheLeCorps = (o: Inapercu): o is Cache => o.objet === undefined && o.forme in PERCE;
 
 /** Les ops `nom` de `c`, celles qu'une aura ou une zone lui projettent comprises. */
 const ops = <N extends OpPassive['op']>(c: Combatant, nom: N, cat: Catalogue): Extract<OpPassive, { op: N }>[] => [
@@ -22,13 +27,17 @@ const ops = <N extends OpPassive['op']>(c: Combatant, nom: N, cat: Catalogue): E
   ...(c.passifsProjetes ?? []).flatMap(({ op }) => (op.op === nom ? [op as Extract<OpPassive, { op: N }>] : [])),
 ];
 
+/** `c` est-il d'un de ces `groupes`, absents : quel qu'il soit ? */
+const desGroupes = (groupes: readonly string[] | undefined, c: Combatant, cat: Catalogue): boolean =>
+  !groupes || groupes.some((g) => groupMatch(g, groupesDe(c, cat), cat));
+
 /** L'op `percer` vaut-elle pour `cible` (ses `groupes`) ? */
 const vautPour = (o: Extract<OpPassive, { op: 'percer' }>, cible: Combatant, cat: Catalogue): boolean =>
-  !o.groupes || o.groupes.some((g) => groupMatch(g, groupesDe(cible, cat), cat));
+  desGroupes(o.groupes, cible, cat);
 
-/** Ce qu'un effet de `cible` cache d'elle : ses ops `inapercu`, sous un `tantQue` comprises. */
+/** Ce qu'un effet de `cible` cache d'elle : ses ops `inapercu`, sous un `tantQue` comprises, hors celles qui cachent un de ses objets. */
 const cachesDeLEffet = (e: ActiveEffect) =>
-  (e.passive ?? []).flatMap((o) => (o.op === 'tantQue' ? o.passive : [o])).flatMap((o) => (o.op === 'inapercu' ? [o] : []));
+  (e.passive ?? []).flatMap((o) => (o.op === 'tantQue' ? o.passive : [o])).flatMap((o) => (o.op === 'inapercu' && cacheLeCorps(o) ? [o] : []));
 
 /** La marque que garde l'observateur d'avoir repéré `cible` sous un `cache` qu'aucun effet ne porte : un Trait, une aura, une zone. */
 const marqueDeReperage = (cible: Combatant, cache: Cache): string => `inapercu-repere:${cible.id}:${cache.forme}`;
@@ -36,7 +45,7 @@ const marqueDeReperage = (cible: Combatant, cache: Cache): string => `inapercu-r
 /** Les caches de `cible` qu'aucun de ses effets ne porte : ceux d'un Trait, d'une aura ou d'une zone. */
 function cachesSansEffet(cible: Combatant, cat: Catalogue): Cache[] {
   const desEffets = new Set(effetsAgissants(cible).flatMap(cachesDeLEffet).map((o) => JSON.stringify(o)));
-  return ops(cible, 'inapercu', cat).filter((o) => !desEffets.has(JSON.stringify(o)));
+  return ops(cible, 'inapercu', cat).filter(cacheLeCorps).filter((o) => !desEffets.has(JSON.stringify(o)));
 }
 
 /** Les vapeurs qu'un regard perce : le brouillard, la brume et la fumée, ou les vapeurs magiques avec elles. */
@@ -79,6 +88,11 @@ export function reperer(observateur: Combatant, cible: Combatant, cat: Catalogue
   }
 }
 
+/** `victime`, que `auteur` attaque, ne se laisse plus prendre à ce qui le cachait aux seuls Groupes dont elle est. ISS 08 l.57 */
+export function demasquer(victime: Combatant, auteur: Combatant): void {
+  for (const e of effetsAgissants(auteur)) if (!e.repereePar?.includes(victime.id) && cachesDeLEffet(e).some((o) => o.groupes)) e.repereePar = [...(e.repereePar ?? []), victime.id];
+}
+
 /** `observateur` aperçoit-il `cible`, la Ligne de Vue mise à part ? `comme` : son `corps`, qu'un leurre laisse voir ; un
  *  `adversaire` à viser ; ou `net`, sans le malus d'un invisible repéré. Le même camp s'aperçoit toujours. LDB 48 l.625-637 ;
  *  VDM 04 l.434 ; VDM 08 l.259-272 ; VDM 12 l.556 */
@@ -86,7 +100,7 @@ export function apercoit(
   observateur: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus(), comme: 'corps' | 'adversaire' | 'net' = 'corps',
 ): boolean {
   if (observateur.id === cible.id || campOf(observateur) === campOf(cible)) return true;
-  const caches = ops(cible, 'inapercu', cat).filter((o) => comme !== 'corps' || o.forme !== 'leurre');
+  const caches = ops(cible, 'inapercu', cat).filter(cacheLeCorps).filter((o) => (comme !== 'corps' || o.forme !== 'leurre') && desGroupes(o.groupes, observateur, cat));
   if (!caches.length || ops(cible, 'revele', cat).length) return true;
   const percants = ops(observateur, 'percer', cat).filter((o) => !o.test && vautPour(o, cible, cat));
   const reperes = new Set(effetsAgissants(cible).flatMap((e) => (e.repereePar?.includes(observateur.id)

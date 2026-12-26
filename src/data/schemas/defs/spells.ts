@@ -1,5 +1,5 @@
 import { joueLObjetVise } from '../../../engine/faitsDOp';
-import { nommerChamps } from '../grammaire/meta';
+import { nommerChamps, variante } from '../grammaire/meta';
 /**
  * Schéma de `spells.json`, d'où dérivent `SpellData` (`src/data/index.ts`), `SpellRange`/`SpellTarget`
  * (`src/engine/spellRange.ts`) et `SpellDuration` (`src/engine/spellDuration.ts`) ; ses formules sont
@@ -33,7 +33,7 @@ import { impactDiffereSchema, souffleDuSortSchema, voisinsDuProjectileSchema } f
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { clausesDOption } from '../../../engine/overcast';
 import { cibleLue, opsRetenues, type Condition } from '../../../engine/flowCore';
-import { ancreDeLaZdE } from '../../../engine/spellRange';
+import { ancreDeLaZdE, murDuSort } from '../../../engine/spellRange';
 import {
   effetsDeSortSchema,
   refuserLesPosesEnTrop,
@@ -53,7 +53,7 @@ export const famille = 'entite';
  *  cible et l'heure (`refusSelonLaCible`, `noyau/combatFlow.ts`). LDB 43 l.115 ; DSLF 024 l.13 */
 const KINDS_DU_LANCEMENT: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'all', 'any', 'not', 'time', 'compare', 'capability', 'has', 'relation', 'casterChaosDomain', 'visiblePassive', 'ouvrage', 'personnageJoueur', 'immunitePsychologique', 'profane',
-  'eclairage', 'terrain', 'pleinAir', 'milieu', 'astreVisible', 'environnement', 'engaged', 'regarde', 'hasItem', 'skill', 'talent', 'career', 'species', 'status', 'effetDurable',
+  'eclairage', 'terrain', 'pleinAir', 'calculDHumeur', 'milieu', 'astreVisible', 'environnement', 'engaged', 'regarde', 'hasItem', 'skill', 'talent', 'career', 'species', 'status', 'effetDurable',
 ]);
 
 /** Le Flow de l'échec d'un sort ou d'un temps du Rituel, joué par le walker de combat, en combat comme hors combat. */
@@ -196,8 +196,11 @@ const champs = {
   declenches: z.array(triggeredEffectSchema).min(1).optional(),
   /** LDB 47 l.17 */
   surincantation: surincantationSchema.optional(),
-  /** LDB 46 l.119 */
-  plusieursExemplaires: z.literal(true).optional(),
+  /** LDB 46 l.119 ; LRCC 23 l.361 */
+  plusieursExemplaires: z.union([
+    variante('Sans borne', z.literal(true)),
+    variante('Au plus (lu sur le lanceur)', formuleSansTirageSchema),
+  ]).optional(),
   /** VDM 07 l.366 */
   unSeulParCible: z.literal(true).optional(),
   editionExclusive: z.literal(true).optional(),
@@ -209,10 +212,10 @@ const champs = {
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain', 'opposed', 'declenches', 'conditionDeLancement', 'maison'] as const;
 
 /** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
-const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus === true;
+const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus !== undefined;
 
 const doc = document(
   'spells',
@@ -278,7 +281,7 @@ const doc = document(
   {
     exiges: ['desc', 'source'],
     variantes: VARIANT_RESOLVED_FIELDS,
-    nullables: ['damagePerSL', 'surincantation'],
+    nullables: ['damagePerSL', 'surincantation', 'opposed', 'maison'],
     espace: { discriminant: 'family', marqueurs: ['cn'] },
     /** LDB 48 l.495 */
     affinerEntree: (entree) =>
@@ -338,11 +341,13 @@ const doc = document(
         // HEPG 42 l.199 : la zone au lanceur se pose à un point
         const pose = (forme: Parameters<typeof ancreDeLaZdE>[0]) => { const a = ancreDeLaZdE(forme); return a === 'caster' ? 'point' : a; };
         for (const { sort, ajoute, chemin } of options) {
-          const attendre = (quoi: 'zone' | 'cibles' | 'duree', tenu: boolean, valeur: string): void => {
+          const attendre = (quoi: 'zone' | 'cibles' | 'duree' | 'lengthMeters' | 'largeurM' | 'hauteurM', tenu: boolean, valeur: string): void => {
             if (ajoute?.[quoi] !== undefined && !tenu) ctx.addIssue({ code: 'custom', path: [...chemin, 'ajoute', quoi], message: `« ajoute.${quoi} » augmente ${valeur}, que le sort n’a pas sous cette option.` });
           };
           const cible = sort?.target ?? target;
           attendre('zone', cible?.kind === 'area', 'une zone chiffrée');
+          const mur = murDuSort(v as Parameters<typeof murDuSort>[0]);
+          for (const dimension of ['lengthMeters', 'largeurM', 'hauteurM'] as const) attendre(dimension, !!mur && (dimension !== 'hauteurM' || mur.hauteurM !== undefined), 'une dimension de mur');
           attendre('cibles', cible?.kind === 'count', 'un nombre de cibles');
           attendre('duree', [e, ...(e.variants ?? [])].every((forme) => ['rounds', 'clock'].includes((sort?.duration ?? forme.duration ?? e.duration)?.kind ?? '')), 'une Durée chiffrée');
           if (!sort) continue;

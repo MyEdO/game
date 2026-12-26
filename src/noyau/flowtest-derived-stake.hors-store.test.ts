@@ -46,6 +46,8 @@ import {
   spells,
   lieuxServices,
   massBattleHazards,
+  etatsDObjet,
+  trappings,
 } from '../data';
 import { avecLEtablissement } from './lieuFlow';
 import { avecLePorteurDeLOffre } from './interactionsDExploration';
@@ -59,7 +61,8 @@ import { resolveCritique } from '../engine/critical';
 import { miscastRowSource } from '../engine/miscast';
 import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import { applyOps, type GameOp } from '../engine/ops';
-import { recomputeLoadout } from '../engine/items';
+import { flowDUsage } from '../engine/consumables';
+import { itemFromTrappingById, recomputeLoadout, trappingDuCatalogue } from '../engine/items';
 import type { FaitsDuLieu, TriggeredEffect } from '../engine/flowCore';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant, type HitLocation, type ItemInstance } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -143,6 +146,13 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
     ...(h.occupants ?? []).flatMap((o) => (o.passive ?? []).flatMap((op) => (op.op === 'effetsDeclenches' ? op.effects.flatMap((e) => noeudsTestDe(e.flow as Flow)) : []))),
     ...noeudsTestDe(h.finDeRound),
   ].map((n) => ({ entryId: h.id, stake: withDerivedStake(n.test, { kind: 'aleaDeBataille', id: h.id }).stake }))),
+  // `repas` d'un état d'objet (RM 48 l.179 ; VDM 10 l.465) : `flowDUsage` le compose à l'usage du vivre qui porte l'état, source de ses effets.
+  'etats-d-objet.json': () => {
+    const cat = catalogueDuBanc(), vivre = trappings.find((x) => x.capabilities?.isRations && x.consumable)!;
+    return etatsDObjet.filter((e) => e.repas).flatMap((e) => noeudsTestDe(flowDUsage({ ...itemFromTrappingById(vivre.id, idsDeTest)!, etat: { id: e.id } }, trappingDuCatalogue(cat), cat) as Flow)
+      .filter((n) => noeudsTestDe(e.repas as Flow).some((m) => m.test === n.test))
+      .map((n) => ({ entryId: vivre.id, stake: withDerivedStake(n.test, { kind: 'objet', id: vivre.id }).stake })));
+  },
   // Effets déclenchés posés par une rangée de contrecoup (`effetsDeclenches`) : le document est la TABLE, la source des
   // effets est la RANGÉE tirée (`miscastRowSource`), dont la porte dérive l'enjeu. CRB 065 l.56
   'miscast.json': () => (JSON.parse(readFileSync(fileURLToPath(new URL('../data/miscast.json', import.meta.url)), 'utf8')) as TableDeContrecoupLue[]).flatMap((t) =>
@@ -254,7 +264,7 @@ function enjeuxDesRangeesDeCritique(): { entryId: string; stake: StakeRef | unde
 }
 
 /** Un lieu nu : aucun fait n'y tient. */
-const LIEU_NU = { monde: undefined, duCorps: (): FaitsDuLieu => ({ eclairage: undefined, terrain: undefined, pleinAir: false, milieux: [], enEspaceClos: false, foeInLoS: false, hiddenFromFoes: false, engaged: false, nearestFoeDist: Infinity, regarde: () => false }) };
+const LIEU_NU = { monde: undefined, entreesDuMonde: () => () => [], duCorps: (): FaitsDuLieu => ({ eclairage: undefined, terrain: undefined, pleinAir: false, calculDHumeur: false, milieux: [], enEspaceClos: false, foeInLoS: false, hiddenFromFoes: false, engaged: false, nearestFoeDist: Infinity, regarde: () => false, jaugesDuBord: {} }) };
 
 const hero = (): Combatant => (blessuresSurLeProfil({
   id: 'H1', label: 'Sonde', kind: 'heros',

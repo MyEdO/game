@@ -7,6 +7,7 @@
  */
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps, variante, type MetaDesChamps } from './meta';
+import { verrousSchema } from './arete';
 import { couleurHexSchema, emblemeSchema, enumNomme, plageEntiereSchema, plageSchema, sourceRefSchema } from './valeurs';
 import { ref } from './ref';
 import { contourSimpleSchema } from './decor';
@@ -409,8 +410,8 @@ const variantesDAjout = {
   }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose", neuve: 1.5 }, z: { label: "profondeur de pose", neuve: 0.05 }, w: { label: "largeur", neuve: 0.105 }, h: { label: "hauteur", neuve: 0.21 }, d: { label: "profondeur", neuve: 0.105 }, matiere: { label: "matière" }, couleur: { label: "couleur", neuve: '#817c73', texte: { regime: 'technique' } }, acces: { label: "accès au balcon" } })),
   porte: variante('Porte', nommerChamps(z.strictObject({
     type: z.literal('porteDeFacade'), modele: modeleDePorteSchema, cote: rangDeCoteSchema.optional(), x: z.number(), z: z.number(),
-    largeur: z.number().positive(), hauteur: z.number().positive(), couleur: couleurHexSchema, teinte: couleurHexSchema,
-  }), { type: { label: "type" }, modele: { label: "modèle" }, cote: { label: "côté" }, x: { label: "abscisse" }, z: { label: "profondeur de pose", neuve: 0.1 }, largeur: { label: "largeur", neuve: 1.31 }, hauteur: { label: "hauteur", neuve: 2.1 }, couleur: { label: "couleur de la pierre", neuve: '#999183', texte: { regime: 'technique' } }, teinte: { label: "teinte du bois", neuve: '#68462e', texte: { regime: 'technique' } } })),
+    largeur: z.number().positive(), hauteur: z.number().positive(), couleur: couleurHexSchema, teinte: couleurHexSchema, verrous: verrousSchema.optional(),
+  }), { type: { label: "type" }, modele: { label: "modèle" }, verrous: { label: "verrous" }, cote: { label: "côté" }, x: { label: "abscisse" }, z: { label: "profondeur de pose", neuve: 0.1 }, largeur: { label: "largeur", neuve: 1.31 }, hauteur: { label: "hauteur", neuve: 2.1 }, couleur: { label: "couleur de la pierre", neuve: '#999183', texte: { regime: 'technique' } }, teinte: { label: "teinte du bois", neuve: '#68462e', texte: { regime: 'technique' } } })),
   portail: variante('Portail à deux vantaux', nommerChamps(z.strictObject({
     type: z.literal('portail'), cote: rangDeCoteSchema, x: z.number(), largeur: z.number().positive(), hauteur: z.number().positive(),
     teinte: couleurHexSchema, modele: modeleDePortailSchema.optional(), treuil: z.boolean().optional(), ouverteAuDepart: z.boolean().optional(),

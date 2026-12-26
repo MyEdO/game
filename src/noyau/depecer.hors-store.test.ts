@@ -75,7 +75,7 @@ describe('Dépecer un gibier (DSLF 124 l.7-24)', () => {
     banc.actions.utiliserLObjet('bete');
     const h = structuredClone(heros(banc));
     const repas = dailyFoodUpkeep(h, rationsDuSac(h), 30, () => expect.unreachable('repu, aucun Test de privation'), catalogue);
-    expect([repas.ate, repas.rationConsumed, h.items!.filter(isRation).length]).toEqual([true, true, 2]);
+    expect([repas.ate, repas.rationConsumed, h.items!.filter((i) => isRation(i)).length]).toEqual([true, true, 2]);
   });
 });
 

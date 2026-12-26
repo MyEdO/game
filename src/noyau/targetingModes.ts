@@ -45,7 +45,7 @@ import {
   refusVerrouDAction,
 } from '../engine/conditions';
 import { cibleImposee, refusActionDepensee, refusDAttaquer, refusHorsDEtatDAgir, refusHorsDeLaCibleImposee, refusPriereImposee } from './refusDuTour';
-import { cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
+import { avertirLeDetourne, cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
 import { acheterUneAttaque, avantageApresDepense, spendableAdvantage } from './combat/advantagePool';
 import { ciblesDePulsion, isFrenzied } from '../engine/psychology';
 import { estSoignable, estUneOuverture, ouvertureDuSoin } from './soin';
@@ -54,7 +54,7 @@ import type { DispellableSpell } from '../engine/dispel';
 import { viseLesMorts } from '../engine/spellRange';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
-import { isInanimate, isStructure, structureImmune } from '../engine/structures';
+import { idDeLaStructure, isInanimate, isStructure, structureImmune } from '../engine/structures';
 import { tileKey, type Pt } from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import {
@@ -68,7 +68,8 @@ import { drsMedians } from './monde/aiSpellValue';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { targetArc } from './monde/fireArc';
 import { decorsEnCaseEtage } from './monde/decorIndex';
-import { decorVise } from './monde/decorVise';
+import { casesDeLArete } from './monde/scene';
+import { decorVise, fermetureDe } from './monde/decorVise';
 import { capEnCombat } from './planDeNavire';
 import { bearingPostes, piecesDuBord } from './monde/shipBattery';
 import { serveTargetPoste, isPosteManned } from './monde/shipPostes';
@@ -101,6 +102,7 @@ import {
   previewCast,
   firedAttackBlock,
   refusDuDetourne,
+  refusDuPrudent,
   outOfSightTargetIds,
   castOutOfSightTargetIds,
   retenuParLaPeur,
@@ -483,6 +485,8 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   if (tempsSuspendu(target)) return { reason: 'cibleInattaquable', raison: { motif: 'cibleInattaquable', qui: nomDe(target) } };
   const detourne = option.targeting === 'grapple' ? null : refusDuDetourne(get, active, target);
   if (detourne) return { reason: detourne.motif, raison: detourne };
+  const prudence = refusDuPrudent(get, active, { cible: target });
+  if (prudence) return { reason: 'interdite', raison: prudence };
   const ft = cibleImposee(s, () => voileDuLieu(s, active), active, cat);
   if (ft && ft.id !== target.id) return { reason: 'cible-imposee', raison: refusHorsDeLaCibleImposee(active, ft, 'frenzyMustAttack', cat) };
   const auContactInterdit = option.targeting === 'aucontact' ? refusDAttaquer(active, 'all', cat) : null;
@@ -718,6 +722,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(opts?.intentionId ?? null) });
   if (refus) {
     refuserGesteDuSiege(get, set, refus.raison);
+    if (refus.raison.motif === 'detourneDeLaCible') avertirLeDetourne(active, target);
     if (battle.preview) set({ battle: { ...get().battle!, preview: null } });
     bus.emit(EVT.SCENE_DIRTY);
     return;
@@ -860,7 +865,10 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
   // l'affordance déclarait déjà hors d'atteinte. MÊME mesure que le survol et que `castSpell`.
   const spell = entreeDe('spells', battle.selectedSpellId, cat);
   const horsAtteinte = spell ? castTargetBlock(get, active, spell, target) : null;
-  if (horsAtteinte) return void refuserGeste(get, set, horsAtteinte.refus);
+  if (horsAtteinte) {
+    if (horsAtteinte.refus.motif === 'detourneDeLaCible') avertirLeDetourne(active, target);
+    return void refuserGeste(get, set, horsAtteinte.refus);
+  }
   const geste: GesteRetenu = { verbe: 'cliquerLeCombattant', args: [id, { confirm: true }] };
   // Sort de ZONE : un token n'est pas une cible (la zone se pose après le jet) → modale.
   if (castZoneSpell(get, set, active, battle.selectedSpellId, geste, battle.selectedSupportUid, battle.sortLibre)) return;
@@ -884,13 +892,17 @@ function pushCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
 }
 
 /** Sort de ZONE sélectionné : le clic-case OUVRE la modale — le centre se choisit APRÈS le jet.
- *  Sort qui vise un objet : celui de la case cliquée. Tout autre : clic-sol sans effet en mode cast. */
+ *  Sort qui vise un objet : celui de la case cliquée ; une porte : celle qui borde la case, ou le contenant qui s'y tient. Tout autre : clic-sol sans effet en mode cast. */
 function castCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
   const { battle, scene, catalogue: cat } = get();
   const geste: GesteRetenu = { verbe: 'cliquerLaCaseDuCombat', args: [{ ...pt }] };
   const cible = entreeDe('spells', battle?.selectedSpellId ?? undefined, cat)?.target;
   const decor = scene && cible?.kind === 'decor' && cible.quoi.includes('objet') ? decorsEnCaseEtage(scene, pt.x, pt.y, pt.z ?? 0, cat)[0] : undefined;
-  const vise = decor && decorVise(scene, decor.id, cat);
+  const porte = scene && !decor && cible?.kind === 'decor' && cible.quoi.includes('porte')
+    ? [...decorsEnCaseEtage(scene, pt.x, pt.y, pt.z ?? 0, cat).map((e) => e.id), ...(scene.walls ?? []).filter((w) => (w.z ?? 0) === (pt.z ?? 0) && (w.side === 'N' || w.side === 'E') && casesDeLArete(w.x, w.y, w.side).some((c) => c.x === pt.x && c.y === pt.y)).map(idDeLaStructure)]
+      .find((id) => fermetureDe(scene, id, cat)) : undefined;
+  const visee = decor?.id ?? porte;
+  const vise = visee ? decorVise(scene, visee, cat) : undefined;
   if (vise && battle?.selectedSpellId && (battle.sortLibre || !battle.acted) && !get().pendingCast) return castSpell(get, set, active, vise, battle.selectedSpellId, geste, battle.selectedSupportUid, undefined, battle.sortLibre);
   if (battle && battle.action === 'incantation' && battle.selectedSpellId && (battle.sortLibre || !battle.acted) && !get().pendingCast) {
     castZoneSpell(get, set, active, battle.selectedSpellId, geste, battle.selectedSupportUid, battle.sortLibre);

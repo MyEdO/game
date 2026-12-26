@@ -152,7 +152,10 @@
     "modules": [
       "src/engine/structures.ts",
       "src/engine/structureCritical.ts",
-      "src/noyau/monde/siegeEmplacement.ts"
+      "src/noyau/monde/siegeEmplacement.ts",
+      "src/noyau/monde/moyensDOuverture.ts",
+      "src/noyau/verrous.ts",
+      "src/noyau/porteDuDecor.ts"
     ],
     "etat": "complet",
     "ticket": null,

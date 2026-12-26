@@ -8,7 +8,9 @@ import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { runFlow } from './combatEffects';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { advanceTurn, applyCast, castTargetBlock, effectiveSpellOf, etatDeTourNeuf, refusDIncanter } from './combatFlow';
+import { advanceTurn, applyCast, castTargetBlock, effectiveSpellOf, etatDeTourNeuf, finalizeBattle, refusDIncanter } from './combatFlow';
+import { bulkCarriers } from './carriers';
+import { transmettreLObjet } from './partyFlow';
 import { avecLaPosition } from './compagnies';
 import { emptyScene, leFeuBrule, type Scene } from './monde/scene';
 import { testFlow } from './monde/flow';
@@ -17,6 +19,7 @@ import { franchirLesAuras } from './combat/entreeDansLAura';
 import { fireTriggers, type TriggerCtx } from './triggeredEffects';
 import { carteEcrite } from './worldMap';
 import { effectiveChar } from '../engine/characteristics';
+import { bourseBrass } from '../engine/bourse';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { conditionGating, hasCondition, stacks } from '../engine/conditions';
 import { EMPTY_FLOW, evalCondition, type Flow } from '../engine/flowCore';
@@ -337,6 +340,33 @@ describe('Les indispensables sorts de Sullasara (ISS)', () => {
     lancer(b, 'splendeur-ombreuse', { objet: 'dague', choix });
     expect(possede(b, 'dague')!.prixFeint?.facteur).toBe(facteur);
   });
+  describe('Splendeur ombreuse, devant le marchand (ISS 13 l.37-39)', () => {
+    const chez = (creature: string) => {
+      const b = seul(['dague']);
+      b.setState((s) => ({ scene: { ...s.scene!, entities: [{ id: 'p', kind: 'personnage', label: 'P', creature: { id: creature }, pos: { x: 6, y: 5 } }] } as never }));
+      lancer(b, 'splendeur-ombreuse', { objet: 'dague', choix: 'precieux' });
+      b.setState({ merchant: { entityId: 'p', compagnie: b.getState().compagnieDuGroupe, archetype: 'armurier', settlement: 'ville', resaleRate: 0.5, stock: [], cart: [], bargainLocked: false } });
+      const bourse = bourseBrass(lu(b, 'mage'));
+      const vendre = (de: number) => {
+        imposerLesD100(de);
+        b.getState().fenetreChoisir('marchand', 'ajouterALaVente', 'dague');
+        b.getState().fenetreChoisir('marchand', 'vendre', true);
+        return [possede(b, 'dague')?.prixFeint?.inspecte?.p, !!possede(b, 'dague'), bourseBrass(lu(b, 'mage')) - bourse];
+      };
+      return { b, vendre };
+    };
+    it('le marchand sans Seconde vue paie le prix feint, sans Test', () => {
+      expect(chez('humain').vendre(1)).toEqual([undefined, false, 240]);
+    });
+    it('celui qui l’a inspecte l’objet : raté, il paie le prix feint', () => {
+      expect(chez('envouteuse').vendre(99)).toEqual([undefined, false, 240]);
+    });
+    it('réussi, la vente s’arrête ; il n’offre plus que la vraie valeur, sans second Test', () => {
+      const { vendre } = chez('envouteuse');
+      expect(vendre(1)).toEqual([true, true, 0]);
+      expect(vendre(99)).toEqual([undefined, false, 48]);
+    });
+  });
   it('Suspendre la mort : une autre blessure emporte la cible', () => {
     const b = ouvrir('4e', [mage(), pion('a', 'heros', 6, { wounds: { ...blessuresDeBase(60), current: 0 } } as never), loin()]);
     lancer(b, 'suspendre-la-mort', { sur: ['a'] });
@@ -391,6 +421,29 @@ describe('Les miracles de Handrich (ADE3 34)', () => {
       lancer(b, 'porte-mes-fardeaux', { sur: ['ane'], test });
       expect([campOf(lu(b, 'ane')) === 'groupe', conditionGating(lu(b, 'ane'), cat(b)).interdit.has('melee')]).toEqual([suit, suit]);
     }
+  });
+  it('Porte mes fardeaux : une bête à la fois suit le mage hors du combat, porte, et repart au terme du voyage, sa charge rendue (ADE3 34 l.29)', () => {
+    const bete = (id: string, x: number) => pion(id, 'ennemi', x, { creatureId: 'loup' });
+    const b = ouvrir('4e', [mage({ skills: [{ id: 'dressage', characteristic: 'intelligence', advances: 40 }], items: [objet('corde')] } as never), bete('a', 6), bete('b', 7), loin()]);
+    const { getState: get, setState: set } = b;
+    lancer(b, 'porte-mes-fardeaux', { sur: ['a'], test: 2 });
+    lancer(b, 'porte-mes-fardeaux', { sur: ['b'], test: 2 });
+    expect(['a', 'b'].map((id) => [campOf(lu(b, id)), conditionGating(lu(b, id), cat(b)).interdit.has('melee')])).toEqual([['hostile', false], ['groupe', true]]);
+    finalizeBattle(get, set);
+    const betes = () => get().possessions.filter((p) => !p.destroyed);
+    expect(betes()).toMatchObject([{ nature: 'bete', ownerId: 'mage', ref: { id: 'loup' } }]);
+    expect(bulkCarriers(get()).map((c) => c.id)).toEqual([betes()[0].uid]);
+    const lieu = (id: string, x: number) => ({ id: lieuDeTest(id), label: id, pos: { x, y: 0 }, scene: { id }, region: { id: 'region' } });
+    set({ battle: null, mode: 'exploration', compagnies: avecLaPosition(get(), { lieu: lieuDeTest('la') }).compagnies, worldMap: carteEcrite({
+      id: 'carte', label: 'Carte', regions: [{ id: 'region', label: 'region', milieux: ['plaine'], provenanceDesMilieux: 'maison' }], places: [lieu('la', 0), lieu('bas', 9)],
+      routes: [{ id: 'route', a: { id: lieuDeTest('la') }, b: { id: lieuDeTest('bas') }, km: 4, modes: ['pied'], perilDie: 0 }],
+    } as never) });
+    transmettreLObjet(get, set, 'corde', betes()[0].uid);
+    const portent = () => [get().party[0].items!.some((i) => i.uid === 'corde'), betes().map((p) => p.items.length)];
+    expect(portent()).toEqual([false, [1]]);
+    get().partirEnVoyage('route', 'pied');
+    draineCascade(get, 200, () => 5);
+    expect([get().travelRecap?.status, ...portent()]).toEqual(['arrived', true, []]);
   });
   it('Topez là : la cible liée ne peut plus attaquer le lanceur, qui pèche s’il l’attaque', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6), pion('f', 'ennemi', 7), loin()]);

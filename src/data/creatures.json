@@ -1713,7 +1713,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "milieux": [
       "village",
@@ -12397,6 +12398,9 @@
           }
         ]
       }
+    ],
+    "grantGroups": [
+      "chevaux"
     ]
   },
   {
@@ -32799,7 +32803,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "milieux": [
       "village",
@@ -32911,7 +32916,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "milieux": [
       "village",
@@ -33074,7 +33080,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "milieux": [
       "village",
@@ -33278,7 +33285,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
@@ -33554,7 +33562,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "milieux": [
       "village",
@@ -55791,7 +55800,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "milieux": [
       "village",
@@ -55934,7 +55944,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "milieux": [
       "village",
@@ -56079,7 +56090,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "milieux": [
       "village",
@@ -56219,7 +56231,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "milieux": [
       "village",
@@ -56397,7 +56410,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
@@ -86261,7 +86275,10 @@
     },
     "provenanceDesMilieux": {
       "maison": "Monture morte-vivante menée par son cavalier : jamais rencontrée au hasard."
-    }
+    },
+    "grantGroups": [
+      "chevaux"
+    ]
   },
   {
     "id": "charognard",
@@ -91642,7 +91659,50 @@
     "provenanceDesMilieux": {
       "maison": "Aigle né d’un Miracle : jamais rencontré au hasard."
     },
-    "sansRecolte": "Un aigle spectral est fait de magie : il ne laisse aucun reste (LDB 42 l.157)."
+    "sansRecolte": "Un aigle spectral est fait de magie : il ne laisse aucun reste (LDB 42 l.157).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 224,
+          "note": "CRB 067 l.125"
+        },
+        "traits": [
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "vol",
+            "value": 80
+          },
+          {
+            "id": "taille",
+            "arg": "petite"
+          },
+          {
+            "id": "immunite-attaques-ordinaires"
+          }
+        ],
+        "skills": [
+          {
+            "id": "perception",
+            "value": 55
+          }
+        ],
+        "talents": [
+          {
+            "id": "sens-aiguise",
+            "spec": "vue"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "renard",
@@ -92891,7 +92951,8 @@
       "species": "cheval"
     },
     "grantGroups": [
-      "demon"
+      "demon",
+      "chevaux"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
@@ -120402,7 +120463,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
@@ -121716,7 +121778,8 @@
       "species": "cheval"
     },
     "grantGroups": [
-      "mutants"
+      "mutants",
+      "chevaux"
     ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
@@ -123851,7 +123914,8 @@
       "maison": "Bête d’attelage morte-vivante, menée par son maître : jamais rencontrée au hasard."
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "chevaux"
     ],
     "harvest": {
       "rarity": "rare",

@@ -1,24 +1,19 @@
 /**
- * CE QU'UNE OP CHANGE À SON PORTEUR, sans référence à une autre op : ses réserves et ses Blessures (`attrMod`), la touche subie
- * (`mitigateIncoming`), le premier effet évité (`premierEvite`), sa Caractéristique perdue (`charDamage`), l'acquis perdu
+ * CE QU'UNE OP CHANGE À SON PORTEUR, sans référence à une autre op : ses réserves et ses Blessures (`attrMod`), le premier effet évité (`premierEvite`), sa Caractéristique perdue (`charDamage`), l'acquis perdu
  * (`perdreUnAcquis`), son Mouvement (`moveMod`) ; et les champs que plusieurs ops partagent, leur milieu et leur échéance. Lus par `mecanique.ts`.
  */
 import { z } from 'zod';
-import { ARG_TEMPLATE } from '../../../engine/indiceDeLInstance';
 import { nommerChamps, variante } from './meta';
 import {
   charKeySchema,
-  diceSpecSchema,
   enumNomme,
   environnementDeSceneSchema,
   formulaSchema,
   formuleSansTirageSchema,
-  motCleDAttaqueSchema,
-  ouReserve,
   periodeDuPremierEviteSchema,
+  regainDeCaracteristiqueSchema,
 } from './valeurs';
-import { idDe, ref } from './ref';
-import { CIBLE_D_APPARTENANCE } from './sousListes';
+import { ref } from './ref';
 
 const champsDuModDAttribut = { op: z.literal('attrMod'), mod: formuleSansTirageSchema };
 const metaDuModDAttribut = {
@@ -48,35 +43,9 @@ export const modDesBlessuresPassifSchema = variante('Blessures', nommerChamps(
   metaDuModDAttribut,
 ));
 const modDesBlessuresExecuteSchema = variante('Blessures', nommerChamps(
-  z.strictObject({ ...formeDuModDesBlessures, ...champsDuModExecute, auTotal: z.literal(true).optional() }),
-  { ...metaDuModExecute, auTotal: { label: 'au total de Blessures' } },
+  z.strictObject({ ...formeDuModDesBlessures, mod: formulaSchema, ...champsDuModExecute, auTotal: z.literal(true).optional(), finDeRencontre: z.literal(true).optional() }),
+  { ...metaDuModExecute, auTotal: { label: 'au total de Blessures' }, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' } },
 ));
-/** Ce que le porteur retranche d'une touche subie : tout (LDB 85 l.134), des Dégâts, des Blessures une fois comptées, ou une
- *  part des Blessures qu'inflige un membre d'un Groupe. ADE II 04 l.468, l.481, l.483 */
-const champsDeLAttenuation = { op: z.literal('mitigateIncoming') };
-const metaDeLAttenuation = { op: { label: 'opération' }, mode: { label: 'mode' } } as const;
-export const attenuationSubieSchema = z.discriminatedUnion('mode', [
-  variante('Annuler', nommerChamps(z.strictObject({
-    ...champsDeLAttenuation, mode: z.literal('nullify'), unlessKeyword: motCleDAttaqueSchema.optional(),
-  }), { ...metaDeLAttenuation, unlessKeyword: { label: 'sauf mot-clé' } })),
-  variante('Dégâts en moins', nommerChamps(z.strictObject({
-    ...champsDeLAttenuation, mode: z.literal('degats'), amount: z.int().refine((n) => n !== 0, 'un montant nul ne change rien'), coupNulSansBlessure: z.literal(true).optional(),
-    /** DPG 34 l.149 */
-    contre: enumNomme({ distanceOuSort: 'à distance ou par un Sort' }).optional(),
-    /** DPG 34 l.201 */
-    typeDeDegats: ref('damageType').optional(),
-  }), { ...metaDeLAttenuation, amount: { label: 'Dégâts en moins', hint: 'Négatif : en plus' }, coupNulSansBlessure: { label: 'un coup à 0 Dégât ne blesse pas' }, contre: { label: 'contre ce qui blesse', hint: 'Absent : toute attaque' }, typeDeDegats: { label: 'Type de Dégâts', hint: 'Absent : tout Type' } })),
-  variante('Blessures en moins', nommerChamps(z.strictObject({
-    ...champsDeLAttenuation, mode: z.literal('blessures'), dice: diceSpecSchema,
-  }), { ...metaDeLAttenuation, dice: { label: 'Blessures en moins' } })),
-  /** DPG 34 l.173 */
-  variante('Blessures plafonnées', nommerChamps(z.strictObject({
-    ...champsDeLAttenuation, mode: z.literal('plafond'), blessures: z.int().min(1),
-  }), { ...metaDeLAttenuation, blessures: { label: 'Blessures au plus, à chaque fois' } })),
-  variante('Blessures divisées', nommerChamps(z.strictObject({
-    ...champsDeLAttenuation, mode: z.literal('diviser'), par: z.int().min(2), groupe: ref(ouReserve(idDe('groupe', CIBLE_D_APPARTENANCE, { nue: true }), ARG_TEMPLATE)),
-  }), { ...metaDeLAttenuation, par: { label: 'Blessures divisées par' }, groupe: { label: 'infligées par' } })),
-]);
 /** Le premier État gagné, la première Blessure Critique subie, ou le premier Test de Psychologie, de la période : un de
  *  moins. CRB 021 l.624 ; ADE II 04 l.485, l.503 ; RM 48 l.153 */
 const champsDuPremierEvite = { op: z.literal('premierEvite'), periode: periodeDuPremierEviteSchema };
@@ -98,8 +67,8 @@ export const modDesActivitesSchema = variante('Activités', nommerChamps(z.stric
 export const modDAttributPassifSchema = z.discriminatedUnion('attr', [...autresModsDAttribut, modDesActivitesSchema, modDesBlessuresPassifSchema]);
 export const modDAttributExecuteSchema = z.discriminatedUnion('attr', [...autresModsDAttributExecutes, modDesBlessuresExecuteSchema]);
 
-/** Une perte PERMANENTE de Caractéristique. MSRC 16 l.94-103 */
-export const perteDeCaracteristiqueSchema = nommerChamps(z.strictObject({ op: z.literal('charDamage'), characteristic: charKeySchema, amount: formulaSchema }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } });
+/** Une perte de Caractéristique, définitive sauf `regain` (`Combatant.caracteristiquesPerdues`). MSRC 16 l.94-103 ; LRCC 23 l.303 */
+export const perteDeCaracteristiqueSchema = nommerChamps(z.strictObject({ op: z.literal('charDamage'), characteristic: charKeySchema, amount: formulaSchema, regain: regainDeCaracteristiqueSchema.optional() }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, regain: { label: 'ce qu’elle regagne' } });
 export const sorteDAcquisSchema = enumNomme({ talent: 'un Talent', competence: 'une Compétence' });
 export const metaDuModDeMouvement = { op: { label: 'opération' }, mod: { label: 'Mouvement (±)' } } as const;
 /** Passif de trait, mutation, talent, État ou d'effet posé : un nombre déjà résolu, qui n'abaisse pas le Mouvement sous

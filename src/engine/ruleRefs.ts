@@ -247,6 +247,7 @@ export const TESTS_DE_REGLE = {
   'guerison-des-blessures': ['aide-medicale'],
   'traitement-des-maladies': ['protection-du-soignant'],
   'creation-d-artefact': ['enchanter', 'achever-la-magie', 'achever-l-ouvrage'],
+  serrures: ['loquet', 'classique', 'securisee', 'coffre', 'blindee'],
   'sort-de-contact': ['toucher'],
 } as const satisfies Partial<Record<IdsParEspace['regles.json'], readonly string[]>>;
 

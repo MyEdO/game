@@ -159,6 +159,8 @@ import { fenetreDIncantation } from './fenetreDIncantation';
 
 export interface DeDuTest {
   d100: number;
+  /** Le dé écarté d'un Test jeté deux fois (`CibleMesuree.deEcarte`). VDM 07 l.422 */
+  ecarte?: number;
   dr: number | null;
   reussi: boolean;
   verdict: VerdictDuJet;
@@ -914,7 +916,7 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, annonce: 
     cible: masque ? null : seuilDuDe,
     ...(!r && c !== null ? { annonce: { target: c, drComptes } } : {}),
     jet: r && masque !== 'roll' ? {
-      d100: r.roll, dr, reussi, verdict: reussi ? 'reussite' : 'echec',
+      d100: r.roll, ...(r.deEcarte ? { ecarte: r.deEcarte } : {}), dr, reussi, verdict: reussi ? 'reussite' : 'echec',
       ...(dr !== null && !seuil && palierDuJet(dr, r.roll, cat) === 'stupefiant' ? { stupefiant: true } : {}),
       ...(forcee ? { forcee: true } : {}),
       ...(r.sansDe ? { sansDe: true } : {}),

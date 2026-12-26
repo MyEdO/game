@@ -28,10 +28,10 @@ export function acheterAuPanier(get: Get, id: string): void {
 
 /** Les choix qui composent le Troc `d` dans l'échoppe ouverte de l'état `s`, puis le concluent (`marchand.troquer`),
  *  chacun en arguments de `fenetreChoisir`. */
-export function choixDuTroc(s: Pick<Jeu, 'party' | 'gameTime'>, d: DemandeDeTroc): ArgumentsDuChoix[] {
+export function choixDuTroc(s: Pick<Jeu, 'party' | 'gameTime' | 'merchant'>, d: DemandeDeTroc): ArgumentsDuChoix[] {
   const hero = garanti(s.party.find((h) => h.id === d.giveHeroId), d.giveHeroId, 'héros cédant');
   return [
-    ['marchand', 'trocCeder', exemplaireCede(hero, d.giveArticle, s.gameTime)],
+    ['marchand', 'trocCeder', exemplaireCede(hero, d.giveArticle, s)],
     ['marchand', 'trocRecevoir', d.getStockId],
     ['marchand', 'trocQuantite', d.getCount ?? 1],
     ['marchand', 'troquer', true],

@@ -47,8 +47,8 @@ import {
   raffinementDeCatalogue,
   recordDIds,
   ref,
-  refOuSpec,
   refs,
+  refOuSpec,
   refTypee,
   specDe,
   type LecturesDuRaffinement,
@@ -528,6 +528,8 @@ export const weaponSchema = nommerChamps(z.strictObject({
   indirect: z.boolean().optional(),
   /** LDB 62 l.278 */
   bladed: z.boolean().optional(),
+  /** VDM 06 l.315, l.484 */
+  typesDeDegats: refs('damageType', { min: 1 }).optional(),
   /** LDB 47 */
   organicProjectile: z.boolean().optional(),
   /** LDB 48 l.134 ; LRCC 23 l.245 */
@@ -545,6 +547,7 @@ export const weaponSchema = nommerChamps(z.strictObject({
   perteSansEquipe: { label: 'Perte sans équipe' },
   indirect: { label: 'Tir indirect' },
   bladed: { label: 'Arme à lame' },
+  typesDeDegats: { label: 'Types de ses Dégâts', texte: { regime: 'technique' } },
   organicProjectile: { label: 'Projectile organique' },
   matiere: { label: 'Matière' },
   hands: { label: 'Mains' },

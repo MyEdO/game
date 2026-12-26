@@ -374,7 +374,7 @@ describe('un Sort à plusieurs zones', () => {
 
 describe('la scène quittée garde ses zones', () => {
   const depart = [{ id: 'depart', kind: 'heroStart', pos: { x: 6, y: 5 } }] as unknown as Scene['entities'];
-  const TERTRE = sortDeZone('tertre-de-fixture', { kind: 'clock', value: 90, unit: 'minutes' }, { sol: { hauteurM: 5 } });
+  const TERTRE = sortDeZone('tertre-de-fixture', { kind: 'clock', value: 90, unit: 'minutes' }, { sol: { hauteurM: { metres: 5 } } });
   poserLesSorts(TERTRE);
   /** Le groupe a posé `sort` dans la première des deux scènes de sa campagne, puis l'a quittée. */
   const quitter = (sort: { id: string }): { banc: Banc; ici: string; aller: (id: string) => void } => {

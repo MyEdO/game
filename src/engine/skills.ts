@@ -8,6 +8,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import {
   Combatant,
   CharKey,
+  CHAR_LABELS,
   estCharKey,
   montantAffiche,
   verser,
@@ -171,25 +172,26 @@ export function remplacementsOuverts(c: Combatant, adversaire: Combatant | undef
   return [...retenus(passiveMods(c, cat), false), ...retenus(passifsDesSortsDe(c, adversaire), true)];
 }
 
-/** La Compétence que `c` emploie à la place de celle, ou de la Caractéristique, du `sujet` (op passive `competenceALaPlace`) :
- *  la meilleure des siennes, si elle vaut mieux ou si celle du Test lui manque, et le passif qui l'ouvre. Le Test garde
- *  les modificateurs de sa propre Compétence (maison). SOURCE UNIQUE.
- *  VDM 13 l.469-485 */
-export function competenceEmployee(c: Combatant, sujet: SujetContextualise, cat: Catalogue = catalogueDuProcessus()): { skill: RefDesignee; passif: PassiveMod } | undefined {
-  const { skill, characteristic, psych, adversaire } = sujet;
-  const offertes = remplacementsOuverts(c, adversaire, cat).flatMap(({ op, passif }) => (hasSkillAdvance(c, op.skill, cat)
-    && op.tests.some((x) => (x.psych === undefined || x.psych.id === psych) && (x.skill ? !!skill && competenceCouverte(x.skill, skill, cat) : !skill && x.characteristic === characteristic))
-    ? [{ skill: op.skill, passif }] : []));
+/** Ce que `c` emploie à la place de la Compétence, ou de la Caractéristique, du `sujet` (op passive `competenceALaPlace`), et
+ *  le passif qui l'ouvre : la Caractéristique imposée, sinon la meilleure de ses Compétences, si elle vaut mieux ou si celle
+ *  du Test lui manque. Le Test garde les modificateurs de sa propre Compétence (maison). SOURCE UNIQUE. VDM 13 l.469-485 ; LDB 48 l.353 ; HEPG 37 l.101 */
+export function competenceEmployee(c: Combatant, sujet: SujetContextualise, cat: Catalogue = catalogueDuProcessus()): { teste: TestDesigne; passif: PassiveMod } | undefined {
+  const { skill, characteristic, psych, etat, adversaire } = sujet;
+  const offertes = remplacementsOuverts(c, adversaire, cat).flatMap(({ op, passif }) => ((!op.skill || hasSkillAdvance(c, op.skill, cat))
+    && op.tests.some((x) => (x.psych === undefined || x.psych.id === psych) && (x.etat === undefined || x.etat.id === etat) && (x.skill ? !!skill && competenceCouverte(x.skill, skill, cat) : !skill && x.characteristic === characteristic))
+    ? [{ teste: op.skill ? { skill: op.skill } : { characteristic: garanti(op.characteristic, c.id, 'Caractéristique imposée') }, passif }] : []));
   if (!offertes.length) return undefined;
+  const imposee = offertes.find((o) => !o.teste.skill);
+  if (imposee) return imposee;
   const contexte = contexteDuNiveau(c, sujet, undefined, cat);
-  const meilleure = maxBy(offertes, (o) => niveauAuTest(c, { skill: o.skill }, contexte, cat));
+  const meilleure = maxBy(offertes, (o) => niveauAuTest(c, o.teste, contexte, cat));
   return meilleure && ((skill && !tientEnPropre(c, skill, cat, sujet.contexte, adversaire)) || meilleure.value > niveauAuTest(c, sujet, contexte, cat)) ? meilleure.item : undefined;
 }
 
-/** Ce que `c` teste vraiment au `sujet` : la Compétence qu'il emploie à sa place (`competenceEmployee`), sinon lui-même. */
+/** Ce que `c` teste vraiment au `sujet` : ce qu'il emploie à sa place (`competenceEmployee`), sinon lui-même. */
 export function sujetEmploye(c: Combatant, sujet: SujetContextualise, cat: Catalogue = catalogueDuProcessus()): SujetDuJet {
   const employee = competenceEmployee(c, sujet, cat);
-  return employee ? { skill: employee.skill } : sujet;
+  return employee?.teste ?? sujet;
 }
 
 /** Valeur de test d'un personnage pour une compétence ou une caractéristique. Mêmes modulations qu'en
@@ -239,7 +241,7 @@ export function contexteDuTesteur(c: Combatant, sujet: Pick<EtatTestCtx, 'vsGrou
  *  Lustria 83 l.17 */
 function modificateursDeSituation(c: Combatant, sujet: SujetContextualise, cat: Catalogue): ModLine[] {
   if (!sujet.modificateurs?.length) return [];
-  const cc = contexteDuTesteur(c, { ...sujet, autrePartie: sujet.adversaire?.id }, cat);
+  const cc = contexteDuTesteur(c, { ...sujet, autrePartie: sujet.adversaire?.id ?? sujet.autrePartie }, cat);
   return sujet.modificateurs
     .filter((m) => m.when === undefined || evalCondition(m.when, cc, cat))
     .map((m) => ({ label: m.label, value: valeurSansTirage(m.mod, c, cat), famille: 'jet' as const, ref: regleDuModificateur(m.mod) }));
@@ -263,9 +265,9 @@ export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { c
 
 /** Ce que les États et les effets lisent d'un Test, hors de ce qui le teste : la maladie et le Trait auxquels il résiste,
  *  son contexte, le Domaine d'une incantation, la menace qu'il écarte, et l'`adversaire`, la fiche face à qui il se joue. LDB 16 l.13 ; LDB 09 l.126 ; HEPG 16 l.42 */
-type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups' | 'vsCulte' | 'psychGroups' | 'domaine' | 'menace' | 'vsStatus' | 'monde'> & { adversaire?: Combatant };
-export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, adversaire, vsStatus, monde }: PorteeDuSujet): EtatTestCtx =>
-  ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie: adversaire?.id, vsStatus, monde });
+type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups' | 'vsCulte' | 'psychGroups' | 'domaine' | 'menace' | 'vsStatus' | 'competenceAdverse' | 'monde' | 'etat' | 'autrePartie'> & { adversaire?: Combatant };
+export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie, adversaire, vsStatus, competenceAdverse, monde, etat }: PorteeDuSujet): EtatTestCtx =>
+  ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie: adversaire?.id ?? autrePartie, vsStatus, competenceAdverse, monde, etat });
 
 export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'valeur'>;
 
@@ -298,13 +300,13 @@ export function testValueParts(
   if (!ref && !characteristic) return []; // ni compétence ni caractéristique : `testValue` rend 0
   const skill = ref?.id;
   const employee = competenceEmployee(c, sujet, cat);
-  const ck = effectiveSkillCharKey(c, employee ?? sujet, undefined, cat);
+  const ck = effectiveSkillCharKey(c, employee?.teste ?? sujet, undefined, cat);
   const out: ModLine[] = [];
   const contexte = contexteDuNiveau(c, sujet, sense, cat);
   out.push(...testStatePenaltyParts(c, skill, contexte, cat)); // LDB 16 l.13, l.105
   if (employee) out.push({
-    ...passivePartLine(employee.passif, skillBaseValue(c, { skill: employee.skill }, cat) - skillBaseValue(c, sujet, cat), cat),
-    label: t('sk.aLaPlace', { competence: refLabel('skills', employee.skill, undefined, cat) }),
+    ...passivePartLine(employee.passif, skillBaseValue(c, employee.teste, cat) - skillBaseValue(c, sujet, cat), cat),
+    label: t('sk.aLaPlace', { competence: employee.teste.skill ? refLabel('skills', employee.teste.skill, undefined, cat) : CHAR_LABELS[employee.teste.characteristic] }),
   });
   out.push(...skillModParts(c, ref, sense, cat));
   for (const m of passiveTestModParts(c, ck, contexte, cat)) out.push(passivePartLine(m, montantDuTestMod(m), cat));

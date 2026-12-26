@@ -323,6 +323,8 @@ function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Joue
   const { opsCtx, poses } = preparerPorte(n);
   // Un Test d'équipage se jette par les marins, jamais par le sujet : hors de la classe (`ouvrirLeTestDEquipage`, `reparation-temporaire.hors-store.test.ts`).
   if (n.node.test.crewTestType) return { jouee: false, poses };
+  // Le geste qui vise un adversaire ne s'offre qu'au combat (`ciblesDuGesteOffert`) : hors de la classe (`objets-changes-par-un-sort.hors-store.test.ts`).
+  if ([...descenteVers(n)].some(({ o }) => (o as Partial<Extract<GameOp, { op: 'gesteOffert' }>>).viseUnAdversaire)) return { jouee: false, poses };
   // Le Test que l'auteur d'une manœuvre jette, et ce qui s'y tient, se jouent en combat : hors de la classe (`combat/danse-de-l-epee.hors-store.test.ts`).
   if ([...descenteVers(n)].some(({ o }) => (o as Partial<Noeud['node']>).test?.jeteur) || n.node.test.jeteur) return { jouee: false, poses };
   const sujet = get().party[2];
@@ -366,13 +368,17 @@ function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Joue
       return { jouee: true, poses };
     }
     case 'gesteOffert': {
-      // L'effet porteur du nœud, posé sur le sujet comme l'op `gesteOffert` le pose, puis joué.
-      const effet: ActiveEffect = { label: n.entryId, bonus: 0, duration: { scale: 'clock', until: get().gameTime + 60 }, gesteOffert: { flow: n.node as NonNullable<ActiveEffect['gesteOffert']>['flow'], minutes: 10 }, source: opsCtx.source! };
+      // L'effet porteur du nœud, posé sur le sujet comme l'op `gesteOffert` le pose, puis joué ; celui d'une zone ou d'une aura, au nom
+      // de qui la tient, à la porte du lancer.
+      const tenu = [...descenteVers(n)].some(({ o }) => ['zone', 'aura'].includes((o as { op?: string }).op ?? ''));
+      const node = tenu && branchesVides ? { ...n.node, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } : n.node;
+      const effet: ActiveEffect = { label: n.entryId, bonus: 0, duration: { scale: 'clock', until: get().gameTime + 60 }, gesteOffert: { flow: node as NonNullable<ActiveEffect['gesteOffert']>['flow'], minutes: 10 }, source: opsCtx.source! };
       set({ party: get().party.map((c) => (c.id === 'h3' ? { ...c, activeEffects: [...(c.activeEffects ?? []), effet] } : c)) as never });
       const porteur = get().party[2];
       const [porte] = gestesDesEffets(porteur);
       if (!porte) throw new Error('porte `gesteOffert` sans geste porté : l’entité porteuse manque au nœud');
-      lancerLeGesteOffert(get, set, porteur, porte, undefined);
+      lancerLeGesteOffert(get, set, porteur, tenu ? { ...porte, de: porteur.id } : porte, undefined);
+      if (tenu) imposerLIssue(issue);
       return { jouee: true, poses };
     }
     case 'scene': {
@@ -441,6 +447,10 @@ const figerLeGroupeAdverse = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.
     return { ...op, cible: { id: 'humain' } };
   }) } })) as Noeud['node'] });
 
+/** L'auteur que l'échéance d'un Sort porte jusqu'à sa suite (`sorts-de-la-parole.hors-store.test.ts`), nommé avant de passer à la porte. LDB 48 l.669 */
+const nommerLAuteurOublie = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.node, (f) => (f.kind !== 'effet' || f.effet.type !== 'ops' ? f
+  : { ...f, effet: { ...f.effet, ops: f.effet.ops.map((o): GameOp => (o.op === 'detourneDeLAuteur' && o.connu === undefined ? { ...o, connu: 'h1' } : o)) } })) as Noeud['node'] });
+
 /** Ce qu'un site produit quand on le joue d'un bout à l'autre. `branchesVides` rejoue le MÊME site
  *  avec des branches neutralisées : c'est le TÉMOIN auquel la course réelle se compare. */
 function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean }):
@@ -496,7 +506,7 @@ describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur
       for (const issue of [true, false]) {
         const site = `${brut.fichier} ${brut.entryId}${brut.chemin} [${issue ? 'reussite' : 'echec'}]`;
         try {
-          const n = noeudDeLaPrise(figerLeGroupeAdverse(designerLaCible(composerLAdhesion(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' }))))));
+          const n = noeudDeLaPrise(nommerLAuteurOublie(figerLeGroupeAdverse(designerLaCible(composerLAdhesion(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' })))))));
           const reel = jouerUnSite(n, issue);
           if (!reel.jouee) { gatesFermees.push(site); continue; }
           ouvertsParFichier.set(n.fichier, (ouvertsParFichier.get(n.fichier) ?? 0) + 1);

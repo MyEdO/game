@@ -46,6 +46,7 @@ import {
   porteurParId,
   betesEntretenues,
 } from './monde/combatants';
+import { aCouvertDuPoint } from './monde/lineOfSight';
 import { prisesDuRound, zonesEnJeu, type PriseDeZone } from './monde/zones';
 import { jouerLaPriseDeZone, jouerLesFinsDEffet } from './combat/triggeredTest';
 import { jouerLEscaladeDesTraumas, offrirLesProlongations } from './combat/roundHooks';
@@ -109,7 +110,7 @@ export interface RepriseEntretienDesRounds {
 
 /** Les effets de fin de Round des États de `c` et de ses effets actifs. */
 function effetsDEtatEnFinDeRound(c: Combatant, cat: Catalogue): EffetDEtatEnFinDeRound[] {
-  return [...sourcesDEtats(c, cat), ...sourcesDesEffetsActifs(c)].flatMap(({ effects, stacks, condition, actif }) =>
+  return [...sourcesDEtats(c, cat), ...sourcesDesEffetsActifs(c, cat)].flatMap(({ effects, stacks, condition, actif }) =>
     effects.filter((effet) => effet.trigger === 'onRoundEnd').map((effet) => ({ effet, stacks: stacks ?? 1, ...(condition ? { condition } : {}), ...(actif ? { actif } : {}) })));
 }
 
@@ -118,9 +119,9 @@ function infligeDesDegats({ effet }: EffetDEtatEnFinDeRound): boolean {
 }
 
 /** Sans péril (agonie ou dégâts), un effet ne joue hors combat que s'il porte un Test, lève un effet durable
- *  (`leverLEffetDurable`) ou dit sa conduite hors des Rounds de combat (Condition `roundDeCombat`). #1877 ; #6156 */
+ *  (`leverLEffetDurable`), agit sur le décor (`feuDuDecor`) ou dit sa conduite hors des Rounds de combat (Condition `roundDeCombat`). #1877 ; #6156 */
 function joueSansPeril({ effet }: EffetDEtatEnFinDeRound): boolean {
-  return flowHasTest(effet.flow) || flowPorteUneOp(effet.flow, (op) => op.op === 'leverLEffetDurable') || flowLitLaCondition(effet.flow, 'roundDeCombat');
+  return flowHasTest(effet.flow) || flowPorteUneOp(effet.flow, (op) => op.op === 'leverLEffetDurable' || op.op === 'feuDuDecor') || flowLitLaCondition(effet.flow, 'roundDeCombat');
 }
 
 /** Le Round ouvre-t-il à `c` le Test de sortie d'un État qu'un soin retire, dont la fenêtre offre ce soin
@@ -212,7 +213,7 @@ function prisesDesZones(get: Get, p: PorteurDesRounds): PriseDeZone[] {
   const c = party.find((h) => h.id === p.id);
   if (!c) return [];
   const groupe = party.map((h) => ({ ...h, pos: partyPos }));
-  return zonesEnJeu(get()).flatMap((z) => prisesDuRound(z, groupe, scene, catalogue)).filter((x) => x.cible.id === p.id).map((x) => ({ ...x, cible: c }));
+  return zonesEnJeu(get()).flatMap((z) => prisesDuRound(z, groupe, scene, catalogue, undefined, (h, p) => aCouvertDuPoint(scene, h, p, catalogue))).filter((x) => x.cible.id === p.id).map((x) => ({ ...x, cible: c }));
 }
 
 /** Combien des `rounds` Rounds qui restent jusqu'à la minute `fin` le porteur `p` a encore à vivre (`PorteurDesRounds.vecu`). */

@@ -235,7 +235,7 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
     const avecLicence = (competent: boolean): Combatant => {
       const h = heros('A', '5e');
       if (competent) h.skills = [...h.skills, { ...skill!, characteristic: 'intelligence', advances: 5 }];
-      applyOps(h, [{ op: 'giveTrapping', objet: { id: licence.objet.id } }], { auteurId: null, idNeuf: idsDeTest, label: 'Licence' });
+      applyOps(h, [{ op: 'giveTrapping', objet: { id: licence.objet!.id } }], { auteurId: null, idNeuf: idsDeTest, label: 'Licence' });
       return h;
     };
     const faveurs = (d100: number, competent = true) => {

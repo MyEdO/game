@@ -33,6 +33,7 @@ import type { JetDeSource } from './rollSeam';
 import type { IdDeCompagnie } from './designations';
 import type { CreatorDraft, StepId } from './creation/brouillon';
 import type { GesteDuBrouillon } from './creation/vueDeLaCreation';
+import type { Dir8 } from '../geometry/dir8';
 
 export interface MachinerieDuNoyau {
   // ── Ids du monde ──
@@ -122,7 +123,7 @@ export interface MachinerieDuNoyau {
   /** Test Étendu SÉQUENTIEL (LDB 12) : ouvre le flux (ex. crocheter DR 5) ; un Round à la fois. */
   ouvrirLeTestEtendu: (opts: Omit<CibleMesuree, 'forcee' | 'drDAvantage'> & { actorId: IdDeCombattant; label: string; skillLabel: string; skill?: PendingExtendedTest['skill']; characteristic?: CharKey; drCible: number; tentativesMax?: number; flag?: string; support?: SupportDetail; aidants?: PendingExtendedTest['aidants']; candidats?: CandidatDuTest[]; outcome?: PendingExtendedTest['outcome']; minutesParRound?: number; contexte?: PendingExtendedTest['contexte']; stake?: StakeRef; suite?: Flow }) => void;
   /** Enfoncer une porte à PLUSIEURS (EDO Appendice 2) : ouvre le flux (objet BE/B) ; chacun frappe. */
-  enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; heroIds: IdDeHeros[]; flag?: string; suite?: Flow }) => void;
+  enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; heroIds: IdDeHeros[]; flag?: string; verrou?: string; suite?: Flow }) => void;
   orienterLesCombattants: () => void;
   orienterSelonLeChemin: (id: IdDeCombattant, path?: Pt[] | null) => void;
   orienterVers: (qui: Combatant, autre: Combatant) => void;
@@ -168,8 +169,8 @@ export interface MachinerieDuNoyau {
    *  (>0 = tribord/droite, <0 = bâbord/gauche) → re-mappe d'un coup TOUS ses arcs de bordée. */
   virerLeNavire: (shipId: IdDeCombattant, turnSteps: number) => void;
   /** Avance la coque `shipId` ET son équipage (à bord, formation rigide) de `cases` tuiles le long du cap
-   *  courant (`capEnCombat`, MDG 13). Clampe aux bornes de scène. Renvoie les cases réellement parcourues. */
-  avancerLeNavire: (shipId: IdDeCombattant, cases: number) => number;
+   *  courant (`capEnCombat`, MDG 13), ou `vers` où un courant l'entraîne (MDG 13 l.524). Clampe aux bornes de scène. Renvoie les cases réellement parcourues. */
+  avancerLeNavire: (shipId: IdDeCombattant, cases: number, vers?: Dir8) => number;
   // ── Effets de scène ──
   ouvrirLeMarchand: (entityId: IdDEntiteDeScene) => void;
   /** Remet un document : l'estampille d'une remise neuve (`remise`). */

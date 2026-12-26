@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
@@ -29,7 +30,8 @@ import { vivresAssuresParmi } from '../engine/provisions';
 import { campOf } from '../engine/relations';
 import { possesses } from '../engine/skills';
 import { drFixe } from '../engine/tests.testkit';
-import { degatsDeLEtatIgnores, immuneToSpellDomain } from '../engine/traits/dispatch';
+import { incomingDamageNullified } from '../engine/mitigation';
+import { immuneToSpellDomain } from '../engine/traits/dispatch';
 import { sommeDesModificateursDR, type Combatant, type ItemInstance } from '../engine/types';
 import { texteAuJournal } from '../hote/journal';
 import { PASSE } from './laissezPasser.testkit';
@@ -91,12 +93,12 @@ function jouerLeGeste(b: Banc, id: string): void {
 const TEST_DE = (c: Combatant, quoi: string, b: Banc, milieu?: 'rural' | 'urbain') => incomingTestLines(c, { skill: { id: quoi } }, milieu as never, cat(b));
 
 describe('la Magie mineure', () => {
-  it.each(COEURS)('Alerte sonde l’objet visé (%s)', (c) => {
+  it.each(COEURS)('Alerte dit le danger de l’objet visé, sans l’identifier (%s)', (c) => {
     const b = ouvrir(c, [mage({ items: [objet('dague'), { ...objet('hallebarde'), identified: false }] }), pion('e', 'ennemi', 20)]);
     lancer(b, 'alerte', { objet: 'dague' });
-    expect(dites(b)).toContain('ne cache rien');
+    expect(dites(b)).toContain('ni poison ni piège');
     lancer(b, 'alerte', { objet: 'hallebarde' });
-    expect(lu(b, 'mage').items!.map((i) => i.magicKnown)).toEqual([undefined, true]);
+    expect(lu(b, 'mage').items!.map((i) => i.identified)).toEqual([undefined, false]);
   });
 
   it('Amitié animale lie une bête plus petite que soi, et elle seule', () => {
@@ -129,6 +131,7 @@ describe('la Magie mineure', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 20)], { ambiance: 'exterieur' });
     const zone = () => b.getState().battle!.zones![0];
     lancer(b, 'feux-follets', { choix, centre: { x: 10, y: 5 }, rayon: 1 });
+    while (b.getState().pendingZoneADeplacer) commitPlacedZone(b.getState, b.setState, { x: 10, y: 5 });
     expect(sceneLightSources(b.getState()).map((l) => l.radiusTiles)).toContain(rayon);
     jouerLeGeste(b, 'feux-follets');
     commitPlacedZone(b.getState, b.setState, { x: 14, y: 5 });
@@ -197,6 +200,12 @@ describe('la Magie des Arcanes', () => {
     expect(b.getState().scene!.entities[0].pos).toMatchObject({ x: 20, y: 3 });
     const spell = effectiveSpellOf({ spellId: 'deplacement-d-objet' } as never, lu(b, 'mage'), cat(b))!;
     expect(castTargetBlock(b.getState, lu(b, 'mage'), spell as never, lu(b, 'e'))?.refus.motif).toBe('sansObjetVise');
+  });
+
+  it.each([[5, 12], [90, 8]] as const)('Déplacement d’objet : l’adversaire au contact de l’objet le retient d’un Test opposé ; à %i en Force, il finit en %i (LDB 47 l.400)', (force, x) => {
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 8, { pos: { x: 8, y: 4 }, characteristics: { force } } as never), pion('loin', 'ennemi', 25)], { entities: [prop('caisse', 'caisse', 8, 3)] });
+    lesDesA(50, 50, () => lancer(b, 'deplacement-d-objet', { decor: 'caisse', cap: 'E', dr: 2 }));
+    expect(b.getState().scene!.entities[0].pos).toMatchObject({ x, y: 3 });
   });
 
   it('Pont jette un sol sur l’eau, puis l’eau revient', () => {
@@ -297,7 +306,7 @@ describe('les Domaines', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 8)]);
     lancer(b, 'l-egide-d-aqshy');
     for (const id of ['mage', 'e']) applyOps(lu(b, id), [{ op: 'condition', id: { id: 'en-flammes' } }] as never, { idNeuf: idsDeTest, auteurId: null, catalogue: cat(b) } as never);
-    expect(['mage', 'e'].map((id) => { const c = lu(b, id); return [hasCondition(c, 'en-flammes', cat(b)), degatsDeLEtatIgnores(c.traits, 'en-flammes', cat(b)), immuneToSpellDomain(c.traits, 'feu', cat(b))]; })).toEqual([[false, true, false], [true, false, false]]);
+    expect(['mage', 'e'].map((id) => { const c = lu(b, id); return [hasCondition(c, 'en-flammes', cat(b)), incomingDamageNullified(c, { types: ['feu'], magique: false, provenance: 'autre' }, cat(b)), immuneToSpellDomain(c.traits, 'feu', cat(b))]; })).toEqual([[false, true, false], [true, false, false]]);
   });
 
   it('Purification embrase la zone, décor compris, et rien au-delà', () => {

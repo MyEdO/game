@@ -35,10 +35,14 @@ export function consumeActiveFlag(c: Combatant, flag: ActiveFlag): string | null
   return porteur.label;
 }
 
+/** Un effet de `c` lui laisse-t-il refaire son tirage sur la table `tableId` ? DSLF 022 l.11 */
+export const relanceDeTable = (c: Combatant, tableId: string): boolean =>
+  effetsAgissants(c).some((e) => e.regimeDeRelance?.tables?.some((id) => id === tableId));
+
 /** Ce qu'une relance gratuite lit du jet, hors de sa Compétence : l'attaque qu'il porte, manquée ou non, s'il est déjà
  *  relancé, le Trait Psychologique (id) auquel il résiste, et le Domaine (id) du Sort dont il sert le lancer. PDTC 35 l.13 ;
  *  LDB 12 l.40 ; HEPG 09 l.158 ; HEPG 40 */
-export interface JetARelancer { readonly attaque?: { readonly manquee: boolean }; readonly relance?: boolean; readonly psych?: string; readonly domaine?: string }
+export interface JetARelancer { readonly attaque?: { readonly manquee: boolean }; readonly relance?: boolean; readonly psych?: string; readonly domaine?: string; readonly enVoyage?: boolean; readonly dAutrui?: boolean }
 
 /** L'effet de relance gratuite de `c` qui vaut pour un Test de la Compétence `competence` (id), raté si `echec`, le jet
  *  `jet` : un effet sans restriction vaut pour tout Test, un effet sans
@@ -49,7 +53,7 @@ export interface JetARelancer { readonly attaque?: { readonly manquee: boolean }
 export function relanceGratuite(c: Combatant, competence: string | undefined, echec: boolean, jet: JetARelancer = {}): ActiveEffect | undefined {
   const valent = effetsAgissants(c).filter((e) => {
     const regime = e.regimeDeRelance;
-    if (!e.freeReroll || e.relanceContreLui || regime?.jouee || (regime?.cadence && jet.relance) || (regime?.attaque && !jet.attaque)) return false;
+    if (!e.freeReroll || e.relanceContreLui || regime?.jouee || (regime?.cadence && jet.relance) || (regime?.attaque && !jet.attaque) || (regime?.enVoyage ? !jet.enVoyage : jet.dAutrui)) return false;
     return (echec || !e.relanceSurEchecSeulement || (!!regime?.attaque && !!jet.attaque?.manquee))
       && (!e.domainesDeRelance || (jet.domaine !== undefined && e.domainesDeRelance.includes(jet.domaine)))
       && (!e.competencesDeRelance || (competence !== undefined && e.competencesDeRelance.includes(competence)))
@@ -73,11 +77,15 @@ export function freeRerollOf(c: Combatant | null | undefined, competence: string
   return !!c && relanceGratuite(c, competence, echec, jet) !== undefined;
 }
 
-/** Joue la relance gratuite `e` de `c` : éteinte, ou à cadence, jouée pour ce Round (`round`) ou laissée ouverte. Rend si
+/** Joue la relance gratuite `e` de `c` : éteinte, ou à cadence, jouée pour ce Round (`round`) ou laissée ouverte ; d'une réserve, retirée des `restantes`. Rend si
  *  elle s'est éteinte. PDTC 35 l.13 ; EDOC 13 l.481 */
 export function consommerLaRelance(c: Combatant, e: ActiveEffect): boolean {
   if (e.regimeDeRelance?.cadence) {
     if (e.regimeDeRelance.cadence === 'round') e.regimeDeRelance = { ...e.regimeDeRelance, jouee: true };
+    return false;
+  }
+  if ((e.regimeDeRelance?.restantes ?? 0) > 1) {
+    e.regimeDeRelance = { ...e.regimeDeRelance, restantes: e.regimeDeRelance!.restantes! - 1 };
     return false;
   }
   c.activeEffects = (c.activeEffects ?? []).filter((x) => x !== e);

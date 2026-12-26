@@ -2,7 +2,7 @@
  * LES MILIEUX D'UN SITE DE LA CARTE (MyEdO/game#7466) : ce que lisent les règles du terrain où se tient un lieu ou une
  * route, déclaré par sa région ou dessiné par le décor de son cadre, et l'eau de ses routes ou dessinée à sa portée. PUR. VDM 12 l.147 ; MSRC 04 l.17
  */
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import {
   carreDeLEcart,
   dansLeContour,
@@ -12,7 +12,8 @@ import { longueurHorsDe, traceDansLaMer } from './decorDeCarte';
 import { nourrisParLesSiens, type OpDeSubsistance } from '../engine/provisions';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Combatant } from '../engine/types';
-import { auCadre, cadreDe, milieuxDe, noeudsDuCadre, ouSeTient, placeById, regionDe, type OuSurLaCarte, type WorldMap } from './worldMap';
+import { auCadre, cadreDe, milieuxDe, noeudsDuCadre, ouSeTient, placeById, regionDe, type MapPlace, type OuSurLaCarte, type WorldMap } from './worldMap';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { trouveDans } from '../engine/milieux';
 import { procedureDeLaVoie } from '../engine/coque';
 import type { ActiviteDuTest } from '../engine/flowCore';
@@ -58,7 +59,7 @@ function dessinDuSite(carte: WorldMap, ou: OuSurLaCarte, cat: Catalogue) {
 
 /** Les milieux de terre du site `ou` de la carte `carte` : ceux que déclare sa région (`milieuxDe`) ; sinon ceux que dessinent,
  *  au décor de son cadre (`dessinDuSite`), les zones qui contiennent le lieu ou que touche le tracé de la route, chacune par son
- *  `milieu` ou celui de son motif, hors des eaux (`eauxDessinees`), et celui du terrain nu du décor pour le lieu ou la part de
+ *  `milieu` ou celui de son motif, hors des eaux (`milieuxDessines`), et celui du terrain nu du décor pour le lieu ou la part de
  *  route qu'aucune de ces zones ne couvre. MSRC 04 l.61 ; MyEdO/game#7466 */
 function terresDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] {
   const declares = milieuxDe(carte, regionDe(carte, ou));
@@ -89,9 +90,9 @@ function kmParUnite(carte: WorldMap, noeuds: ReturnType<typeof noeudsDuCadre>): 
 const cotesDe = (points: readonly Point[]): { a: Point; b: Point }[] =>
   (points.length === 1 ? [{ a: points[0], b: points[0] }] : points.slice(1).map((b, i) => ({ a: points[i], b })));
 
-/** Les milieux d'eau que le décor dessine à la `portee` du site `ou` de la carte `carte` : ceux de ses zones et de ses tracés dont
- *  le trait en est à cette distance (`kmParUnite`) ou dont la zone le touche. LDB 10 l.915 ; MyEdO/game#6808 */
-function eauxDessinees(carte: WorldMap, ou: OuSurLaCarte, cat: Catalogue): string[] {
+/** Les milieux que le décor dessine à la portée `porteeDe`, en kilomètres, du site `ou` de la carte `carte` : ceux de ses zones, de ses tracés et de ses poses
+ *  dont le trait en est à cette distance (`kmParUnite`) ou dont la zone le touche ; aucun d'un milieu sans portée. LDB 10 l.915 ; MyEdO/game#6808 */
+function milieuxDessines(carte: WorldMap, ou: OuSurLaCarte, porteeDe: (milieu: EntreeDuDataset<'milieux'>) => number | undefined, cat: Catalogue): string[] {
   const dessin = dessinDuSite(carte, ou, cat);
   if (!dessin) return [];
   const { decor, noeuds, points } = dessin;
@@ -101,9 +102,10 @@ function eauxDessinees(carte: WorldMap, ou: OuSurLaCarte, cat: Catalogue): strin
     const contour = z.contour.map(auCadre);
     return { milieu: z.milieu?.id ?? milieuDuMotif(z.motif, cat), contour, trait: [...contour, contour[0]] };
   });
-  const traces = decor.traces.map((t) => ({ milieu: milieuDuMotif(t.motif, cat), contour: [], trait: t.points.map(auCadre) }));
+  const traces = [...decor.traces, ...decor.poses.map((p) => ({ motif: p.motif, points: [p.pos] }))].map((t) => ({ milieu: milieuDuMotif(t.motif, cat), contour: [], trait: t.points.map(auCadre) }));
   return [...zones, ...traces].flatMap(({ milieu, contour, trait }) => {
-    const portee = entreeDe('milieux', milieu, cat)?.portee;
+    const entree = entreeDe('milieux', milieu, cat);
+    const portee = entree && porteeDe(entree);
     if (!milieu || !portee) return [];
     const rayon = echelle ? portee / echelle : 0;
     return points.some((p) => dansLeContour(p, contour)) || cotesDe(trait).some((t) => site.some((c) => carreDeLEcart(c, t) <= rayon * rayon)) ? [milieu] : [];
@@ -111,12 +113,36 @@ function eauxDessinees(carte: WorldMap, ou: OuSurLaCarte, cat: Catalogue): strin
 }
 
 /** Les milieux d'eau du site `ou` de la carte `carte` : celui dont la `voie` est celle de la route (`MapRoute.voie`),
- *  ou d'une route qui finit au lieu, et ceux que son décor dessine à portée (`eauxDessinees`). LDB 10 l.915 */
+ *  ou d'une route qui finit au lieu, et ceux que son décor dessine à leur portée (`milieuxDessines`). LDB 10 l.915 */
 function eauxDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] {
   if (!carte || !ou) return [];
   const routes = carte.routes.filter((r) => r.voie && ('lieu' in ou ? r.a.id === ou.lieu || r.b.id === ou.lieu : r.id === ou.route));
   const voies = new Set(routes.map((r) => r.voie?.id));
-  return [...new Set([...collectionDuCatalogue('milieux', cat).filter((m) => m.voie && voies.has(m.voie.id)).map((m) => m.id), ...eauxDessinees(carte, ou, cat)])];
+  return [...new Set([...collectionDuCatalogue('milieux', cat).filter((m) => m.voie && voies.has(m.voie.id)).map((m) => m.id), ...milieuxDessines(carte, ou, (m) => m.portee, cat)])];
+}
+
+/** Les lieux de la carte `carte` à `km` au plus, à vol d'oiseau (`kmParUnite`), du lieu `depuis`, lui compris, du plus proche au plus lointain. DSLF 018 l.33 */
+export function lieuxALaRonde(carte: WorldMap, depuis: IdDeLieu, km: number): MapPlace[] {
+  const noeuds = noeudsDuCadre(carte, cadreDe(carte, { lieu: depuis }));
+  const echelle = kmParUnite(carte, noeuds) ?? Infinity;
+  const centre = noeuds.get(depuis);
+  const ecart = (p: MapPlace): number => {
+    const noeud = noeuds.get(p.id);
+    if (p.id === depuis || !centre || !noeud) return p.id === depuis ? 0 : Infinity;
+    const [a, b] = [centre, noeud].map((n) => auCadre(n.pos));
+    return Math.hypot(b.x - a.x, b.y - a.y) * echelle;
+  };
+  return carte.places.map((p) => ({ p, d: ecart(p) })).filter(({ d }) => d <= km).sort((a, b) => a.d - b.d).map(({ p }) => p);
+}
+
+/** Les milieux naturels à `km` au plus du lieu `depuis` de la carte `carte` : les siens (`milieuxAuSite`), ceux de ses voisins (`lieuxALaRonde`), chacun au
+ *  premier lieu qui le porte, et ceux que le décor y dessine ; aucun que des hommes ont bâti (`milieux.json`, `bati`). LDB 48 l.702 */
+export function naturelsALaRonde(carte: WorldMap, depuis: IdDeLieu, km: number, cat: Catalogue): { milieu: string; lieu?: IdDeLieu }[] {
+  const trouves = [
+    ...lieuxALaRonde(carte, depuis, km).flatMap(({ id }) => milieuxAuSite(carte, { lieu: id }, cat).map((milieu) => ({ milieu, lieu: id }))),
+    ...milieuxDessines(carte, { lieu: depuis }, () => km, cat).map((milieu) => ({ milieu })),
+  ].filter(({ milieu }) => !entreeDe('milieux', milieu, cat)?.bati);
+  return trouves.filter((x, i) => trouves.findIndex((y) => y.milieu === x.milieu) === i);
 }
 
 /** Les milieux retenus par carte (`memoByRef`) et catalogue, chaque site sous sa clé. */

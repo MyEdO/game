@@ -51,13 +51,14 @@ export function adjacentWalkable(sc: Scene, target: Pt, from: Pt, cat: Catalogue
 /** PORTÉE D'UN GESTE SUR UNE CHOSE DU CHAMP — SOURCE UNIQUE (#1687) : elle est à portée de `pos` (le
  *  groupe en exploration, le combattant ACTIF en combat) à la portée du contact (`porteeDuContact`, la case
  *  8-adjacente d'une grille), au MÊME étage (`memeNiveau`) ET au sol, où elle est posée (LDB 85 l.437). L'étage fait partie de la portée, il n'en est pas un raffinement : deux
- *  cases superposées sont à distance de Chebyshev 0 et pourtant séparées par un plancher (#800).
+ *  cases superposées sont à distance de Chebyshev 0 et pourtant séparées par un plancher (#800). `allonge` : ce que la main atteint de plus (m,
+ *  `allongeDeLaPrise`). DSLF 018 l.23
  *
  *  Ce prédicat est le MÊME pour ce que la pastille montre, pour ce que le clic joue sur place, pour
  *  ce que `jouerAction` accepte, pour ce que l'abord décide et pour ce qu'un Round permet de
  *  ramasser : l'écrire deux fois, c'est promettre d'un côté ce que l'autre refuse. */
-export function aPorteeDe(scene: Scene | null, pos: Pt & Pick<Combatant, 'altitude'>, ent: Pick<SceneEntity, 'pos' | 'z'>, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !pos.altitude && distanceEntre(echelleDe(scene), pos, ent.pos) <= porteeDuContact(scene) && memeNiveau(scene, pos, { ...ent.pos, z: ent.z }, cat);
+export function aPorteeDe(scene: Scene | null, pos: Pt & Pick<Combatant, 'altitude'>, ent: Pick<SceneEntity, 'pos' | 'z'>, cat: Catalogue = catalogueDuProcessus(), allonge = 0): boolean {
+  return !pos.altitude && distanceEntre(echelleDe(scene), pos, ent.pos) <= Math.max(porteeDuContact(scene), allonge / sceneMetresPerTile(scene)) && memeNiveau(scene, pos, { ...ent.pos, z: ent.z }, cat);
 }
 
 /** Le GROUPE peut-il être posé en `pt`, case de SON étage ? Seule lecture de cette question : le pas du

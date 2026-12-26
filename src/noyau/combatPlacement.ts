@@ -8,7 +8,7 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant } from '../engine/types';
 import { Scene, hauteurDe, heightAt, sansLesEntites } from './monde/scene';
 import { terrainEntree } from './monde/terrain';
-import { openWaterExposure, ouvrirChute } from './combatEffects';
+import { entreesDeLEmission, openWaterExposure, ouvrirChute } from './combatEffects';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { mouvementDeVol } from '../engine/encumbrance';
 import { gradeBetween } from './monde/relief';
@@ -28,7 +28,6 @@ import {
 } from './monde/footprint';
 import { acteursEnJeu, actorIn, corpsDuCouple, corpsEntraines, estSuspendu, inBattleId } from './monde/combatants';
 import { emitCombatEvent } from './combatEvents';
-import type { EntreeDuJournal } from '../engine/journal';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditions';
@@ -41,6 +40,7 @@ import {
   priseDeLaTraversee,
   entreeDeZone,
   traverseeATest,
+  sansLesVapeursChassees,
   zoneEpuisee,
   zonesEnJeu,
   type BattleZone,
@@ -48,7 +48,16 @@ import {
 import { journaliser } from './combatLog';
 import { bus, EVT } from './bus';
 import { pruneSeatAssignments } from './monde/seating';
-import { combatantsWithinRadius, moveEnv, occupied, premiereCaseEnAnneaux, corpsEnPlace, placesEnCercles, seChevauchent } from './monde/combatGeometry';
+import {
+  combatantsWithinRadius,
+  largeurDeLEtendue,
+  moveEnv,
+  occupied,
+  premiereCaseEnAnneaux,
+  corpsEnPlace,
+  placesEnCercles,
+  seChevauchent,
+} from './monde/combatGeometry';
 import { trajetSubi } from './monde/lineOfSight';
 import { jouerLaPriseDeZone } from './combat/triggeredTest';
 import { franchirLesAuras } from './combat/entreeDansLAura';
@@ -257,13 +266,14 @@ export function quitterLesAires(get: Get, set: SetFn, mover: Combatant): void {
   if (leves.length) journaliser(get, set, [...leves.map((e) => finDEffet(mover, e)), ...portes], 'etat', { actorId: mover.id });
 }
 
-/** ÉMETTEUR UNIQUE d'`onDeplacement` : `mobile` et son couple viennent de se déplacer d'eux-mêmes. Rend si l'un de leurs effets a
- *  joué : le déplacement ne s'annule plus. LDB 48 l.647 */
+/** ÉMETTEUR UNIQUE d'`onDeplacement` : `mobile` et ceux qu'il mène (`enMarche`) viennent de se déplacer d'eux-mêmes, ou d'arriver
+ *  hors combat en une scène, en un lieu ou sur une route. Rend si l'un de leurs effets a joué : le déplacement ne s'annule plus.
+ *  LDB 48 l.647 ; VDM 06 l.518 ; ISS 11 l.61 */
 export function emettreLeDeplacement(get: Get, set: SetFn, mobile: Combatant): boolean {
-  const { battle } = get();
-  if (!battle) return false;
-  const lignes: EntreeDuJournal[] = [];
-  const joues = emitCombatEvent('onDeplacement', { get, set, battle, self: mobile, audience: corpsDuCouple(battle, mobile), sink: (entree) => lignes.push(entree) });
+  let joues = 0;
+  const lignes = entreesDeLEmission(get, set, (sink) => {
+    joues = emitCombatEvent('onDeplacement', { get, set, battle: get().battle, self: mobile, audience: enMarche(get(), mobile), sink });
+  });
   journaliser(get, set, lignes, 'etat', { actorId: mobile.id });
   return joues > 0;
 }
@@ -340,7 +350,7 @@ export function subirLaPerteDuSol(get: Get, set: SetFn, avant: Scene, corps: rea
     if (c.dead) continue;
     const perte = hauteurDe(avant, pos) - hauteurDe(scene, pos), sol = terrainSousLeCorps(scene, pos, cat);
     if (perte > 0) tomberOuSePoser(get, set, c, perte);
-    if (sol !== terrainSousLeCorps(avant, pos, cat) && !terrainEntree(sol, cat)?.walkable && !requiredTerrains(c, cat).includes(sol)) immerges.push(c);
+    if (sol !== terrainSousLeCorps(avant, pos, cat) && !terrainEntree(sol, cat)?.walkable && !requiredTerrains(c, cat, () => largeurDeLEtendue(scene, pos)).includes(sol)) immerges.push(c);
   }
   openWaterExposure(get, set, immerges, { mode: 'immersion' });
 }
@@ -349,7 +359,7 @@ export function subirLaPerteDuSol(get: Get, set: SetFn, avant: Scene, corps: rea
  *  zone retirée le perd (`subirLaPerteDuSol`). */
 export function ecrireLesZones(get: Get, set: SetFn, zones: BattleZone[]): void {
   const { battle, scene, party, partyPos } = get();
-  if (battle) set({ battle: { ...battle, zones } });
+  if (battle) set({ battle: { ...battle, zones: sansLesVapeursChassees(zones) } });
   else if (scene) {
     set({ scene: avecLesZonesPosees(scene, zones) });
     if (scene.zonesPosees?.some((z) => !zones.includes(z))) subirLaPerteDuSol(get, set, scene, party.map((c) => ({ c, pos: partyPos })));

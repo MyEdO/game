@@ -59,12 +59,17 @@ describe('schéma des options d’un Sort', () => {
     ], { effects: ops('target', ECHELLE), missile: true })).toEqual([]);
   });
 
-  it('refuse un groupe vide, une option sans objet, un coût nul ou fractionnaire', () => {
+  it('admet une option gratuite, sous la relation de la cible au lanceur', () => {
+    expect(lire([{ condition: { kind: 'relation', who: 'target', is: 'allie' }, options: [{ ...option('a'), dr: 0 }] }])).toEqual([]);
+  });
+
+  it('refuse un groupe vide, une option sans objet, un coût négatif ou fractionnaire, une gratuite sous « chaque »', () => {
     refuse([{}], 'au moins une option');
     refuse([{ prix: [EPUISE], options: [] }], 'au moins une option');
     refuse([{ options: [option('a', {})] }], 'une option change le sort');
     refuse([{ options: [option('a', { sort: {} })] }], 'retirer « sort »');
-    for (const dr of [0, 1.5]) expect(lire([{ options: [{ ...option('a'), dr }] }])).toHaveLength(1);
+    for (const dr of [-1, 1.5]) expect(lire([{ options: [{ ...option('a'), dr }] }])).toHaveLength(1);
+    refuse([{ condition: { kind: 'relation', who: 'target', is: 'allie' }, options: [{ ...option('a', { effects: ops('target', SOIN) }), dr: 0, chaque: true }] }], 'gratuite');
   });
 
   it('admet l’option gratuite d’un groupe à marge, l’épargne et les effets d’attribut joués à la touche ou au lancer (TOS 28 l.5-15)', () => {

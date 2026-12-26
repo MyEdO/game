@@ -15,7 +15,9 @@ import type { WallPart } from '../data/schemas/structureAppearance.types';
 import { coqueDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { depuisBase64 } from '../lib/base64';
 import { garanti } from '../lib/garanti';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { listeEt, t } from '../i18n';
+import { texteDeLaRevelation } from './journal';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
 import type { PlayerText } from '../i18n/playerText';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
@@ -966,7 +968,7 @@ function formesBaties(scene: Scene, cat: Catalogue) {
   const poses = posesDesDecors(scene, cat);
   const idDeLaPose = (pose: (typeof poses)[number]) => pose.entId ?? pose.cle;
   const faces = new Map(poses.flatMap((pose) => {
-    const volume = facesDuDecor(pose.prop, { ancre: pose.ancre, facing: pose.cap, biaisDeg: pose.biaisDeg, baseHeightM: pose.piedM }, metresParCase, cat);
+    const volume = facesDuDecor(pose.prop, { ancre: pose.ancre, facing: pose.cap, biaisDeg: pose.biaisDeg, echelle: pose.echelle, baseHeightM: pose.piedM }, metresParCase, cat);
     return volume ? [[idDeLaPose(pose), volume.map((f) => faceEnVue(f, cat))] as const] : [];
   }));
   const toits = buildRoofs(scene, undefined, cat).map((r) => ({
@@ -1439,7 +1441,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
         }
       : null,
     gestes: b ? null : tranche(gestesDExploration(etat), bornes.gestes),
-    presences: presencesRevelees({ ...etat, catalogue: cat }),
+    presences: presencesRevelees({ ...etat, catalogue: cat }).map(({ faits, ...p }) => (faits ? { ...p, nom: dataLabel(faits.map(texteDeLaRevelation).join(' ')) } : p)),
     exploration: b || !etat.scene
       ? null
       : {

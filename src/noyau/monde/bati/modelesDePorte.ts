@@ -6,14 +6,14 @@ import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
 import { NB_PANS_CINTRE } from './charniere';
 import type { ModeleDePorte } from '../../../data/schemas/grammaire/bati';
 import { couleur } from './lot';
-import type { Emprise } from '../scene';
+import type { Emprise, Verrou } from '../scene';
 
 /** Une porte à poser : son seuil en (`x`, `z`), son passage en mètres, les couleurs de sa pierre et de son bois. */
-export interface PorteAPoser { x: number; z: number; largeur: number; hauteur: number; pierre: number; bois: number }
+export interface PorteAPoser { x: number; z: number; largeur: number; hauteur: number; pierre: number; bois: number; verrous?: readonly Verrou[] }
 
 /** L'ajout `porte` d'une emprise, prêt à poser. */
-export const porteAPoser = ({ x, z, largeur, hauteur, couleur: pierre, teinte }: Extract<NonNullable<Emprise['ajouts']>[number], { type: 'porteDeFacade' }>): PorteAPoser =>
-  ({ x, z, largeur, hauteur, pierre: couleur(pierre), bois: couleur(teinte) });
+export const porteAPoser = ({ x, z, largeur, hauteur, couleur: pierre, teinte, verrous }: Extract<NonNullable<Emprise['ajouts']>[number], { type: 'porteDeFacade' }>): PorteAPoser =>
+  ({ x, z, largeur, hauteur, pierre: couleur(pierre), bois: couleur(teinte), ...(verrous && { verrous }) });
 
 const FER = 0x55493e, OR = 0xc28b46, SOMBRE = 0x523726, SEUIL = 0xc6ac88, BRONZE = 0xa97a3c;
 /** Le plan (m) du parement des planches devant le point de pose, et celui de leur âme. */
@@ -332,7 +332,7 @@ export function poseDesPortes(atelier: AtelierDeBati) {
     TRAITS[modele].dormant(porte);
     const battant = pieces.length;
     TRAITS[modele].battant(porte);
-    atelier.marquerSeuil(x, z, largeur, hauteur, debut, { naissance: modele === 'cintree' ? hauteur - largeur / 2 : hauteur });
+    atelier.marquerSeuil(x, z, largeur, hauteur, debut, { naissance: modele === 'cintree' ? hauteur - largeur / 2 : hauteur, ...(porte.verrous && { verrous: porte.verrous }) });
     for (let i = battant; i < pieces.length; i++) pieces[i].vantail = true;
   };
 }

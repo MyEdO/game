@@ -125,6 +125,7 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
       return ({ aura, porteeM, servants }: AuraEmise): boolean => {
         if (aura.affects === 'servants' ? !servants?.includes(c.id) : porteur?.id === c.id ? !aura.porteurCompris : aura.affects === 'ennemis' || aura.affects === 'engages' ? campOf(c) === campOf(de) : aura.affects === 'allies' && campOf(c) !== campOf(de)) return false;
         if (aura.affects === 'maitre' && !(porteur && maitres.get(porteur.id) === c.id)) return false;
+        if (aura.affects === 'cavalier' && porteur?.riderId !== c.id) return false; // LDB 48 l.605
         if (aura.affects === 'engages' && !(porteur && isEngagedWith(porteur, c, cat))) return false; // LDB 48 l.530
         if (aura.cibleVivante && !vivante(c, cat)) return false; // CRB 115 l.96
         if (aura.groupes && !aura.groupes.some((g) => groupMatch(g, groupesDe(c, cat), cat))) return false;
@@ -155,7 +156,7 @@ export function passifsDesZones(scene: Scene | null, combatants: readonly Combat
       if (isOutOfAction(c, cat) || !zoneCovers(zone, c, scene, cat) || !zoneTargets(zone, c, caster, cat) || zoneSansEffetSur(zone, c, cat)) continue;
       const recus = out.get(c.id) ?? [];
       const neufs = [...(zone.passive ?? []), ...(zone.pris?.includes(c.id) ? zone.passiveDesPris ?? [] : [])].filter((op) => !recus.some((m) => memeSource(m.src, src) && JSON.stringify(m.op) === JSON.stringify(op)));
-      out.set(c.id, [...recus, ...structuredClone(neufs).map((op) => ({ op, kind: 'magique' as const, ...(src ? { src } : {}), ...(zone.casterId ? { de: zone.casterId } : {}) }))]);
+      out.set(c.id, [...recus, ...structuredClone(neufs).map((op) => ({ op, kind: 'magique' as const, label: zone.label, duration: { ...zone.duration }, ...(src ? { src } : {}), ...(zone.casterId ? { de: zone.casterId } : {}) }))]);
     }
   }
   return out;

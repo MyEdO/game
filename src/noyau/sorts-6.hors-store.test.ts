@@ -166,8 +166,8 @@ describe('Manann', () => {
   });
   it('Marcher sur les eaux ouvre l’eau à qui l’invoque', () => {
     const vide = emptyScene('gue', 30, 11);
-    const b = ouvrir('4e', [mage(), loin()], { layers: [{ ...vide.layers[0], tiles: vide.layers[0].tiles.map((t, i) => (i % 30 >= 7 && i % 30 <= 9 ? 'eau' : t)) }] } as never);
-    const passe = () => reachable(b.getState().scene!, lu(b, 'mage').pos!, 20, moveEnv(b.getState().scene, b.getState().battle!, lu(b, 'mage'), cat(b))).has('10,5');
+    const b = ouvrir('4e', [mage(), loin()], { layers: [{ ...vide.layers[0], tiles: vide.layers[0].tiles.map((t, i) => (i % 30 >= 7 && i % 30 <= 16 ? 'eau' : t)) }] } as never);
+    const passe = () => reachable(b.getState().scene!, lu(b, 'mage').pos!, 20, moveEnv(b.getState().scene, b.getState().battle!, lu(b, 'mage'), cat(b))).has('17,5');
     expect(passe()).toBe(false);
     lancer(b, 'marcher-sur-les-eaux');
     expect(passe()).toBe(true);
@@ -225,7 +225,7 @@ describe('les serviteurs divins', () => {
     lancer(b, id);
     const envoye = b.getState().battle!.combatants.find((c) => c.summon?.spellId === id)!;
     expect([envoye.creatureId, yeuxDe(b.getState(), lu(b, 'mage'), cat(b)).map((c) => c.id)]).toEqual([creature, [envoye.id]]);
-    expect(incomingDamageNullified(envoye, lu(b, 'e'), false, cat(b))).toBe(true);
+    expect(incomingDamageNullified(envoye, { types: [], magique: false, provenance: 'melee', attaquant: lu(b, 'e') }, cat(b))).toBe(true);
     for (let i = 0; i < 5; i++) finDuRound(b);
     expect(yeuxDe(b.getState(), lu(b, 'mage'), cat(b)).map((c) => c.id)).toEqual(['mage']);
   });
@@ -389,9 +389,9 @@ describe('Ulric et Verena', () => {
     expect(hasCondition(lu(b, 'e'), 'inconscient')).toBe(false);
     expect(frappe()).toEqual([1, 0, 0]);
   });
-  it.each([['4e', 1, true], ['4e', 60, false], ['5e', 1, true], ['5e', 60, false]] as const)('La Vérité éclatera, %s, Force Mentale %i : la cible répond %s', (c, fm, dit) => {
+  it.each([['4e', 1, 0, true], ['4e', 200, 0, false], ['4e', 200, 19, true], ['5e', 1, 0, true], ['5e', 200, 0, false], ['5e', 200, 19, true]] as const)('La Vérité éclatera, %s, Force Mentale %i contre une Prière à %i DR : la cible répond %s', (c, fm, dr, dit) => {
     const b = ouvrir(c, [mage({ characteristics: { sociabilite: 90 } as never }), pion('e', 'ennemi', 6, { characteristics: { 'force-mentale': fm } as never }), loin()]);
-    lancer(b, 'la-verite-eclatera', { sur: ['e'] });
+    lancer(b, 'la-verite-eclatera', { sur: ['e'], dr });
     expect(/Le sort ne révèle rien de neuf/.test(dites(b))).toBe(dit);
   });
   it.each(COEURS)('Verena est mon témoin : dire la vérité convainc toujours, rien d’autre (%s)', (c) => {

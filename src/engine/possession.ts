@@ -129,14 +129,18 @@ type Distribute<U> = U extends { nature: 'engin' } ? Omit<U, 'uid' | 'exemplaire
  *  SOURCE UNIQUE (#617/#618 Lot 1) — `noyau/possessionsFlow.ts` la ré-exporte pour ses appelants. */
 export type PossessionInput = Distribute<Possession>;
 
+/** L'Encombrement que porte une bête emmenée par un Sort (op `allegeance.portage`) ; absent de toute autre. ADE3 34 l.29 */
+export const encDePortage = (c: Pick<Combatant, 'activeEffects'> | undefined): number | undefined =>
+  c?.activeEffects?.find((e) => e.allegeance?.portage !== undefined)?.allegeance?.portage;
+
 /** Capacité de PORT, nulle quand une séquelle interdit la charge (EDOC 07 l.159) (Contenu bête / chargement véhicule / Contenance navire, EDOC 07/LDB 70/MDG 12) —
  *  `undefined` = source de capacité INEXISTANTE (statbloc custom sans profil de monture, serviteur qui
  *  ne porte que son propre sac). PUR. */
 export function possessionCapacity(p: Possession, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   switch (p.nature) {
     case 'bete': {
-      const profil = 'id' in p.ref ? mountProfileForCreature(p.ref.id, cat) : undefined;
-      return profil && (interditsDesSequelles(p, cat).charge ? 0 : profil.encPortee);
+      const portee = ('id' in p.ref ? mountProfileForCreature(p.ref.id, cat) : undefined)?.encPortee ?? encDePortage(p.corps);
+      return portee && (interditsDesSequelles(p, cat).charge ? 0 : portee);
     }
     case 'serviteur':
       return undefined; // porte son sac (ItemInstance) comme un héros — pas de bât dédié (LDB 75)
@@ -216,7 +220,7 @@ export const sansLeLienDeVie = (p: Possession & { nature: 'bete' }, cat: Catalog
  *  LDB 16 ; LDB 18 l.25, l.34, l.338 ; LDB 20 l.127-129 ; LDB 46 l.93 ; LDB 09 l.527 ; AA 09 l.13 ; CRB 070 l.27 ;
  *  CRB 038 l.31+92 ; CRB 039 l.175 ; CRB 042 l.55 ; #6143 ; #6145 ; #6146 ; #6159 ; #6267 ; #6268 ; #6306 ; #6536 */
 const CHAMPS_DU_CORPS_DE_LA_BETE = ['dead', 'deces', 'conditions', 'criticalWounds', 'critEntriesSuffered', 'critiquesEnCours', 'traumas', 'handGates', 'diseases', 'maladiesSurvecues', 'protectionsDeMaladie', 'finsDeSymptome', 'residualDiseaseTestMod', 'slainNotified', 'mortNotifiee', 'zeroNotifie', 'hunger', 'activeEffects', 'fortune', 'fate', 'soinRencontreUtilise',
-  'plaieOuverte', 'infectionsDePlaie', 'recuperationsEnAttente', 'blessuresDExposition', 'roundsAvantMortParCritiques', 'mortEnSuspens',
+  'plaieOuverte', 'infectionsDePlaie', 'caracteristiquesPerdues', 'recuperationsEnAttente', 'blessuresDExposition', 'roundsAvantMortParCritiques', 'mortEnSuspens',
   'corruption', 'mutations', 'loadouts', 'activeLoadoutId'] as const satisfies readonly (keyof Combatant)[];
 
 /** Les champs que garde de plus une bête née en Personnage (`naitreEnPersonnage`) : espèce, Taille, Augmentations,

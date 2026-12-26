@@ -192,6 +192,7 @@ import type * as modelesDeBatimentDef from './schemas/defs/modeles-de-batiment';
 import type * as structuresDef from './schemas/defs/structures';
 import type * as calendarWeekdaysDef from './schemas/defs/calendarWeekdays';
 import type * as qualitySubtypesDef from './schemas/defs/qualitySubtypes';
+import type * as etatsDObjetDef from './schemas/defs/etats-d-objet';
 import type * as qualityTypesDef from './schemas/defs/qualityTypes';
 import type * as weatherDef from './schemas/defs/weather';
 import type * as planDeBestiaireDef from './schemas/defs/planDeBestiaire';
@@ -258,6 +259,7 @@ import crewTestTypesJson from './crew-test-types.json';
 import stationsJson from './stations.json';
 import weaponGroupsJson from './weaponGroups.json';
 import qualitySubtypesJson from './qualitySubtypes.json';
+import etatsDObjetJson from './etats-d-objet.json';
 import qualityTypesJson from './qualityTypes.json';
 import groupsJson from './groups.json';
 import breathTypesJson from './breath-types.json';
@@ -1434,6 +1436,8 @@ const sousTypeQualiteParId = indexParId('qualitySubtypes', qualitySubtypes);
 export function findQualitySubtypeById(id: string | null | undefined): QualitySubtypeData | undefined {
   return sousTypeQualiteParId(id);
 }
+/** Les états d'un vivre ou d'un objet (`etats-d-objet.json`). LDB 47 l.97 ; RM 48 l.179 */
+export const etatsDObjet = datasetDe<typeof etatsDObjetDef>(etatsDObjetJson);
 /** Type d'une QUALITÉ : Atout (bénéfique) / Défaut (handicap) — classification RAW (LDB 62/63). */
 export type QualityTypeData = EntreeDe<typeof qualityTypesDef>;
 export const qualityTypes = datasetDe<typeof qualityTypesDef>(qualityTypesJson);

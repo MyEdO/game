@@ -529,7 +529,7 @@ describe('une aura vaut à l’altitude de son porteur', () => {
     const couverts = (porteur: string) => {
       for (const c of tous()) c.activeEffects = [];
       lu(porteur).activeEffects = [{ label: 'Aura', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusMeters: 8, mod: -20 }, arrowWard: { radiusMeters: 8 } }] as Combatant['activeEffects'];
-      return ['p', 'q', 's'].map((id) => [!!castWardLine(g(), lu(id), TRAIT), wardedAgainst(tous(), hero, lu(id), 'arrowWard', g().scene)]);
+      return ['p', 'q', 's'].map((id) => [!!castWardLine(g(), lu(id), TRAIT), wardedAgainst(tous(), hero, lu(id), { ...ARC, organicProjectile: true }, g().scene, cat())]);
     };
     const [oui, non] = [[true, true], [false, false]];
     expect(couverts('s')).toEqual([non, non, oui]);

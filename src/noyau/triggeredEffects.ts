@@ -81,6 +81,7 @@ import {
   EMPTY_FLOW,
   lierLesTirages,
   avecLeContexteDEtat,
+  contreLIncantation,
 } from '../engine/flowCore';
 import { argumentDeLObjet } from '../engine/argumentDeLObjet';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -170,6 +171,7 @@ import {
 import { campAdvantageHooks } from './combat/advantagePool';
 import { alliesAuContactParmi } from './combat/surnombre';
 import { buildActorView, sortsDesEtatsDe } from '../engine/actorView';
+import { lancerDe } from '../engine/dispel';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { invocationsEnScene } from './summonFlow';
@@ -247,7 +249,7 @@ export function effectSourcesOf(
   actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): TriggerSource[] {
-  if (tempsSuspendu(actor)) return sourcesDesEffetsActifs(actor);
+  if (tempsSuspendu(actor)) return sourcesDesEffetsActifs(actor, cat);
   const out: TriggerSource[] = [];
   if (weapon?.onHitEffects?.length) { const wid = weaponIdentity(weapon); out.push({ effects: withSource(weapon.onHitEffects, { kind: 'objet', id: wid }), cap: 1, key: `weapon:${wid}`, label: weapon.label }); }
   // #4202 ; #2967 ; ADE II 04 l.216 ; DPG 33 l.19
@@ -284,7 +286,7 @@ export function effectSourcesOf(
   // `mutations.json`) n'a donc pas d'effets déclenchés. Insérées entre symptômes et États — source
   // NON-statut (sans `stacks`), comme un Trait du corps. Ordre STABLE (ordre de `c.mutations`).
   for (const m of actor.mutations ?? []) { const d = entreeDe('mutations', m.id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'mutation', id: m.id }), cap: 1, key: `mutation:${m.id}`, label: d.label ?? m.id }); }
-  out.push(...sourcesDesEffetsActifs(actor));
+  out.push(...sourcesDesEffetsActifs(actor, cat));
   // DPG 34 l.277, l.331, l.355
   for (const [i, m] of passiveMods(actor, cat).entries()) {
     const effects = effetsDuPassif(m);
@@ -295,10 +297,18 @@ export function effectSourcesOf(
   return out;
 }
 
-/** Les sources des effets actifs qu'une op `effetsDeclenches` a posés sur `actor` et qui agissent, leur provenance tamponnée à la pose.
- *  LRCC 23 l.245 ; CRB 065 l.56 */
-export const sourcesDesEffetsActifs = (actor: Combatant): TriggerSource[] =>
-  (actor.activeEffects ?? []).flatMap((e, i) => (e.effects?.length && effetsAgissants(actor).includes(e) && quiSEcoule(actor).effet(e) ? [{ effects: e.effects.map((x) => ({ ...structuredClone(x), ...(e.spell ? { lanceurId: e.spell.casterId } : {}) })), cap: 1, key: `actif:${i}`, label: e.label, actif: e }] : []));
+/** Un effet de période `tousLes` joue-t-il au terme de `rounds` Rounds depuis la pose de ce qui le porte ? Sans période en Rounds, toujours.
+ *  LDB 16 l.74 ; LDB 48 l.296 ; CRB 042 l.73, l.103 */
+const aSaPeriode = (tousLes: TriggeredEffect['tousLes'], rounds: number | undefined, porteur: Combatant, cat: Catalogue): boolean =>
+  tousLes == null || estPeriodeDHorloge(tousLes) || (!!rounds && rounds % Math.max(1, valeurSansTirage(tousLes, porteur, cat)) === 0);
+
+/** Les sources des effets actifs qu'une op `effetsDeclenches` a posés sur `actor` et qui agissent, à leur période (`aSaPeriode`), leur
+ *  provenance tamponnée à la pose. LRCC 23 l.245 ; CRB 065 l.56 */
+export const sourcesDesEffetsActifs = (actor: Combatant, cat: Catalogue): TriggerSource[] =>
+  (actor.activeEffects ?? []).flatMap((e, i) => {
+    const effects = effetsAgissants(actor).includes(e) && quiSEcoule(actor).effet(e) ? (e.effects ?? []).filter(({ tousLes }) => aSaPeriode(tousLes, e.roundsDepuisLaPose, actor, cat)) : [];
+    return effects.length ? [{ effects: effects.map((x) => ({ ...structuredClone(x), ...(e.spell ? { lanceurId: e.spell.casterId } : {}) })), cap: 1, key: `actif:${i}`, label: e.label, actif: e }] : [];
+  });
 
 /** Les règles optionnelles actives à effets déclenchés : chaque personnage joueur les porte. GMB 23 l.23 */
 function sourcesDesRegles(actor: Combatant, cat: Catalogue): TriggerSource[] {
@@ -478,8 +488,8 @@ function effectsOf(actor: Combatant, resolveTrapping: TrappingResolver, weapon: 
 
 /** Ce que l'effet actif `e` transmet à ce que ses effets déclenchés posent : sa durée restante et le Sort qui l'a posé.
  *  LDB 46 l.119, l.160 */
-export const sortDeLEffet = ({ duration, spell, sourceSpellId }: ActiveEffect): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'defaultDuree' | 'sourceSpell' | 'sourceSpellId'> => ({
-  ...ctxDeLaDuree(duration),
+export const sortDeLEffet = ({ duration, spell, sourceSpellId, casesDeZone }: ActiveEffect): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'defaultDuree' | 'sourceSpell' | 'sourceSpellId' | 'casesDeZone'> => ({
+  ...ctxDeLaDuree(duration), ...(casesDeZone ? { casesDeZone } : {}),
   ...(spell ? { sourceSpell: spell } : {}), ...(sourceSpellId ? { sourceSpellId } : {}),
 });
 
@@ -560,7 +570,7 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
     const label = source ? libelleDeLEntite(source, cat) : nomDeSource(undefined);
     const echelle = echelleDe(get().scene);
     let manque: DemandeDe | undefined;
-    const metres = valeurAuxDes(on.radiusMeters, actor, (spec, rang) => {
+    const metres = valeurAuxDes(on.radiusMeters, ctx.lanceur ?? actor, (spec, rang) => {
       const cle = cleDeDe(rang, 'rayon');
       const tombe = ctx.des?.get(cle);
       if (tombe === undefined) manque ??= { cle, spec, libelle: tr('eff.ciblage.rayon', { label, cibles: onLabel(on, cat) }), ...(typeof on.radiusMeters === 'object' && 'dice' in on.radiusMeters ? { unite: 'm' } : {}) };
@@ -755,7 +765,7 @@ function flowHasChoiceSeulement(flow: Flow): boolean {
  *  (`routeTriggeredTest(get, set, t, actor, …)`). */
 function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx: OpsCtx, get: Get, set?: SetFn): EntreeDuJournal[] {
   if (flow.kind !== 'test') throw new Error('resolveInlineFlowTest: nœud non-`test` (un test enfoui exige un routeur cadence-aware).');
-  const ft = avecLeContexteDEtat(flow, catalogueDu(ctx)).test;
+  const ft = contreLIncantation(avecLeContexteDEtat(flow, catalogueDu(ctx)).test, ctx);
   // GATE (op-level groupes + Condition générique `gate`) + difficulté DYNAMIQUE (`difficultyBy`) :
   // SOURCE UNIQUE partagée avec la voie cascade (`resolveFlowTest`). Le `ConditionCtx` est construit de la
   // géométrie d'arène déjà injectée dans `ctx` par le dispatcher (Brisé : caché/Engagé/proximité). Gate
@@ -824,6 +834,19 @@ export function releveDeRound(get: Get, actor: Combatant): ActorView[] {
     : [];
 }
 
+/** Verdict `cibleEnVue` de `actor` sur la cible que retient le Sort de son effet `actif` (op `localisationVisee`), à défaut sur qui l'a
+ *  lancé, vivant et en Ligne de Vue ; `undefined` hors d'un Sort. PDTC 27 l.63 ; LDB 43 l.129 */
+function cibleDuSortEnVue(get: Get, actor: Combatant, actif: ActiveEffect | undefined): CibleEnVue | undefined {
+  const { battle, scene, catalogue: cat } = get();
+  const retenue = !actif?.sourceSpellId ? undefined : effetsAgissants(actor).filter((e) => e.sourceSpellId === actif.sourceSpellId)
+    .flatMap((e) => e.passive ?? []).find((op) => op.op === 'localisationVisee');
+  const autre = retenue?.cibleDuSort ?? (actif && lancerDe(actif)?.casterId);
+  if (!battle || !scene || autre === undefined) return undefined;
+  if (autre === actor.id) return { present: true, hostile: false };
+  const vue = [...sourcesEnVue(battle, scene, voileDuLieu(get(), actor), actor, (c) => c.id === autre && !c.dead, cat)][0];
+  return { present: !!vue, hostile: !!vue && campOf(vue) !== campOf(actor) };
+}
+
 /** Verdict `cibleEnVue` de l'instance `affliction` de `actor` parmi les sources en vue (combattants en Ligne
  *  de Vue, étiquette de la scène) ; `undefined` hors combat, sans instance ou sans Cible. */
 function mesurerCibleEnVue(get: Get, actor: Combatant, affliction: PsychAffliction | undefined): CibleEnVue | undefined {
@@ -845,6 +868,7 @@ export function ciblesDeLEffet(
   // Filtre `onGainCondition` : ne réagit qu'à l'État effectivement gagné (Mâchoires → 'sonne').
   if (eff.condition && eff.condition !== ctx.conditionName) return aucune;
   if (eff.psych && eff.psych !== ctx.etatPsychologique) return aucune;
+  if (eff.skills && !eff.skills.some((s) => s.id === ctx.test?.teste.skill?.id)) return aucune;
   // Filtre par TYPE d'attaque : un effet `attackType` ne réagit qu'à ce type.
   if (eff.attackType && eff.attackType !== ctx.attackType) return aucune;
   if (eff.domaines && (!ctx.sortLance || (eff.source?.kind === 'sort' && eff.source.id === ctx.sortLance.id) || !eff.domaines.some((id) => id === ctx.sortLance!.domainId?.id))) return aucune;
@@ -909,14 +933,15 @@ function groupeAdverseDe({ battle, catalogue: cat }: ReturnType<Get>, porteur: C
 
 /** L'effet `eff` de `porteur`, ce que son Flow lit de l'événement FIGÉ, au moment où chaque émetteur le joue (le bus, le
  *  collecteur de fin de Round `collectRoundEndTestSteps`, `resolveFreeAttacks`) : chaque feuille `on:'compagnonsTemoins'` en une
- *  `sequence` d'une feuille par témoin (`temoinsDe`), son libellé au nom du porteur, `testMod.groupesAdverses` en les
+ *  `sequence` d'une feuille par témoin (`temoinsDe`), `on:'groupe'` en une par membre de son camp, leur libellé au nom du porteur, `testMod.groupesAdverses` en les
  *  Groupes perçus des adversaires en présence, et `grantPsychTrait.groupeAdverse` en la Cible `groupeAdverseDe`. Ce que l'événement n'a pas tombe ; `undefined` : il n'en reste aucune
  *  feuille. Immuable. GMB 23 l.23 ; HEPG 49 l.45 */
 export function figerLEvenement(s: ReturnType<Get>, porteur: Combatant, eff: TriggeredEffect): TriggeredEffect | undefined {
   const { flow, source } = eff;
   const auxTemoins = !walkFlow(flow, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.on === 'compagnonsTemoins' ? 'stop' : undefined));
-  if (!auxTemoins && !flowPorteUneOp(flow, (o) => (o.op === 'testMod' && !!o.groupesAdverses) || (o.op === 'grantPsychTrait' && !!o.groupeAdverse))) return eff;
-  const temoins = temoinsDe(s, porteur);
+  const aLaCompagnie = !walkFlow(flow, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.on === 'groupe' ? 'stop' : undefined));
+  if (!auxTemoins && !aLaCompagnie && !flowPorteUneOp(flow, (o) => (o.op === 'testMod' && !!o.groupesAdverses) || (o.op === 'grantPsychTrait' && !!o.groupeAdverse))) return eff;
+  const designes = { compagnonsTemoins: auxTemoins ? temoinsDe(s, porteur) : [], groupe: aLaCompagnie ? (s.battle?.combatants ?? s.party).filter((c) => campOf(c) === campOf(porteur)) : [] };
   const adverses = new Set((s.battle?.combatants ?? []).filter((c) => effectivelyHostile(c, porteur)).flatMap((c) => groupesPercus(c, s.catalogue)));
   const groupes = collectionDuCatalogue('groups', s.catalogue).map((g) => g.id).filter((id) => adverses.has(id));
   const adverse = groupeAdverseDe(s, porteur);
@@ -933,8 +958,8 @@ export function figerLEvenement(s: ReturnType<Get>, porteur: Combatant, eff: Tri
       return groupes.length ? [{ ...op, groupes }] : [];
     }) };
     if (!effet.ops.length) return EMPTY_FLOW;
-    return effet.on === 'compagnonsTemoins'
-      ? { kind: 'sequence', etapes: temoins.map(({ id }): TriggeredEffect['flow'] => ({ kind: 'effet', effet: { ...effet, on: 'heros', heroId: id, label } })) }
+    return effet.on === 'compagnonsTemoins' || effet.on === 'groupe'
+      ? { kind: 'sequence', etapes: designes[effet.on].map(({ id }): TriggeredEffect['flow'] => ({ kind: 'effet', effet: { ...effet, on: 'heros', heroId: id, label } })) }
       : { ...n, effet };
   });
   return walkFlow(fige, (n) => (n.kind === 'effet' ? 'stop' : undefined)) ? undefined : { ...eff, flow: fige };
@@ -1016,7 +1041,7 @@ export function applyTriggeredEffects(
   const aBougeOuAgi = trigger === 'onTurnEnd' ? aBougeOuAgiCeTour(etat.battle, actor) : undefined;
   // Verdict de l'instance sur sa Cible en vue (Condition `cibleEnVue`), mesuré au premier effet qui joue.
   let verdict: { v: CibleEnVue | undefined } | undefined;
-  const cibleEnVueDeLInstance = (): CibleEnVue | undefined => (verdict ??= { v: mesurerCibleEnVue(get, actor, ctx.affliction) }).v;
+  const cibleEnVueDeLInstance = (): CibleEnVue | undefined => (verdict ??= { v: ctx.affliction ? mesurerCibleEnVue(get, actor, ctx.affliction) : cibleDuSortEnVue(get, actor, ctx.actif) }).v;
   for (const declare of effects) {
     const frappes = flowHasFreeAttack(declare.flow) ? ctx.frappes : undefined;
     if (declare.trigger !== trigger || (flowHasFreeAttack(declare.flow) && !frappes)) continue;
@@ -1191,6 +1216,15 @@ export function jouerLIssueDuTest(
 export const jouerLeGainDeCorruption = (get: Get, set: SetFn, c: Combatant): EntreeDuJournal[] =>
   entreesDe(get, set, () => fireTriggers(get, c, 'onGainDeCorruption', { set }));
 
+/** ÉMETTEUR UNIQUE d'`onDepouille` : `pilleur` vient de prendre sur le `corps` d'un mort, au nom du lanceur du Sort qui le garde.
+ *  VDM 09 l.416 */
+export function jouerLaDepouille(get: Get, set: SetFn, corps: Combatant, pilleur: Combatant): EntreeDuJournal[] {
+  const garde = corps.dead && corps.activeEffects?.find((e) => e.effects?.some((x) => x.trigger === 'onDepouille'));
+  if (!garde) return [];
+  const lancer = lancerDe(garde), lanceur = lancer && porteurParId(get(), lancer.casterId);
+  return entreesDe(get, set, () => fireTriggers(get, corps, 'onDepouille', { set, victim: pilleur, ...(lanceur ? { lanceur } : {}) }));
+}
+
 /** ÉMETTEUR UNIQUE du trigger `onBoisson` : `buveur` boit de l'alcool, avant le Test que ce verre lui demande. DPG 21 l.127 */
 export const fireBoisson = (get: Get, buveur: Combatant): EntreeDuJournal[] => fireTriggers(get, buveur, 'onBoisson', {});
 
@@ -1281,7 +1315,7 @@ export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProc
     const joues = (natifs <= 0 ? d.effects.filter(({ trigger }) => trigger === 'onGainCondition') : d.effects)
       .filter(({ flow }) => blessent > 0 || !flowPorteUneOp(flow, (op) => op.op === 'wounds'));
     // CRB 042 l.73, l.103
-    const aSonRound = joues.filter(({ tousLes }) => tousLes == null || estPeriodeDHorloge(tousLes) || ((cond.roundsDepuisLaPose ?? 0) > 0 && (cond.roundsDepuisLaPose ?? 0) % Math.max(1, valeurSansTirage(tousLes, actor, cat)) === 0));
+    const aSonRound = joues.filter(({ tousLes }) => aSaPeriode(tousLes, cond.roundsDepuisLaPose, actor, cat));
     // LDB 18 l.120, l.150, l.179
     const leLeve = ({ flow }: (typeof aSonRound)[number]): boolean => flowPorteUneOp(flow, (op) => op.op === 'removeCondition' && op.id?.id === cond.id);
     const agissants = sansEffet ? aSonRound.filter(leLeve) : aSonRound; // TT 11 l.310

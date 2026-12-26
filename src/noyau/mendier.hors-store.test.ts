@@ -193,6 +193,18 @@ describe('Modificateurs de situation d’un Test de flux (LDB 09 l.97 : discours
     expect(ecart(avecLesionVisible('corps'))).toBe(-10); // témoin : rien de visible
   });
 
+  /** MUTATION : retirer `!semble(c, 'sansTache', cat)` d'`aPassifVisible` (`engine/trauma.ts`) : la lésion se voit encore. EDOC 13 l.288 */
+  it('sous l’Aspect sublime, la lésion ne se voit plus ; sous un leurre d’une autre forme, si', () => {
+    reglerLaPartie('mendier-discours', -10);
+    reglerLaPartie('mendier-apparence-bonus', 10);
+    const sous = (forme: 'sansTache' | 'ordinaire'): Combatant => ({
+      ...avecLesionVisible('tete'),
+      activeEffects: [{ label: forme, source: { kind: 'sort', id: 'aspect-sublime' }, bonus: 0, duration: { scale: 'rounds', left: 4 }, passive: [{ op: 'inapercu', forme }] }],
+    });
+    expect([aPassifVisible(sous('sansTache')), aPassifVisible(sous('ordinaire'))]).toEqual([false, true]);
+    expect([ecart(sous('sansTache')), ecart(sous('ordinaire'))]).toEqual([-10, 0]);
+  });
+
   it('chaque terme RETENU est une ligne NOMMÉE de la décomposition du Test', () => {
     reglerLaPartie('mendier-discours', -10);
     reglerLaPartie('mendier-apparence-bonus', 20);

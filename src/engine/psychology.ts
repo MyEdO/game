@@ -243,6 +243,10 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
   return inspire && canalSubi(self, s, inspire, cat);
 }
 
+/** La Peur qu'inspire la source `s` passe-t-elle l'immunité de `self` (op `peurInspiree` à `malgreLImmunite`) ? CRB 067 l.69 */
+export const forceLImmunite = (self: Combatant, s: SourcePsy, cat: Catalogue): boolean =>
+  s.genre === 'combattant' && passifsSubis(s.c, cat).some(({ op }) => op.op === 'peurInspiree' && !!op.malgreLImmunite && effraie(op, self, cat));
+
 /** Ce que `self` subit du canal `inspire` par la source `s` : un canal immunisé cède à ce qu'il devient, au même Indice
  *  (Terreur → Peur), sinon à rien. LDB 21 l.41, l.75 ; CRB 041 l.43, l.45 ; VDM 09 l.352 ; A56 de #6165 */
 export function canalSubi(self: Combatant, s: SourcePsy, inspire: { kind: string; indice: number }, cat: Catalogue = catalogueDuProcessus()): { kind: string; indice: number } | null {
@@ -317,6 +321,7 @@ export function isPsychAfflictionActive(p: PsychAffliction, cat: Catalogue = cat
  *  Une entrée `enversLaCibleToujours` (Haine au cœur 5e, CRB 041 l.39) immunise dès que le Trait est possédé.
  *  Data-driven : aucune entité nommée, aucun canal codé. */
 export function psychImmuneToFrom(self: Combatant, s: SourcePsy, channel: Id<'psychology'>, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (channel === PSY.peur && forceLImmunite(self, s, cat)) return false;
   for (const p of self.psychState ?? []) {
     if (p.active !== true) continue;
     const d = entreeDe('psychologies', p.type, cat);
