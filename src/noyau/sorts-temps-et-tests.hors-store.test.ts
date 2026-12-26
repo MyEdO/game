@@ -24,7 +24,6 @@ import { emptyScene, type Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
 import { discTiles } from './monde/zones';
 import { movementRemaining } from './mount';
-import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { stacks } from '../engine/conditions';
 import { EMPTY_FLOW } from '../engine/flowCore';
@@ -195,7 +194,7 @@ describe('Vitesse de Lykos (VDM 09 l.501)', () => {
   });
 });
 
-type TestDeDonnee = Extract<Flow, { kind: 'test' }>['test'];
+type TestDeDonnee = Parameters<typeof testFlow>[0];
 /** `mage` jette `test` hors combat au dé `de`, et rend son issue. */
 const tester = (b: Banc, test: Partial<TestDeDonnee>, de: number) => {
   runFlow(b.getState, b.setState, testFlow({ difficulty: 'intermediaire', noSupport: true, ...test } as TestDeDonnee, EMPTY_FLOW as never, EMPTY_FLOW as never), 'Test', { heroId: 'mage' });

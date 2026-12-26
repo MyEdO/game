@@ -139,11 +139,13 @@ export function leverLaSuspension(c: Combatant, effectId: string): void {
   c.activeEffects = c.activeEffects?.filter((e) => e.effectId !== effectId);
 }
 
+type PorteurDePassifsPoses = { readonly [K in 'activeEffects' | 'passifsProjetes']?: Readonly<Combatant[K]> };
+
 /** Les ops passives que posent sur `c` les effets qu'il porte (`ActiveEffect.passive`) et d'autres porteurs
  *  (`passifsProjetes`). Salzenmund 65 l.90 ; ADE3 17 l.19 */
-export const passifsPosesSur = (c: Pick<Combatant, 'activeEffects' | 'passifsProjetes'>): GameOp[] =>
+export const passifsPosesSur = (c: PorteurDePassifsPoses): GameOp[] =>
   [...effetsAgissants(c).flatMap((e) => e.passive ?? []), ...passifsRecus(c).map((m) => m.op)];
 
 /** `c` a-t-il ôté l'armure qu'il porte (op `suspendreLObjet`, `parmi`) ? VDM 10 l.453 */
-export const armureOtee = (c: Pick<Combatant, 'activeEffects' | 'passifsProjetes'>): boolean =>
+export const armureOtee = (c: PorteurDePassifsPoses): boolean =>
   passifsPosesSur(c).some((o) => o.op === 'suspendreLObjet');

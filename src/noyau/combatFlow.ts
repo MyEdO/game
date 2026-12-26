@@ -13742,7 +13742,7 @@ export function sortirDeLOrdre(get: Get, set: SetFn, battle: BattleState, ids: R
   const actif = battle.order[battle.turn];
   const { actionsImmediates: immediates } = battle;
   if (immediates?.reprise && ids.has(immediates.reprise))
-    battle.actionsImmediates = { ...immediates, reprise: battle.order.slice(0, battle.order.indexOf(immediates.reprise)).filter((id) => !ids.has(id)).at(-1) ?? null };
+    battle.actionsImmediates = { ...immediates, reprise: battle.order.slice(0, battle.order.indexOf(immediates.reprise)).filter((id) => !ids.has(id)).pop() ?? null };
   battle.order = battle.order.filter((id) => !ids.has(id));
   if (battle.baseOrder) battle.baseOrder = battle.baseOrder.filter((id) => !ids.has(id));
   if (actif !== undefined && !ids.has(actif)) Object.assign(battle, pointeurDeplace(battle, actif, battle.order.indexOf(actif)));
