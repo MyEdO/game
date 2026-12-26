@@ -18118,7 +18118,8 @@
                       "ignoreAP": true,
                       "amount": {
                         "bonusOf": "force-mentale"
-                      }
+                      },
+                      "degats": true
                     }
                   ]
                 }
@@ -25852,7 +25853,8 @@
                             }
                           },
                           "ignoreTB": true,
-                          "ignoreAP": true
+                          "ignoreAP": true,
+                          "degats": true
                         }
                       ]
                     }
@@ -25917,7 +25919,8 @@
                             }
                           },
                           "ignoreTB": true,
-                          "ignoreAP": true
+                          "ignoreAP": true,
+                          "degats": true
                         }
                       ]
                     }
@@ -26014,7 +26017,8 @@
                                     }
                                   },
                                   "ignoreTB": true,
-                                  "ignoreAP": true
+                                  "ignoreAP": true,
+                                  "degats": true
                                 }
                               ]
                             }
@@ -26079,7 +26083,8 @@
                                     }
                                   },
                                   "ignoreTB": true,
-                                  "ignoreAP": true
+                                  "ignoreAP": true,
+                                  "degats": true
                                 }
                               ]
                             }
@@ -26582,7 +26587,8 @@
                   },
                   "typeDeDegats": {
                     "id": "feu"
-                  }
+                  },
+                  "degats": true
                 },
                 {
                   "op": "condition",
@@ -26672,7 +26678,8 @@
                 },
                 "typeDeDegats": {
                   "id": "feu"
-                }
+                },
+                "degats": true
               },
               {
                 "op": "condition",
@@ -26731,7 +26738,8 @@
                     "ignoreAP": true,
                     "typeDeDegats": {
                       "id": "feu"
-                    }
+                    },
+                    "degats": true
                   }
                 ]
               }
@@ -26793,7 +26801,8 @@
                     "ignoreAP": true,
                     "typeDeDegats": {
                       "id": "feu"
-                    }
+                    },
+                    "degats": true
                   },
                   {
                     "op": "condition",
@@ -26837,7 +26846,8 @@
                       ],
                       "typeDeDegats": {
                         "id": "feu"
-                      }
+                      },
+                      "degats": true
                     }
                   ]
                 }
@@ -28180,7 +28190,8 @@
                       "n": 1,
                       "sides": 10
                     }
-                  }
+                  },
+                  "degats": true
                 }
               ]
             }
@@ -28200,7 +28211,8 @@
                       "n": 1,
                       "sides": 10
                     }
-                  }
+                  },
+                  "degats": true
                 }
               ]
             }
@@ -28305,7 +28317,8 @@
                       "perSL": {
                         "every": 1,
                         "amount": 1
-                      }
+                      },
+                      "degats": true
                     }
                   ]
                 }
@@ -28329,7 +28342,8 @@
                       "perSL": {
                         "every": 1,
                         "amount": 1
-                      }
+                      },
+                      "degats": true
                     }
                   ]
                 }
@@ -29569,7 +29583,8 @@
                   "every": 2,
                   "amount": 1,
                   "de": "option"
-                }
+                },
+                "degats": true
               },
               {
                 "op": "testMod",
@@ -48555,7 +48570,8 @@
                     "bonusOf": "force-mentale"
                   },
                   "ignoreTB": true,
-                  "ignoreAP": true
+                  "ignoreAP": true,
+                  "degats": true
                 }
               ]
             }
@@ -49521,7 +49537,8 @@
                 "op": "wounds",
                 "amount": 1,
                 "ignoreTB": true,
-                "ignoreAP": true
+                "ignoreAP": true,
+                "degats": true
               },
               {
                 "op": "augmentWeapon",
@@ -60427,7 +60444,8 @@
                     }
                   },
                   "ignoreTB": true,
-                  "ignoreAP": true
+                  "ignoreAP": true,
+                  "degats": true
                 }
               ]
             }

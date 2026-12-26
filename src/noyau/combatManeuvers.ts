@@ -172,7 +172,7 @@ import { detourneDe, engagesDe, isEngagedWith, longerThanShort, markAttacked } f
 import { estUnAnimal } from '../engine/healing';
 import { areGrappling, cleDeLaPriseResolue, membreDeLaPrise, voieDEmpoignade } from '../engine/grapple';
 import { acheterUneAttaque, attaquePayable, campSpend, spendableAdvantage } from './combat/advantagePool';
-import { amortiDuPremierCoup, opSansObjet, vientDeMagie, type GameOp, type OpsCtx } from '../engine/ops';
+import { amortiDuPremierCoup, estUnDegat, opSansObjet, vientDeMagie, type GameOp, type OpsCtx } from '../engine/ops';
 import {
   evalCondition,
   flowHasFreeAttack,
@@ -318,9 +318,8 @@ export function appliquerLaManoeuvreSurCible(get: Get, set: SetFn, touche: Touch
     return [];
   }
   if (destin === 'nie') return [{ sorte: 'coup', issue: issueNiee(attacker, tgt, touche.sort && { id: touche.sort.id }) }];
-  const blesse = effetsDeLaTouche(def, cat).some((e) => e.on === 'victime' && flowPorteUneOp(e.flow, (o) => o.op === 'wounds'));
-  const martyr = blesse ? martyrGuardOf(get(), tgt, cat) : null;
-  if (martyr) return applyManeuverEffects(get, set, attacker, touche, tgt, { martyr: { pretre: martyr.pretre.id, ajoutAuBE: martyr.ajoutAuBE } });
+  const garde = martyrGuardOf(get(), tgt, cat) !== null;
+  const blesse = effetsDeLaTouche(def, cat).some((e) => e.on === 'victime' && flowPorteUneOp(e.flow, (o) => o.op === 'wounds' && !(garde && estUnDegat(o))));
   if (!blesse || !(def.stat || def.magic)) return applyManeuverEffects(get, set, attacker, touche, tgt, undefined);
   const absorption = touche.absorption === undefined ? absorptionDeLaCible(get(), tgt, cat) : undefined;
   if (absorption) {

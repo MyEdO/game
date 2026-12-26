@@ -905,7 +905,8 @@
                       }
                     },
                     "ignoreTB": true,
-                    "ignoreAP": true
+                    "ignoreAP": true,
+                    "degats": true
                   }
                 ]
               }
@@ -1004,7 +1005,8 @@
                           }
                         },
                         "ignoreTB": true,
-                        "ignoreAP": true
+                        "ignoreAP": true,
+                        "degats": true
                       }
                     ]
                   }

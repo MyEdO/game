@@ -28401,7 +28401,8 @@
                             "op": "wounds",
                             "amount": 3,
                             "ignoreTB": true,
-                            "ignoreAP": true
+                            "ignoreAP": true,
+                            "degats": true
                           },
                           {
                             "op": "leverLEffetDurable",

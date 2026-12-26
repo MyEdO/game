@@ -835,6 +835,7 @@ export const fr = {
   'ecran.acquis.maitrise': 'maîtrisée',
   'ecran.acquis.niveau': 'Niveau {n}',
   'ecran.acquis.passage': 'Niveau {n} ouvert',
+  'ecran.martyr': 'Martyr',
   'ecran.chute': 'Chute de {m}\u00a0m',
   'ecran.ouvrage.engage': '{dr} DR à atteindre',
   'ecran.ouvrage.abandonne': 'Abandonné',
