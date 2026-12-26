@@ -360,7 +360,7 @@ scripts/mods/               Garde `mods:check` (`verifier.mjs`) : validation str
                             racine d'un mod (`racines.mjs`) ; banc du mur des mods (`murDeMod.test.mjs`)
 scripts/web/                Construction de la page web d'un projet (`construire-une-page.mjs`, #5582) : façade
                             du noyau, entrée de la page en document complet, feuille recollée et kit commun,
-                            les longs textes et les dessins de la donnée en compléments téléchargés après le premier
+                            les longs textes et les dessins de la donnée, les scènes et la carte de sa campagne en compléments téléchargés après le premier
                             écran (`complements.mjs`, `complement/`), le poids du démarrage borné (#7810),
                             lue par l'exception `outillage` de la ligne de `COUCHES` du projet ; le site
                             des pages du dépôt (`construire-le-site.mjs`, accueil sous `accueil/`, #5804 ; chaque

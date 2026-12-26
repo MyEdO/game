@@ -1000,6 +1000,7 @@ export { refusDuMarche } from './landMarketFlow';
 export { chefDeBande, rangsDeLaBande } from './lieutenants';
 export { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
 export { planEnVue } from './planEnVue';
+export { refusDeFixerLaProgression } from './progressionDOffice';
 export {
   compagnieTenante,
   employeurDuGroupe,

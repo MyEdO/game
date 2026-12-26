@@ -68,6 +68,7 @@ import {
   rangsDeLaBande,
   refKey,
   refusDeDesignerLeMeneur,
+  refusDeFixerLaProgression,
   refusDeNommer,
   refusDeRevoquer,
   refusDeSupprimerSet,
@@ -1072,7 +1073,7 @@ function elementsDuParcours(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
   const parts = destinee.length ? [entite('destinee', t('ecran.destinee.titre'), destinee)] : [];
   if (!achats) return parts;
   const { heros, vue, suivant, conditions } = achats;
-  const plan = planEnVue(etat, heros.id);
+  const plan = refusDeFixerLaProgression(etat, heros.id) ? null : planEnVue(etat, heros.id);
   const ambitions = [...ambitionsDuPorteur(etat, { heros: heros.id }), ...ambitionsDuPorteur(etat, undefined)].filter(({ enPile }) => enPile.length > 0);
   return [
     entite('carriere', careerLabelFor(heros, cat), [

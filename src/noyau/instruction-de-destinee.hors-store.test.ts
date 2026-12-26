@@ -391,4 +391,15 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     expect(ouvrir(() => ({ party: [mort] }))).toEqual(['v']);
     expect(ouvrir((s) => ({ compagnies: [...s.compagnies, { ...compagnieParId(s, s.compagnieDuGroupe)!, id: 'c2', label: 'C2', reserve: [{ heros: mort, lieu: null }] }] }))).toEqual([]);
   });
+
+  it('la mort datée ouvre un dossier que la sauvegarde relit, sa cause sans la minute', () => {
+    const mort = combattantDeTest({
+      id: 'v', kind: 'heros', progression: '5e', fate: 0, dead: true, deces: { genre: 'hemorragie', a: 120 },
+      talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
+    });
+    const banc = ouvrirLeBanc({ etat: { party: [mort] } });
+    banc.setState({ dossiersDeDestinee: nouveauxDossiersDeDestinee(banc.getState()) });
+    expect(banc.getState().dossiersDeDestinee.v.cause).toEqual({ genre: 'hemorragie' });
+    expect(typeof lireSave(sauverLeBanc(banc), null)).toBe('object');
+  });
 });
