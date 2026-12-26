@@ -21,7 +21,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 /** Qui parle dans la scène : le meneur d'une compagnie du lieu (son premier membre vivant), ce qu'elle fait et le nombre des siens, ou un porte-parole et ce qu'il dit (`PorteParole`) ;
  *  ses gestes, la case où il attend et celle d'où on lui parle. */
 export interface InterlocuteurEnScene extends Pick<PorteParole, 'id' | 'nom' | 'role' | 'heros' | 'gestes'> {
-  parole: PorteParole['parole'] | { de: 'compagnie'; but: CompagnieAuLieu['but']; effectif: number };
+  parole: PorteParole['parole'] | { de: 'compagnie'; but: CompagnieAuLieu['but']; accord: string | null; effectif: number };
   pos: Pt;
   devant: Pt;
 }
@@ -57,9 +57,9 @@ export function interlocuteursEnScene(s: Jeu & Partial<CatalogueDeLaPartie>): In
   if (!ici || !s.scene || s.scene.id !== ici.scene.id || s.site) return [];
   const sorties = sortiesDeLaScene(s);
   const libres = placesDAttente(s.scene, catalogueDu(s)).filter(({ pos }) => sorties.every((x) => chebyshev(x.pos, pos) >= ECART.sortie));
-  const compagnies = compagniesAuLieu(s).flatMap(({ id, nom, but, gestes }): Omit<InterlocuteurEnScene, 'pos' | 'devant'>[] => {
+  const compagnies = compagniesAuLieu(s).flatMap(({ id, nom, but, accord, gestes }): Omit<InterlocuteurEnScene, 'pos' | 'devant'>[] => {
     const siens = compagnieParId(s, id)?.reserve.filter((m) => !m.heros.dead) ?? [];
-    return siens.length ? [{ id, nom, role: nom, heros: siens[0].heros, gestes, parole: { de: 'compagnie', but, effectif: siens.length } }] : [];
+    return siens.length ? [{ id, nom, role: nom, heros: siens[0].heros, gestes, parole: { de: 'compagnie', but, accord, effectif: siens.length } }] : [];
   });
   const poses: InterlocuteurEnScene[] = [];
   const auPlusPres = [...libres].sort((a, b) => a.pas - b.pas);

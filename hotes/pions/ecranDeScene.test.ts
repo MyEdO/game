@@ -131,6 +131,8 @@ it('une porte se presse à son nom, sans marcher jusqu’à elle ; une fenêtre 
 
 it('un doigt lit d’abord le nom de ce qu’il touche, puis agit ; ce qui est tout près, l’objectif et l’outil « Noms » le disent d’emblée', () => {
   const { racine, montrer, clics } = aLEcran();
+  expect(racine.classList.contains('noms'), 'les noms se lisent dès l’ouverture').toBe(true);
+  racine.classList.remove('noms');
   const porte = (id: string, x: number, cle = false): Porteur => ({ id, nom: id, role: 'Entrer', personne: false, cle, pos: { x, y: 5, z: 0 }, jeu: { type: 'fenetreFermer', args: ['carte'] } });
   montrer(2, { porteurs: [porte('loin', 11), porte('pres', 3), porte('but', 12, true)] });
   const bouton = (id: string) => racine.querySelector<HTMLElement>(`.gs-sortie[data-id="${id}"]`)!;

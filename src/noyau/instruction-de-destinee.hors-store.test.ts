@@ -14,6 +14,7 @@ import { ENTREES_DU_BANC, ouvrirLeBanc } from './banc.testkit';
 import { runCascadeImmediate, toutResoudre } from './cascade';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { fenetreDuJeu } from './combatAuto';
+import { choisirSansJoueur } from '../hote/rencontre';
 import { applyEffects } from './combatEffects';
 import { etatInitialDuJeu, type BattleState, type EtatDeJeu, type Jeu } from './etat';
 import { amorcerLaBataille } from './massBattleFlow';
@@ -111,6 +112,18 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
       avanceEtapeCascade(banc.getState, undefined, () => choix);
       expect([banc.getState().succession.droits, banc.getState().party[1].fortune]).toEqual([droits, 0]);
     }
+  });
+
+  it('sans joueur, la mort s’écarte de la prédiction et la cascade se ferme', () => {
+    const victime = combattantDeTest({ id: 'v', kind: 'heros', progression: '5e', fate: 0, talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction });
+    const { getState, setState, actions } = ouvrirLeBanc({ etat: { party: [victime, combattantDeTest({ id: 'a', kind: 'heros' })] } });
+    applyEffects(getState, setState, [{ type: 'ops', on: 'heros', heroId: 'v', ops: [{ op: 'kill' }] }]);
+    expect(fenetreDuJeu(getState())?.etape?.kind).toBe('choixDeDestinee');
+    for (let n = 0; n < 4 && getState().pendingCascade; n++) {
+      const { type, args } = choisirSansJoueur(fenetreDuJeu(getState())!, getState())!;
+      (actions[type as 'jetValider'] as (...a: unknown[]) => void)(...args);
+    }
+    expect([getState().pendingCascade, getState().dossiersDeDestinee.v.issue]).toEqual([null, 'ecartee']);
   });
 
   it('le pilote immédiat conserve l’action suivante derrière le verdict apposé par la première', () => {

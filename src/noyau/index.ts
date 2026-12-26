@@ -20,7 +20,7 @@ export {
 export { EVT, type ChargeDAttaque, type TestJete } from './bus';
 export { lancementDuProjet, type EntreeEnScene, type LancementDeScenario } from './lancementDeScenario';
 export { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
-export { etatInitialDuJeu, initialNet, objectifsDeLaPartie, type EtatDeJeu, type Jeu } from './etat';
+export { etatInitialDuJeu, initialNet, objectifEnTete, objectifsDeLaPartie, type EtatDeJeu, type Jeu } from './etat';
 export {
   compagnieParId,
   compagniesQuiTiennent,
@@ -830,6 +830,7 @@ export { sceneSun } from './monde/soleil';
 export {
   consequencesDeLEtape,
   faitsDeLEtape,
+  chancesDeLaLigne,
   jetsEnVue,
   libelleDeLaLigne,
   lectureDuTotal,

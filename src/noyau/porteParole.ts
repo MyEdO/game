@@ -17,7 +17,7 @@ import { favorLevelSchema } from '../data/schemas/grammaire/valeurs';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { drQuIlFaut, rangDansLAccord, SEMAINES_DU_DU } from '../engine/accords';
 import { minutesParSemaine } from '../engine/clock';
-import { formatMoney } from '../engine/money';
+import { argentEnMots } from '../engine/money';
 import { peutTenter, testValue } from '../engine/skills';
 import { cibleDuTest, drDesCentDes } from '../engine/tests';
 import { nombreDHommes, troupesDe } from '../engine/effectifs';
@@ -86,7 +86,7 @@ const paroleDe = (s: EnJeu, x: Pick<Proposition, 'nature' | 'de'>): NomDeDonnee 
 };
 
 /** Ce qu'engage l'accord `x`, pour la compagnie du groupe : ce qu'il change entre eux, sa durée, le lieu remis, et le dû de qui le doit. */
-function termes(s: EnJeu, x: Proposition): string {
+function termes(s: EnJeu, x: Omit<Proposition, 'de'>): string {
   const { cran, semaines, redevable, loue, fief } = natureDe(s, x);
   const [, seconde] = x.entre;
   const remis = fief && 'faction' in seconde ? fiefARemettre(s, seconde.faction.id) : undefined;
@@ -95,7 +95,7 @@ function termes(s: EnJeu, x: Proposition): string {
     t(cran === 'allie' ? 'porteParole.allies' : 'porteParole.enPaix'),
     ...(remis === undefined ? [] : [t('porteParole.vousServez', { lieu: nomDuLieu(s.worldMap, remis) })]),
     ...(semaines === undefined ? [] : [t('porteParole.semaines', { n: semaines })]),
-    ...(redevable ? [t(loue ? 'porteParole.ellePaie' : doit ? 'porteParole.vousDevez' : 'porteParole.elleDoit', { montant: formatMoney(montantDuDu(s, x)), n: SEMAINES_DU_DU })] : []),
+    ...(redevable ? [t(loue ? 'porteParole.ellePaie' : doit ? 'porteParole.vousDevez' : 'porteParole.elleDoit', { montant: argentEnMots(montantDuDu(s, x)), n: SEMAINES_DU_DU })] : []),
   ].join(' ');
 }
 
@@ -116,7 +116,7 @@ function propositions(s: EnJeu, faction: Id<'faction'>): GesteDuService[] {
     return [{
       id: ['proposer', id, ...(doit ? [] : ['recu'])].join('/'), libelle: t('porteParole.dire', { parole: paroleDe(s, x) }),
       geste: { verbe: 'proposerUnAccord', args: [groupe, faction, id as IdDAccord, doit] }, refus,
-      note: termes(s, x), ...(dot ? { prix: dot } : {}), test: { skill, difficulty, chances },
+      note: [termes(s, x), ...(dr < 0 ? [t('porteParole.echecDePeu')] : [])].join(' '), ...(dot ? { prix: dot } : {}), test: { skill, difficulty, chances },
     } satisfies GesteDuService];
   }));
   const [premiere] = toutes, refus = premiere?.refus;
@@ -194,6 +194,12 @@ export function gestesEnversLeChef(s: EnJeu, c: Compagnie): GesteDuService[] {
     ...(assiegeantDuLieu(s, lieu) === c.id ? redditions(s) : []),
     ...(chefsDeFaction(s, lieu).includes(c) ? gestesEnversLaFaction(s, c.faction!) : []),
   ];
+}
+
+/** Ce qui lie le groupe à la faction de la compagnie `c` : l'accord et ses termes ; `null` sans accord. */
+export function accordAvecLeChef(s: EnJeu, c: Compagnie): string | null {
+  const lie = c.faction === undefined ? undefined : accordEntre(s, deLaCompagnie(s.compagnieDuGroupe), deLaFaction(c.faction));
+  return lie ? t('porteParole.accordEnCours', { accord: nomDeLAccord(s, lie), termes: termes(s, lie) }) : null;
 }
 
 /** L'homme que la faction `faction` envoie : du premier de ses rangs, sinon une fiche de qui mène l'une de ses compagnies. */

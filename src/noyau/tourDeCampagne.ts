@@ -1089,7 +1089,8 @@ export function departVers(s: Jeu & CatalogueDeLaPartie, cible: IdDeLieu): (Gest
     const fermee = routesCliquables(s.worldMap!, ici, conditionCtxDe(s)).find(({ route }) => otherEnd(route, ici) === cible)?.route;
     if (!fermee) return null;
     const { geste, refus, surLeChamp } = gesteDeMarcher(s, s.compagnieDuGroupe, fermee, ici, fermee.modes[0]);
-    return { geste, refus, par: cible, surLeChamp, jours: 0, prix: 0 };
+    const { plan, passage } = devisDeMarche(s, s.compagnieDuGroupe, fermee, ici, fermee.modes[0], undefined, vitesseAPied(s, { compagnie: s.compagnieDuGroupe }));
+    return { geste, refus, par: cible, surLeChamp, jours: surLeChamp ? 0 : plan?.days ?? 0, prix: passage?.cost ? toBrass(passage.cost) : 0 };
   }
   const [{ route, mode, vers }] = chemin;
   const { geste: marcher, refus, surLeChamp } = gesteDeMarcher(s, s.compagnieDuGroupe, route, ici, mode);

@@ -23,13 +23,17 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { chebyshev } from '../engine/grid';
 import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { plateauEnVue } from './projection';
+import { plateauEnVue, projeter } from './projection';
 import { composerLeJeu } from './catalogue';
 import { enScene } from './enScene';
 import type { Ambition, Origine } from '../data/schemas/defs-scenes/narratif';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { WorldMap } from '../noyau/worldMap';
 import { t } from '../i18n';
+import { fixtureText } from '../i18n/fixtureText';
+import { zonesDeLEcran } from './ecran';
+import { fenetreADessiner } from './gestes';
+import type { Jeu } from '../noyau/index';
 
 const [PORT, VILLE_HAUTE, RUINE] = ['port-de-fixture', 'haut-de-fixture', 'ruine-de-fixture'].map((id) => lieuDeTest(id));
 const CITE = regionDeTest('cite-en-scene');
@@ -173,6 +177,12 @@ describe('où mène l’objectif', () => {
 });
 
 describe('la conversation', () => {
+  it('une chose de la scène parle sous son nom, sans visage ; une personne montre le sien', () => {
+    const BARQUE = { id: 'ada', kind: 'prop', pos: { x: 4, y: 2 }, decor: { id: 'barque' }, label: 'La barque', dialogueId: { id: 'causer' } } as unknown as SceneEntity;
+    const chose = auPort(['h1'], (port) => { port.entities = port.entities.map((e) => (e.kind === 'personnage' ? BARQUE : e)); });
+    expect([auPort(), chose].map((banc) => enScene(partie(enConversation(banc)))!.conversation!.orateur)).toEqual([{ id: 'ada', nom: 'Ada', visage: true }, { id: 'ada', nom: 'La barque', visage: false }]);
+  });
+
   it('dit le prix, le Test et ses chances ; la réponse payante se paie', () => {
     const banc = enConversation(auPort());
     const { conversation } = enScene(partie(banc))!;
@@ -192,6 +202,20 @@ describe('la conversation', () => {
     repondre(banc, 'mentir');
     const [ligne] = jetsEnVue(banc.getState())[0].lignes;
     expect(annonce).toContain(t('ecran.enScene.chances', { chances: ligne.genre === 'test' ? ligne.cible! : -1 }));
+  });
+
+  it('la fenêtre des dés dit l’enjeu écrit et les chances', () => {
+    const risque = structuredClone(DIALOGUE);
+    const enjeu = fixtureText('Le garde entend.');
+    Object.assign(risque.nodes[0].choices[1].flow!, { test: { skill: { id: 'charme' }, difficulty: 'accessible', stake: { authored: enjeu } } });
+    const banc = enConversation(auPort(['h1'], (scene) => { scene.dialogues = [risque] as unknown as Scene['dialogues']; }, { catalogue: composerLeJeu({ regles: {}, coeur: '5e' }) }));
+    repondre(banc, 'mentir');
+    const etat = banc.getState() as unknown as Jeu;
+    const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
+    expect(corps).toEqual(expect.arrayContaining([
+      expect.objectContaining({ type: 'ligne', texte: enjeu, ton: 'alerte' }),
+      expect.objectContaining({ type: 'jet', chances: expect.stringMatching(/^\d+ % de chances/) }),
+    ]));
   });
 
   it('se reprend au nœud de la première reprise vraie', () => {

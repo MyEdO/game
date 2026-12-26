@@ -351,8 +351,8 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('au bourg la bande vend, livre deux batailles ; chaque bande adverse quitte le monde, l’interlude mené jusqu’à sa clôture n’en nomme aucun', () => {
-    // La graine 7 : la première bataille ne laisse aucun mort au groupe.
-    const stockage = stockageDUneBande(7, 5);
+    // La graine 16 : les deux batailles ne laissent aucun mort au groupe.
+    const stockage = stockageDUneBande(16, 5);
     let p = page(stockage);
     p.geste('bourg');
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);
@@ -771,6 +771,16 @@ it('le journal d’une bande reprise garde la date de chaque jour (MyEdO/game#71
 
 /** De quoi tuer chaque membre du groupe, à bout de Points de Destin. LDB 17 l.29-32 */
 const MORT_DU_GROUPE = { type: 'ops' as const, on: 'groupe' as const, ops: [{ op: 'kill' as const }] };
+/** Répond à chaque prédiction que la mort d'un membre ouvre : elle ne s'est pas accomplie. LDB 10 l.315 ; CRB 021 l.203 */
+const ecarterLesPredictions = (partie: PartieDeLHote['partie']) => {
+  for (let n = 0; n < 20; n++) {
+    const { pendingCascade: c } = partie.etat();
+    const etape = c?.participants[c.cursor];
+    if (etape?.kind !== 'choixDeDestinee') return;
+    partie.envoyer({ type: 'jetRegler', args: ['cascade', 'choix', 'ecartee', etape.id] });
+    partie.envoyer({ type: 'jetValider', args: ['cascade'] });
+  }
+};
 
 describe('la bande qui ne s’ouvre pas (MyEdO/game#7810)', () => {
   it('le démarrage échoue, que la page construite dit au joueur', async () => {
@@ -794,6 +804,7 @@ describe('la bande anéantie hors combat (MyEdO/game#7160)', () => {
     const clic = (sel: string) => racine.querySelector<HTMLElement>(sel)!.click();
     const avant = stockage.getItem(cleDEmplacement(JEU, AUTO_SLOT));
     partie.jouerLeFlowDeScene({ flow: flowFromEffects([MORT_DU_GROUPE, { type: 'setTime', hour: (Math.floor(partie.etat().gameTime / 60) + 1) % 24 }]) });
+    ecarterLesPredictions(partie);
     expect(partie.etat().partyWiped, 'témoin : la bande anéantie').toBe(true);
     clic('[data-a="onglet"][data-k="bande"]');
     expect(racine.querySelector('.vue')!.textContent).toContain('Le groupe a péri');
@@ -816,6 +827,7 @@ describe('la bande tuée jusqu’au dernier en bataille (MyEdO/game#6891)', () =
     o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([MORT_DU_GROUPE]) });
     expect(o.partie.etat().partyWiped, 'témoin : rien n’a encore constaté la bande').toBeFalsy();
     terminer(() => {});
+    ecarterLesPredictions(o.partie);
     const etat = o.partie.etat();
     expect([etat.party.map((h) => !!h.dead), fenetreDuJeu(etat)?.cle]).toEqual([Array(MEMBRES_POUR_LIVRER).fill(true), 'aneantissement']);
     o.partie.fermer();
@@ -875,9 +887,9 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
   afterEach(() => { vi.useRealTimers(); });
 
   /** Une graine où la bataille menée au clic est courte. */
-  const GRAINE_COURTE = 2;
+  const GRAINE_COURTE = 14;
   /** Une graine où la bataille basculée en auto ne laisse aucun mort au groupe. */
-  const GRAINE_SANS_MORT = 7;
+  const GRAINE_SANS_MORT = 16;
 
   /** La page d'une bande prête à la graine `graine`, la bataille livrée ; `remontes`, les clics de l'écran de combat que la page a reçus. */
   function livree(graine: number) {
@@ -924,8 +936,8 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
     solde(avant, p.gardee());
   }, 180_000);
 
-  it('la cadence « Auto » choisie avant la bataille la mène dès son ouverture : l’Initiative jetée sans main, l’écran attend au début du premier Round', () => {
-    const p = page(stockageDUneBande(GRAINE_COURTE, MEMBRES_POUR_LIVRER));
+  it('la cadence « Auto » choisie avant la bataille la mène dès son ouverture : l’Initiative jetée sans main, la pause de Round que rien n’occupe passée seule, jusqu’à la fenêtre de fin', () => {
+    const p = page(stockageDUneBande(GRAINE_SANS_MORT, MEMBRES_POUR_LIVRER));
     p.cliquer(p.$('.vue .coin-de-partie [data-geste="menu"]'));
     p.cliquer(p.$('.pause [data-id="reglages"]'));
     p.cliquer(p.$('.vue [data-id="preference/combat-cadence/auto"]'));
@@ -934,7 +946,12 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
     vi.runAllTimers();
     const combat = p.$('.combat')!;
     expect(combat.querySelector('.main [data-id$="@cascade"]'), 'une fenêtre de l’Initiative attend la main').toBeNull();
-    expect(combat.querySelector('.main [data-id="fenetreValider@debutDuRound"]')).not.toBeNull();
+    expect(combat.querySelector('.main [data-id="fenetreValider@debutDuRound"]'), 'la pause du premier Round attend la main').toBeNull();
+    for (let n = 0; n < 5 && !combat.hidden; n++) {
+      presserLaFenetre(combat.firstElementChild as HTMLElement);
+      vi.runAllTimers();
+    }
+    expect(combat.hidden, 'la bataille finie').toBe(true);
   }, 60_000);
 
   it('basculée en auto en plein combat, la bataille pose ses pas un à un jusqu’à la fenêtre de fin, puis se solde ; les options de la page offrent le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre la main posée', () => {

@@ -93,6 +93,26 @@
       "prose": "Le navire noir s’appelle le Regret. Il attend au large de Skeggi et attaque tous ceux qui partent pour le Vieux Monde. Eirik, le cousin de Ragnhild, a été prisonnier à bord."
      }
     ]
+   },
+   {
+    "id": "capuches-de-la-colline",
+    "affaireId": "le-culte-du-palais",
+    "kind": "indice",
+    "titre": "Des gens en capuche chez le roi",
+    "stades": [
+     {
+      "id": "hallvard",
+      "prose": "Des gens en capuche montent à la Colline du Roi, la nuit. Ils ont payé dix pistoles à Hallvard pour qu’il regarde ailleurs."
+     },
+     {
+      "id": "silemon",
+      "prose": "Silemon dort au pied de l’escalier du roi. Il les voit passer deux ou trois fois par semaine. L’un d’eux porte une chaîne de conseiller, et il boite. Un homme du Nord, à l’Eureka, pose les mêmes questions."
+     },
+     {
+      "id": "harl",
+      "prose": "Le conseiller Harl boite depuis que la herse lui est tombée sur le pied, l’an dernier."
+     }
+    ]
    }
   ],
   "presetsPnj": [
@@ -3161,7 +3181,7 @@
       "x": 12,
       "y": 14
      },
-     "label": "Sergent Ulf",
+     "label": "Le sergent Ulf",
      "facing": "E",
      "creature": {
       "id": "humain"
@@ -4969,7 +4989,8 @@
                      "id": "quartier-des-explorateurs"
                     },
                     "qui": "karl"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -4993,7 +5014,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "hallvard"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -5017,7 +5039,8 @@
                      "id": "quartier-des-etrangers"
                     },
                     "qui": "anselm"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -5041,7 +5064,8 @@
                      "id": "cast-away"
                     },
                     "qui": "willsen"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -5065,7 +5089,8 @@
                      "id": "corpse-reef"
                     },
                     "qui": "ragnhild"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -5090,7 +5115,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "elsabeth"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -5114,7 +5140,8 @@
                      "id": "playa"
                     },
                     "qui": "aldegonde"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -5138,7 +5165,8 @@
                      "id": "kings-hill"
                     },
                     "qui": "silemon"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -5184,7 +5212,8 @@
                         "id": "playa"
                        },
                        "qui": "aldegonde"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -5206,7 +5235,8 @@
                         "id": "tour-d-eriksson"
                        },
                        "qui": "sigrun"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -5228,7 +5258,8 @@
                         "id": "quartier-des-etrangers"
                        },
                        "qui": "remedios"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -5250,7 +5281,8 @@
                         "id": "corpse-reef"
                        },
                        "qui": "ragnhild"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    }
@@ -5398,7 +5430,8 @@
                      "id": "quartier-des-explorateurs"
                     },
                     "qui": "karl"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -5422,7 +5455,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "hallvard"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -5446,7 +5480,8 @@
                      "id": "quartier-des-etrangers"
                     },
                     "qui": "anselm"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -5470,7 +5505,8 @@
                      "id": "cast-away"
                     },
                     "qui": "willsen"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -5494,7 +5530,8 @@
                      "id": "corpse-reef"
                     },
                     "qui": "ragnhild"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -5519,7 +5556,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "elsabeth"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -5543,7 +5581,8 @@
                      "id": "playa"
                     },
                     "qui": "aldegonde"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -5567,7 +5606,8 @@
                      "id": "kings-hill"
                     },
                     "qui": "silemon"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -5613,7 +5653,8 @@
                         "id": "playa"
                        },
                        "qui": "aldegonde"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -5635,7 +5676,8 @@
                         "id": "tour-d-eriksson"
                        },
                        "qui": "sigrun"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -5657,7 +5699,8 @@
                         "id": "quartier-des-etrangers"
                        },
                        "qui": "remedios"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -5679,7 +5722,8 @@
                         "id": "corpse-reef"
                        },
                        "qui": "ragnhild"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    }
@@ -7403,7 +7447,8 @@
                      "id": "quartier-des-explorateurs"
                     },
                     "qui": "karl"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -7427,7 +7472,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "hallvard"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -7451,7 +7497,8 @@
                      "id": "quartier-des-etrangers"
                     },
                     "qui": "anselm"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -7475,7 +7522,8 @@
                      "id": "cast-away"
                     },
                     "qui": "willsen"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -7499,7 +7547,8 @@
                      "id": "corpse-reef"
                     },
                     "qui": "ragnhild"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -7524,7 +7573,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "elsabeth"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -7548,7 +7598,8 @@
                      "id": "playa"
                     },
                     "qui": "aldegonde"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -7572,7 +7623,8 @@
                      "id": "kings-hill"
                     },
                     "qui": "silemon"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -7618,7 +7670,8 @@
                         "id": "playa"
                        },
                        "qui": "aldegonde"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -7640,7 +7693,8 @@
                         "id": "tour-d-eriksson"
                        },
                        "qui": "sigrun"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -7662,7 +7716,8 @@
                         "id": "quartier-des-etrangers"
                        },
                        "qui": "remedios"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -7684,7 +7739,8 @@
                         "id": "corpse-reef"
                        },
                        "qui": "ragnhild"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    }
@@ -11756,7 +11812,8 @@
                      "id": "quartier-des-explorateurs"
                     },
                     "qui": "karl"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -11780,7 +11837,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "hallvard"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -11804,7 +11862,8 @@
                      "id": "quartier-des-etrangers"
                     },
                     "qui": "anselm"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -11828,7 +11887,8 @@
                      "id": "cast-away"
                     },
                     "qui": "willsen"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -11852,7 +11912,8 @@
                      "id": "corpse-reef"
                     },
                     "qui": "ragnhild"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -11877,7 +11938,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "elsabeth"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -11901,7 +11963,8 @@
                      "id": "playa"
                     },
                     "qui": "aldegonde"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -11925,7 +11988,8 @@
                      "id": "kings-hill"
                     },
                     "qui": "silemon"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -11971,7 +12035,8 @@
                         "id": "playa"
                        },
                        "qui": "aldegonde"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -11993,7 +12058,8 @@
                         "id": "tour-d-eriksson"
                        },
                        "qui": "sigrun"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -12015,7 +12081,8 @@
                         "id": "quartier-des-etrangers"
                        },
                        "qui": "remedios"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -12037,7 +12104,8 @@
                         "id": "corpse-reef"
                        },
                        "qui": "ragnhild"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    }
@@ -12199,7 +12267,8 @@
                      "id": "quartier-des-explorateurs"
                     },
                     "qui": "karl"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -12223,7 +12292,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "hallvard"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -12247,7 +12317,8 @@
                      "id": "quartier-des-etrangers"
                     },
                     "qui": "anselm"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -12271,7 +12342,8 @@
                      "id": "cast-away"
                     },
                     "qui": "willsen"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -12295,7 +12367,8 @@
                      "id": "corpse-reef"
                     },
                     "qui": "ragnhild"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -12320,7 +12393,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "elsabeth"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -12344,7 +12418,8 @@
                      "id": "playa"
                     },
                     "qui": "aldegonde"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -12368,7 +12443,8 @@
                      "id": "kings-hill"
                     },
                     "qui": "silemon"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -12414,7 +12490,8 @@
                         "id": "playa"
                        },
                        "qui": "aldegonde"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -12436,7 +12513,8 @@
                         "id": "tour-d-eriksson"
                        },
                        "qui": "sigrun"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -12458,7 +12536,8 @@
                         "id": "quartier-des-etrangers"
                        },
                        "qui": "remedios"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -12480,7 +12559,8 @@
                         "id": "corpse-reef"
                        },
                        "qui": "ragnhild"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    }
@@ -12618,7 +12698,8 @@
                      "id": "quartier-des-explorateurs"
                     },
                     "qui": "karl"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -12642,7 +12723,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "hallvard"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -12666,7 +12748,8 @@
                      "id": "quartier-des-etrangers"
                     },
                     "qui": "anselm"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -12690,7 +12773,8 @@
                      "id": "cast-away"
                     },
                     "qui": "willsen"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -12714,7 +12798,8 @@
                      "id": "corpse-reef"
                     },
                     "qui": "ragnhild"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -12739,7 +12824,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "elsabeth"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -12763,7 +12849,8 @@
                      "id": "playa"
                     },
                     "qui": "aldegonde"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -12787,7 +12874,8 @@
                      "id": "kings-hill"
                     },
                     "qui": "silemon"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -12833,7 +12921,8 @@
                         "id": "playa"
                        },
                        "qui": "aldegonde"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -12855,7 +12944,8 @@
                         "id": "tour-d-eriksson"
                        },
                        "qui": "sigrun"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -12877,7 +12967,8 @@
                         "id": "quartier-des-etrangers"
                        },
                        "qui": "remedios"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -12899,7 +12990,8 @@
                         "id": "corpse-reef"
                        },
                        "qui": "ragnhild"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    }
@@ -15864,6 +15956,52 @@
      }
     },
     {
+     "id": "gunnar",
+     "kind": "personnage",
+     "pos": {
+      "x": 18,
+      "y": 16
+     },
+     "label": "Gunnar",
+     "facing": "O",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "debardeur-5e": 1
+     },
+     "appearance": {
+      "species": "humains-skaeling-norse",
+      "sex": "M"
+     },
+     "dialogueId": {
+      "id": "gunnar"
+     }
+    },
+    {
+     "id": "wendel",
+     "kind": "personnage",
+     "pos": {
+      "x": 18,
+      "y": 14
+     },
+     "label": "Wendel",
+     "facing": "O",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "erudit-5e": 1
+     },
+     "appearance": {
+      "species": "humains-middenheim",
+      "sex": "M"
+     },
+     "dialogueId": {
+      "id": "wendel"
+     }
+    },
+    {
      "id": "katrin",
      "kind": "personnage",
      "pos": {
@@ -16044,7 +16182,8 @@
                    "id": "playa"
                   },
                   "qui": "aldegonde"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -16066,7 +16205,8 @@
                    "id": "tour-d-eriksson"
                   },
                   "qui": "sigrun"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -16088,7 +16228,8 @@
                    "id": "quartier-des-etrangers"
                   },
                   "qui": "remedios"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -16110,7 +16251,8 @@
                    "id": "corpse-reef"
                   },
                   "qui": "ragnhild"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               }
@@ -16200,7 +16342,8 @@
                    "id": "playa"
                   },
                   "qui": "aldegonde"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -16222,7 +16365,8 @@
                    "id": "tour-d-eriksson"
                   },
                   "qui": "sigrun"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -16244,7 +16388,8 @@
                    "id": "quartier-des-etrangers"
                   },
                   "qui": "remedios"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -16266,7 +16411,8 @@
                    "id": "corpse-reef"
                   },
                   "qui": "ragnhild"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               }
@@ -16356,7 +16502,8 @@
                    "id": "playa"
                   },
                   "qui": "aldegonde"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -16378,7 +16525,8 @@
                    "id": "tour-d-eriksson"
                   },
                   "qui": "sigrun"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -16400,7 +16548,8 @@
                    "id": "quartier-des-etrangers"
                   },
                   "qui": "remedios"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -16422,7 +16571,8 @@
                    "id": "corpse-reef"
                   },
                   "qui": "ragnhild"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               }
@@ -16512,7 +16662,8 @@
                    "id": "playa"
                   },
                   "qui": "aldegonde"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -16534,7 +16685,8 @@
                    "id": "tour-d-eriksson"
                   },
                   "qui": "sigrun"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -16556,7 +16708,8 @@
                    "id": "quartier-des-etrangers"
                   },
                   "qui": "remedios"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -16578,7 +16731,8 @@
                    "id": "corpse-reef"
                   },
                   "qui": "ragnhild"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               }
@@ -16674,7 +16828,8 @@
                    "id": "playa"
                   },
                   "qui": "aldegonde"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -16696,7 +16851,8 @@
                    "id": "tour-d-eriksson"
                   },
                   "qui": "sigrun"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -16718,7 +16874,8 @@
                    "id": "quartier-des-etrangers"
                   },
                   "qui": "remedios"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -16740,7 +16897,8 @@
                    "id": "corpse-reef"
                   },
                   "qui": "ragnhild"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               }
@@ -16830,7 +16988,8 @@
                    "id": "playa"
                   },
                   "qui": "aldegonde"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -16852,7 +17011,8 @@
                    "id": "tour-d-eriksson"
                   },
                   "qui": "sigrun"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -16874,7 +17034,8 @@
                    "id": "quartier-des-etrangers"
                   },
                   "qui": "remedios"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -16896,7 +17057,8 @@
                    "id": "corpse-reef"
                   },
                   "qui": "ragnhild"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               }
@@ -16986,7 +17148,8 @@
                    "id": "playa"
                   },
                   "qui": "aldegonde"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -17008,7 +17171,8 @@
                    "id": "tour-d-eriksson"
                   },
                   "qui": "sigrun"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -17030,7 +17194,8 @@
                    "id": "quartier-des-etrangers"
                   },
                   "qui": "remedios"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -17052,7 +17217,8 @@
                    "id": "corpse-reef"
                   },
                   "qui": "ragnhild"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               }
@@ -17689,11 +17855,11 @@
       },
       {
        "id": "offre",
-       "desc": "« J’ai trois candidats qui attendent chez Gudrun, à deux rues d’ici, et je n’arrive plus à juger. Venez les voir avec moi et dites-moi qui vous prendriez. Une pistole par bon conseil. »",
+       "desc": "« J’ai trois candidats, et je n’arrive plus à juger. Ils attendent ici, au pied de la tour. Écoutez-les et dites-moi qui vous prendriez. Une pistole par bon conseil. »",
        "choices": [
         {
          "id": "r1",
-         "label": "« Allons les voir. »",
+         "label": "« Qu’ils viennent. »",
          "next": {
           "id": "un"
          }
@@ -17706,7 +17872,7 @@
       },
       {
        "id": "un",
-       "desc": "*Vous la suivez chez Gudrun. Dans l’arrière-salle, un grand blond pose une hache sur la table.*\n\n« Moi, j’ai déjà tué un homme-lézard. À mains nues. »\n\n*Ses mains n’ont pas une cicatrice, et la hache porte encore l’étiquette du marchand.*",
+       "desc": "*Un grand blond tapote le manche de sa hache.*\n\n« Moi, j’ai déjà tué un homme-lézard. À mains nues. »\n\n*Ses mains n’ont pas une cicatrice, et la hache porte encore l’étiquette du marchand.*",
        "choices": [
         {
          "id": "r1",
@@ -17729,7 +17895,10 @@
           "id": "deux"
          }
         }
-       ]
+       ],
+       "speakerId": {
+        "id": "gunnar"
+       }
       },
       {
        "id": "un-garde",
@@ -17769,11 +17938,14 @@
           "id": "deux-ecarte"
          }
         }
-       ]
+       ],
+       "speakerId": {
+        "id": "katrin"
+       }
       },
       {
        "id": "deux-ecarte",
-       "desc": "*Elle hausse les épaules et s’en va. Une heure plus tard, il pleut.*",
+       "desc": "*Elle hausse les épaules et retourne à sa flaque. Une goutte vous tombe sur le nez.*",
        "choices": [
         {
          "id": "r1",
@@ -17782,16 +17954,19 @@
           "id": "trois"
          }
         }
-       ]
+       ],
+       "speakerId": {
+        "id": "katrin"
+       }
       },
       {
        "id": "trois",
-       "desc": "*Un jeune homme bien habillé vous glisse six sous dans la main.*\n\n« Dites-lui que je suis en pleine santé. S’il vous plaît. Il faut que je parte, mon oncle a payé pour ça. »\n\n*Il tousse dans son mouchoir. Il y a du sang dessus.*",
+       "desc": "*Un jeune homme bien habillé vous glisse six sous dans la main.*\n\n« Dites à Elsabeth que je suis en pleine santé. S’il vous plaît. Il faut que je parte, mon oncle a payé pour ça. »\n\n*Il tousse dans son mouchoir. Il y a du sang dessus.*",
        "choices": [
         {
          "id": "r1",
          "label": "« Il est en bonne santé. »",
-         "note": "Vous gardez les six sous. Il ne survivra pas au voyage",
+         "note": "Vous gardez les six sous",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -17838,11 +18013,14 @@
           "id": "bilan"
          }
         }
-       ]
+       ],
+       "speakerId": {
+        "id": "wendel"
+       }
       },
       {
        "id": "bilan",
-       "desc": "*Vous revenez ensemble à la tour. Elle relit sa liste.*\n\n« Bien. Ça me fait une équipe. »",
+       "desc": "*Elle relit sa liste.*\n\n« Bien. Ça me fait une équipe. »",
        "choices": [
         {
          "id": "r1",
@@ -17943,6 +18121,26 @@
             "effet": {
              "type": "clearObjective",
              "id": "une-place"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "gunnar"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "wendel"
+             },
+             "remove": true
             }
            },
            {
@@ -18377,7 +18575,8 @@
                    "id": "quartier-des-explorateurs"
                   },
                   "qui": "karl"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -18401,7 +18600,8 @@
                    "id": "tour-d-eriksson"
                   },
                   "qui": "hallvard"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -18425,7 +18625,8 @@
                    "id": "quartier-des-etrangers"
                   },
                   "qui": "anselm"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -18449,7 +18650,8 @@
                    "id": "cast-away"
                   },
                   "qui": "willsen"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -18473,7 +18675,8 @@
                    "id": "corpse-reef"
                   },
                   "qui": "ragnhild"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -18498,7 +18701,8 @@
                    "id": "tour-d-eriksson"
                   },
                   "qui": "elsabeth"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -18522,7 +18726,8 @@
                    "id": "playa"
                   },
                   "qui": "aldegonde"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -18546,7 +18751,8 @@
                    "id": "kings-hill"
                   },
                   "qui": "silemon"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -18562,7 +18768,8 @@
                   "id": "quartier-des-explorateurs"
                  },
                  "qui": "hilda"
-                }
+                },
+                "enRetrait": true
                }
               },
               {
@@ -18592,7 +18799,8 @@
                       "id": "playa"
                      },
                      "qui": "aldegonde"
-                    }
+                    },
+                    "enRetrait": true
                    }
                   }
                  },
@@ -18614,7 +18822,8 @@
                       "id": "tour-d-eriksson"
                      },
                      "qui": "sigrun"
-                    }
+                    },
+                    "enRetrait": true
                    }
                   }
                  },
@@ -18636,7 +18845,8 @@
                       "id": "quartier-des-etrangers"
                      },
                      "qui": "remedios"
-                    }
+                    },
+                    "enRetrait": true
                    }
                   }
                  },
@@ -18658,7 +18868,8 @@
                       "id": "corpse-reef"
                      },
                      "qui": "ragnhild"
-                    }
+                    },
+                    "enRetrait": true
                    }
                   }
                  }
@@ -18669,14 +18880,15 @@
                 "effet": {
                  "type": "setObjective",
                  "id": "la-tour",
-                 "titre": "Aller à la tour d’Eriksson",
-                 "desc": "C’est là que s’affichent les offres de travail. La coutume veut aussi que chaque nouveau venu pose une pierre sur le tas.",
+                 "titre": "Poser votre pierre",
+                 "desc": "Sigrun garde le tas de pierres, au pied de la tour. Chaque nouveau venu y pose la sienne et dit ce qu’il est venu faire ici. Ensuite, on lui donne du travail.",
                  "vers": {
                   "lieu": {
                    "id": "tour-d-eriksson"
                   },
                   "qui": "sigrun"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -18861,7 +19073,7 @@
      "nodes": [
       {
        "id": "accueil",
-       "desc": "*Deux gardes vous barrent la route. Derrière eux, un homme massif finit son repas.*\n\n« Je t’ai pas encore vu, toi. Je m’appelle Hallvard. Ici, c’est ma rue : ceux qui travaillent dedans me paient, et en échange, personne ne les embête. Qu’est-ce que tu veux ? »",
+       "desc": "*Un homme massif finit son repas, assis sur les pierres.*\n\n« Je t’ai pas encore vu, toi. Je m’appelle Hallvard. Ici, c’est ma rue : ceux qui travaillent dedans me paient, et en échange, personne ne les embête. Qu’est-ce que tu veux ? »",
        "choices": [
         {
          "id": "r1",
@@ -19063,7 +19275,7 @@
       },
       {
        "id": "menace",
-       "desc": "*Il s’essuie la bouche.*\n\n« Alors tu travailles ailleurs. Les deux, là, y veilleront. »",
+       "desc": "*Il s’essuie la bouche.*\n\n« Alors tu travailles ailleurs. Mes hommes y veilleront. »",
        "choices": [
         {
          "id": "r1",
@@ -19145,7 +19357,7 @@
       },
       {
        "id": "oiseau",
-       "desc": "*Le bec-rasoir mord un des gardes. Hallvard éclate de rire.*\n\n« Vivant ! D’habitude, on me les ramène morts. Tiens, tu l’as mérité. »\n\n*Il vous donne votre argent, puis se penche vers vous.*\n\n« Une chose. Des gens m’ont payé pour que je regarde pas ce qui se passe la nuit à la Colline du Roi. J’ai pris l’argent, mais ça me plaît pas. Si tu apprends quelque chose, viens me le dire. »",
+       "desc": "*Le bec-rasoir lui pince le pouce. Hallvard éclate de rire.*\n\n« Vivant ! D’habitude, on me les ramène morts. Tiens, tu l’as mérité. »\n\n*Il vous donne votre argent, puis se penche vers vous.*\n\n« Une chose. Des gens m’ont payé pour que je regarde pas ce qui se passe la nuit à la Colline du Roi. J’ai pris l’argent, mais ça me plaît pas. Si tu apprends quelque chose, viens me le dire. »",
        "choices": [
         {
          "id": "r1",
@@ -19244,7 +19456,8 @@
                      "id": "quartier-des-explorateurs"
                     },
                     "qui": "karl"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -19268,7 +19481,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "hallvard"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -19292,7 +19506,8 @@
                      "id": "quartier-des-etrangers"
                     },
                     "qui": "anselm"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -19316,7 +19531,8 @@
                      "id": "cast-away"
                     },
                     "qui": "willsen"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -19340,7 +19556,8 @@
                      "id": "corpse-reef"
                     },
                     "qui": "ragnhild"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -19365,7 +19582,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "elsabeth"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -19389,7 +19607,8 @@
                      "id": "playa"
                     },
                     "qui": "aldegonde"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -19413,7 +19632,8 @@
                      "id": "kings-hill"
                     },
                     "qui": "silemon"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -19459,7 +19679,8 @@
                         "id": "playa"
                        },
                        "qui": "aldegonde"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -19481,7 +19702,8 @@
                         "id": "tour-d-eriksson"
                        },
                        "qui": "sigrun"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -19503,7 +19725,8 @@
                         "id": "quartier-des-etrangers"
                        },
                        "qui": "remedios"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -19525,7 +19748,8 @@
                         "id": "corpse-reef"
                        },
                        "qui": "ragnhild"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    }
@@ -19536,8 +19760,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "la-tour",
-                   "titre": "Aller à la tour d’Eriksson",
-                   "desc": "C’est là que s’affichent les offres de travail. La coutume veut aussi que chaque nouveau venu pose une pierre sur le tas.",
+                   "titre": "Poser votre pierre",
+                   "desc": "Sigrun garde le tas de pierres, au pied de la tour. Chaque nouveau venu y pose la sienne et dit ce qu’il est venu faire ici. Ensuite, on lui donne du travail.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -19570,6 +19794,37 @@
               }
              }
             ]
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "revealClue",
+             "indiceId": "capuches-de-la-colline",
+             "stade": "hallvard"
+            }
+           },
+           {
+            "kind": "si",
+            "condition": {
+             "kind": "flag",
+             "expr": "!capuches_vues"
+            },
+            "alors": {
+             "kind": "effet",
+             "effet": {
+              "type": "setObjective",
+              "id": "les-capuches",
+              "titre": "Qui monte chez le roi, la nuit ?",
+              "desc": "Des gens paient Hallvard pour qu’il ne regarde pas la Colline du Roi, la nuit. Il veut savoir qui c’est. Un vieil homme dort au pied de l’escalier du roi : il a dû les voir passer.",
+              "vers": {
+               "lieu": {
+                "id": "kings-hill"
+               },
+               "qui": "silemon"
+              },
+              "enRetrait": true
+             }
+            }
            }
           ]
          }
@@ -19670,7 +19925,8 @@
                      "id": "quartier-des-explorateurs"
                     },
                     "qui": "karl"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -19694,7 +19950,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "hallvard"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -19718,7 +19975,8 @@
                      "id": "quartier-des-etrangers"
                     },
                     "qui": "anselm"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -19742,7 +20000,8 @@
                      "id": "cast-away"
                     },
                     "qui": "willsen"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -19766,7 +20025,8 @@
                      "id": "corpse-reef"
                     },
                     "qui": "ragnhild"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -19791,7 +20051,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "elsabeth"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -19815,7 +20076,8 @@
                      "id": "playa"
                     },
                     "qui": "aldegonde"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -19839,7 +20101,8 @@
                      "id": "kings-hill"
                     },
                     "qui": "silemon"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -19885,7 +20148,8 @@
                         "id": "playa"
                        },
                        "qui": "aldegonde"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -19907,7 +20171,8 @@
                         "id": "tour-d-eriksson"
                        },
                        "qui": "sigrun"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -19929,7 +20194,8 @@
                         "id": "quartier-des-etrangers"
                        },
                        "qui": "remedios"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -19951,7 +20217,8 @@
                         "id": "corpse-reef"
                        },
                        "qui": "ragnhild"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    }
@@ -19962,8 +20229,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "la-tour",
-                   "titre": "Aller à la tour d’Eriksson",
-                   "desc": "C’est là que s’affichent les offres de travail. La coutume veut aussi que chaque nouveau venu pose une pierre sur le tas.",
+                   "titre": "Poser votre pierre",
+                   "desc": "Sigrun garde le tas de pierres, au pied de la tour. Chaque nouveau venu y pose la sienne et dit ce qu’il est venu faire ici. Ensuite, on lui donne du travail.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -19996,6 +20263,37 @@
               }
              }
             ]
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "revealClue",
+             "indiceId": "capuches-de-la-colline",
+             "stade": "hallvard"
+            }
+           },
+           {
+            "kind": "si",
+            "condition": {
+             "kind": "flag",
+             "expr": "!capuches_vues"
+            },
+            "alors": {
+             "kind": "effet",
+             "effet": {
+              "type": "setObjective",
+              "id": "les-capuches",
+              "titre": "Qui monte chez le roi, la nuit ?",
+              "desc": "Des gens paient Hallvard pour qu’il ne regarde pas la Colline du Roi, la nuit. Il veut savoir qui c’est. Un vieil homme dort au pied de l’escalier du roi : il a dû les voir passer.",
+              "vers": {
+               "lieu": {
+                "id": "kings-hill"
+               },
+               "qui": "silemon"
+              },
+              "enRetrait": true
+             }
+            }
            }
           ]
          }
@@ -20025,6 +20323,17 @@
          "label": "« Que se passe-t-il à la Colline du Roi, la nuit ? »",
          "next": {
           "id": "nuit"
+         }
+        },
+        {
+         "id": "r-harl",
+         "label": "« Un des hommes en capuche, c’est le conseiller Harl. »",
+         "when": {
+          "kind": "flag",
+          "expr": "harl_reconnu,!harl_dit"
+         },
+         "next": {
+          "id": "harl"
          }
         },
         {
@@ -20448,8 +20757,8 @@
             "effet": {
              "type": "setObjective",
              "id": "la-tour",
-             "titre": "Aller à la tour d’Eriksson",
-             "desc": "C’est là que s’affichent les offres de travail. La coutume veut aussi que chaque nouveau venu pose une pierre sur le tas.",
+             "titre": "Poser votre pierre",
+             "desc": "Sigrun garde le tas de pierres, au pied de la tour. Chaque nouveau venu y pose la sienne et dit ce qu’il est venu faire ici. Ensuite, on lui donne du travail.",
              "vers": {
               "lieu": {
                "id": "tour-d-eriksson"
@@ -20482,7 +20791,7 @@
       },
       {
        "id": "rachat-oiseau",
-       "desc": "*Hallvard sort une clé de sa botte et ouvre le collier.*\n\n« Voilà. Dix couronnes pour un oiseau. Raconte ça à personne, je dois faire peur aux gens, moi. Et tiens, pour manger ce soir. »\n\n*Il se penche vers vous.*\n\n« Une chose. Des gens m’ont payé pour que je regarde pas ce qui se passe la nuit à la Colline du Roi. J’ai pris l’argent, mais ça me plaît pas. Si tu apprends quelque chose, viens me le dire. »",
+       "desc": "*Hallvard sort une clé de sa botte et ouvre le collier.*\n\n« Voilà. T’es monté là-haut, on est quittes. Raconte ça à personne, je dois faire peur aux gens, moi. Et tiens, pour manger ce soir. »\n\n*Il se penche vers vous.*\n\n« Une chose. Des gens m’ont payé pour que je regarde pas ce qui se passe la nuit à la Colline du Roi. J’ai pris l’argent, mais ça me plaît pas. Si tu apprends quelque chose, viens me le dire. »",
        "choices": [
         {
          "id": "r1",
@@ -20589,7 +20898,8 @@
                      "id": "quartier-des-explorateurs"
                     },
                     "qui": "karl"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -20613,7 +20923,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "hallvard"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -20637,7 +20948,8 @@
                      "id": "quartier-des-etrangers"
                     },
                     "qui": "anselm"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -20661,7 +20973,8 @@
                      "id": "cast-away"
                     },
                     "qui": "willsen"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -20685,7 +20998,8 @@
                      "id": "corpse-reef"
                     },
                     "qui": "ragnhild"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -20710,7 +21024,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "elsabeth"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -20734,7 +21049,8 @@
                      "id": "playa"
                     },
                     "qui": "aldegonde"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -20758,7 +21074,8 @@
                      "id": "kings-hill"
                     },
                     "qui": "silemon"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -20804,7 +21121,8 @@
                         "id": "playa"
                        },
                        "qui": "aldegonde"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -20826,7 +21144,8 @@
                         "id": "tour-d-eriksson"
                        },
                        "qui": "sigrun"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -20848,7 +21167,8 @@
                         "id": "quartier-des-etrangers"
                        },
                        "qui": "remedios"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -20870,7 +21190,8 @@
                         "id": "corpse-reef"
                        },
                        "qui": "ragnhild"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    }
@@ -20881,8 +21202,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "la-tour",
-                   "titre": "Aller à la tour d’Eriksson",
-                   "desc": "C’est là que s’affichent les offres de travail. La coutume veut aussi que chaque nouveau venu pose une pierre sur le tas.",
+                   "titre": "Poser votre pierre",
+                   "desc": "Sigrun garde le tas de pierres, au pied de la tour. Chaque nouveau venu y pose la sienne et dit ce qu’il est venu faire ici. Ensuite, on lui donne du travail.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -20915,9 +21236,126 @@
               }
              }
             ]
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "revealClue",
+             "indiceId": "capuches-de-la-colline",
+             "stade": "hallvard"
+            }
+           },
+           {
+            "kind": "si",
+            "condition": {
+             "kind": "flag",
+             "expr": "!capuches_vues"
+            },
+            "alors": {
+             "kind": "effet",
+             "effet": {
+              "type": "setObjective",
+              "id": "les-capuches",
+              "titre": "Qui monte chez le roi, la nuit ?",
+              "desc": "Des gens paient Hallvard pour qu’il ne regarde pas la Colline du Roi, la nuit. Il veut savoir qui c’est. Un vieil homme dort au pied de l’escalier du roi : il a dû les voir passer.",
+              "vers": {
+               "lieu": {
+                "id": "kings-hill"
+               },
+               "qui": "silemon"
+              },
+              "enRetrait": true
+             }
+            }
            }
           ]
          }
+        }
+       ]
+      },
+      {
+       "id": "harl",
+       "desc": "*Il arrête de manger.*\n\n« Un conseiller du roi. Et moi, je lui ai pris dix pistoles pour passer dans ma rue. »\n\n*Il pose cinq pistoles devant vous.*\n\n« Tiens. Je vais les laisser passer gratuitement, maintenant. Et toi, là-haut, fais attention à qui tu parles. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Merci. »",
+         "note": "Cinq pistoles",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "harl_dit"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "les-capuches"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 60
+               },
+               "groupe": true
+              },
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "gunnar",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« J’attends Elsabeth Vogt. Elle cherche des gens qui n’ont peur de rien. Moi, j’ai peur de rien. »",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "wendel",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Un jeune homme bien habillé range vite son mouchoir.*\n\n« C’est pour l’expédition de madame Vogt ? J’étais là avant vous. »",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
         }
        ]
       }
@@ -41516,7 +41954,7 @@
       },
       {
        "id": "chaine",
-       "desc": "*Un homme maigre, le même collier que vous autour du cou, s’assoit à côté de vous.*\n\n« Première nuit ici ? Je m’appelle Osric. Moi, ça fait un mois. »",
+       "desc": "*Un homme maigre, le même collier que vous autour du cou, s’assoit à côté de vous.*\n\n« Vous êtes là depuis ce matin ? Je m’appelle Osric. Moi, ça fait un mois. »",
        "choices": [
         {
          "id": "r1",
@@ -41530,6 +41968,17 @@
          "label": "« Un mois ? Personne ne vous a acheté ? »",
          "next": {
           "id": "chaine-tousse"
+         }
+        },
+        {
+         "id": "r3",
+         "label": "« La serrure de mon collier est pleine de rouille. »",
+         "when": {
+          "kind": "flag",
+          "expr": "!serrure_ratee"
+         },
+         "next": {
+          "id": "chaine-serrure"
          }
         },
         {
@@ -41568,7 +42017,7 @@
            "type": "setObjective",
            "id": "le-collier",
            "titre": "Quitter le Keðja Nes",
-           "desc": "Trois façons de partir : convaincre le garde de vous montrer à Hallvard, qui laisse ses gens racheter leur liberté ; prendre la nuit la barque de Runa, la pêcheuse ; ou battre le garde devant les autres.",
+           "desc": "Quatre façons de partir : demander au garde qu’il vous montre à Hallvard, qui laisse ses gens racheter leur liberté ; prendre la nuit la barque de Runa, la pêcheuse ; battre le garde devant les autres ; ou casser la serrure du collier, si le garde n’entend rien.",
            "vers": {
             "lieu": {
              "id": "kedja-nes"
@@ -41582,6 +42031,32 @@
          }
         },
         {
+         "id": "r2",
+         "label": "« Et la serrure du collier ? Elle est pleine de rouille. »",
+         "when": {
+          "kind": "flag",
+          "expr": "!serrure_ratee"
+         },
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setObjective",
+           "id": "le-collier",
+           "titre": "Quitter le Keðja Nes",
+           "desc": "Quatre façons de partir : demander au garde qu’il vous montre à Hallvard, qui laisse ses gens racheter leur liberté ; prendre la nuit la barque de Runa, la pêcheuse ; battre le garde devant les autres ; ou casser la serrure du collier, si le garde n’entend rien.",
+           "vers": {
+            "lieu": {
+             "id": "kedja-nes"
+            },
+            "qui": "dodvakt-du-nes"
+           }
+          }
+         },
+         "next": {
+          "id": "chaine-serrure"
+         }
+        },
+        {
          "id": "r9",
          "label": "« Merci, Osric. »",
          "flow": {
@@ -41590,7 +42065,7 @@
            "type": "setObjective",
            "id": "le-collier",
            "titre": "Quitter le Keðja Nes",
-           "desc": "Trois façons de partir : convaincre le garde de vous montrer à Hallvard, qui laisse ses gens racheter leur liberté ; prendre la nuit la barque de Runa, la pêcheuse ; ou battre le garde devant les autres.",
+           "desc": "Quatre façons de partir : demander au garde qu’il vous montre à Hallvard, qui laisse ses gens racheter leur liberté ; prendre la nuit la barque de Runa, la pêcheuse ; battre le garde devant les autres ; ou casser la serrure du collier, si le garde n’entend rien.",
            "vers": {
             "lieu": {
              "id": "kedja-nes"
@@ -41599,6 +42074,101 @@
            }
           }
          }
+        }
+       ]
+      },
+      {
+       "id": "chaine-serrure",
+       "desc": "« Un bon coup de pierre et elle casse. Mais le garde a de bonnes oreilles. Il faut frapper en même temps qu’une vague. »\n\n*Il pousse une grosse pierre vers vous, du bout du pied.*\n\n« Après, ne courez pas. Il compte les colliers. Il ne regarde jamais les visages. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "Frapper la serrure avec la pierre.",
+         "note": "Raté : le garde vous entend et change le collier",
+         "flow": {
+          "kind": "test",
+          "test": {
+           "characteristic": "force",
+           "difficulty": "accessible",
+           "stake": {
+            "authored": "Casser la serrure d’un seul coup, sous le bruit d’une vague ; raté, le garde entend."
+           }
+          },
+          "reussite": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "au_collier",
+              "value": false
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "nes_quitte"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "clearObjective",
+              "id": "le-collier"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setTime",
+              "phase": "soir"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "collier-casse"
+              },
+              "speakerId": {
+               "id": "osric"
+              }
+             }
+            }
+           ]
+          },
+          "echec": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "serrure_ratee"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "collier-neuf"
+              },
+              "speakerId": {
+               "id": "dodvakt-du-nes"
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "id": "r9",
+         "label": "« Pas tout de suite. »"
         }
        ]
       },
@@ -41980,7 +42550,6 @@
         {
          "id": "r1",
          "label": "« Je vous crois. »",
-         "note": "Runa vous aidera",
          "flow": {
           "kind": "effet",
           "effet": {
@@ -42012,7 +42581,6 @@
         {
          "id": "r1",
          "label": "« Alors je vous crois. »",
-         "note": "Runa vous aidera",
          "flow": {
           "kind": "effet",
           "effet": {
@@ -42621,7 +43189,7 @@
       },
       {
        "id": "achete",
-       "desc": "*Le soir, un homme massif fait le tour des prisonniers. Il regarde vos mains, puis il compte dix couronnes dans celle du garde.*\n\n« Je m’appelle Hallvard. Demain, viens me voir à la tour d’Eriksson. Et cours pas, j’ai horreur de courir. »",
+       "desc": "*Au matin, le garde ouvre votre collier.*\n\n« C’est fait. Hallvard est passé, il t’a payé dix couronnes. Va le voir à la tour d’Eriksson. Et cours pas, il a horreur de courir après les gens. »",
        "choices": [
         {
          "id": "r1",
@@ -42751,7 +43319,7 @@
       },
       {
        "id": "gagnant",
-       "desc": "*Le garde vous aide à vous asseoir. À côté de lui, un homme massif compte dix couronnes.*\n\n« C’est ça que t’as mis une heure à battre ? Bon. Je le prends. »\n\n*Il se tourne vers vous.*\n\n« Je m’appelle Hallvard. Viens me voir à la tour d’Eriksson. Et cours pas, j’ai horreur de courir. »",
+       "desc": "*Le garde vous aide à vous asseoir. Il compte des pièces.*\n\n« Tu tapes pas mal. Hallvard a regardé jusqu’au bout, et il t’a payé dix couronnes. Va le voir à la tour d’Eriksson. Et cours pas, il a horreur de courir après les gens. »",
        "choices": [
         {
          "id": "r1",
@@ -42912,7 +43480,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*La barque racle un rocher. Le garde vous sort de l’eau par le collier.*\n\n« Je dors mal, moi. Fallait choisir quelqu’un qui dort bien. »\n\n*On réveille un homme massif, qui compte dix couronnes dans la main du garde, puis se tourne vers vous.*\n\n« Il paraît que t’as essayé de filer. Moi, ça me plaît, les gens qui essaient. Demain, viens me voir à la tour d’Eriksson. »",
+       "desc": "*La barque racle un rocher. Le garde vous sort de l’eau par le collier.*\n\n« Je dors mal, moi. Fallait choisir quelqu’un qui dort bien. »\n\n*Au matin, il vous réveille du bout du pied.*\n\n« Hallvard t’a payé dix couronnes. Je lui ai dit que t’avais essayé de filer, ça lui a plu. Va le voir à la tour d’Eriksson. »",
        "choices": [
         {
          "id": "r1",
@@ -42953,6 +43521,79 @@
       {
        "id": "chaine",
        "desc": "*Les rames sont dans la barque. Mais d’ici, le garde vous voit très bien. Il faudrait partir la nuit, et que la pêcheuse soit d’accord : c’est sa barque.*",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "collier-casse",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*La vague tombe, la pierre aussi. Le collier s’ouvre en deux. Osric l’enterre dans le sable.*\n\n« Les porteurs de poisson rentrent en ville. Mettez-vous derrière le dernier. Ne vous retournez pas. »\n\n*Au bout du sable, le garde recompte les colliers. Il lui en manque un. Il recommence depuis le début.*",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "Suivre les porteurs.",
+         "note": "Vous êtes libre. Le capitaine a oublié trois pistoles, dans la couture de votre manche",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 36
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "la-tour",
+             "titre": "Aller à la tour d’Eriksson",
+             "desc": "C’est là que s’affichent les offres de travail. La coutume veut aussi que chaque nouveau venu pose une pierre sur le tas.",
+             "vers": {
+              "lieu": {
+               "id": "tour-d-eriksson"
+              },
+              "qui": "sigrun"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "collier-neuf",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Le garde est derrière vous avant la vague suivante. Il ramasse la pierre et la jette à l’eau.*\n\n« Elle était vieille, cette serrure. Je voulais la changer. »\n\n*Il vous met un collier neuf.*",
        "choices": [
         {
          "id": "r9",
@@ -54325,6 +54966,17 @@
          }
         },
         {
+         "id": "r-elsabeth",
+         "label": "« Elsabeth Vogt m’envoie. »",
+         "when": {
+          "kind": "flag",
+          "expr": "candidats_juges,!remise_d_hilda,!equipe_pour_le_lac"
+         },
+         "next": {
+          "id": "elsabeth"
+         }
+        },
+        {
          "id": "r1",
          "label": "« Je pars pour Pahuax. »",
          "next": {
@@ -54478,7 +55130,7 @@
       },
       {
        "id": "elsabeth",
-       "desc": "« Ah, Elsabeth ! Alors sept pistoles. Et si vous la voyez, dites-lui qu’elle me doit toujours une barque. »",
+       "desc": "« Ah, Elsabeth ! Alors c’est pour le lac. Des vivres pour dix jours, une corde et une tente : neuf pistoles, et sept pour vous. Si vous la voyez, dites-lui qu’elle me doit toujours une barque. »",
        "choices": [
         {
          "id": "r1",
@@ -54709,7 +55361,8 @@
                    "id": "playa"
                   },
                   "qui": "aldegonde"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -54731,7 +55384,8 @@
                    "id": "tour-d-eriksson"
                   },
                   "qui": "sigrun"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -54753,7 +55407,8 @@
                    "id": "quartier-des-etrangers"
                   },
                   "qui": "remedios"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               },
@@ -54775,7 +55430,8 @@
                    "id": "corpse-reef"
                   },
                   "qui": "ragnhild"
-                 }
+                 },
+                 "enRetrait": true
                 }
                }
               }
@@ -57151,7 +57807,7 @@
      "nodes": [
       {
        "id": "accueil",
-       "desc": "*Vous aviez pris cet homme pour un tas de fumier. Il se lève et remet son chapeau pointu.*\n\n« Silemon, sorcier de l’Ordre gris. J’étais à la cour, avant. J’ai répété quelque chose que je n’aurais pas dû. »",
+       "desc": "*Vous aviez pris cet homme pour un tas de fumier. Il se lève et enlève la paille de sa barbe.*\n\n« Silemon, sorcier de l’Ordre gris. J’étais à la cour, avant. J’ai répété quelque chose que je n’aurais pas dû. »",
        "choices": [
         {
          "id": "r1",
@@ -57758,6 +58414,37 @@
               }
              }
             }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "revealClue",
+             "indiceId": "capuches-de-la-colline",
+             "stade": "silemon"
+            }
+           },
+           {
+            "kind": "si",
+            "condition": {
+             "kind": "flag",
+             "expr": "ami_du_sterk,!culte_cherche,!harl_dit"
+            },
+            "alors": {
+             "kind": "effet",
+             "effet": {
+              "type": "setObjective",
+              "id": "les-capuches",
+              "titre": "Un conseiller qui boite",
+              "desc": "L’un des hommes en capuche porte une chaîne de conseiller, et il boite. Gerd, qui tient la herse en haut de l’escalier, voit passer tous les conseillers.",
+              "vers": {
+               "lieu": {
+                "id": "kings-hill"
+               },
+               "qui": "gerd"
+              },
+              "enRetrait": true
+             }
+            }
            }
           ]
          },
@@ -57926,7 +58613,8 @@
                      "id": "quartier-des-explorateurs"
                     },
                     "qui": "karl"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -57950,7 +58638,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "hallvard"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -57974,7 +58663,8 @@
                      "id": "quartier-des-etrangers"
                     },
                     "qui": "anselm"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -57998,7 +58688,8 @@
                      "id": "cast-away"
                     },
                     "qui": "willsen"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -58022,7 +58713,8 @@
                      "id": "corpse-reef"
                     },
                     "qui": "ragnhild"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -58047,7 +58739,8 @@
                      "id": "tour-d-eriksson"
                     },
                     "qui": "elsabeth"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -58071,7 +58764,8 @@
                      "id": "playa"
                     },
                     "qui": "aldegonde"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -58095,7 +58789,8 @@
                      "id": "kings-hill"
                     },
                     "qui": "silemon"
-                   }
+                   },
+                   "enRetrait": true
                   }
                  }
                 },
@@ -58141,7 +58836,8 @@
                         "id": "playa"
                        },
                        "qui": "aldegonde"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -58163,7 +58859,8 @@
                         "id": "tour-d-eriksson"
                        },
                        "qui": "sigrun"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -58185,7 +58882,8 @@
                         "id": "quartier-des-etrangers"
                        },
                        "qui": "remedios"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    },
@@ -58207,7 +58905,8 @@
                         "id": "corpse-reef"
                        },
                        "qui": "ragnhild"
-                      }
+                      },
+                      "enRetrait": true
                      }
                     }
                    }
@@ -58488,7 +59187,62 @@
        "choices": [
         {
          "id": "r1",
-         "label": "S’éloigner."
+         "label": "S’éloigner.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "si",
+            "condition": {
+             "kind": "flag",
+             "expr": "capuches_vues"
+            },
+            "alors": {
+             "kind": "sequence",
+             "etapes": [
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "setFlag",
+                "flag": "harl_reconnu"
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "revealClue",
+                "indiceId": "capuches-de-la-colline",
+                "stade": "harl"
+               }
+              },
+              {
+               "kind": "si",
+               "condition": {
+                "kind": "flag",
+                "expr": "ami_du_sterk,!harl_dit"
+               },
+               "alors": {
+                "kind": "effet",
+                "effet": {
+                 "type": "setObjective",
+                 "id": "les-capuches",
+                 "titre": "Donner un nom à Hallvard",
+                 "desc": "C’est le conseiller Harl qui boite. Hallvard voulait savoir qui monte chez le roi, la nuit.",
+                 "vers": {
+                  "lieu": {
+                   "id": "tour-d-eriksson"
+                  },
+                  "qui": "hallvard"
+                 },
+                 "enRetrait": true
+                }
+               }
+              }
+             ]
+            }
+           }
+          ]
+         }
         }
        ]
       },
@@ -58522,6 +59276,21 @@
                "effet": {
                 "type": "setFlag",
                 "flag": "harl_nomme"
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "setFlag",
+                "flag": "harl_reconnu"
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "revealClue",
+                "indiceId": "capuches-de-la-colline",
+                "stade": "harl"
                }
               },
               {
@@ -58579,6 +59348,21 @@
                "effet": {
                 "type": "setFlag",
                 "flag": "harl_nomme"
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "setFlag",
+                "flag": "harl_reconnu"
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "revealClue",
+                "indiceId": "capuches-de-la-colline",
+                "stade": "harl"
                }
               },
               {
@@ -58660,6 +59444,21 @@
              {
               "kind": "effet",
               "effet": {
+               "type": "setFlag",
+               "flag": "harl_reconnu"
+              }
+             },
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "revealClue",
+               "indiceId": "capuches-de-la-colline",
+               "stade": "harl"
+              }
+             },
+             {
+              "kind": "effet",
+              "effet": {
                "type": "ops",
                "on": "groupe",
                "ops": [
@@ -58723,6 +59522,21 @@
               "effet": {
                "type": "setFlag",
                "flag": "harl_nomme"
+              }
+             },
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "setFlag",
+               "flag": "harl_reconnu"
+              }
+             },
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "revealClue",
+               "indiceId": "capuches-de-la-colline",
+               "stade": "harl"
               }
              },
              {
@@ -61297,17 +62111,6 @@
      }
     },
     {
-     "id": "nid-de-rapace-6",
-     "kind": "prop",
-     "decor": {
-      "id": "nid-de-rapace"
-     },
-     "pos": {
-      "x": 18,
-      "y": 16
-     }
-    },
-    {
      "id": "rocher-1",
      "kind": "prop",
      "decor": {
@@ -61832,6 +62635,19 @@
      "dialogueId": {
       "id": "ylva"
      }
+    },
+    {
+     "id": "bec-rasoir",
+     "kind": "personnage",
+     "pos": {
+      "x": 13,
+      "y": 6
+     },
+     "label": "Le bec-rasoir",
+     "facing": "O",
+     "creature": {
+      "id": "faucon"
+     }
     }
    ],
    "dialogues": [
@@ -61885,16 +62701,31 @@
            }
           },
           "reussite": {
-           "kind": "effet",
-           "effet": {
-            "type": "startDialogue",
-            "dialogue": {
-             "id": "scarp-corniche"
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "transition",
+              "scene": {
+               "id": "skeggi-scarp"
+              },
+              "entry": "corniche"
+             }
             },
-            "speakerId": {
-             "id": "ylva"
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "scarp-corniche"
+              },
+              "speakerId": {
+               "id": "bec-rasoir"
+              }
+             }
             }
-           }
+           ]
           },
           "echec": {
            "kind": "sequence",
@@ -62008,16 +62839,31 @@
            }
           },
           "reussite": {
-           "kind": "effet",
-           "effet": {
-            "type": "startDialogue",
-            "dialogue": {
-             "id": "scarp-corniche"
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "transition",
+              "scene": {
+               "id": "skeggi-scarp"
+              },
+              "entry": "corniche"
+             }
             },
-            "speakerId": {
-             "id": "ylva"
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "scarp-corniche"
+              },
+              "speakerId": {
+               "id": "bec-rasoir"
+              }
+             }
             }
-           }
+           ]
           },
           "echec": {
            "kind": "sequence",
@@ -62072,16 +62918,31 @@
            }
           },
           "reussite": {
-           "kind": "effet",
-           "effet": {
-            "type": "startDialogue",
-            "dialogue": {
-             "id": "scarp-corniche"
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "transition",
+              "scene": {
+               "id": "skeggi-scarp"
+              },
+              "entry": "corniche"
+             }
             },
-            "speakerId": {
-             "id": "ylva"
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "scarp-corniche"
+              },
+              "speakerId": {
+               "id": "bec-rasoir"
+              }
+             }
             }
-           }
+           ]
           },
           "echec": {
            "kind": "sequence",
@@ -62140,7 +63001,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Vous arrivez sur la corniche. Un bec-rasoir, gros comme un chien, vous regarde sans bouger. Derrière lui, il y a un nid vide.*",
+       "desc": "*Vous arrivez sur la corniche. Un bec-rasoir, gros comme un chien, vous regarde sans bouger. Son nid est juste derrière lui.*",
        "choices": [
         {
          "id": "r1",
@@ -62150,7 +63011,7 @@
           "kind": "test",
           "test": {
            "skill": {
-            "id": "escamotage"
+            "id": "athletisme"
            },
            "difficulty": "intermediaire",
            "stake": {
@@ -62177,6 +63038,26 @@
             {
              "kind": "effet",
              "effet": {
+              "type": "moveEntity",
+              "id": {
+               "id": "bec-rasoir"
+              },
+              "remove": true
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "transition",
+              "scene": {
+               "id": "skeggi-scarp"
+              },
+              "entry": "pied"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
               "type": "startDialogue",
               "dialogue": {
                "id": "scarp-pris"
@@ -62196,6 +63077,26 @@
              "effet": {
               "type": "setFlag",
               "flag": "oiseau_pris"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "moveEntity",
+              "id": {
+               "id": "bec-rasoir"
+              },
+              "remove": true
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "transition",
+              "scene": {
+               "id": "skeggi-scarp"
+              },
+              "entry": "pied"
              }
             },
             {
@@ -62256,6 +63157,26 @@
             {
              "kind": "effet",
              "effet": {
+              "type": "moveEntity",
+              "id": {
+               "id": "bec-rasoir"
+              },
+              "remove": true
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "transition",
+              "scene": {
+               "id": "skeggi-scarp"
+              },
+              "entry": "pied"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
               "type": "startDialogue",
               "dialogue": {
                "id": "scarp-pris"
@@ -62280,6 +63201,26 @@
             {
              "kind": "effet",
              "effet": {
+              "type": "moveEntity",
+              "id": {
+               "id": "bec-rasoir"
+              },
+              "remove": true
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "transition",
+              "scene": {
+               "id": "skeggi-scarp"
+              },
+              "entry": "pied"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
               "type": "startDialogue",
               "dialogue": {
                "id": "scarp-nid"
@@ -62295,7 +63236,7 @@
         },
         {
          "id": "r3",
-         "label": "Prendre le nid et redescendre.",
+         "label": "Laisser l’oiseau, prendre le nid et redescendre.",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -62304,6 +63245,26 @@
             "effet": {
              "type": "setFlag",
              "flag": "oiseau_pris"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "bec-rasoir"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "transition",
+             "scene": {
+              "id": "skeggi-scarp"
+             },
+             "entry": "pied"
             }
            },
            {
@@ -62337,7 +63298,7 @@
        "choices": [
         {
          "id": "r1",
-         "label": "Retourner à la tour d’Eriksson.",
+         "label": "« Il me regarde bizarrement. »",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -62345,7 +63306,7 @@
             "kind": "effet",
             "effet": {
              "type": "giveTrapping",
-             "custom": "Razorbeak vivant, très mécontent"
+             "custom": "Bec-rasoir vivant, très mécontent"
             }
            },
            {
@@ -62382,7 +63343,7 @@
        "choices": [
         {
          "id": "r1",
-         "label": "Retourner à la tour d’Eriksson.",
+         "label": "« Alors ça ira. »",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -62441,16 +63402,31 @@
            }
           },
           "reussite": {
-           "kind": "effet",
-           "effet": {
-            "type": "startDialogue",
-            "dialogue": {
-             "id": "scarp-corniche"
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "transition",
+              "scene": {
+               "id": "skeggi-scarp"
+              },
+              "entry": "corniche"
+             }
             },
-            "speakerId": {
-             "id": "ylva"
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "scarp-corniche"
+              },
+              "speakerId": {
+               "id": "bec-rasoir"
+              }
+             }
             }
-           }
+           ]
           },
           "echec": {
            "kind": "sequence",
@@ -62503,6 +63479,14 @@
     "adverse": {
      "x": 15,
      "y": 13
+    },
+    "corniche": {
+     "x": 12,
+     "y": 6
+    },
+    "pied": {
+     "x": 14,
+     "y": 14
     }
    },
    "zoneJouable": {

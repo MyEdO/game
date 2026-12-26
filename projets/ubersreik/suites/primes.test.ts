@@ -75,10 +75,10 @@ function auJoueur(): { o: PartieAuGroupe; chasseurs: string } {
   save.data.compagnies = save.data.compagnies!.map((c) => (c.id === chasseurs ? tenueParLeJoueur(c) : c));
   return { o: recharger(save), chasseurs };
 }
-/** La partie de graine 1 réduite à la ville, ses quartiers, ses rues et leurs compagnies : un recherché ne s'y cache pas au
+/** La partie de graine 2 réduite à la ville, ses quartiers, ses rues et leurs compagnies : un recherché ne s'y cache pas au
  *  fond du duché. */
 function enVille(): PartieAuGroupe {
-  const neuve = ouvrir(1);
+  const neuve = ouvrir(2);
   const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, DATE))) as SaveGame;
   neuve.partie.fermer();
   const carte = save.data.worldMap!;

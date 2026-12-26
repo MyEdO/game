@@ -57,6 +57,7 @@
   .en-scene .combat-ecran #rapides .case-r:has([data-a="garnir"]) { display: none; }
   .en-scene .combat-ecran #barre #rapides { height: auto !important; min-height: 0; }
   .en-scene .combat-ecran #barre > .onglets { margin: 0 0 8px !important; padding: 0; }
+  .en-scene .combat-ecran #barre:has(> .onglets) > .fond { padding-top: 40px !important; }
   .en-scene .combat-ecran #barre > .onglets :is(.ruban, .plaque) { height: 40px; padding: 0; background: none; box-shadow: none; }
   .en-scene .combat-ecran #barre > .onglets :is(.ruban, .plaque > div) { padding: 0 16px; font: 500 20px/38px "Grenze Gotisch", serif !important; color: var(--encre-pale); }
   .en-scene .combat-ecran #barre > .onglets .ruban { color: var(--encre-vive); border-bottom: 3px solid var(--accent); }

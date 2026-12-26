@@ -16,6 +16,7 @@ import { reconnaitreLesGestes } from '../kit/gestes';
 import type { VueDeLaGrandeScene } from '../kit/grandeScene';
 import type { VueDeLaComposition, VueDesOrigines, VueDesPersonnages } from '../kit/origines';
 import { poserLEcran } from '../kit/pose';
+import { poserLesInsecables } from '../kit/survols';
 import type { VueDuRecrutement } from '../kit/recrutementDeScene';
 import { hauteurDeLaFigurine } from './figures';
 import { poserLePas } from './ecranDeCombat';
@@ -39,9 +40,8 @@ const HAUTEUR_DU_MENEUR = { libre: 0.54, parle: 0.33 };
 const MARCHE = { parCase: 165, auMoins: 260, auPlus: 2600, suivi: 190 };
 /** Ce que la vue, une fois tenue, met à se redessiner nette à son échelle (ms). */
 const NETTE_MS = 220;
-/** Les bords de l'écran que les sorties laissent libres, en cotes de la maquette : l'histoire et les outils en haut, `entre`
- *  lesquels elles montent jusqu'au `faite`, le groupe et le lieu au pied. */
-const BORDS_DES_SORTIES = { haut: 300, faite: 60, entre: [700, 1470], bas: 250, cotes: 40 };
+/** Ce que les sorties laissent libre, en cotes de la maquette : aux bords de l'écran, et d'elles à ce qui se lit devant la scène. */
+const BORDS_DES_SORTIES = { bord: 60, cotes: 40, devant: 36 };
 /** Du milieu d'une sortie au sol (`.gs-seuil`) à son bord, en cotes du plateau, puis de ce bord au milieu de son nom, en
  *  cotes de la maquette ; `auDessus` : ce dont le nom d'une porte se tient au-dessus d'elle, en cotes du plateau. */
 const SEUIL = { demi: 13.5, nom: 30, auDessus: 88 };
@@ -50,6 +50,15 @@ const HORS_CARTE = { haut: 0.16, bas: 0.26, cotes: 0.12, parle: 0.3 };
 
 /** Le nom d'une chose ou d'une personne se dit de lui-même quand le meneur s'en tient à ce nombre de cases, au plus. */
 const TOUT_PRES = 2;
+
+/** Ce qu'un nom gêné monte au plus pour se dégager, et l'air gardé autour de lui, en cotes. */
+const NOM = { monte: 76, air: 4 };
+/** Ce qui se lit de l'histoire, du groupe et du lieu, par-dessus la scène. */
+const DEVANT_LA_SCENE = '.gs-but, .gs-pourquoi, .gs-aller, .gs-outils, .gs-equipe, .gs-lieu, .gs-nouvelles';
+
+/** Un rectangle de l'écran. */
+interface Cadre { x: number; y: number; l: number; h: number }
+const seCroisent = (a: Cadre, b: Cadre): boolean => a.x < b.x + b.l && b.x < a.x + a.l && a.y < b.y + b.h && b.y < a.y + a.h;
 
 /** Un point du plateau et son rang de profondeur. */
 type Pas = readonly [px: number, py: number, rang: number];
@@ -69,7 +78,7 @@ const estUnePorte = (p: VueDeLaGrandeScene['scene']['porteurs'][number]): boolea
 export type ClicDeScene = (cible: { x: number; y: number; z: number }, id?: string) => void;
 
 export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote, { cliquer }: { cliquer: ClicDeScene }) {
-  racine.className = 'grande-scene';
+  racine.className = 'grande-scene noms';
   racine.hidden = true;
   const boite = (classe: string) => Object.assign(document.createElement('div'), { className: classe });
   const [champ, plateau, pose] = [boite('gs-champ'), boite('plateau'), boite('gs-pose')];
@@ -80,10 +89,15 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   let cran = 1;
   // Où regarde la vue, dans le repère du plateau ; le joueur l'a glissée jusqu'à ce que le meneur bouge.
   let regard: [number, number] = [0, 0];
-  let meneur = '';
+  let meneur = '', enTete = '';
   let parle = false;
   let porteurs = new Map<string, VueDeLaGrandeScene['scene']['porteurs'][number]>();
   let seuils: { bouton: HTMLButtonElement; pos: { x: number; y: number }; px: number; py: number; large: number }[] = [];
+  // Les noms, le plus attendu d'abord, à leur point du plateau, chacun à sa taille ; et ce qui se tient devant la scène.
+  let etiquettes: { el: HTMLElement; px: number; py: number; l: number; h: number }[] = [];
+  let devant: Cadre[] = [];
+  // Ce que le meneur occupe au-dessus de ses pieds, en cotes du plateau.
+  let stature = 0;
   // Où chaque héros se montre, pas après pas.
   let figures = new Map<string, Pas>();
   // La marche en cours : ce qui la finit d'un coup, ce qui reste au meneur à parcourir, et ce qui attend son arrivée.
@@ -99,25 +113,47 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   const mesurer = () => {
     taille = { l: racine.clientWidth, h: racine.clientHeight, u: (parseFloat(getComputedStyle(racine).fontSize) || 0) / CORPS };
     for (const x of seuils) x.large = x.bouton.offsetWidth / 2;
+    for (const x of etiquettes) [x.l, x.h] = [x.el.offsetWidth, x.el.offsetHeight];
+    const bord = racine.getBoundingClientRect();
+    devant = [...pose.querySelectorAll(DEVANT_LA_SCENE)].map((el) => el.getBoundingClientRect()).filter((c) => c.width && c.height)
+      .map((c) => ({ x: c.left - bord.left, y: c.top - bord.top, l: c.width, h: c.height }));
   };
   const zoom = () => Math.min(VUE.pres, Math.max(VUE.loin, VUE.ouverture * cran)) * (Math.min(taille.h / VUE.hauteur, taille.l / VUE.largeur) || 1);
-  /** Pose chaque sortie à sa case, au bord de l'écran quand la vue ne la montre pas, à l'écart des autres. */
-  const poserLesSorties = (x: number, y: number, k: number) => {
+  /** Pose chaque sortie à sa case, au bord de l'écran quand la vue ne la montre pas, à l'écart des autres et sous les pieds du
+   *  meneur ; rend ce qu'elles occupent. */
+  const poserLesSorties = (x: number, y: number, k: number): Cadre[] => {
     const { u } = taille;
+    const pieds = figures.get(enTete), chef = pieds && [x + pieds[0] * k, y + pieds[1] * k];
     const posees: { x: number; y: number; large: number }[] = [];
     for (const { bouton, px, py, large } of [...seuils].sort((a, b) => a.py - b.py)) {
       const vrai = [x + px * k, y + (py + SEUIL.demi) * k + SEUIL.nom * u];
       const demi = large + BORDS_DES_SORTIES.cotes * u;
       const x0 = Math.min(taille.l - demi, Math.max(demi, vrai[0]));
-      const [de, a] = BORDS_DES_SORTIES.entre;
-      const haut = BORDS_DES_SORTIES[x0 - demi > de * u && x0 + demi < a * u ? 'faite' : 'haut'] * u;
-      const ou = { x: x0, y: Math.min(taille.h - BORDS_DES_SORTIES.bas * u, Math.max(haut, vrai[1])) };
+      const dessus = devant.filter((c) => c.x < x0 + demi && x0 - demi < c.x + c.l), milieu = taille.h / 2;
+      const haut = Math.max(BORDS_DES_SORTIES.bord * u, ...dessus.filter((c) => c.y < milieu).map((c) => c.y + c.h + BORDS_DES_SORTIES.devant * u));
+      const bas = Math.min(taille.h - BORDS_DES_SORTIES.bord * u, ...dessus.filter((c) => c.y >= milieu).map((c) => c.y - BORDS_DES_SORTIES.devant * u));
+      const ou = { x: x0, y: Math.min(bas, Math.max(haut, vrai[1])) };
+      if (chef && Math.abs(chef[0] - ou.x) < large + 20 * k && ou.y > chef[1] - stature * k - 24 * u && ou.y < chef[1] + 44 * u) ou.y = chef[1] + 44 * u;
       for (const p of posees) if (Math.abs(p.x - ou.x) < p.large + large + 12 * u && Math.abs(p.y - ou.y) < 56 * u) ou.y = p.y + 56 * u;
       posees.push({ ...ou, large });
       const [dx, dy] = [vrai[0] - ou.x, vrai[1] - ou.y];
       bouton.classList.toggle('au-bord', Math.hypot(dx, dy) > 60 * u);
       bouton.style.setProperty('--vers', `${Math.atan2(dy, dx)}rad`);
       bouton.style.transform = `translate(${ou.x}px, ${ou.y}px) translate(-50%, -50%)`;
+    }
+    return posees.map((p) => ({ x: p.x - p.large, y: p.y - 28 * u, l: 2 * p.large, h: 56 * u }));
+  };
+  /** Monte chaque nom au-dessus de ce qui le couvrirait (`prises`, puis les noms déjà posés) ; trop loin, il se tait, hors celui du but ou celui qu'on vise. */
+  const degagerLesNoms = (x: number, y: number, k: number, prises: Cadre[]) => {
+    const { u } = taille;
+    for (const { el, px, py, l, h } of etiquettes) {
+      if (!l) continue;
+      const c = { x: x + px * k - l / 2, y: y + py * k - h, l, h }, haut = c.y;
+      for (let sur = prises.find((p) => seCroisent(p, c)); sur && haut - c.y <= NOM.monte * u; sur = prises.find((p) => seCroisent(p, c))) c.y = sur.y - h - NOM.air * u;
+      const degage = haut - c.y <= NOM.monte * u, tait = !degage && !el.matches('.cle, .vise');
+      el.classList.toggle('tait', tait);
+      el.style.setProperty('--monte', `${degage ? (c.y - haut) / k : 0}px`);
+      if (!tait) prises.push(degage ? c : { ...c, y: haut });
     }
   };
   /** Le point `r` du plateau où la vue regarde, tenue près de la carte (`HORS_CARTE`), au milieu d'une carte plus petite qu'elle. */
@@ -144,7 +180,8 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       }, NETTE_MS);
     }
     plateau.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
-    poserLesSorties(x, y, k);
+    const prises = poserLesSorties(x, y, k);
+    if (!marche) degagerLesNoms(x, y, k, [...devant, ...prises]);
   };
   let dite = '';
   /** Dit le nom de la chose, de la personne ou du lieu `id`, et tait celui d'avant. */
@@ -295,7 +332,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     racine.classList.toggle('au-depart', au === 'depart');
     racine.classList.toggle('en-fond', au === 'fond');
     racine.classList.toggle('parle', parle);
-    poserLEcran(pose, ecran);
+    poserLEcran(pose, ecran, { apres: poserLesInsecables });
     marquerLesNoms();
   };
   return {
@@ -324,7 +361,8 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
         el.classList.toggle('cle', !!porteurs.get(el.dataset.id!)?.cle);
         delete el.dataset.bulle;
       }
-      noms.replaceChildren(...v.scene.porteurs.filter((p) => !estUnePorte(p)).map((p) => {
+      const rangDuNom = (el: HTMLElement) => ['.cle', '.pres', ':not(.chose)'].findIndex((x) => el.matches(x)) >>> 0;
+      etiquettes = v.scene.porteurs.filter((p) => !estUnePorte(p)).map((p) => {
         // `cle` : c'est vers elle que mène le but.
         const el = boite(`gs-nom${p.cle ? ' cle' : ''}${p.personne ? '' : ' chose'}${presDuMeneur(p.pos)}`);
         el.dataset.id = p.id;
@@ -332,11 +370,15 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
         el.append(...(p.cle ? [Object.assign(document.createElement('i'), { className: 'gs-marque' })] : []), ecrit('b', p.nom), ...(p.role ? [ecrit('small', p.role)] : []));
         const { px, py, rang } = placeDuPion(sol!, p.pos.x, p.pos.y, 1, p.pos.z);
         const pion = vus.find((c) => c.id === p.id);
+        const haut = py - (pion ? hauteurDeLaFigurine(pion) + 16 : 40) * ECHELLE_DES_FIGURINES;
         el.style.left = `${px}px`;
-        el.style.top = `${py - (pion ? hauteurDeLaFigurine(pion) + 16 : 40) * ECHELLE_DES_FIGURINES}px`;
+        el.style.top = `${haut}px`;
         el.style.zIndex = String(rang);
-        return el;
-      }));
+        return { el, px, py: haut, l: 0, h: 0 };
+      }).sort((a, b) => rangDuNom(a.el) - rangDuNom(b.el));
+      noms.replaceChildren(...etiquettes.map((x) => x.el));
+      enTete = chef?.id ?? '';
+      stature = chef ? hauteurDeLaFigurine(chef) * ECHELLE_DES_FIGURINES : 0;
       plateau.append(noms);
       const [offertes, portes] = v.scene.conversation || v.fenetre ? [[], []] : [v.scene.sorties, v.scene.porteurs.filter(estUnePorte)];
       const pastille = (nom: string, dessous: string | null, classes: string): HTMLButtonElement => {
@@ -411,6 +453,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       marche?.arreter();
       figures = new Map();
       seuils = [];
+      etiquettes = [];
       noms.replaceChildren();
       sorties.replaceChildren();
       sol = poserLePas(plateau, { plateau: [], marques: {}, terrain, actif: null });

@@ -1,6 +1,6 @@
 /**
  * LE GROUPE EN SCÈNE (MyEdO/game#7827) : ce que montre l'écran où le joueur marche et parle, hors combat. Le fil de son
- * histoire (l'Ambition du meneur, l'objectif en tête de la pile et où il mène), ce que le groupe voit et peut aborder, la
+ * histoire (l'Ambition du meneur, l'objectif qu'il suit et où il mène), ce que le groupe voit et peut aborder, la
  * conversation en cours, chaque réponse avec ce qui la lui vaut, ce qu'elle coûte ou ses chances. Lecteur PUR.
  */
 import {
@@ -35,6 +35,7 @@ import {
   meneurDuMonde,
   MINUTES_PER_DAY,
   nomEnVue,
+  objectifEnTete,
   objectifsDeLaPartie,
   pnjDeSceneEnVue,
   porteursEnVue,
@@ -101,16 +102,16 @@ export interface EnScene {
   ambition: string | null;
   /** L'Ambition dont tout ce que la campagne raconte est joué (`chapitreClos`) ; `null` sans elle. */
   chapitre: { id: string; faites: string[] } | null;
-  /** L'objectif en tête de la pile, son récit, et ce qui y mène : le départ vers son lieu, ou, sur place, qui aborder ; `null` : nulle part. */
+  /** L'objectif que l'on suit (`objectifEnTete`), son récit, et ce qui y mène : le départ vers son lieu, ou, sur place, qui aborder ; `null` : nulle part. */
   but: { titre: string; texte: string; ou: string | null; depart: DepartEnScene | null; aborder: { geste: string; jeu: JeuDeLHote } | null } | null;
   /** Les membres du groupe, leurs Blessures restantes sur leur total, leurs États. */
   equipe: { id: string; nom: string; vie: [courant: number, max: number]; etats: string[] }[];
   porteurs: PorteurEnScene[];
   /** Les sorties de la scène, à leur case (`sortiesDeLaScene`), chacune avec le départ qu'elle joue. */
   sorties: SortieEnScene[];
-  /** Le dialogue, sinon ce que proposent la compagnie ou l'établissement abordés, sinon ce qui se joue au site où le groupe est entré ou contre ses poursuivants (`siteEnScene`) ; `null`
+  /** Qui parle, montré à son visage, ou une chose de la scène, sans `visage` : le dialogue, sinon ce que proposent la compagnie ou l'établissement abordés, sinon ce qui se joue au site où le groupe est entré ou contre ses poursuivants (`siteEnScene`) ; `null`
    *  hors des deux, et sous la fenêtre qui les suspend (`surfaceTientLaMain`). */
-  conversation: { orateur: { id: string; nom: string } | null; replique: string; reponses: ReponseEnScene[] } | null;
+  conversation: { orateur: { id: string; nom: string; visage: boolean } | null; replique: string; reponses: ReponseEnScene[] } | null;
   /** Plus aucun des siens n'est libre : le groupe attend en geôle, où ses semaines se jouent. */
   captif: boolean;
   /** Le groupe commande au lieu où il se tient (`commandeIci`). */
@@ -207,12 +208,12 @@ function reponsesDuService(s: Partie, g: GesteDuService, cat: Catalogue): Repons
   ];
 }
 
-/** Ce que dit `x` à qui l'aborde : le meneur d'une compagnie, combien des siens l'attendent et ce qu'il fait, ou, s'il emploie le groupe (`employeur`), qu'il l'attend ; un porte-parole, sa parole (`repliqueDuPorteParole`). */
+/** Ce que dit `x` à qui l'aborde : le meneur d'une compagnie, combien des siens l'attendent et ce qu'il fait, ou ce qui le lie au groupe, ou, s'il emploie le groupe (`employeur`), qu'il l'attend ; un porte-parole, sa parole (`repliqueDuPorteParole`). */
 function repliqueDe({ nom, parole }: InterlocuteurEnScene, employeur: boolean): string {
   if (parole.de !== 'compagnie') return repliqueDuPorteParole(parole);
   const autres = parole.effectif - 1;
-  return [`*${t('ecran.enScene.compagnie', { nom, suite: t(autres ? 'ecran.enScene.suite' : 'ecran.enScene.seul', { n: autres, s: pluriel(autres) }) })}*`,
-    t(employeur ? 'ecran.enScene.rejointe' : parole.but === null ? 'ecran.enScene.passage' : `ecran.enScene.but.${parole.but}`)].join('\n\n');
+  return [`*${t('ecran.enScene.compagnie', { nom, suite: t(autres ? 'ecran.enScene.suite' : 'ecran.enScene.seul', { n: autres, s: pluriel(autres) }) })}${parole.accord === null ? '' : ` ${parole.accord}`}*`,
+    t(employeur ? 'ecran.enScene.rejointe' : parole.accord !== null ? 'ecran.enScene.lie' : parole.but === null ? 'ecran.enScene.passage' : `ecran.enScene.but.${parole.but}`)].join('\n\n');
 }
 
 /** Ce que propose qui se tient dans la scène (`interlocuteursEnScene`) ou l'établissement que tient l'entité `aborde`, l'écran du lieu ouvert ; `null`
@@ -222,7 +223,7 @@ function abordeEnScene(s: Partie, aborde: string | null, cat: Catalogue): EnScen
   const laisser: ReponseEnScene = { id: 'laisser', texte: t('ecran.enScene.laisser'), marques: [], note: null, refus: null, jeu: { type: NOM_DE_VERBE.fenetreFermer, args: ['ecranDuLieu'] } };
   const face = interlocuteursEnScene(s).find((x) => x.heros.id === aborde);
   if (face) return {
-    orateur: { id: aborde, nom: nomEnVue(s, aborde) ?? face.nom },
+    orateur: { id: aborde, nom: nomEnVue(s, aborde) ?? face.nom, visage: true },
     replique: repliqueDe(face, employeurDuGroupe(s)?.id === face.id),
     reponses: [...face.gestes.flatMap((g) => reponsesDuService(s, g, cat)), laisser],
   };
@@ -232,7 +233,7 @@ function abordeEnScene(s: Partie, aborde: string | null, cat: Catalogue): EnScen
   const service = lieuEnVue(s)?.services.find((x) => x.id === tenu);
   const nom = tenancier.kind === 'personnage' ? nomEnVue(s, aborde) : null;
   return {
-    orateur: nom ? { id: aborde, nom } : null,
+    orateur: nom ? { id: aborde, nom, visage: true } : null,
     replique: service ? service.accueil ?? t('ecran.enScene.etablissement') : t('ecran.enScene.rien'),
     reponses: [...(service?.gestes ?? []).flatMap((g) => reponsesDuService(s, g, cat)), laisser],
   };
@@ -362,7 +363,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
   const tenues = [...(meneur ? ambitionsDuPorteur(s, { heros: meneur.id }) : []), ...ambitionsDuPorteur(s, undefined)].filter((a) => a.enPile.length);
   const etapes = new Set(tenues.flatMap((a) => a.enPile.map((e) => e.id)));
   const pile = [...objectifsDeLaPartie(s.objectives), ...s.objectives.filter((o) => o.porteur && 'heros' in o.porteur && o.porteur.heros === meneur?.id)];
-  const but = pile.filter((o) => !etapes.has(o.id)).pop();
+  const but = objectifEnTete(pile.filter((o) => !etapes.has(o.id)));
   const libres = effectifDeLaCompagnie(s, s.compagnieDuGroupe);
   const geole = libres.some((h) => !h.dead) ? undefined : detenusDuGroupe(s).find((d) => !d.heros.dead);
   const vers = but?.vers?.qui !== undefined && but.vers.lieu.id === ici?.id ? versLaPersonne(s, but.vers.qui) : null;
@@ -398,7 +399,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
     equipe: (geole ? detenusDuGroupe(s).map((d) => d.heros) : libres).map(membreEnScene),
     porteurs: [...porteurs, ...passage],
     sorties: geole || s.site ? [] : sortiesEnScene(s),
-    conversation: suspendue ? abordeEnScene(s, aborde, cat) : !conversation ? siteEnScene(s, cat) : { orateur: conversation.orateur, replique: conversation.replique ?? '', reponses: conversation.reponses.filter((r) => r.refus?.motif !== 'sansIntrigue').map((r) => reponseEnScene(s, r, cat)) },
+    conversation: suspendue ? abordeEnScene(s, aborde, cat) : !conversation ? siteEnScene(s, cat) : { orateur: conversation.orateur && { ...conversation.orateur, visage: !!s.scene?.entities.every((e) => e.id !== conversation.orateur!.id || e.kind === 'personnage') }, replique: conversation.replique ?? '', reponses: conversation.reponses.filter((r) => r.refus?.motif !== 'sansIntrigue').map((r) => reponseEnScene(s, r, cat)) },
     captif: geole !== undefined,
     commande: commandeIci(s),
   };

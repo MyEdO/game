@@ -188,6 +188,8 @@ export interface Jet {
   verdict: string | null;
   /** le Test tombé est critique (`DeDuTest.critique`) ; absent sinon. Le kit le rend, Godot non (`ChampDuKit`). */
   critique?: ChampDuKit<true>;
+  /** les chances d'un Test que le dé attend, dans la scène où l'on marche. Le kit les rend, Godot non (`ChampDuKit`). */
+  chances?: ChampDuKit<string>;
   /** les modificateurs de la cible ou des DR, une puce par part. */
   modificateurs: Puce[];
   /** la composition de la cible (base, Difficulté et ses paliers, écrêtage) et ce que le dé deviendrait, une ligne par part. */

@@ -210,7 +210,7 @@ describe('humanizeCondition — le compte d’une faction (MyEdO/game#7430)', ()
     const dites = (c: Condition) => [c, { kind: 'not', of: c } as const].map((x) => humanizeCondition(x, AUCUN_ETAT, false, cat));
     expect(dites({ kind: 'lieuxTenus', faction: { id: GUILDE }, min: 3 })).toEqual(['le nombre de lieux que tient La guilde est d’au moins 3', 'le nombre de lieux que tient La guilde est inférieur à 3']);
     expect(dites({ kind: 'lieuxTenus', faction: { id: GUILDE }, enTete: true })).toEqual(['La guilde est en tête des factions par les lieux tenus', 'La guilde n’est pas en tête des factions par les lieux tenus']);
-    expect(dites({ kind: 'membresVivants', faction: { id: GUILDE }, min: 3 })).toEqual(['le nombre de membres vivants de La guilde est d’au moins 3', 'le nombre de membres vivants de La guilde est inférieur à 3']);
+    expect(dites({ kind: 'membresVivants', faction: { id: GUILDE }, min: 3 })).toEqual(['le nombre de membres vivants de la guilde est d’au moins 3', 'le nombre de membres vivants de la guilde est inférieur à 3']);
   });
 });
 

@@ -60,7 +60,7 @@ export const ORIGINES = { cadres: [], socle: [], classe: 'grande-scene' } as con
 const MOTS = {
   ou: 'Où commence votre histoire ?', vivre: 'Qui peut la vivre', chacun: 'Tout le monde.', suite: 'Choisir mon personnage',
   qui: 'Qui êtes-vous ?', fermes: 'Cette histoire n’est pas la leur', prets: 'Personnages prêts', parce: 'Ce que cela change pour vous', retoucher: 'Retoucher ce personnage', commencer: 'Commencer', revenir: 'Changer d’histoire',
-  peuple: 'Peuple', metier: 'Métier', nom: 'Nom', M: 'Homme', F: 'Femme', forts: 'Points forts', porte: 'Sur soi', prendrePret: 'Personnages prêts', regler: 'Tout régler moi-même',
+  peuple: 'Peuple', metier: 'Métier', nom: 'Nom', autreNom: 'Autre nom', M: 'Homme', F: 'Femme', forts: 'Points forts', porte: 'Sur soi', prendrePret: 'Personnages prêts', regler: 'Tout régler moi-même',
 };
 
 const entree = (titre: string, sous: string, attrs: string, { choisie = false, fermee = false } = {}): string =>
@@ -120,7 +120,7 @@ export function composition({ volet, entrees, sous, heros, sexe, recit, forts, p
     liste: `<div class="gs-volets">${(['peuple', 'metier'] as const).map((v) => `<button type="button" class="${v === volet ? 'choisi' : ''}" aria-pressed="${v === volet}" data-volet-du-heros="${v}">${MOTS[v]}</button>`).join('')}</div>`
       + entrees.map((e) => entreeDeChoix(choix, e, 'gs-debut') + (e.choisie && sous.length ? `<div class="gs-sous">${sous.map((s) => entreeDeChoix(dedans, s, 'gs-metier')).join('')}</div>` : '')).join(''),
     nom: `<input type="text" data-champ="nom-du-heros" maxlength="40" aria-label="${MOTS.nom}" style="--lettres:${Math.max(1, heros.nom.length)}" value="${esc(heros.nom)}">`
-      + `<div class="gs-sexe">${(['F', 'M'] as const).map((s) => entreeDeChoix('sexe', { id: s, nom: MOTS[s], choisie: s === sexe }, '')).join('')}</div>`,
+      + `<div class="gs-sexe">${(['F', 'M'] as const).map((s) => entreeDeChoix('sexe', { id: s, nom: MOTS[s], choisie: s === sexe }, '')).join('')}<button type="button" data-geste="autre-nom"><b>${MOTS.autreNom}</b></button></div>`,
     recit: `<h2>${esc(recit.titre)}</h2>${alineas(recit.texte)}${selonLui ? rubrique(MOTS.parce, selonLui) : ''}${rubrique(MOTS.forts, forts.join(', '))}${rubrique(MOTS.porte, porte.join(', '))}`,
     appel: appel(MOTS.commencer, `data-commencer="${esc(commencer)}"`),
     discret: discret(MOTS.regler, retoucher) + discret(MOTS.prendrePret, `data-origine-dite="${esc(commencer)}"`),

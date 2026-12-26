@@ -1,10 +1,10 @@
 /* Le départ que le groupe prépare, sur la carte de son lieu. MyEdO/game#5602 */
-.place-cadre > .cadre.pan.preparer-le-depart > .fond { display: grid; grid-template-columns: minmax(0, 1fr) 268px; gap: 22px; padding: 26px 20px 14px; overflow: hidden; }
+.place-cadre > .cadre.pan.preparer-le-depart > .fond { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; padding: 26px 20px 14px; overflow: hidden; }
 .preparer-le-depart .demandes { min-height: 0; overflow-y: auto; }
 .preparer-le-depart .vers { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
 .preparer-le-depart .sous-titre { text-transform: none; }
 .preparer-le-depart .demandes > :is(.cargaison, .rub:not(:nth-child(2))) { margin-top: 8px; }
-.preparatif { display: grid; grid-template-columns: 38px minmax(0, 1fr) 62px 176px; align-items: center; gap: 10px; padding: 5px 2px; border-bottom: 1px solid #ffffff14; }
+.preparatif { display: grid; grid-template-columns: 38px minmax(0, 1fr) 48px 222px; align-items: center; gap: 10px; padding: 5px 2px; border-bottom: 1px solid #ffffff14; }
 .preparatif .compte { text-align: right; font: 600 15px 'Alegreya Sans', sans-serif; }
 .preparatif[data-ton='alerte'] .compte, .poste-de-la-route[data-ton='alerte'] .compte { color: var(--cire-clair); }
 .preparatif .achat { display: grid; text-align: center; }
@@ -27,6 +27,7 @@
 .preparer-le-depart .epargne { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .preparer-le-depart .partir { flex: none; display: grid; gap: 6px; }
 .preparer-le-depart .argent { flex: none; }
+.preparer-le-depart .argent .valeur { white-space: nowrap; }
 @media (max-width: 899px) {
   .lieu-ouvert .place-cadre:has(> .preparer-le-depart) { grid-area: place; }
   .place-cadre > .cadre.pan.preparer-le-depart > .fond { grid-template-columns: minmax(0, 1fr); overflow: visible; }

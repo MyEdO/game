@@ -46,6 +46,7 @@
   [data-theme-du-kit] .en-scene .cadre:has(> .ruban):not(#rail, #jet, #maison, #dortoir) > .fond { padding-top: 56px; }
   [data-theme-du-kit] .en-scene :is(#maison, #dortoir, #partie) > .ruban { display: none; }
   [data-theme-du-kit] .en-scene #jet > .ruban { top: -50px; padding: 0; font-size: 36px !important; line-height: 42px !important; text-shadow: 0 1px 10px #000c; }
+  [data-theme-du-kit] .en-scene #jet [data-place$="-phrase"] > .glose { font-size: 15px; line-height: 20px; }
   /* la création : un seul titre à la page de ce qui est pressé, l'auvent au parcours et à ses trois feuilles */
   [data-theme-du-kit] .en-scene .parcours-par-etapes #detail > .ruban { display: none; }
   [data-theme-du-kit] .en-scene .parcours-par-etapes .cadre#detail > .fond { padding-top: 14px; }

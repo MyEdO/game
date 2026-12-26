@@ -750,9 +750,10 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // Levée de main : le siège pose ou retire la SIENNE. `leverLaMain` ne prend que le sens et lit son siège au
     // transport (`decidingSeat`) : il n'y a aucun siège à valider ici.
     ['leverLaMain', TOUJOURS],
-    // Carnet d'enquête (#670) : `epinglerLIndice` annote l'épingle de GROUPE ; `marquerLesIndices` marque la
+    // Carnet d'enquête (#670) : `epinglerLIndice` et `epinglerLObjectif` annotent l'épingle de GROUPE ; `marquerLesIndices` marque la
     // nouveauté vue par le siège qui l'émet, lu au transport (`decidingSeat`).
     ['epinglerLIndice', TOUJOURS],
+    ['epinglerLObjectif', TOUJOURS],
     ['marquerLesIndices', TOUJOURS],
     // L'Ambition d'un héros (2ᵉ argument) se choisit, et son étape se déclare, au siège qui le tient, celles du groupe au siège du monde.
     // MyEdO/game#7315

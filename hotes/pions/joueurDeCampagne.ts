@@ -152,7 +152,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     let pret: string | null = null;
     type Brouillon = ReturnType<typeof joueur.aComposer>;
     /** Le personnage que le joueur compose : son brouillon, le héros qu'il a donné, le volet montré ; `ouvert` : il tient l'écran. */
-    let enComposition: { brouillon: Brouillon; heros: ReturnType<typeof etat>['party'][number]; volet: 'peuple' | 'metier'; ouvert: boolean } | null = null;
+    let enComposition: { brouillon: Brouillon; heros: ReturnType<typeof etat>['party'][number]; volet: 'peuple' | 'metier'; ouvert: boolean; noms: number } | null = null;
     // Ce que le journal a dit depuis le dernier geste du joueur, que la scène montre.
     let depuis = 0;
     // Où commence au journal le voyage en cours, que la carte raconte.
@@ -471,8 +471,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       poserLeCoup(jouerLeJeu(table(), { type: NOM_DE_VERBE.ouvrirLeLieu, args: [] }, panneau));
     };
     const poserLeCoup = (c: CoupJoue) => {
-      // Un dé lancé depuis la fiche se lance devant elle, pas derrière.
-      panneau = c.panneau && 'fiche' in c.panneau && etat().pendingCascade ? null : c.panneau;
+      panneau = c.panneau;
       sujet = null;
       dire(c.journal);
       if (recusDits) { recus = []; recusDits = false; }
@@ -518,6 +517,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
           return quitter();
         }
         poserLeCoup(joueur.sansJoueur(panneau, table()));
+        // Un dé lancé depuis la fiche se lance devant elle, pas derrière.
+        if (panneau && 'fiche' in panneau && etat().pendingCascade) panneau = null;
         if (enHistoire() && commencee && !visite && !panneau) poserLeCoup(joueur.sansDecision(panneau));
         if (etat().battle) {
           balade?.controle.fermer();
@@ -628,10 +629,11 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       pret = id;
       enComposition = null;
     });
-    /** Le héros du brouillon `brouillon` tient la scène, au volet `volet` de sa composition. */
-    const composer = (brouillon: Brouillon, volet: 'peuple' | 'metier') => {
-      poserLeCoup(joueur.menerPar(brouillon, panneau));
-      enComposition = { brouillon, heros: etat().party[0], volet, ouvert: true };
+    /** Le héros du brouillon `brouillon` tient la scène, au volet `volet` de sa composition ; un nom que le joueur n'écrit
+     *  pas se tire, le `noms`-ième. */
+    const composer = (brouillon: Brouillon, volet: 'peuple' | 'metier', noms = enComposition?.noms ?? 0) => {
+      poserLeCoup(joueur.menerPar(brouillon.label || !noms ? brouillon : joueur.sousUnAutreNom(brouillon, noms), panneau));
+      enComposition = { brouillon, heros: etat().party[0], volet, ouvert: true, noms };
     };
     /** Mène le groupe hors de sa scène vers le lieu `lieu` : à pied jusqu'à la sortie qui y mène, d'où il part (`partir`)
      *  si rien ne l'a retenu en chemin ; sur-le-champ depuis la carte. MyEdO/game#7827 */
@@ -739,6 +741,10 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         enComposition = { ...enComposition, ouvert: true, volet: (volet ?? enComposition.volet) as 'peuple' | 'metier' };
         return rendre();
       }
+      if (enComposition && cible.closest('[data-geste="autre-nom"]')) {
+        const { brouillon, volet: montre, noms } = enComposition;
+        return tenter(() => composer({ ...brouillon, label: '' }, montre, noms + 1));
+      }
       const auChoix = cible.closest<HTMLElement>('[data-choix]')?.dataset;
       if (auChoix && enComposition) {
         const { brouillon, volet: montre } = enComposition;
@@ -759,6 +765,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         poserLeCoup(joueur.semaine(panneau));
       });
     });
+    // Un nom proposé se remplace d'une frappe.
+    section.addEventListener('focusin', (e) => (e.target as Element).closest<HTMLInputElement>('[data-champ="nom-du-heros"]')?.select());
     section.addEventListener('change', (e) => {
       const nom = (e.target as Element).closest<HTMLInputElement>('[data-champ="nom-du-heros"]');
       if (!nom || !enComposition) return;

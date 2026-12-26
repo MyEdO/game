@@ -10,7 +10,7 @@ Elle sait se battre, et elle connaît la ville.` },
   { id: 'casimir', nom: 'Casimir Brandt', sexe: 'M', espece: 'humains-altdorf-docks', carriere: 'pilleur-de-tombes-5e',
     desc: `À Altdorf, il pillait les tombes des riches. Le guet a fini par apprendre son nom, et il a pris le premier bateau.
 
-On lui a dit qu’en Lustrie, les tombeaux sont pleins d’or. Il sait forcer une porte et se faire discret.` },
+On lui a dit qu’en Lustrie, les tombeaux sont pleins d’or. Il grimpe bien, il se fatigue peu, et il a gardé son pied-de-biche.` },
   { id: 'dietlinde', nom: 'Dietlinde Rauch', sexe: 'F', espece: 'humains-nordland', carriere: 'medecin-5e',
     desc: `Pendant la traversée, la moitié de l’équipage est tombée malade. Elle en a sauvé autant qu’elle a pu.
 

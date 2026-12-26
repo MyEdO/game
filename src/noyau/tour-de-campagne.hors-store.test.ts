@@ -545,6 +545,21 @@ const lancerSur = (carte: WorldMap, jeuOuvert: JeuOuvert = JEU, regles: Record<s
 };
 
 describe('la route fermée d’un voisin (MyEdO/game#7888)', () => {
+  it('fermée ou ouverte, elle demande les mêmes jours', () => {
+    const chemin = carteDuChemin(150);
+    const [ouverte, fermee] = [{}, { when: { kind: 'flag' as const, expr: 'libre' }, refus: { texte: dataLabel('Un garde barre la piste.') } }].map((porte) => {
+      const o = lancerSur({ ...chemin, routes: chemin.routes.map((r) => ({ ...r, ...porte })) });
+      try {
+        o.partie.etat().recruterLeHeros(engage('h'));
+        return garanti(departVers(o.partie.etat(), Y), Y, 'départ');
+      } finally {
+        o.partie.fermer();
+      }
+    });
+    expect(ouverte.jours).toBeGreaterThan(1);
+    expect([fermee.jours, fermee.prix, fermee.refus === null]).toEqual([ouverte.jours, ouverte.prix, false]);
+  });
+
   it('le départ se montre avec ce qui la ferme, et l’ordre de la prendre reçoit le même refus ; ouverte, elle se prend', () => {
     const chemin = carteDuChemin(6);
     const o = lancerSur({ ...chemin, routes: chemin.routes.map((r) => ({ ...r, when: { kind: 'flag', expr: 'libre' }, refus: { texte: dataLabel('Un garde barre la piste.') } })) });
@@ -552,7 +567,7 @@ describe('la route fermée d’un voisin (MyEdO/game#7888)', () => {
       o.partie.etat().recruterLeHeros(engage('h'));
       const s = () => o.partie.etat();
       const depart = garanti(departVers(s(), Y), Y, 'départ');
-      expect([humanizeRefus(depart.refus), depart.par, depart.jours]).toEqual(['Un garde barre la piste.', Y, 0]);
+      expect([humanizeRefus(depart.refus), depart.par]).toEqual(['Un garde barre la piste.', Y]);
       expect(refusDOrdonner(s(), s().compagnieDuGroupe, parXY(Y))).toEqual(depart.refus);
       o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'setFlag', flag: 'libre' }]) });
       expect(departVers(s(), Y)).toMatchObject({ refus: null, par: Y });

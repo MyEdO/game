@@ -2,7 +2,7 @@
  *  (`jouerLeCombat`, `src/hote/combat.ts`), et ses PX (MyEdO/game#5204). */
 import { jouerLeCombat, type IssueDuCombat } from '../../src/hote/combat';
 import type { PartieAuGroupe } from '../../src/hote/partie';
-import type { EcouteDeLaRencontre } from '../../src/hote/rencontre';
+import { choisirSansJoueur, type EcouteDeLaRencontre } from '../../src/hote/rencontre';
 import { flowFromEffects, placeDuHeros, type AdversaireDuCombat, type FlowDeScene, type ResultatDeLAppel } from '../../src/noyau';
 import { t } from '../../src/i18n';
 import { RENCONTRE_DE_LA_BATAILLE, sceneDuPaquet } from './contenu';
@@ -34,10 +34,10 @@ export function entrerEnBataille(o: PartieAuGroupe, adversaire: AdversaireDuComb
 }
 
 /** Le groupe de `o` entre en bataille contre la bande `adversaire` (`entrerEnBataille`) et l'y affronte jusqu'à
- *  l'issue, `ecoute` répondant aux choix et recevant les reprises de l'horloge (`jouerLeCombat`). */
+ *  l'issue, `ecoute` répondant aux choix à la place de `choisirSansJoueur` et recevant les reprises de l'horloge (`jouerLeCombat`). */
 export function livrerBataille(o: PartieAuGroupe, adversaire: AdversaireDuCombat, ecoute?: Omit<EcouteDeLaRencontre, 'ecouter'>): IssueDeLaBataille {
   const { entree, chefAdverse } = entrerEnBataille(o, adversaire);
-  return { ...jouerLeCombat(o, [entree], ecoute), chefAdverse };
+  return { ...jouerLeCombat(o, [entree], { choisir: choisirSansJoueur, ...ecoute }), chefAdverse };
 }
 
 /** Solde la bataille livrée contre la bande de `chefAdverse`, victoire comme défaite (`pxDuSolde`), aux membres vivants

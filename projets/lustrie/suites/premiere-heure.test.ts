@@ -138,6 +138,8 @@ describe('la première heure à Skeggi', () => {
       expect(tire, 'un nom tiré').not.toBe('');
       presser('[data-choix="classe"]:not(.choisi)');
       expect(champ().value, 'une classe ouverte ne change pas le héros').toBe(tire);
+      presser('[data-geste="autre-nom"]');
+      expect([champ().value !== tire, champ().value.length > 0], 'un autre nom').toEqual([true, true]);
       const [metier] = [...page.querySelectorAll<HTMLElement>('[data-choix="carriere"]')];
       const nomDuMetier = metier.textContent!;
       metier.click();
@@ -384,6 +386,8 @@ describe('la première heure à Skeggi', () => {
     ['le garde le montre au sterk', {}, [[NES, 'dodvakt-du-nes', 'r1', 'r1', 'r1']], VENDU],
     ['la barque de Runa, sans un bruit', { discretion: 1 }, [[NES, 'osric', 'r1', 'r1', 'r9'], [NES, 'runa', 'r2', 'r1', 'r1', 'r1']], LIBRE],
     ['la barque de Runa, rattrapé', { discretion: 100 }, [[NES, 'runa', 'r2', 'r1', 'r1', 'r1']], VENDU],
+    ['la serrure cassée d’un coup', { force: 1 }, [[NES, 'osric', 'r3', 'r1', 'r1']], LIBRE],
+    ['la serrure qui tient, le collier changé, puis la barque', { force: 100, discretion: 1 }, [[NES, 'osric', 'r3', 'r1'], [NES, 'runa', 'r2', 'r1', 'r1', 'r1']], LIBRE],
     ['la bagarre gagnée', {}, [['nes_battu'], [NES, 'dodvakt-du-nes', 'r1']], LIBRE],
     ['la bagarre perdue', {}, [['duel_du_nes'], [NES, 'dodvakt-du-nes', 'r1']], VENDU],
   ] as const)('« La chaîne », %s : la route de la ville s’ouvre, et le collier finit par tomber', (_, des, pas, sorti) => {

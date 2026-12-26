@@ -75,9 +75,13 @@ export interface EcouteDeLaRencontre {
 /** L'intention qui joue le geste `g` d'une fenêtre : son verbe, sur le flux ou la fenêtre qu'il vise. */
 export const intentionDuGeste = (g: GesteDuJeu): Intention => ({ type: g.verbe, args: g.flux ? [g.flux] : g.fenetre ? [g.fenetre] : [] }) as unknown as Intention;
 
+/** Le choix qu'une étape sans défaut reçoit quand personne ne pilote, par son genre : l'infraction renoncée (LDB 40 l.25-31),
+ *  la mort écartée de la prédiction (LDB 10 l.315). */
+const CHOIX_SANS_JOUEUR: Partial<Record<string, string>> = { infraction: 'renoncer', choixDeDestinee: 'ecartee' };
+
 /** La réponse aux choix sans défaut d'un combat que personne ne pilote (`EcouteDeLaRencontre.choisir`) : « Je te
- *  renie ! » refusé, la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape, l'infraction
- *  renoncée, à son bilan la sortie ; à une bataille de masse, le Round suivant, sinon le Test spectaculaire du Round, sinon
+ *  renie ! » refusé, la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape ou celui de son
+ *  genre (`CHOIX_SANS_JOUEUR`), à son bilan la sortie ; à une bataille de masse, le Round suivant, sinon le Test spectaculaire du Round, sinon
  *  la sortie. ADE II 08 l.120-124 */
 export function choisirSansJoueur(f: FenetreDuJeu, s: Jeu): Intention | null {
   // LDB 17 l.67
@@ -94,8 +98,7 @@ export function choisirSansJoueur(f: FenetreDuJeu, s: Jeu): Intention | null {
 
   const etape = f.etape;
   if (!etape || stepInteraction(etape) !== 'choix' || etape.chosen != null) return null;
-  // LDB 40 l.25-31
-  const choix = etape.defaultChoice ?? (etape.kind === 'infraction' ? 'renoncer' : null);
+  const choix = etape.defaultChoice ?? CHOIX_SANS_JOUEUR[etape.kind];
   if (choix == null) return null;
   const reglage = f.gestes.find((g) =>
     g.verbe === VERBE_DE_REGLAGE && g.flux === 'cascade' && g.reglage === 'choix' && !fermetures.get(cleDuGeste(g)),

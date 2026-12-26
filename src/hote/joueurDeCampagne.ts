@@ -159,6 +159,8 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
       ...brouillonAuxChoix({ ...depuis, nom: '' }, etat().suiteDesBrouillons.graine, campagne.prets.length + 1, etat().catalogue), admis: admisParLOrigine(etat(), origine),
     }),
     menerPar,
+    /** Le brouillon `d` sous le nom que tire une autre graine, la `rang`-ième après la sienne : seul son nom change. */
+    sousUnAutreNom: (d: CreatorDraft, rang: number): CreatorDraft => ({ ...d, label: leverLeHeros(o.partie, { ...d, label: '', seed: d.seed + rang }).label }),
     apresLeChoix: (d: CreatorDraft, choix: ChoixDuPersonnage, id: string) => apresLeChoix(d, choix, id, etat().catalogue),
     choixDuPersonnage: (d: CreatorDraft) => choixDuPersonnage(d, etat().catalogue),
     /** Ce qu'il faut savoir du héros `h` avant de le jouer : son peuple et son métier, ce qu'il sait le mieux faire, ce qu'il

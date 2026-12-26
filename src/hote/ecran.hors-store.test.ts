@@ -73,7 +73,7 @@ import { ouvrirDialogue } from '../noyau/dialogue';
 import type { Dialogue } from '../noyau/monde/scene';
 import { bancDeLInterlude } from '../noyau/interlude.testkit';
 import { craftCatalog, learnableTalents, orderCatalog } from '../engine/activities';
-import { formatMoney, fromBrass, toBrass } from '../engine/money';
+import { argentEnMots, formatMoney, fromBrass, toBrass } from '../engine/money';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { reglerLaPartie, retablirLaPartie } from '../noyau/reglesDeLaPartie.testkit';
 import type { Choix } from './elements';
@@ -881,7 +881,7 @@ describe('la fiche à l’écran compose ses données (`fiche.porteur`, `fiche.o
       const zones = (objet: string) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), { fiche: { porteur: heros.id, objet } }, null, []);
       const enMonnaie = formatMoney({ gold: 1, silver: 2, brass: 3 });
       const z = zones(bourse.uid);
-      expect(z['fiche.porteur'][0].elements.find((e) => e.id === 'bourse'), 'la bourse du héros').toMatchObject({ libelle: t('ecran.bourse'), valeur: enMonnaie });
+      expect(z['fiche.porteur'][0].elements.find((e) => e.id === 'bourse'), 'la bourse du héros').toMatchObject({ libelle: t('ecran.bourse'), valeur: argentEnMots({ gold: 1, silver: 2, brass: 3 }) });
       expect(z['fiche.objet'][0].elements.find((e) => e.id === 'argent'), 'l’argent de la Bourse').toMatchObject({ libelle: enMonnaie });
       expect(zones(dague.uid)['fiche.objet'][0].elements.find((e) => e.id === 'contenant'), 'le contenant de la dague')
         .toMatchObject({ libelle: t('ecran.objet.contenant', { contenant: itemLabel(besace) }) });

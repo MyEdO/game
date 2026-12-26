@@ -58,7 +58,7 @@ import { BUTS_DE_CAMPAGNE, type ButDeCampagne, type Designe } from '../engine/jo
 import { compagnieParId, compagnieTenante } from './compagnies';
 import { affichesLues, gestesAupresDesCompagnies, peutSOffrir } from './compagnieRejointe';
 import { gestesDeRumeur, type GesteDeRumeur } from './passageDesRumeurs';
-import { gestesEnversLeChef, porteParoleAuLieu, type PorteParole } from './porteParole';
+import { accordAvecLeChef, gestesEnversLeChef, porteParoleAuLieu, type PorteParole } from './porteParole';
 import { cleDeLaRumeur } from './rumeurs';
 import { etablissementDuLieu } from './justiceFlow';
 import { afficheEnVue, type AfficheEnVue } from './recrutement';
@@ -90,9 +90,9 @@ export interface ServiceEnVue { id: string; nom: string; icone: string; fond: st
 export interface PointDInteretEnVue { id: string; nom: string; geste: GesteDuService }
 
 /** Une compagnie du lieu auprès de qui le groupe joue : son nom, ce qu'elle fait d'abord (`premierBut`), `null` si elle ne suit
- *  aucun ordre, et ses gestes, la rejoindre ou la quitter (`gestesAupresDesCompagnies`), lui acheter ou lui céder une rumeur
+ *  aucun ordre, ce qui la lie au groupe (`accordAvecLeChef`), et ses gestes, la rejoindre ou la quitter (`gestesAupresDesCompagnies`), lui acheter ou lui céder une rumeur
  *  (`gestesDeRumeur`), traiter avec son chef (`gestesEnversLeChef`). MyEdO/game#7024 ; MyEdO/game#7128 ; MyEdO/game#7712 */
-export interface CompagnieAuLieu { id: IdDeCompagnie; nom: string; but: Exclude<ButDeCampagne, 'replier'> | null; gestes: GesteDuService[] }
+export interface CompagnieAuLieu { id: IdDeCompagnie; nom: string; but: Exclude<ButDeCampagne, 'replier'> | null; accord: string | null; gestes: GesteDuService[] }
 
 /** Le site où se tient le groupe : son nom, ses fouilles ou la poursuite qui les précède, un geste par héros que l'IA ne
  *  tient pas, et l'entrée ou la sortie (`siteDuLieuEnVue`). Lustria 84 l.9-51 ; MyEdO/game#7024 */
@@ -232,7 +232,7 @@ export function compagniesAuLieu(s: Jeu & Partial<CatalogueDeLaPartie>): Compagn
   return s.compagnies.flatMap((c) => {
     const siens = [...gestes.filter((g) => g.compagnie === c.id).map((g) => g.geste), ...gestesEnversLeChef(enJeu, c)];
     const but = premierBut(s, c);
-    return siens.length ? [{ id: c.id, nom: c.label, but, gestes: siens }] : [];
+    return siens.length ? [{ id: c.id, nom: c.label, but, accord: accordAvecLeChef(enJeu, c), gestes: siens }] : [];
   });
 }
 

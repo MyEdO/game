@@ -22,20 +22,38 @@ export const ECHOPPE = {
   socle: ['groupe.heros'], geste: 'fenetre.gestes', classe: 'lieu',
 } as const satisfies Gabarit;
 
+/** Ce qu'on fait chez un marchand au-delà d'acheter et de vendre : les réglages (`marchand#<axe>`) qui le servent, son nom et ce qu'il apporte. */
+const NEGOCES = [
+  { id: 'marchander', axe: /#(marchander|articleAuRabais|beneficiaireDuRabais)/, nom: 'Marchander', dit: 'Discuter le prix de ce que vous achetez, ou de ce que vous vendez. C’est un jet contre le marchand.' },
+  { id: 'echanger', axe: /#troc/, nom: 'Échanger', dit: 'Donner un de vos objets contre un article du marchand.' },
+  { id: 'baisser', axe: /#(baisser|relever)LePrix/, nom: 'Baisser mon prix', dit: 'Demander moitié moins de ce que vous vendez, quand personne n’en veut au prix fort.' },
+  { id: 'chercher', axe: /#chercher/, nom: 'Faire le tour du marché', dit: 'Passer la journée à demander autour de vous. D’autres articles peuvent apparaître.' },
+  { id: 'payeur', axe: /#payeur/, nom: 'Qui paie', dit: 'Le groupe partage la note, ou une seule personne règle tout.' },
+] as const;
+/** Le rayon des négoces, au rail. */
+const NEGOCE = 'negoce';
+
 const articles = (e: Entite) => e.elements.filter((b): b is Bouton => b.type === 'bouton');
 
-/** Le nom d'un service : le libellé de son réglage, sinon celui de son seul geste. */
-const nomDuService = (e: ZonesDeLEcran['fenetre.reglages'][number]): string => e.libelle || (e.type === 'choix' ? e.valeurs[0]?.libelle ?? '' : '');
+type Reglage = ZonesDeLEcran['fenetre.reglages'][number];
+/** Les négoces qu'offrent les réglages `reglages`, chacun avec les siens ; un réglage que rien ne range garde son libellé. Un choix sans valeur
+ *  n'offre rien. */
+function negocesDe(reglages: readonly Reglage[]): { id: string; nom: string; dit: string; reglages: Reglage[] }[] {
+  const offerts = reglages.filter((e) => e.type !== 'choix' || e.valeurs.length);
+  const ranges = NEGOCES.map(({ id, axe, nom, dit }) => ({ id: `${NEGOCE}/${id}`, nom, dit, reglages: offerts.filter((e) => axe.test(e.id)) })).filter((n) => n.reglages.length);
+  return [...ranges, ...offerts.filter((e) => !NEGOCES.some((n) => n.axe.test(e.id))).map((e) => ({ id: e.id, nom: e.libelle || (e.type === 'choix' ? e.valeurs[0].libelle : ''), dit: '', reglages: [e] }))];
+}
 
 /** Un exemplaire par clic. Le même objet peut se retirer depuis son porteur ou depuis le lot. */
 function article(b: Bouton, d: DessinsDeLHote, sens: 'achat' | 'vente' | 'retrait') {
   const retirer = sens === 'retrait' || (sens === 'vente' && b.presse);
   const action = retirer ? 'Retirer' : 'Ajouter';
+  const auPanier = sens === 'achat' && b.presse;
   const libelle = esc([action + ' · ' + b.libelle, b.refus ?? b.detail].filter(Boolean).join(' · '));
   return ligneDeListe({
     marque: puce(b.presse ? d.icone('interface/fait') : undefined),
-    nom: esc(b.libelle), choisie: b.presse, refus: b.refus, apercu: b.apercu,
-    precision: esc(b.refus ?? b.detail ?? ''),
+    nom: esc(b.libelle), choisie: b.presse, refus: auPanier ? null : b.refus, apercu: b.apercu,
+    precision: esc(auPanier ? 'Au panier' : b.refus ?? b.detail ?? ''),
     fin: rond(d.icone(retirer ? 'interface/retirer' : 'interface/ajouter'), libelle,
       gesteDuBouton(b) + ' aria-pressed="' + b.presse + '"', 'petit', { ferme: b.refus !== null }),
   });
@@ -61,12 +79,14 @@ export function echoppe(z: Zones, d: DessinsDeLHote, { choisi = '', avis = '', d
   const reglages = z['fenetre.reglages'] ?? [];
   const quitter = gestes.find((e): e is Bouton => e.type === 'bouton' && e.id.startsWith('fenetreFermer'));
   const repartition = reglages.filter((e) => e.id.startsWith('fenetreChoisir@marchand#repartition'));
-  const services = reglages.filter((e) => !repartition.includes(e));
-  const service = services.find((e) => e.id === choisi);
-  const sujet = service ? undefined : [...rayons, ...porteurs].find((e) => e.id === choisi) ?? rayons[0] ?? porteurs[0];
+  // Qui est seul paie ses achats et les garde.
+  const seul = (z['groupe.heros'] ?? []).length === 1;
+  const negoces = negocesDe(reglages.filter((e) => !repartition.includes(e))).filter((n) => !(seul && n.id === `${NEGOCE}/payeur`));
+  const negoce = negoces.find((n) => n.id === choisi), auNegoce = !!negoce || (choisi === NEGOCE && negoces.length > 0);
+  const sujet = auNegoce ? undefined : [...rayons, ...porteurs].find((e) => e.id === choisi) ?? rayons[0] ?? porteurs[0];
   const vente = sujet?.id.startsWith('vente/');
   const choisir = (id: string, nom: string, compte = '') => {
-    const actif = id === (service ?? sujet)?.id;
+    const actif = auNegoce ? id === NEGOCE : id === sujet?.id;
     return plaque(esc(nom), `data-commerce-choisi="${esc(id)}" aria-pressed="${actif}"`, {
       armee: actif, gauche: true, taille: 'petite', prix: compte,
     });
@@ -75,8 +95,11 @@ export function echoppe(z: Zones, d: DessinsDeLHote, { choisi = '', avis = '', d
     + es.map((e) => choisir(e.id, e.nom, String(articles(e).length))).join('') : '';
 
   const rail = section('Acheter', rayons) + section('Vendre', porteurs)
-    + (services.length ? rubrique({ texte: 'Négocier' }) + services.map((e) => choisir(e.id, nomDuService(e))).join('') : '');
-  const centre = service ? dessinerLesElements([service], d)
+    + (negoces.length ? rubrique({ texte: 'Négocier' }) + choisir(NEGOCE, 'Parler affaires') : '');
+  const centre = negoce ? titre({ texte: negoce.nom }) + (negoce.dit && glose({ texte: negoce.dit })) + dessinerLesElements(negoce.reglages, d)
+    : auNegoce ? titre({ texte: 'Parler affaires' }) + negoces.map((n) => ligneDeListe({
+      nom: esc(n.nom), precision: esc(n.dit), attrs: `data-commerce-choisi="${esc(n.id)}" role="button" tabindex="0"`,
+    })).join('')
     : sujet ? titre({ texte: esc(sujet.nom) })
       + (articles(sujet).map((b) => article(b, d, vente ? 'vente' : 'achat')).join('')
         || glose({ texte: 'Aucun objet à proposer.', variante: 'vide' }))
@@ -91,13 +114,13 @@ export function echoppe(z: Zones, d: DessinsDeLHote, { choisi = '', avis = '', d
     + (lot.map((b) => article(b, d, 'retrait')).join('') || glose({ texte: 'Choisissez un objet chez son porteur avec +.' }))
     + conclure(vendre);
   const detail = (bourse?.type === 'puce' ? ligne({ libelle: esc(bourse.libelle), valeur: `<span${apercuDe(bourse.apercu)}>${esc(bourse.valeur ?? '')}</span>`, format: 'nombre' }) : '')
-    + dessinerLesElements(repartition, d)
+    + (seul ? '' : dessinerLesElements(repartition, d))
     + (vente ? panierDeVente + (achats.length ? filet({ losange: true }) + panierDAchat : '')
       : panierDAchat + (lot.length ? filet({ losange: true }) + panierDeVente : ''))
-    + dessinerLesElements(gestes.filter((e) => e !== quitter), d);
+    + (seul ? '' : dessinerLesElements(gestes.filter((e) => e !== quitter), d));
   const nom = z['fenetre.titre']?.[0]?.texte || 'L’échoppe';
   return `<div class="echoppe">${ecran({ nom, classe: ECHOPPE.classe, decor, cadres: [
-    cartoucheAuTitre({ icone: d.icone(ECHOPPE.titre.icone), nom: esc(nom), sous: esc((service && nomDuService(service)) ?? (vente ? 'Vendre les possessions' : 'Acheter à l’étal')) }),
+    cartoucheAuTitre({ icone: d.icone(ECHOPPE.titre.icone), nom: esc(nom), sous: esc(auNegoce ? negoce?.nom ?? 'Parler affaires' : (vente ? 'Vendre les possessions' : 'Acheter à l’étal')) }),
     cadreA(CADRES['colonne-gauche'], rail, { ruban: ECHOPPE.cadres[0].ruban, fond: 'bois', classe: 'services' }),
     cadreA(CADRES.hotes, centre, { fond: 'bois', classe: 'negociants' }),
     cadreA(CADRES.page, avis + dessinerLesElements(z['fenetre.etape'] ?? [], d) + detail, { ruban: ECHOPPE.cadres[2].ruban, classe: 'compte' }),

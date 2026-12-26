@@ -302,7 +302,6 @@ describe('la page Rencontres', () => {
       const places = lire(pions());
       cliquer(lieu.querySelector<HTMLElement>('[data-id="terminer"]')!);
       presser(racine, 'jouerLaRencontre');
-      vi.runAllTimers();
       expect(lire([...racine.querySelectorAll<HTMLElement>('.combat .plateau .pion')])).toEqual(places);
       expect(places).toHaveLength(2);
     });
