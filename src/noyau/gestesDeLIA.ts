@@ -24,7 +24,7 @@ import {
   releaseConditionLocks,
 } from '../engine/conditions';
 import { consommableDe, usageConsommeLObjet } from '../engine/consumables';
-import { attaqueDeCle, selfManeuversOf } from '../engine/creatureAttacks';
+import { attaqueDeCle, selfManeuversOf, type ManoeuvreComposee } from '../engine/creatureAttacks';
 import { etatsDuModeDeTouche } from '../engine/critical';
 import { dissipateSpell } from '../engine/dispel';
 import { elanDe, poserLElan, regleDElanJoue } from '../engine/elan';
