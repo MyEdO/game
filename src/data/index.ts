@@ -483,6 +483,8 @@ const STAKE_ENTRY_POOLS = {
   sortesDAmbition: (id) => sortesDAmbition.some((s) => s.id === id),
   jauges: (id) => jauges.some((j) => j.id === id),
   optionsDeCreation: (id) => optionsDeCreation.some((o) => o.id === id),
+  // La pression d'une voie sous la surface (`pression.effects`, source `voieDeDeplacement`) : sa fiche porte la règle. DPG 30 l.119
+  voiesDeDeplacement: (id) => voiesDeDeplacement.some((v) => v.id === id),
   // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888
   domains: (id) => findDomainById(id) !== undefined,
   // L'attribut d'un Dieu Sombre (`effects`, source `dieu`) : sa fiche porte la règle. CRB 074

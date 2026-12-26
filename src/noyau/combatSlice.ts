@@ -239,6 +239,7 @@ import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { corrompreParLaChance, depenserLaChance } from './corruptionFlow';
 import { fermetureDuReveil, objetsEnMain, reveiller, runesDormantesDe } from './defautsDeRune';
+import { coqueQuiPlonge, ordonnerLaProfondeur } from './plongee';
 import { type CombatEvent, entiteDAction, ev, evDAction, evDuGeste, evLines, journaliser, prolonger } from './combatLog';
 import { auteurDeLaCause, constaterDeces, survivreParLeDestin } from '../engine/fortune';
 import { appliquerLeSoin, ouvrirLaMaladresseDeSoin, reprendreLOperationApresLeDestin } from './medicFlow';
@@ -388,7 +389,7 @@ import {
   planifierTranslationFormation,
   translaterFormation,
   contexteDeBord,
-  bordQuiSepare,
+  motifDeSeparation,
   posteDeLaBataille,
 } from './monde/shipPostes';
 import { decalage } from './translationDeLaScene';
@@ -805,6 +806,19 @@ function piloterLAppareil(get: Get, set: Set, envol: boolean): void {
   changerDAltitude(get, set, coque, pilotes, pieds);
 }
 
+/** L'actif prend son Action pour ordonner à la coque qu'il mène de plonger ou de remonter. DPG 30 l.107-115 */
+function ordonnerParLaBarre(get: Get, set: Set, sens: 'plonger' | 'remonter'): void {
+  const barre = barreDuGeste(get());
+  if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
+  const { active, battle } = barre;
+  const { catalogue } = get();
+  const action = garanti(actionDuVerbe(catalogue, sens), sens, 'action de plongée');
+  if (refuseParSonEntree(get, set, action, active, battle)) return;
+  const paye = payerLesActions(get, set, [active.id], entiteDAction(action));
+  journaliser(get, set, paye, 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: action } })] });
+  ordonnerLaProfondeur(get, set, garanti(coqueQuiPlonge(battle, active, catalogue), active.id, 'coque qui plonge'), sens);
+}
+
 /** OUVERTURE partagée d'un Test d'équipage MULTI (MDG 14) : contributeurs par rôle (`crewTestContributors` —
  *  UN jet par poste, PJ interactifs, l.9/39/41), Manque de bras (l.55) et DR plats (`drPlatsDEquipage`) dérivés du
  *  navire. SOURCE UNIQUE des flux jumeaux (manœuvre / bordée) — le pending appelant y ajoute ses champs propres
@@ -850,7 +864,7 @@ function openCrewTestPending(get: Get, ship: Combatant, testTypeId: string): {
 function circonstancesDeLaBordee(get: Get, ship: Combatant, target: Combatant): LigneDeDR[] {
   const { scene, battle, catalogue } = get();
   const chef = battle && chefDeBatterie(get, ship, battle);
-  const enVol = ship.altitude ? ligneDeRegle('tir-en-vol', 'tir-en-vol', undefined, catalogue) : null;
+  const enVol = (ship.altitude ?? 0) > 0 ? ligneDeRegle('tir-en-vol', 'tir-en-vol', undefined, catalogue) : null;
   return [...modificateursDeVisibiliteDuTir(get, chef ?? ship, distanceDeCombat(scene, ship, target, catalogue) * sceneMetresPerTile(scene)), ...(enVol ? [ligneAuDR(enVol)] : [])];
 }
 
@@ -1471,7 +1485,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const vehicule = vehiculeDeBord(battle.combatants, active, get().catalogue);
       if (vehicule) {
         const bord = descendreDuBord(battle, scene, active, { idNeuf: get().forgerUnId, catalogue: get().catalogue });
-        if (!bord) return void refuserGesteDuSiege(get, set, vehicule.altitude ? { motif: 'enVol', qui: nomDe(vehicule) } : { motif: 'caseHorsDAtteinte' });
+        if (!bord) return void refuserGesteDuSiege(get, set, vehicule.altitude ? { motif: vehicule.altitude < 0 ? 'coqueEnPlongee' : 'enVol', qui: nomDe(vehicule) } : { motif: 'caseHorsDAtteinte' });
         accorderLOrdreDesAppareils(get, set);
         const descente = evDuGeste('deplacement', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'pied-a-terre' } });
         set({ battle: { ...battle, ...parti, log: prolonger(get(), battle.log, [descente, ...evLines(bord, 'etat', active.id)]) } });
@@ -1489,6 +1503,8 @@ export function createCombatSlice(get: Get, set: Set) {
 
     decoller: () => piloterLAppareil(get, set, true),
     sePoser: () => piloterLAppareil(get, set, false),
+    plonger: () => ordonnerParLaBarre(get, set, 'plonger'),
+    remonter: () => ordonnerParLaBarre(get, set, 'remonter'),
 
     // EER 014 l.79, l.105
     eteindreLaCoque: () => {
@@ -2196,7 +2212,8 @@ export function createCombatSlice(get: Get, set: Set) {
       // (`refusVisible`) : le survol, lui, ne montre plus rien sur une cible invalide (arbitrage 2026-08-24).
       const scene = get().scene;
       const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, undefined, battle.combatants, undefined, undefined, get().catalogue);
-      if (bordQuiSepare(battle.combatants, hero, target, get().catalogue, weapon.uid)) return void refuserGeste(get, set, { motif: 'bordFerme' });
+      const separation = motifDeSeparation(battle.combatants, hero, target, get().catalogue, weapon.uid);
+      if (separation) return void refuserGeste(get, set, { motif: separation });
       const blocked = !!(hero.pos && target.pos && scene) && !cibleDegagee(scene, pointDeVueDe(hero, hero.pos), target, makeLosMemo(scene, voileDuLieu(get(), hero), get().catalogue).clear, get().catalogue);
       // Chaque cause dit LA SIENNE : une cible hors de portée n'annonce pas un mur qui n'existe pas.
       if (weapon.type !== 'distance') return void refuserGeste(get, set, { motif: 'tirArmeDeMelee', arme: dataLabel(weapon.label) });
@@ -2716,7 +2733,7 @@ export function createCombatSlice(get: Get, set: Set) {
         if (bord?.pos) c.pos = { ...bord.pos };
       }
       // L'altitude de chaque véhicule, à lui et à son équipage : celle du vol pour l'appareil du groupe, sinon celle de son entité.
-      for (const v of all.filter(isVehicle)) poserLAltitude(all, v, (estLeNavireDeCampagne(v, vessel0) ? travelPlan?.air?.altitude : undefined) ?? v.altitude ?? 0);
+      for (const v of all.filter(isVehicle)) poserLAltitude(all, v, (estLeNavireDeCampagne(v, vessel0) ? travelPlan?.air?.altitude ?? travelPlan?.vehicle?.altitude : undefined) ?? v.altitude ?? 0);
       // Hauteur métrique au SPAWN : stampe `pos.h` (relief de la scène) sur TOUS les combattants posés —
       // héros, ennemis, structures et montures — pour que la distance verticale et le −10 « en contrebas »
       // partent justes (RAFRAÎCHIE ensuite à chaque déplacement via `placeCombatant`).

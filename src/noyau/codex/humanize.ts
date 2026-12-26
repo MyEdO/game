@@ -402,7 +402,7 @@ function subjectNoun(s: CompareSubject, cat: Catalogue, auteur?: PlayerText): st
   if ('ecart' in s) return t('codex.sujet.ecart', { ecart: libelleDeLEcart(s.ecart), qui: who, autre: whoLabel(s.who === 'caster' ? 'target' : 'caster') });
   const FIELD: Record<typeof s.field, string> = {
     woundsCurrent: 'les PB', woundsMax: 'les PB maximum', size: 'la Taille', cranDeTaille: 'le cran de Taille', advantage: "l'Avantage", blessuresRecues: 'les Blessures reçues de la touche',
-    armureDuCorps: "l'Armure portée au corps", armureDeMetal: "l'Armure de métal portée", enCourse: 'la course en cours', meilleureArme: 'les Dégâts de la meilleure arme', armesAPoudre: 'les armes à poudre portées', piecesEnEtat: 'les pièces en état de tirer', initiativeDeCombat: "l'Initiative de combat", joursSansManger: 'les jours sans manger', age: "l'âge", blessuresCritiques: 'les Blessures critiques portées', destin: 'les Points de Destin', mouvement: 'le Mouvement',
+    armureDuCorps: "l'Armure portée au corps", armureDeMetal: "l'Armure de métal portée", enCourse: 'la course en cours', meilleureArme: 'les Dégâts de la meilleure arme', armesAPoudre: 'les armes à poudre portées', piecesEnEtat: 'les pièces en état de tirer', initiativeDeCombat: "l'Initiative de combat", joursSansManger: 'les jours sans manger', age: "l'âge", blessuresCritiques: 'les Blessures critiques portées', destin: 'les Points de Destin', mouvement: 'le Mouvement', altitude: "l'altitude", excesDeProfondeur: 'la profondeur au-delà de la profondeur sûre',
   };
   return t('codex.sujet.champ', { champ: FIELD[s.field], qui: who });
 }
@@ -1521,6 +1521,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'critOnRoll': return t('codex.op.critiqueSurJet');
     case 'spendAdvantage': return o.amount == null ? libelleDElan('depenseTotale', undefined, cat) : libelleDElan('depense', { n: o.amount, s: plural(o.amount, '', 's') }, cat);
     case 'light': return t('codex.op.lumiere', { n: o.radiusM });
+    case 'remonterEnSurface': return t('codex.op.remonterEnSurface');
     case 'fuiteDeCargaison': return t('codex.op.fuiteDeCargaison', { enc: o.encParRound });
     case 'plafondDeVol': return t('codex.op.plafondDeVol', { num: o.num, den: o.den });
     case 'percerLesVapeurs': return t(o.magiques ? 'codex.op.percerLesVapeurs.magiques' : 'codex.op.percerLesVapeurs');

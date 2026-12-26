@@ -54,7 +54,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   seRelever: 'invité', seMettreATerre: 'invité', faireUnBattement: 'invité', tenterDeDistraire: 'invité', tenterDeDesarmer: 'invité',
   entrerEnFrenesie: 'invité', manoeuvrerSurSoi: 'invité', monterEnSelle: 'invité', mettrePiedATerre: 'invité', calmerLaMonture: 'invité', dirigerLaMonture: 'invité', prendreLaStation: 'invité',
   servirLePoste: 'invité', quitterLePoste: 'invité', pousserLEngin: 'invité', aiderLEquipe: 'invité', transmettreLeMomentum: 'invité', encourager: 'invité', tenterDIntimider: 'invité', transmettreLeMomentumAuRang: 'invité', transmettreLaProtection: 'invité',
-  ramasserLObjet: 'invité', manoeuvrerLeNavire: 'invité', decoller: 'invité', sePoser: 'invité', eteindreLaCoque: 'invité', chanterLaChanson: 'invité',
+  ramasserLObjet: 'invité', manoeuvrerLeNavire: 'invité', decoller: 'invité', sePoser: 'invité', plonger: 'invité', remonter: 'invité', eteindreLaCoque: 'invité', chanterLaChanson: 'invité',
   annulerLeDeplacement: 'invité', terminerLeTour: 'invité', desarmerLeMode: 'invité',
   // Les gestes d'un lanceur et d'un porteur, en combat comme hors combat : `netOwnership.ROUTES`.
   incanterLeSort: 'invité', incanterEnActionGratuite: 'invité', focaliserLeSort: 'invité', quitterLaFocalisation: 'invité', seRemettre: 'invité', dissiperLeSort: 'invité', utiliserLObjet: 'invité', poserLObjet: 'invité',
@@ -131,7 +131,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   creerLaCompagnie: 'monde', changerDeCompagnie: 'monde', installerLeMembre: 'monde',
   // Lieu et bourse du groupe : médecin, échoppe, marché terrestre, cale, port, navire.
   ouvrirLaBoutique: 'monde', ouvrirLeMarche: 'monde', chercherLaContrebande: 'monde', evaluerLeVin: 'monde',
-  deplacerLaCargaison: 'monde', ouvrirLePort: 'monde', ouvrirEntretienDuNavire: 'monde', reparerLeNavire: 'monde',
+  deplacerLaCargaison: 'monde', ouvrirLePort: 'monde', ouvrirEntretienDuNavire: 'monde', plongerEnMer: 'monde', reparerLeNavire: 'monde',
   reparerParLeGroupe: 'monde', reparerEnRoute: 'monde', carenerLeNavire: 'monde', installerLAmelioration: 'monde', recruterLEquipage: 'monde',
   renvoyerLEquipage: 'monde', avitaillerLeNavire: 'monde',
   // Les rôles du groupe à bord et aux stations.

@@ -1855,7 +1855,7 @@ function rangeBandAt(
 ): RangeeDeRegleData | undefined {
   const m = distanceTiles * metresPerTile;
   const rangees = rangeesDeRegle('portee-d-une-arme', cat);
-  const cran = cible?.altitude && !tireur.altitude ? 1 : 0;
+  const cran = (cible?.altitude ?? 0) > 0 && (tireur.altitude ?? 0) <= 0 ? 1 : 0;
   if (ignorees?.has('portee-d-une-arme')) return !cran && m <= rangeMeters ? rangees.find((b) => b.plafond === 1) : undefined;
   const rang = rangees.findIndex((b) => m <= (b.plafondMetres ?? rangeMeters * b.plafond!));
   return rang < 0 ? undefined : rangees[rang + cran];

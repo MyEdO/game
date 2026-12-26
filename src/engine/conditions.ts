@@ -9,7 +9,7 @@ import {
 } from './elan';
 import { degatsDeLEtatIgnores, retraitsDifferes, traitCapability } from './traits/dispatch';
 import { etatEcarteParLArmure } from './typesDeDegats';
-import { suffocationTick } from './suffocation';
+import { manqueDAir, suffocationTick } from './suffocation';
 import { plaiesOuvertesActives } from './plaiesOuvertes';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { constaterDeces } from './fortune';
@@ -1645,6 +1645,26 @@ export function isActionLocked(c: Combatant, cat: Catalogue): boolean {
   return restrictingConditions(c, cat).length > 0;
 }
 
+const suffocations = (c: Combatant): ActiveEffect[] => (c.activeEffects ?? []).filter((e) => e.suffocates);
+
+/** Le Round de `c` est-il déjà compté par la suffocation qu'il a reçue à la fin du précédent (`suffoquerDesLaPose`), sans autre qui
+ *  l'étouffe ? VDM 09 l.301 */
+function roundDeSuffocationCompte(c: Combatant, cat: Catalogue): boolean {
+  const comptees = suffocations(c).filter(({ duration }) => duration.scale === 'rounds' && duration.left <= 0);
+  return comptees.length > 0 && !manqueDAir({ ...c, activeEffects: c.activeEffects!.filter((e) => !comptees.includes(e)) }, cat);
+}
+
+/** Joue `poser`, qui frappe les `corps` après le décompte du Round : la suffocation qu'ils y reçoivent compte ce Round pour son
+ *  premier, et le joue s'ils respiraient encore ; qui n'en reçoit plus reprend son souffle. Rend leur journal. VDM 09 l.301 ; LDB 18 l.344-346 */
+export function suffoquerDesLaPose(corps: readonly Combatant[], cat: Catalogue, poser: () => void): { c: Combatant; journal: EntreeDuJournal[] }[] {
+  const avant = corps.map((c) => ({ c, privees: suffocations(c), etouffe: manqueDAir(c, cat) }));
+  poser();
+  return avant.flatMap(({ c, privees, etouffe }) => {
+    for (const e of suffocations(c)) if (!privees.includes(e)) e.duration = tickRound(e.duration);
+    return etouffe || c.outOfRencontre ? [] : [{ c, journal: suffocationTick(c, cat) }];
+  });
+}
+
 /**
  * Fin de Round : ops récurrentes des effets actifs, puis décrément des durées (`tickDurations`). Rend son journal
  * et les effets échus (`RetraitDEffets`). `crochets` : ce que le noyau branche sur ces ops (`crochetsDeBlessure`).
@@ -1682,8 +1702,8 @@ export function endOfRound(
       auteurId: null, label: e.label, idNeuf, resolveTrapping, catalogue: cat, now, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId, origineDuCoup: e.origineDuCoup, drDIncantation: e.drDIncantation, critiqueId: e.critiqueId, regenerable: e.regenerable, ...crochets,
     }).forEach((l) => log.push(l));
   }
-  // CRB 037 l.51 ; CRB 038 l.154. Le dernier Round de suffocation se joue avant la fin de l'effet.
-  if (regimeDesBlessures(cat).regime === 'crb' && !c.outOfRencontre) log.push(...suffocationTick(c, cat));
+  // LDB 18 l.344-346 ; CRB 037 l.51 ; CRB 038 l.154. Le dernier Round de suffocation se joue avant la fin de l'effet.
+  if (!c.outOfRencontre && !roundDeSuffocationCompte(c, cat)) log.push(...suffocationTick(c, cat));
   // Décrément des durées (effets/États de sort/contrecoups) — SOURCE UNIQUE extraite, même emplacement
   // qu'avant (fin d'`endOfRound`, après les ops récurrentes). RNG-free.
   const tic = tickDurations(c, cat);

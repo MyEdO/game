@@ -86,8 +86,8 @@ describe('#1051 — frontière table ⇄ REPLI universel', () => {
       'aiderLEquipe', 'annulerLeDeplacement', 'approvisionnerLArme', 'approvisionnerLaPiece', 'armerLAttaque', 'armerLeMode', 'aspergerDEau', 'basculerLaPosture',
       'basculerLeModeDeTouche', 'calmerLaMonture', 'chanterLaChanson', 'decoller', 'desarmerLeMode', 'dirigerLaMonture', 'effacerLApercu', 'encourager', 'entrerEnFrenesie', 'eteindreLaCoque',
       'faireUnBattement', 'franchirLArete', 'gagnerLAvantage', 'lancerLAttaqueDeZone', 'manoeuvrerLeNavire', 'manoeuvrerSurSoi', 'mettreFinALEntrave', 'mettrePiedATerre',
-      'monterEnSelle', 'pousserLEngin', 'prendreLActionDePlus', 'prendreLaDefensive', 'prendreLaStation', 'prendreLaVisee', 'quitterLeCombat', 'quitterLePoste',
-      'ramasserLObjet', 'rechargerLArme', 'rompreLEngagement', 'seMettreATerre', 'sePoser', 'seRelever', 'servirLePoste',
+      'monterEnSelle', 'plonger', 'pousserLEngin', 'prendreLActionDePlus', 'prendreLaDefensive', 'prendreLaStation', 'prendreLaVisee', 'quitterLeCombat', 'quitterLePoste',
+      'ramasserLObjet', 'rechargerLArme', 'remonter', 'rompreLEngagement', 'seMettreATerre', 'sePoser', 'seRelever', 'servirLePoste',
       'tenterDIntimider', 'tenterDeDesarmer', 'tenterDeDistraire', 'terminerLeTour', 'transmettreLaProtection', 'transmettreLeMomentum', 'transmettreLeMomentumAuRang',
     ]);
     expect(ROUTES.has('armerLeMode'), 'un geste de tour ordinaire ne se route pas').toBe(false);

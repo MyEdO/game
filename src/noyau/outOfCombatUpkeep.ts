@@ -20,7 +20,7 @@ import {
   raisonVerrouEtat,
 } from '../engine/conditions';
 import { isPersistentCondition } from '../engine/persistence';
-import { suffocationAuRound, suffocationTick } from '../engine/suffocation';
+import { suffocationAuRound } from '../engine/suffocation';
 import { escaladeEnCours } from '../engine/trauma';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { testDePerteDeSang } from './combat/turnHooks';
@@ -300,11 +300,9 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
         const fin = endOfRound(c, forgerUnId, resolveTrapping, catalogue, instant, crochetsDeBlessure(get, set));
-        // L'ordre du combat (`suffocation-tick`) ; au cœur `crb`, `endOfRound` la joue. LDB 18 l.344-346
-        const suffocation = regimeDesBlessures(catalogue).regime === 'crb' ? [] : suffocationTick(c, catalogue);
         // CRB 042 l.73. Le Round compté depuis la pose peut faire échoir une perte périodique.
         if (!entretien.avecAgonie && subitDesDegats(c, effetsDEtatEnFinDeRound(c, catalogue))) entretien = { ...entretien, avecAgonie: true };
-        direLEntretien(get, set, c, [...fin.journal, ...suffocation, ...jouerLesFinsDEffet(get, set, c, fin.echus)]);
+        direLEntretien(get, set, c, [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)]);
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, entretien }));
       }
 

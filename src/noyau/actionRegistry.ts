@@ -46,6 +46,7 @@ import type {
 import { refuserGesteDuSiege } from './refusVisible';
 import { appareilAuxCommandes } from './airVoyageFlow';
 import { appareilAManoeuvre } from './shipManeuver';
+import { coqueQuiPlonge, refusDePlonger } from './plongee';
 import { estUnAeronef } from '../engine/airNavigation';
 import { fermetureDuReveil, runesDormantesDe } from './defautsDeRune';
 import { entityPickables } from './combatEffects';
@@ -663,6 +664,19 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     const vol = appareilAuxCommandes(ctx.battle, ctx.active, catalogueDu(ctx));
     return !vol ? no({ motif: 'notAtHelm' }) : appareilAManoeuvre(ctx.battle, vol.coque) ? no({ motif: 'appareilDejaManoeuvre', qui: nomDe(vol.coque) }) : ok;
   },
+  /** L'actif mène une coque qui plonge, sans ordre de profondeur en attente. DPG 30 l.107 */
+  'coque-qui-plonge': (ctx) => {
+    const coque = coqueQuiPlonge(ctx.battle, ctx.active, catalogueDu(ctx));
+    return !coque ? no({ motif: 'notAtHelm' }) : ctx.battle.profondeurs?.[coque.id] !== undefined ? no({ motif: 'offreAbsente', action: ctx.def ? { id: ctx.def.id } : null }) : ok;
+  },
+  /** Rien ne la retient à la surface (`refusDePlonger`). DPG 30 l.107 */
+  'plongee-ouverte': (ctx) => {
+    const coque = coqueQuiPlonge(ctx.battle, ctx.active, catalogueDu(ctx));
+    const refus = coque ? refusDePlonger({ ...ctx.state, battle: ctx.battle, scene: ctx.scene }, coque) : null;
+    return refus ? no(refus) : ok;
+  },
+  /** Elle est sous la surface. DPG 30 l.115 */
+  'coque-en-plongee': (ctx) => ((coqueQuiPlonge(ctx.battle, ctx.active, catalogueDu(ctx))?.altitude ?? 0) < 0 ? ok : no({ motif: 'offreAbsente', action: ctx.def ? { id: ctx.def.id } : null })),
   /** La coque qui porte l'actif brûle, et il a de quoi l'éteindre (`gestesDExtinction`). EER 014 l.79, l.105 */
   'bord-en-flammes': (ctx) => {
     const coque = shipOfCrew(ctx.battle.combatants, ctx.active.id);
@@ -693,7 +707,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'rune-a-reveiller', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'dressage-en-combat', 'emprise-en-combat', 'charme-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'poste-a-bord-servi', 'a-la-barre', 'appareil-au-sol', 'appareil-en-vol', 'bord-en-flammes', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
+  'dressage-en-combat', 'emprise-en-combat', 'charme-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'poste-a-bord-servi', 'a-la-barre', 'appareil-au-sol', 'appareil-en-vol', 'coque-qui-plonge', 'coque-en-plongee', 'bord-en-flammes', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -1249,6 +1263,8 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   mettrePiedATerre: {},
   decoller: {},
   sePoser: {},
+  plonger: {},
+  remonter: {},
   eteindreLaCoque: {},
   calmerLaMonture: { args: [{ entree: etatDeclare }] },
   dirigerLaMonture: { args: [{ cle: 'targetId' }], requis: ['targetId'] },

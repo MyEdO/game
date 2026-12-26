@@ -331,6 +331,9 @@ const augmentationsEcrites = (n: number, pas: number): string | null => (n === 0
 /** Un nombre d'exemplaires, dit quand il y en a plusieurs. */
 export const nombre = (n: number): string | null => (n > 1 ? t('ecran.fiche.nombre', { nombre: n }) : null);
 
+/** Où se tient un corps hors du sol, à `altitude` pieds : en vol, ou sous la surface. DPG 30 l.115 */
+export const libelleDAltitude = (altitude: number) => (altitude > 0 ? t('ecran.enVol', { altitude }) : t('ecran.enPlongee', { profondeur: -altitude }));
+
 /** Chaque État de `c` en puce, en `alerte`, à son dessin au catalogue `cat` s'il en a un, qui ouvre le Compendium sur lui
  *  (`terme`) ; d'une coque (`isVehicle`), sa hauteur en vol, puis chacun de ses Critiques à son emplacement, une puce par
  *  rangée, sa valeur au nombre de fois qu'il l'a frappée. EER 014 l.45-103 ; MDG 13 l.656-702 */
@@ -345,7 +348,7 @@ export function etatsEnPuces(c: Pick<Combatant, 'conditions' | 'bodyShape' | 'al
   const memeCritique = (a: (typeof critiques)[number], b: (typeof critiques)[number]) => a.entree.id === b.entree.id && a.rafistole === b.rafistole;
   return [
     ...etats,
-    ...(c.altitude ? [{ ...puce('etat/altitude', t('ecran.enVol', { altitude: c.altitude }), null), icone: 'nautique/vent' }] : []),
+    ...(c.altitude ? [{ ...puce('etat/altitude', libelleDAltitude(c.altitude), null), icone: c.altitude > 0 ? 'nautique/vent' : 'voyage/vague' }] : []),
     ...critiques.filter((c, i) => critiques.findIndex((x) => memeCritique(x, c)) === i).map((c) => {
       const { entree, localisation, rafistole } = c;
       const critique = t('shipCrit.line', { loc: refLabel('localisationsDeCoque', { id: localisation }, undefined, cat), label: entree.label });

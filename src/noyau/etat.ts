@@ -228,6 +228,8 @@ export interface BattleState {
   crewActed?: Record<string, string[]>;
   /** Par aéronef, les cases de son ancre au long de ses manœuvres de ce Round, vidées avec `crewActed`. DPG 27 l.115 */
   survolees?: Record<string, Pt[]>;
+  /** L'altitude où chaque coque ordonnée se porte en fin de Round (`plongee.ordonnerLaProfondeur`). DPG 30 l.107, l.111 */
+  profondeurs?: Record<string, number>;
   /** Les coques qui ont quitté une case au moins au Round d'avant (`survolees`), écrites au changement de Round. DPG 28 l.23 */
   enMarche?: string[];
   /** Le navire de campagne a brûlé son carburant de combat ce Round (`brulerAuCombat`) ; vidé avec `crewActed`. EER 014 l.43 */

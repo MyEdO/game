@@ -3399,6 +3399,23 @@
     }
   },
   {
+    "id": "limite-de-profondeur",
+    "type": "stakes",
+    "label": "Sentir la limite de la coque",
+    "cascade": "combat",
+    "template": "Réussis à la barre et à la machine : l’équipage connaît la limite de la coque et peut remonter avant qu’elle ne craque.",
+    "form": "descripteur",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 115,
+      "note": "DPG 30 l.119"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
     "id": "esquive-du-jet",
     "type": "stakes",
     "label": "Esquive d’un jet",

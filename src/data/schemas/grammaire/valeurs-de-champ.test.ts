@@ -253,7 +253,7 @@ const NOMMES = [
   'rancon|enrolement',
   // `retestAt` (psychology, #1463) : le moment du re-test d'une affliction ciblée active.
   'roundStart|roundEnd',
-  'route|fleuve|mer|air',
+  'route|fleuve|mer|air|plongee',
   'tete|bras|corps|jambe',
   // Les trois jeux de tables et les atteintes des Critiques. LDB 18 l.57, AA 07 l.79 et CRB 038.
   'ldb|aa|crb',
@@ -543,7 +543,7 @@ const NOMMES = [
   'soi|allie|adversaire|groupe|neutre|hostile',
   'target|caster|victime',
   'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|terrainsDElection|astres|runes|runesMajeures|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
-  'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|armureDeMetal|enCourse|meilleureArme|armesAPoudre|piecesEnEtat|joursSansManger|initiativeDeCombat|age|blessuresCritiques|destin|mouvement',
+  'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|armureDeMetal|enCourse|meilleureArme|armesAPoudre|piecesEnEtat|joursSansManger|initiativeDeCombat|age|blessuresCritiques|destin|mouvement|altitude|excesDeProfondeur',
   'onHit|onCrit|onCritSubi|onWoundLoss|onSlain|onDeath|onZeroWounds|onMutation|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onEtatPsychologique|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onEntreeDansLAura|onHorloge|onWake|onReveilDuDormeur|onTestDArmeGagne|onAttackResolved|onCastResolved|onMiscast|onSortDissipe|onDistraction|onBattement|onProtectionPretee|onHorsSurete|onVehiculeBrise|onAllureForcee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption|onBoisson|onIssueChoisie',
   'soi|victime|engages|empoigne|maitre|cavalier|temoins|invocation|aBord|sonVehicule',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).

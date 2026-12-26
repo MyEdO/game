@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { COUCHES_DE_PAYSAGE } from '../paysages';
 import { structureDuDomaine } from './interne/domaine';
-import { executeesDe } from './mecanique';
+import { executeesDe, mecaniqueDe, REGIMES_DES_EFFETS_DECLENCHES } from './mecanique';
 import { metaDesChamps, nommerChamps } from './meta';
 import {
   raffinementDeCatalogue,
@@ -313,3 +313,14 @@ export const decorDeVoieSchema = structureDuDomaine(nommerChamps(z.strictObject(
   avant: { label: 'Premier plan' },
   equipage: { label: 'Bateau du paysage' },
 }), { raison: 'le paysage d’une voie du catalogue', ticket: 7491 });
+
+/** Ce que subit un véhicule plus bas que sa profondeur sûre, et les Tests qui la sentent venir. DPG 30 l.119 */
+export const pressionDeVoieSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  anticipation: structureDuDomaine(nommerChamps(z.strictObject({ machine: refOuSpec('skill'), difficulty: difficultySchema }), {
+    machine: { label: 'Métier de la machine' }, difficulty: { label: 'Difficulté des deux Tests' },
+  }), { raison: 'les Tests qui sentent venir la limite d’une coque', ticket: 7491 }),
+  effects: z.array(mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).triggeredEffect).min(1),
+}), {
+  anticipation: { label: 'Sentir la limite', hint: 'Les Tests de la barre et de la machine, quand le véhicule passe sous sa profondeur sûre' },
+  effects: { label: 'Effets', hint: 'Ce que subit le véhicule tant qu’il est sous sa profondeur sûre' },
+}), { raison: 'la pression d’une voie sous la surface', ticket: 7491 });

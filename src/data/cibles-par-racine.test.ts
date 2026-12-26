@@ -24,7 +24,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'consommable', champ: /^\.lecture\.effets[.[]/, fichier: 'trappings.json' },
   { racine: 'sort', champ: /^(\.variants\[\d+\])?(\.surincantation\[\d+\]\.options\[\d+\])?\.((voisins\.)?effects|echec|(sort\.)?target\.structures|ritual\.(sacrifice|echec))[.[]/, fichier: 'spells.json' },
   { racine: 'critique', champ: /^\.entries\[\d+\]\.(test|amputation\.flow|escalation\.(onNextCritWhileCondition\.test|perRound\.testAuCumul))[.[]/, fichier: 'criticals.json' },
-  { racine: 'declenche', champ: /^(\.(variants|selonLObjet)\[\d+\]|\.faveurDuPacte)?\.(effects|declenches|onHitEffects)\[\d+\]\.flow[.[]/ },
+  { racine: 'declenche', champ: /^(\.(variants|selonLObjet)\[\d+\]|\.(faveurDuPacte|pression))?\.(effects|declenches|onHitEffects)\[\d+\]\.flow[.[]/ },
   { racine: 'declenche', champ: /^\.selonLObjet\[\d+\]\.capabilities\.projection\.effects[.[]/, fichier: 'qualities.json' },
   { racine: 'declenche', champ: /^\.aLEcheance[.[]/, fichier: 'etats.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(effets|testDesDegats)[.[]/, fichier: 'breath-types.json' },

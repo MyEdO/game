@@ -74,6 +74,7 @@ import type * as poursuiteDuDesengage from './poursuiteDuDesengage';
 import type * as poursuiteParObstacles from './poursuiteParObstacles';
 import type * as restFlow from './restFlow';
 import type * as airVoyageFlow from './airVoyageFlow';
+import type * as plongee from './plongee';
 import type * as rituelFlow from './rituelFlow';
 import type * as riverVoyageFlow from './riverVoyageFlow';
 import type * as reparationFlow from './reparationFlow';
@@ -185,6 +186,7 @@ export type GenreDEtape =
   | (typeof rituelFlow.GENRES_D_ETAPE)[number]
   | (typeof riverVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof airVoyageFlow.GENRES_D_ETAPE)[number]
+  | (typeof plongee.GENRES_D_ETAPE)[number]
   | (typeof seaActivities.GENRES_D_ETAPE)[number]
   | (typeof seaVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof conduiteDeCoque.GENRES_D_ETAPE)[number]

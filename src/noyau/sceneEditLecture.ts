@@ -111,6 +111,7 @@ import { valeurNeuveDe, variantesAChoisir } from './valeursNeuves';
 import { cleDuTrait, isOptionalNote } from '../engine/statEntry';
 import { chargeLArme, gabaritDObjet } from '../engine/items';
 import { estUnAeronef } from '../engine/airNavigation';
+import { voieDePlongee } from '../engine/coque';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { stationOuverte } from '../engine/shipCritical';
 import { shipOfCrew } from './monde/shipPostes';
@@ -768,7 +769,7 @@ function champsDuPersonnage(ent: SceneEntity, { scene, projet: { narratif }, cat
   const dialogue = ent.dialogueId !== undefined || dialoguesDeLaScene(scene).size ? [['dialogueId']] : [];
   const fiche = ent.combat?.spells?.length ? undefined : ficheEditee(ent, narratif, catalogue);
   const sorts = ent.combat?.spells?.length || (fiche && !sortsImprimes(fiche.porteurDeFiche, catalogue) && listesDeSorts(fiche, catalogue).length) ? [SORTS_CHOISIS] : [];
-  const vol = ent.vehicule && (ent.altitude !== undefined || estUnAeronef(ent.vehicule.id, catalogue)) ? [['altitude']] : [];
+  const vol = ent.vehicule && (ent.altitude !== undefined || estUnAeronef(ent.vehicule.id, catalogue) || voieDePlongee(ent.vehicule.id, catalogue)) ? [['altitude']] : [];
   const coque = ent.vehicule ? [['vehicule'], ['upgrades'], ['postes'], ...vol] : [];
   const bord = ent.station || shipOfCrew(scene.entities, ent.id) ? [['station']] : [];
   const tenus = Object.keys(ent.inventaire ?? {}).map((id) => ['inventaire', id]);

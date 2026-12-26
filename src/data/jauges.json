@@ -2224,7 +2224,127 @@
           "sum": "f73856342d7f7477"
         }
       ]
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "on": "aBord",
+        "tousLes": {
+          "minutes": 1
+        },
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "caster",
+                  "field": "altitude"
+                },
+                "op": "<",
+                "value": 0
+              },
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "caster",
+                  "jauge": {
+                    "id": "air"
+                  }
+                },
+                "op": "<=",
+                "value": 0
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "suffocate",
+                  "durationRounds": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onHorloge",
+        "on": "sonVehicule",
+        "tousLes": {
+          "minutes": 1
+        },
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "caster",
+              "field": "altitude"
+            },
+            "op": "<",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "jauge",
+                  "jauge": {
+                    "id": "air"
+                  },
+                  "delta": -1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onHorloge",
+        "on": "sonVehicule",
+        "tousLes": {
+          "minutes": 3
+        },
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "caster",
+              "field": "altitude"
+            },
+            "op": ">=",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "jauge",
+                  "jauge": {
+                    "id": "air"
+                  },
+                  "delta": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "loyaute-d-un-chef",

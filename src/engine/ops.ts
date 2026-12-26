@@ -18,7 +18,7 @@ import { revelerLeDefaut } from './defautDeRune';
 import type { IssueDeTest } from './issueDeTest';
 import type { RegleOptionnelleId } from './policy';
 import type { FabriqueDId } from './fabriqueDId';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import {
   type DiceSpec,
@@ -740,6 +740,11 @@ export function requiredTerrains(c: Combatant, cat: Catalogue = catalogueDuProce
   return [...new Set(offTerrainOps(c, cat).map((o) => o.terrain.id))];
 }
 
+/** `c` est-il dans son élément sous la surface : son terrain d'élection (`requiredTerrains`) est celui d'une voie de plongée,
+ *  et il y est ? MDG 16 l.17-19 ; DPG 30 l.115 */
+export const estDansLEau = (c: Combatant, cat: Catalogue): boolean =>
+  !c.offTerrain && requiredTerrains(c, cat).some((id) => collectionDuCatalogue('voiesDeDeplacement', cat).some((v) => v.terrain?.id === id));
+
 /** Mouvement IMPOSÉ hors de son terrain (op `offTerrainMod.mSet` — Créature marine : « son M tombe à 1 »,
  *  MDG 16 l.17 ; Aquatique : « ne peut pas se déplacer sur la terre ferme », MSRC 15 l.150 → 0), actif seulement
  *  quand le drapeau POSITIONNEL `c.offTerrain` est posé. Plusieurs sources → la plus contraignante (min).
@@ -1310,6 +1315,9 @@ export interface OpsCtx {
    *  op `condition` dont l'État en devient un autre sur une coque (`EtatData.surUneCoque`). Sans crochet (moteur pur), rien.
    *  MDG 13 l.588 ; EER 014 l.68 */
   onCoqueEnFlammes?: (coque: Combatant, n: number, ctx: OpsCtx) => Applique;
+  /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : RAMÈNE à la surface la coque en plongée `coque`
+   *  (op `remonterEnSurface`). Sans crochet (moteur pur), rien. DPG 30 l.115 */
+  onRemontee?: (coque: Combatant) => Applique;
   /** Branché par la couche state (`noyau/combatFlow.crochetDePoussee`) : REPOUSSE `cible` de `metres` (DR compris) et
    *  rend la distance parcourue en mètres et ce qu'elle heurte. Sans crochet (moteur pur), l'op reste inerte. #5698 */
   onPoussee?: (op: Extract<GameOp, { op: 'push' }>, metres: number, cible: Combatant, ctx: OpsCtx) => {
@@ -1577,7 +1585,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'victime', 'hull', 'crew'] as co
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onDissiperLesMalefices', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onCoqueEnFlammes', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onOups', 'onTerreur', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
+export const OPS_CTX_REBATIS = ['idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onDissiperLesMalefices', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onCoqueEnFlammes', 'onRemontee', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onOups', 'onTerreur', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -2826,6 +2834,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         absorber(abregerLaFracture(target, lecteurDe(iOp, desDeclaresDe(o, target, ctx))('jours'), cat));
         break;
       case 'dissiperLesMalefices': ctx.onDissiperLesMalefices?.(target, sortie); break;
+      case 'remonterEnSurface': absorber(ctx.onRemontee?.(target) ?? []); break;
       case 'blessureCritique': ctx.onBlessureCritique?.(target, o, sortie, sortDeLIllusion(ctx)); break;
       case 'cureCriticalWound': {
         const n = Math.max(0, (o.count ?? 1) + slBonus(ctx, o.countPerSL));

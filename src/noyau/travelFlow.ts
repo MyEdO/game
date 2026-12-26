@@ -1418,7 +1418,7 @@ function buildForcedPaceStep(s: Jeu & { catalogue: Catalogue }, conducteur: Comb
   }, catalogue);
 }
 
-const TRAJETS = ['terrestre', 'fleuve', 'air', 'naufrage'] as const;
+const TRAJETS = ['terrestre', 'fleuve', 'air', 'naufrage', 'plongee'] as const;
 type Trajet = (typeof TRAJETS)[number];
 
 /** Les Rounds du trajet, puis son horloge ; un franchissement en route précède les choix du camp du soir. Récupération

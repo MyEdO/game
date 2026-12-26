@@ -544,7 +544,7 @@ export type RaisonDuRefus =
   /** L'État `etat` du véhicule en fait une épave. EW 19 l.122 */
   | { motif: 'vehiculeEpave'; etat: NomDeDonnee }
   | { motif: 'stationDejaServie'; station: NomDeDonnee }
-  | { motif: 'bordFerme' }
+  | { motif: 'bordFerme' | 'enPlongee' }
   | { motif: 'pieceDejaTiree' | 'pieceHorsService'; arme: NomDeDonnee }
   | { motif: 'tropGrandPourLaPlace'; qui: NomDeDonnee; vehicule: NomDeDonnee }
   | { motif: 'allieRetenu'; qui: NomDeDonnee }
@@ -848,6 +848,8 @@ export type RaisonDuRefus =
       | 'soinNonArme' | 'cannotDispel' | 'cibleRepetee' | 'cibleIneligible' | 'plusEnMain' }
   | { motif: 'frenesieDoitCharger'; qui: NomDeDonnee; cible: NomDeDonnee }
   | { motif: 'navireAmarre' | 'bordeeSansNavire'; navire: NomDeDonnee }
+  | { motif: 'sansEauSousLaCoque' | 'pontOccupe' | 'coqueEnPlongee'; qui: NomDeDonnee }
+  | { motif: 'plongeeHorsDeLaMer' }
   | { motif: 'tirArmeDeMelee'; arme: NomDeDonnee }
   | { motif: 'objetNonConsommable' | 'remedeSansEffet'; objet: NomDeDonnee }
   | { motif: 'ciblesAuDela'; cap: number }

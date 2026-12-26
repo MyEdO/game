@@ -56,6 +56,10 @@ export function bord(etat: Jeu & { readonly catalogue?: Catalogue }, semaine: bo
     ...(b.reserve === null ? [] : [puce('reserve', b.reserve.libelle, t('ecran.jauge', { courant: b.reserve.score, max: b.reserve.surete.max }),
       b.reserve.bas ? t('ecran.reserve.auBas', { score: b.reserve.surete.min - 1, palier: b.reserve.bas }) : null,
       b.reserve.score < b.reserve.surete.min || b.reserve.score > b.reserve.surete.max ? 'alerte' : 'neutre')]),
+    ...(b.plongee === null ? [] : [
+      puce('profondeur', t('ecran.bord.profondeur'), b.plongee.altitude < 0 ? t('plongee.profondeur', { pieds: -b.plongee.altitude }) : t('plongee.enSurface')),
+      bouton('plongee', t('ecran.bord.plongee'), { type: NOM_DE_VERBE.plongerEnMer, args: [] }, undefined, humanizeRefus(b.plongee.refus, cat)),
+    ]),
     ...(b.eau == null ? [] : [puce('eau', t('ecran.bord.eau'), t('ecran.bord.litres', { n: b.eau.toLocaleString('fr') }))]),
     ...(b.vivres == null ? [] : [puce('vivres', t('ecran.bord.vivres'), t('ecran.bord.rations', { n: b.vivres.toLocaleString('fr') }))]),
   ]), ...(b.journee.length ? { jouera: b.journee.map((j) => ({ ...puce('jouera/' + j.id, j.nom, `${j.tenants.join(', ') || j.role} · ${j.competence}`), icone: j.icone })) } : {}) };

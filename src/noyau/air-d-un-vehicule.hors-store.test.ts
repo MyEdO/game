@@ -1,12 +1,11 @@
 /**
  * Une coque suit l'horloge : son air baisse sous l'eau et remonte à l'air libre, ses gens suffoquent quand il est épuisé, sa
- * pression l'éprouve. L'immersion et l'excès de profondeur sont des États de coque de fixture. DPG 30 l.115-119 ; LDB 18 l.344-346
+ * pression l'éprouve. DPG 30 l.115-119 ; LDB 18 l.344-346
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { poserLEtat, retirerLEtat } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { etatDeLaJauge } from '../engine/jauges';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -26,46 +25,44 @@ import { avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { finalizeBattle } from './combatFlow';
 import { avecLaPosition } from './compagnies';
 import { emptyScene, type Scene } from './monde/scene';
+import { poserLAltitude } from './monde/shipPostes';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { buildRiverDayCascade, continueRiverDayAfterCascade } from './riverVoyageFlow';
-import { continuerLeTempsEnMer, persistHullWounds, voyageShip } from './seaVoyageFlow';
+import { continuerLeTempsEnMer, persistHullWounds } from './seaVoyageFlow';
 import type { MapRoute, WorldMap } from './worldMap';
 
-const [NAUTILE, NEF, CLOCHE, IMMERGE, TROP_PROFOND, OXYGENE] = ['nautile-de-test', 'nef-sans-reserve-de-test', 'cloche-de-test', 'immerge-de-test', 'trop-profond-de-test', 'oxygene-de-test'];
+const [NAUTILE, NEF, CLOCHE, OXYGENE] = ['nautile-de-test', 'nef-sans-reserve-de-test', 'cloche-de-test', 'oxygene-de-test'];
+/** La profondeur sûre de chaque coque de fixture, en pieds. */
+const SURE = 90;
 const SOURCE = { book: 'livre-de-base', page: 1 };
-const sous = (etat: string, vrai: boolean) => ({ kind: 'compare' as const, subject: { who: 'caster' as const, condition: etat }, op: vrai ? '>=' as const : '<' as const, value: 1 });
+const immerge = (vrai: boolean) => ({ kind: 'compare' as const, subject: { who: 'caster' as const, field: 'altitude' as const }, op: vrai ? '<' as const : '>=' as const, value: 0 });
 const horloge = <F>(minutes: number, on: 'soi' | 'aBord' | 'sonVehicule', flow: F) => ({ trigger: 'onHorloge' as const, tousLes: { minutes }, on, flow });
 const ops = <O>(...liste: O[]) => ({ kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: liste } });
 const deplacer = (id: string, delta: number) => ops({ op: 'jauge' as const, jauge: { id }, delta });
-/** Sous l'eau, sans air : l'étouffement jusqu'à la minute suivante (les Rounds d'une attente passent avant l'horloge, `suffocation-tick` après leur décompte), puis l'air de la minute ; à l'air libre, l'air rendu. */
+/** Une réserve au rythme de la fixture : `parMinute` sous l'eau, un point toutes les `enSurface` minutes à l'air libre. */
 const respirer = (id: string, parMinute: number, enSurface: number) => [
-  horloge(1, 'aBord', { kind: 'si' as const, condition: { kind: 'all' as const, of: [sous(IMMERGE, true), { kind: 'compare' as const, subject: { who: 'caster' as const, jauge: { id } }, op: '<=' as const, value: 0 }] },
-    alors: ops({ op: 'suffocate' as const, durationRounds: 2 }) }),
-  horloge(1, 'sonVehicule', { kind: 'si' as const, condition: sous(IMMERGE, true), alors: deplacer(id, -parMinute) }),
-  horloge(enSurface, 'sonVehicule', { kind: 'si' as const, condition: sous(IMMERGE, false), alors: deplacer(id, 1) }),
+  horloge(1, 'aBord', { kind: 'si' as const, condition: { kind: 'all' as const, of: [immerge(true), { kind: 'compare' as const, subject: { who: 'caster' as const, jauge: { id } }, op: '<=' as const, value: 0 }] },
+    alors: ops({ op: 'suffocate' as const, durationRounds: 1 }) }),
+  horloge(1, 'sonVehicule', { kind: 'si' as const, condition: immerge(true), alors: deplacer(id, -parMinute) }),
+  horloge(enSurface, 'sonVehicule', { kind: 'si' as const, condition: immerge(false), alors: deplacer(id, 1) }),
 ];
 const submersible = (id: string, reserve?: string) => ({
-  ...vehiculeDuLivreDeTest(id), voies: [{ voie: { id: 'maritime' } }, { voie: { id: 'fluvial' } }], manoeuvre: 0, ...(reserve ? { reserve: { id: reserve } } : {}),
+  ...vehiculeDuLivreDeTest(id), voies: [{ voie: { id: 'maritime' } }, { voie: { id: 'fluvial' } }, { voie: { id: 'sous-marin' } }], manoeuvre: 0, profondeurSure: SURE, ...(reserve ? { reserve: { id: reserve } } : {}),
   hull: { char: { endurance: 40, B: 300 }, bodyShape: 'vehicule' as const }, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] },
   propulsions: [{ propulsion: { id: 'avirons' }, m: 4, crew: 1 }],
 });
-const etatDeCoque = (id: string, corps: object) => ({ id, type: 'etats' as const, label: id, desc: 'État de test.', source: SOURCE, marqueCouleur: '#779966', persistsAfterCombat: true as const, nonCumulable: true as const, ...corps });
 
 const LIVRE = livreDe(avecLeCalendrierDeFixture(catalogueDuBanc()));
 const AIR = garanti(LIVRE['jauges.json']!.find((j) => j.id === 'air'), 'air', 'jauge livrée');
 const palier = (min: number, max: number, id: string) => ({ min, max, id, label: id, desc: 'Palier de test.', source: SOURCE });
 const CAT = catalogueDeTest({
   ...LIVRE,
-  'jauges.json': [...LIVRE['jauges.json']!.filter((j) => j !== AIR), { ...AIR, effects: respirer('air', 1, 3) }, {
+  'jauges.json': [...LIVRE['jauges.json']!, {
     id: OXYGENE, type: 'jauges' as const, label: 'Oxygène', porteur: 'vehicule' as const, base: 10, surete: { min: 1, max: 10 }, facteurs: [],
     paliers: [palier(0, 0, 'vide'), palier(1, 10, 'plein')], effects: respirer(OXYGENE, 2, 5), source: SOURCE,
   }],
-  'etats.json': [...LIVRE['etats.json']!, etatDeCoque(IMMERGE, {}), etatDeCoque(TROP_PROFOND, {
-    effects: [horloge(10, 'soi', { kind: 'test', test: { characteristic: 'endurance', difficulty: 'intermediaire', stake: { authored: 'La coque tient sous la pression.' } }, reussite: { kind: 'sequence', etapes: [] },
-      echec: ops({ op: 'wounds', amount: 30, ignoreTB: true, ignoreAP: true }) })],
-  })],
   'vehicles.json': [...LIVRE['vehicles.json']!, submersible(NAUTILE, 'air'), submersible(CLOCHE, OXYGENE), submersible(NEF)],
 } as LivreDeTest);
 
@@ -76,10 +73,10 @@ const carte: WorldMap = {
   id: 'm', label: 'Eaux', routes: [MER, FLEUVE],
   places: [{ id: lieuDeTest('A'), label: 'Amont', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } }, { id: lieuDeTest('B'), label: 'Aval', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } }],
 };
-const scene = (vehicleId: string): Scene => ({
+const scene = (vehicleId: string, altitude?: number): Scene => ({
   ...emptyScene('s', 24, 24, CAT), metresPerTile: 4, layers: [{ z: 0, tiles: Array.from({ length: 576 }, () => 'eau') }],
   entities: [
-    { id: 'coque', kind: 'personnage', vehicule: { id: vehicleId }, pos: { x: 18, y: 18 }, facing: 'E' },
+    { id: 'coque', kind: 'personnage', vehicule: { id: vehicleId }, pos: { x: 18, y: 18 }, facing: 'E', ...(altitude ? { altitude } : {}) },
     { id: 'ennemie', kind: 'personnage', vehicule: { id: NEF }, pos: { x: 2, y: 2 }, crewIds: ['corsaire'] },
     { id: 'corsaire', kind: 'personnage', creature: { id: 'gobelin' }, pos: { x: 2, y: 2 } },
   ],
@@ -112,10 +109,9 @@ const appareiller = (interrompu = true): void => {
   const plan = garanti(planEnMer(get, MER.id, lieuDeTest('A'), lieuDeTest('B'), MER), MER.id, 'traversée');
   set({ travelPlan: { ...plan, interrupted: interrompu } });
 };
-/** Pose l'État `id` sur la coque du trajet, ou l'en lève. */
-function marquer(id: string, pose = true): void {
-  if (pose) poserLEtat(trajet(), id, 1, CAT, { auteur: null });
-  else retirerLEtat(trajet(), id, 'tous', CAT);
+/** Porte la coque du trajet à `pieds` sous la surface. */
+function immerger(pieds = SURE): void {
+  poserLAltitude([], trajet(), -pieds);
   persistHullWounds(get, set);
 }
 const passer = (minutes: number): void => { get().laisserPasserLeTemps(minutes); draineCascade(get); };
@@ -128,21 +124,21 @@ beforeEach(() => armer());
 describe('l’air d’une coque suit l’horloge (DPG 30 l.115-117)', () => {
   it.each([[60, 0, 0], [59, 1, 0]])('%i minutes sous l’eau : %i d’air, nul ne suffoque', (minutes, reste, perdues) => {
     appareiller();
-    marquer(IMMERGE);
+    immerger();
     passer(minutes);
     expect([heure(), air(trajet().jauges), air(get().vessel!.jauges), ...pertes()]).toEqual([minutes, reste, reste, perdues, perdues]);
   });
 
   it('l’attente s’arrête à l’épuisement ; l’air manque à la 61e minute, une Blessure par Round écoulé sans lui, et l’air libre les rend', () => {
     appareiller();
-    marquer(IMMERGE);
+    immerger();
     passer(120);
     expect([heure(), ...pertes()]).toEqual([60, 0, 0]);
     passer(1);
     expect([heure(), ...pertes()]).toEqual([61, 0, 0]);
     passer(2);
     expect([heure(), ...pertes()]).toEqual([63, 2, 2]);
-    marquer(IMMERGE, false);
+    immerger(0);
     passer(3);
     expect([air(trajet().jauges), ...pertes(), get().party.some((h) => h.activeEffects?.some((e) => e.suffocates))]).toEqual([1, 3, 3, false]);
   });
@@ -163,18 +159,28 @@ describe('l’air d’une coque suit l’horloge (DPG 30 l.115-117)', () => {
   it('un second véhicule, sa réserve et ses cadences, sans code', () => {
     armer(CLOCHE, 10, OXYGENE);
     appareiller();
-    marquer(IMMERGE);
+    immerger();
     passer(60);
     expect([heure(), air(trajet().jauges, OXYGENE)]).toEqual([5, 0]);
-    marquer(IMMERGE, false);
+    immerger(0);
     passer(50);
     expect(air(trajet().jauges, OXYGENE)).toBe(10);
+  });
+
+  it('une journée de surface, sa réserve pleine, ne réécrit pas la partie à chaque minute', () => {
+    appareiller();
+    let ecritures = 0;
+    const cesser = banc.subscribe(() => { ecritures += 1; });
+    passer(MINUTES_PER_DAY);
+    cesser();
+    expect([heure(), air(trajet().jauges)]).toEqual([MINUTES_PER_DAY, 60]);
+    expect(ecritures).toBeLessThan(MINUTES_PER_DAY / 2);
   });
 });
 
 describe('en bataille, le Round compte sa minute, une fois', () => {
   it('60 Rounds sous l’eau valent 60 minutes ; le 61e étouffe les gens du bord, et eux seuls', () => {
-    marquerAuPort(IMMERGE);
+    get().lancerLaScene(scene(NAUTILE, -SURE));
     combattre();
     const ennemi = enBataille('corsaire').wounds.current;
     const depart = get().gameTime;
@@ -188,7 +194,7 @@ describe('en bataille, le Round compte sa minute, une fois', () => {
   it('ouvert à 20 minutes d’air, il y reste ; la coque du trajet et celle du combat ne comptent qu’un passage', () => {
     armer(NAUTILE, 20);
     appareiller(false);
-    marquer(IMMERGE);
+    immerger();
     combattre();
     expect([air(enBataille().jauges), air(get().vessel!.jauges)]).toEqual([20, 20]);
     passerLeRound();
@@ -206,7 +212,7 @@ describe('la traversée s’arrête à l’épuisement et rend la main', () => {
   /** Une traversée immergée, dix heures de mer devant elle. */
   const traverser = (): void => {
     appareiller(false);
-    marquer(IMMERGE);
+    immerger();
     const plan = get().travelPlan!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, debutDuJour: DEPART, tempsEnMer: { fin: DEPART + 600 } } } });
     continuerLeTempsEnMer(get, set);
@@ -216,7 +222,7 @@ describe('la traversée s’arrête à l’épuisement et rend la main', () => {
     traverser();
     expect([heure(), air(trajet().jauges), get().travelRecap?.status, get().travelPlan?.interrupted, ...pertes()]).toEqual([60, 0, 'interrupted', true, 0, 0]);
     get().fenetreFermer('recitDeVoyage');
-    marquer(IMMERGE, false);
+    immerger(0);
     get().reprendreLeVoyage();
     draineCascade(get);
     expect([heure() >= 600, air(trajet().jauges), ...pertes()]).toEqual([true, 60, 0, 0]);
@@ -235,7 +241,7 @@ describe('la traversée s’arrête à l’épuisement et rend la main', () => {
     set({ party: [{ ...barreur, skills: [...barreur.skills, { id: 'voile', spec: 'chaland', characteristic: 'agilite', advances: 40 }, { id: 'ramer', characteristic: 'force', advances: 40 }] }, ...autres] });
     const plan = garanti(planDeDescente(get, FLEUVE.id, lieuDeTest('A'), lieuDeTest('B'), FLEUVE, 'barge-fluviale'), FLEUVE.id, 'descente');
     set({ travelPlan: { ...plan, orders: { ...plan.orders, cadence } } });
-    marquer(IMMERGE);
+    immerger();
     buildRiverDayCascade(get, set, FLEUVE);
     continueRiverDayAfterCascade(get, set);
     expect([avanceJusquAuGenre(get, 'suiteDuTrajet').options?.length, heure(), air(trajet().jauges), ...pertes()]).toEqual([1, 60, 0, 0, 0]);
@@ -248,7 +254,7 @@ describe('sous la profondeur sûre, la coque craque (DPG 30 l.119)', () => {
   it.each([['manqués', 96, 3], ['réussis', 4, 0]])('un Test d’Endurance par 10 minutes, %s', (_nom, de, rates) => {
     armer(NEF);
     appareiller();
-    marquer(TROP_PROFOND);
+    immerger(SURE + 1);
     lesDesA(5, de, () => { passer(9); expect(trajet().wounds.current).toBe(300); passer(21); });
     expect([heure(), trajet().wounds.current, get().vessel!.wounds?.current]).toEqual([30, 300 - 30 * rates, 300 - 30 * rates]);
   });
@@ -260,7 +266,7 @@ describe('sous la profondeur sûre, la coque craque (DPG 30 l.119)', () => {
     lesDesA(5, 96, () => {
       passer(30);
       expect(trajet().wounds.current).toBe(300);
-      marquer(TROP_PROFOND);
+      immerger(SURE + 1);
       passer(8);
     });
     combattre();
@@ -275,7 +281,7 @@ describe('sous la profondeur sûre, la coque craque (DPG 30 l.119)', () => {
 
 it('relue, la partie garde l’air, ses cadences et la suite', () => {
   appareiller();
-  marquer(IMMERGE);
+  immerger();
   passer(50);
   const relu = ouvrirLeBanc({ catalogue: CAT });
   chargerSurLeBanc(relu, sauverLeBanc(banc));
@@ -288,7 +294,7 @@ it('à plusieurs sièges, le même temps joue la même suite', () => {
   const [a, b] = get().party.map((h) => h.id);
   set({ net: { ...get().net, mode: 'hote', mySeat: 0, seatNames: { 0: 'Hôte', 1: 'A', 2: 'B' }, slots: [1, 2, 0, 0], ownership: { [a]: 1, [b]: 2 } } });
   appareiller();
-  marquer(IMMERGE);
+  immerger();
   passer(120);
   passer(2);
   expect([heure(), air(trajet().jauges), ...pertes()]).toEqual([62, 0, 1, 1]);
@@ -313,10 +319,3 @@ it('l’écran dit les minutes d’air et ce qui attend à zéro, en voyage et e
   const [actif] = zones['combat.actif'];
   expect(actif.type === 'entite' && actif.elements.find((e) => e.id === 'reserve')).toMatchObject(attendu);
 });
-
-/** Pose l'État `id` sur la coque de campagne au port. */
-function marquerAuPort(id: string): void {
-  const { hull } = garanti(voyageShip(get), NAUTILE, 'coque bâtie');
-  poserLEtat(hull, id, 1, CAT, { auteur: null });
-  persistHullWounds(get, set, hull);
-}

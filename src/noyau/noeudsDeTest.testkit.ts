@@ -63,6 +63,7 @@ export const KIND_PAR_FICHIER: Record<string, EffectSourceKind> = {
   'gods.json': 'dieu',
   'jauges.json': 'jauge',
   'reglesOptionnelles.json': 'regleOptionnelle',
+  'voies-de-deplacement.json': 'voieDeDeplacement',
 };
 
 export interface Noeud {

@@ -121,7 +121,7 @@ export function echeancesDuPas(get: Get, minutes: number): EcheanceDHorloge[] {
 type JeuAuCatalogue = Jeu & Partial<CatalogueDeLaPartie>;
 
 /** La réserve de `coque` que l'horloge déplace. */
-const reserveSousHorloge = (coque: Combatant, s: JeuAuCatalogue): Jauge | undefined =>
+export const reserveSousHorloge = (coque: Combatant, s: JeuAuCatalogue): Jauge | undefined =>
   jaugesTenues(coque, catalogueDu(s)).find((j) => j.surete && j.effects?.some((e) => e.trigger === 'onHorloge'));
 
 /** Le score de la `jauge` de `coque` est-il hors de sa plage sûre (`sureteDe`) ? */
@@ -165,6 +165,15 @@ export function pasDeLaReserve(get: Get, minutes: number): number {
     }
   }
   return pas;
+}
+
+/** Les minutes que dure un repos de `minutes` à bord d'une coque dont la réserve s'épuise avant son terme, une seule quand elle est
+ *  déjà épuisée sous la surface ; `undefined` quand il va au bout. DPG 30 l.117 */
+export function reposSansReserve(get: Get, minutes: number): number | undefined {
+  const s = get();
+  if (reserveEpuisee(s) && !coquesHorsBataille(s).some((c) => (c.altitude ?? 0) < 0)) return undefined;
+  const pas = pasDeLaReserve(get, minutes);
+  return pas < minutes ? pas : undefined;
 }
 
 /** Joue l'échéance sur `h`, sa source relue : disparue, l'échéance tombe. Un Test ou un choix ouvre sa fenêtre. Ses Influences

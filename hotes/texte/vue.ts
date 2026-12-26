@@ -70,6 +70,7 @@ import { parametresDuGeste } from '../../src/hote/gestes';
 import { detailDeLEntree, libelleDuStupefiant, texteAuJournal } from '../../src/hote/journal';
 import { detailDeLAccueil, libelleDuMode } from '../../src/hote/ecran';
 import { avecCout } from '../../src/hote/elements';
+import { libelleDAltitude } from '../../src/hote/fiche';
 import {
   apercuDe,
   combattantsTries,
@@ -197,7 +198,7 @@ export function ligneDeCombattant(c: CombattantProjete): string {
   if (c.distance !== null) parts.push(`d${c.distance}`);
   if (c.engage) parts.push('engagé');
   if (c.horsCombat) parts.push('hors combat');
-  if (c.altitude) parts.push(t('ecran.enVol', { altitude: c.altitude }));
+  if (c.altitude) parts.push(libelleDAltitude(c.altitude));
   if (c.etats.length) parts.push(`[${c.etats.map((e) => etatEcrit(e.id, e.valeur)).join(', ')}]`);
   if (c.critiques.length) parts.push(`critiques : ${c.critiques.join(', ')}`);
   return parts.join(' · ');

@@ -1712,6 +1712,56 @@
     "rendu": null
   },
   {
+    "id": "plongee",
+    "type": "actions",
+    "label": "Plonger",
+    "icon": "action/tenir-la-barre",
+    "surface": "geste-d-etat",
+    "gate": [
+      "coque-qui-plonge",
+      "plongee-ouverte",
+      "action-libre"
+    ],
+    "run": "plonger",
+    "coutAction": "action",
+    "maison": "DPG 30 l.107-111 donne moins d’une minute à la plongée, sans dire ce qu’elle coûte : une Action de qui tient la barre, qui prend effet en fin de Round. Chaque ordre de plonger descend d’une fois la profondeur sûre. Valeur maison révisable. #7491",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 115,
+      "note": "DPG 30 l.107, l.111"
+    },
+    "rendu": null
+  },
+  {
+    "id": "remontee",
+    "type": "actions",
+    "label": "Remonter",
+    "icon": "action/tenir-la-barre",
+    "surface": "geste-d-etat",
+    "gate": [
+      "coque-qui-plonge",
+      "coque-en-plongee",
+      "action-libre"
+    ],
+    "run": "remonter",
+    "coutAction": "action",
+    "maison": "DPG 30 l.107-111 donne moins d’une minute à la plongée, sans dire ce qu’elle coûte : une Action de qui tient la barre, qui prend effet en fin de Round. Chaque ordre de plonger descend d’une fois la profondeur sûre. Valeur maison révisable. #7491",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 115,
+      "note": "DPG 30 l.107, l.111"
+    },
+    "rendu": null
+  },
+  {
     "id": "eteindre-la-coque",
     "type": "actions",
     "label": "Éteindre le feu",

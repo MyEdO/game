@@ -5,6 +5,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { poserLEtat } from '../engine/conditions';
 import { poserLElan } from '../engine/elan';
+import { chebyshev } from '../engine/grid';
 import type { SizeCategory } from '../engine/size';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { redigerLEntree } from '../hote/journal';
@@ -58,7 +59,7 @@ describe('la route de l’engin (EW 18 l.35-39)', () => {
     const [char, p1] = ['char', 'p1'].map((id) => corpsDuBanc(banc, id).pos!);
     expect([pv(banc, 'p1'), char]).toEqual([60, { x: 8, y: 10 }]);
     expect(p1.x >= char.x && p1.x <= char.x + 1 && p1.y >= char.y && p1.y <= char.y + 1).toBe(false);
-    expect(Math.max(Math.abs(p1.x - 9), Math.abs(p1.y - 10))).toBe(1);
+    expect(chebyshev(p1, { x: 9, y: 10 })).toBe(1);
   });
   it.each<[SizeCategory, number]>([['moyenne', 1], ['grande', 1], ['enorme', 1]])('cible %s : +10 et le DR net, à la Taille de l’engin', (taille) => {
     const banc = poser({ gens: [homme('p1', 9, 10)] });

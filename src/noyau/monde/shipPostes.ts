@@ -9,7 +9,8 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { inFireArc } from './fireArc';
 import { mannedPosteWeapon, loadWeapon, lacherLArme, selectedAmmo, unloadWeapon, weaponWithAmmo, type TrappingResolver } from '../../engine/items';
 import { hasWeaponGroupSkill } from '../../engine/combat';
-import { defenseDuVehicule, isVehicle } from '../../engine/coque';
+import { defenseDuVehicule, isVehicle, voieDePlongee } from '../../engine/coque';
+import { tireSousLEau } from '../../engine/weaponGroup';
 import { hullNavalTraits } from '../../engine/navalTraits';
 import { estUnAeronef } from '../../engine/airNavigation';
 import { exposedCrew, stationOuverte, tireLaCoque } from '../../engine/shipCritical';
@@ -40,7 +41,7 @@ import { estAbsent, terrainDeCoque } from './terrain';
 import { casesTenues, corpsEnPlace, findFreeTile } from './combatGeometry';
 import { placeCombatant, placerLeCouple } from './spawn';
 import { provenanceDesNavires } from '../planDeNavire';
-import { requiredTerrains } from '../../engine/ops';
+import { estDansLEau, requiredTerrains } from '../../engine/ops';
 import { campOf, effectivelyHostile } from '../../engine/relations';
 import type { CarteDeCases } from '../translationDeLaScene';
 import { bus, EVT } from '../bus';
@@ -84,12 +85,19 @@ export function placementPenalty(mounts: MountWeight[], capacity: number): Place
   return { m: 0, man: 0, navDR: 0 };
 }
 
+/** Les terrains où le véhicule `vehiculeId` passe sous la surface : celui de sa voie de plongée, et la coque d'un navire posée
+ *  dessus. DPG 30 l.107 */
+export function eauxDeLaPlongee(vehiculeId: string | undefined, cat: Catalogue): ReadonlySet<string> {
+  const terrain = entreeDe('voiesDeDeplacement', voieDePlongee(vehiculeId, cat), cat)?.terrain?.id;
+  return new Set(terrain ? [terrain, terrainDeCoque(cat)] : []);
+}
+
 type TranslationDeFormation = { mobile: Combatant; depart: NonNullable<Combatant['pos']>; arrivee: ReturnType<typeof pointDeCase> };
 
 /** La formation des combattants `ids` de `combatants` portée d'un bloc par une application de cases, ou `null` si une
  *  arrivée est interdite : hors de la zone jouable de `scene`, sur une case absente ou tenue par un autre ; au déplacement
  *  libre, là où son corps ne tient pas à l'écart des autres (`MarcheDansLEspace.tient`). En vol, elle survole terrain, bâti
- *  et corps d'une autre altitude (LDB 85 l.437). Chacun
+ *  et corps d'une autre altitude (LDB 85 l.437) ; sous la surface, elle passe sous eux là où il y a de l'eau (`eauxDeLaPlongee`). Chacun
  *  arrive au coin nord-ouest de ses cases portées, un cavalier sur sa monture (`mountId`) ; un corps que la scène
  *  porte (`porteParLaScene`) ne se porte pas. ADE II 08 l.258 ; MDG 13. */
 export function planifierTranslationFormation(combatants: Combatant[], scene: Scene | null | undefined, ids: Iterable<string>): (carte: CarteDeCases) => TranslationDeFormation[] | null {
@@ -105,10 +113,12 @@ export function planifierTranslationFormation(combatants: Combatant[], scene: Sc
   const autre = (c: Combatant) => !parId.has(c.id);
   const prises = casesTenues(combatants, altitude, autre);
   const autres = scene?.deplacement === 'libre' ? corpsEnPlace(scene, combatants, altitude, autre, catalogueDuProcessus()) : [];
+  const eaux = eauxDeLaPlongee(mobiles.find((m) => isVehicle(m))?.creatureId, catalogueDuProcessus());
+  const eauSous = (s: Scene, x: number, y: number) => eaux.has(tileAt(s, x, y, 0));
   const caseValide = (x: number, y: number, z: number) => {
     if (prises.has(tileKey(x, y, z))) return false;
     if (!scene) return true;
-    return dansLaZoneJouable(scene, x, y) && (altitude > 0 || !estAbsent(tileAt(scene, x, y, z)));
+    return dansLaZoneJouable(scene, x, y) && (altitude < 0 ? eauSous(scene, x, y) : altitude > 0 || !estAbsent(tileAt(scene, x, y, z)));
   };
   return (carte) => {
     if (mobiles.some((mobile) => porteParLaScene(mobile))) return null; // `placeCombatant` ne les déplace pas
@@ -122,8 +132,8 @@ export function planifierTranslationFormation(combatants: Combatant[], scene: Sc
     });
     const tientLibre = (libre: Scene, mobile: Combatant, arrivee: Pt) => {
       const mpt = sceneMetresPerTile(libre), rayonM = rayonDuCorps(mobile, mpt);
-      return altitude > 0
-        ? dansLaZoneJouable(libre, arrivee.x, arrivee.y) && autres.every(({ p, rayonM: r }) => distanceEntre(echelleDe(libre), arrivee, p) * mpt >= rayonM + r - EN_DECA_M)
+      return altitude !== 0
+        ? dansLaZoneJouable(libre, arrivee.x, arrivee.y) && (altitude > 0 || footprintTiles(arrivee, footprintN(mobile)).every(({ x, y }) => eauSous(libre, Math.floor(x), Math.floor(y)))) && autres.every(({ p, rayonM: r }) => distanceEntre(echelleDe(libre), arrivee, p) * mpt >= rayonM + r - EN_DECA_M)
         : espaceDeLaScene(libre).pour(rayonM).tient(arrivee, autres);
     };
     return translation.every(({ mobile, arrivee }) => scene?.deplacement === 'libre'
@@ -157,7 +167,7 @@ export function shipOfCrew<C extends Pick<Combatant, 'crewIds'>>(combatants: rea
   return combatants.find((c) => c.crewIds?.includes(crewId));
 }
 
-/** Pose `vehicule` et tout son équipage (`crewIds`), station tenue ou non, à `pieds` du sol, 0 au sol : la seule écriture
+/** Pose `vehicule` et tout son équipage (`crewIds`), station tenue ou non, à `pieds` du sol, 0 au sol, négatif sous la surface : la seule écriture
  *  de `Combatant.altitude` en combat. */
 export function poserLAltitude(combatants: readonly Combatant[], vehicule: Combatant, pieds: number): void {
   for (const c of [vehicule, ...combatants.filter((x) => vehicule.crewIds?.includes(x.id))]) {
@@ -228,10 +238,35 @@ function trappeOuverte(combatants: readonly Combatant[], c: Combatant, autre: Co
   return gardes.length > 0 && gardes.every((x) => isOutOfAction(x, cat));
 }
 
-/** Le véhicule dont un bord fermé (`bordFermeDe`) sépare `auteur` et `cible` parmi `combatants`, `undefined` quand rien ne les
+/** Le véhicule en plongée que l'eau sépare de `auteur` ou de `cible` parmi `combatants`, `undefined` quand rien ne les sépare : nul n'est
+ *  sous la surface, ils sont du même bord, ou `auteur` atteint la coque sous l'eau, d'une pièce qui y tire (`tireSousLEau`) ou parce
+ *  qu'il y vit (`estDansLEau`). Qui est à bord d'une coque en plongée n'est atteint que de son bord ; qui vole, jamais au travers
+ *  de l'eau. DPG 30 l.107, l.115 */
+function eauQuiSepare(combatants: readonly Combatant[], auteur: Combatant | undefined, cible: Combatant, cat: Catalogue, arme: string | undefined): Combatant | undefined {
+  const coqueDe = (c: Combatant) => (isVehicle(c) ? c : shipOfCrew(combatants, c.id));
+  const chez = auteur && coqueDe(auteur), chezLaCible = coqueDe(cible);
+  const plongee = [cible, auteur].find((c) => (c?.altitude ?? 0) < 0);
+  if (!plongee || (chez && chez === chezLaCible)) return undefined;
+  const coque = plongee === cible ? chezLaCible : chez;
+  if (!isVehicle(cible) && plongee === cible) return coque;
+  if (auteur && Math.max(auteur.altitude ?? 0, cible.altitude ?? 0) <= 0) {
+    const piece = arme === undefined ? undefined : posteDeLaBataille(arme, combatants)?.poste.item;
+    if ((piece && tireSousLEau(piece, cat)) || estDansLEau(auteur, cat)) return undefined;
+  }
+  return coque;
+}
+
+/** Ce qui sépare `auteur` et `cible` (`bordQuiSepare`), au motif du refus que le joueur lit ; `undefined` quand rien ne les sépare. */
+export function motifDeSeparation(combatants: readonly Combatant[], auteur: Combatant | undefined, cible: Combatant, cat: Catalogue, arme?: string): 'enPlongee' | 'bordFerme' | undefined {
+  return eauQuiSepare(combatants, auteur, cible, cat, arme) ? 'enPlongee' : bordQuiSepare(combatants, auteur, cible, cat, arme) ? 'bordFerme' : undefined;
+}
+
+/** Le véhicule dont l'eau (`eauQuiSepare`) ou un bord fermé (`bordFermeDe`) sépare `auteur` et `cible` parmi `combatants`, `undefined` quand rien ne les
  *  sépare : ils y sont ensemble, sa trappe est ouverte (`trappeOuverte`), l'un est ce véhicule même, ou `auteur` tire dehors de l'arme `arme` de la pièce qu'il sert.
  *  `auteur` absent : dehors. EW 16 l.11-15 ; EW 19 l.11-15 */
 export function bordQuiSepare(combatants: readonly Combatant[], auteur: Combatant | undefined, cible: Combatant, cat: Catalogue, arme?: string): Combatant | undefined {
+  const eau = eauQuiSepare(combatants, auteur, cible, cat, arme);
+  if (eau) return eau;
   const chezLAuteur = auteur && bordFermeDe(combatants, auteur, cat);
   const chezLaCible = bordFermeDe(combatants, cible, cat);
   if (auteur && (trappeOuverte(combatants, cible, auteur, cat) || trappeOuverte(combatants, auteur, cible, cat))) return undefined;
@@ -577,7 +612,7 @@ export function revelerLaPiece(uid: string, combatants: Combatant[]): void {
 
 /** Le poste d'uid `uid` et le Combattant qui le porte (coque ou emplacement), parmi `combatants` : l'uid d'une pièce
  *  est sa place sur son porteur, unique dans la bataille (`hydratePoste`, #2907). `undefined` hors de la bataille. */
-export function posteDeLaBataille(uid: string, combatants: Combatant[]): { porteur: Combatant; poste: ShipPoste } | undefined {
+export function posteDeLaBataille(uid: string, combatants: readonly Combatant[]): { porteur: Combatant; poste: ShipPoste } | undefined {
   for (const porteur of combatants) {
     const poste = porteur.postes?.find((p) => p.item.uid === uid);
     if (poste) return { porteur, poste };

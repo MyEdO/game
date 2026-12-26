@@ -108,6 +108,7 @@ function chargeAvec(s: Pick<Jeu, 'possessions'>, combatants: readonly Combatant[
  *  rejoindre ce bord (`sautVersLeBord`).
  *  EW 16 l.11-15, l.31 ; SWC 05 l.11 */
 export function placeAPrendre(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, c: Combatant, { vehicule, station }: StationAPrendre, cat: Catalogue, piece?: ShipPoste): { refus: RaisonDuRefus } | { avec?: Combatant; saut?: Saut } {
+  if ((vehicule.altitude ?? 0) < 0 && !vehicule.crewIds?.includes(c.id)) return { refus: { motif: 'coqueEnPlongee', qui: nomDe(vehicule) } }; // DPG 30 l.107
   const fiche = entreeDe('vehicles', vehicule.creatureId, cat);
   const ligneDe = (id: string | undefined) => fiche?.stations?.find((s) => s.station.id === id);
   const bordDeLa = (id: string | undefined) => fiche?.bords?.find((b) => b.id === ligneDe(id)?.bord?.id);

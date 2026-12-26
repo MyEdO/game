@@ -344,7 +344,7 @@ export interface CombattantProjete {
   engage: boolean;
   /** Ses États (`conditions`), chacun avec sa valeur. */
   etats: { id: string; valeur: number }[];
-  /** La hauteur de son vol, en pieds (`Combatant.altitude`) ; 0 au sol. */
+  /** La hauteur de son vol, en pieds (`Combatant.altitude`) ; 0 au sol, négative sous la surface de l'eau. */
   altitude: number;
   /** D'une coque (`isVehicle`), l'id de la rangée de chacun de ses Critiques en vigueur (`critEntriesSuffered`) ; vide pour un corps. */
   critiques: string[];

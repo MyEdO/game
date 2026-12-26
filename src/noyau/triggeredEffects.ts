@@ -22,7 +22,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { bordDe, shipOfCrew, bordQuiSepare, vehiculeDeBord } from './monde/shipPostes';
 import { tireLaCoque } from '../engine/shipCritical';
-import { isVehicle, seDeplace } from '../engine/coque';
+import { excesDeProfondeur, isVehicle, seDeplace, voieDePlongee } from '../engine/coque';
 import { etatAZeroTenu } from '../engine/shipBuild';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
@@ -214,7 +214,7 @@ function sourceDeFiche(c: Combatant, it: ItemInstance, agit: boolean, resolveTra
  * COLLECTEUR jumeau de fin de Round (`collectRoundEndTestSteps`, combat/triggeredTest — les Tests d'un
  * héros MANUEL deviennent des étapes de cascade au lieu d'être joués inline). AJOUTER UN
  * KIND = ICI seulement. Ordre FIGÉ (enchant → objets portés et leurs Qualités → traits → atouts → talents → symptômes → mutations →
- * effets actifs → passifs → jauges → règles optionnelles → Motivation → États → psy) = déroulé RNG déterministe. */
+ * effets actifs → passifs → jauges → voie sous la profondeur sûre → règles optionnelles → Motivation → États → psy) = déroulé RNG déterministe. */
 export function effectSourcesOf(
   actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
@@ -262,6 +262,8 @@ export function effectSourcesOf(
     if (m.src && effects.length) out.push({ effects, cap: 1, key: `passif:${i}:${refKey(m.src.category, m.src.id)}`, label: refLabel(m.src.category, { id: m.src.id }, undefined, cat) });
   }
   for (const j of jaugesTenues(actor, cat)) if (j.effects?.length) out.push({ effects: withSource(j.effects, { kind: 'jauge', id: j.id }), cap: 1, key: `jauge:${j.id}`, label: j.label });
+  const voie = excesDeProfondeur(actor, cat) > 0 ? entreeDe('voiesDeDeplacement', voieDePlongee(actor.creatureId, cat), cat) : undefined;
+  if (voie?.pression) out.push({ effects: withSource(voie.pression.effects, { kind: 'voieDeDeplacement', id: voie.id }), cap: 1, key: `voie:${voie.id}`, label: voie.label }); // DPG 30 l.119
   out.push(...sourcesDesRegles(actor, cat), ...sourceDeLaMotivation(actor, cat), ...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
   return out;
 }

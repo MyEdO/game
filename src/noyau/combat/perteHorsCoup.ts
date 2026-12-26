@@ -12,6 +12,7 @@ import { garanti } from '../../lib/garanti';
 import { ouvrirAuSlotLibre } from '../cascade';
 import type { Get, Set } from '../flowTypes';
 import { instantaneAvantLeCoup, perdreDesBlessures, porterUneTouche, subirUneBlessureCritique } from '../combatFlow';
+import { forcerLaRemontee } from '../plongee';
 import { prendreFeu } from '../incendieDeCoque';
 import { ouvrirLUsure } from '../usureDArmure';
 import { rattraperLaChute } from '../combatEffects';
@@ -20,7 +21,7 @@ import { jouerLesFinsDEffet, routeTriggeredTest } from './triggeredTest';
 
 /** La perte hors coup est `perdreDesBlessures` sur le porteur tel qu'avant elle ; celle d'une touche, `porterUneTouche` ;
  *  la séquence qu'elle ouvre hors combat et qu'aucun siège ne tient se joue d'office (`ouvrirAuSlotLibre`). LDB 18 l.17 ; CRB 038 l.9 ; AA 07 l.36 */
-export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'onPerteHorsCoup' | 'onBlessureCritique' | 'onDissiperLesMalefices' | 'onTestImpose' | 'onPieceMenacee' | 'onChute' | 'onTempsDeMaladie' | 'onCoqueEnFlammes'>> {
+export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'onPerteHorsCoup' | 'onBlessureCritique' | 'onDissiperLesMalefices' | 'onTestImpose' | 'onPieceMenacee' | 'onChute' | 'onTempsDeMaladie' | 'onCoqueEnFlammes' | 'onRemontee'>> {
   return {
     onPerteHorsCoup: (cible, perte, sortie) => ouvrirAuSlotLibre(get, set, () => (perte.touche
       ? porterUneTouche(get, set, cible, perte, perte.touche, sortie)
@@ -40,6 +41,7 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
     onPieceMenacee: (cible, fait) => ouvrirLUsure(get, set, cible, fait),
     ...crochetDeMaladie(get, set),
     onCoqueEnFlammes: (coque, n, ctx) => prendreFeu(get, coque, n, ctx),
+    onRemontee: (coque) => forcerLaRemontee(get, set, coque),
     onChute: (cible, metres) => rattraperLaChute(get, set, cible, metres),
   };
 }

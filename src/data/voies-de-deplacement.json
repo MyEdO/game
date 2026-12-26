@@ -108,5 +108,114 @@
       ],
       "avant": []
     }
+  },
+  {
+    "id": "sous-marin",
+    "type": "voies-de-deplacement",
+    "label": "Sous la surface",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 115,
+      "note": "DPG 30 l.107-119"
+    },
+    "procedure": "plongee",
+    "metresParPoint": 2,
+    "tableDeCoque": {
+      "id": "navire"
+    },
+    "decor": {
+      "relief": [
+        "relief-mer",
+        "brume-basse"
+      ],
+      "avant": [],
+      "equipage": "navire"
+    },
+    "terrain": {
+      "id": "eau"
+    },
+    "pression": {
+      "anticipation": {
+        "machine": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "intermediaire"
+      },
+      "effects": [
+        {
+          "trigger": "onHorloge",
+          "on": "soi",
+          "tousLes": {
+            "minutes": 10
+          },
+          "flow": {
+            "kind": "test",
+            "test": {
+              "characteristic": "endurance",
+              "difficulty": "intermediaire",
+              "difficultyBy": [
+                {
+                  "cond": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "excesDeProfondeur"
+                    },
+                    "op": ">",
+                    "value": 270
+                  },
+                  "difficulty": "tresDifficile"
+                },
+                {
+                  "cond": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "excesDeProfondeur"
+                    },
+                    "op": ">",
+                    "value": 180
+                  },
+                  "difficulty": "difficile"
+                },
+                {
+                  "cond": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "excesDeProfondeur"
+                    },
+                    "op": ">",
+                    "value": 90
+                  },
+                  "difficulty": "complexe"
+                }
+              ]
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": 30,
+                    "ignoreTB": true,
+                    "ignoreAP": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "maison": "DPG 30 l.119 laisse au MJ l’aggravation des grandes profondeurs et la Difficulté des deux Tests d’équipage : la Difficulté du Test de coque monte d’un cran par tranche de 30 yards (90 pieds) sous la profondeur sûre, et les deux Tests d’équipage sont Intermédiaires, un par métier, quand la coque passe la limite. Valeur maison révisable. #7491"
   }
 ]

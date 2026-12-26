@@ -2251,6 +2251,7 @@ const CODEX_SPECS = {
         t.categorie === 'melee'
           ? fact(tr('codex.fiche.allonge'), t.reach)
           : fact(tr('codex.fiche.portee'), rangeSpecLabel(t.range)),
+        fact(tr('codex.fiche.sousLEau'), t.sousLEau && tr('codex.fiche.sousLEau.oui')), // DPG 30 l.115
       ),
       sections: sections(
         chips(tr('codex.fiche.qualites'), rangeesDeQualites(t.qualities.filter((q) => !t.qualitesAuChoix?.includes(q.id)), cat)),
@@ -2747,8 +2748,10 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.procedure'), libelleDeValeur(procedureDeVoieSchema, v.procedure)),
         fact(tr('codex.fiche.metresParPoint'), `${v.metresParPoint} m`),
         fact(tr('codex.genre.tablesDeCoque'), v.tableDeCoque && refLabelAuCatalogue('tablesDeCoque', v.tableDeCoque, undefined, cat)),
+        // DPG 30 l.119
+        fact(tr('codex.fiche.sentirLaLimite'), v.pression && `${refLabelAuCatalogue('skills', v.pression.anticipation.machine, undefined, cat)}, ${libelleDeDifficulte(v.pression.anticipation.difficulty, coeurDeLaPartie(cat))}`),
       ),
-      sections: sections(...reverseSections('voiesDeDeplacement', v.id, bibliotheque, cat)),
+      sections: sections(effectsSection(v.pression?.effects, ETATS_DU_CODEX, tr('codex.fiche.sousLaProfondeurSure'), cat), ...reverseSections('voiesDeDeplacement', v.id, bibliotheque, cat)),
     }, cat)),
   },
   localisationsDeCoque: {
@@ -3267,6 +3270,8 @@ const CODEX_SPECS = {
         fact(tr('codex.vehicule.savoirDuPilote'), v.ship?.savoirDuPilote && tr('codex.vehicule.sansSavoir', {
           dr: avecSigne(v.ship.savoirDuPilote.dr), competence: refLabelAuCatalogue('skills', v.ship.savoirDuPilote.competence, undefined, cat),
         })),
+        // DPG 30 l.115
+        fact(tr('codex.fiche.profondeurSure'), v.profondeurSure && tr('codex.vehicule.pieds', { n: v.profondeurSure })),
         fact(tr('codex.fiche.choc'), v.choc === undefined ? null : humanizeFormula(v.choc, cat)),
       ),
       sections: sections(

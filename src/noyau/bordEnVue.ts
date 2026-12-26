@@ -9,6 +9,8 @@ import { estUnAeronef } from '../engine/airNavigation';
 import { catalogueDu } from '../engine/catalogueDu';
 import { commerceDOpportunite } from '../engine/seaVoyage';
 import { scoreDuMoral } from '../engine/crewMorale';
+import { voieDePlongee } from '../engine/coque';
+import { refusDePlongerEnMer } from './plongee';
 import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, sureteDe } from '../engine/jauges';
 import { vesselNavalTraits } from '../engine/navalTraits';
 import { rationsDeCale } from '../engine/provisions';
@@ -80,6 +82,8 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
     coque, immobile, journee, encLibre: encLibreNominale(s, cat), moral: enVol ? null : scoreDuMoral(v.jauges, cat), eau: v.waterLitres,
     // DPG 30 l.117
     reserve: surete ? { libelle: jauge.label, score: etatDeLaJauge(v.jauges, jauge).score, surete, bas: palierDeLaJauge(jauge, surete.min - 1)?.label } : null,
+    // DPG 30 l.107-119
+    plongee: s.travelPlan?.sea && voieDePlongee(v.vehicleId, cat) ? { altitude: vehicule?.altitude ?? 0, refus: refusDePlongerEnMer(s) } : null,
     vivres: v.provisions == null ? null : rationsDeCale(v.provisions),
     roles, stations, attelages, repos: reposAsPoste(),
     // TOS 24 l.9-11 ; MSRC 07 l.38

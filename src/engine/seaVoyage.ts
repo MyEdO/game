@@ -114,6 +114,7 @@ const BAREMES_DE_SURCHARGE: Record<ProcedureDeVoie, (cat: Catalogue) => BaremeDe
   route: surchargeDesBateaux,
   fleuve: surchargeDesBateaux,
   mer: surchargeDesBateaux,
+  plongee: surchargeDesBateaux,
   air: (cat) => navigationAerienne(cat).surcharge,
 };
 

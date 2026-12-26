@@ -213,6 +213,10 @@ export interface VerbesDeLaBarre {
   decoller: () => void;
   /** Il le pose. DPG 29 l.21, l.58 */
   sePoser: () => void;
+  /** L'actif ordonne à la coque qu'il mène de plonger d'un cran, en fin de Round (`ordonnerLaProfondeur`). DPG 30 l.107-115 */
+  plonger: () => void;
+  /** Il lui ordonne de remonter à la surface. DPG 30 l.107-115 */
+  remonter: () => void;
   /** L'actif choisit un foyer de la coque qui le porte et de quoi l'éteindre, puis joue son Test (`etapeDExtinction`). EER 014 l.79, l.105 */
   eteindreLaCoque: () => void;
   /** Chanson de marin (Talent, MDG 09 l.32-40) : ouvre la modale du chanteur (choix de chanson + Test de Chant). */
@@ -633,6 +637,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   ouvrirLePort: () => void;
   /** MDG 15 l.302-306 */
   ouvrirEntretienDuNavire: () => void;
+  /** La plongée du navire de campagne en mer, par pas de dix minutes (`plongee.plongerEnMer`). DPG 30 l.107-119 */
+  plongerEnMer: () => void;
   /** Confie la coque au chantier du lieu. MDG 13 l.643 ; MSRC 7 l.111 ; EDOC 07 l.351-355 */
   reparerLeNavire: () => void;
   /** Le groupe répare lui-même la coque au chantier du lieu, par un Test de Métier. MDG 13 l.641-643 ; MSRC 7 l.109-111 ; EDOC 07 l.351-355 */

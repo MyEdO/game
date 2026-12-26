@@ -27,7 +27,7 @@ import { isPsychImmune, PSY, sousPeur } from './psychology';
 import type { ActorView, ConditionCtx } from './flowCore';
 import { effectiveTalents } from './talentEffects';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { estNavire } from './coque';
+import { estNavire, excesDeProfondeur } from './coque';
 import { competencesTenues } from './competencesTenues';
 import { possesses, skillBaseValue } from './skills';
 import { sourcesDArmureA } from './armourBypass';
@@ -97,6 +97,8 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   if (c.details?.age !== undefined) vue.age = c.details.age;
   if (c.fate !== undefined) vue.destin = c.fate;
   champParesseux(vue, 'mouvement', () => effectiveMovement(c, cat));
+  vue.altitude = c.altitude ?? 0;
+  champParesseux(vue, 'excesDeProfondeur', () => excesDeProfondeur(c, cat));
   if (c.career) vue.statut = (devant) => actorStatus(c, cat, devant);
   return vue;
 }

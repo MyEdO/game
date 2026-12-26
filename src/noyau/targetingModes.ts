@@ -65,7 +65,7 @@ import { targetArc } from './monde/fireArc';
 import type { routeVers } from './conduiteDeCoque';
 import { capEnCombat } from './planDeNavire';
 import { bearingPostes } from './monde/shipBattery';
-import { bordQuiSepare, serveTargetPoste, isPosteManned, vehiculeDeBord } from './monde/shipPostes';
+import { bordQuiSepare, motifDeSeparation, serveTargetPoste, isPosteManned, vehiculeDeBord } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
 import { opsContreUnAdversaire, spellOps, spellOpsVisees, testDeLAuteur, walkFlow } from '../engine/flowCore';
 import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
@@ -316,6 +316,7 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side:
   if (!chargees.length) return { reason: 'arc', refus: { motif: 'bordeeNoArc', navire: nomDe(ship), cote: side } };
   const quiTirent = piecesQuiTirent(get, ship, side);
   if (!quiTirent.length) return { reason: 'tirEmpecheParLeTemps', refus: { motif: 'tirEmpecheParLeTemps', arme: dataLabel(chargees[0]!.item.label) } };
+  if (s.battle && quiTirent.every((p) => motifDeSeparation(s.battle!.combatants, ship, target, cat, p.item.uid) === 'enPlongee')) return { reason: 'los', refus: { motif: 'enPlongee' } };
   const voient = piecesQuiVoient(get, ship, side, target);
   const crew = (s.battle?.combatants ?? []).filter((c) => ship.crewIds?.includes(c.id));
   const distance = distanceDeCombat(s.scene, ship, target, cat);

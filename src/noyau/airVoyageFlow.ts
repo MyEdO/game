@@ -711,9 +711,9 @@ function fuir(get: Get, set: Set): SuiteDeVol {
 
 type CoqueEnVol = Pick<Combatant, 'id' | 'creatureId' | 'critEntriesSuffered'>;
 
-/** L'altitude de `coque` en pieds, là où elle vit : la bataille, sinon le vol du trajet. */
+/** L'altitude de vol de `coque` en pieds, là où elle vit : la bataille, sinon le vol du trajet ; 0 sous la surface. */
 const altitudeDe = (get: Get, { id }: CoqueEnVol): number =>
-  (get().battle ? inBattleId(get().battle, id)?.altitude : get().travelPlan?.air?.altitude) ?? 0;
+  Math.max(0, (get().battle ? inBattleId(get().battle, id)?.altitude : get().travelPlan?.air?.altitude) ?? 0);
 
 /** L'étape du dé de l'altitude que `coque` perd ; `undefined` au sol, et quand ses Critiques ne lui laissent aucun plafond.
  *  EER 014 l.29, l.103 ; DPG 29 l.21 */
@@ -778,7 +778,7 @@ const surchargeEnBataille = (coque: Combatant, travelPlan: TravelPlan | null | u
 /** L'aéronef `coque` est-il en marche : en vol, une case au moins quittée à sa dernière manœuvre, celle du Round, à défaut
  *  celle du Round d'avant (`BattleState.enMarche`). DPG 28 l.23 */
 const estEnMarche = ({ survolees, enMarche }: Pick<BattleState, 'survolees' | 'enMarche'>, coque: Combatant): boolean =>
-  !!coque.altitude && (survolees?.[coque.id] ? survolees[coque.id].length > 0 : !!enMarche?.includes(coque.id));
+  (coque.altitude ?? 0) > 0 && (survolees?.[coque.id] ? survolees[coque.id].length > 0 : !!enMarche?.includes(coque.id));
 
 /** Le pilote qui s'oppose à la place de l'aéronef `coque` : le meilleur de ses pilotes en état de se défendre, la coque en
  *  marche ; `undefined` : personne ne jette. DPG 28 l.23 */

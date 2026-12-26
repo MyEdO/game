@@ -96,6 +96,7 @@ import { creerActionsDuPort, sortiesDuPort } from './portFlow';
 import { choixDuVoyageEnMer, creerActionsDuVoyageEnMer, type SeaVoyageState } from './seaVoyageFlow';
 import { creerActionsDuMarcheTerrestre, sortiesDuMarcheTerrestre } from './landMarketFlow';
 import { choixDesMarches } from './cargaison';
+import { creerActionsDeLaPlongee } from './plongee';
 import { choixDeLaSemaineEnMer, creerActionsDesActivitesEnMer, validationsDeLaSemaineEnMer } from './seaActivities';
 import type { BattleState, NetState, ShootingStanceKey } from './etat';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
@@ -165,9 +166,9 @@ type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'affronter' | 'aid
   | 'entrer' | 'epingler' | 'equiper' | 'eteindre' | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'forcer' | 'fouiller' | 'franchir' | 'gagner'
   | 'garnir'
   | 'incanter' | 'indemniser' | 'installer' | 'intimider' | 'jouer' | 'juger' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'liberer' | 'manoeuvrer' | 'marchander' | 'marquer'
-  | 'mener' | 'mettre' | 'monter' | 'nourrir' | 'ordonner' | 'ouvrir' | 'parler' | 'partir' | 'peser' | 'pivoter' | 'poser' | 'pousser'
+  | 'mener' | 'mettre' | 'monter' | 'nourrir' | 'ordonner' | 'ouvrir' | 'parler' | 'partir' | 'peser' | 'pivoter' | 'plonger' | 'poser' | 'pousser'
   | 'prendre' | 'proposer' | 'quitter' | 'racheter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
-  | 'rejoindre' | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renforcer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
+  | 'rejoindre' | 'relever' | 'remettre' | 'remiser' | 'remonter' | 'remplacer' | 'renforcer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
   | 'rendre' | 'resoudre' | 'restaurer' | 'retirer' | 'reveiller' | 'rompre' | 'servir' | 'solder' | 'sommer' | 'suivre' | 'supprimer' | 'tenter'
   | 'terminer' | 'tirer' | 'traiter' | 'transmettre' | 'utiliser' | 'verser' | 'voter';
 /** Les actions des verbes de fenêtre, `fenetre<Action>` (`VerbeDeChoix`, `fenetreValider`, `fenetreFermer`). */
@@ -337,6 +338,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'bande'
   | 'bannissement'
   | 'barrage'
+  | 'barre'
   | 'barreur'
   | 'bas'
   | 'base'
@@ -890,6 +892,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'lieu'
   | 'lieux'
   | 'ligne'
+  | 'limite'
   | 'local'
   | 'localisation'
   | 'localisee'
@@ -905,6 +908,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'magie'
   | 'magique'
   | 'magiques'
+  | 'machine'
   | 'main'
   | 'mains'
   | 'maintenues'
@@ -1112,6 +1116,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'plafond'
   | 'plaie'
   | 'plan'
+  | 'plongee'
   | 'plafond'
   | 'plancher'
   | 'planque'
@@ -1251,6 +1256,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'remede'
   | 'remet'
   | 'remise'
+  | 'remontee'
   | 'remplacant'
   | 'rencontre'
   | 'rendu'
@@ -1399,6 +1405,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'suppression'
   | 'sur'
   | 'surete'
+  | 'surface'
   | 'surincantation'
   | 'surmenage'
   | 'surplus'
@@ -1787,6 +1794,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDuPort(get, set),
     ...creerActionsDuVoyageEnMer(get, set),
     ...creerActionsDesActivitesEnMer(get, set),
+    ...creerActionsDeLaPlongee(get, set),
     ...creerActionsDuMarcheTerrestre(get, set),
   };
 }

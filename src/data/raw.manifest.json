@@ -463,27 +463,6 @@
     "bloque": "Reste tout le topic : aucun submersible au catalogue (lot 18-4)."
   },
   {
-    "id": "4e/submersible#plonger-et-remonter",
-    "type": "raw.manifest",
-    "label": "Plonger et remonter",
-    "ticket": "#7491",
-    "bloque": "Reste tout le topic, à l’altitude des véhicules (lot 18-3) : la plongée, le Mouvement 2, les canons muets et l’abri sous l’eau (DPG 30 l.111-115)."
-  },
-  {
-    "id": "4e/submersible#air-d-un-submersible",
-    "type": "raw.manifest",
-    "label": "Air d'un submersible",
-    "ticket": "#7491",
-    "bloque": "La jauge « air » tient l’heure sous l’eau, la suffocation du bord et l’arrêt de l’horloge ; restent ses effets d’horloge, sous l’altitude du véhicule (lot 18-3), et le submersible qui la porte (lot 18-4)."
-  },
-  {
-    "id": "4e/submersible#pression-sur-la-coque",
-    "type": "raw.manifest",
-    "label": "Pression sur la coque",
-    "ticket": "#7491",
-    "bloque": "Une coque joue un Test d’Endurance à cadence d’horloge ; restent l’effet sous la profondeur du véhicule et ses paliers maison (lot 18-3), et les Tests de Voile et de Métier qui anticipent la limite (lot 18-4)."
-  },
-  {
     "id": "4e/runes-naines#maitres-des-runes-propriete-des-objets-et-runes-temporaires",
     "type": "raw.manifest",
     "label": "Maîtres des runes, propriété des objets et runes temporaires",

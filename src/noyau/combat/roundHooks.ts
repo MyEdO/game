@@ -25,10 +25,10 @@ import {
   resolvePlusExtension,
   type ProlongationEnAttente,
   removeActiveEffects,
+  suffoquerDesLaPose,
 } from '../../engine/conditions';
 import type { OpsCtx } from '../../engine/ops';
 import { findTableEntry } from '../../engine/tables';
-import { suffocationTick } from '../../engine/suffocation';
 import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
 import { bordQuiSepare } from '../monde/shipPostes';
@@ -480,28 +480,20 @@ export const TABLES = {
       run: ouvrirLesTestsDuRound,
     },
     {
-      // LDB 18 l.345-346
-      id: 'suffocation-tick',
-      phase: 'onRoundEnd',
-      order: 78,
-      run: ({ get, battle, sink }) => {
-        const { catalogue } = get();
-        if (regimeDesBlessures(catalogue).regime === 'crb') return; // CRB 038 l.154, joué dans endOfRound
-        for (const c of battle.combatants.filter((x) => !x.outOfRencontre)) suffocationTick(c, catalogue).forEach((e) => sink(e, c));
-      },
-    },
-    {
       id: 'zones-round-tick', // VDM 10 l.278, l.481 ; VDM 15 l.359 ; LDB 48 l.100 ; EDOC 13 l.321-325
       phase: 'onRoundEnd',
-      order: 77, // avant la Suffocation du Round, qu'une zone peut poser sur ses occupants. VDM 09 l.299
+      order: 77, // la Suffocation qu'une zone pose joue ce Round (`suffoquerDesLaPose`). VDM 09 l.301
       run: ({ get, set, battle, sink }) => {
         const { scene, catalogue } = get();
         const voit = (c: Combatant, p: Pt): boolean => !!scene && !!c.pos && losClear(scene, pointDeVueDe(c, c.pos), p, voileDuLieu(get(), c), catalogue);
-        for (const zone of battle.zones ?? []) {
-          const auteur = inBattleId(battle, zone.casterId);
-          const aDecouvert = battle.combatants.filter((c) => !bordQuiSepare(battle.combatants, auteur, c, get().catalogue)); // EW 19 l.11-15
-          for (const prise of prisesDuRound(zone, aDecouvert, scene, catalogue, voit)) for (const e of jouerLaPriseDeZone(get, set, prise)) sink(e.entree, prise.cible);
-        }
+        const suffocations = suffoquerDesLaPose(battle.combatants, catalogue, () => {
+          for (const zone of battle.zones ?? []) {
+            const auteur = inBattleId(battle, zone.casterId);
+            const aDecouvert = battle.combatants.filter((c) => !bordQuiSepare(battle.combatants, auteur, c, get().catalogue)); // EW 19 l.11-15
+            for (const prise of prisesDuRound(zone, aDecouvert, scene, catalogue, voit)) for (const e of jouerLaPriseDeZone(get, set, prise)) sink(e.entree, prise.cible);
+          }
+        });
+        for (const { c, journal } of suffocations) for (const e of journal) sink(e, c);
       },
     },
     {

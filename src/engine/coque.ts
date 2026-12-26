@@ -10,16 +10,25 @@ import { findTableEntryIndex, tableOuverte } from './tables';
 type ShipSize = EntreeDuDataset<'shipHullSizes'>['size'];
 
 /** Ce qui dit la voie d'une coque : son véhicule et la voie qu'elle suit. */
-export type CoqueEnVoie = Pick<CombatantEnVoie, 'creatureId' | 'voie'>;
+export type CoqueEnVoie = Pick<CombatantEnVoie, 'creatureId' | 'voie' | 'altitude'>;
 /** Ce qu'un trajet dit de sa voie : celle de la coque qu'il mène (`CombatantEnVoie.voie`). */
 export type TrajetEnVoie = { readonly vehicle?: Pick<CombatantEnVoie, 'voie'> } | null;
 
-/** La voie en vigueur d'une coque : celle du trajet, sinon la sienne, sinon la première de son véhicule.
- *  MSRC 07 l.48-58, l.172-178 ; MDG 13 l.9, l.568-582 */
+/** La voie sous la surface du véhicule `vehiculeId`, s'il plonge. DPG 30 l.107-119 */
+export const voieDePlongee = (vehiculeId: string | undefined, cat: Catalogue): string | undefined =>
+  entreeDe('vehicles', vehiculeId, cat)?.voies.find(({ voie }) => procedureDeLaVoie(voie.id, cat) === 'plongee')?.voie.id;
+
+/** Les pieds dont la coque `c` dépasse la profondeur sûre de son véhicule (`vehicles.json › profondeurSure`), 0 au-dessus.
+ *  DPG 30 l.115, l.119 */
+export const excesDeProfondeur = ({ creatureId, altitude = 0 }: Pick<Combatant, 'creatureId' | 'altitude'>, cat: Catalogue): number =>
+  Math.max(0, -altitude - (entreeDe('vehicles', creatureId, cat)?.profondeurSure ?? Infinity));
+
+/** La voie en vigueur d'une coque : sous la surface, celle où elle plonge ; sinon celle du trajet, sinon la sienne, sinon la première de son véhicule.
+ *  MSRC 07 l.48-58, l.172-178 ; MDG 13 l.9, l.568-582 ; DPG 30 l.115 */
 export function voieEnVigueur(
   coque: CoqueEnVoie, trajet: TrajetEnVoie | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): string | undefined {
-  return trajet?.vehicle?.voie ?? coque.voie ?? premiereVoie(coque.creatureId, cat);
+  return ((coque.altitude ?? 0) < 0 ? voieDePlongee(coque.creatureId, cat) : undefined) ?? trajet?.vehicle?.voie ?? coque.voie ?? premiereVoie(coque.creatureId, cat);
 }
 
 /** La première voie du véhicule `vehiculeId`. */
