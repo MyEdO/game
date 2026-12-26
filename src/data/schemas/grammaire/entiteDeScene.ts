@@ -45,11 +45,13 @@ export const META_DE_PLACE = {
  *  l'occupation de la grille, n'en dépend pas. */
 export const POSE_DU_DECOR = {
   decor: ref('prop').optional(),
-  biaisDeg: z.number().gt(-45).lt(45).optional(),
+  biaisDeg: z.number().gte(-45).lt(45).optional(),
   calage: pointDuPlanSchema.optional(),
   sur: z.string().optional(),
+  sureleveM: z.number().finite().nonnegative().optional(),
 };
 export const META_DE_POSE = {
+  sureleveM: { label: 'Surélévation en mètres' },
   decor: { label: 'décor', texte: { regime: 'technique' } }, biaisDeg: { label: 'biais en degrés au-delà du cap' }, calage: { label: 'calage dans la case' }, sur: { label: 'posé sur', texte: { regime: 'technique' } },
 } satisfies MetaDesChamps<typeof POSE_DU_DECOR>;
 

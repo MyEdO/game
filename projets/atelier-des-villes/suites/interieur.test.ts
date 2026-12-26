@@ -19,10 +19,10 @@ const maison = {
   ajouts: [{ type: 'porteDeFacade', modele: 'cintree', cote: 2, x: 0, largeur: 1, hauteur: 2.1, z: 0.1, couleur: '#999183', teinte: '#70472f' }],
 } as Emprise;
 
-function monte(bati = maison) {
+function monte(bati = maison, poses: readonly Decor[] = [], tenter = (action: () => void) => action()) {
   document.body.innerHTML = `<div id="cadre">${VOLET_DE_L_INTERIEUR((id, texte) => `<button data-outil="${id}">${texte}</button>`)}</div>`;
   const cadre = document.querySelector<HTMLElement>('#cadre')!;
-  let batiments: Batiment[] = [], decors: readonly Decor[] = [];
+  let batiments: Batiment[] = [], decors: readonly Decor[] = poses;
   const interieur = monterLInterieur({
     cadre, repere, catalogue, trace, formulaire,
     dessins: dessinsDeLaPage(() => { throw new Error('aucun combattant'); }),
@@ -33,7 +33,7 @@ function monte(bati = maison) {
       batiments = [...batiments.filter((x) => x !== b), ...(suite ? [suite] : [])];
     },
     decors: () => decors, ecrireLesDecors: (_b, suite) => { decors = suite; interieur.montrer(bati, false); }, estUnDecor: (id) => decors.some((d) => d.id === id),
-    rafraichir: () => interieur.montrer(bati, false), tenter: (action) => action(),
+    rafraichir: () => interieur.montrer(bati, false), tenter,
   });
   cadre.querySelector<HTMLDetailsElement>('[data-interieur]')!.open = true;
   interieur.montrer(bati, false);
@@ -115,6 +115,9 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     cap.value = '217.5';
     cap.dispatchEvent(new Event('change'));
     expect(pose()).toMatchObject({ x: 105, z: 202.4, lacet: 217.5 });
+    cap.value = '44.999';
+    cap.dispatchEvent(new Event('change'));
+    expect(m.decors()[0]).toMatchObject({ facing: 'E', biaisDeg: -45 });
     m.cadre.querySelector<HTMLButtonElement>('[data-retirer-du-dedans]')!.click();
     expect(m.decors()).toEqual([]);
   });
@@ -147,6 +150,68 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     expect(m.decors()[1]).not.toHaveProperty('light');
     expect(pose(1)).toEqual(deplace);
     expect(m.decors()[0]).toBe(voisin);
+  });
+
+  it('fixe un loup centré au-dessus du portail, le retrouve sur la façade et règle sa hauteur sans le tourner', () => {
+    const prop = 'tete-de-loup-de-pierre';
+    m.cadre.querySelector<HTMLSelectElement>('[data-meuble-a-poser]')!.value = prop;
+    m.cadre.querySelector<HTMLInputElement>('[data-cote-facade]')!.value = '2';
+    m.cadre.querySelector<HTMLInputElement>('[data-surelevation-facade]')!.value = '1.2';
+    m.cadre.querySelector<HTMLButtonElement>('[data-fixer-facade]')!.click();
+    expect(m.decors()).toMatchObject([{ id: 'maison-tete-de-loup-de-pierre-1', decor: { id: prop }, sureleveM: 1.2 }]);
+    expect(pose()).toMatchObject({ x: 104, lacet: 180, niveau: 0 });
+    expect(Math.min(...trace.contourDuMeuble(m.decors()[0], repere, catalogue).map((p) => p.y))).toBeCloseTo(206.02, 2);
+    expect(m.signalements()).toEqual([]);
+    const ecrite = m.decors()[0];
+    const erreurs: string[] = [];
+    m = monte(maison, [ecrite], (action) => { try { action(); } catch (e) { erreurs.push((e as Error).message); } });
+    expect(m.dedans()).toContain('Tête de loup de pierre · façade');
+    m.cadre.querySelector<HTMLButtonElement>('[data-dedans-id="maison-tete-de-loup-de-pierre-1"]')!.click();
+    expect(m.interieur.poignees()).toEqual([]);
+    expect(m.cadre.querySelector<HTMLElement>('[data-cap-du-meuble]')!.hidden).toBe(true);
+    const hauteur = m.cadre.querySelector<HTMLInputElement>('[data-surelevation-meuble]')!;
+    expect(hauteur.valueAsNumber).toBe(1.2);
+    hauteur.value = '3.3';
+    hauteur.dispatchEvent(new Event('change'));
+    expect(erreurs).toEqual(['Le décor dépasserait la hauteur du mur.']);
+    expect(m.decors()).toEqual([ecrite]);
+    expect(hauteur.valueAsNumber).toBe(1.2);
+    hauteur.value = '1.5';
+    hauteur.dispatchEvent(new Event('change'));
+    expect(m.decors()).toEqual([{ ...ecrite, sureleveM: 1.5 }]);
+    m.cadre.querySelector<HTMLButtonElement>('[data-retirer-du-dedans]')!.click();
+    expect(m.decors()).toEqual([]);
+  });
+
+  it('retrouve et retire une fixation dont l’ancre est à plus de quatre mètres du mur', () => {
+    const tracee = trace.creerEmprise('halle', angles.map(({ x, y }) => ({ x: 2 * x, y: 2 * y })), repere, formulaire.empriseNeuve(catalogue));
+    const halle = { ...tracee, batisseur: { ...tracee.batisseur!, floors: 1, story: 13, h: 13.2 } } as Emprise;
+    const tour = trace.fixerEnFacade(halle, 'tour', 'tour-en-ruine', { cote: 0, x: 0, sureleveM: 4, niveau: 0 }, repere, catalogue);
+    expect(repere.origineDuReleve.z - trace.poseDuMeuble(tour, repere, catalogue).z).toBeCloseTo(4.32, 2);
+    m = monte(halle, [tour]);
+    const ligne = m.cadre.querySelector<HTMLButtonElement>('[data-dedans-id="tour"]')!;
+    expect(ligne.textContent).toContain('Tour en ruine · façade');
+    ligne.click();
+    m.cadre.querySelector<HTMLButtonElement>('[data-retirer-du-dedans]')!.click();
+    expect(m.decors()).toEqual([]);
+  });
+
+  it('garde le bon côté de rue dans les deux sens et refuse les fixations hors mur', () => {
+    const poserSur = (e: Emprise, valeurs: Partial<Parameters<typeof trace.fixerEnFacade>[3]>) =>
+      trace.fixerEnFacade(e, 'decor', 'tete-de-loup-de-pierre', { cote: 0, x: 0, sureleveM: 0, niveau: 0, ...valeurs }, repere, catalogue);
+    const mur = { ...maison, contour: [...angles].reverse() };
+    const decale = poserSur(mur, { x: 1 });
+    expect(trace.poseDuMeuble(decale, repere, catalogue)).toMatchObject({ x: 105, lacet: 180 });
+    expect(decale).not.toHaveProperty('sureleveM');
+    const oblique = { ...maison, contour: angles.map(({ x, y }) => ({ x: x - y, y: x + y })) };
+    expect(poserSur(oblique, {})).toMatchObject({ facing: 'E', biaisDeg: -45 });
+    expect(() => poserSur(maison, { sureleveM: 3.3 })).toThrow('hauteur du mur');
+    const retrait = { ...maison, batisseur: { ...maison.batisseur!, retraitsDeNiveau: [{ niveau: 1, cote: 0, retraitM: 0.3 }] } } as Emprise;
+    expect(() => poserSur(retrait, { sureleveM: 0.1 })).toThrow('hauteur du mur');
+    expect(poserSur(retrait, { cote: 2, sureleveM: 1 })).toHaveProperty('sureleveM', 1);
+    for (const valeur of [{ cote: -1 }, { cote: 0.5 }, { cote: 4 }, { x: Infinity }, { x: -4 }, { x: 4 }, { sureleveM: -1 }, { sureleveM: NaN }, { niveau: 1 }]) {
+      expect(() => poserSur(maison, valeur)).toThrow();
+    }
   });
 
   it('un meuble ne se pose ni ne se tire hors des murs', () => {

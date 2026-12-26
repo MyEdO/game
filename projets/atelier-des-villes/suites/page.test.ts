@@ -93,6 +93,33 @@ describe('page de l’Atelier des villes', () => {
     } finally { partie.fermer(); }
   });
 
+  it.each(['supprimer', 'vers-secteur'])('retirer la fixation avant de toucher à son mur (%s)', async (geste) => {
+    const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    vi.stubGlobal('confirm', () => true);
+    const ville = documentDeVille([maison('a', [4, 4, 12, 10])]);
+    const ecriture = { ouvrir() {}, geste: vi.fn(), envoyer() {}, suivre() {} };
+    await pageDAtelierDeVille({ trace, formulaire, ville: 'bourg', selection: 'a', depot: async () => ({ ville, ecriture }) });
+    const volet = $<HTMLDetailsElement>('[data-interieur]');
+    volet.open = true;
+    volet.dispatchEvent(new Event('toggle'));
+    $<HTMLSelectElement>('[data-meuble-a-poser]').value = 'tete-de-loup-de-pierre';
+    $('[data-fixer-facade]').click();
+    expect(ecriture.geste).toHaveBeenCalledOnce();
+    const cible = $<HTMLInputElement>('[data-secteur-ouvert]');
+    cible.value = 'voisin';
+    cible.dispatchEvent(new Event('change'));
+    const bouton = $(`[data-${geste}]`);
+    bouton.click();
+    expect($('.ae-erreur').textContent).toContain('Retirez d’abord le décor fixé en façade de « a »');
+    expect(ecriture.geste).toHaveBeenCalledOnce();
+    $('[data-retirer-du-dedans]').click();
+    expect(ecriture.geste).toHaveBeenCalledTimes(2);
+    bouton.click();
+    expect(ecriture.geste).toHaveBeenCalledTimes(3);
+    expect(ecriture.geste.mock.calls[2][0]).toMatchObject(geste === 'supprimer' ? [] : [{ id: 'voisin', emprises: [{ id: 'a' }], decors: [] }]);
+  });
+
   it('un problème signalé emporte la ville telle qu’elle est tracée, que l’Atelier rouvre à l’identique', async () => {
     const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
     vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });

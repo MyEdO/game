@@ -100,6 +100,8 @@ export interface SceneEntity {
   calage?: Calage;
   /** DÉCOR : l'id du décor qui le porte ; son pied est le dessus de celui-ci à l'aplomb de son ancre (`piedDuDecor`). */
   sur?: string;
+  /** Surélévation du décor au-dessus du sol ou de son support, en mètres. */
+  sureleveM?: number;
   label?: string;
   /** DÉCOR : son type au catalogue des décors (`props.json`). */
   decor?: { id: string };

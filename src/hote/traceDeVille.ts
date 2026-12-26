@@ -11,7 +11,7 @@ export type OperationsDuTrace = Pick<typeof Noyau,
   | 'axeDuPortail' | 'completerParallelogramme' | 'couperEmprise' | 'creerEmprise' | 'guiderPoint' | 'modifierContour' | 'modifierTourelle'
   | 'segmentsDeToit' | 'toitAPenteEgale' | 'toitAutomatique' | 'tracerPans' | 'tracerToit' | 'trajetDeVis' | 'verifierLargeurDesPortes' | 'maisonsConfondues'
   | 'encombrementDHabillage' | 'estHabillageDeMur' | 'MODELES_DE_PORTAIL' | 'MODELES_DE_PORTE' | 'MODELES_DE_VITRAIL' | 'fichierEnseigneSchema' | 'verifierLesTraces' | 'lireEmprises' | 'hauteurAuxNiveaux'
-  | 'contourDuMeuble' | 'poseAdossee' | 'poseDuMeuble' | 'poserLeMeuble' | 'retirerLeMeuble'
+  | 'contourDuMeuble' | 'fixerEnFacade' | 'poseAdossee' | 'poseDuMeuble' | 'poserLeMeuble' | 'retirerLeMeuble' | 'surelevationMaximale'
   | 'dansLeContour' | 'interieurDuTrace' | 'vignetteDuTrace' | 'batimentsDeLEmpriseRenommee' | 'batimentsSansLEmprise'>;
 
 /** Le formulaire tiré du schéma d'une emprise : ses champs, l'écriture d'une valeur, la montée d'un élément de liste, et l'emprise neuve ; celui d'un bâtiment habité. */

@@ -1,13 +1,16 @@
 /** Les meubles d'une maison tracée dans l'Atelier des villes, posés par leur ancre et leur cap au relevé. PUR. MyEdO/game#7260 */
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
-import { angleDuDecor, polygonesDePrimitive } from '../../data/schemas/props.types';
-import { enveloppeConvexe } from '../../geometry/contour';
+import { angleDuDecor, empriseLocaleM } from '../../data/schemas/props.types';
+import { aireOrientee, enveloppeConvexe } from '../../geometry/contour';
+import { DIR4_ORDER } from '../../geometry/dir8';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
 import type { Paroi } from '../monde/batiment/plan';
 import { ancreDuDecor } from '../monde/footprint';
 import { appuiSous, portePar } from '../monde/poseDuDecor';
-import { emptyScene } from '../monde/scene';
+import { reperesDuReleve } from '../monde/reperesDuReleve';
+import { emptyScene, type Emprise } from '../monde/scene';
+import { contourAuNiveau } from '../monde/volume/partsDesCases';
 import { buildPropVolumes, decorEnVolume } from '../monde/volume/propVolumes';
 
 type Decors = readonly DecorPose[];
@@ -15,7 +18,6 @@ type IdDeDecor = NonNullable<DecorPose['decor']>['id'];
 /** L'ancre d'un meuble au relevé (m), son cap (degrés, 0 au nord, 90 à l'est) et son niveau, −1 à la cave. */
 export interface PoseDeMeuble { x: number; z: number; lacet: number; niveau: number }
 
-const FACES = ['N', 'E', 'S', 'O'] as const;
 /** Le jeu (m) entre un mur et le dos du meuble qui s'y adosse. */
 const JEU_AU_MUR_M = 0.02;
 const auMillieme = (v: number) => Math.round(v * 1e3) / 1e3;
@@ -29,8 +31,8 @@ export function poseDuMeuble(d: DecorPose, { origineDuReleve: o, metresPerTile: 
 
 function deplacer(d: DecorPose, vers: PoseDeMeuble, { origineDuReleve: o, metresPerTile: m }: RepereTrace, cat: Catalogue): DecorPose {
   const { z: _z, biaisDeg: _biais, calage: _calage, ...reste } = d;
-  const lacet = tourPlein(vers.lacet), cran = Math.round(lacet / 90), biaisDeg = Math.round((lacet - cran * 90) * 100) / 100;
-  const tourne: DecorPose = { ...reste, pos: { x: 0, y: 0 }, facing: FACES[cran % 4], ...(vers.niveau && { z: vers.niveau }), ...(biaisDeg && { biaisDeg }) };
+  const centiemes = Math.round(tourPlein(vers.lacet) * 100), cran = Math.round(centiemes / 9000), biaisDeg = (centiemes - cran * 9000) / 100;
+  const tourne: DecorPose = { ...reste, pos: { x: 0, y: 0 }, facing: DIR4_ORDER[cran % 4], ...(vers.niveau && { z: vers.niveau }), ...(biaisDeg && { biaisDeg }) };
   const ancre = ancreDuDecor(tourne, m, cat);
   return { ...tourne, pos: { x: auMillieme((vers.x - o.x) / m - ancre.x), y: auMillieme((vers.z - o.z) / m - ancre.y) } };
 }
@@ -65,9 +67,63 @@ export const retirerLeMeuble = (decors: Decors, id: string): DecorPose[] => deco
 export function poseAdossee(prop: string, p: { x: number; z: number }, niveau: number, { a, b, epaisseur }: Pick<Paroi, 'a' | 'b' | 'epaisseur'>, porteeM: number, cat: Catalogue): PoseDeMeuble {
   const long = Math.hypot(b.x - a.x, b.y - a.y), n = { x: -(b.y - a.y) / long, z: (b.x - a.x) / long };
   const ecart = (p.x - a.x) * n.x + (p.z - a.y) * n.z, sens = ecart < 0 ? -1 : 1;
-  const dos = -Math.min(...(entreeDe('props', prop, cat)?.volume.primitives ?? []).flatMap((q) => polygonesDePrimitive(q).flatMap((poly) => poly.map((v) => v.yM))));
+  const dos = -encombrement(prop, cat).y0;
   const recul = Math.abs(ecart) - epaisseur / 2 - dos < porteeM ? sens * (epaisseur / 2 + dos + JEU_AU_MUR_M) - ecart : 0;
   return { x: auMillieme(p.x + n.x * recul), z: auMillieme(p.z + n.z * recul), lacet: Math.round(tourPlein(Math.atan2(sens * n.x, -sens * n.z) * 180 / Math.PI) * 100) / 100, niveau };
+}
+
+function encombrement(prop: string, cat: Catalogue) {
+  const corps = entreeDe('props', prop, cat)!.volume.primitives.map(empriseLocaleM);
+  return {
+    x0: Math.min(...corps.map((p) => p.x0)), x1: Math.max(...corps.map((p) => p.x1)),
+    y0: Math.min(...corps.map((p) => p.y0)), haut: Math.max(...corps.map((p) => p.haut)),
+  };
+}
+
+/** Le milieu et la normale extérieure de chaque côté de rue, au relevé. */
+function facadesDuTrace(e: Emprise, rep: RepereTrace, niveau: number) {
+  const points = contourAuNiveau(e, niveau, rep.metresPerTile).map(reperesDuReleve(rep).enReleve), sens = Math.sign(aireOrientee(points));
+  return points.map((a, i) => {
+    const b = points[(i + 1) % points.length], longueur = Math.hypot(b.x - a.x, b.y - a.y);
+    return { a, b, epaisseur: 0, longueur, x: (a.x + b.x) / 2, z: (a.y + b.y) / 2, nx: sens * (b.y - a.y) / longueur, nz: sens * (a.x - b.x) / longueur };
+  });
+}
+
+/** Une fixation extérieure, décalée de `x` mètres depuis le milieu du côté dans le sens des ajouts de façade. */
+export function fixerEnFacade(e: Emprise, id: string, prop: IdDeDecor, { cote, x, sureleveM, niveau }: { cote: number; x: number; sureleveM: number; niveau: number }, rep: RepereTrace, cat: Catalogue): DecorPose {
+  if (niveau !== 0) throw new Error('Choisissez le rez-de-chaussée pour fixer un décor en façade.');
+  const mur = facadesDuTrace(e, rep, 0)[cote];
+  if (!mur || !mur.longueur) throw new Error('Choisissez un côté de la maison.');
+  if (!Number.isFinite(sureleveM) || sureleveM < 0) throw new Error('La surélévation doit être positive ou nulle.');
+  const { x0, x1 } = encombrement(prop, cat);
+  if (!Number.isFinite(x) || x + x0 < -mur.longueur / 2 || x + x1 > mur.longueur / 2) throw new Error('Le décor dépasserait du côté choisi.');
+  const p = { x: mur.x + mur.nz * x + mur.nx * JEU_AU_MUR_M, z: mur.z - mur.nx * x + mur.nz * JEU_AU_MUR_M };
+  const vers = poseAdossee(prop, p, 0, mur, Infinity, cat);
+  const d = deplacer({ id, pos: { x: 0, y: 0 }, kind: 'prop', decor: { id: prop }, ...(sureleveM && { sureleveM }) }, vers, rep, cat);
+  const limite = surelevationMaximale(d, e, rep, cat);
+  if (limite === undefined || sureleveM > limite) throw new Error('Le décor dépasserait la hauteur du mur.');
+  return d;
+}
+
+/** La hausse maximale du décor contre son mur de rue, jusqu'au premier retrait ou à l'égout.
+ *  Sans appui en façade à l'arrondi de la pose près (millième de case et de mètre, centième de degré), aucune. */
+export function surelevationMaximale(d: DecorPose, e: Emprise, rep: RepereTrace, cat: Catalogue): number | undefined {
+  const maison = e.batisseur;
+  if (d.z || !d.decor || d.sur || maison?.type !== 'maisonMarchande') return;
+  const { x, z, lacet } = poseDuMeuble(d, rep, cat), angle = lacet * Math.PI / 180;
+  const { x0, x1, y0, haut } = encombrement(d.decor.id, cat), jeu = (rep.metresPerTile + 1) / 1000;
+  const appui = (m: ReturnType<typeof facadesDuTrace>[number]) => {
+    const u = (x - m.x) * m.nz - (z - m.z) * m.nx;
+    return Math.hypot(Math.sin(angle) - m.nx, -Math.cos(angle) - m.nz) < 0.0001
+      && u + x0 >= -m.longueur / 2 - jeu && u + x1 <= m.longueur / 2 + jeu
+      && Math.abs((x - m.x) * m.nx + (z - m.z) * m.nz + y0 - JEU_AU_MUR_M) <= jeu;
+  };
+  const cote = facadesDuTrace(e, rep, 0).findIndex(appui);
+  if (cote < 0) return;
+  if (maison.retraitsDeNiveau?.length) for (let i = 1; i < maison.floors; i++) {
+    if (!appui(facadesDuTrace(e, rep, i)[cote])) return i * maison.story - haut;
+  }
+  return maison.h - haut;
 }
 
 /** Le contour au sol (m du relevé) du meuble `d`. */
