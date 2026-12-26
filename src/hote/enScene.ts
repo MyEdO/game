@@ -29,7 +29,7 @@ import {
   intentionDuClicDExploration,
   interlocuteursEnScene,
   fenetreDuJeu,
-  itemLabel,
+  intentionDeRenvoi,
   joursALaTable,
   lieuDuGroupe,
   lieuEnVue,
@@ -65,7 +65,10 @@ import {
   type Pt,
   type RangDuMembre,
   type TestAnnonce,
+  type Money,
   rangsDeLaBande,
+  refusDeNommer,
+  refusDeRenvoyer,
   retenusDuGroupe,
 } from '../noyau/index';
 import { nomEtNombre, pluriel, t } from '../i18n';
@@ -414,8 +417,26 @@ function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
 /** Le héros `h` au pied de l'écran : ses Blessures, ses États et son rang. */
 const membreEnScene = (h: Combatant, rangs: ReturnType<typeof rangsDeLaBande>): EnScene['equipe'][number] => ({ rang: rangs(h.id), id: h.id, nom: h.label, vie: [h.wounds.current, h.wounds.max], etats: h.conditions.map((e) => (e.value > 1 ? `${conditionLabel(e.id)} ×${e.value}` : conditionLabel(e.id))) });
 
-/** Un membre du groupe en route : ce qu'il est, son caractère s'il en a un, ce qu'il a sur lui (`porte`) et dans son sac, et les rôles de marche qui s'offrent à lui (`marcheursEnVue`), chacun sous sa `famille`, ce qu'il rapporte en `effet`. */
-export interface MarcheurEnScene { id: string; nom: string; qui: string | null; caractere: string | null; vie: [courant: number, max: number]; etats: string[]; rang?: RangDuMembre; porte: string[]; sac: string[]; roles: { id: string; libelle: string; famille: MarcheurEnVue['roles'][number]['famille']; effet: string | null; competence: string | null; tenu: boolean; refus: string | null; jeu: JeuDeLHote }[] }
+/** Un membre de la bande et sa troupe : les membres sans rang d'un même profil, une créature du bestiaire ou une Carrière ;
+ *  `null` à qui a un rang, ou partout sans rangs. */
+export type MembreDeLaBande = EnScene['equipe'][number] & { troupe: string | null };
+/** Les héros `heros` autour de leur chef : lui, ses lieutenants, puis ses troupes, chacune d'un tenant. MyEdO/game#7875 */
+function rangesEnBande(s: Partie, heros: readonly Combatant[]): { h: Combatant; membre: MembreDeLaBande }[] {
+  const rangs = rangsDeLaBande(s, s.compagnieDuGroupe);
+  const bande = heros.map((h) => ({ h, membre: { ...membreEnScene(h, rangs), troupe: rangs(h.id) || !s.reglageDuTour?.lieutenants ? null : h.creatureId ?? `${h.species}/${h.career}` } }));
+  const troupes = [...new Set(bande.map(({ membre }) => membre.troupe))];
+  const place = ({ membre: m }: (typeof bande)[number]) => (m.rang === 'chef' ? -2 : m.rang ? -1 : troupes.indexOf(m.troupe));
+  return bande.sort((x, y) => place(x) - place(y));
+}
+const vivantsDuGroupe = (s: Partie): Combatant[] => effectifDeLaCompagnie(s, s.compagnieDuGroupe).filter((h) => !h.dead);
+/** Toute la bande du groupe (`rangesEnBande`), ou ceux qu'on lui retient quand nul n'est libre. MyEdO/game#7875 */
+export function bandeEnScene(s: Partie): MembreDeLaBande[] {
+  const vivants = vivantsDuGroupe(s);
+  return rangesEnBande(s, vivants.length ? vivants : retenusDuGroupe(s).map((d) => d.heros)).map(({ membre }) => membre);
+}
+
+/** Un membre du groupe : ce qu'il est, son caractère s'il en a un, le geste qui le renvoie, et les rôles de marche qui s'offrent à lui (`marcheursEnVue`), chacun sous sa `famille`, ce qu'il rapporte en `effet`. */
+export interface MarcheurEnScene extends MembreDeLaBande { qui: string | null; caractere: string | null; renvoi: { jeu: JeuDeLHote; refus: string | null }; roles: { id: string; libelle: string; famille: MarcheurEnVue['roles'][number]['famille']; effet: string | null; competence: string | null; tenu: boolean; refus: string | null; jeu: JeuDeLHote }[] }
 
 /** La bourse du groupe et, quand le tour paie ses repas, ce que lui coûte la semaine, repas et gages (`coutDeLaSemaine`). LDB 57 l.36 */
 function bourseEnScene(s: Partie): string {
@@ -423,20 +444,29 @@ function bourseEnScene(s: Partie): string {
   return [argentEnMots(bourseDeLaCompagnie(s, s.compagnieDuGroupe)), ...(semaine ? [t('ecran.enScene.parSemaine', { prix: argentEnMots(semaine) })] : [])].join(' · ');
 }
 
-/** Le groupe et ce qu'il emporte : ses membres libres, sa bourse (`bourseEnScene`), les jours que tiennent ses vivres (`vivresDuGroupe`), et la place qu'il lui reste. */
-export function groupeEnScene(s: Partie): { membres: MarcheurEnScene[]; bourse: string; vivres: number | null; places: string } {
+/** Les places de lieutenant encore `libres` dans la bande du groupe, et ses membres sans rang, chacun au geste qui l'y nomme (`refusDeNommer`). MyEdO/game#7875 */
+export interface NominationsEnScene { libres: number; candidats: { nom: string; jeu: JeuDeLHote; refus: string | null }[] }
+
+/** Le groupe et ce qu'il emporte : le nom de sa faction, ses membres libres (`rangesEnBande`), combien sont `prets` à se battre (`membresDebout`), sa `bourse` (`bourseEnScene`), son `argent` et ce que lui coûte sa `semaine` (`coutDeLaSemaine`), les jours que tiennent ses vivres (`vivresDuGroupe`), et la place qu'il lui reste. */
+export function groupeEnScene(s: Partie): { nom: string | null; membres: MarcheurEnScene[]; prets: number; bourse: string; argent: Money; semaine: string | null; vivres: number | null; places: string; nominations: NominationsEnScene | null } {
   const cat = catalogueDu(s);
-  const membres = effectifDeLaCompagnie(s, s.compagnieDuGroupe).filter((h) => !h.dead);
+  const membres = vivantsDuGroupe(s);
   const marcheurs = new Map(marcheursEnVue(s).map((m) => [m.id, m]));
-  const rangs = rangsDeLaBande(s, s.compagnieDuGroupe);
   const libres = Math.max(0, s.tailleDuGroupe - s.party.length);
+  const semaine = coutDeLaSemaine(s);
+  const ranges = rangesEnBande(s, membres), regle = s.reglageDuTour?.lieutenants;
   return {
-    membres: membres.map((h) => ({
-      ...membreEnScene(h, rangs), qui: [careerLabelFor(h), rangs(h.id) && t(`ecran.bande.${rangs(h.id)!}`)].filter(Boolean).join(' · ') || null, caractere: caractereDe(h, cat).map((r) => r.libelle).join(' · ') || null,
-      porte: (h.items ?? []).filter((x) => x.equipped).map((x) => itemLabel(x, cat)), sac: (h.items ?? []).filter((x) => !x.equipped).map((x) => itemLabel(x, cat)),
+    nominations: regle ? {
+      libres: Math.max(0, regle.max - ranges.filter(({ membre }) => membre.rang === 'lieutenant').length),
+      candidats: ranges.flatMap(({ h, membre }) => (membre.rang ? [] : [{ nom: membre.nom, jeu: { type: NOM_DE_VERBE.designerLeLieutenant, args: [h.id] }, refus: humanizeRefus(refusDeNommer(s, h.id), cat) }])),
+    } : null,
+    nom: entreeDe('factions', compagnieParId(s, s.compagnieDuGroupe)?.faction, cat)?.label ?? null, prets: membresDebout(s, s.compagnieDuGroupe).length,
+    membres: ranges.map(({ h, membre }) => ({
+      ...membre, qui: careerLabelFor(h) || null, caractere: caractereDe(h, cat).map((r) => r.libelle).join(' · ') || null,
+      renvoi: { jeu: intentionDeRenvoi(h.id), refus: humanizeRefus(refusDeRenvoyer(s, h.id), cat) },
       roles: (marcheurs.get(h.id)?.roles ?? []).map(({ id, libelle, famille, effet, competence, tenu, refus, geste }) => ({ id, libelle, famille, effet, competence, tenu, refus: humanizeRefus(refus, cat), jeu: { type: geste.verbe, args: geste.args } })),
     })),
-    bourse: bourseEnScene(s), vivres: vivresDuGroupe(s, membres),
+    bourse: bourseEnScene(s), argent: bourseDeLaCompagnie(s, s.compagnieDuGroupe), semaine: semaine && argentEnMots(semaine), vivres: vivresDuGroupe(s, membres),
     places: t(libres > 1 ? 'ecran.enScene.places' : libres === 1 ? 'ecran.enScene.unePlace' : 'ecran.enScene.sansPlace', { places: libres }),
   };
 }

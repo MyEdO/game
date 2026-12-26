@@ -1,0 +1,100 @@
+/**
+ * LA FICHE EN SCÈNE (MyEdO/game#7875, `src/hote/ficheEnScene.ts`) : la bande rangée autour de son chef, et l'arme ouverte par ce
+ * qu'en dit le livre et le calcul de son Test.
+ */
+import { describe, expect, it } from 'vitest';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
+import { engage } from '../noyau/creation/engagement.testkit';
+import { lancerLeScenario } from '../noyau/lancementDeScenario';
+import { ecrireActeur } from '../noyau/monde/combatants';
+import { REGLAGE } from '../noyau/tourDeCampagne.testkit';
+import { ficheDuPorteur, porteurEnVue } from '../noyau/index';
+import type { EtatDeJeu } from '../noyau/etat';
+import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
+import { testScenarios } from '../scenes/test-scenarios/index';
+import { COND } from '../engine/conditions';
+import { t } from '../i18n';
+import { bandeEnScene, groupeEnScene } from './enScene';
+import { enCommun, ficheEnScene } from './ficheEnScene';
+
+const RANGS = { ...REGLAGE, lieutenants: { max: 5, fondation: 2, batailles: 3 } } as EtatDeJeu['reglageDuTour'];
+
+/** Un groupe de `a`, qui l'a fondé, à `h` ; `d` et `g` sont d'une créature du bestiaire. */
+function groupe(reglageDuTour: EtatDeJeu['reglageDuTour']): Banc {
+  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 10, reglageDuTour, successionDuPatron: { characteristic: 'sociabilite' } } });
+  for (const id of 'abcdefgh') banc.getState().recruterLeHeros(engage(id));
+  banc.setState((s) => ecrireActeur(s, ['d', 'g'], (h) => ({ ...h, creatureId: 'rat-geant' })));
+  return banc;
+}
+
+describe('la bande autour de celui qu’on lit', () => {
+  it('le chef, ses lieutenants, puis chaque troupe d’un tenant, une troupe par profil', () => {
+    const bande = bandeEnScene(groupe(RANGS).getState());
+    expect(bande.map((m) => [m.id, m.rang])).toEqual([['a', 'chef'], ['b', 'lieutenant'], ['c', 'lieutenant'], ...['d', 'g', 'e', 'f', 'h'].map((id) => [id, undefined])]);
+    const troupes = bande.map((m) => m.troupe);
+    expect([troupes.slice(0, 3), new Set(troupes.slice(3, 5)), new Set(troupes.slice(5)).size]).toEqual([[null, null, null], new Set(['rat-geant']), 1]);
+  });
+
+  it('sans rangs, le groupe dans son ordre, sans troupe', () => {
+    expect(bandeEnScene(groupe(REGLAGE).getState()).map((m) => [m.id, m.troupe])).toEqual([...'abcdefgh'].map((id) => [id, null]));
+  });
+});
+
+describe('l’arme ouverte à la fiche en scène', () => {
+  /** Chaque arme du groupe d'un scénario, Exténué, et la fiche en scène ouverte à elle. */
+  function armesDuGroupe() {
+    const scenario = testScenarios.find((s) => s.id === 'a-bord-de-la-caraque')!;
+    const banc = ouvrirLeBanc({ graine: 7 });
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, banc.getState().forgerUnId, catalogueDuBanc()));
+    banc.setState((s) => ecrireActeur(s, s.party.map((h) => h.id), (h) => ({ ...h, conditions: [{ id: COND.extenue, value: 1 }] })));
+    const etat = banc.getState();
+    return etat.party.filter((h) => porteurEnVue(etat, h.id)).flatMap((h) => ficheDuPorteur(etat, h.id)!.armes.map((arme, i) => ({ arme, vue: ficheEnScene(etat, { porteur: h.id, objet: `arme/${i}` })! })));
+  }
+
+  it('les parts de son Test font son score, chacune nommée', () => {
+    const armes = armesDuGroupe();
+    expect(armes.length).toBeGreaterThan(0);
+    for (const { arme, vue } of armes) {
+      const parts = vue.test.slice(0, -1);
+      expect([vue.test[vue.test.length - 1], parts.reduce((n, p) => n + Number(p.valeur.replace('−', '-')), 0)], arme.libelle).toEqual([{ nom: t('ecran.statbloc.test'), valeur: String(arme.valeur) }, arme.valeur]);
+      expect(parts.every((p) => p.nom)).toBe(true);
+      expect(parts.some((p) => Number(p.valeur.replace('−', '-')) < 0)).toBe(true);
+    }
+  });
+
+  it('une bête qui mord sans la Compétence du Groupe de sa Morsure : ses Augmentations se nomment aussi', () => {
+    const banc = groupe(RANGS);
+    banc.setState((s) => ecrireActeur(s, ['d'], (h) => ({ ...h, skills: [{ id: 'corps-a-corps', spec: 'bagarre', characteristic: 'capacite-de-combat', advances: 10 }], weapons: [{ ...h.weapons[0], subType: undefined }] })));
+    const [arme] = ficheDuPorteur(banc.getState(), 'd')!.armes;
+    expect([arme.teste, ficheEnScene(banc.getState(), { porteur: 'd', objet: 'arme/0' })!.test[1]]).toEqual([{ skill: { id: 'corps-a-corps' } }, { nom: 'Corps à corps', valeur: '+10' }]);
+  });
+
+  it('ses Atouts et ses Défauts, au texte du livre, sous leur nom ; ses gestes, ceux de l’objet qu’elle est', () => {
+    const armes = armesDuGroupe();
+    const dites = armes.filter(({ arme }) => arme.qualites.length);
+    expect(dites.length).toBeGreaterThan(0);
+    for (const { arme, vue } of dites) expect(vue.textes.flatMap((x) => x.nom ?? [])).toEqual(arme.qualites.map((q) => q.libelle));
+    const portees = armes.filter(({ arme }) => arme.uid);
+    expect(portees.length).toBeGreaterThan(0);
+    for (const { vue } of portees) expect(vue.arme!.elements.some((e) => e.id === 'porter' || e.id === 'main')).toBe(true);
+  });
+});
+
+describe('ce qu’une troupe a en commun', () => {
+  it('à un seul, tout ce qu’il montre ; à plusieurs, ce qu’ils ont tous, à la même valeur', () => {
+    const banc = groupe(RANGS);
+    const [un, autre] = ['e', 'f'].map((id) => enCommun(banc.getState(), [id]));
+    expect([un, un.scores.some((x) => x.nom === t('ecran.jauge.blessures'))]).toEqual([autre, true]);
+    banc.setState((s) => ecrireActeur(s, ['f'], (h) => ({ ...h, wounds: { ...h.wounds, current: h.wounds.current - 1 } })));
+    const deux = enCommun(banc.getState(), ['e', 'f']);
+    expect(deux).toEqual({ ...un, scores: un.scores.filter((x) => x.nom !== t('ecran.jauge.blessures')) });
+  });
+
+  it('le groupe compte ceux qui peuvent se battre, et chacun dit le geste qui le renvoie', () => {
+    const banc = groupe(RANGS);
+    expect(groupeEnScene(banc.getState()).prets).toBe(8);
+    banc.setState((s) => ecrireActeur(s, ['h'], (h) => ({ ...h, conditions: [{ id: COND.inconscient, value: 1 }] })));
+    const { prets, membres } = groupeEnScene(banc.getState());
+    expect([prets, membres.length, membres[0].renvoi]).toEqual([7, 8, { jeu: { type: 'renvoyerLeHeros', args: ['a'] }, refus: null }]);
+  });
+});

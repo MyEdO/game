@@ -60,7 +60,7 @@ import { chargeSurLeMouvement, effectiveMovement, mouvementSansCharge } from '..
 import { isVehicle } from '../engine/coque';
 import { isEngin } from '../engine/structures';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
-import { effectiveSkillCharKey, testValue } from '../engine/skills';
+import { effectiveSkillCharKey, skillBaseValue, testValue, testValueParts, type TestDesigne } from '../engine/skills';
 import { effectiveTalents } from '../engine/talentEffects';
 import { activeLoadout, formeResolue, isWearable, itemLabel, unitesDeLObjet, type SourceDeForme } from '../engine/items';
 import { commandementsDe, culteDe, gardesDesCommandements, penitencesDe } from '../engine/magic';
@@ -116,10 +116,10 @@ export interface CompetenceDeLaFiche extends Renvoyable, RefDesignee { valeur: n
 export interface TalentDeLaFiche extends Renvoyable, RefDesignee { fois: number; desc: string | null }
 
 /** Une arme tenue, puis rangée dans un autre de ses sets (`armesDuCombattant`, MyEdO/game#5817) : son nom, la valeur du Test qui l'emploie (`attackTestOf`, à la
- *  même valeur que ses Compétences, `testValue`), son profil pour son porteur (`profilDArme`), ses Atouts et Défauts
+ *  même valeur que ses Compétences, `testValue`) et ce qu'il éprouve (`teste`, porté par `caracteristique`), les Augmentations qui y comptent (`avances`, `skillBaseValue`), les `modificateurs` qu'elle compte (`testValueParts`), son profil pour son porteur (`profilDArme`), ses Atouts et Défauts
  *  (`resolveQualities`) et son icône (`iconeDeLObjet`) ; l'arme désignée par son identité de catalogue (`trappingId`,
- *  sinon `builtinId`). */
-export interface ArmeDeLaFiche extends Renvoyable { valeur: number; profil: ProfilDArme; qualites: Renvoyable[]; icone: string }
+ *  sinon `builtinId`), et l'objet qu'elle est (`uid`, `null` : une arme naturelle). */
+export interface ArmeDeLaFiche extends Renvoyable { uid: string | null; valeur: number; teste: TestDesigne; caracteristique: CharKey; avances: number; modificateurs: ModificateurDeLaFiche[]; profil: ProfilDArme; qualites: Renvoyable[]; icone: string }
 
 /** Les Points d'Armure effectifs d'une localisation qui en porte (`effectiveArmourAt`) : la localisation, son id et son
  *  nom à la forme du corps (`locationLabel`), et ses PA. */
@@ -471,8 +471,8 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
         // Les Traits et les Talents acquis sont déjà dans l'initiale (`caracDeProfil`).
         modificateurs: charModLines(c, cle, cat).filter((l) => l.ref?.category !== 'traits' && !(l.ref?.category === 'talents' && c.talents.some((x) => x.talentId === l.ref?.id))).map((l) => ({ libelle: l.label, valeur: l.value })) };
     }),
-    armes: [...armes.tenues.map((x) => x.arme), ...armes.rangees].map((w) => ({
-      ...renvoyable('trappings', w.trappingId ?? w.builtinId, w.label, cat), valeur: testValue(c, attackTestOf(c, w, w.type, { cat }), undefined, cat), profil: profilDArme(w, force, cat),
+    armes: [...armes.tenues.map((x) => x.arme), ...armes.rangees].map((w) => { const teste = attackTestOf(c, w, w.type, { cat }); return { w, teste, caracteristique: effectiveSkillCharKey(c, teste, undefined, cat) }; }).map(({ w, teste, caracteristique }) => ({
+      ...renvoyable('trappings', w.trappingId ?? w.builtinId, w.label, cat), uid: w.uid ?? null, valeur: testValue(c, teste, undefined, cat), teste, caracteristique, avances: skillBaseValue(c, teste, cat) - effectiveChar(c, caracteristique, cat), modificateurs: testValueParts(c, teste, undefined, cat).map((l) => ({ libelle: l.label, valeur: l.value })), profil: profilDArme(w, force, cat),
       qualites: qualitesDeLaFiche(c, w, cat),
       icone: iconeDeLObjet(w, cat),
     })),

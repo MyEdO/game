@@ -142,24 +142,97 @@
 .gs-qui input { box-sizing: border-box; width: 100%; padding: 0 calc(12 * var(--u)); border: 0; border-bottom: 1px solid #ffffff40; background: none; color: inherit; font: 500 calc(min(48, 900 / var(--lettres)) * var(--u))/1.15 "Grenze Gotisch", serif; text-align: center; }
 .gs-qui input:is(:hover, :focus) { border-color: var(--gs-or); outline: none; }
 .gs-reglages { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(10 * var(--u)) calc(22 * var(--u)); margin-top: calc(10 * var(--u)); }
-/* derrière une fenêtre, le lieu assombri et le héros dont elle parle ; la page de la compagnie, ses membres debout */
+/* derrière une fenêtre, le lieu assombri ; la page de la compagnie, ses membres debout */
 .grande-scene.sous-fenetre > .gs-ombre { background: rgba(var(--gs-fond), .55); }
 .grande-scene.en-fond > .gs-champ { cursor: default; pointer-events: none; }
 .grande-scene:is(.en-fond, .sous-fenetre) :is(.gs-sorties, .gs-noms) { display: none; }
 .grande-scene.en-fond > .gs-ombre { background: linear-gradient(90deg, rgba(var(--gs-fond), .8), rgba(var(--gs-fond), .7) 40%, rgba(var(--gs-fond), .86)); }
-.gs-fond > .gs-pied { --cote: min(100vw / 1280, 100vh / 720); position: absolute; left: calc(50 * var(--cote)); top: calc(26 * var(--cote)); width: calc(266 * var(--cote)); height: calc(338 * var(--cote)); }
 .gs-compagnie { grid-template-columns: minmax(0, 1fr) calc(500 * var(--u)); }
-.gs-rang { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(clamp(150, 860 / var(--membres), 275) * var(--u)), 1fr)); grid-auto-rows: minmax(calc(230 * var(--u)), calc(600 * var(--u))); align-content: safe center; gap: calc(8 * var(--u)); justify-self: center; width: 100%; max-width: calc(var(--membres) * 300 * var(--u)); min-height: 0; padding: calc(10 * var(--u)); box-sizing: border-box; overflow: hidden auto; scrollbar-width: thin; pointer-events: auto; }
+.gs-rang { display: grid; grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr)); grid-auto-rows: minmax(calc(190 * var(--u)), calc(600 * var(--u))); align-content: safe center; gap: calc(8 * var(--u)); justify-self: center; width: 100%; max-width: calc(var(--colonnes) * 300 * var(--u)); min-height: 0; padding: calc(10 * var(--u)); box-sizing: border-box; overflow: hidden auto; scrollbar-width: thin; pointer-events: auto; }
 .grande-scene .gs-compagnon { box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(12 * var(--u)); border: calc(3 * var(--u)) solid transparent; text-align: center; text-shadow: 0 1px 8px #000; }
-.gs-rang:has(> :nth-child(9)) > .gs-compagnon { padding-inline: calc(2 * var(--u)); }
 .gs-compagnon > .gs-pied { flex: 1; margin-bottom: calc(10 * var(--u)); }
-.gs-compagnon > .gs-pied:has(> .gs-insigne) { margin-bottom: calc(26 * var(--u)); }
+.gs-rang:has(.gs-insigne) > .gs-compagnon > .gs-pied { margin-bottom: calc(26 * var(--u)); }
 .gs-compagnon[aria-pressed="false"]:not(:hover) > .gs-pied > svg.figurine { filter: brightness(.62) saturate(.85); }
 .grande-scene .gs-compagnon[aria-pressed="true"] { border-color: var(--gs-or); background: var(--gs-choisi) border-box; box-shadow: 0 0 calc(10 * var(--u)) var(--gs-eclat); }
 .gs-compagnon > b { font: 500 calc(28 * var(--u))/1.05 "Grenze Gotisch", serif; overflow-wrap: break-word; }
-.gs-rang:has(> :nth-child(9)) > .gs-compagnon > b { font-size: calc(23 * var(--u)); }
 .gs-compagnon > span:not(.gs-pied, .gs-vie) { margin-top: calc(2 * var(--u)); font: calc(18 * var(--u))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-compagnon > .gs-vie { flex: none; margin-top: calc(8 * var(--u)); }
+.grande-scene .gs-compagnon.gs-libre { border: 1px dashed var(--gs-rond); background: rgba(var(--gs-fond), .6); }
+.gs-rang:has(.gs-insigne) > .gs-libre > b { color: var(--gs-or); font-size: calc(24 * var(--u)); }
+.grande-scene .gs-compagnon.gs-libre > .gs-pied > svg.figurine { filter: brightness(0) !important; opacity: .5; }
+/* une bande nombreuse : ses troupes, puis son chef et ses lieutenants */
+.gs-bande { min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) minmax(0, 1.3fr) / minmax(0, 1fr); gap: calc(16 * var(--u)); }
+.gs-troupes { display: flex; gap: calc(12 * var(--u)); min-height: 0; }
+.grande-scene .gs-troupe { box-sizing: border-box; flex: var(--hommes) 1 calc(130 * var(--u)); min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u)); border: calc(3 * var(--u)) solid transparent; background: linear-gradient(transparent 40%, rgba(var(--gs-fond), .85)) border-box no-repeat; }
+.gs-troupe > b { font: 500 calc(28 * var(--u))/1.05 "Grenze Gotisch", serif; }
+.gs-troupe > small { margin: calc(2 * var(--u)) 0 calc(7 * var(--u)); }
+.gs-troupe > .gs-vie { flex: none; }
+.gs-foule { flex: 1; min-height: 0; display: flex; isolation: isolate; margin-bottom: calc(10 * var(--u)); }
+.gs-foule > .gs-pied { flex: 1 1 0; min-width: 0; }
+.gs-foule > .gs-pied > svg.figurine { width: min(290cqw, 82cqh); }
+.gs-foule > .gs-pied:nth-child(even) { z-index: -1; transform: translateY(-9%); }
+.gs-troupe[aria-pressed="false"]:not(:hover) svg.figurine { filter: brightness(.8); }
+.grande-scene .gs-troupe[aria-pressed="true"] { border-color: var(--gs-or); background: var(--gs-choisi) border-box; box-shadow: 0 0 calc(10 * var(--u)) var(--gs-eclat); }
+.gs-compagnie > header { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 0 calc(34 * var(--u)); }
+.gs-compagnie > header > p { grid-area: 2 / 1; }
+.gs-compagnie > header > .gs-bourse { grid-area: 1 / 2 / 3 / 3; }
+.gs-compagnie > header > .gs-outils { grid-area: 1 / 3 / 3 / 4; }
+.gs-ecran.gs-compagnie > header > .gs-refus { grid-area: 3 / 1 / 4 / 4; }
+/* la fiche : lui en pied sur ses mesures, sa page sous ses onglets, la chose pressée à droite */
+.gs-fiche { grid-template: auto auto auto minmax(0, 1fr) / calc(360 * var(--u)) minmax(0, 1fr) calc(430 * var(--u)); row-gap: calc(14 * var(--u)); }
+.gs-fiche > header { gap: calc(12 * var(--u)) calc(34 * var(--u)); }
+.gs-fiche > header .gs-insigne { width: calc(44 * var(--u)); height: calc(44 * var(--u)); margin-right: calc(14 * var(--u)); vertical-align: -.1em; }
+.gs-fiche > header .gs-rond > .gs-insigne { width: 46%; height: 46%; margin: 0; border-width: 1px; }
+.gs-file { flex: 1; min-width: 0; display: flex; gap: calc(7 * var(--u)); }
+.grande-scene .gs-file > button { flex: 0 1 calc(60 * var(--u)); min-width: 0; }
+.gs-file > .saut { margin-left: calc(14 * var(--u)); }
+.gs-file .gs-vie { height: calc(5 * var(--u)); margin-top: calc(5 * var(--u)); }
+.gs-file > [aria-pressed="false"]:not(:hover) .portrait { filter: brightness(.8); }
+.gs-file > [aria-pressed="true"] .portrait { box-shadow: 0 0 0 calc(4 * var(--u)) var(--gs-or), 0 0 calc(18 * var(--u)) var(--gs-or) !important; }
+.gs-fiche > .gs-onglets { grid-area: 2 / 2; }
+.gs-fiche > .gs-panneau { grid-area: 2 / 3 / 5 / 4; }
+.gs-lecture { display: contents; pointer-events: auto; }
+.gs-lui > .gs-pied { pointer-events: none; }
+.gs-lui { grid-area: 2 / 1 / 5 / 2; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: calc(14 * var(--u)); }
+.gs-dessin > svg { position: absolute; inset: 20%; width: 60%; height: 60%; color: var(--gs-or); }
+.gs-mesures { display: grid; gap: calc(12 * var(--u)); align-content: start; }
+.gs-en-tete { grid-area: 3 / 2; min-width: 0; }
+.gs-page { grid-area: 4 / 2; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: calc(10 * var(--u)); overflow: auto; scrollbar-width: thin; pointer-events: auto; }
+.gs-page > * { flex: none; }
+.gs-page h3 { margin: calc(4 * var(--u)) 0 0; }
+.gs-page > section > h3 { margin: 0 0 calc(7 * var(--u)); }
+.gs-page > p { font: calc(21 * var(--u))/1.4 Alegreya, serif; }
+.gs-entrees { flex: 1 0 auto; max-height: calc((var(--rangs) * 44 + 12) * var(--u)); display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rangs), auto); grid-auto-columns: minmax(0, 1fr); grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: calc(20 * var(--u)); padding: calc(6 * var(--u)) calc(18 * var(--u)); background: rgba(var(--gs-fond), .9); }
+h3 + .gs-entrees { flex: none; }
+.grande-scene .gs-entrees > button { display: flex; align-items: center; gap: calc(8 * var(--u)); min-width: 0; padding: calc(5 * var(--u)) calc(2 * var(--u)); border-bottom: 1px solid #ffffff14; font: 500 calc(20 * var(--u))/1.2 Alegreya, serif; }
+.gs-entrees > button > span { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.gs-entrees > button > i { font: 400 calc(16 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-entrees > button > b { min-width: 1.6em; text-align: right; font: 700 calc(20 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-marque); white-space: nowrap; }
+.gs-entrees > .bon > b { color: var(--gs-vive); }
+.grande-scene .gs-entrees > button:hover { background: var(--gs-survol); }
+.grande-scene .gs-entrees > [aria-pressed="true"] { background: var(--gs-choisi); color: var(--gs-or-vif); }
+.gs-avoirs { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(24 * var(--u)); align-items: center; }
+.gs-avoirs > .gs-mesure { padding: calc(12 * var(--u)) calc(18 * var(--u)); background: rgba(var(--gs-fond), .92); }
+.gs-carriere { display: grid; gap: calc(8 * var(--u)); padding: calc(12 * var(--u)) calc(18 * var(--u)); background: rgba(var(--gs-fond), .9); }
+.gs-carriere > h3 { margin: 0; }
+.gs-carriere > div:last-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: calc(10 * var(--u)); }
+.gs-rangee { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: calc(6 * var(--u)) calc(14 * var(--u)); padding: calc(9 * var(--u)) calc(16 * var(--u)); background: rgba(var(--gs-fond), .9); }
+.gs-rangee > b { font: 500 calc(22 * var(--u))/1.15 Alegreya, serif; }
+.gs-rangee > em { font: 700 calc(19 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-or); }
+.gs-rangee > .gs-outils { margin-left: auto; }
+.gs-page > .gs-armure { grid-template-columns: minmax(0, 1fr); gap: calc(2 * var(--u)); }
+.gs-armure > .gs-rangee { padding: calc(4 * var(--u)) calc(16 * var(--u)); }
+.gs-armure > .gs-rangee > b { min-width: calc(140 * var(--u)); }
+.gs-armure > .gs-rangee > em { min-width: calc(52 * var(--u)); }
+.gs-chrome .gs-armure .gs-puces > * { padding-block: calc(1 * var(--u)) calc(2 * var(--u)); }
+.gs-fiche .gs-corps > .gs-source { font-size: calc(18 * var(--u)); color: var(--gs-os-2); }
+.gs-faits > div { display: flex; justify-content: space-between; gap: calc(16 * var(--u)); padding: calc(5 * var(--u)) 0; border-bottom: 1px solid #ffffff14; font: calc(20 * var(--u))/1.3 "Alegreya Sans", sans-serif; }
+.gs-faits dt { color: var(--gs-os-2); }
+.gs-faits dd { margin: 0; text-align: right; font-weight: 700; }
+.gs-formulaire { display: grid; gap: calc(10 * var(--u)); justify-items: start; }
+.gs-formulaire label { display: grid; gap: calc(4 * var(--u)); font: 700 calc(19 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-or); }
+.gs-formulaire :is(input, textarea) { box-sizing: border-box; width: 100%; padding: calc(8 * var(--u)) calc(12 * var(--u)); border: 1px solid var(--gs-rond); border-radius: 0; background: #0006; color: var(--gs-os); font: calc(22 * var(--u)) Alegreya, serif; pointer-events: auto; }
+@media (min-aspect-ratio: 13/9) and (min-height: 501px), (max-width: 899px) and (orientation: portrait) { .gs-mesures > .gs-scores { --par-rang: 5 !important; } }
 /* le recrutement : le groupe debout, ceux qui s'offrent à ses pieds */
 .gs-recrutement { grid-template-rows: auto minmax(0, 1fr) auto; }
 .gs-recrutement > .gs-panneau { padding-top: 0; }
@@ -182,8 +255,33 @@
 @media (max-aspect-ratio: 13/9) {
   .gs-conversation { left: calc(270 * var(--u)); right: calc(40 * var(--u)); }
   .gs-conversation.sans-visage { left: calc(40 * var(--u)); }
+  .gs-rang { --colonnes: var(--colonnes-serrees) !important; }
+  .gs-bande:has(.gs-troupe:nth-child(4)) { grid-template-rows: minmax(0, .74fr) minmax(0, 1fr); }
+  .gs-troupes:has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+  .gs-fiche { grid-template: auto auto auto auto minmax(0, 1fr) / calc(230 * var(--u)) minmax(0, 1fr) calc(430 * var(--u)); }
+  .gs-file { order: 3; flex: 1 0 100%; }
+  .grande-scene .gs-file > button { flex: 1 1 0; max-width: calc(66 * var(--u)); }
+  .gs-fiche > .gs-onglets { grid-area: 2 / 1 / 3 / 3; }
+  .gs-fiche > .gs-panneau { grid-area: 2 / 3 / 6 / 4; }
+  .gs-lui { display: contents; }
+  .gs-lui > .gs-pied { grid-area: 3 / 1 / 5 / 2; }
+  .gs-mesures { grid-area: 3 / 2; }
+  .gs-en-tete { grid-area: 4 / 2; }
+  .gs-en-tete > .gs-tuiles:not(:has(> :nth-child(3))) { grid-template-columns: minmax(0, 1fr); }
+  .gs-page { grid-area: 5 / 1 / 6 / 3; }
+  .gs-page > .gs-entrees:first-child > button > i { display: none; }
 }
 @media (max-width: 899px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
+  .gs-fiche > .gs-onglets { grid-area: 2 / 1; }
+  .gs-chrome .gs-onglets > button { padding-inline: calc(16 * var(--u)); }
+  .gs-lecture { grid-area: 3 / 1; min-height: 0; display: flex; flex-direction: column; gap: calc(14 * var(--u)); overflow: auto; scrollbar-width: thin; }
+  .gs-lecture > * { flex: none; }
+  .gs-lui { display: grid; grid-template: auto / calc(200 * var(--u)) minmax(0, 1fr); }
+  .gs-lui > :is(.gs-pied, .gs-mesures) { grid-area: auto; }
+  .gs-page { overflow: visible; }
+  .gs-page > .gs-tuiles { grid-template-columns: minmax(0, 1fr); }
+  .gs-entrees { max-height: none; grid-template-rows: repeat(var(--rangs-au-doigt), auto); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grande-scene .gs-entrees > button { padding-block: calc(13 * var(--u)); font-size: calc(23 * var(--u)); }
   .gs-equipe:has(> :nth-child(9)) .gs-membre { width: calc(100 * var(--u)); padding-inline: calc(6 * var(--u)); }
 }
 /* un téléphone tenu droit : 720 cotes de large, tout s'y empile */
@@ -209,8 +307,23 @@
   .gs-qui > div { grid-area: 3 / 1 / 4 / -1; }
   .gs-qui > div:not(:has(input)), .gs-qui > div > small { display: none; }
   .gs-depart > .gs-panneau { grid-area: 4 / 1 / 5 / -1; }
-  .gs-fond { display: none; }
-  .gs-compagnie { grid-template: auto minmax(0, .62fr) minmax(0, 1fr) / minmax(0, 1fr); }
+  .gs-compagnie { grid-template: auto minmax(0, .8fr) minmax(0, 1fr) / minmax(0, 1fr); }
+  .gs-compagnie:has(.gs-troupe) { grid-template-rows: auto minmax(0, 1.15fr) minmax(0, 1fr); }
+  .gs-compagnie > header > .gs-outils { grid-area: 1 / 1 / 2 / 4; }
+  .gs-compagnie > header > h1 { grid-area: 2 / 1; }
+  .gs-compagnie > header > p { grid-area: 3 / 1; }
+  .gs-compagnie > header > .gs-bourse { grid-area: 2 / 2 / 4 / 4; }
+  .gs-ecran.gs-compagnie > header > .gs-refus { grid-area: 4 / 1 / 5 / 4; }
+  .grande-scene .gs-troupe { padding: calc(8 * var(--u)) calc(12 * var(--u)); }
+  .gs-bande > .gs-rang { grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; }
+  .gs-libre > .gs-pied { display: none; }
+  .gs-foule { margin-bottom: calc(4 * var(--u)); }
+  .gs-fiche { grid-template: auto auto minmax(0, 1fr) minmax(0, .72fr) / minmax(0, 1fr); }
+  .gs-fiche > .gs-panneau { grid-area: 4 / 1; }
+  .gs-file { flex-wrap: wrap; }
+  .gs-en-tete > .gs-tuiles { grid-template-columns: minmax(0, 1fr); }
+  .grande-scene .gs-file > button { flex: 0 0 calc(60 * var(--u)); }
+  .gs-file > .saut { margin-left: 0; }
   .gs-recrutement { grid-template-rows: auto minmax(0, .55fr) minmax(0, 1fr); }
   .gs-recrutement .gs-corps { flex-direction: column; justify-content: flex-start; }
   .gs-recrutement .gs-corps > * { flex: none; align-self: stretch; }
@@ -227,7 +340,10 @@
   .gs-visage { width: calc(330 * var(--u)); height: calc(380 * var(--u)); }
   .gs-depart { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) calc(580 * var(--u)); }
   .gs-qui > div > small { display: none; }
-  .gs-fond { display: none; }
+  .gs-rang { --colonnes: var(--membres) !important; }
+  .gs-fiche { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) calc(600 * var(--u)); }
+  .gs-fiche > .gs-panneau { grid-area: 2 / 2 / 4 / 3; }
+  .gs-fiche > header h1 { font-size: calc(44 * var(--u)); }
   .gs-recrutement { grid-template: auto minmax(0, 1fr) / minmax(0, .6fr) minmax(0, 1fr); }
   .gs-recrutement .gs-corps { flex-direction: column; justify-content: flex-start; }
   .gs-recrutement .gs-corps > * { flex: none; align-self: stretch; }

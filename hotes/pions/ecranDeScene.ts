@@ -11,6 +11,7 @@ import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { garanti } from '../../src/lib/garanti';
 import type { DessinsDeLHote } from '../kit/elements';
 import type { VueDeLaCompagnie } from '../kit/compagnieDeScene';
+import type { VueDeLaFiche } from '../kit/ficheDeScene';
 import { monterLeGabarit } from '../kit/gabarits';
 import { reconnaitreLesGestes } from '../kit/gestes';
 import type { VueDeLaGrandeScene } from '../kit/grandeScene';
@@ -304,8 +305,9 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   };
   addEventListener('resize', () => { if (!racine.hidden) recadrer(); }, { signal: vie });
   addEventListener('keydown', (e) => {
-    if (marche?.attendue && !racine.hidden) return void (e.preventDefault(), marche.finir());
-    if (racine.hidden || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element | null)?.closest?.(`input, textarea, select, dialog, .pause${e.key !== 'Escape' && racine.matches('.en-fond, .sous-fenetre') ? ', .vue' : ''}`)) return;
+    if (racine.hidden || !racine.isConnected) return;
+    if (marche?.attendue) return void (e.preventDefault(), marche.finir());
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element | null)?.closest?.(`input, textarea, select, dialog, .pause${e.key !== 'Escape' && racine.matches('.en-fond, .sous-fenetre') ? ', .vue' : ''}`)) return;
     const touche = e.key === 'Enter' ? 'Entrée' : e.key === 'Escape' ? 'Échap' : e.key.toUpperCase();
     // Le bouton qui tient le focus répond lui-même à Entrée, hors le début déjà choisi.
     if (touche === 'Entrée' && pose.contains(document.activeElement) && document.activeElement!.getAttribute('aria-pressed') !== 'true') return;
@@ -368,11 +370,13 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   };
   return {
     cacher: () => { racine.hidden = true; },
-    /** Assombrit la scène montrée derrière la page du groupe ou celle de son recrutement, ou la fenêtre qui s'ouvre sur le héros `heros` ; aucune scène
-     *  montrée encore : rien. */
-    enFond(ecran: { compagnie: VueDeLaCompagnie } | { recrutement: VueDuRecrutement } | { heros: string | null }): void {
-      if (!sol) return;
-      montrer('compagnie' in ecran ? monterLeGabarit('compagnieDeScene', ecran.compagnie, dessins) : 'recrutement' in ecran ? monterLeGabarit('recrutementDeScene', ecran.recrutement, dessins) : monterLeGabarit('fondDeScene', ecran, dessins), { moment: racine.dataset.moment ?? 'jour', au: 'fond' });
+    /** Assombrit la scène montrée derrière la page du groupe, celle de son recrutement ou la fiche d'un membre, ou une fenêtre
+     *  (`null`) ; aucune scène montrée encore : rien, hors la fiche. */
+    enFond(ecran: { fiche: VueDeLaFiche } | { compagnie: VueDeLaCompagnie } | { recrutement: VueDuRecrutement } | null): void {
+      if (!sol && !(ecran && 'fiche' in ecran)) return;
+      const page = !ecran ? monterLeGabarit('fondDeScene', null, dessins) : 'fiche' in ecran ? monterLeGabarit('ficheDeScene', ecran.fiche, dessins)
+        : 'compagnie' in ecran ? monterLeGabarit('compagnieDeScene', ecran.compagnie, dessins) : monterLeGabarit('recrutementDeScene', ecran.recrutement, dessins);
+      montrer(page, { moment: racine.dataset.moment ?? 'jour', au: 'fond' });
     },
     /** Joue `suite` quand la marche en cours arrive, sur-le-champ sans elle ; jamais si un autre geste l'interrompt. */
     aLArrivee: (suite: () => void) => { if (marche) marche.puis = suite; else suite(); },
