@@ -131,6 +131,8 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, isEngaged, resteEngageAuRoundSuivant } from '../engine/engagement';
 import { cranDeTaille } from '../engine/size';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
+import { effetsDesAttributs } from '../engine/domainAttributes';
+import type { SpellData } from '../data';
 import {
   pointDeVueDe,
   tileSeenByFoe,
@@ -988,6 +990,12 @@ export function ouvrirLeDeDuCiblage(
       ...(candidats ? { candidats } : {}),
     },
   }, ancreDuDeclencheur);
+}
+
+/** Les riders « à la touche » des attributs du lancement sur `cible` (`effetsDesAttributs`), un effet du Sort : joués par
+ *  l'application par cible, une fois sa touche non ignorée, au DR et à la Localisation du lancer. LDB 48 l.106 ; LRCC 23 l.105 ; LDB 85 l.98 ; CRB 025 l.25 ; CRB 074 */
+export function riderDesAttributs(get: Get, set: SetFn, caster: Combatant, spell: SpellData, cible: Combatant, lancer: Pick<TriggerCtx, 'drDIncantation' | 'location' | 'sort'>): EntreeDuJournal[] {
+  return applyTriggeredEffects(get, caster, effetsDesAttributs(caster, spell, get().catalogue), 'onHit', { victim: cible, set, ...lancer });
 }
 
 /** CŒUR d'application : applique une LISTE d'effets `TriggeredEffect` de `actor` correspondant à

@@ -1015,8 +1015,9 @@ export interface PerteHorsCoup {
   /** Les Types de ses Dégâts. LDB 85 l.298 ; CRB 115 l.23 */
   types?: readonly string[];
   /** La perte vient d'une touche sans jet propre, donc d'une attaque : son arme, ses Dégâts avant encaisse, le jet que lit
-   *  l'armure ; `onHit` quand les effets de touche de l'arme suivent. LDB 63 l.30 ; AA 07 l.36 ; LDB 62 l.254 */
-  touche?: { arme: Weapon; degats: number; jet: JetPourToucher; onHit?: { margin?: number } };
+   *  l'armure ; `onHit` quand les effets de touche de l'arme suivent ; `dejaJugee` quand elle naît d'un effet de touche, le
+   *  coup ayant déjà passé la sauvegarde et le Destin de la cible. LDB 63 l.30 ; AA 07 l.36 ; LDB 62 l.254 ; LDB 85 l.98 */
+  touche?: { arme: Weapon; degats: number; jet: JetPourToucher; onHit?: { margin?: number }; dejaJugee?: true };
 }
 
 /** La source d'une Exposition corruptrice : son niveau avant tout abri de la cible, l'entité et l'auteur de l'op qui
@@ -1310,9 +1311,10 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/combatFlow.crochetDeLOups`) : TIRE le Tableau des Oups ! pour `cible`, au d100 `jetDuTest` du
    *  Test manqué. Sans crochet (moteur pur), l'op reste inerte. HEPG 30 l.17 */
   onOups?: (cible: Combatant, jetDuTest: number) => EntreeDuJournal[];
-  /** Branché par la couche state (`noyau/combatFlow.crochetDeLaTerreur`) : fait ÉPROUVER à `cible` la Terreur d'Indice `indice` que
-   *  l'auteur `auteurId` lui inspire (op `beginPsych`). Sans crochet (moteur pur), l'op reste inerte. LDB 21 l.54 */
-  onTerreur?: (cible: Combatant, terreur: { kind: string; indice: number }, auteurId: string) => void;
+  /** Branché par la couche state (`noyau/combatFlow.crochetDeLaFrayeur`) : fait ÉPROUVER à `cible` la Peur ou la Terreur d'Indice
+   *  `indice` que lui inspire le lot `ctx` de l'auteur `auteurId` (op `beginPsych`). Sans crochet (moteur pur), l'op reste
+   *  inerte. LDB 21 l.25, l.54-56 */
+  onFrayeur?: (cible: Combatant, frayeur: { kind: string; indice: number }, auteurId: string, ctx: OpsCtx) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/combatEffects.crochetDeLOccupant`) : JOUE les ops de l'occupant des objets de `cible` qui
    *  portent la Qualité `ctx.source`. Sans crochet (moteur pur), l'op reste inerte. ADE II 04 l.179 */
   onOccupant?: (op: OpDeLOccupant, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
@@ -1499,8 +1501,9 @@ export const chuteDe = (metres: number): Flow => ({ kind: 'effet', effet: { type
  *  de Durée incluse. L'effet garde de ce contexte ce que le re-jeu relaie : l'origine du coup et le DR d'Incantation. VDM 10 l.518 */
 function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'effects' | 'rachat' | 'manoeuvreOfferte' | 'gardeDesCommandements' | 'effectId' | 'passive'>, ctx: OpsCtx, duration?: Duration): void {
   target.activeEffects = target.activeEffects ?? [];
+  const { effectId } = porte;
   target.activeEffects.push({
-    label: nomDeSource(ctx), bonus: 0,
+    label: ctx.label === undefined && effectId !== undefined ? libelleDeValeur(effetDurableSchema, effectId) : nomDeSource(ctx), bonus: 0,
     duration: duration ?? durationFromCtx(ctx),
     ...(ctx.origineDuCoup ? { origineDuCoup: ctx.origineDuCoup } : {}),
     ...(ctx.drDIncantation !== undefined ? { drDIncantation: ctx.drDIncantation } : {}),
@@ -1590,7 +1593,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'victime', 'hull', 'crew'] as co
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onDissiperLesMalefices', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onCoqueEnFlammes', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onOups', 'onTerreur', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
+export const OPS_CTX_REBATIS = ['idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onDissiperLesMalefices', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onCoqueEnFlammes', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onOups', 'onFrayeur', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -2110,6 +2113,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
     const [premier, ...autres] = objetsEnJeu();
     return [garanti(premier, uidsEnJeu[0] ?? op, 'objet en jeu'), ...autres];
   };
+  const dejaJugee = ctx.blessuresRecues !== undefined;
   lotDOps: for (const [iOp, o] of ops.entries()) {
     if (o.op !== 'giveTrapping') lot = [];
     if (opSansObjet(target, o, ctx)) continue;
@@ -2124,7 +2128,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           const ignores = ctx.jet ? paIgnoresParLaTouche(target, lieu, ctx.weapon, ctx.jet, cat) : 0;
           const n = woundsFromHit(ctx.weapon, target, lieu, raw, (o.extraAP ?? 0) - ignores, o.min ?? 1, ctx.caster, cat);
           ctx.blessuresRecues = n;
-          ctx.woundsDealt = perdre(target, { blessures: n, lieu, auteur, mitigation: null, source: sourceDuLot(ctx), touche: { arme: ctx.weapon, degats: raw, jet: ctx.jet ?? { roll: 0, critical: false } } }, sortie); // PB réellement perdus (drain/Vol de vie suivant)
+          ctx.woundsDealt = perdre(target, { blessures: n, lieu, auteur, mitigation: null, source: sourceDuLot(ctx), touche: { arme: ctx.weapon, degats: raw, jet: ctx.jet ?? { roll: 0, critical: false }, ...(dejaJugee ? { dejaJugee } : {}) } }, sortie); // PB réellement perdus (drain/Vol de vie suivant)
           break;
         }
         // Défaut : ignore BE+PA. `ignoreTB:false` → déduit le Bonus d'Endurance ; `ignoreAP:false` → déduit les PA.
@@ -2325,8 +2329,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Pose/mise à jour d'un état psychologique porté (collection `psychState`, ≠ `conditions`).
         // UPSERT par identité pour un Trait CIBLÉ, par (`type` + `sourceId` + `cause`) sinon (`rangDeLaPose`). #1816
         if (!psychologieOfferte(o.type.id, cat)) break;
-        if (o.active === undefined && o.sourceId === undefined && psychResolution(o.type.id, cat).mode === 'terreur') {
-          if (ctx.auteurId) ctx.onTerreur?.(target, { kind: o.type.id, indice: o.indice != null ? Math.max(0, formuleDuCtx(o.indice, sujets, ctx)) : 0 }, ctx.auteurId);
+        const { mode } = psychResolution(o.type.id, cat);
+        if (o.active === undefined && o.sourceId === undefined && (mode === 'terreur' || mode === 'etendu')) {
+          if (ctx.auteurId && ctx.onFrayeur) lines.push(...ctx.onFrayeur(target, { kind: o.type.id, indice: o.indice != null ? Math.max(0, formuleDuCtx(o.indice, sujets, ctx)) : 0 }, ctx.auteurId, ctx));
           break;
         }
         const list = [...(target.psychState ?? [])];

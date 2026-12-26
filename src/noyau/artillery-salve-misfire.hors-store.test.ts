@@ -105,7 +105,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
     expect(rangee).toMatchObject({ sorte: 'donnee', cible: { category: 'oups' }, detail: { nature: 'maladresse', jet: 44 } });
     expect(incident).toEqual({
       sorte: 'coup', rattache: true, deFixe: true, issue: { id: 'touche', attaquant: nomDe(chef), cible: nomDe(chef), forme: undefined, mitigation: { pa: 'touches', be: 'deduit' }, surSoi: true },
-      chiffres: { lieu: 'brasD', relance: false, critique: false, degats: 16, blessures: 13 },
+      chiffres: { lieu: 'brasD', relance: false, critique: false, degats: 16 },
     });
     expect(salve).toEqual({ sorte: 'donnee', cible: { category: 'artilleryMisfire', id: 'bras-principal' }, detail: { nature: 'prose' }, rattache: true, deFixe: true });
     expect(touche).toMatchObject({ sorte: 'coup', issue: { surSoi: true }, chiffres: { lieu: 'brasD' } });
