@@ -132,7 +132,6 @@ const NOMMES = [
   'avantage',
   'incantation|focalisation',
   // `suspendreLObjet.parmi` : VDM 10 l.453
-  'armure',
   // `preparationDeBatailleSchema` : ce qu'une Activité de bataille exige de déjà réussi. ADE II 8
   'fleeing|pursuing',
   'planned|scouted',
@@ -726,7 +725,7 @@ const NOMMES = [
   // `choix.par` et `objetPerdu.parmi` : la cible qui tranche à la place du lanceur, le tirage parmi les objets magiques, ADE2 02
   // l.808, Lustria 53 l.73.
   'cible',
-  'magiques',
+  'magiques|armure',
   // `cleDeTableDuDomaineSchema` (`defs/domains.ts`) : la clé de rôle d'une table d'un Domaine (`tables`), visée par
   // `domainTable` d'une rangée de miscast, VDM 02 l.238.
   'arcaneMark',

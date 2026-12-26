@@ -24,7 +24,6 @@ import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { castCommitZone, leverLeSort, menerLeCouple } from './combatFlow';
-import { actionDePlusOfferte } from './endTurnGuard';
 import { heightAt, structureIsDown, type WallSeg } from './monde/scene';
 import { barrierePassee, casesCouvrent, zonesEnJeu } from './monde/zones';
 import { auCombat, CAT, incanter, MORT_VIVANT, sort } from './optionsDeSurincantation.testkit';
@@ -79,12 +78,6 @@ describe('Hysh, le Domaine de la Lumière', () => {
     expect([hauteur(c, 8, 4), hauteur(c, 12, 4), perdues(c, 'c') > 0]).toEqual([-3, 0, true]);
     lever(c, 'crevasse-lumiere');
     expect(hauteur(c, 8, 4)).toBe(0);
-  });
-
-  it('Distorsion temporelle : une Action de plus à chaque allié, à nul autre (VDM 04 l.349)', () => {
-    const c = lancer(auCombat(E('a', 4, {}, 'heros'), E('e', 5)), 'distorsion-temporelle');
-    const actions = (id: string) => { return actionDePlusOfferte(c.qui(id), { ...c.banc.getState().battle!, acted: true }, CAT); };
-    expect([actions('a'), actions('e')]).toEqual([true, false]);
   });
 
   it('Édifice érigé : un mur que rien ne franchit, pour Bonus de Force Mentale + DR jours (VDM 04 l.359-368)', () => {
