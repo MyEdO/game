@@ -42889,8 +42889,7 @@
             "yM": 0.04,
             "hM": 0.06
           },
-          "material": "braises",
-          "emet": true
+          "material": "braises"
         }
       ]
     },
@@ -43108,8 +43107,7 @@
             "yM": 0.03,
             "hM": 0.06
           },
-          "material": "braises",
-          "emet": true
+          "material": "braises"
         },
         {
           "kind": "box",
@@ -43123,8 +43121,7 @@
             "yM": 0.03,
             "hM": 0.06
           },
-          "material": "braises",
-          "emet": true
+          "material": "braises"
         },
         {
           "kind": "box",
@@ -43138,8 +43135,7 @@
             "yM": 0.03,
             "hM": 0.06
           },
-          "material": "braises",
-          "emet": true
+          "material": "braises"
         },
         {
           "kind": "box",
@@ -43153,8 +43149,7 @@
             "yM": 0.03,
             "hM": 0.06
           },
-          "material": "braises",
-          "emet": true
+          "material": "braises"
         },
         {
           "kind": "box",
@@ -43168,8 +43163,7 @@
             "yM": 0.03,
             "hM": 0.06
           },
-          "material": "braises",
-          "emet": true
+          "material": "braises"
         },
         {
           "kind": "box",
@@ -43183,8 +43177,7 @@
             "yM": 0.03,
             "hM": 0.06
           },
-          "material": "braises",
-          "emet": true
+          "material": "braises"
         },
         {
           "kind": "box",
@@ -43198,8 +43191,7 @@
             "yM": 0.03,
             "hM": 0.06
           },
-          "material": "braises",
-          "emet": true
+          "material": "braises"
         }
       ]
     },
@@ -43264,8 +43256,7 @@
             "yM": 0.04,
             "hM": 0.06
           },
-          "material": "braises",
-          "emet": true
+          "material": "braises"
         },
         {
           "kind": "box",
@@ -43279,8 +43270,7 @@
             "yM": 0.04,
             "hM": 0.06
           },
-          "material": "braises",
-          "emet": true
+          "material": "braises"
         }
       ]
     },
