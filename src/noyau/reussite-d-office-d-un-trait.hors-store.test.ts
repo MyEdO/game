@@ -122,7 +122,7 @@ describe('Une Caractéristique imprimée au profil porteur du Trait se jette', (
       const humain = entreeDe('creatures', 'humain', cat)!;
       expect(humain.char['force-mentale']).toBeGreaterThan(0);
       for (const porteur of [{ ref: 'humain' }, { statblock: statblockDeLaCreature(humain, 's', sourceDeLaGraine, cat) }]) {
-        const c = spawnEnemy({ ...porteur, gabarits: [{ id: 'statue-animee-en-pierre' }] }, 'e', undefined, sourceDeLaGraine, extras, cat);
+        const c = spawnEnemy({ ...porteur, gabarits: [{ id: 'statue-animee-en-pierre' as const }] }, 'e', undefined, sourceDeLaGraine, extras, cat);
         if (extras.optionals) expect(c.mutations?.length).toBeGreaterThan(0);
         expect(reussitesMentales(coeur, c)).toEqual([true, coeur === '4e', true]);
       }
