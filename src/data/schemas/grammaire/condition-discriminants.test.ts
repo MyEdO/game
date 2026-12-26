@@ -51,6 +51,7 @@ function temoinsDe(kind: Condition['kind']): Condition[] {
         arme: [...idsDe('trapping', catalogueDuProcessus())],
         skill: [...idsDe('skill', catalogueDuProcessus())],
         objet: [...idsDe('trapping', catalogueDuProcessus())],
+        sort: [...idsDe('spell', catalogueDuProcessus())],
       } satisfies Record<typeof hasWhatSchema.options[number], readonly string[]>;
       return hasWhatSchema.options.map((what) => jugerSousCatalogue(catalogueDuProcessus(), () => hasConditionSchema.parse({ kind: 'has', who: condition.who, what, ref: { id: ids[what][0] } })));
     }
