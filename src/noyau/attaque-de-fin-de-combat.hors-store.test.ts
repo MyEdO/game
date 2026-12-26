@@ -99,5 +99,6 @@ it('la frappe ne vise que le Groupe que l’attaque nomme', () => {
   reluDans(g, loin).groups = ['mort-vivant'];
   const avant = [proche, loin].map(pv);
   fermer(5);
+  lesDesA(5, 5, () => draineCascade(banc.getState));
   expect([pv(proche), pv(loin) < avant[1]]).toEqual([avant[0], true]);
 });

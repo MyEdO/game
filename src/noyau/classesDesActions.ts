@@ -54,10 +54,10 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   seRelever: 'invité', seMettreATerre: 'invité', faireUnBattement: 'invité', tenterDeDistraire: 'invité', tenterDeDesarmer: 'invité',
   entrerEnFrenesie: 'invité', manoeuvrerSurSoi: 'invité', monterEnSelle: 'invité', mettrePiedATerre: 'invité', calmerLaMonture: 'invité', dirigerLaMonture: 'invité', prendreLaStation: 'invité',
   servirLePoste: 'invité', quitterLePoste: 'invité', pousserLEngin: 'invité', aiderLEquipe: 'invité', transmettreLeMomentum: 'invité', encourager: 'invité', tenterDIntimider: 'invité', transmettreLeMomentumAuRang: 'invité', transmettreLaProtection: 'invité',
-  ramasserLObjet: 'invité', manoeuvrerLeNavire: 'invité', decoller: 'invité', sePoser: 'invité', eteindreLaCoque: 'invité', chanterLaChanson: 'invité',
+  ramasserLObjet: 'invité', manoeuvrerLeNavire: 'invité', decoller: 'invité', sePoser: 'invité', prendreDeLAltitude: 'invité', perdreDeLAltitude: 'invité', eteindreLaCoque: 'invité', chanterLaChanson: 'invité',
   annulerLeDeplacement: 'invité', terminerLeTour: 'invité', desarmerLeMode: 'invité',
   // Les gestes d'un lanceur et d'un porteur, en combat comme hors combat : `netOwnership.ROUTES`.
-  incanterLeSort: 'invité', incanterEnActionGratuite: 'invité', focaliserLeSort: 'invité', quitterLaFocalisation: 'invité', seRemettre: 'invité', dissiperLeSort: 'invité', utiliserLObjet: 'invité', poserLObjet: 'invité',
+  incanterLeSort: 'invité', incanterEnActionGratuite: 'invité', focaliserLeSort: 'invité', quitterLaFocalisation: 'invité', seRemettre: 'invité', jouerLeGesteOffert: 'invité', dissiperLeSort: 'invité', utiliserLObjet: 'invité', poserLObjet: 'invité',
   prendreLaPanoplie: 'invité', garnirLEmplacement: 'invité', basculerLaVisiere: 'invité', reveillerLaRune: 'invité', depenserLaDetermination: 'invité',
   // Le franchissement d'une arête (escalade, chute volontaire, enjambement d'une croisée #700) : la possession de l'actif
   // (repli universel) ; la DÉCLARATION de rangée d'une chute est routée par le siège du tombant (`netOwnership`).
@@ -81,13 +81,15 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // ═══ invité : GROUPE — composition (chaque siège SES emplacements, tranchée par `ROUTES`), carnet d'enquête (#670,
   // `TOUJOURS` : épingle de groupe, nouveauté vue par siège), et le geste d'un héros du groupe hors combat, au siège de ce
   // héros (1ᵉʳ argument) : son Activité de marche (EDOC 05), sa mise à la table de jeu. ═══
-  recruterLeHeros: 'invité', renvoyerLeHeros: 'invité', remplacerLeHeros: 'invité', epinglerLIndice: 'invité',
+  recruterLeHeros: 'invité', renvoyerLeHeros: 'invité', remplacerLeHeros: 'invité', epinglerLIndice: 'invité', epinglerLObjectif: 'invité',
   affecterAuRang: 'invité', marquerLesIndices: 'invité', affecterAuRoleDeMarche: 'invité', jouerALaTaverne: 'invité',
   engagerLeHeros: 'invité', mettreEnReserve: 'invité',
   // L'ouverture de la création en cours (#6048) : tout siège, le corps refusant une seconde (`netOwnership.ROUTES`).
   ouvrirLaCreation: 'invité',
   // Le lien d'un Homme de main à son patron (LDB 75 l.11) : le siège qui tient l'Homme de main (1ᵉʳ argument).
   affecterAuPatron: 'invité',
+  // Le rang d'un membre de la bande (MyEdO/game#7875) : le siège qui tient ce membre (1ᵉʳ argument).
+  designerLeLieutenant: 'invité', retirerLeLieutenant: 'invité', fixerLaProgression: 'invité',
   // La fouille d'un site (Lustria 84 l.44) : le siège qui tient le héros qui fouille (1ᵉʳ argument).
   fouillerLeSite: 'invité',
   // L'infirmerie : le siège du monde ; au Test de sortie d'un État, aussi celui de son porteur (1ᵉʳ argument).
@@ -111,6 +113,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   reparerLeMecanisme: 'invité', forcerLeMecanisme: 'invité',
   cederLaPossession: 'invité', renommerLaPossession: 'invité', recupererLaPossession: 'invité',
   remiserLaPossession: 'invité', embarquer: 'invité', debarquer: 'invité', monterLaBete: 'invité', quitterLaSelle: 'invité',
+  forcerLaBete: 'invité', menagerLaBete: 'invité',
   // L'approvisionnement d'une pièce, geste de combat comme `approvisionnerLArme` : la possession de l'actif (repli
   // universel).
   approvisionnerLaPiece: 'invité',

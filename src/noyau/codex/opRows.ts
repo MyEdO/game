@@ -21,6 +21,7 @@ import {
   plural,
   dureePropre,
   formuleSignee,
+  plafond,
   plancher,
   ouLesLibelles,
   traitOctroyeLisible,
@@ -39,7 +40,7 @@ import { cibleDeRef, libelleDeCible } from '../../engine/psych/ciblage';
 import { traitOctroye } from '../../engine/psych/opsPsy';
 import { t } from '../../i18n';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
-import { genreDArmeSchema } from '../../data/schemas/grammaire/valeurs';
+import { contexteDeTestSchema, genreDArmeSchema } from '../../data/schemas/grammaire/valeurs';
 
 /** La rangée Codex d'une op : un lien vers sa fiche, ou sa phrase. */
 type RangeeDOp = Extract<CodexRow, { t: 'ref' | 'text' }>;
@@ -69,7 +70,7 @@ function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, ctx
 export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): RangeeDOp {
   switch (o.op) {
     case 'charMod':
-      return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: [avecSigne(o.mod), plancher(o), dureePropre(o, cat)].filter((s): s is string => !!s).join(' · ') };
+      return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: [formuleSignee(o.mod, cat), plancher(o), plafond(o), dureePropre(o, cat)].filter((s): s is string => !!s).join(' · ') };
     case 'charDRBonus':
       return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: t('difficulty.montantDR', { mod: formuleSignee(o.bonus, cat) }) };
     // Mouvement voyage par sa propre famille d'ops (`moveMod`/`moveScale`, hors `CharKey`) mais
@@ -78,7 +79,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'moveMod':
       return {
         t: 'ref', category: 'characteristics', id: 'mouvement', label: t('codex.ligne.mouvement'), show: t('codex.ligne.mouvement'),
-        badge: [typeof o.mod === 'number' ? avecSigne(o.mod) : `+${humanizeFormula(o.mod, cat)}`, o.perSL ? humanizePerSL(o.perSL) : undefined].filter((s): s is string => !!s).join(' · '),
+        badge: [typeof o.mod === 'number' ? avecSigne(o.mod) : `+${humanizeFormula(o.mod, cat)}`, o.perSL ? humanizePerSL(o.perSL) : undefined, plafond(o)].filter((s): s is string => !!s).join(' · '),
       };
     case 'moveScale':
       return { t: 'ref', category: 'characteristics', id: 'mouvement', label: t('codex.ligne.mouvement'), show: t('codex.ligne.mouvement'), badge: o.num === 1 && o.den === 2 ? '½' : `×${o.num}/${o.den}` };
@@ -109,7 +110,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       if (!o.skill) return textRow(o, cat); // ancré sur un `testType` naval (hors catégorie Codex) → repli
       const terrain = o.milieux ? t('codex.c.testDActivite.terrain', { milieux: ouLesLibelles('milieux', o.milieux, cat) }) : '';
       const l = refLabel('skills', o.skill, undefined, cat);
-      return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: t('difficulty.montantDR', { mod: formuleSignee(o.bonus, cat) }) + terrain };
+      return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: t('difficulty.montantDR', { mod: formuleSignee(o.bonus, cat) }) + terrain + (o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : '') };
     }
     case 'grantTrait': {
       const label = refLabel('traits', { id: o.trait.id }, undefined, cat);
@@ -196,8 +197,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'summon': {
       if (o.creature.id === SERVITEUR_DIVIN) return textRow(o, cat); // le dieu du lanceur la désigne : pas d'ancre
       const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
-      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `×${humanizeFormula(o.count, cat)}${o.aDistance != null ? t('codex.op.invocation.aDistance', { n: humanizeFormula(o.aDistance, cat) }) : ''}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}` };
-
+      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `×${humanizeFormula(o.count, cat)}${o.countPerSL ? ` · ${humanizePerSL(o.countPerSL, cat)}` : ''}${o.aDistance != null ? t('codex.op.invocation.aDistance', { n: humanizeFormula(o.aDistance, cat) }) : ''}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}` };
     }
     case 'scheduleRespawn': {
       const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
@@ -215,6 +215,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: o.tag };
     }
     case 'rollMutation': {
+      if (!o.table) return textRow(o, cat);
       const label = refLabel('mutationTables', { id: o.table.id }, undefined, cat);
       return { t: 'ref', category: 'mutationTables', id: o.table.id, label, show: label };
     }

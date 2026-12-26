@@ -850,7 +850,7 @@ On peut engager un Mercenaire de n'importe quelle Carrière, avec l'accord du MJ
 
 > « Si le travail à accomplir s'avère soudain dangereux, les Mercenaires s'attendront au double du salaire normal, à moins que vous ne réussissiez un Test de Commandement. » — LDB 75 l.7
 
-**Lecture du jeu.** Un membre engagé à gages coûte à sa compagnie, sans lui, 24 fois son Statut par semaine, la première semaine payée d'avance à l'embauche. Impayé, il part avec sa bourse. La part que le MJ règle est la règle optionnelle `gages-taux-pct`, 100 % par défaut. Une rencontre marquée dangereuse par son auteur fait tester le Commandement du meneur à son ouverture ; l'échec double la paie de la semaine (arbitrage du 2026-12-01, #5222).
+**Lecture du jeu.** Un membre engagé à gages coûte à sa compagnie, sans lui, 24 fois son Statut par semaine, la première semaine payée d'avance à l'embauche. Impayé, il part avec sa bourse. La part que le MJ règle est la règle optionnelle `gages-taux-pct`, 100 % par défaut. L'équipement qu'il apporte peut se payer une fois, à l'embauche, à la part que fixe `gages-equipement-pct`, 0 % par défaut (valeur maison, #7875). Une rencontre marquée dangereuse par son auteur fait tester le Commandement du meneur à son ouverture ; l'échec double la paie de la semaine (arbitrage du 2026-12-01, #5222).
 
 **Écart de la table.** La table suit le barème sur cinq lignes. Le Docteur en médecine fait exception : 5/– × 24 = 6 CO, quand la table dit 5 CO (`LDB 75 l.15-22`). Le barème suit le texte.
 

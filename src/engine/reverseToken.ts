@@ -55,7 +55,7 @@ import { peutDepenserLaChance } from './fortune';
 import { varierLaReserve } from './talentEffects';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanDe, regleDElanJoue } from './elan';
-import { weaponSkillId } from './combat';
+import { avantageCompteAuTest, weaponSkillId } from './combat';
 import { competenceDeGain } from './careerSlots';
 import { groupMatch } from './groups';
 import { passiveMods, passivePartLine } from './trauma';
@@ -99,9 +99,7 @@ function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery, cat: 
 }
 
 /** Le contexte, la Caractéristique et la Compétence d'une source d'inversion couvrent-ils le Test `q` de `c` ? */
-function sujetCouvert(c: Combatant, vise: Pick<JetonDInversion, 'contexte' | 'characteristic' | 'competenceDeGain' | 'skill' | 'competences' | 'domaines'>, q: ReverseQuery, cat: Catalogue): boolean {
-  if (vise.domaines && !(q.domaine && vise.domaines.includes(q.domaine))) return false;
-  if (vise.competences && !(q.skill && vise.competences.includes(q.skill.id))) return false;
+function sujetCouvert(c: Combatant, vise: Pick<JetonDInversion, 'contexte' | 'characteristic' | 'competenceDeGain' | 'skill'>, q: ReverseQuery, cat: Catalogue): boolean {
   if (vise.contexte != null && !contexteTenu(vise.contexte, q, cat) && !(vise.contexte === 'rencontreDExpedition' && q.suiteDeRencontre)) return false;
   if (vise.characteristic != null && vise.characteristic !== caracDuTest(c, q, cat)) return false;
   if (vise.competenceDeGain && !competenceDeGain(c, cat)?.options.some((o) => o.optionId !== undefined && refCouvre({ id: o.optionId, ...(o.spec ? { spec: o.spec } : {}) }, q.skill ?? {}))) return false;
@@ -125,14 +123,6 @@ export function sourceDuPassif(m: PassiveMod, sens: SensDuJeton, cat: Catalogue)
   return { label, famille: 'jet', ref, sens, cause: ref ? `${ref.category}/${ref.id}` : label };
 }
 
-/** Le jeton ajoute-t-il d'office des DR ou des points de d100 au Test (`dr`, `de`) ? */
-export const ajouteAuTest = (tok: Pick<JetonDInversion, 'dr' | 'de'>): boolean => tok.dr !== undefined || tok.de !== undefined;
-
-/** Les effets de `c` qui ajoutent au Test `q` (`ajouteAuTest`) : ceux que nul Test n'a pris, ou les `entame`s, que le
- *  Test en cours a pris. VDM 05 l.435, l.486 */
-export const apportsAuProchainTest = (c: Combatant, q: ReverseQuery, entame: boolean, cat: Catalogue): ActiveEffect[] =>
-  effetsAgissants(c).filter((e) => e.reverseToken && ajouteAuTest(e.reverseToken) && !!e.reverseToken.entame === entame && tokenMatches(c, e.reverseToken, q, cat));
-
 /** Rang d'un jeton : le payant en dernier, l'illimité d'abord (rien ne se brûle), puis contexte ou cible, Compétence, Spécialisation. */
 function specificite(tok: JetonDInversion): number {
   return (tok.coutEnChance === undefined ? 0 : -16) + (tok.illimite ? 8 : 0) + (tok.contexte != null || tok.cible ? 4 : 0) + (tok.skill != null || tok.characteristic != null || tok.competenceDeGain ? 2 : 0) + (tok.skill?.spec != null ? 1 : 0);
@@ -150,7 +140,7 @@ function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue, { unique
   for (const porteur of [c, ...(q.allies?.() ?? []).filter((a) => a.id !== c.id && !a.dead)]) {
     for (const effet of effetsAgissants(porteur)) {
       const jeton = effet.reverseToken;
-      if (!jeton || jeton.sens || ajouteAuTest(jeton) || jeton.comptePour !== undefined || (unique && jeton.illimite) || (porteur !== c && !jeton.cessible)
+      if (!jeton || jeton.sens || jeton.comptePour !== undefined || (unique && jeton.illimite) || (porteur !== c && !jeton.cessible)
         || (jeton.coutEnChance !== undefined && !(rate && peutDepenserLaChance(porteur, jeton.coutEnChance, cat))) || !tokenMatches(c, jeton, q, cat)) continue;
       if (!best || specificite(jeton) > specificite(best.effet.reverseToken!)) best = { porteur, effet };
     }
@@ -256,7 +246,8 @@ export function applyReverse(c: Combatant, q: ReverseQuery, roll: number, cible:
 /** Le solde net des sources d'Avantage et de Désavantage de `c` à son Test `q` contre `cible`, et ses jetons de chaque
  *  polarité ; Avantage et Désavantage s'annulent source pour source. Les sources sont les jetons à `sens`
  *  (`JetonDInversion`), ceux d'inversion illimités là où inverser est l'Avantage du jet (`PolitiqueDuCoeur.inversion`), le
- *  Momentum du porteur à un Test de Corps à corps (`momentumAuCorpsACorps`), sauf celui que son geste dépense (`elanEngage`), ses privations, ses
+ *  Momentum du porteur à un Test de Corps à corps (`momentumAuCorpsACorps`), sauf celui que son geste dépense (`elanEngage`), ou
+ *  compté sans être gagné (`avantageCompteAuTest`), ses privations, ses
  *  États et celles que porte la cible (`Cible.sources`, où `sourcesDAvantage` verse les siennes), seules comptées sans
  *  porteur résolu (`c` à `null`) ; un porteur distrait (`estDistrait`) n'en compte aucune d'Avantage.
  *  CRB 024 l.50-54, l.144 ; CRB 037 l.13 ; CRB 021 l.199 */
@@ -265,7 +256,8 @@ export function soldeDuTest(c: Combatant | null, q: ReverseQuery, cible: Cible, 
   const inverseParAvantage = getTestPolicy(cat).inversion === 'avantage';
   const pour = sources.filter(({ reverseToken: j }) => j!.sens === 'avantage' || (!j!.sens && inverseParAvantage));
   const contre = sources.filter((e) => e.reverseToken!.sens === 'desavantage');
-  const momentum = c && regleDElanJoue('momentumAuCorpsACorps', cat) && q.skill?.id === weaponSkillId('melee') && elanDe(c) > (q.elanEngage ?? 0) ? 1 : 0;
+  const momentum = c && regleDElanJoue('momentumAuCorpsACorps', cat)
+    && ((q.skill?.id === weaponSkillId('melee') && elanDe(c) > (q.elanEngage ?? 0)) || avantageCompteAuTest(c, { skill: q.skill?.id }, cat) > 0) ? 1 : 0;
   const distrait = !!c && estDistrait(c);
   const deLaCible = (sens: SensDuJeton) => cible.sources.filter((s) => s.sens === sens).length;
   // CRB 037 l.57-67

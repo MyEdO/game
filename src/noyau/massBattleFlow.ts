@@ -64,7 +64,7 @@ import { inanimateCombatant } from '../engine/inanimate';
 import { applyOps } from '../engine/ops';
 import { bonus, effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { Equipe } from '../engine/relations';
+import { campOf, type Equipe } from '../engine/relations';
 import { jouerLeFlowDeLaCompagnie, jouerLesClotures } from './combatEffects';
 import { emitCombatEvent } from './combatEvents';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -967,7 +967,7 @@ function startBattleCombat(get: Get, set: Set, scene: ActivityDef): void {
 export function massBattleTrackHit(get: Get, set: Set, attacker: Combatant, target: Combatant): void {
   const mb = get().massBattle;
   if (!mb?.combatScene) return;
-  if (attacker.kind !== 'heros' || target.kind !== 'ennemi' || isStructure(target)) return;
+  if (campOf(attacker) !== 'groupe' || campOf(target) !== 'hostile' || isStructure(target)) return;
   const cs = mb.combatScene;
   const hitters = cs.hitters.includes(attacker.id) ? cs.hitters : [...cs.hitters, attacker.id];
   set({ massBattle: { ...mb, combatScene: { ...cs, hits: cs.hits + 1, hitters } } });

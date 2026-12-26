@@ -1,11 +1,12 @@
 /** Voler à Skeggi (MyEdO/game#7651) : les Gardes y veillent, plus ou moins selon le quartier ; un voleur pris en répond
- *  sans procès, par la correction ou les chaînes de Chain Rock ; il rejoint les jakkers du sterk.
+ *  sans procès, par la correction ou les chaînes de la Pierre aux Chaînes ; il rejoint les jakkers du sterk.
  *  Lustria 18 l.5, l.11-15 ; Lustria 21 l.61, l.91-93 ; DSLF 061 l.9-13 ; DSLF 084 l.13-33 */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade, draineEtapes, poseSurDeNonTombe } from '../../../src/noyau/cascade.testkit';
+import { detentionDe } from '../../../src/noyau/compagnies';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
@@ -54,7 +55,7 @@ describe('voler à Skeggi (MyEdO/game#7651)', () => {
     expect(['kings-hill', 'playa', 'fermes', 'pahuax'].map((lieu) => refus(voleurA(lieu), 'cambriolage') === null)).toEqual([true, true, true, false]);
   }, 60_000);
 
-  it('au même jet, une patrouille des Gardes est là à King’s Hill, et personne à la Playa', () => {
+  it('au même jet, une patrouille des Gardes est là à la Colline du Roi, et personne à la Playa', () => {
     const vu = (lieu: string) => {
       const banc = voleurA(lieu);
       pratiquer(banc.getState, lui(banc).id, 'cambriolage');
@@ -64,12 +65,12 @@ describe('voler à Skeggi (MyEdO/game#7651)', () => {
     expect([vu('kings-hill'), vu('playa')]).toEqual([true, false]);
   }, 60_000);
 
-  it('un délit Grave coûte la bourse et les chaînes de Chain Rock : un jour pour qui se bat bien, sept pour l’autre ; aucun procès', () => {
+  it('un délit Grave coûte la bourse et les chaînes de la Pierre aux Chaînes : un jour pour qui se bat bien, sept pour l’autre ; aucun procès', () => {
     const jours = [true, false].map((reussi) => {
       const banc = voleurA('kings-hill', true);
       const id = juger(banc, 'grave', reussi);
       const s = banc.getState();
-      const d = s.detenus.find((x) => x.heros.id === id)!;
+      const d = detentionDe(s, id)!;
       expect([toBrass(bourseOf(d.heros)), d.lieu]).toEqual([0, { lieu: 'chain-rock', etablissement: 'chaines' }]);
       return (d.terme! - s.gameTime) / (24 * 60);
     });

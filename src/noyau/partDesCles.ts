@@ -8,10 +8,19 @@ import type { PatchDeFlux } from './flowTypes';
 import type { DonneesDeSave } from './persistance/save';
 import type { ScheduledEffect } from './pendings';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
-import { avecLaCompagnie, compagnieDeLaPlace, compagnieParId, participantDeLaCompagnie, placeDuHeros, type EtatDesCompagniesEtPlaces } from './compagnies';
+import {
+  avecLaCompagnie,
+  compagnieDeLaPlace,
+  compagnieParId,
+  compagniesDuParticipant,
+  participantDeLaCompagnie,
+  placeDuHeros,
+  type EtatDesCompagniesEtPlaces,
+} from './compagnies';
 import { captifsEnJeu, type Garde } from './captifs';
 import { commandeLeLieu } from './garde';
 import { bandesDesJoueurs } from './sieges';
+import { bandesDuFait } from './vueDesBandes';
 import { joueurDe } from './succession';
 import { marquesDuMonde } from './monde/usable';
 import { garanti } from '../lib/garanti';
@@ -58,7 +67,7 @@ export const PART_DES_CLES = {
   flags: 'bande', explored: 'bande', personnesVues: 'bande', meneurChoisi: 'bande', journal: 'bande', reperesDuJournal: 'bande', clues: 'bande', dialogueHistory: 'bande',
   abattus: 'bande', combatsRapportes: 'bande', ambitionsSoldees: 'bande',
   objectives: 'bande', objectifsSoldes: 'bande', etapesFranchies: 'bande', ambitionsPrises: 'bande', placesDAmbition: 'bande',
-  bank: 'bande', favors: 'bande', pendingOrders: 'bande', rumeurs: 'bande',
+  bank: 'bande', favors: 'bande', pendingOrders: 'bande', rumeurs: 'bande', meteosDuCiel: 'bande',
   etatDeContagion: 'bande',
   lastUpkeepDay: 'bande', derniereAubeDeLaReserve: 'bande', lastNightDay: 'bande',
   merchantStocks: 'bande', etalsDuJour: 'bande', recherchesDuMilieu: 'bande', sitesVisites: 'bande', sceneInstances: 'bande', scenesNees: 'bande', fichesDesPnj: 'bande', objetsAuSol: 'bande', worldMap: 'bande',
@@ -67,7 +76,7 @@ export const PART_DES_CLES = {
   campaignDoc: 'monde', campaignSceneId: 'monde', contenuDuProjet: 'monde', chapitreDepuis: 'monde', clotureConsommee: 'monde',
   compagnieDuGroupe: 'monde', contratsOffertsAuGroupe: 'monde', exclusifsTenus: 'monde', personnagesTenus: 'monde', travelDayHours: 'monde', lieuOuvert: 'monde',
   etats: 'monde', identitesFigees: 'monde', tenants: 'monde', postesDesLieux: 'monde', ententes: 'monde', reputations: 'monde', accords: 'monde', pourparlers: 'monde', affiches: 'monde', candidats: 'monde', entreprises: 'monde', fretDesLieux: 'monde',
-  ravitaillementEchange: 'monde', mecenes: 'monde', ruinesAnnoncees: 'monde', blocus: 'monde', guetRenforce: 'monde', jungle: 'monde', villes: 'monde',
+  ravitaillementEchange: 'monde', mecenes: 'monde', ruinesAnnoncees: 'monde', blocus: 'monde', guetRenforce: 'monde', jungle: 'monde', villes: 'monde', terresDesLieux: 'monde',
   vessel: 'monde', remisesDeDocument: 'monde',
   modificateursDuMarcheDIntermede: 'monde', alterationsDuMarche: 'monde',
 
@@ -80,7 +89,7 @@ export const PART_DES_CLES = {
   corruptionQueue: 'partie', expositionsDesLies: 'partie', fateSaveQueue: 'partie', deferredUpkeepQueue: 'partie', suspendedCascades: 'partie', sequence: 'partie',
   actorAim: 'partie', actorMove: 'partie', actorAoe: 'partie', preemptAiming: 'partie',
   pendingOuverture: 'partie', pendingChapterRecap: 'partie', pendingTest: 'partie', pendingCorruption: 'partie', pendingAttack: 'partie',
-  pendingSiegeAim: 'partie', pendingDefense: 'partie', pendingRenounce: 'partie', pendingDisengage: 'partie', pendingInteract: 'partie',
+  pendingSiegeAim: 'partie', pendingZoneADeplacer: 'partie', pendingDefense: 'partie', pendingRenounce: 'partie', pendingDisengage: 'partie', pendingInteract: 'partie',
   pendingCast: 'partie', pendingExtendedTest: 'partie', pendingForceDoor: 'partie', pendingDesignationHeros: 'partie', pendingEtalLot: 'partie',
   pendingCascade: 'partie', pendingCastOpposition: 'partie', pendingHeal: 'partie', pendingSurgery: 'partie', pendingRest: 'partie',
   pendingCouncil: 'partie', pendingCleave: 'partie', pendingDualStrike: 'partie', pendingLogQueue: 'partie', pendingShipManeuver: 'partie',
@@ -111,6 +120,7 @@ const PORTEUR_DE_L_ENTREE = {
   favors: (f) => ({ heros: f.heroId }),
   pendingOrders: (o) => ({ heros: o.heroId }),
   rumeurs: (r) => ({ compagnie: r.porteur }),
+  meteosDuCiel: (m) => ({ compagnie: m.compagnie }),
   objectives: (o) => o.porteur,
   objectifsSoldes: (o) => o.porteur,
   etapesFranchies: (o) => o.porteur,
@@ -196,6 +206,19 @@ function seDit(fait: EtatDeJeu['faitsDuTour'][number]['fait'], connu: (id: strin
   return sujet !== undefined && connu(sujet.id);
 }
 
+/** Les faits `faits` qu'une bande apprend sous `ReglageDuTour.vue` : ceux qui ne nomment aucune compagnie, ou l'une des siennes ; un fait
+ *  né d'un autre suit son origine ; et ceux des rangs `requis`, leurs origines comprises. PUR. MyEdO/game#7875 */
+function faitsAppris(faits: EtatDeJeu['faitsDuTour'], sienne: (id: string) => boolean, requis: ReadonlySet<number>): EtatDeJeu['faitsDuTour'] {
+  const tous = new Set(requis);
+  for (const { rang, fait } of [...faits].reverse()) if (tous.has(rang) && 'origine' in fait) tous.add(fait.origine);
+  const appris = new Set<number>();
+  for (const { rang, fait } of faits) {
+    const bandes = bandesDuFait(fait);
+    if (tous.has(rang) || ('origine' in fait ? appris.has(fait.origine) : !bandes.length || bandes.some(sienne))) appris.add(rang);
+  }
+  return faits.filter(({ rang }) => appris.has(rang));
+}
+
 /** Les clés de `vue`, le monde `monde` lu par la bande du participant `participant` (`vuDeLaBande`), réduites à ce qui part
  *  chez elle : ce que portent les compagnies que `portee` admet, les captifs que gardent celles d'un joueur, ou le lieu qu'elles commandent, et ses fins, au participant local. Ses chasses à un absent
  *  (`chasseUnAbsent`), les échéances communes et les fins à venir restent au monde. PUR. */
@@ -209,6 +232,9 @@ export function clesFiltrees(monde: Jeu, vue: Jeu, participant: IdParticipantDeC
   const duParticipant = <V>(par: Record<IdParticipantDeCampagne, V>): Record<IdParticipantDeCampagne, V> => (participant in par ? { [PARTICIPANT_LOCAL]: par[participant] } : {});
   const parCompagnie = <T>(par: Partial<Record<IdDeCompagnie, T>>) => Object.fromEntries(Object.entries(par).filter(([id]) => portee(id)));
   const { tourDeCampagne: tour, chapitreDepuis: chapitre } = vue;
+  const faits = vue.faitsDuTour.filter(({ fait }) => seDit(fait, (id) => (compagnieParId(vue, id) ? portee(id) : sien(id))));
+  const trajets = parCompagnie(tour?.trajets ?? {});
+  const siennes = new Set(compagniesDuParticipant(monde, participant).map((c) => c.id));
   return {
     ...listes, detenus: [...listes.detenus, ...gardes],
     scheduledEffects: vue.scheduledEffects.filter((e) => (e.detenu === undefined ? sienne(e) : detenus.has(e.detenu))).map(({ participant: _sien, ...effet }) => effet),
@@ -220,8 +246,8 @@ export function clesFiltrees(monde: Jeu, vue: Jeu, participant: IdParticipantDeC
     chapitreDepuis: chapitre && { ...chapitre, vivants: chapitre.vivants.filter(sien), xpParHeros: Object.fromEntries(Object.entries(chapitre.xpParHeros).filter(([id]) => sien(id))) },
     entreprises: Object.fromEntries(Object.entries(vue.entreprises).filter(([, e]) => Object.keys(e.investi).every(sien))),
     mecenes: Object.fromEntries(Object.entries(vue.mecenes).filter(([, m]) => listes.favors.some((f) => f.id === m.faveur))),
-    faitsDuTour: vue.faitsDuTour.filter(({ fait }) => seDit(fait, (id) => (compagnieParId(vue, id) ? portee(id) : sien(id)))),
-    tourDeCampagne: tour && { ...tour, ordres: parCompagnie(tour.ordres), trajets: parCompagnie(tour.trajets) },
+    faitsDuTour: vue.reglageDuTour?.vue ? faitsAppris(faits, (id) => siennes.has(id), new Set([...Object.values(trajets).flatMap((x) => x?.faitDuDepart ?? []), ...(tour?.rencontres ?? []).map((r) => r.fait)])) : faits,
+    tourDeCampagne: tour && { ...tour, ordres: parCompagnie(tour.ordres), trajets },
   };
 }
 

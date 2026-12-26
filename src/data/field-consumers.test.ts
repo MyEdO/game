@@ -442,10 +442,29 @@ describe('DÉTERMINISME cross-OS — le rapport ne dépend pas du système de fi
   });
 
   it('le `.md` bâti sur le corpus en ordre INVERSÉ est BYTE-IDENTIQUE', () => {
-    const inverse = [...listProdFiles(join(ROOT, 'src'))].reverse();
-    const ecart = ecartDoc(buildFieldConsumersMd(inverse).md, rapport().md);
+    const entree = z.object({ id: z.string(), poids: z.number(), teinte: z.string() });
+    const definitions = [{ file: 'a.json', schema: z.array(entree) }, { file: 'b.json', schema: z.array(entree) }];
+    const lecteur = (json: string, type: string) => `import tout from './data/${json}.json'; import type { AData, BData } from './data/types';
+export const lignes = tout as ${type}[]; export const lire = (x: AData | BData) => [x.poids, x.teinte];`;
+    const sources = Object.entries({
+      'src/data/a.json': '[]',
+      'src/data/b.json': '[]',
+      'src/data/types.ts': 'export interface AData { id: string; poids: number; teinte: string } export interface BData { id: string; poids: number; teinte: string }',
+      'src/lecteurA.ts': lecteur('a', 'AData'),
+      'src/lecteurB.ts': lecteur('b', 'BData'),
+      'src/lecteurC.ts': lecteur('a', 'AData'),
+    });
+    const rendu = (dansLOrdre: typeof sources) => {
+      const session = virtualProgram(Object.fromEntries(dansLOrdre), { resolveJsonModule: true, allowSyntheticDefaultImports: true });
+      try {
+        return buildFieldConsumersMd(dansLOrdre.map(([p]) => join(VIRTUAL_ROOT, p)), { racine: VIRTUAL_ROOT, programme: session, definitions, grammaire: [] }).md;
+      } finally { session.dispose(); }
+    };
+    const direct = rendu(sources);
+    expect(direct, 'plusieurs lecteurs par champ, sinon l’ordre ne se verrait pas').toContain('| `poids` | 3 | `src/lecteurA.ts:2` |');
+    const ecart = ecartDoc(rendu([...sources].reverse()), direct);
     if (ecart !== '') expect.fail(`l'ordre des racines a fui dans le rendu — ${ecart}`);
-  }, 300_000);
+  });
 });
 
 /**
@@ -498,7 +517,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   SecondaryRef: ['quote'],
   SkillData: ['provenanceDeLaValeur', 'specsOpen'],
   SourceRef: ['note'],
-  SpellData: ['editionExclusive'],
+  SpellData: ['coeur', 'editionExclusive'],
   StructureData: ['enc', 'encLimit'],
   TalentData: ['codexOnly', 'editionExclusive', 'grantSpecGroups', 'specsOpen'],
   TerrainDef: ['bordDuMonde', 'coqueDeNavire'],
@@ -520,6 +539,7 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'BookData.titresCites': 'lu sous la vue `EntreeDeLivre` par `titresCitesPar` (`src/data/schemas/source/renvoi.ts`)',
   'CareerData.coeur': 'lu sous la vue structurelle `{ source, coeur }` par `coeurDeLEntree` (`src/data/schemas/catalogue/catalogue.ts`), qui sert `offertASonEdition` et `sousLEdition` (#6168)',
   'TalentData.editionExclusive': 'lu sous la vue structurelle `EntreeEditee` par `entreeDeLEdition` (`src/data/schemas/catalogue/catalogue.ts`), qui sert le Codex, `learnOptionWith` et les carrières (#7066)',
+  'SpellData.coeur': 'lu sous la vue structurelle `{ source, coeur }` par `coeurDeLEntree` (`src/data/schemas/catalogue/catalogue.ts`), qui sert l’offre des Sorts (`sortDeLEdition`, #7492)',
   'SpellData.editionExclusive': 'lu sous la vue structurelle `EntreeEditee` par `entreeDeLEdition` (`src/data/schemas/catalogue/catalogue.ts`), qui sert l’offre des Sorts (`sortDeLEdition`, #7055)',
   'CreatureData.provenanceDesMilieux': 'provenance des milieux, exigée au schéma (`exigerLesProvenances`) ; lue avec eux par le tirage de rencontre (MyEdO/game#6553)',
   'DetailRecipe.courses': 'lu sous la vue apparence de structure par la teinte du joint (`wallPartColor`, `src/noyau/monde/volume/structures.ts`) et en Python par l’outillage d’arête (`scripts/personnage-3d/arete/apparences.py`)',

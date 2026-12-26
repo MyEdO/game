@@ -14,6 +14,9 @@ import type { CascadeStep } from './pendings';
 import type { Combatant } from '../engine/types';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { regle } from '../data/schemas/catalogue/catalogue';
+import { applyOps } from '../engine/ops';
+import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { recomputeLoadout } from '../engine/items';
 import { evaluateTest, extendedTestStep, cibleDuTest } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { refusPersonneNePeutTenter } from '../engine/skills';
@@ -46,6 +49,7 @@ const seaMap: WorldMap = {
   routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
 };
 
+const EXPLOSION = STEAM_BREAKDOWNS.find((b) => b.compartmentDamage != null)!.id;
 const entry = (id: string) => STEAM_BREAKDOWNS.find((b) => b.id === id)!;
 
 describe('Panne de Vapeur — déclenchée par le Test de Progression (MDG 12 l.315 ; LDB 12 l.25-28)', () => {
@@ -148,6 +152,18 @@ const milles = (rounds: number, minutes = 0, allure = 0): number =>
 const drDe = (etapes: readonly CascadeStep[]): number => etapes[etapes.length - 1].result!.sl;
 
 describe('Panne de Vapeur — chaque dé est une étape de la journée (MDG 12 l.315-354)', () => {
+  it.each([[false, 12, 0], [true, 0, 12 - 2 * 3]] as const)('l’explosion du compartiment, la personne au moteur gardée par un Martyr : %s (MDG 12 l.351-354 ; LDB 43 l.107)', (gardee, auMoteur, auPretre) => {
+    const moteur = () => engineerOf(get().party, get().catalogue)!;
+    const perdues = (id: string): number => { const c = get().party.find((h) => h.id === id)!; return c.wounds.max - c.wounds.current; };
+    jusquALaPanne(EXPLOSION, 'mer-panne-de-vapeur');
+    const [m, pretre] = [moteur(), get().party[0]];
+    for (const c of [m, pretre]) { c.wounds = blessuresDeBase(30); c.items = []; recomputeLoadout(c, get().catalogue); }
+    pretre.characteristics.endurance = 30;
+    if (gardee) applyOps(m, [{ op: 'martyr', ajoutAuBE: { bonusOf: 'endurance' } }], { idNeuf: idsDeTest, caster: pretre, auteurId: pretre.id, defaultDurationRounds: 3, catalogue: get().catalogue, now: get().gameTime });
+    avanceEtapeCascade(get, () => 50);
+    expect([perdues(m.id), perdues(pretre.id)]).toEqual([auMoteur, auPretre]);
+  });
+
   it('« Moteur broute » : M − 3 pendant les Rounds du dé', () => {
     const { etapes, perdus } = jouerLaPanne('moteur-broute', (st) => (st.de ? 6 : 1));
     expect(etapes.map((st) => [st.kind, st.worldOwner, st.de?.result?.total])).toEqual([['mer-panne-de-vapeur-duree', true, 6]]);

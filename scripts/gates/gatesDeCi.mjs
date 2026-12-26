@@ -68,16 +68,17 @@ export const JOB_DE_BRANCHE = 'branche'
  *  hors brouillon (#5041, en tête de `suite.yml`). */
 export const JOB_DE_LA_SUITE = 'suite'
 
-/** Condition d'événement EXACTE de niveau JOB (`if:`) d'un job de `ci.yml`, par course (#3412, #5041) : hors de
- *  sa course, le job est sauté sans prendre de runner et rend « Success ». Garde :
+/** Condition d'événement EXACTE de niveau JOB (`if:`) d'un job de `ci.yml`, par course (#3412, #5041) : la
+ *  course d'essai (`workflow_dispatch`, en tête de `ci.yml`) joue celles de branche et de file, sans la suite ; hors de sa course, le job est sauté sans prendre de runner et rend « Success ». Garde :
  *  `scripts/ops/ruleset-main.test.mjs`. */
 export const SI_DE_COURSE = Object.freeze({
-  branche: "${{ github.event_name == 'push' }}",
-  file: "${{ github.event_name == 'merge_group' }}",
+  branche: "${{ github.event_name != 'merge_group' }}",
+  file: "${{ github.event_name != 'push' }}",
+  suite: "${{ github.event_name == 'merge_group' }}",
 })
 
 /** La course (clé de `SI_DE_COURSE`) du job `job` de `ci.yml`. PURE. */
-export const courseDuJob = (job) => job === JOB_DE_BRANCHE ? 'branche' : 'file'
+export const courseDuJob = (job) => job === JOB_DE_BRANCHE ? 'branche' : job === JOB_DE_LA_SUITE ? 'suite' : 'file'
 
 /**
  * Jobs de `ci.yml` dont les steps ne se rejouent PAS localement, avec leur raison. Nominatif : un

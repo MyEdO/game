@@ -10,11 +10,14 @@
  * qui frappe) — donc « Force de la source » = sa Force.
  */
 import { posteDeLaBataille } from './monde/shipPostes';
+import { voileDuLieu } from './meteoDuLieu';
 import { campOf, effectivelyHostile, estPersonnageJoueur } from '../engine/relations';
 import { groupesPercus } from '../engine/groups';
 import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
 import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
 import { maxBy } from '../engine/pick';
+import { isFromSpell } from '../engine/dispel';
+import type { SpellData } from '../data';
 import { nomDe } from '../engine/nom';
 import { t as tr } from '../i18n';
 import { elanDe } from '../engine/elan';
@@ -37,13 +40,14 @@ import {
   type Main,
   type ActiveEffect,
 } from '../engine/types';
-import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import type { MatiereDObjet } from '../data/schemas/grammaire/valeurs';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import {
   auteurDeLEffet,
   cleDeDe,
+  ctxDeLaDuree,
   type DemandeDe,
   type GameOp,
   type OpsCtx,
@@ -72,6 +76,7 @@ import {
   reecrireFlow,
   walkFlow,
   flowLitLaCondition,
+  flowOuJetteLAuteur,
   evalCondition,
   EMPTY_FLOW,
   lierLesTirages,
@@ -79,7 +84,7 @@ import {
 } from '../engine/flowCore';
 import { argumentDeLObjet } from '../engine/argumentDeLObjet';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
-import { tenuEnPleineLumiere } from './visionState';
+import { faitsDuLieu } from './faitsDuLieu';
 import { cleDuDonDeQualite } from '../engine/passifsDObjet';
 import { viseParLePassif } from '../engine/enversDuPassif';
 import { armureUtilisable, donsRetenus, pieceEtendue, qualitesEnVigueur, qualitesQuiServent } from '../engine/pieceDArmure';
@@ -92,6 +97,8 @@ import {
 } from '../engine/items';
 import { estUnCoupCritique, type OrigineCritique } from '../engine/critical';
 import { pionsIgnores } from '../engine/combatFeatures/dispatch';
+import { hasActiveFlag } from '../engine/activeFlags';
+import { traitTu } from '../engine/grantedTraits';
 import {
   isOutOfAction,
   combatTestPenalty,
@@ -116,7 +123,7 @@ import {
 import { actesDeFoiDe, aUneFauteARacheter, commandementsDe, penitencesDe, culteDe, TEST_DE_PRIERE } from '../engine/magic';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { lieuDuGroupe } from './worldMap';
-import { pushDie, surfaceDuChoix, surfaceOf } from './rollSeam';
+import { pushDie, surfaceDuChoix, surfaceDuJet } from './rollSeam';
 import { ouiOuNon } from './noeudDeChoix';
 import { rollSansPilote } from './testSansFenetre';
 import { battleRng } from './battleRng';
@@ -126,20 +133,13 @@ import { jaugesDuPorteur, tientLaJauge } from '../engine/jauges';
 import { auteurDeLActe } from './mount';
 import { autresDuLien, actorIn, inBattleId, porteurParId, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { touchActors } from './combatOrParty';
-
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { engagesDe, isEngagedWith, isEngaged, resteEngageAuRoundSuivant } from '../engine/engagement';
+import { engagesDe, isEngagedWith, resteEngageAuRoundSuivant } from '../engine/engagement';
 import { cranDeTaille } from '../engine/size';
-import { distanceEntre, porteeEnCases } from '../engine/grid';
+import { porteeEnCases } from '../engine/grid';
 import { effetsDesAttributs } from '../engine/domainAttributes';
-import type { SpellData } from '../data';
-import {
-  pointDeVueDe,
-  tileSeenByFoe,
-  distanceDeCombat,
-} from './monde/lineOfSight';
+import { distanceDeCombat } from './monde/lineOfSight';
 import { combatantsWithinRadius } from './monde/combatGeometry';
-import { voileDuLieu } from './meteoDuLieu';
 import { echelleDe } from '../geometry/grid';
 import { isHeld } from '../engine/capabilities';
 import { activeSymptoms } from '../engine/disease';
@@ -152,13 +152,12 @@ import { contexteDuJet, difficulteDeLArg, type JetDeTest } from '../engine/tests
 import { contexteDesEtats, rawCombatTestBase } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
-import { cibleEnVue, isAfflictionActive, type CibleEnVue, type PsychAffliction } from '../engine/psychology';
+import { afflictionsDe, cibleEnVue, isAfflictionActive, type CibleEnVue, type PsychAffliction } from '../engine/psychology';
 import { estCibleType } from '../engine/psych/ciblage';
 import { sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
 import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
 import { determinationDe, effectiveTalents, resolveMax } from '../engine/talentEffects';
 import { niveauDuTalent } from '../engine/talentsPossedes';
-import { conditionCtxDe } from './bourseFlow';
 import {
   comptePorteursDeSuite,
   confierLaSuite,
@@ -173,6 +172,7 @@ import { alliesAuContactParmi } from './combat/surnombre';
 import { buildActorView, sortsDesEtatsDe } from '../engine/actorView';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
+import { invocationsEnScene } from './summonFlow';
 import {
   ancreDuDeclencheur,
   applyTriggeredTestBranch,
@@ -186,9 +186,12 @@ import {
 } from './combat/triggeredTest';
 import {
   effetsAgissants,
+  quiSEcoule,
   sourceSuspended,
+  tempsSuspendu,
   traitSuspendu,
 } from '../engine/suspension';
+
 
 /** TAGUE des effets authorés de l'ENTITÉ dont ils sont tirés — « les GameOps sont rattachés à quelque
  *  chose » (arbitrage user 2026-07-18). Cette identité voyage jusqu'à l'`OpsCtx` du dispatch, où
@@ -244,6 +247,7 @@ export function effectSourcesOf(
   actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): TriggerSource[] {
+  if (tempsSuspendu(actor)) return sourcesDesEffetsActifs(actor);
   const out: TriggerSource[] = [];
   if (weapon?.onHitEffects?.length) { const wid = weaponIdentity(weapon); out.push({ effects: withSource(weapon.onHitEffects, { kind: 'objet', id: wid }), cap: 1, key: `weapon:${wid}`, label: weapon.label }); }
   // #4202 ; #2967 ; ADE II 04 l.216 ; DPG 33 l.19
@@ -264,7 +268,7 @@ export function effectSourcesOf(
   }
   // Traits du porteur que rien ne suspend (EDOC 13 l.321), puis ceux que confère l'attaque de la touche (`Weapon.traitsConferes`, ZI 03 l.75, l.77) :
   // un Trait conféré ne tire qu'aux touches de l'attaque qui le confère.
-  out.push(...effetsDesTraits([...(actor.traits ?? []).filter((t) => !traitSuspendu(actor, t.id) && !sourceSuspended(actor, { category: 'traits', id: t.id })), ...(weapon?.traitsConferes ?? [])], cat));
+  out.push(...effetsDesTraits([...(actor.traits ?? []).filter((t) => !traitSuspendu(actor, t.id) && !traitTu(actor, t) && !sourceSuspended(actor, { category: 'traits', id: t.id })), ...(weapon?.traitsConferes ?? [])], cat));
   // L'argument et l'Indice de l'instance (`Taillade (1A)` → 1) PARAMÈTRENT les effets de la qualité comme l'arg/l'Indice
   // d'un Trait paramètrent les siens — MÊME `withArg`, mêmes gabarits, aucune voie parallèle.
   out.push(...sourcesDesDons(donsDeLArme));
@@ -294,7 +298,7 @@ export function effectSourcesOf(
 /** Les sources des effets actifs qu'une op `effetsDeclenches` a posés sur `actor` et qui agissent, leur provenance tamponnée à la pose.
  *  LRCC 23 l.245 ; CRB 065 l.56 */
 export const sourcesDesEffetsActifs = (actor: Combatant): TriggerSource[] =>
-  (actor.activeEffects ?? []).flatMap((e, i) => (e.effects?.length && effetsAgissants(actor).includes(e) ? [{ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label, actif: e }] : []));
+  (actor.activeEffects ?? []).flatMap((e, i) => (e.effects?.length && effetsAgissants(actor).includes(e) && quiSEcoule(actor).effet(e) ? [{ effects: e.effects.map((x) => ({ ...structuredClone(x), ...(e.spell ? { lanceurId: e.spell.casterId } : {}) })), cap: 1, key: `actif:${i}`, label: e.label, actif: e }] : []));
 
 /** Les règles optionnelles actives à effets déclenchés : chaque personnage joueur les porte. GMB 23 l.23 */
 function sourcesDesRegles(actor: Combatant, cat: Catalogue): TriggerSource[] {
@@ -419,7 +423,7 @@ function payerLActe(s: Jeu, c: Combatant, acte: ActeReconnu, cat: Catalogue): vo
  *  mène, ses Conditions tenues, à une op `corruptionExposure` ? ADE II 04 l.166, l.183 ; LDB 46 l.89 */
 export function exposeChaqueJour(get: Get, c: Combatant): boolean {
   const { campaignNarratif, gameTime, catalogue: cat } = get();
-  const cc = combatConditionCtx(c, { catalogue: cat, caster: c, now: gameTime }, () => conditionCtxDe(get()).monde);
+  const cc = combatConditionCtx(c, { catalogue: cat, caster: c, now: gameTime }, faitsDuLieu(get));
   return effectSourcesOf(c, objetDuNarratif(campaignNarratif, cat), undefined, cat).some(({ effects }) => effects.some((e) =>
     e.trigger === 'onHorloge' && estPeriodeDHorloge(e.tousLes) && 'jours' in e.tousLes && e.tousLes.jours === 1 && e.on === 'soi' && !walkFlow(e.flow, (n) => {
       if (n.kind === 'si') return evalCondition(n.condition, cc, cat) ? 'alors' : 'sinon';
@@ -459,11 +463,25 @@ export function utiliserLObjetPorte(get: Get, set: SetFn, porteur: Combatant, it
  *  `firePsychEffects`) injecte ses pions ; les KINDS « durs » (arme/trait/qualité/talent) n'en ont pas. */
 const isStatusSource = (s: TriggerSource): boolean => s.key.startsWith('cond:') || s.key.startsWith('psy:');
 
-/** Sources d'effets déclenchés NON-statut (Atouts d'arme → Traits → Qualités → Talents) — sous-vue de
- *  `effectSourcesOf`. Les États/psy ont leur propre dispatch (avec pions), d'où le filtre. Ordre RNG figé. */
-function sourcesHorsStatut(actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined, cat: Catalogue): TriggerSource[] {
-  return effectSourcesOf(actor, resolveTrapping, weapon, cat).filter((s) => !isStatusSource(s));
+/** Effets déclenchés NON-statut (Atouts d'arme → Traits → Qualités → Talents) — sous-vue de `effectSourcesOf`, ceux de
+ *  chaque effet actif à part, avec lui, les autres à plat. Les États/psy ont leur propre dispatch (avec pions), d'où le
+ *  filtre. Ordre RNG figé. */
+function effectsOf(actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined, cat: Catalogue): Pick<TriggerSource, 'effects' | 'actif'>[] {
+  const lots: Pick<TriggerSource, 'effects' | 'actif'>[] = [];
+  for (const { effects, actif } of effectSourcesOf(actor, resolveTrapping, weapon, cat).filter((s) => !isStatusSource(s))) {
+    const dernier = lots[lots.length - 1];
+    if (lots.length && !dernier.actif && !actif) dernier.effects = [...dernier.effects, ...effects];
+    else lots.push({ effects, actif });
+  }
+  return lots;
 }
+
+/** Ce que l'effet actif `e` transmet à ce que ses effets déclenchés posent : sa durée restante et le Sort qui l'a posé.
+ *  LDB 46 l.119, l.160 */
+export const sortDeLEffet = ({ duration, spell, sourceSpellId }: ActiveEffect): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'defaultDuree' | 'sourceSpell' | 'sourceSpellId'> => ({
+  ...ctxDeLaDuree(duration),
+  ...(spell ? { sourceSpell: spell } : {}), ...(sourceSpellId ? { sourceSpellId } : {}),
+});
 
 /** Une SOURCE d'effets déclenchés du combattant, AVEC son identité (`key`) et son plafond (`cap`) —
  *  nécessaires aux ATTAQUES GRATUITES (imputation /Round par source ; plafond par source). `stacks` = pions
@@ -499,15 +517,18 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
   if (on === 'soi') return { cibles: [actor] };
   if (on === 'victime') return { cibles: victim ? [victim] : [] };
   if (on === 'maitre') return { cibles: possessionEnJeu(get(), actor.id) ? autresDuLien(get(), actor) : [] };
-  const battle = get().battle;
+  const { battle } = get();
+  if (on === 'invocation') { // LSS 55 l.49 ; ADE3 64 l.27
+    return { cibles: [...(battle?.combatants ?? []), ...invocationsEnScene(get())].filter((c) => c.summon?.byId === actor.id && (source?.kind === 'sort' || source?.kind === 'priere') && c.summon.spellId === source.id) };
+  }
   if (!battle) return { cibles: [] };
   if (on === 'cavalier') return { cibles: battle.combatants.filter((c) => c.id === actor.riderId) };
   if (on === 'empoigne') { // les adversaires EMPOIGNÉS par le porteur (`grapplingWith`) — la victime absorbée
     const held = new Set(actor.grapplingWith ?? []);
     return { cibles: battle.combatants.filter((c) => held.has(c.id)) };
   }
-  if (on === 'invocation') { // LSS 55 l.49
-    return { cibles: battle.combatants.filter((c) => c.summon?.byId === actor.id && source?.kind === 'sort' && c.summon.spellId === source.id) };
+  if (on === 'porteurs') { // HEPG 42 l.197
+    return { cibles: battle.combatants.filter((c) => source?.kind === 'sort' && c.activeEffects?.some((e) => isFromSpell(e, source.id, actor.id))) };
   }
   if (on === 'temoins') {
     const { scene } = get();
@@ -557,7 +578,7 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
     const candidats = combatantsWithinRadius(get().scene, center.pos, center.altitude, radius, battle.combatants,
       (c) => (c.id === inclus || (c.id !== center.id && c.id !== actor.id)) && !isOutOfAction(c, cat)
         && (inner === undefined || dist(c) > inner)
-        && (!parmi || evalCondition(parmi, combatConditionCtx(c, { caster: actor, catalogue: cat }), cat)),
+        && (!parmi || evalCondition(parmi, combatConditionCtx(c, { caster: actor, centreDeZone: center.pos, catalogue: cat }, faitsDuLieu(get)), cat)),
       (_ctr, c) => dist(c));
     if (!on.auHasard || candidats.length < 2) return { cibles: candidats };
     return {
@@ -574,6 +595,8 @@ export interface TriggerCtx {
   /** Le Sort dont l'attribut se joue, sa durée et son identité dissipable : versés aux seuls effets qui lisent `sortEnJeu`.
    *  CRB 071 l.507 ; CRB 074 l.11, l.39 */
   sort?: () => Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'sourceSpell' | 'sourceSpellId'>;
+  /** L'effet actif qui porte ces effets (`TriggerSource.actif`) : ce qu'ils posent en hérite (`sortDeLEffet`). LDB 46 l.119, l.160 */
+  actif?: ActiveEffect;
   victim?: Combatant; weapon?: Weapon; margin?: number; woundsDealt?: number;
   /** Le jet pour toucher de la touche (`OpsCtx.jet`). */
   jet?: JetPourToucher;
@@ -585,7 +608,9 @@ export interface TriggerCtx {
   candidats?: readonly string[];
   /** Blessures que la victime reçoit de la touche (`OpsCtx.blessuresRecues`). CRB 086 l.262 */
   blessuresRecues?: number;
-  /** Indice de l'attaque naturelle d'une MANŒUVRE — alimente les Formula `{indiceOf}` (Dégâts en GameOp). */
+  /** Les défenses de la victime contre cette attaque (`OpsCtx.defenses`). ADE II 04 l.481 ; LSS 42 l.65 */
+  defenses?: OpsCtx['defenses'];
+  /** Indice de l'attaque naturelle d'une MANŒUVRE, ou NI du Sort dont l'attribut se joue (TOS 28 l.11 ; CCF 14 l.29) — alimente les Formula `{indiceOf}` (Dégâts en GameOp). */
   indice?: number;
   /** Nombre de PIONS de l'État qui déclenche un `effects: onRoundEnd` — alimente les Formula `{stacks:'self'}`
    *  (Empoisonné « 1 PB/pion »). Posé par `fireConditionEffects`. */
@@ -614,7 +639,7 @@ export interface TriggerCtx {
   /** Faits de l'arme qui touche ou attaque le porteur (`onHitTaken`, `onAttacked`), jamais l'arme elle-même, qui ferait d'elle une source
    *  d'effets du porteur : sa matière et le contact du corps (`natural` ou mains nues) alimentent la Condition
    *  `armeAdverse` ; sa main (`Weapon.hand`). LRCC 23 l.245 */
-  matiereAdverse?: MatiereDArmure;
+  matiereAdverse?: MatiereDObjet;
   contactDuCorps?: boolean;
   mainAdverse?: Main;
   /** Groupe de l'arme du coup (`groupeDeLArme`), aussi à `onCrit` — alimente la Condition `armeDuGroupe`. CRB 086 l.232-234 */
@@ -623,9 +648,6 @@ export interface TriggerCtx {
    *  `startleCause` (exemption Dressé : Guerre ignore les bruits, Magie ignore la magie). Posé par les
    *  émetteurs `onStartled` (arme à feu/Explosion → 'noise' ; incantation → 'magic'). */
   startleCause?: 'noise' | 'magic';
-  /** Un adversaire vivant est-il dans la Ligne de Vue du porteur — alimente la Condition Flow `foeInLoS`
-   *  (sortie de Frénésie, fuite/récupération du Brisé). Si absent, calculé sur la `battle` au déclenchement. */
-  foeInLoS?: boolean;
   /** L'instance d'affliction psychologique dont les effets sont joués — posée par `firePsychEffects`. */
   affliction?: PsychAffliction;
   /** L'effet entre au pool des pertes de fin de Round entre Conditions (`OpsCtx.pertesDeFinDeRound`). */
@@ -656,6 +678,9 @@ export interface TriggerCtx {
   /** TYPE de l'attaque courante (`weapon.type` : 'melee'/'distance') — filtre les effets `onHit`/`onKill`
    *  dont `attackType` ne le matche pas. Posé par les émetteurs onHit/onHitTaken/onAttacked/onKill. */
   attackType?: 'melee' | 'distance';
+  /** Le Sort abouti d'`onCastResolved` — filtre les effets `domaines` —, ou celui de l'Imparfaite d'`onMiscast` — filtre les effets
+   *  `surLeSortOuvert`. */
+  sortLance?: { id: string; domainId?: SpellData['domainId'] };
   /** D'où naît la Blessure critique (`onCrit`) — filtre les effets `coupCritique` par `estUnCoupCritique`. */
   origine?: OrigineCritique;
   /** Le Critique ne pose aucune Blessure critique (`onCrit`) — seuls les effets `coupCritique` s'exercent.
@@ -704,7 +729,7 @@ export function faitsDeLArmeAdverse(weapon: Weapon, cat: Catalogue): Pick<Trigge
  *  toujours (`resolveInlineFlowTest`) : une branche de jet muette n'est jamais acceptable. */
 function resoudreSansRouteur(t: Combatant, actor: Combatant, flow: Flow, ctx: OpsCtx, get: Get, set?: SetFn): EntreeDuJournal[] {
   if (flow.kind === 'test' || !flowHasChoiceSeulement(flow)) return resolveInlineFlowTest(t, actor, flow, ctx, get, set);
-  return runPureFlowLines(t, actor, flow, ctx, () => conditionCtxDe(get()).monde);
+  return runPureFlowLines(t, actor, flow, ctx, faitsDuLieu(get));
 }
 
 /** Le Flow ne doit son caractère interactif qu'à des nœuds `choix` (aucun `test` à jouer). */
@@ -719,7 +744,8 @@ function flowHasChoiceSeulement(flow: Flow): boolean {
     case 'repartition': return !flow.effets || flowHasChoiceSeulement(flow.effets);
     case 'sequence': return flow.etapes.every(flowHasChoiceSeulement);
     case 'si': return flowHasChoiceSeulement(flow.alors) && (flow.sinon ? flowHasChoiceSeulement(flow.sinon) : true);
-    case 'pourChaque': return flowHasChoiceSeulement(flow.faire);
+    case 'pourChaque':
+    case 'repeter': return flowHasChoiceSeulement(flow.faire);
   }
 }
 
@@ -732,13 +758,13 @@ function flowHasChoiceSeulement(flow: Flow): boolean {
  *  (`routeTriggeredTest(get, set, t, actor, …)`). */
 function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx: OpsCtx, get: Get, set?: SetFn): EntreeDuJournal[] {
   if (flow.kind !== 'test') throw new Error('resolveInlineFlowTest: nœud non-`test` (un test enfoui exige un routeur cadence-aware).');
-  const ft = avecLeContexteDEtat(flow).test;
+  const ft = avecLeContexteDEtat(flow, catalogueDu(ctx)).test;
   // GATE (op-level groupes + Condition générique `gate`) + difficulté DYNAMIQUE (`difficultyBy`) :
   // SOURCE UNIQUE partagée avec la voie cascade (`resolveFlowTest`). Le `ConditionCtx` est construit de la
   // géométrie d'arène déjà injectée dans `ctx` par le dispatcher (Brisé : caché/Engagé/proximité). Gate
   // fermée ⇒ no-op (ni jet ni branche, comme `onlyGroups` — un Test top-level n'a pas d'`after`).
   const cat = catalogueDu(ctx);
-  const cc = combatConditionCtx(c, ctx, () => conditionCtxDe(get()).monde);
+  const cc = combatConditionCtx(c, ctx, faitsDuLieu(get));
   const decision = resoudreFlowTest(ft, { cc, sujet: c, catalogue: cat });
   if (!decision.joue) return [];
   // `base` BRUT (sans pénalité d'État) + `combatTestPenalty` une SEULE fois (RAW : −10 d'Empoisonné/Sonné/
@@ -755,7 +781,7 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
     // Une branche que seul le walker de combat joue (op à crochet, op à dé) y passe dès que `set` est là. #5676
     return [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source), ...(set && brancheDuWalkerDeCombat(branch)
       ? applyTriggeredTestBranch(c, issue, { onSuccess: flow.reussite, onFail: flow.echec }, { get, set, opsCtx: { ...ctx, caster: porteur } })
-      : runPureFlowLines(c, porteur, branch, { ...ctx, caster: porteur, issue }, () => conditionCtxDe(get()).monde))];
+      : runPureFlowLines(c, porteur, branch, { ...ctx, caster: porteur, issue }, faitsDuLieu(get)))];
   }, {
     modifier: combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill?.id }, cat) + apports.value,
     dr: apports.dr, ...contexteDuJet(ft), set, tue: ctx.issueTue,
@@ -770,7 +796,7 @@ function engagedAdvantageGap(get: Get, actor: Combatant, cat: Catalogue): number
   if (!battle) return 0;
   const foes = engagesDe(actor, battle.combatants, cat).filter((e) => campOf(e) !== campOf(actor));
   if (!foes.length) return 0;
-  const compte = (e: Combatant): number => passiveMods(e, cat).reduce((n, { op }) => n + (op.op === 'avantageCompte' && viseParLePassif(op, { attaquant: e, cible: actor }, cat) ? op.amount : 0), elanDe(e));
+  const compte = (e: Combatant): number => passiveMods(e, cat).reduce((n, { op }) => n + (op.op === 'avantageCompte' && !op.attaque && viseParLePassif(op, { attaquant: e, cible: actor }, cat) ? op.amount : 0), elanDe(e));
   return Math.max(0, Math.max(...foes.map(compte)) - elanDe(actor));
 }
 
@@ -786,52 +812,19 @@ function engagedAdvantageLead(get: Get, actor: Combatant, cat: Catalogue): numbe
   return elanDe(actor) - Math.max(...foes.map((e) => elanDe(e)));
 }
 
-/** Un adversaire VIVANT est-il dans la Ligne de Vue de `actor` ? Géométrie d'arène (au-dessus de
- *  `lineOfSightCover`, fumées/zones bloquantes incluses) alimentant la Condition `foeInLoS` : sortie de
- *  Frénésie (LDB 21 l.35), fuite/récupération du Brisé (LDB 16 l.52). Hors combat / sans position = false. */
-export function hasFoeInLoS(get: Get, actor: Combatant): boolean {
-  const { battle, scene } = get();
-  if (!battle || !scene || !actor.pos) return false;
-  const cat = catalogueDu(get());
-  return !sourcesEnVue(battle, scene, voileDuLieu(get(), actor), actor, (f) => campOf(f) !== campOf(actor) && !isOutOfAction(f, cat), cat).next().done;
-}
-
-/** Les déclencheurs où le dispatcher pose le relevé d'arène du Round (`releveDeRound`) : `onRoundStart` (Condition
- *  `allieAuContact`, LDB 85 l.335) et `onRoundEnd` (géométrie du Brisé, LDB 16 l.54-56). */
-const DECLENCHEURS_DU_RELEVE_DE_ROUND: readonly EffectTrigger[] = ['onRoundStart', 'onRoundEnd'];
-
-/** GÉOMÉTRIE DE RÉCUPÉRATION du Brisé pour `actor`, lue par les Conditions `hiddenFromFoes`, `engaged` et `nearestFoe`
- *  (auto-retrait caché, gate du Test, difficulté par proximité ; LDB 16 l.54-56), partagée par le dispatcher et le
- *  collecteur des Tests de fin de Round (`collectRoundEndTestSteps`) :
- *  - `hiddenFromFoes` : aucun adversaire vivant ne voit l'acteur (sens foe→acteur, `tileSeenByFoe`), faux sans
- *    adversaire. LDB 16 l.56
- *  - `engaged` : l'acteur est Engagé. LDB 16 l.54
- *  - `nearestFoeDist` : distance (cases) à l'adversaire vivant le plus proche. LDB 16 l.54
- *  RNG-free → identique côté inline (ennemi/auto) et côté cascade (héros). Hors combat / sans position = neutre. */
-export function geometrieDuBrise(get: Get, actor: Combatant): { hiddenFromFoes: boolean; engaged: boolean; nearestFoeDist: number } {
-  const { battle, scene } = get();
-  if (!battle || !actor.pos) return { hiddenFromFoes: false, engaged: false, nearestFoeDist: Infinity };
-  const cat = catalogueDu(get());
-  const foes = battle.combatants.filter((e) => campOf(e) !== campOf(actor) && !isOutOfAction(e, cat) && e.pos);
-  const hiddenFromFoes = !!scene && foes.length > 0 && !tileSeenByFoe(scene, foes, pointDeVueDe(actor, actor.pos), (f) => voileDuLieu(get(), f), cat);
-  const nearestFoeDist = foes.length ? Math.min(...foes.map((e) => distanceEntre(echelleDe(scene), actor.pos!, e.pos!))) : Infinity;
-  return { hiddenFromFoes, engaged: isEngaged(actor, battle.combatants, cat), nearestFoeDist };
-}
-
-/** RELEVÉ D'ARÈNE DU ROUND pour `actor`, que le dispatcher pose aux `DECLENCHEURS_DU_RELEVE_DE_ROUND` : la géométrie du
- *  Brisé (`geometrieDuBrise`) et les alliés au contact (`alliesAuContactParmi`) de la Condition `allieAuContact`, en vues
- *  d'acteur À PLAT (sans accesseur), portables par le `meta` d'une étape différée. LDB 85 l.335 */
-export function releveDeRound(get: Get, actor: Combatant): ReturnType<typeof geometrieDuBrise> & { alliesAuContact: ActorView[] } {
+/** Les alliés au contact de `actor` (`alliesAuContactParmi`), relevé d'arène que le dispatcher pose au début du Round pour la
+ *  Condition `allieAuContact` : en vues d'acteur À PLAT (sans accesseur), portables par le `meta` d'une étape différée.
+ *  LDB 85 l.335 */
+export function releveDeRound(get: Get, actor: Combatant): ActorView[] {
   const etat = get();
   const { battle, scene } = etat;
   const cat = catalogueDu(etat);
-  const alliesAuContact = battle && actor.pos
+  return battle && actor.pos
     ? alliesAuContactParmi(scene, battle.combatants, actor, cat).flatMap((allie) => {
         const vue = buildActorView(allie, cat);
         return vue ? [{ ...vue }] : [];
       })
     : [];
-  return { ...geometrieDuBrise(get, actor), alliesAuContact };
 }
 
 /** Verdict `cibleEnVue` de l'instance `affliction` de `actor` parmi les sources en vue (combattants en Ligne
@@ -857,6 +850,9 @@ export function ciblesDeLEffet(
   if (eff.psych && eff.psych !== ctx.etatPsychologique) return aucune;
   // Filtre par TYPE d'attaque : un effet `attackType` ne réagit qu'à ce type.
   if (eff.attackType && eff.attackType !== ctx.attackType) return aucune;
+  if (eff.domaines && (!ctx.sortLance || (eff.source?.kind === 'sort' && eff.source.id === ctx.sortLance.id) || !eff.domaines.some((id) => id === ctx.sortLance!.domainId?.id))) return aucune;
+  if (eff.surLeSortOuvert && !actor.activeEffects?.some((e) => e.sortOuvert && e.sortOuvert.spell === ctx.sortLance?.id && e.source?.kind === eff.source?.kind && e.source?.id === eff.source?.id)) return aucune;
+  if (eff.parLeLanceur && (!eff.lanceurId || eff.lanceurId !== ctx.victim?.id)) return aucune;
   if (eff.coupCritique && !estUnCoupCritique(ctx.origine)) return aucune;
   if (ctx.sansBlessureCritique && !eff.coupCritique) return aucune;
   const cat = catalogueDu(get());
@@ -993,8 +989,8 @@ export function ouvrirLeDeDuCiblage(
 
 /** Les riders « à la touche » des attributs du lancement sur `cible` (`effetsDesAttributs`), un effet du Sort : joués par
  *  l'application par cible, une fois sa touche non ignorée, au DR et à la Localisation du lancer. LDB 48 l.106 ; LRCC 23 l.105 ; LDB 85 l.98 ; CRB 025 l.25 ; CRB 074 */
-export function riderDesAttributs(get: Get, set: SetFn, caster: Combatant, spell: SpellData, cible: Combatant, lancer: Pick<TriggerCtx, 'drDIncantation' | 'location' | 'sort'>): EntreeDuJournal[] {
-  return applyTriggeredEffects(get, caster, effetsDesAttributs(caster, spell, get().catalogue), 'onHit', { victim: cible, set, ...lancer });
+export function riderDesAttributs(get: Get, set: SetFn, caster: Combatant, spell: SpellData, cible: Combatant, lancer: Required<Pick<TriggerCtx, 'margin' | 'woundsDealt' | 'drDIncantation' | 'location' | 'sort'>>): EntreeDuJournal[] {
+  return applyTriggeredEffects(get, caster, effetsDesAttributs(caster, spell, get().catalogue), 'onHit', { victim: cible, set, indice: spell.cn ?? undefined, ...lancer });
 }
 
 /** CŒUR d'application : applique une LISTE d'effets `TriggeredEffect` de `actor` correspondant à
@@ -1017,11 +1013,8 @@ export function applyTriggeredEffects(
   // avec ses adversaires Engagés (Instable, LDB 85 l.177). Voyage dans l'opsCtx → Formula/Condition.
   const gap = ctx.engagedAdvantageGap ?? engagedAdvantageGap(get, actor, cat);
   const lead = ctx.engagedAdvantageLead ?? engagedAdvantageLead(get, actor, cat);
-  const foeInLoS = ctx.foeInLoS ?? hasFoeInLoS(get, actor);
-  // Relevé d'arène du Round (Brisé caché/Engagé/proximité, alliés au contact) — battle-aware, calculé UNE fois pour le
-  // porteur, et SEULEMENT aux déclencheurs de Round, les seuls qui le consomment (LDB 16 l.54-56 ; LDB 85 l.335 : la
-  // grammaire y borne `allieAuContact`), pour ne pas peser sur les déclencheurs d'attaque.
-  const geom = DECLENCHEURS_DU_RELEVE_DE_ROUND.includes(trigger) ? releveDeRound(get, actor) : undefined;
+  // Relevé d'arène du Round, au seul déclencheur dont la grammaire admet `allieAuContact`. LDB 85 l.335
+  const alliesAuContact = trigger === 'onRoundStart' ? releveDeRound(get, actor) : undefined;
   // Budget du tour qui s'achève, lu à sa fin seulement : le tour suivant le remet à zéro. TT 10 l.181
   const aBougeOuAgi = trigger === 'onTurnEnd' ? aBougeOuAgiCeTour(etat.battle, actor) : undefined;
   // Verdict de l'instance sur sa Cible en vue (Condition `cibleEnVue`), mesuré au premier effet qui joue.
@@ -1034,14 +1027,18 @@ export function applyTriggeredEffects(
     if (!eff || (eff.acte && estOffert(eff) && offreSansReponse(get(), actor, eff.acte))) continue;
     const ciblage = ciblesDeLEffet(get, actor, eff, trigger, { ...ctx, engagedAdvantageGap: gap });
     if ('cibles' in ciblage && !ciblage.cibles.length) continue;
+    // HEPG 42 l.137
+    const jeteur = eff.lanceurId && flowOuJetteLAuteur(eff.flow) ? porteurParId(get(), eff.lanceurId) ?? null : undefined;
+    if (jeteur === null || jeteur && isOutOfAction(jeteur, cat)) continue;
     // Le contexte de la touche (`woundsDealt`/`margin→sl`/`location`/`attackKind`) voyage dans l'opsCtx pour les Conditions `si`.
     const contexte = (): OpsCtx => {
       const auteurId = ctx.lanceur?.id ?? auteurDeLEffet(actor, eff.source);
-      const enPleineLumiere = flowLitLaCondition(eff.flow, 'enPleineLumiere') ? tenuEnPleineLumiere(etat, actor, cat) : undefined;
       const battle = get().battle;
       // L'échéance « fin du prochain Tour de l'auteur » se lit au Tour courant, pour les seuls effets qui la posent. CRB 021 l.63 ; CRB 021 l.199
       const tourDeLAuteur = flowPorteUneOp(eff.flow, (o) => 'jusquALaFinDuProchainTour' in o && !!o.jusquALaFinDuProchainTour) && tientLeTour(battle, auteurId);
-      return { catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: ctx.lanceur ?? actor, ...(ctx.victim ? { victime: ctx.victim } : {}), auteurId, round: battle?.round, now: ctx.now ?? get().gameTime, tourDeLAuteur, issue: ctx.margin === undefined ? undefined : issueDeMarge(ctx.margin), source: eff.source, causeDeLEvenement: ctx.cause, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, emplacement: ctx.emplacement, ...(ctx.drDIncantation !== undefined ? { drDIncantation: ctx.drDIncantation } : {}), jet: ctx.jet, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, enPleineLumiere, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, typesDesDegats: ctx.typesDesDegats, ...(ctx.maladresse ? { maladresse: ctx.maladresse } : {}), armeVisee: ctx.armeVisee, ...(ctx.objetUtilise === undefined ? {} : { objetUtilise: ctx.objetUtilise, crew: battle?.combatants }), sortDissipe: ctx.sortDissipe, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
+      return { catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: ctx.lanceur ?? actor, ...(ctx.victim ? { victime: ctx.victim } : {}), auteurId, round: battle?.round, now: ctx.now ?? get().gameTime, tourDeLAuteur, ...(trigger === 'onTurnStart' ? { tourQuiSOuvre: true } : {}), issue: ctx.margin === undefined ? undefined : issueDeMarge(ctx.margin), source: eff.source, causeDeLEvenement: ctx.cause, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, emplacement: ctx.emplacement, ...(ctx.drDIncantation !== undefined ? { drDIncantation: ctx.drDIncantation } : {}), jet: ctx.jet, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, typesDesDegats: ctx.typesDesDegats, ...(ctx.maladresse ? { maladresse: ctx.maladresse } : {}), armeVisee: ctx.armeVisee, ...(ctx.objetUtilise === undefined ? {} : { objetUtilise: ctx.objetUtilise, crew: battle?.combatants }), sortDissipe: ctx.sortDissipe, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
+        ...(ctx.defenses ? { defenses: ctx.defenses } : {}),
+        ...(ctx.actif ? sortDeLEffet(ctx.actif) : {}),
         ...(ctx.sort && flowLitLaCondition(eff.flow, 'sortEnJeu') ? ctx.sort() : {}),
         origineDuCoup: trigger === 'onCrit' || trigger === 'onCritSubi' ? 'critique'
           : ctx.attackType || trigger === 'onHit' || trigger === 'onHitTaken' || trigger === 'onToucheMalgreLaDefense' ? 'attaque' : undefined,
@@ -1067,7 +1064,7 @@ export function applyTriggeredEffects(
         else runCombatFlow({ get, set: ctx.set, target: t, caster: actor, label, opsCtx: flowCtx, freeAttack }, flowOffert(eff));
         continue;
       }
-      lines.push(...exercerSurLaCible(get, ctx.set, t, ctx.lanceur ?? actor, ciblage.eff, contexte(), ctx.deferInteractiveTest));
+      lines.push(...exercerSurLaCible(get, ctx.set, t, jeteur ?? ctx.lanceur ?? actor, ciblage.eff, { ...contexte(), ...(jeteur ? { caster: jeteur, auteurId: jeteur.id } : {}) }, ctx.deferInteractiveTest));
     }
   }
   return lines;
@@ -1091,7 +1088,7 @@ export function exercerSurLaCible(
     // `ciblesDeLEffet` n'admet qu'au porteur qui la tranche ; personne au pilotage / cadence auto → résolu INLINE (lignes RENDUES → sinkées dans le journal comme les dégâts).
     // Prédicat MIROIR de celui du collecteur : le décaler d'un côté PERD le Test (ni différé ni collecté)
     // ou le DOUBLE (inline + étape).
-    if (deferInteractiveTest) return eff.optional || surfaceOf(get, t.id) ? designee : [...designee, ...resoudreSansRouteur(t, actor, eff.flow, flowCtx, get, set)];
+    if (deferInteractiveTest) return eff.optional || surfaceDuJet(get, t.id) ? designee : [...designee, ...resoudreSansRouteur(t, actor, eff.flow, flowCtx, get, set)];
     // Le gain et l'entretien des États confient leur suite à la cascade pendant le Test.
     // Les effets opt-in passent par le même Flow de choix.
     if (set) {
@@ -1107,7 +1104,7 @@ export function exercerSurLaCible(
     runCombatFlow({ get, set, target: t, caster: actor, label: nomDeSource(flowCtx), opsCtx: flowCtx }, eff.flow);
     return designee;
   }
-  return [...designee, ...dansUnEvenement(() => runPureFlowLines(t, actor, eff.flow, flowCtx, () => conditionCtxDe(get()).monde))];
+  return [...designee, ...dansUnEvenement(() => runPureFlowLines(t, actor, eff.flow, flowCtx, faitsDuLieu(get)))];
 }
 
 /** Les `declenches` des sorts lancés dont dépend l'événement que vit `actor` : celui qui le cause (`ctx.cause`) et ceux qui
@@ -1140,10 +1137,9 @@ function declenchesDesSorts(get: Get, actor: Combatant, trigger: EffectTrigger, 
 export function fireTriggers(get: Get, actor: Combatant, trigger: EffectTrigger, ctx: TriggerCtx): EntreeDuJournal[] {
   const etat = get();
   const cat = catalogueDu(etat);
-  const sources = sourcesHorsStatut(actor, objetDuNarratif(etat.campaignNarratif, cat), ctx.weapon, cat);
-  const duLancer = (s: TriggerSource): number | undefined => s.actif?.drDIncantation;
-  const lines = applyTriggeredEffects(get, actor, sources.filter((s) => duLancer(s) === undefined).flatMap((s) => s.effects), trigger, ctx);
-  for (const s of sources) if (duLancer(s) !== undefined) lines.push(...applyTriggeredEffects(get, actor, s.effects, trigger, { ...ctx, drDIncantation: duLancer(s) })); // VDM 10 l.518
+  const lines = effectsOf(actor, objetDuNarratif(etat.campaignNarratif, cat), ctx.weapon, cat)
+    .flatMap(({ effects, actif }) => (effects.some((e) => e.trigger === trigger)
+      ? applyTriggeredEffects(get, actor, effects, trigger, { ...ctx, actif, ...(actif?.drDIncantation === undefined ? {} : { drDIncantation: actif.drDIncantation }) }) : [])); // VDM 10 l.518
   lines.push(...declenchesDesSorts(get, actor, trigger, ctx, cat));
   lines.push(...fireConditionEffects(get, actor, trigger, ctx)); // États dispatchés EXACTEMENT comme Traits
   lines.push(...firePsychEffects(get, actor, trigger, ctx)); // états PSY (Frénésie…) — MÊME folding générique
@@ -1216,6 +1212,11 @@ export function jouerLIssueChoisie(get: Get, set: SetFn, actorId: string, de: Co
   return source ? applyTriggeredEffects(get, c, source.effects, 'onIssueChoisie', { set, stacks: source.stacks }) : [];
 }
 
+/** ÉMETTEUR UNIQUE du délit que commet `c` (`commettre`, `noyau/justiceFlow.ts`), ou dont il répond : l'attaque d'un porteur d'État
+ *  à `delitDeLeFrapper`, à son auteur et à celui de l'État (`appliquerLaTouche`). GF p.120 ; LDB 43 l.281 */
+export const jouerLeDelit = (get: Get, set: SetFn, c: Combatant): EntreeDuJournal[] =>
+  entreesDe(get, set, () => fireTriggers(get, c, 'onDelit', { set }));
+
 /** Joue `emettre` sur le membre `heroId` relu de l'état, ses lignes au journal, et propage ce qu'il a changé. */
 export function accomplirLActe(get: Get, set: SetFn, heroId: string, emettre: (heros: Combatant) => EntreeDuJournal[]): void {
   const heros = actorIn(get(), heroId);
@@ -1266,24 +1267,30 @@ function fireStatusEffects(
  */
 export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProcessus()): TriggerSource[] {
   const out: TriggerSource[] = [];
+  if (tempsSuspendu(actor)) return out; // ADE3 47 l.57
+  const sansEffet = hasActiveFlag(actor, 'sansEffetDEtat');
   for (const cond of actor.conditions ?? []) {
     const d = entreeDe('etats', cond.id, cat);
+    if (!d?.effects?.length) continue;
     const blessent = pionsQuiBlessent(actor, cond.id, cat);
-    if (!d?.effects?.length || !blessent) continue;
     const reduce = pionsIgnores(actor, cond.id, 'finDeRound', cat);
     // Part DÉRIVÉE du pion (`derivedFrom.stacks`, socle #1599) : un fait passif vivant la porte, donc elle n'est ni
     // récupérable ni dissipable (`retireEtat` y est déjà inerte). D'un pion ENTIÈREMENT dérivé, seul le GAIN joue ses
     // effets : ceux de sa récupération rouleraient un Test qui ne peut rien lever (#1695, LDB 48 l.495 ; CRB 042 l.119).
     // Un pion NATIF posé par-dessus reste, lui, pleinement joué, sur sa part native seule.
     const derive = cond.derivedFrom?.stacks ?? 0;
-    const joues = derive >= (cond.value ?? 1) ? d.effects.filter(({ trigger }) => trigger === 'onGainCondition') : d.effects;
+    const natifs = (cond.value ?? 1) - derive;
+    // Des pions sans prise ne taisent que les Dégâts de l'État. LDB 85 l.134, l.174 ; VDM 13 l.510
+    const joues = (natifs <= 0 ? d.effects.filter(({ trigger }) => trigger === 'onGainCondition') : d.effects)
+      .filter(({ flow }) => blessent > 0 || !flowPorteUneOp(flow, (op) => op.op === 'wounds'));
     // CRB 042 l.73, l.103
     const aSonRound = joues.filter(({ tousLes }) => tousLes == null || estPeriodeDHorloge(tousLes) || ((cond.roundsDepuisLaPose ?? 0) > 0 && (cond.roundsDepuisLaPose ?? 0) % Math.max(1, valeurSansTirage(tousLes, actor, cat)) === 0));
     // LDB 18 l.120, l.150, l.179
-    const effects = pionsRetirables(actor, cond.id, false, cat) > 0 ? aSonRound : aSonRound.filter(({ trigger, flow }) =>
-      trigger !== 'onRoundEnd' || !flowPorteUneOp(flow, (op) => op.op === 'removeCondition' && op.id?.id === cond.id));
+    const leLeve = ({ flow }: (typeof aSonRound)[number]): boolean => flowPorteUneOp(flow, (op) => op.op === 'removeCondition' && op.id?.id === cond.id);
+    const agissants = sansEffet ? aSonRound.filter(leLeve) : aSonRound; // TT 11 l.310
+    const effects = pionsRetirables(actor, cond.id, false, cat) > 0 ? agissants : agissants.filter((e) => e.trigger !== 'onRoundEnd' || !leLeve(e));
     if (!effects.length) continue;
-    out.push({ effects: withSource(withArg(effects, difficulteDeLEtat(cond, cat)), { kind: 'etat', id: cond.id }), cap: 1, key: `cond:${cond.id}`, label: d.label ?? cond.id, stacks: Math.max(0, blessent - derive - reduce), ...(d.condition ? { condition: true as const } : {}) });
+    out.push({ effects: withSource(withArg(effects, difficulteDeLEtat(cond, cat)), { kind: 'etat', id: cond.id }), cap: 1, key: `cond:${cond.id}`, label: d.label ?? cond.id, stacks: Math.max(0, (blessent ? Math.min(blessent, natifs) : natifs) - reduce), ...(d.condition ? { condition: true as const } : {}) });
   }
   return out;
 }
@@ -1291,9 +1298,10 @@ export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProc
 /** Les sources des états psychologiques de `actor`, dans l'ordre de `effectSourcesOf`. */
 function sourcesPsychologiques(actor: Combatant, cat: Catalogue): TriggerSource[] {
   const out: TriggerSource[] = [];
+  if (tempsSuspendu(actor)) return out; // ADE3 47 l.57
   // Une affliction CIBLÉE émet par INSTANCE, et seulement ACTIVE : sa fin la désactive (LDB 21 l.9). L'instance
   // voyage avec la source (`affliction`).
-  for (const p of actor.psychState ?? []) {
+  for (const p of afflictionsDe(actor, cat)) {
     const d = entreeDe('psychologies', p.type, cat);
     if (!d?.effects?.length || (estCibleType(p.type, cat) && !isAfflictionActive(p, cat))) continue;
     out.push({ effects: withSource(d.effects, { kind: 'psychologie', id: p.type }), cap: 1, key: `psy:${p.type}`, label: d.label, stacks: 1, affliction: p });

@@ -18,6 +18,13 @@ describe('Manœuvre = Test d’équipage (MDG 14)', () => {
     expect(maneuverCrewTotal(parts, 'timonier', undefined, -1)).toBe(4);
   });
 
+  // LDB 12 l.110 ; #1019.
+  it('Manque de bras (MDG 14 l.55) : −2 DR par tranche, puis plafond au Succès Minime, qui ne remonte aucun total', () => {
+    const manque = { dr: -2, capSuccesMinime: true };
+    expect(maneuverCrewTotal(parts, 'timonier', manque), '5 − 2 = 3, plafonné à 1').toBe(1);
+    expect(maneuverCrewTotal([parts[1]], 'timonier', manque), '1 − 2').toBe(-1);
+  });
+
   it('un contributeur NON lancé (témoin pas résolu) est ignoré', () => {
     expect(maneuverCrewTotal([parts[0], { roleId: 'mousse', result: null }], 'timonier')).toBe(4);
   });

@@ -53,8 +53,9 @@ const FIXTURES = {
     isRitual: true,
     ritual: {
       type: 'Rituel témoin', domains: [], xp: 200, reduced: { domains: ['feu'], cn: 4, xp: 200 },
-      components: '', conditions: '', sacrifices: '', consequences: '', echec: { kind: 'sequence', etapes: [] },
+      components: '', conditions: '', sacrifices: '', consequences: '',
     },
+    echec: { kind: 'sequence', etapes: [] },
   }),
   degats: epreuve('epreuve-degats', { cn: 0, missile: false, effects: BLESSURES }),
   sansDegats: epreuve('epreuve-sans-degats', { cn: 0, missile: false, duration: ROUNDS }),

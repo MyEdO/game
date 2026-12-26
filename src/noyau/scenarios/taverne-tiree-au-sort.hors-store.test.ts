@@ -167,7 +167,7 @@ describe('les offres de la taverne', () => {
     const du = 2 * cout('commune') + cout('repas');
     for (const id of [SOLDAT, CHASSEUR]) jouer(() => s().fenetreChoisir('repos', 'couchage', 'commune', id));
     jouer(() => s().fenetreChoisir('repos', 'pitance', 'rien', SOLDAT));
-    jouer(() => s().fenetreValider('repos'));
+    jouer(() => s().fenetreValider('repos'), 5, 50);
     expect([s().pendingRest, s().gameTime > avant.heure]).toEqual([null, true]);
     expect(avant.bourse - bourse(banc, SOLDAT) - bourse(banc, CHASSEUR)).toBe(du);
     expect([heros(CHASSEUR).hunger?.days ?? 0, heros(SOLDAT).hunger?.days ?? 0]).toEqual([0, 1]);

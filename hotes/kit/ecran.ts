@@ -235,15 +235,16 @@ export const aLaPlace = (cadre: string, nom: string, primitive: string, [ox, oy]
   return `data-primitive="${primitive}" data-emplacement="place" data-place="${cadre}/${nom}" style="position:absolute;left:${x - ox}px;top:${avecSaPart(y - oy, descend)};width:${l}px;height:${avecSaPart(h, grandit)}"`;
 };
 
-/** Le refus d'un geste sur la scène, dit en bulle au-dessus de la fenêtre et du socle, au milieu ; `texte` : HTML déjà rendu. */
-export const avisDeLaScene = (texte: string): string => {
+/** Le refus d'un geste sur la scène, ou ce qu'elle attend du joueur (`consigne`), dit en bulle au-dessus de la fenêtre et du
+ *  socle, au milieu ; `texte` : HTML déjà rendu. */
+export const avisDeLaScene = (texte: string, { consigne = false }: { consigne?: boolean } = {}): string => {
   const [x, y, l] = CADRES.fenetre;
-  return `<div class="avis-de-la-scene" role="alert" ${place([x, y, l, 0])} data-primitive="avisDeLaScene">${bulle(texte)}</div>`;
+  return `<div class="avis-de-la-scene${consigne ? ' consigne' : ''}" role="${consigne ? 'status' : 'alert'}" ${place([x, y, l, 0])} data-primitive="avisDeLaScene">${bulle(texte)}</div>`;
 };
 
-/** Chaque contenu `contenus` du cadre `cadre` à sa place (`aLaPlace`). */
-export const auxPlaces = (cadre: string, contenus: AuxPlaces, primitive: string, origine: readonly number[] = [0, 0]): string =>
-  Object.entries(contenus).flatMap(([nom, html]) => (html ? [`<div class="place" ${aLaPlace(cadre, nom, primitive, origine)}>${html}</div>`] : [])).join('');
+/** Chaque contenu `contenus` du cadre `cadre` à sa place (`aLaPlace`), inerte à celles de `inertes`. */
+export const auxPlaces = (cadre: string, contenus: AuxPlaces, primitive: string, origine: readonly number[] = [0, 0], inertes: readonly string[] = []): string =>
+  Object.entries(contenus).flatMap(([nom, html]) => (html ? [`<div class="place" ${aLaPlace(cadre, nom, primitive, origine)}${inertes.includes(nom) ? ' inert' : ''}>${html}</div>`] : [])).join('');
 
 /** La colonne `parts` (`colonne`) d'un panneau au rôle `cadre` : chaque part à sa place (`<cadre>/tete`, `corps`, `pied`,
  *  `geste`, `note`) ; sans tête, le corps prend aussi sa bande (`<cadre>/plein`), et sans geste, la sienne là où le cadre

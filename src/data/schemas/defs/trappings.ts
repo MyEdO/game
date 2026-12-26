@@ -1,5 +1,4 @@
-import { libelleDeValeur, metaDesChamps, nommerChamps, nommerNoeud } from '../grammaire/meta';
-import { tableTotale } from '../../../lib/tableTotale';
+import { metaDesChamps, nommerChamps, nommerNoeud } from '../grammaire/meta';
 /**
  * Schéma de `trappings.json` — vocabulaire UNIFIÉ des objets (armes/armures/munitions/possessions/
  * consommables/véhicules-marqueur). Dérivé de l'interface `TrappingData` EXISTANTE
@@ -22,10 +21,9 @@ import {
   rechargeSchema,
   contenantSchema,
   entrainementDeProtheseSchema,
-  enumNomme,
   issueDUsureSchema,
   itemCapabilitiesSchema,
-  matiereDArmureSchema,
+  matiereDObjetSchema,
   moneySchema,
   OBJETS_DU_PROJET,
   reachSchema,
@@ -33,6 +31,7 @@ import {
   sizeCategorySchema,
   specsSourceDObjetSchema,
   weaponDamageSpecSchema,
+  trappingCategorieSchema,
   weaponRangeSpecSchema,
   preparationSchema,
   type PreparationId,
@@ -97,19 +96,6 @@ export const apparenceDObjetSchema = nommerChamps(z.strictObject({
 }), {
   shape: { label: 'Forme racine', hint: 'Forme par défaut de l’objet, fixée sur l’instance à sa naissance' },
   formChoices: { label: 'Formes proposées', hint: 'Formes racines parmi lesquelles l’apparence de l’objet peut être choisie' },
-});
-
-export const categorieDArmeSchema = enumNomme({
-  melee: 'Armes de mêlée',
-  distance: 'Armes à distance',
-});
-
-/** CATÉGORIE de catalogue d'une possession — id de logique qui ne s'affiche jamais nu. */
-export const trappingCategorieSchema = enumNomme({
-  ...tableTotale(categorieDArmeSchema.options, (id) => libelleDeValeur(categorieDArmeSchema, id)),
-  ammunition: 'Munitions',
-  armor: 'Armures',
-  trapping: 'Équipement',
 });
 
 type Categorie = z.infer<typeof trappingCategorieSchema>;
@@ -311,7 +297,7 @@ const doc = document(
     /** LDB 47 */
     organicProjectile: z.boolean().optional(),
     /** LDB 48 l.134 ; LRCC 23 l.245 ; AA 08 l.120, l.128, l.153, l.228, l.234, l.268, l.351 */
-    matiere: matiereDArmureSchema.optional(),
+    matiere: matiereDObjetSchema.optional(),
     /** LRCC 21 l.51 ; LRCC 21 l.97-105 ; #4202 */
     effects: effetsDObjetPorte.optional(),
     /** ZI 13 l.199 */
@@ -385,6 +371,10 @@ const doc = document(
     licenceDeGuilde: z.literal(true).optional(),
     /** ADE II 04 l.34-36 */
     artefact: ref('artefact').optional(),
+    /** Le Domaine dont l'objet tire son énergie (`contrecoup.etranger`). TT 11 l.114-120 */
+    energie: ref('domain').optional(),
+    /** HEPG 45 l.169 */
+    ingredientDArtefact: z.number().int().positive().optional(),
     /** LDB 63 l.95-103 ; #4208 */
     gatedByRule: ref('regleOptionnelle').optional(),
     /** ADE3 27 l.5-34 */
@@ -451,8 +441,8 @@ const doc = document(
       hint: 'Approximation maison : le projectile est organique (arrêté par le Bouclier anti-flèches)',
     },
     matiere: {
-      label: 'Matière de l’arme (maison)',
-      hint: 'Approximation maison, sauf là où la description de l’arme la donne : matière de l’arme qui frappe — vide : non métallique',
+      label: 'Matière (maison)',
+      hint: 'Approximation maison, sauf là où la description de l’objet la donne : ce dont il est fait — vide : non métallique',
     },
     effects: { label: 'Effets déclenchés', hint: 'Effets déclenchés tant que l’objet est porté ou tenu' },
     passifDArme: { label: 'Effets passifs de l’arme', hint: 'Effets continus de l’arme elle-même lors de ses attaques, distincts de ceux du porteur' },
@@ -529,7 +519,9 @@ const doc = document(
       label: 'Licence de Guilde identifiée',
       hint: 'Licence dont la Guilde émettrice est identifiée',
     },
+    energie: { label: 'Domaine de son énergie', hint: 'Ce que risque qui la manie sans être des siens' },
     artefact: { label: 'Genre d’artefact magique', inverseCodex: true, hint: 'Présent : l’objet est magique de naissance, de ce genre' },
+    ingredientDArtefact: { label: 'Ingrédient d’artefact', hint: 'Les crans dont une unité allège le Savoir (Magie) d’une séance d’artefact' },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’objet n’est en vente que si cette règle optionnelle est active' },
     horsCommerce: { label: 'Jamais en vente', hint: 'Ni en stock, ni sur commande : seul le stock garanti d’un marchand le tient. Son artisanat suit sa Disponibilité' },
     clientele: { label: 'Clientèle', hint: 'À qui l’artisan le vend à son prix, une fois l’acheteur trouvé' },

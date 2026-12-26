@@ -842,23 +842,61 @@
     "rendu": null
   },
   {
-    "id": "remise-d-un-effet",
+    "id": "geste-offert",
     "type": "actions",
-    "label": "Se remettre d’un effet",
-    "icon": "journal/soin",
+    "label": "Geste offert par un effet",
+    "icon": "action/commander",
     "surface": "gestes",
     "gate": [
-      "action-libre",
-      "rachat-ouvert"
+      "action-libre-hors-frenesie",
+      "geste-offert-ouvert"
     ],
-    "run": "seRemettre",
-    "candidates": "rachats-portes",
+    "run": "jouerLeGesteOffert",
+    "candidates": "gestes-offerts",
     "coutAction": "action",
     "maison": "MSRC 04 l.211 : le livre ne dit pas ce que coûte le Test en combat ; il prend l’Action, comme un État se retire (LDB 16 l.66).",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 14,
       "note": "MSRC 04 l.211"
+    },
+    "rendu": null
+  },
+  {
+    "id": "geste-offert-de-mouvement",
+    "type": "actions",
+    "label": "Geste de Mouvement offert par un effet",
+    "icon": "action/commander",
+    "surface": "gestes",
+    "gate": [
+      "mouvement-intact",
+      "hors-verrou-d-etat",
+      "geste-offert-ouvert"
+    ],
+    "run": "jouerLeGesteOffert",
+    "candidates": "gestes-offerts-de-mouvement",
+    "coutAction": "mouvement",
+    "rendu": null
+  },
+  {
+    "id": "geste-offert-gratuit",
+    "type": "actions",
+    "label": "Geste gratuit offert par un effet",
+    "icon": "action/commander",
+    "surface": "gestes",
+    "gate": [
+      "hors-verrou-d-etat",
+      "peut-agir",
+      "geste-offert-ouvert"
+    ],
+    "run": "jouerLeGesteOffert",
+    "candidates": "gestes-offerts-gratuits",
+    "coutAction": "gratuit",
+    "maison": "LDB 13 l.106 laisse au MJ ce qu’un Round permet : un geste gratuit offert se joue une fois par Round.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 158,
+      "note": "LDB 13 l.106 « Actions gratuites »"
     },
     "rendu": null
   },
@@ -1339,7 +1377,7 @@
         "when": {
           "coeur": "5e"
         },
-        "label": "Transmettre le Momentum",
+        "label": "Transmettre l’Élan",
         "source": {
           "book": "core-rulebook-5e",
           "page": 169,
@@ -1508,7 +1546,7 @@
   {
     "id": "momentum-au-rang",
     "type": "actions",
-    "label": "Transmettre le Momentum au rang",
+    "label": "Transmettre l’Élan au rang",
     "icon": "action/commander",
     "surface": "situation",
     "gate": "rang-a-transmettre",
@@ -1611,6 +1649,58 @@
     "rendu": null
   },
   {
+    "id": "prendre-de-l-altitude",
+    "type": "actions",
+    "label": "Prendre de l’altitude",
+    "icon": "nautique/vent",
+    "surface": "geste-d-etat",
+    "gate": [
+      "appareil-en-vol",
+      "altitude-a-prendre",
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "prendreDeLAltitude",
+    "coutAction": "mouvement",
+    "maison": "Aucun livre ne chiffre une montée en combat : tout le Mouvement du pilote, trois pieds par mètre, sans Test (DPG 28 l.19-21), jusqu’au plafond en vigueur. Le charbon de l’altitude (EER 014 l.45) ne se compte pas en Rounds. #7421",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 105,
+      "note": "DPG 28 l.19"
+    },
+    "rendu": null
+  },
+  {
+    "id": "perdre-de-l-altitude",
+    "type": "actions",
+    "label": "Perdre de l’altitude",
+    "icon": "nautique/vent",
+    "surface": "geste-d-etat",
+    "gate": [
+      "appareil-en-vol",
+      "altitude-a-perdre",
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "perdreDeLAltitude",
+    "coutAction": "mouvement",
+    "maison": "Aucun livre ne chiffre une descente en combat : tout le Mouvement du pilote, trois pieds par mètre, sans Test (DPG 28 l.19-21), jamais jusqu’à l’altitude où l’on s’écrase (EER 014 l.109) ; plus bas, on se pose. #7421",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 105,
+      "note": "DPG 28 l.19"
+    },
+    "rendu": null
+  },
+  {
     "id": "eteindre-la-coque",
     "type": "actions",
     "label": "Éteindre le feu",
@@ -1648,10 +1738,10 @@
     ],
     "run": "manoeuvrerLeNavire",
     "coutAction": "mouvement",
-    "maison": "Le pilote d’un gyrocoptère tient aussi son canon (DPG 29 l.52) : manœuvrer prend son Mouvement, comme décoller ou se poser (l.58), et lui laisse son Action. Tout aéronef le suit, une seule manœuvre par appareil et par Round. #7421",
+    "maison": "Le pilote d’un gyrocoptère tient aussi son canon (DPG 29 l.52) : manœuvrer prend son Mouvement, comme décoller ou se poser (l.58), et lui laisse son Action. Avancer au plus de son Mouvement, virage compris, ne demande aucun Test (DPG 28 l.19-21 ; DPG 21 l.31) ; la pointe de vitesse, si. Tout aéronef le suit, une seule manœuvre par appareil et par Round. #7421",
     "rule": {
-      "id": "test-equipage-manoeuvre",
-      "type": "regle"
+      "id": "voile",
+      "type": "skill"
     },
     "source": {
       "book": "guide-des-nains",

@@ -160,7 +160,7 @@ déclare les seules zones du dépôt.
   union fermée (une entrée manquante ne compile pas), jamais une fonction d'inscription appelée à l'import.
 - **Les données s'éditent au Compendium Godot** (#4020) : sa session vit au noyau
   (`src/noyau/codex/session.ts`), son formulaire se tire du schéma de chaque catégorie
-  (`src/hote/compendium.ts`), et `src/compendium-field-editability-guard-*.test.ts` exige que chaque
+  (`src/hote/compendium.ts`), et `src/compendium-field-editability-guard.test.ts` exige que chaque
   chemin du schéma s'écrive par un geste joué, jamais par une saisie JSON. Une écriture se juge sur une
   bibliothèque candidate (`src/data/atelierDuCodex.ts`) ; à la confirmation disque, l'hôte la retient
   (`confirmerLaTransaction`) et en recompose le catalogue de la partie, de l'éditeur et du Compendium.
@@ -567,14 +567,15 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             `wallIndex.ts`, `decorIndex.ts`, `footprint.ts`, `path.ts`, `lineOfSight.ts`,
                             `zones.ts`, `usable.ts`, `combatants.ts`, `combatGeometry.ts`, `porteurs.ts`
                             (`sourcesEnVue` : les combattants en Ligne de Vue d'un porteur, que lisent les Tests de
-                            Psychologie, la Condition `cibleEnVue`, `foeInLoS` et la cible de Frénésie ;
+                            Psychologie, les Conditions `cibleEnVue` et `foeInLoS` et la cible de Frénésie ;
                             `sourcesPsyEnVue` : ces combattants et l'étiquette de la scène, `etiquetteDeScene`), et les modules qui
                             ne lisent ni ne posent d'état de combat ni de flux : IA (`ai.ts`), apparition
                             (`spawn.ts`), navires (`ship*.ts`), narratif de
                             campagne, pièces, vision, authoring ASCII (`asciiMap.ts`, et son export inverse `sceneToAscii.ts`).
-  monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 37 types exportés,
-                            dont 24 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 13
-                            MANUSCRITS : `Scene`, `SceneEntity`, `SceneDuVolume` (la scène vue par son
+  monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 40 types exportés,
+                            dont 24 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 16
+                            MANUSCRITS : `Scene`, `SceneDeLaPartie` (la scène et ce que la partie y change),
+                            `SolPose`, `BatimentDeplace`, `SceneEntity`, `SceneDuVolume` (la scène vue par son
                             volume, tirée de `CHAMPS_DU_VOLUME`), `SceneDesToits`, `SceneDuBati` et
                             `SceneDesCouronnes` (la scène vue par ses nappes de toit, par les ornements de
                             son bâti et par ses couronnes, tirées de `CHAMPS_DES_TOITS`, `CHAMPS_DU_BATI`

@@ -62,6 +62,7 @@ import type {
   PendingTest,
   PendingAttack,
   PendingSiegeAim,
+  PendingZoneADeplacer,
   PendingCleave,
   PendingDualStrike,
   PendingShipManeuver,
@@ -91,7 +92,7 @@ import type {
 import type { MedicState } from './acteDeSoin';
 import type { PendingRest } from './restFlow';
 import type { PendingCouncil } from './shipCrew';
-import type { Scene, VictoryCondition } from './monde/scene';
+import type { Scene, SceneDeLaPartie, VictoryCondition } from './monde/scene';
 import type { RaisonDeLIssue } from './objectifDeBataille';
 import type { DialogueTurn } from './monde/dialogueHistory';
 import type { Pt } from './monde/path';
@@ -379,9 +380,8 @@ export interface BattleState {
   deroute?: import('./monde/scene').EncounterDef['deroute'];
   /** Les coques liées par des lignes de grappin, posées au démarrage du combat (`noyau/grappins.ts`). MSRC 14 l.159-161 */
   amarrages?: Amarrage[];
-  /** Zones persistantes (L11 — généralise l'ancienne fumée) : fumée du Souffle (blocksLoS),
-   *  Mur de feu (onCross), Grands feux d'U'Zhul (perRound)… TTL décrémenté à chaque frontière
-   *  de Round (noyau/monde/zones.ts). */
+  /** Zones persistantes : fumée du Souffle (`blocksLoS`), Mur de feu (`onCross`), Grands feux d'U'Zhul (`perRound`).
+   *  Leur durée se décompte à la fin de chaque Round (`decayZones`, `noyau/monde/zones.ts`). */
   zones?: BattleZone[];
   /** Les reconstitutions en Rounds à venir (`scheduleRespawn`), échues à l'horloge (`fireScheduledEffects`) : elles
    *  tiennent la rencontre ouverte à leur camp (`checkBattleOver`), et échoient à sa clôture (`finalizeBattle`). SWC 06 l.85-89 */
@@ -479,6 +479,10 @@ export interface Objective {
   mandat?: { cible: IdDeHerosPlace; lieu: IdDeLieu; piste?: true; refus?: true };
   /** Où il mène : le lieu de la carte, et le personnage de sa scène à y voir (`qui`, `SceneEntity.id`). MyEdO/game#7827 */
   vers?: { lieu: { id: IdDeLieu }; qui?: string };
+  /** Posé par `setObjective` : il attend derrière ceux qui sont déjà ouverts (`objectifEnTete`). MyEdO/game#7898 */
+  enRetrait?: true;
+  /** Celui que le joueur suit, un seul à la fois ; seul écrivain, `epinglerLObjectif`. MyEdO/game#7898 */
+  epingle?: true;
   /** L'intrigue que mène l'objectif, et le Flow de l'intrigant démasqué ; seul écrivain, `noyau/intrigueFlow.ts`.
    *  Démasquée, l'objectif échoue. HEPG 51 ; MyEdO/game#7489 */
   intrigue?: EtatDIntrigue & { demasque?: Flow };
@@ -504,6 +508,10 @@ export const memeCleDObjectif = (a: Pick<Objective, 'id' | 'porteur'>, b: Pick<O
 /** Les objectifs de la partie parmi `objectifs` : ceux sans porteur, dans leur ordre, leur échéance comprise. Vue UNIQUE de
  *  la partie sur la pile ou son archive. MyEdO/game#7017 */
 export const objectifsDeLaPartie = <O extends Objective>(objectifs: readonly O[]): O[] => objectifs.filter((o) => o.porteur === undefined);
+
+/** Celui de `pile` que l'on suit : l'épinglé, sinon le dernier posé, un objectif en retrait seulement faute d'un autre. MyEdO/game#7898 */
+export const objectifEnTete = <O extends Objective>(pile: readonly O[]): O | undefined =>
+  pile.find((o) => o.epingle) ?? pile.filter((o) => !o.enRetrait).pop() ?? pile[pile.length - 1];
 
 /** DOCUMENT SOURCE de la partie en cours (#766) — snapshot AUTO-SUFFISANT du paquet de campagne chargé
  *  par `chargerLeProjet` (scènes + carte + narratif + scène d'entrée). Embarqué au save (via `stateFields`)
@@ -585,6 +593,9 @@ export interface CampaignVessel {
   criticals?: string[];
   /** Modificateurs de M et de Manœuvre posés par un événement (op `navireMod`). MDG 15 l.152, l.154 */
   modificateurs?: import('../engine/seaVoyage').ModificateurDuNavire[];
+  /** Les effets que la coque porte à l'horloge, un sort lancé sur elle : écrits par `ecrireLesEffetsDuNavire`, rechargés par
+   *  `rechargerLesAvariesDuNavire`, purgés par `purgeSurAvanceDHorloge`. HEPG 46 l.137, l.175 */
+  effets?: import('../engine/types').ActiveEffect[];
   /** Météos imposées par un événement (op `meteoImposee`), valables en mer comme au départ d'un port. MDG 15 l.248 */
   meteosImposees?: import('../engine/seaVoyage').MeteoImposeeDuNavire[];
   /** Eau douce embarquée (litres — tonneau : 145 L, MDG 14 l.242). Absent = eau non suivie, l'accès
@@ -824,6 +835,10 @@ export interface Compagnie {
    *  l'IA qui y cherchent un de ses héros le lui proposent (`AfficheDeRecrutement.propose`) ; retiré par `avecLaPosition`.
    *  MyEdO/game#7781 */
   readonly disponible?: true;
+  /** Absent : aucune région vue. Les maladies que faisait éprouver à l'arrivée la dernière région où elle s'est tenue
+   *  (`maladiesALArrivee`) : relevées et comparées par `noyau/maladiesDeRegion.ts`, levées au lancement d'une partie. Lustria 79 l.111,
+   *  l.126 ; MyEdO/game#7441 */
+  readonly maladiesDeLaRegion?: readonly Id<'maladie'>[];
   /** Absent : aucun homme en nombre. Les hommes de la compagnie qui n'ont pas de fiche, comptés comme ceux d'un lieu
    *  (`MapPlace.effectif`) : ils la mettent en lice (`enLice`) et se battent en Puissance (`resumerLaRencontre`).
    *  MyEdO/game#7672 */
@@ -880,7 +895,16 @@ export interface Compagnie {
   /** Absent : rien. Ce que la compagnie a décidé de captifs dont les leurs, le gardien ou le lieu se jouent hors de sa partie
    *  (`seJoueAilleurs`), réglé au monde au départ du tour (`reglerLesCaptifs`). MyEdO/game#5325 */
   readonly captifsARegler?: readonly CaptifARegler[];
+  /** Absent : rien vu, et toujours sans `ReglageDuTour.vue`. Ce que la compagnie se rappelle de chaque autre, par id, la dernière
+   *  fois qu'elle l'a vue ; seul écrivain, `bandesVuesNotees` (`noyau/vueDesBandes.ts`). MyEdO/game#7875 */
+  readonly aVu?: Readonly<Record<IdDeCompagnie, BandeVue>>;
+  /** Absent : aucun lieutenant, et toujours sans `ReglageDuTour.lieutenants`. Les ids de ses lieutenants, dans l'ordre où elle les a
+   *  nommés, celui où ils succèdent à son chef (`noyau/lieutenants.ts`). MyEdO/game#7875 */
+  readonly lieutenants?: readonly string[];
 }
+
+/** Une compagnie telle qu'une autre l'a vue : son lieu, la minute, et ses hommes debout alors. MyEdO/game#7875 */
+export interface BandeVue { readonly lieu: IdDeLieu; readonly minute: number; readonly effectif: number }
 
 /** Ce qui se règle d'un captif au départ du tour : le sort que son gardien a choisi, `hommes` ceux que l'essai de la minute `essai` a convaincus de le suivre ; l'un
  *  des siens reçu en échange (`contre`) ; le rachat d'hommes par leur faction, `montant` sous déjà payés ; ou une rançon payée, en sous, due à qui le gardait. MyEdO/game#7707 */
@@ -896,19 +920,30 @@ export type CaptifARegler =
  *  MyEdO/game#5325 ; MyEdO/game#6357 */
 export type MemoireDeCompagnie = Pick<EtatDeJeu, 'explored' | 'personnesVues' | 'meneurChoisi' | 'journal' | 'reperesDuJournal' | 'clues' | 'dialogueHistory' | 'abattus' | 'combatsRapportes' | 'ambitionsSoldees'>;
 
-/** Un héros détenu, ni engagé au groupe ni en réserve : la compagnie d'où il vient, le lieu et la geôle qui le gardent, la
- *  gravité du délit qui l'y a mené, la minute de son entrée, et ce qui l'en sort : son `terme` (minute de jeu) ou le paiement de son `amende` (sous de cuivre) ; sans l'un ni
+/** Un héros retenu loin des siens, ni engagé au groupe ni en réserve : la compagnie d'où il vient, la minute où il l'a quittée, et le
+ *  `terme` (minute de jeu) qui le rend, s'il en a un. */
+interface HerosRetenu {
+  readonly heros: Combatant;
+  readonly compagnie: IdDeCompagnie;
+  readonly depuis: number;
+  readonly terme?: number;
+}
+
+/** Un héros hors du jeu, que rend la fin de l'effet qui l'en tient (`ActiveEffect.retireDuJeu`), au `terme` qu'elle a. Posé et retiré par
+ *  `noyau/retraitDuJeu.ts`. VDM 06 l.405 ; VDM 09 l.390 */
+export interface HorsDuMonde extends HerosRetenu {
+  readonly horsDuMonde: true;
+}
+
+/** Un héros détenu : le lieu et la geôle qui le gardent, la
+ *  gravité du délit qui l'y a mené, et ce qui l'en sort : son `terme` ou le paiement de son `amende` (sous de cuivre) ; sans l'un ni
  *  l'autre, rien ; `ensuite` : les peines qu'il purge après elle ; `homme` : sa place dans l'effectif d'un lieu (`MembreDeLaReserve.homme`). `captif` : c'est un
  *  prisonnier de guerre, que tient la compagnie `gardien`, absente : le lieu ; son `amende` est sa rançon ; `essai` : la minute où il a tenté l'évasion, ou où
  *  on a tenté de l'enrôler. Posé et retiré par `noyau/justiceFlow.ts`. DSLF 085 l.11 ; DSLF 090 ; MyEdO/game#7420 ; MyEdO/game#7707 */
-export interface Detenu {
-  readonly heros: Combatant;
-  readonly compagnie: IdDeCompagnie;
+export interface Detenu extends HerosRetenu {
   readonly lieu: RefDeLieu;
   readonly geole: Geole;
   readonly gravite: Gravite;
-  readonly depuis: number;
-  readonly terme?: number;
   readonly amende?: number;
   readonly ensuite?: readonly Peine[];
   readonly homme?: HommeDuLieu;
@@ -960,10 +995,13 @@ export interface EtatDeJeu {
    *  qu'une place, `party`, une réserve ou une geôle (`placeDuHeros`). MyEdO/game#5251 */
   compagnies: Compagnie[];
   /** Les héros détenus, hors du groupe et de toute réserve (`placeDuHeros`). MyEdO/game#7420 */
-  detenus: Detenu[];
+  detenus: (Detenu | HorsDuMonde)[];
   /** La compagnie dont le groupe engagé (`party`) fait partie, née avec l'état (`ID_DE_LA_COMPAGNIE_DU_GROUPE`) ; sa
    *  `position` est celle du groupe (`positionDuGroupe`). MyEdO/game#5251 ; MyEdO/game#5474 */
   compagnieDuGroupe: IdDeCompagnie;
+  /** Les météos qu'un Sort impose au ciel d'une compagnie, où qu'elle soit, dans leur ordre de pose (op `meteoImposee`) ; retirées à
+   *  leur échéance (`rendreLeCiel`). TOS 28 l.164 */
+  meteosDuCiel: import('./meteoDuLieu').MeteoDuCiel[];
   /** Le jeu offre-t-il les pré-tirés de la donnée au groupe à composer, déclaration que l'hôte pose à chaque ouverture
    *  de la partie (`ouvrirAuGroupe`). MyEdO/game#5742 */
   offreLesPretires: boolean;
@@ -986,7 +1024,7 @@ export interface EtatDeJeu {
   sitesVisites: Record<import('../lib/idDeLieu').IdDeLieu, EtatDuSite>;
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
   meneurChoisi: IdDeHeros | null;
-  scene: Scene | null;
+  scene: SceneDeLaPartie | null;
   mode: 'exploration' | 'battle';
   /** Groupe anéanti HORS COMBAT (invariant `checkPartyWiped`) → écran de défaite (CampaignView). */
   partyWiped: boolean;
@@ -1206,6 +1244,7 @@ export interface EtatDeJeu {
   /** Pilonnage INDIRECT en cours (« viser une case », AA 10 l.169-171) : pièce indirecte servie en attente du
    *  point d'impact (placeur de zone source 'siege'). Clic-case → `poserLePointDImpact`. */
   pendingSiegeAim: PendingSiegeAim | null;
+  pendingZoneADeplacer: PendingZoneADeplacer | null;
   pendingDefense: PendingDefense | null;
   /** « Je te renie ! » (LDB 17 l.67) : choix subir la mutation / la refuser (1 Résilience). */
   pendingRenounce: PendingRenounce | null;
@@ -1401,6 +1440,9 @@ export interface EtatDeJeu {
   postesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, EtatDesPostes>;
   /** Les villes gouvernées telles que la partie les a changées, par id de lieu (`noyau/villes.ts`). MyEdO/game#7769 */
   villes: Record<import('../lib/idDeLieu').IdDeLieu, EtatDeVille>;
+  /** L'état de la terre des lieux de la carte, par id de lieu : la minute de jeu où finit chacun des siens, posé par l'op
+   *  `poserLaTerre`, lu par la récolte du lieu (`noyau/terreDesLieux.ts`). RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21 */
+  terresDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, Partial<Record<import('../data/schemas/grammaire/valeurs').EtatDeLaTerre, number>>>;
   /** Le dernier jour de campagne (`dayIndex`) où le groupe a cherché la contrebande, par id de lieu
    *  (`chercherLaContrebande`). MyEdO/game#7473 */
   recherchesDuMilieu: Record<import('../lib/idDeLieu').IdDeLieu, number>;
@@ -1517,6 +1559,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     postesDesLieux: {},
     villes: {},
     recherchesDuMilieu: {},
+    terresDesLieux: {},
     jungle: {},
     worldMapOpen: false,
     preparation: null,
@@ -1540,6 +1583,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     contenuDuProjet: null,
     compagnies: [{ id: ID_DE_LA_COMPAGNIE_DU_GROUPE, label: t('compagnie.duGroupe'), reserve: [], position: null }],
     compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE,
+    meteosDuCiel: [],
     offreLesPretires: false,
     richesseDeDepartDeCompagnie: null,
     profilsDeCompagnie: {},

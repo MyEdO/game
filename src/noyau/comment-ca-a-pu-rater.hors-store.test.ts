@@ -185,7 +185,8 @@ function subirJusquAuDestin(banc: ReturnType<typeof ouvrirLeBanc>): number {
   for (let i = 0; i < 8 && banc.getState().pendingCascade && !banc.getState().pendingFateSave; i++) {
     tirerLesLocalisations(banc.getState);
     const p = banc.getState().pendingCascade!;
-    if (p.participants[p.cursor]?.deviation?.mode === 'self') self++;
+    const etape = p.participants[p.cursor];
+    if (etape?.critSeverity?.mode === 'self' && etape.options) self++;
     avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir');
   }
   expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ source: 'hit' });

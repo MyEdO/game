@@ -2,7 +2,12 @@ import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { TestDesigne } from '../engine/skills';
 import type { EntreeDuJournal } from '../engine/journal';
-import { d100, rollDice, type DiceSpec, type RNG } from '../engine/dice';
+import {
+  d100,
+  type RNG,
+  rollDice,
+  type DiceSpec,
+} from '../engine/dice';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
   contexteDuJet,
@@ -15,21 +20,23 @@ import {
   jeterLeCombine,
   jeterLeTest,
   type Cible,
+  type Jeteur,
   type Verdict,
+  jeterLeD100,
 } from '../engine/tests';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { issueDeTest } from '../engine/issueDeTest';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
 import { catalogueDu } from '../engine/catalogueDu';
-import { refusePorte, surfaceOf } from './rollSeam';
+import { refusePorte, surfaceDuJet, surfaceOf } from './rollSeam';
 import { jouerLIssueDuTest } from './triggeredEffects';
 
 /**
  * PORTE DE REPLI SANS-PILOTE (#918 phase 2a), jumelle d'`openRoll` : quand AUCUN siège humain ne tient l'acteur, il n'y a
  * rien à surfacer, le Test se roule ; `denouer` joue sa conséquence, puis son issue se joue. Rend les entrées, dans cet ordre.
  *
- * Prédicat : `surfaceOf` — LA définition de surface, la MÊME que `surfaceDeLEtape` (surface M), donc
+ * Prédicat : `surfaceDuJet` — LA définition de surface, la MÊME que `surfaceDeLEtape` (surface M), donc
  * SEAT-AGNOSTIQUE (le héros d'un AUTRE siège a un pilote : son jet n'a rien à faire ici) et
  * CADENCE-AWARE (en Rapide/Auto les jets se lancent sans influence, ce repli est alors la voie
  * normale d'un héros).
@@ -45,7 +52,7 @@ export function rollSansPilote(
   get: Get, actor: Combatant, teste: CeQueTeste, value: number, difficulty: Difficulty, rng: RNG, denouer: (jet: TestResult) => EntreeDuJournal[],
   sur: { modifier?: number; dr?: number; set?: SetFn; tue?: boolean } & ReturnType<typeof contexteDuJet> = {},
 ): EntreeDuJournal[] {
-  if (surfaceOf(get, actor.id)) refusePorte(`jet silencieux d'un acteur piloté (« ${actor.label} ») — router par openRoll/flow.`);
+  if (surfaceDuJet(get, actor.id)) refusePorte(`jet silencieux d'un acteur piloté (« ${actor.label} ») — router par openRoll/flow.`);
   const porte: JetDeTest = { porteur: actor.id, teste, ...contexteDuJet(sur) };
   const peche = actor.sinPoints ?? 0; // LDB 40 l.36, l.46
   const jet = rollTest(porte, value, difficulty, rng, sur.modifier, undefined, catalogueDu(get()), [], sur.dr);
@@ -68,6 +75,12 @@ export function reagirSansFenetre(
   return [...entrees, ...jouerLIssueDuTest(get, defenseur.id, { reussi: opposition.winner === 'defenseur', sl: jet.sl, de: jet.roll, jet: porte, set })];
 }
 
+/** Ce que jette le combattant `id`, que nul siège ne tient : un porteur surfacé jette dans sa fenêtre (`refusePorte`). */
+export const deDuJeteur = (get: Get, id: string): Jeteur => (jet, cible) => {
+  if (surfaceOf(get, id)) refusePorte(`dé silencieux d'un acteur piloté (« ${id} ») — router par openRoll/flow.`);
+  return jeterLeD100(jet, cible, battleRng(), get().catalogue);
+};
+
 /** Le jet d'un Test sans porteur, l'entrave ou l'objet qui veille : personne n'en joue l'issue. */
 export const jetSansPorteur = (get: Get, teste: CeQueTeste, value: number, difficulty: Difficulty, rng: RNG): TestResult =>
   rollTest({ porteur: null, teste }, value, difficulty, rng, 0, undefined, catalogueDu(get()));
@@ -78,7 +91,7 @@ export interface TestSecret { jet: JetDeTest; cible: Cible; base: number }
 /** Le Test SECRET (`FlowTest.secret`), que la règle tire à l'insu des joueurs, son jeteur piloté ou non : aucune surface, aucune
  *  influence, aucun événement de Test, et l'appelant n'apprend que s'il est réussi au DR `requis`. LDB 23 l.118 ; CRB 048 l.90 */
 export function tirerEnSecret(jet: JetDeTest, cible: Cible, requis: number, cat: Catalogue): Verdict {
-  return issueDeTest(jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat), { requis }, cat).reussi;
+  return issueDeTest(jetEnSecret(jet, cible, cat), { requis }, cat).reussi;
 }
 
 /** Le Test combiné SECRET : un seul dé, lu contre les deux Tests `lus`, réussi s'il passe les deux ; `sl`, le DR de sa moins bonne lecture. LDB 12 l.202-208 */
@@ -88,10 +101,16 @@ export function tirerLeCombineEnSecret([a, b]: readonly [TestSecret, TestSecret]
   return { reussi: lu.success && second.success, sl: Math.min(lu.sl, second.sl) };
 }
 
-/** Le Test opposé SECRET de `a` contre `b` : vrai si `a` l'emporte. LDB 12 l.160 */
+/** Le dé d'un Test tiré à l'insu des joueurs (`tirerEnSecret`), pour qui l'oppose. */
+export const jetEnSecret = (jet: JetDeTest, cible: Cible, cat: Catalogue): TestResult => jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat);
+
+/** Le jet `actif` l'emporte-t-il sur le jet `passif`, à l'insu des joueurs ; sous le départage du catalogue `cat`. LDB 12 l.160 ; CRB 024 l.81-83 */
+export const opposerEnSecret = (actif: TestResult, passif: TestResult, cat: Catalogue): boolean => resolveOpposed(actif, passif, getTestPolicy(cat)).winner === 'attaquant';
+
+/** Le Test opposé SECRET de `a` contre `b` (`opposerEnSecret`) : vrai si `a` l'emporte. LDB 12 l.160 */
 export function lEmporteEnSecret(a: TestSecret, b: TestSecret, cat: Catalogue): boolean {
-  const jete = ({ jet, cible, base }: TestSecret): TestResult => ({ ...jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat), base });
-  return resolveOpposed(jete(a), jete(b)).winner === 'attaquant';
+  const jete = ({ jet, cible, base }: TestSecret): TestResult => ({ ...jetEnSecret(jet, cible, cat), base });
+  return opposerEnSecret(jete(a), jete(b), cat);
 }
 
 /** Le tirage d'un dé du monde que nul ne regarde tomber : le compte d'une jauge à la clôture du tour. */

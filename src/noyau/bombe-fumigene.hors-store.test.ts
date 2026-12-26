@@ -14,7 +14,7 @@ import { bus, EVT, type ChargeDeZone } from './bus';
 import { resolveRanged, type AttackResult } from '../engine/combat';
 import { itemFromTrappingById, weaponFromItem, weaponWithAmmo, damageString } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { deMin } from '../engine/dice.testkit';
+import { deMin, desDe } from '../engine/dice.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { draineCascade, type PoseDe } from './cascade.testkit';
@@ -113,7 +113,7 @@ function lancer(w: Weapon, touche: boolean): { zones: ChargeDeZone[]; avant: num
   const avant = e.wounds.current;
   const res: AttackResult = touche
     ? resolveRanged(
-      (id) => entreeDe('trappings', id, cat()), h, e, w, deMin, 6, undefined, [], undefined, 1, false, undefined, undefined, { deFace: false }, cat(),
+      (id) => entreeDe('trappings', id, cat()), h, e, w, desDe(deMin), 6, undefined, [], undefined, 1, false, undefined, { deFace: false }, cat(),
     )
     : { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST };
   if (touche) expect(res.hit).toBe(true);
@@ -138,7 +138,7 @@ describe('Fumigène — le nuage naît du jet (#4202)', () => {
     const z = zs[0];
     expect(z.blocksLoS).toBe(true);
     expect(z.rendu).toEqual({ id: 'souffle-de-fumee' });
-    expect(z.rounds).toBe(DUREE_POSEE);
+    expect(z.duration).toEqual({ scale: 'rounds', left: DUREE_POSEE });
     expect(z.tiles).toContainEqual({ x: 8, y: 7 });
     expect(z.tiles).toContainEqual({ x: 6, y: 7 });
     expect(z.tiles).not.toContainEqual({ x: 5, y: 7 });
@@ -149,7 +149,7 @@ describe('Fumigène — le nuage naît du jet (#4202)', () => {
 
   it('le dé de durée du nuage est présenté au lanceur, qui le pose (#1508)', () => {
     lancer(arme(FUMEE), true);
-    expect([porteursDuDe, bataille().zones?.[0]?.rounds]).toEqual([['h1'], DUREE_POSEE]);
+    expect([porteursDuDe, bataille().zones?.[0]?.duration]).toEqual([['h1'], { scale: 'rounds', left: DUREE_POSEE }]);
   });
 
   it('raté : le nuage se pose au point d’arrivée de la Dispersion', () => {
@@ -161,8 +161,8 @@ describe('Fumigène — le nuage naît du jet (#4202)', () => {
     expect(centre).not.toEqual({ x: 8, y: 7 });
     expect(zs[0].tiles).toContainEqual({ x: centre.x, y: centre.y });
     // Le dé de durée s'ouvre à la porte sous la Dispersion, au lanceur.
-    expect(zs[0].rounds).toBeGreaterThanOrEqual(1);
-    expect(zs[0].rounds).toBeLessThanOrEqual(10);
+    const { duration } = zs[0];
+    expect(duration.scale === 'rounds' && duration.left >= 1 && duration.left <= 10).toBe(true);
   });
 });
 
@@ -221,6 +221,6 @@ describe('zone posée par un effet « à la mort » (onSlain)', () => {
     draineCascade(banc.getState, 20);
     const zs = bataille().zones ?? [];
     expect(zs).toHaveLength(1);
-    expect(zs[0]).toMatchObject({ rounds: 3, blocksLoS: true, casterId: 'e1' });
+    expect(zs[0]).toMatchObject({ duration: { scale: 'rounds', left: 3 }, blocksLoS: true, casterId: 'e1' });
   });
 });

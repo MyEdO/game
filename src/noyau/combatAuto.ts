@@ -15,6 +15,7 @@
  * Module FEUILLE : n'importe RIEN de `combatFlow` ; tout passe par `get().xxx`. INERT tant que la chaîne
  * de reprise (C3/C4) ne l'appelle pas — `cadenceAuto()` est faux par défaut (mode « manuel »).
  */
+import { faitsDuLieu } from './faitsDuLieu';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { tourEnCoursDe } from './etat';
@@ -72,9 +73,9 @@ type RangeeReactive = RangeeDeFenetre & { declared?: string };
  *  fermée), et le drive d'auto-cadence qui la résout (`stepWindowDrive` ; absent : l'étape garde le sien). */
 interface FenetreReactive { flux: FlowKey; rangees: (s: Jeu) => readonly RangeeReactive[] | undefined; drive?: readonly GesteDuJeu[] }
 
-/** Les verbes généraux qu'offre un jet où la Psychologie se joue, le Test de scène et la bande (LDB 17 l.59) : leurs
- *  valeurs se règlent à `fenetreDeDetermination`. */
-export const VERBES_DU_JET_PSY = ['depenserLaDetermination'] as const satisfies VerbesDeFenetre;
+/** Les verbes généraux qu'offre un jet où la Détermination se dépense : le Test de scène et la bande où la Psychologie se joue
+ *  (LDB 17 l.59), le Test étendu (HEPG 45 l.73) ; leurs valeurs se règlent à `fenetreDeDetermination`. */
+export const VERBES_DE_LA_DETERMINATION = ['depenserLaDetermination'] as const satisfies VerbesDeFenetre;
 
 /** Les verbes généraux qu'offre le Test de sortie d'un État : la Détermination du porteur et le soin d'un compagnon, leurs
  *  valeurs à `fenetreDeDetermination` et `fenetreDesSoinsDuRound` ; fermés hors de lui (`FERMETURES_DES_VERBES`). #7415 */
@@ -98,8 +99,8 @@ export const FENETRE_DU_JET: Record<NonNullable<CascadeStep['jet']>, { flux: Flo
       { flux: 'opposition', rangees: (s) => s.pendingCastOpposition?.participants, drive: [{ verbe: 'jetLancer', flux: 'opposition' }, { verbe: 'jetValider', flux: 'opposition' }] },
     ],
   },
-  test: { flux: 'test', verbes: VERBES_DU_JET_PSY },
-  testEtendu: { flux: 'testEtendu', rangees: (s) => s.pendingExtendedTest?.rounds },
+  test: { flux: 'test', verbes: VERBES_DE_LA_DETERMINATION },
+  testEtendu: { flux: 'testEtendu', rangees: (s) => s.pendingExtendedTest?.rounds, verbes: VERBES_DE_LA_DETERMINATION },
   desengagement: {
     flux: 'desengagement',
     reactives: [{ flux: 'fuite', rangees: (s) => s.pendingDisengage?.fuir?.participants.map((p) => ({ id: p.id, interactive: p.interactive, result: p.kind === 'backstab' ? p.result : p.jet })), drive: [{ verbe: 'jetLancer', flux: 'fuite' }, { verbe: 'jetValider', flux: 'fuite' }] }],
@@ -218,7 +219,7 @@ const regleePar = (reglage: Exclude<ReglageDEtape, 'issue'>, lecture: (g: GesteD
  *  jet qui la joue (`flux`). Record total : une interaction neuve nomme ses gestes. */
 export const VERBES_D_INTERACTION: Record<ReturnType<typeof stepInteraction>, { gestes: readonly GesteDuJeu[]; pid: (e: CascadeStep) => string | undefined; reglage?: (e: CascadeStep) => Reglage; flux?: FlowKey }> = {
   jet: joueePar('cascade', VERBES_DU_TEST_DE_SORTIE),
-  batch: joueePar('cascadeEnBande', VERBES_DU_JET_PSY),
+  batch: joueePar('cascadeEnBande', VERBES_DE_LA_DETERMINATION),
   table: { flux: 'cascadeTirage', get gestes() { return gestesDuFlux('cascadeTirage'); }, pid: idDEtape },
   de: { flux: 'cascadeTirage', get gestes() { return gestesDuFlux('cascadeTirage'); }, pid: idDEtape },
   quantite: regleePar('quantite', reglageDeLaQuantite),
@@ -382,8 +383,8 @@ function stepWindowDrive(s: Jeu, siege: number): readonly GesteDuJeu[] | typeof 
 /** L'attaque suspendue `suite` met-elle `porteur` à 0 Blessure ou moins, ou lui inflige-t-elle un Critique, à son
  *  estimation : le compte du coup ou du Projectile (`recompteurDuCoup`), le mal d'un sort (`spellTargetHarm`) ou de la
  *  touche d'une manœuvre (`malDeLaManoeuvre`). #6166 */
-function attaqueLetale(assaillant: Combatant, porteur: Combatant, suite: SauvegardeSuite, cat: Catalogue): boolean {
-  if (suite.mode === 'sort') return suite.sort.critWound || spellTargetHarm(assaillant, porteur, suite.sort.spell, cat) >= porteur.wounds.current;
+function attaqueLetale(assaillant: Combatant, porteur: Combatant, suite: SauvegardeSuite, cat: Catalogue, lieu: ReturnType<typeof faitsDuLieu>): boolean {
+  if (suite.mode === 'sort') return suite.sort.critWound || spellTargetHarm(assaillant, porteur, suite.sort.spell, cat, undefined, lieu) >= porteur.wounds.current;
   if (suite.mode === 'manoeuvre') return malDeLaManoeuvre(assaillant, suite.touche.def, porteur, suite.touche.indice, cat) >= porteur.wounds.current;
   const coup = recompteurDuCoup(assaillant, porteur, suite, cat)(0).compte;
   return coup.blessures >= porteur.wounds.current || coup.critiques.length > 0;
@@ -393,12 +394,11 @@ function attaqueLetale(assaillant: Combatant, porteur: Combatant, suite: Sauvega
  *  précédentes. */
 const sequenceCourante = new WeakMap<Get, object>();
 
-/** Le Sauvetage par le Destin tient-il la main pour un combattant que l'IA conduit (`aiDriven`) ? L'IA le tranche
+/** Le Sauvetage par le Destin tient-il la main pour un combattant qu'aucun humain ne tient (`tenuParUnHumain`) ? L'IA le tranche
  *  alors en toute cadence, par le choix de l'Auto-combat, sans le poser à un siège (#5252). */
 function destinDeLIA(s: Jeu): boolean {
   const p = s.pendingFateSave;
-  const porteur = p && pickActiveModalKey(s) === 'destin' ? porteurParId(s, p.heroId) : undefined;
-  return !!porteur && aiDriven(s, porteur);
+  return !!p && pickActiveModalKey(s) === 'destin' && !tenuParUnHumain(s, p.heroId);
 }
 
 /** Le combattant `id` était-il d'un joueur parti (`sansSonJoueur`), que l'IA conduit maintenant (`aiDriven`) ? */
@@ -429,7 +429,7 @@ const mainReprise = (s: Jeu): boolean => !!s.battle && !!s.tourDeCampagne && (re
 /** Les choix se tranchent-ils seuls : en Auto-combat, ou pour un joueur parti (`mainReprise`). */
 const choixTranches = (s: Jeu): boolean => cadenceAutoCombat() || mainReprise(s);
 
-/** Le Sauvetage par le Destin se tranche-t-il seul : en Auto-combat, ou pour un combattant que l'IA conduit. */
+/** Le Sauvetage par le Destin se tranche-t-il seul : en Auto-combat, ou pour un combattant qu'aucun humain ne tient. */
 const destinTranche = (s: Jeu): boolean => choixTranches(s) || destinDeLIA(s);
 
 /** Siège au nom duquel l'autorité résout la fenêtre, y compris celle d'un héros distant en Auto, le Destin d'un
@@ -637,7 +637,7 @@ export function tickCombatAuto(get: Get, set: Set): void {
         const porteur = porteurParId(s, destin.heroId);
         const assaillant = destin.source === 'avantLesDegats' ? porteurParId(s, destin.cause.assaillantId) : undefined;
         const issue = destin.source !== 'avantLesDegats' ? (eviter ? 'eviter' : 'survivre')
-          : porteur && assaillant && attaqueLetale(assaillant, porteur, destin.suite, cat) ? 'eviter' : 'accepter';
+          : porteur && assaillant && attaqueLetale(assaillant, porteur, destin.suite, cat, faitsDuLieu(() => s)) ? 'eviter' : 'accepter';
         programmer(() => {
           const courant = get();
           if (!memeFenetre(courant.pendingFateSave, destin) || pickActiveModalKey(courant) !== 'destin'

@@ -6,7 +6,7 @@ import { formatImperial, formatJourImperial, MINUTES_PER_DAY } from '../../engin
 import { estActeDuCorps } from '../../engine/healing';
 import { ventDuDomaine } from '../../engine/magic';
 import { uniteDElan } from '../../engine/elan';
-import { formatMoney, libelleDuStatut } from '../../engine/money';
+import { argentEnMots, libelleDuStatut } from '../../engine/money';
 import { libelleDePsy } from '../../engine/psych/ciblage';
 import { CHAR_LABELS } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -16,7 +16,7 @@ import { careerLabelFor, groupesLabel, ouListe, refLabel, testSkillLabel } from 
 import { libelleEffet } from '../../data/schemas/defs-scenes/effets';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { reserveVarieeSchema } from '../../data/schemas/grammaire/mecanique';
-import { acteDeDeverrouillageSchema, availabilitySchema, preparationSchema } from '../../data/schemas/grammaire/valeurs';
+import { acteDeDeverrouillageSchema, availabilitySchema, porteeDAssautSchema, preparationSchema } from '../../data/schemas/grammaire/valeurs';
 import { deElide, pluriel, t, type MsgKey, type Trous } from '../../i18n';
 import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
 import {
@@ -80,7 +80,7 @@ function ventRefuse(r: RefusDuMotif<'noFocusSkill'>, cat: Catalogue) {
  *  du motif choisit le texte. */
 function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
   switch (r.motif) {
-    case 'nonTentable': return r.qui === null ? 'refus.nonTentable.personne' : 'refus.nonTentable';
+    case 'nonTentable': return r.qui === null ? 'refus.nonTentable.personne' : r.source ? 'refus.nonTentable.source' : 'refus.nonTentable';
     case 'pose': return `refus.pose.${r.pose}`;
     case 'jetFerme': return `refus.jetFerme.${r.fermeture}`;
     case 'rienATraiter': return estActeDuCorps(r.acte) ? `refus.rienATraiter.${r.acte}` : 'refus.rienATraiter';
@@ -99,6 +99,8 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
     case 'aucunChemin': return r.etage === null ? 'refus.aucunChemin' : 'refus.aucunChemin.etage';
     case 'choixAFaire': return `refus.choixAFaire.${r.choix}`;
     case 'poseEnDouble': return `refus.poseEnDouble.${r.pose}`;
+    case 'sortDejaActif': return r.uneFois ? `refus.sortDejaActif.${r.uneFois}` : 'refus.sortDejaActif';
+    case 'cibleInattaquable': return r.sort ? 'refus.cibleInattaquable.sort' : 'refus.cibleInattaquable';
     case 'creationInachevee': return `refus.creationInachevee.${r.reste}`;
     case 'magieEndormie': return r.raison === null ? 'refus.magieEndormie' : 'refus.magieEndormie.raison';
     case 'competencesDEspece': return r.plus3 ? 'refus.competencesDEspece' : 'refus.competencesDEspece.a5';
@@ -109,19 +111,21 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
 /** Ce que les trous du texte d'un refus reçoivent. Un motif sans `case` donne ses champs tels quels (`MotifEnClair`). */
 function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1] {
   switch (r.motif) {
-    case 'nonTentable': return { ...(r.qui !== null && { qui: r.qui }), quoi: quoiRefuse(r.quoi, cat) };
+    case 'nonTentable': return { ...(r.qui !== null && { qui: r.qui }), quoi: quoiRefuse(r.quoi, cat), ...(r.source && { source: r.source }) };
+    case 'attaqueInterdite': return { qui: r.qui, portee: libelleDeValeur(porteeDAssautSchema, r.portee), source: r.source };
     case 'reparationNonTentable': return { reparation: t(CLE_DE_LA_REPARATION[r.reparation]) };
     case 'pose': return { navire: r.navire };
     case 'manoeuvreEnDelai': return { manoeuvre: r.manoeuvre, quand: formatImperial(r.minute, cat) };
     case 'manoeuvreFermee': return { manoeuvre: r.manoeuvre, condition: humanizeCondition(r.condition, [], false, cat, t('codex.qui.porteur')) };
     case 'jetFerme': case 'pasAvecLeGroupe': case 'defenseNonGagnee': case 'poseEnDouble': return {};
+    case 'conditionDeLancement': return { sort: refLabel('spells', r.sort, undefined, cat), condition: humanizeCondition(r.condition, [], false, cat) };
     case 'conditionDOptionNonTenue': return { condition: humanizeCondition(r.condition, [], false, cat) };
     case 'binomeAuBouclier': return { bouclier: r.bouclier };
     case 'elanInsuffisant': return { cout: r.cout, qui: r.qui, avantage: r.avantage };
     case 'bordeeNoArc': return { navire: r.navire, cote: t(`bord.${r.cote}`) };
     case 'tirHorsArc': return { arme: r.arme, cote: t(`bord.${r.cote}`) };
-    case 'rachatFerme': return { quand: formatImperial(r.rouvre, cat) };
-    case 'bourseInsuffisante': return { cout: formatMoney(r.cout) };
+    case 'gesteOffertFerme': return { quand: formatImperial(r.rouvre, cat) };
+    case 'bourseInsuffisante': return { cout: argentEnMots(r.cout) };
     case 'charNeedsMentor': return { qui: r.qui, quoi: cibleDeProgression(r.quoi, cat) };
     case 'progressionRefusee': return { qui: r.qui, quoi: cibleDeProgression(r.quoi, cat), raison: humanizeRefus(r.raison, cat) };
     case 'careerRefused': case 'designateRefused': return { qui: r.qui, raison: humanizeRefus(r.raison, cat) };
@@ -132,23 +136,22 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'incomeBlocked': return { qui: r.qui, evenement: libelleDeLEvenement(r.evenement, cat) };
     case 'sourceInterdite': return { source: r.source, evenement: libelleDeLEvenement(r.evenement, cat) };
     case 'apportHorsBourse': case 'reputationPurseKo': case 'craftMaterialsKo': case 'bourseDuPayeurInsuffisante':
-      return { qui: r.qui, cout: formatMoney(r.cout) };
-    case 'orderTooExpensive': case 'apportHorsRichesse': case 'apportAuDela': return { cout: formatMoney(r.cout) };
-    case 'objetAuDelaDuPlafond': return { cout: formatMoney(r.cout), plafond: formatMoney(r.plafond) };
-    case 'apportMinimal': return { minimum: formatMoney(r.minimum) };
-    case 'mecenatMin': return { min: formatMoney(r.min) };
+      return { qui: r.qui, cout: argentEnMots(r.cout) };
+    case 'orderTooExpensive': case 'apportHorsRichesse': case 'apportAuDela': return { cout: argentEnMots(r.cout) };
+    case 'objetAuDelaDuPlafond': return { cout: argentEnMots(r.cout), plafond: argentEnMots(r.plafond) };
+    case 'apportMinimal': return { minimum: argentEnMots(r.minimum) };
+    case 'mecenatMin': return { min: argentEnMots(r.min) };
     case 'outilManquant': return { qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat) };
     case 'equipementInconnu': case 'artefactSansTarif': case 'inventionSansRecette': case 'ouvrageHorsDuRegistre': case 'artefactSansCeGroupe': return { objet: refLabel('trappings', r.objet, undefined, cat) };
     case 'sansRancuneDeSang': return { qui: r.qui, qualite: refLabel('qualities', r.qualite, undefined, cat) };
     case 'qualiteInadmise': case 'qualiteDejaLa': case 'runeHorsForme': return { qualite: refLabel('qualities', r.qualite, undefined, cat) };
     case 'reserveInsuffisante': return { qui: r.qui, reserve: libelleDeValeur(reserveVarieeSchema, r.reserve), n: r.n, stock: r.stock };
     case 'orderInShops': return { objet: r.objet, disponibilite: libelleDeValeur(availabilitySchema, r.disponibilite) };
-    case 'rituelNoFormula':
-    case 'sortDejaActif': return { sort: refLabel('spells', r.sort, undefined, cat) };
+    case 'rituelNoFormula': return { sort: refLabel('spells', r.sort, undefined, cat) };
     case 'composantRequis': return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
-    case 'composantTropCher': return { sort: refLabel('spells', r.sort, undefined, cat), cout: formatMoney(r.cout) };
-    case 'ecartDeTailleImpayable': case 'ecartDeTailleIrremboursable': return { objet: r.objet, cout: formatMoney(r.cout) };
-    case 'contrepartieInsolvable': return { compagnie: r.compagnie, montant: formatMoney(r.montant) };
+    case 'composantTropCher': return { sort: refLabel('spells', r.sort, undefined, cat), cout: argentEnMots(r.cout) };
+    case 'ecartDeTailleImpayable': case 'ecartDeTailleIrremboursable': return { objet: r.objet, cout: argentEnMots(r.cout) };
+    case 'contrepartieInsolvable': return { compagnie: r.compagnie, montant: argentEnMots(r.montant) };
     case 'sortsDuMaitreAtteints': return { qui: r.qui, n: r.n, s: pluriel(r.n) };
     case 'dotationsDuNiveauSuivant': return { n: r.n, s: pluriel(r.n), actuel: r.actuel };
     case 'competencePrise': return { competence: refLabel('skills', r.competence, undefined, cat), raison: humanizeRefus(r.raison, cat) };
@@ -203,7 +206,8 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'componentAlreadyBound': return { objet: r.objet, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'domaineNonPratique': return { qui: r.qui, domaine: refLabel('domains', r.domaine, undefined, cat) };
     case 'quota': return { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n };
-    case 'corpsConsacre': case 'sortDejaConnu': case 'rituelSansBete': case 'rituelSansFamilier': case 'rituelDUnFamilier': case 'sortInapprenable': case 'sortInconnuDuMaitre': case 'grimoireRefuse': case 'grimoireMainsPrises': case 'supportSansCeSort': case 'spellUnknown':
+    case 'cibleInattaquable': return { qui: r.qui, ...(r.sort && { sort: refLabel('spells', r.sort, undefined, cat) }) };
+    case 'corpsConsacre': case 'sortDejaActif': case 'sortDejaConnu': case 'rituelSansBete': case 'rituelSansFamilier': case 'rituelDUnFamilier': case 'sortInapprenable': case 'sortInconnuDuMaitre': case 'sortOublie': case 'grimoireRefuse': case 'grimoireMainsPrises': case 'supportSansCeSort': case 'spellUnknown':
       return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'sortHorsDePortee': case 'zoneHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: distanceEnMots(r.portee, r.echelle) };
     case 'magieEndormie': return { objet: r.objet, ...(r.raison !== null && { raison: refLabel('qualities', r.raison, undefined, cat) }) };
@@ -222,6 +226,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'sorteDAmbitionFermee': return { sorte: refLabel('sortesDAmbition', r.sorte, undefined, cat) };
     case 'sansNiveau': case 'autreSorte': case 'etablissementSansCredit': return { sorte: refLabel('lieuxServices', r.sorte, undefined, cat) };
     case 'talentDePriereManquant': return { qui: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]) };
+    case 'ventAbsent': return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat), domaine: refLabel('domains', r.domaine, undefined, cat) };
     case 'talentSuspendu': return { qui: r.qui, talent: refLabel('talents', r.talent, undefined, cat) };
     case 'talentRetireParLePeche':
       return { culte: refLabel('gods', r.culte, undefined, cat), qui: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]), peche: r.peche, seuil: r.seuil };
@@ -236,7 +241,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'determinationSansFenetre':
       return { etat: refLabel('etats', r.etat, undefined, cat), source: refLabel(r.source.category, { id: r.source.id }, undefined, cat) };
     case 'intrigueTropTot': return { date: formatImperial(r.a, cat) };
-    case 'bourseSousPlancher': return { plancher: formatMoney(r.plancher) };
+    case 'bourseSousPlancher': return { plancher: argentEnMots(r.plancher) };
     case 'venteAuLieuDAchat': case 'venteSansAcheteur':
       return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat), jour: formatJourImperial(r.jour * MINUTES_PER_DAY, cat) };
     case 'bradageRefuse': case 'dumpRefused': case 'carburantHorsVente': case 'cargaisonIllicite': return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat) };
@@ -285,7 +290,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'doseDejaPrise': return { qui: r.qui, objet: r.objet };
     case 'consommableSansObjet': return { raison: humanizeSansObjet(r.sansObjet, r.qui, cat), objet: r.objet };
     case 'postedCannot': return { qui: r.qui.join(', '), action: r.action };
-    case 'bourseDuHerosInsuffisante': return { qui: r.qui, cout: formatMoney(r.cout) };
+    case 'bourseDuHerosInsuffisante': return { qui: r.qui, cout: argentEnMots(r.cout) };
     default: { r.motif satisfies SansCase<typeof r.motif>; return r; }
   }
 }

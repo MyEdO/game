@@ -2,7 +2,7 @@
  *  perd ses biens, attend enchaîné au Keðja Nes, puis sert le sterk jusqu'à son rachat ou son évasion ; la partie continue.
  *  Lustria 18 l.11, l.23, l.37 ; Lustria 21 l.69-71, l.91-93 ; DSLF 095 l.5-17 */
 import { afterEach, describe, expect, it } from 'vitest';
-import { flowFromEffects, PA_PER_CO, toBrass } from '../../../src/noyau';
+import { estDetention, flowFromEffects, PA_PER_CO, toBrass } from '../../../src/noyau';
 import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
 import { lesDesA } from '../../../src/noyau/battleRng.testkit';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
@@ -20,7 +20,7 @@ let x: Ouverte;
 afterEach(() => x.partie.fermer());
 const s = () => x.partie.etat();
 const jouerUnTour = () => drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
-const captif = () => s().detenus.find((d) => d.compagnie === s().compagnieDuGroupe);
+const captif = () => s().detenus.filter(estDetention).find((d) => d.compagnie === s().compagnieDuGroupe);
 const jetOuvert = () => (s().pendingTest ? 'test' as const : s().pendingExtendedTest ? 'testEtendu' as const : null);
 /** Joue les Tests ouverts, aux dés posés. */
 const jeter = () => {
@@ -66,7 +66,7 @@ describe('le héros vendu en esclave à Skeggi (MyEdO/game#7658)', () => {
       expect(s().partyWiped).toBeFalsy();
     }, 60_000);
 
-  it('de Chain Rock, il revient au groupe à son terme', () => {
+  it('de la Pierre aux Chaînes, il revient au groupe à son terme', () => {
     const id = pris('grave');
     jouerUnTour();
     expect([s().detenus.length, s().party.map((h) => h.id)]).toEqual([0, [id]]);

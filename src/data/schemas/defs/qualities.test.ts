@@ -133,6 +133,7 @@ describe('l’argument d’une Qualité (ADE II 04 l.118-133, l.167, #738)', () 
     const magieSi = { kind: 'astreVisible', astre: { id: '$arg' } };
     expect(juge(schema, [q('sans-source-738', { magieSi })])).toEqual(['0.specsSource']);
     expect(juge(schema, [q('avec-source-738', { magieSi, specsSource: 'astres' })])).toEqual([]);
+    expect(juge(schema, [q('de-vue-738', { magieSi: { kind: 'not', of: { kind: 'foeInLoS' } } })])).not.toEqual([]);
     expect(juge(schema, [q('ailleurs-738', { effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'objetIdentifie' }, alors: { kind: 'sequence', etapes: [] } } }] })])).not.toEqual([]);
   });
   it('le Test fait avec l’objet lit qui est présent, que nulle autre phase ne lit (ADE II 04 l.168)', () => {

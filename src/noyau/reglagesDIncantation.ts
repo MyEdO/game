@@ -18,7 +18,7 @@ import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/s
 import { catalogueDu } from '../engine/catalogueDu';
 import {
   castInfoIsPrayer,
-  domainesDeFocalisation,
+  canauxDeFocalisation,
   incantationCritique,
   issueDuJetDIncantation,
 } from '../engine/magic';
@@ -32,6 +32,7 @@ import { optionsDuLancement, type GroupeDuLancement } from '../engine/optionsDuL
 import { spellHasOvercastTableRoll } from '../engine/overcast';
 import { getTestPolicy } from '../engine/testPolicy';
 import { t } from '../i18n';
+import { faitsDuLieu } from './faitsDuLieu';
 import { DIR8_ORDER } from '../geometry/dir8';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -40,7 +41,7 @@ const SUR_SOI = { kind: 'self' } as const;
 
 /** Le Sort `spell` qui s'inscrit sur l'écrit `uid` : son Test et ses contrecoups, sans cible, opposition, durée ni effet. VDM 12 l.79 */
 export const sortInscrit = (spell: SpellData, uid: string): SortJoue => ({
-  ...spell, inscription: uid, effects: undefined, opposed: undefined, missile: undefined, breathAttack: undefined, range: SUR_SOI, target: SUR_SOI, duration: null, surincantation: undefined,
+  ...spell, inscription: uid, effects: undefined, echec: undefined, conditionDeLancement: undefined, uneFois: undefined, opposed: undefined, missile: undefined, breathAttack: undefined, range: SUR_SOI, target: SUR_SOI, duration: null, surincantation: undefined,
 });
 
 /** Le Sort de l'incantation `pc` avant les choix de son lanceur : son entrée, au Domaine choisi (`pc.domaine`), ou elle
@@ -103,7 +104,7 @@ export function optionsDuSortEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const pc = s.pendingCast;
   const cat = catalogueDu(s);
   const choix = choixDuLancement(sortARegler(pc, cat)?.effects);
-  return choix ? optionsAdmises(choix.noeud.options, actorIn(s, pc!.casterId), actorIn(s, pc!.targetId), cat) : [];
+  return choix ? optionsAdmises(choix.noeud.options, actorIn(s, pc!.casterId), actorIn(s, pc!.targetId), cat, faitsDuLieu(() => s)) : [];
 }
 
 /** Les caps d'une poussée au choix : à l'opposé du lanceur, puis les huit caps de la grille. VDM 06 l.427 */
@@ -119,7 +120,8 @@ export function capsDePousseeEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
 }
 
 /** Les Domaines offerts au sort en attente : ceux où son lanceur peut le lancer (`domainesDuLancement`), ou, à l'étape
- *  courante d'une Focalisation, ceux où il peut le focaliser (`domainesDeFocalisation`). HEPG 35 l.29 ; HEPG 37 l.11 */
+ *  courante d'une Focalisation, ceux où il peut le focaliser et les Vents qu'un effet lui ouvre (`canauxDeFocalisation`).
+ *  HEPG 35 l.29 ; HEPG 37 l.11 ; EDOC 13 l.416 */
 export function domainesEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): { id: string; label: string }[] {
   const cat = catalogueDu(s);
   const pc = s.pendingCast;
@@ -127,7 +129,7 @@ export function domainesEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): { id: 
   const lanceur = actorIn(s, pc?.casterId ?? etape?.actorId ?? '');
   const sort = entreeDe('spells', pc?.spellId ?? (etape?.kind === 'focalisation' ? String(etape.meta?.sort) : undefined), cat);
   if (!lanceur || !sort) return [];
-  const offerts = pc ? domainesDuLancement(lanceur, sort, cat) : domainesDeFocalisation(lanceur, sort, cat);
+  const offerts = pc ? domainesDuLancement(lanceur, sort, cat) : canauxDeFocalisation(lanceur, sort, cat);
   return offerts.map((id) => ({ id, label: garanti(entreeDe('domains', id, cat), id, 'Domaine du lancement').label }));
 }
 

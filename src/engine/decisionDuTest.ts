@@ -12,8 +12,8 @@ import { hasTalent, testInterdit } from './magic';
 import { contexteDuJet, easeDifficulty } from './tests';
 import type { SujetDeLaLigneTests } from './talentsPossedes';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type { JetDecidable } from '../data/schemas/grammaire/mecanique';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { JetDecidable, SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from './catalogueDu';
 import { isWeatherWarded, voletDuContexte } from './exposure';
 import { peutLancerLeTest } from './structures';
@@ -26,7 +26,7 @@ export const jeteurDuTest = (ft: Pick<FlowTest, 'jeteur'>, cible: Combatant, aut
   (ft.jeteur === 'auteur' ? garanti(auteur, cible.id, 'auteur du Test') : cible);
 
 /** Ce que la décision lit d'un Test : le jet et sa décision, son soutien, sa menace et ses doses. */
-type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport' | 'menace' | 'doses' | 'contexte' | 'opposed' | 'psychGroups'>;
+type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport' | 'menace' | 'doses' | 'contexte' | 'opposed' | 'psychGroups' | 'valeur'>;
 
 /** Ce que la décision lit hors du Test. */
 export interface ContexteDuTest {
@@ -89,6 +89,12 @@ function dosesResistees(ft: TestAResoudre, sujet: Combatant | undefined, cat: Ca
   return dosage && ft.menace === dosage.menace ? dosesALaTaille(ft.doses ?? 1, sujet?.size, dosage, cat) : 1;
 }
 
+/** Le contexte de qui s'oppose à un Test de `sujet`, selon ce que sollicite sa Compétence. VDM 04 l.426-428 */
+export const contexteDeQuiSOppose = ({ skill }: SujetDuJet, cat: Catalogue): { contexte?: 'influence' } => {
+  const sollicite = entreeDe('skills', skill?.id, cat)?.sollicitation;
+  return sollicite === 'attrait' || sollicite === 'menace' ? { contexte: 'influence' } : {};
+};
+
 /** LDB 16 l.54 · LDB 12 l.166 · LDB 12 l.197 · LDB 23 l.197 · CRB 040 l.11 */
 export function resoudreFlowTest(ft: TestAResoudre, ctx: ContexteDuTest): DecisionDuTest {
   const cat = catalogueDu(ctx);
@@ -104,6 +110,6 @@ export function resoudreFlowTest(ft: TestAResoudre, ctx: ContexteDuTest): Decisi
     difficulty: allegePar ? easeDifficulty(dynamique, ft.easierIf?.steps ?? 1) : dynamique,
     declaree,
     ...(allegePar ? { allegePar } : {}),
-    sujet: { ...(ft.skill ? { skill: structuredClone(ft.skill) } : {}), ...(ft.characteristic ? { characteristic: ft.characteristic } : {}), ...contexteDuJet({ ...ft, contexte: ft.contexte ?? (ft.opposed ? 'oppose' : undefined) }), ...(ft.psychGroups ? { psychGroups: ft.psychGroups } : {}) }, // #2097
+    sujet: { ...(ft.skill ? { skill: structuredClone(ft.skill) } : {}), ...(ft.characteristic ? { characteristic: ft.characteristic } : {}), ...(ft.valeur === undefined ? {} : { valeur: ft.valeur }), ...contexteDuJet({ ...ft, contexte: ft.contexte ?? (ft.opposed && (contexteDeQuiSOppose({ skill: ft.opposed.attackerSkill }, cat).contexte ?? 'oppose')) }), ...(ft.psychGroups ? { psychGroups: ft.psychGroups } : {}) }, // #2097
   };
 }

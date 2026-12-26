@@ -1,0 +1,119 @@
+/**
+ * SE CROISER SANS SE BATTRE (`ReglageDuTour.croisement`, MyEdO/game#7875) : à la clôture du temps du tour, les bandes hostiles d'un
+ * même lieu choisissent, en secret, d'attaquer, de laisser passer ou de proposer l'alliance le temps d'une bataille ; le siège de
+ * la bande, ou le caractère de son chef. Le tour (`noyau/tourDeCampagne.ts`) en tire ses rencontres.
+ */
+import type { CaractereDeChef } from '../data/schemas/grammaire/jauge';
+import type { IdDeLieu } from '../lib/idDeLieu';
+import { listeEt, t } from '../i18n';
+import { designeLaCompagnie, enLice, membresDebout } from './compagnies';
+import type { IdDeCompagnie } from './designations';
+import type { Compagnie, Jeu } from './etat';
+import { gardeDuLieu } from './garde';
+import { seBattent } from './hostilites';
+import type { CascadeStep } from './pendings';
+import { placeAssiegee } from './placeAssiegee';
+import { choiceStep } from './rollSeam';
+import { estTenueParUnSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
+import type { BuiltCascadeStep } from './stepBrand';
+import { designeLeLieu } from './worldMap';
+
+/** Ce que fait le chef d'une bande de l'IA devant des hostiles. Il attaque au-delà de `rapport`, ses hommes sur les leurs ; un lieu
+ *  qu'il prendrait (`lieuAPrendre`) ; l'ennemie en guerre avec sa faction (`guerre`). Sinon il propose l'alliance contre une
+ *  troisième bande plus forte que lui (`allie`), ou laisse passer. */
+export interface TemperamentAuCroisement { readonly rapport?: number; readonly lieuAPrendre?: true; readonly guerre?: true; readonly allie?: true }
+/** Le tempérament de chaque caractère de chef. */
+export type TemperamentsAuCroisement = Readonly<Record<CaractereDeChef, TemperamentAuCroisement>>;
+
+/** Le choix d'une bande : attaquer, laisser passer, ou l'alliance qu'elle propose à `allie`. */
+export type ChoixAuCroisement = 'attaquer' | 'laisserPasser' | { readonly allie: IdDeCompagnie };
+
+type Battent = (a: Compagnie, b: Compagnie) => boolean;
+
+/** Un croisement au lieu `lieu` : les compagnies en lice qui s'y tiennent, garde comprise (`presentes`), celles qui choisissent
+ *  (`bandes`), et qui s'y bat avec qui sans leur choix (`battent`). */
+export interface Croisement { readonly lieu: IdDeLieu; readonly presentes: readonly Compagnie[]; readonly bandes: readonly Compagnie[]; readonly battent: Battent }
+
+/** La compagnie `c` garde-t-elle son lieu, sans choix : les hommes du lieu, ou une compagnie de l'IA dont le profil ne reçoit aucun ordre. */
+const gardeSonLieu = (s: Jeu, c: Compagnie): boolean => !!c.garde || (!!c.pilotage && !s.profilsDeCompagnie[c.pilotage.profil]?.ordres);
+
+/** Le croisement du lieu `lieu` du monde `s`, `parmi` les seules compagnies données si elles le sont : celles qui choisissent s'y
+ *  battent avec une autre qui choisit ; `undefined` : aucune, ou une place assiégée. PUR. */
+export function croisementAuLieu(s: Jeu, lieu: IdDeLieu, parmi?: readonly IdDeCompagnie[]): Croisement | undefined {
+  if (placeAssiegee(s, lieu)) return undefined;
+  const seBat = seBattent(s);
+  const battent: Battent = (a, b) => seBat(a, b, { lieu });
+  const enPlace = s.compagnies.filter((c) => c.position?.lieu === lieu && enLice(s, c) && (!parmi || parmi.includes(c.id)));
+  const libres = enPlace.filter((c) => !gardeSonLieu(s, c));
+  const bandes = libres.filter((c) => libres.some((d) => battent(c, d)));
+  const garde = parmi ? undefined : gardeDuLieu(s, lieu);
+  return bandes.length ? { lieu, presentes: garde ? [...enPlace, garde] : enPlace, bandes, battent } : undefined;
+}
+
+/** Les compagnies du croisement `x` avec qui la bande `c` s'y bat. PUR. */
+export const hostilesDe = ({ presentes, battent }: Croisement, c: Compagnie): Compagnie[] => presentes.filter((d) => battent(c, d));
+
+/** À qui la bande `c` du croisement `x` peut proposer l'alliance : chaque autre qui choisit, quand une troisième se bat avec elles
+ *  deux. PUR. */
+export const alliablesDe = (x: Croisement, c: Compagnie): Compagnie[] =>
+  hostilesDe(x, c).filter((d) => x.bandes.includes(d) && x.presentes.some((e) => e !== c && e !== d && x.battent(c, e) && x.battent(d, e)));
+
+/** L'ordre du tour de la bande `c` était-il déjà d'attaquer l'une des autres du croisement `x` : elle lui a tendu une embuscade ce
+ *  tour-ci, ou l'IA l'a envoyée chasser à ce lieu. PUR. */
+export function aDejaChoisi(s: Jeu, x: Croisement, c: Compagnie): boolean {
+  const { numero } = s.tourDeCampagne!;
+  const hostiles = new Set(hostilesDe(x, c).map((d) => d.id));
+  const motif = c.pilotage?.motif;
+  return (motif?.but === 'chasser' && motif.cible.lieu === x.lieu)
+    || s.faitsDuTour.some(({ fait }) => fait.genre === 'embuscade' && fait.numero === numero && fait.bande.id === c.id && hostiles.has(fait.proie.id));
+}
+
+/** Le choix d'un chef de tempérament `temperament` : `rapport`, ses hommes sur ceux des hostiles ; `aPrendre`, le lieu l'est pour sa
+ *  faction ; `enGuerre`, l'une l'est avec elle ; `allie`, à qui il proposerait l'alliance. PUR. */
+export function choixDuTemperament({ rapport, lieuAPrendre, guerre, allie }: TemperamentAuCroisement, devant: { rapport: number; aPrendre: boolean; enGuerre: boolean; allie?: IdDeCompagnie }): ChoixAuCroisement {
+  if ((rapport !== undefined && devant.rapport > rapport) || (lieuAPrendre && devant.aPrendre) || (guerre && devant.enGuerre)) return 'attaquer';
+  return allie && devant.allie !== undefined ? { allie: devant.allie } : 'laisserPasser';
+}
+
+const ALLIANCE = 'alliance:';
+
+/** Le choix qu'a pris l'étape `etape` d'un croisement. */
+export function choixDeLEtape({ chosen }: CascadeStep): ChoixAuCroisement {
+  if (chosen === 'attaquer') return 'attaquer';
+  return chosen?.startsWith(ALLIANCE) ? { allie: chosen.slice(ALLIANCE.length) } : 'laisserPasser';
+}
+
+/** Les étapes de décision des bandes du croisement `x` qu'un siège tient et qui n'ont pas déjà choisi, celles du siège du monde
+ *  d'abord ; `allies` : la bataille gagnée côte à côte par ces compagnies. Un joueur qui ne répond pas laisse passer. PUR. */
+export function etapesDuCroisement(s: Jeu, x: Croisement, allies?: readonly IdDeCompagnie[]): BuiltCascadeStep[] {
+  const lieu = designeLeLieu(s.worldMap, x.lieu).nom;
+  const nom = (c: Compagnie) => designeLaCompagnie(s, c.id).nom;
+  const siege = (c: Compagnie) => siegeDeLaCompagnie(s, c.id);
+  const rang = (c: Compagnie) => (siege(c) === worldSeat(s) ? -1 : siege(c));
+  return x.bandes.filter((c) => estTenueParUnSiege(s, c.id) && membresDebout(s, c.id).length > 0 && (allies || !aDejaChoisi(s, x, c)))
+    .sort((a, b) => rang(a) - rang(b))
+    .flatMap((c) => choiceStep({
+      id: `croisement-${x.lieu}-${c.id}${allies ? '-rupture' : ''}`, kind: 'croisement', actorId: membresDebout(s, c.id)[0].id,
+      label: t(allies ? 'step.croisement.rupture' : 'step.croisement', { bande: nom(c), autres: listeEt(hostilesDe(x, c).map(nom)), lieu }),
+      options: [
+        { key: 'attaquer', label: t('opt.croisement.attaquer') },
+        { key: 'laisserPasser', label: t('opt.croisement.laisserPasser') },
+        ...alliablesDe(x, c).map((d) => ({ key: `${ALLIANCE}${d.id}`, label: t('opt.croisement.allier', { bande: nom(d) }) })),
+      ],
+      defaultChoice: 'laisserPasser',
+      meta: { lieu: x.lieu, compagnies: [c.id], ...(allies ? { allies: [...allies] } : {}), differeLaSuite: true },
+    }) ?? []);
+}
+
+/** Qui se bat avec qui au croisement `x`, une fois les choix `choix` de ses bandes connus : celles qui ne choisissent pas, comme
+ *  avant ; deux qui choisissent, si l'une attaque et qu'elles ne se sont pas proposé l'alliance l'une à l'autre ; deux alliées
+ *  attaquent les autres. PUR. */
+export function battentApresLesChoix({ battent, bandes }: Croisement, choix: ReadonlyMap<IdDeCompagnie, ChoixAuCroisement>): Battent {
+  const propose = (a: IdDeCompagnie, b: IdDeCompagnie): boolean => {
+    const c = choix.get(a);
+    return typeof c === 'object' && c.allie === b;
+  };
+  const alliees = (a: IdDeCompagnie, b: IdDeCompagnie) => propose(a, b) && propose(b, a);
+  const attaque = ({ id }: Compagnie) => choix.get(id) === 'attaquer' || bandes.some((d) => alliees(id, d.id));
+  return (a, b) => battent(a, b) && (!choix.has(a.id) || !choix.has(b.id) || (!alliees(a.id, b.id) && (attaque(a) || attaque(b))));
+}

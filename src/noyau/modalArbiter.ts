@@ -24,6 +24,8 @@ import type { PendingKey } from './stateFields';
 import { PORTEURS_D_ETAPE, sansCorps } from './slotsDeJet';
 import { refusDuLieuOccupe } from './compagnies';
 import { porteurParId } from './monde/combatants';
+import { payeurDeLEtape } from './relanceImposee';
+import { siegeDe, tenuParUnHumain } from './sieges';
 import type { FermetureDuJet } from '../engine/journal';
 import type { VerdictDuJet } from '../engine/tests';
 import type { IssueDuGroupe } from '../engine/combat';
@@ -201,6 +203,10 @@ export const MODAL_DEFS = [
     // `sieges.seatOwns` ; sinon le héros de l'étape.
     const cur = s.pendingCascade?.participants[s.pendingCascade.cursor];
     if (cur?.groupOwner) return '*';
+    // Le lanceur qui peut faire relancer ce jet le voit : à sa fenêtre si nul siège ne tient l'acteur, sinon à celle des deux. LDB 48 l.197
+    const partie = s as Jeu;
+    const payeur = cur && payeurDeLEtape(partie, cur);
+    if (payeur) return !tenuParUnHumain(partie, cur.actorId) ? payeur : siegeDe(partie, payeur) === siegeDe(partie, cur.actorId) ? cur.actorId : '*';
     if (!cur?.actorId && cur?.worldOwner) return WORLD_STEP_OWNER;
     return cur?.actorId;
   }, auto: { mode: 'partial' },
@@ -229,7 +235,7 @@ export const MODAL_DEFS = [
   //  useTestJetProps) — `pendingTest` coexiste comme porteur de données, comme `pendingAttack` pour l'attaque.)
   // Jet d'Activité d'interlude (LDB 23) — hors combat, même règle coop qu'en combat : le PROPRIÉTAIRE
   // du héros joue, les autres voient « X joue… ».
-  { key: 'activite', when: (s) => !!s.pendingActivity, owner: (s) => s.pendingActivity?.heroId, auto: { mode: 'never' }, covers: ['pendingActivity'], flux: ['activite'] },
+  { key: 'activite', when: (s) => !!s.pendingActivity, owner: (s) => s.pendingActivity?.heroId, auto: { mode: 'never' }, covers: ['pendingActivity'], flux: ['activite'], verbes: ['depenserLaDetermination'] },
   { key: 'corruption', when: (s) => !!s.pendingCorruption, owner: (s) => s.pendingCorruption?.heroId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'corruption' }, { verbe: 'jetValider', flux: 'corruption' }] }, covers: ['pendingCorruption'], flux: ['corruption'] },
 ] as const satisfies readonly ModalDef[];
 
@@ -297,6 +303,7 @@ export const HORS_MODAL = [
   { key: 'butin', pendingKey: 'pendingLoot', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'monde', drive: 'sortie' }, // Butin hors victoire : chacun voit qui l'emporte
   { key: 'victoire', pendingKey: 'pendingVictory', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'quorum', drive: 'sortie' }, // Écran de victoire : chaque siège se dit prêt, le quorum le ferme
   { key: 'viseeDeSiege', pendingKey: 'pendingSiegeAim', tientLaMain: true, owner: (s) => s.pendingSiegeAim?.gunnerId, verbes: ['cliquerLaCase'], sortie: 'proprietaire' }, // Placeur de case (ciblage carte, pas de modale) : le clic de case dépose l'impact
+  { key: 'zoneADeplacer', pendingKey: 'pendingZoneADeplacer', tientLaMain: true, owner: (s) => s.pendingZoneADeplacer?.casterId, verbes: ['cliquerLaCase'], sortie: 'proprietaire' }, // Case où va la zone d'un Sort en cours. LDB 48 l.100
   { key: 'interaction', pendingKey: 'pendingInteract', tientLaMain: false, owner: () => undefined }, // Interaction de décor : le siège du monde (pas de héros structuré porté par le pending)
   { key: 'debutDuRound', pendingKey: 'pendingRoundStart', tientLaMain: true, owner: () => '*', verbes: ['cliquerLaCase'], validation: 'quorum', drive: 'validation' }, // Pause de début de Round (fenêtre Chance) : chaque siège se dit prêt, le quorum lance le Round ; le clic du combattant tire la visée armée (Tir rapide)
   { key: 'activitesEnMer', pendingKey: 'pendingSeaActivities', tientLaMain: true, owner: () => '*', validation: 'monde' }, // Activités hebdomadaires en mer : chaque siège choisit pour ses héros, le siège du monde valide la semaine

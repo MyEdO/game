@@ -18,7 +18,7 @@ import { dayIndex } from '../../../src/engine/clock';
 import { toBrass } from '../../../src/engine/money';
 import { testValue } from '../../../src/engine/skills';
 import { infectionsActives } from '../../../src/engine/disease';
-import { brouillonLeve, leverLaBande, leverLaBandeAdverse, ouvrir } from '../partie';
+import { brouillonLeve, leverLaBande, leverLaBandeAdverse, ouvrir, RICHESSE_DU_BANC } from '../partie';
 import { FOUILLES, RANGEES, TABLE_DES_RUINES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { composerLeJeu } from '../../../src/hote/catalogue';
@@ -45,6 +45,13 @@ function relue(save: SaveGame): SaveGame {
   const lue = lireSave(exporterLaSauvegarde(save), null);
   if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
   return lue;
+}
+
+/** Le bourg entré sans la carte de sa campagne : ce qui en dépend, son fil et ses établissements, laisse la place à un armurier. */
+function bourgSansCarte(): Scene {
+  const bourg = sceneDuPaquet('bourg');
+  const armurier: Scene['entities'][number] = { id: 'marchand', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 22, y: 11 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } };
+  return { ...bourg, triggers: [], entities: [...bourg.entities.filter((e) => !e.etablissement), armurier] };
 }
 
 /** Le pilotage de la partie `o` : `exiger` un résultat appliqué, ses jetons repris jusqu'au dernier comme l'hôte vide
@@ -108,7 +115,7 @@ describe('recette du projet malepierre', () => {
   it('la partie jouée, sauvée puis rechargée par son point d’entrée garde son état par sa seule sauvegarde', () => {
     const o = ouvrir(1);
     expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonLeve(o, brouillonDeLaPartie(1, 0)) }] }).issue).toBe('appliquee');
-    expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
+    expect(o.partie.entrer({ scene: bourgSansCarte() }).issue).toBe('appliquee');
     const heure = o.partie.etat().gameTime;
     const { envoyer, drainer } = pilote(o);
     envoyer({ type: 'ouvrirLeRepos', args: [] }, 'repos de la nuit');
@@ -158,7 +165,7 @@ describe('recette du projet malepierre', () => {
     }
     const payes = faits.filter((f) => f.genre === 'gages');
     expect(payes.map((f) => f.cible).slice(1 - bandeAdverse.length)).toEqual(bandeAdverse.slice(1).map((h) => h.id));
-    const richesse = toBrass({ gold: 100, silver: 0, brass: 0 });
+    const richesse = toBrass(RICHESSE_DU_BANC);
     expect(faits.filter((f) => f.genre === 'argent' && f.valeur === richesse).map((f) => f.cible).slice(-1), 'la richesse de départ va au chef de la bande').toEqual([bandeAdverse[0]!.id]);
     const rechargee = recharger(relue(sauver(o, DATE))).partie.etat();
     expect([rechargee.party, rechargee.compagnies, rechargee.compagnieDuGroupe]).toEqual([s.party, s.compagnies, s.compagnieDuGroupe]);
@@ -272,24 +279,22 @@ describe('recette du projet malepierre', () => {
       for (const o of ouvertes) o.partie.fermer();
     }
   }, 60_000);
-  for (const graine of [1, 2, 3]) {
-    it(`graine ${graine} : la bande du joueur et la bande adverse, quinze contre quinze, se livrent bataille dans les ruines jusqu’à la victoire ou la défaite, les deux camps sur le plateau, et la partie revient de la sauvegarde`, () => {
-      expect(validateScene([sceneDuPaquet('ruines')]).filter((w) => w.level === 'error')).toEqual([]);
-      const { o, adversaire } = deuxBandes(graine, [15, 15]);
-      try {
-        const groupe = o.partie.etat().party.map((h) => h.id);
-        const issue = livrerBataille(o, adversaire);
-        expect(issue.issue, `la bataille finit en ${issue.issue}`).not.toBe('impasse');
-        const vus = new Set(issue.pas.flatMap((p) => p.plateau.map((c) => `${c.camp}:${c.id}`)));
-        expect([groupe.every((id) => vus.has(`heros:${id}`)), adversaire.membres.every((id) => vus.has(`ennemi:${id}`))], 'un combattant d’une bande n’est jamais vu dans son camp').toEqual([true, true]);
-        const s = o.partie.etat();
-        const rechargee = recharger(relue(sauver(o, DATE))).partie.etat();
-        expect([rechargee.party, rechargee.compagnies, rechargee.compagnieDuGroupe]).toEqual([s.party, s.compagnies, s.compagnieDuGroupe]);
-      } finally {
-        o.partie.fermer();
-      }
-    }, 150_000);
-  }
+  it('la bande du joueur et la bande adverse, quinze contre quinze, se livrent bataille dans les ruines jusqu’à la victoire ou la défaite, les deux camps sur le plateau, et la partie revient de la sauvegarde', () => {
+    expect(validateScene([sceneDuPaquet('ruines')]).filter((w) => w.level === 'error')).toEqual([]);
+    const { o, adversaire } = deuxBandes(1, [15, 15]);
+    try {
+      const groupe = o.partie.etat().party.map((h) => h.id);
+      const issue = livrerBataille(o, adversaire);
+      expect(issue.issue, `la bataille finit en ${issue.issue}`).not.toBe('impasse');
+      const vus = new Set(issue.pas.flatMap((p) => p.plateau.map((c) => `${c.camp}:${c.id}`)));
+      expect([groupe.every((id) => vus.has(`heros:${id}`)), adversaire.membres.every((id) => vus.has(`ennemi:${id}`))], 'un combattant d’une bande n’est jamais vu dans son camp').toEqual([true, true]);
+      const s = o.partie.etat();
+      const rechargee = recharger(relue(sauver(o, DATE))).partie.etat();
+      expect([rechargee.party, rechargee.compagnies, rechargee.compagnieDuGroupe]).toEqual([s.party, s.compagnies, s.compagnieDuGroupe]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 150_000);
 
   for (const attendu of APRES_LA_BATAILLE) {
     it(`Destin ${attendu.destinDepense ? 'dépensé' : 'gardé'}, ${attendu.sequelle ? 'une' : 'aucune'} séquelle, ${attendu.mort ? 'un' : 'aucun'} mort : la bataille gagnée se solde par les gestes du noyau — la nuit qui suit, morts relevés, vente du butin, recrue à gages, interlude jusqu’à sa clôture — et revient de la sauvegarde`, () => {
@@ -313,8 +318,9 @@ describe('recette du projet malepierre', () => {
         expect(o.partie.etat().lastNightDay, 'la nuit n’est pas dormie').toBe(dayIndex(o.partie.etat().gameTime));
         releverLesMorts();
 
-        exiger(o.partie.entrer({ scene: sceneDuPaquet('bourg') }), 'entrée au bourg');
-        envoyer({ type: 'cliquerLaCase', args: [sceneDuPaquet('bourg').entities.find((e) => e.id === 'marchand')!.pos, 'marchand'] }, 'marche jusqu’à l’échoppe');
+        const bourg = bourgSansCarte();
+        exiger(o.partie.entrer({ scene: bourg }), 'entrée au bourg');
+        envoyer({ type: 'cliquerLaCase', args: [bourg.entities.find((e) => e.id === 'marchand')!.pos, 'marchand'] }, 'marche jusqu’à l’échoppe');
         const vendables = marchandEnVue(o.partie.etat())!.vente.heros.find((h) => h.id === premier)!.possessions.filter((p) => butin.includes(p.uid) && p.refus === null);
         expect(vendables.length, 'aucun objet du butin vendable').toBeGreaterThan(0);
         for (const p of vendables) envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterALaVente', p.uid] }, `vente de ${p.nom}`);

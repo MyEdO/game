@@ -6,7 +6,9 @@ import {
   castingKindSchema,
   charKeySchema,
   deDeTirageSchema,
+  issueDEmpoignadeSchema,
   enumNomme,
+  motCleDAttaqueSchema,
   mutationKindSchema,
   specsSourceSchema,
   valeurParIndiceSchema,
@@ -28,7 +30,6 @@ import {
   champsDAura,
   exigerLeRenduDuGeste,
   mecaniqueDe,
-  motCleDAttaqueSchema,
   passifsDe,
   porteLaCondition,
   psychParTailleSchema,
@@ -51,6 +52,12 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   lienAuMaitre: z.boolean().optional(),
   /** ADE3 70 l.49 ; MyEdO/game#7465 */
   lienDeVie: z.boolean().optional(),
+  /** VDM 09 l.434 */
+  pasDeGainDElan: z.boolean().optional(),
+  /** VDM 09 l.434 */
+  inattaquable: z.boolean().optional(),
+  /** VDM 11 l.504-512 ; VDM 04 l.481-483 */
+  issuesDEmpoignade: z.array(issueDEmpoignadeSchema).min(1).optional(),
   /** VDM 13 l.514, l.518 */
   etatsDeSourceMagique: refs('etat').optional(),
   /** VDM 13 l.548-550 */
@@ -178,6 +185,9 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   bonusWoundsBFM: { label: 'Bonus de Force Mentale aux Blessures', hint: 'Ajouté quand les Blessures de la Taille se calculent sur des Bonus sans celui de Force Mentale' },
   lienAuMaitre: { label: 'Liée à son propriétaire', hint: 'La bête ne se cède pas, part avec son propriétaire et sert ses auras de compagnon ; à sa mort elle disparaît, sauf si sa vie est aussi liée à la sienne' },
   lienDeVie: { label: 'Vie liée à son propriétaire', hint: 'La mort de l’un vaut un Trauma à l’autre ; la bête survit à son propriétaire' },
+  pasDeGainDElan: { label: 'Sans gain d’Avantage' },
+  inattaquable: { label: 'Inattaquable', hint: 'Aucune attaque ne peut prendre le porteur pour cible ; une zone le couvre encore' },
+  issuesDEmpoignade: { label: 'Issues de l’Empoignade', hint: 'Les seules que la prise du porteur ouvre quand il gagne le Test opposé ; absentes, celles de toute Empoignade' },
   etatsDeSourceMagique: { label: 'États de source magique seule', hint: 'États que seuls un Sort, un objet magique ou une créature magique posent au porteur ; ses maladies et ses plaies infectées suivent la même règle' },
   soinMagiqueSeul: { label: 'Soigné par la seule magie', hint: 'Ni la Guérison, ni un remède ordinaire, ni une Prière ne soignent le porteur ; le repos le guérit' },
   seuleGuerison: { label: 'Seule guérison des Blessures', hint: 'Le porteur ne regagne de Blessures que par cette attaque, ou par l’un des Traits exceptés' },

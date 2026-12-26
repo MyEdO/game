@@ -35,7 +35,8 @@ const SORTS = [
   sort('malefice-du-banc', { op: 'testMod', amount: -10 }),
   sort('faveur-du-banc', { op: 'testMod', amount: 10 }),
   { ...sort('bijou-du-banc', { op: 'testMod', amount: -10 }), target: { kind: 'special', text: '1 bijou', surUnObjet: true } } as SpellData,
-  sort('table-rase-du-banc', { op: 'dissiperLesMalefices' }),
+  sort('table-rase-du-banc', { op: 'dissiper', sorts: 'hostiles' }),
+  sort('table-nette-du-banc', { op: 'dissiper', sorts: 'tous' }),
   sort('levee-du-banc', { op: 'leverLEffetDurable', sort: { id: 'faveur-du-banc' as never } }),
   sort('detour-du-banc', { op: 'detourneDeLAuteur', jusquALaChute: true }),
   sort('illusion-du-banc', { op: 'blessureCritique', lieu: 'corps', illusoire: { sauf: [{ id: 'hemorragique' }], mortelle: { id: 'inconscient' } } }),
@@ -65,13 +66,21 @@ const lancer = (id: string): void => {
 };
 const sortsPortes = () => (lu('cible').activeEffects ?? []).map((e) => e.sourceSpellId);
 
-it('dissiperLesMalefices : le Sort hostile tombe, le Sort favorable et celui d’un objet porté restent (RM 48 l.49-51)', () => {
+it('dissiper les Sorts hostiles : le Sort hostile tombe, le Sort favorable et celui d’un objet porté restent (RM 48 l.49-51)', () => {
   lancer('malefice-du-banc');
   lancer('faveur-du-banc');
   lancer('bijou-du-banc');
   expect(sortsPortes()).toEqual(['malefice-du-banc', 'faveur-du-banc', 'bijou-du-banc']);
   lancer('table-rase-du-banc');
   expect(sortsPortes()).toEqual(['faveur-du-banc', 'bijou-du-banc']);
+});
+
+it('dissiperLesMalefices de portée `tous` : tout Sort que porte la cible tombe, le favorable et celui de son bijou compris (Lustria 53 l.91)', () => {
+  lancer('malefice-du-banc');
+  lancer('faveur-du-banc');
+  lancer('bijou-du-banc');
+  lancer('table-nette-du-banc');
+  expect(sortsPortes()).toEqual([]);
 });
 
 it('leverLEffetDurable par Sort : ce Sort seul est levé (RM 48 l.103)', () => {

@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { applyCriticalToTarget } from './combatFlow';
 import { resolveCritique, type CriticalResolved } from '../engine/critical';
+import { lancerDuTableau } from '../engine/critical.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { inDeathCondition } from '../engine/conditions';
@@ -49,7 +50,7 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
     setRule('combat-aa-blessures', 'aa');
     const target = mk();
     // brasD d100 5 → « Choc au poignet » (01-10) = trivial « T ».
-    const crit = resolveCritique('aa', target, 'brasD', seq(5), { overkill: 0 });
+    const crit = resolveCritique('aa', target, 'brasD', { forcedRoll: lancerDuTableau('aa', 'brasD', seq(5)), overkill: 0 });
     expect(crit.roll).toBe(5);
     applyCriticalToTarget(target, 'brasD', 0, [], noop, { prerolled: crit, get: getStub });
     expect(target.criticalWounds ?? 0).toBe(0); // trivial → non compté pour la mort
@@ -60,7 +61,7 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
     setRule('combat-aa-blessures', 'aa');
     const target = mk();
     // brasD d100 25 → « Coupure mineure » (21-25) = 1 Blessure (pas trivial).
-    const crit = resolveCritique('aa', target, 'brasD', seq(25), { overkill: 0 });
+    const crit = resolveCritique('aa', target, 'brasD', { forcedRoll: lancerDuTableau('aa', 'brasD', seq(25)), overkill: 0 });
     applyCriticalToTarget(target, 'brasD', 0, [], noop, { prerolled: crit, get: getStub });
     expect(target.criticalWounds ?? 0).toBe(1);
   });
@@ -70,7 +71,7 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
     setRule('combat-aa-blessures', 'aa');
     const target = mk({ wounds: blessuresDeBase(10) });
     // Coup Critique (double) sans overkill : la cible a 10 PB → le Critique s'applique quand même.
-    const crit = resolveCritique('aa', target, 'brasD', seq(25), { overkill: 0 }); // 1 Blessure supplémentaire
+    const crit = resolveCritique('aa', target, 'brasD', { forcedRoll: lancerDuTableau('aa', 'brasD', seq(25)), overkill: 0 }); // 1 Blessure supplémentaire
     applyCriticalToTarget(target, 'brasD', 0, [], noop, { prerolled: crit, get: getStub });
     expect(target.criticalWounds ?? 0).toBe(1);          // Critique bien infligé
     expect(target.wounds.current).toBeGreaterThan(0);    // … alors qu’il RESTE des Blessures (PB > 0)
@@ -80,7 +81,7 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
     seedBattleRng(3);
     setRule('combat-aa-blessures', 'aa');
     const target = mk({ kind: 'heros' });
-    const crit = resolveCritique('aa', target, 'brasG', seq(15), { overkill: 0 }); // 11-20 → Choc au bras
+    const crit = resolveCritique('aa', target, 'brasG', { forcedRoll: lancerDuTableau('aa', 'brasG', seq(15)), overkill: 0 }); // 11-20 → Choc au bras
     expect(target.activeEffects ?? []).toHaveLength(0); // rien avant application (l'ops n'est encore que DONNÉE)
     const blessee = subirEnPartie(target, 'brasG', crit);
     expect(cannotWieldTwoHanded(blessee)).toBe(true); // effet RÉEL, pas du texte arbitré
@@ -89,13 +90,11 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
     if (eff?.duration.scale === 'rounds') expect(eff.duration.left).toBeGreaterThanOrEqual(1);
   });
 
-  it('mode LDB (défaut) : un Critique trivial de la table AA n’existe pas → tout Critique compte', () => {
+  it('mode LDB (défaut) : aucun Critique n’est trivial, tout Critique compte', () => {
     seedBattleRng(1);
-    // En LDB, aucune notion de trivial : le décompte incrémente toujours.
     const target = mk();
-    const crit = resolveCritique('aa', target, 'brasD', seq(5), { overkill: 0 }); // table AA, mais rule=ldb → pas d’exclusion
-    applyCriticalToTarget(target, 'brasD', 0, [], noop, { prerolled: crit, get: getStub });
-    expect(target.criticalWounds ?? 0).toBe(1); // compté (le garde-fou trivial ne s’active qu’en mode AA)
+    const crit = resolveCritique('ldb', target, 'brasD', { forcedRoll: lancerDuTableau('ldb', 'brasD', seq(5)), overkill: 0 });
+    expect(subirEnPartie(target, 'brasD', crit).criticalWounds ?? 0).toBe(1);
   });
 
   // #153 — `applyCriticalToTarget` passe `now: get().gameTime` à `applyOps` : sans ce fil, un
@@ -105,7 +104,7 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
     seedBattleRng(1);
     setRule('combat-aa-blessures', 'aa');
     const target = mk({ kind: 'heros' });
-    const crit = resolveCritique('aa', target, 'tete', seq(78), { overkill: 0 }); // 76-80 → Commotion cérébrale
+    const crit = resolveCritique('aa', target, 'tete', { forcedRoll: lancerDuTableau('aa', 'tete', seq(78)), overkill: 0 }); // 76-80 → Commotion cérébrale
     expect(crit.label).toBe('Commotion cérébrale');
     const NOW = 5000; // horloge de jeu à un instant NON NUL (mid-partie) — le bug : ctx.now absent → 0
     const extenue = subirEnPartie(target, 'tete', crit, NOW).conditions.find((c) => c.id === 'extenue');
@@ -128,7 +127,7 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
       pos: { x: 0, y: 0 },
     });
     recomputeLoadout(target);
-    const crit = resolveCritique('aa', target, 'brasD', seq(5), { overkill: 0 }); // 01-10 → Choc au poignet (trivial, op disarm)
+    const crit = resolveCritique('aa', target, 'brasD', { forcedRoll: lancerDuTableau('aa', 'brasD', seq(5)), overkill: 0 }); // 01-10 → Choc au poignet (trivial, op disarm)
     // L'Épée tombe au sol (`crochetDuSol`) : la lecture d'état fournit la fabrique d'ids du décor qui la montre.
     const getAvecFabrique = (() => ({ ...etatStub(), forgerUnId: () => 'depot-1' })) as never;
     applyCriticalToTarget(target, 'brasD', 0, [], noop, { prerolled: crit, get: getAvecFabrique });

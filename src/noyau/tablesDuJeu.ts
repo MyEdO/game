@@ -105,6 +105,7 @@ import { TABLES as combatSlice } from './combatSlice';
 import { TABLES as testsDeScene } from './testsDeScene';
 import { TABLES as medicFlow } from './medicFlow';
 import { TABLES as consumableFlow } from './consumableFlow';
+import { TABLES as enfants } from './enfants';
 import { TABLES as sites } from './sites';
 import { TABLES as summonFlow } from './summonFlow';
 import { TABLES as naissances } from './naissances';
@@ -156,6 +157,7 @@ function assembler() {
     combatEffects.appliers,
     combatFlow.appliers,
     combatManeuvers.appliers,
+    combatSlice.appliers,
     conscience.appliers,
     surmenage.appliers,
     contactDuSort.appliers,
@@ -238,6 +240,7 @@ function assembler() {
     combatManeuvers.clotures,
     combatSlice.clotures,
     consumableFlow.clotures,
+    enfants.clotures,
     controleDeCargaison.clotures,
     conversation.clotures,
     delegationDuPlan.clotures,
@@ -274,7 +277,7 @@ function assembler() {
     critiques: disjointes('critiques', combatFlow.critiques),
     politiquesDeGarde: disjointes('politiquesDeGarde', combatFlow.politiquesDeGarde, corruptionFlow.politiquesDeGarde),
     reglesDeSucces: disjointes('reglesDeSucces', seaVoyageFlow.reglesDeSucces),
-    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, prismeDePouvoir.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu),
+    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, prismeDePouvoir.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu, combatEffects.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', combatFlow.tablesTirables),
     famillesTirables: [
       ...airVoyageFlow.famillesTirables,

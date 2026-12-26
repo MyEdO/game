@@ -5,7 +5,7 @@ import { porteeEnCases } from '../../engine/grid';
 import { echelleDe } from '../../geometry/grid';
 import type { Combatant } from '../../engine/types';
 import type { SpellData } from '../../data';
-import { choixDuLancement, groupesDuSort, vortexDuSort, type VortexDeclare } from '../../engine/spellRange';
+import { choixDuLancement, groupesDuSort, vortexDuSort, type VortexAleatoire } from '../../engine/spellRange';
 import { evalCondition } from '../../engine/flowCore';
 import { effectivelyHostile } from '../../engine/relations';
 import { formulaExpectation } from '../../engine/ops';
@@ -30,7 +30,7 @@ const nette = (caster: Combatant, spell: SpellData, touches: readonly Combatant[
 /** Le cap, parmi `caps`, où le vortex `v` de `spell`, de `rayon`, vaut le plus pour `caster`, l'espérance de ce choix et les cases qu'il y
  *  balaie : son Test réussi, la direction choisie ; raté, l'un des huit caps. VDM 02 l.78-79 */
 export function meilleurCap(
-  caster: Combatant & Corps, spell: SpellData, v: VortexDeclare, rayon: number, presents: readonly Combatant[], scene: Scene | null, ctx: SpellEvalCtx, cat: Catalogue, caps: readonly Dir8[] = DIR8_ORDER,
+  caster: Combatant & Corps, spell: SpellData, v: VortexAleatoire, rayon: number, presents: readonly Combatant[], scene: Scene | null, ctx: SpellEvalCtx, cat: Catalogue, caps: readonly Dir8[] = DIR8_ORDER,
 ): { cap: Dir8; valeur: number; cases: PartDeZone[] } {
   const echelle = echelleDe(scene);
   const aSonAltitude = presents.filter((c) => (c.altitude ?? 0) === (caster.altitude ?? 0)); // LDB 85 l.437
@@ -68,7 +68,7 @@ export function meilleurePose(
     if (!noeud) return { valeur: 0, cases: [] };
     const zone = (c: Combatant): PartDeZone[] => (c.pos ? discTiles(c.pos, rayon, c.pos.z, echelleDe(scene)) : []);
     let groupes: Groupe[] = presents
-      .filter((c) => aPortee(c) && (!noeud.parmi || evalCondition(noeud.parmi, combatConditionCtx(c, { ...drsAttendus(ctx), caster, catalogue: cat }), cat)))
+      .filter((c) => aPortee(c) && (!noeud.parmi || evalCondition(noeud.parmi, combatConditionCtx(c, { ...drsAttendus(ctx), caster, catalogue: cat }, ctx.lieu), cat)))
       .map((centre) => ({ centre, couverts: centre.pos ? occupants(scene, presents, { centre: { ...centre.pos, altitude: centre.altitude }, cases: zone(centre) }, cat) : [] }));
     const total = { valeur: 0, cases: [] as PartDeZone[] };
     for (let n = nombreDeDesignations(noeud, drsAttendus(ctx), caster, cat); n > 0; n--) {
@@ -82,6 +82,6 @@ export function meilleurePose(
   };
   const choix = choixDuLancement(spell.effects);
   if (!choix) return estimer(spell);
-  const poses = optionsAdmises(choix.noeud.options, caster, caster, cat).map((o) => ({ option: o.id, ...estimer({ ...spell, effects: choix.sous(o.flow) as SpellData['effects'] }) }));
+  const poses = optionsAdmises(choix.noeud.options, caster, caster, cat, ctx.lieu).map((o) => ({ option: o.id, ...estimer({ ...spell, effects: choix.sous(o.flow) as SpellData['effects'] }) }));
   return maxBy(poses, (p) => p.valeur)!.item;
 }

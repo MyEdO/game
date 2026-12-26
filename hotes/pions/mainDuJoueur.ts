@@ -3,7 +3,7 @@
  * ouverte. Les cases atteignables et les combattants que le clic du champ désigne (`casesAtteignables`,
  * `clicDuCombattant`) portent leur `Jeu` ; dans la scène fixe, les zones du tour (`zonesDeLEcran`) que l'écran de combat ne montre pas
  * déjà (le chrome du combat, `poserLeChrome`), au socle du tour (`GABARITS.combat`), ou la fenêtre qui tient la main (`fenetreDuCombat`, `GABARITS.fenetreDeCombat`), ou, la fenêtre de fin du combat ouverte, son récit au gabarit du
- * kit (`recitDeLaFenetre`, `GABARITS.recit`) ; et le refus du dernier geste. L'écran de combat la pose quand sa
+ * kit (`recitDeLaFenetre`, `GABARITS.recit`) ; et le refus du dernier geste, ou ce que la carte attend du joueur (`consigneDeLaCarte`). L'écran de combat la pose quand sa
  * file est rattrapée et la retire tant qu'un pas reste à poser (`hotes/pions/ecranDeCombat.ts`). Aucune règle n'y entre.
  */
 import { garnitureDuRapide, zonesDeLEcran } from '../../src/hote/ecran';
@@ -18,10 +18,12 @@ import {
   champDuClic,
   cleDeLaCase,
   clicDuCombattant,
+  consigneDeLaCarte,
   motsDeLaCase,
   occupantsEnVue,
   projeter,
   PROJECTION_SANS_BORNE,
+  zoneSurLaCase,
 } from '../../src/hote/projection';
 import { avisDeLaScene } from '../kit/ecran';
 import type { DessinsDeLHote } from '../kit/elements';
@@ -41,16 +43,21 @@ export const idDuRang = (el: HTMLElement): string => el.dataset.id!.slice('ordre
  *  identifiants visibles des participants au jet et les clés des valeurs à retenir avant de les jouer (`clesARetenir`). */
 export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTMLElement, o: PartieDeLHote, panneau: PanneauDeLHote, refus: string | null, dessins: DessinsDeLHote, retenue: string | null, pressee?: string, garnie?: string | null): { jeteurs: string[]; aRetenir: ReadonlySet<string> } {
   const etat = o.partie.etat();
+  montrerLaZone(plateau, etat, null);
   const projection = projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE);
   const champ = champDuClic(etat, projection);
   const designation = { projection, champ, occupants: occupantsEnVue(etat, projection) };
   const cibles = casesDesCiblesDe(etat, projection.combat);
   const atteignables = new Map((champ ? casesAtteignables(etat) : []).map((c) => [cleDeLaCase(c.case.x, c.case.y, c.case.z ?? 0), c]));
+  const presences = new Map(projection.presences.map((p) => [cleDeLaCase(p.pos.x, p.pos.y, p.pos.z ?? 0), p.nom]));
   for (const el of plateau.querySelectorAll<SVGElement>('.case')) {
     const c = atteignables.get(el.dataset.cle!);
+    const presence = presences.get(el.dataset.cle!);
     el.classList.toggle('jouable', !!c);
-    if (c) Object.assign(el.dataset, { jeu: JSON.stringify({ type: champ, args: [c.case, null, { confirm: true }] }), bulle: motsDeLaCase(c) });
+    el.classList.toggle('presence', presence !== undefined);
+    if (c) Object.assign(el.dataset, { jeu: JSON.stringify({ type: champ, args: [c.case, null, { confirm: true }] }), bulle: motsDeLaCase(etat, c) });
     else { delete el.dataset.jeu; delete el.dataset.bulle; }
+    if (presence !== undefined) el.dataset.bulle = [presence, el.dataset.bulle].filter(Boolean).join(' · ');
   }
   const viseur = Object.keys(cibles).length > 0;
   for (const el of plateau.querySelectorAll<HTMLElement>('.pion')) {
@@ -67,24 +74,41 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
     else delete el.dataset.jeu;
   }
   const recit = recitDeLaFenetre(etat);
-  const avis = refus ? avisDeLaScene(esc(refus)) : '';
   if (recit) {
-    main.innerHTML = `${monterLeGabarit('recit', recit, dessins)}${avis && `<div class="scene-fixe">${avis}</div>`}`;
+    main.innerHTML = `${monterLeGabarit('recit', recit, dessins)}${refus ? `<div class="scene-fixe">${avisDeLaScene(esc(refus))}</div>` : ''}`;
     return { jeteurs: [], aRetenir: new Set() };
   }
   const fenetre = fenetreADessiner(etat);
   const zones = zonesDeLEcran(etat, projection, fenetre, panneau, null, []);
   const sansChrome = { ...zones, 'combat.tour': [], 'combat.ordre': [], 'journal.titre': [], 'journal.lignes': [] };
   const scene = fenetre ? monterLeGabarit('fenetreDeCombat', { ...sansChrome, ...fenetreDuCombat(etat, projection, fenetre, zones, retenue) }, dessins) : monterLeGabarit('combat', sansChrome, dessins, { pressee, garniture: (garnie && garnitureDuRapide(etat, garnie)) || undefined });
-  main.innerHTML = `<div class="scene-fixe">${scene}${avis}</div>`;
+  const consigne = fenetre ? null : consigneDeLaCarte(etat);
+  main.innerHTML = `<div class="scene-fixe">${scene}${refus ? avisDeLaScene(esc(refus)) : consigne ? avisDeLaScene(esc(consigne), { consigne: true }) : ''}</div>`;
   return { jeteurs: zones['fenetre.corps'].flatMap((e) => e.type === 'jet' && e.combattant ? [e.combattant] : []), aRetenir: fenetre ? clesARetenir(zones) : new Set() };
 }
 
-/** Retire du plateau `plateau`, du `chrome` et de la zone `main` la main du joueur : aucun jeu sur le plateau ni dans l'ordre du tour, aucune cible marquée, aucune porte offerte, les
+/** Montre sur le plateau `plateau` ce que couvrirait la zone en pose déposée sur la case ou le combattant `survole`
+ *  (`zoneSurLaCase`) ; `null` l'efface. */
+export function montrerLaZone(plateau: HTMLElement, etat: Parameters<typeof zoneSurLaCase>[0], survole: HTMLElement | SVGElement | null): void {
+  plateau.querySelector('.plateau-sol > .zone-visee')?.remove();
+  const zone = survole?.dataset.jeu ? zoneSurLaCase(etat, JSON.parse(survole.dataset.jeu).args[0]) : null;
+  if (!zone) return;
+  const dessin = document.createElementNS('http://www.w3.org/2000/svg', 'g'), cles = new Set(zone.cles);
+  dessin.setAttribute('class', `zone-visee${zone.valide ? '' : ' invalide'}`);
+  for (const el of plateau.querySelectorAll('.plateau-sol path.case')) {
+    if (!cles.has((el as SVGPathElement).dataset.cle!)) continue;
+    const part = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    for (const nom of ['d', 'transform']) if (el.hasAttribute(nom)) part.setAttribute(nom, el.getAttribute(nom)!);
+    dessin.append(part);
+  }
+  plateau.querySelector('.plateau-sol')!.append(dessin);
+}
+
+/** Retire du plateau `plateau`, du `chrome` et de la zone `main` la main du joueur : aucun jeu sur le plateau ni dans l'ordre du tour, aucune cible marquée, aucune porte offerte, aucune zone montrée, les
  *  zones vidées. */
 export function retirerLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTMLElement): void {
   for (const el of [...plateau.querySelectorAll<HTMLElement | SVGElement>('[data-jeu]'), ...chrome.querySelectorAll<HTMLElement>(RANGS_A_JOUER)]) delete el.dataset.jeu;
-  for (const el of plateau.querySelectorAll('.porte-du-tour')) el.remove();
+  for (const el of plateau.querySelectorAll('.porte-du-tour, .plateau-sol > .zone-visee')) el.remove();
   for (const el of plateau.querySelectorAll<HTMLElement | SVGElement>('.jouable, .ciblable')) {
     el.classList.remove('jouable', 'ciblable');
     delete el.dataset.bulle;

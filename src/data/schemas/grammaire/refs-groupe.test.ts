@@ -52,8 +52,8 @@ describe('feuilles `idDe(\'groupe\')` — un id de Groupe résout au parse', () 
     expect(FEUILLES.filter((f) => !PORTEUSES.includes(f) && !APPARTENANCE.includes(f) && !CIBLES.includes(f)).map((f) => f.path)).toEqual([]);
   });
 
-  it('un champ qui RETIENT ou RETRANCHE des membres sans porteur de Trait (`onlyGroups`, `exceptGroups`, `blockGroups`) est d’appartenance', () => {
-    const filtres = FEUILLES.filter((f) => ['onlyGroups', 'exceptGroups', 'blockGroups'].includes(champDuPath(f.path) ?? ''));
+  it('un champ qui RETIENT ou RETRANCHE des membres sans porteur de Trait (`onlyGroups`, `exceptGroups`) est d’appartenance', () => {
+    const filtres = FEUILLES.filter((f) => ['onlyGroups', 'exceptGroups'].includes(champDuPath(f.path) ?? ''));
     expect(filtres.length).toBeGreaterThan(0);
     expect(filtres.filter((f) => !APPARTENANCE.includes(f)).map((f) => f.path)).toEqual([]);
   });
@@ -97,8 +97,9 @@ describe('Sans Peur (Ennemi) — sa source est la sous-liste d’appartenance (L
 });
 
 describe('Condition `has` — `ref.id` résout dans le registre de son `what`', () => {
-  const REGISTRE: Record<string, TypeEntite> = { group: 'groupe', talent: 'talent', trait: 'trait', psych: 'psychology', immunity: 'damageType', arme: 'trapping', skill: 'skill', objet: 'trapping' };
-  const WHATS = Object.keys(valeursDe(hasWhatSchema) ?? {});
+  const REGISTRE: Record<string, TypeEntite> = { group: 'groupe', talent: 'talent', trait: 'trait', psych: 'psychology', immunity: 'damageType', arme: 'trapping', skill: 'skill', possession: 'trapping', objet: 'trapping', sequelle: 'trauma' };
+  /** `effet` nomme un effet durable de la grammaire, sans registre. */
+  const WHATS = Object.keys(valeursDe(hasWhatSchema) ?? {}).filter((w) => w !== 'effet');
   const branche = (what: string) => {
     const formes = ouverts([hasConditionSchema], { what });
     const references = ouverts(pasDeDonnee(formes, 'ref'));

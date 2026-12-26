@@ -18,10 +18,10 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * Incantation OPPOSÉE (`SpellSpec.opposed`) — multijet DANS la modale de cast (jamais auto-caché) :
- * une cible oppose son Test (FM pour Fauche-démon, Int pour Parole de Tzeentch) à l'incantation
+ * une cible oppose son Test (FM pour Fauche-démon) à l'incantation
  * FIGÉE. Cible IA = rangée TÉMOIN (jet roulé à l'ouverture). `jetValider('opposition')` agrège
  * (résisté + marge de DR) puis `applyCast` n'applique qu'aux cibles n'ayant PAS résisté.
- * (LDB 48 « Fauche-démon » : Test d'Incantation opposé par la FM ; LDB 51 « Parole de Tzeentch ».)
+ * (LDB 48 « Fauche-démon » : Test d'Incantation opposé par la FM.)
  */
 describe('Incantation opposée (SpellSpec.opposed — multijet)', () => {
   function setup() {
@@ -29,7 +29,7 @@ describe('Incantation opposée (SpellSpec.opposed — multijet)', () => {
       speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W',
       careerTalent: { id: 'magie-mineure' }, seed: 707,
     });
-    hero.spells = ['fauche-demon', 'parole-de-tzeentch'];
+    hero.spells = ['fauche-demon'];
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
@@ -117,19 +117,19 @@ describe('Incantation opposée (SpellSpec.opposed — multijet)', () => {
     expect(part.result!.oppose.target).toBe(30);
   });
 
-  it('paramétrage par Sort : Parole de Tzeentch oppose l’INTELLIGENCE (pas la FM)', () => {
+  it('Fauche-démon oppose la Force Mentale (LDB 48 l.462)', () => {
     const { H, E } = setup();
-    frozenCast(H, E, 'parole-de-tzeentch', 4);
+    frozenCast(H, E, 'fauche-demon', 4);
     banc.getState().jetValider('incantation');
     const pco = banc.getState().pendingCastOpposition!;
-    expect(pco.test).toEqual({ characteristic: 'intelligence' });
+    expect(pco.test).toEqual({ characteristic: 'force-mentale' });
   });
 
   it('IDEMPOTENCE : un second « Appliquer » ne RECONSTRUIT pas la fenêtre — les Tests déjà opposés tiennent', () => {
     banc.getState().ensemencerLeTirage(11);
     const { H, E } = setup();
     banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 2, gmSeat: 2, ownership: {} } }); // rangée ennemie TENUE (jet dû)
-    frozenCast(H, E, 'parole-de-tzeentch', 4);
+    frozenCast(H, E, 'fauche-demon', 4);
     banc.getState().jetValider('incantation');
     banc.getState().jetLancer('opposition', E.id);
     const avant = banc.getState().pendingCastOpposition!;
@@ -225,7 +225,7 @@ describe('#1028 — rangée d’opposition : possession, jamais le kind', () => 
   /** Sorcier + un allié PNJ conduit par l'IA (`aiControlled`) + une cible ennemie. */
   function setupPnj() {
     const caster = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', careerTalent: { id: 'magie-mineure' }, seed: 707 });
-    caster.spells = ['parole-de-tzeentch'];
+    caster.spells = ['fauche-demon'];
     const allie = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'PNJ', seed: 31 });
     banc.setState({ party: [caster, allie] });
     banc.getState().lancerLaScene(testScene());
@@ -244,7 +244,7 @@ describe('#1028 — rangée d’opposition : possession, jamais le kind', () => 
     const caster = banc.getState().battle!.combatants.find((c) => c.id === casterId)!;
     banc.setState({
       pendingCast: {
-        casterId, targetId, spellId: 'parole-de-tzeentch', missile: false,
+        casterId, targetId, spellId: 'fauche-demon', missile: false,
         result: { cast: true, roll: 30, target: 70, sl: drFixe(4), base: castingBaseValue(caster, incantationArcane()), isCritical: false, isFumble: false },
       },
     });

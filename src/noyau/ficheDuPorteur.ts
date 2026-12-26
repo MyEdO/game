@@ -10,19 +10,21 @@
 import { accueilDuGroupe } from './accueil';
 import type { Jeu } from './etat';
 import { estLeMJ } from './sieges';
+import { enfantsEnVue } from './enfants';
 import { defautRevele } from '../engine/defautDeRune';
 import { gestesDeLaDestinee, type GestesDeLaDestinee } from './partyFlow';
 import { gestesDesTirages, rangeesDeCaractere } from './tiragesDePersonnage';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
-import { bibliothequeDe, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { mentionsParNature } from '../data/schemas/catalogue/objets';
 import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, passifsDuPalier } from '../engine/jauges';
-import { destineeDe } from '../engine/acquisitionTalents';
+import { destineeDe, talentDeDestinee } from '../engine/acquisitionTalents';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { porteurParId } from './monde/combatants';
+import { recitDeLaRangee } from './recitDeRangee';
 import { nomDIndividu, pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
 import type { OpPassive } from '../engine/ops';
@@ -47,6 +49,7 @@ import {
   type CharKey,
   type Combatant,
   type Destinee,
+  type Enfant,
   type HitLocation,
   type ItemInstance,
   type Weapon,
@@ -165,12 +168,16 @@ export const iconeDeLObjet = (x: SourceDeForme & { subType?: string; weaponGroup
 export interface MentionsDeLaFiche { nature: NatureDeMention; titre: string; mentions: { libelle: string; nombre: number }[] }
 
 interface DestineeDeLaFiche extends GestesDeLaDestinee {
+  /** Ce que sa mort laisse au personnage suivant quand elle vient comme prédit ; `null` sans son Talent. */
+  succession: NonNullable<EntreeDuDataset<'talents'>['destinee']>['succession'] | null;
   prediction: { nature: Destinee['nature']; texte: string | null; ligne: Renvoyable | null } | null;
 }
 
 /** La fiche d'un porteur. */
 export interface FicheDuPorteur {
   destinee?: DestineeDeLaFiche;
+  /** Ses enfants nés, et ceux dont le terme court (`enfantsEnVue`). LDB 43 l.50 */
+  enfants?: Enfant[];
   id: string;
   nom: PlayerText;
   espece: Renvoyable | null;
@@ -244,7 +251,7 @@ const sortsConnus = (c: Combatant, priere: boolean, cat: Catalogue): EntreeDeLaF
 
 /** Ce que lève la dernière Pénitence de l'effet `e` : le Talent qu'il suspend, les objets qu'il retient, sinon lui-même. */
 const leveParLaPenitence = (e: ActiveEffect, cat: Catalogue): string =>
-  e.suppressedSource ? refLabel(e.suppressedSource.category, { id: e.suppressedSource.id }, undefined, cat)
+  e.suppressedSource?.id !== undefined ? refLabel(e.suppressedSource.category, { id: e.suppressedSource.id }, undefined, cat)
     : e.objetsRetenus ? e.objetsRetenus.map((i) => i.label).join(', ') : e.label;
 
 /** La foi de `c` (`FicheDuPorteur.foi`) à la minute `now`. */
@@ -288,13 +295,14 @@ export function porteurDeLaFiche(s: Jeu & Partial<CatalogueDeLaPartie>, id: stri
   return entite && entiteConnue(s, entite) ? pnjDeSceneHorsRencontre(s, id, accueilDuGroupe(s)) : undefined;
 }
 
-function predictionDeLaFiche(destinee: Destinee, cat: Catalogue): NonNullable<DestineeDeLaFiche['prediction']> {
+/** La prédiction `destinee` : son texte, et la rangée tirée qui la porte. */
+export function predictionDeLaFiche(s: Jeu, destinee: Destinee, cat: Catalogue): NonNullable<DestineeDeLaFiche['prediction']> {
   const { nature } = destinee;
   if (nature !== 'table') return { nature, texte: destinee.texte, ligne: null };
   const rangee = rangeesNommees(cat).find((r) => r.rangee.id === destinee.rangee)?.rangee;
   return {
     nature,
-    texte: rangee?.desc ?? null,
+    texte: recitDeLaRangee(s, destinee.rangee) ?? rangee?.desc ?? null,
     ligne: rangee ? renvoyable('effectTableRows', rangee.id, rangee.label ?? rangee.id, cat) : null,
   };
 }
@@ -315,17 +323,20 @@ export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string
   const gestes = gestesDeLaDestinee(s, id);
   const prediction = gestes ? destineeDe(c, cat) : c.destinee;
   const conscience = conscienceDuPorteur(s, c);
+  const enfants = enfantsEnVue(s, c);
   const rangees = rangeesDeCaractere(s, c).map(({ etape, cible, libelle, avec }, i) => ({
     id: `${etape.id}/${i}`, etape: etape.label, avec, rangee: renvoyable(cible.category, cible.id, libelle, cat),
   }));
   const tirages = gestesDesTirages(s, id);
   return {
     ...fiche,
+    ...(enfants.length ? { enfants } : {}),
     ...(conscience ? { conscience } : {}),
     ...(rangees.length || tirages.length ? { caractere: { rangees, tirages } } : {}),
     ...(prediction || gestes ? {
       destinee: {
-        prediction: prediction ? predictionDeLaFiche(prediction, cat) : null,
+        succession: talentDeDestinee(c, cat)?.succession ?? null,
+        prediction: prediction ? predictionDeLaFiche(s, prediction, cat) : null,
         proposer: gestes?.proposer ?? null,
         tirer: gestes?.tirer ?? null,
         decision: gestes?.decision ?? null,

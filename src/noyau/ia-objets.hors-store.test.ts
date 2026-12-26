@@ -112,9 +112,12 @@ describe('le consommable qui sert', () => {
   it('blessé, il boit la potion qui soigne et garde son Action', () => {
     const d = buveur(POTION, 5);
     const avant = d.E.wounds.current;
+    const frappes: string[] = [];
+    const fin = banc.subscribe((s, precedent) => { if (s.pendingDefense && !precedent.pendingDefense) frappes.push(s.pendingDefense.attackerId); });
     expect(tour(d).usages).toEqual([POTION]);
+    fin();
     expect([reluDans(g, d.E).wounds.current - avant, objetDe(d.E, POTION)]).toEqual([4, undefined]);
-    expect(g().pendingDefense?.attackerId, 'il frappe encore').toBe(d.E.id);
+    expect(frappes, 'il frappe encore').toEqual([d.E.id]);
   });
   it('indemne, il s’abstient', () => {
     const d = buveur(POTION, 0);

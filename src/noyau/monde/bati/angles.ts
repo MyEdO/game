@@ -39,6 +39,17 @@ export const unitaire = (a: V3): V3 | null => {
 };
 const retourne = (p: PlanDeCoupe): PlanDeCoupe => [-p[0], -p[1], -p[2], -p[3]];
 
+/** Les plans du prisme vertical dressé sur le contour convexe `contour`, chacun orienté vers le dehors. */
+export function prismeVertical(contour: readonly Plan[]): PlanDeCoupe[] {
+  const c = contour.reduce((s, [x, z]): V3 => [s[0] + x / contour.length, 0, s[2] + z / contour.length], [0, 0, 0] as V3);
+  return contour.flatMap(([x, z], i) => {
+    const [X, Z] = contour[(i + 1) % contour.length], n = unitaire([Z - z, 0, x - X]);
+    if (!n) return [];
+    const plan: PlanDeCoupe = [n[0], 0, n[2], scal(n, [x, 0, z])];
+    return [scal(plan, c) > plan[3] ? retourne(plan) : plan];
+  });
+}
+
 const aire = (pts: readonly V3[]) => norme(normaleDeNewell(pts)) / 2;
 export const normale = (pts: readonly V3[]): V3 => {
   const n = normaleDeNewell(pts), l = norme(n) || 1;
@@ -168,15 +179,7 @@ export interface Masse { emprise: string; convexe: Convexe; plans: PlanDeCoupe[]
 /** Le prisme vertical du polygone convexe `haut` (sous lui jusqu'à `y0`) : ses plans, dessus `dessus` compris. */
 function prisme(emprise: string, haut: readonly V3[], y0: number, dessus: PlanDeCoupe): Masse {
   const bas = haut.map((p): V3 => [p[0], y0, p[2]]);
-  const c = haut.reduce((s, p) => [s[0] + p[0] / haut.length, 0, s[2] + p[2] / haut.length], [0, 0, 0]);
-  const plans: PlanDeCoupe[] = [];
-  bas.forEach((a, i) => {
-    const b = bas[(i + 1) % bas.length], n = unitaire([b[2] - a[2], 0, a[0] - b[0]]);
-    if (!n) return;
-    const plan: PlanDeCoupe = [n[0], 0, n[2], scal(n, a)];
-    plans.push(scal(plan, c) > plan[3] ? retourne(plan) : plan);
-  });
-  plans.push(dessus, [0, -1, 0, -y0]);
+  const plans: PlanDeCoupe[] = [...prismeVertical(haut.map((p): Plan => [p[0], p[2]])), dessus, [0, -1, 0, -y0]];
   const cotes = bas.map((a, i) => [a, bas[(i + 1) % bas.length], haut[(i + 1) % haut.length], haut[i]]);
   return { emprise, convexe: convexeDeFaces([bas, [...haut], ...cotes]), plans };
 }

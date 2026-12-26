@@ -13,12 +13,20 @@ const DORMANTS: Readonly<Record<ModeleDePorte, { cote: number; dessus: number }>
 /** Les appliques qui couvrent ce qu'elles usent ou condamnent, et celles qui se dressent devant le mur. */
 const APPLIQUES_SANS_PLACE: ReadonlySet<ModeleDApplique> = new Set(['barreaux', 'planches', 'vitreBrisee', 'lierre', 'breche', 'fissure', 'colonne', 'arcade', 'ailes', 'voile', 'corne']);
 
+/** Une échauguette où l'on se tient : son plancher et la tête de son mur, son rayon et celui de son dedans, et l'axe de sa ronde devant le mur (m). */
+export function corpsDEchauguette({ y, w, h }: { y: number; w: number; h: number }) {
+  const bas = y - h / 2, rayon = w / 2.4;
+  return { bas, pied: bas + 0.17 * h, tete: bas + 0.56 * h, rayon, dedans: rayon - Math.min(0.16, 0.2 * rayon), axe: 0.35 * rayon };
+}
+/** La porte (m) d'une échauguette dans le mur qui la porte. */
+export const PORTE_D_ECHAUGUETTE = { largeurM: 0.9, hauteurM: 2.1 };
+
 /** L'encombrement d'une porte sur son mur, dormant compris : sa demi-largeur et son sommet (m). */
 export const encombrementDePorte = ({ modele, largeur, hauteur }: { modele: ModeleDePorte; largeur: number; hauteur: number }) =>
   ({ demi: largeur / 2 + DORMANTS[modele].cote, haut: hauteur + DORMANTS[modele].dessus });
 /** Les ajouts plaqués à un mur, qui ne peuvent s'y recouvrir. */
-export type HabillageDeMur = Extract<AjoutDEmprise, { type: 'porteDeFacade' | 'portail' | 'fenetre' | 'volet' | 'lanterne' | 'auvent' | 'enseignePeinte' | 'enseigneSuspendue' | 'banniereMurale' | 'mascaron' | 'etai' | 'cabane' | 'traverse' | 'passageCouvert' }> | (Extract<AjoutDEmprise, { type: 'applique' }> & { modele: 'ancre' | 'crane' | 'toile' | 'cordage' | 'feuillage' | 'tronc' | 'guirlande' });
-export const estHabillageDeMur = (a: AjoutDEmprise): a is HabillageDeMur => a.type !== 'boite' && a.type !== 'partiesDuChantier' && !(a.type === 'applique' && APPLIQUES_SANS_PLACE.has(a.modele));
+export type HabillageDeMur = Extract<AjoutDEmprise, { type: 'porteDeFacade' | 'portail' | 'fenetre' | 'volet' | 'lanterne' | 'auvent' | 'enseignePeinte' | 'enseigneSuspendue' | 'banniereMurale' | 'mascaron' | 'etai' | 'cabane' | 'traverse' | 'passageCouvert' | 'porteDeCharge' | 'guichet' }> | (Extract<AjoutDEmprise, { type: 'applique' }> & { modele: 'levage' | 'ancre' | 'crane' | 'toile' | 'cordage' | 'feuillage' | 'tronc' | 'guirlande' });
+export const estHabillageDeMur = (a: AjoutDEmprise): a is HabillageDeMur => a.type !== 'boite' && a.type !== 'partiesDuChantier' && a.type !== 'echafaudage' && !(a.type === 'applique' && APPLIQUES_SANS_PLACE.has(a.modele));
 /** Ce que l'entourage d'une fenêtre couvre du mur au-delà d'elle (m). */
 const ENTOURAGES: Readonly<Record<ModeleDeFenetre, { cote: number; dessous: number; dessus: number }>> = {
   abritee: { cote: 0.34, dessous: 0.2275, dessus: 0.55 }, breteche: { cote: 0.38, dessous: 1.15, dessus: 0.55 },
@@ -46,8 +54,10 @@ export function encombrementDHabillage(a: HabillageDeMur, { fenetres, auvents }:
     }
     case 'portail': return { bas: 0, haut: a.hauteur + 0.243, demi: a.largeur / 2 + 0.29 };
     case 'porteDeFacade': return { bas: 0, ...encombrementDePorte(a) };
-    case 'volet': case 'mascaron': case 'applique': return { bas: a.y - a.h / 2, haut: a.y + a.h / 2, demi: a.w / 2 };
+    case 'volet': case 'mascaron': case 'applique': return { bas: a.type === 'applique' && a.modele === 'levage' ? a.y : a.y - a.h / 2, haut: a.y + a.h / 2, demi: a.w / 2 };
     case 'etai': return { bas: 0, haut: a.hauteur + 0.45, demi: 0.21 };
+    case 'porteDeCharge': return { bas: a.y - 0.14, haut: a.y + a.hauteur, demi: a.largeur + 0.12 };
+    case 'guichet': return { bas: a.y - 0.53, haut: a.y + a.hauteur + 0.24, demi: a.largeur / 2 + 0.14 };
     case 'traverse': return { bas: a.y - 0.2, haut: a.y + 0.2, demi: 0.15 };
     case 'passageCouvert': return { bas: 0, haut: a.hauteur + a.logis + 0.5, demi: a.profondeur / 2 + 0.3 };
     case 'cabane': return { bas: a.y - 0.95 * a.d - 0.1, haut: a.y + a.h + 0.55 * a.d + 0.15, demi: a.w / 2 + 0.2 };

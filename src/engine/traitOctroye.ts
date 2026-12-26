@@ -14,7 +14,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { TableDeCibles } from '../data/schemas/grammaire/valeurs';
 import type { ChoixDOp } from './opAChoix';
 import type { TraitPose } from '../data/schemas/grammaire/reference';
-import { groupMatch, groupesDe } from './groups';
+import { domaineOuvertAuxGroupes, groupesDe } from './groups';
 
 type OctroiDeTrait = Extract<GameOp, { op: 'grantTrait' }>;
 
@@ -25,7 +25,7 @@ export function choixDuTrait(id: string, porteur: Combatant, cat: Catalogue = ca
   const groupes = groupesDe(porteur, cat);
   const arcanes = poolDeSpecs(trait, cat).flatMap((key) => {
     const domaine = entreeDe('domains', key, cat);
-    return domaine && (!domaine.onlyGroups || domaine.onlyGroups.some((g) => groupMatch(g, groupes, cat)))
+    return domaine && domaineOuvertAuxGroupes(key, groupes, cat)
       ? [{ key, label: dataLabel(domaine.label) }]
       : [];
   });
@@ -44,7 +44,7 @@ type OctroiPose = Pick<OctroiDeTrait, 'trait' | 'cible' | 'indicePerSL' | 'choix
 
 /** Les Traits que pose un octroi à `porteur` : `indicePerSL` au DR (LDB 47 l.420) ajouté à l'Indice, le premier choix d'un
  *  Trait à choisir, une pose par Cible de `cibles` (EDOC 12 l.217, l.234). */
-function posesOctroyees(o: OctroiPose, porteur: Combatant, cibles: readonly string[], drs: DrsDuCtx, cat: Catalogue): TraitPose[] {
+export function posesOctroyees(o: OctroiPose, porteur: Combatant, cibles: readonly string[], drs: DrsDuCtx, cat: Catalogue): TraitPose[] {
   const { value, ...pose } = o.trait;
   if (o.choix) {
     const premier = choixDuTrait(o.trait.id, porteur, cat)[0];
@@ -70,10 +70,10 @@ export function traitsOctroyes(
   return traitsSansTirage(posesOctroyees(o, porteur, cibles, drs, cat), { id: porteur.id, indice: indiceSurLeProfil(lanceur, cat) }, cat, { src, dejaPortes: porteur.traits });
 }
 
-/** Les instances qu'un passif `src` de `porteur` lui confère, sans dé : ni table de Cibles, ni fourchette
+/** Les instances qu'un passif confère à `porteur`, à la provenance `src`, sans dé : ni table de Cibles, ni fourchette
  *  (`traitsSansTirage`). ADE II 04 l.482 */
-export function traitsConferes(o: OctroiPose, porteur: Combatant, src: EffectSource, cat: Catalogue): TraitInstance[] {
-  if (o.cible) throw new Error(`« ${src.id} » : le Trait d'un passif ne tire pas sa Cible.`);
+export function traitsConferes(o: OctroiPose, porteur: Combatant, src: EffectSource | undefined, cat: Catalogue): TraitInstance[] {
+  if (o.cible) throw new Error(`« ${src?.id ?? o.trait.id} » : le Trait d'un passif ne tire pas sa Cible.`);
   return traitsSansTirage(posesOctroyees(o, porteur, [], {}, cat), { id: porteur.id, indice: indiceSurLeProfil(porteur, cat) }, cat, { src })
     .map((t) => (o.sAjoute ? { ...t, sAjoute: true } : t));
 }

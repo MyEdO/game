@@ -15,7 +15,8 @@ from geometrie import (ANGLES, COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, apothem
 from maille import tube
 
 DECORS = ("epouvantail", "haie-vive", "tronc-couche", "tas-de-bois", "bruyere", "oie", "poule", "meule-de-foin",
-          "tas-de-fumier", "linge-tendu", "filet", "corbeaux", "tas-de-charbon", "gibier-pendu", "affut-de-chasse")
+          "tas-de-fumier", "linge-tendu", "filet", "corbeaux", "tas-de-charbon", "gibier-pendu", "affut-de-chasse",
+          "carre-de-ble", "rang-de-choux")
 
 
 def motte(m, a, pied, demi, F, mat):
@@ -372,10 +373,46 @@ def affut(D, G, pieces, a):
     grume(pieces, *couchee(G.primitives[A["siege"]]), D["TRONC"]["grume"], a)
 
 
+def ble(D, G, pieces, a):
+    """Un carré de blé mûr d'après `BLE` : sa terre, la masse des tiges, ses touffes en rangs, chaque tige sous son épi penché."""
+    B = D["BLE"]
+    profile(pieces["terre"], G.primitives[B["terre"]], "h", B["butte"], "terre")
+    c, (lx, ly, lz) = pave(G.primitives[B["epis"]])
+    m, marge = pieces["paille"], lz * B["penche"]
+    profile(m, G.primitives[B["epis"]], "h", B["masse"], "paille")
+    for r in range(B["rangs"]):
+        for t in range(B["touffes"]):
+            coin = Vector((c.x + (lx - 2 * marge) * ((t + 1 / 2) / B["touffes"] - 1 / 2),
+                           c.y + (ly - 2 * marge) * ((r + 1 / 2) / B["rangs"] - 1 / 2), c.z - lz / 2))
+            for _ in range(B["tiges"]):
+                pied = coin + X * a.uniform(-B["ecart"], B["ecart"]) + Y * a.uniform(-B["ecart"], B["ecart"])
+                tete = pied + HAUT * (lz * a.uniform(*B["hauteur"])) + cap(a.uniform(0, 360)) * (marge * a.random())
+                col = pied.lerp(tete, B["naissance"])
+                coque(m, [[pied + cap(k) * B["tige"] for k in (0, 120, 240)]], "paille", col)
+                coque(m, [[col + cap(k) * B["epi"] for k in (0, 120, 240)]], "paille", tete)
+
+
+def choux(D, G, pieces, a):
+    """Un rang de choux d'après `CHOU` : sa butte, chaque pomme dans sa couronne de feuilles."""
+    C, m = D["CHOU"], pieces["feuillage"]
+    profile(pieces["terre"], G.primitives[C["butte"]], "h", C["profil"], "terre")
+    for rang in C["pieds"]:
+        pied = G.primitives[rang]
+        c, _, haut = rond(pied)
+        rayon, sol = apotheme(pied), c - HAUT * (haut / 2)
+        motte(m, a, sol, (rayon * C["pomme"], rayon * C["pomme"], haut), C["tete"], "feuillage")
+        for k in range(C["feuilles"]):
+            angle = 360 * (k + a.uniform(-0.2, 0.2)) / C["feuilles"]
+            dehors, travers = cap(angle), cap(angle + 90) * (rayon * C["large"])
+            creux, bout = sol + dehors * (rayon * 0.45) + HAUT * (haut * 0.1), sol + dehors * rayon + HAUT * (haut * a.uniform(*C["retombee"]))
+            ventre = creux.lerp(bout, 0.6) - HAUT * (haut * C["galbe"])
+            coque(m, [[creux - travers * 0.4, creux + travers * 0.4, ventre + travers, ventre - travers]], "feuillage", bout)
+
+
 BATIR = {"epouvantail": epouvantail, "haie-vive": haie, "tronc-couche": tronc, "tas-de-bois": bucher,
          "bruyere": bruyere, "oie": oiseaux, "poule": oiseaux, "corbeaux": oiseaux, "meule-de-foin": meule, "tas-de-fumier": fumier,
          "linge-tendu": linge, "filet": filet, "tas-de-charbon": charbon, "gibier-pendu": gibier,
-         "affut-de-chasse": affut}
+         "affut-de-chasse": affut, "carre-de-ble": ble, "rang-de-choux": choux}
 
 
 def construire(D, id_):

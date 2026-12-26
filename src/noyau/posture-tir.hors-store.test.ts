@@ -1,6 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { afterEach, describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineCascade } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
@@ -282,6 +283,7 @@ describe('G5 — posture « Dans le tas » (`dansLeTas`)', () => {
     imposerLesD100(30);
     banc.getState().jetLancer('attaque');
     banc.getState().jetValider('attaque');
+    draineCascade(banc.getState);
 
     expect(banc.getState().battle!.movementUsed, 'le tir immobile a bien payé son Mouvement').toBeGreaterThan(0);
     expect(armees().tirImmobile, 'la posture DÉPENSÉE tombe').toBeFalsy();

@@ -34,10 +34,10 @@ import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre, type CoutDeLaValeur } fr
 import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
 import { fenetreDuJeu } from './combatAuto';
 import { refusDeDecisionDeGroupe } from './netOwnership';
-import { estDetenu, herosDeLInterlude } from './compagnies';
+import { detentionDe, estDetenu, herosDeLInterlude } from './compagnies';
 import { autresCarrieres, buildAdvancementView, changementVers } from './monde/advancement';
 import { garanti } from '../lib/garanti';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { t } from '../i18n';
 import { nomEnVue } from './visionDuGroupe';
@@ -218,7 +218,7 @@ function lieuDuService(id: string, cat: Catalogue): LieuDInterlude {
  *  `undefined` si elle n'en nomme aucun. DSLF 094 l.5-7 */
 export function lieuDeLActivite(s: Pick<Jeu, 'detenus'> & Partial<CatalogueDeLaPartie>, heroId: string, id: string): LieuDInterlude | undefined {
   const cat = catalogueDu(s);
-  const geole = s.detenus.find((d) => d.heros.id === heroId)?.geole;
+  const geole = detentionDe(s, heroId)?.geole;
   const service = geole ? garanti(collectionDuCatalogue('lieuxServices', cat).find((l) => l.geole === geole), geole, 'geôle du détenu').id
     : entreeDe('activities', id, cat)?.service?.id;
   return service ? lieuDuService(service, cat) : undefined;
@@ -272,7 +272,7 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
       return {
         id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left + offertes, recues: st.granted + (bete ? offertes + (st.activitesPrises ?? []).length : 0), px: h.xp ?? 0, bourse: bourseOf(maitre), evenement: st.evenement ? evenementDe(st.evenement.tableId, st.evenement.roll, cat) : null,
         composee: composee ? { id: composee.id, libelle: composee.label, icone: composee.icon, enjeu: composee.stake ? texteDesIssues(composee.stake) : null } : null,
-        ...compositionDuHeros(s, h), activites: bete ? [] : activitesDuHeros(s, h), depot: bete || estDetenu(s, h.id) ? null : depotDuHeros(s, h),
+        ...compositionDuHeros(s, h), activites: bete ? [] : activitesDuHeros(s, h), depot: bete || estDetenu(s, h.id) || !regleActive('operations-bancaires', cat) ? null : depotDuHeros(s, h),
       };
     }),
     depots: (s.bank ?? []).map((d) => depotEnVue(s, d)),

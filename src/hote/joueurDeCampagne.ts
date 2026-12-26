@@ -1,17 +1,21 @@
 /** La partie distincte d'un groupe sur la carte initiale d'une campagne : son groupe qui se fonde, puis son tour. */
 import {
+  chefDeBande,
   coeurDeLaPartie,
+  rangsDeLaBande,
   compagnieParId,
   creationDuSiege,
   effectifDeLaCompagnie,
   apercuDeLEngagement,
   engagementDeLaRecrue,
   actorStatus,
+  admisParLOrigine,
   careerLabelFor,
   departVers,
   entreeDe,
   estFrancTireur,
   fabriqueLocale,
+  ficheDuPorteur,
   flowFromEffects,
   fxDuLieu,
   hashSeed,
@@ -59,6 +63,7 @@ import {
   type Intention,
   hebergementsDuLieu,
   originesDuGroupe,
+  type CreatorDraft,
 } from '../noyau/index';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { t } from '../i18n';
@@ -76,7 +81,7 @@ import {
   type CoupJoue,
   type PartieDeLHote,
 } from './jouerLeJeu';
-import { brouillonDuHerosPret, type HerosPret } from './debutDePartie';
+import { accroche, apresLeChoix, brouillonAuxChoix, choixDuPersonnage, leverLeHeros, type ChoixDuPersonnage, type HerosPret } from './herosPrets';
 import type { OffreDuRepaire, PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, type IssueDeRencontre, type RencontreClose } from './rencontre';
 import { sauvegardable } from './sauvegardes';
@@ -92,9 +97,12 @@ export type AffaireOuverte = { derivee: PartieDeLHote; recus: CoupJoue['resultat
   | { visite: IdDeLieu; rendre(panneau: PanneauDeLHote): CoupJoue }
 );
 
-/** Un début de la campagne devant le groupe composé : son récit, ce que son héros y change (`selonLui`), ce qui le lui
- *  ferme, et la scène du lieu où il commence. MyEdO/game#7827 */
-export interface OrigineAChoisir { id: string; titre: string; sousTitre: string; desc: string; selonLui: string | null; refus: string | null; scene: string }
+/** Un début de la campagne : son récit, à qui il est réservé (`null` : à chacun), les héros prêts qui peuvent le vivre, et la
+ *  scène du lieu où il commence. MyEdO/game#7883 */
+export interface OrigineAChoisir { id: string; titre: string; sousTitre: string; desc: string; reserve: string | null; prets: readonly string[]; scene: string }
+
+/** Un personnage devant l'origine choisie : ce qui la lui ferme, et ce qu'il y change (`selonLui`). MyEdO/game#7883 */
+export interface PersonnageDevantLOrigine { refus: string | null; selonLui: string | null }
 
 /** Les étapes d'une route dont le tirage se lit sans arrêter le groupe, un dé nu excepté : le temps qu'il y fait. */
 const LUES_EN_CHEMIN: ReadonlySet<string> = new Set(['etape-meteo']);
@@ -129,10 +137,12 @@ export function groupeALaTable(o: PartieDeLHote) {
   return { ici: lieuDuGroupe(s)?.label, employeur: employeurDuGroupe(s) };
 }
 
-/** Lie au chef de la compagnie `compagnie` de `o`, son premier membre vivant sans patron, chacun de ses autres membres
- *  vivants sans patron (`affecterAuPatron`) ; rend ce que chaque lien joue. MyEdO/game#5201 § 1 */
+/** Lie au chef de la compagnie `compagnie` de `o` (`chefDeBande`) chacun de ses autres membres
+ *  vivants sans patron, hors ses lieutenants (`affecterAuPatron`) ; rend ce que chaque lien joue. MyEdO/game#5201 § 1 */
 export function lierAuChef(o: PartieDeLHote, compagnie: Partie['compagnieDuGroupe'], panneau: PanneauDeLHote): CoupJoue[] {
-  const [chef, ...suivants] = effectifDeLaCompagnie(o.partie.etat(), compagnie).filter((h) => h.patron === undefined && !h.dead);
+  const s = o.partie.etat();
+  const chef = chefDeBande(s, compagnie);
+  const suivants = effectifDeLaCompagnie(s, compagnie).filter((h) => h.patron === undefined && !h.dead && h.id !== chef?.id && rangsDeLaBande(s, compagnie)(h.id) === undefined);
   return chef ? suivants.map((h) => jouerLeJeu(o, intentionDAffectationAuPatron(h.id, chef.id), panneau)) : [];
 }
 
@@ -235,7 +245,24 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
     const { resultat } = yield* rencontreDuMonde(o, campagne.contenu, (derivee, recus) => rencontreParReprise(derivee, recus, { choisir: choisirSansJoueur }));
     return yield* resultatParReprise(o, resultat, panneau);
   }
-  const nomDeLEspece = (id: string) => entreeDe('species', id, etat().catalogue)?.label ?? id;
+  /** Un individu de l'Espèce `id` : sa race au singulier, et sa lignée. */
+  const nomDeLEspece = (id: string) => {
+    const sp = garanti(entreeDe('species', id, etat().catalogue), id, 'espèce d’un personnage');
+    const { individu } = garanti(entreeDe('races', sp.refChar, etat().catalogue), sp.refChar, 'race d’une espèce');
+    return sp.variant ? `${individu} (${sp.variant})` : individu;
+  };
+  /** Met à la tête du groupe le héros du brouillon `d`, à la place de qui s'y tenait. */
+  const menerPar = (d: CreatorDraft, panneau: PanneauDeLHote): CoupJoue => {
+    const brouillon = leverLeHeros(o.partie, d);
+    for (const h of etat().party) jouerLeJeu(o, { type: NOM_DE_VERBE.renvoyerLeHeros, args: [h.id] }, panneau);
+    return jouerLeResultat(o, o.partie.envoyer({ type: NOM_DE_VERBE.recruterLeHeros, args: [{ brouillon }] } as never), panneau);
+  };
+  /** Les compagnies de ce joueur qui attendent un ordre, hors de celles d'un joueur absent, que l'IA mène. MyEdO/game#5325 */
+  const aOrdonner = () => ordresDuSiege(etat(), etat().net.mySeat)
+    .filter((x) => !x.ordre && x.offre.length && compagnieParId(etat(), x.compagnie)!.participant === undefined).map((x) => x.compagnie);
+  /** Ouvre l'écran du lieu où se tient le groupe ; rien s'il l'est déjà, ou en route. */
+  const ouvrirLeLieu = (panneau: PanneauDeLHote): CoupJoue => (lieuDuGroupe(etat()) && !etat().lieuOuvert
+    ? jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLeLieu, args: [] }, panneau) : { panneau, journal: [], resultats: [] });
   return {
     o,
     depart: () => lieuDuDepart().label,
@@ -307,31 +334,53 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
     },
     sauvegardable: () => sauvegardable(etat()),
     entrer,
-    /** Met à la tête du groupe le héros prêt `id` du début de la campagne, à la place de qui s'y tenait. MyEdO/game#7827 */
+    /** Met à la tête du groupe le héros prêt `id` de la campagne, à la place de qui s'y tenait. MyEdO/game#7827 */
     prendre(id: string, panneau: PanneauDeLHote): CoupJoue {
-      const pret = campagne.debut!.prets.find((p) => p.id === id)!;
-      const brouillon = brouillonDuHerosPret(o.partie, pret, o.partie.etat().suiteDesBrouillons.graine, campagne.debut!.prets.indexOf(pret) + 1);
-      for (const h of etat().party) jouerLeJeu(o, { type: NOM_DE_VERBE.renvoyerLeHeros, args: [h.id] }, panneau);
-      return jouerLeResultat(o, o.partie.envoyer({ type: NOM_DE_VERBE.recruterLeHeros, args: [{ brouillon }] } as never), panneau);
+      const pret = campagne.prets.find((p) => p.id === id)!;
+      return menerPar(brouillonAuxChoix(pret, etat().suiteDesBrouillons.graine, campagne.prets.indexOf(pret) + 1, etat().catalogue), panneau);
     },
-    /** Ouvre la création d'un personnage, à la place de qui se tenait à la tête du groupe. MyEdO/game#7827 */
-    creer(panneau: PanneauDeLHote): CoupJoue {
-      for (const h of etat().party) jouerLeJeu(o, { type: NOM_DE_VERBE.renvoyerLeHeros, args: [h.id] }, panneau);
-      return jouerLeJeu(o, { creation: { geste: 'ouvrir', args: [] } }, panneau);
+    /** Le personnage que le joueur compose, que l'origine `origine` admet, parti de l'Espèce et de la Carrière du héros prêt
+     *  `depuis`. */
+    aComposer: (origine: string, depuis: HerosPret): CreatorDraft => ({
+      ...brouillonAuxChoix({ ...depuis, nom: '' }, etat().suiteDesBrouillons.graine, campagne.prets.length + 1, etat().catalogue), admis: admisParLOrigine(etat(), origine),
+    }),
+    menerPar,
+    /** Le brouillon `d` sous le nom que tire une autre graine, la `rang`-ième après la sienne : seul son nom change. */
+    sousUnAutreNom: (d: CreatorDraft, rang: number): CreatorDraft => ({ ...d, label: leverLeHeros(o.partie, { ...d, label: '', seed: d.seed + rang }).label }),
+    apresLeChoix: (d: CreatorDraft, choix: ChoixDuPersonnage, id: string) => apresLeChoix(d, choix, id, etat().catalogue),
+    choixDuPersonnage: (d: CreatorDraft) => choixDuPersonnage(d, etat().catalogue),
+    /** Ce qu'il faut savoir du héros `h` avant de le jouer : son peuple et son métier, ce qu'il sait le mieux faire, ce qu'il
+     *  porte. */
+    presentation(h: Combatant) {
+      const cat = etat().catalogue;
+      const fiche = garanti(ficheDuPorteur(etat(), h.id), h.id, 'fiche du héros composé');
+      return {
+        peuple: { nom: nomDeLEspece(h.species!), texte: accroche(entreeDe('species', h.species!, cat)?.desc ?? '') },
+        metier: { nom: careerLabelFor(h), texte: accroche(entreeDe('careers', h.career!, cat)?.desc ?? '') },
+        forts: fiche.competences.filter((c) => c.avances > 0).sort((a, b) => b.avances - a.avances || b.valeur - a.valeur).slice(0, 5).map((c) => c.libelle),
+        porte: fiche.possessions.map((x) => x.libelle),
+      };
     },
     /** Ce qu'est le héros prêt `p` en une ligne : son Espèce et sa Carrière. */
     quiEstPret: (p: HerosPret) => [nomDeLEspece(p.espece), careerLabelFor({ career: p.carriere, appearance: { sex: p.sexe } })].join(' · '),
-    /** La scène où commence la campagne, sans origine. */
-    sceneDuDepart: () => lieuDuDepart().scene.id,
     origines(): OrigineAChoisir[] {
       const s = etat();
-      return originesDuGroupe(s).map(({ origine, refus, selonLui }) => ({
-        id: origine.id, titre: origine.titre, sousTitre: origine.sousTitre?.texte ?? '', desc: origine.desc ?? '', selonLui,
-        refus: humanizeRefus(refus, s.catalogue), scene: lieuDuDepart(origine.lieu?.id).scene.id,
+      const devant = campagne.prets.map((p) => ({ nom: p.nom, origines: originesDuGroupe(s, { species: p.espece, career: p.carriere }) }));
+      return originesDuGroupe(s).map(({ origine }, k) => ({
+        id: origine.id, titre: origine.titre, sousTitre: origine.sousTitre?.texte ?? '', desc: origine.desc ?? '',
+        reserve: origine.refus?.texte ?? null, prets: devant.filter((p) => !p.origines[k].refus).map((p) => p.nom),
+        scene: lieuDuDepart(origine.lieu?.id).scene.id,
       }));
     },
+    /** Le héros prêt `pret`, ou le groupe composé sans lui, devant l'origine `id`. */
+    devantLOrigine(id: string, pret?: HerosPret): PersonnageDevantLOrigine {
+      const s = etat();
+      const { refus, selonLui } = originesDuGroupe(s, pret && { species: pret.espece, career: pret.carriere }).find((x) => x.origine.id === id)!;
+      return { refus: humanizeRefus(refus, s.catalogue), selonLui };
+    },
     /** Commence la partie, l'ouverture du jeu jouée (`jouerLOuverture`), au lieu de l'origine `id` de la campagne, qui y pose
-     *  ce qu'elle donne (`flow`) ; sans origine, au départ de la partie. MyEdO/game#7827 ; MyEdO/game#5215 */
+     *  ce qu'elle donne (`flow`) ; sans origine, au départ de la partie. Le groupe s'y pose, et joue les déclencheurs de sa case.
+     *  MyEdO/game#7827 ; MyEdO/game#5215 ; MyEdO/game#7875 */
     commencer(poser: (coup: CoupJoue) => void, id?: string) {
       const origine = originesDuGroupe(etat()).find((x) => x.origine.id === id)?.origine;
       const lieu = lieuDuDepart(origine?.lieu?.id);
@@ -340,6 +389,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const arrivee = depart !== undefined || origine?.lieu ? [flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }] }])] : [];
       const etapes = [...arrivee, ...(origine?.flow ? [origine.flow] : [])];
       if (etapes.length) poser(jouerLeFlow({ kind: 'sequence', etapes }, entree.panneau));
+      poser(jouerLeResultat(o, o.partie.poserLeGroupe(etat().partyPos), entree.panneau));
     },
     /** Ce qu'est le héros en une ligne : son Espèce, sa Carrière, son Statut. MyEdO/game#7827 */
     quiEst: (h: Combatant) => [h.species && nomDeLEspece(h.species), careerLabelFor(h), libelleDuStatut(actorStatus(h, etat().catalogue))].filter(Boolean).join(' · '),
@@ -366,21 +416,20 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const auberge = hebergementsDuLieu(s).find((h) => refusDuRepos(s, h.id) === null);
       return auberge ? jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLeRepos, args: [auberge.id] }, panneau) : jouer([{ type: 'rest', lodging: 'camp', days: 1 }], panneau);
     },
-    /** Donne l'ordre de tenir à chaque compagnie de ce joueur qui en attend un, hors de celles d'un joueur absent, que l'IA
-     *  mène. MyEdO/game#5325 */
-    tenirLesAutres: (panneau: PanneauDeLHote): CoupJoue[] => ordresDuSiege(etat(), etat().net.mySeat)
-      .filter((x) => !x.ordre && x.offre.length && compagnieParId(etat(), x.compagnie)!.participant === undefined)
-      .map(({ compagnie }) => jouerLeJeu(o, { type: NOM_DE_VERBE.ordonner, args: [compagnie, { verbe: 'tenir' }] }, panneau)),
+    /** Une autre compagnie de ce joueur que celle du groupe attend-elle un ordre ? MyEdO/game#7875 */
+    autresAOrdonner: (): boolean => aOrdonner().some((c) => c !== etat().compagnieDuGroupe),
+    /** Donne l'ordre de tenir à chaque compagnie de ce joueur qui en attend un (`aOrdonner`). MyEdO/game#5325 */
+    tenirLesAutres: (panneau: PanneauDeLHote): CoupJoue[] => aOrdonner()
+      .map((compagnie) => jouerLeJeu(o, { type: NOM_DE_VERBE.ordonner, args: [compagnie, { verbe: 'tenir' }] }, panneau)),
+    ouvrirLeLieu,
     semaine: (panneau: PanneauDeLHote) => jouer([{ type: 'interlude', weeks: 1 }], panneau),
     /** Le tour se déroule-t-il de lui-même (`tourADerouler`), rien n'attendant le joueur. MyEdO/game#7827 */
     tourDu: () => tourADerouler(etat()) && !etat().battle && !fenetreDuJeu(etat()),
     /** Résout le tour de campagne (`gesteDeResoudreLeTour`) de l'écran du lieu du groupe, ses fenêtres laissées au joueur, et cède
      *  à chaque reprise de l'horloge (`resultatParReprise`) ; lève son refus. MyEdO/game#7024 ; MyEdO/game#5982 */
     *tourSuivant(panneau: PanneauDeLHote): Generator<void, CoupJoue> {
-      if (lieuDuGroupe(etat()) && !etat().lieuOuvert) {
-        const ouverture = jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLeLieu, args: [] }, panneau);
-        if (refusDesResultats(o, ouverture.resultats)) return ouverture;
-      }
+      const ouverture = ouvrirLeLieu(panneau);
+      if (refusDesResultats(o, ouverture.resultats)) return ouverture;
       const { geste, refus } = gesteDeResoudreLeTour(etat());
       if (refus) throw new Error(humanizeRefus(refus, etat().catalogue));
       return yield* resultatParReprise(o, jouerLAppel(o.partie, { type: geste.verbe, args: [...geste.args] }), panneau);

@@ -1,13 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { resolveCrewTestByRoles, crewRoleValue, undercrewPenalty, weeklyCrewWageBrass, crewTestSuccess, soldeDuRole } from './crewMorale';
+import { crewRoleValue, undercrewPenalty, weeklyCrewWageBrass, soldeDuRole } from './crewMorale';
 import { toBrass, priceToMoney } from './money';
 import { crewRoles, crewTestTypes, findCreatureById, findCrewRoleById } from '../data';
 import { traumaById } from './trauma';
 import type { Combatant, SkillInstance } from './types';
-import type { RNG } from './dice';
 import { propulsionsDuNavire } from './shipBuild';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 /** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 13 l.18-19). */
@@ -21,9 +19,6 @@ const mk = (chars: Partial<Record<string, number>>, skills: { id: string; advanc
     skills: skills.map((s) => ({ ...s, characteristic: 'dexterite' }) as SkillInstance),
     kind: 'heros', wounds: blessuresDeBase(10), conditions: [], talents: [],
   })) as unknown as Combatant;
-
-/** RNG déterministe : renvoie la séquence de d100 fournie. */
-const seq = (values: number[]): RNG => desEnSuite(values);
 
 describe('Catalogue des rôles d’équipage + types de Test (MDG 14) — données verbatim', () => {
   it('chaque rôle porte {id,label,skills≥1,desc}', () => {
@@ -108,66 +103,6 @@ describe('crewRoleValue — sens transmis au Test (Surdité, LDB 18 : « Tests d
     expect(crewRoleValue(deaf, vigie, NAVIGATION).value).toBe(20); // sans sens précisé : pénalité par défaut (conservateur)
     expect(crewRoleValue(deaf, vigie, NAVIGATION, 'ouie').value).toBe(20); // sens auditif explicite : pénalisé
     expect(crewRoleValue(deaf, vigie, NAVIGATION, 'vue').value).toBe(40); // sens visuel : la Surdité ne vise QUE l’ouïe
-  });
-});
-
-describe('resolveCrewTestByRoles — Test d’équipage piloté par rôles (MDG 14)', () => {
-  it('le rôle ESSENTIEL (Artilleur pour Tir de batterie) voit son DR compté DOUBLE', () => {
-    const artilleur = mk({ dexterite: 70 }, [{ id: 'projectiles', advances: 10, spec: 'poudre-noire' }]); // 80
-    const mousse = mk({ dexterite: 40 }, [{ id: 'voile', advances: 10, spec: 'cogue' }]); // 50
-    const r = resolveCrewTestByRoles(
-      [{ crew: artilleur, roleId: 'artilleur' }, { crew: mousse, roleId: 'mousse' }],
-      'batterie', 'intermediaire', NAVIGATION, seq([30, 30]),
-    );
-    expect(r.contributions[0].label).toBe('Artilleur');
-    expect(r.contributions[0].essential).toBe(true);
-    expect(r.contributions[0].counted).toBe(r.contributions[0].sl * 2);
-    expect(r.contributions[1].essential).toBe(false);
-    expect(r.contributions[1].counted).toBe(r.contributions[1].sl);
-    expect(r.baseTotal).toBe(r.contributions[0].counted + r.contributions[1].counted);
-  });
-
-  it('un membre sans la Compétence de base ni l’Avance ne lance rien : son poste porte la raison typée, le total ne bouge pas (LDB 09 l.30)', () => {
-    const profane: Combatant = { ...mk({ dexterite: 90 }), label: 'Novice' };
-    const mousse = mk({ dexterite: 40 }, [{ id: 'voile', advances: 10, spec: 'cogue' }]);
-    const seule = resolveCrewTestByRoles([{ crew: mousse, roleId: 'mousse' }], 'batterie', 'intermediaire', NAVIGATION, seq([30]));
-    const r = resolveCrewTestByRoles(
-      [{ crew: profane, roleId: 'artilleur' }, { crew: mousse, roleId: 'mousse' }],
-      'batterie', 'intermediaire', NAVIGATION, seq([30]),
-    );
-    expect(r.contributions[0]).toEqual({ label: 'Artilleur', sl: 0, essential: true, counted: 0, refus: { motif: 'nonTentable', qui: 'Novice', quoi: { skill: { id: 'projectiles', spec: 'poudre-noire' } } } });
-    expect(r.contributions[1]).toEqual(seule.contributions[0]);
-    expect(r.total).toBe(seule.total);
-  });
-
-  it('double-rôle (MDG 14 l.53) : le même jet est +2 crans plus DUR → DR plus faible', () => {
-    const x = mk({ dexterite: 50 }, [{ id: 'orientation', advances: 0 }]); // Navigateur 50
-    const normal = resolveCrewTestByRoles([{ crew: x, roleId: 'navigateur' }], 'manoeuvre', 'intermediaire', NAVIGATION, seq([30]));
-    const doubled = resolveCrewTestByRoles([{ crew: x, roleId: 'navigateur', doubleRole: true }], 'manoeuvre', 'intermediaire', NAVIGATION, seq([30]));
-    expect(doubled.contributions[0].sl).toBeLessThan(normal.contributions[0].sl);
-  });
-
-  // MDG 14 l.55 « ne peuvent jamais être meilleurs qu'un Succès Minime » · LDB 12 l.110 (bande
-  // « 0 ou 1 | Succès Minime ») : le plafond est le HAUT de la bande, 1 DR — un équipage sous-nombré
-  // peut encore réussir de justesse (arbitrage utilisateur [entériné 2026-08-03], #1019).
-  it('Manque de bras (MDG 14 l.55) : −2 DR ET plafond au Succès Minime — 1 DR au mieux', () => {
-    const cap = mk({ dexterite: 70 }, [{ id: 'voile', advances: 10, spec: 'cogue' }]); // Timonier 80
-    const moussse = mk({ dexterite: 70 }, [{ id: 'voile', advances: 10, spec: 'cogue' }]); // Mousse 80
-    const crew = [{ crew: cap, roleId: 'timonier' }, { crew: moussse, roleId: 'mousse' }];
-    const full = resolveCrewTestByRoles(crew, 'manoeuvre', 'intermediaire', NAVIGATION, seq([10, 10]));
-    expect(full.total).toBeGreaterThan(1); // équipage complet : bien au-dessus du Succès Minime
-    const short = resolveCrewTestByRoles(crew, 'manoeuvre', 'intermediaire', NAVIGATION, seq([10, 10]), { understaffed: true });
-    expect(short.total).toBe(1); // plafonné au HAUT de la bande Succès Minime
-    expect(crewTestSuccess(short.total)).toBe(true); // …donc encore une réussite (de justesse)
-  });
-
-  it('Manque de bras : un total DÉJÀ nul n’est pas remonté par le plafond — 0 reste un échec (MDG 14 l.13)', () => {
-    const faible = mk({ dexterite: 20 }, [{ id: 'voile', advances: 10, spec: 'cogue' }]); // Timonier 30
-    // Jets à 30 (DR 0 pile) : total brut 0 essentiel compris, −2 de Manque de bras → négatif, puis plafond
-    // (Math.min(1, …)) qui ne REMONTE jamais un total. Aucun succès n'est fabriqué par le plafond.
-    const short = resolveCrewTestByRoles([{ crew: faible, roleId: 'timonier' }], 'manoeuvre', 'intermediaire', NAVIGATION, seq([30]), { understaffed: true });
-    expect(short.total).toBeLessThanOrEqual(0);
-    expect(crewTestSuccess(short.total)).toBe(false);
   });
 });
 

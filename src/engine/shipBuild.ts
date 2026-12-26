@@ -73,6 +73,13 @@ export function rigDuNavire(vehicule: Pick<VehicleData, 'propulsions'>, cat: Cat
   return colonnes.size > 1 ? 'mixte' : [...colonnes][0] ?? null;
 }
 
+/** La coque `c` porte-t-elle des voiles, seules ou avec des avirons (`rigDuNavire`) ? LDB 42 l.17, l.51 */
+export function estAVoiles(c: Pick<Combatant, 'creatureId'>, cat: Catalogue): boolean {
+  const vehicule = entreeDe('vehicles', c.creatureId, cat);
+  const rig = vehicule && rigDuNavire(vehicule, cat);
+  return rig === 'voile' || rig === 'mixte';
+}
+
 /** La table de coque d'un véhicule : la sienne, sinon celle de la voie qu'il fait quand il sait la lire, sinon celle de sa
  *  première voie. Une table sans colonne de gréement ne se lit qu'à une voie du véhicule. MSRC 07 l.48-94 ; MDG 13 l.568-582, l.656-756 ;
  *  EDOC 07 l.334 ; EER 014 l.49-58. PUR. */

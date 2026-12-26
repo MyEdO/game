@@ -2,6 +2,9 @@
  * Construction de Combattants depuis le bestiaire (réf.) ou un statblock
  * personnalisé d'une scène. Sert au combat tactique.
  */
+import { reachTiles } from '../../engine/engagement';
+import { distanceEntre } from '../../engine/grid';
+import { echelleDe } from '../../geometry/grid';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { ELAN_NUL } from '../../engine/elan';
 import {
@@ -109,10 +112,10 @@ import {
 } from '../../data/schemas/catalogue/mutations';
 import { cibleTiree, deDeCible } from '../../data/schemas/catalogue/obsessions';
 import { totalDuDe, type FluxDeDes, type SourceDeDes } from '../../engine/dice';
-import { alignementDesTablesEdoc, mutationTableIdFor } from '../corruptionFlow';
 import { DeSansPorte, sourceAuxFaces, sourceSansDe } from '../rollSeam';
-import { refLabel, trappingRefLabel } from '../../data/schemas/catalogue/libelles';
+import { nomAuDeDeLaDotation, refLabel } from '../../data/schemas/catalogue/libelles';
 import { t as tr } from '../../i18n';
+import { alignementDesTablesEdoc, mutationTableIdFor } from '../../engine/corruption';
 import {
   detachMutation,
   poserLesTraitsDeLaMutation,
@@ -120,6 +123,7 @@ import {
   tablesDeCiblesDe,
 } from '../../engine/corruption';
 import { heroDeFiche } from '../../engine/heroDeFiche';
+import { opsDuPorteur } from '../../engine/trauma';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { partDeLaFiche, possessionsAuxDes, quantiteImprimee, type FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import { groupsFor } from '../../engine/groups';
@@ -135,12 +139,15 @@ import type { GabaritApplique } from '../../data/schemas/grammaire/gabaritDeCrea
 import { completerLaPose, memePose, deplierLeProfil, deplierLesDotations, quotasDesGabarits, sortsConnusDesGabarits } from '../../engine/gabaritsDeCreature';
 
 /** La position d'un corps posé en `p` : `h` = sol de sa case d'ancrage (`hauteurDe`), au déplacement libre celui de
- *  l'espace (`Espace.coteDe`). `z` omis quand nul, `h` à 0 m et sans scène. PUR. */
-export function positionPosee(scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): NonNullable<Combatant['pos']> {
+ *  l'espace (`Espace.coteDe`), plus son `altitude` (m). `z` omis quand nul, `h` à 0 m et sans scène. PUR. */
+export function positionPosee(scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus(), altitude = 0): NonNullable<Combatant['pos']> {
   const z = p.z ?? 0;
-  const h = !scene ? 0 : scene.deplacement === 'libre' ? espaceDeLaScene(scene, cat).coteDe(p) ?? 0 : hauteurDe(scene, p);
+  const h = altitude + (!scene ? 0 : scene.deplacement === 'libre' ? espaceDeLaScene(scene, cat).coteDe(p) ?? 0 : hauteurDe(scene, p));
   return { x: p.x, y: p.y, ...(z ? { z } : {}), ...(h ? { h } : {}) };
 }
+
+/** La hauteur (m) où `c` se tient au-dessus du sol : la plus grande de ses ops `altitude`. VDM 06 l.391 ; VDM 04 l.316 */
+export const altitudeDe = (c: Parameters<typeof opsDuPorteur>[0], cat: Catalogue): number => Math.max(0, ...opsDuPorteur(c, 'altitude', cat).map((o) => o.m));
 
 /**
  * Pose la position d'un combattant (`positionPosee`) et re-dérive ses drapeaux positionnels — SOURCE UNIQUE de la
@@ -148,17 +155,22 @@ export function positionPosee(scene: Scene | null | undefined, p: { x: number; y
  * chute, avance navale). Un corps que la scène porte (`porteParLaScene`) se tient à la case de son entité dans `scene`,
  * sinon à la sienne : `p` ne le déplace pas, et `false` dit qu'il n'est pas allé en `p`.
  */
-export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?: Combatant['traits']; offTerrain?: boolean; surSesPonts?: boolean; bodyShape?: Combatant['bodyShape']; creatureId?: string }, scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function placeCombatant(c: Combatant, scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
   const porte = porteParLaScene(c, cat);
   const entite = porte ? scene?.entities.find((e) => e.id === c.id) : undefined;
   const ancre = entite ? { ...entite.pos, z: entite.z ?? 0 } : porte ? c.pos : undefined;
   const pose = ancre ?? p;
   const z = pose.z ?? 0;
-  c.pos = positionPosee(scene, pose, cat);
+  c.pos = positionPosee(scene, pose, cat, altitudeDe(c, cat));
+  // HEPG 40 l.15
+  if (c.activeEffects?.some((e) => e.aPorteeDeBras)) {
+    const echelle = echelleDe(scene);
+    c.activeEffects = c.activeEffects.filter((e) => !e.aPorteeDeBras || (e.aPorteeDeBras.z ?? 0) === z && distanceEntre(echelle, e.aPorteeDeBras, pose) <= reachTiles(null, echelle));
+  }
   // Drapeau POSITIONNEL « hors de son terrain » (op passive `offTerrainMod` — Créature marine MDG 16 l.17 /
   // Aquatique MSRC 15 l.150) : re-dérivé à CHAQUE placement (chokepoint UNIQUE du positionnement). Un porteur
   // dont la case n'est pas de son terrain d'élection (`eau`) subit mSet/testDR ; sans passif, no-op.
-  const req = c.traits ? requiredTerrains(c as Combatant, cat) : [];
+  const req = c.traits || c.activeEffects?.length ? requiredTerrains(c, cat) : [];
   if (req.length) c.offTerrain = !req.includes(terrainSousLeCorps(scene ?? null, pose, cat));
   else if (c.offTerrain) delete c.offTerrain;
   // Drapeau POSITIONNEL « navire sur ses ponts » (#3686) : re-dérivé au même chokepoint.
@@ -820,7 +832,7 @@ function equiperDeLInventaire(
   const refs = objetsDeLaFiche.filter((r) => (estDotationDObjet(r) && !('decritLeTraitArmure' in r)) || estMention(r));
   let n = 0;
   const flux = des(`dotations-de-fiche:${c.id}`);
-  const fiche = doterLePorteur(resoudreLesDotations(refs, (de, ref) => totalDuDe(de, flux(de, trappingRefLabel(ref, cat)))), () => `${c.id}-fiche-${n++}`, contexte, resolveTrapping, cat);
+  const fiche = doterLePorteur(resoudreLesDotations(refs, (de, ref) => totalDuDe(de, flux(de, nomAuDeDeLaDotation(ref, cat)))), () => `${c.id}-fiche-${n++}`, contexte, resolveTrapping, cat);
   for (const o of fiche.items) o.possessionDeDepart = c.id;
   if (fiche.mentions) c.mentions = [...c.mentions ?? [], ...fiche.mentions];
   const auteur = objetsDeLInventaire(inventaire, (t) => `${c.id}-objet-${t}`, apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat), resolveTrapping, contexte, cat)
@@ -979,6 +991,10 @@ export function spawnEnemy(
   chargerLesArmesDuCombattant(resolveTrapping, c, cat);
   return structuredClone(c); // #2097
 }
+
+/** La fiche du vivant que désigne `ref`, sans case ni dé, par la couture de spawn (`spawnEnemy`). */
+export const ficheDuVivant = (ref: LivingRef, id: string, cat: Catalogue): Combatant =>
+  spawnEnemy('id' in ref ? { ref: ref.id } : { statblock: ref.custom }, id, undefined, sourceSansDe, undefined, cat);
 
 /** L'individu `id` né de `porteur` aux dés de `des`, et les Traits qu'il tire de ses poses `ajoutes`. */
 export function naitreAuxTraits(porteur: PorteurDeFiche, ajoutes: TraitsDesignes, id: string, des: SourceDeDes, options: Parameters<typeof spawnEnemy>[4], cat: Catalogue): { c: Combatant; traits: TraitInstance[] } {

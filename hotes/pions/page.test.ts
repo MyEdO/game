@@ -5,6 +5,7 @@ import { dessinsDeLaPage, installerLaPage, racineDeLaPage, uneFois } from './pag
 import { partieDuScenario } from './partie.testkit';
 import { ligneDeListe } from '../kit/listes';
 import { defile } from '../kit/pages';
+import { listeAChoisir } from '../kit/saisies';
 import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { poserLesPretires } from '../../src/noyau/creation/pretireDeTest.testkit';
 import { zonesDeLaPartie } from '../../src/hote/groupe';
@@ -42,6 +43,13 @@ describe('la page de l’hôte 2D', () => {
     racine.removeProperty('--tex-parchemin');
     installerLaPage();
     expect(['--tex-bois', '--tex-parchemin'].map((v) => racine.getPropertyValue(v).startsWith('url("data:image/svg+xml,'))).toEqual([true, true]);
+  });
+
+  it('installée, toute liste à choisir de la page se déroule au clic', () => {
+    installerLaPage();
+    document.body.insertAdjacentHTML('beforeend', listeAChoisir({ entrees: [{ cle: 'corde', nom: 'Corde' }] }, '', 'data-a="objet"', { libelle: 'Objet', coche: { trace: '<path/>' } }));
+    document.querySelector<HTMLElement>('[data-filtre]')!.click();
+    expect(document.querySelector<HTMLElement>('.deroulant')!.hidden).toBe(false);
   });
 
   it('la vue qu’elle pose amène en vue la ligne cochée de chaque liste défilante', () => {

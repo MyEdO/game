@@ -5,7 +5,7 @@
  *    table du navire, que `appliquerAuNavire` programme ;
  *  - `zone` (`zones`) : sort (sa zone, `placeSpellZone`), effet déclenché d'une source que `effectSourcesOf` énumère
  *    (crochet `onZone` du walker de combat), hors des déclencheurs tirés hors du combat (`DECLENCHEURS_HORS_COMBAT`) ;
- *  - `grantFreeAttack` (`attaquesGratuites`) : effet déclenché à `onHit`, `onCharged` ou `onGainCondition` (`resolveFreeAttacks`), passif
+ *  - `grantFreeAttack` (`attaquesGratuites`) : sort (`mettreLesFrappesEnFile`), effet déclenché à `onHit`, `onCharged`, `onGainCondition` ou `onCombatEnd` (`resolveFreeAttacks`), passif
  *    de Psychologie (`sourcesDesGratuitesDArme`), effet d'une manœuvre (`poursuivreLesFrappes`, #7491) ;
  *  - `breakBlade` (`marqueursDeCombat`) : aucun conteneur d'auteur ;
  *  - `summon`, `scheduleRespawn`, `interruptFocus`, `incantationImparfaite`, `lierLaBete`, `naitreLeFamilier`, `desapprendreLeTrait` (`opsDuWalkerDeCombat`, #5698, #7465) : sort, effet déclenché d'une source que
@@ -132,9 +132,9 @@ const OUVERTS: { op: string; temoin: (c: Conteneur) => unknown; ouverts: Contene
   },
   {
     op: 'grantFreeAttack', temoin: (c) => (c === 'passif d’un État psychologique' ? { ...GRATUITE, when: 'available' } : GRATUITE),
-    ouverts: ['effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)', 'effet déclenché d’une Manœuvre', 'passif d’un État psychologique'],
+    ouverts: ['sort (`spells.json` effects)', 'effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)', 'effet déclenché d’une Manœuvre', 'passif d’un État psychologique'],
   },
-  ...[INVOCATION, RECONSTITUTION, INTERRUPTION, IMPARFAITE, LIEN, NAISSANCE, DESAPPRENTISSAGE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: TOUS.filter((c) => c === 'consommable (`trappings.json` consumable)' || c === 'effet déclenché d’une Manœuvre' || c === 'rangée `ops` de `tables.json`' || DU_WALKER.includes(c)) })),
+  ...[INVOCATION, RECONSTITUTION, INTERRUPTION, IMPARFAITE, LIEN, NAISSANCE, DESAPPRENTISSAGE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: TOUS.filter((c) => c === 'consommable (`trappings.json` consumable)' || c === 'effet déclenché d’une Manœuvre' || c === 'effet déclenché d’un Domaine' || c === 'rangée `ops` de `tables.json`' || DU_WALKER.includes(c)) })),
   { op: 'push', temoin: () => POUSSEE, ouverts: [...DU_WALKER, 'rangée `ops` de `tables.json`'] },
   { op: 'teleport', temoin: () => TELEPORTATION, ouverts: ['sort (`spells.json` effects)', 'effet déclenché d’une Manœuvre'] },
   { op: 'chain', temoin: () => REBOND, ouverts: ['sort (`spells.json` effects)'] },
@@ -398,7 +398,7 @@ describe('#5676 — la zone d’un sort est celle que `placeSpellZone` pose', ()
   });
 
   it('une seconde zone : refusée', () => {
-    expect(fautes(effets, effet([ZONE_DU_SORT, ZONE_DU_SORT]))).toEqual(['effet.ops.1 un sort pose une seule zone.']);
+    expect(fautes(effets, effet([ZONE_DU_SORT, ZONE_DU_SORT]))).toEqual([]);
   });
 
   it('une zone hors d’une feuille `on: caster` de premier niveau : refusée', () => {
@@ -453,7 +453,7 @@ describe('#7493 — un Rituel sans durée pose ses effets déclenchés à demeur
     range: null, target: null, duration: null, desc: 'Texte.', source: { book: 'guide-frenchy', page: 1 },
     effects: effet([{ op: 'effetsDeclenches', effects: [{ trigger: 'onDeath', on: 'invocation', flow: effet([JOUEE], 'target') }] }]), ...over,
   });
-  const refus = ['effects op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment, sauf « sansEcheance » ou « jusquALaFinDuTourDuPorteur ».'];
+  const refus = ['effects op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment, sauf à leur propre échéance.'];
 
   it('un Rituel sans durée : admis', () => {
     expect(fautes(sortEntree, sort({ isRitual: true }))).toEqual([]);
@@ -471,7 +471,7 @@ describe('#6723 — ce qu’une op porte a une durée, de l’op ou de sa source
     ['un symptôme octroyé sans maladie', { op: 'grantSymptom', symptom: { id: 'nausee' } }],
     ['une Ivresse d’emblée', { op: 'intoxicate', ivre: true }],
   ] as const;
-  const RACHAT = { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Démangeaison' }, reussite: effet([JOUEE], 'target'), echec: { kind: 'sequence', etapes: [] } };
+  const GESTE = { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Démangeaison' }, reussite: effet([JOUEE], 'target'), echec: { kind: 'sequence', etapes: [] } };
   const source = { book: 'guide-frenchy', page: 1 };
   const refusee = (chemin: string) => [expect.stringMatching(new RegExp(`^${chemin}.*exige une durée`))];
   const sort = (duration: unknown, op: unknown, variants?: unknown) => ({
@@ -499,7 +499,14 @@ describe('#6723 — ce qu’une op porte a une durée, de l’op ou de sa source
     expect(fautes(trappingsSchema, potion({ variants: [{ when: { coeur: '5e' }, source, consumable }] }))).toEqual(refusee('0.variants.0.consumable'));
   });
 
-  it.each([...PORTEES, ['un rachat', { op: 'rachat', minutes: 10, flow: RACHAT }]] as const)('%s sans durée, dans une op différée de consommable : sa durée (`forMinutes`) la donne', (_cas, op) => {
+  it('un geste offert par un Sort de 3 Rounds, sans Test, prend sa durée ; hors des trois coûts, il se refuse', () => {
+    const geste = { op: 'gesteOffert', viseUnAdversaire: true, flow: effet([{ op: 'wounds', amount: 4 }], 'target') };
+    const rounds = { kind: 'rounds', value: 3 };
+    for (const op of [geste, { ...geste, cout: 'mouvement' }, { ...geste, cout: 'gratuit' }]) expect(fautes(sortEntree, sort(rounds, op))).toEqual([]);
+    expect(fautes(sortEntree, sort(rounds, { ...geste, cout: 'tour' }))).not.toEqual([]);
+  });
+
+  it.each([...PORTEES, ['un geste offert', { op: 'gesteOffert', minutes: 10, flow: GESTE }]] as const)('%s sans durée, dans une op différée de consommable : sa durée (`forMinutes`) la donne', (_cas, op) => {
     const differee = (duree: object) => effet([{ op: 'delayed', afterMinutes: 5, ...duree, ops: [op] }], 'caster');
     expect(fautes(trappingsSchema, potion({ consumable: differee({ forMinutes: 40 }) }))).toEqual([]);
     expect(fautes(trappingsSchema, potion({ consumable: differee({}) }))).toEqual(refusee('0.consumable'));

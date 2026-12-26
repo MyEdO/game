@@ -53,9 +53,9 @@ export function issueDeTest(jet: JetPose | EchecSansJet, lecture: LectureDuTest,
   return fabriquer(success, sl, estJete(jet) && isFumble(jet.roll, verdictNaturel(jet, getTestPolicy(cat))), stupefiant);
 }
 
-/** L'issue d'un DR qui n'est pas celui d'un Test à branches (marge d'une touche, DR d'une Incantation) : aucune Maladresse à
- *  dire. */
-export function issueDeMarge(marge: number): IssueDeTest {
+/** L'issue d'un DR qui n'est pas celui d'un Test à branches (marge d'une touche, DR d'une Incantation), Maladresse comprise
+ *  quand son jet en est une. LDB 46 l.24, l.34 */
+export function issueDeMarge(marge: number, maladresse = false): IssueDeTest {
   const { sl, success } = issueAgregee(marge, marge >= 0);
-  return fabriquer(success, sl, false);
+  return fabriquer(success, sl, maladresse);
 }

@@ -76,7 +76,7 @@ describe('le lieu à tenir en zones', () => {
       const voies = chefs.page!.elements.flatMap((x) => (x.type === 'choix' ? x.valeurs : []));
       expect(voies.map((b) => [b.libelle, b.exige, b.prix, b.presse, b.refus])).toEqual([
         ['Parler', 'Vous lui avez déjà parlé cette semaine.', '', true, 'Vous lui avez déjà parlé cette semaine.'],
-        ['Faire un présent', 'Pas assez d’argent : il faut 1 CO 4/–.', '1 CO 4/–', false, 'Pas assez d’argent : il faut 1 CO 4/–.'],
+        ['Faire un présent', 'Pas assez d’argent : il faut 1 couronne 4 pistoles.', '1 CO 4/–', false, 'Pas assez d’argent : il faut 1 couronne 4 pistoles.'],
         ['Demander des hommes', 'Un chef ami en envoie', '', false, 'Il ne vous estime pas assez.'],
         ['Promouvoir', 'À un poste vacant', '', false, 'Aucun poste au-dessus du sien n’est vacant.'],
         ['Relever de son poste', 'C’est un affront', '5 hommes partiraient', false, null],

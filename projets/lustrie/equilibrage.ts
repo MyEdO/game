@@ -11,7 +11,6 @@ import { COLONIE } from './cote';
 import { ouvrir } from './partie';
 import { pilote } from './pilote.testkit';
 import { jouerLeCombat } from '../../src/hote/combat';
-import { choisirSansJoueur } from '../../src/hote/rencontre';
 
 const sites = ['pyramides-des-lianes', 'bassins-de-jade', 'terres-des-cendres'] as const;
 type Site = typeof sites[number];
@@ -68,7 +67,7 @@ function mesurer(graine: number, site: Site) {
     if (site !== 'pyramides-des-lianes') {
       const entree = commande('affronterLeMaitre');
       if (!('issue' in entree)) throw new Error('Rencontre non engagée');
-      const { issue, morts, destinDepense } = jouerLeCombat(o, [entree], { choisir: choisirSansJoueur });
+      const { issue, morts, destinDepense } = jouerLeCombat(o, [entree]);
       const destin = Object.values(destinDepense).reduce((n, d) => n + d, 0);
       return { ...base, issue, morts: morts.length, destin, fin: bilan(etat()) };
     }

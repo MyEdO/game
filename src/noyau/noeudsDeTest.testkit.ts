@@ -66,7 +66,7 @@ export const KIND_PAR_FICHIER: Record<string, EffectSourceKind> = {
 };
 
 /** NATURE de source des familles dont chaque RANGÉE est l'entité porteuse de ses `FlowTest`. */
-const KIND_DE_RANGEE_PAR_FICHIER: Record<string, EffectSourceKind> = { 'mass-battle.json': 'aleaDeBataille' };
+const KIND_DE_RANGEE_PAR_FICHIER: Record<string, EffectSourceKind> = { 'mass-battle.json': 'aleaDeBataille', 'arcane-phenomena.json': 'phenomene' };
 
 export interface Noeud {
   /** Fichier de `src/data` qui porte l'entrée (nom nu, ex. `symptoms.json`). */
@@ -152,7 +152,7 @@ export function decorHorsCombat(): Partial<Jeu> {
   return {
     battle: null, interlude: null, scene: lieuDuDecor(), flags: {}, journal: [],
     pendingTest: null, pendingFateSave: null, fateSaveQueue: [], pendingCascade: null, pendingRest: null, pendingLogQueue: [], scheduledEffects: [],
-    gameTime, lastUpkeepDay: dayIndex(gameTime), party: groupeDeQuatre(), possessions: [],
+    gameTime, lastUpkeepDay: dayIndex(gameTime), party: groupeDeQuatre(), possessions: [], detenus: [],
   };
 }
 

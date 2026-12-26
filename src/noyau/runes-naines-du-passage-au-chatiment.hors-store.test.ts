@@ -15,7 +15,7 @@ import { applyOps, type GameOp } from '../engine/ops';
 import { peutTenter } from '../engine/skills';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { vapeursPercees } from '../engine/vapeurs';
+import { vapeursPercees } from '../engine/perception';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { livrerLeButin } from './combatEffects';
@@ -184,8 +184,8 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
 
   it('Lever le voile : le lanceur voit à travers la brume le temps du Sort (VDM 04 l.434)', () => {
     const c = corps('mage', 0);
-    const flow = entreeDe('spells', 'lever-le-voile', cat)!.effects as unknown as { etapes: { effet: { ops: GameOp[] } }[] };
-    applyOps(c, flow.etapes[0].effet.ops, { catalogue: cat, auteurId: 'mage', idNeuf: idsDeTest, rng: deDeLaPartie(deFixe(5)), label: 'Lever le voile', durationRounds: 4 } as never);
+    const flow = entreeDe('spells', 'lever-le-voile', cat)!.effects as unknown as { effet: { ops: GameOp[] } };
+    applyOps(c, flow.effet.ops, { catalogue: cat, auteurId: 'mage', idNeuf: idsDeTest, rng: deDeLaPartie(deFixe(5)), label: 'Lever le voile', durationRounds: 4 } as never);
     expect([vapeursPercees(corps('nu', 0), cat), vapeursPercees(c, cat)]).toEqual([null, 'naturelles']);
   });
 });

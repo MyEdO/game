@@ -36,7 +36,7 @@ import {
 } from '../engine/items';
 import { extendedTestStep } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { degatsSubis, isRepairable, remettreEnEtat } from '../engine/repair';
+import { degatsSubis, isRepairable, reprendreLObjet } from '../engine/repair';
 import { nomDeLOuvrage } from '../engine/ouvrages';
 import type { Combatant, ItemInstance, OuvrageEnCours } from '../engine/types';
 import { dataLabel } from '../data';
@@ -69,7 +69,10 @@ import {
   type EtatDesEntreprises, type IdDeSource,
 } from './entreprises';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
-import type { IdDeRegion } from '../lib/idDeLieu';
+import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
+import { estUneRecoltePerdue, recolteDuLieu, recoltePerdue } from './terreDesLieux';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { leverLesMarques } from './marques';
 import { accomplirLActe, jouerLActivite } from './triggeredEffects';
 import { amenager } from './amenagements';
@@ -89,10 +92,10 @@ export type ModificateurDuMarcheDIntermede = Pick<OpDuMarcheDIntermede, 'prixDes
 };
 
 /** L'état que lisent les modificateurs du marché. */
-export type EtatDuMarche = Parameters<typeof ouSeTient>[0] & Pick<Jeu, 'worldMap' | 'modificateursDuMarcheDIntermede'>;
+export type EtatDuMarche = Parameters<typeof ouSeTient>[0] & Pick<Jeu, 'worldMap' | 'modificateursDuMarcheDIntermede' | 'terresDesLieux' | 'gameTime'> & Partial<CatalogueDeLaPartie>;
 
-/** Où se lit un prix du marché : la région où il se tient, `undefined` hors de toute région. */
-type PositionDuMarche = { region: Region | undefined };
+/** Où se lit un prix du marché : la région où il se tient, `undefined` hors de toute région, et son lieu, absent en route. */
+type PositionDuMarche = { region: Region | undefined; lieu?: IdDeLieu | undefined };
 
 /** La région où se tient le groupe (`ouSeTient`, `regionDe`). MyEdO/game#5490 */
 export const regionOuSeTientLeGroupe = (s: EtatDuMarche): Region | undefined => regionDe(s.worldMap, ouSeTient(s));
@@ -388,10 +391,16 @@ function poserLeModificateurDuMarche(get: Get, set: Set, o: OpDuMarcheDIntermede
 }
 
 /** Les modificateurs du marché qui touchent `position`, par défaut la région du groupe : sans région, ou tirés dans sa
- *  région ou l'une de ses régions parentes (`dansLaRegion`). LDB 22 l.64 ; MyEdO/game#5490 */
+ *  région ou l'une de ses régions parentes (`dansLaRegion`) ; à un lieu dont la terre dit la récolte (`recolteDuLieu`), c'est elle qui
+ *  compte. LDB 22 l.64 ; RM 48 l.67 ; MyEdO/game#5490 */
 export function modificateursDuMarche(s: EtatDuMarche, position?: PositionDuMarche): ModificateurDuMarcheDIntermede[] {
-  const region = position ? position.region : regionOuSeTientLeGroupe(s);
-  return s.modificateursDuMarcheDIntermede.filter((effet) => effet.region === undefined || dansLaRegion(s.worldMap, effet.region, region));
+  const { region, lieu }: PositionDuMarche = position ?? { region: regionOuSeTientLeGroupe(s), lieu: lieuDuGroupe(s)?.id };
+  const deLaRegion = s.modificateursDuMarcheDIntermede.filter((effet) => effet.region === undefined || dansLaRegion(s.worldMap, effet.region, region));
+  const recolte = lieu && recolteDuLieu(s, lieu);
+  if (!recolte) return deLaRegion;
+  const cat = catalogueDu(s);
+  const perdue = recoltePerdue(cat);
+  return [...deLaRegion.filter((effet) => !estUneRecoltePerdue(effet.source, cat)), ...(recolte === 'perdue' ? perdue.ops.flatMap((o) => (o.op === 'modificateurDuMarche' ? [{ ...o, source: perdue.id }] : [])) : [])];
 }
 
 export function motifDuRefusDuPrixDesAliments(s: Jeu, position?: PositionDuMarche): { raison: RaisonDuRefus; entree: EntreeDuJournal } | null {
@@ -433,14 +442,14 @@ const objetsAAmeliorer = (h: Combatant, cat: Catalogue): ItemInstance[] => (h.it
 function choisirUnObjet(get: Get, set: Set, heroId: string, o: Extract<OpDIntermede, { op: 'reparerUnObjet' }>): [] {
   const cat = get().catalogue;
   const h = membreParId(get(), heroId);
-  const objets = h ? objetsAAmeliorer(h, cat) : [];
+  const objets = h ? objetsAAmeliorer(h, cat).filter((it) => o.qualite || degatsSubis(it) > 0) : [];
   if (!objets.length) return [];
-  const qualite = dataLabel(refLabel('qualities', o.qualite, undefined, cat));
+  const qualite = o.qualite ? dataLabel(refLabel('qualities', o.qualite, undefined, cat)) : undefined;
   const step = choiceStep({
     id: `${CHOIX_D_UN_OBJET}-${heroId}`, kind: CHOIX_D_UN_OBJET, actorId: heroId, icon: 'voyage/reparer', label: t('step.choixDUnObjet'),
     options: objets.map((it) => ({
       key: it.uid,
-      label: degatsSubis(it) > 0 ? t('if.objetARemettreEnEtat', { objet: it.label }) : t('if.objetAAmeliorer', { objet: it.label, qualite }),
+      label: degatsSubis(it) > 0 || !qualite ? t('if.objetARemettreEnEtat', { objet: it.label }) : t('if.objetAAmeliorer', { objet: it.label, qualite }),
     })),
     defaultChoice: (objets.find((it) => degatsSubis(it) > 0) ?? objets[0]).uid,
     meta: { reparerUnObjet: [structuredClone(o)] },
@@ -455,21 +464,16 @@ export function appliquerLeChoixDUnObjet(get: Get, set: Set, step: CascadeStep, 
   const cat = get().catalogue;
   const qualite = step.meta?.reparerUnObjet?.[0].qualite;
   const objet = heros && objetsAAmeliorer(heros, cat).find((it) => it.uid === step.chosen);
-  if (!heros || !objet || !qualite) return;
-  const abime = degatsSubis(objet) > 0;
+  if (!heros || !objet) return;
+  const abime = degatsSubis(objet) > 0 || !!objet.destroyed;
   set((s) => ecrireActeur(s, heros.id, (h) => {
     const clone: Combatant = structuredClone(h);
     const it = garanti(clone.items?.find((i) => i.uid === objet.uid), objet.uid, 'objet choisi');
-    if (abime) remettreEnEtat(it, cat);
-    else {
-      const portee = it.qualities.find((q) => q.id === qualite.id);
-      if (!portee) it.qualities.push(structuredClone(qualite));
-      else if (qualite.value !== undefined) portee.value = (portee.value ?? 0) + qualite.value;
-    }
+    reprendreLObjet(it, qualite, cat);
     recomputeLoadout(clone, cat);
     return clone;
   }));
-  return { applique: [abime
+  return { applique: [abime || !qualite
     ? entreeDeFait(heros, faitDObjet(heros, objetTenu(objet), 'reparee'))
     : entreeDeDonnee({ category: 'qualities', id: qualite.id }, { nature: 'objetAmeliore', nom: nomDe(heros), objet: dataLabel(objet.label) })] };
 }

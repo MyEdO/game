@@ -6,9 +6,10 @@
  * rend pas. Un genre neuf : un alias et une entrée ici, rien dans l'hôte.
  */
 import { cleDeLaCible } from '../engine/cibleDesignee';
+import { pnjsEnVue } from './visionDuGroupe';
 import { ciblesDesignables } from './cibleDesignee';
 import { natureDeCibleSchema } from '../data/schemas/grammaire/cibleDesignee';
-import type { Jeu } from './etat';
+import { objectifsDeLaPartie, type Jeu } from './etat';
 import type { ActionId } from '../data';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -25,7 +26,7 @@ import { libelleDuLitteral } from './libelles';
 import { itemLabel } from '../engine/items';
 import { usagesAuChoix, type UsageVise } from '../engine/consumables';
 import { libelleDeLUsage } from './verdictDeConsommation';
-import { rachatsPortes } from '../engine/rachat';
+import { gestesDesEffets } from '../engine/gesteOffert';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -198,9 +199,13 @@ export type IdDePlaieDeLOperation = string;
 export type IdDePorte = string;
 /** Un indice présent au carnet (`clues`). */
 export type IdDIndice = string;
+/** Un objectif ouvert de la partie (`objectifsDeLaPartie`). */
+export type IdDObjectif = string;
 /** Une Ambition du narratif de la campagne, par son `id`. */
 export type IdDAmbition = string;
 export type IdDEtapeDAmbition = string;
+/** Une origine du narratif de la campagne, par son `id`. */
+export type IdDOrigine = string;
 export type IdDeSorteDAmbition = string;
 /** Un pré-tiré de la donnée (`pregens.json`), par son `id`. */
 export type IdDePretire = string;
@@ -239,10 +244,10 @@ export type IdDUsage = UsageVise;
 export type IdDePanoplie = string;
 /** Un État du catalogue (`etats.json`). */
 export type IdDeCondition = string;
+/** Un geste qu'un effet offre à son porteur (`gestesDesEffets`), par la source de l'effet. */
+export type IdDeGesteOffert = string;
 /** Une rune capricieuse qui dort sur ce que porte ou sert un combattant (`runesDormantesDe`), par sa Qualité. DPG 33 l.60 */
 export type IdDeRuneDormante = string;
-/** Ce dont un combattant se remet (`seRemettre`) : un État du catalogue, ou la source d'un effet qu'il porte (`rachatsPortes`). */
-export type IdDAffliction = string;
 /** Un acte de soin de l'infirmerie : un acte du corps, ou l'État que l'acte retire (`actesDeSoin`). */
 export type IdDActeDeSoin = HealMode;
 /** Une Faveur due au groupe (`favors`), par son `id`. */
@@ -454,7 +459,7 @@ const lesCombattants = (s: Jeu) => avecLaBataille(s, s.battle ? s.party : [...s.
 /** Les porteurs des objets et des panoplies : les combattants, et hors combat la réserve de la compagnie du groupe
  *  (`herosHorsScene`). */
 const lesPorteurs = (s: Jeu) => avecLaBataille(s, herosHorsScene(s));
-const lesCiblesDeSort = (s: JeuDesDesignations) => [...lesCombattants(s), ...betesHorsRencontre(s)];
+const lesCiblesDeSort = (s: JeuDesDesignations) => [...lesCombattants(s), ...betesHorsRencontre(s), ...pnjsEnVue(s)];
 const combattants = (s: Jeu): string[] => ids(lesCombattants(s));
 const nomDeCombattant = (s: Jeu): Nommer => parLabel(lesCombattants(s));
 /** Le nom d'une créature vaincue (`pendingVictory.defeated`) : celui de son groupe en vue s'il en a un, sinon celui de
@@ -691,15 +696,15 @@ export const DESIGNATIONS = {
   },
   IdDePanoplie: { mot: 'id de panoplie', lire: (s) => sansDoublon(ids(lesPanoplies(s))), nom: (s) => parLabel(lesPanoplies(s)) },
   IdDeCondition: { mot: 'id d’État', ...designationDeCollection('etats') },
+  IdDeGesteOffert: {
+    mot: 'id de geste offert',
+    lire: (s) => sansDoublon(lesCombattants(s).flatMap((c) => ids(gestesDesEffets(c)))),
+    nom: (s) => parLabel(lesCombattants(s).flatMap(gestesDesEffets).map((r) => ({ id: r.id, label: r.effet.label }))),
+  },
   IdDeRuneDormante: {
     mot: 'id de rune à réveiller',
     lire: (s) => sansDoublon(lesCombattants(s).flatMap((c) => runesDormantesDe(c).map((r) => r.rune))),
     nom: nomDeLEntree('qualities'),
-  },
-  IdDAffliction: {
-    mot: 'id d’État ou d’effet porté',
-    lire: (s) => [...ids(collectionDuCatalogue('etats', catalogueDu(s))), ...sansDoublon(lesCombattants(s).flatMap((c) => ids(rachatsPortes(c))))],
-    nom: (s) => parLabel([...collectionDuCatalogue('etats', catalogueDu(s)), ...lesCombattants(s).flatMap(rachatsPortes).map((r) => ({ id: r.id, label: r.effet.label }))]),
   },
   IdDActeDeSoin: {
     mot: 'id d’acte de soin',
@@ -938,7 +943,9 @@ export const DESIGNATIONS = {
     lire: (s) => sansDoublon(lesOptionsDEtape(s).map((o) => o.key)),
     nom: (s) => indexe(lesOptionsDEtape(s), (o) => o.key, (o) => o.label),
   },
+  IdDObjectif: { mot: 'id d’objectif', lire: (s) => objectifsDeLaPartie(s.objectives).map((o) => o.id), nom: (s) => indexe(objectifsDeLaPartie(s.objectives), (o) => o.id, (o) => o.titre) },
   IdDIndice: { mot: 'id d’indice', lire: (s) => Object.keys(s.clues), nom: (s) => indexe(s.campaignNarratif?.indices ?? [], (i) => i.id, (i) => i.titre) },
+  IdDOrigine: { mot: 'id d’origine', lire: (s) => (s.campaignNarratif?.origines ?? []).map((o) => o.id), nom: (s) => indexe(s.campaignNarratif?.origines ?? [], (o) => o.id, (o) => o.titre) },
   IdDAmbition: { mot: 'id d’Ambition', lire: (s) => lesAmbitions(s).map((a) => a.id), nom: (s) => indexe(lesAmbitions(s), (a) => a.id, (a) => a.titre) },
   IdDEtapeDAmbition: {
     mot: 'id d’étape d’Ambition',

@@ -13,6 +13,7 @@ import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
 import { drFixe } from './tests.testkit';
+import { d100 } from './dice';
 
 const RULE = 'magie-vdm-incantation';
 
@@ -62,7 +63,7 @@ describe('Projectile magique — Dégâts (`VDM 02 l.68`, folio 20)', () => {
 
 describe('Incantation Critique — « Puissance totale » (`VDM 02 l.55`, folio 20)', () => {
   const lanceur = mk(); // BI 4, BFM 4
-  const ARCANE = { family: 'arcane' };
+  const ARCANE = { label: 'Sort', ecole: 'Magie des Arcanes', family: 'arcane', cn: 4 } as const;
 
   it('le Sort est lancé, le DR est INCHANGÉ, le NI tombe (`LDB 46 l.31` ; `VDM 02 l.55`)', () => {
     expect(applyFullPower({ ...crit(false, 1), niRequired: 4 })).toEqual({ ...crit(false, 1), cast: true, puissanceTotale: true, niRequired: undefined });
@@ -139,7 +140,7 @@ describe('Magie environnementale au catalogue du lanceur', () => {
     const sort = { label: 'Incantation témoin', ecole: 'Magie des Arcanes', family: 'arcane', cn: 1 } as const;
     const env = { phenomena: [{ id }] };
     const incante = (cat: typeof catActif) =>
-      resolveCasting(mage, sort, desEnSuite([20]), undefined, undefined, undefined, undefined, env, undefined, cat);
+      resolveCasting(mage, sort, d100(desEnSuite([20])), undefined, undefined, undefined, undefined, env, undefined, cat);
     const inactif = incante(catInactif);
     expect(inactif.isCritical).toBe(false);
     expect(incante(catSansLieu)).toEqual(inactif);

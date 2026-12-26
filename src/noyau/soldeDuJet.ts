@@ -1,13 +1,16 @@
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { apportsDeLaFiche, type ApportsDuPorteur, type JetDUneFiche, type PartieDuPorteur } from '../engine/apportsDeLaFiche';
-import { isOutOfAction } from '../engine/conditions';
-import { isEngaged } from '../engine/engagement';
+import {
+  jetteDeuxFois,
+  isOutOfAction,
+} from '../engine/conditions';
 import { evalCondition } from '../engine/flowCore';
 import { castInfo, castInfoIsPrayer } from '../engine/magic';
 import { effectivelyHostile } from '../engine/relations';
 import { soldeDuTest, sourceDuPassif } from '../engine/reverseToken';
 import type { TestDesigne } from '../engine/skills';
+import { prochainTestDOffice } from '../engine/issueDeSeance';
 import { possesses } from '../engine/skills';
 import type { JugeDesConditions } from '../engine/talentsPossedes';
 import {
@@ -24,6 +27,7 @@ import type { Combatant, LigneDeSource } from '../engine/types';
 import { accueilDuGroupe } from './accueil';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
+import { faitsDuLieu, type EtatDuLieu } from './faitsDuLieu';
 import { voileDuLieu } from './meteoDuLieu';
 import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { milieuxDuTest } from './milieuxDeLaCarte';
@@ -31,7 +35,6 @@ import { porteurParId } from './monde/combatants';
 import { cibleDegagee, makeLosMemo, pointDeVueDe } from './monde/lineOfSight';
 import { requeteDuTesteur } from './voyageursDuTrajet';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
-import { estUnEspaceClos } from './monde/path';
 import { sourcesDeMonture } from './mount';
 import { zoneNonPosee } from './targetingHolder';
 import { savoirsDuLieu } from './worldMap';
@@ -40,13 +43,9 @@ import { estVoieTerrestre, voieEnVigueur } from '../engine/coque';
 
 export type PartieLue = EtatDeJeu & Partial<CatalogueDeLaPartie>;
 
-/** L'état que lit le juge des Conditions d'une ligne « Tests ». */
-type EtatDuJuge = Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle' | 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'scene' | 'partyPos'>
-  & Partial<Pick<EtatDeJeu, 'travelPlan' | 'worldMap'>> & Partial<CatalogueDeLaPartie>;
-
 /** Les eaux où navigue `porteur` : celles de la coque dont il est de l'équipage au combat, sinon de son voyage, et s'il a
  *  le Savoir d'une région de son lieu ou de sa route (`savoirsDuLieu`) ; `undefined` : aucune. CRB 021 l.452, l.530, l.732 */
-function eauxDuPorteur(s: EtatDuJuge, porteur: Combatant, cat: Catalogue): { voie: string; connues: boolean } | undefined {
+function eauxDuPorteur(s: EtatDuLieu, porteur: Combatant, cat: Catalogue): { voie: string; connues: boolean } | undefined {
   const coque = shipOfCrew(s.battle?.combatants ?? [], porteur.id);
   const voie = coque ? voieEnVigueur(coque, s.travelPlan, cat) : s.travelPlan?.vehicle?.voie;
   if (!voie || estVoieTerrestre(voie, cat)) return undefined;
@@ -54,15 +53,15 @@ function eauxDuPorteur(s: EtatDuJuge, porteur: Combatant, cat: Catalogue): { voi
   return { voie, connues: savoirs.some((spec) => possesses(porteur, { id: 'savoir', spec }, cat)) };
 }
 
-/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`, le cadre `cadre` du Test et son porteur :
- *  ses eaux (`eauxDuPorteur`), engagé ou non (`isEngaged`), et sa case (`estUnEspaceClos`), lus aux seules Conditions qui les demandent. LDB 10 l.19, l.306 */
-export function conditionsTenues(s: EtatDuJuge, cadre?: CadreDuTest): JugeDesConditions {
+/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`, le cadre `cadre` du Test, les eaux
+ *  (`eauxDuPorteur`) et le lieu (`faitsDuLieu`) de son porteur. LDB 10 l.19, l.306 */
+export function conditionsTenues(s: EtatDuLieu, cadre?: CadreDuTest): JugeDesConditions {
   const cat = catalogueDu(s);
+  const lieu = faitsDuLieu(() => s);
   return (cond, porteur) => evalCondition(cond, {
     eaux: () => eauxDuPorteur(s, porteur, cat),
     flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, activiteDuTest: cadre?.activite, actionDuTest: cadre?.action,
-    get engaged() { return !!s.battle && isEngaged(porteur, s.battle.combatants, cat); },
-    get enEspaceClos() { return !!s.scene && estUnEspaceClos(s.scene, porteur.pos ?? s.partyPos, cat); },
+    faitsDuLieu: () => lieu.duCorps(porteur),
   }, cat);
 }
 
@@ -100,9 +99,8 @@ const cadreDuJet = (s: EtatDeJeu, jet: Pick<JetDeTest, 'cadre'>, c: Combatant): 
 });
 
 /** Ce que la partie `s` dit du porteur `c` du jet neuf `jet` ; entre deux aventures tant qu'un intermède est ouvert ;
- *  l'aide du Chef de guerre en vue ne vaut qu'à sa réussite. `entame` : le dé de ce Test a déjà pris les effets d'un seul Test.
- *  LDB 10 l.1085 */
-export function partieDuPorteur(s: PartieLue, c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'cadre' | 'contexte'>, entame = false): PartieDuPorteur {
+ *  l'aide du Chef de guerre en vue ne vaut qu'à sa réussite. LDB 10 l.1085 */
+export function partieDuPorteur(s: PartieLue, c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'cadre' | 'contexte'>): PartieDuPorteur {
   const cat = catalogueDu(s);
   const activite = activiteJetee(s, c.id);
   const cadre = cadreDuJet(s, jet, c);
@@ -110,23 +108,28 @@ export function partieDuPorteur(s: PartieLue, c: Combatant, jet: Pick<JetDUneFic
   return {
     monture: sourcesDeMonture(s.battle?.combatants, c, cat), incantationAdverse: inversionsDeLIncantation(s, c, jet.teste, cat), whenHolds: conditionsTenues(s, cadre),
     milieux: () => milieuxDuTest(s, c.id, jet.teste, cadre.activite), ...(chef ? { aLaReussite: [chef] } : {}),
-    requete: { ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}), ...requeteDuTesteur(s, c.id, jet.contexte) }, entame,
+    requete: { ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}), ...requeteDuTesteur(s, c.id, jet.contexte) },
   };
 }
 
 /** Ce que le porteur `c` ajoute à la cible `cible` de son jet neuf `jet` dans la partie `s` (`apportsDeLaFiche`), rien sans
  *  fiche. Lu par le dé (`modulerLeJet`, `lireLePorteur`) et par ses chances (`jetModule`). */
-export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant | null, cible: Cible, entame = false): ApportsDuPorteur {
-  return c ? apportsDeLaFiche(c, jet, cible, catalogueDu(s), partieDuPorteur(s, c, jet, entame)) : { cible, q: { ...jet.teste }, dr: 0, malus: 0, reussite: 0, echec: false, prochains: [], de: 0 };
+export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant | null, cible: Cible): ApportsDuPorteur {
+  return c ? apportsDeLaFiche(c, jet, cible, catalogueDu(s), partieDuPorteur(s, c, jet)) : { cible, q: { ...jet.teste }, dr: 0, malus: 0, reussite: 0, echec: false };
 }
 
-/** Les DR et le plafond de DR que le porteur de `jet` ajoute à `cible` (`LectureDuPorteur`, `apportsDuPorteur`), son dé jeté : ses
- *  effets d'un seul Test sont ceux que ce Test a pris (`modulerLeJet`). LDB 10 l.19 ; MDG 16 l.17 ; LDB 40 l.57 */
+/** Le Test `jet` que le porteur `c` jette deux fois (`jetteDeuxFois`). VDM 07 l.422 */
+const deuxJetsDe = (s: PartieLue, c: Combatant | null, jet: JetDUneFiche): Pick<ReturnType<LectureDuPorteur>, 'deuxJets'> =>
+  (c && jetteDeuxFois(c, jet, catalogueDu(s)) ? { deuxJets: true } : {});
+
+/** Les DR et le plafond de DR que le porteur de `jet` ajoute à `cible` (`LectureDuPorteur`, `apportsDuPorteur`), son dé jeté. LDB 10 l.19 ; MDG 16 l.17 ; LDB 40 l.57 */
 export function lireLePorteur(s: PartieLue, jet: JetDeTest, cible: Cible): ReturnType<LectureDuPorteur> {
   const { teste } = jet;
   if ('puissance' in teste) return { toute: 0, reussite: 0 };
-  const a = apportsDuPorteur(s, { ...jet, teste }, porteurDuJet(s, jet), cible, true);
-  return { toute: a.dr, reussite: a.reussite, ...(a.cible.plafondDR === undefined ? {} : { plafondDR: a.cible.plafondDR }) };
+  const c = porteurDuJet(s, jet);
+  const duPorteur = { ...jet, teste };
+  const a = apportsDuPorteur(s, duPorteur, c, cible);
+  return { toute: a.dr, reussite: a.reussite, ...deuxJetsDe(s, c, duPorteur), ...(a.cible.plafondDR === undefined ? {} : { plafondDR: a.cible.plafondDR }) };
 }
 
 type JetDuPorteur = JetDUneFiche & Pick<JetDeTest, 'porteur'>;
@@ -136,7 +139,7 @@ type JetDuPorteur = JetDUneFiche & Pick<JetDeTest, 'porteur'>;
 function jetModule(s: PartieLue, jet: JetDuPorteur, cible: Cible): { cible: Cible; modulation: ModulationDuJet; echec: boolean } {
   const c = porteurDuJet(s, jet);
   const a = apportsDuPorteur(s, jet, c, cible);
-  return { cible: a.cible, modulation: { solde: soldeDuTest(c, a.q, a.cible, catalogueDu(s)).net, dr: a.dr, reussite: a.reussite, ...(a.de ? { de: a.de } : {}) }, echec: a.echec };
+  return { cible: a.cible, modulation: { solde: soldeDuTest(c, a.q, a.cible, catalogueDu(s)).net, dr: a.dr, reussite: a.reussite, ...deuxJetsDe(s, c, jet) }, echec: a.echec };
 }
 
 /** La modulation du jet neuf `jet` contre `cible` (`jetModule`), `null` quand son porteur échoue d'office. CRB 024 l.50-63 */
@@ -149,8 +152,10 @@ export function modulationDuJet(s: PartieLue, jet: JetDuPorteur, cible: Cible): 
 export const soldeAttendu = (s: PartieLue, jet: JetDuPorteur, cible: Cible): number => jetModule(s, jet, cible).modulation.solde;
 
 /** La probabilité (0 à 1) de réussite du jet neuf `jet` contre `cible` (`jetModule`) : la fréquence que rendrait le dé.
- *  CRB 024 l.50-54 */
+ *  CRB 024 l.50-54 ; HEPG 47 l.175 */
 export function chancesDuJet(s: PartieLue, jet: JetDuPorteur, cible: Cible): number {
+  const porteur = porteurDuJet(s, jet);
+  if (porteur && prochainTestDOffice(porteur, { skill: jet.teste.skill, contexte: jet.contexte }, catalogueDu(s))) return 1;
   const j = jetModule(s, jet, cible);
   return j.echec ? 0 : probabiliteDeReussite(j.cible, undefined, catalogueDu(s), j.modulation);
 }

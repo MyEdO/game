@@ -7,7 +7,6 @@ import { brasVise, demandesDeDes } from './faitsDOp';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps, type OpsCtx } from './ops';
 import type { Combatant } from './types';
-import { desDuTest } from './dice.testkit';
 
 const source = { book: 'livre-des-temoins' };
 const cat = catalogueDeTest({
@@ -26,7 +25,7 @@ const cat = catalogueDeTest({
 
 const situation = (over: Partial<Combatant> = {}) => {
   const cible = combattantDeTest(over);
-  const crit = resolveCritique('ldb', cible, 'corps', desDuTest, { forcedRoll: 1 }, cat);
+  const crit = resolveCritique('ldb', cible, 'corps', { forcedRoll: 1 }, cat);
   const ctx = (des?: OpsCtx['des']): OpsCtx => ({ idNeuf: idsDeTest, auteurId: null, catalogue: cat, location: 'corps', membreAleatoire: crit.membreAleatoire, des });
   return { cible, crit, ctx, demandes: () => demandesDeDes(crit.ops, cible, ctx()) };
 };

@@ -29,6 +29,7 @@ import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { applyOps } from '../engine/ops';
 import { touchActors } from './combatOrParty';
 import { fenetreDeDefense } from './fenetreDeDefense';
+import { fenetreDAttaque } from './fenetreDAttaque';
 import { actorIn, combattantsDeLaSerie, porteurParId } from './monde/combatants';
 import { sansCorps } from './slotsDeJet';
 import { testScene } from '../scenes/test-fixture';
@@ -191,6 +192,22 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(s.journal).toContainEqual(coupApplique(res));
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 6 });
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
+  });
+
+  it('sous un siège MJ, l’assaillant jette dans sa fenêtre d’attaque, puis le héros se défend (#1474)', () => {
+    const { banc, H, etape } = deOuvert();
+    banc.setState({ net: { ...banc.getState().net, gmSeat: 0 } });
+    imposerLesD100(20, 23);
+    banc.getState().jetImposerLeResultat('cascadeTirage', 2, etape.id);
+    banc.getState().jetValider('cascade');
+    const assaillantId = banc.getState().serieSubie!.assaillant.id;
+    expect(banc.getState()).toMatchObject({ pendingDefense: null, pendingAttack: { attackerId: assaillantId, targetId: H.id, result: null } });
+    expect(fenetreDAttaque(banc.getState())).toMatchObject({ attaquantId: assaillantId, cibleId: H.id, bloque: null });
+    banc.getState().jetLancer('attaque');
+    banc.getState().jetValider('attaque');
+    expect(banc.getState()).toMatchObject({ pendingAttack: null, pendingDefense: { attackerId: assaillantId, defenderId: H.id } });
+    defendre(banc, 5);
+    expect(banc.getState(), 'la deuxième attaque de la série attend son jet').toMatchObject({ serieSubie: { restantes: 1 }, pendingAttack: { attackerId: assaillantId, result: null } });
   });
 
   it('Défense surfacée gagnée : aucune Blessure, la ligne du coup au journal', () => {

@@ -26,7 +26,8 @@
  * `TALENT_BONUS_WEIGHT`, donc sous le seuil.
  */
 import type { Combatant } from './types';
-import { skillBaseValue } from './skills';
+import { effectiveChar } from './characteristics';
+import { effectiveSkillCharKey } from './skills';
 import { competenceCouverte } from '../data/schemas/catalogue/ids';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { AxisData } from '../data';
@@ -48,7 +49,7 @@ export const AXIS_QUALIFY_MIN = 0.45;
 
 function skillContribution(hero: Combatant, ref: RefDesignee, cat: Catalogue): number {
   const advances = hero.skills.find((s) => competenceCouverte(ref, s, cat))?.advances ?? 0;
-  const char = Math.max(0, Math.min(1, (skillBaseValue(hero, { skill: ref }, cat) - advances - CHAR_MIN) / CHAR_SPAN));
+  const char = Math.max(0, Math.min(1, (effectiveChar(hero, effectiveSkillCharKey(hero, { skill: ref }, undefined, cat), cat) - CHAR_MIN) / CHAR_SPAN));
   return Math.min(1, advances / ADVANCES_PLEIN) * (CHAR_WEIGHT_MIN + (1 - CHAR_WEIGHT_MIN) * char);
 }
 

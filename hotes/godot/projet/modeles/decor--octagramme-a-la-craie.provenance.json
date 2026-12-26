@@ -1,0 +1,13 @@
+{
+  "model": "decor--octagramme-a-la-craie.glb",
+  "model_sha256": "c3c82693a3ff0ab0e9e5b35f024ea0850f969c38e6e2ecedcbc22ec273c19c6a",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

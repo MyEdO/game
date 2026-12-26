@@ -586,6 +586,23 @@
     }
   },
   {
+    "id": "voleurs-de-la-chambre-commune",
+    "type": "stakes",
+    "label": "Voleurs de la chambre commune",
+    "cascade": "nuit",
+    "template": "les invités qui dorment dans des chambres communes doivent se méfier des voleurs.",
+    "form": "verbatim",
+    "source": {
+      "book": "livre-de-base",
+      "page": 302,
+      "note": "LDB 66 l.26"
+    },
+    "rule": {
+      "id": "perception",
+      "type": "skill"
+    }
+  },
+  {
     "id": "soin-des-animaux",
     "type": "stakes",
     "label": "Soin des animaux",
@@ -1499,7 +1516,7 @@
     "type": "stakes",
     "label": "Prédateurs à l’affût — les tenir à distance",
     "cascade": "voyage",
-    "template": "Réussi : la bête renonce. Échec : le Personnage est touché à un endroit tiré au hasard, ou perd son bien le plus précieux, au choix.",
+    "template": "Réussi : la bête renonce. Échec : le Personnage est touché à un endroit tiré au hasard, perd son bien le plus précieux ou un allié, au choix.",
     "form": "descripteur",
     "rule": {
       "id": "rencontres-de-voyage",
@@ -1765,6 +1782,24 @@
       "page": 25,
       "note": "EDOC 07 l.146"
     }
+  },
+  {
+    "id": "route-monture-forcee",
+    "type": "stakes",
+    "label": "Bête forcée malgré sa patte",
+    "cascade": "voyage",
+    "template": "Sur un jet de 8+, l'animal doit réussir un Test de **Résistance Intermédiaire (+0)** ou subir une Blessure Critique aux pattes.",
+    "form": "verbatim",
+    "rule": {
+      "id": "resistance",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 25,
+      "note": "EDOC 07 l.159"
+    },
+    "entryCategory": "incidentsMonture"
   },
   {
     "id": "route-incident-de-monte",
@@ -2800,6 +2835,23 @@
     }
   },
   {
+    "id": "epreuve-d-option-test",
+    "type": "stakes",
+    "label": "Test d’une option de Surincantation",
+    "cascade": "flux",
+    "template": "Réussi : le Sort prend les valeurs de l’option ; raté : il garde les siennes, les DR dépensés.",
+    "form": "descripteur",
+    "rule": {
+      "id": "marcher-entre-les-mondes",
+      "type": "spell"
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 89,
+      "note": "HEPG 42 l.247"
+    }
+  },
+  {
     "id": "distraire-test",
     "type": "stakes",
     "label": "Distraire",
@@ -2837,7 +2889,7 @@
         "when": {
           "coeur": "5e"
         },
-        "template": "Test opposé d’Intimidation contre Calme, ou contre le Commandement du chef d’une bande bien menée — réussi : la cible a Peur de l’intimidateur, d’Indice 1, plus 1 par DR au-delà du premier.",
+        "template": "L’un veut faire peur, l’autre garde son calme, ou son chef le garde pour lui. S’il cède, il a Peur : Indice 1, plus 1 par DR au-delà du premier.",
         "source": {
           "book": "core-rulebook-5e",
           "page": 169,
@@ -4185,6 +4237,20 @@
     }
   },
   {
+    "id": "sortie-du-labyrinthe-de-cristal",
+    "type": "stakes",
+    "label": "Sortie du Labyrinthe de Cristal",
+    "cascade": "combat",
+    "template": "Un d10 sur la table du Labyrinthe : ce que devient la cible piégée.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 124,
+      "note": "VDM 09 l.383"
+    }
+  },
+  {
     "id": "interlude-evenement",
     "type": "stakes",
     "label": "Événement de la période",
@@ -4592,8 +4658,8 @@
         "when": {
           "coeur": "5e"
         },
-        "label": "Transmettre le Momentum",
-        "template": "Réussite : l’allié choisi gagne le Momentum. Échec : rien. Le Momentum du meneur est perdu dans les deux cas.",
+        "label": "Transmettre l’Élan",
+        "template": "Réussite : l’allié choisi gagne l’Élan. Échec : rien. L’Élan du meneur est perdu dans les deux cas.",
         "source": {
           "book": "core-rulebook-5e",
           "page": 169,
@@ -5077,7 +5143,7 @@
   {
     "id": "charges-du-pouvoir",
     "type": "stakes",
-    "label": "Burdens of Power",
+    "label": "Charges du pouvoir",
     "cascade": "combat",
     "template": "Réussite : rien de perdu, rien de gagné. Échec : un Standing perdu pour de bon dans ton Échelon ; à 0, ta carrière redescend d'un Niveau.",
     "form": "descripteur",
@@ -5218,6 +5284,20 @@
       "book": "archives-de-l-empire-2",
       "page": 50,
       "note": "ADE II 03 l.496, l.514"
+    }
+  },
+  {
+    "id": "destinee",
+    "type": "stakes",
+    "label": "Prédiction de sa mort",
+    "cascade": "flux",
+    "template": "Un jet sur la table du Talent : la rangée atteinte est la prédiction de la mort du personnage.",
+    "form": "descripteur",
+    "entryCategory": "effectTableRows",
+    "source": {
+      "book": "livre-de-base",
+      "page": 136,
+      "note": "LDB 10 l.315"
     }
   },
   {

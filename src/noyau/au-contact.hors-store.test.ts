@@ -81,7 +81,7 @@ describe('Au contact, étape de la cascade (LDB 62 l.176 ; LDB 12 l.160)', () =>
     banc.getState().ouvrirLAuContact('e');
     expect(etape('auContact')).toMatchObject({
       actorId: 'h', result: null, target: 60, stake: { key: { dataset: 'flux', kind: 'au-contact-test' } }, annulable: {},
-      meta: { opposed: { attackerId: 'e', aT: { roll: 37, target: 40 }, defenderMustWin: true } },
+      meta: { opposed: { attackerId: 'e', aT: { roll: 37, base: 40, target: 40 }, defenderMustWin: true } },
     });
   });
 

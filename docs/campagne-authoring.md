@@ -128,7 +128,7 @@ persistance — chaque combat spawn une coque fraîche.
 
 - Une région est un nœud de la carte au-dessus des lieux : `{ id, label, parent?, tenant?, chefLieu?, presences?, decalageMeteo?,
   provenanceDuDecalage?, merChaude?, nouveauMonde?, milieux?, provenanceDesMilieux?, valeurDesRencontres?,
-  provenanceDeLaValeurDesRencontres?, contour? }`, imbriquée par `parent` (province, domaine, fief ; EDOC 05 l.23-73). Un lieu et
+  provenanceDeLaValeurDesRencontres?, maladiesALArrivee?, provenanceDesMaladiesALArrivee?, contour? }`, imbriquée par `parent` (province, domaine, fief ; EDOC 05 l.23-73). Un lieu et
   une route s'y rattachent par `region: { id }`, la plus interne ; le schéma refuse une région qui se contient.
 - Une région prend sur la carte la couleur (`Faction.couleur`) de la faction qui la tient : `tenant` la fixe ; `chefLieu: { id }`,
   à sa place (le schéma refuse les deux), la donne à qui tient ce lieu en jeu (`factionQuiTient`, `src/noyau/carteEnVue.ts`),
@@ -150,6 +150,9 @@ persistance — chaque combat spawn une coque fraîche.
   routes de la région ; la plus interne qui en déclare un l'emporte. C'est une valeur d'adaptation : `provenanceDuDecalage`
   la trace. `merChaude` (MDG 13 l.166) adoucit la météo des routes maritimes de la région. `nouveauMonde` (Lustria 88 l.9) ferme
   l'Investissement bancaire et son retrait aux lieux de la région, et lui applique la règle optionnelle `nouveau-monde-prix`.
+- `maladiesALArrivee` (Lustria 79 l.111, l.126) liste les maladies que la compagnie éprouve quand elle arrive dans la région ou ses
+  sous-régions (`eprouverLaRegion`, `src/noyau/maladiesDeRegion.ts`), jamais celle qui y commence ; la quitter lève l'accoutumance.
+  `provenanceDesMaladiesALArrivee` la trace.
 - `valeurDesRencontres` (en PX, valeur d'adaptation que trace `provenanceDeLaValeurDesRencontres`) dit ce que valent ensemble
   les agresseurs qu'une embuscade y oppose au groupe ; la région la plus interne qui en déclare une l'emporte. Elle se règle
   sur le lieu, jamais sur la force du groupe (#7502). Dans une telle région, toute route de terre que ses tables de rencontre
@@ -620,6 +623,14 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   par l'op `ouvrirLePassage`, que joue quelqu'un du monde devant ce que le groupe a fait : le niveau suivant de sa
   Carrière (`classes` la réserve à des Classes), ou l'entrée dans une autre (`carrieres`). Les PX et les cases à cocher
   restent dus. Chaque Classe de héros jouable trouve quelqu'un qui la reconnaît (MyEdO/game#7827).
+- **Les nouvelles** — un nœud de dialogue qui porte `nouvelles` (`places`, `routes`, `travail`) fait raconter à son
+  interlocuteur, après sa réplique, les deux derniers faits du monde sur ces sujets (`src/noyau/nouvelles.ts`), ou dire
+  qu'il n'y en a pas. La réplique (`desc`) n'est alors qu'un geste ou une entrée en matière ; ce que le groupe a fait, ce
+  qui s'est passé où il se tient et un lieu qu'il ignore ne se racontent pas (MyEdO/game#7917).
+- **Le caractère d'un compagnon** — sous la règle `caractere-des-compagnons`, qui s'engage à gages arrive avec un trait et
+  une manie, et connaît un autre engagé du groupe (`src/noyau/caractereDesCompagnons.ts`). Une personne de la scène que l'on
+  peut engager porte le sien : `tirage`, le générateur `caractere` et ses dés ; montrée sans son nom, l'Effet
+  `engagerAGages { personne: { entite, nom } }` dit celui sous lequel elle s'engage (MyEdO/game#7915).
 - **Registres.** Les listes à `id` du narratif sont déclarées UNE fois, dans `REGISTRES_NARRATIFS`
   (`src/data/schemas/defs-scenes/registres-narratifs.ts`) : schéma (unicité inter-registres,
   anti-collision globale), résolveur (`resolveursDuNarratif.ts`), narratif vide (`emptyNarratif`) et éditeur la

@@ -199,6 +199,167 @@
     ]
   },
   {
+    "id": "voleurs-de-la-chambre-commune",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Voleurs de la chambre commune",
+    "maison": "LDB 66 l.26 affirme les voleurs de la chambre commune sans chiffrer ni chance, ni Test, ni perte. Valeur maison (arbitrage du 2026-12-25 sur #7698), révisable : chaque nuit où un héros y dort, 1-10 un voleur vise un dormeur au hasard, 11-100 rien de plus. Chance : TAV 21, un groupe de clients est criminel sur 8 ou 14 (2d10, +5 au rang Argent), soit 10 % ; TAV 22, ce criminel est un coupe-bourse sur 9 à 13 (1d10, +5), soit 50 % ; pour deux groupes de clients, 9,75 %. Test : Perception Intermédiaire (+0) du dormeur opposée à l'Escamotage du voleur (DSLF 027 l.19), à +20 la nuit (LRCC 74 l.55). Perte : des pièces à hauteur du Statut, au plus la bourse (DSLF 027 l.31). Règle `voleurs-de-la-chambre-commune`.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 302,
+      "note": "LDB 66 l.26"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "nuit",
+        "kind": "voleurs-de-la-chambre-commune"
+      }
+    },
+    "entries": [
+      {
+        "id": "chambre-commune-voleur",
+        "min": 1,
+        "max": 10,
+        "label": "Un voleur",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "dexterite",
+              "attackerSkill": {
+                "id": "escamotage"
+              },
+              "attackerLabel": "Le voleur",
+              "adversaire": {
+                "id": "voleur"
+              },
+              "modificateurs": [
+                {
+                  "label": "La nuit",
+                  "mod": 20
+                }
+              ]
+            },
+            "stake": {
+              "key": {
+                "dataset": "nuit",
+                "kind": "voleurs-de-la-chambre-commune",
+                "entryId": "chambre-commune-voleur",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "status",
+              "atLeast": {
+                "tier": "or",
+                "standing": 1
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": {
+                        "times": {
+                          "of": {
+                            "standing": true
+                          },
+                          "factor": -240
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "status",
+                "atLeast": {
+                  "tier": "argent",
+                  "standing": 1
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "money",
+                      "montant": {
+                        "brass": {
+                          "times": {
+                            "of": {
+                              "standing": true
+                            },
+                            "factor": -12
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "money",
+                      "montant": {
+                        "brass": {
+                          "times": {
+                            "of": {
+                              "standing": true
+                            },
+                            "factor": -1
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "chambre-commune-rien",
+        "min": 11,
+        "max": 100,
+        "label": "Rien de plus",
+        "ops": []
+      }
+    ]
+  },
+  {
     "id": "allure-demoniaque-nurgle",
     "type": "tables",
     "kind": "tiree",
@@ -4002,6 +4163,160 @@
     ]
   },
   {
+    "id": "sortie-du-labyrinthe-de-cristal",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Sortie du Labyrinthe de Cristal",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 124,
+      "note": "VDM 09 l.385-391"
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "sortie-du-labyrinthe-de-cristal"
+      }
+    },
+    "entries": [
+      {
+        "id": "echappee",
+        "min": 1,
+        "max": 3,
+        "label": "Échappée",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "le-labyrinthe-de-cristal",
+              "secOcc": 1,
+              "row": "1–3",
+              "col": "Effet",
+              "sum": "bed0658bcddd7388"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "desorientee",
+        "min": 4,
+        "max": 6,
+        "label": "Désorientée",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "le-labyrinthe-de-cristal",
+              "secOcc": 1,
+              "row": "4–6",
+              "col": "Effet",
+              "sum": "a2f2fdb1fcd5386a"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "retirerDuJeu",
+            "jusqua": "finDuTour",
+            "retour": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "rollTable",
+                    "table": {
+                      "id": "sortie-du-labyrinthe-de-cristal"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "perdue",
+        "min": 7,
+        "max": 9,
+        "label": "Perdue",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "le-labyrinthe-de-cristal",
+              "secOcc": 1,
+              "row": "7–9",
+              "col": "Effet",
+              "sum": "0937980b50c24240"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "retirerDuJeu",
+            "durationHours": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "retour": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "corruptionExposure",
+                    "level": "moderee"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "condamnee",
+        "min": 10,
+        "max": 10,
+        "label": "Condamnée",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "le-labyrinthe-de-cristal",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Effet",
+              "sum": "b196028fa38e5c76"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "banish"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "crb-projection-au-hasard",
     "type": "tables",
     "kind": "tiree",
@@ -5548,7 +5863,7 @@
     "id": "evenements-regionaux",
     "type": "tables",
     "kind": "tiree",
-    "label": "Regional Events",
+    "label": "Événements régionaux",
     "source": {
       "book": "core-rulebook-5e",
       "page": 192,
@@ -5563,7 +5878,7 @@
         "id": "grand-procession",
         "min": 1,
         "max": 2,
-        "label": "Grand Procession",
+        "label": "Grande procession",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -5665,7 +5980,7 @@
         "id": "auguries-of-the-west-wind",
         "min": 5,
         "max": 7,
-        "label": "Auguries of the West Wind",
+        "label": "Augures du vent d’ouest",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -5710,7 +6025,7 @@
         "id": "teacher-teacher",
         "min": 8,
         "max": 12,
-        "label": "Teacher, Teacher!",
+        "label": "Un maître, un maître !",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -5741,7 +6056,7 @@
         "id": "the-doktor-is-in",
         "min": 13,
         "max": 16,
-        "label": "The Doktor is In",
+        "label": "Le Doktor est là",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -5762,7 +6077,7 @@
         "id": "artisan-caravan",
         "min": 17,
         "max": 21,
-        "label": "Artisan Caravan",
+        "label": "Caravane d’artisans",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -5892,7 +6207,7 @@
         "id": "marvellous-miracle-cures",
         "min": 36,
         "max": 39,
-        "label": "Marvellous Miracle Cures",
+        "label": "Merveilleux remèdes miracles",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -5913,7 +6228,7 @@
         "id": "levy",
         "min": 40,
         "max": 42,
-        "label": "Levy",
+        "label": "Levée de troupes",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -5945,7 +6260,7 @@
         "id": "travelling-players",
         "min": 43,
         "max": 45,
-        "label": "Travelling Players",
+        "label": "Troupe ambulante",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -6010,7 +6325,7 @@
         "id": "religious-mania",
         "min": 53,
         "max": 55,
-        "label": "Religious Mania",
+        "label": "Ferveur religieuse",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -6041,7 +6356,7 @@
         "id": "power-vacuum",
         "min": 56,
         "max": 59,
-        "label": "Power Vacuum",
+        "label": "Vacance du pouvoir",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -7138,7 +7453,7 @@
     "id": "evenements-de-personnage",
     "type": "tables",
     "kind": "tiree",
-    "label": "Character Events",
+    "label": "Événements de personnage",
     "source": {
       "book": "core-rulebook-5e",
       "page": 194,
@@ -7153,7 +7468,7 @@
         "id": "inspiration-strikes",
         "min": 1,
         "max": 4,
-        "label": "Inspiration Strikes",
+        "label": "Éclair d’inspiration",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7263,7 +7578,7 @@
         "id": "somebody-else-s-problem",
         "min": 10,
         "max": 14,
-        "label": "Somebody Else's Problem",
+        "label": "Le problème d’un autre",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7289,7 +7604,7 @@
         "id": "a-quiet-week",
         "min": 15,
         "max": 19,
-        "label": "A Quiet Week",
+        "label": "Une semaine tranquille",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7315,7 +7630,7 @@
         "id": "a-good-day-s-work",
         "min": 20,
         "max": 24,
-        "label": "A Good Day's Work",
+        "label": "Une bonne journée de travail",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7341,7 +7656,7 @@
         "id": "is-that-an-original-von-klapper",
         "min": 25,
         "max": 26,
-        "label": "Is that an Original von Klapper?",
+        "label": "Serait-ce un von Klapper original ?",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7441,7 +7756,7 @@
         "id": "what-a-bargain",
         "min": 35,
         "max": 41,
-        "label": "What a Bargain!",
+        "label": "Quelle affaire !",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7522,7 +7837,7 @@
         "id": "a-useful-connection",
         "min": 48,
         "max": 51,
-        "label": "A Useful Connection",
+        "label": "Une relation utile",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7560,7 +7875,7 @@
         "id": "soothsayer",
         "min": 52,
         "max": 56,
-        "label": "Soothsayer",
+        "label": "Diseuse de bonne aventure",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7729,7 +8044,7 @@
         "id": "onerous-obligations",
         "min": 68,
         "max": 74,
-        "label": "Onerous Obligations",
+        "label": "Obligations pesantes",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7755,7 +8070,7 @@
         "id": "impounded",
         "min": 75,
         "max": 79,
-        "label": "Impounded",
+        "label": "Saisie",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7838,7 +8153,7 @@
         "id": "ranald-s-wrath",
         "min": 80,
         "max": 84,
-        "label": "Ranald's Wrath",
+        "label": "Le courroux de Ranald",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7866,7 +8181,7 @@
         "id": "scandalous-rumours",
         "min": 85,
         "max": 90,
-        "label": "Scandalous Rumours",
+        "label": "Rumeurs scandaleuses",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -8064,7 +8379,7 @@
         "id": "they-re-a-witch",
         "min": 98,
         "max": 100,
-        "label": "They're a Witch!",
+        "label": "C’est une sorcière !",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -11877,11 +12192,11 @@
           },
           "echec": {
             "kind": "choix",
-            "invite": "Le prédateur bondit. Encaisser son attaque plutôt que de lui laisser ton bien le plus précieux ?",
+            "invite": "Le prédateur bondit. Que lui laisses-tu ?",
             "options": [
               {
-                "id": "oui",
-                "label": "Encaisser l’attaque",
+                "id": "encaisser",
+                "label": "Rien : encaisser son attaque",
                 "flow": {
                   "kind": "effet",
                   "effet": {
@@ -11901,8 +12216,8 @@
                 }
               },
               {
-                "id": "non",
-                "label": "Lui laisser l’objet",
+                "id": "laisser-son-bien",
+                "label": "Ton bien le plus précieux",
                 "flow": {
                   "kind": "effet",
                   "effet": {
@@ -11916,11 +12231,27 @@
                     ]
                   }
                 }
+              },
+              {
+                "id": "perdre-un-allie",
+                "label": "Un allié",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "alliePerdu"
+                      }
+                    ]
+                  }
+                }
               }
             ]
           }
         },
-        "maison": "Lustria 83 l.116 laisse aussi un allié PNJ disparaître : ce choix n’est pas offert. Le bien perdu est le plus précieux du Personnage"
+        "maison": "Le bien perdu est le plus précieux du Personnage. Son allié est l’un de ceux qui se tiennent auprès de lui : son Homme de main, ou un membre à gages de sa compagnie. Il disparaît avec sa bourse et ses biens ; de plusieurs, le joueur désigne lequel"
       },
       {
         "min": 26,
@@ -12764,21 +13095,21 @@
         "id": "echec-abject",
         "min": 1,
         "max": 55,
-        "label": "Abject Failure",
+        "label": "Échec abject",
         "ops": []
       },
       {
         "id": "echec",
         "min": 56,
         "max": 80,
-        "label": "Failure",
+        "label": "Échec",
         "ops": []
       },
       {
         "id": "succes-modeste",
         "min": 81,
         "max": 95,
-        "label": "Modest Success",
+        "label": "Succès modeste",
         "ops": [
           {
             "op": "money",
@@ -28401,7 +28732,8 @@
                             "op": "wounds",
                             "amount": 3,
                             "ignoreTB": true,
-                            "ignoreAP": true
+                            "ignoreAP": true,
+                            "degats": true
                           },
                           {
                             "op": "leverLEffetDurable",
@@ -59694,5 +60026,336 @@
         "ops": []
       }
     ]
+  },
+  {
+    "id": "don-de-slaanesh",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Don de Slaanesh",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "label": "Griffe de démonette",
+        "ops": [
+          {
+            "op": "grantNaturalWeapon",
+            "label": "Griffe de démonette",
+            "damage": 9,
+            "plusBF": false,
+            "subType": {
+              "id": "bagarre"
+            },
+            "qualities": [
+              "magique"
+            ]
+          },
+          {
+            "op": "maxWeaponHands",
+            "hands": 1
+          }
+        ]
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "label": "Aspect démoniaque",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "peur",
+              "value": 2
+            }
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "label": "Sombre séduction",
+        "ops": [
+          {
+            "op": "gesteOffert",
+            "viseUnAdversaire": true,
+            "durationRounds": {
+              "bonusOf": "force-mentale"
+            },
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "engaged"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "allegeance",
+                      "conduite": "lanceur"
+                    },
+                    {
+                      "op": "effetsDeclenches",
+                      "effects": [
+                        {
+                          "trigger": "onDeplacement",
+                          "on": "soi",
+                          "flow": {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "not",
+                              "of": {
+                                "kind": "engaged"
+                              }
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "sort": {
+                                      "id": "don-de-slaanesh"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "label": "Aura enchanteresse",
+        "ops": [
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onRoundStart",
+                "on": "engages",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "intermediaire"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "restriction",
+                          "gating": {
+                            "action": "none",
+                            "cannotDefend": true
+                          }
+                        },
+                        {
+                          "op": "effetsDeclenches",
+                          "effects": [
+                            {
+                              "trigger": "onRoundEnd",
+                              "on": "soi",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "leverLEffetDurable",
+                                      "sort": {
+                                        "id": "don-de-slaanesh"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "label": "Chant des sirènes",
+        "ops": [
+          {
+            "op": "gesteOffert",
+            "viseUnAdversaire": true,
+            "durationRounds": {
+              "bonusOf": "force-mentale"
+            },
+            "flow": {
+              "kind": "choix",
+              "invite": "Que fait l’ennemi appelé ?",
+              "options": [
+                {
+                  "id": "venir",
+                  "label": "Il vient au plus vite",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "tourImpose",
+                          "geste": "rejoindre",
+                          "qui": "lanceur"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "briser",
+                  "label": "Il subit un État Brisé",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "brise"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onAttacked",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "leverLEffetDurable",
+                        "sort": {
+                          "id": "don-de-slaanesh"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "label": "Musc soporifique",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "perturbant"
+            }
+          }
+        ]
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "label": "Rapidité surnaturelle",
+        "ops": [
+          {
+            "op": "testMod",
+            "characteristic": "initiative",
+            "amount": {
+              "times": {
+                "of": {
+                  "sl": "incantation"
+                },
+                "factor": 10
+              }
+            }
+          },
+          {
+            "op": "testMod",
+            "characteristic": "agilite",
+            "amount": {
+              "times": {
+                "of": {
+                  "sl": "incantation"
+                },
+                "factor": 10
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 8,
+        "max": 10,
+        "label": "Lancer deux fois",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "don-de-slaanesh"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "don-de-slaanesh"
+            }
+          }
+        ]
+      }
+    ],
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 37,
+      "note": "PDTC 27 l.171"
+    }
   }
 ]

@@ -458,7 +458,7 @@ export function symptomOnTick(
   if (!tick.test) return { onFail: enOpsCertaines(tick.ops ?? [], inst.symptomId), ...cadence };
   const bySeverity = inst.severity && tick.difficultyBySeverity?.[inst.severity];
   const difficulty = bySeverity || tick.test.test.difficulty;
-  return { difficulty, test: idsDuNoeud(tick.test), onFail: opsDeLEchec(tick.test), ...cadence };
+  return { difficulty, test: idsDuNoeud(tick.test, cat), onFail: opsDeLEchec(tick.test), ...cadence };
 }
 
 /** Ce que testent les deux jets du cycle que la DONNÉE ne porte pas en nœud (la machinerie stateful les
@@ -469,8 +469,8 @@ const TEST_RESISTANCE: TestIds = Object.freeze({ skill: { id: 'resistance' } });
 /** Ce que le nœud NOMME comme testé — la forme que le producteur DIT à la porte (`UpkeepDeferTest.test`),
  *  qui en tire la valeur (`testValue`). MSRC 16 l.90 : le ver de carie teste l'Endurance NUE,
  *  LDB 20 l.145/l.212 : Blessé et Toxine testent la Compétence Résistance. */
-export function idsDuNoeud(node: FlowTestNode): TestIds {
-  const { contexte } = avecLeContexteDEtat(node).test;
+export function idsDuNoeud(node: FlowTestNode, cat: Catalogue): TestIds {
+  const { contexte } = avecLeContexteDEtat(node, cat).test;
   return { ...idsDuSujet(node.test), ...(contexte ? { contexte } : {}) };
 }
 
@@ -870,6 +870,13 @@ export function leverLesPertesLocalisees(c: PorteurDeMaladies, loc: HitLocation,
 function marquerLaSurvie(p: PorteurDeMaladies, id: string, suite: NonNullable<EntreeDuDataset<'maladies'>['apresGuerison']>[], cat: Catalogue): void {
   const declaree = entreeDe('maladies', id, cat)?.apresGuerison;
   if (declaree && suite.includes(declaree) && !survecue(p, id)) p.maladiesSurvecues = [...(p.maladiesSurvecues ?? []), id];
+}
+
+/** `p` n'est plus accoutumé à celles des `maladies` dont un Test réussi l'accoutume (`accoutumer`). Mute `p`. Lustria 79 l.126 */
+export function perdreLAccoutumance(p: PorteurDeMaladies, maladies: readonly string[], cat: Catalogue): void {
+  if (!p.maladiesSurvecues) return;
+  const reste = p.maladiesSurvecues.filter((id) => !maladies.includes(id) || entreeDe('maladies', id, cat)?.apresGuerison !== 'accoutumance');
+  p.maladiesSurvecues = reste.length ? reste : undefined;
 }
 
 /** Un Test réussi de `p` contre la maladie `id`, de Contraction ou de fin de Durée, l'y accoutume. Mute `p`.
@@ -1308,7 +1315,7 @@ export function cycleDeFiche(
         defer({
           kind: 'maladie-perte-localisee',
           label: t('step.sujetPrecision', { sujet: symptomLabel(de.inst.symptomId, cat), precision: diseaseLabel(dz.id, cat) }),
-          test: idsDuNoeud(de.perte.test),
+          test: idsDuNoeud(de.perte.test, cat),
           difficulty: de.perte.test.test.difficulty,
           ...mods,
           meta: { diseaseName: dz.id, symptomId: de.inst.symptomId, be: bonusDEndurance(), localisation: dz.localisation },
@@ -1322,7 +1329,7 @@ export function cycleDeFiche(
         defer({
           kind: 'maladie-test-quotidien',
           label: t('step.sujetPrecision', { sujet: symptomLabel(daily.symptomId, cat), precision: diseaseLabel(dz.id, cat) }),
-          test: idsDuNoeud(daily.test),
+          test: idsDuNoeud(daily.test, cat),
           difficulty,
           ...mods,
           meta: { source: { kind: 'maladie', id: dz.id }, symptomId: daily.symptomId, opsEchec: dansLaMaladie(onFail, dz.id) },

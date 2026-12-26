@@ -45,7 +45,7 @@ describe('persistence — classement RAW des États', () => {
     expect(isPersistentCondition('petrifie', cat)).toBe(false);
   });
   it('PARITÉ : les États déclarés persistants dans `etats.json` sont EXACTEMENT ceux du classement RAW', () => {
-    // Le catalogue brut inclut Besmirched, conservé jusqu’au nettoyage (CRB 042 l.47-49), et Paniqué (EER 084 l.77-85).
+    // Le catalogue brut inclut Souillé, conservé jusqu’au nettoyage (CRB 042 l.47-49), et Paniqué (EER 084 l.77-85).
     const declares = collectionDuCatalogue('etats', cat).filter((e) => e.persistsAfterCombat).map((e) => e.id).sort();
     expect(declares).toEqual(['besmirched', 'brise', 'carreau-de-harponneur', 'empoisonne', 'en-flammes', 'extenue', 'harpon-barbele', 'hemorragique', 'inconscient', 'munition-logee', 'panique']);
   });
@@ -85,6 +85,7 @@ describe('persistence — carryOverState', () => {
   });
   it('reporte la mort ; l’éjection de la RENCONTRE n’en fait pas partie (LDB 17 l.31/l.35)', () => {
     expect(carryOverState(baseCombatant({ dead: true }), [], cat).dead).toBe(true);
+    expect(carryOverState(baseCombatant({ summon: { byId: 'mage', label: 'Sort', spellId: 'sort', expiresAtTime: 60 } }), [], cat).summon, 'son lien au Sort').toMatchObject({ byId: 'mage', expiresAtTime: 60 });
     expect('outOfRencontre' in carryOverState(baseCombatant({ outOfRencontre: true }), [], cat)).toBe(false);
   });
   it('ne partage pas les références de conditions (copie défensive)', () => {

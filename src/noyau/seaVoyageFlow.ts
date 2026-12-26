@@ -36,14 +36,14 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
 import { avecLesDus } from './maladiesALaPorte';
 import { activitiesFor } from '../engine/activities';
-import { chargeDuNavireDeCampagne, effectifDuGroupeABord, faitsDeCargaison, nomDuNavire } from './carriers';
+import { chargeDuNavireDeCampagne, occupantsDuNavire, faitsDeCargaison, nomDuNavire } from './carriers';
 import { estLeNavireDeCampagne, estUneCoqueNavale, lierLaCoqueDeCampagne, uidDeCampagnePourLaCoque } from './monde/coqueDeCampagne';
 import { ouvrirLeRepos } from './restFlow';
 import { preparerLEntretienQuotidien } from './horloge';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { calculerLePasDExposition, groupeAuMemeLieu, type GroupeExpose } from './expositionAMaladie';
 import { etapesDeContagion } from './contagion';
-import { avecLaRouteFinie } from './compagnies';
+import { avecLaRouteFinie, decalageDeMeteoDesVoyageurs } from './compagnies';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import {
   caleSecheDuLieu,
@@ -160,7 +160,7 @@ import {
   dailyWaterLitres, seaExposureTestsPerDay, affalerDe, windForces,
   axesImposes, visibilityTestDRMods, type SeaWeather, type WindDirection, type WindAspect,
 } from '../engine/seaWeather';
-import { vapeursPercees } from '../engine/vapeurs';
+import { vapeursPercees } from '../engine/perception';
 import {
   seaMilesPerDay, orientationOutcome, coteDeLaDerive, deDuChangementDeCap, rangeesDuChangementDeCap, foulingEffects, weeklyFoulingLevel,
   lighthouseSpotDifficulty, lighthouseOrientationDR, pursuitDistanceGain, zoneDeMer, zoneDeLaTraversee, repereDeLaZone,
@@ -181,9 +181,10 @@ import {
   evenementsDeBord, deDesEvenementsDeBord, evenementsDePort, deDesEvenementsDePort, modDeLEvenementDePort,
   HEURES_AVANT_L_EVENEMENT_DE_PORT, JOURS_ENTRE_EVENEMENTS_DE_BORD, paliersDeVoyageRapide, deDuVoyageRapide, modDuVoyageRapide,
   scoreDHumeur, seaBoardEventById, cargoOverload,
-  meteosActives, modificateursAuCarenage, modificateursApresUnEvenement, evitementDuPeril, sommeDesModificateurs,
+  modificateursAuCarenage, modificateursApresUnEvenement, evitementDuPeril, sommeDesModificateurs,
   type SeaEventDef,
 } from '../engine/seaVoyage';
+import { figerLeCielDuJour, meteosDuJourDeMer } from './meteoDuLieu';
 import {
   navalMoveMod,
   navalTraitsDe,
@@ -226,13 +227,14 @@ import {
 import { mangerLaCale, noterLeRepas } from '../engine/provisions';
 import { toMoney, toBrass } from '../engine/money';
 import {
+  ccDuTesteur,
   conditionCtxDe,
   faitsDuMouvement,
   payFromGroup,
   mouvementDeLaBourseDuGroupe,
-  porteursDeLaCotisation,
   totalDesBourses,
   refusDesPorteurs,
+  porteursDeLaCotisation,
 } from './bourseFlow';
 import {
   drDuCritiqueAuTestDEquipage,
@@ -590,10 +592,12 @@ function etatsDesCritiques(critiques: readonly string[] | undefined, cat: Catalo
   return pionsParEtat;
 }
 
-/** RECHARGE sur la coque neuve `hull` les avaries du navire `vessel`, et les États que ses Critiques non réparés posent.
+/** RECHARGE sur la coque neuve `hull` les avaries du navire `vessel`, les États que ses Critiques non réparés posent et les
+ *  effets qu'il porte.
  *  MDG 13 l.670-676, l.740-744 ; MSRC 07 l.72-94 */
 export function rechargerLesAvariesDuNavire(hull: Combatant, vessel: CampaignVessel, cat: Catalogue): void {
   synchroniserAvariesDuNavire(hull, vessel, cat);
+  if (vessel.effets) hull.activeEffects = structuredClone(vessel.effets);
   projeterLesEtats(hull, [...hull.conditions, ...[...etatsDesCritiques(vessel.criticals, cat)].map(([id, value]) => ({ id, value }))]);
 }
 
@@ -660,6 +664,20 @@ export function persistHullWounds(get: Get, set: Set): void {
   const coque = coqueDuNavireDeCampagne(get().travelPlan, vessel);
   if (!vessel || !coque) return;
   set({ vessel: avecBlessuresDeCoque(vessel, coque.wounds.current, coque.wounds.max) });
+}
+
+/** Écrit au navire de campagne, et à sa coque de trajet, les effets à l'horloge que porte la coque `coque`. HEPG 46 l.137 */
+export function ecrireLesEffetsDuNavire(get: Get, set: Set, coque: Combatant): void {
+  const { vessel, travelPlan: plan } = get();
+  if (!vessel) return;
+  const { effets: anciens, ...navire } = vessel;
+  const effets = structuredClone((coque.activeEffects ?? []).filter((e) => e.duration.scale === 'clock'));
+  if (!effets.length && !anciens) return;
+  const trajet = coqueDuNavireDeCampagne(plan, vessel);
+  set({
+    vessel: { ...navire, ...(effets.length ? { effets } : {}) },
+    ...(plan && trajet && trajet !== coque ? { travelPlan: { ...plan, vehicle: { ...trajet, activeEffects: structuredClone(effets) } } } : {}),
+  });
 }
 
 /** Fixe ABSOLUMENT les Blessures de coque du navire de campagne (effet d'auteur `adjustVessel`, #308) —
@@ -758,7 +776,7 @@ function effectiveSeaM(get: Get): { m: number | null; propulsion: PropulsionEnVi
   const hull = plan.vehicle!;
   const propulsion = propulsionEnJeu(get, hull);
   const { propulsion: { vent }, avarie } = propulsion;
-  const croisiere = propulsion.m + navalMoveMod(hullNavalTraits(hull, cat), cat);
+  const croisiere = propulsion.m + navalMoveMod(hull, cat);
   const fouling = foulingEffects(vessel?.fouling?.level ?? 0, cat);
   // Forcer le rythme (MDG 13 l.95-107) : le bonus de M du jour n'est acquis que si le Test du jour a été RÉUSSI
   // ('reussite' — posé par la boucle à l'étape Progression).
@@ -1513,12 +1531,13 @@ const tableDeLAxe = (axe: keyof SeaWeather) => `${METEO_EN_MER}-${axe}`;
  *  jour, le dé de chaque météo qui peut empirer, puis la direction du vent, qui ouvre la journée.
  *  MDG 13 l.164-182, l.250-272 ; MDG 15 l.153, l.156, l.158, l.166, l.170, l.248, l.256 */
 function etapesDeLaMeteo(get: Get): BuiltCascadeStep[] {
-  const { travelPlan, vessel, gameTime, catalogue, worldMap } = get();
+  const { travelPlan, gameTime, catalogue, worldMap } = get();
   const plan = garanti(travelPlan, METEO_EN_MER, 'traversée en cours');
-  const imposees = meteosActives(vessel?.meteosImposees, gameTime);
+  const imposees = meteosDuJourDeMer(get());
   const { seasonMod, warmSeaMod, windTickThreshold, windTicksPerDay } = meteoDeMer(catalogue);
   const saison = seasonMod.saisons[currentSeason(gameTime, catalogue)];
   const merChaude = merChaudeSurLaRoute(worldMap, plan.routeId) ? warmSeaMod : 0;
+  const duBord = decalageDeMeteoDesVoyageurs(get(), 'groupe');
   const stake = stakeRef('voyage', METEO_EN_MER, undefined, catalogue);
   const commun = { worldOwner: true, icon: 'voyage/vague' } as const;
   const steps: BuiltCascadeStep[] = [];
@@ -1527,7 +1546,7 @@ function etapesDeLaMeteo(get: Get): BuiltCascadeStep[] {
     if (axe === 'vent' && plan.sea?.weather) { steps.push(etapeDuVentVariable(windTickThreshold, windTicksPerDay)); continue; }
     pousseSi(steps, tableStep({
       ...commun, id: tableDeLAxe(axe), kind: METEO_EN_MER, label: t(`step.seaWeather.${axe}`), stake,
-      table: { tableId: tableDeLAxe(axe), mod: saison + (AXES_D_UNE_MER_CHAUDE.has(axe) ? merChaude : 0), clamp: 'plage' },
+      table: { tableId: tableDeLAxe(axe), mod: saison + duBord + (AXES_D_UNE_MER_CHAUDE.has(axe) ? merChaude : 0), clamp: 'plage' },
     }));
   }
   imposees.forEach(({ aggravation }, rang) => aggravation && pousseSi(steps, dieStep({
@@ -1540,9 +1559,9 @@ function etapesDeLaMeteo(get: Get): BuiltCascadeStep[] {
 
 /** La météo que les dés de l'aube `steps` et les météos imposées au navire donnent à la journée. */
 function meteoTiree(get: Get, steps: readonly CascadeStep[]): { weather: SeaWeather; windFrom: WindDirection } {
-  const { travelPlan, vessel, gameTime, catalogue } = get();
+  const { travelPlan, catalogue } = get();
   const { table, roseDesVents } = meteoDeMer(catalogue);
-  const imposees = meteosActives(vessel?.meteosImposees, gameTime);
+  const imposees = meteosDuJourDeMer(get());
   const de = (tableId: string) => steps.find((s) => s.table?.tableId === tableId)?.table?.result?.die;
   const rangee = (axe: keyof SeaWeather) => {
     const die = de(tableDeLAxe(axe));
@@ -1572,8 +1591,18 @@ function meteoTiree(get: Get, steps: readonly CascadeStep[]): { weather: SeaWeat
 const feuilleDuFacteur = (jauge: Jauge['id'], facteur: string): EffectOp => ({ type: 'ops', on: 'navire', ops: [{ op: 'jauge', jauge: { id: jauge }, facteur: { id: facteur } }] });
 const baseDuFacteur = (get: Get, f: FacteurDeJauge): Parameters<typeof appliquerAuNavire>[3] => ({ idNeuf: get().forgerUnId, auteurId: null, label: dataLabel(f.label) });
 
-/** Règle les facteurs des jauges du navire sur l'effectif d'un Groupe à bord : compte celui qu'il remplit, retire celui qu'il
- *  ne remplit plus ; rend le premier dé qu'un compte attend, à la porte. SWC 03 l.418 */
+/** Combien d'occupants du navire de campagne (`occupantsDuNavire`) remplissent `quand`, chacun jugé seul. SWC 03 l.418 ; HEPG 46 l.83 */
+function occupantsQui(get: Get, quand: NonNullable<FacteurDeJauge['aBord']>['quand']): number {
+  const { catalogue: cat } = get();
+  const cc = conditionCtxDe(get());
+  return occupantsDuNavire(get(), cat).filter((c) => {
+    const sien = ccDuTesteur(cc, c, cat);
+    return evalCondition(quand, { ...sien, caster: sien.target }, cat);
+  }).length;
+}
+
+/** Règle les facteurs des jauges du navire sur ses occupants : compte celui qu'ils remplissent, retire celui qu'ils ne
+ *  remplissent plus ; rend le premier dé qu'un compte attend, à la porte. SWC 03 l.418 ; HEPG 46 l.83 */
 function reglerLesFacteursDuBord(get: Get, set: Set): BuiltCascadeStep | undefined {
   const { catalogue: cat } = get();
   for (const jauge of jaugesDuPorteur('navire', cat)) for (const f of jauge.facteurs) {
@@ -1581,7 +1610,7 @@ function reglerLesFacteursDuBord(get: Get, set: Set): BuiltCascadeStep | undefin
     if (!f.aBord || !vessel) continue;
     const avant = etatDeLaJauge(vessel.jauges, jauge);
     const compte = dejaCompte(avant, jauge, f.id);
-    if (compte === effectifDuGroupeABord(get(), f.aBord.groupe.id, cat) >= f.aBord.min) continue;
+    if (compte === occupantsQui(get, f.aBord.quand) >= f.aBord.min) continue;
     if (compte) {
       const { etat, delta } = decompterLeFacteur(avant, jauge, f);
       set({ vessel: { ...vessel, jauges: { ...vessel.jauges, [jauge.id]: etat } } });
@@ -2067,7 +2096,7 @@ function ouvrirLaJournee(get: Get, set: Set): BuiltCascadeStep[] {
   return etapesDuBord(get, set);
 }
 
-/** Les étapes du bord : le dé d'un facteur que l'effectif remplit, sinon la journée. SWC 03 l.418 */
+/** Les étapes du bord : le dé d'un facteur que ses occupants remplissent, sinon la journée. SWC 03 l.418 ; HEPG 46 l.83 */
 function etapesDuBord(get: Get, set: Set): BuiltCascadeStep[] {
   const faveur = reglerLesFacteursDuBord(get, set);
   return faveur ? [faveur] : buildSeaDayCascade(get, set);
@@ -3741,9 +3770,10 @@ export const TABLES = {
     /** Le dernier dé de l'aube : la météo du jour se pose, la journée s'ouvre. MDG 13 l.164, l.250-272 */
     [DIRECTION_DU_VENT]: (get, set, _step, _hero, ctx) => {
       patchSea(get, set, { ...meteoTiree(get, ctx.steps), meteoDue: undefined });
+      figerLeCielDuJour(get, set);
       return { insert: ouvrirLaJournee(get, set) };
     },
-    /** Le dé d'un facteur que remplit l'effectif du bord ; la journée s'ouvre après lui, ou la traversée rapide poursuit. SWC 03 l.418 */
+    /** Le dé d'un facteur que remplissent les occupants du bord ; la journée s'ouvre après lui, ou la traversée rapide poursuit. SWC 03 l.418 ; HEPG 46 l.83 */
     [FACTEUR_DU_BORD]: (get, set, step) => {
       const { jaugeRecalculee, facteurDeJauge, opsDeCle } = step.meta ?? {};
       if (!step.de?.result || jaugeRecalculee === undefined || facteurDeJauge === undefined || typeof opsDeCle !== 'string') return;

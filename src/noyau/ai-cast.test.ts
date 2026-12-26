@@ -43,7 +43,7 @@ type OpsDeSort = Extract<NonNullable<SpellData['effects']>, { kind: 'effet' }>['
 const doOps = (ops: OpsDeSort, on: 'target' | 'caster' = 'target'): SpellData['effects'] => ({ kind: 'effet', effet: { type: 'ops', on, ops } });
 function castable(over: Partial<CastableSpell> & { id?: string } = {}): CastableSpell {
   const data = over.data ?? spellData({ id: idDeFixture('spell', over.id ?? 'sp'), missile: true, damage: 8 });
-  return { id: over.id ?? data.id, data, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? (() => 1), focusState: over.focusState ?? 'none', active: over.active ?? false };
+  return { id: over.id ?? data.id, data, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? (() => 1), focusState: over.focusState ?? 'none' };
 }
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════
@@ -203,13 +203,6 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
     expect(chooseEnemyAction(input(e, [h], { spells: [castable({ id: 'carreau', range: 20, focusState: 'ready' })] }))).toEqual({ kind: 'incantation', targetId: 'h', spell: 'carreau' });
   });
 
-  it('Unicité : un sort déjà ACTIF est EXCLU de l’énumération (seul sort + sans arme → end)', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] });
-    const h = mk('h', 'heros', { x: 5, y: 9 });
-    const a = chooseEnemyAction(input(e, [h], { spells: [castable({ id: 'carreau', range: 20, active: true })] }));
-    expect(a.kind).toBe('fin'); // sort actif ignoré + aucune arme → aucune action
-  });
-
   // ── ZdE NET : anti tir-ami (indiscriminée, RAW) + buff/soin de zone ──────────────────────────────
   const areaDmg = (radius: number) => castable({ id: 'comete', shape: { area: { kind: 'disque', rayon: radius } }, range: 20, data: spellData({ id: idDeFixture('spell', 'comete'), effects: doOps([{ op: 'wounds', amount: 8 }]) }) });
 
@@ -292,11 +285,17 @@ describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-3
     expect(aiOvercastPlan(null, c, { targetId: 'h1' }, carreau, jetDuCarreau(false, 9), foes)).toEqual({});
   });
 
+  it('la première option gratuite que sa marge ouvre, en plus du reste (TOS 28 l.5)', () => {
+    const gratuit = { ...carreau, surincantation: [{ marge: 3, options: ['un', 'deux'].map((id) => ({ id, label: id, dr: 0, epargne: 1 })) }] } as unknown as typeof carreau;
+    const prises = (sl: number) => aiOvercastPlan(null, eusapia(), { targetId: 'h1' }, gratuit, jetDuCarreau(true, sl), [foeAt('h1', 1, 0)]).optionsDeSurincantation;
+    expect([prises(6), prises(7)]).toEqual([undefined, ['spells:carreau:un']]);
+  });
+
   it('une option qui élargit la zone sur un interdit perd à le couvrir (LDB 40 l.25-31)', () => {
     const zone = (meters: number) => ({ target: { kind: 'area', span: 'radius', meters } });
     const c = eusapia();
     const large = { ...carreau, missile: undefined, damage: undefined, ...zone(2), effects: doOps([{ op: 'wounds', amount: 8 }]), surincantation: [{ options: [{ id: 'large', label: 'Large', dr: 2, desc: '', sort: zone(8) }] }] } as never as SpellData;
-    const plan = (interdits: string[]) => aiOvercastPlan(null, c, { targetId: c.id, zone: { center: null, autoCenter: { x: 1, y: 0 } } }, large, jetDuCarreau(true, 8), [c, foeAt('h1', 1, 0), foeAt('h2', 5, 0)], undefined, undefined, undefined,
+    const plan = (interdits: string[]) => aiOvercastPlan(null, c, { targetId: c.id, zone: { center: null, autoCenter: { x: 1, y: 0 } } }, large, jetDuCarreau(true, 8), [c, foeAt('h1', 1, 0), foeAt('h2', 5, 0)], undefined, undefined, undefined, undefined,
       (_sort, t) => interdits.includes(t.id)).optionsDeSurincantation?.length ?? 0;
     expect([plan([]), plan(['h2'])]).toEqual([1, 0]);
   });

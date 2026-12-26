@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "cheval-de-selle"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "robe",
+      "palette": "corps",
+      "matiere": "prop--plume"
+    },
+    {
+      "nom": "crins",
+      "palette": "accent",
+      "matiere": "prop--laine"
+    },
+    {
+      "nom": "cuir",
+      "palette": "cuir",
+      "matiere": "prop--cuir-use"
+    },
+    {
+      "nom": "tapis",
+      "palette": "vet1",
+      "matiere": "prop--toile-ecarlate"
+    }
+  ],
+  "glb": {
+    "sha256": "512a7bf4ebaf1e78b0860e1026815f05f958cbeeb916ccdc988a1540083af295",
+    "octets": 49728
+  }
+}

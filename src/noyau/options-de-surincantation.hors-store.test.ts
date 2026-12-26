@@ -64,7 +64,7 @@ const CHANGEANT = sort('changeant', [{ options: [
 ] }], { duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle')) });
 const DUREE = sort('duree', CHANGEANT.surincantation!, { duration: { kind: 'rounds', value: 3 }, effects: ops('target', { op: 'charMod', characteristic: 'force', mod: -10 }) });
 const PROJECTILE = sort('projectile', [{ options: [option('degats', 2, { sort: { damage: 9 } })] }], { missile: true, damage: 1, effects: { kind: 'sequence', etapes: [] } });
-const EN_ZONE = sort('en-zone', [{ options: [option('nuee', 1, { remplace: true, effects: ops('caster', ZONE) })] }],
+const EN_ZONE = sort('en-zone', [{ options: [option('nuee', 1, { effects: ops('caster', ZONE) })] }],
   { domainId: { id: 'feu' }, duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle')) });
 const CHER = sort('cher', [{ options: [option('hors', 9, { effects: ops('target', etat('aveugle')) })] }], { cn: 7 });
 /** Une option dont le lanceur jette le Test. HEPG 42 l.35 */
@@ -72,6 +72,8 @@ const A_EPREUVE = sort('a-epreuve', [{ options: [option('eprouver', 2, { effects
   kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', jeteur: 'auteur' }, reussite: ops('target', etat('assourdi')), echec: { kind: 'sequence', etapes: [] },
 } })] }], { effects: ops('target', etat('extenue')) });
 const SANS_OPTION = sort('sans-option', []);
+/** Une option exclusive à côté d'une option qui ne l'est pas. TT 11 l.124 */
+const EXCLUSIF = sort('exclusif', [{ exclusif: true, options: [option('seule', 1, { effects: ops('target', etat('sonne')) })] }, { options: [option('autre', 1, { effects: ops('target', etat('assourdi')) })] }]);
 const ROUNDS = { duration: { kind: 'rounds', value: 3 } };
 const FORCE = { op: 'charMod', characteristic: 'force', mod: 10 };
 const REPETE = sort('repete', [{ prix: [perdre(5)], options: [
@@ -92,7 +94,7 @@ const CUMULE = (nom: string, champs: object = {}) => sort(nom, [{ options: [
 const CUMUL = CUMULE('cumul');
 const CUMUL_PRIERE = CUMULE('cumul-priere', { family: 'invocation' });
 const CONDITIONNE = sort('conditionne', [{ condition: AVEUGLE_AU_LANCEUR, options: [option('ferme', 1, { chaque: true, effects: ops('target', etat('sonne')) })] }]);
-const SORTS = [CUMUL_PRIERE, CONDITIONNE, REPETE, PAR_CIBLE, PAR_ROUND, EN_AURA, CUMUL, SANS_OPTION, PAYANT, A_ECHELLE, CHANGEANT, DUREE, PROJECTILE, EN_ZONE, CHER, A_EPREUVE];
+const SORTS = [CUMUL_PRIERE, CONDITIONNE, REPETE, PAR_CIBLE, PAR_ROUND, EN_AURA, CUMUL, SANS_OPTION, PAYANT, A_ECHELLE, CHANGEANT, DUREE, PROJECTILE, EN_ZONE, CHER, A_EPREUVE, EXCLUSIF];
 const TALENT = 'fixture-pacte';
 const cle = (s: EntreeVivante<SpellData>, ...ids: string[]) => ids.map((id) => `spells:${s.id}:${id}`);
 const CLE_DU_TALENT = `talents:${TALENT}:brasier`;
@@ -167,6 +169,22 @@ describe('Prendre et rendre une option', () => {
     expect(fenetreDIncantation(banc.getState())!.surincantation!.axes.map((a) => a.axe)).not.toContain('option');
     banc.getState().jetValider('incantation');
     expect(['aveugle', 'assourdi'].map((id) => stacks(acteur('cible'), id))).toEqual([0, 1]);
+  });
+});
+
+describe('Une option exclusive (TT 11 l.124)', () => {
+  poserLesFixtures();
+  const seule = cle(EXCLUSIF, 'seule'), autre = cle(EXCLUSIF, 'autre');
+
+  it('se prend sans autre option ni pas d’axe, dans un ordre comme dans l’autre', () => {
+    const { banc } = ouvrirSur(EXCLUSIF);
+    expect([refus(banc, ...seule), refus(banc, ...seule, ...autre)]).toEqual([null, 'surincantationExclusive']);
+    prendre(banc, ...seule);
+    banc.getState().jetRegler('incantation', 'surincantationPortee', 1);
+    expect([prises(banc), pas(banc)?.range ?? 0]).toEqual([seule, 0]);
+    prendre(banc);
+    banc.getState().jetRegler('incantation', 'surincantationPortee', 1);
+    expect([pas(banc)?.range, refus(banc, ...seule)]).toEqual([1, 'surincantationExclusive']);
   });
 });
 
@@ -446,7 +464,7 @@ describe('Une option « chaque » se prend plusieurs fois (LDB 47 l.17 ; LDB 43 
           { optionsDeSurincantation: cle(s, 'fort') as never });
       }
       expect([effectiveChar(acteur('cible'), 'force') - acteur('cible').characteristics.force, effectiveTalents(acteur('cible')).find((t) => t.talentId === 'seigneur-de-guerre')?.times], s.id)
-        .toEqual([s === CUMUL ? 20 : 30, 2]);
+        .toEqual([20, 2]);
     }
   });
 });
@@ -506,6 +524,10 @@ describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)',
   it('prend l’option payable, écarte celle dont le prix le met à 0 Blessure', () => {
     const groupes = [{ prix: [perdre(5)], options: [FRAPPE(2, 20)] }];
     expect([plan(12, groupes), plan(5, groupes)]).toEqual([{ optionsDeSurincantation: CLES('frappe') }, {}]);
+  });
+
+  it('laisse une option exclusive, qui se paie de toutes les autres', () => {
+    expect(plan(12, [{ exclusif: true, options: [FRAPPE(1, 20, 'seule')] }, { options: [FRAPPE(2, 5)] }])).toEqual({ optionsDeSurincantation: CLES('frappe') });
   });
 
   it('juge sa survie au pire des dés du prix', () => {

@@ -6,7 +6,11 @@
 import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant } from '../engine/types';
-import { Scene, heightAt, sansLesEntites } from './monde/scene';
+import { Scene, hauteurDe, heightAt, sansLesEntites } from './monde/scene';
+import { terrainEntree } from './monde/terrain';
+import { openWaterExposure, ouvrirChute } from './combatEffects';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { mouvementDeVol } from '../engine/encumbrance';
 import { gradeBetween } from './monde/relief';
 import {
   Pt,
@@ -16,20 +20,30 @@ import {
   pointDeCase,
 } from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
-import { casesDansLaPorteeSansPlancher, chebyshev } from '../engine/grid';
+import { casesDansLaPorteeSansPlancher, chebyshev, distanceEntre } from '../engine/grid';
 import {
   footprintTiles,
   footprintN,
   rayonDuCorps,
 } from './monde/footprint';
-import { actorIn, corpsDuCouple, estSuspendu, inBattleId } from './monde/combatants';
+import { acteursEnJeu, actorIn, corpsDuCouple, corpsEntraines, estSuspendu, inBattleId } from './monde/combatants';
+import { emitCombatEvent } from './combatEvents';
+import type { EntreeDuJournal } from '../engine/journal';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditions';
-import { chuteDe } from '../engine/ops';
+import { chuteDe, requiredTerrains, type OpsCtx } from '../engine/ops';
 import type { Applique } from '../engine/faits';
 import {
+  avecLesZonesPosees,
+  barriereFranchie,
+  poseurDeLaZone,
   priseDeLaTraversee,
+  entreeDeZone,
+  traverseeATest,
+  zoneEpuisee,
+  zonesEnJeu,
+  type BattleZone,
 } from './monde/zones';
 import { journaliser } from './combatLog';
 import { bus, EVT } from './bus';
@@ -40,8 +54,8 @@ import { jouerLaPriseDeZone } from './combat/triggeredTest';
 import { franchirLesAuras } from './combat/entreeDansLAura';
 import { toucherQuiEntre } from './combat/vortex';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
-import { placerLeCouple } from './monde/spawn';
-import { combatGeomOf, corpsQuiRecule } from './mount';
+import { placerLeCouple, terrainSousLeCorps } from './monde/spawn';
+import { casesParcourues, combatGeomOf, corpsQuiPorte, corpsQuiRecule, mountMovement } from './mount';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { registreAvecLesFiches } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
@@ -180,7 +194,7 @@ export function removeEntities(get: Get, set: SetFn, ids: string[]) {
 
 /** L'ÉCRITURE UNIQUE de la fiche d'un PNJ de scène (#2333) : chaque fiche de `fiches` se garde au registre (`fichesDesPnj`)
  *  sous la scène `sceneId`, la scène courante par défaut, et devient celle du PNJ s'il est hébergé (`pnjsHeberges`),
- *  que lit `ficheGardee`. Un PNJ mort quitte sa scène, courante (`removeEntities`) ou quittée (`retirerDeLaSceneQuittee`).
+ *  que lit `ficheGardee`. Un PNJ mort quitte sa scène (`retirerDeSaScene`).
  *  Un PNJ Inconscient reste, ses États courent. LDB 40 l.75 ; LDB 18 l.15 ; #5350 */
 export function garderLesFichesDesPnj(get: Get, set: SetFn, fiches: readonly Combatant[], sceneId = get().scene?.id): void {
   if (sceneId === undefined) return;
@@ -192,8 +206,13 @@ export function garderLesFichesDesPnj(get: Get, set: SetFn, fiches: readonly Com
       pnjsHeberges: get().pnjsHeberges.map((h) => (h.sceneId === sceneId ? { ...h, fiche: gardees.find((c) => c.id === h.fiche.id) ?? h.fiche } : h)),
     });
   }
-  if (sceneId === get().scene?.id) removeEntities(get, set, mortes);
-  else retirerDeLaSceneQuittee(get, set, sceneId, mortes);
+  retirerDeSaScene(get, set, sceneId, mortes);
+}
+
+/** Les entités `ids` retirées de la scène `sceneId`, courante (`removeEntities`) ou quittée (`retirerDeLaSceneQuittee`). #5350 */
+export function retirerDeSaScene(get: Get, set: SetFn, sceneId: string, ids: string[]): void {
+  if (sceneId === get().scene?.id) removeEntities(get, set, ids);
+  else retirerDeLaSceneQuittee(get, set, sceneId, ids);
 }
 
 /** Les entités `ids` retirées de la scène quittée `sceneId` : son instance (`sceneInstances`) les compte retirées au
@@ -231,34 +250,142 @@ export function removeEntity(get: Get, set: SetFn, id: string) {
 }
 
 
-/** Lève de `mover`, à sa case d'arrivée, les effets dont il a quitté l'aire (`ActiveEffect.aire`). CRB 070 l.173 */
-function quitterLesAires(get: Get, set: SetFn, mover: Combatant): void {
+/** Lève de `mover`, à sa case, les effets dont l'aire (`ActiveEffect.aire`) ne le couvre plus. CRB 070 l.173 ; HEPG 46 l.243 */
+export function quitterLesAires(get: Get, set: SetFn, mover: Combatant): void {
   const portes: Applique = [];
   const leves = removeActiveEffects(mover, (e) => !!e.aire && !combatantsWithinRadius(get().scene, e.aire, e.aire.altitude, e.aire.rayon, [mover]).length, portes, get().catalogue);
   if (leves.length) journaliser(get, set, [...leves.map((e) => finDEffet(mover, e)), ...portes], 'etat', { actorId: mover.id });
 }
 
+/** ÉMETTEUR UNIQUE d'`onDeplacement` : `mobile` et son couple viennent de se déplacer d'eux-mêmes. Rend si l'un de leurs effets a
+ *  joué : le déplacement ne s'annule plus. LDB 48 l.647 */
+export function emettreLeDeplacement(get: Get, set: SetFn, mobile: Combatant): boolean {
+  const { battle } = get();
+  if (!battle) return false;
+  const lignes: EntreeDuJournal[] = [];
+  const joues = emitCombatEvent('onDeplacement', { get, set, battle, self: mobile, audience: corpsDuCouple(battle, mobile), sink: (entree) => lignes.push(entree) });
+  journaliser(get, set, lignes, 'etat', { actorId: mobile.id });
+  return joues > 0;
+}
+
+/** Ceux que mène `mover` : son couple au combat, sinon les héros du groupe. */
+const enMarche = (s: Jeu, mover: Combatant): Combatant[] =>
+  s.battle ? corpsDuCouple(s.battle, mover) : s.party.filter((h) => !h.dead);
+
+/** `mover`, au bout de `trajet`, a-t-il dépensé à son tour plus de la moitié de son Mouvement ? Hors combat, le groupe marche sans
+ *  presser le pas. VDM 06 l.329-340 */
+function passePlusDeLaMoitie({ battle, scene, catalogue }: Jeu & { catalogue: Catalogue }, mover: Combatant, trajet: readonly Pt[]): boolean {
+  if (!battle || !corpsDuCouple(battle, mover).some((c) => c.id === battle.order[battle.turn])) return false;
+  const echelle = echelleDe(scene), parcouru = trajet.slice(1).reduce((n, p, i) => n + distanceEntre(echelle, trajet[i], p), 0);
+  return casesParcourues(battle) + parcouru > mountMovement(battle, mover, echelle, catalogue) / 2;
+}
+
 /** Traversée de zones persistantes au terme d'un déplacement : chacune prend une fois chaque corps du couple de `mover`, à
  *  l'empreinte de sa monture (`priseDeLaTraversee`, `combatGeomOf`), celles qu'un Test garde après les vortex où il entre
  *  (`toucherQuiEntre`) ; la Téléportation, qui est une apparition, n'en traverse aucune. Le lanceur se résout par `actorIn`
- *  (combat ou groupe) : mort ou inconscient, il reste le référent des formules. Les auras où ce déplacement fait entrer se
- *  jouent d'abord (`franchirLesAuras`), depuis la case `depart`. LDB 47 ; LDB 48 l.749 ; DPG 34 l.277 ; #211 */
-export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, depart: Pt, path: Pt[]): void {
+ *  (combat ou groupe) : mort ou inconscient, il reste le référent des formules. Parti de `depart`, il éprouve d'abord les barrières à
+ *  Test de son trajet, une par une dans l'ordre où il les atteint, hors des `eprouvees` : le reste attend l'issue
+ *  (`poursuivreLeFranchissement`). Les auras où il fait entrer se jouent ensuite (`franchirLesAuras`).
+ *  Rend si une barrière l'attend ou l'a jugé. LDB 47 ; LDB 48 l.749 ; VDM 04 l.373-380 ; DPG 34 l.277 ; #211 */
+export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, depart: Pt, path: Pt[], eprouvees: readonly string[] = []): boolean {
+  const { battle, scene, catalogue: cat } = get();
+  const couple = enMarche(get(), mover), trajet = [depart, ...path];
+  const corpsDe = (c: Combatant): Pick<Combatant, 'pos' | 'size' | 'footprint'> => (battle ? combatGeomOf(battle, c) : { ...c, pos: get().partyPos });
+  const [garde] = couple.flatMap((c) => zonesEnJeu(get()).flatMap((z) => {
+    const cle = `${z.id}:${c.id}`;
+    const f = eprouvees.includes(cle) ? null : barriereFranchie(z, c, trajet, poseurDeLaZone(z, acteursEnJeu(get())), scene, cat, corpsDe(c));
+    return f ? [{ ...f, cle }] : [];
+  })).sort((a, b) => a.arret - b.arret);
+  if (garde) {
+    const { prise, arret, cle } = garde;
+    const franchissement = { mobile: mover.id, trajet, arret, eprouvees: [...eprouvees, cle] };
+    journaliser(get, set, [], 'information', { extra: jouerLaPriseDeZone(get, set, { ...prise, ctx: { ...prise.ctx, franchissement } }) });
+    return true;
+  }
   franchirLesAuras(get, set, mover, depart, path);
-  const { battle } = get();
-  if (!battle) return;
-  const couple = corpsDuCouple(battle, mover);
-  for (const c of couple) quitterLesAires(get, set, c);
+  if (battle) for (const c of couple) quitterLesAires(get, set, c);
+  const presse = passePlusDeLaMoitie(get(), mover, trajet);
   const traverser = (gardees: boolean): void => {
-    for (const c of couple) for (const z of get().battle?.zones ?? []) {
-      if (!!z.crossTest !== gardees) continue;
-      const prise = priseDeLaTraversee(z, c, path, (id) => actorIn(get(), id), get().scene, get().catalogue, combatGeomOf(battle, c));
+    for (const c of couple) for (const z of zonesEnJeu(get())) {
+      if (traverseeATest(z) !== gardees || (z.franchitAuDelaDe && !presse)) continue;
+      const prise = priseDeLaTraversee(z, c, path, (id) => actorIn(get(), id), get().scene, get().catalogue, corpsDe(c), depart);
       if (!prise) continue;
       journaliser(get, set, [], 'information', { extra: jouerLaPriseDeZone(get, set, prise) });
       bus.emit(EVT.SCENE_DIRTY);
     }
   };
   traverser(false);
-  toucherQuiEntre(get, set, mover, path);
+  if (battle) toucherQuiEntre(get, set, mover, path);
   traverser(true);
+  return eprouvees.length > 0;
+}
+
+/** Le corps qui porte `c` (`corpsQuiPorte`) peut-il voler (`mouvementDeVol`) : sans sol sous lui, il se pose au lieu de
+ *  tomber. LDB 85 l.433-435 ; CRB 115 l.108 */
+export const peutSePoser = ({ battle, catalogue }: Pick<Jeu, 'battle'> & CatalogueDeLaPartie, c: Combatant): boolean =>
+  mouvementDeVol(battle ? corpsQuiPorte(battle.combatants, c) : c, catalogue) !== null;
+
+/** Ouvre la chute de `c` sur `metres` (`ouvrirChute`), sauf quand il peut se poser (`peutSePoser`). LDB 15 l.80 */
+export function tomberOuSePoser(get: Get, set: SetFn, c: Combatant, metres: number): void {
+  if (!peutSePoser(get(), c)) ouvrirChute(get, set, c, metres);
+}
+
+/** Chacun de `corps`, à sa place `pos`, perd le sol que lui donnait la scène `avant` : il tombe de la hauteur perdue, ou s'immerge
+ *  dans le terrain infranchissable qui la remplace. LDB 15 l.80 ; MSRC 16 l.7-9 ; VDM 04 l.329 */
+export function subirLaPerteDuSol(get: Get, set: SetFn, avant: Scene, corps: readonly { c: Combatant; pos: Pt }[]): void {
+  const { scene, catalogue: cat } = get();
+  if (!scene) return;
+  const immerges: Combatant[] = [];
+  for (const { c, pos } of corps) {
+    if (c.dead) continue;
+    const perte = hauteurDe(avant, pos) - hauteurDe(scene, pos), sol = terrainSousLeCorps(scene, pos, cat);
+    if (perte > 0) tomberOuSePoser(get, set, c, perte);
+    if (sol !== terrainSousLeCorps(avant, pos, cat) && !terrainEntree(sol, cat)?.walkable && !requiredTerrains(c, cat).includes(sol)) immerges.push(c);
+  }
+  openWaterExposure(get, set, immerges, { mode: 'immersion' });
+}
+
+/** Écrit les zones en jeu (`zonesEnJeu`) : celles du combat, sinon celles que garde la scène, où le groupe que portait le sol d'une
+ *  zone retirée le perd (`subirLaPerteDuSol`). */
+export function ecrireLesZones(get: Get, set: SetFn, zones: BattleZone[]): void {
+  const { battle, scene, party, partyPos } = get();
+  if (battle) set({ battle: { ...battle, zones } });
+  else if (scene) {
+    set({ scene: avecLesZonesPosees(scene, zones) });
+    if (scene.zonesPosees?.some((z) => !zones.includes(z))) subirLaPerteDuSol(get, set, scene, party.map((c) => ({ c, pos: partyPos })));
+  }
+}
+
+/** Dissipe les zones que la scène garde posées à leur échéance. LDB 47 l.15 */
+export function purgerLesZonesPosees(get: Get, set: SetFn): void {
+  const { battle, scene, gameTime } = get();
+  const posees = battle ? [] : scene?.zonesPosees ?? [];
+  const finies = posees.filter((z) => zoneEpuisee(z, gameTime));
+  if (!finies.length) return;
+  ecrireLesZones(get, set, posees.filter((z) => !finies.includes(z)));
+  get().ecrireAuJournal(finies.map((z) => entreeDeZone(z, 'dissipee')));
+  bus.emit(EVT.SCENE_DIRTY);
+}
+
+/** Le Test d'une barrière de zone est jugé : `franchi`, le déplacement se poursuit ; sinon le couple revient au dernier point avant
+ *  son bord ; ou celui de l'entrée d'une zone, dont l'échec y inscrit l'entrant (`BattleZone.pris`). Les zones du trajet qu'il a fait le prennent alors (`applyZoneCrossings`). VDM 04 l.373-380 ; LDB 42 l.116 */
+export function poursuivreLeFranchissement(get: Get, set: SetFn, franchissement: NonNullable<OpsCtx['franchissement']>, franchi: boolean): void {
+  const { battle, scene, catalogue: cat } = get();
+  if ('zone' in franchissement) {
+    const { zone, entrant } = franchissement;
+    ecrireLesZones(get, set, zonesEnJeu(get()).map((z) => (z.id !== zone ? z : { ...z, pris: [...(z.pris ?? []).filter((id) => id !== entrant), ...(franchi ? [] : [entrant])] })));
+    return;
+  }
+  const { mobile, trajet, arret, eprouvees } = franchissement;
+  const mover = actorIn(get(), mobile);
+  if (!mover) return;
+  const [depart, ...chemin] = franchi ? trajet : trajet.slice(0, arret + 1);
+  if (!battle) {
+    if (!franchi) set({ partyPos: trajet[arret] });
+    bus.emit(EVT.SCENE_DIRTY);
+  } else if (!franchi && placerLeCouple(battle, scene, mover, trajet[arret], cat)) {
+    for (const { id } of corpsEntraines(battle, mover)) bus.emit(EVT.ANIM_MOVE, { id, path: [trajet[trajet.length - 1], trajet[arret]] });
+    bus.emit(EVT.SCENE_DIRTY);
+  }
+  applyZoneCrossings(get, set, mover, depart, chemin, eprouvees);
 }

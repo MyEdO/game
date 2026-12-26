@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { armeALaBandeDuTir, resolveMelee, resolveRanged } from './combat';
 import { cannotDefend, poserLEtat } from './conditions';
 import type { Combatant, Weapon } from './types';
-import { deFixe } from './dice.testkit';
+import { deFixe, desDe } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 const rngOf = deFixe;
@@ -41,28 +41,28 @@ describe('Attaque contre un Inconscient (LDB 16 l.113)', () => {
     const target = mk();
     poserLEtat(target, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     // CC 40, jet 98 → échec normal ; vs Inconscient → « Je ne faillirai pas ! » : réussite + critique.
-    const res = resolveMelee(mk(), target, sword, rngOf(98));
+    const res = resolveMelee(mk(), target, sword, desDe(rngOf(98)));
     expect(res.hit).toBe(true);
     expect(res.critical).toBe(true);
   });
 
   it('mêlée : un défenseur conscient esquive/pare ce même jet raté (pas de touche)', () => {
     const target = mk();
-    const res = resolveMelee(mk(), target, sword, rngOf(98), { defense: 'aucune' });
+    const res = resolveMelee(mk(), target, sword, desDe(rngOf(98)), { defense: 'aucune' });
     expect(res.hit).toBe(false); // jet 98 vs CC 40 → échec, cible consciente
   });
 
   it('distance : touche automatiquement et inflige un Critique', () => {
     const target = mk();
     poserLEtat(target, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
-    const res = resolveRanged(findTrappingById, mk(), target, bow, rngOf(95), 5, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false });
+    const res = resolveRanged(findTrappingById, mk(), target, bow, desDe(rngOf(95)), 5, undefined, undefined, undefined, 2, undefined, undefined, { deFace: false });
     expect(res.hit).toBe(true);
     expect(res.critical).toBe(true);
   });
 
   // Portée 60 m, 2 m la case : 1 case à bout portant, 30 à portée moyenne, 80 à portée extrême.
   const tirer = (cible: Combatant, arme: Weapon, cases: number, de = 35) =>
-    resolveRanged(findTrappingById, mk(), cible, arme, rngOf(de), cases, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false });
+    resolveRanged(findTrappingById, mk(), cible, arme, desDe(rngOf(de)), cases, undefined, undefined, undefined, 2, undefined, undefined, { deFace: false });
   const inconscient = () => { const c = mk(); poserLEtat(c, 'inconscient', 1, catalogueDuProcessus(), { auteur: null }); return c; };
 
   it.each([1, 30, 80])('distance : à %i cases, le DR et les Dégâts du tir à bout portant, ni plus ni moins', (cases) => {

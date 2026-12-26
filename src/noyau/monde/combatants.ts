@@ -36,6 +36,7 @@ import {
   placeDuPorteur,
 } from '../compagnies';
 import type { IdDeCompagnie } from '../designations';
+import { decorVise } from './decorVise';
 
 /** Le report de fin de rencontre est-il fait (`battle.over`, posé après `finalizeBattle`) ? #4860 */
 export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
@@ -46,19 +47,30 @@ export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
  *  (`apresLeReport`), les héros placés (`herosPlaces`, #5252) et les combattants de la
  *  file hors d'eux (par id), une bête ou un serviteur possédé par sa projection (`acteurApresLeReport`, #7465 ; #6536) ; hors combat, le groupe,
  *  les combattants de la série d'attaques subies (`combattantsDeLaSerie`), les fiches d'une course, les PNJ de scène
- *  hébergés (`pnjsHeberges`) et les bêtes qui y agissent (`betesActrices`). Le groupe seul se lit par `groupeEnJeu` ;
+ *  hébergés (`pnjsHeberges`), les bêtes qui y agissent (`betesActrices`) et la coque du trajet que vise l'Incantation en cours ; le décor qu'elle vise (`decorVise`), partout. Le groupe seul se lit par `groupeEnJeu` ;
  *  `porteurParId` y ajoute les héros hors de la file. #4860 #7465 */
-export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'detenus' | 'serieSubie' | 'sequence' | 'pnjsHeberges' | 'pendingCast' | 'possessions'> & CatalogueDeLaPartie>): readonly Combatant[] {
+export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'detenus' | 'serieSubie' | 'sequence' | 'pnjsHeberges' | 'pendingCast' | 'possessions' | 'travelPlan' | 'scene'> & CatalogueDeLaPartie>): readonly Combatant[] {
   const party = s.party ?? [];
-  if (!s.battle) return [...party, ...combattantsDeLaSerie(s), ...fichesDeLaCourse(s), ...(s.pnjsHeberges ?? []).map((h) => h.fiche), ...betesActrices(s)];
+  const decor = s.pendingCast ? decorVise(s.scene, s.pendingCast.targetId, s.catalogue) : undefined, vises = decor ? [decor] : [];
+  if (!s.battle) {
+    const coque = s.travelPlan?.vehicle;
+    return [...party, ...combattantsDeLaSerie(s), ...fichesDeLaCourse(s), ...(s.pnjsHeberges ?? []).map((h) => h.fiche), ...betesActrices(s), ...(coque && coque.id === s.pendingCast?.targetId ? [coque] : []), ...vises];
+  }
   if (!s.battle.over) {
     const deLaCourse = fichesDeLaCourse(s);
-    return deLaCourse.length ? [...s.battle.combatants, ...deLaCourse] : s.battle.combatants;
+    return deLaCourse.length || vises.length ? [...s.battle.combatants, ...deLaCourse, ...vises] : s.battle.combatants;
   }
   const places = herosPlaces({ party, compagnies: s.compagnies ?? [], detenus: s.detenus ?? [] });
   const ids = new Set(places.map((h) => h.id));
   const { battle, possessions = [], catalogue } = s;
   return [...places, ...battle.combatants.filter((c) => !ids.has(c.id)).map((c) => acteurApresLeReport({ battle, possessions, catalogue }, c))];
+}
+
+/** Ceux sur qui un Sort peut tenir : les acteurs en jeu (`acteursEnJeu`) et la coque du trajet. LDB 46 l.119, l.158 */
+export function porteursDeSorts(s: Parameters<typeof acteursEnJeu>[0]): readonly Combatant[] {
+  const acteurs = acteursEnJeu(s);
+  const coque = s.travelPlan?.vehicle;
+  return !coque || acteurs.some((c) => c.id === coque.id) ? acteurs : [...acteurs, coque];
 }
 
 /** Ce que devient le combattant `c` de la file après le report : une bête ou un serviteur possédé se lit par sa projection
@@ -241,7 +253,7 @@ export function maitreDuPorteur(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus' 
 
 /** Le héros `id`, qui n'est pas en scène, ou le propriétaire de la bête `id` (`placeDuPorteur`), est-il d'une autre
  *  compagnie que celle du groupe, en réserve ou détenu ? MyEdO/game#5251 ; MyEdO/game#7420 ; #7726 */
-export function estMembreHorsGroupe(s: Jeu, id: string): boolean {
+export function estMembreHorsGroupe(s: Parameters<typeof actorIn>[0] & Parameters<typeof placeDuPorteur>[0] & Pick<Jeu, 'compagnieDuGroupe'>, id: string): boolean {
   const place = actorIn(s, id) ? undefined : placeDuPorteur(s, id);
   return !!place && compagnieDeLaPlace(s, place) !== s.compagnieDuGroupe;
 }

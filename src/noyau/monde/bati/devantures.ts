@@ -10,6 +10,7 @@
 import type { Emprise, Scene } from '../scene';
 import type { AtelierDeBati, PointDeBati } from './atelier';
 import { couleur, F, G, lotDe, N, type Plan, W } from './lot';
+import { poserEchafaudage } from './echafaudage';
 import { poserPassageCouvert } from './passageCouvert';
 import { joinery, type Menuiserie, type Onglet } from './menuiserie';
 import { poserMascaron } from './mascaron';
@@ -17,6 +18,8 @@ import { fenetreDuRez } from './modelesDeFenetre';
 import { porteAPoser } from './modelesDePorte';
 import { poserBanniere } from './bannieres';
 import { poserPortail } from './portail';
+import { poserPorteDeCharge } from './porteDeCharge';
+import { poserGuichet } from './guichet';
 import { poseDesAppliques } from './appliques';
 import { poserLesAppuis } from './encorbellement';
 import { encombrementDHabillage, estHabillageDeMur } from '../../../data/schemas/grammaire/encombrementDesAjouts';
@@ -64,6 +67,8 @@ const ETENDUE_DES_PARTIES: Readonly<Record<PartiesDuChantier[number], Plan>> = {
 export interface Devantures {
   /** Le corps par côté de `dressLanes` pour une maison marchande sans annexe, au niveau proche. */
   dressLanes(emprise: Emprise, scene: SceneDuReleve, entreeTracee: boolean): void;
+  /** Les ajouts d'une tour à vis extérieure, posés à l'aplomb du rez : la tour les resserre avec son fût. */
+  habillerTour(emprise: Emprise, scene: SceneDuReleve): void;
   /** `habillerAiles` pour une maison marchande d'annexe `aile`. */
   habillerAiles(emprise: Emprise, scene: SceneDuReleve): void;
   readonly menuiserie: Menuiserie;
@@ -285,6 +290,9 @@ export function devantures(atelier: AtelierDeBati): Devantures {
       else if (ajout.type === 'etai') appliques.etai(ajout);
       else if (ajout.type === 'cabane') appliques.cabane(ajout);
       else if (ajout.type === 'traverse') appliques.traverse(ajout);
+      else if (ajout.type === 'echafaudage') atelier.horsDuMur(() => poserEchafaudage(atelier, ajout));
+      else if (ajout.type === 'porteDeCharge') poserPorteDeCharge(atelier, ajout);
+      else if (ajout.type === 'guichet') poserGuichet(atelier, ajout);
       else if (ajout.type === 'passageCouvert') atelier.horsDuMur(() => poserPassageCouvert(atelier, detail, maison, ajout));
       else if (ajout.type === 'fenetre') {
         if (sansFenetres) continue;
@@ -330,11 +338,29 @@ export function devantures(atelier: AtelierDeBati): Devantures {
     }
   }
 
+  /** Pose l'atelier au milieu du côté `j` d'un `anneau` du lot, la rue en +z ; rend la longueur du côté. */
+  function auCote({ x, z, a }: NonNullable<Emprise['repere']>, anneau: readonly Plan[], j: number) {
+    const [u, v] = anneau[j], [U, V] = anneau[(j + 1) % anneau.length];
+    base(x, z, a);
+    const [cx, , cz] = pt((u + U) / 2, 0, (v + V) / 2);
+    base(cx, cz, a + Math.atan2(v - V, u - U));
+    return hypot(U - u, V - v);
+  }
+
+  function habillerTour(emprise: Emprise, scene: SceneDuReleve) {
+    const { maison, repere, ring } = lotDe(emprise, scene);
+    for (let j = 0; j < ring.length; j++) {
+      atelier.rattacher(emprise.id, j, 'habillage');
+      auCote(repere, ring, j);
+      poserLesAjouts((emprise.ajouts ?? []).filter((ajout) => ajout.cote === j), maison.h, maison);
+    }
+  }
+
   function dressLanes(emprise: Emprise, scene: SceneDuReleve, entreeTracee: boolean) {
     const { maison, repere, ring, niveaux, color, comble } = lotDe(emprise, scene);
     const annexe = maison.aile || maison.gabarit;
     if (annexe && !niveaux && !emprise.ajouts?.some((p) => p.type === 'portail' || p.type === 'enseigneSuspendue')) return;
-    const { x: X, z: Z, a } = repere;
+    const { x: X, z: Z } = repere;
     const { genre: type, floors, h, style: st } = maison;
     const seed = emprise.graine;
     const aveugles = new Set(emprise.cotesAveugles), sansAuvent = new Set(emprise.sansAuvent);
@@ -349,13 +375,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
       const court = len < 1.53 && !ajouts.length;
       if (aveugles.has(j) || (court && !onglets)) continue;
       atelier.rattacher(emprise.id, j, 'habillage');
-      const placer = (anneau: Plan[]) => {
-        const [x, z] = anneau[j], [x1, z1] = anneau[(j + 1) % anneau.length];
-        base(X, Z, a);
-        const [cx, , cz] = pt((x + x1) / 2, 0, (z + z1) / 2);
-        base(cx, cz, a + Math.atan2(z - z1, x - x1));
-        return hypot(x1 - x, z1 - z);
-      };
+      const placer = (anneau: Plan[]) => auCote(repere, anneau, j);
       const ancrer = niveaux ? (y: number, niveau?: number) =>
         placer((niveau === undefined ? niveaux.find((n) => y >= n.bas && y < n.haut) : niveaux[niveau])?.anneau ?? ring) : undefined;
       placer(ring);
@@ -584,5 +604,5 @@ export function devantures(atelier: AtelierDeBati): Devantures {
     }
   }
 
-  return { dressLanes, habillerAiles, menuiserie };
+  return { dressLanes, habillerTour, habillerAiles, menuiserie };
 }

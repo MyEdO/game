@@ -15,17 +15,23 @@
  *    personnage bascule dans le Chaos — hors-jeu définitif).
  */
 import { Combatant, HitLocation, type EffectSource, type LigneDeSource } from './types';
-import { bonus, effectiveChar, malusAuPlancher } from './characteristics';
+import { bonus, effectiveChar, modEntreBornes } from './characteristics';
 import { talentFormule } from './combatFeatures/talents';
-import { findTableEntry } from './tables';
+import { deDeLaTableTiree, findTableEntry, type DeDeTable } from './tables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import {
+  entreeDe,
+  regle,
+  type Catalogue,
+  type EntreeDuDataset,
+  collectionDuCatalogue,
+} from '../data/schemas/catalogue/catalogue';
 import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { followsCharacterRules } from './relations';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { acquerirTalent, retirerTalent } from './acquisitionTalents';
-import { passiveCharSum } from './trauma';
+import { opsDuPorteur, passiveCharSum } from './trauma';
 import { grantTrait, grantPsychTrait, removeGrantedTrait, dernierIndex } from './grantedTraits';
 import { traitOctroye } from './psych/opsPsy';
 import { identiteDeCiblage } from './psych/ciblage';
@@ -117,7 +123,7 @@ export interface EtatDeMutation {
   cibles?: string[];
 }
 
-/** Mutation subie (donnée persistée ; cf. Tableaux LDB 19 l.112/140) : son entrée de catalogue, écrite au régime vivant (une mutation maison du Codex la porte aussi), et son état. */
+/** Mutation subie (donnée persistée ; cf. Tableaux LDB 19 l.112/140) : son entrée de catalogue, écrite à la racine vivante (une mutation maison du Codex la porte aussi), et son état. */
 export type Mutation = EntreeVivante<EntreeDuDataset<'mutations'>> & EtatDeMutation;
 
 /** Les mutations de `c` que comptent les règles. HEPG 19 l.27 */
@@ -127,9 +133,10 @@ export const mutationsComptees = (c: Pick<Combatant, 'mutations'>): Mutation[] =
 // Gains de Corruption (l.30-75)
 // ---------------------------------------------------------------------------
 
-/** LDB 19 l.29 et l.70 ; arbitrage #4096 du 2026-11-19. */
-export function recoitLaCorruption(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+/** `dUnSort` : la Corruption que laisse un Sort. LDB 19 l.29 et l.70 ; arbitrage #4096 du 2026-11-19 ; HEPG 47 l.73 */
+export function recoitLaCorruption(c: Combatant, cat: Catalogue = catalogueDuProcessus(), dUnSort = false): boolean {
   if (!followsCharacterRules(c)) return false;
+  if (dUnSort && opsDuPorteur(c, 'magieSure', cat).some((o) => o.contre === 'corruption')) return false;
   const regle = entreeDe('regles', 'corrompu', cat);
   return !(regle?.motifExclusionDeCorruption && regle.exclusDeCorruption?.some((id) => id === c.creatureId));
 }
@@ -173,6 +180,30 @@ export function mutationKindFor(species: string | undefined, roll: number, cat: 
   return mutationKindSchema.parse(findTableEntry(natureDeMutationDe(species, cat).entries, roll).id);
 }
 
+/** Table de Corruption d'une nature de mutation : l'alignement de la SOURCE (posé par l'éditeur de
+ *  niveau) PRIME ; sinon la règle `corruption-tables-edoc` ('ldb' → Tableaux du Livre de base ;
+ *  sinon table EDOC alignée par Puissance). SOURCE UNIQUE nature+alignement → id de table. */
+export function mutationTableIdFor(kind: 'physique' | 'mentale', align: ChaosAlign | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string {
+  const a = align ?? alignementDesTablesEdoc(cat);
+  return a ? `edoc-${kind === 'physique' ? 'phys' : 'mental'}-${a}` : kind;
+}
+
+/** La Puissance des tables d'EDOC que la règle `corruption-tables-edoc` met en jeu, `null` sous les Tableaux du Livre de
+ *  base (`ldb`). EDOC 12 l.63 */
+export function alignementDesTablesEdoc(cat: Catalogue): string | null {
+  const mode = String(regle('corruption-tables-edoc', cat));
+  return mode === 'ldb' ? null : mode;
+}
+
+/** La table que tire `rollMutation` sur `c` : `nommee`, sinon celle de la nature que `lancer` tire au tableau de son espèce, rien
+ *  tant que ce dé n'est pas tombé, ni sans espèce. LDB 19 l.76-83 */
+export function tableDeMutationTiree(c: Pick<Combatant, 'species'>, nommee: string | undefined, lancer: (table: string, de: DeDeTable) => number | undefined, cat: Catalogue): string | undefined {
+  if (nommee !== undefined || c.species === undefined) return nommee;
+  const nature = natureDeMutationDe(c.species, cat);
+  const jet = lancer(nature.id, deDeLaTableTiree(nature));
+  return jet === undefined ? undefined : mutationTableIdFor(mutationKindFor(c.species, jet, cat), undefined, cat);
+}
+
 /** Mutations comptées par nature et leurs Limites de Corruption. LDB 19 l.87. */
 export function limitesDeMutation(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { phys: number; ment: number; limitePhys: number; limiteMent: number } {
   const mutations = mutationsComptees(c);
@@ -191,12 +222,12 @@ export function mutationLimitExceeded(c: Combatant, cat: Catalogue = catalogueDu
 }
 
 /** `charMod` à plancher résolu en delta FIGÉ sur la base PERMANENTE du porteur (`characteristics` +
- *  `passiveCharSum`, hors pool volatil) par `malusAuPlancher`. EDO 11 l.190 ; #1853. */
+ *  `passiveCharSum`, hors pool volatil) par `modEntreBornes`. EDO 11 l.190 ; #1853. */
 function resoudrePlancher(c: Combatant, op: NonNullable<Mutation['passive']>[number], cat: Catalogue): NonNullable<Mutation['passive']>[number] {
   if (op.op !== 'charMod' || op.min == null) return op;
   const { min, ...fige } = op;
   const base = c.characteristics[op.characteristic] + passiveCharSum(c, op.characteristic, cat);
-  return { ...fige, mod: malusAuPlancher(op.mod, min, base) };
+  return { ...fige, mod: modEntreBornes(op.mod, { min }, base) };
 }
 
 /** Les tables de Cibles que tire l'attache de `m`, une par tirage, dans l'ordre de ses `grantTrait`. EDOC 12 l.217, l.234 */

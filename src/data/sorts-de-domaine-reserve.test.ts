@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { groupsFor } from '../engine/groups';
+import { domaineOuvertAuxGroupes, groupsFor } from '../engine/groups';
 
 describe('sorts des Domaines réservés', () => {
   const cat = catalogueDuProcessus();
@@ -17,7 +17,7 @@ describe('sorts des Domaines réservés', () => {
         const domaine = entreeDe('domains', entreeDe('spells', id, cat)?.domainId?.id, cat);
         return domaine?.onlyGroups ? [domaine] : [];
       });
-      const horsGroupe = reserves.some((d) => !d.onlyGroups!.some((g) => groupes.includes(g)));
+      const horsGroupe = reserves.some((d) => !domaineOuvertAuxGroupes(d.id, groupes, cat));
       const skavens = new Set(reserves.filter((d) => d.onlyGroups!.includes('skaven')).map((d) => d.id));
       return horsGroupe || skavens.size > 1;
     });

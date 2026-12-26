@@ -83,6 +83,13 @@ describe('#997 — Tir rapide de l’IA : chaque tir ouvre la fenêtre du défen
     expect(g().battle!.order[g().battle!.turn]).toBe('h1');
     expect(de('e1').loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });
     expect(de('e2').loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });
+    // Son tour venu, le tireur y a perdu Action et Mouvement : le dû est soldé, il n'attaque pas.
+    const attaques = () => g().battle!.log.filter((l) => l.actorId === 'e1' && l.kind === 'attaque').length;
+    const avant = attaques();
+    advanceTurn(banc.getState, banc.setState);
+    advanceTurn(banc.getState, banc.setState);
+    expect([g().battle!.order[g().battle!.turn], g().battle!.acted, de('e1').loseNextAction, de('e1').loseNextMovement]).toEqual(['e1', true, undefined, undefined]);
+    expect(attaques()).toBe(avant);
   });
 });
 

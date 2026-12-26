@@ -7,6 +7,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { libelleOuAbsence, refLabel } from '../../data/schemas/catalogue/libelles';
 import { nomDe } from '../../engine/nom';
+import { apercoit } from '../../engine/perception';
 import type { NomDeDonnee } from '../../i18n/playerText';
 import { estIdDEtiquetteDObjet, idDEtiquetteDObjet, sortDeLEtiquette } from '../../lib/entityId';
 import { ficheDObjetPorte, isWearable, itemLabel, type TrappingResolver } from '../../engine/items';
@@ -14,10 +15,12 @@ import { isWeaponActive } from '../../engine/weaponLoad';
 import { sourceCombattant, type SourceEnVue } from '../../engine/psychology';
 import type { BattleState } from '../etat';
 import type { Scene } from './scene';
+import type { Pt } from './path';
+import { etiquetteDeLaZone, milieuDeLaZone } from './zones';
 import { cibleDegagee, makeLosMemo, pointDeVueDe, type VoileDeVue } from './lineOfSight';
 import { inBattleId } from './combatants';
 
-/** Les combattants en Ligne de Vue de `porteur` (lui exclu) que `retenu` garde, jugé AVANT la Ligne de Vue :
+/** Les combattants en Ligne de Vue de `porteur` (lui exclu), qu'il aperçoit (`apercoit`), que `retenu` garde, jugé AVANT la Ligne de Vue :
  *  chaque lecteur dit lesquels comptent (un déclencheur écarte les hors d'action, la fin d'une affliction garde
  *  l'Inconscient). Paresseux : un lecteur qui cherche le premier s'arrête au premier. Sans position, rien n'est
  *  en vue. */
@@ -28,7 +31,7 @@ export function* sourcesEnVue(
   if (!porteur.pos) return;
   const depuis = pointDeVueDe(porteur, porteur.pos);
   const voit = makeLosMemo(scene, voile, cat).clear;
-  for (const s of battle.combatants) if (s.id !== porteur.id && s.pos && retenu(s) && cibleDegagee(scene, depuis, s, voit, cat)) yield s;
+  for (const s of battle.combatants) if (s.id !== porteur.id && s.pos && retenu(s) && apercoit(porteur, s, cat) && cibleDegagee(scene, depuis, s, voit, cat)) yield s;
 }
 
 /** Les sources psychologiques en vue de `porteur` : les combattants de `sourcesEnVue` que `retenu` garde, puis
@@ -62,6 +65,8 @@ interface SourcePsyAuCombat {
   genre: 'combattant' | 'objet' | 'sort';
   nom: NomDeDonnee;
   ancre?: Combatant;
+  /** Où elle se tient : son combattant, son porteur, ou le milieu de chaque zone de son Sort. LDB 21 l.27 */
+  pos: readonly Pt[];
 }
 
 /** #3045 Q4 ; LDB 21 l.27 ; VDM 08 l.374 */
@@ -69,14 +74,14 @@ export function sourcePsyAuCombat(battle: BattleState, id: string, cat: Catalogu
   if (estIdDEtiquetteDObjet(id)) {
     for (const porteur of battle.combatants) {
       const objet = porteur.items?.find((item) => idDEtiquetteDObjet(porteur.id, item.uid) === id);
-      if (objet) return { id, genre: 'objet', nom: libelleOuAbsence({ label: itemLabel(objet, cat) }, 'objet', id), ancre: porteur };
+      if (objet) return { id, genre: 'objet', nom: libelleOuAbsence({ label: itemLabel(objet, cat) }, 'objet', id), ancre: porteur, pos: porteur.pos ? [porteur.pos] : [] };
     }
-    return { id, genre: 'objet', nom: libelleOuAbsence(undefined, 'objet', id) };
+    return { id, genre: 'objet', nom: libelleOuAbsence(undefined, 'objet', id), pos: [] };
   }
   const sort = sortDeLEtiquette(id);
-  if (sort !== undefined) return { id, genre: 'sort', nom: refLabel('spells', { id: sort }, undefined, cat) };
+  if (sort !== undefined) return { id, genre: 'sort', nom: refLabel('spells', { id: sort }, undefined, cat), pos: (battle.zones ?? []).flatMap((z) => (etiquetteDeLaZone(z) === id ? milieuDeLaZone(z) ?? [] : [])) };
   const ancre = inBattleId(battle, id);
-  return { id, genre: 'combattant', nom: ancre ? nomDe(ancre) : libelleOuAbsence(undefined, 'combattant', id), ancre };
+  return { id, genre: 'combattant', nom: ancre ? nomDe(ancre) : libelleOuAbsence(undefined, 'combattant', id), ancre, pos: ancre?.pos ? [ancre.pos] : [] };
 }
 
 /** L'étiquette de `scene` : la source psychologique des Groupes qu'elle porte (`Scene.groups`), en vue partout

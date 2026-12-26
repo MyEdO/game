@@ -2,14 +2,14 @@ import { tientLeTour } from './monde/combatants';
 import { elanFixe } from '../engine/elan.testkit';
 import { poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
-import { setCadence, CADENCE_DEFAULT } from '../engine/cadence';
+import { cadence, setCadence, CADENCE_DEFAULT } from '../engine/cadence';
 import { mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialFields } from './stateFields';
 import { resolveDualSecond, applyAttackResult, advanceTurn, openAttackCascade, runEnemyAI } from './combatFlow';
 import { rollMeleeDefender, type AttackResult } from '../engine/combat';
 import { reverseRoll } from '../engine/tests';
 import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
-import { makeRNG } from '../engine/dice';
+import { makeRNG, d100 } from '../engine/dice';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
@@ -137,15 +137,15 @@ describe('−10 à toutes les défenses du dual-wield (LDB 10 l.767-773)', () =>
   it('un défenseur avec le flag pare 10 plus bas (cible) qu’un défenseur sans', () => {
     const { f1 } = setupBattle();
     const withPen = { ...f1, dualStrikeDefensePenalty: -10 } as Combatant;
-    const a = rollMeleeDefender(f1, 'parade', makeRNG(1));
-    const c = rollMeleeDefender(withPen, 'parade', makeRNG(1));
+    const a = rollMeleeDefender(f1, 'parade', d100(makeRNG(1)));
+    const c = rollMeleeDefender(withPen, 'parade', d100(makeRNG(1)));
     expect(a.target - c.target).toBe(10);
   });
   it('s’applique aussi à l’Esquive (« tous vos lancers défensifs »)', () => {
     const { f1 } = setupBattle();
     const withPen = { ...f1, dualStrikeDefensePenalty: -10 } as Combatant;
-    const a = rollMeleeDefender(f1, 'esquive', makeRNG(2));
-    const c = rollMeleeDefender(withPen, 'esquive', makeRNG(2));
+    const a = rollMeleeDefender(f1, 'esquive', d100(makeRNG(2)));
+    const c = rollMeleeDefender(withPen, 'esquive', d100(makeRNG(2)));
     expect(a.target - c.target).toBe(10);
   });
 });
@@ -512,8 +512,12 @@ describe('Maniement de deux armes au tir (LDB 10 l.767-773 ; LDB 14 l.138)', () 
     draineCascade(g);
     banc.setState({ pendingDualStrike: { ...g().pendingDualStrike!, jet: cible + 10 } });
     g().frapperDeLaSecondeArme('f2');
-    expect(g().pendingAttack).toMatchObject({ targetId: 'f2', victimId: 'a' });
-    expect(g().pendingAttack?.result?.hit).toBe(true);
+    expect(g().pendingAttack).toMatchObject({ targetId: 'f2', result: { hit: false } });
+    const avant = vivant('a').wounds.current;
+    const visee = vivant('f2').wounds.current;
+    g().jetValider('attaque');
+    draineCascade(g);
+    expect([vivant('a').wounds.current < avant, vivant('f2').wounds.current], 'le seul autre engagé encaisse, la cible non').toEqual([true, visee]);
   });
 });
 
@@ -551,8 +555,8 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
   const poursuivre = (id: string) => {
     for (let i = 0; i < 100 && aLaMain(id) && !g().pendingDefense; i++) {
       const avant = g();
-      if (avant.pendingCascade) draineCascade(g, 1);
-      else if (!banc.jusquA((s) => !!s.pendingCascade || !tientLeTour(s.battle, id), 50)) break;
+      if (avant.pendingCascade && cadence() !== 'auto') draineCascade(g, 1);
+      else if (!avant.pendingCascade && !banc.jusquA((s) => !!s.pendingCascade || !tientLeTour(s.battle, id), 50)) break;
       if (g() === avant && !banc.jusquALaProchaine()) break; // l'étape d'un héros en Auto-combat se joue au tick de la cadence
     }
   };

@@ -87,7 +87,7 @@ export function sousLeCoup<T>(avantLeCoup: Combatant, perdre: () => T): T {
 }
 
 /** Le coup qui inflige à `c` la perte en cours, par l'instantané de `c`. */
-export const coupEnCours = (c: Combatant): Combatant | undefined => (perteEnCours?.id === c.id ? perteEnCours : undefined);
+export const coupDeLaPerte = (c: Combatant): Combatant | undefined => (perteEnCours?.id === c.id ? perteEnCours : undefined);
 
 /** Les effets du coup pris à `avantLeCoup` sont-ils retenus ? */
 export const coupRetenu = (avantLeCoup: Combatant): boolean => retenus.has(avantLeCoup);

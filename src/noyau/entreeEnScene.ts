@@ -18,9 +18,11 @@ import { garanti } from '../lib/garanti';
 import { refuserGeste } from './refusVisible';
 import { reprendreLePilote, suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences, resumeSuspendedCascade } from './cascade';
 import { cloreLeCombatQuitte } from './combatFlow';
+import { emmenerLesInvocations } from './summonFlow';
 import * as partyFlow from './partyFlow';
 import { premierJeuDuGroupe } from './succession';
 import { mutationDeLaScene } from './monde/sceneInstance';
+import { sceneApresLeCombat } from './monde/zones';
 import { resetFields } from './stateFields';
 import { TIME_COST } from '../engine/timeCost';
 import { campaignStart, dayIndex, MINUTES_PER_DAY, minutesUntilNext } from '../engine/clock';
@@ -33,16 +35,18 @@ import { poserLesContactsDeDepart } from './contacts';
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { compteursDeRencontreRemis } from '../engine/persistence';
+import { compteursDeRencontreRemis, horsDeLaScene } from '../engine/persistence';
 import { confierAuxNaissances, ouvrirLesNaissances } from './naissances';
 import type { FragmentDeTables } from './tablesPosees';
 import type { Pt } from './monde/path';
+import type { Applique } from '../engine/faits';
 
 /** La BORNE hors combat des compteurs de rencontre (`compteursDeRencontreRemis`) : la scène quittée `sceneId` les remet
- *  aux héros du groupe et aux fiches gardées de ses PNJ (`fichesDesPnj`). #2333 ; LDB 41 l.17 ; LDB 09 l.260 ; #5056 */
-function compteursDeRencontreBornesALaScene(s: Pick<Jeu, 'party' | 'fichesDesPnj'>, sceneId: string, cat: Catalogue): Pick<Jeu, 'party' | 'fichesDesPnj'> {
+ *  aux héros du groupe, dont les effets bornés à elle sortent dans `sortis` (`horsDeLaScene`), et aux fiches gardées de ses
+ *  PNJ (`fichesDesPnj`). #2333 ; LDB 41 l.17 ; LDB 09 l.260 ; #5056 ; HEPG 44 l.195 */
+function compteursDeRencontreBornesALaScene(s: Pick<Jeu, 'party' | 'fichesDesPnj'>, sceneId: string, sortis: Applique, cat: Catalogue): Pick<Jeu, 'party' | 'fichesDesPnj'> {
   return {
-    party: s.party.map((h) => compteursDeRencontreRemis(h, cat)),
+    party: s.party.map((h) => horsDeLaScene(compteursDeRencontreRemis(h, cat), sortis, cat)),
     fichesDesPnj: s.fichesDesPnj.map((g) => (g.sceneId === sceneId ? { ...g, fiche: compteursDeRencontreRemis(g.fiche, cat) } : g)),
   };
 }
@@ -148,12 +152,15 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // Le GROUPE quitte la scène : plus personne du groupe n'y tient de place (une scène quittée ne
     // garde pas un héros absent). Libéré AVANT la capture, sinon l'instance persistée rappellerait le
     // meneur à sa chaise au revisit — et l'assise des PNJ authorés, elle, s'y capture normalement.
-    const leaving = partyFlow.releaseHeroSeats(get().scene);
+    const poserLesInvocations = emmenerLesInvocations(get, set);
+    const quittee = get().scene;
+    const leaving = partyFlow.releaseHeroSeats(quittee && get().battle ? sceneApresLeCombat(quittee, get().battle?.zones, get().gameTime) : quittee);
     const sceneInstances = instancesALaSortie(get().sceneInstances, leaving, get().catalogue);
     // Le groupe est passé : l'assise superposée est élaguée au moment même où la scène entre en état
     // (meuble retiré par la mutation, slot disparu du catalogue, emplacement de héros que le groupe
     // courant n'atteint pas).
-    if (leaving) set((s) => compteursDeRencontreBornesALaScene(s, leaving.id, get().catalogue));
+    const sortis: Applique = [];
+    if (leaving) set((s) => compteursDeRencontreBornesALaScene(s, leaving.id, sortis, get().catalogue));
     const gardees = construite ? sansLaScenePrecedente({ ...get(), sceneInstances }, sceneId) : { sceneInstances };
     const scene = garanti(sceneOuLOnEntre({ ...get(), ...gardees }, sceneId), sceneId, 'scène auteur d’arrivée');
     set((s) => ({
@@ -175,6 +182,8 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       campaignSceneId: target.id,
       enSceneDepuis: s.travelPlan ? null : s.gameTime,
     }));
+    poserLesInvocations();
+    if (sortis.length) get().ecrireAuJournal(sortis);
     if (target.startMessage) get().ecrireAuJournal(entreeDeNarration(dataLabel(target.startMessage.texte)));
     get().avancerLeTemps(TIME_COST.sceneTransition); // seam « tout est horodaté » : 0 en intérieur (paramétrable, #T2 extérieur/voyage)
     bus.emit(EVT.SCENE_DIRTY);
@@ -202,7 +211,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       compagnieDuGroupe, dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts, suiteDesBrouillons, creation,
     } = s;
     const groupe = premierJeuDuGroupe(s, s.party);
-    const compagnies = avecLaCompagnie(avecLaPosition(s, null).compagnies, s.compagnieDuGroupe, ({ travail: _travail, ...c }) => c);
+    const compagnies = avecLaCompagnie(avecLaPosition(s, null).compagnies, s.compagnieDuGroupe, ({ travail: _travail, ...c }) => c).map(({ maladiesDeLaRegion: _region, ...c }) => c);
     const journal = scene.startMessage ? [entreeDeNarration(dataLabel(scene.startMessage.texte))] : [];
     const capEntrant = start?.facing ?? spawnFacing(pos, rectJouable(scene));
     const debut = campaignStart(s.catalogue);

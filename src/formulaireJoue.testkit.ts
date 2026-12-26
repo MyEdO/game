@@ -247,10 +247,11 @@ function unionDuChoix(ancre: { noeud: unknown; donnee: unknown } | undefined, ch
  *  qu'il écrit et la valeur qu'il y pose, s'il emporte des champs (`emporte` : le retrait d'un élément de liste, son
  *  déplacement, le choix d'une autre variante d'union), à jouer après ceux qu'il emporte, et le jeu de REPLI d'une
  *  saisie de texte que le porteur refuse (`repli`, `valeurDeRepli`), et le jeu d'une autre valeur de sa saisie
- *  (`poser`). Le geste d'un élément de liste à son rang (`rang` : « Ajouter », « Retirer », « Monter ») écrit la liste
+ *  (`poser`). Le retrait d'un champ dont la seule autre valeur est la pressée (`retrait`) rouvre son offre : elle se
+ *  joue de nouveau sur le champ absent. Le geste d'un élément de liste à son rang (`rang` : « Ajouter », « Retirer », « Monter ») écrit la liste
  *  qui le porte, au chemin de celle-ci, sa valeur lue après lui ; l'ajout d'une clé à un record à clé ouverte (`cle`,
  *  la saisie de sa clé) écrit de même le record. */
-interface Offre { id: string; jeu: Jeu; saisie: string; chemin: Segment[]; valeur: unknown; emporte: boolean; rang?: true; cle?: true; ajoutsDeCles?: Jeu[]; repli?: Jeu; poser?: (valeur: unknown) => Jeu }
+interface Offre { id: string; jeu: Jeu; saisie: string; chemin: Segment[]; valeur: unknown; emporte: boolean; retrait?: true; rang?: true; cle?: true; ajoutsDeCles?: Jeu[]; repli?: Jeu; poser?: (valeur: unknown) => Jeu }
 
 /** Au plus autant de gestes joués : la boucle se termine même si un formulaire en ouvrait sans fin. */
 const GESTES_AU_PLUS = 4000;
@@ -312,7 +313,7 @@ function offres<S, Z, G extends { geste: string }>(banc: BancDuFormulaire<S, Z, 
       const ajoutsDeCles = ajoutDeCleDuRecord(e.id, ecrit, pose) ? e.valeurs.flatMap((v) =>
         !v.presse && v.refus === null && 'type' in v.jeu && v.jeu.type === 'valeur'
           && ajoutDeCleDuRecord(e.id, v.jeu.args[1], v.jeu.args[2]) ? [v.jeu] : []) : undefined;
-      return b ? [{ id: e.id, jeu: b.jeu, saisie: 'saisieChoix', chemin, valeur, emporte: e.id !== `valeur/${chemin.join('/')}`, ...(rang ? { rang: true as const } : {}), ...(ajoutsDeCles ? { ajoutsDeCles } : {}) }] : [];
+      return b ? [{ id: e.id, jeu: b.jeu, saisie: 'saisieChoix', chemin, valeur, emporte: e.id !== `valeur/${chemin.join('/')}`, ...(rang ? { rang: true as const } : pose === undefined ? { retrait: true as const } : {}), ...(ajoutsDeCles ? { ajoutsDeCles } : {}) }] : [];
     }
     if (e.type !== 'formulaire' || e.verbe !== 'valeur') return [];
     const [porteur, chemin, neuve, cle] = e.champs;
@@ -332,6 +333,11 @@ function offres<S, Z, G extends { geste: string }>(banc: BancDuFormulaire<S, Z, 
 /** La FORME d'une valeur : ses clés, pour un objet, chacun des `discriminants` avec sa valeur ; sinon son type. */
 const forme = (v: unknown, discriminants: ReadonlySet<string>): string =>
   Array.isArray(v) ? '[]' : estObjet(v) ? Object.keys(v).sort().map((k) => (discriminants.has(k) ? `${k}=${JSON.stringify(v[k])}` : k)).join(',') : typeof v;
+
+/** Les chemins (`a/b`) des clés que l'objet `a` porte, à une profondeur quelconque, et que `b` n'a pas : ce qu'une variante
+ *  courante plus riche que la neuve n'offre pas d'ajouter. */
+const clesDePlus = (a: unknown, b: unknown): string[] =>
+  !estObjet(a) || !estObjet(b) ? [] : Object.keys(a).flatMap((cle) => (cle in b ? clesDePlus(a[cle], b[cle]).map((c) => `${cle}/${c}`) : [cle]));
 
 /** L'empreinte d'une écriture de la valeur `valeur` portée par la saisie `saisie` au champ `champ` : sa forme, sous les
  *  `discriminants` des variantes déjà choisies dans la partie (`forme`). */
@@ -577,7 +583,7 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
         const libres = restantes.filter((o) => !jouees.has(marqueDe(o)));
         const variantes = explore ? libres.filter((o) => o.saisie === 'saisieChoix' && o.emporte && estLeChoixDUneVariante(o.id, o.chemin)) : [];
         const offre = variantes.reduce<Offre | undefined>((a, o) => (a && a.chemin.length <= o.chemin.length ? a : o), undefined)
-          ?? libres.find((o) => !o.emporte)
+          ?? libres.find((o) => !o.emporte && !o.retrait)
           ?? libres.reduce((a, o) => (o.chemin.length > a.chemin.length ? o : a), libres[0]);
         if (!offre) return s;
         jouees.add(marqueDe(offre));
@@ -585,7 +591,9 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
           s = jouerLesClesDuRecord(s, zones, offre, offre.ajoutsDeCles, out);
           break;
         }
-        const champ = explore ? champDe(s, offre.jeu, offre.chemin) : undefined;
+        // L'élément posé au rang d'une liste est un autre champ que la liste écrite vide à son choix.
+        const duChemin = explore ? champDe(s, offre.jeu, offre.chemin) : undefined;
+        const champ = duChemin !== undefined && offre.rang ? `${duChemin}${RANG}` : duChemin;
         const choixDeVariante = offre.emporte && offre.saisie === 'saisieChoix';
         // Sous un champ que dit le banc, une offre déjà jouée se lit à l'offre même : son geste ne s'en tire pas.
         if (champ !== undefined && !choixDeVariante && (!rejoueLesStructures || !ouvreDesChamps(offre.valeur)) &&
@@ -627,6 +635,7 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
         const refusee = refuse && isDeepStrictEqual(banc.document(s, geste), banc.document(relue, geste));
         const exemplaire = refusee ? exemplaireDe(s, offre, geste) : undefined;
         if ((refusee && !exemplaire) || (inchangee && offre.rang && offre.emporte)) deja.delete(cle);
+        if (offre.retrait && !inchangee) jouees.delete(marqueDe(offre));
         s = exemplaire ? ecrireLExemplaire(s, offre, geste, exemplaire, out) : relue;
         break;
       }
@@ -687,9 +696,11 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
       const charge = chargeDe(v);
       return clesFigees(charge ? [charge] : noeudsAuChoix, v);
     };
+    /** Deux variantes de mêmes clés se distinguent à celles où l'une porte un objet et l'autre un scalaire. */
     const formeDe = (v: unknown): string => {
       const charge = chargeDe(v);
-      return JSON.stringify([charge ? rangDu(charge) : identite, forme(v, new Set([discriminant, ...figeesDe(v)]))]);
+      const objets = !charge && estObjet(v) ? Object.keys(v).filter((cle) => estObjet(v[cle])).sort() : [];
+      return JSON.stringify([charge ? rangDu(charge) : identite, forme(v, new Set([discriminant, ...figeesDe(v)])), ...objets]);
     };
     /** Le choix de la variante `w` joué depuis `x`, ses clés figées (`clesFigees`) écrites avec lui. */
     const ecrireLaVariante = (x: S, w: Choix['valeurs'][number]): S => {
@@ -720,6 +731,13 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
           const tronquee = { oui: false, ...(charge === undefined ? {} : { avant: chemin.length }) };
           jouerLInspecteur(choisie, out, [branche], new Set([id]), tronquee);
           if (!tronquee.oui) explorees.add(variante);
+          const ailleurs = bouton.presse && charge === undefined ? offres.find((o) => o.bouton !== bouton) : undefined;
+          if (ailleurs) {
+            const quitte = ecrireLaVariante(s, ailleurs.bouton);
+            const vierge = choix(quitte, id).valeurs[valeurs.indexOf(bouton)];
+            const ajouts = vierge ? clesDePlus(valeur, valeurDe(vierge)).map((c) => branche + c) : [];
+            if (ajouts.length) jouerLInspecteur(ecrireLaVariante(quitte, vierge), out, ajouts, new Set([id]));
+          }
         }
       }
       // Les clés que le choix ne change pas depuis la quittée se changent depuis l'autre variante qui en change le plus.

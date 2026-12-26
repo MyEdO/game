@@ -1,16 +1,17 @@
 /**
  * Les issues de Test qu'un porteur peut décider, chacune une fois par séance (op passive `issueDeSeance`) ou sans compte (op
- * passive `reussiteDOffice`) : le Test visé, la source dont l'usage se compte (`usagesDeSeance`), et ce que la décision change
+ * passive `reussiteDOffice`), et la réussite acquise au prochain Test (`prochainTestDOffice`) : le Test visé, la source dont l'usage se compte (`usagesDeSeance`), et ce que la décision change
  * à un jet posé. L'issue se pose par la voie des jets forcés (`ForcedResolve.decidee`, verbe `deciderLIssue`).
  * LDB 10 l.1016-1020 ; CRB 021 l.514 ; HEPG 17 l.21 ; ADE3 16 l.19
  */
-import type { Combatant, ContexteDeTest } from './types';
+import type { ActiveEffect, Combatant, ContexteDeTest } from './types';
+import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { valeurSansTirage } from './formule';
 import type { CodexTarget } from './ruleRefs';
 import { contexteTenu, type IssueDecidee, type VerdictDuJet } from './tests';
-import { passifsPosesSur } from './suspension';
+import { effetsAgissants, passifsPosesSur } from './suspension';
 import { passiveMods } from './trauma';
 import { usagesDeSeancePris } from './usagesDeSeance';
 
@@ -34,8 +35,22 @@ export function issuesOffertes(c: Combatant, jet: { menace?: string; contexte?: 
     const dr = op.dr === undefined ? {} : { dr: valeurSansTirage(op.dr, c, cat) };
     return op.issues.map((issue) => ({ issue, de, avantLeJet: op.moment === 'avantLeJet', ...dr }));
   });
-  const dOffice = passifsPosesSur(c).some((op) => op.op === 'reussiteDOffice' && op.skills.some((id) => id === jet.skill));
+  const dOffice = passifsPosesSur(c).some((op) => op.op === 'reussiteDOffice' && !op.prochainTest && op.skills.some((id) => id === jet.skill));
   return dOffice ? [...deSeance, { issue: 'reussite', de: null, avantLeJet: false }] : deSeance;
+}
+
+/** La réussite que `c` tient de ses ops `reussiteDOffice` au `prochainTest`, quand ce Test est l'un d'eux : les effets qui la
+ *  portent, tous pris par lui, et le meilleur des DR figés à leur pose ; `null` sans elle. HEPG 47 l.175, l.181 */
+export function prochainTestDOffice(c: Combatant, jet: { skill?: RefDesignee; contexte?: ContexteDeTest }, cat: Catalogue): { effets: ActiveEffect[]; dr: number } | null {
+  const { skill } = jet;
+  const pris = effetsAgissants(c).flatMap((effet) => (effet.passive ?? []).flatMap((op) => {
+    if (op.op !== 'reussiteDOffice' || !op.prochainTest) return [];
+    const { dr, sauf, ouContexte } = op.prochainTest;
+    const deSesCompetences = !!skill && op.skills.some((id) => id === skill.id) && !sauf?.some((s) => refCouvre(s, skill));
+    if (typeof dr !== 'number' || (!deSesCompetences && !(ouContexte && contexteTenu(ouContexte, jet, cat)))) return [];
+    return [{ effet, dr }];
+  }));
+  return pris.length ? { effets: pris.map((p) => p.effet), dr: Math.max(...pris.map((p) => p.dr)) } : null;
 }
 
 /** L'issue décidée change-t-elle l'issue posée ? Elle la remplace, sans s'y ajouter. LDB 10 l.1020 */

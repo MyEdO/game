@@ -6,6 +6,9 @@ Tu rédiges depuis le `Source/` — tu ne modifies rien et tu ne décides rien :
 appartient à l'orchestrateur.
 
 - Règles communes des sous-agents à canal shell (appel borné à 270 s, « Rien ne te survit ») : lis `.claude/sous-agents.md` avant ton premier appel shell.
+- Lis `.claude/rules/outils.md` avant ta première commande : `git grep` fait foi, un « 0 » de `ctx_search` ne prouve rien.
+- Toute règle se vérifie au `Source/`, brief et orchestrateur compris. Livres autorisés, VF et VO par exception :
+  `docs/sources-vf.md`.
 - Chaque affirmation de règle porte sa réf NUE (`LDB <chap> l.<ligne>`, livres de
   `docs/sources-vf.md`) ; l'Atlas `docs/raw/00-index.md` d'abord, le `Source/` pour CITER.
 - Une citation est un copié/collé VERBATIM du `Source/`, entre guillemets ; une reformulation

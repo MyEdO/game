@@ -53,6 +53,8 @@ const [profilDEspece, especeDuProfil] = profils.flatMap((p) => {
   return sp && careersForSpecies(sp, false, cat).length > 1 ? [[p.id, sp] as const] : [];
 })[0];
 const [premiere, suivante] = careersForSpecies(especeDuProfil, false, cat);
+/** Celles de `carrieres` qui ouvrent un parcours : aucune n'en prolonge une autre. #7492 */
+const premieres = (carrieres: ReturnType<typeof careersForSpecies>) => carrieres.filter((c) => !c.prolonge);
 /** Les espèces que l'atelier offre au-delà de celles qu'offre une composition sans règle maison. */
 const sansRegle = new Set(especesOffertes(newDraft(0), composerLeJeu({ regles: {} })).map((sp) => sp.id));
 const peuplesDuBestiaire = especesOffertes(newDraft(0), cat).filter((sp) => !sansRegle.has(sp.id));
@@ -98,12 +100,12 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     montreLaFiche(racine, ent);
     expect(ecrite(racine)).toEqual(auNomDuNoyau(ent));
     cocher(racine, 'ignorer', true);
-    expect(cles(racine, 'carriere')).toHaveLength(careersForSpecies(especeDuProfil, true, cat).length);
+    expect(cles(racine, 'carriere')).toHaveLength(premieres(careersForSpecies(especeDuProfil, true, cat)).length);
   });
 
-  it('PNJ de carrière d’un profil sans espèce : les restrictions de race ignorées, toutes les carrières ouvertes (#6619)', () => {
+  it('PNJ de carrière d’un profil sans espèce : les restrictions de race ignorées, toutes les premières carrières ouvertes (#6619)', () => {
     const sansEspece = profils.find((p) => !especesDuProfil(personnageDuProfil(p.id)).length)!.id;
-    const toutes = careersForSpecies(undefined, true, cat);
+    const toutes = premieres(careersForSpecies(undefined, true, cat));
     const racine = page();
     choisir(racine, 'profil', sansEspece);
     presser(racine, 'mode', 'carriere');
