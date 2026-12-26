@@ -281,7 +281,7 @@ describe('recette du projet malepierre', () => {
   }, 60_000);
   it('la bande du joueur et la bande adverse, quinze contre quinze, se livrent bataille dans les ruines jusqu’à la victoire ou la défaite, les deux camps sur le plateau, et la partie revient de la sauvegarde', () => {
     expect(validateScene([sceneDuPaquet('ruines')]).filter((w) => w.level === 'error')).toEqual([]);
-    const { o, adversaire } = deuxBandes(1, [15, 15]);
+    const { o, adversaire } = deuxBandes(2, [15, 15]);
     try {
       const groupe = o.partie.etat().party.map((h) => h.id);
       const issue = livrerBataille(o, adversaire);
