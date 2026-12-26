@@ -45,7 +45,7 @@ import {
 } from '../../engine/combat';
 import { talentDamageBonus } from '../../engine/combatFeatures/dispatch';
 import { armeSousLaConsequence, effectiveWeaponDamage, supplementDeLaFrappe } from '../../engine/weaponDamage';
-import { degatsDuProjectile, missileDamage, sortDesVoisins, sortDuProjectile, toucheParLIncantation } from '../../engine/magic';
+import { castLandProbability, degatsDuProjectile, focalisationTestee, missileDamage, sortDesVoisins, sortDuProjectile, toucheParLIncantation } from '../../engine/magic';
 import { garanti } from '../../lib/garanti';
 import { maxBy } from '../../engine/pick';
 import { overcastSourceOf } from '../../engine/overcast';
@@ -136,6 +136,7 @@ import {
   type ObjetVise,
   gabaritDObjet,
   profilDArmeDuGabarit,
+  recomputeLoadout,
 } from '../../engine/items';
 import { detruitSonObjet, objetsDuSort } from '../../engine/objetsDuSort';
 import { memoParIdentite } from '../../lib/memoParIdentite';
@@ -163,14 +164,14 @@ import { sansEsquive } from '../../engine/jambes';
 import { attackHasKeyword } from '../../engine/mitigation';
 import { PSY } from '../../engine/psych/registry';
 import { isFrenzied, isFrenzyCapable } from '../../engine/psychology';
-import { estMagique } from '../../engine/qualities/dispatch';
+import { attackDRAdjust, estMagique, parryDRAdjust, qualityDamageStep, vsDefenseDRAdjust } from '../../engine/qualities/dispatch';
 import { wardSaves } from '../../engine/traits/dispatch';
 import { applyActiveEffect } from '../../engine/effetsActifs';
 import { effectivelyHostile } from '../../engine/relations';
 import { RefIrresoluble, spawnEnemy } from './spawn';
 import { sourceSansDe } from '../rollSeam';
 import { effectSourcesOf } from '../triggeredEffects';
-import { MESURE_DES_OPS, POIDS_DU_MOUVEMENT, type MesureDOp, type Mesurage } from './mesureDesOps';
+import { MESURE_DES_OPS, POIDS_DE_LINCANTATION, POIDS_DU_MOUVEMENT, type MesureDOp, type Mesurage } from './mesureDesOps';
 import { effectiveMovement } from '../../engine/encumbrance';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -179,6 +180,8 @@ type ManeuverDef = EntreeDuDataset<'maneuvers'>;
 
 /** DR moyen prudent injecté dans l'espérance d'une touche (l'espérance d'un DR ≥ 0 sur une réussite). */
 const AVG_DR = 1;
+/** Le dé moyen des unités du jet de toucher. LDB 62 l.244, l.266 */
+const UNITES_MOYENNES = 4.5;
 /** DR MÉDIAN supposé pour l'échelle « +N DR » d'une op de sort scorée hors jet (PerSL), quel que soit le Test qu'elle lit. */
 const MED_DR = 2;
 /** Les DR que reçoit `applyOps`, celui de l'auteur compris (`OpsCtx.jetDeLAuteur`). */
@@ -203,8 +206,8 @@ export type OptionsDeLaFrappe = AttackModOpts & { gratuite?: true; monture?: rea
 
 /** La cible du Test d'attaque attendu, sources d'Avantage comprises, et ce que la fiche de l'attaquant y apporte
  *  (`modulationDeLaFiche`, `null` si elle l'impose raté) ; `null` sur une valeur indéfinie. */
-function attaqueAttendue(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue): { cible: Cible; modulation: ModulationDuJet | null } | null {
-  const val = combatValue(attacker, opts.kind, weapon, cat);
+function attaqueAttendue(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue, lieu?: Lieu): { cible: Cible; modulation: ModulationDuJet | null } | null {
+  const val = uneFoisParDecision([attacker], ['valeur', opts.kind, weapon], { lieu }, () => combatValue(attacker, opts.kind, weapon, cat));
   const m = attackModifiers(attacker, target, weapon, opts, cat);
   const targetVal = finite(val + combineMods(m.mods, cat), NaN);
   if (!Number.isFinite(targetVal)) return null;
@@ -239,11 +242,11 @@ export function expectedDamage(attacker: Combatant, target: Combatant, weapon: W
 }
 
 /** `expectedDamage` ; `nu` : sans le mal des effets à la touche. */
-function coupAttendu(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue, nu: boolean): number {
-  const attaque = attaqueAttendue(attacker, target, weapon, opts, cat);
+function coupAttendu(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue, nu: boolean, lieu?: Lieu): number {
+  const attaque = attaqueAttendue(attacker, target, weapon, opts, cat, lieu);
   if (!attaque) return NaN;
-  const chance = (opts.kind === 'melee' ? chanceEnMelee(attacker, target, weapon, attaque, cat) : chancesDeToucher(attaque, cat)) * chanceDePasserLesSauvegardes(attacker, target, weapon, cat);
-  const blessures = blessuresDUneTouche(attacker, target, weapon, attaque.modulation?.solde ?? 0, cat, opts.gratuite);
+  const chance = (opts.kind === 'melee' ? chanceEnMelee(attacker, target, weapon, attaque, cat, lieu) : chancesDeToucher(attaque, cat)) * chanceDePasserLesSauvegardes(attacker, target, weapon, cat);
+  const blessures = blessuresDUneTouche(attacker, target, weapon, attaque.modulation?.solde ?? 0, cat, opts.gratuite, lieu);
   return chance * (blessures + (nu || !chance ? 0 : malALaTouche(attacker, target, weapon, blessures, opts, cat)));
 }
 
@@ -276,30 +279,31 @@ function issuesDuDe(cible: Cible, modulation: ModulationDuJet, cat: Catalogue): 
 }
 
 /** Les défenses de `cible` contre l'arme de mêlée `weapon` : la Parade et l'Esquive, à leur cible modifiée. CRB 021 l.9 */
-function defensesAttendues(cible: Combatant, weapon: Weapon, cat: Catalogue): { base: number; issues: readonly PartDuDe[] }[] {
+function defensesAttendues(cible: Combatant, weapon: Weapon, cat: Catalogue, lieu?: Lieu): { base: number; issues: readonly PartDuDe[] }[] {
   return (sansEsquive(cible) ? ['parade'] as const : ['parade', 'esquive'] as const).flatMap((mode) => {
     const parante = mode === 'parade' ? defaultParryWeapon(cible, cat) : undefined;
     const m = defenseTargetMods(cible, mode, undefined, parante, weapon, cat);
-    const valeur = defenseValue(cible, mode, parante, undefined, cat) + combineMods(m.mods, cat);
+    const [seule, base] = uneFoisParDecision([cible], ['defense', mode], { lieu }, () => [defenseValue(cible, mode, parante, undefined, cat), defenseBaseValue(cible, mode, parante, undefined, cat)]);
+    const valeur = seule + combineMods(m.mods, cat);
     if (!Number.isFinite(valeur)) return [];
     const duTest = (mode === 'parade' ? cibleDuJetDeCombat : cibleDuTest)(valeur, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR));
-    const visee = m.sources.reduce(avecSource, duTest);
+    const visee = avecDR(m.sources.reduce(avecSource, duTest), vsDefenseDRAdjust(weapon, cat) + (mode === 'parade' ? parryDRAdjust(parante, weapon, cat) : 0));
     const modulation = modulationDeLaFiche(cible, { teste: mode === 'parade' ? attackTestOf(cible, parante, 'melee', { enOpposition: true, cat }) : { skill: ESQUIVE }, enDefense: true }, visee, cat);
-    return modulation ? [{ base: defenseBaseValue(cible, mode, parante, undefined, cat), issues: issuesDuDe(visee, modulation, cat) }] : [];
+    return modulation ? [{ base, issues: issuesDuDe(visee, modulation, cat) }] : [];
   });
 }
 
 /** La chance qu'un coup de mêlée passe la meilleure des défenses de sa cible au Test opposé ; acquise contre qui ne se défend
  *  pas. LDB 12 l.160 ; LDB 13 l.161-167 ; CRB 036 l.183 */
-function chanceEnMelee(attacker: Combatant, target: Combatant, weapon: Weapon, attaque: NonNullable<ReturnType<typeof attaqueAttendue>>, cat: Catalogue): number {
+function chanceEnMelee(attacker: Combatant, target: Combatant, weapon: Weapon, attaque: NonNullable<ReturnType<typeof attaqueAttendue>>, cat: Catalogue, lieu?: Lieu): number {
   if (!attaque.modulation) return 0;
   if (isHelplessTarget(target, cat)) return 1;
   const policy = getTestPolicy(cat);
-  const base = combatBaseValue(attacker, 'melee', weapon, { cat });
-  const coups = issuesDuDe(avecDR(attaque.cible, psychDRAdjust(attacker, target, cat)), attaque.modulation, cat);
+  const base = uneFoisParDecision([attacker], ['base', weapon], { lieu }, () => combatBaseValue(attacker, 'melee', weapon, { cat }));
+  const coups = issuesDuDe(avecDR(attaque.cible, psychDRAdjust(attacker, target, cat) + attackDRAdjust(weapon, false, cat)), attaque.modulation, cat);
   const contre = (defense: ReturnType<typeof defensesAttendues>[number]): number => coups.reduce((n, coup) => n + coup.part * defense.issues.reduce((k, d) =>
     k + (resolveOpposed({ ...coup.issue, base }, { ...d.issue, base: defense.base }, policy).attackerWins ? d.part : 0), 0), 0);
-  const chances = defensesAttendues(target, weapon, cat).map(contre);
+  const chances = uneFoisParDecision([target], ['defenses', weapon], { lieu }, () => defensesAttendues(target, weapon, cat, lieu)).map(contre);
   return chances.length ? Math.min(...chances) : chancesDeToucher(attaque, cat);
 }
 
@@ -316,9 +320,11 @@ function malALaTouche(attacker: Combatant, target: Combatant, weapon: Weapon, bl
 
 /** Les Blessures d'un coup MOYEN qui touche, son jet au solde d'Avantage `solde`, à la part de Taille d'une attaque
  *  `gratuite` ou non ; NaN sans Dégâts lisibles. */
-function blessuresDUneTouche(attacker: Combatant, target: Combatant, weapon: Weapon, solde: number, cat: Catalogue, gratuite?: true): number {
-  const { bf, passif } = forceDuPorteur(attacker, cat);
-  const totalDamage = finite(effectiveWeaponDamage(weapon, { bf: Number.isFinite(bf) ? bf : 0, passif }, cat) + AVG_DR + psychDRAdjust(attacker, target, cat)
+function blessuresDUneTouche(attacker: Combatant, target: Combatant, weapon: Weapon, solde: number, cat: Catalogue, gratuite?: true, lieu?: Lieu): number {
+  const { bf, passif } = uneFoisParDecision([attacker], ['forceDuPorteur'], { lieu }, () => forceDuPorteur(attacker, cat));
+  const dr = AVG_DR + psychDRAdjust(attacker, target, cat) + attackDRAdjust(weapon, true, cat);
+  const { dmgDR, bonus: deLArme } = qualityDamageStep(weapon, { effDR: dr, units: UNITES_MOYENNES, charged: !!attacker.chargedThisTurn, coup: { attaquant: attacker, cible: target } }, [], cat);
+  const totalDamage = finite(effectiveWeaponDamage(weapon, { bf: Number.isFinite(bf) ? bf : 0, passif }, cat) + dmgDR + deLArme
     + talentDamageBonus(attacker, weapon, circonstancesDe(attacker, target, solde, weapon), cat), NaN);
   if (!Number.isFinite(totalDamage)) return NaN;
   const taille = partDeTailleDuCoup(attacker, target, weapon, { sb: Number.isFinite(bf) ? bf : 0, size: attacker.size, gratuite }, cat);
@@ -511,7 +517,8 @@ export function spellTargetHarm(caster: Combatant, target: Combatant, spell: Spe
   const ctx: OpEvalCtx = { refEnemy: null, horizon: horizonDuSort(spell, caster, HORIZON_DE_BENEFICE, cat), catalogue: cat, drDOption, lieu, sourceSpellId: spell.id };
   const { effects } = sortDecide(caster, sortDeplie(caster, spell, target, cat, drs), [target], ctx);
   const frappe = missileComponent(caster, target, spell, cat, drs);
-  return frappe + Math.max(0, -bienfaitDesEffets(caster, target, effects, { ...ctx, ...faitsDeLaFrappe(frappe) }, 'cible'));
+  const touchee = { ...ctx, ...faitsDeLaFrappe(frappe) };
+  return frappe + Math.max(0, -bienfaitDesEffets(caster, target, issuesDesEffets(caster, target, effects, touchee), touchee, 'cible'));
 }
 
 /** Les faits que lisent les Conditions d'un effet après un Projectile qui fait perdre `blessures`. */
@@ -519,10 +526,10 @@ const faitsDeLaFrappe = (blessures: number): Pick<OpEvalCtx, 'touche'> =>
   (blessures > 0 ? { touche: { woundsDealt: Math.round(blessures), blessuresRecues: Math.round(blessures) } } : {});
 
 /** MAL des ops `ops` de `caster` sur UNE cible (Blessures-équivalent) : ce que lui coûtent, jouées ensemble, celles qui ne la
- *  servent pas ; `indice` : celui de la manœuvre qui les joue (`{indiceOf}`). */
-export function harmOfOps(caster: Combatant, target: Combatant, ops: readonly GameOp[], cat: Catalogue, indice: number | undefined = undefined, drDOption: number = MED_DR): number {
-  return malDesOps(caster, target, ops, { refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, drDOption, indice });
-}
+ *  servent pas ; `lieu` : le monde et le lieu que lisent leurs Conditions ; `indice` : celui de la manœuvre qui les joue
+ *  (`{indiceOf}`). */
+export const harmOfOps = (caster: Combatant, target: Combatant, ops: readonly GameOp[], cat: Catalogue, lieu: Lieu | undefined, indice?: number): number =>
+  malDesOps(caster, target, ops, { refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, lieu, indice });
 
 /** `harmOfOps` sous `ctx`. */
 const malDesOps = (caster: Combatant, target: Combatant, ops: readonly GameOp[], ctx: OpEvalCtx): number =>
@@ -530,13 +537,13 @@ const malDesOps = (caster: Combatant, target: Combatant, ops: readonly GameOp[],
 
 /** Mal de la touche de la manœuvre `def` sur `target`, à l'Indice `indice`. Lu par la valeur d'une manœuvre de zone et par la
  *  létalité d'une touche suspendue. */
-export const malDeLaManoeuvre = (attacker: Combatant, def: Pick<ManoeuvreComposee, 'effects'>, target: Combatant, indice: number, cat: Catalogue): number =>
-  harmOfOps(attacker, target, (def.effects ?? []).flatMap((e) => spellEffectOps(e.flow)), cat, indice);
+export const malDeLaManoeuvre = (attacker: Combatant, def: Pick<ManoeuvreComposee, 'effects'>, target: Combatant, indice: number, cat: Catalogue, lieu: Lieu | undefined): number =>
+  harmOfOps(attacker, target, (def.effects ?? []).flatMap((e) => spellEffectOps(e.flow)), cat, lieu, indice);
 
 /** Mal de la fumée que pose la manœuvre `def` sur `target` qui s'y trouve : un contrôle mineur, et sa Suffocation. LDB 85 l.329 ;
  *  CRB 115 l.48 */
-export const malDeLaFumee = (attacker: Combatant, def: Pick<ManoeuvreComposee, 'suffocation'>, target: Combatant, cat: Catalogue): number =>
-  1 + (def.suffocation ? harmOfOps(attacker, target, [{ op: 'suffocate', durationRounds: 1 }], cat) : 0);
+export const malDeLaFumee = (attacker: Combatant, def: Pick<ManoeuvreComposee, 'suffocation'>, target: Combatant, cat: Catalogue, lieu: Lieu | undefined): number =>
+  1 + (def.suffocation ? harmOfOps(attacker, target, [{ op: 'suffocate', durationRounds: 1 }], cat, lieu) : 0);
 
 /** Les Blessures qu'un soin des `ops` rendrait à `subject` au-delà de celles qui lui manquent. */
 export function soinPerdu(ops: readonly GameOp[], subject: Combatant, cat: Catalogue): number {
@@ -550,8 +557,8 @@ export function bestAttackEV(c: Combatant, foe: Combatant | null, cat: Catalogue
 }
 
 /** Le meilleur coup attendu de `c` sur `foe`, d'une `sorte` d'arme ou de toutes, sans ses effets à la touche s'il est `nu`. */
-const meilleurCoup = (c: Combatant, foe: Combatant, cat: Catalogue, { sorte, nu = false }: { sorte?: 'melee' | 'distance'; nu?: boolean } = {}): number =>
-  Math.max(0, ...(c.weapons ?? []).filter((w) => !sorte || w.type === sorte).map((w) => finite(coupAttendu(c, foe, w, { kind: w.type }, cat, nu), 0)));
+const meilleurCoup = (c: Combatant, foe: Combatant, cat: Catalogue, { sorte, nu = false, lieu }: { sorte?: 'melee' | 'distance'; nu?: boolean; lieu?: Lieu } = {}): number =>
+  Math.max(0, ...(c.weapons ?? []).filter((w) => !sorte || w.type === sorte).map((w) => finite(coupAttendu(c, foe, w, { kind: w.type }, cat, nu, lieu), 0)));
 
 /** Clone PROFOND de `c` avec `ops` appliquées (charMod/augment/octroi/pose…) — déterministe, chaque dé demandé lu à sa
  *  face `naturel`, la moyenne par défaut. Sert la force que des ops donnent ou ôtent (`forceEnCombat`) et la frappe espérée
@@ -578,27 +585,60 @@ export function cloneSousLesOps(
 const attaquesDeFrenesie = (c: Combatant, cat: Catalogue): number =>
   (isFrenzied(c) || isFrenzyCapable(c, cat) ? (entreeDe('psychologies', PSY.frenesie, cat)?.passive ?? []).filter((o) => o.op === 'grantFreeAttack').length : 0);
 
-/** Ce que vaut par Round une fiche face à un adversaire : son meilleur coup donné, celui qu'elle reçoit de lui en moins, et son
- *  Mouvement. */
+/** Le poids par Round d'une incantation sûre de réussir : `POIDS_DE_LINCANTATION` la compte à une chance sur deux. */
+const FORCE_DUNE_INCANTATION_ACQUISE = 2 * POIDS_DE_LINCANTATION;
+
+/** Ce que vaut par Round l'incantation de `c` : la chance moyenne de lancer le Sort le plus facile de chacun de ses Domaines,
+ *  de moitié celle de le focaliser quand il l'est, au poids d'une incantation à une chance sur deux. LDB 46 l.22-24, l.130 */
+function forceDeLIncantation(c: Combatant, cat: Catalogue): number {
+  const faciles = new Map<string | undefined, SpellData>();
+  for (const id of c.spells ?? []) {
+    const sort = entreeDe('spells', id, cat);
+    if (!sort || sort.isRitual) continue;
+    const facile = faciles.get(sort.domainId?.id);
+    if (!facile || (sort.cn ?? 0) < (facile.cn ?? 0)) faciles.set(sort.domainId?.id, sort);
+  }
+  const chances = [...faciles.values()].map((sort) => {
+    const incante = castLandProbability(c, sort, { env: {} }, cat);
+    const skill = sort.cn ? focalisationTestee(c, sort, cat) : null;
+    return skill ? (incante + chanceDuTest({ skill }, c, c, 'intermediaire', cat)) / 2 : incante;
+  });
+  return chances.length ? FORCE_DUNE_INCANTATION_ACQUISE * chances.reduce((n, p) => n + p, 0) / chances.length : 0;
+}
+
+/** Ce que vaut par Round une fiche face à un adversaire : son meilleur coup donné ou son incantation, le coup qu'elle reçoit de
+ *  lui en moins, et son Mouvement. */
 function forceEnCombat(c: Combatant, adverse: Combatant, ctx: OpEvalCtx, cat: Catalogue): number {
-  const nu = ctx.coupNu;
+  const { coupNu: nu, lieu } = ctx;
   const { interdit } = conditionGating(c, cat);
-  const sien = Math.max(0, ...(['melee', 'distance'] as const).filter((sorte) => !interdit.has(sorte)).map((sorte) => meilleurCoup(c, adverse, cat, { sorte, nu })));
-  return (canTakeAction(c, cat) ? (1 + attaquesDeFrenesie(c, cat)) * sien : 0) - meilleurCoup(adverse, c, cat, { nu }) + POIDS_DU_MOUVEMENT * finite(effectiveMovement(c, cat), 0);
+  const sien = (): number => {
+    const coup = Math.max(0, ...(['melee', 'distance'] as const).filter((sorte) => !interdit.has(sorte)).map((sorte) => meilleurCoup(c, adverse, cat, { sorte, nu, lieu })));
+    return coup < FORCE_DUNE_INCANTATION_ACQUISE ? Math.max(coup, forceDeLIncantation(c, cat)) : coup;
+  };
+  return (canTakeAction(c, cat) ? (1 + attaquesDeFrenesie(c, cat)) * sien() : 0) - meilleurCoup(adverse, c, cat, { nu, lieu }) + POIDS_DU_MOUVEMENT * finite(effectiveMovement(c, cat), 0);
 }
 
-/** Les forces des fiches telles qu'elles sont, par décision : celle que nomme le lieu lu pour elle (`OpEvalCtx.lieu`). */
-const forcesDeLaDecision = new WeakMap<Lieu, Map<Combatant, Map<Combatant, number>>>();
+/** Ce que chaque décision a déjà mesuré : le rang de chaque fiche lue, et chaque mesure sous les rangs de ses fiches et ce qu'elle
+ *  lit d'autre ; la décision est celle que nomme le lieu lu pour elle (`OpEvalCtx.lieu`). */
+const forcesDeLaDecision = memoParIdentite((_lieu: Lieu) => ({ rangs: new Map<Combatant, number>(), mesures: new Map<string, unknown>() }));
 
-/** La force de la fiche `c` telle qu'elle est, mesurée une fois par décision. */
-function forceActuelle(c: Combatant, adverse: Combatant, ctx: OpEvalCtx, cat: Catalogue): number {
-  if (!ctx.lieu) return forceEnCombat(c, adverse, ctx, cat);
-  const forces = forcesDeLaDecision.get(ctx.lieu) ?? new Map<Combatant, Map<Combatant, number>>();
-  const siennes = forces.get(c) ?? new Map<Combatant, number>();
-  const force = siennes.get(adverse) ?? forceEnCombat(c, adverse, ctx, cat);
-  forcesDeLaDecision.set(ctx.lieu, forces.set(c, siennes.set(adverse, force)));
-  return force;
+/** `mesurer`, une fois par décision pour ces `fiches` et ce que `lu` nomme. */
+function uneFoisParDecision<T>(fiches: readonly Combatant[], lu: readonly unknown[], { lieu }: Pick<OpEvalCtx, 'lieu'>, mesurer: () => T): T {
+  if (!lieu) return mesurer();
+  const { rangs, mesures } = forcesDeLaDecision(lieu);
+  for (const c of fiches) if (!rangs.has(c)) rangs.set(c, rangs.size);
+  const cle = JSON.stringify([...fiches.map((c) => rangs.get(c)), ...lu]);
+  if (!mesures.has(cle)) mesures.set(cle, mesurer());
+  return mesures.get(cle) as T;
 }
+
+/** Ce que lit une Condition jugée sur `sujet` sous un effet d'`auteur`, aux `faits` de son issue (`combatConditionCtx`). */
+const ceQueLitUneCondition = (sujet: Combatant, auteur: Combatant, faits: DrsDesOps & OpEvalCtx['touche'], ctx: Pick<OpEvalCtx, 'lieu'>, cat: Catalogue): ConditionCtx =>
+  uneFoisParDecision([sujet, auteur], ['condition', faits], ctx, () => combatConditionCtx(sujet, { ...faits, caster: auteur, catalogue: cat }, ctx.lieu));
+
+/** La force de la fiche `c` telle qu'elle est. */
+const forceActuelle = (c: Combatant, adverse: Combatant, ctx: OpEvalCtx, cat: Catalogue): number =>
+  uneFoisParDecision([c, adverse], ['force', ctx.coupNu], ctx, () => forceEnCombat(c, adverse, ctx, cat));
 
 /** L'adversaire de référence de `sujet` sous un effet de `auteur` : l'auteur pour qui lui est hostile, sinon celui de la
  *  décision. */
@@ -623,12 +663,18 @@ function blessuresGagnees(clone: Combatant, sujet: Combatant, cat: Catalogue): n
 function gainDeLaFiche(auteur: Combatant, sujet: Combatant, effets: readonly { op: GameOp; rounds: number }[], ctx: OpEvalCtx, cat: Catalogue): number {
   if (!effets.length) return 0;
   const adverse = adverseDe(auteur, sujet, ctx, cat);
+  return uneFoisParDecision([auteur, sujet, adverse], ['gain', effets, ctx.sourceSpellId, ctx.formeChoisie, ctx.drDOption, ctx.passifs, ctx.coupNu], ctx, () => gainSousLesEffets(auteur, sujet, adverse, effets, ctx, cat));
+}
+
+/** `gainDeLaFiche` face à `adverse`. */
+function gainSousLesEffets(auteur: Combatant, sujet: Combatant, adverse: Combatant, effets: readonly { op: GameOp; rounds: number }[], ctx: OpEvalCtx, cat: Catalogue): number {
   const avant = forceActuelle(sujet, adverse, ctx, cat);
   const source: EffectSource | undefined = ctx.sourceSpellId ? { kind: 'sort', id: ctx.sourceSpellId } : undefined;
   let total = 0, passes = 0;
   for (const rounds of [...new Set(effets.map((e) => e.rounds))].sort((a, b) => a - b)) {
     const encore = effets.filter((e) => e.rounds >= rounds).map((e) => e.op);
     const clone = cloneSousLesOps(sujet, ctx.passifs ? [] : encore, source, cat, { ...drsAttendus(ctx), formeChoisie: ctx.formeChoisie, sourceSpellId: ctx.sourceSpellId, auteur, victime: adverse, rounds });
+    if (clone.loadouts && encore.some(({ op }) => op === 'maxWeaponHands')) recomputeLoadout(clone, cat);
     if (ctx.passifs) applyActiveEffect(clone, { label: '', bonus: 0, duration: { scale: 'permanent' }, passive: encore as OpPassive[] }, [], cat);
     const apres = forceEnCombat(clone, adverse, ctx, cat);
     total += (rounds - passes) * (apres - avant) + (passes === 0 ? blessuresGagnees(clone, sujet, cat) : 0);
@@ -666,14 +712,15 @@ function mesurage(auteur: Combatant, sujet: Combatant, rounds: number, ctx: OpEv
   return {
     auteur, sujet, adverse, rounds, cat, arrivee: ctx.arrivee ?? 0,
     attendu: (f, parDR) => finite(formulaExpectation(f, auteur, cat, sujet, ctx.indice), 0) + slBonus(drs, parDR),
-    coup: (de, sur, sorte) => meilleurCoup(de, sur, cat, { sorte, nu: ctx.coupNu }),
+    coup: (de, sur, sorte) => uneFoisParDecision([de, sur], ['coup', sorte, ctx.coupNu], ctx, () => meilleurCoup(de, sur, cat, { sorte, nu: ctx.coupNu, lieu: ctx.lieu })),
     degats: (op) => damageOpOutput(op, auteur, sujet, cat, drs, ctx.indice, entreeDe('spells', ctx.sourceSpellId, cat)),
     desOps: (ops, qui = sujet) => bienfaitDesOps(auteur, qui, ops, sur(qui)),
     desPassifs: (passifs, qui = sujet) => bienfaitDesOps(auteur, qui, passifs, { ...sur(qui), passifs: true }),
     surLaFiche: (op) => gainDeLaFiche(auteur, sujet, [{ op, rounds }], ctx, cat),
-    duFlow: (flow, on, cible) => bienfaitDuFlow(sujet, flow, on, cible, { ...durant, refEnemy: adverse }),
+    duFlow: (flow, on, cible, blessures = 0) => bienfaitDuFlow(sujet, flow, on, cible, { ...durant, refEnemy: adverse, ...faitsDeLaFrappe(Math.ceil(blessures)) }),
     reussite: (test, jeteur, difficulty) => chanceDuTest(test, jeteur, auteur, difficulty, cat),
-    tient: (si) => evalCondition(si, combatConditionCtx(sujet, { ...drs, caster: auteur, catalogue: cat }, ctx.lieu), cat),
+    tient: (si) => evalCondition(si, ceQueLitUneCondition(sujet, auteur, drs, ctx, cat), cat),
+    dansLeNoir: () => ctx.lieu?.duCorps(sujet).eclairage === 'noir',
     invocation: (op) => summonValue(op, auteur, ctx, cat),
     sansLesMalefices: () => {
       const libere = structuredClone(sujet);
@@ -775,14 +822,14 @@ function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 're
     return [{ flow: optionsAdmises(n.options, auteur, cible, cat, plateau.lieu).find(payable)?.flow, poids: 1 }];
   }
   if (n.kind === 'repeter') return [{ flow: { kind: 'sequence', etapes: passagesDuFlow(n, valeurAuDR(n.fois, auteur, drsMedians(cat), cat)) }, poids: 1 }];
-  const cc = combatConditionCtx(cible, { ...drsMedians(cat), ...plateau.touche, caster: auteur, catalogue: cat }, plateau.lieu);
+  const cc = ceQueLitUneCondition(cible, auteur, { ...drsMedians(cat), ...plateau.touche }, plateau, cat);
   if (n.kind === 'si') return [{ flow: evalCondition(n.condition, cc, cat) ? n.alors : n.sinon, poids: 1 }];
   const jeteur = jeteurDuTest(n.test, cible, auteur);
   const { joue, difficulty } = resoudreFlowTest(n.test, { cc, sujet: jeteur, catalogue: cat });
   if (!joue) return [{ flow: undefined, poids: 1 }];
   const chance = chanceDuTest(n.test, jeteur, auteur, difficulty, cat);
   const duSien = jeteur.id === auteur.id;
-  const ccDeLEchec = combatConditionCtx(cible, { ...drsMedians(cat), ...plateau.touche, issue: issueDeMarge(-MED_DR), caster: auteur, catalogue: cat }, plateau.lieu);
+  const ccDeLEchec = ceQueLitUneCondition(cible, auteur, { ...drsMedians(cat), ...plateau.touche, issue: issueDeMarge(-MED_DR) }, plateau, cat);
   const echec = litLeDRDuTest(n.echec) ? reecrireFlow(n.echec as FlowDeSort, brancheOuverte(ccDeLEchec, cat)) as Flow : n.echec;
   return [{ flow: n.reussite, poids: chance, defavorable: !duSien }, { flow: echec, poids: 1 - chance, defavorable: duSien }];
 }
@@ -927,7 +974,8 @@ function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant
   const signe = (c: Combatant): number => (effectivelyHostile(caster, c) ? 1 : -FRIENDLY_FIRE_AVERSION);
   let total = suites.souffle ?? 0;
   if (spell.voisins) for (const v of suites.voisins ?? []) {
-    total += signe(v) * spellTargetHarm(caster, v, sortDesVoisins(spell, spell.voisins), cat, undefined, lieu);
+    const sort = sortDesVoisins(spell, spell.voisins);
+    total += signe(v) * uneFoisParDecision([caster, v], ['mal', sort], { lieu }, () => spellTargetHarm(caster, v, sort, cat, undefined, lieu));
   }
   const chaine = spellOps(spell.effects, 'caster').find((o): o is Extract<GameOp, { op: 'chain' }> => o.op === 'chain');
   if (!chaine || !suites.rebond) return total;
@@ -947,14 +995,14 @@ function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant
   return total;
 }
 
-/** Le bienfait pour qui les subit des effets `flow` de `caster` sur `sujet`, chaque issue à sa chance : ceux de sa `passe` de cible, ou
- *  de celle du lanceur. */
-function bienfaitDesEffets(caster: Combatant, sujet: Combatant, flow: FlowDeSort | undefined, ctx: OpEvalCtx, passe: 'cible' | 'lanceur'): number {
-  const cat = catalogueDu(ctx);
-  const qui = passe === 'lanceur' ? caster : sujet;
-  return issuesDeLaManoeuvre({ effects: [{ on: 'victime', flow: (flow ?? EMPTY_FLOW) as Flow }] }, caster, sujet, elanDe(caster), cat, ctx)
-    .reduce((n, { poids, ops }) => n + poids * bienfaitDesOps(caster, qui, ops.filter((o) => o.duLanceur === (passe === 'lanceur')).map((o) => o.op), ctx), 0);
-}
+/** Les issues des effets `flow` de `caster` sur `sujet`. */
+const issuesDesEffets = (caster: Combatant, sujet: Combatant, flow: FlowDeSort | undefined, ctx: OpEvalCtx): ReturnType<typeof issuesDeLaManoeuvre> =>
+  issuesDeLaManoeuvre({ effects: [{ on: 'victime', flow: (flow ?? EMPTY_FLOW) as Flow }] }, caster, sujet, elanDe(caster), catalogueDu(ctx), ctx);
+
+/** Le bienfait pour qui les subit des `issues` des effets de `caster` sur `sujet`, chacune à sa chance : ceux de leur `passe` de
+ *  cible, ou de celle du lanceur. */
+const bienfaitDesEffets = (caster: Combatant, sujet: Combatant, issues: ReturnType<typeof issuesDeLaManoeuvre>, ctx: OpEvalCtx, passe: 'cible' | 'lanceur'): number =>
+  issues.reduce((n, { poids, ops }) => n + poids * bienfaitDesOps(caster, passe === 'lanceur' ? caster : sujet, ops.filter((o) => o.duLanceur === (passe === 'lanceur')).map((o) => o.op), ctx), 0);
 
 /** Valeur des effets `flow` joués par `caster` sur `sujets`, ses ops « au lanceur » et ses répartitions comptées une fois : le
  *  bienfait de chacun, compté en moins sur un adversaire. #6035 */
@@ -966,15 +1014,16 @@ function valeurDesEffets(caster: Combatant, flow: FlowDeSort | undefined, sujets
     if (n.effets) raw += valeurDeLaRepartition(caster, { ...n, effets: n.effets }, sujets, opCtx);
     return EMPTY_FLOW;
   });
-  return sujets.reduce((n, s) => n + (effectivelyHostile(caster, s) ? -1 : 1) * bienfaitDesEffets(caster, s, parCible, opCtx, 'cible'), raw)
-    + bienfaitDesEffets(caster, sujets[0] ?? caster, parCible, opCtx, 'lanceur');
+  const issues = sujets.map((s) => issuesDesEffets(caster, s, parCible, opCtx));
+  return sujets.reduce((n, s, i) => n + (effectivelyHostile(caster, s) ? -1 : 1) * bienfaitDesEffets(caster, s, issues[i], opCtx, 'cible'), raw)
+    + bienfaitDesEffets(caster, sujets[0] ?? caster, issues[0] ?? issuesDesEffets(caster, caster, parCible, opCtx), opCtx, 'lanceur');
 }
 
 /** Les effets `flow` tels qu'une cible `sujet` désignée par `caster` les reçoit : ses choix tranchés, chaque `si` réduit à la
  *  branche qu'il joue. */
 const effetsSurLaDesignee = (caster: Combatant, flow: FlowDeSort, sujet: Combatant, ctx: OpEvalCtx): FlowDeSort => {
   const cat = catalogueDu(ctx);
-  const cc = combatConditionCtx(sujet, { ...drsAttendus(ctx), caster, catalogue: cat }, ctx.lieu);
+  const cc = ceQueLitUneCondition(sujet, caster, drsAttendus(ctx), ctx, cat);
   return reecrireFlow(garanti(effetsDecides(caster, flow, [sujet], ctx), 'repartition', 'effets sur la cible désignée'),
     brancheOuverte(cc, cat));
 };

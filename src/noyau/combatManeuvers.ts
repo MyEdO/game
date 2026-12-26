@@ -139,6 +139,7 @@ import {
   distanceDeCombat,
 } from './monde/lineOfSight';
 import { chanceDeLOppose, FRIENDLY_FIRE_AVERSION, malDeLaFumee, malDeLaManoeuvre } from './monde/aiSpellValue';
+import type { faitsDuLieu } from './faitsDuLieu';
 import { casesCouvrent, clampZoneTiles, discTiles, entreeDeZone, type BattleZone } from './monde/zones';
 import { conditionLockCtx } from '../engine/actorView';
 import { reagirSansFenetre } from './testSansFenetre';
@@ -738,14 +739,14 @@ const roundsDeLaFumee = (attacker: Combatant, def: ManoeuvreComposee, cat: Catal
 /** Ce que vaut la manœuvre de zone `def` centrée sur `cible` : le mal espéré de ses touches (`malDeLaManoeuvre`) sur les
  *  adversaires, moins celui sur les siens, chacun à la chance de gagner son Test opposé, et celui de sa fumée (`malDeLaFumee`), sans Test ; `undefined` si elle ne se centre pas
  *  sur `cible`. Lu par l'IA, du Trait comme du Sort. LDB 85 l.318-331 ; CRB 115 l.41 */
-export function valeurDeLaZone(scene: Scene | null, battle: BattleState, voile: VoileDeVue, attacker: Combatant, def: ManoeuvreComposee, indice: number, cible: Combatant, cat: Catalogue): number | undefined {
+export function valeurDeLaZone(scene: Scene | null, battle: BattleState, voile: VoileDeVue, attacker: Combatant, def: ManoeuvreComposee, indice: number, cible: Combatant, cat: Catalogue, lieu: ReturnType<typeof faitsDuLieu>): number | undefined {
   const { affected, center } = ciblesDeManoeuvre(scene, battle, voile, attacker, def, cible, cat);
   if (center?.id !== cible.id) return undefined;
   const attaque = combatValue(attacker, def.stat === 'capacite-de-combat' ? 'melee' : 'distance', undefined, cat);
   const oppose = def.defense && def.defense !== 'resist' ? def.defense : undefined;
   const enfume = roundsDeLaFumee(attacker, def, cat) > 0;
-  return affected.reduce((s, t) => s + (campOf(t) === campOf(attacker) ? -FRIENDLY_FIRE_AVERSION : 1) * (malDeLaManoeuvre(attacker, def, t, indice, cat)
-    * (oppose ? chanceDeLOppose(attaque, maneuverDefenseValue(t, oppose, cat)) : 1) + (enfume ? malDeLaFumee(attacker, def, t, cat) : 0)), 0);
+  return affected.reduce((s, t) => s + (campOf(t) === campOf(attacker) ? -FRIENDLY_FIRE_AVERSION : 1) * (malDeLaManoeuvre(attacker, def, t, indice, cat, lieu)
+    * (oppose ? chanceDeLOppose(attaque, maneuverDefenseValue(t, oppose, cat)) : 1) + (enfume ? malDeLaFumee(attacker, def, t, cat, lieu) : 0)), 0);
 }
 
 /** L'Indice de la manœuvre contre `tgt` : celui de l'attaque, ou les Dégâts contre `tgt` du Projectile magique qu'elle

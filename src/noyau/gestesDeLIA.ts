@@ -291,7 +291,7 @@ const utiliserLObjet: ValeurDuGeste = (x, { args: { itemUid, usage } }) => {
   const notees = ops.filter((o) => !opIsDamage(o) && !opIsHostileControl(o, cat)).map((op) => ({ op, valeur: opValue(op, moi, moi, { ...x.ops, refEnemy: adversairesDe(input)[0] ?? null }) }));
   const subies = campOf(moi) === 'groupe' ? toutes.flatMap((op) => (op.op === 'delayed' ? op.ops : [op])) : toutes;
   const gache = usageConsommeLObjet(item, resoudre, cat) ? soinPerdu(ops, moi, cat) : 0;
-  const direct = notees.reduce((n, { valeur }) => n + valeur, 0) - gache - harmOfOps(moi, moi, subies, cat);
+  const direct = notees.reduce((n, { valeur }) => n + valeur, 0) - gache - harmOfOps(moi, moi, subies, cat, input.lieu);
   const muettes = notees.flatMap(({ op, valeur }) => (valeur === 0 ? [op] : []));
   if (!muettes.length) return [{ valeur: direct }];
   return [{ valeur: direct + decisionNotee(buildAiInput(cloneSousLesOps(moi, muettes, sourceDeLUsage(item, usage, cat), cat), get)).utilite - x.decision.utilite }];

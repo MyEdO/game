@@ -3913,6 +3913,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'psychDevient':
       case 'gainMultiplie':
       case 'visionNocturne':
+      case 'sbBonus':
       case 'grantCareerTalent':
       case 'fuiteSansRiposte':
       case 'reserveFermee':
