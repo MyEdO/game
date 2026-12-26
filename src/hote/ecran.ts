@@ -854,8 +854,10 @@ function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
 export const libelleDuMode = (m: TrajetEnVue['modes'][number]): string =>
   [m.jours === null ? m.mode.nom : t('ecran.carte.mode', { mode: m.mode.nom, jours: m.jours }), ...(m.jours !== null && m.vivres !== null ? [t('wm.vivres', { dispo: m.vivres, requis: m.jours })] : []), ...(m.prix ? [formatMoney(m.prix)] : []), ...(m.contourne ? [t('ecran.carte.contourne')] : [])].join(' · ');
 
+const DESSIN_DE_L_ORDRE = { embusquer: 'scenario/embuscade', reperer: 'action/viser', infiltrer: 'interface/cle' } as const satisfies Record<TrajetEnVue['ordres'][number]['ordre'], string>;
+
 /** Le départ d'un trajet, un choix (`id` : la route) titré de sa longueur : chacun de ses modes (`libelleDuMode`), pressé
- *  quand son ordre est déjà donné, fermé avec sa raison (`trajetEnEntite`), puis le guet de sa route ; au kit, le lieu où
+ *  quand son ordre est déjà donné, fermé avec sa raison (`trajetEnEntite`), puis les ordres qui s'y donnent sans partir (`TrajetEnVue.ordres`) ; au kit, le lieu où
  *  il mène, son dessin, sa durée et les classes de place qui s'y achètent. */
 const departDuTrajet = (tr: TrajetEnVue, cat: Catalogue): Choix => ({
   type: 'choix', id: tr.route, ton: 'neutre', focus: false, refus: null, libelle: libelleDeDistance(tr.distance),
@@ -864,7 +866,7 @@ const departDuTrajet = (tr: TrajetEnVue, cat: Catalogue): Choix => ({
     sur: tr.destination, dessin: m.mode.icone, couple: { rubrique: m.mode.nom, valeur: dureeDuMode(tr, m) },
     ...(m.prix && { prix: formatMoney(m.prix) }),
     ...(m.classes.length && { classes: m.classes.map((c) => ({ ...boutonDeGeste(c.id, c.nom, c.geste, humanizeRefus(c.refus, cat)), prix: formatMoney(c.prix) })) }),
-  })), ...(tr.guet ? [{ ...boutonDeGeste('guet', t('ecran.carte.guet'), tr.guet.geste, humanizeRefus(tr.guet.refus, cat), tr.guet.donne), sur: tr.destination, dessin: 'scenario/embuscade' }] : [])],
+  })), ...tr.ordres.map((o) => ({ ...boutonDeGeste(o.ordre, t(`ecran.carte.${o.ordre}`), o.geste, humanizeRefus(o.refus, cat), o.donne), sur: tr.destination, dessin: DESSIN_DE_L_ORDRE[o.ordre] }))],
 });
 /** Les jours de route du mode `m` et les nuits qu'ils laissent en chemin, à l'auberge ou dehors ; vide sans devis. */
 function dureeDuMode(tr: TrajetEnVue, { jours }: TrajetEnVue['modes'][number]): string {
@@ -2604,6 +2606,7 @@ function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<Zon
       ? { nom: r.lieu.nom, texte: r.texte, precisions: [puce('biens', t('carnet.rumeur.biens'), r.biens.map((b) => b.nom).join(', '))] }
       : {
         ...('site' in r.sujet ? { nom: r.sujet.site.nom, texte: t(r.vue ? 'carnet.rumeur.siteVu' : 'carnet.rumeur.site') }
+          : 'garnison' in r.sujet ? { nom: r.sujet.garnison.nom, texte: t(r.sujet.hommes ? 'carnet.rumeur.garnison' : 'carnet.rumeur.garnison.vide', { n: r.sujet.hommes }) }
           : { nom: r.sujet.objet.nom, texte: t('carnet.rumeur.detenteur', { compagnie: r.sujet.detenteur.nom, lieu: r.sujet.lieu.nom }) }),
         precisions: r.neeA && !r.vue ? [puce('neeA', t('carnet.rumeur.neeA'), r.neeA.nom)] : [],
       };

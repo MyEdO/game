@@ -103,7 +103,7 @@ describe('la carte du duché', () => {
   });
 
   it('chaque faction du projet a sa couleur, et deux n’ont jamais la même (MyEdO/game#7563)', () => {
-    const ids = new Set([...CARTE.places.flatMap((p) => [...(p.tenant?.faction ? [p.tenant.faction.id] : []), ...(p.compagnies ?? []).map((c) => c.faction.id)])]);
+    const ids = new Set([...CARTE.places.flatMap((p) => [...(p.tenant?.faction ? [p.tenant.faction.id] : []), ...(p.compagnies ?? []).flatMap((c) => c.faction?.id ?? [])])]);
     const cat = catalogueDu(ouvrir('noble').getState());
     const couleurs = [...ids].map((id) => entreeDe('factions', id, cat)!.couleur);
     expect(couleurs).not.toContain(undefined);
@@ -230,7 +230,7 @@ describe('les vies du duché', () => {
       const defenseurs = data.compagnies!.find((c) => c.position?.lieu === 'graustadt')!;
       Object.assign(defenseurs, { faction: 'maison-schadelfaust', reserve: defenseurs.reserve.slice(-6) });
       if (!machines) data.possessions = data.possessions!.filter((p) => p.nature !== 'engin');
-      return [[data.compagnies!.find((c) => c.faction === assaillante)!], [defenseurs]];
+      return [[data.compagnies!.find((c) => c.faction === assaillante && !c.franche)!], [defenseurs]];
     },
   });
 

@@ -41,7 +41,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { groupeDisponible, metiersAccueillis, postesSansTitulaire, recruesCherchees, valeurAuPoste, type Besoin } from './besoinsDeCompagnie';
-import type { WorldMap } from './worldMap';
+import type { CompagnieDeDepart, WorldMap } from './worldMap';
 import { aCourtDeVivres, vivresAssuresParmi } from '../engine/provisions';
 import {
   cranEntre,
@@ -84,6 +84,7 @@ import {
   designeLaCompagnie,
   effectifDeLaCompagnie,
   enLice,
+  estDUnJoueur,
   estUnLieuDeSaFaction,
   herosDeLaReserve,
   hommesDebout,
@@ -241,6 +242,7 @@ import {
   comblerait,
   engagerAuPlateau,
   aguerrirLesSurvivants,
+  enseigneDeLaGarde,
   gardeDuLieu,
   hommesAMobiliser,
   hommesEnNombre,
@@ -254,8 +256,12 @@ import {
 } from './garde';
 import { entrainerLesPostes, pourvoirLesPostes, remplacerLesMorts } from './chefsDePoste';
 import { suivreLesChefs } from './chefs';
+import { DEFIER, jugerLeCommandement, jugerLeDefi, PRENDRE, suivreLesFranches, traiterAvecUneFranche } from './compagniesFranches';
+import { ecrireLaFranche, estLibre, louerDesLeDepart, seLouent } from './franches';
 import { compterLHumeur, constaterAuLieu, suivreLHumeur } from './humeurDesLieux';
 import { suivreLesRefugies } from './refugies';
+import { APPROCHES, menerLesApproches, refusDApprocher, seApproche, servirLeComplice, type Approche } from './approches';
+import { aUnComplice, gardesSues, groupeVoitLaGarde, observatrice, retenirLesGarnisons } from './renseignement';
 import { jugerLaRencontre } from './viesDesChefs';
 import { suivreLesAccords } from './accords';
 import { menerLaDiplomatie } from './diplomatieDeLIA';
@@ -289,10 +295,10 @@ import type { Scene } from './monde/scene';
 import { placeDeLAdversaire, sceneAuxAdversaires } from './bandeDeRencontre';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 
-/** L'ordre d'une compagnie pour un tour : tenir son lieu, occupée par une offre qui prend le tour (`occupee`) ou libre d'en recevoir un autre, assaillir la place qu'elle assiège ou qui l'assiège (`peutAssaillir`, MyEdO/game#7708), y travailler (`seMettreAuTravail`), en rejoindre les hommes et s'y dissoudre (`rejoindreSonLieu`, MyEdO/game#7672), guetter de ce lieu les voyageurs de la route `route` (`embuscadesDuTour`, DSLF 099 l.7), ou voyager par la route
+/** L'ordre d'une compagnie pour un tour : tenir son lieu, occupée par une offre qui prend le tour (`occupee`) ou libre d'en recevoir un autre, assaillir la place qu'elle assiège ou qui l'assiège (`peutAssaillir`, MyEdO/game#7708), y travailler (`seMettreAuTravail`), en rejoindre les hommes et s'y dissoudre (`rejoindreSonLieu`, MyEdO/game#7672), guetter de ce lieu les voyageurs de la route `route` (`embuscadesDuTour`, DSLF 099 l.7), approcher la place voisine `lieu` (`noyau/approches.ts`, MyEdO/game#7710), ou voyager par la route
  *  `route` vers le lieu `vers` au mode `mode`, à `heuresParJour` heures de route par jour (absent : la base de la carte,
  *  `baseHoursPerDay`). LDB 51 l.195 ; LDB 08 l.107 ; plan § 3.17, § 3.18 ; MyEdO/game#7147 ; MyEdO/game#7467 */
-export type OrdreDeCampagne = { verbe: 'tenir'; occupee?: true } | { verbe: 'travailler' } | { verbe: 'rejoindre' } | { verbe: 'assaillir' } | { verbe: 'embusquer'; route: IdDeRoute } | { verbe: 'deplacer'; route: IdDeRoute; vers: RefDeLieu; mode: IdDeModeDeVoyage; heuresParJour?: number };
+export type OrdreDeCampagne = { verbe: 'tenir'; occupee?: true } | { verbe: 'travailler' } | { verbe: 'rejoindre' } | { verbe: 'assaillir' } | { verbe: 'embusquer'; route: IdDeRoute } | { verbe: Approche; lieu: IdDeLieu } | { verbe: 'deplacer'; route: IdDeRoute; vers: RefDeLieu; mode: IdDeModeDeVoyage; heuresParJour?: number };
 
 /** La marche d'une compagnie, qui survit aux tours jusqu'à son arrivée (`arrivee`, minute de jeu), et l'état de ses
  *  Étapes sous la règle `voyage-etapes` (`EtatDEtape`, MyEdO/game#7127) : son mode (`mode`,
@@ -501,16 +507,20 @@ const jouerAuMonde = (get: Get, set: Set, ops: readonly GameOp[]): void =>
  *  par les ops du monde `deplacerCompagnie` et `changerDeFaction`, engagée à son effectif (`engagerLEffectifDeDepart`) ou
  *  formée du seul héros `transfuge`, pris où il est (`remettreALaCompagnie`), les
  *  engins et les véhicules de son profil à son premier membre (`ProfilDeCompagnie.engins`, MyEdO/game#7632 ; `vehicules`, MyEdO/game#7625),
- *  puis logée à son lieu (`logerLaCompagnieASonLieu`). Geste UNIQUE de la pose de départ et de la levée. MyEdO/game#5959 */
-function poserUneCompagnie(get: Get, set: Set, label: string, profil: IdDeProfil, faction: Id<'faction'>, lieu: IdDeLieu, o: OptionsDeCreationDeCompagnie = {}, transfuge?: string): IdDeCompagnie {
+ *  puis logée à son lieu (`logerLaCompagnieASonLieu`). `louee` : elle se loue, avec ses `hommes`, son contrat finit dans `franche` semaines, 0 : elle est libre, sans faction ; son premier membre en est le capitaine
+ *  (MyEdO/game#7860). Geste UNIQUE de la pose de départ et de la levée. MyEdO/game#5959 */
+function poserUneCompagnie(get: Get, set: Set, label: string, profil: IdDeProfil, faction: Id<'faction'> | undefined, lieu: IdDeLieu, o: OptionsDeCreationDeCompagnie = {}, transfuge?: string, louee?: Pick<CompagnieDeDepart, 'franche' | 'hommes'>): IdDeCompagnie {
+  const franche = louee?.franche;
   const noms = new Set(get().compagnies.map((c) => c.label));
   creerLaCompagnie(get, set, noms.has(label) ? numerote(label, noms, 2) : label, profil, o);
   const { compagnies } = get();
   const { id } = compagnies[compagnies.length - 1];
-  jouerAuMonde(get, set, [{ op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu } } }, { op: 'changerDeFaction', compagnie: { id }, faction: { id: faction } }]);
+  jouerAuMonde(get, set, [{ op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu } } }, ...(faction === undefined ? [] : [{ op: 'changerDeFaction' as const, compagnie: { id }, faction: { id: faction } }])]);
+  if (franche !== undefined) louerDesLeDepart(get, set, id, franche, louee?.hommes);
   if (transfuge === undefined) engagerLEffectifDeDepart(get, set, id, get().profilsDeCompagnie[profil]);
   else remettreALaCompagnie(get, set, transfuge, id);
   const [chef] = effectifDeLaCompagnie(get(), id);
+  if (chef && franche !== undefined) ecrireLaFranche(set, id, (f) => ({ ...f, capitaine: chef.id }));
   if (chef) {
     const { engins = [], vehicules = [] } = get().profilsDeCompagnie[profil];
     const aLui = { ownerId: chef.id, location: { kind: 'avec-son-proprietaire' as const }, items: [] };
@@ -523,11 +533,12 @@ function poserUneCompagnie(get: Get, set: Set, label: string, profil: IdDeProfil
 
 /** Pose les compagnies de départ de la carte de `get` (`MapPlace.compagnies`, admises par `refusDesCompagniesDeDepart`),
  *  dans l'ordre de `worldMap.places` puis de chaque liste, chacune à son lieu (`poserUneCompagnie`), son Ambition de groupe
- *  (`CompagnieDeDepart.ambitionId`) posée par l'Effet `poserAmbition` au Flow de son premier membre. MyEdO/game#7020 */
+ *  (`CompagnieDeDepart.ambitionId`) posée par l'Effet `poserAmbition` au Flow de son premier membre ; une compagnie franche, si des compagnies se louent (`seLouent`). MyEdO/game#7020 */
 function poserLesCompagniesDeDepart(get: Get, set: Set): void {
   for (const lieu of get().worldMap?.places ?? []) {
-    for (const { label, profil, faction, ambitionId } of lieu.compagnies ?? []) {
-      const id = poserUneCompagnie(get, set, label, profil, faction.id, lieu.id);
+    for (const { label, profil, faction, ambitionId, franche, hommes } of lieu.compagnies ?? []) {
+      if (franche !== undefined && !seLouent(get())) continue;
+      const id = poserUneCompagnie(get, set, label, profil, faction?.id, lieu.id, {}, undefined, { franche, hommes });
       if (ambitionId === undefined) continue;
       const [membre] = effectifDeLaCompagnie(get(), id);
       nePeutPasDifferer(
@@ -662,21 +673,28 @@ function marchesAnnoncees(s: Jeu): Record<IdDeCompagnie, MarcheDuTour | undefine
 const seGuette = (s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute): boolean =>
   procedureDeLaVoie(route.voie?.id, catalogueDu(s)) !== 'mer' && !!route.modes?.some((m) => m === 'pied') && !enVille(s.worldMap, { route: route.id }, catalogueDu(s));
 
+/** Les ordres d'approcher (`APPROCHES`) que reçoit la compagnie `c` : repérer ou infiltrer chaque place au bout d'une de ses routes ouvertes `routes`, infiltrer celle qu'elle assiège (`seApproche`). PUR. ADE II 08 l.75, l.102 */
+function ordresDApprocher(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie, lieu: IdDeLieu, routes: readonly MapRoute[]): OrdreDeCampagne[] {
+  const voisines = [...new Set(routes.map((r) => otherEnd(r, lieu)))].filter((l) => seApproche(s, c, l));
+  return [...voisines.flatMap((l) => APPROCHES.map((verbe): OrdreDeCampagne => ({ verbe, lieu: l }))),
+    ...(c.assiege !== undefined && seApproche(s, c, lieu) ? [{ verbe: 'infiltrer' as const, lieu }] : [])];
+}
+
 /** Les ordres que la compagnie `compagnie` peut recevoir : tenir, travailler, rejoindre les hommes de son lieu (`peutRejoindreSonLieu`), guetter chaque route ouverte de son lieu qui
- *  se guette (`seGuette`), et voyager par chaque route ouverte de son
+ *  se guette (`seGuette`), approcher une place (`ordresDApprocher`), et voyager par chaque route ouverte de son
  *  lieu (`routesOuvertes`) à chacun de ses modes (`modesDeLaCompagnie`), l'allure absente. */
 function ordresPossibles(s: Jeu, compagnie: IdDeCompagnie): OrdreDeCampagne[] {
   const lieu = compagnieParId(s, compagnie)?.position?.lieu;
   if (lieu === undefined) return [TENIR];
   const routes = routesOuvertes(s, compagnie)(lieu);
-  return [TENIR, TRAVAILLER, ...(peutRejoindreSonLieu(s, compagnieParId(s, compagnie)!) ? [REJOINDRE] : []), ...(peutAssaillir(s, compagnieParId(s, compagnie)!) ? [ASSAILLIR] : []), ...routes.filter((r) => seGuette(s, r)).map((r): OrdreDeCampagne => ({ verbe: 'embusquer', route: r.id })), ...routes.flatMap((r) => modesDeLaCompagnie(s, compagnie, r, lieu)
+  return [TENIR, TRAVAILLER, ...(peutRejoindreSonLieu(s, compagnieParId(s, compagnie)!) ? [REJOINDRE] : []), ...(peutAssaillir(s, compagnieParId(s, compagnie)!) ? [ASSAILLIR] : []), ...routes.filter((r) => seGuette(s, r)).map((r): OrdreDeCampagne => ({ verbe: 'embusquer', route: r.id })), ...ordresDApprocher(s, compagnieParId(s, compagnie)!, lieu, routes), ...routes.flatMap((r) => modesDeLaCompagnie(s, compagnie, r, lieu)
     .map((mode): OrdreDeCampagne => ({ verbe: 'deplacer', route: r.id, vers: { lieu: otherEnd(r, lieu) }, mode })))];
 }
 
-/** Les ordres `a` et `b` sont-ils le même : même verbe, pour un guet même route, et pour une marche, même route vers le même lieu au même mode ;
+/** Les ordres `a` et `b` sont-ils le même : même verbe, pour un guet même route, pour une approche même lieu, et pour une marche, même route vers le même lieu au même mode ;
  *  l'allure n'y entre pas (plan § 3.17, § 3.18). */
 const memeOrdre = (a: OrdreDeCampagne, b: OrdreDeCampagne): boolean =>
-  a.verbe === 'embusquer' ? b.verbe === 'embusquer' && a.route === b.route : a.verbe !== 'deplacer' ? b.verbe === a.verbe
+  a.verbe === 'embusquer' ? b.verbe === 'embusquer' && a.route === b.route : 'lieu' in a ? b.verbe === a.verbe && a.lieu === b.lieu : a.verbe !== 'deplacer' ? b.verbe === a.verbe
     : b.verbe === 'deplacer' && a.route === b.route && a.mode === b.mode && a.vers.lieu === b.vers.lieu && a.vers.etablissement === b.vers.etablissement;
 
 /** Le tour déclaré : un réglage et un tour ; sinon le refus. */
@@ -690,7 +708,7 @@ export const allureRefusee = (heures: number, carte: WorldMap | null): boolean =
  *  (`surfaceTientLaMain`, MyEdO/game#5221, plan du lot B § « Ronde 2 du juge », G11), tour révélé, compagnie inconnue,
  *  occupée ce tour par une offre (`OCCUPER_LE_TOUR`), en route (son trajet la mène), sans membre vivant, hors carte, travail hors d'un lieu habité, ou d'une compagnie qui assiège son lieu (`Compagnie.assiege`)
  *  (`estHabite`, Lustria 83 l.100, valeur maison MyEdO/game#6083), tout autre ordre que travailler tant qu'elle
- *  est retenue au travail (`retenueAuTravail`), guet d'une vaincue (`Compagnie.vaincue`), allure refusée (`allureRefusee`), marche refusée par une route connue de
+ *  est retenue au travail (`retenueAuTravail`), guet d'une vaincue (`Compagnie.vaincue`), approche déjà tentée ou sans éclaireur (`refusDApprocher`), allure refusée (`allureRefusee`), marche refusée par une route connue de
  *  son lieu (`routesConnues`, `refusDeLaMarche`, passage compris), ou ordre hors de l'offre (`ordresPossibles`) ;
  *  `null` : l'ordre est donné. PUR. MyEdO/game#7147 */
 export function refusDOrdonner(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): RaisonDuRefus | null {
@@ -710,6 +728,8 @@ export function refusDOrdonner(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie:
   if (ordre.verbe === 'travailler' && c.assiege !== undefined) return { motif: 'devantLaPlace', compagnie: dataLabel(c.label) };
   if (ordre.verbe !== 'travailler' && retenueAuTravail(s, compagnie)) return { motif: 'retenueAuTravail', compagnie: dataLabel(c.label) };
   if (ordre.verbe === 'embusquer' && c.vaincue) return { motif: 'compagnieVaincue', compagnie: dataLabel(c.label) };
+  const approche = 'lieu' in ordre && placeById(s.worldMap!, ordre.lieu) ? refusDApprocher(s, c, ordre.verbe, ordre.lieu) : null;
+  if (approche) return approche;
   if (ordre.verbe === 'deplacer' && ordre.heuresParJour !== undefined && allureRefusee(ordre.heuresParJour, s.worldMap)) {
     return { motif: 'allureRefusee', heures: ordre.heuresParJour, max: maxHoursPerDay(s.worldMap) };
   }
@@ -737,16 +757,19 @@ export function gesteDeMarcher(s: Jeu, compagnie: IdDeCompagnie, route: MapRoute
   return { geste: { verbe: 'ordonner', args: [compagnie, ordre] }, refus: refusDOrdonner(s, compagnie, ordre), donne, surLeChamp: marcheSurLeChamp(s, compagnie, route, vers) };
 }
 
-/** L'offre de guetter la route `route` pour la compagnie `compagnie` : son ordre (`ordonner`), l'ordre déjà reçu
- *  (`donne`), celui de tenir, qui le retire (`TENIR`), et son refus (`refusDOrdonner`) ; `null` quand la route ne se guette
- *  pas (`seGuette`). PUR. DSLF 099 l.7 ; MyEdO/game#7467 */
-export function gesteDeGuetter(s: Jeu, compagnie: IdDeCompagnie, route: MapRoute): (GesteFermable & { donne: boolean }) | null {
-  if (!seGuette(s, route)) return null;
-  const guet: OrdreDeCampagne = { verbe: 'embusquer', route: route.id };
-  const recu = s.tourDeCampagne?.ordres[compagnie];
-  const donne = recu !== undefined && memeOrdre(recu, guet);
-  const ordre = donne ? TENIR : guet;
-  return { geste: { verbe: 'ordonner', args: [compagnie, ordre] }, refus: refusDOrdonner(s, compagnie, ordre), donne };
+/** L'offre des ordres qui se donnent au bout d'une route sans la prendre, à la compagnie `compagnie` qui se tient à `lieu` : guetter la route `route` (`seGuette`), repérer ou infiltrer la place où elle mène
+ *  (`ordresDApprocher`) ; chacun son ordre (`ordonner`), l'ordre déjà reçu (`donne`), celui de tenir, qui le retire (`TENIR`), et son refus (`refusDOrdonner`). PUR. DSLF 099 l.7 ;
+ *  ADE II 08 l.75, l.102 ; MyEdO/game#7467 ; MyEdO/game#7710 */
+export function gestesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu): (GesteFermable & { ordre: 'embusquer' | Approche; donne: boolean })[] {
+  const c = compagnieParId(s, compagnie);
+  const offerts: OrdreDeCampagne[] = [...(seGuette(s, route) ? [{ verbe: 'embusquer' as const, route: route.id }] : []), ...(c ? ordresDApprocher(s, { ...c, assiege: undefined }, lieu, [route]) : [])];
+  return offerts.flatMap((offert) => {
+    if (offert.verbe !== 'embusquer' && !('lieu' in offert)) return [];
+    const recu = s.tourDeCampagne?.ordres[compagnie];
+    const donne = recu !== undefined && memeOrdre(recu, offert);
+    const ordre = donne ? TENIR : offert;
+    return [{ ordre: offert.verbe, geste: { verbe: 'ordonner', args: [compagnie, ordre] }, refus: refusDOrdonner(s, compagnie, ordre), donne }];
+  });
 }
 
 /** Les compagnies que tient le siège `siege` (`siegeDeLaCompagnie`), hors de celles que tient l'IA (`compagnieTenante`). */
@@ -813,7 +836,7 @@ interface ForcesHostiles { readonly compagnies: ReadonlyMap<IdDeLieu, number>; r
  *  (`enLice`) qui se trouvent à ce lieu, ou y marchent (le bout de la route de leur trajet, `TrajetDuTour.vers`), et qui
  *  s'y battent avec elle (`seBattent`). Un lieu absent n'en a aucune. À un lieu qui en a une s'ajoutent les membres
  *  debout des compagnies en lice qui s'y trouvent ou y marchent, qui ne s'y battent pas avec `c`, et qui se rallient
- *  (`seRallie`) aux compagnies hostiles du lieu contre `c`. `gardes` : les hommes de chaque lieu dont la garde (`gardeDuLieu`)
+ *  (`seRallie`) aux compagnies hostiles du lieu contre `c`. `gardes` : les hommes qu'elle sait (`gardesSues`) à chaque lieu dont la garde (`enseigneDeLaGarde`)
  *  s'y battrait avec elle, qui n'en sortent pas. PUR. MyEdO/game#5956 ; MyEdO/game#7129 ; MyEdO/game#7191 ; MyEdO/game#7672 */
 function forcesHostiles(s: Jeu, c: Compagnie): ForcesHostiles {
   const battent = seBattent(s);
@@ -836,9 +859,11 @@ function forcesHostiles(s: Jeu, c: Compagnie): ForcesHostiles {
       if (adverses.has(l) && !auLieu(c, a) && seRallie(s, auLieu)(a, adverses.get(l)!, [c])) forces.set(l, forces.get(l)! + hommesDebout(s, a.id));
     }
   }
+  const sait = gardesSues(s, observatrice(s, c.id));
   const gardes = new Map((s.worldMap?.places ?? []).flatMap(({ id: lieu }): [IdDeLieu, number][] => {
-    const garde = gardeDuLieu(s, lieu);
-    return garde && battent(c, garde, { lieu }) ? [[lieu, nombreDHommes(garde.effectif)]] : [];
+    const garde = enseigneDeLaGarde(s, lieu);
+    const hommes = garde && battent(c, garde, { lieu }) ? sait(lieu)?.hommes ?? 0 : 0;
+    return hommes ? [[lieu, hommes]] : [];
   }));
   return { compagnies: forces, gardes };
 }
@@ -1213,7 +1238,7 @@ function releveDesVivres(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depart
   return aCourtDeVivres(membres, jours, s.catalogue).length ? etape : undefined;
 }
 
-/** L'ordre que l'IA donne à la compagnie `id` sous son profil, et son motif : sans `ordres`, hors carte ou sans membre
+/** L'ordre que l'IA donne à la compagnie `id` sous son profil, et son motif : une compagnie franche libre (`estLibre`) et non vaincue tient ; au service d'un joueur (`Compagnie.sert`) et non vaincue, le sien, où elle se tient avec lui, sinon marcher vers lui, sans motif (MyEdO/game#7860) ; sans `ordres`, hors carte ou sans membre
  *  debout (`aUnMembreDebout`), ou cachée (`Compagnie.cachee`), tenir, sans motif ; retenue au travail (`retenueAuTravail`) sans être vaincue,
  *  travailler, sans motif ; sinon chaque lieu candidat d'un but (`CANDIDATS`) atteint par les routes ouvertes (`distancesDepuis`) vaut
  *  `poids × valeur ÷ (1 + km ÷ portee)`, sa valeur celle du but à ce lieu (`VALEURS`), et la plus grande utilité
@@ -1241,7 +1266,8 @@ function releveDesVivres(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depart
  *  hors une compagnie sans travail que son motif `commercer`, `servir` ou `sevir` tient à son lieu. Sous un
  *  `ordres.rapportMin`, un lieu où son rapport de forces (`rapportDeForces`) est moindre sort de ses candidats de
  *  `chasser` et de `conquerir` (MyEdO/game#7566), sauf, à `conquerir`, une place qu'elle affamerait (`pourraitAffamer`). Devant une place, elle fait ce que veut son siège
- *  (`conduiteDuSiege`) : levé, elle part comme une vaincue ; prise dans la place, elle sort si elle le peut (`peutSortir`) (MyEdO/game#7708). À court de vivres pour son chemin, elle travaille à son
+ *  (`conduiteDuSiege`) : levé, elle part comme une vaincue ; prise dans la place, elle sort si elle le peut (`peutSortir`) (MyEdO/game#7708) ; qui attend y cherche un complice. Sans autre motif, elle fait repérer la voisine la moins forte de celles que son
+ *  `rapportMin` lui interdit (MyEdO/game#7710). À court de vivres pour son chemin, elle travaille à son
  *  lieu pour les payer, ou son premier pas est celui de son ravitaillement (`ravitaillement`), ou, tenue à son lieu, celui de la relève de ses vivres (`releveDesVivres`), hors des
  *  lieux `quittes` ce tour-ci, son motif gardé. Aucun dé.
  *  PUR. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6081, MyEdO/game#6112, MyEdO/game#7013, MyEdO/game#7014,
@@ -1262,11 +1288,12 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
     return (c!.travail || sansLeSou(s, id)) && !affaire ? auTravail(motif) : { ordre: TENIR, ...(motif ? { motif } : {}) };
   };
   if (!c!.vaincue && retenueAuTravail(s, id)) return auTravail();
-  if (!ordres) return tenir();
-  const siege = c!.vaincue ? undefined : conduiteDuSiege(s, c!, ordres.rapportMin ?? 0);
+  if (!ordres || (estLibre(c!) && !c!.vaincue)) return tenir();
+  const suit = c!.sert !== undefined && !c!.vaincue;
+  const siege = c!.vaincue || suit ? undefined : conduiteDuSiege(s, c!, ordres.rapportMin ?? 0);
   const leve = siege === 'lever';
-  if (siege === 'assaillir' || peutSortir(s, c!)) return { ordre: ASSAILLIR, ...(c!.pilotage!.motif ? { motif: c!.pilotage!.motif } : {}) };
-  if (siege === 'tenir') return { ordre: TENIR, ...(c!.pilotage!.motif ? { motif: c!.pilotage!.motif } : {}) };
+  if (siege === 'assaillir' || (!suit && peutSortir(s, c!))) return { ordre: ASSAILLIR, ...(c!.pilotage!.motif ? { motif: c!.pilotage!.motif } : {}) };
+  if (siege === 'tenir') return { ordre: refusDOrdonner(s, id, { verbe: 'infiltrer', lieu: depart }) === null ? { verbe: 'infiltrer', lieu: depart } : TENIR, ...(c!.pilotage!.motif ? { motif: c!.pilotage!.motif } : {}) };
   const part = c!.vaincue || leve;
   const expedition = c!.pilotage!.expedition;
   const visitee = expedition?.visitee === true;
@@ -1285,8 +1312,18 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
     return { distance, premierPas, lieux: [...distance.keys()].filter((l) => !(part && l === depart) && !(visitee && l === expedition!.site) && (attache === undefined || memeVille(villes, attache, l))).sort() };
   };
   type Chemins = ReturnType<typeof chemins>;
+  const marcher = (pas: MapRoute): OrdreDeCampagne =>
+    ({ verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) }, mode: modeDeLIA(s, id, pas, depart, ordres.heuresParJour, aPied), ...(ordres.heuresParJour === undefined ? {} : { heuresParJour: ordres.heuresParJour }) });
+  if (c!.sert !== undefined && suit) {
+    const ou = s.tourDeCampagne?.trajets[c!.sert]?.vers.lieu ?? compagnieParId(s, c!.sert)?.position?.lieu;
+    const sien = ou === depart ? s.tourDeCampagne?.ordres[c!.sert] : undefined;
+    const vers = sien?.verbe === 'deplacer' ? sien.vers.lieu : ou;
+    const pas = vers === undefined ? undefined : chemins().premierPas.get(vers);
+    if (pas) return { ordre: marcher(pas) };
+    return { ordre: sien && !['deplacer', 'travailler', 'rejoindre', ...APPROCHES].includes(sien.verbe) && refusDOrdonner(s, id, sien) === null ? sien : TENIR };
+  }
   const forces = forcesHostiles(s, c!);
-  const affamable = (l: IdDeLieu) => pourraitAffamer(s, c!, l, (forces.compagnies.get(l) ?? 0) + (forces.gardes.get(l) ?? 0));
+  const affamable = (l: IdDeLieu) => pourraitAffamer(s, c!, l, forces.gardes.get(l) ?? 0, (forces.compagnies.get(l) ?? 0) + (forces.gardes.get(l) ?? 0));
   const garde = c!.pilotage!.motif;
   const vises = lieuxDuGrief(s, c!);
   const rentre = c!.pilotage!.grief !== undefined && vises === undefined;
@@ -1337,16 +1374,21 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
   if (!repli && rentre) return tenir();
   const [meilleur, par] = repli ? [repli, aLAbri]
     : [choisir(partout, butsDesObjectifs, visesDesObjectifs) ?? choisir(partout, ordres.buts) ?? choisir(partout, { defendre: ordres.buts.defendre }, undefined, true), partout];
-  if (!meilleur) return comblerait(s, c!) ? { ordre: REJOINDRE } : tenir();
+  if (!meilleur && comblerait(s, c!)) return { ordre: REJOINDRE };
+  if (!meilleur) {
+    const trop = (ordres.buts.chasser ?? 0) + (ordres.buts.conquerir ?? 0) > 0 && !c!.travail && !sansLeSou(s, id) ? [...new Set(ouvertes(depart).map((r) => otherEnd(r, depart)))]
+      .filter((l) => forces.gardes.has(l) && refusDOrdonner(s, id, { verbe: 'reperer', lieu: l }) === null) : [];
+    const [visee] = trop.sort((a, b) => rapportDeForces(s, c!, forces, b) - rapportDeForces(s, c!, forces, a));
+    return visee === undefined ? tenir() : { ordre: { verbe: 'reperer', lieu: visee } };
+  }
   const { motif } = meilleur;
   const chemin = { ...par, quittes };
   const vivres = motif.cible.lieu === depart ? releveDesVivres(s, id, depart, chemin) : ravitaillement(s, id, depart, motif, chemin);
   if (vivres === depart) return { ordre: TRAVAILLER, motif };
   const pas = par.premierPas.get(vivres ?? motif.cible.lieu);
-  const { heuresParJour } = ordres;
   if (!pas && motif.but === 'detrousser') return { ordre: { verbe: 'embusquer', route: garanti(routeAGuetter(s, c!), id, 'route à guetter') }, motif };
   if (!pas) return motif.but === 'defendre' && comblerait(s, c!) ? { ordre: REJOINDRE, motif } : tenir(motif);
-  return { ordre: { verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) }, mode: modeDeLIA(s, id, pas, depart, heuresParJour, aPied), ...(heuresParJour === undefined ? {} : { heuresParJour }) }, motif };
+  return { ordre: marcher(pas), motif };
 }
 
 const memeLieu = (a: RefDeLieu, b: RefDeLieu): boolean => cleDuNoeud(a) === cleDuNoeud(b);
@@ -1674,6 +1716,7 @@ function journaliserLOrdre(get: Get, id: IdDeCompagnie, ordre: OrdreDeCampagne):
     ...(ordre.verbe === 'travailler' ? { travail: true as const } : {}),
     ...(ordre.verbe === 'assaillir' ? { assaut: true as const } : {}),
     ...(ordre.verbe === 'embusquer' ? { guet: designeLaRoute(s, ordre.route) } : {}),
+    ...('lieu' in ordre && estDUnJoueur(garanti(compagnieParId(s, id), id, 'compagnie qui reçoit l’ordre')) ? { approche: { verbe: ordre.verbe, lieu: designeLeLieu(s.worldMap, ordre.lieu) } } : {}),
     ...(motif ? { but: motif.but, cible: designeLeLieu(s.worldMap, motif.cible.lieu) } : {}),
   });
 }
@@ -2195,12 +2238,12 @@ function daterLesCompagniesLibres(get: Get, set: Set): void {
   }) }));
 }
 
-/** La compagnie pilotée `c` de `s` est-elle oubliée : hors expédition (`Compagnie.pilotage.expedition`), libre
+/** La compagnie pilotée `c` de `s` est-elle oubliée : hors expédition (`Compagnie.pilotage.expedition`) et d'une compagnie franche, libre
  *  (`libreDepuis`) depuis au moins le délai d'oubli du réglage (`ReglageDuTour.oubli`). PUR. MyEdO/game#7022 */
 function oubliee(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): boolean {
   const oubli = s.reglageDuTour!.oubli;
   const depuis = c.pilotage?.libreDepuis;
-  return oubli !== undefined && depuis !== undefined && !c.pilotage!.expedition
+  return oubli !== undefined && depuis !== undefined && !c.franche && !c.pilotage!.expedition
     && s.gameTime - depuis >= dureeEnJours(oubli, catalogueDu(s)) * MINUTES_PER_DAY;
 }
 
@@ -2232,6 +2275,12 @@ function retirerLaCompagnie(get: Get, set: Set, c: Compagnie, heritiere: Paramet
   reprendreLesDetenus(set, heritiere);
 }
 
+/** Retire de l'état une compagnie dont le groupe a pris la tête (`retirerLaCompagnie`), son logement clos (`quitterLeLogement`). MyEdO/game#7860 */
+const absorber = (get: Get, set: Set) => (c: Compagnie): void => {
+  quitterLeLogement(get, set, c.id);
+  retirerLaCompagnie(get, set, c, garanti(compagnieParId(get(), get().compagnieDuGroupe), c.id, 'compagnie du groupe'));
+};
+
 /** La compagnie `id` rejoint les hommes de son lieu (`rejoindreSonLieu`), fait `garnison-rejointe` au journal, et quitte
  *  l'état (`retirerLaCompagnie`), son logement clos (`quitterLeLogement`). MyEdO/game#7672 */
 function rejoindreLesHommes(get: Get, set: Set, id: IdDeCompagnie): void {
@@ -2239,7 +2288,7 @@ function rejoindreLesHommes(get: Get, set: Set, id: IdDeCompagnie): void {
   const c = compagnieParId(s, id)!;
   quitterLeLogement(get, set, id);
   const hommes = rejoindreSonLieu(get, set, c);
-  journaliser(get, { genre: 'garnison-rejointe', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, id), lieu: designeLeLieu(s.worldMap, c.position!.lieu), hommes });
+  journaliser(get, { genre: 'garnison-rejointe', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, id), lieu: designeLeLieu(s.worldMap, c.position!.lieu), ...(groupeVoitLaGarde(s, c.position!.lieu) ? { hommes } : {}) });
   retirerLaCompagnie(get, set, c, c);
 }
 
@@ -2286,7 +2335,7 @@ function dissoudreLesCompagnies(get: Get, set: Set): void {
     rentrerAuLieu(get, set, c, trajet?.vers.lieu);
     retirerLaCompagnie(get, set, c, neeCachee ? { id } : c);
     const rentres = rentrerAuRepaire(get, set, c);
-    if (auRepaire) journaliser(get, { genre: 'equipe-rentree', numero, compagnie, lieu: designeLeLieu(s.worldMap, repaire.lieu), hommes: rentres });
+    if (auRepaire) journaliser(get, { genre: 'equipe-rentree', numero, compagnie, lieu: designeLeLieu(s.worldMap, repaire.lieu), ...(groupeVoitLaGarde(get(), repaire.lieu) ? { hommes: rentres } : {}) });
   }
 }
 
@@ -2465,7 +2514,7 @@ function formerLesBandes(get: Get, set: Set): void {
 /** Étape 6, la clôture du tour : le constat du groupe (`checkPartyWiped`, avant que ses
  *  morts ne se dissolvent), les compagnies libres datées (`daterLesCompagniesLibres`), les parts des équipes remises à leur chef (`remettreLesParts`), celles que la mort a vidées,
  *  les réponses rentrées et celles que le jeu oublie dissoutes (`dissoudreLesCompagnies`), les déserteurs mis en bande (`formerLesBandes`), les prisonniers gardés, nourris, rachetés ou relâchés (`garderLesPrisonniers`), les équipes des repaires levées (`leverLesEquipes`), le Guet porté où l'on sévit (`redeployerLesGuets`), les recrues entraînées, puis les chefs et les hommes morts remplacés (`entrainerLesPostes`, `pourvoirLesPostes`, `remplacerLesMorts`), les travaux avancés (`avancerLesTravaux`), puis l'humeur des
- *  habitants comptée (`compterLHumeur`) et suivie, les travaux ordonnés (`suivreLHumeur`, `ordonnerLesTravaux`), les levées échues
+ *  habitants comptée (`compterLHumeur`) et suivie, les places approchées (`menerLesApproches`), ce que chacun retient des garnisons (`retenirLesGarnisons`), les travaux ordonnés (`suivreLHumeur`, `ordonnerLesTravaux`), les levées échues
  *  (`leveesEchues`, `leverDesCompagnies`) et le tour suivant (`passerAuTourSuivant`), chacun à la suite du précédent. */
 function cloreLeTour(get: Get, set: Set): void {
   checkPartyWiped(get, set);
@@ -2480,6 +2529,8 @@ function cloreLeTour(get: Get, set: Set): void {
   pourvoirLesPostes(get, set);
   remplacerLesMorts(get, set, get().tourDeCampagne!.debut);
   avancerLesTravaux(get, set, get().tourDeCampagne!.debut);
+  menerLesApproches(get, set, get().tourDeCampagne!.debut);
+  retenirLesGarnisons(get, set, get().tourDeCampagne!.debut);
   cloturer(get, set, undefined, [{ verbe: 'compterLHumeur' }, { verbe: 'suivreLHumeur' }, ...leveesEchues(get()), { verbe: 'passerAuTourSuivant' }]);
 }
 
@@ -2887,15 +2938,26 @@ function campDuSiege(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): 0
   return assaillant && (assaillant === 'groupe' ? 0 : 1);
 }
 
+/** Le camp de la rencontre `r`, 0 ou 1, qui a un complice parmi les hommes du lieu, en face (`aUnComplice`) ; `undefined` : aucun, ou l'on se bat hors de la place. PUR. MyEdO/game#7710 */
+function campAuComplice(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): 0 | 1 | undefined {
+  if (!('lieu' in r) || r.rase || r.rixe) return undefined;
+  return ([0, 1] as const).find((i) => aUnComplice(s, r.lieu.lieu, r.camps[i]) && r.camps[1 - i].some((id) => compagnieParId(s, id)?.garde));
+}
+
+/** Ce que coûte à la Puissance de la garde le désordre d'un complice, hors d'une enceinte : l'issue du Sabotage. PUR. ADE II 08 l.106 */
+const desordreDuComplice = (cat: Catalogue): number =>
+  garanti(entreeDe('activities', 'sabotage', cat)?.outcomes?.find((o) => 'palier' in o && o.palier === 'normal')?.battle?.find((b) => b.target === 'startMight')?.amount, 'sabotage', 'issue du Sabotage');
+
 /** La Puissance de départ des deux camps de la rencontre `r` (`puissancesDeDepart`), le camp 0 en allié : la vue de leurs
  *  membres debout et de leurs hommes en nombre, et l'apport de leurs machines de guerre (`puissanceDesMachines`). À un
  *  siège (`campDuSiege`) que l'assaillant n'a pas de quoi forcer (`forceLEnceinteDe`), chaque défenseur compte
- *  `ASSAILLANTS_PAR_DEFENSEUR` fois ; à un siège, le défenseur a l'apport des travaux du lieu (`puissanceDesTravaux`). PUR. ADE II 08 l.24-34, l.304 ; MyEdO/game#7672 */
+ *  `ASSAILLANTS_PAR_DEFENSEUR` fois ; à un siège, le défenseur a l'apport des travaux du lieu (`puissanceDesTravaux`). Un complice de l'assaillant (`campAuComplice`) lui ouvre l'enceinte, ou désorganise une garde sans enceinte (`desordreDuComplice`). PUR. ADE II 08 l.24-34, l.304 ; MyEdO/game#7672 */
 function puissancesDeLaRencontre(s: Jeu & Partial<CatalogueDeLaPartie>, r: Extract<RencontreDuTour, { camps: unknown }>): ReturnType<typeof puissancesDeDepart> {
   const cat = catalogueDu(s);
   const siege = campDuSiege(s, r);
   const hommes = r.camps.map((camp) => camp.reduce((n, id) => n + hommesDebout(s, id), 0));
-  const tenue = siege !== undefined && !forceLEnceinteDe(s, r.camps[siege], hommes[siege]);
+  const complice = campAuComplice(s, r);
+  const tenue = siege !== undefined && siege !== complice && !forceLEnceinteDe(s, r.camps[siege], hommes[siege]);
   const vues = r.camps.map((camp, i) => {
     const siennes = [
       ...camp.flatMap((id) => membresDebout(s, id)).map((h) => buildActorView(h, cat)!),
@@ -2904,7 +2966,8 @@ function puissancesDeLaRencontre(s: Jeu & Partial<CatalogueDeLaPartie>, r: Extra
     return tenue && i !== siege ? Array.from({ length: ASSAILLANTS_PAR_DEFENSEUR }, () => siennes).flat() : siennes;
   });
   const travaux = siege !== undefined && 'lieu' in r ? puissanceDesTravaux(s, r.lieu.lieu) : 0;
-  const [allie, ennemi] = r.camps.map((camp, i) => puissanceDesMachines(machinesDesCompagnies(s, camp), hommes[i], siege === i, cat) + (siege === i ? 0 : travaux));
+  const desordre = complice !== undefined && siege === undefined ? desordreDuComplice(cat) : 0;
+  const [allie, ennemi] = r.camps.map((camp, i) => puissanceDesMachines(machinesDesCompagnies(s, camp), hommes[i], siege === i, cat) + (siege === i ? 0 : travaux) + (complice === 1 - i ? desordre : 0));
   return puissancesDeDepart(vues[0], vues[1], cat, { allie, ennemi });
 }
 
@@ -3040,6 +3103,7 @@ function ouvrirLeRound(get: Get, set: Set, rencontre: Extract<RencontreDuTour, {
  *  (`Compagnie.effectif`), se résout sans combat : la Puissance de départ de ses deux camps (`puissancesDeLaRencontre`) ; l'issue
  *  déjà décidée, sans dé, à la plus haute (`suivreLIssue`) ; sinon la bataille que le groupe y joue s'il a de la Puissance (`leGroupeYPrendPart`,
  *  `ouvrirLaBataille`), ou, sans lui, son premier Round (`ouvrirLeRound`). Rien sinon.
+ *  Le complice qu'un camp avait dans la place y sert (`servirLeComplice`).
  *  ADE II 08 l.120-124 ; MyEdO/game#7010 ; MyEdO/game#7672 */
 function resumerLaRencontre(get: Get, set: Set): void {
   const s = get();
@@ -3054,6 +3118,8 @@ function resumerLaRencontre(get: Get, set: Set): void {
   const enNombre = compagniesDe(rencontre).some((id) => nombreDHommes(compagnieParId(s, id)?.effectif) > 0);
   if (!enNombre && (s.reglageDuTour!.rencontres !== 'resumees' || !rencontreAuxDesDuMonde(s))) return;
   const { allie, ennemi, decided } = puissancesDeLaRencontre(s, rencontre);
+  const complice = campAuComplice(s, rencontre);
+  if (complice !== undefined && 'lieu' in rencontre) servirLeComplice(get, set, rencontre.lieu.lieu, rencontre.camps[complice], campDuSiege(s, rencontre) !== undefined);
   if (decided) return suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[battleOutcome(allie, ennemi)], avantLaRencontre(s, rencontre), [], REGLE_DE_L_ESCARMOUCHE);
   if (allie > 0 && !('lieu' in rencontre && rencontre.rixe) && leGroupeYPrendPart(s, rencontre)) return ouvrirLaBataille(get, rencontre, { allie, ennemi });
   ouvrirLeRound(get, set, rencontre, 1, [allie, ennemi]);
@@ -3146,11 +3212,12 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
       set({ tourDeCampagne: tour });
       partir([get().compagnieDuGroupe]);
     },
+    traiterAvecUneFranche: (compagnie, franche, geste) => traiterAvecUneFranche(get, set, compagnie, franche, geste, absorber(get, set)),
   } satisfies FabriqueDuNoyau;
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['escarmoucheDeRencontre', 'brasDeFer', 'solde', 'traque', 'embuscade', 'opsDuTour', CACHETTE] as const;
+export const GENRES_D_ETAPE = ['escarmoucheDeRencontre', 'brasDeFer', 'solde', 'traque', 'embuscade', 'opsDuTour', CACHETTE, PRENDRE, DEFIER] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -3220,6 +3287,8 @@ export const TABLES = {
       const [levee] = garanti(step.meta?.leveeCachee, step.id, 'levée à cacher');
       leverDesCompagnies(get, set, { ...levee, lieu: cachettes(get(), levee.entour)[garanti(step.de?.result, step.id, 'dé tombé').total - 1] });
     },
+    [PRENDRE]: (get, set, step) => jugerLeCommandement(get, set, step, absorber(get, set)),
+    [DEFIER]: (get, set, step, _hero, ctx) => jugerLeDefi(get, set, step, ctx.steps[ctx.index - 1], absorber(get, set)),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     /** Les rixes du tour, puis sa clôture (`cloreApresLesRixes`) — verbe de CLÔTURE (#1508). MyEdO/game#7194 */
@@ -3250,6 +3319,7 @@ export const TABLES = {
       suivreLesRefugies(get, set);
       ordonnerLesTravaux(get, set, menacee);
       suivreLesChefs(get, set);
+      suivreLesFranches(get, set);
       compterLesEntentes(get, set);
       suivreLesAccords(get, set);
       menerLaDiplomatie(get, set);

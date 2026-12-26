@@ -344,6 +344,9 @@
     "shape": {
       "id": "poing"
     },
+    "rangement": {
+      "id": "ceinture_d"
+    },
     "matiere": "metal",
     "variants": [
       {
