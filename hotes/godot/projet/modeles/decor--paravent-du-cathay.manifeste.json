@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "paravent-du-cathay"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "laque-noire",
+      "palette": "corne",
+      "matiere": "prop--chitine"
+    },
+    {
+      "nom": "laque",
+      "palette": "accent",
+      "matiere": "prop--cire-a-cacheter"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    },
+    {
+      "nom": "jade",
+      "palette": "vegetal",
+      "matiere": "prop--toile-bleu-vert"
+    }
+  ],
+  "glb": {
+    "sha256": "736e24c827b752749d75820cf5d9d29cd1ffb092e051fb744d3785455b6becfd",
+    "octets": 79884
+  }
+}

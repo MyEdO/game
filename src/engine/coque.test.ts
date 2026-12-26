@@ -119,7 +119,7 @@ describe('lectures de coque sous catalogue', () => {
 
   it.each([0, 4.5])('refuse la longueur %s hors bande', (longueur) => {
     expect(() => shipSizeOfLength(longueur, catA)).toThrow(new Error(
-      `shipSizeOfLength : la longueur ${longueur} m ne tombe dans aucune bande de la colonne « Taille » (MDG 12 l.122-129) — le tableau couvre les longueurs ENTIÈRES à partir de 1 m, sans plafond.`,
+      `shipSizeOfLength : la longueur ${longueur} m ne tombe dans aucune bande de la colonne « Taille » (MDG 12 l.124-131) — le tableau couvre les longueurs ENTIÈRES à partir de 1 m, sans plafond.`,
     ));
   });
 });

@@ -1,7 +1,7 @@
 /** Une ville d'essai, bâtie en mètres du relevé, pour les suites de l'espace d'une scène. */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { TestScenario } from '../test-scenarios/_shared';
-import { scenarioDeVille } from '../villes/ville';
+import { scenarioDeVille, type lireVille } from '../villes/ville';
 import { creerEmprise } from '../../noyau/monde/bati/tracerEmprise';
 import { batiDeLaScene, espaceDeLaScene } from '../../noyau/monde/espaceDeLaScene';
 import type { Emprise, Scene } from '../../noyau/monde/scene';
@@ -22,11 +22,13 @@ export const maison = (id: string, [x0, y0, x1, y1]: number[], portes: number[] 
 });
 export const monter = (s: TestScenario) => { let n = 0; return s.construire(() => `e${n++}`, cat).scene; };
 const { terrain, ambiance } = cat['semences-de-scene.json'];
-export const villeDe = (emprises: Emprise[], fleuve?: Scene['fleuve']) => monter(scenarioDeVille({
+/** Le document de la ville d'essai. */
+export const documentDeVille = (emprises: Emprise[], fleuve?: Scene['fleuve']): ReturnType<typeof lireVille> => ({
   type: 'ville', id: 'essai', label: 'Essai', maison: 'Ville d’essai.',
   scene: { id: 'essai', label: 'Essai', desc: 'Essai de l’espace.', dimensions: { w: 30, h: 30 }, terrain: terrain.id, ambiance, northDeg: 0, origineDuReleve: repere.origineDuReleve, heroStart: { x: 0, y: 0 }, fleuve },
   secteurs: [{ id: 'essai', emprises, decors: [] }],
-}));
+});
+export const villeDe = (emprises: Emprise[], fleuve?: Scene['fleuve']) => monter(scenarioDeVille(documentDeVille(emprises, fleuve)));
 /** L'espace de `scene`, les portes que `ouverte` retient ouvertes. */
 export const espace = (scene: Scene, ouverte: (id: string) => boolean = () => true) =>
   espaceDeLaScene(scene, cat, { portesOuvertes: new Set(batiDeLaScene(scene, cat).portes.map((p) => p.id).filter(ouverte)) });

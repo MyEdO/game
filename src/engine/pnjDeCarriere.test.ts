@@ -19,7 +19,7 @@ import { actorStatus } from './social';
 import { adresseDeCreation } from './adresseDeCreation';
 import { fabricationAtouts, groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { catalogueAvecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../data/schemas/catalogue/dotationsDeTest.testkit';
@@ -133,6 +133,28 @@ describe('Compétences « Au choix » : désignées par l’auteur, sinon tirée
     expect(avances(c, 'savoir', 'histoire')).toBe(5);
     const autre = porte({ carrieres: { erudit: 1 } });
     expect(autre.skills.filter((s) => s.id === 'savoir').map((s) => s.spec)).toEqual([expect.any(String)]);
+  });
+});
+
+describe('une Compétence incompatible avec une déjà tenue ne se pose pas (VDM 03 l.523)', () => {
+  const dons = (c: Combatant) => [avances(c, 'psychometrie'), avances(c, 'augure')];
+  it('la première carrière du parcours garde la sienne', () => {
+    expect(dons(porte({ carrieres: { devin: 1, astromancien: 1 } }))).toEqual([5, undefined]);
+    expect(dons(porte({ carrieres: { astromancien: 1, devin: 1 } }))).toEqual([undefined, 5]);
+  });
+  it('le dé d’un emplacement à choix ne la tire pas : l’autre branche tombe', () => {
+    const livre = livreDe(cat);
+    const sous = catalogueDeTest({
+      ...livre,
+      'careerLevels.json': collectionDuCatalogue('careerLevels', cat).map((l) => (l.career?.id === 'astromancien' && l.level === 1
+        ? { ...l, skills: l.skills.map((s) => ('id' in s && s.id === 'augure' ? { pick: 1, of: [s, { id: 'natation' }] } : s)) } : l)),
+    });
+    const tirages = (carrieres: ParcoursDeCarriere['carrieres']) => new Set(Array.from({ length: 20 }, (_, i) => {
+      const c = porte({ carrieres }, `pnj-${i}`, sous);
+      return `${avances(c, 'augure') ?? 0}/${avances(c, 'natation') ?? 0}`;
+    }));
+    expect([...tirages({ astromancien: 1 })].sort()).toEqual(['0/5', '5/0']);
+    expect([...tirages({ devin: 1, astromancien: 1 })]).toEqual(['0/5']);
   });
 });
 

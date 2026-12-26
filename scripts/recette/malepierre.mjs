@@ -1,15 +1,18 @@
 // Exécuter npm run malepierre:construire puis npm run malepierre:recette. MyEdO/game#5742
 // Trois parties reproductibles sur la page construite, sans serveur. La façade publiée prépare seulement l'état initial.
 import assert from 'node:assert/strict'
+import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { lancerSousLesPolices, pageServie, presserSilEst } from './navigateur.mjs'
+import { jouerLaRecette, lancerSousLesPolices, pageServie, presserSilEst } from './navigateur.mjs'
 
 const dossier = new URL('../../dist/malepierre/', import.meta.url)
 const facade = new URL('noyau.js', dossier)
 const racine = dirname(fileURLToPath(facade))
 const { ouvrir, leverLesCandidats, leverLaBande, garder, MEMBRES_POUR_LIVRER } = await import(facade.href)
 const origine = 'http://malepierre.recette'
+/** Où une recette rouge laisse le signalement de sa page. */
+const SIGNALEMENTS = fileURLToPath(new URL('../../dist/malepierre-recette', import.meta.url))
 
 function sauvegarde(graine, preparer) {
   const o = ouvrir(graine)
@@ -24,6 +27,7 @@ function sauvegarde(graine, preparer) {
   }
 }
 
+const erreurs = []
 const navigateur = await lancerSousLesPolices()
 /** Quitte l'écran titre : « Continuer » sur la sauvegarde du stockage, sinon « Jouer ». */
 async function entrer(page) {
@@ -31,20 +35,16 @@ async function entrer(page) {
   await page.locator('[data-piece="entrees"] :is([data-id="continuer"], [data-id="jouer"])').first().click()
 }
 async function partie(graine, preparer, jouer) {
-  const erreurs = []
   const page = await pageServie(navigateur, { sortie: racine, origine, erreurs }, [1280, 720], sauvegarde(graine, preparer), '[data-piece="entrees"]')
-  try {
-    page.setDefaultTimeout(15000)
-    await entrer(page)
-    const cliquer = async (selecteur) => {
-      await page.locator(selecteur).first().click()
-      assert.equal(await page.locator('.refus').count(), 0, 'un geste a été refusé')
-    }
-    await jouer(page, cliquer)
-    assert.deepEqual(erreurs, [])
-  } finally {
-    await page.context().close()
+  page.setDefaultTimeout(15000)
+  await entrer(page)
+  const cliquer = async (selecteur) => {
+    await page.locator(selecteur).first().click()
+    assert.equal(await page.locator('.refus').count(), 0, 'un geste a été refusé')
   }
+  await jouer(page, cliquer)
+  assert.deepEqual(erreurs, [])
+  await page.context().close()
 }
 
 /** Le geste mis en avant de la fenêtre qui tient la main au combat, et les cartes d'un choix qu'elle laisse à trancher. */
@@ -259,7 +259,8 @@ async function defenseEnPaysage(page, clic) {
   await geste.click({ trial: true })
 }
 
-try {
+mkdirSync(SIGNALEMENTS, { recursive: true })
+await jouerLaRecette(navigateur, { nom: 'malepierre', dossier: SIGNALEMENTS, jeu: 'malepierre', erreurs }, async () => {
   await partie(2, (o) => leverLesCandidats(o, 9), fondation)
   console.log('Fondation, sauvegarde manuelle, reprise, combat et retour à la bande vérifiés.')
   await partie(12, (o) => leverLaBande(o, MEMBRES_POUR_LIVRER), echoppeALaSouris)
@@ -268,6 +269,4 @@ try {
   console.log('Bourg, marchand, banque, fiche, activité reprise et clôture vérifiés.')
   await partie(12, (o) => leverLaBande(o, MEMBRES_POUR_LIVRER), defenseEnPaysage)
   console.log('Défense accessible à 667 × 320.')
-} finally {
-  await navigateur.close()
-}
+})

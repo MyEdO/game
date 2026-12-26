@@ -124,6 +124,23 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     expect(vif('monture').pos).toMatchObject({ x: 9, y: 8 });
   });
 
+  it.each<[string, string, [number, boolean, number]]>([['héros', 'renoncer', [1, false, 0]], ['héros', 'persister', [1, true, 2]], ['machine', '', [0, false, 0]]])('renverser une protégée est l’acte du cavalier : %s, %s (LDB 40 l.25-31)', (qui, choix, attendu) => {
+    const id = charge();
+    vif(id).talents = [{ talentId: 'beni', spec: 'sigmar', times: 1 }] as never;
+    vif('a').groups = ['nain'];
+    rate('a');
+    const portes = (etapes: CascadeStep[]) => etapes.filter((e) => e.kind === 'infraction').length;
+    if (qui === 'machine') {
+      const { battle, party } = banc.getState();
+      for (const c of battle!.combatants) c.kind = c.kind === 'heros' ? 'ennemi' : 'heros';
+      banc.setState({ party: battle!.combatants.filter((c) => c.kind === 'heros' && !party.includes(c)) });
+      expect(ouvrirLaChargeDeChoc(banc.getState, banc.setState, vif(id), vif('cible'), Array.from({ length: 6 }, (_, i) => ({ x: 4 + i, y: 8 })), {} as never)).toBe(true);
+    } else cliquer();
+    const etapes = jouer((e) => (e.kind === 'infraction' ? choix : e.kind === 'chargeDeChoc' ? 'renverser' : undefined));
+    expect([portes(etapes), pertes('a') > 0, vif(id).sinPoints ?? 0]).toEqual(attendu);
+    if (qui === 'héros') expect([banc.getState().pendingAttack?.targetId, vif(id).pos]).toMatchObject(['cible', { x: 9, y: 8 }]);
+  });
+
   it('l’Esquive est Intermédiaire et, réussie, épargne les Dégâts sans ralentir (l.86)', () => {
     const id = charge();
     esquive('a');

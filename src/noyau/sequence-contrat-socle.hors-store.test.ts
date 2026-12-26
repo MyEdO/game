@@ -47,6 +47,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { hoteOrphelin } from './slotsDeJet';
 import type { Jeu } from './etat';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
@@ -1170,7 +1171,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       suiteDejaAppendue(heros);
       banc.setState({
         pendingDisengage: {
-          moverId: heros.id, foeId: ennemi.id, canSacrifice: false, phase: 'fuir', atk: null, def: null, result: null,
+          moverId: heros.id, foeId: ennemi.id, canSacrifice: false, phase: 'fuir', coup: PASSE, atk: null, def: null, result: null,
           fuir: { participants: [
             { id: ennemi.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: critique ? 11 : 30, netSL: 1, location: 'corps', damage: critique ? 50 : 4, woundsLost: critique ? 50 : 4, critical: critique, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } },
             { id: heros.id, kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: { success: verdictFixe(false), roll: 70, target: 50, sl: drFixe(-2) } },

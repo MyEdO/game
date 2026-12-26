@@ -23,7 +23,8 @@ import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
 import { totalDesBourses } from './bourseFlow';
 import { libelleDuChoix } from './libelles';
-import { nomDuLieu } from './worldMap';
+import { nomDuLieu, ouSeTient, profilDeVoyageOu } from './worldMap';
+import type { IdDeCouche } from '../data/schemas/paysages';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { ValeurDuReglage } from './reglages';
 
@@ -48,11 +49,12 @@ interface DormeurEnVue {
 }
 
 /** La nuit à régler : son lieu (un nom, ou la route d'une halte par les ids et les noms de ses deux extrémités), son
- *  toit, ses nuits et sa qualité ; le temps qu'il fait (sa sévérité, le Plein air qui en dispense, la tente qui en
+ *  toit, la couche d'un campement dans ce pays (`halte` du profil de voyage, `null` sans elle), ses nuits et sa qualité ; le temps qu'il fait (sa sévérité, le Plein air qui en dispense, la tente qui en
  *  abrite) ; ses dormeurs ; sa note (`null` : gratuite), la bourse du groupe et si elle la couvre. */
 export interface ReposEnVue {
   lieu: { nom: PlayerText } | { route: { de: IdDeLieu; vers: IdDeLieu; deNom: PlayerText; versNom: PlayerText } };
   toit: ToitDeLaNuit;
+  halte: IdDeCouche | null;
   nuits: number;
   qualite: QualiteDeRepos;
   offres?: ReturnType<typeof offresDeLaNuit>;
@@ -77,10 +79,12 @@ export function reposEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): ReposEnVue | 
   const { severite, tente: abrite, tests: expositions } = expositionDeLaNuit(() => s);
   const cat = catalogueDu(s);
   const cout = restCost(p, s.party, cat);
+  const ou = ouSeTient(s);
   const nom = (id: IdDeLieu) => nomDuLieu(s.worldMap, id);
   return {
     lieu: 'nom' in p.lieu ? { nom: p.lieu.nom } : { route: { ...p.lieu.route, deNom: nom(p.lieu.route.de), versNom: nom(p.lieu.route.vers) } },
     toit: toitDeLaNuit(p, s.party),
+    halte: (ou && profilDeVoyageOu(s.worldMap, ou, cat).halte) ?? null,
     nuits: p.days,
     qualite: p.quality,
     ...(p.couchages.length ? { offres: offresDeLaNuit(p, cat) } : {}),

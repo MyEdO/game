@@ -45,19 +45,13 @@ export const DELTA_DIR8: Record<string, Dir8> = {
 };
 
 /** Le cap du secteur de 45° le plus proche du vecteur (`x`, `y`), non nul. */
-export const secteurDe = (x: number, y: number): Dir8 => DIR8_ORDER[(Math.round((Math.atan2(x, -y) * 4) / Math.PI) + 8) % 8];
+export const secteurDe = ({ x, y }: { x: number; y: number }): Dir8 => DIR8_ORDER[(Math.round((Math.atan2(x, -y) * 4) / Math.PI) + 8) % 8];
 
-/** La direction de `from` vers `to`, à l'échelle `echelle` : sur une grille, l'un des huit caps, par le signe ; sur une échelle
- *  continue, le vecteur réel. Défaut 'S' si nul. PUR. */
-export function directionVers(from: { x: number; y: number }, to: { x: number; y: number }, echelle?: Echelle): Dir8 | { x: number; y: number } {
+/** Le cap du point `from` vers le point `to`, à l'échelle `echelle` : sur une grille, par le signe ; sur une échelle continue,
+ *  celui de son secteur (`secteurDe`). Défaut 'S' si nul. D'un corps à un autre : `directionDesCorps` (footprint.ts). PUR. */
+export function facingToward(from: { x: number; y: number }, to: { x: number; y: number }, echelle?: Echelle): Dir8 {
   const x = to.x - from.x;
   const y = to.y - from.y;
   if (x === 0 && y === 0) return 'S';
-  return estContinue(echelle) ? { x, y } : DELTA_DIR8[`${Math.sign(x)},${Math.sign(y)}`];
-}
-
-/** Le cap de `from` vers `to` (`directionVers`) : sur une échelle continue, celui de son secteur (`secteurDe`). PUR. */
-export function facingToward(from: { x: number; y: number }, to: { x: number; y: number }, echelle?: Echelle): Dir8 {
-  const direction = directionVers(from, to, echelle);
-  return typeof direction === 'string' ? direction : secteurDe(direction.x, direction.y);
+  return estContinue(echelle) ? secteurDe({ x, y }) : DELTA_DIR8[`${Math.sign(x)},${Math.sign(y)}`];
 }

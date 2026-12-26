@@ -7,6 +7,7 @@ export const RACINES_DE_LA_SUITE = Object.freeze([
   racine('src'),
   racine('hotes'),
   racine('server/src'),
+  racine('scripts/docs/manuel'),
   racine('scripts/map'),
   racine('scripts/personnage-3d'),
   racine('projets'),

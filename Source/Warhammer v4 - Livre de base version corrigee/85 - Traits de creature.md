@@ -872,6 +872,6 @@ Toutes les Armures et les Armes portées par les cibles affectées subissent 1 D
 
 *Vous ne pouvez pas lâcher l'affaire, hein ? Vous savez pourtant ce que vous allez découvrir. Vous les avez vus, les impitoyables, les arrogants, les damnés. Vous voudriez bien tourner les talons. La vie serait alors si belle. Vous êtes conscient que, tout en essayant de vous convaincre que vous ne convoitez que le butin, ou que vous ne savez pas résister à un bon combat, vous foncez. Personne n'est dupe. Alors préparez votre épée, nettoyez votre pistolet et prenez garde à ce chien, bien trop féroce pour sa petite taille.* 
 
-Grâce à **Warhammer Fantasy le jeu de rôle**, vous retrouvez enfi n le Vieux Monde. Rassemblez votre groupe, créez vos (anti) héros et préparez-vous à vous frayer un chemin à travers la destruction, engendrée par l'ignoble corruption, les intrigants et les créatures terrifi antes.
+Grâce à **Warhammer Fantasy le jeu de rôle**, vous retrouvez enfin le Vieux Monde. Rassemblez votre groupe, créez vos (anti) héros et préparez-vous à vous frayer un chemin à travers la destruction, engendrée par l'ignoble corruption, les intrigants et les créatures terrifiantes.
 
 Ce livre de règles de la quatrième édition de **Warhammer Fantasy le jeu de rôle** renferme tout ce dont vous avez besoin pour vivre des aventures sombres et périlleuses dans le Vieux Monde.

@@ -769,7 +769,8 @@ function effectuerLEntretienDeLaNuitReglee(
   const contagion = [...exposition];
   const deferred: DeferredUpkeepTest[] = [];
   const camps: BuiltCascadeStep[] = [];
-  runDailyUpkeep(get, set, { ...couvert, reposDepuis: pas.debut, onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c),
+  const jeuneurs = new Set(get().party.filter((h) => p.perHero[h.id]?.food === 'rien' && foodOptions(p, get().party).includes('ration')).map((h) => h.id));
+  runDailyUpkeep(get, set, { ...couvert, jeuneurs, reposDepuis: pas.debut, onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c),
     // Le camp de cette aube se joue après le sommeil (`construireLesEtapesDeLaNuitReglee`).
     onCamp: (campeurs, day) => { if (day !== dayIndex(pas.fin)) camps.push(...etapesDuCampDuGroupe(get, campeurs, day)); } });
   const s = get();
@@ -953,9 +954,9 @@ export function lodgingOptions(p: Pick<PendingRest, 'places' | 'couchages'>): Co
 export const pitancesDuLieu = (p: Pick<PendingRest, 'places' | 'couchages'>): Extract<RestFood, 'repas' | 'maison'>[] => [...(couchageDuRepos(p, 'repas') ? ['repas' as const] : []), ...(p.places.maison ? ['maison' as const] : [])];
 
 /** Pitances proposées à un héros (orthogonales au couchage : manger à l'auberge et dormir dehors est permis).
- *  « ration » seulement si le héros en a une. */
-export function foodOptions(p: Pick<PendingRest, 'places' | 'couchages'>, hero: Combatant): RestFood[] {
-  return [...pitancesDuLieu(p), ...((hero.items ?? []).some(isRation) ? ['ration' as const] : []), 'rien'];
+ *  « ration » seulement si le sac de l'un de ceux de sa table (`table`, lui compris) en a une. LDB 18 l.338 */
+export function foodOptions(p: Pick<PendingRest, 'places' | 'couchages'>, table: readonly Combatant[]): RestFood[] {
+  return [...pitancesDuLieu(p), ...(table.some((h) => (h.items ?? []).some(isRation)) ? ['ration' as const] : []), 'rien'];
 }
 
 /** Pitances du choix « pour toute la troupe » : celles du lieu, sans la ration, qui dépend du sac de chacun. */
@@ -1071,7 +1072,7 @@ function nuitParDefaut(nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 
   const toits: ((h: Combatant) => RestLodging)[] = [
     ...(chambres ? [(h: Combatant) => chambres[h.id]] : []), ...sansChambre.filter((c) => c !== 'dehors').map((c) => () => c),
   ];
-  const pitances = vivants.map((h): RestFood[] => (nuit.days === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(nuit, h)));
+  const pitances = vivants.map((h): RestFood[] => (nuit.days === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(nuit, vivants)));
   const rangs = [...Array(Math.max(1, ...pitances.map((p) => p.length))).keys()];
   const nuits = [toits, sansChambre.filter((c) => c === 'dehors').map((c) => () => c)].flatMap((couchages) => rangs.flatMap((k) => couchages.map((couchage) =>
     Object.fromEntries(vivants.map((h, i) => [h.id, { lodging: couchage(h), food: pitances[i][Math.min(k, pitances[i].length - 1)] }])))));
@@ -1198,7 +1199,7 @@ function dormir(get: Get, set: Set): void {
     const cfg = p.perHero[h.id];
     if (!cfg || h.dead) continue;
     repas.push(...servirLaPitance(h, cfg.food));
-    // 'ration' : consommée par l'entretien quotidien (#T3) ; 'rien' : la Faim suivra son cours.
+    // La ration se consomme à l'entretien quotidien ; qui n'en veut pas y jeûne (`runDailyUpkeep`, `jeuneurs`).
     extraContagion.push(...contagionsDesCouchages(p, cfg, h, dayIndex(get().gameTime), s.catalogue));
   }
   if (repas.length) get().ecrireAuJournal(repas);

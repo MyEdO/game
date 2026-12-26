@@ -18,10 +18,12 @@ import {
   estNomDOpDuMonde,
   estNomDOpDuNavire,
   messageRecurrenceHorloge,
-  SELF_REF,
   type GameOp,
 } from '../../../engine/ops';
-import { opAvecLArgument } from '../../../engine/flowCore';
+import {
+  SELF_REF,
+  opAvecLArgument,
+} from '../../../engine/flowCore';
 import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs';
 import type { Combatant } from '../../../engine/types';
 import { conditionIds } from '../../index';

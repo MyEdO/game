@@ -5,6 +5,7 @@
  * (`placeServiceSchema.offres`, `defs-scenes/worldmap.ts`) et celle d'un type d'établissement du catalogue
  * (`lieux-services.json`, `defs/lieux-services.ts`) ont cette forme. `docs/plans/2026-12-01-lieu-unique.md` § 7.4
  */
+import { porteUneCibleADesigner } from './cibleDesignee';
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps } from './meta';
 import { prixSchema } from './mecanique';
@@ -13,7 +14,7 @@ import { sceneFlowSchema } from '../defs-scenes/effets';
 import { estUneCle } from '../../../i18n';
 import { listeCle, ouvrirPortees } from './collection-cle';
 import { PORTEES_DE_LA_SCENE } from '../defs-scenes/communs';
-import { enumNomme, formuleSansTirageSchema } from './valeurs';
+import { effetDurableSchema, enumNomme, formuleSansTirageSchema } from './valeurs';
 import { walkFlow } from '../../../engine/flowCore';
 import { structureDuDomaine } from './interne/domaine';
 
@@ -87,10 +88,14 @@ export const offreDEtablissementSchema = nommerChamps(offreSchema.safeExtend({
   negoce: enumNomme({ achat: 'Achat', vente: 'Vente' }).optional(),
   exclusif: z.literal(true).optional(),
   prendLeTour: z.literal(true).optional(),
+  /** Une offre par cible (`offresParCible`, `noyau/cibleDesignee.ts`) contre qui un héros du groupe porte l'effet durable `effet`, que lui seul prend, ou,
+   *  sous `autres`, par cible de ces natures au lieu, hors celles de l'effet. LDB 23 l.244-248 ; CRB 048 l.133-137 */
+  parCible: nommerChamps(z.strictObject({ effet: effetDurableSchema, autres: z.array(enumNomme({ personne: 'Une personne', faction: 'Une faction' })).min(1).optional() }), { effet: { label: 'effet durable porté' }, autres: { label: 'autres cibles du lieu' } }).optional(),
 }).superRefine((offre, ctx) => {
+  if ((offre.parCible !== undefined) !== porteUneCibleADesigner(offre.flow)) ctx.addIssue({ code: 'custom', path: ['parCible'], message: 'une offre « à désigner » se décline par cible, et elle seule.' });
   if (offre.prendLeTour && offre.temps) ctx.addIssue({ code: 'custom', path: ['temps'], message: 'une offre qui prend le tour de la compagnie n’avance pas l’horloge.' });
 }).superRefine(refuserLeNegoceNonLitteral).superRefine(refuserLAmbitionDansLOffre), {
-  ...metaDesChamps(offreSchema, { exigees: true }), negoce: { label: 'marchandage' }, exclusif: { label: 'exclusif' }, prendLeTour: { label: 'prend le tour' },
+  ...metaDesChamps(offreSchema, { exigees: true }), negoce: { label: 'marchandage' }, exclusif: { label: 'exclusif' }, prendLeTour: { label: 'prend le tour' }, parCible: { label: 'une par cible' },
 });
 
 /** Une offre d'établissement (`offreDEtablissementSchema`). */

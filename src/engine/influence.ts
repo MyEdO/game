@@ -12,7 +12,7 @@ import type { Combatant } from './types';
 import { sansVoix, sonParvient } from './voix';
 
 /** `cible`, adversaire d'`orateur`, est-elle sensible à son Charme en combat ? Prédicat UNIQUE de l'action et de la défense.
- *  LDB 09 l.91, l.103, l.217 ; LDB 21 l.33, l.39 ; LDB 85 l.59, l.142 ; ZI 13 l.905 ; VDM 08 l.301-303 */
+ *  LDB 09 l.91, l.103, l.217 ; LDB 21 l.33, l.39 ; LDB 85 l.59, l.142 ; ZI 13 l.906 ; VDM 08 l.301-303 */
 export function sensibleAuCharme(orateur: Combatant, cible: Combatant, cat: Catalogue): boolean {
   return !!regleActive('combat-charme', cat)
     && effectivelyHostile(orateur, cible) && peutTenter(cible, CALME, cat)

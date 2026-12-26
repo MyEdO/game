@@ -1056,7 +1056,7 @@ Les bureaux des étages supérieurs disposant seulement de petites fenêtres, il
 Des rumeurs circulent sur le fait que la Maison de l'Empire sert également de refuge pour les espions et les agents secrets de l'Empereur. Bien que les sources officielles le nient, le mystérieux Schattenkabinett, la police secrète de Karl Franz et une branche de la Chambre noire d'Altdorf, opère depuis ce lieu sous la direction de l'ancien maître espion Franz Gernhein. Ce bureaucrate magistral et joueur d'échecs légendaire dirige l'organisation avec une efficacité redoutable. L'aristocratie méprise Gernhein et les nobles sont à l'affût de tout ce qui pourrait mettre fin à sa carrière, et peut-être même mettre un terme aux enquêtes de son Schattenkabinett.
 
 
-# V
+### LE PORTEUR
 
 <span id="page-94-0" data-folio="92"></span>- Un mystérieux employé de la Maison de l'Empire prend contact avec les Personnages. Une estafette a disparu avec une sacoche qui contenait des informations classifiées. Il était censé partir par la Porte Nord, mais aucune trace de lui n'a été trouvée dans cette zone. La sacoche contient des informations secrètes qui ne doivent en aucun cas tomber entre les mains de puissances étrangères. Le Schattenkabinett veut à tout prix la récupérer.
 - La Maison de l'Empire est toujours à la recherche de nouvelles recrues pour la Garde de la ville. Les Personnages peuvent s'engager de leur plein gré ou être recrutés après avoir prouvé leur valeur aux autorités. Les nouveaux gardes sont affectés à l'un des quartiers, où ils opèrent depuis l'un des postes de garde. Leurs principales tâches consistent à patrouiller dans les rues et les ruelles du quartier, à lutter contre les incendies, à assister les collecteurs de taxes, à escorter les nobles qui font des affaires ou encore à expulser les mendiants et les vagabonds de la ville.
@@ -1432,6 +1432,8 @@ Ce domaine fortifié est le pied-à-terre de la famille Siert à Altdorf, des no
 
 Caractéristique d'une famille noble, influente et riche, le manoir abrite toutes sortes de domestiques, de la plus insignifiante femme de chambre au sénéchal le plus haut placé. Les Siert emploient même un puissant sorcier gris pour faciliter leur espionnage à Marienburg et leurs machinations politiques au plus près de chez eux.
 
+### INCENDIE VOLONTAIRE ET AUTRES CAUSES PERDUES
+
 - Un membre anonyme de la maison Siert est prêt à payer les Personnages pour qu'ils détruisent une caravelle de Marienburg actuellement amarrée au quai de la Bien-aimée de Manann. Le bateau appartenait aux Siert avant d'être saisi par les révolutionnaires, c'est donc une façon pour la famille de se venger de « ces maudits séparatistes ». Ce mystérieux employeur assure aux Personnages qu'ils n'auront aucun problème juridique à ce sujet ; après tout, la cible est la propriété légitime des Siert.
 - La famille Siert dispose d'un certain nombre de contacts favorables à l'Empire dans les bas-fonds de Marienburg. Ils veulent que les Personnages se rendent dans cette ville pour les trouver et les « réactiver » en tant qu'agents secrets de l'Empire. Bien évidemment, tous, à l'exception des plus bornés, se rendent bien compte que la lutte pour reconquérir Marienburg est désormais futile. Mais après tout, pourquoi les Personnages refuseraient-ils un voyage tous frais payés ?
 
@@ -1458,7 +1460,6 @@ En réalité, la bête ne raconte pas que des sottises, mais offre des visions p
 
 **Sorts :** Bonne Volonté, Malédiction de malchance, Mauvais œil
 
-
 <span id="page-108-0" data-folio="106"></span>**MARKT AN DER WAND**
 
 Quartier commercial haut de gamme, Markt an der Wand se trouve près du mur sud qui protège Altdorf. Il est principalement composé de petits magasins et de boutiques proposant des articles de qualité supérieure. Des étals d'épicerie bien entretenus vendent des légumes frais, des fruits, des baies et même de belles fleurs importées des prairies du Haut Gris Mere. Les traiteurs qui déambulent dans les rues proposent des steaks et des saucisses provenant du bétail d'Averland. Chaque week-end, un marché aux puces animé, spécialisé dans les meubles et les vêtements anciens, attire des visiteurs de toute la Rive Sud.
@@ -1474,7 +1475,6 @@ Rausch ne vend ses créations qu'à ceux qui ont les moyens de se les offrir : s
 ### CAPRICES DE STAR
 
 - Halmut Clausewitz, le grand impresario du Grand Opéra, a demandé à Rausch de créer de nouveaux costumes grandioses pour son couple phare. Malheureusement, l'un des concurrents de Rausch, Franz-Heinz Nadel, fait tout ce qu'il peut pour saboter la création des costumes. Il a engagé des voyous pour brûler la boutique et a acheté tout le stock de taffetas rouge d'Altdorf. Comme si tout cela ne suffisait pas, essayer de plaire aux deux divas de l'opéra, Belladonna Firaglio et Maximillian Schloss, met à rude épreuve le pauvre Rickard. Le groupe pourra-t-il l'aider à traverser cette épreuve ?
-
 
 <span id="page-109-0" data-folio="107"></span>### **Salle capitulaire des chevaliers du Griffon de Jade**
 

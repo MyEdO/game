@@ -35,7 +35,7 @@ const porteur = (id: string, ...etats: string[]): RosterEntry => ({ ...entry(id)
 
 describe('roster — lecture et écriture sous `FORMAT_ROSTER`', () => {
   it('écrit sous son format et se relit à l’identique, brouillon du créateur compris, sans retrait', () => {
-    const draft = { speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Brouillon', pettySpells: ['putrefaction'] } as unknown as RosterEntry['draft'];
+    const draft = { speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Brouillon', sortsChoisis: ['putrefaction'] } as unknown as RosterEntry['draft'];
     const heros = [entry('h1'), { ...entry('h2'), draft }];
     const brut = ecrireLeRoster(heros);
     expect(JSON.parse(brut)).toEqual({ version: FORMAT_ROSTER, heros });

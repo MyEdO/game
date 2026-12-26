@@ -32,6 +32,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import { texteAuJournal } from '../hote/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { ACTIVITIES } from '../data';
+import { activityById } from '../engine/activities';
 import type { ConfierUneActivite, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 
 const CAT = catalogueDuBanc();
@@ -40,8 +41,10 @@ const ESPION: ConfierUneActivite['executant'] = { ...VOLEUR, carriere: { id: 'es
 const MALADRESSE: FlowDeScene = { kind: 'si', condition: { kind: 'maladresse' }, alors: drapeau('trahi') };
 const IMPRESSIONNANT: FlowDeScene = { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -4 }, alors: drapeau('trahi') };
 
+/** La personne que l'exécutant observe. */
+const CIBLE: ConfierUneActivite['cible'] = { personne: { scene: { id: 'taverne' }, entite: { id: 'mercenaire' } } };
 const confiee = (activite = 'observer-une-cible', executant = VOLEUR, revers?: FlowDeScene): ConfierUneActivite =>
-  ({ type: 'confierUneActivite', activite: { id: activite }, executant, ...(revers ? { revers } : {}) });
+  ({ type: 'confierUneActivite', activite: { id: activite }, ...(activityById(activite)?.designe ? { cible: CIBLE } : {}), executant, ...(revers ? { revers } : {}) });
 const effet = (e: ConfierUneActivite): FlowDeScene => ({ kind: 'effet', effet: e });
 
 /** L'employeur « b » engage le mercenaire pour `e`, le MJ à la table, puis l'interlude s'ouvre. */

@@ -10,6 +10,7 @@ import { createHero } from '../engine/character';
 import { makeRNG } from '../engine/dice';
 import { testScene } from '../scenes/test-fixture';
 import type { Weapon } from '../engine/types';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -57,7 +58,7 @@ describe('Véhicule-coque attaqué en mêlée — inerte comme une structure (is
     H.pos = { x: 6, y: 10 }; veh.pos = { x: 7, y: 10 }; // au contact
     const w = hache();
     const res = resolveMelee(H, veh, w, makeRNG(2)); // l'Engagement se pose en mêlée, touche ou non
-    applyAttackResult(banc.getState, banc.setState, H, veh, w, res);
+    applyAttackResult(banc.getState, banc.setState, H, veh, w, res, { suite: { passe: PASSE } });
     const after = banc.getState().battle!;
     const h2 = after.combatants.find((c) => c.id === H.id)!;
     const v2 = after.combatants.find((c) => c.id === veh.id);

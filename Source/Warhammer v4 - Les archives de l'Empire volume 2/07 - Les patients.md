@@ -61,12 +61,13 @@ Il rappelle aux patients catatoniques qu'ils ne lui ont toujours pas donné le r
 
 **Possessions :** vêtements de bonne qualité, collection de livres sur l'histoire de la marine, manuscrit inachevé de ses Mémoires
 
+#### L'AMIRAL TRAHI
+
 - Il est possible que le Seigneur Amiral soit exactement ce qu'il semble être : un haut dignitaire impérial âgé, mais à qui la mémoire fait défaut, et dont l'esprit décline peu à peu. Ou bien, les choses pourraient ne pas être tout à fait ce qu'elles *semblent* être.
 
 Il y a un peu plus de 15 ans, le seigneur Adalmann s'est fait un ennemi politique. Peut-être s'agissait-il de quelqu'un ayant des vues sur son poste, ou peut-être leur querelle portait-elle sur un tout autre sujet. Toujours est-il que son rival engagea un assassin pour administrer au Seigneur Amiral un puissant mélange de drogues qui troublèrent sa mémoire et rendirent son esprit confus. L'objectif était de l'embarrasser au point qu'il n'ait d'autre choix que de démissionner de son poste et de laisser la place à son rival.
 
 Malheureusement, ce dernier ignorait un détail légal singulier : seule la mort du Grand Seigneur Amiral peut entraîner la nomination d'un successeur à ce poste. Malgré cela, cet individu a su naviguer entre les méandres politiques de l'Amirauté avec tant d'habileté qu'il est devenu de fait (bien qu'il n'en ait pas le titre) le nouveau Grand Seigneur Amiral. Et il le restera tant que le seigneur Adalmann ne montrera aucun signe de rétablissement. Le rival possède un agent dans l'hospice (qu'il garde sous son contrôle par des pots-de-vin, des menaces ou du chantage) qui drogue régulièrement le Seigneur Amiral afin de le maintenir dans un état confus, pour que la mascarade continue... Mascarade que les Personnages découvrent par pur hasard.
-
 
 <span id="page-80-0" data-folio="79"></span>
 
@@ -105,7 +106,6 @@ Personne n'est censé savoir que la princesse Isabella réside au Grand Hospice,
 Les ennemis et rivaux de l'Empereur (qui, dans le cadre de la campagne *L'Ennemi intérieur*, comprennent une longue liste d'Électeurs ambitieux) se feraient un plaisir de l'embarrasser en exhibant sa malheureuse sœur en public. Certains iraient plus loin et utiliseraient cette information pour remettre en question la santé mentale de l'Empereur et son aptitude à gouverner. D'autres pourraient chercher à l'enlever pour en tirer un avantage politique. Dans tous les cas, nombreux sont les « *serviteurs de confiance* » de l'Empereur qui préféreront tuer les Personnages plutôt que de prendre le risque de les laisser en vie.
 
 Peut-être les prophéties d'Isabella sont-elles vraies, et sont par conséquent d'une importance capitale pour l'avenir de l'Empire. Isabella, elle, en est absolument convaincue, tout comme, semble-t-il, ses mystérieux visiteurs. Toutefois, peut-être que tous ne viennent pas vraiment d'Altdorf, et que la Princesse donne involontairement des informations vitales sur l'avenir aux ennemis de son frère. Peut-être confie-t-elle aux Personnages une vision cruciale, une vision qui pourrait changer le cours de l'histoire de l'Empire et éviter une guerre civile. Les Personnages doivent transmettre son message à Altdorf, malgré le fait que les agents de l'Empereur eux-mêmes sont déterminés à les tuer, car ils en savent trop.
-
 
 <span id="page-81-0" data-folio="80"></span>
 

@@ -24,7 +24,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 
 /**
  * Progression d'un Test ÉTENDU (LDB 12 l.170-185) : la fenêtre annonce le cumul que le résolveur applique.
- * Peur de combat (LDB 21 l.25 ; Sans Peur LDB 10 l.1051), poste servi (MDG 12 l.448-462 ; LDB 62 l.333),
+ * Peur de combat (LDB 21 l.25 ; Sans Peur LDB 10 l.1051), poste servi (MDG 12 l.450-464 ; LDB 62 l.333),
  * règle optionnelle « DR 0 = ±1 » (LDB 12 l.185).
  */
 let banc: Banc;
@@ -106,7 +106,7 @@ const servant = (id: string): Combatant =>
     skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 10 }], talents: [], weapons: [unarmedWeapon()],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } });
 
-describe('Poste servi à effectif COMPLET — la cible appliquée est celle annoncée (MDG 12 l.448-462)', () => {
+describe('Poste servi à effectif COMPLET — la cible appliquée est celle annoncée (MDG 12 l.450-464)', () => {
   it('canon Recharge 6, Arme d’équipe 3, trois servants : cible 6 ; 4 DR + DR 2 → la pièce est chargée', () => {
     const crew = ['g1', 'g2', 'g3'];
     const poste = { side: 'tribord', loaded: false, reloadProgress: 4, crewIds: crew,

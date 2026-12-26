@@ -6,6 +6,8 @@ import {
   appliquerCritiqueDeNavire,
   avarieDeLaPropulsion,
   drDuCritiqueDeNavire,
+  encPerduParRound,
+  plafondEnVigueur,
   type ShipCriticalResolved,
   marquerLaVoileImprovisee,
   noteDuCritiqueDeNavire,
@@ -40,6 +42,16 @@ it('le dé et la rangée du critique maritime suivent le catalogue reçu', () =>
   }
 });
 
+it.each([
+  ['dirigeable-moyen', [2000, 1500, 1000, 500, 0, 0]], ['ballon-de-guerre', [6000, 4500, 3000, 1500, 0, 0]], ['gyrocoptere', [1500, 1125, 750, 375, 0, 0]],
+] as const)('le plafond du %s perd un quart par Critique du ballon, jamais sous 0 (EER 014 l.103)', (creatureId, plafonds) => {
+  expect(plafonds.map((_, n) => plafondEnVigueur({ creatureId, critEntriesSuffered: ['moteur-aerien', ...Array.from({ length: n }, () => 'ballon-aerien')] }))).toEqual(plafonds);
+});
+
+it('l’Enc perdu par Round compte les Critiques de la Coque, eux seuls (EER 014 l.66)', () => {
+  expect([undefined, ['ballon-aerien'], ['coque-aerien'], ['coque-aerien', 'moteur-aerien', 'coque-aerien']].map((cles) => encPerduParRound(cles))).toEqual([0, 0, 1, 2]);
+});
+
 /** L'avarie des voiles sous les Critiques `cles`. */
 const avarieDesVoiles = (cles: readonly string[] | undefined) => avarieDeLaPropulsion(entreeDe('propulsions', 'voile', catalogueDuProcessus())!, cles);
 
@@ -56,14 +68,14 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur critiques-de-co
 
   it('Cargaison 3 → En flammes 1 ; Cargaison 10 → En flammes 3 + 1d10 Critiques de Coque', () => {
     const fire1 = critiqueLu('navire', 'cargaison', 3);
-    expect(fire1.ops).toEqual([{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 1 }]);
+    expect(fire1.ops).toEqual([{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 1, emplacement: { id: 'cargaison' } }]);
     const c = ship();
     applyOps(c, fire1.ops, { auteurId: null, idNeuf: idsDeTest });
-    expect(stacks(c, 'en-flammes-navire')).toBe(1);
+    expect(c.conditions.find((x) => x.id === 'en-flammes-navire')?.pionsLies?.map((p) => p.emplacement)).toEqual(['cargaison']);
 
     const boom = critiqueLu('navire', 'cargaison', 10);
     expect(boom.critique.rangee.id).toBe('explosion-du-depot-de-munitions');
-    expect(boom.ops).toEqual([{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 3 }]);
+    expect(boom.ops).toEqual([{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 3, emplacement: { id: 'cargaison' } }]);
     expect(demandesDuCritique(boom, ship(), undefined, { idNeuf: idsDeTest, auteurId: null }).map((d) => d.spec), 'MDG 13 l.702 : 1d10 Critiques de Coque').toEqual([{ n: 1, sides: 10 }]);
   });
 

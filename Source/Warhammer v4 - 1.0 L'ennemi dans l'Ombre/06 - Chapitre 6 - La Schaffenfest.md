@@ -228,7 +228,7 @@ Les aventuriers voient passer une patrouille de quatre hommes du Guet de la Scha
 
 #### **Saltimbanque**
 
-Un ou plusieurs saltimbanques (Citadins) ont mis en place un spectacle improvisé et sont en train de quémander. Il s'agit en général de troupes d'acteurs, de mimes, de montreurs d'animaux, d'artistes de l'évasion, de cracheurs
+Un ou plusieurs saltimbanques (Citadins) ont mis en place un spectacle improvisé et sont en train de quémander. Il s'agit en général de troupes d'acteurs, de mimes, de montreurs d'animaux, d'artistes de l'évasion, de cracheurs de feu, de jongleurs ou de comiques. Il vous appartient de décider de la nature précise du spectacle.
 
 
 
@@ -287,7 +287,7 @@ volaille. Non loin de là, l'air contrarié, Godri Widdensehen, un chasseur de m
 
 ## **Les lices**
 
-Les membres les plus respectables de la ville se rassemblent près des lices, où ont lieu des préparatifs d'un tournoi qui devrait durer trois jours, et être principalement constitué de joutes, bien qu'une Grande Mêlée soit prévue le troisième jour. Plusieurs groupes de personnes discutent les points les plus subtils de ce sport sur un ton sophistiqué, et tout « roturier » qui les interrompra (y compris sans doute les Personnages) sera accueilli froidement. Un grand pavillon, accueillant des nobles venus de tout le Reikland, est installé contre l'un des murs de la ville, devant une longue barrière en bois, et des groupes de tentes circulaires se trouvent à chacune de ses extrémités. En face du pavillon se trouvent les gradins en bois d'où les roturiers peuvent assister au spectacle. Des chevaliers, des écuyers et des hommes d'armes se préparent entre les tentes, et deux La joute voit s'affronter la suite du graf Wilhelm von Saponatheim, le seigneur de cette partie du Reikland, et celle du Grand-Duc Leopold du Middenland, de passage dans la région. Ce n'est pas un concours ouvert, aussi il n'est pas possible d'y participer. Les écuyers qui proposent leurs services à un chevalier seront éconduits de façon condescendante. Tout Personnage qui ne semble pas issu des classes supérieures, et qui s'écarterait des gradins, se ferait rapidement remettre à sa place par des hommes du Guet, des soldats, ou des hommes d'armes, sous les quolibets de jeunes débauchés ivres. Mais s'il répond à ceux-ci sur le même ton, il se fera arrêter.
+Les membres les plus respectables de la ville se rassemblent près des lices, où ont lieu des préparatifs d'un tournoi qui devrait durer trois jours, et être principalement constitué de joutes, bien qu'une Grande Mêlée soit prévue le troisième jour. Plusieurs groupes de personnes discutent les points les plus subtils de ce sport sur un ton sophistiqué, et tout « roturier » qui les interrompra (y compris sans doute les Personnages) sera accueilli froidement. Un grand pavillon, accueillant des nobles venus de tout le Reikland, est installé contre l'un des murs de la ville, devant une longue barrière en bois, et des groupes de tentes circulaires se trouvent à chacune de ses extrémités. En face du pavillon se trouvent les gradins en bois d'où les roturiers peuvent assister au spectacle. Des chevaliers, des écuyers et des hommes d'armes se préparent entre les tentes, et deux chevaliers sur leur monture s'élancent l'un vers l'autre. La joute voit s'affronter la suite du graf Wilhelm von Saponatheim, le seigneur de cette partie du Reikland, et celle du Grand-Duc Leopold du Middenland, de passage dans la région. Ce n'est pas un concours ouvert, aussi il n'est pas possible d'y participer. Les écuyers qui proposent leurs services à un chevalier seront éconduits de façon condescendante. Tout Personnage qui ne semble pas issu des classes supérieures, et qui s'écarterait des gradins, se ferait rapidement remettre à sa place par des hommes du Guet, des soldats, ou des hommes d'armes, sous les quolibets de jeunes débauchés ivres. Mais s'il répond à ceux-ci sur le même ton, il se fera arrêter.
 
 Si vous voulez plus d'informations sur les Personnages importants de la maison Saponatheim, consultez l'*Annexe 1 : Un guide de Bögenhafen* ainsi que **Nuits Agitées & Dures Journées**.
 
@@ -486,7 +486,7 @@ Ce n'est peut-être pas le plus grand ni le plus beau, mais quelque chose dans s
 
 #### **Le fidèle assistant**
 
-Grunni est un nain aux yeux gris ardoise, qui est dans un état encore plus miteux que son maître. Il gratte constamment sa barbe d'un gris sale en marmonnant et en ricanant tout seul. Il est plein de rancœur, et passe sa méchante humeur en frappant vicieusement les créatures de la Zoocopée à l'aide du bâton pointu qui ne le quitte jamais. Il a grandi à Altdorf,
+Grunni est un nain aux yeux gris ardoise, qui est dans un état encore plus miteux que son maître. Il gratte constamment sa barbe d'un gris sale en marmonnant et en ricanant tout seul. Il est plein de rancœur, et passe sa méchante humeur en frappant vicieusement les créatures de la Zoocopée à l'aide du bâton pointu qui ne le quitte jamais. Il a grandi à Altdorf, comme l'indique son accent bourru, mais n'a aucune envie de revoir un jour cette ville.
 
 #### GRUNNI - DOMESTIQUE NAIN (ARGENT 1)
 

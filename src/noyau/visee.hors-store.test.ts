@@ -24,6 +24,7 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { emptyScene, type Scene } from './monde/scene';
 import { sortDeTest } from './sortDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const COEURS = ['4e', '5e'] as const satisfies readonly Coeur[];
 const QUAND_5E = { when: { coeur: '5e' }, source: sourceDuCoeur('5e') } as const;
@@ -87,7 +88,7 @@ const marcher = ({ banc }: Champ, x: number): void => banc.getState().cliquerLaC
 function frappe(c: Champ, arme: Weapon = EPEE): void {
   auTourDe(c, 'e');
   c.ici('e').weapons = [arme];
-  doAttack(c.banc.getState, c.banc.setState as never, c.ici('e'), c.ici('h'));
+  doAttack(c.banc.getState, c.banc.setState as never, PASSE, c.ici('e'), c.ici('h'));
 }
 const GARDEE = { '4e': true, '5e': { cible: 'e' } } as const;
 const PERDUE_AU_5E = { '4e': true, '5e': false } as const;
@@ -208,7 +209,7 @@ describe('La défense jetée (CRB 036 l.175)', () => {
       const c = enJoue(coeur, 3);
       auTourDe(c, 'e');
       const def = collectionDuCatalogue('maneuvers', c.cat).find((m) => (m.id as string) === REGARD)!;
-      expect(resolveManeuver(c.banc.getState, c.banc.setState as never, c.ici('e'), def, 0, { roll: 6, target: 70, base: 70, ...issue(5, true), isDouble: false }, 0, c.ici('h'))).toBe(true);
+      expect(resolveManeuver(c.banc.getState, c.banc.setState as never, PASSE, c.ici('e'), def, 0, { roll: 6, target: 70, base: 70, ...issue(5, true), isDouble: false }, 0, c.ici('h'))).toBe(true);
       expect(c.visee(), coeur).toEqual(GARDEE[coeur]);
       avanceEtapeCascade(c.banc.getState);
       expect(c.visee(), coeur).toEqual(PERDUE_AU_5E[coeur]);

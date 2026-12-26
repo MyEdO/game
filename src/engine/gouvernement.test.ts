@@ -34,7 +34,7 @@ const BOGENHAFEN = lire({
     { id: 'magistrat', label: 'Heinz Richter', sansVote: true, penchants: { ordre: 2 } },
   ],
 });
-/** MSR 04 l.323 */
+/** MSR 04 l.327 */
 const KEMPERBAD = lire({
   label: 'Conseil des treize',
   sieges: [{ id: 'guildes', label: 'Élus des guildes', poids: 7, pourvu: 'election' }, { id: 'familles', label: 'Élus des familles', poids: 6, pourvu: 'election' }],

@@ -13,7 +13,7 @@ const groupe = (id: string, nom: string, elements: Element[]): Entite => ({ type
 export function avitaillement(etat: Jeu & { readonly catalogue?: Catalogue }): Entite[] {
   const a = etat.vessel && avitaillementEnVue(etat, etat.vessel);
   if (!a) return [];
-  const provisions = a.vivres.map(({ id, nom, prix }) => nombre(id, t('ecran.escale.prix', { nom, prix: formatMoney(prix) }), 0));
+  const provisions = [...a.vivres.map((v) => ({ ...v, max: undefined })), ...a.materiel].map(({ id, nom, prix, max }) => nombre(id, t('ecran.escale.prix', { nom, prix: formatMoney(prix) }), 0, max));
   const tonneaux: Saisie = a.eau
     ? nombre('tonneaux', t('ecran.escale.eau', { n: a.eau.litres, prix: formatMoney(a.eau.prix) }), 0)
     : { type: 'fixe', id: 'tonneaux', nom: 'tonneaux', valeur: 0, optionnel: false };

@@ -542,7 +542,7 @@ describe('rations des nuits en route — les haltes consomment (LDB 66 l.20)', (
     return 10 - rationCount(banc.getState().party[0]);
   };
 
-  it('le départ dit les jours de vivres du héros le moins pourvu quand ils ne couvrent pas la route (MyEdO/game#7288)', () => {
+  it('le départ dit les jours de vivres du groupe, partagés, quand ils ne couvrent pas la route (MyEdO/game#7288)', () => {
     /** Les jours de route et de vivres du trajet `r1` à pied, pour les héros `party`. */
     const vus = (party: Combatant[], route: Partial<MapRouteTrace> = {}) => {
       setup(map({ km: 90, ...route }), party);
@@ -551,7 +551,7 @@ describe('rations des nuits en route — les haltes consomment (LDB 66 l.20)', (
       return { jours, vivres };
     };
     const sac = (n: number) => dixRations().slice(0, n);
-    expect(vus([hero({ items: sac(1) }), hero({ id: 'h2', items: sac(6) })]), 'une ration pour quatre jours').toEqual({ jours: 4, vivres: 1 });
+    expect(vus([hero({ items: sac(1) }), hero({ id: 'h2', items: sac(6) })]), 'sept rations pour deux, quatre jours').toEqual({ jours: 4, vivres: 3 });
     expect(vus([hero({ items: sac(4) })]), 'quatre rations suffisent').toEqual({ jours: 4, vivres: null });
     expect(vus([hero({ items: sac(6), traits: [{ id: 'ogre' }] })]), 'ADE II 02 l.751').toEqual({ jours: 4, vivres: 3 });
     expect(vus([hero({ items: sac(2), talents: [{ talentId: 'brouet', times: 1 }] })]), 'LDB 10 l.139').toEqual({ jours: 4, vivres: null });

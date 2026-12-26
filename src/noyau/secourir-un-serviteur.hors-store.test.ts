@@ -46,7 +46,7 @@ const poser = (enCombat: boolean) => {
   return { maitre, autre };
 };
 const lancer = (maitre: Combatant, cible: string, enCombat: boolean, de: number, double = false) => {
-  if (enCombat) castSpell(g, banc.setState, lu(maitre.id), lu(cible), SORT);
+  if (enCombat) castSpell(g, banc.setState, lu(maitre.id), lu(cible), SORT, null);
   else g().incanterLeSort(maitre.id, SORT, cible);
   if (g().refus) return g().refus!.raison.motif;
   imposerLesD100(de);

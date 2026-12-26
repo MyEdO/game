@@ -1,0 +1,154 @@
+"""Les gestes d'un décor : boîte, pièce tournée, fil, plaque, étoffe, chacun une coque close. Leurs points se disent en
+(x, front, haut), le front positif vers le regard, en mètres."""
+import math
+
+from mathutils import Vector
+
+import geometrie
+from gabarit import NOEUD_EMISSIF
+from geometrie import X, Y, barre, coque, decoupee, fil, fuselee
+from maille import boite, tore, tour, tube
+
+
+def P(x, f, z):
+    return Vector((x, -f, z))
+
+
+class Gestes:
+    """Les gestes d'un décor sur ses mailles `pieces`, une par matériau, et son aléa `a`."""
+
+    def __init__(self, D, pieces, a):
+        self.D, self.m, self.a = D, pieces, a
+
+    def b(self, mat, x, f, z, lx, lf, lz, ch=0):
+        """Une boîte posée à la hauteur `z`, son milieu en (`x`, `f`), ses arêtes debout abattues de `ch`."""
+        if ch:
+            barre(self.m[mat], [(P(x, f, z), lx / 2, lf / 2, ch), (P(x, f, z + lz), lx / 2, lf / 2, ch)], X, Y, mat)
+        else:
+            boite(self.m[mat], (x - lx / 2, -f - lf / 2, z), (x + lx / 2, -f + lf / 2, z + lz), mat)
+
+    def t(self, mat, x, f, z, profil, n=10, axe="z"):
+        """Une pièce tournée autour de l'axe `axe` par (`x`, `f`, `z`), de `profil` [(abscisse, rayon)]."""
+        s = -1 if axe == "f" else 1
+        pts = [(s * h, r) for h, r in profil]
+        tour(self.m[mat], [(pts[0][0], 0)] + pts + [(pts[-1][0], 0)], {"f": "y"}.get(axe, axe), (x, -f, z), n, mat)
+
+    def fil(self, mat, p, q, r, n=5):
+        fil(self.m[mat], P(*p), P(*q), r, n, mat)
+
+    def tube(self, mat, pts, r, n=5):
+        tube(self.m[mat], [P(*p) for p in pts], r, n, mat)
+
+    def fus(self, mat, pts, rayons, n=7):
+        """Une pièce fuselée le long de `pts`, ses rayons (en travers, en hauteur)."""
+        fuselee(self.m[mat], [P(*p) for p in pts], rayons, n, mat)
+
+    def tore(self, mat, axe, x, f, z, grand, petit, segments=(12, 4)):
+        tore(self.m[mat], {"f": "y"}.get(axe, axe), (x, -f, z), grand, petit, *segments, mat)
+
+    def plaque(self, mat, pts, n, e, arete=.002):
+        """Une pièce plate de contour `pts`, épaisse de `e` vers `n`."""
+        decoupee(self.m[mat], [P(*p) for p in pts], P(*n).normalized(), (0, e), arete, mat)
+
+    def signe(self, mat, forme, x, f, z, k, e, large=1):
+        """Une silhouette `forme` (parts) dressée face au regard, de demi-hauteur `k`, épaisse de `e`."""
+        self.plaque(mat, [(x + u * k * large, f, z + v * k) for u, v in forme], (0, 1, 0), e, min(.002, e / 3))
+
+    def nappe(self, mat, grille, e):
+        """Une étoffe close : la grille de points et son double décalé de `e` (x, front, haut)."""
+        g = [[P(*p) for p in rang] for rang in grille]
+        n, k, d = len(g), len(g[0]), P(*e)
+        s = [p for r in g for p in r] + [p + d for r in g for p in r]
+        i = lambda a, b, c: c * n * k + a * k + b
+        faces = [[i(a, b, c), i(a + 1, b, c), i(a + 1, b + 1, c), i(a, b + 1, c)][::1 - 2 * c] for c in (0, 1) for a in range(n - 1) for b in range(k - 1)]
+        bord = [(a, 0) for a in range(n)] + [(n - 1, b) for b in range(1, k)] + [(a, k - 1) for a in range(n - 2, -1, -1)] + [(0, b) for b in range(k - 2, 0, -1)]
+        faces += [[i(*q, 0), i(*p, 0), i(*p, 1), i(*q, 1)] for p, q in zip(bord, bord[1:] + bord[:1])]
+        self.m[mat].ajouter([tuple(p) for p in s], faces, mat)
+
+    def drape(self, mat, x0, x1, f, haut, bas, creux, plis=4, e=.012, pas=4, bout=None):
+        """Une tenture pendue de `haut` à `bas`, entre `x0` et `x1`, ses plis creusés de `creux` ; `bout(t)` : ce que
+        son bord bas remonte à la part `t` de sa largeur."""
+        k = plis * pas
+        def rang(z, part):
+            return [(x0 + (x1 - x0) * j / k, f + creux * part * math.cos(2 * math.pi * j / pas), z + (bout(j / k) if bout and part == 1 else 0)) for j in range(k + 1)]
+        self.nappe(mat, [rang(haut, .35), rang((haut + bas) / 2, .8), rang(bas, 1)], (0, -e, 0))
+
+    def pieds(self, mat, x, f, lx, lf, h, c, tourne=False):
+        for sx in (-1, 1):
+            for sf in (-1, 1):
+                if tourne:
+                    self.t(mat, x + sx * lx / 2, f + sf * lf / 2, 0, [(0, c * .5), (h * .08, c * .8), (h * .16, c * .5), (h * .5, c * .85), (h * .84, c * .5), (h * .9, c * .8), (h, c * .8)], 7)
+                else:
+                    self.b(mat, x + sx * lx / 2, f + sf * lf / 2, 0, c, c, h, c * .15)
+
+    def table(self, mat, x, f, lx, lf, h, e=.05, c=.08, tourne=False):
+        """Une table : son plateau, sa ceinture et ses pieds."""
+        self.b(mat, x, f, h - e, lx, lf, e, .008)
+        self.b(mat, x, f, h - e - .1, lx - .16, lf - .14, .1)
+        self.pieds(mat, x, f, lx - .2, lf - .18, h - e, c, tourne)
+
+    def chaise(self, mat, x, f, sens, assise=None, haut=1.02):
+        """Une chaise à dossier, tournée de `sens` (0 : dossier vers le fond, 1 : vers la droite, 2 : le front, 3 : la gauche)."""
+        c, s = ((1, 0), (0, 1), (-1, 0), (0, -1))[sens]
+        q = lambda u, v: (x + u * c - v * s, f + u * s + v * c)
+        cotes = lambda l, p: (l, p) if sens % 2 == 0 else (p, l)
+        for u, v, h in ((-.19, .18, .44), (.19, .18, .44), (-.19, -.18, haut), (.19, -.18, haut)):
+            self.b(mat, *q(u, v), 0, .045, .045, h)
+        self.b(mat, *q(0, 0), .42, *cotes(.44, .42), .035, .006)
+        for h in (.62, .86):
+            self.b(mat, *q(0, -.18), h, *cotes(.36, .022), .09)
+        if assise:
+            self.b(assise, *q(0, .01), .455, *cotes(.4, .36), .035, .012)
+
+    def bougie(self, x, f, z, h=.12, r=.018):
+        self.t("laiton", x, f, z, [(0, r * 2.4), (.008, r * 2.6), (.014, r * 1.2), (.03, r * 1.3)], 8)
+        self.t("cire", x, f, z + .028, [(0, r), (h, r * .92), (h + .012, r * .3)], 7)
+        self.flamme(x, f, z + .028 + h + .012)
+
+    def flamme(self, x, f, z, k=.045):
+        """La flamme haute de `k` d'une mèche plantée en (`x`, `f`, `z`), au nœud qui luit."""
+        tour(self.m[NOEUD_EMISSIF], [(h + z, r) for h, r in ((0, 0), (0, k * .1), (k * .3, k * .22), (k * .6, k * .13), (k, 0))], "z", (x, -f, 0), 7, "flamme")
+
+    def cerf(self, mat, x, f, z, k, e):
+        """Le cerf saillant des Jungfreud, de demi-hauteur `k`."""
+        self.signe(mat, self.D["CERF"], x, f, z, k, e)
+        for branche in self.D["BOIS_DU_CERF"]:
+            self.tube(mat, [(x + u * k, f + e / 2, z + v * k) for u, v in branche], k * .03, 4)
+
+    def ramure(self, mat, x, f, z, k, avance=.25):
+        """Une paire de bois de cerf d'envergure `k`, plantée en (`x`, `f`, `z`)."""
+        for s in (-1, 1):
+            q = lambda u, v, w: (x + s * u * k, f + w * k * avance, z + v * k)
+            merrain = [q(.05, 0, 0), q(.22, .16, .1), q(.42, .4, .2), (x + s * .46 * k, f + .3 * k * avance, z + .72 * k), q(.36, 1, .5)]
+            geometrie.courbee(self.m[mat], geometrie.lisse([P(*p) for p in merrain], 2), Y, (k * .032, k * .012), 6, mat)
+            for d, b in ((merrain[1], q(.2, .4, 1.6)), (merrain[2], q(.24, .66, 1.3)), (merrain[2], q(.62, .62, .6)), (merrain[3], q(.62, .9, .2))):
+                self.fus(mat, [d, tuple((i + j) / 2 + o for i, j, o in zip(d, b, (0, 0, -.03 * k))), b], [(k * .022,) * 2, (k * .016,) * 2, (k * .005,) * 2], 5)
+
+    def tete_de_cerf(self, x, f, z, k):
+        """Une tête de cerf naturalisée, son cou au mur, de hauteur `k`."""
+        self.fus("poil", [(x, f, z - .32 * k), (x, f + .22 * k, z - .12 * k), (x, f + .34 * k, z + .14 * k), (x, f + .42 * k, z + .3 * k)],
+                 [(.26 * k, .3 * k), (.2 * k, .24 * k), (.13 * k, .17 * k), (.11 * k, .13 * k)], 9)
+        self.fus("poil", [(x, f + .34 * k, z + .34 * k), (x, f + .5 * k, z + .3 * k), (x, f + .72 * k, z + .16 * k), (x, f + .84 * k, z + .08 * k)],
+                 [(.1 * k, .11 * k), (.12 * k, .13 * k), (.075 * k, .085 * k), (.06 * k, .06 * k)], 9)
+        self.t("noir", x, f + .83 * k, z + .1 * k, [(0, .045 * k), (.05 * k, .03 * k)], 7, "f")
+        for s in (-1, 1):
+            self.t("noir", x + s * .105 * k, f + .54 * k, z + .33 * k, [(-.015 * k, .022 * k), (.015 * k, .016 * k)], 6, "f")
+            self.fus("poil", [(x + s * .1 * k, f + .38 * k, z + .4 * k), (x + s * .22 * k, f + .38 * k, z + .46 * k), (x + s * .3 * k, f + .38 * k, z + .44 * k)], [(.03 * k, .05 * k), (.03 * k, .06 * k), (.01 * k, .015 * k)], 5)
+        self.ramure("ivoire", x, f + .4 * k, z + .42 * k, .95 * k)
+
+    def coffre(self, x, f, z, lx, lf, lz):
+        """Un coffre à couvercle bombé, cerclé de fer."""
+        self.b("bois", x, f, z, lx, lf, lz * .66)
+        k = [(math.cos(math.pi * j / 6) * lf / 2, math.sin(math.pi * j / 6) * lz * .34) for j in range(7)]
+        coque(self.m["bois"], [[P(x + s * lx / 2, f + u, z + lz * .66 + v) for u, v in k] for s in (-1, 1)], "bois")
+        for s in (-.36, 0, .36):
+            self.b("fer", x + s * lx, f + lf / 2 + .004, z, .035, .012, lz * .66)
+        self.b("fer", x, f + lf / 2 + .012, z + lz * .5, .09, .02, .11, .004)
+
+    def sac(self, mat, x, f, z, r, h):
+        self.t(mat, x, f, z, [(0, r * .7), (h * .1, r), (h * .45, r * .96), (h * .72, r * .5), (h * .8, r * .28), (h * .9, r * .42), (h, r * .5)], 9)
+
+    def tonneau(self, x, f, z, r, h):
+        self.t("bois", x, f, z, [(0, r * .84), (h * .25, r * .97), (h * .5, r), (h * .75, r * .97), (h, r * .84)], 12)
+        for t in (.12, .36, .64, .88):
+            self.tore("fer", "z", x, f, z + h * t, r * (.84 + .16 * math.sin(math.pi * t) ** .6), .012, (12, 3))

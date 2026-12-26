@@ -238,9 +238,10 @@ test('chaque job à check requis ouvre sur le PROLOGUE, et le rejeu des migratio
   const requis = jobsRequis({ cwd: RACINE })
   assert.ok(requis.length >= 2, `jobs requis lus : ${requis.map((b) => b.job).join(', ')}`)
   for (const { job, texte } of requis) {
-    const [checkout, prologue] = stepsDu(texte)
-    assert.match(checkout?.bloc ?? '', /uses: actions\/checkout@/, `${job} : le premier step n’est pas le checkout`)
-    assert.equal(prologue?.id, ID_PROLOGUE, `${job} : le second step n’est pas le prologue (id « ${ID_PROLOGUE} »)`)
+    const [checkout, reprise, prologue] = stepsDu(texte)
+    for (const step of [checkout, reprise])
+      assert.match(step?.bloc ?? '', /uses: actions\/checkout@/, `${job} : les deux premiers steps ne sont pas le checkout et sa reprise`)
+    assert.equal(prologue?.id, ID_PROLOGUE, `${job} : le troisième step n’est pas le prologue (id « ${ID_PROLOGUE} »)`)
     assert.match(
       prologue.bloc,
       new RegExp(`uses: \\./${dirname(ACTION_PROLOGUE).replace(/[./]/g, '\\$&')}\\s*$`, 'm'),

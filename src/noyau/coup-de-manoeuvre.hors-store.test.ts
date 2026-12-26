@@ -19,6 +19,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { TestResult } from '../engine/tests';
 import type { Jeu } from './etat';
 import { issue } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 type Manoeuvre = NonNullable<LivreDeTest['maneuvers.json']>[number];
 type Rendu = NonNullable<LivreDeTest['rendus.json']>[number];
@@ -84,14 +85,14 @@ function leCoup(de: string, vers: string): Extract<Effet, { quoi: 'coup' }> {
 describe('le coup d’une attaque spéciale de créature (#5928)', () => {
   it('le regard d’une créature sur un héros qui ne lui résiste pas : touché, au rendu de la manœuvre', () => {
     const { E, h } = monter();
-    expect(resolveManeuver(banc.getState, banc.setState, E, REGARD, 0, JET, 0, h)).toBe(true);
+    expect(resolveManeuver(banc.getState, banc.setState, PASSE, E, REGARD, 0, JET, 0, h)).toBe(true);
     draineCascade(banc.getState);
     expect(leCoup(E.id, h.id)).toMatchObject({ de: E.id, vers: h.id, issue: 'touche', couleur: RENDU.couleur, arrivee: { visuel: RENDU.impactVisuel } });
   });
 
   it('le héros qui y résiste (Résilience) : manqué', () => {
     const { E, h } = monter();
-    resolveManeuver(banc.getState, banc.setState, E, REGARD, 0, JET, 0, h);
+    resolveManeuver(banc.getState, banc.setState, PASSE, E, REGARD, 0, JET, 0, h);
     const etape = banc.getState().pendingCascade!.participants[0];
     banc.getState().jetForcerLaReussite('cascade', etape.id);
     banc.getState().jetValider('cascade');
@@ -101,7 +102,7 @@ describe('le coup d’une attaque spéciale de créature (#5928)', () => {
   it('le chemin silencieux, un héros au regard sur une créature : touché', () => {
     const { E, h } = monter();
     E.characteristics.initiative = 1;
-    expect(resolveManeuver(banc.getState, banc.setState, h, REGARD, 0, JET, 0, E)).toBe(false);
+    expect(resolveManeuver(banc.getState, banc.setState, PASSE, h, REGARD, 0, JET, 0, E)).toBe(false);
     expect(leCoup(h.id, E.id)).toMatchObject({ issue: 'touche', arrivee: { visuel: RENDU.impactVisuel } });
   });
 });

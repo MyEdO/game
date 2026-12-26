@@ -15,13 +15,13 @@
  *    conférés + ×N) sont REMPLACÉES par cet ajustement de BE.
  *
  * La Taille du navire est DÉRIVÉE de sa longueur par `hullShipSize` (`./shipBuild`), qui lit le
- * tableau CARACTÉRISTIQUES DE BATEAU STANDARD en donnée (MDG 12 l.120-129) — aucun champ de donnée
+ * tableau CARACTÉRISTIQUES DE BATEAU STANDARD en donnée (MDG 12 l.122-131) — aucun champ de donnée
  * redondant, et aucune seconde écriture de la même table.
  */
 import type { Combatant, Weapon } from './types';
 import type { ShipSize } from '../data';
 import { ammoFamily } from './items';
-import { hullShipSize } from './shipBuild';
+import { hullShipSize, tableDeLaCoque } from './shipBuild';
 import { SHIP_SIZE_ORDER } from './coque';
 import { bonus, effectiveChar } from './characteristics';
 import { SIZE_ORDER, effectiveSize, type SizeCategory } from './size';
@@ -53,7 +53,7 @@ export function isArtilleryWeapon(w: Weapon, cat: Catalogue = catalogueDuProcess
 }
 
 /** Ajustement d'un COUP PERSONNEL contre une coque (MDG 13) — consommé par `applyHit` :
- *  - `null` : la cible n'est pas une coque → chemin normal ;
+ *  - `null` : la table de coque de la cible ne porte pas `comparaisonDesTailles` → chemin normal (DPG 28 l.23) ;
  *  - `{ blocked }` : AUCUNE Blessure à la coque (petites armes l.605 / case « – » du tableau l.614) ;
  *  - `{ extraTB }` : BE SUPPLÉMENTAIRE encaissé à l'étape 4 (LDB 13 l.159-163), jamais retranché des Dégâts
  *    (mult/flat du tableau déjà résolu : « 3 × BE » ⇔ +2×BE de plus ; « BE−1 » ⇔ −1), avec plancher 0 Blessure. */
@@ -62,7 +62,7 @@ export function hullHitAdjust(attackerSize: SizeCategory | undefined, weapon: We
   | { extraTB: number }
   | null {
   const size = hullShipSize(target, cat);
-  if (!size) return null;
+  if (!size || !tableDeLaCoque(target, cat)?.comparaisonDesTailles) return null;
   if (weapon.type === 'distance') return isArtilleryWeapon(weapon, cat) ? { extraTB: 0 } : { blocked: 'petites-armes' };
   const f = meleeVsHullBE(size, effectiveSize(attackerSize));
   if (!f) return { blocked: 'taille' };

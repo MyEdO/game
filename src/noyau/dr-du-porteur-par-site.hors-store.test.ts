@@ -33,6 +33,7 @@ import { chancesDuJet } from './soldeDuJet';
 import { rollCrewRole } from '../engine/crewMorale';
 import { forceCrewRole } from './shipManeuver';
 import { tableTotale } from '../lib/tableTotale';
+import { PASSE } from './laissezPasser.testkit';
 
 type Coeur = '4e' | '5e';
 const JEU: Record<Coeur, Catalogue> = { '4e': catalogueDuBanc(), '5e': catalogueDuJeu5e() };
@@ -79,7 +80,7 @@ const SITES: Record<string, { flux: Flux; pid?: string; skill: string; ouvrir: (
       const [h, e] = [heros(over), ennemi()];
       const banc = enCombat(h, e, cat);
       imposerLesD100(40);
-      maybeOpenDefense(banc.getState, banc.setState, e, h, ARME);
+      maybeOpenDefense(banc.getState, banc.setState, e, h, ARME, { passe: PASSE });
       banc.setState({ pendingDefense: { ...banc.getState().pendingDefense!, mode } });
       return banc;
     },

@@ -1,6 +1,6 @@
 /**
  * Un objet inanimé (`isInanimate` : structure, véhicule, objet, pièce inerte) ne lance que le Test de sa
- * Caractéristique d'objet, l'Endurance, sans Compétence (MDG 12 l.85 ; MDG 13 l.125, l.651 ; MDG 16 l.329) ; un
+ * Caractéristique d'objet, l'Endurance, sans Compétence (MDG 12 l.87 ; MDG 13 l.125, l.651 ; MDG 16 l.329) ; un
  * Test opposé exige que les deux adversaires fassent un Test (LDB 12 l.160) ; une attaque contre le bateau hors
  * équipage touche automatiquement (MDG 13 l.612). Ni Distraire, ni Intimider, ni Commandement ne visent une coque ;
  * un `choix` qui ouvre un Test que la coque ne lance pas n'est ni offert ni pris ; une coque ne se défend pas d'une
@@ -26,6 +26,7 @@ import { drFixe, issue } from '../engine/tests.testkit';
 import type { TestResult } from '../engine/tests';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { PASSE } from './laissezPasser.testkit';
 import { voileDuLieu } from './meteoDuLieu';
 
 /** Une coque de véhicule (E 45, B 60), par le builder des objets inanimés que `vehicleCombatant` paramètre. */
@@ -150,7 +151,7 @@ describe('un objet inanimé ne lance que le Test de sa Caractéristique d’obje
       const livre = livreDe(banc.getState().catalogue);
       banc.recomposer(catalogueDeTest({ ...livre, 'maneuvers.json': [...(livre['maneuvers.json'] ?? []).filter((m) => !MANOEUVRES.some((d) => d.kind === m.kind)), ...MANOEUVRES] }));
       const def = collectionDuCatalogue('maneuvers', banc.getState().catalogue).find((m) => m.id === id)!;
-      resolveManeuver(banc.getState, banc.setState, attaquant, def, 0, JET_D_ATTAQUANT, 0, cible);
+      resolveManeuver(banc.getState, banc.setState, PASSE, attaquant, def, 0, JET_D_ATTAQUANT, 0, cible);
     };
     /** Les défenseurs nommés des oppositions que le journal du combat porte. */
     const defenseursOpposes = () => banc.getState().battle!.log.flatMap((l) => (l.entree.sorte === 'opposition' ? [l.entree.defenseur.nom] : []));

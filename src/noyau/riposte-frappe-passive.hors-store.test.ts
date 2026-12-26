@@ -23,6 +23,7 @@ import { findCritEntrySuffered } from '../engine/critical';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -72,7 +73,7 @@ const cur = (id: string): Combatant => g().battle!.combatants.find((c) => c.id =
 /** Joue chaque fenêtre du coup (Blessure critique, sauvegarde) au dé 1, Critique subi. */
 const draine = (): void => { for (let k = 0; k < 20 && g().pendingCascade; k++) avanceEtapeCascade(g, poseSurDeNonTombe(1), () => 'subir'); };
 const coup = (res: AttackResult, suite: Record<string, unknown> = {}) =>
-  applyAttackResult(g, banc.setState, cur('a'), cur('d'), EPEE, res, { suite: { enchainement: { mode: 'aucun' }, ...suite } });
+  applyAttackResult(g, banc.setState, cur('a'), cur('d'), EPEE, res, { suite: { passe: PASSE, enchainement: { mode: 'aucun' }, ...suite } });
 
 describe('frappe passive — Riposte par l’applicateur de la touche', () => {
   it('R1 — dépassement des PB : Blessure critique appliquée, PB à 0 (LDB 18 l.17)', () => {
@@ -258,7 +259,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
   it('C7 — défense gagnée contre un tir : aucune frappe du Champion (LDB 85 l.71)', () => {
     const ARC = { ...EPEE, uid: 'arc', type: 'distance', range: 60 } as Weapon;
     monte({ pbAttaquant: 30, champion: true, armes: [EPEE] });
-    applyAttackResult(g, banc.setState, cur('a'), cur('d'), ARC, esquiveGagnee(), { suite: { enchainement: { mode: 'aucun' } } }); draine();
+    applyAttackResult(g, banc.setState, cur('a'), cur('d'), ARC, esquiveGagnee(), { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } }); draine();
     expect(cur('a').wounds.current).toBe(30);
   });
 
@@ -274,7 +275,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
     const empaleuse = arme('estoc', 3, [{ id: 'empaleuse' }]);
     monte({ pbAttaquant: 30, champion: true, armes: [empaleuse] });
     const sociale = esquiveGagnee(30);
-    coup({ ...sociale, defenderDetail: { ...sociale.defenderDetail!, label: 'Intimidation', mode: 'social', substituteSkillId: 'intimidation' } }); draine();
+    coup({ ...sociale, defenderDetail: { ...sociale.defenderDetail!, label: 'Intimidation', mode: 'substituee', competenceSubstituee: { id: 'intimidation' } } }); draine();
     expect(cur('a').wounds.current).toBeLessThan(30);
     expect(cur('a').criticalWounds ?? 0).toBe(0);
   });
@@ -305,7 +306,7 @@ describe('Disarm : seule la frappe de l’attaquant désarme (CRB 021 l.195 ; CR
     coup(defenseGagnee(RAPIERE));
     draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');
     expect([cur('a').wounds.current < 30, cur('d').modeDeTouche], 'la Riposte blesse, le mode reste armé').toEqual([true, 'desarmement']);
-    applyAttackResult(g, banc.setState, cur('d'), cur('a'), RAPIERE, toucheADR4, { suite: { enchainement: { mode: 'aucun' } } });
+    applyAttackResult(g, banc.setState, cur('d'), cur('a'), RAPIERE, toucheADR4, { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } });
     draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');
     expect([tient('a', 'epee'), cur('d').modeDeTouche]).toEqual([false, undefined]);
   });
@@ -314,7 +315,7 @@ describe('Disarm : seule la frappe de l’attaquant désarme (CRB 021 l.195 ; CR
     monte({ pbAttaquant: 30 });
     cur('d').talents = [...(cur('d').talents ?? []), { talentId: 'desarmer', times: 1 }];
     cur('d').modeDeTouche = 'desarmement';
-    applyAttackResult(g, banc.setState, cur('d'), cur('a'), RAPIERE, toucheADR4, { suite: { enchainement: { mode: 'aucun' } } });
+    applyAttackResult(g, banc.setState, cur('d'), cur('a'), RAPIERE, toucheADR4, { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } });
     draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');
     expect([cur('a').wounds.current, tient('a', 'epee')]).toEqual([30, false]);
   });
@@ -337,7 +338,7 @@ describe('témoin 4e : le mode de touche armé vise l’attaque de l’Action, l
     draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');
     const apresRiposte = cur('a').wounds.current;
     expect([apresRiposte < 30, cur('d').modeDeTouche], 'la Riposte blesse, le mode reste armé').toEqual([true, 'repousse']);
-    applyAttackResult(g, banc.setState, cur('d'), cur('a'), MARTEAU, toucheADR2, { suite: { enchainement: { mode: 'aucun' } } });
+    applyAttackResult(g, banc.setState, cur('d'), cur('a'), MARTEAU, toucheADR2, { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } });
     draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');
     expect([cur('a').wounds.current, cur('a').pos, cur('d').modeDeTouche], 'repoussé sans Dégâts, mode consommé').toEqual([apresRiposte, { x: 2, y: 3 }, undefined]);
   });

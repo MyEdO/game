@@ -11,7 +11,7 @@
  * ponts (`TerrainEnVue.coques`). Ce qui se dresse hors de la zone jouable ou n'est qu'exploré s'assombrit de la
  * pénombre sans laisser voir derrière lui (`voilesDuPlateau`).
  */
-import { depth, diamondPath, tileCenter, TH, TW, type Dims } from '../../src/geometry/iso';
+import { depth, diamondPath, screenToTileF, tileCenter, TH, TW, type Dims } from '../../src/geometry/iso';
 import { hash32 } from '../../src/lib/hash';
 import {
   cleDeLaCase,
@@ -108,6 +108,30 @@ export const PIED_DU_PION = [50, 130] as const;
 export function placeDuPion(plateau: SolDuCombat, x: number, y: number, n: number, z: number, rayonM?: number): { px: number; py: number; gauche: number; haut: number; rang: number; echelle: number } {
   const [px, py] = plateau.centre(x, y, n, z);
   return { px, py, gauche: px - PIED_DU_PION[0], haut: py - PIED_DU_PION[1], rang: Math.round(plateau.pied(x, y, n)[1]), echelle: rayonM === undefined ? ECHELLE_DES_FIGURINES * (n > 1 ? 1.5 : 1) : (rayonM * PIXELS_D_UN_METRE) / RAYON_DU_SOCLE };
+}
+
+/** La levée en pixels de la case (x, y) à la couche `z` du plateau `p` : sa hauteur à l'écran (`Plateau.centre`
+ *  au-dessus de `Plateau.pied`). */
+export const levee = (p: SolDuCombat, x: number, y: number, z: number): number => p.pied(x, y, 1)[1] - p.centre(x, y, 1, z)[1];
+
+/** Combien de cases, en diagonale, une hauteur du terrain peut écarter un point de l'écran de sa case au plan du sol. */
+const CASES_LEVEES = 12;
+
+/** La case du plateau `p` que montre son point (px, py), à la couche `z` : la plus proche de l'écran dont le losange, levé
+ *  à sa hauteur, le tient ; sinon celle du plan du sol. */
+export function caseSousLePoint(p: SolDuCombat, px: number, py: number, z: number): { x: number; y: number } {
+  const dims: Dims = { w: p.terrain.w, h: p.terrain.h };
+  const sol = screenToTileF(px, py, dims);
+  const [x0, y0] = [Math.round(sol.x), Math.round(sol.y)];
+  for (let d = 2 * CASES_LEVEES; d >= -2 * CASES_LEVEES; d--) {
+    const [x, y] = [x0 + Math.ceil(d / 2), y0 + Math.floor(d / 2)];
+    for (const [cx, cy] of d % 2 ? [[x, y], [y - y0 + x0, x - x0 + y0]] : [[x, y]]) {
+      if (cx < 0 || cy < 0 || cx >= dims.w || cy >= dims.h) continue;
+      const f = screenToTileF(px, py + levee(p, cx, cy, z), dims);
+      if (Math.round(f.x) === cx && Math.round(f.y) === cy) return { x: cx, y: cy };
+    }
+  }
+  return { x: x0, y: y0 };
 }
 
 const pt = ([x, y]: readonly [number, number]) => `${x},${y}`;

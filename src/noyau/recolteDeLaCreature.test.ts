@@ -31,7 +31,7 @@ describe('la récolte imprimée au livre', () => {
     expect(imprimees.map((c) => harvestProfileFor(c.id, cat))).toEqual(imprimees.map((c) => ({ rarity: c.harvest!.rarity, danger: c.harvest!.danger })));
   });
 
-  // ZI 13 l.400
+  // ZI 13 l.401
   it('les pièces pourries d’un monstre Exotique gardent leur valeur, celles d’un Rare la perdent', () => {
     expect(formatMoney(harvestYield(harvestProfileFor('troll-des-rivieres', cat)!, 'grande', 0, 'pourri').total)).toBe('0 sc');
     expect(harvestYield(harvestProfileFor('dragon-de-la-foret', cat)!, 'enorme', 0, 'pourri').total.gold).toBeGreaterThan(0);
