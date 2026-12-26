@@ -3098,6 +3098,7 @@ export function loadWeapon(
   reg.reloadProgress = 0;
   reg.degagement = undefined;
   reg.atoutEntame = undefined;
+  reg.minuterie = undefined;
   reg.loadedAmmoUid = captured;
   if (weapon) reg.chambered = magazineSize(munition ? weaponWithAmmo(weapon, munition, cat) : weapon, cat); // LDB 62 l.229, l.231 ; TOS 19 l.50
 }
@@ -3160,6 +3161,7 @@ export function unloadWeapon(c?: Combatant, weapon?: Weapon, poste?: ShipPoste, 
     reg.loadedAmmoUid = undefined;
     reg.chambered = undefined; // LDB 62 l.229, l.231
     reg.atoutEntame = undefined;
+    reg.minuterie = undefined;
   }
 }
 
@@ -3184,7 +3186,7 @@ export function choisirLaMunition(
   const arme = c && weapon ? { c, weapon } : undefined;
   const reg: WeaponLoadState | undefined = poste ?? (arme ? loadRegister(arme.c, arme.weapon, 'ecriture') : undefined);
   if (!reg) return false;
-  const chargee = arme ? chambrePleine(arme.c, arme.weapon) : reg.loaded !== false;
+  const chargee = !reg.minuterie && (arme ? chambrePleine(arme.c, arme.weapon) : reg.loaded !== false);
   const coup = arme ? loadedAmmo(resolveTrapping, arme.c, arme.weapon, cat)?.uid : reg.loadedAmmoUid ?? reg.ammoUid;
   reg.ammoUid = uid;
   return chargee && coup !== uid;
@@ -3242,6 +3244,7 @@ export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance, cat: Cata
     : 'aucun' in w ? (a ?? w) : w; // arme « Spécial » (literal) → inchangée
   const fusionnee: Weapon = {
     ...weapon, damage, qualities,
+    ...(munition.trappingId !== undefined ? { munition: munition.trappingId } : {}),
     ...(ammo.removedQualities ? { removedQualities: [...new Set([...(weapon.removedQualities ?? []), ...ammo.removedQualities])] } : {}),
     ...(ammo.onHitEffects ? { onHitEffects: [...(weapon.onHitEffects ?? []), ...ammo.onHitEffects] } : {}),
     ...(payants.length ? { atoutsPayants: payants, atoutOptionnel: retenu?.id ?? SANS_ATOUT } : {}),

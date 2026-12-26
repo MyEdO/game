@@ -11,10 +11,11 @@ import { excesDeProfondeur, isVehicle, voieDePlongee } from '../engine/coque';
 import { entreeDeFait, faitDeJauge, type Applique } from '../engine/faits';
 import { entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import { campOf, effectivelyHostile } from '../engine/relations';
+import { campOf, effectivelyHostile, tireSesMunitions } from '../engine/relations';
 import { mApresAvarie } from '../engine/shipCritical';
 import { etatDeLaJauge, sureteDe } from '../engine/jauges';
-import type { Combatant } from '../engine/types';
+import type { Combatant, ShipPoste } from '../engine/types';
+import { tireSousLEau } from '../engine/weaponGroup';
 import { DIR8_ORDER, DIR8_DELTA } from '../geometry/dir8';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { t } from '../i18n';
@@ -31,7 +32,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { equipageApte, inBattleId } from './monde/combatants';
 import { footprintN, footprintTiles, footprintsOverlap } from './monde/footprint';
 import { tileAt, type Scene } from './monde/scene';
-import { eauxDeLaPlongee, poserLAltitude, shipOfCrew, translaterFormation } from './monde/shipPostes';
+import { eauxDeLaPlongee, motifDeSeparation, poserLAltitude, shipOfCrew, translaterFormation } from './monde/shipPostes';
 import type { CascadeStep } from './pendings';
 import { choiceStep, idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
 import { coqueDuNavireDeCampagne, millesDeCroisiere, persistHullWounds } from './seaVoyageFlow';
@@ -124,6 +125,20 @@ export function ordonnerLaProfondeur(get: Get, set: SetFn, coque: Combatant, sen
 export function doitRemonter(s: Jeu & Partial<CatalogueDeLaPartie>, coque: Combatant): boolean {
   const cat = catalogueDu(s), reserve = reserveSousHorloge(coque, s), surete = reserve && sureteDe(coque, reserve, cat);
   return excesDeProfondeur(coque, cat) > 0 || (!!surete && etatDeLaJauge(coque.jauges, reserve).score <= surete.min);
+}
+
+/** Les pièces en état de `coque` qui tirent sous l'eau, une munition encore à tirer pour qui tire les siennes. DPG 30 l.107 */
+export const piecesSousLEau = (coque: Combatant, cat: Catalogue): ShipPoste[] =>
+  (coque.postes ?? []).filter(({ item, horsService, ammo }) => !horsService && !item.destroyed && tireSousLEau(item, cat) && (!tireSesMunitions(coque) || !!ammo?.some((m) => (m.qty ?? 0) > 0)));
+
+/** L'IA ordonne-t-elle à `coque`, à la surface, de plonger : une de ses pièces y frappe une coque de `cibles`, et rien ne l'en
+ *  empêche ni ne la ramènerait aussitôt, la moitié de sa réserve au moins devant elle (maison). DPG 30 l.107-119, l.151 */
+export function veutPlonger(s: Jeu & Partial<CatalogueDeLaPartie>, coque: Combatant, cibles: readonly Combatant[]): boolean {
+  const { battle } = s, cat = catalogueDu(s);
+  if (!battle || coque.altitude || battle.profondeurs?.[coque.id] !== undefined || !voieDePlongee(coque.creatureId, cat)) return false;
+  const atteinte = piecesSousLEau(coque, cat).some(({ item }) => cibles.some((c) => isVehicle(c) && !motifDeSeparation(battle.combatants, coque, c, cat, item.uid)));
+  const reserve = reserveSousHorloge(coque, s), surete = reserve && sureteDe(coque, reserve, cat);
+  return atteinte && !refusDePlonger(s, coque) && (!surete || etatDeLaJauge(coque.jauges, reserve).score - surete.min >= (reserve.base - surete.min) / 2);
 }
 
 // ── L'équipage sent venir la limite ──────────────────────────────────────────────────────────────

@@ -444,6 +444,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
    *  laisser ABSENT et de retomber sur `weaponIdentity` (uid d'instance) — JAMAIS un id re-slugifié
    *  depuis le libellé, qui ré-introduirait la logique-par-label que ce champ existe pour supprimer. */
   trappingId?: string;
+  /** Le trapping de la munition fusionnée à l'arme (`weaponWithAmmo`), dont la fiche dit les ratés et l'emplacement frappé. DPG 30 l.151-167 */
+  munition?: string;
   /** Rechargement : Indice DR à cumuler (Test étendu de Projectiles) ; 0 = aucun, tire chaque Round. */
   reload?: number;
   /** Ignorance de PA de l'arme (Épée de justice → 'all', etc.) — fusionnée par `enchantedWeapon`,
@@ -1669,7 +1671,12 @@ export interface ShipPoste extends Omit<AuthoredShipPoste, 'engin' | 'ammo' | 's
   loadedAmmoUid?: string;
   /** La pièce ne tire plus (`refusDeLaPiece`). EW 17 l.32 */
   horsService?: true;
+  /** Le coup coincé dans la pièce, qui ne tire ni ne se recharge tant qu'il y reste (`refusDeLaPiece`). DPG 30 l.165-167 */
+  minuterie?: MinuterieDePiece;
 }
+
+/** Les Rounds où un coup reste coincé dans sa pièce ; à leur terme il repart, ou il y éclate à ce DR. DPG 30 l.165-167 */
+export interface MinuterieDePiece { rounds: number; explosion?: { dr: number } }
 
 /** Set d'armes nommé (les 2 mains). `secondaire` ignoré si l'arme `main` est à 2 mains. uids → ItemInstance. */
 export interface WeaponLoadout {

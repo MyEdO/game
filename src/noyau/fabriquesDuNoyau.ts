@@ -562,6 +562,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'deroute'
   | 'derriere'
   | 'des'
+  | 'desamorcage'
   | 'desapprendre'
   | 'desarconner'
   | 'desarmement'

@@ -3,7 +3,7 @@ import { memoParIdentite } from '../../../lib/memoParIdentite';
 import type * as tableauDesOups from '../defs/oups';
 import { datasetDe } from '../datasets';
 import { deDeTirageDe, type RangeeDe } from '../rangees';
-import { collectionDuCatalogue, type Catalogue } from './catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from './catalogue';
 
 type LigneDesOups = RangeeDe<typeof tableauDesOups>;
 type BandeDesOups = Exclude<LigneDesOups, { kind: 'misfire' }>;
@@ -25,6 +25,27 @@ export const incidentDeTirDuCoeur = (cat: Catalogue) => documentDesOups(cat).inc
 
 /** La table de l'Incident de Tir du cœur ; absente quand le jet de la Maladresse le résout. CRB 036 l.108-113 */
 export const tableDIncidentDeTir = (cat: Catalogue) => incidentDeTirDuCoeur(cat).table;
+
+/** Une table de l'Incident de Tir : celle du cœur, ou celle des ratés d'une munition, par son id. DPG 30 l.161-167 */
+export type TableDIncident = 'incidentDeTir' | `incidentDeTir:${string}`;
+
+/** Les ratés de la munition `id` et la table où ils se tirent ; `undefined` : l'Incident de Tir du cœur. DPG 30 l.159-167 */
+export function incidentDeLaMunition(id: string | undefined, cat: Catalogue) {
+  const incident = entreeDe('trappings', id, cat)?.incidentDeTir;
+  return incident && { ...incident, tableau: `incidentDeTir:${id!}` as const };
+}
+
+/** Chaque table de l'Incident de Tir du catalogue, celle du cœur devant. CRB 036 l.108-113 ; DPG 30 l.161-167 */
+export const tablesDIncidentDeTir = memoParIdentite((cat: Catalogue): ReadonlyMap<TableDIncident, NonNullable<ReturnType<typeof incidentDeLaMunition>>['table']> => {
+  const duCoeur = cat['oups.json'] && tableDIncidentDeTir(cat);
+  return new Map([
+    ...(duCoeur ? [['incidentDeTir', duCoeur] as const] : []),
+    ...(cat['trappings.json'] ? collectionDuCatalogue('trappings', cat) : []).flatMap(({ id }) => {
+      const incident = incidentDeLaMunition(id, cat);
+      return incident ? [[incident.tableau, incident.table] as const] : [];
+    }),
+  ]);
+});
 
 /** Le dé du Tableau des Oups ! */
 export const oupsDie = (cat: Catalogue): DeDeTable => deDeTirageDe<typeof tableauDesOups>(cat['oups.json']);

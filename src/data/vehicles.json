@@ -7739,6 +7739,131 @@
     }
   },
   {
+    "id": "nautilus",
+    "type": "vehicles",
+    "label": "Nautilus",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 115,
+      "note": "DPG 30 l.107-123, l.49"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nautilus-submersible",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 7,
+          "sum": "eb45df7f9cf52b1c"
+        }
+      ]
+    },
+    "maison": "Le livre ne lui donne ni PA ni éperon (l.109). Ses pièces tirent de tourelles closes (l.31) et de tubes : des Sabords. Quatre torpilles à bord (l.151), deux par tube ; dix boulets par canon, valeur du jeu. #7491",
+    "purchase": {
+      "price": {
+        "gold": 2500,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 450,
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      },
+      {
+        "voie": {
+          "id": "sous-marin"
+        },
+        "m": 2
+      }
+    ],
+    "profondeurSure": 90,
+    "reserve": {
+      "id": "air"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "helices"
+        },
+        "m": 4,
+        "crew": 20,
+        "spec": "nautilus"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "machines"
+        }
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "canon-briseur"
+        },
+        "side": "proue",
+        "nombre": 1,
+        "ammo": {
+          "boulet-et-poudre": 10
+        }
+      },
+      {
+        "engin": {
+          "id": "canon-briseur"
+        },
+        "side": "poupe",
+        "nombre": 1,
+        "ammo": {
+          "boulet-et-poudre": 10
+        }
+      },
+      {
+        "engin": {
+          "id": "tube-lance-torpilles"
+        },
+        "side": "proue",
+        "nombre": 2,
+        "ammo": {
+          "torpille-du-nautilus": 2
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 60,
+        "B": 120
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "manoeuvre": 0,
+    "ship": {
+      "crew": 20,
+      "lengthM": 40,
+      "capacity": 150,
+      "traits": [
+        {
+          "id": "sabord"
+        }
+      ]
+    }
+  },
+  {
     "id": "foreuse-naine",
     "type": "vehicles",
     "label": "Foreuse naine",

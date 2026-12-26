@@ -96,6 +96,7 @@ import {
   type QualityInstance,
   type GravureDeRune,
 } from './types';
+import type { DerivationDeTouche } from './combat';
 import type { CeQueTeste, TestResult } from './tests';
 import type { TermeDeBareme } from './modeleDeProgression';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
@@ -1022,6 +1023,8 @@ export interface PerteHorsCoup {
   source?: SourceDuFait;
   /** Les Types de ses Dégâts. LDB 85 l.298 ; CRB 115 l.23 */
   types?: readonly string[];
+  /** L'emplacement de coque qu'elle frappe, où porte le Critique qui en naît. DPG 30 l.151 */
+  emplacement?: DerivationDeTouche['emplacement'];
   /** La perte vient d'une touche sans jet propre, donc d'une attaque : son arme, ses Dégâts avant encaisse, le jet que lit
    *  l'armure ; `onHit` quand les effets de touche de l'arme suivent ; `dejaJugee` quand elle naît d'un effet de touche, le
    *  coup ayant déjà passé la sauvegarde et le Destin de la cible. LDB 63 l.30 ; AA 07 l.36 ; LDB 62 l.254 ; LDB 85 l.98 */

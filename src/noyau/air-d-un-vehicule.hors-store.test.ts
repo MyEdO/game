@@ -205,6 +205,49 @@ describe('en bataille, le Round compte sa minute, une fois', () => {
   });
 });
 
+describe('l’équipage que nul combattant ne porte suffoque avec le bord (DPG 30 l.117 ; LDB 18 l.344-346)', () => {
+  const inscrits = () => get().vessel!.crew ?? [];
+  const enroler = (): void => set({ vessel: { ...get().vessel!, crew: [{ roleId: 'timonier', count: 3 }] } });
+
+  it('60 minutes le laissent indemne ; à la 61e, son registre note une Blessure de moins à chacun ; l’air libre l’arrête', () => {
+    enroler();
+    appareiller();
+    immerger();
+    passer(60);
+    expect(inscrits()).toEqual([{ roleId: 'timonier', count: 3 }]);
+    passer(1);
+    const [ligne] = inscrits(), blessures = ligne.blessures!;
+    expect([ligne.count, blessures.length]).toEqual([3, 3]);
+    passer(1);
+    expect(inscrits()[0].blessures).toEqual(blessures.map((b) => b - 1));
+    immerger(0);
+    passer(5);
+    expect(inscrits()[0].blessures).toEqual(blessures.map((b) => b - 1));
+  });
+
+  it('à 0 Blessure, le Round suivant le tue, et le registre le perd', () => {
+    set({ vessel: { ...get().vessel!, crew: [{ roleId: 'timonier', count: 3, blessures: [0, 1] }], jauges: { ...get().vessel!.jauges, air: { score: 0 } } } });
+    appareiller();
+    immerger();
+    passer(1);
+    expect(inscrits()).toMatchObject([{ count: 2, blessures: expect.arrayContaining([0]) }]);
+    passer(1);
+    expect(inscrits()).toMatchObject([{ count: 1 }]);
+  });
+
+  it('en bataille, le navire de campagne perd son air pour son équipage aussi', () => {
+    enroler();
+    set({ vessel: { ...get().vessel!, jauges: { ...get().vessel!.jauges, air: { score: 1 } } } });
+    appareiller(false);
+    immerger();
+    combattre();
+    passerLeRound();
+    expect(inscrits()[0].blessures).toBeUndefined();
+    passerLeRound();
+    expect(inscrits()[0].blessures).toHaveLength(3);
+  });
+});
+
 describe('la traversée s’arrête à l’épuisement et rend la main', () => {
   // Sans Point de Destin : la mort d'un héros qui en tient un attend son choix.
   beforeEach(() => set({ party: get().party.map((h) => ({ ...h, fate: 0 })) }));

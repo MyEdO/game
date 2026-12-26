@@ -200,6 +200,30 @@
     }
   },
   {
+    "id": "helices",
+    "type": "propulsions",
+    "label": "Hélices",
+    "icon": "feu/flamme",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 112,
+      "note": "DPG 30 l.27, l.37, l.109"
+    },
+    "maison": "Le livre n’imprime pas de table de Localisation : la colonne Avirons, celle d’un bateau sans gréement, comme pour les roues à aubes. MDG 12 l.315 donne au moteur la Compétence de son ingénieur. #7491",
+    "competence": {
+      "id": "voile"
+    },
+    "colonne": "avirons",
+    "localisations": [],
+    "moteur": {
+      "id": "moteur",
+      "competence": {
+        "id": "metier",
+        "spec": "ingenieur"
+      }
+    }
+  },
+  {
     "id": "machine-a-vapeur-roulante",
     "type": "propulsions",
     "label": "Machine à vapeur roulante",

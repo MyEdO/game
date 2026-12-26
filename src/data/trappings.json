@@ -30101,6 +30101,128 @@
     }
   },
   {
+    "id": "torpille-du-nautilus",
+    "type": "trappings",
+    "label": "Torpille",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 100,
+    "availability": "exotique",
+    "reach": null,
+    "ammoRangeMod": {
+      "mult": 10
+    },
+    "sousLaFlottaison": {
+      "id": "coque"
+    },
+    "incidentDeTir": {
+      "jets": "doubles",
+      "table": {
+        "die": {
+          "n": 1,
+          "sides": 100
+        },
+        "entries": [
+          {
+            "id": "torpille-qui-cale",
+            "min": 1,
+            "max": 45,
+            "label": "The clockwork engine stalls, and the torpedo fails to fire. Another attempt is possible in 1d3 rounds.",
+            "minuterie": {
+              "n": 1,
+              "sides": 3
+            },
+            "source": {
+              "book": "guide-des-nains",
+              "page": 116,
+              "note": "DPG 30 l.165"
+            }
+          },
+          {
+            "id": "torpille-qui-n-explose-pas",
+            "min": 46,
+            "max": 85,
+            "label": "The warhead is a dud.",
+            "source": {
+              "book": "guide-des-nains",
+              "page": 116,
+              "note": "DPG 30 l.166"
+            }
+          },
+          {
+            "id": "torpille-coincee",
+            "min": 86,
+            "max": 100,
+            "label": "Catastrophe! The torpedo becomes stuck in the tube, but the timer on the explosive is running. The crew have 2d3 rounds to either eject the torpedo or stop the timer before it explodes.",
+            "explosion": {
+              "dr": 9
+            },
+            "minuterie": {
+              "n": 2,
+              "sides": 3
+            },
+            "source": {
+              "book": "guide-des-nains",
+              "page": 116,
+              "note": "DPG 30 l.167"
+            }
+          }
+        ]
+      }
+    },
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "recharge",
+        "value": 5
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "torpedo",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1f605522c56b0469"
+        },
+        {
+          "kind": "blocs",
+          "sec": "torpedo",
+          "secOcc": 2,
+          "b0": 1,
+          "b1": 1,
+          "sum": "557afd9e48d158db"
+        }
+      ]
+    },
+    "price": {
+      "gold": 500,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 116,
+      "note": "DPG 30 l.149-167"
+    },
+    "maison": "DPG 30 l.157 et DPG 27 l.108 impriment tous deux +14 : ce sont les Dégâts du tube, comptés une fois. Coincée, elle éclate dans son tube au DR de l’arme qui explose sur ses servants (DPG 27 l.18), et la Coque du navire prend la frappe. Un servant du tube l’éjecte, ou en arrête la minuterie, par un Test de Métier (Ingénieur) Intermédiaire (+0) à son tour. Un combat qui finit la minuterie courant l’éjecte. #7491"
+  },
+  {
     "id": "bombe-incendiaire-mortier",
     "type": "trappings",
     "label": "Bombe incendiaire",

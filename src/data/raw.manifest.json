@@ -416,13 +416,6 @@
     "bloque": "Reste tout le topic : aucune modification de tank au catalogue."
   },
   {
-    "id": "4e/submersible#profil-d-un-submersible",
-    "type": "raw.manifest",
-    "label": "Profil d'un submersible",
-    "ticket": "#7491",
-    "bloque": "Reste tout le topic : aucun submersible au catalogue (lot 18-4)."
-  },
-  {
     "id": "4e/runes-naines#maitres-des-runes-propriete-des-objets-et-runes-temporaires",
     "type": "raw.manifest",
     "label": "Maîtres des runes, propriété des objets et runes temporaires",

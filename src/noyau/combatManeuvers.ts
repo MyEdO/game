@@ -28,7 +28,7 @@ import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { attelageComplet, marcheDe, routeDuTrace, routeVers } from './conduiteDeCoque';
-import { bordQuiSepare, posteDeLaBataille, stationTenue, vehiculeDeBord } from './monde/shipPostes';
+import { bordQuiSepare, motifDeSeparation, posteDeLaBataille, stationTenue, vehiculeDeBord } from './monde/shipPostes';
 import { vehiculeHorsDUsage } from './problemeDeVehicule';
 import { etatAZeroTenu } from '../engine/shipBuild';
 import { etatDeLaJauge, jaugeDuCatalogue, tientLaJauge } from '../engine/jauges';
@@ -398,14 +398,15 @@ function refusDeLEpave(coque: Combatant | undefined, cat: Catalogue): RaisonDuRe
   return etat ? { motif: 'vehiculeEpave', etat: dataLabel(etat.label) } : null;
 }
 
-/** Pourquoi la pièce d'uid `uid` ne tire pas : son porteur est une épave (`refusDeLEpave`), elle est hors service ou détruite, elle a tiré ce Round (`unParRound`), ou la réserve de son porteur est sous son
+/** Pourquoi la pièce d'uid `uid` ne tire pas : son porteur est une épave (`refusDeLEpave`), elle est hors service ou détruite, un coup y est coincé (`minuterie`), elle a tiré ce Round (`unParRound`), ou la réserve de son porteur est sous son
  *  prix (`refusDuPrix`) ; `null` hors d'une pièce. EW 16 l.29 ; EW 17 l.32 ; EW 19 l.5-7, l.122 */
-export function refusDeLaPiece(combatants: Combatant[], uid: string | undefined, cat: Catalogue): RaisonDuRefus & { motif: 'pieceDejaTiree' | 'pieceHorsService' | 'vehiculeEpave' | 'reserveDuVehicule' } | null {
+export function refusDeLaPiece(combatants: Combatant[], uid: string | undefined, cat: Catalogue): RaisonDuRefus & { motif: 'pieceDejaTiree' | 'pieceHorsService' | 'pieceCoincee' | 'vehiculeEpave' | 'reserveDuVehicule' } | null {
   const { porteur, poste } = (uid !== undefined && posteDeLaBataille(uid, combatants)) || {};
   if (!poste) return null;
   const epave = refusDeLEpave(porteur, cat);
   if (epave) return epave;
   if (poste.horsService || poste.item.destroyed) return { motif: 'pieceHorsService', arme: dataLabel(poste.item.label) };
+  if (poste.minuterie) return { motif: 'pieceCoincee', arme: dataLabel(poste.item.label), rounds: poste.minuterie.rounds }; // DPG 30 l.165-167
   if (poste.unParRound && porteur!.servisCeRound?.includes(poste.item.uid)) return { motif: 'pieceDejaTiree', arme: dataLabel(poste.item.label) };
   return poste.cout ? refusDuPrix(porteur, poste.cout, cat) : null;
 }
@@ -811,11 +812,11 @@ function routeDeLaManoeuvre(scene: Scene | null, battle: BattleState, possession
 
 /** Ce qui écarte `c` de la manœuvre `def` de `attacker` : la cible dont il est détourné (`detourneDe`) ; une cible non vivante quand elle n'en vise que de vivantes
  *  (`cibleVivante`) ; en mêlée, hors de contact (`distanceDeContact`) ; à distance ou de la pièce servie (`arme`), hors de sa Portée (`range`, en mètres depuis l'attaquant), ou hors de sa Ligne de Vue
- *  dégagée, `voile` et bord fermé (`bordQuiSepare`) compris ; hors de la route de son véhicule (`routeVers`).
+ *  dégagée, `voile` et ce qui sépare (`motifDeSeparation`) compris ; hors de la route de son véhicule (`routeVers`).
  *  LDB 09 l.219 ; LDB 85 l.138 ; LDB 85 l.170 ; LDB 85 l.213 ; CRB 115 l.198 ; CRB 115 l.328 ; EW 19 l.66 */
 export function refusDeCibleDeManoeuvre(scene: Scene | null, battle: BattleState, voile: VoileDeVue, possessions: Possession[], attacker: Combatant, def: ManoeuvreComposee, c: Combatant, cat: Catalogue): 'interdite' | 'range' | 'los' | 'horsDeLaRoute' | null {
   if (detourneDe(attacker, c, battle.combatants, cat, def.id)) return 'interdite';
-  if (bordQuiSepare(battle.combatants, attacker, c, cat, def.arme)) return 'los';
+  if (motifDeSeparation(battle.combatants, attacker, c, cat, def.arme)) return 'los';
   if (def.cibleVivante && !vivante(c, cat)) return 'interdite';
   if (def.ciblage === 'surLaRoute') return routeDeLaManoeuvre(scene, battle, possessions, attacker, def, c, cat) ? null : 'horsDeLaRoute';
   if (def.ciblage === 'melee') return auContact(scene, attacker, c, cat) ? null : 'range';

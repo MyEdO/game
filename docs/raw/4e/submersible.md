@@ -16,10 +16,12 @@
 
 ## Profil d'un submersible
 
-**Sources RAW :** `DPG 30 l.49` (table) · `DPG 30 l.109` · `DPG 30 l.113` · `DPG 30 l.121`
+**Sources RAW :** `DPG 30 l.49` (table) · `DPG 30 l.109` · `DPG 30 l.113` · `DPG 30 l.121` · `DPG 30 l.151-167`
 
 - Deux tourelles, l'une à la proue, l'autre à la poupe, chacune d'un canon *Breaker* ; deux tubes lance-torpilles à la proue (l.109, l.113).
 - Équipage normal : 20 (l.121).
+- Quatre torpilles à bord, tirées en surface ou sous l'eau, qui frappent sous la flottaison (l.151) ; leur profil est à
+  l.157, leurs ratés à l.159-167 : [Les torpilles](deplacement.md#véhicules-à-vapeur-nains--dpg-21-28-à-30).
 
 **Implémente :** [État calculé](../implemente.generated.md#4esubmersibleprofil-d-un-submersible)
 

@@ -3367,6 +3367,61 @@
     "sommetDesVues": -76
   },
   {
+    "id": "tube-lance-torpilles",
+    "type": "siege-engines",
+    "label": "Tube lance-torpilles",
+    "categorie": "distance",
+    "subType": {
+      "id": "armes-de-siege"
+    },
+    "weaponGroup": {
+      "id": "ingenierie"
+    },
+    "rendu": {
+      "id": "canon"
+    },
+    "munitions": [
+      "torpille-du-nautilus"
+    ],
+    "malusParServant": true,
+    "sousLEau": true,
+    "enc": 40,
+    "availability": "exotique",
+    "reach": null,
+    "range": 100,
+    "damage": {
+      "plusBF": false,
+      "flat": 14
+    },
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 4
+      },
+      {
+        "id": "arme-d-equipe",
+        "value": 2
+      },
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "recharge",
+        "value": 8
+      }
+    ],
+    "price": {
+      "gold": 250,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 103,
+      "note": "DPG 27 l.108"
+    }
+  },
+  {
     "id": "serre-d-aigle",
     "type": "siege-engines",
     "label": "Baliste Serre d’Aigle",

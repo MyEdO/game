@@ -18,7 +18,7 @@ import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { rangeeDeSite } from './sites';
 import { rangeesNommees } from './effectTables';
-import { tableDIncidentDeTir } from './oups';
+import { tablesDIncidentDeTir } from './oups';
 import { rangeesDeCritiqueDeCoque } from './shipCriticals';
 import { estDotationDArgent, estMention, type BrancheDeDotation } from './objets';
 import type { SkillRef, TalentRef } from './refFormatLivre';
@@ -187,7 +187,7 @@ export function entreeDuCodex(category: string, id: string, cat: Catalogue): { i
     }
     case 'rangeesDeSite': return rangeeDeSite(id, cat);
     case 'rangeesDeCritiqueDeCoque': return rangeesDeCritiqueDeCoque(cat).find((r) => r.rangee.id === id)?.rangee;
-    case 'issuesDIncidentDeTir': return tableDIncidentDeTir(cat)?.entries.find((r) => r.id === id);
+    case 'issuesDIncidentDeTir': return [...tablesDIncidentDeTir(cat).values()].flatMap((table) => table.entries).find((r) => r.id === id);
     case 'imparfaiteRows': {
       const rangee = collectionDuCatalogue('imparfaites', cat).flatMap((table) => table.entries).find((r) => r.id === id);
       return rangee && { id, label: rangee.label };

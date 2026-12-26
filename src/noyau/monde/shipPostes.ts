@@ -7,11 +7,12 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { StationData } from '../../data';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { inFireArc } from './fireArc';
-import { mannedPosteWeapon, loadWeapon, lacherLArme, selectedAmmo, unloadWeapon, weaponWithAmmo, type TrappingResolver } from '../../engine/items';
+import { mannedPosteWeapon, loadWeapon, lacherLArme, loadedAmmo, selectedAmmo, unloadWeapon, weaponWithAmmo, type TrappingResolver } from '../../engine/items';
 import { hasWeaponGroupSkill } from '../../engine/combat';
-import { defenseDuVehicule, isVehicle, voieDePlongee } from '../../engine/coque';
+import { defenseDuVehicule, isVehicle, procedureDeLaVoie, voieDePlongee, voieEnVigueur } from '../../engine/coque';
 import { tireSousLEau } from '../../engine/weaponGroup';
 import { hullNavalTraits } from '../../engine/navalTraits';
+import { peutTenter } from '../../engine/skills';
 import { estUnAeronef } from '../../engine/airNavigation';
 import { exposedCrew, stationOuverte, tireLaCoque } from '../../engine/shipCritical';
 import { perdreLElanDePoste } from '../../engine/elan';
@@ -258,9 +259,22 @@ function eauQuiSepare(combatants: readonly Combatant[], auteur: Combatant | unde
   return coque;
 }
 
+/** `c` est-il dans l'eau : une coque sur une voie d'eau, ou qui y vit (`estDansLEau`), et ne vole pas. DPG 30 l.151 */
+const estALEau = (c: Combatant, cat: Catalogue): boolean =>
+  (c.altitude ?? 0) <= 0 && (isVehicle(c) ? !['route', 'air'].includes(procedureDeLaVoie(voieEnVigueur(c, undefined, cat), cat)) : estDansLEau(c, cat));
+
+/** La pièce d'uid `arme` tire-t-elle une munition sous la flottaison (`sousLaFlottaison`), hors de l'eau où elle court ? DPG 30 l.151 */
+function munitionSansEau(combatants: readonly Combatant[], arme: string | undefined, cible: Combatant, cat: Catalogue): boolean {
+  const { porteur, poste } = (arme !== undefined && posteDeLaBataille(arme, combatants)) || {};
+  const flottante = (id: string | undefined): boolean => !!entreeDe('trappings', id, cat)?.sousLaFlottaison;
+  if (!porteur || !poste || !entreeDe('siegeEngines', poste.item.trappingId, cat)?.munitions?.some(flottante) || estALEau(cible, cat)) return false;
+  const piece = mannedPosteWeapon(porteur, poste, cat);
+  return !!piece && flottante(loadedAmmo((id) => entreeDe('trappings', id, cat), { ...porteur, mannedPoste: poste }, piece, cat)?.trappingId);
+}
+
 /** Ce qui sépare `auteur` et `cible` (`bordQuiSepare`), au motif du refus que le joueur lit ; `undefined` quand rien ne les sépare. */
-export function motifDeSeparation(combatants: readonly Combatant[], auteur: Combatant | undefined, cible: Combatant, cat: Catalogue, arme?: string): 'enPlongee' | 'bordFerme' | undefined {
-  return eauQuiSepare(combatants, auteur, cible, cat, arme) ? 'enPlongee' : bordQuiSepare(combatants, auteur, cible, cat, arme) ? 'bordFerme' : undefined;
+export function motifDeSeparation(combatants: readonly Combatant[], auteur: Combatant | undefined, cible: Combatant, cat: Catalogue, arme?: string): 'enPlongee' | 'cibleHorsDeLEau' | 'bordFerme' | undefined {
+  return munitionSansEau(combatants, arme, cible, cat) ? 'cibleHorsDeLEau' : eauQuiSepare(combatants, auteur, cible, cat, arme) ? 'enPlongee' : bordQuiSepare(combatants, auteur, cible, cat, arme) ? 'bordFerme' : undefined;
 }
 
 /** Le véhicule dont l'eau (`eauQuiSepare`) ou un bord fermé (`bordFermeDe`) sépare `auteur` et `cible` parmi `combatants`, `undefined` quand rien ne les
@@ -726,6 +740,25 @@ export function rechargeDuTour(
     if (arme) return { porteur, arme };
   }
   return undefined;
+}
+
+/** Le Test qui désamorce un coup coincé dans sa pièce. DPG 30 l.167 (maison) */
+export const DESAMORCAGE = { skill: { id: 'metier', spec: 'ingenieur' } } as const;
+
+/** La pièce (`weaponUid`, à défaut la première) dont le coup coincé va éclater, et le SERVANT qui peut le désamorcer au Tour de
+ *  `active` : `active` lui-même, à la pièce qu'il sert ; un servant d'une pièce de `active` sans Tour propre, ou quiconque
+ *  de son équipage quand nul n'y est nommé. DPG 30 l.167 ; MDG 14 l.37 */
+export function pieceADesamorcer(
+  active: Combatant, battle: Parameters<typeof rechargeDuTour>[1], weaponUid: string | undefined, cat: Catalogue,
+): { servant: Combatant; poste: ShipPoste } | undefined {
+  const engages = battle.crewActed?.[active.id] ?? [];
+  const servie = battle.acted || !active.mannedPoste ? undefined : posteDeLaBataille(active.mannedPoste.item.uid, battle.combatants)?.poste;
+  return [
+    ...(servie ? [{ servant: active, poste: servie }] : []),
+    ...(active.postes ?? []).flatMap((poste) => battle.combatants
+      .filter((c) => (poste.crewIds?.length ? poste : active).crewIds?.includes(c.id) && !battle.order.includes(c.id) && !engages.includes(c.id)).map((servant) => ({ servant, poste }))),
+  ].find(({ servant, poste }) => !!poste.minuterie?.explosion && (weaponUid === undefined || poste.item.uid === weaponUid)
+    && !isOutOfAction(servant, cat) && canTakeAction(servant, cat) && peutTenter(servant, DESAMORCAGE, cat));
 }
 
 /** Postes qu'un `actor` peut REJOINDRE maintenant : ceux d'un emplacement/coque ADJACENT (empreinte, ≤ 1 case)

@@ -736,6 +736,8 @@ export interface DeviationCtx {
   source?: EffectSource;
   /** Les Blessures du coup, que lit l'après d'un Critique. #316 */
   woundsDealt?: number;
+  /** L'emplacement de coque que frappe la perte hors d'un coup d'où naît le Critique. DPG 30 l.151 */
+  emplacement?: DerivationDeTouche['emplacement'];
   /** Les Types des Dégâts de la perte hors d'un coup d'où naît la Blessure. LDB 85 l.298 ; CRB 115 l.202 */
   typesDesDegats?: readonly string[];
 }
