@@ -132,7 +132,7 @@ describe('le camp de chaque faction dans son quartier (MyEdO/game#7875)', () => 
     const porte = lieu.services!.find((s) => s.id === 'campement')!;
     const camp = sceneDe(porte.scene!.id);
     expect(camp.id).toBe(`camp-${faction}`);
-    expect([camp.dimensions.w <= 24, camp.dimensions.h <= 18]).toEqual([true, true]);
+    expect([camp.zoneJouable!.w <= 24, camp.zoneJouable!.h <= 18]).toEqual([true, true]);
     expect(quartier.entities.filter((e) => e.etablissement?.id === porte.id && e.label).length, 'sa porte dans la rue').toBe(1);
     expect([horsDAtteinte(quartier), horsDAtteinte(camp)], 'hors d’atteinte').toEqual([[], []]);
     expect(gens(camp).filter((e) => !e.label || !isWalkable(camp, e.pos!.x, e.pos!.y)).map((e) => e.id), 'sans nom, ou sur une case fermée').toEqual([]);
@@ -146,8 +146,11 @@ describe('le camp de chaque faction dans son quartier (MyEdO/game#7875)', () => 
     const effets = (quartier.triggers.find((t) => t.id === 'fil')!.flow as { etapes: { effet: Effect }[] }).etapes.map((e) => e.effet);
     const objectif = effets.find((e) => e.type === 'setObjective')!;
     expect(objectif.vers?.lieu, 'le premier pas se fait au camp').toEqual({ id: lieu.id });
-    expect(gens(camp).find((e) => e.id === objectif.vers!.qui)?.etablissement).toEqual({ id: porte.id });
-    expect(effets[effets.length - 1]).toEqual({ type: 'transition', scene: { id: camp.id } });
+    const recruteur = gens(camp).find((e) => e.id === objectif.vers!.qui)!;
+    expect(recruteur.etablissement).toEqual({ id: porte.id });
+    expect(effets[effets.length - 1]).toEqual({ type: 'transition', scene: { id: camp.id }, entry: 'arrivee' });
+    const arrivee = camp.entryPoints!.arrivee!;
+    expect(Math.max(Math.abs(arrivee.x - recruteur.pos!.x), Math.abs(arrivee.y - recruteur.pos!.y)), 'à quelques pas du recruteur').toBeLessThanOrEqual(4);
   });
 
   it('sans aucun avertissement d’auteur', () => {

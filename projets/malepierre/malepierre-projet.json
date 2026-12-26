@@ -19122,7 +19122,8 @@
          "type": "transition",
          "scene": {
           "id": "camp-clan-eshin"
-         }
+         },
+         "entry": "arrivee"
         }
        }
       ]
@@ -22644,7 +22645,8 @@
          "type": "transition",
          "scene": {
           "id": "camp-mercenaires-de-marienburg"
-         }
+         },
+         "entry": "arrivee"
         }
        }
       ]
@@ -33745,7 +33747,8 @@
          "type": "transition",
          "scene": {
           "id": "camp-culte-des-possedes"
-         }
+         },
+         "entry": "arrivee"
         }
        }
       ]
@@ -47032,7 +47035,8 @@
          "type": "transition",
          "scene": {
           "id": "camp-soeurs-de-sigmar"
-         }
+         },
+         "entry": "arrivee"
         }
        }
       ]
@@ -51241,7 +51245,8 @@
          "type": "transition",
          "scene": {
           "id": "camp-peaux-vertes"
-         }
+         },
+         "entry": "arrivee"
         }
        }
       ]
@@ -79792,7 +79797,8 @@
          "type": "transition",
          "scene": {
           "id": "camp-repurgateurs"
-         }
+         },
+         "entry": "arrivee"
         }
        }
       ]
@@ -83695,7 +83701,8 @@
          "type": "transition",
          "scene": {
           "id": "camp-morts-vivants"
-         }
+         },
+         "entry": "arrivee"
         }
        }
       ]
@@ -147110,8 +147117,8 @@
    "label": "Le terrier du clan",
    "desc": "Des galeries griffées dans la terre, sous les pavés. Ça sent le poil mouillé, le fer chaud et la pierre verte.",
    "dimensions": {
-    "w": 18,
-    "h": 14
+    "w": 28,
+    "h": 24
    },
    "ambiance": "interieur",
    "metresPerTile": 1,
@@ -147141,43 +147148,208 @@
     {
      "z": 0,
      "tiles": [
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "terre",
       "terre",
       "terre",
       "terre",
       "terre",
       "terre",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
       "terre-corrompue",
       "terre-corrompue",
       "terre-corrompue",
       "terre-corrompue",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "terre",
       "terre",
       "terre",
@@ -147194,8 +147366,18 @@
       "terre",
       "terre",
       "terre",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "terre",
       "terre",
       "terre",
@@ -147211,35 +147393,27 @@
       "terre",
       "terre",
       "terre",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "terre",
       "terre",
       "terre",
       "terre",
       "terre",
       "terre",
-      "vide",
-      "vide",
-      "terre",
-      "terre",
-      "terre",
-      "terre",
-      "terre",
-      "terre",
-      "terre",
-      "terre",
-      "vide",
-      "vide",
-      "vide",
-      "terre",
-      "terre",
-      "terre",
-      "terre",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
       "terre",
       "terre",
       "terre",
@@ -147248,7 +147422,45 @@
       "terre",
       "terre",
       "terre",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "eau-noire",
       "eau-noire",
       "eau-noire",
@@ -147271,6 +147483,16 @@
       "eau-noire",
       "eau-noire",
       "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "planches",
       "planches",
       "eau-noire",
@@ -147285,8 +147507,18 @@
       "eau-noire",
       "eau-noire",
       "eau-noire",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "terre",
       "terre",
       "terre",
@@ -147301,9 +147533,19 @@
       "terre",
       "terre",
       "terre",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "terre",
       "terre",
       "terre",
@@ -147320,8 +147562,18 @@
       "terre",
       "terre",
       "terre",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "terre",
       "terre",
       "terre",
@@ -147338,12 +147590,22 @@
       "terre",
       "terre",
       "terre",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "terre",
       "terre",
       "terre",
@@ -147353,233 +147615,398 @@
       "terre",
       "terre",
       "terre",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "boue",
       "boue",
       "boue",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "boue",
       "boue",
       "boue",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide"
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire"
      ]
     }
    ],
    "walls": [
     {
-     "x": 1,
-     "y": 1,
-     "side": "N",
-     "appearance": "terrassement"
-    },
-    {
-     "x": 0,
-     "y": 1,
-     "side": "E",
-     "appearance": "terrassement"
-    },
-    {
-     "x": 2,
-     "y": 1,
-     "side": "N",
-     "appearance": "terrassement"
-    },
-    {
-     "x": 3,
-     "y": 1,
-     "side": "N",
-     "appearance": "terrassement"
-    },
-    {
-     "x": 4,
-     "y": 1,
+     "x": 6,
+     "y": 6,
      "side": "N",
      "appearance": "terrassement"
     },
     {
      "x": 5,
-     "y": 1,
-     "side": "N",
-     "appearance": "terrassement"
-    },
-    {
-     "x": 6,
-     "y": 1,
-     "side": "N",
-     "appearance": "terrassement"
-    },
-    {
-     "x": 9,
-     "y": 1,
-     "side": "N",
-     "appearance": "terrassement"
-    },
-    {
-     "x": 8,
-     "y": 1,
-     "side": "E",
-     "appearance": "terrassement"
-    },
-    {
-     "x": 10,
-     "y": 1,
-     "side": "N",
-     "appearance": "terrassement"
-    },
-    {
-     "x": 11,
-     "y": 1,
-     "side": "N",
-     "appearance": "terrassement"
-    },
-    {
-     "x": 12,
-     "y": 1,
-     "side": "N",
-     "appearance": "terrassement"
-    },
-    {
-     "x": 0,
-     "y": 2,
+     "y": 6,
      "side": "E",
      "appearance": "terrassement"
     },
     {
      "x": 7,
-     "y": 2,
+     "y": 6,
      "side": "N",
      "appearance": "terrassement"
     },
     {
      "x": 8,
-     "y": 2,
+     "y": 6,
      "side": "N",
      "appearance": "terrassement"
     },
     {
-     "x": 13,
-     "y": 2,
+     "x": 9,
+     "y": 6,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 10,
+     "y": 6,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 11,
+     "y": 6,
      "side": "N",
      "appearance": "terrassement"
     },
     {
      "x": 14,
-     "y": 2,
+     "y": 6,
      "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 13,
+     "y": 6,
+     "side": "E",
      "appearance": "terrassement"
     },
     {
      "x": 15,
-     "y": 2,
+     "y": 6,
      "side": "N",
      "appearance": "terrassement"
     },
     {
      "x": 16,
-     "y": 2,
+     "y": 6,
      "side": "N",
      "appearance": "terrassement"
     },
     {
-     "x": 0,
-     "y": 3,
-     "side": "E",
-     "appearance": "terrassement"
-    },
-    {
-     "x": 0,
-     "y": 4,
-     "side": "E",
-     "appearance": "terrassement"
-    },
-    {
-     "x": 8,
-     "y": 4,
-     "side": "E",
-     "appearance": "terrassement"
-    },
-    {
-     "x": 16,
-     "y": 4,
+     "x": 17,
+     "y": 6,
      "side": "N",
      "appearance": "terrassement"
     },
     {
-     "x": 1,
-     "y": 5,
+     "x": 5,
+     "y": 7,
      "side": "E",
      "appearance": "terrassement"
     },
     {
-     "x": 8,
-     "y": 5,
-     "side": "E",
+     "x": 12,
+     "y": 7,
+     "side": "N",
      "appearance": "terrassement"
     },
     {
-     "x": 1,
+     "x": 13,
+     "y": 7,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 18,
+     "y": 7,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 19,
+     "y": 7,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 20,
+     "y": 7,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 21,
+     "y": 7,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 5,
      "y": 8,
      "side": "E",
      "appearance": "terrassement"
     },
     {
-     "x": 1,
-     "y": 9,
-     "side": "N",
-     "appearance": "terrassement"
-    },
-    {
-     "x": 0,
+     "x": 5,
      "y": 9,
      "side": "E",
      "appearance": "terrassement"
     },
     {
-     "x": 16,
+     "x": 13,
+     "y": 9,
+     "side": "E",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 21,
      "y": 9,
      "side": "N",
      "appearance": "terrassement"
     },
     {
-     "x": 0,
+     "x": 6,
      "y": 10,
      "side": "E",
      "appearance": "terrassement"
     },
     {
-     "x": 4,
-     "y": 11,
+     "x": 13,
+     "y": 10,
+     "side": "E",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 6,
+     "y": 13,
+     "side": "E",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 6,
+     "y": 14,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 5,
+     "y": 14,
+     "side": "E",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 21,
+     "y": 14,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 5,
+     "y": 15,
+     "side": "E",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 9,
+     "y": 16,
      "side": "E",
      "appearance": "terrassement"
     }
@@ -147592,8 +148019,8 @@
       "id": "tas-foin"
      },
      "pos": {
-      "x": 1,
-      "y": 1
+      "x": 6,
+      "y": 6
      }
     },
     {
@@ -147603,8 +148030,8 @@
       "id": "tas-foin"
      },
      "pos": {
-      "x": 3,
-      "y": 1
+      "x": 8,
+      "y": 6
      }
     },
     {
@@ -147614,8 +148041,8 @@
       "id": "paillasse"
      },
      "pos": {
-      "x": 5,
-      "y": 2
+      "x": 10,
+      "y": 7
      }
     },
     {
@@ -147625,8 +148052,8 @@
       "id": "paillasse"
      },
      "pos": {
-      "x": 1,
-      "y": 3
+      "x": 6,
+      "y": 8
      }
     },
     {
@@ -147636,8 +148063,8 @@
       "id": "ossements"
      },
      "pos": {
-      "x": 5,
-      "y": 3
+      "x": 10,
+      "y": 8
      }
     },
     {
@@ -147647,8 +148074,8 @@
       "id": "rat"
      },
      "pos": {
-      "x": 4,
-      "y": 3
+      "x": 9,
+      "y": 8
      }
     },
     {
@@ -147658,8 +148085,8 @@
       "id": "rat"
      },
      "pos": {
-      "x": 2,
-      "y": 5
+      "x": 7,
+      "y": 10
      }
     },
     {
@@ -147669,8 +148096,8 @@
       "id": "detritus"
      },
      "pos": {
-      "x": 5,
-      "y": 4
+      "x": 10,
+      "y": 9
      }
     },
     {
@@ -147680,8 +148107,8 @@
       "id": "bloc-de-malepierre"
      },
      "pos": {
-      "x": 9,
-      "y": 1
+      "x": 14,
+      "y": 6
      }
     },
     {
@@ -147691,8 +148118,8 @@
       "id": "bloc-de-malepierre"
      },
      "pos": {
-      "x": 11,
-      "y": 1
+      "x": 16,
+      "y": 6
      }
     },
     {
@@ -147702,8 +148129,8 @@
       "id": "fissure-de-malepierre"
      },
      "pos": {
-      "x": 9,
-      "y": 2
+      "x": 14,
+      "y": 7
      }
     },
     {
@@ -147713,8 +148140,8 @@
       "id": "eclats-de-malepierre"
      },
      "pos": {
-      "x": 11,
-      "y": 3
+      "x": 16,
+      "y": 8
      }
     },
     {
@@ -147724,8 +148151,8 @@
       "id": "champignons-luisants"
      },
      "pos": {
-      "x": 8,
-      "y": 2
+      "x": 13,
+      "y": 7
      }
     },
     {
@@ -147735,8 +148162,8 @@
       "id": "foyer-de-forge"
      },
      "pos": {
-      "x": 15,
-      "y": 2
+      "x": 20,
+      "y": 7
      }
     },
     {
@@ -147746,8 +148173,8 @@
       "id": "outils-muraux"
      },
      "pos": {
-      "x": 13,
-      "y": 2
+      "x": 18,
+      "y": 7
      }
     },
     {
@@ -147757,8 +148184,8 @@
       "id": "enclume"
      },
      "pos": {
-      "x": 14,
-      "y": 4
+      "x": 19,
+      "y": 9
      }
     },
     {
@@ -147768,8 +148195,8 @@
       "id": "bac-de-trempe"
      },
      "pos": {
-      "x": 15,
-      "y": 5
+      "x": 20,
+      "y": 10
      }
     },
     {
@@ -147779,8 +148206,8 @@
       "id": "tas-de-charbon"
      },
      "pos": {
-      "x": 9,
-      "y": 4
+      "x": 14,
+      "y": 9
      }
     },
     {
@@ -147790,8 +148217,8 @@
       "id": "caisse"
      },
      "pos": {
-      "x": 2,
-      "y": 8
+      "x": 7,
+      "y": 13
      }
     },
     {
@@ -147801,8 +148228,8 @@
       "id": "tonneau"
      },
      "pos": {
-      "x": 3,
-      "y": 8
+      "x": 8,
+      "y": 13
      }
     },
     {
@@ -147812,8 +148239,8 @@
       "id": "gibier-pendu"
      },
      "pos": {
-      "x": 2,
-      "y": 4
+      "x": 7,
+      "y": 9
      }
     },
     {
@@ -147823,8 +148250,8 @@
       "id": "caisse"
      },
      "pos": {
-      "x": 1,
-      "y": 9
+      "x": 6,
+      "y": 14
      }
     },
     {
@@ -147834,8 +148261,8 @@
       "id": "cage"
      },
      "pos": {
-      "x": 1,
-      "y": 10
+      "x": 6,
+      "y": 15
      }
     },
     {
@@ -147845,8 +148272,8 @@
       "id": "tonneau"
      },
      "pos": {
-      "x": 5,
-      "y": 10
+      "x": 10,
+      "y": 15
      }
     },
     {
@@ -147856,8 +148283,8 @@
       "id": "table-de-chirurgien"
      },
      "pos": {
-      "x": 14,
-      "y": 9
+      "x": 19,
+      "y": 14
      }
     },
     {
@@ -147867,8 +148294,8 @@
       "id": "mare-sang"
      },
      "pos": {
-      "x": 12,
-      "y": 10
+      "x": 17,
+      "y": 15
      }
     },
     {
@@ -147878,8 +148305,8 @@
       "id": "paillasse"
      },
      "pos": {
-      "x": 11,
-      "y": 8
+      "x": 16,
+      "y": 13
      }
     },
     {
@@ -147889,8 +148316,8 @@
       "id": "trophee-de-piques"
      },
      "pos": {
-      "x": 8,
-      "y": 8
+      "x": 13,
+      "y": 13
      }
     },
     {
@@ -147900,8 +148327,8 @@
       "id": "torche-plantee"
      },
      "pos": {
-      "x": 7,
-      "y": 8
+      "x": 12,
+      "y": 13
      }
     },
     {
@@ -147911,8 +148338,8 @@
       "id": "torche-plantee"
      },
      "pos": {
-      "x": 10,
-      "y": 8
+      "x": 15,
+      "y": 13
      }
     },
     {
@@ -147922,8 +148349,8 @@
       "id": "torche-plantee"
      },
      "pos": {
-      "x": 13,
-      "y": 3
+      "x": 18,
+      "y": 8
      }
     },
     {
@@ -147933,8 +148360,8 @@
       "id": "rat"
      },
      "pos": {
-      "x": 11,
-      "y": 11
+      "x": 16,
+      "y": 16
      }
     },
     {
@@ -147944,8 +148371,8 @@
       "id": "champignons-luisants"
      },
      "pos": {
-      "x": 6,
-      "y": 11
+      "x": 11,
+      "y": 16
      }
     },
     {
@@ -147955,24 +148382,24 @@
       "id": "grille"
      },
      "pos": {
-      "x": 9,
-      "y": 12
+      "x": 14,
+      "y": 17
      }
     },
     {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 9,
-      "y": 13
+      "x": 14,
+      "y": 18
      }
     },
     {
      "id": "kratch",
      "kind": "personnage",
      "pos": {
-      "x": 9,
-      "y": 9
+      "x": 14,
+      "y": 14
      },
      "label": "Kratch l’Œil Blanc",
      "facing": "S",
@@ -147996,8 +148423,8 @@
      "id": "grith",
      "kind": "personnage",
      "pos": {
-      "x": 13,
-      "y": 4
+      "x": 18,
+      "y": 9
      },
      "label": "Grith Doigts-Brûlés",
      "facing": "S",
@@ -148021,8 +148448,8 @@
      "id": "skitch",
      "kind": "personnage",
      "pos": {
-      "x": 3,
-      "y": 9
+      "x": 8,
+      "y": 14
      },
      "label": "Mère Skitch",
      "facing": "S",
@@ -148046,8 +148473,8 @@
      "id": "snikt",
      "kind": "personnage",
      "pos": {
-      "x": 13,
-      "y": 10
+      "x": 18,
+      "y": 15
      },
      "label": "Snikt le Recouseur",
      "facing": "S",
@@ -148071,8 +148498,8 @@
      "id": "nikkit",
      "kind": "personnage",
      "pos": {
-      "x": 6,
-      "y": 9
+      "x": 11,
+      "y": 14
      },
      "label": "Nikkit Fine-Oreille",
      "facing": "E",
@@ -148268,7 +148695,19 @@
    ],
    "triggers": [],
    "encounters": [],
-   "flags": {}
+   "flags": {},
+   "zoneJouable": {
+    "x": 5,
+    "y": 5,
+    "w": 18,
+    "h": 14
+   },
+   "entryPoints": {
+    "arrivee": {
+     "x": 15,
+     "y": 11
+    }
+   }
   },
   {
    "type": "scene",
@@ -148276,8 +148715,8 @@
    "label": "La cour du gibet",
    "desc": "Une cour pavée derrière la place, un gibet qui ne reste jamais vide, et une chapelle où l’on ne chuchote pas.",
    "dimensions": {
-    "w": 20,
-    "h": 14
+    "w": 30,
+    "h": 24
    },
    "ambiance": "exterieur",
    "metresPerTile": 1,
@@ -148307,30 +148746,195 @@
     {
      "z": 0,
      "tiles": [
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "eau-noire",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -148343,14 +148947,24 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -148363,14 +148977,24 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -148383,14 +149007,24 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -148403,11 +149037,21 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "pave-de-ville",
+      "eau-noire",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "pave",
       "pave",
       "pave",
@@ -148426,8 +149070,18 @@
       "pave",
       "pave",
       "pave",
-      "vide",
-      "vide",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "pave",
       "pave",
       "pave",
@@ -148446,8 +149100,18 @@
       "pave",
       "pave",
       "pave",
-      "vide",
-      "vide",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "pave",
       "pave",
       "pave",
@@ -148466,8 +149130,18 @@
       "pave",
       "pave",
       "pave",
-      "vide",
-      "vide",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "pave",
       "pave",
       "pave",
@@ -148485,9 +149159,19 @@
       "pave",
       "pave",
       "pave",
-      "vide",
-      "vide",
-      "vide",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "pave",
       "pave",
       "pave",
@@ -148505,9 +149189,19 @@
       "pave",
       "pave",
       "pave",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "pave",
       "pave",
       "pave",
@@ -148526,8 +149220,18 @@
       "pave",
       "pave",
       "pave",
-      "vide",
-      "vide",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "pave",
       "pave",
       "pave",
@@ -148546,8 +149250,18 @@
       "pave",
       "pave",
       "pave",
-      "vide",
-      "vide",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "eau-noire",
       "pave",
       "pave",
       "pave",
@@ -148566,214 +149280,379 @@
       "pave",
       "pave",
       "pave",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "pave",
       "pave",
       "pave",
       "pave",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide"
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville"
      ]
     }
    ],
    "walls": [
     {
-     "x": 4,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 3,
-     "y": 1,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 5,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 6,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 7,
-     "y": 1,
+     "x": 9,
+     "y": 6,
      "side": "N",
      "appearance": "mur-en-pierre"
     },
     {
      "x": 8,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 9,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 10,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 11,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 12,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 13,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 14,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 15,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 3,
-     "y": 2,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 3,
-     "y": 3,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 3,
-     "y": 4,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 1,
-     "y": 5,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 0,
-     "y": 5,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 2,
-     "y": 5,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 3,
-     "y": 5,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 16,
-     "y": 5,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 17,
-     "y": 5,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 18,
-     "y": 5,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 0,
      "y": 6,
      "side": "E",
      "appearance": "mur-en-pierre"
     },
     {
-     "x": 0,
+     "x": 10,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 13,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 14,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 16,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 17,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 18,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 19,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 20,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
      "y": 7,
      "side": "E",
      "appearance": "mur-en-pierre"
     },
     {
-     "x": 0,
+     "x": 8,
      "y": 8,
      "side": "E",
      "appearance": "mur-en-pierre"
     },
     {
-     "x": 0,
+     "x": 8,
      "y": 9,
      "side": "E",
      "appearance": "mur-en-pierre"
     },
     {
-     "x": 0,
-     "y": 10,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 18,
+     "x": 6,
      "y": 10,
      "side": "N",
      "appearance": "mur-en-pierre"
     },
     {
-     "x": 0,
+     "x": 5,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 10,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 10,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 21,
+     "y": 10,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 22,
+     "y": 10,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 23,
+     "y": 10,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
      "y": 11,
      "side": "E",
      "appearance": "mur-en-pierre"
     },
     {
-     "x": 0,
+     "x": 5,
      "y": 12,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 13,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 14,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 15,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 23,
+     "y": 15,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 16,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 17,
      "side": "E",
      "appearance": "mur-en-pierre"
     }
@@ -148786,8 +149665,8 @@
       "id": "maitre-autel-de-sigmar"
      },
      "pos": {
-      "x": 8,
-      "y": 1
+      "x": 13,
+      "y": 6
      }
     },
     {
@@ -148797,8 +149676,8 @@
       "id": "banc-d-eglise"
      },
      "pos": {
-      "x": 5,
-      "y": 3
+      "x": 10,
+      "y": 8
      }
     },
     {
@@ -148808,8 +149687,8 @@
       "id": "colonne"
      },
      "pos": {
-      "x": 4,
-      "y": 4
+      "x": 9,
+      "y": 9
      }
     },
     {
@@ -148819,8 +149698,8 @@
       "id": "colonne"
      },
      "pos": {
-      "x": 7,
-      "y": 4
+      "x": 12,
+      "y": 9
      }
     },
     {
@@ -148830,8 +149709,8 @@
       "id": "colonne"
      },
      "pos": {
-      "x": 12,
-      "y": 4
+      "x": 17,
+      "y": 9
      }
     },
     {
@@ -148841,8 +149720,8 @@
       "id": "colonne"
      },
      "pos": {
-      "x": 15,
-      "y": 4
+      "x": 20,
+      "y": 9
      }
     },
     {
@@ -148852,8 +149731,8 @@
       "id": "cranes-aux-bougies"
      },
      "pos": {
-      "x": 13,
-      "y": 2
+      "x": 18,
+      "y": 7
      }
     },
     {
@@ -148863,8 +149742,8 @@
       "id": "chandelier"
      },
      "pos": {
-      "x": 6,
-      "y": 1
+      "x": 11,
+      "y": 6
      }
     },
     {
@@ -148874,8 +149753,8 @@
       "id": "chandelier"
      },
      "pos": {
-      "x": 14,
-      "y": 1
+      "x": 19,
+      "y": 6
      }
     },
     {
@@ -148885,8 +149764,8 @@
       "id": "gibet"
      },
      "pos": {
-      "x": 5,
-      "y": 8
+      "x": 10,
+      "y": 13
      }
     },
     {
@@ -148896,8 +149775,8 @@
       "id": "gibet-a-cage"
      },
      "pos": {
-      "x": 2,
-      "y": 7
+      "x": 7,
+      "y": 12
      }
     },
     {
@@ -148907,8 +149786,8 @@
       "id": "pilori"
      },
      "pos": {
-      "x": 8,
-      "y": 10
+      "x": 13,
+      "y": 15
      }
     },
     {
@@ -148918,8 +149797,8 @@
       "id": "souche"
      },
      "pos": {
-      "x": 7,
-      "y": 9
+      "x": 12,
+      "y": 14
      }
     },
     {
@@ -148929,8 +149808,8 @@
       "id": "mare-sang"
      },
      "pos": {
-      "x": 8,
-      "y": 8
+      "x": 13,
+      "y": 13
      }
     },
     {
@@ -148940,8 +149819,8 @@
       "id": "foyer-de-forge"
      },
      "pos": {
-      "x": 17,
-      "y": 6
+      "x": 22,
+      "y": 11
      }
     },
     {
@@ -148951,8 +149830,8 @@
       "id": "enclume"
      },
      "pos": {
-      "x": 16,
-      "y": 8
+      "x": 21,
+      "y": 13
      }
     },
     {
@@ -148962,8 +149841,8 @@
       "id": "bac-de-trempe"
      },
      "pos": {
-      "x": 17,
-      "y": 9
+      "x": 22,
+      "y": 14
      }
     },
     {
@@ -148973,8 +149852,8 @@
       "id": "outils-muraux"
      },
      "pos": {
-      "x": 17,
-      "y": 5
+      "x": 22,
+      "y": 10
      }
     },
     {
@@ -148984,8 +149863,8 @@
       "id": "rack-armes"
      },
      "pos": {
-      "x": 13,
-      "y": 6
+      "x": 18,
+      "y": 11
      }
     },
     {
@@ -148995,8 +149874,8 @@
       "id": "tonneau"
      },
      "pos": {
-      "x": 1,
-      "y": 9
+      "x": 6,
+      "y": 14
      }
     },
     {
@@ -149006,8 +149885,8 @@
       "id": "caisse"
      },
      "pos": {
-      "x": 1,
-      "y": 10
+      "x": 6,
+      "y": 15
      }
     },
     {
@@ -149017,8 +149896,8 @@
       "id": "caisse"
      },
      "pos": {
-      "x": 1,
-      "y": 11
+      "x": 6,
+      "y": 16
      }
     },
     {
@@ -149028,8 +149907,8 @@
       "id": "tonneaux-pile"
      },
      "pos": {
-      "x": 1,
-      "y": 12
+      "x": 6,
+      "y": 17
      }
     },
     {
@@ -149039,8 +149918,8 @@
       "id": "marmite"
      },
      "pos": {
-      "x": 3,
-      "y": 10
+      "x": 8,
+      "y": 15
      }
     },
     {
@@ -149050,8 +149929,8 @@
       "id": "table-de-chirurgien"
      },
      "pos": {
-      "x": 16,
-      "y": 11
+      "x": 21,
+      "y": 16
      }
     },
     {
@@ -149061,8 +149940,8 @@
       "id": "paillasse"
      },
      "pos": {
-      "x": 13,
-      "y": 12
+      "x": 18,
+      "y": 17
      }
     },
     {
@@ -149072,8 +149951,8 @@
       "id": "tas-de-bois"
      },
      "pos": {
-      "x": 2,
-      "y": 5
+      "x": 7,
+      "y": 10
      }
     },
     {
@@ -149083,8 +149962,8 @@
       "id": "pieu"
      },
      "pos": {
-      "x": 4,
-      "y": 6
+      "x": 9,
+      "y": 11
      }
     },
     {
@@ -149094,8 +149973,8 @@
       "id": "corbeaux"
      },
      "pos": {
-      "x": 6,
-      "y": 11
+      "x": 11,
+      "y": 16
      }
     },
     {
@@ -149105,24 +149984,24 @@
       "id": "trophee-de-piques"
      },
      "pos": {
-      "x": 10,
-      "y": 7
+      "x": 15,
+      "y": 12
      }
     },
     {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 9,
-      "y": 13
+      "x": 14,
+      "y": 18
      }
     },
     {
      "id": "eberhart",
      "kind": "personnage",
      "pos": {
-      "x": 10,
-      "y": 8
+      "x": 15,
+      "y": 13
      },
      "label": "Maître Eberhart",
      "facing": "S",
@@ -149149,8 +150028,8 @@
      "id": "veit",
      "kind": "personnage",
      "pos": {
-      "x": 15,
-      "y": 7
+      "x": 20,
+      "y": 12
      },
      "label": "Veit le Ferrant",
      "facing": "S",
@@ -149177,8 +150056,8 @@
      "id": "barbe",
      "kind": "personnage",
      "pos": {
-      "x": 3,
-      "y": 11
+      "x": 8,
+      "y": 16
      },
      "label": "Barbe Kessler",
      "facing": "S",
@@ -149205,8 +150084,8 @@
      "id": "volkmar",
      "kind": "personnage",
      "pos": {
-      "x": 15,
-      "y": 10
+      "x": 20,
+      "y": 15
      },
      "label": "Volkmar, le bourreau",
      "facing": "S",
@@ -149230,8 +150109,8 @@
      "id": "anselm",
      "kind": "personnage",
      "pos": {
-      "x": 9,
-      "y": 4
+      "x": 14,
+      "y": 9
      },
      "label": "Frère Anselm",
      "facing": "S",
@@ -149430,7 +150309,22 @@
    ],
    "triggers": [],
    "encounters": [],
-   "flags": {}
+   "flags": {},
+   "zoneJouable": {
+    "x": 5,
+    "y": 5,
+    "w": 20,
+    "h": 14
+   },
+   "lisiere": {
+    "id": "ruines-de-ville"
+   },
+   "entryPoints": {
+    "arrivee": {
+     "x": 18,
+     "y": 13
+    }
+   }
   },
   {
    "type": "scene",
@@ -149438,8 +150332,8 @@
    "label": "La cale échouée",
    "desc": "Un ventre de navire couché dans la vase. L’eau noire monte entre les planches, et quelque chose y respire.",
    "dimensions": {
-    "w": 20,
-    "h": 12
+    "w": 30,
+    "h": 22
    },
    "ambiance": "interieur",
    "metresPerTile": 1,
@@ -149469,30 +150363,195 @@
     {
      "z": 0,
      "tiles": [
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "planches",
       "planches",
       "planches",
@@ -149504,13 +150563,23 @@
       "planches",
       "planches",
       "planches",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "planches",
       "planches",
       "planches",
@@ -149526,10 +150595,20 @@
       "planches",
       "planches",
       "planches",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "planches",
       "planches",
       "planches",
@@ -149547,9 +150626,19 @@
       "planches",
       "planches",
       "planches",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "planches",
       "planches",
       "planches",
@@ -149568,8 +150657,18 @@
       "planches",
       "planches",
       "planches",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "planches",
       "planches",
       "planches",
@@ -149588,8 +150687,18 @@
       "planches",
       "planches",
       "planches",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "planches",
       "planches",
       "planches",
@@ -149608,8 +150717,18 @@
       "planches",
       "planches",
       "planches",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "planches",
       "planches",
       "planches",
@@ -149627,10 +150746,20 @@
       "planches",
       "planches",
       "planches",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "planches",
       "planches",
       "planches",
@@ -149646,13 +150775,23 @@
       "planches",
       "planches",
       "planches",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "planches",
       "planches",
       "planches",
@@ -149664,214 +150803,389 @@
       "planches",
       "planches",
       "planches",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "planches",
       "planches",
       "planches",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
       "boue",
       "boue",
       "boue",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide"
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire"
      ]
     }
    ],
    "walls": [
     {
-     "x": 4,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 3,
-     "y": 1,
-     "side": "E",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 5,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 6,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 7,
-     "y": 1,
+     "x": 9,
+     "y": 6,
      "side": "N",
      "appearance": "mur-en-bois"
     },
     {
      "x": 8,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 9,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 10,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 11,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 12,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 13,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 14,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 2,
-     "y": 2,
-     "side": "N",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 1,
-     "y": 2,
-     "side": "E",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 3,
-     "y": 2,
-     "side": "N",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 15,
-     "y": 2,
-     "side": "N",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 16,
-     "y": 2,
-     "side": "N",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 1,
-     "y": 3,
-     "side": "N",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 0,
-     "y": 3,
-     "side": "E",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 17,
-     "y": 3,
-     "side": "N",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 0,
-     "y": 4,
-     "side": "E",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 18,
-     "y": 4,
-     "side": "N",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 0,
-     "y": 5,
-     "side": "E",
-     "appearance": "mur-en-bois"
-    },
-    {
-     "x": 0,
      "y": 6,
      "side": "E",
      "appearance": "mur-en-bois"
     },
     {
-     "x": 0,
+     "x": 10,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 11,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 12,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 13,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 14,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 15,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 16,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 17,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 18,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 19,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 7,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 6,
      "y": 7,
      "side": "E",
      "appearance": "mur-en-bois"
     },
     {
-     "x": 1,
+     "x": 8,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 20,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 21,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 5,
      "y": 8,
      "side": "E",
      "appearance": "mur-en-bois"
     },
     {
-     "x": 3,
+     "x": 22,
+     "y": 8,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 5,
      "y": 9,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 23,
+     "y": 9,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 5,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 5,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 5,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 13,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 8,
+     "y": 14,
      "side": "E",
      "appearance": "mur-en-bois"
     }
@@ -149884,8 +151198,8 @@
       "id": "idole-chaos"
      },
      "pos": {
-      "x": 9,
-      "y": 1
+      "x": 14,
+      "y": 6
      }
     },
     {
@@ -149895,8 +151209,8 @@
       "id": "banniere-chaos"
      },
      "pos": {
-      "x": 8,
-      "y": 2
+      "x": 13,
+      "y": 7
      }
     },
     {
@@ -149906,8 +151220,8 @@
       "id": "banniere-chaos"
      },
      "pos": {
-      "x": 12,
-      "y": 2
+      "x": 17,
+      "y": 7
      }
     },
     {
@@ -149917,8 +151231,8 @@
       "id": "cranes-aux-bougies"
      },
      "pos": {
-      "x": 10,
-      "y": 4
+      "x": 15,
+      "y": 9
      }
     },
     {
@@ -149928,8 +151242,8 @@
       "id": "cercle-runique"
      },
      "pos": {
-      "x": 11,
-      "y": 5
+      "x": 16,
+      "y": 10
      }
     },
     {
@@ -149939,8 +151253,8 @@
       "id": "hamac"
      },
      "pos": {
-      "x": 4,
-      "y": 2
+      "x": 9,
+      "y": 7
      }
     },
     {
@@ -149950,8 +151264,8 @@
       "id": "hamac"
      },
      "pos": {
-      "x": 6,
-      "y": 2
+      "x": 11,
+      "y": 7
      }
     },
     {
@@ -149961,8 +151275,8 @@
       "id": "excroissance-de-chair"
      },
      "pos": {
-      "x": 12,
-      "y": 9
+      "x": 17,
+      "y": 14
      }
     },
     {
@@ -149972,8 +151286,8 @@
       "id": "racines-tentacules"
      },
      "pos": {
-      "x": 4,
-      "y": 5
+      "x": 9,
+      "y": 10
      }
     },
     {
@@ -149983,8 +151297,8 @@
       "id": "foyer-de-forge"
      },
      "pos": {
-      "x": 15,
-      "y": 3
+      "x": 20,
+      "y": 8
      }
     },
     {
@@ -149994,8 +151308,8 @@
       "id": "enclume"
      },
      "pos": {
-      "x": 14,
-      "y": 5
+      "x": 19,
+      "y": 10
      }
     },
     {
@@ -150005,8 +151319,8 @@
       "id": "outils-muraux"
      },
      "pos": {
-      "x": 14,
-      "y": 2
+      "x": 19,
+      "y": 7
      }
     },
     {
@@ -150016,8 +151330,8 @@
       "id": "tas-de-charbon"
      },
      "pos": {
-      "x": 17,
-      "y": 5
+      "x": 22,
+      "y": 10
      }
     },
     {
@@ -150027,8 +151341,8 @@
       "id": "tonneau"
      },
      "pos": {
-      "x": 2,
-      "y": 3
+      "x": 7,
+      "y": 8
      }
     },
     {
@@ -150038,8 +151352,8 @@
       "id": "tonneaux-pile"
      },
      "pos": {
-      "x": 1,
-      "y": 4
+      "x": 6,
+      "y": 9
      }
     },
     {
@@ -150049,8 +151363,8 @@
       "id": "caisse"
      },
      "pos": {
-      "x": 1,
-      "y": 5
+      "x": 6,
+      "y": 10
      }
     },
     {
@@ -150060,8 +151374,8 @@
       "id": "caisse"
      },
      "pos": {
-      "x": 2,
-      "y": 6
+      "x": 7,
+      "y": 11
      }
     },
     {
@@ -150071,8 +151385,8 @@
       "id": "filet"
      },
      "pos": {
-      "x": 3,
-      "y": 8
+      "x": 8,
+      "y": 13
      }
     },
     {
@@ -150082,8 +151396,8 @@
       "id": "cargaison-bachee"
      },
      "pos": {
-      "x": 4,
-      "y": 9
+      "x": 9,
+      "y": 14
      }
     },
     {
@@ -150093,8 +151407,8 @@
       "id": "mat-de-navire"
      },
      "pos": {
-      "x": 10,
-      "y": 8
+      "x": 15,
+      "y": 13
      }
     },
     {
@@ -150104,8 +151418,8 @@
       "id": "rouleau-de-cordage"
      },
      "pos": {
-      "x": 6,
-      "y": 9
+      "x": 11,
+      "y": 14
      }
     },
     {
@@ -150115,8 +151429,8 @@
       "id": "paillasse"
      },
      "pos": {
-      "x": 15,
-      "y": 8
+      "x": 20,
+      "y": 13
      }
     },
     {
@@ -150126,8 +151440,8 @@
       "id": "table-de-chirurgien"
      },
      "pos": {
-      "x": 14,
-      "y": 7
+      "x": 19,
+      "y": 12
      }
     },
     {
@@ -150137,8 +151451,8 @@
       "id": "mare-sang"
      },
      "pos": {
-      "x": 12,
-      "y": 8
+      "x": 17,
+      "y": 13
      }
     },
     {
@@ -150148,8 +151462,8 @@
       "id": "lanterne-de-poupe"
      },
      "pos": {
-      "x": 7,
-      "y": 2
+      "x": 12,
+      "y": 7
      }
     },
     {
@@ -150159,8 +151473,8 @@
       "id": "brasero"
      },
      "pos": {
-      "x": 13,
-      "y": 4
+      "x": 18,
+      "y": 9
      }
     },
     {
@@ -150170,24 +151484,24 @@
       "id": "eclats-de-malepierre"
      },
      "pos": {
-      "x": 7,
-      "y": 3
+      "x": 12,
+      "y": 8
      }
     },
     {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 9,
-      "y": 11
+      "x": 14,
+      "y": 16
      }
     },
     {
      "id": "ambros",
      "kind": "personnage",
      "pos": {
-      "x": 9,
-      "y": 4
+      "x": 14,
+      "y": 9
      },
      "label": "Ambros, la Voix de la Cale",
      "facing": "S",
@@ -150211,8 +151525,8 @@
      "id": "tilo",
      "kind": "personnage",
      "pos": {
-      "x": 14,
-      "y": 4
+      "x": 19,
+      "y": 9
      },
      "label": "Tilo Trois-Bras",
      "facing": "S",
@@ -150236,8 +151550,8 @@
      "id": "ysolde",
      "kind": "personnage",
      "pos": {
-      "x": 3,
-      "y": 5
+      "x": 8,
+      "y": 10
      },
      "label": "Ysolde",
      "facing": "S",
@@ -150261,8 +151575,8 @@
      "id": "kasimir",
      "kind": "personnage",
      "pos": {
-      "x": 5,
-      "y": 8
+      "x": 10,
+      "y": 13
      },
      "label": "Kasimir Grau",
      "facing": "S",
@@ -150289,8 +151603,8 @@
      "id": "brunhild",
      "kind": "personnage",
      "pos": {
-      "x": 13,
-      "y": 7
+      "x": 18,
+      "y": 12
      },
      "label": "Mère Brunhild",
      "facing": "S",
@@ -150314,8 +151628,8 @@
      "id": "gor-des-quais",
      "kind": "personnage",
      "pos": {
-      "x": 12,
-      "y": 3
+      "x": 17,
+      "y": 8
      },
      "label": "Vieux-Cornu",
      "facing": "S",
@@ -150482,7 +151796,19 @@
    ],
    "triggers": [],
    "encounters": [],
-   "flags": {}
+   "flags": {},
+   "zoneJouable": {
+    "x": 5,
+    "y": 5,
+    "w": 20,
+    "h": 12
+   },
+   "entryPoints": {
+    "arrivee": {
+     "x": 13,
+     "y": 13
+    }
+   }
   },
   {
    "type": "scene",
@@ -150490,8 +151816,8 @@
    "label": "L’aile du manoir",
    "desc": "La seule aile du manoir encore debout. Le parquet est ciré, les comptes sont à jour, et personne n’ouvre la porte du fond.",
    "dimensions": {
-    "w": 20,
-    "h": 13
+    "w": 30,
+    "h": 23
    },
    "ambiance": "interieur",
    "metresPerTile": 1,
@@ -150521,27 +151847,192 @@
     {
      "z": 0,
      "tiles": [
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "eau-noire",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "plancher",
       "plancher",
       "plancher",
@@ -150560,8 +152051,18 @@
       "plancher",
       "plancher",
       "plancher",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "plancher",
       "plancher",
       "plancher",
@@ -150580,8 +152081,18 @@
       "plancher",
       "plancher",
       "plancher",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "plancher",
       "plancher",
       "plancher",
@@ -150600,8 +152111,18 @@
       "plancher",
       "plancher",
       "plancher",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "plancher",
       "plancher",
       "plancher",
@@ -150620,8 +152141,18 @@
       "plancher",
       "plancher",
       "plancher",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "plancher",
       "plancher",
       "plancher",
@@ -150640,8 +152171,18 @@
       "plancher",
       "plancher",
       "plancher",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -150660,8 +152201,18 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -150680,8 +152231,18 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -150700,8 +152261,18 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -150720,8 +152291,18 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "eau-noire",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -150740,216 +152321,391 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide"
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte"
      ]
     }
    ],
    "walls": [
     {
-     "x": 1,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 0,
-     "y": 1,
-     "side": "E",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 2,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 3,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 4,
-     "y": 1,
+     "x": 6,
+     "y": 6,
      "side": "N",
      "appearance": "mur-enduit"
     },
     {
      "x": 5,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 6,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 7,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 8,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 9,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 10,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 11,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 12,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 13,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 14,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 15,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 16,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 17,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 18,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 0,
-     "y": 2,
-     "side": "E",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 0,
-     "y": 3,
-     "side": "E",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 0,
-     "y": 4,
-     "side": "E",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 0,
-     "y": 5,
-     "side": "E",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 0,
      "y": 6,
      "side": "E",
      "appearance": "mur-enduit"
     },
     {
-     "x": 0,
+     "x": 7,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 8,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 9,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 10,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 11,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 12,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 13,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 14,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 15,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 16,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 17,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 18,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 19,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 20,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 21,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 22,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 23,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 5,
      "y": 7,
      "side": "E",
      "appearance": "mur-enduit"
     },
     {
-     "x": 0,
+     "x": 5,
      "y": 8,
      "side": "E",
      "appearance": "mur-enduit"
     },
     {
-     "x": 0,
+     "x": 5,
      "y": 9,
      "side": "E",
      "appearance": "mur-enduit"
     },
     {
-     "x": 0,
+     "x": 5,
      "y": 10,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 5,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 5,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 5,
+     "y": 13,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 5,
+     "y": 14,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 5,
+     "y": 15,
      "side": "E",
      "appearance": "mur-enduit"
     }
@@ -150962,8 +152718,8 @@
       "id": "etagere"
      },
      "pos": {
-      "x": 1,
-      "y": 1
+      "x": 6,
+      "y": 6
      }
     },
     {
@@ -150973,8 +152729,8 @@
       "id": "etagere"
      },
      "pos": {
-      "x": 2,
-      "y": 1
+      "x": 7,
+      "y": 6
      }
     },
     {
@@ -150984,8 +152740,8 @@
       "id": "etagere"
      },
      "pos": {
-      "x": 3,
-      "y": 1
+      "x": 8,
+      "y": 6
      }
     },
     {
@@ -150995,8 +152751,8 @@
       "id": "pupitre-chef"
      },
      "pos": {
-      "x": 5,
-      "y": 1
+      "x": 10,
+      "y": 6
      }
     },
     {
@@ -151006,8 +152762,8 @@
       "id": "bureau"
      },
      "pos": {
-      "x": 3,
-      "y": 3
+      "x": 8,
+      "y": 8
      }
     },
     {
@@ -151017,8 +152773,8 @@
       "id": "cercle-runique"
      },
      "pos": {
-      "x": 5,
-      "y": 3
+      "x": 10,
+      "y": 8
      }
     },
     {
@@ -151028,8 +152784,8 @@
       "id": "alambic"
      },
      "pos": {
-      "x": 1,
-      "y": 4
+      "x": 6,
+      "y": 9
      }
     },
     {
@@ -151039,8 +152795,8 @@
       "id": "table-2x1"
      },
      "pos": {
-      "x": 8,
-      "y": 4
+      "x": 13,
+      "y": 9
      }
     },
     {
@@ -151050,8 +152806,8 @@
       "id": "chaise"
      },
      "pos": {
-      "x": 8,
-      "y": 3
+      "x": 13,
+      "y": 8
      }
     },
     {
@@ -151061,8 +152817,8 @@
       "id": "chaise"
      },
      "pos": {
-      "x": 11,
-      "y": 3
+      "x": 16,
+      "y": 8
      }
     },
     {
@@ -151072,8 +152828,8 @@
       "id": "etagere"
      },
      "pos": {
-      "x": 8,
-      "y": 1
+      "x": 13,
+      "y": 6
      }
     },
     {
@@ -151083,8 +152839,8 @@
       "id": "etagere"
      },
      "pos": {
-      "x": 9,
-      "y": 1
+      "x": 14,
+      "y": 6
      }
     },
     {
@@ -151094,8 +152850,8 @@
       "id": "coffre"
      },
      "pos": {
-      "x": 11,
-      "y": 1
+      "x": 16,
+      "y": 6
      }
     },
     {
@@ -151105,8 +152861,8 @@
       "id": "coffre"
      },
      "pos": {
-      "x": 12,
-      "y": 1
+      "x": 17,
+      "y": 6
      }
     },
     {
@@ -151116,8 +152872,8 @@
       "id": "lits-superposes"
      },
      "pos": {
-      "x": 14,
-      "y": 1
+      "x": 19,
+      "y": 6
      }
     },
     {
@@ -151127,8 +152883,8 @@
       "id": "lits-superposes"
      },
      "pos": {
-      "x": 17,
-      "y": 1
+      "x": 22,
+      "y": 6
      }
     },
     {
@@ -151138,8 +152894,8 @@
       "id": "caisse"
      },
      "pos": {
-      "x": 14,
-      "y": 4
+      "x": 19,
+      "y": 9
      }
     },
     {
@@ -151149,8 +152905,8 @@
       "id": "coffre"
      },
      "pos": {
-      "x": 15,
-      "y": 4
+      "x": 20,
+      "y": 9
      }
     },
     {
@@ -151160,8 +152916,8 @@
       "id": "rack-armes"
      },
      "pos": {
-      "x": 7,
-      "y": 7
+      "x": 12,
+      "y": 12
      }
     },
     {
@@ -151171,8 +152927,8 @@
       "id": "mannequin"
      },
      "pos": {
-      "x": 6,
-      "y": 8
+      "x": 11,
+      "y": 13
      }
     },
     {
@@ -151182,8 +152938,8 @@
       "id": "foyer-de-forge"
      },
      "pos": {
-      "x": 1,
-      "y": 7
+      "x": 6,
+      "y": 12
      }
     },
     {
@@ -151193,8 +152949,8 @@
       "id": "enclume"
      },
      "pos": {
-      "x": 3,
-      "y": 8
+      "x": 8,
+      "y": 13
      }
     },
     {
@@ -151204,8 +152960,8 @@
       "id": "bac-de-trempe"
      },
      "pos": {
-      "x": 1,
-      "y": 10
+      "x": 6,
+      "y": 15
      }
     },
     {
@@ -151215,8 +152971,8 @@
       "id": "outils-muraux"
      },
      "pos": {
-      "x": 3,
-      "y": 6
+      "x": 8,
+      "y": 11
      }
     },
     {
@@ -151226,8 +152982,8 @@
       "id": "cargaison-bachee"
      },
      "pos": {
-      "x": 16,
-      "y": 6
+      "x": 21,
+      "y": 11
      }
     },
     {
@@ -151237,8 +152993,8 @@
       "id": "tonneaux-pile"
      },
      "pos": {
-      "x": 17,
-      "y": 7
+      "x": 22,
+      "y": 12
      }
     },
     {
@@ -151248,8 +153004,8 @@
       "id": "caisse"
      },
      "pos": {
-      "x": 18,
-      "y": 8
+      "x": 23,
+      "y": 13
      }
     },
     {
@@ -151259,8 +153015,8 @@
       "id": "caisse"
      },
      "pos": {
-      "x": 17,
-      "y": 8
+      "x": 22,
+      "y": 13
      }
     },
     {
@@ -151270,8 +153026,8 @@
       "id": "table-de-chirurgien"
      },
      "pos": {
-      "x": 12,
-      "y": 10
+      "x": 17,
+      "y": 15
      }
     },
     {
@@ -151281,8 +153037,8 @@
       "id": "paillasse"
      },
      "pos": {
-      "x": 14,
-      "y": 10
+      "x": 19,
+      "y": 15
      }
     },
     {
@@ -151292,8 +153048,8 @@
       "id": "statue-de-sorcier"
      },
      "pos": {
-      "x": 5,
-      "y": 10
+      "x": 10,
+      "y": 15
      }
     },
     {
@@ -151303,8 +153059,8 @@
       "id": "lampadaire"
      },
      "pos": {
-      "x": 7,
-      "y": 10
+      "x": 12,
+      "y": 15
      }
     },
     {
@@ -151314,8 +153070,8 @@
       "id": "lampadaire"
      },
      "pos": {
-      "x": 12,
-      "y": 8
+      "x": 17,
+      "y": 13
      }
     },
     {
@@ -151325,8 +153081,8 @@
       "id": "fissure-de-malepierre"
      },
      "pos": {
-      "x": 4,
-      "y": 5
+      "x": 9,
+      "y": 10
      }
     },
     {
@@ -151336,24 +153092,24 @@
       "id": "rack-lances"
      },
      "pos": {
-      "x": 12,
-      "y": 6
+      "x": 17,
+      "y": 11
      }
     },
     {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 9,
-      "y": 12
+      "x": 14,
+      "y": 17
      }
     },
     {
      "id": "joost",
      "kind": "personnage",
      "pos": {
-      "x": 9,
-      "y": 6
+      "x": 14,
+      "y": 11
      },
      "label": "Joost Vermaak",
      "facing": "S",
@@ -151380,8 +153136,8 @@
      "id": "griet",
      "kind": "personnage",
      "pos": {
-      "x": 4,
-      "y": 7
+      "x": 9,
+      "y": 12
      },
      "label": "Griet Hamer",
      "facing": "S",
@@ -151408,8 +153164,8 @@
      "id": "pauwel",
      "kind": "personnage",
      "pos": {
-      "x": 15,
-      "y": 7
+      "x": 20,
+      "y": 12
      },
      "label": "Pauwel, le quartier-maître",
      "facing": "S",
@@ -151436,8 +153192,8 @@
      "id": "aleida",
      "kind": "personnage",
      "pos": {
-      "x": 4,
-      "y": 2
+      "x": 9,
+      "y": 7
      },
      "label": "Maîtresse Aleida Roos",
      "facing": "S",
@@ -151464,8 +153220,8 @@
      "id": "cornelis",
      "kind": "personnage",
      "pos": {
-      "x": 12,
-      "y": 9
+      "x": 17,
+      "y": 14
      },
      "label": "Cornelis Zeeman",
      "facing": "S",
@@ -151489,8 +153245,8 @@
      "id": "femke",
      "kind": "personnage",
      "pos": {
-      "x": 11,
-      "y": 2
+      "x": 16,
+      "y": 7
      },
      "label": "Femke, la comptable",
      "facing": "S",
@@ -151689,7 +153445,22 @@
    ],
    "triggers": [],
    "encounters": [],
-   "flags": {}
+   "flags": {},
+   "zoneJouable": {
+    "x": 5,
+    "y": 5,
+    "w": 20,
+    "h": 13
+   },
+   "lisiere": {
+    "id": "ruines-de-ville"
+   },
+   "entryPoints": {
+    "arrivee": {
+     "x": 15,
+     "y": 14
+    }
+   }
   },
   {
    "type": "scene",
@@ -151697,8 +153468,8 @@
    "label": "La crypte de Morr",
    "desc": "Sous le temple, des rangées de tombeaux ouverts de l’intérieur. Les bougies brûlent droit : ici, rien ne respire.",
    "dimensions": {
-    "w": 18,
-    "h": 13
+    "w": 28,
+    "h": 23
    },
    "ambiance": "interieur",
    "metresPerTile": 1,
@@ -151728,28 +153499,183 @@
     {
      "z": 0,
      "tiles": [
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "eau-noire",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -151761,13 +153687,23 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -151779,13 +153715,23 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -151797,10 +153743,20 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "eau-noire",
+      "eau-noire",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -151817,8 +153773,18 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
       "ossuaire",
       "ossuaire",
       "ossuaire",
@@ -151835,8 +153801,18 @@
       "ossuaire",
       "ossuaire",
       "grandes-dalles",
-      "vide",
-      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
       "ossuaire",
       "ossuaire",
       "ossuaire",
@@ -151853,8 +153829,18 @@
       "ossuaire",
       "ossuaire",
       "ossuaire",
-      "vide",
-      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
       "ossuaire",
       "ossuaire",
       "ossuaire",
@@ -151871,8 +153857,18 @@
       "ossuaire",
       "ossuaire",
       "ossuaire",
-      "vide",
-      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
       "ossuaire",
       "ossuaire",
       "ossuaire",
@@ -151889,8 +153885,18 @@
       "ossuaire",
       "ossuaire",
       "ossuaire",
-      "vide",
-      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "eau-noire",
       "ossuaire",
       "ossuaire",
       "ossuaire",
@@ -151907,11 +153913,21 @@
       "ossuaire",
       "ossuaire",
       "ossuaire",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "eau-noire",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -151923,202 +153939,367 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "eau-noire",
+      "terre",
+      "terre",
+      "terre",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide"
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre"
      ]
     }
    ],
    "walls": [
     {
-     "x": 4,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 3,
-     "y": 1,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 5,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 6,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 7,
-     "y": 1,
+     "x": 9,
+     "y": 6,
      "side": "N",
      "appearance": "mur-en-pierre"
     },
     {
      "x": 8,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 9,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 10,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 11,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 12,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 13,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 14,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 3,
-     "y": 2,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 3,
-     "y": 3,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 1,
-     "y": 4,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 0,
-     "y": 4,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 2,
-     "y": 4,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 3,
-     "y": 4,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 15,
-     "y": 4,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 16,
-     "y": 4,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 0,
-     "y": 5,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 0,
      "y": 6,
      "side": "E",
      "appearance": "mur-en-pierre"
     },
     {
-     "x": 0,
+     "x": 10,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 13,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 14,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 16,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 17,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 18,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 19,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
      "y": 7,
      "side": "E",
      "appearance": "mur-en-pierre"
     },
     {
-     "x": 0,
+     "x": 8,
      "y": 8,
      "side": "E",
      "appearance": "mur-en-pierre"
     },
     {
-     "x": 0,
+     "x": 6,
+     "y": 9,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
      "y": 9,
      "side": "E",
      "appearance": "mur-en-pierre"
     },
     {
-     "x": 3,
+     "x": 7,
+     "y": 9,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 9,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 20,
+     "y": 9,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 21,
+     "y": 9,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
      "y": 10,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 13,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 14,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 15,
      "side": "E",
      "appearance": "mur-en-pierre"
     }
@@ -152131,8 +154312,8 @@
       "id": "sarcophage"
      },
      "pos": {
-      "x": 6,
-      "y": 2
+      "x": 11,
+      "y": 7
      }
     },
     {
@@ -152142,8 +154323,8 @@
       "id": "sarcophage"
      },
      "pos": {
-      "x": 13,
-      "y": 1
+      "x": 18,
+      "y": 6
      }
     },
     {
@@ -152153,8 +154334,8 @@
       "id": "statue-de-sorcier"
      },
      "pos": {
-      "x": 9,
-      "y": 1
+      "x": 14,
+      "y": 6
      }
     },
     {
@@ -152164,8 +154345,8 @@
       "id": "cranes-aux-bougies"
      },
      "pos": {
-      "x": 8,
-      "y": 2
+      "x": 13,
+      "y": 7
      }
     },
     {
@@ -152175,8 +154356,8 @@
       "id": "cranes-aux-bougies"
      },
      "pos": {
-      "x": 11,
-      "y": 1
+      "x": 16,
+      "y": 6
      }
     },
     {
@@ -152186,8 +154367,8 @@
       "id": "chandelier"
      },
      "pos": {
-      "x": 5,
-      "y": 1
+      "x": 10,
+      "y": 6
      }
     },
     {
@@ -152197,8 +154378,8 @@
       "id": "chandelier"
      },
      "pos": {
-      "x": 14,
-      "y": 1
+      "x": 19,
+      "y": 6
      }
     },
     {
@@ -152208,8 +154389,8 @@
       "id": "pilier-gothique"
      },
      "pos": {
-      "x": 5,
-      "y": 4
+      "x": 10,
+      "y": 9
      }
     },
     {
@@ -152219,8 +154400,8 @@
       "id": "pilier-gothique"
      },
      "pos": {
-      "x": 12,
-      "y": 4
+      "x": 17,
+      "y": 9
      }
     },
     {
@@ -152230,8 +154411,8 @@
       "id": "pilier-gothique"
      },
      "pos": {
-      "x": 5,
-      "y": 8
+      "x": 10,
+      "y": 13
      }
     },
     {
@@ -152241,8 +154422,8 @@
       "id": "pilier-gothique"
      },
      "pos": {
-      "x": 12,
-      "y": 8
+      "x": 17,
+      "y": 13
      }
     },
     {
@@ -152252,8 +154433,8 @@
       "id": "sarcophage"
      },
      "pos": {
-      "x": 7,
-      "y": 5
+      "x": 12,
+      "y": 10
      }
     },
     {
@@ -152263,8 +154444,8 @@
       "id": "charnier"
      },
      "pos": {
-      "x": 1,
-      "y": 4
+      "x": 6,
+      "y": 9
      }
     },
     {
@@ -152274,8 +154455,8 @@
       "id": "ossements"
      },
      "pos": {
-      "x": 3,
-      "y": 5
+      "x": 8,
+      "y": 10
      }
     },
     {
@@ -152285,8 +154466,8 @@
       "id": "tombe"
      },
      "pos": {
-      "x": 2,
-      "y": 8
+      "x": 7,
+      "y": 13
      }
     },
     {
@@ -152296,8 +154477,8 @@
       "id": "urne"
      },
      "pos": {
-      "x": 4,
-      "y": 9
+      "x": 9,
+      "y": 14
      }
     },
     {
@@ -152307,8 +154488,8 @@
       "id": "urne"
      },
      "pos": {
-      "x": 1,
-      "y": 9
+      "x": 6,
+      "y": 14
      }
     },
     {
@@ -152318,8 +154499,8 @@
       "id": "forge-froide"
      },
      "pos": {
-      "x": 15,
-      "y": 4
+      "x": 20,
+      "y": 9
      }
     },
     {
@@ -152329,8 +154510,8 @@
       "id": "enclume"
      },
      "pos": {
-      "x": 16,
-      "y": 6
+      "x": 21,
+      "y": 11
      }
     },
     {
@@ -152340,8 +154521,8 @@
       "id": "rack-armes"
      },
      "pos": {
-      "x": 15,
-      "y": 7
+      "x": 20,
+      "y": 12
      }
     },
     {
@@ -152351,8 +154532,8 @@
       "id": "bac-de-trempe"
      },
      "pos": {
-      "x": 15,
-      "y": 8
+      "x": 20,
+      "y": 13
      }
     },
     {
@@ -152362,8 +154543,8 @@
       "id": "table-de-chirurgien"
      },
      "pos": {
-      "x": 1,
-      "y": 7
+      "x": 6,
+      "y": 12
      }
     },
     {
@@ -152373,8 +154554,8 @@
       "id": "trophee-cranes"
      },
      "pos": {
-      "x": 11,
-      "y": 4
+      "x": 16,
+      "y": 9
      }
     },
     {
@@ -152384,8 +154565,8 @@
       "id": "toile"
      },
      "pos": {
-      "x": 8,
-      "y": 10
+      "x": 13,
+      "y": 15
      }
     },
     {
@@ -152395,8 +154576,8 @@
       "id": "grille"
      },
      "pos": {
-      "x": 8,
-      "y": 11
+      "x": 13,
+      "y": 16
      }
     },
     {
@@ -152406,8 +154587,8 @@
       "id": "fissure-de-malepierre"
      },
      "pos": {
-      "x": 9,
-      "y": 8
+      "x": 14,
+      "y": 13
      }
     },
     {
@@ -152417,8 +154598,8 @@
       "id": "eventaire-d-herbes"
      },
      "pos": {
-      "x": 4,
-      "y": 10
+      "x": 9,
+      "y": 15
      }
     },
     {
@@ -152428,24 +154609,24 @@
       "id": "lampadaire"
      },
      "pos": {
-      "x": 12,
-      "y": 10
+      "x": 17,
+      "y": 15
      }
     },
     {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 8,
-      "y": 12
+      "x": 13,
+      "y": 17
      }
     },
     {
      "id": "casimir",
      "kind": "personnage",
      "pos": {
-      "x": 9,
-      "y": 4
+      "x": 14,
+      "y": 9
      },
      "label": "Maître Casimir Vogt",
      "facing": "S",
@@ -152469,8 +154650,8 @@
      "id": "ulbrecht",
      "kind": "personnage",
      "pos": {
-      "x": 14,
-      "y": 5
+      "x": 19,
+      "y": 10
      },
      "label": "Sire Ulbrecht",
      "facing": "S",
@@ -152489,8 +154670,8 @@
      "id": "ludo",
      "kind": "personnage",
      "pos": {
-      "x": 11,
-      "y": 10
+      "x": 16,
+      "y": 15
      },
      "label": "Ludo le Fossoyeur",
      "facing": "S",
@@ -152517,8 +154698,8 @@
      "id": "irmgard",
      "kind": "personnage",
      "pos": {
-      "x": 6,
-      "y": 10
+      "x": 11,
+      "y": 15
      },
      "label": "La vieille Irmgard",
      "facing": "S",
@@ -152545,8 +154726,8 @@
      "id": "elfriede",
      "kind": "personnage",
      "pos": {
-      "x": 3,
-      "y": 7
+      "x": 8,
+      "y": 12
      },
      "label": "Dame Elfriede, l’embaumeuse",
      "facing": "E",
@@ -152570,8 +154751,8 @@
      "id": "page-blanc",
      "kind": "personnage",
      "pos": {
-      "x": 9,
-      "y": 7
+      "x": 14,
+      "y": 12
      },
      "label": "Le page Lothar",
      "facing": "S",
@@ -152743,7 +154924,22 @@
    ],
    "triggers": [],
    "encounters": [],
-   "flags": {}
+   "flags": {},
+   "zoneJouable": {
+    "x": 5,
+    "y": 5,
+    "w": 18,
+    "h": 13
+   },
+   "lisiere": {
+    "id": "abords-de-cimetiere"
+   },
+   "entryPoints": {
+    "arrivee": {
+     "x": 12,
+     "y": 13
+    }
+   }
   },
   {
    "type": "scene",
@@ -152751,8 +154947,8 @@
    "label": "Le cloître du Roc",
    "desc": "Un jardin d’herbe rase entre quatre galeries. Les Sœurs y prient le matin et s’y battent l’après-midi.",
    "dimensions": {
-    "w": 20,
-    "h": 13
+    "w": 30,
+    "h": 23
    },
    "ambiance": "exterieur",
    "metresPerTile": 1,
@@ -152782,27 +154978,192 @@
     {
      "z": 0,
      "tiles": [
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "eau-noire",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -152821,8 +155182,18 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -152841,8 +155212,18 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -152861,8 +155242,18 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -152881,8 +155272,18 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -152901,8 +155302,18 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -152921,8 +155332,18 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -152941,8 +155362,18 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -152961,8 +155392,18 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -152981,8 +155422,18 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -153001,8 +155452,18 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "eau-noire",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
@@ -153021,202 +155482,367 @@
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
       "grandes-dalles",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide"
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte"
      ]
     }
    ],
    "walls": [
     {
-     "x": 1,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 0,
-     "y": 1,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 2,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 3,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 4,
-     "y": 1,
+     "x": 6,
+     "y": 6,
      "side": "N",
      "appearance": "mur-en-pierre"
     },
     {
      "x": 5,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 6,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 7,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 8,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 9,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 10,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 11,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 12,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 13,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 14,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 15,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 16,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 17,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 18,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 0,
-     "y": 2,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 0,
-     "y": 3,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 0,
-     "y": 4,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 0,
-     "y": 5,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 0,
      "y": 6,
      "side": "E",
      "appearance": "mur-en-pierre"
     },
     {
-     "x": 0,
+     "x": 7,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 13,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 14,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 16,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 17,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 18,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 19,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 20,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 21,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 22,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 23,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
      "y": 7,
      "side": "E",
      "appearance": "mur-en-pierre"
     },
     {
-     "x": 0,
+     "x": 5,
      "y": 8,
      "side": "E",
      "appearance": "mur-en-pierre"
     },
     {
-     "x": 0,
+     "x": 5,
      "y": 9,
      "side": "E",
      "appearance": "mur-en-pierre"
     },
     {
-     "x": 0,
+     "x": 5,
      "y": 10,
      "side": "E",
      "appearance": "mur-en-pierre"
     },
     {
-     "x": 0,
+     "x": 5,
      "y": 11,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 13,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 14,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 15,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 16,
      "side": "E",
      "appearance": "mur-en-pierre"
     }
@@ -153229,8 +155855,8 @@
       "id": "maitre-autel-de-sigmar"
      },
      "pos": {
-      "x": 8,
-      "y": 1
+      "x": 13,
+      "y": 6
      }
     },
     {
@@ -153240,8 +155866,8 @@
       "id": "banc-d-eglise"
      },
      "pos": {
-      "x": 4,
-      "y": 2
+      "x": 9,
+      "y": 7
      }
     },
     {
@@ -153251,8 +155877,8 @@
       "id": "banc-d-eglise"
      },
      "pos": {
-      "x": 13,
-      "y": 2
+      "x": 18,
+      "y": 7
      }
     },
     {
@@ -153262,8 +155888,8 @@
       "id": "arcade"
      },
      "pos": {
-      "x": 4,
-      "y": 4
+      "x": 9,
+      "y": 9
      }
     },
     {
@@ -153273,8 +155899,8 @@
       "id": "arcade"
      },
      "pos": {
-      "x": 12,
-      "y": 4
+      "x": 17,
+      "y": 9
      }
     },
     {
@@ -153284,8 +155910,8 @@
       "id": "colonne"
      },
      "pos": {
-      "x": 3,
-      "y": 4
+      "x": 8,
+      "y": 9
      }
     },
     {
@@ -153295,8 +155921,8 @@
       "id": "colonne"
      },
      "pos": {
-      "x": 3,
-      "y": 7
+      "x": 8,
+      "y": 12
      }
     },
     {
@@ -153306,8 +155932,8 @@
       "id": "colonne"
      },
      "pos": {
-      "x": 3,
-      "y": 10
+      "x": 8,
+      "y": 15
      }
     },
     {
@@ -153317,8 +155943,8 @@
       "id": "colonne"
      },
      "pos": {
-      "x": 16,
-      "y": 7
+      "x": 21,
+      "y": 12
      }
     },
     {
@@ -153328,8 +155954,8 @@
       "id": "colonne"
      },
      "pos": {
-      "x": 16,
-      "y": 10
+      "x": 21,
+      "y": 15
      }
     },
     {
@@ -153339,8 +155965,8 @@
       "id": "puits"
      },
      "pos": {
-      "x": 9,
-      "y": 6
+      "x": 14,
+      "y": 11
      }
     },
     {
@@ -153350,8 +155976,8 @@
       "id": "mannequin"
      },
      "pos": {
-      "x": 13,
-      "y": 7
+      "x": 18,
+      "y": 12
      }
     },
     {
@@ -153361,8 +155987,8 @@
       "id": "mannequin"
      },
      "pos": {
-      "x": 14,
-      "y": 8
+      "x": 19,
+      "y": 13
      }
     },
     {
@@ -153372,8 +155998,8 @@
       "id": "rack-armes"
      },
      "pos": {
-      "x": 12,
-      "y": 9
+      "x": 17,
+      "y": 14
      }
     },
     {
@@ -153383,8 +156009,8 @@
       "id": "foyer-de-forge"
      },
      "pos": {
-      "x": 17,
-      "y": 1
+      "x": 22,
+      "y": 6
      }
     },
     {
@@ -153394,8 +156020,8 @@
       "id": "enclume"
      },
      "pos": {
-      "x": 16,
-      "y": 4
+      "x": 21,
+      "y": 9
      }
     },
     {
@@ -153405,8 +156031,8 @@
       "id": "bac-de-trempe"
      },
      "pos": {
-      "x": 17,
-      "y": 5
+      "x": 22,
+      "y": 10
      }
     },
     {
@@ -153416,8 +156042,8 @@
       "id": "tas-de-charbon"
      },
      "pos": {
-      "x": 17,
-      "y": 7
+      "x": 22,
+      "y": 12
      }
     },
     {
@@ -153427,8 +156053,8 @@
       "id": "tonneau"
      },
      "pos": {
-      "x": 1,
-      "y": 2
+      "x": 6,
+      "y": 7
      }
     },
     {
@@ -153438,8 +156064,8 @@
       "id": "caisse"
      },
      "pos": {
-      "x": 1,
-      "y": 3
+      "x": 6,
+      "y": 8
      }
     },
     {
@@ -153449,8 +156075,8 @@
       "id": "etageres-de-pains"
      },
      "pos": {
-      "x": 1,
-      "y": 1
+      "x": 6,
+      "y": 6
      }
     },
     {
@@ -153460,8 +156086,8 @@
       "id": "fut-en-perce"
      },
      "pos": {
-      "x": 1,
-      "y": 4
+      "x": 6,
+      "y": 9
      }
     },
     {
@@ -153471,8 +156097,8 @@
       "id": "rang-de-choux"
      },
      "pos": {
-      "x": 5,
-      "y": 8
+      "x": 10,
+      "y": 13
      }
     },
     {
@@ -153482,8 +156108,8 @@
       "id": "rang-de-choux"
      },
      "pos": {
-      "x": 7,
-      "y": 8
+      "x": 12,
+      "y": 13
      }
     },
     {
@@ -153493,8 +156119,8 @@
       "id": "eventaire-d-herbes"
      },
      "pos": {
-      "x": 5,
-      "y": 6
+      "x": 10,
+      "y": 11
      }
     },
     {
@@ -153504,8 +156130,8 @@
       "id": "lits-superposes"
      },
      "pos": {
-      "x": 1,
-      "y": 6
+      "x": 6,
+      "y": 11
      }
     },
     {
@@ -153515,8 +156141,8 @@
       "id": "table-de-chirurgien"
      },
      "pos": {
-      "x": 1,
-      "y": 9
+      "x": 6,
+      "y": 14
      }
     },
     {
@@ -153526,8 +156152,8 @@
       "id": "paillasse"
      },
      "pos": {
-      "x": 1,
-      "y": 11
+      "x": 6,
+      "y": 16
      }
     },
     {
@@ -153537,8 +156163,8 @@
       "id": "calvaire"
      },
      "pos": {
-      "x": 14,
-      "y": 5
+      "x": 19,
+      "y": 10
      }
     },
     {
@@ -153548,8 +156174,8 @@
       "id": "chandelier"
      },
      "pos": {
-      "x": 7,
-      "y": 1
+      "x": 12,
+      "y": 6
      }
     },
     {
@@ -153559,8 +156185,8 @@
       "id": "chandelier"
      },
      "pos": {
-      "x": 12,
-      "y": 1
+      "x": 17,
+      "y": 6
      }
     },
     {
@@ -153570,8 +156196,8 @@
       "id": "cloche-tombee"
      },
      "pos": {
-      "x": 13,
-      "y": 11
+      "x": 18,
+      "y": 16
      }
     },
     {
@@ -153581,8 +156207,8 @@
       "id": "lampadaire"
      },
      "pos": {
-      "x": 7,
-      "y": 11
+      "x": 12,
+      "y": 16
      }
     },
     {
@@ -153592,24 +156218,24 @@
       "id": "lampadaire"
      },
      "pos": {
-      "x": 12,
-      "y": 10
+      "x": 17,
+      "y": 15
      }
     },
     {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 9,
-      "y": 12
+      "x": 14,
+      "y": 17
      }
     },
     {
      "id": "hiltrud",
      "kind": "personnage",
      "pos": {
-      "x": 10,
-      "y": 4
+      "x": 15,
+      "y": 9
      },
      "label": "Mère Hiltrud",
      "facing": "S",
@@ -153636,8 +156262,8 @@
      "id": "gudrun",
      "kind": "personnage",
      "pos": {
-      "x": 17,
-      "y": 4
+      "x": 22,
+      "y": 9
      },
      "label": "Sœur Gudrun",
      "facing": "S",
@@ -153664,8 +156290,8 @@
      "id": "ottilie",
      "kind": "personnage",
      "pos": {
-      "x": 2,
-      "y": 4
+      "x": 7,
+      "y": 9
      },
      "label": "Sœur Ottilie, la cellérière",
      "facing": "E",
@@ -153692,8 +156318,8 @@
      "id": "marlene",
      "kind": "personnage",
      "pos": {
-      "x": 7,
-      "y": 7
+      "x": 12,
+      "y": 12
      },
      "label": "Sœur Marlene",
      "facing": "S",
@@ -153720,8 +156346,8 @@
      "id": "kunigunde",
      "kind": "personnage",
      "pos": {
-      "x": 3,
-      "y": 9
+      "x": 8,
+      "y": 14
      },
      "label": "Sœur Kunigunde",
      "facing": "E",
@@ -153745,8 +156371,8 @@
      "id": "trude",
      "kind": "personnage",
      "pos": {
-      "x": 12,
-      "y": 7
+      "x": 17,
+      "y": 12
      },
      "label": "Novice Trude",
      "facing": "E",
@@ -153945,7 +156571,22 @@
    ],
    "triggers": [],
    "encounters": [],
-   "flags": {}
+   "flags": {},
+   "zoneJouable": {
+    "x": 5,
+    "y": 5,
+    "w": 20,
+    "h": 13
+   },
+   "lisiere": {
+    "id": "ruines-de-ville"
+   },
+   "entryPoints": {
+    "arrivee": {
+     "x": 15,
+     "y": 13
+    }
+   }
   },
   {
    "type": "scene",
@@ -153953,8 +156594,8 @@
    "label": "Le campement des peaux-vertes",
    "desc": "Des peaux de bêtes tendues sur de la ferraille volée. Ça grogne, ça cogne, ça rit. Personne ne dort.",
    "dimensions": {
-    "w": 20,
-    "h": 14
+    "w": 30,
+    "h": 24
    },
    "ambiance": "exterieur",
    "metresPerTile": 1,
@@ -153984,29 +156625,194 @@
     {
      "z": 0,
      "tiles": [
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
       "terre",
       "terre",
       "terre",
@@ -154020,12 +156826,22 @@
       "terre",
       "terre",
       "terre",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
       "terre",
       "terre",
       "terre",
@@ -154041,10 +156857,20 @@
       "terre",
       "terre",
       "terre",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "boue",
+      "eau-noire",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
       "terre",
       "terre",
       "terre",
@@ -154063,8 +156889,18 @@
       "terre",
       "terre",
       "terre",
-      "vide",
-      "vide",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
       "terre",
       "terre",
       "terre",
@@ -154083,8 +156919,18 @@
       "terre",
       "terre",
       "terre",
-      "vide",
-      "vide",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
       "terre",
       "terre",
       "terre",
@@ -154103,8 +156949,18 @@
       "boue",
       "terre",
       "terre",
-      "vide",
-      "vide",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
       "terre",
       "terre",
       "terre",
@@ -154123,8 +156979,18 @@
       "boue",
       "boue",
       "terre",
-      "vide",
-      "vide",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
       "terre",
       "terre",
       "terre",
@@ -154143,8 +157009,18 @@
       "boue",
       "terre",
       "terre",
-      "vide",
-      "vide",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
       "terre",
       "terre",
       "terre",
@@ -154163,8 +157039,18 @@
       "terre",
       "terre",
       "terre",
-      "vide",
-      "vide",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
       "terre",
       "terre",
       "boue",
@@ -154183,8 +157069,18 @@
       "terre",
       "terre",
       "terre",
-      "vide",
-      "vide",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
       "terre",
       "boue",
       "boue",
@@ -154203,9 +157099,19 @@
       "terre",
       "terre",
       "terre",
-      "vide",
-      "vide",
-      "vide",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "eau-noire",
       "terre",
       "boue",
       "boue",
@@ -154221,13 +157127,23 @@
       "terre",
       "terre",
       "terre",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "eau-noire",
       "terre",
       "terre",
       "terre",
@@ -154239,213 +157155,396 @@
       "terre",
       "terre",
       "terre",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "eau-noire",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
       "terre",
       "terre",
       "terre",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide"
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue"
      ]
     }
    ],
    "walls": [
     {
-     "x": 3,
-     "y": 1,
-     "side": "N",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 2,
-     "y": 1,
-     "side": "E",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 4,
-     "y": 1,
-     "side": "N",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 5,
-     "y": 1,
-     "side": "N",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 6,
-     "y": 1,
+     "x": 8,
+     "y": 6,
      "side": "N",
      "appearance": "palissade-de-pieux"
     },
     {
      "x": 7,
-     "y": 1,
-     "side": "N",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 8,
-     "y": 1,
-     "side": "N",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 9,
-     "y": 1,
-     "side": "N",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 10,
-     "y": 1,
-     "side": "N",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 11,
-     "y": 1,
-     "side": "N",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 12,
-     "y": 1,
-     "side": "N",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 13,
-     "y": 1,
-     "side": "N",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 14,
-     "y": 1,
-     "side": "N",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 15,
-     "y": 1,
-     "side": "N",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 2,
-     "y": 2,
-     "side": "N",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 1,
-     "y": 2,
-     "side": "E",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 16,
-     "y": 2,
-     "side": "N",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 1,
-     "y": 3,
-     "side": "N",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 0,
-     "y": 3,
-     "side": "E",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 17,
-     "y": 3,
-     "side": "N",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 18,
-     "y": 3,
-     "side": "N",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 0,
-     "y": 4,
-     "side": "E",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 0,
-     "y": 5,
-     "side": "E",
-     "appearance": "palissade-de-pieux"
-    },
-    {
-     "x": 0,
      "y": 6,
      "side": "E",
      "appearance": "palissade-de-pieux"
     },
     {
-     "x": 0,
+     "x": 9,
+     "y": 6,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 10,
+     "y": 6,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 11,
+     "y": 6,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 12,
+     "y": 6,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 13,
+     "y": 6,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 14,
+     "y": 6,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 15,
+     "y": 6,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 16,
+     "y": 6,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 17,
+     "y": 6,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 18,
+     "y": 6,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 19,
+     "y": 6,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 20,
+     "y": 6,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 7,
+     "y": 7,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 6,
      "y": 7,
      "side": "E",
      "appearance": "palissade-de-pieux"
     },
     {
-     "x": 0,
+     "x": 21,
+     "y": 7,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 5,
      "y": 8,
      "side": "E",
      "appearance": "palissade-de-pieux"
     },
     {
-     "x": 0,
+     "x": 22,
+     "y": 8,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 23,
+     "y": 8,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 5,
      "y": 9,
      "side": "E",
      "appearance": "palissade-de-pieux"
     },
     {
-     "x": 0,
+     "x": 5,
      "y": 10,
      "side": "E",
      "appearance": "palissade-de-pieux"
     },
     {
-     "x": 1,
+     "x": 5,
      "y": 11,
      "side": "E",
      "appearance": "palissade-de-pieux"
     },
     {
-     "x": 3,
+     "x": 5,
      "y": 12,
      "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 5,
+     "y": 13,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 5,
+     "y": 14,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 5,
+     "y": 15,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 6,
+     "y": 16,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 8,
+     "y": 17,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 20,
+     "y": 6,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 21,
+     "y": 7,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 6,
+     "y": 16,
+     "side": "N",
      "appearance": "palissade-de-pieux"
     }
    ],
@@ -154457,8 +157556,8 @@
       "id": "feu-camp"
      },
      "pos": {
-      "x": 9,
-      "y": 5
+      "x": 14,
+      "y": 10
      }
     },
     {
@@ -154468,8 +157567,8 @@
       "id": "tente"
      },
      "pos": {
-      "x": 3,
-      "y": 1
+      "x": 8,
+      "y": 6
      }
     },
     {
@@ -154479,8 +157578,8 @@
       "id": "tente"
      },
      "pos": {
-      "x": 7,
-      "y": 1
+      "x": 12,
+      "y": 6
      }
     },
     {
@@ -154490,8 +157589,8 @@
       "id": "tente"
      },
      "pos": {
-      "x": 12,
-      "y": 1
+      "x": 17,
+      "y": 6
      }
     },
     {
@@ -154501,8 +157600,8 @@
       "id": "trophee-de-piques"
      },
      "pos": {
-      "x": 11,
-      "y": 4
+      "x": 16,
+      "y": 9
      }
     },
     {
@@ -154512,8 +157611,8 @@
       "id": "crane-monstre"
      },
      "pos": {
-      "x": 1,
-      "y": 6
+      "x": 6,
+      "y": 11
      }
     },
     {
@@ -154523,8 +157622,8 @@
       "id": "gibier-pendu"
      },
      "pos": {
-      "x": 2,
-      "y": 9
+      "x": 7,
+      "y": 14
      }
     },
     {
@@ -154534,8 +157633,8 @@
       "id": "marmite"
      },
      "pos": {
-      "x": 4,
-      "y": 8
+      "x": 9,
+      "y": 13
      }
     },
     {
@@ -154545,8 +157644,8 @@
       "id": "tonneaux-pile"
      },
      "pos": {
-      "x": 1,
-      "y": 8
+      "x": 6,
+      "y": 13
      }
     },
     {
@@ -154556,8 +157655,8 @@
       "id": "caisse"
      },
      "pos": {
-      "x": 1,
-      "y": 7
+      "x": 6,
+      "y": 12
      }
     },
     {
@@ -154567,8 +157666,8 @@
       "id": "tas-de-bois"
      },
      "pos": {
-      "x": 1,
-      "y": 10
+      "x": 6,
+      "y": 15
      }
     },
     {
@@ -154578,8 +157677,8 @@
       "id": "foyer-de-forge"
      },
      "pos": {
-      "x": 17,
-      "y": 4
+      "x": 22,
+      "y": 9
      }
     },
     {
@@ -154589,8 +157688,8 @@
       "id": "enclume"
      },
      "pos": {
-      "x": 15,
-      "y": 5
+      "x": 20,
+      "y": 10
      }
     },
     {
@@ -154600,8 +157699,8 @@
       "id": "tas-de-charbon"
      },
      "pos": {
-      "x": 17,
-      "y": 8
+      "x": 22,
+      "y": 13
      }
     },
     {
@@ -154611,8 +157710,8 @@
       "id": "epave-carrosse"
      },
      "pos": {
-      "x": 13,
-      "y": 9
+      "x": 18,
+      "y": 14
      }
     },
     {
@@ -154622,8 +157721,8 @@
       "id": "rack-armes"
      },
      "pos": {
-      "x": 14,
-      "y": 3
+      "x": 19,
+      "y": 8
      }
     },
     {
@@ -154633,8 +157732,8 @@
       "id": "cage"
      },
      "pos": {
-      "x": 2,
-      "y": 11
+      "x": 7,
+      "y": 16
      }
     },
     {
@@ -154644,8 +157743,8 @@
       "id": "barricade-de-fortune"
      },
      "pos": {
-      "x": 4,
-      "y": 11
+      "x": 9,
+      "y": 16
      }
     },
     {
@@ -154655,8 +157754,8 @@
       "id": "barricade-de-fortune"
      },
      "pos": {
-      "x": 12,
-      "y": 11
+      "x": 17,
+      "y": 16
      }
     },
     {
@@ -154666,8 +157765,8 @@
       "id": "ossements"
      },
      "pos": {
-      "x": 8,
-      "y": 8
+      "x": 13,
+      "y": 13
      }
     },
     {
@@ -154677,8 +157776,8 @@
       "id": "ossements"
      },
      "pos": {
-      "x": 12,
-      "y": 7
+      "x": 17,
+      "y": 12
      }
     },
     {
@@ -154688,8 +157787,8 @@
       "id": "torche-plantee"
      },
      "pos": {
-      "x": 7,
-      "y": 12
+      "x": 12,
+      "y": 17
      }
     },
     {
@@ -154699,8 +157798,8 @@
       "id": "torche-plantee"
      },
      "pos": {
-      "x": 11,
-      "y": 12
+      "x": 16,
+      "y": 17
      }
     },
     {
@@ -154710,8 +157809,8 @@
       "id": "etendard"
      },
      "pos": {
-      "x": 6,
-      "y": 4
+      "x": 11,
+      "y": 9
      }
     },
     {
@@ -154721,8 +157820,8 @@
       "id": "tronc-couche"
      },
      "pos": {
-      "x": 7,
-      "y": 8
+      "x": 12,
+      "y": 13
      }
     },
     {
@@ -154732,8 +157831,8 @@
       "id": "tronc-couche"
      },
      "pos": {
-      "x": 7,
-      "y": 4
+      "x": 12,
+      "y": 9
      }
     },
     {
@@ -154743,8 +157842,8 @@
       "id": "charnier"
      },
      "pos": {
-      "x": 6,
-      "y": 11
+      "x": 11,
+      "y": 16
      }
     },
     {
@@ -154754,8 +157853,8 @@
       "id": "mare-sang"
      },
      "pos": {
-      "x": 11,
-      "y": 10
+      "x": 16,
+      "y": 15
      }
     },
     {
@@ -154765,8 +157864,8 @@
       "id": "pieu"
      },
      "pos": {
-      "x": 16,
-      "y": 10
+      "x": 21,
+      "y": 15
      }
     },
     {
@@ -154776,24 +157875,24 @@
       "id": "roue-dentee"
      },
      "pos": {
-      "x": 18,
-      "y": 6
+      "x": 23,
+      "y": 11
      }
     },
     {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 9,
-      "y": 13
+      "x": 14,
+      "y": 18
      }
     },
     {
      "id": "grozag",
      "kind": "personnage",
      "pos": {
-      "x": 11,
-      "y": 6
+      "x": 16,
+      "y": 11
      },
      "label": "Grozag Kass’Krâne",
      "facing": "S",
@@ -154812,8 +157911,8 @@
      "id": "urzog",
      "kind": "personnage",
      "pos": {
-      "x": 16,
-      "y": 6
+      "x": 21,
+      "y": 11
      },
      "label": "Urzog Tap’Fer",
      "facing": "S",
@@ -154832,8 +157931,8 @@
      "id": "nazgit",
      "kind": "personnage",
      "pos": {
-      "x": 4,
-      "y": 7
+      "x": 9,
+      "y": 12
      },
      "label": "Nazgit Poch’Pleines",
      "facing": "S",
@@ -154852,8 +157951,8 @@
      "id": "morvik",
      "kind": "personnage",
      "pos": {
-      "x": 10,
-      "y": 10
+      "x": 15,
+      "y": 15
      },
      "label": "Morvik le Rafistoleur",
      "facing": "S",
@@ -154872,8 +157971,8 @@
      "id": "fizgig",
      "kind": "personnage",
      "pos": {
-      "x": 6,
-      "y": 7
+      "x": 11,
+      "y": 12
      },
      "label": "Fizgig",
      "facing": "E",
@@ -155064,7 +158163,22 @@
    ],
    "triggers": [],
    "encounters": [],
-   "flags": {}
+   "flags": {},
+   "zoneJouable": {
+    "x": 5,
+    "y": 5,
+    "w": 20,
+    "h": 14
+   },
+   "lisiere": {
+    "id": "ruines-de-ville"
+   },
+   "entryPoints": {
+    "arrivee": {
+     "x": 13,
+     "y": 13
+    }
+   }
   }
  ],
  "worldMap": {
