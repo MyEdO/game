@@ -136,7 +136,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     const monture = fiche('monture', 'ennemi', ICI.x, { weapons: [], mountable: true, traits: [{ id: 'taille', arg: 'grande' }, { id: 'dresse-monture' }, { id: 'nerveux' }] as never }, undefined, 'destrier-cheval-de-guerre-lourd');
     bataille(cavalier, monture, fiche('heros', 'heros', ICI.x + ecart));
     mountUp(vif('cavalier'), vif('monture'), [], cat);
-    poserLEtat(vif('monture'), COND.brise, brise, cat);
+    if (brise) poserLEtat(vif('monture'), COND.brise, brise, cat);
   }
 
   it('la monture Brisée au plus profond : il met pied à terre et combat, sans la calmer Round après Round (AA 09 l.63)', () => {
@@ -155,12 +155,29 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(stacks(vif('monture'), COND.brise, cat)).toBe(0);
   });
 
-  it('au bâton face à l’épée, il se met sur la défensive (LDB 13 l.118)', () => {
-    bataille(soigneur(), fiche('heros', 'heros', ICI.x + 1, { ...DEJA_CRAINTIF, ...IMPASSIBLE }));
+  it.each([['un des siens combat, il se met sur la défensive', {}, true], ['seul, il n’y gagne qu’un sursis', undefined, false], ['le sien Inconscient, de même', { conditions: [{ id: COND.inconscient, value: 1 }] }, false]] as const)('au bâton face à l’épée, %s (LDB 13 l.118)', (_cas, sien, garde) => {
+    const heros = fiche('heros', 'heros', ICI.x + 1, { ...DEJA_CRAINTIF, ...IMPASSIBLE });
+    bataille(soigneur({ skills: [] }), ...(sien ? [fiche('allie', 'ennemi', ICI.x + 2, sien as Partial<Combatant>)] : []), heros);
     setEngaged(vif('soigneur'), vif('heros'));
-    deDeCombat(5);
-    jouer('soigneur');
-    expect(banc.getState().battle!.tourEnCours?.gestesJoues).toEqual([JSON.stringify(['prendreLaDefensive', null])]);
+    expect(voulu('soigneur') === 'defensive').toBe(garde);
+  });
+
+  it('en selle, sa monture sans tour à elle n’est pas un des siens qui agit : aucune défensive (LDB 14 l.182)', () => {
+    enSelle(0, 1);
+    Object.assign(vif('cavalier'), { weapons: [BATON] });
+    Object.assign(vif('heros'), { psychState: [{ type: 'peur', sourceId: 'cavalier', indice: 1 }], ...IMPASSIBLE });
+    setEngaged(vif('cavalier'), vif('heros'));
+    expect(voulu('cavalier')).not.toBe('defensive');
+  });
+
+  it.each([['seul', false], ['un des siens avec lui', true]])('face à plus fort que lui, %s, le Charme ne vaut que l’Avantage gagné et ne remplace pas la frappe (LDB 09 l.108)', (_cas, accompagne) => {
+    const { characteristics } = fiche('modele', 'heros', ICI.x);
+    bataille(fiche('charmeur', 'ennemi', ICI.x, { skills: [{ id: 'charme', advances: 60 }] as never }), ...(accompagne ? [fiche('allie', 'ennemi', ICI.x + 2)] : []),
+      fiche('heros', 'heros', ICI.x + 1, { characteristics: { ...characteristics, 'capacite-de-combat': 70, force: 80 } }));
+    setEngaged(vif('charmeur'), vif('heros'));
+    const s = banc.getState();
+    expect(offresDeLActif({ active: vif('charmeur'), battle: s.battle!, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).find((o) => o.actionId === 'charmer')?.gate.ok, 'prémisse : la barre l’offre').toBe(true);
+    expect(voulu('charmeur')).not.toBe('charmer');
   });
 
   it('au tir presque impossible, il vise (LDB 14 l.61)', () => {
@@ -215,8 +232,8 @@ describe('Les gestes de l’IA (#5042)', () => {
 
   it.each([['dresser', 'emprise-sur-les-animaux'], ['emprise-sur-les-animaux', 'dresser']])('face au chien que son bâton n’entame guère, il choisit %s quand %s est fermé (LDB 09 l.204, l.217-219)', (action, ferme) => {
     const { characteristics } = fiche('modele', 'heros', ICI.x);
-    bataille(soigneur({ skills: action === 'dresser' ? [{ id: 'dressage', spec: 'chien', advances: 60 }] as never : [], influencesDeRencontre: { [ferme]: 'sansIncidence', charmer: 'sansIncidence' } }),
-      fiche('chien', 'heros', ICI.x + 1, { characteristics: { ...characteristics, 'capacite-de-combat': 70, force: 70, endurance: 60, 'force-mentale': 10 }, aiControlled: true }, undefined, 'chien'));
+    bataille(soigneur({ skills: [action === 'dresser' ? { id: 'dressage', spec: 'chien', advances: 60 } : { id: action, advances: 60 }] as never, influencesDeRencontre: { [ferme]: 'sansIncidence', charmer: 'sansIncidence' } }),
+      fiche('chien', 'heros', ICI.x + 1, { characteristics: { ...characteristics, 'capacite-de-combat': 70, force: 70, endurance: 60, 'force-mentale': 10 }, aiControlled: true, ...(action === 'dresser' ? {} : DEJA_CRAINTIF) }, undefined, 'chien'));
     setEngaged(vif('soigneur'), vif('chien'));
     deDeCombat(5);
     jouer('soigneur');
