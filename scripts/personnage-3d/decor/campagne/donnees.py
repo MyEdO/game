@@ -19,8 +19,8 @@ repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le h
 - `oie`, `poule` : un oiseau immobile, sans rig ni clip : un corps fuselé relevé en queue, un cou, une tête, une aile
   repliée de chaque flanc ; le bec et les pattes, leurs trois doigts au sol, de corne. L'oie a le cou long et dressé,
   la poule le cou court et la queue haute.
-- `corbeaux` : trois corbeaux du même moule, un aux aguets, un qui pique du bec au sol, un qui croasse, le bec levé ; un
-  œil d'os de chaque côté de la tête.
+- `corbeaux` : trois corbeaux du même moule, un aux aguets, un qui pique du bec au sol vers le centre de l'enveloppe, un
+  qui croasse, le bec levé ; un œil d'os de chaque côté de la tête.
 - `meule-de-foin` : une meule en ruche, trois jupes de foin dentelées en surplomb l'une de l'autre, autour de la
   perche de la recette.
 - `tas-de-fumier` : deux mottes de terre bosselées l'une sur l'autre ; une litière de paille au sommet, ses brins
@@ -193,7 +193,7 @@ OISEAUX = {
         "pattes": ((0.0, 0.35, -0.70), 0.09, -0.45, 0.25, 0.14),
     },),
     "corbeaux": (
-        {"corps": 0, "sol": -2.5, "cotes": 8,
+        {"corps": 4, "sol": -2.5, "cotes": 8,
          "tronc": ((((-1.0, 0, -0.55), 0.62, 0.10), ((-0.62, 0, -0.10), 0.60, 0.45), ((-0.10, 0, 0.10), 0.98, 0.95),
                     ((0.45, 0, 0.45), 0.85, 0.85)), (0.95, 0, 0.95)),
          "cou": ((((0.35, 0, 0.55), 0.72, 0.72), ((0.75, 0, 1.15), 0.60, 0.58), ((1.0, 0, 1.55), 0.58, 0.55)), None),
@@ -201,7 +201,7 @@ OISEAUX = {
          "bec": ((((1.34, 0, 1.56), 0.30, 0.30), ((1.62, 0, 1.52), 0.22, 0.22)), (1.92, 0, 1.20)),
          "aile": ((((0.42, 0.78, 0.50), 0.14, 0.50), ((-0.20, 0.92, 0.25), 0.14, 0.55)), (-1.05, 0.45, -0.35)),
          "pattes": ((0.05, 0.40, -0.60), 0.13, 0.75, 0.50, 0.20), "oeil": ((1.18, 0.52, 1.78), 0.14)},
-        {"corps": 4, "sol": -2.5, "cotes": 8,
+        {"corps": 0, "sol": -2.5, "cotes": 8,
          "tronc": ((((-1.05, 0, 0.95), 0.62, 0.10), ((-0.66, 0, 0.62), 0.60, 0.45), ((-0.10, 0, 0.25), 0.98, 0.95),
                     ((0.45, 0, -0.20), 0.85, 0.85)), (0.95, 0, -0.75)),
          "cou": ((((0.35, 0, -0.10), 0.72, 0.72), ((0.75, 0, -0.65), 0.58, 0.58), ((1.0, 0, -1.10), 0.55, 0.55)), None),
