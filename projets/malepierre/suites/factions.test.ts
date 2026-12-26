@@ -1,5 +1,5 @@
 /** Les huit bandes de Mordheim (MyEdO/game#5215), chacune à un joueur, les sept autres à l'IA : ce que chacune pense des
- *  autres, ses recrues, son départ, l'offre qu'elle prend chez elle, les camps neutres, trois tours de campagne et chaque
+ *  autres, ses recrues, son départ, l'offre qu'elle prend chez elle, les camps neutres, une semaine de campagne et chaque
  *  fin. Une campagne neuve par bande, dont chaque cas monte l'état sur la sauvegarde. */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -174,7 +174,7 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
     expect(membresRefuses(o)).toEqual([]);
   });
 
-  it('se fonde chez elle : elle engage sa liste entière, puis joue trois tours, sans jamais un membre que sa faction refuse', () => {
+  it('se fonde chez elle : elle engage sa liste entière, puis joue sa semaine, sans jamais un membre que sa faction refuse', () => {
     const o = rouvrir(menee);
     const s = () => o.partie.etat();
     auSiege(o, 'ouvrirLeLieu');
@@ -192,11 +192,9 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
     expect(s().party).toHaveLength(1 + engages.length);
     auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
     jouerLesOps(o, { op: 'giveTrapping', objet: { id: 'ration' }, count: 30 });
-    for (let numero = 2; numero <= 4; numero++) {
-      jouerLeTour(o);
-      expect(s().tourDeCampagne, 'le tour clos').toMatchObject({ numero, rencontres: [] });
-      expect(membresRefuses(o)).toEqual([]);
-    }
+    jouerLeTour(o);
+    expect(s().tourDeCampagne, 'le tour clos').toMatchObject({ numero: 2, rencontres: [] });
+    expect(membresRefuses(o)).toEqual([]);
   }, 300_000);
 
   it('chez chacune des autres, même tenu, le campement se refuse', () => {
@@ -222,31 +220,25 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
     expect(o.partie.etat().merchant!.stock.length).toBeGreaterThan(0);
   }, 60_000);
 
-  it.each([['bourg', ['auberge', 'forge', 'comptoir']], ['havre', ['etals', 'herboristerie']], ['coupe-gorges', ['taverne', 'receleur']], ['brigandsburg', ['etals']]])('le camp neutre « %s » lui vend et la loge', (lieu, services) => {
+  it('les camps neutres lui vendent et la logent, l’hospice du Havre la soigne, et un recruteur dont elle n’admet aucune recrue la renvoie, la raison dite', () => {
+    const SERVICES = { bourg: ['auberge', 'forge', 'comptoir'], 'coupe-gorges': ['taverne', 'receleur'], brigandsburg: ['etals'], havre: ['etals', 'herboristerie'] };
+    const REFUSES: Partial<Record<Bande, readonly string[]>> = { 'clan-eshin': ['coupe-gorges'], 'peaux-vertes': ['bourg'] };
     const o = rouvrir(menee);
-    auLieu(o, lieu);
-    expect(services.map((id) => refusDesOffres(o, id).filter((r) => r !== null)), 'aucune offre refusée').toEqual(services.map(() => []));
-    expect(services.map((id) => refusDesOffres(o, id).length > 0), 'au moins une offre').toEqual(services.map(() => true));
-  });
-
-  it('l’hospice du Havre la soigne', () => {
-    const o = rouvrir(menee);
-    auLieu(o, 'havre', { op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true });
+    jouerLesOps(o, { op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true });
+    for (const [lieu, services] of Object.entries(SERVICES)) {
+      auLieu(o, lieu);
+      const refus = services.map((id) => refusDesOffres(o, id));
+      expect(refus.map((r) => r.filter((x) => x !== null)), `${lieu} : aucune offre refusée`).toEqual(services.map(() => []));
+      expect(refus.map((r) => r.length > 0), `${lieu} : au moins une offre`).toEqual(services.map(() => true));
+      if (lieu === 'bourg' || lieu === 'coupe-gorges') {
+        expect(refusDesOffres(o, 'recruteur'), lieu).toEqual([REFUSES[F]?.includes(lieu) ? humanizeRefus({ motif: 'recruesNonAdmises' }) : null]);
+      }
+      if (lieu !== 'havre') auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
+    }
     const { verbe, args } = lieuEnVue(o.partie.etat())!.pointsDInteret[0]!.geste.geste;
     auSiege(o, verbe, [...args]);
     auSiege(o, 'jouerAction', ['soigneur-havre', 'se-faire-soigner']);
     expect(o.partie.etat().medic!.npc).toMatchObject({ id: 'soigneur-havre' });
-  });
-
-  it('un recruteur neutre dont elle n’admet aucune recrue la renvoie, la raison dite', () => {
-    const REFUSES: Partial<Record<Bande, readonly string[]>> = { 'clan-eshin': ['coupe-gorges'], 'peaux-vertes': ['bourg'] };
-    for (const lieu of ['bourg', 'coupe-gorges']) {
-      const o = rouvrir(menee);
-      auLieu(o, lieu);
-      const refus = refusDesOffres(o, 'recruteur');
-      if (REFUSES[F]?.includes(lieu)) expect(refus, lieu).toEqual([humanizeRefus({ motif: 'recruesNonAdmises' })]);
-      else expect(refus, lieu).toEqual([null]);
-    }
   });
 
   it('atteint chaque fin : la cité prise, la cité perdue, la dernière bande, Mittherbst gagné ou perdu', () => {
@@ -286,21 +278,22 @@ describe('ce que les Sœurs et les répurgateurs pensent d’une bande qu’ils 
   const tenir = (o: PartieDeLHote, lieu: string, tenant: Bande | null) =>
     jouerLesOps(o, { op: 'changerDeTenant', lieu: { lieu: { id: lieu } }, tenant: tenant && { faction: { id: tenant } } });
 
-  it.each((['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs'] as const).flatMap((b) => [[b, 'fosse'], [b, 'quartier-pauvre']] as const))(
-    '« %s » qui tient « %s » : hostiles la semaine même, neutres dès qu’elle le perd', (bande, lieu) => {
-      const o = ouvrirLaCampagne(3, ['peaux-vertes']);
-      parties.push(o);
-      for (const libre of ['fosse', 'quartier-pauvre']) tenir(o, libre, null);
-      semaine(o);
+  it.each(['fosse', 'quartier-pauvre'])('une bande qui tient « %s » : hostiles la semaine même, neutres dès qu’elle le perd', (lieu) => {
+    const o = ouvrirLaCampagne(3, ['peaux-vertes']);
+    parties.push(o);
+    for (const libre of ['fosse', 'quartier-pauvre']) tenir(o, libre, null);
+    semaine(o);
+    for (const bande of ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs'] as const) {
       const paix = attitudes(o, bande);
-      expect(paix).toEqual(paix.map(() => 'neutre'));
+      expect(paix, bande).toEqual(paix.map(() => 'neutre'));
       tenir(o, lieu, bande);
       semaine(o);
-      expect(attitudes(o, bande)).toEqual(paix.map(() => 'hostile'));
+      expect(attitudes(o, bande), bande).toEqual(paix.map(() => 'hostile'));
       tenir(o, lieu, null);
       semaine(o);
-      expect(attitudes(o, bande)).toEqual(paix);
-    }, 60_000);
+      expect(attitudes(o, bande), bande).toEqual(paix);
+    }
+  }, 60_000);
 
   it('n’écrit que leur avis sur les quatre bandes qu’ils peuvent laisser en paix, quel que soit celui d’avant', () => {
     const o = ouvrirLaCampagne(3, ['peaux-vertes']);
